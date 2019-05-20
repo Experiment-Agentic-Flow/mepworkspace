@@ -10,15 +10,13 @@ export class RolledUpItemViewModel {
     manufacturer;
     price;
     laborFactor;
-    _laborHours;
-    _discountMultiplier;
+    laborHours;
+    discountMultiplier;
+    netPrice;
     
     private pricedItems: PricedItem[] = [];
 
-    constructor(
-        private updateDiscountMultiplier: (id: string, multiplier: number) => void,
-        private updateNetPrice: (id: string, netPrice: number) => void,
-        private updateLaborHours: (id: string, labourHours: number) => void) {
+    constructor() {
     }
 
     addItem(item: PricedItem) {
@@ -32,11 +30,16 @@ export class RolledUpItemViewModel {
             this.manufacturer = item.manufacturer;
             this.price = item.price;
             this.laborFactor = item.laborFactor;
-            this._laborHours = item.laborHours;
-            this._discountMultiplier = item.discountMultiplier;
+            this.laborHours = item.laborHours;
+            this.discountMultiplier = item.discountMultiplier;
+            this.netPrice = item.netPrice;
         }
 
         this.pricedItems.push(item);
+    }
+
+    getItemIds() {
+        return this.pricedItems.map(x => x.id);
     }
 
     get id() {
@@ -53,26 +56,6 @@ export class RolledUpItemViewModel {
 
     get quantity() {
         return this.pricedItems.reduce((a, b) => a + b.quantity, 0)
-    }
-
-    get laborHours() {
-        return this._laborHours;
-    }
-    set laborHours(value) {
-        this.pricedItems.forEach((item) => this.updateLaborHours(item.id, value))
-    }
-
-    get discountMultiplier() {
-        return this._discountMultiplier;
-    }
-    set discountMultiplier(value) {
-        this.pricedItems.forEach((item) => this.updateDiscountMultiplier(item.id, value))
-    }
-    get netPrice() {
-        return this.pricedItems[0].discountMultiplier * this.pricedItems[0].price;
-    }
-    set netPrice(value) {
-        this.pricedItems.forEach((item) => this.updateNetPrice(item.id, value));
     }
 
     get totalPrice() { return this.quantity * this.netPrice }

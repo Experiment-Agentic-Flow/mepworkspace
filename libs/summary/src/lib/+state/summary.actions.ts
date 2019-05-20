@@ -28,7 +28,7 @@ export class SummaryLoaded implements Action {
 
 export class UpdatePricedItemDiscountMultiplier implements Action {
   readonly type = SummaryActionTypes.UpdatePricedItemDiscountMultiplier;
-  constructor(public payload: { id: string, discountMultiplier: number }) { }
+  constructor(public payload: { ids: string[], discountMultiplier: number }) { }
 }
 
 export class BulkUpdatePricedItemDiscountMultiplier implements Action {
@@ -38,12 +38,12 @@ export class BulkUpdatePricedItemDiscountMultiplier implements Action {
 
 export class UpdatePricedItemNetPrice implements Action {
   readonly type = SummaryActionTypes.UpdatePricedItemNetPrice;
-  constructor(public payload: { id: string, netPrice: number }) { }
+  constructor(public payload: { ids: string[], netPrice: number }) { }
 }
 
 export class UpdatePricedItemLaborHours implements Action {
   readonly type = SummaryActionTypes.UpdatePricedItemLaborHours;
-  constructor(public payload: { id: string, laborHours: number }) { }
+  constructor(public payload: { ids: string[], laborHours: number }) { }
 }
 
 export class UpdateSelectedPricedItems implements Action {
