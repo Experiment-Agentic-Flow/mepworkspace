@@ -43,9 +43,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges{
     //public systemCostTypes: CostType[] = [];
     private nameof = <T>(name: keyof T) => name;
 
-    constructor() {
-        //this.systemCostTypes  = [];
-    }
+    constructor(private rowHelper: RowHelper){}
 
     ngOnChanges(changes: SimpleChanges) {
         console.log("ItemRowContainerComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
@@ -81,8 +79,6 @@ export class ItemRowContainerComponent implements OnInit, OnChanges{
         //console.log(this.library && this.library.wbsTypes ? "got types" : "no types");
         return this.library.wbsTypes;
     }
-
-    constructor(private rowHelper: RowHelper){}
 
     // TODO: Need ItemRow as view model of ItemDto or move isSelected (and others) to ItemDto
     //isSelected = false;

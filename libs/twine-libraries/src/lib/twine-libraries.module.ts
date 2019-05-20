@@ -59,16 +59,13 @@ export const librariesRoutes: Route[] = [
     CostLibraryComponent,
     ItemsContainerComponent,
     ItemRowContainerComponent,
-    WbsRowComponent,
-    //ViewCostLibrariesComponent,
+    ViewCostLibrariesComponent,
     ItemFormItemRowComponent,    
     ItemFormGrandRowComponent,    
     ItemFormCostRowComponent,
-    ViewcostlibrariesComponent,
     SystemlevelTablesComponent,
     CosttypeTableComponent,
     CosttypeRowComponent,
-    //ComboBoxComponent,
     WbsRowComponent
   ],
   providers: [CreateComponent]
