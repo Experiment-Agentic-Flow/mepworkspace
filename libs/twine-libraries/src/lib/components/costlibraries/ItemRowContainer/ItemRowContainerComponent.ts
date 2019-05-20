@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild } from "@angular/core"
+import { Component, Input, Output, EventEmitter, ViewChild } from "@angular/core"
 import { TabsComponent } from "../../../common/tabs/TabsComponent"
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
 import { ItemColumn, Selected } from "../ItemsContainer/ItemsContainerComponent";
@@ -24,6 +24,7 @@ export class ItemRowContainerComponent {
     @Input() item: ItemVM;
     @Input() itemColumns: ItemColumn[];
     @Input() selected: Selected;
+    @Output() changedItemField = new EventEmitter<any>();
 
     menuItems: DropdownItem[] = [];
 
@@ -84,7 +85,12 @@ export class ItemRowContainerComponent {
                 after = after.replace(/&lt;/g, "<");
                 after = after.replace(/&gt;/g, ">");
                 console.log(after);
-                this.item[field] = after;
+                //this.item[field] = after;
+                
+                let values = {id: this.item.id};
+                values[field] = after;
+                
+                this.changedItemField.emit(values);
             }
         }
     }

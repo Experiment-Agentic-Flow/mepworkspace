@@ -137,16 +137,44 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       let vm = new ItemVM();
       this.mapItemDtoToVM(dto, vm);
       this.library.items.push(vm);
+      //refresh hack
       this.library = this.duplicateLibrary(this.library);
+    },
+    error => {
+      //TODO: let user know
+      console.log("error adding item " + error);
     });
   }
 
   private deleteItem(id: string) {
     //TODO: from the more button
+    this.costLibraryItemService.deleteCostLibraryItem(id).subscribe(data => {
+      let success = data;
+      this.library.items.findAndRemove(i => i.id == id);
+      //refresh hack
+      this.library = this.duplicateLibrary(this.library);
+    },
+    error => {
+      //TODO: let user know
+      console.log("error deleting item " + error);
+    });
   }
 
   private updateItem(id: string, field: string, value: any) {
     //TODO: when an item cell is edited
+    let values = {id: id};
+    values[field] = value;
+
+    this.costLibraryItemService.updateCostLibraryItem(values).subscribe(data => {
+      let success = data;
+      this.library.items.findAndRemove(i => i.id == id);
+      //refresh hack
+      this.library = this.duplicateLibrary(this.library);
+    },
+    error => {
+      //TODO: let user know
+      console.log("error updating item " + error);
+    });
   }
 
   private createMockLibrary () : LibraryDataVM {
