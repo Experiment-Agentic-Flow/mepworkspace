@@ -8,6 +8,7 @@ import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 import { throwError, Observable } from "rxjs";
 import { catchError } from "rxjs/operators";
 import { DataType } from 'wijmo/wijmo';
+import { FieldUtils } from '../../../utils/fieldutils/fieldutils'
 //import { NameSearchType, SearchProvider, SuggestionSelection } from "../common/components/autoComplete/SearchProviders"
 import { DataEntryLogic, DataEntryInfo, DataEntryMode } from "../../../common/DataEntryLogic";
 import { PropertyBindingType } from "@angular/compiler";
@@ -96,10 +97,10 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
                 const addThisColumn = isJcc ? this.includeJcc : true; // we won't show JCC  combos if the user has no jcc defined
                 
                 if (addThisColumn) {
-                    let value = this.getFieldValue(this.costItem, entry.fieldName);
+                    let value = FieldUtils.getFieldValue(this.costItem, entry.fieldName);
                     
                     if (value == undefined) {
-                        value = this.defaultValueFromDataType(entry.dataType);
+                        value = FieldUtils.defaultValueFromDataType(entry.dataType);
                     }
                     
                     const logic = new DataEntryLogic(elementId, value, entry, this.valueChanged);
@@ -129,12 +130,12 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
                 newValue = match.name;
         }
 
-        let oldValue = this.getFieldValue(this.costItem, fieldName);
+        let oldValue = FieldUtils.getFieldValue(this.costItem, fieldName);
         if (oldValue == undefined)
-            oldValue = this.defaultValueFromDataType(dataType);
+            oldValue = FieldUtils.defaultValueFromDataType(dataType);
 
         if (oldValue !== newValue) {
-            this.setFieldValue(this.costItem, fieldName, newValue);
+            FieldUtils.setFieldValue(this.costItem, fieldName, newValue);
             this.fieldChanged.emit(fieldName);
         }
     }
@@ -151,35 +152,6 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
             appendCostCenterName = "-" + this.costCenter.name;
 
         return `item-${id}-cost-${this.costType.code}-${fieldName}` + appendCostCenterName;
-    }
-
-    public getFieldValue(item: Object, fieldName: string /*, dataType: DataType*/): number |string | boolean | Date {
-        // TODO: FieldUtils.getValueFromPropertyPath(item, fieldName);
-        if (item.hasOwnProperty(fieldName))
-            return item[fieldName];
-        
-        return undefined;
-    }
-
-    private setFieldValue(item: Object, fieldName: string /*, dataType: DataType*/, value: number | string | boolean | Date) {
-        // TODO: FieldUtils.setValueFromPropertyPath(item, fieldName, newValue);
-        if (item.hasOwnProperty(fieldName))
-            item[fieldName] = value;
-    }
-
-    // TODO: move this elsewhere
-    defaultValueFromDataType(dataType: DataType) : any {
-        let result: any = "";
-
-        if (dataType === DataType.Number) {
-            result = 0;
-        } else if (dataType === DataType.Boolean) {
-            result = false;
-        } else if (dataType === DataType.Object) {
-            result = undefined;
-        }
-
-        return result;
     }
 
     private costTypeHasHours(costType: CostType) {

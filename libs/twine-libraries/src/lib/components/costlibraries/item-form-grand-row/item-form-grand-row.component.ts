@@ -4,6 +4,7 @@ import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costc
 import { throwError, Observable } from "rxjs";
 import { catchError } from "rxjs/operators";
 import { DataType } from 'wijmo/wijmo';
+import { FieldUtils } from '../../../utils/fieldutils/fieldutils'
 import { DataEntryLogic, DataEntryInfo, DataEntryMode } from "../../../common/DataEntryLogic";
 import { GrandCostItem} from "../itemRowContainer/item-row";
 
@@ -75,10 +76,10 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges {
             entries.forEach(entry => {
                 const elementId = this.generateElementId(entry.fieldName);
                 
-                let value = this.getFieldValue(this.grandCostItem, entry.fieldName);
+                let value = FieldUtils.getFieldValue(this.grandCostItem, entry.fieldName);
                     
                 if (value == undefined) {
-                    value = this.defaultValueFromDataType(entry.dataType);
+                    value = FieldUtils.defaultValueFromDataType(entry.dataType);
                 }
                     
                 const logic = new DataEntryLogic(elementId, value, entry, this.valueChanged);
@@ -90,12 +91,12 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges {
 
     // the callback function for handling changes
     private valueChanged = (id: string, fieldName: string, dataType: DataType, newValue: any) => {
-        let oldValue = this.getFieldValue(this.grandCostItem, fieldName);
+        let oldValue = FieldUtils.getFieldValue(this.grandCostItem, fieldName);
         if (oldValue == undefined)
-            oldValue = this.defaultValueFromDataType(dataType);
+            oldValue = FieldUtils.defaultValueFromDataType(dataType);
 
         if (oldValue !== newValue) {
-            this.setFieldValue(this.grandCostItem, fieldName, newValue);
+            FieldUtils.setFieldValue(this.grandCostItem, fieldName, newValue);
             this.fieldChanged.emit(fieldName);
         }
     }
@@ -111,35 +112,6 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges {
             appendCostCenterName = "-" + this.costCenter.name;
 
         return `item-${id}-grand-${fieldName}` + appendCostCenterName;
-    }
-
-    private getFieldValue(item: Object, fieldName: string /*, dataType: DataType*/): number |string | boolean | Date {
-        // TODO: FieldUtils.getValueFromPropertyPath(item, fieldName);
-        if (item.hasOwnProperty(fieldName))
-            return item[fieldName];
-
-        return undefined;
-    }
-
-    private setFieldValue(item: Object, fieldName: string /*, dataType: DataType*/, value: number | string | boolean | Date) {
-        // TODO: FieldUtils.setValueFromPropertyPath(item, fieldName, newValue);
-        if (item.hasOwnProperty(fieldName))
-            item[fieldName] = value;
-    }
-
-    // TODO: move this elsewhere
-    defaultValueFromDataType(dataType: DataType) : any {
-        let result: any = "";
-
-        if (dataType === DataType.Number) {
-            result = 0;
-        } else if (dataType === DataType.Boolean) {
-            result = false;
-        } else if (dataType === DataType.Object) {
-            result = undefined;
-        }
-
-        return result;
     }
 }
 
