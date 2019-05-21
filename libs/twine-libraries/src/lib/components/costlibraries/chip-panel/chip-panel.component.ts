@@ -2,7 +2,7 @@
 import { Component, Input, Output, EventEmitter, SimpleChanges } from "@angular/core";
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { Key } from "wijmo/wijmo";
-import { ChipItem, BaseChipConfig, ChipSelectionLogic, ChipSelection } from "../Chip/ChipComponent";
+import { ChipItem, BaseChipConfig, ChipSelectionLogic, ChipSelection } from "../chip/ChipComponent";
 import { TextInputLogic } from "../../../common/textinput/TextInputLogic";
 import { NameSearchProvider, SuggestionSelection, SearchProvider } from "../../../common/autoComplete/SearchProviders";
 
