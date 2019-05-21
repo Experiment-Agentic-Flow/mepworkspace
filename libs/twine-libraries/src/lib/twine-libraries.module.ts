@@ -67,7 +67,6 @@ export const librariesRoutes: Route[] = [
     SystemlevelTablesComponent,
     CosttypeTableComponent,
     CosttypeRowComponent,
-    ComboBoxComponent,
     WbsRowComponent,
     ChipPanelComponent
   ],
