@@ -101,7 +101,7 @@ export class CloseoutComponent implements OnInit {
     //console.log("selectedPanel: " + this.selectedPanel);
     switch (panel) {
       case 'equipment':
-        this.nextButtonText = 'General Expense';
+        this.nextButtonText = 'General Expenses';
         this.showLabor = false;
         this.showEquipment = true;
         this.showGE = false;
@@ -110,7 +110,7 @@ export class CloseoutComponent implements OnInit {
         break;
 
       case 'ge':
-        this.nextButtonText = 'Sub Contractors';
+        this.nextButtonText = 'Sub-contractors';
         this.showLabor = false;
         this.showEquipment = false;
         this.showGE = true;
@@ -128,7 +128,7 @@ export class CloseoutComponent implements OnInit {
         break;
 
       case 'final':
-        this.nextButtonText = 'Final Pricing';
+        this.nextButtonText = 'Back to All Estimates';
         this.showLabor = false;
         this.showEquipment = false;
         this.showGE = false;
@@ -163,7 +163,7 @@ export class CloseoutComponent implements OnInit {
 
       case 'ge':
         this.selectedPanel = 'equipment';
-        this.nextButtonText = 'General Expense';
+        this.nextButtonText = 'General Expenses';
         this.showLabor = false;
         this.showEquipment = true;
         this.showGE = false;
@@ -172,7 +172,7 @@ export class CloseoutComponent implements OnInit {
         break;
 
       case 'subContractors':
-        this.nextButtonText = 'Sub-Contractors';
+        this.nextButtonText = 'Sub-contractors';
         this.selectedPanel = 'ge';
         this.showLabor = false;
         this.showEquipment = false;
@@ -216,18 +216,8 @@ export class CloseoutComponent implements OnInit {
     const selectedPanel = this.selectedPanel;
     switch (selectedPanel) {
       case 'equipment':
-        this.nextButtonText = 'General Expenses';
-        this.selectedPanel = 'ge';
-        this.showLabor = false;
-        this.showEquipment = true;
-        this.showGE = false;
-        this.showSubContractors = false;
-        this.showFinal = false;
-        break;
-
-      case 'ge':
         this.nextButtonText = 'Sub-contractors';
-        this.selectedPanel = 'subContractors';
+        this.selectedPanel = 'ge';
         this.showLabor = false;
         this.showEquipment = false;
         this.showGE = true;
@@ -235,9 +225,9 @@ export class CloseoutComponent implements OnInit {
         this.showFinal = false;
         break;
 
-      case 'subContractors':
+      case 'ge':
         this.nextButtonText = 'Final Pricing';
-        this.selectedPanel = 'final';
+        this.selectedPanel = 'subContractors';
         this.showLabor = false;
         this.showEquipment = false;
         this.showGE = false;
@@ -245,14 +235,19 @@ export class CloseoutComponent implements OnInit {
         this.showFinal = false;
         break;
 
-      case 'final':
-        this.nextButtonText = 'Final Pricing';
+      case 'subContractors':
+        this.nextButtonText = 'Back to All Estimates';
         this.selectedPanel = 'final';
         this.showLabor = false;
         this.showEquipment = false;
         this.showGE = false;
         this.showSubContractors = false;
         this.showFinal = true;
+        break;
+
+      case 'final':
+        // "Back to All Estimates leads back to estimates"
+        this.router.navigate(['/estimates']);
         break;
       case 'labor':
       default:
@@ -271,6 +266,7 @@ export class CloseoutComponent implements OnInit {
           this.nextButtonText = 'General Expenses';
           this.showLabor = false;
           this.showEquipment = true;
+          this.selectedPanel = 'equipment';
         }
         this.showGE = false;
         this.showSubContractors = false;
