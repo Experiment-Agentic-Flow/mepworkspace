@@ -19,7 +19,7 @@
 
     </div>
     <div id="items-list" class="item-list" [style.height]="selected.itemRow ? '0px' : 'auto'">
-        <cdk-virtual-scroll-viewport [style.height]="itemsHeight" itemSize=47> -->
+        <cdk-virtual-scroll-viewport [style.height]="itemsHeight" itemSize=47>
             <ng-container *cdkVirtualFor="let itemRow of itemRows">
                 <item-row-container 
                     [library]="library"
