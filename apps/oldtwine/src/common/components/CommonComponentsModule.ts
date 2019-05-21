@@ -15,7 +15,6 @@ import { ComboBoxComponent } from "./ComboBoxComponent"
 import { CustomCheckBoxComponent } from "./CustomCheckBoxComponent"
 import { DataEntryComponent } from "./DataEntryComponent"
 import { ErrorMessagesComponent } from "./ErrorMessagesComponent"
-import { ExpandoRowComponent } from "../../../../../libs/twine-libraries/src/lib/common/expando-row/expando-row.component";
 import { FilterComboBoxComponent } from "./FilterComboBoxComponent"
 import { FilterComponent } from "./FilterComponent"
 import { PlusMinusTextInputComponent } from "./PlusMinusTextInputComponent"
@@ -55,7 +54,6 @@ import { ClickOnKeysDirective } from "../../common/directives/ClickOnKeysDirecti
         CustomCheckBoxComponent,
         DataEntryComponent,
         ErrorMessagesComponent,
-        ExpandoRowComponent,
         FilterComboBoxComponent,
         FilterComponent,
         PlusMinusTextInputComponent,
@@ -83,7 +81,6 @@ import { ClickOnKeysDirective } from "../../common/directives/ClickOnKeysDirecti
         CustomCheckBoxComponent,
         DataEntryComponent,
         ErrorMessagesComponent,
-        ExpandoRowComponent,
         FilterComboBoxComponent,
         FilterComponent,
         PlusMinusTextInputComponent,
