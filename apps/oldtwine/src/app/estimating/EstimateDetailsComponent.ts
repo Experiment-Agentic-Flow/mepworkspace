@@ -6,7 +6,7 @@ import { ActivatedRoute } from "@angular/router"
 import { EstimateServiceClient } from "./serviceClients/EstimateServiceClient"
 import { EstimatesComponent } from "./EstimatesComponent"
 import { Pipe, PipeTransform } from '@angular/core'
-import { NameSearchType, SuggestionSelection } from "../../common/components/autoComplete/SearchProviders"
+import { NameSearchType, SuggestionSelection } from "../../../../../libs/twine-libraries/src/lib/common/autoComplete/SearchProviders"
 import { LeadEstimatorDto } from "./dto/LeadEstimator"
 import { LeadEstimatorServiceClient } from "./serviceClients/LeadEstimatorServiceClient"
 import { ProjectDto } from "./dto/Project"

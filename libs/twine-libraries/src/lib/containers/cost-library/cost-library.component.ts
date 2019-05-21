@@ -1,5 +1,6 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, ViewChild, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { Guid } from 'guid-typescript';
 // TODO: Add common to paths
 import { LocalizationManager } from "../../common/localization/LocalizationManager"
 
@@ -10,6 +11,7 @@ import { CostVM } from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
 import { WbsVM } from "apps/twineui/src/app/viewModel/wbs";
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
+import {ItemsContainerComponent } from "../../components/costlibraries/ItemsContainer/ItemsContainerComponent"
 import { ItemDto } from 'apps/twineui/src/app/dto/item';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
@@ -22,6 +24,9 @@ import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/servic
   styleUrls: ['./cost-library.component.scss']
 })
 export class CostLibraryComponent implements OnInit, OnDestroy {
+  @ViewChild(ItemsContainerComponent) itemsContainerComponent: ItemsContainerComponent;
+
+  costLibraryId: string;
   private sub: any;
   library: LibraryDataVM;
 
@@ -111,11 +116,18 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     vm.partNumber = dto.partNumber;
     vm.priceCode = dto.priceCode;
     vm.takeoffUnit = dto.takeoffUnit;
-
+    vm.costs = {};
+    if (dto.costs) {
+        Object.keys(dto.costs).forEach(key => {
+            const cost = dto.costs[key];
+            const cloned = new CostVM();
+            Object.assign(cloned, cost);
+            vm.costs[key] = cloned;
+        });
+    }
     //TODO: map these also
-    //vm.costs
-    //vm.wbses
-}
+    vm.wbses = {};
+  }
 
   private setBreadcrumbs(libName: string) {
     this.breadcrumbItems.clear();
@@ -146,22 +158,55 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     return lib;
   }
 
-  private addItem()
-  {
-    let item = new ItemDto();
-    item.description = `Test Item ${Math.random()}`;
-    item.takeoffUnit = "each";
-    item.libraryId = this.library.id;
+  public addItem() {
+      const item = new ItemDto();
+      item.libraryId = this.library.id;
+      item.id = undefined;
+      item.description = `Test Item ${Math.random()}`;  // TODO: I18N
+      item.takeoffUnit = "each";
+      item.code = "";
+      item.formulaId = "1";
+      item.costs = {};
+       //item.costCenterCosts = {};
 
-    //this.costLibraryItemsFacade.createCostLibraryItem(item);
-    //console.log("created a new item " + item.id);
 
-    this.costLibraryItemService.createCostLibraryItem(item).subscribe(data => {
-      let dto = data as ItemDto;
-      let vm = new ItemVM();
-      this.mapItemDtoToVM(dto, vm);
-      this.library.items.push(vm);
-      this.library = this.duplicateLibrary(this.library);
+      const itemVM = new ItemVM();
+      this.mapItemDtoToVM(item, itemVM);
+      this.library.items.push(itemVM);
+      this.itemsContainerComponent.addItemRow(itemVM);  
+/*
+      // pretty sure we don't add the item to the db yet, must wait for the user to enter a unique code
+
+      //this.costLibraryItemsFacade.createCostLibraryItem(item);
+      //console.log("created a new item " + item.id);
+      //let dto = new ItemDto();
+      //this.mapItemVMToDto(dto, item);
+      this.costLibraryItemService.createCostLibraryItem(item).subscribe(data => {
+        const itemVM = new ItemVM();
+        this.mapItemDtoToVM(item, itemVM);
+        this.library.items.push(itemVM);
+        this.itemsContainerComponent.addItemRow(itemVM);  
+
+        console.log ("success saving change");
+      }, error => {
+          console.log ("error saving change");
+      });
+*/
+    }
+
+  mapItemVMToDto(dto: ItemDto, vm: ItemVM) {
+    const nameof = <T>(name: keyof T) => name;   
+    Object.keys(vm).forEach(key => {
+        const value = vm[key];
+        const type = typeof value;
+        if (type === "number" || type === "boolean" || type === "string" || value instanceof Date)
+            dto[key] = value;
+        else if (key == nameof<ItemVM>("costs")) {
+            // need deep copy
+        } else if (key == nameof<ItemVM>("wbses")) {
+            // need deep copy
+        }
+
     });
   }
 
@@ -230,19 +275,88 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     library.name = "Sample Cost Library";
 
     //cost types
-    var costType = new CostTypeVM();
-    costType.code = "Labor";
-    costType.name = "Labour";
+    let costType = new CostTypeVM();
+    costType.id = "1";
+    costType.order = 1;
+    costType.code = "FieldLabor";
+    costType.name = "Field Labour";
+    costType.displayNameConversion = "Productivity"
+    costType.displayNameUnit = "Productivity Unit"
+    costType.displayNameCode = "Mix"
+    costType.displayNameRate = "Rate"
+    costType.displayNameUnitCost = "Unit Cost"
+  
     library.systemCostTypes.push(costType);
 
     costType = new CostTypeVM();
+    costType.id = "2";
+    costType.order = 2;
+    costType.code = "Office Labor";
+    costType.name = "Office Labour";
+    costType.displayNameConversion = "Productivity"
+    costType.displayNameUnit = "Productivity Unit"
+    costType.displayNameCode = "Mix"
+    costType.displayNameRate = "Rate"
+    costType.displayNameUnitCost = "Unit Cost"
+  
+    library.systemCostTypes.push(costType);
+
+    costType = new CostTypeVM();
+    costType.id = "3";
+    costType.order = 3;
     costType.code = "Material";
     costType.name = "Material";
+    costType.displayNameConversion = "Conversion";
+    costType.displayNameUnit = "Unit";
+    costType.displayNameCode = "Price Link";
+    costType.displayNameRate = "Price";
+    costType.displayNameUnitCost = "Unit Cost";
+    costType.displayNameQuantityAdjustment = "Waste";
+
     library.systemCostTypes.push(costType);
 
     costType = new CostTypeVM();
-    costType.code = "Equip";
+    costType.id = "4";
+    costType.order = 4;
+    costType.code = "TempMaterial";
+    costType.name = "Temp Material";
+    costType.displayNameConversion = "Conversion";
+    costType.displayNameUnit = "Unit";
+    costType.displayNameCode = "Price Link";
+    costType.displayNameRate = "Price";
+    costType.displayNameUnitCost = "Unit Cost";
+    costType.displayNameQuantityAdjustment = "Waste";
+
+    library.systemCostTypes.push(costType);
+
+    costType = new CostTypeVM();
+    costType.id = "5";
+    costType.order = 5;
+    costType.code = "Equipment";
     costType.name = "Equipment";
+    costType.displayNameConversion = "Productivity";
+    costType.displayNameUnit = "Productivity Unit";
+    costType.displayNameCode = "Mix";
+    costType.displayNameRate = "Rate";
+    costType.displayNameUnitCost = "Unit Cost";
+    library.systemCostTypes.push(costType);
+
+    costType = new CostTypeVM();
+    costType.id = "6";
+    costType.order = 6;
+    costType.code = "Subcontractor";
+    costType.name = "Subcontractor";
+    costType.displayNameConversion = "Productivity";
+    costType.displayNameUnit = "Productivity Unit";
+    costType.displayNameUnitCost = "Unit Cost";
+    library.systemCostTypes.push(costType);
+
+    costType = new CostTypeVM();
+    costType.id = "7";
+    costType.order = 7;
+    costType.code = "Other";
+    costType.name = "Other";
+    costType.displayNameUnitCost = "Unit Cost"
     library.systemCostTypes.push(costType);
 
     //wbs types
@@ -317,6 +431,15 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     library.wbsTypes.push(wbs9WbsType);
     library.systemWbsTypes.push(wbs9WbsType);
 
+    const wbsJccWbsType = new WbsTypeVM();
+    wbsJccWbsType.code = "JobCostCat";
+    wbsJccWbsType.name = "Job Cost Category";
+    wbsJccWbsType.order = 10;
+    wbsJccWbsType.wbses = [];
+    wbsJccWbsType.isJobCostCategory = true;
+    library.wbsTypes.push(wbsJccWbsType);
+    library.systemWbsTypes.push(wbsJccWbsType);
+
     library.wbsTypes.sort((wt1: WbsTypeVM, wt2: WbsTypeVM) => wt1.order - wt2.order);
 
     //system wbses (wbs items)
@@ -377,6 +500,20 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     wbs9.name = "Insured";
     library.systemWbses.push(wbs9);
 
+    library.costCenters = [];
+
+    let costCenter = new CostCenterVM();
+    costCenter.id = "1";
+    costCenter.order = 1;
+    costCenter.name = "East";
+    library.costCenters.push(costCenter);
+
+    costCenter = new CostCenterVM();
+    costCenter.id = "2";
+    costCenter.order = 3;
+    costCenter.name = "Central";
+    library.costCenters.push(costCenter);
+
     //first item
     var item = new ItemVM();
     library.items.push(item);
@@ -384,9 +521,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     item.code = "0010";
     item.description = "4 inch concrete slab";
     item.takeoffUnit = "sqft";
+    item.formulaId = "1";
     item.costs = {};
     item.wbses = {};
-
+    item.costCenterCosts = {};
+ 
     //first item costs
     var cost = new CostVM();
     cost.costType = library.systemCostTypes[0];
@@ -397,11 +536,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     item.costs[cost.costType.code] = cost;
 
     cost = new CostVM();
-    cost.costType = library.systemCostTypes[1];
+    cost.costType = library.systemCostTypes[2];
     cost.conversion = 0.012345679012345678;
     cost.rate = 80;
     cost.unit = "cuyd";
-    cost.unitCost = 2;
+    cost.unitCost = 4;
     item.costs[cost.costType.code] = cost;
 
     //first item wbses
@@ -411,16 +550,20 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     item.wbses[wbs8WbsType.code] = wbs8;
     item.wbses[wbs9WbsType.code] = wbs9;
 
-    for (let ix = 0; ix < 50000; ix++) {
+    let count = 5;
+    let breakpointhere = 2;
+
+    for (let ix = 0; ix < count; ix++) {
       //second item
       item = new ItemVM();
       library.items.push(item);
       item.id = "" + (ix + 2);
       item.code = "00" + ((ix + 2) * 10);
-      item.description = "Concrete slab finishing " + (ix + 1);
+      item.description = "Concrete slab finishing with id=" + (ix + 2);
       item.takeoffUnit = "sqft";
       item.costs = {};
       item.wbses = {};
+      item.costCenterCosts = {};
       
       //second item costs
       cost = new CostVM();
@@ -437,7 +580,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       item.wbses[acctWbsType.code] = acct1;
       item.wbses[wbs8WbsType.code] = wbs8;
       item.wbses[wbs9WbsType.code] = wbs9;
-    }
+      }
 
     return library;
   }

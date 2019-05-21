@@ -9,7 +9,7 @@ import { ProjectServiceClient } from "./serviceClients/ProjectServiceClient"
 import { ProjectDto } from "./dto/Project"
 import { LeadEstimatorDto } from "./dto/LeadEstimator"
 import { LeadEstimatorServiceClient } from "./serviceClients/LeadEstimatorServiceClient"
-import { NameSearchType, SuggestionSelection } from "../../common/components/autoComplete/SearchProviders"
+import { NameSearchType, SuggestionSelection } from "../../../../../libs/twine-libraries/src/lib/common/autoComplete/SearchProviders"
 import { WizardHelper } from "./ProjectCreationLogic"
 
 import { SmartCategoryQuestionServiceClient, systemQuestionNames } from "./serviceClients/SmartCategoryServiceClients"
