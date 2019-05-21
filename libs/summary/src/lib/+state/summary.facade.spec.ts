@@ -117,9 +117,9 @@ describe('SummaryFacade', () => {
 
     const subject = new SummaryFacade(<any>storeStub);
 
-    subject.updatePricedItemDiscountMultiplier('id', 0.8);
+    subject.updatePricedItemDiscountMultiplier(['id'], 0.8);
 
-    expect(dispatchSpy).toHaveBeenCalledWith(new UpdatePricedItemDiscountMultiplier({ id: 'id', discountMultiplier: 0.8 }));
+    expect(dispatchSpy).toHaveBeenCalledWith(new UpdatePricedItemDiscountMultiplier({ ids: ['id'], discountMultiplier: 0.8 }));
   });
 
   it('bulkUpdatePricedItemDiscountMultiplier should dispatch a BulkUpdatePricedItemDiscountMultiplier action', () => {
@@ -139,9 +139,9 @@ describe('SummaryFacade', () => {
 
     const subject = new SummaryFacade(<any>storeStub);
 
-    subject.updatePricedItemNetPrice('id', 10);
+    subject.updatePricedItemNetPrice(['id'], 10);
 
-    expect(dispatchSpy).toHaveBeenCalledWith(new UpdatePricedItemNetPrice({ id: 'id', netPrice: 10 }));
+    expect(dispatchSpy).toHaveBeenCalledWith(new UpdatePricedItemNetPrice({ ids: ['id'], netPrice: 10 }));
   });
 
   it('updatePricedItemLaborHours should dispatch an UpdatePricedItemLaborHours action', () => {
@@ -150,9 +150,9 @@ describe('SummaryFacade', () => {
 
     const subject = new SummaryFacade(<any>storeStub);
 
-    subject.updatePricedItemLaborHours('id', 5);
+    subject.updatePricedItemLaborHours(['id'], 5);
 
-    expect(dispatchSpy).toHaveBeenCalledWith(new UpdatePricedItemLaborHours({ id: 'id', laborHours: 5 }));
+    expect(dispatchSpy).toHaveBeenCalledWith(new UpdatePricedItemLaborHours({ ids: ['id'], laborHours: 5 }));
   });
 
   it('updateSelectedPricedItems should dispatch an UpdateSelectedPricedItems action', () => {

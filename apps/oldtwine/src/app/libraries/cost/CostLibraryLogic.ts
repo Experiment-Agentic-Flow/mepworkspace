@@ -2,8 +2,8 @@ import { StringPair } from "../../estimating/StringPair"
 import { EstimateDto } from "../../estimating/dto/Estimate"
 import { EstimateWbsTypeDto } from "../../estimating/dto/EstimateWbsType"
 import { EstimateCostCenterDto } from "../../estimating/dto/EstimateCostCenter"
-import { TextInputLogic } from "../../../common/components/TextInputLogic"
-import { NameSearchProvider } from "../../../common/components/autoComplete/SearchProviders"
+import { TextInputLogic } from "../../../../../../libs/twine-libraries/src/lib/components/costlibraries/common/TextInputLogic"
+import { NameSearchProvider } from "../../../../../../libs/twine-libraries/src/lib/common/autoComplete/SearchProviders"
 import { Estimate } from "../../estimating/spreadsheet/data/Estimate"
 import { WbsItem } from "../../estimating/spreadsheet/data/WbsItem";
 import { WbsType } from "../../estimating/spreadsheet/data/WbsType";

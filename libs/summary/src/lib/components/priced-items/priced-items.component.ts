@@ -57,24 +57,49 @@ export class PricedItemsComponent implements OnInit {
     );
 
     this.dataSource$ = this.summaryFacade.pricedItems$.pipe(
-      map((items) =>  this.itemRollUp(items, 'fittingId', 'size')),
+      map((items) => this.itemRollUp(items, 'fittingId', 'size')),
       map(data => new DataSource({
         store: new ArrayStore({
           data: data,
-          key: this.keyFieldName
+          key: this.keyFieldName,
+          onUpdating: (key, update) => this.dataSourceUpdating(update, data.find(x => x.id === key))
         }),
         filter: this.currentFilter
       }))
     );
 
     this.groupPickerOptions = [
-      { name: 'Drawing', dataField: 'drawingName'},
-      { name: 'System', dataField: 'system'},
-      { name: 'Material', dataField: 'material'},
-      { name: 'Item Type', dataField: 'itemType'},
-      { name: 'Manufacturer', dataField: 'manufacturer'}
+      { name: 'Drawing', dataField: 'drawingName' },
+      { name: 'System', dataField: 'system' },
+      { name: 'Material', dataField: 'material' },
+      { name: 'Item Type', dataField: 'itemType' },
+      { name: 'Manufacturer', dataField: 'manufacturer' }
     ]
   }
+
+  dataSourceUpdating(update, rolledItem: RolledUpItemViewModel) {
+    const updatePropertyName = Object.keys(update)[0];
+    const updateValue = Object.values<number>(update)[0];
+
+    switch (updatePropertyName) {
+      case 'discountMultiplier':
+        {
+          this.summaryFacade.updatePricedItemDiscountMultiplier(rolledItem.getItemIds(), updateValue);
+          break;
+        }
+      case 'netPrice':
+        {
+          this.summaryFacade.updatePricedItemNetPrice(rolledItem.getItemIds(), updateValue);
+          break;
+        }
+      case 'laborHours':
+        {
+          this.summaryFacade.updatePricedItemLaborHours(rolledItem.getItemIds(), updateValue);
+          break;
+        }
+    }
+  }
+
 
   onExporting(e) {
     e.component.beginUpdate();
@@ -252,14 +277,14 @@ export class PricedItemsComponent implements OnInit {
   }
 
   private itemRollUp = <k extends keyof PricedItem>(items: PricedItem[], ...keys: k[]) => {
-    const updateDiscountMultiplier = (id, value) => this.summaryFacade.updatePricedItemDiscountMultiplier(id, value);
-    const updateNetPrice = (id, value) => this.summaryFacade.updatePricedItemNetPrice(id, value);
-    const updateLaborHours = (id, value) => this.summaryFacade.updatePricedItemLaborHours(id, value);
+    const updateDiscountMultiplier = (id: string[], value) => this.summaryFacade.updatePricedItemDiscountMultiplier(id, value);
+    const updateNetPrice = (id: string[], value) => this.summaryFacade.updatePricedItemNetPrice(id, value);
+    const updateLaborHours = (id: string[], value) => this.summaryFacade.updatePricedItemLaborHours(id, value);
 
     const modelMap: { [key: string]: RolledUpItemViewModel; } = {};
     items.forEach((item) => {
       const mapKey = keys.reduce((key, rollUpKey) => key += item[rollUpKey], '');
-      modelMap[mapKey] = modelMap[mapKey] || new RolledUpItemViewModel(updateDiscountMultiplier, updateNetPrice, updateLaborHours);
+      modelMap[mapKey] = modelMap[mapKey] || new RolledUpItemViewModel();
       modelMap[mapKey].addItem(item);
     });
     return Object.values(modelMap);
