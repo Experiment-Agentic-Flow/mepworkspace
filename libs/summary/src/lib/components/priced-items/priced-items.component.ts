@@ -1,12 +1,12 @@
-import { Component, OnInit, ViewChild } from "@angular/core";
+import { Component, OnInit, ViewChild, OnDestroy } from "@angular/core";
 import { formatNumber } from "@angular/common";
 import { SummaryFacade } from "../../+state/summary.facade";
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { calculateTotalLabor, calculateTotalPrice } from "../../models/priced-item.view-model";
 import { PricedItem } from "../../models/priced-item.model";
-import { map, distinctUntilChanged, take } from "rxjs/operators";
-import { Observable } from "rxjs";
+import { map, distinctUntilChanged, take, takeWhile, skip } from "rxjs/operators";
+import { Observable, Subscription } from "rxjs";
 import { LocaleService } from "@hcworkspace/share";
 import { RolledUpItemViewModel } from "./rolledup-item.view-model";
 import { DxDataGridComponent } from "devextreme-angular";
@@ -22,7 +22,7 @@ declare interface GroupRowInfo {
   templateUrl: './priced-items.component.html',
   styleUrls: ['priced-items.component.scss']
 })
-export class PricedItemsComponent implements OnInit {
+export class PricedItemsComponent implements OnInit, OnDestroy {
 
   @ViewChild(DxDataGridComponent) dataGrid: DxDataGridComponent;
 
@@ -41,6 +41,7 @@ export class PricedItemsComponent implements OnInit {
   public dataSource$: Observable<DataSource>;
   public currentFilter = { key: 'auto', name: 'Immediately' };
   private readonly keyFieldName = 'id';
+  private summarySubscription: Subscription;
 
   constructor(private summaryFacade: SummaryFacade, private localeService: LocaleService) { }
 
@@ -64,6 +65,12 @@ export class PricedItemsComponent implements OnInit {
       }))
     );
 
+    this.summarySubscription = this.summaryFacade.summary$.pipe(
+      skip(1)
+    ).subscribe(
+      summary => this.summaryFacade.saveSummary(summary)
+    );
+
     this.groupPickerOptions = [
       { name: 'Drawing', dataField: 'drawingName' },
       { name: 'System', dataField: 'system' },
@@ -71,6 +78,11 @@ export class PricedItemsComponent implements OnInit {
       { name: 'Item Type', dataField: 'itemType' },
       { name: 'Manufacturer', dataField: 'manufacturer' }
     ]
+  }
+
+  ngOnDestroy() {
+    console.log(this.summarySubscription['t']);
+    this.summarySubscription.unsubscribe();
   }
 
   dataSourceUpdating(update, rolledItem: RolledUpItemViewModel) {

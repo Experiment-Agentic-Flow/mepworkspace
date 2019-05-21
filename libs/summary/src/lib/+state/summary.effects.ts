@@ -3,11 +3,12 @@ import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 
 import { SummaryPartialState } from './summary.reducer';
-import { SummaryActionTypes, LoadSummary, SummaryLoaded, SummaryLoadError } from './summary.actions';
+import { SummaryActionTypes, LoadSummary, SummaryLoaded, SummaryLoadError, SaveSummary, SummarySaveError, SummarySaved } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
-import { map, tap } from 'rxjs/operators';
+import { map, tap, mapTo } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
 import { SummaryConfig } from '../config/summary.config';
+import { throwError, of } from 'rxjs';
 
 @Injectable()
 export class SummaryEffects {
@@ -33,5 +34,15 @@ export class SummaryEffects {
     }
   });
 
-
+  @Effect()
+  saveSummary$ = this.dataPersistence.optimisticUpdate(SummaryActionTypes.SaveSummary, {
+    run: (action: SaveSummary, state: SummaryPartialState) => {
+      return this.summaryService.putSummary(action.payload).pipe(
+        mapTo(new SummarySaved())
+      );
+    },
+    undoAction: (action: SaveSummary, error) => {
+      return of(new SummarySaveError(error));
+    }
+  });
 }
