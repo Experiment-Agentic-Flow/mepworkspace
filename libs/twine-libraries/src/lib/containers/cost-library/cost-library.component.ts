@@ -6,6 +6,7 @@ import { LocalizationManager } from "../../common/localization/LocalizationManag
 
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
+import { CostCenterDto } from "apps/twineui/src/app/dto/costcenter";
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
 import { CostVM } from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
@@ -33,7 +34,7 @@ export class CostLibraryComponent extends CostLibraryLogic implements OnInit, On
   private sub: any;
   
   // Use settings panel to rename or remove
-  //readonly wbsTypeChipConfig = new Type2ChipConfig();
+  readonly wbsTypeChipConfig = new Type2ChipConfig();
   readonly costCenterChipConfig = new Type2ChipConfig();
 
   // Or use CL svc client instead of facade
@@ -53,13 +54,13 @@ export class CostLibraryComponent extends CostLibraryLogic implements OnInit, On
       if (costLibraryId != "12345"){
         this.costLibraryService.getLibraryForSpreadsheet(costLibraryId).subscribe(data => {
           let dto = data as LibraryDataDto;
-          //console.log("SP recv", dto);
           this.mapLibraryDtoToVM(dto);
+          this.setBreadcrumbs(this.library.name);
         });
       } else {
         this.library = this.createMockLibrary(costLibraryId);
+        this.setBreadcrumbs(this.library.name);
       }
-      this.setBreadcrumbs(this.library.name);
     });
   }
 
@@ -80,9 +81,7 @@ export class CostLibraryComponent extends CostLibraryLogic implements OnInit, On
       this.library.costCenters = [];
       dto.costCenters.forEach(cc => {
         let ccvm = new CostCenterVM();
-        ccvm.id = cc.id;
-        ccvm.name = cc.name;
-        ccvm.libraryId = cc.libraryId;
+        this.mapCostCenterDtoToVM(cc, ccvm);
         this.library.costCenters.push(ccvm);
       });
     } else {
@@ -101,6 +100,12 @@ export class CostLibraryComponent extends CostLibraryLogic implements OnInit, On
       this.mapItemDtoToVM(itemdto, itemvm);
       this.library.items.push(itemvm);
     });
+  }
+
+  mapCostCenterDtoToVM(dto: CostCenterDto, vm: CostCenterVM){
+    vm.id = dto.id;
+    vm.name = dto.name;
+    vm.libraryId = dto.libraryId;
   }
 
   mapItemDtoToVM(dto: ItemDto, vm: ItemVM) {
@@ -209,40 +214,43 @@ export class CostLibraryComponent extends CostLibraryLogic implements OnInit, On
   }
 
   onAddCenter(name: string, panel: ChipPanelComponent) {
-    if (!this.library || !this.library.costCenters)
-      return;
     // Do nothing if center already there
     if (this.library.costCenters.any(cc => cc.name === name))
       return;
 
-    let center = this.addCostCenter(name);
-    if (center){
-      this.costCenterSearchProvider.addItem(center);
-      this.costCenterSearchProvider.reloadSuggestions();
-      // Needed?
-      panel.addChipNoNameCheck(center);
-    }
-  }
-
-  addCostCenter(name: string)
-  {
-    let costCenter = new CostCenterVM();
-    costCenter.name = name;
-    costCenter.libraryId = this.library.id;
+    let dto = new CostCenterDto();
+    dto.name = name;
+    dto.libraryId = this.library.id;
 
     if (this.library.id !== "12345"){
-      this.costCenterService.create(costCenter).subscribe(
+      this.costCenterService.create(dto).subscribe(
         data => {
-          return data;
+          dto.id = data.id;
+          this.costCenterAdded(dto, panel);
         },
         error => {
           console.log("Error adding cost center", error);
         }
       );
     } else {
-      this.library.costCenters.push(costCenter);
-      return costCenter;
+      this.costCenterAdded(dto, panel);
     }
+  }
+
+  private costCenterAdded(dto: CostCenterDto, panel: ChipPanelComponent){
+    let vm = new CostCenterVM();
+    this.mapCostCenterDtoToVM(dto, vm);
+
+    this.costCenterSearchProvider.addItem(vm);
+    this.costCenterSearchProvider.reloadSuggestions();
+    // Needed?
+    panel.addChipNoNameCheck(vm);
+
+    this.library.costCenters.push(vm);
+  }
+
+  onSelectCostCenter(selection: ChipSelection) {
+    console.log("TODO: Finish onSelectCostCenter", selection)
   }
 
   private createMockLibrary (libId: string) : LibraryDataVM
