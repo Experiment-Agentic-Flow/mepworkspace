@@ -4,7 +4,7 @@ export interface CostLibraryDto {
 }
 
 export interface CostLibraryCreateDto extends CostLibraryDto {
-  systemWbsIds?: string[];
+  WorkBreakDownTypeIds?: string[];
   costCenterNames?: string[];
   // TODO: Bool for grid/form view
 }
