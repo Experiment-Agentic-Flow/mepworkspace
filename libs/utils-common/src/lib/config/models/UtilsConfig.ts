@@ -1,5 +1,5 @@
 export interface UtilsConfig {
     production: boolean;
-    version: string;
+    version: any;
     environment: string;
 }

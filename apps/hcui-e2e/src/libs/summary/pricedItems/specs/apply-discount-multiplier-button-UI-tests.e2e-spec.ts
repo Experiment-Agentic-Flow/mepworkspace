@@ -27,10 +27,10 @@ describe('Priced Items - Apply discount multiplier button Tests', () => {
             'C:\\source\\mepworkspace\\apps\\hcui-e2e\\test-data\\pdf-drawings\\' + fileName,
             takeoffData);
 
-        loginIfUserIsNotAlreadyLoggedIn();
-        estimatesPage.clickOnEstimate(estimateName);
-        takeoffPage.clickDropDownChevron();
-        takeoffPage.clickSummaryLink();
+        await loginIfUserIsNotAlreadyLoggedIn();
+        await estimatesPage.clickOnEstimate(estimateName);
+        await takeoffPage.clickDropDownChevron();
+        await takeoffPage.clickSummaryLink();
     })
 
     afterAll(() => {
@@ -41,8 +41,8 @@ describe('Priced Items - Apply discount multiplier button Tests', () => {
         expect(pricedItemsPage.isApplyDiscountMultiplierButtonDisplayed()).toBeFalsy();
     })
 
-    it('Test 2 - ensure that apply discount multiplier button is displayed when a row is selected', () => {
-        pricedItemsPage.selectRows(0);
+    it('Test 2 - ensure that apply discount multiplier button is displayed when a row is selected', async() => {
+        await pricedItemsPage.selectRows(0);
         expect(pricedItemsPage.isApplyDiscountMultiplierButtonDisplayed()).toBeTruthy();
     })
 

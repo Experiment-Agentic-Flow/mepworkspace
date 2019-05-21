@@ -101,8 +101,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
   }
 
   onToolbarPreparing(e) {
-
-    
     e.toolbarOptions.items.unshift({
       location: 'before',
       template: 'ticksheetHeaderAddButton'
@@ -433,7 +431,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'picklistId', material.picklistId);
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'picklistName', material.picklistName);
     this.tickSheetDataGrid.instance.cellValue(item.rowIndex, 'jobItem', material.jobItem);
-    setValueMethod(material.picklistId);
+    setValueMethod(material.id);
 
     // set the selected picklist
     this.picklistService.selectTakeoffPicklist(material.picklistId);

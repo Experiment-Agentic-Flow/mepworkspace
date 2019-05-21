@@ -12,8 +12,7 @@
                 [uploadUrl]="uploadUrl"
                 [httpHeaders]="headers$ | async"
                 (uploaded)="fileUploadComplete($event)"
-                (uploadError)="fileUploadError($event)"
-              >
+                (uploadError)="fileUploadError($event)" >
               </mep-file-upload>
             </div>
           </div>
@@ -23,8 +22,8 @@
                 [drawings]="drawings$ | async"
                 [mepBusy]="loadDrawingsBusy$ | async"
                 mepBusySize="large"
-                mepBusyPosition="top"
-              ></mep-drawings-list>
+                mepBusyPosition="top" >
+              </mep-drawings-list>
             </div>
           </div>
           <!-- <div class="row">
@@ -35,8 +34,8 @@
                 class="btn btn-primary float-right" 
                 id="select-systems-button"
                 routerLink="/picklist"
-                [disabled]="!(canSelectSystems$ | async)"
-              ></dx-button>
+                [disabled]="!(canSelectSystems$ | async)">
+              </dx-button>
             </div>
           </div> -->
         </div>
