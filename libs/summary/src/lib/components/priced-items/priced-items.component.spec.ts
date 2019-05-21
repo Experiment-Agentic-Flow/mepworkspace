@@ -9,6 +9,8 @@ import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
 import { PricedItem } from "../../models/priced-item.model";
 import { By } from "@angular/platform-browser";
 import { LocaleService } from "@hcworkspace/share";
+import { RolledUpItemViewModel } from "./rolledup-item.view-model";
+import { getTestScheduler, hot } from "jasmine-marbles";
 
 
 @Directive({
@@ -23,6 +25,7 @@ class RouterLinkTestDoubleDirective {
 class LocaleFormatterPipeStub implements PipeTransform {
   transform(value: string, ...args: any[]) { }
 }
+
 
 @Component({ selector: 'mep-missing-information-warning-box', template: '' })
 class WarningBoxTestDoubleComponent {}
@@ -67,6 +70,48 @@ describe('Priced items component', () => {
 
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
     expect(subject).toBeTruthy();
+  });
+
+  it('should apply the modified discount multiplier to all items that have been rolled up when the discount multiplier is changed', () => {
+
+    const summaryFacade = TestBed.get(SummaryFacade);
+    const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemDiscountMultiplier').and.callThrough();
+    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    const model = new RolledUpItemViewModel();
+    model.addItem(<any>{ id: 1});
+    model.addItem(<any>{ id: 2});
+
+    const update = { discountMultiplier: 0.75 };
+    subject.dataSourceUpdating(update, model);
+    
+    expect(summaryFacadeSpy).toHaveBeenCalledWith([1,2], 0.75);
+  })
+
+  it('should apply the modified net price to all items that have been rolled up when the net price is changed', () => {
+
+    const summaryFacade = TestBed.get(SummaryFacade);
+    const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemNetPrice').and.callThrough();
+    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    const model = new RolledUpItemViewModel();
+    model.addItem(<any>{ id: 1});
+    model.addItem(<any>{ id: 2});
+
+    subject.dataSourceUpdating({ netPrice: 0.75 }, model);
+
+    expect(summaryFacadeSpy).toHaveBeenCalledWith([1,2], 0.75);
+  })
+
+  it('should apply the update labor hours to all items that have been rolled up when the total labor hours is changed', () => {
+
+    const summaryFacade = TestBed.get(SummaryFacade);
+    const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemLaborHours').and.callThrough();
+    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    const model = new RolledUpItemViewModel();
+    model.addItem(<any>{ id: 1});
+    model.addItem(<any>{ id: 2});
+
+    subject.dataSourceUpdating({ laborHours: 5.0 }, model);
+    expect(summaryFacadeSpy).toHaveBeenCalledWith([1,2], 5.0);
   });
 
   describe('export data', () => {
@@ -715,10 +760,7 @@ describe('Priced items component', () => {
     });
   });
 
-  
-
   describe('dataSource$', () => {
-
     it('should have defined the datasource key as the id of the model', async () => {
       
       const summaryFacade = TestBed.get(SummaryFacade);

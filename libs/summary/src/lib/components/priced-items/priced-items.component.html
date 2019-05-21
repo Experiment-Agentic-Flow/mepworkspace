@@ -57,11 +57,11 @@
     <dxi-column type="selection" [showInColumnChooser]="false"></dxi-column>
 
     <dxi-column dataField="drawingName" caption="Drawing" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
-      [allowEditing]="false" width="150" [showInColumnChooser]="false" [visible]="false">
+      [allowEditing]="false" width="150" [showInColumnChooser]="false" [allowSearch]="false" [visible]="false">
     </dxi-column>
 
     <dxi-column dataField="system" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
-      [allowEditing]="false" width="150" [showInColumnChooser]="false" [visible]="false">
+      [allowEditing]="false" width="150" [showInColumnChooser]="false" [allowSearch]="false" [visible]="false">
     </dxi-column>
 
     <dxi-column dataField="material" headerCellTemplate="defaultHeaderCell" cellTemplate="materialCell" groupCellTemplate="groupedHeaderCell"
@@ -77,7 +77,7 @@
     </dxi-column>
 
     <dxi-column dataField="size" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
-      [width]="70" [allowEditing]="false" [allowGrouping]="false" [allowSearch]="false" [showInColumnChooser]="false">
+      [width]="70" [allowEditing]="false" [allowGrouping]="false" [allowSearch]="false" [showInColumnChooser]="false" calculateSortValue="sortableSize">
     </dxi-column>
 
     <dxi-column dataField="manufacturer" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
