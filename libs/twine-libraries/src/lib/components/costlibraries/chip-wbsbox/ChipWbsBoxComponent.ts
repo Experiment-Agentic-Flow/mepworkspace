@@ -55,6 +55,8 @@ export class ChipWbsBoxComponent {
     @Input() restoreFocusOnError: boolean = true;
     @Input() escapeKeyReverts: boolean = false;
 
+    @Output() selectedWbs = new EventEmitter();
+
     constructor(
         private changeDetectionRef: ChangeDetectorRef
     ) {
@@ -120,9 +122,10 @@ export class ChipWbsBoxComponent {
         }
     }
 
-    chipClicked(arg: [string, MouseEvent]) {
-      //  Just use default impl.
+    chipClicked(arg: [string, MouseEvent], chipItem: ChipItem) {
+        //  Just use default impl.
         this.chipSelector.chipClicked(arg[0], arg[1].shiftKey, this.items);
+        this.selectedWbs.emit(chipItem);
     }
 
     // public for unit test, which will call updateMultiRow separately
