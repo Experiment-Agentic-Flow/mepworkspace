@@ -2,10 +2,10 @@ import { Component, Input, OnInit, OnChanges } from "@angular/core";
 
 @Component({
     selector: "expando-row",
-    templateUrl: "./ExpandoRowContainerComponent.html",
-    styleUrls: ["./ExpandoRowContainerComponent.css"]
+    templateUrl: "./expando-row.component.html",
+    styleUrls: ["./expando-row.component.css"]
 })
-export class ExpandoRowContainerComponent implements OnInit, OnChanges {
+export class ExpandoRowComponent implements OnInit, OnChanges {
     /* The height of a single row.  Unit must be specified. */
     @Input() rowHeight: string;
 
