@@ -31,6 +31,7 @@ import { CosttypeRowComponent } from './components/costtype-row/costtype-row.com
 import { ComboBoxComponent } from '../lib/common/combobox/ComboBoxComponent';
 import { WbsRowComponent } from './components/costlibraries/wbs-row/wbs-row';
 import { ScrollingModule } from "@angular/cdk-experimental/scrolling";
+import { ChipPanelComponent } from './components/costlibraries/chip-panel/chip-panel.component';
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
@@ -66,7 +67,9 @@ export const librariesRoutes: Route[] = [
     SystemlevelTablesComponent,
     CosttypeTableComponent,
     CosttypeRowComponent,
-    WbsRowComponent
+    ComboBoxComponent,
+    WbsRowComponent,
+    ChipPanelComponent
   ],
   providers: [CreateComponent]
 })
