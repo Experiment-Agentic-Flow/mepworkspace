@@ -17,22 +17,24 @@ import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/ser
 import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
 import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
 import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
+import { CostLibraryLogic } from './cost-library-logic';
+import { Type2ChipConfig, ChipSelection } from '../../components/costlibraries/chip/ChipComponent';
+import { ChipPanelComponent } from "../../components/costlibraries/chip-panel/chip-panel.component"
 
 @Component({
   selector: 'hcworkspace-cost-library',
   templateUrl: './cost-library.component.html',
   styleUrls: ['./cost-library.component.scss']
 })
-export class CostLibraryComponent implements OnInit, OnDestroy {
+export class CostLibraryComponent extends CostLibraryLogic implements OnInit, OnDestroy {
   @ViewChild(ItemsContainerComponent) itemsContainerComponent: ItemsContainerComponent;
 
   costLibraryId: string;
   private sub: any;
-  library: LibraryDataVM;
-
-  // Tuple of [text, value]
-  // TODO: Move back to CostLibraryLogic?
-  readonly breadcrumbItems: [string, string][] = [];
+  
+  // Use settings panel to rename or remove
+  //readonly wbsTypeChipConfig = new Type2ChipConfig();
+  readonly costCenterChipConfig = new Type2ChipConfig();
 
   // Or use CL svc client instead of facade
   constructor(
@@ -40,7 +42,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     private costLibraryService: CostLibraryService,
     private costLibraryItemService: CostLibraryItemService,
     private costCenterService: CostCenterService) {
-    this.library = new LibraryDataVM();
+      super();
+      this.library = new LibraryDataVM();
   }
 
   ngOnInit() {
@@ -81,14 +84,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         ccvm.name = cc.name;
         ccvm.libraryId = cc.libraryId;
         this.library.costCenters.push(ccvm);
-
-        if (this.costCenterNames)
-          this.costCenterNames += ", ";
-        this.costCenterNames += cc.name;
       });
     } else {
       this.library.costCenters = undefined;
-      this.costCenterNames = "";
     }
     
     //TODO: get or map these
@@ -210,19 +208,21 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     });
   }
 
-  onAddCenter(name: string, panel: any) { //ChipPanelComponent
+  onAddCenter(name: string, panel: ChipPanelComponent) {
     if (!this.library || !this.library.costCenters)
       return;
     // Do nothing if center already there
-    if (this.library.costCenters.any(cc => cc.name === this.costCenterName))
+    if (this.library.costCenters.any(cc => cc.name === name))
       return;
 
-    this.addCostCenter(name);
+    let center = this.addCostCenter(name);
+    if (center){
+      this.costCenterSearchProvider.addItem(center);
+      this.costCenterSearchProvider.reloadSuggestions();
+      // Needed?
+      panel.addChipNoNameCheck(center);
+    }
   }
-
-  // Test only; remove when done
-  costCenterName: string;
-  costCenterNames = "";
 
   addCostCenter(name: string)
   {
@@ -233,32 +233,16 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     if (this.library.id !== "12345"){
       this.costCenterService.create(costCenter).subscribe(
         data => {
-          if (this.costCenterNames)
-            this.costCenterNames += ", ";
-          this.costCenterNames += data.name;
-  
-          this.costCenterName = "";
+          return data;
         },
         error => {
           console.log("Error adding cost center", error);
-          return;
         }
       );
-    }
-    else{
-      if (this.costCenterNames)
-        this.costCenterNames += ", ";
-      this.costCenterNames += name;
-      
+    } else {
       this.library.costCenters.push(costCenter);
-      this.costCenterName = "";
+      return costCenter;
     }
-
-    // TODO
-    /*this.costCenterSearchProvider.addItem(center);
-    this.costCenterSearchProvider.reloadSuggestions();
-    // Needed?
-    panel.addChipNoNameCheck(center);*/
   }
 
   private createMockLibrary (libId: string) : LibraryDataVM
