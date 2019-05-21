@@ -14,4 +14,5 @@ export class LibraryDataVM {
     systemWbsTypes: WbsTypeVM[];
     systemWbses: WbsVM[];
     systemCostTypes: CostTypeVM[];
+    formulas: {id: string, name: string}[]; // not sure it this will live here or not!
 }

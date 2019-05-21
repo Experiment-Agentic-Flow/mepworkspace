@@ -35,7 +35,7 @@ export class BaseComboComponent {
     selector: "combo-box",
     templateUrl: "./ComboBoxComponent.html",
     styleUrls: [
-        // "./DropDownList.css",
+        "./DropDownList.css",
         "./ComboBoxComponent.css"
     ],
     host: {
@@ -53,26 +53,37 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
     @Input() textAlign = "center";
     @Input() disabled: boolean;
     @Input() source: any;
-    @Input() selectedValue: number;
+    @Input() selectedValue: string;
     @Output() onSelected = new EventEmitter<any>();
     @Output() OnFocusEvent = new EventEmitter();
     @Input() userOption: boolean;
-    @Input() textStyle: boolean = false;
+    @Input() textStyle = false;
     @Input() includeMagicLabel: boolean;
-    @Input() alwaysShowLabel: boolean = true;
+    @Input() alwaysShowLabel = true;
     @Input() label: string;
     @Input() magicLabelHack: string; // TODO: get rid of this when we are able to integrate the magic label directly into the combobox
-    @Input() changeStyle: boolean = false;
-    @Input() isIconItemList: boolean = false;
-    @Input() isSelected: boolean = false;
+    @Input() changeStyle = false;
+    @Input() isIconItemList = false;
+    @Input() isSelected = false;
     @Input() itemListWidth: string;
+    //@Input() isCssNoBorder = false;
     @Output() onFocusVisible = new EventEmitter<any>();
 
-    visible = false;
-    selectedItem: any;
-    selectedText: string;
-    tabDown: boolean = false;
+    private divCombo: HTMLElement;
+    private divComboItems: HTMLElement;
 
+    public visible = false;
+    public selectedItem: any;
+    public selectedText: string;
+    public tabDown = false;
+
+     // Scrolling
+     private readonly maxScrollHeight = 5;
+     private scrollHeight = this.maxScrollHeight;
+     private topIndex = -1;
+     private keyIndex = -1;
+ 
+    
     constructor() {
         super();
     }
@@ -104,7 +115,7 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
         if (change && this.source) {
             let item: any;
 
-            if (change.currentValue >= 0) {
+            if (change.currentValue != undefined) {
                 const selectItems = this.source.filter(type => type.id === change.currentValue);
                 if (selectItems.length > 0) {
                     item = selectItems[0];
@@ -115,7 +126,7 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
         }
     }
 
-    private loadSelectedText() {
+    public loadSelectedText() {
         if (this.source && Array.isArray(this.source) && this.source.firstOrDefault) {
             let item = this.source.firstOrDefault(i => i.id == this.selectedValue);
             if (item) {
@@ -126,7 +137,7 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
 
 
     get showMagicLabel(): boolean {
-        return this.alwaysShowLabel ? true : this.selectedValue > 0;
+        return this.alwaysShowLabel ? true : !!this.selectedValue;
     }
 
     onSelect(item: any) {
@@ -154,7 +165,7 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
 
     private updateMagicLabel() {
         if (this.magicLabelHack) {
-            let labelElement = document.getElementById(this.magicLabelHack);
+            const labelElement = document.getElementById(this.magicLabelHack);
             if (labelElement)
                 labelElement.innerHTML = this.showMagicLabel ? this.label : "&nbsp;";
         }
@@ -177,9 +188,6 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
     onScroll(event) {
         this.positionSuggestions();
     }
-
-    private divCombo: HTMLElement;
-    private divComboItems: HTMLElement;
 
     @HostListener("document:click", ["$event"])
     private onDocClick(event: MouseEvent) {
@@ -206,12 +214,6 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
             this.divComboItems.style.top = (this.divCombo.offsetTop + this.divCombo.offsetHeight) + "px";
         }
     }
-
-    // Scrolling
-    private readonly maxScrollHeight = 5;
-    private scrollHeight = this.maxScrollHeight;
-    private topIndex = -1;
-    private keyIndex = -1;
 
     onKeyDown(event: KeyboardEvent) {
         if (this.keySuggestion != null) {

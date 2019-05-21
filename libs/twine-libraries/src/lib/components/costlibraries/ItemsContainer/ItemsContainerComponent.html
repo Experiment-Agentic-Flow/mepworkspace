@@ -1,25 +1,42 @@
 <div class="items-container">
     <div class="column-heading-row">
         <span class="column-heading-cell" style="width: 32px">&nbsp;</span>
-        <ng-container *ngFor="let column of itemColumns">
-            <span class="column-heading-cell" [style.width]="column.width">{{column.name}}</span>
+        <ng-container *ngFor="let column of itemColumnInfos">
+            <span class="column-heading-cell" [style.width]="column.width + 'px'">{{column.fieldDisplayName}}</span>
         </ng-container>
     </div>
-    <!--<div class="item-list" id="items-list" style="overflow: scroll" [style.height]="itemsHeight">
-        <div *ngFor="let item of library.items">
-            <item-row-container [item]="item" [itemColumns]="itemColumns"></item-row-container>
-        </div>
-    </div>-->
-    <div id="item-form" class="item-list" [style.height]="selected.item ? itemFormHeight : '0px'">
-        <item-row-container [library]="library" [item]="selected.item" [itemColumns]="itemColumns" [selected]="selected" [isExpanded]="true"></item-row-container>
+    <div id="item-form" class="item-list" [style.height]="selected.itemRow ? itemFormHeight : '0px'">
+        <item-row-container 
+                [library]="library"
+                [selected]="selected"
+                [isExpanded]="true"                    
+                [itemRow]="selected.itemRow" 
+                [itemColumnInfos]="itemColumnInfos" 
+                [testItemUniqueItemCode]="testItemUniqueItemCode"
+                (fieldChanged)="fieldChanged($event)"
+                (itemAdded)="itemAdded($event)"
+                (itemDeleted)="itemDeleted($event)"></item-row-container>
+
     </div>
-    <div id="items-list" class="item-list" [style.height]="selected.item ? '0px' : 'auto'" (focusout)="onFocusOut()">
-        <cdk-virtual-scroll-viewport [style.height]="itemsHeight" itemSize=47>
-            <ng-container *cdkVirtualFor="let item of library.items">
-                <item-row-container [library]="library" [item]="item" [itemColumns]="itemColumns" [selected]="selected" [isExpanded]="false"></item-row-container>
+    <div id="items-list" class="item-list" [style.height]="selected.itemRow ? '0px' : 'auto'">
+        <cdk-virtual-scroll-viewport [style.height]="itemsHeight" itemSize=47> -->
+            <ng-container *cdkVirtualFor="let itemRow of itemRows">
+                <item-row-container 
+                    [library]="library"
+                    [selected]="selected"
+                    [isExpanded]="false"                    
+                    [itemRow]="itemRow" 
+                    [itemColumnInfos]="itemColumnInfos" 
+                    [testItemUniqueItemCode]="testItemUniqueItemCode"
+                    (fieldChanged)="fieldChanged($event)"
+                    (itemAdded)="itemAdded($event)"
+                    (itemDeleted)="itemDeleted($event)"></item-row-container>
             </ng-container>
             <!-- Padding for More -->
             <div style="height: 60px">&nbsp;</div>
         </cdk-virtual-scroll-viewport>
+        
     </div>
 </div>
+
+
