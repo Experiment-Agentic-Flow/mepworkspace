@@ -27,7 +27,7 @@ describe('Summary Reducer', () => {
       };
       summaryReducer(state, <any>{});
 
-      const action = new UpdatePricedItemDiscountMultiplier({ id: 'id', discountMultiplier: 0.5 });
+      const action = new UpdatePricedItemDiscountMultiplier({ ids: ['id'], discountMultiplier: 0.5 });
       const currentState = summaryReducer(state, action);
       expect(currentState.summary.pricedItems.filter(item => item.id === 'id')[0].discountMultiplier).toBe(0.5);
     });
@@ -40,7 +40,7 @@ describe('Summary Reducer', () => {
       };
       summaryReducer(state, <any>{});
 
-      const action = new UpdatePricedItemDiscountMultiplier({ id: 'id', discountMultiplier: 0.5 });
+      const action = new UpdatePricedItemDiscountMultiplier({ ids: ['id'], discountMultiplier: 0.5 });
       const currentState = summaryReducer(state, action);
       expect(currentState.summary.pricedItems[0].discountMultiplier).toBe(0.0);
     });
@@ -141,7 +141,7 @@ describe('Summary Reducer', () => {
       };
       summaryReducer(state, <any>{});
 
-      const action = new UpdatePricedItemDiscountMultiplier({ id: 'id', discountMultiplier: 0.5 });
+      const action = new UpdatePricedItemDiscountMultiplier({ ids: ['id'], discountMultiplier: 0.5 });
       const currentState = summaryReducer(state, action);
       expect(currentState.summary.pricedItems.filter(item => item.id === 'id')[0].netPrice).toBe(5);
     });
@@ -154,7 +154,7 @@ describe('Summary Reducer', () => {
       };
       summaryReducer(state, <any>{});
 
-      const action = new UpdatePricedItemDiscountMultiplier({ id: 'id', discountMultiplier: 0.5 });
+      const action = new UpdatePricedItemDiscountMultiplier({ ids: ['id'], discountMultiplier: 0.5 });
       const currentState = summaryReducer(state, action);
       expect(currentState.summary.pricedItems[0].netPrice).toBe(10);
     });
@@ -167,7 +167,7 @@ describe('Summary Reducer', () => {
       };
       summaryReducer(state, <any>{});
 
-      const action = new UpdatePricedItemNetPrice({ id: 'id', netPrice: 5 });
+      const action = new UpdatePricedItemNetPrice({ ids: ['id'], netPrice: 5 });
       const currentState = summaryReducer(state, action);
       expect(currentState.summary.pricedItems.filter(item => item.id === 'id')[0].netPrice).toBe(5);
     });
@@ -180,7 +180,7 @@ describe('Summary Reducer', () => {
       };
       summaryReducer(state, <any>{});
 
-      const action = new UpdatePricedItemNetPrice({ id: 'id', netPrice: 5 });
+      const action = new UpdatePricedItemNetPrice({ ids: ['id'], netPrice: 5 });
       const currentState = summaryReducer(state, action);
       expect(currentState.summary.pricedItems.filter(item => item.id === 'id')[0].discountMultiplier).toBe(0.5);
     });
@@ -192,7 +192,7 @@ describe('Summary Reducer', () => {
       };
       summaryReducer(state, <any>{});
 
-      const action = new UpdatePricedItemNetPrice({ id: 'id', netPrice: 100 });
+      const action = new UpdatePricedItemNetPrice({ ids: ['id'], netPrice: 100 });
       const currentState = summaryReducer(state, action);
       expect(currentState.summary.pricedItems[0].discountMultiplier).toBe(0);
     });
@@ -205,7 +205,7 @@ describe('Summary Reducer', () => {
 
       };
 
-      const action = new UpdatePricedItemLaborHours({ id: 'id', laborHours: 10 });
+      const action = new UpdatePricedItemLaborHours({ ids: ['id'], laborHours: 10 });
       const currentState = summaryReducer(state, action);
       expect(currentState.summary.pricedItems.filter(item => item.id === 'id')[0].laborHours).toBe(10);
     });
@@ -267,7 +267,7 @@ describe('Summary Reducer', () => {
       };
       summaryReducer(state, <any>{});
 
-      const action = new UpdatePricedItemDiscountMultiplier({ id: 'id', discountMultiplier: 0.5 });
+      const action = new UpdatePricedItemDiscountMultiplier({ ids: ['id'], discountMultiplier: 0.5 });
       const currentState=summaryReducer(state, action);
       expect(currentState.summary.pricedItems).toEqual(<any>[
         jasmine.objectContaining({id: 'id', discountMultiplierManuallyChanged: true})
@@ -281,7 +281,7 @@ describe('Summary Reducer', () => {
       };
       summaryReducer(state, <any>{});
 
-      const action = new UpdatePricedItemDiscountMultiplier({ id: 'id', discountMultiplier: 0.5 });
+      const action = new UpdatePricedItemDiscountMultiplier({ ids: ['id'], discountMultiplier: 0.5 });
       const currentState=summaryReducer(state, action);
       expect(currentState.summary.pricedItems).toEqual(<any>[
         jasmine.objectContaining({id: 'id', netPriceManuallyChanged: false})
@@ -296,7 +296,7 @@ describe('Summary Reducer', () => {
       };
       summaryReducer(state, <any>{});
 
-      const action = new UpdatePricedItemNetPrice({ id: 'id', netPrice: 5 });
+      const action = new UpdatePricedItemNetPrice({ ids: ['id'], netPrice: 5 });
       const currentState=summaryReducer(state, action);
       expect(currentState.summary.pricedItems).toEqual(<any>[
         jasmine.objectContaining({ id: 'id', netPriceManuallyChanged: true })
@@ -311,7 +311,7 @@ describe('Summary Reducer', () => {
       };
       summaryReducer(state, <any>{});
 
-      const action = new UpdatePricedItemNetPrice({ id: 'id', netPrice: 5 });
+      const action = new UpdatePricedItemNetPrice({ ids: ['id'], netPrice: 5 });
       const currentState=summaryReducer(state, action);
       expect(currentState.summary.pricedItems).toEqual(<any>[
         jasmine.objectContaining({ id: 'id', discountMultiplierManuallyChanged: false })
@@ -324,7 +324,7 @@ describe('Summary Reducer', () => {
         summaryLoaded: true
       };
 
-      const action = new UpdatePricedItemLaborHours({ id: 'id', laborHours: 10 });
+      const action = new UpdatePricedItemLaborHours({ ids: ['id'], laborHours: 10 });
       const currentState=summaryReducer(state, action);
 
       expect(currentState.summary.pricedItems).toEqual(<any>[
