@@ -7,7 +7,7 @@ import { SubgroupComponent } from '../subgroup/subgroup.component';
 import { SubaddquoteComponent } from '../subaddquote/subaddquote.component';
 import { SubquotelistComponent } from '../subquotelist/subquotelist.component';
 import { SubgroupfooterComponent } from '../subgroupfooter/subgroupfooter.component';
-import { CloseoutFacade } from '@hcworkspace/persist';
+import { CloseoutFacade, SubContractorGroup } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
@@ -47,4 +47,74 @@ describe('SubgrouplistComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+
+  it('should call footerDataChange', () => {
+   class SubContractorGroupMock implements SubContractorGroup{
+     id: string;     name: string;
+     subtotal: number;
+     tax: number;
+     markup: number;
+     overhead: number;
+     calculated: boolean;
+     subContractors: import("../../../../../persist/src").SubContractor[];
+     total: number;
+     deleted: boolean;
+   }
+
+   const subContractorGroupModel = new SubContractorGroupMock();
+   spyOn(closeoutFacadeStub, 'updateSub');
+   component.footerDataChange(subContractorGroupModel);
+   expect(closeoutFacadeStub.updateSub).toHaveBeenCalled();
+  });
+
+  it('should call beginEdit', () => {
+    class SubContractorGroupMock implements SubContractorGroup{
+      id: string;     name: string;
+      subtotal: number;
+      tax: number;
+      markup: number;
+      overhead: number;
+      calculated: boolean;
+      subContractors: import("../../../../../persist/src").SubContractor[];
+      total: number;
+      deleted: boolean;
+    }
+ 
+    const subContractorGroupModel = new SubContractorGroupMock();
+    subContractorGroupModel.name = 'test';
+    component.beginEdit(subContractorGroupModel);
+    expect(component.currentlyEditingSubContractorGroup).toEqual(subContractorGroupModel);
+    expect(component.currentlyEditingSubContractorGroup.name).toEqual('test');
+  });
+
+
+  it('should delete SubGroup', () => {
+    class SubContractorGroupMock implements SubContractorGroup{
+      id: string;     name: string;
+      subtotal: number;
+      tax: number;
+      markup: number;
+      overhead: number;
+      calculated: boolean;
+      subContractors: import("../../../../../persist/src").SubContractor[];
+      total: number;
+      deleted: boolean;
+    }
+   const e = '';
+    const subContractorGroupModel = new SubContractorGroupMock();
+    spyOn(closeoutFacadeStub, 'updateSub');
+    component.deleteSubGroup(e,2,subContractorGroupModel);
+    expect(subContractorGroupModel.deleted).toEqual(true);
+    expect(closeoutFacadeStub.updateSub).toHaveBeenCalled();
+   });
+
+   
+
+
+  // beginEdit(subContractorGroup: SubContractorGroup) {
+  //   this.currentlyEditingSubContractorGroup = subContractorGroup;
+  //   this.originalSubContractorGroupName = subContractorGroup.name;
+  // }
+   
 });

@@ -11,6 +11,7 @@ export class FinallabordetailComponent implements OnInit {
   constructor(private closeoutFacade: CloseoutFacade) { }
 
   ngOnInit() {
+
   }
 
   onViewDirectLabor(){

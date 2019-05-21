@@ -22,20 +22,20 @@ export class SummaryFacade {
     this.store.dispatch(new LoadSummary());
   }
 
-  updatePricedItemDiscountMultiplier(id: string, discountMultiplier: number) {
-    this.store.dispatch(new UpdatePricedItemDiscountMultiplier({ id, discountMultiplier }));
+  updatePricedItemDiscountMultiplier(ids: string[], discountMultiplier: number) {
+    this.store.dispatch(new UpdatePricedItemDiscountMultiplier({ ids, discountMultiplier }));
   }
 
   bulkUpdatePricedItemDiscountMultiplier(discountMultiplier: number) {
     this.store.dispatch(new BulkUpdatePricedItemDiscountMultiplier({ discountMultiplier }));
   }
 
-  updatePricedItemNetPrice(id: string, netPrice : number) {
-    this.store.dispatch(new UpdatePricedItemNetPrice({ id, netPrice }));
+  updatePricedItemNetPrice(ids: string[], netPrice : number) {
+    this.store.dispatch(new UpdatePricedItemNetPrice({ ids, netPrice }));
   }
 
-  updatePricedItemLaborHours(id: string, laborHours: number) {
-    this.store.dispatch(new UpdatePricedItemLaborHours({ id, laborHours }));
+  updatePricedItemLaborHours(ids: string[], laborHours: number) {
+    this.store.dispatch(new UpdatePricedItemLaborHours({ ids, laborHours }));
   }
 
   updateSelectedPricedItems(ids: string[]) {

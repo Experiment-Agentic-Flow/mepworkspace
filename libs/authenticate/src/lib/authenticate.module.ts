@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
 import { LoginComponent } from './login/login.component';
-import { ActiveUserComponent } from './active-user/active-user.component';
+import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
 import { StoreModule } from '@ngrx/store';
 import { DxPopoverModule } from 'devextreme-angular';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
@@ -19,8 +19,8 @@ export const authenticateRoutes: Route[] = [];
     EffectsModule.forFeature([AuthEffects]),
 
   ],
-  declarations: [LoginComponent, ActiveUserComponent],
-  exports: [ActiveUserComponent, LoginComponent]
+  declarations: [LoginComponent, SettingsMenuComponent],
+  exports: [SettingsMenuComponent, LoginComponent]
   ,
   providers: [ {
     provide: HTTP_INTERCEPTORS,
