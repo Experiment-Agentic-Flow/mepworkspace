@@ -37,6 +37,7 @@ describe('Priced items component', () => {
   beforeEach(async(() => {
 
     const summaryFacade = <any>{
+      summary$: of(),
       get selectedPricedItemIds$() { return of(); },
       get pricedItems$() {
         return of();
@@ -929,6 +930,50 @@ describe('Priced items component', () => {
         }
       }
       )).toEqual(false);
+    });
+  });
+
+  fdescribe('Summary saving', () => {
+    it('should not save when the component first loads', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.saveSummary = jasmine.createSpy('saveSummary');
+      summaryFacade.summary$ = <any>of({})
+      
+      subject.ngOnInit();
+
+      expect(summaryFacade.saveSummary).not.toHaveBeenCalled();      
+    });
+
+    it('should save when summary$ emits after the component first loads', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.saveSummary = jasmine.createSpy('saveSummary');
+      summaryFacade.summary$ = <any>of({ id: 'summary-1' }, { id: 'summary-1' })
+      
+      subject.ngOnInit();
+
+      expect(summaryFacade.saveSummary).toHaveBeenCalledTimes(1);  
+      expect(summaryFacade.saveSummary).toHaveBeenCalledWith({ id: 'summary-1' });
+    });
+
+    it('should unsubscribe when the component is destroyed', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.summary$ = hot('ab', { a: { id: 'summary-1' }, b: { id: 'summary-1' } });
+
+      let unsubscribeStub;
+      let subscribe = summaryFacade.summary$.subscribe;
+      spyOn(summaryFacade.summary$, 'subscribe').and.callFake(next => {
+        const sub = subscribe.call(summaryFacade.summary$, next);
+        unsubscribeStub = spyOn(sub, 'unsubscribe');
+        return sub;
+      })    
+
+      subject.ngOnInit();
+      subject.ngOnDestroy();
+
+      expect(unsubscribeStub).toHaveBeenCalled();  
     });
   });
 });
