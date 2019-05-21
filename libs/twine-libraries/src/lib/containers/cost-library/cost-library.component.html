@@ -46,15 +46,16 @@
                   <!-- TODO: Remove when panel is ready -->
                   TODO: WBS chips
               </div>              
-              <div class="col-6 p-0 pl-3" *ngIf="library.costCenters">
+              <div class="col-6 p-0 pl-3" *ngIf="library && library.costCenters && library.costCenters.length > 0">
                 <!-- Hide it if multi-dimensional pricing is OFF -->
                 <chip-panel #panel2 id="panel2" [config]="costCenterChipConfig" maxLength="128" [multiple]="true"
                   panelTitle="COST CENTERS" i18n-panelTitle="COST CENTERS@@CostLibraryComponent_Labels_CostCenters"
                   [itemsSource]="costCentersToDisplayAsChips" [itemsSearch]="costCentersToDisplayAsChips"
                   [searchLogic]="costCenterSearchLogic" 
-                  (onAdd)="onAddCenter($event, panel2)"></chip-panel> 
+                  (onAdd)="onAddCenter($event, panel2)"
+                  (onSelect)="onSelectCostCenter($event)"></chip-panel> 
                   <!-- TODO: Pull these in when chip-panel has editor -->
-                  <!-- (onSelect)="onSelectCostCenter($event)" [searchProvider]="costCenterSearchProvider"-->
+                  <!-- [searchProvider]="costCenterSearchProvider"-->
               </div>
             </div>
           </div>
