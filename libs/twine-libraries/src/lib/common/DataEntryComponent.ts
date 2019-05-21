@@ -1,0 +1,90 @@
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from "@angular/core";
+//import { TextInputLogic, TextInputLogicMode } from "common/components/TextInputLogic";
+import { DataEntryLogic, DataEntryInfo } from "./DataEntryLogic";
+import { DataEntryMode } from "./DataEntryLogic";
+//import { AutoCompleteComponent } from "common/components/AutoCompleteComponent";
+import { ComboBoxComponent } from "./combobox/ComboBoxComponent";
+import { CheckBoxComboBoxComponent } from "./combobox/CheckBoxComboBoxComponent";
+import { TextInputComponent } from "./textinput/TextInputComponent";
+
+//import { DataType } from 'wijmo/wijmo';
+//import { NameSearchType, SearchProvider, SuggestionSelection } from "common/components/autoComplete/SearchProviders"
+//import { FieldValueRec } from 'app/estimating/spreadsheet/view/ViewUtils'
+//import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
+
+@Component({
+    selector: "data-entry",
+    templateUrl: "./DataEntryComponent.html",
+    styleUrls: [
+        "./DataEntryComponent.css"
+    ]
+})
+export class DataEntryComponent implements OnInit, OnChanges {
+    @Input() id: string;
+    @Input() logic: DataEntryLogic;
+    @Output() onFocusEvent = new EventEmitter();    
+    @Output() onFocusOutEvent = new EventEmitter();
+
+    ngOnChanges(changes: SimpleChanges) {
+        //console.log("DataEntryComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
+    }
+
+    ngOnInit() {
+    }
+
+    get label(): string {
+        let value: string;
+        if (this.logic)
+            value = this.logic.label
+        else
+            value = "???";
+
+        return value;
+    }
+
+    checkValidLogic(): boolean {
+        if (!this.logic)
+            console.log("missing logic");
+        else if (!this.logic.dataEntryInfo)
+            console.log("missing logic.dataEntryInfo");
+        else
+            return true;
+
+        return false;
+    }
+
+    get isTextInput(): boolean {
+        if (!this.checkValidLogic())
+            return false;
+
+        return this.logic.dataEntryInfo.fieldName != "" && this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.TextInput; 
+    }
+
+    get isAutoComplete(): boolean {
+        if (!this.checkValidLogic())
+            return false;
+
+        return this.logic.dataEntryInfo.fieldName != "" && this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.AutoComplete;
+    }
+
+    get isComboBox(): boolean {
+        if (!this.checkValidLogic())
+            return false;
+
+        return this.logic.dataEntryInfo.fieldName != "" && this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.ComboBox;
+    }
+
+    get isCheckBoxComboBox(): boolean {
+        if (!this.checkValidLogic())
+            return false;
+
+        return this.logic.dataEntryInfo.fieldName != "" && this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.CheckboxComboBox;
+    }
+
+    get isSpacer(): boolean {
+        if (!this.checkValidLogic())
+            return false;
+
+        return this.logic.dataEntryInfo.fieldName == "";
+    }
+}

@@ -1,20 +1,25 @@
 // TODO: Move to common if shared w/ others
-import { Component, Input, Output, EventEmitter, SimpleChanges } from "@angular/core"
+import { Component, Input, Output, EventEmitter, SimpleChanges } from "@angular/core";
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
-import { Key } from "wijmo/wijmo"
-import { ChipItem, BaseChipConfig, ChipSelectionLogic, ChipSelection } from "./ChipComponent"
-import { TextInputLogic } from "../../common/components/TextInputLogic"
-import { NameSearchProvider, SuggestionSelection, SearchProvider } from "../../common/components/autoComplete/SearchProviders"
-import { EstimatingEntity } from "../estimating/dto/EstimatingEntity"
+import { Key } from "wijmo/wijmo";
+import { ChipItem, BaseChipConfig, ChipSelectionLogic, ChipSelection } from "../chip/ChipComponent";
+import { TextInputLogic } from "../../../common/textinput/TextInputLogic";
+import { NameSearchProvider, SuggestionSelection, SearchProvider } from "../../../common/autoComplete/SearchProviders";
 
-// Chip panel for WBS and cost center
-// To be used in cost lib pages like https://projects.invisionapp.com/d/main#/console/16365116/339908939/preview
-// ChipPanelComponent can't be generic (TName) for searchProvider because TestBed.createComponent can't create generic component!
+// NOTE: ChipPanelComponent wasnt made generic (TName) for searchProvider because TestBed.createComponent can't create generic component!
+// Seems like we should find some way to do this or an alternate solution.
+
+/**
+ * An expandable container for displaying a list of chips.
+ * 
+ * @remarks
+ * Used in cost lib pages like https://projects.invisionapp.com/d/main#/console/16365116/339908939/preview
+ */
 @Component({
     selector: 'chip-panel',
-    templateUrl: './ChipPanelComponent.html',
+    templateUrl: './chip-panel.component.html',
     styleUrls: [
-        "./ChipPanelComponent.css"
+        "./chip-panel.component.css"
     ]
 })
 export class ChipPanelComponent {
@@ -31,7 +36,8 @@ export class ChipPanelComponent {
     @Input() itemsSearch: any[];
 
     @Input() maxLength: number;
-    @Input() searchProvider: NameSearchProvider<EstimatingEntity>;
+    // TODO: Make more generic...
+    //@Input() searchProvider: NameSearchProvider<EstimatingEntity>;
     @Input() searchLogic: TextInputLogic;
     // TODO: Other chip id policy for globally unique ones (WBS and cost center may have same id)
 
@@ -151,7 +157,8 @@ export class ChipPanelComponent {
     }
 
     // public for unit test, which will call updateMultiRow separately
-    addChip(value: EstimatingEntity, update: boolean = true) {
+    // TODO: value was EstimatingEntity, updated based on solution for "searchProvider".
+    addChip(value: any, update: boolean = true) {
         if (!value)
             return;
         let name = value.name;
@@ -166,7 +173,8 @@ export class ChipPanelComponent {
             this.addChipNoNameCheck(value, update);
     }
 
-    addChipNoNameCheck(value: EstimatingEntity, update: boolean = true) {
+    // TODO: value was EstimatingEntity, updated based on solution for "searchProvider".
+    addChipNoNameCheck(value: any, update: boolean = true) {
         const item = this.config.createChipItem(this.makeItemId(Object.throwIfUndefined(value.id)), Object.throwIfUndefined(value.name));
         this.items.push(item);
         this.adding = false;
