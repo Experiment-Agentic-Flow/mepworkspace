@@ -28,9 +28,9 @@ export class SubquoteComponent implements OnInit {
   }
 
 
-  onFocusInAction(e: any) {
-    const inputEl = e.element.querySelector(".dx-texteditor-input");
-    inputEl.selectionStart = 0;
-    inputEl.selectionEnd = inputEl.value.length;
-  }
+  // onFocusInAction(e: any) {
+  //   const inputEl = e.element.querySelector(".dx-texteditor-input");
+  //   inputEl.selectionStart = 0;
+  //   inputEl.selectionEnd = inputEl.value.length;
+  // }
 }
