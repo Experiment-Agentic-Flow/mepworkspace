@@ -1,11 +1,11 @@
 import { SummaryFacade } from "../../+state/summary.facade";
-import { of } from "rxjs";
+import { of, BehaviorSubject, EMPTY } from "rxjs";
 import { TestBed, async } from "@angular/core/testing";
 import { PricedItemsComponent } from "./priced-items.component";
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { PricedItemViewModel } from "../../models/priced-item.view-model";
 import { ApplyDiscountComponent } from "../apply-discount/apply-discount.component";
-import { hot, getTestScheduler } from "jasmine-marbles";
+import { hot, getTestScheduler, cold } from "jasmine-marbles";
 import { Directive, Input, Pipe, PipeTransform, Component } from "@angular/core";
 import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
 import { PricedItem } from "../../models/priced-item.model";
@@ -765,6 +765,37 @@ describe('Priced items component', () => {
     });
   });
 
+  describe('allowEditing$', () => {
+    it('should return observable of true if pickedGroups is not yet defined', () => {
+      const subject = TestBed.get(PricedItemsComponent);
+      const ofTrue= cold('(a|)', { a: true });
+      expect(subject.allowEditing$).toBeObservable(ofTrue);
+    });
+
+    it('should return observable of true if pickedGroups is empty', () => {
+      const subject = TestBed.get(PricedItemsComponent);
+      subject.pickedGroups$ = of(undefined);
+      const ofTrue= cold('(a|)', { a: true });
+      expect(subject.allowEditing$).toBeObservable(ofTrue);
+    });
+
+    it('should return true if the grid is not grouped',()=>{
+      const subject = TestBed.get(PricedItemsComponent);
+      subject.pickedGroups$ = of([]);
+      const ofTrue = cold('(a|)', { a: true });
+      expect(subject.allowEditing$).toBeObservable(ofTrue);
+
+    });
+
+    it('should return false if the grid is grouped', () => {
+      const subject = TestBed.get(PricedItemsComponent);
+      subject.pickedGroups$ = of( ['system']);
+      const ofFalse = cold('(a|)', { a: false });
+      expect(subject.allowEditing$).toBeObservable(ofFalse);
+    });
+
+  });
+
   describe('dataSource$', () => {
 
     it('should roll up priced items based on the fitting Id and size by default', async () => {
@@ -790,67 +821,97 @@ describe('Priced items component', () => {
   });
 
   describe('groupPickerSelectionChanged', () => {
-    it('should add the selected colum key to the selectedGroupPickerKeys collection', () => {
+    it('should set set selected=true for groups which are selected', () => {
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.groupPickerOptions = [{ name: 'Drawing', dataField: 'drawingName', selected: false }, { name: 'System', dataField: 'system', selected: false }];
+      subject.groupPickerOptions$ = new BehaviorSubject<any[]>([]);
+      const nextSpy = spyOn(subject.groupPickerOptions$, 'next').and.callThrough();
       subject.dataGrid = <any>{ instance: { columnOption() { } } }
 
       const args = {
         addedItems: [
-          { name: 'System', dataField: 'systemName' },
-          { name: 'Drawing', dataField: 'drawingName' }
+          { name: 'System', dataField: 'system' },
         ],
         removedItems: []
       };
-      subject.groupPickerSelectionChanged(args)
-      expect(subject.selectedGroupPickerKeys).toEqual(['systemName', 'drawingName']);
+      subject.groupPickerSelectionChanged(args);
+      expect(subject.groupPickerOptions.find(item => item.dataField === 'system').selected).toBe(true);
+      expect(nextSpy).toHaveBeenCalledWith(subject.groupPickerOptions);
 
-    })
+    });
 
     it('should group the selected columns with an index based on the number of current groupings', () => {
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.groupPickerOptions = [{ name: 'Drawing', dataField: 'drawingName', selected: false }, { name: 'System', dataField: 'system', selected: false }];
+      subject.groupPickerOptions$ = new BehaviorSubject<any[]>([]);
+     
+
       subject.dataGrid = <any>{ instance: { columnOption() { } } }
-      subject.groupRowState['already-grouped-row'] = <any>{ };
+      subject.groupRowState['already-grouped-row'] = <any>{};
 
       const groupSpy = spyOn(subject.dataGrid.instance, 'columnOption').and.callThrough();
       
       const args = {
-        addedItems: [{ name: 'System', dataField: 'systemName' }],
+        addedItems: [{ name: 'System', dataField: 'system' }],
         removedItems: []
       };
       subject.groupPickerSelectionChanged(args)
-      expect(groupSpy).toHaveBeenCalledWith('systemName', 'groupIndex', 1);
-    })
+      expect(groupSpy).toHaveBeenCalledWith('system', 'groupIndex', 1);
+    });
 
-    it('should remove the selected column key from the selectedGroupPickerKeys collection', () => {
+    it('should set set selected=false for groups which are deselected', () => {
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      subject.dataGrid = <any>{ instance: { columnOption() { } } }
+      subject.dataGrid = <any>{ instance: { columnOption() { } } };
+      subject.groupPickerOptions = [{ name: 'Drawing', dataField: 'drawingName', selected: false }, { name: 'System', dataField: 'system', selected: true }];
+      subject.groupPickerOptions$ = new BehaviorSubject<any[]>([]);
 
-      subject.selectedGroupPickerKeys = ['systemName', 'drawingName']
       const args = {
         addedItems: [],
         removedItems: [
-          { name: 'System', dataField: 'systemName' },
-          { name: 'Drawing', dataField: 'drawingName' }]
+          { name: 'System', dataField: 'system' }
+        ]
       };
-      subject.groupPickerSelectionChanged(args)
-      expect(subject.selectedGroupPickerKeys).toEqual([]);
-    })
+      subject.groupPickerSelectionChanged(args);
+      expect(subject.groupPickerOptions.find(item => item.dataField === 'system').selected).toBe(false);
+
+    });
 
     it('should ungroup a column when it has been de-selected', () => {
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      subject.dataGrid = <any>{ instance: { columnOption() { } } }
+      subject.dataGrid = <any>{ instance: { columnOption() { } } };
+      subject.groupPickerOptions = [{ name: 'Drawing', dataField: 'drawingName', selected: false }, { name: 'System', dataField: 'system', selected: false }];
+      subject.groupPickerOptions$ = new BehaviorSubject<any[]>([]);
+      const nextSpy = spyOn(subject.groupPickerOptions$, 'next').and.callThrough();
 
       const groupSpy = spyOn(subject.dataGrid.instance, 'columnOption').and.callThrough();
       
       const args = {
         addedItems: [],
-        removedItems: [{ name: 'System', dataField: 'systemName' }]
+        removedItems: [{ name: 'System', dataField: 'system' }]
       };
       subject.groupPickerSelectionChanged(args)
-      expect(groupSpy).toHaveBeenCalledWith('systemName', 'groupIndex', -1);
+      expect(groupSpy).toHaveBeenCalledWith('system', 'groupIndex', -1);
+      expect(nextSpy).toHaveBeenCalledWith(subject.groupPickerOptions);
+    });
+  });
 
+  describe('groupPickerOptions$', () => {
+    it('should return the array of group picker options', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.ngOnInit();
+      const result = cold('a|', { a: subject.groupPickerOptions });
+      expect(subject.groupPickerOptions).toBeObservable(result);
 
-    })
+    });
+  });
+  describe('pickedGroups$', () => {
+    it('should return the items from the group picker options which are selected', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.ngOnInit();
+      const options= subject.groupPickerOptions = [{ name: 'Drawing', dataField: 'drawingName', selected: false }, { name: 'System', dataField: 'system', selected: true }];
+      subject.groupPickerOptions$.next(options);
+      const result = cold('a|', options[1]);
+      expect(subject).toBeObservable(result);
   });
 
   describe('isWarningNecessary', () => {

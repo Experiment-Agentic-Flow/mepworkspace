@@ -5,17 +5,27 @@ import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { calculateTotalLabor, calculateTotalPrice } from "../../models/priced-item.view-model";
 import { PricedItem } from "../../models/priced-item.model";
-import { map, distinctUntilChanged, take } from "rxjs/operators";
-import { Observable } from "rxjs";
+import { map, distinctUntilChanged, take, pluck, filter, tap } from "rxjs/operators";
+import { Observable, BehaviorSubject, combineLatest, of } from "rxjs";
 import { LocaleService } from "@hcworkspace/share";
 import { RolledUpItemViewModel } from "./rolledup-item.view-model";
 import { DxDataGridComponent } from "devextreme-angular";
 
-declare interface GroupRowInfo {
+interface GroupRowInfo {
   key: string[],
   isExpanded: boolean,
   rowKeys: string[];
 }
+
+type PricedItemField = keyof PricedItem;
+
+interface GroupPickerInfo {
+  name: string,
+  dataField: PricedItemField,
+  selected: boolean
+}
+
+
 
 @Component({
   selector: 'mep-priced-items',
@@ -33,15 +43,17 @@ export class PricedItemsComponent implements OnInit {
   }
 
   public groupRowState: { [groupRowKey: string]: GroupRowInfo } = {};
-  public groupPickerOptions = []
-  public selectedGroupPickerKeys = [];
-
+  public groupPickerOptions: GroupPickerInfo[] = []
+  
   public totalLaborHours$: Observable<number>;
   public totalMaterialCost$: Observable<number>;
   public dataSource$: Observable<DataSource>;
+  public groupPickerOptions$: BehaviorSubject<GroupPickerInfo[]>;
+  public pickedGroups$: Observable<(keyof PricedItem)[]>;
+  
   public currentFilter = { key: 'auto', name: 'Immediately' };
   private readonly keyFieldName = 'id';
-
+  
   constructor(private summaryFacade: SummaryFacade, private localeService: LocaleService) { }
 
   ngOnInit() {
@@ -53,8 +65,20 @@ export class PricedItemsComponent implements OnInit {
       map(items => items.reduce((current, item) => current + calculateTotalPrice(item), 0))
     );
 
-    this.dataSource$ = this.summaryFacade.pricedItems$.pipe(
-      map((items) => this.itemRollUp(items, 'fittingId', 'size')),
+    this.groupPickerOptions = [
+      { name: 'Drawing', dataField: 'drawingName', selected: false },
+      { name: 'System', dataField: 'system', selected: false },
+      { name: 'Material', dataField: 'material', selected: false },
+      { name: 'Item Type', dataField: 'itemType', selected: false },
+      { name: 'Manufacturer', dataField: 'manufacturer', selected: false }
+    ]
+
+    this.groupPickerOptions$ = new BehaviorSubject([]);
+    this.groupPickerOptions$.next(this.groupPickerOptions);
+    this.pickedGroups$ = this.groupPickerOptions$.pipe(map(items => items.filter(item => item.selected === true)), map(items=>items.map(item=>item.dataField)));
+    
+    this.dataSource$ = combineLatest(this.summaryFacade.pricedItems$, this.pickedGroups$).pipe(
+      map(([items, groups]) => this.itemRollUp(items, 'fittingId', 'size', ...groups)),
       map(data => new DataSource({
         store: new ArrayStore({
           data: data,
@@ -63,16 +87,10 @@ export class PricedItemsComponent implements OnInit {
         })
       }))
     );
-
-    this.groupPickerOptions = [
-      { name: 'Drawing', dataField: 'drawingName' },
-      { name: 'System', dataField: 'system' },
-      { name: 'Material', dataField: 'material' },
-      { name: 'Item Type', dataField: 'itemType' },
-      { name: 'Manufacturer', dataField: 'manufacturer' }
-    ]
+    
   }
 
+  
   dataSourceUpdating(update, rolledItem: RolledUpItemViewModel) {
     const updatePropertyName = Object.keys(update)[0];
     const updateValue = Object.values<number>(update)[0];
@@ -145,7 +163,7 @@ export class PricedItemsComponent implements OnInit {
   }
 
   isWarningNecessary(cellInfo) {
-    return (cellInfo.column.dataField == 'netPrice' || cellInfo.column.dataField == 'laborHours') && !cellInfo.value;
+    return (cellInfo.column.dataField === 'netPrice' || cellInfo.column.dataField === 'laborHours') && !cellInfo.value;
   }
 
   onOptionChanged(e) {
@@ -234,14 +252,16 @@ export class PricedItemsComponent implements OnInit {
   groupPickerSelectionChanged(e) {
 
     e.addedItems.forEach((column) => {
-      this.selectedGroupPickerKeys.push(column.dataField);
       this.dataGrid.instance.columnOption(column.dataField, 'groupIndex', Object.values(this.groupRowState).length);
+      this.groupPickerOptions.find(item => item.dataField === column.dataField).selected = true;
     });
 
     e.removedItems.forEach((column) => {
-      this.selectedGroupPickerKeys.splice(this.selectedGroupPickerKeys.findIndex((val) => val === column.field), 1);
       this.dataGrid.instance.columnOption(column.dataField, 'groupIndex', -1);
+      this.groupPickerOptions.find(item => item.dataField === column.dataField).selected = false;
     });
+
+    this.groupPickerOptions$.next(this.groupPickerOptions);
   }
 
   private setRowKeysForGroup(groupInfo: GroupRowInfo, groupRowData) {
@@ -258,10 +278,7 @@ export class PricedItemsComponent implements OnInit {
     }
   }
 
-  private itemRollUp = <k extends keyof PricedItem>(items: PricedItem[], ...keys: k[]) => {
-    const updateDiscountMultiplier = (id: string[], value) => this.summaryFacade.updatePricedItemDiscountMultiplier(id, value);
-    const updateNetPrice = (id: string[], value) => this.summaryFacade.updatePricedItemNetPrice(id, value);
-    const updateLaborHours = (id: string[], value) => this.summaryFacade.updatePricedItemLaborHours(id, value);
+  private itemRollUp = (items: PricedItem[], ...keys: PricedItemField[]) => {
 
     const modelMap: { [key: string]: RolledUpItemViewModel; } = {};
     items.forEach((item) => {
@@ -270,5 +287,13 @@ export class PricedItemsComponent implements OnInit {
       modelMap[mapKey].addItem(item);
     });
     return Object.values(modelMap);
+  }
+
+  get allowEditing$(): Observable<boolean> {
+    if (!this.pickedGroups$) {
+      return of(true);
+    }
+    return (this.pickedGroups$.pipe(map(groups => groups===undefined?true:groups.length === 0)));
+  
   }
 }
