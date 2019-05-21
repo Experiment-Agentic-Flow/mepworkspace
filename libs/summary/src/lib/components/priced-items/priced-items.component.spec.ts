@@ -29,6 +29,7 @@ class LocaleFormatterPipeStub implements PipeTransform {
   transform(value: string, ...args: any[]) { }
 }
 
+
 @Component({ selector: 'mep-missing-information-warning-box', template: '' })
 class WarningBoxTestDoubleComponent {}
 
@@ -81,6 +82,48 @@ describe('Priced items component', () => {
 
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
     expect(subject).toBeTruthy();
+  });
+
+  it('should apply the modified discount multiplier to all items that have been rolled up when the discount multiplier is changed', () => {
+
+    const summaryFacade = TestBed.get(SummaryFacade);
+    const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemDiscountMultiplier').and.callThrough();
+    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    const model = new RolledUpItemViewModel();
+    model.addItem(<any>{ id: 1});
+    model.addItem(<any>{ id: 2});
+
+    const update = { discountMultiplier: 0.75 };
+    subject.dataSourceUpdating(update, model);
+    
+    expect(summaryFacadeSpy).toHaveBeenCalledWith([1,2], 0.75);
+  })
+
+  it('should apply the modified net price to all items that have been rolled up when the net price is changed', () => {
+
+    const summaryFacade = TestBed.get(SummaryFacade);
+    const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemNetPrice').and.callThrough();
+    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    const model = new RolledUpItemViewModel();
+    model.addItem(<any>{ id: 1});
+    model.addItem(<any>{ id: 2});
+
+    subject.dataSourceUpdating({ netPrice: 0.75 }, model);
+
+    expect(summaryFacadeSpy).toHaveBeenCalledWith([1,2], 0.75);
+  })
+
+  it('should apply the update labor hours to all items that have been rolled up when the total labor hours is changed', () => {
+
+    const summaryFacade = TestBed.get(SummaryFacade);
+    const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemLaborHours').and.callThrough();
+    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    const model = new RolledUpItemViewModel();
+    model.addItem(<any>{ id: 1});
+    model.addItem(<any>{ id: 2});
+
+    subject.dataSourceUpdating({ laborHours: 5.0 }, model);
+    expect(summaryFacadeSpy).toHaveBeenCalledWith([1,2], 5.0);
   });
 
   describe('export data', () => {
@@ -961,65 +1004,6 @@ describe('Priced items component', () => {
         expect(data.store()._array[0].id).toEqual('1,2');
         expect(data.store()._array[1].id).toEqual('3');
       });
-      getTestScheduler().flush();
-    });
-
-    it('should configure the store so that the summary facade is called to update the discount multiplier when the grid value is modified', async () => {
-      const summaryFacade = TestBed.get(SummaryFacade);
-      const pricedItems = [{ id: '1', fittingId: 1, size: '1/2' }];
-
-      spyOnProperty(summaryFacade, 'pricedItems$').and.returnValue(hot('a', { a: pricedItems }));
-
-      const updateSpy = spyOn(summaryFacade, 'updatePricedItemDiscountMultiplier').and.callThrough();
-
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-
-      subject.ngOnInit();
-
-      subject.dataSource$.subscribe(data => {
-        data.store()._array[0].discountMultiplier = 1;
-        expect(updateSpy).toHaveBeenCalled();
-      });
-      getTestScheduler().flush();
-    });
-
-    it('should configure the store so that the summary facade is called to update the net price when the grid value is modified', async () => {
-      const summaryFacade = TestBed.get(SummaryFacade);
-      const pricedItems = [{ id: '1', fittingId: 1, size: '1/2' }];
-
-      spyOnProperty(summaryFacade, 'pricedItems$').and.returnValue(hot('a', { a: pricedItems }));
-
-      const updateSpy = spyOn(summaryFacade, 'updatePricedItemNetPrice').and.callThrough();
-
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-
-      subject.ngOnInit();
-
-      subject.dataSource$.subscribe(data => {
-        data.store()._array[0].netPrice = 1;
-        expect(updateSpy).toHaveBeenCalled();
-      });
-
-      getTestScheduler().flush();
-    });
-
-    it('should configure the store so that the summary facade is called to update the labor hours when the grid value is modified', async () => {
-      const summaryFacade = TestBed.get(SummaryFacade);
-      const pricedItems = [{ id: '1', fittingId: 1, size: '1/2' }];
-
-      spyOnProperty(summaryFacade, 'pricedItems$').and.returnValue(hot('a', { a: pricedItems }));
-
-      const updateSpy = spyOn(summaryFacade, 'updatePricedItemLaborHours').and.callThrough();
-
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-
-      subject.ngOnInit();
-
-      subject.dataSource$.subscribe(data => {
-        data.store()._array[0].laborHours = 1;
-        expect(updateSpy).toHaveBeenCalled();
-      });
-
       getTestScheduler().flush();
     });
   });

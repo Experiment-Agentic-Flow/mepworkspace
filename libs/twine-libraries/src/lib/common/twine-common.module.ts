@@ -13,6 +13,7 @@ import { PrimaryButtonComponent } from './buttons/PrimaryButtonComponent';
 import { IconButtonComponent } from './buttons/IconButtonComponent';
 import { SecondaryButtonComponent } from './buttons/SecondaryButtonComponent';
 import { MoreMenuComponent } from "./MoreMenuComponent";
+import { ExpandoRowComponent } from "./expando-row/expando-row.component";
 
 // Experiment for reactive component and its form
 import { ReactiveFormsModule } from '@angular/forms'
@@ -41,7 +42,8 @@ import { TestFormComponent } from './reactive/TestFormComponent'
     MoreMenuComponent,
     InputRefDirective,
     TextInput1Component,
-    TestFormComponent
+    TestFormComponent,
+    ExpandoRowComponent
   ],
   exports: [
     ComboTitleComponent,
@@ -57,7 +59,8 @@ import { TestFormComponent } from './reactive/TestFormComponent'
     MoreMenuComponent,
     InputRefDirective,
     TextInput1Component,
-    TestFormComponent
+    TestFormComponent,
+    ExpandoRowComponent
   ]
 })
 export class TwineCommonModule { }
