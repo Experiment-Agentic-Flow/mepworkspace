@@ -100,10 +100,9 @@ export class CloseoutComponent implements OnInit {
   showPanel(panel) {
     this.selectedPanel = panel;
     this.nextButtonVisible = true;
-    //console.log("selectedPanel: " + this.selectedPanel);
     switch (panel) {
       case 'equipment':
-        this.nextButtonText = 'General Expense';
+        this.nextButtonText = 'General Expenses';
         this.showLabor = false;
         this.showEquipment = true;
         this.showGE = false;
@@ -112,7 +111,7 @@ export class CloseoutComponent implements OnInit {
         break;
 
       case 'ge':
-        this.nextButtonText = 'Sub Contractors';
+        this.nextButtonText = 'Sub-contractors';
         this.showLabor = false;
         this.showEquipment = false;
         this.showGE = true;
@@ -130,8 +129,8 @@ export class CloseoutComponent implements OnInit {
         break;
 
       case 'final':
+        this.nextButtonText = 'Back to All Estimates';
         this.nextButtonVisible = false;
-        this.nextButtonText = 'Return to All Estimates';
         this.showLabor = false;
         this.showEquipment = false;
         this.showGE = false;
@@ -152,86 +151,12 @@ export class CloseoutComponent implements OnInit {
     }
   }
 
-  // showPreviousPanel() {
-  //   const selectedPanel = this.selectedPanel;
-  //   switch (selectedPanel) {
-  //     case 'equipment':
-  //       this.nextButtonText = 'Rental Equipment';
-  //       this.selectedPanel = 'labor';
-  //       this.showLabor = true;
-  //       this.showEquipment = false;
-  //       this.showGE = false;
-  //       this.showSubContractors = false;
-  //       this.showFinal = false;
-  //       break;
-
-  //     case 'ge':
-  //       this.selectedPanel = 'equipment';
-  //       this.nextButtonText = 'General Expense';
-  //       this.showLabor = false;
-  //       this.showEquipment = true;
-  //       this.showGE = false;
-  //       this.showSubContractors = false;
-  //       this.showFinal = false;
-  //       break;
-
-  //     case 'subContractors':
-  //       this.nextButtonText = 'Sub-Contractors';
-  //       this.selectedPanel = 'ge';
-  //       this.showLabor = false;
-  //       this.showEquipment = false;
-  //       this.showGE = true;
-  //       this.showSubContractors = false;
-  //       this.showFinal = false;
-  //       break;
-
-  //     case 'final':
-  //       this.nextButtonText = 'Final Pricing';
-  //       this.selectedPanel = 'subContractors';
-  //       this.showLabor = false;
-  //       this.showEquipment = false;
-  //       this.showGE = false;
-  //       this.showSubContractors = true;
-  //       this.showFinal = false;
-  //       break;
-
-  //     case 'labor':
-  //     default:
-  //       this.nextButtonText = 'Rental Equipment';
-  //       this.selectedPanel = 'labor';
-  //       this.showLabor = true;
-  //       this.showEquipment = false;
-  //       this.showGE = false;
-  //       this.showSubContractors = false;
-  //       this.showFinal = false;
-  //       //special handling if current this.nextButtonText='labor'
-  //       //const spythisnextButtonText = this.nextButtonText;
-  //       if (this.callingComponetRef) {
-  //         this.closeoutFacade.DirectLaborTotalsShow(true);
-  //       } else {
-  //         //navigate to summary
-  //         this.router.navigate(['summary']);
-  //       }
-  //       break;
-  //   }
-  // }
-
   showNextPanel() {
     const selectedPanel = this.selectedPanel;
     switch (selectedPanel) {
       case 'equipment':
-        this.nextButtonText = 'General Expenses';
-        this.selectedPanel = 'ge';
-        this.showLabor = false;
-        this.showEquipment = true;
-        this.showGE = false;
-        this.showSubContractors = false;
-        this.showFinal = false;
-        break;
-
-      case 'ge':
         this.nextButtonText = 'Sub-contractors';
-        this.selectedPanel = 'subContractors';
+        this.selectedPanel = 'ge';
         this.showLabor = false;
         this.showEquipment = false;
         this.showGE = true;
@@ -239,9 +164,9 @@ export class CloseoutComponent implements OnInit {
         this.showFinal = false;
         break;
 
-      case 'subContractors':
+      case 'ge':
         this.nextButtonText = 'Final Pricing';
-        this.selectedPanel = 'final';
+        this.selectedPanel = 'subContractors';
         this.showLabor = false;
         this.showEquipment = false;
         this.showGE = false;
@@ -249,9 +174,9 @@ export class CloseoutComponent implements OnInit {
         this.showFinal = false;
         break;
 
-      case 'final':
+      case 'subContractors':
+        this.nextButtonText = 'Back to All Estimates';
         this.nextButtonVisible = false;
-        this.nextButtonText = 'Return to All Estimates';
         this.selectedPanel = 'final';
         this.showLabor = false;
         this.showEquipment = false;
@@ -259,36 +184,34 @@ export class CloseoutComponent implements OnInit {
         this.showSubContractors = false;
         this.showFinal = true;
         break;
+
+      case 'final':
+      // Should never enter in here as the button should not be in the DOM
+        break;
       case 'labor':
       default:
         this.closeoutFacade.DirectLaborTotalsShow(true);
 
-       // this.selectedPanel = 'labor';
+        this.selectedPanel = 'labor';
         if (this.navToLaborLanding)//infers we're showing/hiding page content via button clicks vs original navigation to page
-        {this.selectedPanel = 'labor';
+        {
           this.closeoutFacade.LaborLandingShow(true);//is false on init intentionally
+          this.nextButtonText = 'Rental Equipment';
           this.showLabor = true;
           this.showEquipment = false;
-          this.nextButtonText = 'Rental Equipment';
         }
-        else  //infers original navigation to this page from outside menu where this.navToLaborLanding = false
-        {
-          this.selectedPanel = 'ge';
+        else //infers original navigation to this page where this.navToLaborLanding = false
+        {  
+          this.nextButtonText = 'General Expenses';
           this.showLabor = false;
           this.showEquipment = true;
-          this.nextButtonText = 'General Expenses';
+          this.selectedPanel = 'equipment';
         }
-
         this.showGE = false;
         this.showSubContractors = false;
         this.showFinal = false;
         break;
     } 
   }
-
-
-  // navigateEstimate() {
-  //   this.router.navigate(['estimates']);
-  // }
 
 }
