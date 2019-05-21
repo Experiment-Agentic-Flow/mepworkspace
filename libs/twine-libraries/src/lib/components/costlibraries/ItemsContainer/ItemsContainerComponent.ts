@@ -66,7 +66,9 @@ export class ItemsContainerComponent {
     return "200px";
   }
 
-  constructor(private rowHelper: RowHelper){}
+  constructor(private rowHelper: RowHelper){
+    this.rowHelper.reset();
+  }
 
   onFocusOut(){
     this.rowHelper.hilitingRow = undefined;

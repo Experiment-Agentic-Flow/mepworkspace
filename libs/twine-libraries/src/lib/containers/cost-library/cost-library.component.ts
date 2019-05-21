@@ -165,21 +165,24 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     });
   }
 
+  onAddCenter(name: string, panel: any) { //ChipPanelComponent
+    if (!this.library || !this.library.costCenters)
+      return;
+    // Do nothing if center already there
+    if (this.library.costCenters.any(cc => cc.name === this.costCenterName))
+      return;
+
+    this.addCostCenter(name);
+  }
+
   // Test only; remove when done
   costCenterName: string;
   costCenterNames = "";
 
-  addCostCenter()
+  addCostCenter(name: string)
   {
-    // Just a simple check on UI side
-    if (this.library && this.library.costCenters && this.library.costCenters.any(cc => cc.name === this.costCenterName))
-    {
-      alert("This name is already in use by another cost center.");
-      return;
-    }
-
     let costCenter = new CostCenterVM();
-    costCenter.name = this.costCenterName;
+    costCenter.name = name;
     costCenter.libraryId = this.library.id;
 
     if (this.library.id !== "12345"){
@@ -191,17 +194,26 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   
           this.costCenterName = "";
         },
-        error => console.log("Error adding cost center", error)
+        error => {
+          console.log("Error adding cost center", error);
+          return;
+        }
       );
     }
     else{
       if (this.costCenterNames)
         this.costCenterNames += ", ";
-      this.costCenterNames += this.costCenterName;
+      this.costCenterNames += name;
       
       this.library.costCenters.push(costCenter);
       this.costCenterName = "";
     }
+
+    // TODO
+    /*this.costCenterSearchProvider.addItem(center);
+    this.costCenterSearchProvider.reloadSuggestions();
+    // Needed?
+    panel.addChipNoNameCheck(center);*/
   }
 
   private createMockLibrary (libId: string) : LibraryDataVM
