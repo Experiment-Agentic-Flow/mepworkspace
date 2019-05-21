@@ -10,16 +10,16 @@ import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { StoreModule } from '@ngrx/store';
 import { TestHelper } from '../../../test/TestHelper';
-import { TextInputLogic } from '../costlibraries/common/TextInputLogic';
-import { TextInputComponent } from '../costlibraries/common/TextInputComponent';
+import { TextInputLogic } from '../../common/textinput/TextInputLogic';
+import { TextInputComponent } from '../../common/textinput/TextInputComponent';
 import { MoreMenuComponent } from '../../common/MoreMenuComponent';
-import { InputLabelComponent } from '../costlibraries/common/InputLabelComponent';
-import { TextInputErrorComponent } from '../costlibraries/common/TextInputErrorComponent';
-import { ErrorMessagesComponent } from '../costlibraries/common/ErrorMessagesComponent';
+import { InputLabelComponent } from '../../common/inputlabel/InputLabelComponent';
+import { TextInputErrorComponent } from '../../common/textinput/TextInputErrorComponent';
+import { ErrorMessagesComponent } from '../../common/errormessages/ErrorMessagesComponent';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { CosttypesFacade, CostTypeDto } from '@hcworkspace/twine-persist';
-import { ComboBoxComponent } from '../../common/ComboBoxComponent';
+import { ComboBoxComponent } from '../../common/combobox/ComboBoxComponent';
 
 describe('CosttypeTableComponent', () => {
   let component: CosttypeTableComponent;
