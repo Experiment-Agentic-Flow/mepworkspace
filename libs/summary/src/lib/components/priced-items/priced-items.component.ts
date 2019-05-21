@@ -89,7 +89,7 @@ export class PricedItemsComponent implements OnInit {
       this.summaryFacade.updatePricedItemDiscountMultiplier(key, update.discountMultiplier);
     }
   }
-  
+ 
   onExporting(e) {
     e.component.beginUpdate();
     e.component.columnOption('priceUnit', 'visible', true);
@@ -111,41 +111,54 @@ export class PricedItemsComponent implements OnInit {
   }
 
   onContentReady(e) {
+
     for (const groupInfo of Object.values(this.groupRowState)) {
       if (groupInfo.isExpanded) {
         e.component.expandRow(groupInfo.key)
       }
     }
-    let currentSort = this.dataGrid.instance.getDataSource().sort();
-    let hasSortFunction = false;
-    let sortFunctionIndex = -1;
-    if (currentSort) {
-      for (let i = 0; i < currentSort.length; i++) {
-        const sortItem = currentSort[i];
-        if (typeof sortItem.selector === 'function') {
-          if (i !== currentSort.length - 1) {
-            sortFunctionIndex = i;
-          }
-          else {
-            hasSortFunction = true;
-            break;
-          }
-        }
-      }
-    }
-    else {
-      currentSort = [];
-    }
+    const currentSort: Array<any> = this.dataGrid.instance.getDataSource().sort();   
+    
+    const sortFunctionIndex = currentSort.findIndex(sortItem => typeof sortItem.selector === 'function');
+    if (sortFunctionIndex === currentSort.length - 1 && currentSort.length>0 ) return;
     
     if (sortFunctionIndex !== -1) {
       currentSort.splice(sortFunctionIndex, 1);
     }
+    currentSort.push('itemType');
 
-    if (hasSortFunction===false) {
-      currentSort.push('itemType');
-      this.dataSourceSort$.next(currentSort);
-      this.dataGrid.instance.getDataSource().load();
-    }
+    this.dataSourceSort$.next(currentSort);
+    this.dataGrid.instance.getDataSource().load();
+        
+    // let hasSortFunction = false;
+    // let sortFunctionIndex = -1;
+    // if (currentSort) {
+    //   for (let i = 0; i < currentSort.length; i++) {
+    //     const sortItem = currentSort[i];
+    //     if (typeof sortItem.selector === 'function') {
+    //       if (i !== currentSort.length - 1) {
+    //         sortFunctionIndex = i;
+    //       }
+    //       else {
+    //         hasSortFunction = true;
+    //         break;
+    //       }
+    //     }
+    //   }
+    // }
+    // else {
+    //   currentSort = [];
+    // }
+    
+    // if (sortFunctionIndex !== -1) {
+    //   currentSort.splice(sortFunctionIndex, 1);
+    // }
+
+    // if (hasSortFunction===false) {
+    //   currentSort.push('itemType');
+    //   this.dataSourceSort$.next(currentSort);
+    //   this.dataGrid.instance.getDataSource().load();
+    // }
   }
 
   onSelectionChanged(e) {
