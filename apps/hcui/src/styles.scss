@@ -88,7 +88,27 @@ input{
   color: #9D9DA6;
 }
 
+.closeout-totals-holder {
+  display:flex;
+  justify-content: flex-end;
+}
 
+.closeout-total{
+  text-align: left;
+  padding: 0 24px;
+
+  &:not(:last-of-type){
+    border-right: $table-border-style;
+  }
+}
+
+.closeout-total .total-title{
+  font-size: 10px;
+}
+
+.closeout-total .total-value{
+  font-size: 18px;
+}
 
 
 .header-logo{
