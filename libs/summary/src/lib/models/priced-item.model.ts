@@ -1,5 +1,6 @@
 export class PricedItem {
   id: string;
+  fittingId: string;
   system: string;
   material: string;
   materialImage: string;
@@ -18,4 +19,5 @@ export class PricedItem {
   laborHours: number;
   laborHoursManuallyChanged: boolean;
   laborFactor: number;
+  drawingName: string
 }

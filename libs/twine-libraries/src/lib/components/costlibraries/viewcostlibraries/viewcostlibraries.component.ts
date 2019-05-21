@@ -10,7 +10,7 @@ import { CostLibraryCreationComponentConsts } from '../create/create.component';
   templateUrl: './viewcostlibraries.component.html',
   styleUrls: ['./viewcostlibraries.component.scss']
 })
-export class ViewcostlibrariesComponent implements OnInit, OnDestroy{
+export class ViewCostLibrariesComponent implements OnInit, OnDestroy{
   newCostLibraries$;
   moreItems: DropdownItem[] = [];
 
