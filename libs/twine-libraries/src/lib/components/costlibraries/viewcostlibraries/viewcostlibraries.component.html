@@ -17,6 +17,9 @@
         </div>
       </div>
     </div>
+    <div style="margin-left: 227px; margin-top: -28px;">
+      <more-menu id="cost-library-more-menu" [items]="moreMenuItems"></more-menu>
+    </div>
   </div>
 
   <div *ngIf="newCostLibraries$ != null && !costLibraryFacade.realService">
@@ -36,6 +39,9 @@
             <span>Last Modified: Jan 13 2019 11.23 AM</span>
           </div>
         </div>
+      </div>
+      <div style="margin-left: 227px; margin-top: -28px;">
+        <more-menu id="cost-library-more-menu" [items]="moreMenuItems"></more-menu>
       </div>
     </div>
   </div>
@@ -61,7 +67,7 @@
         </div>
       </div>
       <div style="margin-left: 227px; margin-top: -28px;">
-        <more-menu id="cost-library-more-menu" [items]="moreItems" (onItem)="moreClicked($event, lib)"></more-menu>
+        <more-menu id="cost-library-more-menu" [items]="moreMenuItems" (onItem)="moreClicked($event, lib)"></more-menu>
       </div>
     </div>
   </ng-container>
