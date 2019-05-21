@@ -196,3 +196,12 @@
    border: 0px solid #e2e2e7;
    background: #e2e2e7 !important;
 }
+
+.no-border {
+    box-shadow: none;
+    border-bottom: solid 1px #EAEAEF;
+    -webkit-border-radius: 0;
+    -moz-border-radius: 0;
+    -ms-border-radius: 0;
+    border-radius: 0;
+ }
