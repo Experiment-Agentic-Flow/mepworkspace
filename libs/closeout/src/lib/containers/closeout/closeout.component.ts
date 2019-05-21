@@ -25,6 +25,7 @@ export class CloseoutComponent implements OnInit {
   subAsync = this.closeoutFacade.subGroups$;
   callingComponetRef: string;
   navToLaborLanding: boolean;
+  nextButtonVisible = true;
   constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string, private router: Router) { }
 
   ngOnInit() {
@@ -98,7 +99,7 @@ export class CloseoutComponent implements OnInit {
 
   showPanel(panel) {
     this.selectedPanel = panel;
-    //console.log("selectedPanel: " + this.selectedPanel);
+    this.nextButtonVisible = true;
     switch (panel) {
       case 'equipment':
         this.nextButtonText = 'General Expenses';
@@ -129,6 +130,7 @@ export class CloseoutComponent implements OnInit {
 
       case 'final':
         this.nextButtonText = 'Back to All Estimates';
+        this.nextButtonVisible = false;
         this.showLabor = false;
         this.showEquipment = false;
         this.showGE = false;
@@ -145,70 +147,6 @@ export class CloseoutComponent implements OnInit {
         this.showGE = false;
         this.showSubContractors = false;
         this.showFinal = false;
-        break;
-    }
-  }
-
-  showPreviousPanel() {
-    const selectedPanel = this.selectedPanel;
-    switch (selectedPanel) {
-      case 'equipment':
-        this.nextButtonText = 'Rental Equipment';
-        this.selectedPanel = 'labor';
-        this.showLabor = true;
-        this.showEquipment = false;
-        this.showGE = false;
-        this.showSubContractors = false;
-        this.showFinal = false;
-        break;
-
-      case 'ge':
-        this.selectedPanel = 'equipment';
-        this.nextButtonText = 'General Expenses';
-        this.showLabor = false;
-        this.showEquipment = true;
-        this.showGE = false;
-        this.showSubContractors = false;
-        this.showFinal = false;
-        break;
-
-      case 'subContractors':
-        this.nextButtonText = 'Sub-contractors';
-        this.selectedPanel = 'ge';
-        this.showLabor = false;
-        this.showEquipment = false;
-        this.showGE = true;
-        this.showSubContractors = false;
-        this.showFinal = false;
-        break;
-
-      case 'final':
-        this.nextButtonText = 'Final Pricing';
-        this.selectedPanel = 'subContractors';
-        this.showLabor = false;
-        this.showEquipment = false;
-        this.showGE = false;
-        this.showSubContractors = true;
-        this.showFinal = false;
-        break;
-
-      case 'labor':
-      default:
-        this.nextButtonText = 'Rental Equipment';
-        this.selectedPanel = 'labor';
-        this.showLabor = true;
-        this.showEquipment = false;
-        this.showGE = false;
-        this.showSubContractors = false;
-        this.showFinal = false;
-        //special handling if current this.nextButtonText='labor'
-        //const spythisnextButtonText = this.nextButtonText;
-        if (this.callingComponetRef) {
-          this.closeoutFacade.DirectLaborTotalsShow(true);
-        } else {
-          //navigate to summary
-          this.router.navigate(['summary']);
-        }
         break;
     }
   }
@@ -238,6 +176,7 @@ export class CloseoutComponent implements OnInit {
 
       case 'subContractors':
         this.nextButtonText = 'Back to All Estimates';
+        this.nextButtonVisible = false;
         this.selectedPanel = 'final';
         this.showLabor = false;
         this.showEquipment = false;
@@ -247,8 +186,7 @@ export class CloseoutComponent implements OnInit {
         break;
 
       case 'final':
-        // "Back to All Estimates leads back to estimates"
-        this.router.navigate(['/estimates']);
+      // Should never enter in here as the button should not be in the DOM
         break;
       case 'labor':
       default:
