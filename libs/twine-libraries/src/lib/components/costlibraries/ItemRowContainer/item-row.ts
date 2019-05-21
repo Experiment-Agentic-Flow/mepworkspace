@@ -1,0 +1,291 @@
+import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
+import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
+import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
+import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
+import { WbsTypeVM as WbsType } from "apps/twineui/src/app/viewModel/wbstype";
+import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
+
+export class GrandCostItem {
+    public displayNameUnitCost: string;
+    public displayNameTotal: string;
+    public unitCost: number;
+    public total: number;
+    public costCenter: CostCenter;
+    }
+
+// this is an interface that should implement the collections that are in a LibraryVM
+export interface ItemRowCollections {
+    wbsTypes: WbsType[];
+    costCenters: CostCenter[];
+    systemCostTypes: CostType[];
+    formulas: {id: string, name: string}[];
+    }
+
+export class ItemRow {
+    public item: Item;
+    public costItems: CostItem[];
+    public wbsItems: WbsItem[];
+    public grandCostItems: GrandCostItem[];
+    
+    public jobCostCategoryWbsItems: WbsItem[];
+    //public wbsTypes: WbsType[];
+    //public costTypes: CostType[];
+    //public formulas: {id: string, name: string}[];
+    //public costCenters: CostCenter[];
+
+    private _showTheseCostCenters: CostCenter[];
+    private _showTheseWbsTypes: WbsType[] = [];
+    public collections: ItemRowCollections;
+    //public showDetails: boolean;
+    public isSelected = false;
+    
+    constructor(item: Item, collections: ItemRowCollections, jobCostCategoryWbsItems: WbsItem[]) {
+        this.item = item;
+        this.costItems = [];
+        this.grandCostItems = [];
+        this.collections = collections;
+
+        // TODO: rather then pass these separately as @Inputs, easier to just pu them here
+        this.jobCostCategoryWbsItems = jobCostCategoryWbsItems;
+        //this.formulas = formulas;
+        //this.costCenters = costCenters;
+
+        const costCenters = collections.costCenters;
+       // TODO: when the cost centers chip feature is working, this will need changes
+        if (costCenters && costCenters.length) {
+            costCenters.forEach( cc => {
+                this.cloneCostsToCostCenter(item.costs, cc);
+            });
+        }
+
+        if (costCenters && costCenters.length) {
+            costCenters.forEach(cc => {
+                this.grandCostItems.push(this.createGrandCostItem(cc));
+            });
+        } else {
+            this.grandCostItems.push(this.createGrandCostItem());
+        }
+
+        this.loadItemRowCostItems();
+        this.loadItemRowGrandCostItems();
+        this.loadItemRowWbsItems();
+    }
+
+    get id() : string {
+        let id = "";
+        if (this.item && this.item.id)
+            id = this.item.id;
+
+        //console.log("asked for id of item:" + id);
+        return id; 
+    }
+
+    onFocus() {
+        this.isSelected = true;
+    }
+
+    onFocusOut() {
+        this.isSelected = false;
+    }
+
+    public createGrandCostItem(costCenter?: CostCenter): GrandCostItem {
+        const gci = new GrandCostItem();
+        gci.unitCost = 0;
+        gci.total = 0;
+        gci.costCenter = costCenter;
+        gci.displayNameUnitCost = "Unit Cost"; // TODO: localize
+        //gci.displayNameTotal = "Total"; // TODO: localize
+        let costs = this.item.costs;
+        if (costCenter)
+            costs = this.item.costCenterCosts[costCenter.name];
+            
+        if (costs) {
+            Object.keys(costs).forEach(key => {
+                gci.unitCost += costs[key].unitCost;
+                //gci.total += costs[key].unitCost; // TODO: remove this demo code
+            });
+        }
+
+        return gci;
+    }
+
+
+    // pass in an array of costCenters to limit what the item row displays
+    public showTheseCostCenters(costCenters: CostCenter[] | undefined) {
+        this._showTheseCostCenters = costCenters;
+
+        this.loadItemRowCostItems();
+        this.loadItemRowGrandCostItems();
+    }
+
+    // pass in an array of wbsTypes (or undefined) to limit what the item row displays
+    public showTheseWbsTypes(wbsTypes: WbsType[] | undefined) {
+        this._showTheseWbsTypes = wbsTypes;
+
+        this.loadItemRowWbsItems();
+    }
+    
+    loadItemRowCostItems(costItems?: CostItem[]) {
+        if (costItems == undefined) {
+            costItems = [];
+            if (this.item && this.item.costCenterCosts && Object.keys(this.item.costCenterCosts).length) {
+
+                Object.keys(this.item.costCenterCosts).forEach(costCenterName => {
+                    const costs = this.item.costCenterCosts[costCenterName];
+                    Object.keys(costs).forEach(costTypeCode => {
+                        costItems.push(costs[costTypeCode]);
+                    });
+                });
+            } else if (this.item && this.item.costs && Object.keys(this.item.costs).length) {
+
+                Object.keys(this.item.costs).forEach(costTypeCode => 
+                    costItems.push(this.item.costs[costTypeCode])
+                );
+            }
+        }
+
+        this.costItems.clear();
+        costItems.forEach(ci => {
+            let show = true;
+            if (ci.costCenter && this._showTheseCostCenters)
+                show = this._showTheseCostCenters.firstOrDefault(cc => cc.id === ci.costCenter.id) != undefined;
+
+            if (show)
+                this.costItems.push(ci);
+        });
+
+        // we want to sort the costItems by costCenter order (if there are costCenters) then costType order
+        // we are not assuming that the order fields are filled in, someday we can be sure they will be
+        this.costItems.sort((ci1, ci2) => {
+            let ci1Order = 0;
+            let ci2Order = 0;
+            const ci1CostCenter = ci1.costCenter;
+            const ci2CostCenter = ci2.costCenter;
+
+            if (ci1CostCenter && ci1CostCenter.order)
+                ci1Order = ci1CostCenter.order;
+
+            if (ci2CostCenter && ci2CostCenter.order) {
+                ci2Order = ci2CostCenter.order;
+            }
+
+            if (ci1Order === ci2Order) {
+                const ci1CostType = ci1.costType;
+                const ci2CostType = ci2.costType;
+                ci1Order = 0;
+                ci2Order = 0;
+
+                if (ci1CostType && ci1CostType.order)
+                    ci1Order = ci1CostType.order;
+
+                if (ci2CostType && ci2CostType.order) {
+                    ci2Order = ci2CostType.order;
+                }
+            }
+
+            return ci1Order - ci2Order;
+        });
+
+    }
+
+    loadItemRowGrandCostItems(grandCostItems?: GrandCostItem[]) {
+        const costCenters = this.collections.costCenters;
+        if (grandCostItems == undefined) {
+            grandCostItems = [];
+            if (costCenters && costCenters.length) {
+                costCenters.forEach(cc => {
+                    grandCostItems.push(this.createGrandCostItem(cc));
+                });
+            } else {
+                grandCostItems.push(this.createGrandCostItem());
+            }
+        }
+
+        this.grandCostItems.clear();
+        grandCostItems.forEach(gci => {
+            let show = true;
+            if (gci.costCenter && this._showTheseCostCenters)
+                show = this._showTheseCostCenters.firstOrDefault(cc => cc.id === gci.costCenter.id) != undefined;
+
+            if (show)
+                this.grandCostItems.push(gci);
+        });
+
+        // we want to sort the grandCostItems by costCenter order
+        this.grandCostItems.sort((gci1, gci2) => {
+            let gci1Order = 0;
+            let gci2Order = 0;
+
+            if (gci1.costCenter && gci1.costCenter.order)
+                gci1Order = gci1.costCenter.order;
+
+            if (gci2.costCenter && gci2.costCenter.order) {
+                gci2Order = gci2.costCenter.order;
+            }
+
+            return gci1Order - gci2Order;
+        });
+
+    }
+
+    loadItemRowWbsItems(wbsItems?: WbsItem[]) {
+        if (wbsItems == undefined) {
+            wbsItems = [];
+            if (this.item && this.item.wbses) {
+                Object.keys(this.item.wbses).forEach(key => 
+                    wbsItems.push(this.item.wbses[key])
+                );
+            }
+        }
+        if ( ! this.wbsItems)
+            this.wbsItems = [];
+
+        this.wbsItems.clear();
+        wbsItems.forEach(wi => {
+            let show = true;
+            if (this._showTheseWbsTypes)
+                show = this._showTheseWbsTypes.firstOrDefault(wt => wt.id === wi.wbsType.id) != undefined;
+
+            if (show)
+                this.wbsItems.push(wi);
+        });
+
+        this.wbsItems.sort((wi1, wi2) => {
+            let wi1Order = 0;
+            let wi2Order = 0;
+            const wi1WbsType = wi1.wbsType;
+            const wi2WbsType = wi2.wbsType;
+
+            if (wi1WbsType && wi1WbsType.order)
+                wi1Order = wi1WbsType.order;
+
+            if (wi2WbsType && wi2WbsType.order) {
+                wi2Order = wi2WbsType.order;
+            }
+
+            return wi1Order - wi2Order;
+        });
+
+    }
+
+    // TODO: remove or move eventually, this supports temporary code now, although
+    // something like it will be needed down the road elesewhere
+    cloneCostsToCostCenter(costs:  { [costTypeCode: string] : CostItem; }, costCenter: CostCenter) {
+        const cloned = {};
+
+        Object.keys(costs).forEach(costTypeCode => {
+
+            const costItem = costs[costTypeCode];
+            const copy = new CostItem();
+            Object.assign(copy, costItem); 
+            copy.costCenter = costCenter;
+            cloned[costTypeCode] = copy;
+        });
+
+        if ( ! this.item.costCenterCosts)
+            this.item.costCenterCosts = {};
+        
+        this.item.costCenterCosts[costCenter.name] = cloned;
+    }
+}
+
