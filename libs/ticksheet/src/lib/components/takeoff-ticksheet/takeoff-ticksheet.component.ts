@@ -506,20 +506,23 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       setValueMethod(value);
       this.picklistService.selectItemSize(value, ekp.row.rowIndex);
     }
-    if (ekp.data.quantity > 0) {
-      const command = this.toolsService.buildSimpleCommand(COMMAND.deleteByTakeoffId, ekp.data.takeoffId, {
-        displayName: 'Delete Takeoff',
-        cssIcon: 'far fa-meh',
-        executeImmediately: true
-      });
-      this.takeoffTicksheetEvent.emit({ command: command, message: null });
-      ekp.data.quantity = 0;
-      setTimeout(() => {
-        this.startRun(ekp);
-      }, 1000);
-    } else {
+    if(ekp.data.quantity === 0){
       this.startRun(ekp);
     }
+    // if (ekp.data.quantity > 0) {
+    //   const command = this.toolsService.buildSimpleCommand(COMMAND.deleteByTakeoffId, ekp.data.takeoffId, {
+    //     displayName: 'Delete Takeoff',
+    //     cssIcon: 'far fa-meh',
+    //     executeImmediately: true
+    //   });
+    //   this.takeoffTicksheetEvent.emit({ command: command, message: null });
+    //   ekp.data.quantity = 0;
+    //   setTimeout(() => {
+    //     this.startRun(ekp);
+    //   }, 1000);
+    // } else {
+    //   this.startRun(ekp);
+    // }
   }
 
   onCreateCustomSize(customSize: CustomSizeData) {
