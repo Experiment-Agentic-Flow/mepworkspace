@@ -94,13 +94,13 @@
     </dxi-column>
 
     <dxi-column dataField="discountMultiplier" headerCellTemplate="discountMultiplierHeader" cellTemplate="discountMultiplierCell" groupCellTemplate="groupedHeaderCell"
-      [width]="80" [allowEditing]="true" [cssClass]="'editable-cell'" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }" >
+      [width]="80" [allowEditing]="allowEditing$ | async" [cssClass]="'editable-cell'" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }" >
         <dxi-validation-rule type="range" min="0.000" ignoreEmptyValue="false" message="Discount multiplier must be a number greater than or equal to 0"></dxi-validation-rule>
         <dxi-validation-rule type="required" message="Discount multiplier is a required value"></dxi-validation-rule>
     </dxi-column>
 
     <dxi-column dataField="netPrice" headerCellTemplate="netPriceHeader" cellTemplate="precisionTwoCell" groupCellTemplate="groupedHeaderCell"
-      [width]="80" [allowEditing]="true" [cssClass]="'editable-cell'" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [editorOptions]="{format: '#0.00' }">
+      [width]="80" [allowEditing]="allowEditing$ | async" [cssClass]="'editable-cell'" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [editorOptions]="{format: '#0.00' }">
         <dxi-validation-rule type="range" min="0.00" max="99999.00" message="Net price must be between 0.00 and 99999.00" ></dxi-validation-rule>
         <dxi-validation-rule type="required" message="Net price is a required value"></dxi-validation-rule>
     </dxi-column>
@@ -176,7 +176,7 @@
 
     <div *dxTemplate="let cell of 'quantityCell'"
       [attr.data-test-field]="cell.column.dataField">
-      {{cell.data.quantity}}&nbsp;{{cell.data.quantityUnit}}
+      {{cell.data.quantity | number: '1.2-2'}}&nbsp;{{cell.data.quantityUnit }}
     </div>
 
     <!-- Grouped Header Template -->
@@ -196,7 +196,7 @@
             itemTemplate="listItem"
             selectionMode="multiple"
             [showSelectionControls]="true"
-            [selectedItemKeys]="selectedGroupPickerKeys"
+            [selectedItemKeys]="pickedGroups$ | async"
             (onSelectionChanged)="groupPickerSelectionChanged($event)">
             <div *dxTemplate="let item of 'listItem'">
               <div [attr.data-test]="'group-item:' + item.dataField">{{item.name}}</div>
