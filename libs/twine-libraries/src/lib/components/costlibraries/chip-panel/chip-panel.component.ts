@@ -1,10 +1,10 @@
 // TODO: Move to common if shared w/ others
-import { Component, Input, Output, EventEmitter, SimpleChanges } from "@angular/core"
+import { Component, Input, Output, EventEmitter, SimpleChanges } from "@angular/core";
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
-import { Key } from "wijmo/wijmo"
-import { ChipItem, BaseChipConfig, ChipSelectionLogic, ChipSelection } from "../Chip/ChipComponent"
-import { TextInputLogic } from "../common/TextInputLogic"
-import { NameSearchProvider, SuggestionSelection, SearchProvider } from "../../../common/autoComplete/SearchProviders"
+import { Key } from "wijmo/wijmo";
+import { ChipItem, BaseChipConfig, ChipSelectionLogic, ChipSelection } from "../Chip/ChipComponent";
+import { TextInputLogic } from "../../../common/textinput/TextInputLogic";
+import { NameSearchProvider, SuggestionSelection, SearchProvider } from "../../../common/autoComplete/SearchProviders";
 
 // NOTE: ChipPanelComponent wasnt made generic (TName) for searchProvider because TestBed.createComponent can't create generic component!
 // Seems like we should find some way to do this or an alternate solution.
