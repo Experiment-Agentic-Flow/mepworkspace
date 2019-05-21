@@ -138,6 +138,7 @@ export class CloseoutComponent implements OnInit {
 
       case 'labor':
       default:
+        this.closeoutFacade.LaborLandingShow(true);//is false on init intentionally
         this.nextButtonText = 'Rental Equipment';
         this.showLabor = true;
         this.showEquipment = false;

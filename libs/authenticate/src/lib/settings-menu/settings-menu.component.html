@@ -1,6 +1,6 @@
 <div *ngIf="isAuthenticated$ | async" class="nav-settings">
 
-  <div id="userSettings" class="settings-icon-holder" (click)="openPopover()">
+  <div id="userSettings" class="settings-icon-holder" [ngClass]="{'menu-active' : popupVisible}" (click)="openPopover()">
     <i class="ticons ticons-settings"></i>
   </div>
 
