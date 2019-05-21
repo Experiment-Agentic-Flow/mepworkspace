@@ -1,16 +1,12 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../authenticate/utils/login-helper.util";
-import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
 import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.page";
-import { createNewEstimates, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
-import { calculateTotalPriceSummary, isCorrectTotalPriceSummaryDisplayedForGroupHeaderRow, isCorrectTotalLaborSummaryDisplayedForGroupHeaderRow, calculateTotalLaborSummary } from "../utils/calculations-helper.util";
+import { deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../common/utils/name-helper.util";
-import { getNumberOfRowsWithTextUsingData } from "../utils/assertions-using-data.util";
-import { calculateTotalPriceForRows } from "../utils/total-price-calculations-using-data-helper.util";
-import { calculateTotalPriceSummaryUsingData } from "../utils/total-price-summary-calculations-using-data-helper.util";
 import { SeedDataUtils } from "../utils/seed-data.util";
 import { takeoffData } from "../../../../../test-data/takeoff-data";
 import { EstimatesPage } from "../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../takeoff/pages/takeoff.page";
+import { GroupingDropDownList } from "../pages/grouping-drop-down-list.page";
 
 describe('Priced Items - Grouping extension Tests', () => {
     const estimateName = generateUniqueName('PricedItemsGroupingExtensionTests');
@@ -19,6 +15,7 @@ describe('Priced Items - Grouping extension Tests', () => {
     const seeder = new SeedDataUtils();
     const fileName = 'E1.1 - Trimble WCO.pdf';
     const estimatesPage = new EstimatesPage();
+    const groupingDropDownList = new GroupingDropDownList();
 
     beforeAll(async () => {
         await seeder.login(
@@ -42,74 +39,91 @@ describe('Priced Items - Grouping extension Tests', () => {
         deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that correct message is displayed', () => {
-        expect(pricedItemsPage.getTextInHeaderPanel()).toEqual("Drag a column header here to group by that column");
+    it('Test 1 - ensure that group picker is displayed', () => {
+        expect(groupingDropDownList.groupPicker.isDisplayed()).toBeTruthy();
     })
 
-    it('Test 2 - ensure that column header can be dragged and dropped ', () => {
-        pricedItemsPage.groupColumnDragAndDrop(PricedItemsGridColumns.System);
-        pricedItemsPage.getColumnHeadersInGrid().then((headerText) => {
-            expect(headerText).toEqual([' ',
-                '',
-                'Material',
-                'Item Type',
-                'Item Description',
-                'Size',
-                'Manufacturer',
-                'Quantity',
-                'Price ($)',
-                'Discount\nMultiplier',
-                'Net\nPrice ($)',
-                'Labor\n(hrs)',
-                'Total\nPrice ($)',
-                'Total\nLabor (hrs)'])
-        })
+    it('Test 2 - ensure that correct number of group by columns are displayed in the group picker list', async () => {
+        await groupingDropDownList.displayGroupPickerDropDownList();
+        await expect(groupingDropDownList.verifyNumberOfGroupByColumnsInGroupPickerList()).toEqual(5);
+        await groupingDropDownList.closeGroupPickerDropDownList();
     })
 
-    it('Test 3 - ensure that correct number of group header rows are displayed after grouping', () => {
-        expect(pricedItemsPage.getNumberOfGroupHeaderRowsGroupedByColumn(PricedItemsGridColumns.System)).toEqual(3);
+    it('Test 3 - ensure that group by column names are correct in the group picker list', async () => {
+        await groupingDropDownList.displayGroupPickerDropDownList();
+        await expect(groupingDropDownList.verifyGroupByColumnNamesInGroupPickerList()).toEqual(['Drawing', 'System', 'Material', 'Item Type', 'Manufacturer']);
+        await groupingDropDownList.closeGroupPickerDropDownList();
     })
 
-    it('Test 4 - ensure that group headers are correct after grouping', () => {
-        expect(pricedItemsPage.getAllGroupHeadersGroupedByColumn(PricedItemsGridColumns.System)).toEqual(['Chilled Water (Return)', 'Heating Hot Water (Return)', 'Potable Water, Cold']);
+    it('Test 4 - ensure that column header can be dragged and dropped ', async () => {
+        await groupingDropDownList.groupByColumn(PricedItemsGridColumns.System);
+        const headerText = await pricedItemsPage.getColumnHeadersInGrid();
+        expect(headerText).toEqual([' ', '',
+            'Item Type',
+            'Item Description',
+            'Size',
+            'Manufacturer',
+            'Quantity',
+            'Price ($)',
+            'Discount\nMultiplier',
+            'Net\nPrice ($)',
+            'Labor\n(hrs)',
+            'Total\nPrice ($)',
+            'Total\nLabor (hrs)'])
     })
 
-    it('Test 5 - ensure that correct number of rows are displayed for "Chilled water" system group', () => {
-        pricedItemsPage.expandGroup('Chilled Water (Return)');
-        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(getNumberOfRowsWithTextUsingData('Chilled Water (Return)'));
-        pricedItemsPage.collapseGroup('Chilled Water (Return)');
+    it('Test 5 - ensure that correct number of group header rows are displayed after grouping', async () => {
+        await expect(pricedItemsPage.getNumberOfGroupHeaderRowsGroupedByColumn(PricedItemsGridColumns.System)).toEqual(4);
     })
 
-    it('Test 6 - ensure that correct number of rows are displayed for "Heating Hot Water (Return)" system group', () => {
+    it('Test 6 - ensure that group headers are correct after grouping', async () => {
+        await expect(pricedItemsPage.getAllGroupHeadersGroupedByColumn(PricedItemsGridColumns.System)).toEqual(['', 'Chilled Water (Return)', 'Heating Hot Water (Return)', 'Potable Water, Cold']);
+    })
+
+    it('Test 7 - ensure that correct number of rows are displayed for "Chilled Water (Return)" system group', () => {
+       pricedItemsPage.expandGroup('Chilled Water (Return)');
+       expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(12);
+       pricedItemsPage.collapseGroup('Chilled Water (Return)');
+    })
+
+    it('Test 8 - ensure that correct number of rows are displayed for "Heating Hot Water (Return)" system group', () => {
         pricedItemsPage.expandGroup('Heating Hot Water (Return)');
-        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(getNumberOfRowsWithTextUsingData('Heating Hot Water (Return)'));
+        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(9);
         pricedItemsPage.collapseGroup('Heating Hot Water (Return)');
     })
 
-    it('Test 7 - ensure that correct number of rows are displayed for "Potable Water, Cold" system group', () => {
+    it('Test 9 - ensure that correct number of rows are displayed for "Potable Water, Cold" system group', () => {
         pricedItemsPage.expandGroup('Potable Water, Cold');
-        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(getNumberOfRowsWithTextUsingData('Potable Water, Cold'));
+        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(2);
         pricedItemsPage.collapseGroup('Potable Water, Cold');
     })
 
-    it('Test 8 - ensure that correct column values are correct for "Chilled water" System group', () => {
+    it('Test 10 - ensure that correct number of rows are displayed for "" system group', () => {
+        pricedItemsPage.expandGroup('');
+        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(2);
+        pricedItemsPage.collapseGroup('');
+    })
+
+    it('Test 11 - ensure that column values are correct for "Chilled water (Return)" System group', () => {
         expect(pricedItemsPage.getCellValuesForGroupHeaderRow('Chilled Water (Return)'))
-            .toEqual(['', 'Chilled Water (Return)', '' + calculateTotalPriceSummaryUsingData(PricedItemsGridColumns.System, 'Chilled Water (Return)'), '160.828'])
+            .toEqual(['', 'Chilled Water (Return)', '33,665.07','125.886'])
     })
 
-    it('Test 9 - ensure that correct column values are correct for "Heating Hot Water (Return)" System group', () => {
-        expect(pricedItemsPage.getCellValuesForGroupHeaderRow('Heating Hot Water (Return)')).toEqual(['', 'Heating Hot Water (Return)', '' + calculateTotalPriceSummaryUsingData(PricedItemsGridColumns.System, 'Heating Hot Water (Return)'), '264.862'])
+    it('Test 12 - ensure that correct column values are correct for "Heating Hot Water (Return)" System group', () => {
+        expect(pricedItemsPage.getCellValuesForGroupHeaderRow('Heating Hot Water (Return)')).toEqual(['', 'Heating Hot Water (Return)','115,579.50','232.732'])
     })
 
-    it('Test 10 - ensure that correct column values are correct for "Potable Water, Cold" System group', () => {
-        expect(pricedItemsPage.getCellValuesForGroupHeaderRow('Potable Water, Cold')).toEqual(
-            ['', 'Potable Water, Cold', '' + calculateTotalPriceSummaryUsingData(PricedItemsGridColumns.System, 'Potable Water, Cold'), '7.560']
-        )
+    it('Test 13 - ensure that correct column values are correct for "Potable Water, Cold" System group', () => {
+        expect(pricedItemsPage.getCellValuesForGroupHeaderRow('Potable Water, Cold')).toEqual(['', 'Potable Water, Cold', '349.74', '7.563'])
     })
 
-    // it('Test 11 - ensure that total price summary value is correct for "Chilled water" System group', ()=>{
+    it('Test 14 - ensure that correct number of rows are displayed for "" system group', () => {
+        expect(pricedItemsPage.getCellValuesForGroupHeaderRow('')).toEqual(['', '', '1,311.24', '67.221'])
+    })
+
+    // it('Test 11 - ensure that total price summary value is correct for "Chilled water" System group', () => {
     //     pricedItemsPage.expandGroup('Chilled Water (Return)');
-    //     pricedItemsPage.enterNewValueInGridCell(0,PricedItemsGridColumns.NetPrice,100.00);
+    //     pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, 100.00);
     //     expect(isCorrectTotalPriceSummaryDisplayedForGroupHeaderRow('Chilled Water (Return)')).toEqual(true);
     //     expect(calculateTotalPriceSummary()).toEqual('37,078.15');
     //     pricedItemsPage.collapseGroup('Chilled Water (Return)');

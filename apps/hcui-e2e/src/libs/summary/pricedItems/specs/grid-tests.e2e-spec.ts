@@ -36,7 +36,7 @@ describe('Priced Items - Grid Tests', () => {
     })
 
     afterAll(() => {
-        //deleteAllEstimates();
+        deleteAllEstimates();
     })
 
     it('Test 1 - ensure that only one header row is displayed', () => {

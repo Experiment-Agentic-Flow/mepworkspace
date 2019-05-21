@@ -35,37 +35,38 @@ describe('Priced Items - Changing Discount Multiplier Tests', () => {
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickDropDownChevron();
         await takeoffPage.clickSummaryLink();
+        await pricedItemsPage.sortByColumn(PricedItemsGridColumns.ItemDescription);
     })
 
     afterAll(() => {
         deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that net price is calculated correctly when discount multiplier is changed', async () => {
-        pricedItemsPage.enterNewValueInGridCell(29, PricedItemsGridColumns.DiscountMultiplier, '9.99');
+    it('Test 1 - ensure that net price is calculated correctly when discount multiplier is changed', async () => {        
+        pricedItemsPage.enterNewValueInGridCell(19, PricedItemsGridColumns.DiscountMultiplier, '75.00');
         pricedItemsPage.clickOutsideOfGridCell();
-        const netPrice = await pricedItemsPage.getRequiredCellValue(29, PricedItemsGridColumns.NetPrice);
-        expect(netPrice).toEqual(calculateNetPriceForRows(29)[0]);
+        const netPrice = await pricedItemsPage.getRequiredCellValue(19, PricedItemsGridColumns.NetPrice);
+        expect(netPrice).toEqual('2,212.50');
     })
 
     it('Test 2 - ensure that total price is correct after discount multiplier is changed', async () => {
-        const totalPrice = await pricedItemsPage.getRequiredCellValue(29, PricedItemsGridColumns.TotalPrice);
-        expect(totalPrice).toEqual(calculateTotalPriceForRowsDiscountChanged(29)[0])
+        const totalPrice = await pricedItemsPage.getRequiredCellValue(19, PricedItemsGridColumns.TotalPrice);
+        expect(totalPrice).toEqual('511,087.50')
     })
 
     it('Test 3 - ensure that net price is rounded up to nearest value when discount multiplier is changed', () => {
-        pricedItemsPage.enterNewValueInGridCell(25, PricedItemsGridColumns.DiscountMultiplier, '99.966');
+        pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.DiscountMultiplier, '99.999');
         pricedItemsPage.clickOutsideOfGridCell();
-        pricedItemsPage.getRequiredCellValue(25, PricedItemsGridColumns.NetPrice).then((netPrice) => {
-            expect(netPrice).toEqual(calculateNetPriceForRows(25)[0]);
+        pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.NetPrice).then((netPrice) => {
+            expect(netPrice).toEqual('2,252.98');
         })
     })
 
     it('Test 4 - ensure that net price is 0 when discount multiplier is changed to 0', () => {
-        pricedItemsPage.enterNewValueInGridCell(20, PricedItemsGridColumns.DiscountMultiplier, '0.000');
+        pricedItemsPage.enterNewValueInGridCell(24, PricedItemsGridColumns.DiscountMultiplier, '0.000');
         pricedItemsPage.clickOutsideOfGridCell();
-        pricedItemsPage.getRequiredCellValue(20, PricedItemsGridColumns.NetPrice).then((netPrice) => {
-            expect(netPrice).toEqual(calculateNetPriceForRows(20)[0]);
+        pricedItemsPage.getRequiredCellValue(24, PricedItemsGridColumns.NetPrice).then((netPrice) => {
+            expect(netPrice).toEqual('0.00');
         })
     })
 })

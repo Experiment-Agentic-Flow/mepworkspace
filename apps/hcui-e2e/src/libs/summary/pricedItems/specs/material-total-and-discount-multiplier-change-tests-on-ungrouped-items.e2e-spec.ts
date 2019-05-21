@@ -32,10 +32,11 @@ describe('Priced Items - Material total when Discount multiplier changed Tests '
             'C:\\source\\mepworkspace\\apps\\hcui-e2e\\test-data\\pdf-drawings\\' + fileName,
             takeoffData);
 
-        loginIfUserIsNotAlreadyLoggedIn();
-        estimatesPage.clickOnEstimate(estimateName);
-        takeoffPage.clickDropDownChevron();
-        takeoffPage.clickSummaryLink();
+        await loginIfUserIsNotAlreadyLoggedIn();
+        await estimatesPage.clickOnEstimate(estimateName);
+        await takeoffPage.clickDropDownChevron();
+        await takeoffPage.clickSummaryLink();
+        await pricedItemsPage.sortByColumn(PricedItemsGridColumns.ItemDescription);
     })
 
     afterAll(() => {
@@ -43,21 +44,24 @@ describe('Priced Items - Material total when Discount multiplier changed Tests '
     })
 
     it('Test 1 - ensure that material total is correct when discount multiplier is changed when items are ungrouped', () => {
-        pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.DiscountMultiplier, '99.966');
-        expect(calculateMaterialTotal()).toEqual('247,364.88');
+        pricedItemsPage.enterNewValueInGridCell(21, PricedItemsGridColumns.DiscountMultiplier, '99.966');
+        expect(calculateMaterialTotal()).toEqual('187,150.99');
     })
 
-
-    it('Test 2 - ensure that material total is calculated correctly when discount multiplier is changed for multiple items when grouped', () => {
-        pricedItemsPage.groupColumnDragAndDrop(PricedItemsGridColumns.System);
-        pricedItemsPage.expandAllGroups(PricedItemsGridColumns.System);
-        pricedItemsPage.enterNewValueInGridCell(3, PricedItemsGridColumns.DiscountMultiplier, 2.333); //row 10 when ungrouped
-        pricedItemsPage.enterNewValueInGridCell(16, PricedItemsGridColumns.DiscountMultiplier, 2.333); //row 3 when ungrouped        
-        pricedItemsPage.enterNewValueInGridCell(28, PricedItemsGridColumns.DiscountMultiplier, 2.333); //row 28 when ungrouped
-        browser.executeScript('window.scrollTo(0,0);');
-        pricedItemsPage.ungroupAllColumns(PricedItemsGridColumns.System);
-        expect(calculateMaterialTotal()).toEqual('');
+    it('Test 2 - ensure that correct material total is displayed when discount multiplier is changed when items are ungrouped', () => {
+        expect(pricedItemsPage.getMaterialTotal()).toEqual('$187,150.99');
     })
+
+    // it('Test 2 - ensure that material total is calculated correctly when discount multiplier is changed for multiple items when grouped', () => {
+    //     pricedItemsPage.groupColumnDragAndDrop(PricedItemsGridColumns.System);
+    //     pricedItemsPage.expandAllGroups(PricedItemsGridColumns.System);
+    //     pricedItemsPage.enterNewValueInGridCell(3, PricedItemsGridColumns.DiscountMultiplier, 2.333); //row 10 when ungrouped
+    //     pricedItemsPage.enterNewValueInGridCell(16, PricedItemsGridColumns.DiscountMultiplier, 2.333); //row 3 when ungrouped        
+    //     pricedItemsPage.enterNewValueInGridCell(28, PricedItemsGridColumns.DiscountMultiplier, 2.333); //row 28 when ungrouped
+    //     browser.executeScript('window.scrollTo(0,0);');
+    //     pricedItemsPage.ungroupAllColumns(PricedItemsGridColumns.System);
+    //     expect(calculateMaterialTotal()).toEqual('');
+    // })
 })
 
     
