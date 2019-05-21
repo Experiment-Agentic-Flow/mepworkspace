@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CosttypeRowComponent } from './costtype-row.component';
 import { TextInputComponent } from '../costlibraries/common/TextInputComponent';
-import { ComboBoxComponent } from '../../common/ComboBoxComponent';
+import { ComboBoxComponent } from '../../common/combobox/ComboBoxComponent';
 import { MoreMenuComponent, MoreKeys } from '../../common/MoreMenuComponent';
 import { InputLabelComponent } from '../costlibraries/common/InputLabelComponent';
 import { RouterTestingModule } from '@angular/router/testing';
