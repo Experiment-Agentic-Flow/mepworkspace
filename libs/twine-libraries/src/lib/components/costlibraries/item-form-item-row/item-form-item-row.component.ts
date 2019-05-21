@@ -12,6 +12,7 @@ import { ItemRow } from "../itemRowContainer/item-row";
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 
 import { DataType } from 'wijmo/wijmo'
+import { FieldUtils } from '../../../utils/fieldutils/fieldutils'
 //import { NameSearchType, SearchProvider, SuggestionSelection } from "common/components/autoComplete/SearchProviders"
 import { DataEntryLogic, DataEntryInfo, DataEntryMode, TextInputRules } from "../../../common/DataEntryLogic";
 //import { ViewUtils } from "app/estimating/spreadsheet/view/ViewUtils"
@@ -118,10 +119,10 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
                     logic.checkBoxComboBoxSelectedIds = this.costTypeSelectedIds(); 
                  } else {
                     // regular fields
-                    let value = this.getFieldValue(this.item, entry.fieldName);
+                    let value = FieldUtils.getFieldValue(this.item, entry.fieldName);
 
                     if (value == undefined) {
-                        value = this.defaultValueFromDataType(entry.dataType);
+                        value = FieldUtils.defaultValueFromDataType(entry.dataType);
                     }
 
                     logic = new DataEntryLogic(elementId, value, entry, this.valueChanged);
@@ -159,14 +160,14 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
                 this.addOrRemoveCostTypes(selectedIds);
         } else {
             // regular fields
-            let oldValue = this.getFieldValue(this.item, fieldName);
+            let oldValue = FieldUtils.getFieldValue(this.item, fieldName);
             
             if (oldValue == undefined) {
-                oldValue = this.defaultValueFromDataType(dataType);
+                oldValue = FieldUtils.defaultValueFromDataType(dataType);
             }
 
             if (oldValue != newValue) {
-                this.setFieldValue(this.item, fieldName, newValue);
+                FieldUtils.setFieldValue(this.item, fieldName, newValue);
                 this.fieldChanged.emit(fieldName);
             }
         }
@@ -181,20 +182,6 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         }
         
         return "item-" + id + "-" + fieldName;
-    }
-
-    private getFieldValue(item: Object, fieldName: string /*, dataType: DataType*/): number |string | boolean | Date {
-        // TODO: FieldUtils.getValueFromPropertyPath(item, fieldName);
-        if (item.hasOwnProperty(fieldName))
-            return item[fieldName];
-
-        return undefined;
-    }
-
-    private setFieldValue(item: Object, fieldName: string /*, dataType: DataType*/, value: number | string | boolean | Date) {
-        // TODO: FieldUtils.setValueFromPropertyPath(item, fieldName, newValue);
-        if (item.hasOwnProperty(fieldName))
-            item[fieldName] = value;
     }
 
     private getColumnInfosForItem(): any[] {//ColumnInfo[] {
