@@ -12,7 +12,7 @@ import { CostLibraryCreationComponentConsts } from '../create/create.component';
 })
 export class ViewCostLibrariesComponent implements OnInit, OnDestroy{
   newCostLibraries$;
-  moreItems: DropdownItem[] = [];
+  moreMenuItems: DropdownItem[] = [];
 
   constructor(private costLibraryFacade: CostLibrariesFacade) {}
 
@@ -25,9 +25,13 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy{
       this.costLibraryFacade.loadAll();
     }
 
-    let moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
-    moreMenuItems.key = MoreKeys.Delete;
-    this.moreItems.push(moreMenuItems);
+    let item = new DropdownItem(LocalizationManager.getElementText("Enable Library Sharing"));
+    item.key = MoreKeys.Status;
+    this.moreMenuItems.push(item);
+
+    item = new DropdownItem(LocalizationManager.getElementText("Generic_Delete"));
+    item.key = MoreKeys.Delete;
+    this.moreMenuItems.push(item);
   }
 
   ngOnDestroy() {

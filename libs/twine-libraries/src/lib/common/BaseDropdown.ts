@@ -62,7 +62,7 @@ export class BaseDropdown {
     // Optional
     @Input() id: string;
     @Input() disabled: boolean;
-    @Input() itemTextAlign = "center";
+    @Input() itemTextAlign: string;
     @Input() itemFontSize: number;
     @Input() alignMenuRight = true;
     // Width of dropdown; use 100% to match width of the box
