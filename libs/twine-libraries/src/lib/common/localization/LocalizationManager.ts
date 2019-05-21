@@ -1,7 +1,7 @@
 import { Injectable, EventEmitter } from "@angular/core"
 import { GermanTranslation } from "./strings.de-DE"
 
-// TODO: Share it w/ other apps?
+// TODO: Share it w/ other apps? Move it out of common folder which is for common controls?
 // Simple class to manage localized TypeScript strings that are hard to (or can't) move to template.
 // Haven't found a way to embed/bundle translated .xlf/json file w/ the app, and don't want to download the file from server (like ngx-translation does).
 // Hence use class Translation, our own solution (to be replaced if better way is found).

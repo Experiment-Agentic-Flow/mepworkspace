@@ -1,6 +1,7 @@
 import { Component, Input, ViewChild } from "@angular/core"
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
+import { RowHelper } from '../../../utils/row-helper/row-helper';
 
 @Component({
     selector: "items-container",
@@ -9,7 +10,6 @@ import { ItemVM } from "apps/twineui/src/app/viewModel/item";
         "./ItemsContainerComponent.css"
     ]
 })
-
 export class ItemsContainerComponent {
 
   @Input() library: LibraryDataVM;
@@ -64,6 +64,12 @@ export class ItemsContainerComponent {
 
     //console.log("setting item-form height to 200px");
     return "200px";
+  }
+
+  constructor(private rowHelper: RowHelper){}
+
+  onFocusOut(){
+    this.rowHelper.hilitingRow = undefined;
   }
 }
 
