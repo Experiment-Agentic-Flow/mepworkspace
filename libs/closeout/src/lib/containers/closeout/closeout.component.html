@@ -184,17 +184,13 @@
     </div>
 
     <div *ngIf="nextButtonVisible">
-      <button (click)="showNextPanel()" class="btn btn-primary btn-lg btn-block" id="btnNext">
-        {{nextButtonText}}
-      </button>
-    </div>
-    <div *ngIf="!nextButtonVisible">
-      <!-- <button  class="btn btn-primary btn-lg btn-block" id="btnNavigateToEstimates" (click)="navigateEstimate()">
-        {{nextButtonText}}
-      </button> -->
-      <!-- <a class="btn btn-primary btn-lg btn-block" id="btnNavigateToEstimates" [routerLink]="['./estimates']">  {{nextButtonText}}</a> -->
-      <a class="btn btn-primary btn-lg btn-block" id="closeoutNavEstimates" data-test="button-next" [routerLink]="['../estimates']"> {{nextButtonText}}</a>
-    </div>
+        <button (click)="showNextPanel()" class="btn btn-primary btn-lg btn-block" id="btnNext">
+          {{nextButtonText}}
+        </button>
+      </div>
+      <div *ngIf="!nextButtonVisible">
+        <a class="btn btn-primary btn-lg btn-block" id="closeoutNavEstimates" data-test="button-next" [routerLink]="['../estimates']"> {{nextButtonText}}</a>
+      </div>
   </div>
 </div>
  
