@@ -1,6 +1,8 @@
 import { EventEmitter } from "@angular/core"
 import { Observable } from "rxjs"
 
+// TODO: Should these be an angular "service"?
+
 export interface PlacesServiceClient {
     getPlaces(input: string): Observable<any>;
 }
