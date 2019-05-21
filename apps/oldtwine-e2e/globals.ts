@@ -20,8 +20,11 @@ export class MyGlobals {
     static addedSysTime = "";
     static projectTileCount;
     static folderNameListProjectInventory = new Array();
+    static costCategoryListItemsAfterDelete = new Array();
+    static costCategoryListItems = new Array();
+    static costCategoryRowCountBeforeDeletion: number;
+    static costCategoryRowCountAfterDeletion: number;
     static ccCountAfterDeletion: number;
-    static moreIconCountCostTypeTable;
     static retrievedCount: number;
     static ccCountBeforeDeletion: number;
     static costCategoryRowCountBeforeAdding: number;

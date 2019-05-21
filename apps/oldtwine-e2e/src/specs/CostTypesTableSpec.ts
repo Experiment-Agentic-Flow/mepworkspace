@@ -111,6 +111,15 @@ describe("Verify Cost Types page and table ", () => {
         costTypeTable.moreButton.first().sendKeys(protractor.Key.SPACE);
     })
 
+    it("Verify that the user is able to access more drop down by hitting Arrow Down key when More Icon has focus", () => {
+        costTypeTable.moreButton.first().sendKeys(protractor.Key.ARROW_DOWN);
+        expect(costTypeTable.moreButtonDropDownList.first().isDisplayed()).toBeTruthy();
+    })
+
+    it("Verify that the user is able to close the more drop down by hitting SPACE key when More Icon has focus", () => {
+        costTypeTable.moreButton.first().sendKeys(protractor.Key.SPACE);
+    })
+
     it("Verify that the user is able to get rid of the More drop down by clicking away from it", () => {
         costTypeTable.moreButton.first().click();
         expect(costTypeTable.moreButtonDropDownList.first().isDisplayed()).toBeTruthy();
@@ -156,86 +165,86 @@ describe("Verify Cost Types page and table ", () => {
     });
 
     it('Verify that clicking on cost category input field changes to display its edit status', () => {
-        costTypeTable.costCategoryInputField.click();
+        costTypeTable.costCategoryInputField.first().click();
         common.borderbottomblue(costTypeTable.costCategoryField);
     })
 
     it('Verify that clearing the text field and pressing the tab key should display the error', () => {
-        common.deleteText(costTypeTable.costCategoryInputField);
+        common.deleteText(costTypeTable.costCategoryInputField.first());
         browser.actions().sendKeys(protractor.Key.TAB).perform();
         common.retrieveErrorString(costTypeTable.costCategoryError, jsonCommonData.errorString.blankInput);
         common.borderbottomred(costTypeTable.costCategoryField);
     })
 
     it('On entering a single character into cost category field, Error message for minimum length has to be displayed', () => {
-        common.clearTextFieldAndInputText(costTypeTable.costCategoryInputField, jsonCompanyDivisions.companyDivisionsTextInput.singleCharacter);
+        common.clearTextFieldAndInputText(costTypeTable.costCategoryInputField.first(), jsonCompanyDivisions.companyDivisionsTextInput.singleCharacter);
         browser.actions().sendKeys(protractor.Key.TAB).perform();
         common.borderbottomred(costTypeTable.costCategoryField);
         common.retrieveErrorString(costTypeTable.costCategoryError, jsonCommonData.errorString.minLength3Char);
     })
 
     it("Verify that error message thrown for minimum length is retained under cost category field until user enters third character", () => {
-        costTypeTable.costCategoryInputField.sendKeys(jsonCommonData.textBoxInput.singleChar);
+        costTypeTable.costCategoryInputField.first().sendKeys(jsonCommonData.textBoxInput.singleChar);
         browser.actions().sendKeys(protractor.Key.TAB).perform();
         common.borderbottomred(costTypeTable.costCategoryField);
         common.retrieveErrorString(costTypeTable.costCategoryError, jsonCommonData.errorString.minLength3Char);
     })
 
     it("As soon as the user enters third character into the cost category field, Error message displayed for minimum length should disappear", () => {
-        costTypeTable.costCategoryInputField.sendKeys(jsonCommonData.textBoxInput.singleChar);
+        costTypeTable.costCategoryInputField.first().sendKeys(jsonCommonData.textBoxInput.singleChar);
         common.borderbottomblue(costTypeTable.costCategoryField);
     })
 
     it('On entering a maximum character into cost category field, Error message for maximum length has to be displayed', () => {
-        common.clearTextFieldAndInputText(costTypeTable.costCategoryInputField, jsonCommonData.textBoxInput.input31Characters);
+        common.clearTextFieldAndInputText(costTypeTable.costCategoryInputField.first(), jsonCommonData.textBoxInput.input31Characters);
         common.borderbottomred(costTypeTable.costCategoryField);
         common.retrieveErrorString(costTypeTable.costCategoryError, jsonCostTypesTable.errorString.maxLengthError);
     })
 
     it("Verify that on clearing a 31th character, Error message displayed for max length under cost category field should disappear", () => {
-        costTypeTable.costCategoryInputField.sendKeys(protractor.Key.BACK_SPACE);
+        costTypeTable.costCategoryInputField.first().sendKeys(protractor.Key.BACK_SPACE);
         common.borderbottomblue(costTypeTable.costCategoryField);
     })
 
     it("Verify that by clearing the cost category name, no error message should be displayed", () => {
-        common.deleteText(costTypeTable.costCategoryInputField);
+        common.deleteText(costTypeTable.costCategoryInputField.first());
         common.borderbottomblue(costTypeTable.costCategoryField);
     })
 
     it('Maximum number of characters accepted by Cost Category field is 30', () => {
-        common.clearTextFieldAndInputText(costTypeTable.costCategoryInputField, jsonCommonData.textBoxInput.input30Characters);
+        common.clearTextFieldAndInputText(costTypeTable.costCategoryInputField.first(), jsonCommonData.textBoxInput.input30Characters);
         common.borderbottomblue(costTypeTable.costCategoryField);
     })
 
     it('Cost Category field should read alphanumeric characters', () => {
-        common.clearTextFieldAndInputText(costTypeTable.costCategoryInputField, jsonCommonData.textBoxInput.inputAlphanumeric);
+        common.clearTextFieldAndInputText(costTypeTable.costCategoryInputField.first(), jsonCommonData.textBoxInput.inputAlphanumeric);
         common.borderbottomblue(costTypeTable.costCategoryField);
     })
 
     it('Verify that the tooltip is displayed for cost category name on hover', () => {
-        expect(costTypeTable.costCategoryInputField.getAttribute("title")).toBe(jsonCommonData.textBoxInput.inputAlphanumeric);
+        expect(costTypeTable.costCategoryInputField.first().getAttribute("title")).toBe(jsonCommonData.textBoxInput.inputAlphanumeric);
     })
 
     it('Cost Category field should read some of the specified special characters', () => {
-        common.clearTextFieldAndInputText(costTypeTable.costCategoryInputField, jsonCompanyDivisions.companyDivisionsTextInput.acceptedSplCharacters);
+        common.clearTextFieldAndInputText(costTypeTable.costCategoryInputField.first(), jsonCompanyDivisions.companyDivisionsTextInput.acceptedSplCharacters);
         common.borderbottomblue(costTypeTable.costCategoryField);
     })
 
     it('Error message should be displayed when the user enters unsupported characters in Cost Category field', () => {
-        common.deleteText(costTypeTable.costCategoryInputField);
-        costTypeTable.unsupportedCharCostCategory(costTypeTable.costCategoryInputField, costTypeTable.costCategoryError);
+        common.deleteText(costTypeTable.costCategoryInputField.first());
+        costTypeTable.unsupportedCharCostCategory(costTypeTable.costCategoryInputField.first(), costTypeTable.costCategoryError);
     })
 
     it('Verify that the lengthy cost category name gets truncated with ellipsis', () => {
-        expect(costTypeTable.costCategoryInputField.getCssValue("text-overflow")).toBe(jsonCompanyDivisions.companyDivisionsTextInput.ellipSis);
+        expect(costTypeTable.costCategoryInputField.first().getCssValue("text-overflow")).toBe(jsonCompanyDivisions.companyDivisionsTextInput.ellipSis);
     })
 
     it('Lengthy cost category name should not overlap with the cost type drop down', () => {
-        expect(costTypeTable.costCategoryInputField.getCssValue("overflow")).toBe(jsonCommonData.getCssValue.overFlow);
+        expect(costTypeTable.costCategoryInputField.first().getCssValue("overflow")).toBe(jsonCommonData.getCssValue.overFlow);
     })
 
     it('User should be able to enter a valid cost category name', () => {
-        common.clearTextFieldAndInputText(costTypeTable.costCategoryInputField, common.fnRandomChar());
+        common.clearTextFieldAndInputText(costTypeTable.costCategoryInputField.first(), common.fnRandomChar());
         common.borderbottomblue(costTypeTable.costCategoryField);
     })
 
@@ -249,7 +258,7 @@ describe("Verify Cost Types page and table ", () => {
     })
 
     it("Verify that the user is able to access drop down by hitting ENTER key when Cost type has focus", () => {
-        costTypeTable.costCategoryInputField.click();
+        costTypeTable.costCategoryInputField.first().click();
         browser.actions().sendKeys(protractor.Key.TAB).perform();
         browser.actions().sendKeys(protractor.Key.ENTER).perform();
         expect(costTypeTable.costTypeDropDownList.first().isDisplayed()).toBeTruthy();
@@ -260,7 +269,7 @@ describe("Verify Cost Types page and table ", () => {
     })
 
     it("Verify that the user is able to access drop down by hitting SPACE key when Cost type has focus", () => {
-        costTypeTable.costCategoryInputField.click();
+        costTypeTable.costCategoryInputField.first().click();
         browser.actions().sendKeys(protractor.Key.TAB).perform();
         browser.actions().sendKeys(protractor.Key.SPACE).perform();
         expect(costTypeTable.costTypeDropDownList.first().isDisplayed()).toBeTruthy();
@@ -321,7 +330,7 @@ describe("Verify Cost Types page and table ", () => {
     it('Make sure the user is able to add a new row upon clicking the add button with default focus in cost category text field', () => {
         costTypeTable.retrieveCostCategoryRowCountBeforeAdding();
         costTypeTable.ensureNewlyAddedLineItemIsInEditStatus();
-        common.borderbottomblue(costTypeTable.newCostCategoryNameBorderBottom );
+        common.borderbottomblue(costTypeTable.newCostCategoryNameBorderBottom);
         costTypeTable.retrieveCostCategoryRowCountAfterAdding();
     });
 
@@ -329,9 +338,9 @@ describe("Verify Cost Types page and table ", () => {
         expect(MyGlobals.costCategoryRowCountAfterAdding).toEqual(MyGlobals.costCategoryRowCountBeforeAdding + 1);
     });
 
-    xit('Make sure more button in a newly added row has only Delete option before adding cost category name ', () => {
-        common.compareDropDownMenuItemsWithExpectedListItems(costTypeTable.moreButton.last(), costTypeTable.moreButtonDropDownList.last(), costTypeTable.deleteOption.last(), jsonCostTypesTable.dropDownListItems.newRowmoreButtonDropDownListItems);
-        costTypeTable.moreButtonDropDownList.last().getText().then((item) => {
+    it('Make sure more button in a newly added row has only Delete option before adding cost category name ', () => {
+        costTypeTable.moreButton.last().click();
+        costTypeTable.moreButtonListItems.last().getText().then((item) => {
             expect(item).not.toContain(jsonCostTypesTable.expectedText.duplicateText);
         })
     });
@@ -362,46 +371,46 @@ describe("Verify Cost Types page and table ", () => {
     it('On entering a single character into cost category field, Error message for minimum length has to be displayed', () => {
         common.clearTextFieldAndInputText(costTypeTable.newCostCategoryName, jsonCompanyDivisions.companyDivisionsTextInput.singleCharacter);
         browser.actions().sendKeys(protractor.Key.TAB).perform();
-        common.borderbottomred(costTypeTable.newCostCategoryNameBorderBottom );
+        common.borderbottomred(costTypeTable.newCostCategoryNameBorderBottom);
         common.retrieveErrorString(costTypeTable.newcostCategoryFieldError, jsonCommonData.errorString.minLength3Char);
     })
 
     it("Verify that error message thrown for minimum length is retained under cost category field until user enters third character", () => {
         costTypeTable.newCostCategoryName.sendKeys(jsonCommonData.textBoxInput.singleChar);
         browser.actions().sendKeys(protractor.Key.TAB).perform();
-        common.borderbottomred(costTypeTable.newCostCategoryNameBorderBottom );
+        common.borderbottomred(costTypeTable.newCostCategoryNameBorderBottom);
         common.retrieveErrorString(costTypeTable.newcostCategoryFieldError, jsonCommonData.errorString.minLength3Char);
     })
 
     it("As soon as the user enters third character into the cost category field, Error message displayed for minimum length should disappear", () => {
         costTypeTable.newCostCategoryName.sendKeys(jsonCommonData.textBoxInput.singleChar);
-        common.borderbottomblue(costTypeTable.newCostCategoryNameBorderBottom );
+        common.borderbottomblue(costTypeTable.newCostCategoryNameBorderBottom);
     })
 
     it('On entering a maximum character into cost category field, Error message for maximum length has to be displayed', () => {
         common.clearTextFieldAndInputText(costTypeTable.newCostCategoryName, jsonCommonData.textBoxInput.input31Characters);
-        common.borderbottomred(costTypeTable.newCostCategoryNameBorderBottom );
+        common.borderbottomred(costTypeTable.newCostCategoryNameBorderBottom);
         common.retrieveErrorString(costTypeTable.newcostCategoryFieldError, jsonCostTypesTable.errorString.maxLengthError);
     })
 
     it("Verify that on clearing a 31th character, Error message displayed for max length under cost category field should disappear", () => {
         costTypeTable.newCostCategoryName.sendKeys(protractor.Key.BACK_SPACE);
-        common.borderbottomblue(costTypeTable.newCostCategoryNameBorderBottom );
+        common.borderbottomblue(costTypeTable.newCostCategoryNameBorderBottom);
     })
 
     it("Verify that by clearing the cost category name, no error message should be displayed", () => {
         common.deleteText(costTypeTable.newCostCategoryName);
-        common.borderbottomblue(costTypeTable.newCostCategoryNameBorderBottom );
+        common.borderbottomblue(costTypeTable.newCostCategoryNameBorderBottom);
     })
 
     it('Maximum number of characters accepted by Cost Category field is 30', () => {
         common.clearTextFieldAndInputText(costTypeTable.newCostCategoryName, jsonCommonData.textBoxInput.input30Characters);
-        common.borderbottomblue(costTypeTable.newCostCategoryNameBorderBottom );
+        common.borderbottomblue(costTypeTable.newCostCategoryNameBorderBottom);
     })
 
     it('Cost Category field should read alphanumeric characters', () => {
         common.clearTextFieldAndInputText(costTypeTable.newCostCategoryName, jsonCommonData.textBoxInput.inputAlphanumeric);
-        common.borderbottomblue(costTypeTable.newCostCategoryNameBorderBottom );
+        common.borderbottomblue(costTypeTable.newCostCategoryNameBorderBottom);
     })
 
     it('Verify that the tooltip is displayed for cost category name on hover', () => {
@@ -410,7 +419,7 @@ describe("Verify Cost Types page and table ", () => {
 
     it('Cost Category field should read some of the specified special characters', () => {
         common.clearTextFieldAndInputText(costTypeTable.newCostCategoryName, jsonCompanyDivisions.companyDivisionsTextInput.acceptedSplCharacters);
-        common.borderbottomblue(costTypeTable.newCostCategoryNameBorderBottom );
+        common.borderbottomblue(costTypeTable.newCostCategoryNameBorderBottom);
     })
 
     it('Error message should be displayed when the user enters unsupported characters in Cost Category field', () => {
@@ -506,8 +515,53 @@ describe("Verify Cost Types page and table ", () => {
         })
     });
 
-    xit('Make sure that the more button has only duplicate option when the cost category row count is less than 1', () => {
-        costTypeTable.deleteAllCostCategory();
-        costTypeTable.verifyDeleteAndDuplicateOption();
+    it('Verify that the user is able to delete a cost category which has an error message associated with it', () => {
+        costTypeTable.moreButton.last().click();
+        expect(costTypeTable.moreButtonDropDownList.last().isDisplayed()).toBeTruthy();
+        costTypeTable.deleteOption.last().click();
     })
+
+    it('Verify that the deleted cost category is not displayed in the cost type table', () => {
+        costTypeTable.verifyDeletedCostCategoryIsNotDispalyedInCostTypeTable();
+    })
+
+    it('Make sure that the more button has only duplicate option when the cost category row count is less than 1', () => {
+        costTypeTable.MakeSureMoreButtonHasOnlyDeleteOptionWhenRowCountIsOne();
+    })
+
+    it('Verify that the user is able to navigate through the drop-down list items using Tab key and delete a cost category using Enter key', () => {
+        costTypeTable.addMultipleCostCategory()
+        costTypeTable.deleteCostCategoryThroughKeyboardAction(protractor.Key.TAB, protractor.Key.ENTER);
+    })
+
+    it('Verify that the user is able to navigate through the drop-down list items using Tab key and delete a cost category using Space key', () => {
+        costTypeTable.addMultipleCostCategory();
+        costTypeTable.deleteCostCategoryThroughKeyboardAction(protractor.Key.TAB, protractor.Key.SPACE);
+    })
+
+    it('Verify that the user is able to navigate through the drop-down list items using arrow down key and delete a cost category using Enter key', () => {
+        costTypeTable.addMultipleCostCategory();
+        costTypeTable.deleteCostCategoryThroughKeyboardAction(protractor.Key.ARROW_DOWN, protractor.Key.ENTER);
+    })
+
+    it('Verify that the user is able to navigate through the drop-down list items using arrow down key and delete a cost category using Space key', () => {
+        costTypeTable.addMultipleCostCategory();
+        costTypeTable.deleteCostCategoryThroughKeyboardAction(protractor.Key.ARROW_DOWN, protractor.Key.SPACE);
+    })
+
+    it('Verify that the user is able to delete a newly added cost category row without entering value in the mandatory field', () => {
+        costTypeTable.addButton.click();
+        costTypeTable.retrieveCostCategoryRowCountBeforeDeletion();
+    });
+
+    it("Make sure that the cost category row count is decreased by 1 after deleting a newly added cost category row", () => {
+        costTypeTable.moreButton.last().click();
+        costTypeTable.deleteOption.last().click().then(() => {
+            costTypeTable.retrieveCostCategoryRowCountAfterDeletion();
+            expect(MyGlobals.costCategoryRowCountAfterDeletion).toEqual(MyGlobals.costCategoryRowCountAfterDeletion - 1);
+        })
+    })
+
+
+
 })
