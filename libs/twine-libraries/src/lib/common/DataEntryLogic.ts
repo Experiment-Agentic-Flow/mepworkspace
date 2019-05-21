@@ -1,0 +1,276 @@
+import { TextInputLogicMode } from "./textinput/TextInputLogic";
+import { TextInputLogic } from "./textinput/TextInputLogic";
+import { DataType } from 'wijmo/wijmo';
+
+//TODO: add autocomplete stuff back
+//import { NameSearchType, SearchProvider, SuggestionSelection } from "common/components/autoComplete/SearchProviders"
+
+//TODO: restore this at some point
+//import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
+
+
+// TODO: move this
+export enum DataEntryMode {
+    None = 0,
+    TextInput = 1,
+    AutoComplete = 2,
+    ComboBox = 3,
+    CheckboxComboBox = 4,
+}
+
+export class DataEntryLogic {
+    textInputLogic: TextInputLogic;
+    textInputEscapeKeyReverts: boolean;
+    textInputRestoreFocusOnError: boolean;
+    //autoCompleteProvider: SearchProvider;
+    comboBoxSource: { id: string }[];
+    comboBoxSelectedId: string = undefined;
+    checkBoxComboBoxSelectedIds: string[] = [];
+    checkBoxComboBoxHasOkCancel = false;
+    includeMagicLabel: boolean;
+    alwaysShowLabel: boolean;
+    noBorder: boolean;
+    showPlaceholders: boolean;
+
+    constructor(public id: string, public value: string | number | boolean | Date | undefined, public dataEntryInfo: DataEntryInfo, public dataChanged: (id: string, fieldName: string, dataType: DataType, value: any) => void) {
+        const dataEntryMode = dataEntryInfo.dataEntryMode;
+
+        if (dataEntryMode === DataEntryMode.TextInput || dataEntryMode === DataEntryMode.AutoComplete) {
+            let mode = TextInputLogicMode.Text;
+            let valueStringOrNumber: string | number;
+            if (dataEntryInfo.dataType === DataType.Number) {
+                mode = TextInputLogicMode.FloatingPoint;
+                valueStringOrNumber = typeof value === "number" ? value : 0;
+            } else {
+                valueStringOrNumber = typeof value === "string" ? value : (value ? value.toString() : "");
+            }
+
+            this.textInputLogic = new TextInputLogic(mode, dataEntryInfo.format);
+            this.textInputLogic.setInitialValue(valueStringOrNumber);
+            this.textInputEscapeKeyReverts = true;
+            this.textInputRestoreFocusOnError = false;
+            
+            // these are basic that you can get  for just sending in a textInputRules, if you need something more complicated implement it on the textInputLogic after you create this constructor completes
+            if (this.dataEntryInfo.textInputRules) {
+                this.textInputLogic.validatorKey = () => this.validateTextInputOnKey();
+                this.textInputLogic.validatorBlur = () => this.validateTextInputOnBlur();
+            }
+        }
+        
+        // defaults
+        this.includeMagicLabel = true;
+        this.alwaysShowLabel = true;
+        this.noBorder = false;
+        this.showPlaceholders = true;
+
+        //if (dataEntryMode === DataEntryMode.AutoComplete) {
+        //    this.autoCompleteProvider = new SearchProvider();
+        //}
+
+        if (dataEntryMode === DataEntryMode.ComboBox) {
+            this.comboBoxSource = [];
+        }
+
+        if (dataEntryMode === DataEntryMode.CheckboxComboBox) {
+            this.comboBoxSource = [];
+        }
+    }
+
+    validateTextInputOnKey(): boolean {
+        const value = this.textInputLogic.value;
+        let errorCode = "";
+        let errorArgs = {};
+
+        // this is just a hack for the moment
+        switch (this.dataEntryInfo.textInputRules.characterTest) {
+            case TextInputRulesCharacterTest.isAlphaNumericSpecials: {
+                if ( !value.isAlphaNumericSpecials())
+                    errorCode = "FieldDataError_FieldMustBeSpecial";
+            
+                break;
+                }
+            case TextInputRulesCharacterTest.isAlphaNumericSpecials1: {
+                if ( !value.isAlphaNumericSpecials1())
+                    errorCode = "FieldDataError_FieldMustBeSpecial1";
+            
+                break;
+                }
+            case TextInputRulesCharacterTest.isAlphaNumericSpecials2: {
+                if ( !value.isAlphaNumericSpecials2())
+                    errorCode = "FieldDataError_FieldMustBeSpecial2";
+            
+                break;
+                }
+             case TextInputRulesCharacterTest.isAlphaNumericSpecials3: {
+                 if ( !value.isAlphaNumericSpecials3())
+                     errorCode = "FieldDataError_FieldMustBeSpecial3";
+            
+                 break;
+                 }
+            }
+     
+        if  ( ! errorCode) {
+            const maxLength = this.dataEntryInfo.textInputRules.maxLength;
+            
+            if (maxLength != undefined && value.length  > maxLength) {
+                errorCode = "FieldDataError_FieldMustBeFewerChars"; 
+                errorArgs = { maxLength: maxLength }; 
+            }
+    
+        }
+
+
+        this.textInputLogic.errorCode = errorCode;
+        this.textInputLogic.errorArgs = errorArgs;
+        return errorCode == "";
+    }
+
+    validateTextInputOnBlur(): boolean {
+        const minLength = this.dataEntryInfo.textInputRules.minLength;
+        const maxLength = this.dataEntryInfo.textInputRules.maxLength;
+        
+        const value = this.textInputLogic.value;
+        let errorCode = "";
+        let errorArgs = {};
+
+        if (maxLength != undefined && value.length  > maxLength) {
+            errorCode = "FieldDataError_FieldMustBeFewerChars"; 
+            errorArgs = { maxLength: maxLength }; 
+        } else if (minLength != undefined && value.length  < minLength) {
+            errorCode = "FieldDataError_FieldMustBeMoreChars"; 
+            errorArgs = { minLength: minLength }; 
+        }
+        this.textInputLogic.errorCode = errorCode;
+        this.textInputLogic.errorArgs = errorArgs;
+        return errorCode == "";
+    }
+
+
+    /* TODO: restore autocomplete
+    onSuggestionSelected(selected: SuggestionSelection) {
+        let entry = (selected.suggestion as NameSearchType<{ id: number, name: string }>).getValue();
+        this.textInputLogic.value = Object.throwIfUndefined(entry.name);
+        this.dataChanged(this.id, this.dataEntryInfo.fieldName, entry.name);
+    }
+
+    onSuggestionEntered(id: string) {
+        if (this.textInputLogic.hasValue) {
+            if (this.dataEntryInfo.dataType == DataType.Number) {
+                this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.textInputLogic.floatingPointValue);
+            }
+            else {
+                this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.textInputLogic.value);
+            }
+        }
+    }
+    */
+
+    onComboChanged(selected: { id: string, name: string }) {
+        this.comboBoxSelectedId = selected.id;
+        if (this.dataEntryInfo.fieldName) {
+            // TODO: for now assume the field is the id, but will need to extend this
+            this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, this.comboBoxSelectedId);
+        }
+    }
+
+    onEditCompleted(id: string, changed: boolean) {
+        if (changed) {
+            if (this.dataEntryInfo.dataType === DataType.Number)
+                this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, this.textInputLogic.floatingPointValue);
+            else
+                this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, this.textInputLogic.value);
+        }
+    }
+
+
+    onCheckboxComboChanged(selected: { id: number}) {
+        // as currently designed the checkBoxComboBoxSelectedIds were passed in are get maintained on 
+        if (this.dataEntryInfo.fieldName && ! this.checkBoxComboBoxHasOkCancel) {
+            this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, this.checkBoxComboBoxSelectedIds);
+        }
+    }
+
+    onCheckboxComboClosed(acceptChanges) {
+        // as currently designed the checkBoxComboBoxSelectedIds were passed in are get maintained on 
+        if (this.dataEntryInfo.fieldName && this.checkBoxComboBoxHasOkCancel && acceptChanges) {
+            this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, this.checkBoxComboBoxSelectedIds);
+        }
+    }
+
+    get label(): string {
+        return this.dataEntryInfo.fieldDisplayName;
+    }
+
+    get maxLength(): number {
+        return this.dataEntryInfo.textInputRules ? this.dataEntryInfo.textInputRules.maxLength : undefined;
+    }
+
+    get widthInPx(): string {
+        return this.dataEntryInfo.width + "px";
+    }
+
+    get isLocked(): boolean {
+        return this.dataEntryInfo.isReadOnly || this.dataEntryInfo.locked;
+    }
+
+    get hasValue(): boolean {
+        return true;
+    }
+}
+
+export class DataEntryInfo { // TODO: restore: implements ColumnInfo {
+    fieldName: string;
+    fieldDisplayName: string;
+    dataType: DataType;
+    align: string;
+    width: any;
+    format: string;
+    isReadOnly: boolean;
+    nonEditable: boolean; // is this column typeable into, based on the data
+    hidden: boolean;
+    visible: boolean;
+    locked: boolean; // has the user locked out editing, even though the data type allows it
+    dataEntryMode: DataEntryMode;
+    textInputRules: TextInputRules;
+
+    constructor(
+        dataEntryMode: DataEntryMode,
+        fieldName: string,
+        dataType: DataType,
+        fieldDisplayName: string,
+        width: any = 60,
+        align: string = "left",
+        format?: string,
+        textInputRules?: TextInputRules,
+        isReadOnly: boolean = false) {
+        //this.index = index;
+        this.dataEntryMode = dataEntryMode;
+        this.dataType = dataType;
+        this.fieldDisplayName = fieldDisplayName;
+        this.fieldName = fieldName;
+        this.width = width;
+        this.align = align;
+        this.isReadOnly = isReadOnly;
+        this.format = format ? format : "";
+        this.hidden = false;
+        this.nonEditable = false;
+        this.locked = false;
+        this.visible = true;
+        this.textInputRules = textInputRules;
+    }
+}
+
+export enum TextInputRulesCharacterTest {
+    None = 0,
+    isAlphaNumericSpecials = 1,
+    isAlphaNumericSpecials1 = 2,
+    isAlphaNumericSpecials2 = 3,
+    isAlphaNumericSpecials3 = 4,
+}
+
+export class TextInputRules {
+    constructor(public minLength: number | undefined, public maxLength: number | undefined, public characterTest: TextInputRulesCharacterTest = TextInputRulesCharacterTest.None) {
+    }
+}
+
+

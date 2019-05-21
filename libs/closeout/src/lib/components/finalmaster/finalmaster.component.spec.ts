@@ -21,7 +21,8 @@ describe('FinalmasterComponent', () => {
        providers: [
          {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub}
        ],
-      declarations: [ FinalmasterComponent,MockComponent(FinalrentalequipmentComponent),
+      declarations: [ FinalmasterComponent,
+        MockComponent(FinalrentalequipmentComponent),
         MockComponent(FinalmaterialComponent),
         MockComponent(FinalgeneralexpenseComponent),
         MockComponent(FinalsubcontractorComponent),

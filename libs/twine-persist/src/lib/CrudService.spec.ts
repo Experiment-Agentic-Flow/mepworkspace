@@ -14,7 +14,7 @@ class Entity {
 @Injectable()
 class EntityService extends CrudService{
     constructor(http: HttpClient) {
-        super("http://localhost:49792", "entities", http);
+        super("http://localhost:49792/costlibraries", "entities", http);
     }
 }
 
@@ -43,7 +43,7 @@ describe(CrudService.name, () => {
             );
 
             // Don't forget the ending /
-            const req = backend.expectOne("http://localhost:49792/customer/abc/entities/");
+            const req = backend.expectOne("http://localhost:49792/costlibraries/entities/");
             expect(req.request.method).toBe("GET");
             req.flush(entities);
         })));

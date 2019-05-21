@@ -1,7 +1,7 @@
 import { Component, OnInit, ViewChild, Input, Output, EventEmitter, OnChanges } from '@angular/core';
-import { TextInputLogic } from '../costlibraries/common/TextInputLogic';
-import { TextInputComponent } from '../costlibraries/common/TextInputComponent';
-import { ErrorMessagesComponent } from '../costlibraries/common/ErrorMessagesComponent';
+import { TextInputLogic } from '../../common/textinput/TextInputLogic';
+import { TextInputComponent } from '../../common/textinput/TextInputComponent';
+import { ErrorMessagesComponent } from '../../common/errormessages/ErrorMessagesComponent';
 import { DropdownItem } from '../../common/BaseDropdown';
 import { CostTypeDto, CostCategoryTypeFlags } from '@hcworkspace/twine-persist';
 import { Router } from '@angular/router';
@@ -37,6 +37,8 @@ export class CostType {
 })
 export class CosttypeRowComponent implements OnInit {
   @Input() costtype: CostTypeDto;
+  @Input() allCostTypes: CostTypeDto[];
+
   @Output() onNewRow = new EventEmitter<any>();
   @Output() onUpdatedRow = new EventEmitter<any>();
   @Output() onMoreMenu = new EventEmitter<string>();
@@ -47,7 +49,6 @@ export class CosttypeRowComponent implements OnInit {
   costTypes: any[] = [];
   public name: TextInputLogic;
   costTypesDto: CostTypeDto[];
-  @Input() allCostTypes: CostTypeDto[];
 
   constructor(private costTypesFacade: CosttypesFacade) {
     this.name = new TextInputLogic();
@@ -80,12 +81,6 @@ export class CosttypeRowComponent implements OnInit {
 
   applyNameChanges() {
 
-    // if(!this.isNewRow){
-    //   this.costtype.name = this.name.value;
-    //   this.costtype.datemodified = new Date();
-    //   this.costTypesFacade.editCostType(this.costtype.id,this.costtype);
-    // }
-  
     if (this.name.hasError) {
       return;
     }
@@ -98,13 +93,10 @@ export class CosttypeRowComponent implements OnInit {
     }
 
     if (this.isNewRow) {
-      // const costCategoryDto = new CostTypeDto();
       this.costtype.id = Guid.create().toString();
       this.costtype.datemodified = new Date();
       this.costtype.name = this.name.value;
-      //this.costTypesFacade.editCostType(this.costtype.id,this.costtype);
       this.costTypesFacade.createCostType(this.costtype);
-      // this.onNewRow.emit(this.costtype);
     } else {
       const nameof = <T>(name: keyof T) => name;
       this.applyChanges(this.name, nameof<CostTypeDto>('name'));
@@ -145,10 +137,7 @@ export class CosttypeRowComponent implements OnInit {
       const duplicateEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Duplicate);
       available.push(duplicateEntry);
   }
-    if (canDelete) {
-      const deleteEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
-      available.push(deleteEntry);
-    }
+
     if (this.costTypesDto.length > 1) {
       if (canDelete) {
         const deleteEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
@@ -208,9 +197,12 @@ export class CosttypeRowComponent implements OnInit {
         return false;
       }
 
-      if (this.costTypesDto && this.name.dirty && this.name.value != undefined) {
+      if (this.name.dirty && this.name.value != undefined) {
+        let idInUse = this.costTypesDto.any(i => i.id === this.costtype.id )
+        if(!idInUse){
         let nameInUse = this.costTypesDto.any(p => p.name.toLowerCase() === this.name.value.toLowerCase());
         this.name.errorCode = nameInUse ? 'FieldDataError_CostTypeAlreadyExists' : '';
+        }
         if (this.name.hasError)
           return false;
       }

@@ -11,7 +11,8 @@ import { CreateComponent } from '../components/costlibraries/create/create.compo
 import { Store, StoreModule } from '@ngrx/store';
 import { CostLibrariesFacade, SystemwbsesFacade } from '@hcworkspace/twine-persist';
 import { SystemlevelTablesComponent } from '../components/systemlevel-tables/systemlevel-tables.component';
-import { ViewcostlibrariesComponent } from '../components/costlibraries/viewcostlibraries/viewcostlibraries.component';
+import { ViewCostLibrariesComponent } from '../components/costlibraries/viewcostlibraries/viewcostlibraries.component';
+import { costLibrariesFacadeStub } from '../components/costlibraries/viewcostlibraries/viewcostlibraries.component.spec';
 
 describe(LibrariesComponent.name, () => {
   let component: LibrariesComponent;
@@ -19,9 +20,26 @@ describe(LibrariesComponent.name, () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [LibrariesComponent, CostLibrariesComponent,ViewcostlibrariesComponent, SystemlevelTablesComponent],
-      imports: [RouterTestingModule, BrowserModule, FormsModule, HttpClientModule, TwineCommonModule, StoreModule.forRoot({})],
-      providers: [CreateComponent, { provide: Store }, { provide: CostLibrariesFacade }, { provide: SystemwbsesFacade }]
+      declarations: [
+        LibrariesComponent,
+        CostLibrariesComponent,
+        ViewCostLibrariesComponent,
+        SystemlevelTablesComponent
+      ],
+      imports: [
+        RouterTestingModule,
+        BrowserModule,
+        FormsModule,
+        HttpClientModule,
+        TwineCommonModule,
+        StoreModule.forRoot({})
+      ],
+      providers: [
+        CreateComponent,
+        { provide: Store },
+        { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
+        { provide: SystemwbsesFacade }
+      ]
     }).compileComponents();
   }));
 
@@ -31,7 +49,8 @@ describe(LibrariesComponent.name, () => {
     fixture.detectChanges();
   });
 
-  //TODO: Revisit later - In ViewCostLibrariesComponent, Confusion on enabling realService as true to use real api service in costLibraryFacadeStub.
+  // TODO: Find out why it fails w/ below
+  // Error: ExpressionChangedAfterItHasBeenCheckedError: Expression has changed after it was checked. Previous value: 'height: 128px'. Current value: 'height: 135px'.
   xit('should create', () => {
     expect(component).toBeTruthy();
   });

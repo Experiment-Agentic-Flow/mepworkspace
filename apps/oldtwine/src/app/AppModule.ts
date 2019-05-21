@@ -35,6 +35,7 @@ import { LibrariesModule } from "./libraries/LibrariesModule";
 import { CostHistoryModule, costHistoryRoutes } from "./costhistory/CostHistoryModule";
 import { TwineLibrariesModule, librariesRoutes } from '@hcworkspace/twine-libraries';
 import { TwinePersistModule } from '@hcworkspace/twine-persist';
+import { persistConfig } from 'apps/twineui/src/app/module-configs/persistConfig';
 
 // For development experimentation.
 import { SandBoxModule } from "./sandbox/SandBoxModule";
@@ -80,7 +81,7 @@ export const appRoutes = [
         LibrariesModule,
         CostHistoryModule,
         TwineLibrariesModule,
-        TwinePersistModule
+        TwinePersistModule.forRoot(persistConfig)
     ],
     declarations: [
         AppComponent,
