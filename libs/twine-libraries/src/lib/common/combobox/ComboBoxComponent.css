@@ -197,7 +197,7 @@
    background: #e2e2e7 !important;
 }
 
-.noBorder {
+.no-border {
     box-shadow: none;
     border-bottom: solid 1px #EAEAEF;
     -webkit-border-radius: 0;
