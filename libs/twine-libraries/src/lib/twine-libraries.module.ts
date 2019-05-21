@@ -30,6 +30,7 @@ import { WbsRowComponent } from './components/costlibraries/wbs-row/wbs-row';
 import { DragDropModule } from "@angular/cdk/drag-drop";
 import { ScrollDispatchModule } from "@angular/cdk/scrolling";
 import { ScrollingModule } from "@angular/cdk-experimental/scrolling";
+import { ChipPanelComponent } from './components/costlibraries/chip-panel/chip-panel.component';
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
@@ -67,7 +68,8 @@ export const librariesRoutes: Route[] = [
     CosttypeTableComponent,
     CosttypeRowComponent,
     ComboBoxComponent,
-    WbsRowComponent
+    WbsRowComponent,
+    ChipPanelComponent
   ],
   providers: [CreateComponent]
 })
