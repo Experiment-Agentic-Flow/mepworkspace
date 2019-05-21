@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { Store, StoreModule } from '@ngrx/store';
 
-import { ViewcostlibrariesComponent } from './viewcostlibraries.component';
+import { ViewCostLibrariesComponent } from './viewcostlibraries.component';
 import { MoreMenuComponent } from '../../../common/MoreMenuComponent';
 import { CostLibrariesFacade } from '@hcworkspace/twine-persist';
 import { of } from 'rxjs';
@@ -19,20 +19,20 @@ export const costLibrariesFacadeStub = <any>{
   loadAll() {}
 };
 
-describe('ViewcostlibrariesComponent', () => {
-  let component: ViewcostlibrariesComponent;
-  let fixture: ComponentFixture<ViewcostlibrariesComponent>;
+describe(ViewCostLibrariesComponent.name, () => {
+  let component: ViewCostLibrariesComponent;
+  let fixture: ComponentFixture<ViewCostLibrariesComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ViewcostlibrariesComponent, MoreMenuComponent],
+      declarations: [ViewCostLibrariesComponent, MoreMenuComponent],
       imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, StoreModule.forRoot({})],
       providers: [{ provide: Store }, { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub }]
     }).compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ViewcostlibrariesComponent);
+    fixture = TestBed.createComponent(ViewCostLibrariesComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -50,13 +50,13 @@ describe('ViewcostlibrariesComponent', () => {
     ]);
   });
 
-  // TODO: Revisit later - Confusion on enabling realService as true to use real api service in costLibraryFacadeStub.
-  xdescribe('onInit', () => {
+  describe('onInit', () => {
     it('should assign systemwbses observables.', () => {
       const costlibrariesFacadeStub = TestBed.get(CostLibrariesFacade);
+      costlibrariesFacadeStub.realService = true;
       spyOnProperty(costlibrariesFacadeStub, 'allCostlibraries$').and.returnValue(of([]));
 
-      const testFixture = TestBed.createComponent(ViewcostlibrariesComponent);
+      const testFixture = TestBed.createComponent(ViewCostLibrariesComponent);
       const subject = testFixture.componentInstance;
       testFixture.detectChanges();
       expect(subject.newCostLibraries$).toBeTruthy();

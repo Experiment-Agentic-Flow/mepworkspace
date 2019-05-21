@@ -97,4 +97,14 @@ export class CosttypeService {
     this.costtypes.splice(index, 1);
     return of(true);
   }
+
+  //Duplicate
+  duplicateCostType(costType: CostTypeDto): Observable<CostTypeDto> {    
+    return of(this.dupliccateMockCostType(costType));
+  }
+
+  public dupliccateMockCostType(costType: CostTypeDto) {
+    this.costtypes.push(costType);
+    return costType;
+  }
 }

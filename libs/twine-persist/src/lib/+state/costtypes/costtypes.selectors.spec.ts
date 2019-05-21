@@ -10,15 +10,16 @@ xdescribe('Costtypes Selectors', () => {
   let storeState;
 
   beforeEach(() => {
-    const createCosttypes = (id: string, name = '', type: string, datemodified: Date): CostType => ({
+    const createCosttypes = (id: string, name = '', type: string, datemodified: Date, isNewCostCategory: boolean): CostType => ({
       id,
       name: name || `name-${id}`,
       type,
-      datemodified
+      datemodified,
+      isNewCostCategory
     });
     storeState = {
       costtypes: {
-        list: [createCosttypes('PRODUCT-AAA','PRODUCT-AAA1','PRODUCT-AAA2', new Date()), createCosttypes('PRODUCT-BBB','PRODUCT-BBB1','PRODUCT-BBB2', new Date()), createCosttypes('PRODUCT-CCC','PRODUCT-CCC1','PRODUCT-CCC2', new Date())],
+        list: [createCosttypes('PRODUCT-AAA','PRODUCT-AAA1','PRODUCT-AAA2', new Date(), true), createCosttypes('PRODUCT-BBB','PRODUCT-BBB1','PRODUCT-BBB2', new Date(), true), createCosttypes('PRODUCT-CCC','PRODUCT-CCC1','PRODUCT-CCC2', new Date(), true)],
         selectedId: 'PRODUCT-BBB',
         error: ERROR_MSG,
         loaded: true
