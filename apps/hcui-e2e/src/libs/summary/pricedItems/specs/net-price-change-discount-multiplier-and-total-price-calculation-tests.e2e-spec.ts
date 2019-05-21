@@ -31,10 +31,11 @@ describe('Priced Items - Changing Net Price Tests', () => {
             'C:\\source\\mepworkspace\\apps\\hcui-e2e\\test-data\\pdf-drawings\\' + fileName,
             takeoffData);
 
-        loginIfUserIsNotAlreadyLoggedIn();
-        estimatesPage.clickOnEstimate(estimateName);
-        takeoffPage.clickDropDownChevron();
-        takeoffPage.clickSummaryLink();
+        await loginIfUserIsNotAlreadyLoggedIn();
+        await estimatesPage.clickOnEstimate(estimateName);
+        await takeoffPage.clickDropDownChevron();
+        await takeoffPage.clickSummaryLink();
+        await pricedItemsPage.sortByColumn(PricedItemsGridColumns.ItemDescription);
     })
 
     afterAll(() => {

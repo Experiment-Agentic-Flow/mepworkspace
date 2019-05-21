@@ -2,15 +2,14 @@ import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.p
 import { promise, browser } from "protractor";
 import { formatNumber } from "@angular/common";
 
-export function recalculateTotalLabor(row): promise.Promise<string> {
+export function calculateTotalLaborForRow(row): promise.Promise<string> {
     const pricedItemsPage = new PricedItemsPage();
 
     return pricedItemsPage.getRequiredCellValue(row, PricedItemsGridColumns.Quantity).then((quantityValue) => {
         return pricedItemsPage.getRequiredCellValue(row, PricedItemsGridColumns.Labor).then((laborValue) => {
             let totalLabor: string;
-            totalLabor = (parseFloat(quantityValue) * parseFloat(laborValue)).toFixed(3);
-            console.log('row = '+row)
-            console.log(`qty * labor = totalLabor = ${parseFloat(quantityValue)} ${parseFloat(laborValue)} ${totalLabor}`)
+            totalLabor = formatNumber((parseFloat(quantityValue) * parseFloat(laborValue)),'en-US','1.3-3');
+
             return totalLabor;
         })
     })
@@ -20,7 +19,7 @@ export function isCorrectTotalLaborDisplayed(row): promise.Promise<boolean> {
     const pricedItemsPage = new PricedItemsPage();
 
     return pricedItemsPage.getRequiredCellValue(row, PricedItemsGridColumns.TotalLabor).then((actualTotalLabor) => {
-        return recalculateTotalLabor(row).then((calculatedTotalLabor) => {
+        return calculateTotalLaborForRow(row).then((calculatedTotalLabor) => {
             return (calculatedTotalLabor === actualTotalLabor) ? true : false;
         })
     })
@@ -123,7 +122,7 @@ export function calculateTotalLaborSummary(): promise.Promise<number> {
         let totalLaborSummary = 0;
         const totalLaborSummaryArray = [];
         for (let i = 0; i < numberOfRows; i++) {
-            totalLaborSummaryArray.push(recalculateTotalLabor(i).then((totalLaborForRow) => {
+            totalLaborSummaryArray.push(calculateTotalLaborForRow(i).then((totalLaborForRow) => {
                 totalLaborSummary = parseFloat(totalLaborForRow) + totalLaborSummary;
                 return totalLaborSummary;
             }))
@@ -188,7 +187,7 @@ export function isCorrectLaborTotalDisplayed(): promise.Promise<boolean> {
     const pricedItemsPage = new PricedItemsPage();
 
     return pricedItemsPage.getLaborTotal().then((displayedLaborTotal) => {
-        return calculateLaborTotal().then((expectedLaborTotal) => {
+        return calculateLaborTotalOnFooter().then((expectedLaborTotal) => {
             return (displayedLaborTotal.replace(/,/g, '') === expectedLaborTotal) ? true : false;
         });
     });
@@ -200,19 +199,18 @@ export function isCorrectLaborTotalDisplayed(): promise.Promise<boolean> {
  * quantity and labour columns and accumulates the overall total labor 
  * value.
  */
-export function calculateLaborTotal(): promise.Promise<string> {
+export function calculateLaborTotalOnFooter(): promise.Promise<string> {
     const pricedItemsPage = new PricedItemsPage();
 
     return pricedItemsPage.getNumberOfAllDataRows().then((numberOfRows) => {
-        let laborTotal = 0;
+        let laborTotalOnFooter = 0;
         const laborTotalArray = [];
 
         for (let rowIndex = 0; rowIndex < numberOfRows; rowIndex++) {
             browser.executeScript('arguments[0].scrollIntoView()', pricedItemsPage.getGridCell(rowIndex, PricedItemsGridColumns.TotalLabor));
-            laborTotalArray.push(recalculateTotalLabor(rowIndex).then((totalLaborForRow) => {
-                laborTotal = laborTotal + parseFloat(totalLaborForRow);
-                console.log(totalLaborForRow)
-                return laborTotal.toFixed(3);
+            laborTotalArray.push(calculateTotalLaborForRow(rowIndex).then((totalLaborForRow) => {
+                laborTotalOnFooter = laborTotalOnFooter + parseFloat(totalLaborForRow.replace(/,/g, ''));
+                return formatNumber(laborTotalOnFooter, 'en-US', '1.3-3');
             }));
         }
 

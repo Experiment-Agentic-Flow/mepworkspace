@@ -16,6 +16,67 @@ describe('Priced Items - Net Price Column Tests', () => {
     const estimatesPage = new EstimatesPage();
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
+    const dataArray = [{
+        id: '0',  
+        fittingEntryId: "22", 
+        systemName: 'Chilled Water (Return)',
+        materialName: 'Wrot Copper',
+        manufacturerName: '',
+        itemType: 'Elbow',
+        itemName: 'PC607 90 Elbow PxP',
+        sizeId: '1',
+        quantity: 0,
+        unitPrice: 0.00,
+        unitLabor: 0.000,
+        discountMultiplier: null,
+        netPrice: 0.00,
+    },
+    {
+        id: '1',
+        fittingEntryId: "17",
+        systemName: 'Potable Water, Cold',
+        materialName: 'Copper',
+        manufacturerName: '',
+        itemType: 'Elbow',
+        itemName: 'CU 2916 90 Elbow PR',
+        sizeId: '1/2',
+        quantity: 78,
+        unitPrice: 4.02,
+        unitLabor: 0.078,
+        discountMultiplier: 1.000,
+        netPrice: 4.02,
+    },
+    {
+        id: '2',
+        fittingEntryId: "5",
+        systemName: 'Chilled Water (Return)',
+        materialName: 'Copper',
+        manufacturerName: '',
+        itemType: 'Pipe',
+        itemName: 'Type L Hard Copper Tube PE',
+        sizeId: '1',
+        quantity: 0,
+        unitPrice: 6.54,
+        unitLabor: 0.0455,
+        discountMultiplier: 1.000,
+        netPrice: 6.54
+    },
+    {
+        id: '3',
+        fittingEntryId: "5",
+        systemName: 'Chilled Water (Return)',
+        materialName: 'Copper',
+        manufacturerName: '',
+        itemType: 'Pipe',
+        itemName: 'Type L Hard Copper Tube PE',
+        sizeId: '1',
+        quantity: 0,
+        unitPrice: 6.54,
+        unitLabor: 0.0455,
+        discountMultiplier: 1.000,
+        netPrice: 6.54
+    },  
+  ]
 
     beforeAll(async() => {
         await seeder.login(
@@ -27,26 +88,27 @@ describe('Priced Items - Net Price Column Tests', () => {
             estimateName,
             '0000001',
             'C:\\source\\mepworkspace\\apps\\hcui-e2e\\test-data\\pdf-drawings\\' + fileName,
-            takeoffData);
+            dataArray);
 
-        loginIfUserIsNotAlreadyLoggedIn();
-        estimatesPage.clickOnEstimate(estimateName);
-        takeoffPage.clickDropDownChevron();
-        takeoffPage.clickSummaryLink();
+        await loginIfUserIsNotAlreadyLoggedIn();
+        await estimatesPage.clickOnEstimate(estimateName);
+        await takeoffPage.clickDropDownChevron();
+        await takeoffPage.clickSummaryLink();
+        await pricedItemsPage.sortByColumn(PricedItemsGridColumns.ItemDescription); 
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     it('Test 1 - ensure that "Net Price ($)" grid cell is editable', () => {
-        pricedItemsPage.isGridCellEditable(1, PricedItemsGridColumns.NetPrice).then((gridCellIsEditable) => {
+        pricedItemsPage.isGridCellEditable(0, PricedItemsGridColumns.NetPrice).then((gridCellIsEditable) => {
             expect(gridCellIsEditable).toBe(true);
         })
     })
 
     it('Test 2 - ensure that "Net Price ($)" grid cell throws an error when a value greater than 99,999.0 is entered', () => {
-        pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.NetPrice, '100000');
+        pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, '100000');
         pricedItemsPage.isInvalidValueErrorMessageDisplayed().then((invalidValueErrorMessage) => {
             expect(invalidValueErrorMessage).toBe(true);
         })
@@ -58,7 +120,6 @@ describe('Priced Items - Net Price Column Tests', () => {
         })
     })
 
-
     it('Test 4 - ensure that "Net Price ($)" grid cell displays cancel changes icon on error - boundry value ( above maximum )', () => {
         pricedItemsPage.isCancelChangesIconDisplayed().then((cancelChangesIcon) => {
             expect(cancelChangesIcon).toBe(true);
@@ -69,44 +130,54 @@ describe('Priced Items - Net Price Column Tests', () => {
         pricedItemsPage.clickCancelChangesIcon();
         pricedItemsPage.clickOutsideOfGridCell();
         pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.NetPrice).then((netPrice) => {
-            expect(netPrice).toEqual(formatNumber(takeoffData[1].netPrice,'en-US','1.2-2'));
+            expect(netPrice).toEqual(formatNumber(dataArray[0].netPrice,'en-US','1.2-2'));
         })
     })
 
-    it('Test 6 - ensure that new value can be entered for "Net Price ($)"', () => {
-        pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.NetPrice, '5,432');
+    it('Test 6 - ensure that new value can be entered for "Net Price ($)" when unit price is 0', () => {
+        pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.NetPrice, '5,432.00');
         pricedItemsPage.clickOutsideOfGridCell();
         pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.NetPrice).then((netPrice) => {
-            expect(netPrice).toEqual(formatNumber(takeoffData[1].changedNetPrice,'en-US','1.2-2'));
+            expect(netPrice).toEqual('5,432.00');
         })
     })
 
-    it('Test 7 - ensure that "Net Price ($)" grid cell does not throw an error when blanked out', () => {
-        pricedItemsPage.clearGridUsingBackspace(1, PricedItemsGridColumns.NetPrice);
+    it('Test 7 - ensure that new value can be entered for "Net Price ($)" when quantity is 0', () => {
+        pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.NetPrice, '100.00');
+        pricedItemsPage.clickOutsideOfGridCell();
+        pricedItemsPage.getRequiredCellValue(2, PricedItemsGridColumns.NetPrice).then((netPrice) => {
+            expect(netPrice).toEqual('100.00');
+        })
+    })
+
+    it('Test 8 - ensure that "Net Price ($)" grid cell does not throw an error when blanked out', () => {
+        pricedItemsPage.clearGridUsingBackspace(2, PricedItemsGridColumns.NetPrice);
         pricedItemsPage.isInvalidValueErrorMessageDisplayed().then((invalidValueErrorMessage) => {
             expect(invalidValueErrorMessage).toBe(false);
         })
     })
 
-    it('Test 8 - ensure that "Net Price ($)" grid cell throws an error when negative value is entered', () => {
-        pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.NetPrice, '-1.00');
+    it('Test 9 - ensure that "Net Price ($)" grid cell throws an error when negative value is entered', () => {
+        pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.NetPrice, '-1.00');
         pricedItemsPage.isInvalidValueErrorMessageDisplayed().then((invalidValueErrorMessage) => {
             expect(invalidValueErrorMessage).toBe(true);
         })
     })
 
-    it('Test 9 - ensure that error message text is correct when  -1 is entered in "Net Price ($)" grid cell', () => {
+    it('Test 10 - ensure that error message text is correct when  -1 is entered in "Net Price ($)" grid cell', () => {
         pricedItemsPage.getErrorMessageText().then((errorMessageText) => {
             expect(errorMessageText).toEqual('Net price must be between 0.00 and 99999.00');
         })
     })
 
-    it('Test 10 - ensure that "Net Price ($)" grid cell edit can be cancelled on error - negative value', () => {
+    it('Test 11 - ensure that "Net Price ($)" grid cell edit can be cancelled on error - negative value', () => {
         pricedItemsPage.clickCancelChangesIcon();
         pricedItemsPage.clickOutsideOfGridCell();
-        pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.NetPrice).then((netPrice) => {
+        pricedItemsPage.getRequiredCellValue(2, PricedItemsGridColumns.NetPrice).then((netPrice) => {
             expect(netPrice).toEqual(formatNumber(takeoffData[1].changedNetPrice,'en-US','1.2-2'));
         })
     })
+    
+
 
 });

@@ -202,7 +202,7 @@ export class Takeoff {
   totalPrice?: number;
   totalLabor?: number;
   picklistName?: string;
-  drawingName: string;
+  drawingName?: string;
   changedNetPrice? : number;
   changedDiscountMultiplier?: number
 }

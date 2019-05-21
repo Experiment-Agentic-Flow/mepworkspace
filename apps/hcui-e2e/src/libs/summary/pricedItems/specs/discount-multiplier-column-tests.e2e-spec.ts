@@ -29,10 +29,11 @@ describe('Priced Items - Discount Multiplier Column Tests', () => {
             'C:\\source\\mepworkspace\\apps\\hcui-e2e\\test-data\\pdf-drawings\\' + fileName,
             takeoffData);
 
-        loginIfUserIsNotAlreadyLoggedIn();
-        estimatesPage.clickOnEstimate(estimateName);
-        takeoffPage.clickDropDownChevron();
-        takeoffPage.clickSummaryLink();
+        await loginIfUserIsNotAlreadyLoggedIn();
+        await estimatesPage.clickOnEstimate(estimateName);
+        await takeoffPage.clickDropDownChevron();
+        await takeoffPage.clickSummaryLink();
+        await pricedItemsPage.sortByColumn(PricedItemsGridColumns.ItemDescription);
     })
 
     afterAll(() => {
@@ -46,11 +47,11 @@ describe('Priced Items - Discount Multiplier Column Tests', () => {
     })
 
     it('Test 2 - ensure that new value can be entered for "Discount Multiplier"', () => {
-        pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.DiscountMultiplier, '9.000');
+        pricedItemsPage.enterNewValueInGridCell(4, PricedItemsGridColumns.DiscountMultiplier, '9.000');
         pricedItemsPage.clickOutsideOfGridCell();
 
-        pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.DiscountMultiplier).then((discountMultiplier) => {
-            expect(discountMultiplier).toEqual(formatNumber(takeoffData[1].changedDiscountMultiplier,'en-US','1.3-3'));
+        pricedItemsPage.getRequiredCellValue(4, PricedItemsGridColumns.DiscountMultiplier).then((discountMultiplier) => {
+            expect(discountMultiplier).toEqual('9.000');
         })
     })
 
@@ -67,10 +68,10 @@ describe('Priced Items - Discount Multiplier Column Tests', () => {
         })
     })
 
-    it('Test 5 - ensure that "Discount Multiplier" edit can be cancelled when set to -1', () => {
+    it('FAILING !! - Test 5 - ensure that "Discount Multiplier" edit can be cancelled when set to -1', () => {
         pricedItemsPage.clickCancelChangesIcon();
         pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.DiscountMultiplier).then((discountMultiplier) => {
-            expect(discountMultiplier).toEqual(formatNumber(takeoffData[1].changedDiscountMultiplier,'en-US','1.3-3'));
+            expect(discountMultiplier).toEqual('1.000');
         })
     })
 });

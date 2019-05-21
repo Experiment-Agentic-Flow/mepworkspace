@@ -19,7 +19,7 @@ describe('Priced Items - Export Tests', () => {
     const estimateName = generateUniqueName('PricedItemsGridTests');
     const workbook = new Excel.Workbook();
     let worksheet = workbook.getWorksheet(1);
-    const rowIndexes: number[] = [0, 1];
+    const exportRows: number[] = [0, 1];
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
@@ -38,13 +38,14 @@ describe('Priced Items - Export Tests', () => {
             'C:\\source\\mepworkspace\\apps\\hcui-e2e\\test-data\\pdf-drawings\\' + drawingFileName,
             takeoffData);
 
-        loginIfUserIsNotAlreadyLoggedIn();
-        estimatesPage.clickOnEstimate(estimateName);
-        takeoffPage.clickDropDownChevron();
-        takeoffPage.clickSummaryLink();
+        await loginIfUserIsNotAlreadyLoggedIn();
+        await estimatesPage.clickOnEstimate(estimateName);
+        await takeoffPage.clickDropDownChevron();
+        await takeoffPage.clickSummaryLink();
+        await pricedItemsPage.sortByColumn(PricedItemsGridColumns.ItemDescription);
 
 
-        return await exportSelectedRows(...rowIndexes).then(async (fileName) => {
+        return await exportSelectedRows(...exportRows).then(async (fileName) => {
             return await workbook.xlsx.readFile(fileName).then(() => {
                 worksheet = workbook.getWorksheet(1);
             });
@@ -52,10 +53,11 @@ describe('Priced Items - Export Tests', () => {
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     it('Test 1 - ensure that sub-menu is displayed when clicked on Export button', () => {
+        browser.sleep(5000)
         pricedItemsPage.clickExportButton();
         expect(pricedItemsPage.isSubMenuDisplayed()).toBe(true);
     })
@@ -65,28 +67,31 @@ describe('Priced Items - Export Tests', () => {
     })
 
     it('Test 3 - ensure that correct number of columns are displayed in exported file', () => {
-        expect(worksheet.columnCount).toEqual(14);
+        expect(worksheet.columnCount).toEqual(12);
     })
 
     it('Test 4 - ensure that correct column headings are displayed in exported file', () => {
         for (let cellIndex = 1; cellIndex <= worksheet.columnCount; cellIndex++) {
-            expect(worksheet.getRow(1).getCell(cellIndex).value).toEqual(pricedItemsData[0][cellIndex]);
+            expect(worksheet.getRow(1).getCell(cellIndex).value).toEqual(pricedItemsData[2][cellIndex + 2]);
         }
     })
 
     it('Test 5 - ensure that correct data rows are displayed in exported file', () => {
-        rowIndexes.forEach((rowIndex) => {
+        for (let rowIndex = 2, exportedRow = 0; rowIndex <= worksheet.rowCount; rowIndex++ , exportedRow++) {
             for (let cellIndex = 1; cellIndex <= worksheet.columnCount; cellIndex++) {
-                if(cellIndex === 13){
-                    if(worksheet.getRow(rowIndex + 2).getCell(cellIndex).value.toString().length > 6){
-                        expect(formatNumber(worksheet.getRow(rowIndex + 2).getCell(cellIndex).value,'en-US','1.2-2').replace(',','')).toEqual(pricedItemsData[rowIndex + 2][cellIndex].toString());
+                if (cellIndex === 11) {
+                    if (worksheet.getRow(rowIndex).getCell(cellIndex).value.toString().length > 6) {
+                        expect(formatNumber(worksheet.getRow(rowIndex).getCell(cellIndex).value, 'en-US', '1.2-2').replace(',', '')).toEqual(pricedItemsData[exportedRow][cellIndex].toString());
                         rowIndex++;
                         cellIndex++;
                     }
-                }else{
-                    expect(worksheet.getRow(rowIndex + 2).getCell(cellIndex).value).toEqual(pricedItemsData[rowIndex + 2][cellIndex]);
+                } else {
+                    if (worksheet.getRow(rowIndex).getCell(cellIndex).value === null)
+                        expect('').toEqual(pricedItemsData[exportedRow][cellIndex]);
+                    else
+                        expect(worksheet.getRow(rowIndex).getCell(cellIndex).value).toEqual(pricedItemsData[exportedRow][cellIndex]);
                 }
             }
-        })
+        }
     })
 });

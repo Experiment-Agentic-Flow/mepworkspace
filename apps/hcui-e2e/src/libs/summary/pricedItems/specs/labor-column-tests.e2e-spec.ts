@@ -17,7 +17,7 @@ describe('Priced Items - Labor column Tests', () => {
     const fileName = 'E1.1 - Trimble WCO.pdf';
     const estimatesPage = new EstimatesPage();
 
-    beforeAll(async() => {
+    beforeAll(async () => {
         await seeder.login(
             process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
 
@@ -29,11 +29,11 @@ describe('Priced Items - Labor column Tests', () => {
             'C:\\source\\mepworkspace\\apps\\hcui-e2e\\test-data\\pdf-drawings\\' + fileName,
             takeoffData);
 
-loginIfUserIsNotAlreadyLoggedIn();
-        estimatesPage.clickOnEstimate(estimateName);
-        takeoffPage.clickDropDownChevron();
-        takeoffPage.clickSummaryLink();
-
+        await loginIfUserIsNotAlreadyLoggedIn();
+        await estimatesPage.clickOnEstimate(estimateName);
+        await takeoffPage.clickDropDownChevron();
+        await takeoffPage.clickSummaryLink();
+        await pricedItemsPage.sortByColumn(PricedItemsGridColumns.ItemDescription);
     })
 
     afterAll(() => {
@@ -47,25 +47,25 @@ loginIfUserIsNotAlreadyLoggedIn();
     })
 
     it('Test 2 - ensure that "Total Labor (hrs)" is calculated correctly when Labor is changed', () => {
-        pricedItemsPage.enterNewValueInGridCell(3, PricedItemsGridColumns.Labor, '24.000')
-        pricedItemsPage.getRequiredCellValue(3, PricedItemsGridColumns.TotalLabor).then((totalLabor) => {
-            expect(totalLabor).toEqual('18,936.000');
+        pricedItemsPage.enterNewValueInGridCell(4, PricedItemsGridColumns.Labor, '24.000')
+        pricedItemsPage.getRequiredCellValue(4, PricedItemsGridColumns.TotalLabor).then((totalLabor) => {
+            expect(totalLabor).toEqual('22,992.000');
         })
     })
 
     it('Test 3 - ensure that "Labor (hrs)" can be 0', () => {
         pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.Labor, '0.000')
         pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.TotalLabor).then((totalLabor) => {
-            expect(totalLabor).toEqual(formatNumber(takeoffData[1].changedLabor,'en-US','1.3-3'));
+            expect(totalLabor).toEqual('0.000');
         })
     })
 
-    it('Test 3 - ensure that cancel changes icon is displayed when "Labor (hrs)" is set to -1', () => {
+    it('Test 4 - ensure that cancel changes icon is displayed when "Labor (hrs)" is set to -1', () => {
         pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, '-1.00')
         expect(pricedItemsPage.isCancelChangesIconDisplayed()).toBeTruthy();
     })
 
-    it('Test 4 - ensure that invalid error message is displayed when "Labor (hrs)" is set to -1', () => {
+    it('Test 5 - ensure that invalid error message is displayed when "Labor (hrs)" is set to -1', () => {
         expect(pricedItemsPage.isInvalidValueErrorMessageDisplayed()).toBeTruthy();
     })
 
