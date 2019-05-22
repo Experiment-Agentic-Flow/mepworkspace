@@ -1,0 +1,10 @@
+<div  [style.background-color]="'#EEEEEE'">
+    <div>
+        <span style="width: 24px; height: 24px; display: inline-block"></span><span [id]="label + '-' + item.id">{{label}}</span>
+    </div>
+    <div> 
+        <span *ngFor="let dataEntryLogic of dataEntryLogics" style="display: inline-block; vertical-align: top">
+            <data-entry [id]="dataEntryLogic.id" [logic]="dataEntryLogic"></data-entry>
+        </span>
+    </div>
+</div>

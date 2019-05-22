@@ -4,14 +4,8 @@ import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { Key } from 'wijmo/wijmo';
 import { Type2ChipConfig, Type1ChipConfig, ChipItem } from '../chip/ChipComponent';
 import { ChipWbsBoxComponent } from '../chip-wbsbox/ChipWbsBoxComponent';
-import {
-  SystemwbsesFacade,
-  CostCenter,
-  CostLibraryDto,
-  CostLibrariesFacade,
-  CostLibraryCreateDto
-} from '@hcworkspace/twine-persist';
-import { TextInputLogic } from '../common/TextInputLogic';
+import { SystemwbsesFacade, CostCenter, CostLibraryDto, CostLibrariesFacade, CostLibraryCreateDto } from '@hcworkspace/twine-persist';
+import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 
 export const CostLibraryCreationComponentConsts = {
   maxLengths: {

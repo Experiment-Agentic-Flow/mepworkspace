@@ -1,7 +1,7 @@
 import { Component, OnInit, ViewChild, Input, Output, EventEmitter, OnChanges } from '@angular/core';
-import { TextInputLogic } from '../costlibraries/common/TextInputLogic';
-import { TextInputComponent } from '../costlibraries/common/TextInputComponent';
-import { ErrorMessagesComponent } from '../costlibraries/common/ErrorMessagesComponent';
+import { TextInputLogic } from '../../common/textinput/TextInputLogic';
+import { TextInputComponent } from '../../common/textinput/TextInputComponent';
+import { ErrorMessagesComponent } from '../../common/errormessages/ErrorMessagesComponent';
 import { DropdownItem } from '../../common/BaseDropdown';
 import { CostTypeDto, CostCategoryTypeFlags } from '@hcworkspace/twine-persist';
 import { Router } from '@angular/router';
