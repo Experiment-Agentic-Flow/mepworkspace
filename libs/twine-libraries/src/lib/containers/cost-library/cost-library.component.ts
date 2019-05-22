@@ -1,22 +1,24 @@
 import { Component, ViewChild, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { Guid } from 'guid-typescript';
 // TODO: Add common to paths
 import { LocalizationManager } from "../../common/localization/LocalizationManager"
 
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
+import { CostCenterDto } from "apps/twineui/src/app/dto/costcenter";
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
 import { CostVM } from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
 import { WbsVM } from "apps/twineui/src/app/viewModel/wbs";
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
-import {ItemsContainerComponent } from "../../components/costlibraries/ItemsContainer/ItemsContainerComponent"
+import { ItemsContainerComponent } from "../../components/costlibraries/ItemsContainer/ItemsContainerComponent"
 import { ItemDto } from 'apps/twineui/src/app/dto/item';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
 import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
 import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
+import { Type2ChipConfig, ChipSelection } from '../../components/costlibraries/chip/ChipComponent';
+import { TextInputLogic } from "../../common/textinput/TextInputLogic"
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -26,13 +28,20 @@ import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/servic
 export class CostLibraryComponent implements OnInit, OnDestroy {
   @ViewChild(ItemsContainerComponent) itemsContainerComponent: ItemsContainerComponent;
 
-  costLibraryId: string;
-  private sub: any;
   library: LibraryDataVM;
 
   // Tuple of [text, value]
-  // TODO: Move back to CostLibraryLogic?
   readonly breadcrumbItems: [string, string][] = [];
+
+  costLibraryId: string;
+  private sub: any;
+  
+  // Use settings panel to rename or remove
+  readonly wbsTypeChipConfig = new Type2ChipConfig();
+  readonly costCenterChipConfig = new Type2ChipConfig();
+
+  // TODO: Validation
+  readonly costCenterInput = new TextInputLogic();
 
   // Or use CL svc client instead of facade
   constructor(
@@ -40,7 +49,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     private costLibraryService: CostLibraryService,
     private costLibraryItemService: CostLibraryItemService,
     private costCenterService: CostCenterService) {
-    this.library = new LibraryDataVM();
+      this.library = new LibraryDataVM();
   }
 
   ngOnInit() {
@@ -50,13 +59,13 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       if (costLibraryId != "12345"){
         this.costLibraryService.getLibraryForSpreadsheet(costLibraryId).subscribe(data => {
           let dto = data as LibraryDataDto;
-          //console.log("SP recv", dto);
           this.mapLibraryDtoToVM(dto);
+          this.setBreadcrumbs(this.library.name);
         });
       } else {
         this.library = this.createMockLibrary(costLibraryId);
+        this.setBreadcrumbs(this.library.name);
       }
-      this.setBreadcrumbs(this.library.name);
     });
   }
 
@@ -77,18 +86,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.library.costCenters = [];
       dto.costCenters.forEach(cc => {
         let ccvm = new CostCenterVM();
-        ccvm.id = cc.id;
-        ccvm.name = cc.name;
-        ccvm.libraryId = cc.libraryId;
+        this.mapCostCenterDtoToVM(cc, ccvm);
         this.library.costCenters.push(ccvm);
-
-        if (this.costCenterNames)
-          this.costCenterNames += ", ";
-        this.costCenterNames += cc.name;
       });
     } else {
       this.library.costCenters = undefined;
-      this.costCenterNames = "";
     }
     
     //TODO: get or map these
@@ -103,6 +105,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.mapItemDtoToVM(itemdto, itemvm);
       this.library.items.push(itemvm);
     });
+  }
+
+  mapCostCenterDtoToVM(dto: CostCenterDto, vm: CostCenterVM){
+    vm.id = dto.id;
+    vm.name = dto.name;
+    vm.libraryId = dto.libraryId;
   }
 
   mapItemDtoToVM(dto: ItemDto, vm: ItemVM) {
@@ -210,55 +218,71 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     });
   }
 
-  onAddCenter(name: string, panel: any) { //ChipPanelComponent
-    if (!this.library || !this.library.costCenters)
-      return;
-    // Do nothing if center already there
-    if (this.library.costCenters.any(cc => cc.name === this.costCenterName))
-      return;
+  costCenterIdAdded: string;
+  addingCostCenter = false;
 
-    this.addCostCenter(name);
+  onAddingCostCenter(){
+    this.costCenterInput.setInitialValue("");
+    this.addingCostCenter = true;
+
+    setTimeout(() => {
+        let elem = document.getElementById("panel2-editor") as HTMLInputElement;
+        if (elem)
+          elem.focus();
+    }, 250);
   }
 
-  // Test only; remove when done
-  costCenterName: string;
-  costCenterNames = "";
+  applyCostCenterChanges(){
+    let name = this.costCenterInput.value.trim();
+    // Do nothing if center already there
+    if (name == "" || this.library.costCenters.any(cc => cc.name === name))
+    {
+      this.addingCostCenter = false;
+      return;
+    }
 
-  addCostCenter(name: string)
-  {
-    let costCenter = new CostCenterVM();
-    costCenter.name = name;
-    costCenter.libraryId = this.library.id;
+    let dto = new CostCenterDto();
+    dto.name = name;
+    dto.libraryId = this.library.id;
 
     if (this.library.id !== "12345"){
-      this.costCenterService.create(costCenter).subscribe(
+      this.costCenterService.create(dto).subscribe(
         data => {
-          if (this.costCenterNames)
-            this.costCenterNames += ", ";
-          this.costCenterNames += data.name;
-  
-          this.costCenterName = "";
+          dto.id = data.id;
+          this.costCenterAdded(dto);
         },
         error => {
+          // TODO: Show error to user?
           console.log("Error adding cost center", error);
-          return;
         }
       );
+    } else {
+      dto.id = "" + (this.library.costCenters.length + 1);
+      this.costCenterAdded(dto);
     }
-    else{
-      if (this.costCenterNames)
-        this.costCenterNames += ", ";
-      this.costCenterNames += name;
-      
-      this.library.costCenters.push(costCenter);
-      this.costCenterName = "";
-    }
+  }
 
-    // TODO
-    /*this.costCenterSearchProvider.addItem(center);
-    this.costCenterSearchProvider.reloadSuggestions();
-    // Needed?
-    panel.addChipNoNameCheck(center);*/
+  private costCenterAdded(dto: CostCenterDto){
+    let vm = new CostCenterVM();
+    this.mapCostCenterDtoToVM(dto, vm);
+    this.library.costCenters.push(vm);
+    
+    this.costCenterIdAdded = vm.id;
+    this.addingCostCenter = false;
+  }
+
+  onSelectCostCenter(selection: ChipSelection) {
+    let newSelection: CostCenterVM[] = [];
+    selection.selected.forEach(chipId => {
+      let index = chipId.indexOf("-");
+      let id = chipId.substr(index + 1);
+      
+      let vm = this.library.costCenters.firstOrDefault(wt => wt.id == id);
+      if (vm)
+        newSelection.push(vm);
+    });
+
+    console.log(`TODO: Use ${newSelection.length} cost centers in item rows`)
   }
 
   private createMockLibrary (libId: string) : LibraryDataVM
@@ -510,7 +534,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
     costCenter = new CostCenterVM();
     costCenter.id = "2";
-    costCenter.order = 3;
+    costCenter.order = 2;
     costCenter.name = "Central";
     library.costCenters.push(costCenter);
 

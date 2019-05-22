@@ -57,7 +57,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     }
 
     ngOnInit() {
-        const jobCostCategoryWbsType = this.library.wbsTypes.firstOrDefault(wt => wt.isJobCostCategory);
+        const jobCostCategoryWbsType = this.library.wbsTypes? this.library.wbsTypes.firstOrDefault(wt => wt.isJobCostCategory) : undefined;
         
         if (jobCostCategoryWbsType)
             this.jobCostCategoryWbsItems = jobCostCategoryWbsType.wbses || [];
@@ -125,11 +125,14 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
 
     buildItemRows() {
         this.itemRows.clear();
-        this.library.items.forEach( item => {
-            const itemRow = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
-            
-            this.itemRows.push(itemRow);
-        });
+
+        if (this.library.items){
+            this.library.items.forEach( item => {
+                const itemRow = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
+                
+                this.itemRows.push(itemRow);
+            });
+        }
     }
 
     public setFocusOnId(id: string) {

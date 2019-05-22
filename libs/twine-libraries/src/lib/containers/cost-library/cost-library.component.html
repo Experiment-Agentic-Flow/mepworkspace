@@ -36,6 +36,7 @@
             </section-header>
             <div class="row chip-panels">
               <div class="col-6 m-0 p-0 pr-3">
+                <!-- TODO: Add button title -->
                 <!-- <chip-panel #panel1 id="panel1" [config]="wbsTypeChipConfig" maxLength="128" [multiple]="true"
                   panelTitle="WORK BREAKDOWN STRUCTURES"
                   i18n-panelTitle="WORK BREAKDOWN STRUCTURES@@CostLibraryComponent_Labels_Wbs"
@@ -45,15 +46,19 @@
                   (onSelect)="onSelectWbsType($event)"></chip-panel> -->
                   <!-- TODO: Remove when panel is ready -->
                   TODO: WBS chips
-              </div>
-              <div class="col-6 p-0 pl-3" *ngIf="library.costCenters">
-                <!-- <chip-panel #panel2 id="panel2" [config]="costCenterChipConfig" maxLength="128" [multiple]="true"
+              </div>              
+              <div class="col-6 p-0 pl-3" *ngIf="library && library.costCenters && library.costCenters.length > 0">
+                <!-- Hide it if multi-dimensional pricing is OFF. In future, distinguish removing all CC from turning off multi-dim pricing -->
+                <chip-panel id="panel2" [config]="costCenterChipConfig" maxLength="128" [multiple]="true"
                   panelTitle="COST CENTERS" i18n-panelTitle="COST CENTERS@@CostLibraryComponent_Labels_CostCenters"
-                  [itemsSource]="costCentersToDisplayAsChips" [itemsSearch]="costCentersToDisplayAsChips"
-                  [searchLogic]="costCenterSearchLogic" [searchProvider]="costCenterSearchProvider"
-                  (onAdd)="onAddCenter($event, panel2)" (onSelect)="onSelectCostCenter($event)"></chip-panel> -->
-                  <!-- TODO: Remove when panel is ready -->
-                  <span>{{costCenterNames}}</span>&nbsp;<input type="text" [(ngModel)]="costCenterName"/>&nbsp;<button (click)="addCostCenter(costCenterName)">Add</button>
+                  addButtonTitle="Add Cost Center" i18n-addButtonTitle="Add Cost Center@@CostLibraryComponent_Labels_AddCostCenter"
+                  [itemsSource]="library.costCenters" [chipIdAdded]="costCenterIdAdded"
+                  (onAdding)="onAddingCostCenter()" (onSelect)="onSelectCostCenter($event)">
+                  <text-input *ngIf="addingCostCenter" id="panel2-editor" style="max-width: 150px; margin: 2px" 
+                    [textInput]="costCenterInput" placeHolder="" maxLength="64" [isCssMedium]="true"
+                    (onEditingCompletedEvent)="applyCostCenterChanges()">
+                  </text-input>
+                </chip-panel>
               </div>
             </div>
           </div>
