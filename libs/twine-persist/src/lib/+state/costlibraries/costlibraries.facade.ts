@@ -15,10 +15,6 @@ export class CostLibrariesFacade {
   selectedSpreadsheet$ = this.store.pipe(select(costLibrariesQuery.getSelectedSpreadsheet));
   createdId$ = this.store.pipe(select(costLibrariesQuery.getCreatedId));
 
-  // Use real (API) service or not
-  // BlackPanther team: Remove it and its usage after integration into your branch
-  realService = false;
-
   constructor(private store: Store<CostLibrariesPartialState>) {}
 
   loadAll() {
