@@ -41,7 +41,7 @@ export class SubquotelistComponent implements OnInit {
   beginEdit(subContractor: SubContractor) {
     this.currentlyEditingSubContractor = subContractor;
     this.originalSubContractorName = subContractor.name;
-    this.originalLumpSum = subContractor.lumpSum;
+    //this.originalLumpSum = subContractor.lumpSum;
   }
 
   acceptEdit(subContractor: SubContractor) {
