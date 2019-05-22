@@ -53,7 +53,7 @@
                   [searchLogic]="costCenterSearchLogic" [searchProvider]="costCenterSearchProvider"
                   (onAdd)="onAddCenter($event, panel2)" (onSelect)="onSelectCostCenter($event)"></chip-panel> -->
                   <!-- TODO: Remove when panel is ready -->
-                  <span>{{costCenterNames}}</span>&nbsp;<input type="text" [(ngModel)]="costCenterName"/>&nbsp;<button (click)="addCostCenter()">Add</button>
+                  <span>{{costCenterNames}}</span>&nbsp;<input type="text" [(ngModel)]="costCenterName"/>&nbsp;<button (click)="addCostCenter(costCenterName)">Add</button>
               </div>
             </div>
           </div>
