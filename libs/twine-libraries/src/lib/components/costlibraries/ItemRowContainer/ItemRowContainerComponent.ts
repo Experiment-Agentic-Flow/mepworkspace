@@ -9,7 +9,7 @@ import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype"
 import { WbsTypeVM as WbsType } from "apps/twineui/src/app/viewModel/wbstype";
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 //import { ItemColumn } from "../ItemsContainer/ItemsContainerComponent";
-import { ItemRow, GrandCostItem } from "../itemRowContainer/item-row";
+import { ItemRow, GrandCostItem } from "../ItemRowContainer/item-row";
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { RowHelper, RowHelperColors } from '../../../utils/row-helper/row-helper';

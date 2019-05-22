@@ -2,7 +2,7 @@
 import { Component, Input, Output, EventEmitter, SimpleChanges } from "@angular/core";
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { Key } from "wijmo/wijmo";
-import { ChipItem, BaseChipConfig, ChipSelectionLogic, ChipSelection } from "../Chip/ChipComponent";
+import { ChipItem, BaseChipConfig, ChipSelectionLogic, ChipSelection } from "../chip/ChipComponent";
 import { TextInputLogic } from "../../../common/textinput/TextInputLogic";
 import { NameSearchProvider, SuggestionSelection, SearchProvider } from "../../../common/autoComplete/SearchProviders";
 
@@ -46,6 +46,15 @@ export class ChipPanelComponent {
     // Fire name
     @Output() onAdd = new EventEmitter<string>();
     @Output() onSelect = new EventEmitter<ChipSelection>();
+    @Output() onAdding = new EventEmitter<boolean>();
+
+    @Input() set chipIdAdded(id: string){
+        if (id){
+            let item = this.itemsSource.firstOrDefault(it => it.id == id);
+            if (item)
+                this.addChipNoNameCheck(item);
+        }
+    }
 
     items: ChipItem[] = [];
     adding = false;
@@ -84,14 +93,10 @@ export class ChipPanelComponent {
     }
 
     add() {
-        this.searchLogic.setInitialValue("");
+        if (this.searchLogic)
+            this.searchLogic.setInitialValue("");
         this.adding = true;
-
-        setTimeout(() => {
-            let elem = document.getElementById(`${this.id}-editor`) as HTMLInputElement;
-            if (elem)
-                elem.focus();
-        }, 250);
+        this.onAdding.emit(true);
     }
 
     // Close auto-complete when clicking outside
@@ -174,7 +179,7 @@ export class ChipPanelComponent {
     }
 
     // TODO: value was EstimatingEntity, updated based on solution for "searchProvider".
-    addChipNoNameCheck(value: any, update: boolean = true) {
+    private addChipNoNameCheck(value: any, update: boolean = true) {
         const item = this.config.createChipItem(this.makeItemId(Object.throwIfUndefined(value.id)), Object.throwIfUndefined(value.name));
         this.items.push(item);
         this.adding = false;
