@@ -49,13 +49,14 @@ describe(CostLibraryComponent.name, () => {
     expect(component).toBeTruthy();
   });
 
+  // Auto test will cover interactions
+
   it('should have required UI items', () => {
     const helper = new TestHelper(fixture.debugElement);
 
     // Must have buttons
     helper.mustHaveIds(["add-itemButton", "settingsButton", "gridonButton", "filterButton"]);
-    // Auto test will cover adding item
-
+    
     // Can't have these
     helper.cantHaveIds(["panel2"]);
   });
