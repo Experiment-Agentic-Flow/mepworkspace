@@ -10,10 +10,9 @@ import { EstimateServiceClient } from "../../estimating/serviceClients/EstimateS
 import { EstimateWbsTypeServiceClient } from "../../estimating/serviceClients/EstimateWbsTypeServiceClient"
 import { CostCenterServiceClient } from "../../estimating/serviceClients/CostCenterServiceClient"
 
-import { ChipItem, Type1ChipConfig, Type2ChipConfig, Type3ChipConfig, ChipSelection } from "../ChipComponent"
-import { NameSearchProvider } from "../../../common/components/autoComplete/SearchProviders"
+import { Type2ChipConfig, ChipSelection } from "../ChipComponent"
 import { CostLibraryLogic } from "./CostLibraryLogic"
-import { ChipPanelComponent } from "../../libraries/ChipPanelComponent"
+import { ChipPanelComponent } from "../../../../../../libs/twine-libraries/src/lib/components/costlibraries/chip-panel/chip-panel.component"
 import { CostLibraryItemsComponent } from "./CostLibraryItemsComponent"
 
 import { Estimate } from "../../estimating/spreadsheet/data/Estimate";
