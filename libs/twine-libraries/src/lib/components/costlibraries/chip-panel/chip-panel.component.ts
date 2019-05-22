@@ -23,6 +23,7 @@ import { NameSearchProvider, SuggestionSelection, SearchProvider } from "../../.
     ]
 })
 export class ChipPanelComponent {
+    // TODO: Clean up unneedded stuff in future
     @Input() id: string;
     @Input() config: BaseChipConfig;
     @Input() panelTitle: string;
@@ -33,12 +34,14 @@ export class ChipPanelComponent {
     // Items to display
     @Input() itemsSource: any[];
     // Items for auto-complete to search from; must be same type of above
+    // May not need this and searchLogic if editor like auto-complete is done by caller
     @Input() itemsSearch: any[];
 
     @Input() maxLength: number;
     // TODO: Make more generic...
     //@Input() searchProvider: NameSearchProvider<EstimatingEntity>;
     @Input() searchLogic: TextInputLogic;
+    @Input() addButtonTitle = "";
     // TODO: Other chip id policy for globally unique ones (WBS and cost center may have same id)
 
     // [chip id, menu id]
@@ -179,7 +182,7 @@ export class ChipPanelComponent {
     }
 
     // TODO: value was EstimatingEntity, updated based on solution for "searchProvider".
-    public addChipNoNameCheck(value: any, update: boolean = true) {
+    addChipNoNameCheck(value: any, update: boolean = true) {
         const item = this.config.createChipItem(this.makeItemId(Object.throwIfUndefined(value.id)), Object.throwIfUndefined(value.name));
         this.items.push(item);
         this.adding = false;

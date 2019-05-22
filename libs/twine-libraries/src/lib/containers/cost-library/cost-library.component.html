@@ -48,13 +48,12 @@
                   TODO: WBS chips
               </div>              
               <div class="col-6 p-0 pl-3" *ngIf="library && library.costCenters && library.costCenters.length > 0">
-                <!-- Hide it if multi-dimensional pricing is OFF; TODO: Distinguish removing all CC from turning off multi-dim pricing -->
-                <!-- TODO: Add button title -->
-                <chip-panel #panel2 id="panel2" [config]="costCenterChipConfig" maxLength="128" [multiple]="true"
+                <!-- Hide it if multi-dimensional pricing is OFF. In future, distinguish removing all CC from turning off multi-dim pricing -->
+                <chip-panel id="panel2" [config]="costCenterChipConfig" maxLength="128" [multiple]="true"
                   panelTitle="COST CENTERS" i18n-panelTitle="COST CENTERS@@CostLibraryComponent_Labels_CostCenters"
-                  [itemsSource]="library.costCenters" [itemsSearch]="library.costCenters"
-                  (onAdding)="onAddingCostCenter()" [chipIdAdded]="costCenterIdAdded"
-                  (onSelect)="onSelectCostCenter($event)">
+                  addButtonTitle="Add Cost Center" i18n-addButtonTitle="Add Cost Center@@CostLibraryComponent_Labels_AddCostCenter"
+                  [itemsSource]="library.costCenters" [chipIdAdded]="costCenterIdAdded"
+                  (onAdding)="onAddingCostCenter()" (onSelect)="onSelectCostCenter($event)">
                   <text-input *ngIf="addingCostCenter" id="panel2-editor" style="max-width: 150px; margin: 2px" 
                     [textInput]="costCenterInput" placeHolder="" maxLength="64" [isCssMedium]="true"
                     (onEditingCompletedEvent)="applyCostCenterChanges()">
