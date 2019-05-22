@@ -53,7 +53,6 @@ describe(ViewCostLibrariesComponent.name, () => {
   describe('onInit', () => {
     it('should assign systemwbses observables.', () => {
       const costlibrariesFacadeStub = TestBed.get(CostLibrariesFacade);
-      costlibrariesFacadeStub.realService = true;
       spyOnProperty(costlibrariesFacadeStub, 'allCostlibraries$').and.returnValue(of([]));
 
       const testFixture = TestBed.createComponent(ViewCostLibrariesComponent);
