@@ -401,7 +401,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       const selectedFitting = this.items.find(item => item.fittingEntryId === newRecord.fittingEntryId);
       newRecord.materialName = selectedFitting.materialName;
       newRecord.itemType = selectedFitting.product;
-
+      
       const index = this.activeAuditTrail.indexOf(updateItem);
       if (index > 0) this.activeAuditTrail[index] = newRecord;
 
