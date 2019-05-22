@@ -210,28 +210,28 @@ describe('DrawingListComponent', () => {
   describe('delete drawing', () => {
 
     it('should ask for confirmation before deleting a drawing', () => {
-      const confirmSpy = spyOn(dialog, 'confirm').and.returnValue(Promise.resolve(false));
-      subject.deleteDrawing('drawing-id');
+      const confirmSpy = spyOn(dialog, "custom").and.callThrough();
+      subject.deleteDrawing({ id: "drawing.id", name: "drawing.name"});
       expect(confirmSpy).toHaveBeenCalled();
 
     });
 
     it('should call deleteDrawing with the correct id in the facade on confirmation that a drawing should be deleted', () => {
-      spyOn(dialog, 'confirm').and.returnValue(Promise.resolve(true));
+      spyOn(dialog, 'custom').and.callThrough();
       const drawingsFacade = TestBed.get(DrawingsFacade)
 
       spyOn(drawingsFacade, 'deleteDrawing').and.callFake((drawingId) => expect(drawingId === 'drawing-id'));
 
-      subject.deleteDrawing('drawing-id');
+      subject.deleteDrawing({ id: "drawing.id", name: "drawing.name"});
 
     });
 
     it('should not call deleteDrawing if the user decides not to delete a drawing', () => {
 
-      spyOn(dialog, 'confirm').and.returnValue(Promise.resolve(false));
+      spyOn(dialog, 'custom').and.callThrough();
       const drawingFacadeStub = TestBed.get(DrawingsFacade)
       spyOn(drawingFacadeStub, 'deleteDrawing').and.callFake(() => { expect(1).toEqual(2) }); // expect will only evaluated and test will fail if deleteDrawing is called
-      subject.deleteDrawing('drawing-id');
+      subject.deleteDrawing({ id: "drawing.id", name: "drawing.name"});
     });
   });
 
