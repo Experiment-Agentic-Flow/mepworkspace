@@ -1,3 +1,5 @@
+export { CustomCheckBoxComponent } from "../../../../../libs/twine-libraries/src/lib/common/checkbox/CustomCheckBoxComponent";
+/*
 import { Component, Input, Output, EventEmitter } from "@angular/core";
 import { Key } from "wijmo/wijmo";
 
@@ -100,3 +102,4 @@ export class CustomCheckBoxComponent {
         this.onCheckbox.next(event);
     }
 }
+*/
