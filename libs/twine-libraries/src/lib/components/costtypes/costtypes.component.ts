@@ -149,6 +149,5 @@ ngAfterViewChecked() {
   }
   get gridContainerHeight(): string {
     return window.document.body.clientHeight - 240 + "px";
-}
-
+  }
 }
