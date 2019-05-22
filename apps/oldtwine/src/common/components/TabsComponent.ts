@@ -1,3 +1,5 @@
+export { TabsComponent, TabComponent } from "../../../../../libs/twine-libraries/src/lib/common/tabs/TabsComponent";
+/*
 import { Component, Input, Output, EventEmitter } from "@angular/core"
 
 // A simple tabs control since our subscription of Wijmo doesn't have TabsPanel (but 5.20181.462 does); can be replaced by any better one.
@@ -65,3 +67,5 @@ export class TabComponent {
 
     private _active = false;
 }
+*/
+

@@ -179,7 +179,7 @@ export class ChipPanelComponent {
     }
 
     // TODO: value was EstimatingEntity, updated based on solution for "searchProvider".
-    private addChipNoNameCheck(value: any, update: boolean = true) {
+    public addChipNoNameCheck(value: any, update: boolean = true) {
         const item = this.config.createChipItem(this.makeItemId(Object.throwIfUndefined(value.id)), Object.throwIfUndefined(value.name));
         this.items.push(item);
         this.adding = false;
