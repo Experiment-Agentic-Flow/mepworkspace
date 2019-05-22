@@ -1,49 +1,51 @@
-<div [attr.id]="'drawing_' + index" class="row">
+<div [attr.id]="'drawing_' + index" class="row" [ngClass]="{'editing' : isEditing}">
 
   <div class="col-3 image-container drawing-preview-thumbnail" data-test="preview-container" *ngIf="!drawing.isConverting" (click)="previewDrawing.emit(drawing);">
     <img data-test="drawing-thumbnail" class="w-100 img-fluid" src="{{drawing.thumbnailPath}}" />
+
+    <i class="ticons ticons-expand_content thumbnail-expand"></i>
   </div>
 
   <div class="col-3 image-container drawing-converting-indicator" *ngIf="drawing.isConverting">
     <img data-test="drawing-converting-indicator" src="assets/images/loading-spinner-24.gif" />
   </div>
 
-  <div class="col drawing-values">
-    <div class="row">
-      <div class="col-2 font-weight-bold">Name:</div>
-      <div class="col drawing-name">
-          <div data-test="drawing-name" *ngIf="!isEditing" (click)="beginEdit.emit(drawing)">
-            {{drawing.name}}
-          </div>
-          <div *ngIf="isEditing">
-            <input type="text" [class.error]="!nameEdit.pristine && nameEdit.invalid"
-                data-test="drawing-name-input" data-save="false"
-                required pattern=".*\S+.*"
-                mepAutoFocus
-                [(ngModel)]="drawing.name" #nameEdit="ngModel"
-            >
-            <div [hidden]="nameEdit.pristine || nameEdit.valid" class="text-danger">Name is required.</div>
-          </div>
+  <div class="col-6 drawing-values">
+    <div class="drawing-name">
+
+      <div data-test="drawing-name" *ngIf="!isEditing" (click)="beginEdit.emit(drawing)">
+        {{drawing.name}}
+        <i class="trimble-button trimble-pencil"
+          id="iconEditDrawing"
+          [ngClass]="{'trimble-button-disabled': isEditing }"
+          data-test="drawing-begin-edit-button"
+          (click)="beginEdit.emit(drawing)">
+        </i>
       </div>
-    </div>
-    <div class="row">
-      <div class="col-2 font-weight-bold">Uploaded:</div>
-      <div class="col" data-test="drawing-upload-date">
-        {{drawing.createdDate | date : 'yyyy/MM/dd HH:mm'}}
+
+      <div class="drawing-name-editing" *ngIf="isEditing">
+        <input type="text" [class.error]="!nameEdit.pristine && nameEdit.invalid"
+            data-test="drawing-name-input" data-save="false"
+            required pattern=".*\S+.*"
+            mepAutoFocus
+            [(ngModel)]="drawing.name" #nameEdit="ngModel" >
+        <div [hidden]="nameEdit.pristine || nameEdit.valid" class="text-danger">Name is required.</div>
+        <i class="input-check-icon ticons ticons-check_circle"></i>
       </div>
+
     </div>
   </div>
+    
+  <div class="col-2 drawing-upload-date" data-test="drawing-upload-date">Uploaded <br>
+    {{drawing.createdDate | date : 'MMM d, y'}}<br>
+    {{drawing.createdDate | date : 'HH:mm a'}}
+  </div>
 
-  <div class="col-auto icons-tray">
 
-    <i class="trimble-button trimble-pencil"
-      id="iconEditDrawing"
-      [ngClass]="{'trimble-button-disabled': isEditing }"
-      data-test="drawing-begin-edit-button"
-      (click)="beginEdit.emit(drawing)">
-    </i>
+  <div class="col-1 drawing-icons">
 
-    <i class="fas fa-trash fa-lg fa-fw trimble-button"
+
+    <i class="ticons ticons-trash_outline"
       id="iconDeleteDrawing"
       (click)="deleteDrawing.emit({ id: drawing.id, name: drawing.name})"
       data-test="drawing-delete-button">

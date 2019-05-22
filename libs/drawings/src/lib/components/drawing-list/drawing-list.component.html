@@ -23,7 +23,14 @@
   (onItemReordered)="itemReordered($event)"
   [noDataText]="test"
   [searchEnabled]="true"
+  class="full-row-reorder"
   searchExpr="name">
+
+  <dxo-search-editor-options 
+    placeholder="Search by drawing name"
+    [elementAttr]="{ class: 'drawings-search'}">
+  </dxo-search-editor-options>
+
 
   <div *dxTemplate="let item of 'item'; let i = index">
     <mep-drawings-list-item
