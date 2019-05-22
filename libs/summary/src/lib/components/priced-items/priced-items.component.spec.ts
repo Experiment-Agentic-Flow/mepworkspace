@@ -1,5 +1,5 @@
 import { SummaryFacade } from "../../+state/summary.facade";
-import { of } from "rxjs";
+import { of, BehaviorSubject } from "rxjs";
 import { TestBed, async } from "@angular/core/testing";
 import { PricedItemsComponent } from "./priced-items.component";
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
@@ -11,6 +11,7 @@ import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
 import { PricedItem } from "../../models/priced-item.model";
 import ArrayStore from 'devextreme/data/array_store';
 import { LocaleService } from "@hcworkspace/share";
+import { PricedItemsOrderService } from "../../services/priced-items-order.service";
 import { RolledUpItemViewModel } from "./rolledup-item.view-model";
 import { TestScheduler } from "rxjs/testing";
 
@@ -27,6 +28,7 @@ class RouterLinkTestDoubleDirective {
 class LocaleFormatterPipeStub implements PipeTransform {
   transform(value: string, ...args: any[]) { }
 }
+
 
 @Component({ selector: 'mep-missing-information-warning-box', template: '' })
 class WarningBoxTestDoubleComponent {}
@@ -50,6 +52,12 @@ describe('Priced items component', () => {
       getCountryCode() { return 'en-US'; }
     }
 
+    const pricedItemsOrderServiceFacade = <any>{
+      getItemTypeOrder() { return []; }
+    }
+
+    
+
     TestBed.configureTestingModule({
       declarations: [
         PricedItemsComponent,
@@ -62,7 +70,8 @@ describe('Priced items component', () => {
       providers: [
         PricedItemsComponent,
         { provide: SummaryFacade, useFactory: () => summaryFacade },
-        { provide: LocaleService, useFactory: () => localeFacade }
+        { provide: LocaleService, useFactory: () => localeFacade },
+        { provide: PricedItemsOrderService, useFactory: () => pricedItemsOrderServiceFacade }
 
       ]
     }).compileComponents();
@@ -73,6 +82,48 @@ describe('Priced items component', () => {
 
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
     expect(subject).toBeTruthy();
+  });
+
+  it('should apply the modified discount multiplier to all items that have been rolled up when the discount multiplier is changed', () => {
+
+    const summaryFacade = TestBed.get(SummaryFacade);
+    const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemDiscountMultiplier').and.callThrough();
+    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    const model = new RolledUpItemViewModel();
+    model.addItem(<any>{ id: 1});
+    model.addItem(<any>{ id: 2});
+
+    const update = { discountMultiplier: 0.75 };
+    subject.dataSourceUpdating(update, model);
+    
+    expect(summaryFacadeSpy).toHaveBeenCalledWith([1,2], 0.75);
+  })
+
+  it('should apply the modified net price to all items that have been rolled up when the net price is changed', () => {
+
+    const summaryFacade = TestBed.get(SummaryFacade);
+    const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemNetPrice').and.callThrough();
+    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    const model = new RolledUpItemViewModel();
+    model.addItem(<any>{ id: 1});
+    model.addItem(<any>{ id: 2});
+
+    subject.dataSourceUpdating({ netPrice: 0.75 }, model);
+
+    expect(summaryFacadeSpy).toHaveBeenCalledWith([1,2], 0.75);
+  })
+
+  it('should apply the update labor hours to all items that have been rolled up when the total labor hours is changed', () => {
+
+    const summaryFacade = TestBed.get(SummaryFacade);
+    const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemLaborHours').and.callThrough();
+    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    const model = new RolledUpItemViewModel();
+    model.addItem(<any>{ id: 1});
+    model.addItem(<any>{ id: 2});
+
+    subject.dataSourceUpdating({ laborHours: 5.0 }, model);
+    expect(summaryFacadeSpy).toHaveBeenCalledWith([1,2], 5.0);
   });
 
   describe('export data', () => {
@@ -299,33 +350,244 @@ describe('Priced items component', () => {
     )).toEqual(true);
   });
 
-  it('onContentReady, should ONLY re-expand groups that were in an expanded state before the grid refreshed', () => {
+  describe('sortPricedItemsByItemType', () => {
+    
+    const itemTypeData = [
+      { subProductName: 'subProductName1', itemType: 'item1' },
+      { subProductName: 'subProductName1', itemType: 'item2' },
+      { subProductName: 'subProductName2', itemType: 'item1' },
+      { subProductName: 'subProductName2', itemType: 'item2' },
+    ];
+      
+    it('should compare items and return 0 if both items are the same', () => {
+      
+      const pricedItemsOrderServiceFacade = TestBed.get(PricedItemsOrderService);
+      spyOn(pricedItemsOrderServiceFacade, 'getItemTypeOrder').and.returnValue(itemTypeData);
+      const subject = TestBed.get(PricedItemsComponent);
+      subject.ngOnInit();
+      
+      const item1 = { subProductName: 'subProductName1', itemType: 'item1' };
+      const item2 = { subProductName: 'subProductName1', itemType: 'item1' };
 
-    // Arrange
-    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-    subject.groupRowState = {
-      'grouped-row-1': <any>{ key: ['grouped-row-1'], isExpanded: true },
-      'grouped-row-1,grouped-row-2': <any>{ key: ['grouped-row-1', 'grouped-row-2'], isExpanded: true },
-      'grouped-row-3': <any>{ key: ['grouped-row-3'], isExpanded: false }
-    }
+      expect(subject.sortPricedItemsByItemType(item1,item2)).toEqual(0);
+    });
+   
+    it('should compare items and return -1 if item 1 should come before item 2 if both values have the same sub product name', () => {
 
-    const eventData = {
-      component: {
-        expandRow() { },
+      const pricedItemsOrderServiceFacade = TestBed.get(PricedItemsOrderService);
+      spyOn(pricedItemsOrderServiceFacade, 'getItemTypeOrder').and.returnValue(itemTypeData);
+      const subject = TestBed.get(PricedItemsComponent);
+      subject.ngOnInit();
+
+      const item1 = { subProductName: 'subProductName1', itemType: 'item1' };
+      const item2 = { subProductName: 'subProductName1', itemType: 'item2' };
+
+      expect(subject.sortPricedItemsByItemType(item1,item2)).toEqual(-1);
+    });
+    
+    it('should compare items and return 1 if item 1 should come after item 2 if both values have the same sub product name', () => {
+
+      const pricedItemsOrderServiceFacade = TestBed.get(PricedItemsOrderService);
+      spyOn(pricedItemsOrderServiceFacade, 'getItemTypeOrder').and.returnValue(itemTypeData);
+      const subject = TestBed.get(PricedItemsComponent);
+      subject.ngOnInit();
+
+      const item1 = { subProductName: 'subProductName1', itemType: 'item2' };
+      const item2 = { subProductName: 'subProductName1', itemType: 'item1' };
+
+      expect(subject.sortPricedItemsByItemType(item1,item2)).toEqual(1);
+    });
+
+    it('should compare items and return -1 if item 1 has a sub product name before item 2', () => {
+
+      const pricedItemsOrderServiceFacade = TestBed.get(PricedItemsOrderService);
+      spyOn(pricedItemsOrderServiceFacade, 'getItemTypeOrder').and.returnValue(itemTypeData);
+      const subject = TestBed.get(PricedItemsComponent);
+      subject.ngOnInit();
+
+      const item1 = { subProductName: 'subProductName1', itemType: 'item1' };
+      const item2 = { subProductName: 'subProductName2', itemType: 'item1' };
+
+      expect(subject.sortPricedItemsByItemType(item1,item2)).toEqual(-1);
+    });
+
+    it('should compare items and return 1 if item 1 has a sub product name after item 2', () => {
+
+      const pricedItemsOrderServiceFacade = TestBed.get(PricedItemsOrderService);
+      spyOn(pricedItemsOrderServiceFacade, 'getItemTypeOrder').and.returnValue(itemTypeData);
+      const subject = TestBed.get(PricedItemsComponent);
+      subject.ngOnInit();
+
+      const item1 = { subProductName: 'subProductName2', itemType: 'item1' };
+      const item2 = { subProductName: 'subProductName1', itemType: 'item1' };
+
+      expect(subject.sortPricedItemsByItemType(item1,item2)).toEqual(1);
+    });
+
+    it('should compare items and return -1 if item 1 is not defined in the list returned by the service', () => {
+
+      const pricedItemsOrderServiceFacade = TestBed.get(PricedItemsOrderService);
+      spyOn(pricedItemsOrderServiceFacade, 'getItemTypeOrder').and.returnValue(itemTypeData);
+      const subject = TestBed.get(PricedItemsComponent);
+      subject.ngOnInit();
+
+      const item1 = { subProductName: 'subProductNamex', itemType: 'itemx' };
+      const item2 = { subProductName: 'subProductName1', itemType: 'item1' };
+
+      expect(subject.sortPricedItemsByItemType(item1,item2)).toEqual(-1);
+    });
+
+    it('should compare items and return +1 if item 2 is not in the defined list returned by the service', () => {
+
+      const pricedItemsOrderServiceFacade = TestBed.get(PricedItemsOrderService);
+      spyOn(pricedItemsOrderServiceFacade, 'getItemTypeOrder').and.returnValue(itemTypeData);
+      const subject = TestBed.get(PricedItemsComponent);
+      subject.ngOnInit();
+
+      const item1 = { subProductName: 'subProductName1', itemType: 'item1' };
+      const item2 = { subProductName: 'subProductNamex', itemType: 'itemx' };
+      
+      expect(subject.sortPricedItemsByItemType(item1,item2)).toEqual(1);
+    });
+
+    
+    
+  });
+
+  describe('getItemTypeSortValue', () => {
+
+    it('should create an item which includes the sub product name and item type for sort comparison', () => {
+
+      const subject = TestBed.get(PricedItemsComponent);
+      expect(subject.getItemTypeSortValue({ subProductName: 'Sub Product Name', itemType: 'Item Type', })).toEqual({ subProductName: 'Sub Product Name', itemType: 'Item Type', });
+    });
+  });
+
+  describe('onContentReady', () => {
+
+    it('should add the item type column as the last sort if not present', () => {
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      const subject: PricedItemsComponent = fixture.componentInstance;
+      subject.dataSourceSort$ = new BehaviorSubject([]);
+      const dataSourceStub = {
+        sort: () => [],
+        load: () => { }
+      };
+
+      spyOn(subject.dataGrid.instance, 'getDataSource').and.returnValue(dataSourceStub);
+      const loadSpy = spyOn(dataSourceStub, 'load').and.callThrough();
+
+      const eventData = {
+        component: {
+          expandRow() { },
+        }
+      };
+
+      subject.onContentReady(eventData);
+      subject.dataSourceSort$.subscribe((sort) => {
+        expect(sort.length).toBe(1);
+        expect(sort[sort.length - 1]).toBe('itemType');
+      });
+
+      expect(loadSpy).toHaveBeenCalled();
+
+    });
+
+    it('should NOT update the sort if  the item type column sort is already present as the last item', () => {
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      const subject: PricedItemsComponent = fixture.componentInstance;
+      subject.dataSourceSort$ = new BehaviorSubject([]);
+      const dataSourceStub = {
+        sort: () => ['First', { selector: () => { } }],
+        load: () => { }
+      };
+ 
+      spyOn(subject.dataGrid.instance, 'getDataSource').and.returnValue(dataSourceStub);
+      const nextSpy=spyOn(subject.dataSourceSort$, 'next').and.callThrough();
+      const loadSpy = spyOn(dataSourceStub, 'load').and.callThrough();
+      const eventData = {
+        component: {
+          expandRow() { },
+        }
+      };
+
+      subject.onContentReady(eventData);
+      expect(loadSpy).not.toHaveBeenCalled();
+      expect(nextSpy).not.toHaveBeenCalled();
+
+    });
+
+    it('should remove the item type column if it is already present but not the last item and re-add it as the last item', () => {
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      const subject: PricedItemsComponent = fixture.componentInstance;
+      subject.dataSourceSort$ = new BehaviorSubject([]);
+      const dataSourceStub = {
+        sort: () => ['First', { selector: () => { } }, 'Second'],
+        load: () => { }
+      };
+
+      const sortSpy = spyOn(dataSourceStub, 'sort').and.callThrough();
+      spyOn(subject.dataGrid.instance, 'getDataSource').and.returnValue(dataSourceStub);
+      const loadSpy = spyOn(dataSourceStub, 'load').and.callThrough();
+
+      const eventData = {
+        component: {
+          expandRow() { },
+        }
+      };
+
+      subject.onContentReady(eventData);
+      subject.dataSourceSort$.subscribe((sort) => {
+        expect(sort.length).toBe(3);
+        expect(sort[sort.length - 1]).toBe('itemType');
+        expect(sort[sort.length-2]).toBe('Second');
+    
+      });
+
+      expect(sortSpy).toHaveBeenCalled();
+      expect(loadSpy).toHaveBeenCalled();
+
+    });
+
+    it('should ONLY re-expand groups that were in an expanded state before the grid refreshed', () => {
+
+      // Arrange
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      const subject: PricedItemsComponent = fixture.componentInstance;
+      
+      subject.dataSourceSort$ = new BehaviorSubject([]);
+      const dataSourceStub = {
+        sort: () => [],
+        load: () => { }
+      };
+      spyOn(subject.dataGrid.instance, 'getDataSource').and.returnValue(dataSourceStub);
+
+      
+      subject.groupRowState = {
+        'grouped-row-1': <any>{ key: ['grouped-row-1'], isExpanded: true },
+        'grouped-row-1,grouped-row-2': <any>{ key: ['grouped-row-1', 'grouped-row-2'], isExpanded: true },
+        'grouped-row-3': <any>{ key: ['grouped-row-3'], isExpanded: false }
       }
-    };
 
-    const expandSpy = spyOn(eventData.component, 'expandRow');
+      const eventData = {
+        component: {
+          expandRow() { }
+        }
+      };
 
-    // Act
-    subject.onContentReady(eventData);
+      const expandSpy = spyOn(eventData.component, 'expandRow');
 
-    // Assert
-    expect(expandSpy).toHaveBeenCalledTimes(2);
-    expect(expandSpy.calls.allArgs()).toEqual([
-      [['grouped-row-1']],
-      [['grouped-row-1', 'grouped-row-2']]
-    ]);
+      // Act
+      subject.onContentReady(eventData);
+
+      // Assert
+      expect(expandSpy).toHaveBeenCalledTimes(2);
+      expect(expandSpy.calls.allArgs()).toEqual([
+        [['grouped-row-1']],
+        [['grouped-row-1', 'grouped-row-2']]
+      ]);
+
+    });
   });
 
   describe('onOptionChanged', () => {
@@ -742,65 +1004,6 @@ describe('Priced items component', () => {
         expect(data.store()._array[0].id).toEqual('1,2');
         expect(data.store()._array[1].id).toEqual('3');
       });
-      getTestScheduler().flush();
-    });
-
-    it('should configure the store so that the summary facade is called to update the discount multiplier when the grid value is modified', async () => {
-      const summaryFacade = TestBed.get(SummaryFacade);
-      const pricedItems = [{ id: '1', fittingId: 1, size: '1/2' }];
-
-      spyOnProperty(summaryFacade, 'pricedItems$').and.returnValue(hot('a', { a: pricedItems }));
-
-      const updateSpy = spyOn(summaryFacade, 'updatePricedItemDiscountMultiplier').and.callThrough();
-
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-
-      subject.ngOnInit();
-
-      subject.dataSource$.subscribe(data => {
-        data.store()._array[0].discountMultiplier = 1;
-        expect(updateSpy).toHaveBeenCalled();
-      });
-      getTestScheduler().flush();
-    });
-
-    it('should configure the store so that the summary facade is called to update the net price when the grid value is modified', async () => {
-      const summaryFacade = TestBed.get(SummaryFacade);
-      const pricedItems = [{ id: '1', fittingId: 1, size: '1/2' }];
-
-      spyOnProperty(summaryFacade, 'pricedItems$').and.returnValue(hot('a', { a: pricedItems }));
-
-      const updateSpy = spyOn(summaryFacade, 'updatePricedItemNetPrice').and.callThrough();
-
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-
-      subject.ngOnInit();
-
-      subject.dataSource$.subscribe(data => {
-        data.store()._array[0].netPrice = 1;
-        expect(updateSpy).toHaveBeenCalled();
-      });
-
-      getTestScheduler().flush();
-    });
-
-    it('should configure the store so that the summary facade is called to update the labor hours when the grid value is modified', async () => {
-      const summaryFacade = TestBed.get(SummaryFacade);
-      const pricedItems = [{ id: '1', fittingId: 1, size: '1/2' }];
-
-      spyOnProperty(summaryFacade, 'pricedItems$').and.returnValue(hot('a', { a: pricedItems }));
-
-      const updateSpy = spyOn(summaryFacade, 'updatePricedItemLaborHours').and.callThrough();
-
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-
-      subject.ngOnInit();
-
-      subject.dataSource$.subscribe(data => {
-        data.store()._array[0].laborHours = 1;
-        expect(updateSpy).toHaveBeenCalled();
-      });
-
       getTestScheduler().flush();
     });
   });
