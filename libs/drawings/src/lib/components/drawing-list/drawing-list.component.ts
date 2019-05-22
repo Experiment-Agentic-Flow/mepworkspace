@@ -107,10 +107,9 @@ export class DrawingListComponent implements OnInit {
           return true;
         }
       } ]
-    });
-    var result = confirmDelete.show();
+    }).show();
 
-    result.then((dialogResult) => {
+    confirmDelete.then((dialogResult) => {
       if (dialogResult) {
         this.drawingsFacade.deleteDrawing(drawingData["id"]);
       }
