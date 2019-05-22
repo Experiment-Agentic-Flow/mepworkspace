@@ -6,7 +6,7 @@ import { catchError } from "rxjs/operators";
 import { DataType } from 'wijmo/wijmo';
 import { FieldUtils } from '../../../utils/fieldutils/fieldutils'
 import { DataEntryLogic, DataEntryInfo, DataEntryMode } from "../../../common/DataEntryLogic";
-import { GrandCostItem} from "../itemRowContainer/item-row";
+import { GrandCostItem} from "../ItemRowContainer/item-row";
 
 @Component({
     selector: "item-form-grand-row", // [] is required in selector for the component to be used as table row
