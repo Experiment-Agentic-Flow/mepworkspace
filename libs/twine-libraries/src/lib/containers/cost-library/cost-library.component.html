@@ -14,21 +14,12 @@
             <section-header>
               <!-- Title -->
               <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb>
-              <!-- Icon buttons -->
-              <!-- These icons are in twineui app, and Button will be added to ids of their buttons -->
-              <!-- TODO: (onButton)="settingsPanel.show()" -->
-              <!--
-              <icon-button icon="navigation:settings" class="library-icon" id="settings"></icon-button>
-              <icon-button icon="common:gridon" class="library-icon" id="gridon"></icon-button>
-              <icon-button icon="common:filtericon" class="library-icon" id="filter"></icon-button>
-              -->
               <!-- font buttons -->
               <icon-button fontIcon="true" shouldShowCircle="false" icon="settings" class="library-icon" id="settings" i18n-title="Settings@@Settings" title="Settings"></icon-button>
               <icon-button fontIcon="true" shouldShowCircle="false" icon="model_grid" class="library-icon" id="gridon" i18n-title="View Grid@@View_Grid" title="View Grid"></icon-button>
               <icon-button fontIcon="true" shouldShowCircle="false" icon="filter" class="library-icon" id="filter" i18n-title="Filter@@Filter" title="Filter"></icon-button>
 
               <!-- Action buttons -->
-              <!-- TODO: (onButton)="itemsComponent.addItem()" -->
               <primary-button class="section-action" charIcon="+" [rightIcon]="false" text="ADD ITEM"
                               i18n-buttonText="ADD ITEM@@CostLibraryComponent_Lables_AddItem" id="add-item"
                               (onButton)="addItem()">
@@ -37,15 +28,13 @@
             <div class="row chip-panels">
               <div class="col-6 m-0 p-0 pr-3">
                 <!-- TODO: Add button title -->
-                <!-- <chip-panel #panel1 id="panel1" [config]="wbsTypeChipConfig" maxLength="128" [multiple]="true"
+                <chip-panel #panel1 id="panel1" [config]="wbsTypeChipConfig" maxLength="128" [multiple]="true"
                   panelTitle="WORK BREAKDOWN STRUCTURES"
                   i18n-panelTitle="WORK BREAKDOWN STRUCTURES@@CostLibraryComponent_Labels_Wbs"
-                  [itemsSource]="wbsTypesToDisplayAsChips" [itemsSearch]="systemWbsTypes"
+                  [itemsSource]="library.wbsTypes" [itemsSearch]="library.systemWbsTypes"
                   [searchLogic]="wbsTypeSearchLogic" [searchProvider]="wbsTypeSearchProvider"
                   (onChipMenu)="wbsTypeChipMenuClicked($event)" (onAdd)="onAddWbsType($event, panel1)"
-                  (onSelect)="onSelectWbsType($event)"></chip-panel> -->
-                  <!-- TODO: Remove when panel is ready -->
-                  TODO: WBS chips
+                  (onSelect)="onSelectWbsType($event)"></chip-panel>
               </div>              
               <div class="col-6 p-0 pl-3" *ngIf="library && library.costCenters && library.costCenters.length > 0">
                 <!-- Hide it if multi-dimensional pricing is OFF; TODO: Distinguish removing all CC from turning off multi-dim pricing -->
