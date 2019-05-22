@@ -228,7 +228,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     setTimeout(() => {
         let elem = document.getElementById("panel2-editor") as HTMLInputElement;
         if (elem)
-            elem.focus();
+          elem.focus();
     }, 250);
   }
 
