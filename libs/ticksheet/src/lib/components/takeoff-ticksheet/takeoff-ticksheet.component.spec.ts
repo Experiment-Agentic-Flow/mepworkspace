@@ -170,6 +170,8 @@ describe('TakeoffTicksheetComponent', () => {
   it('should set cancel pending edits on click event outside of grid', () => {
     spyOn(component, 'cancelEdit');
     component.isGridClicked = false;
+    component.activeCommand = null;
+    component.isEditing = true;
     document.dispatchEvent(new MouseEvent('click'));
     expect(component.cancelEdit).toHaveBeenCalled();
   });

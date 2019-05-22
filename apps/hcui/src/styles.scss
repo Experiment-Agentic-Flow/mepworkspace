@@ -47,6 +47,9 @@ input{
 .footer .next-button{
   padding: 16px 24px; 
   margin-left: auto;
+  &:focus{
+    box-shadow: none;
+  }
 }
 
 .footer .pricing-button{
@@ -60,7 +63,14 @@ input{
 .footer .pricing-button button,
 .footer .pricing-button a{
   align-self: center;
+  padding-left: 32px;
+  padding-right: 32px;
+  line-height: 24px;
+  &:focus{
+    box-shadow: none;
+  }
 }
+
 
 .footer-totals{
   display:flex;
