@@ -1,6 +1,5 @@
 import { Component, ViewChild, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { Guid } from 'guid-typescript';
 // TODO: Add common to paths
 import { LocalizationManager } from "../../common/localization/LocalizationManager"
 
@@ -12,23 +11,27 @@ import { CostVM } from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
 import { WbsVM } from "apps/twineui/src/app/viewModel/wbs";
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
-import {ItemsContainerComponent } from "../../components/costlibraries/ItemsContainer/ItemsContainerComponent"
+import { ItemsContainerComponent } from "../../components/costlibraries/ItemsContainer/ItemsContainerComponent"
 import { ItemDto } from 'apps/twineui/src/app/dto/item';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
 import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
 import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
-import { CostLibraryLogic } from './cost-library-logic';
 import { Type2ChipConfig, ChipSelection } from '../../components/costlibraries/chip/ChipComponent';
-import { ChipPanelComponent } from "../../components/costlibraries/chip-panel/chip-panel.component"
+import { TextInputLogic } from "../../common/textinput/TextInputLogic"
 
 @Component({
   selector: 'hcworkspace-cost-library',
   templateUrl: './cost-library.component.html',
   styleUrls: ['./cost-library.component.scss']
 })
-export class CostLibraryComponent extends CostLibraryLogic implements OnInit, OnDestroy {
+export class CostLibraryComponent implements OnInit, OnDestroy {
   @ViewChild(ItemsContainerComponent) itemsContainerComponent: ItemsContainerComponent;
+
+  library: LibraryDataVM;
+
+  // Tuple of [text, value]
+  readonly breadcrumbItems: [string, string][] = [];
 
   costLibraryId: string;
   private sub: any;
@@ -37,13 +40,15 @@ export class CostLibraryComponent extends CostLibraryLogic implements OnInit, On
   readonly wbsTypeChipConfig = new Type2ChipConfig();
   readonly costCenterChipConfig = new Type2ChipConfig();
 
+  // TODO: Validation
+  readonly costCenterInput = new TextInputLogic();
+
   // Or use CL svc client instead of facade
   constructor(
     private route: ActivatedRoute, 
     private costLibraryService: CostLibraryService,
     private costLibraryItemService: CostLibraryItemService,
     private costCenterService: CostCenterService) {
-      super();
       this.library = new LibraryDataVM();
   }
 
@@ -213,10 +218,28 @@ export class CostLibraryComponent extends CostLibraryLogic implements OnInit, On
     });
   }
 
-  onAddCenter(name: string, panel: ChipPanelComponent) {
+  costCenterIdAdded: string;
+  addingCostCenter = false;
+
+  onAddingCostCenter(){
+    this.costCenterInput.setInitialValue("");
+    this.addingCostCenter = true;
+
+    setTimeout(() => {
+        let elem = document.getElementById("panel2-editor") as HTMLInputElement;
+        if (elem)
+            elem.focus();
+    }, 250);
+  }
+
+  applyCostCenterChanges(){
+    let name = this.costCenterInput.value.trim();
     // Do nothing if center already there
-    if (this.library.costCenters.any(cc => cc.name === name))
+    if (name == "" || this.library.costCenters.any(cc => cc.name === name))
+    {
+      this.addingCostCenter = false;
       return;
+    }
 
     let dto = new CostCenterDto();
     dto.name = name;
@@ -226,27 +249,26 @@ export class CostLibraryComponent extends CostLibraryLogic implements OnInit, On
       this.costCenterService.create(dto).subscribe(
         data => {
           dto.id = data.id;
-          this.costCenterAdded(dto, panel);
+          this.costCenterAdded(dto);
         },
         error => {
+          // TODO: Show error to user?
           console.log("Error adding cost center", error);
         }
       );
     } else {
-      this.costCenterAdded(dto, panel);
+      dto.id = "" + (this.library.costCenters.length + 1);
+      this.costCenterAdded(dto);
     }
   }
 
-  private costCenterAdded(dto: CostCenterDto, panel: ChipPanelComponent){
+  private costCenterAdded(dto: CostCenterDto){
     let vm = new CostCenterVM();
     this.mapCostCenterDtoToVM(dto, vm);
-
-    this.costCenterSearchProvider.addItem(vm);
-    this.costCenterSearchProvider.reloadSuggestions();
-    // Needed?
-    panel.addChipNoNameCheck(vm);
-
     this.library.costCenters.push(vm);
+    
+    this.costCenterIdAdded = vm.id;
+    this.addingCostCenter = false;
   }
 
   onSelectCostCenter(selection: ChipSelection) {
@@ -502,7 +524,7 @@ export class CostLibraryComponent extends CostLibraryLogic implements OnInit, On
 
     costCenter = new CostCenterVM();
     costCenter.id = "2";
-    costCenter.order = 3;
+    costCenter.order = 2;
     costCenter.name = "Central";
     library.costCenters.push(costCenter);
 

@@ -2,10 +2,13 @@
     <span id="{{id}}-title" class="chip-panel-title">{{panelTitle}}:</span>
 </div>
 <expando-row rowHeight="3em">
-    <div #chipslist id="chipslist" class="col d-flex flex-row flex-wrap">
+    <div #chipslist id="chipslist" class="col d-flex flex-row flex-wrap align-items-center">
         <chip *ngFor="let item of items" cdkDrag class="drop-box" [item]="item" [maxWidth]="maxLength"
-              (onSave)="saveChip($event)" (onRemove)="removeChip($event)" (onClick)="chipClicked($event)" (onMenuItem)="onChipMenu.next($event)"></chip>
-    </div>
+              (onSave)="saveChip($event)" (onRemove)="removeChip($event)" (onClick)="chipClicked($event)" (onMenuItem)="onChipMenu.next($event)">
+        </chip>
+        <!-- Chip editor -->
+        <ng-content></ng-content>
+    </div>    
     <div class="col-auto">
         <mat-icon id="{{id}}-add-button" class="chip-add-btn align-self-center"
                   fontSet="twine" fontIcon="icon-add-circle"
