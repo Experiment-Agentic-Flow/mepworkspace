@@ -272,7 +272,17 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   onSelectCostCenter(selection: ChipSelection) {
-    console.log("TODO: Finish onSelectCostCenter", selection)
+    let newSelection: CostCenterVM[] = [];
+    selection.selected.forEach(chipId => {
+      let index = chipId.indexOf("-");
+      let id = chipId.substr(index + 1);
+      
+      let vm = this.library.costCenters.firstOrDefault(wt => wt.id == id);
+      if (vm)
+        newSelection.push(vm);
+    });
+
+    console.log(`TODO: Use ${newSelection.length} cost centers in item rows`)
   }
 
   private createMockLibrary (libId: string) : LibraryDataVM
