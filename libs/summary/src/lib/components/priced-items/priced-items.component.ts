@@ -293,7 +293,11 @@ export class PricedItemsComponent implements OnInit {
     if (!this.pickedGroups$) {
       return of(true);
     }
-    return (this.pickedGroups$.pipe(map(groups => groups===undefined?true:groups.length === 0)));
+    return this.pickedGroups$.pipe(map(groups => groups===undefined?true:groups.length === 0));
   
+  }
+
+  get isEditableClass$(): Observable<string> {
+    return this.allowEditing$.pipe(map(allowEditing => allowEditing === true ? 'editable-cell' : ''));
   }
 }

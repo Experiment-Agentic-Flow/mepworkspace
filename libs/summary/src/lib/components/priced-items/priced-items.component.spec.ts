@@ -899,8 +899,9 @@ describe('Priced items component', () => {
     it('should return the array of group picker options', () => {
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
       subject.ngOnInit();
-      const result = cold('a|', { a: subject.groupPickerOptions });
-      expect(subject.groupPickerOptions).toBeObservable(result);
+      console.table(subject.groupPickerOptions);
+      const result = hot('a', { a: subject.groupPickerOptions });
+      expect(subject.groupPickerOptions$).toBeObservable(result);
 
     });
   });
@@ -908,11 +909,33 @@ describe('Priced items component', () => {
     it('should return the items from the group picker options which are selected', () => {
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
       subject.ngOnInit();
-      const options= subject.groupPickerOptions = [{ name: 'Drawing', dataField: 'drawingName', selected: false }, { name: 'System', dataField: 'system', selected: true }];
-      subject.groupPickerOptions$.next(options);
-      const result = cold('a|', options[1]);
-      expect(subject).toBeObservable(result);
+      const options = [{ name: 'Drawing', dataField: 'drawingName', selected: false }, { name: 'System', dataField: 'system', selected: true }];
+      subject.groupPickerOptions$.next(<any>options);
+      const result = hot('a', { a: ['system']});
+      expect(subject.pickedGroups$).toBeObservable(result);
+    });
   });
+
+  describe('isEditableClass$', () => {
+    it('should return the editable-cell css class if the grid is not grouped', () => {
+
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.ngOnInit();
+      const result = hot('a', { a: 'editable-cell'});
+      expect(subject.isEditableClass$).toBeObservable(result);
+    });
+
+    it('should return empty string css class if the grid is grouped', () => {
+
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.ngOnInit();
+      const options = [{ name: 'Drawing', dataField: 'drawingName', selected: false }, { name: 'System', dataField: 'system', selected: true }];
+      subject.groupPickerOptions$.next(<any>options);
+      const result = hot('a', { a: ''});
+      expect(subject.isEditableClass$).toBeObservable(result);
+    });
+  });
+
 
   describe('isWarningNecessary', () => {
     it('should return true if datafield is netPrice and cell value is undefined', () => {
