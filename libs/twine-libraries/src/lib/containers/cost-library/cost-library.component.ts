@@ -228,10 +228,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     values[field] = value;
 
     this.costLibraryItemService.updateCostLibraryItem(values).subscribe(data => {
-      let success = data;
-      this.library.items.findAndRemove(i => i.id == id);
-      //refresh hack
-      this.library = this.duplicateLibrary(this.library);
+      let item = data;
     },
     error => {
       //TODO: let user know
@@ -433,7 +430,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     item.wbses[wbs8WbsType.code] = wbs8;
     item.wbses[wbs9WbsType.code] = wbs9;
 
-    for (let ix = 0; ix < 50000; ix++) {
+    for (let ix = 0; ix < 1000; ix++) {
       //second item
       item = new ItemVM();
       library.items.push(item);
