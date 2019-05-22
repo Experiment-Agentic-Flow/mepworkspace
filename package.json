@@ -7,7 +7,7 @@
     "start": "ng serve",
     "build": "ng build",
     "test": "ng test --source-map=false",
-    "test:chrome": "ng test --source-map=false --browsers=Chrome",
+    "test:chrome": "ng test --source-map=false --browsers=Chrome --code-coverage",
     "build:test": "ng test --source-map=false --watch false --browsers=ChromeHeadless",
     "lint": "./node_modules/.bin/nx lint && ng lint",
     "e2e": "ng e2e",
