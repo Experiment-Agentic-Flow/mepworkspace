@@ -3,7 +3,7 @@ import { HttpClientModule } from "@angular/common/http"
 
 import { CostLibraryItemService } from './costlibraryitem.service';
 
-describe(CostLibraryItemService.name, () => {
+xdescribe(CostLibraryItemService.name, () => {
   beforeEach(() => TestBed.configureTestingModule({
     imports: [HttpClientModule]
   }));
