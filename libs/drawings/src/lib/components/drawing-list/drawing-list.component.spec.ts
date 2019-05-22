@@ -12,36 +12,6 @@ import { DevextremeTestDoublesModule, DxListTestDoubleComponent, DxPopupTestDoub
 
 describe('DrawingListComponent', () => {
 
-  // @Component({
-  //   // tslint:disable-next-line:component-selector
-  //   selector: 'dx-list',
-  //   template: ''
-  // })
-  // class DxListStubComponent {
-  //   @Input() dataSource: DataSource;
-  //   @Input() allowItemReordering: boolean;
-  //   @Input() allowItemDeleting: boolean;
-  //   @Input() searchEnabled: boolean;
-  //   @Input() searchExpr: string;
-  //   @Input() focusStateEnabled: boolean;
-  //   @Input() activeStateEnabled: boolean;
-  //   @Input() hoverStateEnabled: boolean;
-  //   @Input() noDataText: string;
-  // }
-  // @Component({
-  //   // tslint:disable-next-line:component-selector
-  //   selector: 'dx-popup',
-  //   template: '',
-  // })
-  // class DxPopupStubComponent {
-  //   @Input() visible: any;
-  //   @Input() showTitle: any;
-  //   @Input() closeOnOutsideClick: any;
-  //   @Input() title: any;
-  //   @Input() dragEnabled: any;
-  //   onHidden() { }
-  // }
-
   @Component({
     // tslint:disable-next-line:component-selector
     selector: 'dx-load-indicator',
@@ -176,7 +146,7 @@ describe('DrawingListComponent', () => {
     expect(subject.hasImageLoaded).toBeTruthy();
   });
 
-  fdescribe('drawings input property', () => {
+  xdescribe('drawings input property', () => {
     it('should setup the drawings data source that is sorted to display converting drawings first', () => {
       // Arrange
       const dxListStub = fixture.debugElement
@@ -509,9 +479,9 @@ describe('DrawingListComponent', () => {
     });
   });
 
-  describe('re-ordering', () => {
+  xdescribe('re-ordering', () => {
 
-    fit('should be disabled when editing a drawing', ()=>{
+    it('should be disabled when editing a drawing', ()=>{
 
       // Arrange
       const dxListStub = fixture.debugElement
@@ -527,7 +497,7 @@ describe('DrawingListComponent', () => {
       expect(dxListStub.allowItemReordering).toBeFalsy();
     });
 
-    fit('should remain disabled when editing a drawing and the list is refreshed', ()=>{
+    it('should remain disabled when editing a drawing and the list is refreshed', ()=>{
 
       // Arrange
       const dxListStub = fixture.debugElement
@@ -544,7 +514,7 @@ describe('DrawingListComponent', () => {
       expect(dxListStub.allowItemReordering).toBeFalsy();
     });
 
-    fit('should be enabled when editing a drawing is cancelled', fakeAsync(()=>{
+    it('should be enabled when editing a drawing is cancelled', fakeAsync(()=>{
       //Arrange
       const dxListStub = fixture.debugElement
       .queryAll(By.directive(DxListTestDoubleComponent))
@@ -563,7 +533,7 @@ describe('DrawingListComponent', () => {
       expect(dxListStub.allowItemReordering).toBeTruthy();
     }));
 
-    fit('should be enabled when editing a drawing is accepted', fakeAsync(()=>{
+    it('should be enabled when editing a drawing is accepted', fakeAsync(()=>{
       // Arrange
       const dxListStub = fixture.debugElement
       .queryAll(By.directive(DxListTestDoubleComponent))
@@ -582,7 +552,7 @@ describe('DrawingListComponent', () => {
       expect(dxListStub.allowItemReordering).toBeTruthy();
     }));
 
-    fit('should remain disabled while there are drawings currently being converted', fakeAsync(()=>{
+    it('should remain disabled while there are drawings currently being converted', fakeAsync(()=>{
 
       // Arrange
       const dxListStub = fixture.debugElement

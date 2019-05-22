@@ -9,7 +9,7 @@ import { UtilsConfig } from '../../config/models/UtilsConfig';
 })
 export class VersionComponent implements OnInit {
 
-  version: string;
+  version: any;
   environment: string;
 
 

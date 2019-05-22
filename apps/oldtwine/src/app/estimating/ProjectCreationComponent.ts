@@ -12,10 +12,9 @@ import { RoleServiceClient } from "../../common/serviceClients/RoleServiceClient
 import { UserServiceClient } from "../../common/serviceClients/UserServiceClient"
 import { forkJoin } from "rxjs"
 
-import { SearchPersonLogic } from "./SearchPersonLogic"
 import { InvitePersonsLogic, ProjectRole, PersonToInvite } from "./InvitePersonsLogic"
 import { ProjectCreationLogic, WizardHelper } from "./ProjectCreationLogic"
-import { NameSearchType, SuggestionSelection } from "../../common/components/autoComplete/SearchProviders"
+import { NameSearchType, SuggestionSelection } from "../../../../../libs/twine-libraries/src/lib/common/autoComplete/SearchProviders"
 import { UserSystems } from "../../common/utilities/UserSystems"
 import { FileHelper } from "../../common/utilities/FileHelper"
 import { ProjectArchitectDto } from "./dto/ProjectArchitect"

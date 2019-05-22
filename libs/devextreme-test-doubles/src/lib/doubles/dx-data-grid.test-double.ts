@@ -17,6 +17,7 @@ export class DxDataGridTestDoubleComponent {
   instance = {
     cellValue: () => { },
     addRow: () => { },
+    getDataSource: () => { }
   }
 }
 
@@ -95,7 +96,10 @@ export class DxiColumnTestDoubleComponent {
   @Input() editorOptions;
   @Input() allowSearch;
   @Input() allowGrouping;
+  @Input() sortingMethod;
+  @Input() sortIndex;
   @Input() cssClass;
+  @Input() calculateSortValue;
 
 }
 
@@ -158,4 +162,9 @@ export class DxoFormatTestDoubleComponent {
 export class DxoScrollingTestDoubleComponent {
   @Input() mode;
 }
+
+@Component({ selector: 'dxo-sorting', template: '' })
+export class DxoSortingTestDoubleComponent {
+  @Input() mode;
+};
 

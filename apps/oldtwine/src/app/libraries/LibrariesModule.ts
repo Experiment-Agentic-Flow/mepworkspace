@@ -16,7 +16,6 @@ import { ScrollingModule } from "@angular/cdk-experimental/scrolling";
 import { ChipLiteModule } from "../../common/components/chips/ChipLiteModule";
 
 import { ChipComponent } from "./ChipComponent";
-import { ChipPanelComponent } from "./ChipPanelComponent";
 import { ChipWbsBoxComponent } from "../libraries/ChipWbsBoxComponent"
 import { CostLibrariesComponent } from "../libraries/cost/CostLibrariesComponent";
 import { CostLibraryComponent } from "../libraries/cost/CostLibraryComponent";
@@ -63,7 +62,6 @@ export const librariesRoutes = [
     ],
     declarations: [
         ChipComponent,
-        ChipPanelComponent,
         ChipWbsBoxComponent,
         CostLibrariesComponent,
         CostLibraryComponent,
