@@ -108,7 +108,7 @@ exports.config = {
     //jasmine.getEnv().throwOnExpectationFailure(true);
     jasmine.getEnv().addReporter(new HtmlReporter( {
 
-      baseDirectory: 'reports',
+      baseDirectory: './apps/hcui-e2e/reports',
 
       displayStacktrace: 'all'
       
