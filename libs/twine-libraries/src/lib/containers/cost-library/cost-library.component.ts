@@ -58,6 +58,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
       if (costLibraryId != "12345") {
         this.costLibraryService.getLibraryForSpreadsheet(costLibraryId).subscribe(data => {
+          this.library = new LibraryDataVM();
           let dto = data as LibraryDataDto;
           this.mapLibraryDtoToVM(dto);
           this.setBreadcrumbs(this.library.name);
