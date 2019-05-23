@@ -21,11 +21,11 @@ import { ProjectArchitectDto } from "./dto/ProjectArchitect"
 import { ProjectClientDto } from "./dto/ProjectClient"
 import { ProjectTypeDto } from "./dto/ProjectType";
 
-import { LocalizationManager } from "../../common/localization/LocalizationManager"
+import { LocalizationManager } from "../../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager"
 import { NomenclatureManager, NomenclatureItems } from "../../common/localization/NomenclatureManager"
 import { ProjectDto } from "./dto/Project";
 import { ErrorMessagesComponent } from "../../common/components/ErrorMessagesComponent";
-import { DateTimeFormats } from "../../common/localization/DateTimeFormats"
+import { DateTimeFormats } from "../../../../../libs/twine-libraries/src/lib/common/localization/DateTimeFormats"
 import { LegacyTwineConfigService, LegacyTwineConfig } from "../../legacyTwineConfig";
 
 @Component({

@@ -5,9 +5,9 @@ import { Component, Input, ViewEncapsulation } from "@angular/core"
  */
 @Component({
     selector: "chip-lite",
-    templateUrl: "./ChipLiteComponent.html",
+    templateUrl: "./chip-lite.component.html",
     styleUrls: [
-        "./ChipLite.css"
+        "./chip-lite.component.css"
     ],
     encapsulation: ViewEncapsulation.None
 })
