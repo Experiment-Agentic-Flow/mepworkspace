@@ -65,7 +65,7 @@ export class CosttypeRowComponent implements OnInit {
   }
 
   ngOnInit() {
-    
+
     if (!this.costtype)
       this.costtype = new CostTypeDto();
     this.name.setInitialValue(this.costtype.name);
