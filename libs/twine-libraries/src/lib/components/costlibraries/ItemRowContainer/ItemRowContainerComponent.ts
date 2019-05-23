@@ -141,7 +141,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
         return lib;
     }
 
-    saveChange(field) {
+    saveChange(item: Item, field: string) {
         let cell = document.getElementById(this.item.id + "." + field);
         if (cell) {
             let before = this.item[field];
@@ -244,7 +244,8 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
     }
 
     itemFieldChanged(itemRow: ItemRow, fieldName: string) {
-        this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, fieldName: fieldName});
+        //this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, fieldName: fieldName});
+        this.saveChange(itemRow.item, fieldName);
     }
 
     wbsItemAssigned(itemRow: ItemRow, wbsItem: WbsItem) {
