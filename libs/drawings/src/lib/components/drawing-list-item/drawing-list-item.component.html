@@ -47,7 +47,7 @@
 
     <i class="ticons ticons-trash_outline"
       id="iconDeleteDrawing"
-      (click)="deleteDrawing.emit(drawing.id)"
+      (click)="deleteDrawing.emit({ id: drawing.id, name: drawing.name})"
       data-test="drawing-delete-button">
     </i>
   </div>
