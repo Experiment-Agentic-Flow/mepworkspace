@@ -13,9 +13,9 @@ export class Attribute {
  */
 @Component({
     selector: 'attribute-list-panel',
-    templateUrl: './AttributeListPanelComponent.html',
+    templateUrl: './attribute-list-panel.component.html',
     styleUrls: [
-        "./AttributeListPanelComponent.css"
+        "./attribute-list-panel.component.css"
     ]
 })
 export class AttributeListPanelComponent {
