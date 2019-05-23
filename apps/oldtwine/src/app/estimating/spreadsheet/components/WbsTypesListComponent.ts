@@ -7,7 +7,7 @@ import { WbsTypesListPanelMessages, PageMessages } from "../Messages"
 import { ViewState } from "../view/ViewState"
 import { ObservableArray } from "wijmo/wijmo";
 import { ViewInfoLoader } from "../services/ViewInfoLoader"
-import { LocalizationManager } from "../../../../common/localization/LocalizationManager"
+import { LocalizationManager } from "../../../../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager"
 
 @Component({
     selector: "twine-wbstypeslist",

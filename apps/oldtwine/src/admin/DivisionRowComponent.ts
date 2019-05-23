@@ -2,9 +2,7 @@ import { Component, OnInit, ViewChild, Input, Output, EventEmitter } from "@angu
 import { ErrorMessagesComponent } from "../common/components/ErrorMessagesComponent";
 import { DivisionDto } from "../common/dto/Division";
 import { TextInputLogic, TextInputLogicMode } from "../common/components/TextInputLogic";
-import { strictEqual } from "assert";
 import { DivisionServiceClient } from "../common/serviceClients/DivisionServiceClient";
-import { catchError } from "rxjs/operators";
 import { HttpErrorResponse } from "@angular/common/http";
 import { throwError } from "rxjs";
 import { DivisionCreationLogic } from "./DivisionCreationLogic";
@@ -13,7 +11,7 @@ import { Division } from "./Division";
 import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from "../common/snackbar/SnackbarEntry";
 import { SnackbarService } from "../common/snackbar/SnackbarService";
-import { LocalizationManager } from "../common/localization/LocalizationManager"
+import { LocalizationManager } from "../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager";
 
 @Component({
     selector: "[division-row]",

@@ -16,7 +16,7 @@ import { ViewEditorMessages } from "../Messages"
 
 import { MessageService } from "../../../../common/messaging/MessageService"
 import { WindowProvider } from "../../../../common/utilities/WindowProvider"
-import { LocalizationManager } from "../../../../common/localization/LocalizationManager"
+import { LocalizationManager } from "../../../../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager"
 
 // Ribbon = Menu + tool bars
 // It's similar to Office's ribbon bar, with both menu and tool bars. Also similar to Google's with "Last edit..." in menu bar, and More on tool bar.
