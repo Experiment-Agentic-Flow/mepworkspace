@@ -63,6 +63,7 @@ describe(CostLibraryComponent.name, () => {
 
   it('should have panel with cost centers', () => {
     component.library.costCenters = [];
+    component.library.enablePricing = true;
 
     ["East", "West"].forEach(name => {
       let ccvm = new CostCenterVM();
