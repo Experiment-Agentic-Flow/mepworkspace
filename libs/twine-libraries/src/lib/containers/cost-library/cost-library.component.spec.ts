@@ -20,7 +20,7 @@ import { WbsRowComponent } from '../../components/costlibraries/wbs-row/wbs-row'
 
 import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
 
-describe(CostLibraryComponent.name, () => {
+xdescribe(CostLibraryComponent.name, () => {
   let component: CostLibraryComponent;
   let fixture: ComponentFixture<CostLibraryComponent>;
 
