@@ -27,17 +27,4 @@ export class CostLibraryService extends CrudService {
   getLibraryForSpreadsheet(id: string): Observable<any> {
     return this.getRequest<any>(`${id}/spreadsheet`);
   }
-
-  // May not need these if using super's
-  getCostLibraries(): Observable<CostLibraryDto[]> {
-    return this.get<CostLibraryDto[]>();
-  }
-
-  deleteCostLibrary(id: string): Observable<boolean> {
-    return this.delete(id);
-  }
-
-  updateCostLibrary(values: {[key: string]: any}): Observable<CostLibraryDto> {
-    return this.update<CostLibraryDto>(values);
-  }
 }
