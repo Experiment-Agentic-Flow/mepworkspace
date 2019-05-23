@@ -1,0 +1,146 @@
+import { Component, OnInit,Input } from '@angular/core';
+import { CosttypesFacade, CostCenter } from '@hcworkspace/twine-persist';
+import { CostTypeDto } from '@hcworkspace/twine-persist';
+import { CosttypeRowComponent } from '../costtype-row/costtype-row.component';
+import { LocalizationManager } from '../../common/localization/LocalizationManager';
+import { TextInputLogic } from '../../common/textinput/TextInputLogic';
+import { DropdownItem } from '../../common/BaseDropdown';
+import { MoreKeys } from '../../common/MoreMenuComponent';
+import 'rxjs/add/operator/map'
+import { Guid } from 'guid-typescript';
+
+@Component({
+  selector: 'hcworkspace-costtypetable',
+  templateUrl: './costtypes.component.html',
+  styleUrls: ['./costtypes.component.scss']
+})
+export class CosttypeTableComponent implements OnInit {
+  @Input() textInput: TextInputLogic;
+
+  getElementText = LocalizationManager.getElementText;
+  costtypes$ = null;
+  costTypeData: CostTypeDto[];
+  moreMenuItems: DropdownItem[] = [];
+
+  constructor(public costtypefacade: CosttypesFacade) {}
+
+  async ngOnInit() {
+    this.costtypefacade.allCosttypes$.subscribe(results => {
+    this.costTypeData = Object.assign([], <CostTypeDto[]>results);
+     });
+
+    this.costtypes$ = this.costtypefacade.allCosttypes$;
+    this.costtypefacade.loadAllCostTypes();
+    var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
+    moreMenuItems.key = MoreKeys.Delete;
+    this.moreMenuItems.push(moreMenuItems);
+
+    let moreMenuClicked = new DropdownItem(LocalizationManager.getElementText('Duplicate'));
+    moreMenuClicked.key = MoreKeys.Duplicate;
+    this.moreMenuItems.push(moreMenuClicked);
+    }
+
+  public setFocusOnId: string;
+
+  get adding() {
+    return this.costTypeData && this.costTypeData.any(r => r.isNewCostCategory);
+}
+
+  addCostCategory() {
+    if (!this.adding) {
+      var costType = new CostTypeDto();
+      this.costTypeData.push(costType);
+     this.scrollToBottom();
+     this.setFocusOnId = "costcategory-name-" + costType.id;
+    }
+  }
+
+  private scrollToBottom() {
+    // Scroll to div's bottom
+    const elem = document.getElementById("div-costtype-table") as HTMLElement;
+    elem.scrollTop = elem.scrollHeight;
+}
+
+ngAfterViewChecked() {
+  if (this.setFocusOnId) {
+      let id = this.setFocusOnId;
+      this.setFocusOnId = "";
+      let element = document.getElementById(id);
+      if (element)
+          element.focus();
+  }
+}
+  costCategoryUpdated(_costTypes: CostTypeDto) {
+    this.costTypeData.forEach(costData => {
+      if (costData.id === _costTypes.id) {
+        costData = _costTypes;
+    }
+    });
+  }
+
+  costTypeAdded(id: number) {
+    // TODO: Snack Bar.
+  }
+  moreClicked(key: string, costType: CostTypeDto) {
+    if (key == 'delete') {
+      this.deleteCostCategory(costType);
+    }
+    if(key == 'duplicate'){
+      this.duplicateCostCategory(costType);
+    }
+  }
+
+  private costTypeDeleted(costType: CostTypeDto) {
+    // Can't undo delete since its users are moved
+    costType.pendingDelete = false;
+    this.costtypefacade.deleteCostType(costType.id);
+    this.scrollToBottom();
+  }
+
+  duplicateCostCategory(costTypeDto: CostTypeDto) {
+    // Do nothing for new role (before name entered)
+    if (costTypeDto.isNewCostCategory)
+      return;
+
+    // prevent duplicating while a duplicate already in progress
+    if (costTypeDto.pendingDuplicate || costTypeDto.pendingDelete) {
+      console.log("skipped duplicating costtype: " + costTypeDto.name);
+      return;
+    }
+    console.log("begin duplicating costtype: " + costTypeDto.name);
+    let data = this.costTypeData.any(i => i.id === costTypeDto.id);
+    console.log("success duplicating: " + costTypeDto.name);
+    if(data){
+    costTypeDto.pendingDuplicate = false;
+    let newData = Object.assign({},costTypeDto);
+    newData.id = Guid.create().toString();
+    newData.name = "Copy of " + newData.name
+    this.costtypefacade.duplicateCostType(newData);
+    this.scrollToBottom();
+    }
+  }
+
+  public deleteCostCategory(costCategory: CostTypeDto) {
+    if (costCategory.pendingDelete) {
+      console.log("skipped deleting costtype: " + costCategory.name);
+      return;
+    }
+    if (costCategory.isNewCostCategory) {
+      costCategory.pendingDelete = true;
+      this.costTypeDeleted(costCategory);
+      return;
+    }
+    const id = Object.throwIfUndefined(costCategory.id);
+    costCategory.pendingDelete = true;
+
+    for (var i = 0; i < this.costTypeData.length; i++) {
+      if (id === this.costTypeData[i].id) {
+        costCategory.pendingDelete = false;
+        costCategory = this.costTypeData[i];
+        console.log(costCategory);
+        this.costTypeDeleted(costCategory);
+      }
+    }
+
+  }
+}

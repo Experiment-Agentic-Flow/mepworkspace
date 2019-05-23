@@ -1,15 +1,24 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, ViewChild, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 // TODO: Add common to paths
 import { LocalizationManager } from "../../common/localization/LocalizationManager"
-import { CostLibrariesFacade } from '@hcworkspace/twine-persist';
 
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
+import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
+import { CostCenterDto } from "apps/twineui/src/app/dto/costcenter";
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
 import { CostVM } from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
 import { WbsVM } from "apps/twineui/src/app/viewModel/wbs";
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
+import { ItemsContainerComponent } from "../../components/costlibraries/ItemsContainer/ItemsContainerComponent"
+import { ItemDto } from 'apps/twineui/src/app/dto/item';
+import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
+import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
+import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
+import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
+import { Type2ChipConfig, ChipSelection } from '../../components/costlibraries/chip/ChipComponent';
+import { TextInputLogic } from "../../common/textinput/TextInputLogic"
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -17,57 +26,115 @@ import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
   styleUrls: ['./cost-library.component.scss']
 })
 export class CostLibraryComponent implements OnInit, OnDestroy {
-  costLibraryId: string;
-  private sub: any;
-  private sub1: any;
-  public library: LibraryDataVM;
+  @ViewChild(ItemsContainerComponent) itemsContainerComponent: ItemsContainerComponent;
+
+  library: LibraryDataVM;
 
   // Tuple of [text, value]
-  // TODO: Move back to CostLibraryLogic?
   readonly breadcrumbItems: [string, string][] = [];
 
+  costLibraryId: string;
+  private sub: any;
+  
+  // Use settings panel to rename or remove
+  readonly wbsTypeChipConfig = new Type2ChipConfig();
+  readonly costCenterChipConfig = new Type2ChipConfig();
+
+  // TODO: Validation
+  readonly costCenterInput = new TextInputLogic();
+
   // Or use CL svc client instead of facade
-  constructor(private route: ActivatedRoute, private costLibraryFacade: CostLibrariesFacade) {
-    this.library = this.createMockLibrary();
+  constructor(
+    private route: ActivatedRoute, 
+    private costLibraryService: CostLibraryService,
+    private costLibraryItemService: CostLibraryItemService,
+    private costCenterService: CostCenterService) {
+      this.library = new LibraryDataVM();
   }
 
   ngOnInit() {
-    // Call it in case before VCL does
-    if (this.costLibraryFacade.realService){
-      // TODO: How do I check if libs aren't loaded?
-      this.costLibraryFacade.loadAll();
-
-      this.sub1 = this.costLibraryFacade.selectedSpreadsheet$.subscribe(data => {
-        if (data){
-          console.log("Got SP", data);
-          this.library.name = data.name;
-          this.library.id = data.id;
-          // TODO: Others
-
-          this.setBreadcrumbs(this.library.name);
-        }
-      });
-    }
-    
     this.sub = this.route.params.subscribe(params => {
-      this.costLibraryId = params['costLibraryId'];
+      let costLibraryId = params['costLibraryId'];
 
-      if (this.costLibraryId != "12345" && this.costLibraryFacade.realService) {
-        // Load CL using twine-persist
-        this.costLibraryFacade.getLibraryForSpreadsheet(this.costLibraryId);
-      }
-      else {
-        this.library.id = this.costLibraryId;
-        this.library.name = "Sample Cost Library";
+      if (costLibraryId != "12345"){
+        this.costLibraryService.getLibraryForSpreadsheet(costLibraryId).subscribe(data => {
+          let dto = data as LibraryDataDto;
+          this.mapLibraryDtoToVM(dto);
+          this.setBreadcrumbs(this.library.name);
+        });
+      } else {
+        this.library = this.createMockLibrary(costLibraryId);
         this.setBreadcrumbs(this.library.name);
       }
     });
   }
 
   ngOnDestroy() {
-    this.sub.unsubscribe();
-    if (this.sub1)
-      this.sub1.unsubscribe();
+    if (this.sub)
+      this.sub.unsubscribe();
+  }
+
+  mapLibraryDtoToVM(dto: LibraryDataDto) {
+    // TODO: Reset library
+    let vm = this.library;
+
+    vm.id = dto.id;
+    vm.name = dto.name;
+    vm.notes = dto.notes;
+
+    if (dto.costCenters.length > 0){
+      this.library.costCenters = [];
+      dto.costCenters.forEach(cc => {
+        let ccvm = new CostCenterVM();
+        this.mapCostCenterDtoToVM(cc, ccvm);
+        this.library.costCenters.push(ccvm);
+      });
+    } else {
+      this.library.costCenters = undefined;
+    }
+    
+    //TODO: get or map these
+    //vm.systemCostTypes = 
+    //vm.systemWbsTypes = 
+    //vm.systemWbses = 
+    //vm.wbsTypes = 
+
+    this.library.items = [];
+    dto.items.forEach(itemdto => {
+      let itemvm = new ItemVM();
+      this.mapItemDtoToVM(itemdto, itemvm);
+      this.library.items.push(itemvm);
+    });
+  }
+
+  mapCostCenterDtoToVM(dto: CostCenterDto, vm: CostCenterVM){
+    vm.id = dto.id;
+    vm.name = dto.name;
+    vm.libraryId = dto.libraryId;
+  }
+
+  mapItemDtoToVM(dto: ItemDto, vm: ItemVM) {
+    vm.code = dto.code;
+    vm.description = dto.description;
+    vm.formulaId = dto.formulaId;
+    vm.id = dto.id;
+    vm.isAssemblyHeader = dto.isAssemblyHeader;
+    vm.libraryId = dto.libraryId;
+    vm.note = dto.note;
+    vm.partNumber = dto.partNumber;
+    vm.priceCode = dto.priceCode;
+    vm.takeoffUnit = dto.takeoffUnit;
+    vm.costs = {};
+    if (dto.costs) {
+        Object.keys(dto.costs).forEach(key => {
+            const cost = dto.costs[key];
+            const cloned = new CostVM();
+            Object.assign(cloned, cost);
+            vm.costs[key] = cloned;
+        });
+    }
+    //TODO: map these also
+    vm.wbses = {};
   }
 
   private setBreadcrumbs(libName: string) {
@@ -77,42 +144,243 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.breadcrumbItems.push([libName, ""]);
   }
 
-  // TODO: Call items component's
-  private addItem()
-  {
-    let item = new ItemVM();
-    item.id = "" + (this.library.items.length + 1);
-    item.description = `Test Item ${Math.random()}`;
-    item.takeoffUnit = "sqft";
-    this.library.items.push(item);
-    console.log("Added an item");
+  //this is a fix (hack) for angular virtual scroll not refreshing the items list after adding a new item to it
+  duplicateLibrary(old: LibraryDataVM): LibraryDataVM {
+    let lib = new LibraryDataVM();
+
+    //duplicate the library
+    for (const key in old) {
+      if (old.hasOwnProperty(key)) {
+        lib[key] = old[key];
+      }
+    }
+
+    //duplicate the items list
+    lib.items = [];
+    for (const key in old.items) {
+      if (old.items.hasOwnProperty(key)) {
+        lib.items[key] = old.items[key];
+      }
+    }
+  
+    return lib;
   }
 
-  private createMockLibrary () : LibraryDataVM
+  public addItem() {
+      const item = new ItemDto();
+      item.libraryId = this.library.id;
+      item.id = undefined;
+      item.description = `Test Item ${Math.random()}`;  // TODO: I18N
+      item.takeoffUnit = "each";
+      item.code = "";
+      item.formulaId = "1";
+      item.costs = {};
+       //item.costCenterCosts = {};
+
+
+      const itemVM = new ItemVM();
+      this.mapItemDtoToVM(item, itemVM);
+      this.library.items.push(itemVM);
+      this.itemsContainerComponent.addItemRow(itemVM);  
+/*
+      // pretty sure we don't add the item to the db yet, must wait for the user to enter a unique code
+
+      //this.costLibraryItemsFacade.createCostLibraryItem(item);
+      //console.log("created a new item " + item.id);
+      //let dto = new ItemDto();
+      //this.mapItemVMToDto(dto, item);
+      this.costLibraryItemService.createCostLibraryItem(item).subscribe(data => {
+        const itemVM = new ItemVM();
+        this.mapItemDtoToVM(item, itemVM);
+        this.library.items.push(itemVM);
+        this.itemsContainerComponent.addItemRow(itemVM);  
+
+        console.log ("success saving change");
+      }, error => {
+          console.log ("error saving change");
+      });
+*/
+    }
+
+  mapItemVMToDto(dto: ItemDto, vm: ItemVM) {
+    const nameof = <T>(name: keyof T) => name;   
+    Object.keys(vm).forEach(key => {
+        const value = vm[key];
+        const type = typeof value;
+        if (type === "number" || type === "boolean" || type === "string" || value instanceof Date)
+            dto[key] = value;
+        else if (key == nameof<ItemVM>("costs")) {
+            // need deep copy
+        } else if (key == nameof<ItemVM>("wbses")) {
+            // need deep copy
+        }
+
+    });
+  }
+
+  costCenterIdAdded: string;
+  addingCostCenter = false;
+
+  onAddingCostCenter(){
+    this.costCenterInput.setInitialValue("");
+    this.addingCostCenter = true;
+
+    setTimeout(() => {
+        let elem = document.getElementById("panel2-editor") as HTMLInputElement;
+        if (elem)
+          elem.focus();
+    }, 250);
+  }
+
+  applyCostCenterChanges(){
+    let name = this.costCenterInput.value.trim();
+    // Do nothing if center already there
+    if (name == "" || this.library.costCenters.any(cc => cc.name === name))
+    {
+      this.addingCostCenter = false;
+      return;
+    }
+
+    let dto = new CostCenterDto();
+    dto.name = name;
+    dto.libraryId = this.library.id;
+
+    if (this.library.id !== "12345"){
+      this.costCenterService.create(dto).subscribe(
+        data => {
+          dto.id = data.id;
+          this.costCenterAdded(dto);
+        },
+        error => {
+          // TODO: Show error to user?
+          console.log("Error adding cost center", error);
+        }
+      );
+    } else {
+      dto.id = "" + (this.library.costCenters.length + 1);
+      this.costCenterAdded(dto);
+    }
+  }
+
+  private costCenterAdded(dto: CostCenterDto){
+    let vm = new CostCenterVM();
+    this.mapCostCenterDtoToVM(dto, vm);
+    this.library.costCenters.push(vm);
+    
+    this.costCenterIdAdded = vm.id;
+    this.addingCostCenter = false;
+  }
+
+  onSelectCostCenter(selection: ChipSelection) {
+    let newSelection: CostCenterVM[] = [];
+    selection.selected.forEach(chipId => {
+      let index = chipId.indexOf("-");
+      let id = chipId.substr(index + 1);
+      
+      let vm = this.library.costCenters.firstOrDefault(wt => wt.id == id);
+      if (vm)
+        newSelection.push(vm);
+    });
+
+    console.log(`TODO: Use ${newSelection.length} cost centers in item rows`)
+  }
+
+  private createMockLibrary (libId: string) : LibraryDataVM
   {
     //TODO: get real library data
     var library = new LibraryDataVM;
+    library.id = libId;
     library.items = [];
     library.wbsTypes = [];
     library.systemWbsTypes = [];
     library.systemWbses = [];
     library.systemCostTypes = [];
+    library.costCenters = [];
     library.name = "Sample Cost Library";
 
     //cost types
-    var costType = new CostTypeVM();
-    costType.code = "Labor";
-    costType.name = "Labour";
+    let costType = new CostTypeVM();
+    costType.id = "1";
+    costType.order = 1;
+    costType.code = "FieldLabor";
+    costType.name = "Field Labour";
+    costType.displayNameConversion = "Productivity"
+    costType.displayNameUnit = "Productivity Unit"
+    costType.displayNameCode = "Mix"
+    costType.displayNameRate = "Rate"
+    costType.displayNameUnitCost = "Unit Cost"
+  
     library.systemCostTypes.push(costType);
 
     costType = new CostTypeVM();
+    costType.id = "2";
+    costType.order = 2;
+    costType.code = "Office Labor";
+    costType.name = "Office Labour";
+    costType.displayNameConversion = "Productivity"
+    costType.displayNameUnit = "Productivity Unit"
+    costType.displayNameCode = "Mix"
+    costType.displayNameRate = "Rate"
+    costType.displayNameUnitCost = "Unit Cost"
+  
+    library.systemCostTypes.push(costType);
+
+    costType = new CostTypeVM();
+    costType.id = "3";
+    costType.order = 3;
     costType.code = "Material";
     costType.name = "Material";
+    costType.displayNameConversion = "Conversion";
+    costType.displayNameUnit = "Unit";
+    costType.displayNameCode = "Price Link";
+    costType.displayNameRate = "Price";
+    costType.displayNameUnitCost = "Unit Cost";
+    costType.displayNameQuantityAdjustment = "Waste";
+
     library.systemCostTypes.push(costType);
 
     costType = new CostTypeVM();
-    costType.code = "Equip";
+    costType.id = "4";
+    costType.order = 4;
+    costType.code = "TempMaterial";
+    costType.name = "Temp Material";
+    costType.displayNameConversion = "Conversion";
+    costType.displayNameUnit = "Unit";
+    costType.displayNameCode = "Price Link";
+    costType.displayNameRate = "Price";
+    costType.displayNameUnitCost = "Unit Cost";
+    costType.displayNameQuantityAdjustment = "Waste";
+
+    library.systemCostTypes.push(costType);
+
+    costType = new CostTypeVM();
+    costType.id = "5";
+    costType.order = 5;
+    costType.code = "Equipment";
     costType.name = "Equipment";
+    costType.displayNameConversion = "Productivity";
+    costType.displayNameUnit = "Productivity Unit";
+    costType.displayNameCode = "Mix";
+    costType.displayNameRate = "Rate";
+    costType.displayNameUnitCost = "Unit Cost";
+    library.systemCostTypes.push(costType);
+
+    costType = new CostTypeVM();
+    costType.id = "6";
+    costType.order = 6;
+    costType.code = "Subcontractor";
+    costType.name = "Subcontractor";
+    costType.displayNameConversion = "Productivity";
+    costType.displayNameUnit = "Productivity Unit";
+    costType.displayNameUnitCost = "Unit Cost";
+    library.systemCostTypes.push(costType);
+
+    costType = new CostTypeVM();
+    costType.id = "7";
+    costType.order = 7;
+    costType.code = "Other";
+    costType.name = "Other";
+    costType.displayNameUnitCost = "Unit Cost"
     library.systemCostTypes.push(costType);
 
     //wbs types
@@ -187,6 +455,15 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     library.wbsTypes.push(wbs9WbsType);
     library.systemWbsTypes.push(wbs9WbsType);
 
+    const wbsJccWbsType = new WbsTypeVM();
+    wbsJccWbsType.code = "JobCostCat";
+    wbsJccWbsType.name = "Job Cost Category";
+    wbsJccWbsType.order = 10;
+    wbsJccWbsType.wbses = [];
+    wbsJccWbsType.isJobCostCategory = true;
+    library.wbsTypes.push(wbsJccWbsType);
+    library.systemWbsTypes.push(wbsJccWbsType);
+
     library.wbsTypes.sort((wt1: WbsTypeVM, wt2: WbsTypeVM) => wt1.order - wt2.order);
 
     //system wbses (wbs items)
@@ -247,6 +524,20 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     wbs9.name = "Insured";
     library.systemWbses.push(wbs9);
 
+    library.costCenters = [];
+
+    let costCenter = new CostCenterVM();
+    costCenter.id = "1";
+    costCenter.order = 1;
+    costCenter.name = "East";
+    library.costCenters.push(costCenter);
+
+    costCenter = new CostCenterVM();
+    costCenter.id = "2";
+    costCenter.order = 2;
+    costCenter.name = "Central";
+    library.costCenters.push(costCenter);
+
     //first item
     var item = new ItemVM();
     library.items.push(item);
@@ -254,9 +545,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     item.code = "0010";
     item.description = "4 inch concrete slab";
     item.takeoffUnit = "sqft";
+    item.formulaId = "1";
     item.costs = {};
     item.wbses = {};
-
+    item.costCenterCosts = {};
+ 
     //first item costs
     var cost = new CostVM();
     cost.costType = library.systemCostTypes[0];
@@ -267,11 +560,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     item.costs[cost.costType.code] = cost;
 
     cost = new CostVM();
-    cost.costType = library.systemCostTypes[1];
+    cost.costType = library.systemCostTypes[2];
     cost.conversion = 0.012345679012345678;
     cost.rate = 80;
     cost.unit = "cuyd";
-    cost.unitCost = 2;
+    cost.unitCost = 4;
     item.costs[cost.costType.code] = cost;
 
     //first item wbses
@@ -281,16 +574,20 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     item.wbses[wbs8WbsType.code] = wbs8;
     item.wbses[wbs9WbsType.code] = wbs9;
 
-    for (let ix = 0; ix < 50000; ix++) {
+    let count = 5;
+    let breakpointhere = 2;
+
+    for (let ix = 0; ix < count; ix++) {
       //second item
       item = new ItemVM();
       library.items.push(item);
       item.id = "" + (ix + 2);
       item.code = "00" + ((ix + 2) * 10);
-      item.description = "Concrete slab finishing " + (ix + 1);
+      item.description = "Concrete slab finishing with id=" + (ix + 2);
       item.takeoffUnit = "sqft";
       item.costs = {};
       item.wbses = {};
+      item.costCenterCosts = {};
       
       //second item costs
       cost = new CostVM();
@@ -307,7 +604,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       item.wbses[acctWbsType.code] = acct1;
       item.wbses[wbs8WbsType.code] = wbs8;
       item.wbses[wbs9WbsType.code] = wbs9;
-    }
+      }
 
     return library;
   }

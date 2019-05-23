@@ -92,9 +92,9 @@ export class ViewComponent implements OnInit {
     this.popupVisibleDuplicate = true;
   }
 
-  onEstimateDuplicate() {
-    if (this.dupEstimateViewModel.duplicate) {
-
+  onEstimateDuplicate(estimate : DuplicateEstimateViewModel) {
+    if (estimate.duplicate) {
+      this.estimatesFacade.duplicateEstimate(estimate);
     }
     this.popupVisibleDuplicate = false;
 

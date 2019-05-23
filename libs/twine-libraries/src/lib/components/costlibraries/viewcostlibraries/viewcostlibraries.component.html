@@ -1,0 +1,47 @@
+<div class="d-flex flex-row flex-wrap m-4 side-scrollbar">
+  <div id="default-cost-library-tile-view-card" class="cost-library-card mr-3">
+    <!-- Mock data when not using persist -->
+    <div id="default-cost-library-card-default-image" class="cost-library-card-image">
+      <a routerLink="costs/12345"> <img src="assets/images/costlibrary-thumbnail.svg" width="272" height="152"/></a>
+    </div>
+    <div id="default-cost-library-container-info" class="cost-library-card-container">
+      <div id="default-cost-library-card-info" class="cost-library-info">
+        <div id="default-cost-library-card-name" class="cost-library-name useEllipses" data-placement="top">
+          <span>Sample Cost Library</span>
+        </div>
+        <div id="cost-libraries-card-owner-info" class="cost-library-owner-info useEllipses" data-placement="top">
+          <span>Owner: Trimble Inc</span>
+        </div>
+        <div id="cost-libraries-card-date-info" class="cost-library-date-info useEllipses">
+          <span>Last Modified: Jan 13 2019 11.23 AM</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ng-container *ngIf="newCostLibraries$ != null">
+    <div *ngFor="let lib of newCostLibraries$ | async" id="cost-library-tile-view-card" class="cost-library-card mr-3">
+      <div id="cost-library-card-default-image" class="cost-library-card-image">
+        <a routerLink="costs/{{ lib.id }}">
+          <img src="assets/images/costlibrary-thumbnail.svg" width="272" height="152"
+        /></a>
+      </div>
+      <div id="cost-library-container-info" class="cost-library-card-container">
+        <div id="cost-library-card-info" class="cost-library-info">
+          <div id="cost-library-card-name" class="cost-library-name useEllipses" data-placement="top">
+            <span>{{ lib.name }}</span>
+          </div>
+          <div id="new-cost-libraries-card-owner-info" class="cost-library-owner-info useEllipses" data-placement="top">
+            <span>Owner: Trimble Inc</span>
+          </div>
+          <div id="new-cost-libraries-card-date-info" class="cost-library-date-info useEllipses">
+            <span>Last Modified: Jan 13 2019 11.23 AM</span>
+          </div>
+        </div>
+      </div>
+      <div style="margin-left: 227px; margin-top: -28px;">
+        <more-menu id="cost-library-more-menu" [items]="moreItems" (onItem)="moreClicked($event, lib)"></more-menu>
+      </div>
+    </div>
+  </ng-container>
+</div>

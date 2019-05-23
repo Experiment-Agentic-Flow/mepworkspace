@@ -5,11 +5,13 @@ describe('Priced Item view model', () => {
 
   const pricedItem: PricedItem = {
     id: '1',
+    fittingId: 'fittingId',
     system: 'Domestic hot water',
     material: 'Copper (Sweat)',
     materialImage: '',
     itemDescription: 'Reducer',
     itemType: 'Fitting',
+    subProductName: 'default',
     manufacturer: 'Elkhart',
     size: '1/4"',
     quantity: 10,
@@ -22,7 +24,8 @@ describe('Priced Item view model', () => {
     netPriceManuallyChanged: false,
     laborHours: 1,
     laborHoursManuallyChanged: false,
-    laborFactor: 1.0
+    laborFactor: 1.0,
+    drawingName: 'drawing'
   }
 
   it('should populate the view model from the priced item', () => {

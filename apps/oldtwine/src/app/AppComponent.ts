@@ -8,7 +8,7 @@ import { ProjectServiceClient } from "./estimating/serviceClients/ProjectService
 import { UserServiceClient } from "../common/serviceClients/UserServiceClient";
 import { RoleServiceClient } from "../common/serviceClients/RoleServiceClient";
 
-import { LocalizationManager } from "../common/localization/LocalizationManager";
+import { LocalizationManager } from "../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager";
 import { Globalize } from "wijmo/wijmo";
 
 import "../common/extensions/ArrayExtensions";

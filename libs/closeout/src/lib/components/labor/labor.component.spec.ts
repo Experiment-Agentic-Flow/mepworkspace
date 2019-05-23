@@ -7,6 +7,7 @@ import { CrewrateComponent } from '../crewrate/crewrate.component';
 import { IndirectlaborComponent } from '../indirectlabor/indirectlabor.component';
 import { CloseoutFacade, LaborPayloadModel } from '@hcworkspace/persist';
 import { of } from 'rxjs';
+import { BreakmasterComponent } from '../breakmaster/breakmaster.component';
 
 describe('LaborComponent', () => {
   let component: LaborComponent;
@@ -31,7 +32,9 @@ describe('LaborComponent', () => {
     laborCostTotal: 0,
     directStarted: false,
     indirectStarted: false,
-    breakdownStarted: false
+    breakdownStarted: false,
+    factoredHours: 0,
+    totalCost: 0
 
   }
 
@@ -50,9 +53,10 @@ describe('LaborComponent', () => {
       declarations: [ LaborComponent,
         MockComponent(BlendedrateComponent),
         MockComponent(CrewrateComponent),
-        MockComponent(IndirectlaborComponent)
+        MockComponent(IndirectlaborComponent),
+        MockComponent(BreakmasterComponent)
        ],
-       providers: [
+       providers: [ 
         {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub}
       ],
     })

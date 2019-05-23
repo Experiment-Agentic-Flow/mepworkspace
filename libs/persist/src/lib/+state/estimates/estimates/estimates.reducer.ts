@@ -16,10 +16,10 @@ export enum MeasurementSystem {
 export enum LaborUnits
 {
   TrimbleLabor = "Trimble Labor",
-  PHCCLabor = "PHCC Labor",
-  MCAALabor = "MCAA Labor",
-
+  // PHCCLabor = "PHCC Labor",
+  // MCAALabor = "MCAA Labor",
 }
+
 export interface Estimate {
   id: string; //uniqueid
   name: string;
@@ -135,6 +135,15 @@ export function estimatesReducer(
         ...state,
         selectedId: null,
         estimateList: oldEstimates,
+      };
+      break;
+    }
+
+    case EstimatesActionTypes.EstimateDuplicated: {
+      state = {
+        ...state,
+        estimateList: [...state.estimateList, action.duplicateEstimate],
+        selectedId: action.duplicateEstimate.id
       };
       break;
     }
