@@ -1,0 +1,236 @@
+import { Component, OnInit, ViewChild, Input, Output, EventEmitter, OnChanges } from '@angular/core';
+import { TextInputLogic } from '../../common/textinput/TextInputLogic';
+import { TextInputComponent } from '../../common/textinput/TextInputComponent';
+import { ErrorMessagesComponent } from '../../common/errormessages/ErrorMessagesComponent';
+import { DropdownItem } from '../../common/BaseDropdown';
+import { CostTypeDto, CostCategoryTypeFlags } from '@hcworkspace/twine-persist';
+import { Router } from '@angular/router';
+import { CosttypesFacade } from '@hcworkspace/twine-persist';
+import { LocalizationManager } from '../../common/localization/LocalizationManager';
+import { MoreKeys } from '../../common/MoreMenuComponent';
+import { Guid } from 'guid-typescript';
+
+export const costTypeConsts = {
+  maxLengths: {
+    costtypename: 30
+  },
+
+  minLengths: {
+    costtypename: 3
+  }
+};
+
+export class CostType {
+  constructor(_id: number, _name: string) {
+    this.id = _id;
+    this.name = _name;
+  }
+
+  id?: number;
+  name?: string;
+}
+
+@Component({
+  selector: 'hcworkspace-costtype-row',
+  templateUrl: './costtype-row.component.html',
+  styleUrls: ['./costtype-row.component.scss']
+})
+export class CosttypeRowComponent implements OnInit {
+  @Input() costtype: CostTypeDto;
+  @Input() allCostTypes: CostTypeDto[];
+
+  @Output() onNewRow = new EventEmitter<any>();
+  @Output() onUpdatedRow = new EventEmitter<any>();
+  @Output() onMoreMenu = new EventEmitter<string>();
+  @Input() moreMenuItems: DropdownItem[];
+
+  public consts = costTypeConsts;
+  moreItems: DropdownItem[] = [];
+  costTypes: any[] = [];
+  public name: TextInputLogic;
+  costTypesDto: CostTypeDto[];
+
+  constructor(private costTypesFacade: CosttypesFacade) {
+    this.name = new TextInputLogic();
+    this.name.validateKey = () => this.validateNameKey();
+    this.name.validateBlur = () => this.validateNameBlur();
+    this.costTypesFacade.allCosttypes$.subscribe(results => {
+      this.costTypesDto = <CostTypeDto[]>results;
+    });
+    this.costTypes.push(new CostType(1, 'Labor'));
+    this.costTypes.push(new CostType(2, 'Equipment'));
+    this.costTypes.push(new CostType(3, 'Material'));
+    this.costTypes.push(new CostType(4, 'Subcontractor'));
+    this.costTypes.push(new CostType(5, 'Other'));
+  }
+
+  ngOnInit() {
+    
+    if (!this.costtype)
+      this.costtype = new CostTypeDto();
+    this.name.setInitialValue(this.costtype.name);
+
+    var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
+    moreMenuItems.key = MoreKeys.Delete;
+    this.moreItems.push(moreMenuItems);
+
+    let moreMenuClicked = new DropdownItem(LocalizationManager.getElementText('Duplicate'));
+    moreMenuClicked.key = MoreKeys.Duplicate;
+    this.moreItems.push(moreMenuClicked);
+  }
+
+  applyNameChanges() {
+
+    if (this.name.hasError) {
+      return;
+    }
+
+    if (this.name.value == undefined) return;
+
+    if (this.name.value != undefined) {
+      const trim = this.name.value.trim();
+      if (trim.length == 0) return;
+    }
+
+    if (this.isNewRow) {
+      this.costtype.id = Guid.create().toString();
+      this.costtype.datemodified = new Date();
+      this.costtype.name = this.name.value;
+      this.costTypesFacade.createCostType(this.costtype);
+    } else {
+      const nameof = <T>(name: keyof T) => name;
+      this.applyChanges(this.name, nameof<CostTypeDto>('name'));
+    }
+  }
+
+  applyChanges(textLogic: TextInputLogic, costFieldName: string) {
+    if (this.isNewRow) {
+      return;
+    }
+
+    if (textLogic.value == undefined) {
+      return;
+    }
+
+    const costField = this.costtype[costFieldName];
+    const trim = textLogic.value.trim();
+    if (costField == undefined && trim == '') return;
+
+    if (costField == trim) return;
+
+    // if the trim is diff from what the user entered, force the trim into the textInput
+    if (trim != textLogic.value) textLogic.setValueDirect(trim);
+
+    const values = new CostTypeDto();
+    values[costFieldName] = trim;
+    this.costtype[costFieldName] = trim;
+    this.costTypesFacade.editCostType(this.costtype.id, values);
+    this.onUpdatedRow.emit(this.costtype);
+  }
+
+  get moreMenuItemsToDisplay(): DropdownItem[] {
+    const available: DropdownItem[] = [];
+    const canDelete = !(this.costtype.pendingDelete || this.costtype.pendingDuplicate);
+    const canDuplicate = !(this.costtype.isNewCostCategory || this.costtype.pendingDelete || this.costtype.pendingDuplicate);
+
+    if (canDuplicate) {
+      const duplicateEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Duplicate);
+      available.push(duplicateEntry);
+  }
+
+    if (this.costTypesDto.length > 1) {
+      if (canDelete) {
+        const deleteEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
+        available.push(deleteEntry);
+      }
+    }
+    return available;
+  }
+
+  moreClicked(key: string) {
+    if (this.costtype.isNewCostCategory && key != MoreKeys.Delete)
+      return;
+
+    if (this.costtype.isLocked && key == MoreKeys.Delete)
+      return;
+    this.onMoreMenu.emit(key);
+  }
+
+  validateNameKey(): boolean {
+    if (this.name.dirty && this.name.value != undefined) {
+      if (this.name.value.length > this.consts.maxLengths.costtypename) {
+        this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+        this.name.errorArgs = { maxLength: this.consts.maxLengths.costtypename };
+        return false;
+      }
+    }
+
+    if (this.name.value == undefined || this.name.value.trim() == '') {
+      this.name.errorCode = 'FieldDataError_FieldIsRequired';
+      return false;
+    }
+
+    const res = this.name.value.isAlphaNumericSpecials();
+    if (!res) {
+      this.name.errorCode = 'FieldDataError_FieldMustBeSpecial';
+      return false;
+    }
+
+    this.name.errorCode = '';
+    return true;
+  }
+
+  validateNameBlur(): boolean {
+    if (this.name.value == undefined || this.name.value.trim().length == 0) {
+      this.name.errorCode = 'FieldDataError_FieldIsRequired';
+      return false;
+    }
+
+    if (this.name.dirty && this.name.value != undefined) {
+      let trim = this.name.value.trim();
+      if (this.name.value != trim) this.name.value = trim;
+
+      // better to check min length on Blur rather than Key
+      if (this.name.value.length < this.consts.minLengths.costtypename) {
+        this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+        this.name.errorArgs = { minLength: this.consts.minLengths.costtypename };
+        return false;
+      }
+
+      if (this.name.dirty && this.name.value != undefined) {
+        let idInUse = this.costTypesDto.any(i => i.id === this.costtype.id )
+        if(!idInUse){
+        let nameInUse = this.costTypesDto.any(p => p.name.toLowerCase() === this.name.value.toLowerCase());
+        this.name.errorCode = nameInUse ? 'FieldDataError_CostTypeAlreadyExists' : '';
+        }
+        if (this.name.hasError)
+          return false;
+      }
+    }
+    this.name.errorCode = '';
+    return true;
+  }
+  get nomenclatureAssetTypeCostCategory(): string {
+    return 'CostCategory';
+  }
+
+  get isNewRow(): boolean {
+    return this.costtype.isNewCostCategory;
+  }
+
+  get getColor() {
+    if (this.isNewRow) {
+      return 'rgb(207, 225, 238)';
+    } else {
+      return "";
+    }
+  }
+
+  get borderBottom() {
+    if (this.isNewRow) {
+      return 'none';
+    } else {
+      return null;
+    }
+  }
+}

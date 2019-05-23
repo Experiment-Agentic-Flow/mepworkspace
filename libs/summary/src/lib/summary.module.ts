@@ -14,7 +14,7 @@ import { SummaryConfig } from './config/summary.config';
 import {
   DxDataGridModule, DxCheckBoxModule,
   DxPopupModule, DxButtonModule,
-  DxValidatorModule, DxValidationGroupModule, DxNumberBoxModule
+  DxValidatorModule, DxValidationGroupModule, DxNumberBoxModule, DxDropDownBoxModule, DxListModule
 } from 'devextreme-angular';
 import { QuotedItemsComponent } from './components/quoted-items/quoted-items.component';
 import { SummaryService } from './services/summary.service';
@@ -24,6 +24,7 @@ import { SummaryResolverService } from './services/summary-resolver.service';
 import { ApplyDiscountComponent } from './components/apply-discount/apply-discount.component';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { ShareModule } from '@hcworkspace/share';
+import { PricedItemsOrderService } from './services/priced-items-order.service';
 import { MissingInformationWarningBoxComponent } from './components/priced-items/missing-information-warning-box/missing-information-warning-box.component';
 
 export const summaryRoutes: Route[] =
@@ -52,6 +53,8 @@ export const summaryRoutes: Route[] =
     DxButtonModule,
     DxValidatorModule,
     DxValidationGroupModule,
+    DxDropDownBoxModule,
+    DxListModule,
     StoreModule.forFeature(SUMMARY_FEATURE_KEY, summaryReducer, { initialState: summaryInitialState }),
     EffectsModule.forFeature([SummaryEffects])
 
@@ -62,7 +65,7 @@ export const summaryRoutes: Route[] =
   exports: [
     SummaryComponent, PricedItemsComponent, QuotedItemsComponent, SummaryNavigationComponent, ItemsFromTakeoffComponent, ApplyDiscountComponent
   ],
-  providers: [SummaryFacade, SummaryService, SummaryResolverService]
+  providers: [SummaryFacade, SummaryService, SummaryResolverService, PricedItemsOrderService]
 })
 export class SummaryModule {
   static forRoot(config: SummaryConfig): ModuleWithProviders {

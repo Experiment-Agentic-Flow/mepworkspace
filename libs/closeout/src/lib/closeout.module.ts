@@ -1,18 +1,13 @@
-
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CloseoutComponent } from './containers/closeout/closeout.component';
 import { LaborComponent } from './components/labor/labor.component';
-import { CorrectionFactoringComponent } from './components/labor/correction-factoring/correction-factoring.component';
-import { PerformanceFactoringComponent } from './components/labor/performance-factoring/performance-factoring.component';
-import { LaborRatesComponent } from './components/labor/labor-rates/labor-rates.component';
-import { IncidentalLaborComponent } from './components/labor/incidental-labor/incidental-labor.component';
-import { Route } from '@angular/router';
+import { Route, RouterModule  } from '@angular/router';
 import { AuthguardService } from '@hcworkspace/authenticate';
 import { StoreModule } from '@ngrx/store';
 import { closeoutReducer, initialCloseoutState, CloseoutEffects, PersistModule, CLOSEOUT_FEATURE_KEY } from '@hcworkspace/persist';
 import { EffectsModule } from '@ngrx/effects';
-import { DxDataGridModule, DxButtonModule, DxNumberBoxModule, DxPopupModule, DxListModule, DxTextBoxModule } from 'devextreme-angular';
+import { DxDataGridModule, DxButtonModule, DxNumberBoxModule, DxPopupModule, DxListModule, DxTextBoxModule, DxFormModule, DxSelectBoxModule } from 'devextreme-angular';
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule,ReactiveFormsModule } from '@angular/forms';
@@ -21,7 +16,7 @@ import { EquipmenttabComponent} from './components/equipmenttab/equipmenttab.com
 import { CrewrateComponent } from './components/crewrate/crewrate.component';
 import { IndirectlaborComponent } from './components/indirectlabor/indirectlabor.component';
 import { BlendedrateComponent } from './components/blendedrate/blendedrate.component'
-import { TwoDigitDecimaNumberDirective } from './directives/two-digit-decimal-number.directive';
+//import { TwoDigitDecimaNumberDirective } from './directives/two-digit-decimal-number.directive';
 import { SwitchRateComponent } from './components/switch-rate/switch-rate.component';
 import { SubgroupComponent } from './components/subgroup/subgroup.component';
 import { SubquotelistComponent } from './components/subquotelist/subquotelist.component';
@@ -41,6 +36,13 @@ import { FinalsubcontractorComponent } from './components/finalsubcontractor/fin
 import { FinallabordetailComponent } from './components/finallabordetail/finallabordetail.component';
 import { FinalmaterialdetailComponent } from './components/finalmaterialdetail/finalmaterialdetail.component';
 import { FinalmasterComponent } from './components/finalmaster/finalmaster.component';
+import { BreakmasterComponent } from './components/breakmaster/breakmaster.component';
+import { BreakpanelComponent } from './components/breakpanel/breakpanel.component';
+import { BreakglobalComponent } from './components/breakglobal/breakglobal.component';
+import { BreakremoveComponent } from './components/breakremove/breakremove.component';
+import { BreaksystemComponent } from './components/breaksystem/breaksystem.component';
+import { BreakdrawingComponent } from './components/breakdrawing/breakdrawing.component';
+ 
 
 export const closeoutRoutes: Route[] = [
   {path: '', component: CloseoutComponent, canActivate: [AuthguardService]}
@@ -55,6 +57,8 @@ export const closeoutRoutes: Route[] = [
     DxPopupModule,
     DxListModule,
     DxTextBoxModule,
+    DxSelectBoxModule,
+    DxFormModule,
     PersistModule,
     StoreModule.forFeature(CLOSEOUT_FEATURE_KEY, closeoutReducer, { initialState: initialCloseoutState }),
     EffectsModule.forFeature([CloseoutEffects]),
@@ -62,21 +66,18 @@ export const closeoutRoutes: Route[] = [
     NgSelectModule,
     FormsModule,
     ReactiveFormsModule,
-    ShareModule
+    ShareModule,
+    RouterModule
   ],
   declarations: [
     CloseoutComponent,
     LaborComponent,
-    CorrectionFactoringComponent,
-    PerformanceFactoringComponent,
-    LaborRatesComponent,
-    IncidentalLaborComponent,
     EquipmenttabComponent,
     GetabComponent,
     CrewrateComponent,
     IndirectlaborComponent,
     BlendedrateComponent,
-    TwoDigitDecimaNumberDirective,
+   // TwoDigitDecimaNumberDirective,
     SwitchRateComponent,
     SubgrouplistComponent,
     SubgroupComponent,
@@ -94,7 +95,13 @@ export const closeoutRoutes: Route[] = [
     FinalsubcontractorComponent,
     FinallabordetailComponent,
     FinalmaterialdetailComponent,
-    FinalmasterComponent
+    FinalmasterComponent,
+    BreakmasterComponent,
+    BreakpanelComponent,
+    BreakglobalComponent,
+    BreakremoveComponent,
+    BreaksystemComponent,
+    BreakdrawingComponent
 
   ]  
 })

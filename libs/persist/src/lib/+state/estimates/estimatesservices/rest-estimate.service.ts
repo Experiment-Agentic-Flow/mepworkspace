@@ -5,7 +5,7 @@ import { catchError, map } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
 import { PersistConfig } from '../../../config/models/PersistConfig';
-import { Estimate } from '../estimates/estimates.reducer';
+import { Estimate, DuplicateEstimateViewModel } from '../estimates/estimates.reducer';
 import { LogsFacade } from '@hcworkspace/logger';
 
 @Injectable({
@@ -53,6 +53,12 @@ export class RestEstimateService {
          catchError(this.handleError('saveEstimates', estimates)
         ));
   }
+
+  duplicateEstimate(estimate: DuplicateEstimateViewModel) : Observable<Estimate> {
+    return this.httpClient.post<Estimate>(this.env.estimateURI + '/estimate/duplicate', estimate);
+    // don't catch the error let effects handle it
+  }
+
 
   /**
  * Handle Http operation that failed.

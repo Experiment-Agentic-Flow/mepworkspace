@@ -4,7 +4,7 @@ import { forkJoin, Observable } from "rxjs"
 import { UserServiceClient } from "../common/serviceClients/UserServiceClient";
 import { UserDto } from "../common/dto/User";
 import { LicenseServiceClient } from "./serviceClients/LicenseServiceClient";
-import { LocalizationManager } from "../common/localization/LocalizationManager";
+import { LocalizationManager } from "../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager";
 import { Role } from "./Role";
 import { RoleDto } from "../common/dto/Role";
 import { User } from "./User";
@@ -18,7 +18,7 @@ import { WaitingTextLogic } from "../common/components/WaitingTextLogic";
 import { DivisionServiceClient } from "../common/serviceClients/DivisionServiceClient";
 import { RoleServiceClient } from "../common/serviceClients/RoleServiceClient";
 import "../common/extensions/ObjectExtensions";
-import { DateTimeFormats } from "../common/localization/DateTimeFormats";
+import { DateTimeFormats } from "../../../../libs/twine-libraries/src/lib/common/localization/DateTimeFormats";
 import { SortingColumnHeadersLogic } from "../common/components/SortingColumnHeaderComponent";
 // Users component
 @Component({

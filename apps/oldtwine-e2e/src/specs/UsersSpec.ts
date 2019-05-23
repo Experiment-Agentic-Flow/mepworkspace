@@ -3,7 +3,6 @@ import { AdminDashboard } from '../pageObjects/adminDashboardPage'
 import { DashboardPage } from '../pageObjects/dashboardPage'
 import { LoginPage } from '../pageObjects/loginPage'
 import { UsersPage } from '../pageObjects/usersPage'
-// import { CompanySettings } from '../pageObjects/CompanySettingsPage'
 import { protractor } from 'protractor/built/ptor';
 import { RolesPermissions } from '../pageObjects/rolesPermissionsPage';
 import { Common } from '../utils/common.util';
@@ -17,7 +16,6 @@ const params = browser.params;
 const dashboardPage = new DashboardPage();
 const adminDashboard = new AdminDashboard();
 const usersPage = new UsersPage();
-// const companySettings = new CompanySettings();
 const common = new Common();
 const browserWaitHelper = new BrowserWaitHelper();
 const navigationHelper = new NavigationHelper();
@@ -147,13 +145,9 @@ describe("Verify Users page", () => {
     })
 
     it("Verify that the admin is able to assign the newly added role to a user", () => {
+        navigationHelper.navigateToRolesAndPermissionsPage();
+        rolesPermissions.addNewRole();
         usersPage.selectNewlyAddedRole();
-    })
-
-    it("Verify that the selected new role is populated in the assigned role combo box", () => {
-        usersPage.assignedRoleComboBox1.getText().then((text) => {
-            expect(text).toBe(MyGlobals.newlyAddedRole);
-        })
     })
 
     it("Make sure that the lengthy role name gets truncated with ellipsis in the assigned role combo box", () => {
@@ -242,7 +236,6 @@ describe("Verify Users page", () => {
 
     it("Verify that the admin is able to assign the newly added division to a user", () => {
         navigationHelper.navigateToCompanySettingsPage();
-        companyDivisions.clickOnAddButton();
         companyDivisions.addNewDivision();
         usersPage.selectNewlyAddedDivision();
     })

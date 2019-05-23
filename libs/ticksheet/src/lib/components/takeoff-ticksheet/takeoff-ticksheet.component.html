@@ -2,18 +2,18 @@
   <div class="container h-100" style="max-width: 100%;">
     <!-- Edit Mode active-->
     <div class="row align-items-start" *ngIf="isEditing">
-      <div class="col-2 text-left py-2">
-        <button class="btn fab-dark-grey btn-circle btn-lg shadow" id="btnSaveData"
-          (click)="$event.stopPropagation; saveData()">
-          <i class="fas fa-check"></i>
+      <div class="col-12 text-left py-2">
+        <button class="btn btn-lg shadow" id="btnSaveData"
+          (click)="$event.stopPropagation; endRun()">
+          End Takeoff
         </button>
       </div>
-      <div class="col-5 px-0 py-3 text-center" style="border-right: 1px solid #e2e2e7" (click)="setDrawMode(true)">
+      <!-- <div class="col-5 px-0 py-3 text-center" style="border-right: 1px solid #e2e2e7" (click)="setDrawMode(true)">
         <label class="cursor-pointer" [ngClass]="{'font-weight-bold': drawMode}">Drawing mode</label>
       </div>
       <div class="col-5 px-0 py-3 text-center cursor-pointer" (click)="setDrawMode(false)">
         <label class="cursor-pointer" [ngClass]="{'font-weight-bold': !drawMode}">Manual entry</label>
-      </div>
+      </div> -->
     </div>
 
 
@@ -24,7 +24,7 @@
           <dx-data-grid #ticksheetGridView [dataSource]="activeAuditTrail" keyExpr="id" [columnAutoWidth]="true" [showBorders] = true
             [hoverStateEnabled]="true" (onCellPrepared)="onCellPrepared($event)" (onRowInserted)="onRowUpdating($event)"
             (onRowUpdating)="onRowUpdating($event)" (onInitNewRow)="onInitNewRow($event)"
-            (onEditingStart)="onEditingStart($event)" [allowColumnResizing]="false" 
+            (onEditingStart)="onEditingStart($event)" [allowColumnResizing]="false"
             (onRowPrepared)="onRowPrepared($event)" (onRowPrepared)="rowPreparedHandler($event)"
             (onRowClick)="rowClicked($event)" (onToolbarPreparing)="onToolbarPreparing($event)">
             <dxo-search-panel [visible]=!isEditing [width]="150" placeholder="Search..." >
@@ -46,14 +46,16 @@
             <dxi-column dataField="type" [visible]=false></dxi-column>
             <dxi-column dataField="customItem" [visible]=false></dxi-column>
             <dxi-column dataField="jobItem" [visible]=false></dxi-column>
+            <dxi-column dataField="picklistId" [visible]=false></dxi-column>
 
-            <dxi-column dataField="picklistId" caption="Picklist" [setCellValue]="setMaterialValue"
+            <!-- flatId is the concatenation of system id and picklist; the unique identifer into the select box-->
+            <dxi-column dataField="flatId" caption="Picklist" [setCellValue]="setMaterialValue"
               cellTemplate="systemsTemplate" editCellTemplate="systemsEditTemplate" [cssClass]="'editable-cell'">
               <dxi-validation-rule type="required"></dxi-validation-rule>
               <div style="padding-left: 8px;" *dxTemplate="let sys of 'systemsTemplate'">
 
                 <i [ngStyle]="{'color':  sys.data.systemColor}" class="fas fa-circle"></i> &nbsp;&nbsp; <div
-                  style="display:inline-block" (click)="onPicklistClicked(sys.data)"
+                  style="display:inline-block"
                   title="{{sys.data.picklistName +'-'+ sys.data.systemName}}">{{sys.data.picklistName}}</div>
 
               </div>
@@ -61,10 +63,10 @@
               <div *dxTemplate="let sys of 'systemsEditTemplate'">
 
                 <dx-select-box #groupedSystemsSelectBox id="groupedSystemsSelectBox" [width]="250"
-                  [dataSource]="groupedSystems" [value]="sys.data.picklistId" valueExpr="picklistId" [grouped]="true"
+                  [dataSource]="groupedSystems" [value]="sys.data.flatId" valueExpr="id" [grouped]="true"
                   displayExpr="name" [readOnly]="sys.data.quantity >0" groupTemplate="group" itemTemplate="item"
                   fieldTemplate="field" (onContentReady)="onSysSelContentReady($event, sys)"
-                  (onValueChanged)="systemChanged($event, sys, sys.setValue)"> 
+                  (onValueChanged)="systemChanged($event, sys, sys.setValue)">
 >
                   <!--sys.setValue sets the materialId column value!!-->
 
@@ -87,12 +89,12 @@
                   </div>
                   <!-- individual list item-->
                   <div style="padding-left: 15px;" *dxTemplate="let data of 'item'">
-                    <div title="{{data.picklistName +'-'+ data.systemName}}" style="display:inline-block"
-                      (click)="onPicklistClicked(data)">{{data.picklistName}}</div>
+                    <div title="{{data.picklistName +'-'+ data.systemName}}" style="display:inline-block"> {{data.picklistName}}</div>
                   </div>
                 </dx-select-box>
               </div>
             </dxi-column>
+
             <dxi-column dataField="itemId" caption="Item Description" [setCellValue]="setItemValue"
               cellTemplate="fooTemplate" editCellTemplate="fooEditTemplate" [cssClass]="'editable-cell'">
               <!-- <dxi-validation-rule type="required"></dxi-validation-rule> -->
@@ -186,12 +188,12 @@
             </dxi-column>
 
             <dxi-column dataField="unitPrice" [visible]=!enableOST cellTemplate="defaultCell" [allowEditing]="false"
-              headerCellTemplate="unitPriceHeader" [cssClass]="'editable-cell'">
+              headerCellTemplate="unitPriceHeader">
               <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
             </dxi-column>
 
-            <dxi-column dataField="unitLabor" [visible]=!enableOST cellTemplate="defaultCell"
-              headerCellTemplate="unitLaborHeader" editCellTemplate="unitLaborEditTemplate" [cssClass]="'editable-cell'">
+            <dxi-column dataField="unitLabor" [visible]=!enableOST cellTemplate="defaultCell" [allowEditing]="false"
+              headerCellTemplate="unitLaborHeader">
               <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
             </dxi-column>
 
@@ -200,8 +202,8 @@
               <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
             </dxi-column>
 
-            <dxi-column dataField="laborTotal" [visible]=!enableOST cellTemplate="defaultCell"
-              headerCellTemplate="laborTotalHeader" [cssClass]="'editable-cell'">
+            <dxi-column dataField="laborTotal" [visible]=!enableOST cellTemplate="defaultCell" [allowEditing]="false"
+              headerCellTemplate="laborTotalHeader">
               <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
             </dxi-column>
 
@@ -248,9 +250,9 @@
             <div *dxTemplate="let data of 'ticksheetHeaderAddButton'">
               <div *ngIf="!isEditing">
                 <div [ngClass]="{'py-2' : enableOST}">
-                  <button class="btn btn-warning btn-circle btn-lg shadow" id="btnAddItem"
+                  <button class="btn btn-warning btn-lg shadow" id="btnAddItem"
                     (click)="$event.stopPropagation; addItem($event)">
-                    <i class="fas fa-plus"></i>
+                    Start Takeoff
                   </button>
                 </div>
               </div>

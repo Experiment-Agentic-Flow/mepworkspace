@@ -4,21 +4,24 @@
       <div class="row">
         <div class="col py-2">
           <div class="text-center border-bottom">
-            <button (click)="showPanel('labor')" id="btnShowLaborPanel" [ngClass]="{'active': showLabor}" class="btn btn-link midwidth">
+            <button (click)="showPanel('labor')" id="btnShowLaborPanel" [ngClass]="{'active': showLabor}"
+              class="btn btn-link midwidth">
               Labor
             </button>
             <button (click)="showPanel('equipment')" id="btnShowEquipmentPanel" [ngClass]="{'active': showEquipment}"
               class="btn btn-link midwidth">
               Rental Equipment
             </button>
-            <button (click)="showPanel('ge')" id="btnShowGEPanel" [ngClass]="{'active': showGE}" class="btn btn-link midwidth">
+            <button (click)="showPanel('ge')" id="btnShowGEPanel" [ngClass]="{'active': showGE}"
+              class="btn btn-link midwidth">
               General Expenses
             </button>
-            <button (click)="showPanel('subContractors')" id="btnShowSubContractPanel" [ngClass]="{'active': showSubContractors}"
-              class="btn btn-link midwidth">
+            <button (click)="showPanel('subContractors')" id="btnShowSubContractPanel"
+              [ngClass]="{'active': showSubContractors}" class="btn btn-link midwidth">
               Sub-contractors
             </button>
-            <button (click)="showPanel('final')" id="btnShowFinalPanel" [ngClass]="{'active': showFinal}" class="btn btn-link midwidth">
+            <button (click)="showPanel('final')" id="btnShowFinalPanel" [ngClass]="{'active': showFinal}"
+              class="btn btn-link midwidth">
               Final Pricing
             </button>
           </div>
@@ -28,27 +31,23 @@
       <div *ngIf="showLabor" class="row">
         <div class="col py-2"></div>
         <div class="col-6 py-2">
-          <mep-labor [currencyCode]="currencyCode" (updateFooterNav)="onUpdateFooterNav($event)" (saveLabor)="onSaveLabor($event)"></mep-labor>
+          <mep-labor [currencyCode]="currencyCode" (updateFooterNav)="onUpdateFooterNav($event)"
+            (saveLabor)="onSaveLabor($event)"></mep-labor>
         </div>
         <div class="col py-2"></div>
       </div>
 
       <div *ngIf="showEquipment" class="row" class="text-center">
-
-            <mep-equipmenttab [currencyCode]="currencyCode"
-            (saveEquipment)="onSaveEquipment($event)"></mep-equipmenttab>
-
+        <mep-equipmenttab [currencyCode]="currencyCode" (saveEquipment)="onSaveEquipment($event)"></mep-equipmenttab>
       </div>
 
       <div *ngIf="showGE" class="row" class="text-center">
-
-          <mep-getab [currencyCode]="currencyCode" (saveGeneralExpense)="onSaveGeneralExpense($event)">
-          </mep-getab>
-
+        <mep-getab [currencyCode]="currencyCode" (saveGeneralExpense)="onSaveGeneralExpense($event)">
+        </mep-getab>
       </div>
 
       <div *ngIf="showSubContractors" class="row">
-          <div class="col-md-2 col-sm-1 py-2"></div>
+        <div class="col-md-2 col-sm-1 py-2"></div>
         <div class="col-md-8 col-sm-10 py-2">
           <mep-subgrouplist [subContractorGroups]="subAsync | async" [currencyCode]="currencyCode"></mep-subgrouplist>
         </div>
@@ -56,24 +55,34 @@
       </div>
 
       <div *ngIf="showFinal" class="row">
-        <div class="col-md-2 col-sm-1 py-2"></div>
-        <div class="col-md-8 col-sm-10 py-2">
+        <div class="col-1 py-2"></div>
+        <div class="col-10 py-2">
           <mep-finalmaster></mep-finalmaster>
         </div>
-        <div class="col-md-2 col-sm-1 py-2"></div>
+        <div class="col-1 py-2"></div>
       </div>
 
     </div>
   </div>
 
-  <div class="row" id="closeoutSummaryPanel">
+
+
+
+
+
+
+
+
+
+
+
+  <!-- <div class="row" id="closeoutSummaryPanel">
     <div class="col-sm-3"></div>
     <div class="col-sm-2">
       <button (click)="showPreviousPanel()" class="btn midwidth" id="btnPrevious">
         <h4>
           < Back </h4> </button>
     </div>
-    <!-- <div *ngIf="selectedPanel===final">  -->
     <div class="col-md-1 text-right">
       <div *ngIf="selectedPanel==='final'">
             <h5> Total Markup</h5>
@@ -99,6 +108,89 @@
       </button>
     </div>
     <div class="col-sm-4"></div>
-  </div>
+  </div> -->
 
 </div>
+
+
+<div class="footer">
+
+  <div class="pricing-button">
+    <div class="footer-totals">
+<div class="footer-title"> Final Total Markups and Taxes</div>
+        <div class="total-holder">
+            <div class="total-title">
+             Tax
+            </div>
+            <div>
+                <dx-number-box id="burden"  format="#0.##%" [value]="0"
+                  type="fixedPoint" [step]="0"  
+                  dataType="number" precision="0">
+                </dx-number-box>
+            </div>
+          </div>
+
+          <div class="total-holder">
+              <div class="total-title">
+              Overhead
+              </div>
+              <div>
+                  <dx-number-box id="burden"  format="#0.##%" [value]="0"
+                  type="fixedPoint" [step]="0"  
+                  dataType="number" precision="0">
+                </dx-number-box>
+              </div>
+            </div>
+
+        <div class="total-holder">
+            <div class="total-title">
+             Markup
+            </div>
+            <div>
+                <dx-number-box id="burden" format="#0.##%" [value]="0"
+                type="fixedPoint" [step]="0"  
+                dataType="number" precision="0">
+              </dx-number-box>
+            </div>
+          </div>
+      <div class="total-holder">
+        <div class="total-title">
+          Total Markup
+        </div>
+        <div class="total-value">
+          $ pending
+        </div>
+      </div>
+
+
+      <div class="total-holder">
+        <div class="total-title">
+          Total Labor Hours
+        </div>
+        <div class="total-value">
+          12 <span class="value-units">hrs</span>
+        </div>
+      </div>
+
+      <div class="total-holder">
+        <div class="total-title">
+          Project Total
+        </div>
+        <div class="total-value">
+          $ pending
+        </div>
+      </div>
+
+    </div>
+
+    <div *ngIf="nextButtonVisible">
+        <button (click)="showNextPanel()" class="btn btn-primary btn-lg btn-block" id="btnNext">
+          {{nextButtonText}}
+        </button>
+      </div>
+      <div *ngIf="!nextButtonVisible">
+        <a class="btn btn-primary btn-lg btn-block" id="closeoutNavEstimates" data-test="button-next" [routerLink]="['../estimates']"> {{nextButtonText}}</a>
+      </div>
+  </div>
+</div>
+ 

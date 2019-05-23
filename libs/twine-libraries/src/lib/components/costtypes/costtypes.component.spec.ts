@@ -1,0 +1,110 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { CosttypeTableComponent } from './costtypes.component';
+import { CosttypeRowComponent } from '../costtype-row/costtype-row.component';
+import { IconButtonComponent } from '../../common/buttons/IconButtonComponent';
+import { PrimaryButtonComponent } from '../../common/buttons/PrimaryButtonComponent';
+import { ComboTitleComponent } from '../../common/combotitle/combo-title.component';
+import { MatIconModule } from '@angular/material';
+import { RouterTestingModule } from '@angular/router/testing';
+import { FormsModule } from '@angular/forms';
+import { HttpClientModule } from '@angular/common/http';
+import { StoreModule } from '@ngrx/store';
+import { TestHelper } from '../../../test/TestHelper';
+import { TextInputLogic } from '../../common/textinput/TextInputLogic';
+import { TextInputComponent } from '../../common/textinput/TextInputComponent';
+import { MoreMenuComponent } from '../../common/MoreMenuComponent';
+import { InputLabelComponent } from '../../common/inputlabel/InputLabelComponent';
+import { TextInputErrorComponent } from '../../common/textinput/TextInputErrorComponent';
+import { ErrorMessagesComponent } from '../../common/errormessages/ErrorMessagesComponent';
+import { Store } from '@ngrx/store';
+import { of } from 'rxjs';
+import { CosttypesFacade, CostTypeDto } from '@hcworkspace/twine-persist';
+import { ComboBoxComponent } from '../../common/combobox/ComboBoxComponent';
+
+describe('CosttypeTableComponent', () => {
+  let component: CosttypeTableComponent;
+  let fixture: ComponentFixture<CosttypeTableComponent>;
+
+  beforeEach(async(() => {
+    const costtypeFacadeStub = <any>{
+      get allCosttypes$() {
+        return of([]);
+      },
+      loadAllCostTypes() {},
+      deleteCostType(costType: CostTypeDto){}
+    };
+    TestBed.configureTestingModule({
+      declarations: [
+        CosttypeTableComponent,
+        IconButtonComponent,
+        ComboBoxComponent,
+        PrimaryButtonComponent,
+        ComboTitleComponent,
+        CosttypeRowComponent,
+        TextInputComponent,
+        MoreMenuComponent,
+        InputLabelComponent,
+        TextInputErrorComponent,
+        ErrorMessagesComponent
+      ],
+      imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, StoreModule.forRoot({})],
+      providers: [{ provide: Store }, { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub }]
+    }).compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(CosttypeTableComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should display required UI items', () => {
+    // Parent div ids presence
+    const helper = new TestHelper(fixture.debugElement);
+    helper.mustHaveIds([
+      'libraries-title',
+      'div-costtype-table',
+      'cost-type-tables-title-bar',
+      'cost-type-setting-icon',
+      'costtype-add-button'
+    ]);
+    // Headers text contents
+    // Cost Category
+    const costCategoryEle = helper.getElementById('Cost-Category-label');
+    expect(costCategoryEle.textContent).toContain('Cost Category');
+
+    //Cost Type
+    const costTypeEle = helper.getElementById('Cost-Type-label');
+    expect(costTypeEle.textContent).toContain('Cost Type');
+
+    // Date Modified
+    const dateModifiedEle = helper.getElementById('Date-Modified-label');
+    expect(dateModifiedEle.textContent).toContain('Date Modified');
+  });
+
+  describe('onInit', () => {
+    it('should assign cost types observables.', () => {
+      const costTypesFacadeStub = TestBed.get(CosttypesFacade);
+      spyOnProperty(costTypesFacadeStub, 'allCosttypes$').and.returnValue(of([]));
+
+      const testFixture = TestBed.createComponent(CosttypeTableComponent);
+      const subject = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      expect(subject.costtypes$).toBeTruthy();
+    });
+  });
+
+  it('should call deleteCostType with the object in the facade that a cost type should be deleted', () =>{
+    const costtype = new CostTypeDto();
+    costtype.name = 'ABCD';
+    const costTypesFacadeStub = TestBed.get(CosttypesFacade);
+
+    spyOn(costTypesFacadeStub, 'deleteCostType').and.callFake((costType: CostTypeDto) => expect(costType === costtype));
+    component.deleteCostCategory(costtype);
+  });
+});
