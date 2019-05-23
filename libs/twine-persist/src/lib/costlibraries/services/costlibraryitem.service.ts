@@ -14,20 +14,7 @@ export class CostLibraryItemService extends CrudService {
   
   constructor(http: HttpClient, @Inject(TwinePersistConfigService) public env: TwinePersistConfig) {
     // It's defined in twineui\src\assets\environment.*.js, w/ real URI (like http://localhost:49792) or fake one (api/costlibraries).
+    // items is from the prefix of controller name, ItemsController
     super(env.costLibraryURI, "items", http);
-  }
-
-  // Library Item specific ops
-  createCostLibraryItem(costLibraryItem: ItemDto): Observable<ItemDto> {
-    return this.postRequest<ItemDto>("", costLibraryItem)
-      .pipe(tap(data => console.log('createCostLibraryItem: ' + JSON.stringify(data))));
-  }
-
-  deleteCostLibraryItem(id: string): Observable<boolean> {
-    return this.delete(id);
-  }
-
-  updateCostLibraryItem(values: {[key: string]: any}): Observable<ItemDto> {
-    return this.update<ItemDto>(values);
   }
 }
