@@ -18,7 +18,7 @@ import { ActivityFeedsByRange } from "./ActivityFeedsByRange"
 import { BehaviorSubject } from "rxjs";
 import { debug } from "util";
 //import { Estimate } from "app/estimating/spreadsheet/data/Estimate";
-import { DateTimeFormats } from "../../common/localization/DateTimeFormats"
+import { DateTimeFormats } from "../../../../../libs/twine-libraries/src/lib/common/localization/DateTimeFormats"
 import { NomenclatureManager, NomenclatureItems } from "../../common/localization/NomenclatureManager"
 import { ActivityFeedUtils } from "./ActivityFeedUtils"
 import { SortingColumnHeadersLogic } from "../../common/components/SortingColumnHeaderComponent";
