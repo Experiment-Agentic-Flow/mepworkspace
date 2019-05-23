@@ -4,32 +4,31 @@ import { RouterModule } from '@angular/router';
 
 import { TwineCommonModule } from "./common/twine-common.module";
 
-import { LibrariesComponent } from './containers/libraries.component';
-import { CostLibrariesComponent } from './components/costlibraries/costlibraries.component';
-import { CreateComponent } from './components/costlibraries/create/create.component';
-import { AuthguardService } from '@hcworkspace/authenticate';
-import { Route } from '@angular/router';
-import { MatIconModule } from '@angular/material';
-import { ChipComponent } from './components/costlibraries/chip/ChipComponent';
-import { ChipWbsBoxComponent } from './components/costlibraries/chip-wbsbox/ChipWbsBoxComponent';
-import { FormsModule } from '@angular/forms';
-import { TextInputErrorComponent } from './components/costlibraries/common/TextInputErrorComponent';
-import { TextInputComponent } from './components/costlibraries/common/TextInputComponent';
-import { InputLabelComponent } from './components/costlibraries/common/InputLabelComponent';
 import './components/extensions/ExtensionsModule';
-import { ErrorMessagesComponent } from './components/costlibraries/common/ErrorMessagesComponent';
+import { AuthguardService } from '@hcworkspace/authenticate';
+import { ChipComponent } from './components/costlibraries/chip/ChipComponent';
+import { ChipPanelComponent } from './components/costlibraries/chip-panel/chip-panel.component';
+import { ChipWbsBoxComponent } from './components/costlibraries/chip-wbsbox/ChipWbsBoxComponent';
+import { CostLibrariesComponent } from './components/costlibraries/costlibraries.component';
 import { CostLibraryComponent } from './containers/cost-library/cost-library.component';
-import { ItemsContainerComponent } from './components/costlibraries/ItemsContainer/ItemsContainerComponent';
-import { ItemRowContainerComponent } from './components/costlibraries/ItemRowContainer/ItemRowContainerComponent';
-import { SystemlevelTablesComponent } from './components/systemlevel-tables/systemlevel-tables.component';
-import { CosttypeTableComponent } from './components/costtypes/costtypes.component';
-import { ViewcostlibrariesComponent } from './components/costlibraries/viewcostlibraries/viewcostlibraries.component';
+import { CostLibrarySettingsComponent } from "./components/costlibraries/cost-library-settings/cost-library-settings.component";
 import { CosttypeRowComponent } from './components/costtype-row/costtype-row.component';
-import { ComboBoxComponent } from '../lib/common/ComboBoxComponent';
-import { WbsRowComponent } from './components/costlibraries/wbs-row/wbs-row';
+import { CosttypeTableComponent } from './components/costtypes/costtypes.component';
+import { CreateComponent } from './components/costlibraries/create/create.component';
 import { DragDropModule } from "@angular/cdk/drag-drop";
+import { FormsModule } from '@angular/forms';
+import { ItemFormCostRowComponent } from './components/costlibraries/item-form-cost-row/item-form-cost-row.component';
+import { ItemFormGrandRowComponent } from './components/costlibraries/item-form-grand-row/item-form-grand-row.component';
+import { ItemFormItemRowComponent } from './components/costlibraries/item-form-item-row/item-form-item-row.component';
+import { ItemRowContainerComponent } from './components/costlibraries/ItemRowContainer/ItemRowContainerComponent';
+import { ItemsContainerComponent } from './components/costlibraries/ItemsContainer/ItemsContainerComponent';
+import { LibrariesComponent } from './containers/libraries.component';
+import { MatIconModule } from '@angular/material';
+import { Route } from '@angular/router';
 import { ScrollDispatchModule } from "@angular/cdk/scrolling";
-import { ScrollingModule } from "@angular/cdk-experimental/scrolling";
+import { SystemlevelTablesComponent } from './components/systemlevel-tables/systemlevel-tables.component';
+import { ViewCostLibrariesComponent } from './components/costlibraries/viewcostlibraries/viewcostlibraries.component';
+import { WbsRowComponent } from './components/costlibraries/wbs-row/wbs-row';
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
@@ -46,31 +45,32 @@ export const librariesRoutes: Route[] = [
     FormsModule, 
     MatIconModule, 
     TwineCommonModule,
-    ScrollingModule,
     ScrollDispatchModule,
     DragDropModule,
   ],
   declarations: [
-    LibrariesComponent,
-    CostLibrariesComponent,
-    CreateComponent,
     ChipComponent,
+    ChipPanelComponent,
     ChipWbsBoxComponent,
-    TextInputComponent,
-    InputLabelComponent,
-    TextInputErrorComponent,
-    ErrorMessagesComponent,
+    CostLibrariesComponent,
     CostLibraryComponent,
-    ItemsContainerComponent,
-    ItemRowContainerComponent,
-    ViewcostlibrariesComponent,
-    SystemlevelTablesComponent,
-    CosttypeTableComponent,
+    CostLibrarySettingsComponent,
     CosttypeRowComponent,
-    ComboBoxComponent,
+    CosttypeTableComponent,
+    CreateComponent,
+    ItemFormCostRowComponent,
+    ItemFormGrandRowComponent,    
+    ItemFormItemRowComponent,    
+    ItemRowContainerComponent,
+    ItemsContainerComponent,
+    LibrariesComponent,
+    SystemlevelTablesComponent,
+    ViewCostLibrariesComponent,
     WbsRowComponent
   ],
-  providers: [CreateComponent]
+  providers: [
+    CreateComponent
+  ]
 })
 
 export class TwineLibrariesModule {
