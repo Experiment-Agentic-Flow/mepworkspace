@@ -3,6 +3,7 @@ import { Component, Input } from "@angular/core";
 
 @Component({ selector: 'dx-popup', template: '' })
 export class DxPopupTestDoubleComponent {
+  @Input() title: any;
   @Input() width;
   @Input() height;
   @Input() showTitle;
