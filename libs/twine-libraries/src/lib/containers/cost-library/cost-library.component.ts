@@ -161,7 +161,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   public addItem() {
       const item = new ItemDto();
       item.libraryId = this.library.id;
-      item.id = undefined;
+      item.id = `Test Item Id ${Math.random()}`;
       item.description = `Test Item ${Math.random()}`;  // TODO: I18N
       item.takeoffUnit = "each";
       item.code = "";
@@ -174,7 +174,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.mapItemDtoToVM(item, itemVM);
       this.library.items.push(itemVM);
       this.itemsContainerComponent.addItemRow(itemVM);  
-/*
+
       // pretty sure we don't add the item to the db yet, must wait for the user to enter a unique code
 
       //this.costLibraryItemsFacade.createCostLibraryItem(item);
@@ -182,16 +182,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       //let dto = new ItemDto();
       //this.mapItemVMToDto(dto, item);
       this.costLibraryItemService.createCostLibraryItem(item).subscribe(data => {
-        const itemVM = new ItemVM();
-        this.mapItemDtoToVM(item, itemVM);
-        this.library.items.push(itemVM);
-        this.itemsContainerComponent.addItemRow(itemVM);  
 
         console.log ("success saving change");
       }, error => {
           console.log ("error saving change");
       });
-*/
+
     }
 
   mapItemVMToDto(dto: ItemDto, vm: ItemVM) {

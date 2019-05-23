@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, OnInit, AfterViewChecked, ChangeDetectorRef } from "@angular/core"
+import { Component, Input, ViewChild, OnInit, OnChanges, AfterViewChecked, ChangeDetectorRef } from "@angular/core"
 import { Guid } from 'guid-typescript';
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { CostTypeVM } from "apps/twineui/src/app/viewModel/costtype";
@@ -11,6 +11,7 @@ import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 import { ItemRow, GrandCostItem } from "../ItemRowContainer/item-row";
 import { ItemFormItemRowComponent } from "../item-form-item-row/item-form-item-row.component"
 import { CdkVirtualForOf } from "@angular/cdk/scrolling";
+import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
 
 @Component({
     selector: "items-container",
@@ -20,7 +21,7 @@ import { CdkVirtualForOf } from "@angular/cdk/scrolling";
     ]
 })
 
-export class ItemsContainerComponent implements OnInit, AfterViewChecked {
+export class ItemsContainerComponent implements OnInit, OnChanges, AfterViewChecked {
     
     @Input() library: LibraryDataVM;
     public itemRows: ItemRow[] = [];
@@ -51,12 +52,16 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
 
   private nameof = <T>(name: keyof T) => name;
   
-    constructor(private changeDetectionRef: ChangeDetectorRef) {
+    constructor(private changeDetectionRef: ChangeDetectorRef,
+        private costLibraryItemService: CostLibraryItemService) {
         }
 
-
   ngOnInit() {
-    const jobCostCategoryWbsType = this.library.wbsTypes.firstOrDefault(wt => wt.isJobCostCategory);
+  
+  }
+
+  ngOnChanges() {
+    const jobCostCategoryWbsType = this.library.wbsTypes ? this.library.wbsTypes.firstOrDefault(wt => wt.isJobCostCategory) : undefined;
     
     if (jobCostCategoryWbsType)
         this.jobCostCategoryWbsItems = jobCostCategoryWbsType.wbses || [];
@@ -124,12 +129,15 @@ get itemsHeight(): string {
 
     buildItemRows() {
         this.itemRows.clear();
-        this.library.items.forEach( item => {
-            const itemRow = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
-            
-            this.itemRows.push(itemRow);
-        });
+        if (this.library.items) {
+            this.library.items.forEach( item => {
+                const itemRow = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
+                
+                this.itemRows.push(itemRow);
+            });
+        }
     }
+
 
     public setFocusOnId(id: string) {
         this._focusOnId = id;

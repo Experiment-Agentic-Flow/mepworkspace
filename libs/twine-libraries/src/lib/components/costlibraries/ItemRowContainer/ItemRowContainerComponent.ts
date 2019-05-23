@@ -24,7 +24,7 @@ import { RowHelper, RowHelperColors } from '../../../utils/row-helper/row-helper
 export class ItemRowContainerComponent implements OnInit, OnChanges{
     // Mainly for test
     @ViewChild(TabsComponent) tabsComp: TabsComponent;
-    @Input() isExpanded = false;
+    //@Input() isExpanded = false;
     @Input() library: LibraryDataVM;
     @Input() selected: Selected;
     @Input() itemRow: ItemRow;
@@ -43,7 +43,8 @@ export class ItemRowContainerComponent implements OnInit, OnChanges{
     //public systemCostTypes: CostType[] = [];
     private nameof = <T>(name: keyof T) => name;
 
-    constructor(private rowHelper: RowHelper){}
+    constructor(private rowHelper: RowHelper){
+    }
 
     ngOnChanges(changes: SimpleChanges) {
         //console.log("ItemRowContainerComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
@@ -104,8 +105,10 @@ export class ItemRowContainerComponent implements OnInit, OnChanges{
             let scrollTop = div.scrollTop;
             //this.selected.scrollY = scrollTop;
             this.selected.itemRow = this.itemRow;
+            this.selected.itemRow.isExpanded = true;
         }
         else {
+            this.selected.itemRow.isExpanded = false;
             this.selected.itemRow = null;
         }
     }
