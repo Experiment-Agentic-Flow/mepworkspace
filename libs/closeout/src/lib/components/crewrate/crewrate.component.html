@@ -98,7 +98,7 @@
     <div class="col-8"></div>
     <div class="col-2">
       <h5> Crew Cost Per Hour</h5>
-      <h4> {{currencyCode}}{{(laborAsync | async)?.crewCostPerHour.toFixed(2) | number:'1.2-2'}}</h4>
+      <h4> {{(laborAsync | async)?.crewCostPerHour | currency}}</h4>
     </div>
   </div>
 </div>

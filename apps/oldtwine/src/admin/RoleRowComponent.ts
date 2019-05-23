@@ -16,7 +16,7 @@ import { Permission } from "./Permission";
 import { PermissionGroup } from "./PermissionGroup";
 import { Role } from "./Role";
 import { RoleHelper, AdminRowColors } from "./RoleHelper";
-import { LocalizationManager } from "../common/localization/LocalizationManager";
+import { LocalizationManager } from "../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager";
 
 // [] is required in selector for the component to be used as table row
 @Component({

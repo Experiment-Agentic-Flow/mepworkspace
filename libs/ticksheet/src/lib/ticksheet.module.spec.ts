@@ -5,7 +5,7 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 describe('TicksheetModule', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [TicksheetModule, DevextremeTestDoublesModule]
+      imports: [TicksheetModule]
     }).compileComponents();
   }));
 

@@ -1,7 +1,7 @@
 <div style="padding-top: 12px;">
   <mep-missing-information-warning-box></mep-missing-information-warning-box>
 
-  <dx-data-grid id="priced-items-grid"
+  <dx-data-grid id="priced-items-grid" #pricedItemsGrid
     [dataSource]="dataSource$ | async" showRowLines="true" [showBorders]="true"
     (onExporting)="onExporting($event)"
     (onExported)="onExported($event)"
@@ -22,6 +22,8 @@
         [width]="240"
         placeholder="Search...">
     </dxo-search-panel>
+
+    <dxo-sorting mode="multiple"></dxo-sorting>
 
     <dxo-filter-row
         [visible]="false"
@@ -54,11 +56,11 @@
     <dxi-column type="selection" [showInColumnChooser]="false"></dxi-column>
 
     <dxi-column dataField="drawingName" caption="Drawing" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
-      [allowEditing]="false" width="150" [showInColumnChooser]="false" [visible]="false">
+      [allowEditing]="false" width="150" [showInColumnChooser]="false" [allowSearch]="false" [visible]="false">
     </dxi-column>
 
     <dxi-column dataField="system" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
-      [allowEditing]="false" width="150" [showInColumnChooser]="false" [visible]="false">
+      [allowEditing]="false" width="150" [showInColumnChooser]="false" [allowSearch]="false" [visible]="false">
     </dxi-column>
 
     <dxi-column dataField="material" headerCellTemplate="defaultHeaderCell" cellTemplate="materialCell" groupCellTemplate="groupedHeaderCell"
@@ -66,7 +68,7 @@
     </dxi-column>
 
     <dxi-column dataField="itemType" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
-      [width]="80" [allowEditing]="false" [showInColumnChooser]="false">
+      [width]="80" [allowEditing]="false" [showInColumnChooser]="false" [sortingMethod]="sortPricedItemsByItemType" [calculateSortValue]="getItemTypeSortValue" [sortIndex]="0" sortOrder="asc" [allowSorting]="true">
     </dxi-column>
 
     <dxi-column dataField="itemDescription" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
@@ -74,7 +76,7 @@
     </dxi-column>
 
     <dxi-column dataField="size" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
-      [width]="70" [allowEditing]="false" [allowGrouping]="false" [allowSearch]="false" [showInColumnChooser]="false">
+      [width]="70" [allowEditing]="false" [allowGrouping]="false" [allowSearch]="false" [showInColumnChooser]="false" calculateSortValue="sortableSize">
     </dxi-column>
 
     <dxi-column dataField="manufacturer" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
