@@ -212,14 +212,14 @@ export class CreateComponent implements OnInit {
   }
 
   createCostLibrary() {
-    let cl: CostLibraryCreateDto = { id: '1', name: this.name.value };
+    let cl: CostLibraryCreateDto = { id: '1', name: this.name.value, enablePricing: this.enableOrDisableButtons };
     cl.id = null;
 
     // Gee, it's an Observable
     // TODO: Get it right
     //cl.systemWbsIds = this.systemWbses;
 
-    if (this.costCenters.length > 0) {
+    if (this.enableOrDisableButtons && this.costCenters.length > 0) {
       cl.costCenterNames = new Array<string>();
       this.costCenters.forEach(cc => cl.costCenterNames.push(cc.name));
     }
