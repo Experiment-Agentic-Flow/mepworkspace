@@ -69,6 +69,10 @@ xdescribe(ItemRowContainerComponent.name, () => {
     expect(comp.tabsComp.tabs[0].active).toBeTruthy();
     expect(comp.tabsComp.tabs[1].active).toBeFalsy();
     expect(comp.tabsComp.tabs[2].disabled).toBeTruthy();
+
+    // Must have More
+    // TODO: Finish
+    helper.mustHaveIds([`irmm-${comp.itemRow.id}`]);
   });
 
   it("can go to 2nd tab", () => {

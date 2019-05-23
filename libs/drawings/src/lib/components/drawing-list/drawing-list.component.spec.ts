@@ -8,38 +8,9 @@ import { DrawingListModel } from './drawing-list.model';
 import * as dialog from 'devextreme/ui/dialog';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import DataSource from 'devextreme/data/data_source';
+import { DevextremeTestDoublesModule, DxListTestDoubleComponent, DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 
 describe('DrawingListComponent', () => {
-
-  @Component({
-    // tslint:disable-next-line:component-selector
-    selector: 'dx-list',
-    template: ''
-  })
-  class DxListStubComponent {
-    @Input() dataSource: DataSource;
-    @Input() allowItemReordering: boolean;
-    @Input() allowItemDeleting: boolean;
-    @Input() searchEnabled: boolean;
-    @Input() searchExpr: string;
-    @Input() focusStateEnabled: boolean;
-    @Input() activeStateEnabled: boolean;
-    @Input() hoverStateEnabled: boolean;
-    @Input() noDataText: string;
-  }
-  @Component({
-    // tslint:disable-next-line:component-selector
-    selector: 'dx-popup',
-    template: '',
-  })
-  class DxPopupStubComponent {
-    @Input() visible: any;
-    @Input() showTitle: any;
-    @Input() closeOnOutsideClick: any;
-    @Input() title: any;
-    @Input() dragEnabled: any;
-    onHidden() { }
-  }
 
   @Component({
     // tslint:disable-next-line:component-selector
@@ -90,13 +61,13 @@ describe('DrawingListComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, CommonModule],
+      imports: [HttpClientTestingModule, CommonModule, DevextremeTestDoublesModule],
       declarations: [
         DrawingListComponent,
         DrawingListItemStubDirective,
-        DxListStubComponent,
+        //DxListStubComponent,
         DxTemplateStubDirective,
-        DxPopupStubComponent,
+        // DxPopupStubComponent,
         DxLoadIndicatorStubComponent,
         BusyStubDirective
       ],
@@ -127,8 +98,8 @@ describe('DrawingListComponent', () => {
 
     // Assert
     const dxPopupStub = fixture.debugElement
-      .queryAll(By.directive(DxPopupStubComponent))
-      .map(e => e.injector.get(DxPopupStubComponent))[0];
+      .queryAll(By.directive(DxPopupTestDoubleComponent))
+      .map(e => e.injector.get(DxPopupTestDoubleComponent))[0];
 
     expect(dxPopupStub.visible).toBeTruthy();
     expect(subject.currentlyPreviewingDrawing.imagePath).toEqual('drawing-img-path');
@@ -144,9 +115,9 @@ describe('DrawingListComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    const dxPopupStub: DxPopupStubComponent = fixture.debugElement
-      .queryAll(By.directive(DxPopupStubComponent))
-      .map(e => e.injector.get(DxPopupStubComponent))[0];
+    const dxPopupStub: DxPopupTestDoubleComponent = fixture.debugElement
+      .queryAll(By.directive(DxPopupTestDoubleComponent))
+      .map(e => e.injector.get(DxPopupTestDoubleComponent))[0];
 
     expect(dxPopupStub.title).toEqual('drawing-name');
   });
@@ -179,8 +150,8 @@ describe('DrawingListComponent', () => {
     it('should setup the drawings data source that is sorted to display converting drawings first', () => {
       // Arrange
       const dxListStub = fixture.debugElement
-        .queryAll(By.directive(DxListStubComponent))
-        .map(e => e.injector.get(DxListStubComponent))[0];
+        .queryAll(By.directive(DxListTestDoubleComponent))
+        .map(e => e.injector.get(DxListTestDoubleComponent))[0];
 
       // Act
       subject.drawings = <any>[{ id: 'drawing-id', uploadedDate: '2018-01-01' }, { id: 'converting-drawing-id', uploadedDate: '' }]
@@ -193,8 +164,8 @@ describe('DrawingListComponent', () => {
 
     it('should not replace the currently editing drawing when the drawing input receives new drawings', ()=> {
       const dxListStub = fixture.debugElement
-        .queryAll(By.directive(DxListStubComponent))
-        .map(e => e.injector.get(DxListStubComponent))[0];
+        .queryAll(By.directive(DxListTestDoubleComponent))
+        .map(e => e.injector.get(DxListTestDoubleComponent))[0];
 
       subject.drawings = <any>[
         { id: 'drawing-id-a', name: 'drawing-a' },
@@ -215,8 +186,8 @@ describe('DrawingListComponent', () => {
 
     it('should replace the currently editing drawing when the drawing input receives new drawings and the edit is invalid', ()=> {
       const dxListStub = fixture.debugElement
-        .queryAll(By.directive(DxListStubComponent))
-        .map(e => e.injector.get(DxListStubComponent))[0];
+        .queryAll(By.directive(DxListTestDoubleComponent))
+        .map(e => e.injector.get(DxListTestDoubleComponent))[0];
 
       subject.drawings = <any>[
         { id: 'drawing-id-a', name: 'drawing-a' },
@@ -239,28 +210,28 @@ describe('DrawingListComponent', () => {
   describe('delete drawing', () => {
 
     it('should ask for confirmation before deleting a drawing', () => {
-      const confirmSpy = spyOn(dialog, 'confirm').and.returnValue(Promise.resolve(false));
-      subject.deleteDrawing('drawing-id');
+      const confirmSpy = spyOn(dialog, "custom").and.callThrough();
+      subject.deleteDrawing({ id: "drawing.id", name: "drawing.name"});
       expect(confirmSpy).toHaveBeenCalled();
 
     });
 
     it('should call deleteDrawing with the correct id in the facade on confirmation that a drawing should be deleted', () => {
-      spyOn(dialog, 'confirm').and.returnValue(Promise.resolve(true));
+      spyOn(dialog, 'custom').and.callThrough();
       const drawingsFacade = TestBed.get(DrawingsFacade)
 
       spyOn(drawingsFacade, 'deleteDrawing').and.callFake((drawingId) => expect(drawingId === 'drawing-id'));
 
-      subject.deleteDrawing('drawing-id');
+      subject.deleteDrawing({ id: "drawing.id", name: "drawing.name"});
 
     });
 
     it('should not call deleteDrawing if the user decides not to delete a drawing', () => {
 
-      spyOn(dialog, 'confirm').and.returnValue(Promise.resolve(false));
+      spyOn(dialog, 'custom').and.callThrough();
       const drawingFacadeStub = TestBed.get(DrawingsFacade)
       spyOn(drawingFacadeStub, 'deleteDrawing').and.callFake(() => { expect(1).toEqual(2) }); // expect will only evaluated and test will fail if deleteDrawing is called
-      subject.deleteDrawing('drawing-id');
+      subject.deleteDrawing({ id: "drawing.id", name: "drawing.name"});
     });
   });
 
@@ -514,8 +485,8 @@ describe('DrawingListComponent', () => {
 
       // Arrange
       const dxListStub = fixture.debugElement
-      .queryAll(By.directive(DxListStubComponent))
-      .map(e => e.injector.get(DxListStubComponent))[0];
+      .queryAll(By.directive(DxListTestDoubleComponent))
+      .map(e => e.injector.get(DxListTestDoubleComponent))[0];
       subject.drawings = <any>[];
 
       // Act
@@ -530,8 +501,8 @@ describe('DrawingListComponent', () => {
 
       // Arrange
       const dxListStub = fixture.debugElement
-      .queryAll(By.directive(DxListStubComponent))
-      .map(e => e.injector.get(DxListStubComponent))[0];
+      .queryAll(By.directive(DxListTestDoubleComponent))
+      .map(e => e.injector.get(DxListTestDoubleComponent))[0];
       subject.drawings = <any>[{ name: 'drawing-a'}]
 
       // Act
@@ -546,8 +517,8 @@ describe('DrawingListComponent', () => {
     it('should be enabled when editing a drawing is cancelled', fakeAsync(()=>{
       //Arrange
       const dxListStub = fixture.debugElement
-      .queryAll(By.directive(DxListStubComponent))
-      .map(e => e.injector.get(DxListStubComponent))[0];
+      .queryAll(By.directive(DxListTestDoubleComponent))
+      .map(e => e.injector.get(DxListTestDoubleComponent))[0];
 
       const drawing = <any>{name: 'editing'};
       subject.drawings = [drawing];
@@ -565,8 +536,8 @@ describe('DrawingListComponent', () => {
     it('should be enabled when editing a drawing is accepted', fakeAsync(()=>{
       // Arrange
       const dxListStub = fixture.debugElement
-      .queryAll(By.directive(DxListStubComponent))
-      .map(e => e.injector.get(DxListStubComponent))[0];
+      .queryAll(By.directive(DxListTestDoubleComponent))
+      .map(e => e.injector.get(DxListTestDoubleComponent))[0];
 
       const drawing = <any>{name: 'editing'};
       subject.drawings = [drawing];
@@ -585,8 +556,8 @@ describe('DrawingListComponent', () => {
 
       // Arrange
       const dxListStub = fixture.debugElement
-      .queryAll(By.directive(DxListStubComponent))
-      .map(e => e.injector.get(DxListStubComponent))[0];
+      .queryAll(By.directive(DxListTestDoubleComponent))
+      .map(e => e.injector.get(DxListTestDoubleComponent))[0];
 
       // Act  (Conversion Started)
       subject.drawings = <any>[{ isConverting: true}];

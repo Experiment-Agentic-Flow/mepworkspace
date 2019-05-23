@@ -1,4 +1,4 @@
-import { Component, Renderer2, OnInit } from '@angular/core';
+import { Component, Renderer2, OnInit, HostListener } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Storage, AppState } from './+state/app.reducer';
 import { filter, switchMapTo, mapTo, delay, tap, distinct, } from 'rxjs/operators';
@@ -13,6 +13,7 @@ import { Observable, race, interval, merge, of } from 'rxjs';
 export class AppComponent implements OnInit {
   hideMenu = false;
   showVerticalMenu = false;
+  clickedInside = false;
   menuData = null;
   showBusy$: Observable<boolean>
 
@@ -56,6 +57,14 @@ export class AppComponent implements OnInit {
   }
 
   onCurrentRouteChanged(route) {
-    this.hideMenu = route === '/takeoff' ? true : false;
+    this.hideMenu = !(route === '/takeoff' || route === '/ticksheet');
   }
+
+  @HostListener("document:click", ["$event"])
+    click(event){
+      if(!this.clickedInside){
+        this.showVerticalMenu = false;
+      }
+      this.clickedInside = false;
+    }
 }
