@@ -65,9 +65,7 @@ describe('DrawingListComponent', () => {
       declarations: [
         DrawingListComponent,
         DrawingListItemStubDirective,
-        //DxListStubComponent,
         DxTemplateStubDirective,
-        // DxPopupStubComponent,
         DxLoadIndicatorStubComponent,
         BusyStubDirective
       ],
@@ -92,34 +90,16 @@ describe('DrawingListComponent', () => {
     // Arrange
     const drawingModel = <any>{ imagePath: 'drawing-img-path' };
 
+    // Assert initially hidden
+    expect(fixture.debugElement.query(By.css("#preview-popup"))).toBeNull();
+
     // Act
     subject.previewDrawing(drawingModel);
     fixture.detectChanges();
 
     // Assert
-    const dxPopupStub = fixture.debugElement
-      .queryAll(By.directive(DxPopupTestDoubleComponent))
-      .map(e => e.injector.get(DxPopupTestDoubleComponent))[0];
-
-    expect(dxPopupStub.visible).toBeTruthy();
+    expect(fixture.debugElement.query(By.css("#preview-popup")).nativeElement).toBeTruthy();
     expect(subject.currentlyPreviewingDrawing.imagePath).toEqual('drawing-img-path');
-  });
-
-  it('should display the title of the drawing on the drawing popup', () => {
-
-    // Arrange
-    const drawingModel = <any>{ imagePath: 'drawing-img-path', name: 'drawing-name' };
-
-    // Act
-    subject.previewDrawing(drawingModel);
-    fixture.detectChanges();
-
-    // Assert
-    const dxPopupStub: DxPopupTestDoubleComponent = fixture.debugElement
-      .queryAll(By.directive(DxPopupTestDoubleComponent))
-      .map(e => e.injector.get(DxPopupTestDoubleComponent))[0];
-
-    expect(dxPopupStub.title).toEqual('drawing-name');
   });
 
   it('should display a busy indicator while drawing image is loading', () => {
@@ -210,28 +190,30 @@ describe('DrawingListComponent', () => {
   describe('delete drawing', () => {
 
     it('should ask for confirmation before deleting a drawing', () => {
-      const confirmSpy = spyOn(dialog, "custom").and.callThrough();
-      subject.deleteDrawing({ id: "drawing.id", name: "drawing.name"});
-      expect(confirmSpy).toHaveBeenCalled();
+      const drawingModel = <any>{ id: "drawing.id", name: "drawing.name"};
 
+      const confirmSpy = spyOn(dialog, "custom").and.callThrough();
+      subject.deleteDrawing(drawingModel);
+      expect(confirmSpy).toHaveBeenCalled();
     });
 
     it('should call deleteDrawing with the correct id in the facade on confirmation that a drawing should be deleted', () => {
+      const drawingModel = <any>{ id: "drawing.id", name: "drawing.name"};
+      
       spyOn(dialog, 'custom').and.callThrough();
       const drawingsFacade = TestBed.get(DrawingsFacade)
 
       spyOn(drawingsFacade, 'deleteDrawing').and.callFake((drawingId) => expect(drawingId === 'drawing-id'));
-
-      subject.deleteDrawing({ id: "drawing.id", name: "drawing.name"});
-
+      subject.deleteDrawing(drawingModel);
     });
 
     it('should not call deleteDrawing if the user decides not to delete a drawing', () => {
+      const drawingModel = <any>{ id: "drawing.id", name: "drawing.name"};
 
       spyOn(dialog, 'custom').and.callThrough();
       const drawingFacadeStub = TestBed.get(DrawingsFacade)
       spyOn(drawingFacadeStub, 'deleteDrawing').and.callFake(() => { expect(1).toEqual(2) }); // expect will only evaluated and test will fail if deleteDrawing is called
-      subject.deleteDrawing({ id: "drawing.id", name: "drawing.name"});
+      subject.deleteDrawing(drawingModel);
     });
   });
 
