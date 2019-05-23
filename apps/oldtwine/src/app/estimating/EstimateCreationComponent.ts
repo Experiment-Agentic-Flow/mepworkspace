@@ -19,7 +19,7 @@ import { SmartCategoryLookupDto } from "./dto/SmartCategoryLookup";
 
 import { NomenclatureManager, NomenclatureItems } from "../../common/localization/NomenclatureManager"
 import { ErrorMessagesComponent } from "../../common/components/ErrorMessagesComponent";
-import { DateTimeFormats } from "../../common/localization/DateTimeFormats"
+import { DateTimeFormats } from "../../../../../libs/twine-libraries/src/lib/common/localization/DateTimeFormats"
 import { LocaleFormats } from "./spreadsheet/data/Region"
 
 @Component({
