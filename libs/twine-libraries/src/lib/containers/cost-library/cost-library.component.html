@@ -47,7 +47,7 @@
                   <!-- TODO: Remove when panel is ready -->
                   TODO: WBS chips
               </div>              
-              <div class="col-6 p-0 pl-3" *ngIf="library && library.costCenters && library.costCenters.length > 0">
+              <div class="col-6 p-0 pl-3" *ngIf="library && library.enablePricing">
                 <!-- Hide it if multi-dimensional pricing is OFF. In future, distinguish removing all CC from turning off multi-dim pricing -->
                 <chip-panel id="panel2" [config]="costCenterChipConfig" maxLength="128" [multiple]="true"
                   panelTitle="COST CENTERS" i18n-panelTitle="COST CENTERS@@CostLibraryComponent_Labels_CostCenters"
