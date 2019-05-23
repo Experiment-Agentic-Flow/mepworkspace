@@ -31,7 +31,7 @@ export class CostLibrariesEffects {
   @Effect()
   loadCostlibraries$ = this.dataPersistence.fetch(CostLibrariesActionTypes.LoadCostLibraries, {
     run: (action: LoadCostLibraries, state: CostLibrariesPartialState) => {
-      return this.costLibrariesService.get<CostLibraryDto[]>().pipe(
+      return this.costLibrariesService.getCostLibraries().pipe(
         map(data => {
           return new CostLibrariesLoaded(data);
         })

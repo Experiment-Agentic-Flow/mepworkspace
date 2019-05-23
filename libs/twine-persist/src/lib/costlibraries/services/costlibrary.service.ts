@@ -27,4 +27,9 @@ export class CostLibraryService extends CrudService {
   getLibraryForSpreadsheet(id: string): Observable<any> {
     return this.getRequest<any>(`${id}/spreadsheet`);
   }
+
+  // Somehow, CostLibrariesEffects doesn't like get<T>
+  getCostLibraries(): Observable<CostLibraryDto[]> {
+    return this.get<CostLibraryDto[]>();
+  }
 }
