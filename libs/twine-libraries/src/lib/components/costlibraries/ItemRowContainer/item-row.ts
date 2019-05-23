@@ -11,7 +11,7 @@ export class GrandCostItem {
     public unitCost: number;
     public total: number;
     public costCenter: CostCenter;
-    }
+}
 
 // this is an interface that should implement the collections that are in a LibraryVM
 export interface ItemRowCollections {
@@ -19,7 +19,7 @@ export interface ItemRowCollections {
     costCenters: CostCenter[];
     systemCostTypes: CostType[];
     formulas: {id: string, name: string}[];
-    }
+}
 
 export class ItemRow {
     public item: Item;
