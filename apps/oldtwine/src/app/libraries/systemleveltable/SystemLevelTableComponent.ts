@@ -9,7 +9,7 @@ import { Router, ActivatedRoute } from "@angular/router";
 // import { AuditChangeType } from "common/dto/AuditChangeType";
 // import { UserAuditEntriesDto } from "common/dto/UserAuditEntries";
 // import { DateTimeFormats } from "common/localization/DateTimeFormats";
-import { LocalizationManager } from "../../../common/localization/LocalizationManager";
+import { LocalizationManager } from "../../../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager";
 // import { NomenclatureItems, NomenclatureManager } from "common/localization/NomenclatureManager";
 // import { UserSystems } from "common/utilities/UserSystems";
 // import { EstimateDto } from "estimating/dto/Estimate";
