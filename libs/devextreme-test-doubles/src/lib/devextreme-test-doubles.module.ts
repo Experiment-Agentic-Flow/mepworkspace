@@ -5,9 +5,8 @@ import { DxDataGridTestDoubleComponent, DxoHeaderFilterTestDoubleComponent,
   DxoEditingTestDoubleComponent, DxoTextsTestDoubleComponent, DxoSelectionTestDoubleComponent, DxoColumnChooserTestDoubleComponent, 
   DxoExportTestDoubleComponent, DxiGroupItemTestDoubleComponent, DxoGroupPanelTestDoubleComponent, DxoSummaryTestDoubleComponent, 
   DxoFilterPanelTestDoubleComponent, DxoGroupingTestDoubleComponent, DxoFormatTestDoubleComponent, DxoFilterRowTestDoubleComponent,
-  DxoScrollingTestDoubleComponent,
-  DxoPagerTestDoubleComponent,
-  DxoLoadPanelTestDoubleComponent} 
+  DxoScrollingTestDoubleComponent, DxoPagerTestDoubleComponent, DxoLoadPanelTestDoubleComponent, DxoSortingTestDoubleComponent
+} 
 from './doubles/dx-data-grid.test-double';
 
 import { DxiValidationRuleTestDoubleComponent } from './doubles/dxi-validation-rule.test-double';
@@ -28,6 +27,7 @@ import { DxLookupTestDoubleComponent } from './doubles/dx-lookup.test-double';
 import { DxListTestDoubleComponent } from './doubles/dx-list.test-double';
 import { DxPopoverTestDoubleComponent } from './doubles/dx-popover.test-double';
 import { DxMenuTestDoubleComponent } from './doubles/dx-menu.test-double';
+import { DxDropDownBoxComponent } from 'devextreme-angular';
 
 
 const exported = [DxDataGridTestDoubleComponent, DxoHeaderFilterTestDoubleComponent,
@@ -42,7 +42,9 @@ const exported = [DxDataGridTestDoubleComponent, DxoHeaderFilterTestDoubleCompon
   DxiGroupItemTestDoubleComponent, DxoGroupPanelTestDoubleComponent, DxoSummaryTestDoubleComponent, DxoGroupingTestDoubleComponent,
   DxoFormatTestDoubleComponent, DxoFilterRowTestDoubleComponent, DxoScrollingTestDoubleComponent, DxCheckBoxTestDoubleComponent,
   DxValidatorTestDoubleComponent, DxValidationSummaryTestDoubleComponent, DxValidationGroupTestDoubleComponent,
-  DxoFilterRowTestDoubleComponent, DxoScrollingTestDoubleComponent, DxNumberBoxTestDoubleComponent, DxLookupTestDoubleComponent, DxPopoverTestDoubleComponent
+  DxoFilterRowTestDoubleComponent, DxoScrollingTestDoubleComponent, DxNumberBoxTestDoubleComponent, DxLookupTestDoubleComponent, DxPopoverTestDoubleComponent,
+  DxoSortingTestDoubleComponent,DxDropDownBoxComponent
+  
 ];
 
 @NgModule({

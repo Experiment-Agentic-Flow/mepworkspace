@@ -3,6 +3,7 @@ import { Takeoff } from "../src/libs/summary/pricedItems/utils/seed-data.util";
 export const takeoffData: Takeoff[] = [
     {
         id: '0',
+        fittingEntryId: "1",
         systemName: 'Chilled Water (Return)',        
         materialName: 'Carbon Steel',
         itemType: 'Elbow',
@@ -25,6 +26,7 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '1',
+        fittingEntryId: "2",
         systemName: 'Chilled Water (Return)',        
         materialName: 'Ductile Iron',
         itemType: 'Tee',
@@ -47,8 +49,9 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '2',
+        fittingEntryId: "3",
         systemName: 'Chilled Water (Return)',
-        
+        manufacturerName: '',
         materialName: 'Ductile Iron',
         itemType: 'Elbow',
         itemName: 'VIC 10 90 Elbow',
@@ -67,6 +70,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '3',
+        fittingEntryId: "4",
+        manufacturerName: '',
         systemName: 'Heating Hot Water (Return)',
         drawingName: 'E1.1 - Trimble WCO Page 1',
         materialName: 'Brass',
@@ -86,6 +91,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '4',
+        fittingEntryId: "5",
+        manufacturerName: '',
         systemName: 'Heating Hot Water (Return)',
         drawingName: 'E1.1 - Trimble WCO Page 1',
         materialName: 'Copper',
@@ -104,6 +111,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '5',
+        fittingEntryId: "6",
+        manufacturerName: '',
         systemName: 'Potable Water, Cold',
         drawingName: 'E1.1 - Trimble WCO Page 1',
         materialName: 'Copper',
@@ -122,6 +131,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '6',
+        fittingEntryId: "5",
+        manufacturerName: '',
         systemName: 'Heating Hot Water (Return)',
         drawingName: 'E1.1 - Trimble WCO Page 1',
         materialName: 'Copper',
@@ -140,6 +151,7 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '7',
+        fittingEntryId: "7",
         systemName: 'Heating Hot Water (Return)',
         drawingName: 'E1.1 - Trimble WCO Page 1',
         materialName: '  Polyethylene',
@@ -160,6 +172,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '8',
+        fittingEntryId: "8",
+        manufacturerName: '',
         systemName: 'Heating Hot Water (Return)',
         drawingName: 'E1.1 - Trimble WCO Page 1',
         materialName: 'Polyethylene',
@@ -178,6 +192,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '9',
+        fittingEntryId: "1",
+        manufacturerName: '',
         systemName: 'Heating Hot Water (Return)',
         drawingName: 'E1.1 - Trimble WCO Page 1',
         materialName: 'Carbon Steel',
@@ -185,10 +201,10 @@ export const takeoffData: Takeoff[] = [
         itemName: 'CS 90 3D-LR Elbow STD',
         sizeId: '1',
         quantity: 29,
-        unitPrice: 2999.99,
+        unitPrice: 15,
         unitLabor: 1.027,
         discountMultiplier: 1.000,
-        netPrice: 2999.99,
+        netPrice: 15,
         priceTotal: 86999.71,
         laborTotal: 29.783,
         changedDiscountMultiplier: 9.000,        
@@ -196,6 +212,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '10',
+        fittingEntryId: "9",
+        manufacturerName: '',
         systemName: 'Chilled Water (Return)',
         drawingName: 'E1.1 - Trimble WCO Page 1',
         materialName: 'Carbon Steel',
@@ -214,6 +232,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '11',
+        fittingEntryId: "10",
+        manufacturerName: '',
         systemName: 'Heating Hot Water (Return)',
         drawingName: 'E1.1 - Trimble WCO Page 1',
         materialName: 'Copper',
@@ -230,6 +250,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '12',
+        fittingEntryId: "11",
+        manufacturerName: '',
         quantity: 9,
         systemName: 'Heating Hot Water (Return)',
         drawingName: 'E1.1 - Trimble WCO Page 1',
@@ -246,6 +268,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '13',
+        fittingEntryId: "12",
+        manufacturerName: '',
         systemName: 'Heating Hot Water (Return)',
         drawingName: 'E1.1 - Trimble WCO Page 1',
         materialName: 'Black Malleable Iron',
@@ -263,7 +287,9 @@ export const takeoffData: Takeoff[] = [
         changedNetPrice: 99.99,
     },
     {
-        id: '14',        
+        id: '14',  
+        fittingEntryId: "13",    
+        manufacturerName: '',  
         systemName: 'Heating Hot Water (Return)',
         drawingName: 'E1.1 - Trimble WCO Page 1',
         materialName: 'Black Malleable Iron',
@@ -282,7 +308,9 @@ export const takeoffData: Takeoff[] = [
         
     },
     {
-        id: '15',        
+        id: '15',   
+        fittingEntryId: "14", 
+        manufacturerName: '',    
         systemName: 'Heating Hot Water (Return)',
         drawingName: 'E1.1 - Trimble WCO Page 1',
         materialName: 'Carbon Steel',
@@ -301,6 +329,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '16',
+        fittingEntryId: "15",
+        manufacturerName: '',
         systemName: 'Chilled Water (Return)',
         drawingName: 'E1.1 - Trimble WCO Page 1',
         materialName: 'Bronze',
@@ -317,6 +347,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '17',
+        fittingEntryId: "16",
+        manufacturerName: '',
         systemName: 'Chilled Water (Return)',
         drawingName: 'E1.1 - Trimble WCO Page 1',
         materialName: 'Copper',
@@ -333,6 +365,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '18',
+        fittingEntryId: "17",
+        manufacturerName: '',
         systemName: 'Chilled Water (Return)',
         drawingName: 'E1.1 - Trimble WCO Page 1',
         materialName: 'Copper',
@@ -349,6 +383,8 @@ export const takeoffData: Takeoff[] = [
     },    
     {
         id: '19',
+        fittingEntryId: "14",
+        manufacturerName: '',
         quantity: 926,
         systemName: 'Chilled Water (Return)',
         sizeId: '3/4',
@@ -367,6 +403,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '20',
+        fittingEntryId: "14",
+        manufacturerName: '',
         quantity: 32,
         systemName: 'Chilled Water (Return)',
         sizeId: '3/4',
@@ -385,6 +423,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '21',
+        fittingEntryId: "14",
+        manufacturerName: '',
         quantity: 82,
         systemName: 'Chilled Water (Return)',
         sizeId: '1',
@@ -403,6 +443,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '22',
+        fittingEntryId: "20",
+        manufacturerName: '',
         quantity: 63,
         systemName: 'Chilled Water (Return)',
         sizeId: '3/8x3/4',
@@ -421,6 +463,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '23',
+        fittingEntryId: "5",
+        manufacturerName: '',
         quantity: 1,
         systemName: 'Chilled Water (Return)',
         sizeId: '1',
@@ -439,6 +483,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '24',
+        fittingEntryId: "5",
+        manufacturerName: '',
         quantity: 1,
         systemName: 'Chilled Water (Return)',
         sizeId: '1',
@@ -457,6 +503,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '25',
+        fittingEntryId: "21",
+        manufacturerName: '',
         quantity: 42,
         systemName: 'Chilled Water (Return)',
         sizeId: '2',
@@ -475,6 +523,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '26',
+        fittingEntryId: "22",
+        manufacturerName: '',
         quantity: 0,
         systemName: 'Chilled Water (Return)',
         sizeId: '1/2',
@@ -492,7 +542,9 @@ export const takeoffData: Takeoff[] = [
         changedNetPrice: 99.99,
     },
     {
-        id: '27',   
+        id: '27',  
+        fittingEntryId: "22", 
+        manufacturerName: '',
         systemName: 'Chilled Water (Return)',
         drawingName: 'E1.1 - Trimble WCO Page 1',
         materialName: 'Wrot Copper',
@@ -511,6 +563,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '28',
+        fittingEntryId: "17",
+        manufacturerName: '',
         quantity: 78,
         systemName: 'Potable Water, Cold',
         sizeId: '1/2',
@@ -529,6 +583,7 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '29',
+        fittingEntryId: "17",
         quantity: 9,
         systemName: 'Potable Water, Cold',
         sizeId: '1/2',

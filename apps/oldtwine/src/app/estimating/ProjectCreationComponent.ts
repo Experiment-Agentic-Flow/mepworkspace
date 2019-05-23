@@ -12,21 +12,20 @@ import { RoleServiceClient } from "../../common/serviceClients/RoleServiceClient
 import { UserServiceClient } from "../../common/serviceClients/UserServiceClient"
 import { forkJoin } from "rxjs"
 
-import { SearchPersonLogic } from "./SearchPersonLogic"
 import { InvitePersonsLogic, ProjectRole, PersonToInvite } from "./InvitePersonsLogic"
 import { ProjectCreationLogic, WizardHelper } from "./ProjectCreationLogic"
-import { NameSearchType, SuggestionSelection } from "../../common/components/autoComplete/SearchProviders"
+import { NameSearchType, SuggestionSelection } from "../../../../../libs/twine-libraries/src/lib/common/autoComplete/SearchProviders"
 import { UserSystems } from "../../common/utilities/UserSystems"
 import { FileHelper } from "../../common/utilities/FileHelper"
 import { ProjectArchitectDto } from "./dto/ProjectArchitect"
 import { ProjectClientDto } from "./dto/ProjectClient"
 import { ProjectTypeDto } from "./dto/ProjectType";
 
-import { LocalizationManager } from "../../common/localization/LocalizationManager"
+import { LocalizationManager } from "../../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager"
 import { NomenclatureManager, NomenclatureItems } from "../../common/localization/NomenclatureManager"
 import { ProjectDto } from "./dto/Project";
 import { ErrorMessagesComponent } from "../../common/components/ErrorMessagesComponent";
-import { DateTimeFormats } from "../../common/localization/DateTimeFormats"
+import { DateTimeFormats } from "../../../../../libs/twine-libraries/src/lib/common/localization/DateTimeFormats"
 import { LegacyTwineConfigService, LegacyTwineConfig } from "../../legacyTwineConfig";
 
 @Component({
