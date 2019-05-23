@@ -4,7 +4,7 @@
     window.__environment.isUnitTestEnvironment = "false";
     window.__environment.production = "false";
     window.__environment.tpassUrl = "https://identity-stg.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=";
-    window.__environment.redirectUrl = "https://dev-twineui.trimbleplatform.ninja/login";
+    window.__environment.redirectUrl = "https://dev-twine.trimbleplatform.ninja/login";
     window.__environment.clientIdQ = "&client_id=";
     window.__environment.consumerKey = "umk4N_zRRYKLAvzYfYVCjGfmJgYa";
     window.__environment.productId = "8d6290af-d059-4a6d-a422-8fc4f6c36ce0";

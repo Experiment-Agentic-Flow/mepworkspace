@@ -1,7 +1,7 @@
 import { ActivityRanges, ActivityRangeType } from "./ActivityRanges"
 import { AuditChangeType } from "../../common/dto/AuditChangeType";
 import { ActivityFeedDto } from "../../common/dto/ActivityFeed";
-import { DateTimeFormats } from "../../common/localization/DateTimeFormats"
+import { DateTimeFormats } from "../../../../../libs/twine-libraries/src/lib/common/localization/DateTimeFormats"
 
 export class ActivityFeedUtils {
 

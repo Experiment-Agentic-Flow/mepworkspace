@@ -5,7 +5,7 @@ import { MessageService } from "../../../../common/messaging/MessageService"
 import { ViewEditorMessages, ViewStateMessages } from "../Messages"
 import { ViewState } from "../view/ViewState"
 import { ObservableArray } from "wijmo/wijmo";
-import { LocalizationManager } from "../../../../common/localization/LocalizationManager"
+import { LocalizationManager } from "../../../../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager"
 
 @Component({
     selector: "twine-viewoptions",
