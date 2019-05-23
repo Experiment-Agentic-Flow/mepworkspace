@@ -1,13 +1,13 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../../authenticate/utils/login-helper.util";
-import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
-import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.page";
-import { createNewEstimates, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
+import { SecondaryNavigationPage } from "../../../../common/pages/secondary-navigation.page";
+import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
+import { createNewEstimates, deleteAllEstimates } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { browser } from "protractor";
-import { generateUniqueName } from "../../../common/utils/name-helper.util";
-import { SeedDataUtils } from "../utils/seed-data.util";
-import { takeoffData } from "../../../../../test-data/takeoff-data";
-import { EstimatesPage } from "../../../estimates/pages/estimates.page";
-import { TakeoffPage } from "../../../takeoff/pages/takeoff.page";
+import { generateUniqueName } from "../../../../common/utils/name-helper.util";
+import { SeedDataUtils } from "../../utils/seed-data.util";
+import { takeoffData } from "../../../../../../test-data/takeoff-data";
+import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
+import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 
 describe('Priced Items - Grid Tests', () => {
     const estimateName = generateUniqueName('PricedItemsGridTests');
