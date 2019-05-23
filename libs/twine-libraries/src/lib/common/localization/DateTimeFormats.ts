@@ -1,5 +1,5 @@
 import { Injectable } from "@angular/core";
-import { LocalizationManager, LocaleId } from "../../common/localization/LocalizationManager"
+import { LocalizationManager, LocaleId } from "../../../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager";
 
 @Injectable({ providedIn: "root" })
 export class DateTimeFormats {

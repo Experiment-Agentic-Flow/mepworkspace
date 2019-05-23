@@ -7,23 +7,13 @@ import { RouterModule } from "@angular/router"
 
 import { TwineCommonModule } from "libs/twine-libraries/src/lib/common/twine-common.module";
 
-import { AttributeListPanelComponent, Attribute } from "./containers/AttributeListPanelComponent"
 import { AutoCompleteComponent } from "./AutoCompleteComponent"
 import { BannerComponent } from "../../common/banner/BannerComponent"
 import { BaseComboComponent } from "./BaseComboComponent"
-import { ComboBoxComponent } from "./ComboBoxComponent"
-import { CustomCheckBoxComponent } from "./CustomCheckBoxComponent"
-import { DataEntryComponent } from "./DataEntryComponent"
-import { ErrorMessagesComponent } from "./ErrorMessagesComponent"
 import { FilterComboBoxComponent } from "./FilterComboBoxComponent"
 import { FilterComponent } from "./FilterComponent"
 import { PlusMinusTextInputComponent } from "./PlusMinusTextInputComponent"
-import { SidePanelComponent } from "../../common/components/containers/SidePanelComponent";
 import { SnackbarComponent } from "../../common/snackbar/SnackbarComponent"
-import { TabComponent, TabsComponent } from "./TabsComponent";
-import { InputLabelComponent } from "./InputLabelComponent"
-import { TextInputComponent } from "./TextInputComponent"
-import { TextInputErrorComponent } from "./TextInputErrorComponent"
 import { TwineLocComponent } from "./TwineLocComponent"
 import { UserAvatarComponent } from "./UserAvatarComponent"
 import { WaitingTextComponent } from "./WaitingTextComponent";
@@ -43,54 +33,30 @@ import { ClickOnKeysDirective } from "../../common/directives/ClickOnKeysDirecti
         TwineCommonModule
     ],
     declarations: [
-        Attribute,
-        AttributeListPanelComponent,
         AutoCompleteComponent,
         BannerComponent,
         BaseComboComponent,
         ClickOnEnterDirective,
         ClickOnKeysDirective,
-        //ComboBoxComponent,
-        //CustomCheckBoxComponent,
-        //DataEntryComponent,
-        //ErrorMessagesComponent,
         FilterComboBoxComponent,
         FilterComponent,
         PlusMinusTextInputComponent,
-        SidePanelComponent,
         SnackbarComponent,
-        //TabComponent,
-        //TabsComponent,
-        //InputLabelComponent,
-        //TextInputComponent,
-        //TextInputErrorComponent,
         SortingColumnHeaderComponent,
         TwineLocComponent,
         UserAvatarComponent,
         WaitingTextComponent
     ],
     exports: [
-        Attribute,
-        AttributeListPanelComponent,
         AutoCompleteComponent,
         BannerComponent,
         BaseComboComponent,
         ClickOnEnterDirective,
         ClickOnKeysDirective,
-        //ComboBoxComponent,
-        //CustomCheckBoxComponent,
-        //DataEntryComponent,
-        //ErrorMessagesComponent,
         FilterComboBoxComponent,
         FilterComponent,
         PlusMinusTextInputComponent,
-        SidePanelComponent,
         SnackbarComponent,
-        //TabComponent,
-        //TabsComponent,
-        //InputLabelComponent,
-        //TextInputComponent,
-        //TextInputErrorComponent,
         SortingColumnHeaderComponent,
         TwineLocComponent,
         UserAvatarComponent,
