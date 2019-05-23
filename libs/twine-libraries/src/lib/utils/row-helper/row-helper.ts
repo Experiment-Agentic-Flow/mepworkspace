@@ -3,11 +3,13 @@ import { Injectable } from "@angular/core"
 export enum RowHelperColors {
     hilite = "#CFE1EE",
     hover = "#F5F5F5",
+    newState = "#CFE1EE",
     default = "white"
 }
 
-// Simple service to maintain hovering and hiliting row
-// TODO: Replace Admin's RoleHelper
+// Simple service to maintain hovering and hiliting row between a container and its components. 
+// The former needs to reset helper's old state (if any), but the latter shouldn't.
+// TODO: Replace Admin's RoleHelper, and potential issue if used by more than 1 container at the same time.
 @Injectable({ providedIn: "root" })
 export class RowHelper {
     // Hilite means the row's inputs are clicked or focused
@@ -26,5 +28,10 @@ export class RowHelper {
 
     isHovering(row: any) {
         return row == this.hoveringRow;
+    }
+
+    reset(){
+        this.hilitingRow = undefined;
+        this.hoveringRow = undefined;
     }
 }

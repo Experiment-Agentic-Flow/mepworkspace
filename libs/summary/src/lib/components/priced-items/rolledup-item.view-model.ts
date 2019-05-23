@@ -16,6 +16,7 @@ export class RolledUpItemViewModel {
   discountMultiplierManuallyChanged
   netPrice;
   netPriceManuallyChanged;
+  subProductName;
 
   private pricedItems: PricedItem[] = [];
 
@@ -39,6 +40,7 @@ export class RolledUpItemViewModel {
       this.discountMultiplierManuallyChanged = item.discountMultiplierManuallyChanged;
       this.netPrice = item.netPrice;
       this.netPriceManuallyChanged = item.netPriceManuallyChanged;
+      this.subProductName = 'default'; //TODO: change this when subProductName is provided from takeOff
     }
 
     this.pricedItems.push(item);

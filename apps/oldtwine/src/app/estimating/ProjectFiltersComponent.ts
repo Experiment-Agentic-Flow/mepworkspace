@@ -2,7 +2,7 @@ import { Component, Input } from "@angular/core"
 import { ProjectDto } from "./dto/Project"
 import { ProjectServiceClient } from "./serviceClients/ProjectServiceClient"
 import { ItemModifiedBy } from "./ProjectComponent"
-import { LocalizationManager } from "../../common/localization/LocalizationManager"
+import { LocalizationManager } from "../../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager"
 
 class FilterItem {
     value: string;
