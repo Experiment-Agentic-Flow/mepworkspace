@@ -1,19 +1,19 @@
 <!-- Header row -->
 <div class="row m-0 p-0 mt-3 d-flex flex-row align-items-center">
     <div class="col m-0 p-0">
-        <h1 *ngIf="estimate" id="costLibraryName">{{estimate.name}}</h1>
+        <h1 *ngIf="library" id="costLibraryName">{{library.name}}</h1>
     </div>
     <div class="col-auto m-0 p-0">
-        <mat-icon class="cost-library-settings-edit" fontSet="twine" fontIcon="icon-create" (click)="beginEdit()" tabindex="0"></mat-icon>
+        <i class="ticons ticons-edit" (click)="beginEdit()" tabindex="0"></i>
     </div>
 </div>
 <!-- Details row -->
 <div class="row m-0 p-0">
-    <div *ngIf="estimate" class="col">
-        <attribute-list-panel id="{{estimate.id}}-attribute-list" class="attribute-list-panel">
-            <input type="hidden" attribute attribute-name="Last Modified" [attribute-value]="estimate.lastModifiedOn | date: dateTimeFormats.mediumDateAndTime" />
-            <input type="hidden" attribute attribute-name="Last Modified By" [attribute-value]="estimate.lastModifiedBy" />
-            <input type="hidden" attribute attribute-name="Created On" [attribute-value]="estimate.createdOn | date: dateTimeFormats.mediumDateAndTime" />
+    <div *ngIf="library" class="col">
+        <attribute-list-panel id="{{library.id}}-attribute-list" class="attribute-list-panel">
+            <input type="hidden" attribute attribute-name="Last Modified" [attribute-value]="library.lastModifiedOn | date: dateTimeFormats.mediumDateAndTime" />
+            <input type="hidden" attribute attribute-name="Last Modified By" [attribute-value]="library.lastModifiedBy" />
+            <input type="hidden" attribute attribute-name="Created On" [attribute-value]="library.createdOn | date: dateTimeFormats.mediumDateAndTime" />
         </attribute-list-panel>
     </div>
 </div>

@@ -2,8 +2,8 @@ import { Component, ElementRef, ViewChild, Renderer2 } from "@angular/core";
 
 @Component({
     selector: "side-panel",
-    templateUrl: "./SidePanelComponent.html",
-    styleUrls: ["./SidePanelComponent.css"]
+    templateUrl: "./side-panel.component.html",
+    styleUrls: ["./side-panel.component.css"]
 })
 export class SidePanelComponent {
 
@@ -14,14 +14,12 @@ export class SidePanelComponent {
     isVisible: boolean = false; 
 
     show(): void {
-        console.log("show");
+        //console.log("show");
         this.isVisible = true;
-        //this._renderer.addClass(this._panel.nativeElement, "side-panel-show");
     }
 
     hide(): void {
-        console.log("hide");
+        //console.log("hide");
         this.isVisible = false;
-        //this._renderer.removeClass(this._panel.nativeElement, "side-panel-show");
     }
 }
