@@ -50,14 +50,15 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     private costLibraryItemService: CostLibraryItemService,
     private costCenterService: CostCenterService) {
       this.library = new LibraryDataVM();
-  }
+    }
 
   ngOnInit() {
     this.sub = this.route.params.subscribe(params => {
       let costLibraryId = params['costLibraryId'];
 
-      if (costLibraryId != "12345"){
+      if (costLibraryId != "12345") {
         this.costLibraryService.getLibraryForSpreadsheet(costLibraryId).subscribe(data => {
+          this.library = new LibraryDataVM();
           let dto = data as LibraryDataDto;
           this.mapLibraryDtoToVM(dto);
           this.setBreadcrumbs(this.library.name);
@@ -176,14 +177,14 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       item.code = "";
       item.formulaId = "1";
       item.costs = {};
-       //item.costCenterCosts = {};
+      //item.costCenterCosts = {};
 
 
-      const itemVM = new ItemVM();
-      this.mapItemDtoToVM(item, itemVM);
-      this.library.items.push(itemVM);
-      this.itemsContainerComponent.addItemRow(itemVM);  
-/*
+      //const itemVM = new ItemVM();
+      //this.mapItemDtoToVM(item, itemVM);
+      //this.library.items.push(itemVM);
+      //this.itemsContainerComponent.addItemRow(itemVM);
+
       // pretty sure we don't add the item to the db yet, must wait for the user to enter a unique code
 
       //this.costLibraryItemsFacade.createCostLibraryItem(item);
@@ -194,13 +195,13 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         const itemVM = new ItemVM();
         this.mapItemDtoToVM(item, itemVM);
         this.library.items.push(itemVM);
-        this.itemsContainerComponent.addItemRow(itemVM);  
+        this.itemsContainerComponent.addItemRow(itemVM);
+        this.library = this.duplicateLibrary(this.library);
 
-        console.log ("success saving change");
+        console.log ("success adding an item");
       }, error => {
-          console.log ("error saving change");
+        console.log ("error adding an item: " + error);
       });
-*/
     }
 
   mapItemVMToDto(dto: ItemDto, vm: ItemVM) {
@@ -286,8 +287,35 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     console.log(`TODO: Use ${newSelection.length} cost centers in item rows`)
   }
 
-  private createMockLibrary (libId: string) : LibraryDataVM
-  {
+  private deleteItem(id: string) {
+    //TODO: from the more button
+    this.costLibraryItemService.deleteCostLibraryItem(id).subscribe(data => {
+      let success = data;
+      this.library.items.findAndRemove(i => i.id == id);
+      //refresh hack
+      this.library = this.duplicateLibrary(this.library);
+    },
+    error => {
+      //TODO: let user know
+      console.log("error deleting item " + error);
+    });
+  }
+
+  private updateItem(id: string, field: string, value: any) {
+    //TODO: when an item cell is edited
+    let values = {id: id};
+    values[field] = value;
+
+    this.costLibraryItemService.updateCostLibraryItem(values).subscribe(data => {
+      let item = data;
+    },
+    error => {
+      //TODO: let user know
+      console.log("error updating item " + error);
+    });
+  }
+
+  private createMockLibrary (libId: string) : LibraryDataVM {
     //TODO: get real library data
     var library = new LibraryDataVM;
     library.id = libId;
@@ -576,10 +604,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     item.wbses[wbs8WbsType.code] = wbs8;
     item.wbses[wbs9WbsType.code] = wbs9;
 
-    let count = 5;
-    let breakpointhere = 2;
-
-    for (let ix = 0; ix < count; ix++) {
+    for (let ix = 0; ix < 5; ix++) {
       //second item
       item = new ItemVM();
       library.items.push(item);
