@@ -3,7 +3,7 @@ import { CosttypesFacade, CostCenter } from '@hcworkspace/twine-persist';
 import { CostTypeDto } from '@hcworkspace/twine-persist';
 import { CosttypeRowComponent } from '../costtype-row/costtype-row.component';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
-import { TextInputLogic } from '../costlibraries/common/TextInputLogic';
+import { TextInputLogic } from '../../common/textinput/TextInputLogic';
 import { DropdownItem } from '../../common/BaseDropdown';
 import { MoreKeys } from '../../common/MoreMenuComponent';
 import 'rxjs/add/operator/map'

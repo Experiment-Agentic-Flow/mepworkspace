@@ -113,12 +113,12 @@
   <div class="col-8"></div>
   <div class="col-2">
     <h5>Indirect Labor Hours Total</h5>
-    <h4> {{(laborAsync | async)?.indirectLaborHoursTotal.toFixed(3) | number:'1.3-3'}}</h4>
+    <h4> {{(laborAsync | async)?.indirectLaborHoursTotal | number:'1.3-3'}}</h4>
   </div>
 
   <div class="col-2">
     <h5>Indiret Labor Cost Total</h5>
-    <h4> {{currencyCode}}{{(laborAsync | async)?.indirectLaborCostTotal.toFixed(2) |  number:'1.2-2'}}</h4>
+    <h4> {{(laborAsync | async)?.indirectLaborCostTotal | currency}}</h4>
   </div>
 </div>
 </div>
