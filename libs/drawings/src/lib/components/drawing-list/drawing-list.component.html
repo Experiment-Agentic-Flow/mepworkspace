@@ -1,16 +1,13 @@
-<dx-popup
-    id="preview-popup"
-    class= "preview-popup"
-    [showTitle]="true"
-    [closeOnOutsideClick]="true"
-    [(visible)]="currentlyPreviewingDrawing"
-    (onHidden)="imagePopupHidden()"
-    [title]="currentlyPreviewingDrawing ? currentlyPreviewingDrawing.name : ''"
-    [dragEnabled]="false">
-    <div id="preview-container" class="image-container" [mepBusy]="!hasImageLoaded" mepBusySize="medium" *dxTemplate="let data of 'content'">
-        <img id="preview-image" [hidden]="!hasImageLoaded" [src]="currentlyPreviewingDrawing ? currentlyPreviewingDrawing.imagePath : ''" (load)="imageLoaded()"/>
+<div id="preview-popup" class="image-preview-holder" *ngIf="currentlyPreviewingDrawing">
+
+  <div id="preview-container" class="image-container" [mepBusy]="!hasImageLoaded" mepBusySize="medium">
+    
+      <i class="ticons ticons-cancel" (click)="imagePopupHidden()"></i>
+      <img id="preview-image" [hidden]="!hasImageLoaded" [src]="currentlyPreviewingDrawing ? currentlyPreviewingDrawing.imagePath : ''" (load)="imageLoaded()"/>
     </div>
-</dx-popup>
+  
+</div>
+
 
 <dx-list 
   *ngIf="drawingModels.length > 0"
