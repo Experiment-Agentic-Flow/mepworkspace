@@ -13,6 +13,7 @@ import { FieldUtils } from '../../../utils/fieldutils/fieldutils'
 import { DataEntryLogic, DataEntryInfo, DataEntryMode } from "../../../common/DataEntryLogic";
 import { PropertyBindingType } from "@angular/compiler";
 import { CostTypeVM as CostType} from "apps/twineui/src/app/viewModel/costtype";
+import { map } from "rxjs-compat/operator/map";
 //import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
 
 
@@ -69,7 +70,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
             this.costType = this.costItem.costType;
             this.costCenter = this.costItem.costCenter;
 
-            this.columnInfos = this.getColumnInfosForCostType(this.costType);
+            this.columnInfos = ItemFormCostRowColumns.getColumnInfosForCostType(this.costType);
 
             const costTypeName = this.costType.name;
             const costTypeCode = this.costType.code;
@@ -155,7 +156,14 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
     }
 
     private costTypeHasHours(costType: CostType) {
-        return this.isLaborCostType(costType)  || this.isEquipmentCostType(costType) || this.isSubcontractorCostType(costType); 
+        //if (costType.hasHours)
+        //    return true;
+
+        // various hacks
+        if (costType.displayNameQuantity && costType.displayNameQuantity.indexOf("Hour"))
+            return true;
+
+        return ItemFormCostRowColumns.isLaborCostType(costType)  || ItemFormCostRowColumns.isEquipmentCostType(costType) || ItemFormCostRowColumns.isSubcontractorCostType(costType); 
     }
 
     setupProdUnits(puLogic: DataEntryLogic) {
@@ -183,12 +191,12 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
         }
     }
 
+}
 
-    // this is an idea for how to build the field list based on what is defined in the CostType "DisplayNameXXX fields.
-    getColumnInfosForCostType2(costType: CostType): any[] {//ColumnInfo[] {
-
+// this caches the columsn that get build by costtype so we don't have to do it every time
+class ItemFormCostRowColumns {
         // order appropriate for material        
-        const genericColInfos1 = [
+        static genericColInfos1 = [
             { "fieldDisplayName": "", "fieldName": "rate", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
             { "fieldDisplayName": "", "fieldName": "code", "dataType": DataType.String, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.AutoComplete },
             { "fieldDisplayName": "", "fieldName": "conversion", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.AutoComplete },
@@ -199,7 +207,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
         ];
 
         // order appropriate for the rest        
-        const genericColInfos2 = [
+        static genericColInfos2 = [
             { "fieldDisplayName": "", "fieldName": "conversion", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.AutoComplete },
             { "fieldDisplayName": "", "fieldName": "unit", "dataType": DataType.String, "format": "", "align": "center", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
             { "fieldDisplayName": "", "fieldName": "code", "dataType": DataType.String, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.AutoComplete },
@@ -208,35 +216,41 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
             { "fieldDisplayName": "", "fieldName": "unitCost", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
         ];
 
+        static mapCostTypesToColumnsCache = new Map<CostType, any[]>();
 
-        //let columnInfos: ColumnInfo[] = [];
-        const columnInfos = [];
-        let genericColInfos = genericColInfos2;
-        if (this.isMaterialCostType(costType))
-            genericColInfos = genericColInfos1;
+    // this is an idea for how to build the field list based on what is defined in the CostType "DisplayNameXXX fields.
+    static getColumnInfosForCostType(costType: CostType): any[] {//ColumnInfo[] {
+        let columnInfos = ItemFormCostRowColumns.mapCostTypesToColumnsCache.get(costType);
 
+        if (columnInfos)
+            return columnInfos;
+
+        let genericColInfos = ItemFormCostRowColumns.genericColInfos2;
+        if (ItemFormCostRowColumns.isMaterialCostType(costType))
+            genericColInfos = ItemFormCostRowColumns.genericColInfos1;
+
+        columnInfos = [];
         for (const genericColInfo of genericColInfos) {
             const columnInfo = { fieldDisplayName: ""};
             let fieldDisplayName = genericColInfo.fieldDisplayName;
 
             if ( ! fieldDisplayName)
-                fieldDisplayName = this.displayNameFromFieldName(costType, genericColInfo.fieldName);
+                fieldDisplayName = FieldUtils.displayNameFromFieldName(costType, genericColInfo.fieldName);
 
             if (fieldDisplayName)
             {
-                // clone
-                Object.keys(genericColInfo).forEach(key => columnInfo[key] = genericColInfo[key]);
+                Object.assign(columnInfo, genericColInfo);
                 columnInfo.fieldDisplayName = fieldDisplayName;
                 columnInfos.push(columnInfo);
             }
         }
         
+        ItemFormCostRowColumns.mapCostTypesToColumnsCache.set(costType, columnInfos);
+
         return columnInfos;
     }
-
-    getColumnInfosForCostType(costType: CostType): any[] {//ColumnInfo[] {
-        return this. getColumnInfosForCostType2(costType);
-        
+/*
+    getColumnInfosForCostType2(costType: CostType): any[] {//ColumnInfo[] {
         const labeqColInfo = [
             { "fieldDisplayName": "Productivity", "fieldName": "conversion", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
             { "fieldDisplayName": "Productivity Unit", "fieldName": "unit", "dataType": DataType.String, "align": "center", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
@@ -285,48 +299,28 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
 
         return columnInfos;
     }
-
-
-    // TODO: move this somewhere better
-    // This goes through the CostType's field of the form DisplayNameXXX and returns that value of the one
-    // that matches the passsed-in fieldname (case insensitive).  For example, "conversion" would match the
-    // costType property name "displayNameConversion" and return the value of that property.
-    // return undefined if no matching defined entry is found
-    displayNameFromFieldName(costType: CostType, fieldName: string): string | undefined {
-        const prefix = "displayName";
-        const keys = Object.keys(costType);
-        
-        for (const key of keys) {
-            if ((prefix + fieldName).toLocaleLowerCase() === key.toLocaleLowerCase()) {
-                const displayName = costType[key];
-                if (displayName)
-                    return displayName;
-            }
-        }
-    
-        return undefined;
-    }
+    */
 
     // this is temp hack stuff
-    isLaborCostType(costType: CostType): boolean {
+    static isLaborCostType(costType: CostType): boolean {
         //return costType.class == CostClass.Labor; 
         return costType.code.indexOf("Labor") >= 0 ; 
     }
 
-    isEquipmentCostType(costType: CostType): boolean {
+    static isEquipmentCostType(costType: CostType): boolean {
         return costType.code.indexOf("Equip") >= 0; 
     }
 
-    isMaterialCostType(costType: CostType): boolean {
+    static isMaterialCostType(costType: CostType): boolean {
         return costType.code.indexOf("Material") >= 0; 
     }
 
-    isSubcontractorCostType(costType: CostType): boolean {
+    static isSubcontractorCostType(costType: CostType): boolean {
         return costType.code.indexOf("Subcon") >= 0; 
     }
 
-    isOtherCostType(costType: CostType): boolean {
-        return ! (this.isLaborCostType(costType) || this.isEquipmentCostType(costType) || this.isMaterialCostType(costType) || this.isSubcontractorCostType(costType)); 
+    static isOtherCostType(costType: CostType): boolean {
+        return ! (ItemFormCostRowColumns.isLaborCostType(costType) || ItemFormCostRowColumns.isEquipmentCostType(costType) || ItemFormCostRowColumns.isMaterialCostType(costType) || this.isSubcontractorCostType(costType)); 
     }
 }
 
@@ -334,5 +328,4 @@ export class ProductivityUnits {
     // TODO: this is temp hack, if we support this we will find a place for this
     static list = [{id: "qty/time", name: "qty/time"}, {id: "time/qty", name: "time/qty"}, ];
 }
-
 

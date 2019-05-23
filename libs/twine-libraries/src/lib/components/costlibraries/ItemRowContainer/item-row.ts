@@ -23,9 +23,9 @@ export interface ItemRowCollections {
 
 export class ItemRow {
     public item: Item;
-    public costItems: CostItem[];
-    public wbsItems: WbsItem[];
-    public grandCostItems: GrandCostItem[];
+    private _costItems: CostItem[];
+    private _wbsItems: WbsItem[];
+    private _grandCostItems: GrandCostItem[];
     
     public jobCostCategoryWbsItems: WbsItem[];
     //public wbsTypes: WbsType[];
@@ -36,13 +36,13 @@ export class ItemRow {
     private _showTheseCostCenters: CostCenter[];
     private _showTheseWbsTypes: WbsType[] = [];
     public collections: ItemRowCollections;
-    //public showDetails: boolean;
+    public isExpanded: boolean;
     public isSelected = false;
     
     constructor(item: Item, collections: ItemRowCollections, jobCostCategoryWbsItems: WbsItem[]) {
         this.item = item;
-        this.costItems = [];
-        this.grandCostItems = [];
+        //this.costItems = [];
+        //this.grandCostItems = [];
         this.collections = collections;
 
         // TODO: rather then pass these separately as @Inputs, easier to just pu them here
@@ -57,7 +57,7 @@ export class ItemRow {
                 this.cloneCostsToCostCenter(item.costs, cc);
             });
         }
-
+        /*
         if (costCenters && costCenters.length) {
             costCenters.forEach(cc => {
                 this.grandCostItems.push(this.createGrandCostItem(cc));
@@ -65,10 +65,10 @@ export class ItemRow {
         } else {
             this.grandCostItems.push(this.createGrandCostItem());
         }
-
-        this.loadItemRowCostItems();
-        this.loadItemRowGrandCostItems();
-        this.loadItemRowWbsItems();
+        */
+        //this.loadItemRowCostItems();
+        //this.loadItemRowGrandCostItems();
+        //this.loadItemRowWbsItems();
     }
 
     get id() : string {
@@ -86,6 +86,33 @@ export class ItemRow {
 
     onFocusOut() {
         this.isSelected = false;
+    }
+
+    // lazy load these
+    public get costItems(): CostItem[] {
+        if ( ! this._costItems) {
+            this.loadItemRowCostItems();
+        }
+    
+        return this._costItems;
+    }
+
+    // lazy load these
+    public get grandCostItems(): GrandCostItem[] {
+        if ( ! this._grandCostItems) {
+            this.loadItemRowGrandCostItems();
+        }
+ 
+        return this._grandCostItems;
+    }
+
+    // lazy load these
+    public get wbsItems(): WbsItem[] {
+        if ( ! this._wbsItems) {
+            this.loadItemRowWbsItems();
+        }
+ 
+        return this._wbsItems;
     }
 
     public createGrandCostItem(costCenter?: CostCenter): GrandCostItem {
@@ -125,38 +152,42 @@ export class ItemRow {
         this.loadItemRowWbsItems();
     }
     
-    loadItemRowCostItems(costItems?: CostItem[]) {
-        if (costItems == undefined) {
-            costItems = [];
+    loadItemRowCostItems(costItemsLoadFrom?: CostItem[]) {
+        if (costItemsLoadFrom == undefined) {
+            costItemsLoadFrom = [];
             if (this.item && this.item.costCenterCosts && Object.keys(this.item.costCenterCosts).length) {
 
                 Object.keys(this.item.costCenterCosts).forEach(costCenterName => {
                     const costs = this.item.costCenterCosts[costCenterName];
                     Object.keys(costs).forEach(costTypeCode => {
-                        costItems.push(costs[costTypeCode]);
+                        costItemsLoadFrom.push(costs[costTypeCode]);
                     });
                 });
             } else if (this.item && this.item.costs && Object.keys(this.item.costs).length) {
 
                 Object.keys(this.item.costs).forEach(costTypeCode => 
-                    costItems.push(this.item.costs[costTypeCode])
+                    costItemsLoadFrom.push(this.item.costs[costTypeCode])
                 );
             }
         }
 
-        this.costItems.clear();
-        costItems.forEach(ci => {
+        if (this._costItems == undefined)
+            this._costItems = [];
+        else
+            this._costItems.clear();
+
+        costItemsLoadFrom.forEach(ci => {
             let show = true;
             if (ci.costCenter && this._showTheseCostCenters)
                 show = this._showTheseCostCenters.firstOrDefault(cc => cc.id === ci.costCenter.id) != undefined;
 
             if (show)
-                this.costItems.push(ci);
+            this._costItems.push(ci);
         });
 
         // we want to sort the costItems by costCenter order (if there are costCenters) then costType order
         // we are not assuming that the order fields are filled in, someday we can be sure they will be
-        this.costItems.sort((ci1, ci2) => {
+        this._costItems.sort((ci1, ci2) => {
             let ci1Order = 0;
             let ci2Order = 0;
             const ci1CostCenter = ci1.costCenter;
@@ -188,31 +219,35 @@ export class ItemRow {
 
     }
 
-    loadItemRowGrandCostItems(grandCostItems?: GrandCostItem[]) {
+    loadItemRowGrandCostItems(grandCostItemsLoadFrom?: GrandCostItem[]) {
         const costCenters = this.collections.costCenters;
-        if (grandCostItems == undefined) {
-            grandCostItems = [];
+        if (grandCostItemsLoadFrom == undefined) {
+            grandCostItemsLoadFrom = [];
             if (costCenters && costCenters.length) {
                 costCenters.forEach(cc => {
-                    grandCostItems.push(this.createGrandCostItem(cc));
+                    grandCostItemsLoadFrom.push(this.createGrandCostItem(cc));
                 });
             } else {
-                grandCostItems.push(this.createGrandCostItem());
+                grandCostItemsLoadFrom.push(this.createGrandCostItem());
             }
         }
 
-        this.grandCostItems.clear();
-        grandCostItems.forEach(gci => {
+        if (this._grandCostItems == undefined)
+            this._grandCostItems = [];
+        else
+            this._grandCostItems.clear();
+        
+        grandCostItemsLoadFrom.forEach(gci => {
             let show = true;
             if (gci.costCenter && this._showTheseCostCenters)
                 show = this._showTheseCostCenters.firstOrDefault(cc => cc.id === gci.costCenter.id) != undefined;
 
             if (show)
-                this.grandCostItems.push(gci);
+            this._grandCostItems.push(gci);
         });
 
         // we want to sort the grandCostItems by costCenter order
-        this.grandCostItems.sort((gci1, gci2) => {
+        this._grandCostItems.sort((gci1, gci2) => {
             let gci1Order = 0;
             let gci2Order = 0;
 
@@ -228,20 +263,22 @@ export class ItemRow {
 
     }
 
-    loadItemRowWbsItems(wbsItems?: WbsItem[]) {
-        if (wbsItems == undefined) {
-            wbsItems = [];
+    loadItemRowWbsItems(wbsItemsLoadFrom?: WbsItem[]) {
+        if (wbsItemsLoadFrom == undefined) {
+            wbsItemsLoadFrom = [];
             if (this.item && this.item.wbses) {
                 Object.keys(this.item.wbses).forEach(key => 
-                    wbsItems.push(this.item.wbses[key])
+                    wbsItemsLoadFrom.push(this.item.wbses[key])
                 );
             }
         }
-        if ( ! this.wbsItems)
-            this.wbsItems = [];
+        
+        if ( ! this._wbsItems)
+            this._wbsItems = [];
+        else
+            this._wbsItems.clear();
 
-        this.wbsItems.clear();
-        wbsItems.forEach(wi => {
+        wbsItemsLoadFrom.forEach(wi => {
             let show = true;
             if (this._showTheseWbsTypes)
                 show = this._showTheseWbsTypes.firstOrDefault(wt => wt.id === wi.wbsType.id) != undefined;
