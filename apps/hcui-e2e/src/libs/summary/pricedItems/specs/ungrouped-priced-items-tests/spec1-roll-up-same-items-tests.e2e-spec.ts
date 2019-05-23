@@ -1,10 +1,10 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../../authenticate/utils/login-helper.util";
-import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.page";
-import { generateUniqueName } from "../../../common/utils/name-helper.util";
-import { SeedDataUtils } from "../utils/seed-data.util";
-import { EstimatesPage } from "../../../estimates/pages/estimates.page";
-import { TakeoffPage } from "../../../takeoff/pages/takeoff.page";
-import { deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
+import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
+import { generateUniqueName } from "../../../../common/utils/name-helper.util";
+import { SeedDataUtils } from "../../utils/seed-data.util";
+import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
+import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
+import { deleteAllEstimates } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { formatNumber } from "@angular/common";
 
 describe('Priced Items - Roll up same items tests', () => {
@@ -14,7 +14,8 @@ describe('Priced Items - Roll up same items tests', () => {
     const seeder = new SeedDataUtils();
     const fileName = 'E1.1 - Trimble WCO.pdf';
     const estimatesPage = new EstimatesPage();
-    const dataArray = [{
+    const dataArray = [
+    {
         id: '0',
         fittingEntryId: "5",
         systemName: 'Chilled Water (Return)',
@@ -133,7 +134,8 @@ describe('Priced Items - Roll up same items tests', () => {
         discountMultiplier: null,
         netPrice: 0.00,
         unitLabor: 0.333,       
-    }]
+    }
+]
 
     beforeAll(async () => {
         await seeder.login(

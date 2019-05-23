@@ -2,8 +2,8 @@ import { browser, by, promise, protractor, ElementArrayFinder, ElementFinder } f
 import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf } from '../../../common/utils/browser-wait-helper.util';
 
 export enum PricedItemsGridColumns {
-    //System = "system",
-   // Material = "material",
+    System = "system",
+    Material = "material",
     ItemType = "itemType",
     ItemDescription = "itemDescription",
     Size = "size",
@@ -52,9 +52,9 @@ export class PricedItemsPage {
     changeMultiplierButton = browser.element(by.css('button[data-test="change-multiplier"]'));
     discountMultiplierValidationSummary = this.discountMultiplierGroup.element(by.css('div[class="dx-item dx-validationsummary-item"]'));
     deselectAll = browser.element(by.id('main-content')).element(by.linkText('deselect all'));
-    footerMessage = browser.element(by.css('footer[class="d-flex"]')).element(by.className("font-weight-bold"));
+    footerMessage = browser.element(by.tagName('mep-apply-discount')).element(by.className("font-weight-bold"));
     backLink = browser.element(by.css('[data-test="back-takeoff"]'));
-    closeoutLink = browser.element(by.id('anchorCloseout'));
+    closeoutLink = browser.element(by.css('[data-test="button-next"]'));
 
     getRequiredCellValue(row, column: PricedItemsGridColumns): promise.Promise<string> {
         browser.executeScript("arguments[0].scrollIntoView()", this.getGridCell(row, column));
@@ -447,17 +447,20 @@ export class PricedItemsPage {
         const allCellValues = [];
 
         Object.keys(PricedItemsGridColumns).forEach((key) => {
-            allCellValues.push(
-                this.pricedItemsHeadersTable.element(by.css('[data-test-header="' + PricedItemsGridColumns[key] + '"]')).isPresent()
-                    .then((result) => {
-                        if (result) {
-                            browser.executeScript('arguments[0].scrollIntoView()', this.getGridCell(rowIndex, PricedItemsGridColumns[key]));
-                            return this.getRequiredCellValue(rowIndex, PricedItemsGridColumns[key]).then((cellValue) => {
-                                return cellValue;
-                            });
-                        }
-                    })
-            );
+            if (key === 'System' || key === 'Material') { }
+            else {
+                allCellValues.push(
+                    this.pricedItemsHeadersTable.element(by.css('[data-test-header="' + PricedItemsGridColumns[key] + '"]')).isPresent()
+                        .then((result) => {
+                            if (result) {
+                                browser.executeScript('arguments[0].scrollIntoView()', this.getGridCell(rowIndex, PricedItemsGridColumns[key]));
+                                return this.getRequiredCellValue(rowIndex, PricedItemsGridColumns[key]).then((cellValue) => {
+                                    return cellValue;
+                                });
+                            }
+                        })
+                );
+            }
         });
 
         return Promise.all(allCellValues).then((values) => values.filter((val) => val !== undefined));
@@ -465,6 +468,8 @@ export class PricedItemsPage {
 
     enterNewValueInGridCell(rowIndex: number, column: PricedItemsGridColumns, newValue): void {
         browser.executeScript('arguments[0].scrollIntoView()', this.getGridCell(rowIndex, column));
+
+        this.getGridCell(rowIndex, column).click();
         this.gridEditInputBox.isDisplayed().then(() => {
         }, () => {
             this.getGridCell(rowIndex, column).click();

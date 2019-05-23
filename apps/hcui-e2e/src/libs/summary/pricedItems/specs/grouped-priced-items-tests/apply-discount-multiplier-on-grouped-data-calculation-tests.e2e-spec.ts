@@ -1,16 +1,16 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../../authenticate/utils/login-helper.util";
-import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
-import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.page";
-import { createNewEstimates, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
-import { generateUniqueName } from "../../../common/utils/name-helper.util";
-import { SeedDataUtils } from "../utils/seed-data.util";
-import { TakeoffPage } from "../../../takeoff/pages/takeoff.page";
-import { takeoffData } from "../../../../../test-data/takeoff-data";
-import { EstimatesPage } from "../../../estimates/pages/estimates.page";
+import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
+import { SecondaryNavigationPage } from "../../../../common/pages/secondary-navigation.page";
+import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
+import { createNewEstimates, deleteAllEstimates } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { generateUniqueName } from "../../../../common/utils/name-helper.util";
+import { SeedDataUtils } from "../../utils/seed-data.util";
+import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
+import { takeoffData } from "../../../../../../test-data/takeoff-data";
+import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { browser } from "protractor";
-import { calculateNetPriceForRows } from "../utils/net-price-calculations-using-data-helper.util";
-import { calculateTotalPriceForRowsDiscountChanged } from "../utils/total-price-calculations-using-data-helper.util";
-import { calculateTotalPriceSummaryUsingData } from "../utils/total-price-summary-calculations-using-data-helper.util";
+import { calculateNetPriceForRows } from "../../utils/net-price-calculations-using-data-helper.util";
+import { calculateTotalPriceForRowsDiscountChanged } from "../../utils/total-price-calculations-using-data-helper.util";
+import { calculateTotalPriceSummaryUsingData } from "../../utils/total-price-summary-calculations-using-data-helper.util";
 
 describe('Priced Items - Apply discount multiplier when grouped calculation Tests:', () => {
     const pricedItemsPage = new PricedItemsPage();

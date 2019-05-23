@@ -14,19 +14,28 @@ exports.config = {
   allScriptsTimeout: 60000,
   specs: [
     //DONE:
-    // './src/**/discount-multiplier-change-net-price-and-total-price-calculation-tests.e2e-spec.ts',
-    // './src/**/discount-multiplier-column-tests.e2e-spec.ts',
+    //'./src/**/spec**.ts'
     // './src/**/edited-cell-value-color-tests.e2e-spec.ts',
-    // './src/**/export-tests.e2e-spec.ts',
+    // './src/**/spec11-export-tests.e2e-spec.ts',
     // './src/**/grid-tests.e2e-spec.ts',
     // './src/**/group-by-drawing.e2e-spec.ts',
-    // './src/**/roll-up-same-items-tests.e2e-spec.ts',
+    // './src/**/spec1-roll-up-same-items-tests.e2e-spec.ts',
+    // './src/**/spec2-net-price-column-tests.e2e-spec.ts',
+    // './src/**/spec3-net-price-change-discount-multiplier-and-total-price-calculation-tests.e2e-spec.ts',
+    // './src/**/spec4-discount-multiplier-column-tests.e2e-spec.ts',
+    //'./src/**/spec5-discount-multiplier-change-net-price-and-total-price-calculation-tests.e2e-spec.ts',
     // './src/**/grouping-by-columns-tests.e2e-spec.ts',
-    // './src/**/labor-column-tests.e2e-spec.ts',
+    // './src/**/spec6-labor-column-tests.e2e-spec.ts',
     // './src/**/labor-total-tests-on-ungrouped-items.e2e-spec.ts',
-    // './src/**/search-tests.e2e-spec.ts',
-    // './src/**/material-total-when-net-price-changed-tests-on-ungroup-items.e2e-spec.ts',  
+    // './src/**/spec12-search-tests.e2e-spec.ts',
+    //'./src/**/spec8-material-total-when-net-price-changed-tests-on-ungroup-items.e2e-spec.ts',  
+   //'./src/**/spec10-labor-total-on-footer-tests.e2e-spec.ts',
+   // './src/**/spec9-material-total-and-discount-multiplier-change-tests-on-ungrouped-items.e2e-spec.ts'
     // './src/**/material-total-and-discount-multiplier-change-tests-on-ungrouped-items.e2e-spec.ts',   
+    //'./src/**/spec12-page-footer-tests.e2e-spec.ts'
+    //'./src/**/**/spec13-apply-discount-multiplier-button-UI-tests.e2e-spec.ts'
+    //'./src/**/**/spec15-apply-discount-multiplier-pop-up-UI-tests.e2e-spec.ts'
+    './src/**/**/spec16-page-footer-tests.e2e-spec.ts'
 
 
     //passing and done scripts :        
@@ -34,8 +43,8 @@ exports.config = {
     // './src/**/apply-discount-multiplier-calculation-tests.e2e-spec.ts',
     // './src/**/apply-discount-multiplier-on-grouped-data-calculation-tests.e2e-spec.ts',    
 
+
     
-     './src/**/net-price-column-tests.e2e-spec.ts',
     // './src/**/page-footer-tests.e2e-spec.ts',
 
 
@@ -56,13 +65,14 @@ exports.config = {
     //multi-level-grouping-by-columns-tests.e2e-spec1.ts
     //grouped-items-export-tests.e2e-spec1.ts
   ],
-  //  suites: {
+    suites: {
   //    Drawings :  './src/**/drawings/specs/*.e2e-spec.ts',
   //    PricedItems: './src/**/pricedItems/specs/*.e2e-spec.ts',
+  //ungroupedPricedItems : './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',
   //   QuotedItems : './src/**/quotedItems/specs/*.e2e-spec.ts',
   //   Estimates : './src/**/estimates/specs/*.e2e-spec.ts',
   //   Common : './src/**/common/specs/*.e2e-spec.ts',
-  // },
+   },
   capabilities: {
     'browserName': 'chrome',
     chromeOptions: {
