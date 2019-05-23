@@ -9,7 +9,7 @@ exports.config = {
     getPageTimeout: 90000,
     directConnect: true,
     params: {
-        username: 'sharan_venkatesh@trimble.com',
+        username: 'venkateshkumar_selvarajan@trimble.com',
         password: 'Welcome@123',
         baseUrl: 'http://localhost:4200/'
         //baseUrl: 'https://staging.stimating.com/twine/'

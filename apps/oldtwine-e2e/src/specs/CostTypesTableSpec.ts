@@ -26,6 +26,10 @@ const jsonCostTypesTable = require('../testData/costTypesTableData.json');
 
 describe("Verify Cost Types page and table ", () => {
 
+    beforeEach(() => {
+        common.Init();
+    });
+
     it('User should be able to sign in to twine with valid credentials', () => {
         loginPage.login(params.username, params.password);
         browserWaitHelper.waitForElement(dashboardPage.dashboardHeader);
@@ -328,26 +332,26 @@ describe("Verify Cost Types page and table ", () => {
     });
 
     it('Make sure the user is able to add a new row upon clicking the add button with default focus in cost category text field', () => {
-        costTypeTable.retrieveCostCategoryRowCountBeforeAdding();
+        costTypeTable.retrieveCostCategoryRowCountBeforeAdditionDeletionDuplication();
         costTypeTable.ensureNewlyAddedLineItemIsInEditStatus();
         common.borderbottomblue(costTypeTable.newCostCategoryNameBorderBottom);
-        costTypeTable.retrieveCostCategoryRowCountAfterAdding();
+        costTypeTable.retrieveCostCategoryRowCountAfterAdditionDeletionDuplication();
     });
 
     it("Make sure that the cost category row count is incremented by 1 after creating a new cost category", () => {
-        expect(MyGlobals.costCategoryRowCountAfterAdding).toEqual(MyGlobals.costCategoryRowCountBeforeAdding + 1);
+        expect(MyGlobals.costCategoryRowCountAfterAdditionDeletionDuplication).toEqual(MyGlobals.costCategoryRowCountBeforeAdditionDeletionDuplication + 1);
     });
 
     it('Make sure more button in a newly added row has only Delete option before adding cost category name ', () => {
         costTypeTable.moreButton.last().click();
-        costTypeTable.moreButtonListItems.last().getText().then((item) => {
+        costTypeTable.moreButtonDropDownList.last().getText().then((item) => {
             expect(item).not.toContain(jsonCostTypesTable.expectedText.duplicateText);
         })
     });
 
     it('User should be able to see placeholder texts in both cost category field and cost type dropdown in the newly added row', () => {
         expect(costTypeTable.newCostCategoryName.getAttribute("placeholder")).toBe(jsonCostTypesTable.newTableRow.costCategoryPlaceholder);
-        expect(costTypeTable.costTypePlaceholder.getText()).toContain(jsonCostTypesTable.newTableRow.costTypePlaceholder);
+        expect(costTypeTable.costTypePlaceholder.first().getText()).toContain(jsonCostTypesTable.newTableRow.costTypePlaceholder);
     });
 
     it('Hitting TAB without entering the value in the mandatory field, should throw an error message', async () => {
@@ -357,15 +361,15 @@ describe("Verify Cost Types page and table ", () => {
     });
 
     it('User should not be able to add new cost category row without entering value in the mandatory field of an already existing newly added cost category', () => {
-        costTypeTable.retrieveCostCategoryRowCountBeforeAdding();
+        costTypeTable.retrieveCostCategoryRowCountBeforeAdditionDeletionDuplication();
         costTypeTable.addButton.click();
         common.borderbottomred(costTypeTable.newcostCategoryFieldError);
         common.retrieveErrorString(costTypeTable.newcostCategoryFieldError, jsonCommonData.errorString.blankInput);
-        costTypeTable.retrieveCostCategoryRowCountAfterAdding();
+        costTypeTable.retrieveCostCategoryRowCountAfterAdditionDeletionDuplication();
     });
 
     it("Make sure that the cost category row count is not incremented by 1 when the user clicks on add button again without saving the existing newly added cost category row", () => {
-        expect(MyGlobals.costCategoryRowCountAfterAdding).toEqual(MyGlobals.costCategoryRowCountBeforeAdding);
+        expect(MyGlobals.costCategoryRowCountAfterAdditionDeletionDuplication).toEqual(MyGlobals.costCategoryRowCountBeforeAdditionDeletionDuplication);
     });
 
     it('On entering a single character into cost category field, Error message for minimum length has to be displayed', () => {
@@ -551,17 +555,30 @@ describe("Verify Cost Types page and table ", () => {
 
     it('Verify that the user is able to delete a newly added cost category row without entering value in the mandatory field', () => {
         costTypeTable.addButton.click();
-        costTypeTable.retrieveCostCategoryRowCountBeforeDeletion();
+        costTypeTable.retrieveCostCategoryRowCountBeforeAdditionDeletionDuplication();
     });
 
     it("Make sure that the cost category row count is decreased by 1 after deleting a newly added cost category row", () => {
         costTypeTable.moreButton.last().click();
         costTypeTable.deleteOption.last().click().then(() => {
-            costTypeTable.retrieveCostCategoryRowCountAfterDeletion();
-            expect(MyGlobals.costCategoryRowCountAfterDeletion).toEqual(MyGlobals.costCategoryRowCountAfterDeletion - 1);
+            costTypeTable.retrieveCostCategoryRowCountAfterAdditionDeletionDuplication();
+            expect(MyGlobals.costCategoryRowCountAfterAdditionDeletionDuplication).toEqual(MyGlobals.costCategoryRowCountAfterAdditionDeletionDuplication - 1);
         })
     })
 
+    it('User should be able to duplicate an already existing cost category', () => {
+        costTypeTable.duplicateAnAlreadyExistingCostCategory(costTypeTable.moreButton.first(), costTypeTable.moreDropDownListItems.first());
+    })
 
+    it('Verify that the details of the duplicated cost category row', () => {
+        costTypeTable.verifyTheDetailsOfDuplicatedCostCategory();
+    })
 
+    it('User should be able to duplicate the already duplicated cost category', () => {
+        costTypeTable.duplicateAnAlreadyExistingCostCategory(costTypeTable.moreButton.get(1), costTypeTable.moreDropDownListItems.get(2));
+    })
+
+    it('Verify that the details of the duplicated cost category row', () => {
+        costTypeTable.verifyTheDetailsOfDuplicatedCostCategory();
+    })
 })

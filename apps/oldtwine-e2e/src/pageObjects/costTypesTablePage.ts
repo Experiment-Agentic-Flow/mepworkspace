@@ -2,14 +2,12 @@ import { element, by, browser, protractor } from "protractor";
 import { MyGlobals } from '../../globals';
 import { CompanyDivisions } from './divisionsCompanySettingsPage';
 import { Common } from "../utils/common.util";
-import { NavigationHelper } from '../utils/navigationHelper.util';
 
 const jsonCostTypesTable = require('../testData/costTypesTableData.json');
 const jsonCompanyDivisions = require('../testData/divisionsCompanySettingsData.json');
 
 const companyDivisions = new CompanyDivisions();
 const common = new Common();
-const moreOptions = [];
 
 
 export class CostTypeTable {
@@ -19,7 +17,7 @@ export class CostTypeTable {
     moreButton = element.all(by.id("cost-type-more-menuButton"));
     moreButtonDropDownList = element.all(by.css("div > more-menu > div > ul"));
     moreButtonDropDownListItems = element.all(by.css("hcworkspace-costtypetable > div > div:nth-child(2) > div:nth-child(3) > hcworkspace-costtype-row > div > div > div:nth-child(6) > more-menu > div > ul > li > a"));
-    moreButtonListItems = element.all(by.id("cost-type-more-menuList"));
+    moreDropDownListItems = element.all(by.css("hcworkspace-costtypetable > div > div:nth-child(2) > div > hcworkspace-costtype-row > div > div > div:nth-child(6) > more-menu > div > ul > li > a"));
     deleteOption = element.all(by.id("bsdropdown-noroute-item-Delete"));
     duplicateOption = element.all(by.id("bsdropdown-noroute-item-Duplicate"));
     columnHeaders = element.all(by.css("div[class='row align-items-center w-100 header-row'] > div[data-placement='top']"));
@@ -39,6 +37,7 @@ export class CostTypeTable {
     newCostCategoryNameBorderBottom = element(by.css("div[id='costcategory-name-undefinedBar']"));
     costTypePlaceholder = element(by.css("span[class='placeholder-text placeholder-style']"));
     costCategories = element.all(by.css("div[class='text-input-div-medium text-input-div-noborder']"));
+    costTypeValue = element.all(by.className("flexColumnFill useEllipses"));
     newRowMoreButton = element.all(by.id("cost-type-more-menuButton")).get(5);
     newcostCategoryFieldError = element(by.css("div[id='costcategory-name-undefinedError']"))
 
@@ -63,31 +62,19 @@ export class CostTypeTable {
     }
 
     //Method to retrieve cost category count before adding a new cost category
-    async retrieveCostCategoryRowCountBeforeAdding(): Promise<number> {
-        await common.retrieveCount(this.costCategories);
-        MyGlobals.costCategoryRowCountBeforeAdding = MyGlobals.retrievedCount;
-        return MyGlobals.costCategoryRowCountBeforeAdding;
+    async retrieveCostCategoryRowCountBeforeAdditionDeletionDuplication(): Promise<number> {
+        await common.retrieveCount(this.costCategories).then(() => {
+            MyGlobals.costCategoryRowCountBeforeAdditionDeletionDuplication = MyGlobals.retrievedCount;
+        })
+        return MyGlobals.costCategoryRowCountBeforeAdditionDeletionDuplication;
     }
 
     //Method to retrieve cost category count before adding a new cost category
-    async retrieveCostCategoryRowCountAfterAdding(): Promise<number> {
-        await common.retrieveCount(this.costCategories);
-        MyGlobals.costCategoryRowCountAfterAdding = MyGlobals.retrievedCount;
-        return MyGlobals.costCategoryRowCountAfterAdding;
-    }
-
-    //Method to retrieve cost category count before deletion a new cost category
-    async retrieveCostCategoryRowCountBeforeDeletion(): Promise<number> {
-        await common.retrieveCount(this.costCategories);
-        MyGlobals.costCategoryRowCountBeforeDeletion = MyGlobals.retrievedCount;
-        return MyGlobals.costCategoryRowCountBeforeDeletion;
-    }
-
-    //Method to retrieve cost category count after deletion a new cost category
-    async retrieveCostCategoryRowCountAfterDeletion(): Promise<number> {
-        await common.retrieveCount(this.costCategories);
-        MyGlobals.costCategoryRowCountAfterDeletion = MyGlobals.retrievedCount;
-        return MyGlobals.costCategoryRowCountAfterDeletion;
+    async retrieveCostCategoryRowCountAfterAdditionDeletionDuplication(): Promise<number> {
+        await common.retrieveCount(this.costCategories).then(() => {
+            MyGlobals.costCategoryRowCountAfterAdditionDeletionDuplication = MyGlobals.retrievedCount;
+        })
+        return MyGlobals.costCategoryRowCountAfterAdditionDeletionDuplication;
     }
 
     //Method to verify that upon clicking the Add button, a new row should be added to the bottom of the table with default focus in division field
@@ -235,5 +222,42 @@ export class CostTypeTable {
             this.retrieveCostCategoryList();
             expect(MyGlobals.costCategoryListItems).not.toContain(MyGlobals.ccName);
         })
+    }
+
+    //Method to duplicate an already existing Cost category
+    duplicateAnAlreadyExistingCostCategory(moreButton, moreDropDownOptions): any {
+        moreButton.click().then(() => {
+            moreDropDownOptions.click().then(() => {
+                common.retrieveCurrentSystemDate();
+                common.retrieveCurrentSysDateAndSubtractOneMinuteFromIt();
+                common.retrieveCurrentSysDateAndAddAMinuteToIt();
+            })
+        })        
+    }
+
+    //Method for retrieve Cost Category Duplicated line item details as started with copy of 
+    async verifyTheDetailsOfDuplicatedCostCategory(): Promise<any> {
+        await this.retrieveCostCategoryRowCountAfterAdditionDeletionDuplication();
+        if (MyGlobals.costCategoryRowCountAfterAdditionDeletionDuplication === 2) {
+            this.costCategoryInputField.first().getAttribute('ng-reflect-model').then((value) => {
+                expect(this.costCategoryInputField.get(1).getAttribute('ng-reflect-model')).toBe('Copy of ' + value);
+            })
+            this.costTypeValue.first().getText().then((costType) => {
+                expect(this.costTypeValue.get(1).getText()).toBe(costType)
+            }).then(() => {
+                common.verifyRecordedModifiedDate(this.dateModified.get(1));
+            })
+
+        }
+        else if (MyGlobals.costCategoryRowCountAfterAdditionDeletionDuplication === 3) {
+            this.costCategoryInputField.first().getAttribute('ng-reflect-model').then((value) => {
+                expect(this.costCategoryInputField.last().getAttribute('ng-reflect-model')).toBe('Copy 1 of ' + value);
+            })
+            this.costTypeValue.get(1).getText().then((costType) => {
+                expect(this.costTypeValue.get(2).getText()).toBe(costType)
+            }).then(() => {
+                common.verifyRecordedModifiedDate(this.dateModified.get(2));
+            })
+        }
     }
 }

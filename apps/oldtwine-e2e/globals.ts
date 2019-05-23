@@ -20,15 +20,12 @@ export class MyGlobals {
     static addedSysTime = "";
     static projectTileCount;
     static folderNameListProjectInventory = new Array();
-    static costCategoryListItemsAfterDelete = new Array();
     static costCategoryListItems = new Array();
-    static costCategoryRowCountBeforeDeletion: number;
-    static costCategoryRowCountAfterDeletion: number;
     static ccCountAfterDeletion: number;
     static retrievedCount: number;
     static ccCountBeforeDeletion: number;
-    static costCategoryRowCountBeforeAdding: number;
-    static costCategoryRowCountAfterAdding: number;
+    static costCategoryRowCountBeforeAdditionDeletionDuplication: number;
+    static costCategoryRowCountAfterAdditionDeletionDuplication: number;
     static clTileCountBeforeCreation: number;
     static clTileCountAfterCreation: number;
     static ccName = ""
