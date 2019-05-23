@@ -2,9 +2,9 @@ import { NgModule } from "@angular/core"
 import { CommonModule } from "@angular/common";
 import { MatIconModule } from "@angular/material";
 
-import { ChipLiteComponent } from "./ChipLiteComponent";
-import { ChipLiteDeleteComponent } from "./ChipLiteDeleteComponent";
-import { ChipLiteSelectComponent } from "./ChipLiteSelectComponent";
+import { ChipLiteComponent } from "./chip-lite.component";
+import { ChipLiteDeleteComponent } from "./chip-lite-delete.component";
+import { ChipLiteSelectComponent } from "./chip-lite-select.component";
 
 @NgModule({
     imports: [

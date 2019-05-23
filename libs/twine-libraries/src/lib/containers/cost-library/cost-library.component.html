@@ -23,7 +23,12 @@
               <icon-button icon="common:filtericon" class="library-icon" id="filter"></icon-button>
               -->
               <!-- font buttons -->
-              <icon-button fontIcon="true" shouldShowCircle="false" icon="settings" class="library-icon" id="settings" i18n-title="Settings@@Settings" title="Settings"></icon-button>
+              <icon-button 
+                id="settings"
+                fontIcon="true" shouldShowCircle="false" icon="settings" class="library-icon"  
+                i18n-title="Settings@@Settings" title="Settings"
+                (onButton)="settingsPanel.show()">
+              </icon-button>
               <icon-button fontIcon="true" shouldShowCircle="false" icon="model_grid" class="library-icon" id="gridon" i18n-title="View Grid@@View_Grid" title="View Grid"></icon-button>
               <icon-button fontIcon="true" shouldShowCircle="false" icon="filter" class="library-icon" id="filter" i18n-title="Filter@@Filter" title="Filter"></icon-button>
 
@@ -63,10 +68,10 @@
             </div>
           </div>
         </div>
-        <items-container [library]=library></items-container>
-        <!--<side-panel #settingsPanel id="settingsPanel" class="side-panel-float-right">
-          <cost-library-settings [libraryLogic]="logic"></cost-library-settings>
-        </side-panel> -->
+        <items-container [library]="library"></items-container>
+        <side-panel #settingsPanel id="settingsPanel" class="side-panel-float-right">
+          <cost-library-settings [library]="library"></cost-library-settings>
+        </side-panel>
       </div>
     </div>
   </div>
