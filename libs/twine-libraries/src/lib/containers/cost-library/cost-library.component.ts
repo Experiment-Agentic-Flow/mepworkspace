@@ -82,8 +82,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     vm.id = dto.id;
     vm.name = dto.name;
     vm.notes = dto.notes;
+    vm.enablePricing = dto.enablePricing;
 
-    if (dto.costCenters.length > 0){
+    if (dto.costCenters && dto.costCenters.length > 0){
       this.library.costCenters = [];
       dto.costCenters.forEach(cc => {
         let ccvm = new CostCenterVM();
@@ -325,7 +326,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     library.systemCostTypes = [];
     library.costCenters = [];
     library.name = "Sample Cost Library";
-
+    
     //cost types
     let costType = new CostTypeVM();
     costType.id = "1";
@@ -552,6 +553,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     wbs9.name = "Insured";
     library.systemWbses.push(wbs9);
 
+    library.enablePricing = true;
     library.costCenters = [];
 
     let costCenter = new CostCenterVM();

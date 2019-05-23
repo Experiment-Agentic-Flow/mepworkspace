@@ -1,4 +1,5 @@
 import { Component, Input } from "@angular/core";
+import DataSource from "devextreme/data/data_source"
 
 @Component({ selector: 'dx-list', template: '' })
 export class DxListTestDoubleComponent {
@@ -11,7 +12,12 @@ export class DxListTestDoubleComponent {
     @Input() focusStateEnabled
     @Input() activeStateEnabled;
     @Input() visible;
-    @Input() dataSource;
+    @Input() dataSource: DataSource;
     @Input() selectedItemKeys;
-    @Input() showSelectionControls
+    @Input() showSelectionControls;
+    @Input() allowItemReordering: boolean;
+    @Input() allowItemDeleting: boolean;
+    @Input() searchEnabled: boolean;
+    @Input() searchExpr: string;
+    @Input() hoverStateEnabled: boolean;
 }
