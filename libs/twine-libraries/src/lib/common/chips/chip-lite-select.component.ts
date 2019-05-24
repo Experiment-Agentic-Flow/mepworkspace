@@ -1,15 +1,15 @@
 import { Component, Output, EventEmitter, ViewEncapsulation } from "@angular/core"
-import { ChipLiteComponent } from "./ChipLiteComponent";
+import { ChipLiteComponent } from "./chip-lite.component";
 
 /**
  * Light weight chip with a label, selected state and selected event.
  */
 @Component({
     selector: "chip-lite-select",
-    templateUrl: "./ChipLiteSelectComponent.html",
+    templateUrl: "./chip-lite-select.component.html",
     styleUrls: [
-        "./ChipLite.css",
-        "./ChipLiteSelectComponent.css"
+        "./chip-lite.component.css",
+        "./chip-lite-select.component.css"
     ],
     encapsulation: ViewEncapsulation.None
 })
