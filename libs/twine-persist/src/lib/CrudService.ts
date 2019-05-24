@@ -35,6 +35,7 @@ export class CrudService
       return this.postRequest<T>("", value);
   }
 
+  // TODO: (ED 052419)  Patch requires a JSON patch, not a dictionary.
   // values must have id
   update<T>(values: {[key: string]: any}): Observable<T> {
     let id = values["id"];
