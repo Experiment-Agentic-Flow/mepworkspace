@@ -21,7 +21,6 @@ import { ItemFormWbsRowComponent } from "./ItemFormWbsRowComponent"
 */
 import { TabsComponent, TabComponent } from "../../../common/tabs/TabsComponent"
 import { ItemRowContainerComponent } from "./ItemRowContainerComponent"
-import { ItemDto } from "apps/twineui/src/app/dto/item";
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
 
 xdescribe(ItemRowContainerComponent.name, () => {
@@ -65,7 +64,7 @@ xdescribe(ItemRowContainerComponent.name, () => {
   it("should have default UI items", () => {
     const helper = new TestHelper(fixture.debugElement);
     // Must have these
-    helper.mustHaveIds([comp.id, `${comp.id}-tab1`, `${comp.id}-tab2`, `${comp.id}-tab3`/*, `${comp.id}-nocost`*/]);
+    helper.mustHaveIds([comp.id, `${comp.id}-tab1`, `${comp.id}-tab2`, `${comp.id}-tab3`/*, `${comp.id}-nocost`*/, `item-more-menu-${comp.id}`]);
     // Right tab states
     expect(comp.tabsComp.tabs[0].active).toBeTruthy();
     expect(comp.tabsComp.tabs[1].active).toBeFalsy();
