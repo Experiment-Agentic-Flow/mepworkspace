@@ -191,6 +191,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
             const values = {id: this.item.id};
             Object.assign(values, changes);
             //save to db
+            // Controller's PartialUpdate doesn't return data
             this.itemUpdateSub = this.itemService.update(values).subscribe(data => {
                 const itemReturned = data;
                 fieldNamesOfChanges.forEach(fieldName => {
