@@ -104,7 +104,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
             this.dataEntryLogics.clear();
 
             this.columnInfos.forEach(column => {
-                const entry = new DataEntryInfo(column.dataEntryMode, column.fieldName, column.dataType, column.fieldDisplayName, column.width, column.align, column.format, column.textInputRules);
+                const entry = new DataEntryInfo(column.dataEntryMode, column.fieldName, column.dataType, column.fieldDisplayName, column.width, column.align, column.format, column.rules);
                 entries.push(entry);
             });
 
