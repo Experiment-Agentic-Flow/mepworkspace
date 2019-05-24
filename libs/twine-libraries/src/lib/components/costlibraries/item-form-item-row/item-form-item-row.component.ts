@@ -37,7 +37,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     //@Input() systemCostTypes: CostType[];
     @Input() itemColumnInfos: any[];
     @Input() testItemUniqueItemCode: {isUnique: (itemRow: ItemRow, value: string) => boolean}; 
-    @Output() fieldChanged = new EventEmitter<string>();
+    @Output() fieldChanged = new EventEmitter<object>();
     @Output() costItemAdded = new EventEmitter<CostType>();
     @Output() costItemRemoved = new EventEmitter<CostType>();
     @Output() focusChanged = new EventEmitter<boolean>();
@@ -113,12 +113,12 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
                 let logic: DataEntryLogic;
 
                 if (entry.fieldName === "costTypes") {
-                    const costTypes = this.itemRow.collections.systemCostTypes;
-                    const checkableItems = costTypes || [];//costTypes ? costTypes.map(ct => ({ id: ct.id, name: ct.name })) : [];
+                    const costTypes = this.itemRow.collections.systemCostTypes || [];
+                    const checkableItems = costTypes;
 
                     logic = new DataEntryLogic(elementId, undefined, entry, this.valueChanged);
                     logic.comboBoxSource = checkableItems;
-                    logic.checkBoxComboBoxSelectedIds = this.costTypeSelectedIds(); 
+                    logic.checkBoxComboBoxSelectedIds = this.costTypeSelectedIds(costTypes); 
                  } else {
                     // regular fields
                     let value = FieldUtils.getFieldValue(this.item, entry.fieldName);
@@ -169,8 +169,9 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
             }
 
             if (oldValue != newValue) {
-                FieldUtils.setFieldValue(this.item, fieldName, newValue);
-                this.fieldChanged.emit(fieldName);
+                const values = {};
+                FieldUtils.setFieldValue(values, fieldName, newValue);
+                this.fieldChanged.emit(values);
             }
         }
     };
@@ -269,10 +270,12 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         return errorCode == "";
     }
 
-    costTypeSelectedIds(): string[] {
-        const costTypes = this.itemRow.collections.systemCostTypes;
+    costTypeSelectedIds(costTypes: CostType[]): string[] {
         const usedCostTypeIds: string[] = [];
         const selectedIds: string[] = [];
+
+        if ( ! costTypes)
+            return selectedIds;
 
         // assumption: if there are item.costsCenterCosts, use the first on, else use item.costs
         let costs = undefined;
@@ -312,6 +315,9 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         const costTypesToAdd: CostType[] = [];
         const costTypesToRemove: CostType[] = [];
         const unSelectedIds: string[] = [];
+
+        if ( ! costTypes)
+            return;
 
         // figure out which types have been added
         costTypes.forEach(costType => {

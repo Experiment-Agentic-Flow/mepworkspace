@@ -31,7 +31,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges{
     //@Input() item: Item;
     @Input() itemColumnInfos: {fieldName: string, width: string}[];  //optional
     @Input() testItemUniqueItemCode: {exists: (value: string) => boolean}; 
-    @Output() fieldChanged = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem | GrandCostItem, fieldName: string}>();
+    @Output() fieldChanged = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object}>();
     @Output() itemAdded = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem}>();
     @Output() itemDeleted = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem}>();
 
@@ -146,12 +146,12 @@ export class ItemRowContainerComponent implements OnInit, OnChanges{
     // TODO: decide if the ItemsContainer is responsible for talking to the persist layer or if the ItemRowContainer is
     // For now, we are passing it up
 
-    costItemFieldChanged(itemRow: ItemRow, costItem: CostItem, fieldName: string) {
-        this.fieldChanged.emit({itemRow: itemRow, item: costItem, fieldName: fieldName});
+    costItemFieldChanged(itemRow: ItemRow, costItem: CostItem, values: object) {
+        this.fieldChanged.emit({itemRow: itemRow, item: costItem, values: values});
     }
 
-    grandCostItemFieldChanged(itemRow: ItemRow, grandCostItem: GrandCostItem, fieldName: string) {
-        this.fieldChanged.emit({itemRow: itemRow, item: grandCostItem, fieldName: fieldName});
+    grandCostItemFieldChanged(itemRow: ItemRow, grandCostItem: GrandCostItem, values: object) {
+        this.fieldChanged.emit({itemRow: itemRow, item: grandCostItem, values: values});
     }
 
     costItemAdded(itemRow: ItemRow, costType: CostType) {
@@ -193,15 +193,19 @@ export class ItemRowContainerComponent implements OnInit, OnChanges{
     }
 
 
-    itemFieldChanged(itemRow: ItemRow, fieldName: string) {
-        this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, fieldName: fieldName});
+    itemFieldChanged(itemRow: ItemRow, values: object) {
+        this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, values: values});
     }
 
     wbsItemAssigned(itemRow: ItemRow, wbsItem: WbsItem) {
         itemRow.item.wbses[wbsItem.wbsType.code] = wbsItem;
         // just one idea of how to pass this info back
         const wbsesFieldName = this.nameof<Item>("wbses");
-        this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, fieldName: wbsesFieldName + "." + wbsItem.wbsType.code});
+        const values = {};
+        const assign = {};
+        assign[wbsItem.wbsType.code] = wbsItem;
+        values[wbsesFieldName] = assign;
+        this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, values: values});
     }
 
     onMouseEnter() {

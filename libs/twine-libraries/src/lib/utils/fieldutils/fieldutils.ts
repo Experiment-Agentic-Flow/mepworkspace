@@ -10,9 +10,8 @@ export class FieldUtils {
     }
 
     static setFieldValue(item: Object, fieldName: string, value: number | string | boolean | Date) {
-       // TODO: FieldUtils.setValueFromPropertyPath(item, fieldName, newValue);
-       if (item.hasOwnProperty(fieldName))
-            item[fieldName] = value;
+        // TODO: FieldUtils.setValueFromPropertyPath(item, fieldName, newValue);
+        item[fieldName] = value;
     }
 
     static defaultValueFromDataType(dataType: DataType) : any {
@@ -34,9 +33,9 @@ export class FieldUtils {
     // property "displayNameConversion" and return the value of that property.
     // Return undefined if no matching defined entry is found
     static displayNameFromFieldName(item: Object, fieldName: string): string | undefined {
-        const lookFor = ("displayName" + fieldName).toLocaleLowerCase();
+        const lookFor = ("displayName" + fieldName).toLowerCase();
             
-        const match = Object.keys(item).firstOrDefault(key => key.toLocaleLowerCase() === lookFor);
+        const match = Object.keys(item).firstOrDefault(key => key.toLowerCase() === lookFor);
     
         if (match) {
             const displayName = item[match]; 

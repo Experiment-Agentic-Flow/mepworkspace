@@ -67,6 +67,13 @@ export class ItemsContainerComponent implements OnInit, OnChanges, AfterViewChec
     if (jobCostCategoryWbsType)
         this.jobCostCategoryWbsItems = jobCostCategoryWbsType.wbses || [];
 
+    // TODO: remove this mock data a some point
+    if ( ! this.library.formulas || this.library.formulas.length === 0) {
+        this.library.formulas = [];
+        this.library.formulas.push({id: "1", name: "Slab Area"});
+        this.library.formulas.push({id: "2", name: "Slab Volume"});
+    }
+
         this.buildItemRows();
     }
 
@@ -241,12 +248,13 @@ export class ItemsContainerComponent implements OnInit, OnChanges, AfterViewChec
         }
     }
 
-    public fieldChanged(change: {itemRow: ItemRow, item: Item | CostItem | GrandCostItem, fieldName: string}) {
+    public fieldChanged(change: {itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object}) {
         const nameof = <T>(name: keyof T) => name;   
+        const msgArg = JSON.stringify(change.values);
         // TODO: save the change
         if (change.item instanceof Item) {
-            alert(`pretend we saved-to-persist the change of field '${change.fieldName}' of item '${change.item.description}'`); 
-            if (change.fieldName === "code") {
+            alert(`pretend we saved-to-persist the change '${msgArg}' of item '${change.item.description}'`); 
+            if (change.values.hasOwnProperty("code")) {
                 if (change.item.id === undefined) {
                     // TODO: this is where we persist the item
                     change.item.id = "abc123"; // pretend we have id now
@@ -257,9 +265,9 @@ export class ItemsContainerComponent implements OnInit, OnChanges, AfterViewChec
             const costType = change.item.costType;
             const costCenter = change.item.costCenter;
             if (costCenter)
-                alert(`pretend we saved-to-persist the change of field '${change.fieldName}' of costType '${costType.name}' of costCenter '${costCenter.name}' of item '${change.itemRow.item.description}'`); 
+                alert(`pretend we saved-to-persist the change '${msgArg}' of costType '${costType.name}' of costCenter '${costCenter.name}' of item '${change.itemRow.item.description}'`); 
             else
-                alert(`pretend we saved-to-persist the change of field '${change.fieldName}' of costType '${costType.name}' of item '${change.itemRow.item.description}'`); 
+                alert(`pretend we saved-to-persist the change '${msgArg}' of costType '${costType.name}' of item '${change.itemRow.item.description}'`); 
         }
     }
 
