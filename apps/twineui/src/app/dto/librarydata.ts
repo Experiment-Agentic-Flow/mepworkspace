@@ -10,4 +10,5 @@ export class LibraryDataDto {
     items: ItemDto[];
     wbs: WbsDto[];
     costCenters: CostCenterDto[];
+    enablePricing: boolean;
 }

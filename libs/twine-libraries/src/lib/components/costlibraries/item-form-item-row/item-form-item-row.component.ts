@@ -300,6 +300,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         //         usedCostTypeIds.push(ci.costType.id);
         // });
 
+        if (costTypes)
         costTypes.forEach(ct => {
             const inUse = usedCostTypeIds.firstOrDefault(ctUsedId => ct.id === ctUsedId);
             if (inUse)

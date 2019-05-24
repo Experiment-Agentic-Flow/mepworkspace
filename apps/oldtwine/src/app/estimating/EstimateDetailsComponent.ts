@@ -10,7 +10,7 @@ import { NameSearchType, SuggestionSelection } from "../../../../../libs/twine-l
 import { LeadEstimatorDto } from "./dto/LeadEstimator"
 import { LeadEstimatorServiceClient } from "./serviceClients/LeadEstimatorServiceClient"
 import { ProjectDto } from "./dto/Project"
-import { LocalizationManager } from "../../common/localization/LocalizationManager"
+import { LocalizationManager } from "../../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager"
 
 import { SmartCategoryQuestionServiceClient, SmartCategoryAnswerServiceClient, systemQuestionNames } from "./serviceClients/SmartCategoryServiceClients"
 import { SmartCategoryQuestionDto } from "./dto/SmartCategoryQuestion"
@@ -19,7 +19,7 @@ import { WizardHelper } from "./ProjectCreationLogic";
 import { BehaviorSubject } from "rxjs";
 import { WjInputDate, WjInputDateTime } from "wijmo/wijmo.angular2.input";
 import { ErrorMessagesComponent } from "../../common/components/ErrorMessagesComponent";
-import { DateTimeFormats } from "../../common/localization/DateTimeFormats"
+import { DateTimeFormats } from "../../../../../libs/twine-libraries/src/lib/common/localization/DateTimeFormats"
 
 @Component({
     selector: "estimate-details",

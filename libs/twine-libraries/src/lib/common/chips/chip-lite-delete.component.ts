@@ -1,15 +1,15 @@
 import { Component, Output, EventEmitter, ViewEncapsulation } from "@angular/core"
-import { ChipLiteComponent } from "./ChipLiteComponent";
+import { ChipLiteComponent } from "./chip-lite.component";
 
 /**
  * Light weight chip with a label and delete event.
  */
 @Component({
     selector: "chip-lite-delete",
-    templateUrl: "./ChipLiteDeleteComponent.html",
+    templateUrl: "./chip-lite-delete.component.html",
     styleUrls: [
-        "./ChipLite.css",
-        "./ChipLiteDeleteComponent.css"
+        "./chip-lite.component.css",
+        "./chip-lite-delete.component.css"
     ],
     encapsulation: ViewEncapsulation.None
 })
