@@ -22,7 +22,7 @@ import { RowHelper } from '../../../utils/row-helper/row-helper';
     ]
 })
 
-export class ItemsContainerComponent implements OnInit, OnChanges, AfterViewChecked {
+export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     
     private _library: LibraryDataVM
     @Input() 
@@ -71,18 +71,12 @@ export class ItemsContainerComponent implements OnInit, OnChanges, AfterViewChec
         if (jobCostCategoryWbsType)
             this.jobCostCategoryWbsItems = jobCostCategoryWbsType.wbses || [];
 
-  ngOnChanges() {
-    const jobCostCategoryWbsType = this.library.wbsTypes ? this.library.wbsTypes.firstOrDefault(wt => wt.isJobCostCategory) : undefined;
-    
-    if (jobCostCategoryWbsType)
-        this.jobCostCategoryWbsItems = jobCostCategoryWbsType.wbses || [];
-
-    // TODO: remove this mock data a some point
-    if ( ! this.library.formulas || this.library.formulas.length === 0) {
-        this.library.formulas = [];
-        this.library.formulas.push({id: "1", name: "Slab Area"});
-        this.library.formulas.push({id: "2", name: "Slab Volume"});
-    }
+        // TODO: remove this mock data a some point
+        if ( ! this.library.formulas || this.library.formulas.length === 0) {
+            this.library.formulas = [];
+            this.library.formulas.push({id: "1", name: "Slab Area"});
+            this.library.formulas.push({id: "2", name: "Slab Volume"});
+        }
 
         this.buildItemRows();
     }
