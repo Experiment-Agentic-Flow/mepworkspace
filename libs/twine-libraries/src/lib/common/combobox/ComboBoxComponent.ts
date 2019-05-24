@@ -162,7 +162,7 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
         if (sendEvent)
             this.onSelected.emit(item);
     }
-
+    
     private updateMagicLabel() {
         if (this.magicLabelHack) {
             const labelElement = document.getElementById(this.magicLabelHack);

@@ -29,7 +29,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
     @Input() costItem: CostItem;
     @Input() jobCostCategoryWbsItems: WbsItem[];
     //@Input() unitSearchProvider: SearchProvider; // for material types
-    @Output() fieldChanged = new EventEmitter<string>();
+    @Output() fieldChanged = new EventEmitter<object>();
  
     public costType: CostType;
     public costCenter: CostCenter;
@@ -39,7 +39,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
     public dataEntryLogics: DataEntryLogic[];
     public label: string;
     public iconName: string;
-    public hasHours: boolean;
+    public hasProductivity: boolean;
     public prodUnits:  {id: string, name: string}[]; 
     private _item: Item;
     private _costItem: CostItem;
@@ -75,7 +75,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
             const costTypeName = this.costType.name;
             const costTypeCode = this.costType.code;
 
-            this.hasHours = this.costTypeHasHours(this.costType);
+            this.hasProductivity = this.costTypeHasProductivity(this.costType);
 
             this.label = costTypeName;
             if (this.costCenter)
@@ -109,7 +109,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
                     if (isJcc)
                         this.setupJobCostCategory(logic);
                     else if (entry.fieldName === this.nameof<CostItem>("unit")) {
-                        if (this.hasHours) 
+                        if (this.hasProductivity) 
                             this.setupProdUnits(logic);
                         else
                             this.setupUnits(logic);
@@ -125,7 +125,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
      private valueChanged = (id: string, fieldName: string, dataType: DataType, newValue: any) => {
 
         // is unit is a produnit, then newValue is id of combobox entries
-        if (fieldName === this.nameof<CostItem>("unit") && this.hasHours) {
+        if (fieldName === this.nameof<CostItem>("unit") && this.hasProductivity) {
             const match = this.prodUnits.firstOrDefault(u => u.id === newValue);
             if (match)
                 newValue = match.name;
@@ -136,8 +136,9 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
             oldValue = FieldUtils.defaultValueFromDataType(dataType);
 
         if (oldValue !== newValue) {
-            FieldUtils.setFieldValue(this.costItem, fieldName, newValue);
-            this.fieldChanged.emit(fieldName);
+            const values = {};
+            FieldUtils.setFieldValue(values, fieldName, newValue);
+            this.fieldChanged.emit(values);
         }
     }
 
@@ -155,12 +156,12 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
         return `item-${id}-cost-${this.costType.code}-${fieldName}` + appendCostCenterName;
     }
 
-    private costTypeHasHours(costType: CostType) {
-        //if (costType.hasHours)
+    private costTypeHasProductivity(costType: CostType) {
+        //if (costType.hasProductivity)
         //    return true;
 
         // various hacks
-        if (costType.displayNameQuantity && costType.displayNameQuantity.indexOf("Hour"))
+        if (costType.displayNameConversion && costType.displayNameConversion.indexOf("Prod"))
             return true;
 
         return ItemFormCostRowColumns.isLaborCostType(costType)  || ItemFormCostRowColumns.isEquipmentCostType(costType) || ItemFormCostRowColumns.isSubcontractorCostType(costType); 
@@ -195,32 +196,32 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
 
 // this caches the columsn that get build by costtype so we don't have to do it every time
 class ItemFormCostRowColumns {
-        // order appropriate for material        
-        static genericColInfos1 = [
-            { "fieldDisplayName": "", "fieldName": "rate", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-            { "fieldDisplayName": "", "fieldName": "code", "dataType": DataType.String, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.AutoComplete },
-            { "fieldDisplayName": "", "fieldName": "conversion", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.AutoComplete },
-            { "fieldDisplayName": "", "fieldName": "unit", "dataType": DataType.String, "format": "", "align": "center", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-            { "fieldDisplayName": "", "fieldName": "quantityAdjustment", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-            { "fieldDisplayName": "Job Cost Category", "fieldName": "jobCostCategory", "dataType": DataType.Object, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
-            { "fieldDisplayName": "", "fieldName": "unitCost", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-        ];
+    // order appropriate for material        
+    static genericColInfos1 = [
+        { "fieldDisplayName": "", "fieldName": "rate", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+        { "fieldDisplayName": "", "fieldName": "code", "dataType": DataType.String, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+        { "fieldDisplayName": "", "fieldName": "conversion", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+        { "fieldDisplayName": "", "fieldName": "unit", "dataType": DataType.String, "format": "", "align": "center", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+        { "fieldDisplayName": "", "fieldName": "quantityAdjustment", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+        { "fieldDisplayName": "Job Cost Category", "fieldName": "jobCostCategory", "dataType": DataType.Object, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
+        { "fieldDisplayName": "", "fieldName": "unitCost", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+    ];
 
-        // order appropriate for the rest        
-        static genericColInfos2 = [
-            { "fieldDisplayName": "", "fieldName": "conversion", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.AutoComplete },
-            { "fieldDisplayName": "", "fieldName": "unit", "dataType": DataType.String, "format": "", "align": "center", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-            { "fieldDisplayName": "", "fieldName": "code", "dataType": DataType.String, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.AutoComplete },
-            { "fieldDisplayName": "", "fieldName": "rate", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-            { "fieldDisplayName": "Job Cost Category", "fieldName": "jobCostCategory", "dataType": DataType.Object, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
-            { "fieldDisplayName": "", "fieldName": "unitCost", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-        ];
+    // order appropriate for the rest        
+    static genericColInfos2 = [
+        { "fieldDisplayName": "", "fieldName": "conversion", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+        { "fieldDisplayName": "", "fieldName": "unit", "dataType": DataType.String, "format": "", "align": "center", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
+        { "fieldDisplayName": "", "fieldName": "code", "dataType": DataType.String, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+        { "fieldDisplayName": "", "fieldName": "rate", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+        { "fieldDisplayName": "Job Cost Category", "fieldName": "jobCostCategory", "dataType": DataType.Object, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
+        { "fieldDisplayName": "", "fieldName": "unitCost", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+    ];
 
-        static mapCostTypesToColumnsCache = new Map<CostType, any[]>();
+    static mapCostTypesToColumnsCache = new Map<string, any[]>();
 
     // this is an idea for how to build the field list based on what is defined in the CostType "DisplayNameXXX fields.
     static getColumnInfosForCostType(costType: CostType): any[] {//ColumnInfo[] {
-        let columnInfos = ItemFormCostRowColumns.mapCostTypesToColumnsCache.get(costType);
+        let columnInfos = ItemFormCostRowColumns.mapCostTypesToColumnsCache.get(costType.code);
 
         if (columnInfos)
             return columnInfos;
@@ -245,7 +246,7 @@ class ItemFormCostRowColumns {
             }
         }
         
-        ItemFormCostRowColumns.mapCostTypesToColumnsCache.set(costType, columnInfos);
+        ItemFormCostRowColumns.mapCostTypesToColumnsCache.set(costType.code, columnInfos);
 
         return columnInfos;
     }

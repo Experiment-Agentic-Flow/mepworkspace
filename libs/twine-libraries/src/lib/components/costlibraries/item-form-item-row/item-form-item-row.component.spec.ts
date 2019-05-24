@@ -65,7 +65,7 @@ xdescribe(ItemFormItemRowComponent.name, () => {
     // https://angular.io/guide/testing#component-with-inputs-and-outputs
     
     // set up inputs and outputs
-    const fieldChanged = new EventEmitter<string>();
+    const fieldChanged = new EventEmitter<object>();
     const systemCostTypes: CostType[] = [];
     const itemColumnInfos = undefined; // yes, undefined
     const costItemAdded = new EventEmitter<CostType>();
@@ -75,7 +75,7 @@ xdescribe(ItemFormItemRowComponent.name, () => {
     const costCenters = [];
     const jcWbsItems = [];
     const formulas = [];
-    const itemRow = new ItemRow(item, undefined/*systemCostTypes*/, wbsTypes);//, costCenters, jcWbsItems, formulas);
+    const itemRow = new ItemRow(item, undefined, wbsTypes);
 
     item.description = descriptionText;
 
