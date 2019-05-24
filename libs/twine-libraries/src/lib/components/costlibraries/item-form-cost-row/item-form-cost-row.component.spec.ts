@@ -54,7 +54,7 @@ describe(ItemFormCostRowComponent.name, () => {
     // https://angular.io/guide/testing#component-with-inputs-and-outputs
     
     // set up inputs and outputs
-    const fieldChanged = new EventEmitter<string>();
+    const fieldChanged = new EventEmitter<object>();
     const costItem = new CostItem();
     const jobCostCategoryWbsItems: WbsItem[] = [];
     const item = new Item();
