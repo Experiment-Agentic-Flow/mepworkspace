@@ -1,14 +1,27 @@
+import { ScrollDispatchModule } from '@angular/cdk/scrolling';
+import { HttpClientModule } from '@angular/common/http';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 // ActivatedRoute needs it
 import { RouterTestingModule } from "@angular/router/testing"
-import { MatIconModule, MatIcon } from '@angular/material';
+import { MatIconModule } from '@angular/material';
 import { TwineCommonModule } from "../../common/twine-common.module";
 import { TestHelper } from "../../../test/TestHelper"
+import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 
 import { CostLibraryComponent } from './cost-library.component';
-import { IconButtonComponent } from '../../common/buttons/IconButtonComponent';
-import { PrimaryButtonComponent } from '../../common/buttons/PrimaryButtonComponent';
+import { ChipPanelComponent } from '../../components/costlibraries/chip-panel/chip-panel.component';
+import { ChipComponent } from '../../components/costlibraries/chip/ChipComponent';
 import { ItemsContainerComponent } from '../../components/costlibraries/ItemsContainer/ItemsContainerComponent';
+import { ItemRowContainerComponent } from '../../components/costlibraries/ItemRowContainer/ItemRowContainerComponent';
+import { ItemFormItemRowComponent } from '../../components/costlibraries/item-form-item-row/item-form-item-row.component';
+import { ItemFormCostRowComponent } from '../../components/costlibraries/item-form-cost-row/item-form-cost-row.component';
+import { ItemFormGrandRowComponent } from '../../components/costlibraries/item-form-grand-row/item-form-grand-row.component';
+import { WbsRowComponent } from '../../components/costlibraries/wbs-row/wbs-row';
+
+import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
+import { AttributeListPanelComponent } from '../../common/attribute-list-panel/attribute-list-panel.component';
+import { CostLibrarySettingsComponent } from '../../components/costlibraries/cost-library-settings/cost-library-settings.component';
+import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
 
 xdescribe(CostLibraryComponent.name, () => {
   let component: CostLibraryComponent;
@@ -16,8 +29,16 @@ xdescribe(CostLibraryComponent.name, () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, MatIconModule, TwineCommonModule],
-      declarations: [CostLibraryComponent, IconButtonComponent, PrimaryButtonComponent, ItemsContainerComponent]
+      imports: [RouterTestingModule, MatIconModule, TwineCommonModule, ScrollDispatchModule, HttpClientModule],
+      // Don't declare TwineCommonModule's components here
+      declarations: [
+        CostLibraryComponent, ChipPanelComponent, ChipComponent, WbsRowComponent,
+        ItemsContainerComponent, ItemRowContainerComponent, ItemFormItemRowComponent, ItemFormCostRowComponent, ItemFormGrandRowComponent,
+        CostLibrarySettingsComponent
+      ],
+      providers: [
+        { provide: TwinePersistConfigService, useValue: {costLibraryURI:"http://localhost:49792/costlibraries"}}
+      ]
     })
     .compileComponents();
   }));
@@ -32,11 +53,31 @@ xdescribe(CostLibraryComponent.name, () => {
     expect(component).toBeTruthy();
   });
 
+  // Auto test will cover interactions
+
   it('should have required UI items', () => {
     const helper = new TestHelper(fixture.debugElement);
 
     // Must have buttons
     helper.mustHaveIds(["add-itemButton", "settingsButton", "gridonButton", "filterButton"]);
-    // Auto test will cover adding item
+    
+    // Can't have these
+    helper.cantHaveIds(["panel2"]);
+  });
+
+  it('should have panel with cost centers', () => {
+    component.library.costCenters = [];
+    component.library.enablePricing = true;
+
+    ["East", "West"].forEach(name => {
+      let ccvm = new CostCenterVM();
+      ccvm.id = ccvm.name = name;
+      component.library.costCenters.push(ccvm);
+    });
+
+    fixture.detectChanges();
+
+    const helper = new TestHelper(fixture.debugElement);
+    helper.mustHaveIds(["panel2"]);
   });
 });

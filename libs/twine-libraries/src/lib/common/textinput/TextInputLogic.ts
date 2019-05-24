@@ -1,0 +1,146 @@
+import { BaseInputLogic } from "./BaseInputLogic"
+// import { LocaleFormats } from "./Region"
+
+export enum TextInputLogicMode {
+    Text = 0,
+    Integer = 1,
+    FloatingPoint = 2
+}
+
+export class TextInputLogic extends BaseInputLogic {
+    constructor(logicMode: TextInputLogicMode = TextInputLogicMode.Text, floatingPointFormat: string = "", numberFormatterParser: NumberFormatterParser | undefined = undefined) {
+        super();
+        this.logicMode = logicMode;
+        this._numberValue = 0;
+        this._floatingPointFormat = "N2";
+        this._valueOriginal = undefined;
+ 
+        if (numberFormatterParser)
+            this._numberFormatterParser = numberFormatterParser;
+        else
+            this._numberFormatterParser = { formatNumber: (valueNumber: number, format: string) => valueNumber.toString(), parseNumber: (valueText: string, format: string) => parseFloat(valueText)}
+    }
+
+    private _value: string;
+    private _valueOriginal: string | undefined;
+    private _numberFormatterParser: NumberFormatterParser; 
+    private _numberValue: number;
+    private _floatingPointFormat: string;
+
+    public logicMode: TextInputLogicMode;
+    public dirty = false;
+    public focused = false;
+    // Indicate if input is ending during tab key down/up
+    public tabDown = false;
+    // Functions to validate input and if error, set message and return false
+    // For key event
+    public validatorKey: () => boolean;
+    // For blur
+    public validatorBlur: () => boolean;
+
+
+
+    // optional
+    revertToOriginal() {
+        if (this._valueOriginal != undefined) {
+            this._value = this._valueOriginal;
+            this.dirty = false;
+            this.parseNumberValues(this._value);
+
+            this.validateKey();
+            // seems we need to do this too because some things are tested only in blur,
+            // and the revert might because a blur caused an error originally
+            if (!this.hasError)
+                this.validateBlur();
+        }
+    }
+
+    commitChanges() {
+        if (!this.hasError)
+            this._valueOriginal = this._value;
+    }
+
+    get hasChanges() {
+        return this._valueOriginal !== this._value;
+    }
+
+    // To hold value from inputs like project name or code
+    get value() { return this._value; }
+    set value(val: string) {
+        this._value = val;
+        this.dirty = true;
+        this.validateKey();
+
+        this.parseNumberValues(val);
+     }
+
+    // if you are supporting escape-key revert, you will want to
+    // use this to initialize the value
+    setInitialValue(val: string | number, validateKey: boolean = false) {
+        if (typeof val === "number") {
+            this._valueOriginal = this._numberFormatterParser.formatNumber(val, this._floatingPointFormat);
+            this._value = this._valueOriginal;
+            this._numberValue = val;
+        } else {
+            this._valueOriginal = val ? val : "";
+            this._value = val;
+            if (validateKey)
+                this.validateKey();
+
+            this.parseNumberValues(val);
+        }
+    }
+
+    // this avoids setting the dirty flag
+    setValueDirect(val: string | number) {
+        if (typeof val === "number") {
+            this._value = this._numberFormatterParser.formatNumber(val, this._floatingPointFormat);
+            this.validateKey();
+            this._numberValue = val;
+        } else {
+            this._value = val;
+            this.validateKey();
+            this.parseNumberValues(val);
+        }
+    }
+
+    get hasValue(): boolean { return this.value != undefined && this.value.length > 0; }
+    get hasOptionFieldValue(): boolean { return this.value != undefined && this.value.length >= 0; }
+
+
+    validateKey(): boolean {
+        return this.validatorKey ? this.validatorKey() : true;
+    }
+
+    validateBlur(): boolean {
+        if (this.hasError)
+            return false;
+
+        const res = this.validatorBlur ? this.validatorBlur() : true;
+        if (res)
+            this.dirty = false;
+        return res;
+    }
+
+    public get integerValue() {
+        return Math.round(this._numberValue);
+    }
+
+    public get floatingPointValue() {
+        return this._numberValue;
+    }
+
+    parseNumberValues(value: string) {
+        if (this.logicMode === TextInputLogicMode.Integer) {
+            this._numberValue = parseInt(value, 10);
+        } else if (this.logicMode === TextInputLogicMode.FloatingPoint) {
+            this._numberValue = this._numberFormatterParser.parseNumber(value, this._floatingPointFormat);
+        }
+    }
+}
+
+export interface NumberFormatterParser {
+    formatNumber(valueNumber: number, format: string): string;
+    // NOTE that a format string in TWINE can optionally contain locale info so we should pass it to parseNumber to ensure non-digit chars are parsed correctly
+    parseNumber(valueText: string, format: string): number;
+}

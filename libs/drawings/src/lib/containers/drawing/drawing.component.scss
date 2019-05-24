@@ -1,0 +1,29 @@
+.upload-card{
+    border: none;
+    box-shadow: 0px 0px 3px rgba(0,0,0,0.11);
+}
+
+.upload-title {
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.uploader-holder {
+    margin: -7px;
+    padding: 20px 0 24px 0;
+}
+
+.row.search-list-holder{
+    padding: 0px;
+    margin: 0 -24px;
+    box-shadow: 0 -1px 0 0 #E2E2E7;
+}
+
+.row.search-list-holder .col{
+    padding: 0px;
+}
+
+.card.upload-card .card-body{
+    padding: 24px;
+    padding-bottom: 0;
+}

@@ -1,12 +1,8 @@
 import { Component, Input } from "@angular/core";
 import { Router, ActivatedRoute } from "@angular/router";
-import { Location } from "@angular/common";
-import { OnInit } from "@angular/core";
-import { DateTimeFormats } from "../../../common/localization/DateTimeFormats";
-import { LocalizationManager } from "../../../common/localization/LocalizationManager";
-import { NomenclatureItems, NomenclatureManager } from "../../../common/localization/NomenclatureManager";
-import { BehaviorSubject, concat } from "rxjs";
-import { Key } from "wijmo/wijmo";
+
+import { DateTimeFormats } from "../../../../../../libs/twine-libraries/src/lib/common/localization/DateTimeFormats";
+import { LocalizationManager } from "../../../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager";
 import { DropdownItem } from "../../../common/components/BaseDropdown"
 import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
 import { EstimateCostTypeDto } from "../../estimating/dto/EstimateCostType";

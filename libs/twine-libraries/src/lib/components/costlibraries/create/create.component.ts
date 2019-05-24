@@ -5,7 +5,7 @@ import { Key } from 'wijmo/wijmo';
 import { Type2ChipConfig, Type1ChipConfig, ChipItem } from '../chip/ChipComponent';
 import { ChipWbsBoxComponent } from '../chip-wbsbox/ChipWbsBoxComponent';
 import { SystemwbsesFacade, CostCenter, CostLibraryDto, CostLibrariesFacade, CostLibraryCreateDto } from '@hcworkspace/twine-persist';
-import { TextInputLogic } from '../common/TextInputLogic';
+import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 
 export const CostLibraryCreationComponentConsts = {
   maxLengths: {
@@ -23,8 +23,8 @@ export const CostLibraryCreationComponentConsts = {
   templateUrl: './create.component.html',
   styleUrls: ['./create.component.scss'],
   host: {
-    "(document:keyup)": "onKeyUp($event)"
-   }
+    '(document:keyup)': 'onKeyUp($event)'
+  }
 })
 export class CreateComponent implements OnInit {
   public name: TextInputLogic;
@@ -132,18 +132,18 @@ export class CreateComponent implements OnInit {
     }
   }
 
-private onKeyUp(event: KeyboardEvent) {
+  private onKeyUp(event: KeyboardEvent) {
     switch (event.keyCode) {
-        case Key.Escape:
-            this.cancel();
-            break;
-    }
-}
-onTabKeyEscape(event: KeyboardEvent) {
-    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      case Key.Escape:
         this.cancel();
+        break;
     }
-}
+  }
+  onTabKeyEscape(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.cancel();
+    }
+  }
 
   addCostCenters(value: string, costcenter: ChipWbsBoxComponent) {
     // TODO: Push value to the appropriate model
@@ -162,8 +162,7 @@ onTabKeyEscape(event: KeyboardEvent) {
   removeEditCostCenter(chipItem: ChipItem) {
     // tslint:disable-next-line: triple-equals
     let item = this.costCenters.firstOrDefault(i => i.id == chipItem.id);
-    if(chipItem.isSelected = true)
-    return this.costCenters.remove(item);
+    if ((chipItem.isSelected = true)) return this.costCenters.remove(item);
   }
 
   validateNameKey(): boolean {
@@ -196,16 +195,15 @@ onTabKeyEscape(event: KeyboardEvent) {
 
   get nextDisabled() {
     switch (this.step) {
-        case 1:
-            return this.enableOrDisableButtons === true && this.costCenters.length < 1;
-        default:
-            return this.step2Disabled;
+      case 1:
+        return this.enableOrDisableButtons === true && this.costCenters.length < 1;
+      default:
+        return this.step2Disabled;
     }
   }
 
   get createButtonDisabled() {
-    if (this.step === 2)
-        return this.step2Disabled;
+    if (this.step === 2) return this.step2Disabled;
     return false;
   }
 
@@ -214,36 +212,25 @@ onTabKeyEscape(event: KeyboardEvent) {
   }
 
   createCostLibrary() {
-    // Just creating object using localStorage to create Cost Library
-    // Remove it when facade done (Real api service)
-    let cl: CostLibraryCreateDto = { id: '1', name: this.name.value };
-    if (this.costLibraryFacade.realService)
-    {
-      cl.id = null;
+    let cl: CostLibraryCreateDto = { id: '1', name: this.name.value, enablePricing: this.enableOrDisableButtons };
+    cl.id = null;
 
-      // Gee, it's an Observable
-      // TODO: Get it right
-      //cl.systemWbsIds = this.systemWbses;
+    // Gee, it's an Observable
+    // TODO: Get it right
+    //cl.systemWbsIds = this.systemWbses;
 
-      if (this.costCenters.length > 0)
-      {
-        cl.costCenterNames = new Array<string>();
-        this.costCenters.forEach(cc => cl.costCenterNames.push(cc.name));
-      }
-
-      // Subscribe it first
-      this.costLibraryFacade.createdId$.subscribe(createdId => {
-        // Validation required
-        if (createdId)
-          this.router.navigate([`/libraries/costs/${createdId}`]);
-      });
-      
-      // Then call it
-      this.costLibraryFacade.createCostLibrary(cl);
-
-    } else {
-      localStorage.setItem(this.key, cl.name);
-      this.router.navigate([`/libraries/costs/${cl.id}`]);
+    if (this.enableOrDisableButtons && this.costCenters.length > 0) {
+      cl.costCenterNames = new Array<string>();
+      this.costCenters.forEach(cc => cl.costCenterNames.push(cc.name));
     }
+
+    // Subscribe it first
+    this.costLibraryFacade.createdId$.subscribe(createdId => {
+      // Validation required
+      if (createdId) this.router.navigate([`/libraries/costs/${createdId}`]);
+    });
+
+    // Then call it
+    this.costLibraryFacade.createCostLibrary(cl);
   }
 }
