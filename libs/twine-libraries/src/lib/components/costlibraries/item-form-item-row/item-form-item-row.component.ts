@@ -173,8 +173,8 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
                 const values = {};
                 //FieldUtils.setFieldValue(values, fieldName, newValue);
                 //this.fieldChanged.emit(values);
+
                 values[fieldName] = newValue;
-    
                 values[this.nameof<Item>("id")] = this.item.id;
                 this.itemService.update(values).subscribe(data => {
                     const itemReturned = data;
