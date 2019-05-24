@@ -150,7 +150,8 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
 
             dottedPath += fieldName;
 
-            values["id"] = this.item.id;
+            values[fieldName] = newValue;
+            values[this.nameof<Item>("id")] = this.item.id;
             this.itemService.update(values).subscribe(data => {
                 const itemReturned = data;
                 FieldUtils.setFieldValue(this.costItem, fieldName, newValue);
