@@ -40,23 +40,25 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   readonly wbsTypeChipConfig = new Type2ChipConfig();
   readonly costCenterChipConfig = new Type2ChipConfig();
 
-  // TODO: Validation
   readonly costCenterInput = new TextInputLogic();
 
-  // Or use CL svc client instead of facade
   constructor(
     private route: ActivatedRoute, 
     private costLibraryService: CostLibraryService,
     private costLibraryItemService: CostLibraryItemService,
     private costCenterService: CostCenterService) {
-      this.library = new LibraryDataVM();
-    }
+    this.library = new LibraryDataVM();
+
+    this.costCenterInput.validateKey = () => this.validateCostCenterKey();
+    this.costCenterInput.validateBlur = () => this.validateCostCenterBlur();
+  }
 
   ngOnInit() {
     this.sub = this.route.params.subscribe(params => {
       let costLibraryId = params['costLibraryId'];
+      let isSampleLib = costLibraryId == LibraryDataVM.sampleId;
 
-      if (costLibraryId != "12345") {
+      if (!isSampleLib) {
         this.costLibraryService.getLibraryForSpreadsheet(costLibraryId).subscribe(data => {
           this.library = new LibraryDataVM();
           let dto = data as LibraryDataDto;
@@ -169,40 +171,53 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   public addItem() {
-      const item = new ItemDto();
-      item.libraryId = this.library.id;
-      item.id = undefined;
-      item.description = `Test Item ${Math.random()}`;  // TODO: I18N
-      item.takeoffUnit = "each";
-      item.code = "";
-      item.formulaId = "1";
-      item.costs = {};
-      //item.costCenterCosts = {};
+    const item = new ItemDto();
+    item.libraryId = this.library.id;
+    if (this.library.isSampleLib)
+      item.id = `Test Item Id ${Math.random()}`;
+
+    item.description = `Test Item ${Math.random()}`;  // TODO: I18N
+    item.takeoffUnit = "each";
+    item.code = "";
+    item.formulaId = "1";
+    item.costs = {};
+    //item.costCenterCosts = {};
 
 
-      //const itemVM = new ItemVM();
-      //this.mapItemDtoToVM(item, itemVM);
-      //this.library.items.push(itemVM);
-      //this.itemsContainerComponent.addItemRow(itemVM);
+    //const itemVM = new ItemVM();
+    //this.mapItemDtoToVM(item, itemVM);
+    //this.library.items.push(itemVM);
+    //this.itemsContainerComponent.addItemRow(itemVM);
 
-      // pretty sure we don't add the item to the db yet, must wait for the user to enter a unique code
+    // pretty sure we don't add the item to the db yet, must wait for the user to enter a unique code
 
-      //this.costLibraryItemsFacade.createCostLibraryItem(item);
-      //console.log("created a new item " + item.id);
-      //let dto = new ItemDto();
-      //this.mapItemVMToDto(dto, item);
+    //this.costLibraryItemsFacade.createCostLibraryItem(item);
+    //console.log("created a new item " + item.id);
+    //let dto = new ItemDto();
+    //this.mapItemVMToDto(dto, item);
+
+    if (!this.library.isSampleLib){
       this.costLibraryItemService.create(item).subscribe(data => {
-        const itemVM = new ItemVM();
-        this.mapItemDtoToVM(item, itemVM);
-        this.library.items.push(itemVM);
-        this.itemsContainerComponent.addItemRow(itemVM);
-        this.library = this.duplicateLibrary(this.library);
-
-        console.log ("success adding an item");
+        item.id = data.id;
+        this.onItemAdded(item);
       }, error => {
-        console.log ("error adding an item: " + error);
+        // Don't use + or it'll give [object Object]
+        console.log ("error adding an item: ", error);
       });
+    } else {
+      this.onItemAdded(item);
     }
+  }
+
+  private onItemAdded(item: ItemDto){
+    const itemVM = new ItemVM();
+    this.mapItemDtoToVM(item, itemVM);
+    this.library.items.push(itemVM);
+    this.itemsContainerComponent.addItemRow(itemVM);
+    this.library = this.duplicateLibrary(this.library);
+
+    console.log (`success adding an item: id=${item.id}`);
+  }
 
   mapItemVMToDto(dto: ItemDto, vm: ItemVM) {
     const nameof = <T>(name: keyof T) => name;   
@@ -247,7 +262,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     dto.name = name;
     dto.libraryId = this.library.id;
 
-    if (this.library.id !== "12345"){
+    if (!this.library.isSampleLib){
       this.costCenterService.create(dto).subscribe(
         data => {
           dto.id = data.id;
@@ -287,8 +302,33 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     console.log(`TODO: Use ${newSelection.length} cost centers in item rows`)
   }
 
+  // TODO: Way to cancel input
+  private validateCostCenterKey(): boolean {
+    if (this.costCenterInput.value.length > CostCenterDto.constraints.name.maxLength) {
+      this.costCenterInput.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      this.costCenterInput.errorArgs = { maxLength: CostCenterDto.constraints.name.maxLength };
+      return false;
+    }
+
+    this.costCenterInput.errorCode = '';
+    return true;
+  }
+
+  private validateCostCenterBlur(): boolean {
+    if (!this.costCenterInput.hasValue || this.costCenterInput.value.trim() == '') {
+      this.costCenterInput.errorCode = 'FieldDataError_FieldIsRequired';
+      return false;
+    }
+
+    return !this.costCenterInput.hasError;
+  }
+
+  // Are these two needed?
   private deleteItem(id: string) {
     //TODO: from the more button
+    // Item has data like costs, which may need deleted as well, and can be achieved in two ways:
+    // 1. On client side w/ API calls
+    // 2. On server side w/ item controller calling others.
     this.costLibraryItemService.delete(id).subscribe(data => {
       let success = data;
       this.library.items.findAndRemove(i => i.id == id);
@@ -604,7 +644,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     item.wbses[wbs8WbsType.code] = wbs8;
     item.wbses[wbs9WbsType.code] = wbs9;
 
-    for (let ix = 0; ix < 5; ix++) {
+    let count = 5;
+    let breakpointHere = 1;
+
+    for (let ix = 0; ix < count; ix++) {
       //second item
       item = new ItemVM();
       library.items.push(item);
