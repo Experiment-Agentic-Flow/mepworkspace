@@ -158,7 +158,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
                 //this.changedItemField.emit(values);
 
                 //save to db
-                this.itemUpdateSub = this.itemService.updateCostLibraryItem(values).subscribe(data => {
+                this.itemUpdateSub = this.itemService.update(values).subscribe(data => {
                     let item = data;
 
                     console.log("changed " + field + " from \"" + before + "\" to \"" + after + "\"");
