@@ -60,4 +60,16 @@ export class SystemlevelTablesComponent implements OnInit {
     item.action = () => this.router.navigate([`/libraries`]);
     this.menuItems.push(item);
   }
+  
+  ngAfterViewChecked(){   
+    if(this.route.snapshot.url[0] !== undefined && this.route.snapshot.url[0].path==="cost"){
+    this.libraryTypes.forEach(element => {
+      if(element.type==="cost")
+      {
+        element.status=false;
+      }
+    })
+  }
+}
+
 }

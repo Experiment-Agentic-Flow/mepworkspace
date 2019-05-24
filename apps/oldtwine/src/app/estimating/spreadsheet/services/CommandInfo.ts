@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core'
 import { SpreadsheetCommandNames } from "../services/SpreadsheetCommandExecuter"
 import { EstimateCommandNames } from "../services/EstimateCommandExecuter"
-import { LocalizationManager } from "../../../../common/localization/LocalizationManager"
+import { LocalizationManager } from "../../../../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager"
 
 @Injectable({ providedIn: "root" })
 export class CommandInfo {

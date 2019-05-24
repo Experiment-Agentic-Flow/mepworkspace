@@ -5,7 +5,7 @@ import { filter } from "rxjs/operators"
 import { HeaderMenuService } from "../shared/HeaderMenuService";
 import { Key } from "wijmo/wijmo";
 import { ProjectServiceClient } from "../estimating/serviceClients/ProjectServiceClient";
-import { LocalizationManager } from "../../common/localization/LocalizationManager"
+import { LocalizationManager } from "../../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager";
 
 @Component({
     selector: "nav-menu",
