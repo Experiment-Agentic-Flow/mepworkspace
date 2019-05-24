@@ -34,7 +34,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         return this._library;
     }
     public itemRows: ItemRow[] = [];
-    public testItemUniqueItemCode = new TestCollectionField<ItemRow>(this.itemRows, (itemRow: ItemRow, code: string) => itemRow.item.code === code);
+    public testItemUniqueItemCode: TestCollectionField<ItemRow>
     public jobCostCategoryWbsItems: WbsItem[] = [];
     //public formulas: {id: string, name: string}[] = [];
     public itemColumnInfos: {fieldName: string, fieldDisplayName: string, width: number}[] = [
@@ -79,6 +79,8 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         }
 
         this.buildItemRows();
+
+        this.testItemUniqueItemCode = new TestCollectionField<ItemRow>(this.itemRows, (itemRow: ItemRow, code: string) => itemRow.item.code === code);
     }
 
     ngOnInit() {
