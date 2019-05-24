@@ -29,7 +29,9 @@ describe('CrewrateComponent', () => {
     laborCostTotal: 0,
     directStarted: false,
     indirectStarted: false,
-    breakdownStarted: false
+    breakdownStarted: false,
+    factoredHours: 0,
+    totalCost: 0
 
   }
 
