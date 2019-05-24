@@ -88,12 +88,12 @@ export class DrawingListComponent implements OnInit {
     this.hasImageLoaded = true;
   }
 
-  deleteDrawing(drawingData: object) {
+  deleteDrawing(drawing: DrawingListModel) {
     //const result = confirm('Are you sure want to delete the drawing?', 'Delete Drawing');
 
     const confirmDelete = custom({
       title: "Delete drawing?",
-      message: "Are you sure you want to delete drawing \"" + drawingData["name"] + "\"?",
+      message: "Are you sure you want to delete drawing \"" + drawing.name + "\"?",
       buttons: [{
         text: "Cancel",
         onClick: (e) => {
@@ -111,7 +111,7 @@ export class DrawingListComponent implements OnInit {
 
     confirmDelete.then((dialogResult) => {
       if (dialogResult) {
-        this.drawingsFacade.deleteDrawing(drawingData["id"]);
+        this.drawingsFacade.deleteDrawing(drawing.id);
       }
     })
   }

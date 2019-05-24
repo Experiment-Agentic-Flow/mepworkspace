@@ -19,6 +19,7 @@ import { ItemFormGrandRowComponent } from '../../components/costlibraries/item-f
 import { WbsRowComponent } from '../../components/costlibraries/wbs-row/wbs-row';
 
 import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
+import { CostLibrarySettingsComponent } from '../../components/costlibraries/cost-library-settings/cost-library-settings.component';
 
 describe(CostLibraryComponent.name, () => {
   let component: CostLibraryComponent;
@@ -30,7 +31,8 @@ describe(CostLibraryComponent.name, () => {
       // Don't declare TwineCommonModule's components here
       declarations: [
         CostLibraryComponent, ChipPanelComponent, ChipComponent, WbsRowComponent,
-        ItemsContainerComponent, ItemRowContainerComponent, ItemFormItemRowComponent, ItemFormCostRowComponent, ItemFormGrandRowComponent
+        ItemsContainerComponent, ItemRowContainerComponent, ItemFormItemRowComponent, ItemFormCostRowComponent, ItemFormGrandRowComponent,
+        CostLibrarySettingsComponent
       ],
       providers: [
         { provide: TwinePersistConfigService, useValue: {costLibraryURI:"http://localhost:49792/costlibraries"}}
