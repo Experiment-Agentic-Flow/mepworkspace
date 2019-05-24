@@ -15,11 +15,11 @@
     </div>
     
     <div class="settings-menu">
-      <a [routerLink]="['/adminpicklist']" routerLinkActive="active">Picklist Management</a>
-      <a>Terms of Service</a>
+      <a id="picklistMenuLink" [routerLink]="['/adminpicklist']" routerLinkActive="active">Picklist Management</a>
+      <a id="termsMenuLink">Terms of Service</a>
     </div>
 
-    <div class="settings-logout" (click)="logout()">
+    <div id="settingsLogout" class="settings-logout" (click)="logout()">
         <i class="ticons ticons-power"></i> Logout
     </div>
   </div>
