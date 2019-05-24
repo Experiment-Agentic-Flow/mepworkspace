@@ -171,7 +171,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   public addItem() {
       const item = new ItemDto();
       item.libraryId = this.library.id;
-      item.id = undefined;
+      item.id = `Test Item Id ${Math.random()}`;
       item.description = `Test Item ${Math.random()}`;  // TODO: I18N
       item.takeoffUnit = "each";
       item.code = "";
@@ -607,7 +607,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     item.wbses[wbs8WbsType.code] = wbs8;
     item.wbses[wbs9WbsType.code] = wbs9;
 
-    for (let ix = 0; ix < 5; ix++) {
+    let count = 5;
+    let breakpointHere = 1;
+
+    for (let ix = 0; ix < count; ix++) {
       //second item
       item = new ItemVM();
       library.items.push(item);
