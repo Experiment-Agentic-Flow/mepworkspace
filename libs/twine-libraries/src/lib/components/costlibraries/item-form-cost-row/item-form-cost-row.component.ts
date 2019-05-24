@@ -146,7 +146,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
             if (this.costCenter) // soon there will be a cost center called "_" that will always be there and we can get rid of the 'if'
                 dottedPath = this.costCenter.name + ".";
 
-            dottedPath = this.costType.code + ".";
+            dottedPath += this.costType.code + ".";
 
             dottedPath += fieldName;
 
