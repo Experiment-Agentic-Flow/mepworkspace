@@ -289,6 +289,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   private deleteItem(id: string) {
     //TODO: from the more button
+    // Item has data like costs, which may need deleted as well. 
+    // It can be done here, w/ API calls; or on server side, w/ item controller calling others.
     this.costLibraryItemService.delete(id).subscribe(data => {
       let success = data;
       this.library.items.findAndRemove(i => i.id == id);
