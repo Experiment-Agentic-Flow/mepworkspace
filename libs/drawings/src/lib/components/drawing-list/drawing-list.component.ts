@@ -94,7 +94,7 @@ export class DrawingListComponent implements OnInit {
     const confirmDelete = custom({
       showTitle: true,
       title: "Delete drawing?",
-      messageHtml: "Are you sure you want to delete drawing \"" + drawing.name + "\"?",
+      message: "Are you sure you want to delete drawing \"" + drawing.name + "\"?",
       buttons: [{
         text: "Cancel",
         onClick: (e) => {
