@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, OnInit, AfterViewChecked, ChangeDetectorRef } from "@angular/core"
+import { Component, Input, ViewChild, OnInit, OnChanges, AfterViewChecked, ChangeDetectorRef } from "@angular/core"
 import { Guid } from 'guid-typescript';
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { CostTypeVM } from "apps/twineui/src/app/viewModel/costtype";
@@ -11,6 +11,7 @@ import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 import { ItemRow, GrandCostItem } from "../ItemRowContainer/item-row";
 import { ItemFormItemRowComponent } from "../item-form-item-row/item-form-item-row.component"
 import { CdkVirtualForOf } from "@angular/cdk/scrolling";
+import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
 import { RowHelper } from '../../../utils/row-helper/row-helper';
 
 @Component({
@@ -21,11 +22,19 @@ import { RowHelper } from '../../../utils/row-helper/row-helper';
     ]
 })
 
-export class ItemsContainerComponent implements OnInit, AfterViewChecked {
+export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     
-    @Input() library: LibraryDataVM;
+    private _library: LibraryDataVM
+    @Input() 
+    set library(lib: LibraryDataVM) {
+        this._library = lib;
+        this.initializeForNewLibrary();
+    }
+    get library(): LibraryDataVM {
+        return this._library;
+    }
     public itemRows: ItemRow[] = [];
-    public testItemUniqueItemCode = new TestCollectionField<ItemRow>(this.itemRows, (itemRow: ItemRow, code: string) => itemRow.item.code === code);
+    public testItemUniqueItemCode: TestCollectionField<ItemRow>
     public jobCostCategoryWbsItems: WbsItem[] = [];
     //public formulas: {id: string, name: string}[] = [];
     public itemColumnInfos: {fieldName: string, fieldDisplayName: string, width: number}[] = [
@@ -56,13 +65,13 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
         this.rowHelper.reset();
     }
 
-    ngOnInit() {
+    private initializeForNewLibrary() {
         const jobCostCategoryWbsType = this.library.wbsTypes? this.library.wbsTypes.firstOrDefault(wt => wt.isJobCostCategory) : undefined;
         
         if (jobCostCategoryWbsType)
             this.jobCostCategoryWbsItems = jobCostCategoryWbsType.wbses || [];
 
-        // TODO: remove this mock data
+        // TODO: remove this mock data a some point
         if ( ! this.library.formulas || this.library.formulas.length === 0) {
             this.library.formulas = [];
             this.library.formulas.push({id: "1", name: "Slab Area"});
@@ -70,6 +79,12 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
         }
 
         this.buildItemRows();
+
+        this.testItemUniqueItemCode = new TestCollectionField<ItemRow>(this.itemRows, (itemRow: ItemRow, code: string) => itemRow.item.code === code);
+    }
+
+    ngOnInit() {
+        //this.initializeForNewLibrary();
     }
 
     ngAfterViewChecked() {
@@ -124,7 +139,8 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     }
 
     buildItemRows() {
-        this.itemRows.clear();
+        //this.itemRows.clear();
+        this.itemRows = [];
 
         if (this.library.items){
             this.library.items.forEach( item => {
@@ -134,6 +150,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
             });
         }
     }
+
 
     public setFocusOnId(id: string) {
         this._focusOnId = id;
@@ -242,12 +259,13 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
         }
     }
 
-    public fieldChanged(change: {itemRow: ItemRow, item: Item | CostItem | GrandCostItem, fieldName: string}) {
+    public fieldChanged(change: {itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object}) {
         const nameof = <T>(name: keyof T) => name;   
+        const msgArg = JSON.stringify(change.values);
         // TODO: save the change
         if (change.item instanceof Item) {
-            alert(`pretend we saved-to-persist the change of field '${change.fieldName}' of item '${change.item.description}'`); 
-            if (change.fieldName === "code") {
+            alert(`pretend we saved-to-persist the change '${msgArg}' of item '${change.item.description}'`); 
+            if (change.values.hasOwnProperty("code")) {
                 if (change.item.id === undefined) {
                     // TODO: this is where we persist the item
                     change.item.id = "abc123"; // pretend we have id now
@@ -258,9 +276,9 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
             const costType = change.item.costType;
             const costCenter = change.item.costCenter;
             if (costCenter)
-                alert(`pretend we saved-to-persist the change of field '${change.fieldName}' of costType '${costType.name}' of costCenter '${costCenter.name}' of item '${change.itemRow.item.description}'`); 
+                alert(`pretend we saved-to-persist the change '${msgArg}' of costType '${costType.name}' of costCenter '${costCenter.name}' of item '${change.itemRow.item.description}'`); 
             else
-                alert(`pretend we saved-to-persist the change of field '${change.fieldName}' of costType '${costType.name}' of item '${change.itemRow.item.description}'`); 
+                alert(`pretend we saved-to-persist the change '${msgArg}' of costType '${costType.name}' of item '${change.itemRow.item.description}'`); 
         }
     }
 

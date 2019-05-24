@@ -10,11 +10,13 @@ import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 import { WbsTypeVM as WbsType } from "apps/twineui/src/app/viewModel/wbstype";
 import { ItemRow } from "../ItemRowContainer/item-row";
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
+import { ItemDto  } from "apps/twineui/src/app/dto/item";
 
 import { DataType } from 'wijmo/wijmo'
 import { FieldUtils } from '../../../utils/fieldutils/fieldutils'
 //import { NameSearchType, SearchProvider, SuggestionSelection } from "common/components/autoComplete/SearchProviders"
-import { DataEntryLogic, DataEntryInfo, DataEntryMode, TextInputRules } from "../../../common/DataEntryLogic";
+import { DataEntryLogic, DataEntryInfo, DataEntryMode } from "../../../common/DataEntryLogic";
+import { TextInputRules } from "../../../utils/textinputrules/textinputrules";
 //import { ViewUtils } from "app/estimating/spreadsheet/view/ViewUtils"
 //import { ItemRow } from "app/libraries/cost/CostLibraryComponent"
 //import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
@@ -35,7 +37,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     //@Input() systemCostTypes: CostType[];
     @Input() itemColumnInfos: any[];
     @Input() testItemUniqueItemCode: {isUnique: (itemRow: ItemRow, value: string) => boolean}; 
-    @Output() fieldChanged = new EventEmitter<string>();
+    @Output() fieldChanged = new EventEmitter<object>();
     @Output() costItemAdded = new EventEmitter<CostType>();
     @Output() costItemRemoved = new EventEmitter<CostType>();
     @Output() focusChanged = new EventEmitter<boolean>();
@@ -102,7 +104,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
             this.dataEntryLogics.clear();
 
             this.columnInfos.forEach(column => {
-                const entry = new DataEntryInfo(column.dataEntryMode, column.fieldName, column.dataType, column.fieldDisplayName, column.width, column.align, column.format, column.textInputRules);
+                const entry = new DataEntryInfo(column.dataEntryMode, column.fieldName, column.dataType, column.fieldDisplayName, column.width, column.align, column.format, column.rules);
                 entries.push(entry);
             });
 
@@ -111,12 +113,12 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
                 let logic: DataEntryLogic;
 
                 if (entry.fieldName === "costTypes") {
-                    const costTypes = this.itemRow.collections.systemCostTypes;
-                    const checkableItems = costTypes ? costTypes.map(ct => ({ id: ct.id, name: ct.name })) : [];
+                    const costTypes = this.itemRow.collections.systemCostTypes || [];
+                    const checkableItems = costTypes;
 
                     logic = new DataEntryLogic(elementId, undefined, entry, this.valueChanged);
                     logic.comboBoxSource = checkableItems;
-                    logic.checkBoxComboBoxSelectedIds = this.costTypeSelectedIds(); 
+                    logic.checkBoxComboBoxSelectedIds = this.costTypeSelectedIds(costTypes); 
                  } else {
                     // regular fields
                     let value = FieldUtils.getFieldValue(this.item, entry.fieldName);
@@ -167,8 +169,9 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
             }
 
             if (oldValue != newValue) {
-                FieldUtils.setFieldValue(this.item, fieldName, newValue);
-                this.fieldChanged.emit(fieldName);
+                const values = {};
+                FieldUtils.setFieldValue(values, fieldName, newValue);
+                this.fieldChanged.emit(values);
             }
         }
     };
@@ -185,17 +188,10 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     }
 
     private getColumnInfosForItem(): any[] {//ColumnInfo[] {
+        return ItemFormRowColumns.getColumnInfo();
+        
         // TODO: get these from somewhere else
-        const columnInfosDefaults = [
-            { "fieldDisplayName": "id", "fieldName": "id", "dataType": DataType.String, "format": "", "align": "left", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-            { "fieldDisplayName": "Code", "fieldName": "code", "dataType": DataType.String, "format": "", "align": "left", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-            { "fieldDisplayName": "Description", "fieldName": "description", "dataType": DataType.String, "align": "left", "width": 500, "dataEntryMode": DataEntryMode.TextInput, "textInputRules": new TextInputRules(0, 35) }, 
-            { "fieldDisplayName": "Unit", "fieldName": "takeoffUnit", "dataType": DataType.String, "format": "", "align": "center", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-            { "fieldDisplayName": "Formula", "fieldName": "formulaId", "dataType": DataType.Number, "format": "", "align": "left", "width": 250, "dataEntryMode": DataEntryMode.ComboBox },
-            /* will use the "costTypes" as  fieldname for costTypes, it is not a real field on the estimateItem */
-            { "fieldDisplayName": "Cost Types", "fieldName": "costTypes", "dataType": DataType.Object, "format": "", "align": "left", "width": 250, "dataEntryMode": DataEntryMode.CheckboxComboBox },
-            ];
-
+        /*
         if ( ! this.itemColumnInfos)
             return columnInfosDefaults;
 
@@ -215,6 +211,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         })
 
         return columnInfosSubSet;
+        */
     }
 
     onFocus() {
@@ -273,16 +270,37 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         return errorCode == "";
     }
 
-    costTypeSelectedIds(): string[] {
-        const costTypes = this.itemRow.collections.systemCostTypes;
+    costTypeSelectedIds(costTypes: CostType[]): string[] {
         const usedCostTypeIds: string[] = [];
         const selectedIds: string[] = [];
 
-        this.itemRow.costItems.forEach(ci => {
-            if (ci.costType && ci.costType.id)// && ! ci.isDeleted)
-                usedCostTypeIds.push(ci.costType.id);
-        });
+        if ( ! costTypes)
+            return selectedIds;
 
+        // assumption: if there are item.costsCenterCosts, use the first on, else use item.costs
+        let costs = undefined;
+        if (this.itemRow.item.costCenterCosts) {
+            const keys = Object.keys(this.itemRow.item.costCenterCosts);
+            if (keys.length > 0)
+                costs = this.itemRow.item.costCenterCosts[keys[0]];
+        } else if (this.itemRow.item.costs) {
+            costs = this.itemRow.item.costs;
+        }
+        
+        if (costs) {
+            Object.keys(costs).forEach(key => {
+                const ci = costs[key]; 
+                if (ci.costType && ci.costType.id)// && ! ci.isDeleted)
+                    usedCostTypeIds.push(ci.costType.id);
+            });
+        } 
+        
+        // this.itemRow.costItems.forEach(ci => {
+        //     if (ci.costType && ci.costType.id)// && ! ci.isDeleted)
+        //         usedCostTypeIds.push(ci.costType.id);
+        // });
+
+        if (costTypes)
         costTypes.forEach(ct => {
             const inUse = usedCostTypeIds.firstOrDefault(ctUsedId => ct.id === ctUsedId);
             if (inUse)
@@ -298,6 +316,9 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         const costTypesToAdd: CostType[] = [];
         const costTypesToRemove: CostType[] = [];
         const unSelectedIds: string[] = [];
+
+        if ( ! costTypes)
+            return;
 
         // figure out which types have been added
         costTypes.forEach(costType => {
@@ -358,4 +379,54 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
 
         return result;
     }
+}
+
+interface ColumnInfo {
+    fieldName: string;
+    fieldDisplayName: string;
+    dataType: DataType;
+    align: string;
+    width: string;
+    format: string;
+    dataEntryMode: DataEntryMode;
+    rules?: TextInputRules;
+}
+
+class ItemFormRowColumns {
+    static columnInfosDefaults: ColumnInfo[] = [
+        //{ fieldDisplayName: "id", fieldName: "id", dataType: DataType.String, format: "", align: "left", width: "150", dataEntryMode: DataEntryMode.TextInput },
+        { fieldDisplayName: "Code", fieldName: "code", "dataType": DataType.String, format: "", align: "left", width: "150", "dataEntryMode": DataEntryMode.TextInput, rules: new TextInputRules(ItemDto.constraints.code.minLength, ItemDto.constraints.code.maxLength) },
+        { fieldDisplayName: "Description", fieldName: "description", dataType: DataType.String, format: "", align: "left", width: "500", dataEntryMode: DataEntryMode.TextInput, rules: new TextInputRules(ItemDto.constraints.description.minLength, ItemDto.constraints.description.maxLength) }, 
+        { fieldDisplayName: "Unit", fieldName: "takeoffUnit", dataType: DataType.String, format: "", align: "center", width: "150", "dataEntryMode": DataEntryMode.TextInput, rules: new TextInputRules(ItemDto.constraints.takeoffUnit.minLength, ItemDto.constraints.takeoffUnit.maxLength) },
+        { fieldDisplayName: "Formula", fieldName: "formulaId", dataType: DataType.Number, format: "", align: "left", width: "250", "dataEntryMode": DataEntryMode.ComboBox },
+        /* will use the "costTypes" as  fieldname for costTypes, it is not a real field on the estimateItem */
+        { fieldDisplayName: "Cost Types", fieldName: "costTypes", dataType: DataType.Object, format: "", align: "left", width: "250", "dataEntryMode": DataEntryMode.CheckboxComboBox },
+        ];
+    
+
+    //static columnInfos: Map<string, object>;
+    static getColumnInfo(): ColumnInfo[] {
+        // TODO: get these from somewhere else
+
+        //if ( ! this.itemColumnInfos)
+            return ItemFormRowColumns.columnInfosDefaults;
+/*
+        const columnInfosSubSet = [];
+        this.itemColumnInfos.forEach(ici => {
+            const match = ItemFormItemRowComponent.columnInfosDefaults.firstOrDefault(ci => ci.fieldName === ici.fieldName);
+            if (match) {
+                const copy = {fieldDisplayName: match.fieldDisplayName, width: match.width};
+                Object.assign(copy, match);
+                if (ici.fieldDisplayName != undefined)
+                    copy.fieldDisplayName = ici.fieldDisplayName;
+                if (ici.width != undefined && typeof ici.width === "number")
+                    copy.width = ici.width;
+                
+                columnInfosSubSet.push(copy); 
+            }
+        })
+
+        return columnInfosSubSet;
+*/
+    }    
 }

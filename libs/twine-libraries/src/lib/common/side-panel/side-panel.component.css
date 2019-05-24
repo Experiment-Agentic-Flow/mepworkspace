@@ -20,30 +20,45 @@
 
 #panel {
     height: 100%;
-    background-color: #FFF;
-    width: 0;
-    padding: 1.5em;
-    opacity: 0;
-    transition: all 0.75s ease;
+    background-color: transparent;    
+    width: 360px; 
+    pointer-events: none;
 }
 
-#panel.side-panel-show {
-    opacity: 1;
-    width: 360px;
-}
-
-#panel.side-panel-narrow.side-panel-show {
+:host.side-panel-narrow #panel {
     width: 280px;
 }
 
-#panel.side-panel-wide.side-panel-show {
+:host.side-panel-wide #panel {
     width: 440px;
 }
 
+#content {
+    height: 100%;
+    width: 100%;
+    background: #FFF;
+    padding: 1.5em;
+    position: relative;
+    pointer-events: all;
+    right: -360px;
+    transition: right 200ms ease-out;
+}
+
+:host.side-panel-narrow ::ng-deep #content {
+    right: -280px;
+}
+
+:host.side-panel-wide ::ng-deep #content {
+    right: -440px;
+}
+
+#content.side-panel-show {
+    right: 0;
+    transition: right 250ms ease-in;
+}
+
 .side-panel-border {
-    border-style: solid;
-    border-color: #E2E2E7;
-    border-width: 0;
+    box-shadow: 0 1px 1px 0 rgba(54,53,69,0.26), 0 1px 1px 0 rgba(54,53,69,0.16)
 }
 
 :host.side-panel-float-right .side-panel-border {
