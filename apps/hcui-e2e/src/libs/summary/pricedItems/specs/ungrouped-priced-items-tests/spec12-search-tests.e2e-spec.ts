@@ -1,10 +1,8 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
-import { SecondaryNavigationPage } from "../../../../common/pages/secondary-navigation.page";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
-import { createNewEstimates, deleteAllEstimates } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { deleteAllEstimates } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { SeedDataUtils } from "../../utils/seed-data.util";
-import { takeoffData } from "../../../../../../test-data/takeoff-data";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 
@@ -232,7 +230,6 @@ describe('Priced Items - Search Tests',() => {
 
     it('FAILING !! - Test 12 - ensure that no data is displayed when searched on "Net rice" column', () => {
         pricedItemsPage.enterNewValueInGridCell(4, PricedItemsGridColumns.NetPrice, 89.99);
-        pricedItemsPage.clearTextInSearchBox();
         pricedItemsPage.enterTextInSearchBox('89.99');
         expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);
     })

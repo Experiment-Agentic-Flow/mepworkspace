@@ -12,7 +12,7 @@ if (result.error) {
 
 exports.config = {
   allScriptsTimeout: 60000,
-  specs: [
+  //specs: [
     //DONE:
     //'./src/**/spec**.ts'
     // './src/**/edited-cell-value-color-tests.e2e-spec.ts',
@@ -35,7 +35,16 @@ exports.config = {
     //'./src/**/spec12-page-footer-tests.e2e-spec.ts'
     //'./src/**/**/spec13-apply-discount-multiplier-button-UI-tests.e2e-spec.ts'
     //'./src/**/**/spec15-apply-discount-multiplier-pop-up-UI-tests.e2e-spec.ts'
-    './src/**/**/spec16-page-footer-tests.e2e-spec.ts'
+    //'./src/**/**/spec16-page-footer-tests.e2e-spec.ts'
+    //'./src/**/blank-drawing-name-tests.e2e-spec.ts'
+    // './src/**/**/spec1-grouping-by-columns-tests.e2e-spec.ts',
+    // './src/**/**/spec2-total-price-summary-tests.e2e-spec.ts',
+    //'./src/**/**/spec3-modify-net-price-and-total-price-summary-tests.e2e-spec.ts'
+    //'./src/**/**/spec4-change-discount-total-price-summary-and-material-total-tests.e2e-spec.ts'
+    // './src/**/**/spec5-total-labor-summary-tests.e2e-spec.ts',
+    // './src/**/**/spec6-change-labor-and-total-labor-summary-tests.e2e-spec.ts',
+    //'./src/**/**/spec7-multi-level-grouping-by-columns-tests.e2e-spec.ts',
+    //'./src/**/**/spec8-total-price-summary-andmulti-level-grouping-tests.e2e-spec.ts'
 
 
     //passing and done scripts :        
@@ -64,11 +73,11 @@ exports.config = {
     //outstanding and covered at later point
     //multi-level-grouping-by-columns-tests.e2e-spec1.ts
     //grouped-items-export-tests.e2e-spec1.ts
-  ],
+  //],
     suites: {
   //    Drawings :  './src/**/drawings/specs/*.e2e-spec.ts',
   //    PricedItems: './src/**/pricedItems/specs/*.e2e-spec.ts',
-  //ungroupedPricedItems : './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',
+  ungroupedPricedItems : './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',
   //   QuotedItems : './src/**/quotedItems/specs/*.e2e-spec.ts',
   //   Estimates : './src/**/estimates/specs/*.e2e-spec.ts',
   //   Common : './src/**/common/specs/*.e2e-spec.ts',

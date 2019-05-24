@@ -7,6 +7,7 @@ import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { SeedDataUtils } from "../../utils/seed-data.util";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { formatNumber } from "@angular/common";
+import { browser } from "protractor";
 
 const Excel = require('exceljs');
 
@@ -128,6 +129,7 @@ describe('Priced Items - Export Tests', () => {
     })
 
     it('Test 1 - ensure that sub-menu is displayed when clicked on Export button', () => {
+        browser.sleep(5000);
         pricedItemsPage.clickExportButton();
         expect(pricedItemsPage.isSubMenuDisplayed()).toBe(true);
     })
