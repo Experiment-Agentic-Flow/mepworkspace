@@ -18,7 +18,7 @@ import { GrandCostItem} from "../ItemRowContainer/item-row";
 export class ItemFormGrandRowComponent implements OnInit, OnChanges {
     @Input() item: Item;  // not sure if we will need this
     @Input() grandCostItem: GrandCostItem;
-    @Output() fieldChanged = new EventEmitter<string>();
+    @Output() fieldChanged = new EventEmitter<object>();
  
     public costCenter: CostCenter;
     
@@ -96,8 +96,9 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges {
             oldValue = FieldUtils.defaultValueFromDataType(dataType);
 
         if (oldValue !== newValue) {
-            FieldUtils.setFieldValue(this.grandCostItem, fieldName, newValue);
-            this.fieldChanged.emit(fieldName);
+            const values = {};
+            FieldUtils.setFieldValue(values, fieldName, newValue);
+            this.fieldChanged.emit(values);
         }
     }
 
