@@ -23,7 +23,15 @@ import { RowHelper } from '../../../utils/row-helper/row-helper';
 
 export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     
-    @Input() library: LibraryDataVM;
+    private _library: LibraryDataVM
+    @Input() 
+    set library(lib: LibraryDataVM) {
+        this._library = lib;
+        this.initializeForNewLibrary();
+    }
+    get library(): LibraryDataVM {
+        return this._library;
+    }
     public itemRows: ItemRow[] = [];
     public testItemUniqueItemCode = new TestCollectionField<ItemRow>(this.itemRows, (itemRow: ItemRow, code: string) => itemRow.item.code === code);
     public jobCostCategoryWbsItems: WbsItem[] = [];
@@ -56,7 +64,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
         this.rowHelper.reset();
     }
 
-    ngOnInit() {
+    private initializeForNewLibrary() {
         const jobCostCategoryWbsType = this.library.wbsTypes? this.library.wbsTypes.firstOrDefault(wt => wt.isJobCostCategory) : undefined;
         
         if (jobCostCategoryWbsType)
@@ -70,6 +78,10 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
         }
 
         this.buildItemRows();
+    }
+
+    ngOnInit() {
+        //this.initializeForNewLibrary();
     }
 
     ngAfterViewChecked() {
@@ -124,7 +136,8 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     }
 
     buildItemRows() {
-        this.itemRows.clear();
+        //this.itemRows.clear();
+        this.itemRows = [];
 
         if (this.library.items){
             this.library.items.forEach( item => {

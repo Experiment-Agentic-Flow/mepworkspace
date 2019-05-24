@@ -14,7 +14,7 @@ const adminDashboard = new AdminDashboard();
 const primaryProjectPage = new PrimaryProjectPage();
 const dashboardPage = new DashboardPage();
 const libraries = new Libraries();
-const projectInventoryPage = new ProjectInventory();
+const projectInventoryPage = new ProjectInventory(); 
 const estimateLayoutPage = new EstimateLayoutPage();
 
 const jsonDashboardData = require('../testData/dashboardData.json')
@@ -97,7 +97,7 @@ export class NavigationHelper {
 
     //Method to navigate to estimates from project inventory page
     navigateToEstimatesPageFromProjectInventory(): void {
-        common.clickOnElement(projectInventoryPage.estimateFolder);
+        common.clickOnElement(projectInventoryPage.estimatesDefaultFolder);
         browserWaitHelper.waitForTextToBePresentInElement(estimateLayoutPage.estimates, jsonEstimateLayoutData.titles.estTitle);
     }
 }

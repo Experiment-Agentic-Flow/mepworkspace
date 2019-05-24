@@ -3,7 +3,7 @@ import { TabsComponent } from "../../../common/tabs/TabsComponent"
 import { ItemColumn, Selected } from "../ItemsContainer/ItemsContainerComponent";
 import { DropdownItem } from '../../../common/BaseDropdown';
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
-import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
+import { ItemVM as Item, ItemVM } from "apps/twineui/src/app/viewModel/item";
 import { CostVM as CostItem} from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
 import { WbsTypeVM as WbsType } from "apps/twineui/src/app/viewModel/wbstype";
@@ -13,6 +13,7 @@ import { ItemRow, GrandCostItem } from "../ItemRowContainer/item-row";
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { RowHelper, RowHelperColors } from '../../../utils/row-helper/row-helper';
+import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
 
 @Component({
     selector: "item-row-container",
@@ -21,7 +22,9 @@ import { RowHelper, RowHelperColors } from '../../../utils/row-helper/row-helper
         "./ItemRowContainerComponent.css"
     ]
 })
-export class ItemRowContainerComponent implements OnInit, OnChanges{
+export class ItemRowContainerComponent implements OnInit, OnChanges {
+    private itemUpdateSub: any;
+
     // Mainly for test
     @ViewChild(TabsComponent) tabsComp: TabsComponent;
     @Input() isExpanded = false;
@@ -43,7 +46,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges{
     //public systemCostTypes: CostType[] = [];
     private nameof = <T>(name: keyof T) => name;
 
-    constructor(private rowHelper: RowHelper){}
+    constructor(private rowHelper: RowHelper, private itemService: CostLibraryItemService){}
 
     ngOnChanges(changes: SimpleChanges) {
         //console.log("ItemRowContainerComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
@@ -58,13 +61,6 @@ export class ItemRowContainerComponent implements OnInit, OnChanges{
 
         //this.systemCostTypes = this.library.systemCostTypes;
         }
-
-    wbsColumns: WbsColumn[] = [
-        /*{field: "wbsType.name", name: "WBS", width: "200px"},*/
-        {field: "code", name: "Code", width: "100px"},
-        {field: "name", name: "Name", width: "300px"},
-        /*{field: "unit", name: "Unit", width: "100px"},*/
-    ];
 
     get id() {
         return this.item ? `irc${this.item.id}` : "none";
@@ -94,6 +90,11 @@ export class ItemRowContainerComponent implements OnInit, OnChanges{
         this.menuItems.push(menuItem);
     }
 
+    ngOnDestroy() {
+        if (this.itemUpdateSub)
+          this.itemUpdateSub.unsubscribe();
+    }
+    
     onExpandCollapseClick() {
         //this.isExpanded = !this.isExpanded;
         //this.isSelected = true;
@@ -110,20 +111,73 @@ export class ItemRowContainerComponent implements OnInit, OnChanges{
         }
     }
 
-    saveChange(field) {
-        var cell = document.getElementById(this.item.id + "." + field);
+    //this is a fix (hack) for angular virtual scroll not refreshing the items list after adding a new item to it
+    refreshLibrary(old: LibraryDataVM): LibraryDataVM {
+        let lib = new LibraryDataVM();
+
+        //duplicate the library
+        for (const key in old) {
+            if (old.hasOwnProperty(key)) {
+                lib[key] = old[key];
+            }
+        }
+
+        //duplicate the items list
+        lib.items = [];
+        for (const key in old.items) {
+            if (old.items.hasOwnProperty(key)) {
+                //duplicate the item
+                let olditem = old.items[key];
+                let item = new ItemVM();
+                for (const key2 in olditem) {
+                    if (olditem.hasOwnProperty(key2)) {
+                        item[key2] = olditem[key2];
+                    }
+                }
+                lib.items[key] = item;
+            }
+        }
+    
+        return lib;
+    }
+
+    saveChange(item: Item, field: string) {
+        let cell = document.getElementById(this.item.id + "." + field);
         if (cell) {
-            var before = this.item[field];
-            var after = cell.innerHTML;
+            let before = this.item[field];
+            let after = cell.innerHTML;
             if (before != after) {
-                //todo: save the change
                 if (!cell.innerText)
                     after = " ";
-                console.log(after);
                 after = after.replace(/&lt;/g, "<");
                 after = after.replace(/&gt;/g, ">");
-                console.log(after);
-                this.item[field] = after;
+                
+                let values = {id: this.item.id};
+                values[field] = after;
+                
+                //this.changedItemField.emit(values);
+
+                //save to db
+                this.itemUpdateSub = this.itemService.updateCostLibraryItem(values).subscribe(data => {
+                    let item = data;
+
+                    console.log("changed " + field + " from \"" + before + "\" to \"" + after + "\"");
+
+                    //test if angular refreshes
+                    //this.item[field] = "something completely different";
+
+                    //this.library = this.refreshLibrary(this.library);
+                    //this.item = this.library.items.find(i => i.id == this.item.id);
+                    
+                    //test revert the value
+                    //this.item[field] = before;
+                },
+                error => {
+                    //revert the value
+                    this.item[field] = before;
+                    //TODO: let user know
+                    console.log("error updating item " + error);
+                });
             }
         }
     }
@@ -158,7 +212,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges{
         
         this.applyCostItemsChange(itemRow);
 
-        this.itemAdded.emit({itemRow: itemRow, item: costItem})           
+        this.itemAdded.emit({itemRow: itemRow, item: costItem});
     }
     
     costItemRemoved(itemRow: ItemRow, costType: CostType) {
@@ -169,7 +223,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges{
          alert(`pretend we saved-to-persist the removal of the CostType '${costType.name}' of the item '${itemRow.item.description}'`); 
          this.applyCostItemsChange(itemRow);
 
-         this.itemDeleted.emit({itemRow: itemRow, item: costItemToRemove});         
+         this.itemDeleted.emit({itemRow: itemRow, item: costItemToRemove});
     }
 
     private applyCostItemsChange(itemRow: ItemRow) {
@@ -189,9 +243,9 @@ export class ItemRowContainerComponent implements OnInit, OnChanges{
         this.itemRow.loadItemRowCostItems();//costItems);
     }
 
-
     itemFieldChanged(itemRow: ItemRow, fieldName: string) {
-        this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, fieldName: fieldName});
+        //this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, fieldName: fieldName});
+        this.saveChange(itemRow.item, fieldName);
     }
 
     wbsItemAssigned(itemRow: ItemRow, wbsItem: WbsItem) {
@@ -220,10 +274,4 @@ export class ItemRowContainerComponent implements OnInit, OnChanges{
 
         return RowHelperColors.default;
     }
-}
-
-export class WbsColumn {
-    field: string;
-    name: string;
-    width: string;
 }
