@@ -191,7 +191,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       //console.log("created a new item " + item.id);
       //let dto = new ItemDto();
       //this.mapItemVMToDto(dto, item);
-      this.costLibraryItemService.createCostLibraryItem(item).subscribe(data => {
+      this.costLibraryItemService.create(item).subscribe(data => {
         const itemVM = new ItemVM();
         this.mapItemDtoToVM(item, itemVM);
         this.library.items.push(itemVM);
@@ -289,7 +289,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   private deleteItem(id: string) {
     //TODO: from the more button
-    this.costLibraryItemService.deleteCostLibraryItem(id).subscribe(data => {
+    this.costLibraryItemService.delete(id).subscribe(data => {
       let success = data;
       this.library.items.findAndRemove(i => i.id == id);
       //refresh hack
@@ -306,7 +306,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     let values = {id: id};
     values[field] = value;
 
-    this.costLibraryItemService.updateCostLibraryItem(values).subscribe(data => {
+    this.costLibraryItemService.update(values).subscribe(data => {
       let item = data;
     },
     error => {
