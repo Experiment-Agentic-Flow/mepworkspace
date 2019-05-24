@@ -184,6 +184,34 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
         }
     }
 
+    // rewrite of saveChanges above to receive changes object
+    saveChange2(item: Item, changes: object) {
+        const fieldNamesOfChanges = Object.keys(changes);
+        if (fieldNamesOfChanges.length > 0) {
+            const values = {id: this.item.id};
+            Object.assign(values, changes);
+            //save to db
+            this.itemUpdateSub = this.itemService.update(values).subscribe(data => {
+                const itemReturned = data;
+                fieldNamesOfChanges.forEach(fieldName => {
+                    const before = item[fieldName];
+                    const after = itemReturned[fieldName]
+
+                    console.log("changed " + fieldName + " from \"" + before + "\" to \"" + after + "\"");
+                    
+                    // update the item with the successful change
+                    item[fieldName] = after;
+                });
+            },
+            error => {
+                //revert the value
+                //this.item[field] = before;
+                //TODO: let user know
+                console.log("error updating item " + error);
+            });
+        }
+    }
+
     moreClicked(key: string) {
         console.log(`moreClicked: ${key}, ${this.id}`);
 
@@ -245,9 +273,9 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
         this.itemRow.loadItemRowCostItems();//costItems);
     }
 
-    itemFieldChanged(itemRow: ItemRow, fieldName: string) {
+    itemFieldChanged(itemRow: ItemRow, values: object) {
         //this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, fieldName: fieldName});
-        this.saveChange(itemRow.item, fieldName);
+        this.saveChange2(itemRow.item, values);
     }
 
     wbsItemAssigned(itemRow: ItemRow, wbsItem: WbsItem) {
