@@ -3,6 +3,7 @@ import { ItemVM } from "apps/twineui/src/app/viewModel/item";
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
 import { WbsVM } from "apps/twineui/src/app/viewModel/wbs";
+import { ItemService } from "@hcworkspace/persist";
 
 @Component({
     selector: "wbs-row",
@@ -16,6 +17,10 @@ export class WbsRowComponent {
     @Input() library: LibraryDataVM;
     @Input() wbsType: WbsTypeVM;
     @Input() item: ItemVM;
+
+    constructor (private itemService: ItemService) {
+        
+    }
 
     get id() {
         return "wbsType" + this.wbsType.id;
