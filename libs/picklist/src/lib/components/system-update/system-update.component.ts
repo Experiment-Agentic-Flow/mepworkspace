@@ -13,6 +13,7 @@ export class SystemUpdateComponent implements OnInit {
   @Input() systemForEstimate: SystemSetupViewModel;
   @Input() tenantPicklistsForEstimate: PickListSetupViewModel[];
   @Input() beforeSavingSystem: (systemName: string, id: string) => boolean;
+  @Input() anySystemUpdating: boolean;
   @Output() saveChanges: EventEmitter<SystemSetupViewModel> = new EventEmitter();
   @Output() cancelUpdate: EventEmitter<any> = new EventEmitter();
   @Output() deleteSystem: EventEmitter<string> = new EventEmitter();

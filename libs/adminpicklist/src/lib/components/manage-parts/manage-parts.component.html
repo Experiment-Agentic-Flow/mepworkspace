@@ -42,7 +42,7 @@
 
 <!-- search nextgen builiding Data/BD-->
 <div *ngIf="searchVisible === true">
-  <dx-popup [width]="1200" [height]="900" [showTitle]="true" target="#managePicklistDiv" position="top"
+  <dx-popup [width]="1200" [height]="750" [showTitle]="true" target="#managePicklistDiv" position="top"
     title="Manage Picklist for Picklist: {{selectedPicklist?.name}}, System: {{system?.name}} ({{system?.measurementSystem.toString()}}) (drag title to move)"
     [dragEnabled]="true" [(visible)]="searchVisible" [resizeEnabled]="true" [shading]="false">
     <div *dxTemplate="let data of 'content'">
