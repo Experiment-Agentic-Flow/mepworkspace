@@ -92,7 +92,6 @@ export class DrawingListComponent implements OnInit {
     //const result = confirm('Are you sure want to delete the drawing?', 'Delete Drawing');
 
     const confirmDelete = custom({
-      showTitle: true,
       title: "Delete drawing?",
       message: "Are you sure you want to delete drawing \"" + drawing.name + "\"?",
       buttons: [{
@@ -106,7 +105,8 @@ export class DrawingListComponent implements OnInit {
         onClick: (e) => {
           return true;
         }
-      } ]
+      } ],
+      showTitle: true
     }).show();
 
     confirmDelete.then((dialogResult) => {
