@@ -37,7 +37,7 @@ export class ToolsService {
     return command;
   }
 
-  buildSimpleCommand(commandName: COMMAND, commandArgs, options = {displayName: "command: " + commandName, cssIcon: 'far fa-meh', executeImmediately: false}) {
+  buildSimpleCommand(commandName: COMMAND, commandArgs, options = {displayName: "command: " + commandName, cssIcon: 'far fa-meh', executeImmediately: false, blocking: false}) {
     const command: CanvasCommand = {
       id: this.newGuid(), // simple commands need an id too
       type: TOOL_TYPE.simple,
@@ -47,6 +47,7 @@ export class ToolsService {
       name: options.displayName,
       cssIcon: options.cssIcon,
       executeImmediately: options.executeImmediately,
+      blocking: options.blocking,
       enabled: true
     };
     return command;
@@ -65,7 +66,8 @@ export class ToolsService {
     const toolArgs = this.createTakeoffArgs(data, styleArgs);
     const command = this.buildSimpleCommand(
       COMMAND.changeTool,
-      toolArgs
+      toolArgs,
+      {displayName: "command: add takeoff", cssIcon: 'far fa-meh', executeImmediately: false, blocking: true}
     );
     command.instructions = HELP_MESSAGE.addTakeoffText
     return command;

@@ -73,6 +73,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   customSizeItem: CustomSizeViewModel;
   newCustomSizeItem: CustomSizeViewModel;
   appendExistingTakeoff = true;
+  initNewRun = false;
+  newRunInfo = null;
   @ViewChild('ticksheetGridView') tickSheetDataGrid;
   @ViewChild('tbQuantity') tbQuantity;
   @ViewChild('groupedSystemsSelectBox') groupedSystemsSelectBox;
@@ -156,6 +158,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         const totalPrice = quantity * pricing.price;
         this.tickSheetDataGrid.instance.cellValue(pricing.key, 'priceTotal', totalPrice);
         this.tickSheetDataGrid.instance.cellValue(pricing.key, 'laborTotal', totalLabor);
+        if(this.initNewRun){
+          this.initNewRun = false;
+          this.startRun(this.newRunInfo);
+          this.newRunInfo = null;
+        }
       }
     });
   }
@@ -347,7 +354,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     const command = this.toolsService.buildSimpleCommand(COMMAND.endRun, false, {
       displayName: 'endRun',
       cssIcon: 'meh',
-      executeImmediately: true
+      executeImmediately: true,
+      blocking: false
     });
 
     this.tickSheetDataGrid.instance.saveEditData();
@@ -367,7 +375,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       const command = this.toolsService.buildSimpleCommand(COMMAND.deleteByTakeoffId, data.data.takeoffId, {
         displayName: 'Delete Takeoff',
         cssIcon: 'far fa-meh',
-        executeImmediately: true
+        executeImmediately: true,
+        blocking: false
       });
       this.takeoffTicksheetEvent.emit({ command: command, message: null });
     }
@@ -401,7 +410,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       const selectedFitting = this.items.find(item => item.fittingEntryId === newRecord.fittingEntryId);
       newRecord.materialName = selectedFitting.materialName;
       newRecord.itemType = selectedFitting.product;
-      
+
       const index = this.activeAuditTrail.indexOf(updateItem);
       if (index > 0) this.activeAuditTrail[index] = newRecord;
 
@@ -507,22 +516,13 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       this.picklistService.selectItemSize(value, ekp.row.rowIndex);
     }
     if(ekp.data.quantity === 0){
-      this.startRun(ekp);
+      //start a new run if quantity is 0 and size has been changed
+      this.initNewRun = true;
+      this.newRunInfo = ekp;
+      //  setTimeout(() => {
+      //    this.startRun(ekp);
+      //  }, 1000);
     }
-    // if (ekp.data.quantity > 0) {
-    //   const command = this.toolsService.buildSimpleCommand(COMMAND.deleteByTakeoffId, ekp.data.takeoffId, {
-    //     displayName: 'Delete Takeoff',
-    //     cssIcon: 'far fa-meh',
-    //     executeImmediately: true
-    //   });
-    //   this.takeoffTicksheetEvent.emit({ command: command, message: null });
-    //   ekp.data.quantity = 0;
-    //   setTimeout(() => {
-    //     this.startRun(ekp);
-    //   }, 1000);
-    // } else {
-    //   this.startRun(ekp);
-    // }
   }
 
   onCreateCustomSize(customSize: CustomSizeData) {
