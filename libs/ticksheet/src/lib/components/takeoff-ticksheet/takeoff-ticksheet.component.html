@@ -3,8 +3,8 @@
     <!-- Edit Mode active-->
     <div class="row align-items-start" *ngIf="isEditing">
       <div class="col-12 text-left py-2">
-        <button class="btn btn-lg shadow" id="btnSaveData"
-          (click)="$event.stopPropagation; endRun()">
+        <button class="btn btn-lg btn-block" id="btnSaveData"
+          (click)="$event.stopPropagation; endRun();">
           End Takeoff
         </button>
       </div>
@@ -15,7 +15,14 @@
         <label class="cursor-pointer" [ngClass]="{'font-weight-bold': !drawMode}">Manual entry</label>
       </div> -->
     </div>
-
+    <div class="row align-items-start" *ngIf="!isEditing">
+      <div class="text-left" [ngClass]="{'py-2' : enableOST, 'col-12' : enableOST}">
+        <button class="btn btn-warning btn-lg btn-block" id="btnAddItem"
+          (click)="$event.stopPropagation; addItem($event)">
+          Start Takeoff
+        </button>
+      </div>
+    </div>
 
     <div class="row align-items-start">
       <!-- <div class="col" [ngClass]="{'addSearchPanelPadding' : enableOST}"> -->
@@ -247,16 +254,16 @@
             </div>
 
             <!-- Header Templates -->
-            <div *dxTemplate="let data of 'ticksheetHeaderAddButton'">
+            <!-- <div *dxTemplate="let data of 'ticksheetHeaderAddButton'">
               <div *ngIf="!isEditing">
                 <div [ngClass]="{'py-2' : enableOST}">
-                  <button class="btn btn-warning btn-lg shadow" id="btnAddItem"
+                  <button class="btn btn-warning btn-lg btn-block shadow" id="btnAddItem"
                     (click)="$event.stopPropagation; addItem($event)">
                     Start Takeoff
                   </button>
                 </div>
               </div>
-            </div>
+            </div> -->
 
 
             <div *dxTemplate="let data of 'ticksheetHeaderTitle'">
