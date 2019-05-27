@@ -91,7 +91,7 @@ export class NavigationHelper {
         common.clickOnElement(dashboardPage.dashboardLink);
         browserWaitHelper.waitForElement(dashboardPage.dashboardHeader);
         dashboardPage.dashboardHeader.getText().then((text) => {
-            expect(text).toBe(jsonDashboardData.dashboardheaders.english)
+            expect(text).toBe(jsonDashboardData.header.dashboardPageHeader)
         })
     }
 
