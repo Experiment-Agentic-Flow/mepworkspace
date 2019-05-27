@@ -3,7 +3,7 @@
     <!-- Edit Mode active-->
     <div class="row align-items-start" *ngIf="isEditing">
       <div class="col-12 text-left py-2">
-        <button class="btn btn-lg btn-block" id="btnSaveData"
+        <button class="btn btn-lg btn-block" [disabled]="runPending" id="btnSaveData"
           (click)="$event.stopPropagation; endRun();">
           End Takeoff
         </button>
