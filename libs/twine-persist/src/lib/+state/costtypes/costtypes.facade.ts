@@ -5,7 +5,8 @@ import { select, Store } from '@ngrx/store';
 import { CosttypesPartialState, CostType } from './costtypes.reducer';
 import { costtypesQuery } from './costtypes.selectors';
 import { LoadCosttypes, CreateCostType, CostTypeEdit, CostTypeDelete, DuplicateCostType } from './costtypes.actions';
-import { CostTypeDto } from '../../costtypes/models/costtypes';
+// tslint:disable-next-line: nx-enforce-module-boundaries
+import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
 
 @Injectable()
 export class CosttypesFacade {
@@ -16,7 +17,7 @@ export class CosttypesFacade {
 
   constructor(private store: Store<CosttypesPartialState>) { }
 
-  loadAllCostTypes() {    
+  loadAllCostTypes() {
     this.store.dispatch(new LoadCosttypes());
   }
 

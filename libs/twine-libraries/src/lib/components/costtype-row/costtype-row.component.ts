@@ -3,7 +3,8 @@ import { TextInputLogic } from '../../common/textinput/TextInputLogic';
 import { TextInputComponent } from '../../common/textinput/TextInputComponent';
 import { ErrorMessagesComponent } from '../../common/errormessages/ErrorMessagesComponent';
 import { DropdownItem } from '../../common/BaseDropdown';
-import { CostTypeDto, CostCategoryTypeFlags } from '@hcworkspace/twine-persist';
+// tslint:disable-next-line: nx-enforce-module-boundaries
+import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
 import { Router } from '@angular/router';
 import { CosttypesFacade } from '@hcworkspace/twine-persist';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
@@ -84,7 +85,7 @@ export class CosttypeRowComponent implements OnInit {
   }
 
   applyNameChanges() {
-
+debugger;
     if (this.name.hasError) {
       return;
     }
@@ -97,10 +98,15 @@ export class CosttypeRowComponent implements OnInit {
     }
 
     if (this.isNewRow) {
-      this.costtype.id = Guid.create().toString();
-      this.costtype.datemodified = new Date();
-      this.costtype.name = this.name.value;
-      this.costTypesFacade.createCostType(this.costtype);
+      // if(this.costtype.id == null){
+      // this.costtype.id = Guid.create().toString();
+      // }
+
+      const costTypesDto = new CostTypeDto();
+      // this.costtype.datemodified = new Date();
+      costTypesDto.name = this.name.value;
+      this.costTypesFacade.createCostType(costTypesDto);
+      this.onNewRow.emit(this.costtype.id);
     } else {
       const nameof = <T>(name: keyof T) => name;
       this.applyChanges(this.name, nameof<CostTypeDto>('name'));
@@ -129,14 +135,10 @@ export class CosttypeRowComponent implements OnInit {
     values[costFieldName] = trim;
     this.costtype[costFieldName] = trim;
 
-    if (this.costtype.name === this.name.value) {
-      console.log('No changes');
-    } else {
       this.costtype.name = this.name.value;
       this.costtype.datemodified = new Date();
       this.costTypesFacade.editCostType(this.costtype.id,this.costtype);
       this.onUpdatedRow.emit(this.costtype);
-    }
   }
 
   get moreMenuItemsToDisplay(): DropdownItem[] {

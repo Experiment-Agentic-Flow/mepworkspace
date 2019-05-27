@@ -1,6 +1,7 @@
 import { Component, OnInit,Input } from '@angular/core';
 import { CosttypesFacade, CostCenter } from '@hcworkspace/twine-persist';
-import { CostTypeDto } from '@hcworkspace/twine-persist';
+// tslint:disable-next-line: nx-enforce-module-boundaries
+import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
 import { CosttypeRowComponent } from '../costtype-row/costtype-row.component';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { TextInputLogic } from '../../common/textinput/TextInputLogic';
@@ -19,7 +20,7 @@ export class CosttypeTableComponent implements OnInit {
 
   getElementText = LocalizationManager.getElementText;
   costtypes$ = null;
-  costTypeData: CostTypeDto[];
+  costTypeData: CostTypeDto[] = [];
   moreMenuItems: DropdownItem[] = [];
   dateModified: Date;
   isSidePanel = false;
@@ -30,7 +31,13 @@ export class CosttypeTableComponent implements OnInit {
 
   async ngOnInit() {
     this.costtypefacade.allCosttypes$.subscribe(results => {
-    this.costTypeData = Object.assign([], <CostTypeDto[]>results);
+      debugger;
+      results.forEach( result => {
+        let costType= new CostTypeDto();
+        Object.assign(costType, result);
+        this.costTypeData.push(costType);
+      });
+    //  this.costTypeData = Object.assign([], <CostTypeDto[]>results);
      });
 
     this.costtypes$ = this.costtypefacade.allCosttypes$;

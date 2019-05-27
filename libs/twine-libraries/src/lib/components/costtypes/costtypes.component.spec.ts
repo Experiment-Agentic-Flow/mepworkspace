@@ -18,7 +18,9 @@ import { TextInputErrorComponent } from '../../common/textinput/TextInputErrorCo
 import { ErrorMessagesComponent } from '../../common/errormessages/ErrorMessagesComponent';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { CosttypesFacade, CostTypeDto } from '@hcworkspace/twine-persist';
+import { CosttypesFacade } from '@hcworkspace/twine-persist';
+// tslint:disable-next-line: nx-enforce-module-boundaries
+import { CostTypeDto } from "../../../../../../apps/twineui/src/app/dto/costtype";
 import { ComboBoxComponent } from '../../common/combobox/ComboBoxComponent';
 
 //Can't measure the dynamic height using get property 'gridContainerHeight' in spec
