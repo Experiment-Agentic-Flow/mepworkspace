@@ -8,8 +8,7 @@ describe(TwineLibrariesModule.name, () => {
     }).compileComponents();
   }));
 
-  // Sometime it throws: Uncaught [object Object] thrown
-  xit('should create', () => {
+  it('should create', () => {
     expect(TwineLibrariesModule).toBeDefined();
   });
 });
