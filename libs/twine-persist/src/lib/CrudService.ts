@@ -30,13 +30,14 @@ export class CrudService
     return this.getRequest<T>(id);
   }
 
-  // Renamed from add
-  create<T>(value: T): Observable<T> {
+  // Prefer shorter name
+  add<T>(value: T): Observable<T> {
       return this.postRequest<T>("", value);
   }
 
-  update<T>(id: string, patch: JsonPatch){
-    return this.patchRequest<T>(id, patch);
+  // Controllers don't return for update and delete
+  update(id: string, patch: JsonPatch){
+    return this.patchRequest(id, patch);
   }
 
   delete(id: string): Observable<boolean> {
@@ -62,17 +63,6 @@ export class CrudService
       return this.client.patch<T>(requestTarget, patch.items);
   }
 
-  // Still need these puts?
-  protected putRequest<T>(requestTarget: string, value: T | undefined): Observable<T> {
-      requestTarget = this.getApiUri(requestTarget);
-      return this.client.put<T>(requestTarget, value);
-  }
-
-  protected putRequestWithReturn<TSend, TReceive>(requestTarget: string, value: TSend | undefined): Observable<TReceive> {
-      requestTarget = this.getApiUri(requestTarget);
-      return this.client.put<TReceive>(requestTarget, value);
-  }
-
   protected deleteRequest<T>(requestTarget: string): Observable<T> {
       requestTarget = this.getApiUri(requestTarget);
       return this.client.delete<T>(requestTarget);
@@ -96,6 +86,7 @@ export class JsonPatch{
     this.items.push({ op: "add", path: this.checkPath(path), value: value});
   }
 
+  // Callers make sure unique path
   replace(path: string, value: any) {
     this.items.push({ op: "replace", path: this.checkPath(path), value: value});
   }
@@ -103,6 +94,8 @@ export class JsonPatch{
   remove(path: string) {
     this.items.push({ op: "remove", path: this.checkPath(path)});
   }
+
+  // TODO: More ops when needed
 
   private checkPath(path: string): string {
     if (!path.startsWith("/")){
