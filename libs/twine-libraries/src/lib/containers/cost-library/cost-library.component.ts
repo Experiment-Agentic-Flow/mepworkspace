@@ -19,6 +19,7 @@ import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
 import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
 import { Type2ChipConfig, ChipSelection } from '../../components/costlibraries/chip/ChipComponent';
 import { TextInputLogic } from "../../common/textinput/TextInputLogic"
+import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -338,20 +339,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     error => {
       //TODO: let user know
       console.log("error deleting item " + error);
-    });
-  }
-
-  private updateItem(id: string, field: string, value: any) {
-    //TODO: when an item cell is edited
-    let values = {id: id};
-    values[field] = value;
-
-    this.costLibraryItemService.update(values).subscribe(data => {
-      let item = data;
-    },
-    error => {
-      //TODO: let user know
-      console.log("error updating item " + error);
     });
   }
 

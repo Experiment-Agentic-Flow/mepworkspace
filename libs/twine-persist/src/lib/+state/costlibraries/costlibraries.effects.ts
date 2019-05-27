@@ -88,7 +88,7 @@ export class CostLibrariesEffects {
   @Effect()
   updateCostLibrary$ = this.dataPersistence.pessimisticUpdate(CostLibrariesActionTypes.UpdateCostLibrary, {
     run: (action: UpdateCostLibrary) => {
-      return this.costLibrariesService.update(action.payload).pipe(
+      return this.costLibrariesService.update(action.id, action.patch).pipe(
         mapTo(new CostLibraryUpdated())
       );
     },
