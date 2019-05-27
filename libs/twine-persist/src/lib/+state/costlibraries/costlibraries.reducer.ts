@@ -96,11 +96,12 @@ export function costLibrariesReducer(
     }
     case CostLibrariesActionTypes.UpdateCostLibrary: {
       // Update the library
-      let index = state.costLibraryList.findIndex(x => x.id === action.payload.id);
+      let index = state.costLibraryList.findIndex(x => x.id === action.id);
       const library = state.costLibraryList[index];
       const updatedLibrary = {
         ...library,
-        ...action.payload
+        // TODO: Copy updated props or phase out +state/costlibraries
+        //...action.payload
       };
 
       const costLibraryList = [...state.costLibraryList];
@@ -109,7 +110,8 @@ export function costLibrariesReducer(
       // Update its spreadsheet
       const updatedSpreadsheet = {
         ...state.spreadsheet,
-        ...action.payload
+        // TODO: Copy updated props or phase out +state/costlibraries
+        //...action.payload
       };
 
       // Put them back together
