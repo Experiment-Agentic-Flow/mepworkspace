@@ -1,5 +1,6 @@
 import { CosttypesAction, CosttypesActionTypes } from './costtypes.actions';
-import { CostTypeDto } from '../../costtypes/models/costtypes';
+// tslint:disable-next-line: nx-enforce-module-boundaries
+import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
 
 export const COSTTYPES_FEATURE_KEY = 'costtypes';
 
@@ -15,9 +16,30 @@ export const COSTTYPES_FEATURE_KEY = 'costtypes';
 export interface CostType {
   id: string;
   name: string;
-  type: string;
   datemodified: Date;
   isNewCostCategory: boolean;
+  code: string;
+  order: number;
+  quantityAdjustmentMethod: number;
+  costAdjustmentMethod: number;
+  displayNameCode: string;
+  displayNameConversion: string;
+  displayNameConversionAdjusted: string;
+  displayNameQuantity: string;
+  displayNameQuantityAdjustment: string;
+  displayNameQuantityAdjustmentMethod: string;
+  displayNameQuantityAdjusted: string;
+  displayNameUnit: string;
+  displayNameRate: string;
+  displayNameCostAdjustment: string;
+  displayNameCostAdjustmentMethod: string;
+  displayNameRateAdjusted: string;
+  displayNameUnitCost: string;
+  displayNameUnitCostAdjusted: string;
+  displayNameTotal: string;
+  displayNameTotalAdjusted: string;
+  displayNameGrossUnitcost: string;
+  displayNameGrossTotal: string;
 }
 
 export interface CosttypesState {
@@ -37,7 +59,10 @@ export const initialCostTypeState: CosttypesState = {
   loaded: false
 };
 
-export function costtypesReducer(state: CosttypesState = initialCostTypeState, action: CosttypesAction): CosttypesState {
+export function costtypesReducer(
+  state: CosttypesState = initialCostTypeState,
+  action: CosttypesAction
+): CosttypesState {
   switch (action.type) {
     case CosttypesActionTypes.CosttypesLoaded: {
       state = {
@@ -86,7 +111,7 @@ export function costtypesReducer(state: CosttypesState = initialCostTypeState, a
       state = {
         ...state,
         list: oldCostTypeState,
-        selectedId: null,
+        selectedId: null
       };
       break;
     }

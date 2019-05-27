@@ -1,6 +1,7 @@
 import { Action } from '@ngrx/store';
 import { CostType } from './costtypes.reducer';
-import { CostTypeDto } from '../../costtypes/models/costtypes';
+// tslint:disable-next-line: nx-enforce-module-boundaries
+import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
 
 export enum CosttypesActionTypes {
   LoadCosttypes = '[Costtypes] Load Costtypes',
@@ -86,7 +87,7 @@ export class CostTypeDuplicateError implements Action {
   constructor(public payload: any) {}
 }
 
-export type CosttypesAction = LoadCosttypes | CosttypesLoaded | CosttypesLoadError | CreateCostType | CostTypeCreated | CostTypeEdit | CostTypeEdited 
+export type CosttypesAction = LoadCosttypes | CosttypesLoaded | CosttypesLoadError | CreateCostType | CostTypeCreated | CostTypeEdit | CostTypeEdited
                               | CostTypeDelete | CostTypeDeleted | CostTypeDeleteError | DuplicateCostType | CostTypeDuplicated | CostTypeDuplicateError;
 
 export const fromCosttypesActions = {

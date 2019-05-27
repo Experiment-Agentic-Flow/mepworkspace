@@ -55,7 +55,8 @@ export class CosttypesEffects {
   @Effect()
   editCostType$ = this.dataPersistence.pessimisticUpdate(CosttypesActionTypes.CostTypeEdit, {
     run: (action: CostTypeEdit) => {
-      return this.costTypesService.editCostType(action.payload.id, action.payload.costtype).pipe(mergeMap(data => [new CostTypeEdited
+    debugger;
+      return this.costTypesService.update(action.payload).pipe(mergeMap(data => [new CostTypeEdited
         (data)]));
     },
     onError: (action: CostTypeEdit, error) => {
@@ -67,7 +68,7 @@ export class CosttypesEffects {
   @Effect()
   deleteCostType$ = this.dataPersistence.fetch(CosttypesActionTypes.CostTypeDelete, {
     run: (action: CostTypeDelete) => {
-      return this.costTypesService.deleteCostType(action.id).pipe(mapTo(new CostTypeDeleted(action.id)));
+      return this.costTypesService.delete(action.id).pipe(mapTo(new CostTypeDeleted(action.id)));
     },
     onError: (action: CostTypeDelete, error) => {
       console.error('Error', error);
