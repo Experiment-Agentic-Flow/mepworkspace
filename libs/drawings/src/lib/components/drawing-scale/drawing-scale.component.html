@@ -111,8 +111,8 @@
     </div>
   </div> -->
 
-  <div class="row py-4" *ngIf="!customScale"><div class="col text-center">- OR -</div></div>
-  <div class="row">
+  <div class="row py-2" *ngIf="!customScale"><div class="col text-center">- OR -</div></div>
+  <div class="row py-2">
     <div class="col">
 
       <button *ngIf="customScale" class="btn btn-primary btn-block" id="btnSetCalibratedScale2" [disabled]="!calculatedScale" (click)="setCalibratedScale()">Set Scale</button>
