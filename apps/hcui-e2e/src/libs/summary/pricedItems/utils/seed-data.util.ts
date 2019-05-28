@@ -14,6 +14,7 @@ export class SeedDataUtils {
 
   private accessToken: string;
   private uuid: string;
+  private  pathToDrawings = '../../../../../test-data/pdf-drawings/';
 
   login(username: string, password: string): Promise<string> {
     return this.post<{ accessToken: string, uuid: string }>(this.authUrl, { userName: username, password })
@@ -31,10 +32,13 @@ export class SeedDataUtils {
   async seedData(estimateName: string, estimateId: string, drawing: string, data: Takeoff[]) {
     if (!this.accessToken) { throw new Error('You must login first.'); }
 
-    const drawingName = drawing.slice(0,-4);
+    const drawingPath = this.pathToDrawings + drawing;
+    const absolutePathToDrawing = path.resolve(__dirname, drawingPath);
     
+    const drawingName = absolutePathToDrawing.slice(0,-4);
+
     const estimate = await this.createEstimate(estimateName, estimateId);
-    const upload = await this.uploadDrawing(drawing)
+    const upload = await this.uploadDrawing(absolutePathToDrawing)
     await this.associateDrawingWithEstimate(upload.convertId, estimate.id);
 
     await this.startConversion(upload.convertId, drawingName, this.uuid);
@@ -48,8 +52,12 @@ export class SeedDataUtils {
   async seedDaataForEstimate(estimate: Estimate, drawing: string, data: Takeoff[]) {
     if (!this.accessToken) { throw new Error('You must login first.'); }
 
-    const drawingName = drawing.slice(0,-4);
-    const upload = await this.uploadDrawing(drawing)
+    const drawingPath = this.pathToDrawings + drawing;
+    const absolutePathToDrawing = path.resolve(__dirname, drawingPath);
+    
+    const drawingName = absolutePathToDrawing.slice(0,-4);
+
+    const upload = await this.uploadDrawing(absolutePathToDrawing)
     await this.associateDrawingWithEstimate(upload.convertId, estimate.id);
     
     await this.startConversion(upload.convertId, drawingName, this.uuid);

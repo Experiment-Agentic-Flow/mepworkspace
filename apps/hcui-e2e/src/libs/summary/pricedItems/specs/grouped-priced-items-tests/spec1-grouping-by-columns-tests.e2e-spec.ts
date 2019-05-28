@@ -122,7 +122,7 @@ describe('Priced Items - Grouping extension Tests', () => {
 
     it('Test 2 - ensure that correct number of group by columns are displayed in the group picker list', async () => {
         await groupingDropDownList.displayGroupPickerDropDownList();
-        await expect(groupingDropDownList.verifyNumberOfGroupByColumnsInGroupPickerList()).toEqual(5);
+        await expect(groupingDropDownList.allGrouptemsInTheList.count()).toEqual(5);
         await groupingDropDownList.closeGroupPickerDropDownList();
     })
 

@@ -14,6 +14,7 @@ describe('Priced Items - Net Price Column Tests', () => {
     const estimatesPage = new EstimatesPage();
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
+    const localisation = 'en-US';
     const dataArray = [
         {
             id: '0',
@@ -86,7 +87,7 @@ describe('Priced Items - Net Price Column Tests', () => {
         await seeder.seedData(
             estimateName,
             '0000001',
-            'C:\\source\\mepworkspace\\apps\\hcui-e2e\\test-data\\pdf-drawings\\' + fileName,
+            fileName,
             dataArray);
 
         await loginIfUserIsNotAlreadyLoggedIn();
@@ -110,7 +111,7 @@ describe('Priced Items - Net Price Column Tests', () => {
     it('Test 2 - ensure that "Net Price ($)" grid cell edit can be cancelled on error', () => {
         pricedItemsPage.clickCancelChangesIcon();
         pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.NetPrice).then((netPrice) => {
-            expect(netPrice).toEqual(formatNumber(dataArray[0].netPrice, 'en-US', '1.2-2'));
+            expect(netPrice).toEqual(formatNumber(dataArray[0].netPrice, ''+localisation, '1.2-2'));
         })
     })
 

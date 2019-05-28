@@ -25,7 +25,7 @@ describe('Priced Items - Summary page footer Tests', () => {
         await seeder.seedData(
             estimateName,
             '0000001',
-            'C:\\source\\mepworkspace\\apps\\hcui-e2e\\test-data\\pdf-drawings\\' + fileName,
+            fileName,
             takeoffData.slice(0, 4));
 
         await loginIfUserIsNotAlreadyLoggedIn();

@@ -43,7 +43,7 @@ export class PricedItemsPage {
     pricedItemsSearchBox = this.pricedItemsGrid.element(by.css('div[class^="dx-datagrid-search-panel"]')).element(by.css('input[class="dx-texteditor-input"]'));
     searchBoxClearIcon = this.pricedItemsGrid.element(by.css('span[class="dx-icon dx-icon-clear"]'));
     laborTotal = browser.element(by.css('[data-test="total-labor"]'));
-    materialTotal = browser.element(by.css('[data-test="total-material"]'));
+    projectTotal = browser.element(by.css('[data-test="total-material"]'));
     applyDiscountMultiplierButton = browser.element(by.id('apply-discount-multiplier'));
     changeDiscountMultiplierPopUpTitle = browser.element(by.className('dx-toolbar dx-widget dx-visibility-change-handler dx-collection dx-popup-title'));
     discountMultiplierGroup = browser.element(by.id('discountValue'));
@@ -126,8 +126,8 @@ export class PricedItemsPage {
         }
     }
 
-    getMaterialTotal(): promise.Promise<string> {
-        return this.materialTotal.getText();
+    getProjectTotal(): promise.Promise<string> {
+        return this.projectTotal.getText();
     }
 
     getLaborTotal(): promise.Promise<string> {

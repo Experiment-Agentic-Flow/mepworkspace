@@ -14,6 +14,7 @@ describe('Priced Items - Roll up same items tests', () => {
     const seeder = new SeedDataUtils();
     const fileName = 'E1.1 - Trimble WCO.pdf';
     const estimatesPage = new EstimatesPage();
+    const localisation = 'en-US';
     const dataArray = [
     {
         id: '0',
@@ -146,7 +147,7 @@ describe('Priced Items - Roll up same items tests', () => {
         await seeder.seedData(
             estimateName,
             '0000001',
-            'C:\\source\\mepworkspace\\apps\\hcui-e2e\\test-data\\pdf-drawings\\' + fileName,
+            fileName,
             dataArray);
 
         await loginIfUserIsNotAlreadyLoggedIn();
@@ -168,8 +169,8 @@ describe('Priced Items - Roll up same items tests', () => {
         const cellValuesForRow = await pricedItemsPage.getAllCellValuesForRow(0);
 
         const rolledUpQuantity = dataArray[2].quantity + dataArray[3].quantity;
-        const totalPrice = formatNumber(rolledUpQuantity * dataArray[2].netPrice, 'en-US', '1.2-2');
-        const totalLabor = formatNumber(rolledUpQuantity * dataArray[2].unitLabor, 'en-US', '1.3-3');
+        const totalPrice = formatNumber(rolledUpQuantity * dataArray[2].netPrice, ''+localisation, '1.2-2');
+        const totalLabor = formatNumber(rolledUpQuantity * dataArray[2].unitLabor, ''+localisation, '1.3-3');
 
         expect(cellValuesForRow).toEqual([
             dataArray[2].itemType,
@@ -177,10 +178,10 @@ describe('Priced Items - Roll up same items tests', () => {
             dataArray[2].sizeId,
             dataArray[2].manufacturerName,
             rolledUpQuantity.toString() + ' ',
-            formatNumber(dataArray[2].unitPrice, 'en-US', '1.2-2'),
-            formatNumber(dataArray[2].discountMultiplier, 'en-US', '1.3-3'),
-            formatNumber(dataArray[2].netPrice, 'en-US', '1.2-2'),
-            formatNumber(dataArray[2].unitLabor, 'en-US', '1.3-3'),
+            formatNumber(dataArray[2].unitPrice, ''+localisation, '1.2-2'),
+            formatNumber(dataArray[2].discountMultiplier, ''+localisation, '1.3-3'),
+            formatNumber(dataArray[2].netPrice, ''+localisation, '1.2-2'),
+            formatNumber(dataArray[2].unitLabor, ''+localisation, '1.3-3'),
             totalPrice,
             totalLabor]);
     })
@@ -188,8 +189,8 @@ describe('Priced Items - Roll up same items tests', () => {
     it('Test 3 - ensure that grid values are correct for row 1', async () => {
         const cellValuesForRow = await pricedItemsPage.getAllCellValuesForRow(1);
 
-        const totalPrice = formatNumber(dataArray[4].quantity * dataArray[4].netPrice, 'en-US', '1.2-2');
-        const totalLabor = formatNumber(dataArray[4].quantity * dataArray[4].unitLabor, 'en-US', '1.3-3');
+        const totalPrice = formatNumber(dataArray[4].quantity * dataArray[4].netPrice, ''+localisation, '1.2-2');
+        const totalLabor = formatNumber(dataArray[4].quantity * dataArray[4].unitLabor, ''+localisation, '1.3-3');
 
         expect(cellValuesForRow).toEqual([
             dataArray[4].itemType,
@@ -197,10 +198,10 @@ describe('Priced Items - Roll up same items tests', () => {
             dataArray[4].sizeId,
             dataArray[4].manufacturerName,
             dataArray[4].quantity .toString() + ' ',
-            formatNumber(dataArray[4].unitPrice, 'en-US', '1.2-2'),
-            formatNumber(dataArray[4].discountMultiplier, 'en-US', '1.3-3'),
-            formatNumber(dataArray[4].netPrice, 'en-US', '1.2-2'),
-            formatNumber(dataArray[4].unitLabor, 'en-US', '1.3-3'),
+            formatNumber(dataArray[4].unitPrice, ''+localisation, '1.2-2'),
+            formatNumber(dataArray[4].discountMultiplier, ''+localisation, '1.3-3'),
+            formatNumber(dataArray[4].netPrice, ''+localisation, '1.2-2'),
+            formatNumber(dataArray[4].unitLabor, ''+localisation, '1.3-3'),
             totalPrice,
             totalLabor]);
     })
@@ -209,8 +210,8 @@ describe('Priced Items - Roll up same items tests', () => {
         const cellValuesForRow = await pricedItemsPage.getAllCellValuesForRow(2);
 
         const rolledUpQuantity = dataArray[0].quantity + dataArray[1].quantity;
-        const totalPrice = formatNumber(rolledUpQuantity * dataArray[0].netPrice, 'en-US', '1.2-2');
-        const totalLabor = formatNumber(rolledUpQuantity * dataArray[0].unitLabor, 'en-US', '1.3-3');
+        const totalPrice = formatNumber(rolledUpQuantity * dataArray[0].netPrice, ''+localisation, '1.2-2');
+        const totalLabor = formatNumber(rolledUpQuantity * dataArray[0].unitLabor, ''+localisation, '1.3-3');
 
         expect(cellValuesForRow).toEqual([
             dataArray[0].itemType,
@@ -218,10 +219,10 @@ describe('Priced Items - Roll up same items tests', () => {
             dataArray[0].sizeId,
             dataArray[0].manufacturerName,
             rolledUpQuantity.toString() + ' ',
-            formatNumber(dataArray[0].unitPrice, 'en-US', '1.2-2'),
-            formatNumber(dataArray[0].discountMultiplier, 'en-US', '1.3-3'),
-            formatNumber(dataArray[0].netPrice, 'en-US', '1.2-2'),
-            formatNumber(dataArray[0].unitLabor, 'en-US', '1.3-3'),
+            formatNumber(dataArray[0].unitPrice, ''+localisation, '1.2-2'),
+            formatNumber(dataArray[0].discountMultiplier, ''+localisation, '1.3-3'),
+            formatNumber(dataArray[0].netPrice, ''+localisation, '1.2-2'),
+            formatNumber(dataArray[0].unitLabor, ''+localisation, '1.3-3'),
             totalPrice,
             totalLabor]);
     })
@@ -229,8 +230,8 @@ describe('Priced Items - Roll up same items tests', () => {
     it('Test 5 - ensure that grid values are correct for row 3', async () => {
         const cellValuesForRow = await pricedItemsPage.getAllCellValuesForRow(3);
 
-        const totalPrice = formatNumber(dataArray[5].quantity * dataArray[5].netPrice, 'en-US', '1.2-2');
-        const totalLabor = formatNumber(dataArray[5].quantity * dataArray[5].unitLabor, 'en-US', '1.3-3');
+        const totalPrice = formatNumber(dataArray[5].quantity * dataArray[5].netPrice, ''+localisation, '1.2-2');
+        const totalLabor = formatNumber(dataArray[5].quantity * dataArray[5].unitLabor, ''+localisation, '1.3-3');
 
         expect(cellValuesForRow).toEqual([
             dataArray[5].itemType,
@@ -238,10 +239,10 @@ describe('Priced Items - Roll up same items tests', () => {
             dataArray[5].sizeId,
             dataArray[5].manufacturerName,
             dataArray[5].quantity.toString() + ' ',
-            formatNumber(dataArray[5].unitPrice, 'en-US', '1.2-2'),
-            formatNumber(dataArray[5].discountMultiplier, 'en-US', '1.3-3'),
-            formatNumber(dataArray[5].netPrice, 'en-US', '1.2-2'),
-            formatNumber(dataArray[5].unitLabor, 'en-US', '1.3-3'),
+            formatNumber(dataArray[5].unitPrice, ''+localisation, '1.2-2'),
+            formatNumber(dataArray[5].discountMultiplier, ''+localisation, '1.3-3'),
+            formatNumber(dataArray[5].netPrice, ''+localisation, '1.2-2'),
+            formatNumber(dataArray[5].unitLabor, ''+localisation, '1.3-3'),
             totalPrice,
             totalLabor]);
     })
@@ -250,8 +251,8 @@ describe('Priced Items - Roll up same items tests', () => {
         const cellValuesForRow = await pricedItemsPage.getAllCellValuesForRow(4);
 
         const rolledUpQuantity = dataArray[6].quantity + dataArray[7].quantity;
-        const totalPrice = formatNumber(rolledUpQuantity * dataArray[6].netPrice, 'en-US', '1.2-2');
-        const totalLabor = formatNumber(rolledUpQuantity * dataArray[6].unitLabor, 'en-US', '1.3-3');
+        const totalPrice = formatNumber(rolledUpQuantity * dataArray[6].netPrice, ''+localisation, '1.2-2');
+        const totalLabor = formatNumber(rolledUpQuantity * dataArray[6].unitLabor, ''+localisation, '1.3-3');
 
         expect(cellValuesForRow).toEqual([
             dataArray[6].itemType,
@@ -259,10 +260,10 @@ describe('Priced Items - Roll up same items tests', () => {
             dataArray[6].sizeId,
             dataArray[6].manufacturerName,
             rolledUpQuantity.toString() + ' ',
-            formatNumber(dataArray[6].unitPrice, 'en-US', '1.2-2'),
+            formatNumber(dataArray[6].unitPrice, ''+localisation, '1.2-2'),
             '',
-            formatNumber(dataArray[6].netPrice, 'en-US', '1.2-2'),
-            formatNumber(dataArray[6].unitLabor, 'en-US', '1.3-3'),
+            formatNumber(dataArray[6].netPrice, ''+localisation, '1.2-2'),
+            formatNumber(dataArray[6].unitLabor, ''+localisation, '1.3-3'),
             totalPrice,
             totalLabor]);
     })

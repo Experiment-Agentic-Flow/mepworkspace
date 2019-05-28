@@ -14,6 +14,7 @@ describe('Priced Items - Labor change total labor calculation Tests', () => {
     const seeder = new SeedDataUtils();
     const fileName = 'E1.1 - Trimble WCO.pdf';
     const estimatesPage = new EstimatesPage();
+    const localisation = 'en-US';
     const dataArray = [
         {
             id: '0',
@@ -99,7 +100,7 @@ describe('Priced Items - Labor change total labor calculation Tests', () => {
         await seeder.seedData(
             estimateName,
             '0000001',
-            'C:\\source\\mepworkspace\\apps\\hcui-e2e\\test-data\\pdf-drawings\\' + fileName,
+            fileName,
             dataArray);
 
         await loginIfUserIsNotAlreadyLoggedIn();
@@ -117,7 +118,7 @@ describe('Priced Items - Labor change total labor calculation Tests', () => {
         pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.Labor, '8.750');
 
         const rolledUpQuantity = dataArray[1].quantity + dataArray[2].quantity;
-        const expectedTotalLabor = formatNumber(rolledUpQuantity * 8.750, 'en-US', '1.3-3');
+        const expectedTotalLabor = formatNumber(rolledUpQuantity * 8.750, ''+localisation, '1.3-3');
 
         pricedItemsPage.getRequiredCellValue(2, PricedItemsGridColumns.TotalLabor).then((displayedTotalLabor) => {
             expect(displayedTotalLabor).toEqual(expectedTotalLabor);

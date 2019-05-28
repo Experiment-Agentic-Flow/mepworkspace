@@ -12,12 +12,12 @@ if (result.error) {
 
 exports.config = {
   allScriptsTimeout: 60000,
-  //specs: [
+  specs: [
     //DONE:
     //'./src/**/spec**.ts'
     // './src/**/edited-cell-value-color-tests.e2e-spec.ts',
     // './src/**/spec11-export-tests.e2e-spec.ts',
-    // './src/**/grid-tests.e2e-spec.ts',
+    // './src/**/spec0-grid-tests.e2e-spec.ts',
     // './src/**/group-by-drawing.e2e-spec.ts',
     // './src/**/spec1-roll-up-same-items-tests.e2e-spec.ts',
     // './src/**/spec2-net-price-column-tests.e2e-spec.ts',
@@ -28,9 +28,9 @@ exports.config = {
     // './src/**/spec6-labor-column-tests.e2e-spec.ts',
     // './src/**/labor-total-tests-on-ungrouped-items.e2e-spec.ts',
     // './src/**/spec12-search-tests.e2e-spec.ts',
-    //'./src/**/spec8-material-total-when-net-price-changed-tests-on-ungroup-items.e2e-spec.ts',  
+    //'./src/**/spec8-project-total-when-net-price-changed-tests-on-ungroup-items.e2e-spec.ts',  
    //'./src/**/spec10-labor-total-on-footer-tests.e2e-spec.ts',
-   // './src/**/spec9-material-total-and-discount-multiplier-change-tests-on-ungrouped-items.e2e-spec.ts'
+    //'./src/**/spec9-project-total-and-discount-multiplier-change-tests-on-ungrouped-items.e2e-spec.ts'
     // './src/**/material-total-and-discount-multiplier-change-tests-on-ungrouped-items.e2e-spec.ts',   
     //'./src/**/spec12-page-footer-tests.e2e-spec.ts'
     //'./src/**/**/spec13-apply-discount-multiplier-button-UI-tests.e2e-spec.ts'
@@ -73,7 +73,7 @@ exports.config = {
     //outstanding and covered at later point
     //multi-level-grouping-by-columns-tests.e2e-spec1.ts
     //grouped-items-export-tests.e2e-spec1.ts
-  //],
+  ],
     suites: {
   //    Drawings :  './src/**/drawings/specs/*.e2e-spec.ts',
   //    PricedItems: './src/**/pricedItems/specs/*.e2e-spec.ts',

@@ -226,31 +226,31 @@ export function calculateLaborTotalOnFooter(): promise.Promise<string> {
  * quantity, price and discount multiplier columns and accumulates the 
  * overall total price and return a value rounded to 2dp.
  */
-export function calculateMaterialTotal(): promise.Promise<string> {
+export function calculateProjectTotal(): promise.Promise<string> {
     const pricedItemsPage = new PricedItemsPage();
 
     return pricedItemsPage.getNumberOfAllDataRows().then((numberOfRows) => {
-        const materialTotalArray = [];
+        const projectTotalArray = [];
         for (let rowIndex = 0; rowIndex < numberOfRows; rowIndex++) {
             browser.executeScript('arguments[0].scrollIntoView()', pricedItemsPage.getGridCell(rowIndex, PricedItemsGridColumns.TotalPrice));
-            materialTotalArray.push(recalculateTotalPriceForRow(rowIndex));
+            projectTotalArray.push(recalculateTotalPriceForRow(rowIndex));
         }
 
-        return Promise.all(materialTotalArray).then(results => {
-            const materialSum = results.reduce((previous, current) => {
+        return Promise.all(projectTotalArray).then(results => {
+            const projectSum = results.reduce((previous, current) => {
                 return previous + current;
             }, 0);
-            return formatNumber(materialSum, 'en-US', '1.2-2');
+            return formatNumber(projectSum, 'en-US', '1.2-2');
         });
     });
 }
 
-export function isCorrectMaterialTotalDisplayed(): promise.Promise<boolean> {
+export function isCorrectProjectTotalDisplayed(): promise.Promise<boolean> {
     const pricedItemsPage = new PricedItemsPage();
 
-    return pricedItemsPage.getMaterialTotal().then((displayedMaterialTotal) => {
-        return calculateMaterialTotal().then((calculatedMaterialTotal) => {
-            return (displayedMaterialTotal.replace(/,/g, '').replace('$', '') === calculatedMaterialTotal) ? true : false;
+    return pricedItemsPage.getProjectTotal().then((displayedProjectTotal) => {
+        return calculateProjectTotal().then((calculatedProjectTotal) => {
+            return (displayedProjectTotal.replace(/,/g, '').replace('$', '') === calculatedProjectTotal) ? true : false;
         });
     });
 }

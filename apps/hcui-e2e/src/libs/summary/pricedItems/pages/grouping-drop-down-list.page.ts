@@ -26,11 +26,6 @@ export class GroupingDropDownList {
         await this.groupPicker.click();
     }
 
-    async verifyNumberOfGroupByColumnsInGroupPickerList(): promise.Promise<number> {
-        const noOfGroupItemssInGroupPicker = await this.allGrouptemsInTheList.count();
-        return noOfGroupItemssInGroupPicker;
-    }
-
     async verifyGroupByColumnNamesInGroupPickerList(): promise.Promise<string[]> {
         const groupByColumns = [];
 

@@ -6,7 +6,7 @@ import { SeedDataUtils } from "../../utils/seed-data.util";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { formatNumber } from "@angular/common";
-import { calculateMaterialTotal } from "../../utils/calculations-helper.util";
+import { calculateProjectTotal } from "../../utils/calculations-helper.util";
 
 describe('Priced Items - Apply discount multiplier calculation Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
@@ -15,7 +15,8 @@ describe('Priced Items - Apply discount multiplier calculation Tests', () => {
     const seeder = new SeedDataUtils();
     const estimateName = generateUniqueName('PricedItemsApplyDiscountMultiplierCalculationTests');
     const fileName = 'E1.1 - Trimble WCO.pdf';
-    let netPriceForRow0, netPriceForRow1, netPriceForRow2, totalPriceForRow0, totalPriceForRow1, totalPriceForRow2, expectedMaterialTotal = '';
+    let netPriceForRow0, netPriceForRow1, netPriceForRow2, totalPriceForRow0, totalPriceForRow1, totalPriceForRow2, expectedProjectTotal = '';
+    const localisation = 'en-US';
     const dataArray = [
         {
             id: '0',
@@ -117,7 +118,7 @@ describe('Priced Items - Apply discount multiplier calculation Tests', () => {
         await seeder.seedData(
             estimateName,
             '0000001',
-            'C:\\source\\mepworkspace\\apps\\hcui-e2e\\test-data\\pdf-drawings\\' + fileName,
+            fileName,
             dataArray);
 
         await loginIfUserIsNotAlreadyLoggedIn();
@@ -144,9 +145,9 @@ describe('Priced Items - Apply discount multiplier calculation Tests', () => {
     it('Test 2 - ensure that net price is correct after new discount mutiplier is applied', async () => {
         const cellValues = await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.NetPrice, 0, 1, 2);
 
-        netPriceForRow0 = formatNumber(dataArray[0].unitPrice * 9.000, 'en-US', '1.2-2');
-        netPriceForRow1 = formatNumber(dataArray[2].unitPrice * 9.000, 'en-US', '1.2-2');
-        netPriceForRow2 = formatNumber(dataArray[3].unitPrice * 9.000, 'en-US', '1.2-2');
+        netPriceForRow0 = formatNumber(dataArray[0].unitPrice * 9.000, ''+localisation, '1.2-2');
+        netPriceForRow1 = formatNumber(dataArray[2].unitPrice * 9.000, ''+localisation, '1.2-2');
+        netPriceForRow2 = formatNumber(dataArray[3].unitPrice * 9.000, ''+localisation, '1.2-2');
 
         expect(cellValues).toEqual([netPriceForRow0, netPriceForRow1, netPriceForRow2]);
     })
@@ -155,29 +156,29 @@ describe('Priced Items - Apply discount multiplier calculation Tests', () => {
         const diaplyedTotalPriceForRows = await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.TotalPrice, 0, 1, 2);
 
         const rolledUpQuantityForRow0 = dataArray[0].quantity + dataArray[1].quantity;
-        totalPriceForRow0 = formatNumber(rolledUpQuantityForRow0 * parseFloat(netPriceForRow0.replace(/,/g,'')), 'en-US', '1.2-2');
+        totalPriceForRow0 = formatNumber(rolledUpQuantityForRow0 * parseFloat(netPriceForRow0.replace(/,/g,'')), ''+localisation, '1.2-2');
 
-        totalPriceForRow1 = formatNumber(dataArray[2].quantity * parseFloat(netPriceForRow1.replace(/,/g,'')), 'en-US', '1.2-2');
+        totalPriceForRow1 = formatNumber(dataArray[2].quantity * parseFloat(netPriceForRow1.replace(/,/g,'')), ''+localisation, '1.2-2');
 
-        totalPriceForRow2 = formatNumber(dataArray[3].quantity * parseFloat(netPriceForRow2.replace(/,/g,'')), 'en-US', '1.2-2');
+        totalPriceForRow2 = formatNumber(dataArray[3].quantity * parseFloat(netPriceForRow2.replace(/,/g,'')), ''+localisation, '1.2-2');
 
         expect(diaplyedTotalPriceForRows).toEqual([totalPriceForRow0, totalPriceForRow1, totalPriceForRow2]);
     })
 
-    it('Test 4 - ensure that material total is correct when discount multiplier is applied in bulk', async () => {
-        const displayedMaterialTotal = calculateMaterialTotal();
+    it('Test 4 - ensure that project total is correct when discount multiplier is applied in bulk', async () => {
+        const displayedProjectTotal = calculateProjectTotal();
 
         const rolledUpQuantityForRow3 = dataArray[4].quantity + dataArray[5].quantity;
-        const totalPriceForRow3 = formatNumber(rolledUpQuantityForRow3 * dataArray[4].netPrice, 'en-US', '1.2-2');
+        const totalPriceForRow3 = formatNumber(rolledUpQuantityForRow3 * dataArray[4].netPrice, ''+localisation, '1.2-2');
 
-        const materialTotal = parseFloat(totalPriceForRow0.replace(/,/g,'')) + parseFloat(totalPriceForRow1.replace(/,/g,'')) + parseFloat(totalPriceForRow2.replace(/,/g,'')) + parseFloat(totalPriceForRow3.replace(/,/g,''));
-        expectedMaterialTotal = formatNumber(materialTotal, 'en-US', '1.2-2');
+        const projectTotal = parseFloat(totalPriceForRow0.replace(/,/g,'')) + parseFloat(totalPriceForRow1.replace(/,/g,'')) + parseFloat(totalPriceForRow2.replace(/,/g,'')) + parseFloat(totalPriceForRow3.replace(/,/g,''));
+        expectedProjectTotal = formatNumber(projectTotal, ''+localisation, '1.2-2');
 
-        expect(displayedMaterialTotal).toEqual(expectedMaterialTotal);
+        expect(displayedProjectTotal).toEqual(expectedProjectTotal);
     })
 
-    it('Test 5 - ensure that displayed material total is correct when discount multiplier is applied in bulk', async () => {
-        expect(pricedItemsPage.getMaterialTotal()).toEqual('$'+expectedMaterialTotal);
+    it('Test 5 - ensure that displayed project total is correct when discount multiplier is applied in bulk', async () => {
+        expect(pricedItemsPage.getProjectTotal()).toEqual('$'+expectedProjectTotal);
     })
 
     it('Test 6 - ensure that when bulk update discount multiplier is not applied to 0 priced items and total price is not changed and discount multiplier is blank', async () => {
@@ -187,8 +188,8 @@ describe('Priced Items - Apply discount multiplier calculation Tests', () => {
         await pricedItemsPage.changeMultiplierButton.click();
 
         const rolledUpQuantityForRow4 = dataArray[4].quantity + dataArray[5].quantity;
-        const totalPriceForRow4 = formatNumber(rolledUpQuantityForRow4 * dataArray[4].netPrice, 'en-US', '1.2-2');
-        const totalLaborForRow4 = formatNumber(rolledUpQuantityForRow4 * dataArray[4].unitLabor, 'en-US', '1.3-3');
+        const totalPriceForRow4 = formatNumber(rolledUpQuantityForRow4 * dataArray[4].netPrice, ''+localisation, '1.2-2');
+        const totalLaborForRow4 = formatNumber(rolledUpQuantityForRow4 * dataArray[4].unitLabor, ''+localisation, '1.3-3');
 
         expect(pricedItemsPage.getAllCellValuesForRow(3)).toEqual([
             dataArray[4].itemType,
@@ -196,10 +197,10 @@ describe('Priced Items - Apply discount multiplier calculation Tests', () => {
             dataArray[4].sizeId,
             dataArray[4].manufacturerName,
             rolledUpQuantityForRow4.toString() + ' ',
-            formatNumber(dataArray[4].unitPrice, 'en-US', '1.2-2'),
+            formatNumber(dataArray[4].unitPrice, ''+localisation, '1.2-2'),
             '',
-            formatNumber(dataArray[4].netPrice, 'en-US', '1.2-2'),
-            formatNumber(dataArray[4].unitLabor, 'en-US', '1.3-3'),
+            formatNumber(dataArray[4].netPrice, ''+localisation, '1.2-2'),
+            formatNumber(dataArray[4].unitLabor, ''+localisation, '1.3-3'),
             totalPriceForRow4,
             totalLaborForRow4]);           
     })
