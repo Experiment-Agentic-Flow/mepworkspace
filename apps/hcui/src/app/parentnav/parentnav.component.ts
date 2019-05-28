@@ -12,8 +12,8 @@ export class ParentnavComponent implements OnInit {
   licensed$ = this.licenseService.loaded$;
   showItems$ = this.authService.isTrimbleAdmin$;
   hideEstimates = false;
-  hideMenu = false;
   @Input() menuData: any[];
+  @Input() showTopNav: boolean;
   @Output() currentRouteChanged = new EventEmitter<string>();
 
   constructor(private router: Router, 
@@ -24,9 +24,9 @@ export class ParentnavComponent implements OnInit {
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
       .subscribe(( ) => {
-        this.currentRouteChanged.emit(this.router.url);
-        this.hideEstimates = (this.router.url === '/estimates' || this.router.url === '/estimates/view') ? true : false;
-        this.hideMenu = this.router.url === '/takeoff' || this.router.url === '/estimates'  ? true : false;
+        var curRoute : string = this.router.url;
+        this.currentRouteChanged.emit(curRoute);
+        this.hideEstimates = (curRoute === '/estimates' || curRoute === '/estimates/view');
       });
   }
 
