@@ -197,7 +197,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     //this.mapItemVMToDto(dto, item);
 
     if (!this.library.isSampleLib){
-      this.costLibraryItemService.create(item).subscribe(data => {
+      this.costLibraryItemService.add(item).subscribe(data => {
         item.id = data.id;
         this.onItemAdded(item);
       }, error => {
@@ -263,7 +263,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     dto.libraryId = this.library.id;
 
     if (!this.library.isSampleLib){
-      this.costCenterService.create(dto).subscribe(
+      this.costCenterService.add(dto).subscribe(
         data => {
           dto.id = data.id;
           this.costCenterAdded(dto);
@@ -321,38 +321,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
 
     return !this.costCenterInput.hasError;
-  }
-
-  // Are these two needed?
-  private deleteItem(id: string) {
-    //TODO: from the more button
-    // Item has data like costs, which may need deleted as well, and can be achieved in two ways:
-    // 1. On client side w/ API calls
-    // 2. On server side w/ item controller calling others.
-    this.costLibraryItemService.delete(id).subscribe(data => {
-      let success = data;
-      this.library.items.findAndRemove(i => i.id == id);
-      //refresh hack
-      this.library = this.duplicateLibrary(this.library);
-    },
-    error => {
-      //TODO: let user know
-      console.log("error deleting item " + error);
-    });
-  }
-
-  private updateItem(id: string, field: string, value: any) {
-    //TODO: when an item cell is edited
-    let values = {id: id};
-    values[field] = value;
-
-    this.costLibraryItemService.update(values).subscribe(data => {
-      let item = data;
-    },
-    error => {
-      //TODO: let user know
-      console.log("error updating item " + error);
-    });
   }
 
   private createMockLibrary (libId: string) : LibraryDataVM {
