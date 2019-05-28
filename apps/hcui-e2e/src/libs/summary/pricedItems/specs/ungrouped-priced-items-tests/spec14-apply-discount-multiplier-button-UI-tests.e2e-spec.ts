@@ -136,11 +136,8 @@ describe('Priced Items - Apply discount multiplier button Tests', () => {
         }]
 
     beforeAll(async () => {
-        await seeder.login(
-            process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
-
+        await seeder.login(process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
         await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
-
         await seeder.seedData(
             estimateName,
             '0000001',

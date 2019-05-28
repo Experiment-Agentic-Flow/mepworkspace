@@ -16,127 +16,127 @@ describe('Priced Items - Roll up same items tests', () => {
     const estimatesPage = new EstimatesPage();
     const localisation = 'en-US';
     const dataArray = [
-    {
-        id: '0',
-        fittingEntryId: "5",
-        systemName: 'Chilled Water (Return)',
-        materialName: 'Copper',
-        manufacturerName: '',
-        itemType: 'Pipe',
-        itemName: 'Type L Hard Copper Tube PE',
-        sizeId: '1',
-        quantity: 189,
-        unitPrice: 6.54,
-        unitLabor: 0.0455,
-        discountMultiplier: 1.000,
-        netPrice: 6.54
-    },
-    {
-        id: '1',
-        fittingEntryId: "5",
-        systemName: 'Chilled Water (Return)',
-        materialName: 'Copper',
-        manufacturerName: '',
-        itemType: 'Pipe',
-        itemName: 'Type L Hard Copper Tube PE',
-        sizeId: '1',
-        quantity: 193,
-        unitPrice: 6.54,
-        unitLabor: 0.0455,
-        discountMultiplier: 1.000,
-        netPrice: 6.54
-    },
-    {
-        id: '2',
-        fittingEntryId: "1",
-        systemName: 'Chilled Water (Return)',
-        materialName: 'Carbon Steel',
-        manufacturerName: '',
-        itemType: 'Elbow',
-        itemName: 'CS 90 3D-LR Elbow STD',
-        sizeId: '1',
-        quantity: 34,
-        unitPrice: 2999.99,
-        discountMultiplier: 1.000,
-        unitLabor: 1.027,
-        netPrice: 2999.99
-    },
-    {
-        id: '3',
-        fittingEntryId: "1",
-        systemName: 'Heating Hot Water (Return)',
-        materialName: 'Carbon Steel',
-        manufacturerName: '',
-        itemType: 'Elbow',
-        itemName: 'CS 90 3D-LR Elbow STD',
-        sizeId: '1',
-        quantity: 129,
-        unitPrice: 2999.99,
-        unitLabor: 1.027,
-        discountMultiplier: 1.000,
-        netPrice: 2999.99
-    },
-    {
-        id: '4',
-        fittingEntryId: "1",
-        systemName: 'Heating Hot Water (Return)',
-        materialName: 'Carbon Steel',
-        manufacturerName: '',
-        itemType: 'Elbow',
-        itemName: 'CS 90 3D-LR Elbow STD',
-        sizeId: '4',
-        quantity: 129,
-        unitPrice: 4589.99,
-        unitLabor: 2.333,
-        discountMultiplier: 1.000,
-        netPrice: 4589.99
-    },
-    {
-        id: '5',
-        fittingEntryId: "3",
-        systemName: 'Chilled Water (Return)',
-        materialName: 'Ductile Iron',
-        manufacturerName: '',
-        itemType: 'Elbow',
-        itemName: 'VIC 10 90 Elbow',
-        sizeId: '2',
-        quantity: 2,
-        unitPrice: 49.99,
-        unitLabor: 0.250,
-        discountMultiplier: 1.000,
-        netPrice: 49.99
-    },
-    {
-        id: '6',
-        fittingEntryId: "2",
-        systemName: 'Chilled Water (Return)',        
-        materialName: 'Ductile Iron',
-        manufacturerName: '',
-        itemType: 'Tee',
-        itemName: 'VIC 20 Tee',
-        sizeId: '2',
-        quantity: 56,
-        unitPrice: 0.00,
-        discountMultiplier: null,
-        netPrice: 0.00,
-        unitLabor: 0.333, 
-    },      
-    {
-        id: '7',
-        fittingEntryId: "2",
-        systemName: 'Chilled Water (Return)',        
-        materialName: 'Ductile Iron',
-        manufacturerName: '',
-        itemType: 'Tee',
-        itemName: 'VIC 20 Tee',
-        sizeId: '2',
-        quantity: 45,
-        unitPrice: 0.00,
-        discountMultiplier: null,
-        netPrice: 0.00,
-        unitLabor: 0.333,       
-    }
-]
+        {
+            id: '0',
+            fittingEntryId: "5",
+            systemName: 'Chilled Water (Return)',
+            materialName: 'Copper',
+            manufacturerName: '',
+            itemType: 'Pipe',
+            itemName: 'Type L Hard Copper Tube PE',
+            sizeId: '1',
+            quantity: 189,
+            unitPrice: 6.54,
+            unitLabor: 0.0455,
+            discountMultiplier: 1.000,
+            netPrice: 6.54
+        },
+        {
+            id: '1',
+            fittingEntryId: "5",
+            systemName: 'Chilled Water (Return)',
+            materialName: 'Copper',
+            manufacturerName: '',
+            itemType: 'Pipe',
+            itemName: 'Type L Hard Copper Tube PE',
+            sizeId: '1',
+            quantity: 193,
+            unitPrice: 6.54,
+            unitLabor: 0.0455,
+            discountMultiplier: 1.000,
+            netPrice: 6.54
+        },
+        {
+            id: '2',
+            fittingEntryId: "1",
+            systemName: 'Chilled Water (Return)',
+            materialName: 'Carbon Steel',
+            manufacturerName: '',
+            itemType: 'Elbow',
+            itemName: 'CS 90 3D-LR Elbow STD',
+            sizeId: '1',
+            quantity: 34,
+            unitPrice: 2999.99,
+            discountMultiplier: 1.000,
+            unitLabor: 1.027,
+            netPrice: 2999.99
+        },
+        {
+            id: '3',
+            fittingEntryId: "1",
+            systemName: 'Heating Hot Water (Return)',
+            materialName: 'Carbon Steel',
+            manufacturerName: '',
+            itemType: 'Elbow',
+            itemName: 'CS 90 3D-LR Elbow STD',
+            sizeId: '1',
+            quantity: 129,
+            unitPrice: 2999.99,
+            unitLabor: 1.027,
+            discountMultiplier: 1.000,
+            netPrice: 2999.99
+        },
+        {
+            id: '4',
+            fittingEntryId: "1",
+            systemName: 'Heating Hot Water (Return)',
+            materialName: 'Carbon Steel',
+            manufacturerName: '',
+            itemType: 'Elbow',
+            itemName: 'CS 90 3D-LR Elbow STD',
+            sizeId: '4',
+            quantity: 129,
+            unitPrice: 4589.99,
+            unitLabor: 2.333,
+            discountMultiplier: 1.000,
+            netPrice: 4589.99
+        },
+        {
+            id: '5',
+            fittingEntryId: "3",
+            systemName: 'Chilled Water (Return)',
+            materialName: 'Ductile Iron',
+            manufacturerName: '',
+            itemType: 'Elbow',
+            itemName: 'VIC 10 90 Elbow',
+            sizeId: '2',
+            quantity: 2,
+            unitPrice: 49.99,
+            unitLabor: 0.250,
+            discountMultiplier: 1.000,
+            netPrice: 49.99
+        },
+        {
+            id: '6',
+            fittingEntryId: "2",
+            systemName: 'Chilled Water (Return)',
+            materialName: 'Ductile Iron',
+            manufacturerName: '',
+            itemType: 'Tee',
+            itemName: 'VIC 20 Tee',
+            sizeId: '2',
+            quantity: 56,
+            unitPrice: 0.00,
+            discountMultiplier: null,
+            netPrice: 0.00,
+            unitLabor: 0.333,
+        },
+        {
+            id: '7',
+            fittingEntryId: "2",
+            systemName: 'Chilled Water (Return)',
+            materialName: 'Ductile Iron',
+            manufacturerName: '',
+            itemType: 'Tee',
+            itemName: 'VIC 20 Tee',
+            sizeId: '2',
+            quantity: 45,
+            unitPrice: 0.00,
+            discountMultiplier: null,
+            netPrice: 0.00,
+            unitLabor: 0.333,
+        }
+    ]
 
     beforeAll(async () => {
         await seeder.login(
@@ -169,8 +169,8 @@ describe('Priced Items - Roll up same items tests', () => {
         const cellValuesForRow = await pricedItemsPage.getAllCellValuesForRow(0);
 
         const rolledUpQuantity = dataArray[2].quantity + dataArray[3].quantity;
-        const totalPrice = formatNumber(rolledUpQuantity * dataArray[2].netPrice, ''+localisation, '1.2-2');
-        const totalLabor = formatNumber(rolledUpQuantity * dataArray[2].unitLabor, ''+localisation, '1.3-3');
+        const totalPrice = formatNumber(rolledUpQuantity * dataArray[2].netPrice, '' + localisation, '1.2-2');
+        const totalLabor = formatNumber(rolledUpQuantity * dataArray[2].unitLabor, '' + localisation, '1.3-3');
 
         expect(cellValuesForRow).toEqual([
             dataArray[2].itemType,
@@ -178,10 +178,10 @@ describe('Priced Items - Roll up same items tests', () => {
             dataArray[2].sizeId,
             dataArray[2].manufacturerName,
             rolledUpQuantity.toString() + ' ',
-            formatNumber(dataArray[2].unitPrice, ''+localisation, '1.2-2'),
-            formatNumber(dataArray[2].discountMultiplier, ''+localisation, '1.3-3'),
-            formatNumber(dataArray[2].netPrice, ''+localisation, '1.2-2'),
-            formatNumber(dataArray[2].unitLabor, ''+localisation, '1.3-3'),
+            formatNumber(dataArray[2].unitPrice, '' + localisation, '1.2-2'),
+            formatNumber(dataArray[2].discountMultiplier, '' + localisation, '1.3-3'),
+            formatNumber(dataArray[2].netPrice, '' + localisation, '1.2-2'),
+            formatNumber(dataArray[2].unitLabor, '' + localisation, '1.3-3'),
             totalPrice,
             totalLabor]);
     })
@@ -189,19 +189,19 @@ describe('Priced Items - Roll up same items tests', () => {
     it('Test 3 - ensure that grid values are correct for row 1', async () => {
         const cellValuesForRow = await pricedItemsPage.getAllCellValuesForRow(1);
 
-        const totalPrice = formatNumber(dataArray[4].quantity * dataArray[4].netPrice, ''+localisation, '1.2-2');
-        const totalLabor = formatNumber(dataArray[4].quantity * dataArray[4].unitLabor, ''+localisation, '1.3-3');
+        const totalPrice = formatNumber(dataArray[4].quantity * dataArray[4].netPrice, '' + localisation, '1.2-2');
+        const totalLabor = formatNumber(dataArray[4].quantity * dataArray[4].unitLabor, '' + localisation, '1.3-3');
 
         expect(cellValuesForRow).toEqual([
             dataArray[4].itemType,
             dataArray[4].itemName,
             dataArray[4].sizeId,
             dataArray[4].manufacturerName,
-            dataArray[4].quantity .toString() + ' ',
-            formatNumber(dataArray[4].unitPrice, ''+localisation, '1.2-2'),
-            formatNumber(dataArray[4].discountMultiplier, ''+localisation, '1.3-3'),
-            formatNumber(dataArray[4].netPrice, ''+localisation, '1.2-2'),
-            formatNumber(dataArray[4].unitLabor, ''+localisation, '1.3-3'),
+            dataArray[4].quantity.toString() + ' ',
+            formatNumber(dataArray[4].unitPrice, '' + localisation, '1.2-2'),
+            formatNumber(dataArray[4].discountMultiplier, '' + localisation, '1.3-3'),
+            formatNumber(dataArray[4].netPrice, '' + localisation, '1.2-2'),
+            formatNumber(dataArray[4].unitLabor, '' + localisation, '1.3-3'),
             totalPrice,
             totalLabor]);
     })
@@ -210,8 +210,8 @@ describe('Priced Items - Roll up same items tests', () => {
         const cellValuesForRow = await pricedItemsPage.getAllCellValuesForRow(2);
 
         const rolledUpQuantity = dataArray[0].quantity + dataArray[1].quantity;
-        const totalPrice = formatNumber(rolledUpQuantity * dataArray[0].netPrice, ''+localisation, '1.2-2');
-        const totalLabor = formatNumber(rolledUpQuantity * dataArray[0].unitLabor, ''+localisation, '1.3-3');
+        const totalPrice = formatNumber(rolledUpQuantity * dataArray[0].netPrice, '' + localisation, '1.2-2');
+        const totalLabor = formatNumber(rolledUpQuantity * dataArray[0].unitLabor, '' + localisation, '1.3-3');
 
         expect(cellValuesForRow).toEqual([
             dataArray[0].itemType,
@@ -219,10 +219,10 @@ describe('Priced Items - Roll up same items tests', () => {
             dataArray[0].sizeId,
             dataArray[0].manufacturerName,
             rolledUpQuantity.toString() + ' ',
-            formatNumber(dataArray[0].unitPrice, ''+localisation, '1.2-2'),
-            formatNumber(dataArray[0].discountMultiplier, ''+localisation, '1.3-3'),
-            formatNumber(dataArray[0].netPrice, ''+localisation, '1.2-2'),
-            formatNumber(dataArray[0].unitLabor, ''+localisation, '1.3-3'),
+            formatNumber(dataArray[0].unitPrice, '' + localisation, '1.2-2'),
+            formatNumber(dataArray[0].discountMultiplier, '' + localisation, '1.3-3'),
+            formatNumber(dataArray[0].netPrice, '' + localisation, '1.2-2'),
+            formatNumber(dataArray[0].unitLabor, '' + localisation, '1.3-3'),
             totalPrice,
             totalLabor]);
     })
@@ -230,8 +230,8 @@ describe('Priced Items - Roll up same items tests', () => {
     it('Test 5 - ensure that grid values are correct for row 3', async () => {
         const cellValuesForRow = await pricedItemsPage.getAllCellValuesForRow(3);
 
-        const totalPrice = formatNumber(dataArray[5].quantity * dataArray[5].netPrice, ''+localisation, '1.2-2');
-        const totalLabor = formatNumber(dataArray[5].quantity * dataArray[5].unitLabor, ''+localisation, '1.3-3');
+        const totalPrice = formatNumber(dataArray[5].quantity * dataArray[5].netPrice, '' + localisation, '1.2-2');
+        const totalLabor = formatNumber(dataArray[5].quantity * dataArray[5].unitLabor, '' + localisation, '1.3-3');
 
         expect(cellValuesForRow).toEqual([
             dataArray[5].itemType,
@@ -239,10 +239,10 @@ describe('Priced Items - Roll up same items tests', () => {
             dataArray[5].sizeId,
             dataArray[5].manufacturerName,
             dataArray[5].quantity.toString() + ' ',
-            formatNumber(dataArray[5].unitPrice, ''+localisation, '1.2-2'),
-            formatNumber(dataArray[5].discountMultiplier, ''+localisation, '1.3-3'),
-            formatNumber(dataArray[5].netPrice, ''+localisation, '1.2-2'),
-            formatNumber(dataArray[5].unitLabor, ''+localisation, '1.3-3'),
+            formatNumber(dataArray[5].unitPrice, '' + localisation, '1.2-2'),
+            formatNumber(dataArray[5].discountMultiplier, '' + localisation, '1.3-3'),
+            formatNumber(dataArray[5].netPrice, '' + localisation, '1.2-2'),
+            formatNumber(dataArray[5].unitLabor, '' + localisation, '1.3-3'),
             totalPrice,
             totalLabor]);
     })
@@ -251,8 +251,8 @@ describe('Priced Items - Roll up same items tests', () => {
         const cellValuesForRow = await pricedItemsPage.getAllCellValuesForRow(4);
 
         const rolledUpQuantity = dataArray[6].quantity + dataArray[7].quantity;
-        const totalPrice = formatNumber(rolledUpQuantity * dataArray[6].netPrice, ''+localisation, '1.2-2');
-        const totalLabor = formatNumber(rolledUpQuantity * dataArray[6].unitLabor, ''+localisation, '1.3-3');
+        const totalPrice = formatNumber(rolledUpQuantity * dataArray[6].netPrice, '' + localisation, '1.2-2');
+        const totalLabor = formatNumber(rolledUpQuantity * dataArray[6].unitLabor, '' + localisation, '1.3-3');
 
         expect(cellValuesForRow).toEqual([
             dataArray[6].itemType,
@@ -260,12 +260,12 @@ describe('Priced Items - Roll up same items tests', () => {
             dataArray[6].sizeId,
             dataArray[6].manufacturerName,
             rolledUpQuantity.toString() + ' ',
-            formatNumber(dataArray[6].unitPrice, ''+localisation, '1.2-2'),
+            formatNumber(dataArray[6].unitPrice, '' + localisation, '1.2-2'),
             '',
-            formatNumber(dataArray[6].netPrice, ''+localisation, '1.2-2'),
-            formatNumber(dataArray[6].unitLabor, ''+localisation, '1.3-3'),
+            formatNumber(dataArray[6].netPrice, '' + localisation, '1.2-2'),
+            formatNumber(dataArray[6].unitLabor, '' + localisation, '1.3-3'),
             totalPrice,
             totalLabor]);
     })
-    
+
 })
