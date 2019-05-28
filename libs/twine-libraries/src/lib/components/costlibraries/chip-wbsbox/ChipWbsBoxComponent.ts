@@ -41,6 +41,8 @@ export class ChipWbsBoxComponent {
     @Input() includeMagicLabel: boolean;
     @Input() label: string;
     @Input() itemsSource: any[];
+    // Remember Ids selected in step 1
+    @Input() selectedWbsIds: string[];
     @Input() cssMarginBottom: string;
     @Input() cssMarginBtm: string;
     @Input() cssMarginBtmForError: string;
@@ -87,7 +89,16 @@ export class ChipWbsBoxComponent {
     }
 
     private addChips() {
-        this.itemsSource.sort((a, b) => Object.throwIfUndefined(a.name).localeCompare(Object.throwIfUndefined(b.name))).forEach(i => { this.addChip(i, true) });
+        this.itemsSource.sort((a, b) => Object.throwIfUndefined(a.name).localeCompare(Object.throwIfUndefined(b.name))).forEach(i => { 
+            this.addChip(i, true);
+
+            // Apply selection (esp. after coming back from step 2)
+            if (this.selectedWbsIds.length > 0){
+                let id = this.selectedWbsIds.firstOrDefault(wid => wid == i.id);
+                if (id)
+                    this.chipSelector.chipClicked(id, false, this.items);
+            }
+        });
     }
 
     saveChip(chipId: string) {
