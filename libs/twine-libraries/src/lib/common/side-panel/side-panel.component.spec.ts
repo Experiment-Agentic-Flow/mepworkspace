@@ -4,7 +4,7 @@ import { TestHelper } from "../../../test/TestHelper"
 import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
 import { By } from '@angular/platform-browser';
 
-fdescribe(SidePanelComponent.name, () => {
+describe(SidePanelComponent.name, () => {
     let component: SidePanelComponent;
     let fixture: ComponentFixture<SidePanelComponent>;
 
