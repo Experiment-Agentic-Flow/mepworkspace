@@ -20,29 +20,24 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
     this.drawings$ = drawingsFacade.allDrawings$;
     this.selectedDrawing$ = drawingsFacade.selectedDrawing$;
     this.selectedId$ = drawingsFacade.selectedId$;
-   }
+  }
 
   ngOnInit() {
-
-  this.drawingSub = combineLatest(this.drawings$, this.selectedDrawing$, (drawings, selDrawing) => ({drawings, selDrawing}))
-    .subscribe(pair => {
-           if(!pair.selDrawing && pair.drawings && pair.drawings.length >0){
-            this.drawingsFacade.selectDrawing(pair.drawings[0].id);
-            console.log("Still I've no selected drawing oh no!!!!!!")
-           }
-       })
-
-    // //forcing a build
-    // if(!this.selectId)//hit when not in edit mode
-    //   this.selectId = "drawingSelectBox"; //if in edit mode, this will be hit
+    this.drawingSub = combineLatest(this.drawings$, this.selectedDrawing$, (drawings, selDrawing) => ({
+      drawings,
+      selDrawing
+    })).subscribe(pair => {
+      if (!pair.selDrawing && pair.drawings && pair.drawings.length > 0) {
+        this.drawingsFacade.selectDrawing(pair.drawings[0].id);
+      }
+    });
   }
 
   onDrawingChanged(event) {
     this.drawingsFacade.selectDrawing(event.value);
   }
 
-  ngOnDestroy(){
-    if(this.drawingSub) this.drawingSub.unsubscribe();
+  ngOnDestroy() {
+    if (this.drawingSub) this.drawingSub.unsubscribe();
   }
-
 }
