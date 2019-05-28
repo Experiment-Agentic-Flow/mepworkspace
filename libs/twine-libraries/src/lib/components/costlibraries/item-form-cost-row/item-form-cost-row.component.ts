@@ -15,7 +15,8 @@ import { PropertyBindingType } from "@angular/compiler";
 import { CostTypeVM as CostType} from "apps/twineui/src/app/viewModel/costtype";
 import { map } from "rxjs-compat/operator/map";
 //import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
-
+import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
+import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 
 @Component({
     selector: "item-form-cost-row", // [] is required in selector for the component to be used as table row
@@ -45,7 +46,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
     private _costItem: CostItem;
     private nameof = <T>(name: keyof T) => name;
 
-    constructor() {
+    constructor(private itemService: CostLibraryItemService) {
         this.prodUnits = ProductivityUnits.list;
         this.label = "";
         this.iconName = "";
@@ -136,9 +137,29 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
             oldValue = FieldUtils.defaultValueFromDataType(dataType);
 
         if (oldValue !== newValue) {
-            const values = {};
-            FieldUtils.setFieldValue(values, fieldName, newValue);
-            this.fieldChanged.emit(values);
+            const patch = new JsonPatch();
+            //FieldUtils.setFieldValue(values, fieldName, newValue);
+            //this.fieldChanged.emit(values);
+            
+            // new code to call the service
+            let dottedPath = "";
+            if (this.costCenter) // soon there will be a cost center called "_" that will always be there and we can get rid of the 'if'
+                dottedPath = this.costCenter.name + ".";
+
+            dottedPath = this.costType.code + ".";
+
+            dottedPath += fieldName;
+
+            // TODO: Double check any missing props
+            patch.replace(fieldName, newValue);
+            this.itemService.update(this.item.id, patch).subscribe(data => {
+                const itemReturned = data;
+                FieldUtils.setFieldValue(this.costItem, fieldName, newValue);
+            },
+            error => {
+                // TODO: show error state
+                console.log("error updating cost " + error);
+            });
         }
     }
 
