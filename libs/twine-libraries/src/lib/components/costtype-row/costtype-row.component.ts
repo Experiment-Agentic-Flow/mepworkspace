@@ -10,6 +10,7 @@ import { CosttypesFacade } from '@hcworkspace/twine-persist';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { MoreKeys } from '../../common/MoreMenuComponent';
 import { Guid } from 'guid-typescript';
+import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 
 export const costTypeConsts = {
   maxLengths: {
@@ -85,7 +86,6 @@ export class CosttypeRowComponent implements OnInit {
   }
 
   applyNameChanges() {
-debugger;
     if (this.name.hasError) {
       return;
     }
@@ -98,12 +98,7 @@ debugger;
     }
 
     if (this.isNewRow) {
-      // if(this.costtype.id == null){
-      // this.costtype.id = Guid.create().toString();
-      // }
-
       const costTypesDto = new CostTypeDto();
-      // this.costtype.datemodified = new Date();
       costTypesDto.name = this.name.value;
       this.costTypesFacade.createCostType(costTypesDto);
       this.onNewRow.emit(this.costtype.id);
@@ -135,9 +130,12 @@ debugger;
     values[costFieldName] = trim;
     this.costtype[costFieldName] = trim;
 
+      const patch = new JsonPatch();
+      patch.replace(costFieldName,values.name);
+
       this.costtype.name = this.name.value;
       this.costtype.datemodified = new Date();
-      this.costTypesFacade.editCostType(this.costtype.id,this.costtype);
+      this.costTypesFacade.editCostType(this.costtype.id,patch);
       this.onUpdatedRow.emit(this.costtype);
   }
 

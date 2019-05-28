@@ -7,6 +7,7 @@ import { costtypesQuery } from './costtypes.selectors';
 import { LoadCosttypes, CreateCostType, CostTypeEdit, CostTypeDelete, DuplicateCostType } from './costtypes.actions';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
+import { JsonPatch } from '../../CrudService';
 
 @Injectable()
 export class CosttypesFacade {
@@ -25,8 +26,8 @@ export class CosttypesFacade {
     this.store.dispatch(new CreateCostType(costtype));
   }
 
-  editCostType(id: string, costtype: CostTypeDto) {
-    this.store.dispatch(new CostTypeEdit({ id, costtype }));
+  editCostType(id: string, patch: JsonPatch) {
+    this.store.dispatch(new CostTypeEdit({ id, patch }));
   }
 
   deleteCostType(id: string){

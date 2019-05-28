@@ -2,6 +2,7 @@ import { Action } from '@ngrx/store';
 import { CostType } from './costtypes.reducer';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
+import { JsonPatch } from '../../CrudService';
 
 export enum CosttypesActionTypes {
   LoadCosttypes = '[Costtypes] Load Costtypes',
@@ -49,7 +50,7 @@ export class CostTypeCreated implements Action {
 //Edit costtype
 export class CostTypeEdit implements Action {
   readonly type = CosttypesActionTypes.CostTypeEdit;
-  constructor(public payload: { id: string, costtype: CostTypeDto }) { }
+  constructor(public payload: { id: string, patch: JsonPatch }) { }
 }
 
 export class CostTypeEdited implements Action {

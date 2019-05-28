@@ -31,13 +31,12 @@ export class CosttypeTableComponent implements OnInit {
 
   async ngOnInit() {
     this.costtypefacade.allCosttypes$.subscribe(results => {
-      debugger;
       results.forEach( result => {
         let costType= new CostTypeDto();
         Object.assign(costType, result);
         this.costTypeData.push(costType);
       });
-    //  this.costTypeData = Object.assign([], <CostTypeDto[]>results);
+     //this.costTypeData = Object.assign([], <CostTypeDto[]>results);
      });
 
     this.costtypes$ = this.costtypefacade.allCosttypes$;
