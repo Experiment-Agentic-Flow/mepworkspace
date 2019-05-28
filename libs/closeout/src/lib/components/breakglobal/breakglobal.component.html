@@ -23,8 +23,8 @@
     <dxi-column dataField="globalFactor" headerCellTemplate="globalFactorHeader" cellTemplate="defaultCell"
       [allowEditing]="true" [cssClass]="'editable-cell'" [width]="95" [editorOptions]="{onKeyPress: onKeyPress, step:0, format: '#0.000'}">
       <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
-      <dxi-validation-rule type="range" min="1.000" max="10000.000" ignoreEmptyValue="false"
-        message="Hours must be a number between 1.000 and 10000.000"></dxi-validation-rule>
+      <dxi-validation-rule type="range" min="0.000" max="10000.000" ignoreEmptyValue="false"
+        message="Hours must be a number between 0.000 and 10000.000"></dxi-validation-rule>
       <dxi-validation-rule type="required" message="Factor is a required value"></dxi-validation-rule>
     </dxi-column>
 
