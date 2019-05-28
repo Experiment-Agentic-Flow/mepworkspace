@@ -93,7 +93,6 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    console.log(this.summarySubscription['t']);
     this.summarySubscription.unsubscribe();
   }
 
