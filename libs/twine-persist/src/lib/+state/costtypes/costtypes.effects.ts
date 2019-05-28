@@ -44,7 +44,7 @@ export class CosttypesEffects {
   @Effect()
   createCostType$ = this.dataPersistence.pessimisticUpdate(CosttypesActionTypes.CreateCostType, {
     run: (action: CreateCostType) => {
-      return this.costTypesService.createCostType(action.payload).pipe(mergeMap(data => [new CostTypeCreated(data)]));
+      return this.costTypesService.add(action.payload).pipe(mergeMap(data => [new CostTypeCreated(data)]));
     },
     onError: (action: CreateCostType, error) => {
       console.error('Error', error);
@@ -55,8 +55,7 @@ export class CosttypesEffects {
   @Effect()
   editCostType$ = this.dataPersistence.pessimisticUpdate(CosttypesActionTypes.CostTypeEdit, {
     run: (action: CostTypeEdit) => {
-    debugger;
-      return this.costTypesService.update(action.payload).pipe(mergeMap(data => [new CostTypeEdited
+      return this.costTypesService.update(action.payload.id, action.payload.patch).pipe(mergeMap(data => [new CostTypeEdited
         (data)]));
     },
     onError: (action: CostTypeEdit, error) => {
