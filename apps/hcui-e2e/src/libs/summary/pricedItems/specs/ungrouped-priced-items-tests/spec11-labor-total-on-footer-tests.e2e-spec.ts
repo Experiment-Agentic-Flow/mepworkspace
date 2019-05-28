@@ -20,6 +20,7 @@ describe('Priced Items - Labor total Tests', () => {
     const groupingDropDownList = new GroupingDropDownList();
     let totalLaborForRow1, totalLaborForRow2, totalLaborForRow3, expectedLaborTotal, newTotalLaborForRow2 ='';
     let rolledUpQuantityForRow2 = 0;
+    const localisation = 'en-US';
     const dataArray = [
         {
             id: '0',
@@ -92,18 +93,18 @@ describe('Priced Items - Labor total Tests', () => {
         await seeder.seedData(
             estimateName,
             '0000001',
-            'C:\\source\\mepworkspace\\apps\\hcui-e2e\\test-data\\pdf-drawings\\' + fileName,
+            fileName,
             dataArray);
 
-        totalLaborForRow1 = formatNumber(dataArray[2].quantity * dataArray[2].unitLabor, 'en-US', '1.3-3');
+        totalLaborForRow1 = formatNumber(dataArray[2].quantity * dataArray[2].unitLabor, ''+localisation, '1.3-3');
 
         rolledUpQuantityForRow2 = dataArray[0].quantity + dataArray[1].quantity;
-        totalLaborForRow2 = formatNumber(rolledUpQuantityForRow2 * dataArray[0].unitLabor, 'en-US', '1.3-3');
+        totalLaborForRow2 = formatNumber(rolledUpQuantityForRow2 * dataArray[0].unitLabor, ''+localisation, '1.3-3');
 
-        totalLaborForRow3 = formatNumber(dataArray[3].quantity * dataArray[3].unitLabor, 'en-US', '1.3-3');
+        totalLaborForRow3 = formatNumber(dataArray[3].quantity * dataArray[3].unitLabor, ''+localisation, '1.3-3');
 
         const laborTotal = parseFloat(totalLaborForRow1.replace(/,/g, '')) + parseFloat(totalLaborForRow2.replace(/,/g, '')) + parseFloat(totalLaborForRow3.replace(/,/g, ''));
-        expectedLaborTotal = formatNumber(laborTotal, 'en-US', '1.3-3');
+        expectedLaborTotal = formatNumber(laborTotal, ''+localisation, '1.3-3');
 
         await loginIfUserIsNotAlreadyLoggedIn();
         await estimatesPage.clickOnEstimate(estimateName);
@@ -137,10 +138,10 @@ describe('Priced Items - Labor total Tests', () => {
     it('Test 5 - ensure that displayed labor total calculation is correct when labor value is changed for row 2', async () => {
         pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.Labor, '24.750');
 
-        newTotalLaborForRow2 = formatNumber(rolledUpQuantityForRow2 * 24.750, 'en-US', '1.3-3');
+        newTotalLaborForRow2 = formatNumber(rolledUpQuantityForRow2 * 24.750, ''+localisation, '1.3-3');
 
         const newLaborTotal = parseFloat(totalLaborForRow1.replace(/,/g, '')) + parseFloat(newTotalLaborForRow2.replace(/,/g, '')) + parseFloat(totalLaborForRow3.replace(/,/g, ''));
-        expectedLaborTotal = formatNumber(newLaborTotal, 'en-US', '1.3-3');
+        expectedLaborTotal = formatNumber(newLaborTotal, ''+localisation, '1.3-3');
 
         const displayedMaterialTotal = calculateLaborTotalOnFooter();
 
@@ -154,10 +155,10 @@ describe('Priced Items - Labor total Tests', () => {
     it('Test 7- ensure that labor total is correct when labor value is changed from 0 value', () => {
         pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.Labor, '24.777');
 
-        const newTotalLaborForRow3 = formatNumber(dataArray[3].quantity * 24.777, 'en-US', '1.3-3');
+        const newTotalLaborForRow3 = formatNumber(dataArray[3].quantity * 24.777, ''+localisation, '1.3-3');
 
         const laborTotal = parseFloat(totalLaborForRow1.replace(/,/g, '')) + parseFloat(newTotalLaborForRow2.replace(/,/g, '')) + parseFloat(newTotalLaborForRow3.replace(/,/g, ''));
-        expectedLaborTotal = formatNumber(laborTotal, 'en-US', '1.3-3');
+        expectedLaborTotal = formatNumber(laborTotal, ''+localisation, '1.3-3');
 
         const displayedLaborTotal = calculateLaborTotalOnFooter();
 
@@ -167,43 +168,4 @@ describe('Priced Items - Labor total Tests', () => {
     it('Test 8 - ensure that displayed labor total is correct when labor value is changed when itmes are ungrouped', () => {
         expect(pricedItemsPage.getLaborTotal()).toEqual(expectedLaborTotal+' hrs');
     })
-
-    
-
-    // it('Test 5 - ensure that labor total is calculated correctly when labor value is changed for multiple items when grouped', () => {
-    //     groupingDropDownList.groupByColumn(PricedItemsGridColumns.System);
-    //     pricedItemsPage.expandGroup('');
-    //     pricedItemsPage.expandGroup('Chilled Water (Return)');
-    //     pricedItemsPage.expandGroup('Heating Hot Water (Return)');
-    //     pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, 99.999);
-    //     pricedItemsPage.enterNewValueInGridCell(5, PricedItemsGridColumns.Labor, 99.999);
-    //     pricedItemsPage.enterNewValueInGridCell(15, PricedItemsGridColumns.Labor, 99.999);
-    //     expect(calculateLaborTotalOnFooter()).toEqual('187,410.753');
-    // })
-
-    // it('Test 6 - ensure that displayed labor total is correct when labor value is changed for multiple items when grouped', () => {
-    //     expect(pricedItemsPage.getLaborTotal()).toEqual('187,410.753');
-    // })
-
-    // it('Test 7 - ensure that labor total calculation is correct when labor value is changed for multiple items when multi-grouped', () => {
-    //     pricedItemsPage.groupColumnDragAndDrop(PricedItemsGridColumns.Material);
-    //     pricedItemsPage.expandGroup('Chilled water,Cast Iron (Weld)');
-    //     pricedItemsPage.expandGroup('Cold water,Copper (Sweat)');
-    //     pricedItemsPage.expandGroup('Domestic hot water,Copper (Sweat)');
-    //     pricedItemsPage.expandGroup('Cold water,Steel');
-
-    //     pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, 23.333);
-    //     pricedItemsPage.enterNewValueInGridCell(5, PricedItemsGridColumns.Labor, 0);
-    //     expect(calculateLaborTotal()).toEqual('5517.279');
-    // })
-
-    // it('Test 8 - ensure that displayed labor total is correct when labor value is changed for multiple items when multi-grouped', () => {
-    //     expect(isCorrectLaborTotalDisplayed()).toBeTruthy();
-    // })
-
-    // it('Test 9 - ensure that displayed labor total is correct when items are ungrouped', () => {
-    //     pricedItemsPage.ungroupColumnDragAndDrop(PricedItemsGridColumns.Material);
-    //     pricedItemsPage.ungroupColumnDragAndDrop(PricedItemsGridColumns.System);
-    //     expect(isCorrectLaborTotalDisplayed()).toBeTruthy();
-    // })
 })

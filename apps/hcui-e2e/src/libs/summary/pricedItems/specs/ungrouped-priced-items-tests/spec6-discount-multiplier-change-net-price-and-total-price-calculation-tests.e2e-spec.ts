@@ -14,6 +14,7 @@ describe('Priced Items - Changing Discount Multiplier Tests', () => {
     const estimatesPage = new EstimatesPage();
     const fileName = 'E1.1 - Trimble WCO.pdf';
     const estimateName = generateUniqueName('pricedItemsChangingDiscountMultiplierTests');
+    const localisation = 'en-US';
     const dataArray = [{
         id: '0',
         fittingEntryId: "5",
@@ -144,7 +145,7 @@ describe('Priced Items - Changing Discount Multiplier Tests', () => {
         await seeder.seedData(
             estimateName,
             '0000001',
-            'C:\\source\\mepworkspace\\apps\\hcui-e2e\\test-data\\pdf-drawings\\' + fileName,
+            fileName,
             dataArray);
 
         await loginIfUserIsNotAlreadyLoggedIn();
@@ -161,7 +162,7 @@ describe('Priced Items - Changing Discount Multiplier Tests', () => {
     it('Test 1 - ensure that net price is calculated correctly when discount multiplier is changed', async () => {        
         pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.DiscountMultiplier, '75.555');
 
-        const expectedNetPrice = formatNumber(dataArray[4].unitPrice * 75.555,'en-US','1.2-2');      
+        const expectedNetPrice = formatNumber(dataArray[4].unitPrice * 75.555,''+localisation,'1.2-2');      
         const displayedNetPrice = await pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.NetPrice);
 
         expect(displayedNetPrice).toEqual(expectedNetPrice);
@@ -170,7 +171,7 @@ describe('Priced Items - Changing Discount Multiplier Tests', () => {
     it('Test 2 - ensure that net price is rounded up when discount multiplier is changed', async () => {        
         pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.DiscountMultiplier, '2.333');
        
-        const expectedNetPrice = formatNumber(dataArray[2].unitPrice * 2.333,'en-US','1.2-2');        
+        const expectedNetPrice = formatNumber(dataArray[2].unitPrice * 2.333,''+localisation,'1.2-2');        
         const displayedNetPrice = await pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.NetPrice);
 
         expect(displayedNetPrice).toEqual(expectedNetPrice);
@@ -180,8 +181,8 @@ describe('Priced Items - Changing Discount Multiplier Tests', () => {
         const displayedTotalPrice = await pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.TotalPrice);
 
         const rolledUpQuantity = dataArray[2].quantity + dataArray[3].quantity;
-        const expectedNetPrice = formatNumber(dataArray[2].unitPrice * 2.333,'en-US','1.2-2').replace(/,/g, '');
-        const expectedTotalPrice = formatNumber(rolledUpQuantity * parseFloat(expectedNetPrice), 'en-US', '1.2-2')
+        const expectedNetPrice = formatNumber(dataArray[2].unitPrice * 2.333,''+localisation,'1.2-2').replace(/,/g, '');
+        const expectedTotalPrice = formatNumber(rolledUpQuantity * parseFloat(expectedNetPrice), ''+localisation, '1.2-2')
 
         expect(displayedTotalPrice).toEqual(expectedTotalPrice);
     })

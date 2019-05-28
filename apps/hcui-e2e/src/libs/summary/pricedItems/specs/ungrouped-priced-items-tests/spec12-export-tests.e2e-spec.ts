@@ -21,6 +21,8 @@ describe('Priced Items - Export Tests', () => {
     const seeder = new SeedDataUtils();
     const drawingFileName = 'E1.1 - Trimble WCO.pdf';
     const estimatesPage = new EstimatesPage();
+    const localisation = 'en-US';
+
     const exportedColumnsArray = [
         "Item Type",
         "Item Description",
@@ -107,7 +109,7 @@ describe('Priced Items - Export Tests', () => {
         await seeder.seedData(
             estimateName,
             '0000001',
-            'C:\\source\\mepworkspace\\apps\\hcui-e2e\\test-data\\pdf-drawings\\' + drawingFileName,
+            drawingFileName,
             dataArray);
 
         await loginIfUserIsNotAlreadyLoggedIn();
@@ -149,9 +151,11 @@ describe('Priced Items - Export Tests', () => {
     })
 
     it('Test 5 - ensure that row values are correct in exported file - row 1', () => {
-        const totalPrice = formatNumber(dataArray[2].quantity * dataArray[2].unitPrice, 'en-US', '1.2-2');
-        const totalLabor = formatNumber(dataArray[2].quantity * dataArray[2].unitLabor, 'en-US', '1.3-3');
+        const totalPrice = formatNumber(dataArray[2].quantity * dataArray[2].unitPrice, ''+localisation, '1.2-2');
+        const totalLabor = formatNumber(dataArray[2].quantity * dataArray[2].unitLabor, ''+localisation, '1.3-3');
 
+        expect(formatNumber(worksheet.getRow(2).getCell(11).value, ''+localisation, '1.2-2')).toEqual(totalPrice);
+        expect(formatNumber(worksheet.getRow(2).getCell(12).value, ''+localisation, '1.3-3')).toEqual(totalLabor);
         expect(worksheet.getRow(2).getCell(1).value).toEqual(dataArray[2].itemType);
         expect(worksheet.getRow(2).getCell(2).value).toEqual(dataArray[2].itemName);
         expect(worksheet.getRow(2).getCell(3).value).toEqual(dataArray[2].sizeId);
@@ -162,16 +166,16 @@ describe('Priced Items - Export Tests', () => {
         expect(worksheet.getRow(2).getCell(8).value).toEqual(dataArray[2].discountMultiplier);
         expect(worksheet.getRow(2).getCell(9).value).toEqual(dataArray[2].netPrice);
         expect(worksheet.getRow(2).getCell(10).value).toEqual(dataArray[2].unitLabor);
-        expect(formatNumber(worksheet.getRow(2).getCell(11).value, 'en-US', '1.2-2')).toEqual(totalPrice);
-        expect(formatNumber(worksheet.getRow(2).getCell(12).value, 'en-US', '1.3-3')).toEqual(totalLabor);
     })
 
     it('Test 6 - ensure that row values are correct in exported file - row 2', () => {
         const rolledUpQuantity = dataArray[0].quantity + dataArray[1].quantity;
 
-        const totalPrice = formatNumber(rolledUpQuantity * dataArray[0].unitPrice, 'en-US', '1.2-2');
-        const totalLabor = formatNumber(rolledUpQuantity * dataArray[0].unitLabor, 'en-US', '1.3-3');
+        const totalPrice = formatNumber(rolledUpQuantity * dataArray[0].unitPrice, ''+localisation, '1.2-2');
+        const totalLabor = formatNumber(rolledUpQuantity * dataArray[0].unitLabor, ''+localisation, '1.3-3');
 
+        expect(formatNumber(worksheet.getRow(3).getCell(11).value, ''+localisation, '1.2-2')).toEqual(totalPrice);
+        expect(formatNumber(worksheet.getRow(3).getCell(12).value, ''+localisation, '1.3-3')).toEqual(totalLabor);
         expect(worksheet.getRow(3).getCell(1).value).toEqual(dataArray[0].itemType);
         expect(worksheet.getRow(3).getCell(2).value).toEqual(dataArray[0].itemName);
         expect(worksheet.getRow(3).getCell(3).value).toEqual(dataArray[0].sizeId);
@@ -182,14 +186,14 @@ describe('Priced Items - Export Tests', () => {
         expect(worksheet.getRow(3).getCell(8).value).toEqual(dataArray[0].discountMultiplier);
         expect(worksheet.getRow(3).getCell(9).value).toEqual(dataArray[0].netPrice);
         expect(worksheet.getRow(3).getCell(10).value).toEqual(dataArray[0].unitLabor);
-        expect(formatNumber(worksheet.getRow(3).getCell(11).value, 'en-US', '1.2-2')).toEqual(totalPrice);
-        expect(formatNumber(worksheet.getRow(3).getCell(12).value, 'en-US', '1.3-3')).toEqual(totalLabor);
     })
 
     it('Test 7 - ensure that row values are correct in exported file - row 3', () => {
-        const totalPrice = formatNumber(dataArray[3].quantity * dataArray[3].unitPrice, 'en-US', '1.2-2');
-        const totalLabor = formatNumber(dataArray[3].quantity * dataArray[3].unitLabor, 'en-US', '1.3-3');
+        const totalPrice = formatNumber(dataArray[3].quantity * dataArray[3].unitPrice, ''+localisation, '1.2-2');
+        const totalLabor = formatNumber(dataArray[3].quantity * dataArray[3].unitLabor, ''+localisation, '1.3-3');
 
+        expect(formatNumber(worksheet.getRow(4).getCell(11).value, ''+localisation, '1.2-2')).toEqual(totalPrice);
+        expect(formatNumber(worksheet.getRow(4).getCell(12).value, ''+localisation, '1.3-3')).toEqual(totalLabor);
         expect(worksheet.getRow(4).getCell(1).value).toEqual(dataArray[3].itemType);
         expect(worksheet.getRow(4).getCell(2).value).toEqual(dataArray[3].itemName);
         expect(worksheet.getRow(4).getCell(3).value).toEqual(dataArray[3].sizeId);
@@ -200,8 +204,6 @@ describe('Priced Items - Export Tests', () => {
         expect(worksheet.getRow(4).getCell(8).value).toEqual(dataArray[3].discountMultiplier);
         expect(worksheet.getRow(4).getCell(9).value).toEqual(dataArray[3].netPrice);
         expect(worksheet.getRow(4).getCell(10).value).toEqual(dataArray[3].unitLabor);
-        expect(formatNumber(worksheet.getRow(4).getCell(11).value, 'en-US', '1.2-2')).toEqual(totalPrice);
-        expect(formatNumber(worksheet.getRow(4).getCell(12).value, 'en-US', '1.3-3')).toEqual(totalLabor);
     })
 
     it('Test 8- ensure that discount multiplier in exported file is null when list price is 0 - row 3', () => {
