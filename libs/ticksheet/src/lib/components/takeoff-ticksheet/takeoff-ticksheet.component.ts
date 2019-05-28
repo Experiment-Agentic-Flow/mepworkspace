@@ -129,6 +129,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnDestroy {
 
   onloadPicklistParts() {
     this.picklistService.allPicklistParts$.pipe(takeWhile(() => this.alive)).subscribe(parts => {
+      console.dir(parts);
       this.items = parts;
     });
   }
