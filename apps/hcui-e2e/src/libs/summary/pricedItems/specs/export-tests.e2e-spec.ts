@@ -40,7 +40,7 @@ describe('Priced Items - Export Tests', () => {
 
         loginIfUserIsNotAlreadyLoggedIn();
         estimatesPage.clickOnEstimate(estimateName);
-        takeoffPage.clickDropDownChevron();
+        takeoffPage.clickMenuButton();
         takeoffPage.clickSummaryLink();
 
 

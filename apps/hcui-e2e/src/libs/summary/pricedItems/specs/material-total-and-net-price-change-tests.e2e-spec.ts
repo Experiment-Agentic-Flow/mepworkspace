@@ -32,7 +32,7 @@ describe('Priced Items - Material total when net price changed Tests', () => {
 
         loginIfUserIsNotAlreadyLoggedIn();
         estimatesPage.clickOnEstimate(estimateName);
-        takeoffPage.clickDropDownChevron();
+        takeoffPage.clickMenuButton();
         takeoffPage.clickSummaryLink();
     })
 
