@@ -34,6 +34,7 @@ export class IconButtonComponent extends BaseButton {
     @Input() pressed = false;
     @Input() preventPressedToggle = false;
     @Input() fontIcon = false;
+    @Input() fontColor: string;
 
     private hovering = false;
     private focusing = false;
