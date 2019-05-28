@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChild, Renderer2 } from "@angular/core";
+import { Component, ElementRef, ViewChild, Renderer2, Input, HostBinding } from "@angular/core";
 
 @Component({
     selector: "side-panel",
@@ -7,17 +7,27 @@ import { Component, ElementRef, ViewChild, Renderer2 } from "@angular/core";
 })
 export class SidePanelComponent {
 
-    @ViewChild("panel") _panel: ElementRef;
+    /**
+     * The width of the panel.  Defaults to 360px;
+     */
+    @Input() width: number = 360;    
 
-    constructor(private readonly _renderer: Renderer2) { }
+    /**
+     * Whether or not the panel is visible.
+     */
+    isVisible: boolean = false;     
 
-    isVisible: boolean = false; 
-
+    /**
+     * Makes the panel visible.
+     */
     show(): void {
         //console.log("show");
         this.isVisible = true;
     }
 
+    /**
+     * Makes the panel not visible (hidden).
+     */
     hide(): void {
         //console.log("hide");
         this.isVisible = false;
