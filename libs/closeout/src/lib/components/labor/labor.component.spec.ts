@@ -33,7 +33,6 @@ describe('LaborComponent', () => {
     directStarted: false,
     indirectStarted: false,
     breakdownStarted: false
-
   }
 
   const dummyBoolean = true;

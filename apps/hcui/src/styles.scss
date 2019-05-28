@@ -47,6 +47,9 @@ input{
 .footer .next-button{
   padding: 16px 24px; 
   margin-left: auto;
+  &:focus{
+    box-shadow: none;
+  }
 }
 
 .footer .pricing-button{
@@ -60,7 +63,14 @@ input{
 .footer .pricing-button button,
 .footer .pricing-button a{
   align-self: center;
+  padding-left: 32px;
+  padding-right: 32px;
+  line-height: 24px;
+  &:focus{
+    box-shadow: none;
+  }
 }
+
 
 .footer-totals{
   display:flex;
@@ -227,7 +237,11 @@ input{
 
 /* Drawing Select and scale change inside app header */
 .fixed-top-left-header {
-  position: fixed; top: 2px; left: 70px; z-index: 10010; width:600px;
+  position: fixed; 
+  top: 2px; 
+  left: 210px; 
+  z-index: 10010; 
+  width:600px;
 }
 
 .fixed-top-center-header {
@@ -245,7 +259,11 @@ input{
 
 /* Ticksheet and initial drawing scale */
 .fixed-left-panel {
-  position: fixed; width:450px; top: 50px; left: 0; z-index: 10001;
+  position: fixed; 
+  width:450px; 
+  top: 50px; 
+  left: 0; 
+  z-index: 1050;
 }
 
 /* external and single use toolbar  */
@@ -269,7 +287,10 @@ input{
 }
 
 .fixed-bottom-left-panel {
-  position: fixed;bottom:125px;left:450px;z-index: 10001;
+  position: fixed;
+  bottom:125px;
+  left:450px;
+  z-index: 10001;
 }
 
 
@@ -355,7 +376,7 @@ input.devex-style{
 
 
 // DevExtreme Grid Styles
-// I'll be moving these shortly after working on another ticket
+// These should get moved at some point... Maybe another file?
 .dx-datagrid .dx-row > td{
   padding: 0;
 }
@@ -364,6 +385,7 @@ input.devex-style{
   border-color: $col_gray_1;
 }
 
+// Ticksheet specific style
 div.noOstTicksheet .dx-toolbar .dx-toolbar-items-container,
 div.ostTicksheet .dx-toolbar .dx-toolbar-items-container{
   // Fix the toolbar to hide if there is nothing in it. max-height is 36 as that is the DevExtreme default height
@@ -516,4 +538,161 @@ div.dx-template-wrapper[data-test-field="adjustedTotal"],
     padding:0px;
     margin: 0px;
   }
+}
+
+
+// File Uploader Styles (Made for Drawings page)
+#drawing-list{
+  background-color: $col_gray_half;
+  padding-top: 16px;
+}
+
+.dx-fileuploader-input-container div.dx-fileuploader-input-label{
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.dx-searchbox.drawings-search {
+  width: 280px;
+  height: 34px;
+  border-radius: 0px;
+  margin-left: 16px;
+  margin-bottom: 16px;
+}
+
+.dx-searchbox.drawings-search .dx-icon-search {
+  right: 0;
+}
+
+.dx-searchbox.drawings-search .dx-icon-search::before {
+  color: black;
+}
+
+.dx-searchbox.drawings-search .dx-texteditor-input, 
+.dx-searchbox.drawings-search .dx-placeholder:before {
+  padding-left: 8px;
+}
+
+.dx-searchbox.drawings-search input{
+  padding-right: 8px;
+  border-radius: 0px;
+}
+
+#drawing-list .dx-item.dx-list-item{
+  background-color: white;
+  &:hover{
+    background-color: #FFFAE3;
+  }
+}
+
+#drawing-list .row.editing {
+  margin: -15px;
+  padding: 15px 0;
+  background-color: #FFFAE3;
+}
+
+
+#drawing-list .dx-item.dx-list-item {
+  background-color: white;
+}
+
+#drawing-list .dx-scrollable-wrapper {
+  box-shadow: 0 -1px 0 0 #E2E2E7;
+}
+
+// Styles to hack DevExtreme's dx-list reordering to allow for full row dragging
+dx-list.full-row-reorder .dx-list-reorder-handle-container{
+  position: relative;
+  top:0;
+  left:0;
+  width: 0px;
+  height: 118px;
+}
+
+dx-list.full-row-reorder .dx-list-reorder-handle-container .dx-list-reorder-handle{
+  width: 670px;
+  height: 100%;
+  position: absolute;
+  top:0;
+  left: 0;
+  &::before{
+    display:none;
+  }
+}
+
+dx-list.full-row-reorder .dx-list-item.dx-item {
+  height: 118px;
+}
+
+dx-list.full-row-reorder .dx-list-item.dx-item .dx-template-wrapper.dx-list-item-content{
+  pointer-events: none;
+  z-index: 300;
+}
+
+dx-list.full-row-reorder .dx-list-item.dx-item .dx-template-wrapper.dx-list-item-content img,
+dx-list.full-row-reorder .dx-list-item.dx-item .dx-template-wrapper.dx-list-item-content i{
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+
+// Application wide styles for overlays
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper{
+  background-color: rgba(0,0,0, .33);
+}
+
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-overlay-content{
+  border: none;
+  border-radius: 0px;
+  padding: 24px;
+  margin: 0;
+  max-width: 392px;
+}
+
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-popup-title,
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-popup-title .dx-toolbar-item-content,
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-popup-title .dx-toolbar-label {
+  padding: 0px;
+  margin: 0px;
+}
+
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-popup-title .dx-toolbar-items-container{
+  height: auto;
+}
+
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-popup-title .dx-toolbar-item-content{
+  font-size: 18px;
+}
+
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-popup-content.dx-dialog-content{
+  padding: 16px 0 0 0;
+}
+
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-popup-bottom.dx-dialog-buttons {
+  padding: 32px 0 0 0;
+}
+
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-dialog-message {
+  font-size: 12px;
+  font-family: $primary-font;
+}
+
+.dx-dialog .dx-dialog-buttons .dx-toolbar-button .dx-dialog-button {
+  width: 169px;
+  border: none;
+  border-radius: 2px;
+  height: 32px;
+}
+
+.dx-dialog .dx-dialog-buttons .dx-toolbar-button .dx-dialog-button .dx-button-content {
+  padding: 0 16px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dx-dialog .dx-dialog-buttons .dx-toolbar-button .dx-dialog-button.modal-delete-button{
+  background-color: #C81922;
+  color: white;
 }

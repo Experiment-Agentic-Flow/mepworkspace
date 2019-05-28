@@ -3,6 +3,7 @@ export class CostTypeVM {
     code: string;
     name: string;
     order: number;
+    iconName: string;
     quantityAdjustmentMethod: number;
     costAdjustmentMethod: number;
     displayNameCode: string;

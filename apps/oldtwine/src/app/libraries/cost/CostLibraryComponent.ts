@@ -2,7 +2,7 @@ import { Component, ViewChild, ElementRef } from "@angular/core"
 import { ActivatedRoute } from "@angular/router"
 import * as wjcCore from 'wijmo/wijmo'
 import { StringPair } from "../../estimating/StringPair"
-import { LocalizationManager } from "../../../common/localization/LocalizationManager"
+import { LocalizationManager } from "../../../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager"
 
 import { EstimateDto } from "../../estimating/dto/Estimate"
 import { EstimateCostCenterDto } from "../../estimating/dto/EstimateCostCenter"

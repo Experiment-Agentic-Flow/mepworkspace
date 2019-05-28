@@ -26,6 +26,8 @@
         placeholder="Search...">
     </dxo-search-panel>
 
+    <dxo-sorting mode="multiple"></dxo-sorting>
+
     <dxo-filter-row
         [visible]="false"
         [applyFilter]="applyFilterWhen">
@@ -69,7 +71,7 @@
     </dxi-column>
 
     <dxi-column dataField="itemType" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
-      [width]="80" [allowEditing]="false" [showInColumnChooser]="false">
+      [width]="80" [allowEditing]="false" [showInColumnChooser]="false" [sortingMethod]="sortPricedItemsByItemType" [calculateSortValue]="getItemTypeSortValue" [sortIndex]="0" sortOrder="asc" [allowSorting]="true">
     </dxi-column>
 
     <dxi-column dataField="itemDescription" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
