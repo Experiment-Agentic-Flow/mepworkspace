@@ -1,15 +1,12 @@
-<div #panel id="panel" [style.width.px]="width" [ngClass]="alignRight ? 'side-panel-right' : 'side-panel-left'">
-    <!-- 
-        When panel is not visible, we move the content negative width number of pixes to the right so it doesn't show.
-        If width property is not set, it uses the default value from the css.
-    -->
+<div #panel id="panel" 
+    [class.side-panel-show]="isVisible"
+    [style.width.px]="isVisible ? width : '0'">
     <div #content id="content" 
-        class="d-flex flex-column side-panel-border" 
-        [class.side-panel-show]="isVisible" 
-        [style.right.px]="isVisible ? 0 : width * -1">
+        class="d-flex flex-column"
+        [style.width.px]="width">
         <div class="row m-0 p-0 justify-content-end">
             <div class="col-auto p-0">
-                <i class="ticons ticons-content_close side-panel-close-icon" (click)="hide()"></i>
+                <i #close id="close" class="ticons ticons-content_close side-panel-close-icon" (click)="hide()"></i>
             </div>
         </div>
         <div class="row m-0 flex-grow-1">
