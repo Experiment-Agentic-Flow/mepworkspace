@@ -981,19 +981,6 @@ describe('Priced items component', () => {
   });
 
   describe('allowEditing$', () => {
-    it('should return observable of true if pickedGroups is not yet defined', () => {
-      const subject = TestBed.get(PricedItemsComponent);
-      const ofTrue= cold('(a|)', { a: true });
-      expect(subject.allowEditing$).toBeObservable(ofTrue);
-    });
-
-    it('should return observable of true if pickedGroups is empty', () => {
-      const subject = TestBed.get(PricedItemsComponent);
-      subject.pickedGroups$ = of(undefined);
-      const ofTrue= cold('(a|)', { a: true });
-      expect(subject.allowEditing$).toBeObservable(ofTrue);
-    });
-
     it('should return true if the grid is not grouped',()=>{
       const subject = TestBed.get(PricedItemsComponent);
       subject.pickedGroups$ = of([]);
@@ -1008,7 +995,6 @@ describe('Priced items component', () => {
       const ofFalse = cold('(a|)', { a: false });
       expect(subject.allowEditing$).toBeObservable(ofFalse);
     });
-
   });
 
   describe('dataSource$', () => {
