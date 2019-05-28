@@ -9,6 +9,7 @@ import { map, tap, mapTo } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
 import { SummaryConfig } from '../config/summary.config';
 import { throwError, of } from 'rxjs';
+import { ToastService } from '@hcworkspace/utils-common';
 
 @Injectable()
 export class SummaryEffects {
@@ -18,7 +19,8 @@ export class SummaryEffects {
     private dataPersistence: DataPersistence<SummaryPartialState>,
     private summaryService: SummaryService,
     private logsFacade: LogsFacade,
-    private summaryConfig: SummaryConfig
+    private summaryConfig: SummaryConfig,
+    private toastService: ToastService,
   ) { }
   @Effect()
   loadSummary$ = this.dataPersistence.fetch(SummaryActionTypes.LoadSummary, {
@@ -42,6 +44,7 @@ export class SummaryEffects {
       );
     },
     undoAction: (action: SaveSummary, error) => {
+      this.toastService.error('Unable to save summary information');
       return of(new SummarySaveError(error));
     }
   });
