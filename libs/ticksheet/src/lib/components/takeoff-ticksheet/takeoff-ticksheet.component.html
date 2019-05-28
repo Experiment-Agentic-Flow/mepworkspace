@@ -205,13 +205,17 @@
             </dxi-column>
 
             <dxi-column dataField="priceTotal" [visible]=!enableOST cellTemplate="defaultCell" [allowEditing]="false"
-              headerCellTemplate="priceTotalHeader">
-              <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
+              headerCellTemplate="priceTotalHeader" cellTemplate="ptTemplate" >
+              <div style="padding-left: 8px" *dxTemplate="let mkc of 'ptTemplate'">
+                <label> {{  (mkc.data.unitPrice * mkc.data.quantity) | number: '1.2-2'   }} </label>
+              </div>
             </dxi-column>
 
             <dxi-column dataField="laborTotal" [visible]=!enableOST cellTemplate="defaultCell" [allowEditing]="false"
-              headerCellTemplate="laborTotalHeader">
-              <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
+              headerCellTemplate="laborTotalHeader" cellTemplate="ltTemplate">
+              <div sytle="padding-left: 8px" *dxTemplate="let mkc of 'ltTemplate'">
+                <label> {{  (mkc.data.unitLabor * mkc.data.quantity) | number: '1.3-3'   }} </label>
+              </div>
             </dxi-column>
 
             <!-- save/cancel buttons-->
