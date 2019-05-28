@@ -14,6 +14,7 @@ export class SeedDataUtils {
 
   private accessToken: string;
   private uuid: string;
+  private pathToDrawings = '../../../../../test-data/pdf-drawings/';
 
   login(username: string, password: string): Promise<string> {
     return this.post<{ accessToken: string, uuid: string }>(this.authUrl, { userName: username, password })
@@ -31,10 +32,13 @@ export class SeedDataUtils {
   async seedData(estimateName: string, estimateId: string, drawing: string, data: Takeoff[]) {
     if (!this.accessToken) { throw new Error('You must login first.'); }
 
-    const drawingName = drawing.slice(0,-4);
-    
+    const drawingPath = this.pathToDrawings + drawing;
+    const absolutePathToDrawing = path.resolve(__dirname, drawingPath);
+
+    const drawingName = absolutePathToDrawing.slice(0, -4);
+
     const estimate = await this.createEstimate(estimateName, estimateId);
-    const upload = await this.uploadDrawing(drawing)
+    const upload = await this.uploadDrawing(absolutePathToDrawing)
     await this.associateDrawingWithEstimate(upload.convertId, estimate.id);
 
     await this.startConversion(upload.convertId, drawingName, this.uuid);
@@ -48,10 +52,14 @@ export class SeedDataUtils {
   async seedDaataForEstimate(estimate: Estimate, drawing: string, data: Takeoff[]) {
     if (!this.accessToken) { throw new Error('You must login first.'); }
 
-    const drawingName = drawing.slice(0,-4);
-    const upload = await this.uploadDrawing(drawing)
+    const drawingPath = this.pathToDrawings + drawing;
+    const absolutePathToDrawing = path.resolve(__dirname, drawingPath);
+
+    const drawingName = absolutePathToDrawing.slice(0, -4);
+
+    const upload = await this.uploadDrawing(absolutePathToDrawing)
     await this.associateDrawingWithEstimate(upload.convertId, estimate.id);
-    
+
     await this.startConversion(upload.convertId, drawingName, this.uuid);
     await this.waitForConvert(upload.convertId);
     const drawings = await this.getDrawings(estimate.id);
@@ -63,7 +71,7 @@ export class SeedDataUtils {
     const estimates = await this.get<{ id: string }[]>(`${this.estimatesUrl}/list`);
 
     console.log(`Deleting ${estimates.length} estimates...`);
-    for(let i = 0; i < estimates.length; i++) {
+    for (let i = 0; i < estimates.length; i++) {
       await this.delete(`${this.estimatesUrl}/${estimates[i].id}`);
     }
   }
@@ -120,7 +128,7 @@ export class SeedDataUtils {
         primaryPayload: 'null',
         secondaryPayload: JSON.stringify(data[i])
       });
-   }
+    }
   }
 
   post<T>(url: string, body: any = '', options: CoreOptions = {}): Promise<T> {
@@ -170,7 +178,7 @@ export class Estimate {
 }
 
 export class Takeoff {
-  changedLabor? : number;
+  changedLabor?: number;
   unit?: string;
   takeoffId?: string;
   id: string;
@@ -202,7 +210,7 @@ export class Takeoff {
   totalPrice?: number;
   totalLabor?: number;
   picklistName?: string;
-  drawingName: string;
-  changedNetPrice? : number;
+  drawingName?: string;
+  changedNetPrice?: number;
   changedDiscountMultiplier?: number
 }
