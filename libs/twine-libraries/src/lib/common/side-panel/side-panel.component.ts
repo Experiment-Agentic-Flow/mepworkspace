@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChild, Renderer2, Input } from "@angular/core";
+import { Component, ElementRef, ViewChild, Renderer2, Input, HostBinding } from "@angular/core";
 
 @Component({
     selector: "side-panel",
@@ -7,20 +7,10 @@ import { Component, ElementRef, ViewChild, Renderer2, Input } from "@angular/cor
 })
 export class SidePanelComponent {
 
-    @ViewChild("panel") _panel: ElementRef;
-
-    constructor(private readonly _renderer: Renderer2) { }
-
     /**
      * The width of the panel.  Defaults to 360px;
      */
-    @Input() width: number = 360;
-
-    /**
-     * Aligns the panel to the right side of the container when TRUE.
-     * When FALSE, the panel defaults to the left side of the container.
-     */
-    @Input() alignRight: boolean;
+    @Input() width: number = 360;    
 
     /**
      * Whether or not the panel is visible.

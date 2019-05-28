@@ -1,42 +1,28 @@
-:host {
+:host {    
+    position: absolute; 
     top: 0;
     height: 100%;
-    position: absolute; 
     pointer-events: none;
 }
 
 #panel {
     height: 100%;
     background-color: transparent;    
-    width: 360px; 
-    pointer-events: none;
+    overflow: hidden;      
+    transition: width 200ms ease-out;  
+}
+
+#panel.side-panel-show {
+    box-shadow: 0 1px 1px 0 rgba(54,53,69,0.26), 0 1px 1px 0 rgba(54,53,69,0.16);
+    transition: width 250ms ease-in;
 }
 
 #content {
+    position: relative;
     height: 100%;
-    width: 100%;
     background: #FFF;
     padding: 1.5em;
-    position: relative;
     pointer-events: all;
-    right: -360px;
-    transition: right 200ms ease-out;
-}
-
-#content.side-panel-show {
-    right: 0;
-    transition: right 250ms ease-in;
-}
-
-.side-panel-right {
-    right: 0;
-    box-shadow: 0 1px 1px 0 rgba(54,53,69,0.26), 0 1px 1px 0 rgba(54,53,69,0.16)
-}
-
-/* TODO */
-.side-panel-left {
-    left: 0;
-    /*box-shadow: 0 1px 1px 0 rgba(54,53,69,0.26), 0 1px 1px 0 rgba(54,53,69,0.16)*/
 }
 
 .side-panel-close-icon {
