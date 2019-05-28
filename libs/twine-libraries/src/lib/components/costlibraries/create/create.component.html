@@ -30,6 +30,7 @@
           [config]="wizardWbsChipConfig"
           [multiple]="true"
           [itemsSource]="systemWbses | async"
+          [selectedWbsIds]="selectedWbsIds"
           style="width: 100%"
           wbsBoxTitle="Choose Work breakdown structures (WBS)"
           (selectedWbs)="selectedSystemWbses($event)"
