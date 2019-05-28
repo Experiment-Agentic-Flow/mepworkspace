@@ -30,9 +30,7 @@ describe('IndirectlaborComponent', () => {
     laborCostTotal: 0,
     directStarted: false,
     indirectStarted: false,
-    breakdownStarted: false,
-    factoredHours: null,
-    totalCost: null
+    breakdownStarted: false
 
   }
 
