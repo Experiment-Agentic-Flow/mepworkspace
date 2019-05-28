@@ -38,7 +38,7 @@ describe('Priced Items - Group by drawing Tests', () => {
 
         await loginIfUserIsNotAlreadyLoggedIn();
         await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickDropDownChevron();
+        await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
     })
 

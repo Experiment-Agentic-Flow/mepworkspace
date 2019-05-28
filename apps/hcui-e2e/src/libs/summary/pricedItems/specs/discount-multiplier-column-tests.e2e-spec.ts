@@ -31,7 +31,7 @@ describe('Priced Items - Discount Multiplier Column Tests', () => {
 
         loginIfUserIsNotAlreadyLoggedIn();
         estimatesPage.clickOnEstimate(estimateName);
-        takeoffPage.clickDropDownChevron();
+        takeoffPage.clickMenuButton();
         takeoffPage.clickSummaryLink();
     })
 

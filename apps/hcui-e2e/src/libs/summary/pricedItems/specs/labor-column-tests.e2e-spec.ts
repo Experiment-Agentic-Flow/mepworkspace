@@ -31,7 +31,7 @@ describe('Priced Items - Labor column Tests', () => {
 
 loginIfUserIsNotAlreadyLoggedIn();
         estimatesPage.clickOnEstimate(estimateName);
-        takeoffPage.clickDropDownChevron();
+        takeoffPage.clickMenuButton();
         takeoffPage.clickSummaryLink();
 
     })

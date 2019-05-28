@@ -32,7 +32,7 @@ describe('Priced Items - Edited cell value color Tests', () => {
 
         loginIfUserIsNotAlreadyLoggedIn();
         estimatesPage.clickOnEstimate(estimateName);
-        takeoffPage.clickDropDownChevron();
+        takeoffPage.clickMenuButton();
         takeoffPage.clickSummaryLink();
     })
 

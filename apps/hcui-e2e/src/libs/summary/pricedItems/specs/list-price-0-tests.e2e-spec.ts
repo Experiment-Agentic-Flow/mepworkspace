@@ -36,7 +36,7 @@ describe('Priced Items - List price = 0 tests', () => {
 
         loginIfUserIsNotAlreadyLoggedIn();
         estimatesPage.clickOnEstimate(estimateName);
-        takeoffPage.clickDropDownChevron();
+        takeoffPage.clickMenuButton();
         takeoffPage.clickSummaryLink();
 
         return await exportSelectedRows(...rowIndexes).then(async(fileName) => {

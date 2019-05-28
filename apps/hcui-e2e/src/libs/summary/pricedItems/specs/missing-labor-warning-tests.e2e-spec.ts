@@ -34,7 +34,7 @@ describe('Priced Items - missing labor warning tests', () => {
 
         await loginIfUserIsNotAlreadyLoggedIn();
         await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickDropDownChevron();
+        await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
     })
 
@@ -110,11 +110,8 @@ describe('Priced Items - missing labor warning tests', () => {
         pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.Labor, '0.250');
     })
 
-    it('Test 11 - ensure that labor warning message is not displayed when labor is entered for all the items with missing labor', () => {
-        warningsPage.enteLaborForAllRowsWithMissingLabor();
-        browser.sleep(5000);
-        warningsPage.isLaborWarningDisplayed().then((warningDisplayed) => {
-            expect(warningDisplayed).toBeFalsy();
-        })
+    it('Test 11 - ensure that labor warning message is not displayed when labor is entered for all the items with missing labor', async () => {
+        await warningsPage.enteLaborForAllRowsWithMissingLabor();
+        await expect(warningsPage.isLaborWarningDisplayed()).toBeFalsy();
     })
 })

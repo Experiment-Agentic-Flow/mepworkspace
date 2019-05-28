@@ -35,7 +35,7 @@ describe('Priced Items - Apply discount multiplier when grouped calculation Test
 
         loginIfUserIsNotAlreadyLoggedIn();
         estimatesPage.clickOnEstimate(estimateName);
-        takeoffPage.clickDropDownChevron();
+        takeoffPage.clickMenuButton();
         takeoffPage.clickSummaryLink();
 
         pricedItemsPage.groupColumnDragAndDrop(PricedItemsGridColumns.System);
