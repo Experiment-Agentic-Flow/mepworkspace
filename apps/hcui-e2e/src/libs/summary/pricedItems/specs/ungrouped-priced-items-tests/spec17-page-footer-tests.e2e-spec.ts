@@ -17,11 +17,8 @@ describe('Priced Items - Summary page footer Tests', () => {
     const estimateName = generateUniqueName('PricedItemsPageFooterTests');
 
     beforeAll(async () => {
-        await seeder.login(
-            process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
-
+        await seeder.login(process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
         await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
-
         await seeder.seedData(
             estimateName,
             '0000001',
@@ -42,14 +39,14 @@ describe('Priced Items - Summary page footer Tests', () => {
         await pricedItemsPage.selectRows(0, 1);
         const footerText = await pricedItemsPage.footerMessage.getText();
         expect(footerText).toEqual('2 item(s) selected');
-    })
+    });
 
     it('Test 2 - ensure that "deselect all" deselcts all selected rows', () => {
         pricedItemsPage.deselectAll.click();
         expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual(
             [false, false, false, false]
         );
-    })
+    });
 
     // it('Test 3 - ensure that back link on priced items page takes to takeoff page', () => {
     //     pricedItemsPage.backLink.click();
@@ -62,5 +59,5 @@ describe('Priced Items - Summary page footer Tests', () => {
     it('Test 3 - ensure that next link on priced items page takes to closeout page', () => {
         pricedItemsPage.closeoutLink.click();
         expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/closeout');
-    })
+    });
 })
