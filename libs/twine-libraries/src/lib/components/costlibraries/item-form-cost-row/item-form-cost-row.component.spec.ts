@@ -1,6 +1,9 @@
 import { EventEmitter, SimpleChange } from "@angular/core";
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
+// Use this instead of HttpClientModule, or you may get Uncaught [object Object]
+// See https://stackoverflow.com/questions/48101519/karma-start-fails-headlesschrome-error-uncaught-object-object
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 
 // Router needs it
 import { RouterTestingModule } from '@angular/router/testing';
@@ -40,9 +43,10 @@ describe(ItemFormCostRowComponent.name, () => {
       declarations: [ 
         ItemFormCostRowComponent, 
       ],
-      imports: [RouterTestingModule, MatIconModule, FormsModule, TwineCommonModule ],
+      imports: [RouterTestingModule, MatIconModule, FormsModule, TwineCommonModule, HttpClientTestingModule],
       providers: [{provide: Store},
-        {provide: ItemFormCostRowComponent, useFactory: () => createComponentStub}]
+        {provide: ItemFormCostRowComponent, useFactory: () => createComponentStub},
+        { provide: TwinePersistConfigService, useValue: {costLibraryURI:"http://localhost:49792/costlibraries"}}]
     })
     .compileComponents();
   }));
