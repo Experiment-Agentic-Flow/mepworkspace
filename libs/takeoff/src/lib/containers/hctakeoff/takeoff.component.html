@@ -4,7 +4,8 @@
 
       <!-- Drawing Select -->
       <div class="fixed-top-left-header">
-        <div class="row py-2">
+        <div class="row py-2" style="height: 32px;">
+          <div class="col-4" style="height:1px;"></div>
           <div class="col-4">
             <mep-drawing-select (drawingSelectedEvent)="onDrawingSelected($event)">
             </mep-drawing-select>
@@ -189,13 +190,13 @@
         </mep-toolbar>
       </div>
     </div>
-    <div class="control-section">
+    <!-- <div class="control-section">
       <div class="inner-container">
         <div class="control-section-title">NAVIGATE</div>
         <mep-toolbar [tools]="tools" [keybindings]="keybindings" [filter]="TOOL_CATEGORY.views" (toolSelectedEvent)="onToolSelected($event)">
         </mep-toolbar>
       </div>
-    </div>
+    </div> -->
   </div>
   <div class="pricing-button">
     <mep-ticksheet-totals [align]="'horizontal'"></mep-ticksheet-totals>

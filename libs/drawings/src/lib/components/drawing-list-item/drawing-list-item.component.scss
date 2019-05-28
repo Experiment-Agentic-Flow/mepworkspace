@@ -15,11 +15,25 @@
     }
 }
 
-.icons-tray {
+.row{
+    margin: -15px;
+    padding: 15px 0;
+}
+
+.drawing-icons {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    margin: 5px 0 5px 0;
+    justify-content: center;
+    align-items: center;
+    font-size: 16px;
+}
+
+.drawing-icons i {
+    color: #6A6976;
+    opacity: .5;
+    &:hover{
+        opacity: 1;
+    }
 }
 
 .trimble-button {
@@ -36,9 +50,11 @@
 .trimble-pencil {
     background-image: url("/assets/images/pencil_icon.svg");
     background-repeat: no-repeat;
-    width: 1.33em;
-    height: 1.33em;
+    width: 12px;
+    height: 12px;
+    line-height: 1;
     margin-left: 0.3em;
+    display: inline-block;
 }
 
 .drawing-values .row {
@@ -67,12 +83,66 @@
     }
 }
 
+i.thumbnail-expand{
+    position: absolute;
+    transform: rotate(45deg);
+    font-size: 40px;
+    opacity: 0;
+    transition: opacity .3s linear;
+}
+
+.drawing-preview-thumbnail:hover i.thumbnail-expand{
+    opacity: 1;
+    transition: opacity .3s linear;
+}
+
 .drawing-preview-thumbnail {
     cursor: pointer;
-    max-width: 100px;
+    max-height: 100px;
 }
 
 .drawing-converting-indicator {
     opacity: 1.0 !important;
 }
 
+.drawing-values,
+.drawing-upload-date {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.drawing-values{
+    padding: 0;
+}
+
+.drawing-values .drawing-name ,
+.drawing-values .drawing-name-editing {
+    height: 100%;
+    width: 100%;
+    display: flex;
+    align-items: center;
+}
+
+
+
+.drawing-values .drawing-name-editing input {
+    margin: -10px 0 -10px 0;
+    height: 118px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    pointer-events: auto;
+    padding: 0 8px;
+    
+    &:focus{
+        outline: none !important;
+        border: 2px solid #FFD200;
+    }
+}
+
+.drawing-values .drawing-name-editing i.input-check-icon{
+    position: absolute;
+    right: 16px;
+    font-size: 24px;
+}

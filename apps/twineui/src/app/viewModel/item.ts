@@ -14,4 +14,10 @@ export class ItemVM {
     formulaId: string;
     costs: { [costTypeCode: string] : CostVM; };
     wbses: { [wbsTypeCode: string] : WbsVM; };
+    
+    // I think costCenters have to be represented as a dictionary of a dictionary,
+    // where each sub dictionary is in teh same form as the 'costs' field above
+    // An alternative would be to make the costs dictionary keys be optionally some sort
+    // of compound key, like "Labor/Central" (or "Central/Labor")
+    costCenterCosts: { [costCenterName: string] : { [costTypeCode: string] : CostVM; }; };
 }

@@ -25,6 +25,7 @@ export interface CanvasCommand {
   state?: boolean;
   instructions?: string;
   executeImmediately?: boolean;
+  blocking?: boolean;
 }
 
 export interface CanvasCallback {

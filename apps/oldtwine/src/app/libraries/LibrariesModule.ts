@@ -13,7 +13,6 @@ import { DragDropModule } from "@angular/cdk/drag-drop";
 import { EstimatingModule } from "../estimating/EstimatingModule";
 import { ScrollDispatchModule } from "@angular/cdk/scrolling";
 import { ScrollingModule } from "@angular/cdk-experimental/scrolling";
-import { ChipLiteModule } from "../../common/components/chips/ChipLiteModule";
 
 import { ChipComponent } from "./ChipComponent";
 import { ChipWbsBoxComponent } from "../libraries/ChipWbsBoxComponent"
@@ -21,7 +20,6 @@ import { CostLibrariesComponent } from "../libraries/cost/CostLibrariesComponent
 import { CostLibraryComponent } from "../libraries/cost/CostLibraryComponent";
 import { CostLibraryCreationComponent } from "../libraries/cost/CostLibraryCreationComponent";
 import { CostLibraryItemsComponent } from "../libraries/cost/CostLibraryItemsComponent";
-import { CostLibrarySettingsComponent } from "./cost/CostLibrarySettingsComponent";
 import { CostTypesComponent } from "../libraries/systemleveltable/CostTypesComponent";
 import { ItemFormCostRowComponent } from "../libraries/cost/ItemFormCostRowComponent";
 import { ItemFormItemRowComponent } from "../libraries/cost/ItemFormItemRowComponent";
@@ -52,7 +50,6 @@ export const librariesRoutes = [
         WjInputModule,
         CommonComponentsModule,
         TwineCommonModule,
-        ChipLiteModule,
         EstimatingModule,
         RouterModule,
         LoadingModule,
@@ -67,8 +64,6 @@ export const librariesRoutes = [
         CostLibraryComponent,
         CostLibraryCreationComponent,
         CostLibraryItemsComponent,
-        CostLibrarySettingsComponent,
-        CostLibrarySettingsComponent,
         CostTypesComponent,
         CostTypesComponent,
         CostTypeTableRowComponent,

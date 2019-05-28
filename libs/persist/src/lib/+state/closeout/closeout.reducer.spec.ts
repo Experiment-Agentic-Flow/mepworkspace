@@ -24,7 +24,6 @@ describe('Closeout Reducer', () => {
       directStarted: false,
       indirectStarted: false,
       breakdownStarted: false
-
       });
   });
 

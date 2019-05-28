@@ -1,10 +1,10 @@
 // TODO: Move to common if shared w/ others
-import { Component, Input, Output, EventEmitter, SimpleChanges } from "@angular/core"
+import { Component, Input, Output, EventEmitter, SimpleChanges } from "@angular/core";
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
-import { Key } from "wijmo/wijmo"
-import { ChipItem, BaseChipConfig, ChipSelectionLogic, ChipSelection } from "../Chip/ChipComponent"
-import { TextInputLogic } from "../common/TextInputLogic"
-import { NameSearchProvider, SuggestionSelection, SearchProvider } from "../../../common/autoComplete/SearchProviders"
+import { Key } from "wijmo/wijmo";
+import { ChipItem, BaseChipConfig, ChipSelectionLogic, ChipSelection } from "../chip/ChipComponent";
+import { TextInputLogic } from "../../../common/textinput/TextInputLogic";
+import { NameSearchProvider, SuggestionSelection, SearchProvider } from "../../../common/autoComplete/SearchProviders";
 
 // NOTE: ChipPanelComponent wasnt made generic (TName) for searchProvider because TestBed.createComponent can't create generic component!
 // Seems like we should find some way to do this or an alternate solution.
@@ -23,6 +23,7 @@ import { NameSearchProvider, SuggestionSelection, SearchProvider } from "../../.
     ]
 })
 export class ChipPanelComponent {
+    // TODO: Clean up unneedded stuff in future
     @Input() id: string;
     @Input() config: BaseChipConfig;
     @Input() panelTitle: string;
@@ -33,12 +34,14 @@ export class ChipPanelComponent {
     // Items to display
     @Input() itemsSource: any[];
     // Items for auto-complete to search from; must be same type of above
+    // May not need this and searchLogic if editor like auto-complete is done by caller
     @Input() itemsSearch: any[];
 
     @Input() maxLength: number;
     // TODO: Make more generic...
     //@Input() searchProvider: NameSearchProvider<EstimatingEntity>;
     @Input() searchLogic: TextInputLogic;
+    @Input() addButtonTitle = "";
     // TODO: Other chip id policy for globally unique ones (WBS and cost center may have same id)
 
     // [chip id, menu id]
@@ -46,6 +49,15 @@ export class ChipPanelComponent {
     // Fire name
     @Output() onAdd = new EventEmitter<string>();
     @Output() onSelect = new EventEmitter<ChipSelection>();
+    @Output() onAdding = new EventEmitter<boolean>();
+
+    @Input() set chipIdAdded(id: string){
+        if (id){
+            let item = this.itemsSource.firstOrDefault(it => it.id == id);
+            if (item)
+                this.addChipNoNameCheck(item);
+        }
+    }
 
     items: ChipItem[] = [];
     adding = false;
@@ -84,14 +96,10 @@ export class ChipPanelComponent {
     }
 
     add() {
-        this.searchLogic.setInitialValue("");
+        if (this.searchLogic)
+            this.searchLogic.setInitialValue("");
         this.adding = true;
-
-        setTimeout(() => {
-            let elem = document.getElementById(`${this.id}-editor`) as HTMLInputElement;
-            if (elem)
-                elem.focus();
-        }, 250);
+        this.onAdding.emit(true);
     }
 
     // Close auto-complete when clicking outside
