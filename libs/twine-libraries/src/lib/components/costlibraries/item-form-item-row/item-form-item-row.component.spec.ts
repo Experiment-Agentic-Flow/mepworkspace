@@ -1,6 +1,6 @@
 import { EventEmitter, SimpleChange } from "@angular/core";
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
+import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 
 // Router needs it
 import { RouterTestingModule } from '@angular/router/testing';
@@ -51,7 +51,8 @@ xdescribe(ItemFormItemRowComponent.name, () => {
       ],
       imports: [RouterTestingModule, MatIconModule, TwineCommonModule ],
       providers: [{provide: Store},
-        {provide: ItemFormItemRowComponent, useFactory: () => createComponentStub}]
+        {provide: ItemFormItemRowComponent, useFactory: () => createComponentStub},
+        { provide: TwinePersistConfigService, useValue: {costLibraryURI:"http://localhost:49792/costlibraries"}}]
     })
     .compileComponents();
   }));

@@ -75,6 +75,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   appendExistingTakeoff = true;
   initNewRun = false;
   newRunInfo = null;
+  runPending = false;
   @ViewChild('ticksheetGridView') tickSheetDataGrid;
   @ViewChild('tbQuantity') tbQuantity;
   @ViewChild('groupedSystemsSelectBox') groupedSystemsSelectBox;
@@ -115,10 +116,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   onToolbarPreparing(e) {
-    e.toolbarOptions.items.unshift({
-      location: 'before',
-      template: 'ticksheetHeaderAddButton'
-    },
+    e.toolbarOptions.items.unshift(
+    //   {
+    //   location: 'before',
+    //   template: 'ticksheetHeaderAddButton'
+    // },
     {
       location: 'center',
       template: 'ticksheetHeaderTitle'
@@ -160,6 +162,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         this.tickSheetDataGrid.instance.cellValue(pricing.key, 'laborTotal', totalLabor);
         if(this.initNewRun){
           this.initNewRun = false;
+          this.runPending = false;
           this.startRun(this.newRunInfo);
           this.newRunInfo = null;
         }
@@ -267,7 +270,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   addItem(event) {
     this.tickSheetDataGrid.instance.addRow();
     event.stopPropagation();
-    this.addItemEvent = this.isEditing = true;
+    this.addItemEvent = this.isEditing = this.runPending = true;
   }
 
   startRun(data) {
@@ -360,6 +363,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
     this.tickSheetDataGrid.instance.saveEditData();
     this.isEditing = false;
+    this.runPending = false;
     this.takeoffTicksheetEvent.emit({
       command: command
     });
