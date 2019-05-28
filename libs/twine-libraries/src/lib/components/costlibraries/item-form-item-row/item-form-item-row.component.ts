@@ -20,6 +20,8 @@ import { TextInputRules } from "../../../utils/textinputrules/textinputrules";
 //import { ViewUtils } from "app/estimating/spreadsheet/view/ViewUtils"
 //import { ItemRow } from "app/libraries/cost/CostLibraryComponent"
 //import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
+import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
+import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 
 @Component({
     // Below [] is required as attribute directive for the component to be used as table row, and isn't in other cases.
@@ -69,7 +71,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     }
     */
 
-    constructor() {
+    constructor(private itemService: CostLibraryItemService) {
         this.label = "";
         this.iconName = "";
         this.itemCodeFieldName = this.nameof<Item>("code") as string;
@@ -169,9 +171,21 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
             }
 
             if (oldValue != newValue) {
-                const values = {};
-                FieldUtils.setFieldValue(values, fieldName, newValue);
-                this.fieldChanged.emit(values);
+                const patch = new JsonPatch();
+                //FieldUtils.setFieldValue(values, fieldName, newValue);
+                //this.fieldChanged.emit(values);
+
+                // TODO: Double check any missing props
+                patch.replace(fieldName, newValue);
+                this.itemService.update(this.item.id, patch).subscribe(data => {
+                    const itemReturned = data;
+                    this.item[fieldName] = newValue;
+                },
+                error => {
+                    // TODO: show error state
+                    console.log("error updating cost " + error);
+                });
+    
             }
         }
     };

@@ -160,7 +160,8 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
                 //this.changedItemField.emit(values);
 
                 //save to db
-                this.itemUpdateSub = this.itemService.update(values).subscribe(data => {
+                // TODO: Construct JsonPatch from changes
+                /*this.itemUpdateSub = this.itemService.update(values).subscribe(data => {
                     let item = data;
 
                     console.log("changed " + field + " from \"" + before + "\" to \"" + after + "\"");
@@ -179,7 +180,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
                     this.item[field] = before;
                     //TODO: let user know
                     console.log("error updating item " + error);
-                });
+                });*/
             }
         }
     }
@@ -191,7 +192,9 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
             const values = {id: this.item.id};
             Object.assign(values, changes);
             //save to db
-            this.itemUpdateSub = this.itemService.update(values).subscribe(data => {
+            // Controller's PartialUpdate doesn't return data
+            // TODO: Construct JsonPatch from changes before calling new update()
+            /*this.itemUpdateSub = this.itemService.update(values).subscribe(data => {
                 const itemReturned = data;
                 fieldNamesOfChanges.forEach(fieldName => {
                     const before = item[fieldName];
@@ -208,7 +211,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
                 //this.item[field] = before;
                 //TODO: let user know
                 console.log("error updating item " + error);
-            });
+            });*/
         }
     }
 
