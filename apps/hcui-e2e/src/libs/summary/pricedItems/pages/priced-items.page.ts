@@ -453,15 +453,16 @@ export class PricedItemsPage {
         return Promise.all(allCellValues).then((values) => values.filter((val) => val !== undefined));
     }
 
-    enterNewValueInGridCell(rowIndex: number, column: PricedItemsGridColumns, newValue): void {
-        browser.executeScript('arguments[0].scrollIntoView()', this.getGridCell(rowIndex, column));
-        this.gridEditInputBox.isDisplayed().then(() => {
+    async enterNewValueInGridCell(rowIndex: number, column: PricedItemsGridColumns, newValue) {
+        await browser.executeScript('arguments[0].scrollIntoView()', this.getGridCell(rowIndex, column));
+
+        await this.gridEditInputBox.isDisplayed().then(() => {
         }, () => {
             this.getGridCell(rowIndex, column).click();
             browserWaitUntilVisibilityOf(this.gridEditInputBox, 1000);
         });
 
-        this.gridEditInputBox.sendKeys(newValue + protractor.Key.ENTER);
+        await this.gridEditInputBox.sendKeys(newValue + protractor.Key.ENTER);
     }
 
     getNumberOfMaterailImages(): promise.Promise<number> {

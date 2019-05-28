@@ -42,10 +42,9 @@ describe('Priced Items - missing labor warning tests', () => {
         deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that warning message is displayed for missing labor items', () => {
-        warningsPage.isLaborWarningDisplayed().then((laborWarningDisplayed) => {
-            expect(laborWarningDisplayed).toBeTruthy();
-        })
+    it('Test 1 - ensure that warning message is displayed for missing labor items', async () => {
+        const laborWarningDisplayed = await warningsPage.isLaborWarningDisplayed();
+        await expect(laborWarningDisplayed).toBeTruthy();
     })
 
     it('Test 2 - ensure that grid cells with missing net price are highlighted', async () => {
@@ -86,11 +85,10 @@ describe('Priced Items - missing labor warning tests', () => {
         expect(warningsPage.showItemsLink.getText()).toEqual('Show all items');
     })
 
-    it('Test 8 - ensure that number of rows displayed is correct when "Show all items" link is clicked', () => {
-        warningsPage.clickShowAllItemsLink();
-        pricedItemsPage.getNumberOfDisplayedRowsInDataTable().then((noOfDisplayedRows) => {
-            expect(noOfDisplayedRows).toEqual(takeoffData.length);
-        })
+    it('Test 8 - ensure that number of rows displayed is correct when "Show all items" link is clicked', async () => {
+        await warningsPage.clickShowAllItemsLink();
+        const noOfDisplayedRows = await pricedItemsPage.getNumberOfDisplayedRowsInDataTable();
+        await expect(noOfDisplayedRows).toEqual(25);
     })
 
     it('Test 9 - ensure that labor can be entered while list is filtered and list is updated as expected', async () => {

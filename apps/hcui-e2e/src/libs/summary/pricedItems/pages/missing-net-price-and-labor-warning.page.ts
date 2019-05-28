@@ -1,4 +1,4 @@
-import { browser, by, promise } from 'protractor';
+import { browser, by, promise, WebElement } from 'protractor';
 import { PricedItemsPage, PricedItemsGridColumns } from './priced-items.page';
 import { browserWaitUntilInvisibilityOf } from '../../../common/utils/browser-wait-helper.util';
 
@@ -49,6 +49,21 @@ export class WarningsPage {
     }
 
     async getRowNumbersWithMissingNetPrice(): promise.Promise<number[]> {
+        const pricedItemsPage = new PricedItemsPage();
+        const rowsWithMissingNetPrice = [];
+
+        const noOfRows = await pricedItemsPage.getNumberOfAllDataRows();
+        for (let rowIndex = 0; rowIndex <= noOfRows - 1; rowIndex++) {
+            const netPrice = await pricedItemsPage.getRequiredCellValue(rowIndex, PricedItemsGridColumns.NetPrice);
+            if (parseFloat(netPrice) === 0.00 || netPrice === null || netPrice === '') {
+                const rowNumber = await pricedItemsPage.getAllColumnsForRow(rowIndex).last().element(by.tagName('div')).getAttribute('data-test-row');
+                rowsWithMissingNetPrice.push(rowNumber);
+            }
+        }
+        return rowsWithMissingNetPrice;
+    }
+
+    async getRowsWithMissingNetPrice(): promise.Promise<number[]> {
         const pricedItemsPage = new PricedItemsPage();
         const rowsWithMissingNetPrice = [];
 
@@ -125,28 +140,35 @@ export class WarningsPage {
     }
     //created this function just to make script more readable
     clickShowAllItemsLink() {
-        this.showAllItemsLink.click();
+        return this.showAllItemsLink.click();
     }
     //created this function just to make script more readable
     clickShowItemsWithMissingInformationLink() {
-        this.showTheseItemsLink.click();
+        return this.showTheseItemsLink.click();
     }
 
     async enterNetPriceForAllRowsWithMissingNetPrice() {
-        const pricedItemsPage = new PricedItemsPage();
-        const rowNumbersWithMissingNetPrice = await this.getRowNumbersWithMissingNetPrice();
-        rowNumbersWithMissingNetPrice.forEach(async (rowNumber) => {
-            await pricedItemsPage.enterNewValueInGridCell(rowNumber, PricedItemsGridColumns.NetPrice, '9.00');
-        })
-        await browserWaitUntilInvisibilityOf(this.netPriceWarning, 10000);
+        let missingPriceCell: WebElement;
+        while(missingPriceCell = await this.findFirstMissingPrice()) {
+            await missingPriceCell.click();
+            const element = await browser.findElement(by.css('td .dx-texteditor-input'));
+            await element.sendKeys('9\n');
+        }
+    }
+
+    async findFirstMissingPrice() {
+        const missing = await browser.findElements(by.css('.warning-cell-value[data-test-field="netPrice"]'));
+        return missing.length > 0 ? missing[0] : null;
     }
 
     async enteLaborForAllRowsWithMissingLabor() {
         const pricedItemsPage = new PricedItemsPage();
         const rowNumbersWithMissingLabor = await this.getRowNumbersWithMissingLabor();
-        rowNumbersWithMissingLabor.forEach(async (rowNumber) => {
-            await pricedItemsPage.enterNewValueInGridCell(rowNumber, PricedItemsGridColumns.Labor, '0.250');
-        })
+
+        for(var i = 0; i < rowNumbersWithMissingLabor.length; i++) {
+            await pricedItemsPage.enterNewValueInGridCell(i, PricedItemsGridColumns.Labor, '0.250');
+        }
+
         await browserWaitUntilInvisibilityOf(this.laborWarning, 5000);
     }
 }
