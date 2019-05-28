@@ -60,11 +60,17 @@ describe('Priced Items - missing net price warning tests', () => {
 
     it('Test 4 - ensure that warning message is updated when net price is entered for one of the items with missing net price', async () => {
         const row = await warningsPage.getRowNumbersWithMissingNetPrice();
-        pricedItemsPage.enterNewValueInGridCell(row[0], PricedItemsGridColumns.NetPrice, '9.00');
+        await pricedItemsPage.enterNewValueInGridCell(row[0], PricedItemsGridColumns.NetPrice, '9.00');
         const noOfRows = await warningsPage.getNumberOfRowsWithMissingNetPrice();
-        if (noOfRows <= 1) expect(warningsPage.netPriceSingularWarning.getText()).toEqual('' + noOfRows + ' of your Priced Items is missing a material price.');
-        else expect(warningsPage.netPriceWarningPluralWarning.getText()).toEqual('' + noOfRows + ' of your Priced Items are missing material prices.');
-        pricedItemsPage.enterNewValueInGridCell(row[0], PricedItemsGridColumns.NetPrice, '0.00');
+
+        if (noOfRows <= 1) {
+            await expect(warningsPage.netPriceSingularWarning.getText()).toEqual('' + noOfRows + ' of your Priced Items is missing a material price.');
+        }
+        else {
+            await expect(warningsPage.netPriceWarningPluralWarning.getText()).toEqual('' + noOfRows + ' of your Priced Items are missing material prices.');
+        }
+
+        await pricedItemsPage.enterNewValueInGridCell(row[0], PricedItemsGridColumns.NetPrice, '0.00');
     })
 
     it('Test 5 - ensure that show items link text is correct', () => {
@@ -87,19 +93,23 @@ describe('Priced Items - missing net price warning tests', () => {
     it('Test 8 - ensure that number of rows displayed is correct when "Show all items" link is clicked', () => {
         warningsPage.clickShowAllItemsLink();
         pricedItemsPage.getNumberOfDisplayedRowsInDataTable().then((noOfDisplayedRows) => {
-            expect(noOfDisplayedRows).toEqual(takeoffData.length);
+            expect(noOfDisplayedRows).toEqual(25);
         })
     })
 
     it('Test 9 - ensure that net price can be entered while list is filtered and list is updated as expected', async () => {
-        warningsPage.clickShowItemsWithMissingInformationLink();
+        await warningsPage.clickShowItemsWithMissingInformationLink();
         const expectedNoOfRows = await warningsPage.getTotalNumberOfRowsWithMissingInformation();
-        pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, '9.00');
+        await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, '9.00');
         const noOfDisplayedRows = await pricedItemsPage.getNumberOfDisplayedRowsInDataTable();
         const labor = await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Labor, 0);
-        if(labor[0] === null || labor[0] === '0.00' || labor[0] === '') 
-        expect(noOfDisplayedRows).toEqual(expectedNoOfRows);
-        else expect(noOfDisplayedRows).toEqual(expectedNoOfRows-1);
+
+        if(labor[0] === null || labor[0] === '0.00' || labor[0] === '') {
+            await expect(noOfDisplayedRows).toEqual(expectedNoOfRows);
+        }
+        else {
+            await expect(noOfDisplayedRows).toEqual(expectedNoOfRows-1);
+        }
     })
 
     it('Test 10 - ensure that show items link is correct after missing net price is entered for one of the items', async () => {
@@ -109,11 +119,8 @@ describe('Priced Items - missing net price warning tests', () => {
         pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, '0.00');
     })
 
-    it('Test 11 - ensure that net price warning message is not displayed when net price is entered for all the items with missing net price', () => {
-        warningsPage.enterNetPriceForAllRowsWithMissingNetPrice();
-        browser.sleep(5000);
-        warningsPage.isNetPriceWarningDisplayed().then((warningDisplayed) => {
-            expect(warningDisplayed).toBeFalsy();
-        })
+    it('Test 11 - ensure that net price warning message is not displayed when net price is entered for all the items with missing net price', async () => {
+        await warningsPage.enterNetPriceForAllRowsWithMissingNetPrice();
+        await expect(warningsPage.isNetPriceWarningDisplayed()).toBeFalsy();
     })
 })
