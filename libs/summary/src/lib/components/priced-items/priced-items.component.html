@@ -18,8 +18,9 @@
     <dxo-scrolling mode="virtual"></dxo-scrolling>
 
     <dxo-search-panel
+        id = "searchBox"
         [visible]="true"
-        [width]="240"
+        [width]="240"      
         placeholder="Search...">
     </dxo-search-panel>
 
@@ -215,7 +216,7 @@
 
 <!-- Updated footer to use new classes. Still a WIP but don't want to step on any toes -->
 <div class="footer">
-  <!-- <mep-apply-discount class="align-self-center"></mep-apply-discount> This isn't included anymore? -->
+  <mep-apply-discount class="align-self-center"></mep-apply-discount>
   
   <div class="pricing-button">
     <div class="footer-totals">

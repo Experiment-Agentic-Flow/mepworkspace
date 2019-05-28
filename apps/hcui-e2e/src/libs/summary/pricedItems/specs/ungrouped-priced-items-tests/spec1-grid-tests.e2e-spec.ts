@@ -1,13 +1,11 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../../authenticate/utils/login-helper.util";
-import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
-import { PricedItemsPage, PricedItemsGridColumns } from "../pages/priced-items.page";
-import { createNewEstimates, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
-import { browser } from "protractor";
-import { generateUniqueName } from "../../../common/utils/name-helper.util";
-import { SeedDataUtils } from "../utils/seed-data.util";
-import { takeoffData } from "../../../../../test-data/takeoff-data";
-import { EstimatesPage } from "../../../estimates/pages/estimates.page";
-import { TakeoffPage } from "../../../takeoff/pages/takeoff.page";
+import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
+import { PricedItemsPage } from "../../pages/priced-items.page";
+import { deleteAllEstimates } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { generateUniqueName } from "../../../../common/utils/name-helper.util";
+import { SeedDataUtils } from "../../utils/seed-data.util";
+import { takeoffData } from "../../../../../../test-data/takeoff-data";
+import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
+import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 
 describe('Priced Items - Grid Tests', () => {
     const estimateName = generateUniqueName('PricedItemsGridTests');
@@ -26,7 +24,7 @@ describe('Priced Items - Grid Tests', () => {
         await seeder.seedData(
             estimateName,
             '0000001',
-            'C:\\source\\mepworkspace\\apps\\hcui-e2e\\test-data\\pdf-drawings\\' + fileName,
+            fileName,
             takeoffData);
 
         await loginIfUserIsNotAlreadyLoggedIn();
@@ -36,7 +34,7 @@ describe('Priced Items - Grid Tests', () => {
     })
 
     afterAll(() => {
-        //deleteAllEstimates();
+        deleteAllEstimates();
     })
 
     it('Test 1 - ensure that only one header row is displayed', () => {
