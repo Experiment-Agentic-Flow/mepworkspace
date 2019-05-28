@@ -55,7 +55,7 @@ describe(ItemFormGrandRowComponent.name, () => {
     // https://angular.io/guide/testing#component-with-inputs-and-outputs
     
     // set up inputs and outputs
-    const fieldChanged = new EventEmitter<string>();
+    const fieldChanged = new EventEmitter<object>();
     const grandCostItem = new GrandCostItem();
     const costCenter = new CostCenter();
     const item = new Item();
