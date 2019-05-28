@@ -14,6 +14,7 @@ export class LaborComponent implements OnInit, OnDestroy {
   @Output() updateFooterNav: EventEmitter<string> = new EventEmitter();
   @Output() saveLabor: EventEmitter<LaborPayloadModel> = new EventEmitter();
   laborAsync = this.closeoutFacade.labor$;
+  breakdownAsync = this.closeoutFacade.breakdown$;
 
   directLaborMenuVisible = true;
   crewRateVisible = false;

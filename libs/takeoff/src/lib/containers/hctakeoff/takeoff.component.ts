@@ -196,7 +196,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     });
 
     this.activeCommandSub = this.takeoffFacade.activeCommand$.subscribe(command => {
-      if (command && !this.activeCommandId) {
+      if ((command && !this.activeCommandId) || (command && command.executeImmediately)) {
         this.processActiveCommand(command);
       }
     });
@@ -402,7 +402,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
   setScale(scale: Scale) {
     this.activeScale = scale;
-      const command = this.toolsService.buildSimpleCommand(COMMAND.setDrawingScale, scale, {displayName: "set Scale", cssIcon: 'far fa-meh', executeImmediately: true});
+      const command = this.toolsService.buildSimpleCommand(COMMAND.setDrawingScale, scale, {displayName: "set Scale", cssIcon: 'far fa-meh', executeImmediately: true, blocking: false});
       this.setActiveCommand(command, null);
   }
 

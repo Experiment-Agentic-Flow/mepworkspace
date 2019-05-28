@@ -71,7 +71,7 @@ exports.config = {
 
    suites: {
     //Drawings :  './src/**/drawings/specs/*.e2e-spec.ts',
-    PricedItems: './src/**/pricedItems/specs/*.e2e-spec.ts',
+    PricedItems: './src/**/pricedItems/specs/**/*.e2e-spec.ts',
     //QuotedItems : './src/**/quotedItems/specs/*.e2e-spec.ts',
     //Estimates : './src/**/estimates/specs/*.e2e-spec.ts',
     //Common : './src/**/common/specs/*.e2e-spec.ts',
@@ -82,7 +82,7 @@ exports.config = {
     chromeOptions: {
       args: [
         "--disable-gpu",
-        //"--window-size=1920,1084", "--headless"
+        "--window-size=1920,1084", "--headless"
         //"--window-size=1280,1024", "--headless"
       ]
     },

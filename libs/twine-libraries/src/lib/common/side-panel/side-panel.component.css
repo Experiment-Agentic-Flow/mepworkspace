@@ -1,81 +1,31 @@
-:host {
+:host {    
+    position: absolute; 
     top: 0;
     height: 100%;
     pointer-events: none;
 }
 
-:host.side-panel-float-left {
-    position: absolute;
-    left: 0;
-}
-
-:host.side-panel-float-right {
-    position: absolute; 
-    right: 0;
-}
-
-    :host .side-panel-show {
-        pointer-events: initial;
-    }
-
 #panel {
     height: 100%;
     background-color: transparent;    
-    width: 360px; 
-    pointer-events: none;
+    overflow: hidden;      
+    transition: width 200ms ease-out;  
 }
 
-:host.side-panel-narrow #panel {
-    width: 280px;
-}
-
-:host.side-panel-wide #panel {
-    width: 440px;
+#panel.side-panel-show {
+    box-shadow: 0 1px 1px 0 rgba(54,53,69,0.26), 0 1px 1px 0 rgba(54,53,69,0.16);
+    transition: width 250ms ease-in;
 }
 
 #content {
+    position: relative;
     height: 100%;
-    width: 100%;
     background: #FFF;
     padding: 1.5em;
-    position: relative;
     pointer-events: all;
-    right: -360px;
-    transition: right 200ms ease-out;
 }
 
-:host.side-panel-narrow ::ng-deep #content {
-    right: -280px;
-}
-
-:host.side-panel-wide ::ng-deep #content {
-    right: -440px;
-}
-
-#content.side-panel-show {
-    right: 0;
-    transition: right 250ms ease-in;
-}
-
-.side-panel-border {
-    box-shadow: 0 1px 1px 0 rgba(54,53,69,0.26), 0 1px 1px 0 rgba(54,53,69,0.16)
-}
-
-:host.side-panel-float-right .side-panel-border {
-    border-left-width: 1px;
-}
-
-:host.side-panel-float-left .side-panel-border {
-    border-right-width: 1px;
-}
-
-/*
-    Should there be border defs for non-floating panels?
-    Probably need to wait for UX input since there are no
-    non-floating panels yet.
-*/
-
-.side-panel-close {
+.side-panel-close-icon {
     font-size: 36px;
     height: 36px;
     width: 36px;

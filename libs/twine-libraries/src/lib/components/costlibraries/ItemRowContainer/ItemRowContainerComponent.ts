@@ -27,14 +27,14 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
 
     // Mainly for test
     @ViewChild(TabsComponent) tabsComp: TabsComponent;
-    @Input() isExpanded = false;
+    //@Input() isExpanded = false;
     @Input() library: LibraryDataVM;
     @Input() selected: Selected;
     @Input() itemRow: ItemRow;
     //@Input() item: Item;
     @Input() itemColumnInfos: {fieldName: string, width: string}[];  //optional
     @Input() testItemUniqueItemCode: {exists: (value: string) => boolean}; 
-    @Output() fieldChanged = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem | GrandCostItem, fieldName: string}>();
+    @Output() fieldChanged = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object}>();
     @Output() itemAdded = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem}>();
     @Output() itemDeleted = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem}>();
 
@@ -105,8 +105,10 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
             let scrollTop = div.scrollTop;
             //this.selected.scrollY = scrollTop;
             this.selected.itemRow = this.itemRow;
+            this.selected.itemRow.isExpanded = true;
         }
         else {
+            this.selected.itemRow.isExpanded = false;
             this.selected.itemRow = null;
         }
     }
@@ -158,7 +160,8 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
                 //this.changedItemField.emit(values);
 
                 //save to db
-                this.itemUpdateSub = this.itemService.update(values).subscribe(data => {
+                // TODO: Construct JsonPatch from changes
+                /*this.itemUpdateSub = this.itemService.update(values).subscribe(data => {
                     let item = data;
 
                     console.log("changed " + field + " from \"" + before + "\" to \"" + after + "\"");
@@ -177,8 +180,38 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
                     this.item[field] = before;
                     //TODO: let user know
                     console.log("error updating item " + error);
-                });
+                });*/
             }
+        }
+    }
+
+    // rewrite of saveChanges above to receive changes object
+    saveChange2(item: Item, changes: object) {
+        const fieldNamesOfChanges = Object.keys(changes);
+        if (fieldNamesOfChanges.length > 0) {
+            const values = {id: this.item.id};
+            Object.assign(values, changes);
+            //save to db
+            // Controller's PartialUpdate doesn't return data
+            // TODO: Construct JsonPatch from changes before calling new update()
+            /*this.itemUpdateSub = this.itemService.update(values).subscribe(data => {
+                const itemReturned = data;
+                fieldNamesOfChanges.forEach(fieldName => {
+                    const before = item[fieldName];
+                    const after = itemReturned[fieldName]
+
+                    console.log("changed " + fieldName + " from \"" + before + "\" to \"" + after + "\"");
+                    
+                    // update the item with the successful change
+                    item[fieldName] = after;
+                });
+            },
+            error => {
+                //revert the value
+                //this.item[field] = before;
+                //TODO: let user know
+                console.log("error updating item " + error);
+            });*/
         }
     }
 
@@ -197,12 +230,12 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
     // TODO: decide if the ItemsContainer is responsible for talking to the persist layer or if the ItemRowContainer is
     // For now, we are passing it up
 
-    costItemFieldChanged(itemRow: ItemRow, costItem: CostItem, fieldName: string) {
-        this.fieldChanged.emit({itemRow: itemRow, item: costItem, fieldName: fieldName});
+    costItemFieldChanged(itemRow: ItemRow, costItem: CostItem, values: object) {
+        this.fieldChanged.emit({itemRow: itemRow, item: costItem, values: values});
     }
 
-    grandCostItemFieldChanged(itemRow: ItemRow, grandCostItem: GrandCostItem, fieldName: string) {
-        this.fieldChanged.emit({itemRow: itemRow, item: grandCostItem, fieldName: fieldName});
+    grandCostItemFieldChanged(itemRow: ItemRow, grandCostItem: GrandCostItem, values: object) {
+        this.fieldChanged.emit({itemRow: itemRow, item: grandCostItem, values: values});
     }
 
     costItemAdded(itemRow: ItemRow, costType: CostType) {
@@ -243,16 +276,20 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
         this.itemRow.loadItemRowCostItems();//costItems);
     }
 
-    itemFieldChanged(itemRow: ItemRow, fieldName: string) {
+    itemFieldChanged(itemRow: ItemRow, values: object) {
         //this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, fieldName: fieldName});
-        this.saveChange(itemRow.item, fieldName);
+        this.saveChange2(itemRow.item, values);
     }
 
     wbsItemAssigned(itemRow: ItemRow, wbsItem: WbsItem) {
         itemRow.item.wbses[wbsItem.wbsType.code] = wbsItem;
         // just one idea of how to pass this info back
         const wbsesFieldName = this.nameof<Item>("wbses");
-        this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, fieldName: wbsesFieldName + "." + wbsItem.wbsType.code});
+        const values = {};
+        const assign = {};
+        assign[wbsItem.wbsType.code] = wbsItem;
+        values[wbsesFieldName] = assign;
+        this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, values: values});
     }
 
     onMouseEnter() {
