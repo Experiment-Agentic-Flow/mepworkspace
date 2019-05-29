@@ -17,6 +17,8 @@ export class DxDataGridTestDoubleComponent {
   instance = {
     cellValue: () => { },
     addRow: () => { },
+    filter: () => { },
+    clearFilter: () => { },
     getDataSource: () => { }
   }
 }
@@ -100,7 +102,6 @@ export class DxiColumnTestDoubleComponent {
   @Input() sortIndex;
   @Input() cssClass;
   @Input() calculateSortValue;
-
 }
 
 @Component({ selector: 'dxo-selection', template: '' })
