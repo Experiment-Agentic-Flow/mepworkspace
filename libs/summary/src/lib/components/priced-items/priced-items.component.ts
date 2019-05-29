@@ -34,7 +34,10 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
   public totalLaborHours$: Observable<number>;
   public totalMaterialCost$: Observable<number>;
   public dataSource$: Observable<DataSource>;
-  public currentFilter = { key: 'auto', name: 'Immediately' };
+  public expandedGroups: string[][] = [];
+  public applyFilterWhen: any = { key: 'auto', name: 'Immediately' };
+  public currentFilter = null;
+  
   private readonly keyFieldName = 'id';
   private summarySubscription: Subscription;
   private pricedItemTypeOrder: ItemTypeOrder[];
@@ -75,7 +78,8 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
             key: this.keyFieldName,
             onUpdating: (key, update) => this.dataSourceUpdating(update, items.find(x => x.id === key))
           }),
-          sort: sort
+          sort: sort,
+          filter: this.currentFilter
         })));
 
     this.summarySubscription = this.summaryFacade.summary$.pipe(
@@ -267,6 +271,20 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
       location: 'before',
       template: 'groupPicker'
     })
+  }
+
+  applyMissingInformationFilter() {
+    this.currentFilter = [
+      ['!', [ 'netPrice', '>', 0]],
+      'or',
+      ['!', [ 'laborHours', '>', 0]]
+    ];
+    this.dataGrid.instance.filter(this.currentFilter);
+  }
+
+  clearFilter() {
+    this.currentFilter = null;
+    this.dataGrid.instance.clearFilter();
   }
 
   groupPickerSelectionChanged(e) {
