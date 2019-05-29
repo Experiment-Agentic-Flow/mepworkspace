@@ -29,6 +29,7 @@ import {
 
 import { NewJobItemViewModel, CustomSizeViewModel } from '@hcworkspace/persist';
 import { LogsFacade } from '@hcworkspace/logger';
+import * as _ from 'lodash';
 
 @Component({
   selector: 'mep-takeoff-ticksheet',
@@ -81,10 +82,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild('groupedSystemsSelectBox') groupedSystemsSelectBox;
   @ViewChild('groupedItemsSelectBox') groupedItemsSelectBox;
   @ViewChild('sizesSelectBox') sizesSelectBox;
-  // selectedSystemName: string;
-  // selectedPicklistId: string;
-  // selectedPicklistName: string;
-  // selectedSystemColor: string;
+  
   constructor(
     private estimatesService: EstimatesFacade,
     public sanitizer: DomSanitizer,
@@ -145,6 +143,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   onloadPicklistParts() {
     this.picklistService.allPicklistParts$.pipe(takeWhile(() => this.alive)).subscribe(parts => {
+      console.dir(parts);
       this.items = parts;
     });
   }
@@ -154,12 +153,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       if (pricing) {
         this.tickSheetDataGrid.instance.cellValue(pricing.key, 'unitPrice', pricing.price);
         this.tickSheetDataGrid.instance.cellValue(pricing.key, 'unitLabor', pricing.labor);
-        // recalculate totals
-        const quantity = this.tickSheetDataGrid.instance.cellValue(pricing.key, 'quantity');
-        const totalLabor = quantity * pricing.labor;
-        const totalPrice = quantity * pricing.price;
-        this.tickSheetDataGrid.instance.cellValue(pricing.key, 'priceTotal', totalPrice);
-        this.tickSheetDataGrid.instance.cellValue(pricing.key, 'laborTotal', totalLabor);
         if(this.initNewRun){
           this.initNewRun = false;
           this.runPending = false;
@@ -448,15 +441,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   onQuantityChanged(evt: any, data: any): void {
     data.setValue(evt.value);
-    // recalculate price and labor totals based on quantity
-    const labor = data.data.unitLabor;
-    const price = data.data.unitPrice;
-    const totalPrice = price * evt.value;
-    const totalLabor = labor * evt.value;
-    const targetRow = data.rowIndex;
-
-    this.tickSheetDataGrid.instance.cellValue(targetRow, 'priceTotal', totalPrice);
-    this.tickSheetDataGrid.instance.cellValue(targetRow, 'laborTotal', totalLabor);
   }
 
   setMaterialValue(rowData: any, value: any): void {
