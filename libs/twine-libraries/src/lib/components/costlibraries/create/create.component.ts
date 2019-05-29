@@ -38,6 +38,7 @@ export class CreateComponent implements OnInit {
   costCenters: CostCenter[] = [];
   costLibrary: CostLibraryDto;
   public key = CostLibraryCreationComponentConsts.key;
+  public selectedWbsIds: string[] = [];
 
   nomenclature = {
     wizard1Title: 'CREATE NEW COST LIBRARY',
@@ -219,6 +220,12 @@ export class CreateComponent implements OnInit {
     // TODO: Get it right
     //cl.systemWbsIds = this.systemWbses;
 
+      cl.WorkBreakDownTypeIds = this.selectedWbsIds;
+
+      if (this.costCenters.length > 0) {
+        cl.costCenterNames = new Array<string>();
+        this.costCenters.forEach(cc => cl.costCenterNames.push(cc.name));
+      }
     if (this.enableOrDisableButtons && this.costCenters.length > 0) {
       cl.costCenterNames = new Array<string>();
       this.costCenters.forEach(cc => cl.costCenterNames.push(cc.name));
@@ -232,5 +239,10 @@ export class CreateComponent implements OnInit {
 
     // Then call it
     this.costLibraryFacade.createCostLibrary(cl);
+  }
+
+  selectedSystemWbses(chipItem: ChipItem) {
+    if (chipItem.isSelected) this.selectedWbsIds.push(chipItem.id)
+    else this.selectedWbsIds.remove(chipItem.id);
   }
 }
