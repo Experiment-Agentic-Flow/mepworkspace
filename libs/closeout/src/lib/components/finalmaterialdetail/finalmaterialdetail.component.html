@@ -1,41 +1,35 @@
 <!-- <p>
   finalmaterialdetail works!
 </p> -->
-<div style="padding-top: 10px;">
-  <div class="row" style="border: 1px solid #e2e2e7;background-color:#F9F9FB">
-    <div class="col-3">
-      <div style="text-align: right">
-        <div style="padding-top: 10px;white-space: nowrap;">
-          <h5>Priced Items</h5>
-            <span class="btn btn-link" (click)="onViewPricedItems()">
-              (View)</span>
-        </div>
+<div class="grey-border-bottom">
+  <div class="row line-item grey-border-bottom">
+    <div class="col-10">
+      <div class="line-item-title">
+        <span>Priced Items<span class="clickable-text view-button" (click)="onViewPricedItems()">(View)</span></span>
       </div>
     </div>
 
-    <div class="col-9">
-      <div style="padding-top: 10px; padding-right: 5px;text-align: right;">
-        <h5>Total Cost</h5>
+    <div class="col-2">
+      <div class="line-item-total">
+        <div>Total Cost</div>
         <p> {{(materialPricing | async)?.pricedItemsTotalCost | currency}}</p>
       </div>
     </div>
   </div>
-  <div class="row" style="border: 1px solid #e2e2e7;background-color:#F9F9FB">
-    <div class="col-3">
-      <div style="text-align: right">
-        <div style="padding-top: 10px;white-space: nowrap;">
-          <h5>Quoted Items</h5>
-            <span class="btn btn-link" (click)="onViewQuotedItems()">
-              (View) </span>
-        </div>
+
+  <div *ngIf="showQuotedItems" class="row line-item">
+    <div class="col-10">
+      <div class="line-item-title">
+        <span>Quoted Items  <span class="clickable-text view-button" (click)="onViewQuotedItems()">(View)</span></span>
       </div>
     </div>
 
-    <div class="col-9">
-      <div style="padding-top: 10px; padding-right: 5px;text-align: right;">
-        <h5>Total Cost</h5>
+    <div class="col-2">
+      <div class="line-item-total">
+        <div>Total Cost</div>
         <p> {{(materialPricing | async)?.quotedItemsTotalCost | currency}}</p>
       </div>
     </div>
   </div>
+  
 </div>

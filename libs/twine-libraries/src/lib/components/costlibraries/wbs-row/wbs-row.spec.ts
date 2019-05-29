@@ -64,7 +64,7 @@ describe(WbsRowComponent.name, () => {
     fixture.detectChanges();
   });
 
-  it("should have default UI items", () => {
+  xit("should have default UI items", () => {
     const helper = new TestHelper(fixture.debugElement);
     // Must have these
     helper.mustHaveIds([`wbsType${comp.wbsType.id}`]);

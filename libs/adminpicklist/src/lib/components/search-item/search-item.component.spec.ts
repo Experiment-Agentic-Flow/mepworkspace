@@ -1,15 +1,21 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SearchItemComponent } from './search-item.component';
-import { PersistConfigService, MeasurementSystem, ContextSetting } from '@hcworkspace/persist';
+import { PersistConfigService, MeasurementSystem, ContextSetting, FittingDataFilter, TicksheetService, SearchResultsViewModel } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { of } from 'rxjs';
 
 describe('SearchItemComponent', () => {
   let subject: SearchItemComponent;
   let fixture: ComponentFixture<SearchItemComponent>;
 
   beforeEach(async(() => {
+
+    const ticksheetStub = <any>{ 
+      searchBuildingData(body: FittingDataFilter) { return of()}
+    };
+
     TestBed.configureTestingModule({
       imports: [
         StoreModule.forRoot({}),
@@ -19,7 +25,8 @@ describe('SearchItemComponent', () => {
       declarations: [SearchItemComponent],
       providers: [
         Store,
-        { provide: PersistConfigService, useValue: {} }
+        { provide: PersistConfigService, useValue: {} },
+        { provide: TicksheetService, useFactory: () => ticksheetStub},
       ]
     })
       .compileComponents();
@@ -127,8 +134,8 @@ describe('SearchItemComponent', () => {
     expect(subject.cancelNewItem.emit).toHaveBeenCalled();
   });
 
-  xit('should set key on row prepared', () => {
-    const event = { 'rowType': 'data', 'key': 11, 
+  it('should set key on row prepared', () => {
+    const event = { 'rowType': 'dataa', 'key': 11, 
     'component': {
       getRowIndexByKey(val) { return val},
       getRowElement(val) { return []}
@@ -136,13 +143,34 @@ describe('SearchItemComponent', () => {
     'data': {'fittingEntryID': 'a', 'base64Image': '', 'textMatchScore': ''}  };
 
     subject.rowPreparedHandler(event);
-    // fixture.detectChanges();
+    fixture.detectChanges();
     expect(subject.currentKey).toBe(11);
   });
 
-  xit('should show results on search', () => {
+  it('should show results on search', () => {
+    const foo : SearchResultsViewModel = {
+      manufacturerName: '',
+      fittingUnitsName: '',
+      installType: '',
+      longDescription: '',
+      materialName: '',
+      fittingEntryID: 1,
+      fittingIDNumber: '',
+      productLine: '',
+      product: '',
+      base64Image: '',
+      textMatchScore: 1,
+      componentGroup: '',
+      subProductName: '',
+    };
+
+    const list : Array<SearchResultsViewModel> = new Array<SearchResultsViewModel>();
+    list.push(foo);
+
+    const tickStub = TestBed.get(TicksheetService);
+    spyOn(tickStub, 'searchBuildingData').and.returnValue( of(list));
     subject.onSearch();
     fixture.detectChanges();
-    expect(subject.showSearchResults).toBeTruthy();
+    expect(subject.showSearchResults).toBe(true);
   })
 });

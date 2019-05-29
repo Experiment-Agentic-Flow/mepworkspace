@@ -23,6 +23,6 @@
     window.__environment.summaryURI = "https://stg-services.trimbleplatform.ninja/summary";
     window.__environment.socketsURI = "wss://stg-services.trimbleplatform.ninja/sockets/ws";
     window.__environment.loggerURI = "";
-    window.__environment.version = window.__environment.version;
-    window.__environment.environment = window.__environment.environment;
+    window.__environment.version = window.__environment.Version;
+    window.__environment.environment = window.__environment.Environment;
 }(this));

@@ -2,14 +2,19 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 // TODO: Add common to paths
 import { LocalizationManager } from "../../common/localization/LocalizationManager"
-import { CostLibrariesFacade } from '@hcworkspace/twine-persist';
 
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
+import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
 import { CostVM } from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
 import { WbsVM } from "apps/twineui/src/app/viewModel/wbs";
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
+import { ItemDto } from 'apps/twineui/src/app/dto/item';
+import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
+import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
+import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
+import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -17,58 +22,100 @@ import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
   styleUrls: ['./cost-library.component.scss']
 })
 export class CostLibraryComponent implements OnInit, OnDestroy {
-  costLibraryId: string;
   private sub: any;
-  private sub1: any;
-  public library: LibraryDataVM;
+  library: LibraryDataVM;
 
   // Tuple of [text, value]
   // TODO: Move back to CostLibraryLogic?
   readonly breadcrumbItems: [string, string][] = [];
 
   // Or use CL svc client instead of facade
-  constructor(private route: ActivatedRoute, private costLibraryFacade: CostLibrariesFacade) {
-    this.library = this.createMockLibrary();
+  constructor(
+    private route: ActivatedRoute, 
+    private costLibraryService: CostLibraryService,
+    private costLibraryItemService: CostLibraryItemService,
+    private costCenterService: CostCenterService) {
+    this.library = new LibraryDataVM();
   }
 
   ngOnInit() {
-    // Call it in case before VCL does
-    if (this.costLibraryFacade.realService){
-      // TODO: How do I check if libs aren't loaded?
-      this.costLibraryFacade.loadAll();
-
-      this.sub1 = this.costLibraryFacade.selectedSpreadsheet$.subscribe(data => {
-        if (data){
-          console.log("Got SP", data);
-          this.library.name = data.name;
-          this.library.id = data.id;
-          // TODO: Others
-
-          this.setBreadcrumbs(this.library.name);
-        }
-      });
-    }
-    
     this.sub = this.route.params.subscribe(params => {
-      this.costLibraryId = params['costLibraryId'];
+      let costLibraryId = params['costLibraryId'];
 
-      if (this.costLibraryId != "12345" && this.costLibraryFacade.realService) {
-        // Load CL using twine-persist
-        this.costLibraryFacade.getLibraryForSpreadsheet(this.costLibraryId);
+      if (costLibraryId != "12345"){
+        this.costLibraryService.getLibraryForSpreadsheet(costLibraryId).subscribe(data => {
+          let dto = data as LibraryDataDto;
+          //console.log("SP recv", dto);
+          this.mapLibraryDtoToVM(dto);
+        });
+      } else {
+        this.library = this.createMockLibrary(costLibraryId);
       }
-      else {
-        this.library.id = this.costLibraryId;
-        this.library.name = "Sample Cost Library";
-        this.setBreadcrumbs(this.library.name);
-      }
+      this.setBreadcrumbs(this.library.name);
     });
   }
 
   ngOnDestroy() {
-    this.sub.unsubscribe();
-    if (this.sub1)
-      this.sub1.unsubscribe();
+    if (this.sub)
+      this.sub.unsubscribe();
   }
+
+  mapLibraryDtoToVM(dto: LibraryDataDto) {
+    // TODO: Reset library
+    let vm = this.library;
+
+    vm.id = dto.id;
+    vm.name = dto.name;
+    vm.notes = dto.notes;
+
+    if (dto.costCenters.length > 0){
+      this.library.costCenters = [];
+      dto.costCenters.forEach(cc => {
+        let ccvm = new CostCenterVM();
+        ccvm.id = cc.id;
+        ccvm.name = cc.name;
+        ccvm.libraryId = cc.libraryId;
+        this.library.costCenters.push(ccvm);
+
+        if (this.costCenterNames)
+          this.costCenterNames += ", ";
+        this.costCenterNames += cc.name;
+      });
+    } else {
+      this.library.costCenters = undefined;
+      this.costCenterNames = "";
+    }
+    
+    //TODO: get or map these
+    //vm.systemCostTypes = 
+    //vm.systemWbsTypes = 
+    //vm.systemWbses = 
+    //vm.wbsTypes = 
+
+    this.library.items = [];
+    dto.items.forEach(itemdto => {
+      let itemvm = new ItemVM();
+      this.mapItemDtoToVM(itemdto, itemvm);
+      this.library.items.push(itemvm);
+    });
+  }
+
+  mapItemDtoToVM(dto: ItemDto, vm: ItemVM) {
+    vm.code = dto.code;
+    vm.description = dto.description;
+    vm.formulaId = dto.formulaId;
+    vm.id = dto.id;
+    vm.isAssemblyHeader = dto.isAssemblyHeader;
+    vm.libraryId = dto.libraryId;
+    vm.note = dto.note;
+    vm.partNumber = dto.partNumber;
+    vm.priceCode = dto.priceCode;
+    vm.takeoffUnit = dto.takeoffUnit;
+
+    //TODO: map these also
+    //vm.costs
+    //vm.wbses
+}
 
   private setBreadcrumbs(libName: string) {
     this.breadcrumbItems.clear();
@@ -77,35 +124,97 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.breadcrumbItems.push([libName, ""]);
   }
 
-  // TODO: Call items component's
+  //this is a fix (hack) for angular virtual scroll not refreshing the items list after adding a new item to it
+  duplicateLibrary(old: LibraryDataVM): LibraryDataVM {
+    let lib = new LibraryDataVM();
+
+    //duplicate the library
+    for (const key in old) {
+      if (old.hasOwnProperty(key)) {
+        lib[key] = old[key];
+      }
+    }
+
+    //duplicate the items list
+    lib.items = [];
+    for (const key in old.items) {
+      if (old.items.hasOwnProperty(key)) {
+        lib.items[key] = old.items[key];
+      }
+    }
+  
+    return lib;
+  }
+
   private addItem()
   {
-    let item = new ItemVM();
-    item.id = "" + (this.library.items.length + 1);
+    let item = new ItemDto();
     item.description = `Test Item ${Math.random()}`;
-    item.takeoffUnit = "sqft";
-    this.library.items.push(item);
-    console.log("Added an item");
+    item.takeoffUnit = "each";
+    item.libraryId = this.library.id;
+
+    //this.costLibraryItemsFacade.createCostLibraryItem(item);
+    //console.log("created a new item " + item.id);
+
+    this.costLibraryItemService.createCostLibraryItem(item).subscribe(data => {
+      let dto = data as ItemDto;
+      let vm = new ItemVM();
+      this.mapItemDtoToVM(dto, vm);
+      this.library.items.push(vm);
+      this.library = this.duplicateLibrary(this.library);
+    });
   }
 
-  updateCostLibrary(){
-    // Pass values to construct JSON patch (which will exclude id)
-    let values: {[key: string]: any} = {};
-    values["id"] = this.library.id;
-    values["name"] = this.library.name;
-    // TODO: Other props if any, or use better way if found
-    this.costLibraryFacade.updateCostLibrary(values);
+  // Test only; remove when done
+  costCenterName: string;
+  costCenterNames = "";
+
+  addCostCenter()
+  {
+    // Just a simple check on UI side
+    if (this.library && this.library.costCenters && this.library.costCenters.any(cc => cc.name === this.costCenterName))
+    {
+      alert("This name is already in use by another cost center.");
+      return;
+    }
+
+    let costCenter = new CostCenterVM();
+    costCenter.name = this.costCenterName;
+    costCenter.libraryId = this.library.id;
+
+    if (this.library.id !== "12345"){
+      this.costCenterService.create(costCenter).subscribe(
+        data => {
+          if (this.costCenterNames)
+            this.costCenterNames += ", ";
+          this.costCenterNames += data.name;
+  
+          this.costCenterName = "";
+        },
+        error => console.log("Error adding cost center", error)
+      );
+    }
+    else{
+      if (this.costCenterNames)
+        this.costCenterNames += ", ";
+      this.costCenterNames += this.costCenterName;
+      
+      this.library.costCenters.push(costCenter);
+      this.costCenterName = "";
+    }
   }
 
-  private createMockLibrary () : LibraryDataVM
+  private createMockLibrary (libId: string) : LibraryDataVM
   {
     //TODO: get real library data
     var library = new LibraryDataVM;
+    library.id = libId;
     library.items = [];
     library.wbsTypes = [];
     library.systemWbsTypes = [];
     library.systemWbses = [];
     library.systemCostTypes = [];
+    library.costCenters = [];
     library.name = "Sample Cost Library";
 
     //cost types
