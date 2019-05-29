@@ -1,7 +1,7 @@
 import { TextInputLogicMode } from "./textinput/TextInputLogic";
 import { TextInputLogic } from "./textinput/TextInputLogic";
 import { DataType } from 'wijmo/wijmo';
-
+import { TextInputRules, TextInputRulesCharacterTest } from "../utils/textinputrules/textinputrules"
 //TODO: add autocomplete stuff back
 //import { NameSearchType, SearchProvider, SuggestionSelection } from "common/components/autoComplete/SearchProviders"
 
@@ -231,7 +231,7 @@ export class DataEntryInfo { // TODO: restore: implements ColumnInfo {
     visible: boolean;
     locked: boolean; // has the user locked out editing, even though the data type allows it
     dataEntryMode: DataEntryMode;
-    textInputRules: TextInputRules;
+    textInputRules?: TextInputRules;
 
     constructor(
         dataEntryMode: DataEntryMode,
@@ -260,17 +260,5 @@ export class DataEntryInfo { // TODO: restore: implements ColumnInfo {
     }
 }
 
-export enum TextInputRulesCharacterTest {
-    None = 0,
-    isAlphaNumericSpecials = 1,
-    isAlphaNumericSpecials1 = 2,
-    isAlphaNumericSpecials2 = 3,
-    isAlphaNumericSpecials3 = 4,
-}
-
-export class TextInputRules {
-    constructor(public minLength: number | undefined, public maxLength: number | undefined, public characterTest: TextInputRulesCharacterTest = TextInputRulesCharacterTest.None) {
-    }
-}
 
 
