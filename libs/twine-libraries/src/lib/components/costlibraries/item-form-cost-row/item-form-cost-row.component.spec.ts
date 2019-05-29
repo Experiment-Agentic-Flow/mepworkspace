@@ -10,15 +10,6 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { TwineCommonModule } from "../../../common/twine-common.module";
 import { FormsModule } from "@angular/forms";
 import { MatIconModule, MatIcon } from "@angular/material"
-import { DataEntryComponent } from "../../../common/DataEntryComponent";
-import { InputLabelComponent } from "../../../common/inputlabel/InputLabelComponent";
-import { TextInputComponent } from "../../../common/textinput/TextInputComponent";
-import { TextInputErrorComponent } from "../../../common/textinput/TextInputErrorComponent";
-import { ErrorMessagesComponent } from "../../../common/errormessages/ErrorMessagesComponent";
-import { ComboBoxComponent } from "../../../common/combobox/ComboBoxComponent";
-import { CheckBoxComboBoxComponent } from "../../../common/combobox/CheckboxComboBoxComponent";
-import { CustomCheckBoxComponent } from "../../../common/checkbox/CustomCheckBoxComponent";
-import { MockMatIconComponent } from "../../../../test/TestHelper";
 import { Store } from '@ngrx/store';
 
 import { ItemFormCostRowComponent } from './item-form-cost-row.component';
