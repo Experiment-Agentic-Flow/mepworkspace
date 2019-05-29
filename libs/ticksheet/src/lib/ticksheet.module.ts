@@ -12,7 +12,9 @@ import { FormsModule } from '@angular/forms';
 import { SearchItemComponent } from './components/search-item/search-item.component';
 import { JobItemComponent } from './components/job-item/job-item.component';
 import { NewSizeComponent } from './components/new-size/new-size.component';
-
+import { TakeoffinstructComponent } from './components/takeoffinstruct/takeoffinstruct.component';
+import { DrawingselectComponent } from './components/drawingselect/drawingselect.component';
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
 export const ticksheetRoutes: Route[] = [
   {path: '', component: TicksheetComponent, canActivate: [AuthguardService]}
 ];
@@ -33,8 +35,9 @@ export const ticksheetRoutes: Route[] = [
     DxButtonModule,
     DxResizableModule,
     NgSelectModule,
+    UtilsCommonModule
   ],
-  declarations: [TakeoffTicksheetComponent, TicksheetTotalsComponent, TicksheetComponent, SearchItemComponent, JobItemComponent, NewSizeComponent],
+  declarations: [TakeoffTicksheetComponent, TicksheetTotalsComponent, TicksheetComponent, SearchItemComponent, JobItemComponent, NewSizeComponent, TakeoffinstructComponent, DrawingselectComponent],
   exports: [TakeoffTicksheetComponent, TicksheetTotalsComponent],
 })
 

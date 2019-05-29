@@ -7,7 +7,7 @@ import {
 } from './picklists.actions';
 import { picklistsQuery } from './picklists.selectors';
 import { } from './picklists.actions';
-import { CreateJobItemModel } from '@hcworkspace/persist';
+import { CreateJobItemModel } from '../../ticksheet/models/newitem-model'
 import { CustomSizeData } from '../../item/models/picklist.model';
 
 @Injectable()
