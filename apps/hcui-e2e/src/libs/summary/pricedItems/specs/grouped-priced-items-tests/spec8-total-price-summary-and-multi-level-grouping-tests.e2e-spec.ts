@@ -103,7 +103,7 @@ describe('Priced Items - Multi level grouping and total price summary Tests', ()
 
         await loginIfUserIsNotAlreadyLoggedIn();
         await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickDropDownChevron();
+        await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
         await groupingDropDownList.groupByColumn(PricedItemsGridColumns.Drawing);
         await groupingDropDownList.groupByColumn(PricedItemsGridColumns.System);
