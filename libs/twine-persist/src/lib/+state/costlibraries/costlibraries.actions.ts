@@ -1,6 +1,6 @@
 import { Action } from '@ngrx/store';
 import { CostLibrary, LibraryForSpreadsheet } from './costlibraries.reducer';
-import { CostLibraryCreateDto } from '@hcworkspace/twine-persist';
+import { JsonPatch } from '../../CrudService';
 
 export enum CostLibrariesActionTypes {
   LoadCostLibraries = '[Costlibraries] Load Costlibraries',
@@ -86,7 +86,7 @@ export class CostLibraryDeleteError implements Action {
 
 export class UpdateCostLibrary implements Action {
   readonly type = CostLibrariesActionTypes.UpdateCostLibrary;
-  constructor(public payload: {[key: string]: any}) {}
+  constructor(public id: string, public patch: JsonPatch) {}
 }
 
 export class CostLibraryUpdateError implements Action {

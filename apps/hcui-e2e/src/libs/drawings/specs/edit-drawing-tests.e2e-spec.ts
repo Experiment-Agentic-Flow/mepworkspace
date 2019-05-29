@@ -4,7 +4,6 @@ import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { uploadFilesOneByOne } from '../utils/upload-helper.util';
 import { navigateToDrawingsPageFromTakeoffPage } from '../../takeoff/utils/navigation-from-takeoff-page-helper.util';
-import { DeleteDrawingPopUpPage } from '../pages/delete-drawing-pop-up.page';
 import { PreviewImagePopUpPage } from '../pages/preview-image-pop-up.page';
 import { browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
 import { generateUniqueName } from '../../common/utils/name-helper.util';

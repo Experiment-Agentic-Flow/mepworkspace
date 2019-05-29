@@ -1,66 +1,31 @@
-:host {
+:host {    
+    position: absolute; 
     top: 0;
     height: 100%;
     pointer-events: none;
 }
 
-:host.side-panel-float-left {
-    position: absolute;
-    left: 0;
-}
-
-:host.side-panel-float-right {
-    position: absolute; 
-    right: 0;
-}
-
-    :host .side-panel-show {
-        pointer-events: initial;
-    }
-
 #panel {
     height: 100%;
-    background-color: #FFF;
-    width: 0;
-    padding: 1.5em;
-    opacity: 0;
-    transition: all 0.75s ease;
+    background-color: transparent;    
+    overflow: hidden;      
+    transition: width 200ms ease-out;  
 }
 
 #panel.side-panel-show {
-    opacity: 1;
-    width: 360px;
+    box-shadow: 0 1px 1px 0 rgba(54,53,69,0.26), 0 1px 1px 0 rgba(54,53,69,0.16);
+    transition: width 250ms ease-in;
 }
 
-#panel.side-panel-narrow.side-panel-show {
-    width: 280px;
+#content {
+    position: relative;
+    height: 100%;
+    background: #FFF;
+    padding: 1.5em;
+    pointer-events: all;
 }
 
-#panel.side-panel-wide.side-panel-show {
-    width: 440px;
-}
-
-.side-panel-border {
-    border-style: solid;
-    border-color: #E2E2E7;
-    border-width: 0;
-}
-
-:host.side-panel-float-right .side-panel-border {
-    border-left-width: 1px;
-}
-
-:host.side-panel-float-left .side-panel-border {
-    border-right-width: 1px;
-}
-
-/*
-    Should there be border defs for non-floating panels?
-    Probably need to wait for UX input since there are no
-    non-floating panels yet.
-*/
-
-.side-panel-close {
+.side-panel-close-icon {
     font-size: 36px;
     height: 36px;
     width: 36px;

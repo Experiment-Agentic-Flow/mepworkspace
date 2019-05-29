@@ -14,3 +14,13 @@ export class CostVM {
     costType: CostTypeVM;
     costCenter: CostCenterVM;
 }
+
+export enum AdjustmentMethod {
+    none = 0,
+    multiply = 1,
+    markupPercent = 2,
+    markupAmount = 3,
+    discountPercent = 4,
+    discountAmount = 5,
+    marginPercent = 6
+}

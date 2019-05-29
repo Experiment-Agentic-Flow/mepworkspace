@@ -30,7 +30,7 @@ export class GroupingDropDownList {
         await browserWaitUntilInvisibilityOf(this.allGrouptemsInTheList.last(), 5000);
     }
 
-    async verifyGroupByColumnNamesInGroupPickerList(): promise.Promise<string[]> {
+    async getGroupByColumnNamesInGroupPickerList(): promise.Promise<string[]> {
         const groupByColumns = [];
 
         const noOfGroupItemssInGroupPicker = await this.allGrouptemsInTheList.count();

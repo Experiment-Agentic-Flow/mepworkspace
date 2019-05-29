@@ -5,12 +5,13 @@ import { PricedItemsComponent } from "./priced-items.component";
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { ApplyDiscountComponent } from "../apply-discount/apply-discount.component";
 import { Directive, Input, Pipe, PipeTransform, Component } from "@angular/core";
-import { hot, getTestScheduler, cold } from "jasmine-marbles";
 import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
+import { PricedItem } from "../../models/priced-item.model";
+import { By } from "@angular/platform-browser";
 import { LocaleService } from "@hcworkspace/share";
 import { PricedItemsOrderService } from "../../services/priced-items-order.service";
 import { RolledUpItemViewModel } from "./rolledup-item.view-model";
-import { By } from "@angular/platform-browser";
+
 
 @Directive({
   // tslint:disable-next-line:directive-selector
@@ -484,7 +485,7 @@ describe('Priced items component', () => {
 
     });
 
-    it('should NOT update the sort if  the item type column sort is already present as the last item', () => {
+    it('should NOT update the sort if the item type column sort is already present as the last item', () => {
       const fixture = TestBed.createComponent(PricedItemsComponent);
       const subject: PricedItemsComponent = fixture.componentInstance;
       subject.dataSourceSort$ = new BehaviorSubject([]);
@@ -743,7 +744,7 @@ describe('Priced items component', () => {
       expect(emits).toEqual([false]);
     });
 
-    it('should return undefined when only some of the rows in the group have been selected', (done) => {
+    it('should return undefined when only some of the rows in the group have been selected', () => {
       // Arrange
       const summaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.selectedPricedItemIds$ = of(['1']);
@@ -938,11 +939,11 @@ describe('Priced items component', () => {
     it('should be an observable of the total labour hours for all priced items.', () => {
       const summaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.pricedItems$ = of([
-        { laborHours: 1, laborFactor: 1, quantity: 1 },
-        { laborHours: 4, laborFactor: 2, quantity: 3 },
-        { laborHours: 6, laborFactor: 0.5, quantity: 1 },
-        { laborHours: 13, laborFactor: 1, quantity: 5 },
-      ]
+          { laborHours: 1, laborFactor: 1, quantity: 1 },
+          { laborHours: 4, laborFactor: 2, quantity: 3 },
+          { laborHours: 6, laborFactor: 0.5, quantity: 1 },
+          { laborHours: 13, laborFactor: 1, quantity: 5 },
+        ]
       );
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
@@ -974,24 +975,20 @@ describe('Priced items component', () => {
     });
   });
 
-  describe('allowEditing$', () => {
-    it('should return true if the grid is not grouped', () => {
-      const subject = TestBed.get(PricedItemsComponent);
-      subject.pickedGroups$ = of([]);
-      const ofTrue = cold('(a|)', { a: true });
-      expect(subject.allowEditing$).toBeObservable(ofTrue);
-
-    });
-
-    it('should return false if the grid is grouped', () => {
-      const subject = TestBed.get(PricedItemsComponent);
-      subject.pickedGroups$ = of(['system']);
-      const ofFalse = cold('(a|)', { a: false });
-      expect(subject.allowEditing$).toBeObservable(ofFalse);
-    });
-  });
-
   describe('dataSource$', () => {
+    it('should have defined the datasource key as the id of the model', async () => {
+      
+      const summaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.pricedItems$ = of([]);
+
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.ngOnInit();
+  
+      const emits = [];
+      subject.dataSource$.subscribe(v => emits.push(v));
+
+      expect(emits.map(d => d.key())).toEqual(['id']);
+    });
 
     it('should have defined the datasource key as the id of the model', async () => {
 
@@ -1018,12 +1015,12 @@ describe('Priced items component', () => {
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
       subject.ngOnInit();
-
+  
       const emits = [];
       subject.dataSource$.subscribe(v => emits.push(v));
 
-      expect(emits.map(d => d._store._array[0].id)).toEqual(['1,2']);
-      expect(emits.map(d => d._store._array[1].id)).toEqual(['3']);
+      expect(emits.map(d =>  d._store._array[0].id)).toEqual(['1,2']);
+      expect(emits.map(d =>  d._store._array[1].id)).toEqual(['3']);
     });
 
     it('should be an observable returning a data source with the current filter.', async () => {
@@ -1038,122 +1035,6 @@ describe('Priced items component', () => {
       subject.dataSource$.subscribe(v => emits.push(v));
 
       expect(emits.map(datasource => datasource.filter())).toEqual([['a', '=', 'b']]);
-    });
-  });
-
-  describe('groupPickerSelectionChanged', () => {
-    it('should set set selected=true for groups which are selected', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      subject.groupPickerOptions = [{ name: 'Drawing', dataField: 'drawingName', selected: false }, { name: 'System', dataField: 'system', selected: false }];
-      subject.groupPickerOptions$ = new BehaviorSubject<any[]>([]);
-      const nextSpy = spyOn(subject.groupPickerOptions$, 'next').and.callThrough();
-      subject.dataGrid = <any>{ instance: { columnOption() { } } }
-
-      const args = {
-        addedItems: [
-          { name: 'System', dataField: 'system' },
-        ],
-        removedItems: []
-      };
-      subject.groupPickerSelectionChanged(args);
-      expect(subject.groupPickerOptions.find(item => item.dataField === 'system').selected).toBe(true);
-      expect(nextSpy).toHaveBeenCalledWith(subject.groupPickerOptions);
-
-    });
-
-    it('should group the selected columns with an index based on the number of current groupings', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      subject.groupPickerOptions = [{ name: 'Drawing', dataField: 'drawingName', selected: false }, { name: 'System', dataField: 'system', selected: false }];
-      subject.groupPickerOptions$ = new BehaviorSubject<any[]>([]);
-
-
-      subject.dataGrid = <any>{ instance: { columnOption() { } } }
-      subject.groupRowState['already-grouped-row'] = <any>{};
-
-      const groupSpy = spyOn(subject.dataGrid.instance, 'columnOption').and.callThrough();
-
-      const args = {
-        addedItems: [{ name: 'System', dataField: 'system' }],
-        removedItems: []
-      };
-      subject.groupPickerSelectionChanged(args)
-      expect(groupSpy).toHaveBeenCalledWith('system', 'groupIndex', 1);
-    });
-
-    it('should set set selected=false for groups which are deselected', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      subject.dataGrid = <any>{ instance: { columnOption() { } } };
-      subject.groupPickerOptions = [{ name: 'Drawing', dataField: 'drawingName', selected: false }, { name: 'System', dataField: 'system', selected: true }];
-      subject.groupPickerOptions$ = new BehaviorSubject<any[]>([]);
-
-      const args = {
-        addedItems: [],
-        removedItems: [
-          { name: 'System', dataField: 'system' }
-        ]
-      };
-      subject.groupPickerSelectionChanged(args);
-      expect(subject.groupPickerOptions.find(item => item.dataField === 'system').selected).toBe(false);
-
-    });
-
-    it('should ungroup a column when it has been de-selected', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      subject.dataGrid = <any>{ instance: { columnOption() { } } };
-      subject.groupPickerOptions = [{ name: 'Drawing', dataField: 'drawingName', selected: false }, { name: 'System', dataField: 'system', selected: false }];
-      subject.groupPickerOptions$ = new BehaviorSubject<any[]>([]);
-      const nextSpy = spyOn(subject.groupPickerOptions$, 'next').and.callThrough();
-
-      const groupSpy = spyOn(subject.dataGrid.instance, 'columnOption').and.callThrough();
-
-      const args = {
-        addedItems: [],
-        removedItems: [{ name: 'System', dataField: 'system' }]
-      };
-      subject.groupPickerSelectionChanged(args)
-      expect(groupSpy).toHaveBeenCalledWith('system', 'groupIndex', -1);
-      expect(nextSpy).toHaveBeenCalledWith(subject.groupPickerOptions);
-    });
-  });
-
-  describe('groupPickerOptions$', () => {
-    it('should return the array of group picker options', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      subject.ngOnInit();
-      console.table(subject.groupPickerOptions);
-      const result = hot('a', { a: subject.groupPickerOptions });
-      expect(subject.groupPickerOptions$).toBeObservable(result);
-
-    });
-  });
-  describe('pickedGroups$', () => {
-    it('should return the items from the group picker options which are selected', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      subject.ngOnInit();
-      const options = [{ name: 'Drawing', dataField: 'drawingName', selected: false }, { name: 'System', dataField: 'system', selected: true }];
-      subject.groupPickerOptions$.next(<any>options);
-      const result = hot('a', { a: ['system'] });
-      expect(subject.pickedGroups$).toBeObservable(result);
-    });
-  });
-
-  describe('isEditableClass$', () => {
-    it('should return the editable-cell css class if the grid is not grouped', () => {
-
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      subject.ngOnInit();
-      const result = hot('a', { a: 'editable-cell' });
-      expect(subject.isEditableClass$).toBeObservable(result);
-    });
-
-    it('should return empty string css class if the grid is grouped', () => {
-
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      subject.ngOnInit();
-      const options = [{ name: 'Drawing', dataField: 'drawingName', selected: false }, { name: 'System', dataField: 'system', selected: true }];
-      subject.groupPickerOptions$.next(<any>options);
-      const result = hot('a', { a: '' });
-      expect(subject.isEditableClass$).toBeObservable(result);
     });
   });
 
@@ -1245,14 +1126,14 @@ describe('Priced items component', () => {
       warningBox.nativeElement.dispatchEvent(new Event('showItemsClicked'));
 
       expect(filterSpy).toHaveBeenCalledWith([
-        ['!', ['netPrice', '>', 0]],
+        ['!', [ 'netPrice', '>', 0]],
         'or',
-        ['!', ['laborHours', '>', 0]]
+        ['!', [ 'laborHours', '>', 0]]
       ]);
       expect(fixture.componentInstance.currentFilter).toEqual([
-        ['!', ['netPrice', '>', 0]],
+        ['!', [ 'netPrice', '>', 0]],
         'or',
-        ['!', ['laborHours', '>', 0]]
+        ['!', [ 'laborHours', '>', 0]]
       ]);
     });
 

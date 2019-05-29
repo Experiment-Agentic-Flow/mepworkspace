@@ -23,10 +23,7 @@ describe('Closeout Reducer', () => {
       laborCostTotal: null,
       directStarted: false,
       indirectStarted: false,
-      breakdownStarted: false,
-      factoredHours: null,
-      totalCost: null
-
+      breakdownStarted: false
       });
   });
 

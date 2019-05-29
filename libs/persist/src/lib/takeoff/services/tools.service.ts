@@ -37,7 +37,7 @@ export class ToolsService {
     return command;
   }
 
-  buildSimpleCommand(commandName: COMMAND, commandArgs, options = {displayName: "command: " + commandName, cssIcon: 'far fa-meh', executeImmediately: false}) {
+  buildSimpleCommand(commandName: COMMAND, commandArgs, options = {displayName: "command: " + commandName, cssIcon: 'far fa-meh', executeImmediately: false, blocking: false}) {
     const command: CanvasCommand = {
       id: this.newGuid(), // simple commands need an id too
       type: TOOL_TYPE.simple,
@@ -47,6 +47,7 @@ export class ToolsService {
       name: options.displayName,
       cssIcon: options.cssIcon,
       executeImmediately: options.executeImmediately,
+      blocking: options.blocking,
       enabled: true
     };
     return command;
@@ -65,7 +66,8 @@ export class ToolsService {
     const toolArgs = this.createTakeoffArgs(data, styleArgs);
     const command = this.buildSimpleCommand(
       COMMAND.changeTool,
-      toolArgs
+      toolArgs,
+      {displayName: "command: add takeoff", cssIcon: 'far fa-meh', executeImmediately: false, blocking: true}
     );
     command.instructions = HELP_MESSAGE.addTakeoffText
     return command;
@@ -251,27 +253,27 @@ private handleError<T> (operation = 'operation', result?: T) {
       //   order: 9,
       //   takeoff: true
       // },
-      {
-        // Length Annotation Tool
-        id: '9',
-        type: TOOL_TYPE.annotation,
-        command: COMMAND.drawAnnotation,
-        category: TOOL_CATEGORY.annotations,
-        name: 'Length',
-        tool: {
-          name: 'connectedLine',
-          isAddition: false,
-          groupId: '',
-          hoverCursor: 'default'
-        },
-        cssIcon: 'fas fa-share-alt',
-        svgIcon: null,
-        enabled: true,
-        active: false,
-        hotkey: KEY_BINDING_ACTION.length,
-        order: 10,
-        takeoff: true
-      },
+      // {
+      //   // Length Annotation Tool
+      //   id: '9',
+      //   type: TOOL_TYPE.annotation,
+      //   command: COMMAND.drawAnnotation,
+      //   category: TOOL_CATEGORY.annotations,
+      //   name: 'Length',
+      //   tool: {
+      //     name: 'connectedLine',
+      //     isAddition: false,
+      //     groupId: '',
+      //     hoverCursor: 'default'
+      //   },
+      //   cssIcon: 'fas fa-share-alt',
+      //   svgIcon: null,
+      //   enabled: true,
+      //   active: false,
+      //   hotkey: KEY_BINDING_ACTION.length,
+      //   order: 10,
+      //   takeoff: true
+      // },
       // {
       //   // Polygon Annotation Tool
       //   id: '10',
@@ -362,21 +364,21 @@ private handleError<T> (operation = 'operation', result?: T) {
         hotkey: null,
         order: 18
       },
-      {
-        // Dimension Annotation Tool
-        id: '16',
-        type: TOOL_TYPE.annotation,
-        command: COMMAND.drawAnnotation,
-        category: TOOL_CATEGORY.annotations,
-        name: 'Dimension',
-        tool: { name: 'dimensionLine' },
-        cssIcon: 'fas fa-ruler-combined',
-        svgIcon: null, // '/img/icon-dimensions.svg',
-        enabled: true,
-        active: false,
-        hotkey: null,
-        order: 19
-      },
+      // {
+      //   // Dimension Annotation Tool
+      //   id: '16',
+      //   type: TOOL_TYPE.annotation,
+      //   command: COMMAND.drawAnnotation,
+      //   category: TOOL_CATEGORY.annotations,
+      //   name: 'Dimension',
+      //   tool: { name: 'dimensionLine' },
+      //   cssIcon: 'fas fa-ruler-combined',
+      //   svgIcon: null, // '/img/icon-dimensions.svg',
+      //   enabled: true,
+      //   active: false,
+      //   hotkey: null,
+      //   order: 19
+      // },
       // {
       //   id:'99',
       //   type: TOOL_TYPE.simple,
@@ -493,24 +495,24 @@ private handleError<T> (operation = 'operation', result?: T) {
     ];
     // if this is a 'pro' license, add Auto Count
 
-    if (licenseType === 'pro') {
+    // if (licenseType === 'pro') {
 
-      tools.push({
-        // Auto Count Annotation Tool
-        id: '22',
-        type: TOOL_TYPE.annotation,
-        command: COMMAND.drawAnnotation,
-        category: TOOL_CATEGORY.annotations,
-        name: 'Auto Count',
-        tool: { name: 'autocount' },
-        cssIcon: 'fas fa-search',
-        svgIcon: null,
-        enabled: true,
-        active: false,
-        hotkey: KEY_BINDING_ACTION.search,
-        order: 11
-      });
-    }
+    //   tools.push({
+    //     // Auto Count Annotation Tool
+    //     id: '22',
+    //     type: TOOL_TYPE.annotation,
+    //     command: COMMAND.drawAnnotation,
+    //     category: TOOL_CATEGORY.annotations,
+    //     name: 'Auto Count',
+    //     tool: { name: 'autocount' },
+    //     cssIcon: 'fas fa-search',
+    //     svgIcon: null,
+    //     enabled: true,
+    //     active: false,
+    //     hotkey: KEY_BINDING_ACTION.search,
+    //     order: 11
+    //   });
+    // }
 
     if (detached) {
       // need to remove takeoff Tools that require a signalR connection
