@@ -6,7 +6,7 @@ import ArrayStore from 'devextreme/data/array_store';
 import { calculateTotalLabor, calculateTotalPrice } from "../../models/priced-item.view-model";
 import { PricedItem } from "../../models/priced-item.model";
 import { map, distinctUntilChanged, take } from "rxjs/operators";
-import { Observable, combineLatest, BehaviorSubject, of} from "rxjs";
+import { Observable, combineLatest, BehaviorSubject, of } from "rxjs";
 import { PricedItemsOrderService, ItemTypeOrder } from "../../services/priced-items-order.service";
 import { LocaleService } from "@hcworkspace/share";
 import { RolledUpItemViewModel } from "./rolledup-item.view-model";
@@ -19,14 +19,11 @@ interface GroupRowInfo {
 }
 
 type PricedItemField = keyof PricedItem;
-
 interface GroupPickerInfo {
   name: string,
   dataField: PricedItemField,
   selected: boolean
 }
-
-
 
 @Component({
   selector: 'mep-priced-items',
@@ -34,20 +31,20 @@ interface GroupPickerInfo {
   styleUrls: ['priced-items.component.scss']
 })
 export class PricedItemsComponent implements OnInit {
- 
+
   @ViewChild('pricedItemsGrid') dataGrid: DxDataGridComponent;
   public groupRowState: { [groupRowKey: string]: GroupRowInfo } = {};
   public groupPickerOptions: GroupPickerInfo[] = []
-  
+
   public totalLaborHours$: Observable<number>;
   public totalMaterialCost$: Observable<number>;
   public dataSource$: Observable<DataSource>;
   public groupPickerOptions$: BehaviorSubject<GroupPickerInfo[]>;
   public pickedGroups$: Observable<(keyof PricedItem)[]>;
-  
+
   public currentFilter = { key: 'auto', name: 'Immediately' };
   private readonly keyFieldName = 'id';
-  
+
   private pricedItemTypeOrder: ItemTypeOrder[];
   public dataSourceSort$: BehaviorSubject<any[]>;
 
@@ -56,11 +53,11 @@ export class PricedItemsComponent implements OnInit {
   get selectedPricedItems$() {
     return this.summaryFacade.selectedPricedItemIds$.pipe(distinctUntilChanged());
   }
- 
+
   constructor(private summaryFacade: SummaryFacade, private localeService: LocaleService, private itemOrderService: PricedItemsOrderService) { }
 
   ngOnInit() {
-    
+
     this.pricedItemTypeOrder = this.itemOrderService.getItemTypeOrder();
 
     this.totalLaborHours$ = this.summaryFacade.pricedItems$.pipe(
@@ -79,11 +76,14 @@ export class PricedItemsComponent implements OnInit {
       { name: 'Manufacturer', dataField: 'manufacturer', selected: false }
     ]
 
-    this.groupPickerOptions$ = new BehaviorSubject([]);
-    this.groupPickerOptions$.next(this.groupPickerOptions);
+    this.groupPickerOptions$ = new BehaviorSubject(this.groupPickerOptions);
     this.dataSourceSort$ = new BehaviorSubject([]);
-    this.pickedGroups$ = this.groupPickerOptions$.pipe(map(items => items.filter(item => item.selected === true)), map(items=>items.map(item=>item.dataField)));
-    
+    this.pickedGroups$ = this.groupPickerOptions$.pipe(
+      map(items => items.filter(item => item.selected === true)), 
+      map(items => items.map(item => item.dataField)),
+      map(items => items ? items : [])
+    );
+
     this.dataSource$ = combineLatest(this.summaryFacade.pricedItems$, this.pickedGroups$, this.dataSourceSort$).pipe(
       map(([items, groups, sort]) => {
         const rolledUpItems = this.itemRollUp(items, 'fittingId', 'size', ...groups);
@@ -100,7 +100,6 @@ export class PricedItemsComponent implements OnInit {
     );
   }
 
-  
   dataSourceUpdating(update, rolledItem: RolledUpItemViewModel) {
     const updatePropertyName = Object.keys(update)[0];
     const updateValue = Object.values<number>(update)[0];
@@ -123,7 +122,6 @@ export class PricedItemsComponent implements OnInit {
         }
     }
   }
-
 
   onExporting(e) {
     e.component.beginUpdate();
@@ -152,11 +150,11 @@ export class PricedItemsComponent implements OnInit {
         e.component.expandRow(groupInfo.key)
       }
     }
-    const currentSort: Array<any> = this.dataGrid.instance.getDataSource().sort();   
-    
+    const currentSort: Array<any> = this.dataGrid.instance.getDataSource().sort();
+
     const sortFunctionIndex = currentSort.findIndex(sortItem => typeof sortItem.selector === 'function');
-    if (sortFunctionIndex === currentSort.length - 1 && currentSort.length>0 ) return;
-    
+    if (sortFunctionIndex === currentSort.length - 1 && currentSort.length > 0) return;
+
     if (sortFunctionIndex !== -1) {
       currentSort.splice(sortFunctionIndex, 1);
     }
@@ -329,11 +327,7 @@ export class PricedItemsComponent implements OnInit {
   }
 
   get allowEditing$(): Observable<boolean> {
-    if (!this.pickedGroups$) {
-      return of(true);
-    }
-    return this.pickedGroups$.pipe(map(groups => groups===undefined?true:groups.length === 0));
-  
+    return this.pickedGroups$.pipe(map(groups => groups.length === 0));
   }
 
   get isEditableClass$(): Observable<string> {
