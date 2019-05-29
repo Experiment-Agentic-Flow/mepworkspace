@@ -3,23 +3,23 @@ import { browserWaitUntilUrlIs, browserWaitUntilVisibilityOf } from '../../commo
 
 
 export class TakeoffPage {
-    dropDownChevron = browser.element(by.css('[data-test="drop-down-arrow"]'));
+    openMenuButton = browser.element(by.id('verticalMenuOpen'));
     drawingsDropDownLink = browser.element(by.css('[data-test="drawings-link"]'));
     systemsDropDownLink = browser.element(by.css('[data-test="systems-link"]'));
     takeoffDropDownLink = browser.element(by.css('[data-test="takeoff-link"]'));
     ticksheetDropDownLink = browser.element(by.css('[data-test="ticksheet-link"]'));
     summaryDropDownLink = browser.element(by.css('[data-test="summary-link"]'));
     
-    isDropDownChevronDisplayed() : any {
-        this.dropDownChevron.isDisplayed().then(()=>{
+    isMenuButtonDisplayed() : any {
+        this.openMenuButton.isDisplayed().then(()=>{
             return true;
         },()=>{
             return false
         })
     }
 
-    async clickDropDownChevron() {
-        await this.dropDownChevron.click();
+    async clickMenuButton() {
+        await this.openMenuButton.click();
         await browserWaitUntilVisibilityOf(this.drawingsDropDownLink,2000);
     }
 
