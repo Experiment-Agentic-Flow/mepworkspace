@@ -212,7 +212,7 @@ export class CreateComponent implements OnInit {
   }
 
   createCostLibrary() {
-    let cl: CostLibraryCreateDto = { id: '1', name: this.name.value, enablePricing: this.enableOrDisableButtons };
+    let cl: CostLibraryCreateDto = { id: '1', name: this.name.value, enablePricing: this.enableOrDisableButtons, status: false};
     cl.id = null;
 
     // Gee, it's an Observable
