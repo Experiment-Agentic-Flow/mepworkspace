@@ -7,7 +7,7 @@ import { calculateTotalLabor, calculateTotalPrice, PricedItemViewModel } from ".
 import { PricedItem } from "../../models/priced-item.model";
 import { UpdatablePropertyNames } from "../../+state/summary.reducer";
 import { map, distinctUntilChanged, take, skip } from "rxjs/operators";
-import { Observable, combineLatest, BehaviorSubject, Subscription} from "rxjs";
+import { Observable, combineLatest, BehaviorSubject, Subscription } from "rxjs";
 import { PricedItemsOrderService, ItemTypeOrder } from "../../services/priced-items-order.service";
 import { LocaleService } from "@hcworkspace/share";
 import { RolledUpItemViewModel } from "./rolledup-item.view-model";
@@ -25,8 +25,8 @@ declare interface GroupRowInfo {
   styleUrls: ['priced-items.component.scss']
 })
 export class PricedItemsComponent implements OnInit, OnDestroy {
- 
-  
+
+
   public groupRowState: { [groupRowKey: string]: GroupRowInfo } = {};
   public groupPickerOptions = []
   public selectedGroupPickerKeys = [];
@@ -47,13 +47,13 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
   get selectedPricedItems$() {
     return this.summaryFacade.selectedPricedItemIds$.pipe(distinctUntilChanged());
   }
-  
-  constructor(private summaryFacade: SummaryFacade, private localeService: LocaleService, private itemOrderService: PricedItemsOrderService) { 
-   
+
+  constructor(private summaryFacade: SummaryFacade, private localeService: LocaleService, private itemOrderService: PricedItemsOrderService) {
+
   }
 
   ngOnInit() {
-    
+
     this.pricedItemTypeOrder = this.itemOrderService.getItemTypeOrder();
 
     this.totalLaborHours$ = this.summaryFacade.pricedItems$.pipe(
@@ -67,15 +67,16 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
     this.dataSourceSort$ = new BehaviorSubject([]);
     this.dataSource$ = combineLatest(
       this.summaryFacade.pricedItems$.pipe(map(items => this.itemRollUp(items, 'fittingId', 'size'))),
-      this.dataSourceSort$).pipe(
-      map(([items, sort]) => new DataSource({
-        store: new ArrayStore({
-          data: items,
-          key: this.keyFieldName,
-          onUpdating: (key, update) => this.dataSourceUpdating(update, items.find(x => x.id === key))
-        }),
-        sort: sort
-      })));
+      this.dataSourceSort$)
+    .pipe(
+        map(([items, sort]) => new DataSource({
+          store: new ArrayStore({
+            data: items,
+            key: this.keyFieldName,
+            onUpdating: (key, update) => this.dataSourceUpdating(update, items.find(x => x.id === key))
+          }),
+          sort: sort
+        })));
 
     this.summarySubscription = this.summaryFacade.summary$.pipe(
       skip(1)
@@ -147,11 +148,11 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
         e.component.expandRow(groupInfo.key)
       }
     }
-    const currentSort: Array<any> = this.dataGrid.instance.getDataSource().sort();   
-    
+    const currentSort: Array<any> = this.dataGrid.instance.getDataSource().sort();
+
     const sortFunctionIndex = currentSort.findIndex(sortItem => typeof sortItem.selector === 'function');
-    if (sortFunctionIndex === currentSort.length - 1 && currentSort.length>0 ) return;
-    
+    if (sortFunctionIndex === currentSort.length - 1 && currentSort.length > 0) return;
+
     if (sortFunctionIndex !== -1) {
       currentSort.splice(sortFunctionIndex, 1);
     }
