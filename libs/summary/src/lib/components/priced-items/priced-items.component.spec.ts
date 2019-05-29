@@ -10,7 +10,9 @@ import { Directive, Input, Pipe, PipeTransform, Component } from "@angular/core"
 import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
 import { PricedItem } from "../../models/priced-item.model";
 import ArrayStore from 'devextreme/data/array_store';
-import { ShareModule, LocaleService } from "@hcworkspace/share";
+import { LocaleService } from "@hcworkspace/share";
+import { RolledUpItemViewModel } from "./rolledup-item.view-model";
+import { TestScheduler } from "rxjs/testing";
 
 
 @Directive({
@@ -25,6 +27,7 @@ class RouterLinkTestDoubleDirective {
 class LocaleFormatterPipeStub implements PipeTransform {
   transform(value: string, ...args: any[]) { }
 }
+
 
 @Component({ selector: 'mep-missing-information-warning-box', template: '' })
 class WarningBoxTestDoubleComponent {}
@@ -44,7 +47,7 @@ describe('Priced items component', () => {
       updateSelectedPricedItems(ids) { }
     };
 
-    const localeFacade = <any> {
+    const localeFacade = <any>{
       getCountryCode() { return 'en-US'; }
     }
 
@@ -73,38 +76,46 @@ describe('Priced items component', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should call the facade to update the discount multiplier when the value is changed in the grid', () => {
+  it('should apply the modified discount multiplier to all items that have been rolled up when the discount multiplier is changed', () => {
 
     const summaryFacade = TestBed.get(SummaryFacade);
     const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemDiscountMultiplier').and.callThrough();
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    const model = new RolledUpItemViewModel();
+    model.addItem(<any>{ id: 1});
+    model.addItem(<any>{ id: 2});
 
     const update = { discountMultiplier: 0.75 };
-    subject.dataSourceUpdating('id', update);
-    expect(summaryFacadeSpy).toHaveBeenCalledWith('id', 0.75);
-
+    subject.dataSourceUpdating(update, model);
+    
+    expect(summaryFacadeSpy).toHaveBeenCalledWith([1,2], 0.75);
   })
 
-  it('should call the facade to update the net price when the value is changed in the grid', () => {
+  it('should apply the modified net price to all items that have been rolled up when the net price is changed', () => {
 
     const summaryFacade = TestBed.get(SummaryFacade);
     const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemNetPrice').and.callThrough();
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    const model = new RolledUpItemViewModel();
+    model.addItem(<any>{ id: 1});
+    model.addItem(<any>{ id: 2});
 
-    subject.dataSourceUpdating('id', { netPrice: 0.75 });
-    expect(summaryFacadeSpy).toHaveBeenCalledWith('id', 0.75);
+    subject.dataSourceUpdating({ netPrice: 0.75 }, model);
 
+    expect(summaryFacadeSpy).toHaveBeenCalledWith([1,2], 0.75);
   })
 
-  it('should call the facade to update the labor when the value is changed in the grid', () => {
+  it('should apply the update labor hours to all items that have been rolled up when the total labor hours is changed', () => {
 
     const summaryFacade = TestBed.get(SummaryFacade);
     const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemLaborHours').and.callThrough();
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    const model = new RolledUpItemViewModel();
+    model.addItem(<any>{ id: 1});
+    model.addItem(<any>{ id: 2});
 
-    subject.dataSourceUpdating('id', { laborHours: 5.0 });
-    expect(summaryFacadeSpy).toHaveBeenCalledWith('id', 5.0);
-
+    subject.dataSourceUpdating({ laborHours: 5.0 }, model);
+    expect(summaryFacadeSpy).toHaveBeenCalledWith([1,2], 5.0);
   });
 
   describe('export data', () => {
@@ -262,6 +273,13 @@ describe('Priced items component', () => {
       // Assert
       expect(optionsSpy.calls.argsFor(1)).toEqual(["laborFactor", "visible", true]);
     })
+
+    it('should add the group by template to the beggining of the  toolbar', ()=>{
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const args = { toolbarOptions: { items: [{}]} };
+      subject.onToolbarPreparing(args)
+      expect(args.toolbarOptions.items).toEqual([{ location: 'before', template: 'groupPicker'},{}])
+    });
   });
 
   it('formatPriceSummaryTotal, should format the price summary totals to two decimal places when the value is a whole number', () => {
@@ -290,7 +308,7 @@ describe('Priced items component', () => {
     expect(result).toEqual("100.000");
   })
 
-  it('formatEditedCell should return false if cell is not editable',()=>{
+  it('formatEditedCell should return false if cell is not editable', () => {
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
     expect(subject.formatEditedCell({ column: { allowEditing: false } })).toEqual(false);
   });
@@ -303,11 +321,11 @@ describe('Priced items component', () => {
         fieldManuallyChanged: false
       },
       column: {
-          allowEditing: true, dataField: 'field'
-        }
+        allowEditing: true, dataField: 'field'
       }
+    }
     )).toEqual(false);
-    
+
   });
 
   it('formatEditedCell should return true if cell is editable and value has not been changed', () => {
@@ -328,7 +346,7 @@ describe('Priced items component', () => {
 
     // Arrange
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-    subject.groupState = {
+    subject.groupRowState = {
       'grouped-row-1': <any>{ key: ['grouped-row-1'], isExpanded: true },
       'grouped-row-1,grouped-row-2': <any>{ key: ['grouped-row-1', 'grouped-row-2'], isExpanded: true },
       'grouped-row-3': <any>{ key: ['grouped-row-3'], isExpanded: false }
@@ -358,7 +376,7 @@ describe('Priced items component', () => {
 
       // Arrange
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      subject.groupState = { 'Chilled water': <any>{} }
+      subject.groupRowState = { 'Chilled water': <any>{} }
 
       // Act
       const optionChangedArgs = {
@@ -368,14 +386,14 @@ describe('Priced items component', () => {
       subject.onOptionChanged(optionChangedArgs);
 
       // Assert
-      expect(subject.groupState).toEqual({});
+      expect(subject.groupRowState).toEqual({});
     });
 
     it('should reset the group state when ungrouping a single column', () => {
 
       // Arrange
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      subject.groupState = { 'Chilled water': <any>{} }
+      subject.groupRowState = { 'Chilled water': <any>{} }
 
       // Act
       const optionChangedArgs = {
@@ -385,7 +403,7 @@ describe('Priced items component', () => {
       subject.onOptionChanged(optionChangedArgs);
 
       // Assert
-      expect(subject.groupState).toEqual({});
+      expect(subject.groupRowState).toEqual({});
     });
   });
 
@@ -395,7 +413,7 @@ describe('Priced items component', () => {
       // Arrange
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
 
-      subject.groupState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } }
+      subject.groupRowState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } }
 
       const eventArgs = {
         key: ['Chilled water'],
@@ -418,7 +436,7 @@ describe('Priced items component', () => {
       // Arrange
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
 
-      subject.groupState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } }
+      subject.groupRowState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } }
 
       const eventArgs = {
         key: ['Chilled water'],
@@ -442,7 +460,7 @@ describe('Priced items component', () => {
 
       // Arrange
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      subject.groupState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } }
+      subject.groupRowState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } }
 
       const eventArgs = {
         key: ['Chilled water'],
@@ -467,7 +485,7 @@ describe('Priced items component', () => {
       // Arrange
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
 
-      subject.groupState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } }
+      subject.groupRowState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } }
 
       const eventArgs = {
         key: ['Chilled water'],
@@ -495,7 +513,7 @@ describe('Priced items component', () => {
       spyOnProperty(summaryFacade, 'selectedPricedItemIds$').and.returnValue(of(['1', '2']));
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      subject.groupState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } }
+      subject.groupRowState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } }
 
       subject.isGroupSelected({ key: ['Chilled water'] }).subscribe((result) => {
         expect(result).toBeTruthy();
@@ -509,7 +527,7 @@ describe('Priced items component', () => {
       spyOnProperty(summaryFacade, 'selectedPricedItemIds$').and.returnValue(of([]));
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      subject.groupState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } }
+      subject.groupRowState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } }
 
       subject.isGroupSelected({ key: ['Chilled water'] }).subscribe((result) => {
         expect(result).toBeFalsy();
@@ -523,7 +541,7 @@ describe('Priced items component', () => {
       spyOnProperty(summaryFacade, 'selectedPricedItemIds$').and.returnValue(of(['1']));
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      subject.groupState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } }
+      subject.groupRowState = { 'Chilled water': <any>{ rowKeys: ['1', '2'] } }
 
       subject.isGroupSelected({ key: ['Chilled water'] }).subscribe((result) => {
         expect(result).toBeUndefined();
@@ -539,7 +557,7 @@ describe('Priced items component', () => {
 
       // Arrange
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      subject.groupState = {}
+      subject.groupRowState = {}
 
       const onRowPreparedArgs = { rowType: 'row' }
 
@@ -558,17 +576,17 @@ describe('Priced items component', () => {
 
       // Act & Assert
       subject.onRowPrepared(onRowPreparedArgs);
-      expect(subject.groupState).toEqual({});
+      expect(subject.groupRowState).toEqual({});
 
       subject.onRowPrepared(onGroupRowPreparedArgs);
-      expect(subject.groupState['Chilled water']).toBeDefined();
+      expect(subject.groupRowState['Chilled water']).toBeDefined();
     });
 
     it('should add groupInfo to state with the group key being a string value of the group key array', () => {
 
       // Arrange
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      subject.groupState = {}
+      subject.groupRowState = {}
 
       const onGroupRowPreparedArgs = {
         rowType: 'group',
@@ -579,14 +597,14 @@ describe('Priced items component', () => {
       // Act
       subject.onRowPrepared(onGroupRowPreparedArgs);
 
-      expect(subject.groupState['Chilled water,Copper']).toBeDefined();
+      expect(subject.groupRowState['Chilled water,Copper']).toBeDefined();
     });
 
     it('should add groupInfo to state with the group expanded state set to false when the group is collapsed', () => {
 
       // Arrange
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      subject.groupState = {}
+      subject.groupRowState = {}
 
       const onGroupRowPreparedArgs = {
         rowType: 'group',
@@ -597,14 +615,14 @@ describe('Priced items component', () => {
       // Act
       subject.onRowPrepared(onGroupRowPreparedArgs);
 
-      expect(subject.groupState['Chilled water,Copper'].isExpanded).toBeFalsy();
+      expect(subject.groupRowState['Chilled water,Copper'].isExpanded).toBeFalsy();
     });
 
     it('should identify expanded rows for the group being created', () => {
 
       // Arrange
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      subject.groupState = {}
+      subject.groupRowState = {}
 
       const onGroupRowPreparedArgs = {
         rowType: 'group',
@@ -615,14 +633,14 @@ describe('Priced items component', () => {
       // Act
       subject.onRowPrepared(onGroupRowPreparedArgs);
 
-      expect(subject.groupState['Chilled water'].rowKeys).toEqual(['1']);
+      expect(subject.groupRowState['Chilled water'].rowKeys).toEqual(['1']);
     });
 
     it('should identify collapsed rows for the group being created', () => {
 
       // Arrange
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      subject.groupState = {}
+      subject.groupRowState = {}
 
       const onGroupRowPreparedArgs = {
         rowType: 'group',
@@ -633,14 +651,14 @@ describe('Priced items component', () => {
       // Act
       subject.onRowPrepared(onGroupRowPreparedArgs);
 
-      expect(subject.groupState['Chilled water'].rowKeys).toEqual(['1']);
+      expect(subject.groupRowState['Chilled water'].rowKeys).toEqual(['1']);
     });
 
     it('should identify child rows for the group being created', () => {
 
       // Arrange
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      subject.groupState = {}
+      subject.groupRowState = {}
 
       const onGroupRowPreparedArgs = {
         rowType: 'group',
@@ -653,7 +671,7 @@ describe('Priced items component', () => {
       // Act
       subject.onRowPrepared(onGroupRowPreparedArgs);
 
-      expect(subject.groupState['Chilled water'].rowKeys).toEqual(['1', '1.1']);
+      expect(subject.groupRowState['Chilled water'].rowKeys).toEqual(['1', '1.1']);
     });
   });
 
@@ -748,28 +766,90 @@ describe('Priced items component', () => {
   });
 
   describe('dataSource$', () => {
-    it('should be an observable returning a data source containing the pricedItems.', async () => {
+
+    it('should roll up priced items based on the fitting Id and size by default', async () => {
       const summaryFacade = TestBed.get(SummaryFacade);
-      const pricedItems = [<PricedItem>{ id: 'priced item 1' }];
-      const summaryFacadeSpy = spyOnProperty(summaryFacade, 'pricedItems$').and.returnValue(hot('a', { a: pricedItems }));
+      const pricedItems = [
+        { id: '1', fittingId: 1, size: '1/2' },
+        { id: '2', fittingId: 1, size: '1/2' },
+        { id: '3', fittingId: 1, size: '3/4' }
+      ];
+      spyOnProperty(summaryFacade, 'pricedItems$').and.returnValue(hot('a', { a: pricedItems }));
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
 
       subject.ngOnInit();
 
-      expect(summaryFacadeSpy).toHaveBeenCalled();
-
-
-      subject.dataSource$.subscribe(
-        value => {
-          expect((<any>value)._store._array).toEqual([new PricedItemViewModel(pricedItems[0])]);
-          expect(value.key()).toEqual('id');
-        },
-        error => {
-          fail(error);
-        });
-
+      subject.dataSource$.subscribe(data => {
+        expect(data.store()._array.length).toEqual(2);
+        expect(data.store()._array[0].id).toEqual('1,2');
+        expect(data.store()._array[1].id).toEqual('3');
+      });
       getTestScheduler().flush();
+    });
+  });
+
+  describe('groupPickerSelectionChanged', () => {
+    it('should add the selected colum key to the selectedGroupPickerKeys collection', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.dataGrid = <any>{ instance: { columnOption() { } } }
+
+      const args = {
+        addedItems: [
+          { name: 'System', dataField: 'systemName' },
+          { name: 'Drawing', dataField: 'drawingName' }
+        ],
+        removedItems: []
+      };
+      subject.groupPickerSelectionChanged(args)
+      expect(subject.selectedGroupPickerKeys).toEqual(['systemName', 'drawingName']);
+
+    })
+
+    it('should group the selected columns with an index based on the number of current groupings', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.dataGrid = <any>{ instance: { columnOption() { } } }
+      subject.groupRowState['already-grouped-row'] = <any>{ };
+
+      const groupSpy = spyOn(subject.dataGrid.instance, 'columnOption').and.callThrough();
+      
+      const args = {
+        addedItems: [{ name: 'System', dataField: 'systemName' }],
+        removedItems: []
+      };
+      subject.groupPickerSelectionChanged(args)
+      expect(groupSpy).toHaveBeenCalledWith('systemName', 'groupIndex', 1);
+    })
+
+    it('should remove the selected column key from the selectedGroupPickerKeys collection', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.dataGrid = <any>{ instance: { columnOption() { } } }
+
+      subject.selectedGroupPickerKeys = ['systemName', 'drawingName']
+      const args = {
+        addedItems: [],
+        removedItems: [
+          { name: 'System', dataField: 'systemName' },
+          { name: 'Drawing', dataField: 'drawingName' }]
+      };
+      subject.groupPickerSelectionChanged(args)
+      expect(subject.selectedGroupPickerKeys).toEqual([]);
+    })
+
+    it('should ungroup a column when it has been de-selected', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.dataGrid = <any>{ instance: { columnOption() { } } }
+
+      const groupSpy = spyOn(subject.dataGrid.instance, 'columnOption').and.callThrough();
+      
+      const args = {
+        addedItems: [],
+        removedItems: [{ name: 'System', dataField: 'systemName' }]
+      };
+      subject.groupPickerSelectionChanged(args)
+      expect(groupSpy).toHaveBeenCalledWith('systemName', 'groupIndex', -1);
+
+
     })
   });
 

@@ -8,7 +8,7 @@ import { MatIconModule, MatIconRegistry } from "@angular/material"
 
 import { TestHelper } from "../../../../test/TestHelper"
 import { ChipWbsBoxComponent } from "./ChipWbsBoxComponent"
-import { ChipComponent, ChipTypes, Type2ChipConfig } from "../../../components/costlibraries/chip/ChipComponent";
+import { ChipComponent, ChipTypes, Type2ChipConfig, ChipItem } from "../../../components/costlibraries/chip/ChipComponent";
 import { TextInputComponent } from '../common/TextInputComponent';
 import { TextInputErrorComponent } from '../common/TextInputErrorComponent';
 import { InputLabelComponent } from '../common/InputLabelComponent';
@@ -20,12 +20,12 @@ describe(ChipWbsBoxComponent.name, () => {
 
     beforeEach(async(() => {
      TestBed.configureTestingModule({
-        declarations: [ ChipWbsBoxComponent, ChipComponent, TextInputComponent, TextInputErrorComponent, ErrorMessagesComponent, 
+        declarations: [ ChipWbsBoxComponent, ChipComponent, TextInputComponent, TextInputErrorComponent, ErrorMessagesComponent,
                         InputLabelComponent ],
         imports: [ FormsModule, HttpClientModule, MatIconModule ],
         providers: [ ]
      })
-    .compileComponents();    
+    .compileComponents();
     }));
 
     beforeEach(() => {
@@ -40,8 +40,8 @@ describe(ChipWbsBoxComponent.name, () => {
 
     it('should create', () => {
         expect(component).toBeTruthy();
-    }); 
-    
+    });
+
     //Type2 chips
     it("should have required UI items", () => {
         const helper = new TestHelper(fixture.debugElement);
@@ -58,13 +58,13 @@ describe(ChipWbsBoxComponent.name, () => {
         expect(component.config.useBsDropdown).toBeFalsy();
         expect(component.itemsSource).toBeDefined();
         expect(component.itemsSource.length).toBe(0);
-    }); 
+    });
 
     it("should have default values", () => {
         expect(component.textInput.focused).toBeFalsy;
         expect(component.textInput.value).toBeUndefined;
         expect(component.textInput.hasError).toBeFalsy();
-    }); 
+    });
 
     it("should be focused or focused out", () => {
         component.onFocus(event);
@@ -73,14 +73,26 @@ describe(ChipWbsBoxComponent.name, () => {
 
         component.onFocusOut(event);
         fixture.detectChanges();
-        expect(component.textInput.focused).toBeFalsy;
-    }); 
+        expect(component.textInput.focused).toBeTruthy;
+    });
 
     it("should not create with chip-wbs more than 50 char length", () => {
         const maxLength = "abcdefghijABCDEFGHIJ012345~!@#$%^&*()_+|}{:?><abcdefghijklmn"
         component.textInput.value = maxLength;
         component.validateNameKey();
         expect(component.textInput.errorCode).toBeTruthy();
-    });        
+    });
+
+    it("should be focused", () => {
+        component.onFocus(event);
+        fixture.detectChanges();
+        expect(component.textInput.focused).toBeTruthy();
+    });
+
+    it("should be focused out", () => {
+        component.validateNameBlur();
+        fixture.detectChanges();
+        expect(component.textInput.errorCode).toBeTruthy;
+    });
 
 });

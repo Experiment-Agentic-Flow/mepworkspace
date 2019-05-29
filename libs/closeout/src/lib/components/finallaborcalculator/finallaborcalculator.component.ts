@@ -4,7 +4,7 @@ import { LaborPricingModel } from '@hcworkspace/persist';
 @Component({
   selector: 'mep-finallaborcalculator',
   templateUrl: './finallaborcalculator.component.html',
-  styleUrls: ['./finallaborcalculator.component.scss']
+  styleUrls: ['./finallaborcalculator.component.scss', '../finalmaster/finalmaster.component.scss']
 })
 export class FinallaborcalculatorComponent implements OnInit {
   @Input() laborPricingModel: LaborPricingModel;
