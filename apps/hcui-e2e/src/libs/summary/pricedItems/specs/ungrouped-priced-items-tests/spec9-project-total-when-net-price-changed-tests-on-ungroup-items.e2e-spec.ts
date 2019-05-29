@@ -122,7 +122,7 @@ describe('Priced Items - Project total when net price changed Tests', () => {
 
         await loginIfUserIsNotAlreadyLoggedIn();
         await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickDropDownChevron();
+        await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
         await pricedItemsPage.sortByColumn(PricedItemsGridColumns.ItemDescription);
     })

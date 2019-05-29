@@ -13,6 +13,7 @@ import {
 import DataSource from 'devextreme/data/data_source';
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { DomSanitizer } from '@angular/platform-browser';
+
 import {
   ToolsService,
   COMMAND,
@@ -24,12 +25,13 @@ import {
   FlatSystemsView,
   AuditTrailRecord,
   CreateJobItemModel,
-  CustomSizeData
+  CustomSizeData,
+  TakeoffFacade
 } from '@hcworkspace/persist';
 
 import { NewJobItemViewModel, CustomSizeViewModel } from '@hcworkspace/persist';
 import { LogsFacade } from '@hcworkspace/logger';
-import * as _ from 'lodash';
+import { Scale, DrawingsFacade } from '@hcworkspace/drawings';
 
 @Component({
   selector: 'mep-takeoff-ticksheet',
@@ -38,14 +40,23 @@ import * as _ from 'lodash';
 })
 export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @Input() enableOST = false;
-  @Input() activeDrawing: any;
   @Input() activeAuditTrail: AuditTrailRecord[];
   @Input() activeCommand: CanvasCommand;
   @Input() currencyCode: string;
 
+  @Input() activeDrawing: any;//pre-existing condition
+  @Input() showInstructions: boolean;
+  @Input() calculatedScale: Scale;
+
   @Output() takeoffTicksheetEvent = new EventEmitter();
   @Output() takeoffTicksheetDataEvent = new EventEmitter();
 
+  @Output() scaleChangedEvent = new EventEmitter<Scale>();
+  @Output() calibrateScaleEvent = new EventEmitter<any>();
+  @Output() cancelCalibrateScaleEvent = new EventEmitter<any>();
+  @Output() calibrateKnownLengthChangedEvent = new EventEmitter<any>();
+
+  @Output() drawingSelectedEvent = new EventEmitter<any>();
   items: TakeoffPartView[];
   systems: FlatSystemsView[];
   auditTrail: any;
@@ -76,6 +87,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   appendExistingTakeoff = true;
   initNewRun = false;
   newRunInfo = null;
+  noDataText = '';
   runPending = false;
   userQuantityEdit = false;
   @ViewChild('ticksheetGridView') tickSheetDataGrid;
@@ -83,15 +95,21 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild('groupedSystemsSelectBox') groupedSystemsSelectBox;
   @ViewChild('groupedItemsSelectBox') groupedItemsSelectBox;
   @ViewChild('sizesSelectBox') sizesSelectBox;
-
+  activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
+  allTakeoff$ = this.takeoffFacade.allTakeoff$;
+  showTakeoffInstruction = true;
+  ticksheetCollapsed: boolean;
+  gridNoTakeoff = false;
   constructor(
     private estimatesService: EstimatesFacade,
     public sanitizer: DomSanitizer,
     private toolsService: ToolsService,
     private ticksheetService: TicksheetService,
     private logsFacade: LogsFacade,
-    private picklistService: PicklistsFacade
-  ) {}
+    private picklistService: PicklistsFacade,
+    private drawingsFacade: DrawingsFacade,
+    private takeoffFacade: TakeoffFacade
+  ) { }
 
   ngOnInit() {
     //devnote: these are our flattened systems for the ticksheet
@@ -99,6 +117,45 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.loadPicklistParts();
     this.onloadPicklistParts();
     this.onloadPriceAndLabor();
+
+
+    this.allTakeoff$.subscribe(x => {
+      if (x) {
+        if (x.length === 0) {
+          this.tickSheetDataGrid.height = 80;
+          this.gridNoTakeoff = true;
+        }
+        else {
+          this.monitorTicksheetCollapse();
+         // this.tickSheetDataGrid.height = '100%';
+          this.gridNoTakeoff = false;
+        }
+      }
+    });
+
+    this.monitorTicksheetCollapse();
+  }
+
+  monitorTicksheetCollapse() {
+
+    //expandedTicksheetPanel = expand was clicked
+    //!expandedTicksheetPanel = collapse was clicked
+    this.takeoffFacade.onCollapseTicksheetPanel.pipe(takeWhile(() => this.alive)).subscribe(expandedTicksheetPanel => {
+      this.ticksheetCollapsed = expandedTicksheetPanel;
+      if (this.gridNoTakeoff && expandedTicksheetPanel) {
+        this.tickSheetDataGrid.height = 80;
+      }
+      else if (!this.gridNoTakeoff && !expandedTicksheetPanel) {
+        this.tickSheetDataGrid.height = '100%';
+      }
+      if (!this.gridNoTakeoff && expandedTicksheetPanel) {
+        this.tickSheetDataGrid.height = 90;
+      }
+    });
+  }
+
+  onDrawingSelected(event: any) {
+    this.drawingSelectedEvent.emit(event);
   }
 
   ngOnChanges(changes: { [propKey: string]: SimpleChange }) {
@@ -114,17 +171,21 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  onToolbarPreparing(e) {
-    e.toolbarOptions.items.unshift(
+  onSearchChanged(e) {
+    this.tickSheetDataGrid.instance.searchByText(e.value);
+  }
+
+ // onToolbarPreparing(e) {
+ //   e.toolbarOptions.items.unshift(
     //   {
     //   location: 'before',
     //   template: 'ticksheetHeaderAddButton'
     // },
-    {
-      location: 'center',
-      template: 'ticksheetHeaderTitle'
-    });
-  }
+   // {
+   //   location: 'center',
+   //   template: 'ticksheetHeaderTitle'
+   // });
+  //}
 
   createCustomItem(itemName: string, picklistId: string) {
     this.createJobItem = new NewJobItemViewModel();
@@ -262,6 +323,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   addItem(event) {
+    this.showTakeoffInstruction = false;
     this.tickSheetDataGrid.instance.addRow();
     event.stopPropagation();
     this.addItemEvent = this.isEditing = this.runPending = true;
@@ -509,7 +571,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       setValueMethod(value);
       this.picklistService.selectItemSize(value, ekp.row.rowIndex);
     }
-    if(ekp.data.quantity === 0){
+    if (ekp.data.quantity === 0) {
       //start a new run if quantity is 0 and size has been changed
       this.initNewRun = true;
       this.newRunInfo = ekp;
@@ -583,6 +645,23 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   searchCreateNewItem(e) {
     this.searchVisible = false;
     this.createJobItemVisible = true;
+  }
+
+  //consuming drawingscale that was formerly called from takeoffcomponent
+  onScaleChangedEvent(event: any) {
+    this.scaleChangedEvent.emit(event);
+  }
+
+  onCalibrateScaleEvent(event: any) {
+    this.calibrateScaleEvent.emit(event);
+  }
+
+  onCancelCalibrateScaleEvent() {
+    this.cancelCalibrateScaleEvent.emit();
+  }
+
+  onCalibrateKnownLengthChangedEvent(event: any) {
+    this.calibrateKnownLengthChangedEvent.emit(event);
   }
 
   ngOnDestroy() {

@@ -13,10 +13,13 @@ export class DxDataGridTestDoubleComponent {
   @Input() selectedRowKeys;
   @Input() height;
   @Input() disabled;
+  @Input() noDataText;
 
   instance = {
     cellValue: () => { },
     addRow: () => { },
+    filter: () => { },
+    clearFilter: () => { },
     getDataSource: () => { }
   }
 }
@@ -100,7 +103,6 @@ export class DxiColumnTestDoubleComponent {
   @Input() sortIndex;
   @Input() cssClass;
   @Input() calculateSortValue;
-
 }
 
 @Component({ selector: 'dxo-selection', template: '' })
