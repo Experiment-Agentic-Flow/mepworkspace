@@ -1,44 +1,26 @@
-<div class="row">
-  <div class="col">
-    <div class="container">
-      <div class="card shadow-sm my-5 mx-auto">
-        <div class="card-body">
-          <div class="row">
-            <div class="col text-center"><h4>Upload your plans</h4></div>
-          </div>
-          <div class="row py-2">
-            <div class="col">
-              <mep-file-upload
-                [uploadUrl]="uploadUrl"
-                [httpHeaders]="headers$ | async"
-                (uploaded)="fileUploadComplete($event)"
-                (uploadError)="fileUploadError($event)" >
-              </mep-file-upload>
-            </div>
-          </div>
-          <div class="row">
-            <div class="col">
-              <mep-drawings-list 
-                [drawings]="drawings$ | async"
-                [mepBusy]="loadDrawingsBusy$ | async"
-                mepBusySize="large"
-                mepBusyPosition="top" >
-              </mep-drawings-list>
-            </div>
-          </div>
-          <!-- <div class="row">
-            <div class="col text-right" style="padding-top: 2px">
-              <dx-button 
-                text="Next: Select systems"  
-                type="default" 
-                class="btn btn-primary float-right" 
-                id="select-systems-button"
-                routerLink="/picklist"
-                [disabled]="!(canSelectSystems$ | async)">
-              </dx-button>
-            </div>
-          </div> -->
-        </div>
+<div class="card mx-auto upload-card">
+  <div class="card-body">
+    <div class="row">
+      <div class="col text-center upload-title">
+        Upload your plans
+      </div>
+    </div>
+    <div class="uploader-holder">
+      <mep-file-upload
+        [uploadUrl]="uploadUrl"
+        [httpHeaders]="headers$ | async"
+        (uploaded)="fileUploadComplete($event)"
+        (uploadError)="fileUploadError($event)" >
+      </mep-file-upload>
+    </div>
+    <div class="row search-list-holder">
+      <div class="col">
+        <mep-drawings-list 
+          [drawings]="drawings$ | async"
+          [mepBusy]="loadDrawingsBusy$ | async"
+          mepBusySize="large"
+          mepBusyPosition="top" >
+        </mep-drawings-list>
       </div>
     </div>
   </div>
