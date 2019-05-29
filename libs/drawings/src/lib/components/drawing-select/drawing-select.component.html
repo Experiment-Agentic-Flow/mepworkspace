@@ -35,7 +35,7 @@
   hideEvent="dxhoverend">
   <div style="z-index: 10906;" *dxTemplate="let data of 'content'">
      <span *ngIf="selectedDrawing$ | async" >{{(selectedDrawing$ | async)?.name}}</span>
-     <span *ngIf="!(selectedDrawing$ | async)" >{{(selectedDrawing$ | async)?.name}}</span>
+     <span *ngIf="!(selectedDrawing$ | async)">{{(selectedDrawing$ | async)?.name}}</span>
   </div>
 </dx-tooltip>
 </span>

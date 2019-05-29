@@ -12,6 +12,7 @@ import { Observable, race, interval, merge, of } from 'rxjs';
 })
 export class AppComponent implements OnInit {
   hideMenu = false;
+  showTopNav = false;
   showVerticalMenu = false;
   clickedInside = false;
   menuData = null;
@@ -58,6 +59,7 @@ export class AppComponent implements OnInit {
 
   onCurrentRouteChanged(route) {
     this.hideMenu = !(route === '/takeoff' || route === '/ticksheet');
+    this.showTopNav = (route === '/drawings' || route === '/picklist' || route === '/summary' || route === '/closeout');
   }
 
   @HostListener("document:click", ["$event"])

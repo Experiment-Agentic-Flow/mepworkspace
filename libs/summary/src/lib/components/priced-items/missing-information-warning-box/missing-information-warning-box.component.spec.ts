@@ -3,8 +3,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 
 import { MissingInformationWarningBoxComponent } from './missing-information-warning-box.component';
 import { SummaryFacade } from '../../../+state/summary.facade';
-import { hot, cold } from 'jasmine-marbles';
-import { of, zip, combineLatest } from 'rxjs';
+import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 
 describe('MissingInformationWarningBoxComponent', () => {
@@ -20,7 +19,20 @@ describe('MissingInformationWarningBoxComponent', () => {
   }));
 
   describe('template', () => {
-    it('should show the warning box if more than one item with a missing net price', () => {
+    it('should show the warning box if there are any items with a zero net price', () => {
+      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.pricedItems$ = of(<any>[
+        { netPrice: 10, laborHours: 1 }, { netPrice:0, laborHours: 2 }, { netPrice: 10, laborHours: 3 }
+      ]);
+
+      const fixture: ComponentFixture<MissingInformationWarningBoxComponent> = TestBed.createComponent(MissingInformationWarningBoxComponent);
+      fixture.detectChanges();
+
+      const warningBox = fixture.debugElement.query(By.css('.warning-box'));
+      expect(warningBox).not.toBeNull();
+    });
+
+    it('should show the warning box if there are any items with a missing net price', () => {
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.pricedItems$ = of(<any>[
         { netPrice: 10, laborHours: 1 }, { laborHours: 2 }, { netPrice: 10, laborHours: 3 }
@@ -33,7 +45,7 @@ describe('MissingInformationWarningBoxComponent', () => {
       expect(warningBox).not.toBeNull();
     });
 
-    it('should show the warning box if more than one item with a null net price', () => {
+    it('should show the warning box if there are any items with a null net price', () => {
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.pricedItems$ = of(<any>[
         { netPrice: 10, laborHours: 1 }, { netPrice: null, laborHours: 2 }, { netPrice: 10, laborHours: 3 }
@@ -46,7 +58,20 @@ describe('MissingInformationWarningBoxComponent', () => {
       expect(warningBox).not.toBeNull();
     });
 
-    it('should show the warning box if more than one item with missing labor', () => {
+    it('should show the warning box if there are any items with zero labor', () => {
+      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.pricedItems$ = of(<any>[
+        { netPrice: 10, laborHours: 1 }, { netPrice: 20, laborHours:0 }, { netPrice: 10, laborHours: 2 }
+      ]);
+
+      const fixture: ComponentFixture<MissingInformationWarningBoxComponent> = TestBed.createComponent(MissingInformationWarningBoxComponent);
+      fixture.detectChanges();
+
+      const warningBox = fixture.debugElement.query(By.css('.warning-box'));
+      expect(warningBox).not.toBeNull();
+    });
+
+    it('should show the warning box if there are any items with missing labor', () => {
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.pricedItems$ = of(<any>[
         { netPrice: 10, laborHours: 1 }, { netPrice: 20 }, { netPrice: 10, laborHours: 2 }
@@ -59,7 +84,7 @@ describe('MissingInformationWarningBoxComponent', () => {
       expect(warningBox).not.toBeNull();
     });
 
-    it('should show the warning box if more than one item with null labor', () => {
+    it('should show the warning box if there are any items with null labor', () => {
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.pricedItems$ = of(<any>[
         { netPrice: 10, laborHours: 1 }, { netPrice: 20, laborHours: null }, { netPrice: 10, laborHours: 2 }
@@ -171,23 +196,119 @@ describe('MissingInformationWarningBoxComponent', () => {
       });
     });
 
-    it('should emit showItemsClicked when Show these items anchor is clicked.', async () => {
-      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
-      summaryFacade.pricedItems$ = of(<any>[
-        { netPrice: 10, laborHours: 1 }, { laborHours: 12 }, { laborHours: 2 }
-      ]);
+    describe('filter link', () => {
+      describe('show these items', () => {
+        it('should emit showItemsClicked.', () => {
+          const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+          summaryFacade.pricedItems$ = of(<any>[
+            { netPrice: 10, laborHours: 1 }, { laborHours: 12 }, { laborHours: 2 }
+          ]);
+    
+          const fixture: ComponentFixture<MissingInformationWarningBoxComponent> = TestBed.createComponent(MissingInformationWarningBoxComponent);
+          fixture.detectChanges();
+    
+          const showItemsLink: HTMLAnchorElement = fixture.debugElement.query(By.css('[data-test="show-items-link"]')).nativeElement;
+    
+          let clickCount = 0;
+          const component = fixture.componentInstance;
+          component.showItemsClicked.subscribe(() => clickCount++);
+    
+          showItemsLink.dispatchEvent(new Event('click'));
+          expect(clickCount).toBe(1);
+        });
 
-      const fixture: ComponentFixture<MissingInformationWarningBoxComponent> = TestBed.createComponent(MissingInformationWarningBoxComponent);
-      fixture.detectChanges();
+        it('should be hidden after clicked.', () => {
+          const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+          summaryFacade.pricedItems$ = of(<any>[
+            { netPrice: 10, laborHours: 1 }, { laborHours: 12 }, { laborHours: 2 }
+          ]);
+    
+          const fixture: ComponentFixture<MissingInformationWarningBoxComponent> = TestBed.createComponent(MissingInformationWarningBoxComponent);
+          fixture.detectChanges();
+    
+          const showItemsLink: HTMLAnchorElement = fixture.debugElement.query(By.css('[data-test="show-items-link"]')).nativeElement;
+    
+          showItemsLink.dispatchEvent(new Event('click'));
+          fixture.detectChanges();
 
-      const showItemsLink: HTMLAnchorElement = fixture.debugElement.query(By.css('[data-test="show-items-link"]')).nativeElement;
+          expect(fixture.debugElement.query(By.css('[data-test="show-items-link"]'))).toBe(null);
+        });
 
-      let clickCount = 0;
-      const component = fixture.componentInstance;
-      component.showItemsClicked.subscribe(() => clickCount++);
+        it('should unhide show all items after clicked.', () => {
+          const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+          summaryFacade.pricedItems$ = of(<any>[
+            { netPrice: 10, laborHours: 1 }, { laborHours: 12 }, { laborHours: 2 }
+          ]);
+    
+          const fixture: ComponentFixture<MissingInformationWarningBoxComponent> = TestBed.createComponent(MissingInformationWarningBoxComponent);
+          fixture.detectChanges();
+    
+          const showItemsLink: HTMLAnchorElement = fixture.debugElement.query(By.css('[data-test="show-items-link"]')).nativeElement;
+    
+          showItemsLink.dispatchEvent(new Event('click'));
+          fixture.detectChanges();
+     
+          expect(fixture.debugElement.query(By.css('[data-test="show-all-items-link"]'))).not.toBe(null);
+        });
+      });
 
-      showItemsLink.dispatchEvent(new Event('click'));
-      expect(clickCount).toBe(1);
+      describe('show all these items', () => {
+        it('should emit showAllItemsClicked.', () => {
+          const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+          summaryFacade.pricedItems$ = of(<any>[
+            { netPrice: 10, laborHours: 1 }, { laborHours: 12 }, { laborHours: 2 }
+          ]);
+    
+          const fixture: ComponentFixture<MissingInformationWarningBoxComponent> = TestBed.createComponent(MissingInformationWarningBoxComponent);
+          fixture.componentInstance.isShowingAllItems = false;
+          fixture.detectChanges();
+    
+          const showAllItemsLink: HTMLAnchorElement = fixture.debugElement.query(By.css('[data-test="show-all-items-link"]')).nativeElement;
+    
+          let clickCount = 0;
+          const component = fixture.componentInstance;
+          component.showAllItemsClicked.subscribe(() => clickCount++);
+    
+          showAllItemsLink.dispatchEvent(new Event('click'));
+          expect(clickCount).toBe(1);
+        });
+
+        it('should be hidden after clicked.', () => {
+          const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+          summaryFacade.pricedItems$ = of(<any>[
+            { netPrice: 10, laborHours: 1 }, { laborHours: 12 }, { laborHours: 2 }
+          ]);
+    
+          const fixture: ComponentFixture<MissingInformationWarningBoxComponent> = TestBed.createComponent(MissingInformationWarningBoxComponent);
+          fixture.componentInstance.isShowingAllItems = false;
+          fixture.detectChanges();
+    
+          const showAllItemsLink: HTMLAnchorElement = fixture.debugElement.query(By.css('[data-test="show-all-items-link"]')).nativeElement;
+    
+          showAllItemsLink.dispatchEvent(new Event('click'));
+          fixture.detectChanges();
+
+          expect(fixture.debugElement.query(By.css('[data-test="show-all-items-link"]'))).toBe(null);
+        });
+
+        it('should unhide show items after clicked.', () => {
+          const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+          summaryFacade.pricedItems$ = of(<any>[
+            { netPrice: 10, laborHours: 1 }, { laborHours: 12 }, { laborHours: 2 }
+          ]);
+    
+          const fixture: ComponentFixture<MissingInformationWarningBoxComponent> = TestBed.createComponent(MissingInformationWarningBoxComponent);
+          fixture.componentInstance.isShowingAllItems = false;
+          fixture.detectChanges();
+    
+          const showAllItemsLink: HTMLAnchorElement = fixture.debugElement.query(By.css('[data-test="show-all-items-link"]')).nativeElement;
+    
+          showAllItemsLink.dispatchEvent(new Event('click'));
+          fixture.detectChanges();
+     
+          expect(fixture.debugElement.query(By.css('[data-test="show-items-link"]'))).not.toBe(null);
+        });
+      });
     });
   })
 });
