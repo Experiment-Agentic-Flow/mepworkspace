@@ -13,6 +13,7 @@ export class DxDataGridTestDoubleComponent {
   @Input() selectedRowKeys;
   @Input() height;
   @Input() disabled;
+  @Input() noDataText;
 
   instance = {
     cellValue: () => { },
