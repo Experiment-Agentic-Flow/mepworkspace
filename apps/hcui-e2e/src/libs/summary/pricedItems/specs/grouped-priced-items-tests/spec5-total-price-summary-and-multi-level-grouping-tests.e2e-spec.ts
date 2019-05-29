@@ -18,6 +18,7 @@ describe('Priced Items - Multi level grouping and total price summary Tests', ()
     const estimatesPage = new EstimatesPage();
     const groupingDropDownList = new GroupingDropDownList();
     let expectedTotalPriceSummaryForGroup1, expectedTotalPriceSummaryForGroup2 = '';
+    const localisation = 'en-US';
     const dataArray = [
         {
             id: '0',
@@ -29,7 +30,7 @@ describe('Priced Items - Multi level grouping and total price summary Tests', ()
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
-            quantity: 34,
+            quantity: 34.00,
             unitPrice: 2999.99,
             discountMultiplier: 1.000,
             unitLabor: 1.027,
@@ -45,7 +46,7 @@ describe('Priced Items - Multi level grouping and total price summary Tests', ()
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
-            quantity: 129,
+            quantity: 129.00,
             unitPrice: 2999.99,
             unitLabor: 1.027,
             discountMultiplier: 1.000,
@@ -61,7 +62,7 @@ describe('Priced Items - Multi level grouping and total price summary Tests', ()
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '4',
-            quantity: 129,
+            quantity: 129.00,
             unitPrice: 4589.99,
             unitLabor: 2.333,
             discountMultiplier: 1.000,
@@ -77,7 +78,7 @@ describe('Priced Items - Multi level grouping and total price summary Tests', ()
             itemType: 'Elbow',
             itemName: 'VIC 10 90 Elbow',
             sizeId: '2',
-            quantity: 2,
+            quantity: 2.00,
             unitPrice: 49.99,
             unitLabor: 0.250,
             discountMultiplier: 1.000,
@@ -93,12 +94,12 @@ describe('Priced Items - Multi level grouping and total price summary Tests', ()
 
         await seeder.seedDaataForEstimate(
             estimate,
-            'C:\\source\\mepworkspace\\apps\\hcui-e2e\\test-data\\pdf-drawings\\' + fileName1,
+            fileName1,
             dataArray.slice(0, 3));
 
         await seeder.seedDaataForEstimate(
             estimate,
-            'C:\\source\\mepworkspace\\apps\\hcui-e2e\\test-data\\pdf-drawings\\' + fileName2,
+            fileName2,
             dataArray.slice(3, 6));
 
         await loginIfUserIsNotAlreadyLoggedIn();
@@ -114,17 +115,22 @@ describe('Priced Items - Multi level grouping and total price summary Tests', ()
     })
 
     it('Test 1 - ensure that total price summary is correct for group - group 1', async () => {
-        const rolledUpQuantityForSubRow1 = dataArray[0].quantity + dataArray[1].quantity;
-        const netPriceForSubRow1 = formatNumber(dataArray[0].unitPrice * dataArray[0].discountMultiplier, 'en-US', '1.2-2');
-        const totalPriceForSubRow1 = formatNumber(parseFloat(netPriceForSubRow1.replace(/,/g, '')) * rolledUpQuantityForSubRow1, 'en-US', '1.2-2');
-        const totalPriceSummaryForSubGroup1 = totalPriceForSubRow1;
+        const netPriceForSubGroup1Row1 = formatNumber(dataArray[0].unitPrice * dataArray[0].discountMultiplier, '' + localisation, '1.2-2');
+        const totalPriceForSubGroup1Row1 = formatNumber(dataArray[0].quantity * parseFloat(netPriceForSubGroup1Row1.replace(/,/g, '')), '' + localisation, '1.2-2');
 
-        const netPriceForSubRow2 = formatNumber(dataArray[2].unitPrice * dataArray[2].discountMultiplier, 'en-US', '1.2-2');
-        const totalPriceForSubRow2 = formatNumber(parseFloat(netPriceForSubRow2.replace(/,/g, '')) * dataArray[2].quantity, 'en-US', '1.2-2');
-        const totalPriceSummaryForSubGroup2 = totalPriceForSubRow2;
+        const totalPriceSummaryForSubGroup1 = totalPriceForSubGroup1Row1;
 
-        const totalPriceSummaryForGroup1= parseFloat(totalPriceSummaryForSubGroup1.replace(/,/g, '')) + parseFloat(totalPriceSummaryForSubGroup2.replace(/,/g, ''));
-        expectedTotalPriceSummaryForGroup1 = formatNumber(totalPriceSummaryForGroup1, 'en-US', '1.2-2');
+        const netPriceForSubGroup2Row1 = formatNumber(dataArray[1].unitPrice * dataArray[1].discountMultiplier, '' + localisation, '1.2-2');
+        const totalPriceForSubGroup2Row1 = formatNumber(parseFloat(netPriceForSubGroup2Row1.replace(/,/g, '')) * dataArray[1].quantity, '' + localisation, '1.2-2');
+
+        const netPriceForSubGroup2Row2 = formatNumber(dataArray[2].unitPrice * dataArray[2].discountMultiplier, '' + localisation, '1.2-2');
+        const totalPriceForSubGroup2Row2 = formatNumber(parseFloat(netPriceForSubGroup2Row2.replace(/,/g, '')) * dataArray[2].quantity, '' + localisation, '1.2-2');
+
+        const totalPriceSummaryForSubGroup2 = formatNumber(parseFloat(totalPriceForSubGroup2Row1.replace(/,/g, '')) + parseFloat(totalPriceForSubGroup2Row2.replace(/,/g, '')), '' + localisation, '1.2-2');
+
+        const totalPriceSummaryForGroup1 = parseFloat(totalPriceSummaryForSubGroup1.replace(/,/g, '')) + parseFloat(totalPriceSummaryForSubGroup2.replace(/,/g, ''));
+
+        expectedTotalPriceSummaryForGroup1 = formatNumber(totalPriceSummaryForGroup1, '' + localisation, '1.2-2');
 
         const displayedTotolPriceSummaryForGroup = await pricedItemsPage.getCellValuesForGroupHeaderRow('E1.1 - Trimble WCO');
 
@@ -132,19 +138,22 @@ describe('Priced Items - Multi level grouping and total price summary Tests', ()
     })
 
     it('Test 2 - ensure that total price summary is correct for group - group 2', async () => {
-        const netPriceForSubGroupRow = formatNumber(dataArray[3].unitPrice * dataArray[3].discountMultiplier, 'en-US', '1.2-2');
-        const totalPriceForSubGroup = formatNumber(parseFloat(netPriceForSubGroupRow.replace(/,/g, '')) * dataArray[3].quantity, 'en-US', '1.2-2');
-        expectedTotalPriceSummaryForGroup2 = totalPriceForSubGroup;
+        const netPriceForSubGroup1Row1 = formatNumber(dataArray[3].unitPrice * dataArray[3].discountMultiplier, '' + localisation, '1.2-2');
+        const totalPriceForSubGroup1 = formatNumber(parseFloat(netPriceForSubGroup1Row1.replace(/,/g, '')) * dataArray[3].quantity, '' + localisation, '1.2-2');
+        expectedTotalPriceSummaryForGroup2 = totalPriceForSubGroup1;
 
         const displayedTotolPriceSummaryForGroup = await pricedItemsPage.getCellValuesForGroupHeaderRow('E2.1 - Trimble WCO');
 
         expect(displayedTotolPriceSummaryForGroup[2]).toEqual(expectedTotalPriceSummaryForGroup2);
     })
 
-    it('Test 3 - ensure that material total is correct', async () => {
-        const materialTotal = parseFloat(expectedTotalPriceSummaryForGroup1.replace(/,/g,'')) + parseFloat(expectedTotalPriceSummaryForGroup2.replace(/,/g,''));
-        const expectedMaterialTotal = formatNumber(materialTotal, 'en-US', '1.2-2');
+    it('Test 3 - ensure that project total is correct', async () => {
+        const projectTotal = parseFloat(expectedTotalPriceSummaryForGroup1.replace(/,/g, '')) + parseFloat(expectedTotalPriceSummaryForGroup2.replace(/,/g, ''));
+        const expectedProjectTotal = formatNumber(projectTotal, '' + localisation, '1.2-2');
 
+        const displayedProjectTotal = await pricedItemsPage.getProjectTotal();
+
+        expect(displayedProjectTotal).toEqual('$' + expectedProjectTotal);
         //const displayedMaterialTotal = await pricedItemsPage.getMaterialTotal();
 
         //expect(displayedMaterialTotal).toEqual('$'+expectedMaterialTotal);

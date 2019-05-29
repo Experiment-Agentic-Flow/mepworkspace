@@ -16,6 +16,8 @@ describe('Priced Items - Total labor summary Tests', () => {
     const fileName = 'E1.1 - Trimble WCO.pdf';
     const estimatesPage = new EstimatesPage();
     const groupingDropDownList = new GroupingDropDownList();
+    const localisation = 'en-US';
+    let expectedTotalLaborSummaryForGroupRow1, expectedTotalLaborSummaryForGroupRow2 = '';
     const dataArray = [
         {
             id: '0',
@@ -26,7 +28,7 @@ describe('Priced Items - Total labor summary Tests', () => {
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
-            quantity: 34,
+            quantity: 34.00,
             unitPrice: 2999.99,
             discountMultiplier: 1,
             unitLabor: 1.027,
@@ -41,7 +43,7 @@ describe('Priced Items - Total labor summary Tests', () => {
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
-            quantity: 129,
+            quantity: 129.00,
             unitPrice: 2999.99,
             unitLabor: 1.027,
             discountMultiplier: 1,
@@ -51,16 +53,16 @@ describe('Priced Items - Total labor summary Tests', () => {
             id: '2',
             fittingEntryId: "14",
             systemName: 'Chilled Water (Return)',
-            manufacturerName: '',
             materialName: 'Carbon Steel',
+            manufacturerName: '',
             itemType: 'Pipe',
             itemName: 'A53 CW Sch 40 Blk T&C',
-            quantity: 82,
-            sizeId: '1',
-            unitPrice: 9.34,
-            unitLabor: 0.059,
+            sizeId: '3/4',
+            quantity: 82.00,
+            unitPrice: 8.6,
+            unitLabor: 0.052,
             discountMultiplier: 1.000,
-            netPrice: 9.34,
+            netPrice: 8.6,
         },
         {
             id: '3',
@@ -71,7 +73,7 @@ describe('Priced Items - Total labor summary Tests', () => {
             itemType: 'Pipe',
             itemName: 'A53 CW Sch 40 Blk T&C',
             sizeId: '3/4',
-            quantity: 926,
+            quantity: 926.00,
             unitPrice: 8.6,
             unitLabor: 0.052,
             discountMultiplier: 1.000,
@@ -85,40 +87,49 @@ describe('Priced Items - Total labor summary Tests', () => {
         await seeder.seedData(
             estimateName,
             '0000001',
-            'C:\\source\\mepworkspace\\apps\\hcui-e2e\\test-data\\pdf-drawings\\' + fileName,
+            fileName,
             dataArray);
 
         await loginIfUserIsNotAlreadyLoggedIn();
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
+        await groupingDropDownList.groupByColumn(PricedItemsGridColumns.System);
     })
 
     afterAll(() => {
         deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that total labor summary is correct for first group - ""', async () => {
-        await groupingDropDownList.groupByColumn(PricedItemsGridColumns.System);
+    it('Test 1 - ensure that total labor summary is correct for first group - "Chilled water (Return)"', async () => {
+        const rolledUpQuantityForRow0 = formatNumber(dataArray[2].quantity + dataArray[3].quantity,''+localisation, '1.3-3');
+        const totalLaborForRow0 = formatNumber(dataArray[2].unitLabor * parseFloat(rolledUpQuantityForRow0.replace(/,/g,'')), '' + localisation, '1.3-3');
 
-        const rolledUpQuantityForRow0 = dataArray[0].quantity + dataArray[1].quantity;
-        const totalLaborForRow0 = formatNumber(dataArray[0].unitLabor * rolledUpQuantityForRow0, 'en-US', '1.3-3');
+        const totalLaborForRow1 = formatNumber(dataArray[0].unitLabor * dataArray[0].quantity, '' + localisation, '1.3-3');
 
-        const expectedTotalLaborSummaryForGroupRow0 = totalLaborForRow0;
-        const displayedTotalLaborSummary = await pricedItemsPage.getCellValuesForGroupHeaderRow('');
+        const totalLaborSummaryForGroupRow1 = parseFloat(totalLaborForRow0.replace(/,/g, '')) + parseFloat(totalLaborForRow1.replace(/,/g, ''));
 
-        expect(displayedTotalLaborSummary[3]).toEqual(expectedTotalLaborSummaryForGroupRow0);
-    })
+        expectedTotalLaborSummaryForGroupRow1 = formatNumber(totalLaborSummaryForGroupRow1, '' + localisation, '1.3-3');
 
-    it('Test 2 - ensure that total labor summary is correct for second group - "Chilled water (Return)"', async () => {
-        const totalLaborForRow1 = formatNumber(dataArray[2].unitLabor * dataArray[2].quantity, 'en-US', '1.3-3');
-
-        const totalLaborForRow2 = formatNumber(dataArray[3].unitLabor * dataArray[3].quantity, 'en-US', '1.3-3');
-
-        const totalLaborSummaryForGroupRow1 = parseFloat(totalLaborForRow1.replace(/,/g, '')) + parseFloat(totalLaborForRow2.replace(/,/g, ''));
-        const expectedTotalLaborSummaryForGroupRow1 = formatNumber(totalLaborSummaryForGroupRow1, 'en-US', '1.3-3');
         const displayedTotalLaborSummary = await pricedItemsPage.getCellValuesForGroupHeaderRow('Chilled Water (Return)');
 
         expect(displayedTotalLaborSummary[3]).toEqual(expectedTotalLaborSummaryForGroupRow1);
+    })
+
+    it('Test 2 - ensure that total labor summary is correct for second group - "Heating Hot Water (Return)"', async () => {
+        const totalLaborForRow0 = formatNumber(dataArray[1].unitLabor * dataArray[1].quantity, '' + localisation, '1.3-3');
+
+        expectedTotalLaborSummaryForGroupRow2 = totalLaborForRow0;
+        const displayedTotalLaborSummary = await pricedItemsPage.getCellValuesForGroupHeaderRow('Heating Hot Water (Return)');
+
+        expect(displayedTotalLaborSummary[3]).toEqual(expectedTotalLaborSummaryForGroupRow2);
+    })
+
+    it('Test 3 - ensure that labor total is correct when items are grouped', async () => {
+        const laborTotal = parseFloat(expectedTotalLaborSummaryForGroupRow1.replace(/,/g, '')) + parseFloat(expectedTotalLaborSummaryForGroupRow2.replace(/,/g, ''));
+        const expectedLaborTotal = formatNumber(laborTotal, '' + localisation, '1.3-3');
+
+        const displayedLaborTotal = await pricedItemsPage.getLaborTotal();
+        expect(displayedLaborTotal).toEqual(expectedLaborTotal + ' hrs');
     })
 });
