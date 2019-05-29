@@ -1,13 +1,14 @@
 <!-- Instructions Block -->
 <div class="row" *ngIf="showInstructions">
-  <div class="col">
+  <div class="px-4">
     <span *ngIf="!customScale">
-      <strong>You must set your drawing scale before you can begin takeoff.</strong>
-      <p>You may annotate on the drawing anytime, without needing to set your scale.</p>
+      <strong>You must set your drawing scale before you <br>can begin takeoff.</strong><br><br>
+      You may annotate on the drawing anytime, without <br> needing to set your scale.<br>
     </span>
 
     <span *ngIf="customScale">
-      <p>Enter the dimension of the known distance. Click 'draw' to measure the distance on the drawing.</p>
+      Click to draw a distance on the drawing. Enter the <br>
+      dimension of the known length.
     </span>
   </div>
 </div>
@@ -58,7 +59,8 @@
       >
       </dx-select-box>
     </div>
-    <div class="col-4"><button class="btn btn-default btn-block" id="btnSetScale2" (click)="setScale()">Set Scale</button></div>
+    <div class="col-4"><button class="btn btn-default btn-block" id="btnSetScale2" (click)="setScale()">Set
+        Scale</button></div>
   </div>
 
   <!-- custom scale entry -->
@@ -94,10 +96,12 @@
       <div *ngIf="(suggestedScale$ | async)">
         <h3>Suggested Scale</h3>
         <p>
-          The scale you have entered is close to '{{ (suggestedScale$ | async).name }}'. Would you like to set this as your scale?
+          The scale you have entered is close to '{{ (suggestedScale$ | async).name }}'. Would you like to set this as
+          your scale?
           The drawing will be calibrated to this scale.
-          <button class="btn btn-default" id="btnSetCalibratedScale" (click)="setCalibratedScale()">Use my scale</button>
-          <button class="btn btn-primary" id="btnSetSuggestedScale" (click)="setSuggestedScale()" >Calibrate</button>
+          <button class="btn btn-default" id="btnSetCalibratedScale" (click)="setCalibratedScale()">Use my
+            scale</button>
+          <button class="btn btn-primary" id="btnSetSuggestedScale" (click)="setSuggestedScale()">Calibrate</button>
         </p>
       </div>
       <div *ngIf="(!suggestedScale$ | async)">

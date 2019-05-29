@@ -87,7 +87,7 @@ export class PricedItemsPage {
         return this.pricedItemsDataTable.all(by.css('[data-test-group-header="' + column + '"]'))
     }
     private getAllSelectRowCheckboxes(): ElementArrayFinder { return this.pricedItemsDataTable.all(by.css('div[class^="dx-select-checkbox"]')) }
-    private getAllColumnsForRow(rowIndex: number): ElementArrayFinder { return this.allRowsInPricedItemsDataTable.get(rowIndex).all(by.tagName('td')) };
+    getAllColumnsForRow(rowIndex: number): ElementArrayFinder { return this.allRowsInPricedItemsDataTable.get(rowIndex).all(by.tagName('td')) };
 
     private getAllCellElementsForColumn(column: PricedItemsGridColumns): ElementArrayFinder {
         return this.pricedItemsDataTable.all(by.css('[data-test-field="' + column + '"]'));
@@ -263,18 +263,6 @@ export class PricedItemsPage {
 
     getNumberOfAllDataRows(): promise.Promise<number> {
         return this.allDataRows.count();
-    }
-
-    getNumberOfAllDisplayedDataRows(): promise.Promise<number> {
-        return this.getNumberOfAllDataRows().then((numberOfAllRows) => {
-            let numberOfDisplayedDataRows = 0;
-            for (let i = 0; i < numberOfAllRows; i++) {
-                this.allDataRows.get(i).isDisplayed().then(() => {
-                    numberOfDisplayedDataRows = numberOfDisplayedDataRows + 1;
-                })
-            }
-            return numberOfDisplayedDataRows;
-        })
     }
 
     collapseGroup(requiredHeaderRowText): void {
@@ -466,17 +454,17 @@ export class PricedItemsPage {
         return Promise.all(allCellValues).then((values) => values.filter((val) => val !== undefined));
     }
 
-    enterNewValueInGridCell(rowIndex: number, column: PricedItemsGridColumns, newValue): void {
-        browser.executeScript('arguments[0].scrollIntoView()', this.getGridCell(rowIndex, column));
+    async enterNewValueInGridCell(rowIndex: number, column: PricedItemsGridColumns, newValue) {
+        await browser.executeScript('arguments[0].scrollIntoView()', this.getGridCell(rowIndex, column));
 
-        this.getGridCell(rowIndex, column).click();
-        this.gridEditInputBox.isDisplayed().then(() => {
-        }, () => {
-            this.getGridCell(rowIndex, column).click();
-            browserWaitUntilVisibilityOf(this.gridEditInputBox, 1000);
+        await this.getGridCell(rowIndex, column).click();
+        await this.gridEditInputBox.isDisplayed().then(() => {
+        }, async () => {
+            await this.getGridCell(rowIndex, column).click();
+            await browserWaitUntilVisibilityOf(this.gridEditInputBox, 1000);
         });
 
-        this.gridEditInputBox.sendKeys(newValue + protractor.Key.ENTER);
+        await this.gridEditInputBox.sendKeys(newValue + protractor.Key.ENTER);
     }
 
     getNumberOfMaterailImages(): promise.Promise<number> {

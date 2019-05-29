@@ -1,9 +1,9 @@
-.edit-controls {
-  z-index:10005;
+
+
+::ng-deep #ticksheetGridView .dx-datagrid-header-panel   {
+  height: 50px !important;
 }
 
-
-:host(mep-takeoff-ticksheet) { height:100%; }
 
 /* ::ng-deep .dx-editor-cell.dx-focused {
   overflow: visible!important;
@@ -26,4 +26,18 @@
 
 #groupedSystemsSelectBox .dx-template-wrapper > div > div {
   display: inline-block;
+}
+
+.container {
+  height: 100%;
+  //background: #f0e68c;
+  background: white;
+  //z-index: 100011;
+}
+
+.searchAuditTextBox {
+  width: 450px;
+  display: flex;
+  margin-top: 5px;
+  padding: 5px;
 }
