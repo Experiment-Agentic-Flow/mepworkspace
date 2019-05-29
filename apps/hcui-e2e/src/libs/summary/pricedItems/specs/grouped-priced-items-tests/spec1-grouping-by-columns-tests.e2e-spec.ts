@@ -25,7 +25,7 @@ describe('Priced Items - Grouping extension Tests', () => {
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
-            quantity: 34,
+            quantity: 34.00,
             unitPrice: 2999.99,
             discountMultiplier: 1,
             unitLabor: 1.027,
@@ -40,7 +40,7 @@ describe('Priced Items - Grouping extension Tests', () => {
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
-            quantity: 129,
+            quantity: 129.00,
             unitPrice: 2999.99,
             unitLabor: 1.027,
             discountMultiplier: 1,
@@ -55,7 +55,7 @@ describe('Priced Items - Grouping extension Tests', () => {
             itemType: 'Tee',
             itemName: 'VIC 20 Tee',
             sizeId: '2',
-            quantity: 45,
+            quantity: 45.00,
             unitPrice: 0.00,
             discountMultiplier: null,
             netPrice: 0.00,
@@ -71,7 +71,7 @@ describe('Priced Items - Grouping extension Tests', () => {
             itemType: 'Pipe',
             itemName: 'B43 SMLS STD Red Brass Pipe Thrd',
             sizeId: '1',
-            quantity: 789,
+            quantity: 789.00,
             unitPrice: 56.66,
             unitLabor: 0.250,
             discountMultiplier: 1.000,
@@ -86,7 +86,22 @@ describe('Priced Items - Grouping extension Tests', () => {
             itemType: 'Elbow',
             itemName: 'CU 2916 90 Elbow PR',
             sizeId: '1/2',
-            quantity: 78,
+            quantity: 78.00,
+            unitPrice: 4.02,
+            unitLabor: 0.078,
+            discountMultiplier: 1.000,
+            netPrice: 4.02,
+        },
+        {
+            id: '5',
+            fittingEntryId: "17",
+            systemName: 'Potable Water, Cold',
+            materialName: 'Copper',
+            manufacturerName: '',
+            itemType: 'Elbow',
+            itemName: 'CU 2916 90 Elbow PR',
+            sizeId: '1/2',
+            quantity: 78.00,
             unitPrice: 4.02,
             unitLabor: 0.078,
             discountMultiplier: 1.000,
@@ -103,7 +118,7 @@ describe('Priced Items - Grouping extension Tests', () => {
         await seeder.seedData(
             estimateName,
             '0000001',
-            'C:\\source\\mepworkspace\\apps\\hcui-e2e\\test-data\\pdf-drawings\\' + fileName,
+            fileName,
             dataArray);
 
         await loginIfUserIsNotAlreadyLoggedIn();
@@ -150,22 +165,22 @@ describe('Priced Items - Grouping extension Tests', () => {
     })
 
     it('Test 5 - ensure that correct number of group header rows are displayed after grouping', async () => {
-        await expect(pricedItemsPage.getNumberOfGroupHeaderRowsGroupedByColumn(PricedItemsGridColumns.System)).toEqual(4);
+        await expect(pricedItemsPage.getNumberOfGroupHeaderRowsGroupedByColumn(PricedItemsGridColumns.System)).toEqual(3);
     })
 
     it('Test 6 - ensure that group headers are correct after grouping', async () => {
-        await expect(pricedItemsPage.getAllGroupHeadersGroupedByColumn(PricedItemsGridColumns.System)).toEqual(['', 'Chilled Water (Return)', 'Heating Hot Water (Return)', 'Potable Water, Cold']);
+        await expect(pricedItemsPage.getAllGroupHeadersGroupedByColumn(PricedItemsGridColumns.System)).toEqual(['Chilled Water (Return)', 'Heating Hot Water (Return)', 'Potable Water, Cold']);
     })
 
     it('Test 7 - ensure that correct number of rows are displayed for "Chilled Water (Return)" system group', () => {
         pricedItemsPage.expandGroup('Chilled Water (Return)');
-        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(1);
+        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(2);
         pricedItemsPage.collapseGroup('Chilled Water (Return)');
     })
 
     it('Test 8 - ensure that correct number of rows are displayed for "Heating Hot Water (Return)" system group', () => {
         pricedItemsPage.expandGroup('Heating Hot Water (Return)');
-        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(1);
+        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(2);
         pricedItemsPage.collapseGroup('Heating Hot Water (Return)');
     })
 
@@ -175,53 +190,31 @@ describe('Priced Items - Grouping extension Tests', () => {
         pricedItemsPage.collapseGroup('Potable Water, Cold');
     })
 
-    it('Test 10 - ensure that correct number of rows are displayed for "" system group', () => {
-        pricedItemsPage.expandGroup('');
-        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(1);
-        pricedItemsPage.collapseGroup('');
+    it('Test 10 - ensure that net price grid cell is not editable when items are grouped', () => {
+        pricedItemsPage.expandGroup('Potable Water, Cold');
+        expect(pricedItemsPage.isGridCellEditable(0, PricedItemsGridColumns.NetPrice)).toBeFalsy();
+        pricedItemsPage.collapseGroup('Potable Water, Cold');
     })
 
-    // it('Test 11 - ensure that column values are correct for "Chilled water (Return)" System group', () => {
-    //     expect(pricedItemsPage.getCellValuesForGroupHeaderRow('Chilled Water (Return)'))
-    //         .toEqual(['', 'Chilled Water (Return)', '33,665.07', '125.886'])
-    // })
+    it('Test 11 - ensure that discount multiplier grid cell is not editable when items are grouped', () => {
+        pricedItemsPage.expandGroup('Heating Hot Water (Return)');
+        expect(pricedItemsPage.isGridCellEditable(0, PricedItemsGridColumns.DiscountMultiplier)).toBeFalsy();
+        pricedItemsPage.collapseGroup('Heating Hot Water (Return)');
+    })
 
-    // it('Test 12 - ensure that correct column values are correct for "Heating Hot Water (Return)" System group', () => {
-    //     expect(pricedItemsPage.getCellValuesForGroupHeaderRow('Heating Hot Water (Return)')).toEqual(['', 'Heating Hot Water (Return)', '115,579.50', '232.732'])
-    // })
+    it('Test 12 - ensure that labor grid cell is not editable when items are grouped', () => {
+        pricedItemsPage.expandGroup('Chilled Water (Return)');
+        expect(pricedItemsPage.isGridCellEditable(0, PricedItemsGridColumns.DiscountMultiplier)).toBeFalsy();
+        pricedItemsPage.collapseGroup('Chilled Water (Return)');
+    })
 
-    // it('Test 13 - ensure that correct column values are correct for "Potable Water, Cold" System group', () => {
-    //     expect(pricedItemsPage.getCellValuesForGroupHeaderRow('Potable Water, Cold')).toEqual(['', 'Potable Water, Cold', '349.74', '7.563'])
-    // })
+    it('FAILING !! - Test 13 - ensure that apply discount multiplier button is not displayed when items are grouped', async () => {
+        await pricedItemsPage.selectAllRows();
+        expect(pricedItemsPage.isApplyDiscountMultiplierButtonDisplayed()).toBeFalsy();
+    })
 
-    // it('Test 14 - ensure that correct number of rows are displayed for "" system group', () => {
-    //     expect(pricedItemsPage.getCellValuesForGroupHeaderRow('')).toEqual(['', '', '1,311.24', '67.221'])
-    // })
-
-    // it('Test 11 - ensure that total price summary value is correct for "Chilled water" System group', () => {
-    //     pricedItemsPage.expandGroup('Chilled Water (Return)');
-    //     pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, 100.00);
-    //     expect(isCorrectTotalPriceSummaryDisplayedForGroupHeaderRow('Chilled Water (Return)')).toEqual(true);
-    //     expect(calculateTotalPriceSummary()).toEqual('37,078.15');
-    //     pricedItemsPage.collapseGroup('Chilled Water (Return)');
-    // })
-
-    // it('Test 12 - ensure that total price summary value is correct for "Heating Hot Water (Return)" System group', ()=>{
-    //     pricedItemsPage.expandGroup('Heating Hot Water (Return)');
-    //     expect(isCorrectTotalPriceSummaryDisplayedForGroupHeaderRow('Heating Hot Water (Return)')).toEqual(true);
-    //     pricedItemsPage.collapseGroup('Heating Hot Water (Return)');
-    // })
-
-    // it('Test 13 - ensure that total price summary value is correct for "Potable Water, Cold" System group', ()=>{
-    //     pricedItemsPage.expandGroup('Potable Water, Cold');
-    //     expect(isCorrectTotalPriceSummaryDisplayedForGroupHeaderRow('Potable Water, Cold')).toEqual(true);
-    //     pricedItemsPage.collapseGroup('Potable Water, Cold');
-    // })
-
-    // it('Test 14 - ensure that total labor summary value is correct for "Chilled water" System group', ()=>{
-    //     pricedItemsPage.expandGroup("Chilled Water (Return)");
-    //     pricedItemsPage.enterNewValueInGridCell(0,PricedItemsGridColumns.Labor,'3.333')
-    //     expect(isCorrectTotalLaborSummaryDisplayedForGroupHeaderRow('Chilled Water (Return)')).toEqual(true);
-    //     pricedItemsPage.collapseGroup('Chilled Water (Return)');
-    // })
+    it('Test 14 - ensure that correct number of rows are displayed when items are ungrouped', async () => {
+        await groupingDropDownList.ungroupByColumn(PricedItemsGridColumns.System);
+        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(4);
+    })
 });
