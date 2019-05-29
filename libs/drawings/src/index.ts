@@ -10,4 +10,5 @@ export * from './lib/components/drawing-scale/drawing-scale.component';
 export * from './lib/components/drawing-select/drawing-select.component';
 export * from './lib/+state/drawings.facade';
 export * from './lib/+state/drawings.actions';
-
+export * from './lib/components/file-upload/file-upload.component';
+export * from './lib/components/drawing-list/drawing-list.component';
