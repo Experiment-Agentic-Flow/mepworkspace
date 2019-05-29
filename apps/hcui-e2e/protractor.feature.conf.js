@@ -13,13 +13,8 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
-<<<<<<< HEAD
-  //'./src/**/missing-labor-warning-tests.e2e-spec.ts',
-  './src/**/missing-net-price-warning-tests.e2e-spec.ts'
-=======
-     './src/**/spec5-discount-multiplier-column-tests.e2e-spec.ts',
-     './src/**/spec3-net-price-column-tests.e2e-spec.ts'
->>>>>>> 3a83bda83ae020a956f277d8935d4780c115fda5
+     './src/**/missing-labor-warning-tests.e2e-spec.ts',
+     './src/**/missing-net-price-warning-tests.e2e-spec.ts'
   ],
   suites: {
     //Drawings: './src/**/drawings/specs/*.e2e-spec.ts',

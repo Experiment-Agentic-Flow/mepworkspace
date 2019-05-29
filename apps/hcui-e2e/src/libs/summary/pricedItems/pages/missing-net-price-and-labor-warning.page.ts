@@ -23,8 +23,8 @@ export class WarningsPage {
         })
     }
 
-    isLaborWarningDisplayed(): promise.Promise<boolean> {
-        browser.executeScript('window.scrollTo(0,0);');
+    async isLaborWarningDisplayed(): promise.Promise<boolean> {
+        await browser.executeScript('window.scrollTo(0,0);');
         return this.laborWarning.isDisplayed().then(() => {
             return true;
         }, () => {
@@ -161,12 +161,12 @@ export class WarningsPage {
         return missing.length > 0 ? missing[0] : null;
     }
 
-    async enteLaborForAllRowsWithMissingLabor() {
+    async enterLaborForAllRowsWithMissingLabor() {
         const pricedItemsPage = new PricedItemsPage();
         const rowNumbersWithMissingLabor = await this.getRowNumbersWithMissingLabor();
 
         for(var i = 0; i < rowNumbersWithMissingLabor.length; i++) {
-            await pricedItemsPage.enterNewValueInGridCell(i, PricedItemsGridColumns.Labor, '0.250');
+            await pricedItemsPage.enterNewValueInGridCell(rowNumbersWithMissingLabor[i], PricedItemsGridColumns.Labor, '0.250');
         }
 
         await browserWaitUntilInvisibilityOf(this.laborWarning, 5000);
