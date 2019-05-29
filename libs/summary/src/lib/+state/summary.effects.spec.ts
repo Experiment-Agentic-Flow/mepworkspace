@@ -39,7 +39,7 @@ describe('SummaryEffects', () => {
         { provide: SummaryService, useFactory: () => summaryService },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: SummaryConfig, useValue: {}},
-        { provide: LogsFacade, useValue: {saveLog: ()=>{}} },
+        { provide: LogsFacade, useValue: { saveLog: ()=>{}} },
         DataPersistence,
         provideMockActions(() => actions$)]
     });
@@ -85,16 +85,14 @@ describe('SummaryEffects', () => {
       config.getSelectedEstimateId = (state) => 'estimate-id';
   
       spyOn(summaryService, 'getSummary').and.returnValue(throwError('error loading priced items'));
-  
-      // const toastServiceStub = TestBed.get(ToastService);
-      // const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => console.log("fake toast"));
+
   
       actions$ = hot('a', { a: new LoadSummary() });
   
       expect(subject.loadSummary$).toBeObservable(
         hot('a', { a: new SummaryLoadError('error loading priced items') })
       );
-     // expect(toastSpy).toHaveBeenCalled();
+      
     });
   });
 
@@ -125,14 +123,19 @@ describe('SummaryEffects', () => {
     it('should handle errors by returning a SummarySaveError action and notify the user', () => {
       const summaryService: SummaryService = TestBed.get(SummaryService);
       const subject: SummaryEffects = TestBed.get(SummaryEffects);
-  
+      const toastServiceStub = TestBed.get(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => console.log("fake toast"));
+
       summaryService.putSummary = () => throwError('error loading priced items');
-  
+      
       actions$ = hot('a', { a: new SaveSummary(<any>{}) });
   
       expect(subject.saveSummary$).toBeObservable(
         hot('a', { a: new SummarySaveError('error loading priced items') })
       );
+
+      expect(toastSpy).toHaveBeenCalled();
+
     });
   });
 });

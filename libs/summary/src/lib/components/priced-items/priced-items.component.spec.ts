@@ -57,8 +57,6 @@ describe('Priced items component', () => {
       getItemTypeOrder() { return []; }
     }
 
-    
-
     TestBed.configureTestingModule({
       declarations: [
         PricedItemsComponent,
@@ -466,9 +464,11 @@ describe('Priced items component', () => {
 
   describe('onContentReady', () => {
 
-    it('should add the item type column as the last sort if not present', () => {
+    it('should add the item type column as the last sort if not present', (done) => {
       const fixture = TestBed.createComponent(PricedItemsComponent);
       const subject: PricedItemsComponent = fixture.componentInstance;
+      
+      
       subject.dataSourceSort$ = new BehaviorSubject([]);
       const dataSourceStub = {
         sort: () => [],
@@ -484,17 +484,18 @@ describe('Priced items component', () => {
         }
       };
 
+      subject.ngOnInit();
+
       subject.onContentReady(eventData);
       subject.dataSourceSort$.subscribe((sort) => {
         expect(sort.length).toBe(1);
         expect(sort[sort.length - 1]).toBe('itemType');
+        expect(loadSpy).toHaveBeenCalled();
+        done();
       });
-
-      expect(loadSpy).toHaveBeenCalled();
-
     });
 
-    it('should NOT update the sort if  the item type column sort is already present as the last item', () => {
+    it('should NOT update the sort if the item type column sort is already present as the last item', () => {
       const fixture = TestBed.createComponent(PricedItemsComponent);
       const subject: PricedItemsComponent = fixture.componentInstance;
       subject.dataSourceSort$ = new BehaviorSubject([]);
@@ -512,13 +513,15 @@ describe('Priced items component', () => {
         }
       };
 
+      subject.ngOnInit();
+
       subject.onContentReady(eventData);
       expect(loadSpy).not.toHaveBeenCalled();
       expect(nextSpy).not.toHaveBeenCalled();
 
     });
 
-    it('should remove the item type column if it is already present but not the last item and re-add it as the last item', () => {
+    it('should remove the item type column if it is already present but not the last item and re-add it as the last item', (done) => {
       const fixture = TestBed.createComponent(PricedItemsComponent);
       const subject: PricedItemsComponent = fixture.componentInstance;
       subject.dataSourceSort$ = new BehaviorSubject([]);
@@ -537,12 +540,14 @@ describe('Priced items component', () => {
         }
       };
 
+      subject.ngOnInit();
+
       subject.onContentReady(eventData);
       subject.dataSourceSort$.subscribe((sort) => {
         expect(sort.length).toBe(3);
         expect(sort[sort.length - 1]).toBe('itemType');
         expect(sort[sort.length-2]).toBe('Second');
-    
+        done();
       });
 
       expect(sortSpy).toHaveBeenCalled();
@@ -578,6 +583,7 @@ describe('Priced items component', () => {
 
       const expandSpy = spyOn(eventData.component, 'expandRow');
 
+      subject.ngOnInit();
       // Act
       subject.onContentReady(eventData);
 
@@ -1152,7 +1158,7 @@ describe('Priced items component', () => {
     });
   });
 
-  fdescribe('Summary saving', () => {
+  describe('Summary saving', () => {
     it('should not save when the component first loads', () => {
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
@@ -1182,7 +1188,7 @@ describe('Priced items component', () => {
       summaryFacade.summary$ = hot('ab', { a: { id: 'summary-1' }, b: { id: 'summary-1' } });
 
       let unsubscribeStub;
-      let subscribe = summaryFacade.summary$.subscribe;
+      const subscribe = summaryFacade.summary$.subscribe;
       spyOn(summaryFacade.summary$, 'subscribe').and.callFake(next => {
         const sub = subscribe.call(summaryFacade.summary$, next);
         unsubscribeStub = spyOn(sub, 'unsubscribe');
