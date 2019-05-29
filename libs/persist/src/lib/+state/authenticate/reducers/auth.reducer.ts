@@ -5,15 +5,12 @@ export interface AuthState {
     token: SessionToken | null;
     accessToken: string;
     authenticated: boolean;
-    selectedCustomer: string;
   }
   
   export const initialState: AuthState = {
     accessToken: null,
     token: null,
-    authenticated: false,
-    selectedCustomer: null
-
+    authenticated: false
   };
   
   export function authreducer(
@@ -32,17 +29,12 @@ export interface AuthState {
         return initialState;
       };
 
-      case AuthActions.AuthActionTypes.SetSelectedCustomer: {
-        return {
-          ...state, selectedCustomer: action.payload
-        }
-      }
-  
       default: {
         return state;
       }
     }
   }
   
-  export const getUser = (state: AuthState) => state;
+  // a: not used and b: doesn't belong here
+  // export const getUser = (state: AuthState) => state;
   

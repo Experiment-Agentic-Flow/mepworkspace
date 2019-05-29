@@ -1,5 +1,7 @@
 import { ScrollDispatchModule } from '@angular/cdk/scrolling';
-import { HttpClientModule } from '@angular/common/http';
+// Use this instead of HttpClientModule, or you may get Uncaught [object Object]
+// See https://stackoverflow.com/questions/48101519/karma-start-fails-headlesschrome-error-uncaught-object-object
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 // ActivatedRoute needs it
 import { RouterTestingModule } from "@angular/router/testing"
@@ -19,17 +21,15 @@ import { ItemFormGrandRowComponent } from '../../components/costlibraries/item-f
 import { WbsRowComponent } from '../../components/costlibraries/wbs-row/wbs-row';
 
 import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
-import { AttributeListPanelComponent } from '../../common/attribute-list-panel/attribute-list-panel.component';
 import { CostLibrarySettingsComponent } from '../../components/costlibraries/cost-library-settings/cost-library-settings.component';
-import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
 
-xdescribe(CostLibraryComponent.name, () => {
+describe(CostLibraryComponent.name, () => {
   let component: CostLibraryComponent;
   let fixture: ComponentFixture<CostLibraryComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, MatIconModule, TwineCommonModule, ScrollDispatchModule, HttpClientModule],
+      imports: [RouterTestingModule, MatIconModule, TwineCommonModule, ScrollDispatchModule, HttpClientTestingModule],
       // Don't declare TwineCommonModule's components here
       declarations: [
         CostLibraryComponent, ChipPanelComponent, ChipComponent, WbsRowComponent,

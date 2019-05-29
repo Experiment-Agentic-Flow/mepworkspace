@@ -13,8 +13,10 @@ import { FieldUtils } from '../../../utils/fieldutils/fieldutils'
 import { DataEntryLogic, DataEntryInfo, DataEntryMode } from "../../../common/DataEntryLogic";
 import { PropertyBindingType } from "@angular/compiler";
 import { CostTypeVM as CostType} from "apps/twineui/src/app/viewModel/costtype";
+import { map } from "rxjs-compat/operator/map";
 //import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
-
+import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
+import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 
 @Component({
     selector: "item-form-cost-row", // [] is required in selector for the component to be used as table row
@@ -28,7 +30,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
     @Input() costItem: CostItem;
     @Input() jobCostCategoryWbsItems: WbsItem[];
     //@Input() unitSearchProvider: SearchProvider; // for material types
-    @Output() fieldChanged = new EventEmitter<string>();
+    @Output() fieldChanged = new EventEmitter<object>();
  
     public costType: CostType;
     public costCenter: CostCenter;
@@ -38,13 +40,13 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
     public dataEntryLogics: DataEntryLogic[];
     public label: string;
     public iconName: string;
-    public hasHours: boolean;
+    public hasProductivity: boolean;
     public prodUnits:  {id: string, name: string}[]; 
     private _item: Item;
     private _costItem: CostItem;
     private nameof = <T>(name: keyof T) => name;
 
-    constructor() {
+    constructor(private itemService: CostLibraryItemService) {
         this.prodUnits = ProductivityUnits.list;
         this.label = "";
         this.iconName = "";
@@ -69,12 +71,12 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
             this.costType = this.costItem.costType;
             this.costCenter = this.costItem.costCenter;
 
-            this.columnInfos = this.getColumnInfosForCostType(this.costType);
+            this.columnInfos = ItemFormCostRowColumns.getColumnInfosForCostType(this.costType);
 
             const costTypeName = this.costType.name;
             const costTypeCode = this.costType.code;
 
-            this.hasHours = this.costTypeHasHours(this.costType);
+            this.hasProductivity = this.costTypeHasProductivity(this.costType);
 
             this.label = costTypeName;
             if (this.costCenter)
@@ -108,7 +110,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
                     if (isJcc)
                         this.setupJobCostCategory(logic);
                     else if (entry.fieldName === this.nameof<CostItem>("unit")) {
-                        if (this.hasHours) 
+                        if (this.hasProductivity) 
                             this.setupProdUnits(logic);
                         else
                             this.setupUnits(logic);
@@ -124,7 +126,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
      private valueChanged = (id: string, fieldName: string, dataType: DataType, newValue: any) => {
 
         // is unit is a produnit, then newValue is id of combobox entries
-        if (fieldName === this.nameof<CostItem>("unit") && this.hasHours) {
+        if (fieldName === this.nameof<CostItem>("unit") && this.hasProductivity) {
             const match = this.prodUnits.firstOrDefault(u => u.id === newValue);
             if (match)
                 newValue = match.name;
@@ -135,8 +137,29 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
             oldValue = FieldUtils.defaultValueFromDataType(dataType);
 
         if (oldValue !== newValue) {
-            FieldUtils.setFieldValue(this.costItem, fieldName, newValue);
-            this.fieldChanged.emit(fieldName);
+            const patch = new JsonPatch();
+            //FieldUtils.setFieldValue(values, fieldName, newValue);
+            //this.fieldChanged.emit(values);
+            
+            // new code to call the service
+            let dottedPath = "";
+            if (this.costCenter) // soon there will be a cost center called "_" that will always be there and we can get rid of the 'if'
+                dottedPath = this.costCenter.name + ".";
+
+            dottedPath = this.costType.code + ".";
+
+            dottedPath += fieldName;
+
+            // TODO: Double check any missing props
+            patch.replace(fieldName, newValue);
+            this.itemService.update(this.item.id, patch).subscribe(data => {
+                const itemReturned = data;
+                FieldUtils.setFieldValue(this.costItem, fieldName, newValue);
+            },
+            error => {
+                // TODO: show error state
+                console.log("error updating cost " + error);
+            });
         }
     }
 
@@ -154,8 +177,15 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
         return `item-${id}-cost-${this.costType.code}-${fieldName}` + appendCostCenterName;
     }
 
-    private costTypeHasHours(costType: CostType) {
-        return this.isLaborCostType(costType)  || this.isEquipmentCostType(costType) || this.isSubcontractorCostType(costType); 
+    private costTypeHasProductivity(costType: CostType) {
+        //if (costType.hasProductivity)
+        //    return true;
+
+        // various hacks
+        if (costType.displayNameConversion && costType.displayNameConversion.indexOf("Prod"))
+            return true;
+
+        return ItemFormCostRowColumns.isLaborCostType(costType)  || ItemFormCostRowColumns.isEquipmentCostType(costType) || ItemFormCostRowColumns.isSubcontractorCostType(costType); 
     }
 
     setupProdUnits(puLogic: DataEntryLogic) {
@@ -183,60 +213,66 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
         }
     }
 
+}
+
+// this caches the columsn that get build by costtype so we don't have to do it every time
+class ItemFormCostRowColumns {
+    // order appropriate for material        
+    static genericColInfos1 = [
+        { "fieldDisplayName": "", "fieldName": "rate", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+        { "fieldDisplayName": "", "fieldName": "code", "dataType": DataType.String, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+        { "fieldDisplayName": "", "fieldName": "conversion", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+        { "fieldDisplayName": "", "fieldName": "unit", "dataType": DataType.String, "format": "", "align": "center", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+        { "fieldDisplayName": "", "fieldName": "quantityAdjustment", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+        { "fieldDisplayName": "Job Cost Category", "fieldName": "jobCostCategory", "dataType": DataType.Object, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
+        { "fieldDisplayName": "", "fieldName": "unitCost", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+    ];
+
+    // order appropriate for the rest        
+    static genericColInfos2 = [
+        { "fieldDisplayName": "", "fieldName": "conversion", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+        { "fieldDisplayName": "", "fieldName": "unit", "dataType": DataType.String, "format": "", "align": "center", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
+        { "fieldDisplayName": "", "fieldName": "code", "dataType": DataType.String, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+        { "fieldDisplayName": "", "fieldName": "rate", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+        { "fieldDisplayName": "Job Cost Category", "fieldName": "jobCostCategory", "dataType": DataType.Object, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
+        { "fieldDisplayName": "", "fieldName": "unitCost", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+    ];
+
+    static mapCostTypesToColumnsCache = new Map<string, any[]>();
 
     // this is an idea for how to build the field list based on what is defined in the CostType "DisplayNameXXX fields.
-    getColumnInfosForCostType2(costType: CostType): any[] {//ColumnInfo[] {
+    static getColumnInfosForCostType(costType: CostType): any[] {//ColumnInfo[] {
+        let columnInfos = ItemFormCostRowColumns.mapCostTypesToColumnsCache.get(costType.code);
 
-        // order appropriate for material        
-        const genericColInfos1 = [
-            { "fieldDisplayName": "", "fieldName": "rate", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-            { "fieldDisplayName": "", "fieldName": "code", "dataType": DataType.String, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.AutoComplete },
-            { "fieldDisplayName": "", "fieldName": "conversion", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.AutoComplete },
-            { "fieldDisplayName": "", "fieldName": "unit", "dataType": DataType.String, "format": "", "align": "center", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-            { "fieldDisplayName": "", "fieldName": "quantityAdjustment", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-            { "fieldDisplayName": "Job Cost Category", "fieldName": "jobCostCategory", "dataType": DataType.Object, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
-            { "fieldDisplayName": "", "fieldName": "unitCost", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-        ];
+        if (columnInfos)
+            return columnInfos;
 
-        // order appropriate for the rest        
-        const genericColInfos2 = [
-            { "fieldDisplayName": "", "fieldName": "conversion", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.AutoComplete },
-            { "fieldDisplayName": "", "fieldName": "unit", "dataType": DataType.String, "format": "", "align": "center", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-            { "fieldDisplayName": "", "fieldName": "code", "dataType": DataType.String, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.AutoComplete },
-            { "fieldDisplayName": "", "fieldName": "rate", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-            { "fieldDisplayName": "Job Cost Category", "fieldName": "jobCostCategory", "dataType": DataType.Object, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
-            { "fieldDisplayName": "", "fieldName": "unitCost", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-        ];
+        let genericColInfos = ItemFormCostRowColumns.genericColInfos2;
+        if (ItemFormCostRowColumns.isMaterialCostType(costType))
+            genericColInfos = ItemFormCostRowColumns.genericColInfos1;
 
-
-        //let columnInfos: ColumnInfo[] = [];
-        const columnInfos = [];
-        let genericColInfos = genericColInfos2;
-        if (this.isMaterialCostType(costType))
-            genericColInfos = genericColInfos1;
-
+        columnInfos = [];
         for (const genericColInfo of genericColInfos) {
             const columnInfo = { fieldDisplayName: ""};
             let fieldDisplayName = genericColInfo.fieldDisplayName;
 
             if ( ! fieldDisplayName)
-                fieldDisplayName = this.displayNameFromFieldName(costType, genericColInfo.fieldName);
+                fieldDisplayName = FieldUtils.displayNameFromFieldName(costType, genericColInfo.fieldName);
 
             if (fieldDisplayName)
             {
-                // clone
-                Object.keys(genericColInfo).forEach(key => columnInfo[key] = genericColInfo[key]);
+                Object.assign(columnInfo, genericColInfo);
                 columnInfo.fieldDisplayName = fieldDisplayName;
                 columnInfos.push(columnInfo);
             }
         }
         
+        ItemFormCostRowColumns.mapCostTypesToColumnsCache.set(costType.code, columnInfos);
+
         return columnInfos;
     }
-
-    getColumnInfosForCostType(costType: CostType): any[] {//ColumnInfo[] {
-        return this. getColumnInfosForCostType2(costType);
-        
+/*
+    getColumnInfosForCostType2(costType: CostType): any[] {//ColumnInfo[] {
         const labeqColInfo = [
             { "fieldDisplayName": "Productivity", "fieldName": "conversion", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
             { "fieldDisplayName": "Productivity Unit", "fieldName": "unit", "dataType": DataType.String, "align": "center", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
@@ -285,48 +321,28 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
 
         return columnInfos;
     }
-
-
-    // TODO: move this somewhere better
-    // This goes through the CostType's field of the form DisplayNameXXX and returns that value of the one
-    // that matches the passsed-in fieldname (case insensitive).  For example, "conversion" would match the
-    // costType property name "displayNameConversion" and return the value of that property.
-    // return undefined if no matching defined entry is found
-    displayNameFromFieldName(costType: CostType, fieldName: string): string | undefined {
-        const prefix = "displayName";
-        const keys = Object.keys(costType);
-        
-        for (const key of keys) {
-            if ((prefix + fieldName).toLocaleLowerCase() === key.toLocaleLowerCase()) {
-                const displayName = costType[key];
-                if (displayName)
-                    return displayName;
-            }
-        }
-    
-        return undefined;
-    }
+    */
 
     // this is temp hack stuff
-    isLaborCostType(costType: CostType): boolean {
+    static isLaborCostType(costType: CostType): boolean {
         //return costType.class == CostClass.Labor; 
         return costType.code.indexOf("Labor") >= 0 ; 
     }
 
-    isEquipmentCostType(costType: CostType): boolean {
+    static isEquipmentCostType(costType: CostType): boolean {
         return costType.code.indexOf("Equip") >= 0; 
     }
 
-    isMaterialCostType(costType: CostType): boolean {
+    static isMaterialCostType(costType: CostType): boolean {
         return costType.code.indexOf("Material") >= 0; 
     }
 
-    isSubcontractorCostType(costType: CostType): boolean {
+    static isSubcontractorCostType(costType: CostType): boolean {
         return costType.code.indexOf("Subcon") >= 0; 
     }
 
-    isOtherCostType(costType: CostType): boolean {
-        return ! (this.isLaborCostType(costType) || this.isEquipmentCostType(costType) || this.isMaterialCostType(costType) || this.isSubcontractorCostType(costType)); 
+    static isOtherCostType(costType: CostType): boolean {
+        return ! (ItemFormCostRowColumns.isLaborCostType(costType) || ItemFormCostRowColumns.isEquipmentCostType(costType) || ItemFormCostRowColumns.isMaterialCostType(costType) || this.isSubcontractorCostType(costType)); 
     }
 }
 
@@ -334,5 +350,4 @@ export class ProductivityUnits {
     // TODO: this is temp hack, if we support this we will find a place for this
     static list = [{id: "qty/time", name: "qty/time"}, {id: "time/qty", name: "time/qty"}, ];
 }
-
 
