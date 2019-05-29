@@ -57,7 +57,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   displayNotificationPanel = false;
   TOOL_CATEGORY = TOOL_CATEGORY;
   showProperties = false;
-  showTicksheet = true;
   editActiveScale = false;
   editRotation = false;
 
@@ -102,6 +101,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   scaleChangedReload = false;
   activeScaleSub: any;
 
+  collapseVisible=true;
   constructor(
     private settingsService: SettingsService,
     private toolsService: ToolsService,
@@ -146,9 +146,9 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
     this.activeScaleSub = this.drawingsFacade.activeDrawingScale$.subscribe(activeScale =>{
       if(activeScale && !this.activeScale || activeScale && this.activeScale && this.activeScale.id !== activeScale.id){
-        this.setScale(activeScale);
+        this.setScale(activeScale);      
       }
-      else if(activeScale=== undefined || activeScale ===null){
+      else if(activeScale=== undefined || activeScale ===null){       
         const defaultScale = {
             id:'defaultscale',
             identifier: {},
@@ -229,10 +229,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     return combinedAuditTrail;
   }
 
-  toggleTicksheet() {
-    this.showTicksheet = !this.showTicksheet;
-  }
-
   onToolSelected(command: CanvasCommand) {
     this.setActiveCommand(command, null);
   }
@@ -250,6 +246,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   onDrawingSelected(event: any) {
+    //devnote:when we change a drawing..we do this so default view is expanded/full view
+    this.expandPanel();
     this.takeoffFacade.unloadTakeoff();
     this.activeAnnotations = null;
     this.activeAuditTrail = null;
@@ -592,6 +590,19 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
   navigateSummary() {
     this.router.navigate(['summary']);
+  }
+
+  collapsePanel(){
+    this.collapseVisible = false;
+    document.getElementById("pnlTicksheet").style.height="10%";
+    //beh subject for takeoff-ticksheet to know when to change grid height
+    this.takeoffFacade.CollapseTicksheetPanel(true);
+  }
+
+  expandPanel(){
+    this.collapseVisible = true;
+    document.getElementById("pnlTicksheet").style.height="100%";
+    this.takeoffFacade.CollapseTicksheetPanel(false);
   }
 
   ngOnDestroy() {
