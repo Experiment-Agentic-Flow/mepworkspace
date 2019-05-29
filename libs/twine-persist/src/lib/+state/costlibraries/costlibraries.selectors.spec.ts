@@ -10,7 +10,8 @@ describe('Costlibraries Selectors', () => {
   beforeEach(() => {
     const createCostlibraries = (id: string, name = ''): CostLibrary => ({
       id,
-      name: name || `name-${id}`
+      name: name || `name-${id}`,
+      status: false
     });
     storeState = {
       costlibraries: {
