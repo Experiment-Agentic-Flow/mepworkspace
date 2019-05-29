@@ -111,6 +111,11 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
 
   onUomChanged(event) {
     this.knownLength.uom = event.selectedItem;
+    if (this.calibrationStarted) {
+      this.calibrationValuesChanged();
+    } else {
+      this.calibrateScale();
+    }
   }
 
   setScale() {
