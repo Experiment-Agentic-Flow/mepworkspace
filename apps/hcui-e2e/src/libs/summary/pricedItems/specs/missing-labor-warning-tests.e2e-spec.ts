@@ -29,7 +29,7 @@ describe('Priced Items - missing labor warning tests', () => {
         await seeder.seedData(
             estimateName,
             '0000001',
-            'C:\\source\\mepworkspace\\apps\\hcui-e2e\\test-data\\pdf-drawings\\' + fileName,
+            fileName,
             takeoffData);
 
         await loginIfUserIsNotAlreadyLoggedIn();
@@ -61,11 +61,16 @@ describe('Priced Items - missing labor warning tests', () => {
 
     it('Test 4 - ensure that warning message is updated when labor is entered for one of the items with missing labor', async () => {
         const row = await warningsPage.getRowNumbersWithMissingLabor();
-        pricedItemsPage.enterNewValueInGridCell(row[0], PricedItemsGridColumns.Labor, '24.000');
+        await pricedItemsPage.enterNewValueInGridCell(row[0], PricedItemsGridColumns.Labor, '24.000');
         const noOfRows = await warningsPage.getNumberOfRowsWithMissingLabor();
-        if (noOfRows <= 1) expect(warningsPage.laborSingularWarning.getText()).toEqual('' + noOfRows + ' of your Priced Items is missing labor.');
-        else expect(warningsPage.laborPluralWarning.getText()).toEqual('' + noOfRows + ' of your Priced Items are missing labor.');
-        pricedItemsPage.enterNewValueInGridCell(row[0], PricedItemsGridColumns.Labor, '0.000');
+        if (noOfRows <= 1) {
+            await expect(warningsPage.laborSingularWarning.getText()).toEqual('' + noOfRows + ' of your Priced Items is missing labor.');
+        }
+        else {
+            await expect(warningsPage.laborPluralWarning.getText()).toEqual('' + noOfRows + ' of your Priced Items are missing labor.');
+        }
+
+        await pricedItemsPage.enterNewValueInGridCell(row[0], PricedItemsGridColumns.Labor, '0.000');
     })
 
     it('Test 5 - ensure that show items link text is correct', () => {
@@ -111,7 +116,7 @@ describe('Priced Items - missing labor warning tests', () => {
     })
 
     it('Test 11 - ensure that labor warning message is not displayed when labor is entered for all the items with missing labor', async () => {
-        await warningsPage.enteLaborForAllRowsWithMissingLabor();
+        await warningsPage.enterLaborForAllRowsWithMissingLabor();
         await expect(warningsPage.isLaborWarningDisplayed()).toBeFalsy();
     })
 })

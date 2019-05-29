@@ -27,7 +27,7 @@ describe('Priced Items - missing net price warning tests', () => {
         await seeder.seedData(
             estimateName,
             '0000001',
-            'C:\\source\\mepworkspace\\apps\\hcui-e2e\\test-data\\pdf-drawings\\' + fileName,
+            fileName,
             takeoffData);
 
         await loginIfUserIsNotAlreadyLoggedIn();
