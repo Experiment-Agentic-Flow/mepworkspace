@@ -77,12 +77,13 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   initNewRun = false;
   newRunInfo = null;
   runPending = false;
+  userQuantityEdit = false;
   @ViewChild('ticksheetGridView') tickSheetDataGrid;
   @ViewChild('tbQuantity') tbQuantity;
   @ViewChild('groupedSystemsSelectBox') groupedSystemsSelectBox;
   @ViewChild('groupedItemsSelectBox') groupedItemsSelectBox;
   @ViewChild('sizesSelectBox') sizesSelectBox;
-  
+
   constructor(
     private estimatesService: EstimatesFacade,
     public sanitizer: DomSanitizer,
@@ -408,10 +409,14 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       newRecord.materialName = selectedFitting.materialName;
       newRecord.itemType = selectedFitting.product;
 
+      newRecord.userQuantityEdit = this.userQuantityEdit;
+
       const index = this.activeAuditTrail.indexOf(updateItem);
       if (index > 0) this.activeAuditTrail[index] = newRecord;
 
       this.takeoffTicksheetDataEvent.emit(newRecord);
+
+      this.userQuantityEdit = false;
     }
   }
 
@@ -441,6 +446,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   onQuantityChanged(evt: any, data: any): void {
     data.setValue(evt.value);
+    this.userQuantityEdit = true;
   }
 
   setMaterialValue(rowData: any, value: any): void {
