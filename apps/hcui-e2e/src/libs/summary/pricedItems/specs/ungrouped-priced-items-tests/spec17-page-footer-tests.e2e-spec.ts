@@ -27,7 +27,7 @@ describe('Priced Items - Summary page footer Tests', () => {
 
         await loginIfUserIsNotAlreadyLoggedIn();
         await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickDropDownChevron();
+        await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
     })
 
@@ -52,7 +52,7 @@ describe('Priced Items - Summary page footer Tests', () => {
     //     pricedItemsPage.backLink.click();
     //     expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/takeoff');
     //     browser.sleep(5000);
-    //     takeoffPage.clickDropDownChevron();
+    //     takeoffPage.clickMenuButton();
     //     takeoffPage.clickSummaryLink();
     // })
 

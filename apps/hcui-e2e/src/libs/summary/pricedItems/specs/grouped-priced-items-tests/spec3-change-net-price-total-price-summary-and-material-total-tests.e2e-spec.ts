@@ -91,7 +91,7 @@ describe('Priced Items - Change net price and total price summary calculation te
 
         await loginIfUserIsNotAlreadyLoggedIn();
         await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickDropDownChevron();
+        await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
         await groupingDropDownList.groupByColumn(PricedItemsGridColumns.System);
     })

@@ -91,7 +91,7 @@ describe('Priced Items - Change labor and total labor summary Tests', () => {
 
         await loginIfUserIsNotAlreadyLoggedIn();
         await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickDropDownChevron();
+        await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
         await pricedItemsPage.sortByColumn(PricedItemsGridColumns.ItemDescription);
         await groupingDropDownList.groupByColumn(PricedItemsGridColumns.System);
