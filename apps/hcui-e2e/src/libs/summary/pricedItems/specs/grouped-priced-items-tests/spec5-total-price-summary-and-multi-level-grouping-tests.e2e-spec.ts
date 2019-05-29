@@ -87,12 +87,10 @@ describe('Priced Items - Multi level grouping and total price summary Tests', ()
     ]
 
     beforeAll(async () => {
-        await seeder.login(
-            process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
-
-        await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
-
         const estimate = await seeder.createEstimate(estimateName, '0000001');
+
+        await seeder.login(process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
+        await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
 
         await seeder.seedDaataForEstimate(
             estimate,
@@ -106,7 +104,7 @@ describe('Priced Items - Multi level grouping and total price summary Tests', ()
 
         await loginIfUserIsNotAlreadyLoggedIn();
         await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickDropDownChevron();
+        await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
         await groupingDropDownList.groupByColumn(PricedItemsGridColumns.Drawing);
         await groupingDropDownList.groupByColumn(PricedItemsGridColumns.System);
@@ -156,5 +154,8 @@ describe('Priced Items - Multi level grouping and total price summary Tests', ()
         const displayedProjectTotal = await pricedItemsPage.getProjectTotal();
 
         expect(displayedProjectTotal).toEqual('$' + expectedProjectTotal);
+        //const displayedMaterialTotal = await pricedItemsPage.getMaterialTotal();
+
+        //expect(displayedMaterialTotal).toEqual('$'+expectedMaterialTotal);
     })
 });

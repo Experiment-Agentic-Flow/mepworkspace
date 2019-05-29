@@ -53,10 +53,26 @@ export function takeoffReducer(
     }
     case TakeoffActionTypes.AddTakeoffCanvasCommand: {
       let activeCommand = state.activeCommand;
-      const newCommandList = [...state.canvasCommands, action.payload];
+      let newCommandList = [...state.canvasCommands];
+
+      //if current active command is blocking and incoming command executeImmediately, remove block and set new command
+      if(state.activeCommand && state.activeCommand.blocking && action.payload.executeImmediately){
+        activeCommand = action.payload;
+        newCommandList = newCommandList.slice(1);
+      } //if command isnt to be executed immediately add it to the pending commmands
+      else if(!action.payload.executeImmediately){
+        newCommandList.push(action.payload);
+      }
+      else{ //if execute immediately make command the current active
+        activeCommand = action.payload;
+      }
+
+      //if no active command pull first from the stack
       if(!state.activeCommand){
         activeCommand = newCommandList[0];
       }
+
+
       state = {
         ...state,
         canvasCommands: newCommandList,

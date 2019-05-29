@@ -110,11 +110,8 @@ describe('Priced Items - Grouping extension Tests', () => {
     ]
 
     beforeAll(async () => {
-        await seeder.login(
-            process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
-
+        await seeder.login(process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
         await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
-
         await seeder.seedData(
             estimateName,
             '0000001',
@@ -123,7 +120,7 @@ describe('Priced Items - Grouping extension Tests', () => {
 
         await loginIfUserIsNotAlreadyLoggedIn();
         await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickDropDownChevron();
+        await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
     })
 
@@ -143,7 +140,7 @@ describe('Priced Items - Grouping extension Tests', () => {
 
     it('Test 3 - ensure that group by column names are correct in the group picker list', async () => {
         await groupingDropDownList.displayGroupPickerDropDownList();
-        await expect(groupingDropDownList.verifyGroupByColumnNamesInGroupPickerList()).toEqual(['Drawing', 'System', 'Material', 'Item Type', 'Manufacturer']);
+        await expect(groupingDropDownList.getGroupByColumnNamesInGroupPickerList()).toEqual(['Drawing', 'System', 'Material', 'Item Type', 'Manufacturer']);
         await groupingDropDownList.closeGroupPickerDropDownList();
     })
 
@@ -216,5 +213,5 @@ describe('Priced Items - Grouping extension Tests', () => {
     it('Test 14 - ensure that correct number of rows are displayed when items are ungrouped', async () => {
         await groupingDropDownList.ungroupByColumn(PricedItemsGridColumns.System);
         expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(4);
-    })
+    });
 });

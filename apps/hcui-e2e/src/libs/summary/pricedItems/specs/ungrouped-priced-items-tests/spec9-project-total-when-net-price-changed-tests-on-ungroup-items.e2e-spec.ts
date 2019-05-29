@@ -1,7 +1,7 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
 import { deleteAllEstimates } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
-import { calculateProjectTotal  } from "../../utils/calculations-helper.util";
+import { calculateProjectTotal } from "../../utils/calculations-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { SeedDataUtils } from "../../utils/seed-data.util";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
@@ -108,21 +108,21 @@ describe('Priced Items - Project total when net price changed Tests', () => {
             fileName,
             dataArray);
 
-        totalPriceForRow1 = formatNumber(dataArray[2].quantity * dataArray[2].netPrice, ''+localisation, '1.2-2');
+        totalPriceForRow1 = formatNumber(dataArray[2].quantity * dataArray[2].netPrice, '' + localisation, '1.2-2');
 
         rolledUpQuantityForRow2 = dataArray[0].quantity + dataArray[1].quantity;
-        totalPriceForRow2 = formatNumber(rolledUpQuantityForRow2 * dataArray[0].netPrice, ''+localisation, '1.2-2');
+        totalPriceForRow2 = formatNumber(rolledUpQuantityForRow2 * dataArray[0].netPrice, '' + localisation, '1.2-2');
 
         rolledUpQuantityForRow3 = dataArray[3].quantity + dataArray[4].quantity;
-        totalPriceForRow3 = formatNumber(rolledUpQuantityForRow3 * dataArray[3].netPrice, ''+localisation, '1.2-2');
+        totalPriceForRow3 = formatNumber(rolledUpQuantityForRow3 * dataArray[3].netPrice, '' + localisation, '1.2-2');
 
         const projectTotal = parseFloat(totalPriceForRow1.replace(/,/g, '')) + parseFloat(totalPriceForRow2.replace(/,/g, '')) + parseFloat(totalPriceForRow3.replace(/,/g, ''));
 
-        expectedProjectTotal = formatNumber(projectTotal, ''+localisation, '1.2-2');
+        expectedProjectTotal = formatNumber(projectTotal, '' + localisation, '1.2-2');
 
         await loginIfUserIsNotAlreadyLoggedIn();
         await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickDropDownChevron();
+        await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
         await pricedItemsPage.sortByColumn(PricedItemsGridColumns.ItemDescription);
     })
@@ -145,15 +145,15 @@ describe('Priced Items - Project total when net price changed Tests', () => {
 
         const displayedProjectTotal = await calculateProjectTotal();
 
-        const newTotalPriceForRow3 = formatNumber(rolledUpQuantityForRow3 * 99.99, ''+localisation, '1.2-2');
+        const newTotalPriceForRow3 = formatNumber(rolledUpQuantityForRow3 * 99.99, '' + localisation, '1.2-2');
         const projectTotal = parseFloat(totalPriceForRow1.replace(/,/g, '')) + parseFloat(totalPriceForRow2.replace(/,/g, '')) + parseFloat(newTotalPriceForRow3.replace(/,/g, ''));
 
-        newExpectedProjectTotal = formatNumber(projectTotal, ''+localisation, '1.2-2');
+        newExpectedProjectTotal = formatNumber(projectTotal, '' + localisation, '1.2-2');
 
         expect(displayedProjectTotal).toEqual(newExpectedProjectTotal);
     })
 
     it('Test 4 - ensure that correct project total is displayed when net price is changed for row 3', () => {
-        expect(pricedItemsPage.getProjectTotal()).toEqual('$'+newExpectedProjectTotal);
+        expect(pricedItemsPage.getProjectTotal()).toEqual('$' + newExpectedProjectTotal);
     })
 })

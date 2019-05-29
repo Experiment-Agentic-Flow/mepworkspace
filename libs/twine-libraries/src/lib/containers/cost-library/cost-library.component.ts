@@ -40,24 +40,27 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   readonly wbsTypeChipConfig = new Type2ChipConfig();
   readonly costCenterChipConfig = new Type2ChipConfig();
 
-  // TODO: Validation
   readonly costCenterInput = new TextInputLogic();
 
-  // Or use CL svc client instead of facade
   constructor(
     private route: ActivatedRoute, 
     private costLibraryService: CostLibraryService,
     private costLibraryItemService: CostLibraryItemService,
     private costCenterService: CostCenterService) {
-      this.library = new LibraryDataVM();
+    this.library = new LibraryDataVM();
+
+    this.costCenterInput.validateKey = () => this.validateCostCenterKey();
+    this.costCenterInput.validateBlur = () => this.validateCostCenterBlur();
   }
 
   ngOnInit() {
     this.sub = this.route.params.subscribe(params => {
       let costLibraryId = params['costLibraryId'];
+      let isSampleLib = costLibraryId == LibraryDataVM.sampleId;
 
-      if (costLibraryId != "12345"){
+      if (!isSampleLib) {
         this.costLibraryService.getLibraryForSpreadsheet(costLibraryId).subscribe(data => {
+          this.library = new LibraryDataVM();
           let dto = data as LibraryDataDto;
           this.mapLibraryDtoToVM(dto);
           this.setBreadcrumbs(this.library.name);
@@ -81,8 +84,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     vm.id = dto.id;
     vm.name = dto.name;
     vm.notes = dto.notes;
+    vm.enablePricing = dto.enablePricing;
 
-    if (dto.costCenters.length > 0){
+    if (dto.costCenters && dto.costCenters.length > 0){
       this.library.costCenters = [];
       dto.costCenters.forEach(cc => {
         let ccvm = new CostCenterVM();
@@ -167,40 +171,53 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   public addItem() {
-      const item = new ItemDto();
-      item.libraryId = this.library.id;
-      item.id = undefined;
-      item.description = `Test Item ${Math.random()}`;  // TODO: I18N
-      item.takeoffUnit = "each";
-      item.code = "";
-      item.formulaId = "1";
-      item.costs = {};
-       //item.costCenterCosts = {};
+    const item = new ItemDto();
+    item.libraryId = this.library.id;
+    if (this.library.isSampleLib)
+      item.id = `Test Item Id ${Math.random()}`;
+
+    item.description = `Test Item ${Math.random()}`;  // TODO: I18N
+    item.takeoffUnit = "each";
+    item.code = "";
+    item.formulaId = "1";
+    item.costs = {};
+    //item.costCenterCosts = {};
 
 
-      const itemVM = new ItemVM();
-      this.mapItemDtoToVM(item, itemVM);
-      this.library.items.push(itemVM);
-      this.itemsContainerComponent.addItemRow(itemVM);  
-/*
-      // pretty sure we don't add the item to the db yet, must wait for the user to enter a unique code
+    //const itemVM = new ItemVM();
+    //this.mapItemDtoToVM(item, itemVM);
+    //this.library.items.push(itemVM);
+    //this.itemsContainerComponent.addItemRow(itemVM);
 
-      //this.costLibraryItemsFacade.createCostLibraryItem(item);
-      //console.log("created a new item " + item.id);
-      //let dto = new ItemDto();
-      //this.mapItemVMToDto(dto, item);
-      this.costLibraryItemService.createCostLibraryItem(item).subscribe(data => {
-        const itemVM = new ItemVM();
-        this.mapItemDtoToVM(item, itemVM);
-        this.library.items.push(itemVM);
-        this.itemsContainerComponent.addItemRow(itemVM);  
+    // pretty sure we don't add the item to the db yet, must wait for the user to enter a unique code
 
-        console.log ("success saving change");
+    //this.costLibraryItemsFacade.createCostLibraryItem(item);
+    //console.log("created a new item " + item.id);
+    //let dto = new ItemDto();
+    //this.mapItemVMToDto(dto, item);
+
+    if (!this.library.isSampleLib){
+      this.costLibraryItemService.add(item).subscribe(data => {
+        item.id = data.id;
+        this.onItemAdded(item);
       }, error => {
-          console.log ("error saving change");
+        // Don't use + or it'll give [object Object]
+        console.log ("error adding an item: ", error);
       });
-*/
+    } else {
+      this.onItemAdded(item);
     }
+  }
+
+  private onItemAdded(item: ItemDto){
+    const itemVM = new ItemVM();
+    this.mapItemDtoToVM(item, itemVM);
+    this.library.items.push(itemVM);
+    this.itemsContainerComponent.addItemRow(itemVM);
+    this.library = this.duplicateLibrary(this.library);
+
+    console.log (`success adding an item: id=${item.id}`);
+  }
 
   mapItemVMToDto(dto: ItemDto, vm: ItemVM) {
     const nameof = <T>(name: keyof T) => name;   
@@ -245,8 +262,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     dto.name = name;
     dto.libraryId = this.library.id;
 
-    if (this.library.id !== "12345"){
-      this.costCenterService.create(dto).subscribe(
+    if (!this.library.isSampleLib){
+      this.costCenterService.add(dto).subscribe(
         data => {
           dto.id = data.id;
           this.costCenterAdded(dto);
@@ -285,8 +302,28 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     console.log(`TODO: Use ${newSelection.length} cost centers in item rows`)
   }
 
-  private createMockLibrary (libId: string) : LibraryDataVM
-  {
+  // TODO: Way to cancel input
+  private validateCostCenterKey(): boolean {
+    if (this.costCenterInput.value.length > CostCenterDto.constraints.name.maxLength) {
+      this.costCenterInput.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      this.costCenterInput.errorArgs = { maxLength: CostCenterDto.constraints.name.maxLength };
+      return false;
+    }
+
+    this.costCenterInput.errorCode = '';
+    return true;
+  }
+
+  private validateCostCenterBlur(): boolean {
+    if (!this.costCenterInput.hasValue || this.costCenterInput.value.trim() == '') {
+      this.costCenterInput.errorCode = 'FieldDataError_FieldIsRequired';
+      return false;
+    }
+
+    return !this.costCenterInput.hasError;
+  }
+
+  private createMockLibrary (libId: string) : LibraryDataVM {
     //TODO: get real library data
     var library = new LibraryDataVM;
     library.id = libId;
@@ -297,7 +334,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     library.systemCostTypes = [];
     library.costCenters = [];
     library.name = "Sample Cost Library";
-
+    
     //cost types
     let costType = new CostTypeVM();
     costType.id = "1";
@@ -524,6 +561,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     wbs9.name = "Insured";
     library.systemWbses.push(wbs9);
 
+    library.enablePricing = true;
     library.costCenters = [];
 
     let costCenter = new CostCenterVM();
@@ -575,7 +613,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     item.wbses[wbs9WbsType.code] = wbs9;
 
     let count = 5;
-    let breakpointhere = 2;
+    let breakpointHere = 1;
 
     for (let ix = 0; ix < count; ix++) {
       //second item
