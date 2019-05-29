@@ -185,6 +185,7 @@
     <!-- Grouped Header Template -->
     <div *dxTemplate="let cell of 'groupedHeaderCell'" [attr.data-test-group-header]="cell.column.dataField" [attr.data-test-group-value]="cell.key">
         <dx-check-box id="selectGroupCheckbox"
+          [elementAttr]="{ class: 'dx-datagrid-checkbox-size' }"
           [value]="isGroupSelected(cell) | async"
           (onValueChanged)="toggleGroupRowSelection($event.value, cell)">
       </dx-check-box>
@@ -214,9 +215,8 @@
 </div>
 
 
-<!-- Updated footer to use new classes. Still a WIP but don't want to step on any toes -->
 <div class="footer">
-  <mep-apply-discount class="align-self-center"></mep-apply-discount>
+  <mep-apply-discount *ngIf="allowEditing$ | async" class="align-self-center"></mep-apply-discount>
   
   <div class="pricing-button">
     <div class="footer-totals">
