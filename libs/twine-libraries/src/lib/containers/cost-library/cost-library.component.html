@@ -15,7 +15,12 @@
               <!-- Title -->
               <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb>
               <!-- font buttons -->
-              <icon-button fontIcon="true" shouldShowCircle="false" icon="settings" class="library-icon" id="settings" i18n-title="Settings@@Settings" title="Settings"></icon-button>
+              <icon-button 
+                id="settings"
+                fontIcon="true" shouldShowCircle="false" icon="settings" class="library-icon"  
+                i18n-title="Settings@@Settings" title="Settings"
+                (onButton)="settingsPanel.show()">
+              </icon-button>
               <icon-button fontIcon="true" shouldShowCircle="false" icon="model_grid" class="library-icon" id="gridon" i18n-title="View Grid@@View_Grid" title="View Grid"></icon-button>
               <icon-button fontIcon="true" shouldShowCircle="false" icon="filter" class="library-icon" id="filter" i18n-title="Filter@@Filter" title="Filter"></icon-button>
 
@@ -36,14 +41,13 @@
                   (onChipMenu)="wbsTypeChipMenuClicked($event)" (onAdd)="onAddWbsType($event, panel1)"
                   (onSelect)="onSelectWbsType($event)"></chip-panel>
               </div>              
-              <div class="col-6 p-0 pl-3" *ngIf="library && library.costCenters && library.costCenters.length > 0">
-                <!-- Hide it if multi-dimensional pricing is OFF; TODO: Distinguish removing all CC from turning off multi-dim pricing -->
-                <!-- TODO: Add button title -->
-                <chip-panel #panel2 id="panel2" [config]="costCenterChipConfig" maxLength="128" [multiple]="true"
+              <div class="col-6 p-0 pl-3" *ngIf="library && library.enablePricing">
+                <!-- Hide it if multi-dimensional pricing is OFF. In future, distinguish removing all CC from turning off multi-dim pricing -->
+                <chip-panel id="panel2" [config]="costCenterChipConfig" maxLength="128" [multiple]="true"
                   panelTitle="COST CENTERS" i18n-panelTitle="COST CENTERS@@CostLibraryComponent_Labels_CostCenters"
-                  [itemsSource]="library.costCenters" [itemsSearch]="library.costCenters"
-                  (onAdding)="onAddingCostCenter()" [chipIdAdded]="costCenterIdAdded"
-                  (onSelect)="onSelectCostCenter($event)">
+                  addButtonTitle="Add Cost Center" i18n-addButtonTitle="Add Cost Center@@CostLibraryComponent_Labels_AddCostCenter"
+                  [itemsSource]="library.costCenters" [chipIdAdded]="costCenterIdAdded"
+                  (onAdding)="onAddingCostCenter()" (onSelect)="onSelectCostCenter($event)">
                   <text-input *ngIf="addingCostCenter" id="panel2-editor" style="max-width: 150px; margin: 2px" 
                     [textInput]="costCenterInput" placeHolder="" maxLength="64" [isCssMedium]="true"
                     (onEditingCompletedEvent)="applyCostCenterChanges()">
@@ -53,10 +57,10 @@
             </div>
           </div>
         </div>
-        <items-container [library]=library></items-container>
-        <!--<side-panel #settingsPanel id="settingsPanel" class="side-panel-float-right">
-          <cost-library-settings [libraryLogic]="logic"></cost-library-settings>
-        </side-panel> -->
+        <items-container [library]="library"></items-container>
+        <side-panel #settingsPanel id="settingsPanel" style="top: 0; right: 0;">
+          <cost-library-settings [library]="library"></cost-library-settings>
+        </side-panel>
       </div>
     </div>
   </div>

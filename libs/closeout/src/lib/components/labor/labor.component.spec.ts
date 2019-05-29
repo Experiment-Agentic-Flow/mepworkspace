@@ -32,10 +32,7 @@ describe('LaborComponent', () => {
     laborCostTotal: 0,
     directStarted: false,
     indirectStarted: false,
-    breakdownStarted: false,
-    factoredHours: 0,
-    totalCost: 0
-
+    breakdownStarted: false
   }
 
   const dummyBoolean = true;

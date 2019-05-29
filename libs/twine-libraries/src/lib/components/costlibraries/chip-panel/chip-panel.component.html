@@ -1,7 +1,7 @@
 <div class="row">
     <span id="{{id}}-title" class="chip-panel-title">{{panelTitle}}:</span>
 </div>
-<expando-row rowHeight="3em">
+<expando-row rowHeight="4em">
     <div #chipslist id="chipslist" class="col d-flex flex-row flex-wrap align-items-center">
         <chip *ngFor="let item of items" cdkDrag class="drop-box" [item]="item" [maxWidth]="maxLength"
               (onSave)="saveChip($event)" (onRemove)="removeChip($event)" (onClick)="chipClicked($event)" (onMenuItem)="onChipMenu.next($event)">
@@ -11,9 +11,8 @@
     </div>    
     <div class="col-auto">
         <mat-icon id="{{id}}-add-button" class="chip-add-btn align-self-center"
-                  fontSet="twine" fontIcon="icon-add-circle"
                   (click)="add()" (keydown)="onAddBtnDown($event)"
-                  tabindex="0" title="!!!Need to replace icon!!!"></mat-icon>
+                  tabindex="0" title="{{addButtonTitle}}">add_circle_outline</mat-icon>
     </div>
 </expando-row>
 
