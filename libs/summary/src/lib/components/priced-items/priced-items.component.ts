@@ -25,8 +25,9 @@ declare interface GroupRowInfo {
   styleUrls: ['priced-items.component.scss']
 })
 export class PricedItemsComponent implements OnInit {
- 
+
   @ViewChild('pricedItemsGrid') dataGrid: DxDataGridComponent;
+ 
   public groupRowState: { [groupRowKey: string]: GroupRowInfo } = {};
   public groupPickerOptions = []
   public selectedGroupPickerKeys = [];
@@ -34,7 +35,10 @@ export class PricedItemsComponent implements OnInit {
   public totalLaborHours$: Observable<number>;
   public totalMaterialCost$: Observable<number>;
   public dataSource$: Observable<DataSource>;
-  public currentFilter = { key: 'auto', name: 'Immediately' };
+  public expandedGroups: string[][] = [];
+  public applyFilterWhen: any = { key: 'auto', name: 'Immediately' };
+  public currentFilter = null;
+  
   private readonly keyFieldName = 'id';
   private pricedItemTypeOrder: ItemTypeOrder[];
   public dataSourceSort$: BehaviorSubject<any[]>;
@@ -72,7 +76,8 @@ export class PricedItemsComponent implements OnInit {
           key: this.keyFieldName,
           onUpdating: (key, update) => this.dataSourceUpdating(update, items.find(x => x.id === key))
         }),
-        sort: sort
+        sort: sort,
+        filter: this.currentFilter
       })));
 
     this.groupPickerOptions = [
@@ -254,6 +259,20 @@ export class PricedItemsComponent implements OnInit {
       location: 'before',
       template: 'groupPicker'
     })
+  }
+
+  applyMissingInformationFilter() {
+    this.currentFilter = [
+      ['!', [ 'netPrice', '>', 0]],
+      'or',
+      ['!', [ 'laborHours', '>', 0]]
+    ];
+    this.dataGrid.instance.filter(this.currentFilter);
+  }
+
+  clearFilter() {
+    this.currentFilter = null;
+    this.dataGrid.instance.clearFilter();
   }
 
   groupPickerSelectionChanged(e) {

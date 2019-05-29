@@ -8,6 +8,8 @@ import { ToolbarComponent } from '../../components/toolbar/toolbar.component';
 import { CanvasComponent } from '../../components/canvas/canvas.component';
 import { ContextMenuComponent } from '../../components/context-menu/context-menu.component';
 import { EditObjectComponent } from '../../components/edit-object/edit-object.component';
+ 
+
 import {
   DxDataGridModule,
   DxColorBoxModule,
@@ -45,14 +47,19 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { takeoffRoutes } from '../../takeoff.module';
 import { AppRoutingModule } from 'apps/hcui/src/app/app-routing.module';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { Router } from '@angular/router';
+import { Routes, Router } from '@angular/router';
 import { DrawingRotationComponent } from 'libs/drawings/src/lib/components/drawing-rotation/drawing-rotation.component';
 import { HotkeysService } from 'angular2-hotkeys';
+import { Component } from '@angular/core';
 
+
+@Component({ template: '' })
+class FakeComponent {}
 
 describe('TakeoffComponent', () => {
   let component: TakeoffComponent;
   let fixture: ComponentFixture<TakeoffComponent>;
+
 
   let MEPCanvasStub: IMEPCanvas;
   let mockDrawings;
@@ -204,6 +211,15 @@ describe('TakeoffComponent', () => {
   ];
 
   beforeEach(() => {
+
+
+    beforeEach(async(() => {
+      const routes: Routes = [
+        { path: 'summary', component: FakeComponent },
+         
+      ];
+
+
     TestBed.configureTestingModule({
       declarations: [
         TakeoffComponent,
@@ -238,7 +254,7 @@ describe('TakeoffComponent', () => {
         DxDropDownBoxModule,
         DxTreeViewModule,
         HttpClientTestingModule,
-        RouterTestingModule
+        RouterTestingModule.withRoutes(routes) 
       ],
       providers: [
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
@@ -247,11 +263,12 @@ describe('TakeoffComponent', () => {
         { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub},
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub},
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub},
-        { provide: Router, useValue: {} },
+       // { provide: Router, useValue: {} },
+       { provide: Router, useClass: routes },
         { provide: HotkeysService, useFactory: () => ({ add: () => {} }) }
       ]
     }).compileComponents();
-  });
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffComponent);
@@ -436,4 +453,5 @@ describe('TakeoffComponent', () => {
       // expect(component.activeCommand).toBe(mockChangeScaleCommand);
     });
   });
+});
 });

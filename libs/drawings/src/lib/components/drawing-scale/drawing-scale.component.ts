@@ -1,21 +1,23 @@
-import { Component, OnInit, Input, Output, EventEmitter, OnDestroy, OnChanges, SimpleChange } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, OnDestroy, OnChanges, SimpleChange, ViewChild } from '@angular/core';
 
 import { Observable } from 'rxjs';
 import { Scale } from '../../models/scale-model';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { ToolsService } from '@hcworkspace/persist';
 
+
 @Component({
   selector: 'mep-drawing-scale',
   templateUrl: './drawing-scale.component.html',
-  styleUrls: ['./drawing-scale.component.css']
+  styleUrls: ['./drawing-scale.component.scss']
 })
 export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
   @Input() activeDrawing: any;
   @Input() showInstructions: boolean;
   @Input() calculatedScale: Scale;
   scales$: Observable<Scale[]>;
-  allDrawingScales$: Observable<any[]>;
+  allDrawingScales$: Observable<any>;
+
   @Output() scaleChangedEvent = new EventEmitter<Scale>();
   @Output() calibrateScaleEvent = new EventEmitter<any>();
   @Output() cancelCalibrateScaleEvent = new EventEmitter<any>();
@@ -23,13 +25,15 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
   suggestedScale$: Observable<Scale>;
   suggestedScale: Scale;
   customScale = false;
-  ignorePrevious = false;
+  ignorePrevious = true;
   unitOfMeasure: any;
   scaleSub: any;
   suggestedSub: any;
   activeScale: Scale;
   selectedScale: Scale;
   calibrationStarted = false;
+  @ViewChild('scaleSelectBox') scaleSelectBox;
+  @ViewChild('unitOfMeasureSelectBox') unitOfMeasureSelectBox;
 
   knownLength = {
     value: 0,
@@ -49,9 +53,11 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   ngOnInit() {
+
+
     this.drawingsFacade.loadAllScales();
     //  this.activeScale = this.activeDrawing && this.activeDrawing.scale ? this.activeDrawing.scale : null;
-
+    
     this.scaleSub = this.drawingsFacade.selectedScale$.subscribe(selectedScale => {
       if (selectedScale) {
         this.selectedScale = selectedScale;
@@ -98,7 +104,9 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   onScaleChanged(event) {
-    this.drawingsFacade.selectDrawingScale(event.value);
+    if (event.value !== '') {
+      this.drawingsFacade.selectDrawingScale(event.value);
+    }
   }
 
   onUomChanged(event) {
@@ -106,11 +114,9 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   setScale() {
-    if (this.selectedScale) {
-      //active scale is set by redux when scale drop down is changed, setScale just emits that value to the parent container (takeoff)
-      this.drawingsFacade.editDrawingScale(this.activeDrawing.id, this.selectedScale.id, this.activeDrawing.scaleId);
-      this.scaleChangedEvent.emit(this.selectedScale);
-    }
+    //active scale is set by redux when scale drop down is changed, setScale just emits that value to the parent container (takeoff)
+    this.drawingsFacade.editDrawingScale(this.activeDrawing.id, this.selectedScale.id, this.activeDrawing.scaleId);
+    this.scaleChangedEvent.emit(this.selectedScale);
   }
 
   calibrateScale() {
@@ -149,6 +155,18 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
       this.scaleChangedEvent.emit(this.suggestedScale);
       this.cancelCalibrate();
     }
+  }
+
+  cancelScale() {
+    if (!this.customScale) {
+      this.scaleSelectBox.instance.reset();
+    }
+
+    if (this.customScale) {
+      this.unitOfMeasureSelectBox.instance.reset();
+      this.knownLength.value = 0;
+    }
+    this.customScale = false;
   }
 
   ngOnDestroy() {
