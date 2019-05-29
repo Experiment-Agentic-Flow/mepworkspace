@@ -1,7 +1,7 @@
 <div style="padding-top: 12px;">
   <mep-missing-information-warning-box></mep-missing-information-warning-box>
 
-  <dx-data-grid id="priced-items-grid"
+  <dx-data-grid id="priced-items-grid" #pricedItemsGrid
     [dataSource]="dataSource$ | async" showRowLines="true" [showBorders]="true"
     (onExporting)="onExporting($event)"
     (onExported)="onExported($event)"
@@ -18,10 +18,13 @@
     <dxo-scrolling mode="virtual"></dxo-scrolling>
 
     <dxo-search-panel
+        id = "searchBox"
         [visible]="true"
-        [width]="240"
+        [width]="240"      
         placeholder="Search...">
     </dxo-search-panel>
+
+    <dxo-sorting mode="multiple"></dxo-sorting>
 
     <dxo-filter-row
         [visible]="false"
@@ -66,7 +69,7 @@
     </dxi-column>
 
     <dxi-column dataField="itemType" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
-      [width]="80" [allowEditing]="false" [showInColumnChooser]="false">
+      [width]="80" [allowEditing]="false" [showInColumnChooser]="false" [sortingMethod]="sortPricedItemsByItemType" [calculateSortValue]="getItemTypeSortValue" [sortIndex]="0" sortOrder="asc" [allowSorting]="true">
     </dxi-column>
 
     <dxi-column dataField="itemDescription" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
@@ -213,7 +216,7 @@
 
 <!-- Updated footer to use new classes. Still a WIP but don't want to step on any toes -->
 <div class="footer">
-  <!-- <mep-apply-discount class="align-self-center"></mep-apply-discount> This isn't included anymore? -->
+  <mep-apply-discount class="align-self-center"></mep-apply-discount>
   
   <div class="pricing-button">
     <div class="footer-totals">

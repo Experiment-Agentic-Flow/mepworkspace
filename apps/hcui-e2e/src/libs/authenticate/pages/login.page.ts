@@ -6,8 +6,6 @@ export class LoginPage {
     username = browser.driver.findElement(by.id('user'));
     password = browser.driver.findElement(by.id('password'));
     signInButton = browser.driver.findElement(by.id('signin'));
-    loginForm = browser.element(by.id('loginForm'));
-    userAvatar = browser.element(by.id('userAvatar'));
 
     async login(name: string, password: string) {
         await this.username.clear();

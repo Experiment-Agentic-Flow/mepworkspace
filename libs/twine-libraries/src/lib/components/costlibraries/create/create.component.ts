@@ -163,8 +163,7 @@ export class CreateComponent implements OnInit {
   removeEditCostCenter(chipItem: ChipItem) {
     // tslint:disable-next-line: triple-equals
     let item = this.costCenters.firstOrDefault(i => i.id == chipItem.id);
-    if(chipItem.isSelected = true)
-    return this.costCenters.remove(item);
+    if ((chipItem.isSelected = true)) return this.costCenters.remove(item);
   }
 
   validateNameKey(): boolean {
@@ -205,8 +204,7 @@ export class CreateComponent implements OnInit {
   }
 
   get createButtonDisabled() {
-    if (this.step === 2)
-    return this.step2Disabled;
+    if (this.step === 2) return this.step2Disabled;
     return false;
   }
 
@@ -215,15 +213,12 @@ export class CreateComponent implements OnInit {
   }
 
   createCostLibrary() {
-    // Just creating object using localStorage to create Cost Library
-    // Remove it when facade done (Real api service)
-    let cl: CostLibraryCreateDto = { id: '1', name: this.name.value };
-    if (this.costLibraryFacade.realService) {
-      cl.id = null;
+    let cl: CostLibraryCreateDto = { id: '1', name: this.name.value, enablePricing: this.enableOrDisableButtons };
+    cl.id = null;
 
-      // Gee, it's an Observable
-      // TODO: Get it right
-      //cl.systemWbsIds = this.systemWbses;
+    // Gee, it's an Observable
+    // TODO: Get it right
+    //cl.systemWbsIds = this.systemWbses;
 
       cl.WorkBreakDownTypeIds = this.selectedWbsIds;
 
@@ -231,19 +226,19 @@ export class CreateComponent implements OnInit {
         cl.costCenterNames = new Array<string>();
         this.costCenters.forEach(cc => cl.costCenterNames.push(cc.name));
       }
-
-      // Subscribe it first
-      this.costLibraryFacade.createdId$.subscribe(createdId => {
-        // Validation required
-        if (createdId) this.router.navigate([`/libraries/costs/${createdId}`]);
-      });
-
-      // Then call it
-      this.costLibraryFacade.createCostLibrary(cl);
-    } else {
-      localStorage.setItem(this.key, cl.name);
-      this.router.navigate([`/libraries/costs/${cl.id}`]);
+    if (this.enableOrDisableButtons && this.costCenters.length > 0) {
+      cl.costCenterNames = new Array<string>();
+      this.costCenters.forEach(cc => cl.costCenterNames.push(cc.name));
     }
+
+    // Subscribe it first
+    this.costLibraryFacade.createdId$.subscribe(createdId => {
+      // Validation required
+      if (createdId) this.router.navigate([`/libraries/costs/${createdId}`]);
+    });
+
+    // Then call it
+    this.costLibraryFacade.createCostLibrary(cl);
   }
 
   selectedSystemWbses(chipItem: ChipItem) {
