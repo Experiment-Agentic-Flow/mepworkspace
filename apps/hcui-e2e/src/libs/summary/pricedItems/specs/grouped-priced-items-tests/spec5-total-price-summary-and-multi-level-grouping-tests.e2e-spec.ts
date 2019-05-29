@@ -87,11 +87,11 @@ describe('Priced Items - Multi level grouping and total price summary Tests', ()
     ]
 
     beforeAll(async () => {
-        const estimate = await seeder.createEstimate(estimateName, '0000001');
 
         await seeder.login(process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
         await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
-
+        const estimate = await seeder.createEstimate(estimateName, '0000001');
+        
         await seeder.seedDaataForEstimate(
             estimate,
             fileName1,

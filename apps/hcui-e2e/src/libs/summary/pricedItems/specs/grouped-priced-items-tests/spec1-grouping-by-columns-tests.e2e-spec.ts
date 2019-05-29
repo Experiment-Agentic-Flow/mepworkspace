@@ -205,7 +205,7 @@ describe('Priced Items - Grouping extension Tests', () => {
         pricedItemsPage.collapseGroup('Chilled Water (Return)');
     })
 
-    it('FAILING !! - Test 13 - ensure that apply discount multiplier button is not displayed when items are grouped', async () => {
+    it('Test 13 - ensure that apply discount multiplier button is not displayed when items are grouped', async () => {
         await pricedItemsPage.selectAllRows();
         expect(pricedItemsPage.isApplyDiscountMultiplierButtonDisplayed()).toBeFalsy();
     })
