@@ -120,20 +120,25 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
 
     this.allTakeoff$.subscribe(x => {
+      if(this.enableOST){ 
       if (x) {
         if (x.length === 0) {
           this.tickSheetDataGrid.height = 80;
           this.gridNoTakeoff = true;
         }
         else {
-          this.monitorTicksheetCollapse();
-         // this.tickSheetDataGrid.height = '100%';
+          
+            this.monitorTicksheetCollapse();
+           
+          // this.tickSheetDataGrid.height = '100%';
           this.gridNoTakeoff = false;
         }
       }
+    }
     });
-
-    this.monitorTicksheetCollapse();
+    if(this.enableOST){ 
+      this.monitorTicksheetCollapse();
+    }
   }
 
   monitorTicksheetCollapse() {
@@ -175,16 +180,16 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.tickSheetDataGrid.instance.searchByText(e.value);
   }
 
- // onToolbarPreparing(e) {
- //   e.toolbarOptions.items.unshift(
-    //   {
-    //   location: 'before',
-    //   template: 'ticksheetHeaderAddButton'
-    // },
-   // {
-   //   location: 'center',
-   //   template: 'ticksheetHeaderTitle'
-   // });
+  // onToolbarPreparing(e) {
+  //   e.toolbarOptions.items.unshift(
+  //   {
+  //   location: 'before',
+  //   template: 'ticksheetHeaderAddButton'
+  // },
+  // {
+  //   location: 'center',
+  //   template: 'ticksheetHeaderTitle'
+  // });
   //}
 
   createCustomItem(itemName: string, picklistId: string) {
@@ -215,7 +220,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       if (pricing) {
         this.tickSheetDataGrid.instance.cellValue(pricing.key, 'unitPrice', pricing.price);
         this.tickSheetDataGrid.instance.cellValue(pricing.key, 'unitLabor', pricing.labor);
-        if(this.initNewRun){
+        if (this.initNewRun) {
           this.initNewRun = false;
           this.runPending = false;
           this.startRun(this.newRunInfo);
