@@ -90,7 +90,7 @@ describe('Priced Items - Total price summary Tests', () => {
 
         await loginIfUserIsNotAlreadyLoggedIn();
         await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickDropDownChevron();
+        await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
         await groupingDropDownList.groupByColumn(PricedItemsGridColumns.System);
     })
