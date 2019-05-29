@@ -6,14 +6,6 @@ import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/ser
 import { RouterTestingModule } from '@angular/router/testing';
 import { TwineCommonModule } from "../../../common/twine-common.module";
 import { MatIconModule, MatIcon } from "@angular/material"
-import { DataEntryComponent } from "../../../common/DataEntryComponent";
-import { InputLabelComponent } from "../../../common/inputlabel/InputLabelComponent"
-import { TextInputComponent } from "../../../common/textinput/TextInputComponent";
-import { TextInputErrorComponent } from "../../../common/textinput/TextInputErrorComponent"
-import { ErrorMessagesComponent } from "../../../common/errormessages/ErrorMessagesComponent"
-import { ComboBoxComponent } from "../../../common/combobox/ComboBoxComponent";
-import { CheckBoxComboBoxComponent } from "../../../common/combobox/CheckboxComboBoxComponent";
-import { MockMatIconComponent } from "../../../../test/TestHelper"
 import { Store } from '@ngrx/store';
 
 import { ItemFormItemRowComponent } from './item-form-item-row.component';
