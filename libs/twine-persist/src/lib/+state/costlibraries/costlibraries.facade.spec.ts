@@ -26,7 +26,8 @@ describe(CostLibrariesFacade.name, () => {
   beforeEach(() => {
     createCostlibraries = (id: string, name = ''): CostLibrary => ({
       id,
-      name: name || `name-${id}`
+      name: name || `name-${id}`,
+      status: false
     });
   });
 
