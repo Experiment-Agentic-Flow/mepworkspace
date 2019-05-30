@@ -14,6 +14,7 @@ import { LocalizationManager } from '../../../common/localization/LocalizationMa
 import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { RowHelper, RowHelperColors } from '../../../utils/row-helper/row-helper';
 import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
+import { FieldUtils } from '../../../utils/fieldutils/fieldutils'
 
 @Component({
     selector: "item-row-container",
@@ -228,6 +229,9 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
     // For now, we are passing it up
 
     costItemFieldChanged(itemRow: ItemRow, costItem: CostItem, values: object) {
+        itemRow.costItemUpdated(costItem);
+
+
         this.fieldChanged.emit({itemRow: itemRow, item: costItem, values: values});
     }
 
@@ -235,40 +239,42 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
         this.fieldChanged.emit({itemRow: itemRow, item: grandCostItem, values: values});
     }
 
+    // looks like we will be gwtting rid of this and use the service at the source of the change instaed
     costItemAdded(itemRow: ItemRow, costType: CostType) {
-        const costItem = new CostItem();
-        costItem.costType = costType;
-        itemRow.item.costs[costType.code] = costItem;
+        // const costItem = new CostItem();
+        // costItem.costType = costType;
+        // itemRow.item.costs[costType.code] = costItem;
         
-        this.applyCostItemsChange(itemRow);
+        // this.applyCostItemsChange(itemRow);
 
-        this.itemAdded.emit({itemRow: itemRow, item: costItem});
+        // this.itemAdded.emit({itemRow: itemRow, item: costItem});
     }
     
+    // looks like we will be gwtting rid of this and use the service at the source of the change instaed
     costItemRemoved(itemRow: ItemRow, costType: CostType) {
-        const costItemToRemove = itemRow.item.costs[costType.code];
-        delete(itemRow.item.costs[costType.code]);
+        // const costItemToRemove = itemRow.item.costs[costType.code];
+        // delete(itemRow.item.costs[costType.code]);
 
-         // TODO save the change to persist
-         alert(`pretend we saved-to-persist the removal of the CostType '${costType.name}' of the item '${itemRow.item.description}'`); 
-         this.applyCostItemsChange(itemRow);
+        //  // TODO save the change to persist
+        //  alert(`pretend we saved-to-persist the removal of the CostType '${costType.name}' of the item '${itemRow.item.description}'`); 
+        //  this.applyCostItemsChange(itemRow);
 
-         this.itemDeleted.emit({itemRow: itemRow, item: costItemToRemove});
+        //  this.itemDeleted.emit({itemRow: itemRow, item: costItemToRemove});
     }
 
     private applyCostItemsChange(itemRow: ItemRow) {
-        const costCenters = itemRow.collections.costCenters;
-        //const costItems = [];
-        //Object.keys(itemRow.item.costs).forEach(key => {
-        //    costItems.push(itemRow.item.costs[key]);
-        //});
+        // const costCenters = itemRow.collections.costCenters;
+        // //const costItems = [];
+        // //Object.keys(itemRow.item.costs).forEach(key => {
+        // //    costItems.push(itemRow.item.costs[key]);
+        // //});
 
-        // TODO: this is a temp  solution
-        if (costCenters && costCenters.length) {
-            itemRow.collections.costCenters.forEach( cc => {
-                itemRow.cloneCostsToCostCenter(itemRow.item.costs, cc);
-            });
-        }
+        // // TODO: this is a temp  solution
+        // if (costCenters && costCenters.length) {
+        //     itemRow.collections.costCenters.forEach( cc => {
+        //         itemRow.cloneCostsToCostCenter(itemRow.item.costs, cc);
+        //     });
+        // }
         
         this.itemRow.loadItemRowCostItems();//costItems);
     }
