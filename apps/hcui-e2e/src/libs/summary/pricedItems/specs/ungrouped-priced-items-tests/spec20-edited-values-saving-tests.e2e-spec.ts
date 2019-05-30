@@ -19,7 +19,6 @@ describe('Priced Items - Edited values saving Tests', () => {
     const fileName = 'E1.1 - Trimble WCO.pdf';
     const estimateName = generateUniqueName('PricedItemsEditedValuesSavingTests');
     const localisation = 'en-US';
-    let expectedDiscountMultiplier, expectedTotalPrice, expectedProjectTotal = '';
     const dataArray = [
         {
             id: '0',
@@ -89,12 +88,27 @@ describe('Priced Items - Edited values saving Tests', () => {
             manufacturerName: '',
             itemType: 'Tee',
             itemName: 'VIC 20 Tee',
-            sizeId: '2',
+            sizeId: '4',
             quantity: 45,
             unitPrice: 0.00,
             discountMultiplier: null,
             netPrice: 0.00,
             unitLabor: 0.333,
+        },
+        {
+            id: '5',
+            fittingEntryId: "20",
+            systemName: 'Chilled Water (Return)',
+            manufacturerName: '',
+            materialName: 'Wrot Copper',
+            itemType: 'Adapter',
+            itemName: '604 Adapter CxM',
+            sizeId: '3/8x3/4',
+            quantity: 63,
+            unitPrice: 22.53,
+            discountMultiplier: 1.000,
+            netPrice: 22.53,
+            unitLabor: 0.143,
         },
     ]
 
@@ -112,21 +126,14 @@ describe('Priced Items - Edited values saving Tests', () => {
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
 
-        const rolledUpQuantityForRow0 = dataArray[0].quantity + dataArray[1].quantity;
-        const totalPriceForRow0 = formatNumber(dataArray[0].netPrice * rolledUpQuantityForRow0, '' + localisation, '1.2-2');
-
-        const totalPriceForRow1 = formatNumber(99.99 * dataArray[2].quantity, '' + localisation, '1.2-2');
-
-        const rolledUpQuantityForRow2 = dataArray[3].quantity + dataArray[4].quantity;
-        const totalPriceForRow2 = formatNumber(dataArray[3].netPrice * rolledUpQuantityForRow2, '' + localisation, '1.2-2');
-
-        const projectTotal = parseFloat(totalPriceForRow0.replace(/,/g, '')) + parseFloat(totalPriceForRow1.replace(/,/g, '')) + parseFloat(totalPriceForRow2.replace(/,/g, ''));
-        expectedProjectTotal = formatNumber(projectTotal, '' + localisation, '1.2-2');
-
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, '99.99');
+        await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.DiscountMultiplier, '9.999');
+        await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.Labor, '24.333');
 
-        expectedDiscountMultiplier = formatNumber(99.99 / dataArray[2].unitPrice, '' + localisation, '1.3-3');
-        expectedTotalPrice = formatNumber(99.99 * dataArray[2].quantity, '' + localisation, '1.2-2');
+        await pricedItemsPage.selectRows(3,4);
+        await pricedItemsPage.applyDiscountMultiplierButton.click();
+        await pricedItemsPage.enterNewDiscountMultiplier('2.333');
+        await pricedItemsPage.changeMultiplierButton.click();
 
         summaryPage.clickDrawingsLink();
         secondaryNavigationPage.clickSummaryLink();
@@ -137,22 +144,37 @@ describe('Priced Items - Edited values saving Tests', () => {
     })
 
     it('Test 1 - ensure that edited value of net price is saved when navigated away from summary page', async () => {
-        const displayedNetPrice = await pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.NetPrice);
+        const displayedNetPrice = await pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.NetPrice);
         expect(displayedNetPrice).toEqual('99.99');
     })
 
     it('Test 2 - ensure that edited value of discount is saved when navigated away from summary page', async () => {
+        const expectedDiscountMultiplier = formatNumber(99.99 / dataArray[0].unitPrice, '' + localisation, '1.3-3');
         const displayedDiscountMultiplier = await pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.DiscountMultiplier);
         expect(displayedDiscountMultiplier).toEqual(expectedDiscountMultiplier);
     })
 
-    it('Test 3 - ensure that edited value of total price is saved when navigated away from summary page', async () => {
-        const displayedTotalPrice = await pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.TotalPrice);
-        expect(displayedTotalPrice).toEqual(expectedTotalPrice);
+    it('Test 3 - ensure that edited value of discount is saved when navigated away from summary page', async () => {
+        const displayedDiscountMultiplier = await pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.DiscountMultiplier);
+        expect(displayedDiscountMultiplier).toEqual('9.999');
     })
 
-    it('Test 4 - ensure that project total is saved when net price is changed and navigated away from summary page', async () => {
-        const displayedProjectTotal = await pricedItemsPage.getProjectTotal();
-        expect(displayedProjectTotal).toEqual('$ '+expectedProjectTotal);
+    it('Test 4 - ensure that new net price is saved when navigated away from summary page', async () => {
+        const expectedNetPrice = formatNumber(9.999 * dataArray[2].unitPrice, ''+localisation, '1.2-2');
+        const displayedNetPrice = await pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.NetPrice);
+        expect(displayedNetPrice).toEqual(expectedNetPrice);
     })
+
+    it('Test 5 - ensure that edited value of labor is saved when navigated away from summary page', async () => {        
+        const displayedLabor = await pricedItemsPage.getRequiredCellValue(2, PricedItemsGridColumns.Labor);
+        expect(displayedLabor).toEqual('24.333');
+    })
+
+    it('Test 6 - ensure that discount multiplier applied by bulk saved when navigated away from summary page', async () => {        
+        const displayedDiscountMultiplierRow3 = await pricedItemsPage.getRequiredCellValue(3, PricedItemsGridColumns.DiscountMultiplier);
+        const displayedDiscountMultiplierRow4 = await pricedItemsPage.getRequiredCellValue(4, PricedItemsGridColumns.DiscountMultiplier);
+        expect(displayedDiscountMultiplierRow3).toEqual('');
+        expect(displayedDiscountMultiplierRow4).toEqual('2.333');
+    })
+
 })
