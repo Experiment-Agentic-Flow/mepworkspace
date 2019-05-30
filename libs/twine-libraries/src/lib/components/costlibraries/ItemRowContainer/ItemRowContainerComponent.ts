@@ -161,8 +161,8 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
                 //this.changedItemField.emit(values);
 
                 //save to db
-                this.itemUpdateSub = this.itemService.update(values).subscribe(data => {
-                    let item = data;
+                this.itemUpdateSub = this.itemService.update(values).subscribe(nullReturned => {
+                    //let item = data;
 
                     console.log("changed " + field + " from \"" + before + "\" to \"" + after + "\"");
 
@@ -192,11 +192,11 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
             const values = {id: this.item.id};
             Object.assign(values, changes);
             //save to db
-            this.itemUpdateSub = this.itemService.update(values).subscribe(data => {
-                const itemReturned = data;
+            this.itemUpdateSub = this.itemService.update(values).subscribe(nullReturned => {
+                //const itemReturned = data;
                 fieldNamesOfChanges.forEach(fieldName => {
                     const before = item[fieldName];
-                    const after = itemReturned[fieldName]
+                    const after = changes[fieldName];
 
                     console.log("changed " + fieldName + " from \"" + before + "\" to \"" + after + "\"");
                     
