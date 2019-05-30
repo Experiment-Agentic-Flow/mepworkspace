@@ -70,7 +70,7 @@ describe(ViewCostLibrariesComponent.name, () => {
     library = {
       name: null,
       id: '123',
-      status: false
+      isOnline: false
     };
     component.getMoreItems(library);
     fixture.detectChanges();
@@ -82,12 +82,12 @@ describe(ViewCostLibrariesComponent.name, () => {
     library = {
       name: null,
       id: '123',
-      status: false
+      isOnline: false
     }
-    var cdto = { "id": library.id, "Status": library.status };
+    var cdto = { "id": library.id, "Status": library.isOnline };
     const patch = new JsonPatch();
     patch.replace("status", cdto.Status);
-    library.status = true;
+    library.isOnline = true;
 
     const editCostTypeSpy = spyOn(costLibrariesFacadeStub, 'updateCostLibrary').and.callThrough();
     component.moreClicked('Enable Library Sharing', library);
