@@ -75,10 +75,12 @@ export function costtypesReducer(
     }
 
     case CosttypesActionTypes.CostTypeEdit: {
-      const targetCostTypeIndex = state.list.findIndex(x => x.id === action.id);
+      const targetCostTypeIndex = state.list.findIndex(x => x.id === action.payload.id);
       const costType = state.list[targetCostTypeIndex];
+      // Merge updated w/ existing
       const updatedCostType = {
         ...costType,
+        ...action.payload
       };
 
       const costTypeList = [...state.list];

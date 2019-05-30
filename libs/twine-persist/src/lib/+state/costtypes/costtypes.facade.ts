@@ -27,8 +27,9 @@ export class CosttypesFacade {
     this.store.dispatch(new CreateCostType(costtype));
   }
 
-  editCostType(id: string, patch: JsonPatch) {
-    this.store.dispatch(new CostTypeEdit(id, patch));
+  // Reducer needs dto to merge updated w/ existing ones
+  editCostType(dto: CostTypeDto, patch: JsonPatch) {
+    this.store.dispatch(new CostTypeEdit(dto, patch));
   }
 
   deleteCostType(id: string){

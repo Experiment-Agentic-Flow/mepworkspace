@@ -138,7 +138,7 @@ export class CosttypeRowComponent implements OnInit {
 
     this.costtype.name = this.name.value;
     this.costtype.lastModified = new Date();
-    this.costTypesFacade.editCostType(this.costtype.id, patch);
+    this.costTypesFacade.editCostType(this.costtype, patch);
     this.onUpdatedRow.emit(this.costtype);
   }
 
