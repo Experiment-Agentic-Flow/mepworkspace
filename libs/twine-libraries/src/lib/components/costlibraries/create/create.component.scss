@@ -4,11 +4,12 @@
   fill: currentColor;
 }
 
-.escape-icon {
+.close-button {
   font-size: 34px;
   color: #009AD9;
   cursor: pointer;
   margin-left: -4px;
+  margin-right: -10px;
 }
 
 ::ng-deep .escape-icon {

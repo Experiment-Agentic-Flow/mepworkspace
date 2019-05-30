@@ -16,7 +16,7 @@ import { CostTypeVM as CostType} from "apps/twineui/src/app/viewModel/costtype";
 import { map } from "rxjs-compat/operator/map";
 //import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
 import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
-
+import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 
 @Component({
     selector: "item-form-cost-row", // [] is required in selector for the component to be used as table row
@@ -138,6 +138,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
 
         if (oldValue !== newValue) {
             let  values = {};
+            const patch = new JsonPatch();
             //FieldUtils.setFieldValue(values, fieldName, newValue);
             
             // new code to call the service
@@ -154,6 +155,15 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
                 values = {};
                 values[fieldName] = newValue;
                 this.fieldChanged.emit(values);
+            dottedPath = this.costType.code + ".";
+
+            dottedPath += fieldName;
+
+            // TODO: Double check any missing props
+            patch.replace(fieldName, newValue);
+            this.itemService.update(this.item.id, patch).subscribe(data => {
+                const itemReturned = data;
+                FieldUtils.setFieldValue(this.costItem, fieldName, newValue);
             },
             error => {
                 // TODO: show error state
