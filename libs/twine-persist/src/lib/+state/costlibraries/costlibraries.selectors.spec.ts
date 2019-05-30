@@ -11,7 +11,7 @@ describe('Costlibraries Selectors', () => {
     const createCostlibraries = (id: string, name = '', isOnline: boolean): CostLibrary => ({
       id,
       name: name || `name-${id}`,
-      IsOnline: false
+      isOnline: false
     });
     storeState = {
       costlibraries: {

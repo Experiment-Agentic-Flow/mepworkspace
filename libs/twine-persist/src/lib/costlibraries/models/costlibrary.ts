@@ -1,7 +1,7 @@
 export interface CostLibraryDto {
   id: string;
   name: string;
-  IsOnline: boolean;
+  isOnline: boolean;
 }
 
 export interface CostLibraryCreateDto extends CostLibraryDto {

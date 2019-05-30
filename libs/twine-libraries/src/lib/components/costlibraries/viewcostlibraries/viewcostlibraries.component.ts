@@ -25,12 +25,15 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.newCostLibraries$ = this.costLibraryFacade.allCostlibraries$;
     this.costLibraryFacade.loadAll();
+    this.costLibraryFacade.allCostlibraries$.subscribe(results => {
+      this.costLibraryCollection = <CostLibraryDto[]>results;
+    });
 
-    let onlineItem = new DropdownItem(LocalizationManager.getElementText("Disable Library Sharing"));
+    let onlineItem = new DropdownItem(LocalizationManager.getElementText("Enable Library Sharing"));
     onlineItem.key = MoreKeys.statusOnline;
     this.moreMenuItems.push(onlineItem);
 
-    let offlineItem = new DropdownItem(LocalizationManager.getElementText("Enable Library Sharing"));
+    let offlineItem = new DropdownItem(LocalizationManager.getElementText("Disable Library Sharing"));
     offlineItem.key = MoreKeys.statusOffline;
     this.moreMenuItems.push(offlineItem);
 
@@ -43,12 +46,11 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
 
   getMoreItems(costLibrary: CostLibraryDto): DropdownItem[] {
     const available: DropdownItem[] = [];
-    if (costLibrary.IsOnline) {
-      const statusEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.statusOnline);
+    if (costLibrary.isOnline) {
       const offline = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.statusOffline);
-      available.push(statusEntry)
+      available.push(offline)
     } else {
-      const online = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.statusOffline);
+      const online = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.statusOnline);
       available.push(online)
     }
     const deleteItem = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
@@ -61,12 +63,12 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
       this.costLibraryFacade.deleteCostLibrary(costLibrary.id);
     }
     if (key == MoreKeys.statusOnline || key == MoreKeys.statusOffline) {
-      costLibrary.IsOnline = !costLibrary.IsOnline;
+      costLibrary.isOnline = !costLibrary.isOnline;
 
-      var cdto = { "id": costLibrary.id, "isOnline": costLibrary.IsOnline };
+      var cdto = { "id": costLibrary.id, "IsOnline": costLibrary.isOnline };
 
       const patch = new JsonPatch();
-      patch.replace("IsOnline", cdto.isOnline);
+      patch.replace("isOnline", cdto.IsOnline);
 
       this.costLibraryFacade.updateCostLibrary(cdto.id, patch);
     }
