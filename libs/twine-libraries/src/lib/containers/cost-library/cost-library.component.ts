@@ -49,7 +49,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     private costCenterService: CostCenterService) {
     this.library = new LibraryDataVM();
 
-    // Don't check required name on blue or user can't cancel, and prefer setting maxLength to validating upon input
+    // Don't check required name on blur or user can't cancel, and prefer setting maxLength to validating upon input
   }
 
   ngOnInit() {
