@@ -5,6 +5,7 @@ import { BreakpanelComponent } from '../breakpanel/breakpanel.component';
 import { CloseoutFacade } from '@hcworkspace/persist';
 import { BreakglobalComponent } from '../breakglobal/breakglobal.component';
 import { BreakremoveComponent } from '../breakremove/breakremove.component';
+import { BreakswitchComponent } from '../breakswitch/breakswitch.component';
 import { BreaksystemComponent } from '../breaksystem/breaksystem.component';
 import { BreakdrawingComponent } from '../breakdrawing/breakdrawing.component';
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
@@ -24,7 +25,8 @@ describe('BreakmasterComponent', () => {
                     MockComponent(BreaksystemComponent),
                     MockComponent(BreakdrawingComponent),
                     MockComponent(BreakglobalComponent),
-                    MockComponent(BreakremoveComponent)],
+                    MockComponent(BreakremoveComponent),
+                    MockComponent(BreakswitchComponent)],
                     providers: [
                       {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub}
                     ],
