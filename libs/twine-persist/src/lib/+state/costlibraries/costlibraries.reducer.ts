@@ -14,7 +14,7 @@ export const COSTLIBRARIES_FEATURE_KEY = 'costlibraries';
 export interface CostLibrary {
   id: string; //uniqueid
   name: string;
-  status: boolean;
+  IsOnline: boolean;
 }
 
 /* tslint:disable:no-empty-interface */
@@ -28,12 +28,12 @@ export interface LibraryForSpreadsheet extends CostLibrary {
 export class CostLibraryViewModel implements CostLibrary {
   constructor() {
     this.name = '';  
-    this.status = false;
+    this.IsOnline = false;
   }
 
   id: string; //uniqueid
   name: string;
-  status: boolean;
+  IsOnline: boolean;
 }
 
 export interface CostLibrariesState {
