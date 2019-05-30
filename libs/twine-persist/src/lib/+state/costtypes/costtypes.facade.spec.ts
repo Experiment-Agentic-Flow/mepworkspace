@@ -29,7 +29,7 @@ xdescribe('CosttypesFacade', () => {
       id,
       name: name || `name-${id}`,
       type,
-      datemodified,
+      lastModified: datemodified,
       isNewCostCategory
     });
   });

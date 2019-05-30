@@ -15,6 +15,7 @@ export class CosttypesFacade {
   allCosttypes$ = this.store.pipe(select(costtypesQuery.getAllCosttypes));
   selectedCosttypes$ = this.store.pipe(select(costtypesQuery.getSelectedCosttypes));
   getCreated$ = this.store.pipe(select(costtypesQuery.getSelectedCosttypes));
+  createdId$ = this.store.pipe(select(costtypesQuery.getCreatedId));
 
   constructor(private store: Store<CosttypesPartialState>) { }
 
@@ -27,7 +28,7 @@ export class CosttypesFacade {
   }
 
   editCostType(id: string, patch: JsonPatch) {
-    this.store.dispatch(new CostTypeEdit({ id, patch }));
+    this.store.dispatch(new CostTypeEdit(id, patch));
   }
 
   deleteCostType(id: string){

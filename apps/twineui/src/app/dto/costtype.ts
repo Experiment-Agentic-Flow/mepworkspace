@@ -26,9 +26,9 @@ export class CostTypeDto {
     displayNameGrossTotal: string;
 
     isLocked?: boolean;
-    datemodified: Date;
-  pendingDelete?: boolean = false;
-  pendingDuplicate?: boolean = false;
+    lastModified: Date;
+    pendingDelete?: boolean = false;
+    pendingDuplicate?: boolean = false;
 
   get isNewCostCategory(): boolean {
     return this.id == undefined;

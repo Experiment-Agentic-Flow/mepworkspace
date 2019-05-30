@@ -67,9 +67,7 @@ export class CosttypeRowComponent implements OnInit {
   }
 
   ngOnInit() {
-
-    if (!this.costtype)
-      this.costtype = new CostTypeDto();
+    if (!this.costtype) this.costtype = new CostTypeDto();
     this.name.setInitialValue(this.costtype.name);
 
     var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
@@ -100,7 +98,12 @@ export class CosttypeRowComponent implements OnInit {
     if (this.isNewRow) {
       const costTypesDto = new CostTypeDto();
       costTypesDto.name = this.name.value;
+
       this.costTypesFacade.createCostType(costTypesDto);
+      this.costTypesFacade.createdId$.subscribe(createdId => {
+        if (createdId && this.costtype.id == null) this.costtype.id = createdId.toString();
+      });
+
       this.onNewRow.emit(this.costtype.id);
     } else {
       const nameof = <T>(name: keyof T) => name;
@@ -130,24 +133,28 @@ export class CosttypeRowComponent implements OnInit {
     values[costFieldName] = trim;
     this.costtype[costFieldName] = trim;
 
-      const patch = new JsonPatch();
-      patch.replace(costFieldName,values.name);
+    const patch = new JsonPatch();
+    patch.replace(costFieldName, values.name);
 
-      this.costtype.name = this.name.value;
-      this.costtype.datemodified = new Date();
-      this.costTypesFacade.editCostType(this.costtype.id,patch);
-      this.onUpdatedRow.emit(this.costtype);
+    this.costtype.name = this.name.value;
+    this.costtype.lastModified = new Date();
+    this.costTypesFacade.editCostType(this.costtype.id, patch);
+    this.onUpdatedRow.emit(this.costtype);
   }
 
   get moreMenuItemsToDisplay(): DropdownItem[] {
     const available: DropdownItem[] = [];
     const canDelete = !(this.costtype.pendingDelete || this.costtype.pendingDuplicate);
-    const canDuplicate = !(this.costtype.isNewCostCategory || this.costtype.pendingDelete || this.costtype.pendingDuplicate);
+    const canDuplicate = !(
+      this.costtype.isNewCostCategory ||
+      this.costtype.pendingDelete ||
+      this.costtype.pendingDuplicate
+    );
 
     if (canDuplicate) {
       const duplicateEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Duplicate);
       available.push(duplicateEntry);
-  }
+    }
 
     if (this.costTypesDto.length > 1) {
       if (canDelete) {
@@ -159,11 +166,9 @@ export class CosttypeRowComponent implements OnInit {
   }
 
   moreClicked(key: string) {
-    if (this.costtype.isNewCostCategory && key != MoreKeys.Delete)
-      return;
+    if (this.costtype.isNewCostCategory && key != MoreKeys.Delete) return;
 
-    if (this.costtype.isLocked && key == MoreKeys.Delete)
-      return;
+    if (this.costtype.isLocked && key == MoreKeys.Delete) return;
     this.onMoreMenu.emit(key);
   }
 
@@ -180,12 +185,12 @@ export class CosttypeRowComponent implements OnInit {
       return false;
     }
 
-    if(this.name.hasValue){
+    if (this.name.hasValue) {
       const res = this.name.value.isAlphaNumericSpecials();
-            if (!res) {
-                this.name.errorCode = "FieldDataError_FieldMustBeSpecial";
-                return false;
-            }
+      if (!res) {
+        this.name.errorCode = 'FieldDataError_FieldMustBeSpecial';
+        return false;
+      }
     }
 
     this.name.errorCode = '';
@@ -210,13 +215,12 @@ export class CosttypeRowComponent implements OnInit {
       }
 
       if (this.name.dirty && this.name.value != undefined) {
-        let idInUse = this.costTypesDto.any(i => i.id === this.costtype.id )
-        if(!idInUse){
-        let nameInUse = this.costTypesDto.any(p => p.name.toLowerCase() === this.name.value.toLowerCase());
-        this.name.errorCode = nameInUse ? 'FieldDataError_CostTypeAlreadyExists' : '';
+        let idInUse = this.costTypesDto.any(i => i.id === this.costtype.id);
+        if (!idInUse) {
+          let nameInUse = this.costTypesDto.any(p => p.name.toLowerCase() === this.name.value.toLowerCase());
+          this.name.errorCode = nameInUse ? 'FieldDataError_CostTypeAlreadyExists' : '';
         }
-        if (this.name.hasError)
-          return false;
+        if (this.name.hasError) return false;
       }
     }
     if (this.name.hasError) return false;
@@ -236,7 +240,7 @@ export class CosttypeRowComponent implements OnInit {
     if (this.isNewRow) {
       return 'rgb(207, 225, 238)';
     } else {
-      return "";
+      return '';
     }
   }
 

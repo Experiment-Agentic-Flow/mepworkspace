@@ -16,7 +16,7 @@ export const COSTTYPES_FEATURE_KEY = 'costtypes';
 export interface CostType {
   id: string;
   name: string;
-  datemodified: Date;
+  lastModified: Date;
   isNewCostCategory: boolean;
   code: string;
   order: number;
@@ -48,6 +48,7 @@ export interface CosttypesState {
   loaded: boolean; // has the Costtypes list been loaded
   error?: any; // last none error (if any)
   created?: CostTypeDto;
+  createdId?: string | number;
 }
 
 export interface CosttypesPartialState {
@@ -92,10 +93,11 @@ export function costtypesReducer(
       break;
     }
 
-    case CosttypesActionTypes.CreateCostType: {
+    case CosttypesActionTypes.CostTypeCreated: {
       state = {
         ...state,
         list: [...state.list, action.payload],
+        createdId: action.payload.id,
         selectedId: action.payload.id
       };
       break;
