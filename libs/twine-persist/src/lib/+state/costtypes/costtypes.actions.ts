@@ -50,12 +50,11 @@ export class CostTypeCreated implements Action {
 //Edit costtype
 export class CostTypeEdit implements Action {
   readonly type = CosttypesActionTypes.CostTypeEdit;
-  constructor(public payload: { id: string, patch: JsonPatch }) { }
+  constructor(public id: string, public patch: JsonPatch ) { }
 }
 
 export class CostTypeEdited implements Action {
   readonly type = CosttypesActionTypes.CostTypeEdited;
-  constructor(public payload: any) { }
 }
 
 //Delete costtype
