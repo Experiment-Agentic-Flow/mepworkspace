@@ -90,7 +90,9 @@ export class CrudService
     let items = [];
     for (let key in values){
       if (key !== "id"){
-        let item = {op: "replace", path: `/${key}`, value: values[key]};
+        const path = "/" + key.replace(/\./g, "/");
+        let item = {op: "replace", path: path, value: values[key]};
+
         items.push(item);
       }
     }
