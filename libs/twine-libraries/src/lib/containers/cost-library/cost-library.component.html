@@ -60,7 +60,7 @@
                   [itemsSource]="library.costCenters" [chipIdAdded]="costCenterIdAdded"
                   (onAdding)="onAddingCostCenter()" (onSelect)="onSelectCostCenter($event)">
                   <text-input *ngIf="addingCostCenter" id="panel2-editor" style="max-width: 150px; margin: 2px" 
-                    [textInput]="costCenterInput" placeHolder="" maxLength="64" [isCssMedium]="true"
+                    [textInput]="costCenterInput" placeHolder="" [maxLength]="maxCostCenterNameLength" [isCssMedium]="true"
                     (onEditingCompletedEvent)="applyCostCenterChanges()">
                   </text-input>
                 </chip-panel>
