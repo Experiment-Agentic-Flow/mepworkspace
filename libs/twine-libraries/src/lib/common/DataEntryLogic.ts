@@ -76,6 +76,25 @@ export class DataEntryLogic {
         }
     }
 
+    update(value: string | number | boolean | Date | undefined) {
+        const dataEntryMode = this.dataEntryInfo.dataEntryMode;
+        if (dataEntryMode === DataEntryMode.TextInput || dataEntryMode === DataEntryMode.AutoComplete) {
+            let valueStringOrNumber: string | number;
+            if (this.dataEntryInfo.dataType === DataType.Number) {
+                valueStringOrNumber = typeof value === "number" ? value : 0;
+            } else {
+                valueStringOrNumber = typeof value === "string" ? value : (value ? value.toString() : "");
+            }
+
+            this.textInputLogic.setValueDirect(valueStringOrNumber);
+        } else if (dataEntryMode === DataEntryMode.ComboBox) {
+            this.comboBoxSelectedId = value.toString();
+        } else if (dataEntryMode === DataEntryMode.CheckboxComboBox) {
+            if (Array.isArray(value) && (value.length == 0 || typeof value[0] == "string"))
+                this.checkBoxComboBoxSelectedIds = value;
+        }
+    }
+
     validateTextInputOnKey(): boolean {
         const value = this.textInputLogic.value;
         let errorCode = "";
