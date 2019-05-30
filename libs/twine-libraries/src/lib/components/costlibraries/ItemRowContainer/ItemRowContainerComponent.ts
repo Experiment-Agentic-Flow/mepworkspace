@@ -14,6 +14,7 @@ import { LocalizationManager } from '../../../common/localization/LocalizationMa
 import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { RowHelper, RowHelperColors } from '../../../utils/row-helper/row-helper';
 import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
+import { Subject } from "rxjs";
 
 @Component({
     selector: "item-row-container",
@@ -37,7 +38,13 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
     @Output() fieldChanged = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object}>();
     @Output() itemAdded = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem}>();
     @Output() itemDeleted = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem}>();
+    
+    collapseChildWbsLists: Subject<any> = new Subject();
 
+    collapseWbsLists(dummy: any) {
+        console.log("ItemRow got told to collapseWbsLists");
+        this.collapseChildWbsLists.next(1);
+    }
     
     menuItems: DropdownItem[] = [];
     private _itemRow: ItemRow;

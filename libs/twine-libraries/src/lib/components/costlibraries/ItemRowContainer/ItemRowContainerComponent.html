@@ -70,7 +70,7 @@
                 <div class="tab-div">
                     <div style="padding-bottom: 8px; margin-left: 16px">
                         <ng-container *ngFor="let wbsType of wbsTypes">
-                            <wbs-row [library]="library" [wbsType]="wbsType" [item]="item"></wbs-row>
+                            <wbs-row [library]="library" [wbsType]="wbsType" [item]="item" (collapseLists)="collapseWbsLists($event)" [collapseChildWbsLists]="collapseChildWbsLists"></wbs-row>
                         </ng-container>
                     </div>
                 </div>
