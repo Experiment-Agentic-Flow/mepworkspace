@@ -87,7 +87,7 @@ describe('Priced Items - Discount Multiplier Column Tests', () => {
 
         await loginIfUserIsNotAlreadyLoggedIn();
         await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickDropDownChevron();
+        await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
         await pricedItemsPage.sortByColumn(PricedItemsGridColumns.ItemDescription);
     })

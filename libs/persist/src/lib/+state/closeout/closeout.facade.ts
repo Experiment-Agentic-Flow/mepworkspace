@@ -20,7 +20,7 @@ import { EquipmentPayloadModel } from './models/equipment';
 import { LaborPayloadModel } from './models/labor';
 import { BehaviorSubject } from 'rxjs';
 import { ContractPayloadModel, SubContractorGroup, SubContractor } from './models/subContractors'
-import { FinalPricingPayloadModel, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel } from './models/finalPricing';
+import { MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel } from './models/finalPricing';
 import { BreakdownPayloadModel, GlobalFactors, Breakdown } from './models/breakdown';
 
 @Injectable({

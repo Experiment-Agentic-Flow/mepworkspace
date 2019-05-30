@@ -16,7 +16,7 @@ export interface TakeoffState {
   list: TakeoffViewModel[]; // list of Takeoff; analogous to a sql normalized table
   selectedId?: string | number; // which Takeoff record has been selected
   canvasCommands?: CanvasCommand[]; // incoming canvas commands
-  activeCommand?: CanvasCommand;  // currently executing canvas command
+  activeCommand?: CanvasCommand; // currently executing canvas command
   loaded: boolean; // has the Takeoff list been loaded
   error?: any; // last none error (if any)
 }
@@ -25,13 +25,10 @@ export const initialTakeoffState: TakeoffState = {
   list: [],
   canvasCommands: [],
   activeCommand: null,
-  loaded: false,
+  loaded: false
 };
 
-export function takeoffReducer(
-  state: TakeoffState = initialTakeoffState,
-  action: TakeoffAction
-): TakeoffState {
+export function takeoffReducer(state: TakeoffState = initialTakeoffState, action: TakeoffAction): TakeoffState {
   switch (action.type) {
     case TakeoffActionTypes.TakeoffLoaded: {
       state = {
@@ -56,48 +53,45 @@ export function takeoffReducer(
       let newCommandList = [...state.canvasCommands];
 
       //if current active command is blocking and incoming command executeImmediately, remove block and set new command
-      if(state.activeCommand && state.activeCommand.blocking && action.payload.executeImmediately){
+      if (state.activeCommand && state.activeCommand.blocking && action.payload.executeImmediately) {
         activeCommand = action.payload;
         newCommandList = newCommandList.slice(1);
       } //if command isnt to be executed immediately add it to the pending commmands
-      else if(!action.payload.executeImmediately){
+      else if (!action.payload.executeImmediately) {
         newCommandList.push(action.payload);
-      }
-      else{ //if execute immediately make command the current active
+      } else {
+        //if execute immediately make command the current active
         activeCommand = action.payload;
       }
 
       //if no active command pull first from the stack
-      if(!state.activeCommand){
+      if (!state.activeCommand) {
         activeCommand = newCommandList[0];
       }
-
 
       state = {
         ...state,
         canvasCommands: newCommandList,
         activeCommand: activeCommand
-      }
+      };
       break;
     }
     case TakeoffActionTypes.ClearTakeoffCanvasCommand: {
       //removes item from array by filtering by the command id and returning all items that dont match, filter returns a new array so no mutants
       let activeCommand = state.activeCommand;
       const updatedCommands = state.canvasCommands.filter(item => item.id !== action.payload);
-      if(!activeCommand || (activeCommand && activeCommand.id === action.payload)){
+      if (!activeCommand || (activeCommand && activeCommand.id === action.payload)) {
         activeCommand = updatedCommands[0]; // if we cleared the same command as active we need to update active to the next command in queue
       }
       state = {
         ...state,
         canvasCommands: updatedCommands,
         activeCommand: activeCommand
-      }
+      };
       break;
     }
     case TakeoffActionTypes.SaveTakeoff: {
-      const existingIdx = state.list.findIndex(
-        x => x.itemId === action.payload.itemId
-      );
+      const existingIdx = state.list.findIndex(x => x.itemId === action.payload.itemId);
       const takeoff = state.list[existingIdx];
 
       if (takeoff) {
@@ -108,13 +102,21 @@ export function takeoffReducer(
         // need to create a new object for either primary or secondary payload if they don't exist on the existing takeoff
         // if they do exist need to update secondary payload (audit trail) with the quantity from action.counts
         // move all this to the API, issue an update or save and then add the updated object to the array.
-        updatedTakeoff.primaryPayload = action.payload.primaryPayload ? action.payload.primaryPayload.slice(0) : updatedTakeoff.primaryPayload;
-        updatedTakeoff.secondaryPayload = updatedTakeoff.secondaryPayload ? updatedTakeoff.secondaryPayload : {...action.payload.secondaryPayload};
-        if(action.counts) {
-          updatedTakeoff.secondaryPayload.quantity = action.counts.countedLength ? action.counts.countedLength : action.counts.countedCount;
-          updatedTakeoff.secondaryPayload.priceTotal = updatedTakeoff.secondaryPayload.unitPrice * updatedTakeoff.secondaryPayload.quantity;
-          updatedTakeoff.secondaryPayload.laborTotal = updatedTakeoff.secondaryPayload.unitLabor * updatedTakeoff.secondaryPayload.quantity;
+        updatedTakeoff.primaryPayload = action.payload.primaryPayload
+          ? action.payload.primaryPayload.slice(0)
+          : updatedTakeoff.primaryPayload;
+        updatedTakeoff.secondaryPayload = action.payload.secondaryPayload
+          ? { ...action.payload.secondaryPayload }
+          : updatedTakeoff.secondaryPayload;
+        if (action.counts) {
+          updatedTakeoff.secondaryPayload.quantity = action.counts.countedLength
+            ? action.counts.countedLength
+            : action.counts.countedCount;
+
+            updatedTakeoff.secondaryPayload.userQuantityEdit = false;
         }
+        updatedTakeoff.secondaryPayload.priceTotal = updatedTakeoff.secondaryPayload.unitPrice * updatedTakeoff.secondaryPayload.quantity;
+        updatedTakeoff.secondaryPayload.laborTotal = updatedTakeoff.secondaryPayload.unitLabor * updatedTakeoff.secondaryPayload.quantity;
         action.payload.primaryPayload = updatedTakeoff.primaryPayload;
         action.payload.secondaryPayload = updatedTakeoff.secondaryPayload;
         const list = [...state.list];
@@ -127,25 +129,23 @@ export function takeoffReducer(
         };
         break;
       } else {
-       const newlist = [...state.list];
-       //devnote: 1.  we have to unshift typescript syntax here (adds the record to the top of the array vs typescript push or the old
-       //reducer that used and now replaced below (list: [...state.list, action.payload]) which also pushes the record to the
-       //to the bottom of the array
-       //2.  this unshift allows our ticksheet grid to have its newly added rows go to the the top of the grid/zeroth row and not get
-       //lost at the bottom which made it confusing for our add new row speed of entry initiative
-       //that copies prepopulates the system with the system from the previous row
-       newlist.unshift(action.payload);
+        const newlist = [...state.list];
+        //devnote: 1.  we have to unshift typescript syntax here (adds the record to the top of the array vs typescript push or the old
+        //reducer that used and now replaced below (list: [...state.list, action.payload]) which also pushes the record to the
+        //to the bottom of the array
+        //2.  this unshift allows our ticksheet grid to have its newly added rows go to the the top of the grid/zeroth row and not get
+        //lost at the bottom which made it confusing for our add new row speed of entry initiative
+        //that copies prepopulates the system with the system from the previous row
+        newlist.unshift(action.payload);
         state = {
           ...state,
-       list: newlist
+          list: newlist
         };
         break;
       }
     }
     case TakeoffActionTypes.TakeoffDeleted: {
-      const existingIdx = state.list.findIndex(
-        x => x.itemId === action.payload.payload.groupId
-      );
+      const existingIdx = state.list.findIndex(x => x.itemId === action.payload.payload.groupId);
       const existingTakeoff = [...state.list];
       existingTakeoff.splice(existingIdx, 1);
       state = {
