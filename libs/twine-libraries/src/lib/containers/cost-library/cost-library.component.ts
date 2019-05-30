@@ -231,6 +231,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     });
   }
 
+  // Cost center stuff
   costCenterIdAdded: string;
   addingCostCenter = false;
 
@@ -275,7 +276,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
   }
 
-  private costCenterAdded(dto: CostCenterDto){
+  // public for testing
+  costCenterAdded(dto: CostCenterDto){
     let vm = new CostCenterVM();
     this.mapCostCenterDtoToVM(dto, vm);
     this.library.costCenters.push(vm);
