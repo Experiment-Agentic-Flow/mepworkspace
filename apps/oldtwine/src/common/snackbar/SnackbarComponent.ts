@@ -72,7 +72,7 @@ export class SnackbarComponent {
         this.timer = undefined;
     }
 
-    private timer: NodeJS.Timer | undefined;
+    private timer: any;
     // 4 secs
     private readonly intervalMs = 4000;
 }
