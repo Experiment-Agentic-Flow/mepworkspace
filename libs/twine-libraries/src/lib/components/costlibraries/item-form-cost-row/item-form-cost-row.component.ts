@@ -137,24 +137,23 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
             oldValue = FieldUtils.defaultValueFromDataType(dataType);
 
         if (oldValue !== newValue) {
-            const values = {};
+            let  values = {};
             //FieldUtils.setFieldValue(values, fieldName, newValue);
-            //this.fieldChanged.emit(values);
             
             // new code to call the service
-            let dottedPath = "";
-            if (this.costCenter) // soon there will be a cost center called "_" that will always be there and we can get rid of the 'if'
-                dottedPath = this.costCenter.name + ".";
+            const costPath = FieldUtils.composeCostPath(this.costType, this.costCenter, fieldName);
 
-            dottedPath += this.costType.code + ".";
-
-            dottedPath += fieldName;
-
-            values[fieldName] = newValue;
+            values[costPath] = newValue;
             values[this.nameof<Item>("id")] = this.item.id;
             this.itemService.update(values).subscribe(data => {
-                const itemReturned = data;
-                FieldUtils.setFieldValue(this.costItem, fieldName, newValue);
+                // Note: nothing returned by update, data will be "null"
+                
+                this.costItem[fieldName] = newValue;
+                
+                // we still tell the parent of this component about change in case it is interested (and it is)
+                values = {};
+                values[fieldName] = newValue;
+                this.fieldChanged.emit(values);
             },
             error => {
                 // TODO: show error state
@@ -212,7 +211,6 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
             jccLogic.comboBoxSource = this.jobCostCategoryWbsItems;
         }
     }
-
 }
 
 // this caches the columsn that get build by costtype so we don't have to do it every time
