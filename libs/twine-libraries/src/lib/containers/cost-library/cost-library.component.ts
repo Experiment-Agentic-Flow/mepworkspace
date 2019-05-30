@@ -49,8 +49,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     private costCenterService: CostCenterService) {
     this.library = new LibraryDataVM();
 
-    this.costCenterInput.validateKey = () => this.validateCostCenterKey();
-    this.costCenterInput.validateBlur = () => this.validateCostCenterBlur();
+    // Don't check required name on blue or user can't cancel, and prefer setting maxLength to validating upon input
   }
 
   ngOnInit() {
@@ -301,27 +300,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
     console.log(`TODO: Use ${newSelection.length} cost centers in item rows`)
   }
-
-  // TODO: Way to cancel input
-  private validateCostCenterKey(): boolean {
-    if (this.costCenterInput.value.length > CostCenterDto.constraints.name.maxLength) {
-      this.costCenterInput.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-      this.costCenterInput.errorArgs = { maxLength: CostCenterDto.constraints.name.maxLength };
-      return false;
-    }
-
-    this.costCenterInput.errorCode = '';
-    return true;
-  }
-
-  private validateCostCenterBlur(): boolean {
-    if (!this.costCenterInput.hasValue || this.costCenterInput.value.trim() == '') {
-      this.costCenterInput.errorCode = 'FieldDataError_FieldIsRequired';
-      return false;
-    }
-
-    return !this.costCenterInput.hasError;
-  }
+  
+  maxCostCenterNameLength = CostCenterDto.constraints.name.maxLength;
 
   private createMockLibrary (libId: string) : LibraryDataVM {
     //TODO: get real library data
