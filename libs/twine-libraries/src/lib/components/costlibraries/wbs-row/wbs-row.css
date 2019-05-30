@@ -15,7 +15,7 @@
     display: inline-block;
     border: solid 1px #D8D8D8;
     background-color: white;
-    margin-right: 8px;
+    margin-right: 0px;
     font-size: 14px;
     text-align: left;
     padding: 8px;
@@ -28,9 +28,26 @@
     font-weight: 600;
     color: #363545;
     margin-left: 8px;
+    display: inline-block;
+}
+
+.flat-wbs-type-name {
+    margin-left: 8px;
+    color: #363545;
+    display: inline-block;
 }
 
 .wbs-type-name {
     margin-left: 8px;
     color: #363545;
+}
+
+.wbsicon {
+    font-size: 14px;
+    vertical-align: -4px;
+    margin-top: 4px;
+    margin-bottom: 0px;
+    margin-left: 8px;
+    margin-right: 0px;
+    display: inline-block;
 }
