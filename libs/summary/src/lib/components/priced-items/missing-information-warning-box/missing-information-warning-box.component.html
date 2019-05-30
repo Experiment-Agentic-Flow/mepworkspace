@@ -1,4 +1,4 @@
-<div *ngIf="showWarning$ | async" class="warning-box">
+<div *ngIf="showWarning$ | async" class="warning-box" data-test="missing-information-warning">
   <span class="font-weight-bold">Warning:</span> Some takeoff items are missing pricing or labor information.
   <div *ngIf="missingNetPriceCount$ | async" [ngPlural]="missingNetPriceCount$ | async">
     <ng-template ngPluralCase="=1"><span data-test="net-price-singular-warning">{{missingNetPriceCount$ | async}} of your Priced Items is missing a material price.</span></ng-template>
@@ -8,5 +8,6 @@
     <ng-template ngPluralCase="=1"><span data-test="labor-singular-warning">{{missingLaborCount$ | async}} of your Priced Items is missing labor.</span></ng-template>
     <ng-template ngPluralCase="other"><span data-test="labor-plural-warning">{{missingLaborCount$ | async}} of your Priced Items are missing labor.</span></ng-template>
   </div>
-  <a data-test="show-items-link" [routerLink]="" (click)="showItemsClicked.emit($event)">Show these items</a>
+  <a *ngIf="isShowingAllItems" data-test="show-items-link" [routerLink]="" (click)="onShowItemsClicked()">Show these items</a>
+  <a *ngIf="!isShowingAllItems" data-test="show-all-items-link" [routerLink]="" (click)="onShowAllItemsClicked()">Show all items</a>
 </div>

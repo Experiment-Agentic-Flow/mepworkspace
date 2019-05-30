@@ -1,6 +1,6 @@
 import { EventEmitter, SimpleChange } from "@angular/core";
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
+import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 
 // Router needs it
 import { RouterTestingModule } from '@angular/router/testing';
@@ -51,7 +51,8 @@ xdescribe(ItemFormItemRowComponent.name, () => {
       ],
       imports: [RouterTestingModule, MatIconModule, TwineCommonModule ],
       providers: [{provide: Store},
-        {provide: ItemFormItemRowComponent, useFactory: () => createComponentStub}]
+        {provide: ItemFormItemRowComponent, useFactory: () => createComponentStub},
+        { provide: TwinePersistConfigService, useValue: {costLibraryURI:"http://localhost:49792/costlibraries"}}]
     })
     .compileComponents();
   }));
@@ -65,7 +66,7 @@ xdescribe(ItemFormItemRowComponent.name, () => {
     // https://angular.io/guide/testing#component-with-inputs-and-outputs
     
     // set up inputs and outputs
-    const fieldChanged = new EventEmitter<string>();
+    const fieldChanged = new EventEmitter<object>();
     const systemCostTypes: CostType[] = [];
     const itemColumnInfos = undefined; // yes, undefined
     const costItemAdded = new EventEmitter<CostType>();
@@ -75,7 +76,7 @@ xdescribe(ItemFormItemRowComponent.name, () => {
     const costCenters = [];
     const jcWbsItems = [];
     const formulas = [];
-    const itemRow = new ItemRow(item, undefined/*systemCostTypes*/, wbsTypes);//, costCenters, jcWbsItems, formulas);
+    const itemRow = new ItemRow(item, undefined, wbsTypes);
 
     item.description = descriptionText;
 

@@ -42,6 +42,7 @@ import { BreakglobalComponent } from './components/breakglobal/breakglobal.compo
 import { BreakremoveComponent } from './components/breakremove/breakremove.component';
 import { BreaksystemComponent } from './components/breaksystem/breaksystem.component';
 import { BreakdrawingComponent } from './components/breakdrawing/breakdrawing.component';
+import { BreakswitchComponent } from './components/breakswitch/breakswitch.component';
  
 
 export const closeoutRoutes: Route[] = [
@@ -101,7 +102,8 @@ export const closeoutRoutes: Route[] = [
     BreakglobalComponent,
     BreakremoveComponent,
     BreaksystemComponent,
-    BreakdrawingComponent
+    BreakdrawingComponent,
+    BreakswitchComponent
 
   ]  
 })

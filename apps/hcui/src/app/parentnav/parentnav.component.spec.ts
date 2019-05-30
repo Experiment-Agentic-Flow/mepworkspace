@@ -42,27 +42,19 @@ describe('ParentnavComponent', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should hide menu on takeoff', fakeAsync(() => {
+  it('should not hide back button on takeoff', fakeAsync(() => {
     const router: Router = TestBed.get(Router);
 
     router.navigate(['/takeoff']).then(() => {
-      expect(subject.hideMenu).toBe(true);
+      expect(subject.hideEstimates).toBe(false);
     });
   }));
 
-  it('should hide menu on estimates', fakeAsync(() => {
+  it('should hide back button on estimates', fakeAsync(() => {
     const router: Router = TestBed.get(Router);
 
     router.navigate(['/estimates']).then(() => {
-      expect(subject.hideMenu).toBe(true);
-    });
-  }));
-
-  it('should NOT hide menu on other', fakeAsync(() => {
-    const router: Router = TestBed.get(Router);
-
-    router.navigate(['/other']).then(() => {
-      expect(subject.hideMenu).toBe(false);
+      expect(subject.hideEstimates).toBe(true);
     });
   }));
 });

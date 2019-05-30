@@ -10,8 +10,8 @@ describe('Blank drawing name tests', () => {
 
     const estimateName = generateUniqueName('BlankDrawingNameTests');
 
-    beforeAll(() => {
-        loginIfUserIsNotAlreadyLoggedIn();
+    beforeAll(async () => {
+        await loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
         uploadFilesOneByOne('E4.05 Roof Level Power Plan.pdf','E3.05 Roof Level Lighting Plan.pdf');
     });
