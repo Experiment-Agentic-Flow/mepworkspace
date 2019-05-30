@@ -13,8 +13,8 @@ describe('Delete drawing tests', () => {
 
     const estimateName = generateUniqueName('Delete Drawings');
 
-    beforeAll(() => {
-        loginIfUserIsNotAlreadyLoggedIn();
+    beforeAll(async () => {
+        await loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
         uploadFilesOneByOne('E4.05 Roof Level Power Plan.pdf', 'E1.1 - Trimble WCO.pdf');
     });

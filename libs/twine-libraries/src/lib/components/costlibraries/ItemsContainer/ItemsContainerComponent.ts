@@ -61,7 +61,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
     private nameof = <T>(name: keyof T) => name;
   
-    constructor(private changeDetectionRef: ChangeDetectorRef, private rowHelper: RowHelper) {
+    constructor(private changeDetectionRef: ChangeDetectorRef, private rowHelper: RowHelper, private itemService: CostLibraryItemService) {
         this.rowHelper.reset();
     }
 
@@ -199,7 +199,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     }
 
     public deleteItemRow(itemIdOrRow: string | ItemRow) {
-        let itemRow;
+        let itemRow: ItemRow;
         
         if (itemIdOrRow instanceof ItemRow)
             itemRow = itemIdOrRow;
@@ -207,33 +207,42 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             itemRow = this.itemRows.firstOrDefault(ir => ir.id === itemIdOrRow);     
 
         if (itemRow) {
-            // TODO save the change to persist
-            alert(`pretend we saved-to-persist the removal of the row '${itemRow.item.description}'`); 
-                
-            // we want to move the focus to the next item, so find out where we are now
-            let index = this.itemRows.indexOf(itemRow);
+            if (!this.library.isSampleLib){
+                this.itemService.delete(itemRow.id).subscribe(
+                    () => this.onItemRowDeleted(itemRow),
+                    error => console.log("TODO: Handle error", error)
+                );
+            } else {
+                alert(`pretend we saved-to-persist the removal of the row '${itemRow.item.description}'`); 
+                this.onItemRowDeleted(itemRow);
+            }
+        }
+    }
 
-            this.itemRows.remove(itemRow);
+    private onItemRowDeleted(itemRow: ItemRow){
+        // we want to move the focus to the next item, so find out where we are now
+        let index = this.itemRows.indexOf(itemRow);
 
-            // CdkVirtualForOf does not seem to listen to changes in the contents of the list...
+        this.itemRows.remove(itemRow);
 
-            // ...so for the moment we are just replacing the whole list.  not ideal.
-            const copiedList = this.itemRows.concat([]);
-            this.itemRows = copiedList;
+        // CdkVirtualForOf does not seem to listen to changes in the contents of the list...
+
+        // ...so for the moment we are just replacing the whole list.  not ideal.
+        const copiedList = this.itemRows.concat([]);
+        this.itemRows = copiedList;
+
+        // if the deleted row was the last row, we will put the focus on the previous row
+        if (index >= this.itemRows.length)
+            index = this.itemRows.length-1;
+
+        // if we have a legit new row index to focus on, proceed
+        if (index >= 0 && index < this.itemRows.length) {
+            const itemRowFocus =  this.itemRows[index]; 
             
-            // if the deleted row was the last row, we will put the focus on the previous row
-            if (index >= this.itemRows.length)
-                index = this.itemRows.length-1;
-
-            // if we have a legit new row index to focus on, proceed
-            if (index >= 0 && index < this.itemRows.length) {
-                const itemRowFocus =  this.itemRows[index]; 
-                
-                if (itemRowFocus) {
-                    // set the focus to the description input elelment on the appropriate item
-                    const fieldNameToSetFocusOn = this.nameof<Item>("description");
-                    this.setFocusOnId (ItemFormItemRowComponent.generateElementId(itemRowFocus, fieldNameToSetFocusOn));
-                }
+            if (itemRowFocus) {
+                // set the focus to the description input elelment on the appropriate item
+                const fieldNameToSetFocusOn = this.nameof<Item>("description");
+                this.setFocusOnId (ItemFormItemRowComponent.generateElementId(itemRowFocus, fieldNameToSetFocusOn));
             }
         }
     }

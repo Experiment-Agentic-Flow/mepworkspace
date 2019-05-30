@@ -13,55 +13,24 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
-    //passing and done scripts :        
-    // './src/**/apply-discount-multiplier-button-UI-tests.e2e-spec.ts',
-    // './src/**/apply-discount-multiplier-calculation-tests.e2e-spec.ts',
-    // './src/**/apply-discount-multiplier-on-grouped-data-calculation-tests.e2e-spec.ts',    
-    // './src/**/discount-multiplier-change-net-price-and-total-price-calculation-tests.e2e-spec.ts',
-    // './src/**/discount-multiplier-column-tests.e2e-spec.ts',
-    // './src/**/edited-cell-value-color-tests.e2e-spec.ts',
-    // './src/**/export-tests.e2e-spec.ts',
-    // './src/**/grid-tests.e2e-spec.ts',
-     //'./src/**/group-by-drawing.e2e-spec.ts',
-     './src/**/roll-up-same-items-tests.e2e-spec.ts'
-    // './src/**/grouping-by-columns-tests.e2e-spec.ts',
-    // './src/**/labor-column-tests.e2e-spec.ts',
-     //'./src/**/material-total-and-net-price-change-tests.e2e-spec.ts',     
-   //  './src/**/net-price-column-tests.e2e-spec.ts',
-    // './src/**/page-footer-tests.e2e-spec.ts',
-    // './src/**/search-tests.e2e-spec.ts',
-    // './src/**/ungrouping-tests.e2e-spec.ts',   
-    // './src/**/list-price-0-tests.e2e-spec.ts',  
-  // './src/**/grouping-by-columns-tests.e2e-spec.ts',
-  //'./src/**/page-footer-tests.e2e-spec.ts'
-  
-
-  //'./src/**/test.spec.ts'
-  //failing scripts
-  //'./src/**/apply-discount-multiplier-pop-up-UI-tests.e2e-spec.ts',
-  // './src/**/material-total-and-discount-multiplier-change-tests.e2e-spec.ts'
-  //'./src/**/labor-total-tests.e2e-spec.ts',
-  //'./src/**/material-total-and-net-price-change-tests.e2e-spec.ts'
-
-  //outstanding and covered at later point
-  //multi-level-grouping-by-columns-tests.e2e-spec1.ts
-  //grouped-items-export-tests.e2e-spec1.ts
+     './src/**/spec5-total-price-summary-and-multi-level-grouping-tests.e2e-spec.ts'
   ],
-  //  suites: {
-  //    Drawings :  './src/**/drawings/specs/*.e2e-spec.ts',
-  //    PricedItems: './src/**/pricedItems/specs/*.e2e-spec.ts',
-  //   QuotedItems : './src/**/quotedItems/specs/*.e2e-spec.ts',
-  //   Estimates : './src/**/estimates/specs/*.e2e-spec.ts',
-  //   Common : './src/**/common/specs/*.e2e-spec.ts',
-  // },
+  suites: {
+    //Drawings: './src/**/drawings/specs/*.e2e-spec.ts',
+    //PricedItems: './src/**/pricedItems/specs/*.e2e-spec.ts',
+    GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts',
+   //QuotedItems: './src/**/quotedItems/specs/*.e2e-spec.ts',
+   //Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
+   //Common: './src/**/common/specs/*.e2e-spec.ts',
+  },
   capabilities: {
     'browserName': 'chrome',
     chromeOptions: {
       args: [
         "--disable-gpu",
-        "--window-size=1920,1080",
+        //"--window-size=1920,1080",
         //"incognito"
-        //"--window-size=1280,1024", "--headless"
+        "--window-size=1280,1024", "--headless"
       ]
     },
   },
