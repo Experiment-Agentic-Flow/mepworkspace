@@ -44,7 +44,11 @@
       </div>
       <div class="flex-column">
         <div id="cost-center-toggle-button" style="width: 32px; height: 32px; cursor: pointer;">
-          <mat-icon inline="true" [svgIcon]="enableOrDisableButtons? 'wizard:switchon' : 'wizard:switchoff'" (click)="setSwitchOnOrOff()" tabindex="0" (keyup)="onTabKeySwitchGroup($event)"></mat-icon>
+          <!-- <mat-icon inline="true" [svgIcon]="enableOrDisableButtons? 'wizard:switchon' : 'wizard:switchoff'" (click)="setSwitchOnOrOff()" tabindex="0" (keyup)="onTabKeySwitchGroup($event)"></mat-icon> -->
+          <div *ngIf="!enableOrDisableButtons"(click)="setSwitchOnOrOff()" tabindex="0" (keyup)="onTabKeySwitchGroup($event)">
+            <i class="ticons ticons-toggle_off"style="color: #bfbfc6;font-size:32px"></i>  </div>
+          <div *ngIf="enableOrDisableButtons"(click)="setSwitchOnOrOff()" tabindex="0" (keyup)="onTabKeySwitchGroup($event)">
+            <i class="ticons ticons-toggle_on"style="color: #005f9e;font-size:32px"></i>  </div>
         </div>
       </div>
     </div>
@@ -96,7 +100,8 @@
 <div class="col-md border form-view">
     <div id="form-view-radio-button" class="row float-right">
         <span class="mt-3 mr-3" style="height: 24px; width: 24px;">
-            <i class="ticons ticons-disabled"></i>
+          <!-- <i class="ticons ticons-disabled"></i> -->
+
             <mat-icon id="form-view-radio-off" inline="true" *ngIf="enableOrDisableRadioButton" svgIcon="wizard:radiounchecked" (click)="setSwitchRadioOn()" tabindex="0" (keydown)="onTabRadioSwitchOn($event)"></mat-icon>
         </span>
     </div>
@@ -110,7 +115,6 @@
 <div class="col-md border grid-view">
     <div id="grid-view-radio-button" class="row float-right">
         <span class="mt-3 mr-3" style="height: 24px; width: 24px;">
-            <!-- <i class="ticons ticons-disabled" id="grid-view-radio-on" inline="true" *ngIf="enableOrDisableRadioButton" svgIcon="wizard:radiochecked" (click)="setSwitchRadioOff()" tabindex="0" (keydown)="onTabRadioSwitchOff($event)"></i> -->
             <mat-icon id="grid-view-radio-off" inline="true" *ngIf="!enableOrDisableRadioButton" svgIcon="wizard:radiounchecked" (click)="setSwitchRadioOff()" tabindex="0" (keydown)="onTabRadioSwitchOff($event)"></mat-icon>
         </span>
     </div>
