@@ -27,7 +27,7 @@ describe(CostLibrariesFacade.name, () => {
     createCostlibraries = (id: string, name = '', IsOnline: boolean): CostLibrary => ({
       id,
       name: name || `name-${id}`,
-      IsOnline: false
+      isOnline: false
     });
   });
 
