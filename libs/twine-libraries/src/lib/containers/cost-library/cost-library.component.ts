@@ -77,7 +77,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   mapLibraryDtoToVM(dto: LibraryDataDto) {
-    // TODO: Reset library
     let vm = this.library;
 
     vm.id = dto.id;
@@ -85,15 +84,13 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     vm.notes = dto.notes;
     vm.enablePricing = dto.enablePricing;
 
-    if (dto.costCenters && dto.costCenters.length > 0){
-      this.library.costCenters = [];
+    this.library.costCenters = [];
+    if (dto.enablePricing && dto.costCenters && dto.costCenters.length > 0){
       dto.costCenters.forEach(cc => {
         let ccvm = new CostCenterVM();
         this.mapCostCenterDtoToVM(cc, ccvm);
         this.library.costCenters.push(ccvm);
       });
-    } else {
-      this.library.costCenters = undefined;
     }
     
     //TODO: get or map these
