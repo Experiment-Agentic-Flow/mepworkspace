@@ -359,8 +359,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     let values = {id: id};
     values[field] = value;
 
-    this.costLibraryItemService.update(values).subscribe(data => {
-      let item = data;
+    this.costLibraryItemService.update(values).subscribe(nullReturned => {
+      //let item = data;
     },
     error => {
       //TODO: let user know

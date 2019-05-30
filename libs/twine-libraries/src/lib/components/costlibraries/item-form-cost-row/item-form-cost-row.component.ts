@@ -145,8 +145,8 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
 
             values[costPath] = newValue;
             values[this.nameof<Item>("id")] = this.item.id;
-            this.itemService.update(values).subscribe(data => {
-                // Note: nothing returned by update, data will be "null"
+            this.itemService.update(values).subscribe(nullReturned => {
+                // Note: nothing returned by update
                 
                 this.costItem[fieldName] = newValue;
                 

@@ -225,14 +225,8 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         const values = {};
         values[fieldName] = newValue;
         values[this.nameof<Item>("id")] = this.item.id;
-        this.itemService.update(values).subscribe(data => {
-            const itemReturned = data;
-            // TODO: do we receive any useful new data other than the id?  At this point, no. 
-            // TODO: how do we deal with failure?  Snackbar?
-            if (data[fieldName] != newValue)
-                console.log(`error updating item, new Value of ${newValue} was not put away into item field ${fieldName}`);
-            else
-                this.item[fieldName] = newValue;
+        this.itemService.update(values).subscribe(nullReturned => {
+            this.item[fieldName] = newValue;
         },
         error => {
             // TODO: show error state
@@ -440,7 +434,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         });
 
         // send all the updates in one go.  The service should return success when it has saved everything successfully
-        this.itemService.update(values).subscribe(data => {
+        this.itemService.update(values).subscribe(nullReturned => {
             costCenters.forEach(costCenter => {
                 const costItem = new CostItem();
                 costItem.costType = costType;
@@ -472,7 +466,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
             values[costPath] = null; // yes, null.  Make C# happy
         });
 
-        this.itemService.update(values).subscribe(data => {
+        this.itemService.update(values).subscribe(nullReturned => {
             costCenters.forEach(costCenter => {
                 const costKey = FieldUtils.composeCostKey(costType, costCenter);
                 const costs = this.item.costs; 
