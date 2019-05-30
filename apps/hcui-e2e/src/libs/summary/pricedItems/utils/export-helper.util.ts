@@ -13,8 +13,8 @@ export async function exportSelectedRows(...rows): promise.Promise<string> {
     await deleteExistingExcelFiles();
     await pricedItemsPage.selectRows(...rows);
     await pricedItemsPage.clickExportButton();
-
     await pricedItemsPage.exportSelectedRowsMenu.click();
+
     const fileName = 'Priced items ' + dateFormat(new Date(), "yyyy-mm-dd-HH-MM").toString() + '.xlsx';
 
     await browser.driver.wait(() => {
