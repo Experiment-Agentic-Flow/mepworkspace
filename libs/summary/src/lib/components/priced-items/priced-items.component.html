@@ -1,5 +1,8 @@
 <div style="padding-top: 12px;">
-  <mep-missing-information-warning-box></mep-missing-information-warning-box>
+  <mep-missing-information-warning-box
+    (showItemsClicked)="applyMissingInformationFilter()"
+    (showAllItemsClicked)="clearFilter()">
+  </mep-missing-information-warning-box>
 
   <dx-data-grid id="priced-items-grid" #pricedItemsGrid
     [dataSource]="dataSource$ | async" showRowLines="true" [showBorders]="true"
@@ -28,7 +31,7 @@
 
     <dxo-filter-row
         [visible]="false"
-        [applyFilter]="currentFilter">
+        [applyFilter]="applyFilterWhen">
     </dxo-filter-row>
 
     <dxo-export [enabled]="true" fileName="Priced items {{currentDate | date: 'yyyy-MM-dd-HH-mm'}}" [allowExportSelectedData]="true"
@@ -69,7 +72,7 @@
     </dxi-column>
 
     <dxi-column dataField="itemType" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
-      [width]="80" [allowEditing]="false" [showInColumnChooser]="false" [sortingMethod]="sortPricedItemsByItemType" [calculateSortValue]="getItemTypeSortValue" [sortIndex]="0" sortOrder="asc" [allowSorting]="true">
+      [width]="100" [allowEditing]="false" [showInColumnChooser]="false" [sortingMethod]="sortPricedItemsByItemType" [calculateSortValue]="getItemTypeSortValue" [sortIndex]="0" sortOrder="asc" [allowSorting]="true">
     </dxi-column>
 
     <dxi-column dataField="itemDescription" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
@@ -97,19 +100,19 @@
     </dxi-column>
 
     <dxi-column dataField="discountMultiplier" headerCellTemplate="discountMultiplierHeader" cellTemplate="discountMultiplierCell" groupCellTemplate="groupedHeaderCell"
-      [width]="80" [allowEditing]="true" [cssClass]="'editable-cell'" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }" >
+      [width]="80" [allowEditing]="allowEditing$ | async" [cssClass]="isEditableClass$ | async" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }" >
         <dxi-validation-rule type="range" min="0.000" ignoreEmptyValue="false" message="Discount multiplier must be a number greater than or equal to 0"></dxi-validation-rule>
         <dxi-validation-rule type="required" message="Discount multiplier is a required value"></dxi-validation-rule>
     </dxi-column>
 
     <dxi-column dataField="netPrice" headerCellTemplate="netPriceHeader" cellTemplate="precisionTwoCell" groupCellTemplate="groupedHeaderCell"
-      [width]="80" [allowEditing]="true" [cssClass]="'editable-cell'" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [editorOptions]="{format: '#0.00' }">
+      [width]="80" [allowEditing]="allowEditing$ | async" [cssClass]="isEditableClass$ | async" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [editorOptions]="{format: '#0.00' }">
         <dxi-validation-rule type="range" min="0.00" max="99999.00" message="Net price must be between 0.00 and 99999.00" ></dxi-validation-rule>
         <dxi-validation-rule type="required" message="Net price is a required value"></dxi-validation-rule>
     </dxi-column>
 
     <dxi-column dataField="laborHours" headerCellTemplate="laborHoursHeader" cellTemplate="precisionThreeCell" groupCellTemplate="groupedHeaderCell"
-      [width]="70" [allowEditing]="true" [cssClass]="'editable-cell'" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }">
+      [width]="70" [allowEditing]="allowEditing$ | async" [cssClass]="isEditableClass$ | async" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }">
         <dxi-validation-rule type="range" reevaluate="true" min="0.0" message="Labor must be a value of 0.0 or greater" ></dxi-validation-rule>
         <dxi-validation-rule type="numeric" reevaluate="true" message="Labor must be a number"></dxi-validation-rule>
         <dxi-validation-rule type="required" reevaluate="true" message="Labor is a required value"></dxi-validation-rule>
@@ -179,12 +182,13 @@
 
     <div *dxTemplate="let cell of 'quantityCell'"
       [attr.data-test-field]="cell.column.dataField">
-      {{cell.data.quantity}}&nbsp;{{cell.data.quantityUnit}}
+      {{cell.data.quantity | number: '1.2-2'}}&nbsp;{{cell.data.quantityUnit }}
     </div>
 
     <!-- Grouped Header Template -->
     <div *dxTemplate="let cell of 'groupedHeaderCell'" [attr.data-test-group-header]="cell.column.dataField" [attr.data-test-group-value]="cell.key">
         <dx-check-box id="selectGroupCheckbox"
+          [elementAttr]="{ class: 'dx-datagrid-checkbox-size' }"
           [value]="isGroupSelected(cell) | async"
           (onValueChanged)="toggleGroupRowSelection($event.value, cell)">
       </dx-check-box>
@@ -192,14 +196,14 @@
     </div>
 
     <div *dxTemplate="let data of 'groupPicker'">
-      <dx-drop-down-box id="group-picker" placeholder="Select grouping">
+      <dx-drop-down-box id="group-picker" placeholder="Select grouping" width="200">
           <dx-list
             [dataSource]="groupPickerOptions"
             keyExpr="dataField"
             itemTemplate="listItem"
             selectionMode="multiple"
             [showSelectionControls]="true"
-            [selectedItemKeys]="selectedGroupPickerKeys"
+            [selectedItemKeys]="pickedGroups$ | async"
             (onSelectionChanged)="groupPickerSelectionChanged($event)">
             <div *dxTemplate="let item of 'listItem'">
               <div [attr.data-test]="'group-item:' + item.dataField">{{item.name}}</div>
@@ -214,9 +218,8 @@
 </div>
 
 
-<!-- Updated footer to use new classes. Still a WIP but don't want to step on any toes -->
 <div class="footer">
-  <mep-apply-discount class="align-self-center"></mep-apply-discount>
+  <mep-apply-discount *ngIf="allowEditing$ | async" class="align-self-center"></mep-apply-discount>
   
   <div class="pricing-button">
     <div class="footer-totals">

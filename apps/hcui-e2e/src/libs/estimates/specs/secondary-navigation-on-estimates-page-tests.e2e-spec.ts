@@ -31,6 +31,6 @@ describe('Secondary navigation on estimates page', () => {
     });
 
     it('Test 6 - should not display drop down chevron on the estimates page', () => {
-        expect(takeoffPage.isDropDownChevronDisplayed()).toBeFalsy();
+        expect(takeoffPage.isMenuButtonDisplayed()).toBeFalsy();
     });  
 });
