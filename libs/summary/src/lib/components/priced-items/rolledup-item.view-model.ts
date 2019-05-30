@@ -11,13 +11,17 @@ export class RolledUpItemViewModel {
   price;
   laborFactor;
   laborHours;
+  laborHoursManuallyChanged
   discountMultiplier;
+  discountMultiplierManuallyChanged
   netPrice;
+  netPriceManuallyChanged;
   subProductName;
 
   private pricedItems: PricedItem[] = [];
 
-  constructor() { }
+  constructor() {
+  }
 
   addItem(item: PricedItem) {
 
@@ -31,8 +35,11 @@ export class RolledUpItemViewModel {
       this.price = item.price;
       this.laborFactor = item.laborFactor;
       this.laborHours = item.laborHours;
+      this.laborHoursManuallyChanged = item.laborHoursManuallyChanged
       this.discountMultiplier = item.discountMultiplier;
+      this.discountMultiplierManuallyChanged = item.discountMultiplierManuallyChanged;
       this.netPrice = item.netPrice;
+      this.netPriceManuallyChanged = item.netPriceManuallyChanged;
       this.subProductName = 'default'; //TODO: change this when subProductName is provided from takeOff
     }
 
