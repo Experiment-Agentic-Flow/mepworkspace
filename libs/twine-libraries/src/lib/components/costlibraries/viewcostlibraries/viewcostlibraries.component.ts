@@ -43,7 +43,7 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
 
   getMoreItems(costLibrary: CostLibraryDto): DropdownItem[] {
     const available: DropdownItem[] = [];
-    if (costLibrary.status) {
+    if (costLibrary.IsOnline) {
       const statusEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.statusOnline);
       const offline = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.statusOffline);
       available.push(statusEntry)
@@ -61,12 +61,12 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
       this.costLibraryFacade.deleteCostLibrary(costLibrary.id);
     }
     if (key == MoreKeys.statusOnline || key == MoreKeys.statusOffline) {
-      costLibrary.status = !costLibrary.status;
+      costLibrary.IsOnline = !costLibrary.IsOnline;
 
-      var cdto = { "id": costLibrary.id, "Status": costLibrary.status };
+      var cdto = { "id": costLibrary.id, "isOnline": costLibrary.IsOnline };
 
       const patch = new JsonPatch();
-      patch.replace("status", cdto.Status);
+      patch.replace("IsOnline", cdto.isOnline);
 
       this.costLibraryFacade.updateCostLibrary(cdto.id, patch);
     }
