@@ -139,16 +139,22 @@ export class ItemRow {
         gci.costCenter = costCenter;
         gci.displayNameUnitCost = "Unit Cost"; // TODO: localize
         //gci.displayNameTotal = "Total"; // TODO: localize
-        //let costs = this.item.costs;
-        //if (costCenter)
+        
         let costs = this.item.costs;
         
         if (costs) {
             Object.keys(costs).forEach(key => {
-                gci.unitCost += costs[key].unitCost;
-                //gci.total += costs[key].unitCost; // TODO: remove this demo code
-            });
-        }
+                const unitCost = costs[key].unitCost;
+                if (unitCost)
+                    gci.unitCost += unitCost;
+ 
+                // TODO: fix when cost have totals
+                //const total = costs[key].total;
+                const total = 0;
+                if (total)
+                    gci.total += total;
+                });
+    }
 
         return gci;
     }
