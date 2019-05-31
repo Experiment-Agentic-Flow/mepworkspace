@@ -178,21 +178,6 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
                 } else {
                     this.updateItem(newValue, fieldName)
                 }
-                const patch = new JsonPatch();
-                //FieldUtils.setFieldValue(values, fieldName, newValue);
-                //this.fieldChanged.emit(values);
-
-                // TODO: Double check any missing props
-                patch.replace(fieldName, newValue);
-                this.itemService.update(this.item.id, patch).subscribe(data => {
-                    const itemReturned = data;
-                    this.item[fieldName] = newValue;
-                },
-                error => {
-                    // TODO: show error state
-                    console.log("error updating cost " + error);
-                });
-    
             }
         }
     };
@@ -226,7 +211,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         });
         
         // do the create
-        this.itemService.create(values).subscribe(data => {
+        this.itemService.add(values).subscribe(data => {
             const itemReturned = data;
             this.item[fieldName] = itemKey;
             this.item.id = itemReturned[this.nameof<Item>("id")];
@@ -238,15 +223,16 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     }
 
     private updateItem(newValue: any, fieldName: string) {
-        const values = {};
-        values[fieldName] = newValue;
-        values[this.nameof<Item>("id")] = this.item.id;
-        this.itemService.update(values).subscribe(nullReturned => {
+        const patch = new JsonPatch();
+
+        // TODO: Double check any missing props
+        patch.replace(fieldName, newValue);
+        this.itemService.update(this.item.id, patch).subscribe(nullReturned => {
             this.item[fieldName] = newValue;
         },
         error => {
             // TODO: show error state
-            console.log("error updating item: " + error);
+            console.log("error updating cost " + error);
         });
     }
 
@@ -432,9 +418,8 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     }
 
     costItemAdd(costType: CostType) {
-        const values = {};
+        const patch = new JsonPatch();
         const costCenters = this.costCentersOrNotArray();
-        values[this.nameof<Item>("id")] = this.item.id;
     
         costCenters.forEach(costCenter => {
             // the service expects a dotted path to the fields that have changed
@@ -446,11 +431,11 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
             if (costCenter)
                 costs[this.nameof<CostDto>("costCenterId")] = costCenter.id;
 
-            values[costPath] = costs;
+            patch.replace(costPath, costs);
         });
 
         // send all the updates in one go.  The service should return success when it has saved everything successfully
-        this.itemService.update(values).subscribe(nullReturned => {
+        this.itemService.update(this.item.id, patch).subscribe(nullReturned => {
             costCenters.forEach(costCenter => {
                 const costItem = new CostItem();
                 costItem.costType = costType;
@@ -472,17 +457,16 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     }
 
     costItemRemove(costType: CostType) {
-        const values = {};
+        const patch = new JsonPatch();
         const costCenters = this.costCentersOrNotArray();
-        values[this.nameof<Item>("id")] = this.item.id;
 
         costCenters.forEach(costCenter => {
             const costPath = FieldUtils.composeCostPath(costType, costCenter);
 
-            values[costPath] = null; // yes, null.  Make C# happy
+            patch.replace(costPath, null); // yes, null.  Make C# happy
         });
 
-        this.itemService.update(values).subscribe(nullReturned => {
+        this.itemService.update(this.item.id, patch).subscribe(nullReturned => {
             costCenters.forEach(costCenter => {
                 const costKey = FieldUtils.composeCostKey(costType, costCenter);
                 const costs = this.item.costs; 

@@ -108,8 +108,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
 
     this.library.costCenters = [];
-    if (dto.costCenters && dto.costCenters.length > 0){
-    this.library.costCenters = [];
     if (dto.enablePricing && dto.costCenters && dto.costCenters.length > 0){
       dto.costCenters.forEach(cc => {
         let ccvm = new CostCenterVM();
@@ -117,7 +115,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         this.library.costCenters.push(ccvm);
       });
     } 
-    }
     
     //TODO: get this from the correct place
     vm.systemCostTypes = CostTypeTemplates.getMockCostTypes();
@@ -221,7 +218,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   
     return lib;
   }
-
+/* Adding item to DB happens when the user enters a unique code, not right here.  See addItem() half a page down 
   public addItem() {
     const item = new ItemDto();
     item.libraryId = this.library.id;
@@ -267,14 +264,24 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         const item = new ItemVM();
         item.libraryId = this.library.id;
         item.id = undefined;
+    	// support notion of a isSampleLib
+        if (this.library.isSampleLib)
+            item.id = `Test Item Id ${Math.random()}`;
+        
         item.description = `Test Item ${Math.random()}`;  // TODO: I18N
         item.takeoffUnit = "each";
         item.code = "";
+        if (this.library.isSampleLib)
+            item.code = (Math.random() * 10000).toString();
+
         item.formulaId = "1";
         item.costs = {};
+        item.wbses = {};
 
         this.itemsContainerComponent.addItemRow(item);
     }
+
+  /*   Adding item to DB happens when the user enters a unique code, not right here.  See addItem() just above 
   private onItemAdded(item: ItemDto){
     const itemVM = new ItemVM();
     this.mapItemDtoToVM(item, itemVM);
@@ -300,6 +307,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
     });
   }
+  */
 
   // Cost center stuff
   costCenterIdAdded: string;
