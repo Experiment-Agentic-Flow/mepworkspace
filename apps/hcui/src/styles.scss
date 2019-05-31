@@ -479,6 +479,12 @@ tr.dx-row.dx-group-row {
       align-items: center;
       height: 100%;
       color: $col_trimble_gray;
+
+      // Group summaries on right aligned columns
+      &[style^='text-align: right'] {
+        justify-content: flex-end;
+        padding-right: 5px;
+      }
     }
   }
 
