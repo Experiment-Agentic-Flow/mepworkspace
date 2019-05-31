@@ -17,8 +17,10 @@ export class TextInputLogic extends BaseInputLogic {
  
         if (numberFormatterParser)
             this._numberFormatterParser = numberFormatterParser;
-        else
+        else {
+            // TODO: replace parseFloat once we have our oldtwine region stuff back in place
             this._numberFormatterParser = { formatNumber: (valueNumber: number, format: string) => valueNumber.toString(), parseNumber: (valueText: string, format: string) => parseFloat(valueText)}
+        }
     }
 
     private _value: string;
@@ -130,11 +132,25 @@ export class TextInputLogic extends BaseInputLogic {
         return this._numberValue;
     }
 
+    // if we are handling a number, parse the text and store the number.  Show error if the text is not a number.
     parseNumberValues(value: string) {
-        if (this.logicMode === TextInputLogicMode.Integer) {
-            this._numberValue = parseInt(value, 10);
-        } else if (this.logicMode === TextInputLogicMode.FloatingPoint) {
-            this._numberValue = this._numberFormatterParser.parseNumber(value, this._floatingPointFormat);
+        if (this.logicMode === TextInputLogicMode.Integer || this.logicMode === TextInputLogicMode.FloatingPoint) {
+            let result = 0;
+            value = value.trim();
+            if (value) {
+                if (this.logicMode === TextInputLogicMode.Integer) {
+                    result = parseInt(value, 10);
+                } else if (this.logicMode === TextInputLogicMode.FloatingPoint) {
+                    result = this._numberFormatterParser.parseNumber(value, this._floatingPointFormat);
+                }
+            }
+            
+            if (Number.isNaN(result)) {
+                this.errorCode = "FieldDataError_FieldMustBeNumeric";
+            } else {
+                this.errorCode = "";
+                this._numberValue = result;
+            }
         }
     }
 }
