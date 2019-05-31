@@ -40,6 +40,7 @@ import { NavigationSvgIconCollection } from "../assets/images/NavigationSvgIconC
 import { WizardSvgIconCollection } from "../assets/images/WizardSvgIconCollection";
 import { summaryConfig } from './module-configs/summaryConfig';
 
+import { TwineCommonModule } from "../../../../libs/twine-libraries/src/lib/common/twine-common.module"
 // TODO: Location and sharing w/ others
 import { TwineLocComponent } from './TwineLocComponent';
 
@@ -78,8 +79,8 @@ const env = browserWindow['__environment'] || {}
     // !env.production ? StoreDevtoolsModule.instrument() : [],
     StoreDevtoolsModule.instrument(), // I've turned this on full time because the new way of setting config values isn't getting production set correctly.
     // we'll have to revisit prior to release
-    AppRoutingModule
-
+    AppRoutingModule,
+    TwineCommonModule
   ],
   bootstrap: [AppComponent]
 })
