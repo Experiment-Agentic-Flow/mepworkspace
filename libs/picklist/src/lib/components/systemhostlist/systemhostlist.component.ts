@@ -21,6 +21,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
   selected: SystemSetupViewModel;
   private alive = true;
   context: ContextSetting = ContextSetting.Estimate;
+  anySystemUpdating: boolean = false;
   
   constructor(private itemService: ItemService, private route: ActivatedRoute) {
   }
@@ -41,6 +42,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
       this.selected = e.itemData;
       this.selected.update = true;
       this.isUpdating.emit(true);
+      this.anySystemUpdating = true;
     }
   }
 
@@ -70,6 +72,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
       x.update = false;
     });
     this.isUpdating.emit(false);
+    this.anySystemUpdating = false;
   }
 
   onDeleteSystem(id: string, i) {

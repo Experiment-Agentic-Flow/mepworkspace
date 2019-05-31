@@ -1,7 +1,7 @@
 <div id="outerBox">
   <div id="trigger" (click)="showPalette()" [ngStyle]="{'background-color': systemColor }"></div>
 </div>
-<dx-popup   [height]="225" [width]="400" [(visible)]="isPopupVisible" [closeOnOutsideClick]="true"
+<dx-popup [height]="225" [width]="400" [(visible)]="isPopupVisible" [closeOnOutsideClick]="true"
   [shading]="false" [showCloseButton]="true">
   <div *dxTemplate="let data of 'content'">
     <div class="row">

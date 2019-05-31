@@ -1,9 +1,8 @@
 <div class="container-fluid" style="background-color: white; height: 65px;">
     <div class="flexColumnContainer" style="align-items: center; height: 60px;">
         <div class="hamburgerIcon svg-size">
-            <icon-button icon="navigation:hamburger" pressedCircle="true" (onButton)="toggleMenuIcon()"
-                         title="Collapse the Navigation panel"
-                         i18n-title="HeaderComponent Collapse Navigation panel@@HeaderComponent_CollapseNavigationPanel"></icon-button>
+           <icon-button fontIcon="true" pressedCircle="true" icon="menu" (onButton)="toggleMenuIcon()" class="library-icon" id="menu" i18n-title="Menu@@Menu"title="Menu" fontColor="#005f9e">
+            </icon-button>
         </div>
         <div class=" flexColumnFill">
             <mat-icon svgIcon="common:trimblelogo" class="logo" aria-label="Trimble, Inc."></mat-icon>
@@ -11,10 +10,10 @@
         <div class="flexColumnStatic">
             <ul class="header-icon-panel">
                 <li>
-                    <mat-icon svgIcon="common:notifications" class="alerts svg-size"
+                    <i class="ticons ticons-notifications_none alerts svg-size"
                       title="Notifications"
                       i18n-title="HeaderComponent Notifications Tooltip@@HeaderComponent_NotificationsToolTip">
-                    </mat-icon>
+                    </i>
                 </li>
                 <li>
                     <user-icon></user-icon>

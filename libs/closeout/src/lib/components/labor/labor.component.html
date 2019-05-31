@@ -10,15 +10,15 @@
             </div>
             <div class="col-2">
               <h5>Total Hours</h5>
-              <strong>{{(laborAsync | async)?.directLaborTotalHours.toFixed(3) | number:'1.3-3'}}</strong>
+              <strong>{{(laborAsync | async)?.directLaborTotalHours | number:'1.3-3'}}</strong>
             </div>
             <div class="col-2">
               <h5>Total Cost</h5>
-              <strong>{{currencyCode}}{{(laborAsync | async)?.directLaborCostTotal.toFixed(2) | number:'1.2-2'}}</strong>
+              <strong>{{(laborAsync | async)?.directLaborCostTotal | currency}}</strong>
             </div>
             <div class="col-2">
               <button class="btn btn-default" (click)="setVisibility('mep-crewrate')" id="crewRateBtn">
-                <span *ngIf="(laborAsync | async)?.directStarted; else startDirect" >Review</span>
+                <span *ngIf="(laborAsync | async)?.directStarted; else startDirect">Review</span>
                 <ng-template #startDirect>Start</ng-template>
               </button>
             </div>
@@ -36,39 +36,26 @@
           <div class="row">
             <div class="col-6">
               <h4>Breakdown Factoring</h4>
-              <!-- <small>Covers costs such as cold weather and excessive height.</small> -->
             </div>
             <div class="col-2">
               <h5>Factored Hours</h5>
-              <strong>220.000</strong>
+              <strong>{{ ( (breakdownAsync | async)?.totalLaborHours - (breakdownAsync | async)?.unfactoredLaborHours ) | number:'1.3-3'}}</strong>
             </div>
             <div class="col-2">
               <h5>Total Cost</h5>
-              <strong>$2,750.00</strong>
+              <strong>{{  ( (laborAsync | async)?.crewCostPerHour  *  this.roundTo( ( (breakdownAsync | async)?.totalLaborHours - (breakdownAsync | async)?.unfactoredLaborHours ), 3  )  )   | currency}}</strong>
             </div>
-            <!-- <div class="col-2">
-              <button class="btn btn-default" id="btnBreakdownReview">
-                <span *ngIf="(laborAsync | async)?.breakdownStarted; else startBreakdown" (click)="setVisibility('mep-breakmaster')">Review</span>
+            <div class="col-2">
+              <button class="btn btn-default" (click)="setVisibility('mep-breakmaster')" id="breakBtn">
+                <span *ngIf="(laborAsync | async)?.breakdownStarted; else startBreakdown">Review</span>
                 <ng-template #startBreakdown>Start</ng-template>
-              <button class="btn btn-default" id="btnBreakdownReview" (click)="setVisibility('mep-breakmaster')">
               </button>
             </div>
           </div>
         </div>
       </div>
     </div>
-  </div> -->
-  <div class="col-2">
-    <button class="btn btn-default" (click)="setVisibility('mep-breakmaster')" id="breakBtn">
-      <span *ngIf="(laborAsync | async)?.breakdownStarted; else startBreakdown" >Review</span>
-      <ng-template #startBreakdown>Start</ng-template>
-    </button>
   </div>
-</div>
-</div>
-</div>
-</div>
-</div>
 </div>
 <div *ngIf="indirectLaborMenuVisible">
   <div class="row my-2">
@@ -82,15 +69,15 @@
             </div>
             <div class="col-2">
               <h5>Total Hours</h5>
-              <strong>{{(laborAsync | async)?.indirectLaborHoursTotal.toFixed(3) | number:'1.3-3'}}</strong>
+              <strong>{{(laborAsync | async)?.indirectLaborHoursTotal | number:'1.3-3'}}</strong>
             </div>
             <div class="col-2">
               <h5>Total Cost</h5>
-              <strong>{{currencyCode}}{{(laborAsync | async)?.indirectLaborCostTotal.toFixed(2) | number:'1.2-2'}}</strong>
+              <strong>{{(laborAsync | async)?.indirectLaborCostTotal | currency}}</strong>
             </div>
             <div class="col-2">
               <button class="btn btn-default" id="btnIndirectLaborStart" (click)="setVisibility('mep-indirectlabor')">
-                <span *ngIf="(laborAsync | async)?.indirectStarted; else startIndirect" > Review</span>
+                <span *ngIf="(laborAsync | async)?.indirectStarted; else startIndirect"> Review</span>
                 <ng-template #startIndirect>Start</ng-template>
               </button>
             </div>
@@ -129,11 +116,10 @@
   <div class="col-8"></div>
   <div class="col-2">
     <h5> Hours Total</h5>
-    <h4> {{(laborAsync | async)?.directLaborTotalHours.toFixed(3) |  number:'1.3-3'}}</h4>
+    <h4> {{(laborAsync | async)?.directLaborTotalHours |  number:'1.3-3'}}</h4>
   </div>
   <div class="col-2">
     <h5>Labor Cost Total</h5>
-    <!-- <h4> {{currencyCode}}{{(laborAsync | async)?.laborCostTotal.toFixed(2) | number:'1.2-2'}}</h4> -->
     <h4> {{ ( laborAsync | async )?.directLaborCostTotal | currency }} </h4>
   </div>
 
@@ -144,10 +130,18 @@
   <div class="col-8"></div>
   <div class="col-2">
     <h5> Hours Total</h5>
-    <h4> {{(laborAsync | async)?.totalHours.toFixed(3) |  number:'1.3-3'}}</h4>
+    <h4> {{   ( (laborAsync | async)?.directLaborTotalHours + ( (breakdownAsync | async)?.totalLaborHours - (breakdownAsync |
+      async)?.unfactoredLaborHours ) + (laborAsync | async)?.indirectLaborHoursTotal ) | number:'1.3-3' }} </h4>
+
+
   </div>
   <div class="col-2">
     <h5>Labor Cost Total</h5>
-    <h4> {{ ( laborAsync | async )?.laborCostTotal | currency }} </h4>
+
+    <h4>
+      {{ ( (laborAsync | async)?.directLaborCostTotal + ( (laborAsync | async)?.crewCostPerHour  *  
+        ( (breakdownAsync | async)?.totalLaborHours - (breakdownAsync | async)?.unfactoredLaborHours ) )    
+         + (laborAsync | async)?.indirectLaborCostTotal | currency ) }}
+    </h4>
   </div>
 </div>

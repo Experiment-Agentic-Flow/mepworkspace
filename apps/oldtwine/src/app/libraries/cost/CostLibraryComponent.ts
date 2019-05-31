@@ -2,7 +2,7 @@ import { Component, ViewChild, ElementRef } from "@angular/core"
 import { ActivatedRoute } from "@angular/router"
 import * as wjcCore from 'wijmo/wijmo'
 import { StringPair } from "../../estimating/StringPair"
-import { LocalizationManager } from "../../../common/localization/LocalizationManager"
+import { LocalizationManager } from "../../../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager"
 
 import { EstimateDto } from "../../estimating/dto/Estimate"
 import { EstimateCostCenterDto } from "../../estimating/dto/EstimateCostCenter"
@@ -10,10 +10,9 @@ import { EstimateServiceClient } from "../../estimating/serviceClients/EstimateS
 import { EstimateWbsTypeServiceClient } from "../../estimating/serviceClients/EstimateWbsTypeServiceClient"
 import { CostCenterServiceClient } from "../../estimating/serviceClients/CostCenterServiceClient"
 
-import { ChipItem, Type1ChipConfig, Type2ChipConfig, Type3ChipConfig, ChipSelection } from "../ChipComponent"
-import { NameSearchProvider } from "../../../common/components/autoComplete/SearchProviders"
+import { Type2ChipConfig, ChipSelection } from "../ChipComponent"
 import { CostLibraryLogic } from "./CostLibraryLogic"
-import { ChipPanelComponent } from "../../libraries/ChipPanelComponent"
+import { ChipPanelComponent } from "../../../../../../libs/twine-libraries/src/lib/components/costlibraries/chip-panel/chip-panel.component"
 import { CostLibraryItemsComponent } from "./CostLibraryItemsComponent"
 
 import { Estimate } from "../../estimating/spreadsheet/data/Estimate";

@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { Breakdown, CloseoutFacade, BreakdownPayloadModel, BreakdownType } from '@hcworkspace/persist';
-import { takeWhile } from 'rxjs/operators';
+import { takeWhile, take } from 'rxjs/operators';
 import * as _ from 'lodash';
 @Component({
   selector: 'mep-breakmaster',
@@ -13,27 +13,35 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
   breakdownAsync = this.closeoutFacade.breakdown$;
   showSystemBreakdown: boolean;
   showDrawingBreakdown: boolean;
-  popupVisible = false;
-  modalTitle: string;
+  removeBreakdDownPopupVisible = false;
+  switchBreakdDownPopupVisible = false;
+  modalTitleRemove: string;
+  modalSwitchBreakdown: string;
   showBreakdownDdl: boolean;
   breakdownPayloadModelCopy: BreakdownPayloadModel;
-  alive=true;
-  showSystem=false;
-  showDrawing=false;
+  alive = true;
+  showSystem = false;
+  showDrawing = false;
+
+  switchBreakdownType: string;
   constructor(private closeoutFacade: CloseoutFacade) { }
 
   ngOnInit() {
-    this.closeoutFacade.breakdown$.pipe(takeWhile(() => this.alive)).subscribe(data=>{
+    this.closeoutFacade.breakdown$.pipe(takeWhile(() => this.alive)).subscribe(data => {
       this.breakdownPayloadModelCopy = data;
-      if ( data.selectedBreakdown === BreakdownType.System.toString() ||  data.selectedBreakdown.toString() === '0'){
-        this.showSystem = true; 
-        this.showDrawing = false; 
+      if (data.selectedBreakdown === BreakdownType.System.toString() || data.selectedBreakdown.toString() === '0') {
+        this.showSystem = true;
+        this.modalTitleRemove = 'Remove System Breakdown?';
+        this.modalSwitchBreakdown = 'Switch to Drawing Breakdown?'
+        this.showDrawing = false;
       }
-      else if ( data.selectedBreakdown === BreakdownType.Drawing.toString() ||  data.selectedBreakdown.toString() === '1'){
-        this.showDrawing = true; 
-        this.showSystem = false; 
+      else if (data.selectedBreakdown === BreakdownType.Drawing.toString() || data.selectedBreakdown.toString() === '1') {
+        this.showDrawing = true;
+        this.modalTitleRemove = 'Remove Drawing Breakdown?';
+        this.modalSwitchBreakdown = 'Switch to System Breakdown?'
+        this.showSystem = false;
       }
-     
+
     });
   }
 
@@ -42,61 +50,78 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
   }
 
   onSystemBreakdownsChanged(e) {
-    const foo = 'foo';
+    //const foo = 'foo';
     this.closeoutFacade.updateSystemBreakdowns(e);
   }
 
   onDrawingBreakdownsChanged(e) {
-    const foo = 'foo';
+    //const foo = 'foo';
     this.closeoutFacade.updateDrawingBreakdowns(e)
   }
 
   onShowBreakdownType(e) {
-    if (e === 'System') {
-      this.modalTitle = 'Remove System Breakdown?';
+    this.switchBreakdownType = e;
+    const existingselectedBreakdown =  this.breakdownPayloadModelCopy.selectedBreakdown;
+      //devnote: only need to ask them if they want to switch if a selectedBreakdown already exists
+      if (existingselectedBreakdown !== null) {
+        this.switchBreakdDownPopupVisible = true;
+      }
+      else {  //devnote: must be that this is first time setting selectedBreakdown -or- they removed selectedBreakdown via trashcan  
+              //so no reason to interrupt with popup
+        this.changeBreakDown();
+      }
+  }
+
+  private changeBreakDown() {
+    if (this.switchBreakdownType === 'System') {
+      this.modalTitleRemove = 'Remove System Breakdown?';
+      this.modalSwitchBreakdown = 'Switch to Drawing Breakdown?';
       this.showSystemBreakdown = true;
       this.showDrawingBreakdown = false;
-      this.showSystem = true
-      this.showDrawing = false; 
+      this.showSystem = true;
+      this.showDrawing = false;
       this.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.System;
       this.closeoutFacade.saveBreakdown(this.breakdownPayloadModelCopy);
     }
-    else if(e === "Drawing") //e must = 'Drawing'
+    else if (this.switchBreakdownType === "Drawing") //e must = 'Drawing'
     {
-      this.modalTitle = 'Remove Drawing Breakdown?';
+      this.modalTitleRemove = 'Remove Drawing Breakdown?';
+      this.modalSwitchBreakdown = 'Switch to System Breakdown?';
       this.showSystemBreakdown = false;
       this.showDrawingBreakdown = true;
-      this.showSystem = false
-      this.showDrawing = true; 
+      this.showSystem = false;
+      this.showDrawing = true;
       this.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.Drawing;
       this.closeoutFacade.saveBreakdown(this.breakdownPayloadModelCopy);
     }
   }
 
   onHideBreakdownType(e) {
-    this.popupVisible = true;
+    this.removeBreakdDownPopupVisible = true;
   }
 
-  onCancelBreakdownRemoveSwitch(e) {
-    this.popupVisible = false;
+  onCancelBreakdownRemove(e) {
+    this.removeBreakdDownPopupVisible = false;
   }
 
-  onSwitchBreakdownType(e: boolean) {
-    // if (e) {
-    //   this.showSystemBreakdown = false;
-      
-    // }
-    // else  
-    // {
-    //   this.showDrawingBreakdown = false;
-    // }
+  onCancelBreakdownSwitch(e) {
+    this.switchBreakdDownPopupVisible = false;
+  }
+
+  onRemoveBreakdownType(e: boolean) {
     this.showSystem = false;
     this.showDrawing = false;
     //TODO: we may need to ..but does that kill data we may want to see on select of breakdown type again
     this.breakdownPayloadModelCopy.selectedBreakdown = null;
     this.closeoutFacade.saveBreakdown(this.breakdownPayloadModelCopy);
-    this.popupVisible = false;
+    this.removeBreakdDownPopupVisible = false;
   }
+
+  onSwitchBreakdownType(e: boolean) {
+    this.changeBreakDown();
+    this.switchBreakdDownPopupVisible = false;
+  }
+  
   ngOnDestroy() {
     this.alive = false;
   }

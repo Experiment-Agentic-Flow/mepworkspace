@@ -2,7 +2,7 @@ import { Component, Input, AfterViewInit, ViewChild } from "@angular/core"
 import { Key } from "wijmo/wijmo"
 import { SearchPersonLogic, emailInputState } from "./SearchPersonLogic"
 import { BaseComboComponent } from "../../common/components/BaseComboComponent"
-import { LocalizationManager } from "../../common/localization/LocalizationManager"
+import { LocalizationManager } from "../../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager"
 //import { ErrorMessagesComponent } from "app/estimating/ErrorMessagesComponent";
 
 @Component({

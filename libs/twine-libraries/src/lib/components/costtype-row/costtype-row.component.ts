@@ -1,7 +1,7 @@
 import { Component, OnInit, ViewChild, Input, Output, EventEmitter, OnChanges } from '@angular/core';
-import { TextInputLogic } from '../costlibraries/common/TextInputLogic';
-import { TextInputComponent } from '../costlibraries/common/TextInputComponent';
-import { ErrorMessagesComponent } from '../costlibraries/common/ErrorMessagesComponent';
+import { TextInputLogic } from '../../common/textinput/TextInputLogic';
+import { TextInputComponent } from '../../common/textinput/TextInputComponent';
+import { ErrorMessagesComponent } from '../../common/errormessages/ErrorMessagesComponent';
 import { DropdownItem } from '../../common/BaseDropdown';
 import { CostTypeDto, CostCategoryTypeFlags } from '@hcworkspace/twine-persist';
 import { Router } from '@angular/router';
@@ -65,7 +65,7 @@ export class CosttypeRowComponent implements OnInit {
   }
 
   ngOnInit() {
-    
+
     if (!this.costtype)
       this.costtype = new CostTypeDto();
     this.name.setInitialValue(this.costtype.name);
@@ -77,6 +77,10 @@ export class CosttypeRowComponent implements OnInit {
     let moreMenuClicked = new DropdownItem(LocalizationManager.getElementText('Duplicate'));
     moreMenuClicked.key = MoreKeys.Duplicate;
     this.moreItems.push(moreMenuClicked);
+  }
+
+  get toolTipCostCategoryName() {
+    return this.name.hasValue ? this.name.value : '';
   }
 
   applyNameChanges() {
@@ -122,11 +126,18 @@ debugger;
     // if the trim is diff from what the user entered, force the trim into the textInput
     if (trim != textLogic.value) textLogic.setValueDirect(trim);
 
-    const values = new CostTypeDto();
+    let values = new CostTypeDto();
     values[costFieldName] = trim;
     this.costtype[costFieldName] = trim;
-    this.costTypesFacade.editCostType(this.costtype.id, values);
-    this.onUpdatedRow.emit(this.costtype);
+
+    if (this.costtype.name === this.name.value) {
+      console.log('No changes');
+    } else {
+      this.costtype.name = this.name.value;
+      this.costtype.datemodified = new Date();
+      this.costTypesFacade.editCostType(this.costtype.id,this.costtype);
+      this.onUpdatedRow.emit(this.costtype);
+    }
   }
 
   get moreMenuItemsToDisplay(): DropdownItem[] {
@@ -158,23 +169,24 @@ debugger;
   }
 
   validateNameKey(): boolean {
-    if (this.name.dirty && this.name.value != undefined) {
-      if (this.name.value.length > this.consts.maxLengths.costtypename) {
-        this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-        this.name.errorArgs = { maxLength: this.consts.maxLengths.costtypename };
-        return false;
-      }
-    }
-
-    if (this.name.value == undefined || this.name.value.trim() == '') {
-      this.name.errorCode = 'FieldDataError_FieldIsRequired';
+    if (this.name.value.length > this.consts.maxLengths.costtypename) {
+      this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      this.name.errorArgs = { maxLength: this.consts.maxLengths.costtypename };
       return false;
     }
 
-    const res = this.name.value.isAlphaNumericSpecials();
-    if (!res) {
-      this.name.errorCode = 'FieldDataError_FieldMustBeSpecial';
+    if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.costtypename) {
+      this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+      this.name.errorArgs = { minLength: this.consts.minLengths.costtypename };
       return false;
+    }
+
+    if(this.name.hasValue){
+      const res = this.name.value.isAlphaNumericSpecials();
+            if (!res) {
+                this.name.errorCode = "FieldDataError_FieldMustBeSpecial";
+                return false;
+            }
     }
 
     this.name.errorCode = '';
@@ -182,7 +194,7 @@ debugger;
   }
 
   validateNameBlur(): boolean {
-    if (this.name.value == undefined || this.name.value.trim().length == 0) {
+    if (!this.name.hasValue || this.name.value.trim() == '') {
       this.name.errorCode = 'FieldDataError_FieldIsRequired';
       return false;
     }
@@ -208,9 +220,11 @@ debugger;
           return false;
       }
     }
-    this.name.errorCode = '';
+    if (this.name.hasError) return false;
+
     return true;
   }
+
   get nomenclatureAssetTypeCostCategory(): string {
     return 'CostCategory';
   }

@@ -1,0 +1,50 @@
+{
+    "HTMLAttributeValues": {
+        "ngReflectRouterLink": "/libraries"
+    },
+    "newTableRow": {
+        "selectedBackgroundColour": "rgba(207, 225, 238, 1)",
+        "costTypeTableHeader": "COST TYPE TABLE",
+        "costCategoryBorderBottomColour": "3px solid rgb(0, 154, 217)",
+        "costCategoryName": "Other",
+        "costCategoryPlaceholder": "Enter a cost category name...",
+        "costTypePlaceholder": "Select a cost type..."
+    },
+    "addButton": {
+        "text": "ADD",
+        "backgroundColor": "rgba(0, 67, 123, 1)"
+    },
+    "expectedText": {
+        "costTypeTableText": " Cost Type Table ",
+        "deleteText": "Delete",
+        "duplicateText": "Duplicate",
+        "otherText": "Other",
+        "costCategoryColumn": "Cost Category",
+        "costTypeColumn": "Cost Type",
+        "dateModifiedColumn": "Date Modified"
+    },
+    "dropDownListItems": {
+        "moreButtonDropDownListItems": [
+            "Duplicate",
+            "Delete"
+        ],
+        "newRowmoreButtonDropDownListItems": [
+            "Delete"
+        ],
+        "costTypeDropDownListItems": [
+            "Labor",
+            "Equipment",
+            "Material",
+            "Subcontractor",
+            "Other"
+        ]
+    },
+    "color": {
+        "costTypeBreadCrumbColor": "rgba(0, 123, 255, 1)",
+        "costTypeDropDownListItemsColor": "rgba(226, 226, 231, 1)"
+    },
+    "errorString": {
+        "maxLengthError": "This field must be no more than 30 characters long",
+        "duplicationError": "Duplicate cost types not permitted"
+    }
+}
