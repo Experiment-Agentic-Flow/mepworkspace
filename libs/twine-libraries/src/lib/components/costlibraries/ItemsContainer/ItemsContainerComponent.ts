@@ -10,9 +10,12 @@ import { WbsTypeVM as WbsType } from "apps/twineui/src/app/viewModel/wbstype";
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 import { ItemRow, GrandCostItem } from "../ItemRowContainer/item-row";
 import { ItemFormItemRowComponent } from "../item-form-item-row/item-form-item-row.component"
-import { CdkVirtualForOf } from "@angular/cdk/scrolling";
+import { LocalizationManager } from "../../../common/localization/LocalizationManager"
+import { SnackbarService } from "../../../common/snackbar/SnackbarService"
+import { SnackbarEntryMessageType, SnackbarEntryActionType } from "../../../common/snackbar/SnackbarEntry"
 import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
 import { RowHelper } from '../../../utils/row-helper/row-helper';
+import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
 
 @Component({
     selector: "items-container",
@@ -61,7 +64,8 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
     private nameof = <T>(name: keyof T) => name;
   
-    constructor(private changeDetectionRef: ChangeDetectorRef, private rowHelper: RowHelper, private itemService: CostLibraryItemService) {
+    constructor(private changeDetectionRef: ChangeDetectorRef, private rowHelper: RowHelper, private itemService: CostLibraryItemService,
+        private readonly snackbarService: SnackbarService) {
         this.rowHelper.reset();
     }
 
@@ -245,6 +249,8 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
                 this.setFocusOnId (ItemFormItemRowComponent.generateElementId(itemRowFocus, fieldNameToSetFocusOn));
             }
         }
+
+        this.showSnackbar("ItemsContainerComponent_ItemDeleted", [itemRow.item.code], SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, itemRow: itemRow });
     }
 
     public itemDeleted(deletion: {itemRow: ItemRow, item: Item | CostItem}) {
@@ -303,6 +309,18 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         });
     }
 
+    // Snackbar stuff
+    public showSnackbar(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, data: any) {
+        this.snackbarService.show("items-container", SnackbarEntryMessageType.Success, LocalizationManager.getElementText(messageId, messageArgs), actionType, data => this.onSnackbarUndo(data), data);
+    }
+
+    public showSnackbarError(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, action: ((data) => void) | undefined = undefined, data: any = undefined) {
+        this.snackbarService.show("items-container", SnackbarEntryMessageType.Error, LocalizationManager.getElementText(messageId, messageArgs), actionType, data => { if (action) action(data); }, data);
+    }
+
+    private onSnackbarUndo(data: any) {
+        console.log("TODO: Finish onSnackbarUndo")
+    }
 }
 
 export class Selected {

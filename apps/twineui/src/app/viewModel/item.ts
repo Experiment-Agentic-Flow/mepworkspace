@@ -20,4 +20,11 @@ export class ItemVM {
     // An alternative would be to make the costs dictionary keys be optionally some sort
     // of compound key, like "Labor/Central" (or "Central/Labor")
     costCenterCosts: { [costCenterName: string] : { [costTypeCode: string] : CostVM; }; };
+
+    get isNewRow() {
+        return this.code == undefined || this.code == "";
+    }
+
+    pendingDelete = false;
+    pendingDuplicate = false;
 }
