@@ -43,7 +43,6 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
     collapseChildWbsLists: Subject<any> = new Subject();
 
     collapseWbsLists(dummy: any) {
-        console.log("ItemRow got told to collapseWbsLists");
         this.collapseChildWbsLists.next(1);
     }
     
