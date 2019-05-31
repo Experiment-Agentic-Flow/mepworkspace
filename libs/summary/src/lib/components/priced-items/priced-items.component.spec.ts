@@ -929,7 +929,7 @@ describe('Priced items component', () => {
     const data = [
       { keyPress: 'ArrowDown', prevent: true },
       { keyPress: 'ArrowUp', prevent: true },
-      { keyPress: 'Tab', prevent: false },
+      { keyPress: 'AnyOtherKey', prevent: false },
     ];
     for (const key of data) {
       it(`should ${key.prevent ? 'prevent' : 'allow'} the value to be changed when pressing ${key.keyPress}`, () => {
