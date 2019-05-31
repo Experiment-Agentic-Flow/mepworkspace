@@ -213,7 +213,7 @@
     </div>
 
     <div *dxTemplate="let data of 'exportButton'">
-      <button type="button" class="btn btn-special" (click)="exportToExcel()">
+      <button type="button" class="btn btn-special" (click)="exportToExcel()" id="priced-items-grid-export-button">
         {{(selectedPricedItems$ | async).length > 0 ? 'Export selected items' : 'Export all items'}}
       </button>
     </div>
