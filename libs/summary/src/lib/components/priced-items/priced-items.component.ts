@@ -1,12 +1,12 @@
-import { Component, OnInit, ViewChild } from "@angular/core";
+import { Component, OnInit, ViewChild, OnDestroy } from "@angular/core";
 import { formatNumber } from "@angular/common";
 import { SummaryFacade } from "../../+state/summary.facade";
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { calculateTotalLabor, calculateTotalPrice } from "../../models/priced-item.view-model";
 import { PricedItem } from "../../models/priced-item.model";
-import { map, distinctUntilChanged, take, tap } from "rxjs/operators";
-import { Observable, combineLatest, BehaviorSubject, of } from "rxjs";
+import { map, distinctUntilChanged, take, skip } from "rxjs/operators";
+import { Observable, combineLatest, BehaviorSubject,  Subscription } from "rxjs";
 import { PricedItemsOrderService, ItemTypeOrder } from "../../services/priced-items-order.service";
 import { LocaleService } from "@hcworkspace/share";
 import { RolledUpItemViewModel } from "./rolledup-item.view-model";
@@ -30,27 +30,28 @@ interface GroupPickerInfo {
   templateUrl: './priced-items.component.html',
   styleUrls: ['priced-items.component.scss']
 })
-export class PricedItemsComponent implements OnInit {
+export class PricedItemsComponent implements OnInit, OnDestroy {
 
-  @ViewChild('pricedItemsGrid') dataGrid: DxDataGridComponent;
- 
   public groupRowState: { [groupRowKey: string]: GroupRowInfo } = {};
   public groupPickerOptions: GroupPickerInfo[] = []
 
   public totalLaborHours$: Observable<number>;
   public totalMaterialCost$: Observable<number>;
+
   public dataSource$: Observable<DataSource>;
   public groupPickerOptions$: BehaviorSubject<GroupPickerInfo[]>;
-  public pickedGroups$: Observable<(keyof PricedItem)[]>;
+  public pickedGroups$: Observable<PricedItemField[]>;
 
   public expandedGroups: string[][] = [];
   public applyFilterWhen: any = { key: 'auto', name: 'Immediately' };
   public currentFilter = null;
-  
-  private readonly keyFieldName = 'id';
-
-  private pricedItemTypeOrder: ItemTypeOrder[];
   public dataSourceSort$: BehaviorSubject<any[]>;
+
+  private readonly keyFieldName = 'id';
+  private summarySubscription: Subscription;
+  private pricedItemTypeOrder: ItemTypeOrder[];
+  
+  @ViewChild('pricedItemsGrid') dataGrid: DxDataGridComponent;
 
   get currentDate() { return Date.now() }
 
@@ -58,10 +59,10 @@ export class PricedItemsComponent implements OnInit {
     return this.summaryFacade.selectedPricedItemIds$.pipe(distinctUntilChanged());
   }
 
-  constructor(private summaryFacade: SummaryFacade, private localeService: LocaleService, private itemOrderService: PricedItemsOrderService) { }
+  constructor(private summaryFacade: SummaryFacade, private localeService: LocaleService, private itemOrderService: PricedItemsOrderService) {
+  }
 
   ngOnInit() {
-
     this.pricedItemTypeOrder = this.itemOrderService.getItemTypeOrder();
 
     this.totalLaborHours$ = this.summaryFacade.pricedItems$.pipe(
@@ -78,16 +79,23 @@ export class PricedItemsComponent implements OnInit {
       { name: 'Material', dataField: 'material', selected: false },
       { name: 'Item Type', dataField: 'itemType', selected: false },
       { name: 'Manufacturer', dataField: 'manufacturer', selected: false }
-    ]
+    ];
 
     this.groupPickerOptions$ = new BehaviorSubject(this.groupPickerOptions);
-    this.dataSourceSort$ = new BehaviorSubject([]);
+    
     this.pickedGroups$ = this.groupPickerOptions$.pipe(
       map(items => items.filter(item => item.selected === true)), 
       map(items => items.map(item => item.dataField)),
       map(items => items ? items : [])
     );
 
+    this.summarySubscription = this.summaryFacade.summary$.pipe(
+      skip(1)
+    ).subscribe(
+      summary => this.summaryFacade.saveSummary(summary)
+    );
+
+    this.dataSourceSort$ = new BehaviorSubject([]);
     this.dataSource$ = combineLatest(this.summaryFacade.pricedItems$, this.pickedGroups$, this.dataSourceSort$).pipe(
       map(([items, groups, sort]) => {
         const rolledUpItems = this.itemRollUp(items, 'fittingId', 'size', ...groups);
@@ -102,6 +110,10 @@ export class PricedItemsComponent implements OnInit {
         });
       })
     );
+  }
+
+  ngOnDestroy() {
+    this.summarySubscription.unsubscribe();
   }
 
   dataSourceUpdating(update, rolledItem: RolledUpItemViewModel) {
@@ -154,6 +166,7 @@ export class PricedItemsComponent implements OnInit {
         e.component.expandRow(groupInfo.key)
       }
     }
+
     const currentSort: Array<any> = this.dataGrid.instance.getDataSource().sort();
     const sortFunctionIndex = currentSort.findIndex(sortItem => typeof sortItem.selector === 'function');
     if (sortFunctionIndex === currentSort.length - 1 && currentSort.length > 0) return;
