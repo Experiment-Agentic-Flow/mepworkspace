@@ -70,7 +70,7 @@ export const drawingRoutes: Route[] = [
     DrawingComponent, FileUploadComponent, DrawingListComponent, DrawingSelectComponent,
     DrawingListItemComponent, DrawingScaleComponent, DrawingRotationComponent],
   exports : [
-    DrawingSelectComponent, DrawingScaleComponent, DrawingRotationComponent
+    DrawingSelectComponent, DrawingScaleComponent, DrawingRotationComponent, DrawingListComponent, FileUploadComponent 
   ]
 
 })

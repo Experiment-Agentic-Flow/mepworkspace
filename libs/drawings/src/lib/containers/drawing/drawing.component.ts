@@ -1,6 +1,6 @@
 import { Component, OnInit, ChangeDetectionStrategy, OnDestroy } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { map, first, take, single } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 import { Observable, combineLatest } from 'rxjs';
 import { DrawingsConfig } from '../../config/drawings.config';
 import { DrawingsFacade } from '../../+state/drawings.facade';
@@ -11,6 +11,7 @@ import { ClearToken, AuthState } from '@hcworkspace/persist';
 @Component({
   selector: 'mep-drawing',
   templateUrl: './drawing.component.html',
+  styleUrls: ['./drawing.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DrawingComponent implements OnInit {

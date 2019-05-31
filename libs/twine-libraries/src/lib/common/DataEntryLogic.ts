@@ -1,7 +1,7 @@
 import { TextInputLogicMode } from "./textinput/TextInputLogic";
 import { TextInputLogic } from "./textinput/TextInputLogic";
 import { DataType } from 'wijmo/wijmo';
-
+import { TextInputRules, TextInputRulesCharacterTest } from "../utils/textinputrules/textinputrules"
 //TODO: add autocomplete stuff back
 //import { NameSearchType, SearchProvider, SuggestionSelection } from "common/components/autoComplete/SearchProviders"
 
@@ -73,6 +73,25 @@ export class DataEntryLogic {
 
         if (dataEntryMode === DataEntryMode.CheckboxComboBox) {
             this.comboBoxSource = [];
+        }
+    }
+
+    update(value: string | number | boolean | Date | undefined) {
+        const dataEntryMode = this.dataEntryInfo.dataEntryMode;
+        if (dataEntryMode === DataEntryMode.TextInput || dataEntryMode === DataEntryMode.AutoComplete) {
+            let valueStringOrNumber: string | number;
+            if (this.dataEntryInfo.dataType === DataType.Number) {
+                valueStringOrNumber = typeof value === "number" ? value : 0;
+            } else {
+                valueStringOrNumber = typeof value === "string" ? value : (value ? value.toString() : "");
+            }
+
+            this.textInputLogic.setValueDirect(valueStringOrNumber);
+        } else if (dataEntryMode === DataEntryMode.ComboBox) {
+            this.comboBoxSelectedId = value.toString();
+        } else if (dataEntryMode === DataEntryMode.CheckboxComboBox) {
+            if (Array.isArray(value) && (value.length == 0 || typeof value[0] == "string"))
+                this.checkBoxComboBoxSelectedIds = value;
         }
     }
 
@@ -231,7 +250,7 @@ export class DataEntryInfo { // TODO: restore: implements ColumnInfo {
     visible: boolean;
     locked: boolean; // has the user locked out editing, even though the data type allows it
     dataEntryMode: DataEntryMode;
-    textInputRules: TextInputRules;
+    textInputRules?: TextInputRules;
 
     constructor(
         dataEntryMode: DataEntryMode,
@@ -260,17 +279,5 @@ export class DataEntryInfo { // TODO: restore: implements ColumnInfo {
     }
 }
 
-export enum TextInputRulesCharacterTest {
-    None = 0,
-    isAlphaNumericSpecials = 1,
-    isAlphaNumericSpecials1 = 2,
-    isAlphaNumericSpecials2 = 3,
-    isAlphaNumericSpecials3 = 4,
-}
-
-export class TextInputRules {
-    constructor(public minLength: number | undefined, public maxLength: number | undefined, public characterTest: TextInputRulesCharacterTest = TextInputRulesCharacterTest.None) {
-    }
-}
 
 

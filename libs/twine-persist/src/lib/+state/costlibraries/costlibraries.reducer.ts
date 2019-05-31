@@ -14,6 +14,7 @@ export const COSTLIBRARIES_FEATURE_KEY = 'costlibraries';
 export interface CostLibrary {
   id: string; //uniqueid
   name: string;
+  isOnline: boolean;
 }
 
 /* tslint:disable:no-empty-interface */
@@ -26,11 +27,13 @@ export interface LibraryForSpreadsheet extends CostLibrary {
 // this model is used to bind the data to the edit and create cost library
 export class CostLibraryViewModel implements CostLibrary {
   constructor() {
-    this.name = '';
+    this.name = '';  
+    this.isOnline = false;
   }
 
   id: string; //uniqueid
   name: string;
+  isOnline: boolean;
 }
 
 export interface CostLibrariesState {
@@ -96,11 +99,12 @@ export function costLibrariesReducer(
     }
     case CostLibrariesActionTypes.UpdateCostLibrary: {
       // Update the library
-      let index = state.costLibraryList.findIndex(x => x.id === action.payload.id);
+      let index = state.costLibraryList.findIndex(x => x.id === action.id);
       const library = state.costLibraryList[index];
       const updatedLibrary = {
         ...library,
-        ...action.payload
+        // TODO: Copy updated props or phase out +state/costlibraries
+        //...action.payload
       };
 
       const costLibraryList = [...state.costLibraryList];
@@ -109,7 +113,8 @@ export function costLibrariesReducer(
       // Update its spreadsheet
       const updatedSpreadsheet = {
         ...state.spreadsheet,
-        ...action.payload
+        // TODO: Copy updated props or phase out +state/costlibraries
+        //...action.payload
       };
 
       // Put them back together

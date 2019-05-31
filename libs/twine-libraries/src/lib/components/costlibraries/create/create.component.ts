@@ -38,6 +38,7 @@ export class CreateComponent implements OnInit {
   costCenters: CostCenter[] = [];
   costLibrary: CostLibraryDto;
   public key = CostLibraryCreationComponentConsts.key;
+  public selectedWbsIds: string[] = [];
 
   nomenclature = {
     wizard1Title: 'CREATE NEW COST LIBRARY',
@@ -212,14 +213,20 @@ export class CreateComponent implements OnInit {
   }
 
   createCostLibrary() {
-    let cl: CostLibraryCreateDto = { id: '1', name: this.name.value };
+    let cl: CostLibraryCreateDto = { id: '1', name: this.name.value, enablePricing: this.enableOrDisableButtons, isOnline: false};
     cl.id = null;
 
     // Gee, it's an Observable
     // TODO: Get it right
     //cl.systemWbsIds = this.systemWbses;
 
-    if (this.costCenters.length > 0) {
+      cl.WorkBreakDownTypeIds = this.selectedWbsIds;
+
+      if (this.costCenters.length > 0) {
+        cl.costCenterNames = new Array<string>();
+        this.costCenters.forEach(cc => cl.costCenterNames.push(cc.name));
+      }
+    if (this.enableOrDisableButtons && this.costCenters.length > 0) {
       cl.costCenterNames = new Array<string>();
       this.costCenters.forEach(cc => cl.costCenterNames.push(cc.name));
     }
@@ -232,5 +239,10 @@ export class CreateComponent implements OnInit {
 
     // Then call it
     this.costLibraryFacade.createCostLibrary(cl);
+  }
+
+  selectedSystemWbses(chipItem: ChipItem) {
+    if (chipItem.isSelected) this.selectedWbsIds.push(chipItem.id)
+    else this.selectedWbsIds.remove(chipItem.id);
   }
 }
