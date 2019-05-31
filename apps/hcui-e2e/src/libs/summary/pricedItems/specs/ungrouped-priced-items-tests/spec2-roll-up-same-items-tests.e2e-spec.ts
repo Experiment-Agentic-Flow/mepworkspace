@@ -7,7 +7,7 @@ import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { deleteAllEstimates } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { formatNumber } from "@angular/common";
 
-describe('Priced Items - Roll up same items tests', () => {
+describe('Ungrouped Priced Items - Roll up same items tests', () => {
     const estimateName = generateUniqueName('PricedItemsRollUpSameItemsTests');
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();

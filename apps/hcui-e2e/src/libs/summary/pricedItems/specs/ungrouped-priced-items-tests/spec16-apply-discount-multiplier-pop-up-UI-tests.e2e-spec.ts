@@ -6,7 +6,7 @@ import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { SeedDataUtils } from "../../utils/seed-data.util";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 
-describe('Priced Items - Apply discount multiplier pop up UI Tests', () => {
+describe('Ungrouped Priced Items - Apply discount multiplier pop up UI Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
