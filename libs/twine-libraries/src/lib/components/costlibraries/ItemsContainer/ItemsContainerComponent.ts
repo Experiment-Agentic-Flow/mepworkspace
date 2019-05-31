@@ -250,7 +250,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             }
         }
 
-        this.showSnackbar("ItemsContainerComponent_ItemDeleted", [itemRow.item.code], SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, itemRow: itemRow });
+        this.showSnackbar("ItemsContainerComponent_ItemDeleted", [itemRow.item.code], SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: itemRow.item });
     }
 
     public itemDeleted(deletion: {itemRow: ItemRow, item: Item | CostItem}) {
@@ -319,7 +319,9 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     }
 
     private onSnackbarUndo(data: any) {
-        console.log("TODO: Finish onSnackbarUndo")
+        if (data.action == MoreKeys.Delete){
+            console.log("TODO: Restore item", data.item)
+        }
     }
 }
 
