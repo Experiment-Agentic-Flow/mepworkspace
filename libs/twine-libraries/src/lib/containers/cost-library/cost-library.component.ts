@@ -49,7 +49,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     private costCenterService: CostCenterService) {
     this.library = new LibraryDataVM();
 
-    // Don't check required name on blue or user can't cancel, and prefer setting maxLength to validating upon input
+    // Don't check required name on blur or user can't cancel, and prefer setting maxLength to validating upon input
   }
 
   ngOnInit() {
@@ -77,7 +77,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   mapLibraryDtoToVM(dto: LibraryDataDto) {
-    // TODO: Reset library
     let vm = this.library;
 
     vm.id = dto.id;
@@ -85,15 +84,13 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     vm.notes = dto.notes;
     vm.enablePricing = dto.enablePricing;
 
-    if (dto.costCenters && dto.costCenters.length > 0){
-      this.library.costCenters = [];
+    this.library.costCenters = [];
+    if (dto.enablePricing && dto.costCenters && dto.costCenters.length > 0){
       dto.costCenters.forEach(cc => {
         let ccvm = new CostCenterVM();
         this.mapCostCenterDtoToVM(cc, ccvm);
         this.library.costCenters.push(ccvm);
       });
-    } else {
-      this.library.costCenters = undefined;
     }
     
     //TODO: get or map these
@@ -234,6 +231,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     });
   }
 
+  // Cost center stuff
   costCenterIdAdded: string;
   addingCostCenter = false;
 
@@ -278,7 +276,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
   }
 
-  private costCenterAdded(dto: CostCenterDto){
+  // public for testing
+  costCenterAdded(dto: CostCenterDto){
     let vm = new CostCenterVM();
     this.mapCostCenterDtoToVM(dto, vm);
     this.library.costCenters.push(vm);
