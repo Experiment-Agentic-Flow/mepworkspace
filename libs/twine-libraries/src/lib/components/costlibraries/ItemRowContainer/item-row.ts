@@ -40,7 +40,7 @@ export class ItemRow {
     public isExpanded: boolean;
     public isSelected = false;
     public grandCostItemUpdatedSubject = new Subject<{item: GrandCostItem, fieldName: string}>();    
-    public grandCostItemUpdated = this.grandCostItemUpdatedSubject.asObservable();
+    public grandCostItemUpdated$ = this.grandCostItemUpdatedSubject.asObservable();
     private nameof = <T>(name: keyof T) => name; 
 
     
