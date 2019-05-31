@@ -1,19 +1,76 @@
-#btnRemoveSystem{
-    background-color: transparent;
+// #btnRemoveSystem{
+//     background-color: transparent;
+//     border: none; 
+// }
+
+// #btnRemoveSystem:hover {
+//     background-color: gainsboro;
+//     }
+
+// #btnAddPicklist{
+//     background-color: transparent;
+//     border: none;
+//     color:#1F7BB5;
+// }
+
+// #btnAddPicklist:hover {
+//     background-color: gainsboro;
+//     }
+ 
+#btnRemoveSystemNew{
+    background-color: inherit;
     border: none; 
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-size: 14px;
 }
 
-#btnRemoveSystem:hover {
-    background-color: gainsboro;
-    }
+#btnRemoveSystemNew i {
+    padding-right: 8px;
+}
 
 #btnAddPicklist{
-    background-color: transparent;
+    background-color: inherit;
     border: none;
-    color:#1F7BB5;
+    color: #005F9E;
+    font-size: 12px;
+    cursor: pointer;
+    padding-left: 32px;
+    padding-bottom: 24px;
+    &:hover{
+        text-decoration: underline;
+    }
+    &:focus{
+        outline: none;
+    }
 }
 
-#btnAddPicklist:hover {
-    background-color: gainsboro;
-    }
- 
+    
+.system-color-type {
+    padding-left: 16px;
+    display: flex;
+}
+
+.system-color-holder{
+    padding-right: 4px;
+}
+
+.system-add-controls{
+    padding: 16px 16px 16px 24px;
+}
+
+.system-add-buttons{
+    display: flex;
+    align-items: center;
+}
+
+#btnCancelSystem{
+    margin-left: auto;
+    width: 80px;
+    margin-right: 8px;
+}
+
+#btnSaveSystem{
+    width: 80px;
+}
