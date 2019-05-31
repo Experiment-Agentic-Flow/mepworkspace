@@ -11,7 +11,7 @@ import { By } from "@angular/platform-browser";
 import { LocaleService } from "@hcworkspace/share";
 import { PricedItemsOrderService } from "../../services/priced-items-order.service";
 import { RolledUpItemViewModel } from "./rolledup-item.view-model";
-
+import { hot } from "jasmine-marbles";
 
 @Directive({
   // tslint:disable-next-line:directive-selector
@@ -26,7 +26,6 @@ class LocaleFormatterPipeStub implements PipeTransform {
   transform(value: string, ...args: any[]) { }
 }
 
-
 @Component({ selector: 'mep-missing-information-warning-box', template: '' })
 class WarningBoxTestDoubleComponent { }
 
@@ -35,6 +34,7 @@ describe('Priced items component', () => {
   beforeEach(async(() => {
 
     const summaryFacade = <any>{
+      summary$: of(),
       selectedPricedItemIds$: of(),
       pricedItems$: of(),
       updatePricedItemDiscountMultiplier(id, value) { },
@@ -50,8 +50,6 @@ describe('Priced items component', () => {
     const pricedItemsOrderServiceFacade = <any>{
       getItemTypeOrder() { return []; }
     }
-
-
 
     TestBed.configureTestingModule({
       declarations: [
@@ -71,7 +69,6 @@ describe('Priced items component', () => {
       ]
     }).compileComponents();
   }));
-
 
   it('should be created', () => {
 
@@ -227,7 +224,7 @@ describe('Priced items component', () => {
       { field: 'netPrice', numberFormat: '0.00' },
       { field: 'totalPrice', numberFormat: '0.00' }
     ];
-    for(let data of fieldNumFormats) {
+    for(const data of fieldNumFormats) {
       it(`should set ${data.field}'s number format to ${data.numberFormat}.`, () => {
         const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
         const exportArgs = {
@@ -483,9 +480,11 @@ describe('Priced items component', () => {
 
   describe('onContentReady', () => {
 
-    it('should add the item type column as the last sort if not present', () => {
+    it('should add the item type column as the last sort if not present', (done) => {
       const fixture = TestBed.createComponent(PricedItemsComponent);
       const subject: PricedItemsComponent = fixture.componentInstance;
+      subject.ngOnInit();
+      
       subject.dataSourceSort$ = new BehaviorSubject([]);
       const dataSourceStub = {
         sort: () => [],
@@ -501,19 +500,21 @@ describe('Priced items component', () => {
         }
       };
 
+      subject.ngOnInit();
+
       subject.onContentReady(eventData);
       subject.dataSourceSort$.subscribe((sort) => {
         expect(sort.length).toBe(1);
         expect(sort[sort.length - 1]).toBe('itemType');
+        expect(loadSpy).toHaveBeenCalled();
+        done();
       });
-
-      expect(loadSpy).toHaveBeenCalled();
-
     });
 
     it('should NOT update the sort if the item type column sort is already present as the last item', () => {
       const fixture = TestBed.createComponent(PricedItemsComponent);
       const subject: PricedItemsComponent = fixture.componentInstance;
+      subject.ngOnInit();
       subject.dataSourceSort$ = new BehaviorSubject([]);
       const dataSourceStub = {
         sort: () => ['First', { selector: () => { } }],
@@ -529,6 +530,8 @@ describe('Priced items component', () => {
         }
       };
 
+      subject.ngOnInit();
+
       subject.onContentReady(eventData);
       expect(loadSpy).not.toHaveBeenCalled();
       expect(nextSpy).not.toHaveBeenCalled();
@@ -538,6 +541,7 @@ describe('Priced items component', () => {
     it('should remove the item type column if it is already present but not the last item and re-add it as the last item', () => {
       const fixture = TestBed.createComponent(PricedItemsComponent);
       const subject: PricedItemsComponent = fixture.componentInstance;
+      subject.ngOnInit();
       subject.dataSourceSort$ = new BehaviorSubject([]);
       const dataSourceStub = {
         sort: () => ['First', { selector: () => { } }, 'Second'],
@@ -554,12 +558,13 @@ describe('Priced items component', () => {
         }
       };
 
+      subject.ngOnInit();
+
       subject.onContentReady(eventData);
       subject.dataSourceSort$.subscribe((sort) => {
         expect(sort.length).toBe(3);
         expect(sort[sort.length - 1]).toBe('itemType');
-        expect(sort[sort.length - 2]).toBe('Second');
-
+        expect(sort[sort.length-2]).toBe('Second');
       });
 
       expect(sortSpy).toHaveBeenCalled();
@@ -572,6 +577,7 @@ describe('Priced items component', () => {
       // Arrange
       const fixture = TestBed.createComponent(PricedItemsComponent);
       const subject: PricedItemsComponent = fixture.componentInstance;
+      subject.ngOnInit();
 
       subject.dataSourceSort$ = new BehaviorSubject([]);
       const dataSourceStub = {
@@ -595,6 +601,7 @@ describe('Priced items component', () => {
 
       const expandSpy = spyOn(eventData.component, 'expandRow');
 
+      subject.ngOnInit();
       // Act
       subject.onContentReady(eventData);
 
@@ -1143,9 +1150,54 @@ describe('Priced items component', () => {
     });
   });
 
+  describe('Summary saving', () => {
+    it('should not save when the component first loads', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.saveSummary = jasmine.createSpy('saveSummary');
+      summaryFacade.summary$ = <any>of({})
+      
+      subject.ngOnInit();
+
+      expect(summaryFacade.saveSummary).not.toHaveBeenCalled();
+    });
+
+    it('should save when summary$ emits after the component first loads', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.saveSummary = jasmine.createSpy('saveSummary');
+      summaryFacade.summary$ = <any>of({ id: 'summary-1' }, { id: 'summary-1' })
+      
+      subject.ngOnInit();
+
+      expect(summaryFacade.saveSummary).toHaveBeenCalledTimes(1);
+      expect(summaryFacade.saveSummary).toHaveBeenCalledWith({ id: 'summary-1' });
+    });
+
+    it('should unsubscribe when the component is destroyed', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.summary$ = hot('ab', { a: { id: 'summary-1' }, b: { id: 'summary-1' } });
+
+      let unsubscribeStub;
+      const subscribe = summaryFacade.summary$.subscribe;
+      spyOn(summaryFacade.summary$, 'subscribe').and.callFake(next => {
+        const sub = subscribe.call(summaryFacade.summary$, next);
+        unsubscribeStub = spyOn(sub, 'unsubscribe');
+        return sub;
+      })
+
+      subject.ngOnInit();
+      subject.ngOnDestroy();
+
+      expect(unsubscribeStub).toHaveBeenCalled();
+    });
+  });
+  
   describe('missing information warning', () => {
     it('should filter the grid to show only rows missing information when the show these items link is clicked', () => {
       const fixture = TestBed.createComponent(PricedItemsComponent)
+      fixture.componentInstance.ngOnInit();
       const filterSpy = spyOn(fixture.componentInstance.dataGrid.instance, 'filter');
 
       const warningBox = fixture.debugElement.query(By.css('mep-missing-information-warning-box'));
@@ -1164,12 +1216,13 @@ describe('Priced items component', () => {
     });
 
     it('should clear the filter when show all items link is clicked', () => {
-      const fixture = TestBed.createComponent(PricedItemsComponent)
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      fixture.componentInstance.ngOnInit();
       const clearFilterSpy = spyOn(fixture.componentInstance.dataGrid.instance, 'clearFilter');
 
       const warningBox = fixture.debugElement.query(By.css('mep-missing-information-warning-box'));
       warningBox.nativeElement.dispatchEvent(new Event('showAllItemsClicked'));
-
+      
       expect(clearFilterSpy).toHaveBeenCalled();
       expect(fixture.componentInstance.currentFilter).toBeNull();
     });
