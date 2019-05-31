@@ -149,7 +149,7 @@ describe('Priced Items - Edited values saving Tests', () => {
         expect(displayedDiscountMultiplier).toEqual(expectedDiscountMultiplier);
     });
 
-    it('Test 3 - ensure that edited value of discount multiplier and updated net price is saved when navigated away from summary page', async () => {
+    it('Test 2 - ensure that edited value of discount multiplier and updated net price is saved when navigated away from summary page', async () => {
         
         await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.DiscountMultiplier, '9.999');
         reloadSummary();
@@ -162,7 +162,7 @@ describe('Priced Items - Edited values saving Tests', () => {
         expect(displayedNetPrice).toEqual(expectedNetPrice);
     })
 
-    it('Test 5 - ensure that edited value of labor is saved when navigated away from summary page', async () => {
+    it('Test 3 - ensure that edited value of labor is saved when navigated away from summary page', async () => {
         await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.Labor, '24.333');
         reloadSummary();
 
@@ -170,7 +170,7 @@ describe('Priced Items - Edited values saving Tests', () => {
         expect(displayedLabor).toEqual('24.333');
     })
 
-    it('Test 6 - ensure that discount multiplier applied by bulk saved when navigated away from summary page', async () => { 
+    it('Test 4 - ensure that discount multiplier applied by bulk saved when navigated away from summary page', async () => { 
         await pricedItemsPage.selectRows(3,4);
         await pricedItemsPage.applyDiscountMultiplierButton.click();
         await pricedItemsPage.enterNewDiscountMultiplier('2.333');
