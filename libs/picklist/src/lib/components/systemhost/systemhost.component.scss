@@ -71,3 +71,12 @@
 #btnSaveSystem{
     width: 80px;
 }
+
+button:disabled{
+    cursor: default;
+    pointer-events: none;
+}
+
+.system-color-holder-disabled{
+    pointer-events: none;
+}

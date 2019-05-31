@@ -1,22 +1,3 @@
-// #btnRemoveSystem{
-//     background-color: transparent;
-//     border: none; 
-// }
-
-// #btnRemoveSystem:hover {
-//     background-color: gainsboro;
-//     }
-
-// #btnAddPicklist{
-//     background-color: transparent;
-//     border: none;
-//     color:#1F7BB5;
-// }
-
-// #btnAddPicklist:hover {
-//     background-color: gainsboro;
-//     }
- 
 #btnRemoveSystemNew{
     background-color: inherit;
     border: none; 
@@ -73,4 +54,32 @@
 
 #btnSaveSystem{
     width: 80px;
+}
+
+.update-color-name{
+    display: flex;
+    align-items: center;
+    padding-bottom: 4px;
+}
+
+.color-swatch{
+    height: 16px;
+    width: 16px;
+    border-radius: 2px;
+    margin-right: 8px;
+}
+
+.static-estimate-name{
+    font-weight: bold;
+}
+
+.edit-pencil{
+    margin-left: auto;
+    justify-self: flex-end;
+    padding-right: 20px; 
+}
+
+.picklist-element{
+    text-align: left;
+    padding: 4px 0 4px 16px;
 }
