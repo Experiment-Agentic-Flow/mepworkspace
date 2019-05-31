@@ -90,11 +90,11 @@
         style="background-color:white;margin-left: 0px;margin-right: 0px;height: 48px;font-size:14px;border-bottom: 1px solid #E2E2E7; "
       >
         <span class="centerVertical" style="padding: 10px; float: right">
-          <icon-button
+          <icon-button fontIcon="true"
             id="grid-icon-button"
             (onButton)="x.status = !x.status"
-            icon="common:expand"
-            pressedIcon="common:collapse"
+            icon="chevron_down"
+            pressedIcon="content_subtract"
             [shouldShowCircle]="true"
             style="position: relative"
           ></icon-button>
@@ -138,9 +138,9 @@
         style="background-color:white;margin-left: 0px;margin-right: 0px;height: 48px;font-size:14px;border-bottom: 1px solid #E2E2E7; opacity: .5; "
       >
         <span class="centerVertical" style="padding: 10px; float: right">
-          <icon-button
+          <icon-button fontIcon="true"
             id="not-in-scope-grid-icon-button"
-            icon="common:expand"
+            icon="chevron_down"
             [shouldShowCircle]="false"
             style="position: relative"
           ></icon-button>

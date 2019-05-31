@@ -413,20 +413,20 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
   onCalibrateScaleEvent(event: any) {
     this.displayNotificationMessage('Click to draw two points of a known distance.');
-    const command = this.toolsService.buildSimpleCommand(COMMAND.calibrateScaleMode, event);
+    const command = this.toolsService.buildSimpleCommand(COMMAND.calibrateScaleMode, event,  {displayName: "set Scale", cssIcon: 'far fa-meh', executeImmediately: true, blocking: false});
     this.setActiveCommand(command, null);
   }
 
   onCancelCalibrateScaleEvent() {
     this.clearNotificationMessage();
     this.calculatedScale = null;
-    const command = this.toolsService.buildSimpleCommand(COMMAND.cleanupCalibration, null);
+    const command = this.toolsService.buildSimpleCommand(COMMAND.cleanupCalibration, null,  {displayName: "set Scale", cssIcon: 'far fa-meh', executeImmediately: true, blocking: false});
     this.setActiveCommand(command, null);
     this.editActiveScale = false;
   }
 
   onCalibrateKnownLengthChangedEvent(event: any) {
-    const command = this.toolsService.buildSimpleCommand(COMMAND.setCalibrateKnownLength, event);
+    const command = this.toolsService.buildSimpleCommand(COMMAND.setCalibrateKnownLength, event,  {displayName: "set Scale", cssIcon: 'far fa-meh', executeImmediately: true, blocking: false});
     this.setActiveCommand(command, null);
   }
 

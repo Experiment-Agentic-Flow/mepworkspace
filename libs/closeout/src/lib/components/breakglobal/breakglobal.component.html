@@ -15,9 +15,12 @@
 
     <!-- Column Definitions-->
 
-    <dxi-column dataField="initialHours" headerCellTemplate="initialHoursHeader" cellTemplate="defaultCell"
+    <dxi-column dataField="initialHours" headerCellTemplate="initialHoursHeader" cellTemplate="initHrs"
       [allowEditing]="false" [width]="90">
-      <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
+      <div style="padding-left: 8px" *dxTemplate="let mkc of 'initHrs'" [attr.data-test-row]="mkc.rowIndex"
+        [attr.data-test-field]="mkc.column.dataField">
+        <label> {{  (mkc.data.initialHours) | number: '1.3-3'   }} </label>
+      </div>
     </dxi-column>
 
     <dxi-column dataField="globalFactor" headerCellTemplate="globalFactorHeader" cellTemplate="defaultCell"
