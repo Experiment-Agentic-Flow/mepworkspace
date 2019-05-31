@@ -6,7 +6,6 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
-    "test:chrome": "ng test --browsers=Chrome",
     "test": "ng test --source-map=false",
     "test:chrome": "ng test --source-map=false --browsers=Chrome --code-coverage",
     "build:test": "ng test --source-map=false --watch false --browsers=ChromeHeadless",
