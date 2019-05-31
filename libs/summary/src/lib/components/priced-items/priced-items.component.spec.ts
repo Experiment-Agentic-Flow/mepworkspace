@@ -214,6 +214,32 @@ describe('Priced items component', () => {
       expect(exportArgs.value).toBeUndefined();
 
     });
+
+    const fieldNumFormats = [
+      { field: 'discountMultiplier', numberFormat: '0.000' },
+      { field: 'laborHours', numberFormat: '0.000' },
+      { field: 'totalLabor', numberFormat: '0.000' },
+      { field: 'quantity', numberFormat: '0.00' },
+      { field: 'price', numberFormat: '0.00' },
+      { field: 'netPrice', numberFormat: '0.00' },
+      { field: 'totalPrice', numberFormat: '0.00' }
+    ];
+    for(const data of fieldNumFormats) {
+      it(`should set ${data.field}'s number format to ${data.numberFormat}.`, () => {
+        const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+        const exportArgs = {
+          gridCell: {
+            rowType: 'data',
+            column: { dataField: data.field },
+            data: { price: 0 }
+          },
+          numberFormat: '0'
+        };
+  
+        subject.customizeExcelCell(exportArgs);
+        expect(exportArgs.numberFormat).toBe(data.numberFormat);  
+      });
+    }
   });
 
   describe('grid functions', () => {
