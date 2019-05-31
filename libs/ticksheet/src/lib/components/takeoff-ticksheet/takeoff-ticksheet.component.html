@@ -175,22 +175,22 @@
               &nbsp;<label>{{data.data.quantity | number}}</label>
             </div>
 
-            <!-- edit mode button and quantity input -->
-            <div *dxTemplate="let data of 'quantityEditTemplate'">
+              <!-- edit mode button and quantity input -->
+              <div *dxTemplate="let data of 'quantityEditTemplate'">
 
-              <div class="input-group">
-                <div class="input-group-prepend">
-                  <button class="btn btn-default" *ngIf="data.data.isValid" [disabled]="!drawMode"
-                    (click)="$event.stopPropagation(); startRun(data)">
-                    <i *ngIf="data.data.type == 'count'" [ngStyle]="{'color': data.data.systemColor}"
-                      class="fas fa-circle"></i>
-                    <i *ngIf="data.data.type == 'length'" [ngStyle]="{'color': data.data.systemColor}"
-                      class="fas fa-minus"></i>
-                  </button>
-                </div>
-                <dx-text-box #tbQuantity class="form-control" [disabled]="drawMode" [value]="data.data.quantity"
-                  (onValueChanged)="onQuantityChanged($event, data)"></dx-text-box>
-                <!-- <div class="input-group-append">
+                <div class="input-group">
+                  <div class="input-group-prepend">
+                    <button class="btn btn-default" *ngIf="data.data.isValid" [disabled]="!drawMode"
+                      (click)="$event.stopPropagation(); startRun(data)">
+                      <i *ngIf="data.data.type == 'count'" [ngStyle]="{'color': data.data.systemColor}"
+                        class="fas fa-circle"></i>
+                      <i *ngIf="data.data.type == 'length'" [ngStyle]="{'color': data.data.systemColor}"
+                        class="fas fa-minus"></i>
+                    </button>
+                  </div>
+                  <dx-text-box #tbQuantity class="form-control" [value]="data.data.quantity"
+                    (onValueChanged)="onQuantityChanged($event, data)"></dx-text-box>
+                  <!-- <div class="input-group-append">
                     <span class="input-group-text">ft</span>
                   </div> -->
               </div>
@@ -208,16 +208,18 @@
             <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
           </dxi-column>
 
-            <dxi-column dataField="priceTotal" [visible]=!enableOST cellTemplate="defaultCell" [allowEditing]="false"
+            <dxi-column dataField="priceTotal" [visible]=!enableOST [allowEditing]="false"
               headerCellTemplate="priceTotalHeader" cellTemplate="ptTemplate" >
-              <div style="padding-left: 8px" *dxTemplate="let mkc of 'ptTemplate'">
+              <div style="padding-left: 8px" *dxTemplate="let mkc of 'ptTemplate'" [attr.data-test-row]="mkc.rowIndex" 
+                [attr.data-test-field]="mkc.column.dataField" >
                 <label> {{  (mkc.data.unitPrice * mkc.data.quantity) | number: '1.2-2'   }} </label>
               </div>
             </dxi-column>
 
-            <dxi-column dataField="laborTotal" [visible]=!enableOST cellTemplate="defaultCell" [allowEditing]="false"
+            <dxi-column dataField="laborTotal" [visible]=!enableOST [allowEditing]="false"
               headerCellTemplate="laborTotalHeader" cellTemplate="ltTemplate">
-              <div sytle="padding-left: 8px" *dxTemplate="let mkc of 'ltTemplate'">
+              <div sytle="padding-left: 8px" *dxTemplate="let mkc of 'ltTemplate'" [attr.data-test-row]="mkc.rowIndex" 
+                [attr.data-test-field]="mkc.column.dataField" >
                 <label> {{  (mkc.data.unitLabor * mkc.data.quantity) | number: '1.3-3'   }} </label>
               </div>
             </dxi-column>

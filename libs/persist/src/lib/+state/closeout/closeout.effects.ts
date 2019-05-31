@@ -440,10 +440,13 @@ loadBreakdownFactoring$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadBre
       const payload = {...state[CLOSEOUT_FEATURE_KEY].breakdown};
       payload.selectedBreakdown = action.payload.selectedBreakdown;
       return this.closeoutService.saveBreakdown(payload).pipe(
-        map(data => {
-          return new CreateBreakdownPayloadModelSaved(data);
-        })
-      )
+        mergeMap(data =>
+          [
+            new CreateBreakdownPayloadModelSaved(data), 
+            new LoadFinalPricing()
+          ]
+          ));
+      
     },
     onError: (action: CreateBreakdownPayloadModel, error) => {
       console.error('Error', error);
@@ -458,10 +461,12 @@ loadBreakdownFactoring$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadBre
       payload.globalFactors = action.payload;
       
       return this.closeoutService.saveBreakdown(payload).pipe(
-        map(data => {
-          return new CreateBreakdownPayloadModelSaved(data);
-        })
-      )
+      mergeMap(data =>
+        [
+          new CreateBreakdownPayloadModelSaved(data), 
+          new LoadFinalPricing()
+        ]
+        ));
     },
     onError: (action: UpdateGlobalFactorsModel, error) => {
       console.error('Error', error);
@@ -476,11 +481,13 @@ loadBreakdownFactoring$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadBre
       payload.systemBreakdowns = action.payload;
       
       return this.closeoutService.saveBreakdown(payload).pipe(
-        map(data => {
-          return new CreateBreakdownPayloadModelSaved(data);
-        })
-      )
-    },
+        mergeMap(data =>
+          [
+            new CreateBreakdownPayloadModelSaved(data), 
+            new LoadFinalPricing()
+          ]
+          ));
+        },
     onError: (action: UpdateSystemsBreakdownsModel, error) => {
       console.error('Error', error);
       return new CreateBreakdownPayloadModelSaveError(error);
@@ -495,10 +502,12 @@ loadBreakdownFactoring$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadBre
       payload.drawingBreakdowns = action.payload;
       
       return this.closeoutService.saveBreakdown(payload).pipe(
-        map(data => {
-          return new CreateBreakdownPayloadModelSaved(data);
-        })
-      )
+      mergeMap(data =>
+        [
+          new CreateBreakdownPayloadModelSaved(data), 
+          new LoadFinalPricing()
+        ]
+        ));
     },
     onError: (action: UpdateDrawingsBreakdownsModel, error) => {
       console.error('Error', error);
