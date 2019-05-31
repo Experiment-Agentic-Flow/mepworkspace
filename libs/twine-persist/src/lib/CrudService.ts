@@ -30,15 +30,14 @@ export class CrudService
     return this.getRequest<T>(id);
   }
 
-  // Renamed from add
-  create<T>(value: T): Observable<T> {
+  // Prefer shorter name
+  add<T>(value: T): Observable<T> {
       return this.postRequest<T>("", value);
   }
 
-  // values must have id
-  update<T>(values: {[key: string]: any}): Observable<T> {
-    let id = values["id"];
-    return this.patchRequest<T>(id, values);
+  // Controllers don't return for update and delete
+  update(id: string, patch: JsonPatch){
+    return this.patchRequest(id, patch);
   }
 
   delete(id: string): Observable<boolean> {
@@ -58,21 +57,10 @@ export class CrudService
 
   // requestTarget could just be entity's id
   // Must use JSON patch format: http://jsonpatch.com/
-  protected patchRequest<T>(requestTarget: string, values: {[key: string]: any}): Observable<T> {
+  protected patchRequest<T>(requestTarget: string, patch: JsonPatch): Observable<T> {
       requestTarget = this.getApiUri(requestTarget);
       //console.log("patchRequest", requestTarget)
-      return this.client.patch<T>(requestTarget, this.buildJsonPatch(values));
-  }
-
-  // Still need these puts?
-  protected putRequest<T>(requestTarget: string, value: T | undefined): Observable<T> {
-      requestTarget = this.getApiUri(requestTarget);
-      return this.client.put<T>(requestTarget, value);
-  }
-
-  protected putRequestWithReturn<TSend, TReceive>(requestTarget: string, value: TSend | undefined): Observable<TReceive> {
-      requestTarget = this.getApiUri(requestTarget);
-      return this.client.put<TReceive>(requestTarget, value);
+      return this.client.patch<T>(requestTarget, patch.items);
   }
 
   protected deleteRequest<T>(requestTarget: string): Observable<T> {
@@ -85,17 +73,38 @@ export class CrudService
       return `${this.apiUri}/${requestTarget}`;
   }
 
-  protected buildJsonPatch(values: {[key: string]: any}): object[] {
-    let items = [];
-    for (let key in values){
-      if (key !== "id"){
-        let item = {op: "replace", path: `/${key}`, value: values[key]};
-        items.push(item);
-      }
-    }
-    return items;
-  }
-
   protected readonly headers = new HttpHeaders({ 'Content-Type': 'application/json' });
   protected readonly apiUri: string;
+}
+
+// Use other if bette. See http://jsonpatch.com/ for ref
+export class JsonPatch{
+  items: object[] = [];
+
+  add(path: string, value: any) {
+    this.checkPath(path);
+    this.items.push({ op: "add", path: this.checkPath(path), value: value});
+  }
+
+  // Callers make sure unique path
+  replace(path: string, value: any) {
+    this.items.push({ op: "replace", path: this.checkPath(path), value: value});
+  }
+
+  remove(path: string) {
+    this.items.push({ op: "remove", path: this.checkPath(path)});
+  }
+
+  // TODO: More ops when needed
+
+  private checkPath(path: string): string {
+    // allow dotted paths, convert to dots to slash 
+    path = path.replace(/\./g, "/");
+    
+    if (!path.startsWith("/")){
+      path = "/" + path;
+    }
+    
+    return path;
+  }
 }

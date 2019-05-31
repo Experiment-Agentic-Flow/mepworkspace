@@ -8,7 +8,7 @@ import { TextInputLogic } from "../../../common/components/TextInputLogic";
 import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from "../../../common/snackbar/SnackbarEntry";
 import { SnackbarService } from "../../../common/snackbar/SnackbarService";
-import { LocalizationManager } from "../../../common/localization/LocalizationManager"
+import { LocalizationManager } from "../../../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager";
 import { WaitingTextLogic } from "../../../common/components/WaitingTextLogic";
 import { EstimateCostTypeServiceClient } from "../../estimating/serviceClients/EstimateCostTypeServiceClient";
 import { CostTypeCreationLogic } from "./CostTypeCreationLogic";

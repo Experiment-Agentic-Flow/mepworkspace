@@ -9,8 +9,8 @@ describe('Drawing conversion - Edit drawing tests', () => {
     const drawingsPage = new DrawingsPage();
     const estimateName = generateUniqueName('DrawingConversionEditDrawing');
 
-    beforeAll(() => {
-        loginIfUserIsNotAlreadyLoggedIn();
+    beforeAll(async() => {
+        await loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
         uploadFilesOneByOne('E1.1 - Trimble WCO.pdf')
     });

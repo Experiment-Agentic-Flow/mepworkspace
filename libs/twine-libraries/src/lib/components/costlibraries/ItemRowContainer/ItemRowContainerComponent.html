@@ -12,7 +12,7 @@
             <span class="item-cell" [id]="'item-' + itemRow.id + '-' + column.fieldName" (blur)="saveChange(column.fieldDisplayName)" contenteditable="true" [style.width]="column.width + 'px'" [innerHtml]="itemRow.item ? itemRow.item[column.fieldName] : 'xxxx' "></span>
         </ng-container>
    -->
-        <item-form-item-row 
+        <item-form-item-row style="display: table-cell"
                 [itemRow]="itemRow" 
                 [itemColumnInfos]="itemColumnInfos" 
                  [testItemUniqueItemCode]="testItemUniqueItemCode" 
@@ -23,17 +23,15 @@
          
                 <!-- [systemCostTypes]="systemCostTypes" -->
  
-    </div> 
-    <div *ngIf="isExpanded" style="margin: 16px" [style.border-left]="isSelected ? '5px solid #009AD9' : '5px solid transparent'">
-        <div style="display: table-cell; float: right; padding-top: 4px">
-            <more-menu id="item-more-menu-{{id}}" [items]="menuItems" (onItem)="moreClicked($event)"></more-menu>
+        <div id="irmm-{{itemRow.id}}" style="display: table-cell; width: 32px">
+            <more-menu [items]="menuItems" (onItem)="moreClicked($event)"></more-menu>
         </div>
-    </div>
+    </div> 
     <div style="margin: 16px" [style.border-left]="isSelected ? '5px solid #009AD9' : '5px solid transparent'"
-        [style.display]="isExpanded ? 'block' : 'none'">
+        [style.display]="itemRow.isExpanded ? 'block' : 'none'">
         <twn-tabs tabWidth="350px">
             <twn-tab id="{{id}}-tab1" tabTitle="Costs" i18n-tabTitle="Cost Types@@ItemRowContainer_TabTitle1" icon="common:costtypes" style="background-color:white">
-                <div *ngIf="itemRow.costItems.length; else noCost">                 
+                <div *ngIf="itemRow.isExpanded && itemRow.costItems.length; else noCost">                 
                     <div class="tab-div">
                         <ng-container *ngFor="let costItem of itemRow.costItems">
                             <item-form-cost-row 
@@ -46,6 +44,7 @@
                             <item-form-grand-row 
                                 [item]="itemRow.item"
                                 [grandCostItem]="grandCostItem" 
+                                [updated$]="itemRow.grandCostItemUpdated$"
                                  (fieldChanged)="grandCostItemFieldChanged(itemRow, grandCostItem, $event)"></item-form-grand-row>
                          </ng-container>
                     </div>
@@ -72,7 +71,7 @@
                 <div class="tab-div">
                     <div style="padding-bottom: 8px; margin-left: 16px">
                         <ng-container *ngFor="let wbsType of wbsTypes">
-                            <wbs-row [library]="library" [wbsType]="wbsType" [item]="item"></wbs-row>
+                            <wbs-row [library]="library" [wbsType]="wbsType" [item]="item" (collapseLists)="collapseWbsLists($event)" [collapseChildWbsLists]="collapseChildWbsLists"></wbs-row>
                         </ng-container>
                     </div>
                 </div>
