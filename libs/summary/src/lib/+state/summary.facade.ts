@@ -4,13 +4,12 @@ import { Store } from '@ngrx/store';
 
 import { SummaryPartialState } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
-import { LoadSummary,  UpdatePricedItemNetPrice, UpdatePricedItemDiscountMultiplier, UpdatePricedItemLaborHours, UpdateSelectedPricedItems, BulkUpdatePricedItemDiscountMultiplier} from './summary.actions';
-import { Observable } from 'rxjs';
-import { PricedItem } from '../models/priced-item.model';
+import { LoadSummary,  UpdatePricedItemNetPrice, UpdatePricedItemDiscountMultiplier, UpdatePricedItemLaborHours, UpdateSelectedPricedItems, BulkUpdatePricedItemDiscountMultiplier, SaveSummary} from './summary.actions';
+import { TakeoffSummary } from '../models/takeoff-summary.model';
 
 @Injectable()
 export class SummaryFacade {
-
+  summary$ = this.store.select(summaryQuery.getSummary);
   summaryLoaded$ = this.store.select(summaryQuery.getSummaryLoaded);
   pricedItems$ = this.store.select(summaryQuery.getPricedItems);
   quotedItems$ = this.store.select(summaryQuery.getQuotedItems);
@@ -20,6 +19,10 @@ export class SummaryFacade {
 
   loadSummary() {
     this.store.dispatch(new LoadSummary());
+  }
+
+  saveSummary(summary: TakeoffSummary) {
+    this.store.dispatch(new SaveSummary(summary));
   }
 
   updatePricedItemDiscountMultiplier(ids: string[], discountMultiplier: number) {
