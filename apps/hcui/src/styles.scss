@@ -611,6 +611,18 @@ div.dx-template-wrapper[data-test-field="adjustedTotal"],
   box-shadow: 0 -1px 0 0 #E2E2E7;
 }
 
+#drawing-list .dx-list-item-ghost-reordering{
+  height: 0px;
+  border: none;
+  overflow: visible;
+
+  & .row-holder{
+    margin-top: 100px;
+    border-top: 1px solid $col_gray_1;
+    border-bottom: 1px solid $col_gray_1;
+  }
+}
+
 // Styles to hack DevExtreme's dx-list reordering to allow for full row dragging
 dx-list.full-row-reorder .dx-list-reorder-handle-container{
   position: relative;
