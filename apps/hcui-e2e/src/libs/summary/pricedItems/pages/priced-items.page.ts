@@ -311,10 +311,7 @@ export class PricedItemsPage {
     }
 
     async isInvalidValueErrorMessageDisplayed(): promise.Promise<boolean> {
-        this.gridEditInputBox.click();
-        const result = await this.invalidValueErrorMessage.isDisplayed();
-        if(result === true) return true;
-        else return false;
+        return await this.invalidValueErrorMessage.isPresent();
     }
 
     isCancelChangesIconDisplayed(): promise.Promise<boolean> {

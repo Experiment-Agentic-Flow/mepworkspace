@@ -11,7 +11,7 @@ import { browser } from "protractor";
 
 const Excel = require('exceljs');
 
-describe('Priced Items - Export Tests', () => {
+describe('Ungrouped Priced Items - Export Tests', () => {
     const estimateName = generateUniqueName('PricedItemsExportTests');
     const workbook = new Excel.Workbook();
     let worksheet = workbook.getWorksheet(1);
