@@ -585,6 +585,10 @@ div.dx-template-wrapper[data-test-field="adjustedTotal"],
   border-radius: 0px;
 }
 
+.dx-searchbox.drawings-search .dx-texteditor-buttons-container{
+  display: none;
+}
+
 #drawing-list .dx-item.dx-list-item{
   background-color: white;
   &:hover{
