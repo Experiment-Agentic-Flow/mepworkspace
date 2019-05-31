@@ -137,33 +137,18 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
             oldValue = FieldUtils.defaultValueFromDataType(dataType);
 
         if (oldValue !== newValue) {
-            let  values = {};
             const patch = new JsonPatch();
-            //FieldUtils.setFieldValue(values, fieldName, newValue);
-            
             // new code to call the service
             const costPath = FieldUtils.composeCostPath(this.costType, this.costCenter, fieldName);
-
-            values[costPath] = newValue;
-            values[this.nameof<Item>("id")] = this.item.id;
-            this.itemService.update(values).subscribe(nullReturned => {
-                // Note: nothing returned by update
-                
-                this.costItem[fieldName] = newValue;
-                
-                // we still tell the parent of this component about change in case it is interested (and it is)
-                values = {};
-                values[fieldName] = newValue;
-                this.fieldChanged.emit(values);
-            dottedPath = this.costType.code + ".";
-
-            dottedPath += fieldName;
-
             // TODO: Double check any missing props
-            patch.replace(fieldName, newValue);
-            this.itemService.update(this.item.id, patch).subscribe(data => {
-                const itemReturned = data;
+            patch.replace(costPath, newValue);
+            this.itemService.update(this.item.id, patch).subscribe(nullReturned => {
                 FieldUtils.setFieldValue(this.costItem, fieldName, newValue);
+                
+                 // we still tell the parent of this component about change in case it is interested (and it is)
+                 const values = {};
+                 values[fieldName] = newValue;
+                 this.fieldChanged.emit(values);
             },
             error => {
                 // TODO: show error state
