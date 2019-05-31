@@ -458,7 +458,7 @@ describe('Priced items component', () => {
       const fixture = TestBed.createComponent(PricedItemsComponent);
       const subject: PricedItemsComponent = fixture.componentInstance;
       subject.ngOnInit();
-      
+
       subject.dataSourceSort$ = new BehaviorSubject([]);
       const dataSourceStub = {
         sort: () => [],
@@ -538,7 +538,7 @@ describe('Priced items component', () => {
       subject.dataSourceSort$.subscribe((sort) => {
         expect(sort.length).toBe(3);
         expect(sort[sort.length - 1]).toBe('itemType');
-        expect(sort[sort.length-2]).toBe('Second');
+        expect(sort[sort.length - 2]).toBe('Second');
       });
 
       expect(sortSpy).toHaveBeenCalled();
@@ -915,7 +915,7 @@ describe('Priced items component', () => {
       const texteditorInput = { select: () => { } };
       const selectInputTextSpy = spyOn(texteditorInput, 'select');
 
-      const onEditorPreparing = { editorOptions: { onFocusIn: (args) => { } } }
+      const onEditorPreparing = { editorOptions: { onFocusIn: null } }
       const editorFocusArgs = { element: { querySelector: () => texteditorInput } }
 
       // Act
@@ -925,6 +925,31 @@ describe('Priced items component', () => {
       // Assert
       expect(selectInputTextSpy).toHaveBeenCalled();
     });
+
+    const data = [
+      { keyPress: 'ArrowDown', prevent: true },
+      { keyPress: 'ArrowUp', prevent: true },
+      { keyPress: 'Tab', prevent: false },
+    ];
+    for (const key of data) {
+      it(`should ${key.prevent ? 'prevent' : 'allow'} the value to be changed when pressing ${key.keyPress}`, () => {
+
+        // Arrange
+        const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+        const keyDownEvent = { key: key.keyPress, stopPropagation: () => { } };
+        const stopSpy = spyOn(keyDownEvent, 'stopPropagation')
+        
+        const onEditorPreparingArgs = { editorOptions: { onKeyDown: null } }
+        const keyDownArgs = { event: keyDownEvent }
+
+        // Act
+        subject.onEditorPreparing(onEditorPreparingArgs);
+        onEditorPreparingArgs.editorOptions.onKeyDown(keyDownArgs);
+
+        // Assert
+        expect(stopSpy.calls.count()).toBe(key.prevent ? 1 : 0);
+      });
+    }
   })
 
   it('onSelectionChanged should call the facade to update the selected items ', () => {
@@ -946,11 +971,11 @@ describe('Priced items component', () => {
     it('should be an observable of the total labour hours for all priced items.', () => {
       const summaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.pricedItems$ = of([
-          { laborHours: 1, laborFactor: 1, quantity: 1 },
-          { laborHours: 4, laborFactor: 2, quantity: 3 },
-          { laborHours: 6, laborFactor: 0.5, quantity: 1 },
-          { laborHours: 13, laborFactor: 1, quantity: 5 },
-        ]
+        { laborHours: 1, laborFactor: 1, quantity: 1 },
+        { laborHours: 4, laborFactor: 2, quantity: 3 },
+        { laborHours: 6, laborFactor: 0.5, quantity: 1 },
+        { laborHours: 13, laborFactor: 1, quantity: 5 },
+      ]
       );
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
@@ -984,13 +1009,13 @@ describe('Priced items component', () => {
 
   describe('dataSource$', () => {
     it('should have defined the datasource key as the id of the model', async () => {
-      
+
       const summaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.pricedItems$ = of([]);
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
       subject.ngOnInit();
-  
+
       const emits = [];
       subject.dataSource$.subscribe(v => emits.push(v));
 
@@ -1012,7 +1037,7 @@ describe('Priced items component', () => {
     });
 
     it('should roll up priced items based on the fitting Id and size by default', async () => {
-      
+
       const summaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.pricedItems$ = of([
         { id: '1', fittingId: 1, size: '1/2' },
@@ -1022,12 +1047,12 @@ describe('Priced items component', () => {
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
       subject.ngOnInit();
-  
+
       const emits = [];
       subject.dataSource$.subscribe(v => emits.push(v));
 
-      expect(emits.map(d =>  d._store._array[0].id)).toEqual(['1,2']);
-      expect(emits.map(d =>  d._store._array[1].id)).toEqual(['3']);
+      expect(emits.map(d => d._store._array[0].id)).toEqual(['1,2']);
+      expect(emits.map(d => d._store._array[1].id)).toEqual(['3']);
     });
 
     it('should be an observable returning a data source with the current filter.', async () => {
@@ -1130,7 +1155,7 @@ describe('Priced items component', () => {
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.saveSummary = jasmine.createSpy('saveSummary');
       summaryFacade.summary$ = <any>of({})
-      
+
       subject.ngOnInit();
 
       expect(summaryFacade.saveSummary).not.toHaveBeenCalled();
@@ -1141,7 +1166,7 @@ describe('Priced items component', () => {
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.saveSummary = jasmine.createSpy('saveSummary');
       summaryFacade.summary$ = <any>of({ id: 'summary-1' }, { id: 'summary-1' })
-      
+
       subject.ngOnInit();
 
       expect(summaryFacade.saveSummary).toHaveBeenCalledTimes(1);
@@ -1167,7 +1192,7 @@ describe('Priced items component', () => {
       expect(unsubscribeStub).toHaveBeenCalled();
     });
   });
-  
+
   describe('missing information warning', () => {
     it('should filter the grid to show only rows missing information when the show these items link is clicked', () => {
       const fixture = TestBed.createComponent(PricedItemsComponent)
@@ -1178,14 +1203,14 @@ describe('Priced items component', () => {
       warningBox.nativeElement.dispatchEvent(new Event('showItemsClicked'));
 
       expect(filterSpy).toHaveBeenCalledWith([
-        ['!', [ 'netPrice', '>', 0]],
+        ['!', ['netPrice', '>', 0]],
         'or',
-        ['!', [ 'laborHours', '>', 0]]
+        ['!', ['laborHours', '>', 0]]
       ]);
       expect(fixture.componentInstance.currentFilter).toEqual([
-        ['!', [ 'netPrice', '>', 0]],
+        ['!', ['netPrice', '>', 0]],
         'or',
-        ['!', [ 'laborHours', '>', 0]]
+        ['!', ['laborHours', '>', 0]]
       ]);
     });
 
@@ -1196,7 +1221,7 @@ describe('Priced items component', () => {
 
       const warningBox = fixture.debugElement.query(By.css('mep-missing-information-warning-box'));
       warningBox.nativeElement.dispatchEvent(new Event('showAllItemsClicked'));
-      
+
       expect(clearFilterSpy).toHaveBeenCalled();
       expect(fixture.componentInstance.currentFilter).toBeNull();
     });
