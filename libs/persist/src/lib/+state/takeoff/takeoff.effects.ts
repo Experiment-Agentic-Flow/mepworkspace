@@ -27,7 +27,7 @@ export class TakeoffEffects {
   @Effect()
   saveTakeoff$ = this.dataPersistence.pessimisticUpdate(TakeoffActionTypes.SaveTakeoff, {
     run: (action: SaveTakeoff, state: any) => {
-
+      
       if(action.payload.secondaryPayload){
         action.payload.secondaryPayload.estimateId = state.estimates.selectedId;
       }
@@ -82,6 +82,9 @@ export class TakeoffEffects {
           return new TakeoffLoaded(unpackedData);
         })
       )
+
+
+
     },
     onError: (action: LoadTakeoff, error) => {
       console.error('Error', error);
@@ -96,24 +99,22 @@ export class TakeoffEffects {
         map ( data => {
 
           const unpackedData: TakeoffViewModel[] = [];
-          if(data){
-            for (const obj of data) {      //unpack array of results
-              const takeoffData: CanvasObject[] = [];
-              const takeoff: string[] = JSON.parse(obj.primaryPayload); //primarypayload is array of canvasObjects, unpack and create array
-              if(takeoff){
-              for(const tk of takeoff) {
-                const tkvalue = typeof tk === 'string' ? JSON.parse(tk) : tk // weird bug, sometimes it's not json, bug might be in canvas serializer json parse string to get CanvasObject
-                takeoffData.unshift(tkvalue);
-              }}
-              unpackedData.unshift({
-                groupId: obj.groupId,
-                itemId: obj.itemId,
-                auditType: 'composite',
-                primaryPayload: takeoffData,
-                secondaryPayload: obj.secondaryPayload ? JSON.parse(obj.secondaryPayload) : null //audit trail entry
-              });
-            }
-        }
+          for (const obj of data) {      //unpack array of results
+            const takeoffData: CanvasObject[] = [];
+            const takeoff: string[] = JSON.parse(obj.primaryPayload); //primarypayload is array of canvasObjects, unpack and create array
+            if(takeoff){
+            for(const tk of takeoff) {
+              const tkvalue = typeof tk === 'string' ? JSON.parse(tk) : tk // weird bug, sometimes it's not json, bug might be in canvas serializer json parse string to get CanvasObject
+              takeoffData.unshift(tkvalue);
+            }}
+            unpackedData.unshift({
+              groupId: obj.groupId,
+              itemId: obj.itemId,
+              auditType: 'composite',
+              primaryPayload: takeoffData,
+              secondaryPayload: obj.secondaryPayload ? JSON.parse(obj.secondaryPayload) : null //audit trail entry
+            });
+          }
 
           return new TakeoffLoaded(unpackedData);
         })
