@@ -30,15 +30,13 @@ export class WbsRowComponent {
 
     ngOnInit() {
         this.collapseChildWbsLists.subscribe(event => {
-            //console.log("collapse me: " + this.wbsType.code);
-
             //collapse dropdowns
             for (let ix = 0; ix < this.droplists.length; ix++) {
                 this.droplists[ix] = null;
             }
         });
     }
-    
+
     //a list of all the system wbs items of the type that has focus
     private list: WbsVM[];
 
@@ -51,18 +49,30 @@ export class WbsRowComponent {
         let droplist = document.getElementById("droplist" + wbsTypeId);
 
         this.collapseLists.emit(1);
-        
-        //get all wbs items for this type
-        let wbsItems = this.library.systemWbses.filter( w => w.wbsType.id == wbsTypeId );
 
-        //display the entire list
-        this.list = wbsItems;
-
+        //get the index of this wbstype
         let ix = this._wbstypes.findIndex( wt => wt.id == wbsTypeId );
+
+        //start with nothing
+        this.list = null;
+
+        if (ix > 0) {
+            //get child wbs items for this type
+            let parentWbs = this.wbses[ix - 1];
+            let parentId = parentWbs.id;
+            if (parentId)
+                this.list = this.library.systemWbses.filter( w => w.wbsType.id == wbsTypeId && w.parent.id == parentId );
+        }
+        
+        if (!this.list) {
+            //get all wbs items for this type
+            this.list = this.library.systemWbses.filter( w => w.wbsType.id == wbsTypeId );
+        }
+
+        //display the list
         this.droplists[ix] = [];
         this.list.forEach( w => {
             this.droplists[ix].push(w.code + " " + w.name);
-            //console.log("adding to list: " + w.code + " " + w.name);
         });
     }
 
@@ -109,6 +119,15 @@ export class WbsRowComponent {
                 }
             });
         }
+    }
+
+    expandOrCollapse(wbsTypeId: string) {
+        let ix = this._wbstypes.findIndex( wt => wt.id == wbsTypeId );
+
+        if (this.droplists[ix] && this.droplists[ix].length)
+            this.droplists[ix] = null;
+        else
+            this.initWbs(wbsTypeId);
     }
 
     private _wbses: WbsVM[];
