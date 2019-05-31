@@ -11,7 +11,7 @@
     <div class="system-select-create">
       <a [routerLink]="" (click)="onCreateNewSystem($event)">
         <i class="ticons ticons-add_circle_outline"></i>
-        <span>Create New System {{search.length > 0 ? '"' : ''}}{{search}}{{search.length > 0 ? '"' : ''}}</span>
+        <span>Create New System {{search != null && search.length > 0 ? '"' : ''}}{{search}}{{search != null && search.length > 0 ? '"' : ''}}</span>
       </a>
     </div>
   </ng-template>
