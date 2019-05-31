@@ -271,11 +271,24 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
   }
 
   customizeExcelCell(options) {
-
-    if (options.gridCell.rowType === 'data' && options.gridCell.column.dataField === 'discountMultiplier' && options.gridCell.data.price === 0) {
-      options.value = undefined;
+    if(options.gridCell.rowType === 'data') {
+      switch(options.gridCell.column.dataField) {
+        case 'discountMultiplier':
+          if(options.gridCell.data.price === 0) { options.value = undefined; };
+          options.numberFormat = '0.000';
+          break;
+        case 'laborHours':
+        case 'totalLabor':
+          options.numberFormat = '0.000'
+          break;
+        case 'quantity':
+        case 'price':
+        case 'netPrice':
+        case 'totalPrice':
+          options.numberFormat = '0.00'
+          break;
+      }
     }
-
   }
 
   onToolbarPreparing(e) {
