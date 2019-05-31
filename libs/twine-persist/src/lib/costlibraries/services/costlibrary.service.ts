@@ -1,7 +1,6 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { tap } from 'rxjs/operators';
 import { CostLibraryDto, CostLibraryCreateDto } from '../models/costlibrary';
 import { CrudService } from '../../CrudService';
 import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
@@ -19,8 +18,7 @@ export class CostLibraryService extends CrudService {
 
   // Library specific ops
   createCostLibrary(costLibrary: CostLibraryCreateDto): Observable<CostLibraryCreateDto> {
-    return this.postRequest<CostLibraryCreateDto>("create", costLibrary)
-      .pipe(tap(data => console.log('createCostLibrary: ' + JSON.stringify(data))));
+    return this.postRequest<CostLibraryCreateDto>("create", costLibrary);
   }
 
   // TODO: Return Spreadsheet
