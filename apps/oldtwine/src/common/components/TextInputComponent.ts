@@ -1,3 +1,5 @@
+export { TextInputComponent } from "../../../../../libs/twine-libraries/src/lib/common/textinput/TextInputComponent";
+/*
 import { Component, EventEmitter, Input, Output, OnInit, ViewChild, OnChanges, SimpleChanges, SimpleChange, ChangeDetectorRef} from "@angular/core"
 import { Key } from "wijmo/wijmo"
 import { TextInputLogic } from "./TextInputLogic"
@@ -261,3 +263,4 @@ export class TextInputComponent implements OnInit {
             return 'white';
     }
 }
+*/

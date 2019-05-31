@@ -245,7 +245,7 @@ export class Common {
 
     // Method to clear the field and sends input
     clearTextFieldAndInputText(ele, textInput): any {
-        ele.clear();
+        ele.sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
         ele.sendKeys(textInput);
     }
 
@@ -290,6 +290,8 @@ export class Common {
         const today = new Date(),
             currentSystemTime = today.getMonth() + 1 + ' ' + today.getDate() + ' ' + today.getFullYear() + ' ' + today.getHours() + ':' + today.getMinutes();
         MyGlobals.retrievedSystemTime = moment(currentSystemTime, "M D YYYY hh:mm").format("MMM DD YYYY hh:mm A");
+        this.retrieveCurrentSysDateAndSubtractOneMinuteFromIt();
+        this.retrieveCurrentSysDateAndAddAMinuteToIt();
         return MyGlobals.retrievedSystemTime;
     }
 
@@ -319,7 +321,8 @@ export class Common {
 
     //Method to verify the modified date recorded in the layout
     verifyRecordedModifiedDate(modifiedDateList): any {
-        modifiedDateList.first().getText().then((recordedDate) => {
+        modifiedDateList.getText().then((recordedDate) => {
+            console.log(recordedDate);
             const result = moment(recordedDate, "MMM DD YYYY hh:mm A").isBetween(moment(MyGlobals.subtractedSysTime, "MMM DD YYYY hh:mm A"), moment(MyGlobals.addedSysTime, "MMM DD YYYY hh:mm A"))
             expect(result).toBeTruthy();
         })

@@ -20,7 +20,7 @@ export class Libraries {
     newLibraryDropDownListItems = element.all(by.css("ul[class='dropdown-menu dropdown-list dropdown-menu-right show'] li a"));
     importExistingCostLibraryOption = element(by.linkText("Import Existing Cost Library"));
     startFromScratchOption = element(by.linkText("Start from Scratch"));
-    costLibrarySectionHeader = element(by.id("section-title"));
+    costLibrarySectionHeader = element(by.css("div[class='section-title']"));
     defaultCostLibraryName = element(by.id("default-cost-library-card-name"));
     defaultCLOwnerName = element(by.id("cost-libraries-card-owner-info"));
     defaultCostLibraryCard = element(by.id("default-cost-library-tile-view-card"));

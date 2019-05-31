@@ -7,13 +7,24 @@
         </combo-title>
     </div>
 
+    <div *ngIf="isSidePanel" class="row-fluid ">
+            <div class="span6 text-right settings-sidepanel" >
+             <div style="margin: 4px 28px 0px 14px;">
+                  <mat-icon id="close-icon" class="escape-icon" fontSet="twine" fontIcon="icon-close" (click)="isSidePanel=false"></mat-icon>
+            </div>        
+            <div class= "sidepanel-title">Cost Type Table</div>
+            <div class="date-modified">Date Modified: <span class="date-modified1">{{dateModified | date:'MMMM d y h:mm a'}}</span></div>
+            <div class="date-modified">Last Modified By:<span class= "date-modified1">Trimble Inc</span></div>
+            <div class="date-modified"> Created On: <span class="date-modified1">{{dateModified | date:'MMMM d y h:mm a'}}</span></div>            
+    </div>
+    </div>  
     <div id="div-costtype-table" class="box-system" style="background-color:white;">
         <div class=" d-flex flex-row justify-content-between w-100 m-4">
             <div id="cost-type-tables-title-bar" class="title-bar d-flex align-items-center">
                 <!--<span id="cost-type-tables-text-title" class="text-title" data-toggle="tooltip" data-placement="top" title="COST TYPE TABLE">
                    <span id="cost-type-tables" i18n="System level tables Buttons@@SystemLevelTablesButtonsComponent_LibraryTypes">COST TYPES > COST TYPE TABLE</span>
                 </span>-->
-                <a class="crumb-title" style="margin-right: 8px;color:#007bff" routerLink="/libraries">
+                <a class="crumb-title" style="margin-right: 8px;color:#007bff" routerLink="/libraries/cost">
                     <span style="color:#007bff">COST TYPES</span>
                 </a>
                 <span style="margin-right: 8px;font-size: 20px;font-weight: 300;"> > </span>
@@ -23,7 +34,7 @@
             </div>
             <div class="d-flex align-items-center" style="margin-top: 15px;">
                 <span class="centerVertical" style="padding: 10px; float: right">
-                    <icon-button id="cost-type-setting-icon" icon="navigation:settings" style="margin-right: 4px">
+                    <icon-button fontIcon="true"id="settings" icon="settings"showCircle="false"title="settings" (click)="isSidePanel=true" style="margin-right: 4px">
                     </icon-button>
                 </span>
                 <span id="costtype-add-button" class="mr-5 new-library-text">
@@ -49,15 +60,17 @@
             </div>
             <div class="col-auto"></div>
         </div>
-        <div class="row align-items-center w-100 cost-type-rows m-0" *ngFor="let costtype of costTypeData">
-            <hcworkspace-costtype-row class="w-100" id="costcategory" 
+        <div class="contanier"[style.height]="gridContainerHeight"style="overflow:auto;" >
+           <div class="row align-items-center w-100 cost-type-rows m-0"*ngFor="let costtype of costTypeData">
+              <hcworkspace-costtype-row class="w-100" id="costcategory" 
                                       [costtype]="costtype"
                                       [moreMenuItems]="moreMenuItems"
                                       (onMoreMenu)="moreClicked($event, costtype)"
                                       (onUpdatedRow)="costCategoryUpdated($event)" 
                                       (onNewRow)="costTypeAdded($event)">
-            </hcworkspace-costtype-row>
-        </div>
+              </hcworkspace-costtype-row>
+           </div>
+       </div>
     </div>
 
     <ng-container>

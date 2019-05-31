@@ -3,7 +3,7 @@ import { CosttypesFacade, CostCenter } from '@hcworkspace/twine-persist';
 import { CostTypeDto } from '@hcworkspace/twine-persist';
 import { CosttypeRowComponent } from '../costtype-row/costtype-row.component';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
-import { TextInputLogic } from '../costlibraries/common/TextInputLogic';
+import { TextInputLogic } from '../../common/textinput/TextInputLogic';
 import { DropdownItem } from '../../common/BaseDropdown';
 import { MoreKeys } from '../../common/MoreMenuComponent';
 import 'rxjs/add/operator/map'
@@ -21,8 +21,12 @@ export class CosttypeTableComponent implements OnInit {
   costtypes$ = null;
   costTypeData: CostTypeDto[];
   moreMenuItems: DropdownItem[] = [];
+  dateModified: Date;
+  isSidePanel = false;
 
-  constructor(public costtypefacade: CosttypesFacade) {}
+  constructor(public costtypefacade: CosttypesFacade) {
+    this.dateModified=new Date();
+  }
 
   async ngOnInit() {
     this.costtypefacade.allCosttypes$.subscribe(results => {
@@ -142,5 +146,8 @@ ngAfterViewChecked() {
       }
     }
 
+  }
+  get gridContainerHeight(): string {
+    return window.document.body.clientHeight - 240 + "px";
   }
 }

@@ -3,7 +3,7 @@ import { CrewrateComponent } from './crewrate.component';
 import { MockComponent } from 'ng-mocks';
 import { SwitchRateComponent } from '../switch-rate/switch-rate.component';
 import { of } from 'rxjs';
-import { CloseoutFacade, LaborPayloadModel, CloseoutService } from '@hcworkspace/persist';
+import { CloseoutFacade, LaborPayloadModel } from '@hcworkspace/persist';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 describe('CrewrateComponent', () => {
@@ -30,7 +30,6 @@ describe('CrewrateComponent', () => {
     directStarted: false,
     indirectStarted: false,
     breakdownStarted: false
-
   }
 
   closeoutFacadeStub = <any> {

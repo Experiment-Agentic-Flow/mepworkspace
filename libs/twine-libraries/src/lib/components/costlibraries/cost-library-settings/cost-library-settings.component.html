@@ -1,0 +1,74 @@
+<!-- Header row -->
+<div class="row m-0 p-0 mt-3 d-flex flex-row justify-content-between">
+    <div class="col-xs-6 m-0 p-0">
+        <h1 *ngIf="library" id="costLibraryName">{{library.name}}</h1>
+    </div>
+    <div class="col-xs-6 m-0 p-0">
+        <i class="ticons ticons-edit cost-library-settings-edit" (click)="beginEdit()" tabindex="0"></i>
+    </div>
+</div>
+<!-- Details row -->
+<div class="row m-0 p-0">
+    <div *ngIf="library" class="col">
+        <attribute-list-panel id="{{library.id}}-attribute-list" class="attribute-list-panel">
+            <input type="hidden" attribute attribute-name="Last Modified" [attribute-value]="library.lastModifiedOn | date: dateTimeFormats.mediumDateAndTime" />
+            <input type="hidden" attribute attribute-name="Last Modified By" [attribute-value]="library.lastModifiedBy" />
+            <input type="hidden" attribute attribute-name="Created On" [attribute-value]="library.createdOn | date: dateTimeFormats.mediumDateAndTime" />
+        </attribute-list-panel>
+    </div>
+</div>
+<div class="row m-0 p-0">
+    <div class="col">
+        <div class="row">
+            <div class="col card">
+                <div class="card-body">
+                    <h1 class="card-title" i18n="Title for sharing in cost library settings@@CostLibrarySettingsComponent_SharingTitle">
+                        Cost Library Sharing
+                    </h1>
+                    <div class="d-flex flex-row justify-content-between">
+                        <div>Allow sharing of cost library</div>
+                        <div class="custom-control custom-switch align-self-end">
+                            <input type="checkbox" class="custom-control-input" id="customSwitches" tabindex="1">   
+                            <label class="custom-control-label" for="customSwitches"><!-- No label here.  It always goes on the right and we want a left lable. --></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col card">
+                <div class="card-body">
+                    <h1 class="card-title" i18n="Title for managing WBSes in cost library settings@@CostLibrarySettingsComponent_ManageWbsTitle">
+                        Manage Associated WBS
+                    </h1>
+                    <p class="card-text" i18n="Label for managing WBSes in cost library settings@@CostLibrarySettingsComponent_ManageWbsLabel">
+                        Removing previously associated WBS will 
+                        result in any defined WBS hierarchies also
+                        being removed
+                    </p>
+                    <div *ngIf="wbsTypes" class="d-flex flex-row flex-wrap">
+                        <chip-lite-delete *ngFor="let type of wbsTypes" id="{{type.id}}-wbsType" class="m-1" [label]="type.name" (delete)="libraryLogic.removeWbsType(type)"></chip-lite-delete>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col card">
+                <div class="card-body">
+                    <h1 class="card-title" i18n="Title for managing cost centers in cost library settings@@CostLibrarySettingsComponent_ManageCostCenterTitle">
+                        Manage Associated Cost Center/Location
+                    </h1>
+                    <p class="card-text" i18n="Label for managing cost centers in cost library settings@@CostLibrarySettingsComponent_ManageCostCenterLabel">
+                        Removing previously associated Cost Center/
+                        Location will result in any defined cost type
+                        information also being removed
+                    </p>
+
+                    <div *ngIf="costCenters" class="d-flex flex-row flex-wrap">
+                        <chip-lite-delete *ngFor="let center of costCenters" id="{{center.id}}-costCenter" class="m-1" [label]="center.name" (delete)="libraryLogic.removeCostCenter(center)"></chip-lite-delete>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

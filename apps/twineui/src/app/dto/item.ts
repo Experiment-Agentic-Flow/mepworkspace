@@ -1,6 +1,13 @@
 import { CostDto } from "./cost";
 
 export class ItemDto {
+    static constraints = {
+        code: {minLength: 0, maxLength: 30}, 
+        description: {minLength: 0, maxLength: 300}, 
+        takeoffUnit: {minLength: 0, maxLength: 30}, 
+        partNumber: {minLength: 0, maxLength: 100},
+        priceCode: {minLength: 0, maxLength: 100},
+    };
     id: string;
     libraryId: string;
     code: string;
