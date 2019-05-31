@@ -84,6 +84,9 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
         let menuItem = new DropdownItem(LocalizationManager.getElementText('Duplicate'));
         menuItem.key = MoreKeys.Duplicate;
         this.menuItems.push(menuItem);
+
+        if (this.itemRow)
+            menuItem.disabled = this.itemRow.item.isNewRow;
         
         menuItem = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
         menuItem.key = MoreKeys.Delete;
@@ -216,11 +219,14 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
     }
 
     moreClicked(key: string) {
-        console.log(`moreClicked: ${key}, ${this.id}`);
-
-        // something like this
-        if (key == "delete")
+        if (key == MoreKeys.Duplicate){
+            // TODO: Finish in parent for new row
+            //this.item.pendingDuplicate = true;
+        } else if (key == MoreKeys.Delete){
+            this.item.pendingDelete = true;
+            this.menuItems[1].disabled = true;
             this.itemDeleted.emit({itemRow: this.itemRow, item: this.item});
+        }
     }
 
     focusChanged(itemRow: ItemRow, focused: boolean) {
