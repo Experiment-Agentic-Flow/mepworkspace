@@ -22,6 +22,7 @@ import { WbsRowComponent } from '../../components/costlibraries/wbs-row/wbs-row'
 
 import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
 import { CostLibrarySettingsComponent } from '../../components/costlibraries/cost-library-settings/cost-library-settings.component';
+import { CostCenterDto } from 'apps/twineui/src/app/dto/costcenter';
 
 describe(CostLibraryComponent.name, () => {
   let component: CostLibraryComponent;
@@ -53,7 +54,7 @@ describe(CostLibraryComponent.name, () => {
     expect(component).toBeTruthy();
   });
 
-  // Auto test will cover interactions
+  // Auto test will cover user interactions
 
   it('should have required UI items', () => {
     const helper = new TestHelper(fixture.debugElement);
@@ -61,15 +62,20 @@ describe(CostLibraryComponent.name, () => {
     // Must have buttons
     helper.mustHaveIds(["add-itemButton", "settingsButton", "gridonButton", "filterButton"]);
     
-    // Can't have these
+    // Can't have cost center panel for library w/o pricing
     helper.cantHaveIds(["panel2"]);
+
+    // But must have these defaults
+    expect(component.costCenterIdAdded).toBeUndefined();
+    expect(component.addingCostCenter).toBeFalsy();
   });
 
   it('should have panel with cost centers', () => {
     component.library.costCenters = [];
     component.library.enablePricing = true;
 
-    ["East", "West"].forEach(name => {
+    const names = ["East", "West"];
+    names.forEach(name => {
       let ccvm = new CostCenterVM();
       ccvm.id = ccvm.name = name;
       component.library.costCenters.push(ccvm);
@@ -78,6 +84,24 @@ describe(CostLibraryComponent.name, () => {
     fixture.detectChanges();
 
     const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds(["panel2"]);
+    helper.mustHaveIds(["panel2", "panel2-add-button"]);
+
+    names.forEach(name =>{
+      let elem = helper.getById(`panel2-${name}-text`) as HTMLElement;
+      expect(elem.innerText).toBe(name);
+    });
+
+    component.onAddingCostCenter();
+    fixture.detectChanges();
+    expect(component.addingCostCenter).toBeTruthy();
+
+    const dto = new CostCenterDto();
+    dto.id = dto.name = "Central";
+    component.costCenterAdded(dto);
+
+    fixture.detectChanges();
+    const newby = helper.getById("panel2-Central-text") as HTMLElement;
+    expect(newby).toBeDefined();
+    expect(newby.innerText).toBe("Central");
   });
 });
