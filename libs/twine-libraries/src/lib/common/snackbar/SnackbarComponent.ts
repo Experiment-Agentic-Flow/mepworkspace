@@ -2,7 +2,7 @@ import { Component } from "@angular/core"
 import { Router, NavigationStart } from "@angular/router"
 import { filter } from "rxjs/operators"
 import { SnackbarService } from "./SnackbarService"
-import { SnackbarEntry, SnackbarEntryMessageType, SnackbarEntryActionType } from "../../common/snackbar/SnackbarEntry"
+import { SnackbarEntry, SnackbarEntryMessageType, SnackbarEntryActionType } from "./SnackbarEntry"
 
 // See this for MD Snackbar: https://material.io/design/components/snackbars.html#spec
 // It shows generic messages for non-destructive events (like adding a role which can be undow with delete), and specific ones otherwise and with undo.
