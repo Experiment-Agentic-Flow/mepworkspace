@@ -14,6 +14,7 @@ export class LaborComponent implements OnInit, OnDestroy {
   @Output() updateFooterNav: EventEmitter<string> = new EventEmitter();
   @Output() saveLabor: EventEmitter<LaborPayloadModel> = new EventEmitter();
   laborAsync = this.closeoutFacade.labor$;
+  breakdownAsync = this.closeoutFacade.breakdown$;
 
   directLaborMenuVisible = true;
   crewRateVisible = false;
@@ -121,6 +122,24 @@ export class LaborComponent implements OnInit, OnDestroy {
 
   onSaveLabor(e: LaborPayloadModel) {
     this.saveLabor.emit(e);
+  }
+
+  roundTo(n, digits) {
+    let negative = false;
+    if (!digits) {
+      digits = 0;
+    }
+    if (n < 0) {
+      negative = true;
+      n = n * -1;
+    }
+    const multiplicator = Math.pow(10, digits);
+    n = parseFloat((n * multiplicator).toFixed(11));
+    n = (Math.round(n) / multiplicator).toFixed(3);
+    if( negative ) {    
+    	n = (n * -1).toFixed(3);
+    }
+    return n;
   }
 
   onSaveBreak(e) {

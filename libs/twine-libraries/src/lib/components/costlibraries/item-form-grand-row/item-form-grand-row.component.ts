@@ -18,7 +18,8 @@ import { GrandCostItem} from "../ItemRowContainer/item-row";
 export class ItemFormGrandRowComponent implements OnInit, OnChanges {
     @Input() item: Item;  // not sure if we will need this
     @Input() grandCostItem: GrandCostItem;
-    @Output() fieldChanged = new EventEmitter<string>();
+    @Input() updated$: Observable<{item: GrandCostItem, fieldName: string}>;    
+    @Output() fieldChanged = new EventEmitter<object>();
  
     public costCenter: CostCenter;
     
@@ -33,15 +34,31 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges {
     }
 
     ngOnChanges(changes: SimpleChanges) {
-        //console.log("ItemFormGrandRowComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
-        if (Object.keys(changes).any(key => key == this.nameof<ItemFormGrandRowComponent>("item") || key == this.nameof<ItemFormGrandRowComponent>("grandCostItem")))
+        const keys = Object.keys(changes);
+        if (keys.any(key => key === this.nameof<ItemFormGrandRowComponent>("item") || key === this.nameof<ItemFormGrandRowComponent>("grandCostItem")))
             this.initFromInputs();
+        
+        if (this.grandCostItem && keys.any(key => key === this.nameof<ItemFormGrandRowComponent>("updated$"))) 
+            this.initFromUpdated();
     }
 
     ngOnInit() {
     }
 
-    
+    initFromUpdated() {
+        this.updated$.subscribe(itemAndFieldName => {
+            if (itemAndFieldName.item === this.grandCostItem) {
+                this.dataEntryLogics.forEach(logic => {
+                    if (itemAndFieldName.fieldName === logic.dataEntryInfo.fieldName)
+                        logic.update(this.grandCostItem[logic.dataEntryInfo.fieldName]);
+                });           
+            }
+        },
+        error => {
+            console.log(error);
+        });
+    }
+
     initFromInputs() {
 
         if (this.grandCostItem) {
@@ -96,8 +113,9 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges {
             oldValue = FieldUtils.defaultValueFromDataType(dataType);
 
         if (oldValue !== newValue) {
-            FieldUtils.setFieldValue(this.grandCostItem, fieldName, newValue);
-            this.fieldChanged.emit(fieldName);
+            const values = {};
+            FieldUtils.setFieldValue(values, fieldName, newValue);
+            this.fieldChanged.emit(values);
         }
     }
 

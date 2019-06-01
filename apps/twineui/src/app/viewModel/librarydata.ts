@@ -15,4 +15,9 @@ export class LibraryDataVM {
     systemWbses: WbsVM[];
     systemCostTypes: CostTypeVM[];
     formulas: {id: string, name: string}[]; // not sure it this will live here or not!
+    enablePricing: boolean;
+
+    // TODO: Remove when done sample lib
+    static sampleId = "12345";
+    get isSampleLib(){return this.id == LibraryDataVM.sampleId}
 }

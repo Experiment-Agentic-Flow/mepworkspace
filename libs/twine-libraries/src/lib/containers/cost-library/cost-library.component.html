@@ -52,15 +52,15 @@
                   <!-- TODO: Remove when panel is ready -->
                   TODO: WBS chips
               </div>              
-              <div class="col-6 p-0 pl-3" *ngIf="library && library.costCenters && library.costCenters.length > 0">
+              <div class="col-6 p-0 pl-3" *ngIf="library && library.enablePricing">
                 <!-- Hide it if multi-dimensional pricing is OFF. In future, distinguish removing all CC from turning off multi-dim pricing -->
                 <chip-panel id="panel2" [config]="costCenterChipConfig" maxLength="128" [multiple]="true"
                   panelTitle="COST CENTERS" i18n-panelTitle="COST CENTERS@@CostLibraryComponent_Labels_CostCenters"
                   addButtonTitle="Add Cost Center" i18n-addButtonTitle="Add Cost Center@@CostLibraryComponent_Labels_AddCostCenter"
                   [itemsSource]="library.costCenters" [chipIdAdded]="costCenterIdAdded"
                   (onAdding)="onAddingCostCenter()" (onSelect)="onSelectCostCenter($event)">
-                  <text-input *ngIf="addingCostCenter" id="panel2-editor" style="max-width: 150px; margin: 2px" 
-                    [textInput]="costCenterInput" placeHolder="" maxLength="64" [isCssMedium]="true"
+                  <text-input *ngIf="addingCostCenter" [id]="'panel2-editor'" style="max-width: 150px; margin: 2px" 
+                    [textInput]="costCenterInput" placeHolder="" [maxLength]="maxCostCenterNameLength" [isCssMedium]="true"
                     (onEditingCompletedEvent)="applyCostCenterChanges()">
                   </text-input>
                 </chip-panel>
@@ -69,7 +69,7 @@
           </div>
         </div>
         <items-container [library]="library"></items-container>
-        <side-panel #settingsPanel id="settingsPanel" class="side-panel-float-right">
+        <side-panel #settingsPanel id="settingsPanel" style="top: 0; right: 0;">
           <cost-library-settings [library]="library"></cost-library-settings>
         </side-panel>
       </div>

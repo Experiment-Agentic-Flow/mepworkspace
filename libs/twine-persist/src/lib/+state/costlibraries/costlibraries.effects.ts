@@ -47,6 +47,7 @@ export class CostLibrariesEffects {
   createCostlibraries$ = this.dataPersistence.pessimisticUpdate(CostLibrariesActionTypes.CreateCostLibrary, {
     run: (action: CreateCostLibrary) => {
       return this.costLibrariesService
+      // Must call createCostLibrary (doing more than add)
         .createCostLibrary(action.payload)
         .pipe(mergeMap(data => [new CostLibraryCreated(data)]));
     },
@@ -76,7 +77,7 @@ export class CostLibrariesEffects {
     CostLibrariesActionTypes.DeleteCostLibrary,
     {
       run: (action: DeleteCostLibrary) => {
-        return this.costLibrariesService.deleteCostLibrary(action.id).pipe(
+        return this.costLibrariesService.delete(action.id).pipe(
           mapTo(new CostLibraryDeleted(action.id))
       )},
       onError: (action: DeleteCostLibrary, error) => {
@@ -88,7 +89,7 @@ export class CostLibrariesEffects {
   @Effect()
   updateCostLibrary$ = this.dataPersistence.pessimisticUpdate(CostLibrariesActionTypes.UpdateCostLibrary, {
     run: (action: UpdateCostLibrary) => {
-      return this.costLibrariesService.updateCostLibrary(action.payload).pipe(
+      return this.costLibrariesService.update(action.id, action.patch).pipe(
         mapTo(new CostLibraryUpdated())
       );
     },
