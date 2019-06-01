@@ -1,14 +1,20 @@
 .wbs-row {
     padding-top: 8px;
     background-color: white;
-    /*display: table;*/
 }
 
-.flat-wbs {
+.hier-wbs-block {
+    display: inline-block;
+    background-color: white;
+    position: relative;
+}
+
+.flat-wbs-block {
     display: inline-block;
     margin-top: 16px;
     padding-top: 8px;
     background-color: white;
+    position: relative;
 }
 
 .wbs-cell {
@@ -42,6 +48,7 @@
     font-weight: 600;
     color: #363545;
     margin-left: 8px;
+    margin-top: 16px;
     display: inline-block;
 }
 
@@ -72,14 +79,14 @@
 }
 
 .droplist {
-    height: 330px;
+    max-height: 230px;
     width: 330px;
     overflow: auto;
     position: absolute;
     list-style-type: none;
     padding-left: 10px;
     padding-top: 0px;
-    z-index: auto 1000;
+    z-index: 1000;
     background-color:white;
     border: 1px solid lightgrey;
 }

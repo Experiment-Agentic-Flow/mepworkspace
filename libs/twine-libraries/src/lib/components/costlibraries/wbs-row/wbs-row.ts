@@ -69,6 +69,19 @@ export class WbsRowComponent {
             this.list = this.library.systemWbses.filter( w => w.wbsType.id == wbsTypeId );
         }
 
+        //sort the wbs by code, then by name
+        this.list.sort( function (wbs1: WbsVM, wbs2: WbsVM) {
+            if (wbs1.code > wbs2.code)
+                return 1;
+            if (wbs1.code < wbs2.code)
+                return -1;
+            if (wbs1.name > wbs2.name)
+                return 1;
+            if (wbs1.name < wbs2.name)
+                return -1;
+            return 0;
+        })
+
         //display the list
         this.droplists[ix] = [];
         this.list.forEach( w => {

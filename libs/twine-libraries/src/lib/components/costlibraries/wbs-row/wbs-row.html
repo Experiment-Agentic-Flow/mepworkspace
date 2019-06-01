@@ -1,6 +1,6 @@
 <span [id]="'flat' + id" *ngIf="wbses.length == 1">
     <ng-container *ngFor="let wbs of wbses; let i = index">
-        <span class="flat-wbs">
+        <span class="flat-wbs-block">
             <div>
                 <div class="wbsicon"><i class="ticons ticons-model_tree"></i></div>
                 <div class="flat-wbs-type-name">{{wbs.wbsType.name}}</div>
@@ -19,7 +19,7 @@
                 -->
             </div>
             <ng-container *ngIf="droplists && droplists[i]">
-                <ul [id]="'droplist' + wbsType.id" class="droplist">
+                <ul [id]="'droplist' + wbs.wbsType.id" class="droplist">
                     <li *ngFor="let codeandname of droplists[i]" style="cursor: pointer;" (click)="changeWbs(wbs.wbsType.id, codeandname)">{{codeandname}}</li>
                 </ul>
             </ng-container>
@@ -33,7 +33,7 @@
     </div>
     <div>
         <ng-container *ngFor="let wbs of wbses; let i = index">
-            <span style="display: inline-block;">
+            <span class="hier-wbs-block">
                 <div class="wbs-type-name">{{wbs.wbsType.name}}</div>
                 <div>
                     <div [id]="'wbs' + wbs.wbsType.id" contenteditable="true" class="wbs-cell" [style.width]="'300px'" 
@@ -42,7 +42,7 @@
                         >{{wbs.code + " " + wbs.name}}</div><div class="wbs-cell expandcollapse" (click)="expandOrCollapse(wbs.wbsType.id)"><i class="ticons ticons-arrow_drop_down"></i></div>
                 </div>
                 <ng-container *ngIf="droplists && droplists[i]">
-                    <ul [id]="'droplist' + wbsType.id" class="droplist">
+                    <ul [id]="'droplist' + wbs.wbsType.id" class="droplist">
                         <li *ngFor="let codeandname of droplists[i]" style="cursor: pointer;" (click)="changeWbs(wbs.wbsType.id, codeandname)">{{codeandname}}</li>
                     </ul>
                 </ng-container>
