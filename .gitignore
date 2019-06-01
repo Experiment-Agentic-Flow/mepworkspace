@@ -45,3 +45,17 @@ Thumbs.db
 **/reports
 
 apps/hcui-e2e/.env
+
+apps/hcui-e2e/retryTests\.bat
+
+apps/hcui-e2e/retryRanTestsTwo\.bat
+
+apps/hcui-e2e/retryRanTests\.bat
+
+apps/hcui-e2e/Retry2/TempAppJS0FromRetry0\.js
+
+apps/hcui-e2e/Retry2/
+
+apps/hcui-e2e/Retry1/
+
+apps/hcui-e2e/Retry0/

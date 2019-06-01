@@ -68,22 +68,95 @@ exports.config = {
     //'./src/**/upload-single-file-tests.e2e-spec.ts',
     //'./src/**/edit-drawing-tests.e2e-spec.ts',
     //'./src/**/preview-multi-page-file-tests.e2e-spec.ts',
-    './src/**/blank-drawing-name-tests.e2e-spec.ts'
+    
+    //'./src/**/blank-drawing-name-tests.e2e-spec.ts'
+
+    // rich
+
+    //'./specs/apply-discount-multiplier-button-UI-tests.e2e-spec.ts'
+    //'./specs/apply-discount-multiplier-calculation-tests.e2e-spec.ts'
+    //'./specs/apply-discount-multiplier-on-grouped-data-calculation-tests.e2e-spec.ts'
+    //'./specs/apply-discount-multiplier-pop-up-UI-tests.e2e-spec.ts'
+    
+    //'./specs/blank-drawing-name-tests.e2e-spec.ts' // 5/1 - 1 fail is expected
+    
+    //'./specs/busy-indicator-tests.e2e-spec.ts'
+    //'./specs/delete-drawings-tests.e2e-spec.ts'
+    //'./specs/delete-multiple-drawings-tests.e2e-spec.ts'
+    //'./specs/discount-multiplier-change-net-price-and-total-price-calculation-tests.e2e-spec.ts'
+    //'./specs/discount-multiplier-column-tests.e2e-spec.ts'
+    //'./specs/drawing-conversion-editing-drawing-test.e2e-spec.ts'
+    //'./specs/drawing-conversion-test-navigating-between-the-estimates.e2e-spec.ts'
+    //'./specs/edit-drawing-tests.e2e-spec.ts'
+    //'./specs/edited-cell-value-color-tests.e2e-spec.ts'
+    //'./specs/export-tests.e2e-spec.ts'
+    //'./specs/filtering-estimates-tests.e2e-spec.ts'
+    //'./specs/grid-tests.e2e-spec.ts'
+    //'./specs/group-by-drawing.e2e-spec.ts'
+    //'./specs/grouped-items-export-tests.e2e-spec1.ts'
+    //'./specs/grouping-by-columns-tests.e2e-spec.ts'
+    //'./specs/labor-column-tests.e2e-spec.ts'
+    //'./specs/labor-total-tests.e2e-spec.ts'
+    //'./specs/list-price-0-tests.e2e-spec.ts'
+    //'./specs/material-total-and-discount-multiplier-change-tests.e2e-spec.ts'
+    //'./specs/material-total-and-net-price-change-tests.e2e-spec.ts'
+    //'./specs/multi-level-grouping-by-columns-tests.e2e-spec1.ts'
+    //'./specs/navigation-header-estimate-name.e2e-spec.ts'
+    //'./specs/net-price-change-discount-multiplier-and-total-price-calculation-tests.e2e-spec.ts'
+    //'./specs/net-price-column-tests.e2e-spec.ts'
+    //'./specs/next-select-systems.e2e-spec.ts'
+    //'./specs/page-footer-tests.e2e-spec.ts'
+    //'./specs/preview-image-tests.e2e-spec.ts'
+    //'./specs/quoted-items-grid-ui-tests.e2e-spec.ts'
+    //'./specs/redirect-to-takeoff-estimates-navigation-drawing-conversion-in-progress.e2e-spec.ts'
+    //'./specs/redirect-to-takeoff-opening-estimates-basic-tests.e2e-spec.ts'
+    
+    //'./specs/redirect-to-takeoff-refreshing-drawing-page-drawing-conversion-in-progress-test.e2e-spec.ts'
+    //'./specs/redirect-to-takeoff-refreshing-drawing-page-with-uploaded-drawing-test.e2e-spec.ts'
+    //'./specs/reorder-drawings-tests.e2e-spec.ts'
+    //'./specs/reorder-multi-page-drawings-tests.e2e-spec.ts'
+    //'./specs/roll-up-same-items-tests.e2e-spec.ts'
+    //'./specs/search-drawings.e2e-spec.ts'
+    //'./specs/search-tests.e2e-spec.ts'
+    //'./specs/secondary-navigation-on-estimates-page-tests.e2e-spec.ts'
+    //'./specs/test.spec.ts'
+    //'./specs/tile-thumbnail-tests.e2e-spec.ts'
+    //'./specs/ungrouping-tests.e2e-spec.ts'
+    //'./specs/upload-multi-page-file-tests.e2e-spec.ts'
+    //'./specs/upload-multiple-files-tests.e2e-spec.ts'
+    //'./specs/upload-single-file-tests.e2e-spec.ts'
+
+    // Rich new
+    //'./specs/logon.e2e-spec.ts'
+    './specs/create-estimate.e2e-spec.ts'
+    
+
+    
+    //'./specs/.ts'
+    
   ],
 
-   suites: {
+  suites: {
     //Drawings :  './src/**/drawings/specs/*.e2e-spec.ts',
     PricedItems: './src/**/pricedItems/specs/*.e2e-spec.ts',
     //QuotedItems : './src/**/quotedItems/specs/*.e2e-spec.ts',
     //Estimates : './src/**/estimates/specs/*.e2e-spec.ts',
     //Common : './src/**/common/specs/*.e2e-spec.ts',
     //Test : './src/**/pricedItems/specs/test.e2e-spec.ts',
+    allTests: './specs/*.e2e-spec.ts',
+    test: [
+      './specs/logon.e2e-spec.ts',
+      './specs/create-estimate.e2e-spec.ts'//,
+      //'./specs/blank-drawing-name-tests.e2e-spec.ts'
+    ],
   },
+
   capabilities: {
     'browserName': 'chrome',
     chromeOptions: {
       args: [
         "--disable-gpu",
+        '--start-maximized'
         //"--window-size=1920,1084", "--headless"
         //"--window-size=1280,1024", "--headless"
       ]
@@ -115,9 +188,13 @@ exports.config = {
     }).getJasmine2Reporter());
   },
   params: {
+    //HCUI_url: 'https://dev-hcui.trimbleplatform.ninja',
+    //HCUI_url: this.baseUrl,
+    //HCUI_url: 'https://stg-hcui.trimbleplatform.ninja',
     login: {
       username: process.env.E2E_USER_NAME,
       password: process.env.E2E_USER_PWD
+      
     }
   },
 };
