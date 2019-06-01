@@ -1,4 +1,6 @@
 import { DataType } from 'wijmo/wijmo';
+import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
+import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
 
 export class FieldUtils {
     static  getFieldValue(item: Object, fieldName: string): number |string | boolean | Date {
@@ -10,9 +12,8 @@ export class FieldUtils {
     }
 
     static setFieldValue(item: Object, fieldName: string, value: number | string | boolean | Date) {
-       // TODO: FieldUtils.setValueFromPropertyPath(item, fieldName, newValue);
-       if (item.hasOwnProperty(fieldName))
-            item[fieldName] = value;
+        // TODO: FieldUtils.setValueFromPropertyPath(item, fieldName, newValue);
+        item[fieldName] = value;
     }
 
     static defaultValueFromDataType(dataType: DataType) : any {
@@ -28,4 +29,50 @@ export class FieldUtils {
 
         return result;
     }
+
+    // This goes through an items's field's of the form displayNameXXX and returns that value of the one
+    // that matches the passsed-in fieldname (case insensitive).  For example, the fieldName "conversion" would match the
+    // property "displayNameConversion" and return the value of that property.
+    // Return undefined if no matching defined entry is found
+    static displayNameFromFieldName(item: Object, fieldName: string): string | undefined {
+        const lookFor = ("displayName" + fieldName).toLowerCase();
+            
+        const match = Object.keys(item).firstOrDefault(key => key.toLowerCase() === lookFor);
+    
+        if (match) {
+            const displayName = item[match]; 
+            if (displayName && typeof displayName === "string")
+                return displayName;
+        }
+
+        return undefined;
+    }
+
+    static composeCostPath(costType: CostType | string, costCenter?: CostCenter | string, fieldNameOpt?: string): string {
+        const costTypeCode = typeof(costType) === "string" ? costType : costType.code;
+        let path = "costs.";
+        
+        path += FieldUtils.composeCostKey(costType, costCenter);
+
+        if (fieldNameOpt)
+            path += "." + fieldNameOpt;
+
+        return path;
+    }
+
+    static composeCostKey(costType: CostType | string, costCenter?: CostCenter | string): string {
+        const costTypeCode = typeof(costType) === "string" ? costType : costType.code;
+        let costCenterName = "";
+        let key = "";
+        
+        if (costCenter)
+            costCenterName = typeof(costCenter) === "string" ? costCenter : costCenter.name;
+        
+        if (costCenter)
+            key += costTypeCode + "@" + costCenterName;
+        else
+            key += costTypeCode;
+        
+        return key;
+    }    
 }

@@ -2,7 +2,7 @@
 <div *ngIf="isReadOnly" [id]="id" class="chip-wbsbox">
     <div id="{{id}}-list" class="chips-list">
         <ng-container *ngFor="let item of items">
-            <chip [item]="item" (onSave)="saveChip($event)" (onRemove)="removeChip($event)" (onClick)="chipClicked($event)"></chip>
+            <chip [item]="item" (onSave)="saveChip($event)" (onRemove)="removeChip($event)" (onClick)="chipClicked($event, item)"></chip>
         </ng-container>
     </div>
 </div>

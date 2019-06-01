@@ -1,9 +1,9 @@
 import { Injectable } from "@angular/core";
-import { Store, select } from "@ngrx/store";
+import { Store } from "@ngrx/store";
 import { SessionToken } from "../../authenticate/model/sessionToken.model";
 import { AuthState } from "./reducers/auth.reducer";
-import { tap, take, filter, mapTo, map } from "rxjs/operators";
-import { Logout, SetSelectedCustomer } from "./actions/actions";
+import { tap, take, filter, map } from "rxjs/operators";
+import { Logout } from "./actions/actions";
 import { authQuery } from "./auth.selectors";
 import { Observable } from "rxjs";
 
@@ -16,18 +16,12 @@ export class AuthFacade {
         filter(Boolean),
         map((sessionToken: SessionToken) => sessionToken.name)
     );
-    userId$ = this.store.select(state => state.auth.token.uuid);
-
-    token$ = this.store.select(state => state.auth.accessToken);
+    userId$ = this.store.select(authQuery.getUserId);
+    token$ = this.store.select(authQuery.getAccessToken);
 
     // this role -- theron-admin -- is used to control access to the Items menu so that only users with this role can
     // manage the New User's Database of systems, materials, and items.
-    isTrimbleAdmin$ = this.store.select(state => {
-        if (state.auth.token !== null && state.auth.token.roles.findIndex( x => x === 'theron-admin') !== -1) {
-            return true;
-        }
-        return false;
-    });
+    isTrimbleAdmin$ = this.store.select(authQuery.isTrimbleAdmin);
 
     logout() {
         this.store.select(authQuery.getSessionToken).pipe(

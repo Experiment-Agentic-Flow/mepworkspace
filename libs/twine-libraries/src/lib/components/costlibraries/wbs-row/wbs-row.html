@@ -1,20 +1,52 @@
 <span [id]="'flat' + id" *ngIf="wbses.length == 1">
-    <ng-container *ngFor="let wbs of wbses">
+    <ng-container *ngFor="let wbs of wbses; let i = index">
         <span class="flat-wbs">
-            <div class="wbs-type-name">{{wbs.wbsType.name}}</div>
-            <div [id]="'wbs' + wbs.wbsType.id" contenteditable="true" class="wbs-cell" [style.width]="'300px'">{{wbs.code + " " + wbs.name}}</div>
+            <div>
+                <div class="wbsicon"><i class="ticons ticons-model_tree"></i></div>
+                <div class="flat-wbs-type-name">{{wbs.wbsType.name}}</div>
+            </div>
+            <div>
+                <div [id]="'wbs' + wbs.wbsType.id" contenteditable="true" class="wbs-cell" [style.width]="'300px'" 
+                    (input)="filterWbs(wbs.wbsType.id)"
+                    (focus)="initWbs(wbs.wbsType.id)"
+                    >{{wbs.code + " " + wbs.name}}</div><div class="wbs-cell expandcollapse" (click)="expandOrCollapse(wbs.wbsType.id)"><i class="ticons ticons-arrow_drop_down"></i></div>
+                <!--
+                <input type="text" [id]="'wbs' + wbs.wbsType.id" class="wbs-cell-input" [style.width]="'300px'" 
+                    (input)="filterWbs(wbs.wbsType.id)"
+                    (focus)="initWbs(wbs.wbsType.id)"
+                    [value]="wbs.code + ' ' + wbs.name" />
+                <div class="wbs-cell expandcollapse" (click)="expandOrCollapse(wbs.wbsType.id)"><i class="ticons ticons-arrow_drop_down"></i></div>
+                -->
+            </div>
+            <ng-container *ngIf="droplists && droplists[i]">
+                <ul [id]="'droplist' + wbsType.id" class="droplist">
+                    <li *ngFor="let codeandname of droplists[i]" style="cursor: pointer;" (click)="changeWbs(wbs.wbsType.id, codeandname)">{{codeandname}}</li>
+                </ul>
+            </ng-container>
         </span>
     </ng-container>
 </span>
 <span [id]="'hier' + id" class="wbs-row" *ngIf="wbses.length > 1">
-    <div class="hierarchy-name">{{wbses.length > 1 ? wbsType.name : ""}}</div>
+    <div>
+        <div class="wbsicon"><i class="ticons ticons-model_tree"></i></div>
+        <div class="hierarchy-name">{{wbses.length > 1 ? wbsType.name : ""}}</div>
+    </div>
     <div>
         <ng-container *ngFor="let wbs of wbses; let i = index">
-            <span style="display: inline-block">
+            <span style="display: inline-block;">
                 <div class="wbs-type-name">{{wbs.wbsType.name}}</div>
-                <div [id]="'wbs' + wbs.wbsType.id" contenteditable="true" class="wbs-cell" [style.width]="'300px'">{{wbs.code + " " + wbs.name}}</div>
+                <div>
+                    <div [id]="'wbs' + wbs.wbsType.id" contenteditable="true" class="wbs-cell" [style.width]="'300px'" 
+                        (input)="filterWbs(wbs.wbsType.id)"
+                        (focus)="initWbs(wbs.wbsType.id)"
+                        >{{wbs.code + " " + wbs.name}}</div><div class="wbs-cell expandcollapse" (click)="expandOrCollapse(wbs.wbsType.id)"><i class="ticons ticons-arrow_drop_down"></i></div>
+                </div>
+                <ng-container *ngIf="droplists && droplists[i]">
+                    <ul [id]="'droplist' + wbsType.id" class="droplist">
+                        <li *ngFor="let codeandname of droplists[i]" style="cursor: pointer;" (click)="changeWbs(wbs.wbsType.id, codeandname)">{{codeandname}}</li>
+                    </ul>
+                </ng-container>
             </span>
-            <!--<br *ngIf="flatCount % 2 == 1" />-->
         </ng-container>
     </div>
 </span>
