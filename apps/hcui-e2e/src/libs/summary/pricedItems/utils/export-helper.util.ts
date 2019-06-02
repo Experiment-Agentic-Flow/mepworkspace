@@ -17,14 +17,14 @@ export async function exportSelectedRows(...rows): promise.Promise<string> {
 
     const fileName = 'Priced items ' + dateFormat(new Date(), "yyyy-mm-dd-HH-MM").toString() + '.xlsx';
 
-    await browser.driver.wait(() => {
-        let filesArray = glob.sync(home + "\\Downloads\\" + "*.xlsx");
+    await browser.driver.wait(async () => {
+        let filesArray = await glob.sync(home + "\\Downloads\\" + "*.xlsx");
         if (typeof filesArray !== 'undefined' && filesArray.length > 0) {
             return true;
         } else {
-            filesArray = glob.sync(home + "\\Downloads\\" + "*.xlsx");
+            filesArray = await glob.sync(home + "\\Downloads\\" + "*.xlsx");
         }
-    }, 120000);
+    }, 240000);
 
     const filePath = home + "\\Downloads\\" + fileName;
 

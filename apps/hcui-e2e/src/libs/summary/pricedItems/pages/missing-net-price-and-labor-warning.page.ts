@@ -25,7 +25,7 @@ export class WarningsPage {
 
     async isLaborWarningDisplayed(): promise.Promise<boolean> {
         await browser.executeScript('window.scrollTo(0,0);');
-        return this.laborWarning.isDisplayed().then(() => {
+        return await this.laborWarning.isDisplayed().then(()=>{
             return true;
         }, () => {
             return false;
@@ -83,7 +83,8 @@ export class WarningsPage {
         const rowsWithMissingLabor = [];
 
         const noOfRows = await pricedItemsPage.getNumberOfAllDataRows();
-        for (let rowIndex = 0; rowIndex <= noOfRows - 1; rowIndex++) {
+
+        for (let rowIndex = 0; rowIndex <= noOfRows -1 ; rowIndex++) {
             const labor = await pricedItemsPage.getRequiredCellValue(rowIndex, PricedItemsGridColumns.Labor);
             if (parseFloat(labor) === 0.000 || labor === null || labor === '') {
                 const rowNumber = await pricedItemsPage.getAllColumnsForRow(rowIndex).last().element(by.tagName('div')).getAttribute('data-test-row');
@@ -161,14 +162,17 @@ export class WarningsPage {
         return missing.length > 0 ? missing[0] : null;
     }
 
+    async findFirstMissingLabor() {
+        const missing = await browser.findElements(by.css('.warning-cell-value[data-test-field="laborHours"]'));
+        return missing.length > 0 ? missing[0] : null;
+    }
+
     async enterLaborForAllRowsWithMissingLabor() {
-        const pricedItemsPage = new PricedItemsPage();
-        const rowNumbersWithMissingLabor = await this.getRowNumbersWithMissingLabor();
-
-        for(var i = 0; i < rowNumbersWithMissingLabor.length; i++) {
-            await pricedItemsPage.enterNewValueInGridCell(rowNumbersWithMissingLabor[i], PricedItemsGridColumns.Labor, '0.250');
+        let missingLaborCell: WebElement;
+        while(missingLaborCell = await this.findFirstMissingLabor()) {
+            await missingLaborCell.click();
+            const element = await browser.findElement(by.css('td .dx-texteditor-input'));
+            await element.sendKeys('2.500\n');
         }
-
-        await browserWaitUntilInvisibilityOf(this.laborWarning, 5000);
     }
 }
