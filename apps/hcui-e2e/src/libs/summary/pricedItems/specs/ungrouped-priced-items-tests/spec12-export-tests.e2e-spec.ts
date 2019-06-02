@@ -203,7 +203,7 @@ describe('Priced Items - Export Tests', () => {
         expect(worksheet.getRow(4).getCell(10).value).toEqual(dataArray[3].unitLabor);
     })
 
-    it('Test 8- ensure that discount multiplier in exported file is null when list price is 0 - row 3', () => {
+    it('Test 8 - ensure that discount multiplier in exported file is null when list price is 0 - row 3', () => {
         expect(worksheet.getRow(4).getCell(6).value).toEqual(dataArray[3].unitPrice);
         expect(worksheet.getRow(4).getCell(8).value).toEqual(null);
     })

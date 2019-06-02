@@ -9,6 +9,7 @@ const browserWaitHelper = new BrowserWaitHelper();
 const common = new Common();
 
 const jsonCostLibraryCreationWizard = require('../testData/costLibraryCreationWizardData.json')
+const jsonCostLibrarySectionData = require('../testData/costLibrarySectionData.json')
 
 const newCLName = common.fnRandomChar();
 
@@ -26,7 +27,7 @@ export class Libraries {
     costLibraryTiles = element.all(by.className("cost-library-card mr-3"));
     costLibraryImages = element.all(by.css("a img"));
     costLibrarynames = element.all(by.css("div[class='cost-library-name useEllipses'] span"));
-    moreButton = element(by.className("flexColumnStatic mat-icon more-icon mat-icon-no-color"));
+    moreButton = element.all(by.className("flexColumnStatic mat-icon more-icon mat-icon-no-color"));
     moreMenu = element(by.css("ul[class='dropdown-menu dropdown-list dropdown-menu-right show'][id='cost-library-more-menuList']"));
     moreMenuItems = element.all(by.css("ul[class='dropdown-menu dropdown-list dropdown-menu-right show'][id='cost-library-more-menuList'] li a"));
 
@@ -55,5 +56,16 @@ export class Libraries {
         await common.retrieveCount(this.costLibraryTiles);
         MyGlobals.clTileCountAfterCreation = MyGlobals.retrievedCount;
         return MyGlobals.clTileCountAfterCreation;
+    }
+
+    //Method to make sure that the Import existing cost library option is disabled and grayed out
+    ensureImportFromExistingCLOptionIsDisabled(): void {
+        this.newLibraryButton.click().then(() => {
+            expect(this.newLibraryDropDownListItems.first().getCssValue("color")).toBe(jsonCostLibrarySectionData.cssAttributeValue.importExistingCLOptionColor);
+            expect(this.newLibraryDropDownListItems.first().getCssValue("cursor")).toBe(jsonCostLibrarySectionData.cssAttributeValue.importExistingCLOptionCursor);
+            expect(this.newLibraryDropDownListItems.first().isEnabled()).toBeFalsy();
+        }).then(() => {
+            this.newLibraryButton.click();
+        })
     }
 }
