@@ -1,10 +1,8 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
-import { SecondaryNavigationPage } from "../../../../common/pages/secondary-navigation.page";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
-import { createNewEstimates, deleteAllEstimates } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { deleteAllEstimates } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { WarningsPage } from "../../pages/missing-net-price-and-labor-warning.page";
-import { browser } from "protractor";
 import { SeedDataUtils } from "../../utils/seed-data.util";
 import { takeoffData } from "../../../../../../test-data/takeoff-data";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
@@ -12,7 +10,6 @@ import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 
 describe('Ungrouped Priced Items - missing labor warning tests', () => {
     const pricedItemsPage = new PricedItemsPage();
-    const secondaryNavigationPage = new SecondaryNavigationPage();
     const warningsPage = new WarningsPage();
     const estimateName = generateUniqueName('PricedItemsMissingLaborWarningTests');
     const takeoffPage = new TakeoffPage();
@@ -98,21 +95,25 @@ describe('Ungrouped Priced Items - missing labor warning tests', () => {
 
     it('Test 9 - ensure that labor can be entered while list is filtered and list is updated as expected', async () => {
         warningsPage.clickShowItemsWithMissingInformationLink();
+
         const noOfExpectedRows = await warningsPage.getTotalNumberOfRowsWithMissingInformation();
-        pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.Labor, '0.250');
+
+        await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.Labor, '0.250');
+
         const noOfDisplayedRows = await pricedItemsPage.getNumberOfDisplayedRowsInDataTable();
         const netPrice = await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.NetPrice, 2);
-        if(netPrice[0] === null || netPrice[0] === '0.00' || netPrice[0] === '') 
-        expect(noOfDisplayedRows).toEqual(noOfExpectedRows);
-        else 
-        expect(noOfDisplayedRows).toEqual(noOfExpectedRows-1);
+
+        if (netPrice[0] === null || netPrice[0] === '0.00' || netPrice[0] === '')
+            await expect(noOfDisplayedRows).toEqual(noOfExpectedRows);
+        else
+            await expect(noOfDisplayedRows).toEqual(noOfExpectedRows - 1);
     })
 
     it('Test 10 - ensure that show items link is correct after missing labor is entered for one of the items', async () => {
         const noOfDisplayedRows = await pricedItemsPage.getNumberOfDisplayedRowsInDataTable();
-        if (noOfDisplayedRows === 21) expect(warningsPage.showItemsLink.getText()).toEqual('Show these items');
-        else expect(warningsPage.showItemsLink.getText()).toEqual('Show all items');
-        pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.Labor, '0.250');
+        if (noOfDisplayedRows === 21) await expect(warningsPage.showItemsLink.getText()).toEqual('Show these items');
+        else await expect(warningsPage.showItemsLink.getText()).toEqual('Show all items');
+        await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.Labor, '0.250');
     })
 
     it('Test 11 - ensure that labor warning message is not displayed when labor is entered for all the items with missing labor', async () => {

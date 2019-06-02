@@ -127,6 +127,7 @@ describe('Ungrouped Priced Items - Export Tests', () => {
     })
 
     it('Test 1 - ensure that correct number of rows are displayed in exported file', () => {
+        browser.sleep(5000);
         expect(worksheet.rowCount).toEqual(4);
     })
 
