@@ -263,19 +263,37 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
       e.component.cancelEditData();
     }
     else if (e.editorOptions) {
-      e.editorOptions.onFocusIn = (args) => {
-        const input = args.element.querySelector('.dx-texteditor-input')
+      e.editorOptions.onKeyDown = ({event}) => {
+        if(event.key === "ArrowDown" || event.key === "ArrowUp") {
+          event.stopPropagation();
+        }
+      },
+      e.editorOptions.onFocusIn = ({element}) => {
+        const input = element.querySelector('.dx-texteditor-input')
         if (input) input.select();
       }
     }
   }
 
   customizeExcelCell(options) {
-
-    if (options.gridCell.rowType === 'data' && options.gridCell.column.dataField === 'discountMultiplier' && options.gridCell.data.price === 0) {
-      options.value = undefined;
+    if(options.gridCell.rowType === 'data') {
+      switch(options.gridCell.column.dataField) {
+        case 'discountMultiplier':
+          if(options.gridCell.data.price === 0) { options.value = undefined; };
+          options.numberFormat = '0.000';
+          break;
+        case 'laborHours':
+        case 'totalLabor':
+          options.numberFormat = '0.000'
+          break;
+        case 'quantity':
+        case 'price':
+        case 'netPrice':
+        case 'totalPrice':
+          options.numberFormat = '0.00'
+          break;
+      }
     }
-
   }
 
   onToolbarPreparing(e) {
