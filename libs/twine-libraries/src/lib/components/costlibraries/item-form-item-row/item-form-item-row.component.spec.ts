@@ -8,7 +8,7 @@ import { TwineCommonModule } from "../../../common/twine-common.module";
 import { MatIconModule, MatIcon } from "@angular/material"
 import { DataEntryComponent } from "../../../common/DataEntryComponent";
 import { InputLabelComponent } from "../../../common/inputlabel/InputLabelComponent"
-import { TextInputComponent } from "../../../common/textinput/TextInputComponent";
+import { TextInputLogic, TextInputLogicMode } from "../../../common/textinput/TextInputLogic";
 import { TextInputErrorComponent } from "../../../common/textinput/TextInputErrorComponent"
 import { ErrorMessagesComponent } from "../../../common/errormessages/ErrorMessagesComponent"
 import { ComboBoxComponent } from "../../../common/combobox/ComboBoxComponent";
@@ -26,6 +26,8 @@ import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype"
 import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 import { DxAutocompleteComponent } from "devextreme-angular";
+import { DataEntryMode } from "../../../common/DataEntryLogic";
+import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costtype-row/costtype-templates';
 
 // TODO: Fix it
 xdescribe(ItemFormItemRowComponent.name, () => {
@@ -62,12 +64,13 @@ xdescribe(ItemFormItemRowComponent.name, () => {
     component = fixture.componentInstance;
 
     const item = new Item();
+    const mockCostTypes = CostTypeTemplates.getMockCostTypes();
 
     // https://angular.io/guide/testing#component-with-inputs-and-outputs
     
     // set up inputs and outputs
     const fieldChanged = new EventEmitter<object>();
-    const systemCostTypes: CostType[] = [];
+    const systemCostTypes = mockCostTypes;//: CostType[] = [];
     const itemColumnInfos = undefined; // yes, undefined
     const costItemAdded = new EventEmitter<CostType>();
     const costItemRemoved = new EventEmitter<CostType>();
@@ -79,6 +82,14 @@ xdescribe(ItemFormItemRowComponent.name, () => {
     const itemRow = new ItemRow(item, undefined, wbsTypes);
 
     item.description = descriptionText;
+    item.takeoffUnit = "each";
+    item.code = "abc123";
+    item.costs = {};
+
+    const cost = new CostItem();
+    cost.rate = 100;
+    cost.costType = systemCostTypes[0];
+    item.costs[systemCostTypes[0].code] = cost;
 
     component.itemRow = itemRow;
     // Ditto
@@ -113,24 +124,70 @@ xdescribe(ItemFormItemRowComponent.name, () => {
       });
   });
 
-  it("should retrieve same value from representative UI element that was loaded earlier", () => {
-      const nameof = <T>(name: keyof T) => name;   
-      
-      fixture.detectChanges();
+  it("should publish changes to parent", () => {
+    const helper = new TestHelper(fixture.debugElement);
+    const nameof = <T>(name: keyof T) => name;
+
+    component.fieldChanged.subscribe((fg: {itemRow: ItemRow, item: Item, values: Object }) => {
+        Object.keys(fg.values).forEach(key => {
+            const expected = fg.values[key];
+            const actual = fg.item[key];
+
+            expect(expected).toEqual(actual);
+        });
+    });
+
+    fixture.detectChanges();
     
-      const helper = new TestHelper(fixture.debugElement);
-
-      const id = ItemFormItemRowComponent.generateElementId(component.itemRow, nameof<Item>("description"));
-
-      const input = helper.getById<HTMLInputElement>(id);
-      expect(input).toBeDefined();
-
-      if (input) {
-        const text = input.attributes["ng-reflect-model"].value;
-
-        expect(text).toBe(descriptionText);
-      }
+    component.dataEntryLogics.forEach(logic => {
+        if (logic.dataEntryInfo.fieldName ==   nameof<Item>("description")) {
+            const id = ItemFormItemRowComponent.generateElementId(this.itemRow, nameof<Item>("description"));
+            logic.dataChanged(this.id, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, this.textInputLogic.value);
+        }
+    });
   });
 
-});
+    it("should retrieve same value from representative UI element that was loaded earlier", () => {
+        const helper = new TestHelper(fixture.debugElement);
 
+        component.dataEntryLogics.forEach(logic => {
+            const id = ItemFormItemRowComponent.generateElementId(component.itemRow, logic.dataEntryInfo.fieldName);
+
+            if (logic.dataEntryInfo.dataEntryMode === DataEntryMode.TextInput) {
+                const input = helper.getById<HTMLInputElement>(id);
+                expect(input).toBeDefined();
+
+                if (input) {
+                    const expected = component.itemRow.item[logic.dataEntryInfo.fieldName];                 
+                    //const actual = input.attributes["ng-reflect-model"].value;
+
+                    if (logic.textInputLogic.logicMode === TextInputLogicMode.Integer || logic.textInputLogic.logicMode === TextInputLogicMode.FloatingPoint) {
+                        const actual = logic.textInputLogic.floatingPointValue; 
+                        expect(expected).toBe(actual);
+                    } else if (logic.textInputLogic.logicMode === TextInputLogicMode.Text) {
+                        const actual = logic.textInputLogic.value; 
+                        expect(expected).toBe(actual);
+                    }
+                }
+            } else if (logic.dataEntryInfo.dataEntryMode === DataEntryMode.CheckboxComboBox) {
+                const input = helper.getById<HTMLElement>(id);
+                expect(input).toBeDefined();
+
+                if (input) {
+                    const costTypeIds: string[] = [];
+                    component.itemRow.costItems.forEach(costItem => {
+                        if ( ! costTypeIds.includes(costItem.costType.id))
+                            costTypeIds.push(costItem.costType.id);
+                    });                
+                    
+                    for (let index = 0; index < costTypeIds.length; ++index) {
+                        const actual = logic.checkBoxComboBoxSelectedIds[index]; 
+                        const expected = costTypeIds[index]; 
+                        expect(expected).toBe(actual);
+                    }
+                }
+            }
+        });
+
+    });
+})
