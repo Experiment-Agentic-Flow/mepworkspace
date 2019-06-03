@@ -12,7 +12,7 @@ export class CostLibrariesComponent implements OnInit {
   menuItems: DropdownItem[] = [];
   getElementText = LocalizationManager.getElementText;
 
-  constructor(private router: Router, ) {}
+  constructor(private router: Router) {}
 
   ngOnInit() {
     let item = new DropdownItem(this.getElementText('CostLibrariesComponent_ImportExistingCostLibrary'));
