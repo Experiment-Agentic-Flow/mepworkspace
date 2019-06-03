@@ -1,6 +1,6 @@
 import { SummaryAction, SummaryActionTypes } from './summary.actions';
 import { PricedItem } from '../models/priced-item.model';
-import { TakeoffSummary, SummaryModel } from '../models/takeoff-summary.model';
+import { TakeoffSummary } from '../models/takeoff-summary.model';
 
 export const SUMMARY_FEATURE_KEY = 'summary';
 
@@ -20,7 +20,8 @@ interface Update {
 }
 
 export interface SummaryState {
-  summary: SummaryModel;
+  summary: TakeoffSummary;
+  selectedPricedItemIds: string[];
   summaryLoaded: boolean;
   error?: any;
 }
@@ -31,7 +32,8 @@ export interface SummaryPartialState {
 
 export const initialState: SummaryState = {
   summary: null,
-  summaryLoaded: false
+  summaryLoaded: false,
+  selectedPricedItemIds: []
 };
 
 export function summaryReducer(state: SummaryState = initialState, action: SummaryAction): SummaryState {
@@ -39,9 +41,8 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
     case SummaryActionTypes.SummaryLoaded: {
       state = {
         ...state,
-        summary: {
-          ...action.summary, ...{ selectedPricedItemIds: [] }
-        },
+        summary: action.summary,
+        selectedPricedItemIds: [],
         summaryLoaded: true
       };
       break;
@@ -51,7 +52,7 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
 
       const items = state.summary.pricedItems.filter(item => {
         // Rolled up items have concatenated priced item id's, flattening before evaluating.
-        return state.summary.selectedPricedItemIds.reduce((a, b) => a.concat(b.split(',')), []).indexOf(item.id) >= 0 && item.price > 0
+        return state.selectedPricedItemIds.reduce((a, b) => a.concat(b.split(',')), []).indexOf(item.id) >= 0 && item.price > 0
       });
 
       const update = getDiscountMultiplierUpdate(items, action.payload.discountMultiplier);
@@ -59,8 +60,9 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
       state = {
         ...state,
         summary: {
-          ...state.summary, pricedItems: setProperties(state.summary.pricedItems, update), selectedPricedItemIds: []
-        }
+          ...state.summary, pricedItems: setProperties(state.summary.pricedItems, update)
+        },
+        selectedPricedItemIds: []
       }
       break;
     }
@@ -147,7 +149,7 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
 
       state = {
         ...state,
-        summary: { ...state.summary, selectedPricedItemIds: action.payload.ids }
+        selectedPricedItemIds: action.payload.ids
       }
 
       break;

@@ -98,9 +98,13 @@ export class JsonPatch{
   // TODO: More ops when needed
 
   private checkPath(path: string): string {
+    // allow dotted paths, convert to dots to slash 
+    path = path.replace(/\./g, "/");
+    
     if (!path.startsWith("/")){
       path = "/" + path;
     }
+    
     return path;
   }
 }

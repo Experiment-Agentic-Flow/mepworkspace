@@ -8,7 +8,7 @@ import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { formatNumber } from "@angular/common";
 import { calculateProjectTotal } from "../../utils/calculations-helper.util";
 
-describe('Priced Items - Apply discount multiplier calculation Tests', () => {
+describe('Ungrouped Priced Items - Apply discount multiplier calculation Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const estimatesPage = new EstimatesPage();
     const takeoffPage = new TakeoffPage();
@@ -193,7 +193,7 @@ describe('Priced Items - Apply discount multiplier calculation Tests', () => {
             dataArray[4].itemName,
             dataArray[4].sizeId,
             dataArray[4].manufacturerName,
-            rolledUpQuantityForRow4.toString() + ' ',
+            formatNumber(rolledUpQuantityForRow4, '' + localisation, '1.2-2')+' ',
             formatNumber(dataArray[4].unitPrice, '' + localisation, '1.2-2'),
             '',
             formatNumber(dataArray[4].netPrice, '' + localisation, '1.2-2'),
