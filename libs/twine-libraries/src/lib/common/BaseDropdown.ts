@@ -62,7 +62,7 @@ export class BaseDropdown {
     // Optional
     @Input() id: string;
     @Input() disabled: boolean;
-    @Input() itemTextAlign = "center";
+    @Input() itemTextAlign: string;
     @Input() itemFontSize: number;
     @Input() alignMenuRight = true;
     // Width of dropdown; use 100% to match width of the box
@@ -70,6 +70,7 @@ export class BaseDropdown {
     // Size
     @Input() width: string;
     @Input() height = "2.5em";
+    //If padding not required use
 
     // Items of default type
     @Input() items: BsBaseItem[];
@@ -91,9 +92,14 @@ export class BaseDropdown {
         this._iconClass = value;
     }
 
-    itemClicked(item: BsBaseItem) {}
+    itemClicked(item: BsBaseItem) { }
 
     onKeyUp(event: KeyboardEvent, item: BsBaseItem) {
+        if (item.disabled && event.keyCode === Key.Tab) {
+            document.getElementById("bsdropdown-noroute-item-" + item.text).tabIndex = -1;
+            event.preventDefault();
+            event.stopPropagation()
+        }
         if (event.keyCode === Key.Space) {
             this.itemClicked(item);
             // TODO: This is for pressing Esc again on button after closing menu, to focus out

@@ -40,7 +40,7 @@
       {{ costtype.lastModified | date: 'MMMM d y h:mm a' }}
     </div>
     <div class="col-auto" style="float: right; cursor: pointer;">
-      <more-menu id="cost-type-more-menu" [items]="moreMenuItemsToDisplay" (onItem)="moreClicked($event)"></more-menu>
+      <more-menu id="cost-type-more-menu" [items]="moreMenuItemsToDisplay" (onItem)="moreClicked($event)" itemTextAlign="center"></more-menu>
     </div>
   </div>
 </div>

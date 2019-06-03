@@ -12,7 +12,12 @@
             "Start from Scratch"
         ],
         "moreMenu": [
+            "Enable Library Sharing",
             "Delete"
         ]
+    },
+    "cssAttributeValue": {
+        "importExistingCLOptionColor": "rgba(211, 211, 211, 1)",
+        "importExistingCLOptionCursor": "not-allowed"
     }
 }

@@ -112,6 +112,7 @@ export class CosttypeRowComponent implements OnInit {
   }
 
   applyChanges(textLogic: TextInputLogic, costFieldName: string) {
+    debugger;
     if (this.isNewRow) {
       return;
     }
