@@ -30,6 +30,17 @@ img {
     display: block
 }
 
+/* START - Development testing classes */
+.dev-show-border-boxes .row {
+  border: lime 1px solid;
+}
+
+.dev-show-border-boxes .col, 
+.dev-show-border-boxes [class*="col-"] {
+  border: magenta 1px solid;
+}
+/* END - Development testing classes */
+
 /* START - Pure CSS Icon Button */
 .twine-icon-button {
   font-size: 2em;
@@ -46,7 +57,6 @@ img {
 /* END - Pure CSS Icon Button */
 
 /* START - common drop shadows */
-
 .drop-shadow-left {
   box-shadow: -5px 0px 5px -3px rgba(54,53,69,0.25);
   -webkit-box-shadow: -5px 0px 5px -3px rgba(54,53,69,0.25);
@@ -58,7 +68,6 @@ img {
   -webkit-box-shadow: 5px 0px 5px -3px rgba(54,53,69,0.25);
   -moz-box-shadow: 5px 0px 5px -3px rgba(54,53,69,0.25);
 }
-
 /* END - common drop shadows */
 
 .centerVertical {
