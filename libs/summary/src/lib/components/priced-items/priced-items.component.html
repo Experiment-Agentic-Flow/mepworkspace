@@ -4,6 +4,9 @@
     (showAllItemsClicked)="clearFilter()">
   </mep-missing-information-warning-box>
 
+  <mep-grouping [selectedColumns]="selectedColumns" [availableColumns]="['one', 'two', 'three']"></mep-grouping>
+  <button (click)="selectedColumns = ['one', 'three']"></button>
+
   <dx-data-grid id="priced-items-grid" #pricedItemsGrid
     [dataSource]="dataSource$ | async" showRowLines="true" [showBorders]="true"
     (onExporting)="onExporting($event)"
