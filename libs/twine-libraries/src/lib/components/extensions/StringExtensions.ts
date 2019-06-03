@@ -24,6 +24,7 @@ interface String {
     trimLeft(): string;
     trimRight(): string;
     removeDiacritics(): string;
+    toIdentifier(): string;    
 }
 
 interface StringConstructor {
@@ -193,6 +194,18 @@ String.prototype.trimRight = function () {
     return this.replace(/\s+$/, '');
 }
 
+String.prototype.toIdentifier = function () {
+    let identifier = this.trim().removeDiacritics();
+    if (identifier.length > 0) {
+        const firstChar = identifier.charAt(0);
+        if (firstChar >= "0" && firstChar <= "9")
+            identifier = "_" + identifier;
+
+        identifier = identifier.replace(/[^a-zA-Z0-9_]+/, '_');
+    }
+    
+    return identifier;
+}
 
 String.prototype.removeDiacritics = function() {
 

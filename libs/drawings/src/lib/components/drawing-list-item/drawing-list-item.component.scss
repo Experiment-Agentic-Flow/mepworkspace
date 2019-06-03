@@ -1,5 +1,8 @@
 @import '../../../../../../apps/hcui/src/styles/colors.scss';
 
+.row-holder{
+    background-color: white;
+}
 
 ::ng-deep .dx-list-item {
     display: flex;
@@ -114,6 +117,8 @@ i.thumbnail-expand{
 
 .drawing-values{
     padding: 0;
+    overflow: visible;
+    text-overflow: ellipsis;
 }
 
 .drawing-values .drawing-name ,
@@ -133,7 +138,7 @@ i.thumbnail-expand{
     display: flex;
     align-items: center;
     pointer-events: auto;
-    padding: 0 8px;
+    padding: 0 42px 0 8px;
     
     &:focus{
         outline: none !important;
@@ -145,4 +150,17 @@ i.thumbnail-expand{
     position: absolute;
     right: 16px;
     font-size: 24px;
+}
+
+.drawing-name-holder{
+    max-width: 100%;
+    width: 100%;
+    display: flex;
+    align-items: center;
+}
+
+.drawing-name-only{
+    max-width: 90%;
+    display: inline-block;
+    overflow:hidden;
 }
