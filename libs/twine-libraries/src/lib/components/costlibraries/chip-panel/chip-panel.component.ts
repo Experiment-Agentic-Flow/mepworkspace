@@ -1,10 +1,11 @@
 // TODO: Move to common if shared w/ others
-import { Component, Input, Output, EventEmitter, SimpleChanges } from "@angular/core";
+import { Component, Input, Output, EventEmitter, SimpleChanges, ViewChild } from "@angular/core";
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { Key } from "wijmo/wijmo";
 import { ChipItem, BaseChipConfig, ChipSelectionLogic, ChipSelection } from "../chip/ChipComponent";
 import { TextInputLogic } from "../../../common/textinput/TextInputLogic";
 import { NameSearchProvider, SuggestionSelection, SearchProvider } from "../../../common/autoComplete/SearchProviders";
+import { ExpandoRowComponent } from "../../../common/expando-row/expando-row.component";
 
 // NOTE: ChipPanelComponent wasnt made generic (TName) for searchProvider because TestBed.createComponent can't create generic component!
 // Seems like we should find some way to do this or an alternate solution.
@@ -23,6 +24,9 @@ import { NameSearchProvider, SuggestionSelection, SearchProvider } from "../../.
     ]
 })
 export class ChipPanelComponent {
+
+    @ViewChild(ExpandoRowComponent) expando: ExpandoRowComponent;
+
     // TODO: Clean up unneedded stuff in future
     @Input() id: string;
     @Input() config: BaseChipConfig;
@@ -99,6 +103,7 @@ export class ChipPanelComponent {
         if (this.searchLogic)
             this.searchLogic.setInitialValue("");
         this.adding = true;
+        this.expando.isExpanded = true;
         this.onAdding.emit(true);
     }
 
