@@ -16,6 +16,7 @@ import { SnackbarEntryMessageType, SnackbarEntryActionType } from "../../../comm
 import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
 import { RowHelper } from '../../../utils/row-helper/row-helper';
 import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
+import { ItemDto } from 'apps/twineui/src/app/dto/item';
 
 @Component({
     selector: "items-container",
@@ -228,6 +229,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         let index = this.itemRows.indexOf(itemRow);
 
         this.itemRows.remove(itemRow);
+        this._library.items.remove(itemRow.item);
 
         // CdkVirtualForOf does not seem to listen to changes in the contents of the list...
 
@@ -250,7 +252,9 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             }
         }
 
-        this.showSnackbar("ItemsContainerComponent_ItemDeleted", [itemRow.item.code], SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: itemRow.item });
+        // Show snackbar for existing items only
+        if (!itemRow.item.isNewRow)
+            this.showSnackbar("ItemsContainerComponent_ItemDeleted", [itemRow.item.code], SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: itemRow.item });
     }
 
     public itemDeleted(deletion: {itemRow: ItemRow, item: Item | CostItem}) {
@@ -272,6 +276,62 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         if (addition.item instanceof Item) {
             // we don't handle this here, actually.  The item gets created on fieldChange of the uniqe key (item code)       
         }
+    }
+
+    public itemDuplicated(deletion: {itemRow: ItemRow, item: Item | CostItem}) {
+        if (deletion.item instanceof CostItem) {
+            console.log("TODO: Duplicate cost item?")
+        }
+
+        if (deletion.item instanceof Item) {
+            this.duplicateItemRow(deletion.itemRow);
+        }
+    }
+
+    private duplicateItemRow(itemIdOrRow: string | ItemRow){
+        let itemRow: ItemRow;
+        
+        if (itemIdOrRow instanceof ItemRow)
+            itemRow = itemIdOrRow;
+        else
+            itemRow = this.itemRows.firstOrDefault(ir => ir.id === itemIdOrRow);     
+
+        if (itemRow) {
+            if (!this.library.isSampleLib){
+                // Ask API to duplicate it to avoid duplicating biz logic on client side (esp. for API customers in future)
+                this.itemService.duplicate<ItemDto>(itemRow.id).subscribe(
+                    data => this.onItemRowDuplicated(data, itemRow),
+                    error => {
+                        console.log("TODO: Handle error", error);
+                        this.clearPendingDuplicate(itemRow);
+                    }
+                );
+            } else {
+                const clone = new ItemDto();
+                clone.id = itemRow.id + " clone";
+                this.onItemRowDuplicated(clone, itemRow);
+            }
+        }
+    }
+
+    private onItemRowDuplicated(dto: ItemDto, sourceRow: ItemRow){
+        this.clearPendingDuplicate(sourceRow);
+
+        let clone = new Item();
+        Object.assign(clone, sourceRow.item);
+        clone.id = dto.id;
+        clone.code = undefined;
+
+        // Add it to lib
+        this._library.items.push(clone);
+        this.addItemRow(clone);
+
+        this.showSnackbar("ItemsContainerComponent_ItemDuplicated", [], SnackbarEntryActionType.None, undefined);
+    }
+
+    private clearPendingDuplicate(itemRow: ItemRow){
+        itemRow.item.pendingDuplicate = false;
+        // TODO: Notify its More
     }
 
     public fieldChanged(change: {itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object}) {
@@ -320,8 +380,31 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
     private onSnackbarUndo(data: any) {
         if (data.action == MoreKeys.Delete){
-            console.log("TODO: Restore item", data.item)
+            // Restore soft-deleted
+            if (!this._library.isSampleLib){
+                this.itemService.restore(data.item.id).subscribe(
+                    () => this.onItemRestored(data.item),
+                    // TODO: Call showSnackbarError?
+                    error => console.log("Error restoring item " + data.item.id, error)
+                );
+            } else {
+                this.onItemRestored(data.item);
+            }
         }
+    }
+
+    private onItemRestored(item: Item){
+        item.pendingDelete = false;
+        this._library.items.push(item);
+
+        const itemRow = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
+
+        // CdkVirtualForOf does not seem to listen to changes in the contents of the list...
+        //this.itemRows.push(itemRow);
+
+        // ...so for the moment we are just replacing the whole list.  not ideal.
+        const copiedList = this.itemRows.concat([itemRow]);
+        this.itemRows = copiedList;
     }
 }
 
