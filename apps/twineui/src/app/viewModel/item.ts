@@ -1,5 +1,6 @@
 import { CostVM } from "./cost";
 import { WbsVM } from "./wbs";
+import { ItemDto } from 'apps/twineui/src/app/dto/item';
 
 export class ItemVM {
     id: string;
@@ -27,4 +28,6 @@ export class ItemVM {
 
     pendingDelete = false;
     pendingDuplicate = false;
+    // Easy access for others (w/o back-and-forth constructions)
+    dto: ItemDto;
 }

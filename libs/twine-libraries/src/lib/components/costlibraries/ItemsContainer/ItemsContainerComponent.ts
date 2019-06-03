@@ -297,9 +297,13 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             itemRow = this.itemRows.firstOrDefault(ir => ir.id === itemIdOrRow);     
 
         if (itemRow) {
+            const clone = new ItemDto();
+            Object.assign(clone, itemRow.item.dto);
+            clone.id = undefined;
+            clone.code = undefined;
+
             if (!this.library.isSampleLib){
-                // Ask API to duplicate it to avoid duplicating biz logic on client side (esp. for API customers in future)
-                this.itemService.duplicate<ItemDto>(itemRow.id).subscribe(
+                this.itemService.add(clone).subscribe(
                     data => this.onItemRowDuplicated(data, itemRow),
                     error => {
                         console.log("TODO: Handle error", error);
@@ -331,8 +335,10 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
     private clearPendingDuplicate(itemRow: ItemRow){
         itemRow.item.pendingDuplicate = false;
-        // TODO: Notify its More
+        this.duplicated = true;
     }
+
+    duplicated = false;
 
     public fieldChanged(change: {itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object}) {
         const nameof = <T>(name: keyof T) => name;   

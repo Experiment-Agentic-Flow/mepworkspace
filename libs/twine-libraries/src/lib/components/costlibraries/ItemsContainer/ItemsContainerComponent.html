@@ -6,6 +6,7 @@
         </ng-container>
     </div>
     <div id="item-form" class="item-list" [style.height]="selected.itemRow ? itemFormHeight : '0px'">
+        <!-- TODO: Hide More -->
         <item-row-container 
                 [library]="library"
                 [selected]="selected"
@@ -30,7 +31,8 @@
                     (fieldChanged)="fieldChanged($event)"
                     (itemAdded)="itemAdded($event)"
                     (itemDeleted)="itemDeleted($event)"
-                    (itemDuplicated)="itemDuplicated($event)"></item-row-container>
+                    (itemDuplicated)="itemDuplicated($event)"
+                    [duplicated]="duplicated"></item-row-container>
             </ng-container>
             <!-- Padding for More -->
             <div style="height: 60px">&nbsp;</div>
