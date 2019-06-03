@@ -114,6 +114,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   mapItemDtoToVM(dto: ItemDto, vm: ItemVM) {
+    vm.dto = dto;
     vm.code = dto.code;
     vm.description = dto.description;
     vm.formulaId = dto.formulaId;

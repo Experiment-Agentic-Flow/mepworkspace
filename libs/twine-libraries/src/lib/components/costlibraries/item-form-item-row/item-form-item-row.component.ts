@@ -180,6 +180,9 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
                 this.itemService.update(this.item.id, patch).subscribe(data => {
                     const itemReturned = data;
                     this.item[fieldName] = newValue;
+                    if (fieldName == "code" && oldValue == ""){
+                        this.fieldChanged.emit({fieldName: fieldName, newValue: newValue, oldValue: oldValue});
+                    }
                 },
                 error => {
                     // TODO: show error state

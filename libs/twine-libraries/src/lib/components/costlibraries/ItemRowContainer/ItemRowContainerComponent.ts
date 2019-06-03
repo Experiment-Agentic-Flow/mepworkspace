@@ -14,6 +14,7 @@ import { LocalizationManager } from '../../../common/localization/LocalizationMa
 import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { RowHelper, RowHelperColors } from '../../../utils/row-helper/row-helper';
 import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
+import { DuplicateEstimateViewModel } from "@hcworkspace/persist";
 
 @Component({
     selector: "item-row-container",
@@ -223,14 +224,20 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
 
     moreClicked(key: string) {
         if (key == MoreKeys.Duplicate){
-            // TODO: Revisit
-            //this.item.pendingDuplicate = true;
-            //this.menuItems[0].disabled = this.menuItems[1].disabled = true;
+            this.item.pendingDuplicate = true;
+            this.menuItems[0].disabled = this.menuItems[1].disabled = true;
             this.itemDuplicated.emit({itemRow: this.itemRow, item: this.item});
         } else if (key == MoreKeys.Delete){
             this.item.pendingDelete = true;
             this.menuItems[0].disabled = this.menuItems[1].disabled = true;
             this.itemDeleted.emit({itemRow: this.itemRow, item: this.item});
+        }
+    }
+
+    @Input() set duplicated(value: boolean){
+        if (this.item){
+            if (value)
+                this.menuItems[0].disabled = this.menuItems[1].disabled = false;
         }
     }
 
@@ -289,7 +296,12 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
 
     itemFieldChanged(itemRow: ItemRow, values: object) {
         //this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, fieldName: fieldName});
-        this.saveChange2(itemRow.item, values);
+        //this.saveChange2(itemRow.item, values);
+        
+        if (values["fieldName"] == "code" && values["oldValue"] == "" && values["newValue"] != ""){
+            this.menuItems[0].disabled = false;
+            // TODO: Disable inputs if pending delete/duplicate?
+        }
     }
 
     wbsItemAssigned(itemRow: ItemRow, wbsItem: WbsItem) {
