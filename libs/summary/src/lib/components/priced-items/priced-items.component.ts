@@ -12,6 +12,7 @@ import { LocaleService } from "@hcworkspace/share";
 import { RolledUpItemViewModel } from "./rolledup-item.view-model";
 import { DxDataGridComponent } from "devextreme-angular";
 import { AuthFacade } from "@hcworkspace/persist";
+import { AuthorizationService } from "../../application-services/authorization.service";
 
 interface GroupRowInfo {
   key: string[],
@@ -63,13 +64,13 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
 
   constructor(
     private summaryFacade: SummaryFacade,
-    private authFacade: AuthFacade,
+    private authorizationService: AuthorizationService,
     private localeService: LocaleService,
     private itemOrderService: PricedItemsOrderService) {
   }
 
   ngOnInit() {
-    this.authFacade.userId$.pipe(
+    this.authorizationService.userId$.pipe(
       map(userId => `priced-items-grid-user-state-${userId}`)
     ).subscribe(this.gridStateKey$);
 
