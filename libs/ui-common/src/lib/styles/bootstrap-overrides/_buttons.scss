@@ -123,3 +123,19 @@
   border-radius: 0;
   text-decoration: underline;
 }
+
+//Dashed button
+.btn-dashed {
+  border: 1px dashed $col_blue_light;
+  border-radius: 5px;
+  color: $col_blue_light;
+
+  &:focus {
+    box-shadow: none;
+  }
+
+  &:hover:enabled{
+    border-color: $col_trimble_blue;
+    color: $col_trimble_blue;
+  }
+}
