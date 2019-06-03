@@ -5,6 +5,12 @@
     pointer-events: none;
 }
 
+#shadowClipBox {    
+    height: 100%;  
+    overflow-y: visible;
+    overflow-x: hidden;  
+}
+
 #panel {
     height: 100%;
     background-color: transparent;    
@@ -12,8 +18,7 @@
     transition: width 200ms ease-out;  
 }
 
-#panel.side-panel-show {
-    box-shadow: 0 1px 1px 0 rgba(54,53,69,0.26), 0 1px 1px 0 rgba(54,53,69,0.16);
+#panel.side-panel-show {    
     transition: width 250ms ease-in;
 }
 
@@ -23,12 +28,4 @@
     background: #FFF;
     padding: 1.5em;
     pointer-events: all;
-}
-
-.side-panel-close-icon {
-    font-size: 36px;
-    height: 36px;
-    width: 36px;
-    color: #005F9E;
-    cursor: pointer;
 }
