@@ -11,7 +11,6 @@ import { PricedItemsOrderService, ItemTypeOrder } from "../../services/priced-it
 import { LocaleService } from "@hcworkspace/share";
 import { RolledUpItemViewModel } from "./rolledup-item.view-model";
 import { DxDataGridComponent } from "devextreme-angular";
-import { AuthFacade } from "@hcworkspace/persist";
 import { AuthorizationService } from "../../application-services/authorization.service";
 
 interface GroupRowInfo {
