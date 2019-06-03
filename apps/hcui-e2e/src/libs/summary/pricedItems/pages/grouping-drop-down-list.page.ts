@@ -14,7 +14,6 @@ export class GroupingDropDownList {
     }
 
     async ungroupByColumn(column: PricedItemsGridColumns) {
-        //await browser.executeScript('window.scrollTo(0,0);');
         await this.displayGroupPickerDropDownList();
         await browser.element(by.css('[data-test="group-item:' + column + '"]')).click();
         await this.closeGroupPickerDropDownList();
