@@ -8,8 +8,8 @@ import { CloseoutFacade } from '@hcworkspace/persist';
 })
 export class BreakremoveComponent implements OnInit {
   @Input() showSystem: boolean;
-  @Output() cancelSwitch: EventEmitter<any> = new EventEmitter();
-  @Output() switchBreakdownType: EventEmitter<boolean> = new EventEmitter();
+  @Output() cancelRemove: EventEmitter<any> = new EventEmitter();
+  @Output() removeBreakdownType: EventEmitter<boolean> = new EventEmitter();
   buttonText = 'Remove Breakdown'
   constructor(private closeoutFacade: CloseoutFacade) { }
 
@@ -17,11 +17,11 @@ export class BreakremoveComponent implements OnInit {
     //this.buttonText = this.showSystem ? 'Remove System Breakdown' : 'Remove Drawing Breakdown';
   }
   onCancel(e) {
-    this.cancelSwitch.emit();
+    this.cancelRemove.emit();
   }
 
   onRemoveBreakdown(e) {
     this.closeoutFacade.BreakdownDefineDDLShow(false);
-    this.switchBreakdownType.emit(this.showSystem);
+    this.removeBreakdownType.emit(this.showSystem);
   }
 }

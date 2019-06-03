@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter, OnChanges } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, OnChanges, OnDestroy } from '@angular/core';
 import { CanvasCommand, TOOL_TYPE, TOOL_CATEGORY } from '@hcworkspace/persist';
 import { HotkeysService, Hotkey } from 'angular2-hotkeys';
 
@@ -7,7 +7,7 @@ import { HotkeysService, Hotkey } from 'angular2-hotkeys';
   templateUrl: './toolbar.component.html',
   styleUrls: ['./toolbar.component.css']
 })
-export class ToolbarComponent implements OnInit, OnChanges {
+export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
   @Input() tools: Array<CanvasCommand>;
   @Input() filter: TOOL_CATEGORY = null;
   @Input() keybindings: any;
@@ -83,6 +83,34 @@ export class ToolbarComponent implements OnInit, OnChanges {
           )
         );
       }
+    }
+  }
+
+  unbindKeys(tools: Array<CanvasCommand>, keybindings) {
+    for (const tool of tools) {
+      if (tool.hotkey) {
+        const binding = keybindings[tool.hotkey];
+        this.hotkeysService.remove(
+          new Hotkey(
+            binding,
+            (event: KeyboardEvent, combo: string): ExtendedKeyboardEvent => {
+              console.log('Combo: ' + combo + ',' + tool.name); // 'Combo: meta+shift+g' or 'Combo: alt+shift+s'
+              const e: ExtendedKeyboardEvent = event;
+              e.returnValue = false; // Prevent bubbling
+              this.activateTool(tool, null);
+              return e;
+            },
+            undefined,
+            tool.name
+          )
+        );
+      }
+    }
+  }
+
+  ngOnDestroy(){
+    if (this.keybindings) {
+      this.unbindKeys(this.tools, this.keybindings);
     }
   }
 

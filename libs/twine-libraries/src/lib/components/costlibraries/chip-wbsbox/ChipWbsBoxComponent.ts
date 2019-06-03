@@ -41,6 +41,8 @@ export class ChipWbsBoxComponent {
     @Input() includeMagicLabel: boolean;
     @Input() label: string;
     @Input() itemsSource: any[];
+    // Remember Ids selected in step 1
+    @Input() selectedWbsIds: string[];
     @Input() cssMarginBottom: string;
     @Input() cssMarginBtm: string;
     @Input() cssMarginBtmForError: string;
@@ -54,6 +56,8 @@ export class ChipWbsBoxComponent {
     @Output() onEditingCompletedEvent = new EventEmitter();
     @Input() restoreFocusOnError: boolean = true;
     @Input() escapeKeyReverts: boolean = false;
+
+    @Output() selectedWbs = new EventEmitter();
 
     constructor(
         private changeDetectionRef: ChangeDetectorRef
@@ -85,7 +89,16 @@ export class ChipWbsBoxComponent {
     }
 
     private addChips() {
-        this.itemsSource.sort((a, b) => Object.throwIfUndefined(a.name).localeCompare(Object.throwIfUndefined(b.name))).forEach(i => { this.addChip(i, true) });
+        this.itemsSource.sort((a, b) => Object.throwIfUndefined(a.name).localeCompare(Object.throwIfUndefined(b.name))).forEach(i => { 
+            this.addChip(i, true);
+
+            // Apply selection (esp. after coming back from step 2)
+            if (this.selectedWbsIds.length > 0){
+                let id = this.selectedWbsIds.firstOrDefault(wid => wid == i.id);
+                if (id)
+                    this.chipSelector.chipClicked(id, false, this.items);
+            }
+        });
     }
 
     saveChip(chipId: string) {
@@ -120,9 +133,10 @@ export class ChipWbsBoxComponent {
         }
     }
 
-    chipClicked(arg: [string, MouseEvent]) {
-      //  Just use default impl.
+    chipClicked(arg: [string, MouseEvent], chipItem: ChipItem) {
+        //  Just use default impl.
         this.chipSelector.chipClicked(arg[0], arg[1].shiftKey, this.items);
+        this.selectedWbs.emit(chipItem);
     }
 
     // public for unit test, which will call updateMultiRow separately
