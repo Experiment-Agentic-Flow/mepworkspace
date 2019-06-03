@@ -7,7 +7,7 @@ import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { GroupingDropDownList } from "../../pages/grouping-drop-down-list.page";
 
-describe('Priced Items - Grouping extension Tests', () => {
+describe('Grouped Priced Items - Grouping extension Tests', () => {
     const estimateName = generateUniqueName('PricedItemsGroupingExtensionTests');
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();

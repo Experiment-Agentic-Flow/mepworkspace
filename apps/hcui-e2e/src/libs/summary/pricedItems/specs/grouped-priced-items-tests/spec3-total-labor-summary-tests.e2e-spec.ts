@@ -8,7 +8,7 @@ import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { GroupingDropDownList } from "../../pages/grouping-drop-down-list.page";
 import { formatNumber } from "@angular/common";
 
-describe('Priced Items - Total labor summary Tests', () => {
+describe('Grouped Priced Items - Total labor summary Tests', () => {
     const estimateName = generateUniqueName('PricedItemsTotalLaborSummaryTests');
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
