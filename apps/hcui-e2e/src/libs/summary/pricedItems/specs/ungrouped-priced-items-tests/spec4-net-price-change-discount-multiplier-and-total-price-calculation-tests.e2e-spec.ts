@@ -7,7 +7,7 @@ import { SeedDataUtils } from "../../utils/seed-data.util";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { formatNumber } from "@angular/common";
 
-describe('Priced Items - Changing Net Price Tests', () => {
+describe('Ungrouped Priced Items - Changing Net Price Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
@@ -157,52 +157,45 @@ describe('Priced Items - Changing Net Price Tests', () => {
         deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that discount multiplier is calculated correctly when net price is changed', () => {
-        pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, '99.99');
-        const expectedDiscountMultiplier = formatNumber(99.99 / dataArray[2].unitPrice, '' + localisation, '1.3-3');
-        pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.DiscountMultiplier).then((displayedDiscountMultiplier) => {
-            expect(displayedDiscountMultiplier).toEqual(expectedDiscountMultiplier);
-        })
+    it('Test 1 - ensure that discount multiplier is calculated correctly when net price is changed', async () => {
+        await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, '99.99');
+        const displayedDiscountMultiplier = await pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.DiscountMultiplier);
+        expect(displayedDiscountMultiplier).toEqual(formatNumber(99.99 / dataArray[2].unitPrice, '' + localisation, '1.3-3'));
     })
 
-    it('Test 2 - ensure that total price is correct after net price is changed - rolledUpQuantity test', () => {
+    it('Test 2 - ensure that total price is correct after net price is changed - rolledUpQuantity test', async () => {
         const rolledUpQuantity = dataArray[2].quantity + dataArray[3].quantity;
         const expectedTotalPrice = formatNumber(99.99 * rolledUpQuantity, '' + localisation, '1.2-2');
-        pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.TotalPrice).then((displayedTotalPrice) => {
-            expect(displayedTotalPrice).toEqual(expectedTotalPrice)
-        })
+        const displayedTotalPrice = await pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.TotalPrice);
+        expect(displayedTotalPrice).toEqual(expectedTotalPrice)
     })
 
-    it('Test 3 - ensure that discount multiplier is rounded up to nearest value when net price is changed', () => {
-        pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.NetPrice, '16000.00');
+    it('Test 3 - ensure that discount multiplier is rounded up to nearest value when net price is changed', async () => {
+        await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.NetPrice, '16000.00');
         const expectedDiscountMultiplier = formatNumber(16000.00 / dataArray[4].unitPrice, '' + localisation, '1.3-3');
-        pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.DiscountMultiplier).then((displayedDiscountMultiplier) => {
-            expect(displayedDiscountMultiplier).toEqual(expectedDiscountMultiplier);
-        })
+        const displayedDiscountMultiplier = await pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.DiscountMultiplier);
+        expect(displayedDiscountMultiplier).toEqual(expectedDiscountMultiplier);
     })
 
-    it('Test 4 - ensure that discount multiplier is 0 when net price is 0', () => {
-        pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, '0');
-        pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.DiscountMultiplier).then((displayedDiscountMultiplier) => {
-            expect(displayedDiscountMultiplier).toEqual('0.000');
-        })
+    it('Test 4 - ensure that discount multiplier is 0 when net price is 0', async () => {
+        await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, '0');
+        const displayedDiscountMultiplier = await pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.DiscountMultiplier);
+        expect(displayedDiscountMultiplier).toEqual('0.000');
     })
 
-    it('Test 5 - ensure that total Price is 0 when net price is 0', () => {
+    it('Test 5 - ensure that total Price is 0 when net price is 0', async () => {
         const rolledUpQuantity = dataArray[2].quantity + dataArray[3].quantity;
         const expectedTotalPrice = formatNumber(0.00 * rolledUpQuantity, '' + localisation, '1.2-2');
-        pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.TotalPrice).then((displayedTotalPrice) => {
-            expect(displayedTotalPrice).toEqual(expectedTotalPrice);
-        })
+        const displayedTotalPrice = await  pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.TotalPrice);
+        expect(displayedTotalPrice).toEqual(expectedTotalPrice);
     })
 
-    it('Test 6 - ensure that net price can be changed and total price is correct when discount multiplier is blank', () => {
-        pricedItemsPage.enterNewValueInGridCell(4, PricedItemsGridColumns.NetPrice, '99.99');
+    it('Test 6 - ensure that net price can be changed and total price is correct when discount multiplier is blank', async () => {
+        await pricedItemsPage.enterNewValueInGridCell(4, PricedItemsGridColumns.NetPrice, '99.99');
         const rolledUpQuantity = dataArray[6].quantity + dataArray[7].quantity;
         const expectedTotalPrice = formatNumber(99.99 * rolledUpQuantity, '' + localisation, '1.2-2');
-        pricedItemsPage.getRequiredCellValue(4, PricedItemsGridColumns.TotalPrice).then((displayedTotalPrice) => {
-            expect(displayedTotalPrice).toEqual(expectedTotalPrice);
-        })
+        const displayedTotalPrice = await  pricedItemsPage.getRequiredCellValue(4, PricedItemsGridColumns.TotalPrice);
+        expect(displayedTotalPrice).toEqual(expectedTotalPrice);
     })
 
 })

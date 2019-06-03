@@ -62,7 +62,7 @@ describe('primary project page', () => {
     });
 
     it('Create a new project through the creation wizards', () => {
-        primaryProjectPage.enterDynamicValueIntoProjectNameTextBox();
+        createNewProject.enterDynamicValueIntoProjectNameTextBox();
     });
 
     it('Clicking on the next button navigates to project creation page 2', () => {

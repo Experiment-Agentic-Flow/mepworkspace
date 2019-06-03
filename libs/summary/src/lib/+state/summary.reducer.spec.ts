@@ -1,6 +1,6 @@
 import { SummaryLoaded, UpdatePricedItemDiscountMultiplier, UpdatePricedItemNetPrice, UpdatePricedItemLaborHours, UpdateSelectedPricedItems, BulkUpdatePricedItemDiscountMultiplier } from './summary.actions';
 import { SummaryState, summaryReducer, initialState } from './summary.reducer';
-import { SummaryModel } from '../models/takeoff-summary.model';
+import { TakeoffSummary } from '../models/takeoff-summary.model';
 
 describe('Summary Reducer', () => {
 
@@ -10,7 +10,7 @@ describe('Summary Reducer', () => {
 
   describe('valid summary actions', () => {
     it('should set the summary when passed SummaryLoaded', () => {
-      const summary: SummaryModel = <any>{ selectedPricedItemIds: [] };
+      const summary: TakeoffSummary = <any>{  };
       const action = new SummaryLoaded(summary);
       const result: SummaryState = summaryReducer(initialState, action);
 
@@ -55,10 +55,10 @@ describe('Summary Reducer', () => {
             <any>{ id: 'id-1', netPrice: 10, discountMultiplier: 1.0, price: 10 },
             <any>{ id: 'id-2', netPrice: 10, discountMultiplier: 1.0, price: 10 },
             <any>{ id: 'id-3', netPrice: 10, discountMultiplier: 1.0, price: 10 }
-          ],
-          selectedPricedItemIds: selectedItemIds
+          ]
         },
-        summaryLoaded: true
+        summaryLoaded: true,
+        selectedPricedItemIds: selectedItemIds
       };
       summaryReducer(state, <any>{});
 
@@ -77,10 +77,10 @@ describe('Summary Reducer', () => {
           pricedItems: [
             <any>{ id: 'id-1', netPrice: 10, discountMultiplier: 1.0, price: 10 },
             <any>{ id: 'id-2', netPrice: 10, discountMultiplier: 1.0, price: 10 }
-          ],
-          selectedPricedItemIds: selectedItemIds
+          ]
         },
-        summaryLoaded: true
+        summaryLoaded: true,
+        selectedPricedItemIds: selectedItemIds
       };
       summaryReducer(state, <any>{});
 
@@ -99,10 +99,10 @@ describe('Summary Reducer', () => {
           pricedItems: [
             <any>{ id: 'id-1', netPrice: 10, discountMultiplier: 1.0, price: 10 },
             <any>{ id: 'id-2', netPrice: 10, discountMultiplier: 0.0, price: 0 }
-          ],
-          selectedPricedItemIds: selectedItemIds
+          ]
         },
-        summaryLoaded: true
+        summaryLoaded: true,
+        selectedPricedItemIds: selectedItemIds
       };
       summaryReducer(state, <any>{});
 
@@ -121,16 +121,16 @@ describe('Summary Reducer', () => {
             <any>{ id: 'id-1', netPrice: 10, discountMultiplier: 1.0, price: 10 },
             <any>{ id: 'id-2', netPrice: 10, discountMultiplier: 1.0, price: 10 },
             <any>{ id: 'id-3', netPrice: 10, discountMultiplier: 1.0, price: 10 }
-          ],
-          selectedPricedItemIds: selectedItemIds
+          ]
         },
+        selectedPricedItemIds: selectedItemIds,
         summaryLoaded: true
       };
       summaryReducer(state, <any>{});
 
       const action = new BulkUpdatePricedItemDiscountMultiplier({ discountMultiplier: 0.5 });
       const currentState = summaryReducer(state, action);
-      expect(currentState.summary.selectedPricedItemIds.length).toEqual(0);
+      expect(currentState.selectedPricedItemIds.length).toEqual(0);
     });
 
     it('should recalculate net price field when processing UpdatePricedItemDiscountMultiplier action ', () => {
@@ -219,10 +219,10 @@ describe('Summary Reducer', () => {
             <any>{ id: 'id-1', netPrice: 10, discountMultiplier: 1.0, price: 10 },
             <any>{ id: 'id-2', netPrice: 10, discountMultiplier: 1.0, price: 10 },
             <any>{ id: 'id-3', netPrice: 10, discountMultiplier: 1.0, price: 10 }
-          ],
-          selectedPricedItemIds: selectedItemIds
+          ]
         },
-        summaryLoaded: true
+        summaryLoaded: true,
+        selectedPricedItemIds: selectedItemIds
       };
       summaryReducer(state, <any>{});
 
@@ -244,15 +244,15 @@ describe('Summary Reducer', () => {
             <any>{ id: 'id-1', netPrice: 10, discountMultiplier: 1.0, price: 10 },
             <any>{ id: 'id-2', netPrice: 10, discountMultiplier: 1.0, price: 10 },
             <any>{ id: 'id-3', netPrice: 10, discountMultiplier: 1.0, price: 10 }
-          ],
-          selectedPricedItemIds: selectedItemIds
+          ]
         },
+        selectedPricedItemIds: selectedItemIds,
         summaryLoaded: true
       };
       summaryReducer(state, <any>{});
 
       const action = new BulkUpdatePricedItemDiscountMultiplier({ discountMultiplier: 0.5 });
-      const currentState=summaryReducer(state, action);
+      const currentState = summaryReducer(state, action);
       expect(currentState.summary.pricedItems).toEqual(<any>[
         jasmine.objectContaining({ id: 'id-1', netPriceManuallyChanged: false }),
         jasmine.objectContaining({ id: 'id-2' }),
@@ -336,14 +336,14 @@ describe('Summary Reducer', () => {
   it('should update the selected priced items when processing UpdatedSelectedPricedItems action', () => {
 
     const state: SummaryState = <any>{
-      summary: { selectedPricedItems: ['item-1', 'item-3'] },
+      selectedPricedItems: ['item-1', 'item-3'],
       summaryLoaded: true
 
     };
 
     const action = new UpdateSelectedPricedItems({ ids: ['item-2', 'item-4'] });
     const currentState = summaryReducer(state, action);
-    expect(currentState.summary.selectedPricedItemIds).toEqual(['item-2', 'item-4']);
+    expect(currentState.selectedPricedItemIds).toEqual(['item-2', 'item-4']);
   });
 
 
@@ -354,4 +354,5 @@ describe('Summary Reducer', () => {
     expect(result).toBe(<any>originalState);
   });
 
+  
 });

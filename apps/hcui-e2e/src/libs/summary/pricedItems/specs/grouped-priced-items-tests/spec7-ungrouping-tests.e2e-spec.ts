@@ -9,7 +9,7 @@ import { GroupingDropDownList } from "../../pages/grouping-drop-down-list.page";
 import { formatNumber } from "@angular/common";
 import { browser } from "protractor";
 
-describe('Priced Items - Ungrouping Tests', () => {
+describe('Grouped Priced Items - Ungrouping Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const estimateName = generateUniqueName('PricedItemsUngroupingTests');
