@@ -10,7 +10,7 @@ import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { GroupingDropDownList } from "../../pages/grouping-drop-down-list.page";
 import { formatNumber } from "@angular/common";
 
-describe('Priced Items - Labor total Tests', () => {
+describe('Ungrouped Priced Items - Labor total Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const estimateName = generateUniqueName('pricedItemsLaborTotalTests');
     const takeoffPage = new TakeoffPage();
@@ -123,8 +123,8 @@ describe('Priced Items - Labor total Tests', () => {
         expect(pricedItemsPage.getLaborTotal()).toEqual(expectedLaborTotal+' hrs');
     })
 
-    it('Test 3 - ensure that displayed labor total calculation is correct when labor value is changed for item with qty=0', () => {
-        pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, '78.000');
+    it('Test 3 - ensure that displayed labor total calculation is correct when labor value is changed for item with qty=0', async () => {
+        await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, '78.000');
         expect(calculateLaborTotalOnFooter()).toEqual(expectedLaborTotal);
     })
 
@@ -133,7 +133,7 @@ describe('Priced Items - Labor total Tests', () => {
     })
 
     it('Test 5 - ensure that displayed labor total calculation is correct when labor value is changed for row 2', async () => {
-        pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.Labor, '24.750');
+        await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.Labor, '24.750');
 
         newTotalLaborForRow2 = formatNumber(rolledUpQuantityForRow2 * 24.750, ''+localisation, '1.3-3');
 
@@ -149,8 +149,8 @@ describe('Priced Items - Labor total Tests', () => {
         expect(pricedItemsPage.getLaborTotal()).toEqual(expectedLaborTotal+' hrs');
     })
 
-    it('Test 7- ensure that labor total is correct when labor value is changed from 0 value', () => {
-        pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.Labor, '24.777');
+    it('Test 7- ensure that labor total is correct when labor value is changed from 0 value', async () => {
+        await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.Labor, '24.777');
 
         const newTotalLaborForRow3 = formatNumber(dataArray[3].quantity * 24.777, ''+localisation, '1.3-3');
 

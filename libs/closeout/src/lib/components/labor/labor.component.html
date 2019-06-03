@@ -36,7 +36,6 @@
           <div class="row">
             <div class="col-6">
               <h4>Breakdown Factoring</h4>
-              <!-- <small>Covers costs such as cold weather and excessive height.</small> -->
             </div>
             <div class="col-2">
               <h5>Factored Hours</h5>
@@ -44,21 +43,8 @@
             </div>
             <div class="col-2">
               <h5>Total Cost</h5>
-              <strong>{{  ( (laborAsync | async)?.crewCostPerHour  *  ( (breakdownAsync | async)?.totalLaborHours - (breakdownAsync | async)?.unfactoredLaborHours )    )  | currency}}</strong>
-
+              <strong>{{  ( (laborAsync | async)?.crewCostPerHour  *  this.roundTo( ( (breakdownAsync | async)?.totalLaborHours - (breakdownAsync | async)?.unfactoredLaborHours ), 3  )  )   | currency}}</strong>
             </div>
-            <!-- <div class="col-2">
-              <button class="btn btn-default" id="btnBreakdownReview">
-                <span *ngIf="(laborAsync | async)?.breakdownStarted; else startBreakdown" (click)="setVisibility('mep-breakmaster')">Review</span>
-                <ng-template #startBreakdown>Start</ng-template>
-              <button class="btn btn-default" id="btnBreakdownReview" (click)="setVisibility('mep-breakmaster')">
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div> -->
             <div class="col-2">
               <button class="btn btn-default" (click)="setVisibility('mep-breakmaster')" id="breakBtn">
                 <span *ngIf="(laborAsync | async)?.breakdownStarted; else startBreakdown">Review</span>

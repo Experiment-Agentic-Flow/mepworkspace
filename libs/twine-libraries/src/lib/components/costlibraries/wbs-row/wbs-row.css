@@ -14,11 +14,25 @@
 .wbs-cell {
     display: inline-block;
     border: solid 1px #D8D8D8;
+    border-right: none;
     background-color: white;
-    margin-right: 8px;
+    margin-right: 0px;
     font-size: 14px;
     text-align: left;
     padding: 8px;
+    max-height: 100px;
+    overflow-y: auto;
+}
+
+.wbs-cell-input {
+    display: inline-block;
+    border: solid 1px #D8D8D8;
+    border-right: none;
+    background-color: white;
+    font-size: 14px;
+    text-align: left;
+    padding-left: 8px;
+    margin: 0px;
     max-height: 100px;
     overflow-y: auto;
 }
@@ -28,9 +42,54 @@
     font-weight: 600;
     color: #363545;
     margin-left: 8px;
+    display: inline-block;
+}
+
+.flat-wbs-type-name {
+    font-size: 14px;
+    font-weight: 600;
+    margin-left: 8px;
+    color: #363545;
+    display: inline-block;
 }
 
 .wbs-type-name {
     margin-left: 8px;
     color: #363545;
+}
+
+.expandcollapse {
+    cursor: pointer;
+    width: 30px;
+    border-left: none;
+    border-right: solid 1px #D8D8D8;
+    padding-top: 7px;
+    padding-bottom: 0px;
+    padding-left: 4px;
+    padding-right: 0px;
+    margin-right: 8px;
+    font-size:20px;
+}
+
+.droplist {
+    height: 330px;
+    width: 330px;
+    overflow: auto;
+    position: absolute;
+    list-style-type: none;
+    padding-left: 10px;
+    padding-top: 0px;
+    z-index: auto 1000;
+    background-color:white;
+    border: 1px solid lightgrey;
+}
+
+.wbsicon {
+    font-size: 14px;
+    vertical-align: -4px;
+    margin-top: 4px;
+    margin-bottom: 0px;
+    margin-left: 8px;
+    margin-right: 0px;
+    display: inline-block;
 }

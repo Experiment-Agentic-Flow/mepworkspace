@@ -12,4 +12,8 @@ export class SummaryService {
   getSummary(id: string): Observable<TakeoffSummary> {
     return this.httpClient.get<TakeoffSummary>(`${this.summaryConfig.summaryURI}/${id}`);
   }
+
+  putSummary(summary: TakeoffSummary): Observable<void> {
+    return this.httpClient.put<void>(`${this.summaryConfig.summaryURI}/${summary.id}`, summary);
+  }
 }

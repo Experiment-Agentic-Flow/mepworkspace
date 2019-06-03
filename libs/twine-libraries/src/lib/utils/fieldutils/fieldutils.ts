@@ -1,4 +1,6 @@
 import { DataType } from 'wijmo/wijmo';
+import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
+import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
 
 export class FieldUtils {
     static  getFieldValue(item: Object, fieldName: string): number |string | boolean | Date {
@@ -46,4 +48,31 @@ export class FieldUtils {
         return undefined;
     }
 
+    static composeCostPath(costType: CostType | string, costCenter?: CostCenter | string, fieldNameOpt?: string): string {
+        const costTypeCode = typeof(costType) === "string" ? costType : costType.code;
+        let path = "costs.";
+        
+        path += FieldUtils.composeCostKey(costType, costCenter);
+
+        if (fieldNameOpt)
+            path += "." + fieldNameOpt;
+
+        return path;
+    }
+
+    static composeCostKey(costType: CostType | string, costCenter?: CostCenter | string): string {
+        const costTypeCode = typeof(costType) === "string" ? costType : costType.code;
+        let costCenterName = "";
+        let key = "";
+        
+        if (costCenter)
+            costCenterName = typeof(costCenter) === "string" ? costCenter : costCenter.name;
+        
+        if (costCenter)
+            key += costTypeCode + "@" + costCenterName;
+        else
+            key += costTypeCode;
+        
+        return key;
+    }    
 }
