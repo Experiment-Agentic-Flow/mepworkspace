@@ -203,6 +203,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         this.setFocusOnId(ItemFormItemRowComponent.generateElementId(itemRow, fieldNameToSetFocusOn));
     }
 
+    // Still need the string part?
     public deleteItemRow(itemIdOrRow: string | ItemRow) {
         let itemRow: ItemRow;
         
@@ -278,16 +279,17 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         }
     }
 
-    public itemDuplicated(deletion: {itemRow: ItemRow, item: Item | CostItem}) {
-        if (deletion.item instanceof CostItem) {
+    public itemDuplicated(clone: {itemRow: ItemRow, item: Item | CostItem}) {
+        if (clone.item instanceof CostItem) {
             console.log("TODO: Duplicate cost item?")
         }
 
-        if (deletion.item instanceof Item) {
-            this.duplicateItemRow(deletion.itemRow);
+        if (clone.item instanceof Item) {
+            this.duplicateItemRow(clone.itemRow);
         }
     }
 
+    // Still need the string part?
     private duplicateItemRow(itemIdOrRow: string | ItemRow){
         let itemRow: ItemRow;
         
