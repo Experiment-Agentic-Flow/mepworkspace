@@ -11,6 +11,7 @@ import { PricedItemsOrderService, ItemTypeOrder } from "../../services/priced-it
 import { LocaleService } from "@hcworkspace/share";
 import { RolledUpItemViewModel } from "./rolledup-item.view-model";
 import { DxDataGridComponent } from "devextreme-angular";
+import { AuthFacade } from "@hcworkspace/persist";
 
 interface GroupRowInfo {
   key: string[],
@@ -37,6 +38,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
 
   public totalLaborHours$: Observable<number>;
   public totalMaterialCost$: Observable<number>;
+  public gridStateKey$: BehaviorSubject<string> = new BehaviorSubject(null);
 
   public dataSource$: Observable<DataSource>;
   public groupPickerOptions$: BehaviorSubject<GroupPickerInfo[]>;
@@ -59,10 +61,18 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
     return this.summaryFacade.selectedPricedItemIds$.pipe(distinctUntilChanged());
   }
 
-  constructor(private summaryFacade: SummaryFacade, private localeService: LocaleService, private itemOrderService: PricedItemsOrderService) {
+  constructor(
+    private summaryFacade: SummaryFacade,
+    private authFacade: AuthFacade,
+    private localeService: LocaleService,
+    private itemOrderService: PricedItemsOrderService) {
   }
 
   ngOnInit() {
+    this.authFacade.userId$.pipe(
+      map(userId => `priced-items-grid-user-state-${userId}`)
+    ).subscribe(this.gridStateKey$);
+
     this.pricedItemTypeOrder = this.itemOrderService.getItemTypeOrder();
 
     this.totalLaborHours$ = this.summaryFacade.pricedItems$.pipe(
@@ -114,6 +124,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.summarySubscription.unsubscribe();
+    this.gridStateKey$.unsubscribe();
   }
 
   dataSourceUpdating(update, rolledItem: RolledUpItemViewModel) {
@@ -373,5 +384,20 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
 
   get isEditableClass$(): Observable<string> {
     return this.allowEditing$.pipe(map(allowEditing => allowEditing === true ? 'editable-cell' : ''));
+  }
+
+  saveState = (state: { selectedRowKeys: string[] }) => {
+    state.selectedRowKeys = [];
+    localStorage.setItem(this.gridStateKey$.value, JSON.stringify(state));
+  }
+
+  loadState = () => {
+    try {
+      return JSON.parse(localStorage.getItem(this.gridStateKey$.value));
+    }
+    catch
+    {
+      return undefined;
+    }
   }
 }
