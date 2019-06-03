@@ -13,9 +13,9 @@ import { FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/drawings';
 })
 export class DrawingselectComponent implements OnInit, OnDestroy {
   // selectedId$: Observable<string>;
-  // selectedDrawing$: Observable<Drawing>;
+  selectedDrawing$: Observable<Drawing>;
   drawingSub: any;
-  // drawingIdSelected: string;
+  drawingIdSelected: string;
   popupVisible: boolean;
   alive = true;
   selectedId$ = this.drawingsFacade.selectedId$;
@@ -24,7 +24,7 @@ export class DrawingselectComponent implements OnInit, OnDestroy {
 
   constructor(private config: DrawingsConfig, private drawingsFacade: DrawingsFacade,  private store: Store<{ auth: AuthState }>) {
     // this.drawings$ = drawingsFacade.allDrawings$;
-    // this.selectedDrawing$ = drawingsFacade.selectedDrawing$;
+     this.selectedDrawing$ = drawingsFacade.selectedDrawing$;
     // this.selectedId$ = drawingsFacade.selectedId$;
   }
 
@@ -52,9 +52,9 @@ export class DrawingselectComponent implements OnInit, OnDestroy {
        map(([all, converting]) => [...all, ...converting])
     );
 
-    this.drawingsFacade.allDrawings$.pipe().pipe(takeWhile(() => this.alive)).subscribe(list => {
-      this.drawingsFacade.selectDrawing(list[0].id);
-    });
+    // this.drawingsFacade.allDrawings$.pipe(takeWhile(() => this.alive)).subscribe(list => {
+    //   this.drawingsFacade.selectDrawing(list[0].id);
+    // });
 
     // this.drawingsFacade.loaded$.pipe(
     //   filter(loaded => loaded),
@@ -64,18 +64,18 @@ export class DrawingselectComponent implements OnInit, OnDestroy {
     //     console.log('drawing id set to ' + this.drawingIdSelected);
     //   } )
     // )
-    // this.drawingSub = combineLatest(this.drawings$, this.selectedDrawing$, (drawings, selDrawing) => ({
-    //   drawings,
-    //   selDrawing
-    // })).subscribe(pair => {
+    this.drawingSub = combineLatest(this.drawings$, this.selectedDrawing$, (drawings, selDrawing) => ({
+      drawings,
+      selDrawing
+    })).subscribe(pair => {
 
-    //   if(pair.selDrawing){
-    //     this.drawingIdSelected = pair.selDrawing.id;
-    //   }
-    //   if (!pair.selDrawing && pair.drawings && pair.drawings.length > 0) {
-    //     this.drawingsFacade.selectDrawing(pair.drawings[0].id);
-    //   }
-    // });
+      if(pair.selDrawing){
+        this.drawingIdSelected = pair.selDrawing.id;
+      }
+      if (!pair.selDrawing && pair.drawings && pair.drawings.length > 0) {
+        this.drawingsFacade.selectDrawing(pair.drawings[0].id);
+      }
+    });
   }
 
 
@@ -84,7 +84,7 @@ export class DrawingselectComponent implements OnInit, OnDestroy {
   }
 
   onDrawingChanged(event) {
-    
+
     this.popupVisible = false;
     this.drawingsFacade.selectDrawing(event.id);
     this.onDrawingSelected(event);
@@ -105,7 +105,7 @@ export class DrawingselectComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    //if (this.drawingSub) this.drawingSub.unsubscribe();
+    if (this.drawingSub) this.drawingSub.unsubscribe();
     this.alive = false;
   }
 
