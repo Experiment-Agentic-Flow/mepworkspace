@@ -457,6 +457,58 @@ describe('Priced items component', () => {
 
   describe('onContentReady', () => {
 
+    it('should not attempt to update sort if the current sort is null', () => {
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      const subject: PricedItemsComponent = fixture.componentInstance;
+      subject.dataSourceSort$ = new BehaviorSubject([]);
+      const dataSourceStub = {
+        sort: ()=> null,
+      };
+
+      spyOn(subject.dataGrid.instance, 'getDataSource').and.returnValue(dataSourceStub);
+
+      const nextSpy = spyOn(subject.dataSourceSort$, 'next').and.callThrough();
+
+      subject.onContentReady({});
+      expect(nextSpy).not.toHaveBeenCalled();
+
+    });
+
+    it('should NOT attempt to update sort if the last item in currentSort is itemType', () => {
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      const subject: PricedItemsComponent = fixture.componentInstance;
+      subject.dataSourceSort$ = new BehaviorSubject([]);
+      const dataSourceStub = {
+        sort: () => ['column 1', 'itemType']
+      };
+
+      spyOn(subject.dataGrid.instance, 'getDataSource').and.returnValue(dataSourceStub);
+
+      const nextSpy = spyOn(subject.dataSourceSort$, 'next').and.callThrough();
+
+      subject.onContentReady({});
+      expect(nextSpy).not.toHaveBeenCalled();
+
+    });
+
+    it('should not attempt to update sort if the grid is grouped by item type', () => {
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      const subject: PricedItemsComponent = fixture.componentInstance;
+      subject.groupPickerOptions = <any>[{ dataField: 'itemType', selected: true }];
+      subject.dataSourceSort$ = new BehaviorSubject([]);
+      const dataSourceStub = {
+        sort: () => []
+      };
+
+      spyOn(subject.dataGrid.instance, 'getDataSource').and.returnValue(dataSourceStub);
+
+      const nextSpy = spyOn(subject.dataSourceSort$, 'next').and.callThrough();
+
+      subject.onContentReady({});
+      expect(nextSpy).not.toHaveBeenCalled();
+
+    });
+
     it('should add the item type column as the last sort if not present', () => {
       const fixture = TestBed.createComponent(PricedItemsComponent);
       const subject: PricedItemsComponent = fixture.componentInstance;
@@ -1116,7 +1168,7 @@ describe('Priced items component', () => {
       )).toEqual(false);
     });
   });
-
+  
   describe('missing information warning', () => {
     it('should filter the grid to show only rows missing information when the show these items link is clicked', () => {
       const fixture = TestBed.createComponent(PricedItemsComponent)
@@ -1147,5 +1199,46 @@ describe('Priced items component', () => {
       expect(clearFilterSpy).toHaveBeenCalled();
       expect(fixture.componentInstance.currentFilter).toBeNull();
     });
+  });
+
+  describe('sortForItemTypeGrouping', () => {
+
+    it('should NOT provide an order index if the column is not itemType', () => {
+
+      const subject: PricedItemsComponent=TestBed.get(PricedItemsComponent);
+      const options = { name: 'otherColumn', totalValue: undefined };
+      subject.sortForItemTypeGrouping(options);
+      expect(options.totalValue).toBeUndefined();
+
+    });
+
+    it('should initialize order index if summaryProcess = start', () => {
+
+      const subject: PricedItemsComponent=TestBed.get(PricedItemsComponent);
+      const options = { name: 'itemTypeSummary', totalValue: undefined, summaryProcess: 'start' };
+      subject.sortForItemTypeGrouping(options);
+      expect(options.totalValue).toEqual(-1);
+
+    });
+
+    it('should map the order index if summaryProcess = calculate', () => {
+
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.pricedItemTypeOrder = <any>[{ itemType: 'item 1' }, { itemType: 'item 2' }];
+      const options = { name: 'itemTypeSummary', value: { itemType: 'item 2' }, totalValue: undefined, summaryProcess: 'calculate' };
+      subject.sortForItemTypeGrouping(options);
+      expect(options.totalValue).toEqual(1);      
+
+    });
+
+    it('should do nothing if summaryProcess = finalize', () => {
+
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const options = { name: 'itemTypeSummary',value: { itemType: 'item 2' }, totalValue: 1, summaryProcess: 'finalize' };
+      subject.sortForItemTypeGrouping(options);
+      expect(options.totalValue).toEqual(1);
+
+    });
+
   });
 });

@@ -49,7 +49,7 @@ export class PricedItemsComponent implements OnInit {
   
   private readonly keyFieldName = 'id';
 
-  private pricedItemTypeOrder: ItemTypeOrder[];
+  pricedItemTypeOrder: ItemTypeOrder[];
   public dataSourceSort$: BehaviorSubject<any[]>;
 
   get currentDate() { return Date.now() }
@@ -101,6 +101,8 @@ export class PricedItemsComponent implements OnInit {
           filter: this.currentFilter
         });
       })
+
+
     );
   }
 
@@ -154,13 +156,27 @@ export class PricedItemsComponent implements OnInit {
         e.component.expandRow(groupInfo.key)
       }
     }
+
     const currentSort: Array<any> = this.dataGrid.instance.getDataSource().sort();
+    
+    if (currentSort === null) {
+      return;
+    }
+
     const sortFunctionIndex = currentSort.findIndex(sortItem => typeof sortItem.selector === 'function');
+    
     if (sortFunctionIndex === currentSort.length - 1 && currentSort.length > 0) return;
+
+    if (currentSort[currentSort.length - 1] === 'itemType') return;
+
+    const itemTypeGroupItem = this.groupPickerOptions.find(item => item.dataField === 'itemType');
+
+    if (itemTypeGroupItem && itemTypeGroupItem.selected === true) return;
 
     if (sortFunctionIndex !== -1) {
       currentSort.splice(sortFunctionIndex, 1);
     }
+
     currentSort.push('itemType');
     this.dataSourceSort$.next(currentSort);
     this.dataGrid.instance.getDataSource().load();
@@ -329,6 +345,23 @@ export class PricedItemsComponent implements OnInit {
     if (item2Index === -1) return 1;
 
     return item1Index < item2Index ? -1 : 1;
+  }
+
+  sortForItemTypeGrouping = (options) => {
+
+    if (options.name === "itemTypeSummary") {
+      switch (options.summaryProcess) {
+        case "start":
+          options.totalValue = -1;
+          break;
+        case "calculate":
+          const value=this.pricedItemTypeOrder.findIndex(item => item.itemType === options.value.itemType);
+          options.totalValue = value; 
+          break;
+        case "finalize":
+          break;
+      }
+    }
   }
 
   private itemRollUp = (items: PricedItem[], ...keys: PricedItemField[]) => {
