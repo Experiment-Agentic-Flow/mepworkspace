@@ -37,7 +37,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
     @Output() fieldChanged = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object}>();
     @Output() itemAdded = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem}>();
     @Output() itemDeleted = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem}>();
-
+    @Output() itemDuplicated = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem}>();
     
     menuItems: DropdownItem[] = [];
     private _itemRow: ItemRow;
@@ -52,6 +52,20 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
         //console.log("ItemRowContainerComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
         //if (Object.keys(changes).any(key => key == this.nameof<ItemRowContainerComponent>("itemRow")))
             this.initFromInputs();
+        
+        if (changes["itemRow"] && changes["itemRow"].currentValue){
+            this.menuItems.clear();
+
+            let menuItem = new DropdownItem(LocalizationManager.getElementText('Generic_Duplicate'));
+            menuItem.key = MoreKeys.Duplicate;
+            menuItem.disabled = this.itemRow.item.isNewRow;
+            this.menuItems.push(menuItem);
+
+            menuItem = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
+            menuItem.key = MoreKeys.Delete;
+            menuItem.disabled = this.itemRow.item.pendingDelete;
+            this.menuItems.push(menuItem);
+        }
     }
  
     initFromInputs() {
@@ -80,17 +94,6 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
     //isSelected = false;
 
     ngOnInit(){
-        // TODO: Hide/disable item w/ pending action
-        let menuItem = new DropdownItem(LocalizationManager.getElementText('Duplicate'));
-        menuItem.key = MoreKeys.Duplicate;
-        this.menuItems.push(menuItem);
-
-        if (this.itemRow)
-            menuItem.disabled = this.itemRow.item.isNewRow;
-        
-        menuItem = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
-        menuItem.key = MoreKeys.Delete;
-        this.menuItems.push(menuItem);
     }
 
     ngOnDestroy() {
@@ -220,11 +223,13 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
 
     moreClicked(key: string) {
         if (key == MoreKeys.Duplicate){
-            // TODO: Finish in parent for new row
+            // TODO: Revisit
             //this.item.pendingDuplicate = true;
+            //this.menuItems[0].disabled = this.menuItems[1].disabled = true;
+            this.itemDuplicated.emit({itemRow: this.itemRow, item: this.item});
         } else if (key == MoreKeys.Delete){
             this.item.pendingDelete = true;
-            this.menuItems[1].disabled = true;
+            this.menuItems[0].disabled = this.menuItems[1].disabled = true;
             this.itemDeleted.emit({itemRow: this.itemRow, item: this.item});
         }
     }

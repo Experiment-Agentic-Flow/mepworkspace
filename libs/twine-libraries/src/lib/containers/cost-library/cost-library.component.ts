@@ -193,6 +193,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     //this.mapItemVMToDto(dto, item);
 
     if (!this.library.isSampleLib){
+      // This adds item to DB, and cancel has to delete it from DB
+      // TODO: Revisit
       this.costLibraryItemService.add(item).subscribe(data => {
         item.id = data.id;
         this.onItemAdded(item);
