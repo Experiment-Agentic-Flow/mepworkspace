@@ -13,18 +13,12 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
-     //'./src/**/spec5-total-price-summary-and-multi-level-grouping-tests.e2e-spec.ts'
-     //'./src/**/**/spec12-export-tests.e2e-spec.ts',
-     './src/**/ungrouped-priced-items-tests/spec18-*.ts',
-     //'./src/**/ungrouped-priced-items-tests/spec3-*.ts',
-     //'./src/**/ungrouped-priced-items-tests/spec5-*.ts',
-     //'./src/**/grouped-priced-items-tests/spec5-*.ts',
+     './src/**/spec12-export-tests.e2e-spec.ts'
   ],
   suites: {
     //Drawings: './src/**/drawings/specs/*.e2e-spec.ts',
-   //PricedItems: './src/**/pricedItems/specs/**/*.e2e-spec.ts',
-    //GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts',
-    //UngroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',
+    //PricedItems: './src/**/pricedItems/specs/*.e2e-spec.ts',
+   //GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts',
    //QuotedItems: './src/**/quotedItems/specs/*.e2e-spec.ts',
    //Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
    //Common: './src/**/common/specs/*.e2e-spec.ts',
@@ -36,7 +30,7 @@ exports.config = {
         "--disable-gpu",
         //"--window-size=1920,1080",
         //"incognito"
-        "--window-size=1280,1024",// "--headless"
+        "--window-size=1280,1024"//, "--headless"
       ]
     },
   },
