@@ -21,16 +21,26 @@ describe('LoggerService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should call createToast on save log', inject([LoggerService], (service: LoggerService) => {
+  it('should call createToast on save log of type error', inject([LoggerService], (service: LoggerService) => {
     const toastService: ToastService = TestBed.get(ToastService);
     spyOn(toastService, 'createToast');
 
 
-    service.saveLog('mockLog', 'mockLog');
+    service.saveLog('error', 'mockLog');
 
     expect(toastService.createToast).toHaveBeenCalled();
 
   }));
 
+  it('should not call createToast on save log of type success', inject([LoggerService], (service: LoggerService) => {
+    const toastService: ToastService = TestBed.get(ToastService);
+    spyOn(toastService, 'createToast');
+
+
+    service.saveLog('success', 'mockLog');
+
+    expect(toastService.createToast).not.toHaveBeenCalled();
+
+  }));
 
 });
