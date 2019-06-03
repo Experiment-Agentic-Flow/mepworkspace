@@ -11,7 +11,7 @@ import { browser } from "protractor";
 
 const Excel = require('exceljs');
 
-describe('Priced Items - Export Tests', () => {
+describe('Ungrouped Priced Items - Export Tests', () => {
     const estimateName = generateUniqueName('PricedItemsExportTests');
     const workbook = new Excel.Workbook();
     let worksheet = workbook.getWorksheet(1);
@@ -115,7 +115,6 @@ describe('Priced Items - Export Tests', () => {
         await takeoffPage.clickSummaryLink();
         await pricedItemsPage.sortByColumn(PricedItemsGridColumns.ItemDescription);
 
-
         return await exportSelectedRows(...exportRows).then(async (fileName) => {
             return await workbook.xlsx.readFile(fileName).then(() => {
                 worksheet = workbook.getWorksheet(1);
@@ -127,27 +126,22 @@ describe('Priced Items - Export Tests', () => {
         deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that sub-menu is displayed when clicked on Export button', () => {
+    it('Test 1 - ensure that correct number of rows are displayed in exported file', () => {
         browser.sleep(5000);
-        pricedItemsPage.clickExportButton();
-        expect(pricedItemsPage.isSubMenuDisplayed()).toBe(true);
-    })
-
-    it('Test 2 - ensure that correct number of rows are displayed in exported file', () => {
         expect(worksheet.rowCount).toEqual(4);
     })
 
-    it('Test 3 - ensure that correct number of columns are displayed in exported file', () => {
+    it('Test 2 - ensure that correct number of columns are displayed in exported file', () => {
         expect(worksheet.columnCount).toEqual(12);
     })
 
-    it('Test 4 - ensure that correct column headings are displayed in exported file', () => {
+    it('Test 3 - ensure that correct column headings are displayed in exported file', () => {
         for (let cellIndex = 1; cellIndex <= worksheet.columnCount; cellIndex++) {
             expect(worksheet.getRow(1).getCell(cellIndex).value).toEqual(exportedColumnsArray[cellIndex-1]);
         }
     })
 
-    it('Test 5 - ensure that row values are correct in exported file - row 1', () => {
+    it('Test 4 - ensure that row values are correct in exported file - row 1', () => {
         const totalPrice = formatNumber(dataArray[2].quantity * dataArray[2].unitPrice, ''+localisation, '1.2-2');
         const totalLabor = formatNumber(dataArray[2].quantity * dataArray[2].unitLabor, ''+localisation, '1.3-3');
 
@@ -165,7 +159,7 @@ describe('Priced Items - Export Tests', () => {
         expect(worksheet.getRow(2).getCell(10).value).toEqual(dataArray[2].unitLabor);
     })
 
-    it('Test 6 - ensure that row values are correct in exported file - row 2', () => {
+    it('Test 5 - ensure that row values are correct in exported file - row 2', () => {
         const rolledUpQuantity = dataArray[0].quantity + dataArray[1].quantity;
 
         const totalPrice = formatNumber(rolledUpQuantity * dataArray[0].unitPrice, ''+localisation, '1.2-2');
@@ -185,7 +179,7 @@ describe('Priced Items - Export Tests', () => {
         expect(worksheet.getRow(3).getCell(10).value).toEqual(dataArray[0].unitLabor);
     })
 
-    it('Test 7 - ensure that row values are correct in exported file - row 3', () => {
+    it('Test 6 - ensure that row values are correct in exported file - row 3', () => {
         const totalPrice = formatNumber(dataArray[3].quantity * dataArray[3].unitPrice, ''+localisation, '1.2-2');
         const totalLabor = formatNumber(dataArray[3].quantity * dataArray[3].unitLabor, ''+localisation, '1.3-3');
 
@@ -203,7 +197,7 @@ describe('Priced Items - Export Tests', () => {
         expect(worksheet.getRow(4).getCell(10).value).toEqual(dataArray[3].unitLabor);
     })
 
-    it('Test 8 - ensure that discount multiplier in exported file is null when list price is 0 - row 3', () => {
+    it('Test 7- ensure that discount multiplier in exported file is null when list price is 0 - row 3', () => {
         expect(worksheet.getRow(4).getCell(6).value).toEqual(dataArray[3].unitPrice);
         expect(worksheet.getRow(4).getCell(8).value).toEqual(null);
     })
