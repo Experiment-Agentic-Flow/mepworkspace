@@ -93,7 +93,8 @@ export interface AuditTrailRecord {
   drawingName: string;
   materialName: string;
   itemType: string;
-  
+  userQuantityEdit: boolean;
+  manufacturerName: string;
 }
 
 export enum CANVAS_OBJECT_TYPE {

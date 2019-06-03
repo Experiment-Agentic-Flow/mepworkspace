@@ -64,7 +64,6 @@ describe(ItemFormCostRowComponent.name, () => {
     const item = new Item();
     item.id = "1";
     item.costs = {};
-    item.costCenterCosts = {};
     item.wbses = {};
 
 

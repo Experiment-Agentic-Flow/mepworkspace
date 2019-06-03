@@ -1,4 +1,4 @@
-import { Component, OnInit, EventEmitter } from '@angular/core';
+import { Component, EventEmitter, Output } from '@angular/core';
 import { SummaryFacade } from '../../../+state/summary.facade';
 import { Observable, combineLatest } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
@@ -8,7 +8,7 @@ import { map, tap } from 'rxjs/operators';
   templateUrl: './missing-information-warning-box.component.html',
   styleUrls: ['./missing-information-warning-box.component.scss']
 })
-export class MissingInformationWarningBoxComponent implements OnInit {
+export class MissingInformationWarningBoxComponent {
 
   constructor(summaryFacade: SummaryFacade) {
     this.missingNetPriceCount$ = summaryFacade.pricedItems$.pipe(
@@ -27,8 +27,21 @@ export class MissingInformationWarningBoxComponent implements OnInit {
   missingNetPriceCount$: Observable<number>;
   missingLaborCount$: Observable<number>;
   showWarning$: Observable<boolean>;
+  isShowingAllItems = true;
+
+  @Output()
   showItemsClicked: EventEmitter<void> = new EventEmitter<void>();
 
-  ngOnInit() {
+  @Output()
+  showAllItemsClicked: EventEmitter<void> = new EventEmitter<void>();
+
+  onShowItemsClicked() {
+    this.isShowingAllItems = false;
+    this.showItemsClicked.emit();
+  }
+
+  onShowAllItemsClicked() {
+    this.isShowingAllItems = true;
+    this.showAllItemsClicked.emit();  
   }
 }

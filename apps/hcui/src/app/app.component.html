@@ -13,7 +13,9 @@
             Drawing or Estimate Title
           </div>
           <a routerLink="/{{item.link}}" *ngFor="let item of menuData" routerLinkActive="active" [attr.data-test]="item.dataTest">
-            <span [ngClass]="{ 'currently-selected' : router.url == item.link }">{{item.text}}</span>
+            <span [ngClass]="{ 'currently-selected' : (router.url == item.link || (router.url == '/ticksheet' && item.link == '/takeoff')) }">
+              {{item.text}}
+            </span>
           </a>
           <div class="vertical-menu-estimates">
               <i class="ticons ticons-home"></i> Back to Estimates
@@ -39,13 +41,13 @@
     </div>
   </div>
 
-  <mep-parentnav [menuData]="menuData" (currentRouteChanged)="onCurrentRouteChanged($event)"></mep-parentnav>
+  <mep-parentnav [menuData]="menuData" [showTopNav]="showTopNav" (currentRouteChanged)="onCurrentRouteChanged($event)"></mep-parentnav>
 
-  <div id="main-content" class="h-100" [ngStyle]="{ 'margin-top': hideMenu ? '50px' : '100px' }" >
+  <div id="main-content" class="h-100" [ngStyle]="{ 'margin-top': showTopNav ? '128px' : '50px' }" >
     <router-outlet ></router-outlet>
   </div>
 
 
-  <mep-version></mep-version>
+  <!-- <mep-version></mep-version> -->
 </div>
 <hotkeys-cheatsheet></hotkeys-cheatsheet>

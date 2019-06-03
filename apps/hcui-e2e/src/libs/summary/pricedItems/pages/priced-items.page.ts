@@ -40,10 +40,10 @@ export class PricedItemsPage {
     ungroupMenuPopup = browser.element(by.className('dx-submenu'));
     ungroupSubMenu = browser.element(by.cssContainingText('span.dx-menu-item-text', 'Ungroup'));
     ungroupAllSubMenu = browser.element(by.cssContainingText('span.dx-menu-item-text', 'Ungroup All'));
-    pricedItemsSearchBox = this.pricedItemsGrid.element(by.css('input[class="dx-texteditor-input"]'));
+    pricedItemsSearchBox = this.pricedItemsGrid.element(by.css('div[class^="dx-datagrid-search-panel"]')).element(by.css('input[class="dx-texteditor-input"]'));
     searchBoxClearIcon = this.pricedItemsGrid.element(by.css('span[class="dx-icon dx-icon-clear"]'));
     laborTotal = browser.element(by.css('[data-test="total-labor"]'));
-    materialTotal = browser.element(by.css('[data-test="total-material"]'));
+    projectTotal = browser.element(by.css('[data-test="total-material"]'));
     applyDiscountMultiplierButton = browser.element(by.id('apply-discount-multiplier'));
     changeDiscountMultiplierPopUpTitle = browser.element(by.className('dx-toolbar dx-widget dx-visibility-change-handler dx-collection dx-popup-title'));
     discountMultiplierGroup = browser.element(by.id('discountValue'));
@@ -52,9 +52,9 @@ export class PricedItemsPage {
     changeMultiplierButton = browser.element(by.css('button[data-test="change-multiplier"]'));
     discountMultiplierValidationSummary = this.discountMultiplierGroup.element(by.css('div[class="dx-item dx-validationsummary-item"]'));
     deselectAll = browser.element(by.id('main-content')).element(by.linkText('deselect all'));
-    footerMessage = browser.element(by.css('footer[class="d-flex"]')).element(by.className("font-weight-bold"));
+    footerMessage = browser.element(by.tagName('mep-apply-discount')).element(by.className("font-weight-bold"));
     backLink = browser.element(by.css('[data-test="back-takeoff"]'));
-    closeoutLink = browser.element(by.id('anchorCloseout'));
+    closeoutLink = browser.element(by.css('[data-test="button-next"]'));
 
     getRequiredCellValue(row, column: PricedItemsGridColumns): promise.Promise<string> {
         browser.executeScript("arguments[0].scrollIntoView()", this.getGridCell(row, column));
@@ -83,11 +83,11 @@ export class PricedItemsPage {
 
     private getAllGroupedByColumnsInHeaderPanel(): ElementArrayFinder { return this.groupPanel.all(by.css('div[class="dx-group-panel-item dx-datagrid-action dx-datagrid-drag-action"]')) }
     private getColumnHeaderCell(column: PricedItemsGridColumns): ElementFinder { return this.pricedItemsHeadersTable.all(by.css('[data-test-header="' + column + '"]')).first() };
-    private getAllGroupHeaderRows(column: PricedItemsGridColumns): ElementArrayFinder { 
-        return this.pricedItemsDataTable.all(by.css('[data-test-group-header="' + column + '"]')) 
+    private getAllGroupHeaderRows(column: PricedItemsGridColumns): ElementArrayFinder {
+        return this.pricedItemsDataTable.all(by.css('[data-test-group-header="' + column + '"]'))
     }
     private getAllSelectRowCheckboxes(): ElementArrayFinder { return this.pricedItemsDataTable.all(by.css('div[class^="dx-select-checkbox"]')) }
-    private getAllColumnsForRow(rowIndex: number): ElementArrayFinder { return this.allRowsInPricedItemsDataTable.get(rowIndex).all(by.tagName('td')) };
+    getAllColumnsForRow(rowIndex: number): ElementArrayFinder { return this.allRowsInPricedItemsDataTable.get(rowIndex).all(by.tagName('td')) };
 
     private getAllCellElementsForColumn(column: PricedItemsGridColumns): ElementArrayFinder {
         return this.pricedItemsDataTable.all(by.css('[data-test-field="' + column + '"]'));
@@ -115,31 +115,29 @@ export class PricedItemsPage {
         browser.actions().click(protractor.Button.RIGHT).perform();
     }
 
-    sortByColumn(column: PricedItemsGridColumns) {
-        this.getNumberOfColumnsInGrid().then((numberOfColumns) => {
-            for (let i = 0; i <= numberOfColumns - 1; i++) {
-                this.allColumnsInPricedItemsGrid.get(i).getText().then((columnName)=>{
-                    if(columnName.toLowerCase().replace(/ +/g, "") === column.toLowerCase()){
-                        this.allColumnsInPricedItemsGrid.get(i).click();
-                    }
-                })
+    async sortByColumn(column: PricedItemsGridColumns) {
+        const numberOfColumns = await this.getNumberOfColumnsInGrid();
+        for (let i = 0; i <= numberOfColumns - 1; i++) {
+            const columnName = await this.allColumnsInPricedItemsGrid.get(i).getText();
+            if (columnName.toLowerCase().replace(/ +/g, "") === column.toLowerCase()) {
+                await this.allColumnsInPricedItemsGrid.get(i).click();
             }
-        });
+
+        }
     }
 
-    getMaterialTotal(): promise.Promise<string> {
-        return this.materialTotal.getText();
+    getProjectTotal(): promise.Promise<string> {
+        return this.projectTotal.getText();
     }
 
     getLaborTotal(): promise.Promise<string> {
         return this.laborTotal.getText();
     }
 
-    isCorrectTextColorDisplayedForCellValue(rowIndex, column: PricedItemsGridColumns): promise.Promise<string> {
+    async isCorrectTextColorDisplayedForCellValue(rowIndex, column: PricedItemsGridColumns): promise.Promise<boolean> {
         browser.executeScript("arguments[0].scrollIntoView()", this.getGridCell(rowIndex, column));
-        return this.getGridCell(rowIndex, column).getAttribute('class').then((className) => {
-            return className;
-        })
+        const className = await this.getGridCell(rowIndex, column).getAttribute('class');
+        return className.includes('edited-cell-value') ? true : false;
     }
 
     getAllCellValuesForColumn(column: PricedItemsGridColumns): promise.Promise<string[]> {
@@ -222,23 +220,6 @@ export class PricedItemsPage {
         })
     }
 
-    ungroupColumn(column: PricedItemsGridColumns): void {
-        this.rightClickOnColumnInGroupPanel(column);
-        browser.actions().mouseMove(this.ungroupSubMenu).perform();
-        browser.actions().click().perform();
-    }
-
-    ungroupAllColumns(column: PricedItemsGridColumns): void {
-        this.rightClickOnColumnInGroupPanel(column);
-        browser.actions().mouseMove(this.ungroupAllSubMenu).perform();
-        browser.actions().click().perform();
-    }
-
-    ungroupColumnDragAndDrop(column: PricedItemsGridColumns): void {
-        browser.executeScript('window.scrollTo(0,0);')
-        browser.actions().dragAndDrop(this.getColumnInGroupPanel(column), this.pricedItemsHeadersTable).perform()
-    }
-
     isGroupExpanded(requiredHeaderRowText): promise.Promise<boolean> {
         browser.executeScript('arguments[0].scrollIntoView()', this.getGroupHeaderRow(requiredHeaderRowText));
         return this.getGroupHeaderRow(requiredHeaderRowText)
@@ -264,18 +245,6 @@ export class PricedItemsPage {
 
     getNumberOfAllDataRows(): promise.Promise<number> {
         return this.allDataRows.count();
-    }
-
-    getNumberOfAllDisplayedDataRows(): promise.Promise<number> {
-        return this.getNumberOfAllDataRows().then((numberOfAllRows) => {
-            let numberOfDisplayedDataRows = 0;
-            for (let i = 0; i < numberOfAllRows; i++) {
-                this.allDataRows.get(i).isDisplayed().then(() => {
-                    numberOfDisplayedDataRows = numberOfDisplayedDataRows + 1;
-                })
-            }
-            return numberOfDisplayedDataRows;
-        })
     }
 
     collapseGroup(requiredHeaderRowText): void {
@@ -320,14 +289,6 @@ export class PricedItemsPage {
         return allGroupHeaders;
     }
 
-    getTextInHeaderPanel(): promise.Promise<string> {
-        return this.headerPanel.getText();
-    }
-
-    groupColumnDragAndDrop(column: PricedItemsGridColumns): void {
-        browser.actions().dragAndDrop(this.getColumnHeaderCell(column), this.headerPanel).perform();
-    }
-
     async selectAllRows() {
         await this.selectAllCheckbox.click();
     }
@@ -336,9 +297,9 @@ export class PricedItemsPage {
         this.selectAllCheckbox.click();
     }
 
-    clickExportButton(): void {
-        this.exportButton.click();
-        browserWaitUntilVisibilityOf(this.subMenu, 1000);
+    async clickExportButton() {
+        await this.exportButton.click();
+        await browserWaitUntilVisibilityOf(this.subMenu, 1000);
     }
 
     isSubMenuDisplayed(): promise.Promise<boolean> {
@@ -349,9 +310,8 @@ export class PricedItemsPage {
         return this.invalidValueErrorMessage.getText();
     }
 
-    isInvalidValueErrorMessageDisplayed(): promise.Promise<boolean> {
-        this.gridEditInputBox.click();
-        return this.invalidValueErrorMessage.isDisplayed().then(() => true, () => false);
+    async isInvalidValueErrorMessageDisplayed(): promise.Promise<boolean> {
+        return await this.invalidValueErrorMessage.isPresent();
     }
 
     isCancelChangesIconDisplayed(): promise.Promise<boolean> {
@@ -366,7 +326,6 @@ export class PricedItemsPage {
             for (let i = 0; i < existingText.length; i++) {
                 this.gridEditInputBox.sendKeys(protractor.Key.BACK_SPACE);
             }
-            //this.gridEditInputBox.sendKeys(protractor.Key.ENTER);
         })
     }
 
@@ -444,36 +403,40 @@ export class PricedItemsPage {
         });
     }
 
-    getAllCellValuesForRow(rowIndex): promise.Promise<{ [prop: string]: string }[]> {
+    getAllCellValuesForRow(rowIndex): promise.Promise<string[]> {
         const allCellValues = [];
 
         Object.keys(PricedItemsGridColumns).forEach((key) => {
-            allCellValues.push(
-                this.pricedItemsHeadersTable.element(by.css('[data-test-header="' + PricedItemsGridColumns[key] + '"]')).isPresent()
-                    .then((result) => {
-                        if (result) {
-                            const columnValuePair = {};
-                            browser.executeScript('arguments[0].scrollIntoView()', this.getGridCell(rowIndex, PricedItemsGridColumns[key]));
-                            return this.getRequiredCellValue(rowIndex, PricedItemsGridColumns[key]).then((cellValue) => {
-                                return cellValue;
-                            });
-                        }
-                    })
-            );
+            if (key === 'System' || key === 'Material') { }
+            else {
+                allCellValues.push(
+                    this.pricedItemsHeadersTable.element(by.css('[data-test-header="' + PricedItemsGridColumns[key] + '"]')).isPresent()
+                        .then((result) => {
+                            if (result) {
+                                browser.executeScript('arguments[0].scrollIntoView()', this.getGridCell(rowIndex, PricedItemsGridColumns[key]));
+                                return this.getRequiredCellValue(rowIndex, PricedItemsGridColumns[key]).then((cellValue) => {
+                                    return cellValue;
+                                });
+                            }
+                        })
+                );
+            }
         });
 
         return Promise.all(allCellValues).then((values) => values.filter((val) => val !== undefined));
     }
 
-    enterNewValueInGridCell(rowIndex: number, column: PricedItemsGridColumns, newValue): void {
-        browser.executeScript('arguments[0].scrollIntoView()', this.getGridCell(rowIndex, column));
-        this.gridEditInputBox.isDisplayed().then(() => {
-        }, () => {
-            this.getGridCell(rowIndex, column).click();
+    async enterNewValueInGridCell(rowIndex: number, column: PricedItemsGridColumns, newValue) {
+        await browser.executeScript('arguments[0].scrollIntoView()', this.getGridCell(rowIndex, column));
+
+        await this.getGridCell(rowIndex, column).click();
+        await this.gridEditInputBox.isDisplayed().then(() => {
+        }, async () => {
+            await this.getGridCell(rowIndex, column).click();
             browserWaitUntilVisibilityOf(this.gridEditInputBox, 1000);
         });
 
-        this.gridEditInputBox.sendKeys(newValue + protractor.Key.ENTER);
+        await this.gridEditInputBox.sendKeys(newValue + protractor.Key.ENTER);
     }
 
     getNumberOfMaterailImages(): promise.Promise<number> {
