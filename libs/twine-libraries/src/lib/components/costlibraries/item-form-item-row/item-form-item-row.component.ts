@@ -154,7 +154,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     }
 
     // the callback function for handling changes
-    private valueChanged = (id: string, fieldName: string, dataType: DataType, newValue: any) => {
+    protected valueChanged = (id: string, fieldName: string, dataType: DataType, newValue: any) => {
         // handle the checkbox combo as the array of ids that it is
         if (fieldName === "costTypes") {
             let selectedIds: string[]; // = newValue;
@@ -176,7 +176,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
                 if (fieldName === this.itemKeyFieldName && ! this.item.id) {
                     this.addItem(newValue, this.itemKeyFieldName);
                 } else {
-                    this.updateItem(newValue, fieldName)
+                    this.updateItem(newValue, fieldName);
                 }
             }
         }
@@ -184,7 +184,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
 
     // 
     private addItem(itemKey: string, fieldName: string) {
-        const values = {};
+        let values = {};
         values[fieldName] = itemKey;
         
         // things work much better if we populate the dictionary with cost type codes 
@@ -210,30 +210,44 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
                 values[key] = value;
         });
         
-        // do the create
-        this.itemService.add(values).subscribe(data => {
-            const itemReturned = data;
-            this.item[fieldName] = itemKey;
-            this.item.id = itemReturned[this.nameof<Item>("id")];
-        },
-        error => {
-            // TODO: show error state
-            console.log("error creating item " + error);
-        });
+        if (this.itemService) {
+            // do the create
+            this.itemService.add(values).subscribe(data => {
+                const itemReturned = data;
+                this.item[fieldName] = itemKey;
+                this.item.id = itemReturned[this.nameof<Item>("id")];
+                console.log("itemService add succeeded: " + JSON.stringify(this.item));
+            },
+            error => {
+                // TODO: show error state
+                console.log("itemService add failed: " + error);
+            });
+        }
+    
+        values = {};
+        values[fieldName] = this.item.id;
+        this.fieldChanged.emit({itemRow: this.itemRow, item: this.item, values: values});
     }
 
     private updateItem(newValue: any, fieldName: string) {
         const patch = new JsonPatch();
-
         // TODO: Double check any missing props
         patch.replace(fieldName, newValue);
-        this.itemService.update(this.item.id, patch).subscribe(nullReturned => {
-            this.item[fieldName] = newValue;
-        },
-        error => {
-            // TODO: show error state
-            console.log("error updating cost " + error);
-        });
+        if (this.itemService) {
+            this.itemService.update(this.item.id, patch).subscribe(nullReturned => {
+                console.log("itemService patch succeeded: " + JSON.stringify(patch));
+                this.item[fieldName] = newValue;
+            },
+            error => {
+                // TODO: show error state
+                console.log("itemService patch failed: " + error);
+                console.log("     Patch data: " + JSON.stringify(patch));
+            });
+        }
+
+        const values = {};
+        values[fieldName] = newValue;
+        this.fieldChanged.emit({itemRow: this.itemRow, item: this.item, values: values});
     }
 
 
@@ -402,7 +416,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         costTypesToAdd.forEach(costType => {
             if (this.itemService)
                 this.costItemAdd(costType);
-            else if (this.costItemAdded)
+            if (this.costItemAdded)
                 this.costItemAdded.emit(costType);
          });
 
@@ -411,7 +425,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         costTypesToRemove.forEach(costType => {
             if (this.itemService)
                 this.costItemRemove(costType);
-            else if (this.costItemRemoved)
+            if (this.costItemRemoved)
                 this.costItemRemoved.emit(costType);
         });
      
@@ -435,25 +449,28 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         });
 
         // send all the updates in one go.  The service should return success when it has saved everything successfully
-        this.itemService.update(this.item.id, patch).subscribe(nullReturned => {
-            costCenters.forEach(costCenter => {
-                const costItem = new CostItem();
-                costItem.costType = costType;
-                costItem.costCenter = costCenter;
-                const costKey = FieldUtils.composeCostKey(costType, costCenter);
-                if ( ! this.itemRow.item.costs)
-                    this.itemRow.item.costs = {};
-                
-                this.itemRow.item.costs[costKey] = costItem;
+        if (this.itemService) {
+            this.itemService.update(this.item.id, patch).subscribe(nullReturned => {
+                console.log("itemService patch succeeded: " + JSON.stringify(patch));
+                costCenters.forEach(costCenter => {
+                    const costItem = new CostItem();
+                    costItem.costType = costType;
+                    costItem.costCenter = costCenter;
+                    const costKey = FieldUtils.composeCostKey(costType, costCenter);
+                    if ( ! this.itemRow.item.costs)
+                        this.itemRow.item.costs = {};
+                    
+                    this.itemRow.item.costs[costKey] = costItem;
+                });
+
+                this.itemRow.loadItemRowCostItems();            
+            },
+            error => {
+                // TODO: show error state
+                console.log("itemService patch failed: " + error);
+                console.log("     Patch data: " + JSON.stringify(patch));
             });
-
-            this.itemRow.loadItemRowCostItems();            
-        },
-        error => {
-            // TODO: show error state
-            console.log("error updating cost " + error);
-        });
-
+        }
     }
 
     costItemRemove(costType: CostType) {
@@ -467,6 +484,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         });
 
         this.itemService.update(this.item.id, patch).subscribe(nullReturned => {
+            console.log("itemService patch succeeded: " + JSON.stringify(patch));
             costCenters.forEach(costCenter => {
                 const costKey = FieldUtils.composeCostKey(costType, costCenter);
                 const costs = this.item.costs; 
@@ -477,7 +495,8 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         },
         error => {
             // TODO: show error state
-            console.log("error updating cost " + error);
+            console.log("itemService patch failed: " + error);
+            console.log("     Patch data: " + JSON.stringify(patch));
         });
     }
 

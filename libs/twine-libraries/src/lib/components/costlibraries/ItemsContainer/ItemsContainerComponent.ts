@@ -209,11 +209,13 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         if (itemRow) {
             if (!this.library.isSampleLib){
                 this.itemService.delete(itemRow.id).subscribe(
-                    () => this.onItemRowDeleted(itemRow),
+                    () => {
+                        this.onItemRowDeleted(itemRow);
+                        console.log("itemService.delete succeeded for item with id: " + itemRow.id);
+                    },
                     error => console.log("TODO: Handle error", error)
                 );
             } else {
-                alert(`pretend we saved-to-persist the removal of the row '${itemRow.item.description}'`); 
                 this.onItemRowDeleted(itemRow);
             }
         }
