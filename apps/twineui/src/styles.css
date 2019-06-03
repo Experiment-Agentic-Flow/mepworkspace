@@ -30,6 +30,37 @@ img {
     display: block
 }
 
+/* START - Pure CSS Icon Button */
+.twine-icon-button {
+  font-size: 2em;
+  height: 2em;
+  width: 2em;
+  color: #7B7A86;
+  cursor: pointer;
+}
+
+.twine-icon-button:hover::before {  
+  background-color: rgb(23, 125, 134, 0.15);
+  border-radius: 50%;
+}
+/* END - Pure CSS Icon Button */
+
+/* START - common drop shadows */
+
+.drop-shadow-left {
+  box-shadow: -5px 0px 5px -3px rgba(54,53,69,0.25);
+  -webkit-box-shadow: -5px 0px 5px -3px rgba(54,53,69,0.25);
+  -moz-box-shadow: -5px 0px 5px -3px rgba(54,53,69,0.25);
+}
+
+.drop-shadow-right {
+  box-shadow: 5px 0px 5px -3px rgba(54,53,69,0.25);
+  -webkit-box-shadow: 5px 0px 5px -3px rgba(54,53,69,0.25);
+  -moz-box-shadow: 5px 0px 5px -3px rgba(54,53,69,0.25);
+}
+
+/* END - common drop shadows */
+
 .centerVertical {
   align-items: center;
   display: -webkit-box; /* OLD - iOS 6-, Safari 3.1-6, BB7 */
