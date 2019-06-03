@@ -4,6 +4,10 @@
     margin: 0;
 }
 
+chip {
+    align-self: flex-start;
+}
+
 .chip-list {
     -webkit-flex-wrap: wrap;
     flex-wrap: wrap;
