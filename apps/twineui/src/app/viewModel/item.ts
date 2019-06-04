@@ -23,11 +23,10 @@ export class ItemVM {
     costCenterCosts: { [costCenterName: string] : { [costTypeCode: string] : CostVM; }; };
 
     get isNewRow() {
-        return this.code == undefined || this.code == "";
+        return this.id == undefined || this.id == "";
     }
 
     pendingDelete = false;
-    pendingDuplicate = false;
     // Easy access for others (w/o back-and-forth constructions)
     dto: ItemDto;
 }
