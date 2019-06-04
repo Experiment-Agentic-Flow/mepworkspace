@@ -10,7 +10,7 @@ import { DataPersistence } from '@nrwl/nx';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Component, Input } from '@angular/core';
 
-@Component({ selector: 'mep-drawing-select', template: '' })
+@Component({ selector: 'mep-drawingselect', template: '' })
 class MepDrawingSelectTestDoubleComponent {}
 
 @Component({ selector: 'mep-ticksheet-totals', template: '' })

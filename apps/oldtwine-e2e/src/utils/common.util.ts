@@ -313,6 +313,12 @@ export class Common {
         return MyGlobals.addedSysTime;
     }
 
+    //Method to verify the UX of table columns
+    verifyUXOfTableColumns(columnHeader, expectedColumnText): void {
+        expect(columnHeader.isDisplayed()).toBeTruthy();
+        expect(columnHeader.getText()).toBe(expectedColumnText);
+    }
+
     //Method to verify the modified date recorded in the layout
     verifyRecordedModifiedDate(modifiedDateList): any {
         modifiedDateList.getText().then((recordedDate) => {
