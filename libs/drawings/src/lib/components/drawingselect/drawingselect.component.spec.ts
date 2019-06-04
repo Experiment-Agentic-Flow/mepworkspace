@@ -54,6 +54,7 @@ describe('DrawingselectComponent', () => {
       get loaded$() { return of(true); },
       get allDrawings$() { return of();},
       get convertingDrawings$() { return of();},
+      get selectedDrawing$() { return of(); },
       convertDrawing() {},
       editDrawingName() {}
     };
