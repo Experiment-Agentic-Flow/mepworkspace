@@ -29,7 +29,7 @@ describe(ViewCostLibrariesComponent.name, () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ViewCostLibrariesComponent, MoreMenuComponent, PrimaryButtonComponent ],
+      declarations: [ViewCostLibrariesComponent, MoreMenuComponent, PrimaryButtonComponent],
       imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, StoreModule.forRoot({})],
       providers: [{ provide: Store }, { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub }]
     }).compileComponents();
@@ -96,43 +96,37 @@ describe(ViewCostLibrariesComponent.name, () => {
     expect(editCostTypeSpy).toHaveBeenCalled();
   });
 
-  it('should close the popup while cancel button clicks', () =>{
-    component.hideDeletePopup();
-    fixture.detectChanges();
-    const helper = new TestHelper(fixture.debugElement);
-    const costLibraryEle = helper.getElementById("'cantDeleteModal' +library.id") as HTMLInputElement;
-    expect(costLibraryEle).toBeTruthy;
-  })
-
-  it('should display the delete key popup', () =>{
+  it('should display the delete popup', () => {
     let library: CostLibraryDto;
     library = {
       name: 'abc',
       id: '123',
       isOnline: false
     }
-    component.showDeletePopup(library);
+    const elem = document.getElementById("dialog-box") as HTMLElement;
+    expect(elem).toBeFalsy;
+
+    component.moreClicked('delete', library);
     fixture.detectChanges();
-    const helper = new TestHelper(fixture.debugElement);
-    const costCategoryEle = helper.getElementById("'cantDeleteModal' +library.id") as HTMLInputElement;
-    expect(costCategoryEle).toBeTruthy;
+    const elem1 = document.getElementById("dialog-box") as HTMLElement;
+    expect(elem1).toBeTruthy;
   })
 
-  it('delete button should be enabled when text equals to "delete"', ()=>{
+  it('delete button should be enabled when text equals to "delete"', () => {
     component.value = 'delete';
     component.deleteButtonDisabled;
     fixture.detectChanges();
     expect(component.deleteButtonDisabled).toBe(false);
   })
 
-  it('delete button should be diabled when text not equals to "delete"', ()=>{
+  it('delete button should be diabled when text not equals to "delete"', () => {
     component.value! == 'delete';
     component.deleteButtonDisabled;
     fixture.detectChanges();
     expect(component.deleteButtonDisabled).toBeTruthy();
   })
 
-  it('delete button should be diabled when text not equals to "delete"', ()=>{
+  it('should delete cost library', () => {
     component.value! == 'delete';
     let library: CostLibraryDto;
     library = {
