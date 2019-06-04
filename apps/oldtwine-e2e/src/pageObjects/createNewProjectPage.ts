@@ -5,7 +5,14 @@ import { MyGlobals } from "../../../../apps/oldtwine-e2e/globals";
 const jsonCreateNewProjectData = require('../testData/createNewProjectData.json')
 const architectsug = jsonCreateNewProjectData.architectdropdownsuggesion;
 const common = new Common();
-const projectName = common.fnRandomChar();
+const projectName1 = common.fnRandomChar();
+const projectName2 = common.fnRandomChar();
+const projectName3 = common.fnRandomChar();
+const projectName4 = common.fnRandomChar();
+const projectName5 = common.fnRandomChar();
+const projectName6 = common.fnRandomChar();
+const projectName7 = common.fnRandomChar();
+const projectName8 = common.fnRandomChar();
 
 export class CreateNewProject {
     escButton = element(by.css("body > app-startup > app-root > div > div > div > project-creation > div.cancel-button.cursor-pointer > div"))
@@ -73,15 +80,70 @@ export class CreateNewProject {
         txtInput.sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE)
     }
 
-    //Method to add new project name dynamically during creation
+    // Method to add new project name dynamically during creation
+    // async enterDynamicValueIntoProjectNameTextBox(): Promise<any> {
+    //     browser.sleep(4000);
+    //     this.projectNameInput.click();
+    //     this.projectNameInput.sendKeys(projectName);
+    //     await this.projectNameInput.getAttribute("title").then((text) => {
+    //         MyGlobals.newlyAddedProjectName = text;
+    //     })
+    //     return MyGlobals.newlyAddedProjectName;
+    // }
+
+    // Method to name multiple projects with dynamic names during creation
     async enterDynamicValueIntoProjectNameTextBox(): Promise<any> {
-        browser.sleep(4000);
         this.projectNameInput.click();
-        this.projectNameInput.sendKeys(projectName);
-        await this.projectNameInput.getAttribute("title").then((text) => {
-            MyGlobals.newlyAddedProjectName = text;
+        this.projectNameInput.sendKeys(projectName1);
+        await this.projectNameInput.getAttribute("title").then((retrievedProjectName) => {
+            if (retrievedProjectName === MyGlobals.projectsList[0] && MyGlobals.projectsList[1] === undefined) {
+                common.clearTextFieldAndInputText(this.projectNameInput, projectName2);
+                this.projectNameInput.getAttribute("title").then((changedName) => {
+                    MyGlobals.projectsList.push(changedName);
+                })
+            }
+            else if (retrievedProjectName === MyGlobals.projectsList[0] && MyGlobals.projectsList[2] === undefined) {
+                common.clearTextFieldAndInputText(this.projectNameInput, projectName3);
+                this.projectNameInput.getAttribute("title").then((changedName) => {
+                    MyGlobals.projectsList.push(changedName);
+                })
+            }
+            else if (retrievedProjectName === MyGlobals.projectsList[0] && MyGlobals.projectsList[3] === undefined) {
+                common.clearTextFieldAndInputText(this.projectNameInput, projectName4);
+                this.projectNameInput.getAttribute("title").then((changedName) => {
+                    MyGlobals.projectsList.push(changedName);
+                })
+            }
+            else if (retrievedProjectName === MyGlobals.projectsList[0] && MyGlobals.projectsList[4] === undefined) {
+                common.clearTextFieldAndInputText(this.projectNameInput, projectName5);
+                this.projectNameInput.getAttribute("title").then((changedName) => {
+                    MyGlobals.projectsList.push(changedName);
+                })
+            }
+            else if (retrievedProjectName === MyGlobals.projectsList[0] && MyGlobals.projectsList[5] === undefined) {
+                common.clearTextFieldAndInputText(this.projectNameInput, projectName6);
+                this.projectNameInput.getAttribute("title").then((changedName) => {
+                    MyGlobals.projectsList.push(changedName);
+                })
+            }
+            else if (retrievedProjectName === MyGlobals.projectsList[0] && MyGlobals.projectsList[6] === undefined) {
+                common.clearTextFieldAndInputText(this.projectNameInput, projectName7);
+                this.projectNameInput.getAttribute("title").then((changedName) => {
+                    MyGlobals.projectsList.push(changedName);
+                })
+            }
+            else if (retrievedProjectName === MyGlobals.projectsList[0] && MyGlobals.projectsList[7] === undefined) {
+                common.clearTextFieldAndInputText(this.projectNameInput, projectName8);
+                this.projectNameInput.getAttribute("title").then((changedName) => {
+                    MyGlobals.projectsList.push(changedName);
+                })
+            }
+            else {
+                MyGlobals.projectsList.push(retrievedProjectName)
+            }
         })
-        return MyGlobals.newlyAddedProjectName;
+
+        return MyGlobals.projectsList;
     }
 
 }

@@ -9,7 +9,7 @@ import { GroupingDropDownList } from "../../pages/grouping-drop-down-list.page";
 import { formatNumber } from "@angular/common";
 import { browser } from "protractor";
 
-describe('Priced Items - Total labor summary and labor total Tests when items are ungrouped', () => {
+describe('Grouped Priced Items - Total labor summary and labor total Tests when items are ungrouped', () => {
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const estimateName = generateUniqueName('PricedItemsTotalLaborUngroupingTests');
@@ -27,7 +27,7 @@ describe('Priced Items - Total labor summary and labor total Tests when items ar
             drawingName: 'E1.1 - Trimble WCO Page 1',
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
@@ -43,7 +43,7 @@ describe('Priced Items - Total labor summary and labor total Tests when items ar
             drawingName: 'E1.1 - Trimble WCO Page 1',
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
@@ -59,7 +59,7 @@ describe('Priced Items - Total labor summary and labor total Tests when items ar
             drawingName: 'E1.1 - Trimble WCO Page 1',
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '4',
@@ -75,7 +75,7 @@ describe('Priced Items - Total labor summary and labor total Tests when items ar
             drawingName: 'E1.1 - Trimble WCO Page 1',
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
@@ -91,7 +91,7 @@ describe('Priced Items - Total labor summary and labor total Tests when items ar
             drawingName: 'E2.1 - Trimble WCO Page 1',
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
-            manufacturerName: '',
+            manufacturerName: 'Victaulic',
             itemType: 'Elbow',
             itemName: 'VIC 10 90 Elbow',
             sizeId: '2',
