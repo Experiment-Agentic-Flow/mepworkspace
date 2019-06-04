@@ -1,10 +1,12 @@
+import { DrawingsFacade } from './../../+state/drawings.facade';
+import { DrawingsConfig } from './../../config/drawings.config';
+import { Drawing } from './../../models/drawing-model';
 import { Component, OnInit, OnDestroy, Output, EventEmitter, Input } from '@angular/core';
-import { DrawingsFacade, Drawing, DrawingsConfig } from '@hcworkspace/drawings';
-import { Observable, combineLatest } from 'rxjs';
-import { TakeoffFacade, AuthState, ClearToken } from '@hcworkspace/persist';
-import {DxScrollViewModule}  from 'devextreme-angular';
+//import { DrawingsFacade, Drawing, DrawingsConfig } from '@hcworkspace/drawings';
+import { Observable, combineLatest, of } from 'rxjs';
+import { AuthState, ClearToken } from '@hcworkspace/persist';
 import { Store } from '@ngrx/store';
-import { map, takeWhile, filter, withLatestFrom } from 'rxjs/operators';
+import { map, takeWhile, filter, withLatestFrom, switchMap } from 'rxjs/operators';
 import { FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/drawings';
 @Component({
   selector: 'mep-drawingselect',
@@ -12,20 +14,17 @@ import { FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/drawings';
   styleUrls: ['./drawingselect.component.scss']
 })
 export class DrawingselectComponent implements OnInit, OnDestroy {
-  // selectedId$: Observable<string>;
   selectedDrawing$: Observable<Drawing>;
   drawingSub: any;
   drawingIdSelected: string;
   popupVisible: boolean;
   alive = true;
+
   selectedId$ = this.drawingsFacade.selectedId$;
-  //drawings$ = this.drawingsFacade.allDrawings$;
   @Output() drawingSelectedEvent = new EventEmitter<any>();
 
-  constructor(private config: DrawingsConfig, private drawingsFacade: DrawingsFacade,  private store: Store<{ auth: AuthState }>) {
-    // this.drawings$ = drawingsFacade.allDrawings$;
-     this.selectedDrawing$ = drawingsFacade.selectedDrawing$;
-    // this.selectedId$ = drawingsFacade.selectedId$;
+  constructor(private config: DrawingsConfig, private drawingsFacade: DrawingsFacade, private store: Store<{ auth: AuthState }>) {
+    this.selectedDrawing$ = drawingsFacade.selectedDrawing$;
   }
 
   loadDrawingsBusy$: Observable<boolean>;
@@ -42,40 +41,26 @@ export class DrawingselectComponent implements OnInit, OnDestroy {
   ngOnInit() {
 
     this.drawingsFacade.convertingDrawings$.pipe(takeWhile(() => this.alive)).subscribe(list => {
-      if (list === undefined ||  list.length === 0 && this.popupVisible) {
+      if (list === undefined || list.length === 0 && this.popupVisible) {
         this.popupVisible = false;
       }
     })
 
-    this.loadDrawingsBusy$ = this.drawingsFacade.loaded$.pipe(takeWhile(() => this.alive)).pipe(map(hasloaded => !hasloaded));
+    this.loadDrawingsBusy$ = this.drawingsFacade.loaded$.pipe(
+    takeWhile(() => this.alive),
+    map(hasloaded => !hasloaded));
     this._drawings$ = combineLatest(this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$).pipe(
-       map(([all, converting]) => [...all, ...converting])
+      map(([all, converting]) => [...all, ...converting])
     );
 
-    // this.drawingsFacade.allDrawings$.pipe(takeWhile(() => this.alive)).subscribe(list => {
-    //   this.drawingsFacade.selectDrawing(list[0].id);
-    // });
-
-    // this.drawingsFacade.loaded$.pipe(
-    //   filter(loaded => loaded),
-    //   withLatestFrom(this.drawingsFacade.allDrawings$),
-    //   map( ([loaded, list]) => {
-    //     this.drawingIdSelected = list[0].id;
-    //     console.log('drawing id set to ' + this.drawingIdSelected);
-    //   } )
-    // )
-    this.drawingSub = combineLatest(this.drawings$, this.selectedDrawing$, (drawings, selDrawing) => ({
-      drawings,
-      selDrawing
-    })).subscribe(pair => {
-
-      if(pair.selDrawing){
-        this.drawingIdSelected = pair.selDrawing.id;
-      }
-      if (!pair.selDrawing && pair.drawings && pair.drawings.length > 0) {
-        this.drawingsFacade.selectDrawing(pair.drawings[0].id);
-      }
-    });
+    this.drawingsFacade.selectedDrawing$.pipe(
+      takeWhile(() => this.alive),
+      withLatestFrom(this.drawingsFacade.allDrawings$)).
+      subscribe(([selectedDrawing, allDrawings]) => {
+        if (!selectedDrawing && allDrawings && allDrawings.length > 0) {
+          this.drawingsFacade.selectDrawing(allDrawings[0].id);
+        }
+      });
   }
 
 
@@ -84,7 +69,6 @@ export class DrawingselectComponent implements OnInit, OnDestroy {
   }
 
   onDrawingChanged(event) {
-
     this.popupVisible = false;
     this.drawingsFacade.selectDrawing(event.id);
     this.onDrawingSelected(event);
