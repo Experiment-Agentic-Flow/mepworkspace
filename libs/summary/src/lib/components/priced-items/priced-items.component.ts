@@ -262,8 +262,13 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
       e.component.cancelEditData();
     }
     else if (e.editorOptions) {
-      e.editorOptions.onFocusIn = (args) => {
-        const input = args.element.querySelector('.dx-texteditor-input')
+      e.editorOptions.onKeyDown = ({event}) => {
+        if(event.key === "ArrowDown" || event.key === "ArrowUp") {
+          event.stopPropagation();
+        }
+      },
+      e.editorOptions.onFocusIn = ({element}) => {
+        const input = element.querySelector('.dx-texteditor-input')
         if (input) input.select();
       }
     }

@@ -43,7 +43,7 @@ describe('Ungrouped Priced Items - Export Tests', () => {
             fittingEntryId: "5",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
-            manufacturerName: '',
+            manufacturerName: 'Cambridge-Lee',
             itemType: 'Pipe',
             itemName: 'Type L Hard Copper Tube PE',
             sizeId: '1',
@@ -58,7 +58,7 @@ describe('Ungrouped Priced Items - Export Tests', () => {
             fittingEntryId: "5",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
-            manufacturerName: '',
+            manufacturerName: 'Cambridge-Lee',
             itemType: 'Pipe',
             itemName: 'Type L Hard Copper Tube PE',
             sizeId: '1',
@@ -73,7 +73,7 @@ describe('Ungrouped Priced Items - Export Tests', () => {
             fittingEntryId: "1",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
@@ -88,7 +88,7 @@ describe('Ungrouped Priced Items - Export Tests', () => {
             fittingEntryId: "2",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
-            manufacturerName: '',
+            manufacturerName: 'Victaulic',
             itemType: 'Tee',
             itemName: 'VIC 20 Tee',
             sizeId: '2',
@@ -150,7 +150,7 @@ describe('Ungrouped Priced Items - Export Tests', () => {
         expect(worksheet.getRow(2).getCell(1).value).toEqual(dataArray[2].itemType);
         expect(worksheet.getRow(2).getCell(2).value).toEqual(dataArray[2].itemName);
         expect(worksheet.getRow(2).getCell(3).value).toEqual(dataArray[2].sizeId);
-        expect(worksheet.getRow(2).getCell(4).value).toEqual(null);
+        expect(worksheet.getRow(2).getCell(4).value).toEqual(dataArray[2].manufacturerName);
         expect(worksheet.getRow(2).getCell(5).value).toEqual(dataArray[2].quantity);
         expect(worksheet.getRow(2).getCell(6).value).toEqual(dataArray[2].unitPrice);
         expect(worksheet.getRow(2).getCell(7).value).toEqual(null);
@@ -170,7 +170,7 @@ describe('Ungrouped Priced Items - Export Tests', () => {
         expect(worksheet.getRow(3).getCell(1).value).toEqual(dataArray[0].itemType);
         expect(worksheet.getRow(3).getCell(2).value).toEqual(dataArray[0].itemName);
         expect(worksheet.getRow(3).getCell(3).value).toEqual(dataArray[0].sizeId);
-        expect(worksheet.getRow(3).getCell(4).value).toEqual(null);
+        expect(worksheet.getRow(3).getCell(4).value).toEqual(dataArray[0].manufacturerName);
         expect(worksheet.getRow(3).getCell(5).value).toEqual(rolledUpQuantity);
         expect(worksheet.getRow(3).getCell(6).value).toEqual(dataArray[0].unitPrice);
         expect(worksheet.getRow(3).getCell(7).value).toEqual(null);
@@ -188,7 +188,7 @@ describe('Ungrouped Priced Items - Export Tests', () => {
         expect(worksheet.getRow(4).getCell(1).value).toEqual(dataArray[3].itemType);
         expect(worksheet.getRow(4).getCell(2).value).toEqual(dataArray[3].itemName);
         expect(worksheet.getRow(4).getCell(3).value).toEqual(dataArray[3].sizeId);
-        expect(worksheet.getRow(4).getCell(4).value).toEqual(null);
+        expect(worksheet.getRow(4).getCell(4).value).toEqual(dataArray[3].manufacturerName);
         expect(worksheet.getRow(4).getCell(5).value).toEqual(dataArray[3].quantity);
         expect(worksheet.getRow(4).getCell(6).value).toEqual(dataArray[3].unitPrice);
         expect(worksheet.getRow(4).getCell(7).value).toEqual(null);
