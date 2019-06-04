@@ -25,8 +25,9 @@ export class CosttypeService extends CrudService {
   }
 
    //Duplicate
-  duplicateCostType(costType: CostTypeDto): Observable<CostTypeDto> {
-    return this.postRequest<CostTypeDto>(`${costType.id}/duplicate`, costType)
-    .pipe(tap(data => console.log('duplicateCostType: ' + JSON.stringify(data))));
+  duplicateCostType(id: string): Observable<CostTypeDto> {
+    const requestTarget = `${id}/duplicate`;
+    const obs: Observable<CostTypeDto> = this.postRequest<CostTypeDto>(requestTarget, undefined);
+    return obs.pipe(tap(data => console.log('duplicateCostType: ' + JSON.stringify(data))));
   }
 }

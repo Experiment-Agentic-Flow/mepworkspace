@@ -80,6 +80,7 @@ export class DuplicateCostType implements Action {
 
 export class CostTypeDuplicated implements Action {
   readonly type = CosttypesActionTypes.CostTypeDuplicated;
+  constructor(public payload: CostTypeDto) { };
 }
 
 export class CostTypeDuplicateError implements Action {
