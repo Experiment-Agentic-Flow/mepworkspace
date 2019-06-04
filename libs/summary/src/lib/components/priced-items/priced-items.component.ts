@@ -3,13 +3,12 @@ import { formatNumber } from "@angular/common";
 import { SummaryFacade } from "../../+state/summary.facade";
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { calculateTotalLabor, calculateTotalPrice } from "../../models/priced-item.view-model";
 import { PricedItem } from "../../models/priced-item.model";
 import { map, distinctUntilChanged, take, skip } from "rxjs/operators";
-import { Observable, combineLatest, BehaviorSubject,  Subscription } from "rxjs";
+import { Observable, combineLatest, BehaviorSubject, Subscription } from "rxjs";
 import { PricedItemsOrderService, ItemTypeOrder } from "../../services/priced-items-order.service";
 import { LocaleService } from "@hcworkspace/share";
-import { RolledUpItemViewModel } from "./rolledup-item.view-model";
+import { RolledUpItemViewModel, calculateTotalLaborHours, calculateTotalPrice } from "./rolledup-item.view-model";
 import { DxDataGridComponent } from "devextreme-angular";
 
 interface GroupRowInfo {
@@ -50,7 +49,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
   private readonly keyFieldName = 'id';
   private summarySubscription: Subscription;
   private pricedItemTypeOrder: ItemTypeOrder[];
-  
+
   @ViewChild('pricedItemsGrid') dataGrid: DxDataGridComponent;
 
   get currentDate() { return Date.now() }
@@ -66,7 +65,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
     this.pricedItemTypeOrder = this.itemOrderService.getItemTypeOrder();
 
     this.totalLaborHours$ = this.summaryFacade.pricedItems$.pipe(
-      map(items => items.reduce((current, item) => current + calculateTotalLabor(item), 0))
+      map(items => items.reduce((current, item) => current + calculateTotalLaborHours(item), 0))
     );
 
     this.totalMaterialCost$ = this.summaryFacade.pricedItems$.pipe(
@@ -82,9 +81,9 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
     ];
 
     this.groupPickerOptions$ = new BehaviorSubject(this.groupPickerOptions);
-    
+
     this.pickedGroups$ = this.groupPickerOptions$.pipe(
-      map(items => items.filter(item => item.selected === true)), 
+      map(items => items.filter(item => item.selected === true)),
       map(items => items.map(item => item.dataField)),
       map(items => items ? items : [])
     );
@@ -271,10 +270,10 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
   }
 
   customizeExcelCell(options) {
-    if(options.gridCell.rowType === 'data') {
-      switch(options.gridCell.column.dataField) {
+    if (options.gridCell.rowType === 'data') {
+      switch (options.gridCell.column.dataField) {
         case 'discountMultiplier':
-          if(options.gridCell.data.price === 0) { options.value = undefined; };
+          if (options.gridCell.data.price === 0) { options.value = undefined; };
           options.numberFormat = '0.000';
           break;
         case 'laborHours':
@@ -300,9 +299,9 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
 
   applyMissingInformationFilter() {
     this.currentFilter = [
-      ['!', [ 'netPrice', '>', 0]],
+      ['!', ['netPrice', '>', 0]],
       'or',
-      ['!', [ 'laborHours', '>', 0]]
+      ['!', ['laborHours', '>', 0]]
     ];
     this.dataGrid.instance.filter(this.currentFilter);
   }
