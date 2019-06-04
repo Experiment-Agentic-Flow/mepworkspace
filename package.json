@@ -119,6 +119,7 @@
     "puppeteer": "^1.13.0",
     "request": "^2.88.0",
     "request-promise-native": "^1.0.7",
+    "rxjs-watcher": "^1.1.2",
     "svg-inline-loader": "0.8.0",
     "ts-node": "~5.0.1",
     "tsickle": ">=0.33.1",
