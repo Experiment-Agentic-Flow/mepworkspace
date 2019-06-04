@@ -12,6 +12,7 @@ import { of } from 'rxjs';
 import { TestHelper } from '../../../../test/TestHelper';
 import { CostLibraryDto } from '@hcworkspace/twine-persist';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { PrimaryButtonComponent } from './../../../common/buttons/PrimaryButtonComponent';
 
 // Share w/ others
 export const costLibrariesFacadeStub = <any>{
@@ -28,7 +29,7 @@ describe(ViewCostLibrariesComponent.name, () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ViewCostLibrariesComponent, MoreMenuComponent],
+      declarations: [ViewCostLibrariesComponent, MoreMenuComponent, PrimaryButtonComponent ],
       imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, StoreModule.forRoot({})],
       providers: [{ provide: Store }, { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub }]
     }).compileComponents();
@@ -74,7 +75,7 @@ describe(ViewCostLibrariesComponent.name, () => {
     };
     component.getMoreItems(library);
     fixture.detectChanges();
-    expect(component.moreMenuItems).toBeTruthy;
+    expect(component.moreMenuItems).toBeTruthy();
   });
 
   it('should update status flag', () => {
@@ -94,4 +95,54 @@ describe(ViewCostLibrariesComponent.name, () => {
     fixture.detectChanges();
     expect(editCostTypeSpy).toHaveBeenCalled();
   });
+
+  it('should close the popup while cancel button clicks', () =>{
+    component.hideDeletePopup();
+    fixture.detectChanges();
+    const helper = new TestHelper(fixture.debugElement);
+    const costLibraryEle = helper.getElementById("'cantDeleteModal' +library.id") as HTMLInputElement;
+    expect(costLibraryEle).toBeTruthy;
+  })
+
+  it('should display the delete key popup', () =>{
+    let library: CostLibraryDto;
+    library = {
+      name: 'abc',
+      id: '123',
+      isOnline: false
+    }
+    component.showDeletePopup(library);
+    fixture.detectChanges();
+    const helper = new TestHelper(fixture.debugElement);
+    const costCategoryEle = helper.getElementById("'cantDeleteModal' +library.id") as HTMLInputElement;
+    expect(costCategoryEle).toBeTruthy;
+  })
+
+  it('delete button should be enabled when text equals to "delete"', ()=>{
+    component.value = 'delete';
+    component.deleteButtonDisabled;
+    fixture.detectChanges();
+    expect(component.deleteButtonDisabled).toBe(false);
+  })
+
+  it('delete button should be diabled when text not equals to "delete"', ()=>{
+    component.value! == 'delete';
+    component.deleteButtonDisabled;
+    fixture.detectChanges();
+    expect(component.deleteButtonDisabled).toBeTruthy();
+  })
+
+  it('delete button should be diabled when text not equals to "delete"', ()=>{
+    component.value! == 'delete';
+    let library: CostLibraryDto;
+    library = {
+      name: 'abc',
+      id: '123',
+      isOnline: false
+    }
+    component.deleteCostLibrary(library);
+    fixture.detectChanges();
+    expect(library).toBeFalsy;
+  })
+
 });

@@ -84,7 +84,6 @@ export class CosttypeRowComponent implements OnInit {
   }
 
   applyNameChanges() {
-debugger;
     if (this.name.hasError) {
       return;
     }
@@ -108,7 +107,6 @@ debugger;
   }
 
   applyChanges(textLogic: TextInputLogic, costFieldName: string) {
-    debugger;
     if (this.isNewRow) {
       return;
     }

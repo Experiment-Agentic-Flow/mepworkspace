@@ -4,6 +4,8 @@ import { LocalizationManager } from '../../../common/localization/LocalizationMa
 import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { CostLibrariesFacade, CostLibraryDto } from '@hcworkspace/twine-persist';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import * as $ from 'jquery';
+import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 
 @Component({
   selector: 'hcworkspace-viewcostlibraries',
@@ -15,11 +17,14 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
   newCostLibraries$;
   moreMenuItems: DropdownItem[] = [];
   costLibraryCollection: CostLibraryDto[];
+  deleteText: string = '';
+  public name: TextInputLogic;
 
   constructor(private costLibraryFacade: CostLibrariesFacade) {
     this.costLibraryFacade.allCostlibraries$.subscribe(results => {
       this.costLibraryCollection = <CostLibraryDto[]>results;
     });
+    this.name = new TextInputLogic();
   }
 
   ngOnInit() {
@@ -60,7 +65,7 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
 
   moreClicked(key: string, costLibrary: CostLibraryDto) {
     if (key == 'delete') {
-      this.costLibraryFacade.deleteCostLibrary(costLibrary.id);
+      this.showDeletePopup(costLibrary);
     }
     if (key == MoreKeys.statusOnline || key == MoreKeys.statusOffline) {
       costLibrary.isOnline = !costLibrary.isOnline;
@@ -73,4 +78,42 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
       this.costLibraryFacade.updateCostLibrary(cdto.id, patch);
     }
   }
+  private _keyCantDeleteModal: string = "#cantDeleteModal";
+
+  //To display popup 
+  showDeletePopup(costLibrary: CostLibraryDto) {
+    this._keyCantDeleteModal = "#cantDeleteModal";
+    this._keyCantDeleteModal = this._keyCantDeleteModal + costLibrary.id;
+    $(this._keyCantDeleteModal).show();
+  }
+
+  //To hide delete popup 
+  hideDeletePopup() {
+    $(this._keyCantDeleteModal).hide();
+    this.value = '';
+  }
+
+  //Deleting Cost Library
+  deleteCostLibrary(costLibrary: CostLibraryDto) {
+    if (this.deleteText.toLowerCase() == 'delete') {
+      this.costLibraryFacade.deleteCostLibrary(costLibrary.id);
+      this.deleteText = "";
+    }
+  }
+
+  //Enable or disable delete button in the popup
+  get deleteButtonDisabled() {
+    if (this.value == 'delete')
+      return false;
+    else if (this.value! == 'delete' || this.hasValue || this.value.trim() == '')
+      return true;
+  }
+
+  // To hold value from inputs
+  get value() { return this.deleteText.toLowerCase(); }
+  set value(val: string) {
+    this.deleteText = val;
+  }
+
+  get hasValue(): boolean { return this.value != undefined && this.value.length > 0; }
 }
