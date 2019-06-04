@@ -177,13 +177,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         }
 
         const itemRow = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
-
-        // CdkVirtualForOf does not seem to listen to changes in the contents of the list...
-        //this.itemRows.push(itemRow);
-
-        // ...so for the moment we are just replacing the whole list.  not ideal.
-        const copiedList = this.itemRows.concat([itemRow]);
-        this.itemRows = copiedList;
+        this.updateItemRows(itemRow);
         
         if (someItemRowWasSelected) {
             someItemRowWasSelected.isSelected = false;
@@ -232,11 +226,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         this.itemRows.remove(itemRow);
         this._library.items.remove(itemRow.item);
 
-        // CdkVirtualForOf does not seem to listen to changes in the contents of the list...
-
-        // ...so for the moment we are just replacing the whole list.  not ideal.
-        const copiedList = this.itemRows.concat([]);
-        this.itemRows = copiedList;
+        this.updateItemRows(undefined);
 
         // if the deleted row was the last row, we will put the focus on the previous row
         if (index >= this.itemRows.length)
@@ -383,12 +373,15 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         this._library.items.push(item);
 
         const itemRow = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
+        this.updateItemRows(itemRow);
+    }
 
+    private updateItemRows(itemRow: ItemRow){
         // CdkVirtualForOf does not seem to listen to changes in the contents of the list...
         //this.itemRows.push(itemRow);
 
         // ...so for the moment we are just replacing the whole list.  not ideal.
-        const copiedList = this.itemRows.concat([itemRow]);
+        const copiedList = this.itemRows.concat(itemRow? [itemRow] : []);
         this.itemRows = copiedList;
     }
 }
