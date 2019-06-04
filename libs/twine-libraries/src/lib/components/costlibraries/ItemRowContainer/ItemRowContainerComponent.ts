@@ -240,14 +240,6 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
         }
     }
 
-    @Input() set duplicated(value: boolean){
-        console.log("duplicated", value, this.item)
-        if (this.item){
-            if (value)
-                this.menuItems[0].disabled = this.menuItems[1].disabled = false;
-        }
-    }
-
     focusChanged(itemRow: ItemRow, focused: boolean) {
         this.rowHelper.rowHilited(focused ? itemRow : undefined);
     }
