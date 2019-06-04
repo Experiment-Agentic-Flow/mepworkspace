@@ -231,8 +231,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
 
     moreClicked(key: string) {
         if (key == MoreKeys.Duplicate){
-            this.item.pendingDuplicate = true;
-            this.menuItems[0].disabled = this.menuItems[1].disabled = true;
+            // Don't disable menu since duplicate is similar to add and not destructive
             this.itemDuplicated.emit({itemRow: this.itemRow, item: this.item});
         } else if (key == MoreKeys.Delete){
             this.item.pendingDelete = true;
@@ -242,6 +241,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
     }
 
     @Input() set duplicated(value: boolean){
+        console.log("duplicated", value, this.item)
         if (this.item){
             if (value)
                 this.menuItems[0].disabled = this.menuItems[1].disabled = false;
@@ -310,7 +310,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
         //this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, fieldName: fieldName});
         //this.saveChange2(itemRow.item, values);
         
-        if (values["fieldName"] == "code" && values["oldValue"] == "" && values["newValue"] != ""){
+        if (values["fieldName"] == "id"){
             this.menuItems[0].disabled = false;
             // TODO: Disable inputs if pending delete/duplicate?
         }

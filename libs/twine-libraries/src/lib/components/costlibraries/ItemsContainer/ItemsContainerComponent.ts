@@ -213,13 +213,13 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             itemRow = this.itemRows.firstOrDefault(ir => ir.id === itemIdOrRow);     
 
         if (itemRow) {
-            if (!this.library.isSampleLib){
+            if (!this.library.isSampleLib && !itemRow.item.isNewRow){
                 this.itemService.delete(itemRow.id).subscribe(
                     () => this.onItemRowDeleted(itemRow),
                     error => console.log("TODO: Handle error", error)
                 );
             } else {
-                alert(`pretend we saved-to-persist the removal of the row '${itemRow.item.description}'`); 
+                //alert(`pretend we saved-to-persist the removal of the row '${itemRow.item.description}'`); 
                 this.onItemRowDeleted(itemRow);
             }
         }
@@ -299,48 +299,23 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             itemRow = this.itemRows.firstOrDefault(ir => ir.id === itemIdOrRow);     
 
         if (itemRow) {
-            const clone = new ItemDto();
-            Object.assign(clone, itemRow.item.dto);
-            clone.id = undefined;
-            clone.code = undefined;
+            const cloneDto = new ItemDto();
+            Object.assign(cloneDto, itemRow.item.dto);
+            cloneDto.id = !this.library.isSampleLib? undefined : itemRow.id + " clone";
+            cloneDto.code = undefined;
 
-            if (!this.library.isSampleLib){
-                this.itemService.add(clone).subscribe(
-                    data => this.onItemRowDuplicated(data, itemRow),
-                    error => {
-                        console.log("TODO: Handle error", error);
-                        this.clearPendingDuplicate(itemRow);
-                    }
-                );
-            } else {
-                const clone = new ItemDto();
-                clone.id = itemRow.id + " clone";
-                this.onItemRowDuplicated(clone, itemRow);
-            }
+            let cloneItem = new Item();
+            Object.assign(cloneItem, itemRow.item);
+            cloneItem.id = cloneDto.id;
+            cloneItem.code = undefined;
+
+            // Add it to lib
+            this._library.items.push(cloneItem);
+            this.addItemRow(cloneItem);
+
+            this.showSnackbar("ItemsContainerComponent_ItemDuplicated", [], SnackbarEntryActionType.None, undefined);
         }
     }
-
-    private onItemRowDuplicated(dto: ItemDto, sourceRow: ItemRow){
-        this.clearPendingDuplicate(sourceRow);
-
-        let clone = new Item();
-        Object.assign(clone, sourceRow.item);
-        clone.id = dto.id;
-        clone.code = undefined;
-
-        // Add it to lib
-        this._library.items.push(clone);
-        this.addItemRow(clone);
-
-        this.showSnackbar("ItemsContainerComponent_ItemDuplicated", [], SnackbarEntryActionType.None, undefined);
-    }
-
-    private clearPendingDuplicate(itemRow: ItemRow){
-        itemRow.item.pendingDuplicate = false;
-        this.duplicated = true;
-    }
-
-    duplicated = false;
 
     public fieldChanged(change: {itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object}) {
         /*
