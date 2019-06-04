@@ -61,7 +61,7 @@
       <!-- Modal based on bootstrap's -->
       <div class="modal" id="cantDeleteModal{{lib.id}}">
         <div class="modal-dialog twine-modal-dialog" style="width: 390px; margin-top: 300px">
-          <div class="modal-content flex-column" style="padding: 20px">
+          <div id="dialog-box" class="modal-content flex-column" style="padding: 20px">
             <div id="confirm-delete" class="modal-title flex-column">Confirm Delte Cost Library</div>
 
             <div id="confirm-permanently-delete" class="flex-column"
@@ -74,7 +74,7 @@
               <div id="type-delete" class="flex-column align-self-center"
                 style="color: #6A6976;	font-size: 12px; margin: 0px 20px;">Type "delete" to confirm </div>
               <div id="delete-text" class="flex-column"><input type="text" class="delete-textinput"
-                  [(ngModel)]="deleteText"></div>
+                [(ngModel)]="deleteText"></div>
             </div>
 
             <div id="confirm-cancel-delete" class="modal-footer flex-row d-flex justify-content-between">
