@@ -9,7 +9,7 @@ import { takeoffData } from "../../../../../../test-data/takeoff-data";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 
-describe('Priced Items - missing net price warning tests', () => {
+describe('Ungrouped Priced Items - missing net price warning tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const warningsPage = new WarningsPage();
     const estimateName = generateUniqueName('PricedItemsMissingNetPriceWarningTests');
