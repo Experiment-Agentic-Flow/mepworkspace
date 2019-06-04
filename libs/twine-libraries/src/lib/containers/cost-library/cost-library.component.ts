@@ -140,6 +140,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   mapItemDtoToVM(libraryVM: LibraryDataVM, dto: ItemDto, vm: ItemVM) {
+    vm.dto = dto;
     vm.code = dto.code;
     vm.description = dto.description;
     vm.formulaId = dto.formulaId;
@@ -246,6 +247,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     //this.mapItemVMToDto(dto, item);
 
     if (!this.library.isSampleLib){
+      // This adds item to DB, and cancel has to delete it from DB
+      // TODO: Revisit
       this.costLibraryItemService.add(item).subscribe(data => {
         item.id = data.id;
         this.onItemAdded(item);
