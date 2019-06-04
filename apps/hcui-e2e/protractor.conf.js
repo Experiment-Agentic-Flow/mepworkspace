@@ -128,7 +128,12 @@ exports.config = {
 
     // Rich new
     //'./specs/logon.e2e-spec.ts'
-    './specs/create-estimate.e2e-spec.ts'
+    //'./specs/create-estimate.e2e-spec.ts'
+    //'./specs/edit-estimate.e2e-spec.ts'
+    //'./specs/delete-estimate.e2e-spec.ts'
+    './spec/delete-all-auotmation-estimates.e2e-spec.ts'
+
+    
     
 
     
@@ -145,9 +150,10 @@ exports.config = {
     //Test : './src/**/pricedItems/specs/test.e2e-spec.ts',
     allTests: './specs/*.e2e-spec.ts',
     test: [
-      './specs/logon.e2e-spec.ts',
-      './specs/create-estimate.e2e-spec.ts'//,
-      //'./specs/blank-drawing-name-tests.e2e-spec.ts'
+      //'./specs/logon.e2e-spec.ts',
+      //'./specs/create-estimate.e2e-spec.ts',
+      //'./specs/edit-estimate.e2e-spec.ts',
+      './specs/delete-estimate.e2e-spec.ts'
     ],
   },
 

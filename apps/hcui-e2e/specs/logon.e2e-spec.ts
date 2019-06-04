@@ -54,9 +54,9 @@ describe('HCUI - HoneycombUI Logon Page', () => {
             if (result.status === 'failed') {
 
                 let retryHelper = new RetryHelper();
-                let logonSpec = 'logon.e2e-spec.ts';
+                let specName = 'logon.e2e-spec.ts';
                 
-                retryHelper.retryHelperAddFailedSpecFile(logonSpec);
+                retryHelper.retryHelperAddFailedSpecFile(specName);
             };
           },
         };

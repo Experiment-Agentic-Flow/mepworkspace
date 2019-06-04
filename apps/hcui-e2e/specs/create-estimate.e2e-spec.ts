@@ -37,7 +37,7 @@ describe('HCUI - Create estimate', () => {
 
             estimateHelper.createEstimate();
             
-            expect(estimateHelper.verifyCreateEstimate()).toBe('estimateNameUsedInTest');
+            expect(estimateHelper.verifyCreateEstimate()).toBe(estimateNameUsedInTest);
              
         });
 
@@ -47,9 +47,9 @@ describe('HCUI - Create estimate', () => {
             if (result.status === 'failed') {
 
                 let retryHelper = new RetryHelper();
-                let logonSpec = 'create-estimate.e2e-spec.ts';
+                let specName = 'create-estimate.e2e-spec.ts';
 
-                retryHelper.retryHelperAddFailedSpecFile(logonSpec);
+                retryHelper.retryHelperAddFailedSpecFile(specName);
             };
           },
         };
