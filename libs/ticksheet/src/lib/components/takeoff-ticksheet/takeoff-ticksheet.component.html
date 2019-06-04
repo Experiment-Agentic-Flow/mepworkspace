@@ -45,18 +45,18 @@
             <dxo-texts [confirmDeleteMessage]="null"></dxo-texts>
           </dxo-editing>
 
-          <dxi-column dataField="id" [visible]=false></dxi-column>
-          <dxi-column dataField="takeoffId" [visible]=false></dxi-column>
-          <dxi-column dataField="picklistName" [visible]=false></dxi-column>
-          <dxi-column dataField="systemId" [visible]=false></dxi-column>
-          <dxi-column dataField="systemName" [visible]=false></dxi-column>
-          <dxi-column dataField="systemColor" [visible]=false></dxi-column>
-          <dxi-column dataField="fittingEntryId" [visible]=false></dxi-column>
-          <dxi-column dataField="itemName" [visible]=false></dxi-column>
-          <dxi-column dataField="type" [visible]=false></dxi-column>
-          <dxi-column dataField="customItem" [visible]=false></dxi-column>
-          <dxi-column dataField="jobItem" [visible]=false></dxi-column>
-          <dxi-column dataField="picklistId" [visible]=false></dxi-column>
+          <dxi-column dataField="id" [visible]="false"></dxi-column>
+          <dxi-column dataField="takeoffId" [visible]="false"></dxi-column>
+          <dxi-column dataField="picklistName" [visible]="false"></dxi-column>
+          <dxi-column dataField="systemId" [visible]="false"></dxi-column>
+          <dxi-column dataField="systemName" [visible]="false"></dxi-column>
+          <dxi-column dataField="systemColor" [visible]="false"></dxi-column>
+          <dxi-column dataField="fittingEntryId" [visible]="false"></dxi-column>
+          <dxi-column dataField="itemName" [visible]="false"></dxi-column>
+          <dxi-column dataField="type" [visible]="false"></dxi-column>
+          <dxi-column dataField="customItem" [visible]="false"></dxi-column>
+          <dxi-column dataField="jobItem" [visible]="false"></dxi-column>
+          <dxi-column dataField="picklistId" [visible]="false"></dxi-column>
 
           <!-- flatId is the concatenation of  picklistId to systemId; the unique identifer into the select box-->
           <dxi-column dataField="flatId" caption="Picklist" [setCellValue]="setMaterialValue"
@@ -288,7 +288,7 @@
         </mep-drawing-scale>
       </div>
       <!--only show instructions once scale is defined-->
-      <div *ngIf="(activeDrawingScale$ | async) && (allTakeoff$ | async).length===0 && !ticksheetCollapsed"
+      <div *ngIf="enableOST && (activeDrawingScale$ | async) && (allTakeoff$ | async).length===0  && !ticksheetCollapsed"
         style="max-width: 90%;padding-left:20px;padding-right:10px" id="takeoffInstructPanel">
         <!--only show instructions if there is not takeoff yet-->
         <mep-takeoffinstruct></mep-takeoffinstruct>

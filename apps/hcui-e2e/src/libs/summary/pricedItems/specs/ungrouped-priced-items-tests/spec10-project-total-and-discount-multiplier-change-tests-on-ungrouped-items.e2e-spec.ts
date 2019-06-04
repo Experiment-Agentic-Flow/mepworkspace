@@ -8,7 +8,7 @@ import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { formatNumber } from "@angular/common";
 
-describe('Priced Items - Project total when Discount multiplier changed Tests ', () => {
+describe('Ungrouped Priced Items - Project total when Discount multiplier changed Tests ', () => {
     const pricedItemsPage = new PricedItemsPage();
     const estimateName = generateUniqueName('PricedItemsProjectTotalDiscountChangeTests');
     const takeoffPage = new TakeoffPage();
@@ -25,7 +25,7 @@ describe('Priced Items - Project total when Discount multiplier changed Tests ',
             fittingEntryId: "5",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
-            manufacturerName: '',
+            manufacturerName: 'Cambridge-Lee',
             itemType: 'Pipe',
             itemName: 'Type L Hard Copper Tube PE',
             sizeId: '1',
@@ -40,7 +40,7 @@ describe('Priced Items - Project total when Discount multiplier changed Tests ',
             fittingEntryId: "5",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
-            manufacturerName: '',
+            manufacturerName: 'Cambridge-Lee',
             itemType: 'Pipe',
             itemName: 'Type L Hard Copper Tube PE',
             sizeId: '1',
@@ -55,7 +55,7 @@ describe('Priced Items - Project total when Discount multiplier changed Tests ',
             fittingEntryId: "1",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
@@ -70,7 +70,7 @@ describe('Priced Items - Project total when Discount multiplier changed Tests ',
             fittingEntryId: "2",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
-            manufacturerName: '',
+            manufacturerName: 'Victaulic',
             itemType: 'Tee',
             itemName: 'VIC 20 Tee',
             sizeId: '2',
@@ -85,14 +85,14 @@ describe('Priced Items - Project total when Discount multiplier changed Tests ',
             fittingEntryId: "2",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
-            manufacturerName: '',
+            manufacturerName: 'Victaulic',
             itemType: 'Tee',
             itemName: 'VIC 20 Tee',
             sizeId: '2',
             quantity: 0,
-            unitPrice: 1.00,
+            unitPrice: 0.00,
             discountMultiplier: 1.000,
-            netPrice: 1.00,
+            netPrice: 0.00,
             unitLabor: 0.333,
         },
     ]
@@ -130,7 +130,7 @@ describe('Priced Items - Project total when Discount multiplier changed Tests ',
     })
     
     it('Test 1 - ensure that project total is correct when discount multiplier is changed when items are ungrouped', async () => {
-        pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.DiscountMultiplier, '99.333');
+        await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.DiscountMultiplier, '99.333');
 
         const newNetPriceForRow1 = formatNumber(dataArray[2].unitPrice * 99.333, ''+localisation, '1.2-2');
         const newTotalPriceForRow1 = formatNumber(dataArray[2].quantity * parseFloat(newNetPriceForRow1.replace(/,/g,'')), ''+localisation, '1.2-2');
