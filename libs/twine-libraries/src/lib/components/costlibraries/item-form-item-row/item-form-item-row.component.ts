@@ -176,7 +176,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
                 if (fieldName === this.itemKeyFieldName && ! this.item.id) {
                     this.addItem(newValue, this.itemKeyFieldName);
                 } else {
-                    this.updateItem(newValue, fieldName)
+                    this.updateItem(fieldName, newValue, oldValue);
                 }
             }
         }
@@ -222,13 +222,16 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         });
     }
 
-    private updateItem(newValue: any, fieldName: string) {
+    private updateItem(fieldName: string, newValue: any, oldValue: any) {
         const patch = new JsonPatch();
 
         // TODO: Double check any missing props
         patch.replace(fieldName, newValue);
         this.itemService.update(this.item.id, patch).subscribe(nullReturned => {
             this.item[fieldName] = newValue;
+
+            if (fieldName == "code" && oldValue == "")
+                this.fieldChanged.emit({fieldName: fieldName, newValue: newValue, oldValue: oldValue});
         },
         error => {
             // TODO: show error state
