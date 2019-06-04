@@ -9,4 +9,13 @@ button.btn.btn-light{
     display: flex;
     justify-content: center;
     align-items: center;
+    background-color: white;
+    &:hover{
+        background-color: rgb(234, 236, 239);
+    }
+}
+
+button.btn.btn-light.btn-disabled{
+    pointer-events: none;
+    color: gray;
 }

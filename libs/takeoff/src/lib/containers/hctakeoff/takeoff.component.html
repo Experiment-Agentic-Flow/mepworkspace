@@ -157,7 +157,7 @@
     <div class="control-section">
       <div class="inner-container grey-border-right">
         <div class="control-section-title">Rotate</div>
-        <mep-drawing-rotation [activeDrawing]="activeDrawing">
+        <mep-drawing-rotation [activeDrawing]="activeDrawing" [canRotate]="activeAnnotations?.objects?.length == 0">
         </mep-drawing-rotation>
       </div>
     </div>
