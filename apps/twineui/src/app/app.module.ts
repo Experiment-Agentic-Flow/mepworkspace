@@ -43,6 +43,8 @@ import { summaryConfig } from './module-configs/summaryConfig';
 import { TwineCommonModule } from "../../../../libs/twine-libraries/src/lib/common/twine-common.module"
 // TODO: Location and sharing w/ others
 import { TwineLocComponent } from './TwineLocComponent';
+import { LoggerModule } from '@hcworkspace/logger';
+import { loggerConfig } from './module-configs/loggerConfig';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -70,6 +72,7 @@ const env = browserWindow['__environment'] || {}
     PicklistModule,
     MatIconModule,
     PersistModule.forRoot(persistConfig),
+    LoggerModule.forRoot(loggerConfig),
     LicenseModule,
     TwineLibrariesModule,
     TwinePersistModule.forRoot(persistConfig),
