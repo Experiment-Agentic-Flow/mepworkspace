@@ -67,10 +67,11 @@
     color: rgb(25, 124, 182);
 }
 
-.vertical-menu a.active span.currently-selected{
+.vertical-menu a span.currently-selected{
     padding: 3px 0;
     border-bottom: 2px solid rgb(25, 124, 182);
     color: rgb(25, 124, 182);
+    font-weight: bold;
 }
 
 .vertical-menu-estimates{

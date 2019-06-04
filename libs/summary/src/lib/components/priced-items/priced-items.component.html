@@ -216,11 +216,15 @@
             <div *dxTemplate="let item of 'listItem'">
               <div [attr.data-test]="'group-item:' + item.dataField">{{item.name}}</div>
             </div>
-
           </dx-list>
-    </dx-drop-down-box>
-  </div>
+      </dx-drop-down-box>
+    </div>
 
+    <div *dxTemplate="let data of 'exportButton'">
+      <button type="button" class="btn btn-special" (click)="exportToExcel()" id="priced-items-grid-export-button">
+        {{(selectedPricedItems$ | async).length > 0 ? 'Export selected items' : 'Export all items'}}
+      </button>
+    </div>
   </dx-data-grid>
 
 </div>

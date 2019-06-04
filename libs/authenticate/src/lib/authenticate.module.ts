@@ -8,6 +8,7 @@ import { DxPopoverModule } from 'devextreme-angular';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { EffectsModule } from '@ngrx/effects';
 import { HttpinterceptService, authreducer, AuthEffects } from '@hcworkspace/persist';
+import { LoggerModule } from '@hcworkspace/logger';
 
 export const authenticateRoutes: Route[] = [];
 @NgModule({
@@ -15,6 +16,7 @@ export const authenticateRoutes: Route[] = [];
     CommonModule,
     RouterModule,
     DxPopoverModule,
+    LoggerModule,
     StoreModule.forFeature('auth', authreducer),
     EffectsModule.forFeature([AuthEffects]),
 
