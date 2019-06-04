@@ -432,6 +432,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   saveData() {
     this.tickSheetDataGrid.instance.saveEditData();
     if (this.activeCommand === null) this.isEditing = false;
+    this.gridNoTakeoff = true;
   }
 
   deleteRow(row, data) {
@@ -471,7 +472,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     if (newRecord.id) {
       const updateItem = this.activeAuditTrail.find(this.findIndexToUpdate, newRecord.id);
 
-      const selectedFitting:TakeoffPartView = this.items.find(item => item.fittingEntryId === newRecord.fittingEntryId);
+      const selectedFitting: TakeoffPartView = this.items.find(item => item.fittingEntryId === newRecord.fittingEntryId);
       newRecord.materialName = selectedFitting.materialName;
       newRecord.itemType = selectedFitting.product;
       newRecord.manufacturerName = selectedFitting.manufacturerName;

@@ -1,7 +1,7 @@
 <ng-select [items]="drawings$ | async" placeholder="Select or type a drawing" bindLabel="name" bindValue="id" id="drawingSelect"
- (change)="onDrawingChanged($event)"  [ngModel]="selectedId$ | async">
+  (change)="onDrawingChanged($event)" [ngModel]="selectedId$ | async"><!--[ngModel]="selectedId$ | async" [(ngModel)]="drawingIdSelected"-->
   <ng-template ng-option-tmp let-item="item">
-      {{item.name}}
+    <div title="{{item.name}}">{{item.name}}</div>
     <span [ngStyle]="{'background-color': item.color, 'width':'24px', 'height':'24px', 'float':'right'}"></span>
   </ng-template>
 
@@ -11,7 +11,6 @@
     </div>
   </ng-template>
 </ng-select>
-
 <dx-popup [width]="800" [height]="1000" [showTitle]="false" title="Create New System" [dragEnabled]="false"
   [closeOnOutsideClick]="true" [(visible)]="popupVisible">
   <div *dxTemplate="let data of 'content'" class="allowScrolling">
