@@ -98,7 +98,6 @@ export class CosttypeRowComponent implements OnInit {
     if (this.isNewRow) {
       const costTypesDto = new CostTypeDto();
       costTypesDto.name = this.name.value;
-
       this.costTypesFacade.createCostType(costTypesDto);
       this.costTypesFacade.createdId$.subscribe(createdId => {
         if (createdId && this.costtype.id == null) this.costtype.id = createdId.toString();
@@ -138,7 +137,6 @@ export class CosttypeRowComponent implements OnInit {
     patch.replace(costFieldName, values.name);
 
     this.costtype.name = this.name.value;
-    this.costtype.lastModified = new Date();
     this.costTypesFacade.editCostType(this.costtype, patch);
     this.onUpdatedRow.emit(this.costtype);
   }

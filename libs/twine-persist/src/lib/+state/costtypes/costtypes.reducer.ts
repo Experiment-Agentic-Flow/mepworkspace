@@ -118,11 +118,10 @@ export function costtypesReducer(
       };
       break;
     }
-    case CosttypesActionTypes.DuplicateCostType: {
+    case CosttypesActionTypes.CostTypeDuplicated: {
       state = {
         ...state,
         list: [...state.list, action.payload],
-        selectedId: action.payload.id
       };
       break;
     }
