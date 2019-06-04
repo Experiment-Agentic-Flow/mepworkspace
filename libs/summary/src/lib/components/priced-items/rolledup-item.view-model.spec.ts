@@ -81,6 +81,14 @@ describe('RolledUp View Model', () => {
     expect(subject.totalPrice).toEqual(100);
   });
 
+  it(`should calculate the price total using a net price value that has been rounded to 2dp`, () => {
+    const pricedItemA = <any>{ netPrice: 29798.00673, quantity: 34 };
+    const subject = new RolledUpItemViewModel();
+    subject.addItem(<any>pricedItemA);
+
+    expect(subject.totalPrice).toBe(1013132.34);
+  });
+
   it('should calculate the labor total using the sum quanity of items rolled up', () => {
     const pricedItemA = <any>{ laborHours: 1, laborFactor: 1.000, quantity: 10 };
     const pricedItemB = <any>{ laborHours: 1, laborFactor: 1.000, quantity: 20 };

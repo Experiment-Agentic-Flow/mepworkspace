@@ -990,10 +990,10 @@ describe('Priced items component', () => {
   });
 
   describe('totalMaterialCost$', () => {
-    it('should be an observable of the total cost for all priced items.', () => {
+    it('should be an observable of the total cost for all priced items using a rounded net price.', () => {
       const summaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.pricedItems$ = of([
-        { netPrice: 234, quantity: 5 },
+        { netPrice: 0.00454, quantity: 15 },
         { netPrice: 23, quantity: 12 },
         { netPrice: 789, quantity: 1 }
       ]);
@@ -1004,7 +1004,7 @@ describe('Priced items component', () => {
       const emits = [];
       subject.totalMaterialCost$.subscribe(v => emits.push(v));
 
-      expect(emits).toEqual([2235]);
+      expect(emits).toEqual([1065.15]);
     });
   });
 

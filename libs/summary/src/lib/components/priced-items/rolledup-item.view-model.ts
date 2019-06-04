@@ -66,8 +66,12 @@ export class RolledUpItemViewModel {
     return this.pricedItems.reduce((a, b) => a + b.quantity, 0)
   }
 
-  get totalPrice() { return this.quantity * this.netPrice }
-  get totalLabor() { return this.laborHours * this.laborFactor * this.quantity; }
+  get totalPrice() { 
+    return calculateTotalPrice(this);
+  }
+  get totalLabor() { 
+    return calculateTotalLaborHours(this);
+  }
 
   get sortableSize() {
     return this.parseImperial(this.size);
@@ -89,4 +93,16 @@ export class RolledUpItemViewModel {
 
     return Number.parseFloat(measurements[0]);
   }
+}
+
+export function calculateTotalPrice(pricedItem: { [P in keyof PricedItem]?: PricedItem[P]}) {
+  return pricedItem.quantity * round(pricedItem.netPrice , 2);
+}
+
+export function calculateTotalLaborHours(pricedItem: { [P in keyof PricedItem]?: PricedItem[P]}) {
+  return pricedItem.laborHours * pricedItem.laborFactor * pricedItem.quantity;
+}
+
+export function round(number, percision) {
+  return Math.ceil(number * Math.pow(10, percision)) / Math.pow(10, percision)
 }

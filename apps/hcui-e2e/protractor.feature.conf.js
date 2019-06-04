@@ -13,7 +13,7 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
-     './src/**/spec12-export-tests.e2e-spec.ts'
+     './src/**/spec6-discount-multiplier-change-net-price-and-total-price-calculation-tests.e2e-spec.ts'
   ],
   suites: {
     //Drawings: './src/**/drawings/specs/*.e2e-spec.ts',
