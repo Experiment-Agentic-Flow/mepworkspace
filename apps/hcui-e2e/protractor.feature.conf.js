@@ -31,8 +31,7 @@ exports.config = {
     chromeOptions: {
       args: [
         "--disable-gpu",
-        //"--window-size=1920,1080",
-        //"incognito"
+        "--window-size=1920,1080",
         "--window-size=1280,1024"//, "--headless"
       ]
     },

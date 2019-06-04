@@ -31,6 +31,7 @@ import { TestFormComponent } from './reactive/TestFormComponent'
 import { TextInput1Component } from './reactive/TextInput1Component'
 import { TextInputComponent } from './textinput/TextInputComponent';
 import { TextInputErrorComponent } from './textinput/TextInputErrorComponent';
+import { SnackbarComponent } from "./snackbar/SnackbarComponent"
 
 @NgModule({
   imports: [
@@ -62,6 +63,7 @@ import { TextInputErrorComponent } from './textinput/TextInputErrorComponent';
     SecondaryButtonComponent,
     SectionHeaderComponent,
     SidePanelComponent,
+    SnackbarComponent,
     TabComponent,
     TabsComponent,
     TestFormComponent,
@@ -91,6 +93,7 @@ import { TextInputErrorComponent } from './textinput/TextInputErrorComponent';
     SecondaryButtonComponent,
     SectionHeaderComponent,
     SidePanelComponent,
+    SnackbarComponent,
     TabComponent,
     TabsComponent,
     TestFormComponent,
