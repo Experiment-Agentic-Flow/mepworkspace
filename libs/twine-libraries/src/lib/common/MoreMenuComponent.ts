@@ -28,5 +28,7 @@ export enum MoreKeys {
     //NoneAvailable = "none",
     Duplicate = "duplicate",
     Delete = "delete",
-    Update = "update"
+    Update = "update",
+    statusOnline = "Enable Library Sharing",
+    statusOffline = "Disable Library Sharing"
 }

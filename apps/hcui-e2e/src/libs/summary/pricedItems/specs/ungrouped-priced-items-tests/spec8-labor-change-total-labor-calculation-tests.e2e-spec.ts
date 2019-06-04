@@ -7,7 +7,7 @@ import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { formatNumber } from "@angular/common";
 
-describe('Priced Items - Labor change total labor calculation Tests', () => {
+describe('Ungrouped Priced Items - Labor change total labor calculation Tests', () => {
     const estimateName = generateUniqueName('PricedItemsLaborTests');
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
@@ -22,7 +22,7 @@ describe('Priced Items - Labor change total labor calculation Tests', () => {
             systemName: 'Heating Hot Water (Return)',
             drawingName: 'E1.1 - Trimble WCO Page 1',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'Generic Pipes',
             itemType: 'Pipe',
             itemName: 'A53 CW Sch 40 Blk T&C',
             sizeId: '1/4',
@@ -36,7 +36,7 @@ describe('Priced Items - Labor change total labor calculation Tests', () => {
             fittingEntryId: "14",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'Generic Pipes',
             itemType: 'Pipe',
             itemName: 'A53 CW Sch 40 Blk T&C',
             sizeId: '3/4',
@@ -51,7 +51,7 @@ describe('Priced Items - Labor change total labor calculation Tests', () => {
             fittingEntryId: "14",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'Generic Pipes',
             itemType: 'Pipe',
             itemName: 'A53 CW Sch 40 Blk T&C',
             sizeId: '3/4',
@@ -66,7 +66,7 @@ describe('Priced Items - Labor change total labor calculation Tests', () => {
             fittingEntryId: "14",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'Generic Pipes',
             itemType: 'Pipe',
             itemName: 'A53 CW Sch 40 Blk T&C',
             sizeId: '1',
@@ -80,7 +80,7 @@ describe('Priced Items - Labor change total labor calculation Tests', () => {
             fittingEntryId: "22",
             systemName: 'Chilled Water (Return)',
             materialName: 'Wrot Copper',
-            manufacturerName: '',
+            manufacturerName: 'Nibco',
             itemType: 'Elbow',
             itemName: 'PC607 90 Elbow PxP',
             sizeId: '1/2',
@@ -102,7 +102,7 @@ describe('Priced Items - Labor change total labor calculation Tests', () => {
 
         await loginIfUserIsNotAlreadyLoggedIn();
         await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickDropDownChevron();
+        await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
         await pricedItemsPage.sortByColumn(PricedItemsGridColumns.ItemDescription);
     })
@@ -111,27 +111,25 @@ describe('Priced Items - Labor change total labor calculation Tests', () => {
         deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that "Total Labor (hrs)" is calculated correctly when Labor is changed', () => {
-        pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.Labor, '8.750');
+    it('Test 1 - ensure that "Total Labor (hrs)" is calculated correctly when Labor is changed', async () => {
+        await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.Labor, '8.750');
 
         const rolledUpQuantity = dataArray[1].quantity + dataArray[2].quantity;
-        const expectedTotalLabor = formatNumber(rolledUpQuantity * 8.750, ''+localisation, '1.3-3');
+        const expectedTotalLabor = formatNumber(rolledUpQuantity * 8.750, '' + localisation, '1.3-3');
 
-        pricedItemsPage.getRequiredCellValue(2, PricedItemsGridColumns.TotalLabor).then((displayedTotalLabor) => {
-            expect(displayedTotalLabor).toEqual(expectedTotalLabor);
-        })
+        const displayedTotalLabor = await pricedItemsPage.getRequiredCellValue(2, PricedItemsGridColumns.TotalLabor);
+        expect(displayedTotalLabor).toEqual(expectedTotalLabor);
+
     })
 
-    it('Test 2 - ensure that total labor is 0 when labor is 0', () => {
-        pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, '0.000');
-        pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.TotalLabor).then((displayedTotalLabor) => {
-            expect(displayedTotalLabor).toEqual('0.000');
-        })
+    it('Test 2 - ensure that total labor is 0 when labor is 0', async () => {
+        await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, '0.000');
+        const displayedTotalLabor = await pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.TotalLabor);
+        expect(displayedTotalLabor).toEqual('0.000');
     })
 
-    it('Test 3 - ensure that total labor is 0 when quantity is 0', () => {
-        pricedItemsPage.getRequiredCellValue(3, PricedItemsGridColumns.TotalLabor).then((displayedTotalLabor) => {
-            expect(displayedTotalLabor).toEqual('0.000');
-        })
+    it('Test 3 - ensure that total labor is 0 when quantity is 0', async () => {
+        const displayedTotalLabor = await pricedItemsPage.getRequiredCellValue(3, PricedItemsGridColumns.TotalLabor);
+        expect(displayedTotalLabor).toEqual('0.000');
     })
 });

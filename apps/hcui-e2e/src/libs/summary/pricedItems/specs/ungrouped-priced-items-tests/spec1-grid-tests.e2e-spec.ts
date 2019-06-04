@@ -7,7 +7,7 @@ import { takeoffData } from "../../../../../../test-data/takeoff-data";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 
-describe('Priced Items - Grid Tests', () => {
+describe('Ungrouped Priced Items - Grid Tests', () => {
     const estimateName = generateUniqueName('PricedItemsGridTests');
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
@@ -26,7 +26,7 @@ describe('Priced Items - Grid Tests', () => {
 
         await loginIfUserIsNotAlreadyLoggedIn();
         await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickDropDownChevron();
+        await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
     })
 

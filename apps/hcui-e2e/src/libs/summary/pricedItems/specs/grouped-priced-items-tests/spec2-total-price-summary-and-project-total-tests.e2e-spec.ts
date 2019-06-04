@@ -7,8 +7,9 @@ import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { GroupingDropDownList } from "../../pages/grouping-drop-down-list.page";
 import { formatNumber } from "@angular/common";
+import { browser } from "protractor";
 
-describe('Priced Items - Total price summary Tests', () => {
+describe('Grouped Priced Items - Total price summary Tests', () => {
     const estimateName = generateUniqueName('PricedItemsTotalPriceSummaryTests');
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
@@ -16,17 +17,19 @@ describe('Priced Items - Total price summary Tests', () => {
     const fileName = 'E1.1 - Trimble WCO.pdf';
     const estimatesPage = new EstimatesPage();
     const groupingDropDownList = new GroupingDropDownList();
+    const localisation = 'en-US';
+    let expectedTotalPriceSummaryForGroupRow1, expectedTotalPriceSummaryForGroupRow2 = '';
     const dataArray = [
         {
             id: '0',
             fittingEntryId: '1',
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
-            quantity: 34,
+            quantity: 34.00,
             unitPrice: 2999.99,
             discountMultiplier: 1,
             unitLabor: 1.027,
@@ -37,11 +40,11 @@ describe('Priced Items - Total price summary Tests', () => {
             fittingEntryId: '1',
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
-            quantity: 129,
+            quantity: 129.00,
             unitPrice: 2999.99,
             unitLabor: 1.027,
             discountMultiplier: 1,
@@ -52,11 +55,11 @@ describe('Priced Items - Total price summary Tests', () => {
             fittingEntryId: "14",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'Generic Pipes',
             itemType: 'Pipe',
             itemName: 'A53 CW Sch 40 Blk T&C',
             sizeId: '3/4',
-            quantity: 926,
+            quantity: 82.00,
             unitPrice: 8.6,
             unitLabor: 0.052,
             discountMultiplier: 1.000,
@@ -66,16 +69,16 @@ describe('Priced Items - Total price summary Tests', () => {
             id: '3',
             fittingEntryId: "14",
             systemName: 'Chilled Water (Return)',
-            manufacturerName: '',
             materialName: 'Carbon Steel',
+            manufacturerName: 'Generic Pipes',
             itemType: 'Pipe',
             itemName: 'A53 CW Sch 40 Blk T&C',
-            quantity: 82,
-            sizeId: '1',
-            unitPrice: 9.34,
-            unitLabor: 0.059,
+            sizeId: '3/4',
+            quantity: 926.00,
+            unitPrice: 8.6,
+            unitLabor: 0.052,
             discountMultiplier: 1.000,
-            netPrice: 9.34,
+            netPrice: 8.6,
         },
     ]
 
@@ -85,42 +88,54 @@ describe('Priced Items - Total price summary Tests', () => {
         await seeder.seedData(
             estimateName,
             '0000001',
-            'C:\\source\\mepworkspace\\apps\\hcui-e2e\\test-data\\pdf-drawings\\' + fileName,
+            fileName,
             dataArray);
 
         await loginIfUserIsNotAlreadyLoggedIn();
         await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickDropDownChevron();
+        await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
         await groupingDropDownList.groupByColumn(PricedItemsGridColumns.System);
+
     })
 
     afterAll(() => {
         deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that total price summary is correct for first group - ""', async () => {
-        const rolledUpQuantityForRow0 = dataArray[0].quantity + dataArray[1].quantity;
-        const netPriceForRow0 = formatNumber(dataArray[0].unitPrice * dataArray[0].discountMultiplier, 'en-US', '1.2-2');
-        const totalPriceForRow0 = formatNumber(parseFloat(netPriceForRow0.replace(/,/g, '')) * rolledUpQuantityForRow0, 'en-US', '1.2-2');
+    it('Test 1 - ensure that total price summary is correct for first group - "Chilled water (Return)"', async () => {
+        const rolledUpQuantityForRow0 = formatNumber(dataArray[2].quantity + dataArray[3].quantity, ''+localisation, '1.2-2');
 
-        const expectedTotalPriceSummaryForGroupRow0 = totalPriceForRow0;
-        const displayedTotalPriceSummary = await pricedItemsPage.getCellValuesForGroupHeaderRow('');
+        const netPriceForRow0 = formatNumber(dataArray[2].unitPrice * dataArray[2].discountMultiplier, '' + localisation, '1.2-2');
+        const totalPriceForRow0 = formatNumber(parseFloat(netPriceForRow0.replace(/,/g, '')) * parseFloat(rolledUpQuantityForRow0.replace(/,/g, '')), '' + localisation, '1.2-2');
 
-        expect(displayedTotalPriceSummary[2]).toEqual(expectedTotalPriceSummaryForGroupRow0);
-    })
+        const netPriceForRow1 = formatNumber(dataArray[0].unitPrice * dataArray[0].discountMultiplier, '' + localisation, '1.2-2');
+        const totalPriceForRow1 = formatNumber(parseFloat(netPriceForRow1.replace(/,/g, '')) * dataArray[0].quantity, '' + localisation, '1.2-2');
 
-    it('Test 2 - ensure that total price summary is correct for second group - "Chilled water (Return)"', async () => {
-        const netPriceForRow1 = formatNumber(dataArray[2].unitPrice * dataArray[2].discountMultiplier, 'en-US', '1.2-2');
-        const totalPriceForRow1 = formatNumber(parseFloat(netPriceForRow1.replace(/,/g, '')) * dataArray[2].quantity, 'en-US', '1.2-2');
+        const totalPriceSummaryForGroupRow1 = parseFloat(totalPriceForRow0.replace(/,/g, '')) + parseFloat(totalPriceForRow1.replace(/,/g, ''));
 
-        const netPriceForRow2 = formatNumber(dataArray[3].unitPrice * dataArray[3].discountMultiplier, 'en-US', '1.2-2');
-        const totalPriceForRow2 = formatNumber(parseFloat(netPriceForRow2.replace(/,/g, '')) * dataArray[3].quantity, 'en-US', '1.2-2');
+        expectedTotalPriceSummaryForGroupRow1 = formatNumber(totalPriceSummaryForGroupRow1, '' + localisation, '1.2-2');
 
-        const totalPriceSummaryForGroupRow1 = parseFloat(totalPriceForRow1.replace(/,/g, '')) + parseFloat(totalPriceForRow2.replace(/,/g, ''));
-        const expectedTotalPriceSummaryForGroupRow1 = formatNumber(totalPriceSummaryForGroupRow1, 'en-US', '1.2-2');
         const displayedTotalPriceSummary = await pricedItemsPage.getCellValuesForGroupHeaderRow('Chilled Water (Return)');
 
         expect(displayedTotalPriceSummary[2]).toEqual(expectedTotalPriceSummaryForGroupRow1);
+    })
+
+    it('Test 2 - ensure that total price summary is correct for second group - "Heating Hot Water (Return)"', async () => {
+        const netPriceForRow0 = formatNumber(dataArray[1].unitPrice * dataArray[1].discountMultiplier, '' + localisation, '1.2-2');
+        const totalPriceForRow0 = formatNumber(parseFloat(netPriceForRow0.replace(/,/g, '')) * dataArray[1].quantity, '' + localisation, '1.2-2');
+
+        expectedTotalPriceSummaryForGroupRow2 = totalPriceForRow0;
+        const displayedTotalPriceSummary = await pricedItemsPage.getCellValuesForGroupHeaderRow('Heating Hot Water (Return)');
+
+        expect(displayedTotalPriceSummary[2]).toEqual(expectedTotalPriceSummaryForGroupRow2);
+    })
+
+    it('Test 3 - ensure that project total is correct when items are grouped', async () => {
+        const projectTotal = parseFloat(expectedTotalPriceSummaryForGroupRow1.replace(/,/g, '')) + parseFloat(expectedTotalPriceSummaryForGroupRow2.replace(/,/g, ''));
+        const expectedProjectTotal = formatNumber(projectTotal, '' + localisation, '1.2-2');
+
+        const displayedProjectTotal = await pricedItemsPage.getProjectTotal();
+        expect(displayedProjectTotal).toEqual('$' + expectedProjectTotal);
     })
 });

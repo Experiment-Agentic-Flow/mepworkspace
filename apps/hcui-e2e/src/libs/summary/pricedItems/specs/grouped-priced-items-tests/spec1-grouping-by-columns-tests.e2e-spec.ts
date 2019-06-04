@@ -7,7 +7,7 @@ import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { GroupingDropDownList } from "../../pages/grouping-drop-down-list.page";
 
-describe('Priced Items - Grouping extension Tests', () => {
+describe('Grouped Priced Items - Grouping extension Tests', () => {
     const estimateName = generateUniqueName('PricedItemsGroupingExtensionTests');
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
@@ -21,11 +21,11 @@ describe('Priced Items - Grouping extension Tests', () => {
             fittingEntryId: '1',
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
-            quantity: 34,
+            quantity: 34.00,
             unitPrice: 2999.99,
             discountMultiplier: 1,
             unitLabor: 1.027,
@@ -36,11 +36,11 @@ describe('Priced Items - Grouping extension Tests', () => {
             fittingEntryId: '1',
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
-            quantity: 129,
+            quantity: 129.00,
             unitPrice: 2999.99,
             unitLabor: 1.027,
             discountMultiplier: 1,
@@ -51,11 +51,11 @@ describe('Priced Items - Grouping extension Tests', () => {
             fittingEntryId: "2",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
-            manufacturerName: '',
+            manufacturerName: 'Victaulic',
             itemType: 'Tee',
             itemName: 'VIC 20 Tee',
             sizeId: '2',
-            quantity: 45,
+            quantity: 45.00,
             unitPrice: 0.00,
             discountMultiplier: null,
             netPrice: 0.00,
@@ -67,11 +67,11 @@ describe('Priced Items - Grouping extension Tests', () => {
             systemName: 'Heating Hot Water (Return)',
             drawingName: 'E1.1 - Trimble WCO Page 1',
             materialName: 'Brass',
-            manufacturerName: '',
+            manufacturerName: 'Uponor',
             itemType: 'Pipe',
             itemName: 'B43 SMLS STD Red Brass Pipe Thrd',
             sizeId: '1',
-            quantity: 789,
+            quantity: 789.00,
             unitPrice: 56.66,
             unitLabor: 0.250,
             discountMultiplier: 1.000,
@@ -82,11 +82,26 @@ describe('Priced Items - Grouping extension Tests', () => {
             fittingEntryId: "17",
             systemName: 'Potable Water, Cold',
             materialName: 'Copper',
-            manufacturerName: '',
+            manufacturerName: 'Viega',
             itemType: 'Elbow',
             itemName: 'CU 2916 90 Elbow PR',
             sizeId: '1/2',
-            quantity: 78,
+            quantity: 78.00,
+            unitPrice: 4.02,
+            unitLabor: 0.078,
+            discountMultiplier: 1.000,
+            netPrice: 4.02,
+        },
+        {
+            id: '5',
+            fittingEntryId: "17",
+            systemName: 'Potable Water, Cold',
+            materialName: 'Copper',
+            manufacturerName: 'Viega',
+            itemType: 'Elbow',
+            itemName: 'CU 2916 90 Elbow PR',
+            sizeId: '1/2',
+            quantity: 78.00,
             unitPrice: 4.02,
             unitLabor: 0.078,
             discountMultiplier: 1.000,
@@ -100,12 +115,12 @@ describe('Priced Items - Grouping extension Tests', () => {
         await seeder.seedData(
             estimateName,
             '0000001',
-            'C:\\source\\mepworkspace\\apps\\hcui-e2e\\test-data\\pdf-drawings\\' + fileName,
+            fileName,
             dataArray);
 
         await loginIfUserIsNotAlreadyLoggedIn();
         await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickDropDownChevron();
+        await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
     })
 
@@ -147,22 +162,22 @@ describe('Priced Items - Grouping extension Tests', () => {
     })
 
     it('Test 5 - ensure that correct number of group header rows are displayed after grouping', async () => {
-        await expect(pricedItemsPage.getNumberOfGroupHeaderRowsGroupedByColumn(PricedItemsGridColumns.System)).toEqual(4);
+        await expect(pricedItemsPage.getNumberOfGroupHeaderRowsGroupedByColumn(PricedItemsGridColumns.System)).toEqual(3);
     })
 
     it('Test 6 - ensure that group headers are correct after grouping', async () => {
-        await expect(pricedItemsPage.getAllGroupHeadersGroupedByColumn(PricedItemsGridColumns.System)).toEqual(['', 'Chilled Water (Return)', 'Heating Hot Water (Return)', 'Potable Water, Cold']);
+        await expect(pricedItemsPage.getAllGroupHeadersGroupedByColumn(PricedItemsGridColumns.System)).toEqual(['Chilled Water (Return)', 'Heating Hot Water (Return)', 'Potable Water, Cold']);
     })
 
     it('Test 7 - ensure that correct number of rows are displayed for "Chilled Water (Return)" system group', () => {
         pricedItemsPage.expandGroup('Chilled Water (Return)');
-        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(1);
+        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(2);
         pricedItemsPage.collapseGroup('Chilled Water (Return)');
     })
 
     it('Test 8 - ensure that correct number of rows are displayed for "Heating Hot Water (Return)" system group', () => {
         pricedItemsPage.expandGroup('Heating Hot Water (Return)');
-        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(1);
+        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(2);
         pricedItemsPage.collapseGroup('Heating Hot Water (Return)');
     })
 
@@ -172,9 +187,31 @@ describe('Priced Items - Grouping extension Tests', () => {
         pricedItemsPage.collapseGroup('Potable Water, Cold');
     })
 
-    it('Test 10 - ensure that correct number of rows are displayed for "" system group', () => {
-        pricedItemsPage.expandGroup('');
-        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(1);
-        pricedItemsPage.collapseGroup('');
+    it('Test 10 - ensure that net price grid cell is not editable when items are grouped', () => {
+        pricedItemsPage.expandGroup('Potable Water, Cold');
+        expect(pricedItemsPage.isGridCellEditable(0, PricedItemsGridColumns.NetPrice)).toBeFalsy();
+        pricedItemsPage.collapseGroup('Potable Water, Cold');
     })
+
+    it('Test 11 - ensure that discount multiplier grid cell is not editable when items are grouped', () => {
+        pricedItemsPage.expandGroup('Heating Hot Water (Return)');
+        expect(pricedItemsPage.isGridCellEditable(0, PricedItemsGridColumns.DiscountMultiplier)).toBeFalsy();
+        pricedItemsPage.collapseGroup('Heating Hot Water (Return)');
+    })
+
+    it('Test 12 - ensure that labor grid cell is not editable when items are grouped', () => {
+        pricedItemsPage.expandGroup('Chilled Water (Return)');
+        expect(pricedItemsPage.isGridCellEditable(0, PricedItemsGridColumns.DiscountMultiplier)).toBeFalsy();
+        pricedItemsPage.collapseGroup('Chilled Water (Return)');
+    })
+
+    it('Test 13 - ensure that apply discount multiplier button is not displayed when items are grouped', async () => {
+        await pricedItemsPage.selectAllRows();
+        expect(pricedItemsPage.isApplyDiscountMultiplierButtonDisplayed()).toBeFalsy();
+    })
+
+    it('Test 14 - ensure that correct number of rows are displayed when items are ungrouped', async () => {
+        await groupingDropDownList.ungroupByColumn(PricedItemsGridColumns.System);
+        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(4);
+    });
 });

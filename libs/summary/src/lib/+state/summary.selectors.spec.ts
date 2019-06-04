@@ -16,8 +16,8 @@ describe('Summary Selectors', () => {
       summary: {
         summary: <any>{
           pricedItems: [createPricedItem('item-1'), createPricedItem('item-2'), createPricedItem('item-3')],
-          selectedPricedItems: ['item-1', 'item-3']
         },
+        selectedPricedItemIds: ['item-1', 'item-3'],
         error: ERROR_MSG,
         summaryLoaded: true
       }
@@ -51,7 +51,7 @@ describe('Summary Selectors', () => {
         <any>{
           [SUMMARY_FEATURE_KEY]: {
             summaryLoaded: true,
-            summary: { selectedPricedItemIds: selectedItems }
+            selectedPricedItemIds: selectedItems
           }
         });
       
@@ -92,6 +92,12 @@ describe('Summary Selectors', () => {
       const result = summaryQuery.getError(storeState);
 
       expect(result).toBe(ERROR_MSG);
+    });
+
+    it('getSummary should return the summary object', () => {
+      const result = summaryQuery.getSummary(storeState);
+
+      expect(result).toBe(storeState[SUMMARY_FEATURE_KEY].summary);    
     });
   });
 });
