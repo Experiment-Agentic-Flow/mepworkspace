@@ -9,7 +9,10 @@ export enum SummaryActionTypes {
   BulkUpdatePricedItemDiscountMultiplier= '[Summary] Bulk Update Priced Item Discount Multiplier',
   UpdatePricedItemNetPrice = '[Summary] Update Priced Item Net Price',
   UpdatePricedItemLaborHours = '[Summary] Update Priced Item Labor Hours',
-  UpdateSelectedPricedItems = '[Summary] Update Selected Priced Items'
+  UpdateSelectedPricedItems = '[Summary] Update Selected Priced Items',
+  SaveSummary = '[Summary] Save',
+  SummarySaved = '[Summary] Saved',
+  SummarySaveError = '[Summary] Save Error',
 }
 
 export class LoadSummary implements Action {
@@ -24,6 +27,21 @@ export class SummaryLoadError implements Action {
 export class SummaryLoaded implements Action {
   readonly type = SummaryActionTypes.SummaryLoaded;
   constructor(public summary: TakeoffSummary) {}
+}
+
+export class SaveSummary implements Action {
+  readonly type = SummaryActionTypes.SaveSummary;
+  constructor(public payload: TakeoffSummary) {}
+}
+
+export class SummarySaveError implements Action {
+  readonly type = SummaryActionTypes.SummarySaveError;
+  constructor(public payload: any) {}
+}
+
+export class SummarySaved implements Action {
+  readonly type = SummaryActionTypes.SummarySaved;
+  constructor() {}
 }
 
 export class UpdatePricedItemDiscountMultiplier implements Action {
@@ -47,11 +65,13 @@ export class UpdatePricedItemLaborHours implements Action {
 }
 
 export class UpdateSelectedPricedItems implements Action {
-
   readonly type = SummaryActionTypes.UpdateSelectedPricedItems;
   constructor(public payload: { ids: string[] }) { }
 }
-export type SummaryAction = LoadSummary | SummaryLoaded | SummaryLoadError | UpdatePricedItemDiscountMultiplier | BulkUpdatePricedItemDiscountMultiplier | UpdatePricedItemNetPrice| UpdatePricedItemLaborHours | UpdateSelectedPricedItems;
+
+export type SummaryAction = LoadSummary | SummaryLoaded | SummaryLoadError | UpdatePricedItemDiscountMultiplier |
+  BulkUpdatePricedItemDiscountMultiplier | UpdatePricedItemNetPrice| UpdatePricedItemLaborHours | UpdateSelectedPricedItems |
+  SaveSummary | SummarySaved | SummarySaveError;
 
 export const fromSummaryActions = {
   LoadSummary,
@@ -61,5 +81,8 @@ export const fromSummaryActions = {
   BulkUpdatePricedItemDiscountMultiplier,
   UpdatePricedItemNetPrice,
   UpdatePricedItemLaborHours,
-  UpdateSelectedPricedItems
+  UpdateSelectedPricedItems,
+  SaveSummary,
+  SummarySaved,
+  SummarySaveError
 };

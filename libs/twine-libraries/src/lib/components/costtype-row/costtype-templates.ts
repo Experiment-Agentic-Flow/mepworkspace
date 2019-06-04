@@ -8,7 +8,7 @@ import { AdjustmentMethod } from "apps/twineui/src/app/viewModel/cost";
 // TODO: perhaps these should be store in the DB
 // TODO: someday provide users a way to edit these
 // TODO: localize
-class CostTypeTemplates {
+export class CostTypeTemplates {
     static templates: CostType[] = [
         { 
             id: "",
@@ -152,13 +152,29 @@ class CostTypeTemplates {
         return CostTypeTemplates.templates;
     }
 
+    static getMockCostTypes(): CostType[] {
+        const mock: CostType[] = [];
+        let order = 1;
+        CostTypeTemplates.templates.forEach(costTypeTemplate => {
+            const costType = new CostType();
+            CostTypeTemplates.copyTemplate(costType, costTypeTemplate);
+            costType.name = costTypeTemplate.name;
+            costType.code = costType.name.toIdentifier();
+            costType.id = `${order}${order}${order}`;
+            costType.order = order++;
+            mock.push(costType);
+        });
+
+        return mock;
+    }
 
 
-copyTemplate (costType :CostType, costTypeTemplate: CostType) {
-    const dontCopy: string[] = [ "code" , "name" ,  "order", "id"];
-    Object.keys(costTypeTemplate).forEach(key => {
-        if (dontCopy.indexOf(key) < 0)
-            costType[key] = costTypeTemplate[key];
+    static copyTemplate (costType :CostType, costTypeTemplate: CostType) {
+        const dontCopy: string[] = [ "code" , "name" ,  "order", "id"];
+        Object.keys(costTypeTemplate).forEach(key => {
+            if (dontCopy.indexOf(key) < 0)
+                costType[key] = costTypeTemplate[key];
 
-    });
+        });
+    }
 }
