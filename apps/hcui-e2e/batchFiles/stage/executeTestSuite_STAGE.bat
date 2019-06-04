@@ -19,8 +19,8 @@ SET "Suite=test"
 REM ------------------------------------------------
 
 
-REM create variable called "URL" and its value is "https://stg-hcui.trimbleplatform.ninja/login"
-SET "URL=https://stg-hcui.trimbleplatform.ninja/login"
+REM create variable called "URL" and its value is "https://stg-hcui.trimbleplatform.ninja"
+SET "URL=https://stg-hcui.trimbleplatform.ninja"
 
 
 REM ------------------------------------------------

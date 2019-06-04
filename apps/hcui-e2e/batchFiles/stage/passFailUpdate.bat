@@ -906,6 +906,14 @@ REM ------------------------------------------------
 
 
 REM these are used to fix the issue with EnableDelayedExpansion removing the characters \ & | > < ^ ! from the file
+set "fiveC=            this.displayTime = initialColumnSettings.displayTime;"
+set "fiveD=            this.displayTime = ^!initialColumnSettings.displayTime;"
+
+
+REM ------------------------------------------------
+
+
+REM these are used to fix the issue with EnableDelayedExpansion removing the characters \ & | > < ^ ! from the file
 set "seven=        if (initialColumnSettings.displayBrowser == undefined) {"
 set "sevenB=        if (initialColumnSettings.displayBrowser ^!== undefined) {"
 
@@ -1081,6 +1089,8 @@ REM loop through and change all the places where the characters \ & | > < ^ ! ar
 			echo.!fourB!>> "%TempFile%"
 		) else if %%a==!five! (		
 			echo.!fiveB!>> "%TempFile%"
+		) else if %%a==!fiveC! (		
+			echo.!fiveD!>> "%TempFile%"
 		) else if %%a==!six! (		
 			echo.!sixB!>> "%TempFile%"
 		) else if %%a==!seven! (		

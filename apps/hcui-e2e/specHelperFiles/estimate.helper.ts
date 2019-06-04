@@ -1,7 +1,9 @@
+import {browser, by, element, $, $$} from 'protractor/built'; 
+import { BrowserWaitHelper } from '../../../common_e2e_files/utils/browserWaitHelper.util';
 import { CreateEstimatePage } from '../../../common_e2e_files/pages/estimates/createEstimate.page';
 import { HeaderPage } from '../../../common_e2e_files/pages/ui-common/header.page';
-//import { AllEstimatesPage } from '../../../common_e2e_files/pages/estimates/allEstimates.page';
-//import { MenuPage } from '../../../common_e2e_files/pages/ui-common/menu.page';
+import { AllEstimatesPage } from '../../../common_e2e_files/pages/estimates/allEstimates.page';
+import { MenuPage } from '../../../common_e2e_files/pages/ui-common/menu.page';
 
 
  
@@ -14,7 +16,7 @@ export class EstimateHelper {
     static estimateName = EstimateHelper.jobNameUsedForTests + ': ' + EstimateHelper.todaysDateTime.toLocaleString();
     
     
-    /*
+    
     public createFirstEstimate(): any {
 
         let createEstimatePage = new CreateEstimatePage();
@@ -28,7 +30,6 @@ export class EstimateHelper {
         this.helperForCreatingEstimate(estimateName);
 
     };
-    */
 
     private helperForCreatingEstimate(estimateName): any {
 
@@ -46,7 +47,7 @@ export class EstimateHelper {
 
         createEstimatePage.clickUsCustomaryUnitsRadioButton();
 
-        createEstimatePage.clickCreateEstimateButtononPopup();
+        createEstimatePage.clickCreateEstimateButtonOnPopup();
 
     };
 
@@ -67,8 +68,6 @@ export class EstimateHelper {
         return headerPage.getEstimateName();
 
     };
-
-    /*
 
     private sharedStepsForDuplicateDeleteEditEstimate(): any {
 
@@ -138,7 +137,7 @@ export class EstimateHelper {
         
         createEstimatePage.enterNameInEstimateNameTextbox(estimateNameUsedInTest);
 
-        createEstimatePage.clickSaveButton();
+        createEstimatePage.clickCreateEstimateButtonOnPopup();
 
     };
 
@@ -215,7 +214,6 @@ export class EstimateHelper {
         return headerPage.getCustomer();
 
     };
-    */
 
  
 }; // end EstimateHelper

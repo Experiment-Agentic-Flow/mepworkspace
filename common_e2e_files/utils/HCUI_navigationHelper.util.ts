@@ -3,9 +3,9 @@ import * as console from 'console';
 import { browser, by, element } from 'protractor/built';
 import { LogonPage } from '../pages/authenticate/logon.page';
 import { LogonHelper } from '../../Apps/hcui-e2e/specHelperFiles/logon.helper';
-//import { MenuPage } from '../pages/ui-common/menu.page';
+import { MenuPage } from '../pages/ui-common/menu.page';
 //import { UploadDrawingsPage } from '../pages/drawings/uploadDrawings.page';
-//import { EstimateHelper } from '../../Apps/hcui-e2e/specHelperFiles/estimate.helper';
+import { EstimateHelper } from '../../Apps/hcui-e2e/specHelperFiles/estimate.helper';
 
 
 
@@ -50,7 +50,7 @@ export class HCUI_NavigationHelperUtil {
 
     };
 
-    /*
+    
     public naviagteToCreateYourFirstEstimate(): any {
 
         let menuPage = new MenuPage();
@@ -61,6 +61,6 @@ export class HCUI_NavigationHelperUtil {
         estimateHelper.createEstimate();
 
     };
-    */
+    
 
 }; // end HCUI_NavigationHelperUtil

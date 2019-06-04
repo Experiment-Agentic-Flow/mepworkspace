@@ -16,7 +16,7 @@ export class CreateEstimatePage {
     doneButton = element(by.css('[aria-label="Done"]'));
     usCustomaryUnitsRadioButton = element(by.cssContainingText('[class="dx-item-content"]','US customary units (feet, inches)'));
     metricUnitsRadioButton = element(by.cssContainingText('[class="dx-item-content"]','Metric (centimeters, meters)'));
-    createEstimateButtononPopup = element(by.id('btnCreateNewEstimate'));
+    createEstimateButtonOnPopup = element(by.id('btnCreateNewEstimate'));
     dateTimeValue = element(by.css('[class="dx-texteditor-container"]'));
     
 
@@ -97,12 +97,12 @@ export class CreateEstimatePage {
 
     };
 
-    public clickCreateEstimateButtononPopup(): any {
+    public clickCreateEstimateButtonOnPopup(): any {
 
         let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.createEstimateButtononPopup);
+        browserWaitHelper.browserWaitUntilPresenceOf(CreateEstimatePage.timeout, this.createEstimateButtonOnPopup);
 
-        this.createEstimateButtononPopup.click();
+        this.createEstimateButtonOnPopup.click();
         
     };
 
