@@ -91,6 +91,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
     if ( ! dto.costCenters)
         dto.costCenters = [];
+        
+    /* Remove test cost centers
     // temp code
     let mockcc = dto.costCenters.length == 0;
     if (mockcc) {
@@ -106,7 +108,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         cc.libraryId = dto.id;
         dto.costCenters.push(cc);
     }
-
+    */
     this.library.costCenters = [];
     if (dto.enablePricing && dto.costCenters && dto.costCenters.length > 0){
       dto.costCenters.forEach(cc => {
