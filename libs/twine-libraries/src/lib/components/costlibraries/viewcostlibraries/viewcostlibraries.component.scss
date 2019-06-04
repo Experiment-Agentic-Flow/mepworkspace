@@ -10,6 +10,9 @@
 .cost-library-card-image {
     width: 272px;
     height: 163px;
+    background-color: #f9f9fb;
+    position: relative;
+    cursor: pointer;
 }
 
 .cost-library-card {
@@ -102,3 +105,63 @@
     font-weight: 600;
     line-height: 20px;
 }
+
+.triangle-topright {
+    // float: right;
+    width: 0;
+    height: 0;
+    position: absolute;
+    top: 0;
+    right: 0;
+    border-top: 53px solid green;
+    border-left: 56px solid transparent;
+  }
+
+.tile {
+    width: 272px;
+    height: 163px;
+    background-color: #f8f9fa;
+    border: 1px solid #999999;
+    position: relative;
+  }
+  
+  .triangle-topright {
+        width: 0;
+        height: 0;
+        position: absolute;
+        top: 0;
+        right: 0;
+        border-top: 53px solid gray;
+        border-left: 56px solid transparent;
+        margin-top: 1px;
+        margin-right: 1px;
+      }
+      
+  .white-icon {
+    position: absolute;
+    top: 9px;
+    right: 6px;
+    color: white;
+    font-size: 20px;
+  }
+
+.triangle-topright1 {
+    width: 0;
+    height: 0;
+    position: absolute;
+    top: 0;
+    right: 0;
+    border-top: 53px solid green;
+    border-left: 56px solid transparent;
+    margin-top: 1px;
+    margin-right: 1px;
+  }
+
+  .ticons-hard_hat{
+    position: absolute;
+    top: 21px;
+    left: 76px;
+    color: #E3E2E8;
+    font-size: 114px;
+  }
+  

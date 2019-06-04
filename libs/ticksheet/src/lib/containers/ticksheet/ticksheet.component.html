@@ -3,27 +3,19 @@
   <div class="row flex-x1-nowrap h-100">
     <div class="col-2 py-4">
       <small>Drawing</small>
-      <mep-drawing-select (drawingSelectedEvent)="onDrawingSelected($event)">
-      </mep-drawing-select>
+      <!-- <mep-drawing-select (drawingSelectedEvent)="onDrawingSelected($event)">
+      </mep-drawing-select> -->
+      <mep-drawingselect (drawingSelectedEvent)="onDrawingSelected($event)"></mep-drawingselect>
       <mep-ticksheet-totals [align]="'vertical'"></mep-ticksheet-totals>
     </div>
 
 
     <div class="col-10 py-4 white-bg">
-      <dx-resizable id="tickSheetResizable">
-        <!-- <dx-resizable
-        [width]="200"
-        [height]="200"
-        [minWidth]="30"
-        [minHeight]="30"
-        [maxWidth]="500"
-        [maxHeight]="500"> -->
-        <div id="content">
+      
       <mep-takeoff-ticksheet [activeDrawing]="activeDrawing" [activeAuditTrail]="activeAuditTrail" [enableOST]="false"
-        (takeoffTicksheetEvent)="onTicksheetEvent($event)" (takeoffTicksheetDataEvent)="onTicksheetDataEvent($event)" [currencyCode]="currencyCode" >
+        (takeoffTicksheetEvent)="onTicksheetEvent($event)" (takeoffTicksheetDataEvent)="onTicksheetDataEvent($event)" [currencyCode]="currencyCode">
       </mep-takeoff-ticksheet>
-    </div>
-  </dx-resizable>
+   
     </div>
   </div>
 </div>

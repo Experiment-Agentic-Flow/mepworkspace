@@ -49,8 +49,8 @@
                   addButtonTitle="Add Cost Center" i18n-addButtonTitle="Add Cost Center@@CostLibraryComponent_Labels_AddCostCenter"
                   [itemsSource]="library.costCenters" [chipIdAdded]="costCenterIdAdded"
                   (onAdding)="onAddingCostCenter()" (onSelect)="onSelectCostCenter($event)">
-                  <text-input *ngIf="addingCostCenter" id="panel2-editor" style="max-width: 150px; margin: 2px" 
-                    [textInput]="costCenterInput" placeHolder="" maxLength="64" [isCssMedium]="true"
+                  <text-input *ngIf="addingCostCenter" [id]="'panel2-editor'" style="max-width: 150px; margin: 2px" 
+                    [textInput]="costCenterInput" placeHolder="" [maxLength]="maxCostCenterNameLength" [isCssMedium]="true"
                     (onEditingCompletedEvent)="applyCostCenterChanges()">
                   </text-input>
                 </chip-panel>
@@ -59,7 +59,7 @@
           </div>
         </div>
         <items-container [library]="library"></items-container>
-        <side-panel #settingsPanel id="settingsPanel" style="top: 0; right: 0;">
+        <side-panel #settingsPanel id="settingsPanel" class="drop-shadow-left" style="top: 0; right: 0;">
           <cost-library-settings [library]="library"></cost-library-settings>
         </side-panel>
       </div>

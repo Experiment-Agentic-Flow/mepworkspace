@@ -8,7 +8,7 @@ import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { formatNumber } from "@angular/common";
 import { calculateProjectTotal } from "../../utils/calculations-helper.util";
 
-describe('Priced Items - Apply discount multiplier calculation Tests', () => {
+describe('Ungrouped Priced Items - Apply discount multiplier calculation Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const estimatesPage = new EstimatesPage();
     const takeoffPage = new TakeoffPage();
@@ -23,11 +23,11 @@ describe('Priced Items - Apply discount multiplier calculation Tests', () => {
             fittingEntryId: "1",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
-            quantity: 34,
+            quantity: 34.00,
             unitPrice: 2999.99,
             discountMultiplier: 1.000,
             unitLabor: 1.027,
@@ -38,11 +38,11 @@ describe('Priced Items - Apply discount multiplier calculation Tests', () => {
             fittingEntryId: "1",
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
-            quantity: 129,
+            quantity: 129.00,
             unitPrice: 2999.99,
             unitLabor: 1.027,
             discountMultiplier: 1.000,
@@ -53,11 +53,11 @@ describe('Priced Items - Apply discount multiplier calculation Tests', () => {
             fittingEntryId: "1",
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '4',
-            quantity: 129,
+            quantity: 129.00,
             unitPrice: 4589.99,
             unitLabor: 2.333,
             discountMultiplier: 1.000,
@@ -68,11 +68,11 @@ describe('Priced Items - Apply discount multiplier calculation Tests', () => {
             fittingEntryId: "3",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
-            manufacturerName: '',
+            manufacturerName: 'Victaulic',
             itemType: 'Elbow',
             itemName: 'VIC 10 90 Elbow',
             sizeId: '2',
-            quantity: 2,
+            quantity: 2.00,
             unitPrice: 49.99,
             unitLabor: 0.250,
             discountMultiplier: 1.000,
@@ -83,11 +83,11 @@ describe('Priced Items - Apply discount multiplier calculation Tests', () => {
             fittingEntryId: "2",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
-            manufacturerName: '',
+            manufacturerName: 'Victaulic',
             itemType: 'Tee',
             itemName: 'VIC 20 Tee',
             sizeId: '2',
-            quantity: 56,
+            quantity: 56.00,
             unitPrice: 0.00,
             discountMultiplier: null,
             netPrice: 0.00,
@@ -98,11 +98,11 @@ describe('Priced Items - Apply discount multiplier calculation Tests', () => {
             fittingEntryId: "2",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
-            manufacturerName: '',
+            manufacturerName: 'Victaulic',
             itemType: 'Tee',
             itemName: 'VIC 20 Tee',
             sizeId: '2',
-            quantity: 45,
+            quantity: 45.00,
             unitPrice: 0.00,
             discountMultiplier: null,
             netPrice: 0.00,
@@ -120,7 +120,7 @@ describe('Priced Items - Apply discount multiplier calculation Tests', () => {
 
         await loginIfUserIsNotAlreadyLoggedIn();
         await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickDropDownChevron();
+        await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
         await pricedItemsPage.sortByColumn(PricedItemsGridColumns.ItemDescription);
     })
@@ -193,7 +193,7 @@ describe('Priced Items - Apply discount multiplier calculation Tests', () => {
             dataArray[4].itemName,
             dataArray[4].sizeId,
             dataArray[4].manufacturerName,
-            rolledUpQuantityForRow4.toString() + ' ',
+            formatNumber(rolledUpQuantityForRow4, '' + localisation, '1.2-2')+' ',
             formatNumber(dataArray[4].unitPrice, '' + localisation, '1.2-2'),
             '',
             formatNumber(dataArray[4].netPrice, '' + localisation, '1.2-2'),

@@ -1,7 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TakeoffTicksheetComponent } from './takeoff-ticksheet.component';
-
+import { LogsFacade } from '@hcworkspace/logger';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { By, DomSanitizer } from '@angular/platform-browser';
 import {
@@ -9,11 +9,12 @@ import {
   ToolsService,
   EstimatesFacade,
   TicksheetService,
-  PicklistsFacade
+  PicklistsFacade,
+  TakeoffFacade 
 } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 import { FormsModule } from '@angular/forms';
-import { DrawingsConfig } from '@hcworkspace/drawings';
+import { DrawingsConfig, DrawingsFacade } from '@hcworkspace/drawings';
 import { DataPersistence } from '@nrwl/nx';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Component, Input } from '@angular/core';
@@ -29,7 +30,23 @@ class MepNewItemTestDoubleComponent {
 
 @Component({ selector: 'mep-search-item', template: '' })
 class MepSearchItemTestDoubleComponent {
-  @Input() newItemName;
+
+}
+
+@Component({ selector: 'mep-drawingselect', template: '' })
+class MepDrawingSelectTestDoubleComponent {
+}
+
+@Component({ selector: 'mep-takeoffinstruct', template: '' })
+class MepTakeoffInstructTestDoubleComponent {
+   
+}
+
+@Component({ selector: 'mep-drawing-scale', template: '' })
+class MepDrawingScaleTestDoubleComponent {
+  @Input() activeDrawing;
+  @Input() showInstructions;
+  @Input() calculatedScale;
 }
 
 // tslint:disable-next-line:component-selector
@@ -66,9 +83,29 @@ describe('TakeoffTicksheetComponent', () => {
   let fixture: ComponentFixture<TakeoffTicksheetComponent>;
   let inputEl: HTMLElement;
   let estimatesStub: EstimatesFacade;
+  let drawingsFacadeStub: DrawingsFacade;
+  let takeoffFacadeStub: TakeoffFacade;
+  let logsFacadeStub: LogsFacade;
+  const store: Store<any> = <any>{
+    select: () => { }
+  };
 
   estimatesStub = <any>{
     selectedEstimates$: of(['123'])
+  };
+
+  drawingsFacadeStub = <any>{
+    activeDrawingScale$: of({})
+  };
+
+  takeoffFacadeStub = <any>{
+    allTakeoff$: of([]),
+    CollapseTicksheetPanel(x: boolean) {},
+    onCollapseTicksheetPanel: of({}), 
+  };
+
+  logsFacadeStub = <any>{
+    saveLog() { },
   };
 
   const mockAuditTrail = [
@@ -91,7 +128,8 @@ describe('TakeoffTicksheetComponent', () => {
       priceTotal: 1,
       laborTotal: 1,
       picklistId: '1',
-      estimateId: '2'
+      estimateId: '2',
+      manufacturerName: 'manufacturer'
     }
   ];
 
@@ -121,10 +159,13 @@ describe('TakeoffTicksheetComponent', () => {
         TakeoffTicksheetComponent,
         MepNewItemTestDoubleComponent,
         MepSearchItemTestDoubleComponent,
-        NgSelectTestDoubleComponent
+        NgSelectTestDoubleComponent,
+        MepDrawingSelectTestDoubleComponent,
+        MepTakeoffInstructTestDoubleComponent,
+        MepDrawingScaleTestDoubleComponent  
       ],
       providers: [
-        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => { }, pipe: () => { } }) },
+        { provide: Store, useFactory: () => store },
         DataPersistence,
         { provide: PersistConfigService, useValue: {} },
         { provide: TicksheetService, useClass: TickSheetStub },
@@ -132,6 +173,9 @@ describe('TakeoffTicksheetComponent', () => {
         { provide: DomSanitizer, useClass: SanitizerStub },
         { provide: ToolsService, useClass: ToolsStub },
         { provide: PicklistsFacade, useFactory: () => picklistFacadeStub },
+        { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
+        { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
+        { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: DrawingsConfig, useValue: {} }
       ]
     }).compileComponents();
@@ -212,6 +256,17 @@ describe('TakeoffTicksheetComponent', () => {
     component.saveRecord({ id: 'id', fittingEntryId: 2 });
   });
 
+  it('should lookup the manufacturer name to include the manufacturer as part of the emitted data', (done) => {
+    component.items = [<any>{ fittingEntryId: 1, product: 'pipe', manufacturerName: 'manufacturer 1' }, <any>{ fittingEntryId: 2, product: 'elbow', manufacturerName: 'manufacturer 2' }]
+    component.activeDrawing = {};
+
+    component.takeoffTicksheetDataEvent.subscribe((data) => {
+      expect(data.manufacturerName).toEqual('manufacturer 2');
+      done();
+    })
+
+    component.saveRecord({ id: 'id', fittingEntryId: 2 });
+  });
   // it('should start a new run', () => {
   //   spyOn(component, 'saveData');
   //   spyOn(component.takeoffTicksheetEvent, 'emit');

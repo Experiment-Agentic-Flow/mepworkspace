@@ -8,7 +8,7 @@ import { SeedDataUtils } from "../../utils/seed-data.util";
 import { takeoffData } from "../../../../../../test-data/takeoff-data";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 
-describe('Priced Items - Summary page footer Tests', () => {
+describe('Ungrouped Priced Items - Summary page footer Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
@@ -27,7 +27,7 @@ describe('Priced Items - Summary page footer Tests', () => {
 
         await loginIfUserIsNotAlreadyLoggedIn();
         await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickDropDownChevron();
+        await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
     })
 
@@ -52,7 +52,7 @@ describe('Priced Items - Summary page footer Tests', () => {
     //     pricedItemsPage.backLink.click();
     //     expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/takeoff');
     //     browser.sleep(5000);
-    //     takeoffPage.clickDropDownChevron();
+    //     takeoffPage.clickMenuButton();
     //     takeoffPage.clickSummaryLink();
     // })
 

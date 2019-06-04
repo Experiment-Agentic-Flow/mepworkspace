@@ -87,7 +87,7 @@ export class PricedItemsPage {
         return this.pricedItemsDataTable.all(by.css('[data-test-group-header="' + column + '"]'))
     }
     private getAllSelectRowCheckboxes(): ElementArrayFinder { return this.pricedItemsDataTable.all(by.css('div[class^="dx-select-checkbox"]')) }
-    private getAllColumnsForRow(rowIndex: number): ElementArrayFinder { return this.allRowsInPricedItemsDataTable.get(rowIndex).all(by.tagName('td')) };
+    getAllColumnsForRow(rowIndex: number): ElementArrayFinder { return this.allRowsInPricedItemsDataTable.get(rowIndex).all(by.tagName('td')) };
 
     private getAllCellElementsForColumn(column: PricedItemsGridColumns): ElementArrayFinder {
         return this.pricedItemsDataTable.all(by.css('[data-test-field="' + column + '"]'));
@@ -134,11 +134,10 @@ export class PricedItemsPage {
         return this.laborTotal.getText();
     }
 
-    isCorrectTextColorDisplayedForCellValue(rowIndex, column: PricedItemsGridColumns): promise.Promise<boolean> {
+    async isCorrectTextColorDisplayedForCellValue(rowIndex, column: PricedItemsGridColumns): promise.Promise<boolean> {
         browser.executeScript("arguments[0].scrollIntoView()", this.getGridCell(rowIndex, column));
-        return this.getGridCell(rowIndex, column).getAttribute('class').then((className) => {
-            return className.includes('edited-cell-value') ? true : false;
-        })
+        const className = await this.getGridCell(rowIndex, column).getAttribute('class');
+        return className.includes('edited-cell-value') ? true : false;
     }
 
     getAllCellValuesForColumn(column: PricedItemsGridColumns): promise.Promise<string[]> {
@@ -221,23 +220,6 @@ export class PricedItemsPage {
         })
     }
 
-    ungroupColumn(column: PricedItemsGridColumns): void {
-        this.rightClickOnColumnInGroupPanel(column);
-        browser.actions().mouseMove(this.ungroupSubMenu).perform();
-        browser.actions().click().perform();
-    }
-
-    ungroupAllColumns(column: PricedItemsGridColumns): void {
-        this.rightClickOnColumnInGroupPanel(column);
-        browser.actions().mouseMove(this.ungroupAllSubMenu).perform();
-        browser.actions().click().perform();
-    }
-
-    ungroupColumnDragAndDrop(column: PricedItemsGridColumns): void {
-        browser.executeScript('window.scrollTo(0,0);')
-        browser.actions().dragAndDrop(this.getColumnInGroupPanel(column), this.pricedItemsHeadersTable).perform()
-    }
-
     isGroupExpanded(requiredHeaderRowText): promise.Promise<boolean> {
         browser.executeScript('arguments[0].scrollIntoView()', this.getGroupHeaderRow(requiredHeaderRowText));
         return this.getGroupHeaderRow(requiredHeaderRowText)
@@ -263,18 +245,6 @@ export class PricedItemsPage {
 
     getNumberOfAllDataRows(): promise.Promise<number> {
         return this.allDataRows.count();
-    }
-
-    getNumberOfAllDisplayedDataRows(): promise.Promise<number> {
-        return this.getNumberOfAllDataRows().then((numberOfAllRows) => {
-            let numberOfDisplayedDataRows = 0;
-            for (let i = 0; i < numberOfAllRows; i++) {
-                this.allDataRows.get(i).isDisplayed().then(() => {
-                    numberOfDisplayedDataRows = numberOfDisplayedDataRows + 1;
-                })
-            }
-            return numberOfDisplayedDataRows;
-        })
     }
 
     collapseGroup(requiredHeaderRowText): void {
@@ -319,14 +289,6 @@ export class PricedItemsPage {
         return allGroupHeaders;
     }
 
-    getTextInHeaderPanel(): promise.Promise<string> {
-        return this.headerPanel.getText();
-    }
-
-    groupColumnDragAndDrop(column: PricedItemsGridColumns): void {
-        browser.actions().dragAndDrop(this.getColumnHeaderCell(column), this.headerPanel).perform();
-    }
-
     async selectAllRows() {
         await this.selectAllCheckbox.click();
     }
@@ -348,9 +310,8 @@ export class PricedItemsPage {
         return this.invalidValueErrorMessage.getText();
     }
 
-    isInvalidValueErrorMessageDisplayed(): promise.Promise<boolean> {
-        this.gridEditInputBox.click();
-        return this.invalidValueErrorMessage.isDisplayed().then(() => true, () => false);
+    async isInvalidValueErrorMessageDisplayed(): promise.Promise<boolean> {
+        return await this.invalidValueErrorMessage.isPresent();
     }
 
     isCancelChangesIconDisplayed(): promise.Promise<boolean> {
@@ -365,7 +326,6 @@ export class PricedItemsPage {
             for (let i = 0; i < existingText.length; i++) {
                 this.gridEditInputBox.sendKeys(protractor.Key.BACK_SPACE);
             }
-            //this.gridEditInputBox.sendKeys(protractor.Key.ENTER);
         })
     }
 
@@ -466,17 +426,17 @@ export class PricedItemsPage {
         return Promise.all(allCellValues).then((values) => values.filter((val) => val !== undefined));
     }
 
-    enterNewValueInGridCell(rowIndex: number, column: PricedItemsGridColumns, newValue): void {
-        browser.executeScript('arguments[0].scrollIntoView()', this.getGridCell(rowIndex, column));
+    async enterNewValueInGridCell(rowIndex: number, column: PricedItemsGridColumns, newValue) {
+        await browser.executeScript('arguments[0].scrollIntoView()', this.getGridCell(rowIndex, column));
 
-        this.getGridCell(rowIndex, column).click();
-        this.gridEditInputBox.isDisplayed().then(() => {
-        }, () => {
-            this.getGridCell(rowIndex, column).click();
+        await this.getGridCell(rowIndex, column).click();
+        await this.gridEditInputBox.isDisplayed().then(() => {
+        }, async () => {
+            await this.getGridCell(rowIndex, column).click();
             browserWaitUntilVisibilityOf(this.gridEditInputBox, 1000);
         });
 
-        this.gridEditInputBox.sendKeys(newValue + protractor.Key.ENTER);
+        await this.gridEditInputBox.sendKeys(newValue + protractor.Key.ENTER);
     }
 
     getNumberOfMaterailImages(): promise.Promise<number> {

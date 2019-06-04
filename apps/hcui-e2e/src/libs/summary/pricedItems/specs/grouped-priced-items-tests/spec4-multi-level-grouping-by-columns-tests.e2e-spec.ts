@@ -7,7 +7,7 @@ import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { GroupingDropDownList } from "../../pages/grouping-drop-down-list.page";
 
-describe('Priced Items - Multi level grouping Tests', () => {
+describe('Grouped Priced Items - Multi level grouping Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const estimateName = generateUniqueName('PricedItemsMultiLevelGroupingTests');
@@ -23,11 +23,11 @@ describe('Priced Items - Multi level grouping Tests', () => {
             drawingName: 'E1.1 - Trimble WCO Page 1',
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
-            manufacturerName: '',
+            manufacturerName: 'Cambridge-Lee',
             itemType: 'Pipe',
             itemName: 'Type L Hard Copper Tube PE',
             sizeId: '1',
-            quantity: 189,
+            quantity: 189.00,
             unitPrice: 6.54,
             unitLabor: 0.0455,
             discountMultiplier: 1.000,
@@ -39,11 +39,11 @@ describe('Priced Items - Multi level grouping Tests', () => {
             drawingName: 'E1.1 - Trimble WCO Page 1',
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
-            manufacturerName: '',
+            manufacturerName: 'Cambridge-Lee',
             itemType: 'Pipe',
             itemName: 'Type L Hard Copper Tube PE',
             sizeId: '1',
-            quantity: 193,
+            quantity: 193.00,
             unitPrice: 6.54,
             unitLabor: 0.0455,
             discountMultiplier: 1.000,
@@ -55,11 +55,11 @@ describe('Priced Items - Multi level grouping Tests', () => {
             drawingName: 'E1.1 - Trimble WCO Page 1',
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
-            quantity: 34,
+            quantity: 34.00,
             unitPrice: 2999.99,
             discountMultiplier: 1.000,
             unitLabor: 1.027,
@@ -71,11 +71,11 @@ describe('Priced Items - Multi level grouping Tests', () => {
             drawingName: 'E2.1 - Trimble WCO Page 1',
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
-            quantity: 129,
+            quantity: 129.00,
             unitPrice: 2999.99,
             unitLabor: 1.027,
             discountMultiplier: 1.000,
@@ -87,11 +87,11 @@ describe('Priced Items - Multi level grouping Tests', () => {
             drawingName: 'E2.1 - Trimble WCO Page 1',
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '4',
-            quantity: 129,
+            quantity: 129.00,
             unitPrice: 4589.99,
             unitLabor: 2.333,
             discountMultiplier: 1.000,
@@ -103,11 +103,11 @@ describe('Priced Items - Multi level grouping Tests', () => {
             drawingName: 'E2.1 - Trimble WCO Page 1',
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
-            manufacturerName: '',
+            manufacturerName: 'Victaulic',
             itemType: 'Elbow',
             itemName: 'VIC 10 90 Elbow',
             sizeId: '2',
-            quantity: 2,
+            quantity: 2.00,
             unitPrice: 49.99,
             unitLabor: 0.250,
             discountMultiplier: 1.000,
@@ -119,21 +119,21 @@ describe('Priced Items - Multi level grouping Tests', () => {
         await seeder.login(process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
         await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);       
 
-        const estimate = await seeder.createEstimate(estimateName,'0000001');
+        const estimate = await seeder.createEstimate(estimateName, '0000001');
 
         await seeder.seedDaataForEstimate(
             estimate,
-            'C:\\source\\mepworkspace\\apps\\hcui-e2e\\test-data\\pdf-drawings\\' + fileName1,
-            dataArray.slice(0,3));
+            fileName1,
+            dataArray.slice(0, 3));
 
         await seeder.seedDaataForEstimate(
             estimate,
-            'C:\\source\\mepworkspace\\apps\\hcui-e2e\\test-data\\pdf-drawings\\' + fileName2,
-            dataArray.slice(3,6));
+            fileName2,
+            dataArray.slice(3, 6));
 
         await loginIfUserIsNotAlreadyLoggedIn();
         await estimatesPage.clickOnEstimate(estimateName);
-        await takeoffPage.clickDropDownChevron();
+        await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
         await groupingDropDownList.groupByColumn(PricedItemsGridColumns.Drawing);
         await groupingDropDownList.groupByColumn(PricedItemsGridColumns.System);
@@ -144,43 +144,34 @@ describe('Priced Items - Multi level grouping Tests', () => {
     })
 
     it('Test 1 - ensure that correct number of group header rows for Drawing group are displayed', () => {
-        expect(pricedItemsPage.getNumberOfGroupHeaderRowsGroupedByColumn(PricedItemsGridColumns.Drawing)).toEqual(3);
+        expect(pricedItemsPage.getNumberOfGroupHeaderRowsGroupedByColumn(PricedItemsGridColumns.Drawing)).toEqual(2);
     })
 
     it('Test 2 - ensure that correct number of group header rows for System group are displayed', () => {
-        pricedItemsPage.expandGroup('');
         pricedItemsPage.expandGroup('E1.1 - Trimble WCO');
         pricedItemsPage.expandGroup('E2.1 - Trimble WCO');
 
-        expect(pricedItemsPage.getNumberOfGroupHeaderRowsGroupedByColumn(PricedItemsGridColumns.System)).toEqual(4);
+        expect(pricedItemsPage.getNumberOfGroupHeaderRowsGroupedByColumn(PricedItemsGridColumns.System)).toEqual(3);
 
-        pricedItemsPage.collapseGroup('');
         pricedItemsPage.collapseGroup('E1.1 - Trimble WCO');
         pricedItemsPage.collapseGroup('E2.1 - Trimble WCO');
     })
 
     it('Test 3 - ensure that correct number of rows are displayed under each group - Group 1', () => {
-        pricedItemsPage.expandGroup('');
-        pricedItemsPage.expandGroup(',');
-        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(1);
-        pricedItemsPage.collapseGroup('');
-    })
-
-    it('Test 4 - ensure that correct number of rows are displayed under each group - Group 2', () => {
         pricedItemsPage.expandGroup('E1.1 - Trimble WCO');
         pricedItemsPage.expandGroup('E1.1 - Trimble WCO,Chilled Water (Return)');
-        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(1);
+        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(2);
         pricedItemsPage.collapseGroup('E1.1 - Trimble WCO');
     })
 
-    it('Test 5 - ensure that correct number of rows are displayed under each group - Group 3', () => {
+    it('Test 4 - ensure that correct number of rows are displayed under each group - Group 2', () => {
         pricedItemsPage.expandGroup('E2.1 - Trimble WCO');
         pricedItemsPage.expandGroup('E2.1 - Trimble WCO,Chilled Water (Return)');
         expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(1);
         pricedItemsPage.collapseGroup('E2.1 - Trimble WCO,Chilled Water (Return)');
 
         pricedItemsPage.expandGroup('E2.1 - Trimble WCO,Heating Hot Water (Return)');
-        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(1);
+        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(2);
         pricedItemsPage.collapseGroup('E2.1 - Trimble WCO,Heating Hot Water (Return)');
         pricedItemsPage.collapseGroup('E2.1 - Trimble WCO');
     })
