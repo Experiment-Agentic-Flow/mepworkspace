@@ -6,7 +6,6 @@ import { LocalizationManager } from "../../common/localization/LocalizationManag
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
 import { CostCenterDto } from "apps/twineui/src/app/dto/costcenter";
-import { CostDto } from "apps/twineui/src/app/dto/cost";
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
 import { CostVM } from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
@@ -103,7 +102,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.library.items = [];
     dto.items.forEach(itemdto => {
       let itemvm = new ItemVM();
-      this.mapItemDtoToVM(this.library, itemdto, itemvm);
+      this.mapItemDtoToVM(itemdto, itemvm);
       this.library.items.push(itemvm);
     });
   }
@@ -114,7 +113,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     vm.libraryId = dto.libraryId;
   }
 
-  mapItemDtoToVM(libraryVM: LibraryDataVM, dto: ItemDto, vm: ItemVM) {
+  mapItemDtoToVM(dto: ItemDto, vm: ItemVM) {
     vm.dto = dto;
     vm.code = dto.code;
     vm.description = dto.description;
@@ -127,46 +126,16 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     vm.priceCode = dto.priceCode;
     vm.takeoffUnit = dto.takeoffUnit;
     vm.costs = {};
-    
-    vm.costs = {};
     if (dto.costs) {
-        Object.keys(dto.costs).forEach(costTypeCode => {
-            const costDto = dto.costs[costTypeCode];
-            if (costDto) {
-                const cloned = new CostVM();
-                this.mapCostDtoToVM(libraryVM, costDto, cloned);
-                vm.costs[costTypeCode] = cloned;
-            }
+        Object.keys(dto.costs).forEach(key => {
+            const cost = dto.costs[key];
+            const cloned = new CostVM();
+            Object.assign(cloned, cost);
+            vm.costs[key] = cloned;
         });
     }
-
     //TODO: map these also
     vm.wbses = {};
-
-    vm.dto = dto;
-  }
-
-  mapCostDtoToVM(libraryVM: LibraryDataVM, dto: CostDto, vm: CostVM) {
-    Object.keys(dto).forEach(key =>{
-        if ( ! key.endsWith("Id"))
-            vm[key] = dto[key];
-    });
-    if (dto.jobCostCategoryId) {
-        const jccWbsType = libraryVM.systemWbsTypes.firstOrDefault(wbsType => wbsType.isJobCostCategory == true);
-        if (jccWbsType && jccWbsType.wbses)
-            vm.jobCostCategory = jccWbsType.wbses.firstOrDefault(jcc => jcc.id == dto.jobCostCategoryId);
-    }
-
-    if (dto.costCenterId) {
-        if (libraryVM.costCenters)
-            vm.costCenter = libraryVM.costCenters.firstOrDefault(cc => cc.id == dto.costCenterId);
-    }
-
-    if (dto.costTypeId) {
-        if (libraryVM.systemCostTypes)
-            vm.costType = libraryVM.systemCostTypes.firstOrDefault(ct => ct.id == dto.costTypeId);
-    }
-
   }
 
   private setBreadcrumbs(libName: string) {
@@ -241,7 +210,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   private onItemAdded(item: ItemDto){
     const itemVM = new ItemVM();
-    this.mapItemDtoToVM(this.library, item, itemVM);
+    this.mapItemDtoToVM(item, itemVM);
     this.library.items.push(itemVM);
     this.itemsContainerComponent.addItemRow(itemVM);
     this.library = this.duplicateLibrary(this.library);
