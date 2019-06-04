@@ -137,26 +137,6 @@
   </div>
 </div>
 
-<!-- Edit Rotation -->
-<div *ngIf="editRotation" class="card shadow fixed-bottom-left-panel">
-  <div class="card-body">
-    <div class="row">
-      <div class="col text-right">
-        <button id="btnCancelActiveRotationEdit2" class="btn btn-link btn-close" (click)="editRotation = false">
-          X
-        </button>
-      </div>
-    </div>
-    <div class="row">
-      <div class="col">
-        <mep-drawing-rotation [activeDrawing]="activeDrawing"></mep-drawing-rotation>
-      </div>
-    </div>
-
-
-  </div>
-</div>
-
 
 <div class="footer">
   <div class="ticksheet-footer-controls">
@@ -174,6 +154,14 @@
         </button>
       </div>
     </div>
+    <div class="control-section">
+      <div class="inner-container grey-border-right">
+        <div class="control-section-title">Rotate</div>
+        <mep-drawing-rotation [activeDrawing]="activeDrawing">
+        </mep-drawing-rotation>
+      </div>
+    </div>
+
     <div class="control-section">
       <div class="inner-container grey-border-right">
         <div class="control-section-title">Annotate</div>
