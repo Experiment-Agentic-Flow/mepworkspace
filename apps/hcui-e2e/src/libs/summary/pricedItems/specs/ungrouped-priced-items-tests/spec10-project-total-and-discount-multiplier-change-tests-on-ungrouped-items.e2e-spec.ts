@@ -90,9 +90,9 @@ describe('Ungrouped Priced Items - Project total when Discount multiplier change
             itemName: 'VIC 20 Tee',
             sizeId: '2',
             quantity: 0,
-            unitPrice: 1.00,
+            unitPrice: 0.00,
             discountMultiplier: 1.000,
-            netPrice: 1.00,
+            netPrice: 0.00,
             unitLabor: 0.333,
         },
     ]
