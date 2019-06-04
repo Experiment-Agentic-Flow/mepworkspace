@@ -1,7 +1,7 @@
 <div [mepBusy]="showBusy$ | async" mepBusySize="large" class="h-100">
   <div class="row nav fixed-top p-2">
     <div class="col-5">
-      <a href="/"><img id="logo" class="header-logo" src="../assets/images/truEst_logoText-03.svg"></a>
+      <a href="/"><img id="logo" class="header-logo" src="../assets/images/blueMidBkg_hrz.svg"></a>
 
       <div class="vertical-menu" *ngIf="!hideMenu" (click)="clickedInside = true">
         <div id="verticalMenuOpen" class="vertical-menu-open" [ngClass]="{ 'menu-active' : showVerticalMenu }" (click)="showVerticalMenu = !showVerticalMenu" >
@@ -13,10 +13,15 @@
             Drawing or Estimate Title
           </div>
           <a routerLink="/{{item.link}}" *ngFor="let item of menuData" routerLinkActive="active" [attr.data-test]="item.dataTest">
-            <span [ngClass]="{ 'currently-selected' : router.url == item.link }">{{item.text}}</span>
+            <span [ngClass]="{ 'currently-selected' : (router.url == item.link || (router.url == '/ticksheet' && item.link == '/takeoff')) }">
+              {{item.text}}
+            </span>
           </a>
           <div class="vertical-menu-estimates">
-              <i class="ticons ticons-home"></i> Back to Estimates
+              <a routerLink="/" routerLinkActive="active">
+                <i  class="ticons ticons-home"></i>
+                  Back to Estimates
+              </a>
           </div>
         </div>
       </div>
