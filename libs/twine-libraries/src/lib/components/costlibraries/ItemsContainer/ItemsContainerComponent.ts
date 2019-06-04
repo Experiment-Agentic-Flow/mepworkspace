@@ -260,18 +260,18 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
     public itemDeleted(deletion: {itemRow: ItemRow, item: Item | CostItem}) {
         if (deletion.item instanceof CostItem) {
-            alert(`pretend we saved-to-persist the deletion of the CostType '${deletion.item.costType.name}' of the item '${deletion.itemRow.item.description}'`); 
+            //alert(`pretend we saved-to-persist the deletion of the CostType '${deletion.item.costType.name}' of the item '${deletion.itemRow.item.description}'`); 
         }
 
         if (deletion.item instanceof Item) {
-            alert(`pretend we saved-to-persist the deletion item '${deletion.item.description}'`); 
+            //alert(`pretend we saved-to-persist the deletion item '${deletion.item.description}'`); 
             this.deleteItemRow(deletion.itemRow);
         }
     }
 
     public itemAdded(addition: {itemRow: ItemRow, item: Item | CostItem}) {
         if (addition.item instanceof CostItem) {
-            alert(`pretend we saved-to-persist the addition of the CostType '${addition.item.costType.name}' of the item '${addition.itemRow.item.description}'`); 
+            //alert(`pretend we saved-to-persist the addition of the CostType '${addition.item.costType.name}' of the item '${addition.itemRow.item.description}'`); 
         }
 
         if (addition.item instanceof Item) {
@@ -343,6 +343,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     duplicated = false;
 
     public fieldChanged(change: {itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object}) {
+        /*
         const nameof = <T>(name: keyof T) => name;   
         const msgArg = JSON.stringify(change.values);
         // TODO: save the change
@@ -363,6 +364,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             else
                 alert(`pretend we saved-to-persist the change '${msgArg}' of costType '${costType.name}' of item '${change.itemRow.item.description}'`); 
         }
+        */
     }
 
     public filterCostCenters(costCenters?: CostCenter[]) {
