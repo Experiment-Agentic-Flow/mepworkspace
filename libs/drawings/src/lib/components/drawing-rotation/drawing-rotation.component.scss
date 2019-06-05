@@ -1,0 +1,21 @@
+.button-holder{
+    display: flex;
+}
+
+button.btn.btn-light{
+    padding: 0;
+    height: 36px;
+    width: 36px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: white;
+    &:hover{
+        background-color: rgb(234, 236, 239);
+    }
+}
+
+button.btn.btn-light.btn-disabled{
+    pointer-events: none;
+    color: gray;
+}

@@ -5,7 +5,7 @@ import { SnackbarEntry, SnackbarEntryMessageType, SnackbarEntryActionType } from
 @Injectable({ providedIn: "root" })
 export class SnackbarService {
     onShow = new EventEmitter();
-    entry: SnackbarEntry | undefined;
+    entry: SnackbarEntry;// | undefined;
 
     // caller is the router like roles or users of calling component such as RolesComponent
     // SnackbarComponent uses it to detect router change
@@ -15,11 +15,12 @@ export class SnackbarService {
     }
 
     invokeAction() {
-        const entry = Object.throwIfUndefined(this.entry);
-        if (entry.action)
-            entry.action(entry.data);
-
-        this.clearEntry();
+        if (this.entry){
+            if (this.entry.action)
+                this.entry.action(this.entry.data);
+    
+            this.clearEntry();
+        }
     }
 
     // Called during router switch to reset entries
@@ -29,11 +30,11 @@ export class SnackbarService {
 
     // TODO: decide if we want to do this
     get backGroundColor(): string {
-        let color = "#009AD9";
+        let color = SnackbarColors.default;
         if (this.entry) {
             switch (this.entry.messageType) {
                 case SnackbarEntryMessageType.Error: {
-                    color = "#C40000";
+                    color = SnackbarColors.error;
                     break;
                 }
                 /*
@@ -53,4 +54,9 @@ export class SnackbarService {
 
         return color;
     }
+}
+
+export enum SnackbarColors {
+    default = "#009AD9",
+    error = "#C40000"
 }

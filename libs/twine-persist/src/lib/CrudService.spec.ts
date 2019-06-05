@@ -82,13 +82,22 @@ describe(CrudService.name, () => {
 
     it('should delete Entity', async(inject([EntityService, HttpTestingController],
         (service: EntityService, backend: HttpTestingController) => {
-            service.delete("1").subscribe(
-                data => console.log("data", data)
-            );
+            service.delete("1").subscribe(()=>{});
 
             // NO ending /
             const req = backend.expectOne(`${entityUrl}1`);
             expect(req.request.method).toBe("DELETE");
+            // Flush anything valid
+            req.flush(null);
+        })));
+
+    it('should restore Entity', async(inject([EntityService, HttpTestingController],
+        (service: EntityService, backend: HttpTestingController) => {
+            service.restore("1").subscribe(()=>{});
+
+            // NO ending /
+            const req = backend.expectOne(`${entityUrl}1/restore`);
+            expect(req.request.method).toBe("GET");
             // Flush anything valid
             req.flush(null);
         })));
