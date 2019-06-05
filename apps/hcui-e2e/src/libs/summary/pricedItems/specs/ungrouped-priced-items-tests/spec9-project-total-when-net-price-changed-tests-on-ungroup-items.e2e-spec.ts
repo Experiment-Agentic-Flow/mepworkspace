@@ -7,6 +7,7 @@ import { SeedDataUtils } from "../../utils/seed-data.util";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { formatNumber } from "@angular/common";
+import { browser } from "protractor";
 
 describe('Ungrouped Priced Items - Project total when net price changed Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
@@ -121,6 +122,7 @@ describe('Ungrouped Priced Items - Project total when net price changed Tests', 
         expectedProjectTotal = formatNumber(projectTotal, '' + localisation, '1.2-2');
 
         await loginIfUserIsNotAlreadyLoggedIn();
+        await browser.refresh();
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
