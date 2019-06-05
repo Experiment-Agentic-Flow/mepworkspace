@@ -23,7 +23,7 @@ export class SecondaryNavigationPage {
         
     clickEstimateLink(): any {
         this.estimateLink.click();
-        browserWaitUntilUrlIs(browser.baseUrl + '/estimates', 10000);
+        browserWaitUntilUrlIs(browser.baseUrl + '/estimates', 120000);
     }
 
     clickDrawingsLink(): any {

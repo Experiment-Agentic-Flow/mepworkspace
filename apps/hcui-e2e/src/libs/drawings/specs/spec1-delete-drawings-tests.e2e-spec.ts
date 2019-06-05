@@ -25,20 +25,20 @@ describe('Delete drawing tests', () => {
 
     it('Test 1 - ensure that delete drawing can be canceled by clicking No', () => {
         drawingsPage.clickDeleteDrawingButton(0);
-        deleteDrawingPopUpPage.clickNoOnDeleteDrawingDialogue();
+        deleteDrawingPopUpPage.clickCancelOnDeleteDrawingDialogue();
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(2);
     });
 
     it('Test 2 - ensure that drawing is deleted and drawing list is refreshed', () => {
         drawingsPage.clickDeleteDrawingButton(0);
-        deleteDrawingPopUpPage.clickYesOnDeleteDrawingDialogue();
+        deleteDrawingPopUpPage.clickDeleteDrawingOnDeleteDrawingDialogue();
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(1);
     });
 
     it('Test 3 - ensure that drawing can be deleted while being edited', () => {
         drawingsPage.clickEditDrawingButton(0);
         drawingsPage.clickDeleteDrawingButton(0);
-        deleteDrawingPopUpPage.clickYesOnDeleteDrawingDialogue();
+        deleteDrawingPopUpPage.clickDeleteDrawingOnDeleteDrawingDialogue();
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(0);
     });
 

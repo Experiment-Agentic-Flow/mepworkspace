@@ -1,6 +1,6 @@
 import { PricedItem } from "../../models/priced-item.model";
 
-export class RolledUpItemViewModel {
+export class PricedItemViewModel {
 
   material;
   materialImage;
@@ -66,20 +66,25 @@ export class RolledUpItemViewModel {
     return this.pricedItems.reduce((a, b) => a + b.quantity, 0)
   }
 
-  get totalPrice() { return this.quantity * this.netPrice }
-  get totalLabor() { return this.laborHours * this.laborFactor * this.quantity; }
-
-  get sortableSize() {
-    return this.parseImperial(this.size);
+  get totalPrice() { 
+    return calculateTotalPrice(this.quantity, this.netPrice);
   }
 
-  private parseImperial(value: string): number {
+  get totalLabor() { 
+    return calculateTotalLaborHours(this.laborHours, this.laborFactor, this.quantity);
+  }
+
+  get sortableSize() {
+    return this.parseSize(this.size);
+  }
+
+  private parseSize(value: string): number {
     const measurements = value.match(/[\d'"\/\-\.]+/);
     if (!measurements || measurements.length === 0) { return NaN; }
 
     if (measurements[0].includes('-')) {
       const parts = measurements[0].split('-');
-      return this.parseImperial(parts[0]) + this.parseImperial(parts[1]);
+      return this.parseSize(parts[0]) + this.parseSize(parts[1]);
     }
 
     if (measurements[0].includes('/')) {
@@ -89,4 +94,16 @@ export class RolledUpItemViewModel {
 
     return Number.parseFloat(measurements[0]);
   }
+}
+
+export function calculateTotalPrice(quantity, netPrice) {
+  return quantity * round(netPrice , 2);
+}
+
+export function calculateTotalLaborHours(laborHours, laborFactor, quantity) {
+  return laborHours * laborFactor * quantity;
+}
+
+export function round(number, precision) {
+  return Math.ceil(number * Math.pow(10, precision)) / Math.pow(10, precision)
 }
