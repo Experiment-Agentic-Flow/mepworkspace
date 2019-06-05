@@ -10,7 +10,7 @@ export class BreakswitchComponent implements OnInit {
   @Input() showSystem: boolean;
   @Output() cancelSwitch: EventEmitter<any> = new EventEmitter();
   @Output() switchBreakdownType: EventEmitter<boolean> = new EventEmitter();
-  buttonText = 'Swtich Breakdown'
+  buttonText = 'Switch Breakdown'
   constructor(private closeoutFacade: CloseoutFacade) { }
 
   ngOnInit() {
