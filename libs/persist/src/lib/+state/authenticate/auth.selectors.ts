@@ -18,6 +18,10 @@ const getUserId = createSelector(
     getSessionToken,
     (token: SessionToken) => token ? token.uuid : undefined
 );
+const sessionAcquired = createSelector(
+    getAuthState,
+    (state: AuthState) => state.sessionAcquired
+)
 
 const getAccessToken = createSelector(
     getSessionToken,
@@ -35,5 +39,6 @@ export const authQuery = {
     getSessionToken,
     getUserId,
     getAccessToken,
-    isTrimbleAdmin
+    isTrimbleAdmin,
+    sessionAcquired
 }

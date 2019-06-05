@@ -18,7 +18,7 @@ export class MepCustomerComponent implements OnInit {
 
   onValueChanged(e) {
     const customer: Customer = e.value;
-    this.customerService.selectCustomer(customer.id);
+    this.customerService.selectCustomer(customer);
   }
 
   ngOnInit() {
