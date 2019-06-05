@@ -12,8 +12,8 @@ REM ------------------------------------------------
 REM ------------------------------------------------
 
 
-REM create variable called "Suite" and its value is "allTests"
-SET "Suite=allTests"
+REM create variable called "Suite" and its value is "allTestsSuite"
+SET "Suite=allTestsSuite"
 
 
 REM ------------------------------------------------
@@ -26,8 +26,8 @@ SET "URL=https://dev-hcui.trimbleplatform.ninja/login"
 REM ------------------------------------------------
 
 
-REM create variable called "Folder" and its value is "AllTests_Dev"
-SET "Folder=AllTests_Dev"
+REM create variable called "Folder" and its value is "AllTestsSuite_Dev"
+SET "Folder=AllTestsSuite_Dev"
 
 
 REM ------------------------------------------------

@@ -9,9 +9,9 @@ export class HeaderPage {
 
 
     estimateName = element(by.css('[data-test="selected-estimate-name"]'));
-    userAvatar = element(by.id('userAvatar'));
-    user = element(by.id('user'));
-    customer = element(by.id('customer'));
+    companyName = element(by.css('[class="company-name"]'));
+    userName = element(by.css('[class="user-name"]'));    
+    userSettings = element(by.id('userSettings'));
 
     
 
@@ -28,30 +28,31 @@ export class HeaderPage {
 
     };
 
-    public clickUserAvatar(): any {
+    public clickUserSettings(): any {
 
         let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(HeaderPage.timeout, this.userAvatar);
+        browserWaitHelper.browserWaitUntilPresenceOf(HeaderPage.timeout, this.userSettings);
 
-        this.userAvatar.click();
+        this.userSettings.click();
+    };
+
+    public getUserName(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(HeaderPage.timeout, this.userName);
+
+        return this.userName.getText();
+    };
+
+    public getCompanyName(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(HeaderPage.timeout, this.companyName);
+
+        return this.companyName.getText();
 
     };
 
-    public getUser(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(HeaderPage.timeout, this.user);
-
-        return this.user.getText();
-    };
-
-    public getCustomer(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(HeaderPage.timeout, this.customer);
-
-        return this.customer.getText();
-
-    };
+    
     
 }; // end HeaderPage

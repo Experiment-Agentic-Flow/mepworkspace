@@ -4,7 +4,7 @@ import { browser, by, element } from 'protractor/built';
 import { LogonPage } from '../pages/authenticate/logon.page';
 import { LogonHelper } from '../../Apps/hcui-e2e/specHelperFiles/logon.helper';
 import { MenuPage } from '../pages/ui-common/menu.page';
-//import { UploadDrawingsPage } from '../pages/drawings/uploadDrawings.page';
+import { UploadDrawingsHelper } from '../../apps/hcui-e2e/specHelperFiles/uploadDrawings.helper';
 import { EstimateHelper } from '../../Apps/hcui-e2e/specHelperFiles/estimate.helper';
 
 
@@ -51,7 +51,7 @@ export class HCUI_NavigationHelperUtil {
     };
 
     
-    public naviagteToCreateYourFirstEstimate(): any {
+    public navigateToCreateYourFirstEstimate(): any {
 
         let menuPage = new MenuPage();
         let estimateHelper = new EstimateHelper();
@@ -59,6 +59,16 @@ export class HCUI_NavigationHelperUtil {
         this.navigateToAllEstimatesPage();
 
         estimateHelper.createEstimate();
+
+    };
+
+    public navigateToUploadDrawing(): any {
+
+        this.navigateToCreateYourFirstEstimate();
+
+        let uploadDrawingsHelper = new UploadDrawingsHelper();
+                   
+        uploadDrawingsHelper.uploadSingleFileDrawingName();
 
     };
     

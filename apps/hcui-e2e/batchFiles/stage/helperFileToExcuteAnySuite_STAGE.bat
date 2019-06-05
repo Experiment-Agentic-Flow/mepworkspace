@@ -1,7 +1,7 @@
 @ECHO OFF
 REM @echo off will suppress the lines from displaying in the cmd window
 
-REM start at C:\Projects\trimble.e2e\batchFiles\%Folder% - ex. %Folder% could be stage, dev or prod
+REM start at \hcui-e2e\batchFiles\%Folder% - ex. %Folder% could be stage, dev or prod
 
 REM ------------------------------------------------
 REM ------------------------------------------------
@@ -35,8 +35,8 @@ SET "Folder=%3"
 REM ------------------------------------------------
 
 
-REM move up two levels to get to trimble.e2e folder
-REM - C:\Projects\trimble.e2e
+REM move up two levels to get to hcui-e2e folder
+REM - \mepworkspace\apps\hcui-e2e
 cd ..\..\
 
 
@@ -44,7 +44,7 @@ REM ------------------------------------------------
 
 
 REM change to the reports folder to delete the files
-REM - C:\Projects\trimble.e2e\reports
+REM - hcui-e2e\reports
 cd reports
 
 
@@ -59,8 +59,8 @@ del *.* /F /Q
 REM ------------------------------------------------
 
 
-REM move up one level to get to trimble.e2e folder
-REM - C:\Projects\trimble.e2e
+REM move up one level to get to hcui-e2e folder
+REM - \hcui-e2e
 cd ..\
 
 
@@ -132,9 +132,44 @@ REM start running the suite for %Folder% - ex. %Folder% could be stage, dev or p
 REM call protractor protractor.conf.js --suite %Suite%  --params.HCUI_url=%URL%
 call npm run e2e -- --suite %Suite% --baseUrl=%URL%
 
+REM \mepworkspace\apps\hcui-e2e
 
 REM ------------------------------------------------
 REM ------------------------------------------------
+REM ------------------------------------------------
+
+
+
+
+REM ------------------------------------------------
+
+
+
+
+REM ------------------------------------------------
+REM ------------------------------------------------
+REM ------------------------------------------------
+
+
+REM multiple it statment logic
+REM run the updateMultipleItStatements.bat which updates the failed it statements in a multiple it file to have the letter f in front of the its that failed
+REM ex.  it('zzSmoke3' becomes fit('zzSmoke3'
+call .\batchFiles\stage\updateMultipleItStatements.bat
+
+
+REM ------------------------------------------------
+REM ------------------------------------------------
+REM ------------------------------------------------
+
+
+
+
+REM ------------------------------------------------
+
+cd ..\
+REM \mepworkspace\apps\hcui-e2e
+
+
 REM ------------------------------------------------
 
 
@@ -228,7 +263,7 @@ REM ------------------------------------------------
 REM Cleanup so next run is clean
 
 REM change to the reports folder to delete the files
-REM - C:\Projects\trimble.e2e\reports
+REM - \hcui-e2e\reports
 cd reports
 
 
@@ -243,8 +278,8 @@ del *.* /F /Q
 REM ------------------------------------------------
 
 
-REM move up one level to get to trimble.e2e folder
-REM - C:\Projects\trimble.e2e
+REM move up one level to get to hcui-e2e folder
+REM - \hcui-e2e
 cd ..\
 
 
@@ -266,8 +301,52 @@ REM run the retry logic for the first time
 call retryRanTests.bat
 
 
+
 REM ------------------------------------------------
 REM ------------------------------------------------
+REM ------------------------------------------------
+
+
+
+REM ------------------------------------------------
+
+
+REM multiple it statment logic
+REM delete the zz_temp_ files in the spec folder before starting to run the suite so we have a clean run
+REM the /F and /Q make it so you don't have to anwser y to delete the files
+del .\specs\zz_temp_*.* /F /Q
+
+
+REM ------------------------------------------------
+
+
+
+
+REM ------------------------------------------------
+REM ------------------------------------------------
+REM ------------------------------------------------
+
+
+REM multiple it statment logic
+REM run the updateMultipleItStatements.bat which updates the failed it statements in a multiple it file to have the letter f in front of the its that failed
+REM ex.  it('zzSmoke3' becomes fit('zzSmoke3'
+call .\batchFiles\stage\updateMultipleItStatements.bat
+
+
+REM ------------------------------------------------
+REM ------------------------------------------------
+REM ------------------------------------------------
+
+
+
+
+REM ------------------------------------------------
+
+cd ..\
+
+REM \mepworkspace\apps\hcui-e2e
+
+
 REM ------------------------------------------------
 
 
@@ -364,7 +443,7 @@ REM first retry run - move results to Retry1
 REM navigate to call passFailUpdate.bat
 
 REM change to the stage folder - .\batchFiles\stage
-REM - C:\Projects\trimble.e2e\batchFiles\stage
+REM - \hcui-e2e\batchFiles\stage
 cd .\batchFiles\stage
 
 
@@ -393,8 +472,8 @@ REM ------------------------------------------------
 REM ------------------------------------------------
 
 
-REM move up one levels to get to trimble.e2e folder from Retry1
-REM - C:\Projects\trimble.e2e
+REM move up one level to get to hcui-e2e folder from Retry1
+REM - \hcui-e2e\
 cd ..\
 
 
@@ -404,7 +483,7 @@ REM ------------------------------------------------
 REM Cleanup so next run is clean
 
 REM change to the reports folder to delete the files
-REM - C:\Projects\trimble.e2e\reports
+REM - \hcui-e2e\reports
 cd reports
 
 
@@ -419,8 +498,8 @@ del *.* /F /Q
 REM ------------------------------------------------
 
 
-REM move up one level to get to trimble.e2e folder
-REM - C:\Projects\trimble.e2e
+REM move up one level to get to hcui-e2e folder
+REM - \hcui-e2e\
 cd ..\
 
 
@@ -443,6 +522,50 @@ call retryRanTestsTwo.bat
 
 REM ------------------------------------------------
 REM ------------------------------------------------
+REM ------------------------------------------------
+
+
+
+
+REM ------------------------------------------------
+
+
+REM multiple it statment logic
+REM delete the zz_temp_ files in the spec folder before starting to run the suite so we have a clean run
+REM the /F and /Q make it so you don't have to anwser y to delete the files
+del .\specs\zz_temp_*.* /F /Q
+
+
+REM ------------------------------------------------
+
+
+
+
+REM ------------------------------------------------
+REM ------------------------------------------------
+REM ------------------------------------------------
+
+
+REM multiple it statment logic
+REM run the updateMultipleItStatements.bat which updates the failed it statements in a multiple it file to have the letter f in front of the its that failed
+REM ex.  it('zzSmoke3' becomes fit('zzSmoke3'
+call .\batchFiles\stage\updateMultipleItStatements.bat
+
+
+REM ------------------------------------------------
+REM ------------------------------------------------
+REM ------------------------------------------------
+
+
+
+
+REM ------------------------------------------------
+
+cd ..\
+
+REM \mepworkspace\apps\hcui-e2e
+
+
 REM ------------------------------------------------
 
 
@@ -542,7 +665,7 @@ REM ------------------------------------------------
 
 
 REM change to the stage folder - .\batchFiles\stage
-REM - C:\Projects\trimble.e2e\batchFiles\stage
+REM - \hcui-e2e\batchFiles\stage
 cd .\batchFiles\stage
 
 
@@ -575,8 +698,8 @@ REM ------------------------------------------------
 REM ------------------------------------------------
 
 
-REM move up one levels to get to trimble.e2e folder from Retry1
-REM - C:\Projects\trimble.e2e
+REM move up one level to get to hcui-e2e folder from Retry1
+REM - \hcui-e2e\
 cd ..\
 
 

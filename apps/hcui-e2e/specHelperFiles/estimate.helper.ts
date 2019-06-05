@@ -175,8 +175,6 @@ export class EstimateHelper {
 
     public verifyDeleteAllAuotmationEstimates(): any {
 
-        console.log('Here3:' + '!!!');
-
         let estimateNameUsedInTest = 'Automation Estimate';
 
         let countOfAllDrawingNames = this.filterEstimateAndReturnCount(estimateNameUsedInTest);
@@ -185,33 +183,35 @@ export class EstimateHelper {
 
     };
 
-    public findUser(): any {
+    public findUserName(): any {
 
         let headerPage = new HeaderPage();
 
-        headerPage.clickUserAvatar();
+        headerPage.clickUserSettings();
 
     };
 
-    public verifyFindUser(): any {
+    public verifyFindUserName(): any {
 
         let headerPage = new HeaderPage();
 
-        return headerPage.getUser();
+        return headerPage.getUserName();
 
     };
 
-    public findCustomer(): any {
-
-        this.findUser()
-
-    };
-
-    public verifyFindCustomer(): any {
+    public findCompanyName(): any {
 
         let headerPage = new HeaderPage();
 
-        return headerPage.getCustomer();
+        headerPage.clickUserSettings();
+
+    };
+
+    public verifyCompanyName(): any {
+
+        let headerPage = new HeaderPage();
+
+        return headerPage.getCompanyName();
 
     };
 
