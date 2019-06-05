@@ -10,7 +10,7 @@ import { PricedItem } from "../../models/priced-item.model";
 import { By } from "@angular/platform-browser";
 import { LocaleService } from "@hcworkspace/share";
 import { PricedItemsOrderService } from "../../services/priced-items-order.service";
-import { RolledUpItemViewModel } from "./rolledup-item.view-model";
+import { PricedItemViewModel } from "./priced-item.view-model";
 import { hot } from "jasmine-marbles";
 
 @Directive({
@@ -81,7 +81,7 @@ describe('Priced items component', () => {
     const summaryFacade = TestBed.get(SummaryFacade);
     const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemDiscountMultiplier').and.callThrough();
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-    const model = new RolledUpItemViewModel();
+    const model = new PricedItemViewModel();
     model.addItem(<any>{ id: 1 });
     model.addItem(<any>{ id: 2 });
 
@@ -96,7 +96,7 @@ describe('Priced items component', () => {
     const summaryFacade = TestBed.get(SummaryFacade);
     const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemNetPrice').and.callThrough();
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-    const model = new RolledUpItemViewModel();
+    const model = new PricedItemViewModel();
     model.addItem(<any>{ id: 1 });
     model.addItem(<any>{ id: 2 });
 
@@ -110,7 +110,7 @@ describe('Priced items component', () => {
     const summaryFacade = TestBed.get(SummaryFacade);
     const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemLaborHours').and.callThrough();
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-    const model = new RolledUpItemViewModel();
+    const model = new PricedItemViewModel();
     model.addItem(<any>{ id: 1 });
     model.addItem(<any>{ id: 2 });
 
