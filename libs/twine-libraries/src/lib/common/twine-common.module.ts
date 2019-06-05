@@ -33,6 +33,8 @@ import { TextInput1Component } from './reactive/TextInput1Component'
 import { TextInputComponent } from './textinput/TextInputComponent';
 import { TextInputErrorComponent } from './textinput/TextInputErrorComponent';
 import { SnackbarComponent } from "./snackbar/SnackbarComponent"
+import { FilterComboBoxComponent } from "./filters/FilterComboBoxComponent"
+import { FilterComponent } from "./filters/FilterComponent"
 
 @NgModule({
   imports: [
@@ -57,6 +59,8 @@ import { SnackbarComponent } from "./snackbar/SnackbarComponent"
     DataEntryComponent,
     ErrorMessagesComponent,
     ExpandoRowComponent,
+    FilterComboBoxComponent,
+    FilterComponent,
     IconButtonComponent,
     InputLabelComponent,
     InputRefDirective,
@@ -88,6 +92,8 @@ import { SnackbarComponent } from "./snackbar/SnackbarComponent"
     DataEntryComponent,
     ErrorMessagesComponent,
     ExpandoRowComponent,
+    FilterComboBoxComponent,
+    FilterComponent,
     IconButtonComponent,
     InputLabelComponent,
     InputRefDirective,

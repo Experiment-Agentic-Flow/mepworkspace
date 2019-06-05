@@ -13,7 +13,7 @@ import { DivisionUsersDto } from "../common/dto/DivisionUsers"
 import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
 import { SnackbarService } from "../../../../libs/twine-libraries/src/lib/common/snackbar/SnackbarService"
 import { SnackbarEntry, SnackbarEntryMessageType, SnackbarEntryActionType } from "../../../../libs/twine-libraries/src/lib/common/snackbar/SnackbarEntry"
-import { FilterSource } from "../common/components/FilterComponent"
+import { FilterSource } from "../../../../libs/twine-libraries/src/lib/common/filters/FilterComponent"
 import { WaitingTextLogic } from "../common/components/WaitingTextLogic";
 import { DivisionServiceClient } from "../common/serviceClients/DivisionServiceClient";
 import { RoleServiceClient } from "../common/serviceClients/RoleServiceClient";
