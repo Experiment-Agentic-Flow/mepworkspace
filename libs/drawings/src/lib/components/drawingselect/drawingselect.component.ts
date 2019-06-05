@@ -1,13 +1,14 @@
 import { DrawingsFacade } from './../../+state/drawings.facade';
 import { DrawingsConfig } from './../../config/drawings.config';
 import { Drawing } from './../../models/drawing-model';
-import { Component, OnInit, OnDestroy, Output, EventEmitter, Input } from '@angular/core';
-//import { DrawingsFacade, Drawing, DrawingsConfig } from '@hcworkspace/drawings';
-import { Observable, combineLatest, of } from 'rxjs';
+import { Component, OnInit, OnDestroy, Output, EventEmitter } from '@angular/core';
+import { Observable, combineLatest } from 'rxjs';
 import { AuthState, ClearToken } from '@hcworkspace/persist';
 import { Store } from '@ngrx/store';
-import { map, takeWhile, filter, withLatestFrom, switchMap } from 'rxjs/operators';
+import { map, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/drawings';
+import { watch } from "rxjs-watcher";
+
 @Component({
   selector: 'mep-drawingselect',
   templateUrl: './drawingselect.component.html',
@@ -40,22 +41,26 @@ export class DrawingselectComponent implements OnInit, OnDestroy {
   get uploadUrl() { return `${this.config.drawingsConvertURI}/convert` }
   ngOnInit() {
 
-    this.drawingsFacade.convertingDrawings$.pipe(takeWhile(() => this.alive)).subscribe(list => {
-      if (list === undefined || list.length === 0 && this.popupVisible) {
+    this.drawingsFacade.convertingDrawings$.pipe(
+      watch("watch convertingDrawings$", 120),
+      takeWhile(() => this.alive)).subscribe(list => {
+        if (!list || list.length === 0 && this.popupVisible) {
         this.popupVisible = false;
       }
     })
 
     this.loadDrawingsBusy$ = this.drawingsFacade.loaded$.pipe(
+      watch("watch busyLoaded$", 60),
     takeWhile(() => this.alive),
     map(hasloaded => !hasloaded));
     this._drawings$ = combineLatest(this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$).pipe(
+      watch("watch busyLoaded internal allDrawings$ and convertingDrawings$", 60),
       map(([all, converting]) => [...all, ...converting])
     );
 
     this.drawingsFacade.selectedDrawing$.pipe(
       takeWhile(() => this.alive),
-      withLatestFrom(this.drawingsFacade.allDrawings$)).
+      withLatestFrom(this.drawingsFacade.allDrawings$),  watch("watch selectedDrawing$", 60)).
       subscribe(([selectedDrawing, allDrawings]) => {
         if (!selectedDrawing && allDrawings && allDrawings.length > 0) {
           this.drawingsFacade.selectDrawing(allDrawings[0].id);
@@ -63,8 +68,7 @@ export class DrawingselectComponent implements OnInit, OnDestroy {
       });
   }
 
-
-  onUploadNewDrawing(e) {
+  onUploadNewDrawing() {
     this.popupVisible = true;
   }
 
