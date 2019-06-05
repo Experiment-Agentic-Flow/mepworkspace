@@ -1,4 +1,4 @@
-import { License, LicenseState } from './license.reducer';
+import { License } from './license.reducer';
 import { licenseQuery } from './license.selectors';
 
 describe('License Selectors', () => {
