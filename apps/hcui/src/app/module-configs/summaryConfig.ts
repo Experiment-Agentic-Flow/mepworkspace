@@ -10,6 +10,8 @@ export function getSelectedEstimateId(appState: AppState) {
   return estimate ? estimate.id : undefined;
 }
 
+
+
 export const summaryConfig: SummaryConfig =
 {
   summaryURI: env.summaryURI,

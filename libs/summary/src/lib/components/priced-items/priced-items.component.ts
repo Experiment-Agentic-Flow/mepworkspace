@@ -8,7 +8,7 @@ import { map, distinctUntilChanged, take, skip } from "rxjs/operators";
 import { Observable, combineLatest, BehaviorSubject, Subscription } from "rxjs";
 import { PricedItemsOrderService, ItemTypeOrder } from "../../services/priced-items-order.service";
 import { LocaleService } from "@hcworkspace/share";
-import { RolledUpItemViewModel, calculateTotalLaborHours, calculateTotalPrice } from "./rolledup-item.view-model";
+import { PricedItemViewModel, calculateTotalLaborHours, calculateTotalPrice } from "./priced-item.view-model";
 import { DxDataGridComponent } from "devextreme-angular";
 
 interface GroupRowInfo {
@@ -65,11 +65,11 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
     this.pricedItemTypeOrder = this.itemOrderService.getItemTypeOrder();
 
     this.totalLaborHours$ = this.summaryFacade.pricedItems$.pipe(
-      map(items => items.reduce((current, item) => current + calculateTotalLaborHours(item), 0))
+      map(items => items.reduce((current, item) => current + calculateTotalLaborHours(item.laborHours, item.laborFactor, item.quantity), 0))
     );
 
     this.totalMaterialCost$ = this.summaryFacade.pricedItems$.pipe(
-      map(items => items.reduce((current, item) => current + calculateTotalPrice(item), 0))
+      map(items => items.reduce((current, item) => current + calculateTotalPrice(item.quantity, item.netPrice), 0))
     );
 
     this.groupPickerOptions = [
@@ -115,24 +115,24 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
     this.summarySubscription.unsubscribe();
   }
 
-  dataSourceUpdating(update, rolledItem: RolledUpItemViewModel) {
+  dataSourceUpdating(update, pricedItem: PricedItemViewModel) {
     const updatePropertyName = Object.keys(update)[0];
     const updateValue = Object.values<number>(update)[0];
 
     switch (updatePropertyName) {
       case 'discountMultiplier':
         {
-          this.summaryFacade.updatePricedItemDiscountMultiplier(rolledItem.getItemIds(), updateValue);
+          this.summaryFacade.updatePricedItemDiscountMultiplier(pricedItem.getItemIds(), updateValue);
           break;
         }
       case 'netPrice':
         {
-          this.summaryFacade.updatePricedItemNetPrice(rolledItem.getItemIds(), updateValue);
+          this.summaryFacade.updatePricedItemNetPrice(pricedItem.getItemIds(), updateValue);
           break;
         }
       case 'laborHours':
         {
-          this.summaryFacade.updatePricedItemLaborHours(rolledItem.getItemIds(), updateValue);
+          this.summaryFacade.updatePricedItemLaborHours(pricedItem.getItemIds(), updateValue);
           break;
         }
     }
@@ -362,10 +362,10 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
   }
 
   private itemRollUp = (items: PricedItem[], ...keys: PricedItemField[]) => {
-    const modelMap: { [key: string]: RolledUpItemViewModel; } = {};
+    const modelMap: { [key: string]: PricedItemViewModel; } = {};
     items.forEach((item) => {
       const mapKey = keys.reduce((key, rollUpKey) => key += item[rollUpKey], '');
-      modelMap[mapKey] = modelMap[mapKey] || new RolledUpItemViewModel();
+      modelMap[mapKey] = modelMap[mapKey] || new PricedItemViewModel();
       modelMap[mapKey].addItem(item);
     });
     return Object.values(modelMap);

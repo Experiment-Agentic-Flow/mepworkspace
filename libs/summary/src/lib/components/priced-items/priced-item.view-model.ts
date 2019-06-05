@@ -1,6 +1,6 @@
 import { PricedItem } from "../../models/priced-item.model";
 
-export class RolledUpItemViewModel {
+export class PricedItemViewModel {
 
   material;
   materialImage;
@@ -67,23 +67,24 @@ export class RolledUpItemViewModel {
   }
 
   get totalPrice() { 
-    return calculateTotalPrice(this);
+    return calculateTotalPrice(this.quantity, this.netPrice);
   }
+
   get totalLabor() { 
-    return calculateTotalLaborHours(this);
+    return calculateTotalLaborHours(this.laborHours, this.laborFactor, this.quantity);
   }
 
   get sortableSize() {
-    return this.parseImperial(this.size);
+    return this.parseSize(this.size);
   }
 
-  private parseImperial(value: string): number {
+  private parseSize(value: string): number {
     const measurements = value.match(/[\d'"\/\-\.]+/);
     if (!measurements || measurements.length === 0) { return NaN; }
 
     if (measurements[0].includes('-')) {
       const parts = measurements[0].split('-');
-      return this.parseImperial(parts[0]) + this.parseImperial(parts[1]);
+      return this.parseSize(parts[0]) + this.parseSize(parts[1]);
     }
 
     if (measurements[0].includes('/')) {
@@ -95,14 +96,14 @@ export class RolledUpItemViewModel {
   }
 }
 
-export function calculateTotalPrice(pricedItem: { [P in keyof PricedItem]?: PricedItem[P]}) {
-  return pricedItem.quantity * round(pricedItem.netPrice , 2);
+export function calculateTotalPrice(quantity, netPrice) {
+  return quantity * round(netPrice , 2);
 }
 
-export function calculateTotalLaborHours(pricedItem: { [P in keyof PricedItem]?: PricedItem[P]}) {
-  return pricedItem.laborHours * pricedItem.laborFactor * pricedItem.quantity;
+export function calculateTotalLaborHours(laborHours, laborFactor, quantity) {
+  return laborHours * laborFactor * quantity;
 }
 
-export function round(number, percision) {
-  return Math.ceil(number * Math.pow(10, percision)) / Math.pow(10, percision)
+export function round(number, precision) {
+  return Math.ceil(number * Math.pow(10, precision)) / Math.pow(10, precision)
 }
