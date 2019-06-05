@@ -302,9 +302,17 @@ describe('Priced items component', () => {
 
     it('should add the group by template to the beggining of the  toolbar', () => {
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      const args = { toolbarOptions: { items: [{}] } };
+      const args = { toolbarOptions: { items: [{ name: 'exportButton' }] } };
       subject.onToolbarPreparing(args)
-      expect(args.toolbarOptions.items).toEqual([{ location: 'before', template: 'groupPicker' }, {}])
+      expect(args.toolbarOptions.items[0]).toEqual(<any>{ location: 'before', template: 'groupPicker' });
+    });
+
+    it('should change the export button template', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const args = { toolbarOptions: { items: [{ name: 'exportButton' }] } };
+      subject.onToolbarPreparing(args)
+      expect(args.toolbarOptions.items).toEqual([
+        <any>{ location: 'before', template: 'groupPicker' }, { name: 'exportButton', template: 'exportButton' }])
     });
   });
 
@@ -1250,6 +1258,28 @@ describe('Priced items component', () => {
 
       expect(clearFilterSpy).toHaveBeenCalled();
       expect(fixture.componentInstance.currentFilter).toBeNull();
+    });
+  });
+
+  describe('exportToExcel', () => {
+    it('should call exportToExcel on the data grid with the selection only flag set to true if there are selected items.', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.dataGrid = <any>{ instance: { exportToExcel: jasmine.createSpy('exportToExcel') } };
+      spyOnProperty(subject, 'selectedPricedItems$').and.returnValue(of(['item-1'])); 
+
+      subject.exportToExcel();
+
+      expect(subject.dataGrid.instance.exportToExcel).toHaveBeenCalledWith(true);
+    });
+
+    it('should call exportToExcel on the data grid with the selection only flag set to false if there are NO selected items.', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.dataGrid = <any>{ instance: { exportToExcel: jasmine.createSpy('exportToExcel') } };
+      spyOnProperty(subject, 'selectedPricedItems$').and.returnValue(of([])); 
+
+      subject.exportToExcel();
+
+      expect(subject.dataGrid.instance.exportToExcel).toHaveBeenCalledWith(false);
     });
   });
 });

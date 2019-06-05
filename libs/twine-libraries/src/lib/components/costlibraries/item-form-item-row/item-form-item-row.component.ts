@@ -176,7 +176,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
                 if (fieldName === this.itemKeyFieldName && ! this.item.id) {
                     this.addItem(newValue, this.itemKeyFieldName);
                 } else {
-                    this.updateItem(newValue, fieldName)
+                    this.updateItem(fieldName, newValue);
                 }
             }
         }
@@ -215,6 +215,9 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
             const itemReturned = data;
             this.item[fieldName] = itemKey;
             this.item.id = itemReturned[this.nameof<Item>("id")];
+
+            // Tell others that the item is added to DB
+            this.fieldChanged.emit({fieldName: "id", newValue: this.item.id});
         },
         error => {
             // TODO: show error state
@@ -222,7 +225,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         });
     }
 
-    private updateItem(newValue: any, fieldName: string) {
+    private updateItem(fieldName: string, newValue: any) {
         const patch = new JsonPatch();
 
         // TODO: Double check any missing props

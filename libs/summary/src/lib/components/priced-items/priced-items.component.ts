@@ -296,10 +296,20 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
   }
 
   onToolbarPreparing(e) {
-    e.toolbarOptions.items.unshift({
+    const items: [{ location: string, template: string, name?: string, click?: any }] = e.toolbarOptions.items;
+
+    items.unshift({
       location: 'before',
       template: 'groupPicker'
     })
+
+    const exportButton = items.find(i => i.name === 'exportButton');
+    exportButton.template = 'exportButton';
+  }
+
+  exportToExcel() {
+    this.selectedPricedItems$.pipe(take(1)).subscribe(
+      selected => this.dataGrid.instance.exportToExcel(selected.length > 0));
   }
 
   applyMissingInformationFilter() {

@@ -1,8 +1,8 @@
-import { Component } from "@angular/core"
+import { Component, Input } from "@angular/core"
 import { Router, NavigationStart } from "@angular/router"
 import { filter } from "rxjs/operators"
 import { SnackbarService } from "./SnackbarService"
-import { SnackbarEntry, SnackbarEntryMessageType, SnackbarEntryActionType } from "../../common/snackbar/SnackbarEntry"
+import { SnackbarEntryActionType } from "./SnackbarEntry"
 
 // See this for MD Snackbar: https://material.io/design/components/snackbars.html#spec
 // It shows generic messages for non-destructive events (like adding a role which can be undow with delete), and specific ones otherwise and with undo.
@@ -14,6 +14,9 @@ import { SnackbarEntry, SnackbarEntryMessageType, SnackbarEntryActionType } from
     ]
 })
 export class SnackbarComponent {
+    // Mainly for auto test
+    @Input() id = "snackbar";
+
     constructor(readonly service: SnackbarService,
         router: Router) {
         this.service.onShow.subscribe(() => {
@@ -68,7 +71,7 @@ export class SnackbarComponent {
     private clearTimer() {
         // Stop timer if ticking
         if (this.timer)
-            clearTimeout(Object.throwIfUndefined(this.timer));
+            clearTimeout(this.timer);
         this.timer = undefined;
     }
 
