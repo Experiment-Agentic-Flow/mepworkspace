@@ -91,6 +91,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
     if ( ! dto.costCenters)
         dto.costCenters = [];
+        
+    /* Remove test cost centers
     // temp code
     let mockcc = dto.costCenters.length == 0;
     if (mockcc) {
@@ -106,7 +108,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         cc.libraryId = dto.id;
         dto.costCenters.push(cc);
     }
-
+    */
     this.library.costCenters = [];
     if (dto.enablePricing && dto.costCenters && dto.costCenters.length > 0){
       dto.costCenters.forEach(cc => {
@@ -140,6 +142,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   mapItemDtoToVM(libraryVM: LibraryDataVM, dto: ItemDto, vm: ItemVM) {
+    vm.dto = dto;
     vm.code = dto.code;
     vm.description = dto.description;
     vm.formulaId = dto.formulaId;
@@ -246,6 +249,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     //this.mapItemVMToDto(dto, item);
 
     if (!this.library.isSampleLib){
+      // This adds item to DB, and cancel has to delete it from DB
+      // TODO: Revisit
       this.costLibraryItemService.add(item).subscribe(data => {
         item.id = data.id;
         this.onItemAdded(item);

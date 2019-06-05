@@ -10,8 +10,8 @@ describe('Next select system button tests', ()=>{
     const drawingsPage = new DrawingsPage();
     const estimateName = generateUniqueName('Next: Select Syetsm Tests');
     
-    beforeAll(()=>{
-        loginIfUserIsNotAlreadyLoggedIn();
+    beforeAll(async ()=>{
+        await loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
     })
 
