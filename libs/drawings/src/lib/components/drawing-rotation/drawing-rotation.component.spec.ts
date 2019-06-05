@@ -1,9 +1,9 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { DrawingRotationComponent } from './drawing-rotation.component';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { of } from 'rxjs';
 import { FormsModule } from '@angular/forms';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 describe('DrawingRotationComponent', () => {
   let component: DrawingRotationComponent;
@@ -25,7 +25,7 @@ describe('DrawingRotationComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [FormsModule],
+      imports: [FormsModule, DevextremeTestDoublesModule],
       declarations: [ DrawingRotationComponent ],
       providers: [        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub}]
     })

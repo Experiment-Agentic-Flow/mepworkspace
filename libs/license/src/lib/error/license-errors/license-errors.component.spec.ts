@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { LicenseErrorsComponent } from './license-errors.component';
 import { of } from 'rxjs';
-import { EntitlementFacade } from '../../+state/entitlement.facade';
+// import { EntitlementFacade } from '../../+state/entitlement.facade';
 
 describe('LicenseErrorsComponent', () => {
   let component: LicenseErrorsComponent;
@@ -19,7 +19,7 @@ describe('LicenseErrorsComponent', () => {
     TestBed.configureTestingModule({
       declarations: [ LicenseErrorsComponent ],
       providers: [
-        { provide : EntitlementFacade, useFactory: () => entitlementFacade }
+        // { provide : EntitlementFacade, useFactory: () => entitlementFacade }
       ]
     })
     .compileComponents();
