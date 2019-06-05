@@ -4,13 +4,13 @@ import ArrayStore from 'devextreme/data/array_store';
 import { map, takeWhile } from "rxjs/operators";
 import { Observable } from 'rxjs';
 import * as _ from 'lodash';
-import { GlobalFactors, CloseoutFacade, Breakdown, NewGlobalFactorsViewModel, UpdatablePropertyNamesGlobalFactors, BreakdownPayloadModel } from '@hcworkspace/persist';
+import { GlobalFactors, CloseoutFacade, NewGlobalFactorsViewModel, UpdatablePropertyNamesGlobalFactors, BreakdownPayloadModel } from '@hcworkspace/persist';
 @Component({
   selector: 'mep-breakglobal',
   templateUrl: './breakglobal.component.html',
   styleUrls: ['./breakglobal.component.scss']
 })
-export class BreakglobalComponent implements OnInit {
+export class BreakglobalComponent implements OnInit, OnDestroy {
   @Output() globalFactorsChanged: EventEmitter<GlobalFactors[]> = new EventEmitter();
   alive = true;
   public dataSource$: Observable<DataSource>;
@@ -48,5 +48,16 @@ export class BreakglobalComponent implements OnInit {
         args.element.querySelector('.dx-texteditor-input').select();
       }
     }
+  }
+
+  onKeyPress(e) {
+    if (e.event.keyCode === 46) {
+      e.event.preventDefault();
+    }
+  }
+
+  
+  ngOnDestroy() {
+    this.alive = false;
   }
 }
