@@ -30,7 +30,7 @@ export class PricedItemsPage {
     cancelChangesIcon = browser.element(by.css('div[title="Cancel changes"]'));
     invalidValueErrorMessage = browser.element(by.css('div[class^="dx-invalid-message"]'));
     allMaterialImages = browser.element.all(by.css('div[data-test-field="material"] > img'));
-    exportButton = this.pricedItemsGrid.element(by.css('div[title="Export"]'));
+    exportButton = this.pricedItemsGrid.element(by.id('priced-items-grid-export-button'));
     subMenu = browser.element(by.css('div[class="dx-submenu"]'));
     exportAllDataMenu = this.subMenu.element(by.cssContainingText('span.dx-menu-item-text', 'Export all data'));
     exportSelectedRowsMenu = this.subMenu.element(by.cssContainingText('span.dx-menu-item-text', 'Export selected rows'));
@@ -255,15 +255,13 @@ export class PricedItemsPage {
         });
     }
 
-    expandAllGroups(...columns): void {
-        columns.forEach((column) => {
-            this.getAllGroupHeadersGroupedByColumn(column).then((allGroupHeaders) => {
-                for (let groupRowIndex = 0; groupRowIndex < allGroupHeaders.length; groupRowIndex++) {
-                    this.expandGroup(allGroupHeaders[groupRowIndex]);
-                }
-            })
-        })
-
+    async expandAllGroups(...columns) {
+        for (let colIndex = 0; colIndex <= columns.length - 1; colIndex++) {
+            const allGroupHeaders = await this.getAllGroupHeadersGroupedByColumn(columns[colIndex]);
+            for (let groupRowIndex = 0; groupRowIndex < allGroupHeaders.length; groupRowIndex++) {
+                await this.getGroupToggleArrow(allGroupHeaders[groupRowIndex]).click();
+            }
+        }
     }
 
     expandGroup(requiredHeaderRowText): void {
@@ -299,7 +297,6 @@ export class PricedItemsPage {
 
     async clickExportButton() {
         await this.exportButton.click();
-        await browserWaitUntilVisibilityOf(this.subMenu, 1000);
     }
 
     isSubMenuDisplayed(): promise.Promise<boolean> {

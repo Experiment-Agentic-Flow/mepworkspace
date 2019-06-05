@@ -7,6 +7,7 @@ import { SeedDataUtils } from "../../utils/seed-data.util";
 import { takeoffData } from "../../../../../../test-data/takeoff-data";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
+import { browser } from "protractor";
 
 describe('Ungrouped Priced Items - missing labor warning tests', () => {
     const pricedItemsPage = new PricedItemsPage();
@@ -30,6 +31,7 @@ describe('Ungrouped Priced Items - missing labor warning tests', () => {
             takeoffData);
 
         await loginIfUserIsNotAlreadyLoggedIn();
+        await browser.refresh();
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();

@@ -6,6 +6,7 @@ import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { SeedDataUtils } from "../../utils/seed-data.util";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { formatNumber } from "@angular/common";
+import { browser } from "protractor";
 
 describe('Ungrouped Priced Items - Changing Discount Multiplier Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
@@ -108,7 +109,7 @@ describe('Ungrouped Priced Items - Changing Discount Multiplier Tests', () => {
     {
         id: '6',
         fittingEntryId: "2",
-        systemName: 'Chilled Water (Return)',        
+        systemName: 'Chilled Water (Return)',
         materialName: 'Ductile Iron',
         manufacturerName: 'Victaulic',
         itemType: 'Tee',
@@ -118,12 +119,12 @@ describe('Ungrouped Priced Items - Changing Discount Multiplier Tests', () => {
         unitPrice: 0.00,
         discountMultiplier: null,
         netPrice: 0.00,
-        unitLabor: 0.333, 
-    },      
+        unitLabor: 0.333,
+    },
     {
         id: '7',
         fittingEntryId: "2",
-        systemName: 'Chilled Water (Return)',        
+        systemName: 'Chilled Water (Return)',
         materialName: 'Ductile Iron',
         manufacturerName: 'Victaulic',
         itemType: 'Tee',
@@ -133,7 +134,7 @@ describe('Ungrouped Priced Items - Changing Discount Multiplier Tests', () => {
         unitPrice: 0.00,
         discountMultiplier: null,
         netPrice: 0.00,
-        unitLabor: 0.333,       
+        unitLabor: 0.333,
     }]
 
     beforeAll(async () => {
@@ -146,6 +147,7 @@ describe('Ungrouped Priced Items - Changing Discount Multiplier Tests', () => {
             dataArray);
 
         await loginIfUserIsNotAlreadyLoggedIn();
+        await browser.refresh();
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
@@ -156,19 +158,19 @@ describe('Ungrouped Priced Items - Changing Discount Multiplier Tests', () => {
         deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that net price is calculated correctly when discount multiplier is changed', async () => {        
+    it('Test 1 - ensure that net price is calculated correctly when discount multiplier is changed', async () => {
         await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.DiscountMultiplier, '75.555');
 
-        const expectedNetPrice = formatNumber(dataArray[4].unitPrice * 75.555,''+localisation,'1.2-2');      
+        const expectedNetPrice = formatNumber(dataArray[4].unitPrice * 75.555, '' + localisation, '1.2-2');
         const displayedNetPrice = await pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.NetPrice);
 
         expect(displayedNetPrice).toEqual(expectedNetPrice);
-    })   
+    })
 
-    it('Test 2 - ensure that net price is rounded up when discount multiplier is changed', async () => {        
+    it('Test 2 - ensure that net price is rounded up when discount multiplier is changed', async () => {
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.DiscountMultiplier, '2.333');
-       
-        const expectedNetPrice = formatNumber(dataArray[2].unitPrice * 2.333,''+localisation,'1.2-2');        
+
+        const expectedNetPrice = formatNumber(dataArray[2].unitPrice * 2.333, '' + localisation, '1.2-2');
         const displayedNetPrice = await pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.NetPrice);
 
         expect(displayedNetPrice).toEqual(expectedNetPrice);
@@ -178,8 +180,8 @@ describe('Ungrouped Priced Items - Changing Discount Multiplier Tests', () => {
         const displayedTotalPrice = await pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.TotalPrice);
 
         const rolledUpQuantity = dataArray[2].quantity + dataArray[3].quantity;
-        const expectedNetPrice = formatNumber(dataArray[2].unitPrice * 2.333,''+localisation,'1.2-2').replace(/,/g, '');
-        const expectedTotalPrice = formatNumber(rolledUpQuantity * parseFloat(expectedNetPrice), ''+localisation, '1.2-2')
+        const expectedNetPrice = formatNumber(dataArray[2].unitPrice * 2.333, '' + localisation, '1.2-2').replace(/,/g, '');
+        const expectedTotalPrice = formatNumber(rolledUpQuantity * parseFloat(expectedNetPrice), '' + localisation, '1.2-2')
 
         expect(displayedTotalPrice).toEqual(expectedTotalPrice);
     })

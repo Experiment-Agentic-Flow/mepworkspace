@@ -10,7 +10,7 @@ import { PricedItem } from "../../models/priced-item.model";
 import { By } from "@angular/platform-browser";
 import { LocaleService } from "@hcworkspace/share";
 import { PricedItemsOrderService } from "../../services/priced-items-order.service";
-import { RolledUpItemViewModel } from "./rolledup-item.view-model";
+import { PricedItemViewModel } from "./priced-item.view-model";
 import { hot } from "jasmine-marbles";
 
 @Directive({
@@ -81,7 +81,7 @@ describe('Priced items component', () => {
     const summaryFacade = TestBed.get(SummaryFacade);
     const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemDiscountMultiplier').and.callThrough();
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-    const model = new RolledUpItemViewModel();
+    const model = new PricedItemViewModel();
     model.addItem(<any>{ id: 1 });
     model.addItem(<any>{ id: 2 });
 
@@ -96,7 +96,7 @@ describe('Priced items component', () => {
     const summaryFacade = TestBed.get(SummaryFacade);
     const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemNetPrice').and.callThrough();
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-    const model = new RolledUpItemViewModel();
+    const model = new PricedItemViewModel();
     model.addItem(<any>{ id: 1 });
     model.addItem(<any>{ id: 2 });
 
@@ -110,7 +110,7 @@ describe('Priced items component', () => {
     const summaryFacade = TestBed.get(SummaryFacade);
     const summaryFacadeSpy = spyOn(summaryFacade, 'updatePricedItemLaborHours').and.callThrough();
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-    const model = new RolledUpItemViewModel();
+    const model = new PricedItemViewModel();
     model.addItem(<any>{ id: 1 });
     model.addItem(<any>{ id: 2 });
 
@@ -302,9 +302,17 @@ describe('Priced items component', () => {
 
     it('should add the group by template to the beggining of the  toolbar', () => {
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      const args = { toolbarOptions: { items: [{}] } };
+      const args = { toolbarOptions: { items: [{ name: 'exportButton' }] } };
       subject.onToolbarPreparing(args)
-      expect(args.toolbarOptions.items).toEqual([{ location: 'before', template: 'groupPicker' }, {}])
+      expect(args.toolbarOptions.items[0]).toEqual(<any>{ location: 'before', template: 'groupPicker' });
+    });
+
+    it('should change the export button template', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const args = { toolbarOptions: { items: [{ name: 'exportButton' }] } };
+      subject.onToolbarPreparing(args)
+      expect(args.toolbarOptions.items).toEqual([
+        <any>{ location: 'before', template: 'groupPicker' }, { name: 'exportButton', template: 'exportButton' }])
     });
   });
 
@@ -1015,10 +1023,10 @@ describe('Priced items component', () => {
   });
 
   describe('totalMaterialCost$', () => {
-    it('should be an observable of the total cost for all priced items.', () => {
+    it('should be an observable of the total cost for all priced items using a rounded net price.', () => {
       const summaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.pricedItems$ = of([
-        { netPrice: 234, quantity: 5 },
+        { netPrice: 0.00454, quantity: 15 },
         { netPrice: 23, quantity: 12 },
         { netPrice: 789, quantity: 1 }
       ]);
@@ -1029,7 +1037,7 @@ describe('Priced items component', () => {
       const emits = [];
       subject.totalMaterialCost$.subscribe(v => emits.push(v));
 
-      expect(emits).toEqual([2235]);
+      expect(emits).toEqual([1065.15]);
     });
   });
 
@@ -1250,6 +1258,28 @@ describe('Priced items component', () => {
 
       expect(clearFilterSpy).toHaveBeenCalled();
       expect(fixture.componentInstance.currentFilter).toBeNull();
+    });
+  });
+
+  describe('exportToExcel', () => {
+    it('should call exportToExcel on the data grid with the selection only flag set to true if there are selected items.', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.dataGrid = <any>{ instance: { exportToExcel: jasmine.createSpy('exportToExcel') } };
+      spyOnProperty(subject, 'selectedPricedItems$').and.returnValue(of(['item-1'])); 
+
+      subject.exportToExcel();
+
+      expect(subject.dataGrid.instance.exportToExcel).toHaveBeenCalledWith(true);
+    });
+
+    it('should call exportToExcel on the data grid with the selection only flag set to false if there are NO selected items.', () => {
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      subject.dataGrid = <any>{ instance: { exportToExcel: jasmine.createSpy('exportToExcel') } };
+      spyOnProperty(subject, 'selectedPricedItems$').and.returnValue(of([])); 
+
+      subject.exportToExcel();
+
+      expect(subject.dataGrid.instance.exportToExcel).toHaveBeenCalledWith(false);
     });
   });
 });

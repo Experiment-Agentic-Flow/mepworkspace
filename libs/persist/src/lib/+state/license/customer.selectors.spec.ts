@@ -1,20 +1,24 @@
-import { Customer, CustomerState } from './customer.reducer';
+import { Customer } from './customer.reducer';
 import { customerQuery } from './customer.selectors';
-import { userInfo } from 'os';
 
 describe('Customer Selectors', () => {
   const ERROR_MSG = 'No Error Available';
-  const getCustomerId = it => it['id'];
+  const getCustomerId = it => it['accountId'];
 
   let storeState;
 
   beforeEach(() => {
-    const createCustomer = (id: string, name = ''): Customer => ({
 
-      id: id,
-      name: name,
-      users: [ ]
+    const createCustomer = (accountId: string, accountName = ''): Customer => ({
+      accountId,
+      accountName: accountName || `name-${accountId}`,
+      expiration: '',
+      licenseState: 1,
+      sku: '',
+      uuid: ''
     });
+
+   
     storeState = {
       customer: {
         list: [
