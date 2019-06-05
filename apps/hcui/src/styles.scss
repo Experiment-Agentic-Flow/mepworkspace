@@ -629,7 +629,7 @@ div.dx-template-wrapper[data-test-field="adjustedTotal"],
   border-radius: 0px;
 }
 
-.dx-searchbox.drawings-search .dx-texteditor-buttons-container{
+.dx-searchbox.drawings-search:not(.dx-texteditor-empty) div.dx-icon-search {
   display: none;
 }
 

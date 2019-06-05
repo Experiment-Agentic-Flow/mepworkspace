@@ -79,6 +79,12 @@ export class DrawingListComponent implements OnInit {
     this.currentlyPreviewingDrawing = drawingModel;
   }
 
+  public onModalClick(event) {
+    if(!document.getElementById('preview-container').contains(event.target)) {
+      this.imagePopupHidden();
+    }
+  }
+
   public imagePopupHidden() {
     this.hasImageLoaded = false;
     this.currentlyPreviewingDrawing = null;
