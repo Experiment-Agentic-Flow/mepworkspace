@@ -13,8 +13,8 @@ describe('Upload multiple files tests', ()=>{
     const estimatesPage = new EstimatesPage();
     const estimateName = generateUniqueName('Upload Multiple Files');
 
-    beforeAll(()=>{        
-        loginIfUserIsNotAlreadyLoggedIn();
+    beforeAll(async ()=>{        
+        await loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
         uploadMultipleFiles(2,'E3.03 Level 3 Lighting Plan.pdf', 'E3.04 Level 4 Lighting Plan.pdf');
     })

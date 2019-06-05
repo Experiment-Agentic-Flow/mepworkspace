@@ -4,9 +4,11 @@ import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-
 import { browser, ExpectedConditions } from 'protractor';
 import { uploadSingleFile, uploadFilesOneByOne } from '../utils/upload-helper.util';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
+import { EstimatesPage } from '../../estimates/pages/estimates.page';
 
 describe('Drawing conversion - Edit drawing tests', () => {
     const drawingsPage = new DrawingsPage();
+    const estimatesPage = new EstimatesPage();
     const estimateName = generateUniqueName('DrawingConversionEditDrawing');
 
     beforeAll(async() => {
@@ -21,6 +23,7 @@ describe('Drawing conversion - Edit drawing tests', () => {
 
     it('Test 1 - ensure that drawing continues to be in edit mode after drawing conversion is complete and drawing list is refreshed', async() => {
         browser.waitForAngularEnabled(false);
+        
         uploadSingleFile('E4.04 Level4 Power Plan');
 
         await browser.wait(ExpectedConditions.presenceOf(drawingsPage.getDrawingConvertingIndicatorElement(0)), 10000);
