@@ -5,9 +5,12 @@ REM @echo off will suppress the lines from displaying in the cmd window
 REM ------------------------------------------------
 
 
-REM move up two levels to get to trimble.e2e folder
-REM - C:\Projects\trimble.e2e
+REM \mepworkspace\apps\hcui-e2e
+
+REM move up to the hcui-e2e/reports folder
 cd .\reports\
+
+REM \mepworkspace\apps\hcui-e2e\reports
 
 
 REM ------------------------------------------------
@@ -243,8 +246,8 @@ REM ------------------------------------------------
 REM ------------------------------------------------
 
 
-REM currently in c:\Projects\trimble.e2e\reports\
-cd ..\.tmp\serve\app\specs\smoke
+REM currently in hcui-e2e\reports\
+cd ..\specs
 
 
 REM ------------------------------------------------
@@ -313,49 +316,6 @@ EXIT /B 0
 REM ------------------------------------------------
 REM ------------------------------------------------
 REM ------------------------------------------------
-
-
-
-
-REM ------------------------------------------------
-
-cd c:\Projects\trimble.e2e
-
-
-REM ------------------------------------------------
-REM ------------------------------------------------
-REM ------------------------------------------------
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

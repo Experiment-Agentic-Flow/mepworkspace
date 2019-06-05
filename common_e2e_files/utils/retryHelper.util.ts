@@ -35,15 +35,15 @@ export class RetryHelper {
 
         let namesToRerun = '';        
         
-        let fs = require("fs");
-        let path = '.\\reports\\fileWithMultipleIts.txt';
+        let fs2 = require("fs");
+        let path = './apps/hcui-e2e/reports/fileWithMultipleIts.txt';
 
         // loop through nameOfFailedItStatementsArray and add record in fileWithMultipleIts.txt
         for (let j in nameOfFailedItStatementsArray) {
 
             namesToRerun = 'it\\(\'\'' + nameOfFailedItStatementsArray[j] + ':' + specFileName + ':fit(\'\'' + nameOfFailedItStatementsArray[j] + '\r\n';
 
-            fs.appendFile(path, namesToRerun, function(error) {
+            fs2.appendFile(path, namesToRerun, function(error) {
 
                 if (error) {
                     console.error("write error:  " + error.message);
