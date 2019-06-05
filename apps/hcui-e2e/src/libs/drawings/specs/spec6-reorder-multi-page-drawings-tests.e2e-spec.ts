@@ -3,13 +3,14 @@ import { createNewEstimates, deleteAllEstimates } from '../../estimates/utils/cr
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { uploadFilesOneByOne } from '../utils/upload-helper.util';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
+import { browser } from 'protractor';
 
 describe('Reorder mulit page drawings test', ()=>{
     const drawingsPage = new DrawingsPage();
     const estimateName = generateUniqueName('ReorderMultiPageDrawingsTest');
 
-    beforeAll(()=>{        
-        loginIfUserIsNotAlreadyLoggedIn();
+    beforeAll(async ()=>{        
+        await loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
         uploadFilesOneByOne('4PagePDF.pdf','E3.03 Level 3 Lighting Plan.pdf');
     })

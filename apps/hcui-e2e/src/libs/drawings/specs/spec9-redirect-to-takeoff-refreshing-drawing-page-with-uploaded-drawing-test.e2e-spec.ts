@@ -10,8 +10,8 @@ describe('Redirect to takeoff - Refreshing drawing page with uploaded file test:
 
     const estimateName = generateUniqueName('RefreshingDrawingPage-WithUploadedFile-Test');
 
-    beforeAll(() => {
-        loginIfUserIsNotAlreadyLoggedIn();
+    beforeAll(async () => {
+        await loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
     })
 

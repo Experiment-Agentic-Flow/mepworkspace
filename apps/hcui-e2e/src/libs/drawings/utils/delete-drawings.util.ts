@@ -11,7 +11,7 @@ export function deleteDrawing(rowNumber): any {
     browser.executeScript('window.scrollTo(0,100000);').then(() => {
         drawingsPage.getDeleteDrawingButtonElement(rowNumber).click();
         browserWaitUntilVisibilityOf(deleteDrawingPopUpPage.deleteDrawingPopUp,10000);
-        deleteDrawingPopUpPage.clickYesOnDeleteDrawingDialogue();
+        deleteDrawingPopUpPage.clickDeleteDrawingOnDeleteDrawingDialogue();
     });
 }
 

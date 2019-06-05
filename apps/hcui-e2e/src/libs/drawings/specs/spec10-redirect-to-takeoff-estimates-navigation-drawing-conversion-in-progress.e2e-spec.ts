@@ -11,8 +11,8 @@ describe('Estimates navigation while conversion is in progress test', ()=>{
     const drawingsPage = new DrawingsPage();
     const estimateName = generateUniqueName('EstimatesNavigation-ConversionInProgress-Test');
     
-    beforeAll(()=>{
-        loginIfUserIsNotAlreadyLoggedIn();
+    beforeAll(async ()=>{
+        await loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
     })
 
@@ -28,7 +28,7 @@ describe('Estimates navigation while conversion is in progress test', ()=>{
         await browser.wait(ExpectedConditions.presenceOf(drawingsPage.disabledListItem),10000);
 
         drawingsPage.clickBackToEstimatesButton();
-        estimatesPage.clickOnEstimate(estimateName);
+        await estimatesPage.clickOnEstimate(estimateName);
 
         expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/drawings');
 
