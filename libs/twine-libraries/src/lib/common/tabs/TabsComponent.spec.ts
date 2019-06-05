@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed, async } from "@angular/core/testing"
-import { MatIconModule, MatIconRegistry } from "@angular/material"
-import { NgModule } from "@angular/core"
+import { MatIconModule } from "@angular/material"
 
 import { TabComponent, TabsComponent } from "./TabsComponent"
 import { TestHelper } from "../../../test/TestHelper"

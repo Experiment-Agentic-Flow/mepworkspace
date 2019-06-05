@@ -45,6 +45,7 @@ Thumbs.db
 **/reports
 
 apps/hcui-e2e/.env
+.favorites.json
 
 apps/hcui-e2e/retryTests\.bat
 
