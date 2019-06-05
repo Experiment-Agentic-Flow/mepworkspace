@@ -9,6 +9,7 @@ import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { GroupingDropDownList } from "../../pages/grouping-drop-down-list.page";
 import { formatNumber } from "@angular/common";
+import { browser } from "protractor";
 
 describe('Ungrouped Priced Items - Labor total Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
@@ -104,6 +105,7 @@ describe('Ungrouped Priced Items - Labor total Tests', () => {
         expectedLaborTotal = formatNumber(laborTotal, ''+localisation, '1.3-3');
 
         await loginIfUserIsNotAlreadyLoggedIn();
+        await browser.refresh();
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();

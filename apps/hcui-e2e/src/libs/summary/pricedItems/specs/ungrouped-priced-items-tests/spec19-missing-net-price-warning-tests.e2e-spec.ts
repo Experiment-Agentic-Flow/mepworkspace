@@ -31,6 +31,7 @@ describe('Ungrouped Priced Items - missing net price warning tests', () => {
             takeoffData);
 
         await loginIfUserIsNotAlreadyLoggedIn();
+        await browser.refresh();
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
