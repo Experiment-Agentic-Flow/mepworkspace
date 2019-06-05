@@ -15,12 +15,26 @@ exports.config = {
   specs: [
     // './src/**/spec5-total-price-summary-and-multi-level-grouping-tests.e2e-spec.ts'
     //'./src/**/spec13-search-tests.e2e-spec.ts'
+    //'./src/**/delete-drawings-tests.e2e-spec.ts',
+    //'./src/**/delete-multiple-drawings-tests.e2e-spec.ts',
+    //'./src/**/drawing-conversion-test-navigating-between-the-estimates.e2e-spec.ts'
+     './src/**/spec11-drawing-conversion-test-navigating-between-the-estimates.e2e-spec.ts',
+    // './src/**/redirect-to-takeoff-refreshing-drawing-page-drawing-conversion-in-progress-test.e2e-spec.ts',
+    // './src/**/redirect-to-takeoff-refreshing-drawing-page-with-uploaded-drawing-test.e2e-spec.ts',
+    //  './src/**/reorder-drawings-tests.e2e-spec.ts',
+    //  './src/**/reorder-multi-page-drawings-tests.e2e-spec.ts',
+    //'./src/**/search-drawings.e2e-spec.ts'
+
+    //'./src/**/edit-drawing-tests.e2e-spec.ts',
+    //'./src/**/next-select-systems.e2e-spec.ts',
+    //'./src/**/preview-image-tests.e2e-spec.ts',
+    //'./src/**/redirect-to-takeoff-estimates-navigation-drawing-conversion-in-progress.e2e-spec.ts'
   ],
   suites: {
     //Drawings: './src/**/drawings/specs/*.e2e-spec.ts',
     //PricedItems: './src/**/pricedItems/specs/*.e2e-spec.ts',
-    GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts',
-    UngroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',
+    // GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts',
+    // UngroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',
    //GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts',
    //QuotedItems: './src/**/quotedItems/specs/*.e2e-spec.ts',
    //Estimates: './src/**/estimates/specs/*.e2e-spec.ts',

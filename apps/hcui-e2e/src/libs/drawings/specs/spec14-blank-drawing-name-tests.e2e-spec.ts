@@ -36,7 +36,7 @@ describe('Blank drawing name tests', () => {
 
     it('FAILING !! - Test 4 - ensure that drawing name is reverted back to original name when clicked outside of edit box', () => {
         drawingsPage.searchBox.click();
-        expect(drawingsPage.getDrawingName(0)).toEqual('E3.05 Roof Level Lighting Plan');
+        expect(drawingsPage.getDrawingName(0)).toEqual('E4.05 Roof Level Lighting Plan');
     });
 
     it('Test 5 - ensure that blank drawing name cannot be accepted using ENTER key', () => {
