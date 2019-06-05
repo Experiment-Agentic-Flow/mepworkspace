@@ -14,7 +14,7 @@ import { LoadLabor, LaborLoaded, LaborLoadError, CloseoutActionTypes, LoadEquipm
 import { CloseoutService } from './services/closeout.service';
 import { map, mergeMap } from 'rxjs/operators';
 import { EstimatesActionTypes, EstimateCreated, EstimateDuplicated } from '../estimates/estimates/estimates.actions';
-import { legacyTwineConfig } from 'apps/oldtwine/src/module-configs/legacyTwineConfig';
+
 
 @Injectable()
 export class CloseoutEffects {

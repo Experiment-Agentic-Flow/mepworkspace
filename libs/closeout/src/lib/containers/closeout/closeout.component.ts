@@ -1,5 +1,4 @@
-import { FinalPricingPayloadModel } from './../../../../../persist/src/lib/+state/closeout/models/finalPricing';
-import { EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, ContractPayloadModel } from '@hcworkspace/persist';
+import { EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, FinalPricingPayloadModel } from '@hcworkspace/persist';
 import { Component, OnInit, Inject, LOCALE_ID, Input, Output, EventEmitter } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/persist';
 import { getLocaleCurrencySymbol } from '@angular/common';
@@ -31,9 +30,9 @@ export class CloseoutComponent implements OnInit {
   laborAsync = this.closeoutFacade.labor$;
   finalPricingPayloadModel: FinalPricingPayloadModel;
   alive= true;
-  //finaPricingAsync = this.closeoutFacade.finalPricing$;
-  // @Input() finalPricingPayloadModel: FinalPricingPayloadModel;
-   @Output() finalPricingChanged: EventEmitter<FinalPricingPayloadModel> = new EventEmitter();
+
+  @Output() finalPricingChanged: EventEmitter<FinalPricingPayloadModel> = new EventEmitter();
+
   constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string, private router: Router) { }
 
   ngOnInit() {
@@ -48,8 +47,7 @@ export class CloseoutComponent implements OnInit {
 
     this.closeoutFacade.finalPricing$.pipe(takeWhile(() => this.alive)).subscribe(x=>{
       //making copy so component values are immutable and redux takes care of state change
-       this.finalPricingPayloadModel = {...x};
-       
+       this.finalPricingPayloadModel = {...x}; 
   });
   }
 
