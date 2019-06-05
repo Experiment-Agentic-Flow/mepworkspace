@@ -1,10 +1,10 @@
-import { RolledUpItemViewModel } from "./rolledup-item.view-model";
+import { PricedItemViewModel } from "./priced-item.view-model";
 
-describe('RolledUp View Model', () => {
+describe('Priced Item View Model', () => {
 
   describe('addItem', ()=> {
-    it('should assign the rolled up specific properties', () => {
-      const subject = new RolledUpItemViewModel();
+    it('should assign the specific properties', () => {
+      const subject = new PricedItemViewModel();
       const item = {
         system: 'Domestic hot water',
         material: 'Copper (Sweat)',
@@ -27,7 +27,7 @@ describe('RolledUp View Model', () => {
 
   describe('getItemIds', ()=> {
     it('should return a list of item ids that have been added to the model', ()=> {
-      const subject = new RolledUpItemViewModel();
+      const subject = new PricedItemViewModel();
   
       subject.addItem(<any>{ id: '1' });
       subject.addItem(<any>{ id: '2' });
@@ -38,7 +38,7 @@ describe('RolledUp View Model', () => {
 
   it('should return the drawing name when all items are for the same drawing otherwise blank', () => {
     // Arrange
-    const subject = new RolledUpItemViewModel();
+    const subject = new PricedItemViewModel();
 
     subject.addItem(<any>{ drawingName: 'drawing-a' });
     expect(subject.drawingName).toEqual('drawing-a');
@@ -49,7 +49,7 @@ describe('RolledUp View Model', () => {
 
   it('should return the system when all items are for the same drawing otherwise blank', () => {
     // Arrange
-    const subject = new RolledUpItemViewModel();
+    const subject = new PricedItemViewModel();
 
     subject.addItem(<any>{ system: 'system-a' });
     expect(subject.system).toEqual('system-a');
@@ -60,7 +60,7 @@ describe('RolledUp View Model', () => {
 
   it('should provide an id that is a concatenation of the underlying item ids', () => {
     // Arrange
-    const subject = new RolledUpItemViewModel();
+    const subject = new PricedItemViewModel();
     subject.addItem(<any>{ id: 1 })
     subject.addItem(<any>{ id: 2 });
 
@@ -71,21 +71,29 @@ describe('RolledUp View Model', () => {
     expect(id).toEqual('1,2');
   });
   
-  it('should calculate the price total by using the sum quanity of items rolled up', () => {
+  it('should calculate the price total by using the quantity of items rolled up', () => {
     const pricedItemA = <any>{ netPrice: 1, discountMultiplier: 1.000, quantity: 50 };
     const pricedItemB = <any>{ netPrice: 1, discountMultiplier: 1.000, quantity: 50 };
-    const subject = new RolledUpItemViewModel();
+    const subject = new PricedItemViewModel();
     subject.addItem(<any>pricedItemA);
     subject.addItem(<any>pricedItemB);
 
     expect(subject.totalPrice).toEqual(100);
   });
 
-  it('should calculate the labor total using the sum quanity of items rolled up', () => {
+  it(`should calculate the price total using a net price value that has been rounded to 2dp`, () => {
+    const pricedItemA = <any>{ netPrice: 29798.00673, quantity: 34 };
+    const subject = new PricedItemViewModel();
+    subject.addItem(<any>pricedItemA);
+
+    expect(subject.totalPrice).toBe(1013132.34);
+  });
+
+  it('should calculate the labor total using the quantity of items rolled up', () => {
     const pricedItemA = <any>{ laborHours: 1, laborFactor: 1.000, quantity: 10 };
     const pricedItemB = <any>{ laborHours: 1, laborFactor: 1.000, quantity: 20 };
 
-    const subject = new RolledUpItemViewModel();
+    const subject = new PricedItemViewModel();
     subject.addItem(<any>pricedItemA);
     subject.addItem(<any>pricedItemB);
     expect(subject.totalLabor).toEqual(30);
@@ -110,7 +118,7 @@ describe('RolledUp View Model', () => {
       const data = testData[i];
 
       it(`${data.value} = ${data.expected}`, () => {
-        const item = new RolledUpItemViewModel();
+        const item = new PricedItemViewModel();
         item.addItem(<any>{ size: data.value })
 
         const result = item.sortableSize;

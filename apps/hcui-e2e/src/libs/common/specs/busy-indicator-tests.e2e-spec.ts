@@ -12,8 +12,8 @@ describe('BusyIndicatorOnEstimatePageTests :', () => {
     const drawingsPage = new DrawingsPage();
     const estimateName = generateUniqueName('BusyIndicatorTests');
 
-    beforeAll(() => {
-        loginIfUserIsNotAlreadyLoggedIn();
+    beforeAll(async () => {
+        await loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
     })
 
