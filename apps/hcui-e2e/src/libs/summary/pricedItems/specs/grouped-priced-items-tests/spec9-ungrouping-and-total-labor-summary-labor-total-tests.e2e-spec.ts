@@ -122,6 +122,7 @@ describe('Grouped Priced Items - Total labor summary and labor total Tests when 
             dataArray.slice(3, 6));
 
         await loginIfUserIsNotAlreadyLoggedIn();
+        await browser.refresh();
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();

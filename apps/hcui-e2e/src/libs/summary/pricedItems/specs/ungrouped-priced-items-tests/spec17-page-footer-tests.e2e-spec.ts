@@ -26,6 +26,7 @@ describe('Ungrouped Priced Items - Summary page footer Tests', () => {
             takeoffData.slice(0, 4));
 
         await loginIfUserIsNotAlreadyLoggedIn();
+        await browser.refresh();
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
