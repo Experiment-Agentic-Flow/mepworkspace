@@ -8,23 +8,21 @@ export class FilterSource {
 
 @Component({
     selector: "filters",
-    templateUrl: "./FilterComponent.html",
+    templateUrl: "./filter-component.html",
     styleUrls: [
-        "./FilterComponent.css"
+        "./filter-component.css"
     ]
 })
 export class FilterComponent {
 
     @Input() recordSrc: any[];
-    originalRecordSrc: any[];
     @Input() source: FilterSource[];
     @Input() selectedOptionsToFilter: any[];
     @Output() filterResult = new EventEmitter<any>();
 
-    constructor() { }
+    originalRecordSrc: any[];
 
     ngOnInit() {
-        let i = 1;
         this.originalRecordSrc = Object.assign([], this.recordSrc);
     }
 
@@ -57,7 +55,6 @@ export class FilterComponent {
             }
         }
     }
-     
 
     search() {
         let data: any[] = [];

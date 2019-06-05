@@ -1,6 +1,5 @@
 import { Component, Input, Output, EventEmitter, HostListener, AfterViewInit } from "@angular/core";
 
-
 class FilterItem {
     value: string;
     text: string;
@@ -9,29 +8,26 @@ class FilterItem {
 
 @Component({
     selector: "filter-combobox",
-    templateUrl: "./FilterComboBoxComponent.html",
+    templateUrl: "./filter-combobox-component.html",
     styleUrls: [
-        "./FilterComboBoxComponent.css"
+        "./filter-combobox-component.css"
     ]
 })
 export class FilterComboBoxComponent implements AfterViewInit{
 
     @Input() id: any;
     @Input() source: any;
-    @Input() displayColumnName: string;
-    dispalySource: FilterItem[] = [];
-    selectAllCheckbox: boolean = false;
-    @Input() selectedOptionsToFilter: any[] = new Array();
-    showFilterOptions: boolean;
+    @Input() displayColumnName: string;    
+    @Input() selectedOptionsToFilter: any[] = new Array();    
     @Input() recordSource: any[];
     @Output() searchFilter = new EventEmitter();
     @Output() clearFilter = new EventEmitter<any>();
+
+    dispalySource: FilterItem[] = [];
+    selectAllCheckbox: boolean = false;
+    showFilterOptions = false;
     hideFilter = false;
     hideFilterChange = new EventEmitter();
-
-    constructor() {
-        this.showFilterOptions = false;
-    }
 
     ngOnInit() {
 
