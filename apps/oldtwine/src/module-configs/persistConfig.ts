@@ -18,5 +18,12 @@ export const persistConfig: PersistConfig = {
     licenseURI: env.licenseURI,
     productSKU: env.honeycombProductSKU,
     closeoutURI: env.closeoutURI,
-    drawingsURI: env.drawingsURI
+    drawingsURI: env.drawingsURI,
+
+        //devnote: intentionally not added; trying to loosen the coupling between twine and hcui environment files
+        productSKUv2: '',
+        trialproductSKU: '',
+        licenseURIv2: '',
+        authenticationURIv2: ''
+    
   }
