@@ -13,6 +13,7 @@ import { BsComboBoxComponent } from './BsComboBoxComponent';
 import { BsDropdownComponent } from './BsDropdownComponent';
 import { CheckBoxComboBoxComponent } from './combobox/CheckBoxComboBoxComponent';
 import { ComboBoxComponent } from './combobox/ComboBoxComponent';
+import { BaseComboComponent } from './combobox/BaseComboComponent';
 import { ComboTitleComponent } from './combotitle/combo-title.component';
 import { CustomCheckBoxComponent } from './checkbox/CustomCheckBoxComponent';
 import { DataEntryComponent } from './DataEntryComponent';
@@ -49,6 +50,7 @@ import { SnackbarComponent } from "./snackbar/SnackbarComponent"
     BsComboBoxComponent,
     BsDropdownComponent,
     CheckBoxComboBoxComponent,
+    BaseComboComponent,
     ComboBoxComponent,
     ComboTitleComponent,
     CustomCheckBoxComponent,
@@ -79,6 +81,7 @@ import { SnackbarComponent } from "./snackbar/SnackbarComponent"
     BsComboBoxComponent,
     BsDropdownComponent,
     CheckBoxComboBoxComponent,
+    BaseComboComponent,
     ComboBoxComponent,
     ComboTitleComponent,
     CustomCheckBoxComponent,
