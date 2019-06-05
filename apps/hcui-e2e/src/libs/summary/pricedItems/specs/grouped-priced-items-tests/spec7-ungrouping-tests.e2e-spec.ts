@@ -105,6 +105,7 @@ describe('Grouped Priced Items - Ungrouping Tests', () => {
             dataArray.slice(3, 6));
 
         await loginIfUserIsNotAlreadyLoggedIn();
+        await browser.refresh();
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
