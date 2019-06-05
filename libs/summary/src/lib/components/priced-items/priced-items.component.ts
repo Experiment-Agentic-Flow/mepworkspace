@@ -5,7 +5,7 @@ import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { calculateTotalLabor, calculateTotalPrice } from "../../models/priced-item.view-model";
 import { PricedItem } from "../../models/priced-item.model";
-import { map, distinctUntilChanged, take, skip } from "rxjs/operators";
+import { map, distinctUntilChanged, take, skip, takeWhile } from "rxjs/operators";
 import { Observable, combineLatest, BehaviorSubject,  Subscription } from "rxjs";
 import { PricedItemsOrderService, ItemTypeOrder } from "../../services/priced-items-order.service";
 import { LocaleService } from "@hcworkspace/share";
@@ -50,7 +50,6 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
 
   private readonly keyFieldName = 'id';
   private summarySubscription: Subscription;
-  
   
   @ViewChild('pricedItemsGrid') dataGrid: DxDataGridComponent;
 
@@ -110,13 +109,11 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
           filter: this.currentFilter
         });
       })
-
-
     );
   }
 
   ngOnDestroy() {
-    this.summarySubscription.unsubscribe();
+    if(this.summarySubscription) this.summarySubscription.unsubscribe();
   }
 
   dataSourceUpdating(update, rolledItem: RolledUpItemViewModel) {
@@ -172,9 +169,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
 
     const currentSort: Array<any> = this.dataGrid.instance.getDataSource().sort();
     
-    if (currentSort === null) {
-      return;
-    }
+    if (currentSort === null) { return; }
 
     const sortFunctionIndex = currentSort.findIndex(sortItem => typeof sortItem.selector === 'function');
     
