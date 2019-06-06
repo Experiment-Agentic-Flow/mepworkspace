@@ -12,8 +12,8 @@ export class SubquoteComponent implements OnInit {
   @Input() index: number;
   @Input() currencyCode: string;
 
-  @Output() beginEdit = new EventEmitter<SubContractorGroup>();
-  @Output() acceptEdit = new EventEmitter<SubContractorGroup>();
+  @Output() beginEdit = new EventEmitter<SubContractor>();
+  @Output() acceptEdit = new EventEmitter<SubContractor>();
   @Output() deleteSubContractor = new EventEmitter<SubContractor>();
   @Output() useQuote = new EventEmitter<SubContractor>();
 
