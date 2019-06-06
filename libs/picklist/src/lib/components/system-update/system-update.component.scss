@@ -83,3 +83,29 @@
     text-align: left;
     padding: 4px 0 4px 16px;
 }
+
+::ng-deep dx-select-box.dx-widget.dx-dropdowneditor{
+    height:32px;
+    border: none;
+    border-radius: 0px;
+
+    & .dx-dropdowneditor-input-wrapper{
+        height:32px;
+
+        & .dx-texteditor-container{
+            height:32px;
+
+            & input.dx-texteditor-input{
+                height:32px;
+                min-height: 32px;
+
+                border: 1px solid #E2E2E7;
+                border-radius: 0px;
+
+                &:focus{
+                    border-bottom: 2px solid #197CB6;
+                }
+            }
+        }
+    }
+}
