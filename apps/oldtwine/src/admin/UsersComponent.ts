@@ -13,7 +13,7 @@ import { DivisionUsersDto } from "../common/dto/DivisionUsers"
 import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
 import { SnackbarService } from "../../../../libs/twine-libraries/src/lib/common/snackbar/SnackbarService"
 import { SnackbarEntry, SnackbarEntryMessageType, SnackbarEntryActionType } from "../../../../libs/twine-libraries/src/lib/common/snackbar/SnackbarEntry"
-import { FilterSource } from "../common/components/FilterComponent"
+import { FilterSource } from "../../../../libs/twine-libraries/src/lib/common/filters/filter-component"
 import { WaitingTextLogic } from "../common/components/WaitingTextLogic";
 import { DivisionServiceClient } from "../common/serviceClients/DivisionServiceClient";
 import { RoleServiceClient } from "../common/serviceClients/RoleServiceClient";
@@ -352,7 +352,7 @@ export class UsersComponent implements OnInit {
                 data => {
                     user.role = selectedRole;
                     if (previousRoleId != selectedRole.id)
-                        this.showSnackbar("UsersComponent_RoleUpdated", [user.userName], { action: MoreKeys.Update, selectedRoleId: selectedRole.id });
+                        this.showSnackbar("UsersComponent_RoleUpdated", [user.userName], { action: UcMoreKeys.Update, selectedRoleId: selectedRole.id });
                 },
                 error => {
                     if (error.error && error.error.ErrorCode == RoleDto.errors.cantChangeLastTwineAdmin) {
@@ -395,7 +395,7 @@ export class UsersComponent implements OnInit {
                 () => {
                     user.division = selectedDivision;
                     if (userOldDivisionId != selectedDivision.id)
-                        this.showSnackbar("UsersComponent_DivisionUpdated", [user.userName], { action: MoreKeys.Update, selectedDivisionId: selectedDivision.id });
+                        this.showSnackbar("UsersComponent_DivisionUpdated", [user.userName], { action: UcMoreKeys.Update, selectedDivisionId: selectedDivision.id });
                 },
                 error => {
                     this._userClient.logError(`An error occured while updating division for ${user.userName}.`, error);
@@ -416,7 +416,7 @@ export class UsersComponent implements OnInit {
 
     private onSnackbar(data: any, selectedRole: Role, user: User) {
         switch (data.action) {
-            case MoreKeys.Update:
+            case UcMoreKeys.Update:
                 const role = (data.role as Role);
                 this._userClient.updateRole(user.uuid, selectedRole.id)
                     .subscribe(
@@ -444,5 +444,8 @@ export class UsersComponent implements OnInit {
         $(this._keyCannotReassignLastTwineAdmin).hide();
         this.userForCannotToReassignLastAdmin = undefined;
     }
+}
 
+enum UcMoreKeys{
+    Update = "update"
 }

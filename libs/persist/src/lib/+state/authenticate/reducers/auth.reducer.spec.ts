@@ -19,6 +19,7 @@ describe('auth reducer', () => {
         token: SessionToken;
         accessToken: string;
         authenticated: boolean;
+        sessionAcquired: boolean;
     }
 
 

@@ -1,34 +1,22 @@
 import { EventEmitter, SimpleChange } from "@angular/core";
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 
 // Router needs it
 import { RouterTestingModule } from '@angular/router/testing';
 import { TwineCommonModule } from "../../../common/twine-common.module";
 import { MatIconModule, MatIcon } from "@angular/material"
-import { DataEntryComponent } from "../../../common/DataEntryComponent";
-import { InputLabelComponent } from "../../../common/inputlabel/InputLabelComponent"
-import { TextInputComponent } from "../../../common/textinput/TextInputComponent";
-import { TextInputErrorComponent } from "../../../common/textinput/TextInputErrorComponent"
-import { ErrorMessagesComponent } from "../../../common/errormessages/ErrorMessagesComponent"
-import { ComboBoxComponent } from "../../../common/combobox/ComboBoxComponent";
-import { CheckBoxComboBoxComponent } from "../../../common/combobox/CheckboxComboBoxComponent";
-import { MockMatIconComponent } from "../../../../test/TestHelper"
 import { Store } from '@ngrx/store';
 
 import { ItemFormItemRowComponent } from './item-form-item-row.component';
 import { TestHelper } from '../../../../test/TestHelper';
 
-import { ItemRow } from "../ItemRowContainer/item-row";
+import { ItemRow, ItemRowCollections } from "../ItemRowContainer/item-row";
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
-import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
-import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
-import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
-import { DxAutocompleteComponent } from "devextreme-angular";
 
-// TODO: Fix it
-xdescribe(ItemFormItemRowComponent.name, () => {
+describe(ItemFormItemRowComponent.name, () => {
   let component: ItemFormItemRowComponent;
   let fixture: ComponentFixture<ItemFormItemRowComponent>;
   const descriptionText = "Concrete Slab";
@@ -39,17 +27,9 @@ xdescribe(ItemFormItemRowComponent.name, () => {
 
     TestBed.configureTestingModule({
       declarations: [ 
-        ItemFormItemRowComponent, 
-        //DataEntryComponent, 
-        //InputLabelComponent, 
-        //TextInputComponent, 
-        //TextInputErrorComponent, 
-        //ErrorMessagesComponent
-        //CustomCheckBoxComponent,
-        //ComboBoxComponent, 
-        //CheckBoxComboBoxComponent
+        ItemFormItemRowComponent
       ],
-      imports: [RouterTestingModule, MatIconModule, TwineCommonModule ],
+      imports: [RouterTestingModule, MatIconModule, TwineCommonModule, HttpClientTestingModule],
       providers: [{provide: Store},
         {provide: ItemFormItemRowComponent, useFactory: () => createComponentStub},
         { provide: TwinePersistConfigService, useValue: {costLibraryURI:"http://localhost:49792/costlibraries"}}]
@@ -73,10 +53,9 @@ xdescribe(ItemFormItemRowComponent.name, () => {
     const costItemRemoved = new EventEmitter<CostType>();
 
     const wbsTypes = [];
-    const costCenters = [];
-    const jcWbsItems = [];
-    const formulas = [];
-    const itemRow = new ItemRow(item, undefined, wbsTypes);
+    // TODO: Finish
+    const collections = {} as ItemRowCollections;
+    const itemRow = new ItemRow(item, collections, wbsTypes);
 
     item.description = descriptionText;
 
@@ -131,6 +110,5 @@ xdescribe(ItemFormItemRowComponent.name, () => {
         expect(text).toBe(descriptionText);
       }
   });
-
 });
 

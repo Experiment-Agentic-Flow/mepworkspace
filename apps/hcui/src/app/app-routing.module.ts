@@ -2,9 +2,8 @@ import { EquipmentResolverService, GeneralExpenseResolverService, LaborResolverS
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes, Route } from '@angular/router';
 import { estimatesRoutes, EstimateNameComponent } from '@hcworkspace/estimates';
-import { accountRoutes } from '@hcworkspace/account';
 
-import { LicenseErrorsComponent, MepCustomerComponent } from '@hcworkspace/license';
+import { LicenseErrorsComponent, MepCustomerComponent, MepcustomerGuard, MepEmsLicenseGuard } from '@hcworkspace/license';
 import { LoginComponent, AuthguardService, TheronGuard } from '@hcworkspace/authenticate';
 import { takeoffRoutes } from '@hcworkspace/takeoff';
 import { drawingRoutes } from '@hcworkspace/drawings';
@@ -29,13 +28,12 @@ const appRoutes: Routes = [
     { path: 'login', component: LoginComponent },
     { path: 'login/:code', component: LoginComponent },
     { path: 'estimates', children: [...estimatesRoutes] },
-    { path: 'account', children: accountRoutes, canActivate: [AuthguardService] },
     {
-        path: 'takeoff', children: [...takeoffRoutes, estimateNameRoute], canActivate: [AuthguardService],
+        path: 'takeoff', children: [...takeoffRoutes, estimateNameRoute], canActivate: [AuthguardService, MepcustomerGuard, MepEmsLicenseGuard],
         resolve: { TakeoffResolverService }
     },
     {
-        path: 'ticksheet', children: [...ticksheetRoutes, estimateNameRoute], canActivate: [AuthguardService],
+        path: 'ticksheet', children: [...ticksheetRoutes, estimateNameRoute], canActivate: [AuthguardService, MepcustomerGuard, MepEmsLicenseGuard],
         resolve: { TakeoffResolverService }
     },
     { path: 'summary', children: [ ...summaryRoutes, estimateNameRoute ] } ,
@@ -50,7 +48,7 @@ const appRoutes: Routes = [
         data: { context: 'TENANT' }
     },
     { path: 'uicommon', children: [...uiCommonRoutes, estimateNameRoute], canActivate: [AuthguardService] },
-    { path: 'closeout', children: [...closeoutRoutes, estimateNameRoute], canActivate: [AuthguardService],
+    { path: 'closeout', children: [...closeoutRoutes, estimateNameRoute], canActivate: [AuthguardService, MepcustomerGuard, MepEmsLicenseGuard],
     resolve: {
         equipments: EquipmentResolverService,
         generalexpenses: GeneralExpenseResolverService,
