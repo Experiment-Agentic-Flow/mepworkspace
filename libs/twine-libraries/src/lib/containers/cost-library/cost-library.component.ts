@@ -22,7 +22,7 @@ import { Type2ChipConfig, ChipSelection } from '../../components/costlibraries/c
 import { TextInputLogic } from "../../common/textinput/TextInputLogic"
 import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costtype-row/costtype-templates';
 import { FieldUtils } from '../../utils/fieldutils/fieldutils'
-import { CostType } from '../../components/costtype-row/costtype-row.component';
+import { FilterSource } from "../../common/filters/filter-component"
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -43,9 +43,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   // Use settings panel to rename or remove
   readonly wbsTypeChipConfig = new Type2ChipConfig();
   readonly costCenterChipConfig = new Type2ChipConfig();
-
   readonly costCenterInput = new TextInputLogic();
+
   showFilter = false;
+  filterSource: FilterSource[];
+  filterSourceComp: any[];
 
   constructor(
     private route: ActivatedRoute, 
@@ -83,6 +85,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   toggleFilter() {
     this.showFilter = !this.showFilter;
+  }
+
+  updateSearchResult(result: any) {
+    //this.activeUsers = resultUsers;
   }
 
   mapLibraryDtoToVM(dto: LibraryDataDto) {
@@ -195,7 +201,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         if (libraryVM.systemCostTypes)
             vm.costType = libraryVM.systemCostTypes.firstOrDefault(ct => ct.id == dto.costTypeId);
     }
-
   }
 
   private setBreadcrumbs(libName: string) {
@@ -203,6 +208,21 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     // TODO: Use right path if other than libraries
     this.breadcrumbItems.push([LocalizationManager.getElementText("Generic_CostLibraries"), "/libraries"]);
     this.breadcrumbItems.push([libName, ""]);
+
+    // Library is loaded already
+    const data1 = new FilterSource();
+    data1.source = this.library.items;
+    data1.displayName = LocalizationManager.getElementText("Filter_Item_Code");
+    data1.columnName = "code";
+    data1.textName = "code";
+
+    // Just use library's cost types for now, may get those in use
+    const data2 = new FilterSource();
+    data2.source = this.library.systemCostTypes;
+    data2.displayName = LocalizationManager.getElementText("Filter_Cost_Category");
+    data2.columnName = "category";
+
+    this.filterSource = [data1, data2];
   }
 
   //this is a fix (hack) for angular virtual scroll not refreshing the items list after adding a new item to it

@@ -104,4 +104,6 @@ describe(CostLibraryComponent.name, () => {
     expect(newby).toBeDefined();
     expect(newby.innerText).toBe("Central");
   });
+
+  // TODO: Filter tests
 });

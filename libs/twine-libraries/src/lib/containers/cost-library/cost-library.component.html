@@ -67,7 +67,9 @@
                 </chip-panel>
               </div>
             </div>
-            <div *ngIf="showFilter" class="row" style="width:100%">TODO: Filters</div>
+            <div *ngIf="showFilter" class="row" style="width:100%">
+              <filters [recordSrc]="library.items" [source]="filterSource" [selectedOptionsToFilter] ="filterSourceComp" (filterResult)="updateSearchResult($event)"></filters>
+            </div>
           </div>
         </div>
         <items-container [library]="library"></items-container>
@@ -81,4 +83,6 @@
 <!-- For TypeScript strings -->
 <ng-container>
   <span hidden id="Generic_CostLibraries" i18n="@@Generic_CostLibraries">COST LIBRARIES</span>
+  <span hidden id="Filter_Item_Code" i18n="Library filter item code column name@@CostLibraryComponent_Filter_Item_Code">Item Code</span>
+  <span hidden id="Filter_Cost_Category" i18n="Library filter cost category column name@@CostLibraryComponent_Filter_Cost_Category">Cost Category</span>
 </ng-container>
