@@ -5,7 +5,7 @@ import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { PricedItem } from "../../models/priced-item.model";
 import { map, distinctUntilChanged, take, skip } from "rxjs/operators";
-import { Observable, combineLatest, BehaviorSubject, Subscription } from "rxjs";
+import { Observable, combineLatest, BehaviorSubject,  Subscription } from "rxjs";
 import { PricedItemsOrderService, ItemTypeOrder } from "../../services/priced-items-order.service";
 import { LocaleService } from "@hcworkspace/share";
 import { PricedItemViewModel, calculateTotalLaborHours, calculateTotalPrice } from "./priced-item.view-model";
@@ -45,6 +45,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
   public applyFilterWhen: any = { key: 'auto', name: 'Immediately' };
   public currentFilter = null;
   public dataSourceSort$: BehaviorSubject<any[]>;
+  public pricedItemTypeOrder: ItemTypeOrder[];
 
   private readonly keyFieldName = 'id';
   private summarySubscription: Subscription;
@@ -107,8 +108,6 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
           filter: this.currentFilter
         });
       })
-
-
     );
   }
 
@@ -171,9 +170,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
 
     const currentSort: Array<any> = this.dataGrid.instance.getDataSource().sort();
     
-    if (currentSort === null) {
-      return;
-    }
+    if (currentSort === null) { return; }
 
     const sortFunctionIndex = currentSort.findIndex(sortItem => typeof sortItem.selector === 'function');
     
