@@ -36,6 +36,7 @@ export class CloseoutComponent implements OnInit {
   constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string, private router: Router) { }
 
   ngOnInit() {
+
     this.selectedPanel = 'labor';
     this.navToLaborLanding = false;//if we're coming from another lib/outside closeout menu, we want
     //to navigate to rental equipment on RentalEquipment click
