@@ -47,7 +47,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   showFilter = false;
   filterSource: FilterSource[];
-  filterSourceComp: any[];
+  filterSourceComp = new Array<any>();
 
   constructor(
     private route: ActivatedRoute, 
