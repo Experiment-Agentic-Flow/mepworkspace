@@ -5,12 +5,15 @@ export interface AuthState {
     token: SessionToken | null;
     accessToken: string;
     authenticated: boolean;
+    sessionAcquired: boolean;
   }
   
   export const initialState: AuthState = {
     accessToken: null,
     token: null,
-    authenticated: false
+    authenticated: false,
+    sessionAcquired: false
+
   };
   
   export function authreducer(
@@ -29,6 +32,13 @@ export interface AuthState {
         return initialState;
       };
 
+      case AuthActions.AuthActionTypes.SessionAcquired: {
+        return {
+          ...state, sessionAcquired: true
+        }
+      }
+
+  
       default: {
         return state;
       }
