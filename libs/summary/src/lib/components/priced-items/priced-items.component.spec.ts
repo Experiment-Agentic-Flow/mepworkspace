@@ -1153,7 +1153,7 @@ describe('Priced items component', () => {
       )).toEqual(false);
     });
   });
-
+  
   describe('Summary saving', () => {
     it('should not save when the component first loads', () => {
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
