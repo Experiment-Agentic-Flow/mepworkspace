@@ -62,7 +62,8 @@ export class FilterComponent {
         let data: any[] = [];
         Object.assign(data, this.originalRecordSrc);
         this.source.forEach(diffColumn => {
-
+            
+            // selectedOptionsToFilter={filterItem, columnName}
             var filterColumnsToBeSearchedForColumn = this.selectedOptionsToFilter.filter(item => { return item.columnName.includes(diffColumn.displayName) });
             var filterColumnValues: any[] = [];
 
@@ -73,11 +74,12 @@ export class FilterComponent {
             if (filterColumnValues.length > 0) {
                 data = data.filter(function (item) {
                     if (item[diffColumn.columnName]) {
-                        if (item[diffColumn.columnName]["id"]) {
-                            return filterColumnValues.includes(item[diffColumn.columnName]["id"].toString());
+                        if (item["id"]) {
+                            return filterColumnValues.includes(item["id"].toString());
                         }
                         else {
-                            return filterColumnValues.includes(item[diffColumn.columnName].toString());
+                            const prop = item[diffColumn.columnName];
+                            return filterColumnValues.includes(prop.toString());
                         }
                     }
                     else {
@@ -86,6 +88,8 @@ export class FilterComponent {
                 });
             }
         });
+        // TODO: Remove
+        console.log("data", data)
         this.filterResult.emit(data);
     }   
 }
