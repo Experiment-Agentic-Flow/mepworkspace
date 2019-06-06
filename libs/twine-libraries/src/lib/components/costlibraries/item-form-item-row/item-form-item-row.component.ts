@@ -186,22 +186,44 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     private addItem(itemKey: string, fieldName: string) {
         const values = {};
         values[fieldName] = itemKey;
-        
-        // things work much better if we populate the dictionary with cost type codes 
-        // and an empty record (actually, null is what we need) so that the C# costLibrary service has 
-        // something to work with on Patch.  Unfortutaly our JSON data does not go through to mongodb as easily as we 
-        // would like it to because of C# layer 
+
+        // we need to consider that the user might have done a "duplicate" on an existing item, in which case
+        // the item might be completely populated and it is just waiting for the user to enter the key field to
+        // trigger adding to th edb
+
+        // gather up any assigned costs
         const costs = {};
         const costCenters = this.costCentersOrNotArray();
         this.itemRow.collections.systemCostTypes.forEach(costType => {
             costCenters.forEach(costCenter => {
                 const key = FieldUtils.composeCostKey(costType, costCenter);
-                costs[key] = null; // yes, null.  To make C# happy
+                const existing = this.item.costs[key];
+                if (existing)
+                    costs[key] = existing.toDto();
+                else {
+                    // things work much better if we populate the dictionary with cost type codes 
+                    // and an empty record (actually, null is what we need) so that the C# costLibrary service has 
+                    // something to work with on Patch.  Unfortutaly our JSON data does not go through to mongodb as easily as we 
+                    // would like it to because of C# layer 
+                    costs[key] = null; // yes, null.
+                }
             });                        
         });
 
-        values[this.nameof<Item>("costs")] = costs;
-    
+        values[this.nameof<ItemDto>("costs")] = costs;
+
+        
+        /* TODO
+        // gather up any assigned wbs ids
+        const wbsItemIds = [];
+        Object.keys(this.itemRow.item.wbses).forEach(wbsTypeCode => {
+            const wbsItem = this.itemRow.item.wbses[wbsTypeCode];
+            wbsItemIds.push(wbsItem.id);
+        });
+
+        values[this.nameof<ItemDto>("workBreakdownIds")] = wbsItemIds;
+        */
+
         // copy over any non-default basic types (we include Date here, default or not)
         Object.keys(this.item).forEach(key => {
             const value = this.item[key];
