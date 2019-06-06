@@ -56,6 +56,6 @@ export function uploadFilesOneByOne(...fileNames): any {
 
     drawingsPage.getNumberOfDrawingsInTheList().then((count) => {
         const rowNumber = count - 1;
-        browserWaitUntilElementIsClickable(drawingsPage.getDrawingThumbnailElement(rowNumber), 15000);
+        browserWaitUntilElementIsClickable(drawingsPage.getDrawingThumbnailElement(rowNumber), 150000);
     })
 }

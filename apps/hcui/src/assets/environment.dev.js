@@ -26,4 +26,11 @@
     window.__environment.version = window.__environment.Version;
     window.__environment.environment = window.__environment.Environment;
 
+    window.__environment.licenseURIv2 = "https://dev-services.trimbleplatform.ninja/licenses/v2";
+    window.__environment.authenticationURIv2 = "https://dev-services.trimbleplatform.ninja/authentications/v2";
+
+    window.__environment.productSKU = "SUB-TRUEST-12M";
+    window.__environment.trialproductSKU = "SOF-TRUEST-TRIAL";
+
+
 }(this));

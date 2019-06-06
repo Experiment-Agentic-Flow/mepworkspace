@@ -10,9 +10,13 @@ import { WbsTypeVM as WbsType } from "apps/twineui/src/app/viewModel/wbstype";
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 import { ItemRow, GrandCostItem } from "../ItemRowContainer/item-row";
 import { ItemFormItemRowComponent } from "../item-form-item-row/item-form-item-row.component"
-import { CdkVirtualForOf } from "@angular/cdk/scrolling";
+import { LocalizationManager } from "../../../common/localization/LocalizationManager"
+import { SnackbarService } from "../../../common/snackbar/SnackbarService"
+import { SnackbarEntryMessageType, SnackbarEntryActionType } from "../../../common/snackbar/SnackbarEntry"
 import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
 import { RowHelper } from '../../../utils/row-helper/row-helper';
+import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
+import { ItemDto } from 'apps/twineui/src/app/dto/item';
 
 @Component({
     selector: "items-container",
@@ -61,7 +65,8 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
     private nameof = <T>(name: keyof T) => name;
   
-    constructor(private changeDetectionRef: ChangeDetectorRef, private rowHelper: RowHelper, private itemService: CostLibraryItemService) {
+    constructor(private changeDetectionRef: ChangeDetectorRef, private rowHelper: RowHelper, private itemService: CostLibraryItemService,
+        private readonly snackbarService: SnackbarService) {
         this.rowHelper.reset();
     }
 
@@ -172,13 +177,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         }
 
         const itemRow = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
-
-        // CdkVirtualForOf does not seem to listen to changes in the contents of the list...
-        //this.itemRows.push(itemRow);
-
-        // ...so for the moment we are just replacing the whole list.  not ideal.
-        const copiedList = this.itemRows.concat([itemRow]);
-        this.itemRows = copiedList;
+        this.updateItemRows(itemRow);
         
         if (someItemRowWasSelected) {
             someItemRowWasSelected.isSelected = false;
@@ -198,6 +197,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         this.setFocusOnId(ItemFormItemRowComponent.generateElementId(itemRow, fieldNameToSetFocusOn));
     }
 
+    // Still need the string part?
     public deleteItemRow(itemIdOrRow: string | ItemRow) {
         let itemRow: ItemRow;
         
@@ -207,13 +207,13 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             itemRow = this.itemRows.firstOrDefault(ir => ir.id === itemIdOrRow);     
 
         if (itemRow) {
-            if (!this.library.isSampleLib){
+            if (!this.library.isSampleLib && !itemRow.item.isNewRow){
                 this.itemService.delete(itemRow.id).subscribe(
                     () => this.onItemRowDeleted(itemRow),
                     error => console.log("TODO: Handle error", error)
                 );
             } else {
-                alert(`pretend we saved-to-persist the removal of the row '${itemRow.item.description}'`); 
+                //alert(`pretend we saved-to-persist the removal of the row '${itemRow.item.description}'`); 
                 this.onItemRowDeleted(itemRow);
             }
         }
@@ -224,12 +224,9 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         let index = this.itemRows.indexOf(itemRow);
 
         this.itemRows.remove(itemRow);
+        this._library.items.remove(itemRow.item);
 
-        // CdkVirtualForOf does not seem to listen to changes in the contents of the list...
-
-        // ...so for the moment we are just replacing the whole list.  not ideal.
-        const copiedList = this.itemRows.concat([]);
-        this.itemRows = copiedList;
+        this.updateItemRows(undefined);
 
         // if the deleted row was the last row, we will put the focus on the previous row
         if (index >= this.itemRows.length)
@@ -245,6 +242,10 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
                 this.setFocusOnId (ItemFormItemRowComponent.generateElementId(itemRowFocus, fieldNameToSetFocusOn));
             }
         }
+
+        // Show snackbar for existing items only
+        if (!itemRow.item.isNewRow)
+            this.showSnackbar("ItemsContainerComponent_ItemDeleted", [itemRow.item.code], SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: itemRow.item });
     }
 
     public itemDeleted(deletion: {itemRow: ItemRow, item: Item | CostItem}) {
@@ -265,6 +266,44 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
         if (addition.item instanceof Item) {
             // we don't handle this here, actually.  The item gets created on fieldChange of the uniqe key (item code)       
+        }
+    }
+
+    public itemDuplicated(clone: {itemRow: ItemRow, item: Item | CostItem}) {
+        if (clone.item instanceof CostItem) {
+            console.log("TODO: Duplicate cost item?")
+        }
+
+        if (clone.item instanceof Item) {
+            this.duplicateItemRow(clone.itemRow);
+        }
+    }
+
+    // Still need the string part?
+    private duplicateItemRow(itemIdOrRow: string | ItemRow){
+        let itemRow: ItemRow;
+        
+        if (itemIdOrRow instanceof ItemRow)
+            itemRow = itemIdOrRow;
+        else
+            itemRow = this.itemRows.firstOrDefault(ir => ir.id === itemIdOrRow);     
+
+        if (itemRow) {
+            const cloneDto = new ItemDto();
+            Object.assign(cloneDto, itemRow.item.dto);
+            cloneDto.id = !this.library.isSampleLib? undefined : itemRow.id + " clone";
+            cloneDto.code = undefined;
+
+            let cloneItem = new Item();
+            Object.assign(cloneItem, itemRow.item);
+            cloneItem.id = cloneDto.id;
+            cloneItem.code = undefined;
+
+            // Add it to lib
+            this._library.items.push(cloneItem);
+            this.addItemRow(cloneItem);
+
+            this.showSnackbar("ItemsContainerComponent_ItemDuplicated", [], SnackbarEntryActionType.None, undefined);
         }
     }
 
@@ -305,6 +344,46 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         });
     }
 
+    // Snackbar stuff
+    public showSnackbar(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, data: any) {
+        this.snackbarService.show("items-container", SnackbarEntryMessageType.Success, LocalizationManager.getElementText(messageId, messageArgs), actionType, data => this.onSnackbarUndo(data), data);
+    }
+
+    public showSnackbarError(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, action: ((data) => void) | undefined = undefined, data: any = undefined) {
+        this.snackbarService.show("items-container", SnackbarEntryMessageType.Error, LocalizationManager.getElementText(messageId, messageArgs), actionType, data => { if (action) action(data); }, data);
+    }
+
+    private onSnackbarUndo(data: any) {
+        if (data.action == MoreKeys.Delete){
+            // Restore soft-deleted
+            if (!this._library.isSampleLib){
+                this.itemService.restore(data.item.id).subscribe(
+                    () => this.onItemRestored(data.item),
+                    // TODO: Call showSnackbarError?
+                    error => console.log("Error restoring item " + data.item.id, error)
+                );
+            } else {
+                this.onItemRestored(data.item);
+            }
+        }
+    }
+
+    private onItemRestored(item: Item){
+        item.pendingDelete = false;
+        this._library.items.push(item);
+
+        const itemRow = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
+        this.updateItemRows(itemRow);
+    }
+
+    private updateItemRows(itemRow: ItemRow){
+        // CdkVirtualForOf does not seem to listen to changes in the contents of the list...
+        //this.itemRows.push(itemRow);
+
+        // ...so for the moment we are just replacing the whole list.  not ideal.
+        const copiedList = this.itemRows.concat(itemRow? [itemRow] : []);
+        this.itemRows = copiedList;
+    }
 }
 
 export class Selected {

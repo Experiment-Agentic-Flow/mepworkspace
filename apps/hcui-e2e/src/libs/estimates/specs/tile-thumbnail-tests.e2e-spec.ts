@@ -15,8 +15,8 @@ describe('TileThumbnailTests:', ()=>{
     const estimateName = generateUniqueName('TileThumbnailTests');
     const drawingName = 'E4.05 Roof Level Power Plan';
     
-    beforeAll(()=>{
-        loginIfUserIsNotAlreadyLoggedIn();
+    beforeAll(async ()=>{
+        await loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
     })
 
