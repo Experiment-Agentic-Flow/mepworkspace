@@ -629,7 +629,7 @@ div.dx-template-wrapper[data-test-field="adjustedTotal"],
   border-radius: 0px;
 }
 
-.dx-searchbox.drawings-search .dx-texteditor-buttons-container{
+.dx-searchbox.drawings-search:not(.dx-texteditor-empty) div.dx-icon-search {
   display: none;
 }
 
@@ -659,11 +659,15 @@ div.dx-template-wrapper[data-test-field="adjustedTotal"],
   height: 0px;
   border: none;
   overflow: visible;
+  padding: 0;
 
   & .row-holder{
-    margin-top: 100px;
+    padding: 10px 0;
+    margin-top: 104px;
     border-top: 1px solid $col_gray_1;
     border-bottom: 1px solid $col_gray_1;
+    background-color: #FFFAE3;
+    height: 124px;
   }
 }
 
