@@ -214,7 +214,7 @@ describe('SystemUpdateComponent', () => {
   });
 
   it('should emit on remove system', () => {
-    const confirmSpy = spyOn(dialog, 'confirm').and.returnValue(Promise.resolve(true));
+    const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
     const spy = spyOn(component.deleteSystem, 'emit');
     component.removeSystemForEstimate();
     fixture.detectChanges();
