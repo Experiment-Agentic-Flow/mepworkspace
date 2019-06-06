@@ -49,7 +49,6 @@ export class PricedItemsComponent implements OnInit {
   
   private readonly keyFieldName = 'id';
 
-  pricedItemTypeOrder: ItemTypeOrder[];
   public dataSourceSort$: BehaviorSubject<any[]>;
 
   get currentDate() { return Date.now() }
@@ -58,11 +57,9 @@ export class PricedItemsComponent implements OnInit {
     return this.summaryFacade.selectedPricedItemIds$.pipe(distinctUntilChanged());
   }
 
-  constructor(private summaryFacade: SummaryFacade, private localeService: LocaleService, private itemOrderService: PricedItemsOrderService) { }
+  constructor(private summaryFacade: SummaryFacade, private localeService: LocaleService, private itemTypeOrderService: PricedItemsOrderService) { }
 
   ngOnInit() {
-
-    this.pricedItemTypeOrder = this.itemOrderService.getItemTypeOrder();
 
     this.totalLaborHours$ = this.summaryFacade.pricedItems$.pipe(
       map(items => items.reduce((current, item) => current + calculateTotalLabor(item), 0))
@@ -337,14 +334,8 @@ export class PricedItemsComponent implements OnInit {
 
   sortPricedItemsByItemType = (item1: ItemTypeOrder, item2: ItemTypeOrder) => {
 
-    const item1Index = this.pricedItemTypeOrder.findIndex(item => item.subProductName === item1.subProductName && item.itemType === item1.itemType);
-    const item2Index = this.pricedItemTypeOrder.findIndex(item => item.subProductName === item2.subProductName && item.itemType === item2.itemType);
+    return this.itemTypeOrderService.compareItemTypes(item1, item2);
 
-    if (item1Index === item2Index) return 0;
-    if (item1Index === -1) return -1;
-    if (item2Index === -1) return 1;
-
-    return item1Index < item2Index ? -1 : 1;
   }
 
   sortForItemTypeGrouping = (options) => {
@@ -355,10 +346,8 @@ export class PricedItemsComponent implements OnInit {
           options.totalValue = -1;
           break;
         case "calculate":
-          const value=this.pricedItemTypeOrder.findIndex(item => item.itemType === options.value.itemType);
+          const value = this.itemTypeOrderService.getItemTypeIndex(options.value.itemType);
           options.totalValue = value; 
-          break;
-        case "finalize":
           break;
       }
     }
