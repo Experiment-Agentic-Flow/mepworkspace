@@ -5,11 +5,11 @@
                 <div class="wbsicon"><i class="ticons ticons-model_tree"></i></div>
                 <div class="flat-wbs-type-name">{{wbs.wbsType.name}}</div>
             </div>
-            <div>
+            <div style="display: flex">
                 <div [id]="'wbs' + wbs.wbsType.id" contenteditable="true" class="wbs-cell" [style.width]="'300px'" 
                     (input)="filterWbs(wbs.wbsType.id)"
                     (focus)="initWbs(wbs.wbsType.id)"
-                    >{{wbs.code + " " + wbs.name}}</div><div class="wbs-cell expandcollapse" (click)="expandOrCollapse(wbs.wbsType.id)"><i class="ticons ticons-arrow_drop_down"></i></div>
+                    >{{wbs.code + "  " + wbs.name}}</div><div class="wbs-cell expandcollapse" (click)="expandOrCollapse(wbs.wbsType.id)"><i class="ticons ticons-arrow_drop_down"></i></div>
                 <!--
                 <input type="text" [id]="'wbs' + wbs.wbsType.id" class="wbs-cell-input" [style.width]="'300px'" 
                     (input)="filterWbs(wbs.wbsType.id)"
@@ -35,11 +35,11 @@
         <ng-container *ngFor="let wbs of wbses; let i = index">
             <span class="hier-wbs-block">
                 <div class="wbs-type-name">{{wbs.wbsType.name}}</div>
-                <div>
+                <div style="display: flex">
                     <div [id]="'wbs' + wbs.wbsType.id" contenteditable="true" class="wbs-cell" [style.width]="'300px'" 
                         (input)="filterWbs(wbs.wbsType.id)"
                         (focus)="initWbs(wbs.wbsType.id)"
-                        >{{wbs.code + " " + wbs.name}}</div><div class="wbs-cell expandcollapse" (click)="expandOrCollapse(wbs.wbsType.id)"><i class="ticons ticons-arrow_drop_down"></i></div>
+                        >{{wbs.code + "  " + wbs.name}}</div><div class="wbs-cell expandcollapse" (click)="expandOrCollapse(wbs.wbsType.id)"><i class="ticons ticons-arrow_drop_down"></i></div>
                 </div>
                 <ng-container *ngIf="droplists && droplists[i]">
                     <ul [id]="'droplist' + wbs.wbsType.id" class="droplist">
