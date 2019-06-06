@@ -3,28 +3,22 @@ import {
   CustomerState,
   Customer,
   initialStateCust,
-  customerReducer,
-  User
+  customerReducer
 } from './customer.reducer';
 
 describe('Customer Reducer', () => {
-  const getCustomerId = it => it['id'];
+  const getCustomerId = it => it['accountId'];
   let createCustomer;
-  let createUser;
 
   beforeEach(() => {
-    createUser = (uuid: '', firstname: string, lastname: string, email: string): User => ({
-      uuid: uuid,
-      firstName: firstname,
-      lastName: lastname,
-      email: email,
-      isAdmin: false
-    });
 
-    createCustomer = (id: string, name: string): Customer => ({
-      id: id,
-      name: name,
-      users: [ ]
+    createCustomer = (accountId: string, accountName = ''): Customer => ({
+      accountId,
+      accountName: accountName || `name-${accountId}`,
+      expiration: '',
+      licenseState: 1,
+      sku: '',
+      uuid: ''
     });
   });
 

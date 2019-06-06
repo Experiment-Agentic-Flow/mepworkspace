@@ -10,10 +10,11 @@ import { LoadLabor, LaborLoaded, LaborLoadError, CloseoutActionTypes, LoadEquipm
   CloseoutDataInitialized, CloseoutDataInitializedError, CreateLaborPayloadModel, CreateLaborPayloadModelSaved, CreateSubPayloadModel, CreateSubPayloadModelSaveError, CreateSubPayloadModelSaved, 
   UpdateSubPayloadModel, UpdateQuoteSubPayloadModel as UpdateQuoteSubPayloadModel, UpdateMaterialPricingModel, CreateFinalPricingPayloadModelSaved, CreateFinalPricingPayloadModelSaveError, 
   UpdateLaborPricingModel,UpdateRentalEquipmentPricingModel, UpdateGeneralExpensePricingModel, UpdateSubContractorsPricingModel, UpdateSystemsBreakdownsModel, CreateBreakdownPayloadModelSaveError, 
-  CreateBreakdownPayloadModelSaved, LoadBreakdown, BreakdownLoaded, UpdateDrawingsBreakdownsModel, UpdateGlobalFactorsModel, StartLabor, LaborStarted, LaborStartedError, CreateBreakdownPayloadModel } from './closeout.actions';
+  CreateBreakdownPayloadModelSaved, LoadBreakdown, BreakdownLoaded, UpdateDrawingsBreakdownsModel, UpdateGlobalFactorsModel, StartLabor, LaborStarted, LaborStartedError, CreateBreakdownPayloadModel, CreateFinalPricingPayloadModel } from './closeout.actions';
 import { CloseoutService } from './services/closeout.service';
 import { map, mergeMap } from 'rxjs/operators';
 import { EstimatesActionTypes, EstimateCreated, EstimateDuplicated } from '../estimates/estimates/estimates.actions';
+
 
 @Injectable()
 export class CloseoutEffects {
@@ -320,6 +321,25 @@ export class CloseoutEffects {
       return new FinalPricingLoadError(error);
     }
   });
+
+  
+@Effect()
+updateFinalPricing$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.CreateFinalPricingPayloadModel, {
+  run: (action: CreateFinalPricingPayloadModel, state: CloseoutPartialState) => {
+    //let payload = {...state[CLOSEOUT_FEATURE_KEY].finalPricing};
+   const payload = action.payload;
+    return this.closeoutService.saveFinalPricing(payload).pipe(
+      mergeMap(data =>
+        [
+          new CreateFinalPricingPayloadModelSaved(data), 
+        ]
+        ));
+  },
+  onError: (action: CreateFinalPricingPayloadModel, error) => {
+    console.error('Error', error);
+    return new CreateFinalPricingPayloadModelSaveError(error);
+  }
+});
 
   @Effect()
   updateMaterialFinalPricing$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateMaterialPricingModel, {

@@ -8,6 +8,7 @@ import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { formatNumber } from "@angular/common";
 import { SummaryPage } from "../../../pages/summary.page";
 import { SecondaryNavigationPage } from "../../../../common/pages/secondary-navigation.page";
+import { browser } from "protractor";
 
 describe('Priced Items - Edited values saving Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
@@ -122,6 +123,7 @@ describe('Priced Items - Edited values saving Tests', () => {
             dataArray);
 
         await loginIfUserIsNotAlreadyLoggedIn();
+        await browser.refresh();
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();

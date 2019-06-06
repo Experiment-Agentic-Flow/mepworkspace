@@ -12,8 +12,8 @@ export class SubquoteComponent implements OnInit {
   @Input() index: number;
   @Input() currencyCode: string;
 
-  @Output() beginEdit = new EventEmitter<SubContractorGroup>();
-  @Output() acceptEdit = new EventEmitter<SubContractorGroup>();
+  @Output() beginEdit = new EventEmitter<SubContractor>();
+  @Output() acceptEdit = new EventEmitter<SubContractor>();
   @Output() deleteSubContractor = new EventEmitter<SubContractor>();
   @Output() useQuote = new EventEmitter<SubContractor>();
 
@@ -28,9 +28,9 @@ export class SubquoteComponent implements OnInit {
   }
 
 
-  // onFocusInAction(e: any) {
-  //   const inputEl = e.element.querySelector(".dx-texteditor-input");
-  //   inputEl.selectionStart = 0;
-  //   inputEl.selectionEnd = inputEl.value.length;
-  // }
+  onFocusInAction(e: any) {
+    const inputEl = e.element.querySelector(".dx-texteditor-input");
+    inputEl.selectionStart = 0;
+    inputEl.selectionEnd = inputEl.value.length;
+  }
 }
