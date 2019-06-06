@@ -295,11 +295,14 @@
       </div>
 
       <div>
-        <div>
-          <dx-text-box valueChangeEvent="keyup" [showClearButton]="true"
-            [elementAttr]="{ id: 'searchAuditTxt', class: 'searchAuditTextBox' }" placeholder="Search audit..."
+        <div id="input_container">
+          <dx-text-box valueChangeEvent="keyup" [showClearButton]="true" class="searchAuditTextBox" id="searchAuditTxt"
+             placeholder="&nbsp;&nbsp;Search audit..."
             (onValueChanged)="onSearchChanged($event)" [visible]=enableOST>
           </dx-text-box>
+          <!--reference https://www.devexpress.com/Support/Center/Question/Details/T541273/textbox-how-to-set-an-icon-inside-the-input-field and subarticle
+             http://plnkr.co/edit/7uC5ksmfRbTFMUr1etmu?p=preview-->
+          <span id="input_img" class="fas fa-search"></span>
         </div>
 
       </div>

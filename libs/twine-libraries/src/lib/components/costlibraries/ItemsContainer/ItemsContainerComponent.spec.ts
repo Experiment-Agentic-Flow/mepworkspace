@@ -1,41 +1,41 @@
 import { HttpClientModule } from "@angular/common/http"
 import { FormsModule } from "@angular/forms"
 import { ComponentFixture, TestBed, async } from "@angular/core/testing"
-import { NgModule } from "@angular/core"
-import { DomSanitizer } from "@angular/platform-browser"
-import { MatIconModule, MatIconRegistry } from "@angular/material"
+import { MatIconModule } from "@angular/material"
+import { ScrollDispatchModule } from '@angular/cdk/scrolling';
 
-import { TestHelper } from "../../../../test/TestHelper"
-import { LocalizationManager } from "../../../common/localization/LocalizationManager"
-// TODO: Uncomment when ready
-/*import { WizardSvgIconCollection } from "app/images/WizardSvgIconCollection"
-import { CommonComponentsModule } from "common/components/CommonComponentsModule"
-
-import { CostItem } from "app/estimating/spreadsheet/data/CostItem";
-import { CostType, CostTypeFlags } from "app/estimating/spreadsheet/data/CostType";
-import { EstimateItem } from "app/estimating/spreadsheet/data/EstimateItem";
-import { WbsItem } from "app/estimating/spreadsheet/data/WbsItem";
-import { ItemRow } from "./CostLibraryComponent"
-import { ItemFormCostRowComponent } from "./ItemFormCostRowComponent"
-import { ItemFormWbsRowComponent } from "./ItemFormWbsRowComponent"
-*/
+import { TwineCommonModule } from "../../../common/twine-common.module"
+import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 import { ItemsContainerComponent } from "./ItemsContainerComponent"
-import { TabsComponent, TabComponent } from "../../../common/tabs/TabsComponent"
 import { ItemRowContainerComponent } from "../ItemRowContainer/ItemRowContainerComponent"
+import { ItemFormItemRowComponent } from "../item-form-item-row/item-form-item-row.component"
+import { ItemFormCostRowComponent } from "../item-form-cost-row/item-form-cost-row.component"
+import { ItemFormGrandRowComponent } from "../item-form-grand-row/item-form-grand-row.component"
+import { WbsRowComponent } from "../wbs-row/wbs-row"
 
-xdescribe(ItemsContainerComponent.name, () => {
+describe(ItemsContainerComponent.name, () => {
   let comp: ItemsContainerComponent;
   let fixture: ComponentFixture<ItemsContainerComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [
-        ItemsContainerComponent, ItemRowContainerComponent, TabsComponent, TabComponent
+        ItemsContainerComponent, 
+        ItemRowContainerComponent,
+        ItemFormItemRowComponent,
+        ItemFormGrandRowComponent,
+        ItemFormCostRowComponent,
+        WbsRowComponent
       ],
       imports: [
         FormsModule,
         HttpClientModule,
-        MatIconModule
+        MatIconModule,
+        ScrollDispatchModule,
+        TwineCommonModule
+      ],
+      providers: [
+        { provide: TwinePersistConfigService, useValue: {costLibraryURI:"http://localhost:49792/costlibraries"}}
       ]
     });
   }));
