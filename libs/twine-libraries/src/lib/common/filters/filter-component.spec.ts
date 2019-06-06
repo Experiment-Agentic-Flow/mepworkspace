@@ -1,8 +1,9 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from "@angular/router/testing"
 import { MatIconModule } from "@angular/material"
+import { TestHelper } from "../../../test/TestHelper"
 
-import { FilterComponent } from "./filter-component"
+import { FilterComponent, FilterSource } from "./filter-component"
 import { FilterComboBoxComponent } from "./filter-combobox-component"
 import { PrimaryButtonComponent } from '../buttons/PrimaryButtonComponent';
 import { SecondaryButtonComponent } from '../buttons/SecondaryButtonComponent';
@@ -33,5 +34,19 @@ describe(FilterComponent.name, () => {
         expect(component).toBeDefined()
     });
 
-    // TODO: More
+    it("should have required UI", ()=>{
+      const data1 = new FilterSource();
+      data1.source = [];
+      data1.displayName = "Role";
+
+      component.source = [data1];
+      fixture.detectChanges();
+
+      let helper = new TestHelper(fixture.debugElement);
+      helper.mustHaveIds(["fcb0"]);
+
+      let elem = helper.getById("fcb0-text");
+      expect(elem).toBeDefined();
+      expect(elem.innerText).toBe(data1.displayName);
+    });
 });
