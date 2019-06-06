@@ -16,17 +16,16 @@ export class ItemVM {
     costs: { [costTypeCode: string] : CostVM; };
     wbses: { [wbsTypeCode: string] : WbsVM; };
     
-    // I think costCenters have to be represented as a dictionary of a dictionary,
-    // where each sub dictionary is in teh same form as the 'costs' field above
-    // An alternative would be to make the costs dictionary keys be optionally some sort
-    // of compound key, like "Labor/Central" (or "Central/Labor")
-    costCenterCosts: { [costCenterName: string] : { [costTypeCode: string] : CostVM; }; };
-
     get isNewRow() {
         return this.id == undefined || this.id == "";
     }
 
     pendingDelete = false;
+    // DVR: removed 'dto' below, you cannot rely on a dto being present, items 
+    // created in the UI would not have a dto (only items read
+    // in from the library service), so if you needed a dto you still 
+    // would need to write code to generate it when it was not there.
+    
     // Easy access for others (w/o back-and-forth constructions)
-    dto: ItemDto;
+    //dto: ItemDto;
 }
