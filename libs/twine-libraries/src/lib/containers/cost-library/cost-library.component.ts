@@ -91,6 +91,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   updateSearchResult(result: any) {
     console.log("updateSearchResult", result)
+    // TODO: How to store filtered items and sync it w/ lib's?
     //this.activeUsers = resultUsers;
   }
 
