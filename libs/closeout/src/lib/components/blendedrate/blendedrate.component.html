@@ -5,7 +5,6 @@
         <div class="row">
           <div class="col-3">
             <h4>Direct Labor</h4>
-            <!-- <small>Covers factors related to costs for different systems.</small> -->
           </div>
           <div class="col-9" (click)="activate()" [ngStyle]="fetchOpacity()">
             <div class="row">
@@ -13,34 +12,31 @@
                 <strong>
                   <h5>Blended Rate</h5>
                 </strong>
-                <!-- <small>Covers factors related to costs for different systems.</small> -->
               </div>
               <div class="col-2">
-                <h5>Cost</h5> <!-- ({{this.currencyCode}})-->
+                <h5>Cost</h5>  
                 <!-- https://community.devexpress.com/blogs/oliver/archive/2017/11/17/localization-formatting-and-mask-improvements-for-devextreme-html5-widgets-v17-2.aspx -->
-                <dx-number-box id="cost" [(value)]="laborModel.blended.cost" format= "$#,##0.00"
+                <dx-number-box id="cost" [(value)]="laborModel.blended.cost" format= "$#,##0.00" class="numberAlign"
                   (change)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)" type="fixedPoint"
                   precision="2" dataType="number">
                 </dx-number-box>
               </div>
               <div class="col-2">
-                <h5>Burden</h5> <!-- ({{this.percentSymbol}}) -->
-                <dx-number-box id="burden" [(value)]="laborModel.blended.burden" format="#0.000%" [value]="0.000"
+                <h5>Burden</h5>  
+                <dx-number-box id="burden" [(value)]="laborModel.blended.burden" format="#0.000%" [value]="0.000" class="numberAlign"
                   (change)="onDataChange($event)" type="fixedPoint" [step]="0" (onFocusIn)="onFocusInAction($event)"
                   dataType="number" precision="3">
                 </dx-number-box>
               </div>
               <div class="col-2">
-                <h5>Fringe </h5> <!-- ({{this.currencyCode}}) -->
-                <dx-number-box id="fringe" [(value)]="laborModel.blended.fringe" format="$#,##0.00"
+                <h5>Fringe </h5>  
+                <dx-number-box id="fringe" [(value)]="laborModel.blended.fringe" format="$#,##0.00" class="numberAlign"
                   (change)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)" dataType="number"
                   type="fixedPoint" precision="2">
                 </dx-number-box>
               </div>
             </div>
           </div>
-
-
         </div>
       </div>
     </div>
