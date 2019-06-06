@@ -12,19 +12,19 @@
         <div class="col-3">
           <div><h5>Tax</h5></div>
           <dx-number-box id="tax" [(value)]="subContractorGroup.tax" format="#0.##%" (change)="onDataChange($event)"
-            [step]="0" (onFocusIn)="onFocusInAction($event)">
+            [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
           </dx-number-box>
         </div>
         <div class="col-3">
           <div><h5>Overhead</h5></div>
           <dx-number-box id="overhead" [(value)]="subContractorGroup.overhead" format="#0.##%"
-            (change)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)"> 
+            (change)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign"> 
           </dx-number-box>
         </div>
         <div class="col-3">
           <div><h5>Markup</h5></div>
           <dx-number-box id="markup" [(value)]="subContractorGroup.markup" format="#0.##%" (change)="onDataChange($event)"
-            [step]="0" (onFocusIn)="onFocusInAction($event)">
+            [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
           </dx-number-box>
         </div>
         <div class="col-3">
