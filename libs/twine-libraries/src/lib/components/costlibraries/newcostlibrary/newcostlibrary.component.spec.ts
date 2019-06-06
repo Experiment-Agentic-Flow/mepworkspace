@@ -8,7 +8,7 @@ import { ErrorMessagesComponent } from '../../../common/errormessages/ErrorMessa
 import { MatIconModule } from '@angular/material';
 import { FormsModule } from "@angular/forms"
 
-xdescribe(NewCostLibraryComponent.name, () => {
+describe(NewCostLibraryComponent.name, () => {
   let component: NewCostLibraryComponent;
   let fixture: ComponentFixture<NewCostLibraryComponent>;
 

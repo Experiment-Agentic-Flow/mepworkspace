@@ -176,7 +176,7 @@ describe('Ungrouped Priced Items - Changing Discount Multiplier Tests', () => {
         expect(displayedNetPrice).toEqual(expectedNetPrice);
     })
 
-    it('FAILING !! - Test 3 - ensure that total price is correct after discount multiplier is changed', async () => {
+    it('Test 3 - ensure that total price is correct after discount multiplier is changed', async () => {
         const displayedTotalPrice = await pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.TotalPrice);
 
         const rolledUpQuantity = dataArray[2].quantity + dataArray[3].quantity;
