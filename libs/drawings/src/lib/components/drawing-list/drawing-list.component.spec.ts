@@ -100,6 +100,12 @@ describe('DrawingListComponent', () => {
     // Assert
     expect(fixture.debugElement.query(By.css("#preview-popup")).nativeElement).toBeTruthy();
     expect(subject.currentlyPreviewingDrawing.imagePath).toEqual('drawing-img-path');
+
+    // Act again
+    subject.onModalClick(new Event("click"));
+
+    // Assert
+    expect(subject.currentlyPreviewingDrawing).toBeNull();
   });
 
   it('should display a busy indicator while drawing image is loading', () => {
