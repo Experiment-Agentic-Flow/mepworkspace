@@ -6,7 +6,7 @@ import { CommonModule } from '@angular/common';
   selector: 'trimble-button',
   template: ''
 })
-class TrimbleButtonTestDoubleComponent {
+export class TrimbleButtonTestDoubleComponent {
   @Input() className = '';
   @Input() type = 'button';
   @Input() disabled = false;

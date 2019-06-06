@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, async } from '@angular/core/testing';
 import { CloseoutComponent } from './closeout.component';
 import { Store } from '@ngrx/store';
 import { CloseoutFacade, EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel } from '@hcworkspace/persist';
@@ -12,7 +12,7 @@ import { FinalmasterComponent } from '../../components/finalmaster/finalmaster.c
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Router } from '@angular/router';
 import { Directive, Input } from '@angular/core';
-
+import { of } from 'rxjs';
 @Directive({
   // tslint:disable-next-line:directive-selector
   selector: '[routerLink]'
@@ -24,9 +24,17 @@ describe('CloseoutComponent', () => {
 
   let component: CloseoutComponent;
   let fixture: ComponentFixture<CloseoutComponent>;
-  const store: Store<any> = <any>{
-    select: () => { }
-  };
+  // let closeoutFacadeStub: CloseoutFacade;
+  // closeoutFacadeStub = <any> {
+  //   finalPricing$: of(),
+  //   subGroup$: of(),
+  //   labor$: of(),
+  // }
+  const storeStub = {
+    select() {},
+    pipe() {},
+    dispatch() {}
+  }
   const router: Router = <any>{ navigate() { }, getCurrentNavigation() { } };
   const closeoutFacade: CloseoutFacade = <any>{
     loadAllLaborTotals() { },
@@ -44,9 +52,12 @@ describe('CloseoutComponent', () => {
     get generalExpenses() { return; },
     get subContractors() { return; },
     get laborfinalPricingTotals() { return; },
+    get loadedFinalPricing() { return; },
+    get finalPricing$() { return of(); },
+  
   }
 
-  beforeEach(() => {
+  beforeEach(async(() => {
     const activatedRoute: ActivatedRoute = <any>{};
 
     TestBed.configureTestingModule({
@@ -63,11 +74,11 @@ describe('CloseoutComponent', () => {
       providers: [
         { provide: ActivatedRoute, useFactory: () => activatedRoute },
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
-        { provide: Store, useFactory: () => store },
+        { provide: Store, useFactory: () => storeStub },
         { provide: Router, useFactory: () => router }]
     })
       .compileComponents();
-  });
+    }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CloseoutComponent);
@@ -320,8 +331,6 @@ describe('CloseoutComponent', () => {
     const spyshowLabor = spyOn(component, 'showLabor')
 
     component.showNextPanel();
-    
-     
     expect(spyshowLabor).toBeTruthy();
     
   });
@@ -334,8 +343,6 @@ describe('CloseoutComponent', () => {
     const spyshowLabor = spyOn(component, 'showLabor')
 
     component.showNextPanel();
-    
-     
     expect(spyshowLabor).toBeTruthy();
     
   });

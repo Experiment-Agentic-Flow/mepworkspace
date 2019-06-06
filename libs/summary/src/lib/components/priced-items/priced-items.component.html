@@ -44,15 +44,22 @@
 
     <dxo-grouping [contextMenuEnabled]="false" [autoExpandAll]="false" expandMode="buttonClick"></dxo-grouping>
 
-    <dxo-summary>
+    <dxo-summary [calculateCustomSummary]="sortForItemTypeGrouping">
+
       <dxi-group-item column="totalPrice" summaryType="sum" [customizeText]="formatPriceSummaryTotal"
         displayFormat="{0}" [showInGroupFooter]="false" [alignByColumn]="true">
       </dxi-group-item>
+
       <dxi-group-item column="totalLabor" summaryType="sum" displayFormat="{0}"
         [customizeText]="formatLaborSummaryTotal"
         [showInGroupFooter]="false" [alignByColumn]="true">
       </dxi-group-item>
+
+      <dxi-group-item summaryType="custom" name="itemTypeSummary"></dxi-group-item>
+      
     </dxo-summary>
+
+    <dxi-sort-by-group-summary-info summaryItem="itemTypeSummary" sortOrder="asc" groupColumn="itemType" ></dxi-sort-by-group-summary-info>
 
     <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
 
@@ -72,7 +79,8 @@
     </dxi-column>
 
     <dxi-column dataField="itemType" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
-      [width]="100" [allowEditing]="false" [showInColumnChooser]="false" [sortingMethod]="sortPricedItemsByItemType" [calculateSortValue]="getItemTypeSortValue" [sortIndex]="0" sortOrder="asc" [allowSorting]="true">
+      [width]="100" [allowEditing]="false" [showInColumnChooser]="false" [sortingMethod]="sortPricedItemsByItemType" [calculateSortValue]="getItemTypeSortValue" 
+      [sortIndex]="0" sortOrder="asc" [allowSorting]="true">
     </dxi-column>
 
     <dxi-column dataField="itemDescription" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
@@ -119,7 +127,7 @@
     </dxi-column>
 
     <dxi-column dataField="totalPrice" name="totalPrice" headerCellTemplate="totalPriceHeader" cellTemplate="precisionTwoCell" groupCellTemplate="groupedHeaderCell"
-      [width]="80" [allowEditing]="false" [allowGrouping]="false" [allowSearch]="false" alignment="right"  [showInColumnChooser]="false">
+      [width]="90" [allowEditing]="false" [allowGrouping]="false" [allowSearch]="false" alignment="right"  [showInColumnChooser]="false">
     </dxi-column>
 
     <dxi-column dataField="totalLabor" name="totalLabour" headerCellTemplate="totalLaborHeader" cellTemplate="precisionThreeCell" groupCellTemplate="groupedHeaderCell"

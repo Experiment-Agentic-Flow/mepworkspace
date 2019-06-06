@@ -82,7 +82,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
             this.item = this.itemRow.item;
 
         //this.systemCostTypes = this.library.systemCostTypes;
-        }
+    }
 
     get id() {
         return this.item ? `irc${this.item.id}` : "none";

@@ -122,6 +122,7 @@ describe('Grouped Priced Items - Total price summary and project total Tests whe
             dataArray.slice(3, 6));
 
         await loginIfUserIsNotAlreadyLoggedIn();
+        await browser.refresh();
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
