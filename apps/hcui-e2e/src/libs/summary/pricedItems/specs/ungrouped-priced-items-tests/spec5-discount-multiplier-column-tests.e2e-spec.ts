@@ -5,8 +5,9 @@ import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { SeedDataUtils } from "../../utils/seed-data.util";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
+import { browser } from "protractor";
 
-describe('Priced Items - Discount Multiplier Column Tests', () => {
+describe('Ungrouped Priced Items - Discount Multiplier Column Tests', () => {
     const estimateName = generateUniqueName('PricedItemsDiscountMultiplierColumnTests');
     const seeder = new SeedDataUtils();
     const fileName = 'E1.1 - Trimble WCO.pdf';
@@ -19,7 +20,7 @@ describe('Priced Items - Discount Multiplier Column Tests', () => {
             fittingEntryId: "22",
             systemName: 'Chilled Water (Return)',
             materialName: 'Wrot Copper',
-            manufacturerName: '',
+            manufacturerName: 'Nibco',
             itemType: 'Elbow',
             itemName: 'PC607 90 Elbow PxP',
             sizeId: '1',
@@ -34,7 +35,7 @@ describe('Priced Items - Discount Multiplier Column Tests', () => {
             fittingEntryId: "17",
             systemName: 'Potable Water, Cold',
             materialName: 'Copper',
-            manufacturerName: '',
+            manufacturerName: 'Viega',
             itemType: 'Elbow',
             itemName: 'CU 2916 90 Elbow PR',
             sizeId: '1/2',
@@ -49,7 +50,7 @@ describe('Priced Items - Discount Multiplier Column Tests', () => {
             fittingEntryId: "5",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
-            manufacturerName: '',
+            manufacturerName: 'Cambridge-Lee',
             itemType: 'Pipe',
             itemName: 'Type L Hard Copper Tube PE',
             sizeId: '1',
@@ -64,7 +65,7 @@ describe('Priced Items - Discount Multiplier Column Tests', () => {
             fittingEntryId: "5",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
-            manufacturerName: '',
+            manufacturerName: 'Cambridge-Lee',
             itemType: 'Pipe',
             itemName: 'Type L Hard Copper Tube PE',
             sizeId: '1',
@@ -86,6 +87,7 @@ describe('Priced Items - Discount Multiplier Column Tests', () => {
             dataArray);
 
         await loginIfUserIsNotAlreadyLoggedIn();
+        await browser.refresh();
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
@@ -96,53 +98,43 @@ describe('Priced Items - Discount Multiplier Column Tests', () => {
         deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that "Discount Multiplier" grid cell is editable', () => {
-        pricedItemsPage.isGridCellEditable(0, PricedItemsGridColumns.DiscountMultiplier).then((gridCellIsEditable) => {
-            expect(gridCellIsEditable).toBe(true);
-        })
+    it('Test 1 - ensure that new value can be entered for "Discount Multiplier"', async () => {
+        await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.DiscountMultiplier, '9.000');
+        const displayedDiscountMultiplier = await pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.DiscountMultiplier);
+        expect(displayedDiscountMultiplier).toEqual('9.000');
     })
 
-    it('Test 2 - ensure that new value can be entered for "Discount Multiplier"', () => {
-        pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.DiscountMultiplier, '9.000');
-        pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.DiscountMultiplier).then((discountMultiplier) => {
-            expect(discountMultiplier).toEqual('9.000');
-        })
-    })
-
-    it('Test 3 - ensure that an error message is displayed when "Discount Multiplier" is set to -1', () => {
-        pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.DiscountMultiplier, '-1.000');
-        pricedItemsPage.isInvalidValueErrorMessageDisplayed().then((invalidValueErrorMessage) => {
+    it('Test 2 - ensure that an error message is displayed when "Discount Multiplier" is set to -1', async () => {
+        await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.DiscountMultiplier, '-1.000');
+        await pricedItemsPage.isInvalidValueErrorMessageDisplayed().then((invalidValueErrorMessage) => {
             expect(invalidValueErrorMessage).toBe(true);
         })
     })
 
-    it('Test 4 - ensure that correct error message is displayed when "Discount Multiplier" is set to -1', () => {
-        pricedItemsPage.getErrorMessageText().then((errorMessageText) => {
-            expect(errorMessageText).toEqual('Discount multiplier must be a number greater than or equal to 0');
-        })
+    it('Test 3 - ensure that correct error message is displayed when "Discount Multiplier" is set to -1', async () => {
+        const errorMessageText = await pricedItemsPage.getErrorMessageText();
+        expect(errorMessageText).toEqual('Discount multiplier must be a number greater than or equal to 0');
     })
 
-    it('Test 5 - ensure that "Discount Multiplier" edit can be cancelled when set to -1', () => {
+    it('Test 4 - ensure that "Discount Multiplier" edit can be cancelled when set to -1', async () => {
         pricedItemsPage.clickCancelChangesIcon();
-        pricedItemsPage.getRequiredCellValue(2, PricedItemsGridColumns.DiscountMultiplier).then((discountMultiplier) => {
-            expect(discountMultiplier).toEqual('1.000');
-        })
+        const displayedDiscountMultiplier = await pricedItemsPage.getRequiredCellValue(2, PricedItemsGridColumns.DiscountMultiplier);
+        expect(displayedDiscountMultiplier).toEqual('1.000');
     })
 
-    it('Test 6 - ensure that "Discount Multiplier" is blank when list price is 0', () => {
-        pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.DiscountMultiplier).then((discountMultiplier) => {
-            expect(discountMultiplier).toEqual('');
-        })
+    it('Test 5 - ensure that "Discount Multiplier" is blank when list price is 0', async () => {
+        const displayedDiscountMultiplier = await pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.DiscountMultiplier);
+        expect(displayedDiscountMultiplier).toEqual('');
     })
 
-    it('Test 7 - ensure that "Discount Multiplier" grid cell is not editable when list price is 0', () => {
+    it('Test 6 - ensure that "Discount Multiplier" grid cell is not editable when list price is 0', async () => {
         pricedItemsPage.isGridCellEditable(1, PricedItemsGridColumns.DiscountMultiplier).then((gridCellIsEditable) => {
             expect(gridCellIsEditable).toBe(false);
         })
     })
 
-    it('FAILING !! - Test 8 - ensure that discount multiplier grid cell is highlighted when discount multiplier is changed', () => {
-        pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.DiscountMultiplier, '9.99');
-        expect(pricedItemsPage.isCorrectTextColorDisplayedForCellValue(0, PricedItemsGridColumns.NetPrice)).toBeTruthy();
+    it('Test 7 - ensure that discount multiplier grid cell is highlighted when discount multiplier is changed', async () => {
+        await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.DiscountMultiplier, '9.99');
+        expect(pricedItemsPage.isCorrectTextColorDisplayedForCellValue(0, PricedItemsGridColumns.DiscountMultiplier)).toBeTruthy();
     })
 });

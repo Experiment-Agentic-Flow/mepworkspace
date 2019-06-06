@@ -21,7 +21,7 @@ export class DrawingListComponent implements OnInit {
   private isConvertingSource: ReplaySubject<DrawingListModel[]> = new ReplaySubject(1);
   private currentlyEditingDrawing: DrawingListModel;
   private originalDrawingName: string;
-  private drawingModels: DrawingListModel[] = [];
+  drawingModels: DrawingListModel[] = [];
 
   drawingsDataSource: DataSource;
   currentlyPreviewingDrawing: DrawingListModel;

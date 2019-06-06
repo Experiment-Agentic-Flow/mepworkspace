@@ -2,7 +2,8 @@ const dateFormat = require('dateformat');
 
 export function getCurrentDate(): any {
     const nowDateTime = new Date();
-    const currentDate = dateFormat(nowDateTime, "yyyy/mm/dd"); 
+    const currentDate = dateFormat(nowDateTime, "MMM DD YYYY"); 
+    console.log(currentDate)
     return currentDate;
 }
 

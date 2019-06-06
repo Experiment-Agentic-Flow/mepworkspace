@@ -142,11 +142,6 @@ export class LaborComponent implements OnInit, OnDestroy {
     return n;
   }
 
-  onSaveBreak(e) {
-    //this.saveBreak.emit(e);
-  }
-
- 
   ngOnDestroy() {
     this.alive = false;
   }

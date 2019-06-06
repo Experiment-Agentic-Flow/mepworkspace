@@ -41,7 +41,18 @@ export class CrudService
   }
 
   delete(id: string): Observable<boolean> {
-    return this.deleteRequest<boolean>(id);
+    return this.deleteRequest<boolean>(id);  // = Observable<any>
+  }
+
+  // For soft-deleted only (library and item)
+  restore(id: string) {
+    let requestTarget = this.getApiUri(`${id}/restore`);
+    return this.client.get(requestTarget);  // = Observable<any>
+  }
+
+  // For item only
+  duplicate<T>(id: string): Observable<T> {
+    return this.getRequest<T>(`${id}/duplicate`);
   }
 
   // CRUD impl. (asynchrounous)
@@ -98,9 +109,13 @@ export class JsonPatch{
   // TODO: More ops when needed
 
   private checkPath(path: string): string {
+    // allow dotted paths, convert to dots to slash 
+    path = path.replace(/\./g, "/");
+    
     if (!path.startsWith("/")){
       path = "/" + path;
     }
+    
     return path;
   }
 }

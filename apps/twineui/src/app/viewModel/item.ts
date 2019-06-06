@@ -1,5 +1,6 @@
 import { CostVM } from "./cost";
 import { WbsVM } from "./wbs";
+import { ItemDto } from 'apps/twineui/src/app/dto/item';
 
 export class ItemVM {
     id: string;
@@ -20,4 +21,12 @@ export class ItemVM {
     // An alternative would be to make the costs dictionary keys be optionally some sort
     // of compound key, like "Labor/Central" (or "Central/Labor")
     costCenterCosts: { [costCenterName: string] : { [costTypeCode: string] : CostVM; }; };
+
+    get isNewRow() {
+        return this.id == undefined || this.id == "";
+    }
+
+    pendingDelete = false;
+    // Easy access for others (w/o back-and-forth constructions)
+    dto: ItemDto;
 }

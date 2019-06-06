@@ -45,11 +45,35 @@ const license = createSelector(
   (state: LicenseState) => state.single
 );
 
+const licenseCheckedOut = createSelector(
+  getLicenseState,
+  (state: LicenseState) => state.license != null ? true : false 
+);
+
+const customerClaimAcquired = createSelector(
+  getLicenseState,
+  (state: LicenseState) => state.customerClaimAcquired
+);
+
+const licenseValid = createSelector(
+  getLicenseState,
+  (state: LicenseState) => state.licenseValid
+);
+
+const validationComplete = createSelector(
+  getLicenseState,
+  (state: LicenseState) => state.validationComplete
+);
+
 export const licenseQuery = {
   getLoaded,
   getError,
   getAllLicense,
   getSelectedLicense,
   licenseSelected,
-  license
+  license,
+  licenseCheckedOut,
+  customerClaimAcquired,
+  licenseValid,
+  validationComplete
 };
