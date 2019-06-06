@@ -145,7 +145,7 @@ describe('Ungrouped Priced Items - Project total when Discount multiplier change
         expect(displayedProjectTotal).toEqual(expectedProjectTotal);
     })
 
-    it('FAILING !! - Test 2 - ensure that correct project total is displayed when discount multiplier is changed when items are ungrouped', () => {
+    it('Test 2 - ensure that correct project total is displayed when discount multiplier is changed when items are ungrouped', () => {
         expect(pricedItemsPage.getProjectTotal()).toEqual('$'+expectedProjectTotal);
     })
 })
