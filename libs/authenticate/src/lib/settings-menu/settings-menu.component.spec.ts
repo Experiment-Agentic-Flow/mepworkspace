@@ -71,14 +71,16 @@ describe('HeaderComponent', () => {
     component.logout();
   })
 
-  xit('should invert popupvisible', () => {
-    this.popupVisible = true;
-    fixture.detectChanges();
+  it('should invert popupvisible', () => {
     component.closePopover();
+    
+    fixture.detectChanges();
     expect(component.popupVisible).toBeFalsy();
 
     component.openPopover();
 
+    
+    fixture.detectChanges();
     expect(component.popupVisible).toBeTruthy();
   })
 });

@@ -1,5 +1,5 @@
 import { Component, ElementRef, HostListener } from '@angular/core';
-import { confirm } from 'devextreme/ui/dialog';
+import { custom } from 'devextreme/ui/dialog';
 import { AuthFacade, CustomerFacade } from '@hcworkspace/persist';
 
 @Component({
@@ -21,7 +21,25 @@ export class SettingsMenuComponent {
   }
 
   logout() {
-    confirm('Are you sure you want to log out? ', 'Log Out').then((result) => {
+    const shouldLogOut = custom({
+      title: "Log Out",
+      message: "Are you sure you want to log out?",
+      buttons: [{
+        text: "Cancel",
+        onClick: (e) => {
+          return false;
+        }
+      }, {
+        text: "Log out",
+        elementAttr: { class: 'modal-delete-button' },
+        onClick: (e) => {
+          return true;
+        }
+      } ],
+      showTitle: true
+    }).show();
+
+    shouldLogOut.then((result) => {
       if(result) {
         this.authFacade.logout();
       }
