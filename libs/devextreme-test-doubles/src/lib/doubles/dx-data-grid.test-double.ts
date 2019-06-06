@@ -20,6 +20,7 @@ export class DxDataGridTestDoubleComponent {
     addRow: () => { },
     filter: () => { },
     clearFilter: () => { },
+    clearGrouping: () => { },
     getDataSource: () => { }
   }
 }
