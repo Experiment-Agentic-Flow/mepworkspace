@@ -88,8 +88,6 @@ export class FilterComponent {
                 });
             }
         });
-        // TODO: Remove
-        console.log("data", data)
         this.filterResult.emit(data);
     }   
 }
