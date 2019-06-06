@@ -53,20 +53,22 @@
 
         <div *ngIf="systemSelected" class="system-add-controls">
             <div>
-                <button id="btnAddMaterialNew" (click)="addPicklist(); false">
-                    + Add material
+                <button type="button" id="btnAddMaterialNew" (click)="addPicklist(); false">
+                    + Add picklist
                 </button>
                 <div class="system-add-buttons">
-                    <button id="btnRemoveSystemNew" (click)="removeSystemNew()" [disabled]="systemUsed">
+                    <button type="button" id="btnRemoveSystemNew" (click)="removeSystemNew()">
                         <i class="ticons ticons-trash_outline"></i> Remove this system
                     </button>
                     
-                    <button id="btnCancelSystem" class="t-button secondary-color" (click)="onCancel()">Cancel</button>
+                    <button type="button" id="btnCancelSystem" class="t-button secondary-color" (click)="onCancel()">Cancel</button>
                     
-                    <button type="submit" id="btnSaveSystem" class="t-button">Save</button>
+                    <dx-button type="default" id="btnSaveSystem" class="t-button" text="Save" [useSubmitBehavior]="true"></dx-button>
                 </div>
             </div>
         </div>
+
+        <dx-validation-summary id="summary"></dx-validation-summary>
     </div>
-    <dx-validation-summary id="summary"></dx-validation-summary>
+    
 </form>

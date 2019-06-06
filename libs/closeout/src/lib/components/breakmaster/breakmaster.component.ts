@@ -50,12 +50,10 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
   }
 
   onSystemBreakdownsChanged(e) {
-    //const foo = 'foo';
     this.closeoutFacade.updateSystemBreakdowns(e);
   }
 
   onDrawingBreakdownsChanged(e) {
-    //const foo = 'foo';
     this.closeoutFacade.updateDrawingBreakdowns(e)
   }
 
