@@ -389,7 +389,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         newSelection.push(vm);
     });
 
-    console.log(`TODO: Use ${newSelection.length} cost centers in item rows`)
+    this.itemsContainerComponent.filterCostCenters(newSelection);
   }
   
   maxCostCenterNameLength = CostCenterDto.constraints.name.maxLength;
