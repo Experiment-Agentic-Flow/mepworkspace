@@ -1,4 +1,5 @@
 import { Component, Input, Output, EventEmitter, HostListener, AfterViewInit } from "@angular/core";
+import { FilterSource } from "./filter-component";
 
 class FilterItem {
     value: string;
@@ -16,8 +17,7 @@ class FilterItem {
 export class FilterComboBoxComponent implements AfterViewInit{
 
     @Input() id: any;
-    @Input() source: any;
-    @Input() displayColumnName: string;    
+    @Input() filterSource: FilterSource;
     @Input() selectedOptionsToFilter: any[] = new Array();    
     @Input() recordSource: any[];
     @Output() searchFilter = new EventEmitter();
@@ -30,11 +30,10 @@ export class FilterComboBoxComponent implements AfterViewInit{
     hideFilterChange = new EventEmitter();
 
     ngOnInit() {
-
-        this.source.forEach(item => {
+        this.filterSource.source.forEach(item => {
             const filter = new FilterItem();
             filter.value = item.id;
-            filter.text = item.name;
+            filter.text = item[this.filterSource.textName];
             this.dispalySource.push(filter);
         });
 
@@ -53,7 +52,7 @@ export class FilterComboBoxComponent implements AfterViewInit{
         this.ccbClicked = true;
 
         if (filter.checked) {
-            this.selectedOptionsToFilter.push({ filterItem: filter, columnName: this.displayColumnName });
+            this.selectedOptionsToFilter.push({ filterItem: filter, columnName: this.filterSource.displayName });
         }
         else {
             for (var i = 0; i <= this.selectedOptionsToFilter.length - 1; i++) {
@@ -66,7 +65,7 @@ export class FilterComboBoxComponent implements AfterViewInit{
     }
 
     searchfunction(x: any, filter: FilterItem) {
-        return x.filterItem.value.toString().trim() == filter.value.toString().trim() && x.columnName === this.displayColumnName;
+        return x.filterItem.value.toString().trim() == filter.value.toString().trim() && x.columnName === this.filterSource.displayName;
     }
 
     onExpandCollapseClick() {
@@ -79,7 +78,7 @@ export class FilterComboBoxComponent implements AfterViewInit{
     }
 
     clearFilterOption() {
-        this.clearFilter.emit(this.displayColumnName);
+        this.clearFilter.emit(this.filterSource.displayName);
     }
 
     // This handler is needed since custom-checkbox uses span in place of checkbox, and Bootstrap 4 treats clicking on the span as clicking outside the checkbox, hence closing the dropdown

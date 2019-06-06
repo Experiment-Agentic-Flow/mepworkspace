@@ -4,6 +4,8 @@ export class FilterSource {
     source: any[];
     columnName: string;
     displayName: string;
+    // Property name of text display
+    textName = "name";
 }
 
 @Component({

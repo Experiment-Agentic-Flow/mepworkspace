@@ -30,6 +30,8 @@
 .dropdown-menu-div {
     height: 40px;
     width: 254px;
+    align-items: center;
+    display: flex;
 }
 
 .text-overflow {

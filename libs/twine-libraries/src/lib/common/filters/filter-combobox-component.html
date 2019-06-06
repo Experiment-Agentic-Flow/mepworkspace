@@ -1,7 +1,7 @@
 <div style="align-items: center; display: flex; margin-right:15px;">
     <div class="dropdown button">
         <button id="{{id}}" class="btn btn-primary dropdown-toggle filter-size" type="button" data-toggle="dropdown" data-placement="top" aria-expanded="false" (click)="openDropDown($event)">
-            <span>{{displayColumnName}}</span>
+            <span>{{filterSource.displayName}}</span>
             <div *ngIf="filterCount>0" class="rectangle"> <span class="userCountNumber">{{filterCount}}</span></div>
             <span style="margin-left: 17px;" class="caret"></span>
         </button>
@@ -11,7 +11,8 @@
         <div [ngStyle]="{'display' :hideFilter === true? 'block' : 'none'}" class="dropdown-menu dropdown-menu-right dropdown-size" (click)="onClickEvent($event)" >
             <div style="margin:16px 16px 0px 16px;">
                 <div class="expandCollapse" style="cursor: pointer" (click)="onExpandCollapseClick()">
-                    <mat-icon [svgIcon]="showFilterOptions ? 'role:expand' : 'role:collapse'" inline="true" class="expandCollapseIcon"></mat-icon>
+                    <!-- TODO: Use font sheet? -->
+                    <mat-icon [svgIcon]="showFilterOptions ? 'common:collapse' : 'common:expand'" inline="true" class="expandCollapseIcon"></mat-icon>
                     <span style="font-size: 14px; font-family: Open Sans; line-height: 15px; font-weight: 600; padding-left:10px;"
                           i18n="@@FilterComboBoxComponent_FilterByValues">Filter by values...</span>
                 </div>
@@ -26,9 +27,10 @@
                            i18n="@@FilterComboBoxComponent_Clear">Clear</a>
                     </div>
                     <!--Search textbox-->
-                    <div class="flexColumnContainer text-input-div" style="border: 1px solid rgba(0,0,0,.2); height: 27px; width: 100%; margin-bottom:1px; margin-left: 1px;">
-                        <div class="flexColumnStatic" style="width: 90%; height: 24px;"><input style="border:none; outline: none;" /></div>
-                        <div class="flexColumnFill" style="width: 5%;">
+                    <div class="d-flex flex-row" style="border: 1px solid rgba(0,0,0,.2); height: 27px; width: 100%; margin-bottom:1px; margin-left: 1px;">
+                        <div class="flex-fill" style="height: 24px;"><input style="border:none; outline: none;" /></div>
+                        <div>
+                            <!-- TODO: Use font sheet? -->
                             <mat-icon class="searchicon" svgIcon="wizard:searchmember"></mat-icon>
                         </div>
                     </div>
@@ -39,7 +41,7 @@
                             <li *ngFor="let filter of dispalySource">
                                 <!-- TODO: Hover style -->
                                 <div class="dropdown-menu-div text-overflow">
-                                    <div style="padding-left: 15px;">
+                                    <div>
                                         <custom-checkbox [checked]="filter.checked" [value]="filter.value" (onCheckbox)="filterChecked(filter)"></custom-checkbox>
                                     </div>
                                     <span class="dropdown-menu-item text-overflow">{{filter.text}}</span>
@@ -50,12 +52,12 @@
                 </div>
             </div>
             <div><hr style=" margin: 8px 0px 0px 0px !important; border-top: 1px solid #ebebeb;"></div>
-            <div class="flexColumnContainer" style="margin: 16px;">
-                <div id="ok-button" class="flexColumnStatic" style="padding-left: 8px; padding-right: 8px;">
+            <div class="d-flex flex-row" style="margin: 16px;">
+                <div id="ok-button" style="padding-left: 8px; padding-right: 8px;">
                     <primary-button text="OK" i18n-text="@@Generic_Ok" (onButton)="filterData()" isButtonMedium="true" [style.width]="6" [style.height]="2"></primary-button>
                 </div>
-
-                <div id="cancel-button" class="flexColumnFill">
+                <div class="flex-fill"></div>
+                <div id="cancel-button">
                     <secondary-button [isButtonMedium]="true" text="Cancel" i18n-text="@@Generic_Cancel" (onButton)="cancelFilter()"></secondary-button>
                 </div>
             </div>

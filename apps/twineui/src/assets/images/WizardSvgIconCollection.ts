@@ -48,10 +48,10 @@ export class WizardSvgIconCollection {
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-steps-3of3-complete.svg")));
         registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
             "removemember",
-            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-remove-member.svg")));
+            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-remove-member.svg")));*/
         registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
             "searchmember",
-            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-search-member.svg")));*/
+            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-search-member.svg")));
         registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
             "chevrondown",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-chevron-down.svg")));
