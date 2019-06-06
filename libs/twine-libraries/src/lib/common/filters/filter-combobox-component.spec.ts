@@ -6,6 +6,7 @@ import { FilterComboBoxComponent } from "./filter-combobox-component"
 import { PrimaryButtonComponent } from '../buttons/PrimaryButtonComponent';
 import { SecondaryButtonComponent } from '../buttons/SecondaryButtonComponent';
 import { CustomCheckBoxComponent } from '../checkbox/CustomCheckBoxComponent';
+import { FilterSource } from './filter-component';
 
 describe(FilterComboBoxComponent.name, () => {
     let component: FilterComboBoxComponent;
@@ -26,7 +27,8 @@ describe(FilterComboBoxComponent.name, () => {
         fixture = TestBed.createComponent(FilterComboBoxComponent);
         component = fixture.componentInstance;
         component.id = "fcb";
-        component.source = [];
+        component.filterSource = new FilterSource();
+        component.filterSource.source = [];
         fixture.detectChanges();
       });
 
