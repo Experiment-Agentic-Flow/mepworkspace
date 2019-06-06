@@ -16,7 +16,6 @@ import { SnackbarEntryMessageType, SnackbarEntryActionType } from "../../../comm
 import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
 import { RowHelper } from '../../../utils/row-helper/row-helper';
 import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
-import { ItemDto } from 'apps/twineui/src/app/dto/item';
 
 @Component({
     selector: "items-container",
@@ -296,7 +295,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
             const cloneItem = new Item();
             Object.assign(cloneItem, itemRow.item);
-            cloneItem.id = undefined;//cloneDto.id;
+            cloneItem.id = Guid.create().toString();
             cloneItem.code = undefined;
 
             cloneItem.costs = {};

@@ -172,8 +172,8 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
             }
 
             if (oldValue != newValue) {
-                // if we have no id for the item and we enter the key field, we create the record
-                if (fieldName === this.itemKeyFieldName && ! this.item.id) {
+                // if we have an undefined key for the item and we enter the key field, we create the record
+                if (fieldName === this.itemKeyFieldName && this.item[this.itemKeyFieldName] === undefined) {
                     this.addItem(newValue, this.itemKeyFieldName);
                 } else {
                     this.updateItem(fieldName, newValue);
