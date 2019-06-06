@@ -113,7 +113,7 @@ export class DrawingListComponent implements OnInit {
       if (dialogResult) {
         this.drawingsFacade.deleteDrawing(drawing.id);
       }
-    })
+    });
   }
 
   isEditing(drawing: DrawingListModel) {
