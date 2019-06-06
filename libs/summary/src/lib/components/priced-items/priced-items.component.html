@@ -127,7 +127,7 @@
     </dxi-column>
 
     <dxi-column dataField="totalPrice" name="totalPrice" headerCellTemplate="totalPriceHeader" cellTemplate="precisionTwoCell" groupCellTemplate="groupedHeaderCell"
-      [width]="80" [allowEditing]="false" [allowGrouping]="false" [allowSearch]="false" alignment="right"  [showInColumnChooser]="false">
+      [width]="90" [allowEditing]="false" [allowGrouping]="false" [allowSearch]="false" alignment="right"  [showInColumnChooser]="false">
     </dxi-column>
 
     <dxi-column dataField="totalLabor" name="totalLabour" headerCellTemplate="totalLaborHeader" cellTemplate="precisionThreeCell" groupCellTemplate="groupedHeaderCell"
@@ -216,11 +216,15 @@
             <div *dxTemplate="let item of 'listItem'">
               <div [attr.data-test]="'group-item:' + item.dataField">{{item.name}}</div>
             </div>
-
           </dx-list>
-    </dx-drop-down-box>
-  </div>
+      </dx-drop-down-box>
+    </div>
 
+    <div *dxTemplate="let data of 'exportButton'">
+      <button type="button" class="btn btn-special" (click)="exportToExcel()" id="priced-items-grid-export-button">
+        {{(selectedPricedItems$ | async).length > 0 ? 'Export selected items' : 'Export all items'}}
+      </button>
+    </div>
   </dx-data-grid>
 
 </div>

@@ -13,6 +13,7 @@ import { BsComboBoxComponent } from './BsComboBoxComponent';
 import { BsDropdownComponent } from './BsDropdownComponent';
 import { CheckBoxComboBoxComponent } from './combobox/CheckBoxComboBoxComponent';
 import { ComboBoxComponent } from './combobox/ComboBoxComponent';
+import { BaseComboComponent } from './combobox/BaseComboComponent';
 import { ComboTitleComponent } from './combotitle/combo-title.component';
 import { CustomCheckBoxComponent } from './checkbox/CustomCheckBoxComponent';
 import { DataEntryComponent } from './DataEntryComponent';
@@ -31,6 +32,7 @@ import { TestFormComponent } from './reactive/TestFormComponent'
 import { TextInput1Component } from './reactive/TextInput1Component'
 import { TextInputComponent } from './textinput/TextInputComponent';
 import { TextInputErrorComponent } from './textinput/TextInputErrorComponent';
+import { SnackbarComponent } from "./snackbar/SnackbarComponent"
 
 @NgModule({
   imports: [
@@ -48,6 +50,7 @@ import { TextInputErrorComponent } from './textinput/TextInputErrorComponent';
     BsComboBoxComponent,
     BsDropdownComponent,
     CheckBoxComboBoxComponent,
+    BaseComboComponent,
     ComboBoxComponent,
     ComboTitleComponent,
     CustomCheckBoxComponent,
@@ -62,6 +65,7 @@ import { TextInputErrorComponent } from './textinput/TextInputErrorComponent';
     SecondaryButtonComponent,
     SectionHeaderComponent,
     SidePanelComponent,
+    SnackbarComponent,
     TabComponent,
     TabsComponent,
     TestFormComponent,
@@ -77,6 +81,7 @@ import { TextInputErrorComponent } from './textinput/TextInputErrorComponent';
     BsComboBoxComponent,
     BsDropdownComponent,
     CheckBoxComboBoxComponent,
+    BaseComboComponent,
     ComboBoxComponent,
     ComboTitleComponent,
     CustomCheckBoxComponent,
@@ -91,6 +96,7 @@ import { TextInputErrorComponent } from './textinput/TextInputErrorComponent';
     SecondaryButtonComponent,
     SectionHeaderComponent,
     SidePanelComponent,
+    SnackbarComponent,
     TabComponent,
     TabsComponent,
     TestFormComponent,

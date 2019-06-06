@@ -13,7 +13,6 @@ import { BaseComboComponent } from "./BaseComboComponent"
 import { FilterComboBoxComponent } from "./FilterComboBoxComponent"
 import { FilterComponent } from "./FilterComponent"
 import { PlusMinusTextInputComponent } from "./PlusMinusTextInputComponent"
-import { SnackbarComponent } from "../../common/snackbar/SnackbarComponent"
 import { TwineLocComponent } from "./TwineLocComponent"
 import { UserAvatarComponent } from "./UserAvatarComponent"
 import { WaitingTextComponent } from "./WaitingTextComponent";
@@ -41,7 +40,6 @@ import { ClickOnKeysDirective } from "../../common/directives/ClickOnKeysDirecti
         FilterComboBoxComponent,
         FilterComponent,
         PlusMinusTextInputComponent,
-        SnackbarComponent,
         SortingColumnHeaderComponent,
         TwineLocComponent,
         UserAvatarComponent,
@@ -56,7 +54,6 @@ import { ClickOnKeysDirective } from "../../common/directives/ClickOnKeysDirecti
         FilterComboBoxComponent,
         FilterComponent,
         PlusMinusTextInputComponent,
-        SnackbarComponent,
         SortingColumnHeaderComponent,
         TwineLocComponent,
         UserAvatarComponent,

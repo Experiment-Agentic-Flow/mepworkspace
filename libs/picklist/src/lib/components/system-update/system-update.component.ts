@@ -82,7 +82,7 @@ export class SystemUpdateComponent implements OnInit {
     this.trackPicklistSelects = new Array<PickListSetupViewModel>();
   }
 
-  addPicklist() {
+  addPicklist(event) {
     //dev note...the values would be gathered through a form in a popup
     this.systemForEstimate.pickLists.push({
       id: null,
@@ -96,6 +96,7 @@ export class SystemUpdateComponent implements OnInit {
       modifiedDate: null,
       jobItem: false
     });
+    return false;
   }
 
 

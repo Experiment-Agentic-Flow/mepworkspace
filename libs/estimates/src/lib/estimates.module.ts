@@ -23,11 +23,12 @@ import { UiCommonModule } from '@hcworkspace/ui-common';
 
 import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { UserResolverService } from './services/user-resolver.service';
-import { MepcustomerGuard, MepCustomerClaimGuard, MepLicenseGuard } from '@hcworkspace/license';
+import { MepcustomerGuard, MepEmsLicenseGuard } from '@hcworkspace/license';
 import { DupestimateComponent } from './components/dupestimate/dupestimate.component';
 
+
 export const estimatesRoutes: Route[] = [
-  { path: '', component: EstimatesComponent, canActivate: [AuthguardService, MepcustomerGuard, MepCustomerClaimGuard, MepLicenseGuard],
+  { path: '', component: EstimatesComponent, canActivate: [AuthguardService, MepcustomerGuard, MepEmsLicenseGuard], 
     resolve: {
       EstimatesResolverService,
       user: UserResolverService

@@ -14,6 +14,8 @@ import { LocalizationManager } from '../../../common/localization/LocalizationMa
 import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { RowHelper, RowHelperColors } from '../../../utils/row-helper/row-helper';
 import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
+import { Subject } from "rxjs";
+import { FieldUtils } from '../../../utils/fieldutils/fieldutils'
 
 @Component({
     selector: "item-row-container",
@@ -37,7 +39,13 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
     @Output() fieldChanged = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object}>();
     @Output() itemAdded = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem}>();
     @Output() itemDeleted = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem}>();
+    @Output() itemDuplicated = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem}>();
+    
+    collapseChildWbsLists: Subject<any> = new Subject();
 
+    collapseWbsLists(dummy: any) {
+        this.collapseChildWbsLists.next(1);
+    }
     
     menuItems: DropdownItem[] = [];
     private _itemRow: ItemRow;
@@ -52,6 +60,20 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
         //console.log("ItemRowContainerComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
         //if (Object.keys(changes).any(key => key == this.nameof<ItemRowContainerComponent>("itemRow")))
             this.initFromInputs();
+        
+        if (changes["itemRow"] && changes["itemRow"].currentValue){
+            this.menuItems.clear();
+
+            let menuItem = new DropdownItem(LocalizationManager.getElementText('Generic_Duplicate'));
+            menuItem.key = MoreKeys.Duplicate;
+            menuItem.disabled = this.itemRow.item.isNewRow;
+            this.menuItems.push(menuItem);
+
+            menuItem = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
+            menuItem.key = MoreKeys.Delete;
+            menuItem.disabled = this.itemRow.item.pendingDelete;
+            this.menuItems.push(menuItem);
+        }
     }
  
     initFromInputs() {
@@ -80,14 +102,6 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
     //isSelected = false;
 
     ngOnInit(){
-        // TODO: Hide/disable item w/ pending action
-        let menuItem = new DropdownItem(LocalizationManager.getElementText('Duplicate'));
-        menuItem.key = MoreKeys.Duplicate;
-        this.menuItems.push(menuItem);
-        
-        menuItem = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
-        menuItem.key = MoreKeys.Delete;
-        this.menuItems.push(menuItem);
     }
 
     ngOnDestroy() {
@@ -198,7 +212,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
                 const itemReturned = data;
                 fieldNamesOfChanges.forEach(fieldName => {
                     const before = item[fieldName];
-                    const after = itemReturned[fieldName]
+                    const after = changes[fieldName];
 
                     console.log("changed " + fieldName + " from \"" + before + "\" to \"" + after + "\"");
                     
@@ -216,11 +230,14 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
     }
 
     moreClicked(key: string) {
-        console.log(`moreClicked: ${key}, ${this.id}`);
-
-        // something like this
-        if (key == "delete")
+        if (key == MoreKeys.Duplicate){
+            // Don't disable menu since duplicate is similar to add and not destructive
+            this.itemDuplicated.emit({itemRow: this.itemRow, item: this.item});
+        } else if (key == MoreKeys.Delete){
+            this.item.pendingDelete = true;
+            this.menuItems[0].disabled = this.menuItems[1].disabled = true;
             this.itemDeleted.emit({itemRow: this.itemRow, item: this.item});
+        }
     }
 
     focusChanged(itemRow: ItemRow, focused: boolean) {
@@ -231,6 +248,9 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
     // For now, we are passing it up
 
     costItemFieldChanged(itemRow: ItemRow, costItem: CostItem, values: object) {
+        itemRow.costItemUpdated(costItem);
+
+
         this.fieldChanged.emit({itemRow: itemRow, item: costItem, values: values});
     }
 
@@ -238,47 +258,54 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
         this.fieldChanged.emit({itemRow: itemRow, item: grandCostItem, values: values});
     }
 
+    // looks like we will be gwtting rid of this and use the service at the source of the change instaed
     costItemAdded(itemRow: ItemRow, costType: CostType) {
-        const costItem = new CostItem();
-        costItem.costType = costType;
-        itemRow.item.costs[costType.code] = costItem;
+        // const costItem = new CostItem();
+        // costItem.costType = costType;
+        // itemRow.item.costs[costType.code] = costItem;
         
-        this.applyCostItemsChange(itemRow);
+        // this.applyCostItemsChange(itemRow);
 
-        this.itemAdded.emit({itemRow: itemRow, item: costItem});
+        // this.itemAdded.emit({itemRow: itemRow, item: costItem});
     }
     
+    // looks like we will be gwtting rid of this and use the service at the source of the change instaed
     costItemRemoved(itemRow: ItemRow, costType: CostType) {
-        const costItemToRemove = itemRow.item.costs[costType.code];
-        delete(itemRow.item.costs[costType.code]);
+        // const costItemToRemove = itemRow.item.costs[costType.code];
+        // delete(itemRow.item.costs[costType.code]);
 
-         // TODO save the change to persist
-         alert(`pretend we saved-to-persist the removal of the CostType '${costType.name}' of the item '${itemRow.item.description}'`); 
-         this.applyCostItemsChange(itemRow);
+        //  // TODO save the change to persist
+        //  alert(`pretend we saved-to-persist the removal of the CostType '${costType.name}' of the item '${itemRow.item.description}'`); 
+        //  this.applyCostItemsChange(itemRow);
 
-         this.itemDeleted.emit({itemRow: itemRow, item: costItemToRemove});
+        //  this.itemDeleted.emit({itemRow: itemRow, item: costItemToRemove});
     }
 
     private applyCostItemsChange(itemRow: ItemRow) {
-        const costCenters = itemRow.collections.costCenters;
-        //const costItems = [];
-        //Object.keys(itemRow.item.costs).forEach(key => {
-        //    costItems.push(itemRow.item.costs[key]);
-        //});
+        // const costCenters = itemRow.collections.costCenters;
+        // //const costItems = [];
+        // //Object.keys(itemRow.item.costs).forEach(key => {
+        // //    costItems.push(itemRow.item.costs[key]);
+        // //});
 
-        // TODO: this is a temp  solution
-        if (costCenters && costCenters.length) {
-            itemRow.collections.costCenters.forEach( cc => {
-                itemRow.cloneCostsToCostCenter(itemRow.item.costs, cc);
-            });
-        }
+        // // TODO: this is a temp  solution
+        // if (costCenters && costCenters.length) {
+        //     itemRow.collections.costCenters.forEach( cc => {
+        //         itemRow.cloneCostsToCostCenter(itemRow.item.costs, cc);
+        //     });
+        // }
         
         this.itemRow.loadItemRowCostItems();//costItems);
     }
 
     itemFieldChanged(itemRow: ItemRow, values: object) {
         //this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, fieldName: fieldName});
-        this.saveChange2(itemRow.item, values);
+        //this.saveChange2(itemRow.item, values);
+        
+        if (values["fieldName"] == "id"){
+            this.menuItems[0].disabled = false;
+            // TODO: Disable inputs if pending delete/duplicate?
+        }
     }
 
     wbsItemAssigned(itemRow: ItemRow, wbsItem: WbsItem) {

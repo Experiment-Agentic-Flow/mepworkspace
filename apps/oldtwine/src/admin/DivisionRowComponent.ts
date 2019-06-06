@@ -9,8 +9,8 @@ import { DivisionCreationLogic } from "./DivisionCreationLogic";
 import { DropdownItem } from "../common/components/BaseDropdown"
 import { Division } from "./Division";
 import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
-import { SnackbarEntryActionType, SnackbarEntryMessageType } from "../common/snackbar/SnackbarEntry";
-import { SnackbarService } from "../common/snackbar/SnackbarService";
+import { SnackbarEntryActionType, SnackbarEntryMessageType } from "../../../../libs/twine-libraries/src/lib/common/snackbar/SnackbarEntry";
+import { SnackbarService } from "../../../../libs/twine-libraries/src/lib/common/snackbar/SnackbarService";
 import { LocalizationManager } from "../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager";
 
 @Component({
