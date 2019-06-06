@@ -12,15 +12,18 @@
             <div style="margin:16px 16px 0px 16px;">
                 <div class="expandCollapse" style="cursor: pointer" (click)="onExpandCollapseClick()">
                     <mat-icon [svgIcon]="showFilterOptions ? 'role:expand' : 'role:collapse'" inline="true" class="expandCollapseIcon"></mat-icon>
-                    <span style="font-size: 14px; font-family: Open Sans; line-height: 15px; font-weight: 600; padding-left:10px;">Filter by values...</span>
+                    <span style="font-size: 14px; font-family: Open Sans; line-height: 15px; font-weight: 600; padding-left:10px;"
+                          i18n="@@FilterComboBoxComponent_FilterByValues">Filter by values...</span>
                 </div>
                 <div *ngIf="!showFilterOptions">
 
                     <!--Select all & Clear-->
                     <div style="margin-top:6px;padding-bottom: 16px;">
-                        <a style="text-decoration: underline; font-size: 13px; font-weight: 600; cursor: pointer; color: #005f9e;">Select all</a>
+                        <a style="text-decoration: underline; font-size: 13px; font-weight: 600; cursor: pointer; color: #005f9e;"
+                           i18n="@@FilterComboBoxComponent_SelectAll">Select all</a>
                         <span style="margin: 5px 5px;">-</span>
-                        <a (click)="clearFilterOption()" style="text-decoration: underline; font-size: 13px; font-weight: 600; cursor:pointer; color: #005f9e;">Clear</a>
+                        <a (click)="clearFilterOption()" style="text-decoration: underline; font-size: 13px; font-weight: 600; cursor:pointer; color: #005f9e;"
+                           i18n="@@FilterComboBoxComponent_Clear">Clear</a>
                     </div>
                     <!--Search textbox-->
                     <div class="flexColumnContainer text-input-div" style="border: 1px solid rgba(0,0,0,.2); height: 27px; width: 100%; margin-bottom:1px; margin-left: 1px;">
@@ -49,15 +52,13 @@
             <div><hr style=" margin: 8px 0px 0px 0px !important; border-top: 1px solid #ebebeb;"></div>
             <div class="flexColumnContainer" style="margin: 16px;">
                 <div id="ok-button" class="flexColumnStatic" style="padding-left: 8px; padding-right: 8px;">
-                    <primary-button text="OK" (onButton)="filterData()" isButtonMedium="true" [style.width]="6" [style.height]="2"></primary-button>
+                    <primary-button text="OK" i18n-text="@@Generic_Ok" (onButton)="filterData()" isButtonMedium="true" [style.width]="6" [style.height]="2"></primary-button>
                 </div>
 
                 <div id="cancel-button" class="flexColumnFill">
-                    <secondary-button [isButtonMedium]="true" text="Cancel" (onButton)="cancelFilter()"></secondary-button>
+                    <secondary-button [isButtonMedium]="true" text="Cancel" i18n-text="@@Generic_Cancel" (onButton)="cancelFilter()"></secondary-button>
                 </div>
             </div>
         </div>
     </div>
 </div>
-
-

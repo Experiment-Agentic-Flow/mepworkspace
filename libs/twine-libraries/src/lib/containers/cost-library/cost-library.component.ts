@@ -45,6 +45,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   readonly costCenterChipConfig = new Type2ChipConfig();
 
   readonly costCenterInput = new TextInputLogic();
+  showFilter = false;
 
   constructor(
     private route: ActivatedRoute, 
@@ -78,6 +79,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     if (this.sub)
       this.sub.unsubscribe();
+  }
+
+  toggleFilter() {
+    this.showFilter = !this.showFilter;
   }
 
   mapLibraryDtoToVM(dto: LibraryDataDto) {
