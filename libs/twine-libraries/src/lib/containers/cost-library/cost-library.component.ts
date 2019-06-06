@@ -90,6 +90,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   updateSearchResult(result: any) {
+    console.log("updateSearchResult", result)
     //this.activeUsers = resultUsers;
   }
 
