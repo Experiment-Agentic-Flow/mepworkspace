@@ -31701,8 +31701,11 @@ var MEPCanvas = (function(self) {
         if(object.connectionIds.length === 2){
           //delete and reconnect
           //remove line connection from object to next vertex (ordinal +1)
-          self.utils.destroyObject(object.connections[1].line);
-          self.utils.deleteLineConnections(object.connectionIds[1].lineId, objectGroup);          
+          const exitLineIdx = object.connectionIds.findIndex(x => x.attach === "start");
+          const exitLineId = object.connectionIds[exitLineIdx].lineId;
+          const exitLineConnectIdx = object.connections.findIndex(x => x.line.id === exitLineId);
+          self.utils.destroyObject(object.connections[exitLineConnectIdx].line);
+          self.utils.deleteLineConnections(object.connectionIds[exitLineIdx].lineId, objectGroup);          
           self.utils.connectLineByOrdinal([object.connections[0]], object.ordinal+2, objectGroup);
         }
 
@@ -33581,42 +33584,7 @@ var MEPCanvas = (function(self) {
           p.updateConnections();
         }
 
-        //TODO move to updated connections handler
-        // below logic handles objects have 2 vertexs that have angles that relate to each other
-        // a triangle with a line on the opposite end should stay in sync when rotated so that the
-        // angle of the triangle bottom is parallel to the opposite vertex.
         var angle;
-        // if (p.type === "triangle" && p.line1 !== undefined) {
-        //   angle = self.calculate.lineAngle(p.line1.x1, p.line1.y1, p.line1.x2, p.line1.y2);
-        //   p.line1.set({
-        //     x2: p.left,
-        //     y2: p.top
-        //   });
-        //   p.line1.setCoords();
-        //   p.angle = angle + 90;
-        // }
-
-        // if (p.type === "amorphousVertex" && p.line1) {
-        //   angle = self.calculate.lineAngle(p.line1.x1, p.line1.y1, p.line1.x2, p.line1.y2);
-        //   p.line1.set({
-        //     x2: p.left,
-        //     y2: p.top
-        //   });
-        //   p.line1.setCoords();
-        //   p.angle = angle;
-        //   if (p.relatedVertex) p.relatedVertex.angle = angle;
-        // }
-
-        // if (p.type === "amorphousVertex" && p.line2) {
-        //   angle = self.calculate.lineAngle(p.line2.x1, p.line2.y1, p.line2.x2, p.line2.y2);
-        //   p.line2.set({
-        //     x1: p.left,
-        //     y1: p.top
-        //   });
-        //   p.line2.setCoords();
-        //   p.angle = angle;
-        //   if (p.relatedVertex) p.relatedVertex.angle = angle;
-        // }
 
         if (p.type === "circle" && p.arrow !== undefined && p.line2 !== undefined) {
           angle = self.calculate.lineAngle(p.line2.x1, p.line2.y1, p.line2.x2, p.line2.y2);
