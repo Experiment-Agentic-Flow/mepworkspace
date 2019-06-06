@@ -30,22 +30,22 @@
     <div class="system-add-controls">
         <div>
             <button id="btnAddPicklist" (click)="addPicklist($event)">
-                {{systemForEstimate.jobItem===true ? "+ Add category" : "+ Add material"}}
+                {{systemForEstimate.jobItem===true ? "+ Add category" : "+ Add picklist"}}
             </button>
             <div class="system-add-buttons">
-                <button id="btnRemoveSystemNew" [disabled]="systemUsed" (click)="removeSystemNew()">
+                <button type="button" id="btnRemoveSystemNew" [disabled]="systemUsed" (click)="removeSystemForEstimate()">
                     <i class="ticons ticons-trash_outline"></i> Remove this system
                 </button>
                 
-                <button id="btnCancelSystem" class="t-button secondary-color" (click)="onCancel($event)">Cancel</button>
+                <button type="button" id="btnCancelSystem" class="t-button secondary-color" (click)="onCancel($event)">Cancel</button>
                 
-                <button type="submit" id="btnSaveSystem" class="t-button">Save</button>
+                <dx-button type="default" text="Save" class="t-button" [useSubmitBehavior]="true" id="btnSaveSystem"></dx-button>
             </div>
         </div>
+        <dx-validation-summary id="summary"></dx-validation-summary>
     </div>
 
 
-    <dx-validation-summary id="summary"></dx-validation-summary>
   </div>
 </form>
 

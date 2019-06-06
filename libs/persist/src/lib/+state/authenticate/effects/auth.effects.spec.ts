@@ -1,13 +1,15 @@
 import { TestBed } from '@angular/core/testing';
+import { DataPersistence } from '@nrwl/nx';
 import { Observable, throwError, of } from 'rxjs';
 import { AuthEffects } from './auth.effects';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { NxModule } from '@nrwl/nx';
-import { CredentialService, Logout } from '@hcworkspace/persist';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from '@nrwl/nx/testing';
+import { CredentialService } from '../../../authenticate/services/credential.service';
+import { Logout } from '../actions/actions';
 
 
 describe('Auth Effects', ()=> {
@@ -23,13 +25,14 @@ describe('Auth Effects', ()=> {
 
         TestBed.configureTestingModule({
             imports: [
-            //   HttpClientTestingModule,
-            //   NxModule.forRoot(),
-            //   StoreModule.forRoot({}),
-            //   EffectsModule.forRoot([])
+              HttpClientTestingModule,
+              NxModule.forRoot(),
+              StoreModule.forRoot({}),
+              EffectsModule.forRoot([])
             ],
             providers: [
                 AuthEffects,
+                DataPersistence,
               { provide: CredentialService, useFactory: () => credentialService },
               provideMockActions(() => actions$)
             ]
