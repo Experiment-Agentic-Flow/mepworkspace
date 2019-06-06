@@ -95,8 +95,6 @@ export class DrawingListComponent implements OnInit {
   }
 
   deleteDrawing(drawing: DrawingListModel) {
-    //const result = confirm('Are you sure want to delete the drawing?', 'Delete Drawing');
-
     const confirmDelete = custom({
       title: "Delete drawing?",
       message: "Are you sure you want to delete drawing \"" + drawing.name + "\"?",
