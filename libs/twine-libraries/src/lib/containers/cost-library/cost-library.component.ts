@@ -142,7 +142,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   mapItemDtoToVM(libraryVM: LibraryDataVM, dto: ItemDto, vm: ItemVM) {
-    vm.dto = dto;
+    //vm.dto = dto;
     vm.code = dto.code;
     vm.description = dto.description;
     vm.formulaId = dto.formulaId;
@@ -283,6 +283,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         item.costs = {};
         item.wbses = {};
 
+        this.library.items.push(item);
         this.itemsContainerComponent.addItemRow(item);
     }
 
