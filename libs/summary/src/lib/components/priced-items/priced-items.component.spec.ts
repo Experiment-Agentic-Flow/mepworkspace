@@ -21,6 +21,12 @@ class RouterLinkTestDoubleDirective {
   @Input() routerLink;
 }
 
+@Component({ selector: 'mep-grouping', template: '' })
+class MepGroupingTestDoubleComponent {
+  @Input() availableColumns;
+  @Input() selectedColumns;
+}
+
 @Pipe({ name: 'localeAwareFormatter' })
 class LocaleFormatterPipeStub implements PipeTransform {
   transform(value: string, ...args: any[]) { }
@@ -57,7 +63,8 @@ describe('Priced items component', () => {
         WarningBoxTestDoubleComponent,
         ApplyDiscountComponent,
         RouterLinkTestDoubleDirective,
-        LocaleFormatterPipeStub
+        LocaleFormatterPipeStub,
+        MepGroupingTestDoubleComponent
       ],
       imports: [DevextremeTestDoublesModule, UiCommonTestDoublesModule],
       providers: [

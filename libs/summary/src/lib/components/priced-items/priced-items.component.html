@@ -4,9 +4,6 @@
     (showAllItemsClicked)="clearFilter()">
   </mep-missing-information-warning-box>
 
-  <mep-grouping [selectedColumns]="selectedColumns" [availableColumns]="['one', 'two', 'three']"></mep-grouping>
-  <button (click)="selectedColumns = ['one', 'three']"></button>
-
   <dx-data-grid id="priced-items-grid" #pricedItemsGrid
     [dataSource]="dataSource$ | async" showRowLines="true" [showBorders]="true"
     (onExporting)="onExporting($event)"
@@ -199,25 +196,9 @@
     </div>
 
     <div *dxTemplate="let data of 'groupPicker'">
-      <dx-drop-down-box id="group-picker" placeholder="Select grouping" width="200">
-          <dx-list
-            [dataSource]="groupPickerOptions"
-            keyExpr="dataField"
-            itemTemplate="listItem"
-            selectionMode="multiple"
-            [showSelectionControls]="true"
-            [selectedItemKeys]="pickedGroups$ | async"
-            (onSelectionChanged)="groupPickerSelectionChanged($event)">
-            <div *dxTemplate="let item of 'listItem'">
-              <div [attr.data-test]="'group-item:' + item.dataField">{{item.name}}</div>
-            </div>
-
-          </dx-list>
-    </dx-drop-down-box>
-  </div>
-
+      <mep-grouping [selectedColumns]="pickedGroups$.value" (selectedColumnsChange)="pickedGroups$.next($event)" [availableColumns]="groupPickerOptions"></mep-grouping>
+    </div>
   </dx-data-grid>
-
 </div>
 
 
