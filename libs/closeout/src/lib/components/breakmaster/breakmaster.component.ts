@@ -27,21 +27,26 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
   constructor(private closeoutFacade: CloseoutFacade) { }
 
   ngOnInit() {
+    let breakdownType: BreakdownType = null;
     this.closeoutFacade.breakdown$.pipe(takeWhile(() => this.alive)).subscribe(data => {
-      this.breakdownPayloadModelCopy = data;
-      if (data.selectedBreakdown === BreakdownType.System.toString() || data.selectedBreakdown.toString() === '0') {
-        this.showSystem = true;
-        this.modalTitleRemove = 'Remove System Breakdown?';
-        this.modalSwitchBreakdown = 'Switch to Drawing Breakdown?'
-        this.showDrawing = false;
+      if (data) {
+        this.breakdownPayloadModelCopy = data;
+        if (data.selectedBreakdown !== null) {
+          breakdownType = data.selectedBreakdown;
+          if (breakdownType.toString() === '0') {
+            this.showSystem = true;
+            this.modalTitleRemove = 'Remove System Breakdown?';
+            this.modalSwitchBreakdown = 'Switch to Drawing Breakdown?'
+            this.showDrawing = false;
+          }
+          else if (breakdownType.toString() === '1') {
+            this.showDrawing = true;
+            this.modalTitleRemove = 'Remove Drawing Breakdown?';
+            this.modalSwitchBreakdown = 'Switch to System Breakdown?'
+            this.showSystem = false;
+          }
+        }
       }
-      else if (data.selectedBreakdown === BreakdownType.Drawing.toString() || data.selectedBreakdown.toString() === '1') {
-        this.showDrawing = true;
-        this.modalTitleRemove = 'Remove Drawing Breakdown?';
-        this.modalSwitchBreakdown = 'Switch to System Breakdown?'
-        this.showSystem = false;
-      }
-
     });
   }
 
@@ -59,15 +64,15 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
 
   onShowBreakdownType(e) {
     this.switchBreakdownType = e;
-    const existingselectedBreakdown =  this.breakdownPayloadModelCopy.selectedBreakdown;
-      //devnote: only need to ask them if they want to switch if a selectedBreakdown already exists
-      if (existingselectedBreakdown !== null) {
-        this.switchBreakdDownPopupVisible = true;
-      }
-      else {  //devnote: must be that this is first time setting selectedBreakdown -or- they removed selectedBreakdown via trashcan  
-              //so no reason to interrupt with popup
-        this.changeBreakDown();
-      }
+    const existingselectedBreakdown = this.breakdownPayloadModelCopy.selectedBreakdown;
+    //devnote: only need to ask them if they want to switch if a selectedBreakdown already exists
+    if (existingselectedBreakdown !== null) {
+      this.switchBreakdDownPopupVisible = true;
+    }
+    else {  //devnote: must be that this is first time setting selectedBreakdown -or- they removed selectedBreakdown via trashcan  
+      //so no reason to interrupt with popup
+      this.changeBreakDown();
+    }
   }
 
   private changeBreakDown() {
@@ -119,7 +124,7 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
     this.changeBreakDown();
     this.switchBreakdDownPopupVisible = false;
   }
-  
+
   ngOnDestroy() {
     this.alive = false;
   }
