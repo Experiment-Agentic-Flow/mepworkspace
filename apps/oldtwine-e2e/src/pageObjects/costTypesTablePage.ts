@@ -4,6 +4,7 @@ import { CompanyDivisions } from './divisionsCompanySettingsPage';
 import { Common } from "../utils/common.util";
 
 const jsonCostTypesTable = require('../testData/costTypesTableData.json');
+const jsonCommonData = require('../testData/commonData.json');
 const jsonCompanyDivisions = require('../testData/divisionsCompanySettingsData.json');
 
 const companyDivisions = new CompanyDivisions();
@@ -12,10 +13,11 @@ const common = new Common();
 
 export class CostTypeTable {
 
-    // //input[@ng-reflect-model='qwer']/ancestor::hcworkspace-costtype-row/div/div/div[3]/div/combo-box/div/div[2]/div
     costTypesBreadCrumb = element(by.css("a[class='crumb-title']"));
+    costTypeTextTitle = element(by.className("text-title"));
     moreButton = element.all(by.id("cost-type-more-menuButton"));
     moreButtonDropDownList = element.all(by.css("div > more-menu > div > ul"));
+    moreDropDownListItemsRow1 = element.all(by.css("div[id='div-costtype-table'] div[class='contanier'] div:nth-child(1) hcworkspace-costtype-row div:nth-child(1) div:nth-child(1) div:nth-child(6) more-menu div ul li"));
     moreButtonDropDownListItems = element.all(by.css("hcworkspace-costtypetable > div > div:nth-child(2) > div:nth-child(3) > hcworkspace-costtype-row > div > div > div:nth-child(6) > more-menu > div > ul > li > a"));
     moreDropDownListItems = element.all(by.css("hcworkspace-costtypetable > div > div:nth-child(2) > div > hcworkspace-costtype-row > div > div > div:nth-child(6) > more-menu > div > ul > li > a"));
     deleteOption = element.all(by.id("bsdropdown-noroute-item-Delete"));
@@ -26,9 +28,7 @@ export class CostTypeTable {
     costTypeDropDown = element.all(by.css("div[id='divCombo']"));
     dateModified = element.all(by.css("div[class='centerVertical col-3']"));
     costTypeDropDownList = element.all(by.css("div[class='dropdown-List'][id*=costtype]"));
-    costTypeDropDownListItems = element.all(by.css("hcworkspace-costtypetable > div > div:nth-child(2) > div:nth-child(3) > hcworkspace-costtype-row > div > div > div:nth-child(3) > div > combo-box > div > div:nth-child(2) > div > span:nth-child(2)"));
-    costTypeDropDownListItemsColor = element.all(by.xpath("//hcworkspace-costtypetable/div/div[2]/div[3]/hcworkspace-costtype-row/div/div/div[3]/div/combo-box/div/div[2]/div"));
-    costTypeDropDownListItemOther = element(by.xpath("//hcworkspace-costtypetable/div/div[2]/div[3]/hcworkspace-costtype-row/div/div/div[3]/div/combo-box/div/div[2]/div/span[2][@title='Other']"));
+    costTypeDropDownListItems = element.all(by.css("div[class='contanier'] div:nth-child(1) hcworkspace-costtype-row div div:nth-child(3) div combo-box div[id*='SuggestionsWithIcon'] div"));    costTypeDropDownListItemOther = element(by.xpath("//hcworkspace-costtypetable/div/div[2]/div[3]/hcworkspace-costtype-row/div/div/div[3]/div/combo-box/div/div[2]/div/span[2][@title='Other']"));
     costTypeDropDownNameRow1 = element(by.xpath("//hcworkspace-costtypetable/div/div[2]/div[3]/hcworkspace-costtype-row/div/div/div[3]/div/combo-box/div/div/div/span/span"));
     costCategoryError = element(by.css("text-input > text-input-error > div[class='field-error-message']"));
     addButton = element.all(by.css("button[class='primary-button centerVertical d-flex flex-row text-button']")).get(1);
@@ -42,23 +42,23 @@ export class CostTypeTable {
     newcostCategoryFieldError = element(by.css("div[id='costcategory-name-undefinedError']"))
 
     //Method to Verify that error message is displayed when the user enters an unsupported special character in Cost Category input field
-    unsupportedCharCostCategory(textField, errorMessage): void {
+    unsupportedCharCostCategory(textField, errorMessage, borderBottomLocator): void {
 
-        const unSupportedChar = [companyDivisions.unsupported("{", textField, errorMessage, jsonCompanyDivisions.errorMessage.unSupportedCharError),
-        companyDivisions.unsupported("(", textField, errorMessage, jsonCompanyDivisions.errorMessage.unSupportedCharError),
-        companyDivisions.unsupported("}", textField, errorMessage, jsonCompanyDivisions.errorMessage.unSupportedCharError),
-        companyDivisions.unsupported(")", textField, errorMessage, jsonCompanyDivisions.errorMessage.unSupportedCharError),
-        companyDivisions.unsupported(",", textField, errorMessage, jsonCompanyDivisions.errorMessage.unSupportedCharError),
-        companyDivisions.unsupported("/", textField, errorMessage, jsonCompanyDivisions.errorMessage.unSupportedCharError),
-        companyDivisions.unsupported(":", textField, errorMessage, jsonCompanyDivisions.errorMessage.unSupportedCharError),
-        companyDivisions.unsupported(";", textField, errorMessage, jsonCompanyDivisions.errorMessage.unSupportedCharError),
-        companyDivisions.unsupported(">", textField, errorMessage, jsonCompanyDivisions.errorMessage.unSupportedCharError),
-        companyDivisions.unsupported("<", textField, errorMessage, jsonCompanyDivisions.errorMessage.unSupportedCharError),
-        companyDivisions.unsupported("=", textField, errorMessage, jsonCompanyDivisions.errorMessage.unSupportedCharError),
-        companyDivisions.unsupported("?", textField, errorMessage, jsonCompanyDivisions.errorMessage.unSupportedCharError),
-        companyDivisions.unsupported("]", textField, errorMessage, jsonCompanyDivisions.errorMessage.unSupportedCharError),
-        companyDivisions.unsupported("[", textField, errorMessage, jsonCompanyDivisions.errorMessage.unSupportedCharError),
-        companyDivisions.unsupported("|", textField, errorMessage, jsonCompanyDivisions.errorMessage.unSupportedCharError)]
+        const unSupportedChar = [companyDivisions.unsupported("EE{", textField, errorMessage, jsonCommonData.errorString.unSupportedCharError, borderBottomLocator),
+        companyDivisions.unsupported("EE(", textField, errorMessage, jsonCommonData.errorString.unSupportedCharError, borderBottomLocator),
+        companyDivisions.unsupported("EE}", textField, errorMessage, jsonCommonData.errorString.unSupportedCharError, borderBottomLocator),
+        companyDivisions.unsupported("EE)", textField, errorMessage, jsonCommonData.errorString.unSupportedCharError, borderBottomLocator),
+        companyDivisions.unsupported("EE,", textField, errorMessage, jsonCommonData.errorString.unSupportedCharError, borderBottomLocator),
+        companyDivisions.unsupported("EE/", textField, errorMessage, jsonCommonData.errorString.unSupportedCharError, borderBottomLocator),
+        companyDivisions.unsupported("EE:", textField, errorMessage, jsonCommonData.errorString.unSupportedCharError, borderBottomLocator),
+        companyDivisions.unsupported("EE;", textField, errorMessage, jsonCommonData.errorString.unSupportedCharError, borderBottomLocator),
+        companyDivisions.unsupported("EE>", textField, errorMessage, jsonCommonData.errorString.unSupportedCharError, borderBottomLocator),
+        companyDivisions.unsupported("EE<", textField, errorMessage, jsonCommonData.errorString.unSupportedCharError, borderBottomLocator),
+        companyDivisions.unsupported("EE=", textField, errorMessage, jsonCommonData.errorString.unSupportedCharError, borderBottomLocator),
+        companyDivisions.unsupported("EE?", textField, errorMessage, jsonCommonData.errorString.unSupportedCharError, borderBottomLocator),
+        companyDivisions.unsupported("EE]", textField, errorMessage, jsonCommonData.errorString.unSupportedCharError, borderBottomLocator),
+        companyDivisions.unsupported("EE[", textField, errorMessage, jsonCommonData.errorString.unSupportedCharError, borderBottomLocator),
+        companyDivisions.unsupported("EE|", textField, errorMessage, jsonCommonData.errorString.unSupportedCharError, borderBottomLocator)]
     }
 
     //Method to retrieve cost category count before adding a new cost category
