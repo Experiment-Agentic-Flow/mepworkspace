@@ -35,11 +35,11 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
     });
 
     let onlineItem = new DropdownItem(LocalizationManager.getElementText("Enable Library Sharing"));
-    onlineItem.key = MoreKeys.statusOnline;
+    onlineItem.key = VclMoreKeys.statusOnline;
     this.moreMenuItems.push(onlineItem);
 
     let offlineItem = new DropdownItem(LocalizationManager.getElementText("Disable Library Sharing"));
-    offlineItem.key = MoreKeys.statusOffline;
+    offlineItem.key = VclMoreKeys.statusOffline;
     this.moreMenuItems.push(offlineItem);
 
     let deleteItem = new DropdownItem(LocalizationManager.getElementText("Generic_Delete"));
@@ -52,10 +52,10 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
   getMoreItems(costLibrary: CostLibraryDto): DropdownItem[] {
     const available: DropdownItem[] = [];
     if (costLibrary.isOnline) {
-      const offline = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.statusOffline);
+      const offline = this.moreMenuItems.firstOrDefault(mmi => mmi.key === VclMoreKeys.statusOffline);
       available.push(offline)
     } else {
-      const online = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.statusOnline);
+      const online = this.moreMenuItems.firstOrDefault(mmi => mmi.key === VclMoreKeys.statusOnline);
       available.push(online)
     }
     const deleteItem = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
@@ -67,7 +67,7 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
     if (key == 'delete') {
       this.showDeletePopup(costLibrary);
     }
-    if (key == MoreKeys.statusOnline || key == MoreKeys.statusOffline) {
+    if (key == VclMoreKeys.statusOnline || key == VclMoreKeys.statusOffline) {
       costLibrary.isOnline = !costLibrary.isOnline;
 
       var cdto = { "id": costLibrary.id, "IsOnline": costLibrary.isOnline };
@@ -116,4 +116,9 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
   }
 
   get hasValue(): boolean { return this.value != undefined && this.value.length > 0; }
+}
+
+enum VclMoreKeys{
+  statusOnline = "Enable Library Sharing",
+  statusOffline = "Disable Library Sharing"
 }
