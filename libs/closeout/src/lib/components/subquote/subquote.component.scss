@@ -83,3 +83,7 @@ label.lumpSum-label{
   margin: 0px;
   padding-bottom: 2px;
 }
+
+::ng-deep .numberAlign input {
+  text-align: right;
+}

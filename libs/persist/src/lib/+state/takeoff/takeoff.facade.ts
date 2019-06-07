@@ -20,7 +20,8 @@ export class TakeoffFacade {
   selectedTakeoff$ = this.store.select(takeoffQuery.getSelectedTakeoff);
   canvasCommands$ = this.store.select(takeoffQuery.getTakeoffCanvasCommands);
   activeCommand$ = this.store.select(takeoffQuery.getActiveCanvasCommand);
-
+  footerPriceTotal$ = this.store.select(takeoffQuery.getFooterPriceTotal);
+  footerLaborTotal$ = this.store.select(takeoffQuery.getFooterLaborTotal);
 
   private collapseTicksheetPanel:  BehaviorSubject<boolean> = new BehaviorSubject(false);
   onCollapseTicksheetPanel = this.collapseTicksheetPanel.asObservable();

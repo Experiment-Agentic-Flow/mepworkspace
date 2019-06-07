@@ -125,7 +125,11 @@ i.thumbnail-expand{
     align-items: center;
 }
 
-
+.drawing-values .drawing-name-editing .text-danger {
+    position: absolute;
+    top:0;
+    left: 8px;
+}
 
 .drawing-values .drawing-name-editing input {
     margin: -10px 0 -10px 0;

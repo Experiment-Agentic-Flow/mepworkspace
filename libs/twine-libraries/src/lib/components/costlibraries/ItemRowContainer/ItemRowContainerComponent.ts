@@ -82,7 +82,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
             this.item = this.itemRow.item;
 
         //this.systemCostTypes = this.library.systemCostTypes;
-        }
+    }
 
     get id() {
         return this.item ? `irc${this.item.id}` : "none";
@@ -157,6 +157,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
         return lib;
     }
 
+    /*
     saveChange(item: Item, field: string) {
         let cell = document.getElementById(this.item.id + "." + field);
         if (cell) {
@@ -175,7 +176,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
 
                 //save to db
                 // TODO: Construct JsonPatch from changes
-                /*this.itemUpdateSub = this.itemService.update(values).subscribe(data => {
+                this.itemUpdateSub = this.itemService.update(values).subscribe(data => {
                     let item = data;
 
                     console.log("changed " + field + " from \"" + before + "\" to \"" + after + "\"");
@@ -194,12 +195,13 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
                     this.item[field] = before;
                     //TODO: let user know
                     console.log("error updating item " + error);
-                });*/
+                });
             }
         }
     }
-
+*/
     // rewrite of saveChanges above to receive changes object
+/*
     saveChange2(item: Item, changes: object) {
         const fieldNamesOfChanges = Object.keys(changes);
         if (fieldNamesOfChanges.length > 0) {
@@ -208,7 +210,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
             //save to db
             // Controller's PartialUpdate doesn't return data
             // TODO: Construct JsonPatch from changes before calling new update()
-            /*this.itemUpdateSub = this.itemService.update(values).subscribe(data => {
+            this.itemUpdateSub = this.itemService.update(values).subscribe(data => {
                 const itemReturned = data;
                 fieldNamesOfChanges.forEach(fieldName => {
                     const before = item[fieldName];
@@ -225,10 +227,10 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
                 //this.item[field] = before;
                 //TODO: let user know
                 console.log("error updating item " + error);
-            });*/
+            });
         }
     }
-
+*/
     moreClicked(key: string) {
         if (key == MoreKeys.Duplicate){
             // Don't disable menu since duplicate is similar to add and not destructive
