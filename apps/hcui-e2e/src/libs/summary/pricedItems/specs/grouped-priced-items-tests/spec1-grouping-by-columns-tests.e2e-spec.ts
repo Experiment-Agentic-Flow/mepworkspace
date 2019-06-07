@@ -6,8 +6,9 @@ import { SeedDataUtils } from "../../utils/seed-data.util";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { GroupingDropDownList } from "../../pages/grouping-drop-down-list.page";
+import { browser } from "protractor";
 
-describe('Priced Items - Grouping extension Tests', () => {
+describe('Grouped Priced Items - Grouping extension Tests', () => {
     const estimateName = generateUniqueName('PricedItemsGroupingExtensionTests');
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
@@ -21,7 +22,7 @@ describe('Priced Items - Grouping extension Tests', () => {
             fittingEntryId: '1',
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
@@ -36,7 +37,7 @@ describe('Priced Items - Grouping extension Tests', () => {
             fittingEntryId: '1',
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
@@ -51,7 +52,7 @@ describe('Priced Items - Grouping extension Tests', () => {
             fittingEntryId: "2",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
-            manufacturerName: '',
+            manufacturerName: 'Victaulic',
             itemType: 'Tee',
             itemName: 'VIC 20 Tee',
             sizeId: '2',
@@ -67,7 +68,7 @@ describe('Priced Items - Grouping extension Tests', () => {
             systemName: 'Heating Hot Water (Return)',
             drawingName: 'E1.1 - Trimble WCO Page 1',
             materialName: 'Brass',
-            manufacturerName: '',
+            manufacturerName: 'Uponor',
             itemType: 'Pipe',
             itemName: 'B43 SMLS STD Red Brass Pipe Thrd',
             sizeId: '1',
@@ -82,7 +83,7 @@ describe('Priced Items - Grouping extension Tests', () => {
             fittingEntryId: "17",
             systemName: 'Potable Water, Cold',
             materialName: 'Copper',
-            manufacturerName: '',
+            manufacturerName: 'Viega',
             itemType: 'Elbow',
             itemName: 'CU 2916 90 Elbow PR',
             sizeId: '1/2',
@@ -97,7 +98,7 @@ describe('Priced Items - Grouping extension Tests', () => {
             fittingEntryId: "17",
             systemName: 'Potable Water, Cold',
             materialName: 'Copper',
-            manufacturerName: '',
+            manufacturerName: 'Viega',
             itemType: 'Elbow',
             itemName: 'CU 2916 90 Elbow PR',
             sizeId: '1/2',
@@ -119,6 +120,7 @@ describe('Priced Items - Grouping extension Tests', () => {
             dataArray);
 
         await loginIfUserIsNotAlreadyLoggedIn();
+        await browser.refresh();
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();

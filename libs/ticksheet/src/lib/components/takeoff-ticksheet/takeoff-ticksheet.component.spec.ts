@@ -128,7 +128,8 @@ describe('TakeoffTicksheetComponent', () => {
       priceTotal: 1,
       laborTotal: 1,
       picklistId: '1',
-      estimateId: '2'
+      estimateId: '2',
+      manufacturerName: 'manufacturer'
     }
   ];
 
@@ -255,6 +256,17 @@ describe('TakeoffTicksheetComponent', () => {
     component.saveRecord({ id: 'id', fittingEntryId: 2 });
   });
 
+  it('should lookup the manufacturer name to include the manufacturer as part of the emitted data', (done) => {
+    component.items = [<any>{ fittingEntryId: 1, product: 'pipe', manufacturerName: 'manufacturer 1' }, <any>{ fittingEntryId: 2, product: 'elbow', manufacturerName: 'manufacturer 2' }]
+    component.activeDrawing = {};
+
+    component.takeoffTicksheetDataEvent.subscribe((data) => {
+      expect(data.manufacturerName).toEqual('manufacturer 2');
+      done();
+    })
+
+    component.saveRecord({ id: 'id', fittingEntryId: 2 });
+  });
   // it('should start a new run', () => {
   //   spyOn(component, 'saveData');
   //   spyOn(component.takeoffTicksheetEvent, 'emit');

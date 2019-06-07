@@ -11,7 +11,7 @@ export class DrawingListItemComponent {
   @Output() previewDrawing = new EventEmitter<DrawingListModel>(); 
   @Output() beginEdit = new EventEmitter<DrawingListModel>(); 
   @Output() acceptEdit = new EventEmitter<DrawingListModel>();
-  @Output() deleteDrawing = new EventEmitter<string>();
+  @Output() deleteDrawing = new EventEmitter<DrawingListModel>();
   
   @Input() drawing: DrawingListModel;
   @Input() isEditing: boolean;

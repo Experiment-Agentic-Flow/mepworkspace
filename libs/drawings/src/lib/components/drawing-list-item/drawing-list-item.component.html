@@ -1,4 +1,4 @@
-<div [attr.id]="'drawing_' + index" class="row" [ngClass]="{'editing' : isEditing}">
+<div [attr.id]="'drawing_' + index" class="row row-holder" [ngClass]="{'editing' : isEditing}">
 
   <div class="col-3 image-container drawing-preview-thumbnail" data-test="preview-container" *ngIf="!drawing.isConverting" (click)="previewDrawing.emit(drawing);">
     <img data-test="drawing-thumbnail" class="w-100 img-fluid" src="{{drawing.thumbnailPath}}" />
@@ -13,8 +13,10 @@
   <div class="col-6 drawing-values">
     <div class="drawing-name">
 
-      <div data-test="drawing-name" *ngIf="!isEditing" (click)="beginEdit.emit(drawing)">
-        {{drawing.name}}
+      <div class="drawing-name-holder" data-test="drawing-name" *ngIf="!isEditing" (click)="beginEdit.emit(drawing)">
+        <div class="drawing-name-only">
+            {{drawing.name}}
+        </div>
         <i class="trimble-button trimble-pencil"
           id="iconEditDrawing"
           [ngClass]="{'trimble-button-disabled': isEditing }"

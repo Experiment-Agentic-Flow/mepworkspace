@@ -11,7 +11,6 @@ import { StoreModule } from '@ngrx/store';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { EstimatesModule } from '@hcworkspace/estimates';
-import { AccountModule } from '@hcworkspace/account';
 import { AppRoutingModule } from './app-routing.module';
 import { TakeoffModule } from '@hcworkspace/takeoff';
 import { DrawingsModule } from '@hcworkspace/drawings';
@@ -40,8 +39,11 @@ import { NavigationSvgIconCollection } from "../assets/images/NavigationSvgIconC
 import { WizardSvgIconCollection } from "../assets/images/WizardSvgIconCollection";
 import { summaryConfig } from './module-configs/summaryConfig';
 
+import { TwineCommonModule } from "../../../../libs/twine-libraries/src/lib/common/twine-common.module"
 // TODO: Location and sharing w/ others
 import { TwineLocComponent } from './TwineLocComponent';
+import { LoggerModule } from '@hcworkspace/logger';
+import { loggerConfig } from './module-configs/loggerConfig';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -62,13 +64,13 @@ const env = browserWindow['__environment'] || {}
     TakeoffModule,
     DrawingsModule.forRoot(drawingsConfig),
     TicksheetModule,
-    AccountModule,
     AdminpicklistModule,
     SummaryModule.forRoot(summaryConfig),
     CloseoutModule,
     PicklistModule,
     MatIconModule,
     PersistModule.forRoot(persistConfig),
+    LoggerModule.forRoot(loggerConfig),
     LicenseModule,
     TwineLibrariesModule,
     TwinePersistModule.forRoot(persistConfig),
@@ -78,8 +80,8 @@ const env = browserWindow['__environment'] || {}
     // !env.production ? StoreDevtoolsModule.instrument() : [],
     StoreDevtoolsModule.instrument(), // I've turned this on full time because the new way of setting config values isn't getting production set correctly.
     // we'll have to revisit prior to release
-    AppRoutingModule
-
+    AppRoutingModule,
+    TwineCommonModule
   ],
   bootstrap: [AppComponent]
 })

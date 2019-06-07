@@ -7,8 +7,9 @@ import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { GroupingDropDownList } from "../../pages/grouping-drop-down-list.page";
 import { formatNumber } from "@angular/common";
+import { browser } from "protractor";
 
-describe('Priced Items - Total labor summary Tests', () => {
+describe('Grouped Priced Items - Total labor summary Tests', () => {
     const estimateName = generateUniqueName('PricedItemsTotalLaborSummaryTests');
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
@@ -24,7 +25,7 @@ describe('Priced Items - Total labor summary Tests', () => {
             fittingEntryId: '1',
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
@@ -39,7 +40,7 @@ describe('Priced Items - Total labor summary Tests', () => {
             fittingEntryId: '1',
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
@@ -54,7 +55,7 @@ describe('Priced Items - Total labor summary Tests', () => {
             fittingEntryId: "14",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'Generic Pipes',
             itemType: 'Pipe',
             itemName: 'A53 CW Sch 40 Blk T&C',
             sizeId: '3/4',
@@ -69,7 +70,7 @@ describe('Priced Items - Total labor summary Tests', () => {
             fittingEntryId: "14",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'Generic Pipes',
             itemType: 'Pipe',
             itemName: 'A53 CW Sch 40 Blk T&C',
             sizeId: '3/4',
@@ -91,6 +92,7 @@ describe('Priced Items - Total labor summary Tests', () => {
             dataArray);
 
         await loginIfUserIsNotAlreadyLoggedIn();
+        await browser.refresh();
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();

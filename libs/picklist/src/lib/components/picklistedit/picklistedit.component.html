@@ -1,36 +1,20 @@
-<div class="row">
-  <div class="col-lg-8 padding-0" style="padding-left: 75px; padding-right: 5px">
-    <div class="dx-field">
-      <label class="dx-field-item-label dx-field-item-label-location-top" for="name">
-        <span class="dx-field-item-label-content">
-          <span id="lblPicklist" class="dx-field-item-label-text">Picklist</span>
-        </span>
-      </label>
-      <div id="picklistSelectPanel">
-        <dx-select-box id="pickListSelectBox" [items]="tenantPicklistsForEstimate" [value]=selectedPicklistId
-          displayExpr='name' valueExpr='tid' [disabled]=used [searchEnabled]="true" (selectedItemChange)="onPicklistChanged($event)">
-          <div *dxTemplate="let data of 'item'">
-            <div id={{data.name}} style="display:inline-block">{{data.name}}</div>
-          </div>
-          <dx-validator>
-            <dxi-validation-rule type="required" message="Picklist is required"></dxi-validation-rule>
-            <dxi-validation-rule type="custom" [validationCallback]="validateCallBackPicklistNotTaken" message="This Picklist is in use.  Enter a unique Picklist.">
-                    </dxi-validation-rule>
-          </dx-validator>
-        </dx-select-box>
+<div class="add-system-picklist">
+  <div class="dropdown-title">Picklist</div>
+      
+  <div class="picklist-row-holder">
+    <dx-select-box [items]="tenantPicklistsForEstimate" [value]=selectedPicklistId
+      displayExpr='name' valueExpr='tid' [width]="288" [disabled]=used [searchEnabled]="true" (selectedItemChange)="onPicklistChanged($event)">
+      <div *dxTemplate="let data of 'item'">
+        <div id={{data.name}} style="display:inline-block">{{data.name}}</div>
       </div>
-    </div>
+      <dx-validator>
+        <dxi-validation-rule type="required" message="Picklist is required"></dxi-validation-rule>
+        <dxi-validation-rule type="custom" [validationCallback]="validateCallBackPicklistNotTaken" message="This Picklist is in use.  Enter a unique Picklist.">
+                </dxi-validation-rule>
+      </dx-validator>
+    </dx-select-box>
+    
+    <button class="picklist-remove" (click)="removePicklist($event)" [disabled]="used"><i class="ticons ticons-trash_outline"></i></button>
   </div>
 
-  <div class="col-lg-4  padding-0">
-    <div class="dx-field">
-      <label class="dx-field-item-label dx-field-item-label-location-top" for="name2">
-        <span class="dx-field-item-label-content">
-          <span class="dx-field-item-label-text">&nbsp;</span>
-        </span>
-      </label>
-      <dx-button id="btnRemovePicklist" icon="assets/images/delete_icon.png" (onClick)="removePicklist($event)" 
-        [disabled]="used"></dx-button>
-    </div>
-  </div>
 </div>
