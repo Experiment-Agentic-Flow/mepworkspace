@@ -37,17 +37,45 @@ export class WbsRowComponent {
         });
     }
 
-    //a list of all the system wbs items of the type that has focus
+    //a list of all, or child system wbs items of the type that has focus
     private list: WbsVM[];
 
     //the lists that are bound to the droplists
     droplists: string[][] = [];
 
-    //when the wbs cell gets focus or click the dropdown
-    initWbs(wbsTypeId: string) {
-        //let elm = document.getElementById("wbs" + wbsTypeId);
-        //let droplist = document.getElementById("droplist" + wbsTypeId);
+    droplistselectedindex: number = 0;
 
+    onkeyup (e: KeyboardEvent) {
+        let elm = e.target as HTMLDivElement;
+        e.cancelBubble;
+        e.preventDefault();
+        let id = elm.id;
+        id = id.substr(3); //id is 'wbs' + wbstypeid
+        let ix = this._wbstypes.findIndex( wt => wt.id == id);
+        let nitems = this.droplists[ix].length;
+
+        let key: string = e.key.toLowerCase();
+        if (key.indexOf("down") >= 0) {
+            if (this.droplistselectedindex < nitems - 1)
+                ++this.droplistselectedindex;
+        }
+        else if (key.indexOf("up") >= 0) {
+            if (this.droplistselectedindex > 0)
+                --this.droplistselectedindex;
+        }
+        else if (key.indexOf("enter") >= 0) {
+            if (this.droplistselectedindex >= 0 && 
+                this.droplistselectedindex < nitems) {
+                
+                this.selectWbs(id, this.droplists[ix][this.droplistselectedindex]);
+            }
+        }
+
+        return false;
+    }
+
+    //when the wbs cell gets focus or click the dropdown button
+    initDropDown(wbsTypeId: string) {
         this.collapseLists.emit(1);
 
         //get the index of this wbstype
@@ -90,8 +118,26 @@ export class WbsRowComponent {
         });
     }
 
+    changeWbs(wbsTypeId: string) {
+        let elm = document.getElementById("wbs" + wbsTypeId);
+
+        //collapse the droplist
+        for (let ix = 0; ix < this.droplists.length; ix++) {
+            this.droplists[ix] = null;
+        }
+
+        //refresh
+        let temp: WbsVM[] = [];
+        for (let ix = 0; ix < this._wbses.length; ix++) {
+            let wbs = new WbsVM();
+            Object.assign(wbs, this._wbses[ix]); //clone
+            temp.push(wbs);
+        }
+        this._wbses = temp;
+    }
+
     //when click a selection in the dropdown
-    changeWbs(wbsTypeId: string, codeandname: string) {
+    selectWbs(wbsTypeId: string, codeandname: string) {
         //let elm = document.getElementById("wbs" + wbsTypeId);
         //let droplist = document.getElementById("droplist" + wbsTypeId);
 
@@ -121,7 +167,6 @@ export class WbsRowComponent {
         this.wbses[ix] = wbs;
         //elm.innerText = wbs.code + " " + wbs.name;
 
-        //TODO: populate the rest of the hierarchy
         //populate up the hierarchy
         let popwbs = wbs;
         for (let wix = ix - 1; wix >= 0; wix--) {
@@ -185,6 +230,7 @@ export class WbsRowComponent {
             //display the matches
             let ix = this._wbstypes.findIndex( wt => wt.id == wbsTypeId );
             this.droplists[ix] = [];
+            this.droplists[ix].push("(unassigned)")
             this.list.forEach( w => {
                 if (w.code.startsWith(text) || (w.code + " " + w.name).startsWith(text) || w.name.toLocaleLowerCase().indexOf(text) >= 0) {
                     this.droplists[ix].push(w.code + " " + w.name);
@@ -196,10 +242,10 @@ export class WbsRowComponent {
     expandOrCollapse(wbsTypeId: string) {
         let ix = this._wbstypes.findIndex( wt => wt.id == wbsTypeId );
 
-        if (this.droplists[ix] && this.droplists[ix].length)
+        if (this.droplists[ix])
             this.droplists[ix] = null;
         else
-            this.initWbs(wbsTypeId);
+            this.initDropDown(wbsTypeId);
     }
 
     private _wbses: WbsVM[];    private _wbstypes: WbsTypeVM[];
@@ -214,7 +260,8 @@ export class WbsRowComponent {
             this._wbstypes = [];
             let wbsType = this.wbsType;  //start with the one we were given, which is the top level of the hierarchy, such as "CSI"
             while (wbsType) {
-                this._wbstypes.push(wbsType);
+                if (! wbsType.isJobCostCategory)
+                    this._wbstypes.push(wbsType);
                 wbsType = this.findWbsTypeChild(wbsType);
             }
 

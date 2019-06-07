@@ -78,14 +78,21 @@
     font-size:20px;
 }
 
+[list]::-webkit-calendar-picker-indicator {
+    display: none;
+}
+
 .droplist {
     max-height: 230px;
     width: 330px;
     overflow: auto;
     position: absolute;
+    font-size: 14px;
     list-style-type: none;
     padding-left: 10px;
-    padding-top: 0px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    margin-top: 4px;
     z-index: 1000;
     background-color:white;
     border: 1px solid lightgrey;
