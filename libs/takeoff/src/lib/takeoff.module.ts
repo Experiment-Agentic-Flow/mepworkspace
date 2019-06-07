@@ -26,6 +26,7 @@ import { SvgObjectsComponent } from './components/svg-objects/svg-objects.compon
 import { takeoffReducer, TakeoffEffects, initialTakeoffState } from '@hcworkspace/persist';
 import { DrawingsModule } from '@hcworkspace/drawings';
 import { Route, RouterModule } from '@angular/router';
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
 
 export const takeoffRoutes: Route[] = [
   {path: '', component: TakeoffComponent, canActivate: [AuthguardService]}
@@ -48,6 +49,7 @@ export const takeoffRoutes: Route[] = [
     RouterModule,
     HttpClientModule,
     TicksheetModule,
+    UtilsCommonModule,
     StoreModule.forFeature('takeoff', takeoffReducer, { initialState: initialTakeoffState }),
     EffectsModule.forFeature([TakeoffEffects]),
     DrawingsModule
@@ -66,7 +68,7 @@ export const takeoffRoutes: Route[] = [
     HoverPanelComponent,
     FilterTakeoffComponent,
     NotificationPanelComponent,
-    SvgObjectsComponent 
+    SvgObjectsComponent
   ],
   providers: [SettingsService, MEPCanvasProvider]
 })
