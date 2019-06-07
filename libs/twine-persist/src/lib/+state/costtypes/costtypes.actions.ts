@@ -55,6 +55,7 @@ export class CostTypeEdit implements Action {
 
 export class CostTypeEdited implements Action {
   readonly type = CosttypesActionTypes.CostTypeEdited;
+  constructor(public payload: CostTypeDto) { }
 }
 
 //Delete costtype
