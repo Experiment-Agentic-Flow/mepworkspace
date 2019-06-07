@@ -12,23 +12,23 @@ exports.config = {
         username: 'venkateshkumar_selvarajan@trimble.com',
         password: 'Welcome@123',
         // baseUrl:  'http://localhost:4200/'
-        // baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
-        baseUrl: 'https://staging.stimating.com/twine/'
+        baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
+        // baseUrl: 'https://staging.stimating.com/twine/'
     },
     multiCapabilities: [
-        { 'browserName': 'chrome' },
-        // { 'browserName': 'firefox' }
+        // { 'browserName': 'chrome' },
+        { 'browserName': 'firefox' }
     ],
     framework: 'jasmine',
     specs: [
         // './src/**/DashboardSpec.ts',
-        //'./src/**/CostTypesTableSpec.ts',
+        './src/**/CostTypesTableSpec.ts',
         // './src/**/SystemLevelTableSpec.ts'
         //  './src/**/ProjectInventorySpec.ts'
         //'./src/**/EstimateLayoutSpec.ts'
         // './src/**/CreateNewEstimateSpec.ts'
         // './src/**/CostLibraryCreationWizardSpec.ts'
-        './src/**/LeftNavigationPanelSpec.ts'
+        // './src/**/LeftNavigationPanelSpec.ts'
         // './src/**/CostLibrarySectionSpec.ts'
         // './src/**/CreateNewProjectSpec.ts'
         // './src/**/AdminDashboardSpec.ts',
@@ -46,8 +46,8 @@ exports.config = {
         let browser = globals.browser;
         browser.ignoreSynchronization = true;
         // browser.get("http://localhost:4200/");
-        // browser.get("https://dev-twine.trimbleplatform.ninja/")
-        browser.get("https://staging.stimating.com/twine/");
+        browser.get("https://dev-twine.trimbleplatform.ninja/")
+        // browser.get("https://staging.stimating.com/twine/");
         browser.manage().window().maximize();
         browser.manage().timeouts().implicitlyWait(20000);
         jasmine.getEnv().addReporter(new SpecReporter({

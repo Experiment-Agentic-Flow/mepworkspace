@@ -308,15 +308,13 @@ export class CompanyDivisions {
     }
 
     //Method to Verify that error message is displayed when the user enters an unsupported special character in division
-    unsupported(specialChar, textInputBox, errMsg, expectedErrorString): void {
-        textInputBox.clear();
-        textInputBox.sendKeys(specialChar).then(() => {
+    unsupported(specialChar, textInputfield, errMsg, expectedErrorString, borderBottomLocator?): void {
+        textInputfield.clear();
+        textInputfield.sendKeys(specialChar).then(() => {
             errMsg.getText().then((txt) => {
                 expect(txt).toBe(expectedErrorString);
             });
-            errMsg.getCssValue("color").then((colors) => {
-                expect(colors).toBe(jsonCompanyDivisions.colorCode.errorColor);
-            })
+            common.borderbottomred(borderBottomLocator)
         });
     }
 

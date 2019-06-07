@@ -1,4 +1,9 @@
 {
+    
+    "costTypeTable": {
+        "crumbTitle": "COST TYPES",
+        "textTitle": "COST TYPE TABLE"
+    },
     "HTMLAttributeValues": {
         "ngReflectRouterLink": "/libraries"
     },
@@ -15,7 +20,6 @@
         "backgroundColor": "rgba(0, 67, 123, 1)"
     },
     "expectedText": {
-        "costTypeTableText": " Cost Type Table ",
         "deleteText": "Delete",
         "duplicateText": "Duplicate",
         "otherText": "Other",
@@ -39,9 +43,13 @@
             "Other"
         ]
     },
-    "color": {
+    "colorCodeRgb": {
+        "costTypeBreadCrumbColor": "rgb(0, 123, 255)",
+        "listItemColorOnHover": "rgb(226, 226, 231)"
+    },
+    "colorCodeRgba": {
         "costTypeBreadCrumbColor": "rgba(0, 123, 255, 1)",
-        "costTypeDropDownListItemsColor": "rgba(226, 226, 231, 1)"
+        "listItemColorOnHover": "rgba(226, 226, 231, 1)"
     },
     "errorString": {
         "maxLengthError": "This field must be no more than 30 characters long",
