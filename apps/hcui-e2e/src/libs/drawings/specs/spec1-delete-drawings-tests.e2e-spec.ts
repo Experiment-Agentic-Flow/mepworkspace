@@ -46,5 +46,6 @@ describe('Delete drawing tests', () => {
         drawingsPage.clickBackToEstimatesButton();
         estimatesPage.clickOnEstimate(estimateName);
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(0);
+        drawingsPage.clickBackToEstimatesButton();
     });    
 });
