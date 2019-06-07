@@ -19,6 +19,8 @@ export interface TakeoffState {
   activeCommand?: CanvasCommand; // currently executing canvas command
   loaded: boolean; // has the Takeoff list been loaded
   error?: any; // last none error (if any)
+  footerPriceTotal?: number; //sum of secondaryPayload priceTotal
+  footerLaborTotal?: number; //sum of secondaryPayload laborTotal
 }
 
 export const initialTakeoffState: TakeoffState = {
@@ -120,11 +122,20 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
         action.payload.primaryPayload = updatedTakeoff.primaryPayload;
         action.payload.secondaryPayload = updatedTakeoff.secondaryPayload;
         const list = [...state.list];
+        // creates an array of the priceTotal attribute then sums it, http://www.ravikumargupta.com/2017/06/sum-of-array-of-numbers-in-typescript.html
+        const priceTotalList = list.map(i => i.secondaryPayload.priceTotal);
+        const sumPriceTotal = priceTotalList.reduce((a, b) => a + b, 0);
+
+        //creates an array of the laborTotal attribute then sums it
+        const laborTotalList = list.map(i => i.secondaryPayload.laborTotal);
+        const sumLaborTotal = laborTotalList.reduce((a, b) => a + b, 0);
         list[existingIdx] = updatedTakeoff;
 
         state = {
           ...state,
           list: list,
+          footerPriceTotal: sumPriceTotal,
+          footerLaborTotal: sumLaborTotal,
           loaded: true
         };
         break;
@@ -148,9 +159,20 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
       const existingIdx = state.list.findIndex(x => x.itemId === action.payload.payload.groupId);
       const existingTakeoff = [...state.list];
       existingTakeoff.splice(existingIdx, 1);
+
+       // creates an array of the priceTotal attribute then sums it, http://www.ravikumargupta.com/2017/06/sum-of-array-of-numbers-in-typescript.html
+       const priceTotalList = existingTakeoff.map(i => i.secondaryPayload.priceTotal);
+       const sumPriceTotal = priceTotalList.reduce((a, b) => a + b, 0);
+
+       //creates an array of the laborTotal attribute then sums it
+       const laborTotalList = existingTakeoff.map(i => i.secondaryPayload.laborTotal);
+       const sumLaborTotal = laborTotalList.reduce((a, b) => a + b, 0);
+       
       state = {
         ...state,
-        list: existingTakeoff
+        list: existingTakeoff,
+        footerPriceTotal: sumPriceTotal,
+        footerLaborTotal: sumLaborTotal
       };
     }
   }
