@@ -1,7 +1,7 @@
 import { Component, OnInit, ViewChild, Output, EventEmitter, Input, OnDestroy } from '@angular/core';
 import { BreakdownType, CloseoutFacade, BreakdownPayloadModel } from '@hcworkspace/persist';
 import {
-  DxFormComponent 
+  DxFormComponent
 } from 'devextreme-angular';
 import { takeWhile } from 'rxjs/operators'
 import * as _ from 'lodash';
@@ -19,7 +19,6 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
   alive = true;
   showDefine: boolean;
   enableTrashIcon: boolean;
-  breakdownPayloadModelCopy: BreakdownPayloadModel;
   selectedBreakdownVal: string;
   constructor(private closeoutFacade: CloseoutFacade) {
     this.onValueChanged = this.onValueChanged.bind(this);
@@ -27,23 +26,26 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-   
+    let breakdownTypeSel: BreakdownType = null;
     this.initShowDefineBreakdownDDL();
-    this.closeoutFacade.breakdown$.pipe(takeWhile(() => this.alive)).subscribe(data=>{
-    if (data.selectedBreakdown === BreakdownType.System.toString() ||  data.selectedBreakdown.toString() === '0'){
-      this.selectedBreakdownVal = "System";
-      this.enableTrashIcon = true;
-      this.closeoutFacade.BreakdownDefineDDLShow(true);
-    }
-    else if (data.selectedBreakdown === BreakdownType.Drawing.toString() ||  data.selectedBreakdown.toString() === '1'){
-      this.selectedBreakdownVal = "Drawing";
-      this.enableTrashIcon = true;
-      this.closeoutFacade.BreakdownDefineDDLShow(true);
-    }
-    else{
-      this.closeoutFacade.BreakdownDefineDDLShow(false);
-      this.enableTrashIcon = false;
-    }
+    this.closeoutFacade.breakdown$.pipe(takeWhile(() => this.alive)).subscribe(data => {
+      if (data) {
+        if (data.selectedBreakdown !== null) {
+          breakdownTypeSel = data.selectedBreakdown;
+          if (breakdownTypeSel.toString() === '0') {
+            this.selectedBreakdownVal = "System";
+          }
+          else if (breakdownTypeSel.toString() === '1') {
+            this.selectedBreakdownVal = "Drawing";
+          }
+          this.enableTrashIcon = true;
+          this.closeoutFacade.BreakdownDefineDDLShow(true);
+          // else { don't believe used
+          //   this.closeoutFacade.BreakdownDefineDDLShow(false);
+          //   this.enableTrashIcon = false;
+          // }
+        }
+      }
     });
   }
 
@@ -61,7 +63,7 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
   }
 
   removeBreakdown() {
-    this.hideBreakdownType.emit(this.breakdownTypeSelected); 
+    this.hideBreakdownType.emit(this.breakdownTypeSelected);
   }
 
   addBreakdownClicked() {

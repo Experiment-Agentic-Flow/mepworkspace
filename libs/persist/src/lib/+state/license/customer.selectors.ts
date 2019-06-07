@@ -28,7 +28,7 @@ const getSelectedCustomer = createSelector(
   getAllCustomer,
   getSelectedId,
   (customer, id) => {
-    const result = customer.find(it => it['id'] === id);
+    const result = customer.find(it => it['accountId'] === id);
     return result ? Object.assign({}, result) : undefined;
   }
 );
@@ -66,9 +66,9 @@ const selectedOrSingle = createSelector(
   }
 );
 
-const getCustomerClaimAdded = createSelector(
+const getCustomer = createSelector(
   getCustomerState,
-  (state: CustomerState) => state.jwtHasCustomerClaim
+  (state: CustomerState) => state.customer
 );
 
 export const customerQuery = {
@@ -80,5 +80,5 @@ export const customerQuery = {
   getSingleCustomer,
   customerSelected,
   selectedOrSingle,
-  getCustomerClaimAdded
+  getCustomer
 };
