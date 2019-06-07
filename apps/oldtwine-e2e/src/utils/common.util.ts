@@ -7,7 +7,6 @@ let myGlobals = new MyGlobals();
 const browserWaitHelper = new BrowserWaitHelper();
 
 const jsonCommonData = require('../testData/commonData.json')
-const jsonBorderBottom = jsonCommonData.borderBottom;
 const firefoxSupport = require('../../../../node_modules/protractor-firefox-support/support.js')
 
 export class Common {
@@ -246,12 +245,12 @@ export class Common {
 
     //Method to verify the text field's border bottom colour in default state
     borderbottomblue(ele): any {
-        expect(ele.getCssValue("border-bottom")).toContain(jsonBorderBottom.blueBorderBottom);
+        this.retrieveColor(ele, "border-bottom-color", jsonCommonData.borderBottomRgb.blueBorderBottom, jsonCommonData.borderBottomRgba.blueBorderBottom);
     }
 
     //Method to verify the text field's border bottom colour in error state
     borderbottomred(ele): any {
-        expect(ele.getCssValue("border-bottom")).toContain(jsonBorderBottom.redBorderBottom);
+        this.retrieveColor(ele, "border-bottom-color", jsonCommonData.borderBottomRgb.redBorderBottom, jsonCommonData.borderBottomRgba.redBorderBottom);
     }
 
     //Method to make sure that the text field allows supported special characters     //textFieldShouldAcceptSupportedCharacters
@@ -284,7 +283,7 @@ export class Common {
 
     // Method to clear the field and sends input
     clearTextFieldAndInputText(ele, textInput): any {
-        ele.sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
+        ele.clear();
         ele.sendKeys(textInput);
     }
 
