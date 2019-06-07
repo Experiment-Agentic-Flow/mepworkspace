@@ -6,6 +6,8 @@ import { CostLibrariesFacade, CostLibraryDto } from '@hcworkspace/twine-persist'
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import * as $ from 'jquery';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
+import { SnackbarService } from '../../../common/snackbar/SnackbarService';
+import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../../common/snackbar/SnackbarEntry';
 
 @Component({
   selector: 'hcworkspace-viewcostlibraries',
@@ -20,7 +22,7 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
   deleteText: string = '';
   public name: TextInputLogic;
 
-  constructor(private costLibraryFacade: CostLibrariesFacade) {
+  constructor(private costLibraryFacade: CostLibrariesFacade, private readonly _snackbarService: SnackbarService) {
     this.costLibraryFacade.allCostlibraries$.subscribe(results => {
       this.costLibraryCollection = <CostLibraryDto[]>results;
     });
@@ -99,6 +101,8 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
       this.costLibraryFacade.deleteCostLibrary(costLibrary.id);
       this.deleteText = "";
     }
+    this.hideDeletePopup();
+    this.showSnackbar("Cost library successfully deleted", [], SnackbarEntryActionType.None, undefined);
   }
 
   //Enable or disable delete button in the popup
@@ -116,6 +120,14 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
   }
 
   get hasValue(): boolean { return this.value != undefined && this.value.length > 0; }
+
+    // Also used as snackbar id
+    static readonly constRouter = "Cost library";
+
+    // Snackbar stuff
+    public showSnackbar(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, data: any) {
+      this._snackbarService.show(ViewCostLibrariesComponent.constRouter, SnackbarEntryMessageType.Success, LocalizationManager.getElementText(messageId, messageArgs), SnackbarEntryActionType.None);
+    }
 }
 
 enum VclMoreKeys{
