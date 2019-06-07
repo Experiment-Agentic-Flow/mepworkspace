@@ -9,35 +9,46 @@ import { NxModule } from '@nrwl/nx';
 import { CustomerEffects } from './customer.effects';
 import { CustomerFacade } from './customer.facade';
 
-import { CustomerLoaded, UserCustomerCreated, CustomerSelected } from './customer.actions';
+import { CustomerLoaded, CustomerSelected } from './customer.actions';
 import {
   CustomerState,
   Customer,
   initialStateCust,
   customerReducer
 } from './customer.reducer';
-import { RestLicenseService } from '@hcworkspace/persist';
+import { RestLicenseService } from '../../license/services/rest-license.service';
 
 interface TestSchema {
   customer: CustomerState;
 }
 
 describe('CustomerFacade', () => {
+  const customer : Customer = {
+    accountId: '123',
+    accountName: 'foo',
+    expiration: null,
+    licenseState: 123,
+    sku: 'sku',
+    uuid: 'uuid'
+  };
+
   let facade: CustomerFacade;
   let store: Store<TestSchema>;
   let createCustomer;
 
   const mockRestLicenseService = jasmine.createSpyObj('RestLicenseService', ['addUser', 'saveCustomer', 'getCustomers']);
-  mockRestLicenseService.addUser.and.returnValue( of( new UserCustomerCreated() ) );
-  mockRestLicenseService.saveCustomer.and.returnValue( of(new CustomerSelected('id')) );
-  mockRestLicenseService.getCustomers.and.returnValue( of( [] ));
+  mockRestLicenseService.saveCustomer.and.returnValue( of(new CustomerSelected(customer)) );
+  mockRestLicenseService.getCustomers.and.returnValue( of( [customer] ));
 
 
   beforeEach(() => {
-    createCustomer = (id: string, name = '', users = [], adminUsers = []): Customer => ({
-      id,
-      name: name || `name-${id}`,
-      users
+    createCustomer = (accountId: string, accountName = ''): Customer => ({
+      accountId,
+      accountName: accountName || `name-${accountId}`,
+      expiration: '',
+      licenseState: 1,
+      sku: '',
+      uuid: ''
     });
   });
 
@@ -85,7 +96,7 @@ describe('CustomerFacade', () => {
         list = await readFirst(facade.allCustomer$);
         isLoaded = await readFirst(facade.loaded$);
 
-        expect(list.length).toBe(0);
+        expect(list.length).toBe(1);
         expect(isLoaded).toBe(true);
 
         done();

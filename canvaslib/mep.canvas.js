@@ -31323,16 +31323,10 @@ var MEPCanvas = (function(self) {
 
       object.connections = object.connections.concat(connection);
 
-      const existingIdx = object.connectionIds.findIndex(
-        x => x.lineId === connection[0].line.id
-      );
-      if(existingIdx < 0){
-      object.connectionIds =  object.connectionIds.concat(processConnection(connection));
+      const existingIdx = object.connectionIds.findIndex(x => x.lineId === connection[0].line.id);
+      if (existingIdx < 0) {
+        object.connectionIds = object.connectionIds.concat(processConnection(connection));
       }
-      //object.connectionIds = object.connectionIds.filter(objs => objs.lineId !== connection[0].line.id);
-
-      
-
 
       function processConnection(connection) {
         var connectionIds = [];
@@ -31343,10 +31337,8 @@ var MEPCanvas = (function(self) {
             mirror: element.mirror,
             mirrorObjId: element.mirrorObj ? element.mirrorObj.id : null
           };
-        //  if(connectionIds.filter(objs => objs.id === element.line.id).length==0){
-             connectionIds.push(connectionId);
-         // }
 
+          connectionIds.push(connectionId);
         });
 
         return connectionIds;
@@ -31376,7 +31368,7 @@ var MEPCanvas = (function(self) {
               var mirrorObj = object.connections[idx].mirrorObj;
               var angle = self.calculate.lineAngle(line.x1, line.y1, line.x2, line.y2);
 
-              var angleAdj = ( object.type==='triangle' || mirrorObj.type==='triangle') ? 90 : 0;
+              var angleAdj = object.type === "triangle" || mirrorObj.type === "triangle" ? 90 : 0;
               object.angle = angle + angleAdj;
               mirrorObj.angle = object.angle;
             }
@@ -31391,7 +31383,7 @@ var MEPCanvas = (function(self) {
       object.removeConnection =
         object.removeConnection ||
         function(id) {
-          object.connections = object.connections.filter(objs => objs.id !== id);
+          object.connections = object.connections.filter(objs => objs.line.id !== id);
           object.connectionIds = object.connectionIds.filter(objs => objs.lineId !== id);
         };
     }
@@ -31594,10 +31586,10 @@ var MEPCanvas = (function(self) {
      * @param {unCount} if the object has been modified by a non admin this will switch counted to false.
      * returns new object with rawShape in json format
      */
-    saveObject: function(objectToSave, isNew, unCount, notify) {
+    saveObject: function(objectToSave, isNew, unCount, notify, context, recalcOrdinal) {
       var objectsToSave = [];
       objectsToSave.push(objectToSave);
-      self.data.saveObjects(objectsToSave, isNew, unCount, notify);
+      self.data.saveObjects(objectsToSave, isNew, unCount, notify, context, recalcOrdinal);
     },
 
     /**
@@ -31608,7 +31600,7 @@ var MEPCanvas = (function(self) {
      * returns new object with rawShape in json format
      */
 
-    saveObjects: function(objectsToSave, isNew, unCount, notify, context) {
+    saveObjects: function(objectsToSave, isNew, unCount, notify, context, recalcOrdinal) {
       var objects = [];
       var groupCount = self.utils.getObjectGroupCounts(objectsToSave);
       for (var obj in objectsToSave) {
@@ -31626,6 +31618,10 @@ var MEPCanvas = (function(self) {
           }
           if (objectsToSave[obj].groupId === undefined) {
             objectsToSave[obj].groupId = self.utils.generateGuid();
+          }
+
+          if(recalcOrdinal){
+            objectsToSave[obj].ordinal = +obj+1;
           }
 
           //if object is a multidrawing link we need to update the counts to update the related drawings annotation in the api
@@ -31678,17 +31674,12 @@ var MEPCanvas = (function(self) {
       for (var obj in objectsToDelete) {
         if (objectsToDelete.hasOwnProperty(obj)) {
           if (objectsToDelete[obj].crossPoints !== undefined) {
-            destroyObject(objectsToDelete[obj].crossPoints.line1);
-            destroyObject(objectsToDelete[obj].crossPoints.line2);
+            self.utils.destroyObject(objectsToDelete[obj].crossPoints.line1);
+            self.utils.destroyObject(objectsToDelete[obj].crossPoints.line2);
           }
 
-          destroyObject(objectsToDelete[obj]);
+          self.utils.destroyObject(objectsToDelete[obj]);
         }
-      }
-
-      function destroyObject(object) {
-        if (object.decorations) object.removeDecorations();
-        self.canvas.remove(object);
       }
     },
 
@@ -31700,136 +31691,24 @@ var MEPCanvas = (function(self) {
     deleteObject: function(object, removeGroup) {
       //helper functions for deleteObject
       function deleteObjectLines(object) {
-        if (object.connectionIds && object.connectionIds.length > 0) {
-          self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "Object has multiple connected objects, deleting is restricted, please use shift+del to remove the entire object." } });
-          return false;
+
+        var objectGroup = self.selectors.getObjectGroup(object.groupId);
+        if(object.connectionIds.length ===1){
+          self.utils.destroyObject(object.connections[0].line);
+          self.utils.deleteLineConnections(object.connectionIds[0].lineId, objectGroup);          
         }
 
-        if (object.line1Id !== -1 && object.line2Id !== -1) {
-          //check if object is disconnected
-          var isLineDisconnected = false;
-          if (!object.line2.counted || !object.line1.counted) {
-            isLineDisconnected = true;
-          }
-
-          //delete all tied lines if the object is disconnected
-          if (isLineDisconnected) {
-            if (object.line2.counted) {
-              deleteLine(object.line2Id, true);
-            }
-            if (object.line1.counted) {
-              deleteLine(object.line1Id, true);
-            }
-            //reconnect the line if the deleted point is connected with others
-          } else {
-            deleteLine(object.line2Id, false);
-
-            if (object.line1.counted) {
-              reconnectLine(object.line1Id, object.line2Id);
-            }
-          }
-        } else {
-          if (object.line1Id !== -1) {
-            deleteLine(object.line1Id, true);
-          }
-
-          if (object.line2Id !== -1) {
-            deleteLine(object.line2Id, true);
-          }
-        }
-      }
-
-      function reconnectLine(newId, oldId) {
-        for (var obj in connectedObjects) {
-          if (connectedObjects.hasOwnProperty(obj)) {
-            if (connectedObjects[obj].type === "circle" && connectedObjects[obj].line1Id === oldId) {
-              connectedObjects[obj].line1Id = newId;
-              connectedObjects[obj].line1 = null;
-              for (var line1obj in connectedObjects) {
-                if (connectedObjects.hasOwnProperty(line1obj)) {
-                  if (connectedObjects[line1obj].type === "line" && connectedObjects[line1obj].id === newId) {
-                    connectedObjects[obj].line1 = connectedObjects[line1obj];
-                    connectedObjects[obj].line1.set({ x2: connectedObjects[obj].left, y2: connectedObjects[obj].top });
-                    if (!connectedObjects[obj].isIsometric) {
-                      var lineLength, lineRawLength;
-                      lineRawLength = self.calculate.lineLength(connectedObjects[obj].line1.x1, connectedObjects[obj].line1.y1, connectedObjects[obj].line1.x2, connectedObjects[obj].line1.y2);
-                      if (connectedObjects[obj].line1.detailScaleMultiplier !== null) {
-                        lineLength = lineRawLength * connectedObjects[obj].line1.detailScaleMultiplier;
-                      } else {
-                        lineLength = lineRawLength * self.SCALEMULTIPLIER;
-                      }
-
-                      lineLength = Math.round(lineLength * 1e2) / 1e2;
-                      connectedObjects[obj].line1.set({
-                        rawLength: lineRawLength,
-                        length: lineLength
-                      });
-                      connectedObjects[obj].line1.lockMovementY = connectedObjects[obj].line1.lockMovementX = true;
-                      connectedObjects[obj].line1.setCoords();
-                      if (connectedObjects[obj].line1.decorations) {
-                        connectedObjects[obj].line1.updateDecorations(true);
-                        connectedObjects[obj].line1.showDecorations(true);
-                      }
-                    }
-                    objectsToSave.push(connectedObjects[obj]);
-                    objectsToSave.push(connectedObjects[line1obj]);
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-
-      function deleteLine(lineId, removeConnection) {
-        for (var line in connectedObjects) {
-          if (connectedObjects.hasOwnProperty(line)) {
-            if (connectedObjects[line].type === "line" && connectedObjects[line].id === lineId) {
-              objectsToDelete.push(connectedObjects[line]);
-              destroyObject(connectedObjects[line]);
-            }
-            if (connectedObjects[line].type === "circle" && connectedObjects[line].line1Id === lineId && removeConnection) {
-              connectedObjects[line].line1Id = -1;
-              connectedObjects[line].line1 = null;
-              objectsToSave.push(connectedObjects[line]);
-            }
-            if (connectedObjects[line].type === "circle" && connectedObjects[line].line2Id === lineId && removeConnection) {
-              connectedObjects[line].line2Id = -1;
-              connectedObjects[line].line2 = null;
-              objectsToSave.push(connectedObjects[line]);
-            }
-          }
-        }
-      }
-
-      function isDisconnectedGroupValid(object) {
-        var disconnectedGroups = [];
-        var disconnectedGroup = { lines: 0, circles: [] };
-
-        for (var i = 0; i < connectedObjects.length; i++) {
-          if (connectedObjects[i].type === "line" && connectedObjects[i].counted) {
-            disconnectedGroup.lines++;
-          } else if (connectedObjects[i].type === "line" && !connectedObjects[i].counted) {
-            disconnectedGroups.push(disconnectedGroup);
-            disconnectedGroup = { lines: 0, circles: [] };
-          } else if (connectedObjects[i].type === "circle") {
-            disconnectedGroup.circles.push(connectedObjects[i]);
-          }
+        if(object.connectionIds.length === 2){
+          //delete and reconnect
+          //remove line connection from object to next vertex (ordinal +1)
+          const exitLineIdx = object.connectionIds.findIndex(x => x.attach === "start");
+          const exitLineId = object.connectionIds[exitLineIdx].lineId;
+          const exitLineConnectIdx = object.connections.findIndex(x => x.line.id === exitLineId);
+          self.utils.destroyObject(object.connections[exitLineConnectIdx].line);
+          self.utils.deleteLineConnections(object.connectionIds[exitLineIdx].lineId, objectGroup);          
+          self.utils.connectLineByOrdinal([object.connections[0]], object.ordinal+2, objectGroup);
         }
 
-        disconnectedGroups.push(disconnectedGroup);
-
-        for (var j = 0; j < disconnectedGroups.length; j++) {
-          for (var k = 0; k < disconnectedGroups[j].circles.length; k++) {
-            if (disconnectedGroups[j].circles[k].id === object.id) {
-              if (disconnectedGroups[j].lines <= 1) {
-                return false;
-              }
-            }
-          }
-        }
-
-        return true;
       }
 
       //if tools are active get out
@@ -31842,7 +31721,7 @@ var MEPCanvas = (function(self) {
         return false;
       }
 
-      clearCanvasTextObjects();
+      self.utils.clearCanvasTextObjects();
 
       if (object.groupType === "dimensionLine" || object.groupType === "arrow" || object.groupType === "connectedPolygon") removeGroup = true;
 
@@ -31859,7 +31738,7 @@ var MEPCanvas = (function(self) {
         if (linkedAnnotation && linkedAnnotation.id) {
           //If linked annotation is on this drawing, delete it normally. if not, delete manually via API
           objectsToDelete.push(linkedAnnotation);
-          destroyObject(linkedAnnotation);
+          self.utils.destroyObject(linkedAnnotation);
         } else {
           self.deleteRemoteAnnotationById(object.linkedView.revisionId, object.linkedView.targetAnnotationId);
         }
@@ -31869,89 +31748,49 @@ var MEPCanvas = (function(self) {
         objectsToDelete = self.selectors.getObjectGroup(object.groupId);
         for (var obj in objectsToDelete) {
           if (objectsToDelete.hasOwnProperty(obj)) {
-            destroyObject(objectsToDelete[obj]);
+            self.utils.destroyObject(objectsToDelete[obj]);
           }
         }
       } else {
-        if (object.multiDrawingLink) {
-          self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "You cannot delete a linked point to a run on another drawing." } });
-          return false;
-        }
+        if (self.utils.canObjectBeDeleted(object)) {
 
-        //if we're down to 2 points in a connected line, they can't delete any more points.
-        var connectedObjects = self.selectors.getObjectGroup(object.groupId);
-
-        if (!connectedObjects || connectedObjects[0] === undefined) {
-          self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "An error occured while deleting a point. Please try again shortly." } });
-          return false;
-        }
-
-        //last object in a group can't be deleted
-        if (object.takeoffId && connectedObjects.length <= 1 && (connectedObjects[0].groupType === "pointGroup" || connectedObjects[0].groupType === "searchResults")) {
-          self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "You cannot delete the last point on a count linked to estimating." } });
-          return false;
-        }
-
-        if (object.connectionIds && object.connectionIds.length > 0) {
-          self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "Object has multiple connected objects, deleting is restricted, please use shift+del to remove the entire object." } });
-          return false;
-        }
-
-        // handle connected Line Object
-        //if connectee has an entering line (line1)
-        if (object.line1Id || object.line2Id) {
-          if (!isDisconnectedGroupValid(object)) {
-            self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "You cannot delete a disconnected segment, press Shift+DEL to delete the whole object." } });
-            return false;
+          // handle connections
+          if (object.line1Id || object.line2Id || (object.connectionIds && object.connectionIds.length >0)) {
+            if (!self.utils.isDisconnectedGroupValid(object)) {
+              self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "You cannot delete a disconnected segment, press Shift+DEL to delete the whole object." } });
+              return false;
+            }
+            deleteObjectLines(object);
           }
-
-          //if we're down to 2 points in a connected line, they can't delete any more points.
-          if (connectedObjects.length <= 3 && connectedObjects[0].groupType === "connectedLine") {
-            self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "You cannot delete any more individual points, press Shift+DEL to delete the whole object." } });
-            return false;
-          }
-
-          deleteObjectLines(object);
+        }
+        else{
+          return false;
         }
       }
+
+      var objectGroupId = object.groupId;
+
       objectsToDelete.push(object);
-      destroyObject(object);
+      self.utils.destroyObject(object);
 
       self.canvas.requestRenderAll();
       self.callback({ name: self.CALLBACK.startLoadScreenCallBack, type: "notify", data: {} });
+
+      if(!removeGroup){
+        objectsToSave = self.selectors.getObjectGroup(objectGroupId);
+      }
 
       if (objectsToSave.length > 0) {
         self.utils.selectObjectsByGroup(object.groupId);
         var updatedGroup = self.selectors.getObjectGroup(object.groupId);
         self.callback({ name: self.CALLBACK.objectsSelectedCallBack, type: "notify", data: { group: updatedGroup, isExternal: false } });
-        self.data.saveObjects(updatedGroup, false, false, false);
-        setTimeout(function() {
-          self.callback({ name: self.CALLBACK.deleteAnnotationCallBack, type: "data", action: "delete", data: { objects: objectsToDelete, isCanvasEmpty: isCanvasEmpty(), deletedAll: false } });
-          self.callback({ name: self.CALLBACK.completeLoadScreenCallBack, type: "notify", data: {} });
-        }, 1000);
+        self.data.saveObjects(updatedGroup, false, false, false, false, true);
       } else {
-        self.callback({ name: self.CALLBACK.deleteAnnotationCallBack, type: "data", action: "delete", data: { objects: objectsToDelete, isCanvasEmpty: isCanvasEmpty(), deletedAll: true } });
+        self.callback({ name: self.CALLBACK.deleteAnnotationCallBack, type: "data", action: "delete", data: { objects: objectsToDelete, isCanvasEmpty: self.utils.isCanvasEmpty(), deletedAll: true } });
         self.callback({ name: self.CALLBACK.completeLoadScreenCallBack, type: "notify", data: {} });
       }
 
       return true;
-
-      function destroyObject(object) {
-        if (object.decorations) object.removeDecorations();
-        self.canvas.remove(object);
-      }
-
-      function clearCanvasTextObjects() {
-        self.canvas.remove(self.circleLengthText);
-        self.canvas.remove(self.circleAreaText);
-        self.canvas.remove(self.rectangleLengthText);
-        self.canvas.remove(self.rectangleAreaText);
-      }
-
-      function isCanvasEmpty() {
-        if (self.canvas.getObjects().length > 0) return false;
-        else return true;
-      }
     }
   };
 
@@ -32623,609 +32462,681 @@ var MEPCanvas = (function (self) {
     return self;
 }(MEPCanvas || {}));
 
-var MEPCanvas = (function (self) { 
-    // common utility functions
-    self.utils = {      
-
-        /**
-        * Lock object movement
-        * @param {objects} the objects to lock.
-        */
-        lockObjectsMovement: function (objects) {
-            self.utils.toggleObjectsMovement(objects, true);
-        },
-
-        /**
-        * Unlock object movement
-        * @param {objects} the objects to lock.
-        */
-        unlockObjectsMovement: function (objects) {
-            self.utils.toggleObjectsMovement(objects, false);
-        },
-
-        /**
-        * Toggle object movement
-        * @param {objects} the objects to lock.
-        * @param {lock} the lock state bool.
-        */
-        toggleObjectsMovement: function (objects, lock) {
-            for (var obj in objects) {
-                if (objects.hasOwnProperty(obj)) {
-                    objects[obj].lockMovementX = lock;
-                    objects[obj].lockMovementY = lock;
-                }
-            }
-        },
-
-        /**
-        * Helper function to set a group of objects selection behavior
-        * @param {objects} the objects to define selection behavior of.
-        */
-        setObjectsSelectionBehavior: function (objects) {
-            for (var obj in objects) {
-                if (objects.hasOwnProperty(obj)) {
-                    self.utils.setObjectSelectionBehavior(objects[obj]);
-                }
-            }
-        },
-
-        /**
-        * Sets the behavior of an object when it's selected, controls selection border style, selectable state and how much of the object can be modified.
-        * @param {objects} the object to configure.
-        */
-        setObjectSelectionBehavior: function (object) {
-            object.perPixelTargetFind = true;
-            object.hasControls = object.hasBorders = true;
-
-            if (object.locked)
-                object.selectable = false;
-            else
-                object.selectable = true;
-
-            if (object.specialType === 'crossPoint' || object.specialType)
-                object.selectable = false;
-
-            var selectStyle = self.SELECT_STYLE.unlinked;
-
-            if (object.takeoffId) {
-                selectStyle = self.SELECT_STYLE.linked;
-            }
-            if (object.apprentice) {
-                selectStyle = self.SELECT_STYLE.apprentice;
-            }
-
-            object.set({
-                borderColor: selectStyle.border,
-                cornerColor: selectStyle.corner,
-                cornerSize: selectStyle.cornerSize,
-                borderScaleFactor: selectStyle.borderScaleFactor,
-                transparentCorners: false,
-                padding: selectStyle.padding,
-                borderDashArray: selectStyle.borderDashArray
-            });
-
-            switch (object.type) {
-                case 'circle':
-                case 'amorphousVertex':
-                case 'rect':
-                    if (object.groupType !== 'connectedLine' && object.groupType !== 'dimensionLine' && object.groupType !== 'pointGroup' && object.groupType !== 'searchResults') {
-                        object.hasControls = object.hasBorders = true;
-                        object.lockScalingX = false;
-                        object.lockScalingY = false;
-                    } else {
-                        object.hasControls = false;
-                        object.lockRotation = true;
-                        object.lockScalingX = true;
-                        object.lockScalingY = true;
-                        object.hasRotatingPoint = false;
-                    }
-                    break;
-                case 'group':
-                    object.hasControls = object.hasBorders = true;
-                    object.perPixelTargetFind = false;
-                    object.lockScalingX = false;
-                    object.lockScalingY = false;
-                    break;
-                case 'triangle':
-                case 'polyVertex':
-                    object.hasControls = false;
-                    object.lockRotation = true;
-                    object.lockScalingX = true;
-                    object.lockScalingY = true;
-                    object.hasRotatingPoint = false;
-                    break;
-                case 'line':
-                    object.lockRotation = true;
-                    object.lockScalingX = true;
-                    object.lockScalingY = true;
-                    object.hasRotatingPoint = false;
-                    object.lockMovementY = object.lockMovementX = true;
-                    object.hasControls = object.hasBorders = false;
-                    object.perPixelTargetFind = true; //this could be problematic
-                    break;
-                case 'rectangleWorkspace':
-                case 'stickyNote':
-                    object.hasControls = object.hasBorders = true;
-                    break;
-                case 'polygon':
-                    object.hasControls = object.hasBorders = true;
-                    object.hasRotatingPoint = true;
-                    object.lockScalingX = true;
-                    object.lockScalingY = true;
-                    object.lockRotation = false;
-                    break;
-                default:
-                    object.hasControls = object.hasBorders = false;
-                    break;
-            }
-            if (object.reviewCircle) {
-                object.lockMovementY = object.lockMovementX = true;
-                object.selectable = false;
-            }
-
-            if (object.type === 'polygon') {
-                object.objectCaching = false;
-            }
-
-            if (object.type === 'circle' && object.groupType === 'arrow') {
-                object.lockRotation = true;
-                object.lockScalingX = true;
-                object.lockScalingY = true;
-                object.hasRotatingPoint = false;
-                object.hasControls = false;
-            }
-        },
-
-        /**
-        * Selects a group of objects by id, setting them active, displaying shadows and decorations
-        * @param {groupId} id.
-        */
-        selectObjectsByGroup: function (groupId) {
-            if (groupId) {
-                var group = self.selectors.getObjectGroup(groupId.toLowerCase());
-                self.activeSelectionGroupId = groupId;
-
-                for (var item in group) {
-                    if (group.hasOwnProperty(item)) {
-                        group[item].set('active', true);
-
-                        var showDecorations = false;
-                        var containsAdder = group[item].type === 'circle' && group[item].adder && group[item].adder !== 0;
-                        var containsElevation = group[item].type === 'circle' && group[item].elevation && group[item].elevation !== 0 && group[item].decorations && group[item].decorations.length > 0;
-
-                        if (group[item].type === 'line' || containsAdder) {
-                            if (!group[item].decorations) {
-                                var lengthText = self.decorations.drawLengthText(group[item].length + self.DRAWINGSCALE.drawingUoM.abbreviation, { groupType: group[item].groupType });
-                                var persist = (group[item].groupType === 'dimensionLine' || containsAdder);
-
-                                self.decorations.attach(group[item], lengthText, persist);
-                            }
-                            showDecorations = true;
-                        }
-                        else if (containsElevation) {
-                            showDecorations = true;
-                        }
-
-                        if (showDecorations) {
-                            group[item].updateDecorations();
-                            group[item].visibleDecorations = true;
-                            group[item].showDecorations(true);
-                        }
-
-                        group[item].setShadow(self.utils.drawShadow(self.SELECT_SHADOW));
-                    }
-                }
-                return group;
-            }
-
-        },
-
-        /**
-        * Clears selected objects by groupId
-        * @param {groupId} id.
-        */
-        deselectObjectsByGroup: function (groupId) {
-            if (groupId) {
-                var group = self.selectors.getObjectGroup(groupId.toLowerCase());
-                self.activeSelectionGroupId = null;
-                for (var item in group) {
-                    if (group.hasOwnProperty(item)) {
-
-                        if (group[item].decorations) {
-                            group[item].showDecorations(false);
-                        }
-                        if ((group[item].counted && group[item].takeoffId) || !self.utils.isObjectTakeoffType(group[item]))
-                            group[item].setShadow(null);
-                        else if (self.renderShadows)
-                            group[item].setShadow(self.utils.drawShadow(self.UNLINKED_SHADOW));
-                        else
-                            group[item].setShadow(null);
-
-
-                    }
-                }
-                return group;
-            }
-
-        },
-
-
-        selectObjectsByTakeoff: function (takeoffId) {
-            var group = self.selectors.getObjectsByTakeoffId(takeoffId);
-
-            for (var item in group) {
-                if (group.hasOwnProperty(item)) {
-                    self.utils.selectObjectsByGroup(group[0].groupId);
-                }
-            }
-            return group;
-        },
-
-        getDetailScale: function (object) {
-
-            var detailScale = {
-                detailScaleMultiplier: null,
-                workspaceId: ''
-            };
-            var workspaces = self.canvas.getObjects('rectangleWorkspace');
-
-
-            for (var space in workspaces) {
-                if (workspaces.hasOwnProperty(space)) {
-                    if (workspaces[space].intersectsWithObject(object) || object.isContainedWithinObject(workspaces[space])) {
-                        if (workspaces[space].detailScale) {
-                            if (workspaces[space].detailScale.screenUoM) {
-                                detailScale.detailScaleMultiplier = self.calculate.scaleMultiplier(workspaces[space].detailScale);
-                                detailScale.workspaceId = workspaces[space].id;
-                            }
-                        }
-                    }
-                }
-            }
-
-
-            return detailScale;
-        },
-
-        getObjectsWorkspace: function (object) {
-            // add different types when we support them
-            // TODO add support for hover cursor
-            var newWorkspaceId = '';
-            var detailScaleMultiplier = {};
-            var workspaces = self.canvas.getObjects('rectangleWorkspace');
-            for (var space in workspaces) {
-                if (workspaces.hasOwnProperty(space)) {
-                    if (workspaces[space].intersectsWithObject(object) || object.isContainedWithinObject(workspaces[space])) {
-                        newWorkspaceId = workspaces[space].id;
-                        if (workspaces[space].detailScale !== undefined) {
-                            if (workspaces[space].detailScale.screenUoM) {
-                                detailScaleMultiplier = self.calculate.scaleMultiplier(workspaces[space].detailScale);
-                            }
-                        }
-                    }
-                }
-            }
-
-
-            if (object.workspaceId !== newWorkspaceId) {
-                object.workspaceId = newWorkspaceId;
-                object.detailScaleMultiplier = detailScaleMultiplier;
-            }
-
-
-            if (!object.workspaceId) {
-                object.workspaceId = '';
-                object.detailScaleMultiplier = null;
-            }
-
-        },
-
-        resetActiveTool: function () {
-
-            self.tool = {
-                name: '',
-                selectMode: false,
-                groupMode: true
-            };
-            self.canvas.defaultCursor = 'default';
-            self.runInProgress = false;
-            
-            if (self.canvas.isDrawingMode === true) {
-                self.canvas.isDrawingMode = false;
-
-            }
-            self.enableAll();
-            self.callback({ name: self.CALLBACK.toolChangedCallBack, type: "notify", data: { tool: self.tool, activeToolId: null } });
-
-            self.setHoverCursor();
-        },
-
-        generateGuid: function () {
-            var d = new Date().getTime();
-            var uuid = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
-                var r = (d + Math.random() * 16) % 16 | 0;
-                d = Math.floor(d / 16);
-                return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
-            });
-            return uuid;
-        },
-
-        drawShadow: function (options) {
-            return {
-                color: options.color || 'rgba(0,0,0,0.8)',
-                blur: options.blur,
-                offsetX: options.offsetX,
-                offsetY: options.offsetY,
-                affectStroke: options.affectStroke
-            };
-        },
-
-        convertHexToRGBA: function (hex, opacity) {
-            if (hex.length > 7)
-                return hex;
-
-            hex = hex.replace('#', '');
-            var r = parseInt(hex.substring(0, 2), 16);
-            var g = parseInt(hex.substring(2, 4), 16);
-            var b = parseInt(hex.substring(4, 6), 16);
-
-            var result = 'rgba(' + r + ',' + g + ',' + b + ',' + opacity / 100 + ')';
-            return result;
-        },
-
-        shadeColor: function (color, percent) {
-            var f = parseInt(color.slice(1), 16), t = percent < 0 ? 0 : 255, p = percent < 0 ? percent * -1 : percent, R = f >> 16, G = f >> 8 & 0x00FF, B = f & 0x0000FF;
-            return "#" + (0x1000000 + (Math.round((t - R) * p) + R) * 0x10000 + (Math.round((t - G) * p) + G) * 0x100 + (Math.round((t - B) * p) + B)).toString(16).slice(1);
-        },
-
-        setObjectSpecialStyle: function (object) {
-
-            //TODO rethink this for supporting apps with different style reqs
-            //inject style rules with canvas config?
-            //Rules
-            //Objects can be takeoff or not takeoff
-            //takeoff = full color no shadow
-            //no changing dashed line appearence
-            //non takeoff = semi transparent with shadow
-            //disconnected behavior is the same for both using the counted property.
-            //disconnected style is 1% visibility on the line and 5% on the circle
-            //shadows are still displayed via self.renderShadow
-
-            if (object.type === 'text')
-                return;
-
-            var objectStyles = readObjectStyles(object);
-
-            if (self.renderShadows && objectStyles.isTakeoff && objectStyles.counted && !objectStyles.linked)
-                object.setShadow(self.utils.drawShadow(self.UNLINKED_SHADOW));
-            else
-                object.setShadow(null);
-
-            //takeoff
-            if (objectStyles.isTakeoff && !objectStyles.counted) { //disconnected (uncounted) takeoff object
-                objectStyles.stroke = self.utils.convertHexToRGBA(objectStyles.stroke, 1);
-                objectStyles.fill = self.utils.convertHexToRGBA(objectStyles.fill, 10);
-            }
-            else if (objectStyles.isTakeoff && !objectStyles.linked) { //unlinked takeoff object
-                objectStyles.stroke = self.utils.convertHexToRGBA(objectStyles.stroke, 40);
-                objectStyles.fill = self.utils.convertHexToRGBA(objectStyles.fill, 40);
-            }
-
-            // non take off objects
-            if (!objectStyles.isTakeoff && (((object.groupType !== 'arrow') && (object.type === 'circle')) || object.type === 'rectangleWorkspace' || object.type === 'rect' || object.type === 'polygon' || object.groupType === 'searchBox')) {
-                objectStyles.fill = self.utils.convertHexToRGBA(objectStyles.fill, 10);
-            }
-
-            object.set({
-                stroke: object.type === 'amorphousVertex' ? objectStyles.vertexStroke : objectStyles.stroke,
-                fill: objectStyles.fill,
-                strokeDashArray: objectStyles.strokeDashArray
-            });
-
-            function readObjectStyles(object) {
-                var objectStyles = {
-                    stroke: '#000000',
-                    vertexStroke: '#000000',
-                    fill: '#000000',
-                    strokeDashArray: null,
-                    isTakeoff: false,
-                    linked: false,
-                    counted: false
-                };
-
-                // fall back support for old objects
-                // if old object does not have base properties just use the existing one
-                objectStyles.stroke = object.stroke ? object.stroke : objectStyles.stroke;
-                objectStyles.vertexStroke = object.stroke ? object.stroke : objectStyles.stroke;
-                objectStyles.fill = object.fill ? object.fill : objectStyles.fill;
-                objectStyles.strokeDashArray = object.strokeDashArray ? object.strokeDashArray : objectStyles.strokeDashArray;
-
-                if (object.groupType === 'highlighter') {
-                    objectStyles.fill = null;
-                }
-
-                if (object.baseStroke) {
-                    objectStyles.stroke = object.baseStroke;
-                }
-                if (object.baseFill) {
-                    objectStyles.fill = object.baseFill;
-                }
-                if (object.baseStrokeDashArray) {
-                    objectStyles.strokeDashArray = object.baseStrokeDashArray;
-                }
-
-                if (object.baseVertexStroke) {
-                    objectStyles.vertexStroke = object.baseVertexStroke;
-                }
-
-                if (object.type === 'circle') {
-                    objectStyles.stroke = object.baseVertexStroke; // circles can be different colors
-                }
-
-                if (object.type === 'path-group') {
-
-                }
-
-                if (object.type === 'circle' && (object.groupType === 'connectedLine' || object.radius < 15)) {
-                    objectStyles.strokeDashArray = null;
-                }
-
-                if (object.takeoffId)
-                    objectStyles.linked = true;
-
-                objectStyles.counted = object.counted;
-
-                objectStyles.isTakeoff = self.utils.isObjectTakeoffType(object);
-
-                return objectStyles;
-            }
-        },
-
-        isObjectTakeoffType: function (object) {
-            switch (object.groupType) {
-                case 'connectedLine':
-                case 'pointGroup':
-                case 'searchResults':
-                    return true;
-                case 'arrow':
-                case 'rectangle':
-                case 'circle':
-                case 'connectedPolygon':
-                    return false;
-                default:
-                    return false;
-
-            }
-        },
-
-        getObjectGroupCounts: function (group) {
-
-            var count = 0;
-            var countedCount = 0;
-            var length = 0;
-            var countedLength = 0;
-            var segments = 0;
-            var countedSegments = 0;
-            var hasAdders = false;
-            var selAdderValue = 0;
-            var adderCounts = {};
-            group = _.sortBy(group, 'ordinal'); //always count groups in an ordinal order
-            for (var obj in group) {
-                if (group.hasOwnProperty(obj)) {
-
-                    let thisObject = group[obj];
-                    let hasLength = thisObject.length && thisObject.length > 0;
-                    let addCountedLength = hasLength && thisObject.groupType !== 'pointGroup';
-
-                    if (thisObject.groupType === 'connectedLine' && !thisObject.type.endsWith('line')) {
-                        addCountedLength = false;
-                    }
-
-                    if (addCountedLength) {
-                        length += thisObject.length;
-                        countedLength += thisObject.length;
-                    }
-
-                    if (!thisObject.elevation) {
-                        thisObject.elevation = 0;
-                    }
-
-
-                    //only start counting elevation at the second circle
-                    if (obj >= 2) {
-                        if (thisObject.type === 'circle' &&
-                            thisObject.groupType === 'connectedLine' &&
-                            thisObject.elevation !== undefined && thisObject.elevation !== null) {
-                            var delta = 0;
-                            if (group.length > 2 && obj >= 2) {
-                                delta = Math.abs(thisObject.elevation - group[obj - 2].elevation);
-                            } else {
-                                //  delta = Math.abs(thisObject.elevation); first point elevation doesn't get added
-                            }
-                            length += delta;
-                            if (thisObject.counted) {
-                                countedLength += delta;
-                                //if point is at an elevation change it counts as 2
-                                if (delta > 0)
-                                    countedCount++; //elevation change points count as 2
-                            }
-                        }
-                    }
-
-
-                    if (thisObject.type === 'circle' &&
-                        thisObject.groupType === 'connectedLine' &&
-                        thisObject.adder &&
-                        thisObject.adder > 0) {
-                        hasAdders = true;
-                        if (adderCounts[thisObject.adder])
-                            adderCounts[thisObject.adder] += thisObject.adder;
-                        else
-                            adderCounts[thisObject.adder] = thisObject.adder;
-
-                        selAdderValue = thisObject.adder;
-                        length += thisObject.adder;
-                        countedLength += thisObject.adder;
-                    }
-
-                    if (thisObject.type === 'circle') {
-                        count++;
-                        if (thisObject.counted) {
-                            countedCount++;
-                        }
-                    }
-                    if (thisObject.type === 'line') {
-                        segments++;
-                        if (thisObject.counted) {
-                            countedSegments++;
-                        }
-                    }
-                }
-            }
-
-            var groupCount = {
-                totalCount: count,
-                countedCount: countedCount,
-                totalSegments: segments,
-                countedSegments: countedSegments,
-                totalLength: length,
-                countedLength: countedLength,
-                adderCounts: adderCounts
-            };
-            return groupCount;
-        },
-
-        getCMUoM: function (value) {
-            if (value.name === 'Centimeters') {
-                return true;
-            }
-            else { return false; }
-        },
-
-        getInUoM: function (value) {
-            if (value.name === 'Inches') {
-                return true;
-            }
-            else { return false; }
-        },
-
-        getFtUoM: function (value) {
-            if (value.name === 'Feet') {
-                return true;
-            }
-            else { return false; }
-        },
-
-        getMUoM: function (value) {
-            if (value.name === 'Meters') {
-                return true;
-            }
-            else { return false; }
+var MEPCanvas = (function(self) {
+  // common utility functions
+  self.utils = {
+    /**
+     * Lock object movement
+     * @param {objects} the objects to lock.
+     */
+    lockObjectsMovement: function(objects) {
+      self.utils.toggleObjectsMovement(objects, true);
+    },
+
+    /**
+     * Unlock object movement
+     * @param {objects} the objects to lock.
+     */
+    unlockObjectsMovement: function(objects) {
+      self.utils.toggleObjectsMovement(objects, false);
+    },
+
+    /**
+     * Toggle object movement
+     * @param {objects} the objects to lock.
+     * @param {lock} the lock state bool.
+     */
+    toggleObjectsMovement: function(objects, lock) {
+      for (var obj in objects) {
+        if (objects.hasOwnProperty(obj)) {
+          objects[obj].lockMovementX = lock;
+          objects[obj].lockMovementY = lock;
         }
-    };
+      }
+    },
 
-    return self;
-}(MEPCanvas || {}));
+    /**
+     * Helper function to set a group of objects selection behavior
+     * @param {objects} the objects to define selection behavior of.
+     */
+    setObjectsSelectionBehavior: function(objects) {
+      for (var obj in objects) {
+        if (objects.hasOwnProperty(obj)) {
+          self.utils.setObjectSelectionBehavior(objects[obj]);
+        }
+      }
+    },
+
+    /**
+     * Sets the behavior of an object when it's selected, controls selection border style, selectable state and how much of the object can be modified.
+     * @param {objects} the object to configure.
+     */
+    setObjectSelectionBehavior: function(object) {
+      object.perPixelTargetFind = true;
+      object.hasControls = object.hasBorders = true;
+
+      if (object.locked) object.selectable = false;
+      else object.selectable = true;
+
+      if (object.specialType === "crossPoint" || object.specialType) object.selectable = false;
+
+      var selectStyle = self.SELECT_STYLE.unlinked;
+
+      if (object.takeoffId) {
+        selectStyle = self.SELECT_STYLE.linked;
+      }
+      if (object.apprentice) {
+        selectStyle = self.SELECT_STYLE.apprentice;
+      }
+
+      object.set({
+        borderColor: selectStyle.border,
+        cornerColor: selectStyle.corner,
+        cornerSize: selectStyle.cornerSize,
+        borderScaleFactor: selectStyle.borderScaleFactor,
+        transparentCorners: false,
+        padding: selectStyle.padding,
+        borderDashArray: selectStyle.borderDashArray
+      });
+
+      switch (object.type) {
+        case "circle":
+        case "amorphousVertex":
+        case "rect":
+          if (object.groupType !== "connectedLine" && object.groupType !== "dimensionLine" && object.groupType !== "pointGroup" && object.groupType !== "searchResults") {
+            object.hasControls = object.hasBorders = true;
+            object.lockScalingX = false;
+            object.lockScalingY = false;
+          } else {
+            object.hasControls = false;
+            object.lockRotation = true;
+            object.lockScalingX = true;
+            object.lockScalingY = true;
+            object.hasRotatingPoint = false;
+          }
+          break;
+        case "group":
+          object.hasControls = object.hasBorders = true;
+          object.perPixelTargetFind = false;
+          object.lockScalingX = false;
+          object.lockScalingY = false;
+          break;
+        case "triangle":
+        case "polyVertex":
+          object.hasControls = false;
+          object.lockRotation = true;
+          object.lockScalingX = true;
+          object.lockScalingY = true;
+          object.hasRotatingPoint = false;
+          break;
+        case "line":
+          object.lockRotation = true;
+          object.lockScalingX = true;
+          object.lockScalingY = true;
+          object.hasRotatingPoint = false;
+          object.lockMovementY = object.lockMovementX = true;
+          object.hasControls = object.hasBorders = false;
+          object.perPixelTargetFind = true; //this could be problematic
+          break;
+        case "rectangleWorkspace":
+        case "stickyNote":
+          object.hasControls = object.hasBorders = true;
+          break;
+        case "polygon":
+          object.hasControls = object.hasBorders = true;
+          object.hasRotatingPoint = true;
+          object.lockScalingX = true;
+          object.lockScalingY = true;
+          object.lockRotation = false;
+          break;
+        default:
+          object.hasControls = object.hasBorders = false;
+          break;
+      }
+      if (object.reviewCircle) {
+        object.lockMovementY = object.lockMovementX = true;
+        object.selectable = false;
+      }
+
+      if (object.type === "polygon") {
+        object.objectCaching = false;
+      }
+
+      if (object.type === "circle" && object.groupType === "arrow") {
+        object.lockRotation = true;
+        object.lockScalingX = true;
+        object.lockScalingY = true;
+        object.hasRotatingPoint = false;
+        object.hasControls = false;
+      }
+    },
+
+    /**
+     * Selects a group of objects by id, setting them active, displaying shadows and decorations
+     * @param {groupId} id.
+     */
+    selectObjectsByGroup: function(groupId) {
+      if (groupId) {
+        var group = self.selectors.getObjectGroup(groupId.toLowerCase());
+        self.activeSelectionGroupId = groupId;
+
+        for (var item in group) {
+          if (group.hasOwnProperty(item)) {
+            group[item].set("active", true);
+
+            var showDecorations = false;
+            var containsAdder = group[item].type === "circle" && group[item].adder && group[item].adder !== 0;
+            var containsElevation = group[item].type === "circle" && group[item].elevation && group[item].elevation !== 0 && group[item].decorations && group[item].decorations.length > 0;
+
+            if (group[item].type === "line" || containsAdder) {
+              if (!group[item].decorations) {
+                var lengthText = self.decorations.drawLengthText(group[item].length + self.DRAWINGSCALE.drawingUoM.abbreviation, { groupType: group[item].groupType });
+                var persist = group[item].groupType === "dimensionLine" || containsAdder;
+
+                self.decorations.attach(group[item], lengthText, persist);
+              }
+              showDecorations = true;
+            } else if (containsElevation) {
+              showDecorations = true;
+            }
+
+            if (showDecorations) {
+              group[item].updateDecorations();
+              group[item].visibleDecorations = true;
+              group[item].showDecorations(true);
+            }
+
+            group[item].setShadow(self.utils.drawShadow(self.SELECT_SHADOW));
+          }
+        }
+        return group;
+      }
+    },
+
+    /**
+     * Clears selected objects by groupId
+     * @param {groupId} id.
+     */
+    deselectObjectsByGroup: function(groupId) {
+      if (groupId) {
+        var group = self.selectors.getObjectGroup(groupId.toLowerCase());
+        self.activeSelectionGroupId = null;
+        for (var item in group) {
+          if (group.hasOwnProperty(item)) {
+            if (group[item].decorations) {
+              group[item].showDecorations(false);
+            }
+            if ((group[item].counted && group[item].takeoffId) || !self.utils.isObjectTakeoffType(group[item])) group[item].setShadow(null);
+            else if (self.renderShadows) group[item].setShadow(self.utils.drawShadow(self.UNLINKED_SHADOW));
+            else group[item].setShadow(null);
+          }
+        }
+        return group;
+      }
+    },
+
+    selectObjectsByTakeoff: function(takeoffId) {
+      var group = self.selectors.getObjectsByTakeoffId(takeoffId);
+
+      for (var item in group) {
+        if (group.hasOwnProperty(item)) {
+          self.utils.selectObjectsByGroup(group[0].groupId);
+        }
+      }
+      return group;
+    },
+
+    getDetailScale: function(object) {
+      var detailScale = {
+        detailScaleMultiplier: null,
+        workspaceId: ""
+      };
+      var workspaces = self.canvas.getObjects("rectangleWorkspace");
+
+      for (var space in workspaces) {
+        if (workspaces.hasOwnProperty(space)) {
+          if (workspaces[space].intersectsWithObject(object) || object.isContainedWithinObject(workspaces[space])) {
+            if (workspaces[space].detailScale) {
+              if (workspaces[space].detailScale.screenUoM) {
+                detailScale.detailScaleMultiplier = self.calculate.scaleMultiplier(workspaces[space].detailScale);
+                detailScale.workspaceId = workspaces[space].id;
+              }
+            }
+          }
+        }
+      }
+
+      return detailScale;
+    },
+
+    getObjectsWorkspace: function(object) {
+      // add different types when we support them
+      // TODO add support for hover cursor
+      var newWorkspaceId = "";
+      var detailScaleMultiplier = {};
+      var workspaces = self.canvas.getObjects("rectangleWorkspace");
+      for (var space in workspaces) {
+        if (workspaces.hasOwnProperty(space)) {
+          if (workspaces[space].intersectsWithObject(object) || object.isContainedWithinObject(workspaces[space])) {
+            newWorkspaceId = workspaces[space].id;
+            if (workspaces[space].detailScale !== undefined) {
+              if (workspaces[space].detailScale.screenUoM) {
+                detailScaleMultiplier = self.calculate.scaleMultiplier(workspaces[space].detailScale);
+              }
+            }
+          }
+        }
+      }
+
+      if (object.workspaceId !== newWorkspaceId) {
+        object.workspaceId = newWorkspaceId;
+        object.detailScaleMultiplier = detailScaleMultiplier;
+      }
+
+      if (!object.workspaceId) {
+        object.workspaceId = "";
+        object.detailScaleMultiplier = null;
+      }
+    },
+
+    resetActiveTool: function() {
+      self.tool = {
+        name: "",
+        selectMode: false,
+        groupMode: true
+      };
+      self.canvas.defaultCursor = "default";
+      self.runInProgress = false;
+
+      if (self.canvas.isDrawingMode === true) {
+        self.canvas.isDrawingMode = false;
+      }
+      self.enableAll();
+      self.callback({ name: self.CALLBACK.toolChangedCallBack, type: "notify", data: { tool: self.tool, activeToolId: null } });
+
+      self.setHoverCursor();
+    },
+
+    generateGuid: function() {
+      var d = new Date().getTime();
+      var uuid = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function(c) {
+        var r = (d + Math.random() * 16) % 16 | 0;
+        d = Math.floor(d / 16);
+        return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
+      });
+      return uuid;
+    },
+
+    drawShadow: function(options) {
+      return {
+        color: options.color || "rgba(0,0,0,0.8)",
+        blur: options.blur,
+        offsetX: options.offsetX,
+        offsetY: options.offsetY,
+        affectStroke: options.affectStroke
+      };
+    },
+
+    convertHexToRGBA: function(hex, opacity) {
+      if (hex.length > 7) return hex;
+
+      hex = hex.replace("#", "");
+      var r = parseInt(hex.substring(0, 2), 16);
+      var g = parseInt(hex.substring(2, 4), 16);
+      var b = parseInt(hex.substring(4, 6), 16);
+
+      var result = "rgba(" + r + "," + g + "," + b + "," + opacity / 100 + ")";
+      return result;
+    },
+
+    shadeColor: function(color, percent) {
+      var f = parseInt(color.slice(1), 16),
+        t = percent < 0 ? 0 : 255,
+        p = percent < 0 ? percent * -1 : percent,
+        R = f >> 16,
+        G = (f >> 8) & 0x00ff,
+        B = f & 0x0000ff;
+      return "#" + (0x1000000 + (Math.round((t - R) * p) + R) * 0x10000 + (Math.round((t - G) * p) + G) * 0x100 + (Math.round((t - B) * p) + B)).toString(16).slice(1);
+    },
+
+    setObjectSpecialStyle: function(object) {
+      //TODO rethink this for supporting apps with different style reqs
+      //inject style rules with canvas config?
+      //Rules
+      //Objects can be takeoff or not takeoff
+      //takeoff = full color no shadow
+      //no changing dashed line appearence
+      //non takeoff = semi transparent with shadow
+      //disconnected behavior is the same for both using the counted property.
+      //disconnected style is 1% visibility on the line and 5% on the circle
+      //shadows are still displayed via self.renderShadow
+
+      if (object.type === "text") return;
+
+      var objectStyles = readObjectStyles(object);
+
+      if (self.renderShadows && objectStyles.isTakeoff && objectStyles.counted && !objectStyles.linked) object.setShadow(self.utils.drawShadow(self.UNLINKED_SHADOW));
+      else object.setShadow(null);
+
+      //takeoff
+      if (objectStyles.isTakeoff && !objectStyles.counted) {
+        //disconnected (uncounted) takeoff object
+        objectStyles.stroke = self.utils.convertHexToRGBA(objectStyles.stroke, 1);
+        objectStyles.fill = self.utils.convertHexToRGBA(objectStyles.fill, 10);
+      } else if (objectStyles.isTakeoff && !objectStyles.linked) {
+        //unlinked takeoff object
+        objectStyles.stroke = self.utils.convertHexToRGBA(objectStyles.stroke, 40);
+        objectStyles.fill = self.utils.convertHexToRGBA(objectStyles.fill, 40);
+      }
+
+      // non take off objects
+      if (!objectStyles.isTakeoff && ((object.groupType !== "arrow" && object.type === "circle") || object.type === "rectangleWorkspace" || object.type === "rect" || object.type === "polygon" || object.groupType === "searchBox")) {
+        objectStyles.fill = self.utils.convertHexToRGBA(objectStyles.fill, 10);
+      }
+
+      object.set({
+        stroke: object.type === "amorphousVertex" ? objectStyles.vertexStroke : objectStyles.stroke,
+        fill: objectStyles.fill,
+        strokeDashArray: objectStyles.strokeDashArray
+      });
+
+      function readObjectStyles(object) {
+        var objectStyles = {
+          stroke: "#000000",
+          vertexStroke: "#000000",
+          fill: "#000000",
+          strokeDashArray: null,
+          isTakeoff: false,
+          linked: false,
+          counted: false
+        };
+
+        // fall back support for old objects
+        // if old object does not have base properties just use the existing one
+        objectStyles.stroke = object.stroke ? object.stroke : objectStyles.stroke;
+        objectStyles.vertexStroke = object.stroke ? object.stroke : objectStyles.stroke;
+        objectStyles.fill = object.fill ? object.fill : objectStyles.fill;
+        objectStyles.strokeDashArray = object.strokeDashArray ? object.strokeDashArray : objectStyles.strokeDashArray;
+
+        if (object.groupType === "highlighter") {
+          objectStyles.fill = null;
+        }
+
+        if (object.baseStroke) {
+          objectStyles.stroke = object.baseStroke;
+        }
+        if (object.baseFill) {
+          objectStyles.fill = object.baseFill;
+        }
+        if (object.baseStrokeDashArray) {
+          objectStyles.strokeDashArray = object.baseStrokeDashArray;
+        }
+
+        if (object.baseVertexStroke) {
+          objectStyles.vertexStroke = object.baseVertexStroke;
+        }
+
+        if (object.type === "circle") {
+          objectStyles.stroke = object.baseVertexStroke; // circles can be different colors
+        }
+
+        if (object.type === "path-group") {
+        }
+
+        if (object.type === "circle" && (object.groupType === "connectedLine" || object.radius < 15)) {
+          objectStyles.strokeDashArray = null;
+        }
+
+        if (object.takeoffId) objectStyles.linked = true;
+
+        objectStyles.counted = object.counted;
+
+        objectStyles.isTakeoff = self.utils.isObjectTakeoffType(object);
+
+        return objectStyles;
+      }
+    },
+
+    isObjectTakeoffType: function(object) {
+      switch (object.groupType) {
+        case "connectedLine":
+        case "pointGroup":
+        case "searchResults":
+          return true;
+        case "arrow":
+        case "rectangle":
+        case "circle":
+        case "connectedPolygon":
+          return false;
+        default:
+          return false;
+      }
+    },
+
+    getObjectGroupCounts: function(group) {
+      var count = 0;
+      var countedCount = 0;
+      var length = 0;
+      var countedLength = 0;
+      var segments = 0;
+      var countedSegments = 0;
+      var hasAdders = false;
+      var selAdderValue = 0;
+      var adderCounts = {};
+      group = _.sortBy(group, "ordinal"); //always count groups in an ordinal order
+      for (var obj in group) {
+        if (group.hasOwnProperty(obj)) {
+          let thisObject = group[obj];
+          let hasLength = thisObject.length && thisObject.length > 0;
+          let addCountedLength = hasLength && thisObject.groupType !== "pointGroup";
+
+          if (thisObject.groupType === "connectedLine" && !thisObject.type.endsWith("line")) {
+            addCountedLength = false;
+          }
+
+          if (addCountedLength) {
+            length += thisObject.length;
+            countedLength += thisObject.length;
+          }
+
+          if (!thisObject.elevation) {
+            thisObject.elevation = 0;
+          }
+
+          //only start counting elevation at the second circle
+          if (obj >= 2) {
+            if (thisObject.type === "circle" && thisObject.groupType === "connectedLine" && thisObject.elevation !== undefined && thisObject.elevation !== null) {
+              var delta = 0;
+              if (group.length > 2 && obj >= 2) {
+                delta = Math.abs(thisObject.elevation - group[obj - 2].elevation);
+              } else {
+                //  delta = Math.abs(thisObject.elevation); first point elevation doesn't get added
+              }
+              length += delta;
+              if (thisObject.counted) {
+                countedLength += delta;
+                //if point is at an elevation change it counts as 2
+                if (delta > 0) countedCount++; //elevation change points count as 2
+              }
+            }
+          }
+
+          if (thisObject.type === "circle" && thisObject.groupType === "connectedLine" && thisObject.adder && thisObject.adder > 0) {
+            hasAdders = true;
+            if (adderCounts[thisObject.adder]) adderCounts[thisObject.adder] += thisObject.adder;
+            else adderCounts[thisObject.adder] = thisObject.adder;
+
+            selAdderValue = thisObject.adder;
+            length += thisObject.adder;
+            countedLength += thisObject.adder;
+          }
+
+          if (thisObject.type === "circle") {
+            count++;
+            if (thisObject.counted) {
+              countedCount++;
+            }
+          }
+          if (thisObject.type === "line") {
+            segments++;
+            if (thisObject.counted) {
+              countedSegments++;
+            }
+          }
+        }
+      }
+
+      var groupCount = {
+        totalCount: count,
+        countedCount: countedCount,
+        totalSegments: segments,
+        countedSegments: countedSegments,
+        totalLength: length,
+        countedLength: countedLength,
+        adderCounts: adderCounts
+      };
+      return groupCount;
+    },
+
+    getCMUoM: function(value) {
+      if (value.name === "Centimeters") {
+        return true;
+      } else {
+        return false;
+      }
+    },
+
+    getInUoM: function(value) {
+      if (value.name === "Inches") {
+        return true;
+      } else {
+        return false;
+      }
+    },
+
+    getFtUoM: function(value) {
+      if (value.name === "Feet") {
+        return true;
+      } else {
+        return false;
+      }
+    },
+
+    getMUoM: function(value) {
+      if (value.name === "Meters") {
+        return true;
+      } else {
+        return false;
+      }
+    },
+
+    isDisconnectedGroupValid: function(object) {
+      var disconnectedGroups = [];
+      var disconnectedGroup = { lines: 0, circles: [] };
+      var connectedObjects = self.selectors.getObjectGroup(object.groupId);
+
+      for (var i = 0; i < connectedObjects.length; i++) {
+        if (connectedObjects[i].type === "line" && connectedObjects[i].counted) {
+          disconnectedGroup.lines++;
+        } else if (connectedObjects[i].type === "line" && !connectedObjects[i].counted) {
+          disconnectedGroups.push(disconnectedGroup);
+          disconnectedGroup = { lines: 0, circles: [] };
+        } else if (connectedObjects[i].type === "circle") {
+          disconnectedGroup.circles.push(connectedObjects[i]);
+        }
+      }
+
+      disconnectedGroups.push(disconnectedGroup);
+
+      for (var j = 0; j < disconnectedGroups.length; j++) {
+        for (var k = 0; k < disconnectedGroups[j].circles.length; k++) {
+          if (disconnectedGroups[j].circles[k].id === object.id) {
+            if (disconnectedGroups[j].lines <= 1) {
+              return false;
+            }
+          }
+        }
+      }
+
+      return true;
+    },
+
+    canObjectBeDeleted: function(object) {
+      if (object.multiDrawingLink) {
+        self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "You cannot delete a linked point to a run on another drawing." } });
+        return false;
+      }
+
+      //if we're down to 2 points in a connected line, they can't delete any more points.
+      var connectedObjects = self.selectors.getObjectGroup(object.groupId);
+
+      if (!connectedObjects || connectedObjects[0] === undefined) {
+        self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "An error occured while deleting a point. Please try again shortly." } });
+        return false;
+      }
+
+      //last object in a group can't be deleted
+      if (object.takeoffId && connectedObjects.length <= 1 && (connectedObjects[0].groupType === "pointGroup" || connectedObjects[0].groupType === "searchResults")) {
+        self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "You cannot delete the last point on a count linked to estimating." } });
+        return false;
+      }
+
+      if (object.connectionIds && object.connectionIds.length >= 3) {
+        self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "Object has multiple connected objects, deleting is restricted, please use shift+del to remove the entire object." } });
+        return false;
+      }
+
+      if (connectedObjects.length <= 3 && connectedObjects[0].groupType === "connectedLine") {
+        self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "You cannot delete any more individual points, press Shift+DEL to delete the whole object." } });
+        return false;
+      }
+
+      return true;
+    },
+
+    destroyObject: function(object) {
+      if (object.decorations) object.removeDecorations();
+      self.canvas.remove(object);
+    },
+
+    clearCanvasTextObjects: function() {
+      self.canvas.remove(self.circleLengthText);
+      self.canvas.remove(self.circleAreaText);
+      self.canvas.remove(self.rectangleLengthText);
+      self.canvas.remove(self.rectangleAreaText);
+    },
+
+    isCanvasEmpty: function() {
+      if (self.canvas.getObjects().length > 0) return false;
+      else return true;
+    },
+
+    deleteLineConnections(lineId, connectedObjects) {
+      for (var obj in connectedObjects) {
+        if (connectedObjects.hasOwnProperty(obj)) {
+          if (connectedObjects[obj].type === "circle" && connectedObjects[obj].connectionIds) {
+            connectedObjects[obj].removeConnection(lineId);
+          }
+        }
+      }
+    },
+
+    connectLineByOrdinal(connection, ordinal, connectedObjects ) {
+      // move inc line from object to next vertex in connectedObjects
+
+      for (var obj in connectedObjects) {
+        if (connectedObjects.hasOwnProperty(obj)) {
+          if (connectedObjects[obj].type === "circle" && connectedObjects[obj].ordinal === ordinal) {
+            self.connections.connect(connectedObjects[obj], connection);
+            connectedObjects[obj].updateConnections();
+          }
+        }
+      }
+    }
+  };
+
+  return self;
+})(MEPCanvas || {});
 
 var MEPCanvas = (function(self) {
     //functions to handle mouse events
@@ -33673,42 +33584,7 @@ var MEPCanvas = (function(self) {
           p.updateConnections();
         }
 
-        //TODO move to updated connections handler
-        // below logic handles objects have 2 vertexs that have angles that relate to each other
-        // a triangle with a line on the opposite end should stay in sync when rotated so that the
-        // angle of the triangle bottom is parallel to the opposite vertex.
         var angle;
-        // if (p.type === "triangle" && p.line1 !== undefined) {
-        //   angle = self.calculate.lineAngle(p.line1.x1, p.line1.y1, p.line1.x2, p.line1.y2);
-        //   p.line1.set({
-        //     x2: p.left,
-        //     y2: p.top
-        //   });
-        //   p.line1.setCoords();
-        //   p.angle = angle + 90;
-        // }
-
-        // if (p.type === "amorphousVertex" && p.line1) {
-        //   angle = self.calculate.lineAngle(p.line1.x1, p.line1.y1, p.line1.x2, p.line1.y2);
-        //   p.line1.set({
-        //     x2: p.left,
-        //     y2: p.top
-        //   });
-        //   p.line1.setCoords();
-        //   p.angle = angle;
-        //   if (p.relatedVertex) p.relatedVertex.angle = angle;
-        // }
-
-        // if (p.type === "amorphousVertex" && p.line2) {
-        //   angle = self.calculate.lineAngle(p.line2.x1, p.line2.y1, p.line2.x2, p.line2.y2);
-        //   p.line2.set({
-        //     x1: p.left,
-        //     y1: p.top
-        //   });
-        //   p.line2.setCoords();
-        //   p.angle = angle;
-        //   if (p.relatedVertex) p.relatedVertex.angle = angle;
-        // }
 
         if (p.type === "circle" && p.arrow !== undefined && p.line2 !== undefined) {
           angle = self.calculate.lineAngle(p.line2.x1, p.line2.y1, p.line2.x2, p.line2.y2);
@@ -35345,7 +35221,8 @@ var MEPCanvas = (function(self) {
             }
           }
         }
-
+        //remove extra line from last circle
+        objectsToSave[objectsToSave.length - 1].removeConnection(line.id);
         self.canvas.remove(line);
 
         if (line.decorations) line.removeDecorations();
