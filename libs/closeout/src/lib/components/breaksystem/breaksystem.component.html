@@ -38,12 +38,12 @@
       </dxi-column>
 
         <dxi-column dataField="adjHoursDisplay" headerCellTemplate="adjHoursDisplayHeader" cellTemplate="defaultCell"
-          [allowEditing]="false" [width]="120">
+          [allowEditing]="false" [width]="120" alignment="right">
           <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
         </dxi-column>
 
         <dxi-column dataField="globalAdjHoursDisplay" headerCellTemplate="globalAdjHoursDisplayHeader"
-          cellTemplate="defaultCell" [allowEditing]="false" [width]="130">
+          cellTemplate="defaultCell" [allowEditing]="false" [width]="130" alignment="right">
         </dxi-column>
 
         <dxi-column dataField="totalHours" headerCellTemplate="totalHoursHeader" cellTemplate="defaultCell"
@@ -51,11 +51,7 @@
           <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
         </dxi-column>
 
-
         <!-- Column Header Templates-->
-        
-   
-
         <div *dxTemplate="let cell of 'defaultHeaderCell'" [attr.data-test-header]="cell.column.dataField">
           {{cell.column.caption}}
         </div>
@@ -73,10 +69,10 @@
 
 
         <!-- Cell Templates-->
-        <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex"
-          [attr.data-test-field]="cell.column.dataField">
-          {{cell.text}}
-        </div>
+        <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex" class="dx-user-name-cell"
+        [attr.data-test-field]="cell.column.dataField" title="{{cell.text}}">
+        {{cell.text}}
+      </div>
 
       </dx-data-grid>
     </div>

@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { CloseoutFacade, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel } from '@hcworkspace/persist';
+import { CloseoutFacade, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel, FinalPricingPayloadModel } from '@hcworkspace/persist';
 import { takeWhile } from 'rxjs/operators';
 
 
@@ -13,7 +13,6 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
 
   constructor(private closeoutFacade: CloseoutFacade) { }
   alive= true;
-
   materialPricingModel: MaterialPricingModel;
   laborPricingModel: LaborPricingModel
   rentalEquipmentPricingModel: RentalEquipmentPricingModel;
