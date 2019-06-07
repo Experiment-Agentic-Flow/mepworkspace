@@ -1002,11 +1002,11 @@ set "sixteenI=        var pendingCount = 0;"
 set "sixteenJ=        var pendingCount = 0; for (var i in this.results) { var result = this.results[i]; if (result.pending) {"
 
 set "sixteenK=        var failCount = 0;"
-set "sixteenL=        var failCount = 0; for (var i in this.results) { if (result.passed && "
+set "sixteenL=        var failCount = 0; for (var i in this.results) { var result = this.results[i]; if (result.passed && "
 set "sixteenM=^!result.pending) {"
 
-set "sixteenN=        var failCount = 0; for (var i in this.results) { if (result.passed && result.pending) {"
-set "sixteenO=        var failCount = 0; for (var i in this.results) { if (^!result.passed && "
+set "sixteenN=        var failCount = 0; for (var i in this.results) { var result = this.results[i]; if (result.passed && result.pending) {"
+set "sixteenO=        var failCount = 0; for (var i in this.results) { var result = this.results[i]; if (^!result.passed && "
 set "sixteenP=^!result.pending) {"
 
 

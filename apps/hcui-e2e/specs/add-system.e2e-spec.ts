@@ -31,7 +31,7 @@ describe('Add System', () => {
     });
 
 
-    it('should add system Potable Water, Cold',
+    it('Test01 should Add System Potable Water Cold',
         () => {
             
             // Create instance of SystemsHelper page object
@@ -41,7 +41,7 @@ describe('Add System', () => {
              
         });
 
-    it('should add system Potable Water, Cold and have picklist Copper, Type L, Press',
+    it('Test02 should Have Picklist Copper Type L Press',
         () => {
             
             // Create instance of SystemsHelper page object
@@ -57,8 +57,6 @@ describe('Add System', () => {
 
         specDone: function(result) {
 
-            console.log('result.description!!!!!!!!!!!!!!!!:' + result.description + '!!!!!!!!!!!!!');
-
             if (result.failedExpectations.length > 0) {
 
                 nameOfFailedItStatementsArray.push(result.description);
@@ -67,7 +65,7 @@ describe('Add System', () => {
             
         }, // end specDone
 
-        suiteDone: function(result) {
+        suiteDone: function() {
 
             let specFileName = 'add-system.e2e-spec.ts';
 
