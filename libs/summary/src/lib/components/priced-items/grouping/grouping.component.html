@@ -1,4 +1,7 @@
 <div class="form-row align-items-center">
+  <div *ngIf="groups.length != 0" class="col-auto">
+    <i id="clear-groups-button" (click)="clear()" class="far fa-trash-alt fa-2x glyph-btn glyph-btn-secondary"></i>
+  </div>
   <div class="col-auto" *ngFor="let group of groups; index as i">
     <select id="group-select-{{i}}" class="form-control" [ngModel]="group.column" (ngModelChange)="selectionChanged(i, $event)">
       <option *ngFor="let column of getColumns(i)" [value]="column.dataField">{{column.name}}</option>

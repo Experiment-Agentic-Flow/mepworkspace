@@ -15,6 +15,12 @@ export class GroupingComponent implements OnChanges {
 
   groups: { column: string }[] = [];
 
+  clear() {
+    this.groups = [];
+    this.selectedColumns = [];
+    this.selectedColumnsChange.emit([]);  
+  }
+
   addGroup() {
     this.groups.push({ column: undefined });
   }
