@@ -4,6 +4,7 @@ export class CostTypeVM {
     name: string;
     order: number;
     iconName: string;
+    lastModified: Date;
     quantityAdjustmentMethod: number;
     costAdjustmentMethod: number;
     displayNameCode: string;
@@ -22,6 +23,6 @@ export class CostTypeVM {
     displayNameUnitCostAdjusted: string;
     displayNameTotal: string;
     displayNameTotalAdjusted: string;
-    displayNameGrossUnitcost: string;
+    displayNameGrossUnitCost: string;
     displayNameGrossTotal: string;
 }

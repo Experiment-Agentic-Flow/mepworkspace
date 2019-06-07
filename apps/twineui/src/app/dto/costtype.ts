@@ -22,7 +22,7 @@ export class CostTypeDto {
     displayNameUnitCostAdjusted: string;
     displayNameTotal: string;
     displayNameTotalAdjusted: string;
-    displayNameGrossUnitcost: string;
+    displayNameGrossUnitCost: string;
     displayNameGrossTotal: string;
 
     isLocked?: boolean;
