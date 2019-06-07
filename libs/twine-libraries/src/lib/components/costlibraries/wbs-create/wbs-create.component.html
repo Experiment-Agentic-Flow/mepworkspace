@@ -1,30 +1,67 @@
 <div class="container-fluid m-0 p-0 h-100">
   <div class="d-flex flex-row-reverse">
-      <div style="margin: 4px 28px 0px 14px;">
-         <i class="ticons ticons-content_close close-button"(click)="cancel()"></i>
-      </div>
+    <div style="margin: 4px 28px 0px 14px;">
+      <i class="ticons ticons-content_close close-button" (click)="cancel()"></i>
+    </div>
   </div>
-       <div class="d-flex flex-row-reverse bd-highlight">
-           <div id="esc-text" class="esc-text" (click)="cancel()" (keyup)="onTabKeyEscape($event)" tabindex="0">Esc</div>
-       </div>
-     <div
-  [ngSwitch]="step"
-  class="content"
-  ondragstart="return true;"
-  ondrop="return false;"
-  style="width:689px !important"
-    >
-        <div *ngSwitchCase="1">
-          <div class="centerVertical">
-               <div id="wizard1-title" class="create-new-wbs center-item">{{ nomenclature.wizard1Title }}</div>
-          </div>
-         <div>
-             <div class="wbs-step-indicator">
-                <mat-icon id="wizard1-step-indicator" svgIcon="wizard:eststep10f2complete" inline="true"></mat-icon>
-             </div>
-         </div>
-             <div id="wbs-box" class="row w-100 ml-0 mr-0" style="margin-top: 168px;">
-             </div>
+  <div class="d-flex flex-row-reverse bd-highlight">
+    <div id="esc-text" class="esc-text" (click)="cancel()" (keyup)="onTabKeyEscape($event)" tabindex="0">Esc</div>
+  </div>
+  <div [ngSwitch]="step" class="content" ondragstart="return true;" ondrop="return false;"
+    style="width:689px !important">
+    <div *ngSwitchCase="1">
+      <div class="centerVertical">
+        <div id="wizard1-title" class="create-new-wbs center-item">{{ nomenclature.wizard1Title }}</div>
+      </div>
+      <div>
+        <div class="wbs-step-indicator">
+          <mat-icon id="wizard1-step-indicator" svgIcon="wizard:eststep10f2complete" inline="true"></mat-icon>
         </div>
-     </div>
+      </div>
+      <div id="wbs-box" class="row w-100 ml-0 mr-0" style="margin-top: 50px;">
+      </div>
+    </div>
+    <div style="margin-left: 75px;">
+      <div class="d-flex flex-row text-input-parent w-100 mt-3"
+        [ngClass]="enableOrDisableButtons ? 'enable-margin' : 'disable-margin'">
+
+        <i class="ticons ticons-circle flex-column"style="font-size:24px;color:#BFBFC6"></i>
+        <div class="flex-column"style="opacity: 0.5;">
+          <div id="create-template" class="common-wbs">{{ nomenclature.createFromTemplate }}</div>
+          <div id="wbs-template" class="typesOf-wbs">{{ nomenclature.templatesOfWorkBreakdownStructures }}</div>
+        </div>
+      </div>
+
+      <div class="d-flex flex-row text-input-parent w-100 mt-3"
+        [ngClass]="enableOrDisableButtons ? 'enable-margin' : 'disable-margin'">
+
+        <i class="ticons ticons-circle flex-column"style="font-size:24px;color:#BFBFC6"></i>
+        <div class="flex-column"style="opacity: 0.5;">
+          <div id="existing-wbs" class="wbs-table-defintions">{{ nomenclature.importWBStable }}</div>
+          <div id="import-existing-wbs" class="wbs-table-edit">{{ nomenclature.existingWBS }}</div>
+
+        </div>
+      </div>
+
+      <div class="d-flex flex-row text-input-parent w-100 mt-3"
+        [ngClass]="enableOrDisableButtons ? 'enable-margin' : 'disable-margin'">
+
+        <i class="ticons ticons-disabled flex-column"style="font-size:24px;color:#005F9E"></i>
+        <div class="flex-column">
+          <div id="create-wbs" class="wbs-option">{{ nomenclature.createyourown }}</div>
+          <div id="wbs-hierarchy" class="wbs-table-control">{{ nomenclature.controlOfWBS }}</div>
+        </div>
+      </div>
+      <div style="width: 100%; margin-top: 43px;" class="d-flex flex-row">
+        <div class="flex-fill"></div>
+        <div id="next-button">
+          <primary-button *ngIf="!currentStepIsLast" width="180px" height="44px" id="next" text="NEXT"
+            i18n-text="Next page button label@@WbsCreateComponent_NextButton" title="Next"
+            i18n-title="Next page aria label for arrow@@WbsCreateComponent_NextArrowAriaLabel"
+            [svgIcon]="'wizard:rightarrow'" (onButton)="next()">
+          </primary-button>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
