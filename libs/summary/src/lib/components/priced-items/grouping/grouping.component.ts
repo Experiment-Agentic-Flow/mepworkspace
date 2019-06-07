@@ -9,10 +9,6 @@ import { ThrowStmt } from '@angular/compiler';
   styleUrls: ['./grouping.component.scss']
 })
 export class GroupingComponent implements OnChanges {
-  constructor() {
-    console.log('construct');
-  }
-
   @Input() availableColumns: { name: string, dataField: string }[];
   @Input() selectedColumns: string[];
   @Output() selectedColumnsChange: EventEmitter<string[]> = new EventEmitter<string[]>();
@@ -38,7 +34,6 @@ export class GroupingComponent implements OnChanges {
     return (this.groups.length == 0 || this.groups[this.groups.length - 1].column !== undefined)
       && this.availableColumns !== undefined && this.groups.length < this.availableColumns.length;
   }
-
 
   ngOnChanges(changes: SimpleChanges): void {
     if(changes['selectedColumns']) {
