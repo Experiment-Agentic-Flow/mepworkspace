@@ -57,6 +57,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @Output() calibrateKnownLengthChangedEvent = new EventEmitter<any>();
 
   @Output() drawingSelectedEvent = new EventEmitter<any>();
+
+  @Output() loadingEvent = new EventEmitter<any>();
+
   items: TakeoffPartView[];
   systems: FlatSystemsView[];
   auditTrail: any;
@@ -120,23 +123,23 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
 
     this.allTakeoff$.subscribe(x => {
-      if(this.enableOST){ 
+      if(this.enableOST){
       if (x) {
         if (x.length === 0) {
           this.tickSheetDataGrid.height = 80;
           this.gridNoTakeoff = true;
         }
         else {
-          
+
             this.monitorTicksheetCollapse();
-           
+
           // this.tickSheetDataGrid.height = '100%';
           this.gridNoTakeoff = false;
         }
       }
     }
     });
-    if(this.enableOST){ 
+    if(this.enableOST){
       this.monitorTicksheetCollapse();
     }
   }
@@ -224,6 +227,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
           this.runPending = false;
           this.startRun(this.newRunInfo);
           this.newRunInfo = null;
+          this.loadingEvent.emit(false);
         }
       }
     });
@@ -581,9 +585,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       //start a new run if quantity is 0 and size has been changed
       this.initNewRun = true;
       this.newRunInfo = ekp;
-      //  setTimeout(() => {
-      //    this.startRun(ekp);
-      //  }, 1000);
+      this.loadingEvent.emit(true);
     }
   }
 

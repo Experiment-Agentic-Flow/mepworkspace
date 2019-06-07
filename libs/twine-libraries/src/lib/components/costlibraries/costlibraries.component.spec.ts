@@ -1,4 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ScrollDispatchModule } from '@angular/cdk/scrolling';
 // Router needs it
 import { RouterTestingModule } from '@angular/router/testing';
 import { TwineCommonModule } from '../../common/twine-common.module';
@@ -6,25 +7,34 @@ import { MatIconModule, MatIcon } from '@angular/material';
 import { MockMatIconComponent } from '../../../test/TestHelper';
 import { Store, StoreModule } from '@ngrx/store';
 
-import { CostLibrariesComponent } from './costlibraries.component';
-import { ItemRowContainerComponent } from './ItemRowContainer/ItemRowContainerComponent';
-import { CreateComponent } from './create/create.component';
 import { TestHelper } from '../../../test/TestHelper';
-import { ViewCostLibrariesComponent } from './viewcostlibraries/viewcostlibraries.component';
 import { CostLibrariesFacade } from '@hcworkspace/twine-persist';
-import { of } from 'rxjs';
 import { costLibrariesFacadeStub } from '../../components/costlibraries/viewcostlibraries/viewcostlibraries.component.spec';
+
+import { CostLibrariesComponent } from './costlibraries.component';
+import { ViewCostLibrariesComponent } from './viewcostlibraries/viewcostlibraries.component';
+import { ItemsContainerComponent } from "./ItemsContainer/ItemsContainerComponent"
+import { ItemRowContainerComponent } from "./ItemRowContainer/ItemRowContainerComponent"
+import { ItemFormItemRowComponent } from "./item-form-item-row/item-form-item-row.component"
+import { ItemFormCostRowComponent } from "./item-form-cost-row/item-form-cost-row.component"
+import { ItemFormGrandRowComponent } from "./item-form-grand-row/item-form-grand-row.component"
 import { WbsRowComponent } from './wbs-row/wbs-row';
 
-// TODO: Fix breakage by ItemRow
-xdescribe(CostLibrariesComponent.name, () => {
+describe(CostLibrariesComponent.name, () => {
   let component: CostLibrariesComponent;
   let fixture: ComponentFixture<CostLibrariesComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [CostLibrariesComponent, ItemRowContainerComponent, ViewCostLibrariesComponent, WbsRowComponent],
-      imports: [RouterTestingModule, MatIconModule, TwineCommonModule, StoreModule.forRoot({})],
+      declarations: [
+        CostLibrariesComponent, ViewCostLibrariesComponent, WbsRowComponent,
+        ItemsContainerComponent, 
+        ItemRowContainerComponent,
+        ItemFormItemRowComponent,
+        ItemFormGrandRowComponent,
+        ItemFormCostRowComponent,
+      ],
+      imports: [RouterTestingModule, MatIconModule, TwineCommonModule, StoreModule.forRoot({}), ScrollDispatchModule],
       providers: [{ provide: Store }, { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub }]
     })
       .overrideModule(MatIconModule, {
