@@ -15,7 +15,7 @@ export class CostLibraryCreationWizard {
     wbsFieldLabel = element(by.id("cl-wizard-wbs-title"));
     wbschips = element.all(by.css("div[id='cl-wizard-wbs-list'] chip div[class='chip centerVertical d-flex flex-row bd-highlight']"));
     wbsChipText = element.all(by.css("div[id='cl-wizard-wbs-list'] chip div[class='chip centerVertical d-flex flex-row bd-highlight'] div[class='chip-text useEllipses']"));
-    escIcon = element(by.css("mat-icon[id='close-icon']"));
+    escIcon = element(by.className("ticons ticons-content_close close-button"));
     escText = element(by.css("div[class='esc-text'][id='esc-text']"));
     toggleButton = element(by.css("div[id='cost-center-toggle-button'] mat-icon"));
     multiPricingTitle = element(by.id("multi-pricing-title"));

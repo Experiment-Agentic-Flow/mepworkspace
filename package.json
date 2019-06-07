@@ -80,6 +80,7 @@
     "npm": "^6.9.0",
     "popper.js": "1.14.7",
     "protractor-beautiful-reporter": "^1.2.7",
+    "protractor-firefox-support": "^1.5.0",
     "rxjs": "^6.4.0",
     "rxjs-compat": "^6.2.2",
     "ts-key-enum": "^2.0.0",
