@@ -24,7 +24,8 @@
       Labor Total
     </div>
     <div class="total-value">
-      3.75 <span class="value-units">hrs</span>
+      <!-- 3.75 <span class="value-units">hrs</span> -->
+      <strong>{{ ( footerLaborTotal$ | async)  | number:'1.3-3'}}</strong><span class="value-units labelPadding">hrs</span>
     </div>
   </div>
 
@@ -33,7 +34,8 @@
       Project Total
     </div>
     <div class="total-value">
-      $75.50
+      <!-- $75.50 -->
+      <strong>{{(footerPriceTotal$ | async) | currency}}</strong>
     </div>
   </div>
 </div>
