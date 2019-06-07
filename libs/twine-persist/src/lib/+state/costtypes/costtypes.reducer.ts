@@ -38,7 +38,7 @@ export interface CostType {
   displayNameUnitCostAdjusted: string;
   displayNameTotal: string;
   displayNameTotalAdjusted: string;
-  displayNameGrossUnitcost: string;
+  displayNameGrossUnitCost: string;
   displayNameGrossTotal: string;
 }
 
