@@ -57,12 +57,12 @@ export class SystemlevelTablesComponent implements OnInit {
     item.disabled = true;
     this.menuItems.push(item);
 
-    item = new DropdownItem(this.getElementText('SystemLevelTableComponent_LaborDefintionAndRates'));
+    item = new DropdownItem(this.getElementText('SystemLevelTableComponent_LaborDefinitionAndRates'));
     item.action = () => this.router.navigate([`/libraries`]);
     item.disabled = true;
     this.menuItems.push(item);
   
-    item = new DropdownItem(this.getElementText('SystemLevelTableComponent_EquipmentDefintionAndRates'));
+    item = new DropdownItem(this.getElementText('SystemLevelTableComponent_EquipmentDefinitionAndRates'));
     item.action = () => this.router.navigate([`/libraries`]);
     item.disabled = true;
     this.menuItems.push(item);
