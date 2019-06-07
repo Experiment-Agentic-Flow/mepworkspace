@@ -15,7 +15,7 @@
         <item-form-item-row style="display: table-cell"
                 [itemRow]="itemRow" 
                 [itemColumnInfos]="itemColumnInfos" 
-                 [testItemUniqueItemCode]="testItemUniqueItemCode" 
+                [testItemUniqueItemCode]="testItemUniqueItemCode" 
                 (fieldChanged)="itemFieldChanged(itemRow, $event)" 
                 (costItemAdded)="costItemAdded(itemRow, $event)" 
                 (costItemRemoved)="costItemRemoved(itemRow, $event)"
@@ -33,8 +33,9 @@
             <twn-tab id="{{id}}-tab1" tabTitle="Costs" i18n-tabTitle="Cost Types@@ItemRowContainer_TabTitle1" icon="common:costtypes" style="background-color:white">
                 <div *ngIf="itemRow.isExpanded && itemRow.costItems.length; else noCost">                 
                     <div class="tab-div">
-                        <ng-container *ngFor="let costItem of itemRow.costItems">
+                        <ng-container *ngFor="let costItem of itemRow.costItems; let row=index">
                             <item-form-cost-row 
+                                id="crow-{{row}}"
                                 [item]="itemRow.item"
                                 [costItem]="costItem" 
                                 [jobCostCategoryWbsItems]="itemRow.jobCostCategoryWbsItems" 
@@ -42,6 +43,7 @@
                          </ng-container>
                          <ng-container *ngFor="let grandCostItem of itemRow.grandCostItems">
                             <item-form-grand-row 
+                                id="grow-{{row}}"
                                 [item]="itemRow.item"
                                 [grandCostItem]="grandCostItem" 
                                 [updated$]="itemRow.grandCostItemUpdated$"
