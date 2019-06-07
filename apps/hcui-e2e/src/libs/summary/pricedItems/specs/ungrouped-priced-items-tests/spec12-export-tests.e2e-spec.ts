@@ -13,7 +13,7 @@ const Excel = require('exceljs');
 
 describe('Ungrouped Priced Items - Export Tests', () => {
     const estimateName = generateUniqueName('PricedItemsExportTests');
-    const workbook = new Excel.Workbook();
+    let workbook = new Excel.Workbook();
     let worksheet = workbook.getWorksheet(1);
     const exportRows: number[] = [0, 1, 2];
     const pricedItemsPage = new PricedItemsPage();
@@ -110,16 +110,16 @@ describe('Ungrouped Priced Items - Export Tests', () => {
             dataArray);
 
         await loginIfUserIsNotAlreadyLoggedIn();
+        await browser.refresh();
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
         await pricedItemsPage.sortByColumn(PricedItemsGridColumns.ItemDescription);
 
-        return await exportSelectedRows(...exportRows).then(async (fileName) => {
-            return await workbook.xlsx.readFile(fileName).then(() => {
-                worksheet = workbook.getWorksheet(1);
-            });
-        });
+        const fileName = await exportSelectedRows(...exportRows);
+        workbook = await workbook.xlsx.readFile(fileName);
+        worksheet = await workbook.getWorksheet(1);
+        return worksheet;
     })
 
     afterAll(() => {

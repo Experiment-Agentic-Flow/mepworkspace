@@ -10,10 +10,11 @@ import { DataPersistence } from '@nrwl/nx';
 import { hot } from '@nrwl/nx/testing';
 
 import { LicenseEffects } from './license.effects';
-import { LoadLicense, LicenseLoaded, LicenseSingleLoaded, LoadSingleLicense } from './license.actions';
-import { RestLicenseService, RestConfigureService } from '@hcworkspace/persist';
+import { LicenseSingleLoaded, LoadSingleLicense } from './license.actions';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { RestLicenseService } from '../../license/services/rest-license.service';
+import { RestConfigureService } from '../../config/services/rest-configure.service';
 
 describe('LicenseEffects', () => {
   let actions: Observable<any>;
@@ -22,7 +23,6 @@ describe('LicenseEffects', () => {
   beforeEach(() => {
 
     const mockRestLicenseService = jasmine.createSpyObj('RestLicenseService', ['getLicense']);
-    // mockRestLicenseService.getLicense.and.returnValue( of( {licenseId: '1', userId: '1', email: '', customerId: '', sku: ''} ) );
     mockRestLicenseService.getLicense.and.returnValue( of( {licenseId: '', userId: '', email: '', customerId: '', sku: ''} ) );
 
     const mockRestConfigService = jasmine.createSpyObj('RestConfigureService', ['saveConfigureMaterialsandItemsSeed']);

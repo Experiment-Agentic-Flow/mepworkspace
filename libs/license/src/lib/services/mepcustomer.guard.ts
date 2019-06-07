@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, RouterStateSnapshot, UrlTree, CanActivate, Router } from '@angular/router';
+import { UrlTree, CanActivate, Router } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { CustomerFacade } from '@hcworkspace/persist';
 import { filter, take, switchMap, withLatestFrom } from 'rxjs/operators';
+import { watch } from "rxjs-watcher";
 
 @Injectable({
   providedIn: 'root'
@@ -20,13 +21,21 @@ export class MepcustomerGuard implements CanActivate {
 
   validateCustomer() : Observable< boolean> {
     return this.customerService.customerCount$.pipe( 
-      withLatestFrom(this.customerService.selectedCustomer$, this.customerService.allCustomer$),
-      switchMap( ([count, customer, customers] )=> {
-        if (customer) {
+      withLatestFrom(this.customerService.customer$, this.customerService.allCustomer$, this.customerService.customerSelected$, this.customerService.selectedCustomer$),
+      watch("validate customer", 60),
+      switchMap( ([count, customer, customers, selected, selectedCustomer] )=> {
+        if (selected) {
+          // pre-existing condition
+          this.customerService.selectCurrentCustomer(selectedCustomer);
           return of(true)
         }
-        else if (count === 1) {
-          this.customerService.selectCustomer(customers[0].id);
+        if (customer && !selected) {
+          this.customerService.selectCustomer(customer);
+          return of(true)
+        }
+        else 
+        if (count === 1) {
+          this.customerService.selectCustomer(customers[0]);
           return of(true)
         }
         else {
@@ -61,7 +70,7 @@ export class MepcustomerGuard implements CanActivate {
 
     return this.customerService.loaded$.pipe(
       switchMap(loaded => {
-        if (loaded) {
+        if (loaded ) {
           return this.isValid();
         }
         else {

@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/persist';
-import { EntitlementFacade } from '../../+state/entitlement.facade';
+// import { EntitlementFacade } from '../../+state/entitlement.facade';
 
 @Component({
   selector: 'mep-license-errors',
@@ -9,10 +9,10 @@ import { EntitlementFacade } from '../../+state/entitlement.facade';
 })
 export class LicenseErrorsComponent implements OnInit {
 
-  error$ = this.entitlementFacade.error$;
+  // error$ = this.entitlementFacade.error$;
 
-  constructor(private entitlementFacade: EntitlementFacade) { }
-
+  // constructor(private entitlementFacade: EntitlementFacade) { }
+  constructor() { }
   ngOnInit() {
   }
 

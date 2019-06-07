@@ -7,7 +7,7 @@ export class PreviewImagePopUpPage {
     previewPopup = browser.element(by.id('preview-popup'));
     previewImageTitle = browser.element(by.className('dx-item dx-toolbar-item dx-toolbar-label'));
     previewImage = browser.element(by.id('preview-image'));
-    previewImageCloseButton = browser.element(by.className('dx-item dx-toolbar-item dx-toolbar-button'));
+    previewImageCloseButton = this.previewPopup.element(by.css("i[class$='-cancel']"));
 
     isBusyIndicatorDisplayedOnPreviewImagePopUp() : any {
         const busyIndicatorPage = new BusyIndicatorPage();
@@ -15,7 +15,7 @@ export class PreviewImagePopUpPage {
     }
 
     closePreviewImage(): any {
-        browserWaitUntilVisibilityOf(this.previewImage,10000)
+        //browserWaitUntilVisibilityOf(this.previewImage,10000);
         this.previewImageCloseButton.click();
         browserWaitUntilInvisibilityOf(this.previewPopup, 1000);
     }
