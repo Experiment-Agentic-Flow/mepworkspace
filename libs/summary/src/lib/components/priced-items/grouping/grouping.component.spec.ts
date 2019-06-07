@@ -4,7 +4,7 @@ import { GroupingComponent } from './grouping.component';
 import { By } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 
-describe('GroupingComponent', () => {
+fdescribe('GroupingComponent', () => {
   let component: GroupingComponent;
   let fixture: ComponentFixture<GroupingComponent>;
 
@@ -179,6 +179,32 @@ describe('GroupingComponent', () => {
     fixture.componentInstance.ngOnChanges(<any>{ selectedColumns: { currentValue: ['two', 'one', 'not a column'] } })
     
     expect(fixture.componentInstance.selectedColumns).toEqual(['two', 'one']);
+  }));
+
+  it('should clear all groups when the clear button is clicked', fakeAsync(() => {
+    fixture.componentInstance.availableColumns = [{ name: 'One', dataField: 'one'  }, { name: 'Two', dataField: 'two'  }, { name: 'Three', dataField: 'three'  }];
+    fixture.detectChanges();
+
+    clickButton(fixture, '#add-group-button');
+    selectValue(fixture, '#group-select-0', 'one');
+
+    clickButton(fixture, '#add-group-button');
+    selectValue(fixture, '#group-select-1', 'two');
+
+
+    clickButton(fixture, '#add-group-button');
+    selectValue(fixture, '#group-select-2', 'three');
+    
+    const emits = [];
+    fixture.componentInstance.selectedColumnsChange.subscribe(v => emits.push(v));
+
+    clickButton(fixture, '#clear-groups-button');
+    fixture.detectChanges();
+    tick();
+
+    expect(fixture.debugElement.queryAll(By.css('select')).length).toEqual(0);
+    expect(fixture.componentInstance.selectedColumns.length).toEqual(0);
+    expect(emits).toEqual([[]]);
   }));
 });
 

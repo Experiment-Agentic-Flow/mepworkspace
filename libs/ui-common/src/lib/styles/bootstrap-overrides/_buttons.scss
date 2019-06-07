@@ -42,6 +42,18 @@
   }
 }
 
+.glyph-btn {
+  cursor: pointer;
+
+  &.glyph-btn-secondary {
+    color: $col_gray_6;
+    
+    &:hover{
+      color: $col_gray_9;
+    }
+  }
+}
+
 //Special button
 .btn-special{
   color: $col_trimble_gray;
