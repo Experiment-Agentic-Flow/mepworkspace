@@ -21,6 +21,7 @@ import {
 } from './costtypes.actions';
 import { map, mapTo, mergeMap } from 'rxjs/operators';
 import { CosttypeService } from '../../costtypes/services/costtypes.service';
+import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
 
 @Injectable()
 export class CosttypesEffects {
@@ -55,7 +56,7 @@ export class CosttypesEffects {
   @Effect()
   editCostType$ = this.dataPersistence.pessimisticUpdate(CosttypesActionTypes.CostTypeEdit, {
     run: (action: CostTypeEdit) => {
-      return this.costTypesService.update(action.payload.id, action.patch).pipe(mapTo(new CostTypeEdited()));
+      return this.costTypesService.update<CostTypeDto>(action.payload.id, action.patch).pipe(mergeMap(data => [new CostTypeEdited(data)]));
     },
     onError: (action: CostTypeEdit, error) => {
       console.error('Error', error);
