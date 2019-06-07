@@ -39,9 +39,12 @@ export class RetryHelper {
         let path = './apps/hcui-e2e/reports/fileWithMultipleIts.txt';
 
         // loop through nameOfFailedItStatementsArray and add record in fileWithMultipleIts.txt
+        // had to use substring since Powershell command I used in later code replaces a word not entire string
+        // in oder to use this - your it statement should be: Test01, Test02, etc 
+        // ex. Test01 should Add System Potable Water Cold
         for (let j in nameOfFailedItStatementsArray) {
 
-            namesToRerun = 'it\\(\'\'' + nameOfFailedItStatementsArray[j] + ':' + specFileName + ':fit(\'\'' + nameOfFailedItStatementsArray[j] + '\r\n';
+            namesToRerun = 'it\\(\'\'' + nameOfFailedItStatementsArray[j].substring(0,6) + ':' + specFileName + ':fit(\'\'' + nameOfFailedItStatementsArray[j].substring(0,6) + '\r\n';
 
             fs2.appendFile(path, namesToRerun, function(error) {
 

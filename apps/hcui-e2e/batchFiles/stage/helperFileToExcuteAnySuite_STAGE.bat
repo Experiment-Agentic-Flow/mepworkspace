@@ -121,6 +121,15 @@ IF EXIST retryTestsDuce.bat (
 )
 
 
+REM ------------------------------------------------
+
+
+REM multiple it statment logic
+REM delete the zz_temp_ files in the spec folder before starting to run the suite so we have a clean run
+REM the /F and /Q make it so you don't have to anwser y to delete the files
+del .\specs\zz_temp_*.* /F /Q
+
+
 
 
 REM ------------------------------------------------
@@ -208,6 +217,12 @@ REM ------------------------------------------------
 
 REM copy retryTests.bat to Retry0 folder
 COPY "retryTests.bat" "%Retry0%"
+
+
+REM ------------------------------------------------
+
+REM copy zz_temp_*.* to Retry2 folder
+COPY ".\specs\zz_temp_*.*" "%Retry0%"
 
 
 REM ------------------------------------------------
@@ -390,6 +405,12 @@ REM ------------------------------------------------
 
 REM copy retryTests.bat to Retry1 folder
 COPY "retryTests.bat" "%Retry1%"
+
+
+REM ------------------------------------------------
+
+REM copy zz_temp_*.* to Retry1 folder
+COPY ".\specs\zz_temp_*.*" "%Retry1%"
 
 
 REM ------------------------------------------------
@@ -615,6 +636,12 @@ COPY "retryTests.bat" "%Retry2%"
 
 REM ------------------------------------------------
 
+REM copy zz_temp_*.* to Retry2 folder
+COPY ".\specs\zz_temp_*.*" "%Retry2%"
+
+
+REM ------------------------------------------------
+
 
 
 
@@ -791,6 +818,15 @@ REM copy the Retry0, Retry1 and Retry2 folder files into the Target folder
 xcopy Retry0 "%TargetRetry0%" /O /X /E /H /K
 xcopy Retry1 "%TargetRetry1%" /O /X /E /H /K
 xcopy Retry2 "%TargetRetry2%" /O /X /E /H /K
+
+
+REM ------------------------------------------------
+
+
+REM multiple it statment logic - final cleanup
+REM delete the zz_temp_ files in the spec folder before starting to run the suite so we have a clean run
+REM the /F and /Q make it so you don't have to anwser y to delete the files
+del .\specs\zz_temp_*.* /F /Q
 
 
 REM ------------------------------------------------

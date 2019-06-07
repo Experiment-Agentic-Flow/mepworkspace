@@ -138,7 +138,7 @@ REM The IN list contains of 3 values. The lowerlimit, the increment, and the upp
 
 REM for /L %%i in (1,1,%w%) do (
 	REM - using this for debugging
-	REM call echo %%arrayNameOfItStatements[%%i]%% 
+	REM call echo arrayNameOfItStatements!!!!!!!!! %%arrayNameOfItStatements[%%i]%% 
 REM )
 
 
@@ -170,7 +170,7 @@ REM The IN list contains of 3 values. The lowerlimit, the increment, and the upp
 
 REM for /L %%i in (1,1,%x%) do (
 	REM - using this for debugging
-	REM call echo %%arrayNameOfItStatementsWithFit[%%i]%% 
+	REM call echo arrayNameOfItStatementsWithFit!!!!!!!!! %%arrayNameOfItStatementsWithFit[%%i]%% 
 REM )
 
 
@@ -201,7 +201,7 @@ REM The IN list contains of 3 values. The lowerlimit, the increment, and the upp
 
 REM for /L %%i in (1,1,%y%) do (
 	REM - using this for debugging
-	REM call echo %%arrayNameOfSpecs[%%i]%% 
+	REM call echo arrayNameOfSpecs!!!!!!!!! %%arrayNameOfSpecs[%%i]%% 
 REM )
 
 
@@ -232,7 +232,7 @@ REM The IN list contains of 3 values. The lowerlimit, the increment, and the upp
 
 REM for /L %%i in (1,1,%z%) do (
 	REM - using this for debugging
-	REM call echo %%arrayZZ_temp_NameOfSpecs[%%i]%% 
+	REM call echo arrayZZ_temp_NameOfSpecs!!!!!!!!! %%arrayZZ_temp_NameOfSpecs[%%i]%% 
 REM )
 
 
