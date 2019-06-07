@@ -82,7 +82,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             this.library.formulas.push({id: "2", name: "Slab Volume"});
         }
 
-        this.buildItemRows();
+        this.buildItemRows(this.library.items);
 
         this.testItemUniqueItemCode = new TestCollectionField<ItemRow>(this.itemRows, (itemRow: ItemRow, code: string) => itemRow.item.code === code);
     }
@@ -142,12 +142,12 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         return "200px";
     }
 
-    buildItemRows() {
+    buildItemRows(items: Item[]) {
         //this.itemRows.clear();
         this.itemRows = [];
 
-        if (this.library.items){
-            this.library.items.forEach( item => {
+        if (items){
+            items.forEach( item => {
                 const itemRow = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
                 
                 this.itemRows.push(itemRow);
@@ -357,6 +357,11 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         this.itemRows.forEach( itemRow => {
             itemRow.showTheseWbsTypes(wbsTypes);
         });
+    }
+
+    itemsFiltered(items: Item[]){
+        // TODO: Remember filtering for add, delete and change items
+        this.buildItemRows(items);
     }
 
     // Snackbar stuff
