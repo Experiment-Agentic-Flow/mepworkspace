@@ -69,9 +69,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.pickedGroupsSub = this.pickedGroups$.subscribe(columns => {
-      console.log('Grouping changed', columns);
-
-      if(!this.dataGrid.instance) { return; }
+      if(!this.dataGrid || !this.dataGrid.instance) { return; }
 
       this.dataGrid.instance.clearGrouping();
 
