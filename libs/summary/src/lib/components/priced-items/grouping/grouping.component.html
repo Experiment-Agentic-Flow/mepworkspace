@@ -4,16 +4,8 @@
   </div>
   <div class="col-auto" *ngFor="let group of groups; index as i">
     <select id="group-select-{{i}}" class="form-control" [ngModel]="group.column" (ngModelChange)="selectionChanged(i, $event)">
+      <option [value]="undefined" disabled selected hidden>Choose grouping...</option>
       <option *ngFor="let column of getColumns(i)" [value]="column.dataField">{{column.name}}</option>
     </select>
-  </div>
-  <div class="col-auto">
-    <button id="add-group-button" type="button" class="btn btn-dashed" (click)="addGroup()" [disabled]="!isAddingGroupAllowed()">
-      <span class="fa-stack fa-sm">
-        <i class="far fa-circle fa-stack-2x"></i>
-        <i class="fas fa-plus fa-stack-1x"></i>
-      </span>
-      Add Grouping
-    </button>
   </div>
 </div>
