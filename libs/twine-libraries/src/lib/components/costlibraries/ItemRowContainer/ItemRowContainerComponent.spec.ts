@@ -1,45 +1,47 @@
 import { HttpClientModule } from "@angular/common/http"
 import { FormsModule } from "@angular/forms"
 import { ComponentFixture, TestBed, async } from "@angular/core/testing"
-import { NgModule } from "@angular/core"
+import { RouterTestingModule } from "@angular/router/testing"
 import { DomSanitizer } from "@angular/platform-browser"
 import { MatIconModule, MatIconRegistry } from "@angular/material"
 
 import { TestHelper } from "../../../../test/TestHelper"
-import { LocalizationManager } from "../../../common/localization/LocalizationManager"
 import { WizardSvgIconCollection } from "apps/twineui/src/assets/images/WizardSvgIconCollection"
-// TODO: Uncomment when ready
-/*import { CommonComponentsModule } from "common/components/CommonComponentsModule"
-
-import { CostItem } from "app/estimating/spreadsheet/data/CostItem";
-import { CostType, CostTypeFlags } from "app/estimating/spreadsheet/data/CostType";
-import { EstimateItem } from "app/estimating/spreadsheet/data/EstimateItem";
-import { WbsItem } from "app/estimating/spreadsheet/data/WbsItem";
-import { ItemRow } from "./CostLibraryComponent"
-import { ItemFormCostRowComponent } from "./ItemFormCostRowComponent"
-import { ItemFormWbsRowComponent } from "./ItemFormWbsRowComponent"
-*/
-import { TabsComponent, TabComponent } from "../../../common/tabs/TabsComponent"
+import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
+import { WbsRowComponent } from "../wbs-row/wbs-row"
+import { ItemFormItemRowComponent } from "../item-form-item-row/item-form-item-row.component"
+import { ItemFormCostRowComponent } from "../item-form-cost-row/item-form-cost-row.component"
+import { ItemFormGrandRowComponent } from "../item-form-grand-row/item-form-grand-row.component"
+import { TwineCommonModule } from "../../../common/twine-common.module"
 import { ItemRowContainerComponent } from "./ItemRowContainerComponent"
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
+import { ItemRow, ItemRowCollections } from "../ItemRowContainer/item-row";
+import { Selected } from "../ItemsContainer/ItemsContainerComponent";
+import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 
-xdescribe(ItemRowContainerComponent.name, () => {
+describe(ItemRowContainerComponent.name, () => {
   let comp: ItemRowContainerComponent;
   let fixture: ComponentFixture<ItemRowContainerComponent>;
+  const descriptionText = "Concrete Slab";
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [
-        TabsComponent,
-        TabComponent,
         ItemRowContainerComponent,
-        //ItemFormCostRowComponent,
-        //ItemFormWbsRowComponent
+        ItemFormItemRowComponent,
+        ItemFormGrandRowComponent,
+        ItemFormCostRowComponent,
+        WbsRowComponent
       ],
       imports: [
         FormsModule,
         HttpClientModule,
-        MatIconModule
+        MatIconModule,
+        RouterTestingModule,
+        TwineCommonModule
+      ],
+      providers: [
+        { provide: TwinePersistConfigService, useValue: {costLibraryURI:"http://localhost:49792/costlibraries"}}
       ]
     });
   }));
@@ -57,14 +59,28 @@ xdescribe(ItemRowContainerComponent.name, () => {
     fixture = TestBed.createComponent(ItemRowContainerComponent);
     comp = fixture.componentInstance;
 
+    comp.library = new LibraryDataVM();
+    comp.selected = new Selected();
+
     comp.item = new ItemVM();
+    comp.item.id = "1";
+
+    const wbsTypes = [];
+    // TODO: Finish
+    const collections = {} as ItemRowCollections;
+    const itemRow = new ItemRow(comp.item, collections, wbsTypes);
+
+    comp.item.description = descriptionText;
+    comp.itemRow = itemRow;
+
     fixture.detectChanges();
   });
 
   it("should have default UI items", () => {
+    console.log("comp.id=" + comp.id);
     const helper = new TestHelper(fixture.debugElement);
     // Must have these
-    helper.mustHaveIds([comp.id, `${comp.id}-tab1`, `${comp.id}-tab2`, `${comp.id}-tab3`/*, `${comp.id}-nocost`*/, `item-more-menu-${comp.id}`]);
+    helper.mustHaveIds([comp.id, `${comp.id}-tab1`, `${comp.id}-tab2`, `${comp.id}-tab3`/*, `${comp.id}-nocost`*/, `irmm-${comp.item.id}`]);
     // Right tab states
     expect(comp.tabsComp.tabs[0].active).toBeTruthy();
     expect(comp.tabsComp.tabs[1].active).toBeFalsy();
