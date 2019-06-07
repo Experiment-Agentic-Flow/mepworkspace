@@ -107,6 +107,10 @@ describe(ItemRowContainerComponent.name, () => {
       expect(comp.tabsComp.tabs[2].active).toBeFalsy();
   });
 
+  it("should reflect cost center changes", () => {
+    console.log("TODO: Finish")
+  });
+
   // TODO: Uncomment when ready
   /*it("should work with cost type item", () => {
       let costItem = new CostItem(this.library, 1);
