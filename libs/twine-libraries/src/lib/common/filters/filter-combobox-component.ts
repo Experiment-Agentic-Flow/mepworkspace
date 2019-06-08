@@ -1,11 +1,5 @@
 import { Component, Input, Output, EventEmitter, HostListener, AfterViewInit } from "@angular/core";
-import { FilterSource } from "./filter-component";
-
-class FilterItem {
-    value: string;
-    text: string;
-    checked = false;
-}
+import { FilterSource, FilterItem } from "./filter-component";
 
 @Component({
     selector: "filter-combobox",

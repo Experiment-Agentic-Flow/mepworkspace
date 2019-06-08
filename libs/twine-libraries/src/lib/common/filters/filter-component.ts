@@ -1,11 +1,20 @@
 import { Component, Input, Output, EventEmitter } from "@angular/core";
 
+export class FilterItem {
+    value: string;
+    text: string;
+    checked = false;
+}
+
+export type FilterFunc = (item: FilterItem, columnName: string, filterColumnValues: any[]) => boolean;
+
 export class FilterSource {
     source: any[];
     columnName: string;
     displayName: string;
     // Property name of text display
     textName = "name";
+    filterFunc: FilterFunc;
 }
 
 @Component({
@@ -67,25 +76,13 @@ export class FilterComponent {
             var filterColumnsToBeSearchedForColumn = this.selectedOptionsToFilter.filter(item => { return item.columnName.includes(diffColumn.displayName) });
             var filterColumnValues: any[] = [];
 
+            // May be IDs of checked filters
             filterColumnsToBeSearchedForColumn.forEach(item => {
                 filterColumnValues.push(item.filterItem.value.toString());
             });
 
             if (filterColumnValues.length > 0) {
-                data = data.filter(function (item) {
-                    if (item[diffColumn.columnName]) {
-                        if (item["id"]) {
-                            return filterColumnValues.includes(item["id"].toString());
-                        }
-                        else {
-                            const prop = item[diffColumn.columnName];
-                            return filterColumnValues.includes(prop.toString());
-                        }
-                    }
-                    else {
-                        return false;
-                    }
-                });
+                data = data.filter(item => diffColumn.filterFunc(item, diffColumn.columnName, filterColumnValues));
             }
         });
         this.filterResult.emit(data);

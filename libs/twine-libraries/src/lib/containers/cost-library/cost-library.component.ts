@@ -22,8 +22,7 @@ import { Type2ChipConfig, ChipSelection } from '../../components/costlibraries/c
 import { TextInputLogic } from "../../common/textinput/TextInputLogic"
 import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costtype-row/costtype-templates';
 import { FieldUtils } from '../../utils/fieldutils/fieldutils'
-import { FilterSource } from "../../common/filters/filter-component"
-import { CostType } from '../../components/costtype-row/costtype-row.component';
+import { FilterSource, FilterItem } from "../../common/filters/filter-component"
 import { Guid } from 'guid-typescript';
 
 @Component({
@@ -217,14 +216,53 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     data1.displayName = LocalizationManager.getElementText("Filter_Item_Code");
     data1.columnName = "code";
     data1.textName = "code";
+    data1.filterFunc = CostLibraryComponent.filterItemCode;
 
     // Just use library's cost types for now, may get those in use
     const data2 = new FilterSource();
     data2.source = this.library.systemCostTypes;
     data2.displayName = LocalizationManager.getElementText("Filter_Cost_Category");
-    data2.columnName = "category";
+    data2.columnName = "costs";
+    data2.filterFunc = CostLibraryComponent.filterCostCategory;
 
     this.filterSource = [data1, data2];
+  }
+
+  // TODO: Unit tests
+  static filterItemCode(item: FilterItem, columnName: string, filterColumnValues: any[]): boolean {
+    if (item[columnName]) {
+      // ItemVM.code is string, so check item id
+      if (item["id"]) {
+        return filterColumnValues.includes(item["id"].toString());
+      }
+      else {
+        const prop = item[columnName];
+        return filterColumnValues.includes(prop.toString());
+      }
+    }
+    else {
+      return false;
+    }
+  }
+
+  static filterCostCategory(item: FilterItem, columnName: string, filterColumnValues: any[]): boolean {
+    let costs: {[costTypeCode: string] : CostVM} = item[columnName];
+
+    if (costs) {
+      // ItemVM.costs is a dictionary, so loop thru it, assuming:
+      // filterColumnValues has CT ID 3 and 5, and costs has 3 and 4
+      // then found
+      for (let prop in costs){
+        let cost: CostVM = costs[prop];
+        if (filterColumnValues.includes(cost.costType.id)){
+          return true;
+        }
+      }
+      return false;
+    }
+    else {
+      return false;
+    }
   }
 
   //this is a fix (hack) for angular virtual scroll not refreshing the items list after adding a new item to it
