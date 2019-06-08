@@ -20,7 +20,7 @@ import { EquipmentPayloadModel } from './models/equipment';
 import { LaborPayloadModel } from './models/labor';
 import { BehaviorSubject } from 'rxjs';
 import { ContractPayloadModel, SubContractorGroup, SubContractor } from './models/subContractors'
-import { MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel } from './models/finalPricing';
+import { MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel, FinalPricingPayloadModel } from './models/finalPricing';
 import { BreakdownPayloadModel, GlobalFactors, Breakdown } from './models/breakdown';
 
 @Injectable({
@@ -144,9 +144,9 @@ export class CloseoutFacade {
     this.store.dispatch(new LoadFinalPricing());
   }
 
-  // saveFinalPricing(finalPricingPayloadModel: FinalPricingPayloadModel) {
-  //   this.store.dispatch(new CreateFinalPricingPayloadModel(finalPricingPayloadModel));
-  // }
+  saveFinalPricing(finalPricingPayloadModel: FinalPricingPayloadModel) {
+    this.store.dispatch(new CreateFinalPricingPayloadModel(finalPricingPayloadModel));
+  }
 
   updateMaterial(data: MaterialPricingModel) {
     this.store.dispatch(new UpdateMaterialPricingModel(data));

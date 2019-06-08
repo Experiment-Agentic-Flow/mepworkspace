@@ -6,6 +6,7 @@ import { SeedDataUtils } from "../../utils/seed-data.util";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { GroupingDropDownList } from "../../pages/grouping-drop-down-list.page";
+import { browser } from "protractor";
 
 describe('Grouped Priced Items - Grouping extension Tests', () => {
     const estimateName = generateUniqueName('PricedItemsGroupingExtensionTests');
@@ -119,6 +120,7 @@ describe('Grouped Priced Items - Grouping extension Tests', () => {
             dataArray);
 
         await loginIfUserIsNotAlreadyLoggedIn();
+        await browser.refresh();
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();

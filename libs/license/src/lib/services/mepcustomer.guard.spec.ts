@@ -6,7 +6,9 @@ import { Router, UrlTree } from '@angular/router';
 import { readFirst, cold, hot } from '@nrwl/nx/testing';
 import { Observable, of } from 'rxjs';
 
+
 describe('MepcustomerGuard', () => {
+
   let gguard: MepcustomerGuard;
   class RouterStub {
     parseUrl(url: string) : Observable<UrlTree> {
@@ -15,19 +17,25 @@ describe('MepcustomerGuard', () => {
   }
 
   const customer : Customer = {
-    id: 'abc',
-    name: 'test',
-    users: []
+    accountId: '123',
+    accountName: 'foo',
+    expiration: null,
+    licenseState: 123,
+    sku: 'sku',
+    uuid: 'uuid'
   };
 
   
   const customerFacade: CustomerFacade = <any> {
     loadAll() {},
     selectCustomer(id: string ){},
+    selectCurrentCustomer(customer: Customer) {},
     get loaded$() { return;},
     get customerCount$() {return; },
     get selectedCustomer$() {return; } ,
-    get allCustomer$() {return;} 
+    get allCustomer$() {return;}, 
+    get customerSelected$() {return;},
+    get customer$() {return;}
   }
 
   beforeEach(() => {
@@ -60,8 +68,12 @@ describe('MepcustomerGuard', () => {
   it('should validate customer', async () => {
     const testFacade = TestBed.get(CustomerFacade);
     spyOnProperty(testFacade, 'customerCount$').and.returnValue(hot('ee', {e: 1}));
-    spyOnProperty(testFacade, 'selectedCustomer$').and.returnValue(hot('kk', {k: customer}));
+    spyOnProperty(testFacade, 'customer$').and.returnValue(hot('mm', {m: customer}));
     spyOnProperty(testFacade, 'allCustomer$').and.returnValue(hot('pp', {p: [customer]}));
+    spyOnProperty(testFacade, 'customerSelected$').and.returnValue(hot('bb', {b: true}) );
+    spyOnProperty(testFacade, 'selectedCustomer$').and.returnValue(hot('kk', {k: customer}));
+
+    spyOn(testFacade, 'selectCurrentCustomer').and.callFake(a => {});
 
     const expected$ = hot('-d', { d: true });
     expect(gguard.validateCustomer()).toBeObservable(expected$);
@@ -70,10 +82,40 @@ describe('MepcustomerGuard', () => {
   it('should detect invalid customer', async () => {
     const testFacade = TestBed.get(CustomerFacade);
     spyOnProperty(testFacade, 'customerCount$').and.returnValue(cold('ee', {e: 4}));
-    spyOnProperty(testFacade, 'selectedCustomer$').and.returnValue(cold('kk', {k: null}));
+    spyOnProperty(testFacade, 'customer$').and.returnValue(hot('mm', {m: null}));
     spyOnProperty(testFacade, 'allCustomer$').and.returnValue(cold('-pp', {p: [customer, customer]}));
+    spyOnProperty(testFacade, 'customerSelected$').and.returnValue(hot('bb', {b: false}) );
+    spyOnProperty(testFacade, 'selectedCustomer$').and.returnValue(cold('kk', {k: null}));
+
 
     const expected$ = cold('-d', { d: false });
+    expect(gguard.validateCustomer()).toBeObservable(expected$);
+  });
+
+  it('should validate not selected', async() => {
+    const testFacade = TestBed.get(CustomerFacade);
+    spyOnProperty(testFacade, 'customerCount$').and.returnValue(hot('ee', {e: 1}));
+    spyOnProperty(testFacade, 'customer$').and.returnValue(hot('mm', {m: customer}));
+    spyOnProperty(testFacade, 'allCustomer$').and.returnValue(hot('pp', {p: [customer]}));
+    spyOnProperty(testFacade, 'customerSelected$').and.returnValue(hot('bb', {b: false}) );
+    spyOnProperty(testFacade, 'selectedCustomer$').and.returnValue(hot('kk', {k: customer}));
+
+    spyOn(testFacade, 'selectCustomer').and.callFake(a => {});
+    const expected$ = hot('-d', { d: true });
+    expect(gguard.validateCustomer()).toBeObservable(expected$);
+  });
+
+  it('should validate on one customer', async() => {
+    const testFacade = TestBed.get(CustomerFacade);
+    spyOnProperty(testFacade, 'customerCount$').and.returnValue(hot('ee', {e: 1}));
+    spyOnProperty(testFacade, 'customer$').and.returnValue(hot('mm', {m: null}));
+    spyOnProperty(testFacade, 'allCustomer$').and.returnValue(hot('pp', {p: [customer]}));
+    spyOnProperty(testFacade, 'customerSelected$').and.returnValue(hot('bb', {b: false}) );
+    spyOnProperty(testFacade, 'selectedCustomer$').and.returnValue(hot('kk', {k: customer}));
+
+    spyOn(testFacade, 'selectCustomer').and.callFake(a => {});
+
+    const expected$ = hot('-d', { d: true });
     expect(gguard.validateCustomer()).toBeObservable(expected$);
   });
 
