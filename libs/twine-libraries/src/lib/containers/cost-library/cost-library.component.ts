@@ -215,23 +215,24 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     data1.source = this.library.items;
     data1.displayName = LocalizationManager.getElementText("Filter_Item_Code");
     data1.columnName = "code";
+    // Use ItemVM.code as display
     data1.textName = "code";
-    data1.filterFunc = CostLibraryComponent.filterItemCode;
+    data1.filterFunc = CostLibraryComponent.filterByItemCode;
 
     // Just use library's cost types for now, may get those in use
     const data2 = new FilterSource();
     data2.source = this.library.systemCostTypes;
     data2.displayName = LocalizationManager.getElementText("Filter_Cost_Category");
     data2.columnName = "costs";
-    data2.filterFunc = CostLibraryComponent.filterCostCategory;
+    // Use CostType.name as display
+    data2.filterFunc = CostLibraryComponent.filterByCostCategory;
 
     this.filterSource = [data1, data2];
   }
 
-  // TODO: Unit tests
-  static filterItemCode(item: FilterItem, columnName: string, filterColumnValues: any[]): boolean {
+  static filterByItemCode(item: any, columnName: string, filterColumnValues: any[]): boolean {
     if (item[columnName]) {
-      // ItemVM.code is string, so check item id
+      // ItemVM.code is string, so check item id; can't do so if code isn't unique
       if (item["id"]) {
         return filterColumnValues.includes(item["id"].toString());
       }
@@ -245,7 +246,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
   }
 
-  static filterCostCategory(item: FilterItem, columnName: string, filterColumnValues: any[]): boolean {
+  static filterByCostCategory(item: any, columnName: string, filterColumnValues: any[]): boolean {
     let costs: {[costTypeCode: string] : CostVM} = item[columnName];
 
     if (costs) {
