@@ -71,13 +71,17 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
     }
     if (key == VclMoreKeys.statusOnline || key == VclMoreKeys.statusOffline) {
       costLibrary.isOnline = !costLibrary.isOnline;
-
       var cdto = { "id": costLibrary.id, "IsOnline": costLibrary.isOnline };
-
       const patch = new JsonPatch();
       patch.replace("isOnline", cdto.IsOnline);
-
       this.costLibraryFacade.updateCostLibrary(cdto.id, patch);
+
+      if(costLibrary.isOnline){
+        this.showSnackbar("ViewCostLibrariesComponent_CostLibraryIsOnline", [], SnackbarEntryActionType.None, undefined);
+      }
+      if(!costLibrary.isOnline){
+        this.showSnackbar("ViewCostLibrariesComponent_CostLibraryIsOffline", [], SnackbarEntryActionType.None, undefined);
+      }
     }
   }
   private _keyCantDeleteModal: string = "#cantDeleteModal";
@@ -102,7 +106,7 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
       this.deleteText = "";
     }
     this.hideDeletePopup();
-    this.showSnackbar("Cost library successfully deleted", [], SnackbarEntryActionType.None, undefined);
+    this.showSnackbar("ViewCostLibrariesComponent_CostLibraryDeleted", [], SnackbarEntryActionType.None, undefined);
   }
 
   //Enable or disable delete button in the popup
