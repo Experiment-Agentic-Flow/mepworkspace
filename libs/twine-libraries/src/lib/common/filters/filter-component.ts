@@ -6,15 +6,28 @@ export class FilterItem {
     checked = false;
 }
 
-export type FilterFunc = (item: FilterItem, columnName: string, filterColumnValues: any[]) => boolean;
+export type FilterFunc = (item: any, columnName: string, filterColumnValues: any[]) => boolean;
 
 export class FilterSource {
-    source: any[];
+    // These two apply to FilterComponent.recordSrc
     columnName: string;
     displayName: string;
-    // Property name of text display
+    // It may be different than recordSrc
+    source: any[];
+    // These two apply to source
+    // Property name of value, e.g. Role/Division/CostType's id; allows different prop like User's email
+    valueName = "id";
+    // Property name of text display, e.g. Role/Division/CostType's name; allows different prop like Item's code
     textName = "name";
+    // Filter function provided by caller
     filterFunc: FilterFunc;
+
+    toFilterItem(item: any){
+        const filter = new FilterItem();
+        filter.value = item[this.valueName];
+        filter.text = item[this.textName];
+        return filter;
+    }
 }
 
 @Component({
@@ -35,15 +48,6 @@ export class FilterComponent {
 
     ngOnInit() {
         this.originalRecordSrc = Object.assign([], this.recordSrc);
-    }
-
-    get hasFilters(): boolean {
-
-        if (this.selectedOptionsToFilter && this.selectedOptionsToFilter.length > 0) {
-            return true;
-        } else {
-            return false;
-        }
     }
 
     clearFilters(filterColumnName: any) {
@@ -73,8 +77,11 @@ export class FilterComponent {
         this.source.forEach(diffColumn => {
             
             // selectedOptionsToFilter={filterItem, columnName}
+            // Use diffColumn's filters
             var filterColumnsToBeSearchedForColumn = this.selectedOptionsToFilter.filter(item => { return item.columnName.includes(diffColumn.displayName) });
             var filterColumnValues: any[] = [];
+            //console.log(`search: diffColumn(cn=${diffColumn.columnName}, dn=${diffColumn.displayName}, tn=${diffColumn.textName}, vn=${diffColumn.valueName}), ${filterColumnsToBeSearchedForColumn.length} filters`)
+            //console.log("selectedOptionsToFilter", this.selectedOptionsToFilter)
 
             // May be IDs of checked filters
             filterColumnsToBeSearchedForColumn.forEach(item => {
@@ -82,6 +89,7 @@ export class FilterComponent {
             });
 
             if (filterColumnValues.length > 0) {
+                //console.log("filterColumnValues", filterColumnValues)
                 data = data.filter(item => diffColumn.filterFunc(item, diffColumn.columnName, filterColumnValues));
             }
         });

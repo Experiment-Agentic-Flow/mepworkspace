@@ -10,7 +10,7 @@ import { FilterSource, FilterItem } from "./filter-component";
 })
 export class FilterComboBoxComponent implements AfterViewInit{
 
-    @Input() id: any;
+    @Input() id: string;
     @Input() filterSource: FilterSource;
     @Input() selectedOptionsToFilter: any[] = new Array();    
     @Input() recordSource: any[];
@@ -24,13 +24,7 @@ export class FilterComboBoxComponent implements AfterViewInit{
     hideFilterChange = new EventEmitter();
 
     ngOnInit() {
-        this.filterSource.source.forEach(item => {
-            const filter = new FilterItem();
-            filter.value = item.id;
-            filter.text = item[this.filterSource.textName];
-            this.dispalySource.push(filter);
-        });
-
+        this.filterSource.source.forEach(item => this.dispalySource.push(this.filterSource.toFilterItem(item)));
     }
 
     get filterCount(): number {
@@ -104,7 +98,6 @@ export class FilterComboBoxComponent implements AfterViewInit{
     ngAfterViewInit() {
         this.divCombo = Object.throwIfUndefined(document.getElementById(`${this.id}`));
         this.divComboItems = Object.throwIfUndefined(document.getElementById(`${this.id}`));
-
     }
 
     private divCombo: HTMLElement;
