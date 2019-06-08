@@ -7,6 +7,7 @@ import { SeedDataUtils } from "../../utils/seed-data.util";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { formatNumber } from "@angular/common";
+import { browser } from "protractor";
 
 describe('Ungrouped Priced Items - Project total when Discount multiplier changed Tests ', () => {
     const pricedItemsPage = new PricedItemsPage();
@@ -90,9 +91,9 @@ describe('Ungrouped Priced Items - Project total when Discount multiplier change
             itemName: 'VIC 20 Tee',
             sizeId: '2',
             quantity: 0,
-            unitPrice: 1.00,
+            unitPrice: 0.00,
             discountMultiplier: 1.000,
-            netPrice: 1.00,
+            netPrice: 0.00,
             unitLabor: 0.333,
         },
     ]
@@ -119,6 +120,7 @@ describe('Ungrouped Priced Items - Project total when Discount multiplier change
         expectedProjectTotal = formatNumber(projectTotal, ''+localisation, '1.2-2');
 
         await loginIfUserIsNotAlreadyLoggedIn();
+        await browser.refresh();
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
@@ -143,7 +145,7 @@ describe('Ungrouped Priced Items - Project total when Discount multiplier change
         expect(displayedProjectTotal).toEqual(expectedProjectTotal);
     })
 
-    it('FAILING !! - Test 2 - ensure that correct project total is displayed when discount multiplier is changed when items are ungrouped', () => {
+    it('Test 2 - ensure that correct project total is displayed when discount multiplier is changed when items are ungrouped', () => {
         expect(pricedItemsPage.getProjectTotal()).toEqual('$'+expectedProjectTotal);
     })
 })

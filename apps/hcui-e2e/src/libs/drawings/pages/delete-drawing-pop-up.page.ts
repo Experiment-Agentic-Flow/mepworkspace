@@ -3,19 +3,19 @@ import { browserWaitUntilInvisibilityOf } from '../../common/utils/browser-wait-
 
 export class DeleteDrawingPopUpPage {
     deleteDrawingPopUp = browser.element(by.className('dx-overlay-content dx-popup-normal dx-popup-draggable dx-resizable'));
-    yesButtonOnDeleteDrawingDialogue = this.deleteDrawingPopUp.element(by.cssContainingText('span.dx-button-text', 'Yes'));
-    noButtonOnDeleteDrawingDialogue = this.deleteDrawingPopUp.element(by.cssContainingText('span.dx-button-text', 'No'));
+    deleteDrawingButtonOnDeleteDrawingDialogue = this.deleteDrawingPopUp.element(by.cssContainingText('span.dx-button-text', 'Delete drawing'));
+    cancelButtonOnDeleteDrawingDialogue = this.deleteDrawingPopUp.element(by.cssContainingText('span.dx-button-text', 'Cancel'));
 
-    clickYesOnDeleteDrawingDialogue() {
+    clickDeleteDrawingOnDeleteDrawingDialogue() {
         this.deleteDrawingPopUp.click();
-        browser.actions().mouseMove(this.yesButtonOnDeleteDrawingDialogue).perform();
-        this.yesButtonOnDeleteDrawingDialogue.click();
+        browser.actions().mouseMove(this.deleteDrawingButtonOnDeleteDrawingDialogue).perform();
+        this.deleteDrawingButtonOnDeleteDrawingDialogue.click();
         browserWaitUntilInvisibilityOf(this.deleteDrawingPopUp, 1000);
     }
 
-    clickNoOnDeleteDrawingDialogue() {
+    clickCancelOnDeleteDrawingDialogue() {
         this.deleteDrawingPopUp.click();
-        this.noButtonOnDeleteDrawingDialogue.click();
+        this.cancelButtonOnDeleteDrawingDialogue.click();
         browserWaitUntilInvisibilityOf(this.deleteDrawingPopUp, 1000);
     }  
 }

@@ -74,6 +74,8 @@ export class ChipPanelComponent {
         if (changes.itemsSource && changes.itemsSource.currentValue) {
             this.items.clear();
             changes.itemsSource.currentValue.forEach(i => this.addChip(i, false));
+            // Select all by default (or based on config?)
+            this.items.forEach(item => item.select());
         }
     }
 

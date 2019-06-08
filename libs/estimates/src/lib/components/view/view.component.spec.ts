@@ -13,6 +13,7 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { MockComponent } from 'ng-mocks';
 import { DupestimateComponent } from '../dupestimate/dupestimate.component';
+import * as dialog from 'devextreme/ui/dialog';
 
 @Component({ selector: 'mep-newestimate', template: '' })
 class NewEstimateStubComponent {
@@ -147,6 +148,23 @@ describe('ViewComponent', () => {
 
   });
 
+  it('should set popup visible to false when onEstimateCreated() is called', () => {
+    component.popupVisible = true; 
+
+    component.onEstimateCreated();
+    expect(component.popupVisible).toEqual(false);
+  });
+
+  it('should set popup visible and popupVisibleEdit to false when onEstimateSaveCanceled() is called', () => {
+    component.popupVisible = true; 
+    component.popupVisibleEdit = true;
+
+    component.onEstimateSaveCanceled();
+    expect(component.popupVisible).toEqual(false);
+    expect(component.popupVisibleEdit).toEqual(false);
+
+  });
+
   it('it should select an Estimate when called', () => {
     const estimate: Estimate = {
       id: "123",
@@ -188,4 +206,13 @@ describe('ViewComponent', () => {
     fixture.detectChanges();
 
   });
+
+  it('should open a dialog on deleteEstimate', () => {
+    const estimateModel = <any>{ id: "estimate.id", name: "estimate.name"};
+
+    const confirmSpy = spyOn(dialog, "custom").and.callThrough();
+    component.deleteEstimate(estimateModel);
+    expect(confirmSpy).toHaveBeenCalled();
+  });
+
 });
