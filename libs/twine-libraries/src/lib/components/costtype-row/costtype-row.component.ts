@@ -3,32 +3,37 @@ import { TextInputLogic } from '../../common/textinput/TextInputLogic';
 import { TextInputComponent } from '../../common/textinput/TextInputComponent';
 import { ErrorMessagesComponent } from '../../common/errormessages/ErrorMessagesComponent';
 import { DropdownItem } from '../../common/BaseDropdown';
-import { CostTypeDto, CostCategoryTypeFlags } from '@hcworkspace/twine-persist';
+// tslint:disable-next-line: nx-enforce-module-boundaries
+import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
+import { CostTypeVM as CostType } from '../../../../../../apps/twineui/src/app/viewmodel/costtype';
 import { Router } from '@angular/router';
 import { CosttypesFacade } from '@hcworkspace/twine-persist';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { MoreKeys } from '../../common/MoreMenuComponent';
 import { Guid } from 'guid-typescript';
+import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { CostTypeTemplates } from "./costtype-templates";
 
-export const costTypeConsts = {
-  maxLengths: {
-    costtypename: 30
-  },
+// this stuff now lives in a "static constraints" on the dto
+// export const costTypeConsts = {
+//   maxLengths: {
+//     costtypename: 30
+//   },
 
-  minLengths: {
-    costtypename: 3
-  }
-};
+//   minLengths: {
+//     costtypename: 3
+//   }
+//};
 
-export class CostType {
-  constructor(_id: number, _name: string) {
-    this.id = _id;
-    this.name = _name;
-  }
+// export class CostType {
+//   constructor(_id: number, _name: string) {
+//     this.id = _id;
+//     this.name = _name;
+//   }
 
-  id?: number;
-  name?: string;
-}
+//   id?: number;
+//   name?: string;
+// }
 
 @Component({
   selector: 'hcworkspace-costtype-row',
@@ -37,18 +42,21 @@ export class CostType {
 })
 export class CosttypeRowComponent implements OnInit {
   @Input() costtype: CostTypeDto;
-  @Input() allCostTypes: CostTypeDto[];
+  //@Input() allCostTypes: CostTypeDto[];
 
   @Output() onNewRow = new EventEmitter<any>();
   @Output() onUpdatedRow = new EventEmitter<any>();
   @Output() onMoreMenu = new EventEmitter<string>();
   @Input() moreMenuItems: DropdownItem[];
 
-  public consts = costTypeConsts;
+  //public consts = costTypeConsts;
   moreItems: DropdownItem[] = [];
-  costTypes: any[] = [];
+  public costTypesTemplates: CostType[] = [];
+  public costTypeTemplate: CostType;
   public name: TextInputLogic;
   costTypesDto: CostTypeDto[];
+  public costTypeNameMaxLength = CostTypeDto.constraints.name.maxLength;
+  public costTypeNameMinLength = CostTypeDto.constraints.name.minLength;
 
   constructor(private costTypesFacade: CosttypesFacade) {
     this.name = new TextInputLogic();
@@ -57,17 +65,18 @@ export class CosttypeRowComponent implements OnInit {
     this.costTypesFacade.allCosttypes$.subscribe(results => {
       this.costTypesDto = <CostTypeDto[]>results;
     });
-    this.costTypes.push(new CostType(1, 'Labor'));
-    this.costTypes.push(new CostType(2, 'Equipment'));
-    this.costTypes.push(new CostType(3, 'Material'));
-    this.costTypes.push(new CostType(4, 'Subcontractor'));
-    this.costTypes.push(new CostType(5, 'Other'));
+    // this.costTypes.push(new CostType(1, 'Labor'));
+    // this.costTypes.push(new CostType(2, 'Equipment'));
+    // this.costTypes.push(new CostType(3, 'Material'));
+    // this.costTypes.push(new CostType(4, 'Subcontractor'));
+    // this.costTypes.push(new CostType(5, 'Other'));
+    this.costTypesTemplates = CostTypeTemplates.getTemplates();
   }
 
   ngOnInit() {
+    if (!this.costtype) 
+       this.costtype = new CostTypeDto();
 
-    if (!this.costtype)
-      this.costtype = new CostTypeDto();
     this.name.setInitialValue(this.costtype.name);
 
     var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
@@ -77,6 +86,8 @@ export class CosttypeRowComponent implements OnInit {
     let moreMenuClicked = new DropdownItem(LocalizationManager.getElementText('Duplicate'));
     moreMenuClicked.key = MoreKeys.Duplicate;
     this.moreItems.push(moreMenuClicked);
+
+    this.costTypeTemplate = CostTypeTemplates.matchTemplate(this.costtype);
   }
 
   get toolTipCostCategoryName() {
@@ -84,23 +95,28 @@ export class CosttypeRowComponent implements OnInit {
   }
 
   applyNameChanges() {
-debugger;
     if (this.name.hasError) {
       return;
     }
 
-    if (this.name.value == undefined) return;
+    if (this.name.value == undefined) 
+       return;
 
-    if (this.name.value != undefined) {
-      const trim = this.name.value.trim();
-      if (trim.length == 0) return;
-    }
+    const name = this.name.value.trim();
+
+    if (name.length == 0) 
+        return;
 
     if (this.isNewRow) {
-      this.costtype.id = Guid.create().toString();
-      this.costtype.datemodified = new Date();
-      this.costtype.name = this.name.value;
-      this.costTypesFacade.createCostType(this.costtype);
+      const costTypeDto = new CostTypeDto();
+      costTypeDto.name = name;
+      this.costTypesFacade.createCostType(costTypeDto);
+      this.costTypesFacade.createdId$.subscribe(createdId => {
+        if (createdId && this.costtype.id == null) 
+          this.costtype.id = createdId.toString();
+      });
+
+      this.onNewRow.emit(this.costtype.id);
     } else {
       const nameof = <T>(name: keyof T) => name;
       this.applyChanges(this.name, nameof<CostTypeDto>('name'));
@@ -119,36 +135,58 @@ debugger;
 
     const costField = this.costtype[costFieldName];
     const trim = textLogic.value.trim();
-    if (costField == undefined && trim == '') return;
+    if (costField == undefined && trim == '') 
+      return;
 
-    if (costField == trim) return;
+    if (costField == trim) 
+      return;
 
     // if the trim is diff from what the user entered, force the trim into the textInput
-    if (trim != textLogic.value) textLogic.setValueDirect(trim);
+    if (trim != textLogic.value) 
+      textLogic.setValueDirect(trim);
 
     let values = new CostTypeDto();
     values[costFieldName] = trim;
     this.costtype[costFieldName] = trim;
 
-    if (this.costtype.name === this.name.value) {
-      console.log('No changes');
-    } else {
-      this.costtype.name = this.name.value;
-      this.costtype.datemodified = new Date();
-      this.costTypesFacade.editCostType(this.costtype.id,this.costtype);
-      this.onUpdatedRow.emit(this.costtype);
-    }
+    const patch = new JsonPatch();
+    patch.replace(costFieldName, values.name);
+
+    this.costtype.name = this.name.value;
+    this.costTypesFacade.editCostType(this.costtype, patch);
+    this.onUpdatedRow.emit(this.costtype);
+  }
+
+  templateComboBoxChanged(template: CostType) {
+    debugger;
+ 
+    this.costTypeTemplate = template;
+
+    const values = {};
+    CostTypeTemplates.copyTemplate(values, template);
+
+    const patch = new JsonPatch();
+    Object.keys(values).forEach(key => {
+      patch.replace(key, values[key]);
+    });
+
+    this.costTypesFacade.editCostType(this.costtype, patch);
+    this.onUpdatedRow.emit(this.costtype);
   }
 
   get moreMenuItemsToDisplay(): DropdownItem[] {
     const available: DropdownItem[] = [];
     const canDelete = !(this.costtype.pendingDelete || this.costtype.pendingDuplicate);
-    const canDuplicate = !(this.costtype.isNewCostCategory || this.costtype.pendingDelete || this.costtype.pendingDuplicate);
+    const canDuplicate = !(
+      this.costtype.isNewCostCategory ||
+      this.costtype.pendingDelete ||
+      this.costtype.pendingDuplicate
+    );
 
     if (canDuplicate) {
       const duplicateEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Duplicate);
       available.push(duplicateEntry);
-  }
+    }
 
     if (this.costTypesDto.length > 1) {
       if (canDelete) {
@@ -160,33 +198,33 @@ debugger;
   }
 
   moreClicked(key: string) {
-    if (this.costtype.isNewCostCategory && key != MoreKeys.Delete)
+    if (this.costtype.isNewCostCategory && key != MoreKeys.Delete) 
       return;
 
-    if (this.costtype.isLocked && key == MoreKeys.Delete)
+    if (this.costtype.isLocked && key == MoreKeys.Delete) 
       return;
     this.onMoreMenu.emit(key);
   }
 
   validateNameKey(): boolean {
-    if (this.name.value.length > this.consts.maxLengths.costtypename) {
+    if (this.name.value.length > this.costTypeNameMaxLength) {
       this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-      this.name.errorArgs = { maxLength: this.consts.maxLengths.costtypename };
+      this.name.errorArgs = { maxLength: this.costTypeNameMaxLength };
       return false;
     }
 
-    if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.costtypename) {
+    if (this.name.value.length > 0 && this.name.value.length < this.costTypeNameMinLength) {
       this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
-      this.name.errorArgs = { minLength: this.consts.minLengths.costtypename };
+      this.name.errorArgs = { minLength: this.costTypeNameMinLength };
       return false;
     }
 
-    if(this.name.hasValue){
+    if (this.name.hasValue) {
       const res = this.name.value.isAlphaNumericSpecials();
-            if (!res) {
-                this.name.errorCode = "FieldDataError_FieldMustBeSpecial";
-                return false;
-            }
+      if (!res) {
+        this.name.errorCode = 'FieldDataError_FieldMustBeSpecial';
+        return false;
+      }
     }
 
     this.name.errorCode = '';
@@ -201,23 +239,23 @@ debugger;
 
     if (this.name.dirty && this.name.value != undefined) {
       let trim = this.name.value.trim();
-      if (this.name.value != trim) this.name.value = trim;
+      if (this.name.value != trim) 
+        this.name.value = trim;
 
       // better to check min length on Blur rather than Key
-      if (this.name.value.length < this.consts.minLengths.costtypename) {
+      if (this.name.value.length < this.costTypeNameMinLength) {
         this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
-        this.name.errorArgs = { minLength: this.consts.minLengths.costtypename };
+        this.name.errorArgs = { minLength: this.costTypeNameMinLength };
         return false;
       }
 
       if (this.name.dirty && this.name.value != undefined) {
-        let idInUse = this.costTypesDto.any(i => i.id === this.costtype.id )
-        if(!idInUse){
-        let nameInUse = this.costTypesDto.any(p => p.name.toLowerCase() === this.name.value.toLowerCase());
-        this.name.errorCode = nameInUse ? 'FieldDataError_CostTypeAlreadyExists' : '';
+        let idInUse = this.costTypesDto.any(i => i.id === this.costtype.id);
+        if (!idInUse) {
+          let nameInUse = this.costTypesDto.any(p => p.name.toLowerCase() === this.name.value.toLowerCase());
+          this.name.errorCode = nameInUse ? 'FieldDataError_CostTypeAlreadyExists' : '';
         }
-        if (this.name.hasError)
-          return false;
+        if (this.name.hasError) return false;
       }
     }
     if (this.name.hasError) return false;
@@ -237,7 +275,7 @@ debugger;
     if (this.isNewRow) {
       return 'rgb(207, 225, 238)';
     } else {
-      return "";
+      return '';
     }
   }
 

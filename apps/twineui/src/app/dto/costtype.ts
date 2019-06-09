@@ -22,6 +22,15 @@ export class CostTypeDto {
     displayNameUnitCostAdjusted: string;
     displayNameTotal: string;
     displayNameTotalAdjusted: string;
-    displayNameGrossUnitcost: string;
+    displayNameGrossUnitCost: string;
     displayNameGrossTotal: string;
+
+    isLocked?: boolean;
+    lastModified: Date;
+    pendingDelete?: boolean = false;
+    pendingDuplicate?: boolean = false;
+
+  get isNewCostCategory(): boolean {
+    return this.id == undefined;
+  }
 }
