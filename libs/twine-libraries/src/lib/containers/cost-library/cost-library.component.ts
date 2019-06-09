@@ -373,6 +373,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     
     this.costCenterIdAdded = vm.id;
     this.addingCostCenter = false;
+    this.itemsContainerComponent.costCenterAdded(vm);
   }
 
   onSelectCostCenter(selection: ChipSelection) {
