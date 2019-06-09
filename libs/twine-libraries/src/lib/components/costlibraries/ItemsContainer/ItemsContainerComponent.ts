@@ -436,10 +436,10 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             const costs = itemRow.item.costs[costPathOld];
             if (costs) {
                 //const costsDto = costs.toDto();
-                //patch.replace(costPathOld, null);            
-                //patch.replace(costPathNew, costsDto);
-                //itemRow.item.costs[costPathNew] = itemRow.item.costs[costPathOld];
-
+                //patch.remove(costPathOld);            
+                //patch.add(costPathNew, costsDto);
+                 
+                //TODO test this
                 patch.move(costPathNew, costPathOld);            
             }
         });
