@@ -1,5 +1,6 @@
 import { CosttypesAction, CosttypesActionTypes } from './costtypes.actions';
-import { CostTypeDto } from '../../costtypes/models/costtypes';
+// tslint:disable-next-line: nx-enforce-module-boundaries
+import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
 
 export const COSTTYPES_FEATURE_KEY = 'costtypes';
 
@@ -15,9 +16,30 @@ export const COSTTYPES_FEATURE_KEY = 'costtypes';
 export interface CostType {
   id: string;
   name: string;
-  type: string;
-  datemodified: Date;
+  lastModified: Date;
   isNewCostCategory: boolean;
+  code: string;
+  order: number;
+  quantityAdjustmentMethod: number;
+  costAdjustmentMethod: number;
+  displayNameCode: string;
+  displayNameConversion: string;
+  displayNameConversionAdjusted: string;
+  displayNameQuantity: string;
+  displayNameQuantityAdjustment: string;
+  displayNameQuantityAdjustmentMethod: string;
+  displayNameQuantityAdjusted: string;
+  displayNameUnit: string;
+  displayNameRate: string;
+  displayNameCostAdjustment: string;
+  displayNameCostAdjustmentMethod: string;
+  displayNameRateAdjusted: string;
+  displayNameUnitCost: string;
+  displayNameUnitCostAdjusted: string;
+  displayNameTotal: string;
+  displayNameTotalAdjusted: string;
+  displayNameGrossUnitCost: string;
+  displayNameGrossTotal: string;
 }
 
 export interface CosttypesState {
@@ -26,6 +48,7 @@ export interface CosttypesState {
   loaded: boolean; // has the Costtypes list been loaded
   error?: any; // last none error (if any)
   created?: CostTypeDto;
+  createdId?: string | number;
 }
 
 export interface CosttypesPartialState {
@@ -37,7 +60,10 @@ export const initialCostTypeState: CosttypesState = {
   loaded: false
 };
 
-export function costtypesReducer(state: CosttypesState = initialCostTypeState, action: CosttypesAction): CosttypesState {
+export function costtypesReducer(
+  state: CosttypesState = initialCostTypeState,
+  action: CosttypesAction
+): CosttypesState {
   switch (action.type) {
     case CosttypesActionTypes.CosttypesLoaded: {
       state = {
@@ -51,6 +77,7 @@ export function costtypesReducer(state: CosttypesState = initialCostTypeState, a
     case CosttypesActionTypes.CostTypeEdit: {
       const targetCostTypeIndex = state.list.findIndex(x => x.id === action.payload.id);
       const costType = state.list[targetCostTypeIndex];
+      // Merge updated w/ existing
       const updatedCostType = {
         ...costType,
         ...action.payload
@@ -67,10 +94,11 @@ export function costtypesReducer(state: CosttypesState = initialCostTypeState, a
       break;
     }
 
-    case CosttypesActionTypes.CreateCostType: {
+    case CosttypesActionTypes.CostTypeCreated: {
       state = {
         ...state,
         list: [...state.list, action.payload],
+        createdId: action.payload.id,
         selectedId: action.payload.id
       };
       break;
@@ -86,15 +114,14 @@ export function costtypesReducer(state: CosttypesState = initialCostTypeState, a
       state = {
         ...state,
         list: oldCostTypeState,
-        selectedId: null,
+        selectedId: null
       };
       break;
     }
-    case CosttypesActionTypes.DuplicateCostType: {
+    case CosttypesActionTypes.CostTypeDuplicated: {
       state = {
         ...state,
         list: [...state.list, action.payload],
-        selectedId: action.payload.id
       };
       break;
     }

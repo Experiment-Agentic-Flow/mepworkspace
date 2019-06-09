@@ -7,7 +7,7 @@
                     [textInput]="name"
                     bind-placeHolder="'Enter a cost category name...'"
                     i18n-bind-placeHolder="Placeholder for costCategory Name@@CostTypeComponent_costCategoryNamePlaceholder"
-                    [maxLength]="consts.maxLengths.costtypename + 1"
+                    [maxLength]="costTypeNameMaxLength + 1"
                     [isCssMedium]="true"
                     [backgroundColor]="getColor"
                     [cssBorderBottom]="borderBottom"
@@ -25,8 +25,9 @@
                      [includeMagicLabel]="false"
                      bind-placeHolder="'Select a cost type...'"
                      icon="wizard:chevrondown"
-                     [source]="costTypes"
-                     [selectedValue]="costtype.order || -1"
+                     [source]="costTypesTemplates"
+                     [selectedValue]="costTypeTemplate ? costTypeTemplate.id : undefined"
+                     (onSelected)="templateComboBoxChanged($event)"
                      [isIconItemList]="true"
                      [itemListWidth]="'230px'"
                      [changeStyle]="true"
@@ -37,7 +38,7 @@
     <div class="col-1"></div>
 
     <div class="centerVertical col-3" style=" width: 328px; cursor: pointer;">
-      {{ costtype.datemodified | date: 'MMMM d y h:mm a' }}
+      {{ costtype.lastModified | date: 'MMMM d y h:mm a' }}
     </div>
     <div class="col-auto" style="float: right; cursor: pointer;">
       <more-menu id="cost-type-more-menu" [items]="moreMenuItemsToDisplay" (onItem)="moreClicked($event)" itemTextAlign="center"></more-menu>
