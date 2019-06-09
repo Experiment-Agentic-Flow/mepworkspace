@@ -106,6 +106,10 @@ export class JsonPatch{
     this.items.push({ op: "remove", path: this.checkPath(path)});
   }
 
+  move(toPath: string, fromPath: string) {
+    this.items.push({ op: "move", from: this.checkPath(fromPath), path: this.checkPath(toPath)});
+  }
+
   // TODO: More ops when needed
 
   private checkPath(path: string): string {
