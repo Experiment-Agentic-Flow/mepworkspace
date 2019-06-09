@@ -189,7 +189,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
 
         // we need to consider that the user might have done a "duplicate" on an existing item, in which case
         // the item might be completely populated and it is just waiting for the user to enter the key field to
-        // trigger adding to th edb
+        // trigger adding to the db
 
         // gather up any assigned costs
         const costs = {};
@@ -200,13 +200,6 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
                 const existing = this.item.costs[key];
                 if (existing)
                     costs[key] = existing.toDto();
-                else {
-                    // things work much better if we populate the dictionary with cost type codes 
-                    // and an empty record (actually, null is what we need) so that the C# costLibrary service has 
-                    // something to work with on Patch.  Unfortutaly our JSON data does not go through to mongodb as easily as we 
-                    // would like it to because of C# layer 
-                    costs[key] = null; // yes, null.
-                }
             });                        
         });
 
@@ -390,37 +383,32 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         return selectedIds;
     }
 
-    // the list of CostType Ids has changed, apply the change
+    // The list of CostType Ids has changed, apply the change by figuring out
+    // what is present or absent in the item vs what is present in the new list of selected ids.
     addOrRemoveCostTypes(selectedIds: string[]): void {
-        const costTypes = this.itemRow.collections.systemCostTypes;
+        const allCostTypes = this.itemRow.collections.systemCostTypes;
         const costTypesToAdd: CostType[] = [];
         const costTypesToRemove: CostType[] = [];
-        const unSelectedIds: string[] = [];
-
-        if ( ! costTypes)
-            return;
-
-        // figure out which types have been added
-        costTypes.forEach(costType => {
-            if (selectedIds.findIndex(costTypeId => costTypeId === costType.id) >= 0) {
-                costTypesToAdd.push(costType);
-            } else {
-                unSelectedIds.push(costType.id);
-            }
+        const item = this.itemRow.item;
+        const costTypesInUse: CostType[] = [];
+ 
+        // figure out which types are in use already
+        Object.keys(item.costs).forEach(key => {
+            const costItem = item.costs[key];
+            if ( ! costTypesInUse.includes(costItem.costType))
+                costTypesInUse.push(costItem.costType);
         });
-        
-        // figure out which types have been removed
-        this.itemRow.costItems.forEach(costItem => {
-            if (costItem.costType && costItem.costType.id != undefined) {// && ! costItem.isDeleted) {
-                const costType = costTypes.firstOrDefault(ct => ct.id === costItem.costType.id);
-                // remove if already in add list
-                costTypesToAdd.remove(costType);
 
-                /* is the costType in the unselected list?  In so, remove it */
-                if (unSelectedIds.findIndex(costTypeId => costTypeId === costItem.costType.id) >= 0) {
-                    costTypesToRemove.push(costItem.costType);
-                }
-            }
+        // figure out which types are in the new list
+        const costTypesInSelectedList = allCostTypes.filter(costType => selectedIds.any(id => id === costType.id));
+
+        // now find the ones to add and the ones to remove
+        allCostTypes.forEach(costType => {
+            if ( ! costTypesInUse.includes(costType) && costTypesInSelectedList.includes(costType))
+                costTypesToAdd.push(costType);
+
+            if (costTypesInUse.includes(costType) && ! costTypesInSelectedList.includes(costType))
+                costTypesToRemove.push(costType);
         });
 
         // emit the results of the adds
@@ -456,7 +444,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
             if (costCenter)
                 costs[this.nameof<CostDto>("costCenterId")] = costCenter.id;
 
-            patch.replace(costPath, costs);
+            patch.add(costPath, costs);
         });
 
         // send all the updates in one go.  The service should return success when it has saved everything successfully
@@ -488,7 +476,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         costCenters.forEach(costCenter => {
             const costPath = FieldUtils.composeCostPath(costType, costCenter);
 
-            patch.replace(costPath, null); // yes, null.  Make C# happy
+            patch.remove(costPath);
         });
 
         this.itemService.update(this.item.id, patch).subscribe(nullReturned => {
