@@ -299,7 +299,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
             const cloneItem = new Item();
             Object.assign(cloneItem, itemRow.item);
-            cloneItem.id = undefined;//cloneDto.id;
+            cloneItem.id = Guid.create().toString();
             cloneItem.code = undefined;
 
             cloneItem.costs = {};

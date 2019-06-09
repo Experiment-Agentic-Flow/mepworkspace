@@ -19,21 +19,30 @@ export interface TakeoffState {
   activeCommand?: CanvasCommand; // currently executing canvas command
   loaded: boolean; // has the Takeoff list been loaded
   error?: any; // last none error (if any)
+  footerPriceTotal?: number; //sum of secondaryPayload priceTotal
+  footerLaborTotal?: number; //sum of secondaryPayload laborTotal
 }
 
 export const initialTakeoffState: TakeoffState = {
   list: [],
   canvasCommands: [],
   activeCommand: null,
-  loaded: false
+  loaded: false,
+  footerPriceTotal: null,
+  footerLaborTotal: null
 };
-
+ 
 export function takeoffReducer(state: TakeoffState = initialTakeoffState, action: TakeoffAction): TakeoffState {
   switch (action.type) {
     case TakeoffActionTypes.TakeoffLoaded: {
+     
+     const  { sumPriceTotal, sumLaborTotal } = getFooterTotalsOnLoad(action.payload);
+
       state = {
         ...state,
         list: action.payload,
+        footerPriceTotal: sumPriceTotal,
+        footerLaborTotal: sumLaborTotal,
         loaded: true
       };
       break;
@@ -113,18 +122,21 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
             ? action.counts.countedLength
             : action.counts.countedCount;
 
-            updatedTakeoff.secondaryPayload.userQuantityEdit = false;
+          updatedTakeoff.secondaryPayload.userQuantityEdit = false;
         }
         updatedTakeoff.secondaryPayload.priceTotal = updatedTakeoff.secondaryPayload.unitPrice * updatedTakeoff.secondaryPayload.quantity;
         updatedTakeoff.secondaryPayload.laborTotal = updatedTakeoff.secondaryPayload.unitLabor * updatedTakeoff.secondaryPayload.quantity;
         action.payload.primaryPayload = updatedTakeoff.primaryPayload;
         action.payload.secondaryPayload = updatedTakeoff.secondaryPayload;
         const list = [...state.list];
+        const { sumPriceTotal, sumLaborTotal } = getFooterTotals(state);
         list[existingIdx] = updatedTakeoff;
 
         state = {
           ...state,
           list: list,
+          footerPriceTotal: sumPriceTotal,
+          footerLaborTotal: sumLaborTotal,
           loaded: true
         };
         break;
@@ -148,11 +160,48 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
       const existingIdx = state.list.findIndex(x => x.itemId === action.payload.payload.groupId);
       const existingTakeoff = [...state.list];
       existingTakeoff.splice(existingIdx, 1);
+
+      const { sumPriceTotal, sumLaborTotal } = getFooterTotals(state);
+
       state = {
         ...state,
-        list: existingTakeoff
+        list: existingTakeoff,
+        footerPriceTotal: sumPriceTotal,
+        footerLaborTotal: sumLaborTotal
       };
     }
   }
   return state;
 }
+function getFooterTotals(state: TakeoffState) {
+  const list = [...state.list];
+  let sumPriceTotal = 0;
+  let sumLaborTotal = 0;
+  if (list.length > 0) {
+    // creates an array of the priceTotal attribute then sums it, http://www.ravikumargupta.com/2017/06/sum-of-array-of-numbers-in-typescript.html
+    const priceTotalList = list.map(i => i.secondaryPayload.priceTotal).filter((val) => val);
+      sumPriceTotal = priceTotalList.reduce((a, b) => a + b, 0);
+    //creates an array of the laborTotal attribute then sums it
+    const laborTotalList = list.map(i => i.secondaryPayload.laborTotal).filter((val) => val);
+    sumLaborTotal = laborTotalList.reduce((a, b) => a + b, 0);
+    
+  }
+  return { sumPriceTotal, sumLaborTotal };
+}
+
+function getFooterTotalsOnLoad(payload: TakeoffViewModel[]) {
+  const list = payload;
+
+  let sumPriceTotal = 0;
+  let sumLaborTotal = 0;
+  if (list.length > 0) {
+    const priceTotalList = list.map(i => i.secondaryPayload.priceTotal).filter((val) => val);
+     sumPriceTotal = priceTotalList.reduce((a, b) => a + b, 0);
+
+    const laborTotalList = list.map(i => i.secondaryPayload.laborTotal).filter((val) => val);
+    sumLaborTotal = laborTotalList.reduce((a, b) => a + b, 0);
+
+  }
+  return { sumPriceTotal, sumLaborTotal };
+}
+

@@ -23,6 +23,7 @@ import { TextInputLogic } from "../../common/textinput/TextInputLogic"
 import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costtype-row/costtype-templates';
 import { FieldUtils } from '../../utils/fieldutils/fieldutils'
 import { CostType } from '../../components/costtype-row/costtype-row.component';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -277,10 +278,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     	// support notion of a isSampleLib
         if (this.library.isSampleLib)
             item.id = `Test Item Id ${Math.random()}`;
-        
+        else
+            item.id = Guid.create().toString();       
+
         item.description = `Test Item ${Math.random()}`;  // TODO: I18N
         item.takeoffUnit = "each";
-        item.code = "";
+        item.code = undefined;
         if (this.library.isSampleLib)
             item.code = (Math.random() * 10000).toString();
 
