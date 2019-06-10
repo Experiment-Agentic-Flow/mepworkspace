@@ -145,6 +145,7 @@ export class Common {
     validateAccessibilityOfDropDownListItems(comboBox, dropDownListItems): void {
         this.clickOnElement(comboBox);
         dropDownListItems.each((item) => {
+            this.mouseMove(item);
             item.getText().then((itemToBeSelected) => {
                 item.click().then(() => {
                     browser.sleep(2000)
@@ -293,6 +294,7 @@ export class Common {
         dropDownButton.click();
         dropDownMenu.isPresent();
         listItems.each((item) => {
+            this.mouseMove(item);
             item.getText().then((text) => {
                 ddItems.push(text)
             })
@@ -328,8 +330,6 @@ export class Common {
         const today = new Date(),
             currentSystemTime = today.getMonth() + 1 + ' ' + today.getDate() + ' ' + today.getFullYear() + ' ' + today.getHours() + ':' + today.getMinutes();
         MyGlobals.retrievedSystemTime = moment(currentSystemTime, "M D YYYY hh:mm").format("MMM DD YYYY hh:mm A");
-        this.retrieveCurrentSysDateAndSubtractOneMinuteFromIt();
-        this.retrieveCurrentSysDateAndAddAMinuteToIt();
         return MyGlobals.retrievedSystemTime;
     }
 
@@ -360,7 +360,6 @@ export class Common {
     //Method to verify the modified date recorded in the layout
     verifyRecordedModifiedDate(modifiedDateList): any {
         modifiedDateList.getText().then((recordedDate) => {
-            console.log(recordedDate);
             const result = moment(recordedDate, "MMM DD YYYY hh:mm A").isBetween(moment(MyGlobals.subtractedSysTime, "MMM DD YYYY hh:mm A"), moment(MyGlobals.addedSysTime, "MMM DD YYYY hh:mm A"))
             expect(result).toBeTruthy();
         })

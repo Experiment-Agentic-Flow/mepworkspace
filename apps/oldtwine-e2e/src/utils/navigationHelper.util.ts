@@ -25,7 +25,6 @@ const jsonPrimaryProjectPage = require('../testData/primaryProjectPageData.json'
 const jsonUsers = require('../testData/usersData.json');
 const jsonRolesPermissionsData = require('../testData/rolesPermissionsData.json');
 const jsonCompanyDivisions = require('../testData/divisionsCompanySettingsData.json');
-const jsonSystemLevelTable = require('../testData/systemLevelTableData.json');
 const jsonEstimateLayoutData = require('../testData/estimateLayoutData.json');
 const jsonCostLibrarySectionData = require('../testData/costLibrarySectionData.json');
 
