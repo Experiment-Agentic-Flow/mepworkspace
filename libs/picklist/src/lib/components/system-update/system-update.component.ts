@@ -74,7 +74,7 @@ export class SystemUpdateComponent implements OnInit {
   }
 
   onCancel(e) {
-    e.event.stopPropagation();
+    e.stopPropagation();
     this.isHovering = true;
     //  original values were getting lost on successive edits
     //  this.configuredSystem = this.configuredSystemCopy;
