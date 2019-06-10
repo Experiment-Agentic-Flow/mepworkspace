@@ -1,4 +1,3 @@
-import { browser, ElementFinder, element, by, protractor } from 'protractor';
 import { Common } from './common.util';
 import { BrowserWaitHelper } from './browserWaitHelper.util';
 import { AdminDashboard } from '../pageObjects/adminDashboardPage';
@@ -16,7 +15,7 @@ const primaryProjectPage = new PrimaryProjectPage();
 const dashboardPage = new DashboardPage();
 const leftNavigationPanel = new LeftNavigationPanel();
 const libraries = new Libraries();
-const projectInventoryPage = new ProjectInventory(); 
+const projectInventoryPage = new ProjectInventory();
 const estimateLayoutPage = new EstimateLayoutPage();
 
 const jsonDashboardData = require('../testData/dashboardData.json')
@@ -25,7 +24,6 @@ const jsonPrimaryProjectPage = require('../testData/primaryProjectPageData.json'
 const jsonUsers = require('../testData/usersData.json');
 const jsonRolesPermissionsData = require('../testData/rolesPermissionsData.json');
 const jsonCompanyDivisions = require('../testData/divisionsCompanySettingsData.json');
-const jsonSystemLevelTable = require('../testData/systemLevelTableData.json');
 const jsonEstimateLayoutData = require('../testData/estimateLayoutData.json');
 const jsonCostLibrarySectionData = require('../testData/costLibrarySectionData.json');
 
@@ -73,7 +71,7 @@ export class NavigationHelper {
     //Method to navigate to cost libraries page
     navigateToCostLibrariesPage(): void {
         common.clickOnElement(leftNavigationPanel.librariesLink);
-        browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonCostLibrarySectionData.headers.pageHeader)
+        browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonCostLibrarySectionData.headers.pageHeader);
     }
 
     //Method to navigate to projects page from dashboard page
