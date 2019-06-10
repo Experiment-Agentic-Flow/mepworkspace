@@ -14,6 +14,8 @@ export class BreakswitchComponent implements OnInit {
   constructor(private closeoutFacade: CloseoutFacade) { }
 
   ngOnInit() {
+
+    const spyShowSytem = this.showSystem;
   }
   onCancel(e){
     this.cancelSwitch.emit();

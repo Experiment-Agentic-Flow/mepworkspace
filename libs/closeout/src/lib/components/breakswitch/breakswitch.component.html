@@ -1,5 +1,5 @@
 <div style='font-family: Arial, Helvetica, sans-serif; font-size: 12px'>
-    <div *ngIf="showSystem; else showDrawing">
+    <div *ngIf="!showSystem; else showDrawing">
       <div>
           Switching to system breakdown will clear out any factoring changes you have made within the current breakdown.
       </div>
