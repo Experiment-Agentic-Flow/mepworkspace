@@ -41,7 +41,6 @@ describe('AdminpicklistComponent', () => {
         { provide: Store, useFactory: () => storeStub },
         { provide: PersistConfigService, useValue: {}},
         { provide: ItemService, useFactory: () => itemStub}
-       // { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {} }) },
       ]
     })
     .compileComponents();
@@ -277,7 +276,7 @@ it('should verify system name 2', () => {
 
 });
 
-it('should ask for confirmation prior to delete', () => {
+fit('should ask for confirmation prior to delete', () => {
   const foo : SystemViewModel = {
     id: 'abc',
     context: ContextSetting.Seed,
@@ -292,12 +291,12 @@ it('should ask for confirmation prior to delete', () => {
     originalSeedSystemId: ''
   };
 
-  const confirmSpy = spyOn(dialog, 'confirm').and.returnValue(Promise.resolve(false));
+  const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
   component.onDeleteSystemSelected(foo);
   expect(confirmSpy).toHaveBeenCalled();
 });
 
-it('should call on save when delete confirmed', () => {
+fit('should call on save when delete confirmed', () => {
   const foo : SystemViewModel = {
     id: 'abc',
     context: ContextSetting.Seed,
@@ -314,7 +313,7 @@ it('should call on save when delete confirmed', () => {
 
   component.systems = [foo];
 
-  const confirmSpy = spyOn(dialog, 'confirm').and.returnValue(Promise.resolve(true));
+  const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
   const saveSpy = spyOn(component, 'onSaveSystems').and.callFake( () => {}  );
   component.onDeleteSystemSelected(foo);
   expect(confirmSpy).toHaveBeenCalled();
