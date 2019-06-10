@@ -13,7 +13,7 @@ describe('GroupingComponent', () => {
     .compileComponents();
   }));
 
-  it('should initialy display a select box with Add group... selected', fakeAsync(() => {
+  it('should initially display a single select box with Choose grouping... selected', fakeAsync(() => {
     const fixture = TestBed.createComponent(GroupingComponent);
     fixture.componentInstance.availableColumns = [{ name: 'One', dataField: 'one' }];
     fixture.detectChanges();
@@ -48,7 +48,7 @@ describe('GroupingComponent', () => {
     expect(selects.length).toBe(2);
   });
 
-  it('it should not allow the user to select previously selected columns', () => {
+  it('it should NOT allow the user to select previously selected columns', () => {
     const fixture = TestBed.createComponent(GroupingComponent);
     fixture.componentInstance.availableColumns = [{ name: 'One', dataField: 'one'  }, { name: 'Two', dataField: 'two'  }, { name: 'Three', dataField: 'three'  }];
     fixture.detectChanges();
@@ -183,7 +183,7 @@ describe('GroupingComponent', () => {
     expect(emits).toEqual([[]]);
   });
 
-  fit('should remove the selected grouping when the clear group button is clicked', () => {
+  it('should remove the selected grouping when the clear group button is clicked', () => {
 
     const fixture = TestBed.createComponent(GroupingComponent);
     fixture.componentInstance.availableColumns = [{ name: 'One', dataField: 'one'  }, { name: 'Two', dataField: 'two'  }, { name: 'Three', dataField: 'three'  }];

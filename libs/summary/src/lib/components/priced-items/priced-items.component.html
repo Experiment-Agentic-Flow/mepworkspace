@@ -204,7 +204,7 @@
     </div>
 
     <div *dxTemplate="let data of 'groupPicker'">
-      <mep-grouping [selectedColumns]="pickedGroups$.value" (selectedColumnsChange)="pickedGroups$.next($event)" [availableColumns]="groupPickerOptions"></mep-grouping>
+      <mep-grouping [selectedColumns]="pickedGroups$ | async" (selectedColumnsChange)="pickedGroups$.next($event)" [availableColumns]="groupPickerOptions"></mep-grouping>
     </div>
 
     <div *dxTemplate="let data of 'exportButton'">

@@ -52,12 +52,12 @@ export class GroupingComponent implements OnInit, OnChanges {
     if(changes['selectedColumns']) {
       const change = changes['selectedColumns'];
 
-      this.selectedColumns = change.currentValue == undefined ? []
+      this.selectedColumns = change.currentValue === undefined ? []
         : change.currentValue.filter(col => this.availableColumns.find(availableColumn => availableColumn.dataField === col));
       this.groups = this.selectedColumns.map(column => ({ column }));
 
       // Some of the selected columns aren't in the availableColumn list.
-      if(change.currentValue && this.selectedColumns.length != change.currentValue.length) {
+      if(change.currentValue && this.selectedColumns.length !== change.currentValue.length) {
         this.selectedColumnsChange.emit(this.selectedColumns);
       }
     }

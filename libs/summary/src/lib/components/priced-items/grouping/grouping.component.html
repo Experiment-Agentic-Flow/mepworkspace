@@ -1,6 +1,6 @@
 <div class="form-row align-items-center">
-  <div *ngIf="groups.length != 0" class="col-auto">
-    <i id="clear-groups-button" (click)="clearAll()" class="fas fa-times fa-2x glyph-btn glyph-btn-secondary"></i>
+  <div *ngIf="groups.length > 1" class="col-auto">
+    <i id="clear-groups-button" (click)="clearAll()" class="fas fa-times-circle fa-2x glyph-btn glyph-btn-delete"></i>
   </div>
   <div class="col-auto" *ngFor="let group of groups; index as i">
     <div class="input-group">
@@ -9,7 +9,7 @@
       <option *ngFor="let column of getColumns(i)" [value]="column.dataField">{{column.name}}</option>
     </select>
     <div class="input-group-append">
-      <i *ngIf="group.column" id="group-clear-{{i}}" (click)="clearGroup(i)" class="far fa-trash-alt glyph-btn glyph-btn-secondary pl-2 input-group-text"></i>
+      <i *ngIf="group.column" id="group-clear-{{i}}" (click)="clearGroup(i)" class="far fa-trash-alt glyph-btn glyph-btn-secondary input-group-text"></i>
     </div>
   </div>
   </div>
