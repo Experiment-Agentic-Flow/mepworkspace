@@ -41,7 +41,6 @@ describe('AdminpicklistComponent', () => {
         { provide: Store, useFactory: () => storeStub },
         { provide: PersistConfigService, useValue: {}},
         { provide: ItemService, useFactory: () => itemStub}
-       // { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {} }) },
       ]
     })
     .compileComponents();
