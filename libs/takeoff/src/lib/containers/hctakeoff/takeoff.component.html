@@ -1,4 +1,4 @@
-<div class="container-fluid h-100">
+<div class="container-fluid h-100" [mepBusy]="loading">
   <div class="row flex-x1-nowrap h-100">
     <div class="col">
 
@@ -61,7 +61,8 @@
           (scaleChangedEvent)="onScaleChangedEvent($event)" (calibrateScaleEvent)="onCalibrateScaleEvent($event)"
           (calibrateKnownLengthChangedEvent)="onCalibrateKnownLengthChangedEvent($event)"
           (cancelCalibrateScaleEvent)="onCancelCalibrateScaleEvent()"
-          (drawingSelectedEvent)="onDrawingSelected($event)">
+          (drawingSelectedEvent)="onDrawingSelected($event)"
+          (loadingEvent)="onTicksheetLoadingEvent($event)">
         </mep-takeoff-ticksheet>
 
         <div class="row ticksheetfooter" style="padding-left:10px;padding-right:10px">
