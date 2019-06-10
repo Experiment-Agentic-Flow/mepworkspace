@@ -25,12 +25,60 @@ xdescribe('CosttypesFacade', () => {
   let createCosttypes;
 
   beforeEach(() => {
-    createCosttypes = (id: string, name = '', type: string, datemodified: Date, isNewCostCategory: boolean): CostType => ({
+    createCosttypes = (
+      id: string,
+      name = '',
+      datemodified: Date,
+      isNewCostCategory: boolean,
+      code: string,
+      order: number,
+      quantityAdjustmentMethod: number,
+      costAdjustmentMethod: number,
+      displayNameCode: string,
+      displayNameConversion: string,
+      displayNameConversionAdjusted: string,
+      displayNameQuantity: string,
+      displayNameQuantityAdjustment: string,
+      displayNameQuantityAdjustmentMethod: string,
+      displayNameQuantityAdjusted: string,
+      displayNameUnit: string,
+      displayNameRate: string,
+      displayNameCostAdjustment: string,
+      displayNameCostAdjustmentMethod: string,
+      displayNameRateAdjusted: string,
+      displayNameUnitCost: string,
+      displayNameUnitCostAdjusted: string,
+      displayNameTotal: string,
+      displayNameTotalAdjusted: string,
+      displayNameGrossUnitcost: string,
+      displayNameGrossTotal: string
+    ): CostType => ({
       id,
       name: name || `name-${id}`,
-      type,
       lastModified: datemodified,
-      isNewCostCategory
+      isNewCostCategory,
+      code,
+      order,
+      quantityAdjustmentMethod,
+      costAdjustmentMethod,
+      displayNameCode,
+      displayNameConversion,
+      displayNameConversionAdjusted,
+      displayNameQuantity,
+      displayNameQuantityAdjustment,
+      displayNameCostAdjustmentMethod,
+      displayNameCostAdjustment,
+      displayNameGrossTotal,
+      displayNameGrossUnitcost,
+      displayNameQuantityAdjusted,
+      displayNameQuantityAdjustmentMethod,
+      displayNameRate,
+      displayNameRateAdjusted,
+      displayNameTotal,
+      displayNameTotalAdjusted,
+      displayNameUnit,
+      displayNameUnitCost,
+      displayNameUnitCostAdjusted
     });
   });
 
