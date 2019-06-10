@@ -66,9 +66,10 @@ describe(FilterComponent.name, () => {
       // Can search by first name
       let data1 = new FilterSource();
       data1.filterFunc = filterUsingInclude;
+      // valueName must be firstname
       data1.valueName = data1.textName = data1.columnName = "firstname";
       data1.displayName = "First Name";
-      // Can't use first names which are string and don't know how to set value/text props yet
+      // Can use first names instead
       data1.source = entities;
 
       component.source = [data1];
@@ -97,9 +98,10 @@ describe(FilterComponent.name, () => {
       // Can search by last name
       let data2 = new FilterSource();
       data2.filterFunc = filterUsingInclude;
+      // valueName must be lastname
       data2.valueName = data2.textName = data2.columnName = "lastname";
       data2.displayName = "Last Name";
-      // Can't use last names which are string and don't know how to set value/text props yet
+      // Can use last names instead
       data2.source = entities;
 
       component.selectedOptionsToFilter.clear();
@@ -114,11 +116,9 @@ describe(FilterComponent.name, () => {
       fixture.detectChanges();
       component.search();
 
-      // Clear
-      component.selectedOptionsToFilter.clear();
-
       // Can search by both: Daniel and Weng. Search should find 1
       component.source = [data1, data2];
+      component.selectedOptionsToFilter.clear();
 
       filter = data1.toFilterItem(data1.source[2]);
       filter.checked = true;
@@ -145,9 +145,9 @@ describe(FilterComponent.name, () => {
     });
 
     function filterUsingInclude(item: any, columnName: string, filterColumnValues: any[]): boolean { 
-      //console.log("filterUsingInclude", columnName)
       if (item[columnName]) {
         const prop = item[columnName];
+        console.log("filterUsingInclude", columnName, prop)
         return filterColumnValues.includes(prop.toString());
       }
       else {

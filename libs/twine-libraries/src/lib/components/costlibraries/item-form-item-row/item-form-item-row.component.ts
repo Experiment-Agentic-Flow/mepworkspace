@@ -251,6 +251,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         const patch = new JsonPatch();
 
         // TODO: Double check any missing props
+        // replace works for existing ones, use add for new ones
         patch.replace(fieldName, newValue);
         this.itemService.update(this.item.id, patch).subscribe(nullReturned => {
             this.item[fieldName] = newValue;

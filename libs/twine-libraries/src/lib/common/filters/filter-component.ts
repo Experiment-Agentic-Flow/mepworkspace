@@ -15,7 +15,7 @@ export class FilterSource {
     // It may be different than recordSrc
     source: any[];
     // These two apply to source
-    // Property name of value, e.g. Role/Division/CostType's id; allows different prop like User's email
+    // Property name of value, e.g. Role/Division/CostType's id; allows different prop like User's email/firstname
     valueName = "id";
     // Property name of text display, e.g. Role/Division/CostType's name; allows different prop like Item's code
     textName = "name";
@@ -24,6 +24,7 @@ export class FilterSource {
 
     toFilterItem(item: any){
         const filter = new FilterItem();
+        // Store value from valueName prop
         filter.value = item[this.valueName];
         filter.text = item[this.textName];
         return filter;
