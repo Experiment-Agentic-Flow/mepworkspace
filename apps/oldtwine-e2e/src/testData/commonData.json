@@ -1,6 +1,6 @@
 {
     "textBoxInput": {
-        "inputAlphanumeric": "11111111aaaaaaaaaaaaaaaaaaaaa",
+        "inputAlphanumeric": "1234567890qwertyuiopasdfghjkl",
         "input101Characters": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "input150Characters": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "input50Characters": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -14,16 +14,22 @@
         "singleChar": "E",
         "singleCharWithTwoLeadingSpaces": "  E",
         "singleCharWithTwoTrailingSpaces": "E  ",
-        "subStringsWithSpaceInBetween": "Cost Library"
+        "subStringsWithSpaceInBetween": "Cost Library",
+        "acceptedSplCharacters": "-'+!@#$%&*^"
     },
-    "borderBottom": {
-        "blueBorderBottom": "3px solid rgb(0, 154, 217)",
-        "redBorderBottom": "3px solid rgb(231, 43, 45)"
+    "borderBottomRgb": {
+        "blueBorderBottom": "rgb(0, 154, 217)",
+        "redBorderBottom": "rgb(231, 43, 45)"
+    },
+    "borderBottomRgba": {
+        "blueBorderBottom": "rgba(0, 154, 217, 1)",
+        "redBorderBottom": "rgba(231, 43, 45, 1)"
     },
     "errorString": {
         "maxLength100char": "This field must be no more than 100 characters long",
         "minLength3Char": "This field must be at least 3 characters long",
-        "blankInput": "This field is required"
+        "blankInput": "This field is required",
+        "unSupportedCharError": "This field must only have letters, numbers, space, or any of -'\"._+!@#$%&*^"
     },
     "buttonText": {
         "esc": "Esc",
@@ -33,6 +39,7 @@
         "add": "ADD"
     },
     "getCssValue": {
-        "overFlow": "hidden"
+        "overFlow": "hidden",
+        "textOverflow": "ellipsis"
     }
 }

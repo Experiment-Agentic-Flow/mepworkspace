@@ -8,6 +8,7 @@ import { LoginPage } from "../pageObjects/loginPage";
 import { protractor } from "protractor/built/ptor";
 import { DashboardPage } from "../pageObjects/dashboardPage";
 import { MyGlobals } from "../../globals";
+import { LeftNavigationPanel } from "../pageObjects/leftNavigationPanel";
 
 const navigationHelper = new NavigationHelper();
 const browserWaitHelper = new BrowserWaitHelper();
@@ -17,6 +18,7 @@ const loginPage = new LoginPage();
 const libraries = new Libraries();
 const costLibraryCreationWizard = new CostLibraryCreationWizard();
 const dashboardPage = new DashboardPage();
+const leftNavigationPanel = new LeftNavigationPanel();
 
 const jsonLogin = require('../testData/loginData.json')
 const jsonCostLibraryCreationWizard = require('../testData/costLibraryCreationWizardData.json')
@@ -26,10 +28,9 @@ const jsonSystemLevelTable = require('../testData/systemLevelTableData.json');
 describe("Verify the cost library section", () => {
 
     it('User should be able to sign in to twine with valid credentials', () => {
-        browserWaitHelper.waitForTextToBePresentInElement(loginPage.headerSignin, jsonLogin.title.signIn);
         loginPage.login(params.username, params.password);
-        browserWaitHelper.waitForElement(dashboardPage.dashboardHeader);
-        expect(dashboardPage.dashboardHeader.isDisplayed()).toBeTruthy();
+        // browserWaitHelper.waitForElement(dashboardPage.dashboardHeader);
+        // expect(dashboardPage.dashboardHeader.isDisplayed()).toBeTruthy();
     });
 
     it("User should be able to navigate to cost libraries landing page from dashboard page", () => {
@@ -37,7 +38,7 @@ describe("Verify the cost library section", () => {
     });
 
     it("Verify the cost libraries section header", () => {
-        expect(libraries.costLibrarySectionHeader.getText()).toBe(jsonSystemLevelTable.systemLevelTableComponents.sectionheader1);
+        expect(libraries.costLibrarySectionHeader.getText()).toBe(jsonCostLibrarySectionData.headers.CLSectionHeader);
     });
 
     it("Verify that the user is able to access new library drop down by clicking on NEW LIBRARY drop down button", () => {
@@ -82,14 +83,14 @@ describe("Verify the cost library section", () => {
         libraries.ensureImportFromExistingCLOptionIsDisabled();
     })
 
-    // it("Verify that the user is able to select a drop down option through keyboard action", () => {
-    //     libraries.newLibraryButton.sendKeys(protractor.Key.ENTER, protractor.Key.TAB, protractor.Key.ENTER)
-    //     browserWaitHelper.waitForTextToBePresentInElement(costLibraryCreationWizard.wizard1Header, jsonCostLibraryCreationWizard.titles.page1Title);
-    //     costLibraryCreationWizard.escIcon.click();
-    // })
+    it("Verify that the user is able to select a drop down option through keyboard action", () => {
+        libraries.newLibraryButton.sendKeys(protractor.Key.ENTER, protractor.Key.TAB, protractor.Key.TAB, protractor.Key.ENTER)
+        browserWaitHelper.waitForTextToBePresentInElement(costLibraryCreationWizard.wizard1Header, jsonCostLibraryCreationWizard.titles.page1Title);
+        costLibraryCreationWizard.escIcon.click();
+    })
 
     it("Verify that the user is able to navigate through the drop-down list items using arrow down key and select an option from the drop down", () => {
-        libraries.newLibraryButton.sendKeys(protractor.Key.ENTER, protractor.Key.DOWN, protractor.Key.ENTER)
+        libraries.newLibraryButton.sendKeys(protractor.Key.ENTER, protractor.Key.DOWN, protractor.Key.DOWN, protractor.Key.ENTER)
         browserWaitHelper.waitForTextToBePresentInElement(costLibraryCreationWizard.wizard1Header, jsonCostLibraryCreationWizard.titles.page1Title);
         costLibraryCreationWizard.escIcon.click();
     })
@@ -143,7 +144,7 @@ describe("Verify the cost library section", () => {
     })
 
     it("Verify the more menu item\'s content", () => {
-        common.compareDropDownMenuItemsWithExpectedListItems(libraries.moreButton, libraries.moreMenu, libraries.moreMenuItems, jsonCostLibrarySectionData.dropDownListItems.moreMenu)
+        common.compareDropDownMenuItemsWithExpectedListItems(libraries.moreButton.first(), libraries.moreMenu, libraries.moreMenuItems, jsonCostLibrarySectionData.dropDownListItems.moreMenu)
     })
 
     it("Verify that the newly created cost library is displayed under cost library section", () => {
