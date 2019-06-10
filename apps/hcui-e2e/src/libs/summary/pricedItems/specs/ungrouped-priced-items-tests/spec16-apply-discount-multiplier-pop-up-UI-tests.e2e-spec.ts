@@ -5,8 +5,9 @@ import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { SeedDataUtils } from "../../utils/seed-data.util";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
+import { browser } from "protractor";
 
-describe('Priced Items - Apply discount multiplier pop up UI Tests', () => {
+describe('Ungrouped Priced Items - Apply discount multiplier pop up UI Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
@@ -19,7 +20,7 @@ describe('Priced Items - Apply discount multiplier pop up UI Tests', () => {
             fittingEntryId: "1",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
@@ -34,7 +35,7 @@ describe('Priced Items - Apply discount multiplier pop up UI Tests', () => {
             fittingEntryId: "1",
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
@@ -49,7 +50,7 @@ describe('Priced Items - Apply discount multiplier pop up UI Tests', () => {
             fittingEntryId: "1",
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '4',
@@ -71,6 +72,7 @@ describe('Priced Items - Apply discount multiplier pop up UI Tests', () => {
             dataArray);
 
         await loginIfUserIsNotAlreadyLoggedIn();
+        await browser.refresh();
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();

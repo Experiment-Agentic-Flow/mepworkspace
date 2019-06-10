@@ -4,10 +4,11 @@ import { DrawingsFacade } from '../../+state/drawings.facade';
 @Component({
   selector: 'mep-drawing-rotation',
   templateUrl: './drawing-rotation.component.html',
-  styleUrls: ['./drawing-rotation.component.css']
+  styleUrls: ['./drawing-rotation.component.scss']
 })
 export class DrawingRotationComponent implements OnInit {
   @Input() activeDrawing: any;
+  @Input() canRotate: boolean;
   @Output() rotationChangedEvent = new EventEmitter<number>();
   constructor(private drawingsFacade: DrawingsFacade) { }
 
@@ -15,7 +16,7 @@ export class DrawingRotationComponent implements OnInit {
   }
 
   onRotationChanged(rotation){
-    this.drawingsFacade.editDrawingRotation(this.activeDrawing.id, rotation, this.activeDrawing.rotation);
+    this.drawingsFacade.editDrawingRotation(this.activeDrawing.id, this.activeDrawing.rotation + rotation, this.activeDrawing.rotation);
   }
 
 }

@@ -1,19 +1,111 @@
-#btnRemoveSystem{
-    background-color: transparent;
+#btnRemoveSystemNew{
+    background-color: inherit;
     border: none; 
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-size: 14px;
 }
 
-#btnRemoveSystem:hover {
-    background-color: gainsboro;
-    }
+#btnRemoveSystemNew i {
+    padding-right: 8px;
+}
 
 #btnAddPicklist{
-    background-color: transparent;
+    background-color: inherit;
     border: none;
-    color:#1F7BB5;
+    color: #005F9E;
+    font-size: 12px;
+    cursor: pointer;
+    padding-left: 32px;
+    padding-bottom: 24px;
+    &:hover{
+        text-decoration: underline;
+    }
+    &:focus{
+        outline: none;
+    }
 }
 
-#btnAddPicklist:hover {
-    background-color: gainsboro;
+    
+.system-color-type {
+    padding-left: 16px;
+    display: flex;
+}
+
+.system-color-holder{
+    padding-right: 4px;
+}
+
+.system-add-controls{
+    padding: 16px 16px 16px 24px;
+}
+
+.system-add-buttons{
+    display: flex;
+    align-items: center;
+}
+
+#btnCancelSystem{
+    margin-left: auto;
+    width: 80px;
+    margin-right: 8px;
+}
+
+#btnSaveSystem{
+    width: 80px;
+}
+
+.update-color-name{
+    display: flex;
+    align-items: center;
+    padding-bottom: 4px;
+}
+
+.color-swatch{
+    height: 16px;
+    width: 16px;
+    border-radius: 2px;
+    margin-right: 8px;
+}
+
+.static-estimate-name{
+    font-weight: bold;
+}
+
+.edit-pencil{
+    margin-left: auto;
+    justify-self: flex-end;
+    padding-right: 20px; 
+}
+
+.picklist-element{
+    text-align: left;
+    padding: 4px 0 4px 16px;
+}
+
+::ng-deep dx-select-box.dx-widget.dx-dropdowneditor{
+    height:32px;
+    border: none;
+    border-radius: 0px;
+
+    & .dx-dropdowneditor-input-wrapper{
+        height:32px;
+
+        & .dx-texteditor-container{
+            height:32px;
+
+            & input.dx-texteditor-input{
+                height:32px;
+                min-height: 32px;
+
+                border: 1px solid #E2E2E7;
+                border-radius: 0px;
+
+                &:focus{
+                    border-bottom: 2px solid #197CB6;
+                }
+            }
+        }
     }
- 
+}

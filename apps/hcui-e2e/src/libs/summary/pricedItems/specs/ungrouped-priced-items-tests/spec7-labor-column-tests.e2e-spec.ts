@@ -6,8 +6,9 @@ import { SeedDataUtils } from "../../utils/seed-data.util";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { formatNumber } from "@angular/common";
+import { browser } from "protractor";
 
-describe('Priced Items - Labor column Tests', () => {
+describe('Ungrouped Priced Items - Labor column Tests', () => {
     const estimateName = generateUniqueName('PricedItemsLaborColumnTests');
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
@@ -21,7 +22,7 @@ describe('Priced Items - Labor column Tests', () => {
             systemName: 'Heating Hot Water (Return)',
             drawingName: 'E1.1 - Trimble WCO Page 1',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'Generic Pipes',
             itemType: 'Pipe',
             itemName: 'A53 CW Sch 40 Blk T&C',
             sizeId: '1/4',
@@ -35,7 +36,7 @@ describe('Priced Items - Labor column Tests', () => {
             fittingEntryId: "14",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'Generic Pipes',
             itemType: 'Pipe',
             itemName: 'A53 CW Sch 40 Blk T&C',
             sizeId: '3/4',
@@ -50,7 +51,7 @@ describe('Priced Items - Labor column Tests', () => {
             fittingEntryId: "14",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'Generic Pipes',
             itemType: 'Pipe',
             itemName: 'A53 CW Sch 40 Blk T&C',
             sizeId: '3/4',
@@ -65,7 +66,7 @@ describe('Priced Items - Labor column Tests', () => {
             fittingEntryId: "14",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'Generic Pipes',
             itemType: 'Pipe',
             itemName: 'A53 CW Sch 40 Blk T&C',
             sizeId: '1',
@@ -80,7 +81,7 @@ describe('Priced Items - Labor column Tests', () => {
             fittingEntryId: "22",
             systemName: 'Chilled Water (Return)',
             materialName: 'Wrot Copper',
-            manufacturerName: '',
+            manufacturerName: 'Nibco',
             itemType: 'Elbow',
             itemName: 'PC607 90 Elbow PxP',
             sizeId: '1/2',
@@ -90,7 +91,7 @@ describe('Priced Items - Labor column Tests', () => {
             discountMultiplier: 1.000,
             netPrice: 3.22,
         }]
-    
+
     beforeAll(async () => {
         await seeder.login(process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
         await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
@@ -101,6 +102,7 @@ describe('Priced Items - Labor column Tests', () => {
             dataArray);
 
         await loginIfUserIsNotAlreadyLoggedIn();
+        await browser.refresh();
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
@@ -117,15 +119,14 @@ describe('Priced Items - Labor column Tests', () => {
         })
     })
 
-    it('Test 2 - ensure that "Labor (hrs)" can be 0', () => {
-        pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, '0.000')
-        pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.Labor).then((displayedLabor) => {
-            expect(displayedLabor).toEqual('0.000');
-        })
+    it('Test 2 - ensure that "Labor (hrs)" can be 0', async () => {
+        await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, '0.000')
+        const displayedLabor = await pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.Labor);
+        expect(displayedLabor).toEqual('0.000');
     })
 
-    it('Test 3 - ensure that cancel changes icon is displayed when "Labor (hrs)" is set to -1', () => {
-        pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.Labor, '-1.00')
+    it('Test 3 - ensure that cancel changes icon is displayed when "Labor (hrs)" is set to -1', async () => {
+        await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.Labor, '-1.00')
         expect(pricedItemsPage.isCancelChangesIconDisplayed()).toBeTruthy();
     })
 
@@ -133,14 +134,13 @@ describe('Priced Items - Labor column Tests', () => {
         expect(pricedItemsPage.isInvalidValueErrorMessageDisplayed()).toBeTruthy();
     })
 
-    it('Test 5 - ensure that invalid error message text is correct when "Labor (hrs)" is set to -1', () => {
-        pricedItemsPage.getErrorMessageText().then((errorMessage) => {
-            expect(errorMessage).toEqual('Labor must be a value of 0.0 or greater');
-        })
+    it('Test 5 - ensure that invalid error message text is correct when "Labor (hrs)" is set to -1', async () => {
+        const errorMessage = await pricedItemsPage.getErrorMessageText();
+        expect(errorMessage).toEqual('Labor must be a value of 0.0 or greater');
     })
 
-    it('FAILING !! - Test 6 - ensure that labor grid cell is highlighted when edited', () => {
-        pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, '0.750');
+    it('Test 6 - ensure that labor grid cell is highlighted when edited', async () => {
+        await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, '0.750');
         expect(pricedItemsPage.isCorrectTextColorDisplayedForCellValue(0, PricedItemsGridColumns.Labor)).toBeTruthy();
     })
 });

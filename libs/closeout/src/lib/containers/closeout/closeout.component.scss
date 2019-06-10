@@ -4,3 +4,7 @@
     font-weight: bold;
     padding-right: 20px;
 }
+
+::ng-deep .numberAlign input {
+    text-align: right;
+  }

@@ -140,6 +140,7 @@ export class DxoGroupPanelTestDoubleComponent {
 
 @Component({ selector: 'dxo-summary', template: '' })
 export class DxoSummaryTestDoubleComponent {
+  @Input() calculateCustomSummary;
 }
 
 @Component({ selector: 'dxi-group-item', template: '' })
@@ -150,6 +151,15 @@ export class DxiGroupItemTestDoubleComponent {
   @Input() showInGroupFooter;
   @Input() alignByColumn;
   @Input() customizeText;
+  @Input() name;
+
+}
+@Component({ selector: 'dxi-sort-by-group-summary-info', template: '' })
+export class DxiSortByGroupSummaryInfoTestDoubleComponent {  
+
+  @Input() summaryItem;
+  @Input() sortOrder;
+  @Input() groupColumn;
 
 }
 

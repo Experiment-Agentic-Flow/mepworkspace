@@ -1,8 +1,9 @@
-import { EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, ContractPayloadModel } from '@hcworkspace/persist';
-import { Component, OnInit, Inject, LOCALE_ID } from '@angular/core';
+import { EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, FinalPricingPayloadModel } from '@hcworkspace/persist';
+import { Component, OnInit, Inject, LOCALE_ID, Input, Output, EventEmitter } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/persist';
 import { getLocaleCurrencySymbol } from '@angular/common';
 import { Router } from '@angular/router';
+import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-closeout',
@@ -26,9 +27,16 @@ export class CloseoutComponent implements OnInit {
   callingComponetRef: string;
   navToLaborLanding: boolean;
   nextButtonVisible = true;
+  laborAsync = this.closeoutFacade.labor$;
+  finalPricingPayloadModel: FinalPricingPayloadModel;
+  alive= true;
+
+  @Output() finalPricingChanged: EventEmitter<FinalPricingPayloadModel> = new EventEmitter();
+
   constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string, private router: Router) { }
 
   ngOnInit() {
+
     this.selectedPanel = 'labor';
     this.navToLaborLanding = false;//if we're coming from another lib/outside closeout menu, we want
     //to navigate to rental equipment on RentalEquipment click
@@ -36,6 +44,12 @@ export class CloseoutComponent implements OnInit {
     //stay on the labor page via LaborLandingShow(true)
     this.currencyCode = getLocaleCurrencySymbol(this.locale);
     this.closeoutFacade.loadFinalPricing();
+
+
+    this.closeoutFacade.finalPricing$.pipe(takeWhile(() => this.alive)).subscribe(x=>{
+      //making copy so component values are immutable and redux takes care of state change
+       this.finalPricingPayloadModel = {...x}; 
+  });
   }
 
   onSaveEquipment(e: EquipmentPayloadModel) {
@@ -212,6 +226,17 @@ export class CloseoutComponent implements OnInit {
         this.showFinal = false;
         break;
     } 
+  }
+
+  onDataChange(e) {
+   // this.finalPricingChanged.emit(this.finalPricingPayloadModel);
+   this.closeoutFacade.saveFinalPricing(this.finalPricingPayloadModel);
+  }
+
+  onFocusInAction(e: any) {
+    const inputEl = e.element.querySelector(".dx-texteditor-input");
+    inputEl.selectionStart = 0;
+    inputEl.selectionEnd = inputEl.value.length;
   }
 
 }

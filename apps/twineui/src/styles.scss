@@ -21,8 +21,24 @@ input{
   color: $trimble_gray;
 }
 
-
 /* CUSTOM */
+
+/* START - Pure CSS Icon Button */
+.icon-button {
+  font-size: 2em;
+  height: 2em;
+  width: 2em;
+  color: #7B7A86;
+  cursor: pointer;
+}
+
+.icon-button:hover {
+  background-color: rgb(23, 125, 134, 0.15);
+  border-radius: 50%;
+}
+/* END - Pure CSS Icon Button */
+
+/* TODO: (ED - 060319)  I think the below were just copied from HCUI.  Which ones are actually needed? */
 
 .footer {
   position: fixed;
@@ -31,42 +47,10 @@ input{
   width: 98%;
 }
 
-.btn-circle.btn-xl {
-  width: 70px;
-  height: 70px;
-  padding: 10px 16px;
-  border-radius: 35px;
-  font-size: 24px;
-  line-height: 1.33;
-}
-
-.btn-circle.btn-lg {
-  width: 40px;
-  height: 40px;
-  padding: 6px 6px;
-  border-radius: 20px;
-  font-size: 16px;
-  line-height: 1.33;
-}
-
-.btn-circle {
-  width: 30px;
-  height: 30px;
-  padding: 6px 0px;
-  border-radius: 15px;
-  text-align: center;
-  font-size: 12px;
-  line-height: 1.42857;
-}
-
 .btn-close{
   width: 25px;
   height: 25px;
   padding: 5px;
-}
-
-.btn-sidemenu-collapse {
-  background-color:#fff; width:15px; padding:0; height:50px;
 }
 
 .redStroke svg > g > path {

@@ -11,7 +11,6 @@ import { StoreModule } from '@ngrx/store';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { EstimatesModule } from '@hcworkspace/estimates';
-import { AccountModule } from '@hcworkspace/account';
 import { AppRoutingModule } from './app-routing.module';
 import { TakeoffModule } from '@hcworkspace/takeoff';
 import { DrawingsModule } from '@hcworkspace/drawings';
@@ -67,7 +66,6 @@ const env = browserWindow['__environment'] || {}
     TakeoffModule,
     DrawingsModule.forRoot(drawingsConfig),
     TicksheetModule,
-    AccountModule,
     AdminpicklistModule,
     SummaryModule.forRoot(summaryConfig),
     CloseoutModule,

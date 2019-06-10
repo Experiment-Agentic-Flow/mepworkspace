@@ -1,7 +1,8 @@
 <div [mepBusy]="showBusy$ | async" mepBusySize="large" class="h-100">
   <div class="row nav fixed-top p-2">
     <div class="col-5">
-      <a routerLink="/"><img id="logo" class="header-logo" src="../assets/images/truEst_logoText-03.svg"></a>
+      <a *ngIf="hideMenu" routerLink="/"><img id="logo" class="header-logo" src="../assets/images/blueMidBkg_hrz.svg"></a>
+      <a *ngIf="!hideMenu" routerLink="/"><img id="logo" class="header-logo" src="../assets/images/blueMidBkg_logoOnly.svg"></a>
 
       <div class="vertical-menu" *ngIf="!hideMenu" (click)="clickedInside = true">
         <div id="verticalMenuOpen" class="vertical-menu-open" [ngClass]="{ 'menu-active' : showVerticalMenu }" (click)="showVerticalMenu = !showVerticalMenu" >
@@ -18,7 +19,10 @@
             </span>
           </a>
           <div class="vertical-menu-estimates">
-              <i class="ticons ticons-home"></i> Back to Estimates
+              <a routerLink="/" routerLinkActive="active">
+                <i  class="ticons ticons-home"></i>
+                  Back to Estimates
+              </a>
           </div>
         </div>
       </div>
