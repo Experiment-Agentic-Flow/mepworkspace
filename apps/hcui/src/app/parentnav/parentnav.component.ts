@@ -9,7 +9,7 @@ import { AuthFacade, LicenseFacade } from '@hcworkspace/persist';
   styleUrls: ['./parentnav.component.scss']
 })
 export class ParentnavComponent implements OnInit {
-  licensed$ = this.licenseService.loaded$;
+  // licensed$ = this.licenseService.loaded$;
   showItems$ = this.authService.isTrimbleAdmin$;
   hideEstimates = false;
   @Input() menuData: any[];

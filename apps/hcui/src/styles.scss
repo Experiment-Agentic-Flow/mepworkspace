@@ -28,6 +28,10 @@ input{
   color: $trimble_gray;
 }
 
+.primary-font {
+  font-family: $primary-font;
+}
+
 
 /* CUSTOM */
 
@@ -123,8 +127,96 @@ input{
 
 
 .header-logo{
-  height:35px;
+  height:30px;
+  padding: 1px 0 0 1px;
 }
+
+// Reusable button styles
+.t-button {
+  font-size: 14px;
+  font-weight: 600;
+  height: 40px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 2px;
+  
+  background-color: $col_blue;
+  color: $col_white;
+
+  &.secondary-color {
+    background-color: $col_gray_1;
+    color: $col_trimble_gray;
+    &:hover {
+      background-color: $col_gray_2;
+    }
+
+    &:focus {
+      background-color: $col_gray_2;
+    }
+
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+
+  &.--small {
+    font-size: 12px;
+    height: 32px;
+  }
+
+  &:hover {
+    background-color: $col_blue_dark;
+  }
+
+  &:focus {
+    background-color: $col_blue_dark;
+  }
+}
+
+dx-button.dx-button-default.t-button {
+  font-size: 14px;
+  font-weight: 600;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 2px;
+  
+  background-color: $col_blue;
+  color: $col_white;
+
+  &.secondary-color {
+    background-color: $col_gray_1;
+    color: $col_trimble_gray;
+    &:hover {
+      background-color: $col_gray_2;
+    }
+
+    &:focus {
+      background-color: $col_gray_2;
+    }
+
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+
+  &.--small {
+    font-size: 12px;
+    height: 32px;
+  }
+
+  &:hover {
+    background-color: $col_blue_dark;
+  }
+
+  &:focus {
+    background-color: $col_blue_dark;
+  }
+}
+
+
 
 .btn-circle.btn-xl {
   width: 70px;
@@ -293,7 +385,6 @@ input{
   left:450px;
   z-index: 10001;
 }
-
 
 .white-bg {
   background-color: $white;
@@ -585,6 +676,10 @@ div.dx-template-wrapper[data-test-field="adjustedTotal"],
   border-radius: 0px;
 }
 
+.dx-searchbox.drawings-search:not(.dx-texteditor-empty) div.dx-icon-search {
+  display: none;
+}
+
 #drawing-list .dx-item.dx-list-item{
   background-color: white;
   &:hover{
@@ -605,6 +700,22 @@ div.dx-template-wrapper[data-test-field="adjustedTotal"],
 
 #drawing-list .dx-scrollable-wrapper {
   box-shadow: 0 -1px 0 0 #E2E2E7;
+}
+
+#drawing-list .dx-list-item-ghost-reordering{
+  height: 0px;
+  border: none;
+  overflow: visible;
+  padding: 0;
+
+  & .row-holder{
+    padding: 10px 0;
+    margin-top: 104px;
+    border-top: 1px solid $col_gray_1;
+    border-bottom: 1px solid $col_gray_1;
+    background-color: #FFFAE3;
+    height: 124px;
+  }
 }
 
 // Styles to hack DevExtreme's dx-list reordering to allow for full row dragging
@@ -702,4 +813,10 @@ dx-list.full-row-reorder .dx-list-item.dx-item .dx-template-wrapper.dx-list-item
 .dx-dialog .dx-dialog-buttons .dx-toolbar-button .dx-dialog-button.modal-delete-button{
   background-color: #C81922;
   color: white;
+}
+
+.dx-template-wrapper.dx-popup-title .popup-center-title {
+  font-size: 20px;
+  text-align: center;
+  font-family: $primary-font;
 }

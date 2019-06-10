@@ -49,11 +49,29 @@ const getActiveCanvasCommand = createSelector(
   }
 );
 
+const getFooterPriceTotal = createSelector(
+  getTakeoffState,
+  getLoaded,
+  (state: TakeoffState, isLoaded) => {
+    return isLoaded ? state.footerPriceTotal : null;
+  }
+);
+
+
+const getFooterLaborTotal = createSelector(
+  getTakeoffState,
+  getLoaded,
+  (state: TakeoffState, isLoaded) => {
+    return isLoaded ? state.footerLaborTotal : null;
+  }
+);
 export const takeoffQuery = {
   getLoaded,
   getError,
   getAllTakeoff,
   getSelectedTakeoff,
   getTakeoffCanvasCommands,
-  getActiveCanvasCommand
+  getActiveCanvasCommand,
+  getFooterPriceTotal,
+  getFooterLaborTotal
 };

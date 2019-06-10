@@ -3,7 +3,7 @@ import { ItemVM } from "apps/twineui/src/app/viewModel/item";
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
 import { WbsVM } from "apps/twineui/src/app/viewModel/wbs";
-import { ItemService } from "@hcworkspace/persist";
+//import { ItemService } from "@hcworkspace/persist";
 import { Subject } from "rxjs";
 
 @Component({
@@ -21,7 +21,8 @@ export class WbsRowComponent {
     @Output() collapseLists = new EventEmitter<any>();
     @Input() collapseChildWbsLists: Subject<any>;
 
-    constructor (private itemService: ItemService) {
+    // CostLibraryItemService???
+    constructor (/*private itemService: ItemService*/) {
     }
 
     get id() {
@@ -29,6 +30,7 @@ export class WbsRowComponent {
     }
 
     ngOnInit() {
+        if (this.collapseChildWbsLists)
         this.collapseChildWbsLists.subscribe(event => {
             //collapse dropdowns
             for (let ix = 0; ix < this.droplists.length; ix++) {
