@@ -130,10 +130,10 @@ describe('CosttypeRowComponent', () => {
   it('should display default cost types in dropdown', () => {
     const helper = new TestHelper(fixture.debugElement);
     const costTypesEle = helper.getElementById('cost-types');
-    expect(costTypesEle.textContent).toContain(component.costTypes[0].name);
-    expect(costTypesEle.textContent).toContain(component.costTypes[1].name);
-    expect(costTypesEle.textContent).toContain(component.costTypes[2].name);
-    expect(costTypesEle.textContent).toContain(component.costTypes[3].name);
-    expect(costTypesEle.textContent).toContain(component.costTypes[4].name);
+    expect(costTypesEle.textContent).toContain(component.costTypesTemplates[0].name);
+    expect(costTypesEle.textContent).toContain(component.costTypesTemplates[1].name);
+    expect(costTypesEle.textContent).toContain(component.costTypesTemplates[2].name);
+    expect(costTypesEle.textContent).toContain(component.costTypesTemplates[3].name);
+    expect(costTypesEle.textContent).toContain(component.costTypesTemplates[4].name);
   });
 });
