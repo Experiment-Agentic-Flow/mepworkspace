@@ -24,6 +24,9 @@ import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costt
 import { FieldUtils } from '../../utils/fieldutils/fieldutils'
 import { CostType } from '../../components/costtype-row/costtype-row.component';
 import { Guid } from 'guid-typescript';
+import { ChipPanelComponent } from '../../components/costlibraries/chip-panel/chip-panel.component';
+import { TextInput1Component } from '../../common/reactive/TextInput1Component';
+import { TextInputComponent } from '../../common/textinput/TextInputComponent';
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -325,27 +328,21 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   // Cost center stuff
   costCenterIdAdded: string;
-  addingCostCenter = false;
 
-  onAddingCostCenter(){
+  onBeginAddCostCenter(editor: TextInputComponent){
     this.costCenterInput.setInitialValue("");
-    this.addingCostCenter = true;
 
     setTimeout(() => {
-        let elem = document.getElementById("panel2-editor") as HTMLInputElement;
-        if (elem)
-          elem.focus();
+        if (editor)
+          editor.onFocus();
     }, 250);
   }
 
-  applyCostCenterChanges(){
+  applyCostCenterChanges(editor: TextInputComponent) {
     let name = this.costCenterInput.value.trim();
     // Do nothing if center already there
     if (name == "" || this.library.costCenters.any(cc => cc.name === name))
-    {
-      this.addingCostCenter = false;
       return;
-    }
 
     let dto = new CostCenterDto();
     dto.name = name;
@@ -375,7 +372,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.library.costCenters.push(vm);
     
     this.costCenterIdAdded = vm.id;
-    this.addingCostCenter = false;
   }
 
   onSelectCostCenter(selection: ChipSelection) {

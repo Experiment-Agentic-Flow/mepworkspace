@@ -20,4 +20,8 @@ export class LibraryDataVM {
     // TODO: Remove when done sample lib
     static sampleId = "12345";
     get isSampleLib(){return this.id == LibraryDataVM.sampleId}
+
+    get wbsTypesOrdered() {
+        return this.wbsTypes.sort(wbs => wbs.order);
+    }
 }

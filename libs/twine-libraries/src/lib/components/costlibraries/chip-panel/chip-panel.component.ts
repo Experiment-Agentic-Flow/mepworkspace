@@ -34,26 +34,21 @@ export class ChipPanelComponent {
     // Multiple rows or single
     @Input() set multiple(value: boolean) { this.chipSelector.multiple = value; }
 
-    // any must have id and name props like children of EstimatingEntity
     // Items to display
-    @Input() itemsSource: any[];
-    // Items for auto-complete to search from; must be same type of above
-    // May not need this and searchLogic if editor like auto-complete is done by caller
-    @Input() itemsSearch: any[];
+    @Input() itemsSource: {id: string, name: string}[];
 
     @Input() maxLength: number;
-    // TODO: Make more generic...
-    //@Input() searchProvider: NameSearchProvider<EstimatingEntity>;
-    @Input() searchLogic: TextInputLogic;
-    @Input() addButtonTitle = "";
-    // TODO: Other chip id policy for globally unique ones (WBS and cost center may have same id)
 
-    // [chip id, menu id]
-    @Output() onChipMenu = new EventEmitter<[string, string]>();
-    // Fire name
-    @Output() onAdd = new EventEmitter<string>();
+    @Input() addButtonTitle = "";
+
     @Output() onSelect = new EventEmitter<ChipSelection>();
-    @Output() onAdding = new EventEmitter<boolean>();
+    @Output() onBeginAdd = new EventEmitter();
+    @Output() onEndAdd = new EventEmitter();
+
+    private _isAdding = false;
+    get isAdding() {
+        return this._isAdding;
+    }
 
     @Input() set chipIdAdded(id: string){
         if (id){
@@ -63,11 +58,11 @@ export class ChipPanelComponent {
         }
     }
 
+    // TODO:  I think this would be better if it was handled as components.
+    // Use a "ChipItemComponent" in the template.  You could then have a reference
+    // to all of the ChipItemComponent children.  Seems like trying to manage adds
+    // and deletes here is prone to errors and more complex than it needs to be.
     items: ChipItem[] = [];
-    adding = false;
-    hasMouse = false;
-
-    isExpanded: boolean = false;
 
     // Its first call is before ngOnInit's
     ngOnChanges(changes: SimpleChanges) {
@@ -75,7 +70,7 @@ export class ChipPanelComponent {
             this.items.clear();
             changes.itemsSource.currentValue.forEach(i => this.addChip(i, false));
             // Select all by default (or based on config?)
-            this.items.forEach(item => item.select());
+this.items.forEach(item => item.select());
         }
     }
 
@@ -87,32 +82,16 @@ export class ChipPanelComponent {
         // TODO: Notification?
     }
 
-    // TODO: Seems like reacting to enter or space is pretty common.  Maybe make a directive to handle or make same as click?
-    // [ED - 022719] Done. ClickOnEnterDirective and ClickOnSpaceDirective
-    onAddBtnDown(event: KeyboardEvent) {
-        if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-            this.add();
-        }
-    }
-
-    onExpandBtnDown(event: KeyboardEvent) {
-        if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-            this.isExpanded = !this.isExpanded;
-        }
-    }
-
     add() {
-        if (this.searchLogic)
-            this.searchLogic.setInitialValue("");
-        this.adding = true;
+        this._isAdding = true;
         this.expando.isExpanded = true;
-        this.onAdding.emit(true);
+        this.onBeginAdd.emit();
     }
 
     // Close auto-complete when clicking outside
     doneAdding() {
-        if (!this.hasMouse)
-            this.adding = false;
+        this._isAdding = false;
+        this.onEndAdd.emit();
     }
 
     saveChip(chipId: string) {
@@ -144,33 +123,6 @@ export class ChipPanelComponent {
         });
     }
 
-    onSearch(selected: SuggestionSelection) {
-        if (selected.sender !== this.editorId)
-            return;
-
-        let name = selected.suggestion.getValue().name;
-        if (!this.hasItem(name))
-            this.onAdd.next(name);
-    }
-
-    // Assumptions: items=[a], itemsSearch=[a, b]
-    // User enters:
-    // a: No op
-    // b: Add b to server and, if successful, to items
-    // c: Action for b + add c to itemsSearch
-    onSearchEntered(id: string) {
-        if (id !== this.editorId || !this.searchLogic.hasValue)
-            return;
-
-        // TODO: Check update event just in case
-        let name = this.searchLogic.value;
-        if (this.hasItem(name))
-            return;
-
-        this.onAdd.next(name);
-        this.adding = false;
-    }
-
     // public for unit test, which will call updateMultiRow separately
     // TODO: value was EstimatingEntity, updated based on solution for "searchProvider".
     addChip(value: any, update: boolean = true) {
@@ -184,24 +136,14 @@ export class ChipPanelComponent {
             return;
 
         // No duplicate
-        if (!this.hasItem(name))
+        if (!this.items.any(i => i.text === name))
             this.addChipNoNameCheck(value, update);
     }
 
-    // TODO: value was EstimatingEntity, updated based on solution for "searchProvider".
-    addChipNoNameCheck(value: any, update: boolean = true) {
+    private addChipNoNameCheck(value: any, update: boolean = true) {
         const item = this.config.createChipItem(this.makeItemId(Object.throwIfUndefined(value.id)), Object.throwIfUndefined(value.name));
         this.items.push(item);
-        this.adding = false;
-    }
-
-    // Case sensitive
-    hasItem(text: string) {
-        return this.items.any(item => item.text === text);
-    }
-
-    private restoreItems() {
-        this.items = this.items.concat(this.backup);
+        this._isAdding = false;
     }
 
     private makeItemId(dtoId: number) {
@@ -209,8 +151,5 @@ export class ChipPanelComponent {
         return `${this.id}-${dtoId}`;
     }
 
-    private get editorId() { return this.id + "-editor"; }
-
-    private backup: ChipItem[] = [];
     private chipSelector = new ChipSelectionLogic();
 }
