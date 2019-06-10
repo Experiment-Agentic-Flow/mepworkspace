@@ -21,17 +21,17 @@ export class SettingsMenuComponent {
   }
 
   logout() {
-    const shouldLogOut = custom({
-      title: "Log Out",
-      message: "Are you sure you want to log out?",
+    const confirmLogOut = custom({
+      title: "Sign Out",
+      message: "Are you sure you want sign out?",
       buttons: [{
         text: "Cancel",
         onClick: (e) => {
           return false;
         }
       }, {
-        text: "Log out",
-        elementAttr: { class: 'modal-delete-button' },
+        text: "Sign Out",
+        elementAttr: { class: 'modal-blue-button' },
         onClick: (e) => {
           return true;
         }
@@ -39,8 +39,8 @@ export class SettingsMenuComponent {
       showTitle: true
     }).show();
 
-    shouldLogOut.then((result) => {
-      if(result) {
+    confirmLogOut.then((dialogResult) => {
+      if (dialogResult) {
         this.authFacade.logout();
       }
     });

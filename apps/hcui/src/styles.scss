@@ -815,6 +815,14 @@ dx-list.full-row-reorder .dx-list-item.dx-item .dx-template-wrapper.dx-list-item
   color: white;
 }
 
+.dx-dialog .dx-dialog-buttons .dx-toolbar-button .dx-dialog-button.modal-blue-button{
+  background-color: $col_blue;
+  color: white;
+  &:hover {
+    background-color: $col_blue_dark;
+  }
+}
+
 .dx-template-wrapper.dx-popup-title .popup-center-title {
   font-size: 20px;
   text-align: center;
