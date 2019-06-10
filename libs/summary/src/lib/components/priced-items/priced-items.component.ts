@@ -11,7 +11,7 @@ import { PricedItemsOrderService, ItemTypeOrder } from "../../services/priced-it
 import { LocaleService } from "@hcworkspace/share";
 import { RolledUpItemViewModel } from "./rolledup-item.view-model";
 import { DxDataGridComponent } from "devextreme-angular";
-import { AuthorizationService } from "../../application-services/authorization.service";
+import { StateService } from "../../application-services/state.service";
 
 interface GroupRowInfo {
   key: string[],
@@ -63,7 +63,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
 
   constructor(
     private summaryFacade: SummaryFacade,
-    private authorizationService: AuthorizationService,
+    private authorizationService: StateService,
     private localeService: LocaleService,
     private itemOrderService: PricedItemsOrderService) {
   }

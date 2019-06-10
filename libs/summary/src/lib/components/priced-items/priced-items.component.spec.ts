@@ -13,6 +13,7 @@ import { PricedItemsOrderService } from "../../services/priced-items-order.servi
 import { RolledUpItemViewModel } from "./rolledup-item.view-model";
 import { hot } from "jasmine-marbles";
 import { AuthFacade } from "@hcworkspace/persist";
+import { StateService } from "../../application-services/state.service";
 
 @Directive({
   // tslint:disable-next-line:directive-selector
@@ -64,10 +65,9 @@ describe('Priced items component', () => {
       providers: [
         PricedItemsComponent,
         { provide: SummaryFacade, useFactory: () => summaryFacade },
-        { provide: AuthFacade, useValue: { userId$: of() } },
+        { provide: StateService, useValue: { userId$: of() } },
         { provide: LocaleService, useFactory: () => localeFacade },
-        { provide: PricedItemsOrderService, useFactory: () => pricedItemsOrderServiceFacade }
-
+        { provide: PricedItemsOrderService, useFactory: () => pricedItemsOrderServiceFacade },
       ]
     }).compileComponents();
   }));
@@ -1232,8 +1232,8 @@ describe('Priced items component', () => {
 
   describe('grid state persistance', () => {
     it('gridStateKey$ should provide the grid state key', () => {
-      const authFacade: AuthFacade = TestBed.get(AuthFacade);
-      authFacade.userId$ = of('user-id');
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.userId$ = of('user-id');
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
       fixture.componentInstance.ngOnInit();
@@ -1242,8 +1242,8 @@ describe('Priced items component', () => {
     });
 
     it('saveState should save to local storage and exclude selectedRowKeys', () => {
-      const authFacade: AuthFacade = TestBed.get(AuthFacade);
-      authFacade.userId$ = of('user-id');
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.userId$ = of('user-id');
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
       fixture.componentInstance.ngOnInit();
@@ -1255,8 +1255,8 @@ describe('Priced items component', () => {
     });
 
     it('loadState should return undefined if state is invalid', () => {
-      const authFacade: AuthFacade = TestBed.get(AuthFacade);
-      authFacade.userId$ = of('user-id');
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.userId$ = of('user-id');
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
       fixture.componentInstance.ngOnInit();
@@ -1268,8 +1268,8 @@ describe('Priced items component', () => {
     });
 
     it('loadState should return parsed object from state', () => {
-      const authFacade: AuthFacade = TestBed.get(AuthFacade);
-      authFacade.userId$ = of('user-id');
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.userId$ = of('user-id');
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
       fixture.componentInstance.ngOnInit();
@@ -1281,8 +1281,8 @@ describe('Priced items component', () => {
     });
 
     it('loadState should return call getItem with the correct key', () => {
-      const authFacade: AuthFacade = TestBed.get(AuthFacade);
-      authFacade.userId$ = of('user-id');
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.userId$ = of('user-id');
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
       fixture.componentInstance.ngOnInit();
