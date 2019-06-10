@@ -48,7 +48,7 @@ describe('GroupingComponent', () => {
     expect(selects.length).toBe(2);
   });
 
-  it('it should not allow the user to select previosely selected columns', () => {
+  it('it should not allow the user to select previously selected columns', () => {
     const fixture = TestBed.createComponent(GroupingComponent);
     fixture.componentInstance.availableColumns = [{ name: 'One', dataField: 'one'  }, { name: 'Two', dataField: 'two'  }, { name: 'Three', dataField: 'three'  }];
     fixture.detectChanges();
@@ -58,7 +58,7 @@ describe('GroupingComponent', () => {
     expect(getOptions(fixture, '#group-select-1')).toEqual(['two', 'three']);
   });
 
-  it('it should clear subsequent selections when a previouse selection is changed', () => {
+  it('it should clear subsequent selections when a previous selection is changed', () => {
     const fixture = TestBed.createComponent(GroupingComponent);
     fixture.componentInstance.availableColumns = [{ name: 'One', dataField: 'one'  }, { name: 'Two', dataField: 'two'  }, { name: 'Three', dataField: 'three'  }];
     fixture.detectChanges();
@@ -162,7 +162,7 @@ describe('GroupingComponent', () => {
     expect(fixture.componentInstance.selectedColumns).toEqual(['two', 'one']);
   }));
 
-  it('should clear all groups when the clear button is clicked', () => {
+  it('should clear all groups when the clear all button is clicked', () => {
     const fixture = TestBed.createComponent(GroupingComponent);
     fixture.componentInstance.availableColumns = [{ name: 'One', dataField: 'one'  }, { name: 'Two', dataField: 'two'  }, { name: 'Three', dataField: 'three'  }];
     fixture.detectChanges();
@@ -181,6 +181,29 @@ describe('GroupingComponent', () => {
     expect(fixture.debugElement.queryAll(By.css('select')).length).toEqual(0);
     expect(fixture.componentInstance.selectedColumns.length).toEqual(0);
     expect(emits).toEqual([[]]);
+  });
+
+  fit('should remove the selected grouping when the clear group button is clicked', () => {
+
+    const fixture = TestBed.createComponent(GroupingComponent);
+    fixture.componentInstance.availableColumns = [{ name: 'One', dataField: 'one'  }, { name: 'Two', dataField: 'two'  }, { name: 'Three', dataField: 'three'  }];
+    fixture.detectChanges();
+
+    selectValue(fixture, '#group-select-0', 'one');
+
+    selectValue(fixture, '#group-select-1', 'two');
+
+    selectValue(fixture, '#group-select-2', 'three');
+
+    console.log(`selected columns: ${fixture.componentInstance.selectedColumns}`);
+    
+    const emits = [];
+    fixture.componentInstance.selectedColumnsChange.subscribe(v => emits.push(v));
+
+    clickButton(fixture, '#group-clear-1');
+
+    expect(fixture.componentInstance.selectedColumns.filter(column=>column==='two').length).toEqual(0);
+    expect(emits).toEqual([['one','three']]);    
   });
 });
 

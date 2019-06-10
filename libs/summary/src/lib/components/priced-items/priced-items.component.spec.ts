@@ -1291,6 +1291,7 @@ describe('Priced items component', () => {
   });
 
   describe('pickedGroups$', () => {
+
     it('should clear any current grouping when it emits', () => {
       const fixture = TestBed.createComponent(PricedItemsComponent);
 
@@ -1303,7 +1304,7 @@ describe('Priced items component', () => {
       expect(fixture.componentInstance.dataGrid.instance.clearGrouping).toHaveBeenCalled();
     });
 
-    it('should apply specified group in order', () => {
+    it('should apply specified groups in order', () => {
       const fixture = TestBed.createComponent(PricedItemsComponent);
       const columnOptionsSpy = jasmine.createSpy('columnOption');
       fixture.componentInstance.dataGrid.instance.columnOption = columnOptionsSpy;
