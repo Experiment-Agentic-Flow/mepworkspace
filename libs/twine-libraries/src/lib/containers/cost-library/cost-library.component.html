@@ -1,7 +1,7 @@
 <div class="row d-flex flex-row h-100">
   <div class="col">
     <!--Title-->
-    <div id="library-title" class="row m-0" (click)="settingsPanel.show()">
+    <div id="library-title" class="row m-0">
       <combo-title title="Cost Library"
         i18n-title="Cost Library@@Libraries_CostLibrary"
         isVisibleSearchIcon="true" style="width: 100%">
@@ -33,26 +33,35 @@
             </section-header>
             <div class="row chip-panels">
               <div class="col-6 m-0 p-0 pr-3">
-                <!-- TODO: Add button title -->
-                <chip-panel #panelWbsTypes id="panelWbsTypes" [config]="wbsTypeChipConfig" maxLength="128" [multiple]="true"
-                  panelTitle="WORK BREAKDOWN STRUCTURES"
-                  i18n-panelTitle="WORK BREAKDOWN STRUCTURES@@CostLibraryComponent_Labels_Wbs"
-                  [itemsSource]="library.wbsTypes" 
-                  [itemsSearch]="library.systemWbsTypes"
-                  [searchLogic]="wbsTypeSearchLogic"
-                  (onChipMenu)="wbsTypeChipMenuClicked($event)" (onAdd)="onAddWbsType($event, panel1)"
-                  (onSelect)="onSelectWbsType($event)"></chip-panel>
+                <chip-panel #panelWbsTypes id="panelWbsTypes" 
+                  [config]="wbsTypeChipConfig" maxLength="128" [multiple]="true"
+                  panelTitle="WORK BREAKDOWN STRUCTURES" i18n-panelTitle="WORK BREAKDOWN STRUCTURES@@CostLibraryComponent_Labels_Wbs"
+                  addButtonTitle="Select WBS to add" i18n-addButtonTitle="Select WBS to add@@CostLibraryComponent_Labels_AddWbsType"
+                  [itemsSource]="library.wbsTypesOrdered" 
+                  [chipIdAdded]="wbsTypeIdAdded"
+                  (onSelect)="onSelectWbsType($event)">
+                  <combo-box #panelWbsTypesEditor id="panelWbsTypes-editor"
+                    [itemsSource]="wbsTypesOrdered"
+                    >
+                  </combo-box>
+                </chip-panel>
               </div>              
               <div class="col-6 p-0 pl-3" *ngIf="library && library.enablePricing">
                 <!-- Hide it if multi-dimensional pricing is OFF. In future, distinguish removing all CC from turning off multi-dim pricing -->
-                <chip-panel id="panel2" [config]="costCenterChipConfig" maxLength="128" [multiple]="true"
+                <chip-panel #panelCostCenters id="panelCostCenters" 
+                  [config]="costCenterChipConfig" maxLength="128" [multiple]="true"
                   panelTitle="COST CENTERS" i18n-panelTitle="COST CENTERS@@CostLibraryComponent_Labels_CostCenters"
                   addButtonTitle="Add Cost Center" i18n-addButtonTitle="Add Cost Center@@CostLibraryComponent_Labels_AddCostCenter"
-                  [itemsSource]="library.costCenters" [chipIdAdded]="costCenterIdAdded"
-                  (onAdding)="onAddingCostCenter()" (onSelect)="onSelectCostCenter($event)">
-                  <text-input *ngIf="addingCostCenter" [id]="'panel2-editor'" style="max-width: 150px; margin: 2px" 
+                  [itemsSource]="library.costCenters" 
+                  [chipIdAdded]="costCenterIdAdded" 
+                  (onSelect)="onSelectCostCenter($event)">
+                  <text-input #panelCostCentersEditor  id="panelCostCenters-editor" 
+                    *ngIf="panelCostCenters.isAdding" 
+                    style="max-width: 150px; margin: 2px" 
                     [textInput]="costCenterInput" placeHolder="" [maxLength]="maxCostCenterNameLength" [isCssMedium]="true"
-                    (onEditingCompletedEvent)="applyCostCenterChanges()">
+                    (initialized)="onBeginAddCostCenter(panelCostCentersEditor)"
+                    (editingComplete)="applyCostCenterChanges()"
+                    (focusout)="panelCostCenters.doneAdding()">
                   </text-input>
                 </chip-panel>
               </div>

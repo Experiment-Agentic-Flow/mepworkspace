@@ -8,17 +8,21 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ChipLiteModule } from "./chips/chip-lite.module";
 
 import { AttributeListPanelComponent, Attribute } from "./attribute-list-panel/attribute-list-panel.component";
+import { BaseComboComponent } from './combobox/BaseComboComponent';
 import { BreadcrumbComponent } from './breadcrumb/BreadcrumbComponent';
 import { BsComboBoxComponent } from './BsComboBoxComponent';
 import { BsDropdownComponent } from './BsDropdownComponent';
 import { CheckBoxComboBoxComponent } from './combobox/CheckBoxComboBoxComponent';
+import { ClickOnEnterDirective } from './directives/click-on/click-on-enter.directive';
+import { ClickOnKeysDirective } from './directives/click-on/click-on-keys.directive';
 import { ComboBoxComponent } from './combobox/ComboBoxComponent';
-import { BaseComboComponent } from './combobox/BaseComboComponent';
 import { ComboTitleComponent } from './combotitle/combo-title.component';
 import { CustomCheckBoxComponent } from './checkbox/CustomCheckBoxComponent';
 import { DataEntryComponent } from './DataEntryComponent';
 import { ErrorMessagesComponent } from './errormessages/ErrorMessagesComponent';
 import { ExpandoRowComponent } from "./expando-row/expando-row.component";
+import { FilterComboBoxComponent } from "./filters/filter-combobox-component"
+import { FilterComponent } from "./filters/filter-component"
 import { IconButtonComponent } from './buttons/IconButtonComponent';
 import { InputLabelComponent } from './inputlabel/InputLabelComponent';
 import { InputRefDirective } from './reactive/InputRefDirective'
@@ -27,14 +31,13 @@ import { PrimaryButtonComponent } from './buttons/PrimaryButtonComponent';
 import { SecondaryButtonComponent } from './buttons/SecondaryButtonComponent';
 import { SectionHeaderComponent } from './section-header/section-header.component';
 import { SidePanelComponent } from './side-panel/side-panel.component';
+import { SizeToParentDirective } from './directives/size-to-parent.directive';
+import { SnackbarComponent } from "./snackbar/SnackbarComponent"
 import { TabComponent, TabsComponent } from './tabs/TabsComponent';
 import { TestFormComponent } from './reactive/TestFormComponent'
 import { TextInput1Component } from './reactive/TextInput1Component'
 import { TextInputComponent } from './textinput/TextInputComponent';
 import { TextInputErrorComponent } from './textinput/TextInputErrorComponent';
-import { SnackbarComponent } from "./snackbar/SnackbarComponent"
-import { FilterComboBoxComponent } from "./filters/filter-combobox-component"
-import { FilterComponent } from "./filters/filter-component"
 
 @NgModule({
   imports: [
@@ -48,11 +51,13 @@ import { FilterComponent } from "./filters/filter-component"
   declarations: [
     Attribute,
     AttributeListPanelComponent,
+    BaseComboComponent,
     BreadcrumbComponent,
     BsComboBoxComponent,
     BsDropdownComponent,
     CheckBoxComboBoxComponent,
-    BaseComboComponent,
+    ClickOnEnterDirective,
+    ClickOnKeysDirective,
     ComboBoxComponent,
     ComboTitleComponent,
     CustomCheckBoxComponent,
@@ -69,6 +74,7 @@ import { FilterComponent } from "./filters/filter-component"
     SecondaryButtonComponent,
     SectionHeaderComponent,
     SidePanelComponent,
+    SizeToParentDirective,
     SnackbarComponent,
     TabComponent,
     TabsComponent,

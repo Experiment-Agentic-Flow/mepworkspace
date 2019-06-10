@@ -60,14 +60,13 @@ describe(CostLibraryComponent.name, () => {
     const helper = new TestHelper(fixture.debugElement);
 
     // Must have buttons
-    helper.mustHaveIds(["add-itemButton", "settingsButton", "gridonButton", "filterButton"]);
+    helper.mustHaveIds(["add-itemButton", "settingsButton", "gridonButton", "filterButton, panelWbsTypes, panelWbsTypes-editor"]);
     
     // Can't have cost center panel for library w/o pricing
-    helper.cantHaveIds(["panel2"]);
+    helper.cantHaveIds(["panelCostCenters, panelCostCenters-editor"]);
 
     // But must have these defaults
     expect(component.costCenterIdAdded).toBeUndefined();
-    expect(component.addingCostCenter).toBeFalsy();
   });
 
   it('should have panel with cost centers', () => {
