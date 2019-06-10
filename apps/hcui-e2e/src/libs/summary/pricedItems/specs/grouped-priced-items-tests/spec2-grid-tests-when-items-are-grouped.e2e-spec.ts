@@ -6,10 +6,10 @@ import { SeedDataUtils } from "../../utils/seed-data.util";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { GroupingDropDownList } from "../../pages/grouping-drop-down-list.page";
-import { browser } from "protractor";
+import { browser, protractor } from "protractor";
 
-describe('Grouped Priced Items - Grouping extension Tests', () => {
-    const estimateName = generateUniqueName('PricedItemsGroupingExtensionTests');
+describe('Grouped Priced Items - Grid Tests', () => {
+    const estimateName = generateUniqueName('GroupedPricedItemsGridTests');
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
@@ -124,96 +124,33 @@ describe('Grouped Priced Items - Grouping extension Tests', () => {
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
+        await groupingDropDownList.groupByColumn(PricedItemsGridColumns.System, 0);
     })
 
     afterAll(() => {
         deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that group picker is displayed', () => {
-        expect(groupingDropDownList.groupPicker.isDisplayed()).toBeTruthy();
-    })
-
-    it('Test 2 - ensure that correct number of group by columns are displayed in the group picker list', async () => {
-        await groupingDropDownList.displayGroupPickerDropDownList();
-        await expect(groupingDropDownList.allGrouptemsInTheList.count()).toEqual(5);
-        await groupingDropDownList.closeGroupPickerDropDownList();
-    })
-
-    it('Test 3 - ensure that group by column names are correct in the group picker list', async () => {
-        await groupingDropDownList.displayGroupPickerDropDownList();
-        await expect(groupingDropDownList.getGroupByColumnNamesInGroupPickerList()).toEqual(['Drawing', 'System', 'Material', 'Item Type', 'Manufacturer']);
-        await groupingDropDownList.closeGroupPickerDropDownList();
-    })
-
-    it('Test 4 - ensure that column header can be dragged and dropped ', async () => {
-        await groupingDropDownList.groupByColumn(PricedItemsGridColumns.System);
-        const headerText = await pricedItemsPage.getColumnHeadersInGrid();
-        expect(headerText).toEqual([' ', '',
-            'Item Type',
-            'Item Description',
-            'Size',
-            'Manufacturer',
-            'Quantity',
-            'Price ($)',
-            'Discount\nMultiplier',
-            'Net\nPrice ($)',
-            'Labor\n(hrs)',
-            'Total\nPrice ($)',
-            'Total\nLabor (hrs)'])
-    })
-
-    it('Test 5 - ensure that correct number of group header rows are displayed after grouping', async () => {
-        await expect(pricedItemsPage.getNumberOfGroupHeaderRowsGroupedByColumn(PricedItemsGridColumns.System)).toEqual(3);
-    })
-
-    it('Test 6 - ensure that group headers are correct after grouping', async () => {
-        await expect(pricedItemsPage.getAllGroupHeadersGroupedByColumn(PricedItemsGridColumns.System)).toEqual(['Chilled Water (Return)', 'Heating Hot Water (Return)', 'Potable Water, Cold']);
-    })
-
-    it('Test 7 - ensure that correct number of rows are displayed for "Chilled Water (Return)" system group', () => {
-        pricedItemsPage.expandGroup('Chilled Water (Return)');
-        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(2);
-        pricedItemsPage.collapseGroup('Chilled Water (Return)');
-    })
-
-    it('Test 8 - ensure that correct number of rows are displayed for "Heating Hot Water (Return)" system group', () => {
-        pricedItemsPage.expandGroup('Heating Hot Water (Return)');
-        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(2);
-        pricedItemsPage.collapseGroup('Heating Hot Water (Return)');
-    })
-
-    it('Test 9 - ensure that correct number of rows are displayed for "Potable Water, Cold" system group', () => {
-        pricedItemsPage.expandGroup('Potable Water, Cold');
-        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(1);
-        pricedItemsPage.collapseGroup('Potable Water, Cold');
-    })
-
-    it('Test 10 - ensure that net price grid cell is not editable when items are grouped', () => {
+    it('Test 1 - ensure that net price grid cell is not editable when items are grouped', () => {
         pricedItemsPage.expandGroup('Potable Water, Cold');
         expect(pricedItemsPage.isGridCellEditable(0, PricedItemsGridColumns.NetPrice)).toBeFalsy();
         pricedItemsPage.collapseGroup('Potable Water, Cold');
     })
 
-    it('Test 11 - ensure that discount multiplier grid cell is not editable when items are grouped', () => {
+    it('Test 2 - ensure that discount multiplier grid cell is not editable when items are grouped', () => {
         pricedItemsPage.expandGroup('Heating Hot Water (Return)');
         expect(pricedItemsPage.isGridCellEditable(0, PricedItemsGridColumns.DiscountMultiplier)).toBeFalsy();
         pricedItemsPage.collapseGroup('Heating Hot Water (Return)');
     })
 
-    it('Test 12 - ensure that labor grid cell is not editable when items are grouped', () => {
+    it('Test 3 - ensure that labor grid cell is not editable when items are grouped', () => {
         pricedItemsPage.expandGroup('Chilled Water (Return)');
         expect(pricedItemsPage.isGridCellEditable(0, PricedItemsGridColumns.DiscountMultiplier)).toBeFalsy();
         pricedItemsPage.collapseGroup('Chilled Water (Return)');
     })
 
-    it('Test 13 - ensure that apply discount multiplier button is not displayed when items are grouped', async () => {
+    it('Test 4 - ensure that apply discount multiplier button is not displayed when items are grouped', async () => {
         await pricedItemsPage.selectAllRows();
         expect(pricedItemsPage.isApplyDiscountMultiplierButtonDisplayed()).toBeFalsy();
-    })
-
-    it('Test 14 - ensure that correct number of rows are displayed when items are ungrouped', async () => {
-        await groupingDropDownList.ungroupByColumn(PricedItemsGridColumns.System);
-        expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(4);
-    });
+    })    
 });
