@@ -32,7 +32,7 @@ xdescribe('Costtypes Reducer', () => {
       displayNameUnitCostAdjusted: string,
       displayNameTotal: string,
       displayNameTotalAdjusted: string,
-      displayNameGrossUnitcost: string,
+      displayNameGrossUnitCost: string,
       displayNameGrossTotal: string
     ): CostType => ({
       id,
@@ -51,7 +51,7 @@ xdescribe('Costtypes Reducer', () => {
       displayNameCostAdjustmentMethod,
       displayNameCostAdjustment,
       displayNameGrossTotal,
-      displayNameGrossUnitcost,
+      displayNameGrossUnitCost,
       displayNameQuantityAdjusted,
       displayNameQuantityAdjustmentMethod,
       displayNameRate,
