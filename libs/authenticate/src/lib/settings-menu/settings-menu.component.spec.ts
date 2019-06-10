@@ -64,7 +64,7 @@ describe('HeaderComponent', () => {
   });
 
   xit('should log out', () => {
-    spyOn(dialog, 'confirm').and.returnValue(Promise.resolve(true));
+    spyOn(dialog, 'custom').and.callThrough();
     const stub = TestBed.get(AuthFacade);
     spyOn(stub, 'logout');
 
@@ -78,6 +78,7 @@ describe('HeaderComponent', () => {
     expect(component.popupVisible).toBeFalsy();
 
     component.openPopover();
+    fixture.detectChanges();
 
     expect(component.popupVisible).toBeTruthy();
   })

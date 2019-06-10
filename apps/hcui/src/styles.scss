@@ -28,6 +28,10 @@ input{
   color: $trimble_gray;
 }
 
+.primary-font {
+  font-family: $primary-font;
+}
+
 
 /* CUSTOM */
 
@@ -809,4 +813,18 @@ dx-list.full-row-reorder .dx-list-item.dx-item .dx-template-wrapper.dx-list-item
 .dx-dialog .dx-dialog-buttons .dx-toolbar-button .dx-dialog-button.modal-delete-button{
   background-color: #C81922;
   color: white;
+}
+
+.dx-dialog .dx-dialog-buttons .dx-toolbar-button .dx-dialog-button.modal-blue-button{
+  background-color: $col_blue;
+  color: white;
+  &:hover {
+    background-color: $col_blue_dark;
+  }
+}
+
+.dx-template-wrapper.dx-popup-title .popup-center-title {
+  font-size: 20px;
+  text-align: center;
+  font-family: $primary-font;
 }
