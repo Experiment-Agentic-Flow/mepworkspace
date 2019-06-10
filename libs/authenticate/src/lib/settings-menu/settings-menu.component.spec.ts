@@ -78,6 +78,7 @@ describe('HeaderComponent', () => {
     expect(component.popupVisible).toBeFalsy();
 
     component.openPopover();
+    fixture.detectChanges();
 
     
     fixture.detectChanges();

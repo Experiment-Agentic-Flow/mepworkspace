@@ -16,7 +16,6 @@ import { SnackbarEntryMessageType, SnackbarEntryActionType } from "../../../comm
 import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
 import { RowHelper } from '../../../utils/row-helper/row-helper';
 import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
-import { ItemDto } from 'apps/twineui/src/app/dto/item';
 
 @Component({
     selector: "items-container",
@@ -289,18 +288,34 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             itemRow = this.itemRows.firstOrDefault(ir => ir.id === itemIdOrRow);     
 
         if (itemRow) {
-            const cloneDto = new ItemDto();
-            Object.assign(cloneDto, itemRow.item.dto);
-            cloneDto.id = !this.library.isSampleLib? undefined : itemRow.id + " clone";
-            cloneDto.code = undefined;
+            //const cloneDto = new ItemDto();
+            //Object.assign(cloneDto, itemRow.item.dto);
+            //cloneDto.id = !this.library.isSampleLib? undefined : itemRow.id + " clone";
+            //cloneDto.code = undefined;
 
-            let cloneItem = new Item();
+            const cloneItem = new Item();
             Object.assign(cloneItem, itemRow.item);
-            cloneItem.id = cloneDto.id;
+            cloneItem.id = Guid.create().toString();
             cloneItem.code = undefined;
+
+            cloneItem.costs = {};
+            Object.keys(itemRow.item.costs).forEach(key => {
+                const costItem = new CostItem();
+                Object.assign(costItem, itemRow.item.costs[key]);
+                cloneItem.costs[key] = costItem;
+            });
+            
+            cloneItem.wbses = {};
+            Object.keys(itemRow.item.wbses).forEach(key => {
+                const wbsItem = new WbsItem();
+                Object.assign(wbsItem, itemRow.item.wbses[key]);
+                cloneItem.wbses[key] = wbsItem;
+            });
 
             // Add it to lib
             this._library.items.push(cloneItem);
+            
+            // add it to the UI
             this.addItemRow(cloneItem);
 
             this.showSnackbar("ItemsContainerComponent_ItemDuplicated", [], SnackbarEntryActionType.None, undefined);
