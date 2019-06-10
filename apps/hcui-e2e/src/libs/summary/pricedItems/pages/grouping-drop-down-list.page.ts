@@ -14,7 +14,6 @@ export class GroupingDropDownList {
     }
 
     async ungroupByColumn(column: PricedItemsGridColumns) {
-        await browser.executeScript('window.scrollTo(0,0);');
         await this.displayGroupPickerDropDownList();
         await browser.element(by.css('[data-test="group-item:' + column + '"]')).click();
         await this.closeGroupPickerDropDownList();
@@ -22,12 +21,10 @@ export class GroupingDropDownList {
 
     async displayGroupPickerDropDownList() {
         await this.groupPicker.click();
-        await browserWaitUntilVisibilityOf(this.allGrouptemsInTheList.last(), 5000);
     }
 
     async closeGroupPickerDropDownList() {
         await this.groupPicker.click();
-        await browserWaitUntilInvisibilityOf(this.allGrouptemsInTheList.last(), 5000);
     }
 
     async getGroupByColumnNamesInGroupPickerList(): promise.Promise<string[]> {

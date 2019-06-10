@@ -1,15 +1,24 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { DrawingRotationComponent } from './drawing-rotation.component';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { of } from 'rxjs';
 import { FormsModule } from '@angular/forms';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { Input, Directive } from '@angular/core';
 
 describe('DrawingRotationComponent', () => {
   let component: DrawingRotationComponent;
   let fixture: ComponentFixture<DrawingRotationComponent>;
   let drawingFacadeStub: DrawingsFacade;
   let drawingFacade: DrawingsFacade;
+
+  @Directive({
+    // tslint:disable-next-line:directive-selector
+    selector: '[dxTemplate]',
+  })
+  class DxTemplateStubDirective {
+    @Input() dxTemplateOf: any;
+  }
 
   drawingFacadeStub = <any> {
     loaded$: of([]),
@@ -23,10 +32,12 @@ describe('DrawingRotationComponent', () => {
     saveCalibratedDrawingScale() {}
   }
 
+  
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [FormsModule],
-      declarations: [ DrawingRotationComponent ],
+      imports: [FormsModule, DevextremeTestDoublesModule],
+      declarations: [ DrawingRotationComponent, DxTemplateStubDirective ],
       providers: [        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub}]
     })
     .compileComponents();

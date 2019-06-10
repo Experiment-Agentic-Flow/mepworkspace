@@ -30,7 +30,8 @@
                 (onButton)="settingsPanel.show()">
               </icon-button>
               <icon-button fontIcon="true" shouldShowCircle="false" icon="model_grid" class="library-icon" id="gridon" i18n-title="View Grid@@View_Grid" title="View Grid"></icon-button>
-              <icon-button fontIcon="true" shouldShowCircle="false" icon="filter" class="library-icon" id="filter" i18n-title="Filter@@Filter" title="Filter"></icon-button>
+              <icon-button fontIcon="true" shouldShowCircle="false" icon="filter" class="library-icon" id="filter" i18n-title="Filter@@Filter" title="Filter"
+                pressedColor="#009AD9" (onButton)="toggleFilter()"></icon-button>
 
               <!-- Action buttons -->
               <!-- TODO: (onButton)="itemsComponent.addItem()" -->
@@ -66,10 +67,11 @@
                 </chip-panel>
               </div>
             </div>
+            <div *ngIf="showFilter" class="row" style="width:100%">TODO: Filters</div>
           </div>
         </div>
         <items-container [library]="library"></items-container>
-        <side-panel #settingsPanel id="settingsPanel" style="top: 0; right: 0;">
+        <side-panel #settingsPanel id="settingsPanel" class="drop-shadow-left" style="top: 0; right: 0;">
           <cost-library-settings [library]="library"></cost-library-settings>
         </side-panel>
       </div>

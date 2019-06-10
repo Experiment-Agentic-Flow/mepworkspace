@@ -34,6 +34,9 @@ import "./common/wijmo/extensions/CellRangeExtensions"
 import { LegacyTwineConfigService } from "./legacyTwineConfig";
 import { legacyTwineConfig } from "./module-configs/legacyTwineConfig";
 
+import { LoggerModule } from '@hcworkspace/logger';
+import { loggerConfig } from './module-configs/loggerConfig';
+
 interface Account {
     name: string;
     id: string;
@@ -61,6 +64,7 @@ interface Account {
         AppModule,
         AdminModule,
         PersistModule.forRoot(persistConfig),
+        LoggerModule.forRoot(loggerConfig),
         StoreModule.forRoot (reducers, {metaReducers} ),
         EffectsModule.forRoot([OrchestrationEffects]),
         RouterModule.forRoot([

@@ -100,7 +100,7 @@ export class EstimatesPage {
     }
 
     async clickOnEstimate(estimateName) {
-        await browser.refresh();
+        //await browser.refresh();
         const indexPage = new HoneycombIndexPage();
         const until = protractor.ExpectedConditions;
 
