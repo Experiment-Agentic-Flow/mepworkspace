@@ -24,7 +24,7 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
 
   constructor(private costLibraryFacade: CostLibrariesFacade, private readonly _snackbarService: SnackbarService) {
     this.costLibraryFacade.allCostlibraries$.subscribe(results => {
-      this.costLibraryCollection = <CostLibraryDto[]>results;
+    this.costLibraryCollection = <CostLibraryDto[]>results;
     });
     this.name = new TextInputLogic();
   }
@@ -33,7 +33,14 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
     this.newCostLibraries$ = this.costLibraryFacade.allCostlibraries$;
     this.costLibraryFacade.loadAll();
     this.costLibraryFacade.allCostlibraries$.subscribe(results => {
-      this.costLibraryCollection = <CostLibraryDto[]>results;
+      var data = <CostLibraryDto[]>results;
+      this.costLibraryCollection = data.sort((a,b)=>{
+        if(a.lastModified > b.lastModified)
+        {
+          return -1;
+        }
+        return 0;  
+      });
     });
 
     let onlineItem = new DropdownItem(LocalizationManager.getElementText("Enable Library Sharing"));
