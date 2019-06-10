@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
-
+import { ESTIMATE_FEATURE_KEY } from '../estimates/estimates/estimates.reducer';
 import { CloseoutPartialState, CLOSEOUT_FEATURE_KEY, LaborSection } from './closeout.reducer';
 import {
   LoadLabor, LaborLoaded, LaborLoadError, CloseoutActionTypes, LoadEquipment, EquipmentLoaded, EquipmentLoadError,
@@ -69,7 +69,8 @@ export class CloseoutEffects {
   @Effect()
   loadLabor$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadLabor, {
     run: (action: LoadLabor, state: any) => {
-      return this.closeoutService.getLabor(state.estimates.selectedId).pipe(
+      const stateEstimate = { ...state[ESTIMATE_FEATURE_KEY] };
+      return this.closeoutService.getLabor(stateEstimate.selectedId).pipe(
         map(data => {
           return new LaborLoaded(data);
         })
@@ -208,7 +209,8 @@ export class CloseoutEffects {
   @Effect()
   loadSub$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadSub, {
     run: (action: LoadSub, state: any) => {
-      return this.closeoutService.getSub(state.estimates.selectedId).pipe(
+      const stateEstimate = { ...state[ESTIMATE_FEATURE_KEY] };
+      return this.closeoutService.getSub(stateEstimate.selectedId).pipe(
         map(data => {
           return new SubLoaded(data);
         })

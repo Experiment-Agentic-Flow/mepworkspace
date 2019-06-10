@@ -117,12 +117,12 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
       break;
     }
     case PicklistsActionTypes.DeleteSystemDeleted: {
-      const oldSystems = [...state.list];
-      const deletedRecIndex = state.list.findIndex(x=>x.delete === true);
-      oldSystems.splice(deletedRecIndex, 1);
+      const systemsBeforeReduced = [...state.list];
+      const deletedRecIndex = action.payload.findIndex(x=>x.delete === true);
+      systemsBeforeReduced.splice(deletedRecIndex, 1);
       state = {
         ...state,
-        list: oldSystems,
+        list: systemsBeforeReduced,
         loaded: true
       };
       break;
