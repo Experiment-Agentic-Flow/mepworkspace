@@ -5,7 +5,7 @@ import { ErrorMessagesComponent } from '../../common/errormessages/ErrorMessages
 import { DropdownItem } from '../../common/BaseDropdown';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
-import { CostTypeVM as CostType } from '../../../../../../apps/twineui/src/app/viewmodel/costtype';
+import { CostTypeVM as CostType } from '../../../../../../apps/twineui/src/app/viewModel/costtype';
 import { Router } from '@angular/router';
 import { CosttypesFacade } from '@hcworkspace/twine-persist';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
@@ -74,7 +74,7 @@ export class CosttypeRowComponent implements OnInit {
   }
 
   ngOnInit() {
-    if (!this.costtype) 
+    if (!this.costtype)
        this.costtype = new CostTypeDto();
 
     this.name.setInitialValue(this.costtype.name);
@@ -99,12 +99,12 @@ export class CosttypeRowComponent implements OnInit {
       return;
     }
 
-    if (this.name.value == undefined) 
+    if (this.name.value == undefined)
        return;
 
     const name = this.name.value.trim();
 
-    if (name.length == 0) 
+    if (name.length == 0)
         return;
 
     if (this.isNewRow) {
@@ -112,7 +112,7 @@ export class CosttypeRowComponent implements OnInit {
       costTypeDto.name = name;
       this.costTypesFacade.createCostType(costTypeDto);
       this.costTypesFacade.createdId$.subscribe(createdId => {
-        if (createdId && this.costtype.id == null) 
+        if (createdId && this.costtype.id == null)
           this.costtype.id = createdId.toString();
       });
 
@@ -134,14 +134,14 @@ export class CosttypeRowComponent implements OnInit {
 
     const costField = this.costtype[costFieldName];
     const trim = textLogic.value.trim();
-    if (costField == undefined && trim == '') 
+    if (costField == undefined && trim == '')
       return;
 
-    if (costField == trim) 
+    if (costField == trim)
       return;
 
     // if the trim is diff from what the user entered, force the trim into the textInput
-    if (trim != textLogic.value) 
+    if (trim != textLogic.value)
       textLogic.setValueDirect(trim);
 
     let values = new CostTypeDto();
@@ -158,7 +158,7 @@ export class CosttypeRowComponent implements OnInit {
 
   templateComboBoxChanged(template: CostType) {
     debugger;
- 
+
     this.costTypeTemplate = template;
 
     const values = {};
@@ -197,10 +197,10 @@ export class CosttypeRowComponent implements OnInit {
   }
 
   moreClicked(key: string) {
-    if (this.costtype.isNewCostCategory && key != MoreKeys.Delete) 
+    if (this.costtype.isNewCostCategory && key != MoreKeys.Delete)
       return;
 
-    if (this.costtype.isLocked && key == MoreKeys.Delete) 
+    if (this.costtype.isLocked && key == MoreKeys.Delete)
       return;
     this.onMoreMenu.emit(key);
   }
@@ -238,7 +238,7 @@ export class CosttypeRowComponent implements OnInit {
 
     if (this.name.dirty && this.name.value != undefined) {
       let trim = this.name.value.trim();
-      if (this.name.value != trim) 
+      if (this.name.value != trim)
         this.name.value = trim;
 
       // better to check min length on Blur rather than Key
