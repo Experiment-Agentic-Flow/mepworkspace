@@ -16,8 +16,8 @@ export class UploadDrawingsPage {
     drawingScale = element.all(by.css('[data-test="drawing-scale"]'));    
     drawingUploadDateTime = element(by.css('[data-test="drawing-upload-date"]'));
     allDrawingsInTheDrawingList = element(by.id('drawing-list')).all(by.className('dx-item dx-list-item'));
-    //nextSelectSystemsButton = element(by.id('select-systems-button'));
-    nextSelectSystemsButton = element(by.css('[aria-label="Next: Select systems"]'));
+    nextSelectSystemsButton = element(by.id('select-systems-button'));
+
 
     
 
@@ -106,8 +106,6 @@ export class UploadDrawingsPage {
     };
 
     public clickNextSelectSystemsButton(): any {
-
-        browser.sleep(20000);
 
         let browserWaitHelper = new BrowserWaitHelper();
         browserWaitHelper.browserWaitUntilVisibilityOf(UploadDrawingsPage.timeout, this.nextSelectSystemsButton);

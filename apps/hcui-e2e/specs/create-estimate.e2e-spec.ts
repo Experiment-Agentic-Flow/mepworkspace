@@ -5,7 +5,7 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 
 
-describe('HCUI - Create estimate', () => {
+describe('Create estimate', () => {
 
     beforeAll(() => {
 
@@ -27,7 +27,7 @@ describe('HCUI - Create estimate', () => {
     });
 
 
-    it('HCUI - should create estimate',
+    it('Test01 should create estimate',
         () => {
             
             let estimateHelper = new EstimateHelper();
@@ -43,9 +43,9 @@ describe('HCUI - Create estimate', () => {
 
         let myReporter = {          
           specDone: function(result) {
-      
+                  
             if (result.status === 'failed') {
-
+                
                 let retryHelper = new RetryHelper();
                 let specName = 'create-estimate.e2e-spec.ts';
 

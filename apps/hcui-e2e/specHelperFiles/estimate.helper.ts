@@ -96,7 +96,7 @@ export class EstimateHelper {
 
         allEstimatesPage.clickDeleteButton();
 
-        allEstimatesPage.clickYesButton();
+        allEstimatesPage.clickAreYouSureDeleteButton();
 
     };
 
@@ -166,7 +166,7 @@ export class EstimateHelper {
             for(let i = 0; i < count; i++) {
                 allEstimatesPage.clickElipsisIcon();
                 allEstimatesPage.clickDeleteButton();
-                allEstimatesPage.clickYesButton();                
+                allEstimatesPage.clickAreYouSureDeleteButton();                
             };
 
         });

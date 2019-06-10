@@ -5,7 +5,7 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 
 
-describe('HCUI - Delete estimate', () => {
+describe('Delete estimate', () => {
 
     beforeAll(() => {
 
@@ -27,7 +27,7 @@ describe('HCUI - Delete estimate', () => {
     });
 
 
-    it('HCUI - should delete estimate',
+    it('Test01 should delete estimate',
         () => {
             
             let estimateHelper = new EstimateHelper();

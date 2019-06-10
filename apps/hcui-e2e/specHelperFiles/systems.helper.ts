@@ -16,19 +16,12 @@ export class SystemsHelper {
 
         systemsPicklistPage.clickAddSystemsButton();
 
-        //browser.sleep(5000);
-
         systemsPicklistPage.selectPotableWaterColdDropdownItem();
 
         // this causes the screen to scroll to the bottom of the page
         browser.executeScript('window.scrollTo(0,10000)');
 
         systemsPicklistPage.clickSaveSystemButton();
-
-        browser.sleep(10000);
-
-
-
 
     };
 

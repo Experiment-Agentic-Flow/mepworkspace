@@ -13,7 +13,7 @@ REM ------------------------------------------------
 
 
 REM create variable called "Suite" and its value is "testSuite"
-SET "Suite=testSuite"
+SET "Suite=testSuiteHCUI"
 
 
 REM ------------------------------------------------

@@ -63,8 +63,6 @@ export class SystemsPicklistPage {
         browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.picklistCopperTypeLPress);
 
         return this.picklistCopperTypeLPress.getText();
-    };
-
-    
+    };    
  
 }; // end SystemsPicklistPage

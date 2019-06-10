@@ -1,11 +1,11 @@
 import { browser, by, element, $, $$ } from 'protractor/built';
-import { HCUI_NavigationHelperUtil } from '../../../common_e2e_files/utils/HCUI_navigationHelper.util.js';
-import { EstimateHelper } from '../specHelperFiles/Estimate.helper.js';
-import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util.js';
+import { HCUI_NavigationHelperUtil } from '../../../common_e2e_files/utils/HCUI_navigationHelper.util';
+import { EstimateHelper } from '../specHelperFiles/Estimate.helper';
+import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 
 
-describe('HCUI - Delete all automation estimates', () => {
+describe('Delete all automation estimates', () => {
 
     beforeAll(() => {
 
@@ -27,7 +27,7 @@ describe('HCUI - Delete all automation estimates', () => {
     });
 
 
-    it('HCUI - should delete all automation estimates',
+    it('should delete all automation estimates',
         () => {
             
             let estimateHelper = new EstimateHelper();
@@ -44,10 +44,9 @@ describe('HCUI - Delete all automation estimates', () => {
             if (result.status === 'failed') {
 
                 let retryHelper = new RetryHelper();
-                let logonSpec = 'HCUI_deleteAllAuotmationEstimates.spec.js';
-                let system = 'hcui-e2e';
+                let logonSpec = 'delete-all-auotmation-estimates.e2e-spec.ts';
 
-                retryHelper.retryHelperAddFailedSpecFile(system, logonSpec);
+                retryHelper.retryHelperAddFailedSpecFile(logonSpec);
             };
           },
         };
