@@ -84,6 +84,7 @@
     "rxjs": "^6.4.0",
     "rxjs-compat": "^6.2.2",
     "ts-key-enum": "^2.0.0",
+    "webdriver-manager": "^12.1.5",
     "wijmo": "5.20182.500",
     "zone.js": "^0.8.29"
   },

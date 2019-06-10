@@ -284,7 +284,7 @@ export class Common {
 
     // Method to clear the field and sends input
     clearTextFieldAndInputText(ele, textInput): any {
-        ele.sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
+        ele.clear();
         ele.sendKeys(textInput);
     }
 
