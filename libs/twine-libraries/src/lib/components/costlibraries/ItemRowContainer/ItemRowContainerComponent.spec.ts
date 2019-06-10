@@ -15,9 +15,12 @@ import { ItemFormGrandRowComponent } from "../item-form-grand-row/item-form-gran
 import { TwineCommonModule } from "../../../common/twine-common.module"
 import { ItemRowContainerComponent } from "./ItemRowContainerComponent"
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
-import { ItemRow, ItemRowCollections } from "../ItemRowContainer/item-row";
+import { ItemRow, ItemRowCollections, GrandCostItem } from "../ItemRowContainer/item-row";
 import { Selected } from "../ItemsContainer/ItemsContainerComponent";
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
+import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costtype-row/costtype-templates';
+import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
+import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
 
 describe(ItemRowContainerComponent.name, () => {
   let comp: ItemRowContainerComponent;
@@ -77,7 +80,6 @@ describe(ItemRowContainerComponent.name, () => {
   });
 
   it("should have default UI items", () => {
-    console.log("comp.id=" + comp.id);
     const helper = new TestHelper(fixture.debugElement);
     // Must have these
     helper.mustHaveIds([comp.id, `${comp.id}-tab1`, `${comp.id}-tab2`, `${comp.id}-tab3`/*, `${comp.id}-nocost`*/, `irmm-${comp.item.id}`]);
@@ -107,19 +109,72 @@ describe(ItemRowContainerComponent.name, () => {
       expect(comp.tabsComp.tabs[2].active).toBeFalsy();
   });
 
-  // TODO: Uncomment when ready
-  /*it("should work with cost type item", () => {
-      let costItem = new CostItem(this.library, 1);
-      costItem.costType = new CostType(this.library, 1, "Name", "Code", CostTypeFlags.None);
-      comp.itemRow.costItems.push(costItem);
-      fixture.detectChanges();
+  it("should reflect cost type and center selection", () => {
+    // Init cost types and 2 centers
+    comp.library.systemCostTypes = CostTypeTemplates.getMockCostTypes();
 
-      const helper = new TestHelper(fixture.debugElement);
-      // Can't have these
-      helper.cantHaveIds([`${comp.id}-nocost`]);
+    const costCenters = [{id: "1", name: "East"}, {id: "2", name: "West"}];
+    comp.library.costCenters = [];
+    costCenters.forEach(cc => {
+      let ccvm = new CostCenterVM();
+      ccvm.id = cc.id;
+      ccvm.name = cc.name;
+      comp.library.costCenters.push(ccvm);
+    });
 
-      // More?
-  });*/
+    // Select and expand the row
+    comp.itemRow.isExpanded = true;
+    comp.selected.itemRow = comp.itemRow;
+
+    fixture.detectChanges();
+    const helper = new TestHelper(fixture.debugElement);
+
+    // Cost tab should have nocost
+    let elem = helper.getById(`${comp.id}-nocost`);
+    expect(elem).toBeDefined();
+
+    // Select 1 cost type
+    let costType = comp.library.systemCostTypes[0];
+
+    let costItems = new Array<CostItem>();
+    comp.library.costCenters.forEach(costCenter =>{
+      const costItem = new CostItem();
+      costItem.costType = costType;
+      costItem.costCenter = costCenter;
+      costItems.push(costItem);
+    });
+
+    // TODO: Finish
+    /*let grandItems = new Array<GrandCostItem>();
+    comp.library.costCenters.forEach(costCenter =>{
+      const grandItem = new GrandCostItem();
+      grandItem.total = 100;
+      grandItem.costCenter = costCenter;
+      grandItems.push(grandItem);
+    });*/
+
+    // and it should have 2 cost rows
+    comp.itemRow.loadItemRowCostItems(costItems);
+    //comp.itemRow.loadItemRowGrandCostItems(grandItems);
+    fixture.detectChanges();
+
+    helper.cantHaveIds([`${comp.id}-nocost`]);
+    helper.mustHaveIds(["crow-0", "crow-1"]); // TODO: , "grow-0", "grow-1"
+
+    // Deselect the type and it should have no cost rows
+    comp.itemRow.loadItemRowCostItems();
+    fixture.detectChanges();
+
+    helper.mustHaveIds([`${comp.id}-nocost`]);
+    helper.cantHaveIds(["crow-0", "crow-1"]); // TODO:, "grow-0", "grow-1"
+    
+    // Reselect the type but deselect centers
+    comp.itemRow.loadItemRowCostItems(costItems);
+    comp.itemRow.showTheseCostCenters(undefined);
+
+    fixture.detectChanges();
+    helper.mustHaveIds([`${comp.id}-nocost`]);
+  });
 
   /* TODO: Finish
   it("should work with WBS type item", () => {
