@@ -6,23 +6,52 @@ import { SeedDataUtils } from "../../utils/seed-data.util";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { GroupingDropDownList } from "../../pages/grouping-drop-down-list.page";
-import { formatNumber } from "@angular/common";
 import { browser } from "protractor";
 
-describe('Grouped Priced Items - Multi level grouping and total price summary Tests', () => {
+describe('Grouped Priced Items - Multi level grouping Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
-    const estimateName = generateUniqueName('PricedItemsMultiLevelGroupingTotalPriceSummaryTests');
+    const estimateName = generateUniqueName('GroupedPricedItemsMultiLevelGroupingTests');
     const seeder = new SeedDataUtils();
     const fileName1 = 'E1.1 - Trimble WCO.pdf';
     const fileName2 = 'E2.1 - Trimble WCO.pdf';
     const estimatesPage = new EstimatesPage();
     const groupingDropDownList = new GroupingDropDownList();
-    let expectedTotalPriceSummaryForGroup1, expectedTotalPriceSummaryForGroup2 = '';
-    const localisation = 'en-US';
     const dataArray = [
         {
             id: '0',
+            fittingEntryId: "5",
+            drawingName: 'E1.1 - Trimble WCO Page 1',
+            systemName: 'Chilled Water (Return)',
+            materialName: 'Copper',
+            manufacturerName: 'Cambridge-Lee',
+            itemType: 'Pipe',
+            itemName: 'Type L Hard Copper Tube PE',
+            sizeId: '1',
+            quantity: 189.00,
+            unitPrice: 6.54,
+            unitLabor: 0.0455,
+            discountMultiplier: 1.000,
+            netPrice: 6.54
+        },
+        {
+            id: '1',
+            fittingEntryId: "5",
+            drawingName: 'E1.1 - Trimble WCO Page 1',
+            systemName: 'Chilled Water (Return)',
+            materialName: 'Copper',
+            manufacturerName: 'Cambridge-Lee',
+            itemType: 'Pipe',
+            itemName: 'Type L Hard Copper Tube PE',
+            sizeId: '1',
+            quantity: 193.00,
+            unitPrice: 6.54,
+            unitLabor: 0.0455,
+            discountMultiplier: 1.000,
+            netPrice: 6.54
+        },
+        {
+            id: '2',
             fittingEntryId: "1",
             drawingName: 'E1.1 - Trimble WCO Page 1',
             systemName: 'Chilled Water (Return)',
@@ -38,9 +67,9 @@ describe('Grouped Priced Items - Multi level grouping and total price summary Te
             netPrice: 2999.99
         },
         {
-            id: '1',
+            id: '3',
             fittingEntryId: "1",
-            drawingName: 'E1.1 - Trimble WCO Page 1',
+            drawingName: 'E2.1 - Trimble WCO Page 1',
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
@@ -54,9 +83,9 @@ describe('Grouped Priced Items - Multi level grouping and total price summary Te
             netPrice: 2999.99
         },
         {
-            id: '2',
+            id: '4',
             fittingEntryId: "1",
-            drawingName: 'E1.1 - Trimble WCO Page 1',
+            drawingName: 'E2.1 - Trimble WCO Page 1',
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
@@ -70,7 +99,7 @@ describe('Grouped Priced Items - Multi level grouping and total price summary Te
             netPrice: 4589.99
         },
         {
-            id: '3',
+            id: '5',
             fittingEntryId: "3",
             drawingName: 'E2.1 - Trimble WCO Page 1',
             systemName: 'Chilled Water (Return)',
@@ -88,11 +117,11 @@ describe('Grouped Priced Items - Multi level grouping and total price summary Te
     ]
 
     beforeAll(async () => {
-
         await seeder.login(process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
         await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
+
         const estimate = await seeder.createEstimate(estimateName, '0000001');
-        
+
         await seeder.seedDaataForEstimate(
             estimate,
             fileName1,
@@ -101,60 +130,44 @@ describe('Grouped Priced Items - Multi level grouping and total price summary Te
         await seeder.seedDaataForEstimate(
             estimate,
             fileName2,
-            dataArray.slice(3, 4));
+            dataArray.slice(3, 6));
 
         await loginIfUserIsNotAlreadyLoggedIn();
         await browser.refresh();
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
-        await groupingDropDownList.groupByColumn(PricedItemsGridColumns.Drawing);
-        await groupingDropDownList.groupByColumn(PricedItemsGridColumns.System);
+        await groupingDropDownList.groupByColumn(PricedItemsGridColumns.Drawing, 0);
+        await groupingDropDownList.groupByColumn(PricedItemsGridColumns.System, 1);
     })
 
     afterAll(() => {
         deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that total price summary is correct for group - group 1', async () => {
-        const netPriceForSubGroup1Row1 = formatNumber(dataArray[0].unitPrice * dataArray[0].discountMultiplier, '' + localisation, '1.2-2');
-        const totalPriceForSubGroup1Row1 = formatNumber(dataArray[0].quantity * parseFloat(netPriceForSubGroup1Row1.replace(/,/g, '')), '' + localisation, '1.2-2');
-
-        const totalPriceSummaryForSubGroup1 = totalPriceForSubGroup1Row1;
-
-        const netPriceForSubGroup2Row1 = formatNumber(dataArray[1].unitPrice * dataArray[1].discountMultiplier, '' + localisation, '1.2-2');
-        const totalPriceForSubGroup2Row1 = formatNumber(parseFloat(netPriceForSubGroup2Row1.replace(/,/g, '')) * dataArray[1].quantity, '' + localisation, '1.2-2');
-
-        const netPriceForSubGroup2Row2 = formatNumber(dataArray[2].unitPrice * dataArray[2].discountMultiplier, '' + localisation, '1.2-2');
-        const totalPriceForSubGroup2Row2 = formatNumber(parseFloat(netPriceForSubGroup2Row2.replace(/,/g, '')) * dataArray[2].quantity, '' + localisation, '1.2-2');
-
-        const totalPriceSummaryForSubGroup2 = formatNumber(parseFloat(totalPriceForSubGroup2Row1.replace(/,/g, '')) + parseFloat(totalPriceForSubGroup2Row2.replace(/,/g, '')), '' + localisation, '1.2-2');
-
-        const totalPriceSummaryForGroup1 = parseFloat(totalPriceSummaryForSubGroup1.replace(/,/g, '')) + parseFloat(totalPriceSummaryForSubGroup2.replace(/,/g, ''));
-
-        expectedTotalPriceSummaryForGroup1 = formatNumber(totalPriceSummaryForGroup1, '' + localisation, '1.2-2');
-
-        const displayedTotolPriceSummaryForGroup = await pricedItemsPage.getCellValuesForGroupHeaderRow('E1.1 - Trimble WCO');
-
-        expect(displayedTotolPriceSummaryForGroup[2]).toEqual(expectedTotalPriceSummaryForGroup1);
+    it('Test 1 - ensure that correct number of group header rows for Drawing group are displayed', () => {
+        expect(pricedItemsPage.getNumberOfGroupHeaderRowsGroupedByColumn(PricedItemsGridColumns.Drawing)).toEqual(2);
     })
 
-    it('Test 2 - ensure that total price summary is correct for group - group 2', async () => {
-        const netPriceForSubGroup1Row1 = formatNumber(dataArray[3].unitPrice * dataArray[3].discountMultiplier, '' + localisation, '1.2-2');
-        const totalPriceForSubGroup1 = formatNumber(parseFloat(netPriceForSubGroup1Row1.replace(/,/g, '')) * dataArray[3].quantity, '' + localisation, '1.2-2');
-        expectedTotalPriceSummaryForGroup2 = totalPriceForSubGroup1;
-
-        const displayedTotolPriceSummaryForGroup = await pricedItemsPage.getCellValuesForGroupHeaderRow('E2.1 - Trimble WCO');
-
-        expect(displayedTotolPriceSummaryForGroup[2]).toEqual(expectedTotalPriceSummaryForGroup2);
+    it('Test 2 - ensure that correct number of group header rows for System group are displayed', async () => {
+        await pricedItemsPage.expandGroups('E1.1 - Trimble WCO', 'E2.1 - Trimble WCO');
+        await expect(pricedItemsPage.getNumberOfGroupHeaderRowsGroupedByColumn(PricedItemsGridColumns.System)).toEqual(3);
+        await pricedItemsPage.collapseGroups('E1.1 - Trimble WCO', 'E2.1 - Trimble WCO');
     })
 
-    it('Test 3 - ensure that project total is correct', async () => {
-        const projectTotal = parseFloat(expectedTotalPriceSummaryForGroup1.replace(/,/g, '')) + parseFloat(expectedTotalPriceSummaryForGroup2.replace(/,/g, ''));
-        const expectedProjectTotal = formatNumber(projectTotal, '' + localisation, '1.2-2');
+    it('Test 3 - ensure that correct number of rows are displayed under each group - Group 1', async () => {
+        await pricedItemsPage.expandGroups('E1.1 - Trimble WCO','E1.1 - Trimble WCO,Chilled Water (Return)');
+        await expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(2);
+        await pricedItemsPage.collapseGroups('E1.1 - Trimble WCO');
+    })
 
-        const displayedProjectTotal = await pricedItemsPage.getProjectTotal();
+    it('Test 4 - ensure that correct number of rows are displayed under each group - Group 2', async () => {
+        await pricedItemsPage.expandGroups('E2.1 - Trimble WCO','E2.1 - Trimble WCO,Chilled Water (Return)');
+        await expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(1);
+        await pricedItemsPage.collapseGroups('E2.1 - Trimble WCO,Chilled Water (Return)');
 
-        expect(displayedProjectTotal).toEqual('$' + expectedProjectTotal);
+        await pricedItemsPage.expandGroups('E2.1 - Trimble WCO,Heating Hot Water (Return)');
+        await expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(2);
+        await pricedItemsPage.collapseGroups('E2.1 - Trimble WCO,Heating Hot Water (Return)','E2.1 - Trimble WCO');
     })
 });
