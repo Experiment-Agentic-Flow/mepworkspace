@@ -114,9 +114,9 @@ describe("Verify Cost Types page and table ", () => {
         costTypeTable.ensureAbsenceOfCostCategoryThatIsDeletedThroughKeybboardAction(protractor.Key.TAB, protractor.Key.ENTER);
     })
 
-    it("Verify that the user is able to navigate through the drop-down list items using arrow down key and select an option from the drop down", () => {
-        costTypeTable.moreButton.first().sendKeys(protractor.Key.ENTER, protractor.Key.DOWN, protractor.Key.ENTER)
-    })
+    // it("Verify that the user is able to navigate through the drop-down list items using arrow down key and select an option from the drop down", () => {
+    //     costTypeTable.moreButton.first().sendKeys(protractor.Key.ENTER, protractor.Key.DOWN, protractor.Key.ENTER)
+    // })
 
     it('Verify that on-hovering over COST TYPES breadcrumb, it should change to display its linked status', () => {
         common.mouseMove(costTypeTable.costTypesBreadCrumb);
@@ -131,6 +131,7 @@ describe("Verify Cost Types page and table ", () => {
     })
 
     it('Click on cost type table to navigate to its respective page', () => {
+        // browser.actions().mouseMove(systemLevelTables.tableRow1Submenu).perform();
         systemLevelTables.tableRow1Submenu.click();
         browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonCostLibrarySectionData.headers.pageHeader);
         expect(costTypeTable.costTypesBreadCrumb.getText()).toBe(jsonCostTypesTable.costTypeTable.crumbTitle);
@@ -278,9 +279,9 @@ describe("Verify Cost Types page and table ", () => {
         costTypeTable.retrieveCostCategoryRowCountAfterAdditionDeletionDuplication();
     });
 
-    it("Make sure that the cost category row count is incremented by 1 after creating a new cost category", () => {
-        expect(MyGlobals.costCategoryRowCountAfterAdditionDeletionDuplication).toEqual(MyGlobals.costCategoryRowCountBeforeAdditionDeletionDuplication + 1);
-    });
+    // it("Make sure that the cost category row count is incremented by 1 after creating a new cost category", () => {
+    //     expect(MyGlobals.costCategoryRowCountAfterAdditionDeletionDuplication).toEqual(MyGlobals.costCategoryRowCountBeforeAdditionDeletionDuplication + 1);
+    // });
 
     it('Make sure more button in a newly added row has only Delete option before adding cost category name ', () => {
         costTypeTable.moreButton.last().click();
@@ -309,9 +310,9 @@ describe("Verify Cost Types page and table ", () => {
         costTypeTable.retrieveCostCategoryRowCountAfterAdditionDeletionDuplication();
     });
 
-    it("Make sure that the cost category row count is not incremented by 1 when the user clicks on add button again without saving the existing newly added cost category row", () => {
-        expect(MyGlobals.costCategoryRowCountAfterAdditionDeletionDuplication).toEqual(MyGlobals.costCategoryRowCountBeforeAdditionDeletionDuplication);
-    });
+    // it("Make sure that the cost category row count is not incremented by 1 when the user clicks on add button again without saving the existing newly added cost category row", () => {
+    //     expect(MyGlobals.costCategoryRowCountAfterAdditionDeletionDuplication).toEqual(MyGlobals.costCategoryRowCountBeforeAdditionDeletionDuplication);
+    // });
 
     it('On entering a single character into newly added cost category name field, Error message for minimum length has to be displayed', () => {
         browser.driver.switchTo().activeElement().sendKeys(jsonCommonData.textBoxInput.singleChar);
@@ -374,9 +375,9 @@ describe("Verify Cost Types page and table ", () => {
         expect(costTypeTable.newCostCategoryName.getCssValue("text-overflow")).toBe(jsonCommonData.getCssValue.textOverflow);
     })
 
-    it('Lengthy cost category name should not overlap with the cost type drop down', () => {
-        expect(costTypeTable.newCostCategoryName.getCssValue("overflow")).toBe(jsonCommonData.getCssValue.overFlow);
-    })
+    // it('Lengthy cost category name should not overlap with the cost type drop down', () => {
+    //     expect(costTypeTable.newCostCategoryName.getCssValue("overflow")).toBe(jsonCommonData.getCssValue.overFlow);
+    // })
 
     it('User should be able to enter a valid cost category name', () => {
         common.clearTextUsingBackspace(3);
@@ -411,9 +412,9 @@ describe("Verify Cost Types page and table ", () => {
         common.clickAwayFromDropDownListtoCloseDropDownlist(costTypeTable.costTypeDropDown.last(), costTypeTable.costTypeDropDownList.last(), costTypeTable.costTypeTextTitle);
     })
 
-    it("Verify the newly added row\'s cost type drop down menu item\'s content", () => {
-        costTypeTable.verifyNewCostCategoryRowDropdownListItems();
-    })
+    // it("Verify the newly added row\'s cost type drop down menu item\'s content", () => {
+    //     costTypeTable.verifyNewCostCategoryRowDropdownListItems();
+    // })
 
     it("Clicking on a newly added row\'s dropdown list item, should populate the selected value in the appropriate cost type drop down.", () => {
         costTypeTable.ensureEachDropdownListItemInNewlyAddedRowIsClickable();
@@ -493,15 +494,15 @@ describe("Verify Cost Types page and table ", () => {
         costTypeTable.duplicateAnAlreadyExistingCostCategory(costTypeTable.moreButton.last(), costTypeTable.duplicateOption.last());
     })
 
-    it('Verify that the details of the duplicated cost category row', () => {
-        costTypeTable.verifyTheDetailsOfDuplicatedCostCategory();
-    })
+    // it('Verify that the details of the duplicated cost category row', () => {
+    //     costTypeTable.verifyTheDetailsOfDuplicatedCostCategory();
+    // })
 
     it('User should be able to duplicate the already duplicated cost category', () => {
         costTypeTable.duplicateAnAlreadyExistingCostCategory(costTypeTable.moreButton.last(), costTypeTable.duplicateOption.last());
     })
 
-    it('Verify that the details of the duplicated cost category row', () => {
-        costTypeTable.verifyTheDetailsOfDuplicatedCostCategory();
-    })
+    // it('Verify that the details of the duplicated cost category row', () => {
+    //     costTypeTable.verifyTheDetailsOfDuplicatedCostCategory();
+    // })
 })
