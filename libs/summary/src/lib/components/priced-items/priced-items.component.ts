@@ -44,7 +44,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
 
   public dataSource$: Observable<DataSource>;
   public pickedGroups$ = new BehaviorSubject([]);
-  private pickedGroupsSub: Subscription;
+  private pickedGroupsSubscription: Subscription;
 
   public expandedGroups: string[][] = [];
   public applyFilterWhen: any = { key: 'auto', name: 'Immediately' };
@@ -67,7 +67,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.pickedGroupsSub = this.pickedGroups$.subscribe(columns => {
+    this.pickedGroupsSubscription = this.pickedGroups$.subscribe(columns => {
       if(!this.dataGrid || !this.dataGrid.instance) { return; }
 
       this.dataGrid.instance.clearGrouping();
@@ -110,7 +110,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     if(this.summarySubscription) { this.summarySubscription.unsubscribe(); }
-    if(this.pickedGroupsSub) { this.pickedGroupsSub.unsubscribe(); }
+    if(this.pickedGroupsSubscription) { this.pickedGroupsSubscription.unsubscribe(); }
   }
 
   dataSourceUpdating(update, pricedItem: PricedItemViewModel) {

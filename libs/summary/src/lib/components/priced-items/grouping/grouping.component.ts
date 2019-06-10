@@ -9,7 +9,7 @@ import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, OnIni
 })
 export class GroupingComponent implements OnInit, OnChanges {
   @Input() availableColumns: { name: string, dataField: string }[];
-  @Input() selectedColumns: string[];
+  @Input() selectedColumns: string[]=[];
   @Output() selectedColumnsChange: EventEmitter<string[]> = new EventEmitter<string[]>();
 
   groups: { column: string }[];
@@ -19,10 +19,16 @@ export class GroupingComponent implements OnInit, OnChanges {
     this.addUnselectedGroup();
   }
 
-  clear() {
+  clearAll() {
     this.groups = [];
     this.selectedColumns = [];
     this.selectedColumnsChange.emit([]);  
+  }
+
+  clearGroup(index) {
+    this.groups.splice(index, 1);
+    this.selectedColumns.splice(index, 1);
+    this.selectedColumnsChange.emit(this.selectedColumns);
   }
 
   getColumns(index: number) {
@@ -34,9 +40,10 @@ export class GroupingComponent implements OnInit, OnChanges {
     this.groups[index].column = selectedColumn;
     this.groups = this.groups.slice(0, index + 1);
 
+    this.selectedColumns[index] = this.groups[index].column;
     this.selectedColumnsChange.emit(this.groups.map(g => g.column));
 
-    if(index == this.groups.length - 1) {
+    if(index === this.groups.length - 1) {
        this.addUnselectedGroup();
     }
   }
