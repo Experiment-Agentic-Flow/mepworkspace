@@ -12,7 +12,7 @@ let usr = json.HCUI_validLogon.HCUI_emailAddress;
 let pwd = json.HCUI_validLogon.HCUI_password;
 let expectedValue = json.HCUI_validLogon.HCUI_expectedResult;
 
-describe('HCUI - HoneycombUI Logon Page', () => {
+describe('HoneycombUI Logon Page', () => {
 
     beforeAll(() => {
 
@@ -33,8 +33,7 @@ describe('HCUI - HoneycombUI Logon Page', () => {
             
     });
 
-
-    it('HCUI - should logon to Honeycomb web site',
+    it('Test01 should logon to Honeycomb web site',
         () => {
             
             // Create instance of LogonPage page object

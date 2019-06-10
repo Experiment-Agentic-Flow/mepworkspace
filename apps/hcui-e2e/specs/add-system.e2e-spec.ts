@@ -47,7 +47,7 @@ describe('Add System', () => {
             // Create instance of SystemsHelper page object
             let systemsHelper = new SystemsHelper();          
 
-            expect(systemsHelper.verifyPicklistCopperTypeLPressResult()).toBe('xCopper, Type L, Press');
+            expect(systemsHelper.verifyPicklistCopperTypeLPressResult()).toBe('Copper, Type L, Press');
              
         });
 

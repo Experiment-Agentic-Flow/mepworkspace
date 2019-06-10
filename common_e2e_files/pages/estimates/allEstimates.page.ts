@@ -11,7 +11,7 @@ export class AllEstimatesPage {
     filterEstimatesTextbox = element(by.id('estimate-filter-box')).element(by.css('[class="dx-texteditor-input"]'));
     elipsisIcon = element.all(by.id('dropdownMenuLink'));
     deleteButton = element.all(by.css('[data-test="estimate-delete"]'));
-    yesButton = element(by.css('[aria-label="Yes"]'));
+    areYouSureDeleteButton = element(by.css('[aria-label="Delete"]'));
     allDrawingNames = element.all(by.css('[data-test="estimate-name"]'));
     editButton = element(by.css('[data-test="estimate-edit"]'));
     
@@ -57,12 +57,12 @@ export class AllEstimatesPage {
         this.deleteButton.first().click();
     };
 
-    public clickYesButton(): any {
+    public clickAreYouSureDeleteButton(): any {
 
         let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(AllEstimatesPage.timeout, this.yesButton);
+        browserWaitHelper.browserWaitUntilPresenceOf(AllEstimatesPage.timeout, this.areYouSureDeleteButton);
 
-        this.yesButton.click();
+        this.areYouSureDeleteButton.click();
 
     };
 

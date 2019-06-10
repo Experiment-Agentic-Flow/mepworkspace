@@ -59,6 +59,20 @@ del *.* /F /Q
 REM ------------------------------------------------
 
 
+REM deletes the folder assets if it exists
+IF EXIST "assets" RMDIR "assets" /S /Q
+
+
+REM ------------------------------------------------
+
+
+REM deletes the folder fonts if it exists
+IF EXIST "fonts" RMDIR "fonts" /S /Q
+
+
+REM ------------------------------------------------
+
+
 REM move up one level to get to hcui-e2e folder
 REM - \hcui-e2e
 cd ..\
@@ -293,6 +307,20 @@ del *.* /F /Q
 REM ------------------------------------------------
 
 
+REM deletes the folder assets if it exists
+IF EXIST "assets" RMDIR "assets" /S /Q
+
+
+REM ------------------------------------------------
+
+
+REM deletes the folder fonts if it exists
+IF EXIST "fonts" RMDIR "fonts" /S /Q
+
+
+REM ------------------------------------------------
+
+
 REM move up one level to get to hcui-e2e folder
 REM - \hcui-e2e
 cd ..\
@@ -514,6 +542,20 @@ REM ------------------------------------------------
 REM delete the files in the reports folder before starting to run the retry so we have a clean run
 REM the /F and /Q make it so you don't have to anwser y to delete the files
 del *.* /F /Q
+
+
+REM ------------------------------------------------
+
+
+REM deletes the folder assets if it exists
+IF EXIST "assets" RMDIR "assets" /S /Q
+
+
+REM ------------------------------------------------
+
+
+REM deletes the folder fonts if it exists
+IF EXIST "fonts" RMDIR "fonts" /S /Q
 
 
 REM ------------------------------------------------
