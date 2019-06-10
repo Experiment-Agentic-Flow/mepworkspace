@@ -1,28 +1,28 @@
-import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
-import { Observable, Subject } from 'rxjs';
-import { map } from 'rxjs/operators';
-import { ThrowStmt } from '@angular/compiler';
+import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, OnInit } from '@angular/core';
+
+
 
 @Component({
   selector: 'mep-grouping',
   templateUrl: './grouping.component.html',
   styleUrls: ['./grouping.component.scss']
 })
-export class GroupingComponent implements OnChanges {
+export class GroupingComponent implements OnInit, OnChanges {
   @Input() availableColumns: { name: string, dataField: string }[];
   @Input() selectedColumns: string[];
   @Output() selectedColumnsChange: EventEmitter<string[]> = new EventEmitter<string[]>();
 
-  groups: { column: string }[] = [];
+  groups: { column: string }[];
+
+  ngOnInit(): void {
+    this.groups = this.selectedColumns ? this.selectedColumns.map(c => ({ column: c })) : [];
+    this.addUnselectedGroup();
+  }
 
   clear() {
     this.groups = [];
     this.selectedColumns = [];
     this.selectedColumnsChange.emit([]);  
-  }
-
-  addGroup() {
-    this.groups.push({ column: undefined });
   }
 
   getColumns(index: number) {
@@ -33,28 +33,44 @@ export class GroupingComponent implements OnChanges {
   selectionChanged(index: number, selectedColumn: string) {
     this.groups[index].column = selectedColumn;
     this.groups = this.groups.slice(0, index + 1);
-    this.selectedColumnsChange.emit(this.groups.map(g => g.column));
-  }
 
-  isAddingGroupAllowed() {
-    return (this.groups.length == 0 || this.groups[this.groups.length - 1].column !== undefined)
-      && this.availableColumns !== undefined && this.groups.length < this.availableColumns.length;
+    this.selectedColumnsChange.emit(this.groups.map(g => g.column));
+
+    if(index == this.groups.length - 1) {
+       this.addUnselectedGroup();
+    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if(changes['selectedColumns']) {
-      this.selectedColumns = changes['selectedColumns'].currentValue == undefined ? []
-        : changes['selectedColumns'].currentValue.filter(col => this.availableColumns.find(availableColumn => availableColumn.dataField === col));
+      const change = changes['selectedColumns'];
+
+      this.selectedColumns = change.currentValue == undefined ? []
+        : change.currentValue.filter(col => this.availableColumns.find(availableColumn => availableColumn.dataField === col));
       this.groups = this.selectedColumns.map(column => ({ column }));
 
-      if(changes['selectedColumns'].currentValue && this.selectedColumns.length != changes['selectedColumns'].currentValue.length) {
+      // Some of the selected columns aren't in the availableColumn list.
+      if(change.currentValue && this.selectedColumns.length != change.currentValue.length) {
         this.selectedColumnsChange.emit(this.selectedColumns);
       }
     }
 
-    if(changes['availableColumns'] && !changes['availableColumns'].firstChange) {
-      this.selectedColumns = this.groups = [];
-      this.selectedColumnsChange.next([]);
+    if(changes['availableColumns']) {
+      const change = changes['availableColumns'];
+      this.groups = [];
+
+      if(!change.firstChange) {
+        this.selectedColumns = [];
+        this.selectedColumnsChange.next([]);
+      }
+    }
+
+    this.addUnselectedGroup();
+  }
+
+  private addUnselectedGroup() {
+    if(this.availableColumns && this.availableColumns.length > this.groups.length) {
+      this.groups.push({ column: undefined });
     }
   }
 }
