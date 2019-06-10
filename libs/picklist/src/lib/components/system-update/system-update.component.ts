@@ -1,7 +1,7 @@
 
 import { SystemSetupViewModel, PickListSetupViewModel, ContextSetting } from '@hcworkspace/persist';
 import { Component, Input, EventEmitter, Output, OnInit } from '@angular/core';
-import { confirm } from 'devextreme/ui/dialog';
+import { confirm, custom } from 'devextreme/ui/dialog';
 
 @Component({
   selector: 'mep-system-update',
@@ -74,7 +74,7 @@ export class SystemUpdateComponent implements OnInit {
   }
 
   onCancel(e) {
-    e.event.stopPropagation();
+    e.stopPropagation();
     this.isHovering = true;
     //  original values were getting lost on successive edits
     //  this.configuredSystem = this.configuredSystemCopy;
@@ -105,7 +105,26 @@ export class SystemUpdateComponent implements OnInit {
   }
 
   removeSystemForEstimate() {
-    const result = confirm('Are you sure you want to delete this system?', 'Delete System');
+    //const result = confirm('Are you sure you want to delete this system?', 'Delete System');
+
+    const result = custom({
+      title: "Delete System",
+      message: "Are you sure you want to delete this system?",
+      buttons: [{
+        text: "Cancel",
+        onClick: (e) => {
+          return false;
+        }
+      }, {
+        text: "Delete",
+        elementAttr: { class: 'modal-delete-button' },
+        onClick: (e) => {
+          return true;
+        }
+      } ],
+      showTitle: true
+    }).show();
+
     result.then((dialogResult: any) => {
       if (dialogResult) {
         this.deleteSystem.emit(this.systemForEstimate.id);
