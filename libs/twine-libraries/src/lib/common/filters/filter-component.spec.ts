@@ -147,7 +147,7 @@ describe(FilterComponent.name, () => {
     function filterUsingInclude(item: any, columnName: string, filterColumnValues: any[]): boolean { 
       if (item[columnName]) {
         const prop = item[columnName];
-        console.log("filterUsingInclude", columnName, prop)
+        //console.log("filterUsingInclude", columnName, prop)
         return filterColumnValues.includes(prop.toString());
       }
       else {
