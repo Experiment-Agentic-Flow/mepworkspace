@@ -1,17 +1,15 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SettingsMenuComponent } from './settings-menu.component';
-import { empty, of } from 'rxjs';
+import { of } from 'rxjs';
 import { AuthFacade, CustomerFacade } from '@hcworkspace/persist';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { RouterTestingModule } from '@angular/router/testing';
-import { Routes, Router } from '@angular/router';
+import { Routes } from '@angular/router';
 import * as dialog from 'devextreme/ui/dialog';
 import { Component } from '@angular/core';
-import { LoggerModule, LoggerConfigService } from '@hcworkspace/logger';
-import { Store, StoreModule } from '@ngrx/store';
-import { EffectsModule } from '@ngrx/effects';
-import { DataPersistence } from '@nrwl/nx';
+import { LogsComponent } from '@hcworkspace/logger';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { MockComponent } from 'ng-mocks';
 
 @Component({ template: '' })
 class FakeComponent {}
@@ -39,16 +37,12 @@ describe('HeaderComponent', () => {
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule,
         HttpClientTestingModule,
-        RouterTestingModule.withRoutes(routes),
-        LoggerModule, StoreModule.forRoot({}),
-        EffectsModule.forRoot([])],
-      declarations: [SettingsMenuComponent, FakeComponent],
+        RouterTestingModule.withRoutes(routes)
+      ],
+      declarations: [SettingsMenuComponent, FakeComponent, MockComponent(LogsComponent)],
       providers: [
-        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub},
-        { provide: AuthFacade, useFactory: () => authFacadeStub },
-        { provide: LoggerConfigService, useValue: {}},
-        DataPersistence
+        { provide: AuthFacade, useFactory: () => authFacadeStub }
       ]
     }).compileComponents();
   }));
@@ -63,22 +57,25 @@ describe('HeaderComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  xit('should log out', () => {
-    spyOn(dialog, 'confirm').and.returnValue(Promise.resolve(true));
+  it('should log out', () => {
+    spyOn(dialog, 'custom').and.callThrough();
     const stub = TestBed.get(AuthFacade);
     spyOn(stub, 'logout');
 
     component.logout();
   })
 
-  xit('should invert popupvisible', () => {
-    this.popupVisible = true;
-    fixture.detectChanges();
+  it('should invert popupvisible', () => {
     component.closePopover();
+    
+    fixture.detectChanges();
     expect(component.popupVisible).toBeFalsy();
 
     component.openPopover();
+    fixture.detectChanges();
 
+    
+    fixture.detectChanges();
     expect(component.popupVisible).toBeTruthy();
   })
 });
