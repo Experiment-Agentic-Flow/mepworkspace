@@ -19,7 +19,10 @@ export enum LaborUnits
   // PHCCLabor = "PHCC Labor",
   // MCAALabor = "MCAA Labor",
 }
-
+export const ESTIMATE_FEATURE_KEY = 'estimates';
+export interface EstimatePartialState {
+  readonly [ESTIMATE_FEATURE_KEY]: EstimatesState;
+}
 export interface Estimate {
   id: string; //uniqueid
   name: string;
