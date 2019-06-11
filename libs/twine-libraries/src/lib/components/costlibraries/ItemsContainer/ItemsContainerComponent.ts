@@ -15,6 +15,7 @@ import { SnackbarService } from "../../../common/snackbar/SnackbarService"
 import { SnackbarEntryMessageType, SnackbarEntryActionType } from "../../../common/snackbar/SnackbarEntry"
 import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
 import { RowHelper } from '../../../utils/row-helper/row-helper';
+import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
 
 @Component({
@@ -49,18 +50,9 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         {fieldName: "costTypes", fieldDisplayName: "Cost Types", width: 250},
     ];
   
-    private _focusOnId: string; // when this value is truthy, calls to ngAfterViewChecked() will (try to) move the focus to the element with this id
+    public focusHelper = new FocusHelper();
 
     selected : Selected = new Selected();
-
-    itemColumns: ItemColumn[] = [
-        {field: "code", name: "Item Code", width: "100px"},
-        {field: "description", name: "Description", width: "370px"},
-        {field: "takeoffUnit", name: "Unit", width: "130px"},
-        {field: "partNumber", name: "Part #", width: "100px"},
-        {field: "priceCode", name: "Price Code", width: "100px"},
-        {field: "note", name: "Note", width: "300px"},
-    ];
 
     private nameof = <T>(name: keyof T) => name;
   
@@ -92,13 +84,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     }
 
     ngAfterViewChecked() {
-        if (this._focusOnId) {
-            let id = this._focusOnId;
-            this._focusOnId = "";
-            let element = document.getElementById(id);
-            if (element)
-                element.focus();
-        }
+        this.focusHelper.setFocusOnPendingId();
     }
 
     get itemsHeight(): string {
@@ -155,11 +141,6 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         }
     }
 
-
-    public setFocusOnId(id: string) {
-        this._focusOnId = id;
-    }
-
     // return true if a new row was added
     public addItemRow(item: Item): boolean {
         let itemRowNew: ItemRow;
@@ -195,6 +176,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         if ( ! itemRowNew && ! itemRowError) {
             itemRowNew = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
             this.updateItemRows(itemRowNew);
+            addedNewRow = true;
             
             if (someItemRowWasSelected) {
                 someItemRowWasSelected.isSelected = false;
@@ -213,8 +195,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         if (itemRowNew) {
             // set the focus to the desired input elelment on this item
             const fieldNameToSetFocusOn = this.nameof<Item>("code");
-            this.setFocusOnId(ItemFormItemRowComponent.generateElementId(itemRowNew, fieldNameToSetFocusOn));
-            addedNewRow = true;
+            this.focusHelper.requestFocusOnId(ItemFormItemRowComponent.generateElementId(itemRowNew, fieldNameToSetFocusOn));
         }
 
         return addedNewRow;
@@ -262,7 +243,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             if (itemRowFocus) {
                 // set the focus to the description input elelment on the appropriate item
                 const fieldNameToSetFocusOn = this.nameof<Item>("description");
-                this.setFocusOnId (ItemFormItemRowComponent.generateElementId(itemRowFocus, fieldNameToSetFocusOn));
+                this.focusHelper.requestFocusOnId (ItemFormItemRowComponent.generateElementId(itemRowFocus, fieldNameToSetFocusOn));
             }
         }
 
@@ -428,12 +409,6 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 export class Selected {
   itemRow: ItemRow = null;
   //scrollY: number = 0;
-}
-
-export class ItemColumn {
-  field: string;
-  name: string;
-  width: string;
 }
 
 // This is just an idea for testing collections, e.g managing special unique key fields on a collection

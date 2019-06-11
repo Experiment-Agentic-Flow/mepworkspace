@@ -1,4 +1,4 @@
-import { Component, OnInit,Input } from '@angular/core';
+import { Component, OnInit, Input, AfterViewChecked } from '@angular/core';
 import { CosttypesFacade, CostCenter } from '@hcworkspace/twine-persist';
 import { CostTypeDto } from '@hcworkspace/twine-persist';
 import { CosttypeRowComponent } from '../costtype-row/costtype-row.component';
@@ -8,13 +8,14 @@ import { DropdownItem } from '../../common/BaseDropdown';
 import { MoreKeys } from '../../common/MoreMenuComponent';
 import 'rxjs/add/operator/map'
 import { Guid } from 'guid-typescript';
+import { FocusHelper } from '../../utils/focus-helper/focus-helper';
 
 @Component({
   selector: 'hcworkspace-costtypetable',
   templateUrl: './costtypes.component.html',
   styleUrls: ['./costtypes.component.scss']
 })
-export class CosttypeTableComponent implements OnInit {
+export class CosttypeTableComponent implements OnInit, AfterViewChecked {
   @Input() textInput: TextInputLogic;
 
   getElementText = LocalizationManager.getElementText;
@@ -24,6 +25,8 @@ export class CosttypeTableComponent implements OnInit {
   dateModified: Date;
   isSidePanel = false;
 
+  public focusHelper = new FocusHelper();
+ 
   constructor(public costtypefacade: CosttypesFacade) {
     this.dateModified=new Date();
   }
@@ -44,18 +47,16 @@ export class CosttypeTableComponent implements OnInit {
     this.moreMenuItems.push(moreMenuClicked);
     }
 
-  public setFocusOnId: string;
-
   get adding() {
-    return this.costTypeData && this.costTypeData.any(r => r.isNewCostCategory);
-}
+    return this.costTypeData && this.costTypeData.any(r => r.isNewCostCategory);   
+  }
 
   addCostCategory() {
     if (!this.adding) {
       var costType = new CostTypeDto();
       this.costTypeData.push(costType);
      this.scrollToBottom();
-     this.setFocusOnId = "costcategory-name-" + costType.id;
+     this.focusHelper.requestFocusOnId("costcategory-name-" + costType.id);
     }
   }
 
@@ -63,17 +64,12 @@ export class CosttypeTableComponent implements OnInit {
     // Scroll to div's bottom
     const elem = document.getElementById("div-costtype-table") as HTMLElement;
     elem.scrollTop = elem.scrollHeight;
-}
-
-ngAfterViewChecked() {
-  if (this.setFocusOnId) {
-      let id = this.setFocusOnId;
-      this.setFocusOnId = "";
-      let element = document.getElementById(id);
-      if (element)
-          element.focus();
   }
-}
+
+  ngAfterViewChecked() {
+    this.focusHelper.setFocusOnPendingId();
+  }
+
   costCategoryUpdated(_costTypes: CostTypeDto) {
     this.costTypeData.forEach(costData => {
       if (costData.id === _costTypes.id) {
