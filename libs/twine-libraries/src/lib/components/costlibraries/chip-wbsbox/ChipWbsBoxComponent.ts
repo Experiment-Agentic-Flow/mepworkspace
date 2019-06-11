@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, Output, SimpleChanges, ChangeDetectorRe
 import { Key } from "wijmo/wijmo";
 
 import { ChipItem, BaseChipConfig, ChipSelectionLogic, ChipComponent } from "../chip/ChipComponent"
-import { TextInputLogic } from "../common/TextInputLogic"
+import { TextInputLogic } from "../../../common/textinput/TextInputLogic"
 
 export const ChipWbsBoxConsts = {
     maxLengths: {
@@ -31,7 +31,9 @@ export class ChipWbsBoxComponent {
     @Input() placeHolder: string;
     @Output() onCostCenter = new EventEmitter<any>();
     @Output() onCostcenterRemove = new EventEmitter<any>();
+    @Output() onEditCostCenterRemove = new EventEmitter<any>();
     @Output() onTogglePlaceholder = new EventEmitter<any>();
+    @Output() onErrorValidator = new EventEmitter<any>();
     //For Input Field
     @Input() backgroundColor: string;
     @Input() cssBorderBottom: string;
@@ -39,6 +41,8 @@ export class ChipWbsBoxComponent {
     @Input() includeMagicLabel: boolean;
     @Input() label: string;
     @Input() itemsSource: any[];
+    // Remember Ids selected in step 1
+    @Input() selectedWbsIds: string[];
     @Input() cssMarginBottom: string;
     @Input() cssMarginBtm: string;
     @Input() cssMarginBtmForError: string;
@@ -46,10 +50,20 @@ export class ChipWbsBoxComponent {
     private chipSelector = new ChipSelectionLogic();
     public consts = ChipWbsBoxConsts;
 
+    // Outputs
+    @Output() onFocusEvent = new EventEmitter();
+    @Output() onFocusOutEvent = new EventEmitter();
+    @Output() onEditingCompletedEvent = new EventEmitter();
+    @Input() restoreFocusOnError: boolean = true;
+    @Input() escapeKeyReverts: boolean = false;
+
+    @Output() selectedWbs = new EventEmitter();
+
     constructor(
         private changeDetectionRef: ChangeDetectorRef
     ) {
         this.textInput = new TextInputLogic();
+        this.textInput.validatorBlur = () => this.validateNameBlur();
         this.textInput.validatorKey = () => this.validateNameKey();
     }
 
@@ -75,7 +89,16 @@ export class ChipWbsBoxComponent {
     }
 
     private addChips() {
-        this.itemsSource.sort((a, b) => Object.throwIfUndefined(a.name).localeCompare(Object.throwIfUndefined(b.name))).forEach(i => { this.addChip(i, true) });
+        this.itemsSource.sort((a, b) => Object.throwIfUndefined(a.name).localeCompare(Object.throwIfUndefined(b.name))).forEach(i => { 
+            this.addChip(i, true);
+
+            // Apply selection (esp. after coming back from step 2)
+            if (this.selectedWbsIds.length > 0){
+                let id = this.selectedWbsIds.firstOrDefault(wid => wid == i.id);
+                if (id)
+                    this.chipSelector.chipClicked(id, false, this.items);
+            }
+        });
     }
 
     saveChip(chipId: string) {
@@ -97,9 +120,23 @@ export class ChipWbsBoxComponent {
         }
     }
 
-    chipClicked(arg: [string, MouseEvent]) {
-      //  Just use default impl.
+    removeEditingChip(chipId: string){
+        const item = this.items.firstOrDefault(i => i.id == chipId);
+        if (item) {
+            console.log(`TODO: Handle removed chip ${chipId}`);
+            this.items.remove(item);
+            this.placeHolderText();
+            this.calculateWidth();
+        }
+        if (this.onEditCostCenterRemove) {
+            this.onEditCostCenterRemove.emit(item);
+        }
+    }
+
+    chipClicked(arg: [string, MouseEvent], chipItem: ChipItem) {
+        //  Just use default impl.
         this.chipSelector.chipClicked(arg[0], arg[1].shiftKey, this.items);
+        this.selectedWbs.emit(chipItem);
     }
 
     // public for unit test, which will call updateMultiRow separately
@@ -107,17 +144,10 @@ export class ChipWbsBoxComponent {
         // TODO: Check duplicate
         if (value && value["name"] && value["name"].length > 0) {
             // TODO: Other id policy
-            const item = this.config.createChipItem(`${this.id}-${value["id"]}`, value["name"]);
+            const item = this.config.createChipItem(`${value["id"]}`, value["name"]);
             this.items.push(item);
             this.placeHolderText();
         }
-    }
-
-    onKeyUp(event: KeyboardEvent) {
-        if (event.keyCode === Key.Enter) {
-            this.addingCostCenter();
-        }
-        this.calculateWidth();
     }
 
     calculateWidth() {
@@ -154,19 +184,27 @@ export class ChipWbsBoxComponent {
 
     // event: KeyboardEvent;
     validateNameKey(): boolean {
-
-            if (this.textInput.value.length > this.consts.maxLengths.name) {
-                this.textInput.errorCode = "FieldDataError_FieldMustBe50Chars";
-                this.textInput.errorArgs = { maxLength: this.consts.maxLengths.name };
-                return false;
-            }
-    
-        if (this.textInput.value && this.textInput.value.trim() == "") {
+        if (this.textInput.value.length > this.consts.maxLengths.name) {
+            this.textInput.errorCode = "FieldDataError_FieldMustBe50Chars";
+            this.textInput.errorArgs = { maxLength: this.consts.maxLengths.name };
+            return false;
+        }
+        if (this.items.length < 1 && this.textInput.value && this.textInput.value.trim() == "") {
             this.textInput.errorCode = "FieldDataError_FieldCannotBeEmpty";
             return false;
         }
-
         this.textInput.errorCode = "";
+        return true;
+    }
+
+    validateNameBlur(): boolean {
+        if (this.items.length < 1 && !this.textInput.hasValue) {
+            this.textInput.errorCode = "FieldDataError_FieldIsRequired";
+            return false;
+        }
+        if (this.textInput.hasError)
+            return false;
+
         return true;
     }
 
@@ -180,6 +218,11 @@ export class ChipWbsBoxComponent {
 
     @Output() OnFocusEvent = new EventEmitter();
     @Output() OnFocusOutEvent = new EventEmitter();
+
+    editCompleted(event) {
+        if (this.onEditingCompletedEvent)
+            this.onEditingCompletedEvent.emit();
+    }
 
     setReadOnlyOnFocusIEFix(newFocusState: boolean) {
         // For ellipsis input to work on Edge
@@ -195,8 +238,129 @@ export class ChipWbsBoxComponent {
     }
 
     onFocusOut(event) {
-        this.textInput.focused = false;
-        this.OnFocusOutEvent.emit();
+        {
+            this.inputBlur();
+            if (!this.textInput.hasError) {
+                this.editCompleted(event);
+                if (this.escapeKeyReverts)
+                    this.textInput.commitChanges();
+
+                this.setReadOnlyOnFocusIEFix(false);
+            } else {
+                if (this.restoreFocusOnError) {
+                    setTimeout(() => {
+                        const input = document.getElementById(this.id) as HTMLInputElement;
+                        if (input)
+                            input.focus();
+                    }, 10);
+                } else {
+                    this.setReadOnlyOnFocusIEFix(false);
+                }
+            }
+        }
+        this.onFocusOutEvent.emit();
+    }
+
+    private inputBlur(): boolean {
+        let valid = this.textInput.validateBlur();
+        this.textInput.focused = true;
+        return valid;
+    }
+
+    onKeyDown(event: KeyboardEvent) {
+         if (event.keyCode === Key.Tab) {
+            let reverseDirection = event.shiftKey;
+            let me = document.activeElement as HTMLInputElement;
+            this.textInput.tabDown = true;
+            this.inputBlur();
+
+            if (this.textInput.hasError) {
+                // force focus back, but must let Tab do its natural thing, then we set it back a 10th of second later
+                if (this.restoreFocusOnError) {
+                    setTimeout(() => me.focus(), 100);
+                }
+            }
+            else {
+                // if there is nowhere to tab to, do the editCompleted
+                if (!this.getNextInputControl(me, reverseDirection)) {
+                    this.editCompleted(event);
+
+                    if (this.escapeKeyReverts)
+                        this.textInput.commitChanges();
+                }
+            }
+        } else {
+            this.textInput.tabDown = false;
+        }
+    }
+
+    onKeyUp(event: KeyboardEvent) {
+        if (event.keyCode === Key.Enter) {
+            this.addingCostCenter();
+        }
+        if (event.keyCode === Key.Enter) {
+            let me = document.activeElement as HTMLInputElement;
+            this.inputBlur();
+
+            if (!this.textInput.hasError) {
+                let moved = this.simulateTabToNextInputControl(me);
+                // if we did not actually move, then do the editCompleted
+                if (!moved) {
+                    this.editCompleted(event);
+                    if (this.escapeKeyReverts)
+                        this.textInput.commitChanges();
+                }
+            }
+        } else if (event.keyCode === Key.Escape) {
+            if (this.escapeKeyReverts) {
+                this.textInput.revertToOriginal();
+            }
+        } else if (event.keyCode !== Key.Tab) {}
+        this.calculateWidth();
+    }
+
+    private simulateTabToNextInputControl(activeElement: HTMLInputElement): boolean {
+        let next = this.getNextInputControl(activeElement);
+        if (next)
+            next.focus();
+
+        return next != undefined;
+    }
+
+    private getNextInputControl(activeElement: HTMLInputElement, reverseDirection: boolean = false): HTMLInputElement | undefined {
+        let nextInput: HTMLInputElement | undefined = undefined;
+
+        try {
+            const nodeList = document.querySelectorAll("input");
+            const inputs = Array.prototype.slice.call(nodeList)
+            const tabToInputs: HTMLInputElement[] = [];
+
+            // copy the specific inputs we want to support tabbing to
+            inputs.forEach(i => {
+                if (i.type == 'text')
+                    tabToInputs.push(i);
+            });
+
+            let index = -1;
+            let activeIndex = tabToInputs.indexOf(activeElement);
+            if (reverseDirection) {
+                if (activeIndex == 0)
+                    index = tabToInputs.length - 1;
+                else
+                    index = activeIndex - 1;
+            }
+            else {
+                index = (activeIndex + 1) % tabToInputs.length;
+            }
+
+            if (index >= 0 && index < tabToInputs.length) {
+                nextInput = tabToInputs[index];
+            }
+        } catch (ex) {
+            // TODO: what to do?
+        }
+
+        return nextInput;
     }
 
     setBackgroundColor(): void {
@@ -213,12 +377,13 @@ export class ChipWbsBoxComponent {
     }
 
     setMarginBottom(): void {
-        if ((this.textInput.focused && this.textInput.value === undefined) || (this.textInput.focused && this.textInput.value === "")) {
+        if ((!this.textInput.hasError && this.textInput.focused && this.textInput.value === undefined) || (!this.textInput.hasError && this.textInput.focused && this.textInput.value === "")) {
             this.cssMarginBottom = "128px";
         } else if ((!this.textInput.focused && this.textInput.value === undefined) || (!this.textInput.focused && this.textInput.value === "")) {
             this.cssMarginBottom = "131px";
-        }
-        else {
+        } else if (!this.textInput.focused && this.textInput.hasError) {
+            this.cssMarginBtmForError = "0px";
+        } else {
             this.cssMarginBottom = "0px"
         }
     }

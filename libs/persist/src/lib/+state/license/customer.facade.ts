@@ -5,14 +5,15 @@ import { Injectable } from '@angular/core';
 
 import { Store } from '@ngrx/store';
 
-import { CustomerState, Customer, User } from './customer.reducer';
+import { CustomerState, Customer } from './customer.reducer';
 import { customerQuery } from './customer.selectors';
-import { LoadCustomer, CustomerSelected, CreateUserCustomer, 
+import { LoadCustomer, CustomerSelected,
   //TIDUserDoesNotExist, CreateTIDUser, 
-  UserCustomerCreated, 
   //AdminCustomerCreated, 
   //AdminCustomerCreatedError, CreateAdminCustomer, UserCustomerDelete, 
-  SaveCustomer } from './customer.actions';
+  SaveCustomer, 
+  SelectCurrentCustomer,
+  CustomerSelectedError} from './customer.actions';
 
   @Injectable({
     providedIn: 'root'
@@ -24,6 +25,9 @@ export class CustomerFacade {
   customerCount$ = this.store.select(customerQuery.getCustomerCount);
   singleCustomer$ = this.store.select(customerQuery.getSingleCustomer);
   customerSelected$ = this.store.select(customerQuery.customerSelected);
+  selectedOrSingle$ = this.store.select(customerQuery.selectedOrSingle);
+  customer$ = this.store.select(customerQuery.getCustomer);
+
    
   constructor(private store: Store<{ customer: CustomerState }>) {}
 
@@ -35,15 +39,18 @@ export class CustomerFacade {
     this.store.dispatch(new SaveCustomer(customer, customerId));
   }
 
-  addUserCustomer(user: User){
-    this.store.dispatch(new CreateUserCustomer(user));
-  }
-
-  userCustomerCreated(user: User){
-    this.store.dispatch(new UserCustomerCreated());
-  }
  
-  selectCustomer(customer: string) {
+  selectCustomer(customer: Customer) {
     this.store.dispatch(new CustomerSelected(customer));
   }
+
+  selectCurrentCustomer(customer: Customer) {
+    if (!customer) {
+      this.store.dispatch(new CustomerSelectedError("current customer undefined"));
+    }
+    else {
+      this.store.dispatch(new SelectCurrentCustomer(customer));
+    }
+  }
+
 }

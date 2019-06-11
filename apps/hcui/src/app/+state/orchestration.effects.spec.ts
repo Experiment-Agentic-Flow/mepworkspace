@@ -3,9 +3,8 @@ import { TestBed, inject } from "@angular/core/testing";
 import { OrchestrationEffects } from "./orchestration.effects";
 import { provideMockActions } from "@ngrx/effects/testing";
 import { Observable, empty, of } from "rxjs";
-import { LoadDrawings } from "@hcworkspace/drawings";
 import { hot, getTestScheduler } from "jasmine-marbles";
-import { EstimateSelected, LogoutSuccess, CredentialService, AuthFacade } from "@hcworkspace/persist";
+import { EstimateSelected, LogoutSuccess, CredentialService, AuthFacade, LicenseLoadError, CustomerSelected, Customer, CustomerLoadError, CustomerSelectedError } from "@hcworkspace/persist";
 
 describe('Orchestration effects', () => {
 
@@ -76,4 +75,61 @@ describe('Orchestration effects', () => {
     });
     getTestScheduler().flush();    
   }); 
+
+  it('should redirect to estimates on customer selected', () => {
+
+    const customer : Customer = {
+      accountId: '123',
+      accountName: 'foo',
+      expiration: null,
+      licenseState: 123,
+      sku: 'sku',
+      uuid: 'uuid'
+    };
+  
+
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, 'navigate');
+
+    const customerSelected: CustomerSelected = new CustomerSelected(customer);
+    actions$ = hot('a', { a: customerSelected });
+
+    expect(subject.navigateToEstimates$).toBeObservable(actions$);    
+    expect(routerSpy).toHaveBeenCalledWith(['estimates'],{ state: { from : 'customers'} });
+
+  });
+
+  it('should redirect to license error on customer load error', () => {
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, 'navigate');
+
+    const customerLoadError: CustomerLoadError = new CustomerLoadError('id');
+    actions$ = hot('a', { a: customerLoadError });
+
+    expect(subject.customerLoadError$).toBeObservable(actions$);    
+    expect(routerSpy).toHaveBeenCalledWith(['licenseError']);
+  });
+
+  it('should redirect to license error on customer select error', () => {
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, 'navigate');
+
+    const customerSelectError: CustomerSelectedError = new CustomerSelectedError('id');
+    actions$ = hot('a', { a: customerSelectError });
+
+    expect(subject.customerSelectError$).toBeObservable(actions$);    
+    expect(routerSpy).toHaveBeenCalledWith(['licenseError']);
+  });
+
+  it('should redirect to license error on license load error', () => {
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, 'navigate');
+
+    const licenseLoadError: LicenseLoadError = new LicenseLoadError('id');
+    actions$ = hot('a', { a: licenseLoadError });
+
+    expect(subject.licenseLoadError$).toBeObservable(actions$);    
+    expect(routerSpy).toHaveBeenCalledWith(['licenseError']);
+  });
+
 });

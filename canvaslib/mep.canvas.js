@@ -37,7 +37,7 @@ class trackable {
 /* build: `node build.js modules=ALL exclude=gestures,accessors requirejs minifier=uglifyjs` */
 /*! Fabric.js Copyright 2008-2015, Printio (Juriy Zaytsev, Maxim Chernyak) */
 
-var fabric = fabric || { version: '2.4.6' };
+var fabric = fabric || { version: '2.7.0' };
 if (typeof exports !== 'undefined') {
   exports.fabric = fabric;
 }
@@ -47,7 +47,10 @@ else if (typeof define === 'function' && define.amd) {
 }
 /* _AMD_END_ */
 if (typeof document !== 'undefined' && typeof window !== 'undefined') {
-  fabric.document = document;
+  if (document instanceof HTMLDocument)
+    fabric.document = document;
+  else
+    fabric.document = document.implementation.createHTMLDocument("");
   fabric.window = window;
 }
 else {
@@ -92,7 +95,7 @@ fabric.SHARED_ATTRIBUTES = [
   'stroke', 'stroke-dasharray', 'stroke-linecap', 'stroke-dashoffset',
   'stroke-linejoin', 'stroke-miterlimit',
   'stroke-opacity', 'stroke-width',
-  'id', 'paint-order',
+  'id', 'paint-order', 'vector-effect',
   'instantiated_by_use', 'clip-path'
 ];
 /* _FROM_SVG_END_ */
@@ -1210,6 +1213,7 @@ fabric.CommonMethods = {
 
     /**
      * Creates a canvas element that is a copy of another and is also painted
+     * @param {CanvasElement} canvas to copy size and content of
      * @static
      * @memberOf fabric.util
      * @return {CanvasElement} initialized canvas element
@@ -1220,6 +1224,19 @@ fabric.CommonMethods = {
       newCanvas.height = canvas.height;
       newCanvas.getContext('2d').drawImage(canvas, 0, 0);
       return newCanvas;
+    },
+
+    /**
+     * since 2.6.0 moved from canvas instance to utility.
+     * @param {CanvasElement} canvasEl to copy size and content of
+     * @param {String} format 'jpeg' or 'png', in some browsers 'webp' is ok too
+     * @param {Number} quality <= 1 and > 0
+     * @static
+     * @memberOf fabric.util
+     * @return {String} data url
+     */
+    toDataURL: function(canvasEl, format, quality) {
+      return canvasEl.toDataURL('image/' + format, quality);
     },
 
     /**
@@ -3433,6 +3450,7 @@ if (typeof console !== 'undefined') {
         opacity:              'opacity',
         'clip-path':          'clipPath',
         'clip-rule':          'clipRule',
+        'vector-effect':      'strokeUniform'
       },
 
       colorAttributes = {
@@ -3463,6 +3481,9 @@ if (typeof console !== 'undefined') {
 
     if ((attr === 'fill' || attr === 'stroke') && value === 'none') {
       value = '';
+    }
+    else if (attr === 'vector-effect') {
+      value = value === 'non-scaling-stroke';
     }
     else if (attr === 'strokeDashArray') {
       if (value === 'none') {
@@ -5910,29 +5931,25 @@ fabric.ElementsParser = function(elements, callback, options, reviver, parsingOp
       var coords = clone(this.coords, true), i, len,
           markup, commonAttributes, colorStops = clone(this.colorStops, true),
           needsSwap = coords.r1 > coords.r2,
-          offsetX = object.width / 2, offsetY = object.height / 2;
+          transform = this.gradientTransform ? this.gradientTransform.concat() : fabric.iMatrix.concat(),
+          offsetX = object.width / 2 - this.offsetX, offsetY = object.height / 2 - this.offsetY;
       // colorStops must be sorted ascending
       colorStops.sort(function(a, b) {
         return a.offset - b.offset;
       });
+
       if (object.type === 'path') {
         offsetX -= object.pathOffset.x;
         offsetY -= object.pathOffset.y;
       }
-      for (var prop in coords) {
-        if (prop === 'x1' || prop === 'x2') {
-          coords[prop] += this.offsetX - offsetX;
-        }
-        else if (prop === 'y1' || prop === 'y2') {
-          coords[prop] += this.offsetY - offsetY;
-        }
-      }
+
+      transform[4] -= offsetX;
+      transform[5] -= offsetY;
 
       commonAttributes = 'id="SVGID_' + this.id +
                      '" gradientUnits="userSpaceOnUse"';
-      if (this.gradientTransform) {
-        commonAttributes += ' gradientTransform="matrix(' + this.gradientTransform.join(' ') + ')" ';
-      }
+      commonAttributes += ' gradientTransform="matrix(' + transform.join(' ') + ')" ';
+
       if (this.type === 'linear') {
         markup = [
           '<linearGradient ',
@@ -6667,6 +6684,7 @@ fabric.ElementsParser = function(elements, callback, options, reviver, parsingOp
 
     /**
      * Indicates whether toObject/toDatalessObject should include default values
+     * if set to false, takes precedence over the object value.
      * @type Boolean
      * @default
      */
@@ -7749,7 +7767,7 @@ fabric.ElementsParser = function(elements, callback, options, reviver, parsingOp
         objects: this._toObjects(methodName, propertiesToInclude),
       };
       if (clipPath) {
-        clipPath = clipPath.toObject(propertiesToInclude);
+        data.clipPath = this._toObjectMethod(clipPath, methodName, propertiesToInclude);
       }
       extend(data, this.__serializeBgOverlay(methodName, propertiesToInclude));
 
@@ -8367,7 +8385,7 @@ fabric.ElementsParser = function(elements, callback, options, reviver, parsingOp
      * (either those of HTMLCanvasElement itself, or rendering context)
      *
      * @param {String} methodName Method to check support for;
-     *                            Could be one of "getImageData", "toDataURL", "toDataURLWithQuality" or "setLineDash"
+     *                            Could be one of "setLineDash"
      * @return {Boolean | null} `true` if method is supported (or at least exists),
      *                          `null` if canvas element or context can not be initialized
      */
@@ -8385,22 +8403,8 @@ fabric.ElementsParser = function(elements, callback, options, reviver, parsingOp
 
       switch (methodName) {
 
-        case 'getImageData':
-          return typeof ctx.getImageData !== 'undefined';
-
         case 'setLineDash':
           return typeof ctx.setLineDash !== 'undefined';
-
-        case 'toDataURL':
-          return typeof el.toDataURL !== 'undefined';
-
-        case 'toDataURLWithQuality':
-          try {
-            el.toDataURL('image/jpeg', 0);
-            return true;
-          }
-          catch (e) { }
-          return false;
 
         default:
           return null;
@@ -9750,13 +9754,15 @@ fabric.PatternBrush = fabric.util.createClass(fabric.PencilBrush, /** @lends fab
      * @return {Boolean}
      */
     isTargetTransparent: function (target, x, y) {
-      if (target.shouldCache() && target._cacheCanvas) {
+      // in case the target is the activeObject, we cannot execute this optimization
+      // because we need to draw controls too.
+      if (target.shouldCache() && target._cacheCanvas && target !== this._activeObject) {
         var normalizedPointer = this._normalizePointer(target, {x: x, y: y}),
-            targetRelativeX = target.cacheTranslationX + (normalizedPointer.x * target.zoomX),
-            targetRelativeY = target.cacheTranslationY + (normalizedPointer.y * target.zoomY);
+            targetRelativeX = Math.max(target.cacheTranslationX + (normalizedPointer.x * target.zoomX), 0),
+            targetRelativeY = Math.max(target.cacheTranslationY + (normalizedPointer.y * target.zoomY), 0);
 
         var isTransparent = fabric.util.isTransparent(
-          target._cacheContext, targetRelativeX, targetRelativeY, this.targetFindTolerance);
+          target._cacheContext, Math.round(targetRelativeX), Math.round(targetRelativeY), this.targetFindTolerance);
 
         return isTransparent;
       }
@@ -9886,8 +9892,12 @@ fabric.PatternBrush = fabric.util.createClass(fabric.PencilBrush, /** @lends fab
 
     /**
      * @private
+     * @param {Boolean} alreadySelected true if target is already selected
+     * @param {String} corner a string representing the corner ml, mr, tl ...
+     * @param {Event} e Event object
+     * @param {fabric.Object} [target] inserted back to help overriding. Unused
      */
-    _getActionFromCorner: function(alreadySelected, corner, e) {
+    _getActionFromCorner: function(alreadySelected, corner, e /* target */) {
       if (!corner || !alreadySelected) {
         return 'drag';
       }
@@ -9918,7 +9928,7 @@ fabric.PatternBrush = fabric.util.createClass(fabric.PencilBrush, /** @lends fab
 
       var pointer = this.getPointer(e),
           corner = target._findTargetCorner(this.getPointer(e, true)),
-          action = this._getActionFromCorner(alreadySelected, corner, e),
+          action = this._getActionFromCorner(alreadySelected, corner, e, target),
           origin = this._getOriginFromCorner(target, corner);
 
       this._currentTransform = {
@@ -10135,12 +10145,10 @@ fabric.PatternBrush = fabric.util.createClass(fabric.PencilBrush, /** @lends fab
      */
     _setObjectScale: function(localMouse, transform, lockScalingX, lockScalingY, by, lockScalingFlip, _dim) {
       var target = transform.target, forbidScalingX = false, forbidScalingY = false, scaled = false,
-          changeX, changeY, scaleX, scaleY;
-
-      scaleX = localMouse.x * target.scaleX / _dim.x;
-      scaleY = localMouse.y * target.scaleY / _dim.y;
-      changeX = target.scaleX !== scaleX;
-      changeY = target.scaleY !== scaleY;
+          scaleX = localMouse.x * target.scaleX / _dim.x,
+          scaleY = localMouse.y * target.scaleY / _dim.y,
+          changeX = target.scaleX !== scaleX,
+          changeY = target.scaleY !== scaleY;
 
       if (lockScalingFlip && scaleX <= 0 && scaleX < target.scaleX) {
         forbidScalingX = true;
@@ -10160,10 +10168,10 @@ fabric.PatternBrush = fabric.util.createClass(fabric.PencilBrush, /** @lends fab
         forbidScalingY || lockScalingY || (target.set('scaleY', scaleY) && (scaled = scaled || changeY));
       }
       else if (by === 'x' && !target.get('lockUniScaling')) {
-        forbidScalingX || lockScalingX || (target.set('scaleX', scaleX) && (scaled = scaled || changeX));
+        forbidScalingX || lockScalingX || (target.set('scaleX', scaleX) && (scaled = changeX));
       }
       else if (by === 'y' && !target.get('lockUniScaling')) {
-        forbidScalingY || lockScalingY || (target.set('scaleY', scaleY) && (scaled = scaled || changeY));
+        forbidScalingY || lockScalingY || (target.set('scaleY', scaleY) && (scaled = changeY));
       }
       transform.newScaleX = scaleX;
       transform.newScaleY = scaleY;
@@ -10181,15 +10189,15 @@ fabric.PatternBrush = fabric.util.createClass(fabric.PencilBrush, /** @lends fab
           lastDist = _dim.y * transform.original.scaleY / target.scaleY +
                      _dim.x * transform.original.scaleX / target.scaleX,
           scaled, signX = localMouse.x < 0 ? -1 : 1,
-          signY = localMouse.y < 0 ? -1 : 1;
+          signY = localMouse.y < 0 ? -1 : 1, newScaleX, newScaleY;
 
       // We use transform.scaleX/Y instead of target.scaleX/Y
       // because the object may have a min scale and we'll loose the proportions
-      transform.newScaleX = signX * Math.abs(transform.original.scaleX * dist / lastDist);
-      transform.newScaleY = signY * Math.abs(transform.original.scaleY * dist / lastDist);
-      scaled = transform.newScaleX !== target.scaleX || transform.newScaleY !== target.scaleY;
-      target.set('scaleX', transform.newScaleX);
-      target.set('scaleY', transform.newScaleY);
+      newScaleX = signX * Math.abs(transform.original.scaleX * dist / lastDist);
+      newScaleY = signY * Math.abs(transform.original.scaleY * dist / lastDist);
+      scaled = newScaleX !== target.scaleX || newScaleY !== target.scaleY;
+      target.set('scaleX', newScaleX);
+      target.set('scaleY', newScaleY);
       return scaled;
     },
 
@@ -12113,9 +12121,6 @@ fabric.PatternBrush = fabric.util.createClass(fabric.PencilBrush, /** @lends fab
 
 
 (function () {
-
-  var supportQuality = fabric.StaticCanvas.supports('toDataURLWithQuality');
-
   fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.StaticCanvas.prototype */ {
 
     /**
@@ -12155,69 +12160,57 @@ fabric.PatternBrush = fabric.util.createClass(fabric.PencilBrush, /** @lends fab
 
       var format = options.format || 'png',
           quality = options.quality || 1,
-          multiplier = (options.multiplier || 1) * (options.enableRetinaScaling ? 1 : 1 / this.getRetinaScaling()),
-          cropping = {
-            left: options.left || 0,
-            top: options.top || 0,
-            width: options.width || 0,
-            height: options.height || 0,
-          };
-      return this.__toDataURLWithMultiplier(format, quality, cropping, multiplier);
+          multiplier = (options.multiplier || 1) * (options.enableRetinaScaling ? this.getRetinaScaling() : 1),
+          canvasEl = this.toCanvasElement(multiplier, options);
+      return fabric.util.toDataURL(canvasEl, format, quality);
     },
 
     /**
-     * @private
+     * Create a new HTMLCanvas element painted with the current canvas content.
+     * No need to resize the actual one or repaint it.
+     * Will transfer object ownership to a new canvas, paint it, and set everything back.
+     * This is an intermediary step used to get to a dataUrl but also it is usefull to
+     * create quick image copies of a canvas without passing for the dataUrl string
+     * @param {Number} [multiplier] a zoom factor.
+     * @param {Object} [cropping] Cropping informations
+     * @param {Number} [cropping.left] Cropping left offset.
+     * @param {Number} [cropping.top] Cropping top offset.
+     * @param {Number} [cropping.width] Cropping width.
+     * @param {Number} [cropping.height] Cropping height.
      */
-    __toDataURLWithMultiplier: function(format, quality, cropping, multiplier) {
-
-      var origWidth = this.width,
-          origHeight = this.height,
-          scaledWidth = (cropping.width || this.width) * multiplier,
+    toCanvasElement: function(multiplier, cropping) {
+      multiplier = multiplier || 1;
+      cropping = cropping || { };
+      var scaledWidth = (cropping.width || this.width) * multiplier,
           scaledHeight = (cropping.height || this.height) * multiplier,
           zoom = this.getZoom(),
+          originalWidth = this.width,
+          originalHeight = this.height,
           newZoom = zoom * multiplier,
           vp = this.viewportTransform,
-          translateX = (vp[4] - cropping.left) * multiplier,
-          translateY = (vp[5] - cropping.top) * multiplier,
-          newVp = [newZoom, 0, 0, newZoom, translateX, translateY],
+          translateX = (vp[4] - (cropping.left || 0)) * multiplier,
+          translateY = (vp[5] - (cropping.top || 0)) * multiplier,
           originalInteractive = this.interactive,
-          originalSkipOffScreen = this.skipOffscreen,
-          needsResize = origWidth !== scaledWidth || origHeight !== scaledHeight;
-
-      this.viewportTransform = newVp;
-      this.skipOffscreen = false;
-      // setting interactive to false avoid exporting controls
+          originalContext = this.contextContainer,
+          newVp = [newZoom, 0, 0, newZoom, translateX, translateY],
+          canvasEl = fabric.util.createCanvasElement();
+      canvasEl.width = scaledWidth;
+      canvasEl.height = scaledHeight;
       this.interactive = false;
-      if (needsResize) {
-        this.setDimensions({ width: scaledWidth, height: scaledHeight }, { backstoreOnly: true });
-      }
-      // call a renderAll to force sync update. This will cancel the scheduled requestRenderAll
-      // from setDimensions
+      this.viewportTransform = newVp;
+      this.width = scaledWidth;
+      this.height = scaledHeight;
+      this.calcViewportBoundaries();
+      this.contextContainer = canvasEl.getContext('2d');
+      // will be renderAllExport();
       this.renderAll();
-      var data = this.__toDataURL(format, quality, cropping);
-      this.interactive = originalInteractive;
-      this.skipOffscreen = originalSkipOffScreen;
       this.viewportTransform = vp;
-      //setDimensions with no option object is taking care of:
-      //this.width, this.height, this.requestRenderAll()
-      if (needsResize) {
-        this.setDimensions({ width: origWidth, height: origHeight }, { backstoreOnly: true });
-      }
-      this.renderAll();
-      return data;
-    },
-
-    /**
-     * @private
-     */
-    __toDataURL: function(format, quality) {
-
-      var canvasEl = this.contextContainer.canvas;
-      var data = supportQuality
-        ? canvasEl.toDataURL('image/' + format, quality)
-        : canvasEl.toDataURL('image/' + format);
-
-      return data;
+      this.width = originalWidth;
+      this.height = originalHeight;
+      this.calcViewportBoundaries();
+      this.contextContainer = originalContext;
+      this.interactive = originalInteractive;
+      return canvasEl;
     },
   });
 
@@ -13012,6 +13005,18 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
     noScaleCache:              true,
 
     /**
+     * When `false`, the stoke width will scale with the object.
+     * When `true`, the stroke will always match the exact pixel size entered for stroke width.
+     * default to false
+     * @since 2.6.0
+     * @type Boolean
+     * @default false
+     * @type Boolean
+     * @default false
+     */
+    strokeUniform:              false,
+
+    /**
      * When set to `true`, object's cache will be rerendered next render call.
      * since 1.7.0
      * @type Boolean
@@ -13046,7 +13051,7 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
       'top left width height scaleX scaleY flipX flipY originX originY transformMatrix ' +
       'stroke strokeWidth strokeDashArray strokeLineCap strokeDashOffset strokeLineJoin strokeMiterLimit ' +
       'angle opacity fill globalCompositeOperation shadow clipTo visible backgroundColor ' +
-      'skewX skewY fillRule paintFirst clipPath'
+      'skewX skewY fillRule paintFirst clipPath strokeUniform'
     ).split(' '),
 
     /**
@@ -13057,7 +13062,7 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
      * @type Array
      */
     cacheProperties: (
-      'fill stroke strokeWidth strokeDashArray width height paintFirst' +
+      'fill stroke strokeWidth strokeDashArray width height paintFirst strokeUniform' +
       ' strokeLineCap strokeDashOffset strokeLineJoin strokeMiterLimit backgroundColor clipPath'
     ).split(' '),
 
@@ -13626,8 +13631,10 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
      * @param {CanvasRenderingContext2D} ctx Context to render on
      */
     drawObject: function(ctx, forClipping) {
-
+      var originalFill = this.fill, originalStroke = this.stroke;
       if (forClipping) {
+        this.fill = 'black';
+        this.stroke = '';
         this._setClippingProperties(ctx);
       }
       else {
@@ -13637,6 +13644,8 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
       }
       this._render(ctx);
       this._drawClipPath(ctx);
+      this.fill = originalFill;
+      this.stroke = originalStroke;
     },
 
     _drawClipPath: function(ctx) {
@@ -13774,6 +13783,9 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
       else {
         alternative && alternative(ctx);
       }
+      if (this.strokeUniform) {
+        ctx.setLineDash(ctx.getLineDash().map(function(value) { return value * ctx.lineWidth; }));
+      }
     },
 
     /**
@@ -13817,18 +13829,19 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
         return;
       }
 
-      var multX = (this.canvas && this.canvas.viewportTransform[0]) || 1,
-          multY = (this.canvas && this.canvas.viewportTransform[3]) || 1,
+      var shadow = this.shadow, canvas = this.canvas,
+          multX = (canvas && canvas.viewportTransform[0]) || 1,
+          multY = (canvas && canvas.viewportTransform[3]) || 1,
           scaling = this.getObjectScaling();
-      if (this.canvas && this.canvas._isRetinaScaling()) {
+      if (canvas && canvas._isRetinaScaling()) {
         multX *= fabric.devicePixelRatio;
         multY *= fabric.devicePixelRatio;
       }
-      ctx.shadowColor = this.shadow.color;
-      ctx.shadowBlur = this.shadow.blur * fabric.browserShadowBlurConstant *
+      ctx.shadowColor = shadow.color;
+      ctx.shadowBlur = shadow.blur * fabric.browserShadowBlurConstant *
         (multX + multY) * (scaling.scaleX + scaling.scaleY) / 4;
-      ctx.shadowOffsetX = this.shadow.offsetX * multX * scaling.scaleX;
-      ctx.shadowOffsetY = this.shadow.offsetY * multY * scaling.scaleY;
+      ctx.shadowOffsetX = shadow.offsetX * multX * scaling.scaleX;
+      ctx.shadowOffsetY = shadow.offsetY * multY * scaling.scaleY;
     },
 
     /**
@@ -13848,6 +13861,8 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
      * @private
      * @param {CanvasRenderingContext2D} ctx Context to render on
      * @param {Object} filler fabric.Pattern or fabric.Gradient
+     * @return {Object} offset.offsetX offset for text rendering
+     * @return {Object} offset.offsetY offset for text rendering
      */
     _applyPatternGradientTransform: function(ctx, filler) {
       if (!filler || !filler.toLive) {
@@ -13908,6 +13923,9 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
       }
 
       ctx.save();
+      if (this.strokeUniform) {
+        ctx.scale(1 / this.scaleX, 1 / this.scaleY);
+      }
       this._setLineDash(ctx, this.strokeDashArray, this._renderDashedStroke);
       this._applyPatternGradientTransform(ctx, this.stroke);
       ctx.stroke();
@@ -13988,6 +14006,7 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
 
     /**
      * Creates an instance of fabric.Image out of an object
+     * could make use of both toDataUrl or toCanvasElement.
      * @param {Function} callback callback, invoked with an instance as a first argument
      * @param {Object} [options] for clone as image, passed to toDataURL
      * @param {String} [options.format=png] The format of the output image. Either "jpeg" or "png"
@@ -14003,20 +14022,16 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
      * @return {fabric.Object} thisArg
      */
     cloneAsImage: function(callback, options) {
-      var dataUrl = this.toDataURL(options);
-      fabric.util.loadImage(dataUrl, function(img) {
-        if (callback) {
-          callback(new fabric.Image(img));
-        }
-      });
+      var canvasEl = this.toCanvasElement(options);
+      if (callback) {
+        callback(new fabric.Image(canvasEl));
+      }
       return this;
     },
 
     /**
-     * Converts an object into a data-url-like string
+     * Converts an object into a HTMLCanvas element
      * @param {Object} options Options object
-     * @param {String} [options.format=png] The format of the output image. Either "jpeg" or "png"
-     * @param {Number} [options.quality=1] Quality level (0..1). Only used for jpeg.
      * @param {Number} [options.multiplier=1] Multiplier to scale by
      * @param {Number} [options.left] Cropping left offset. Introduced in v1.2.14
      * @param {Number} [options.top] Cropping top offset. Introduced in v1.2.14
@@ -14027,11 +14042,12 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
      * @param {Boolean} [options.withoutShadow] Remove current object shadow. Introduced in 2.4.2
      * @return {String} Returns a data: URL containing a representation of the object in the format specified by options.format
      */
-    toDataURL: function(options) {
+    toCanvasElement: function(options) {
       options || (options = { });
 
       var utils = fabric.util, origParams = utils.saveObjectTransform(this),
-          originalShadow = this.shadow, abs = Math.abs;
+          originalShadow = this.shadow, abs = Math.abs,
+          multiplier = (options.multiplier || 1) * (options.enableRetinaScaling ? fabric.devicePixelRatio : 1);
 
       if (options.withoutTransform) {
         utils.resetObjectTransform(this);
@@ -14057,7 +14073,7 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
       el.width += el.width % 2 ? 2 - el.width % 2 : 0;
       el.height += el.height % 2 ? 2 - el.height % 2 : 0;
       var canvas = new fabric.StaticCanvas(el, {
-        enableRetinaScaling: options.enableRetinaScaling,
+        enableRetinaScaling: false,
         renderOnAddRemove: false,
         skipOffscreen: false,
       });
@@ -14068,10 +14084,10 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
 
       var originalCanvas = this.canvas;
       canvas.add(this);
-      var data = canvas.toDataURL(options);
+      var canvasEl = canvas.toCanvasElement(multiplier || 1, options);
       this.shadow = originalShadow;
-      this.set(origParams).setCoords();
       this.canvas = originalCanvas;
+      this.set(origParams).setCoords();
       // canvas.dispose will call image.dispose that will nullify the elements
       // since this canvas is a simple element for the process, we remove references
       // to objects in this way in order to avoid object trashing.
@@ -14079,7 +14095,27 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
       canvas.dispose();
       canvas = null;
 
-      return data;
+      return canvasEl;
+    },
+
+    /**
+     * Converts an object into a data-url-like string
+     * @param {Object} options Options object
+     * @param {String} [options.format=png] The format of the output image. Either "jpeg" or "png"
+     * @param {Number} [options.quality=1] Quality level (0..1). Only used for jpeg.
+     * @param {Number} [options.multiplier=1] Multiplier to scale by
+     * @param {Number} [options.left] Cropping left offset. Introduced in v1.2.14
+     * @param {Number} [options.top] Cropping top offset. Introduced in v1.2.14
+     * @param {Number} [options.width] Cropping width. Introduced in v1.2.14
+     * @param {Number} [options.height] Cropping height. Introduced in v1.2.14
+     * @param {Boolean} [options.enableRetinaScaling] Enable retina scaling for clone image. Introduce in 1.6.4
+     * @param {Boolean} [options.withoutTransform] Remove current object transform ( no scale , no angle, no flip, no skew ). Introduced in 2.3.4
+     * @param {Boolean} [options.withoutShadow] Remove current object shadow. Introduced in 2.4.2
+     * @return {String} Returns a data: URL containing a representation of the object in the format specified by options.format
+     */
+    toDataURL: function(options) {
+      options || (options = { });
+      return fabric.util.toDataURL(this.toCanvasElement(options), options.format || 'png', options.quality || 1);
     },
 
     /**
@@ -14821,7 +14857,7 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
     /**
      * Checks if object is contained within the canvas with current viewportTransform
      * the check is done stopping at first point that appears on screen
-     * @param {Boolean} [calculate] use coordinates of current position instead of .oCoords
+     * @param {Boolean} [calculate] use coordinates of current position instead of .aCoords
      * @return {Boolean} true if object is fully or partially contained within canvas
      */
     isOnScreen: function(calculate) {
@@ -15249,12 +15285,25 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
       if (typeof skewY === 'undefined') {
         skewY = this.skewY;
       }
-      var dimensions = this._getNonTransformedDimensions();
-      if (skewX === 0 && skewY === 0) {
-        return { x: dimensions.x * this.scaleX, y: dimensions.y * this.scaleY };
+      var dimensions = this._getNonTransformedDimensions(), dimX, dimY,
+          noSkew = skewX === 0 && skewY === 0;
+
+      if (this.strokeUniform) {
+        dimX = this.width;
+        dimY = this.height;
       }
-      var dimX = dimensions.x / 2, dimY = dimensions.y / 2,
-          points = [
+      else {
+        dimX = dimensions.x;
+        dimY = dimensions.y;
+      }
+      if (noSkew) {
+        return this._finalizeDiemensions(dimX * this.scaleX, dimY * this.scaleY);
+      }
+      else {
+        dimX /= 2;
+        dimY /= 2;
+      }
+      var points = [
             {
               x: -dimX,
               y: -dimY
@@ -15277,9 +15326,23 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
         points[i] = fabric.util.transformPoint(points[i], transformMatrix);
       }
       bbox = fabric.util.makeBoundingBoxFromPoints(points);
-      return { x: bbox.width, y: bbox.height };
+      return this._finalizeDiemensions(bbox.width, bbox.height);
     },
 
+    /*
+     * Calculate object bounding boxdimensions from its properties scale, skew.
+     * @param Number width width of the bbox
+     * @param Number height height of the bbox
+     * @private
+     * @return {Object} .x finalized width dimension
+     * @return {Object} .y finalized height dimension
+     */
+    _finalizeDiemensions: function(width, height) {
+      return this.strokeUniform ?
+        { x: width + this.strokeWidth, y: height + this.strokeWidth }
+        :
+        { x: width, y: height };
+    },
     /*
      * Calculate object dimensions for controls. include padding and canvas zoom
      * private
@@ -15592,6 +15655,7 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
           styleInfo = noStyle ? '' : 'style="' + this.getSvgStyles() + '" ',
           shadowInfo = withShadow ? 'style="' + this.getSvgFilter() + '" ' : '',
           clipPath = this.clipPath,
+          vectorEffect = this.strokeUniform ? 'vector-effect="non-scaling-stroke" ' : '',
           absoluteClipPath = this.clipPath && this.clipPath.absolutePositioned,
           commonPieces, markup = [], clipPathMarkup,
           // insert commons in the markup, style and svgCommons
@@ -15616,6 +15680,7 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
       );
       commonPieces = [
         styleInfo,
+        vectorEffect,
         noStyle ? '' : this.addPaintOrder(), ' ',
         additionalTransform ? 'transform="' + additionalTransform + '" ' : '',
       ].join('');
@@ -16849,7 +16914,7 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
           '<path d="M ' + startX + ' ' + startY,
           ' A ' + this.radius + ' ' + this.radius,
           ' 0 ', +largeFlag + ' 1', ' ' + endX + ' ' + endY,
-          '"', 'COMMON_PARTS', ' />\n'
+          '" ', 'COMMON_PARTS', ' />\n'
         ];
       }
       return svgString;
@@ -19509,6 +19574,15 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
     strokeWidth: 0,
 
     /**
+     * When calling {@link fabric.Image.getSrc}, return value from element src with `element.getAttribute('src')`.
+     * This allows for relative urls as image src.
+     * @since 2.7.0
+     * @type Boolean
+     * @default
+     */
+    srcFromAttribute: false,
+
+    /**
      * private
      * contains last value of scaleX to detect
      * if the Image got resized after the last Render
@@ -19556,7 +19630,7 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
 
     /**
      * key used to retrieve the texture representing this image
-     * since 2.0.0
+     * @since 2.0.0
      * @type String
      * @default
      */
@@ -19564,7 +19638,7 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
 
     /**
      * Image crop in pixels from original image size.
-     * since 2.0.0
+     * @since 2.0.0
      * @type Number
      * @default
      */
@@ -19572,7 +19646,7 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
 
     /**
      * Image crop in pixels from original image size.
-     * since 2.0.0
+     * @since 2.0.0
      * @type Number
      * @default
      */
@@ -19812,7 +19886,13 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
         if (element.toDataURL) {
           return element.toDataURL();
         }
-        return element.src;
+
+        if (this.srcFromAttribute) {
+          return element.getAttribute('src');
+        }
+        else {
+          return element.src;
+        }
       }
       else {
         return this.src || '';
@@ -19831,7 +19911,7 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
       fabric.util.loadImage(src, function(img) {
         this.setElement(img, options);
         this._setWidthHeight();
-        callback(this);
+        callback && callback(this);
       }, this, options && options.crossOrigin);
       return this;
     },
@@ -19968,14 +20048,15 @@ fabric.util.object.extend(fabric.Object.prototype, /** @lends fabric.Object.prot
     },
 
     _renderFill: function(ctx) {
-      var w = this.width, h = this.height, sW = w * this._filterScalingX, sH = h * this._filterScalingY,
-          x = -w / 2, y = -h / 2, elementToDraw = this._element;
-      elementToDraw && ctx.drawImage(elementToDraw,
-        this.cropX * this._filterScalingX,
-        this.cropY * this._filterScalingY,
-        sW,
-        sH,
-        x, y, w, h);
+      var elementToDraw = this._element,
+          w = this.width, h = this.height,
+          sW = Math.min(elementToDraw.naturalWidth || elementToDraw.width, w * this._filterScalingX),
+          sH = Math.min(elementToDraw.naturalHeight || elementToDraw.height, h * this._filterScalingY),
+          x = -w / 2, y = -h / 2,
+          sX = Math.max(0, this.cropX * this._filterScalingX),
+          sY = Math.max(0, this.cropY * this._filterScalingY);
+
+      elementToDraw && ctx.drawImage(elementToDraw, sX, sY, sW, sH, x, y, w, h);
     },
 
     /**
@@ -20503,51 +20584,6 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
     },
 
     /**
-     * The same as the applyFilter method but with additional logging of WebGL
-     * errors.
-     */
-    applyFiltersDebug: function(filters, source, width, height, targetCanvas, cacheKey) {
-      // The following code is useful when debugging a specific issue but adds ~10x slowdown.
-      var gl = this.gl;
-      var ret = this.applyFilters(filters, source, width, height, targetCanvas, cacheKey);
-      var glError = gl.getError();
-      if (glError !== gl.NO_ERROR) {
-        var errorString = this.glErrorToString(gl, glError);
-        var error = new Error('WebGL Error ' + errorString);
-        error.glErrorCode = glError;
-        throw error;
-      }
-      return ret;
-    },
-
-    glErrorToString: function(context, errorCode) {
-      if (!context) {
-        return 'Context undefined for error code: ' + errorCode;
-      }
-      else if (typeof errorCode !== 'number') {
-        return 'Error code is not a number';
-      }
-      switch (errorCode) {
-        case context.NO_ERROR:
-          return 'NO_ERROR';
-        case context.INVALID_ENUM:
-          return 'INVALID_ENUM';
-        case context.INVALID_VALUE:
-          return 'INVALID_VALUE';
-        case context.INVALID_OPERATION:
-          return 'INVALID_OPERATION';
-        case context.INVALID_FRAMEBUFFER_OPERATION:
-          return 'INVALID_FRAMEBUFFER_OPERATION';
-        case context.OUT_OF_MEMORY:
-          return 'OUT_OF_MEMORY';
-        case context.CONTEXT_LOST_WEBGL:
-          return 'CONTEXT_LOST_WEBGL';
-        default:
-          return 'UNKNOWN_ERROR';
-      }
-    },
-
-    /**
      * Detach event listeners, remove references, and clean up caches.
      */
     dispose: function() {
@@ -20640,9 +20676,11 @@ fabric.util.object.extend(fabric.StaticCanvas.prototype, /** @lends fabric.Stati
       if (this.gpuInfo) {
         return this.gpuInfo;
       }
-      var gl = this.gl;
+      var gl = this.gl, gpuInfo = { renderer: '', vendor: '' };
+      if (!gl) {
+        return gpuInfo;
+      }
       var ext = gl.getExtension('WEBGL_debug_renderer_info');
-      var gpuInfo = { renderer: '', vendor: '' };
       if (ext) {
         var renderer = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL);
         var vendor = gl.getParameter(ext.UNMASKED_VENDOR_WEBGL);
@@ -28731,6 +28769,20 @@ fabric.util.object.extend(fabric.IText.prototype, /** @lends fabric.IText.protot
     _dimensionAffectingProps: fabric.Text.prototype._dimensionAffectingProps.concat('width'),
 
     /**
+     * Use this regular expression to split strings in breakable lines
+     * @private
+     */
+    _wordJoiners: /[ \t\r]/,
+
+    /**
+     * Use this boolean property in order to split strings that have no white space concept.
+     * this is a cheap way to help with chinese/japaense
+     * @type Boolean
+     * @since 2.6.0
+     */
+    splitByGrapheme: false,
+
+    /**
      * Unlike superclass's version of this function, Textbox does not update
      * its width.
      * @private
@@ -28779,7 +28831,7 @@ fabric.util.object.extend(fabric.IText.prototype, /** @lends fabric.IText.protot
           charCount++;
           realLineCount++;
         }
-        else if (this._reSpaceAndTab.test(textInfo.graphemeText[charCount]) && i > 0) {
+        else if (!this.graphemeSplit && this._reSpaceAndTab.test(textInfo.graphemeText[charCount]) && i > 0) {
           // this case deals with space's that are removed from end of lines when wrapping
           realLineCharCount++;
           charCount++;
@@ -28966,19 +29018,20 @@ fabric.util.object.extend(fabric.IText.prototype, /** @lends fabric.IText.protot
      * to.
      */
     _wrapLine: function(_line, lineIndex, desiredWidth, reservedSpace) {
-      var lineWidth        = 0,
-          graphemeLines    = [],
-          line             = [],
+      var lineWidth = 0,
+          splitByGrapheme = this.splitByGrapheme,
+          graphemeLines = [],
+          line = [],
           // spaces in different languges?
-          words            = _line.split(this._reSpaceAndTab),
-          word             = '',
-          offset           = 0,
-          infix            = ' ',
-          wordWidth        = 0,
-          infixWidth       = 0,
+          words = splitByGrapheme ? fabric.util.string.graphemeSplit(_line) : _line.split(this._wordJoiners),
+          word = '',
+          offset = 0,
+          infix = splitByGrapheme ? '' : ' ',
+          wordWidth = 0,
+          infixWidth = 0,
           largestWordWidth = 0,
           lineJustStarted = true,
-          additionalSpace = this._getWidthOfCharSpacing(),
+          additionalSpace = splitByGrapheme ? 0 : this._getWidthOfCharSpacing(),
           reservedSpace = reservedSpace || 0;
 
       desiredWidth -= reservedSpace;
@@ -29000,7 +29053,7 @@ fabric.util.object.extend(fabric.IText.prototype, /** @lends fabric.IText.protot
           lineWidth += additionalSpace;
         }
 
-        if (!lineJustStarted) {
+        if (!lineJustStarted && !splitByGrapheme) {
           line.push(infix);
         }
         line = line.concat(word);
@@ -29072,7 +29125,7 @@ fabric.util.object.extend(fabric.IText.prototype, /** @lends fabric.IText.protot
      * @return {Object} object representation of an instance
      */
     toObject: function(propertiesToInclude) {
-      return this.callSuper('toObject', ['minWidth'].concat(propertiesToInclude));
+      return this.callSuper('toObject', ['minWidth', 'splitByGrapheme'].concat(propertiesToInclude));
     }
   });
 
@@ -29100,13 +29153,18 @@ fabric.util.object.extend(fabric.IText.prototype, /** @lends fabric.IText.protot
   fabric.Canvas.prototype._setObjectScale = function(localMouse, transform,
     lockScalingX, lockScalingY, by, lockScalingFlip, _dim) {
 
-    var t = transform.target;
+    var t = transform.target, scaled,
+        scaleX = localMouse.x * t.scaleX / _dim.x,
+        scaleY = localMouse.y * t.scaleY / _dim.y;
     if (by === 'x' && t instanceof fabric.Textbox) {
       var tw = t._getTransformedDimensions().x;
       var w = t.width * (localMouse.x / tw);
+      transform.newScaleX = scaleX;
+      transform.newScaleY = scaleY;
       if (w >= t.getMinWidth()) {
+        scaled = w !== t.width;
         t.set('width', w);
-        return true;
+        return scaled;
       }
     }
     else {
@@ -31265,16 +31323,10 @@ var MEPCanvas = (function(self) {
 
       object.connections = object.connections.concat(connection);
 
-      const existingIdx = object.connectionIds.findIndex(
-        x => x.lineId === connection[0].line.id
-      );
-      if(existingIdx < 0){
-      object.connectionIds =  object.connectionIds.concat(processConnection(connection));
+      const existingIdx = object.connectionIds.findIndex(x => x.lineId === connection[0].line.id);
+      if (existingIdx < 0) {
+        object.connectionIds = object.connectionIds.concat(processConnection(connection));
       }
-      //object.connectionIds = object.connectionIds.filter(objs => objs.lineId !== connection[0].line.id);
-
-      
-
 
       function processConnection(connection) {
         var connectionIds = [];
@@ -31285,10 +31337,8 @@ var MEPCanvas = (function(self) {
             mirror: element.mirror,
             mirrorObjId: element.mirrorObj ? element.mirrorObj.id : null
           };
-        //  if(connectionIds.filter(objs => objs.id === element.line.id).length==0){
-             connectionIds.push(connectionId);
-         // }
 
+          connectionIds.push(connectionId);
         });
 
         return connectionIds;
@@ -31318,7 +31368,7 @@ var MEPCanvas = (function(self) {
               var mirrorObj = object.connections[idx].mirrorObj;
               var angle = self.calculate.lineAngle(line.x1, line.y1, line.x2, line.y2);
 
-              var angleAdj = ( object.type==='triangle' || mirrorObj.type==='triangle') ? 90 : 0;
+              var angleAdj = object.type === "triangle" || mirrorObj.type === "triangle" ? 90 : 0;
               object.angle = angle + angleAdj;
               mirrorObj.angle = object.angle;
             }
@@ -31333,7 +31383,7 @@ var MEPCanvas = (function(self) {
       object.removeConnection =
         object.removeConnection ||
         function(id) {
-          object.connections = object.connections.filter(objs => objs.id !== id);
+          object.connections = object.connections.filter(objs => objs.line.id !== id);
           object.connectionIds = object.connectionIds.filter(objs => objs.lineId !== id);
         };
     }
@@ -31536,10 +31586,10 @@ var MEPCanvas = (function(self) {
      * @param {unCount} if the object has been modified by a non admin this will switch counted to false.
      * returns new object with rawShape in json format
      */
-    saveObject: function(objectToSave, isNew, unCount, notify) {
+    saveObject: function(objectToSave, isNew, unCount, notify, context, recalcOrdinal) {
       var objectsToSave = [];
       objectsToSave.push(objectToSave);
-      self.data.saveObjects(objectsToSave, isNew, unCount, notify);
+      self.data.saveObjects(objectsToSave, isNew, unCount, notify, context, recalcOrdinal);
     },
 
     /**
@@ -31550,7 +31600,7 @@ var MEPCanvas = (function(self) {
      * returns new object with rawShape in json format
      */
 
-    saveObjects: function(objectsToSave, isNew, unCount, notify, context) {
+    saveObjects: function(objectsToSave, isNew, unCount, notify, context, recalcOrdinal) {
       var objects = [];
       var groupCount = self.utils.getObjectGroupCounts(objectsToSave);
       for (var obj in objectsToSave) {
@@ -31568,6 +31618,10 @@ var MEPCanvas = (function(self) {
           }
           if (objectsToSave[obj].groupId === undefined) {
             objectsToSave[obj].groupId = self.utils.generateGuid();
+          }
+
+          if(recalcOrdinal){
+            objectsToSave[obj].ordinal = +obj+1;
           }
 
           //if object is a multidrawing link we need to update the counts to update the related drawings annotation in the api
@@ -31620,17 +31674,12 @@ var MEPCanvas = (function(self) {
       for (var obj in objectsToDelete) {
         if (objectsToDelete.hasOwnProperty(obj)) {
           if (objectsToDelete[obj].crossPoints !== undefined) {
-            destroyObject(objectsToDelete[obj].crossPoints.line1);
-            destroyObject(objectsToDelete[obj].crossPoints.line2);
+            self.utils.destroyObject(objectsToDelete[obj].crossPoints.line1);
+            self.utils.destroyObject(objectsToDelete[obj].crossPoints.line2);
           }
 
-          destroyObject(objectsToDelete[obj]);
+          self.utils.destroyObject(objectsToDelete[obj]);
         }
-      }
-
-      function destroyObject(object) {
-        if (object.decorations) object.removeDecorations();
-        self.canvas.remove(object);
       }
     },
 
@@ -31642,136 +31691,24 @@ var MEPCanvas = (function(self) {
     deleteObject: function(object, removeGroup) {
       //helper functions for deleteObject
       function deleteObjectLines(object) {
-        if (object.connectionIds && object.connectionIds.length > 0) {
-          self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "Object has multiple connected objects, deleting is restricted, please use shift+del to remove the entire object." } });
-          return false;
+
+        var objectGroup = self.selectors.getObjectGroup(object.groupId);
+        if(object.connectionIds.length ===1){
+          self.utils.destroyObject(object.connections[0].line);
+          self.utils.deleteLineConnections(object.connectionIds[0].lineId, objectGroup);          
         }
 
-        if (object.line1Id !== -1 && object.line2Id !== -1) {
-          //check if object is disconnected
-          var isLineDisconnected = false;
-          if (!object.line2.counted || !object.line1.counted) {
-            isLineDisconnected = true;
-          }
-
-          //delete all tied lines if the object is disconnected
-          if (isLineDisconnected) {
-            if (object.line2.counted) {
-              deleteLine(object.line2Id, true);
-            }
-            if (object.line1.counted) {
-              deleteLine(object.line1Id, true);
-            }
-            //reconnect the line if the deleted point is connected with others
-          } else {
-            deleteLine(object.line2Id, false);
-
-            if (object.line1.counted) {
-              reconnectLine(object.line1Id, object.line2Id);
-            }
-          }
-        } else {
-          if (object.line1Id !== -1) {
-            deleteLine(object.line1Id, true);
-          }
-
-          if (object.line2Id !== -1) {
-            deleteLine(object.line2Id, true);
-          }
-        }
-      }
-
-      function reconnectLine(newId, oldId) {
-        for (var obj in connectedObjects) {
-          if (connectedObjects.hasOwnProperty(obj)) {
-            if (connectedObjects[obj].type === "circle" && connectedObjects[obj].line1Id === oldId) {
-              connectedObjects[obj].line1Id = newId;
-              connectedObjects[obj].line1 = null;
-              for (var line1obj in connectedObjects) {
-                if (connectedObjects.hasOwnProperty(line1obj)) {
-                  if (connectedObjects[line1obj].type === "line" && connectedObjects[line1obj].id === newId) {
-                    connectedObjects[obj].line1 = connectedObjects[line1obj];
-                    connectedObjects[obj].line1.set({ x2: connectedObjects[obj].left, y2: connectedObjects[obj].top });
-                    if (!connectedObjects[obj].isIsometric) {
-                      var lineLength, lineRawLength;
-                      lineRawLength = self.calculate.lineLength(connectedObjects[obj].line1.x1, connectedObjects[obj].line1.y1, connectedObjects[obj].line1.x2, connectedObjects[obj].line1.y2);
-                      if (connectedObjects[obj].line1.detailScaleMultiplier !== null) {
-                        lineLength = lineRawLength * connectedObjects[obj].line1.detailScaleMultiplier;
-                      } else {
-                        lineLength = lineRawLength * self.SCALEMULTIPLIER;
-                      }
-
-                      lineLength = Math.round(lineLength * 1e2) / 1e2;
-                      connectedObjects[obj].line1.set({
-                        rawLength: lineRawLength,
-                        length: lineLength
-                      });
-                      connectedObjects[obj].line1.lockMovementY = connectedObjects[obj].line1.lockMovementX = true;
-                      connectedObjects[obj].line1.setCoords();
-                      if (connectedObjects[obj].line1.decorations) {
-                        connectedObjects[obj].line1.updateDecorations(true);
-                        connectedObjects[obj].line1.showDecorations(true);
-                      }
-                    }
-                    objectsToSave.push(connectedObjects[obj]);
-                    objectsToSave.push(connectedObjects[line1obj]);
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-
-      function deleteLine(lineId, removeConnection) {
-        for (var line in connectedObjects) {
-          if (connectedObjects.hasOwnProperty(line)) {
-            if (connectedObjects[line].type === "line" && connectedObjects[line].id === lineId) {
-              objectsToDelete.push(connectedObjects[line]);
-              destroyObject(connectedObjects[line]);
-            }
-            if (connectedObjects[line].type === "circle" && connectedObjects[line].line1Id === lineId && removeConnection) {
-              connectedObjects[line].line1Id = -1;
-              connectedObjects[line].line1 = null;
-              objectsToSave.push(connectedObjects[line]);
-            }
-            if (connectedObjects[line].type === "circle" && connectedObjects[line].line2Id === lineId && removeConnection) {
-              connectedObjects[line].line2Id = -1;
-              connectedObjects[line].line2 = null;
-              objectsToSave.push(connectedObjects[line]);
-            }
-          }
-        }
-      }
-
-      function isDisconnectedGroupValid(object) {
-        var disconnectedGroups = [];
-        var disconnectedGroup = { lines: 0, circles: [] };
-
-        for (var i = 0; i < connectedObjects.length; i++) {
-          if (connectedObjects[i].type === "line" && connectedObjects[i].counted) {
-            disconnectedGroup.lines++;
-          } else if (connectedObjects[i].type === "line" && !connectedObjects[i].counted) {
-            disconnectedGroups.push(disconnectedGroup);
-            disconnectedGroup = { lines: 0, circles: [] };
-          } else if (connectedObjects[i].type === "circle") {
-            disconnectedGroup.circles.push(connectedObjects[i]);
-          }
+        if(object.connectionIds.length === 2){
+          //delete and reconnect
+          //remove line connection from object to next vertex (ordinal +1)
+          const exitLineIdx = object.connectionIds.findIndex(x => x.attach === "start");
+          const exitLineId = object.connectionIds[exitLineIdx].lineId;
+          const exitLineConnectIdx = object.connections.findIndex(x => x.line.id === exitLineId);
+          self.utils.destroyObject(object.connections[exitLineConnectIdx].line);
+          self.utils.deleteLineConnections(object.connectionIds[exitLineIdx].lineId, objectGroup);          
+          self.utils.connectLineByOrdinal([object.connections[0]], object.ordinal+2, objectGroup);
         }
 
-        disconnectedGroups.push(disconnectedGroup);
-
-        for (var j = 0; j < disconnectedGroups.length; j++) {
-          for (var k = 0; k < disconnectedGroups[j].circles.length; k++) {
-            if (disconnectedGroups[j].circles[k].id === object.id) {
-              if (disconnectedGroups[j].lines <= 1) {
-                return false;
-              }
-            }
-          }
-        }
-
-        return true;
       }
 
       //if tools are active get out
@@ -31784,7 +31721,7 @@ var MEPCanvas = (function(self) {
         return false;
       }
 
-      clearCanvasTextObjects();
+      self.utils.clearCanvasTextObjects();
 
       if (object.groupType === "dimensionLine" || object.groupType === "arrow" || object.groupType === "connectedPolygon") removeGroup = true;
 
@@ -31801,7 +31738,7 @@ var MEPCanvas = (function(self) {
         if (linkedAnnotation && linkedAnnotation.id) {
           //If linked annotation is on this drawing, delete it normally. if not, delete manually via API
           objectsToDelete.push(linkedAnnotation);
-          destroyObject(linkedAnnotation);
+          self.utils.destroyObject(linkedAnnotation);
         } else {
           self.deleteRemoteAnnotationById(object.linkedView.revisionId, object.linkedView.targetAnnotationId);
         }
@@ -31811,89 +31748,49 @@ var MEPCanvas = (function(self) {
         objectsToDelete = self.selectors.getObjectGroup(object.groupId);
         for (var obj in objectsToDelete) {
           if (objectsToDelete.hasOwnProperty(obj)) {
-            destroyObject(objectsToDelete[obj]);
+            self.utils.destroyObject(objectsToDelete[obj]);
           }
         }
       } else {
-        if (object.multiDrawingLink) {
-          self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "You cannot delete a linked point to a run on another drawing." } });
-          return false;
-        }
+        if (self.utils.canObjectBeDeleted(object)) {
 
-        //if we're down to 2 points in a connected line, they can't delete any more points.
-        var connectedObjects = self.selectors.getObjectGroup(object.groupId);
-
-        if (!connectedObjects || connectedObjects[0] === undefined) {
-          self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "An error occured while deleting a point. Please try again shortly." } });
-          return false;
-        }
-
-        //last object in a group can't be deleted
-        if (object.takeoffId && connectedObjects.length <= 1 && (connectedObjects[0].groupType === "pointGroup" || connectedObjects[0].groupType === "searchResults")) {
-          self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "You cannot delete the last point on a count linked to estimating." } });
-          return false;
-        }
-
-        if (object.connectionIds && object.connectionIds.length > 0) {
-          self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "Object has multiple connected objects, deleting is restricted, please use shift+del to remove the entire object." } });
-          return false;
-        }
-
-        // handle connected Line Object
-        //if connectee has an entering line (line1)
-        if (object.line1Id || object.line2Id) {
-          if (!isDisconnectedGroupValid(object)) {
-            self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "You cannot delete a disconnected segment, press Shift+DEL to delete the whole object." } });
-            return false;
+          // handle connections
+          if (object.line1Id || object.line2Id || (object.connectionIds && object.connectionIds.length >0)) {
+            if (!self.utils.isDisconnectedGroupValid(object)) {
+              self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "You cannot delete a disconnected segment, press Shift+DEL to delete the whole object." } });
+              return false;
+            }
+            deleteObjectLines(object);
           }
-
-          //if we're down to 2 points in a connected line, they can't delete any more points.
-          if (connectedObjects.length <= 3 && connectedObjects[0].groupType === "connectedLine") {
-            self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "You cannot delete any more individual points, press Shift+DEL to delete the whole object." } });
-            return false;
-          }
-
-          deleteObjectLines(object);
+        }
+        else{
+          return false;
         }
       }
+
+      var objectGroupId = object.groupId;
+
       objectsToDelete.push(object);
-      destroyObject(object);
+      self.utils.destroyObject(object);
 
       self.canvas.requestRenderAll();
       self.callback({ name: self.CALLBACK.startLoadScreenCallBack, type: "notify", data: {} });
+
+      if(!removeGroup){
+        objectsToSave = self.selectors.getObjectGroup(objectGroupId);
+      }
 
       if (objectsToSave.length > 0) {
         self.utils.selectObjectsByGroup(object.groupId);
         var updatedGroup = self.selectors.getObjectGroup(object.groupId);
         self.callback({ name: self.CALLBACK.objectsSelectedCallBack, type: "notify", data: { group: updatedGroup, isExternal: false } });
-        self.data.saveObjects(updatedGroup, false, false, false);
-        setTimeout(function() {
-          self.callback({ name: self.CALLBACK.deleteAnnotationCallBack, type: "data", action: "delete", data: { objects: objectsToDelete, isCanvasEmpty: isCanvasEmpty(), deletedAll: false } });
-          self.callback({ name: self.CALLBACK.completeLoadScreenCallBack, type: "notify", data: {} });
-        }, 1000);
+        self.data.saveObjects(updatedGroup, false, false, false, false, true);
       } else {
-        self.callback({ name: self.CALLBACK.deleteAnnotationCallBack, type: "data", action: "delete", data: { objects: objectsToDelete, isCanvasEmpty: isCanvasEmpty(), deletedAll: true } });
+        self.callback({ name: self.CALLBACK.deleteAnnotationCallBack, type: "data", action: "delete", data: { objects: objectsToDelete, isCanvasEmpty: self.utils.isCanvasEmpty(), deletedAll: true } });
         self.callback({ name: self.CALLBACK.completeLoadScreenCallBack, type: "notify", data: {} });
       }
 
       return true;
-
-      function destroyObject(object) {
-        if (object.decorations) object.removeDecorations();
-        self.canvas.remove(object);
-      }
-
-      function clearCanvasTextObjects() {
-        self.canvas.remove(self.circleLengthText);
-        self.canvas.remove(self.circleAreaText);
-        self.canvas.remove(self.rectangleLengthText);
-        self.canvas.remove(self.rectangleAreaText);
-      }
-
-      function isCanvasEmpty() {
-        if (self.canvas.getObjects().length > 0) return false;
-        else return true;
-      }
     }
   };
 
@@ -32565,609 +32462,681 @@ var MEPCanvas = (function (self) {
     return self;
 }(MEPCanvas || {}));
 
-var MEPCanvas = (function (self) { 
-    // common utility functions
-    self.utils = {      
-
-        /**
-        * Lock object movement
-        * @param {objects} the objects to lock.
-        */
-        lockObjectsMovement: function (objects) {
-            self.utils.toggleObjectsMovement(objects, true);
-        },
-
-        /**
-        * Unlock object movement
-        * @param {objects} the objects to lock.
-        */
-        unlockObjectsMovement: function (objects) {
-            self.utils.toggleObjectsMovement(objects, false);
-        },
-
-        /**
-        * Toggle object movement
-        * @param {objects} the objects to lock.
-        * @param {lock} the lock state bool.
-        */
-        toggleObjectsMovement: function (objects, lock) {
-            for (var obj in objects) {
-                if (objects.hasOwnProperty(obj)) {
-                    objects[obj].lockMovementX = lock;
-                    objects[obj].lockMovementY = lock;
-                }
-            }
-        },
-
-        /**
-        * Helper function to set a group of objects selection behavior
-        * @param {objects} the objects to define selection behavior of.
-        */
-        setObjectsSelectionBehavior: function (objects) {
-            for (var obj in objects) {
-                if (objects.hasOwnProperty(obj)) {
-                    self.utils.setObjectSelectionBehavior(objects[obj]);
-                }
-            }
-        },
-
-        /**
-        * Sets the behavior of an object when it's selected, controls selection border style, selectable state and how much of the object can be modified.
-        * @param {objects} the object to configure.
-        */
-        setObjectSelectionBehavior: function (object) {
-            object.perPixelTargetFind = true;
-            object.hasControls = object.hasBorders = true;
-
-            if (object.locked)
-                object.selectable = false;
-            else
-                object.selectable = true;
-
-            if (object.specialType === 'crossPoint' || object.specialType)
-                object.selectable = false;
-
-            var selectStyle = self.SELECT_STYLE.unlinked;
-
-            if (object.takeoffId) {
-                selectStyle = self.SELECT_STYLE.linked;
-            }
-            if (object.apprentice) {
-                selectStyle = self.SELECT_STYLE.apprentice;
-            }
-
-            object.set({
-                borderColor: selectStyle.border,
-                cornerColor: selectStyle.corner,
-                cornerSize: selectStyle.cornerSize,
-                borderScaleFactor: selectStyle.borderScaleFactor,
-                transparentCorners: false,
-                padding: selectStyle.padding,
-                borderDashArray: selectStyle.borderDashArray
-            });
-
-            switch (object.type) {
-                case 'circle':
-                case 'amorphousVertex':
-                case 'rect':
-                    if (object.groupType !== 'connectedLine' && object.groupType !== 'dimensionLine' && object.groupType !== 'pointGroup' && object.groupType !== 'searchResults') {
-                        object.hasControls = object.hasBorders = true;
-                        object.lockScalingX = false;
-                        object.lockScalingY = false;
-                    } else {
-                        object.hasControls = false;
-                        object.lockRotation = true;
-                        object.lockScalingX = true;
-                        object.lockScalingY = true;
-                        object.hasRotatingPoint = false;
-                    }
-                    break;
-                case 'group':
-                    object.hasControls = object.hasBorders = true;
-                    object.perPixelTargetFind = false;
-                    object.lockScalingX = false;
-                    object.lockScalingY = false;
-                    break;
-                case 'triangle':
-                case 'polyVertex':
-                    object.hasControls = false;
-                    object.lockRotation = true;
-                    object.lockScalingX = true;
-                    object.lockScalingY = true;
-                    object.hasRotatingPoint = false;
-                    break;
-                case 'line':
-                    object.lockRotation = true;
-                    object.lockScalingX = true;
-                    object.lockScalingY = true;
-                    object.hasRotatingPoint = false;
-                    object.lockMovementY = object.lockMovementX = true;
-                    object.hasControls = object.hasBorders = false;
-                    object.perPixelTargetFind = true; //this could be problematic
-                    break;
-                case 'rectangleWorkspace':
-                case 'stickyNote':
-                    object.hasControls = object.hasBorders = true;
-                    break;
-                case 'polygon':
-                    object.hasControls = object.hasBorders = true;
-                    object.hasRotatingPoint = true;
-                    object.lockScalingX = true;
-                    object.lockScalingY = true;
-                    object.lockRotation = false;
-                    break;
-                default:
-                    object.hasControls = object.hasBorders = false;
-                    break;
-            }
-            if (object.reviewCircle) {
-                object.lockMovementY = object.lockMovementX = true;
-                object.selectable = false;
-            }
-
-            if (object.type === 'polygon') {
-                object.objectCaching = false;
-            }
-
-            if (object.type === 'circle' && object.groupType === 'arrow') {
-                object.lockRotation = true;
-                object.lockScalingX = true;
-                object.lockScalingY = true;
-                object.hasRotatingPoint = false;
-                object.hasControls = false;
-            }
-        },
-
-        /**
-        * Selects a group of objects by id, setting them active, displaying shadows and decorations
-        * @param {groupId} id.
-        */
-        selectObjectsByGroup: function (groupId) {
-            if (groupId) {
-                var group = self.selectors.getObjectGroup(groupId.toLowerCase());
-                self.activeSelectionGroupId = groupId;
-
-                for (var item in group) {
-                    if (group.hasOwnProperty(item)) {
-                        group[item].set('active', true);
-
-                        var showDecorations = false;
-                        var containsAdder = group[item].type === 'circle' && group[item].adder && group[item].adder !== 0;
-                        var containsElevation = group[item].type === 'circle' && group[item].elevation && group[item].elevation !== 0 && group[item].decorations && group[item].decorations.length > 0;
-
-                        if (group[item].type === 'line' || containsAdder) {
-                            if (!group[item].decorations) {
-                                var lengthText = self.decorations.drawLengthText(group[item].length + self.DRAWINGSCALE.drawingUoM.abbreviation, { groupType: group[item].groupType });
-                                var persist = (group[item].groupType === 'dimensionLine' || containsAdder);
-
-                                self.decorations.attach(group[item], lengthText, persist);
-                            }
-                            showDecorations = true;
-                        }
-                        else if (containsElevation) {
-                            showDecorations = true;
-                        }
-
-                        if (showDecorations) {
-                            group[item].updateDecorations();
-                            group[item].visibleDecorations = true;
-                            group[item].showDecorations(true);
-                        }
-
-                        group[item].setShadow(self.utils.drawShadow(self.SELECT_SHADOW));
-                    }
-                }
-                return group;
-            }
-
-        },
-
-        /**
-        * Clears selected objects by groupId
-        * @param {groupId} id.
-        */
-        deselectObjectsByGroup: function (groupId) {
-            if (groupId) {
-                var group = self.selectors.getObjectGroup(groupId.toLowerCase());
-                self.activeSelectionGroupId = null;
-                for (var item in group) {
-                    if (group.hasOwnProperty(item)) {
-
-                        if (group[item].decorations) {
-                            group[item].showDecorations(false);
-                        }
-                        if ((group[item].counted && group[item].takeoffId) || !self.utils.isObjectTakeoffType(group[item]))
-                            group[item].setShadow(null);
-                        else if (self.renderShadows)
-                            group[item].setShadow(self.utils.drawShadow(self.UNLINKED_SHADOW));
-                        else
-                            group[item].setShadow(null);
-
-
-                    }
-                }
-                return group;
-            }
-
-        },
-
-
-        selectObjectsByTakeoff: function (takeoffId) {
-            var group = self.selectors.getObjectsByTakeoffId(takeoffId);
-
-            for (var item in group) {
-                if (group.hasOwnProperty(item)) {
-                    self.utils.selectObjectsByGroup(group[0].groupId);
-                }
-            }
-            return group;
-        },
-
-        getDetailScale: function (object) {
-
-            var detailScale = {
-                detailScaleMultiplier: null,
-                workspaceId: ''
-            };
-            var workspaces = self.canvas.getObjects('rectangleWorkspace');
-
-
-            for (var space in workspaces) {
-                if (workspaces.hasOwnProperty(space)) {
-                    if (workspaces[space].intersectsWithObject(object) || object.isContainedWithinObject(workspaces[space])) {
-                        if (workspaces[space].detailScale) {
-                            if (workspaces[space].detailScale.screenUoM) {
-                                detailScale.detailScaleMultiplier = self.calculate.scaleMultiplier(workspaces[space].detailScale);
-                                detailScale.workspaceId = workspaces[space].id;
-                            }
-                        }
-                    }
-                }
-            }
-
-
-            return detailScale;
-        },
-
-        getObjectsWorkspace: function (object) {
-            // add different types when we support them
-            // TODO add support for hover cursor
-            var newWorkspaceId = '';
-            var detailScaleMultiplier = {};
-            var workspaces = self.canvas.getObjects('rectangleWorkspace');
-            for (var space in workspaces) {
-                if (workspaces.hasOwnProperty(space)) {
-                    if (workspaces[space].intersectsWithObject(object) || object.isContainedWithinObject(workspaces[space])) {
-                        newWorkspaceId = workspaces[space].id;
-                        if (workspaces[space].detailScale !== undefined) {
-                            if (workspaces[space].detailScale.screenUoM) {
-                                detailScaleMultiplier = self.calculate.scaleMultiplier(workspaces[space].detailScale);
-                            }
-                        }
-                    }
-                }
-            }
-
-
-            if (object.workspaceId !== newWorkspaceId) {
-                object.workspaceId = newWorkspaceId;
-                object.detailScaleMultiplier = detailScaleMultiplier;
-            }
-
-
-            if (!object.workspaceId) {
-                object.workspaceId = '';
-                object.detailScaleMultiplier = null;
-            }
-
-        },
-
-        resetActiveTool: function () {
-
-            self.tool = {
-                name: '',
-                selectMode: false,
-                groupMode: true
-            };
-            self.canvas.defaultCursor = 'default';
-            self.runInProgress = false;
-            
-            if (self.canvas.isDrawingMode === true) {
-                self.canvas.isDrawingMode = false;
-
-            }
-            self.enableAll();
-            self.callback({ name: self.CALLBACK.toolChangedCallBack, type: "notify", data: { tool: self.tool, activeToolId: null } });
-
-            self.setHoverCursor();
-        },
-
-        generateGuid: function () {
-            var d = new Date().getTime();
-            var uuid = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
-                var r = (d + Math.random() * 16) % 16 | 0;
-                d = Math.floor(d / 16);
-                return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
-            });
-            return uuid;
-        },
-
-        drawShadow: function (options) {
-            return {
-                color: options.color || 'rgba(0,0,0,0.8)',
-                blur: options.blur,
-                offsetX: options.offsetX,
-                offsetY: options.offsetY,
-                affectStroke: options.affectStroke
-            };
-        },
-
-        convertHexToRGBA: function (hex, opacity) {
-            if (hex.length > 7)
-                return hex;
-
-            hex = hex.replace('#', '');
-            var r = parseInt(hex.substring(0, 2), 16);
-            var g = parseInt(hex.substring(2, 4), 16);
-            var b = parseInt(hex.substring(4, 6), 16);
-
-            var result = 'rgba(' + r + ',' + g + ',' + b + ',' + opacity / 100 + ')';
-            return result;
-        },
-
-        shadeColor: function (color, percent) {
-            var f = parseInt(color.slice(1), 16), t = percent < 0 ? 0 : 255, p = percent < 0 ? percent * -1 : percent, R = f >> 16, G = f >> 8 & 0x00FF, B = f & 0x0000FF;
-            return "#" + (0x1000000 + (Math.round((t - R) * p) + R) * 0x10000 + (Math.round((t - G) * p) + G) * 0x100 + (Math.round((t - B) * p) + B)).toString(16).slice(1);
-        },
-
-        setObjectSpecialStyle: function (object) {
-
-            //TODO rethink this for supporting apps with different style reqs
-            //inject style rules with canvas config?
-            //Rules
-            //Objects can be takeoff or not takeoff
-            //takeoff = full color no shadow
-            //no changing dashed line appearence
-            //non takeoff = semi transparent with shadow
-            //disconnected behavior is the same for both using the counted property.
-            //disconnected style is 1% visibility on the line and 5% on the circle
-            //shadows are still displayed via self.renderShadow
-
-            if (object.type === 'text')
-                return;
-
-            var objectStyles = readObjectStyles(object);
-
-            if (self.renderShadows && objectStyles.isTakeoff && objectStyles.counted && !objectStyles.linked)
-                object.setShadow(self.utils.drawShadow(self.UNLINKED_SHADOW));
-            else
-                object.setShadow(null);
-
-            //takeoff
-            if (objectStyles.isTakeoff && !objectStyles.counted) { //disconnected (uncounted) takeoff object
-                objectStyles.stroke = self.utils.convertHexToRGBA(objectStyles.stroke, 1);
-                objectStyles.fill = self.utils.convertHexToRGBA(objectStyles.fill, 10);
-            }
-            else if (objectStyles.isTakeoff && !objectStyles.linked) { //unlinked takeoff object
-                objectStyles.stroke = self.utils.convertHexToRGBA(objectStyles.stroke, 40);
-                objectStyles.fill = self.utils.convertHexToRGBA(objectStyles.fill, 40);
-            }
-
-            // non take off objects
-            if (!objectStyles.isTakeoff && (((object.groupType !== 'arrow') && (object.type === 'circle')) || object.type === 'rectangleWorkspace' || object.type === 'rect' || object.type === 'polygon' || object.groupType === 'searchBox')) {
-                objectStyles.fill = self.utils.convertHexToRGBA(objectStyles.fill, 10);
-            }
-
-            object.set({
-                stroke: object.type === 'amorphousVertex' ? objectStyles.vertexStroke : objectStyles.stroke,
-                fill: objectStyles.fill,
-                strokeDashArray: objectStyles.strokeDashArray
-            });
-
-            function readObjectStyles(object) {
-                var objectStyles = {
-                    stroke: '#000000',
-                    vertexStroke: '#000000',
-                    fill: '#000000',
-                    strokeDashArray: null,
-                    isTakeoff: false,
-                    linked: false,
-                    counted: false
-                };
-
-                // fall back support for old objects
-                // if old object does not have base properties just use the existing one
-                objectStyles.stroke = object.stroke ? object.stroke : objectStyles.stroke;
-                objectStyles.vertexStroke = object.stroke ? object.stroke : objectStyles.stroke;
-                objectStyles.fill = object.fill ? object.fill : objectStyles.fill;
-                objectStyles.strokeDashArray = object.strokeDashArray ? object.strokeDashArray : objectStyles.strokeDashArray;
-
-                if (object.groupType === 'highlighter') {
-                    objectStyles.fill = null;
-                }
-
-                if (object.baseStroke) {
-                    objectStyles.stroke = object.baseStroke;
-                }
-                if (object.baseFill) {
-                    objectStyles.fill = object.baseFill;
-                }
-                if (object.baseStrokeDashArray) {
-                    objectStyles.strokeDashArray = object.baseStrokeDashArray;
-                }
-
-                if (object.baseVertexStroke) {
-                    objectStyles.vertexStroke = object.baseVertexStroke;
-                }
-
-                if (object.type === 'circle') {
-                    objectStyles.stroke = object.baseVertexStroke; // circles can be different colors
-                }
-
-                if (object.type === 'path-group') {
-
-                }
-
-                if (object.type === 'circle' && (object.groupType === 'connectedLine' || object.radius < 15)) {
-                    objectStyles.strokeDashArray = null;
-                }
-
-                if (object.takeoffId)
-                    objectStyles.linked = true;
-
-                objectStyles.counted = object.counted;
-
-                objectStyles.isTakeoff = self.utils.isObjectTakeoffType(object);
-
-                return objectStyles;
-            }
-        },
-
-        isObjectTakeoffType: function (object) {
-            switch (object.groupType) {
-                case 'connectedLine':
-                case 'pointGroup':
-                case 'searchResults':
-                    return true;
-                case 'arrow':
-                case 'rectangle':
-                case 'circle':
-                case 'connectedPolygon':
-                    return false;
-                default:
-                    return false;
-
-            }
-        },
-
-        getObjectGroupCounts: function (group) {
-
-            var count = 0;
-            var countedCount = 0;
-            var length = 0;
-            var countedLength = 0;
-            var segments = 0;
-            var countedSegments = 0;
-            var hasAdders = false;
-            var selAdderValue = 0;
-            var adderCounts = {};
-            group = _.sortBy(group, 'ordinal'); //always count groups in an ordinal order
-            for (var obj in group) {
-                if (group.hasOwnProperty(obj)) {
-
-                    let thisObject = group[obj];
-                    let hasLength = thisObject.length && thisObject.length > 0;
-                    let addCountedLength = hasLength && thisObject.groupType !== 'pointGroup';
-
-                    if (thisObject.groupType === 'connectedLine' && !thisObject.type.endsWith('line')) {
-                        addCountedLength = false;
-                    }
-
-                    if (addCountedLength) {
-                        length += thisObject.length;
-                        countedLength += thisObject.length;
-                    }
-
-                    if (!thisObject.elevation) {
-                        thisObject.elevation = 0;
-                    }
-
-
-                    //only start counting elevation at the second circle
-                    if (obj >= 2) {
-                        if (thisObject.type === 'circle' &&
-                            thisObject.groupType === 'connectedLine' &&
-                            thisObject.elevation !== undefined && thisObject.elevation !== null) {
-                            var delta = 0;
-                            if (group.length > 2 && obj >= 2) {
-                                delta = Math.abs(thisObject.elevation - group[obj - 2].elevation);
-                            } else {
-                                //  delta = Math.abs(thisObject.elevation); first point elevation doesn't get added
-                            }
-                            length += delta;
-                            if (thisObject.counted) {
-                                countedLength += delta;
-                                //if point is at an elevation change it counts as 2
-                                if (delta > 0)
-                                    countedCount++; //elevation change points count as 2
-                            }
-                        }
-                    }
-
-
-                    if (thisObject.type === 'circle' &&
-                        thisObject.groupType === 'connectedLine' &&
-                        thisObject.adder &&
-                        thisObject.adder > 0) {
-                        hasAdders = true;
-                        if (adderCounts[thisObject.adder])
-                            adderCounts[thisObject.adder] += thisObject.adder;
-                        else
-                            adderCounts[thisObject.adder] = thisObject.adder;
-
-                        selAdderValue = thisObject.adder;
-                        length += thisObject.adder;
-                        countedLength += thisObject.adder;
-                    }
-
-                    if (thisObject.type === 'circle') {
-                        count++;
-                        if (thisObject.counted) {
-                            countedCount++;
-                        }
-                    }
-                    if (thisObject.type === 'line') {
-                        segments++;
-                        if (thisObject.counted) {
-                            countedSegments++;
-                        }
-                    }
-                }
-            }
-
-            var groupCount = {
-                totalCount: count,
-                countedCount: countedCount,
-                totalSegments: segments,
-                countedSegments: countedSegments,
-                totalLength: length,
-                countedLength: countedLength,
-                adderCounts: adderCounts
-            };
-            return groupCount;
-        },
-
-        getCMUoM: function (value) {
-            if (value.name === 'Centimeters') {
-                return true;
-            }
-            else { return false; }
-        },
-
-        getInUoM: function (value) {
-            if (value.name === 'Inches') {
-                return true;
-            }
-            else { return false; }
-        },
-
-        getFtUoM: function (value) {
-            if (value.name === 'Feet') {
-                return true;
-            }
-            else { return false; }
-        },
-
-        getMUoM: function (value) {
-            if (value.name === 'Meters') {
-                return true;
-            }
-            else { return false; }
+var MEPCanvas = (function(self) {
+  // common utility functions
+  self.utils = {
+    /**
+     * Lock object movement
+     * @param {objects} the objects to lock.
+     */
+    lockObjectsMovement: function(objects) {
+      self.utils.toggleObjectsMovement(objects, true);
+    },
+
+    /**
+     * Unlock object movement
+     * @param {objects} the objects to lock.
+     */
+    unlockObjectsMovement: function(objects) {
+      self.utils.toggleObjectsMovement(objects, false);
+    },
+
+    /**
+     * Toggle object movement
+     * @param {objects} the objects to lock.
+     * @param {lock} the lock state bool.
+     */
+    toggleObjectsMovement: function(objects, lock) {
+      for (var obj in objects) {
+        if (objects.hasOwnProperty(obj)) {
+          objects[obj].lockMovementX = lock;
+          objects[obj].lockMovementY = lock;
         }
-    };
+      }
+    },
 
-    return self;
-}(MEPCanvas || {}));
+    /**
+     * Helper function to set a group of objects selection behavior
+     * @param {objects} the objects to define selection behavior of.
+     */
+    setObjectsSelectionBehavior: function(objects) {
+      for (var obj in objects) {
+        if (objects.hasOwnProperty(obj)) {
+          self.utils.setObjectSelectionBehavior(objects[obj]);
+        }
+      }
+    },
+
+    /**
+     * Sets the behavior of an object when it's selected, controls selection border style, selectable state and how much of the object can be modified.
+     * @param {objects} the object to configure.
+     */
+    setObjectSelectionBehavior: function(object) {
+      object.perPixelTargetFind = true;
+      object.hasControls = object.hasBorders = true;
+
+      if (object.locked) object.selectable = false;
+      else object.selectable = true;
+
+      if (object.specialType === "crossPoint" || object.specialType) object.selectable = false;
+
+      var selectStyle = self.SELECT_STYLE.unlinked;
+
+      if (object.takeoffId) {
+        selectStyle = self.SELECT_STYLE.linked;
+      }
+      if (object.apprentice) {
+        selectStyle = self.SELECT_STYLE.apprentice;
+      }
+
+      object.set({
+        borderColor: selectStyle.border,
+        cornerColor: selectStyle.corner,
+        cornerSize: selectStyle.cornerSize,
+        borderScaleFactor: selectStyle.borderScaleFactor,
+        transparentCorners: false,
+        padding: selectStyle.padding,
+        borderDashArray: selectStyle.borderDashArray
+      });
+
+      switch (object.type) {
+        case "circle":
+        case "amorphousVertex":
+        case "rect":
+          if (object.groupType !== "connectedLine" && object.groupType !== "dimensionLine" && object.groupType !== "pointGroup" && object.groupType !== "searchResults") {
+            object.hasControls = object.hasBorders = true;
+            object.lockScalingX = false;
+            object.lockScalingY = false;
+          } else {
+            object.hasControls = false;
+            object.lockRotation = true;
+            object.lockScalingX = true;
+            object.lockScalingY = true;
+            object.hasRotatingPoint = false;
+          }
+          break;
+        case "group":
+          object.hasControls = object.hasBorders = true;
+          object.perPixelTargetFind = false;
+          object.lockScalingX = false;
+          object.lockScalingY = false;
+          break;
+        case "triangle":
+        case "polyVertex":
+          object.hasControls = false;
+          object.lockRotation = true;
+          object.lockScalingX = true;
+          object.lockScalingY = true;
+          object.hasRotatingPoint = false;
+          break;
+        case "line":
+          object.lockRotation = true;
+          object.lockScalingX = true;
+          object.lockScalingY = true;
+          object.hasRotatingPoint = false;
+          object.lockMovementY = object.lockMovementX = true;
+          object.hasControls = object.hasBorders = false;
+          object.perPixelTargetFind = true; //this could be problematic
+          break;
+        case "rectangleWorkspace":
+        case "stickyNote":
+          object.hasControls = object.hasBorders = true;
+          break;
+        case "polygon":
+          object.hasControls = object.hasBorders = true;
+          object.hasRotatingPoint = true;
+          object.lockScalingX = true;
+          object.lockScalingY = true;
+          object.lockRotation = false;
+          break;
+        default:
+          object.hasControls = object.hasBorders = false;
+          break;
+      }
+      if (object.reviewCircle) {
+        object.lockMovementY = object.lockMovementX = true;
+        object.selectable = false;
+      }
+
+      if (object.type === "polygon") {
+        object.objectCaching = false;
+      }
+
+      if (object.type === "circle" && object.groupType === "arrow") {
+        object.lockRotation = true;
+        object.lockScalingX = true;
+        object.lockScalingY = true;
+        object.hasRotatingPoint = false;
+        object.hasControls = false;
+      }
+    },
+
+    /**
+     * Selects a group of objects by id, setting them active, displaying shadows and decorations
+     * @param {groupId} id.
+     */
+    selectObjectsByGroup: function(groupId) {
+      if (groupId) {
+        var group = self.selectors.getObjectGroup(groupId.toLowerCase());
+        self.activeSelectionGroupId = groupId;
+
+        for (var item in group) {
+          if (group.hasOwnProperty(item)) {
+            group[item].set("active", true);
+
+            var showDecorations = false;
+            var containsAdder = group[item].type === "circle" && group[item].adder && group[item].adder !== 0;
+            var containsElevation = group[item].type === "circle" && group[item].elevation && group[item].elevation !== 0 && group[item].decorations && group[item].decorations.length > 0;
+
+            if (group[item].type === "line" || containsAdder) {
+              if (!group[item].decorations) {
+                var lengthText = self.decorations.drawLengthText(group[item].length + self.DRAWINGSCALE.drawingUoM.abbreviation, { groupType: group[item].groupType });
+                var persist = group[item].groupType === "dimensionLine" || containsAdder;
+
+                self.decorations.attach(group[item], lengthText, persist);
+              }
+              showDecorations = true;
+            } else if (containsElevation) {
+              showDecorations = true;
+            }
+
+            if (showDecorations) {
+              group[item].updateDecorations();
+              group[item].visibleDecorations = true;
+              group[item].showDecorations(true);
+            }
+
+            group[item].setShadow(self.utils.drawShadow(self.SELECT_SHADOW));
+          }
+        }
+        return group;
+      }
+    },
+
+    /**
+     * Clears selected objects by groupId
+     * @param {groupId} id.
+     */
+    deselectObjectsByGroup: function(groupId) {
+      if (groupId) {
+        var group = self.selectors.getObjectGroup(groupId.toLowerCase());
+        self.activeSelectionGroupId = null;
+        for (var item in group) {
+          if (group.hasOwnProperty(item)) {
+            if (group[item].decorations) {
+              group[item].showDecorations(false);
+            }
+            if ((group[item].counted && group[item].takeoffId) || !self.utils.isObjectTakeoffType(group[item])) group[item].setShadow(null);
+            else if (self.renderShadows) group[item].setShadow(self.utils.drawShadow(self.UNLINKED_SHADOW));
+            else group[item].setShadow(null);
+          }
+        }
+        return group;
+      }
+    },
+
+    selectObjectsByTakeoff: function(takeoffId) {
+      var group = self.selectors.getObjectsByTakeoffId(takeoffId);
+
+      for (var item in group) {
+        if (group.hasOwnProperty(item)) {
+          self.utils.selectObjectsByGroup(group[0].groupId);
+        }
+      }
+      return group;
+    },
+
+    getDetailScale: function(object) {
+      var detailScale = {
+        detailScaleMultiplier: null,
+        workspaceId: ""
+      };
+      var workspaces = self.canvas.getObjects("rectangleWorkspace");
+
+      for (var space in workspaces) {
+        if (workspaces.hasOwnProperty(space)) {
+          if (workspaces[space].intersectsWithObject(object) || object.isContainedWithinObject(workspaces[space])) {
+            if (workspaces[space].detailScale) {
+              if (workspaces[space].detailScale.screenUoM) {
+                detailScale.detailScaleMultiplier = self.calculate.scaleMultiplier(workspaces[space].detailScale);
+                detailScale.workspaceId = workspaces[space].id;
+              }
+            }
+          }
+        }
+      }
+
+      return detailScale;
+    },
+
+    getObjectsWorkspace: function(object) {
+      // add different types when we support them
+      // TODO add support for hover cursor
+      var newWorkspaceId = "";
+      var detailScaleMultiplier = {};
+      var workspaces = self.canvas.getObjects("rectangleWorkspace");
+      for (var space in workspaces) {
+        if (workspaces.hasOwnProperty(space)) {
+          if (workspaces[space].intersectsWithObject(object) || object.isContainedWithinObject(workspaces[space])) {
+            newWorkspaceId = workspaces[space].id;
+            if (workspaces[space].detailScale !== undefined) {
+              if (workspaces[space].detailScale.screenUoM) {
+                detailScaleMultiplier = self.calculate.scaleMultiplier(workspaces[space].detailScale);
+              }
+            }
+          }
+        }
+      }
+
+      if (object.workspaceId !== newWorkspaceId) {
+        object.workspaceId = newWorkspaceId;
+        object.detailScaleMultiplier = detailScaleMultiplier;
+      }
+
+      if (!object.workspaceId) {
+        object.workspaceId = "";
+        object.detailScaleMultiplier = null;
+      }
+    },
+
+    resetActiveTool: function() {
+      self.tool = {
+        name: "",
+        selectMode: false,
+        groupMode: true
+      };
+      self.canvas.defaultCursor = "default";
+      self.runInProgress = false;
+
+      if (self.canvas.isDrawingMode === true) {
+        self.canvas.isDrawingMode = false;
+      }
+      self.enableAll();
+      self.callback({ name: self.CALLBACK.toolChangedCallBack, type: "notify", data: { tool: self.tool, activeToolId: null } });
+
+      self.setHoverCursor();
+    },
+
+    generateGuid: function() {
+      var d = new Date().getTime();
+      var uuid = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function(c) {
+        var r = (d + Math.random() * 16) % 16 | 0;
+        d = Math.floor(d / 16);
+        return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
+      });
+      return uuid;
+    },
+
+    drawShadow: function(options) {
+      return {
+        color: options.color || "rgba(0,0,0,0.8)",
+        blur: options.blur,
+        offsetX: options.offsetX,
+        offsetY: options.offsetY,
+        affectStroke: options.affectStroke
+      };
+    },
+
+    convertHexToRGBA: function(hex, opacity) {
+      if (hex.length > 7) return hex;
+
+      hex = hex.replace("#", "");
+      var r = parseInt(hex.substring(0, 2), 16);
+      var g = parseInt(hex.substring(2, 4), 16);
+      var b = parseInt(hex.substring(4, 6), 16);
+
+      var result = "rgba(" + r + "," + g + "," + b + "," + opacity / 100 + ")";
+      return result;
+    },
+
+    shadeColor: function(color, percent) {
+      var f = parseInt(color.slice(1), 16),
+        t = percent < 0 ? 0 : 255,
+        p = percent < 0 ? percent * -1 : percent,
+        R = f >> 16,
+        G = (f >> 8) & 0x00ff,
+        B = f & 0x0000ff;
+      return "#" + (0x1000000 + (Math.round((t - R) * p) + R) * 0x10000 + (Math.round((t - G) * p) + G) * 0x100 + (Math.round((t - B) * p) + B)).toString(16).slice(1);
+    },
+
+    setObjectSpecialStyle: function(object) {
+      //TODO rethink this for supporting apps with different style reqs
+      //inject style rules with canvas config?
+      //Rules
+      //Objects can be takeoff or not takeoff
+      //takeoff = full color no shadow
+      //no changing dashed line appearence
+      //non takeoff = semi transparent with shadow
+      //disconnected behavior is the same for both using the counted property.
+      //disconnected style is 1% visibility on the line and 5% on the circle
+      //shadows are still displayed via self.renderShadow
+
+      if (object.type === "text") return;
+
+      var objectStyles = readObjectStyles(object);
+
+      if (self.renderShadows && objectStyles.isTakeoff && objectStyles.counted && !objectStyles.linked) object.setShadow(self.utils.drawShadow(self.UNLINKED_SHADOW));
+      else object.setShadow(null);
+
+      //takeoff
+      if (objectStyles.isTakeoff && !objectStyles.counted) {
+        //disconnected (uncounted) takeoff object
+        objectStyles.stroke = self.utils.convertHexToRGBA(objectStyles.stroke, 1);
+        objectStyles.fill = self.utils.convertHexToRGBA(objectStyles.fill, 10);
+      } else if (objectStyles.isTakeoff && !objectStyles.linked) {
+        //unlinked takeoff object
+        objectStyles.stroke = self.utils.convertHexToRGBA(objectStyles.stroke, 40);
+        objectStyles.fill = self.utils.convertHexToRGBA(objectStyles.fill, 40);
+      }
+
+      // non take off objects
+      if (!objectStyles.isTakeoff && ((object.groupType !== "arrow" && object.type === "circle") || object.type === "rectangleWorkspace" || object.type === "rect" || object.type === "polygon" || object.groupType === "searchBox")) {
+        objectStyles.fill = self.utils.convertHexToRGBA(objectStyles.fill, 10);
+      }
+
+      object.set({
+        stroke: object.type === "amorphousVertex" ? objectStyles.vertexStroke : objectStyles.stroke,
+        fill: objectStyles.fill,
+        strokeDashArray: objectStyles.strokeDashArray
+      });
+
+      function readObjectStyles(object) {
+        var objectStyles = {
+          stroke: "#000000",
+          vertexStroke: "#000000",
+          fill: "#000000",
+          strokeDashArray: null,
+          isTakeoff: false,
+          linked: false,
+          counted: false
+        };
+
+        // fall back support for old objects
+        // if old object does not have base properties just use the existing one
+        objectStyles.stroke = object.stroke ? object.stroke : objectStyles.stroke;
+        objectStyles.vertexStroke = object.stroke ? object.stroke : objectStyles.stroke;
+        objectStyles.fill = object.fill ? object.fill : objectStyles.fill;
+        objectStyles.strokeDashArray = object.strokeDashArray ? object.strokeDashArray : objectStyles.strokeDashArray;
+
+        if (object.groupType === "highlighter") {
+          objectStyles.fill = null;
+        }
+
+        if (object.baseStroke) {
+          objectStyles.stroke = object.baseStroke;
+        }
+        if (object.baseFill) {
+          objectStyles.fill = object.baseFill;
+        }
+        if (object.baseStrokeDashArray) {
+          objectStyles.strokeDashArray = object.baseStrokeDashArray;
+        }
+
+        if (object.baseVertexStroke) {
+          objectStyles.vertexStroke = object.baseVertexStroke;
+        }
+
+        if (object.type === "circle") {
+          objectStyles.stroke = object.baseVertexStroke; // circles can be different colors
+        }
+
+        if (object.type === "path-group") {
+        }
+
+        if (object.type === "circle" && (object.groupType === "connectedLine" || object.radius < 15)) {
+          objectStyles.strokeDashArray = null;
+        }
+
+        if (object.takeoffId) objectStyles.linked = true;
+
+        objectStyles.counted = object.counted;
+
+        objectStyles.isTakeoff = self.utils.isObjectTakeoffType(object);
+
+        return objectStyles;
+      }
+    },
+
+    isObjectTakeoffType: function(object) {
+      switch (object.groupType) {
+        case "connectedLine":
+        case "pointGroup":
+        case "searchResults":
+          return true;
+        case "arrow":
+        case "rectangle":
+        case "circle":
+        case "connectedPolygon":
+          return false;
+        default:
+          return false;
+      }
+    },
+
+    getObjectGroupCounts: function(group) {
+      var count = 0;
+      var countedCount = 0;
+      var length = 0;
+      var countedLength = 0;
+      var segments = 0;
+      var countedSegments = 0;
+      var hasAdders = false;
+      var selAdderValue = 0;
+      var adderCounts = {};
+      group = _.sortBy(group, "ordinal"); //always count groups in an ordinal order
+      for (var obj in group) {
+        if (group.hasOwnProperty(obj)) {
+          let thisObject = group[obj];
+          let hasLength = thisObject.length && thisObject.length > 0;
+          let addCountedLength = hasLength && thisObject.groupType !== "pointGroup";
+
+          if (thisObject.groupType === "connectedLine" && !thisObject.type.endsWith("line")) {
+            addCountedLength = false;
+          }
+
+          if (addCountedLength) {
+            length += thisObject.length;
+            countedLength += thisObject.length;
+          }
+
+          if (!thisObject.elevation) {
+            thisObject.elevation = 0;
+          }
+
+          //only start counting elevation at the second circle
+          if (obj >= 2) {
+            if (thisObject.type === "circle" && thisObject.groupType === "connectedLine" && thisObject.elevation !== undefined && thisObject.elevation !== null) {
+              var delta = 0;
+              if (group.length > 2 && obj >= 2) {
+                delta = Math.abs(thisObject.elevation - group[obj - 2].elevation);
+              } else {
+                //  delta = Math.abs(thisObject.elevation); first point elevation doesn't get added
+              }
+              length += delta;
+              if (thisObject.counted) {
+                countedLength += delta;
+                //if point is at an elevation change it counts as 2
+                if (delta > 0) countedCount++; //elevation change points count as 2
+              }
+            }
+          }
+
+          if (thisObject.type === "circle" && thisObject.groupType === "connectedLine" && thisObject.adder && thisObject.adder > 0) {
+            hasAdders = true;
+            if (adderCounts[thisObject.adder]) adderCounts[thisObject.adder] += thisObject.adder;
+            else adderCounts[thisObject.adder] = thisObject.adder;
+
+            selAdderValue = thisObject.adder;
+            length += thisObject.adder;
+            countedLength += thisObject.adder;
+          }
+
+          if (thisObject.type === "circle") {
+            count++;
+            if (thisObject.counted) {
+              countedCount++;
+            }
+          }
+          if (thisObject.type === "line") {
+            segments++;
+            if (thisObject.counted) {
+              countedSegments++;
+            }
+          }
+        }
+      }
+
+      var groupCount = {
+        totalCount: count,
+        countedCount: countedCount,
+        totalSegments: segments,
+        countedSegments: countedSegments,
+        totalLength: length,
+        countedLength: countedLength,
+        adderCounts: adderCounts
+      };
+      return groupCount;
+    },
+
+    getCMUoM: function(value) {
+      if (value.name === "Centimeters") {
+        return true;
+      } else {
+        return false;
+      }
+    },
+
+    getInUoM: function(value) {
+      if (value.name === "Inches") {
+        return true;
+      } else {
+        return false;
+      }
+    },
+
+    getFtUoM: function(value) {
+      if (value.name === "Feet") {
+        return true;
+      } else {
+        return false;
+      }
+    },
+
+    getMUoM: function(value) {
+      if (value.name === "Meters") {
+        return true;
+      } else {
+        return false;
+      }
+    },
+
+    isDisconnectedGroupValid: function(object) {
+      var disconnectedGroups = [];
+      var disconnectedGroup = { lines: 0, circles: [] };
+      var connectedObjects = self.selectors.getObjectGroup(object.groupId);
+
+      for (var i = 0; i < connectedObjects.length; i++) {
+        if (connectedObjects[i].type === "line" && connectedObjects[i].counted) {
+          disconnectedGroup.lines++;
+        } else if (connectedObjects[i].type === "line" && !connectedObjects[i].counted) {
+          disconnectedGroups.push(disconnectedGroup);
+          disconnectedGroup = { lines: 0, circles: [] };
+        } else if (connectedObjects[i].type === "circle") {
+          disconnectedGroup.circles.push(connectedObjects[i]);
+        }
+      }
+
+      disconnectedGroups.push(disconnectedGroup);
+
+      for (var j = 0; j < disconnectedGroups.length; j++) {
+        for (var k = 0; k < disconnectedGroups[j].circles.length; k++) {
+          if (disconnectedGroups[j].circles[k].id === object.id) {
+            if (disconnectedGroups[j].lines <= 1) {
+              return false;
+            }
+          }
+        }
+      }
+
+      return true;
+    },
+
+    canObjectBeDeleted: function(object) {
+      if (object.multiDrawingLink) {
+        self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "You cannot delete a linked point to a run on another drawing." } });
+        return false;
+      }
+
+      //if we're down to 2 points in a connected line, they can't delete any more points.
+      var connectedObjects = self.selectors.getObjectGroup(object.groupId);
+
+      if (!connectedObjects || connectedObjects[0] === undefined) {
+        self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "An error occured while deleting a point. Please try again shortly." } });
+        return false;
+      }
+
+      //last object in a group can't be deleted
+      if (object.takeoffId && connectedObjects.length <= 1 && (connectedObjects[0].groupType === "pointGroup" || connectedObjects[0].groupType === "searchResults")) {
+        self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "You cannot delete the last point on a count linked to estimating." } });
+        return false;
+      }
+
+      if (object.connectionIds && object.connectionIds.length >= 3) {
+        self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "Object has multiple connected objects, deleting is restricted, please use shift+del to remove the entire object." } });
+        return false;
+      }
+
+      if (connectedObjects.length <= 3 && connectedObjects[0].groupType === "connectedLine") {
+        self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "You cannot delete any more individual points, press Shift+DEL to delete the whole object." } });
+        return false;
+      }
+
+      return true;
+    },
+
+    destroyObject: function(object) {
+      if (object.decorations) object.removeDecorations();
+      self.canvas.remove(object);
+    },
+
+    clearCanvasTextObjects: function() {
+      self.canvas.remove(self.circleLengthText);
+      self.canvas.remove(self.circleAreaText);
+      self.canvas.remove(self.rectangleLengthText);
+      self.canvas.remove(self.rectangleAreaText);
+    },
+
+    isCanvasEmpty: function() {
+      if (self.canvas.getObjects().length > 0) return false;
+      else return true;
+    },
+
+    deleteLineConnections(lineId, connectedObjects) {
+      for (var obj in connectedObjects) {
+        if (connectedObjects.hasOwnProperty(obj)) {
+          if (connectedObjects[obj].type === "circle" && connectedObjects[obj].connectionIds) {
+            connectedObjects[obj].removeConnection(lineId);
+          }
+        }
+      }
+    },
+
+    connectLineByOrdinal(connection, ordinal, connectedObjects ) {
+      // move inc line from object to next vertex in connectedObjects
+
+      for (var obj in connectedObjects) {
+        if (connectedObjects.hasOwnProperty(obj)) {
+          if (connectedObjects[obj].type === "circle" && connectedObjects[obj].ordinal === ordinal) {
+            self.connections.connect(connectedObjects[obj], connection);
+            connectedObjects[obj].updateConnections();
+          }
+        }
+      }
+    }
+  };
+
+  return self;
+})(MEPCanvas || {});
 
 var MEPCanvas = (function(self) {
     //functions to handle mouse events
@@ -33615,42 +33584,7 @@ var MEPCanvas = (function(self) {
           p.updateConnections();
         }
 
-        //TODO move to updated connections handler
-        // below logic handles objects have 2 vertexs that have angles that relate to each other
-        // a triangle with a line on the opposite end should stay in sync when rotated so that the
-        // angle of the triangle bottom is parallel to the opposite vertex.
         var angle;
-        // if (p.type === "triangle" && p.line1 !== undefined) {
-        //   angle = self.calculate.lineAngle(p.line1.x1, p.line1.y1, p.line1.x2, p.line1.y2);
-        //   p.line1.set({
-        //     x2: p.left,
-        //     y2: p.top
-        //   });
-        //   p.line1.setCoords();
-        //   p.angle = angle + 90;
-        // }
-
-        // if (p.type === "amorphousVertex" && p.line1) {
-        //   angle = self.calculate.lineAngle(p.line1.x1, p.line1.y1, p.line1.x2, p.line1.y2);
-        //   p.line1.set({
-        //     x2: p.left,
-        //     y2: p.top
-        //   });
-        //   p.line1.setCoords();
-        //   p.angle = angle;
-        //   if (p.relatedVertex) p.relatedVertex.angle = angle;
-        // }
-
-        // if (p.type === "amorphousVertex" && p.line2) {
-        //   angle = self.calculate.lineAngle(p.line2.x1, p.line2.y1, p.line2.x2, p.line2.y2);
-        //   p.line2.set({
-        //     x1: p.left,
-        //     y1: p.top
-        //   });
-        //   p.line2.setCoords();
-        //   p.angle = angle;
-        //   if (p.relatedVertex) p.relatedVertex.angle = angle;
-        // }
 
         if (p.type === "circle" && p.arrow !== undefined && p.line2 !== undefined) {
           angle = self.calculate.lineAngle(p.line2.x1, p.line2.y1, p.line2.x2, p.line2.y2);
@@ -35287,7 +35221,8 @@ var MEPCanvas = (function(self) {
             }
           }
         }
-
+        //remove extra line from last circle
+        objectsToSave[objectsToSave.length - 1].removeConnection(line.id);
         self.canvas.remove(line);
 
         if (line.decorations) line.removeDecorations();

@@ -1,9 +1,10 @@
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { Component, OnInit, Input, EventEmitter, Output, OnDestroy } from '@angular/core';
+import { Component, OnInit, Input, EventEmitter, Output, OnDestroy, ViewChild } from '@angular/core';
 import { LaborPayloadModel, IndirectLaborCrewItemModel, CloseoutFacade, NewIndirectLaborCrewItemModel, UpdatablePropertyNamesLabor, LaborRateType, CloseoutService } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { map, takeWhile } from 'rxjs/operators';
+import { DxDataGridComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-indirectlabor',
@@ -33,6 +34,9 @@ export class IndirectlaborComponent implements OnInit, OnDestroy {
   public dataSource$: Observable<DataSource>;
   private readonly keyFieldName = 'id';
   alive = true;
+  added = false;
+  gridRowLength: number; 
+  @ViewChild(DxDataGridComponent) dataGrid: DxDataGridComponent;
   constructor(private closeoutFacade: CloseoutFacade) { }
 
   ngOnInit() {
@@ -48,8 +52,8 @@ export class IndirectlaborComponent implements OnInit, OnDestroy {
       }))
     );
 
-    this.closeoutFacade.labor$.pipe( takeWhile(() => this.alive ) ).subscribe(x=>{
-      this.updatedLaborPayload = x;
+    this.closeoutFacade.labor$.pipe( takeWhile(() => this.alive )).subscribe(x=>{
+      this.updatedLaborPayload =  {...x};
     });
   }
 
@@ -102,11 +106,12 @@ export class IndirectlaborComponent implements OnInit, OnDestroy {
     this.updatedLaborPayload.rateType =  LaborRateType.Blended;
     this.updatedLaborPayload.indirectLaborCrewItemList.push(this.newIndirectLaborCrewItemModel);
     this.saveLabor.emit(this.updatedLaborPayload);
+    this.added = true;
   }
  
 
   onCellPrepared(e) {
-    if (e.rowType === 'data' && (e.column.dataField === 'cost'  || e.column.dataField === 'hourlyCost'
+    if (e.rowType === 'data' && (e.column.dataField === 'hourlyCost'
     || e.column.dataField === 'total')) {
       e.cellElement.bgColor = '#f7f8fa';
     }
@@ -125,6 +130,23 @@ export class IndirectlaborComponent implements OnInit, OnDestroy {
   onKeyPress(e) {
     if (e.event.keyCode === 46) {
       e.event.preventDefault();
+    }
+  }
+
+  onContentReady(e) {
+    const gridRowLengthCurrent = this.gridRowLength - 1;
+    this.gridRowLength = this.dataGrid.instance.totalCount() - 1;
+    if (this.gridRowLength !== gridRowLengthCurrent) {//don't do this twice as onContentReady fires mulitple times
+
+      //console.log("gridRowLength "+this.gridRowLength)
+      if (this.added) {
+        this.added = false;
+        setTimeout(() => {
+          const cell = this.dataGrid.instance.getCellElement(this.gridRowLength, 'description');
+          this.dataGrid.instance.focus(cell);
+          this.dataGrid.instance.editCell(this.gridRowLength, 'description');
+        }, 700);
+      }
     }
   }
 

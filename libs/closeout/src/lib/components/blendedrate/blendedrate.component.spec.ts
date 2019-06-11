@@ -1,18 +1,18 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { BlendedrateComponent } from './blendedrate.component';
-import { ReactiveFormsModule } from '@angular/forms';
-import { DevExtremeModule } from 'devextreme-angular';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { MockComponent } from 'ng-mocks';
 import { SwitchRateComponent } from '../switch-rate/switch-rate.component';
 import { CloseoutFacade, LaborPayloadModel } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 
+
 describe('BlendedrateComponent', () => {
   let component: BlendedrateComponent;
   let fixture: ComponentFixture<BlendedrateComponent>;
   let closeoutFacadeStub: CloseoutFacade;
-
+ 
   const dummyPayload: LaborPayloadModel = {
 
     id: 'a',
@@ -29,12 +29,16 @@ describe('BlendedrateComponent', () => {
 
     totalHours: 0,
     laborCostTotal: 0,
+    directStarted: false,
+    indirectStarted: false,
+    breakdownStarted: false
+
   }
 
+ 
   closeoutFacadeStub = <any> {
     labor$: of(dummyPayload),
   }
-
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [ BlendedrateComponent,
@@ -43,7 +47,7 @@ describe('BlendedrateComponent', () => {
        providers: [
          {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub}
        ],
-      imports: [ReactiveFormsModule, DevExtremeModule],
+       imports: [DevextremeTestDoublesModule, HttpClientTestingModule],
     })
     .compileComponents();
   }));
@@ -57,4 +61,11 @@ describe('BlendedrateComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should emit on save', () => {
+    spyOn(component.saveLabor, 'emit');
+    component.switchLaborRate(null);
+    fixture.detectChanges();
+    expect(component.saveLabor.emit).toHaveBeenCalled();
+  })
 });

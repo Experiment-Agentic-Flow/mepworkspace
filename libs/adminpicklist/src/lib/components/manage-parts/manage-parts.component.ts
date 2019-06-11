@@ -1,15 +1,16 @@
-import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
-import { Fitting, PickListViewModel, ManufacturerViewModel, SystemViewModel, ItemService, Hardware } from '@hcworkspace/persist';
+import { Component, OnInit, Input, Output, EventEmitter, ViewChild, OnDestroy } from '@angular/core';
+import { PickListViewModel, ManufacturerViewModel, SystemViewModel, ItemService, Hardware } from '@hcworkspace/persist';
 import { AddPartModel } from '../../model/addPart.model';
 import { DxFormComponent } from 'devextreme-angular';
 import { DomSanitizer } from '@angular/platform-browser';
+import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-manage-parts',
   templateUrl: './manage-parts.component.html',
   styleUrls: ['./manage-parts.component.scss']
 })
-export class ManagePartsComponent implements OnInit {
+export class ManagePartsComponent implements OnInit, OnDestroy {
   @Input() selectedPicklist: PickListViewModel;
   @Input() system: SystemViewModel;
   @Input() manufacturers: ManufacturerViewModel[];
@@ -22,7 +23,7 @@ export class ManagePartsComponent implements OnInit {
   @Output() picklistNameUniqueEmit: EventEmitter<{ picklistName: string, id: string, systemId: string }> = new EventEmitter();
   @ViewChild(DxFormComponent) editPicklistForm: DxFormComponent;
   pickListUniqueModel = { picklistName: '', id: '', systemId: '' };
-
+  alive = true;
   showButtonsId = null;
   searchVisible: boolean;
   searchFilterVisible: boolean;
@@ -54,7 +55,7 @@ export class ManagePartsComponent implements OnInit {
   }
 
   initSystemUpdate() {
-    this.picklistService.onPicklistToUpdate.subscribe(picklist => {
+    this.picklistService.onPicklistToUpdate.pipe(takeWhile(() => this.alive)).subscribe(picklist => {
       if (picklist) {
         this.selectedPicklist = picklist;
         // this.searchVisible = false;//we want to keep the bd search open while picking so commented out here
@@ -77,7 +78,7 @@ export class ManagePartsComponent implements OnInit {
 
   //beh subject that wakes up when picklist is deleted
   initPicklistDeleted() {
-    this.picklistService.onPicklistToDelete.subscribe(picklist => {
+    this.picklistService.onPicklistToDelete.pipe(takeWhile(() => this.alive)).subscribe(picklist => {
       if (picklist) {
         this.selectedPicklist = null;
       }
@@ -100,7 +101,7 @@ export class ManagePartsComponent implements OnInit {
     let result: boolean;
     this.pickListUniqueModel = { picklistName: e.value, id: this.selectedPicklist.id, systemId: this.system.id };
     this.picklistNameUniqueEmit.emit(this.pickListUniqueModel);
-    this.picklistService.onPicklistNameUnique.subscribe(picklist => {
+    this.picklistService.onPicklistNameUnique.pipe(takeWhile(() => this.alive)).subscribe(picklist => {
       result = picklist;
       e.isValid = result;
     });
@@ -142,5 +143,9 @@ export class ManagePartsComponent implements OnInit {
 
   onCancelNewItem(e) {
     this.searchVisible = false;
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 }

@@ -1,3 +1,5 @@
+export { InputLabelComponent } from "../../../../../libs/twine-libraries/src/lib/common/inputlabel/InputLabelComponent";
+/*
 import { Component, Input } from "@angular/core"
 
 @Component({
@@ -18,3 +20,4 @@ export class InputLabelComponent {
         return this.alwaysShowLabel || this.hasValue;
     }
 }
+*/

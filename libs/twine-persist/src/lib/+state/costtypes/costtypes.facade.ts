@@ -1,0 +1,42 @@
+import { Injectable } from '@angular/core';
+
+import { select, Store } from '@ngrx/store';
+
+import { CosttypesPartialState, CostType } from './costtypes.reducer';
+import { costtypesQuery } from './costtypes.selectors';
+import { LoadCosttypes, CreateCostType, CostTypeEdit, CostTypeDelete, DuplicateCostType } from './costtypes.actions';
+// tslint:disable-next-line: nx-enforce-module-boundaries
+import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
+import { JsonPatch } from '../../CrudService';
+
+@Injectable()
+export class CosttypesFacade {
+  loaded$ = this.store.pipe(select(costtypesQuery.getLoaded));
+  allCosttypes$ = this.store.pipe(select(costtypesQuery.getAllCosttypes));
+  selectedCosttypes$ = this.store.pipe(select(costtypesQuery.getSelectedCosttypes));
+  getCreated$ = this.store.pipe(select(costtypesQuery.getSelectedCosttypes));
+  createdId$ = this.store.pipe(select(costtypesQuery.getCreatedId));
+
+  constructor(private store: Store<CosttypesPartialState>) { }
+
+  loadAllCostTypes() {
+    this.store.dispatch(new LoadCosttypes());
+  }
+
+  createCostType(costtype: CostTypeDto) {
+    this.store.dispatch(new CreateCostType(costtype));
+  }
+
+  // Reducer needs dto to merge updated w/ existing ones
+  editCostType(dto: CostTypeDto, patch: JsonPatch) {
+    this.store.dispatch(new CostTypeEdit(dto, patch));
+  }
+
+  deleteCostType(id: string){
+    this.store.dispatch(new CostTypeDelete(id))
+  }
+
+  duplicateCostType(costtype: CostTypeDto) {
+    this.store.dispatch(new DuplicateCostType(costtype));
+  }
+}

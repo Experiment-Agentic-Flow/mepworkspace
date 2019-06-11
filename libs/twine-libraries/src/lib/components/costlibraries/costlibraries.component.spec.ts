@@ -1,42 +1,72 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ScrollDispatchModule } from '@angular/cdk/scrolling';
 // Router needs it
 import { RouterTestingModule } from '@angular/router/testing';
-import { TwineCommonModule } from "../../common/twine-common.module";
-import { MatIconModule, MatIcon } from "@angular/material"
-import { MockMatIconComponent } from "../../../test/TestHelper"
+import { TwineCommonModule } from '../../common/twine-common.module';
+import { MatIconModule, MatIcon } from '@angular/material';
+import { MockMatIconComponent } from '../../../test/TestHelper';
+import { Store, StoreModule } from '@ngrx/store';
 
-import { CostlibrariesComponent } from './costlibraries.component';
-import { ItemRowContainerComponent } from './ItemRowContainer/ItemRowContainerComponent';
+import { TestHelper } from '../../../test/TestHelper';
+import { CostLibrariesFacade } from '@hcworkspace/twine-persist';
+import { costLibrariesFacadeStub } from '../../components/costlibraries/viewcostlibraries/viewcostlibraries.component.spec';
 
-xdescribe(CostlibrariesComponent.name, () => {
-  let component: CostlibrariesComponent;
-  let fixture: ComponentFixture<CostlibrariesComponent>;
+import { CostLibrariesComponent } from './costlibraries.component';
+import { ViewCostLibrariesComponent } from './viewcostlibraries/viewcostlibraries.component';
+import { ItemsContainerComponent } from "./ItemsContainer/ItemsContainerComponent"
+import { ItemRowContainerComponent } from "./ItemRowContainer/ItemRowContainerComponent"
+import { ItemFormItemRowComponent } from "./item-form-item-row/item-form-item-row.component"
+import { ItemFormCostRowComponent } from "./item-form-cost-row/item-form-cost-row.component"
+import { ItemFormGrandRowComponent } from "./item-form-grand-row/item-form-grand-row.component"
+import { WbsRowComponent } from './wbs-row/wbs-row';
+
+describe(CostLibrariesComponent.name, () => {
+  let component: CostLibrariesComponent;
+  let fixture: ComponentFixture<CostLibrariesComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ CostlibrariesComponent, ItemRowContainerComponent ],
-      imports: [RouterTestingModule, MatIconModule, TwineCommonModule]
+      declarations: [
+        CostLibrariesComponent, ViewCostLibrariesComponent, WbsRowComponent,
+        ItemsContainerComponent, 
+        ItemRowContainerComponent,
+        ItemFormItemRowComponent,
+        ItemFormGrandRowComponent,
+        ItemFormCostRowComponent,
+      ],
+      imports: [RouterTestingModule, MatIconModule, TwineCommonModule, StoreModule.forRoot({}), ScrollDispatchModule],
+      providers: [{ provide: Store }, { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub }]
     })
-    .overrideModule(MatIconModule, {
-      remove: {
-         declarations: [MatIcon],
-         exports: [MatIcon]
-      },
-      add: {
+      .overrideModule(MatIconModule, {
+        remove: {
+          declarations: [MatIcon],
+          exports: [MatIcon]
+        },
+        add: {
           declarations: [MockMatIconComponent],
           exports: [MockMatIconComponent]
-     }
-    })
-    .compileComponents();
+        }
+      })
+      .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(CostlibrariesComponent);
+    fixture = TestBed.createComponent(CostLibrariesComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should display required section UI items', () => {
+    const helper = new TestHelper(fixture.debugElement);
+    helper.mustHaveIds(['new-library-button', 'section-title']);
+
+    let elementBsDropdown = helper.getElementById('new-library-button');
+    expect(elementBsDropdown.textContent).toContain(component.menuItems[0].text);
+    expect(elementBsDropdown.textContent).toContain(component.menuItems[1].text);
+    expect(elementBsDropdown.textContent).toContain(component.getElementText('Generic_NewLibrary'));
   });
 });

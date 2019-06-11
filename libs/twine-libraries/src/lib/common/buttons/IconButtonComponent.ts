@@ -32,7 +32,10 @@ export class IconButtonComponent extends BaseButton {
 
     @Input() pressedTitle = "";
     @Input() pressed = false;
-
+    @Input() preventPressedToggle = false;
+    @Input() fontColor: string;
+    @Input() fontIcon = false;
+    
     private hovering = false;
     private focusing = false;
     
@@ -86,7 +89,8 @@ export class IconButtonComponent extends BaseButton {
     }
 
     buttonClicked() {
-        this.pressed = !this.pressed;
+        if (! this.preventPressedToggle)
+            this.pressed = !this.pressed;
         this.showColor = this.pressed && this.pressedColor ? this.pressedColor : this.defaultColor;
         this.showIcon = this.pressed && this.pressedIcon ? this.pressedIcon : this.icon;
 

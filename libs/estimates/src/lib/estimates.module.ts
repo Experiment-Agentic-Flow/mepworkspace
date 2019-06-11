@@ -7,7 +7,7 @@ import { EstimatesComponent } from './containers/estimates/estimates.component';
 import { CreateComponent } from './components/create/create.component';
 import { AuthguardService } from '@hcworkspace/authenticate';
 import { EstimatesnavComponent } from './components/estimatesnav/estimatesnav.component';
-import { DevExtremeModule } from 'devextreme-angular';
+import { DxButtonModule, DxPopupModule, DxMenuModule, DxTextBoxModule, DxFormModule, DxValidationSummaryModule } from 'devextreme-angular';
 import { ViewComponent } from './components/view/view.component';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
@@ -23,17 +23,17 @@ import { UiCommonModule } from '@hcworkspace/ui-common';
 
 import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { UserResolverService } from './services/user-resolver.service';
-import { LicenseGuard } from '@hcworkspace/license';
+import { MepcustomerGuard, MepEmsLicenseGuard } from '@hcworkspace/license';
 import { DupestimateComponent } from './components/dupestimate/dupestimate.component';
 
+
 export const estimatesRoutes: Route[] = [
-  { path: '', component: EstimatesComponent, canActivate: [AuthguardService, LicenseGuard],
+  { path: '', component: EstimatesComponent, canActivate: [AuthguardService, MepcustomerGuard, MepEmsLicenseGuard], 
     resolve: {
       EstimatesResolverService,
       user: UserResolverService
     }
   }
-
 ];
 
 @NgModule({
@@ -48,7 +48,7 @@ export const estimatesRoutes: Route[] = [
       initialState: initialStateEst
     }),
     EffectsModule.forFeature([EstimatesEffects]),
-    DevExtremeModule,
+    DxButtonModule, DxPopupModule, DxMenuModule, DxTextBoxModule, DxFormModule, DxValidationSummaryModule,
     UtilsCommonModule
   ],
   declarations: [

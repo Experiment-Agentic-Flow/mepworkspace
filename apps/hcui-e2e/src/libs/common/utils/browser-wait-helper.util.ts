@@ -1,43 +1,35 @@
-import { browser, ExpectedConditions, promise,  } from 'protractor';
-import { protractor } from 'protractor/built/ptor';
+import { browser, ExpectedConditions } from 'protractor';
+const until = ExpectedConditions;
 
 export function browserWaitUntilStalenessOf(elementName, timeout): any {
-    const until = protractor.ExpectedConditions;
     browser.wait(until.stalenessOf(elementName), timeout);    
 }
 
-export function browserWaitUntilVisibilityOf(elementName, timeout): any {
-    const until = protractor.ExpectedConditions;
-    browser.wait(until.visibilityOf(elementName), timeout);
+export async function browserWaitUntilVisibilityOf(elementName, timeout) {
+    await browser.wait(until.visibilityOf(elementName), timeout);
 }
 
 export function browserWaitUntilInvisibilityOf(elementName, timeout): any {
-    const until = protractor.ExpectedConditions;
     browser.wait(until.invisibilityOf(elementName), timeout);
 }
 
-export function browserWaitUntilUrlIs(url, timeout): any{
-    const until = protractor.ExpectedConditions;
-    browser.wait(until.urlIs(url), timeout)
+export async function browserWaitUntilUrlIs(url, timeout) {
+    await browser.wait(until.urlIs(url), timeout)
 }
 
 export function browserWaitUntilElementIsClickable(elementName, timeout): any {
-    const until = protractor.ExpectedConditions;
     browser.wait(until.elementToBeClickable(elementName), timeout);
 }
 
 export function browserWaitUntilNot(elementName, timeout): any {
-    const until = protractor.ExpectedConditions;
     browser.wait(until.elementToBeClickable(elementName), timeout);
 }
 
 export function browserWaitUntilVisibilityOfUsingOr(condition1, condition2, timeout):any {
-    const until = protractor.ExpectedConditions;
     browser.wait(until.or(condition1, condition2), timeout);
 }
 
 export function browserWaitUntiTitleIs(title, timeout):any {
-    const until = protractor.ExpectedConditions;
     browser.wait(until.titleIs(title), timeout);
 }
 

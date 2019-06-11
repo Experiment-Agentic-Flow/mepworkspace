@@ -1,0 +1,40 @@
+<!-- https://www.bootply.com/SiStiFFITU -->
+<div class="row">
+  <div class="col-xl-6 col-lg-12">
+    <div class="grey-border calc-section-holder">
+      <mep-finalmaterial [materialPricingModel]="materialPricingModel" (materialChanged)="onMaterialChanged($event)">
+      </mep-finalmaterial>
+    </div>
+    <div class="grey-border calc-section-holder">
+      <mep-finallabor [laborPricingModel]="laborPricingModel" (laborChanged)="onLaborChanged($event)">
+      </mep-finallabor>
+    </div>
+  </div>
+
+
+  <div class="col-xl-6 col-lg-12">
+    <div>
+      <div class="small-section-holder">
+        <div class="grey-border">
+
+          <mep-finalrentalequipment [rentalEquipmentPricingModel]="rentalEquipmentPricingModel"
+            (rentalEquipmentChanged)="onRentalEquipmentChanged($event)">
+          </mep-finalrentalequipment>
+        </div>
+      </div>
+      <div class="small-section-holder">
+        <div class="grey-border">
+          <mep-finalgeneralexpense [generalExpensePricingModel]="generalExpensePricingModel"
+            (generalExpenseChanged)="onGeneralExpenseChanged($event)">
+          </mep-finalgeneralexpense>
+        </div>
+      </div>
+      <div class="small-section-holder">
+        <div class="grey-border">
+          <mep-finalsubcontractor [subContractorsPricingModel]="subContractorsPricingModel"
+            (subContractorsChanged)="onSubContractorsChanged($event)"></mep-finalsubcontractor>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

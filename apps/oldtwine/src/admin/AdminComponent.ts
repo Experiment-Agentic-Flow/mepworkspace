@@ -1,12 +1,13 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, Inject } from "@angular/core";
 import { Router } from "@angular/router"
 
 import { Location } from "@angular/common";
-import { LocalizationManager } from "../common/localization/LocalizationManager";
+import { LocalizationManager } from "../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager";
 import { UserSystems } from "../common/utilities/UserSystems";
 import { RolesComponent } from "./RolesComponent";
 import { UsersComponent } from "./UsersComponent";
 import { AdminCompanyComponent } from "./AdminCompanyComponent";
+import { LegacyTwineConfigService, LegacyTwineConfig } from "../legacyTwineConfig";
 
 
 @Component({
@@ -25,12 +26,12 @@ export class AdminComponent implements OnInit {
         private readonly _router: Router,
         private readonly _location: Location,
         private readonly locMgr: LocalizationManager,
-        private readonly _userSystems: UserSystems) {
+        private readonly _userSystems: UserSystems,
+        @Inject(LegacyTwineConfigService) private readonly _legacyTwineConfig: LegacyTwineConfig) {
     }
 
     get avatar() {
-        // TODO: FIX! Hard coded for now.
-        return `url(http://localhost:60321/tpaas/userprofile/me/avatar)`;
+        return `url(${this._legacyTwineConfig.legacyTwineURI}/tpaas/userprofile/me/avatar)`;
     }
 
     get firstLetter(): string {

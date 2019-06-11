@@ -6,8 +6,8 @@ describe('Secondary navigation on estimates page', () => {
     const takeoffPage = new TakeoffPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
 
-    beforeAll(() => {
-        loginIfUserIsNotAlreadyLoggedIn();
+    beforeAll(async () => {
+        await loginIfUserIsNotAlreadyLoggedIn();
     })
 
     it('Test 1 - should not  display secondary navigation row', ()=>{
@@ -31,6 +31,6 @@ describe('Secondary navigation on estimates page', () => {
     });
 
     it('Test 6 - should not display drop down chevron on the estimates page', () => {
-        expect(takeoffPage.isDropDownChevronDisplayed()).toBeFalsy();
+        expect(takeoffPage.isMenuButtonDisplayed()).toBeFalsy();
     });  
 });

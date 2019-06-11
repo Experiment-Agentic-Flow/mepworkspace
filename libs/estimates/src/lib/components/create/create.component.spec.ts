@@ -1,9 +1,9 @@
 import { NewestimateComponent } from '../newestimate/newestimate.component';
-import { DevExtremeModule } from 'devextreme-angular';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { CreateComponent } from './create.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { UiCommonModule } from '@hcworkspace/ui-common';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 describe('CreateComponent', () => {
   let component: CreateComponent;
@@ -11,7 +11,7 @@ describe('CreateComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [DevExtremeModule, RouterTestingModule, UiCommonModule],
+      imports: [DevextremeTestDoublesModule, RouterTestingModule, UiCommonModule],
       declarations: [CreateComponent, NewestimateComponent]
     }).compileComponents();
   }));
@@ -25,4 +25,30 @@ describe('CreateComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should set popup visible false', () => {
+    component.popupVisible = true;
+    component.onEstimateCreated();
+    fixture.detectChanges();
+    expect(component.popupVisible).toBeFalsy();
+  });
+
+  it('should set popup visible false on cancel', () => {
+    component.popupVisible = true;
+    component.onEstimateSaveCanceled();
+    fixture.detectChanges();
+    expect(component.popupVisible).toBeFalsy();
+  });
+
+  it('should set popup visible true on create', () => {
+    component.popupVisible = false;
+    component.user = 'smokey';
+    component.createEstimate();
+    fixture.detectChanges();
+    expect(component.popupVisible).toBeTruthy();
+  });
+
+
+
+
 });

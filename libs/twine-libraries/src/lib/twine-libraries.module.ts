@@ -4,47 +4,72 @@ import { RouterModule } from '@angular/router';
 
 import { TwineCommonModule } from "./common/twine-common.module";
 
-import { LibrariesComponent } from './containers/libraries.component';
-import { CostlibrariesComponent } from './components/costlibraries/costlibraries.component';
-import { CreateComponent } from './components/costlibraries/create/create.component';
-import { AuthguardService } from '@hcworkspace/authenticate';
-import { Route } from '@angular/router';
-import { MatIconModule } from '@angular/material';
-import { ChipComponent } from './components/costlibraries/chip/ChipComponent';
-import { ChipWbsBoxComponent } from './components/costlibraries/chip-wbsbox/ChipWbsBoxComponent';
-import { FormsModule } from '@angular/forms';
-import { TextInputErrorComponent } from './components/costlibraries/common/TextInputErrorComponent';
-import { TextInputComponent } from './components/costlibraries/common/TextInputComponent';
-import { InputLabelComponent } from './components/costlibraries/common/InputLabelComponent';
 import './components/extensions/ExtensionsModule';
-import { ErrorMessagesComponent } from './components/costlibraries/common/ErrorMessagesComponent';
-import { NewCostLibraryComponent } from './components/costlibraries/newcostlibrary/newcostlibrary.component';
+import { AuthguardService } from '@hcworkspace/authenticate';
+import { ChipComponent } from './components/costlibraries/chip/ChipComponent';
+import { ChipPanelComponent } from './components/costlibraries/chip-panel/chip-panel.component';
+import { ChipWbsBoxComponent } from './components/costlibraries/chip-wbsbox/ChipWbsBoxComponent';
+import { CostLibrariesComponent } from './components/costlibraries/costlibraries.component';
 import { CostLibraryComponent } from './containers/cost-library/cost-library.component';
-import { ItemsContainerComponent } from './components/costlibraries/ItemsContainer/ItemsContainerComponent';
+import { CostLibrarySettingsComponent } from "./components/costlibraries/cost-library-settings/cost-library-settings.component";
+import { CosttypeRowComponent } from './components/costtype-row/costtype-row.component';
+import { CosttypeTableComponent } from './components/costtypes/costtypes.component';
+import { CreateComponent } from './components/costlibraries/create/create.component';
+import { DragDropModule } from "@angular/cdk/drag-drop";
+import { FormsModule } from '@angular/forms';
+import { ItemFormCostRowComponent } from './components/costlibraries/item-form-cost-row/item-form-cost-row.component';
+import { ItemFormGrandRowComponent } from './components/costlibraries/item-form-grand-row/item-form-grand-row.component';
+import { ItemFormItemRowComponent } from './components/costlibraries/item-form-item-row/item-form-item-row.component';
 import { ItemRowContainerComponent } from './components/costlibraries/ItemRowContainer/ItemRowContainerComponent';
+import { ItemsContainerComponent } from './components/costlibraries/ItemsContainer/ItemsContainerComponent';
+import { LibrariesComponent } from './containers/libraries.component';
+import { MatIconModule } from '@angular/material';
+import { Route } from '@angular/router';
+import { ScrollDispatchModule } from "@angular/cdk/scrolling";
+import { SystemlevelTablesComponent } from './components/systemlevel-tables/systemlevel-tables.component';
+import { ViewCostLibrariesComponent } from './components/costlibraries/viewcostlibraries/viewcostlibraries.component';
+import { WbsRowComponent } from './components/costlibraries/wbs-row/wbs-row';
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
+  { path: 'cost', component: LibrariesComponent, canActivate: [AuthguardService] },
   { path: 'costs/create', component: CreateComponent, canActivate: [AuthguardService] },
-  { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate: [AuthguardService]}
+  { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate: [AuthguardService]},
+  { path: 'cost/costtypetable', component: CosttypeTableComponent, canActivate: [AuthguardService]}
 ];
 
 @NgModule({
-  imports: [CommonModule, RouterModule, FormsModule, MatIconModule, TwineCommonModule],
+  imports: [
+    CommonModule, 
+    RouterModule, 
+    FormsModule, 
+    MatIconModule, 
+    TwineCommonModule,
+    ScrollDispatchModule,
+    DragDropModule,
+  ],
   declarations: [
-    LibrariesComponent,
-    CostlibrariesComponent,
-    CreateComponent,
     ChipComponent,
+    ChipPanelComponent,
     ChipWbsBoxComponent,
-    TextInputComponent,
-    InputLabelComponent,
-    TextInputErrorComponent,
-    ErrorMessagesComponent,
-    NewCostLibraryComponent,
+    CostLibrariesComponent,
     CostLibraryComponent,
-    ItemsContainerComponent,
+    CostLibrarySettingsComponent,
+    CosttypeRowComponent,
+    CosttypeTableComponent,
+    CreateComponent,
+    ItemFormCostRowComponent,
+    ItemFormGrandRowComponent,    
+    ItemFormItemRowComponent,    
     ItemRowContainerComponent,
+    ItemsContainerComponent,
+    LibrariesComponent,
+    SystemlevelTablesComponent,
+    ViewCostLibrariesComponent,
+    WbsRowComponent
+  ],
+  providers: [
+    CreateComponent
   ]
 })
 

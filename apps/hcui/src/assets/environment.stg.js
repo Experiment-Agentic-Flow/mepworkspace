@@ -20,6 +20,16 @@
     window.__environment.drawingScalesURI = "https://stg-services.trimbleplatform.ninja/canvasutilities";
     window.__environment.closeoutURI = "https://stg-services.trimbleplatform.ninja/closeouts";
     window.__environment.drawingConvertURI = "https://stg-services.trimbleplatform.ninja/conversions";
-    window.__environment.summaryURI = "";
+    window.__environment.summaryURI = "https://stg-services.trimbleplatform.ninja/summary";
+    window.__environment.socketsURI = "wss://stg-services.trimbleplatform.ninja/sockets/ws";
     window.__environment.loggerURI = "";
+    window.__environment.version = window.__environment.Version;
+    window.__environment.environment = window.__environment.Environment;
+
+    window.__environment.licenseURIv2 = "https://stg-services.trimbleplatform.ninja/licenses/v2";
+    window.__environment.authenticationURIv2 = "https://stg-services.trimbleplatform.ninja/authentications/v2";
+
+    window.__environment.productSKU = "SUB-TRUEST-12M";
+    window.__environment.trialproductSKU = "SOF-TRUEST-TRIAL";
+
 }(this));

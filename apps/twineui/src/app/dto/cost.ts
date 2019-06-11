@@ -1,10 +1,12 @@
 export class CostDto {
+    static constraints = {
+        code: {minLength: 0, maxLength: 30}, 
+        unit: {minLength: 0, maxLength: 30}
+    };
     code: string;
     conversion: number;
-    quantityAdjustmentMethod: number;
     unit: string;
     rate: number;
-    costAdjustmentMethod: number;
     unitCost: number;
     jobCostCategoryId: string;
     costTypeId: string;

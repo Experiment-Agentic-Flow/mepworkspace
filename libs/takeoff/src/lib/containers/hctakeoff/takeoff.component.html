@@ -1,37 +1,23 @@
-<div class="container-fluid h-100">
+<div class="container-fluid h-100" [mepBusy]="loading">
   <div class="row flex-x1-nowrap h-100">
     <div class="col">
 
       <!-- Drawing Select -->
-      <div class="fixed-top-left-header">
-        <div class="row py-2">
-          <div class="col-4">
-            <mep-drawing-select (drawingSelectedEvent)="onDrawingSelected($event)">
-            </mep-drawing-select>
-          </div>
+      <!-- <div class="fixed-top-left-header">
+        <div class="row py-2" style="height: 32px;">
+          <div class="col-4" style="height:1px;"></div>
           <div class="col text-white">
-            <strong>{{ activeScale?.name }}</strong>
-            <button *ngIf="activeDrawing?.scaleId != 'Not Set' && !editActiveScale" class="btn btn-link btn-link-header"
-              (click)="editActiveScale = true">
-              Edit scale
-            </button>
-            <button *ngIf="activeDrawing?.scaleId && editActiveScale" class="btn btn-link btn-link-header"
-              (click)="editActiveScale = false">
-              Cancel
-            </button>
-          </div>
-          <div class="col text-white">
-            <button *ngIf="activeAnnotations?.objects?.length == 0 && !editRotation" class="btn btn-link btn-link-header"
-              (click)="editRotation = true">
+            <button id="btnEditRotation" *ngIf="activeAnnotations?.objects?.length == 0 && !editRotation"
+              class="btn btn-link btn-link-header" (click)="editRotation = true">
               Rotate
             </button>
-            <button *ngIf="activeAnnotations?.objects?.length == 0 && editRotation" class="btn btn-link btn-link-header"
-              (click)="editRotation = false">
+            <button id="btnCancelRotationEdit" *ngIf="activeAnnotations?.objects?.length == 0 && editRotation"
+              class="btn btn-link btn-link-header" (click)="editRotation = false">
               Cancel
             </button>
           </div>
         </div>
-      </div>
+      </div> -->
 
       <!-- Pending command queue -->
       <div *ngIf="pendingCommands?.length > 1" class="card shadow fixed-top-right">
@@ -42,69 +28,62 @@
       </div>
 
       <!-- Bottom Bar -->
-      <div class="card shadow fixed-bottom-bar">
+      <!-- <div class="card shadow fixed-bottom-bar">
         <div>
           <div class="row justify-content-end">
             <div class="col-3 px-2 py-3">
               <h5>ANNOTATE</h5>
-              <mep-toolbar [tools]="tools" [filter]="TOOL_CATEGORY.annotations"
+              <mep-toolbar [tools]="tools" [keybindings]="keybindings" [filter]="TOOL_CATEGORY.annotations"
                 (toolSelectedEvent)="onToolSelected($event)">
               </mep-toolbar>
             </div>
             <div class="col-2 px-2 py-3">
               <h5>NAVIGATE</h5>
-              <mep-toolbar [tools]="tools" [filter]="TOOL_CATEGORY.views" (toolSelectedEvent)="onToolSelected($event)">
+              <mep-toolbar [tools]="tools" [keybindings]="keybindings" [filter]="TOOL_CATEGORY.views" (toolSelectedEvent)="onToolSelected($event)">
               </mep-toolbar>
             </div>
             <div class="col-2 py-3 grey-background">
               <mep-ticksheet-totals [align]="'horizontal'"></mep-ticksheet-totals>
             </div>
-            <div class="col-2 py-3"><button class="btn btn-primary btn-lg btn-block" (click)="navigateCloseout()"> Next: Bid
-                Closeout
+            <div class="col-2 py-3"><button id="btnNavigateSummary" class="btn btn-primary btn-lg btn-block" (click)="navigateSummary()"> Next: Summary
               </button></div>
           </div>
         </div>
-      </div>
+      </div> -->
+      <!-- *ngIf="activeDrawing"  -->
+       <!-- z-index: 300011 one less than nav.row.fixed-top-->
+      <div class="card fixed-left-panel" style="height: 100%;" id="pnlTicksheet">
+        <!-- Ticksheet -->
+        <mep-takeoff-ticksheet [activeDrawing]="activeDrawing" [activeAuditTrail]="activeAuditTrail"
+          [activeCommand]="activeCommand" [enableOST]="true" (takeoffTicksheetEvent)="onTicksheetEvent($event)"
+          (takeoffTicksheetDataEvent)="onTicksheetDataEvent($event)" [showInstructions]="true"
+          [activeDrawing]="activeDrawing" [calculatedScale]="calculatedScale"
+          (scaleChangedEvent)="onScaleChangedEvent($event)" (calibrateScaleEvent)="onCalibrateScaleEvent($event)"
+          (calibrateKnownLengthChangedEvent)="onCalibrateKnownLengthChangedEvent($event)"
+          (cancelCalibrateScaleEvent)="onCancelCalibrateScaleEvent()"
+          (drawingSelectedEvent)="onDrawingSelected($event)"
+          (loadingEvent)="onTicksheetLoadingEvent($event)">
+        </mep-takeoff-ticksheet>
 
-      <!-- Collapse Ticksheet caret -->
-      <div *ngIf="showTicksheet && activeDrawing" class="fixed-collapse-caret">
-        <button class="btn btn-default btn-sidemenu-collapse shadow" (click)="toggleTicksheet()">
-          <i class="fas fa-caret-left"></i>
-        </button>
-      </div>
-
-      <!-- Expand Ticksheet caret -->
-      <div *ngIf="!showTicksheet" class="fixed-expand-caret">
-        <button class="btn btn-light shadow" (click)="toggleTicksheet()">
-          <i class="fas fa-caret-right"></i> Tick sheet
-        </button>
-      </div>
-
-      <!-- Ticksheet/Initial Scale -->
-      <div *ngIf="showTicksheet && activeDrawing" class="card shadow h-100 fixed-left-panel">
-
-        <!-- Scale -->
-        <div *ngIf="activeDrawing?.scaleId == 'Not Set'" class="card-body h-100 p-0">
-          <div class="container h-100" style="max-width: 100%;">
-            <div class="row py-5">
-              <div class="col text-center"><img src="../../assets/images/scale.svg" width="200" height="200"/></div>
-            </div>
-            <mep-drawing-scale [showInstructions]="true" [activeDrawing]="activeDrawing"
-              [calculatedScale]="calculatedScale" (scaleChangedEvent)="onScaleChangedEvent($event)"
-              (calibrateScaleEvent)="onCalibrateScaleEvent($event)"
-              (calibrateKnownLengthChangedEvent)="onCalibrateKnownLengthChangedEvent($event)"
-              (cancelCalibrateScaleEvent)="onCancelCalibrateScaleEvent()">
-            </mep-drawing-scale>
+        <div class="row ticksheetfooter" style="padding-left:10px;padding-right:10px">
+          <div *ngIf="collapseVisible" class="col-md-6 text-primary">
+            <span (click)="collapsePanel()">
+              <h4>Collapse <i class="fas fa-caret-up" title="Collapse panel"></i></h4>
+            </span>
+          </div>
+          <div *ngIf="!collapseVisible" class="col-md-6 text-primary">
+            <span (click)="expandPanel()">
+              <h4>Expand <i class="fas fa-caret-down" title="Expand panel"></i></h4>
+            </span>
+          </div>
+          <div class="col-md-6">
+            <span class="float-right">
+              <a target="_blank" routerLink="/ticksheet" routerLinkActive="active">
+                <h4>Fullscreen <i class="fas fa-external-link-alt" title="Open in new window"></i></h4>
+              </a></span>
           </div>
         </div>
-
-        <!-- Ticksheet -->
-        <mep-takeoff-ticksheet *ngIf="activeDrawing?.scaleId != 'Not Set'" [activeDrawing]="activeDrawing"
-          [activeAuditTrail]="activeAuditTrail" [activeCommand]="activeCommand" [enableOST]="true"
-          (takeoffTicksheetEvent)="onTicksheetEvent($event)" (takeoffTicksheetDataEvent)="onTicksheetDataEvent($event)">
-        </mep-takeoff-ticksheet>
       </div>
-
       <!-- Canvas -->
       <mep-canvas [canvasCommand]="activeCommand" [userSettings]="activeUserSettings" [appSettings]="appSettings"
         [activeAnnotations]="activeAnnotations" [activeDrawing]="activeDrawing"
@@ -139,7 +118,7 @@
   <div class="card-body">
     <div class="row">
       <div class="col text-right">
-        <button class="btn btn-link btn-close" (click)="editActiveScale = false">
+        <button id="btnCancelActiveScaleEdit2" class="btn btn-link btn-close" (click)="editActiveScale = false">
           X
         </button>
       </div>
@@ -159,22 +138,51 @@
   </div>
 </div>
 
-<!-- Edit Rotation -->
-<div *ngIf="editRotation" class="card shadow fixed-bottom-left-panel">
-  <div class="card-body">
-    <div class="row">
-      <div class="col text-right">
-        <button class="btn btn-link btn-close" (click)="editRotation = false">
-          X
+
+<div class="footer">
+  <div class="ticksheet-footer-controls">
+    <div class="control-section">
+      <div class="inner-container grey-border-right">
+        <div class="control-section-title">Scale</div>
+        <strong>{{ activeScale?.name }}</strong>
+        <button id="btnEditActiveScale" *ngIf="activeDrawing?.scaleId != 'Not Set' && !editActiveScale"
+          class="btn btn-link" (click)="editActiveScale = true">
+          Edit scale
+        </button>
+        <button id="btnCancelActiveScaleEdit" *ngIf="activeDrawing?.scaleId && editActiveScale" class="btn btn-link"
+          (click)="editActiveScale = false">
+          Cancel
         </button>
       </div>
     </div>
-    <div class="row">
-      <div class="col">
-        <mep-drawing-rotation [activeDrawing]="activeDrawing" ></mep-drawing-rotation>
+    <div class="control-section">
+      <div class="inner-container grey-border-right">
+        <div class="control-section-title">Rotate</div>
+        <mep-drawing-rotation [activeDrawing]="activeDrawing" [canRotate]="activeAnnotations?.objects?.length == 0">
+        </mep-drawing-rotation>
       </div>
     </div>
 
-
+    <div class="control-section">
+      <div class="inner-container grey-border-right">
+        <div class="control-section-title">Annotate</div>
+        <mep-toolbar [tools]="tools" [keybindings]="keybindings" [filter]="TOOL_CATEGORY.annotations"
+          (toolSelectedEvent)="onToolSelected($event)">
+        </mep-toolbar>
+      </div>
+    </div>
+    <!-- <div class="control-section">
+      <div class="inner-container">
+        <div class="control-section-title">Navigate</div>
+        <mep-toolbar [tools]="tools" [keybindings]="keybindings" [filter]="TOOL_CATEGORY.views"
+          (toolSelectedEvent)="onToolSelected($event)">
+        </mep-toolbar>
+      </div>
+    </div> -->
+  </div>
+  <div class="pricing-button">
+    <mep-ticksheet-totals [align]="'horizontal'"></mep-ticksheet-totals>
+    <button id="btnNavigateSummary" class="btn btn-primary btn-lg btn-block" (click)="navigateSummary()"> Next: Summary
+    </button>
   </div>
 </div>

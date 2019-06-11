@@ -1,5 +1,6 @@
 export class PricedItem {
   id: string;
+  fittingId: string;
   system: string;
   material: string;
   materialImage: string;
@@ -12,10 +13,12 @@ export class PricedItem {
   price: number;
   priceUnit: string;
   discountMultiplier: number;
-  discountMultiplierOriginal: number;
+  discountMultiplierManuallyChanged: boolean;
   netPrice: number;
-  netPriceOriginal: number;
+  netPriceManuallyChanged: boolean;
   laborHours: number;
-  laborHoursOriginal: number;
+  laborHoursManuallyChanged: boolean;
   laborFactor: number;
+  subProductName = 'default';
+  drawingName: string
 }

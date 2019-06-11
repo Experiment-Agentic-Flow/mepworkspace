@@ -5,14 +5,14 @@ export interface AuthState {
     token: SessionToken | null;
     accessToken: string;
     authenticated: boolean;
-    selectedCustomer: string;
+    sessionAcquired: boolean;
   }
   
   export const initialState: AuthState = {
     accessToken: null,
     token: null,
     authenticated: false,
-    selectedCustomer: null
+    sessionAcquired: false
 
   };
   
@@ -32,11 +32,12 @@ export interface AuthState {
         return initialState;
       };
 
-      case AuthActions.AuthActionTypes.SetSelectedCustomer: {
+      case AuthActions.AuthActionTypes.SessionAcquired: {
         return {
-          ...state, selectedCustomer: action.payload
+          ...state, sessionAcquired: true
         }
       }
+
   
       default: {
         return state;
@@ -44,5 +45,6 @@ export interface AuthState {
     }
   }
   
-  export const getUser = (state: AuthState) => state;
+  // a: not used and b: doesn't belong here
+  // export const getUser = (state: AuthState) => state;
   

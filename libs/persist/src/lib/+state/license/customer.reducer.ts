@@ -11,21 +11,21 @@ import { CustomerAction, CustomerActionTypes, CustomerSaved } from './customer.a
 /* tslint:disable:no-empty-interface */
  
  
-export interface Customer
-{
-    id: string;
-    name: string;
-    users: User[]; 
-    //adminUsers: User[]; 
-}
+// export interface Customer
+// {
+//     id: string;
+//     name: string;
+//     users: User[]; 
+//     //adminUsers: User[]; 
+// }
 
-export interface User
-{
-    uuid: string;
-    firstName: string;
-    lastName: string;
-    email: string;
-    isAdmin: boolean;
+export interface Customer {
+	accountId: string;
+	accountName: string;
+	expiration: string;
+	licenseState: number;
+	sku: string;
+	uuid: string;
 }
 
 export interface CustomerState {
@@ -34,13 +34,15 @@ export interface CustomerState {
   loaded: boolean; // has the Customer list been loaded
   error?: any; // last none error (if any)
   deletedUserIndex: -1;
+  customer: Customer;
 }
 
 export const initialStateCust: CustomerState = {
   list: [],
   loaded: false,
   deletedUserIndex: -1,
-  selectedId: null
+  selectedId: null,
+  customer: null
 };
 
 export function customerReducer(
@@ -56,15 +58,40 @@ export function customerReducer(
       };
       break;
     }
+    case CustomerActionTypes.SelectCurrentCustomer: {
+      state = {
+        ...state,
+      };
+      break;
+    }
+
     case CustomerActionTypes.CustomerSelected: {
       state = {
         ...state,
        loaded: true,
-       selectedId: action.customerId
+       selectedId: action.payload.accountId,
+       customer: action.payload
       };
       break;
     }
-     
+
+    // case CustomerActionTypes.CustomerClaimAdded: {
+    //   state = {
+    //     ...state,
+    //     // jwtHasCustomerClaim: true,
+    //   };
+    //   break;
+    // }
+
+    case CustomerActionTypes.RemoveCustomerClaim: {
+      state = {
+        ...state,
+        loaded: false,
+      };
+      break;
+    }
+
+    
   }
   return state;
 }

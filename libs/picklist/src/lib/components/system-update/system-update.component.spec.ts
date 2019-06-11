@@ -1,10 +1,10 @@
-import { Observable } from 'rxjs/internal/Observable';
+import * as dialog from 'devextreme/ui/dialog';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemUpdateComponent } from './system-update.component';
-import { DevExtremeModule } from 'devextreme-angular';
 import { ContextSetting, PickListSetupViewModel, SystemSetupViewModel } from '@hcworkspace/persist';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Component, Input } from '@angular/core';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 @Component({ selector: 'mep-materialinstall', template: '' })
 class MepMaterialInstallTestDoubleComponent {
@@ -72,7 +72,7 @@ describe('SystemUpdateComponent', () => {
 
 
     TestBed.configureTestingModule({
-      imports: [DevExtremeModule],
+      imports: [DevextremeTestDoublesModule],
       declarations: [
         SystemUpdateComponent,
         MepMaterialInstallTestDoubleComponent,
@@ -121,11 +121,11 @@ describe('SystemUpdateComponent', () => {
         jobItem: false
       }],
       update: false, // used in app to indicate if this object is in update mode
-      jobItem: false
+      jobItem: false,
+      originalSeedSystemId: null
     }
 
-
-    const tenantPicklistsForEstimateVar = new Observable<PickListSetupViewModel[]>();
+    const tenantPicklistsForEstimateVar = new Array<PickListSetupViewModel>() ;
     component.tenantPicklistsForEstimate = tenantPicklistsForEstimateVar;
     component.beforeSavingSystem = (systemName: string, id: string) => false;
     fixture.detectChanges();
@@ -150,7 +150,7 @@ describe('SystemUpdateComponent', () => {
       cancelled = true;
     });
     const event = jasmine.createSpyObj('event', ['stopPropagation']);
-    component.onCancel({ event: event });
+    component.onCancel(event);
     fixture.detectChanges();
     expect(component.isHovering === false);
     expect(cancelled).toBe(true);
@@ -171,7 +171,7 @@ describe('SystemUpdateComponent', () => {
       jobItem: false
     }
     component.systemForEstimate.pickLists.push(newPicklist);
-    component.onPicklistSelectedChanged(newPicklist, 0);
+    component.onPicklistSelectedChanged(newPicklist,  newPicklist, 0);
     fixture.detectChanges();
     expect(component.systemForEstimate.pickLists[1].name).toEqual('iron');
   });
@@ -186,9 +186,48 @@ describe('SystemUpdateComponent', () => {
 
   it('should remove the material', () => {
     const expected = 0;
-    component.onRemovePicklistSelected(0);
+    component.onRemovePicklistSelected(0,0);
     fixture.detectChanges();
     expect(component.systemForEstimate.pickLists.length).toEqual(expected);
+  });
+
+  it('should emit on submit', () => {
+    const spy = spyOn(component.saveChanges, 'emit');
+    component.onFormSubmit({});
+    fixture.detectChanges();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should emit on submit job item', () => {
+    component.systemForEstimate.jobItem = true;
+    const spy = spyOn(component.saveChanges, 'emit');
+    component.onFormSubmit({});
+    fixture.detectChanges();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should emit on remove system', () => {
+    const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
+    const spy = spyOn(component.deleteSystem, 'emit');
+    component.removeSystemForEstimate();
+    fixture.detectChanges();
+    expect(confirmSpy).toHaveBeenCalled();
+
+  });
+
+  it('should validate not taken', () => {
+    const func =  (name: string, picklistId: string) : boolean => true; 
+    component.beforeSavingSystem = func;
+    const res = component.validateCallBackSystemNotTaken( {'value': 'a'});
+    fixture.detectChanges();
+    expect(res).toBe(true);
+  });
+
+  it('should validate picklist name', () => {
+    const res = component.isPicklistNameValid('booya');
+    fixture.detectChanges();
+    expect(res).toBe(true);
+
   });
 
 

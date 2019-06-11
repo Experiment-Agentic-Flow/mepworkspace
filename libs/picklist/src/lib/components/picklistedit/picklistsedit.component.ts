@@ -1,7 +1,5 @@
 import { PickListSetupViewModel } from '@hcworkspace/persist';
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { DomSanitizer } from '@angular/platform-browser';
-import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-picklistedit',
@@ -9,24 +7,27 @@ import { Observable } from 'rxjs';
   styleUrls: ['./picklistedit.component.scss']
 })
 export class PicklisteditComponent implements OnInit {
-  @Input() tenantPicklistsForEstimate: Observable<PickListSetupViewModel[]>; //for dropdowns
+  @Input() tenantPicklistsForEstimate: PickListSetupViewModel[];
   @Input() selectedPicklistId: string;
   @Input() used: boolean;
   @Input() beforeSavingPicklist: (picklistId: string) => boolean;
   @Output() removePicklistSelected: EventEmitter<string> = new EventEmitter();
   @Output() picklistSelectedChanged: EventEmitter<PickListSetupViewModel> = new EventEmitter();
-  constructor(public sanitizer: DomSanitizer) { this.validateCallBackPicklistNotTaken = this.validateCallBackPicklistNotTaken.bind(this); }
+
+  constructor() { this.validateCallBackPicklistNotTaken = this.validateCallBackPicklistNotTaken.bind(this); }
 
   ngOnInit() {
-  
+
   }
 
   removePicklist(e) {
-    this.removePicklistSelected.emit(e);
+   this.removePicklistSelected.emit(e);
+   
   }
 
   onPicklistChanged(e) {
-    this.picklistSelectedChanged.emit(e);
+    const copyPicklistIndex = this.tenantPicklistsForEstimate.findIndex(x=>x.id === e.id);
+    this.picklistSelectedChanged.emit(this.tenantPicklistsForEstimate[copyPicklistIndex]);
   }
 
   validateCallBackPicklistNotTaken(e) {

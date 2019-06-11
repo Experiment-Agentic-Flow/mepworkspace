@@ -5,43 +5,34 @@ import { Observable } from 'rxjs/internal/Observable';
 import { HttpClient } from '@angular/common/http';
 import { of } from 'rxjs';
 import { PersistConfig } from '../../config/models/PersistConfig';
-import { User, Customer } from '../../+state/license/customer.reducer';
-import { License, Entitlement } from '@hcworkspace/persist';
+import { Customer } from '../../+state/license/customer.reducer';
 import { LogsFacade } from '@hcworkspace/logger';
+import { Entitlement } from '../models/entitlement-model';
+import { License, TrimbleLicense } from '../../+state/license/license.reducer';
+import { ValidationError } from '../../+state/license/license.actions';
+import { RequestTrialPayload } from '../models/requestTrial-model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class RestLicenseService {
+  
   public honeycombsku: string;
+
+  public productSku: string;
+  public trialProductSku: string;
 
   constructor(@Inject(PersistConfigService) private env: PersistConfig, private httpClient: HttpClient, private logsFacade: LogsFacade) {
     this.honeycombsku = this.env.productSKU;
+    this.productSku = this.env.productSKUv2;
+    this.trialProductSku = this.env.trialproductSKU;
   }
 
   getCustomers(): Observable<Customer[]> {
-    return this.httpClient.get<Customer[]>(this.env.licenseURI + '/customer/list').pipe(
+    return this.httpClient.get<Customer[]>(this.env.licenseURIv2 + `/customer/activations?sku=${this.productSku}&trialSku=${this.trialProductSku}`).pipe(
       catchError(this.handleError('getCustomers', []))
     );
-  }
-
-  addUserCustomer(customerId: string, email: string, adminEmail: string): Observable<User> {
-    const data = { 'emails': email, 'adminEmails': adminEmail };
-    return this.httpClient.post<null>(this.env.licenseURI + '/customer/' + customerId + '/users/add', data).pipe(
-      catchError(this.handleError('addUserCustomer', null)
-    ));
-  }
-
-  addUser(user: User): Observable<User> {
-    return this.httpClient.put<User>(this.env.licenseURI + '/user', user).pipe(
-      catchError(this.handleError('addUser', null)
-    ));
-  }
-
-  getUsers(customerId: string): Observable<User[]> {
-    return this.httpClient.get<User[]>(this.env.licenseURI + '/user/list/'+ customerId).pipe(
-      catchError(this.handleError('getUsers', null)
-    ));
+    
   }
 
   saveCustomer(customer: Customer): Observable<Customer> {
@@ -70,11 +61,32 @@ export class RestLicenseService {
     );
   }
 
-  addCustomerClaim(customerId: string): Observable<any> {
-    return this.httpClient.post<any>(this.env.authenticationURI + '/authentication/customer/' + customerId, null).pipe(
+  addCustomerClaim(customerId: string, sku: string): Observable<any> {
+    return this.httpClient.post<any>(this.env.authenticationURIv2 + '/authentication/customer/' + customerId + '?sku=' + sku, null).pipe(
       catchError(this.handleError('addCustomerClaim', null))
     );
   }
+
+  checkoutLicense(sku: string): Observable<TrimbleLicense> {
+    return this.httpClient.post<TrimbleLicense>(this.env.licenseURIv2 + '/license/' + sku, null).pipe(
+    );
+  }
+
+  validateLicense(): Observable<any> {
+    return this.httpClient.get<any>(this.env.licenseURIv2 + '/license/validate').pipe(
+      catchError(this.handleError('validateLicense', ValidationError))
+    );
+  }
+
+  requestTrial(): Observable<any> {
+    const payload : RequestTrialPayload = {trialSku: this.trialProductSku}
+    return this.httpClient.post<any>(this.env.licenseURIv2 + '/license/createtrial', payload ).pipe(
+      catchError(this.handleError('create trial', null))
+    );
+
+  }
+  
+
 
   /**
  * Handle Http operation that failed.
@@ -85,12 +97,13 @@ export class RestLicenseService {
   private handleError<T>(operation = 'operation', result?: T) {
     return (error: any): Observable<T> => {
 
-      // TODO: send the error to remote logging infrastructure
-      console.error(error); // log to console instead
+      if (operation !== "validateLicense") {
+        console.error(error); // log to console instead
 
-      // TODO: better job of transforming error for user consumption
-      this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
-      // Let the app keep running by returning an empty result.
+        this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
+        // Let the app keep running by returning an empty result.
+  
+      }
       return of(result as T);
     };
   }

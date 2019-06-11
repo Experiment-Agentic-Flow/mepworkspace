@@ -1,6 +1,10 @@
 <div style="padding-top: 12px;">
+  <mep-missing-information-warning-box
+    (showItemsClicked)="applyMissingInformationFilter()"
+    (showAllItemsClicked)="clearFilter()">
+  </mep-missing-information-warning-box>
 
-  <dx-data-grid id="priced-items-grid" 
+  <dx-data-grid id="priced-items-grid" #pricedItemsGrid
     [dataSource]="dataSource$ | async" showRowLines="true" [showBorders]="true"
     (onExporting)="onExporting($event)"
     (onExported)="onExported($event)"
@@ -9,116 +13,127 @@
     (onContentReady)="onContentReady($event)"
     (onOptionChanged)="onOptionChanged($event)"
     (onRowPrepared)="onRowPrepared($event)"
+    (onEditorPreparing)="onEditorPreparing($event)"
     (onSelectionChanged)="onSelectionChanged($event)"
-    [selectedRowKeys]="selectedPricedItems$ | async">
+    [selectedRowKeys]="selectedPricedItems$ | async"
+    (onToolbarPreparing)="onToolbarPreparing($event)">
 
     <dxo-scrolling mode="virtual"></dxo-scrolling>
 
     <dxo-search-panel
-        [visible]="true" 
-        [width]="240" 
+        id = "searchBox"
+        [visible]="true"
+        [width]="240"      
         placeholder="Search...">
     </dxo-search-panel>
 
-    <dxo-filter-row 
-        [visible]="false" 
-        [applyFilter]="currentFilter">
+    <dxo-sorting mode="multiple"></dxo-sorting>
+
+    <dxo-filter-row
+        [visible]="false"
+        [applyFilter]="applyFilterWhen">
     </dxo-filter-row>
 
-    <dxo-export [enabled]="true" fileName="Priced items {{currentDate | date: 'yyyy-MM-dd-HH-mm'}}" [allowExportSelectedData]="true"></dxo-export>
+    <dxo-export [enabled]="true" fileName="Priced items {{currentDate | date: 'yyyy-MM-dd-HH-mm'}}" [allowExportSelectedData]="true"
+      [customizeExcelCell]="customizeExcelCell">
+    </dxo-export>
 
     <dxo-selection mode="multiple" showCheckBoxesMode="always"></dxo-selection>
-    
+
     <dxo-column-chooser [enabled]="true" mode="select"></dxo-column-chooser>
 
-    <dxo-grouping [contextMenuEnabled]="true" [autoExpandAll]="false" expandMode="buttonClick"></dxo-grouping>
-    <dxo-group-panel [visible]="true"></dxo-group-panel>
-    
-    <dxo-summary>
-      <dxi-group-item column="totalPrice" summaryType="sum" 
-        [customizeText]="formatPriceSummaryTotal" 
+    <dxo-grouping [contextMenuEnabled]="false" [autoExpandAll]="false" expandMode="buttonClick"></dxo-grouping>
+
+    <dxo-summary [calculateCustomSummary]="sortForItemTypeGrouping">
+
+      <dxi-group-item column="totalPrice" summaryType="sum" [customizeText]="formatPriceSummaryTotal"
         displayFormat="{0}" [showInGroupFooter]="false" [alignByColumn]="true">
       </dxi-group-item>
-      <dxi-group-item column="totalLabor" summaryType="sum" displayFormat="{0}" 
+
+      <dxi-group-item column="totalLabor" summaryType="sum" displayFormat="{0}"
         [customizeText]="formatLaborSummaryTotal"
         [showInGroupFooter]="false" [alignByColumn]="true">
       </dxi-group-item>
+
+      <dxi-group-item summaryType="custom" name="itemTypeSummary"></dxi-group-item>
+      
     </dxo-summary>
-    
+
+    <dxi-sort-by-group-summary-info summaryItem="itemTypeSummary" sortOrder="asc" groupColumn="itemType" ></dxi-sort-by-group-summary-info>
+
     <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
-    
+
     <!-- Column Definitions-->
     <dxi-column type="selection" [showInColumnChooser]="false"></dxi-column>
-    
-    <dxi-column dataField="system" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" 
-      [allowEditing]="false" width="150" [showInColumnChooser]="false">
-    </dxi-column>
-    
-    <dxi-column dataField="material" headerCellTemplate="defaultHeaderCell" cellTemplate="materialCell" groupCellTemplate="groupedHeaderCell" 
-      [allowEditing]="false" [width]="150" >
+
+    <dxi-column dataField="drawingName" caption="Drawing" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
+      [allowEditing]="false" width="150" [showInColumnChooser]="false" [allowSearch]="false" [visible]="false">
     </dxi-column>
 
-    <dxi-column dataField="itemType" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" 
-      [width]="80" [allowEditing]="false" [showInColumnChooser]="false">
+    <dxi-column dataField="system" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
+      [allowEditing]="false" width="150" [showInColumnChooser]="false" [allowSearch]="false" [visible]="false">
     </dxi-column>
 
-    <dxi-column dataField="itemDescription" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" 
+    <dxi-column dataField="material" headerCellTemplate="defaultHeaderCell" cellTemplate="materialCell" groupCellTemplate="groupedHeaderCell"
+      [allowEditing]="false" [width]="150" [visible]="false" >
+    </dxi-column>
+
+    <dxi-column dataField="itemType" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
+      [width]="100" [allowEditing]="false" [showInColumnChooser]="false" [sortingMethod]="sortPricedItemsByItemType" [calculateSortValue]="getItemTypeSortValue" 
+      [sortIndex]="0" sortOrder="asc" [allowSorting]="true">
+    </dxi-column>
+
+    <dxi-column dataField="itemDescription" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
       [allowEditing]="false" [allowGrouping]="false" [showInColumnChooser]="false">
     </dxi-column>
 
-    <dxi-column dataField="size" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" 
-      [width]="70" [allowEditing]="false" [allowGrouping]="false" [allowSearch]="false" [showInColumnChooser]="false">
+    <dxi-column dataField="size" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
+      [width]="70" [allowEditing]="false" [allowGrouping]="false" [allowSearch]="false" [showInColumnChooser]="false" calculateSortValue="sortableSize">
     </dxi-column>
 
-    <dxi-column dataField="manufacturer" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" 
+    <dxi-column dataField="manufacturer" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
       width="120" [allowEditing]="false" [showInColumnChooser]="false">
     </dxi-column>
 
-    <dxi-column dataField="quantity" headerCellTemplate="defaultHeaderCell" cellTemplate="quantityCell" groupCellTemplate="groupedHeaderCell" 
+    <dxi-column dataField="quantity" headerCellTemplate="defaultHeaderCell" cellTemplate="quantityCell" groupCellTemplate="groupedHeaderCell"
       [width]="100" [allowEditing]="false" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false">
     </dxi-column>
-      
-    <dxi-column dataField="price" headerCellTemplate="priceHeader" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" 
+
+    <dxi-column dataField="price" headerCellTemplate="priceHeader" cellTemplate="precisionTwoCell" groupCellTemplate="groupedHeaderCell"
       [width]="70"  [allowEditing]="false" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false">
-      <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
     </dxi-column>
 
-    <dxi-column dataField="priceUnit" headerCellTemplate="priceUnitHeader" cellTemplate="priceUnitCell" groupCellTemplate="groupedHeaderCell" 
+    <dxi-column dataField="priceUnit" headerCellTemplate="priceUnitHeader" cellTemplate="priceUnitCell" groupCellTemplate="groupedHeaderCell"
       [width]="70"  [allowEditing]="false" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [visible]="false">
     </dxi-column>
 
-    <dxi-column dataField="discountMultiplier" headerCellTemplate="discountMultiplierHeader" cellTemplate="editableCell" groupCellTemplate="groupedHeaderCell" 
-      [width]="80" [allowEditing]="true" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }">
-        <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
-        <dxi-validation-rule type="range" min="0.001" max="99.999" ignoreEmptyValue="false" message="Discount multiplier must be a number between 0.001 and 99.999"></dxi-validation-rule>
-        <dxi-validation-rule type="required" message="Discount multiplier is a required value"></dxi-validation-rule> 
+    <dxi-column dataField="discountMultiplier" headerCellTemplate="discountMultiplierHeader" cellTemplate="discountMultiplierCell" groupCellTemplate="groupedHeaderCell"
+      [width]="80" [allowEditing]="allowEditing$ | async" [cssClass]="isEditableClass$ | async" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }" >
+        <dxi-validation-rule type="range" min="0.000" ignoreEmptyValue="false" message="Discount multiplier must be a number greater than or equal to 0"></dxi-validation-rule>
+        <dxi-validation-rule type="required" message="Discount multiplier is a required value"></dxi-validation-rule>
     </dxi-column>
 
-    <dxi-column dataField="netPrice" headerCellTemplate="netPriceHeader" cellTemplate="editableCell" groupCellTemplate="groupedHeaderCell" 
-      [width]="80" [allowEditing]="true" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [editorOptions]="{format: '#0.00' }">
-        <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
-        <dxi-validation-rule type="range" min="0.01" max="99999.00" message="Net price must be between 0.01 and 99999.00" ></dxi-validation-rule>
+    <dxi-column dataField="netPrice" headerCellTemplate="netPriceHeader" cellTemplate="precisionTwoCell" groupCellTemplate="groupedHeaderCell"
+      [width]="80" [allowEditing]="allowEditing$ | async" [cssClass]="isEditableClass$ | async" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [editorOptions]="{format: '#0.00' }">
+        <dxi-validation-rule type="range" min="0.00" max="99999.00" message="Net price must be between 0.00 and 99999.00" ></dxi-validation-rule>
         <dxi-validation-rule type="required" message="Net price is a required value"></dxi-validation-rule>
     </dxi-column>
 
-    <dxi-column dataField="laborHours" headerCellTemplate="laborHoursHeader" cellTemplate="editableCell" groupCellTemplate="groupedHeaderCell" 
-      [width]="70" [allowEditing]="true" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }">
-        <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
+    <dxi-column dataField="laborHours" headerCellTemplate="laborHoursHeader" cellTemplate="precisionThreeCell" groupCellTemplate="groupedHeaderCell"
+      [width]="70" [allowEditing]="allowEditing$ | async" [cssClass]="isEditableClass$ | async" [allowGrouping]="false" alignment="right" [showInColumnChooser]="false" [editorOptions]="{format: '#0.000' }">
         <dxi-validation-rule type="range" reevaluate="true" min="0.0" message="Labor must be a value of 0.0 or greater" ></dxi-validation-rule>
         <dxi-validation-rule type="numeric" reevaluate="true" message="Labor must be a number"></dxi-validation-rule>
         <dxi-validation-rule type="required" reevaluate="true" message="Labor is a required value"></dxi-validation-rule>
     </dxi-column>
 
-    <dxi-column dataField="totalPrice" name="totalPrice" headerCellTemplate="totalPriceHeader" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
-      [width]="80" [allowEditing]="false" [allowGrouping]="false" [allowSearch]="false" alignment="right"  [showInColumnChooser]="false">
-        <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
+    <dxi-column dataField="totalPrice" name="totalPrice" headerCellTemplate="totalPriceHeader" cellTemplate="precisionTwoCell" groupCellTemplate="groupedHeaderCell"
+      [width]="90" [allowEditing]="false" [allowGrouping]="false" [allowSearch]="false" alignment="right"  [showInColumnChooser]="false">
     </dxi-column>
 
-    <dxi-column dataField="totalLabor" name="totalLabour" headerCellTemplate="totalLaborHeader" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
+    <dxi-column dataField="totalLabor" name="totalLabour" headerCellTemplate="totalLaborHeader" cellTemplate="precisionThreeCell" groupCellTemplate="groupedHeaderCell"
       [width]="90" [allowEditing]="false" [allowGrouping]="false" [allowSearch]="false" alignment="right" [showInColumnChooser]="false">
-      <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
     </dxi-column>
-      
+
     <!-- Column Header Templates-->
     <div *dxTemplate="let cell of 'defaultHeaderCell'" [attr.data-test-header]="cell.column.dataField">
         {{cell.column.caption}}
@@ -135,66 +150,98 @@
     <div *dxTemplate="let cell of 'totalPriceHeader'" [attr.data-test-header]="cell.column.dataField">Total<br>{{'Price ({:$})' | localeAwareFormatter}}</div>
 
     <div *dxTemplate="let cell of 'totalLaborHeader'" [attr.data-test-header]="cell.column.dataField">Total<br>Labor (hrs)</div>
-    
+
     <!-- Cell Templates-->
     <div *dxTemplate="let cell of 'defaultCell'"
       [attr.data-test-row]="cell.rowIndex"
-      [attr.data-test-field]="cell.column.dataField">
+      [attr.data-test-field]="cell.column.dataField"
+      [ngClass]="{'edited-cell-value': formatEditedCell(cell)}">
       {{cell.text}}
     </div>
 
-    <!-- Editable cell Templates-->
-    <div *dxTemplate="let cell of 'editableCell'"
+    <div *dxTemplate="let cell of 'precisionTwoCell'"
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
-      [ngClass]="{'edited-cell-value': cell.data[cell.column.dataField] !== cell.data[cell.column.dataField + 'Original']}">
-      {{cell.text}}
+      [ngClass]="{'edited-cell-value': formatEditedCell(cell), 'warning-cell-value': isWarningNecessary(cell)}">
+      {{cell.text | number: '1.2-2'}}
+    </div>
+
+    <div *dxTemplate="let cell of 'precisionThreeCell'"
+      [attr.data-test-row]="cell.rowIndex"
+      [attr.data-test-field]="cell.column.dataField"
+      [ngClass]="{'edited-cell-value': formatEditedCell(cell), 'warning-cell-value': isWarningNecessary(cell)}">
+      {{cell.text | number: '1.3-3'}}
+    </div>
+
+    <div *dxTemplate="let cell of 'discountMultiplierCell'"
+      [attr.data-test-row]="cell.rowIndex"
+      [attr.data-test-field]="cell.column.dataField"
+      [ngClass]="{'edited-cell-value': formatEditedCell(cell)}">
+      <span *ngIf="cell.data.price > 0">{{cell.text | number: '1.3-3'}}</span>
     </div>
 
     <div *dxTemplate="let cell of 'materialCell'"
-      class="image-cell" 
-      [attr.data-test-row]="cell.rowIndex" 
+      class="image-cell"
+      [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField">
       <!-- When grouping is applied phantom images are being displayed in the group footer. Hiding when there is no actual data backing the cell  -->
       <img *ngIf="cell.data.material" src="assets/images/material_icon_abs.png"/>&nbsp;{{cell.data.material}}
     </div>
 
-    <div *dxTemplate="let cell of 'quantityCell'" 
+    <div *dxTemplate="let cell of 'quantityCell'"
       [attr.data-test-field]="cell.column.dataField">
-      {{cell.data.quantity}}&nbsp;{{cell.data.quantityUnit}}
+      {{cell.data.quantity | number: '1.2-2'}}&nbsp;{{cell.data.quantityUnit }}
     </div>
 
     <!-- Grouped Header Template -->
     <div *dxTemplate="let cell of 'groupedHeaderCell'" [attr.data-test-group-header]="cell.column.dataField" [attr.data-test-group-value]="cell.key">
-        <dx-check-box id="selectGroupCheckbox" 
-          [value]="isGroupSelected(cell) | async" 
+        <dx-check-box id="selectGroupCheckbox"
+          [elementAttr]="{ class: 'dx-datagrid-checkbox-size' }"
+          [value]="isGroupSelected(cell) | async"
           (onValueChanged)="toggleGroupRowSelection($event.value, cell)">
       </dx-check-box>
         &nbsp; {{cell.text}}
     </div>
-  </dx-data-grid>
 
+    <div *dxTemplate="let data of 'groupPicker'">
+      <mep-grouping [selectedColumns]="pickedGroups$ | async" (selectedColumnsChange)="pickedGroups$.next($event)" [availableColumns]="groupPickerOptions"></mep-grouping>
+    </div>
+
+    <div *dxTemplate="let data of 'exportButton'">
+      <button type="button" class="btn btn-special" (click)="exportToExcel()" id="priced-items-grid-export-button">
+        {{(selectedPricedItems$ | async).length > 0 ? 'Export selected items' : 'Export all items'}}
+      </button>
+    </div>
+  </dx-data-grid>
 </div>
 
-<footer class="d-flex">
-  <a [routerLink]="['/takeoff']" class="btn btn-link align-self-center" data-test="back-takeoff">
-    <i class="fas fa-chevron-left"></i>
-    Back
-  </a>
-  <mep-apply-discount class="align-self-center"></mep-apply-discount>
-  <div class="d-flex ml-auto control-panel px-3">
-    <div class="p-1 align-self-center"> 
-      <h5 class="text-left mb-0">LABOR</h5>
-      <span class="value" data-test="total-labor">{{ totalLaborHours$ | async | number:'1.3-3' }}</span> hrs
-    </div>
-    <div class="separator align-self-center mx-2"></div>
-    <div class="p-1 align-self-center">
-      <h5 class="text-left mb-0">MATERIAL</h5>
-      <span class="value" data-test="total-material">{{ '{0:$}' | localeAwareFormatter:(totalMaterialCost$ | async) }}</span>
+
+<div class="footer">
+  <mep-apply-discount *ngIf="allowEditing$ | async" class="align-self-center"></mep-apply-discount>
+  
+  <div class="pricing-button">
+    <div class="footer-totals">
+
+      <div class="total-holder">
+        <div class="total-title">
+          Labor Total
+        </div>
+        <div class="total-value" data-test="total-labor">
+          {{ totalLaborHours$ | async | number:'1.3-3' }} <span class="value-units">hrs</span>
+        </div>
+      </div>
+    
+      <div class="total-holder">
+        <div class="total-title">
+          Project Total
+        </div>
+        <div class="total-value" data-test="total-material">
+          {{ '{0:$}' | localeAwareFormatter:(totalMaterialCost$ | async) }}
+        </div>
+      </div>
+
     </div>
 
-    <div class="m-2 align-self-center">
-      <a class="btn btn-primary" data-test="button-next" [routerLink]="['../quoted-items']">Next: Quoted Items</a>
-    </div>
+    <a class="btn btn-primary btn-lg btn-block" id="anchorQuotedItems" data-test="button-next" [routerLink]="['../closeout']">Next: Closeout</a>
   </div>
-</footer>
+</div>

@@ -9,5 +9,6 @@ export class LibraryDataDto {
     workBreakdownTypeIds: string[];
     items: ItemDto[];
     wbs: WbsDto[];
-    costcenters: CostCenterDto[];
+    costCenters: CostCenterDto[];
+    enablePricing: boolean;
 }

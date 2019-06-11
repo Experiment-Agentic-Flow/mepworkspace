@@ -20,9 +20,6 @@
     "estimates": {
       "tags": []
     },
-    "account": {
-      "tags": []
-    },
     "license": {
       "tags": []
     },
@@ -84,6 +81,9 @@
       "tags": []
     },
     "logger": {
+      "tags": []
+    },
+    "command-broker": {
       "tags": []
     }
   }

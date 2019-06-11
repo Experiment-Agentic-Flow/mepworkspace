@@ -1,12 +1,12 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
-import { CloseoutFacade, LaborPayloadModel, CloseoutService, LaborRateType } from '@hcworkspace/persist';
+import { CloseoutFacade, LaborPayloadModel, LaborSection } from '@hcworkspace/persist';
 import { takeWhile } from 'rxjs/operators';
  
 
 @Component({
   selector: 'mep-labor',
   templateUrl: './labor.component.html',
-  styleUrls: ['./labor.component.css']
+  styleUrls: ['./labor.component.scss']
 })
 export class LaborComponent implements OnInit, OnDestroy {
 
@@ -14,17 +14,21 @@ export class LaborComponent implements OnInit, OnDestroy {
   @Output() updateFooterNav: EventEmitter<string> = new EventEmitter();
   @Output() saveLabor: EventEmitter<LaborPayloadModel> = new EventEmitter();
   laborAsync = this.closeoutFacade.labor$;
+  breakdownAsync = this.closeoutFacade.breakdown$;
+
   directLaborMenuVisible = true;
   crewRateVisible = false;
-  alive = true;
+
 
   indirectLaborMenuVisible = true;
   indirectLaborVisible = false;
 
   breakdownLaborMenuVisible = true;
+  breakMasterVisible = false;
+
   isLaborLanded:boolean;
   showDirectLaborTotal: boolean;
-
+  alive = true;
   constructor(private closeoutFacade: CloseoutFacade) { }
 
   ngOnInit() {
@@ -33,46 +37,80 @@ export class LaborComponent implements OnInit, OnDestroy {
       this.isLaborLanded = landedLabor;
       if (this.isLaborLanded) {
         this.directLaborMenuVisible = true;
-        this.indirectLaborMenuVisible = true;
-        this.breakdownLaborMenuVisible = true;
         this.crewRateVisible = false;
+
+        this.indirectLaborMenuVisible = true;
         this.indirectLaborVisible = false;
-  
+
+        this.breakdownLaborMenuVisible = true;
+        this.breakMasterVisible = false;
       }
     });
     this.checkShowIndirectLaborTotals();
-
-  
-   
   }
+  
   checkShowIndirectLaborTotals(){
     this.closeoutFacade.onShowDirectLaborTotals.pipe(takeWhile(() => this.alive)).subscribe(showDirectLabTots => {
-      this.showDirectLaborTotal = showDirectLabTots;
+      //this.showDirectLaborTotal = showDirectLabTots;
+      if (showDirectLabTots){
+        this.directLaborMenuVisible = true;
+        this.crewRateVisible = false;
+
+        this.indirectLaborMenuVisible = true;
+        this.indirectLaborVisible = false;
+
+        this.breakdownLaborMenuVisible = true;
+        this.breakMasterVisible = false;
+      }
     });
   }
 
   setVisibility(component) {
+    this.closeoutFacade.DirectLaborTotalsShow(false);
     switch (component) {
       case 'mep-crewrate':
         {
-        
-          this.crewRateVisible = true;
-          this.indirectLaborVisible = false;
           this.directLaborMenuVisible = false;
+          this.crewRateVisible = true;
+
           this.indirectLaborMenuVisible = false;
+          this.indirectLaborVisible = false;
+
           this.breakdownLaborMenuVisible = false;
+          this.breakMasterVisible = false;
+
           this.updateFooterNav.emit('mep-crewrate');
+          this.closeoutFacade.sectionStarted(LaborSection.Direct);
           break;
         }
       case 'mep-indirectlabor':
         {
-         
+          this.directLaborMenuVisible = false;
+          this.crewRateVisible = false;
+          
+          this.indirectLaborMenuVisible = false;
           this.indirectLaborVisible = true;
+
+          this.breakdownLaborMenuVisible = false;
+          this.breakMasterVisible = false;
+
+          this.updateFooterNav.emit('mep-indirectlabor');
+          this.closeoutFacade.sectionStarted(LaborSection.Indirect);
+          break;
+        }
+        case 'mep-breakmaster':
+        {
           this.crewRateVisible = false;
           this.directLaborMenuVisible = false;
+
           this.indirectLaborMenuVisible = false;
+          this.indirectLaborVisible = false;
+
           this.breakdownLaborMenuVisible = false;
-          this.updateFooterNav.emit('mep-indirectlabor');
+          this.breakMasterVisible = true;
+
+          this.updateFooterNav.emit('mep-breakmaster');
+          this.closeoutFacade.sectionStarted(LaborSection.Breakdown);
           break;
         }
     }
@@ -82,10 +120,26 @@ export class LaborComponent implements OnInit, OnDestroy {
     this.updateFooterNav.emit(e);
   }
 
-
-
   onSaveLabor(e: LaborPayloadModel) {
     this.saveLabor.emit(e);
+  }
+
+  roundTo(n, digits) {
+    let negative = false;
+    if (!digits) {
+      digits = 0;
+    }
+    if (n < 0) {
+      negative = true;
+      n = n * -1;
+    }
+    const multiplicator = Math.pow(10, digits);
+    n = parseFloat((n * multiplicator).toFixed(11));
+    n = (Math.round(n) / multiplicator).toFixed(3);
+    if( negative ) {    
+    	n = (n * -1).toFixed(3);
+    }
+    return n;
   }
 
   ngOnDestroy() {

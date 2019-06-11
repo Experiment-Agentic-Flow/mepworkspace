@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from "@angular/core"
+import { Component, OnInit, ViewChild, Inject } from "@angular/core"
 import { Location } from "@angular/common";
 import { HttpErrorResponse } from "@angular/common/http"
 import { Router } from "@angular/router"
@@ -12,21 +12,21 @@ import { RoleServiceClient } from "../../common/serviceClients/RoleServiceClient
 import { UserServiceClient } from "../../common/serviceClients/UserServiceClient"
 import { forkJoin } from "rxjs"
 
-import { SearchPersonLogic } from "./SearchPersonLogic"
 import { InvitePersonsLogic, ProjectRole, PersonToInvite } from "./InvitePersonsLogic"
 import { ProjectCreationLogic, WizardHelper } from "./ProjectCreationLogic"
-import { NameSearchType, SuggestionSelection } from "../../common/components/autoComplete/SearchProviders"
+import { NameSearchType, SuggestionSelection } from "../../../../../libs/twine-libraries/src/lib/common/autoComplete/SearchProviders"
 import { UserSystems } from "../../common/utilities/UserSystems"
 import { FileHelper } from "../../common/utilities/FileHelper"
 import { ProjectArchitectDto } from "./dto/ProjectArchitect"
 import { ProjectClientDto } from "./dto/ProjectClient"
 import { ProjectTypeDto } from "./dto/ProjectType";
 
-import { LocalizationManager } from "../../common/localization/LocalizationManager"
+import { LocalizationManager } from "../../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager"
 import { NomenclatureManager, NomenclatureItems } from "../../common/localization/NomenclatureManager"
 import { ProjectDto } from "./dto/Project";
 import { ErrorMessagesComponent } from "../../common/components/ErrorMessagesComponent";
-import { DateTimeFormats } from "../../common/localization/DateTimeFormats"
+import { DateTimeFormats } from "../../../../../libs/twine-libraries/src/lib/common/localization/DateTimeFormats"
+import { LegacyTwineConfigService, LegacyTwineConfig } from "../../legacyTwineConfig";
 
 @Component({
     selector: "project-creation",
@@ -65,7 +65,8 @@ export class ProjectCreationComponent extends ProjectCreationLogic implements On
         private readonly roleClient: RoleServiceClient,
         private readonly userClient: UserServiceClient,
         public readonly dateTimeFormats: DateTimeFormats,
-        public readonly nomenclatureManager: NomenclatureManager) {
+        public readonly nomenclatureManager: NomenclatureManager,
+        @Inject(LegacyTwineConfigService) private readonly _legacyTwineConfig: LegacyTwineConfig) {
 
         super();
         // this is declared in the base class
@@ -226,7 +227,7 @@ export class ProjectCreationComponent extends ProjectCreationLogic implements On
     }
 
     // Step 2 stuff
-    private readonly invitePersonsLogic = new InvitePersonsLogic(this.userSystems);
+    private readonly invitePersonsLogic = new InvitePersonsLogic(this.userSystems, this._legacyTwineConfig);
 
     private setEveryOne() {
         this.searchPersonLogic.init(this.members);

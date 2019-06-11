@@ -1,6 +1,21 @@
-import { Component, Input, ViewChild } from "@angular/core"
+import { Component, Input, ViewChild, OnInit, Output, EventEmitter, OnChanges, SimpleChanges } from "@angular/core"
 import { TabsComponent } from "../../../common/tabs/TabsComponent"
-import { ItemDto } from "apps/twineui/src/app/dto/item";
+import { ItemColumn, Selected } from "../ItemsContainer/ItemsContainerComponent";
+import { DropdownItem } from '../../../common/BaseDropdown';
+import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
+import { ItemVM as Item, ItemVM } from "apps/twineui/src/app/viewModel/item";
+import { CostVM as CostItem} from "apps/twineui/src/app/viewModel/cost";
+import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
+import { WbsTypeVM as WbsType } from "apps/twineui/src/app/viewModel/wbstype";
+import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
+//import { ItemColumn } from "../ItemsContainer/ItemsContainerComponent";
+import { ItemRow, GrandCostItem } from "../ItemRowContainer/item-row";
+import { LocalizationManager } from '../../../common/localization/LocalizationManager';
+import { MoreKeys } from '../../../common/MoreMenuComponent';
+import { RowHelper, RowHelperColors } from '../../../utils/row-helper/row-helper';
+import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
+import { Subject } from "rxjs";
+import { FieldUtils } from '../../../utils/fieldutils/fieldutils'
 
 @Component({
     selector: "item-row-container",
@@ -9,27 +24,320 @@ import { ItemDto } from "apps/twineui/src/app/dto/item";
         "./ItemRowContainerComponent.css"
     ]
 })
-export class ItemRowContainerComponent {
+export class ItemRowContainerComponent implements OnInit, OnChanges {
+    private itemUpdateSub: any;
+
     // Mainly for test
     @ViewChild(TabsComponent) tabsComp: TabsComponent;
+    //@Input() isExpanded = false;
+    @Input() library: LibraryDataVM;
+    @Input() selected: Selected;
+    @Input() itemRow: ItemRow;
+    //@Input() item: Item;
+    @Input() itemColumnInfos: {fieldName: string, width: string}[];  //optional
+    @Input() testItemUniqueItemCode: {exists: (value: string) => boolean}; 
+    @Output() fieldChanged = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object}>();
+    @Output() itemAdded = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem}>();
+    @Output() itemDeleted = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem}>();
+    @Output() itemDuplicated = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem}>();
+    
+    collapseChildWbsLists: Subject<any> = new Subject();
 
-    isExpanded: boolean = false;
+    collapseWbsLists(dummy: any) {
+        this.collapseChildWbsLists.next(1);
+    }
+    
+    menuItems: DropdownItem[] = [];
+    private _itemRow: ItemRow;
+    public unitSearchProvider; // TODO
+    public item: Item;
+    //public systemCostTypes: CostType[] = [];
+    private nameof = <T>(name: keyof T) => name;
 
-    @Input() item: ItemDto;
+    constructor(private rowHelper: RowHelper, private itemService: CostLibraryItemService){}
 
-    get id() {
-        return `irc${this.item.id}`;
+    ngOnChanges(changes: SimpleChanges) {
+        //console.log("ItemRowContainerComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
+        //if (Object.keys(changes).any(key => key == this.nameof<ItemRowContainerComponent>("itemRow")))
+            this.initFromInputs();
+        
+        if (changes["itemRow"] && changes["itemRow"].currentValue){
+            this.menuItems.clear();
+
+            let menuItem = new DropdownItem(LocalizationManager.getElementText('Generic_Duplicate'));
+            menuItem.key = MoreKeys.Duplicate;
+            menuItem.visible = !this.itemRow.item.isNewRow;
+            this.menuItems.push(menuItem);
+
+            menuItem = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
+            menuItem.key = MoreKeys.Delete;
+            menuItem.disabled = this.itemRow.item.pendingDelete;
+            this.menuItems.push(menuItem);
+        }
+    }
+ 
+    initFromInputs() {
+        this.item = undefined;
+        if (this.itemRow)
+            this.item = this.itemRow.item;
+
+        //this.systemCostTypes = this.library.systemCostTypes;
     }
 
-    get description() {
-        return this.item.description;
+    get id() {
+        return this.item ? `irc${this.item.id}` : "none";
+    }
+
+    get wbsKeys() {
+        return this.item && this.item.wbses ? Object.keys(this.item.wbses) : [];
+    }
+
+    get wbsTypes() {
+        //console.log(this.library ? "got library" : "no library");
+        //console.log(this.library && this.library.wbsTypes ? "got types" : "no types");
+        return this.library.wbsTypes;
     }
 
     // TODO: Need ItemRow as view model of ItemDto or move isSelected (and others) to ItemDto
-    isSelected = false;
+    //isSelected = false;
 
+    ngOnInit(){
+    }
+
+    ngOnDestroy() {
+        if (this.itemUpdateSub)
+          this.itemUpdateSub.unsubscribe();
+    }
+    
     onExpandCollapseClick() {
-        this.isExpanded = !this.isExpanded;
-        this.isSelected = true;
+        //this.isExpanded = !this.isExpanded;
+        //this.isSelected = true;
+        //this.selected.item = this.isExpanded ? this.item : null;
+
+        if (! this.selected.itemRow) {
+            let div = document.getElementById("items-list");
+            let scrollTop = div.scrollTop;
+            //this.selected.scrollY = scrollTop;
+            this.selected.itemRow = this.itemRow;
+            this.selected.itemRow.isExpanded = true;
+        }
+        else {
+            this.selected.itemRow.isExpanded = false;
+            this.selected.itemRow = null;
+        }
+    }
+
+    //this is a fix (hack) for angular virtual scroll not refreshing the items list after adding a new item to it
+    refreshLibrary(old: LibraryDataVM): LibraryDataVM {
+        let lib = new LibraryDataVM();
+
+        //duplicate the library
+        for (const key in old) {
+            if (old.hasOwnProperty(key)) {
+                lib[key] = old[key];
+            }
+        }
+
+        //duplicate the items list
+        lib.items = [];
+        for (const key in old.items) {
+            if (old.items.hasOwnProperty(key)) {
+                //duplicate the item
+                let olditem = old.items[key];
+                let item = new ItemVM();
+                for (const key2 in olditem) {
+                    if (olditem.hasOwnProperty(key2)) {
+                        item[key2] = olditem[key2];
+                    }
+                }
+                lib.items[key] = item;
+            }
+        }
+    
+        return lib;
+    }
+
+    /*
+    saveChange(item: Item, field: string) {
+        let cell = document.getElementById(this.item.id + "." + field);
+        if (cell) {
+            let before = this.item[field];
+            let after = cell.innerHTML;
+            if (before != after) {
+                if (!cell.innerText)
+                    after = " ";
+                after = after.replace(/&lt;/g, "<");
+                after = after.replace(/&gt;/g, ">");
+                
+                let values = {id: this.item.id};
+                values[field] = after;
+                
+                //this.changedItemField.emit(values);
+
+                //save to db
+                // TODO: Construct JsonPatch from changes
+                this.itemUpdateSub = this.itemService.update(values).subscribe(data => {
+                    let item = data;
+
+                    console.log("changed " + field + " from \"" + before + "\" to \"" + after + "\"");
+
+                    //test if angular refreshes
+                    //this.item[field] = "something completely different";
+
+                    //this.library = this.refreshLibrary(this.library);
+                    //this.item = this.library.items.find(i => i.id == this.item.id);
+                    
+                    //test revert the value
+                    //this.item[field] = before;
+                },
+                error => {
+                    //revert the value
+                    this.item[field] = before;
+                    //TODO: let user know
+                    console.log("error updating item " + error);
+                });
+            }
+        }
+    }
+*/
+    // rewrite of saveChanges above to receive changes object
+/*
+    saveChange2(item: Item, changes: object) {
+        const fieldNamesOfChanges = Object.keys(changes);
+        if (fieldNamesOfChanges.length > 0) {
+            const values = {id: this.item.id};
+            Object.assign(values, changes);
+            //save to db
+            // Controller's PartialUpdate doesn't return data
+            // TODO: Construct JsonPatch from changes before calling new update()
+            this.itemUpdateSub = this.itemService.update(values).subscribe(data => {
+                const itemReturned = data;
+                fieldNamesOfChanges.forEach(fieldName => {
+                    const before = item[fieldName];
+                    const after = changes[fieldName];
+
+                    console.log("changed " + fieldName + " from \"" + before + "\" to \"" + after + "\"");
+                    
+                    // update the item with the successful change
+                    item[fieldName] = after;
+                });
+            },
+            error => {
+                //revert the value
+                //this.item[field] = before;
+                //TODO: let user know
+                console.log("error updating item " + error);
+            });
+        }
+    }
+*/
+    moreClicked(key: string) {
+        if (key == MoreKeys.Duplicate){
+            // Don't disable menu since duplicate is similar to add and not destructive
+            this.itemDuplicated.emit({itemRow: this.itemRow, item: this.item});
+        } else if (key == MoreKeys.Delete){
+            this.item.pendingDelete = true;
+            this.menuItems[0].disabled = this.menuItems[1].disabled = true;
+            this.itemDeleted.emit({itemRow: this.itemRow, item: this.item});
+        }
+    }
+
+    focusChanged(itemRow: ItemRow, focused: boolean) {
+        this.rowHelper.rowHilited(focused ? itemRow : undefined);
+    }
+
+    // TODO: decide if the ItemsContainer is responsible for talking to the persist layer or if the ItemRowContainer is
+    // For now, we are passing it up
+
+    costItemFieldChanged(itemRow: ItemRow, costItem: CostItem, values: object) {
+        itemRow.costItemUpdated(costItem);
+
+
+        this.fieldChanged.emit({itemRow: itemRow, item: costItem, values: values});
+    }
+
+    grandCostItemFieldChanged(itemRow: ItemRow, grandCostItem: GrandCostItem, values: object) {
+        this.fieldChanged.emit({itemRow: itemRow, item: grandCostItem, values: values});
+    }
+
+    // looks like we will be gwtting rid of this and use the service at the source of the change instaed
+    costItemAdded(itemRow: ItemRow, costType: CostType) {
+        // const costItem = new CostItem();
+        // costItem.costType = costType;
+        // itemRow.item.costs[costType.code] = costItem;
+        
+        // this.applyCostItemsChange(itemRow);
+
+        // this.itemAdded.emit({itemRow: itemRow, item: costItem});
+    }
+    
+    // looks like we will be gwtting rid of this and use the service at the source of the change instaed
+    costItemRemoved(itemRow: ItemRow, costType: CostType) {
+        // const costItemToRemove = itemRow.item.costs[costType.code];
+        // delete(itemRow.item.costs[costType.code]);
+
+        //  // TODO save the change to persist
+        //  alert(`pretend we saved-to-persist the removal of the CostType '${costType.name}' of the item '${itemRow.item.description}'`); 
+        //  this.applyCostItemsChange(itemRow);
+
+        //  this.itemDeleted.emit({itemRow: itemRow, item: costItemToRemove});
+    }
+
+    private applyCostItemsChange(itemRow: ItemRow) {
+        // const costCenters = itemRow.collections.costCenters;
+        // //const costItems = [];
+        // //Object.keys(itemRow.item.costs).forEach(key => {
+        // //    costItems.push(itemRow.item.costs[key]);
+        // //});
+
+        // // TODO: this is a temp  solution
+        // if (costCenters && costCenters.length) {
+        //     itemRow.collections.costCenters.forEach( cc => {
+        //         itemRow.cloneCostsToCostCenter(itemRow.item.costs, cc);
+        //     });
+        // }
+        
+        this.itemRow.loadItemRowCostItems();//costItems);
+    }
+
+    itemFieldChanged(itemRow: ItemRow, values: object) {
+        //this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, fieldName: fieldName});
+        //this.saveChange2(itemRow.item, values);
+        
+        if (values["fieldName"] == "id"){
+            this.menuItems[0].visible = true;
+            // TODO: Disable inputs if pending delete/duplicate?
+        }
+    }
+
+    wbsItemAssigned(itemRow: ItemRow, wbsItem: WbsItem) {
+        itemRow.item.wbses[wbsItem.wbsType.code] = wbsItem;
+        // just one idea of how to pass this info back
+        const wbsesFieldName = this.nameof<Item>("wbses");
+        const values = {};
+        const assign = {};
+        assign[wbsItem.wbsType.code] = wbsItem;
+        values[wbsesFieldName] = assign;
+        this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, values: values});
+    }
+
+    onMouseEnter() {
+        this.rowHelper.hoveringRow = this.item;
+    }
+
+    onMouseLeave() {
+        this.rowHelper.hoveringRow = undefined;
+    }
+
+    get bgColor(){
+        if (this.item.id == undefined)
+            return RowHelperColors.newState;
+
+        if (this.rowHelper.isHiliting(this.item))
+            return RowHelperColors.hilite;
+        if (this.rowHelper.isHovering(this.item))
+            return RowHelperColors.hover;
+
+        return RowHelperColors.default;
     }
 }

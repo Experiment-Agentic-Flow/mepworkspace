@@ -21,5 +21,15 @@
     window.__environment.closeoutURI = "TBD";
     window.__environment.drawingConvertURI = "https://services.trimbleplatform.com/conversions";
     window.__environment.summaryURI = "";
+    window.__environment.socketsURI = "wss://services.trimbleplatform.ninja/sockets/ws";
     window.__environment.loggerURI = "";
+    window.__environment.version = window.__environment.Version;
+    window.__environment.environment = window.__environment.Environment;
+
+    window.__environment.licenseURIv2 = "https://services.trimbleplatform.com/licenses/v2";
+    window.__environment.authenticationURIv2 = "https://services.trimbleplatform.com/authentications/v2";
+
+    window.__environment.productSKU = "SUB-TRUEST-12M";
+    window.__environment.trialproductSKU = "SOF-TRUEST-TRIAL";
+
 }(this));

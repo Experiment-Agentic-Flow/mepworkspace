@@ -1,7 +1,8 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { PicklisteditjobitemComponent } from './picklisteditjobitem.component';
-import { DevExtremeModule } from 'devextreme-angular';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { PickListSetupViewModel } from '@hcworkspace/persist';
 
 describe('PicklisteditjobitemComponent', () => {
   let component: PicklisteditjobitemComponent;
@@ -9,7 +10,7 @@ describe('PicklisteditjobitemComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [DevExtremeModule],
+      imports: [DevextremeTestDoublesModule],
       declarations: [ PicklisteditjobitemComponent ]
     })
     .compileComponents();
@@ -24,4 +25,34 @@ describe('PicklisteditjobitemComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should emit on remove', () => {
+    const spy = spyOn(component.removePicklistSelected, 'emit');
+    component.removePicklist(0);
+    fixture.detectChanges();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should validate not taken', () => {
+
+    const foo : PickListSetupViewModel = {
+      id: 'a',
+      context: null,
+      name: 'abc',
+      used: false,
+      imageBase64: '',
+      estimateId: '',
+      tid: '',
+      createdDate: null,
+      modifiedDate: null,
+      jobItem: false
+    }
+
+    component.picklistsForEstimate = [foo];
+    
+    const res = component.validateCallBackPicklistNotTaken( {'isValid': false, 'value': 'abc'});
+    fixture.detectChanges();
+    expect(res).toBe(false);
+  })
+
 });

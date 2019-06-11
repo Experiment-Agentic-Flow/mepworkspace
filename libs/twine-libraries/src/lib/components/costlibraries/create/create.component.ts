@@ -1,27 +1,44 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { Key } from 'wijmo/wijmo';
 import { Type2ChipConfig, Type1ChipConfig, ChipItem } from '../chip/ChipComponent';
 import { ChipWbsBoxComponent } from '../chip-wbsbox/ChipWbsBoxComponent';
-import { SystemwbsesFacade, CostCenter, CostLibraryDto, CostlibrariesFacade } from '@hcworkspace/twine-persist';
-import { TextInputLogic } from '../common/TextInputLogic';
-import { TextInputComponent } from '../common/TextInputComponent';
-import { NewCostLibraryComponent } from '../newcostlibrary/newcostlibrary.component';
+import { SystemwbsesFacade, CostCenter, CostLibraryDto, CostLibrariesFacade, CostLibraryCreateDto } from '@hcworkspace/twine-persist';
+import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
+
+export const CostLibraryCreationComponentConsts = {
+  maxLengths: {
+    costLibraryName: 100
+  },
+  minLengths: {
+    LibraryName: 3
+  },
+  key: 'costlibrary'
+};
 
 // TODO: Rename to CreateLibraryComponent, avoiding collision w/ other creators
 @Component({
   selector: 'hcworkspace-create',
   templateUrl: './create.component.html',
-  styleUrls: ['./create.component.scss']
+  styleUrls: ['./create.component.scss'],
+  host: {
+    '(document:keyup)': 'onKeyUp($event)'
+  }
 })
-export class CreateComponent extends NewCostLibraryComponent implements OnInit {
+export class CreateComponent implements OnInit {
+  public name: TextInputLogic;
+  consts = CostLibraryCreationComponentConsts;
   public createCostLibraryURL: string;
   enableOrDisableButtons: boolean = false;
+  enableOrDisableRadioButton: boolean = false;
   wizardWbsChipConfig = new Type2ChipConfig();
   wizardCostCenterChipConfig = new Type1ChipConfig(false);
   systemWbses = null;
   costCenters: CostCenter[] = [];
   costLibrary: CostLibraryDto;
+  public key = CostLibraryCreationComponentConsts.key;
+  public selectedWbsIds: string[] = [];
 
   nomenclature = {
     wizard1Title: 'CREATE NEW COST LIBRARY',
@@ -40,10 +57,13 @@ export class CreateComponent extends NewCostLibraryComponent implements OnInit {
   constructor(
     private router: Router,
     private systemWbsesFacade: SystemwbsesFacade,
-    private costLibraryFacade: CostlibrariesFacade
+    private costLibraryFacade: CostLibrariesFacade
   ) {
-    super();
     this.createCostLibraryURL = '/libraries/costs/create';
+    this.name = new TextInputLogic();
+    this.name.setInitialValue('Cost Library [1]');
+    this.name.validateKey = () => this.validateNameKey();
+    this.name.validateBlur = () => this.validateNameBlur();
   }
 
   ngOnInit() {
@@ -54,12 +74,6 @@ export class CreateComponent extends NewCostLibraryComponent implements OnInit {
   cancel() {
     if (this.router.url.match(this.createCostLibraryURL)) {
       this.router.navigate(['/libraries']);
-    }
-  }
-
-  onTabKeyEscape(event: KeyboardEvent) {
-    if (event.keyCode === Key.Enter || event.keyCode === Key.Space || event.keyCode === Key.Escape) {
-      this.cancel();
     }
   }
 
@@ -98,11 +112,11 @@ export class CreateComponent extends NewCostLibraryComponent implements OnInit {
   }
 
   setSwitchRadioOn() {
-    if (this.enableOrDisableButtons) this.enableOrDisableButtons = !this.enableOrDisableButtons;
+    if (this.enableOrDisableRadioButton) this.enableOrDisableRadioButton = !this.enableOrDisableRadioButton;
   }
 
   setSwitchRadioOff() {
-    if (this.enableOrDisableButtons === false) this.enableOrDisableButtons = !this.enableOrDisableButtons;
+    if (this.enableOrDisableRadioButton === false) this.enableOrDisableRadioButton = !this.enableOrDisableRadioButton;
   }
 
   onTabRadioSwitchOn(event: KeyboardEvent) {
@@ -116,6 +130,19 @@ export class CreateComponent extends NewCostLibraryComponent implements OnInit {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
       this.setSwitchRadioOff();
       event.preventDefault();
+    }
+  }
+
+  private onKeyUp(event: KeyboardEvent) {
+    switch (event.keyCode) {
+      case Key.Escape:
+        this.cancel();
+        break;
+    }
+  }
+  onTabKeyEscape(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.cancel();
     }
   }
 
@@ -133,8 +160,89 @@ export class CreateComponent extends NewCostLibraryComponent implements OnInit {
     this.costCenters.remove(item);
   }
 
+  removeEditCostCenter(chipItem: ChipItem) {
+    // tslint:disable-next-line: triple-equals
+    let item = this.costCenters.firstOrDefault(i => i.id == chipItem.id);
+    if ((chipItem.isSelected = true)) return this.costCenters.remove(item);
+  }
+
+  validateNameKey(): boolean {
+    if (this.name.value.length > this.consts.maxLengths.costLibraryName) {
+      this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      this.name.errorArgs = { maxLength: this.consts.maxLengths.costLibraryName };
+      return false;
+    }
+
+    if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.LibraryName) {
+      this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+      this.name.errorArgs = { minLength: this.consts.minLengths.LibraryName };
+      return false;
+    }
+
+    this.name.errorCode = '';
+    return true;
+  }
+
+  validateNameBlur(): boolean {
+    if (!this.name.hasValue || this.name.value.trim() == '') {
+      this.name.errorCode = 'FieldDataError_FieldIsRequired';
+      return false;
+    }
+
+    if (this.name.hasError) return false;
+
+    return true;
+  }
+
+  get nextDisabled() {
+    switch (this.step) {
+      case 1:
+        return this.enableOrDisableButtons === true && this.costCenters.length < 1;
+      default:
+        return this.step2Disabled;
+    }
+  }
+
+  get createButtonDisabled() {
+    if (this.step === 2) return this.step2Disabled;
+    return false;
+  }
+
+  get step2Disabled() {
+    return this.name.hasError;
+  }
+
   createCostLibrary() {
-    let cl: CostLibraryDto = { id: '1', name: this.name.value };
+    let cl: CostLibraryCreateDto = { id: '1', name: this.name.value, enablePricing: this.enableOrDisableButtons, isOnline: false};
+    cl.id = null;
+
+    // Gee, it's an Observable
+    // TODO: Get it right
+    //cl.systemWbsIds = this.systemWbses;
+
+      cl.WorkBreakDownTypeIds = this.selectedWbsIds;
+
+      if (this.costCenters.length > 0) {
+        cl.costCenterNames = new Array<string>();
+        this.costCenters.forEach(cc => cl.costCenterNames.push(cc.name));
+      }
+    if (this.enableOrDisableButtons && this.costCenters.length > 0) {
+      cl.costCenterNames = new Array<string>();
+      this.costCenters.forEach(cc => cl.costCenterNames.push(cc.name));
+    }
+
+    // Subscribe it first
+    this.costLibraryFacade.createdId$.subscribe(createdId => {
+      // Validation required
+      if (createdId) this.router.navigate([`/libraries/costs/${createdId}`]);
+    });
+
+    // Then call it
     this.costLibraryFacade.createCostLibrary(cl);
+  }
+
+  selectedSystemWbses(chipItem: ChipItem) {
+    if (chipItem.isSelected) this.selectedWbsIds.push(chipItem.id)
+    else this.selectedWbsIds.remove(chipItem.id);
   }
 }

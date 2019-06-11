@@ -1,1 +1,17 @@
-<hcworkspace-costlibraries></hcworkspace-costlibraries>
+<div class="container-fluid h-100 w-100 m-0 p-0">
+  <!--Title-->
+  <div id="libraries-title" class="row w-100 m-0">
+      <combo-title title="Cost Libraries & System-Level Tables"
+                   i18n-title="Cost Libraries & System-Level Tables@@Libraries_CostLibrariesAndSystemLevelTables"
+                   isVisibleSearchIcon="true"
+                   style="width: 100%">
+      </combo-title>
+  </div>
+  <div class="container" [style.height]="gridContainerHeight" style="outline-color: transparent" tabindex="-1">
+      <!--Cost Libraries-->
+      <hcworkspace-costlibraries></hcworkspace-costlibraries>
+      <!--System Level Table-->
+      <hcworkspace-systemlevel-tables></hcworkspace-systemlevel-tables>
+      <!-- TODO: Find way to add LOC to app -->
+  </div>
+</div>

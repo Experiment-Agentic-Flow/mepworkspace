@@ -1,0 +1,23 @@
+@import "../../../../../../apps/hcui/src/styles/colors";
+
+#rcorners2 {
+    border-radius: 25px;
+    border: 2px dashed $col_gray_1;
+    padding: 20px;
+    height: 85px;
+    background-color: white;
+    min-width: 100px;
+  }
+  
+  #btnAddSubContractorGroup {
+    background-color: transparent;
+    border: none;
+    color: #1f7bb5;
+  }
+  
+  #btnAddSubContractorGroup:hover {
+    background-color: gainsboro;
+  }
+
+  .add-subcontractor-group{
+  }

@@ -1,4 +1,35 @@
-.padding-0{
-    padding-right:0;
-    padding-left:0;
+::ng-deep .picklist-row-holder .dx-widget input{
+    color: #363545;
+}
+
+div.add-system-picklist {
+    padding-left: 53px;
+}
+
+div.dropdown-title{
+    font-size: 10px;
+    color: #8C8B96;
+    padding: 16px 0 6px 0;
+}
+
+div.picklist-row-holder{
+    display:flex;
+    align-items: center;
+}
+
+button.picklist-remove{
+    border: none;
+    background-color: inherit;
+    font-size: 16px;
+    color: #8C8B96;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+}
+
+::ng-deep .dx-dropdowneditor.dx-state-hover .dx-dropdowneditor-icon,
+::ng-deep .dx-dropdowneditor.dx-state-focused .dx-dropdowneditor-icon,
+::ng-deep .dx-dropdowneditor.dx-state-active .dx-dropdowneditor-icon
+{
+    background-color: inherit;
 }

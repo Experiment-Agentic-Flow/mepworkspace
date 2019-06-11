@@ -11,7 +11,6 @@ import { StoreModule } from '@ngrx/store';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { EstimatesModule } from '@hcworkspace/estimates';
-import { AccountModule } from '@hcworkspace/account';
 import { AppRoutingModule } from './app-routing.module';
 import { TakeoffModule } from '@hcworkspace/takeoff';
 import { DrawingsModule } from '@hcworkspace/drawings';
@@ -27,10 +26,15 @@ import { OrchestrationEffects } from './+state/orchestration.effects';
 import { DrawingsResolverService } from './services/drawings-resolver.service';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { CloseoutModule } from '@hcworkspace/closeout';
-import { SummaryModule, PricedItemsComponent } from '@hcworkspace/summary';
+import { SocketsModule } from '@hcworkspace/sockets';
+import { socketsConfig } from './module-configs/socketsConfig';
+import { SummaryModule } from '@hcworkspace/summary';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { LoggerModule } from '@hcworkspace/logger';
 import { loggerConfig } from './module-configs/loggerConfig';
+import { summaryConfig } from './module-configs/summaryConfig';
+import { HotkeyModule } from 'angular2-hotkeys';
+import { utilsConfig } from './module-configs/utilsConfig';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -41,21 +45,22 @@ const env = browserWindow['__environment'] || {}
     DrawingsResolverService
   ],
   imports: [
-    UtilsCommonModule,
+    UtilsCommonModule.forRoot(utilsConfig),
     BrowserModule,
     HttpClientModule,
     DxPopoverModule,
     NxModule.forRoot(),
+    HotkeyModule.forRoot(),
     AuthenticateModule,
     EstimatesModule,
     TakeoffModule,
     DrawingsModule.forRoot(drawingsConfig),
     TicksheetModule,
-    AccountModule,
     AdminpicklistModule,
-    SummaryModule,
+    SummaryModule.forRoot(summaryConfig),
     CloseoutModule,
     PicklistModule,
+    SocketsModule.forRoot(socketsConfig),
     UiCommonModule,
     LoggerModule.forRoot(loggerConfig),
     PersistModule.forRoot(persistConfig),

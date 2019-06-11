@@ -90,6 +90,11 @@ export interface AuditTrailRecord {
   priceTotal: number;
   laborTotal: number;
   estimateId: string;
+  drawingName: string;
+  materialName: string;
+  itemType: string;
+  userQuantityEdit: boolean;
+  manufacturerName: string;
 }
 
 export enum CANVAS_OBJECT_TYPE {

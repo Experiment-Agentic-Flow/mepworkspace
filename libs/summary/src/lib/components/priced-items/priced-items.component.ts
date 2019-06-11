@@ -1,17 +1,26 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, ViewChild, OnDestroy } from "@angular/core";
+import { formatNumber } from "@angular/common";
 import { SummaryFacade } from "../../+state/summary.facade";
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { PricedItemViewModel, calculateTotalLabor, calculateTotalPrice } from "../../models/priced-item.view-model";
 import { PricedItem } from "../../models/priced-item.model";
-import { UpdatablePropertyNames } from "../../+state/summary.reducer";
-import { map, tap, distinctUntilChanged, take } from "rxjs/operators";
-import { Observable } from "rxjs";
+import { map, distinctUntilChanged, take, skip } from "rxjs/operators";
+import { Observable, combineLatest, BehaviorSubject,  Subscription } from "rxjs";
+import { PricedItemsOrderService, ItemTypeOrder } from "../../services/priced-items-order.service";
+import { LocaleService } from "@hcworkspace/share";
+import { PricedItemViewModel, calculateTotalLaborHours, calculateTotalPrice } from "./priced-item.view-model";
+import { DxDataGridComponent } from "devextreme-angular";
 
-declare interface GroupInfo { 
+interface GroupRowInfo {
   key: string[],
   isExpanded: boolean,
   rowKeys: string[];
+}
+
+type PricedItemField = keyof PricedItem;
+interface GroupPickerInfo {
+  name: string,
+  dataField: PricedItemField
 }
 
 @Component({
@@ -19,60 +28,109 @@ declare interface GroupInfo {
   templateUrl: './priced-items.component.html',
   styleUrls: ['priced-items.component.scss']
 })
-export class PricedItemsComponent implements OnInit {
+export class PricedItemsComponent implements OnInit, OnDestroy {
+
+  public groupRowState: { [groupRowKey: string]: GroupRowInfo } = {};
+  public groupPickerOptions: GroupPickerInfo[] = [
+    { name: 'Drawing', dataField: 'drawingName' },
+    { name: 'System', dataField: 'system' },
+    { name: 'Material', dataField: 'material' },
+    { name: 'Item Type', dataField: 'itemType' },
+    { name: 'Manufacturer', dataField: 'manufacturer' }
+  ];
+
+  public totalLaborHours$: Observable<number>;
+  public totalMaterialCost$: Observable<number>;
+
+  public dataSource$: Observable<DataSource>;
+  public pickedGroups$ = new BehaviorSubject([]);
+  private pickedGroupsSubscription: Subscription;
+
+  public expandedGroups: string[][] = [];
+  public applyFilterWhen: any = { key: 'auto', name: 'Immediately' };
+  public currentFilter = null;
+  public dataSourceSort$: BehaviorSubject<any[]>;
+
+  private readonly keyFieldName = 'id';
+  private summarySubscription: Subscription;
+  
+  @ViewChild('pricedItemsGrid') dataGrid: DxDataGridComponent;
+
   get currentDate() { return Date.now() }
 
   get selectedPricedItems$() {
     return this.summaryFacade.selectedPricedItemIds$.pipe(distinctUntilChanged());
   }
 
-  public groupState: { [groupRowKey: string]: GroupInfo } = { };
-  public totalLaborHours$: Observable<number>;
-  public totalMaterialCost$: Observable<number>;
-  public dataSource$: Observable<DataSource>;
-  public expandedGroups: string[][] = [];
-  public currentFilter = { key: 'auto', name: 'Immediately' };
-  
-  private readonly keyFieldName = 'id';
-  
-  constructor(private summaryFacade: SummaryFacade) { }
+  constructor(private summaryFacade: SummaryFacade, private localeService: LocaleService, private itemTypeOrderService: PricedItemsOrderService) { 
+    
+  }
 
   ngOnInit() {
+    this.pickedGroupsSubscription = this.pickedGroups$.subscribe(columns => {
+      if(!this.dataGrid || !this.dataGrid.instance) { return; }
+
+      this.dataGrid.instance.clearGrouping();
+
+      for(let i = 0; i < columns.length; i++) {
+        this.dataGrid.instance.columnOption(columns[i], 'groupIndex', i);
+      }
+    });
+
     this.totalLaborHours$ = this.summaryFacade.pricedItems$.pipe(
-      map(items => items.reduce((current, item) => current + calculateTotalLabor(item), 0))
+      map(items => items.reduce((current, item) => current + calculateTotalLaborHours(item.laborHours, item.laborFactor, item.quantity), 0))
     );
 
     this.totalMaterialCost$ = this.summaryFacade.pricedItems$.pipe(
-      map(items => items.reduce((current, item) => current + calculateTotalPrice(item), 0))
+      map(items => items.reduce((current, item) => current + calculateTotalPrice(item.quantity, item.netPrice), 0))
     );
 
-    this.dataSource$ = this.summaryFacade.pricedItems$.pipe(
-      map(data => new DataSource({
-        store: new ArrayStore({
-          data: data.map(pricedItem => new PricedItemViewModel(pricedItem)),
-          key: this.keyFieldName,
-          onUpdating: (key, update) => this.dataSourceUpdating(key, update)
-        })
-      }))
+    this.summarySubscription = this.summaryFacade.summary$.pipe(
+      skip(1)
+    ).subscribe(
+      summary => this.summaryFacade.saveSummary(summary)
+    );
+
+    this.dataSourceSort$ = new BehaviorSubject([]);
+    this.dataSource$ = combineLatest(this.summaryFacade.pricedItems$, this.pickedGroups$, this.dataSourceSort$).pipe(
+      map(([items, groups, sort]) => {
+        const rolledUpItems = this.itemRollUp(items, 'fittingId', 'size', ...groups);
+        return new DataSource({
+          store: new ArrayStore({
+            data: rolledUpItems,
+            key: this.keyFieldName,
+            onUpdating: (key, update) => this.dataSourceUpdating(update, rolledUpItems.find(x => x.id === key))
+          }),
+          sort: sort,
+          filter: this.currentFilter
+        });
+      })
     );
   }
 
-  dataSourceUpdating(key: string, update: Partial<Pick<PricedItem, UpdatablePropertyNames>>) {
+  ngOnDestroy() {
+    if(this.summarySubscription) { this.summarySubscription.unsubscribe(); }
+    if(this.pickedGroupsSubscription) { this.pickedGroupsSubscription.unsubscribe(); }
+  }
 
-    switch (Object.keys(update)[0]) {
+  dataSourceUpdating(update, pricedItem: PricedItemViewModel) {
+    const updatePropertyName = Object.keys(update)[0];
+    const updateValue = Object.values<number>(update)[0];
+
+    switch (updatePropertyName) {
       case 'discountMultiplier':
         {
-          this.summaryFacade.updatePricedItemDiscountMultiplier(key, Object.values(update)[0]);
+          this.summaryFacade.updatePricedItemDiscountMultiplier(pricedItem.getItemIds(), updateValue);
           break;
         }
       case 'netPrice':
         {
-          this.summaryFacade.updatePricedItemNetPrice(key, Object.values(update)[0]);
+          this.summaryFacade.updatePricedItemNetPrice(pricedItem.getItemIds(), updateValue);
           break;
         }
       case 'laborHours':
         {
-          this.summaryFacade.updatePricedItemLaborHours(key, Object.values(update)[0]);
+          this.summaryFacade.updatePricedItemLaborHours(pricedItem.getItemIds(), updateValue);
           break;
         }
     }
@@ -91,55 +149,87 @@ export class PricedItemsComponent implements OnInit {
   }
 
   onRowExpanding(e) {
-    this.groupState[e.key.toString()].isExpanded = true;
+    this.groupRowState[e.key.toString()].isExpanded = true;
   }
 
   onRowCollapsing(e) {
-    this.groupState[e.key.toString()].isExpanded = false;
+    this.groupRowState[e.key.toString()].isExpanded = false;
   }
 
   onContentReady(e) {
-    for (const [_, groupInfo] of Object.entries(this.groupState)) {
+
+    for (const groupInfo of Object.values(this.groupRowState)) {
       if (groupInfo.isExpanded) {
         e.component.expandRow(groupInfo.key)
       }
     }
+
+    const currentSort: Array<any> = this.dataGrid.instance.getDataSource().sort();
+
+    if(!currentSort) { return; }
+
+    const sortFunctionIndex = currentSort.findIndex(sortItem => typeof sortItem.selector === 'function');
+    
+    if (sortFunctionIndex === currentSort.length - 1 && currentSort.length > 0) { return; }
+
+    if (currentSort[currentSort.length - 1] === 'itemType') { return; }
+
+    if (this.pickedGroups$.value.includes('itemType')) { return; }
+
+    if (sortFunctionIndex !== -1) {
+      currentSort.splice(sortFunctionIndex, 1);
+    }
+
+    currentSort.push('itemType');
+    this.dataSourceSort$.next(currentSort);
+    this.dataGrid.instance.getDataSource().load();
   }
 
   onSelectionChanged(e) {
     this.summaryFacade.updateSelectedPricedItems(e.selectedRowKeys);
   }
 
-  formatPriceSummaryTotal(e) {
-    return parseFloat(e.value).toFixed(2);
+  formatPriceSummaryTotal = (e) => {
+    return formatNumber(parseFloat(e.value), this.localeService.getCountryCode(), '1.2-2');
   }
 
-  formatLaborSummaryTotal(e) {
-    return parseFloat(e.value).toFixed(3);
+  formatLaborSummaryTotal = (e) => {
+    return formatNumber(parseFloat(e.value), this.localeService.getCountryCode(), '1.3-3');
+  }
+
+  formatEditedCell(cell) {
+    if (cell.column.allowEditing) {
+      return cell.data[cell.column.dataField + 'ManuallyChanged'];
+    }
+    return false;
+  }
+
+  isWarningNecessary(cellInfo) {
+    return (cellInfo.column.dataField === 'netPrice' || cellInfo.column.dataField === 'laborHours') && !cellInfo.value;
   }
 
   onOptionChanged(e) {
-    // Clear group state on both ungroup all and ungroup of specific column.
-    if (e.fullName.indexOf(".groupIndex") > 1 && ((!e.value && e.previousValue === 0) ||  e.value === -1)) 
-    {
-      this.groupState = {};
+
+    // Clear group state on both ungroup all and ungroup of a specific column as it will be re-built.
+    if (e.fullName.indexOf(".groupIndex") > 1 && (!e.value && e.previousValue === 0 || e.value === -1)) {
+      this.groupRowState = {};
     }
   }
 
   isGroupSelected(e) {
 
-    const groupInfo = this.groupState[e.key.toString()];
+    const groupInfo = this.groupRowState[e.key.toString()];
 
-    if(!groupInfo) return;
+    if (!groupInfo) return;
 
     return this.selectedPricedItems$.pipe(take(1)).pipe(
       map((selectedRowKeys) => {
         let selectedRowsCount = 0;
         for (let i = 0; i < groupInfo.rowKeys.length; i++) {
-          if(selectedRowKeys.indexOf(groupInfo.rowKeys[i]) >= 0) {
+          if (selectedRowKeys.indexOf(groupInfo.rowKeys[i]) >= 0) {
             selectedRowsCount++;
           }
-          else if(selectedRowsCount > 1) { break; }
+          else if (selectedRowsCount > 1) { break; }
         }
 
         return (selectedRowsCount === groupInfo.rowKeys.length ? true : (selectedRowsCount > 0 ? undefined : false));
@@ -148,44 +238,155 @@ export class PricedItemsComponent implements OnInit {
 
   toggleGroupRowSelection(isChecked, e) {
 
-    if(isChecked === undefined) return;
+    const groupInfo = this.groupRowState[e.key.toString()];
 
-    const groupInfo = this.groupState[e.key.toString()];
-    
+    if (!groupInfo || isChecked === undefined) return;
+
     isChecked ? e.component.selectRows(groupInfo.rowKeys, true) : e.component.deselectRows(groupInfo.rowKeys);
   }
 
   onRowPrepared(e) {
-    
+
     if (e.rowType !== "group") return;
-    
+
     const groupRowKey = e.key.toString();
 
-    if(!this.groupState[groupRowKey]) {
-      const groupInfo = { 
-        key: e.key,        
+    if (!this.groupRowState[groupRowKey]) {
+      const groupRowInfo = {
+        key: e.key,
         isExpanded: e.data.items ? true : false,
         rowKeys: [],
       };
 
-      this.getRowKeysForGroup(groupInfo, e.data);     
-      
-      this.groupState[groupRowKey] = groupInfo;
+      this.setRowKeysForGroup(groupRowInfo, e.data);
+
+      this.groupRowState[groupRowKey] = groupRowInfo;
     }
   }
 
-  private getRowKeysForGroup(groupInfo: GroupInfo, groupRowData) {
+  onEditorPreparing(e) {
+    if (e.dataField === 'discountMultiplier' && e.row.data.price === 0) {
+      e.component.cancelEditData();
+    }
+    else if (e.editorOptions) {
+      e.editorOptions.onKeyDown = ({event}) => {
+        if(event.key === "ArrowDown" || event.key === "ArrowUp") {
+          event.stopPropagation();
+        }
+      },
+      e.editorOptions.onFocusIn = ({element}) => {
+        const input = element.querySelector('.dx-texteditor-input')
+        if (input) input.select();
+      }
+    }
+  }
+
+  customizeExcelCell(options) {
+    if (options.gridCell.rowType === 'data') {
+      switch (options.gridCell.column.dataField) {
+        case 'discountMultiplier':
+          if (options.gridCell.data.price === 0) { options.value = undefined; };
+          options.numberFormat = '0.000';
+          break;
+        case 'laborHours':
+        case 'totalLabor':
+          options.numberFormat = '0.000'
+          break;
+        case 'quantity':
+        case 'price':
+        case 'netPrice':
+        case 'totalPrice':
+          options.numberFormat = '0.00'
+          break;
+      }
+    }
+  }
+
+  onToolbarPreparing(e) {
+    const items: [{ location: string, template: string, name?: string, click?: any }] = e.toolbarOptions.items;
+
+    items.unshift({
+      location: 'before',
+      template: 'groupPicker'
+    })
+
+    const exportButton = items.find(i => i.name === 'exportButton');
+    exportButton.template = 'exportButton';
+  }
+
+  exportToExcel() {
+    this.selectedPricedItems$.pipe(take(1)).subscribe(
+      selected => this.dataGrid.instance.exportToExcel(selected.length > 0));
+  }
+
+  applyMissingInformationFilter() {
+    this.currentFilter = [
+      ['!', ['netPrice', '>', 0]],
+      'or',
+      ['!', ['laborHours', '>', 0]]
+    ];
+    this.dataGrid.instance.filter(this.currentFilter);
+  }
+
+  clearFilter() {
+    this.currentFilter = null;
+    this.dataGrid.instance.clearFilter();
+  }
+
+  private setRowKeysForGroup(groupInfo: GroupRowInfo, groupRowData) {
 
     const dataItems = groupRowData.items || groupRowData.collapsedItems;
 
     for (let i = 0; i < dataItems.length; i++) {
-        const childItems = dataItems[i].items || dataItems[i].collapsedItems;
-        if (childItems) {
-          this.getRowKeysForGroup(groupInfo, dataItems[i]);
-        } else {
-          groupInfo.rowKeys.push(dataItems[i][this.keyFieldName]);
-        }
+      const childItems = dataItems[i].items || dataItems[i].collapsedItems;
+      if (childItems) {
+        this.setRowKeysForGroup(groupInfo, dataItems[i]);
+      } else {
+        groupInfo.rowKeys.push(dataItems[i][this.keyFieldName]);
+      }
     }
   }
-  
+
+  getItemTypeSortValue = (rowData): ItemTypeOrder => {
+    return { subProductName: rowData.subProductName, itemType: rowData.itemType }
+  };
+
+  sortPricedItemsByItemType = (item1: ItemTypeOrder, item2: ItemTypeOrder) => {
+
+    return this.itemTypeOrderService.compareItemTypes(item1, item2);
+
+  }
+
+  sortForItemTypeGrouping = (options) => {
+
+    if (options.name === "itemTypeSummary") {
+      switch (options.summaryProcess) {
+        case "start":
+          options.totalValue = -1;
+          break;
+        case "calculate":
+          const value = this.itemTypeOrderService.getItemTypeIndex(options.value.itemType);
+          options.totalValue = value; 
+          break;
+      }
+    }
+  }
+
+  private itemRollUp = (items: PricedItem[], ...keys: PricedItemField[]) => {
+    const modelMap: { [key: string]: PricedItemViewModel; } = {};
+    items.forEach((item) => {
+      const mapKey = keys.reduce((key, rollUpKey) => key += item[rollUpKey], '');
+      modelMap[mapKey] = modelMap[mapKey] || new PricedItemViewModel();
+      modelMap[mapKey].addItem(item);
+    });
+    return Object.values(modelMap);
+  }
+
+  get allowEditing$(): Observable<boolean> {
+    return this.pickedGroups$.pipe(map(groups => groups.length === 0));
+  }
+
+  get isEditableClass$(): Observable<string> {
+    return this.allowEditing$.pipe(map(allowEditing => allowEditing === true ? 'editable-cell' : ''));
+  }
 }

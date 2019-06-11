@@ -1,7 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ColorselectorComponent } from './colorselector.component';
-import { DevExtremeModule } from 'devextreme-angular';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 describe('ColorselectorComponent', () => {
   let component: ColorselectorComponent;
@@ -10,7 +10,7 @@ describe('ColorselectorComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [DevExtremeModule],
+      imports: [DevextremeTestDoublesModule],
       declarations: [ ColorselectorComponent ]
     })
     .compileComponents();

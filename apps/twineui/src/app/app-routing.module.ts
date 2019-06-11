@@ -1,8 +1,7 @@
 import { NgModule } from '@angular/core';
-import { RouterModule, Routes, Route } from '@angular/router';
+import { RouterModule, Routes } from '@angular/router';
 
-import { CustomersComponent, CustomerGuard } from '@hcworkspace/license';
-import { LoginComponent, AuthguardService, TheronGuard } from '@hcworkspace/authenticate';
+import { LoginComponent, AuthguardService } from '@hcworkspace/authenticate';
 
 import { RedirectGuard } from './services/redirect.guard';
 import { librariesRoutes } from '@hcworkspace/twine-libraries';
@@ -11,10 +10,10 @@ import { librariesRoutes } from '@hcworkspace/twine-libraries';
 const appRoutes: Routes = [
 
     { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
-    //{ path: '', component: CustomersComponent, canActivate: [AuthguardService, CustomerGuard] },
     { path: '', redirectTo: 'dashboard', pathMatch: 'full'},
     { path: 'login', component: LoginComponent },
     { path: 'login/:code', component: LoginComponent },
+    { path: 'dashboard', component: RedirectGuard, canActivate: [AuthguardService] },
     { path: 'libraries', children: [...librariesRoutes], canActivate: [AuthguardService] }
 ];
 

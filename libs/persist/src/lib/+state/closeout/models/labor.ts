@@ -22,6 +22,11 @@
         indirectLaborHoursTotal: number;
         totalHours: number;
         laborCostTotal: number;
+        directStarted: boolean;
+        indirectStarted: boolean;
+        breakdownStarted: boolean;
+        //factoredHours: number;
+        // totalCost: number;
     }
     export interface LaborCrewItemModel
     {
