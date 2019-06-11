@@ -1,14 +1,1 @@
-input[type="text"] {
-    border: 1px solid #eaeaef;
-  }
-  
-  input[type="text"]:focus {
-    outline: none;
-    border-bottom: 3px solid #009ad9;
-  }
-  
-  input[type="text"][data-error-message] {
-    outline: none;
-    border-bottom: 3px solid #e72b2d;
-  }
   

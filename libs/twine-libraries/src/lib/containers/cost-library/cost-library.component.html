@@ -40,10 +40,11 @@
                   [itemsSource]="library.wbsTypesOrdered" 
                   [chipIdAdded]="wbsTypeIdAdded"
                   (onSelect)="onSelectWbsType($event)">
-                  <combo-box #panelWbsTypesEditor id="panelWbsTypes-editor"
-                    [itemsSource]="wbsTypesOrdered"
-                    >
-                  </combo-box>
+                  <simple-text-input-with-auto-suggest #panelWbsTypesEditor id="panelWbsTypesEditor"
+                    [validator]="validateWbsTypeSelection"
+                    [formatter]="wbsTypeToStringFormatter"
+                    [getSuggestions]="getAddWbsTypeSuggestions.bind(this)">
+                  </simple-text-input-with-auto-suggest>
                 </chip-panel>
               </div>              
               <div class="col-6 p-0 pl-3" *ngIf="library && library.enablePricing">

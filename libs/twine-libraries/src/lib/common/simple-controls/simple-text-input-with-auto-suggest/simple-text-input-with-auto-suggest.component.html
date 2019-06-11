@@ -1,0 +1,24 @@
+<div class="dropdown">
+  <input #textInput id="{{id}}-input" type="text" 
+    [text-input-on-change-validator]="validator"    
+    (text-input-on-change-validator-validchange)="onValid"
+    [text-input-auto-suggest]="getSuggestions" #textInputAutoSuggest="text-input-auto-suggest" 
+    text-input-selected-item #textInputSelectedItem="text-input-selected-item"
+    [text-input-selected-item-formatter]="formatter"
+    data-toggle="dropdown" aria-haspopup="true" aria-expanded="true" />
+  <div id="{{id}}-input-error" 
+    *ngIf="textInput.hasAttribute('data-error-message')">
+    {{textInput.getAttribute(errorAttribute)}}
+  </div>
+  <ul id="{{id}}-input-suggestions" 
+    class="dropdown-menu dropdown-menu-right" 
+    attr.aria-labelledby="{{id}}-input">
+    <li id="{{id}}-input-suggestions-option-{{i}}"
+      class="dropdown-item"
+      tabindex="0"
+      *ngFor="let item of textInputAutoSuggest.suggestions; index as i"
+      (click)="textInputSelectedItem.text-input-selected-item=item" 
+      [innerHtml]="textInputAutoSuggest.formatter(item)">
+    </li>
+  </ul>
+</div>

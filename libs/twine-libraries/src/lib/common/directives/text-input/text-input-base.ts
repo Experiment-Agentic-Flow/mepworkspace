@@ -14,5 +14,8 @@ export abstract class TextInputBase {
         );
     }
   
+    /**
+     * The host element.
+     */
     protected _hostElement: HTMLInputElement;
   }

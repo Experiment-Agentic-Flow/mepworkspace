@@ -44,6 +44,8 @@ import { TwineCommonModule } from "../../../../libs/twine-libraries/src/lib/comm
 import { TwineLocComponent } from './TwineLocComponent';
 import { LoggerModule } from '@hcworkspace/logger';
 import { loggerConfig } from './module-configs/loggerConfig';
+import { TwineCommonDirectivesModule } from 'libs/twine-libraries/src/lib/common/directives/twine-common-directives.module';
+import { TwineCommonSimpleControlsModule } from 'libs/twine-libraries/src/lib/common/simple-controls/twine-common-simple-controls.module';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}

@@ -1,4 +1,11 @@
 <div class="d-flex flex-column">
-    <input #sourceInput #sourceInputValidator="text-input-validator" type="text" [text-input-validator]="validator"/>
+    <input #sourceInput  type="text" 
+        
+        keep-focus-on-error />
     <div *ngIf="sourceInput.hasAttribute('data-error-message')">{{sourceInput.getAttribute("data-error-message")}}</div>
 </div>
+<!--
+
+    [text-input-on-change-validator]="validator" 
+        (text-input-on-change-validator-validchange)="onValid"
+-->

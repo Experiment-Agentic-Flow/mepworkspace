@@ -9,6 +9,7 @@ export abstract class TextInputValidatorBase extends TextInputBase {
   /**
    * The attribute that is set when there is an error.
    */
+  // TODO: This should probably exist in some sort of constants file.
   static readonly ErrorAttribute = "data-error-message";
 
   constructor(
@@ -25,23 +26,24 @@ export abstract class TextInputValidatorBase extends TextInputBase {
   /**
    * Executes validation of the current input value.
    */
-  protected validate(): void {
+  protected validate(): boolean {
     if (!this._validator) {
       this.clearError();
-      return;
+      return true;
     }
 
     var result = this._validator(this._hostElement.value);
     if (!result) {
       this.clearError();
-      return;
+      return true;
     }
 
     this._renderer.setAttribute(
       this._hostElement,
       TextInputValidatorBase.ErrorAttribute,
-      result
-    );
+      result);
+      
+    return false;
   }
 
   /**

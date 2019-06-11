@@ -1,7 +1,8 @@
 <div
     #expandoRow
     [id]="expandoRow"
-    class="row expando-row"
+    class="row"
+    [style.overflow]="isExpanded ? 'unset' : 'hidden'"
     [style.height]="!isExpanded ? rowHeight : 'auto'">
     <div
         #expandoRowItems

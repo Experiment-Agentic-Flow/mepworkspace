@@ -1,8 +1,10 @@
 import {
   Directive,
   ElementRef,
+  EventEmitter,
   HostListener,
   Input,
+  Output,
   Renderer2
 } from "@angular/core";
 import { TextInputValidatorBase } from "./text-input-validator-base";
@@ -31,7 +33,10 @@ export class TextInputOnChangeValidatorDirective extends TextInputValidatorBase 
     this._validator = value;
   }
 
+  @Output("text-input-on-change-validator-validchange") validChange = new EventEmitter<string>();
+
   @HostListener("change") onChange() {
-    this.validate();
+    if(this.validate())
+      this.validChange.emit(this._hostElement.value);
   }
 }

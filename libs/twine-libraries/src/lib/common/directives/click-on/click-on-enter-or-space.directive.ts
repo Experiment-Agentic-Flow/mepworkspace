@@ -7,7 +7,7 @@ import { ClickOnKeysDirective } from "./click-on-keys.directive";
 @Directive({
     selector: "[click-on-enter-or-space]"
 })
-export class ClickOnEnterDirective extends ClickOnKeysDirective {
+export class ClickOnEnterOrSpaceDirective extends ClickOnKeysDirective {
 
     constructor(hostElement: ElementRef) {
         super(hostElement);
