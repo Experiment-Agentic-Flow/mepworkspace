@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { UrlTree, CanActivate } from '@angular/router';
+import { UrlTree, CanActivate, Router } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { CustomerFacade, LicenseFacade, AuthFacade } from '@hcworkspace/persist';
 import { filter, switchMap, withLatestFrom } from 'rxjs/operators';
@@ -11,7 +11,7 @@ import { watch } from 'rxjs-watcher';
 
 export class MepEmsLicenseGuard implements CanActivate {
 
-  constructor(private customerService: CustomerFacade, private licenseService: LicenseFacade, private authService: AuthFacade) {  }
+  constructor(private customerService: CustomerFacade, private licenseService: LicenseFacade, private authService: AuthFacade, private router: Router) {  }
 
   waitForSession(): Observable<boolean> {
     return this.authService.sessionAcquired$.pipe(
@@ -33,7 +33,14 @@ export class MepEmsLicenseGuard implements CanActivate {
     )
   }
 
-  waitForValidation(): Observable<boolean> {
+  buildTree() : Observable<UrlTree> {
+    const url = 'licenseError';
+    const tree: UrlTree = this.router.parseUrl(url);
+    return of(tree);
+  }
+
+
+  waitForValidation(): Observable<boolean | UrlTree> {
     return this.licenseService.validationComplete$.pipe(
       filter(complete => complete),
       withLatestFrom(this.licenseService.licenseValid$, this.customerService.customer$),
@@ -43,21 +50,27 @@ export class MepEmsLicenseGuard implements CanActivate {
           return this.waitForSession();
         }
         else {
-          this.licenseService.checkout(customer.sku);
-          return this.waitForCheckout();
+          return this.buildTree();
         }
       } )
     )
   }
 
-  waitForCustomerClaim(): Observable<boolean> {
+  waitForCustomerClaim(): Observable<boolean | UrlTree> {
     return this.licenseService.customerClaimAcquired$.pipe(
       watch('wait for customer claim', 60),
-      filter( acquired => acquired  ),
-      switchMap( () => {
-        this.licenseService.validate();
-        return this.waitForValidation();
-      } )
+      filter(acquired => acquired),
+      withLatestFrom(this.licenseService.loaded$, this.customerService.customer$),
+      switchMap(([acquired, loaded, customer]) => {
+        if (loaded) {
+          this.licenseService.validate();
+          return this.waitForValidation();
+        }
+        else {
+          this.licenseService.checkout(customer.sku);
+          return this.waitForCheckout();
+        }
+      })
     )
   }
 
