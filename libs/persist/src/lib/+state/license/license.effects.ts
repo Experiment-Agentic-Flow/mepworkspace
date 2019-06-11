@@ -16,6 +16,9 @@ import {
   ValidateLicense,
   LicenseValid,
   ValidationError,
+  RequestTrial,
+  TrialRequestSuccess,
+  TrialRequestError,
 } from './license.actions';
 import { map, switchMap, catchError } from 'rxjs/operators';
 import { RestLicenseService } from '../../license/services/rest-license.service';
@@ -52,36 +55,50 @@ export class LicenseEffects {
 
   @Effect()
   checkoutLicense$ = this.actions$.pipe(
-    ofType(LicenseActionTypes.CheckoutLicense), 
+    ofType(LicenseActionTypes.CheckoutLicense),
     map((action: CheckoutLicense) => action),
-      switchMap((action) => this.restlicenseService.checkoutLicense(action.payload).pipe(
-        map(data => {
-          return new LicenseCheckedOut(data);
+    switchMap((action) => this.restlicenseService.checkoutLicense(action.payload).pipe(
+      map(data => {
+        return new LicenseCheckedOut(data);
+      }
+      ),
+      catchError(() => of(new LicenseLoadError('')))
+    ))
+  );
+
+  @Effect()
+  validateLicense$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.ValidateLicense),
+    map((action: ValidateLicense) => action),
+    switchMap((action) => this.restlicenseService.validateLicense().pipe(
+      map(result => {
+        if (result.name === "ValidationError") {
+          return new ValidationError();
+
         }
-        ),
-        catchError(() =>  of( new LicenseLoadError('')) )        
-        ))
-    );
+        else {
+          return new LicenseValid();
+        }
+      }
+      ),
+      catchError(() => of(new LicenseLoadError('')))
+    ))
+  );
 
-    @Effect()
-    validateLicense$ = this.actions$.pipe(
-      ofType(LicenseActionTypes.ValidateLicense), 
-      map((action: ValidateLicense) => action),
-        switchMap((action) => this.restlicenseService.validateLicense().pipe(
-          map( result => {
-            if (result.name === "ValidationError") {
-              return new ValidationError();
+  @Effect()
+  requestTrial$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.RequestTrial),
+    map((action: RequestTrial) => action),
+    switchMap((action) => this.restlicenseService.requestTrial().pipe(
+      map( _ => {
+        return new TrialRequestSuccess();
+      }
+      ),
+      catchError(() => of(new TrialRequestError()))
+    ))
+  );
 
-            }
-            else {
-              return new LicenseValid();
-            }
-          }
-          ),
-          catchError(() =>  of( new LicenseLoadError('')) )        
-          ))
-      );
-  
+
 
   constructor(
     private actions$: Actions,

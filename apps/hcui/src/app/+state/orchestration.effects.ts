@@ -2,10 +2,11 @@ import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
 import { tap, filter, switchMapTo } from 'rxjs/operators'
-import { EstimatesActionTypes, EstimateSelected, AuthActionTypes, AuthFacade, CredentialService, CustomerActionTypes, LicenseActionTypes, CustomerClaimAdded } from '@hcworkspace/persist';
+import { EstimatesActionTypes, EstimateSelected, AuthActionTypes, AuthFacade, CredentialService, CustomerActionTypes, LicenseActionTypes } from '@hcworkspace/persist';
 
 @Injectable()
 export class OrchestrationEffects {
+
   @Effect({ dispatch: false })
   navigateToDrawings$ = this.actions$.pipe(
     ofType(EstimatesActionTypes.EstimateSelected),
@@ -49,8 +50,11 @@ export class OrchestrationEffects {
       tap(() => this.router.navigate(['licenseError']))
     )
 
-
-
+    @Effect(  {dispatch: false})
+    requestTrial$ = this.actions$.pipe(
+      ofType(CustomerActionTypes.PromptForTrial),
+      tap(() => this.router.navigate(['requesttrial']))
+    )
 
   constructor(private actions$: Actions, private router: Router,
     private authFacade: AuthFacade, private credentialsService: CredentialService) {}
