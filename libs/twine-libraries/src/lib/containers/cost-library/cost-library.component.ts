@@ -759,6 +759,23 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     wbs9.name = "Insured";
     library.systemWbses.push(wbs9);
 
+    // add some mock JCCs so QA can test presence of JCC in cost tab
+    let jcc = new WbsVM();
+    jcc.id = "1";
+    jcc.wbsType = wbsJccWbsType;
+    jcc.code = "17";
+    jcc.name = "JCC1";
+    wbsJccWbsType.wbses.push(jcc);
+    library.systemWbses.push(jcc);
+
+    jcc = new WbsVM();
+    jcc.id = "18";
+    jcc.wbsType = wbsJccWbsType;
+    jcc.code = "02";
+    jcc.name = "JCC2";
+    wbsJccWbsType.wbses.push(jcc);
+    library.systemWbses.push(jcc);
+
     library.enablePricing = true;
     library.costCenters = [];
 
