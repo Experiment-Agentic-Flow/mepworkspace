@@ -60,6 +60,11 @@ const validAuthentication = createSelector(
     }
 )
 
+const getUserName = createSelector(
+    getSessionToken,
+    (token: SessionToken) => token ? token.name : null
+);
+
 
 export const authQuery = {
     getAuthenticated,
@@ -69,5 +74,6 @@ export const authQuery = {
     isTrimbleAdmin,
     sessionAcquired,
     expiration,
-    validAuthentication
+    validAuthentication,
+    getUserName
 }
