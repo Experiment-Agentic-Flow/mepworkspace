@@ -47,13 +47,14 @@ export function deleteAllEstimates(): any {
                 browserWaitUntilVisibilityOf(estimatesPage.deleteEstimatePopUp, 1000);
                 estimatesPage.deleteEstimatePopUp.click();
 
-                browser.actions().mouseMove(estimatesPage.yesButtonOnDeleteEstimateDialogue).perform();
-                estimatesPage.yesButtonOnDeleteEstimateDialogue.click();
+                browser.actions().mouseMove(estimatesPage.deleteButtonOnDeleteEstimateDialogue).perform();
+                estimatesPage.deleteButtonOnDeleteEstimateDialogue.click();
                 browserWaitUntilInvisibilityOf(estimatesPage.deleteEstimatePopUp, 1000);
             })
         })
     })
 }
+
 
 
 
