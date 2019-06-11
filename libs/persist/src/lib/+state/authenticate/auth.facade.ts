@@ -1,9 +1,9 @@
 import { Injectable } from "@angular/core";
-import { Store } from "@ngrx/store";
+import { Store, select } from "@ngrx/store";
 import { SessionToken } from "../../authenticate/model/sessionToken.model";
 import { AuthState } from "./reducers/auth.reducer";
 import { tap, take, filter, map } from "rxjs/operators";
-import { Logout, GetSession } from "./actions/actions";
+import { Logout, GetSession, ClearSession } from "./actions/actions";
 import { authQuery } from "./auth.selectors";
 import { Observable } from "rxjs";
 
@@ -24,6 +24,9 @@ export class AuthFacade {
     // manage the New User's Database of systems, materials, and items.
     isTrimbleAdmin$ = this.store.select(authQuery.isTrimbleAdmin);
 
+    expiration$ = this.store.pipe(select(authQuery.expiration));
+    validAuthentication$ = this.store.pipe(select(authQuery.validAuthentication));
+
     logout() {
         this.store.select(authQuery.getSessionToken).pipe(
             take(1),
@@ -34,6 +37,11 @@ export class AuthFacade {
     getSession() {
         this.store.dispatch(new GetSession());
     }
+
+    clearSession() {
+        this.store.dispatch(new ClearSession());
+    }
+    
     
 
     constructor(private store: Store<{ auth: AuthState }>) { }
