@@ -97,9 +97,9 @@ describe('CosttypeRowComponent', () => {
     helper.mustHaveIds(['cost-type-more-menu']);
   });
 
-  it('should not create cost category name with more than 30 characters', () => {
-    // Entered 31 characters
-    component.name.value = 'abcdefghijklmnopqrstuvwxyz12345';
+  it('should not create cost category name with more than 100 characters', () => {
+    // Entered 101 characters
+    component.name.value = 'abcdefghijklmnopqrstuvwxyz1234567abcdefghijklmnopqrstuvwxyz1234567abcdefghijklmnopqrstuvwxyz123456789';
     component.validateNameKey();
     fixture.detectChanges();
     expect(component.name.errorCode).toBeTruthy();
