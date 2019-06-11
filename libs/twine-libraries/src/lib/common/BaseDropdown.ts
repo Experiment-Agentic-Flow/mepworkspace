@@ -6,6 +6,7 @@ export class BsBaseItem {
     text: string;
     key: string;
     disabled = false;
+    visible = true;
 
     constructor(text: string) {
         this.text = text;
@@ -90,6 +91,10 @@ export class BaseDropdown {
     }
     @Input() set iconClass(value: string) {
         this._iconClass = value;
+    }
+
+    get visibleItems(){
+        return this.items? this.items.filter(i => i.visible) : [];
     }
 
     itemClicked(item: BsBaseItem) { }
