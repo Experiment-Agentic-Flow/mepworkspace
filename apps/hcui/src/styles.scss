@@ -2,6 +2,14 @@
 @import './styles/bootstrap-overrides';
 @import './styles/devextreme-overrides';
 @import '../../../libs/ui-common/src/lib/styles/font.scss';
+@import './assets/icons/trimble-icons.css';
+
+$table-border-style: 1px solid $col_gray_1;
+
+.nav.row.fixed-top{
+  z-index: 1500;
+ //z-index: 1060;
+}
 
 .ticksheetItemSelect.ng-dropdown-panel {
   width: auto !important;
@@ -20,15 +28,195 @@ input{
   color: $trimble_gray;
 }
 
+.primary-font {
+  font-family: $primary-font;
+}
+
 
 /* CUSTOM */
+
+// Footer styles
 
 .footer {
   position: fixed;
   bottom: 0;
-  z-index: 100010;
+  left: 0;
+  z-index: 1500;
   width: 100%;
+  height: 72px;
+  background-color: white;
+  box-shadow: 1px -1px 2px 0 rgba(174,174,182,0.5);
+  display: flex;
 }
+
+.footer .next-button{
+  padding: 16px 24px;
+  margin-left: auto;
+  &:focus{
+    box-shadow: none;
+  }
+}
+
+.footer .pricing-button{
+  background-color: $col_gray_half;
+  border: 1px solid $col_gray_0;
+  padding: 16px 24px;
+  margin-left: auto;
+  display: flex;
+}
+
+.footer .pricing-button button,
+.footer .pricing-button a{
+  align-self: center;
+  padding-left: 32px;
+  padding-right: 32px;
+  line-height: 24px;
+  &:focus{
+    box-shadow: none;
+  }
+}
+
+
+.footer-totals{
+  display:flex;
+}
+
+.footer-totals .total-holder{
+  padding: 0 32px 0 0;
+  text-align: left;
+}
+
+.footer-totals .total-title{
+  white-space: nowrap;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.footer-totals .total-value{
+  white-space: nowrap;
+  font-size: 24px;
+  line-height: 24px;
+}
+
+.footer-totals .total-value .value-units{
+  font-size: 10px;
+  color: #9D9DA6;
+}
+
+.closeout-totals-holder {
+  display:flex;
+  justify-content: flex-end;
+}
+
+.closeout-total{
+  text-align: left;
+  padding: 0 24px;
+
+  &:not(:last-of-type){
+    border-right: $table-border-style;
+  }
+}
+
+.closeout-total .total-title{
+  font-size: 10px;
+}
+
+.closeout-total .total-value{
+  font-size: 18px;
+}
+
+
+.header-logo{
+  height:30px;
+  padding: 1px 0 0 1px;
+}
+
+// Reusable button styles
+.t-button {
+  font-size: 14px;
+  font-weight: 600;
+  height: 40px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 2px;
+
+  background-color: $col_blue;
+  color: $col_white;
+
+  &.secondary-color {
+    background-color: $col_gray_1;
+    color: $col_trimble_gray;
+    &:hover {
+      background-color: $col_gray_2;
+    }
+
+    &:focus {
+      background-color: $col_gray_2;
+    }
+
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+
+  &.--small {
+    font-size: 12px;
+    height: 32px;
+  }
+
+  &:hover {
+    background-color: $col_blue_dark;
+  }
+
+  &:focus {
+    background-color: $col_blue_dark;
+  }
+}
+
+dx-button.dx-button-default.t-button {
+  font-size: 14px;
+  font-weight: 600;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 2px;
+
+  background-color: $col_blue;
+  color: $col_white;
+
+  &.secondary-color {
+    background-color: $col_gray_1;
+    color: $col_trimble_gray;
+    &:hover {
+      background-color: $col_gray_2;
+    }
+
+    &:focus {
+      background-color: $col_gray_2;
+    }
+
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+
+  &.--small {
+    font-size: 12px;
+    height: 32px;
+  }
+
+  &:hover {
+    background-color: $col_blue_dark;
+  }
+
+  &:focus {
+    background-color: $col_blue_dark;
+  }
+}
+
+
 
 .btn-circle.btn-xl {
   width: 70px;
@@ -85,6 +273,34 @@ input{
   cursor: pointer;
 }
 
+.grey-border,
+.gray-border{
+  border: $table-border-style;
+}
+
+.grey-border-sides,
+.gray-border-sides{
+  border-right: $table-border-style;
+  border-left: $table-border-style;
+}
+
+.grey-border-right,
+.gray-border-right{
+  border-right: $table-border-style;
+}
+
+.grey-border-bottom,
+.gray-border-bottom{
+  border-bottom: $table-border-style;
+}
+
+.no-top-border{
+  border-top:none;
+}
+
+.no-padding {
+  padding: 0px;
+}
 
 .grey-background {
   background-color: $gray_half;
@@ -114,7 +330,11 @@ input{
 
 /* Drawing Select and scale change inside app header */
 .fixed-top-left-header {
-  position: fixed; top: 2px; left: 70px; z-index: 10010; width:600px;
+  position: fixed;
+  top: 2px;
+  left: 210px;
+  z-index: 10010;
+  width:600px;
 }
 
 .fixed-top-center-header {
@@ -132,7 +352,11 @@ input{
 
 /* Ticksheet and initial drawing scale */
 .fixed-left-panel {
-  position: fixed; width:450px; top: 50px; left: 0; z-index: 10001;
+  position: fixed;
+  width:450px;
+  top: 50px;
+  left: 0;
+  z-index: 1050;
 }
 
 /* external and single use toolbar  */
@@ -147,13 +371,20 @@ input{
 
 /* toolbar, labor/material and next button */
 .fixed-bottom-bar {
-  position: fixed;bottom: 0;left: 0;z-index: 10005; width:100%; max-width: 100%;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  z-index: 10005;
+  width:100%;
+  max-width: 100%;
 }
 
 .fixed-bottom-left-panel {
-  position: fixed;bottom:125px;left:450px;z-index: 10001;
+  position: fixed;
+  bottom:125px;
+  left:450px;
+  z-index: 10001;
 }
-
 
 .white-bg {
   background-color: $white;
@@ -177,4 +408,432 @@ input{
 
 .wide {
   width:250px;
+}
+
+// Reposition search for grid (needs to be here due to component scoping of CSS styles)
+div.ostTicksheet .dx-toolbar-after .dx-toolbar-button{
+  padding: 14px 0;
+}
+
+div.noOstTicksheet .dx-toolbar,
+div.ostTicksheet .dx-toolbar{
+  padding-bottom: 14px;
+}
+
+$warning-border-color: #F3A56F;
+
+.warning-box {
+  border-left: 2px solid $warning-border-color;
+  text-align: left;
+  padding: 0 10px 0 10px;
+  margin-bottom: 10px;
+}
+
+.clickable-text{
+  color: $col_blue_light;
+  cursor: pointer;
+
+  &:hover{
+    text-decoration: underline;
+  }
+}
+
+div.plus-circle{
+  height:16px;
+  width:16px;
+  margin: 0 auto;
+  border-radius: 50%;
+  border: 2px solid $col_trimble_blue_mid;
+  font-size: 16px;
+  font-weight: bold;
+  display:flex;
+  align-items: center;
+  justify-content: center;
+
+  &:before{
+    content: "+";
+    align-self: center;
+    justify-self: center;
+  }
+}
+
+// Custom input to match DevExtreme input look
+input.devex-style{
+  padding: 7px 9px 8px 9px;
+  height:34px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  width: 90px;
+}
+
+
+// DevExtreme Grid Styles
+// These should get moved at some point... Maybe another file?
+.dx-datagrid .dx-row > td{
+  padding: 0;
+}
+
+.dx-datagrid tr.dx-row.dx-data-row{
+  border-color: $col_gray_1;
+}
+
+// Ticksheet specific style
+div.noOstTicksheet .dx-toolbar .dx-toolbar-items-container,
+div.ostTicksheet .dx-toolbar .dx-toolbar-items-container{
+  // Fix the toolbar to hide if there is nothing in it. max-height is 36 as that is the DevExtreme default height
+  height: auto;
+  max-height:36px;
+}
+
+// Headers styling
+.dx-datagrid div.dx-datagrid-headers{
+  border: 1px solid $col_gray_1;
+  border-bottom:none;
+}
+
+tr.dx-header-row td {
+  height:40px;
+
+  &.dx-editor-cell{
+    background-color:$white;
+  }
+
+  & div.dx-datagrid-text-content{
+    height: 40px;
+    padding: 0 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: $col_trimble_gray;
+    text-align:left;
+    background-color: $col_gray_half;
+    border: 1px $col_gray_1;
+
+    // Should be supported by all browsers unless we need OLD IE (like 6ish)
+    display: flex;
+    align-items: center;
+
+    & div {
+      font-size: 12px;
+      font-weight: 600;
+    }
+  }
+}
+
+// Non-header row styling
+.dx-datagrid .dx-datagrid-content tr.dx-data-row td {
+  height:40px;
+  background-color: $col_gray_half;
+  vertical-align: middle;
+  text-align:center;
+  padding: 0 8px;
+
+  &.dx-editor-cell{
+    background-color:$white;
+  }
+
+  & div.dx-template-wrapper{
+    //padding: 0 8px;
+    vertical-align:middle;
+    font-size: 12px;
+    color: $col_trimble_gray;
+    background-color: $col_gray_half;
+    border: 1px $col_gray_1;
+    height:40px;
+    line-height: 40px;
+  }
+}
+
+// Highlight rows on hover
+.dx-datagrid .dx-datagrid-content tr.dx-data-row:hover td {
+  background-color: $col_yellow_pale_darkened;
+
+  & div.dx-template-wrapper{
+    background-color: $col_yellow_pale_darkened;
+  }
+}
+
+
+
+
+// Styling for "group" rows, collapsible rows
+tr.dx-row.dx-group-row {
+  height: 40px;
+  color: $col_trimble_gray;
+
+  & > td{
+    background-color: $white;
+    padding: 0;
+    height:40px;
+
+    & > div{
+      display:flex;
+      align-items: center;
+      height: 100%;
+      color: $col_trimble_gray;
+
+      // Group summaries on right aligned columns
+      &[style^='text-align: right'] {
+        justify-content: flex-end;
+        padding-right: 5px;
+      }
+    }
+  }
+
+  & > td.dx-command-expand.dx-datagrid-expand{
+    padding:0;
+    color: $col_trimble_gray;
+  }
+}
+
+// Change color/pointer of editable cells
+.dx-datagrid .dx-datagrid-content tr.dx-data-row td.editable-cell{
+  background-color: $white;
+  cursor: pointer;
+  &  > div{
+    background-color: $white;
+    cursor: pointer;
+  }
+}
+
+.dx-datagrid .dx-datagrid-content tr.dx-data-row:hover td.editable-cell{
+  background-color: $col_yellow_pale_2;
+  cursor: pointer;
+  &  > div{
+    background-color: $col_yellow_pale_2;
+    cursor: pointer;
+  }
+}
+
+.dx-datagrid .dx-datagrid-content tr.dx-data-row td div.warning-cell-value {
+  border-left: 2px solid $warning-border-color;
+  margin-left: -8px;
+}
+
+// Styling for editor cell colors
+.dx-datagrid-focus-overlay {
+  border: 2px solid $col_yellow_light;
+}
+.dx-datagrid-filter-row .dx-menu-item.dx-state-focused:after {
+  border: 2px solid $col_yellow_light;
+}
+.dx-datagrid-filter-range-overlay .dx-overlay-content .dx-texteditor.dx-state-focused:after {
+  border: 2px solid $col_yellow_light;
+}
+.dx-datagrid-rowsview .dx-row-focused.dx-data-row:not(.dx-edit-row) > td,
+.dx-datagrid-rowsview .dx-row-focused.dx-data-row:not(.dx-edit-row) > tr > td {
+    border-top: 1px solid $col_yellow_light;
+    border-bottom: 1px solid $col_yellow_light;
+}
+
+// Special for totals (which is using h6 for now, we may want to change that)
+div.dx-template-wrapper[data-test-field="adjustedTotal"],
+  div.dx-template-wrapper[data-test-field="total"]{
+  display:flex;
+  justify-content: flex-end;
+  align-items:center;
+
+  & h6{
+    padding:0px;
+    margin: 0px;
+  }
+}
+
+
+// File Uploader Styles (Made for Drawings page)
+#drawing-list{
+  background-color: $col_gray_half;
+  padding-top: 16px;
+}
+
+.dx-fileuploader-input-container div.dx-fileuploader-input-label{
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.dx-searchbox.drawings-search {
+  width: 280px;
+  height: 34px;
+  border-radius: 0px;
+  margin-left: 16px;
+  margin-bottom: 16px;
+}
+
+.dx-searchbox.drawings-search .dx-icon-search {
+  right: 0;
+}
+
+.dx-searchbox.drawings-search .dx-icon-search::before {
+  color: black;
+}
+
+.dx-searchbox.drawings-search .dx-texteditor-input,
+.dx-searchbox.drawings-search .dx-placeholder:before {
+  padding-left: 8px;
+}
+
+.dx-searchbox.drawings-search input{
+  padding-right: 8px;
+  border-radius: 0px;
+}
+
+.dx-searchbox.drawings-search:not(.dx-texteditor-empty) div.dx-icon-search {
+  display: none;
+}
+
+#drawing-list .dx-item.dx-list-item{
+  background-color: white;
+  &:hover{
+    background-color: #FFFAE3;
+  }
+}
+
+#drawing-list .row.editing {
+  margin: -15px;
+  padding: 15px 0;
+  background-color: #FFFAE3;
+}
+
+
+#drawing-list .dx-item.dx-list-item {
+  background-color: white;
+}
+
+#drawing-list .dx-scrollable-wrapper {
+  box-shadow: 0 -1px 0 0 #E2E2E7;
+}
+
+#drawing-list .dx-list-item-ghost-reordering{
+  height: 0px;
+  border: none;
+  overflow: visible;
+  padding: 0;
+
+  & .row-holder{
+    padding: 10px 0;
+    margin-top: 104px;
+    border-top: 1px solid $col_gray_1;
+    border-bottom: 1px solid $col_gray_1;
+    background-color: #FFFAE3;
+    height: 124px;
+  }
+}
+
+// Styles to hack DevExtreme's dx-list reordering to allow for full row dragging
+dx-list.full-row-reorder .dx-list-reorder-handle-container{
+  position: relative;
+  top:0;
+  left:0;
+  width: 0px;
+  height: 118px;
+}
+
+dx-list.full-row-reorder .dx-list-reorder-handle-container .dx-list-reorder-handle{
+  width: 670px;
+  height: 100%;
+  position: absolute;
+  top:0;
+  left: 0;
+  &::before{
+    display:none;
+  }
+}
+
+dx-list.full-row-reorder .dx-list-item.dx-item {
+  height: 118px;
+}
+
+dx-list.full-row-reorder .dx-list-item.dx-item .dx-template-wrapper.dx-list-item-content{
+  pointer-events: none;
+  z-index: 300;
+}
+
+dx-list.full-row-reorder .dx-list-item.dx-item .dx-template-wrapper.dx-list-item-content img,
+dx-list.full-row-reorder .dx-list-item.dx-item .dx-template-wrapper.dx-list-item-content i{
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+
+// Application wide styles for overlays
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper{
+  background-color: rgba(0,0,0, .33);
+}
+
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-overlay-content{
+  border: none;
+  border-radius: 0px;
+  padding: 24px;
+  margin: 0;
+  max-width: 392px;
+}
+
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-popup-title,
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-popup-title .dx-toolbar-item-content,
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-popup-title .dx-toolbar-label {
+  padding: 0px;
+  margin: 0px;
+}
+
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-popup-title .dx-toolbar-items-container{
+  height: auto;
+}
+
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-popup-title .dx-toolbar-item-content{
+  font-size: 18px;
+}
+
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-popup-content.dx-dialog-content{
+  padding: 16px 0 0 0;
+}
+
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-popup-bottom.dx-dialog-buttons {
+  padding: 32px 0 0 0;
+}
+
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-dialog-message {
+  font-size: 12px;
+  font-family: $primary-font;
+}
+
+.dx-dialog .dx-dialog-buttons .dx-toolbar-button .dx-dialog-button {
+  width: 169px;
+  border: none;
+  border-radius: 2px;
+  height: 32px;
+}
+
+.dx-dialog .dx-dialog-buttons .dx-toolbar-button .dx-dialog-button .dx-button-content {
+  padding: 0 16px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dx-dialog .dx-dialog-buttons .dx-toolbar-button .dx-dialog-button.modal-delete-button{
+  background-color: #C81922;
+  color: white;
+}
+
+.dx-dialog .dx-dialog-buttons .dx-toolbar-button .dx-dialog-button.modal-blue-button{
+  background-color: $col_blue;
+  color: white;
+  &:hover {
+    background-color: $col_blue_dark;
+  }
+}
+
+.dx-template-wrapper.dx-popup-title .popup-center-title {
+  font-size: 20px;
+  text-align: center;
+  font-family: $primary-font;
+}
+
+.btn-cancel{
+  font-size: 12px;
+  color:$blue_light;
+  text-decoration: underline;
+}
+.btn-cancel:hover {
+  text-decoration: underline;
 }

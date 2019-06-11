@@ -34,11 +34,11 @@ import { EstimatingModule, estimatingRoutes,  } from "./estimating/EstimatingMod
 import { LibrariesModule } from "./libraries/LibrariesModule";
 import { CostHistoryModule, costHistoryRoutes } from "./costhistory/CostHistoryModule";
 import { TwineLibrariesModule, librariesRoutes } from '@hcworkspace/twine-libraries';
-import { TwinePersistModule, CostLibraryData } from '@hcworkspace/twine-persist';
+import { TwinePersistModule } from '@hcworkspace/twine-persist';
+import { persistConfig } from 'apps/twineui/src/app/module-configs/persistConfig';
 
 // For development experimentation.
 import { SandBoxModule } from "./sandbox/SandBoxModule";
-import { HttpClientInMemoryWebApiModule } from "angular-in-memory-web-api";
 
 declare var require: any;
 
@@ -65,7 +65,6 @@ export const appRoutes = [
         CommonModule,
         HttpModule,
         HttpClientModule,
-        HttpClientInMemoryWebApiModule.forRoot(CostLibraryData, {delay: 0, passThruUnknownUrl: true}),
         FormsModule,
         RouterModule,
         // Other
@@ -82,7 +81,7 @@ export const appRoutes = [
         LibrariesModule,
         CostHistoryModule,
         TwineLibrariesModule,
-        TwinePersistModule
+        TwinePersistModule.forRoot(persistConfig)
     ],
     declarations: [
         AppComponent,

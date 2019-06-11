@@ -20,7 +20,7 @@ import { DrawingsFacade, Scale } from '@hcworkspace/drawings';
 @Component({
   selector: 'mep-takeoff',
   templateUrl: './takeoff.component.html',
-  styleUrls: ['./takeoff.component.css']
+  styleUrls: ['./takeoff.component.scss']
 })
 export class TakeoffComponent implements OnInit, OnDestroy {
   alive = true;
@@ -43,12 +43,14 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   notificationMessage = null;
   svgObjects = null;
   calculatedScale = null;
+  loading = false;
   autoRunCommands = true; //execute next pending command automatically. set to false for click driven method.
 
   styles = null;
   systems = null;
   scales = null;
   takeoffItems = null;
+  keybindings = null;
 
   displayContext = false;
   displaySelectedObjectBar = false;
@@ -56,7 +58,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   displayNotificationPanel = false;
   TOOL_CATEGORY = TOOL_CATEGORY;
   showProperties = false;
-  showTicksheet = true;
   editActiveScale = false;
   editRotation = false;
 
@@ -101,19 +102,19 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   scaleChangedReload = false;
   activeScaleSub: any;
 
+  collapseVisible = true;
   constructor(
     private settingsService: SettingsService,
     private toolsService: ToolsService,
     private takeoffFacade: TakeoffFacade,
     private drawingsFacade: DrawingsFacade,
-    private estimatesFacade: EstimatesFacade,
     private router: Router
   ) {}
 
   ngOnInit() {
     // active user settings is still mocked
     this.activeUserSettings = this.settingsService.getDefaultUserSettings('UserId');
-
+    this.keybindings = this.activeUserSettings.keybindings;
     this.drawingSub = this.drawingsFacade.selectedDrawing$.subscribe(selectedDrawing => {
       if (selectedDrawing) {
         if (this.calculatedScale) {
@@ -122,16 +123,14 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         }
         this.editActiveScale = false;
 
-
-        if(!this.activeDrawing){
+        if (!this.activeDrawing) {
           this.takeoffFacade.unloadTakeoff();
           this.takeoffFacade.loadAll(selectedDrawing.id);
-        }
-        else if (this.activeDrawing.id !== selectedDrawing.id) {
+        } else if (this.activeDrawing.id !== selectedDrawing.id) {
           //if the same drawing is reloaded dont reload annotations, only affects scale change, need a better way to orchestrate these
           this.takeoffFacade.unloadTakeoff();
           this.takeoffFacade.loadAll(selectedDrawing.id);
-          this.editRotation = false
+          this.editRotation = false;
         }
 
         this.activeDrawing = selectedDrawing; //triggers canvas load of drawing
@@ -144,36 +143,37 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.activeScaleSub = this.drawingsFacade.activeDrawingScale$.subscribe(activeScale =>{
-      if(activeScale && !this.activeScale || activeScale && this.activeScale && this.activeScale.id !== activeScale.id){
+    this.activeScaleSub = this.drawingsFacade.activeDrawingScale$.subscribe(activeScale => {
+      if (
+        (activeScale && !this.activeScale) ||
+        (activeScale && this.activeScale && this.activeScale.id !== activeScale.id)
+      ) {
         this.setScale(activeScale);
-      }
-      else if(activeScale=== undefined || activeScale ===null){
+      } else if (activeScale === undefined || activeScale === null) {
         const defaultScale = {
-            id:'defaultscale',
-            identifier: {},
-            name: 'No Scale',
-            scaleType: 'NoScale',
-            screenLength: 1,
-            order: 0,
-            screenUoM: {
-                id: 'defaultuom1',
-                name: 'Inches',
-                abbreviation: 'In',
-                isMetric: false
-            },
-            drawingLength: 10,
-            drawingUoM: {
-                id: 'defaultuom2',
-                name: 'Feet',
-                abbreviation: 'ft',
-                isMetric: false
-            }
-
+          id: 'defaultscale',
+          identifier: {},
+          name: 'No Scale',
+          scaleType: 'NoScale',
+          screenLength: 1,
+          order: 0,
+          screenUoM: {
+            id: 'defaultuom1',
+            name: 'Inches',
+            abbreviation: 'In',
+            isMetric: false
+          },
+          drawingLength: 10,
+          drawingUoM: {
+            id: 'defaultuom2',
+            name: 'Feet',
+            abbreviation: 'ft',
+            isMetric: false
+          }
         };
         this.setScale(defaultScale);
       }
-    })
+    });
 
     this.takeoffSub = this.takeoffFacade.loaded$
       .pipe(
@@ -194,6 +194,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         this.activeAuditTrail = null;
         this.activeAuditTrail = this.combineAuditTrail(allTakeoff);
       }
+      this.loading = false;
     });
 
     this.pendingCommandsSub = this.takeoffFacade.canvasCommands$.subscribe(commands => {
@@ -201,7 +202,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     });
 
     this.activeCommandSub = this.takeoffFacade.activeCommand$.subscribe(command => {
-      if (command && !this.activeCommandId) {
+      if ((command && !this.activeCommandId) || (command && command.executeImmediately)) {
         this.processActiveCommand(command);
       }
     });
@@ -234,12 +235,12 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     return combinedAuditTrail;
   }
 
-  toggleTicksheet() {
-    this.showTicksheet = !this.showTicksheet;
-  }
-
   onToolSelected(command: CanvasCommand) {
     this.setActiveCommand(command, null);
+  }
+
+  onTicksheetLoadingEvent(loadingState) {
+    this.loading = loadingState;
   }
 
   svgObjectsEvent(command: CanvasCommand) {
@@ -255,6 +256,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   onDrawingSelected(event: any) {
+    //devnote:when we change a drawing..we do this so default view is expanded/full view
+    this.expandPanel();
     this.takeoffFacade.unloadTakeoff();
     this.activeAnnotations = null;
     this.activeAuditTrail = null;
@@ -312,6 +315,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       primaryPayload: null,
       secondaryPayload: event
     };
+    objectToSave.secondaryPayload.drawingName = this.activeDrawing.name;
 
     this.takeoffFacade.saveTakeoff(objectToSave, null);
   }
@@ -333,9 +337,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   onInputRequired(event: any) {}
 
   onNotifyUser(event: any) {
-
-    if(!event)
-      return;
+    if (!event) return;
 
     switch (event.name) {
       case CANVAS_CALLBACK.openContextMenuCallBack:
@@ -389,6 +391,14 @@ export class TakeoffComponent implements OnInit, OnDestroy {
           this.clearActiveCommand(this.activeCommandId);
         }
         break;
+      case CANVAS_CALLBACK.startLoadScreenCallBack:
+        this.loading = true;
+        console.log('loading started');
+        break;
+      case CANVAS_CALLBACK.completeLoadScreenCallBack:
+        this.loading = false;
+        console.log('loading ended');
+        break;
       default:
         console.log('No handler for canvas notify callback: ' + event.name);
         break;
@@ -406,8 +416,13 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
   setScale(scale: Scale) {
     this.activeScale = scale;
-      const command = this.toolsService.buildSimpleCommand(COMMAND.setDrawingScale, scale, {displayName: "set Scale", cssIcon: 'far fa-meh', executeImmediately: true});
-      this.setActiveCommand(command, null);
+    const command = this.toolsService.buildSimpleCommand(COMMAND.setDrawingScale, scale, {
+      displayName: 'set Scale',
+      cssIcon: 'far fa-meh',
+      executeImmediately: true,
+      blocking: false
+    });
+    this.setActiveCommand(command, null);
   }
 
   onScaleChangedEvent(event: any) {
@@ -419,20 +434,35 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
   onCalibrateScaleEvent(event: any) {
     this.displayNotificationMessage('Click to draw two points of a known distance.');
-    const command = this.toolsService.buildSimpleCommand(COMMAND.calibrateScaleMode, event);
+    const command = this.toolsService.buildSimpleCommand(COMMAND.calibrateScaleMode, event, {
+      displayName: 'set Scale',
+      cssIcon: 'far fa-meh',
+      executeImmediately: true,
+      blocking: false
+    });
     this.setActiveCommand(command, null);
   }
 
   onCancelCalibrateScaleEvent() {
     this.clearNotificationMessage();
     this.calculatedScale = null;
-    const command = this.toolsService.buildSimpleCommand(COMMAND.cleanupCalibration, null);
+    const command = this.toolsService.buildSimpleCommand(COMMAND.cleanupCalibration, null, {
+      displayName: 'set Scale',
+      cssIcon: 'far fa-meh',
+      executeImmediately: true,
+      blocking: false
+    });
     this.setActiveCommand(command, null);
     this.editActiveScale = false;
   }
 
   onCalibrateKnownLengthChangedEvent(event: any) {
-    const command = this.toolsService.buildSimpleCommand(COMMAND.setCalibrateKnownLength, event);
+    const command = this.toolsService.buildSimpleCommand(COMMAND.setCalibrateKnownLength, event, {
+      displayName: 'set Scale',
+      cssIcon: 'far fa-meh',
+      executeImmediately: true,
+      blocking: false
+    });
     this.setActiveCommand(command, null);
   }
 
@@ -594,16 +624,29 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  navigateCloseout() {
-    this.router.navigate(['closeout']);
+  navigateSummary() {
+    this.router.navigate(['summary']);
+  }
+
+  collapsePanel() {
+    this.collapseVisible = false;
+    document.getElementById('pnlTicksheet').style.height = '10%';
+    //beh subject for takeoff-ticksheet to know when to change grid height
+    this.takeoffFacade.CollapseTicksheetPanel(true);
+  }
+
+  expandPanel() {
+    this.collapseVisible = true;
+    document.getElementById('pnlTicksheet').style.height = '100%';
+    this.takeoffFacade.CollapseTicksheetPanel(false);
   }
 
   ngOnDestroy() {
-   if(this.drawingSub) this.drawingSub.unsubscribe();
-   if(this.takeoffSub) this.takeoffSub.unsubscribe();
-   if(this.takeoffSubTest) this.takeoffSubTest.unsubscribe();
-   if(this.pendingCommandsSub) this.pendingCommandsSub.unsubscribe();
-   if(this.activeCommandSub) this.activeCommandSub.unsubscribe();
+    if (this.drawingSub) this.drawingSub.unsubscribe();
+    if (this.takeoffSub) this.takeoffSub.unsubscribe();
+    if (this.takeoffSubTest) this.takeoffSubTest.unsubscribe();
+    if (this.pendingCommandsSub) this.pendingCommandsSub.unsubscribe();
+    if (this.activeCommandSub) this.activeCommandSub.unsubscribe();
     this.alive = false;
   }
 }

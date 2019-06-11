@@ -6,9 +6,9 @@ import { EstimateCostTypeDto } from "../../estimating/dto/EstimateCostType";
 import { Component, ViewChild, Input, Output, EventEmitter } from "@angular/core";
 import { TextInputLogic } from "../../../common/components/TextInputLogic";
 import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
-import { SnackbarEntryActionType, SnackbarEntryMessageType } from "../../../common/snackbar/SnackbarEntry";
-import { SnackbarService } from "../../../common/snackbar/SnackbarService";
-import { LocalizationManager } from "../../../common/localization/LocalizationManager"
+import { SnackbarEntryActionType, SnackbarEntryMessageType } from "../../../../../../libs/twine-libraries/src/lib/common/snackbar/SnackbarEntry";
+import { SnackbarService } from "../../../../../../libs/twine-libraries/src/lib/common/snackbar/SnackbarService";
+import { LocalizationManager } from "../../../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager";
 import { WaitingTextLogic } from "../../../common/components/WaitingTextLogic";
 import { EstimateCostTypeServiceClient } from "../../estimating/serviceClients/EstimateCostTypeServiceClient";
 import { CostTypeCreationLogic } from "./CostTypeCreationLogic";

@@ -1,0 +1,37 @@
+<!-- <p>
+  breakpanel works!
+</p> -->
+<h4>Defining Breakdowns</h4>
+<div style="padding-top: 12px;padding-left: 12px;padding-bottom: 12px;">
+  <div *ngIf="!showDefine; else showChooseBreakdown">
+    <div>
+      <header style="padding-bottom: 8px;">
+        <div class="text-center" id="rcorners2" style="width: 80%">
+          <dx-button id="btnAddBreakdown" text="+ Add a breakdown" (onClick)="addBreakdownClicked()">
+          </dx-button>
+        </div>
+      </header>
+    </div>
+
+    <strong>Set a factor to the total labor. Or add <br>a breakdown to adjust factors on a <br>detailed level.</strong>
+    <br><br>
+    <p>You can always remove your breakdown.</p>
+  </div>
+</div>
+<ng-template #showChooseBreakdown>
+  <div class="row">
+    <p>Delete your added breakdown to only <br>use a global factor.</p>
+  </div>
+  <div class="row">
+    <h5>Breakdown</h5>
+  </div>
+  <div class="row">
+    <dx-select-box [items]="breakdownType" [value]="selectedBreakdownVal" (onValueChanged)="onValueChanged($event)">
+    </dx-select-box>
+    <div style="padding-left:10px;padding-top: 20px;color:#b2b2b7;" class="btn delete-pointer"
+      [class.disabled]="!enableTrashIcon" title="Remove Breakdown"
+      (click)="$event.stopPropagation(); removeBreakdown()">
+      <img src="assets/images/delete_icon.png" id="deleteBreakdownImage">
+    </div>
+  </div>
+</ng-template>

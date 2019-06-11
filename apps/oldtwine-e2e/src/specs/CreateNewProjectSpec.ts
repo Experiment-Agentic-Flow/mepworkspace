@@ -1,9 +1,8 @@
-import { by, element, browser, protractor, $ } from 'protractor';
+import { browser, protractor } from 'protractor';
 import { LoginPage } from '../pageObjects/loginPage'
-import{DashboardPage} from '../pageObjects/dashboardPage'
+import { DashboardPage } from '../pageObjects/dashboardPage'
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.util';
 import { Common } from '../utils/common.util';
-import { QuickAccessMenu } from '../pageObjects/quickAccessMenuPage';  
 import { CreateNewProject } from '../pageObjects/createNewProjectPage';
 
 const params = browser.params;
@@ -11,7 +10,6 @@ const loginPage = new LoginPage();
 const dashboardPage = new DashboardPage();
 const common = new Common();
 const browserWaitHelper = new BrowserWaitHelper();
-const quickAccessMenu = new QuickAccessMenu();  
 const createNewProject = new CreateNewProject();
 const projectName = common.fnRandomChar()
 
@@ -25,15 +23,15 @@ const jsonCreateNewProjectPage3 = jsonCreateNewProjectPage.createNewProjectPage3
 
 
 describe('Create new project validation', () => {
-    it('User should be able to sign in to twine with valid credentials',()=>{
+    it('User should be able to sign in to twine with valid credentials', () => {
         loginPage.login(params.username, params.password);
         browserWaitHelper.waitForElement(dashboardPage.dashboardHeader);
         expect(dashboardPage.dashboardHeader.isDisplayed).toBeTruthy();
     })
 
-    it('Clicking on the Project to create a new project from the quick access menu', () => {            
-        quickAccessMenu.dropdownmenu.click();
-        quickAccessMenu.project.click();
+    it('Clicking on the Project to create a new project from the quick access menu', () => {
+        dashboardPage.dropdownmenu.click();
+        dashboardPage.project.click();
     });
 
     it('Verify the presence of title in project creation page 1', () => {
@@ -44,19 +42,19 @@ describe('Create new project validation', () => {
         expect(createNewProject.stepIndicator.isDisplayed()).toBeTruthy();
     });
 
-    it('Verify that the Project Creation Project name text box is presents', () => {
+    it('Verify that the Project Creation Project name text box is present', () => {
         expect(createNewProject.projectNameInput.isDisplayed()).toBeTruthy();
     });
 
-    it('Verify that the Project Creation project image is presents', () => {
+    it('Verify that the Project Creation project image is present', () => {
         expect(createNewProject.browseImageOption.isDisplayed()).toBeTruthy();
     });
 
-    it('Verify that the Project Creation project code is presents', () => {
+    it('Verify that the Project Creation project code is present', () => {
         expect(createNewProject.projectCodeBorderBottom.isDisplayed()).toBeTruthy();
     });
 
-    it('Verify that the Project Creation project code is presents', () => {
+    it('Verify that the Project Creation project code is present', () => {
         expect(createNewProject.projectCodeBorderBottom.isDisplayed()).toBeTruthy();
     });
 
@@ -87,8 +85,8 @@ describe('Create new project validation', () => {
     })
 
     it('Project name field should accept only 150 characters', () => {
-        quickAccessMenu.dropdownmenu.click();
-        quickAccessMenu.project.click();
+        dashboardPage.dropdownmenu.click();
+        dashboardPage.project.click();
         createNewProject.projectNameInput.sendKeys(jsonTextBoxInput.input150Characters);
         expect(createNewProject.projectNameError.getText()).toContain(jsonCreateNewProjectPage1.projectNameErrorLimit150Characters);
         common.borderbottomred(createNewProject.projectNameBorderBottom);
@@ -105,7 +103,7 @@ describe('Create new project validation', () => {
         common.borderbottomblue(createNewProject.projectNameBorderBottom);
     })
 
-    it('Project name field placeholder should display upon clear the entered tex', () => {
+    it('Project name field placeholder should display upon clear the entered text', () => {
         expect(createNewProject.projectNameInput.getAttribute("placeholder")).toContain("Project Name")
         common.deleteText(createNewProject.projectNameInput);
     })
@@ -317,7 +315,7 @@ describe('Create new project validation', () => {
     });
 
     it('Project code field accepts alphanumeric', () => {
-        common.supportedCharacters(createNewProject.projectCodeInput, jsonTextBoxInput.inputAlphanumeric,createNewProject.projectCodeBorderBottom)
+        common.supportedCharacters(createNewProject.projectCodeInput, jsonTextBoxInput.inputAlphanumeric, createNewProject.projectCodeBorderBottom)
     });
 
     it('Project code field should not allow special characters as input', () => {
@@ -363,19 +361,19 @@ describe('Create new project validation', () => {
         expect(createNewProject.stepIndicator.isDisplayed()).toBeTruthy();
     });
 
-    it('Verify that the Project Creation Location field is presents', () => {
+    it('Verify that the Project Creation Location field is present', () => {
         expect(createNewProject.locationInput.isDisplayed()).toBeTruthy();
     });
 
-    it('Verify that the Project Creation Architect field is presents', () => {
+    it('Verify that the Project Creation Architect field is present', () => {
         expect(createNewProject.architectInput.isDisplayed()).toBeTruthy();
     });
 
-    it('Verify that the Project Creation Client Name field is presents', () => {
+    it('Verify that the Project Creation Client Name field is present', () => {
         expect(createNewProject.clientNameInput.isDisplayed()).toBeTruthy();
     });
 
-    it('Verify that the Project Client Address field is presents', () => {
+    it('Verify that the Project Client Address field is present', () => {
         expect(createNewProject.clientAddressInput.isDisplayed()).toBeTruthy();
     });
 
@@ -537,25 +535,26 @@ describe('Create new project validation', () => {
 
     it('User can able to open and close the architect drop down suggestion by clicking on the dropdown arrow', () => {
         createNewProject.architectDropDownArrow.click();
-        expect(createNewProject.architectDropDownList.isDisplayed()).toBeTruthy;
+        expect(createNewProject.architectDropDownList.isDisplayed()).toBeTruthy();
         createNewProject.architectDropDownArrow.click();
     })
 
     it('Clicking on Architect field drop-down arrow should display the drop-down list and drop-down list should be closed upon clicking outside', () => {
         createNewProject.architectDropDownArrow.click();
-        expect(createNewProject.architectDropDownList.isDisplayed()).toBeTruthy;
+        expect(createNewProject.architectDropDownList.isDisplayed()).toBeTruthy();
         createNewProject.stepIndicator.click();
     })
 
-    // it('Error message should be displayed upon entering 2 charcters - Architect',()=>{
-    //     createNewProject.architectInput.sendKeys("ve");
-    //     expect(createNewProject.architectError.isDisplayed()).toBeTruthy();
-    ///// common.retrieveErrorString(createNewProject.architectError,jsonCreateNewProjectPage3.architectErrorMinimum3Characters);
-    ///// // common.deleteText(createNewProject.architectInput);
-    // });
+    it('Error message should be displayed upon entering 2 charcters - Architect', () => {
+        createNewProject.architectInput.sendKeys("ve");
+        expect(createNewProject.architectError.isDisplayed()).toBeTruthy();
+        common.retrieveErrorString(createNewProject.architectError, jsonCreateNewProjectPage3.architectErrorMinimum3Characters);
+        common.deleteText(createNewProject.architectInput);
+    });
 
 
     it('Upon entering the architect name with minimum 3 char, closest matches should be displayed', () => {
+        common.deleteText(createNewProject.architectInput);
         createNewProject.compareDropDownItemsWithExpectedList(createNewProject.architectInput, createNewProject.architectDropDownList, createNewProject.architectDropDownListItems);
     })
 
@@ -724,25 +723,26 @@ describe('Create new project validation', () => {
 
     it('User can able to open and close the Client Name drop-down suggestion by clicking on the dropdown arrow', () => {
         createNewProject.clientNameDropDownArrow.click();
-        expect(createNewProject.clientNameDropDownList.isDisplayed()).toBeTruthy;
+        expect(createNewProject.clientNameDropDownList.isDisplayed()).toBeTruthy();
         createNewProject.clientNameDropDownArrow.click();
     })
 
     it('Clicking on the Client Name drop-down arrow should display the drop-down list and drop-down list should be closed upon clicking outside', () => {
         createNewProject.clientNameDropDownArrow.click();
-        expect(createNewProject.clientNameDropDownList.isDisplayed()).toBeTruthy;
+        expect(createNewProject.clientNameDropDownList.isDisplayed()).toBeTruthy();
         createNewProject.stepIndicator.click();
     })
 
-    // it('Error message should be displayed upon entering 2 charcters - Client Name',()=>{
-    //     createNewProject.clientNameInput.sendKeys("ve");
-    //     expect(createNewProject.clientNameError.isDisplayed()).toBeTruthy();
-    // common.retrieveErrorString(createNewProject.architectError,jsonCreateNewProjectPage3.clientNameErrorMinimum3Characters);
-    // common.deleteText(createNewProject.architectInput);
-    // });
+    it('Error message should be displayed upon entering 2 charcters - Client Name', () => {
+        createNewProject.clientNameInput.sendKeys("ve");
+        expect(createNewProject.clientNameError.isDisplayed()).toBeTruthy();
+        common.retrieveErrorString(createNewProject.architectError, jsonCreateNewProjectPage3.clientNameErrorMinimum3Characters);
+        common.deleteText(createNewProject.architectInput);
+    });
 
 
     it('Upon entering the Client name with a minimum of 3 char, closest matches should be displayed', () => {
+        common.deleteText(createNewProject.architectInput);
         createNewProject.compareDropDownItemsWithExpectedList(createNewProject.clientNameInput, createNewProject.clientNameDropDownList, createNewProject.clientNameDropDownListItems);
     });
 

@@ -15,7 +15,6 @@
       "@hcworkspace/authenticate": ["libs/authenticate/src/index.ts"],
       "jszip": ["node_modules/jszip/dist/jszip.min.js"],
       "@hcworkspace/estimates": ["libs/estimates/src/index.ts"],
-      "@hcworkspace/account": ["libs/account/src/index.ts"],
       "@hcworkspace/license": ["libs/license/src/index.ts"],
       "@hcworkspace/hcui-core": ["libs/hcui-core/src/index.ts"],
       "@hcworkspace/takeoff": ["libs/takeoff/src/index.ts"],
@@ -33,7 +32,8 @@
       "@hcworkspace/twine-libraries": ["libs/twine-libraries/src/index.ts"],
       "@hcworkspace/ui-common": ["libs/ui-common/src/index.ts"],
       "@hcworkspace/utils-common": ["libs/utils-common/src/index.ts"],
-      "@hcworkspace/logger": ["libs/logger/src/index.ts"]
+      "@hcworkspace/logger": ["libs/logger/src/index.ts"],
+      "@hcworkspace/command-broker": ["libs/command-broker/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

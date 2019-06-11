@@ -21,4 +21,6 @@
     window.__environment.closeoutURI = "TBD";
     window.__environment.drawingConvertURI = "https://stg-services.trimbleplatform.ninja/conversions";
     window.__environment.summaryURI = "";
+    window.__environment.loggerURI = "";
+    window.__environment.costLibraryURI = "https://stg-services.trimbleplatform.ninja/costlibraries";
 }(this));

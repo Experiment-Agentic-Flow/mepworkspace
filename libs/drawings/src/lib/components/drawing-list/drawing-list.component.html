@@ -1,18 +1,16 @@
-<dx-popup
-    id="preview-popup"
-    class= "preview-popup"
-    [showTitle]="true"
-    [closeOnOutsideClick]="true"
-    [(visible)]="currentlyPreviewingDrawing"
-    (onHidden)="imagePopupHidden()"
-    [title]="currentlyPreviewingDrawing ? currentlyPreviewingDrawing.name : ''"
-    [dragEnabled]="false">
-    <div id="preview-container" class="image-container" [mepBusy]="!hasImageLoaded" mepBusySize="medium" *dxTemplate="let data of 'content'">
-        <img id="preview-image" [hidden]="!hasImageLoaded" [src]="currentlyPreviewingDrawing ? currentlyPreviewingDrawing.imagePath : ''" (load)="imageLoaded()"/>
-    </div>
-</dx-popup>
+<div id="preview-popup" class="image-preview-holder" *ngIf="currentlyPreviewingDrawing" (click)="onModalClick($event)">
+    <!-- <div id="preview-background"  (click)="imagePopupHidden()"></div> -->
+  <div id="preview-container" class="image-container" [mepBusy]="!hasImageLoaded" mepBusySize="medium">
+    <i class="ticons ticons-cancel" (click)="imagePopupHidden()"></i>
+    <img id="preview-image" [hidden]="!hasImageLoaded" [src]="currentlyPreviewingDrawing ? currentlyPreviewingDrawing.imagePath : ''"
+     (load)="imageLoaded()" (click)="onNoActionClick()"/>
+    
+  </div>
+</div>
 
+ 
 <dx-list 
+  *ngIf="drawingModels.length > 0"
   id="drawing-list"
   [dataSource]="drawingsDataSource"
   [focusStateEnabled]="false"
@@ -20,8 +18,16 @@
   [hoverStateEnabled]="false"
   [allowItemReordering]="allowReordering$ | async"
   (onItemReordered)="itemReordered($event)"
+  [noDataText]="test"
   [searchEnabled]="true"
-  searchExpr="name">
+  class="full-row-reorder"
+  searchExpr="name"> 
+
+  <dxo-search-editor-options 
+    placeholder="Search by drawing name"
+    [elementAttr]="{ class: 'drawings-search'}">
+  </dxo-search-editor-options>
+
 
   <div *dxTemplate="let item of 'item'; let i = index">
     <mep-drawings-list-item
@@ -35,3 +41,4 @@
     </mep-drawings-list-item>
   </div>
 </dx-list>
+ 

@@ -1,12 +1,12 @@
 <form (submit)="onSearch()">
   <dx-form #searchBDForm [formData]="searchItem" [showColonAfterLabel]="false" labelLocation="top"
     [showValidationSummary]="true" validationGroup="searchItemData">
-    <dxi-item dataField="manufacturer" editorType="dxSelectBox" [editorOptions]="{ items: manufacturers, value: manufacturers[0].manufacturerName, 
+    <dxi-item dataField="manufacturer" editorType="dxSelectBox" [editorOptions]="{ items: manufacturers, value: manufacturers[0].manufacturerName,
 displayExpr:'manufacturerName', valueExpr:'manufacturerName', searchEnabled:'true'}">
       <!-- <dxi-validation-rule type="required" message="Manufacturuer is required"></dxi-validation-rule> -->
     </dxi-item>
     <dxi-item dataField="searchTerm" [label]="{text: 'Item search'}">
-      <dxi-validation-rule type="required" message="Item serach name is required"></dxi-validation-rule>
+      <dxi-validation-rule type="required" message="Item search name is required"></dxi-validation-rule>
     </dxi-item>
     <dxi-item>
       <div style="text-align: center">
@@ -61,7 +61,7 @@ displayExpr:'manufacturerName', valueExpr:'manufacturerName', searchEnabled:'tru
 
 <div style="text-align: center">
   <span style="padding-right: 10px">
-    <dx-button text="Cancel" (onClick)="onCancel()"></dx-button>
+    <dx-button text="Cancel" id="btnCancelSearchItem" (onClick)="onCancel()"></dx-button>
   </span>
 
 </div>

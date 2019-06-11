@@ -1,0 +1,73 @@
+::ng-deep #toast {
+  padding: 10px;
+}
+::ng-deep #toast ul {
+  text-align: center;
+  list-style-type: none;
+  margin: 20px 0;
+}
+::ng-deep #toast ul li {
+  display: inline-block;
+  width: 160px;
+  margin: 10px;
+}
+::ng-deep #toast ul li img {
+  width: 100px;
+}
+::ng-deep .dx-toast-content {
+  min-width: 300px;
+  max-width: 400px;
+  font-size: 14pt;
+}
+
+.footer{
+  padding-left: 448px;
+}
+
+.ticksheet-footer-controls{
+  display: flex;
+  justify-content: flex-end;
+  margin-right: auto;
+}
+
+.ticksheet-footer-controls .control-section{
+  padding: 12px 0px;
+}
+
+.ticksheet-footer-controls .inner-container{
+  padding: 0px 22px;
+}
+
+.ticksheet-footer-controls .control-section .control-section-title{
+  font-size: 10px;
+  font-weight: 600;
+}
+
+
+.ticksheet-footer-controls .control-section button.btn.btn-light{
+  height: 36px;
+  width: 36px;
+}
+
+
+// .footer .pricing-button{
+//   margin-left: 0;
+//   padding: 12px 24px 12px 0;
+//   display: flex;
+// }
+
+// .ticksheet-footer-controls .control-section{
+
+// }
+
+.ticksheetfooter {
+  position: unset; //fixed
+  //  right: 0;
+   bottom: 0;
+   left: 0;
+   width: 470px;
+  // padding: 1rem;
+  //background-color: #d60d0d;
+  // text-align: center;
+  // z-index: 100011;
+}

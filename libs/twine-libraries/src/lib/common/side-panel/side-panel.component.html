@@ -1,0 +1,18 @@
+<div #panel id="panel" 
+    [class.side-panel-show]="isVisible"
+    [style.width.px]="isVisible ? width : '0'">
+    <div #content id="content" 
+        class="d-flex flex-column"
+        [style.width.px]="width">
+        <div class="row m-0 p-0 justify-content-end">
+            <div class="col-auto p-0">
+                <i #close id="close" class="ticons ticons-content_close twine-icon-button" (click)="hide()"></i>
+            </div>
+        </div>
+        <div class="row m-0 flex-grow-1">
+            <div class="col p-0">
+                <ng-content></ng-content>
+            </div>
+        </div>
+    </div>
+</div>

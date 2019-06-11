@@ -10,27 +10,28 @@ import {
   CustomerLoaded,
   CustomerLoadError,
   CustomerActionTypes,
-  UserCustomerCreated,
-  CreateUserCustomer,
-  CreateUserCustomerError,
-  SaveCustomer,
-  SaveCustomerError,
-  CustomerSaved,
   CustomerSelected,
+  SelectCurrentCustomer,
+  PromptForTrial,
 
 } from './customer.actions';
 import { RestLicenseService } from '../../license/services/rest-license.service';
+import { CustomerClaimAdded } from './license.actions';
 
 
 @Injectable()
 export class CustomerEffects {
-  // selectedCustomer$: any;
-  // custid = '';
   @Effect()
   loadCustomer$ = this.dataPersistence.fetch(CustomerActionTypes.LoadCustomer, {
     run: (action: LoadCustomer, state: CustomerState) => {
-      // Your custom REST 'load' logic goes here. For now just return an empty list...
       return this.restlicenseService.getCustomers().pipe(map(data => {
+        //empty is an error
+        if (!data) {
+          return new PromptForTrial();
+        }
+        if (data.length === 0) {
+          return new PromptForTrial();
+        }
         return new CustomerLoaded(data);
       }));
     },
@@ -41,51 +42,26 @@ export class CustomerEffects {
     }
   });
 
-
   @Effect()
-  saveCustomer$ = this.dataPersistence.pessimisticUpdate(CustomerActionTypes.SaveCustomer, {
-    run: (action: SaveCustomer, state: CustomerState) => {
-      // Your custom REST 'load' logic goes here. For now just return an empty list...
-      // devnote: https://medium.com/@amcdnl/dispatching-multiple-actions-from-ngrx-effects-c1447ceb6b22
-      return this.restlicenseService.saveCustomer(action.payload).pipe(
-        switchMap(res =>
-          [
-            new CustomerSaved(),
-            new CustomerSelected(res.id)
-          ]));
-    },
-    onError: (action: SaveCustomer, error) => {
-      console.error('Error', error);
-      return new SaveCustomerError(error);
-    }
-  });
-
-  @Effect()
-  createUserCustomer$ = this.dataPersistence.pessimisticUpdate(
-    CustomerActionTypes.CreateUserCustomer,
-    {
-      run: (action: CreateUserCustomer, state: CustomerState) => {
-        // Your custom REST 'load' logic goes here. For now just return an empty list...
-        return this.restlicenseService.addUser(action.payload).pipe(map(data => {
-
-          return new UserCustomerCreated();
-        }));
-      },
-
-      onError: (action: CreateUserCustomer, error) => {
-        console.error('Error', error);
-        return new CreateUserCustomerError(error);
-      }
-    }
-  );
-
-  @Effect()
-  customerClaim$ = this.actions$
-    .pipe(ofType(CustomerActionTypes.CustomerSelected), map((action: CustomerSelected) => action.customerId),
-      switchMap(customerId => this.restlicenseService.addCustomerClaim(customerId).pipe(map(data => {
-        return new UserCustomerCreated();
+  customerSelected$ = this.actions$
+    .pipe ( ofType(CustomerActionTypes.CustomerSelected), map((action: CustomerSelected) => action.payload),
+      switchMap(payload => this.restlicenseService.addCustomerClaim(payload.accountId, payload.sku).pipe(map(data => {
+        return new CustomerClaimAdded();
     })))
   );
+
+  @Effect()
+  customerClaim$ = this.actions$.pipe( 
+    ofType(CustomerActionTypes.SelectCurrentCustomer), 
+    map((action: SelectCurrentCustomer) => action.payload),
+    switchMap(payload => this.restlicenseService.addCustomerClaim(payload.accountId, payload.sku).pipe(
+      map(data => {
+        return new CustomerClaimAdded();
+      })
+    ))
+  );
+
+
 
   constructor(
     private actions$: Actions,

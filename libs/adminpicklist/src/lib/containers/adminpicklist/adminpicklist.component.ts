@@ -4,7 +4,7 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Fitting, FittingDetail, ItemService, PickListViewModel, Hardware, SystemViewModel, ManufacturerViewModel, ContextSetting } from '@hcworkspace/persist';
 import { Observable, forkJoin } from 'rxjs';
 import { takeWhile, flatMap } from 'rxjs/operators';
-import { confirm } from 'devextreme/ui/dialog';
+import { confirm, custom } from 'devextreme/ui/dialog';
 
 
 
@@ -50,7 +50,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   }
 
   onSaveSystems(e: SystemViewModel[]) {
-    this.picklistService.saveSeedSystems(e).subscribe(succ => {
+    this.picklistService.saveSeedSystems(e).pipe(takeWhile(() => this.alive)).subscribe(succ => {
       if (succ !== null) {
         this.systems = succ;
       }
@@ -65,7 +65,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   }
 
   onPublishPicklists(e) {
-    this.picklistService.publishPicklists().subscribe(data => {
+    this.picklistService.publishPicklists().pipe(takeWhile(() => this.alive)).subscribe(data => {
       this.systems = data.systems;
       this.allpicklists = data.picklists;
       this.logsFacade.saveLog("Picklists published.", 'success');
@@ -76,7 +76,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   }
 
   onDiscardDirtyPicklists(e) {
-    this.picklistService.discardDirtyPicklists(ContextSetting.Seed).subscribe(data => {
+    this.picklistService.discardDirtyPicklists(ContextSetting.Seed).pipe(takeWhile(() => this.alive)).subscribe(data => {
       this.systems = data.systems;
       this.allpicklists = data.picklists;
       this.logsFacade.saveLog("Dirty picklists discarded.", 'success');
@@ -143,8 +143,28 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   }
 
   onDeleteSystemSelected(e: SystemViewModel) {
-    confirm('Are you sure you want to Delete the System: ' + e.name + '? ', 'Delete System').then((result) => {
-      if (result) {
+    //confirm('Are you sure you want to Delete the System: ' + e.name + '? ', 'Delete System')
+    
+    const result = custom({
+      title: "Delete System",
+      message: "Are you sure you want to delete the system: " + e.name + "?",
+      buttons: [{
+        text: "Cancel",
+        onClick: (e) => {
+          return false;
+        }
+      }, {
+        text: "Delete",
+        elementAttr: { class: 'modal-delete-button' },
+        onClick: (e) => {
+          return true;
+        }
+      } ],
+      showTitle: true
+    }).show();
+    
+    result.then((response) => {
+      if (response) {
         const deleteRecIndex = this.systems.findIndex(x => x.id === e.id);
         this.systems[deleteRecIndex] = e;
         this.onSaveSystems(this.systems)
@@ -174,7 +194,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
       this.allpicklists.push(e);
     }
 
-    this.picklistService.saveSeedPicklists(this.allpicklists).subscribe(succ => {
+    this.picklistService.saveSeedPicklists(this.allpicklists).pipe(takeWhile(() => this.alive)).subscribe(succ => {
       this.allpicklists = succ;
       const updatedPicklist = this.allpicklists.find(x => x.name === e.name)
       this.picklistService.picklistSentToUpdate(updatedPicklist);
@@ -198,7 +218,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
       if (result) {
         const picklistDeleteIndex = this.allpicklists.findIndex(y => y.id === e.id);
         this.allpicklists[picklistDeleteIndex] = e;
-        this.picklistService.saveSeedPicklists(this.allpicklists).subscribe(succ => {
+        this.picklistService.saveSeedPicklists(this.allpicklists).pipe(takeWhile(() => this.alive)).subscribe(succ => {
           this.allpicklists = succ;
           //need to wake up the picklist deleted behavior subject
           this.picklistService.picklistSentToDelete(e);

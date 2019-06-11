@@ -1,0 +1,36 @@
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { SubContractor, SubContractorGroup } from '@hcworkspace/persist';
+
+@Component({
+  selector: 'mep-subquote',
+  templateUrl: './subquote.component.html',
+  styleUrls: ['./subquote.component.scss']
+})
+export class SubquoteComponent implements OnInit {
+  @Input() subContractor: SubContractor;
+  @Input() isEditing: boolean;
+  @Input() index: number;
+  @Input() currencyCode: string;
+
+  @Output() beginEdit = new EventEmitter<SubContractor>();
+  @Output() acceptEdit = new EventEmitter<SubContractor>();
+  @Output() deleteSubContractor = new EventEmitter<SubContractor>();
+  @Output() useQuote = new EventEmitter<SubContractor>();
+
+  constructor() { }
+
+  ngOnInit() {
+   
+  }
+
+  useQuoteForSubContractor(e: SubContractor) {
+    this.useQuote.emit(e);
+  }
+
+
+  onFocusInAction(e: any) {
+    const inputEl = e.element.querySelector(".dx-texteditor-input");
+    inputEl.selectionStart = 0;
+    inputEl.selectionEnd = inputEl.value.length;
+  }
+}

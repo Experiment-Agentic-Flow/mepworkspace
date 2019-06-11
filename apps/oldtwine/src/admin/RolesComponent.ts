@@ -1,8 +1,8 @@
 import { Component, OnInit, AfterViewChecked } from "@angular/core"
-import { LocalizationManager } from "../common/localization/LocalizationManager"
+import { LocalizationManager } from "../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager"
 import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
-import { SnackbarService } from "../common/snackbar/SnackbarService"
-import { SnackbarEntry, SnackbarEntryMessageType, SnackbarEntryActionType } from "../common/snackbar/SnackbarEntry"
+import { SnackbarService } from "../../../../libs/twine-libraries/src/lib/common/snackbar/SnackbarService"
+import { SnackbarEntry, SnackbarEntryMessageType, SnackbarEntryActionType } from "../../../../libs/twine-libraries/src/lib/common/snackbar/SnackbarEntry"
 import { Role } from "./Role"
 import { PermissionGroup } from "./PermissionGroup"
 import { Permission } from "./Permission"

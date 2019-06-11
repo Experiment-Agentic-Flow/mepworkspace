@@ -1,6 +1,6 @@
 <div class="container-fluid d-flex flex-column h-100 p-0">
     <!--Title-->
-    <div id="libraries-title" class="row m-0" (click)="settingsPanel.show()">
+    <div id="libraries-title" class="row m-0">
         <combo-title title="Cost Libraries & System-Level Tables"
                      i18n-title="Cost Libraries & System-Level Tables@@Libraries_CostLibrariesAndSystemLevelTables"
                      isVisibleSearchIcon="true"
@@ -15,7 +15,7 @@
                         <!-- Title -->
                         <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb>
                         <!-- Icon buttons -->
-                        <icon-button icon="navigation:settings" class="library-icon" (onButton)="settingsPanel.show()"></icon-button>
+                        <icon-button icon="navigation:settings" class="library-icon"></icon-button>
                         <icon-button icon="common:gridon" class="library-icon"></icon-button>
                         <icon-button icon="common:filtericon" class="library-icon"></icon-button>
                         <!-- Action buttons -->
@@ -25,6 +25,7 @@
                                         (onButton)="itemsComponent.addItem()">
                         </primary-button>
                     </section-header>
+                    <!--
                     <div class="row chip-panels">
                         <div class="col-6 m-0 p-0 pr-3">
                             <chip-panel #panel1 id="panel1" [config]="wbsTypeChipConfig" maxLength="128" [multiple]="true"
@@ -41,14 +42,15 @@
                                         (onSelect)="onSelectCostCenter($event)"></chip-panel>
                         </div>
                     </div>
+                    -->
                 </div>
             </div>
             <cost-library-items [library]="library"></cost-library-items>
-            <side-panel #settingsPanel id="settingsPanel" class="side-panel-float-right">
+            <!-- MIGRATED <side-panel #settingsPanel id="settingsPanel" class="side-panel-float-right">
                 <cost-library-settings [libraryLogic]="logic"></cost-library-settings>
-            </side-panel>
+            </side-panel> -->
         </div>
-    </div>    
+    </div>
 </div>
 <!-- For TypeScript strings -->
 <ng-container>

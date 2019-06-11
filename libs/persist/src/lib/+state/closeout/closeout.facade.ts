@@ -3,12 +3,25 @@ import { Injectable } from '@angular/core';
 
 import { select, Store } from '@ngrx/store';
 
-import { CloseoutPartialState } from './closeout.reducer';
+import { CloseoutPartialState, LaborSection } from './closeout.reducer';
 import { closeoutQuery } from './closeout.selectors';
-import { LoadEquipment, LoadFinalPricing, LoadSubContractors, CreateEquipmentPayloadModel, LoadGeneralExpense, CreateGeneralExpensePayloadModel, LoadLabor, CreateLaborPayloadModel } from './closeout.actions';
+import { LoadEquipment, LoadFinalPricing, CreateEquipmentPayloadModel, LoadGeneralExpense, CreateGeneralExpensePayloadModel, 
+  LoadLabor, CreateLaborPayloadModel, LoadSub, CreateSubPayloadModel, UpdateSubPayloadModel, UpdateQuoteSubPayloadModel, 
+  CreateFinalPricingPayloadModel, UpdateMaterialPricingModel, UpdateLaborPricingModel, UpdateRentalEquipmentPricingModel, 
+  UpdateGeneralExpensePricingModel, 
+  StartLabor,
+  UpdateSubContractorsPricingModel,
+  LoadBreakdown,
+  CreateBreakdownPayloadModel,
+  UpdateSystemsBreakdownsModel,
+  UpdateGlobalFactorsModel,
+  UpdateDrawingsBreakdownsModel} from './closeout.actions';
 import { EquipmentPayloadModel } from './models/equipment';
 import { LaborPayloadModel } from './models/labor';
 import { BehaviorSubject } from 'rxjs';
+import { ContractPayloadModel, SubContractorGroup, SubContractor } from './models/subContractors'
+import { MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel, FinalPricingPayloadModel } from './models/finalPricing';
+import { BreakdownPayloadModel, GlobalFactors, Breakdown } from './models/breakdown';
 
 @Injectable({
   providedIn: 'root'
@@ -27,12 +40,25 @@ export class CloseoutFacade {
   generalExpense$ = this.store.pipe(select(closeoutQuery.getGeneralExpense));
   generalExpenseList$ = this.store.pipe(select(closeoutQuery.getGeneralExpenseList));
 
-  loadedSubContractors$ = this.store.pipe(select(closeoutQuery.getLoadedSubContractors));
-  subContractors$ = this.store.pipe(select(closeoutQuery.getSubContractors));
+  loadedSub$ = this.store.pipe(select(closeoutQuery.getLoadedSub));
+  sub$ = this.store.pipe(select(closeoutQuery.getSub));
+  subGroups$ = this.store.pipe(select(closeoutQuery.getSubGroup));
 
   loadedFinalPricing$ = this.store.pipe(select(closeoutQuery.getLoadedFinalPricing));
   finalPricing$ = this.store.pipe(select(closeoutQuery.getFinalPricing));
 
+  materialPricing$ =  this.store.pipe(select(closeoutQuery.getMaterialPricing));
+  laborPricing$ = this.store.pipe(select(closeoutQuery.getLaborPricing));
+  rentalEquipmentPricing$ = this.store.pipe(select(closeoutQuery.getRentalEquipmentPricing));
+  generalExpensePricing$ = this.store.pipe(select(closeoutQuery.getGeneralExpensePricing));
+  subContractorPricing$ = this.store.pipe(select(closeoutQuery.getSubcontractorPricing));
+
+
+  loadedBreakdown$ = this.store.pipe(select(closeoutQuery.getLoadedBreakdown));
+  breakdown$ = this.store.pipe(select(closeoutQuery.getBreakdown));
+  globalFactor$ = this.store.pipe(select(closeoutQuery.getGlobalFactor));
+  systemBreakdownList$ = this.store.pipe(select(closeoutQuery.getSystemBreakdownList));
+  drawingBreakdownList$ = this.store.pipe(select(closeoutQuery.getDrawingBreakdownList));
 
   constructor(private store: Store<CloseoutPartialState>) { }
 
@@ -42,12 +68,23 @@ export class CloseoutFacade {
   private showDirectLaborTotals:  BehaviorSubject<boolean> = new BehaviorSubject(false);
   onShowDirectLaborTotals = this.showDirectLaborTotals.asObservable();
 
+  private showDefineBreakdownDDL:  BehaviorSubject<boolean> = new BehaviorSubject(false);
+  onshowDefineBreakdownDDL = this.showDefineBreakdownDDL.asObservable();
+
   LaborLandingShow(isLaborLanding: boolean){
     this.showLaborLanding.next(isLaborLanding);
   }
 
   DirectLaborTotalsShow(showTotals: boolean){
     this.showDirectLaborTotals.next(showTotals);
+  }
+
+  BreakdownDefineDDLShow(showDDL: boolean){
+   this.showDefineBreakdownDDL.next(showDDL);
+  }
+
+  sectionStarted(section: LaborSection) {
+    this.store.dispatch(new StartLabor(section));
   }
 
   //BEGIN LABOR
@@ -81,11 +118,76 @@ export class CloseoutFacade {
 
   //END GENERAL EXPENSE
 
-  loadSubContractors(estimateId: string) {
-    this.store.dispatch(new LoadSubContractors(estimateId));
+ 
+
+  //BEGIN SUBCONTRACTORS
+  loadSub() {
+    this.store.dispatch(new LoadSub());
   }
 
-  loadFinalPricing(estimateId: string) {
-    this.store.dispatch(new LoadFinalPricing(estimateId));
+  saveSub(subPayloadModel: ContractPayloadModel) {
+    this.store.dispatch(new CreateSubPayloadModel(subPayloadModel));
   }
+
+  updateSub(data: SubContractorGroup) {
+    this.store.dispatch(new UpdateSubPayloadModel(data));
+  }
+
+  updateQuote(subContractor: SubContractor) {
+    this.store.dispatch(new UpdateQuoteSubPayloadModel(subContractor));
+  }
+  //END SUBCONTRACTORS
+ 
+
+  //BEGIN FINAL PRICING
+  loadFinalPricing() {
+    this.store.dispatch(new LoadFinalPricing());
+  }
+
+  saveFinalPricing(finalPricingPayloadModel: FinalPricingPayloadModel) {
+    this.store.dispatch(new CreateFinalPricingPayloadModel(finalPricingPayloadModel));
+  }
+
+  updateMaterial(data: MaterialPricingModel) {
+    this.store.dispatch(new UpdateMaterialPricingModel(data));
+  }
+
+  updateLabor(data: LaborPricingModel) {
+    this.store.dispatch(new UpdateLaborPricingModel(data));
+  }
+
+  updateRentalEquipment(data: RentalEquipmentPricingModel){
+    this.store.dispatch(new UpdateRentalEquipmentPricingModel(data));
+  }
+
+  updateGeneralExpense(data: GeneralExpensePricingModel){
+    this.store.dispatch(new UpdateGeneralExpensePricingModel(data));
+  }
+
+  updateSubContractors(data: SubContractorsPricingModel){
+    this.store.dispatch(new UpdateSubContractorsPricingModel(data));
+  }
+  //END FINAL PRICING
+
+  //BEGIN BREAKDOWN
+  loadBreakdown() {
+    this.store.dispatch(new LoadBreakdown());
+  }
+
+  saveBreakdown(breakdownPayloadModel: BreakdownPayloadModel) {
+    this.store.dispatch(new CreateBreakdownPayloadModel(breakdownPayloadModel));
+  }
+
+  updateGlobalFactors(data: GlobalFactors[]) {
+    this.store.dispatch(new UpdateGlobalFactorsModel(data));
+  }
+
+  updateSystemBreakdowns(data: Breakdown[]) {
+    this.store.dispatch(new UpdateSystemsBreakdownsModel(data));
+  }
+
+  updateDrawingBreakdowns(data: Breakdown[]) {
+    this.store.dispatch(new UpdateDrawingsBreakdownsModel(data));
+  }
+  //END BREAKDOWN
 }

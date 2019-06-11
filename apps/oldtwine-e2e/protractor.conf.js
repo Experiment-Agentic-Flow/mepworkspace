@@ -7,19 +7,31 @@ let path = require('path');
 exports.config = {
     seleniumAddress: 'http://localhost:4444/wd/hub',
     getPageTimeout: 90000,
-    directConnect : true,
+    directConnect: true,
     params: {
-        username: 'dinesh_chandramohan@trimble.com',
+        username: 'venkateshkumar_selvarajan@trimble.com',
         password: 'Welcome@123',
         baseUrl:  'http://localhost:4200/'
+        // baseUrl: 'https://staging.stimating.com/twine/'
     },
     multiCapabilities: [
-        { 'browserName': 'chrome' }
+        { 'browserName': 'chrome' },
+        // { 'browserName': 'firefox' }
     ],
-    framework: 'jasmine', 
+    framework: 'jasmine',
     specs: [
-        // './src/**/QuickAccessMenuSpec.ts'   
-        './src/**/CostLibraryCreationWizardSpec.ts'
+        './src/**/DashboardSpec.ts',
+        //'./src/**/CostTypesTableSpec.ts',
+        // './src/**/SystemLevelTableSpec.ts'
+        //  './src/**/ProjectInventorySpec.ts'
+        //'./src/**/EstimateLayoutSpec.ts'
+        // './src/**/CreateNewEstimateSpec.ts'
+        // './src/**/CostLibraryCreationWizardSpec.ts'
+        // './src/**/LeftNavigationPanelSpec.ts'
+        // './src/**/CostLibraryCreationWizardSpec.ts',
+        // './src/**/LeftNavigationPanelSpec.ts'
+        './src/**/costLibrarySectionSpec.ts'
+        // './src/**/CreateNewProjectSpec.ts'
         // './src/**/AdminDashboardSpec.ts',
         // './src/**/UsersSpec.ts'
     ],
@@ -29,14 +41,15 @@ exports.config = {
     onPrepare: () => {
         require('ts-node').register({
             project: require('path').join(__dirname, './tsconfig.e2e.json')
-            });
+        });
         let today = new Date(), timeStamp = today.getMonth() + 1 + '-' + today.getDate() + '-' + today.getFullYear() + '-' + today.getHours() + 'h-' + today.getMinutes() + 'm';
         let globals = require('protractor');
         let browser = globals.browser;
         browser.ignoreSynchronization = true;
         browser.get("http://localhost:4200/");
+        // browser.get("https://staging.stimating.com/twine/");
         browser.manage().window().maximize();
-        browser.manage().timeouts().implicitlyWait(90000);
+        browser.manage().timeouts().implicitlyWait(20000);
         jasmine.getEnv().addReporter(new SpecReporter({
             displayFailuresSummary: true,
             displayFailuredSpec: true,

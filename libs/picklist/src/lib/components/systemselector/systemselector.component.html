@@ -1,14 +1,18 @@
 <ng-select [items]="systems" placeholder="Select or type a system" bindLabel="name" bindValue="id" id="systemSelect"
   (search)="onSearch($event)" (change)="onChange($event)">
   <ng-template ng-option-tmp let-item="item">
-
-    {{item.name}}
-    <span [ngStyle]="{'background-color': item.color, 'width':'24px', 'height':'24px', 'float':'right'}"></span>
+    <div class="system-select-option">
+      <span class="system-select-name">{{item.name}}</span>
+      <span class="system-select-color" [ngStyle]="{'background-color': item.color }"></span>
+    </div>
   </ng-template>
 
   <ng-template ng-footer-tmp let-search="searchTerm">
-    <div style="text-align: left">
-      <a [routerLink]="" (click)="onCreateNewSystem($event)">Create New System: {{search}}</a>
+    <div class="system-select-create">
+      <a [routerLink]="" (click)="onCreateNewSystem($event)">
+        <i class="ticons ticons-add_circle_outline"></i>
+        <span>Create New System {{search != null && search.length > 0 ? '"' : ''}}{{search}}{{search != null && search.length > 0 ? '"' : ''}}</span>
+      </a>
     </div>
   </ng-template>
 </ng-select>
@@ -21,7 +25,7 @@
         <dxi-item dataField="name">
           <dxi-validation-rule type="required" message="System name is required"></dxi-validation-rule>
         </dxi-item>
-        <dxi-item dataField="uom" editorType="dxRadioGroup" [editorOptions]="{ items: uoms, layout:'vertical'}" [label]="{text: 'Unit types'}">
+        <dxi-item dataField="uom" editorType="dxRadioGroup" [editorOptions]="{ items: uoms, layout:'vertical'}" [label]="{text: 'Measurement Units'}">
           <dxi-validation-rule type="required" message="Units is required"></dxi-validation-rule>
         </dxi-item>
         <dxi-item itemType="button" [buttonOptions]="submitButtonOptions"></dxi-item> 

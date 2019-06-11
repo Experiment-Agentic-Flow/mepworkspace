@@ -23,6 +23,7 @@ export class BsDropdownComponent extends BaseDropdown {
     @Input() buttonClass = "text-button primary-button";
     @Input() charIcon: string;
     @Input() isChevronIconNotVisible: boolean= false;
+    @Input() allignItems: boolean = false;
 
     constructor(private router: Router) {
         super();

@@ -4,7 +4,7 @@
     window.__environment.isUnitTestEnvironment = "false";
     window.__environment.production = "false";
     window.__environment.tpassUrl = "https://identity-stg.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=";
-    window.__environment.redirectUrl = "https://dev-oldtwine.trimbleplatform.ninja/login";
+    window.__environment.redirectUrl = "https://demo-twine.trimbleplatform.ninja/login";
     window.__environment.clientIdQ = "&client_id=";
     window.__environment.consumerKey = "SYlCyjlognT0hBAYAREoD2kwSrYa";
     window.__environment.productId = "16244092-8558-4f6a-aafe-505f2d7e6389";
@@ -21,5 +21,8 @@
     window.__environment.drawingConvertURI = "https://dev-services.trimbleplatform.ninja/conversions";
     window.__environment.summaryURI = "";
     window.__environment.loggerURI = "";
+
+    window.__environment.legacyTwineURI = "https://staging.stimating.com/twine-dev";
+    window.__environment.costLibraryURI = "https://dev-services.trimbleplatform.ninja/costlibraries";
 
 }(this));

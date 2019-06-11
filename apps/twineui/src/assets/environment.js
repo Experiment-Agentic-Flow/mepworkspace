@@ -20,11 +20,13 @@
     window.__environment.honeycombProductSKU = "HON-LCC-PROD-D";
     window.__environment.drawingConvertURI = "https://dev-services.trimbleplatform.ninja/conversions";
     window.__environment.summaryURI = "";
+    window.__environment.loggerURI = "";
 
     // local
     //window.__environment.authenticationURI = "http://localhost:5000/authentications";
     //window.__environment.licenseURI = "http://localhost:5000/licenses";
     //window.__environment.estimateURI = "http://localhost:49791/estimates";
     //window.__environment.takeoffURI = "http://localhost:49792/takeoffs";
+    window.__environment.costLibraryURI = "http://localhost:49792/costlibraries";
 
 }(this));

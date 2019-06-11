@@ -3,34 +3,35 @@ import { browserWaitUntilUrlIs, browserWaitUntilVisibilityOf } from '../../commo
 
 
 export class TakeoffPage {
-    dropDownChevron = browser.element(by.css('[data-test="drop-down-arrow"]'));
+    menuButton = browser.element(by.id('verticalMenuOpen'));
     drawingsDropDownLink = browser.element(by.css('[data-test="drawings-link"]'));
     systemsDropDownLink = browser.element(by.css('[data-test="systems-link"]'));
     takeoffDropDownLink = browser.element(by.css('[data-test="takeoff-link"]'));
     ticksheetDropDownLink = browser.element(by.css('[data-test="ticksheet-link"]'));
     summaryDropDownLink = browser.element(by.css('[data-test="summary-link"]'));
     
-    isDropDownChevronDisplayed() : any {
-        this.dropDownChevron.isDisplayed().then(()=>{
+    isMenuButtonDisplayed() : any {
+        this.menuButton.isDisplayed().then(()=>{
             return true;
         },()=>{
             return false
         })
     }
 
-    clickDropDownChevron() : any {
-        this.dropDownChevron.click();
-        browserWaitUntilVisibilityOf(this.drawingsDropDownLink,2000);
+    async clickMenuButton() {
+        await this.menuButton.click();
+        //await browserWaitUntilVisibilityOf(this.drawingsDropDownLink,12000);
     }
 
     clickDrawingsLink() : any {
+        browser.actions().mouseMove(this.drawingsDropDownLink).perform();
         this.drawingsDropDownLink.click();
-        browserWaitUntilUrlIs(browser.baseUrl + '/drawings',2000);
+        browserWaitUntilUrlIs(browser.baseUrl + '/drawings',120000);
     }
 
-    clickSummaryLink() : void {
-        this.summaryDropDownLink.click();
-        browserWaitUntilUrlIs(browser.baseUrl + '/summary',2000);
+    async clickSummaryLink() {
+        await this.summaryDropDownLink.click();
+        await browserWaitUntilUrlIs(browser.baseUrl + '/summary',20000);
     }
 }
 

@@ -11,7 +11,7 @@
 
 <dx-data-grid id="gridContainerIndirectLabor" [dataSource]="dataSource$ | async" showRowLines="true" [showBorders]="true"
   (onCellPrepared)="onCellPrepared($event)" [allowColumnResizing]="true"
-  (onEditorPreparing)="onEditorPreparing($event)">
+  (onEditorPreparing)="onEditorPreparing($event)" (onContentReady)="onContentReady($event)">
   <dxo-filter-row [visible]="false" [applyFilter]="currentFilter">
   </dxo-filter-row>
 
@@ -20,12 +20,12 @@
   <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
 
   <dxi-column dataField="description" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
-    [allowEditing]="true" width="150">
+    [allowEditing]="true" [cssClass]="'editable-cell'" width="150">
     <dxi-validation-rule type="required" message="Description is a required value"></dxi-validation-rule>
   </dxi-column>
 
   <dxi-column dataField="hours" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" [allowEditing]="true"
-      [width]="70" [editorOptions]="{format: '#0.000' }"> <!--[editorOptions]="{onKeyPress: onKeyPress}" -->
+    [cssClass]="'editable-cell'" [width]="70" [editorOptions]="{format: '#0.000', step:0}"> <!--[editorOptions]="{onKeyPress: onKeyPress}" -->
   
     <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
     <dxi-validation-rule type="range" min="0.000" max="10000.000" ignoreEmptyValue="false"
@@ -34,7 +34,7 @@
   </dxi-column>
 
   <dxi-column dataField="cost" headerCellTemplate="costHeader" cellTemplate="defaultCell" [width]="85"
-    [allowEditing]="true" [allowSearch]="false" [editorOptions]="{format: '#0.00' }"> 
+    [allowEditing]="true" [cssClass]="'editable-cell'" [allowSearch]="false" [editorOptions]="{format: '#0.00', step:0 }"> 
     <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
     <dxi-validation-rule type="range" min="0.00" max="1000000000.00" ignoreEmptyValue="false"
       message="Cost must be a number between 0.00 and 1,000,000,000.00"></dxi-validation-rule>
@@ -42,7 +42,7 @@
   </dxi-column>
 
   <dxi-column dataField="burden" headerCellTemplate="burdenHeader" cellTemplate="defaultCell" [width]="100"
-    [allowEditing]="true" [editorOptions]="{format: '#0.000' }">
+    [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{format: '#0.000', step:0 }">
     <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
     <dxi-validation-rule type="range" min="0.000" max="100.000" ignoreEmptyValue="false"
       message="Burden must be a number between 0.000 and 100.000"></dxi-validation-rule>
@@ -50,7 +50,7 @@
   </dxi-column>
 
   <dxi-column dataField="fringe" headerCellTemplate="fringeHeader" cellTemplate="defaultCell" width="100"
-    [allowEditing]="true" [editorOptions]="{format: '#0.00' }"> 
+    [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{format: '#0.00', step:0 }"> 
     <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
     <dxi-validation-rule type="range" min="0.00" max="1000000000.00" ignoreEmptyValue="false"
     message="Fringe must be a number between 0.00 and 1,000,000,000.00"></dxi-validation-rule>
@@ -88,7 +88,7 @@
     ({{currencyCode}})</div>
   <div *dxTemplate="let cell of 'hourlyCostHeader'" [attr.data-test-header]="cell.column.dataField">Hourly Cost
     ({{currencyCode}})</div>
-  <div *dxTemplate="let cell of 'burdenHeader'" [attr.data-test-header]="cell.column.dataField">Burden %</div>
+  <div *dxTemplate="let cell of 'burdenHeader'" [attr.data-test-header]="cell.column.dataField">Burden (%)</div>
   <div *dxTemplate="let cell of 'totalHeader'" [attr.data-test-header]="cell.column.dataField">Total
     ({{currencyCode}})</div>
 
@@ -113,12 +113,12 @@
   <div class="col-8"></div>
   <div class="col-2">
     <h5>Indirect Labor Hours Total</h5>
-    <h4> {{(laborAsync | async)?.indirectLaborHoursTotal.toFixed(3) | number:'1.3-3'}}</h4>
+    <h4> {{(laborAsync | async)?.indirectLaborHoursTotal | number:'1.3-3'}}</h4>
   </div>
 
   <div class="col-2">
     <h5>Indiret Labor Cost Total</h5>
-    <h4> {{currencyCode}}{{(laborAsync | async)?.indirectLaborCostTotal.toFixed(2) |  number:'1.2-2'}}</h4>
+    <h4> {{(laborAsync | async)?.indirectLaborCostTotal | currency}}</h4>
   </div>
 </div>
 </div>

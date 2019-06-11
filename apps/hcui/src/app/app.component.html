@@ -1,36 +1,57 @@
 <div [mepBusy]="showBusy$ | async" mepBusySize="large" class="h-100">
   <div class="row nav fixed-top p-2">
     <div class="col-5">
-      <a *ngIf="!hideMenu" href="/"><img id="logo" src="../assets/images/honeycomb-logo.png"></a>
-      <a *ngIf="hideMenu" id="verticalMenu" (click)="showVerticalMenu = !showVerticalMenu" >
-        <img id="logo_hide" src="../assets/images/honeycomb-logo-sm.png">
-        <i class="fas fa-chevron-down" data-test="drop-down-arrow"></i>
-      </a>
+      <a *ngIf="hideMenu" href="/"><img id="logo" class="header-logo" src="../assets/images/blueMidBkg_hrz.svg"></a>
+      <a *ngIf="!hideMenu" href="/"><img id="logo" class="header-logo" src="../assets/images/blueMidBkg_logoOnly.svg"></a>
 
-      <dx-popover target="#verticalMenu" position="top" [(visible)]="showVerticalMenu" [closeOnOutsideClick]="true" width="225px" data-test="drop-down-menu">
-        <div *dxTemplate="let data = model of 'content'">
-            <a routerLink="/{{item.link}}" *ngFor="let item of menuData" routerLinkActive="active" class="btn btn-link" [attr.data-test]="item.dataTest" style="width:112px">
-              {{item.text}}
-            </a>
+      <div class="vertical-menu" *ngIf="!hideMenu" (click)="clickedInside = true">
+        <div id="verticalMenuOpen" class="vertical-menu-open" [ngClass]="{ 'menu-active' : showVerticalMenu }" (click)="showVerticalMenu = !showVerticalMenu" >
+          Menu
         </div>
-      </dx-popover>
+
+        <div class="vertical-menu-popover" *ngIf="showVerticalMenu">
+          <div class="vertical-menu-title">
+            Drawing or Estimate Title
+          </div>
+          <a routerLink="/{{item.link}}" *ngFor="let item of menuData" routerLinkActive="active" [attr.data-test]="item.dataTest">
+            <span [ngClass]="{ 'currently-selected' : (router.url == item.link || (router.url == '/ticksheet' && item.link == '/takeoff')) }">
+              {{item.text}}
+            </span>
+          </a>
+          <div class="vertical-menu-estimates">
+              <a routerLink="/" routerLinkActive="active">
+                <i  class="ticons ticons-home"></i>
+                  Back to Estimates
+              </a>
+          </div>
+        </div>
+      </div>
     </div>
-    <div class="col-5">
+
+    <div class="col-4">
       <router-outlet name="nav-center"></router-outlet>
     </div>
-    <div class="col-1 text-right">
-        <mep-logs></mep-logs>
+    <div class="col-2"></div>
+    <!-- Leaving these commented in case logs/socket info would help development
+      <div class="col-1 text-right">
+        <mep-socket></mep-socket>
     </div>
     <div class="col-1 text-right">
-      <mep-active-user></mep-active-user>
+      <mep-logs></mep-logs>
+  </div> -->
+    <div class="col-1 text-right">
+      <mep-settings-menu></mep-settings-menu>
+
     </div>
   </div>
 
-  <mep-parentnav [menuData]="menuData" (currentRouteChanged)="onCurrentRouteChanged($event)"></mep-parentnav>
+  <mep-parentnav [menuData]="menuData" [showTopNav]="showTopNav" (currentRouteChanged)="onCurrentRouteChanged($event)"></mep-parentnav>
 
-  <div id="main-content" class="h-100" [ngStyle]="{ 'margin-top': hideMenu ? '50px' : '100px' }" >
+  <div id="main-content" class="h-100" [ngStyle]="{ 'margin-top': showTopNav ? '128px' : '50px' }" >
     <router-outlet ></router-outlet>
   </div>
 
 
+  <!-- <mep-version></mep-version> -->
 </div>
+<hotkeys-cheatsheet></hotkeys-cheatsheet>

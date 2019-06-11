@@ -1,0 +1,109 @@
+import { Action } from '@ngrx/store';
+import { CostType } from './costtypes.reducer';
+// tslint:disable-next-line: nx-enforce-module-boundaries
+import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
+import { JsonPatch } from '../../CrudService';
+
+export enum CosttypesActionTypes {
+  LoadCosttypes = '[Costtypes] Load Costtypes',
+  CosttypesLoaded = '[Costtypes] Costtypes Loaded',
+  CosttypesLoadError = '[Costtypes] Costtypes Load Error',
+  CreateCostType = '[Costtypes] Costtypes Create',
+  CostTypeCreated = "[Costtypes] Costtypes Created",
+  CostTypeEdited = "[Costtypes] Costtypes Edited",
+  CostTypeEdit = "[Costtypes] Costtypes Edit",
+  CostTypeDelete = '[CostType] CostType Delete',
+  CostTypeDeleted = '[CostType] CostType Deleted',
+  CostTypeDeleteError = '[CostType] CostType Delete Error',
+  DuplicateCostType = '[CostType] CostType Duplicate',
+  CostTypeDuplicated = '[CostType] CostType Duplicated',
+  CostTypeDuplicateError = '[CostType] CostType Duplicate Error',
+
+}
+
+//Load all costtypes
+export class LoadCosttypes implements Action {
+  readonly type = CosttypesActionTypes.LoadCosttypes;
+  constructor() { }
+}
+
+export class CosttypesLoadError implements Action {
+  readonly type = CosttypesActionTypes.CosttypesLoadError;
+  constructor(public payload: any) { }
+}
+
+export class CosttypesLoaded implements Action {
+  readonly type = CosttypesActionTypes.CosttypesLoaded;
+  constructor(public payload: CostTypeDto[]) { }
+}
+
+//Create costtype
+export class CreateCostType implements Action {
+  readonly type = CosttypesActionTypes.CreateCostType;
+  constructor(public payload: CostTypeDto) { }
+}
+
+export class CostTypeCreated implements Action {
+  readonly type = CosttypesActionTypes.CostTypeCreated;
+  constructor(public payload: CostTypeDto) { }
+}
+//Edit costtype
+export class CostTypeEdit implements Action {
+  readonly type = CosttypesActionTypes.CostTypeEdit;
+  constructor(public payload: CostTypeDto, public patch: JsonPatch ) { }
+}
+
+export class CostTypeEdited implements Action {
+  readonly type = CosttypesActionTypes.CostTypeEdited;
+  constructor(public payload: CostTypeDto) { }
+}
+
+//Delete costtype
+export class CostTypeDelete implements Action {
+  readonly type = CosttypesActionTypes.CostTypeDelete;
+  constructor(public id: string) {}
+}
+
+export class CostTypeDeleted implements Action {
+  readonly type = CosttypesActionTypes.CostTypeDeleted;
+  constructor(public id: string) {}
+}
+
+export class CostTypeDeleteError implements Action {
+  readonly type = CosttypesActionTypes.CostTypeDeleteError;
+  constructor(public payload: any) {}
+}
+//Duplicate costtype
+export class DuplicateCostType implements Action {
+  readonly type = CosttypesActionTypes.DuplicateCostType;
+  constructor(public payload: CostType) { }
+}
+
+export class CostTypeDuplicated implements Action {
+  readonly type = CosttypesActionTypes.CostTypeDuplicated;
+  constructor(public payload: CostTypeDto) { };
+}
+
+export class CostTypeDuplicateError implements Action {
+  readonly type = CosttypesActionTypes.CostTypeDuplicateError;
+  constructor(public payload: any) {}
+}
+
+export type CosttypesAction = LoadCosttypes | CosttypesLoaded | CosttypesLoadError | CreateCostType | CostTypeCreated | CostTypeEdit | CostTypeEdited
+                              | CostTypeDelete | CostTypeDeleted | CostTypeDeleteError | DuplicateCostType | CostTypeDuplicated | CostTypeDuplicateError;
+
+export const fromCosttypesActions = {
+  LoadCosttypes,
+  CosttypesLoaded,
+  CosttypesLoadError,
+  CreateCostType,
+  CostTypeCreated,
+  CostTypeEdit,
+  CostTypeEdited,
+  CostTypeDelete,
+  CostTypeDeleted,
+  CostTypeDeleteError,
+  DuplicateCostType,
+  CostTypeDuplicated,
+  CostTypeDuplicateError
+};

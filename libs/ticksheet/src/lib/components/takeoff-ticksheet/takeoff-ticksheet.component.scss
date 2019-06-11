@@ -1,9 +1,6 @@
-.edit-controls {
-  z-index:10005;
+::ng-deep #ticksheetGridView .dx-datagrid-header-panel {
+  height: 50px !important;
 }
-
-
-:host(mep-takeoff-ticksheet) { height:100%; }
 
 /* ::ng-deep .dx-editor-cell.dx-focused {
   overflow: visible!important;
@@ -12,6 +9,54 @@
   overflow: visible!important;
 } */
 
-::ng-deep .customColor{
+::ng-deep .customColor {
   background-color: lightgreen;
+}
+
+::ng-deep tr.dx-header-row > td.dx-datagrid-action {
+  text-align: left !important;
+}
+
+.ticksheet-link {
+  margin-bottom: 16px;
+}
+
+#groupedSystemsSelectBox .dx-template-wrapper > div > div {
+  display: inline-block;
+}
+
+.container {
+  height: 100%;
+  //background: #f0e68c;
+  background: white;
+  //z-index: 100011;
+}
+
+.searchAuditTextBox {
+  width: 418px;
+  display: flex;
+  margin-top: 5px;
+  padding-left: 10px;
+}
+
+#input_container {
+  position: relative;
+  margin: 0;
+  padding-left: 15px;
+}
+
+#input {
+  margin: 0;
+  padding-right: 30px;
+  padding-left: 30px;
+  padding-bottom: 30px;
+}
+
+#input_img {
+  position: absolute;
+  bottom: 8px;
+  left: 0px;
+  width: 18px;
+  height: 18px;
+  padding-left: 20px;
 }

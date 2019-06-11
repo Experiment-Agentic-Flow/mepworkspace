@@ -28,7 +28,7 @@ const getSelectedCustomer = createSelector(
   getAllCustomer,
   getSelectedId,
   (customer, id) => {
-    const result = customer.find(it => it['id'] === id);
+    const result = customer.find(it => it['accountId'] === id);
     return result ? Object.assign({}, result) : undefined;
   }
 );
@@ -52,6 +52,25 @@ const customerSelected = createSelector(
   }
 );
 
+const selectedOrSingle = createSelector(
+  getCustomerState,
+  getLoaded,
+  getCustomerCount,
+  (state: CustomerState, isLoaded, customerCount) => {
+    if (isLoaded && (customerCount === 1 || state.selectedId ) ) {
+      return true;
+    }
+    else {
+      return false;
+    }
+  }
+);
+
+const getCustomer = createSelector(
+  getCustomerState,
+  (state: CustomerState) => state.customer
+);
+
 export const customerQuery = {
   getLoaded,
   getError,
@@ -59,5 +78,7 @@ export const customerQuery = {
   getSelectedCustomer,
   getCustomerCount,
   getSingleCustomer,
-  customerSelected
+  customerSelected,
+  selectedOrSingle,
+  getCustomer
 };

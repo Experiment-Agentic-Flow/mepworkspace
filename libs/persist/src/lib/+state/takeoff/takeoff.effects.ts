@@ -27,6 +27,7 @@ export class TakeoffEffects {
   @Effect()
   saveTakeoff$ = this.dataPersistence.pessimisticUpdate(TakeoffActionTypes.SaveTakeoff, {
     run: (action: SaveTakeoff, state: any) => {
+      
       if(action.payload.secondaryPayload){
         action.payload.secondaryPayload.estimateId = state.estimates.selectedId;
       }
@@ -81,6 +82,9 @@ export class TakeoffEffects {
           return new TakeoffLoaded(unpackedData);
         })
       )
+
+
+
     },
     onError: (action: LoadTakeoff, error) => {
       console.error('Error', error);

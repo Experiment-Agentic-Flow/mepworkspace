@@ -63,7 +63,7 @@
 
 
   <div class="col-sm-4 align-top text-right">
-    <button class="btn btn-link" (click)="editStyle=!editStyle">Customize</button>
+    <button class="btn btn-link" id="btnEditStyle" (click)="editStyle=!editStyle">Customize</button>
     <div *ngIf="editStyle">
       <div class="form-group ">
         <label class="px-2">Line </label>
@@ -93,7 +93,7 @@
         <input class="form-control" style="width: 80px;" type="number" name="radius" [(ngModel)]="styleProperties.radius" />
       </div>
 
-      <button class="btn btn-primary" (click)="applyChanges()">
+      <button class="btn btn-primary" id="btnApplyStyleChanges" (click)="applyChanges()">
         Apply
       </button>
     </div>

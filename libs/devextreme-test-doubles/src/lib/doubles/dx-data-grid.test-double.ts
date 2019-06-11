@@ -12,10 +12,17 @@ export class DxDataGridTestDoubleComponent {
   @Input() showBorders;
   @Input() selectedRowKeys;
   @Input() height;
+  @Input() disabled;
+  @Input() noDataText;
 
   instance = {
-    cellValue: () => { },
-    addRow: () => { },
+    columnOption() { },
+    cellValue() { },
+    addRow() { },
+    filter() { },
+    clearFilter() { },
+    clearGrouping() { },
+    getDataSource() { return  { load() {} } }
   }
 }
 
@@ -25,6 +32,17 @@ export class DxoHeaderFilterTestDoubleComponent {
   @Input() allowSearch;
 }
 
+@Component({ selector: 'dxo-load-panel', template: '' })
+export class DxoLoadPanelTestDoubleComponent {
+  @Input() enabled
+}
+
+@Component({ selector: 'dxo-pager', template: '' })
+export class DxoPagerTestDoubleComponent {
+  @Input() showNavigationButtons
+  @Input() showInfo
+  @Input() infoText
+}
 @Component({ selector: 'dxo-search-panel', template: '' })
 export class DxoSearchPanelTestDoubleComponent {
   @Input() visible;
@@ -36,6 +54,7 @@ export class DxoSearchPanelTestDoubleComponent {
 export class DxoFilterPanelTestDoubleComponent {
   @Input() visible;
   @Input() applyFilter
+
 }
 
 @Component({ selector: 'dxo-filter-row', template: '' })
@@ -82,7 +101,10 @@ export class DxiColumnTestDoubleComponent {
   @Input() editorOptions;
   @Input() allowSearch;
   @Input() allowGrouping;
-
+  @Input() sortingMethod;
+  @Input() sortIndex;
+  @Input() cssClass;
+  @Input() calculateSortValue;
 }
 
 @Component({ selector: 'dxo-selection', template: '' })
@@ -101,14 +123,16 @@ export class DxoColumnChooserTestDoubleComponent {
 export class DxoExportTestDoubleComponent {
  @Input() enabled;
  @Input() fileName;
- @Input()allowExportSelectedData
+ @Input() allowExportSelectedData;
+ @Input() customizeExcelCell;
 }
 
 @Component({ selector: 'dxo-grouping', template: '' })
 export class DxoGroupingTestDoubleComponent {
  @Input() contextMenuEnabled;
  @Input() autoExpandAll;
- @Input() expandMode
+ @Input() expandMode;
+ @Input() allowCollapsing;
 }
 
 @Component({ selector: 'dxo-group-panel', template: '' })
@@ -118,6 +142,7 @@ export class DxoGroupPanelTestDoubleComponent {
 
 @Component({ selector: 'dxo-summary', template: '' })
 export class DxoSummaryTestDoubleComponent {
+  @Input() calculateCustomSummary;
 }
 
 @Component({ selector: 'dxi-group-item', template: '' })
@@ -128,6 +153,15 @@ export class DxiGroupItemTestDoubleComponent {
   @Input() showInGroupFooter;
   @Input() alignByColumn;
   @Input() customizeText;
+  @Input() name;
+
+}
+@Component({ selector: 'dxi-sort-by-group-summary-info', template: '' })
+export class DxiSortByGroupSummaryInfoTestDoubleComponent {  
+
+  @Input() summaryItem;
+  @Input() sortOrder;
+  @Input() groupColumn;
 
 }
 
@@ -142,4 +176,9 @@ export class DxoFormatTestDoubleComponent {
 export class DxoScrollingTestDoubleComponent {
   @Input() mode;
 }
+
+@Component({ selector: 'dxo-sorting', template: '' })
+export class DxoSortingTestDoubleComponent {
+  @Input() mode;
+};
 

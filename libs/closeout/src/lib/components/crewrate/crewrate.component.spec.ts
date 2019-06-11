@@ -1,11 +1,10 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { CrewrateComponent } from './crewrate.component';
-import { DevExtremeModule } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
 import { SwitchRateComponent } from '../switch-rate/switch-rate.component';
 import { of } from 'rxjs';
-import { CloseoutFacade, LaborPayloadModel, CloseoutService } from '@hcworkspace/persist';
+import { CloseoutFacade, LaborPayloadModel } from '@hcworkspace/persist';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 describe('CrewrateComponent', () => {
   let component: CrewrateComponent;
@@ -28,6 +27,9 @@ describe('CrewrateComponent', () => {
 
     totalHours: 0,
     laborCostTotal: 0,
+    directStarted: false,
+    indirectStarted: false,
+    breakdownStarted: false
   }
 
   closeoutFacadeStub = <any> {
@@ -43,7 +45,7 @@ describe('CrewrateComponent', () => {
        providers: [
         {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub}
       ],
-      imports: [DevExtremeModule],
+      imports: [DevextremeTestDoublesModule],
     })
     .compileComponents();
   }));

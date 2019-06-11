@@ -7,6 +7,8 @@ import { of, empty } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { getTestScheduler } from 'jasmine-marbles';
 import { MatIconModule } from '@angular/material';
+import { TwineLocComponent } from './TwineLocComponent';
+import { SnackbarComponent } from "../../../../libs/twine-libraries/src/lib/common/snackbar/SnackbarComponent"
 
 // tslint:disable-next-line:component-selector
 @Component({ selector: 'dx-popover', template: '' })
@@ -47,9 +49,9 @@ describe('AppComponent', () => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, MatIconModule],
       declarations: [AppComponent, DxPopoverStubComponent, MepActiveUserStubComponent,
-        MepParentNavStubComponent, DxTemplateStubDirective, BusyStubDirective],
+        MepParentNavStubComponent, DxTemplateStubDirective, BusyStubDirective, TwineLocComponent, SnackbarComponent],
       providers: [
-        { provide: Store, useFactory: () => storeStub },
+        { provide: Store, useFactory: () => storeStub }
       ]
     }).compileComponents();
   }));

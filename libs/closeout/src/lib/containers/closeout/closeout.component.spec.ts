@@ -1,58 +1,84 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, async } from '@angular/core/testing';
 import { CloseoutComponent } from './closeout.component';
-import { DxButtonModule } from 'devextreme-angular';
 import { Store } from '@ngrx/store';
-import { CloseoutFacade } from '@hcworkspace/persist';
-import { Input, Output, Component } from '@angular/core';
+import { CloseoutFacade, EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel } from '@hcworkspace/persist';
 import { ActivatedRoute } from '@angular/router';
 import { LaborComponent } from '../../components/labor/labor.component';
 import { MockComponent } from 'ng-mocks';
 import { EquipmenttabComponent } from '../../components/equipmenttab/equipmenttab.component';
 import { GetabComponent } from '../../components/getab/getab.component';
-import { SubContractorsComponent } from '../../components/sub-contractors/sub-contractors.component';
-import { FinalPricingComponent } from '../../components/final-pricing/final-pricing.component';
-
+import { SubgrouplistComponent } from '../../components/subgrouplist/subgrouplist.component';
+import { FinalmasterComponent } from '../../components/finalmaster/finalmaster.component';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { Router } from '@angular/router';
+import { Directive, Input } from '@angular/core';
+import { of } from 'rxjs';
+@Directive({
+  // tslint:disable-next-line:directive-selector
+  selector: '[routerLink]'
+})
+class RouterLinkTestDoubleDirective {
+  @Input() routerLink;
+}
 describe('CloseoutComponent', () => {
 
   let component: CloseoutComponent;
   let fixture: ComponentFixture<CloseoutComponent>;
-  const store: Store<any> = <any>{
-      select: () => { }
-    };
-
+  // let closeoutFacadeStub: CloseoutFacade;
+  // closeoutFacadeStub = <any> {
+  //   finalPricing$: of(),
+  //   subGroup$: of(),
+  //   labor$: of(),
+  // }
+  const storeStub = {
+    select() {},
+    pipe() {},
+    dispatch() {}
+  }
+  const router: Router = <any>{ navigate() { }, getCurrentNavigation() { } };
   const closeoutFacade: CloseoutFacade = <any>{
-    loadAllLaborTotals() {},
-    loadEquipment() {},
-    loadGeneralExpenses() {},
-    loadSubContractors() {},
-    loadFinalPricing() {},
-    get laborTotals() {return;},
-    get equipment() {return;},
-    get generalExpenses() {return;},
-    get subContractors() {return;},
-    get laborfinalPricingTotals() {return;},
+    loadAllLaborTotals() { },
+    loadEquipment() { },
+    loadGeneralExpenses() { },
+    loadSubContractors() { },
+    loadFinalPricing() { },
+    saveEquipment() { },
+    saveGeneralExpense() { },
+    saveLabor() { },
+    DirectLaborTotalsShow() { },
+    LaborLandingShow () {},
+    get laborTotals() { return; },
+    get equipment() { return; },
+    get generalExpenses() { return; },
+    get subContractors() { return; },
+    get laborfinalPricingTotals() { return; },
+    get loadedFinalPricing() { return; },
+    get finalPricing$() { return of(); },
+  
   }
 
-  beforeEach(() => {
+  beforeEach(async(() => {
     const activatedRoute: ActivatedRoute = <any>{};
 
     TestBed.configureTestingModule({
-      imports:[DxButtonModule],
-      declarations: [ 
-       CloseoutComponent,
+      imports: [DevextremeTestDoublesModule],
+      declarations: [
+        CloseoutComponent,
         MockComponent(LaborComponent),
         MockComponent(EquipmenttabComponent),
         MockComponent(GetabComponent),
-        MockComponent(SubContractorsComponent),
-        MockComponent(FinalPricingComponent)
+        MockComponent(SubgrouplistComponent),
+        MockComponent(FinalmasterComponent),
+        RouterLinkTestDoubleDirective
       ],
       providers: [
         { provide: ActivatedRoute, useFactory: () => activatedRoute },
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
-        { provide: Store, useFactory: () => store },]
+        { provide: Store, useFactory: () => storeStub },
+        { provide: Router, useFactory: () => router }]
     })
-    .compileComponents();
-  });
+      .compileComponents();
+    }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CloseoutComponent);
@@ -62,5 +88,303 @@ describe('CloseoutComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should save equipment', () => {
+    class EquipmentPayloadModelMock implements EquipmentPayloadModel {
+      id: string;
+      estimateId: string;
+      equipmentList: import("../../../../../persist/src").EquipmentViewModel[];
+      equipmentInitialCost: number;
+      equipmentTotalCost: number;
+    }
+    const equipmentPayloadModel = new EquipmentPayloadModelMock();
+    spyOn(closeoutFacade, 'saveEquipment');
+    component.onSaveEquipment(equipmentPayloadModel);
+    expect(closeoutFacade.saveEquipment).toHaveBeenCalled();
+  });
+
+  it('should save general expense', () => {
+    class GeneralExpensePayloadModelMock implements GeneralExpensePayloadModel {
+      id: string; estimateId: string;
+      generalExpenseList: import("../../../../../persist/src").GeneralExpenseViewModel[];
+      generalExpenseInitialCost: number;
+      generalExpenseTotalCost: number;
+
+
+    }
+    const generalExpensePayloadModel = new GeneralExpensePayloadModelMock();
+    spyOn(closeoutFacade, 'saveGeneralExpense');
+    component.onSaveGeneralExpense(generalExpensePayloadModel);
+    expect(closeoutFacade.saveGeneralExpense).toHaveBeenCalled();
+  });
+
+  it('should save general labor', () => {
+    class LaborPayloadModelMock implements LaborPayloadModel {
+      id: string; estimateId: string;
+      rateType: import("../../../../../persist/src").LaborRateType;
+      crewItemList: import("../../../../../persist/src").LaborCrewItemModel[];
+      indirectLaborCrewItemList: import("../../../../../persist/src").IndirectLaborCrewItemModel[];
+      blended: import("../../../../../persist/src").LaborBlendedModel;
+      crewCostPerHour: number;
+      directLaborTotalHours: number;
+      directLaborCostTotal: number;
+      indirectLaborCostTotal: number;
+      indirectLaborHoursTotal: number;
+      totalHours: number;
+      laborCostTotal: number;
+      directStarted: boolean;
+      indirectStarted: boolean;
+      breakdownStarted: boolean;
+      factoredHours: number;
+      totalCost: number;
+
+    }
+    const laborPayloadModel = new LaborPayloadModelMock();
+    spyOn(closeoutFacade, 'saveLabor');
+    component.onSaveLabor(laborPayloadModel);
+    expect(closeoutFacade.saveLabor).toHaveBeenCalled();
+  });
+
+  it('should update footer nav for mep-crewrate', () => {
+    const callingComponentMock = 'mep-crewrate';
+    //const saveSpy = spyOn(component, 'onUpdateFooterNav').and.callFake(() => { });
+    const spynavToLaborLanding = spyOn(component, 'navToLaborLanding')
+    component.navToLaborLanding = false;
+    
+    component.onUpdateFooterNav(callingComponentMock);
+    component.callingComponetRef = callingComponentMock;
+    //expect(component.navToLaborLanding).toBeTruthy();
+    expect(spynavToLaborLanding).toBeTruthy();
+   // expect(saveSpy).toHaveBeenCalled();
+   // expect(saveSpy).toHaveBeenCalledWith(callingComponentMock);
+  });
+
+  it('should update footer nav for mep-indirectlabor', () => {
+    const callingComponentMock = 'mep-indirectlabor'
+    //const saveSpy = spyOn(component, 'onUpdateFooterNav').and.callFake(() => { });
+    const spynavToLaborLanding = spyOn(component, 'navToLaborLanding')
+    component.navToLaborLanding = false;
+    
+    component.onUpdateFooterNav(callingComponentMock);
+    component.callingComponetRef = callingComponentMock;
+    //expect(component.navToLaborLanding).toBeTruthy();
+    expect(spynavToLaborLanding).toBeTruthy();
+   // expect(saveSpy).toHaveBeenCalled();
+   // expect(saveSpy).toHaveBeenCalledWith(callingComponentMock);
+  });
+
+  it('should update footer nav for mep-breakmaster', () => {
+    const callingComponentMock = 'mep-breakmaster'
+    //const saveSpy = spyOn(component, 'onUpdateFooterNav').and.callFake(() => { });
+    const spynavToLaborLanding = spyOn(component, 'navToLaborLanding')
+    component.navToLaborLanding = false;
+    
+    component.onUpdateFooterNav(callingComponentMock);
+    component.callingComponetRef = callingComponentMock;
+    //expect(component.navToLaborLanding).toBeTruthy();
+    expect(spynavToLaborLanding).toBeTruthy();
+   // expect(saveSpy).toHaveBeenCalled();
+   // expect(saveSpy).toHaveBeenCalledWith(callingComponentMock);
+  });
+
+  it('should showPanel when equipment passed', () => {
+  
+    const panel = 'equipment'
+    const spyshowLabor = spyOn(component, 'showLabor')
+
+    component.showPanel(panel);
+    component.selectedPanel = panel;
+     
+    expect(spyshowLabor).toBeTruthy();
+    
+  });
+
+  it('should showPanel when equipment passed', () => {
+  
+    const panel = 'ge'
+    const spyshowLabor = spyOn(component, 'showLabor')
+
+    component.showPanel(panel);
+    component.selectedPanel = panel;
+     
+    expect(spyshowLabor).toBeTruthy();
+    
+  });
+
+  it('should showPanel when subContractors passed', () => {
+  
+    const panel = 'subContractors'
+    const spyshowLabor = spyOn(component, 'showLabor')
+
+    component.showPanel(panel);
+    component.selectedPanel = panel;
+     
+    expect(spyshowLabor).toBeTruthy();
+    
+  });
+
+  it('should showPanel when  final passed', () => {
+  
+    const panel = 'final'
+    const spyshowLabor = spyOn(component, 'showLabor')
+
+    component.showPanel(panel);
+    component.selectedPanel = panel;
+     
+    expect(spyshowLabor).toBeTruthy();
+    
+  });
+
+  it('should showPanel when  labor passed', () => {
+  
+    const panel = 'labor'
+    const spyshowLabor = spyOn(component, 'showLabor')
+
+    component.showPanel(panel);
+    component.selectedPanel = panel;
+     
+    expect(spyshowLabor).toBeTruthy();
+    
+  });
+
+  // it('should showPreviousPanel when labor passed', () => {
+  
+  //   const panel = 'labor'
+  //   component.selectedPanel = panel;
+      
+  //   const callingComponentMock = 'mep-crewrate';
+  //   component.callingComponetRef = callingComponentMock;	
+  //   const spyshowLabor = spyOn(component, 'showLabor')
+
+  //   component.showPreviousPanel();
+    
+     
+  //   expect(spyshowLabor).toBeTruthy();
+    
+  // });
+
+
+  // it('should showPreviousPanel when equipment passed', () => {
+  
+  //   const panel = 'equipment'
+  //   component.selectedPanel = panel;
+  //   const spyshowLabor = spyOn(component, 'showLabor')
+
+  //   component.showPreviousPanel();
+    
+     
+  //   expect(spyshowLabor).toBeTruthy();
+    
+  // });
+
+
+  // it('should showPreviousPanel when ge passed', () => {
+  
+  //   const panel = 'ge'
+  //    component.selectedPanel = panel;
+  //   const spyshowLabor = spyOn(component, 'showLabor')
+
+  //   component.showPreviousPanel();
+   
+     
+  //   expect(spyshowLabor).toBeTruthy();
+    
+  // });
+
+
+  // it('should showPreviousPanel when subContractors passed', () => {
+  
+  //   const panel = 'subContractors'
+  //   component.selectedPanel = panel;
+  //   const spyshowLabor = spyOn(component, 'showLabor')
+
+  //   component.showPreviousPanel();
+   
+     
+  //   expect(spyshowLabor).toBeTruthy();
+    
+  // });
+
+  // it('should showPreviousPanel when final passed', () => {
+  
+  //   const panel = 'final'
+  //   component.selectedPanel = panel;
+  //   const spyshowLabor = spyOn(component, 'showLabor')
+
+  //   component.showPreviousPanel();
+    
+     
+  //   expect(spyshowLabor).toBeTruthy();
+    
+  // });
+
+   
+
+  it('should showshowNextPanelNext when labor passed', () => {
+  
+    const panel = 'labor'
+    component.selectedPanel = panel;
+      
+    const callingComponentMock = 'mep-crewrate';
+    component.callingComponetRef = callingComponentMock;	
+    const spyshowLabor = spyOn(component, 'showLabor')
+
+    component.showNextPanel();
+    expect(spyshowLabor).toBeTruthy();
+    
+  });
+
+
+  it('should showNextPanel when equipment passed', () => {
+  
+    const panel = 'equipment'
+    component.selectedPanel = panel;
+    const spyshowLabor = spyOn(component, 'showLabor')
+
+    component.showNextPanel();
+    expect(spyshowLabor).toBeTruthy();
+    
+  });
+
+
+  it('should showNextPanel when ge passed', () => {
+  
+    const panel = 'ge'
+     component.selectedPanel = panel;
+    const spyshowLabor = spyOn(component, 'showLabor')
+
+    component.showNextPanel();
+   
+     
+    expect(spyshowLabor).toBeTruthy();
+    
+  });
+
+
+  it('should showNextPanel when subContractors passed', () => {
+  
+    const panel = 'subContractors'
+    component.selectedPanel = panel;
+    const spyshowLabor = spyOn(component, 'showLabor')
+
+    component.showNextPanel();
+   
+     
+    expect(spyshowLabor).toBeTruthy();
+    
+  });
+
+  it('should showNextPanel when final passed', () => {
+  
+    const panel = 'final'
+    component.selectedPanel = panel;
+    const spyshowLabor = spyOn(component, 'showLabor')
+
+    component.showNextPanel();
+    
+     
+    expect(spyshowLabor).toBeTruthy();
+    
   });
 });

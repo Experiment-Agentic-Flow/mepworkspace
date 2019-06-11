@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { License } from './license.reducer';
+import { License, TrimbleLicense } from './license.reducer';
 
 export enum LicenseActionTypes {
   LoadSingleLicense = '[License] Load Single License',
@@ -10,9 +10,19 @@ export enum LicenseActionTypes {
   LicenseLoadedError = '[License] License Loaded Error',
   LicenseSelected = '[License] License Selected',
   LicenseSelectedError = '[License] License Selected Error',
-  LicenseSingleLoaded =  '[License] Single License Loaded',
+  LicenseSingleLoaded = '[License] Single License Loaded',
   LicenseSingleLoadedError = '[License] License Single Loaded Error',
   MaterialsAndItemsSeededTenant = '[License] Materials and Items Seeded Tenant',
+  CheckoutLicense = "[License] CheckoutLicense",
+  LicenseCheckedOut = "[License] LicenseCheckedOut",
+  LicenseCheckoutError = "[License] LicenseCheckoutError",
+  CustomerClaimAdded = "[License] CustomerClaimAdded",
+  ValidateLicense = "[License] ValidateLicense",
+  ValidationError = "[License] ValidationError",
+  LicenseValid = "[License] LicenseValid",
+  RequestTrial = "[License] RequestTrial",
+  TrialRequestSuccess = "[License] TrialRequestSuccess",
+  TrialRequestError = "[License] TrialRequestError"
 }
 
 export class LoadSingleLicense implements Action {
@@ -68,11 +78,55 @@ export class LicenseSelectedError implements Action {
   constructor(public payload: any) {}
 }
 
-  
+export class CheckoutLicense implements Action {
+  readonly type = LicenseActionTypes.CheckoutLicense;
+  constructor(public payload: string) {}
+}
+
+export class LicenseCheckedOut implements Action {
+  readonly type = LicenseActionTypes.LicenseCheckedOut;
+  constructor(public payload: any) {}
+}
+
+export class LicenseCheckoutError implements Action {
+  readonly type = LicenseActionTypes.LicenseCheckoutError;
+  constructor(public payload: TrimbleLicense) {}
+}
+
+export class CustomerClaimAdded implements Action {
+  readonly type = LicenseActionTypes.CustomerClaimAdded;
+}
+
+export class ValidateLicense implements Action {
+  readonly type = LicenseActionTypes.ValidateLicense;
+}
+
+export class ValidationError implements Action {
+  readonly type = LicenseActionTypes.ValidationError;
+}
+
+export class LicenseValid implements Action {
+  readonly type = LicenseActionTypes.LicenseValid;
+}
+
+export class RequestTrial implements Action {
+  readonly type = LicenseActionTypes.RequestTrial;
+}
+
+export class TrialRequestSuccess implements Action {
+  readonly type = LicenseActionTypes.TrialRequestSuccess;
+}
+
+export class TrialRequestError implements Action {
+  readonly type = LicenseActionTypes.TrialRequestError;
+}
+
 export type LicenseAction = LoadLicense | LicenseLoaded 
 | LicenseLoadError | LicenseSelected 
 | LicenseSelectedError | LoadSingleLicense | LoadSingleLicenseError 
 | LicenseLoadedError | LicenseSingleLoaded | LicenseSingleLoadedError 
+| CheckoutLicense | LicenseCheckedOut | LicenseCheckoutError | CustomerClaimAdded 
+| ValidateLicense | ValidationError | LicenseValid | RequestTrial | TrialRequestSuccess | TrialRequestError
 
 
 export const fromLicenseActions = {
@@ -86,5 +140,15 @@ export const fromLicenseActions = {
   LicenseLoadedError,
   LicenseSingleLoaded,
   LicenseSingleLoadedError,
-  MaterialsAndItemsSeededTenant
+  MaterialsAndItemsSeededTenant,
+  CheckoutLicense,
+  LicenseCheckedOut,
+  LicenseCheckoutError,
+  CustomerClaimAdded,
+  ValidateLicense,
+  ValidationError,
+  LicenseValid,
+  RequestTrial,
+  TrialRequestSuccess,
+  TrialRequestError
 };

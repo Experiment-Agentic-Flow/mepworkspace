@@ -8,6 +8,8 @@ import { ToolbarComponent } from '../../components/toolbar/toolbar.component';
 import { CanvasComponent } from '../../components/canvas/canvas.component';
 import { ContextMenuComponent } from '../../components/context-menu/context-menu.component';
 import { EditObjectComponent } from '../../components/edit-object/edit-object.component';
+ 
+
 import {
   DxDataGridModule,
   DxColorBoxModule,
@@ -45,13 +47,19 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { takeoffRoutes } from '../../takeoff.module';
 import { AppRoutingModule } from 'apps/hcui/src/app/app-routing.module';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { Router } from '@angular/router';
+import { Routes, Router } from '@angular/router';
 import { DrawingRotationComponent } from 'libs/drawings/src/lib/components/drawing-rotation/drawing-rotation.component';
+import { HotkeysService } from 'angular2-hotkeys';
+import { Component } from '@angular/core';
 
+
+@Component({ template: '' })
+class FakeComponent {}
 
 describe('TakeoffComponent', () => {
   let component: TakeoffComponent;
   let fixture: ComponentFixture<TakeoffComponent>;
+
 
   let MEPCanvasStub: IMEPCanvas;
   let mockDrawings;
@@ -203,6 +211,15 @@ describe('TakeoffComponent', () => {
   ];
 
   beforeEach(() => {
+
+
+    beforeEach(async(() => {
+      const routes: Routes = [
+        { path: 'summary', component: FakeComponent },
+         
+      ];
+
+
     TestBed.configureTestingModule({
       declarations: [
         TakeoffComponent,
@@ -228,16 +245,16 @@ describe('TakeoffComponent', () => {
       imports: [
         StoreModule.forRoot({}),
         StoreModule.forFeature('takeoff', takeoffReducer, { initialState: initialTakeoffState }),
+        FormsModule,
         DxDataGridModule,
         DxColorBoxModule,
-        FormsModule,
         DxSelectBoxModule,
         DxTextBoxModule,
         DxTooltipModule,
         DxDropDownBoxModule,
         DxTreeViewModule,
         HttpClientTestingModule,
-        RouterTestingModule
+        RouterTestingModule.withRoutes(routes) 
       ],
       providers: [
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
@@ -246,14 +263,17 @@ describe('TakeoffComponent', () => {
         { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub},
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub},
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub},
-        { provide: Router, useValue: {} },
+       // { provide: Router, useValue: {} },
+       { provide: Router, useClass: routes },
+        { provide: HotkeysService, useFactory: () => ({ add: () => {} }) }
       ]
     }).compileComponents();
-  });
+  }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffComponent);
     component = fixture.componentInstance;
+    component.calculatedScale = 'scaleMock';
     fixture.detectChanges();
   });
 
@@ -328,6 +348,15 @@ describe('TakeoffComponent', () => {
     expect(takeoffFacadeStub.deleteTakeoff).toHaveBeenCalled();
   });
 
+  it('should include the current drawing name as part of the secondary payload when saving the takeoff', () => {
+
+    const facade: TakeoffFacade = TestBed.get(TakeoffFacade);
+    const saveSpy = spyOn(facade, 'saveTakeoff');
+    component.activeDrawing = { id: 'id', name: 'drawing-a' };
+    
+    component.onTicksheetDataEvent({});
+    expect(saveSpy.calls.argsFor(0)[0].secondaryPayload.drawingName).toEqual('drawing-a');
+  });
 
   describe('onNotifyUser event handler', () => {
     it('should display context menu when openContextMenuCallBack event is received', () => {
@@ -424,4 +453,5 @@ describe('TakeoffComponent', () => {
       // expect(component.activeCommand).toBe(mockChangeScaleCommand);
     });
   });
+});
 });

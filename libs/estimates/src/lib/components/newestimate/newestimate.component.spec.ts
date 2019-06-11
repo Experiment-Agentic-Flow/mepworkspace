@@ -1,13 +1,14 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { EstimatesFacade, PersistConfigService, EstimateViewModel } from '@hcworkspace/persist';
+import { EstimatesFacade, PersistConfigService, EstimateViewModel, Estimate } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { DevExtremeModule } from 'devextreme-angular';
 
 import { NewestimateComponent } from './newestimate.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { UiCommonModule } from '@hcworkspace/ui-common';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { hot } from 'jasmine-marbles';
 
 describe('NewestimateComponent', () => {
   let component: NewestimateComponent;
@@ -21,12 +22,13 @@ describe('NewestimateComponent', () => {
     }
     const estimateFacadeStub = {
       allEstimates$: of([]),
+      loaded$: of( ),
       createEstimate: () => {},
       editEstimate: () => {}
     };
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, DevExtremeModule, HttpClientTestingModule, UiCommonModule],
+      imports: [RouterTestingModule, DevextremeTestDoublesModule, HttpClientTestingModule, UiCommonModule],
       declarations: [ NewestimateComponent ],
       providers: [
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
@@ -46,11 +48,36 @@ describe('NewestimateComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should validate CallBack EstimateId Not Taken', () => {
-    const e = {isValid: true};
-    expect(component.estimates$).toBeTruthy();
-    expect(e.isValid).toBeDefined();
-  });
+  it('should validate CallBack EstimateId Not Taken', async( () => {
+    const est : Estimate = {
+      id: 'abc',
+      name: 'string',
+      isDeleted: false,
+      projectId: '',
+      estimateid: 'string',   // the end user creates this value, it's for their use only and is not to be confused with a hcui identifier
+      estimatorName: 'string',
+      dueDate: null,
+      createdDate: null,
+      firstDrawingThumbUri: 'string',
+      measurementSystem: null,
+      laborUnits: null
+    };
+
+    const allEstimates = [est];
+    
+    component.alive = true;
+    const facadeStub = TestBed.get(EstimatesFacade);
+
+    const loadedHot = hot('-a', {a: true});
+    spyOn(facadeStub, 'loaded$').and.returnValue(loadedHot);
+
+    const estimatesHot = hot('-a', {a: allEstimates});
+    spyOn(facadeStub, 'allEstimates$').and.returnValue(estimatesHot);
+
+    const res =  component.validateCallBackEstimateIdNotTaken( {isValid: true, value: 'ekp' });
+    fixture.detectChanges();
+    expect(res).toBeTruthy();
+  }));
 
   it('should create estimate on Form Submit', () => {
 

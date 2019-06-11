@@ -1,39 +1,46 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AdminpicklistComponent } from './adminpicklist.component';
-import { DevExtremeModule } from 'devextreme-angular';
-import { Component, Input } from '@angular/core';
+import * as dialog from 'devextreme/ui/dialog';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { PersistConfigService } from '@hcworkspace/persist';
+import { PersistConfigService, SystemViewModel, ContextSetting, MeasurementSystem, ItemService, PickListViewModel, SeedSystemPayload, FittingDetail } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
-
-@Component({ selector: 'mep-picklist', template: '' })
-class MeppicklistDoubleComponent {
-  @Input() systems;
-  @Input() allpicklists;
-  @Input() manufacturers;
-  @Input() beforeSavingSystem;
-}
+import { MockComponent } from 'ng-mocks';
+import { PicklistComponent } from '../../components/picklist/picklist.component';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 describe('AdminpicklistComponent', () => {
-  let subject: AdminpicklistComponent;
+  let component: AdminpicklistComponent;
   let fixture: ComponentFixture<AdminpicklistComponent>;
   let storeStub: Store<any>;
+  let itemStub: ItemService;
 
   beforeEach(async(() => {
     storeStub = <any>{ select() { return of(); }, dispatch() {}, pipe() {} };
+    itemStub = <ItemService> {
+      saveSeedSystems(e) {},
+      publishPicklists(e) {},
+      saveSeedPicklists(e) {},
+      discardDirtyPicklists(e) {},
+      getFittingDetail(e) {},
+      partCheckUnique(e) {},
+      picklistNameCheckUnique(e) {},
+      picklistSentToUpdate(e) {}
+    };
+
+
     TestBed.configureTestingModule({
       imports: [
-        DevExtremeModule,
+        DevextremeTestDoublesModule,
         RouterTestingModule,
         HttpClientTestingModule,
       ],
-      declarations: [AdminpicklistComponent, MeppicklistDoubleComponent],
+      declarations: [AdminpicklistComponent, MockComponent(PicklistComponent)],
       providers: [
         { provide: Store, useFactory: () => storeStub },
         { provide: PersistConfigService, useValue: {}},
-       // { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {} }) },
+        { provide: ItemService, useFactory: () => itemStub}
       ]
     })
     .compileComponents();
@@ -41,12 +48,303 @@ describe('AdminpicklistComponent', () => {
 
   beforeEach(() => {
     fixture = TestBed.createComponent(AdminpicklistComponent);
-    subject = fixture.componentInstance;
+    component = fixture.componentInstance;
 
     fixture.detectChanges();
   });
 
   it('should create', () => {
-    expect(subject).toBeTruthy();
+    expect(component).toBeTruthy();
   });
+
+  it('should set systems on save', () => {
+
+    const foo : SystemViewModel = {
+      id: 'abc',
+      context: ContextSetting.Seed,
+      estimateId: '123',
+      name: 'bob',
+      color: 'red',
+      measurementSystem: MeasurementSystem.UsScale,
+      createdDate: null,
+      modifiedDate: null,
+      delete: false,
+      jobItem: false,
+      originalSeedSystemId: ''
+    };
+
+    const list = [foo];
+    spyOn(itemStub, 'saveSeedSystems').and.returnValue( of(list) )  ;
+    component.onSaveSystems(list);
+    fixture.detectChanges();
+    expect(component.systems).toBeTruthy();
+  });
+
+  it('should set picklists on publish', () => {
+    const foo: PickListViewModel = {
+      id: 'abc',
+      context: ContextSetting.Seed,
+      estimateId: '123',
+      name: 'bob',
+      used: false,
+      imageBase64: '',
+      tid: null,
+      parts: [],
+      systems: [],
+      createdDate: null,
+      modifiedDate: null,
+      jobItem: false,
+    };
+    const bar : SeedSystemPayload = {
+      systems: [],
+      picklists: [foo]
+    }
+
+    const list = [foo];
+    spyOn(itemStub, 'publishPicklists').and.returnValue( of(bar));
+    component.onPublishPicklists(list);
+    fixture.detectChanges();
+    expect(component.allpicklists).toBeTruthy();
+  });
+
+it('should call save on add item', () => {
+  spyOn(component, 'onSaveSystemWithPicklist');
+  
+  component.selectedPicklistId = 'abc';
+  const foo: PickListViewModel = {
+    id: 'abc',
+    context: ContextSetting.Seed,
+    estimateId: '123',
+    name: 'bob',
+    used: false,
+    imageBase64: '',
+    tid: null,
+    parts: [],
+    systems: [],
+    createdDate: null,
+    modifiedDate: null,
+    jobItem: false,
+  };
+
+  component.allpicklists = [foo];
+  spyOn(itemStub, 'saveSeedPicklists').and.returnValue( of([foo]) );
+  component.onAddItemToCatalog({'longDescription': 'bleh'});
+
+  fixture.detectChanges();
+  
+  expect(component.onSaveSystemWithPicklist).toHaveBeenCalled();
+});
+
+it('should set visible on part shown', () => {
+  component.onpicklistPartShown(null);
+  fixture.detectChanges();
+  expect(component.picklistPartVisible).toBeTruthy();
+});
+
+it('should set visible on new system shown', () => {
+  component.showNewSystem(null);
+  fixture.detectChanges();
+  expect(component.createNewSystemPopupVisible).toBeTruthy();
+});
+
+it('should set visible on create new system shown', () => {
+  component.onCreateNewSystemVisible(null);
+  fixture.detectChanges();
+  expect(component.createNewSystemPopupVisible).toBeTruthy();
+});
+
+it('should reset on discard dirty', () => {
+  const foo : SeedSystemPayload = {
+    systems: [],
+    picklists: []
+  };
+  spyOn(itemStub, 'discardDirtyPicklists').and.returnValue( of(foo) );
+  component.onDiscardDirtyPicklists(null);
+  fixture.detectChanges();
+  expect(component.systems).toBeDefined();
+});
+
+it('should get detail on add item', () => {
+  const bar: FittingDetail = {
+    manufacturerName: '',
+    fittingEntryID: '',
+    fittingUnitsName: '',
+    installType: '',
+    longDescription: '',
+    materialSchedule: '',
+    shortDescription: '',
+    materialName: '',
+    sizesString: [],
+    sizes: [],
+    product: '',
+    componentGroup: '',
+    subProductName: ''
+  }
+  component.alive = true;
+  spyOn(component, 'onAddItemToCatalog');
+  spyOn(itemStub, 'getFittingDetail').and.returnValue( of(bar) );
+  component.onAddNewBDItem( { 'fittingentryid': 'a', 'systemid': 'a', 'picklistid': 'a', 'base64Image': '', 'textMatchScore': '' });
+  fixture.detectChanges();
+  expect(component.onAddItemToCatalog).toHaveBeenCalled();
+});
+
+it('should check unique before saveing part', () => {
+  spyOn(itemStub, 'partCheckUnique');
+
+  const foo: PickListViewModel = {
+    id: 'abc',
+    context: ContextSetting.Seed,
+    estimateId: '123',
+    name: 'bob',
+    used: false,
+    imageBase64: '',
+    tid: null,
+    parts: [],
+    systems: [],
+    createdDate: null,
+    modifiedDate: null,
+    jobItem: false,
+  };
+
+  component.allpicklists = [foo];
+
+  component.onBeforeSavingPart( {'fittingEntryIdVal': 12, 'selectedPicklistId': 'abc'});
+  fixture.detectChanges();
+  expect(itemStub.partCheckUnique).toHaveBeenCalled();
+});
+
+it('should check plist name', () => {
+  spyOn(itemStub, 'picklistNameCheckUnique');
+  component.allpicklists = [];
+
+  component.onBeforeSavingPicklist( {'picklistName': 'x', 'id': 'a', 'systemId': 'a'});
+  fixture.detectChanges();
+  expect(itemStub.picklistNameCheckUnique).toHaveBeenCalled();
+})
+
+it('should check plist name p', () => {
+  const foo: PickListViewModel = {
+    id: 'abc',
+    context: ContextSetting.Seed,
+    estimateId: '123',
+    name: 'bob',
+    used: false,
+    imageBase64: '',
+    tid: null,
+    parts: [],
+    systems: [],
+    createdDate: null,
+    modifiedDate: null,
+    jobItem: false,
+  };
+
+  spyOn(itemStub, 'picklistNameCheckUnique');
+  component.allpicklists = [foo];
+
+  component.onBeforeSavingPicklist( {'picklistName': 'x', 'id': 'a', 'systemId': 'a'});
+  fixture.detectChanges();
+  expect(itemStub.picklistNameCheckUnique).toHaveBeenCalled();
+});
+
+it('should verify system name', () => {
+
+  const res = component.isSystemNameValid('bob', 'slob');
+  expect(res).toBeTruthy();
+
+});
+
+
+it('should verify system name 2', () => {
+  const foo : SystemViewModel = {
+    id: 'abc',
+    context: ContextSetting.Seed,
+    estimateId: '123',
+    name: 'bob',
+    color: 'red',
+    measurementSystem: MeasurementSystem.UsScale,
+    createdDate: null,
+    modifiedDate: null,
+    delete: false,
+    jobItem: false,
+    originalSeedSystemId: ''
+  };
+
+  component.systems = [foo];
+
+  const res = component.isSystemNameValid('bob', 'slob');
+  expect(res).toBeFalsy();
+
+});
+
+fit('should ask for confirmation prior to delete', () => {
+  const foo : SystemViewModel = {
+    id: 'abc',
+    context: ContextSetting.Seed,
+    estimateId: '123',
+    name: 'bob',
+    color: 'red',
+    measurementSystem: MeasurementSystem.UsScale,
+    createdDate: null,
+    modifiedDate: null,
+    delete: false,
+    jobItem: false,
+    originalSeedSystemId: ''
+  };
+
+  const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
+  component.onDeleteSystemSelected(foo);
+  expect(confirmSpy).toHaveBeenCalled();
+});
+
+fit('should call on save when delete confirmed', () => {
+  const foo : SystemViewModel = {
+    id: 'abc',
+    context: ContextSetting.Seed,
+    estimateId: '123',
+    name: 'bob',
+    color: 'red',
+    measurementSystem: MeasurementSystem.UsScale,
+    createdDate: null,
+    modifiedDate: null,
+    delete: false,
+    jobItem: false,
+    originalSeedSystemId: ''
+  };
+
+  component.systems = [foo];
+
+  const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
+  const saveSpy = spyOn(component, 'onSaveSystems').and.callFake( () => {}  );
+  component.onDeleteSystemSelected(foo);
+  expect(confirmSpy).toHaveBeenCalled();
+  // expect(saveSpy).toHaveBeenCalled();
+})
+
+it('should save system with picklist', () => {
+  const foo: PickListViewModel = {
+    id: 'abc',
+    context: ContextSetting.Seed,
+    estimateId: '123',
+    name: 'bob',
+    used: false,
+    imageBase64: '',
+    tid: null,
+    parts: [],
+    systems: [],
+    createdDate: null,
+    modifiedDate: null,
+    jobItem: false,
+  };
+  component.allpicklists = [];
+
+  spyOn(itemStub, 'saveSeedPicklists').and.returnValue( of( [foo]) );
+
+
+  component.onSaveSystemWithPicklist(  {'name': 'bob' } );
+  fixture.detectChanges();
+
+  expect(itemStub.saveSeedPicklists).toHaveBeenCalled();
+
+})
+
 });

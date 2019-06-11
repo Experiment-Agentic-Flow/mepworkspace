@@ -1,26 +1,32 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { SearchItemComponent } from './search-item.component';
-import { DevExtremeModule } from 'devextreme-angular';
-import { PersistConfigService, MeasurementSystem } from '@hcworkspace/persist';
+import { PersistConfigService, MeasurementSystem, ContextSetting, FittingDataFilter, TicksheetService, SearchResultsViewModel } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store, StoreModule } from '@ngrx/store';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { of } from 'rxjs';
 
 describe('SearchItemComponent', () => {
   let subject: SearchItemComponent;
   let fixture: ComponentFixture<SearchItemComponent>;
 
   beforeEach(async(() => {
+
+    const ticksheetStub = <any>{ 
+      searchBuildingData(body: FittingDataFilter) { return of()}
+    };
+
     TestBed.configureTestingModule({
       imports: [
         StoreModule.forRoot({}),
         HttpClientTestingModule,
-        DevExtremeModule
+        DevextremeTestDoublesModule
       ],
       declarations: [SearchItemComponent],
       providers: [
         Store,
-        { provide: PersistConfigService, useValue: {} }
+        { provide: PersistConfigService, useValue: {} },
+        { provide: TicksheetService, useFactory: () => ticksheetStub},
       ]
     })
       .compileComponents();
@@ -57,6 +63,7 @@ describe('SearchItemComponent', () => {
       modifiedDate: null,
       jobItem: false
     }];
+    subject.currentKey = 11;
     subject.manufacturers = [{
       manufacturerID: 1,
       manufacturerName: null
@@ -67,4 +74,103 @@ describe('SearchItemComponent', () => {
   it('should create', () => {
     expect(subject).toBeTruthy();
   });
+
+  it('should emit on row click', () => {
+    const foo  = { id: 'id',
+      context: ContextSetting.Seed,
+      name: '',
+      used: false,
+      imageBase64: '',
+      estimateId: '',
+      tid: '',
+      parts: null,
+      systems: ['abc'],
+      createdDate: null,
+      modifiedDate: null,
+      jobItem: false,
+    }
+    subject.selectedPicklist = foo;
+    const event = { 'rowType': 'data', 'key': 11, 
+    'component': {
+      getRowIndexByKey(val) { return val},
+      getRowElement(val) { return []}
+    },
+    'data': {'fittingEntryID': 'a', 'base64Image': '', 'textMatchScore': ''}  };
+    
+    spyOn( subject.BDPartUniqueEmit, 'emit');
+    subject.rowClicked(event);
+    fixture.detectChanges();
+    expect(subject.BDPartUniqueEmit.emit).toHaveBeenCalled();
+  });
+
+  it('should emit on select', () => {
+      const foo  = { id: 'id',
+      context: ContextSetting.Seed,
+      name: 'name',
+      used: false,
+      imageBase64: '',
+      estimateId: '',
+      tid: '',
+      parts: null,
+      systems: ['abc'],
+      createdDate: null,
+      modifiedDate: null,
+      jobItem: false,
+    }
+    subject.selectedPicklist = foo;
+    subject.allpicklists = [ foo ];
+
+    spyOn( subject.addNewBDItem, 'emit');
+    subject.onSelectItem();
+    fixture.detectChanges();
+    expect(subject.addNewBDItem.emit).toHaveBeenCalled();
+  });
+
+  it('should emmit on cancel', () => {
+    subject.searchBDForm = <any>{ instance: { resetValues() {}, validate() {return {isValid:true}} } };
+    spyOn( subject.cancelNewItem, 'emit');
+    subject.onCancel();
+    fixture.detectChanges();
+    expect(subject.cancelNewItem.emit).toHaveBeenCalled();
+  });
+
+  it('should set key on row prepared', () => {
+    const event = { 'rowType': 'dataa', 'key': 11, 
+    'component': {
+      getRowIndexByKey(val) { return val},
+      getRowElement(val) { return []}
+    },
+    'data': {'fittingEntryID': 'a', 'base64Image': '', 'textMatchScore': ''}  };
+
+    subject.rowPreparedHandler(event);
+    fixture.detectChanges();
+    expect(subject.currentKey).toBe(11);
+  });
+
+  it('should show results on search', () => {
+    const foo : SearchResultsViewModel = {
+      manufacturerName: '',
+      fittingUnitsName: '',
+      installType: '',
+      longDescription: '',
+      materialName: '',
+      fittingEntryID: 1,
+      fittingIDNumber: '',
+      productLine: '',
+      product: '',
+      base64Image: '',
+      textMatchScore: 1,
+      componentGroup: '',
+      subProductName: '',
+    };
+
+    const list : Array<SearchResultsViewModel> = new Array<SearchResultsViewModel>();
+    list.push(foo);
+
+    const tickStub = TestBed.get(TicksheetService);
+    spyOn(tickStub, 'searchBuildingData').and.returnValue( of(list));
+    subject.onSearch();
+    fixture.detectChanges();
+    expect(subject.showSearchResults).toBe(true);
+  })
 });

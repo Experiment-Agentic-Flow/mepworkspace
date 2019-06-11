@@ -13,27 +13,38 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
-      './src/**/apply-discount-multiplier-button-UI-tests.e2e-spec.ts',
-      './src/**/apply-discount-multiplier-calculation-tests.e2e-spec.ts',
-      './src/**/apply-discount-multiplier-on-grouped-data-calculation-tests.e2e-spec.ts',
-      './src/**/apply-discount-multiplier-pop-up-UI-tests.e2e-spec.ts',
-      
-      './src/**/priced-items-grid-tests.e2e-spec.ts',
-      './src/**/priced-items-grouping-by-columns-tests.e2e-spec.ts',
-      './src/**/priced-items-multi-level-grouping-by-columns-tests.e2e-spec.ts',
-      './src/**/priced-items-net-price-column-tests.e2e-spec.ts',
-      
-      './src/**/labor-total-tests.e2e-spec.ts',
-      './src/**/material-total-and-apply-discount-multiplier-test.e2e-spec.ts',
-      './src/**/material-total-tests.e2e-spec.ts'
+    //'./src/**/spec1-select-group-box-tests.e2e-spec.ts',
+    //'./src/**/spec2-grid-tests-when-items-are-grouped.e2e-spec.ts',
+    //'./src/**/spec3-changing-grouping-by-columns-tests.e2e-spec.ts',
+    //'./src/**/spec4-total-price-summary-and-project-total-tests.e2e-spec.ts',
+    //'./src/**/spec5-total-labor-summary-tests.e2e-spec.ts',  
+    //'./src/**/spec6-multi-level-grouping-by-columns-tests.e2e-spec.ts'
+    //'./src/**/spec7-total-price-summary-and-multi-level-grouping-tests.e2e-spec.ts',
+    //'./src/**/spec8-total-labor-summary-and-multi-level-grouping-tests.e2e-spec.ts',
+    //'./src/**/spec9-ungrouping-tests.e2e-spec.ts',
+    //'./src/**/spec10-ungrouping-and-total-price-summary-project-total-tests.e2e-spec.ts',
+    //'./src/**/spec11-ungrouping-and-total-labor-summary-labor-total-tests.e2e-spec.ts',
+    //'./src/**/spec12-export-tests.e2e-spec.ts',
+    //'./src/**/spec13-export-total-price-summary-tests.e2e-spec.ts',
+    //'./src/**/spec14-export-total-labor-summary-tests.e2e-spec.ts'
   ],
+  suites: {
+    //Drawings: './src/**/drawings/specs/*.e2e-spec.ts',
+    //Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
+    //Common: './src/**/common/specs/*.e2e-spec.ts',
+    //PricedItems: './src/**/pricedItems/specs/**/*.e2e-spec.ts',
+    // GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts',
+    // UngroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',
+    //GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts',
+    //QuotedItems: './src/**/quotedItems/specs/*.e2e-spec.ts',
+  },
   capabilities: {
     'browserName': 'chrome',
-     chromeOptions: {
+    chromeOptions: {
       args: [
-        "--disable-gpu", 
-        "--window-size=1920,1080"
-        //,"--headless"
+        "--disable-gpu",
+        "--window-size=1920,1080",
+        "--window-size=1280,1024"//, "--headless"
       ]
     },
   },
@@ -43,7 +54,7 @@ exports.config = {
   jasmineNodeOpts: {
     showColors: true,
     defaultTimeoutInterval: 250000,
-    print: function() {
+    print: function () {
 
     }
   },
@@ -55,9 +66,9 @@ exports.config = {
     jasmine.getEnv().addReporter(new Jasmine2HtmlReporter({ savePath: process.env.E2E_REPORTS_PATH, displayStacktrace: true }));
   },
   params: {
-       login: {
-         username: process.env.E2E_USER_NAME,
-         password: process.env.E2E_USER_PWD
-       }
+    login: {
+      username: process.env.E2E_USER_NAME,
+      password: process.env.E2E_USER_PWD
+    }
   },
 };

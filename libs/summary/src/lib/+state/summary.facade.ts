@@ -4,13 +4,12 @@ import { Store } from '@ngrx/store';
 
 import { SummaryPartialState } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
-import { LoadSummary,  UpdatePricedItemNetPrice, UpdatePricedItemDiscountMultiplier, UpdatePricedItemLaborHours, UpdateSelectedPricedItems, BulkUpdatePricedItemDiscountMultiplier} from './summary.actions';
-import { Observable } from 'rxjs';
-import { PricedItem } from '../models/priced-item.model';
+import { LoadSummary,  UpdatePricedItemNetPrice, UpdatePricedItemDiscountMultiplier, UpdatePricedItemLaborHours, UpdateSelectedPricedItems, BulkUpdatePricedItemDiscountMultiplier, SaveSummary} from './summary.actions';
+import { TakeoffSummary } from '../models/takeoff-summary.model';
 
 @Injectable()
 export class SummaryFacade {
-
+  summary$ = this.store.select(summaryQuery.getSummary);
   summaryLoaded$ = this.store.select(summaryQuery.getSummaryLoaded);
   pricedItems$ = this.store.select(summaryQuery.getPricedItems);
   quotedItems$ = this.store.select(summaryQuery.getQuotedItems);
@@ -22,20 +21,24 @@ export class SummaryFacade {
     this.store.dispatch(new LoadSummary());
   }
 
-  updatePricedItemDiscountMultiplier(id: string, discountMultiplier: number) {
-    this.store.dispatch(new UpdatePricedItemDiscountMultiplier({ id, discountMultiplier }));
+  saveSummary(summary: TakeoffSummary) {
+    this.store.dispatch(new SaveSummary(summary));
+  }
+
+  updatePricedItemDiscountMultiplier(ids: string[], discountMultiplier: number) {
+    this.store.dispatch(new UpdatePricedItemDiscountMultiplier({ ids, discountMultiplier }));
   }
 
   bulkUpdatePricedItemDiscountMultiplier(discountMultiplier: number) {
     this.store.dispatch(new BulkUpdatePricedItemDiscountMultiplier({ discountMultiplier }));
   }
 
-  updatePricedItemNetPrice(id: string, netPrice : number) {
-    this.store.dispatch(new UpdatePricedItemNetPrice({ id, netPrice }));
+  updatePricedItemNetPrice(ids: string[], netPrice : number) {
+    this.store.dispatch(new UpdatePricedItemNetPrice({ ids, netPrice }));
   }
 
-  updatePricedItemLaborHours(id: string, laborHours: number) {
-    this.store.dispatch(new UpdatePricedItemLaborHours({ id, laborHours }));
+  updatePricedItemLaborHours(ids: string[], laborHours: number) {
+    this.store.dispatch(new UpdatePricedItemLaborHours({ ids, laborHours }));
   }
 
   updateSelectedPricedItems(ids: string[]) {

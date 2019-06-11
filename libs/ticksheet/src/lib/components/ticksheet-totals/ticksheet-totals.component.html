@@ -1,4 +1,4 @@
-<div *ngIf="align == 'horizontal'" class="row align-items-start">
+<!-- <div *ngIf="align == 'horizontal'" class="row align-items-start">
   <div class="col">
     <h5>LABOR</h5>
     <h4 class="total-text">3.75 <small>hrs</small></h4>
@@ -15,5 +15,27 @@
     <h4>Material</h4>
     <h5 class="total-text">20.5hrs</h5>
     <h4>Labor</h4>
+  </div>
+</div> -->
+
+<div class="footer-totals">
+  <div class="total-holder">
+    <div class="total-title">
+      Labor Total
+    </div>
+    <div class="total-value">
+      <!-- 3.75 <span class="value-units">hrs</span> -->
+      <strong>{{ ( footerLaborTotal$ | async)  | number:'1.3-3'}}</strong><span class="value-units labelPadding">hrs</span>
+    </div>
+  </div>
+
+  <div class="total-holder">
+    <div class="total-title">
+      Project Total
+    </div>
+    <div class="total-value">
+      <!-- $75.50 -->
+      <strong>{{(footerPriceTotal$ | async) | currency}}</strong>
+    </div>
   </div>
 </div>

@@ -1,0 +1,8 @@
+.gridHeaderBorder {
+    border-bottom:3px solid #A45DC3;
+}
+
+::ng-deep .dx-user-name-cell {
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }

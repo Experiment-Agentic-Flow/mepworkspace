@@ -1,20 +1,13 @@
-
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CloseoutComponent } from './containers/closeout/closeout.component';
 import { LaborComponent } from './components/labor/labor.component';
-import { CorrectionFactoringComponent } from './components/labor/correction-factoring/correction-factoring.component';
-import { PerformanceFactoringComponent } from './components/labor/performance-factoring/performance-factoring.component';
-import { LaborRatesComponent } from './components/labor/labor-rates/labor-rates.component';
-import { IncidentalLaborComponent } from './components/labor/incidental-labor/incidental-labor.component';
-import { SubContractorsComponent } from './components/sub-contractors/sub-contractors.component';
-import { FinalPricingComponent } from './components/final-pricing/final-pricing.component';
-import { Route } from '@angular/router';
+import { Route, RouterModule  } from '@angular/router';
 import { AuthguardService } from '@hcworkspace/authenticate';
 import { StoreModule } from '@ngrx/store';
-import { closeoutReducer, initialCloseoutState, CloseoutEffects, PersistModule } from '@hcworkspace/persist';
+import { closeoutReducer, initialCloseoutState, CloseoutEffects, PersistModule, CLOSEOUT_FEATURE_KEY } from '@hcworkspace/persist';
 import { EffectsModule } from '@ngrx/effects';
-import { DxDataGridModule, DxButtonModule, DxNumberBoxModule, DxPopupModule } from 'devextreme-angular';
+import { DxDataGridModule, DxButtonModule, DxNumberBoxModule, DxPopupModule, DxListModule, DxTextBoxModule, DxFormModule, DxSelectBoxModule } from 'devextreme-angular';
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule,ReactiveFormsModule } from '@angular/forms';
@@ -23,8 +16,34 @@ import { EquipmenttabComponent} from './components/equipmenttab/equipmenttab.com
 import { CrewrateComponent } from './components/crewrate/crewrate.component';
 import { IndirectlaborComponent } from './components/indirectlabor/indirectlabor.component';
 import { BlendedrateComponent } from './components/blendedrate/blendedrate.component'
-import { TwoDigitDecimaNumberDirective } from './directives/two-digit-decimal-number.directive';
-import { SwitchRateComponent } from './components/switch-rate/switch-rate.component'
+//import { TwoDigitDecimaNumberDirective } from './directives/two-digit-decimal-number.directive';
+import { SwitchRateComponent } from './components/switch-rate/switch-rate.component';
+import { SubgroupComponent } from './components/subgroup/subgroup.component';
+import { SubquotelistComponent } from './components/subquotelist/subquotelist.component';
+import { SubaddquoteComponent } from './components/subaddquote/subaddquote.component';
+import { SubaddgroupComponent } from './components/subaddgroup/subaddgroup.component';
+import { SubgroupfooterComponent } from './components/subgroupfooter/subgroupfooter.component'
+import { SubgrouplistComponent } from './components/subgrouplist/subgrouplist.component';
+import { SubquoteComponent } from './components/subquote/subquote.component';
+import { ShareModule } from '@hcworkspace/share';
+import { FinalmaterialComponent } from './components/finalmaterial/finalmaterial.component';
+import { FinalmaterialcalculatorComponent } from './components/finalmaterialcalculator/finalmaterialcalculator.component';
+import { FinallaborComponent } from './components/finallabor/finallabor.component';
+import { FinallaborcalculatorComponent } from './components/finallaborcalculator/finallaborcalculator.component';
+import { FinalrentalequipmentComponent } from './components/finalrentalequipment/finalrentalequipment.component';
+import { FinalgeneralexpenseComponent } from './components/finalgeneralexpense/finalgeneralexpense.component';
+import { FinalsubcontractorComponent } from './components/finalsubcontractor/finalsubcontractor.component';
+import { FinallabordetailComponent } from './components/finallabordetail/finallabordetail.component';
+import { FinalmaterialdetailComponent } from './components/finalmaterialdetail/finalmaterialdetail.component';
+import { FinalmasterComponent } from './components/finalmaster/finalmaster.component';
+import { BreakmasterComponent } from './components/breakmaster/breakmaster.component';
+import { BreakpanelComponent } from './components/breakpanel/breakpanel.component';
+import { BreakglobalComponent } from './components/breakglobal/breakglobal.component';
+import { BreakremoveComponent } from './components/breakremove/breakremove.component';
+import { BreaksystemComponent } from './components/breaksystem/breaksystem.component';
+import { BreakdrawingComponent } from './components/breakdrawing/breakdrawing.component';
+import { BreakswitchComponent } from './components/breakswitch/breakswitch.component';
+ 
 
 export const closeoutRoutes: Route[] = [
   {path: '', component: CloseoutComponent, canActivate: [AuthguardService]}
@@ -37,32 +56,56 @@ export const closeoutRoutes: Route[] = [
     DxButtonModule,
     DxNumberBoxModule,
     DxPopupModule,
+    DxListModule,
+    DxTextBoxModule,
+    DxSelectBoxModule,
+    DxFormModule,
     PersistModule,
-    StoreModule.forFeature('closeout', closeoutReducer, { initialState: initialCloseoutState }),
+    StoreModule.forFeature(CLOSEOUT_FEATURE_KEY, closeoutReducer, { initialState: initialCloseoutState }),
     EffectsModule.forFeature([CloseoutEffects]),
     NgxDatatableModule,
     NgSelectModule,
     FormsModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    ShareModule,
+    RouterModule
   ],
   declarations: [
     CloseoutComponent,
     LaborComponent,
-    CorrectionFactoringComponent,
-    PerformanceFactoringComponent,
-    LaborRatesComponent,
-    IncidentalLaborComponent,
-    SubContractorsComponent,
-    FinalPricingComponent,
     EquipmenttabComponent,
     GetabComponent,
     CrewrateComponent,
     IndirectlaborComponent,
     BlendedrateComponent,
-    TwoDigitDecimaNumberDirective,
-    SwitchRateComponent
+   // TwoDigitDecimaNumberDirective,
+    SwitchRateComponent,
+    SubgrouplistComponent,
+    SubgroupComponent,
+    SubquotelistComponent,
+    SubaddquoteComponent,
+    SubaddgroupComponent,
+    SubgroupfooterComponent,
+    SubquoteComponent,
+    FinalmaterialComponent,
+    FinalmaterialcalculatorComponent,
+    FinallaborComponent,
+    FinallaborcalculatorComponent,
+    FinalrentalequipmentComponent,
+    FinalgeneralexpenseComponent,
+    FinalsubcontractorComponent,
+    FinallabordetailComponent,
+    FinalmaterialdetailComponent,
+    FinalmasterComponent,
+    BreakmasterComponent,
+    BreakpanelComponent,
+    BreakglobalComponent,
+    BreakremoveComponent,
+    BreaksystemComponent,
+    BreakdrawingComponent,
+    BreakswitchComponent
 
-  ] 
+  ]  
 })
 export class CloseoutModule {
 

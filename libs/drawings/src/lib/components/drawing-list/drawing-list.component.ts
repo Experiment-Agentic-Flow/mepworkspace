@@ -2,7 +2,7 @@ import { Component, Input, HostListener, OnInit } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { DrawingListModel } from './drawing-list.model';
-import { confirm } from 'devextreme/ui/dialog';
+import { confirm, custom } from 'devextreme/ui/dialog';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { Drawing } from '../../models/drawing-model';
 import { ReplaySubject, Observable, of } from 'rxjs';
@@ -21,7 +21,7 @@ export class DrawingListComponent implements OnInit {
   private isConvertingSource: ReplaySubject<DrawingListModel[]> = new ReplaySubject(1);
   private currentlyEditingDrawing: DrawingListModel;
   private originalDrawingName: string;
-  private drawingModels: DrawingListModel[] = [];
+  drawingModels: DrawingListModel[] = [];
 
   drawingsDataSource: DataSource;
   currentlyPreviewingDrawing: DrawingListModel;
@@ -79,6 +79,12 @@ export class DrawingListComponent implements OnInit {
     this.currentlyPreviewingDrawing = drawingModel;
   }
 
+  public onModalClick(event) {
+    if(!document.getElementById('preview-container').contains(event.target)) {
+      this.imagePopupHidden();
+    }
+  }
+
   public imagePopupHidden() {
     this.hasImageLoaded = false;
     this.currentlyPreviewingDrawing = null;
@@ -88,13 +94,30 @@ export class DrawingListComponent implements OnInit {
     this.hasImageLoaded = true;
   }
 
-  deleteDrawing(drawingId: string) {
-    const result = confirm('Are you sure want to delete the drawing?', 'Delete Drawing');
-    result.then((dialogResult) => {
+  deleteDrawing(drawing: DrawingListModel) {
+    const confirmDelete = custom({
+      title: "Delete drawing?",
+      message: "Are you sure you want to delete drawing \"" + drawing.name + "\"?",
+      buttons: [{
+        text: "Cancel",
+        onClick: (e) => {
+          return false;
+        }
+      }, {
+        text: "Delete drawing",
+        elementAttr: { class: 'modal-delete-button' },
+        onClick: (e) => {
+          return true;
+        }
+      } ],
+      showTitle: true
+    }).show();
+
+    confirmDelete.then((dialogResult) => {
       if (dialogResult) {
-        this.drawingsFacade.deleteDrawing(drawingId);
+        this.drawingsFacade.deleteDrawing(drawing.id);
       }
-    })
+    });
   }
 
   isEditing(drawing: DrawingListModel) {
@@ -196,5 +219,3 @@ export class DrawingListComponent implements OnInit {
     return this.currentlyEditingDrawing && this.currentlyEditingDrawing.name.trim() !== ''
   }
 }
-
-

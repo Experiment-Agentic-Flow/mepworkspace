@@ -1,28 +1,45 @@
 import { CloseoutAction, CloseoutActionTypes } from './closeout.actions';
 import { EquipmentPayloadModel } from './models/equipment';
 import { GeneralExpensePayloadModel } from './models/generalExpense';
-import { SubContractors } from './models/subContractors';
-import { FinalPricing } from './models/finalPricing';
+import { ContractPayloadModel } from './models/subContractors';
+import { FinalPricingPayloadModel, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, SubContractorsPricingModel } from './models/finalPricing';
 import { LaborPayloadModel } from './models/labor';
+import { BreakdownPayloadModel } from './models/breakdown';
 
 export const CLOSEOUT_FEATURE_KEY = 'closeout';
 export type UpdatablePropertyNamesEquipment = 'equipment' |  'quantity' | 'rentalLength' | 'rateType' | 'rentalRate'  | 'tax' | 'overhead' | 'markup';
 export type UpdatablePropertyNamesGeneralExpense = 'generalExpense' |  'quantity' | 'cost' | 'tax' | 'overhead' | 'markup';
-export type UpdatablePropertyNamesLabor = 'description' | 'hours' | 'cost' | 'burden' | 'fringe' ;
+export type UpdatablePropertyNamesLabor = 'description' | 'hours' | 'cost' | 'burden' | 'fringe';
+export type UpdatablePropertyNamesGlobalFactors = 'globalFactor';
+export type UpdatablePropertyNamesBreakdown = 'factor';
+export type UpdatablePropertyNamesDrawing= 'factor';
 export interface CloseoutState {
   labor: LaborPayloadModel;
   equipment: EquipmentPayloadModel;
   generalExpense: GeneralExpensePayloadModel;
-  subContractors: SubContractors[];
-  finalPricing: FinalPricing;
+  sub: ContractPayloadModel;
+  finalPricing: FinalPricingPayloadModel;
+  materialPricing: MaterialPricingModel;
+  laborPricing: LaborPricingModel;
+  rentalEquipmentPricing: RentalEquipmentPricingModel;
+  subContractorPricing: SubContractorsPricingModel; 
+  breakdown: BreakdownPayloadModel;
   selectedLaborTotalId?: string | number;
   laborLoaded: boolean;
   equipmentLoaded: boolean;
   generalExpenseLoaded: boolean;
-  subContractorsLoaded: boolean;
+  subLoaded: boolean;
   finalPricingLoaded: boolean;
+  breakdownLoaded: boolean;
   error?: any; // last error (if any)
 }
+
+export enum LaborSection {
+  Direct,
+  Breakdown,
+  Indirect
+}
+
 
 export interface CloseoutPartialState {
   readonly [CLOSEOUT_FEATURE_KEY]: CloseoutState;
@@ -32,17 +49,46 @@ export const initialCloseoutState: CloseoutState = {
   labor: null,
   equipment: null,
   generalExpense: null,
-  subContractors: [],
+  sub: null,
   finalPricing: null,
+  materialPricing: null,
+  laborPricing: null,
+  rentalEquipmentPricing: null,
+  subContractorPricing: null,
+  breakdown: null,
   laborLoaded: false,
   equipmentLoaded: false,
   generalExpenseLoaded: false,
-  subContractorsLoaded: false,
-  finalPricingLoaded: false
+  subLoaded: false,
+  finalPricingLoaded: false,
+  breakdownLoaded: false
 };
 
 export function closeoutReducer(state: CloseoutState = initialCloseoutState, action: CloseoutAction): CloseoutState {
   switch (action.type) {
+    case CloseoutActionTypes.LaborStarted: {
+      const tmpLabor = {...state.labor };
+      
+      switch(action.payload) {
+        case LaborSection.Direct: {
+          tmpLabor.directStarted = true;
+          break;
+        }
+        case LaborSection.Breakdown: {
+          tmpLabor.breakdownStarted = true;
+          break;
+        }
+        case LaborSection.Indirect: {
+          tmpLabor.indirectStarted = true;
+          break;
+        }
+      };
+      state = {
+        ...state,
+        labor: tmpLabor
+      };
+      break;
+    }
     case CloseoutActionTypes.LaborLoaded: {
       state = {
         ...state,
@@ -55,7 +101,7 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       state = {
         ...state,
         labor: action.payload,
-        laborLoaded: true
+        laborLoaded: true 
       };
       break;
     }
@@ -71,7 +117,7 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       state = {
         ...state,
         equipment: action.payload,
-        equipmentLoaded: true
+        equipmentLoaded: true  
       };
       break;
     }
@@ -87,15 +133,23 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       state = {
         ...state,
         generalExpense: action.payload,
-        generalExpenseLoaded: true
+        generalExpenseLoaded: true  
       };
       break;
     }
-    case CloseoutActionTypes.SubContractorsLoaded: {
+    case CloseoutActionTypes.SubLoaded: {
       state = {
         ...state,
-        subContractors: action.payload,
-        subContractorsLoaded: true
+        sub: action.payload,
+        subLoaded: true
+      };
+      break;
+    }
+    case CloseoutActionTypes.CreateSubPayloadModelSaved: {
+      state = {
+        ...state,
+        sub: action.payload,
+        subLoaded: true  
       };
       break;
     }
@@ -104,6 +158,30 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
         ...state,
         finalPricing: action.payload,
         finalPricingLoaded: true
+      };
+      break;
+    }
+    case CloseoutActionTypes.CreateFinalPricingPayloadModelSaved: {
+      state = {
+        ...state,
+        finalPricing: action.payload,
+        finalPricingLoaded: true
+      };
+      break;
+    }
+    case CloseoutActionTypes.BreakdownLoaded: {
+      state = {
+        ...state,
+        breakdown: action.payload,
+        breakdownLoaded: true
+      };
+      break;
+    }
+    case CloseoutActionTypes.CreateBreakdownPayloadModelSaved: {
+      state = {
+        ...state,
+        breakdown: action.payload,
+        breakdownLoaded: true
       };
       break;
     }

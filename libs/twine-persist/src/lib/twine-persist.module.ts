@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
@@ -11,21 +11,45 @@ import { SystemwbsesEffects } from './+state/systemwbses/systemwbses.effects';
 import {
   COSTLIBRARIES_FEATURE_KEY,
   initialState as costlibrariesInitialState,
-  costlibrariesReducer
+  costLibrariesReducer
 } from './+state/costlibraries/costlibraries.reducer';
-import { CostlibrariesEffects } from './+state/costlibraries/costlibraries.effects';
-import { CostlibrariesFacade } from './+state/costlibraries/costlibraries.facade';
+import { CostLibrariesEffects } from './+state/costlibraries/costlibraries.effects';
+import { CostLibrariesFacade } from './+state/costlibraries/costlibraries.facade';
+import {
+  COSTTYPES_FEATURE_KEY,
+  initialCostTypeState as costtypesInitialState,
+  costtypesReducer
+} from './+state/costtypes/costtypes.reducer';
+import { CosttypesEffects } from './+state/costtypes/costtypes.effects';
+import { CosttypesFacade } from './+state/costtypes/costtypes.facade';
+
+import { TwinePersistConfig } from './config/models/TwinePersistConfig';
+import { TwinePersistConfigService } from './config/services/twine-persist-config.service';
 
 @NgModule({
   imports: [
     CommonModule,
     StoreModule.forFeature(SYSTEMWBSES_FEATURE_KEY, systemwbsesReducer, { initialState: systemwbsesInitialState }),
     EffectsModule.forFeature([SystemwbsesEffects]),
-    StoreModule.forFeature(COSTLIBRARIES_FEATURE_KEY, costlibrariesReducer, {
+    StoreModule.forFeature(COSTLIBRARIES_FEATURE_KEY, costLibrariesReducer, {
       initialState: costlibrariesInitialState
     }),
-    EffectsModule.forFeature([CostlibrariesEffects])
+    EffectsModule.forFeature([CostLibrariesEffects]),
+    StoreModule.forFeature(COSTTYPES_FEATURE_KEY, costtypesReducer, { initialState: costtypesInitialState }),
+    EffectsModule.forFeature([CosttypesEffects])
   ],
-  providers: [CostlibrariesFacade]
+  providers: [CostLibrariesFacade, CosttypesFacade]
 })
-export class TwinePersistModule {}
+export class TwinePersistModule {
+  public static forRoot(config: TwinePersistConfig): ModuleWithProviders {
+    return {
+      ngModule: TwinePersistModule,
+      providers: [
+        {
+          provide: TwinePersistConfigService,
+          useValue: config
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,89 @@
+@import '../../../../../../trimbleStyles/colors.scss';
+
+.subquote-holder{
+  padding-top: 6px;
+  padding-bottom: 12px;
+  padding-left: 6px;
+  width: 100%;
+  height: 100%;
+}
+
+.subcontractor-name {
+  font-weight: 600;
+  font-size:14px;
+  padding-bottom: 14px;
+  max-width: calc(100% - 45px);
+  overflow-x: hidden;
+  text-overflow: ellipsis;
+}
+
+.use-quote-holder{
+  padding: 5px 5px 0 5px;
+  align-self:flex-end;
+  display: inline-block;
+  color: $col_trimble_blue_mid;
+  width:60px;
+  font-size: 10px;
+
+  & span:not(.current-using):hover{
+    text-decoration: underline;
+  }
+}
+
+
+input[type=number]::-webkit-inner-spin-button, 
+input[type=number]::-webkit-outer-spin-button { 
+  -webkit-appearance: none; 
+  margin: 0; 
+}
+
+label {
+  display:block;
+}
+
+.subquote-name-controls{
+  display:flex;
+  height: 40px;
+}
+
+.subquote-name-controls input{
+  max-width: 100%;
+}
+
+.subquote-icons-tray {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  margin: 5px 5px 0 auto;
+}
+
+.trimble-pencil {
+  background-image: url("/assets/images/pencil_icon.svg");
+  background-repeat: no-repeat;
+  width: 1.33em;
+  height: 1.33em;
+  margin-left: 0.3em;
+}
+
+.trimble-trash {
+  background-image: url("/assets/images/delete_icon.png");
+  background-repeat: no-repeat;
+  width: 1.33em;
+  height: 1.33em;
+  margin-left: 0.3em;
+}
+
+.subquote-lumpsum-using{
+  white-space: normal;
+}
+
+label.lumpSum-label{
+  font-size: 10px;
+  color: $col_gray_6;
+  margin: 0px;
+  padding-bottom: 2px;
+}
+
+::ng-deep .numberAlign input {
+  text-align: right;
+}

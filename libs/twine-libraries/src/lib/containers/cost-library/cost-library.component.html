@@ -1,15 +1,15 @@
 <div class="row d-flex flex-row h-100">
   <div class="col">
     <!--Title-->
-    <div id="libraries-title" class="row m-0" (click)="settingsPanel.show()">
-      <combo-title title="Cost Libraries & System-Level Tables"
-        i18n-title="Cost Libraries & System-Level Tables@@Libraries_CostLibrariesAndSystemLevelTables"
+    <div id="library-title" class="row m-0">
+      <combo-title title="Cost Library"
+        i18n-title="Cost Library@@Libraries_CostLibrary"
         isVisibleSearchIcon="true" style="width: 100%">
       </combo-title>
     </div>
     <div class="row m-0 p-0 flex-grow-1">
       <div class="col">
-        <div class="row p-3 library-header" style="margin-left: 8px; margin-right: 8px; margin-top: 23px;">
+        <div class="row p-3 library-header" style="margin-left: 0px; margin-right: 0px; margin-top: 23px;">
           <div class="col">
             <section-header>
               <!-- Title -->
@@ -17,9 +17,22 @@
               <!-- Icon buttons -->
               <!-- These icons are in twineui app, and Button will be added to ids of their buttons -->
               <!-- TODO: (onButton)="settingsPanel.show()" -->
+              <!--
               <icon-button icon="navigation:settings" class="library-icon" id="settings"></icon-button>
               <icon-button icon="common:gridon" class="library-icon" id="gridon"></icon-button>
               <icon-button icon="common:filtericon" class="library-icon" id="filter"></icon-button>
+              -->
+              <!-- font buttons -->
+              <icon-button 
+                id="settings"
+                fontIcon="true" shouldShowCircle="false" icon="settings" class="library-icon"  
+                i18n-title="Settings@@Settings" title="Settings"
+                (onButton)="settingsPanel.show()">
+              </icon-button>
+              <icon-button fontIcon="true" shouldShowCircle="false" icon="model_grid" class="library-icon" id="gridon" i18n-title="View Grid@@View_Grid" title="View Grid"></icon-button>
+              <icon-button fontIcon="true" shouldShowCircle="false" icon="filter" class="library-icon" id="filter" i18n-title="Filter@@Filter" title="Filter"
+                pressedColor="#009AD9" (onButton)="toggleFilter()"></icon-button>
+
               <!-- Action buttons -->
               <!-- TODO: (onButton)="itemsComponent.addItem()" -->
               <primary-button class="section-action" charIcon="+" [rightIcon]="false" text="ADD ITEM"
@@ -29,6 +42,7 @@
             </section-header>
             <div class="row chip-panels">
               <div class="col-6 m-0 p-0 pr-3">
+                <!-- TODO: Add button title -->
                 <!-- <chip-panel #panel1 id="panel1" [config]="wbsTypeChipConfig" maxLength="128" [multiple]="true"
                   panelTitle="WORK BREAKDOWN STRUCTURES"
                   i18n-panelTitle="WORK BREAKDOWN STRUCTURES@@CostLibraryComponent_Labels_Wbs"
@@ -36,21 +50,30 @@
                   [searchLogic]="wbsTypeSearchLogic" [searchProvider]="wbsTypeSearchProvider"
                   (onChipMenu)="wbsTypeChipMenuClicked($event)" (onAdd)="onAddWbsType($event, panel1)"
                   (onSelect)="onSelectWbsType($event)"></chip-panel> -->
-              </div>
-              <div class="col-6 p-0 pl-3">
-                <!-- <chip-panel #panel2 id="panel2" [config]="costCenterChipConfig" maxLength="128" [multiple]="true"
+                  <!-- TODO: Remove when panel is ready -->
+                  TODO: WBS chips
+              </div>              
+              <div class="col-6 p-0 pl-3" *ngIf="library && library.enablePricing">
+                <!-- Hide it if multi-dimensional pricing is OFF. In future, distinguish removing all CC from turning off multi-dim pricing -->
+                <chip-panel id="panel2" [config]="costCenterChipConfig" maxLength="128" [multiple]="true"
                   panelTitle="COST CENTERS" i18n-panelTitle="COST CENTERS@@CostLibraryComponent_Labels_CostCenters"
-                  [itemsSource]="costCentersToDisplayAsChips" [itemsSearch]="costCentersToDisplayAsChips"
-                  [searchLogic]="costCenterSearchLogic" [searchProvider]="costCenterSearchProvider"
-                  (onAdd)="onAddCenter($event, panel2)" (onSelect)="onSelectCostCenter($event)"></chip-panel> -->
+                  addButtonTitle="Add Cost Center" i18n-addButtonTitle="Add Cost Center@@CostLibraryComponent_Labels_AddCostCenter"
+                  [itemsSource]="library.costCenters" [chipIdAdded]="costCenterIdAdded"
+                  (onAdding)="onAddingCostCenter()" (onSelect)="onSelectCostCenter($event)">
+                  <text-input *ngIf="addingCostCenter" [id]="'panel2-editor'" style="max-width: 150px; margin: 2px" 
+                    [textInput]="costCenterInput" placeHolder="" [maxLength]="maxCostCenterNameLength" [isCssMedium]="true"
+                    (onEditingCompletedEvent)="applyCostCenterChanges()">
+                  </text-input>
+                </chip-panel>
               </div>
             </div>
+            <div *ngIf="showFilter" class="row" style="width:100%">TODO: Filters</div>
           </div>
         </div>
-        <items-container [library]=library></items-container>
-        <!--<side-panel #settingsPanel id="settingsPanel" class="side-panel-float-right">
-          <cost-library-settings [libraryLogic]="logic"></cost-library-settings>
-        </side-panel> -->
+        <items-container [library]="library"></items-container>
+        <side-panel #settingsPanel id="settingsPanel" class="drop-shadow-left" style="top: 0; right: 0;">
+          <cost-library-settings [library]="library"></cost-library-settings>
+        </side-panel>
       </div>
     </div>
   </div>
