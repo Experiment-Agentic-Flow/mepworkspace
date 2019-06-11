@@ -131,6 +131,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
                     }
 
                     logic = new DataEntryLogic(elementId, value, entry, this.valueChanged);
+                    logic.errorStateChanged = this.errorStateChanged;
 
                     if (entry.fieldName === this.itemKeyFieldName) {
                         this.textInputLogicItemCode = logic.textInputLogic;
@@ -138,8 +139,11 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
                         this.textInputLogicItemCode.validatorBlur = () => this.validateItemCodeOnBlur();
                         
                         logic.textInputRestoreFocusOnError = true;
-                    } else if (entry.fieldName === this.nameof<Item>("formulaId"))
+                    } else if (entry.fieldName === this.nameof<Item>("formulaId")) {
                         this.setupFormulaLogic(logic);
+                    } else {
+
+                    }
                 }
 
                 if (logic) {
@@ -151,6 +155,20 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
                 }
             });
         }
+    }
+
+    private errorStateChanged = (elementId: string, inErrorState: boolean) => {
+        const alreadyThere = this.itemRow.errorIds.any(id => id === elementId);
+        if (alreadyThere && inErrorState)
+            return;
+        
+        if ( ! alreadyThere && ! inErrorState)
+            return;
+
+        if (inErrorState)
+            this.itemRow.errorIds.push(elementId);
+        else 
+            this.itemRow.errorIds.remove(elementId);
     }
 
     // the callback function for handling changes

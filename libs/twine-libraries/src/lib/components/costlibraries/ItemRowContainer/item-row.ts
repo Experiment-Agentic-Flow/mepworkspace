@@ -33,9 +33,9 @@ export class ItemRow {
     //public costTypes: CostType[];
     //public formulas: {id: string, name: string}[];
     //public costCenters: CostCenter[];
-
     private _showTheseCostCenters: CostCenter[];
     private _showTheseWbsTypes: WbsType[] = [];
+    public errorIds: string[] = [];
     public collections: ItemRowCollections;
     public isExpanded: boolean;
     public isSelected = false;
