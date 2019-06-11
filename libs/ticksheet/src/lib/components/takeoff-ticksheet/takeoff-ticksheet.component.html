@@ -326,10 +326,13 @@
         </div>
       </dx-popup>
 
-      <dx-popup [width]="400" [height]="400" [showTitle]="true" title="Create Size" [dragEnabled]="true"
-        [(visible)]="addCustomSizeVisible" [resizeEnabled]="true">
+      <dx-popup [width]="400" [height]="340" [showTitle]="true" titleTemplate="titleTemp2" [dragEnabled]="true"
+        [(visible)]="addCustomSizeVisible" [resizeEnabled]="true" [shading]="false" [showCloseButton]="false">
         <div *dxTemplate="let data of 'content'">
           <mep-new-size [sizeData]="customSizeItem" (createCustomSize)="onCreateCustomSize($event)"
             (cancelItem)="onCancelCustomSize($event)"></mep-new-size>
+        </div>
+        <div *dxTemplate="let data of 'titleTemp2'">
+          <div class='popup-center-title'>Create Size</div>
         </div>
       </dx-popup>

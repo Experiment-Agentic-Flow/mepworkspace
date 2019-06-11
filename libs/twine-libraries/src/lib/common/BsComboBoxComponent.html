@@ -16,7 +16,7 @@
 
     <!-- Based on bs-dropdown's; changes must be in sync -->
     <ul id="{{id}}List" class="dropdown-menu dropdown-list" [ngClass]="{'dropdown-menu-right': alignMenuRight}" [style.width]="menuWidth">
-        <li *ngFor="let item of items">
+        <li *ngFor="let item of visibleItems">
             <!-- Default implementation -->
             <ng-container *ngIf="!useTemplate">
                 <!-- Combo item doesn't have url for router link -->
