@@ -6,6 +6,7 @@ export class BsBaseItem {
     text: string;
     key: string;
     disabled = false;
+    visible = true;
 
     constructor(text: string) {
         this.text = text;
@@ -91,7 +92,11 @@ export class BaseDropdown {
         this._iconClass = value;
     }
 
-    itemClicked(item: BsBaseItem) {}
+    get visibleItems(){
+        return this.items? this.items.filter(i => i.visible) : [];
+    }
+
+    itemClicked(item: BsBaseItem) { }
 
     onKeyUp(event: KeyboardEvent, item: BsBaseItem) {
              if (event.keyCode === Key.Space) {
