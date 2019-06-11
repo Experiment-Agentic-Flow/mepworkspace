@@ -5,6 +5,7 @@ import { switchMap, mergeMap, filter, map } from "rxjs/operators";
 import { CredentialService } from '../../../authenticate/services/credential.service';
 import { DataPersistence } from '@nrwl/nx';
 import { AuthState } from '../reducers/auth.reducer';
+import { GainsightUser, GainsightAccount } from '../models/gainsight-models';
 
 
 @Injectable({
@@ -32,6 +33,28 @@ export class AuthEffects {
     onError: (action: GetSession, error) => {
       console.error('Error', error);
       return new GetSessionError(error);
+    }
+  });
+
+  @Effect()
+  gainSight$ = this.dataPersistence.fetch(AuthActionTypes.SessionAcquired, {
+    run: (action: SessionAcquired, state: any) => {
+      const userFields = new GainsightUser();
+      userFields.id = state.auth.token.uuid;
+      userFields.email = state.auth.token.email;
+      userFields.lastName = state.auth.token.name;
+      // don't have sign up date
+      userFields.plan = state.license.license.productSku;
+
+      const accountFields = new GainsightAccount();
+      accountFields.id = state.customer.customer.accountId;
+      accountFields.name = state.customer.customer.accountName;
+      accountFields.Program = state.customer.customer.sku;
+
+      window['aptrinsic']("identify", userFields, accountFields);
+    },
+    onError: (action: SessionAcquired, error) => {
+      return new GetSessionError('gainsight error');
     }
   });
 
