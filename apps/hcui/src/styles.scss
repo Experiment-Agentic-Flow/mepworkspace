@@ -7,7 +7,7 @@
 $table-border-style: 1px solid $col_gray_1;
 
 .nav.row.fixed-top{
-  z-index:  300012;
+  z-index: 1500;
  //z-index: 1060;
 }
 
@@ -41,7 +41,7 @@ input{
   position: fixed;
   bottom: 0;
   left: 0;
-  z-index: 100010;
+  z-index: 1500;
   width: 100%;
   height: 72px;
   background-color: white; 
