@@ -20,25 +20,32 @@
 
                     <!--Select all & Clear-->
                     <div style="margin-top:6px;padding-bottom: 16px;">
-                        <a style="text-decoration: underline; font-size: 13px; font-weight: 600; cursor: pointer; color: #005f9e;"
+                        <!-- TODO: Disabled cls: [disabled]="dispalySource.length == filterCount"-->
+                        <a (click)="selectAll()" class="link-btn" style="text-decoration: underline; color: #005f9e;"
                            i18n="@@FilterComboBoxComponent_SelectAll" id="select-all">Select all</a>
                         <span style="margin: 5px 5px;">-</span>
-                        <a (click)="clearFilterOption()" style="text-decoration: underline; font-size: 13px; font-weight: 600; cursor:pointer; color: #005f9e;"
+                        <a (click)="clearFilterOption()" class="link-btn" style="text-decoration: underline; color: #005f9e;"
                            i18n="@@FilterComboBoxComponent_Clear" id="clear">Clear</a>
                     </div>
                     <!--Search textbox-->
                     <div class="d-flex flex-row" style="border: 1px solid rgba(0,0,0,.2); height: 27px; width: 100%; margin-bottom:1px; margin-left: 1px;">
-                        <div class="flex-fill" style="height: 24px;"><input style="border:none; outline: none;" id="value-input"/></div>
                         <div>
                             <!-- TODO: Use font sheet? -->
                             <mat-icon class="searchicon" svgIcon="wizard:searchmember"></mat-icon>
+                        </div>
+                        <div class="flex-fill" style="height: 24px;">
+                            <input style="border:none; outline: none; margin-top: 1px; width: 100%" id="value-input" [(ngModel)]="input" maxlength="256"/>
+                        </div>
+                        <div (click)="setClearAndFocus()" [hidden]="input.length === 0" style="cursor: pointer;" id="clearsearch">
+                            <!-- TODO: Use font sheet? -->
+                            <mat-icon svgIcon="wizard:clearsearch"></mat-icon>
                         </div>
                     </div>
 
                     <!--Filter Dropdown Options-->
                     <div class="filter-size">
                         <ul style="list-style-type:none; margin-left:-15px" (click)="onClick($event)">
-                            <li *ngFor="let filter of dispalySource; let row=index">
+                            <li *ngFor="let filter of foundItems; let row=index">
                                 <!-- TODO: Hover style -->
                                 <div class="dropdown-menu-div text-overflow">
                                     <div>

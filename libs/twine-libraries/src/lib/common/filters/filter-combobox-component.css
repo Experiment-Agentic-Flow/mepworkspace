@@ -104,3 +104,9 @@ div.rotate {
 ::ng-deep .expandCollapse .expandCollapseIcon {
     color: #375D9A;
 }
+
+.link-btn {
+    font-size: 13px; 
+    font-weight: 600; 
+    cursor: pointer; 
+}

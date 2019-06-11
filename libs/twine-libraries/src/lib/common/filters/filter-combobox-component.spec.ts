@@ -1,5 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from "@angular/router/testing"
+import { FormsModule } from '@angular/forms';
 import { MatIconModule } from "@angular/material"
 import { TestHelper } from "../../../test/TestHelper"
 
@@ -15,7 +16,7 @@ describe(FilterComboBoxComponent.name, () => {
 
     beforeEach(async(() => {
         TestBed.configureTestingModule({
-          imports: [MatIconModule, RouterTestingModule],
+          imports: [MatIconModule, RouterTestingModule, FormsModule],
           declarations: [
               CustomCheckBoxComponent, PrimaryButtonComponent, SecondaryButtonComponent, 
               FilterComboBoxComponent
@@ -29,7 +30,7 @@ describe(FilterComboBoxComponent.name, () => {
         component = fixture.componentInstance;
         component.id = "fcb";
         component.filterSource = new FilterSource();
-        component.filterSource.source = [{id:1, name:"ABC"}, {id:2, name:"DEF"}, {id:3, name:"XYZ"}];
+        component.filterSource.source = [{id:1, name:"ABC"}, {id:2, name:"DEF"}, {id:3, name:"Copy of ABC"}];
         component.filterSource.displayName = "Role";
         component.filterSource.columnName = "role";
 
@@ -39,6 +40,7 @@ describe(FilterComboBoxComponent.name, () => {
     it("should create", ()=>{
         expect(component).toBeDefined()
         expect(component.dispalySource.length).toBe(component.filterSource.source.length);
+        expect(component.dispalySource.length).toBe(component.foundItems.length);
     });
 
     it("should have required UI", ()=>{
@@ -56,6 +58,35 @@ describe(FilterComboBoxComponent.name, () => {
       component.onExpandCollapseClick();
       fixture.detectChanges();
       helper.cantHaveIds(["select-all", "clear", "value-input"]);
+    });
+
+    it("can select al and deselect some", () => {
+      component.selectAll();
+      fixture.detectChanges();
+      expect(component.filterCount).toBe(component.filterSource.source.length);
+
+      component.filterChecked(component.dispalySource[0]);
+      fixture.detectChanges();
+      expect(component.filterCount).toBe(component.filterSource.source.length - 1);
+    });
+
+    it("can find items", () => {
+      component.input = "A";
+      fixture.detectChanges();
+      expect(component.foundItems.length).toBe(2);
+
+      let helper = new TestHelper(fixture.debugElement);
+      let elem = helper.getById("clearsearch");
+      expect(elem.hidden).toBeFalsy();
+
+      component.clearSearch();
+      fixture.detectChanges();
+      expect(component.foundItems.length).toBe(component.filterSource.source.length);
+      expect(elem.hidden).toBeTruthy();
+
+      component.input = "X";
+      fixture.detectChanges();
+      expect(component.foundItems.length).toBe(0);
     });
 
     // Auto test will cover user interaction

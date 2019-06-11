@@ -23,6 +23,27 @@ export class FilterComboBoxComponent implements AfterViewInit{
     hideFilter = false;
     hideFilterChange = new EventEmitter();
 
+    // Input to find items
+    private _input = "";
+    get input(){ return this._input; }
+    set input(value: string){
+        if (value.length > 0)
+            value = value.trim();
+        if (value.length === 0) {
+            if (this.foundItems.length > 0)
+                this.clearSearch();
+            return;
+        }
+
+        this._input = value;
+        this.findItems();
+    }
+
+    // Found items
+    get foundItems(){
+        return this.dispalySource.filter(i => i.found);
+    }
+
     ngOnInit() {
         this.filterSource.source.forEach(item => this.dispalySource.push(this.filterSource.toFilterItem(item)));
     }
@@ -52,6 +73,7 @@ export class FilterComboBoxComponent implements AfterViewInit{
         }
     }
 
+    // What for?
     searchfunction(x: any, filter: FilterItem) {
         return x.filterItem.value.toString().trim() == filter.value.toString().trim() && x.columnName === this.filterSource.displayName;
     }
@@ -63,6 +85,16 @@ export class FilterComboBoxComponent implements AfterViewInit{
     filterData() {
         this.searchFilter.emit();
         this.hideFilter = false;
+    }
+
+    // TODO: Exact requirements to select all items in displaySource vs. foundItems
+    selectAll(){
+        // TODO: Enable/disable btn; no dupl.
+        this.dispalySource.forEach(filter => {
+            filter.checked = true;
+            this.selectedOptionsToFilter.push({ filterItem: filter, columnName: this.filterSource.displayName });
+        });
+        this.ccbClicked = true;
     }
 
     clearFilterOption() {
@@ -112,5 +144,22 @@ export class FilterComboBoxComponent implements AfterViewInit{
             if (event.clientX > r1.right || event.clientX < r1.left || event.clientY > r1.bottom || event.clientY < r0.top)
                 this.hideFilter = false;
         }
+    }
+
+    setClearAndFocus() {
+        this.clearSearch();
+        // Input has focus when clicking clear, so give time for focusout to finish
+        setTimeout(() => (document.getElementById("value-input") as HTMLInputElement).focus(), 250);
+    }
+
+    clearSearch() {
+        this._input = "";
+        this.dispalySource.forEach(i => i.found = true);
+    }
+
+    private findItems(){
+        this.dispalySource.forEach(i => {
+            i.found = i.text.indexOf(this._input) > -1;
+        });
     }
 }
