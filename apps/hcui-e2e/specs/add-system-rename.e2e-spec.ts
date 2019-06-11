@@ -5,7 +5,7 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 
 
-describe('Add System rename', () => {
+describe('Add System Rename', () => {
 
     beforeAll(() => {
 
@@ -27,7 +27,7 @@ describe('Add System rename', () => {
     });
 
 
-    it('Test01 should change the color for Potable Water Cold to Navy Blue',
+    it('Test01 should rename system to TEST Potable Water Cold',
         () => {
             
             // Create instance of SystemsHelper page object
