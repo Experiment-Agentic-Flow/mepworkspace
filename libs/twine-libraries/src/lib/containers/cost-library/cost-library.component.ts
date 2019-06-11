@@ -291,8 +291,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         item.costs = {};
         item.wbses = {};
 
-        this.library.items.push(item);
-        this.itemsContainerComponent.addItemRow(item);
+        if (this.itemsContainerComponent.addItemRow(item))
+            this.library.items.push(item);
+
     }
 
   /*   Adding item to DB happens when the user enters a unique code, not right here.  See addItem() just above 

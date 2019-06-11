@@ -160,7 +160,24 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         this._focusOnId = id;
     }
 
-    public addItemRow(item: Item) {
+    // return true if a new row was added
+    public addItemRow(item: Item): boolean {
+        let itemRowNew: ItemRow;
+        let itemRowError: ItemRow;
+        let addedNewRow = false;
+
+        for (let itemRowScan of this.itemRows) {
+            if ( ! itemRowScan.item.code) {
+                itemRowNew = itemRowScan
+                break;
+            }
+
+            if ( ! itemRowScan.errorIds.length) {
+                itemRowError = itemRowScan
+                break;
+            }
+        }
+        
         let someItemRowWasExpanded: ItemRow;
         let someItemRowWasSelected: ItemRow;
         for (const ir of this.itemRows){
@@ -175,25 +192,32 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
                 break;
         }
 
-        const itemRow = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
-        this.updateItemRows(itemRow);
-        
-        if (someItemRowWasSelected) {
-            someItemRowWasSelected.isSelected = false;
+        if ( ! itemRowNew && ! itemRowError) {
+            itemRowNew = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
+            this.updateItemRows(itemRowNew);
+            
+            if (someItemRowWasSelected) {
+                someItemRowWasSelected.isSelected = false;
 
-            itemRow.isSelected = true;
-            this.selected.itemRow = itemRow;
+                itemRowNew.isSelected = true;
+                this.selected.itemRow = itemRowNew;
+            }
+
+            if (someItemRowWasExpanded) {
+            //    someItemRowWasSelected.isExpanded = false;
+            //
+            //    itemRow.isExpanded = true;
+            }
         }
 
-        if (someItemRowWasExpanded) {
-        //    someItemRowWasSelected.isExpanded = false;
-        //
-        //    itemRow.isExpanded = true;
+        if (itemRowNew) {
+            // set the focus to the desired input elelment on this item
+            const fieldNameToSetFocusOn = this.nameof<Item>("code");
+            this.setFocusOnId(ItemFormItemRowComponent.generateElementId(itemRowNew, fieldNameToSetFocusOn));
+            addedNewRow = true;
         }
 
-        // set the focus to the desired input elelment on this item
-        const fieldNameToSetFocusOn = this.nameof<Item>("code");
-        this.setFocusOnId(ItemFormItemRowComponent.generateElementId(itemRow, fieldNameToSetFocusOn));
+        return addedNewRow;
     }
 
     // Still need the string part?
