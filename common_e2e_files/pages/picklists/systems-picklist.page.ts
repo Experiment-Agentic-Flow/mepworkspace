@@ -13,6 +13,10 @@ export class SystemsPicklistPage {
     saveSystemButton = element(by.id('btnSaveSystem'));
     potableWaterCold = element(by.cssContainingText('.static-estimate-name', ' Potable Water, Cold '));
     picklistCopperTypeLPress = element(by.cssContainingText('.picklist-element', ' Copper, Type L, Press '));
+    colorSelectorPotableWaterColdLightBlue = element(by.css('[style="background-color: rgb(170, 240, 245);"]'));
+    colorSelectorNavyBlue = element(by.css('[style="background-color: rgb(0, 11, 105); height: 32px; width: 32px;"]'));
+    saveButton = element(by.css('[aria-label="Save"]'));
+    colorSelectorPotableWaterColdNavyBlue = element(by.css('[style="background-color: rgb(0, 11, 105);"]'));
 
     
     
@@ -63,6 +67,49 @@ export class SystemsPicklistPage {
         browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.picklistCopperTypeLPress);
 
         return this.picklistCopperTypeLPress.getText();
-    };    
+    };
+
+    public clickPotableWaterCold(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.potableWaterCold);
+
+        this.potableWaterCold.click();
+    };
+
+    public clickColorSelectorPotableWaterColdLightBlue(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.colorSelectorPotableWaterColdLightBlue);
+
+        this.colorSelectorPotableWaterColdLightBlue.click();
+
+    };
+
+    public clickColorSelectorNavyBlue(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.colorSelectorNavyBlue);
+
+        this.colorSelectorNavyBlue.click();
+
+    };
+
+    public clickSaveButton(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.saveButton);
+
+        this.saveButton.click();
+
+    };
+
+    public returnColorSelectorPotableWaterColdNavyBlue(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.colorSelectorPotableWaterColdNavyBlue);
+
+        return this.colorSelectorPotableWaterColdNavyBlue.getCssValue('background-color');
+    };
  
 }; // end SystemsPicklistPage

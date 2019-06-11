@@ -6,6 +6,7 @@ import { LogonHelper } from '../../Apps/hcui-e2e/specHelperFiles/logon.helper';
 import { MenuPage } from '../pages/ui-common/menu.page';
 import { UploadDrawingsHelper } from '../../apps/hcui-e2e/specHelperFiles/uploadDrawings.helper';
 import { EstimateHelper } from '../../Apps/hcui-e2e/specHelperFiles/estimate.helper';
+import { SystemsHelper } from '../../Apps/hcui-e2e/specHelperFiles/systems.helper';
 
 
 
@@ -69,6 +70,16 @@ export class HCUI_NavigationHelperUtil {
         let uploadDrawingsHelper = new UploadDrawingsHelper();
                    
         uploadDrawingsHelper.uploadSingleFileDrawingName();
+
+    };
+
+    public navigateToAddSystem(): any {
+
+        let systemsHelper = new SystemsHelper();
+
+        this.navigateToUploadDrawing();
+
+        systemsHelper.addSystem();
 
     };
     
