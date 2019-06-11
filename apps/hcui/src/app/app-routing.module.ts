@@ -2,9 +2,8 @@ import { EquipmentResolverService, GeneralExpenseResolverService, LaborResolverS
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes, Route } from '@angular/router';
 import { estimatesRoutes, EstimateNameComponent } from '@hcworkspace/estimates';
-import { accountRoutes } from '@hcworkspace/account';
 
-import { LicenseErrorsComponent, MepCustomerComponent } from '@hcworkspace/license';
+import { LicenseErrorsComponent, MepCustomerComponent, MepcustomerGuard, MepEmsLicenseGuard, TrialLicenseComponent } from '@hcworkspace/license';
 import { LoginComponent, AuthguardService, TheronGuard } from '@hcworkspace/authenticate';
 import { takeoffRoutes } from '@hcworkspace/takeoff';
 import { drawingRoutes } from '@hcworkspace/drawings';
@@ -16,7 +15,7 @@ import { closeoutRoutes } from '@hcworkspace/closeout';
 import { summaryRoutes } from '@hcworkspace/summary';
 import { adminpicklistRoutes, ManufacturersResolveService, AllpicklistsResolveService } from '@hcworkspace/adminpicklist';
 import { TakeoffResolverService } from '@hcworkspace/persist';
-import { SystemsResolverService, SystemsetupResolveService, SystemsetupestimateResolveService, PicklistsetupestimateResolveService } from '@hcworkspace/share';
+import { SystemsResolverService, SystemsetupestimateResolveService, PicklistsetupestimateResolveService } from '@hcworkspace/share';
 import { uiCommonRoutes } from '@hcworkspace/ui-common';
  
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
@@ -24,18 +23,18 @@ const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: Es
 const appRoutes: Routes = [
 
     { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
+    { path: 'requesttrial', component: TrialLicenseComponent },
     { path: 'customers', component: MepCustomerComponent, canActivate: [AuthguardService] },
     { path: '', children: [...estimatesRoutes] },
     { path: 'login', component: LoginComponent },
     { path: 'login/:code', component: LoginComponent },
     { path: 'estimates', children: [...estimatesRoutes] },
-    { path: 'account', children: accountRoutes, canActivate: [AuthguardService] },
     {
-        path: 'takeoff', children: [...takeoffRoutes, estimateNameRoute], canActivate: [AuthguardService],
+        path: 'takeoff', children: [...takeoffRoutes, estimateNameRoute], canActivate: [AuthguardService, MepcustomerGuard, MepEmsLicenseGuard],
         resolve: { TakeoffResolverService }
     },
     {
-        path: 'ticksheet', children: [...ticksheetRoutes, estimateNameRoute], canActivate: [AuthguardService],
+        path: 'ticksheet', children: [...ticksheetRoutes, estimateNameRoute], canActivate: [AuthguardService, MepcustomerGuard, MepEmsLicenseGuard],
         resolve: { TakeoffResolverService }
     },
     { path: 'summary', children: [ ...summaryRoutes, estimateNameRoute ] } ,
@@ -43,14 +42,13 @@ const appRoutes: Routes = [
     {
         path: 'picklist', children: [...picklistRoutes, estimateNameRoute], canActivate: [AuthguardService],
         resolve: {
-            //systemsetuptenant: SystemsetupResolveService,
             systemsetupestimate: SystemsetupestimateResolveService,
             systemsetuppicklisttenantestimate: PicklistsetupestimateResolveService
         },
         data: { context: 'TENANT' }
     },
     { path: 'uicommon', children: [...uiCommonRoutes, estimateNameRoute], canActivate: [AuthguardService] },
-    { path: 'closeout', children: [...closeoutRoutes, estimateNameRoute], canActivate: [AuthguardService],
+    { path: 'closeout', children: [...closeoutRoutes, estimateNameRoute], canActivate: [AuthguardService, MepcustomerGuard, MepEmsLicenseGuard],
     resolve: {
         equipments: EquipmentResolverService,
         generalexpenses: GeneralExpenseResolverService,

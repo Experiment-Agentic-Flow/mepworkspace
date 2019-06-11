@@ -21,7 +21,7 @@ export class DrawingListComponent implements OnInit {
   private isConvertingSource: ReplaySubject<DrawingListModel[]> = new ReplaySubject(1);
   private currentlyEditingDrawing: DrawingListModel;
   private originalDrawingName: string;
-  private drawingModels: DrawingListModel[] = [];
+  drawingModels: DrawingListModel[] = [];
 
   drawingsDataSource: DataSource;
   currentlyPreviewingDrawing: DrawingListModel;
@@ -79,6 +79,12 @@ export class DrawingListComponent implements OnInit {
     this.currentlyPreviewingDrawing = drawingModel;
   }
 
+  public onModalClick(event) {
+    if(!document.getElementById('preview-container').contains(event.target)) {
+      this.imagePopupHidden();
+    }
+  }
+
   public imagePopupHidden() {
     this.hasImageLoaded = false;
     this.currentlyPreviewingDrawing = null;
@@ -89,8 +95,6 @@ export class DrawingListComponent implements OnInit {
   }
 
   deleteDrawing(drawing: DrawingListModel) {
-    //const result = confirm('Are you sure want to delete the drawing?', 'Delete Drawing');
-
     const confirmDelete = custom({
       title: "Delete drawing?",
       message: "Are you sure you want to delete drawing \"" + drawing.name + "\"?",
@@ -113,7 +117,7 @@ export class DrawingListComponent implements OnInit {
       if (dialogResult) {
         this.drawingsFacade.deleteDrawing(drawing.id);
       }
-    })
+    });
   }
 
   isEditing(drawing: DrawingListModel) {

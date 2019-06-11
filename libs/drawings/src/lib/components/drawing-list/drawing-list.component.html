@@ -1,8 +1,10 @@
-<div id="preview-popup" class="image-preview-holder" *ngIf="currentlyPreviewingDrawing">
-
+<div id="preview-popup" class="image-preview-holder" *ngIf="currentlyPreviewingDrawing" (click)="onModalClick($event)">
+    <!-- <div id="preview-background"  (click)="imagePopupHidden()"></div> -->
   <div id="preview-container" class="image-container" [mepBusy]="!hasImageLoaded" mepBusySize="medium">
     <i class="ticons ticons-cancel" (click)="imagePopupHidden()"></i>
-    <img id="preview-image" [hidden]="!hasImageLoaded" [src]="currentlyPreviewingDrawing ? currentlyPreviewingDrawing.imagePath : ''" (load)="imageLoaded()"/>
+    <img id="preview-image" [hidden]="!hasImageLoaded" [src]="currentlyPreviewingDrawing ? currentlyPreviewingDrawing.imagePath : ''"
+     (load)="imageLoaded()" (click)="onNoActionClick()"/>
+    
   </div>
 </div>
 

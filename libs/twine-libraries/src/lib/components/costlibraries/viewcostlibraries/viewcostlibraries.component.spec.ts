@@ -6,7 +6,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { Store, StoreModule } from '@ngrx/store';
 
 import { ViewCostLibrariesComponent } from './viewcostlibraries.component';
-import { MoreMenuComponent, MoreKeys } from '../../../common/MoreMenuComponent';
+import { MoreMenuComponent } from '../../../common/MoreMenuComponent';
 import { CostLibrariesFacade } from '@hcworkspace/twine-persist';
 import { of } from 'rxjs';
 import { TestHelper } from '../../../../test/TestHelper';
@@ -84,9 +84,9 @@ describe(ViewCostLibrariesComponent.name, () => {
       id: '123',
       isOnline: false
     }
-    var cdto = { "id": library.id, "Status": library.isOnline };
+    var cdto = { "id": library.id, "IsOnline": library.isOnline };
     const patch = new JsonPatch();
-    patch.replace("status", cdto.Status);
+    patch.replace("isOnline", cdto.IsOnline);
     library.isOnline = true;
 
     const editCostTypeSpy = spyOn(costLibrariesFacadeStub, 'updateCostLibrary').and.callThrough();
