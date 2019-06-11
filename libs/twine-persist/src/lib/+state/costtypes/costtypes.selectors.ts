@@ -6,6 +6,7 @@ const getCosttypesState = createFeatureSelector<CosttypesState>(COSTTYPES_FEATUR
 
 const getLoaded = createSelector(getCosttypesState, (state: CosttypesState) => state.loaded);
 const getError = createSelector(getCosttypesState, (state: CosttypesState) => state.error);
+const getCreatedId = createSelector(getCosttypesState, (state: CosttypesState) => state.createdId);
 
 const getAllCosttypes = createSelector(getCosttypesState, getLoaded, (state: CosttypesState, isLoaded) => {
   return isLoaded ? state.list : [];
@@ -16,12 +17,13 @@ const getSelectedCosttypes = createSelector(getAllCosttypes, getSelectedId, (cos
   return result ? Object.assign({}, result) : undefined;
 });
 
-const getCreated = createSelector(getCosttypesState, (state: CosttypesState) => state.created); 
+const getCreated = createSelector(getCosttypesState, (state: CosttypesState) => state.created);
 
 export const costtypesQuery = {
   getLoaded,
   getError,
   getAllCosttypes,
   getSelectedCosttypes,
-  getCreated
+  getCreated,
+  getCreatedId
 };

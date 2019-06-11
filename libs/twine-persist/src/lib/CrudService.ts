@@ -17,7 +17,7 @@ export class CrudService
     else{
         // TODO: Move costlibraries to micro services in case they have different URI
         this.apiUri = `${serviceUri}/${area}`;
-    }    
+    }
     //console.log(`CrudService: apiUri=${this.apiUri}`);
   }
 
@@ -35,8 +35,7 @@ export class CrudService
       return this.postRequest<T>("", value);
   }
 
-  // Controllers don't return for update and delete
-  update(id: string, patch: JsonPatch){
+  update<T>(id: string, patch: JsonPatch): Observable<T>{
     return this.patchRequest(id, patch);
   }
 
@@ -109,13 +108,13 @@ export class JsonPatch{
   // TODO: More ops when needed
 
   private checkPath(path: string): string {
-    // allow dotted paths, convert to dots to slash 
+    // allow dotted paths, convert to dots to slash
     path = path.replace(/\./g, "/");
-    
+
     if (!path.startsWith("/")){
       path = "/" + path;
     }
-    
+
     return path;
   }
 }
