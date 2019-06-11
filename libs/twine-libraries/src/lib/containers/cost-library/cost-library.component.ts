@@ -703,13 +703,13 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     let jcc = new WbsVM();
     jcc.id = "1";
     jcc.wbsType = wbsJccWbsType;
-    jcc.code = "01";
+    jcc.code = "17";
     jcc.name = "JCC1";
     wbsJccWbsType.wbses.push(jcc);
     library.systemWbses.push(jcc);
 
     jcc = new WbsVM();
-    jcc.id = "12";
+    jcc.id = "18";
     jcc.wbsType = wbsJccWbsType;
     jcc.code = "02";
     jcc.name = "JCC2";
