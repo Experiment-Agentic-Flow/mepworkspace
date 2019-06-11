@@ -24,11 +24,11 @@ export class WizardSvgIconCollection {
         // TODO: Uncomment once images are copied; use font sheet if applicable
         /*registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
             "cancel",
-            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-cancel.svg")));
+            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-cancel.svg")));*/
         registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
             "clearsearch",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-clear-search.svg")));
-        registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
+        /*registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
             "email",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-email.svg")));*/
         registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,

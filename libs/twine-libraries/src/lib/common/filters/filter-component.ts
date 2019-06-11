@@ -4,6 +4,8 @@ export class FilterItem {
     value: string;
     text: string;
     checked = false;
+    // Item found by input given in filter-combobox
+    found = true;
 }
 
 export type FilterFunc = (item: any, columnName: string, filterColumnValues: any[]) => boolean;
