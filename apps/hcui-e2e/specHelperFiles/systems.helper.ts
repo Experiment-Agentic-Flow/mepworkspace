@@ -44,5 +44,31 @@ export class SystemsHelper {
         return result;
 
     };
+
+    public addSystemColor(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+
+        systemsPicklistPage.clickPotableWaterCold();
+
+        systemsPicklistPage.clickColorSelectorPotableWaterColdLightBlue();
+
+        systemsPicklistPage.clickColorSelectorNavyBlue();
+
+        // this causes the screen to scroll to the bottom of the page
+        browser.executeScript('window.scrollTo(0,10000)');
+
+        systemsPicklistPage.clickSaveButton();
+        
+    };
+
+    public verifyAddSystemColor(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+
+        let result = systemsPicklistPage.returnColorSelectorPotableWaterColdNavyBlue();
+
+        return result;
+    };
  
 }; // end SystemsHelper
