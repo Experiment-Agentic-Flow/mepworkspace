@@ -16,11 +16,13 @@ export class DxDataGridTestDoubleComponent {
   @Input() noDataText;
 
   instance = {
-    cellValue: () => { },
-    addRow: () => { },
-    filter: () => { },
-    clearFilter: () => { },
-    getDataSource: () => { }
+    columnOption() { },
+    cellValue() { },
+    addRow() { },
+    filter() { },
+    clearFilter() { },
+    clearGrouping() { },
+    getDataSource() { return  { load() {} } }
   }
 }
 
