@@ -7,7 +7,7 @@ import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { GroupingDropDownList } from "../../pages/grouping-drop-down-list.page";
 import { formatNumber } from "@angular/common";
-import { browser } from "protractor";
+import { browser, ExpectedConditions } from "protractor";
 
 describe('Grouped Priced Items - Total price summary and project total Tests when items are ungrouped', () => {
     const pricedItemsPage = new PricedItemsPage();
@@ -123,16 +123,17 @@ describe('Grouped Priced Items - Total price summary and project total Tests whe
 
         await loginIfUserIsNotAlreadyLoggedIn();
         await browser.refresh();
+        await browser.wait(ExpectedConditions.urlIs(browser.baseUrl + '/estimates'));
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
-        await groupingDropDownList.groupByColumn(PricedItemsGridColumns.Drawing);
-        await groupingDropDownList.groupByColumn(PricedItemsGridColumns.System);
-        await groupingDropDownList.ungroupByColumn(PricedItemsGridColumns.Drawing);
+        await groupingDropDownList.groupByColumn(PricedItemsGridColumns.Drawing, 0);
+        await groupingDropDownList.groupByColumn(PricedItemsGridColumns.System, 1);
+        await groupingDropDownList.ungroupByColumn(PricedItemsGridColumns.Drawing, 0);
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     it('Test 1 - ensure that total price summary is correct for group when ungrouped by drawing column - group 1', async () => {
@@ -177,7 +178,7 @@ describe('Grouped Priced Items - Total price summary and project total Tests whe
     })
 
     it('Test 4 - ensure that project total is correct when items are ungrouped', async () => {
-        await groupingDropDownList.ungroupByColumn(PricedItemsGridColumns.System);
+        await groupingDropDownList.ungroupByColumn(PricedItemsGridColumns.System, 0);
 
         const displayedProjectTotal = await pricedItemsPage.getProjectTotal();
 

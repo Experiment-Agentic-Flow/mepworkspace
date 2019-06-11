@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 import { custom } from 'devextreme/ui/dialog';
 import { AuthFacade, CustomerFacade } from '@hcworkspace/persist';
 
@@ -8,7 +8,7 @@ import { AuthFacade, CustomerFacade } from '@hcworkspace/persist';
   styleUrls: ['./settings-menu.component.scss']
 })
 export class SettingsMenuComponent {
-  popupVisible: boolean;
+  popupVisible  = false;
   selectedCustomer$ = this.customerService.selectedCustomer$
   isAuthenticated$ = this.authFacade.isAuthenticated$;
   userName$ = this.authFacade.userName$;
@@ -16,9 +16,7 @@ export class SettingsMenuComponent {
 
   constructor(private authFacade: AuthFacade,
     private customerService: CustomerFacade
-    ) {
-    this.popupVisible = false;
-  }
+  ) {  }
 
   logout() {
     const confirmLogOut = custom({
@@ -35,7 +33,7 @@ export class SettingsMenuComponent {
         onClick: (e) => {
           return true;
         }
-      } ],
+      }],
       showTitle: true
     }).show();
 
@@ -55,16 +53,16 @@ export class SettingsMenuComponent {
   }
 
   @HostListener("click")
-    clickInside(){
-      this.clickedInside = true;
-    }
+  clickInside() {
+    this.clickedInside = true;
+  }
 
   @HostListener("document:click", ["$event"])
-    clickout(event){
-      if(!this.clickedInside){
-        this.closePopover();
-      }
-      this.clickedInside = false;
+  clickout(event) {
+    if (!this.clickedInside) {
+      this.closePopover();
     }
+    this.clickedInside = false;
+  }
 }
 

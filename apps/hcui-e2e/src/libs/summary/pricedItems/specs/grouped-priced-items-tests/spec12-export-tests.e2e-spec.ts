@@ -137,7 +137,7 @@ describe('Grouped Priced Items - Export Tests', () => {
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
         await pricedItemsPage.sortByColumn(PricedItemsGridColumns.ItemDescription);
-        await groupingDropDownList.groupByColumn(PricedItemsGridColumns.System);
+        await groupingDropDownList.groupByColumn(PricedItemsGridColumns.System, 0);
         await pricedItemsPage.expandAllGroups(PricedItemsGridColumns.System);
 
         const fileName = await exportSelectedRows(...exportRows);
@@ -147,7 +147,7 @@ describe('Grouped Priced Items - Export Tests', () => {
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     it('Test 1 - ensure that correct number of rows are displayed in exported file', () => {
