@@ -29,6 +29,30 @@
   margin-right: 0px;
 }
 
+::ng-deep #bdGridView .dx-datagrid-rowsview {
+  height: 200px;
+
+  &.dx-empty{
+    height: 200px;
+    border: 1px solid #D0D0D7;
+    margin-bottom: 52px;
+  }
+
+  & span.dx-datagrid-nodata {
+    color: #363545;
+    font-size:14px;
+  }
+}
+
+::ng-deep #bdGridView .dx-datagrid-pager.dx-pager {
+  border: none;
+}
+
+::ng-deep #bdGridView .dx-datagrid-rowsview.dx-empty ~ .dx-datagrid-pager.dx-pager {
+  height: 0px;
+  padding: 0px;
+}
+
 ::ng-deep #bdGridView .dx-datagrid-pager .dx-page.dx-selection {
   border: none;
   background-color: white;
