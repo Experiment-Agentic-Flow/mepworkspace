@@ -76,13 +76,12 @@ describe(FilterComboBoxComponent.name, () => {
       expect(component.foundItems.length).toBe(2);
 
       let helper = new TestHelper(fixture.debugElement);
-      let elem = helper.getById("clearsearch");
-      expect(elem.hidden).toBeFalsy();
+      helper.mustHaveIds["clearsearch"];
 
       component.clearSearch();
       fixture.detectChanges();
       expect(component.foundItems.length).toBe(component.filterSource.source.length);
-      expect(elem.hidden).toBeTruthy();
+      helper.cantHaveIds["clearsearch"];
 
       component.input = "X";
       fixture.detectChanges();
