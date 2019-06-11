@@ -10,12 +10,8 @@
     <dxi-item dataField="laborHours" [label]="{text: 'Labor (hrs)'}">
     </dxi-item>
   </dx-form>
-  <div style="text-align: center; padding: 8px">
-    <span style="padding-right: 10px">
-      <dx-button text="Cancel" (onClick)="onCancel()" id="buttonCancelSizeItem"></dx-button>
-    </span>
-    <dx-button [useSubmitBehavior]="true" text="Save new size" type="default" id="buttonSizeSave"
-      validationGroup="sizeData">
-    </dx-button>
+  <div class="create-size-buttons">
+    <dx-button text="Cancel" (onClick)="onCancel()" id="buttonCancelSizeItem"></dx-button>
+    <dx-button [useSubmitBehavior]="true" text="Save new size" type="default" id="buttonSizeSave" validationGroup="sizeData"></dx-button>
   </div>
 </form>
