@@ -137,7 +137,8 @@ exports.config = {
     //'./specs/verify-user-name.e2e-spec.ts'
     //'./specs/add-system.e2e-spec.ts'
     //'./specs/add-system-color-picker.e2e-spec.ts'
-    './specs/add-system-rename.e2e-spec.ts'
+    //'./specs/add-system-rename.e2e-spec.ts'
+    './specs/add-system-delete-picklist.e2e-spec.ts'
 
     
     
@@ -166,7 +167,8 @@ exports.config = {
       //'./specs/verify-user-name.e2e-spec.ts',
       //'./specs/add-system.e2e-spec.ts',
       //'./specs/add-system-color-picker.e2e-spec.ts',
-      './specs/add-system-rename.e2e-spec.ts'
+      //'./specs/add-system-rename.e2e-spec.ts',
+      './specs/add-system-delete-picklist.e2e-spec.ts'
     ],
   },
 

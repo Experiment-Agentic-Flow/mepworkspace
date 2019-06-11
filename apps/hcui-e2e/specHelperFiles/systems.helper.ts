@@ -91,5 +91,48 @@ export class SystemsHelper {
         return this.verifyAddSystem();
 
     };
+
+    public addSystemDeletePicklist(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+        let uploadDrawingsPage = new UploadDrawingsPage();
+
+        uploadDrawingsPage.clickNextSelectSystemsButton();
+
+        systemsPicklistPage.clickAddSystemsButton();
+
+        systemsPicklistPage.selectHeatingHotWaterReturnDropdownItem();
+
+        let rowNumberToDelete = 0;
+        let numberOfPicklistItemsToRemove = 4;
+
+        // loop through and delete first 4 non-PEX picklists
+        for (let i = 0; i < numberOfPicklistItemsToRemove; i++) {
+            
+            systemsPicklistPage.clickTrashCanIcon(rowNumberToDelete);
+
+        };
+
+        let lastRowNumberToDelete = 2;
+
+        // delete last non-PEX picklist
+        systemsPicklistPage.clickTrashCanIcon(lastRowNumberToDelete);
+
+        systemsPicklistPage.clickSaveSystemButton();
+        
+    };
+
+    public verifyAddSystemDeletePicklist(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+
+        let arrayOfPickLists = [];
+
+        arrayOfPickLists[0] = systemsPicklistPage.returnPEXCrimpExpansionPlasticFittingsPicklistDropdown();
+        arrayOfPickLists[1] = systemsPicklistPage.returnPEXCrimpExpansionBrassFittingsPicklistDropdown();
+
+        return arrayOfPickLists;
+
+    };
  
 }; // end SystemsHelper
