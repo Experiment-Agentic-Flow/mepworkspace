@@ -307,11 +307,14 @@
 
       </div>
 
-      <dx-popup [width]="1200" [height]="900" [showTitle]="true" title="Let's see if the item already exists"
-        [resizeEnabled]="true" [shading]="false" [dragEnabled]="true" [(visible)]="searchVisible">
+      <dx-popup [width]="800" [height]="560" [showTitle]="true" titleTemplate="searchTitle"
+        [resizeEnabled]="true" [shading]="true" [dragEnabled]="true" [(visible)]="searchVisible">
         <div *dxTemplate="let data of 'content'">
           <mep-search-item (cancelNewItem)="searchCancelItem($event)" (createJobItem)="searchCreateNewItem($event)"
             (addNewBDItem)="onAddBDItem($event)"></mep-search-item>
+        </div>
+        <div *dxTemplate="let data of 'searchTitle'">
+          <div class='popup-center-title'>Let's see if this item exists</div>
         </div>
       </dx-popup>
 
