@@ -23,6 +23,7 @@ import { TextInputLogic } from "../../common/textinput/TextInputLogic"
 import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costtype-row/costtype-templates';
 import { FieldUtils } from '../../utils/fieldutils/fieldutils'
 import { CostType } from '../../components/costtype-row/costtype-row.component';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -45,6 +46,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   readonly costCenterChipConfig = new Type2ChipConfig();
 
   readonly costCenterInput = new TextInputLogic();
+  showFilter = false;
 
   constructor(
     private route: ActivatedRoute, 
@@ -80,6 +82,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.sub.unsubscribe();
   }
 
+  toggleFilter() {
+    this.showFilter = !this.showFilter;
+  }
+
   mapLibraryDtoToVM(dto: LibraryDataDto) {
     let vm = this.library;
 
@@ -91,6 +97,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
     if ( ! dto.costCenters)
         dto.costCenters = [];
+        
+    /* Remove test cost centers
     // temp code
     let mockcc = dto.costCenters.length == 0;
     if (mockcc) {
@@ -106,7 +114,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         cc.libraryId = dto.id;
         dto.costCenters.push(cc);
     }
-
+    */
     this.library.costCenters = [];
     if (dto.enablePricing && dto.costCenters && dto.costCenters.length > 0){
       dto.costCenters.forEach(cc => {
@@ -140,6 +148,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   mapItemDtoToVM(libraryVM: LibraryDataVM, dto: ItemDto, vm: ItemVM) {
+    //vm.dto = dto;
     vm.code = dto.code;
     vm.description = dto.description;
     vm.formulaId = dto.formulaId;
@@ -246,6 +255,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     //this.mapItemVMToDto(dto, item);
 
     if (!this.library.isSampleLib){
+      // This adds item to DB, and cancel has to delete it from DB
+      // TODO: Revisit
       this.costLibraryItemService.add(item).subscribe(data => {
         item.id = data.id;
         this.onItemAdded(item);
@@ -267,10 +278,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     	// support notion of a isSampleLib
         if (this.library.isSampleLib)
             item.id = `Test Item Id ${Math.random()}`;
-        
+        else
+            item.id = Guid.create().toString();       
+
         item.description = `Test Item ${Math.random()}`;  // TODO: I18N
         item.takeoffUnit = "each";
-        item.code = "";
+        item.code = undefined;
         if (this.library.isSampleLib)
             item.code = (Math.random() * 10000).toString();
 
@@ -278,6 +291,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         item.costs = {};
         item.wbses = {};
 
+        this.library.items.push(item);
         this.itemsContainerComponent.addItemRow(item);
     }
 
@@ -375,7 +389,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         newSelection.push(vm);
     });
 
-    console.log(`TODO: Use ${newSelection.length} cost centers in item rows`)
+    this.itemsContainerComponent.filterCostCenters(newSelection);
   }
   
   maxCostCenterNameLength = CostCenterDto.constraints.name.maxLength;
@@ -562,12 +576,14 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
     //system wbses (wbs items)
     var div = new WbsVM();
+    div.id = "1";
     div.wbsType = library.systemWbsTypes[1];
     div.code = "03";
     div.name = "Concrete";
     library.systemWbses.push(div);
 
     var maj = new WbsVM();
+    maj.id = "2";
     maj.wbsType = library.systemWbsTypes[2];
     maj.code = "0301";
     maj.name = "Concrete Cast In Place";
@@ -575,6 +591,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     library.systemWbses.push(maj);
 
     var min1 = new WbsVM();
+    min1.id = "3";
     min1.wbsType = library.systemWbsTypes[3];
     min1.code = "030101";
     min1.name = "Concrete Material";
@@ -582,37 +599,101 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     library.systemWbses.push(min1);
 
     var min2 = new WbsVM();
+    min2.id = "4";
     min2.wbsType = library.systemWbsTypes[3];
     min2.code = "030102";
     min2.name = "Concrete Finishing";
     min2.parent = maj;
     library.systemWbses.push(min2);
 
+    //////////////////////////
+    // second division
+    var div2 = new WbsVM();
+    div2.id = "5";
+    div2.wbsType = library.systemWbsTypes[1];
+    div2.code = "02";
+    div2.name = "Site Work";
+    library.systemWbses.push(div2);
+
+    var maj21 = new WbsVM();
+    maj21.id = "6";
+    maj21.wbsType = library.systemWbsTypes[2];
+    maj21.code = "0201";
+    maj21.name = "Grading";
+    maj21.parent = div2;
+    library.systemWbses.push(maj21);
+
+    var maj22 = new WbsVM();
+    maj22.id = "7";
+    maj22.wbsType = library.systemWbsTypes[2];
+    maj22.code = "0202";
+    maj22.name = "Excavating";
+    maj22.parent = div2;
+    library.systemWbses.push(maj22);
+
+    var min211 = new WbsVM();
+    min211.id = "8";
+    min211.wbsType = library.systemWbsTypes[3];
+    min211.code = "020101";
+    min211.name = "Site Clearing";
+    min211.parent = maj21;
+    library.systemWbses.push(min211);
+
+    var min212 = new WbsVM();
+    min211.id = "9";
+    min212.wbsType = library.systemWbsTypes[3];
+    min212.code = "020102";
+    min212.name = "Grading for Slab";
+    min212.parent = maj21;
+    library.systemWbses.push(min212);
+
+    var min221 = new WbsVM();
+    min221.id = "10";
+    min221.wbsType = library.systemWbsTypes[3];
+    min221.code = "020201";
+    min221.name = "Footing Excavation";
+    min221.parent = maj22;
+    library.systemWbses.push(min221);
+
+    var min222 = new WbsVM();
+    min222.id = "11";
+    min222.wbsType = library.systemWbsTypes[3];
+    min222.code = "020202";
+    min222.name = "Column Excavation";
+    min222.parent = maj22;
+    library.systemWbses.push(min222);
+    //////////////////////////
+
     var jc = new WbsVM();
+    jc.id = "12";
     jc.wbsType = library.systemWbsTypes[5];
     jc.code = "03.100";
     jc.name = "Concrete Flatwork";
     library.systemWbses.push(jc);
 
     var acct1 = new WbsVM();
+    acct1.id = "13";
     acct1.wbsType = library.systemWbsTypes[6];
     acct1.code = "111222";
     acct1.name = "Self Perform Concrete Work";
     library.systemWbses.push(acct1);
 
     var acct2 = new WbsVM();
+    acct2.id = "14";
     acct2.wbsType = library.systemWbsTypes[6];
     acct2.code = "111333";
     acct2.name = "Self Perform Coordinated Concrete Work";
     library.systemWbses.push(acct2);
 
     var wbs8 = new WbsVM();
+    wbs8.id = "15";
     wbs8.wbsType = library.systemWbsTypes[7];
     wbs8.code = "10";
     wbs8.name = "Subcontracted work";
     library.systemWbses.push(wbs8);
 
     var wbs9 = new WbsVM();
+    wbs9.id = "16";
     wbs9.wbsType = library.systemWbsTypes[8];
     wbs9.code = "AA";
     wbs9.name = "Insured";
@@ -673,7 +754,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     item.wbses[wbs8WbsType.code] = wbs8;
     item.wbses[wbs9WbsType.code] = wbs9;
 
-    let count = 5;
+    let count = 10;
     let breakpointHere = 1;
 
     for (let ix = 0; ix < count; ix++) {

@@ -8,6 +8,7 @@ import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { formatNumber } from "@angular/common";
 import { SummaryPage } from "../../../pages/summary.page";
 import { SecondaryNavigationPage } from "../../../../common/pages/secondary-navigation.page";
+import { browser } from "protractor";
 
 describe('Priced Items - Edited values saving Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
@@ -25,7 +26,7 @@ describe('Priced Items - Edited values saving Tests', () => {
             fittingEntryId: "5",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
-            manufacturerName: '',
+            manufacturerName: 'Cambridge-Lee',
             itemType: 'Pipe',
             itemName: 'Type L Hard Copper Tube PE',
             sizeId: '1',
@@ -40,7 +41,7 @@ describe('Priced Items - Edited values saving Tests', () => {
             fittingEntryId: "5",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
-            manufacturerName: '',
+            manufacturerName: 'Cambridge-Lee',
             itemType: 'Pipe',
             itemName: 'Type L Hard Copper Tube PE',
             sizeId: '1',
@@ -55,7 +56,7 @@ describe('Priced Items - Edited values saving Tests', () => {
             fittingEntryId: "1",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
@@ -70,7 +71,7 @@ describe('Priced Items - Edited values saving Tests', () => {
             fittingEntryId: "2",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
-            manufacturerName: '',
+            manufacturerName: 'Victaulic',
             itemType: 'Tee',
             itemName: 'VIC 20 Tee',
             sizeId: '2',
@@ -85,7 +86,7 @@ describe('Priced Items - Edited values saving Tests', () => {
             fittingEntryId: "2",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
-            manufacturerName: '',
+            manufacturerName: 'Victaulic',
             itemType: 'Tee',
             itemName: 'VIC 20 Tee',
             sizeId: '4',
@@ -99,7 +100,7 @@ describe('Priced Items - Edited values saving Tests', () => {
             id: '5',
             fittingEntryId: "20",
             systemName: 'Chilled Water (Return)',
-            manufacturerName: '',
+            manufacturerName: 'Nibco',
             materialName: 'Wrot Copper',
             itemType: 'Adapter',
             itemName: '604 Adapter CxM',
@@ -122,6 +123,7 @@ describe('Priced Items - Edited values saving Tests', () => {
             dataArray);
 
         await loginIfUserIsNotAlreadyLoggedIn();
+        await browser.refresh();
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();

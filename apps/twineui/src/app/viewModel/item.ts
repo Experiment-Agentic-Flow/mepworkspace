@@ -14,4 +14,11 @@ export class ItemVM {
     formulaId: string;
     costs: { [costTypeCode: string] : CostVM; };
     wbses: { [wbsTypeCode: string] : WbsVM; };
+    
+    // New/duplicated ones have id but no code
+    get isNewRow() {
+        return this.code == undefined;
+    }
+
+    pendingDelete = false;
 }

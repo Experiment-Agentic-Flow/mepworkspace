@@ -7,8 +7,9 @@ import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { formatNumber } from "@angular/common";
 import { calculateProjectTotal } from "../../utils/calculations-helper.util";
+import { browser } from "protractor";
 
-describe('Priced Items - Apply discount multiplier calculation Tests', () => {
+describe('Ungrouped Priced Items - Apply discount multiplier calculation Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const estimatesPage = new EstimatesPage();
     const takeoffPage = new TakeoffPage();
@@ -23,7 +24,7 @@ describe('Priced Items - Apply discount multiplier calculation Tests', () => {
             fittingEntryId: "1",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
@@ -38,7 +39,7 @@ describe('Priced Items - Apply discount multiplier calculation Tests', () => {
             fittingEntryId: "1",
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
@@ -53,7 +54,7 @@ describe('Priced Items - Apply discount multiplier calculation Tests', () => {
             fittingEntryId: "1",
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '4',
@@ -68,7 +69,7 @@ describe('Priced Items - Apply discount multiplier calculation Tests', () => {
             fittingEntryId: "3",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
-            manufacturerName: '',
+            manufacturerName: 'Victaulic',
             itemType: 'Elbow',
             itemName: 'VIC 10 90 Elbow',
             sizeId: '2',
@@ -83,7 +84,7 @@ describe('Priced Items - Apply discount multiplier calculation Tests', () => {
             fittingEntryId: "2",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
-            manufacturerName: '',
+            manufacturerName: 'Victaulic',
             itemType: 'Tee',
             itemName: 'VIC 20 Tee',
             sizeId: '2',
@@ -98,7 +99,7 @@ describe('Priced Items - Apply discount multiplier calculation Tests', () => {
             fittingEntryId: "2",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
-            manufacturerName: '',
+            manufacturerName: 'Victaulic',
             itemType: 'Tee',
             itemName: 'VIC 20 Tee',
             sizeId: '2',
@@ -119,6 +120,7 @@ describe('Priced Items - Apply discount multiplier calculation Tests', () => {
             dataArray);
 
         await loginIfUserIsNotAlreadyLoggedIn();
+        await browser.refresh();
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
@@ -193,7 +195,7 @@ describe('Priced Items - Apply discount multiplier calculation Tests', () => {
             dataArray[4].itemName,
             dataArray[4].sizeId,
             dataArray[4].manufacturerName,
-            rolledUpQuantityForRow4.toString() + ' ',
+            formatNumber(rolledUpQuantityForRow4, '' + localisation, '1.2-2')+' ',
             formatNumber(dataArray[4].unitPrice, '' + localisation, '1.2-2'),
             '',
             formatNumber(dataArray[4].netPrice, '' + localisation, '1.2-2'),
