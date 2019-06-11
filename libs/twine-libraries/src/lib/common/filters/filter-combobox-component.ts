@@ -87,12 +87,12 @@ export class FilterComboBoxComponent implements AfterViewInit{
         this.hideFilter = false;
     }
 
-    // TODO: Exact requirements to select all items in displaySource vs. foundItems
+    // Select all in foundItems
     selectAll(){
-        // TODO: Enable/disable btn; no dupl.
-        this.dispalySource.forEach(filter => {
+        this.foundItems.forEach(filter => {
             filter.checked = true;
-            this.selectedOptionsToFilter.push({ filterItem: filter, columnName: this.filterSource.displayName });
+            if (!this.selectedOptionsToFilter.any(so => so.filterItem.value == filter.value))
+                this.selectedOptionsToFilter.push({ filterItem: filter, columnName: this.filterSource.displayName });
         });
         this.ccbClicked = true;
     }
@@ -152,14 +152,16 @@ export class FilterComboBoxComponent implements AfterViewInit{
         setTimeout(() => (document.getElementById("value-input") as HTMLInputElement).focus(), 250);
     }
 
+    // Clear checked IN dispalySource
     clearSearch() {
         this._input = "";
         this.dispalySource.forEach(i => i.found = true);
     }
 
     private findItems(){
+        const li = this._input.toLocaleLowerCase();
         this.dispalySource.forEach(i => {
-            i.found = i.text.indexOf(this._input) > -1;
+            i.found = i.text.toLocaleLowerCase().indexOf(li) > -1;
         });
     }
 }
