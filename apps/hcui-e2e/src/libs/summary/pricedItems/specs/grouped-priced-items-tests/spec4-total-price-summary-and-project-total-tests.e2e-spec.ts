@@ -10,7 +10,7 @@ import { formatNumber } from "@angular/common";
 import { browser } from "protractor";
 
 describe('Grouped Priced Items - Total price summary Tests', () => {
-    const estimateName = generateUniqueName('PricedItemsTotalPriceSummaryTests');
+    const estimateName = generateUniqueName('GroupedPricedItemsTotalPriceSummaryTests');
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
@@ -96,7 +96,7 @@ describe('Grouped Priced Items - Total price summary Tests', () => {
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
-        await groupingDropDownList.groupByColumn(PricedItemsGridColumns.System);
+        await groupingDropDownList.groupByColumn(PricedItemsGridColumns.System, 0);
 
     })
 
