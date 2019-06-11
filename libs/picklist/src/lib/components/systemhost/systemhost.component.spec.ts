@@ -106,7 +106,7 @@ describe('SystemhostComponent', () => {
       modifiedDate: null,
       jobItem: false
     }
-    const confirmSpy = spyOn(dialog, 'confirm').and.returnValue(Promise.resolve(true));
+    const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
     const expected = 0;
     component.removeSystemNew();
     fixture.detectChanges();
