@@ -1,6 +1,6 @@
 <div class="container-fluid d-flex flex-column h-100 p-0">
     <!--Title-->
-    <div id="libraries-title" class="row m-0" (click)="settingsPanel.show()">
+    <div id="libraries-title" class="row m-0">
         <combo-title title="Cost Libraries & System-Level Tables"
                      i18n-title="Cost Libraries & System-Level Tables@@Libraries_CostLibrariesAndSystemLevelTables"
                      isVisibleSearchIcon="true"
@@ -15,7 +15,7 @@
                         <!-- Title -->
                         <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb>
                         <!-- Icon buttons -->
-                        <icon-button icon="navigation:settings" class="library-icon" (onButton)="settingsPanel.show()"></icon-button>
+                        <icon-button icon="navigation:settings" class="library-icon"></icon-button>
                         <icon-button icon="common:gridon" class="library-icon"></icon-button>
                         <icon-button icon="common:filtericon" class="library-icon"></icon-button>
                         <!-- Action buttons -->
@@ -50,7 +50,7 @@
                 <cost-library-settings [libraryLogic]="logic"></cost-library-settings>
             </side-panel> -->
         </div>
-    </div>    
+    </div>
 </div>
 <!-- For TypeScript strings -->
 <ng-container>
