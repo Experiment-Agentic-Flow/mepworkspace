@@ -2,7 +2,7 @@ import { Directive, ElementRef, HostListener } from "@angular/core";
 import { ClickOnKeysDirective } from "./click-on-keys.directive";
 
 /**
- * A directive that enables a key down event, with the Enter key, to fire the click event.
+ * Executes a click event on the target when the Enter key is pressed.
  */
 @Directive({
     selector: "[click-on-enter]"

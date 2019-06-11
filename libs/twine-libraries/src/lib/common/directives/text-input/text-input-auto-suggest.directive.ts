@@ -22,7 +22,7 @@ export class TextInputAutoSuggestDirective extends TextInputBase implements OnCh
     }
   
     ngOnChanges(changes: SimpleChanges) {
-        var find = changes["findMatches"];
+        var find = changes.findSuggestions;
         if(find && find.firstChange)
             this.onInput();
     }
@@ -32,9 +32,35 @@ export class TextInputAutoSuggestDirective extends TextInputBase implements OnCh
    */
   @Input("text-input-auto-suggest") findSuggestions: (value: string) => any[];
 
+  private _formatter: (value: any) => string;
+    @Input("text-input-selected-item-formatter")
+    set formatter(value: (value: any) => string) {
+        this._formatter = value;
+    }
+    get formatter(): (value: any) => string {
+        if(this._formatter)
+            return this._formatter;
+
+        return this.defaultFormatter;
+    }
+
+  /**
+   * The array of current suggestions based on the input.
+   */
   suggestions: any[];
 
   @HostListener("input") onInput() {
     this.suggestions = this.findSuggestions(this._hostElement.value);
   }
+  
+  /**
+   * A default formatter that simply returns the string representation of the value.
+   * @param value The value to format.
+   */
+  private defaultFormatter(value: any): string {
+    if(value)
+        return value.toString();
+
+    return "";
+}
 }

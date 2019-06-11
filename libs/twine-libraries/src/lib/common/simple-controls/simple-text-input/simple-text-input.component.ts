@@ -1,5 +1,5 @@
 import { Component, Input, ViewChild, AfterViewInit } from "@angular/core";
-import { TextInputValidatorDirective } from "../../directives/text-input-validator.directive";
+import { TextInputOnChangeValidatorDirective } from "../../directives/text-input/text-input-on-change-validator.directive";
 
 @Component({
   selector: "simple-text-input",
@@ -8,7 +8,7 @@ import { TextInputValidatorDirective } from "../../directives/text-input-validat
 })
 export class SimpleTextInputComponent implements AfterViewInit {
 
-    @ViewChild("sourceInputValidator") input: TextInputValidatorDirective;
+    @ViewChild("sourceInputValidator") input: TextInputOnChangeValidatorDirective;
 
     private _validator: (value: string) => string | undefined;
     @Input()

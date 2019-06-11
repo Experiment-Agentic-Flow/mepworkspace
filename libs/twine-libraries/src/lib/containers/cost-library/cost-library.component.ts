@@ -150,6 +150,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     vm.libraryId = dto.libraryId;
   }
 
+  // TODO: This seems like it should be a static method or a constructor on the ItemVM class.  Same for others.
   mapItemDtoToVM(libraryVM: LibraryDataVM, dto: ItemDto, vm: ItemVM) {
     //vm.dto = dto;
     vm.code = dto.code;
@@ -325,6 +326,28 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     });
   }
   */
+
+  // Wbs Types Stuff
+
+  /**
+   * Gets suggestions of possible Wbs types based on the provided string.
+   * @param value The string value to find suggestions for.
+   * @returns An array of suggested Wbs types that may match the provided string value.
+   * @
+   */
+  getAddWbsTypeSuggestions(value: string): WbsTypeVM[] {
+    value = value.toLowerCase();
+    return this.library.systemWbsTypes
+      // Filter to those wbs types that have not already been added.
+      .filter(swt => this.library.wbsTypes.any(wt => wt.id === swt.id))
+      // Filter to those wbs types that contain the string value (case insensitive).
+      .filter(swt => swt.name.toLowerCase().includes(value));
+      // TODO: Should we sort so that those wbs types that start with the string come first?
+  }
+
+  wbsTypeToStringFormatter(wbsType: WbsTypeVM): string {
+    return wbsType && wbsType.name || "";
+  }
 
   // Cost center stuff
   costCenterIdAdded: string;
@@ -560,6 +583,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     library.systemWbsTypes.push(wbs9WbsType);
 
     const wbsJccWbsType = new WbsTypeVM();
+    wbsJccWbsType.id = "10";
     wbsJccWbsType.code = "JobCostCat";
     wbsJccWbsType.name = "Job Cost Category";
     wbsJccWbsType.order = 10;
