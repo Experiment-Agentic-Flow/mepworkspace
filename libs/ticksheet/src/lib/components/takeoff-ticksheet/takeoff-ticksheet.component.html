@@ -307,7 +307,7 @@
 
       </div>
 
-      <dx-popup [width]="894" [height]="560" [showTitle]="true" titleTemplate="searchTitle"
+      <dx-popup [width]="894" [height]="550" [showTitle]="true" titleTemplate="searchTitle"
         [resizeEnabled]="true" [shading]="true" [dragEnabled]="true" [(visible)]="searchVisible">
         <div *dxTemplate="let data of 'content'">
           <mep-search-item (cancelNewItem)="searchCancelItem($event)" (createJobItem)="searchCreateNewItem($event)"
@@ -319,7 +319,7 @@
       </dx-popup>
 
       <dx-popup [width]="400" [height]="500" [showTitle]="true" titleTemplate="titleTemp" [dragEnabled]="true"
-        [(visible)]="createJobItemVisible" [resizeEnabled]="true" [shading]="false" [showCloseButton]="false">
+        [(visible)]="createJobItemVisible" [resizeEnabled]="true" [shading]="true" [showCloseButton]="false">
         <div *dxTemplate="let data of 'content'">
           <mep-job-item [jobItem]="createJobItem" (createItem)="onCreateJobItem($event)"
             (cancelItem)="onCancelJobItem($event)"></mep-job-item>
