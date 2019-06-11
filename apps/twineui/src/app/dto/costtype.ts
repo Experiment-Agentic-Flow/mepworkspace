@@ -24,4 +24,13 @@ export class CostTypeDto {
     displayNameTotalAdjusted: string;
     displayNameGrossUnitcost: string;
     displayNameGrossTotal: string;
+
+    isLocked?: boolean;
+    lastModified: Date;
+    pendingDelete?: boolean = false;
+    pendingDuplicate?: boolean = false;
+
+  get isNewCostCategory(): boolean {
+    return this.id == undefined;
+  }
 }
