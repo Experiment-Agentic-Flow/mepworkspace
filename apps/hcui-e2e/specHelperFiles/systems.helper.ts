@@ -70,5 +70,26 @@ export class SystemsHelper {
 
         return result;
     };
+
+    public addSystemRename(name): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+        
+        systemsPicklistPage.clickPotableWaterCold();
+        
+        systemsPicklistPage.changeTextOnSystemNameEditField(name);
+
+        // this causes the screen to scroll to the bottom of the page
+        browser.executeScript('window.scrollTo(0,10000)');
+
+        systemsPicklistPage.clickSaveButton();
+
+    };
+
+    public verifyAddSystemRename(): any {
+
+        return this.verifyAddSystem();
+
+    };
  
 }; // end SystemsHelper

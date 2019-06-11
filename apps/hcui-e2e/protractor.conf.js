@@ -136,7 +136,8 @@ exports.config = {
     //'./specs/verify-company-name.e2e-spec.ts'
     //'./specs/verify-user-name.e2e-spec.ts'
     //'./specs/add-system.e2e-spec.ts'
-    './specs/add-system-color-picker.e2e-spec.ts'
+    //'./specs/add-system-color-picker.e2e-spec.ts'
+    './specs/add-system-rename.e2e-spec.ts'
 
     
     
@@ -164,7 +165,8 @@ exports.config = {
       //'./specs/verify-company-name.e2e-spec.ts',
       //'./specs/verify-user-name.e2e-spec.ts',
       //'./specs/add-system.e2e-spec.ts',
-      './specs/add-system-color-picker.e2e-spec.ts'
+      //'./specs/add-system-color-picker.e2e-spec.ts',
+      './specs/add-system-rename.e2e-spec.ts'
     ],
   },
 

@@ -17,6 +17,7 @@ export class SystemsPicklistPage {
     colorSelectorNavyBlue = element(by.css('[style="background-color: rgb(0, 11, 105); height: 32px; width: 32px;"]'));
     saveButton = element(by.css('[aria-label="Save"]'));
     colorSelectorPotableWaterColdNavyBlue = element(by.css('[style="background-color: rgb(0, 11, 105);"]'));
+    systemNameEditField = element(by.css('[class="system-select-holder"]')).element(by.css('[class="dx-texteditor-input"]'));
 
     
     
@@ -110,6 +111,16 @@ export class SystemsPicklistPage {
         browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.colorSelectorPotableWaterColdNavyBlue);
 
         return this.colorSelectorPotableWaterColdNavyBlue.getCssValue('background-color');
+    };
+
+    public changeTextOnSystemNameEditField(name): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.systemNameEditField);
+
+        this.systemNameEditField.clear();
+        this.systemNameEditField.sendKeys(name);
+
     };
  
 }; // end SystemsPicklistPage
