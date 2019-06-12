@@ -17,16 +17,16 @@ describe('Ungrouped Priced Items - Grid Tests', () => {
     const estimatesPage = new EstimatesPage();
 
     beforeAll(async () => {
-        await seeder.login(process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
-        await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
+        await seeder.login(process.env.E2E_SEED_USER_NAME, process.env.E2E_SEED_USER_PWD);
+        await seeder.chooseCustomer(process.env.E2E_SEED_USER_CUSTOMER_ID);
         await seeder.seedData(
             estimateName,
             '0000001',
             fileName,
             takeoffData);
 
-        await loginIfUserIsNotAlreadyLoggedIn();
         await browser.refresh();
+        await loginIfUserIsNotAlreadyLoggedIn();
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
