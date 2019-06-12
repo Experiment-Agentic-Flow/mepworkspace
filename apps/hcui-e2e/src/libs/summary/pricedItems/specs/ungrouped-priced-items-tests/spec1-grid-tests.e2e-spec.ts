@@ -6,7 +6,7 @@ import { SeedDataUtils } from "../../utils/seed-data.util";
 import { takeoffData } from "../../../../../../test-data/takeoff-data";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
-import { browser } from "protractor";
+import { browser, ExpectedConditions } from "protractor";
 
 describe('Ungrouped Priced Items - Grid Tests', () => {
     const estimateName = generateUniqueName('PricedItemsGridTests');
@@ -17,16 +17,16 @@ describe('Ungrouped Priced Items - Grid Tests', () => {
     const estimatesPage = new EstimatesPage();
 
     beforeAll(async () => {
-        await seeder.login(process.env.E2E_SEED_USER_NAME, process.env.E2E_SEED_USER_PWD);
-        await seeder.chooseCustomer(process.env.E2E_SEED_USER_CUSTOMER_ID);
+        await seeder.login(process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
+        await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
         await seeder.seedData(
             estimateName,
             '0000001',
             fileName,
             takeoffData);
-
-        await browser.refresh();
+        
         await loginIfUserIsNotAlreadyLoggedIn();
+        await browser.wait(ExpectedConditions.elementToBeClickable(estimatesPage.getEstimateCardElement(estimateName)), 500000);
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
