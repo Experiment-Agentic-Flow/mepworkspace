@@ -20,7 +20,6 @@
       </div>
       <div id="wbs-box" class="row w-100 ml-0 mr-0" style="margin-top: 50px;">
       </div>
-    </div>
     <div style="margin-left: 75px;">
       <div class="d-flex flex-row text-input-parent w-100 mt-3"
         [ngClass]="enableOrDisableButtons ? 'enable-margin' : 'disable-margin'">
@@ -52,7 +51,10 @@
           <div id="wbs-hierarchy" class="wbs-table-control">{{ nomenclature.controlOfWBS }}</div>
         </div>
       </div>
-      <div style="width: 100%; margin-top: 43px;" class="d-flex flex-row">
+    </div>
+  </div>
+ 
+  <div style="width: 100%; margin-top: 43px;" class="d-flex flex-row">
         <div class="flex-fill"></div>
         <div id="next-button">
           <primary-button *ngIf="!currentStepIsLast" width="180px" height="44px" id="next" text="NEXT"
@@ -62,6 +64,5 @@
           </primary-button>
         </div>
       </div>
-    </div>
   </div>
 </div>
