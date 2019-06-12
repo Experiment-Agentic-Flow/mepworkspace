@@ -65,6 +65,11 @@ const validationComplete = createSelector(
   (state: LicenseState) => state.validationComplete
 );
 
+const trialRequestSucceeded = createSelector(
+  getLicenseState,
+  (state: LicenseState) => state.trialRequestSucceeded
+);
+
 export const licenseQuery = {
   getLoaded,
   getError,
@@ -75,5 +80,6 @@ export const licenseQuery = {
   licenseCheckedOut,
   customerClaimAcquired,
   licenseValid,
-  validationComplete
+  validationComplete,
+  trialRequestSucceeded
 };

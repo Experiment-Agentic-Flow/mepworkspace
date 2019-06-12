@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 
-import { LoginComponent, AuthguardService } from '@hcworkspace/authenticate';
+import { LoginComponent, MepAuthGuard } from '@hcworkspace/authenticate';
 
 import { RedirectGuard } from './services/redirect.guard';
 import { librariesRoutes } from '@hcworkspace/twine-libraries';
@@ -13,7 +13,8 @@ const appRoutes: Routes = [
     { path: '', redirectTo: 'dashboard', pathMatch: 'full'},
     { path: 'login', component: LoginComponent },
     { path: 'login/:code', component: LoginComponent },
-    { path: 'libraries', children: [...librariesRoutes], canActivate: [AuthguardService] }
+    { path: 'dashboard', component: RedirectGuard, canActivate: [AuthguardService] },
+    { path: 'libraries', children: [...librariesRoutes], canActivate: [MepAuthGuard] }
 ];
 
 @NgModule({

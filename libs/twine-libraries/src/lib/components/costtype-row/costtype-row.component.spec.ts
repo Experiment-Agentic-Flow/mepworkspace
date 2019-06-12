@@ -30,6 +30,9 @@ describe('CosttypeRowComponent', () => {
       get allCosttypes$() {
         return of([]);
       },
+      get createdId$() {
+        return of([]);
+      },
       loadAllCostTypes() {},
       createCostType: () => {},
       editCostType: () => {}
@@ -111,18 +114,18 @@ describe('CosttypeRowComponent', () => {
     expect(newCostTypeSpy).toHaveBeenCalled();
   });
 
-  // it('can edit created cost type', () => {
-  //   component.name.value = 'ABCD';
-  //   const costTypesFacadeStub = TestBed.get(CosttypesFacade);
-  //   const newCostTypeSpy = spyOn(costTypesFacadeStub, 'createCostType').and.callThrough();
-  //   component.applyNameChanges();
-  //   expect(newCostTypeSpy).toHaveBeenCalled();
+  it('can edit created cost type', () => {
+    component.name.value = 'ABCD';
+    const costTypesFacadeStub = TestBed.get(CosttypesFacade);
+    const newCostTypeSpy = spyOn(costTypesFacadeStub, 'createCostType').and.callThrough();
+    component.applyNameChanges();
+    expect(newCostTypeSpy).toHaveBeenCalled();
 
-  //   component.name.value = 'Updated ABCD';
-  //   const editCostTypeSpy = spyOn(costTypesFacadeStub, 'editCostType').and.callThrough();
-  //   component.applyNameChanges();
-  //   expect(editCostTypeSpy).toHaveBeenCalled();
-  // });
+    component.name.value = 'Updated ABCD';
+    const editCostTypeSpy = spyOn(costTypesFacadeStub, 'editCostType').and.callThrough();
+    component.applyNameChanges();
+    expect(editCostTypeSpy).toHaveBeenCalled();
+  });
 
   it('should display default cost types in dropdown', () => {
     const helper = new TestHelper(fixture.debugElement);
