@@ -24,7 +24,9 @@
 <div style="text-align: center; padding-top: 8px">
   <h2>Results</h2>
 
-  <dx-data-grid #bdGridView [dataSource]="searchResults" keyExpr="fittingEntryID" [allowColumnReordering]="true"
+
+<div style="text-align: center">
+  <dx-data-grid #bdGridView id="bdGridView" [dataSource]="searchResults" keyExpr="fittingEntryID" [allowColumnReordering]="true"
     [allowColumnResizing]="true" [rowAlternationEnabled]="false" twoWayBindingEnabled="true" [filterSyncEnabled]="true"
     (onRowClick)="rowClicked($event)" [hoverStateEnabled]="true">
     <dxo-selection mode="single"></dxo-selection>
@@ -33,13 +35,13 @@
     <dxo-filter-panel [visible]="false"></dxo-filter-panel>
     <dxo-paging [pageSize]="5" [pageIndex]="0">
       </dxo-paging>
-      <dxo-pager [showNavigationButtons]="true" [showInfo]="true"
+      <dxo-pager [showNavigationButtons]="false" [showInfo]="false"
         infoText="Page #{0} of Total Pages: {1} ({2} items)">
       </dxo-pager>
     <dxi-column dataField="fittingEntryID" [visible]=false></dxi-column>
-    <dxi-column dataField="base64Image"  [allowFiltering]="false"
-    [allowSorting]="false" cellTemplate="cellTemplate" caption="BD Image"></dxi-column>
-    <div *dxTemplate="let data of 'cellTemplate'">
+    <dxi-column dataField="base64Image" [width]="80" [allowFiltering]="false"
+    [allowSorting]="false" cellTemplate="cellTemplate" caption="Image"></dxi-column>
+    <div style="height:38px" *dxTemplate="let data of 'cellTemplate'">
       <img [src]="sanitizer.bypassSecurityTrustUrl(data.value)"/>
     </div>
     <dxi-column dataField="longDescription"></dxi-column>
@@ -50,14 +52,12 @@
     <dxi-column dataField="manufacturerName"></dxi-column>
     <dxi-column dataField="fittingUnitsName"></dxi-column>
   </dx-data-grid>
-  <div style="text-align: left">
-    <dx-button #btnSelectItem id="btnSelectItem" text="Select Item" (onClick)="onSelectItem()" type="default"></dx-button>
-  </div>
+  
 </div>
 
-<div style="text-align: center; padding: 8px">
-  <p style="padding: 8px; font-weight: bold">I don't see what I need above</p>
-  <dx-button #btnCreateItem text="Create Item {{searchItem.searchTerm}}" (onClick)="onCreateJobItem()"></dx-button>
+
+<div class="create-new-holder">
+  <dx-button #btnCreateItem id="btnCreateItem" text='Create New Item' (onClick)="onCreateJobItem()"></dx-button>
 </div>
 
 <div style="text-align: center">

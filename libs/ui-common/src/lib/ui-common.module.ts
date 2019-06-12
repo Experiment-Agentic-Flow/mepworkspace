@@ -4,11 +4,11 @@ import { TrimbleButtonComponent } from './components/trimble-button/trimble-butt
 import { TrimbleInputfieldComponent } from './components/trimble-inputField/trimble-inputField.component';
 import { UiCommonComponent } from './containers/ui-common/ui-common.component';
 import { Route } from '@angular/router';
-import { AuthguardService } from '@hcworkspace/authenticate';
+import { MepAuthGuard } from '@hcworkspace/authenticate';
 
 
 export const uiCommonRoutes: Route[] = [
-  {path: '', component: UiCommonComponent, canActivate: [AuthguardService]}
+  {path: '', component: UiCommonComponent, canActivate: [MepAuthGuard]}
 ];
 
 @NgModule({
