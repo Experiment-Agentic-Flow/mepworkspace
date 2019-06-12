@@ -16,8 +16,8 @@ exports.config = {
         // baseUrl: 'https://staging.stimating.com/twine/'
     },
     multiCapabilities: [
-        // { 'browserName': 'chrome' },
-        { 'browserName': 'firefox' }
+        { 'browserName': 'chrome' },
+        // { 'browserName': 'firefox' }
     ],
     framework: 'jasmine',
     specs: [
