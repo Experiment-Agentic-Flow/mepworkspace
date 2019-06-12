@@ -29,7 +29,7 @@
     <dxi-column dataField="fittingEntryID" [visible]=false></dxi-column>
     <dxi-column dataField="base64Image" [width]="80" [allowFiltering]="false"
     [allowSorting]="false" cellTemplate="cellTemplate" caption="Image"></dxi-column>
-    <div *dxTemplate="let data of 'cellTemplate'">
+    <div style="height:38px" *dxTemplate="let data of 'cellTemplate'">
       <img [src]="sanitizer.bypassSecurityTrustUrl(data.value)"/>
     </div>
     <dxi-column dataField="longDescription" [width]="220" caption="Item Description"></dxi-column>
