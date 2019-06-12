@@ -30,6 +30,13 @@ export class Libraries {
     moreButton = element.all(by.className("flexColumnStatic mat-icon more-icon mat-icon-no-color"));
     moreMenu = element(by.css("ul[class='dropdown-menu dropdown-list dropdown-menu-right show'][id='cost-library-more-menuList']"));
     moreMenuItems = element.all(by.css("ul[class='dropdown-menu dropdown-list dropdown-menu-right show'][id='cost-library-more-menuList'] li a"));
+    deleteCostLibraryButton = element.all(by.id("bsdropdown-noroute-item-Delete"));
+    enableCostLibraryIcon = element.all(by.css("i[class='ticons ticons-check white-icon']"));
+    disableCostLibraryIcon = element.all(by.css("i[class='ticons ticons-eye_visibility_off white-icon']"));
+    deleteInputText = element.all(by.css("div[id='delete-text']"));
+    // element(by.css("input[class='delete-textinput ng-pristine ng-valid ng-touched']"));
+    cancelButton = element.all(by.css("primary-button[text='CANCEL']"));
+    deleteButton = element.all(by.css("button[ng-reflect-ng-class='text-button-medium,text-button']"));
 
     //Method to create new cost library using dynamic cost library name
     createNewCostLibrary(): void {
@@ -66,6 +73,26 @@ export class Libraries {
             expect(this.newLibraryDropDownListItems.first().isEnabled()).toBeFalsy();
         }).then(() => {
             this.newLibraryButton.click();
+        })
+    }
+
+    //Method to delete all the existing cost llibraries
+    deleteExistingCostLibraries(): any {
+        this.costLibraryTiles.count().then((tileCount) => {
+            if (tileCount > 1) {
+                for (let i = tileCount; i > 1; i--) {
+                    console.log(i)
+                    common.mouseMove(this.moreButton.get(1));
+                    this.moreButton.get(1).click().then(() => {
+                        this.deleteCostLibraryButton.first().click()
+                        this.deleteInputText.first().click()
+                        browser.driver.switchTo().activeElement().sendKeys("delete");
+                        this.deleteButton.click().then(() => {
+                            browser.sleep(5000);
+                        })
+                    })
+                }
+            }
         })
     }
 }
