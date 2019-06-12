@@ -149,6 +149,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         let elementIdFocus: string;
         let addedNewRow = false;
 
+        // scan the items looking for an existing new item or an existing in-error-state item
         for (const itemRowScan of this.itemRows) {
             if ( ! itemRowScan.item.code) {
                 itemRowNew = itemRowScan;
@@ -163,6 +164,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             }
         }
         
+        // this selection stuff is the next thing to get fixed, bug MEPTW-575
         let someItemRowWasExpanded: ItemRow;
         let someItemRowWasSelected: ItemRow;
         for (const ir of this.itemRows){
@@ -177,6 +179,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
                 break;
         }
 
+        // if no existing new or errorstate item, proceed with doing the new
         if ( ! itemRowNew && ! itemRowError) {
  
             itemRowNew = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
@@ -184,7 +187,8 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             addedNewRow = true;
 
             
-            if (someItemRowWasSelected) {
+          // this selection stuff is the next thing to get fixed, bug MEPTW-575
+          if (someItemRowWasSelected) {
                 someItemRowWasSelected.isSelected = false;
 
                 itemRowNew.isSelected = true;
@@ -197,9 +201,11 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             //    itemRow.isExpanded = true;
             }
 
-            elementIdFocus = ItemFormItemRowComponent.generateElementId(itemRowNew, fieldNameToSetFocusOnNew);
+            // get element id of new item code field
+           elementIdFocus = ItemFormItemRowComponent.generateElementId(itemRowNew, fieldNameToSetFocusOnNew);
         }
 
+        // set focus on either the new item that existsed, or the new item that was created, or on the error state field
         if (elementIdFocus) {
             this.focusHelper.requestFocusOnId(elementIdFocus);
         }
