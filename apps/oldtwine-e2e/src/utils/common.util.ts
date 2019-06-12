@@ -8,6 +8,7 @@ const browserWaitHelper = new BrowserWaitHelper();
 
 const jsonCommonData = require('../testData/commonData.json')
 const jsonBorderBottom = jsonCommonData.borderBottom;
+const firefoxSupport = require('../../../../node_modules/protractor-firefox-support/support.js')
 
 export class Common {
 
@@ -107,6 +108,40 @@ export class Common {
         }
     }
 
+    //Method to hover the mouse pointer over an element
+    mouseMove(ele): void {
+        browser.getCapabilities().then((capabilities) => {
+            const browserName = capabilities.get('browserName');
+            if(browserName === 'firefox') {
+                ele.getLocation().then((location) => {
+                    browser.executeScript(firefoxSupport.mouseMove, {x: location.x, y: location.y})
+                })
+            } else {
+                browser.actions().mouseMove(ele).perform();
+            }
+        })
+    }
+
+    //Method to verify the colour of left menu icon in selected/de-selected state
+    verifyMenuIconColourInSelectedUnselectedState(menuIcon, expectedIconColour): void {
+        menuIcon.getCssValue("color").then((colour) => {
+            expect(colour).toBe(expectedIconColour);
+        });
+    }
+
+    //Method to verify the UX of left menu items
+    verifyUXOfLeftMenuItems(menuItem, menuIcon, expectedHeaderText, expectedIconColour): void {
+        expect(menuItem.getText()).toBe(expectedHeaderText);
+        this.verifyMenuIconColourInSelectedUnselectedState(menuIcon, expectedIconColour);
+    }
+
+    //Method to verify the selected left menu item border colour
+    verifySelectedMenuItemBorderColour(menuIcon, expectedBorderColour): void {
+        menuIcon.getCssValue("border-left").then((borderLeft) => {
+            expect(borderLeft).toContain(expectedBorderColour);
+        });
+    }
+
     //Method to check whether that every drop down list item is clickable or not
     validateAccessibilityOfDropDownListItems(comboBox, dropDownListItems): void {
         this.clickOnElement(comboBox);
@@ -179,18 +214,22 @@ export class Common {
         })
     }
 
-    //Method to verify background colour of primary button
-    verifyPrimaryButtonBackgroundColour(primaryButton, expectedBgColour): void {
-        primaryButton.getCssValue("background-color").then((backgroundColor) => {
-            expect(backgroundColor).toBe(expectedBgColour);
-        });
+    //Method to retrieve background color/Color of an element and compare it with expected
+    retrieveColor(ele, cssAttribute, expectedRgb, expectedRgba): void {
+        ele.getCssValue(cssAttribute).then((value) => {
+            if (value === expectedRgb) {
+                expect(value).toBe(expectedRgb)
+            } else {
+                expect(value).toBe(expectedRgba)
+            }
+        })
     }
 
     //Method to verify that the primary button has both default state and selected state
-    verifyPrimaryButtonUXInDefaultAndSelectedState(primaryButton, defaultBgColour, selectedStateBgColour): void {
-        this.verifyPrimaryButtonBackgroundColour(primaryButton, defaultBgColour);
+    verifyPrimaryButtonUXInDefaultAndSelectedState(primaryButton, cssAttribute, defaultStateRgb, defaultStateRgba, selectedStateRgb, selectedStateRgba): void {
+        this.retrieveColor(primaryButton, cssAttribute, defaultStateRgb, defaultStateRgba);
         this.clickOnElement(primaryButton);
-        this.verifyPrimaryButtonBackgroundColour(primaryButton, selectedStateBgColour);
+        this.retrieveColor(primaryButton, cssAttribute, selectedStateRgb, selectedStateRgba);
     }
 
     //Method to clear the text from text field
@@ -245,7 +284,7 @@ export class Common {
 
     // Method to clear the field and sends input
     clearTextFieldAndInputText(ele, textInput): any {
-        ele.sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
+        ele.clear();
         ele.sendKeys(textInput);
     }
 
