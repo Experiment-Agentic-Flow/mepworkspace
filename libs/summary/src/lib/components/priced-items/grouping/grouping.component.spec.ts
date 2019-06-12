@@ -195,8 +195,6 @@ describe('GroupingComponent', () => {
 
     selectValue(fixture, '#group-select-2', 'three');
 
-    console.log(`selected columns: ${fixture.componentInstance.selectedColumns}`);
-    
     const emits = [];
     fixture.componentInstance.selectedColumnsChange.subscribe(v => emits.push(v));
 
