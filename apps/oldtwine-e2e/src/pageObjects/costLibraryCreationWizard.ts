@@ -1,11 +1,18 @@
-import { element, by, browser, protractor } from "protractor";
+import { element, by, browser, protractor, $ } from "protractor";
 import { MyGlobals } from "../../../../apps/oldtwine-e2e/globals";
 import { Common } from "../utils/common.util";
+import { BrowserWaitHelper } from "../utils/browserWaitHelper.util";
+import { Libraries } from "./librariesPage";
 
 const common = new Common();
-
+const browserWaitHelper = new BrowserWaitHelper();
+const libraries = new Libraries();
 const jsonCostLibraryCreationWizard = require('../testData/costLibraryCreationWizardData.json')
 const jsonCommon = require('../testData/commonData.json')
+const newCLName1 = common.fnRandomChar();
+const newCLName2 = common.fnRandomChar();
+const newCLName3 = common.fnRandomChar();
+const newCLName4 = common.fnRandomChar();
 
 export class CostLibraryCreationWizard {
     wizard1Header = element(by.id("wizard1-title"));
@@ -15,7 +22,7 @@ export class CostLibraryCreationWizard {
     wbsFieldLabel = element(by.id("cl-wizard-wbs-title"));
     wbschips = element.all(by.css("div[id='cl-wizard-wbs-list'] chip div[class='chip centerVertical d-flex flex-row bd-highlight']"));
     wbsChipText = element.all(by.css("div[id='cl-wizard-wbs-list'] chip div[class='chip centerVertical d-flex flex-row bd-highlight'] div[class='chip-text useEllipses']"));
-    escIcon = element(by.css("mat-icon[id='close-icon']"));
+    escIcon = element(by.className("ticons ticons-content_close close-button"));
     escText = element(by.css("div[class='esc-text'][id='esc-text']"));
     toggleButton = element(by.css("div[id='cost-center-toggle-button'] mat-icon"));
     multiPricingTitle = element(by.id("multi-pricing-title"));
@@ -307,6 +314,44 @@ export class CostLibraryCreationWizard {
             else {
                 expect(create.isEnabled()).toBeTruthy();
             }
+        })
+    }
+    // Method to name multiple cost libraries with dynamic names during creation
+    async enterDynamicValueIntoCostLibraryNameTextBox(): Promise<any> {
+        common.clearTextFieldAndInputText(this.clNameInputText, newCLName1);
+        await this.clNameInputText.getAttribute("ng-reflect-model").then((retrievedCLName) => {
+            if (retrievedCLName === MyGlobals.costLibrariesList[0] && MyGlobals.costLibrariesList[1] === undefined) {
+                common.clearTextFieldAndInputText(this.clNameInputText, newCLName2);
+                MyGlobals.costLibrariesList.push(retrievedCLName)
+            }
+            else if (retrievedCLName === MyGlobals.costLibrariesList[0] && MyGlobals.costLibrariesList[2] === undefined) {
+                common.clearTextFieldAndInputText(this.clNameInputText, newCLName3);
+                this.clNameInputText.getAttribute("ng-reflect-model").then((changedName) => {
+                    MyGlobals.costLibrariesList.push(changedName);
+                })
+            }
+            else if (retrievedCLName === MyGlobals.costLibrariesList[0] && MyGlobals.costLibrariesList[3] === undefined) {
+                common.clearTextFieldAndInputText(this.clNameInputText, newCLName4);
+                this.clNameInputText.getAttribute("ng-reflect-model").then((changedName) => {
+                    MyGlobals.costLibrariesList.push(changedName);
+                })
+            }
+            else {
+                MyGlobals.costLibrariesList.push(retrievedCLName)
+            }
+        })
+
+        return MyGlobals.costLibrariesList;
+    }
+
+    //Method to create new cost library
+    createNewCostLibraryWithDynamicCLName(): void {
+        libraries.newLibraryButton.sendKeys(protractor.Key.ENTER, protractor.Key.DOWN, protractor.Key.DOWN, protractor.Key.ENTER);
+        browserWaitHelper.waitForTextToBePresentInElement(this.wizard1Header, jsonCostLibraryCreationWizard.titles.page1Title);
+        this.nextButton.click().then(() => {
+            this.enterDynamicValueIntoCostLibraryNameTextBox();
+        }).then(() => {
+            this.createButton.click();
         })
     }
 }
