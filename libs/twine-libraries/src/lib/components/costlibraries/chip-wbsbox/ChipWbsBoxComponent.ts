@@ -89,7 +89,7 @@ export class ChipWbsBoxComponent {
     }
 
     private addChips() {
-        this.itemsSource.sort((a, b) => Object.throwIfUndefined(a.name).localeCompare(Object.throwIfUndefined(b.name))).forEach(i => { 
+        this.itemsSource.sort((a, b) => Object.throwIfUndefined(a.name).localeCompare(Object.throwIfUndefined(b.name))).forEach(i => {
             this.addChip(i, true);
 
             // Apply selection (esp. after coming back from step 2)
@@ -184,9 +184,9 @@ export class ChipWbsBoxComponent {
 
     // event: KeyboardEvent;
     validateNameKey(): boolean {
-        if (this.textInput.value.length > this.consts.maxLengths.name) {
-            this.textInput.errorCode = "FieldDataError_FieldMustBe50Chars";
-            this.textInput.errorArgs = { maxLength: this.consts.maxLengths.name };
+        if (this.textInput.value.length > this.maxLength) {
+            this.textInput.errorCode = "FieldDataError_FieldMustBe30Chars";
+            this.textInput.errorArgs = { maxLength: this.maxLength };
             return false;
         }
         if (this.items.length < 1 && this.textInput.value && this.textInput.value.trim() == "") {
