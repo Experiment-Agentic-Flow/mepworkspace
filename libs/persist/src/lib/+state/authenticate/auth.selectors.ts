@@ -34,11 +34,46 @@ const isTrimbleAdmin = createSelector(
 
 )
 
+const expiration = createSelector(
+    getSessionToken,
+    (token: SessionToken) => token ? token.expires: null
+);
+
+const validAuthentication = createSelector(
+    getAuthenticated,
+    expiration,
+    (auth: boolean, expires: string) => {
+        if (!auth || !expires) {
+            return false;
+        }
+        const expDate = new Date(expires);
+        const now = new Date();
+        if (expDate < now) {
+            return false;
+        }
+        if (auth) {
+            return true
+        }
+        else {
+            return false;
+        }
+    }
+)
+
+const getUserName = createSelector(
+    getSessionToken,
+    (token: SessionToken) => token ? token.name : null
+);
+
+
 export const authQuery = {
     getAuthenticated,
     getSessionToken,
     getUserId,
     getAccessToken,
     isTrimbleAdmin,
-    sessionAcquired
+    sessionAcquired,
+    expiration,
+    validAuthentication,
+    getUserName
 }
