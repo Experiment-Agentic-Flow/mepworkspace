@@ -6,7 +6,7 @@ import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { deleteAllEstimates } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { formatNumber } from "@angular/common";
-import { browser } from "protractor";
+import { browser, ExpectedConditions } from "protractor";
 
 describe('Ungrouped Priced Items - Roll up same items tests', () => {
     const estimateName = generateUniqueName('PricedItemsRollUpSameItemsTests');
@@ -152,7 +152,7 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
             dataArray);
 
         await loginIfUserIsNotAlreadyLoggedIn();
-        await browser.refresh();
+        await browser.wait(ExpectedConditions.elementToBeClickable(estimatesPage.getEstimateCardElement(estimateName)), 500000);
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();

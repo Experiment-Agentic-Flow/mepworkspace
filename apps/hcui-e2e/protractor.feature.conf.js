@@ -13,8 +13,8 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
-    './src/**/spec1-select-group-box-tests.e2e-spec.ts',
-    //'./src/**/spec2-grid-tests-when-items-are-grouped.e2e-spec.ts',
+    // './src/**/spec1-grid-tests.e2e-spec.ts',
+    // './src/**/spec2-roll-up-same-items-tests.e2e-spec.ts',
     //'./src/**/spec3-changing-grouping-by-columns-tests.e2e-spec.ts',
     //'./src/**/spec4-total-price-summary-and-project-total-tests.e2e-spec.ts',
     //'./src/**/spec5-total-labor-summary-tests.e2e-spec.ts',  

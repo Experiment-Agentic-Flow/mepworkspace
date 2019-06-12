@@ -6,6 +6,10 @@
 let HtmlReporter = require('protractor-beautiful-reporter');
 
 // load params defined in .env file into environment variables for a local environment. All other environments (dev, stg, prod) will define these variables during the build.
+process.env.E2E_USER_NAME = ''
+process.env.E2E_USER_PWD = ''
+process.env.E2E_SEED_USER_NAME = ''
+process.env.E2E_SEED_USER_PWD = ''
 var result = require('dotenv').config({ path: './apps/hcui-e2e/.env', debug: true });
 if (result.error) {
   throw result.error
@@ -136,7 +140,7 @@ exports.config = {
     //'./specs/verify-company-name.e2e-spec.ts'
     //'./specs/verify-user-name.e2e-spec.ts'
     //'./specs/add-system.e2e-spec.ts'
-    './specs/add-system-color-picker.e2e-spec.ts'
+    './src/**/spec22-adding-priced-items-from-takeoff-tests.e2e-spec.ts'
 
     
     
@@ -146,14 +150,14 @@ exports.config = {
 
   suites: {
     //Drawings :  './src/**/drawings/specs/*.e2e-spec.ts',
-    PricedItems: './src/**/pricedItems/specs/**/*.e2e-spec.ts',
+    //PricedItems: './src/**/pricedItems/specs/**/*.e2e-spec.ts',
     //QuotedItems : './src/**/quotedItems/specs/*.e2e-spec.ts',
     //Estimates : './src/**/estimates/specs/*.e2e-spec.ts',
     //Common : './src/**/common/specs/*.e2e-spec.ts',
     //Test : './src/**/pricedItems/specs/test.e2e-spec.ts',
 
     // Rich
-    allTestsSuite: './specs/*.e2e-spec.ts',
+    //allTestsSuite: './specs/*.e2e-spec.ts',
     testSuiteHCUI: [
       //'./specs/logon.e2e-spec.ts',
       //'./specs/create-estimate.e2e-spec.ts',
@@ -209,9 +213,8 @@ exports.config = {
     //HCUI_url: this.baseUrl,
     //HCUI_url: 'https://stg-hcui.trimbleplatform.ninja',
     login: {
-      username: process.env.E2E_USER_NAME,
-      password: process.env.E2E_USER_PWD
-      
+      username: process.env.E2E_SEED_USER_NAME,
+      password: process.env.E2E_SEED_USER_PWD
     }
   },
 };

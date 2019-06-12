@@ -32,13 +32,8 @@ export async function loginIfUserIsNotAlreadyLoggedIn() {
         await browser.driver.manage().window().maximize();
         await browser.driver.get(browser.baseUrl);
         const loginPage = new LoginPage();
-        await loginPage.login(browser.params.login.username, browser.params.login.password);
-        const currentUrl = await browser.getCurrentUrl();
-        if(currentUrl === browser.baseUrl + '/customers') 
-        {
-            await customersPage.selectCustomer(process.env.E2E_USER_CUSTOMER_NAME);  
-            await browserWaitUntilUrlIs(browser.baseUrl + '/estimates', 120000);
-        }      
+        await loginPage.login(process.env.E2E_SEED_USER_NAME, process.env.E2E_SEED_USER_PWD);
+        await browserWaitUntilUrlIs(browser.baseUrl + '/estimates', 120000);
     }
 }
 
