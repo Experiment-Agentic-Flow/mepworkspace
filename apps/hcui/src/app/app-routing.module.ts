@@ -2,9 +2,8 @@ import { EquipmentResolverService, GeneralExpenseResolverService, LaborResolverS
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes, Route } from '@angular/router';
 import { estimatesRoutes, EstimateNameComponent } from '@hcworkspace/estimates';
-
 import { LicenseErrorsComponent, MepCustomerComponent, MepcustomerGuard, MepEmsLicenseGuard, TrialLicenseComponent } from '@hcworkspace/license';
-import { LoginComponent, AuthguardService, TheronGuard } from '@hcworkspace/authenticate';
+import { LoginComponent, TheronGuard, MepAuthGuard } from '@hcworkspace/authenticate';
 import { takeoffRoutes } from '@hcworkspace/takeoff';
 import { drawingRoutes } from '@hcworkspace/drawings';
 import { ticksheetRoutes } from '@hcworkspace/ticksheet';
@@ -24,31 +23,31 @@ const appRoutes: Routes = [
 
     { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
     { path: 'requesttrial', component: TrialLicenseComponent },
-    { path: 'customers', component: MepCustomerComponent, canActivate: [AuthguardService] },
+    { path: 'customers', component: MepCustomerComponent, canActivate: [MepAuthGuard] },
     { path: '', children: [...estimatesRoutes] },
     { path: 'login', component: LoginComponent },
     { path: 'login/:code', component: LoginComponent },
     { path: 'estimates', children: [...estimatesRoutes] },
     {
-        path: 'takeoff', children: [...takeoffRoutes, estimateNameRoute], canActivate: [AuthguardService, MepcustomerGuard, MepEmsLicenseGuard],
+        path: 'takeoff', children: [...takeoffRoutes, estimateNameRoute], canActivate: [MepAuthGuard, MepcustomerGuard, MepEmsLicenseGuard],
         resolve: { TakeoffResolverService }
     },
     {
-        path: 'ticksheet', children: [...ticksheetRoutes, estimateNameRoute], canActivate: [AuthguardService, MepcustomerGuard, MepEmsLicenseGuard],
+        path: 'ticksheet', children: [...ticksheetRoutes, estimateNameRoute], canActivate: [MepAuthGuard, MepcustomerGuard, MepEmsLicenseGuard],
         resolve: { TakeoffResolverService }
     },
     { path: 'summary', children: [ ...summaryRoutes, estimateNameRoute ] } ,
-    { path: 'drawings', children: [...drawingRoutes, estimateNameRoute], canActivate: [AuthguardService], resolve: [DrawingsResolverService]},
+    { path: 'drawings', children: [...drawingRoutes, estimateNameRoute], canActivate: [MepAuthGuard], resolve: [DrawingsResolverService]},
     {
-        path: 'picklist', children: [...picklistRoutes, estimateNameRoute], canActivate: [AuthguardService],
+        path: 'picklist', children: [...picklistRoutes, estimateNameRoute], canActivate: [MepAuthGuard],
         resolve: {
             systemsetupestimate: SystemsetupestimateResolveService,
             systemsetuppicklisttenantestimate: PicklistsetupestimateResolveService
         },
         data: { context: 'TENANT' }
     },
-    { path: 'uicommon', children: [...uiCommonRoutes, estimateNameRoute], canActivate: [AuthguardService] },
-    { path: 'closeout', children: [...closeoutRoutes, estimateNameRoute], canActivate: [AuthguardService, MepcustomerGuard, MepEmsLicenseGuard],
+    { path: 'uicommon', children: [...uiCommonRoutes, estimateNameRoute], canActivate: [MepAuthGuard] },
+    { path: 'closeout', children: [...closeoutRoutes, estimateNameRoute], canActivate: [MepAuthGuard, MepcustomerGuard, MepEmsLicenseGuard],
     resolve: {
         equipments: EquipmentResolverService,
         generalexpenses: GeneralExpenseResolverService,
@@ -57,7 +56,7 @@ const appRoutes: Routes = [
         breakdown: BreakdownResolverService 
     }, },
     {
-        path: 'adminpicklist', children: adminpicklistRoutes, canActivate: [AuthguardService, TheronGuard],
+        path: 'adminpicklist', children: adminpicklistRoutes, canActivate: [MepAuthGuard, TheronGuard],
         resolve: {
             systems: SystemsResolverService,
             manufacturers: ManufacturersResolveService,

@@ -1,54 +1,36 @@
 import { element, by } from "protractor";
+import { Common } from "../utils/common.util";
 
 const jsonAdminDashboard = require('../testData/adminDashboardData.json');
+const common = new Common();
 
 export class AdminDashboard {
     adminPortalHeader = element(by.id("admin-title-text"));
+    selectedMenuItemLeftBorder = element(by.className("nav-item-selected"));
     dashboardLink = element(by.id("Dashboard"));
-    dashboardIconAdminPanelMenu = element(by.css("mat-icon[title='Dashboard']"));
+    dashboardIconLeftNav = element(by.css("mat-icon[title='Dashboard']"));
     rolesLink = element(by.linkText("Roles & Permissions"));
     usersLink = element(by.linkText("Users"));
     companySettingsLink = element(by.linkText("Company Settings"));
-    companySettingsIconAdminPanelMenu = element(by.css("mat-icon[title='Company Settings']"));
-    rolesIconAdminPanelMenu = element(by.css("mat-icon[title='Roles & Permissions']"));
-    usersIconAdminPanelMenu = element(by.css("mat-icon[title='Users']"));
+    companySettingsIconLeftNav = element(by.css("mat-icon[title='Company Settings']"));
+    rolesIconLeftNav = element(by.css("mat-icon[title='Roles & Permissions']"));
+    usersIconLeftNav = element(by.css("mat-icon[title='Users']"));
     estimatesLink = element(by.id("Estimate Attributes"));
-    estimatesIconAdminPanelMenu = element(by.css("mat-icon[title='Estimate Attributes']"));
+    estimatesIconLeftNav = element(by.css("mat-icon[title='Estimate Attributes']"));
     adminAccountHeader = element.all(by.id("parent-menu-Item")).get(0);
     companyHeader = element.all(by.id("parent-menu-Item")).get(1);
 
-    //Method to verify the colour of menu icon in selected/de-selected state
-    verifyMenuIconColourInSelectedUnselectedState(menuIcon, expectedIconColour): void {
-        menuIcon.getCssValue("color").then((colour) => {
-            expect(colour).toBe(expectedIconColour);
-        });
-    }
-
-    //Method to verify the UX of left menu items
-    verifyUXOfLeftMenuItems(menuItem, menuIcon, expectedHeaderText, expectedIconColour): void {
-        expect(menuItem.getText()).toBe(expectedHeaderText);
-        this.verifyMenuIconColourInSelectedUnselectedState(menuIcon, expectedIconColour);
-    }
-
-    //Method to verify the selected menu item border colour
-    verifySelectedMenuItemBorderColour(menuIcon, expectedBorderColour): void {
-        menuIcon.getCssValue("border-left").then((borderLeft) => {
-            expect(borderLeft).toBe(expectedBorderColour);
-        });
-    }
-
     //Method to verify the UX of admin dashboard panel in default state
-    verifyUXOfAdminLeftPanelDefaultState(): void {
+    verifyUXOfAdminLeftPanelInDefaultState(): void {
         //Admin Account Section
-        expect(this.adminAccountHeader.getText()).toBe(jsonAdminDashboard.leftPanelMenus.panelHeader1);
-        this.verifyUXOfLeftMenuItems(this.dashboardLink, this.dashboardIconAdminPanelMenu, jsonAdminDashboard.leftPanelMenus.panelDashboard, jsonAdminDashboard.panelIcons.changedColourIcon);
-        this.verifySelectedMenuItemBorderColour(this.dashboardIconAdminPanelMenu, jsonAdminDashboard.panelIcons.panelBorderColour);
+        expect(this.adminAccountHeader.getText()).toBe(jsonAdminDashboard.leftPanelMenuItems.panelHeader1);
+        common.verifyUXOfLeftMenuItems(this.dashboardLink, this.dashboardIconLeftNav, jsonAdminDashboard.leftPanelMenuItems.dashboard, jsonAdminDashboard.colourCode.menuIconSelectedColor);
+        common.verifySelectedMenuItemBorderColour(this.dashboardIconLeftNav, jsonAdminDashboard.colourCode.selectedMenuItemBorderColour);
         //Company Section
-        expect(this.companyHeader.getText()).toBe(jsonAdminDashboard.leftPanelMenus.panelHeader2);
-        this.verifyUXOfLeftMenuItems(this.companySettingsLink, this.companySettingsIconAdminPanelMenu, jsonAdminDashboard.leftPanelMenus.panelCompanysettings, jsonAdminDashboard.panelIcons.defaultColorIcon);
-        this.verifyUXOfLeftMenuItems(this.rolesLink, this.rolesIconAdminPanelMenu, jsonAdminDashboard.leftPanelMenus.panelRoles, jsonAdminDashboard.panelIcons.defaultColorIcon);
-        this.verifyUXOfLeftMenuItems(this.usersLink, this.usersIconAdminPanelMenu, jsonAdminDashboard.leftPanelMenus.panelUsers, jsonAdminDashboard.panelIcons.defaultColorIcon);
-        this.verifyUXOfLeftMenuItems(this.estimatesLink, this.estimatesIconAdminPanelMenu, jsonAdminDashboard.leftPanelMenus.panelEstimate, jsonAdminDashboard.panelIcons.defaultColorIcon);
+        expect(this.companyHeader.getText()).toBe(jsonAdminDashboard.leftPanelMenuItems.panelHeader2);
+        common.verifyUXOfLeftMenuItems(this.companySettingsLink, this.companySettingsIconLeftNav, jsonAdminDashboard.leftPanelMenuItems.companysettings, jsonAdminDashboard.colourCode.menuIconDefaultColor);
+        common.verifyUXOfLeftMenuItems(this.rolesLink, this.rolesIconLeftNav, jsonAdminDashboard.leftPanelMenuItems.roles, jsonAdminDashboard.colourCode.menuIconDefaultColor);
+        common.verifyUXOfLeftMenuItems(this.usersLink, this.usersIconLeftNav, jsonAdminDashboard.leftPanelMenuItems.users, jsonAdminDashboard.colourCode.menuIconDefaultColor);
+        common.verifyUXOfLeftMenuItems(this.estimatesLink, this.estimatesIconLeftNav, jsonAdminDashboard.leftPanelMenuItems.estimate, jsonAdminDashboard.colourCode.menuIconDefaultColor);
     }
 }
-
