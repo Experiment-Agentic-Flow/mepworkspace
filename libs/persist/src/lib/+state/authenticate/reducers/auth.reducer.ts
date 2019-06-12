@@ -38,6 +38,11 @@ export interface AuthState {
         }
       }
 
+      case AuthActions.AuthActionTypes.ClearSession: {
+        return {
+          ...state, sessionAcquired: false
+        }
+      }
   
       default: {
         return state;

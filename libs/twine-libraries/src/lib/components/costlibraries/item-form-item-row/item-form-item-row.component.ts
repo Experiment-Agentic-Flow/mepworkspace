@@ -52,7 +52,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     public dataEntryLogics: DataEntryLogic[] = [];
     public label: string;
     public iconName: string;
-    public textInputLogicItemCode: TextInputLogic;
+    public logicItemCode: DataEntryLogic;
     private itemKeyFieldName: string;
     private _itemRow: ItemRow;
     private nameof = <T>(name: keyof T) => name;
@@ -131,15 +131,19 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
                     }
 
                     logic = new DataEntryLogic(elementId, value, entry, this.valueChanged);
+                    logic.errorStateChanged = this.errorStateChanged;
 
                     if (entry.fieldName === this.itemKeyFieldName) {
-                        this.textInputLogicItemCode = logic.textInputLogic;
-                        this.textInputLogicItemCode.validatorKey = () => this.validateItemCodeOnKey();
-                        this.textInputLogicItemCode.validatorBlur = () => this.validateItemCodeOnBlur();
+                        this.logicItemCode = logic;
+                        this.logicItemCode.textInputLogic.validatorKey = () => this.validateItemCodeOnKey();
+                        this.logicItemCode.textInputLogic.validatorBlur = () => this.validateItemCodeOnBlur();
                         
                         logic.textInputRestoreFocusOnError = true;
-                    } else if (entry.fieldName === this.nameof<Item>("formulaId"))
+                    } else if (entry.fieldName === this.nameof<Item>("formulaId")) {
                         this.setupFormulaLogic(logic);
+                    } else {
+
+                    }
                 }
 
                 if (logic) {
@@ -151,6 +155,20 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
                 }
             });
         }
+    }
+
+    private errorStateChanged = (elementId: string, inErrorState: boolean) => {
+        const alreadyThere = this.itemRow.errorIds.any(id => id === elementId);
+        if (alreadyThere && inErrorState)
+            return;
+        
+        if ( ! alreadyThere && ! inErrorState)
+            return;
+
+        if (inErrorState)
+            this.itemRow.errorIds.push(elementId);
+        else 
+            this.itemRow.errorIds.remove(elementId);
     }
 
     // the callback function for handling changes
@@ -311,34 +329,56 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
 
     
     validateItemCodeOnKey(): boolean {
-        const itemKey = this.textInputLogicItemCode.value;
+        const textInputLogicItemCode = this.logicItemCode.textInputLogic;
+        const itemKey = textInputLogicItemCode.value;
         let errorCode = "";
+        let errorArgs = {};
 
         if (itemKey && !itemKey.isAlphaNumericSpecials()) {
             errorCode = "FieldDataError_FieldMustBeSpecial";
         }
 
-        this.textInputLogicItemCode.errorCode = errorCode;
+        if  ( ! errorCode) {
+            const maxLength = ItemDto.constraints.code.maxLength;
+            
+            if (maxLength != undefined && itemKey.length > maxLength) {
+                errorCode = "FieldDataError_FieldMustBeFewerChars"; 
+                errorArgs = { maxLength: maxLength }; 
+            }
+        }
+
+        if (this.errorStateChanged) {
+            if ((textInputLogicItemCode.errorCode === "") !== (errorCode === ""))
+                this.errorStateChanged(this.logicItemCode.id, errorCode !== "");
+        }
+
+        textInputLogicItemCode.errorCode = errorCode;
+        textInputLogicItemCode.errorArgs = errorArgs;
         return errorCode == "";
     }
 
     validateItemCodeOnBlur(): boolean {
         let errorCode = "";
         let errorArgs = {};
-        const itemKey = this.textInputLogicItemCode.value;
+        const textInputLogicItemCode = this.logicItemCode.textInputLogic;
+        const itemKey = textInputLogicItemCode.value;
 
         if ( ! itemKey) {
             errorCode = "FieldDataError_FieldIsRequired"; 
         } else {
 
-            if ( ! this.textInputLogicItemCode.hasChanges)
+            if ( ! this.logicItemCode.textInputLogic.hasChanges)
                 return;
             
-            const maxLength = 30; // TODO: get this elsewhere
+            const maxLength = ItemDto.constraints.code.maxLength
+            const minLength = ItemDto.constraints.code.minLength
             
-            if (itemKey.length  > maxLength) {
+            if (itemKey.length > maxLength) {
                 errorCode = "FieldDataError_FieldMustBeFewerChars"; 
                 errorArgs = { maxLength: maxLength }; 
+            } else if (minLength != undefined && itemKey.length  < minLength) {
+                errorCode = "FieldDataError_FieldMustBeMoreChars"; 
+                errorArgs = { minLength: minLength };             
             } else  if (this.testItemUniqueItemCode != undefined) {
                 // check if key field is in use by another
                 const isUnique = this.testItemUniqueItemCode.isUnique(this.itemRow, itemKey);
@@ -352,8 +392,13 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
             }
         }
 
-        this.textInputLogicItemCode.errorCode = errorCode;
-        this.textInputLogicItemCode.errorArgs = errorArgs;
+        if (this.errorStateChanged) {
+            if ((textInputLogicItemCode.errorCode === "") !== (errorCode === ""))
+                this.errorStateChanged(this.logicItemCode.id, errorCode !== "");
+        }
+
+        textInputLogicItemCode.errorCode = errorCode;
+        textInputLogicItemCode.errorArgs = errorArgs;
         return errorCode == "";
     }
 

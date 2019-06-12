@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { CloseoutComponent } from './containers/closeout/closeout.component';
 import { LaborComponent } from './components/labor/labor.component';
 import { Route, RouterModule  } from '@angular/router';
-import { AuthguardService } from '@hcworkspace/authenticate';
+import { MepAuthGuard } from '@hcworkspace/authenticate';
 import { StoreModule } from '@ngrx/store';
 import { closeoutReducer, initialCloseoutState, CloseoutEffects, PersistModule, CLOSEOUT_FEATURE_KEY } from '@hcworkspace/persist';
 import { EffectsModule } from '@ngrx/effects';
@@ -46,7 +46,7 @@ import { BreakswitchComponent } from './components/breakswitch/breakswitch.compo
  
 
 export const closeoutRoutes: Route[] = [
-  {path: '', component: CloseoutComponent, canActivate: [AuthguardService]}
+  {path: '', component: CloseoutComponent, canActivate: [MepAuthGuard]}
 ];
 
 @NgModule({

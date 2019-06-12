@@ -182,3 +182,10 @@ export class DxoSortingTestDoubleComponent {
   @Input() mode;
 };
 
+@Component({ selector: 'dxo-state-storing', template: '' })
+export class DxoStateStoringTestDoubleComponent {
+  @Input() enabled;
+  @Input() customLoad;
+  @Input() customSave;
+};
+

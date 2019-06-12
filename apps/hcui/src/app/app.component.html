@@ -1,8 +1,8 @@
 <div [mepBusy]="showBusy$ | async" mepBusySize="large" class="h-100">
   <div class="row nav fixed-top p-2">
     <div class="col-5">
-      <a *ngIf="hideMenu" href="/"><img id="logo" class="header-logo" src="../assets/images/blueMidBkg_hrz.svg"></a>
-      <a *ngIf="!hideMenu" href="/"><img id="logo" class="header-logo" src="../assets/images/blueMidBkg_logoOnly.svg"></a>
+      <a *ngIf="hideMenu" routerLink="/"><img id="logo" class="header-logo" src="../assets/images/blueMidBkg_hrz.svg"></a>
+      <a *ngIf="!hideMenu" routerLink="/"><img id="logo" class="header-logo" src="../assets/images/blueMidBkg_logoOnly.svg"></a>
 
       <div class="vertical-menu" *ngIf="!hideMenu" (click)="clickedInside = true">
         <div id="verticalMenuOpen" class="vertical-menu-open" [ngClass]="{ 'menu-active' : showVerticalMenu }" (click)="showVerticalMenu = !showVerticalMenu" >
