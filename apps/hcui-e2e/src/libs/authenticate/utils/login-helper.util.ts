@@ -5,6 +5,22 @@ import { CustomersPage } from '../../../app/pages/customers.page';
 import { browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
 import { EnvironmentPlugin } from 'webpack';
 
+/*
+export async function loginIfUserIsNotAlreadyLoggedIn() {
+    const honeycombIndexPage = new HoneycombIndexPage();
+
+    try {
+        await honeycombIndexPage.userSettings.isDisplayed();
+    }
+    catch {
+        await browser.driver.manage().window().maximize();
+        await browser.driver.get(browser.baseUrl);
+        const loginPage = new LoginPage();
+        await loginPage.login(browser.params.login.username, browser.params.login.password);
+    }
+}
+*/
+
 export async function loginIfUserIsNotAlreadyLoggedIn() {
     const honeycombIndexPage = new HoneycombIndexPage();
     const customersPage = new CustomersPage();
