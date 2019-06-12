@@ -42,8 +42,8 @@ describe('AuthFacade', () => {
         it('should provide the authenticated user name from the stored session token', () => {
             const storeStub = TestBed.get(Store);
             spyOn(storeStub, 'select').and.callFake((selector) => {
-                return selector === authQuery.getSessionToken ? 
-                hot('a', { a: { name: 'user-name' } }) : hot('-');
+                return selector === authQuery.getUserName ? 
+                hot('a', { a: 'user-name'  }) : hot('-');
             });
 
             const component = <AuthFacade>TestBed.get(AuthFacade);

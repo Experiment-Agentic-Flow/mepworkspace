@@ -5,7 +5,7 @@ import { RouterModule, Route } from '@angular/router';
 import { AngularFontAwesomeModule } from 'angular-font-awesome';
 import { EstimatesComponent } from './containers/estimates/estimates.component';
 import { CreateComponent } from './components/create/create.component';
-import { AuthguardService } from '@hcworkspace/authenticate';
+import { MepAuthGuard } from '@hcworkspace/authenticate';
 import { EstimatesnavComponent } from './components/estimatesnav/estimatesnav.component';
 import { DxButtonModule, DxPopupModule, DxMenuModule, DxTextBoxModule, DxFormModule, DxValidationSummaryModule } from 'devextreme-angular';
 import { ViewComponent } from './components/view/view.component';
@@ -27,8 +27,9 @@ import { MepcustomerGuard, MepEmsLicenseGuard } from '@hcworkspace/license';
 import { DupestimateComponent } from './components/dupestimate/dupestimate.component';
 
 
+
 export const estimatesRoutes: Route[] = [
-  { path: '', component: EstimatesComponent, canActivate: [AuthguardService, MepcustomerGuard, MepEmsLicenseGuard], 
+  { path: '', component: EstimatesComponent, canActivate: [MepAuthGuard, MepcustomerGuard, MepEmsLicenseGuard], 
     resolve: {
       EstimatesResolverService,
       user: UserResolverService
