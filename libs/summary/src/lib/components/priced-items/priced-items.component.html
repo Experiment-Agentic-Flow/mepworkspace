@@ -6,6 +6,7 @@
 
   <dx-data-grid id="priced-items-grid" #pricedItemsGrid
     [dataSource]="dataSource$ | async" showRowLines="true" [showBorders]="true"
+    [allowColumnReordering]="true"
     (onExporting)="onExporting($event)"
     (onExported)="onExported($event)"
     (onRowExpanding)="onRowExpanding($event)"
@@ -17,6 +18,8 @@
     (onSelectionChanged)="onSelectionChanged($event)"
     [selectedRowKeys]="selectedPricedItems$ | async"
     (onToolbarPreparing)="onToolbarPreparing($event)">
+
+    <dxo-state-storing [enabled]="true" type="custom" [customLoad]="loadState" [customSave]="saveState"></dxo-state-storing>
 
     <dxo-scrolling mode="virtual"></dxo-scrolling>
 
@@ -204,20 +207,7 @@
     </div>
 
     <div *dxTemplate="let data of 'groupPicker'">
-      <dx-drop-down-box id="group-picker" placeholder="Select grouping" width="200">
-          <dx-list
-            [dataSource]="groupPickerOptions"
-            keyExpr="dataField"
-            itemTemplate="listItem"
-            selectionMode="multiple"
-            [showSelectionControls]="true"
-            [selectedItemKeys]="pickedGroups$ | async"
-            (onSelectionChanged)="groupPickerSelectionChanged($event)">
-            <div *dxTemplate="let item of 'listItem'">
-              <div [attr.data-test]="'group-item:' + item.dataField">{{item.name}}</div>
-            </div>
-          </dx-list>
-      </dx-drop-down-box>
+      <mep-grouping [selectedColumns]="pickedGroups$ | async" (selectedColumnsChange)="pickedGroups$.next($event)" [availableColumns]="groupPickerOptions"></mep-grouping>
     </div>
 
     <div *dxTemplate="let data of 'exportButton'">
@@ -226,7 +216,6 @@
       </button>
     </div>
   </dx-data-grid>
-
 </div>
 
 

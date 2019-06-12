@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
-import { AuthguardService } from '@hcworkspace/authenticate';
+import { MepAuthGuard } from '@hcworkspace/authenticate';
 import { SUMMARY_FEATURE_KEY, initialState as summaryInitialState, summaryReducer } from './+state/summary.reducer';
 import { SummaryEffects } from './+state/summary.effects';
 import { SummaryFacade } from './+state/summary.facade';
@@ -26,11 +26,13 @@ import { UiCommonModule } from '@hcworkspace/ui-common';
 import { ShareModule } from '@hcworkspace/share';
 import { PricedItemsOrderService } from './services/priced-items-order.service';
 import { MissingInformationWarningBoxComponent } from './components/priced-items/missing-information-warning-box/missing-information-warning-box.component';
+import { GroupingComponent } from './components/priced-items/grouping/grouping.component';
+import { FormsModule } from '@angular/forms';
 
 export const summaryRoutes: Route[] =
   [
     {
-      path: '', canActivate: [AuthguardService], component: SummaryComponent, resolve: [SummaryResolverService],
+      path: '', canActivate: [MepAuthGuard], component: SummaryComponent, resolve: [SummaryResolverService],
       children: [
         { path: '', component: PricedItemsComponent, },
         { path: 'priced-items', component: PricedItemsComponent },
@@ -41,6 +43,7 @@ export const summaryRoutes: Route[] =
 
 @NgModule({
   imports: [
+    FormsModule,
     UtilsCommonModule,
     UiCommonModule,
     CommonModule,
@@ -60,7 +63,7 @@ export const summaryRoutes: Route[] =
 
   ],
   declarations: [
-    SummaryComponent, SummaryNavigationComponent, QuotedItemsComponent, PricedItemsComponent, ItemsFromTakeoffComponent, ApplyDiscountComponent, MissingInformationWarningBoxComponent
+    SummaryComponent, SummaryNavigationComponent, QuotedItemsComponent, PricedItemsComponent, ItemsFromTakeoffComponent, ApplyDiscountComponent, MissingInformationWarningBoxComponent, GroupingComponent
   ],
   exports: [
     SummaryComponent, PricedItemsComponent, QuotedItemsComponent, SummaryNavigationComponent, ItemsFromTakeoffComponent, ApplyDiscountComponent

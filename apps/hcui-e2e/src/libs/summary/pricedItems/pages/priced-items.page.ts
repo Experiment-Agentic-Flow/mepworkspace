@@ -264,6 +264,18 @@ export class PricedItemsPage {
         }
     }
 
+    async expandGroups(...requiredHeaderRowText) {
+        for (let headerRowTextIndex = 0; headerRowTextIndex <= requiredHeaderRowText.length - 1; headerRowTextIndex++) {
+                await this.getGroupToggleArrow(requiredHeaderRowText[headerRowTextIndex]).click();
+        }
+    }
+
+    async collapseGroups(...requiredHeaderRowText) {
+        for (let headerRowTextIndex = 0; headerRowTextIndex <= requiredHeaderRowText.length - 1; headerRowTextIndex++) {
+                await this.getGroupToggleArrow(requiredHeaderRowText[headerRowTextIndex]).click();
+        }
+    }
+
     expandGroup(requiredHeaderRowText): void {
         this.isGroupExpanded(requiredHeaderRowText).then((groupExpanded) => {
             if (groupExpanded === false) {
