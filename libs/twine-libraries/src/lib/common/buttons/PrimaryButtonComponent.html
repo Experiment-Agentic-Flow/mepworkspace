@@ -1,11 +1,12 @@
 <button
   class="primary-button centerVertical d-flex flex-row"
-  [ngClass]="isButtonMedium ? 'text-button-medium' : 'text-button'"
+  [ngClass]="[(isButtonMedium)? 'text-button-medium' : 'text-button', (isColorChanged)? 'primary-button-small' : 'text-button']"
   id="{{id}}Button"
   [disabled]="disabled"
   [title]="title"
   [style.width]="width"
   [style.height]="height"
+  [style.border-radius]="borderRadius"
   (click)="buttonClicked()"
   (keyup)="onKeyUp($event)"
 >

@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
-import { AuthguardService } from '@hcworkspace/authenticate';
+import { MepAuthGuard } from '@hcworkspace/authenticate';
 import { SUMMARY_FEATURE_KEY, initialState as summaryInitialState, summaryReducer } from './+state/summary.reducer';
 import { SummaryEffects } from './+state/summary.effects';
 import { SummaryFacade } from './+state/summary.facade';
@@ -32,7 +32,7 @@ import { FormsModule } from '@angular/forms';
 export const summaryRoutes: Route[] =
   [
     {
-      path: '', canActivate: [AuthguardService], component: SummaryComponent, resolve: [SummaryResolverService],
+      path: '', canActivate: [MepAuthGuard], component: SummaryComponent, resolve: [SummaryResolverService],
       children: [
         { path: '', component: PricedItemsComponent, },
         { path: 'priced-items', component: PricedItemsComponent },
