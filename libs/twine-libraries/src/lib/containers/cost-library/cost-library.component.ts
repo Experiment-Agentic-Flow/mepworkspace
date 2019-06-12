@@ -274,25 +274,27 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     public addItem() {
         const item = new ItemVM();
         item.libraryId = this.library.id;
-        item.id = undefined;
+        item.id = Guid.create().toString(); 
+        item.code = undefined;
+        item.takeoffUnit = "";
+        item.formulaId = "";
+
     	// support notion of a isSampleLib
         if (this.library.isSampleLib)
+            {
             item.id = `Test Item Id ${Math.random()}`;
-        else
-            item.id = Guid.create().toString();       
-
-        item.description = `Test Item ${Math.random()}`;  // TODO: I18N
-        item.takeoffUnit = "each";
-        item.code = undefined;
-        if (this.library.isSampleLib)
             item.code = (Math.random() * 10000).toString();
+            item.description = `Test Item ${Math.random()}`;  // TODO: I18N
+            item.takeoffUnit = "each";
+            item.formulaId = "1";
+            }
 
-        item.formulaId = "1";
         item.costs = {};
         item.wbses = {};
 
-        this.library.items.push(item);
-        this.itemsContainerComponent.addItemRow(item);
+        if (this.itemsContainerComponent.addItemRow(item))
+            this.library.items.push(item);
+
     }
 
   /*   Adding item to DB happens when the user enters a unique code, not right here.  See addItem() just above 
@@ -698,6 +700,23 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     wbs9.code = "AA";
     wbs9.name = "Insured";
     library.systemWbses.push(wbs9);
+
+    // add some mock JCCs so QA can test presence of JCC in cost tab
+    let jcc = new WbsVM();
+    jcc.id = "1";
+    jcc.wbsType = wbsJccWbsType;
+    jcc.code = "17";
+    jcc.name = "JCC1";
+    wbsJccWbsType.wbses.push(jcc);
+    library.systemWbses.push(jcc);
+
+    jcc = new WbsVM();
+    jcc.id = "18";
+    jcc.wbsType = wbsJccWbsType;
+    jcc.code = "02";
+    jcc.name = "JCC2";
+    wbsJccWbsType.wbses.push(jcc);
+    library.systemWbses.push(jcc);
 
     library.enablePricing = true;
     library.costCenters = [];

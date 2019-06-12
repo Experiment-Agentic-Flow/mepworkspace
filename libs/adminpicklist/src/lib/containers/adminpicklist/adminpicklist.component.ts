@@ -143,18 +143,16 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   }
 
   onDeleteSystemSelected(e: SystemViewModel) {
-    //confirm('Are you sure you want to Delete the System: ' + e.name + '? ', 'Delete System')
-    
     const result = custom({
-      title: "Delete System",
-      message: "Are you sure you want to delete the system: " + e.name + "?",
+      title: "Remove System",
+      message: "Are you sure you want to remove the system: " + e.name + "?",
       buttons: [{
         text: "Cancel",
         onClick: (e) => {
           return false;
         }
       }, {
-        text: "Delete",
+        text: "Remove",
         elementAttr: { class: 'modal-delete-button' },
         onClick: (e) => {
           return true;

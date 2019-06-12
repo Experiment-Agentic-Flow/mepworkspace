@@ -12,6 +12,8 @@ import { LocaleService } from "@hcworkspace/share";
 import { PricedItemsOrderService } from "../../services/priced-items-order.service";
 import { PricedItemViewModel } from "./priced-item.view-model";
 import { hot } from "jasmine-marbles";
+import { AuthFacade } from "@hcworkspace/persist";
+import { StateService } from "../../application-services/state.service";
 
 @Directive({
   // tslint:disable-next-line:directive-selector
@@ -71,9 +73,9 @@ describe('Priced items component', () => {
       providers: [
         PricedItemsComponent,
         { provide: SummaryFacade, useFactory: () => summaryFacade },
+        { provide: StateService, useValue: { userId$: of() } },
         { provide: LocaleService, useFactory: () => localeFacade },
-        { provide: PricedItemsOrderService, useFactory: () => pricedItemsOrderServiceFacade }
-
+        { provide: PricedItemsOrderService, useFactory: () => pricedItemsOrderServiceFacade },
       ]
     }).compileComponents();
   }));
@@ -1238,35 +1240,109 @@ describe('Priced items component', () => {
     });
   });
 
-  describe('sortForItemTypeGrouping', () => {
+  describe('grid state persistance', () => {
+    it('gridStateKey$ should provide the grid state key', () => {
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.userId$ = of('user-id');
 
-    it('should NOT provide an order index if the column is not itemType', () => {
-
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      const options = { name: 'otherColumn', totalValue: undefined };
-      subject.sortForItemTypeGrouping(options);
-      expect(options.totalValue).toBeUndefined();
-
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      fixture.componentInstance.ngOnInit();
+      
+      expect(fixture.componentInstance.gridStateKey$.value).toBe('priced-items-grid-user-state-user-id');   
     });
 
-    it('should initialize order index if summaryProcess = start', () => {
+    it('saveState should save to local storage and exclude selectedRowKeys', () => {
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.userId$ = of('user-id');
 
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      const options = { name: 'itemTypeSummary', totalValue: undefined, summaryProcess: 'start' };
-      subject.sortForItemTypeGrouping(options);
-      expect(options.totalValue).toEqual(-1);
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      fixture.componentInstance.ngOnInit();
+      
+      window.localStorage.setItem = jasmine.createSpy('setItem');
+      fixture.componentInstance.saveState(<any>{ otherState: 'other', selectedRowKeys: [ 'a', 'b' ] });
 
+      expect(window.localStorage.setItem).toHaveBeenCalledWith('priced-items-grid-user-state-user-id', JSON.stringify({ otherState: 'other', selectedRowKeys: [ ] }));
     });
 
-    it('should map the order index if summaryProcess = calculate', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      const options = { name: 'itemTypeSummary', value: { itemType: 'Pipe' }, totalValue: undefined, summaryProcess: 'calculate' };
-      const service: PricedItemsOrderService = TestBed.get(PricedItemsOrderService);
-      spyOn(service, 'getItemTypeIndex').and.returnValue(0);
-      subject.sortForItemTypeGrouping(options);
-      expect(options.totalValue).toEqual(0);
+    it('loadState should return undefined if state is invalid', () => {
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.userId$ = of('user-id');
+
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      fixture.componentInstance.ngOnInit();
+      
+      window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue('not valid JSON');
+      fixture.componentInstance.loadState();
+
+      expect(fixture.componentInstance.loadState()).toBeUndefined();
     });
 
+    it('loadState should return parsed object from state', () => {
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.userId$ = of('user-id');
+
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      fixture.componentInstance.ngOnInit();
+      
+      window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue('{ "otherState": "other" }');
+      fixture.componentInstance.loadState();
+
+      expect(fixture.componentInstance.loadState()).toEqual({ otherState: 'other' });
+    });
+
+    it('loadState should return call getItem with the correct key', () => {
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.userId$ = of('user-id');
+
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      fixture.componentInstance.ngOnInit();
+      
+      window.localStorage.getItem = jasmine.createSpy('getItem');
+      fixture.componentInstance.loadState();
+
+      expect(window.localStorage.getItem).toHaveBeenCalledWith('priced-items-grid-user-state-user-id');
+    });
+
+    describe('sortForItemTypeGrouping', () => {
+      it('should NOT provide an order index if the column is not itemType', () => {
+
+        const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+        const options = { name: 'otherColumn', totalValue: undefined };
+        subject.sortForItemTypeGrouping(options);
+        expect(options.totalValue).toBeUndefined();
+
+      });
+
+      it('should initialize order index if summaryProcess = start', () => {
+
+        const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+        const options = { name: 'itemTypeSummary', totalValue: undefined, summaryProcess: 'start' };
+        subject.sortForItemTypeGrouping(options);
+        expect(options.totalValue).toEqual(-1);
+
+      });
+
+      it('should map the order index if summaryProcess = calculate', () => {
+
+        const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+        const options = { name: 'itemTypeSummary', value: { itemType: 'Pipe' }, totalValue: undefined, summaryProcess: 'calculate' };
+        const service: PricedItemsOrderService = TestBed.get(PricedItemsOrderService);
+        spyOn(service, 'getItemTypeIndex').and.returnValue(0);
+        subject.sortForItemTypeGrouping(options);
+        expect(options.totalValue).toEqual(0);
+
+      });
+
+      it('should map the order index if summaryProcess = calculate', () => {
+        const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+        const options = { name: 'itemTypeSummary', value: { itemType: 'Pipe' }, totalValue: undefined, summaryProcess: 'calculate' };
+        const service: PricedItemsOrderService = TestBed.get(PricedItemsOrderService);
+        spyOn(service, 'getItemTypeIndex').and.returnValue(0);
+        subject.sortForItemTypeGrouping(options);
+        expect(options.totalValue).toEqual(0);
+      });
+    });
+      
     describe('exportToExcel', () => {
       it('should call exportToExcel on the data grid with the selection only flag set to true if there are selected items.', () => {
         const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
