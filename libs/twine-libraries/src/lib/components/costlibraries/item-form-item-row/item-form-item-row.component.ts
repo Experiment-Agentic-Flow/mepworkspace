@@ -369,8 +369,8 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
             if ( ! this.logicItemCode.textInputLogic.hasChanges)
                 return;
             
-                const maxLength = ItemDto.constraints.code.maxLength
-                const minLength = ItemDto.constraints.code.minLength
+            const maxLength = ItemDto.constraints.code.maxLength
+            const minLength = ItemDto.constraints.code.minLength
             
             if (itemKey.length > maxLength) {
                 errorCode = "FieldDataError_FieldMustBeFewerChars"; 
