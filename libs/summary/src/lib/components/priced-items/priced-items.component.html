@@ -6,6 +6,7 @@
 
   <dx-data-grid id="priced-items-grid" #pricedItemsGrid
     [dataSource]="dataSource$ | async" showRowLines="true" [showBorders]="true"
+    [allowColumnReordering]="true"
     (onExporting)="onExporting($event)"
     (onExported)="onExported($event)"
     (onRowExpanding)="onRowExpanding($event)"
@@ -17,6 +18,8 @@
     (onSelectionChanged)="onSelectionChanged($event)"
     [selectedRowKeys]="selectedPricedItems$ | async"
     (onToolbarPreparing)="onToolbarPreparing($event)">
+
+    <dxo-state-storing [enabled]="true" type="custom" [customLoad]="loadState" [customSave]="saveState"></dxo-state-storing>
 
     <dxo-scrolling mode="virtual"></dxo-scrolling>
 
