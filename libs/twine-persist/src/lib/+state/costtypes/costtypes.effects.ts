@@ -21,6 +21,7 @@ import {
 } from './costtypes.actions';
 import { map, mapTo, mergeMap } from 'rxjs/operators';
 import { CosttypeService } from '../../costtypes/services/costtypes.service';
+import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
 
 @Injectable()
 export class CosttypesEffects {
@@ -44,7 +45,7 @@ export class CosttypesEffects {
   @Effect()
   createCostType$ = this.dataPersistence.pessimisticUpdate(CosttypesActionTypes.CreateCostType, {
     run: (action: CreateCostType) => {
-      return this.costTypesService.createCostType(action.payload).pipe(mergeMap(data => [new CostTypeCreated(data)]));
+      return this.costTypesService.add(action.payload).pipe(mergeMap(data => [new CostTypeCreated(data)]));
     },
     onError: (action: CreateCostType, error) => {
       console.error('Error', error);
@@ -55,8 +56,7 @@ export class CosttypesEffects {
   @Effect()
   editCostType$ = this.dataPersistence.pessimisticUpdate(CosttypesActionTypes.CostTypeEdit, {
     run: (action: CostTypeEdit) => {
-      return this.costTypesService.editCostType(action.payload.id, action.payload.costtype).pipe(mergeMap(data => [new CostTypeEdited
-        (data)]));
+      return this.costTypesService.update<CostTypeDto>(action.payload.id, action.patch).pipe(mergeMap(data => [new CostTypeEdited(data)]));
     },
     onError: (action: CostTypeEdit, error) => {
       console.error('Error', error);
@@ -67,7 +67,7 @@ export class CosttypesEffects {
   @Effect()
   deleteCostType$ = this.dataPersistence.fetch(CosttypesActionTypes.CostTypeDelete, {
     run: (action: CostTypeDelete) => {
-      return this.costTypesService.deleteCostType(action.id).pipe(mapTo(new CostTypeDeleted(action.id)));
+      return this.costTypesService.delete(action.id).pipe(mapTo(new CostTypeDeleted(action.id)));
     },
     onError: (action: CostTypeDelete, error) => {
       console.error('Error', error);
@@ -78,7 +78,7 @@ export class CosttypesEffects {
   @Effect()
   duplicateCostType$ = this.dataPersistence.fetch(CosttypesActionTypes.DuplicateCostType, {
     run: (action: DuplicateCostType) => {
-      return this.costTypesService.duplicateCostType(action.payload).pipe(mapTo(new CostTypeDuplicated()));
+      return this.costTypesService.duplicateCostType(action.payload.id).pipe(mergeMap(data => [new CostTypeDuplicated(data)]));
     },
     onError: (action: DuplicateCostType, error) => {
       console.error('Error', error);
