@@ -1,6 +1,7 @@
 import { Component, OnInit,Input } from '@angular/core';
 import { CosttypesFacade, CostCenter } from '@hcworkspace/twine-persist';
-import { CostTypeDto } from '@hcworkspace/twine-persist';
+// tslint:disable-next-line: nx-enforce-module-boundaries
+import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
 import { CosttypeRowComponent } from '../costtype-row/costtype-row.component';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { TextInputLogic } from '../../common/textinput/TextInputLogic';
@@ -19,7 +20,7 @@ export class CosttypeTableComponent implements OnInit {
 
   getElementText = LocalizationManager.getElementText;
   costtypes$ = null;
-  costTypeData: CostTypeDto[];
+  costTypeData: CostTypeDto[] = [];
   moreMenuItems: DropdownItem[] = [];
   dateModified: Date;
   isSidePanel = false;
@@ -30,7 +31,12 @@ export class CosttypeTableComponent implements OnInit {
 
   async ngOnInit() {
     this.costtypefacade.allCosttypes$.subscribe(results => {
-    this.costTypeData = Object.assign([], <CostTypeDto[]>results);
+      this.costTypeData = [];
+      results.forEach( result => {
+        let costType= new CostTypeDto();
+        Object.assign(costType, result);
+        this.costTypeData.push(costType);
+      });
      });
 
     this.costtypes$ = this.costtypefacade.allCosttypes$;
@@ -97,7 +103,7 @@ ngAfterViewChecked() {
   private costTypeDeleted(costType: CostTypeDto) {
     // Can't undo delete since its users are moved
     costType.pendingDelete = false;
-    this.costtypefacade.deleteCostType(costType.id);
+    this.costTypeData.remove(costType);
     this.scrollToBottom();
   }
 
@@ -116,10 +122,7 @@ ngAfterViewChecked() {
     console.log("success duplicating: " + costTypeDto.name);
     if(data){
     costTypeDto.pendingDuplicate = false;
-    let newData = Object.assign({},costTypeDto);
-    newData.id = Guid.create().toString();
-    newData.name = "Copy of " + newData.name
-    this.costtypefacade.duplicateCostType(newData);
+    this.costtypefacade.duplicateCostType(costTypeDto);
     this.scrollToBottom();
     }
   }
@@ -142,6 +145,7 @@ ngAfterViewChecked() {
         costCategory.pendingDelete = false;
         costCategory = this.costTypeData[i];
         console.log(costCategory);
+        this.costtypefacade.deleteCostType(id);
         this.costTypeDeleted(costCategory);
       }
     }
