@@ -44,7 +44,7 @@ describe('Delete estimate', () => {
             if (result.status === 'failed') {
 
                 let retryHelper = new RetryHelper();
-                let specName = 'edit-estimate.e2e-spec.ts';
+                let specName = 'delete-estimate.e2e-spec.ts';
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);
             };
