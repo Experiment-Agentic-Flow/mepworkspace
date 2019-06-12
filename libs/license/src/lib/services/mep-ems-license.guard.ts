@@ -15,6 +15,7 @@ export class MepEmsLicenseGuard implements CanActivate {
 
   waitForSession(): Observable<boolean> {
     return this.authService.sessionAcquired$.pipe(
+      watch('licensed session', 60),
       filter(acq => acq),
       switchMap(  () => {
         return of(true);
@@ -47,6 +48,7 @@ export class MepEmsLicenseGuard implements CanActivate {
       watch('license validation', 60),
       switchMap( ([complete, valid, customer]) => {
         if (valid) {
+          this.authService.getSession();
           return this.waitForSession();
         }
         else {
@@ -75,6 +77,7 @@ export class MepEmsLicenseGuard implements CanActivate {
   }
 
   canActivate(): boolean | UrlTree | Observable<boolean | UrlTree> | Promise<boolean | UrlTree> {
+    this.authService.clearSession();
     return this.waitForCustomerClaim();
   }
 

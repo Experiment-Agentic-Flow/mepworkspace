@@ -241,7 +241,7 @@ describe("Verify Dashboard Page", () => {
 
     it('Verify that upon clicking the created project in the most recents item, it navigates to project inventory page', () => {
         dashboardPage.nameList.first().click();
-        browserWaitHelper.waitForTextToBePresentInElement(projectInventory.projectTitle, MyGlobals.projectsList[7]);
+        browserWaitHelper.waitForTextToBePresentInElement(projectInventory.headerProjectName, MyGlobals.projectsList[7]);
         browserWaitHelper.waitForElement(projectInventory.projectInventoryCrumb);
     });
 
