@@ -294,7 +294,7 @@
         <mep-takeoffinstruct></mep-takeoffinstruct>
       </div>
 
-      <div>
+      <div *ngIf="enableOST">
         <div id="input_container">
           <dx-text-box valueChangeEvent="keyup" [showClearButton]="true" class="searchAuditTextBox" id="searchAuditTxt"
              placeholder="&nbsp;&nbsp;Search audit..."
@@ -304,7 +304,6 @@
              http://plnkr.co/edit/7uC5ksmfRbTFMUr1etmu?p=preview-->
           <span id="input_img" class="fas fa-search"></span>
         </div>
-
       </div>
 
       <dx-popup [width]="1200" [height]="900" [showTitle]="true" title="Let's see if the item already exists"
