@@ -5,9 +5,8 @@ import { UploadDrawingsPage } from '../../../common_e2e_files/pages/drawings/upl
 
  
 export class SystemsHelper {
-    
-    
-    public addSystem(): any {
+
+    private commonStepsToAddSystem(): any {
 
         let uploadDrawingsPage = new UploadDrawingsPage();
         let systemsPicklistPage = new SystemsPicklistPage();
@@ -17,6 +16,15 @@ export class SystemsHelper {
         systemsPicklistPage.clickAddSystemsButton();
 
         systemsPicklistPage.selectPotableWaterColdDropdownItem();
+
+    };
+    
+    
+    public addSystem(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+
+        this.commonStepsToAddSystem();
 
         // this causes the screen to scroll to the bottom of the page
         browser.executeScript('window.scrollTo(0,10000)');
@@ -132,6 +140,27 @@ export class SystemsHelper {
         arrayOfPickLists[1] = systemsPicklistPage.returnPEXCrimpExpansionBrassFittingsPicklistDropdown();
 
         return arrayOfPickLists;
+
+    };
+
+    public addSystemCancel(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+
+        this.commonStepsToAddSystem();
+
+        // this causes the screen to scroll to the bottom of the page
+        browser.executeScript('window.scrollTo(0,10000)');
+
+        systemsPicklistPage.clickCancelAddSystemButton();
+
+    };
+
+    public verifyAddSystemCancel(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+
+        return systemsPicklistPage.potableWaterCold.isPresent();
 
     };
  

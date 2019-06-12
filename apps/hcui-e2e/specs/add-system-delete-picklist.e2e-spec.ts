@@ -5,7 +5,7 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 
 
-describe('Add System delete picklist', () => {
+describe('Add System Delete Picklist', () => {
 
     beforeAll(() => {
 

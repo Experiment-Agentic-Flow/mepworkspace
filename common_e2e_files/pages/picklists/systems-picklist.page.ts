@@ -22,6 +22,7 @@ export class SystemsPicklistPage {
     trashCanIcon = element.all(by.css('[class="picklist-remove"]'));
     PEXCrimpExpansionPlasticFittingsPicklistDropdown = element(by.cssContainingText('.picklist-element', ' PEX, Crimp/Expansion, Plastic Fittings '));
     PEXCrimpExpansionBrassFittingsPicklistDropdown = element(by.cssContainingText('.picklist-element', ' PEX, Crimp/Expansion, Brass Fittings '));
+    cancelAddSystemButton = element(by.id('btnCancelSystem'));
     
 
     
@@ -160,6 +161,15 @@ export class SystemsPicklistPage {
         browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.PEXCrimpExpansionBrassFittingsPicklistDropdown);
 
         return this.PEXCrimpExpansionBrassFittingsPicklistDropdown.getText();
+
+    };
+
+    public clickCancelAddSystemButton(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.cancelAddSystemButton);
+
+        this.cancelAddSystemButton.click();
 
     };
  
