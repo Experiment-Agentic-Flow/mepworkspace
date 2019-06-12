@@ -14,5 +14,4 @@ export const summaryConfig: SummaryConfig =
 {
   summaryURI: env.summaryURI,
   production: env.production,
-  getSelectedEstimateId
 }
