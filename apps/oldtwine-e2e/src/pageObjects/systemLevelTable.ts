@@ -1,15 +1,15 @@
 import { element, by } from 'protractor';
-import { AdminDashboard } from './adminDashboardPage';
-import { NavigationHelper } from '../utils/navigationHelper.util';
+import { Common } from '../utils/common.util';
 
 const jsonSystemLevelTable = require('../testData/systemLevelTableData.json');
 
-const adminDashboard = new AdminDashboard();
-const navigationHelper = new NavigationHelper();
+const common = new Common();
 
 export class SystemLevelTables {
-    systemTableHeader = element(by.id("system-level-tables-title-bar"));
+    systemLevelTableHeader = element(by.id("system-level-tables-title-bar"));
     newTableButton = element(by.id("system-new-tableButton"));
+    newTableDropDownList = element(by.className("dropdown-menu dropdown-list dropdown-menu-right show"));
+    newTableDropDownListItems = element.all(by.css("ul[class='dropdown-menu dropdown-list dropdown-menu-right show'] li a"));
     systemTableScrollBar = element(by.css("div[class='system-level-table-scrollbar']"));
     systemTableColumn1 = element(by.id("name"));
     systemTableColumn2 = element(by.id("owner"));
@@ -45,7 +45,7 @@ export class SystemLevelTables {
 
     //Method to verify the UI components of system level table
     verifyTheUXOfsystemLevelTableComponents(): void {
-        this.verifyUXOfSystemLevelTableColumn(this.systemTableHeader, jsonSystemLevelTable.systemLevelTableComponents.SLTSectionHeader);
+        this.verifyUXOfSystemLevelTableColumn(this.systemLevelTableHeader, jsonSystemLevelTable.systemLevelTableComponents.SLTSectionHeader);
         this.verifyUXOfSystemLevelTableColumn(this.systemTableColumn1, jsonSystemLevelTable.systemLevelTableComponents.columnName);
         this.verifyUXOfSystemLevelTableColumn(this.systemTableColumn2, jsonSystemLevelTable.systemLevelTableComponents.columnOwner);
         this.verifyUXOfSystemLevelTableColumn(this.systemTableColumn3, jsonSystemLevelTable.systemLevelTableComponents.columnModified);
@@ -58,5 +58,16 @@ export class SystemLevelTables {
         // this.verifyUXOfSystemLevelTableRow(this.tableRow6, this.expandCollapseIcon.get(5), jsonSystemLevelTable.systemLevelTableComponents.tableMenu6);
         // this.verifyUXOfSystemLevelTableRow(this.tableRow7, this.expandCollapseIcon.get(6), jsonSystemLevelTable.systemLevelTableComponents.tableMenu7);
         // this.verifyUXOfSystemLevelTableRow(this.tableRow8, this.expandCollapseIcon.get(7), jsonSystemLevelTable.systemLevelTableComponents.tableMenu8);
+    }
+
+    //Method to make sure that the option is disabled and grayed out
+    ensureOptionIsDisabled(listItems): void {
+        this.newTableButton.click().then(() => {
+            expect(listItems.getAttribute("ng-reflect-ng-class")).toBe("disabled");
+            common.retrieveColor(listItems, "color", jsonSystemLevelTable.colourCodeRgb.greyedOutListItem, jsonSystemLevelTable.colourCodeRgba.greyedOutListItem);
+            expect(listItems.getCssValue("cursor")).toBe(jsonSystemLevelTable.cssAttributeValue.cursor);
+        }).then(() => {
+            this.newTableButton.click();
+        })
     }
 }
