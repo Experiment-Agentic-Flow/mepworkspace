@@ -6,9 +6,7 @@ import { BrowserWaitHelper } from "../utils/browserWaitHelper.util";
 import { browser } from "protractor";
 import { LoginPage } from "../pageObjects/loginPage";
 import { protractor } from "protractor/built/ptor";
-import { DashboardPage } from "../pageObjects/dashboardPage";
 import { MyGlobals } from "../../globals";
-import { LeftNavigationPanel } from "../pageObjects/leftNavigationPanel";
 
 const navigationHelper = new NavigationHelper();
 const browserWaitHelper = new BrowserWaitHelper();
@@ -17,13 +15,9 @@ const params = browser.params;
 const loginPage = new LoginPage();
 const libraries = new Libraries();
 const costLibraryCreationWizard = new CostLibraryCreationWizard();
-const dashboardPage = new DashboardPage();
-const leftNavigationPanel = new LeftNavigationPanel();
 
-const jsonLogin = require('../testData/loginData.json')
 const jsonCostLibraryCreationWizard = require('../testData/costLibraryCreationWizardData.json')
 const jsonCostLibrarySectionData = require('../testData/costLibrarySectionData.json')
-const jsonSystemLevelTable = require('../testData/systemLevelTableData.json');
 
 describe("Verify the cost library section", () => {
 
