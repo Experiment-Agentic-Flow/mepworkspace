@@ -11,8 +11,8 @@ exports.config = {
     params: {
         username: 'venkateshkumar_selvarajan@trimble.com',
         password: 'Welcome@123',
-        baseUrl:  'http://localhost:4200/'
-        // baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
+         baseUrl:  'http://localhost:4200/'
+       // baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
         // baseUrl: 'https://staging.stimating.com/twine/'
     },
     multiCapabilities: [
@@ -22,8 +22,9 @@ exports.config = {
     framework: 'jasmine',
     specs: [
         // './src/**/DashboardSpec.ts',
-        // './src/**/CostTypesTableSpec.ts',
-        // './src/**/SystemLevelTableSpec.ts'
+       // './src/**/CostTypesTableSpec.ts',
+         './src/**/SystemLevelTableSpec.ts',
+       // './src/**/WBSCreationWizardSpec.ts'
         //  './src/**/ProjectInventorySpec.ts'
         //'./src/**/EstimateLayoutSpec.ts'
         // './src/**/CreateNewEstimateSpec.ts'
@@ -45,8 +46,8 @@ exports.config = {
         let globals = require('protractor');
         let browser = globals.browser;
         browser.ignoreSynchronization = true;
-        browser.get("http://localhost:4200/");
-        // browser.get("https://dev-twine.trimbleplatform.ninja/")
+         browser.get("http://localhost:4200/");
+     //   browser.get("https://dev-twine.trimbleplatform.ninja/")
         // browser.get("https://staging.stimating.com/twine/");
         browser.manage().window().maximize();
         browser.manage().timeouts().implicitlyWait(20000);

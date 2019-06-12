@@ -23,17 +23,37 @@
         "newTableButtonDefaultState": "rgb(0, 67, 123)",
         "newTableButtonSelectedState": "rgb(23, 125, 182)",
         "defaultColourIcon": "rgb(255, 255, 255)",
-        "changedColourIcon": "rgb(0, 154, 217)"
+        "changedColourIcon": "rgb(0, 154, 217)",
+        "greyedOutListItem": "rgb(211, 211, 211)"
     },
     "colourCodeRgba": {
         "panelBorderColour": "4px solid rgba(0, 154, 217, 1)",
         "newTableButtonDefaultState": "rgba(0, 67, 123, 1)",
         "newTableButtonSelectedState": "rgba(23, 125, 182, 1)",
         "defaultColourIcon": "rgba(255, 255, 255, 1)",
-        "changedColourIcon": "rgba(0, 154, 217, 1)"
+        "changedColourIcon": "rgba(0, 154, 217, 1)",
+        "greyedOutListItem": "rgba(211, 211, 211, 1)"
     },
     "expandCollapseIcon": {
         "collapse": "ticons ticons-chevron_down",
         "expand": "ticons ticons-content_subtract"
+    },
+    "buttonText": {
+        "newTable": "NEW TABLE"
+    },
+    "dropDownListItems": {
+        "newTable": [
+            "Work Breakdown Structure (WBS)",
+            "Formulas",
+            "Labor Definition and Rates",
+            "Equipment Definition and Rates",
+            "Markups, Taxes, and Bonds"
+        ]
+    },
+    "toolTips": {
+        "wbsDropDownOption": "Create New Work Breakdown Structure (WBS)"
+    },
+    "cssAttributeValue": {
+        "cursor": "not-allowed"
     }
 }
