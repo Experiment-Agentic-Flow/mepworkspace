@@ -2,7 +2,7 @@ import { NgModule, ModuleWithProviders, Injector } from '@angular/core'
 import { CommonModule } from '@angular/common';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { DrawingComponent } from './containers/drawing/drawing.component';
-import { AuthguardService } from '@hcworkspace/authenticate';
+import { MepAuthGuard } from '@hcworkspace/authenticate';
 import { RouterModule, Route } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
@@ -40,7 +40,7 @@ import { DrawingRotationComponent } from './components/drawing-rotation/drawing-
 import { DrawingselectComponent } from './components/drawingselect/drawingselect.component';
 
 export const drawingRoutes: Route[] = [
-  { path: '', component: DrawingComponent, canActivate: [AuthguardService] }
+  { path: '', component: DrawingComponent, canActivate: [MepAuthGuard] }
 ];
 
 @NgModule({
