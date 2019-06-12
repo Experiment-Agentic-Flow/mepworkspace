@@ -31,6 +31,7 @@ export class DataEntryLogic {
     alwaysShowLabel: boolean;
     noBorder: boolean;
     showPlaceholders: boolean;
+    errorStateChanged: (elementId: string, inErrorState: boolean) => void;
 
     constructor(public id: string, public value: string | number | boolean | Date | undefined, public dataEntryInfo: DataEntryInfo, public dataChanged: (id: string, fieldName: string, dataType: DataType, value: any) => void) {
         const dataEntryMode = dataEntryInfo.dataEntryMode;
@@ -48,7 +49,7 @@ export class DataEntryLogic {
             this.textInputLogic = new TextInputLogic(mode, dataEntryInfo.format);
             this.textInputLogic.setInitialValue(valueStringOrNumber);
             this.textInputEscapeKeyReverts = true;
-            this.textInputRestoreFocusOnError = false;
+            this.textInputRestoreFocusOnError = true;
             
             // these are basic that you can get  for just sending in a textInputRules, if you need something more complicated implement it on the textInputLogic after you create this constructor completes
             if (this.dataEntryInfo.textInputRules) {
@@ -138,10 +139,14 @@ export class DataEntryLogic {
     
         }
 
+        if (this.errorStateChanged) {
+            if ((this.textInputLogic.errorCode === "") !== (errorCode === ""))
+                this.errorStateChanged(this.id, errorCode !== "");
+        }
 
         this.textInputLogic.errorCode = errorCode;
         this.textInputLogic.errorArgs = errorArgs;
-        return errorCode == "";
+        return errorCode === "";
     }
 
     validateTextInputOnBlur(): boolean {
@@ -159,9 +164,15 @@ export class DataEntryLogic {
             errorCode = "FieldDataError_FieldMustBeMoreChars"; 
             errorArgs = { minLength: minLength }; 
         }
+ 
+        if (this.errorStateChanged) {
+            if ((this.textInputLogic.errorCode === "") !== (errorCode === ""))
+                this.errorStateChanged(this.id, errorCode !== "");
+        }
+
         this.textInputLogic.errorCode = errorCode;
         this.textInputLogic.errorArgs = errorArgs;
-        return errorCode == "";
+        return errorCode === "";
     }
 
 
