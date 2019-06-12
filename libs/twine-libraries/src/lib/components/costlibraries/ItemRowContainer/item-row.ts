@@ -35,7 +35,7 @@ export class ItemRow {
     //public costCenters: CostCenter[];
     private _showTheseCostCenters: CostCenter[];
     private _showTheseWbsTypes: WbsType[] = [];
-    public errorIds: string[] = [];
+    public errorIds: string[] = []; // when a control goes into an error state (e.g. the field is too long) then we add the id of the of the control here
     public collections: ItemRowCollections;
     public isExpanded: boolean;
     public isSelected = false;
