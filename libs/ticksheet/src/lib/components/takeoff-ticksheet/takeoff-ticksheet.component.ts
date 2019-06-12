@@ -601,6 +601,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   onCancelCustomSize(e) {
     this.addCustomSizeVisible = false;
+
+    this.loadingEvent.emit(false);
   }
 
   private getPicklistById(id) {
