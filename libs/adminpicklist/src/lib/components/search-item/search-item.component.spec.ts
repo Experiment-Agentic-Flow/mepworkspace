@@ -142,7 +142,7 @@ describe('SearchItemComponent', () => {
     },
     'data': {'fittingEntryID': 'a', 'base64Image': '', 'textMatchScore': ''}  };
 
-    subject.rowPreparedHandler(event);
+    //subject.rowPreparedHandler(event);
     fixture.detectChanges();
     expect(subject.currentKey).toBe(11);
   });

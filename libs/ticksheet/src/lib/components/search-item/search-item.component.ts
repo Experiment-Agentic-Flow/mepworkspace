@@ -17,8 +17,8 @@ export class SearchItemComponent implements OnInit {
   @Output() cancelNewItem: EventEmitter<any> = new EventEmitter();
 
   @ViewChild("btnSelectItem") btnSelectItem: DxButtonComponent;
-  @ViewChild('searchForm') searchForm: DxFormComponent;
-  searchItem = { searchTerm: ''};
+  @ViewChild('searchBDForm') searchBDForm: DxFormComponent;
+  searchItem = { unitsOriginID: true, searchTerm: null, manufacturerID: null };
   showSearchResults = false;
   createItemText: string;
 
@@ -26,10 +26,10 @@ export class SearchItemComponent implements OnInit {
   currentKey = -1;
   fittingEntryId: string;
   searchTerm$: Observable<string>;
+
   constructor(private ticksheetService: TicksheetService, public sanitizer: DomSanitizer) { }
 
   ngOnInit() {
-    //this.searchItem.searchTerm = this.searchTerm;
     this.btnSelectItem.disabled = true;
     this.initSearchTerm();
   }
@@ -50,38 +50,10 @@ export class SearchItemComponent implements OnInit {
   }
   rowClicked(event) {
 
-    if (event.rowType !== "data")
-      return;
-    if (this.currentKey > -1 && this.currentKey !== event.key) {
-      const prevIndex = event.component.getRowIndexByKey(this.currentKey);
-      event.component.getRowElement(prevIndex).forEach(el => el.classList.remove("customColor"));
-
-    }
-    this.currentKey = event.key;
-    setTimeout(() => {
-      const index = event.component.getRowIndexByKey(this.currentKey);
-      event.component.getRowElement(index).forEach(el => el.classList.add("customColor"));
-    }, 0);
-
     this.fittingEntryId = event.data.fittingEntryID,
     this.btnSelectItem.disabled = false;
 
     //consider a confirm dialog and consider checking for dups first in grid
-  }
-
-  rowPreparedHandler(event) {
-    if (event.rowType !== "data")
-      return;
-
-    setTimeout(() => {
-      const isEditing = event.rowElement.querySelector(".dx-focused") != null;
-      if (isEditing && !event.rowElement.classList.contains("customColor")) { // a new row is editing 
-        const prevIndex = event.component.getRowIndexByKey(this.currentKey);
-        event.component.getRowElement(prevIndex).forEach(el => el.classList.remove("customColor"));
-        event.rowElement.classList.add("customColor");
-        this.currentKey = event.key;
-      }
-    }, 50);
   }
 
   onCreateJobItem() {
@@ -91,9 +63,11 @@ export class SearchItemComponent implements OnInit {
   onSearch() {
     const catalogBody: FittingDataFilter = {
       searchWords: this.searchItem.searchTerm,
-      measurementSystem : MeasurementSystem.UsScale,
       startRecordIndex: 0,
-      recordCount: 1000
+      recordCount: 1000,
+      unitsOriginID:  this.searchItem.unitsOriginID ? 1: null,
+      manufacturerID: this.searchItem.manufacturerID,
+      productDisciplineID: 2
     }
 
     this.ticksheetService.searchBuildingData(catalogBody).subscribe(results => {
@@ -104,5 +78,11 @@ export class SearchItemComponent implements OnInit {
     });
     this.showSearchResults = true;
   
+  }
+
+  resetForm(){
+    this.searchBDForm.instance.resetValues();
+    this.searchItem.unitsOriginID = true;
+    this.searchBDForm.instance.option('formData', Object.assign({}, this.searchItem)) 
   }
 }
