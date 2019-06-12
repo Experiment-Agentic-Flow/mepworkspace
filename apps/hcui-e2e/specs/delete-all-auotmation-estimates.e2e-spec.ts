@@ -27,7 +27,7 @@ describe('Delete all automation estimates', () => {
     });
 
 
-    it('should delete all automation estimates',
+    it('Test01 should delete all automation estimates',
         () => {
             
             let estimateHelper = new EstimateHelper();
