@@ -17,6 +17,13 @@ export class SystemsPicklistPage {
     colorSelectorNavyBlue = element(by.css('[style="background-color: rgb(0, 11, 105); height: 32px; width: 32px;"]'));
     saveButton = element(by.css('[aria-label="Save"]'));
     colorSelectorPotableWaterColdNavyBlue = element(by.css('[style="background-color: rgb(0, 11, 105);"]'));
+    systemNameEditField = element(by.css('[class="system-select-holder"]')).element(by.css('[class="dx-texteditor-input"]'));
+    heatingHotWaterReturnDropdownItem = element(by.cssContainingText('.system-select-name', 'Heating Hot Water (Return)'));
+    trashCanIcon = element.all(by.css('[class="picklist-remove"]'));
+    PEXCrimpExpansionPlasticFittingsPicklistDropdown = element(by.cssContainingText('.picklist-element', ' PEX, Crimp/Expansion, Plastic Fittings '));
+    PEXCrimpExpansionBrassFittingsPicklistDropdown = element(by.cssContainingText('.picklist-element', ' PEX, Crimp/Expansion, Brass Fittings '));
+    cancelAddSystemButton = element(by.id('btnCancelSystem'));
+    
 
     
     
@@ -110,6 +117,60 @@ export class SystemsPicklistPage {
         browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.colorSelectorPotableWaterColdNavyBlue);
 
         return this.colorSelectorPotableWaterColdNavyBlue.getCssValue('background-color');
+    };
+
+    public changeTextOnSystemNameEditField(name): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.systemNameEditField);
+
+        this.systemNameEditField.clear();
+        this.systemNameEditField.sendKeys(name);
+
+    };
+
+    public selectHeatingHotWaterReturnDropdownItem(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.heatingHotWaterReturnDropdownItem);
+
+        this.heatingHotWaterReturnDropdownItem.click();
+
+    };
+
+    public clickTrashCanIcon(rowNumber): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.trashCanIcon);
+
+        this.trashCanIcon.get(rowNumber).click();
+
+    };
+
+    public returnPEXCrimpExpansionPlasticFittingsPicklistDropdown(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.PEXCrimpExpansionPlasticFittingsPicklistDropdown);
+
+        return this.PEXCrimpExpansionPlasticFittingsPicklistDropdown.getText();
+    }
+
+    public returnPEXCrimpExpansionBrassFittingsPicklistDropdown(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.PEXCrimpExpansionBrassFittingsPicklistDropdown);
+
+        return this.PEXCrimpExpansionBrassFittingsPicklistDropdown.getText();
+
+    };
+
+    public clickCancelAddSystemButton(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.cancelAddSystemButton);
+
+        this.cancelAddSystemButton.click();
+
     };
  
 }; // end SystemsPicklistPage

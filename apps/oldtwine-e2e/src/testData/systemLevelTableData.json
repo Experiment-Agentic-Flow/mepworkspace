@@ -1,9 +1,6 @@
 {
     "systemLevelTableComponents": {
-        "panelLibraries": "Libraries",
-        "pageHeader": "COST LIBRARIES & SYSTEM-LEVEL TABLES",
-        "sectionheader1": "COST LIBRARIES",
-        "sectionHeader2": "SYSTEM-LEVEL TABLES",
+        "SLTSectionHeader": "SYSTEM-LEVEL TABLES",
         "columnName": "Name",
         "columnOwner": "Owner",
         "columnModified": "Last Modified",
@@ -19,17 +16,28 @@
         "tableMenu8": "Subs & Suppliers Rates",
         "costTypeSubmenu": "Cost Type Table",
         "onHoverScrollBar": "auto",
-        "disabledHeader": "0.5"
+        "disabledRowOpacity": "1"
     },
     "costTypePageHeaders": {
         "costTypesHeader": "COST TYPES",
         "costTypeTableHeader": "COST TYPE TABLE"
     },
-    "iconButtonColour": {
+    "colourCodeRgb": {
         "panelBorderColour": "4px solid rgb(0, 154, 217)",
-        "newTableButtonDefaultColour": "rgba(0, 67, 123, 1)",
-        "newTableButtonChangedColour": "rgba(23, 125, 182, 1)",
+        "newTableButtonDefaultState": "rgb(0, 67, 123)",
+        "newTableButtonSelectedState": "rgb(23, 125, 182)",
+        "defaultColourIcon": "rgb(255, 255, 255)",
+        "changedColourIcon": "rgb(0, 154, 217)"
+    },
+    "colourCodeRgba": {
+        "panelBorderColour": "4px solid rgba(0, 154, 217, 1)",
+        "newTableButtonDefaultState": "rgba(0, 67, 123, 1)",
+        "newTableButtonSelectedState": "rgba(23, 125, 182, 1)",
         "defaultColourIcon": "rgba(255, 255, 255, 1)",
         "changedColourIcon": "rgba(0, 154, 217, 1)"
+    },
+    "expandCollapseIcon": {
+        "collapse": "ticons ticons-chevron_down",
+        "expand": "ticons ticons-content_subtract"
     }
 }

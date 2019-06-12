@@ -27,17 +27,17 @@
         infoText="Page #{0} of Total Pages: {1} ({2} items)">
       </dxo-pager>
     <dxi-column dataField="fittingEntryID" [visible]=false></dxi-column>
-    <dxi-column dataField="base64Image"  [allowFiltering]="false"
+    <dxi-column dataField="base64Image" [width]="80" [allowFiltering]="false"
     [allowSorting]="false" cellTemplate="cellTemplate" caption="Image"></dxi-column>
     <div *dxTemplate="let data of 'cellTemplate'">
       <img [src]="sanitizer.bypassSecurityTrustUrl(data.value)"/>
     </div>
-    <dxi-column dataField="longDescription" caption="Item Description"></dxi-column>
-    <dxi-column dataField="materialName" caption="Material Name"></dxi-column>
-    <dxi-column dataField="installType" caption="Install Method"></dxi-column>
-    <dxi-column dataField="productLine" caption="Product Line"></dxi-column>
-    <dxi-column dataField="product"></dxi-column>
-    <dxi-column dataField="manufacturerName" caption="Manufacturer"></dxi-column>
+    <dxi-column dataField="longDescription" [width]="220" caption="Item Description"></dxi-column>
+    <dxi-column dataField="materialName" [width]="100" caption="Material Name"></dxi-column>
+    <dxi-column dataField="installType" [width]="100" caption="Install Method"></dxi-column>
+    <dxi-column dataField="productLine" [width]="160" caption="Product Line"></dxi-column>
+    <dxi-column dataField="product" [width]="90"></dxi-column>
+    <dxi-column dataField="manufacturerName" [width]="100" caption="Manufacturer"></dxi-column>
   </dx-data-grid>
   
 </div>

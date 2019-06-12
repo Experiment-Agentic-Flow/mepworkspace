@@ -16,7 +16,7 @@ import { EditTakeoffComponent } from './components/edit-object/edit-takeoff/edit
 import { HoverPanelComponent } from './components/hover-panel/hover-panel.component';
 import { FilterTakeoffComponent } from './components/filter-takeoff/filter-takeoff.component';
 import { HttpClientModule } from '@angular/common/http';
-import { AuthguardService } from '@hcworkspace/authenticate';
+import { MepAuthGuard } from '@hcworkspace/authenticate';
 import { MEPCanvasProvider } from './interfaces/IMEPCanvas';
 import { TicksheetModule } from '@hcworkspace/ticksheet';
 import { NotificationPanelComponent } from './components/notification-panel/notification-panel.component';
@@ -29,7 +29,7 @@ import { Route, RouterModule } from '@angular/router';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 
 export const takeoffRoutes: Route[] = [
-  {path: '', component: TakeoffComponent, canActivate: [AuthguardService]}
+  {path: '', component: TakeoffComponent, canActivate: [MepAuthGuard]}
 ];
 
 
