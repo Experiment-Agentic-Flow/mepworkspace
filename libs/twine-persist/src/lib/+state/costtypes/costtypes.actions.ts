@@ -1,6 +1,8 @@
 import { Action } from '@ngrx/store';
 import { CostType } from './costtypes.reducer';
-import { CostTypeDto } from '../../costtypes/models/costtypes';
+// tslint:disable-next-line: nx-enforce-module-boundaries
+import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
+import { JsonPatch } from '../../CrudService';
 
 export enum CosttypesActionTypes {
   LoadCosttypes = '[Costtypes] Load Costtypes',
@@ -48,12 +50,12 @@ export class CostTypeCreated implements Action {
 //Edit costtype
 export class CostTypeEdit implements Action {
   readonly type = CosttypesActionTypes.CostTypeEdit;
-  constructor(public payload: { id: string, costtype: CostTypeDto }) { }
+  constructor(public payload: CostTypeDto, public patch: JsonPatch ) { }
 }
 
 export class CostTypeEdited implements Action {
   readonly type = CosttypesActionTypes.CostTypeEdited;
-  constructor(public payload: any) { }
+  constructor(public payload: CostTypeDto) { }
 }
 
 //Delete costtype
@@ -79,6 +81,7 @@ export class DuplicateCostType implements Action {
 
 export class CostTypeDuplicated implements Action {
   readonly type = CosttypesActionTypes.CostTypeDuplicated;
+  constructor(public payload: CostTypeDto) { };
 }
 
 export class CostTypeDuplicateError implements Action {
@@ -86,7 +89,7 @@ export class CostTypeDuplicateError implements Action {
   constructor(public payload: any) {}
 }
 
-export type CosttypesAction = LoadCosttypes | CosttypesLoaded | CosttypesLoadError | CreateCostType | CostTypeCreated | CostTypeEdit | CostTypeEdited 
+export type CosttypesAction = LoadCosttypes | CosttypesLoaded | CosttypesLoadError | CreateCostType | CostTypeCreated | CostTypeEdit | CostTypeEdited
                               | CostTypeDelete | CostTypeDeleted | CostTypeDeleteError | DuplicateCostType | CostTypeDuplicated | CostTypeDuplicateError;
 
 export const fromCosttypesActions = {
