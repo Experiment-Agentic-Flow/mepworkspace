@@ -150,7 +150,7 @@ describe('SystemUpdateComponent', () => {
       cancelled = true;
     });
     const event = jasmine.createSpyObj('event', ['stopPropagation']);
-    component.onCancel({ event: event });
+    component.onCancel(event);
     fixture.detectChanges();
     expect(component.isHovering === false);
     expect(cancelled).toBe(true);
@@ -206,15 +206,8 @@ describe('SystemUpdateComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('shoud emit on cancel', () => {
-    const spy = spyOn(component.cancelUpdate, 'emit');
-    component.onCancel({ event: { stopPropagation() { }}});
-    fixture.detectChanges();
-    expect(spy).toHaveBeenCalled();
-  });
-
   it('should emit on remove system', () => {
-    const confirmSpy = spyOn(dialog, 'confirm').and.returnValue(Promise.resolve(true));
+    const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
     const spy = spyOn(component.deleteSystem, 'emit');
     component.removeSystemForEstimate();
     fixture.detectChanges();

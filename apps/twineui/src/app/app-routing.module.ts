@@ -13,6 +13,7 @@ const appRoutes: Routes = [
     { path: '', redirectTo: 'dashboard', pathMatch: 'full'},
     { path: 'login', component: LoginComponent },
     { path: 'login/:code', component: LoginComponent },
+    { path: 'dashboard', component: RedirectGuard, canActivate: [AuthguardService] },
     { path: 'libraries', children: [...librariesRoutes], canActivate: [AuthguardService] }
 ];
 

@@ -36,6 +36,7 @@ export interface LicenseState {
   customerClaimAcquired: boolean;
   licenseValid: boolean;
   validationComplete: boolean;
+  trialRequestSucceeded: boolean;
 }
 
 export const initialStateLicense: LicenseState = {
@@ -44,7 +45,9 @@ export const initialStateLicense: LicenseState = {
   license: null,
   customerClaimAcquired: false,
   licenseValid: false,
-  validationComplete: false
+  validationComplete: false,
+  trialRequestSucceeded: false
+
 };
 
 export function licenseReducer(
@@ -104,7 +107,6 @@ export function licenseReducer(
       break;
     }
 
-
     case LicenseActionTypes.ValidationError: {
       state = {
         ...state,
@@ -113,6 +115,23 @@ export function licenseReducer(
       };
       break;
     }
+
+    case LicenseActionTypes.TrialRequestSuccess: {
+      state = {
+        ...state,
+        trialRequestSucceeded: true
+      };
+      break;
+    }
+
+    case LicenseActionTypes.TrialRequestError: {
+      state = {
+        ...state,
+        trialRequestSucceeded: false
+      };
+      break;
+    }
+
 
   }
   return state;

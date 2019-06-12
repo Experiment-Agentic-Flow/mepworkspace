@@ -42,6 +42,24 @@
   }
 }
 
+.glyph-btn {
+  cursor: pointer;
+
+  &.glyph-btn-secondary {
+    color: $col_gray_6;
+    
+    &:hover{
+      color: $col_gray_9;
+    }
+  }
+  &.glyph-btn-delete {
+    color: $col_red;
+    &:hover{
+      color: $col_red_dark;
+    }
+  }
+}
+
 //Special button
 .btn-special{
   color: $col_trimble_gray;
@@ -122,4 +140,20 @@
   font-weight: $font-weight-regular;
   border-radius: 0;
   text-decoration: underline;
+}
+
+//Dashed button
+.btn-dashed {
+  border: 1px dashed $col_blue_light;
+  border-radius: 5px;
+  color: $col_blue_light;
+
+  &:focus {
+    box-shadow: none;
+  }
+
+  &:hover{
+    border-color: $col_trimble_blue;
+    color: $col_trimble_blue;
+  }
 }
