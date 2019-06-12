@@ -13,6 +13,5 @@ export function getSelectedEstimateId(appState: AppState) {
 export const summaryConfig: SummaryConfig =
 {
   summaryURI: env.summaryURI,
-  production: env.production,
-  getSelectedEstimateId
+  production: env.production
 }
