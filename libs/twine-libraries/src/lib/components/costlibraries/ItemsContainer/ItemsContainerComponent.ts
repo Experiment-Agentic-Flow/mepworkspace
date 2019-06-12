@@ -143,18 +143,22 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
     // return true if a new row was added
     public addItemRow(item: Item): boolean {
+        const fieldNameToSetFocusOnNew = this.nameof<Item>("code");
         let itemRowNew: ItemRow;
         let itemRowError: ItemRow;
+        let elementIdFocus: string;
         let addedNewRow = false;
 
-        for (let itemRowScan of this.itemRows) {
+        for (const itemRowScan of this.itemRows) {
             if ( ! itemRowScan.item.code) {
-                itemRowNew = itemRowScan
+                itemRowNew = itemRowScan;
+                elementIdFocus = ItemFormItemRowComponent.generateElementId(itemRowScan, fieldNameToSetFocusOnNew);
                 break;
             }
 
-            if ( ! itemRowScan.errorIds.length) {
-                itemRowError = itemRowScan
+            if (itemRowScan.errorIds.length > 0) {
+                itemRowError = itemRowScan;
+                elementIdFocus = itemRowScan.errorIds[itemRowScan.errorIds.length-1]; // last id added
                 break;
             }
         }
@@ -174,9 +178,11 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         }
 
         if ( ! itemRowNew && ! itemRowError) {
+ 
             itemRowNew = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
             this.updateItemRows(itemRowNew);
             addedNewRow = true;
+
             
             if (someItemRowWasSelected) {
                 someItemRowWasSelected.isSelected = false;
@@ -190,12 +196,12 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             //
             //    itemRow.isExpanded = true;
             }
+
+            elementIdFocus = ItemFormItemRowComponent.generateElementId(itemRowNew, fieldNameToSetFocusOnNew);
         }
 
-        if (itemRowNew) {
-            // set the focus to the desired input elelment on this item
-            const fieldNameToSetFocusOn = this.nameof<Item>("code");
-            this.focusHelper.requestFocusOnId(ItemFormItemRowComponent.generateElementId(itemRowNew, fieldNameToSetFocusOn));
+        if (elementIdFocus) {
+            this.focusHelper.requestFocusOnId(elementIdFocus);
         }
 
         return addedNewRow;
