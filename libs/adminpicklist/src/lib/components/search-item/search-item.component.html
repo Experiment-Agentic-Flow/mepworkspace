@@ -1,5 +1,5 @@
 <form (submit)="onSearch()">
-  <dx-form #searchBDForm [formData]="searchItem" [showColonAfterLabel]="false" labelLocation="top"
+  <dx-form #searchBDForm id="searchBDForm" [formData]="searchItem" [showColonAfterLabel]="false" labelLocation="top"
     [showValidationSummary]="true" validationGroup="searchItemData" [colCount]="2">
     <dxi-item dataField="unitsOriginID" [label]="{text: 'Search imperial items only'}" editorType="dxCheckBox" [colSpan]="2"> 
     </dxi-item>

@@ -23,7 +23,7 @@ export class SearchItemComponent implements OnInit, OnDestroy {
   @Output() addNewBDItem: EventEmitter<AddPartModel> = new EventEmitter();
   @Output() BDPartUniqueEmit: EventEmitter<{ fittingEntryIdVal: string, selectedPicklistId: string }> = new EventEmitter();
   @ViewChild("btnSelectItem") btnSelectItem: DxButtonComponent;
-  @ViewChild(DxFormComponent) searchForm: DxFormComponent;
+
   select = 'Select';
   searchItem = { unitsOriginID: true, searchTerm: null, manufacturerID: null };
   showSearchResults = false;
