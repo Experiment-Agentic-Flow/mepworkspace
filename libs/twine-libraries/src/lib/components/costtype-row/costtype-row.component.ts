@@ -84,6 +84,7 @@ export class CosttypeRowComponent implements OnInit {
   }
 
   applyNameChanges() {
+    
     if (this.name.hasError) {
       return;
     }
@@ -108,6 +109,7 @@ export class CosttypeRowComponent implements OnInit {
       const nameof = <T>(name: keyof T) => name;
       this.applyChanges(this.name, nameof<CostTypeDto>('name'));
     }
+    //this.onUpdatedRow.emit(this.costtype)
   }
 
   applyChanges(textLogic: TextInputLogic, costFieldName: string) {
