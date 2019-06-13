@@ -1,4 +1,4 @@
-import { Component, OnInit,Input } from '@angular/core';
+import { Component, OnInit,Input,Output,EventEmitter } from '@angular/core';
 import { CosttypesFacade, CostCenter } from '@hcworkspace/twine-persist';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
@@ -9,6 +9,8 @@ import { DropdownItem } from '../../common/BaseDropdown';
 import { MoreKeys } from '../../common/MoreMenuComponent';
 import 'rxjs/add/operator/map'
 import { Guid } from 'guid-typescript';
+import { CosttypeSettingsDto } from 'libs/twine-persist/src/lib/costtypesettings/models/costtypesettings';
+import {CosttypesettingsComponent} from '../costtypesettings/costtypesettings.component'
 
 @Component({
   selector: 'hcworkspace-costtypetable',
@@ -16,8 +18,8 @@ import { Guid } from 'guid-typescript';
   styleUrls: ['./costtypes.component.scss']
 })
 export class CosttypeTableComponent implements OnInit {
-  @Input() textInput: TextInputLogic;
-
+   @Input() textInput: TextInputLogic;
+  recentModifiedDate :Date;
   getElementText = LocalizationManager.getElementText;
   costtypes$ = null;
   costTypeData: CostTypeDto[] = [];
@@ -27,6 +29,7 @@ export class CosttypeTableComponent implements OnInit {
 
   constructor(public costtypefacade: CosttypesFacade) {
     this.dateModified=new Date();
+    this.recentModifiedDate = new Date();
   }
 
   async ngOnInit() {
@@ -81,11 +84,12 @@ ngAfterViewChecked() {
   }
 }
   costCategoryUpdated(_costTypes: CostTypeDto) {
-    this.costTypeData.forEach(costData => {
-      if (costData.id === _costTypes.id) {
-        costData = _costTypes;
-    }
-    });
+    this.recentModifiedDate=_costTypes.lastModified;
+    // this.costTypeData.forEach(costData => {
+    //   if (costData.id === _costTypes.id) {
+    //     costData = _costTypes;
+    // }
+    // });
   }
 
   costTypeAdded(id: number) {
