@@ -16,6 +16,7 @@ export class SearchItemComponent implements OnInit {
   @Output() addNewBDItem: EventEmitter<string> = new EventEmitter();
   @Output() cancelNewItem: EventEmitter<any> = new EventEmitter();
 
+  //@ViewChild("btnCreateItem") btnCreateItem: DxButtonComponent;
   @ViewChild("btnSelectItem") btnSelectItem: DxButtonComponent;
   @ViewChild('searchBDForm') searchBDForm: DxFormComponent;
   searchItem = { unitsOriginID: true, searchTerm: null, manufacturerID: null };
@@ -42,6 +43,7 @@ export class SearchItemComponent implements OnInit {
   }
     
   onCancel() {
+    this.resetForm();
     this.cancelNewItem.emit();
   }
 
@@ -50,7 +52,7 @@ export class SearchItemComponent implements OnInit {
   }
   rowClicked(event) {
 
-    this.fittingEntryId = event.data.fittingEntryID,
+    this.fittingEntryId = event.data.fittingEntryID 
     this.btnSelectItem.disabled = false;
 
     //consider a confirm dialog and consider checking for dups first in grid

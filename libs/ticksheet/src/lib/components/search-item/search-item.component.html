@@ -1,4 +1,4 @@
-<form (submit)="onSearch()">
+<!-- <form (submit)="onSearch()">
   <dx-form #searchBDForm [formData]="searchItem" [showColonAfterLabel]="false" labelLocation="top"
     [showValidationSummary]="true" validationGroup="searchItemData" [colCount]="2">
     <dxi-item dataField="unitsOriginID" [label]="{text: 'Search imperial items only'}" editorType="dxCheckBox" [colSpan]="2"> 
@@ -17,13 +17,27 @@
     <dxi-item> <dx-button #btnClearBD id="btnClearBD" text="Clear Search" [useSubmitBehavior]="false" validationGroup="searchItemData"
       (onClick)="resetForm()"></dx-button></dxi-item>
   </dx-form>
-</form>
-<div style="text-align: center; padding: 8px">
-  <dx-button text="Search Trimble" id="btnSearchItemDB" (onClick)="onSearch()"  validationGroup="searchItemData"></dx-button>
+</form> -->
+<div class="search-holder">
+  <dx-form #searchBDForm id="searchBDForm" [formData]="searchItem" [showColonAfterLabel]="false" labelLocation="top" [showValidationSummary]="true"
+  validationGroup="searchItemData" [colCount]="2">
+  <dxi-item dataField="unitsOriginID" [label]="{text: 'Search imperial items only'}" editorType="dxCheckBox"> 
+  </dxi-item>
+    <dxi-item dataField="searchTerm">
+      <dxo-label text="Search Trimble database"></dxo-label>
+      <dxi-validation-rule type="required" message="Item serach name is required"></dxi-validation-rule>
+    </dxi-item>
+    <dxi-item dataField="manufacturerID" editorType="dxSelectBox" [visible]="false"
+    [editorOptions]="{ items: manufacturers,  
+    displayExpr:'manufacturerName', valueExpr:'manufacturerID', searchEnabled:'true',  placeholder: 'All manufacturers', searchMode: 'contains' }">
+  </dxi-item>
+  </dx-form>
+
+  <dx-button text="Search" id="btnSearchItemDB" (onClick)="onSearch()"  validationGroup="searchItemData"></dx-button>
+  <dx-button text="Clear" id="btnClearSearchItemDB" (onClick)="resetForm()"  validationGroup="searchItemData"></dx-button>
 </div>
 <div style="text-align: center; padding-top: 8px">
   <h2>Results</h2>
-
 
 <div style="text-align: center">
   <dx-data-grid #bdGridView id="bdGridView" [dataSource]="searchResults" keyExpr="fittingEntryID" [allowColumnReordering]="true"
@@ -60,8 +74,7 @@
   <dx-button #btnCreateItem id="btnCreateItem" text='Create New Item' (onClick)="onCreateJobItem()"></dx-button>
 </div>
 
-<div style="text-align: center">
-  <span style="padding-right: 10px">
-    <dx-button #btnComplete text="Cancel" (onClick)="onCancel()"></dx-button>
-  </span>
+<div class="bottom-buttons-holder">
+  <dx-button #btnComplete id="btnComplete" text="Cancel" (onClick)="onCancel()"></dx-button>
+  <dx-button #btnSelectItem id="btnSelectItem" text="Use selected item" (onClick)="onSelectItem()" type="default"></dx-button>
 </div>
