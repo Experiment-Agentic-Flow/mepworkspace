@@ -75,7 +75,7 @@ export class CosttypeRowComponent implements OnInit {
 
   ngOnInit() {
     if (!this.costtype)
-       this.costtype = new CostTypeDto();
+      this.costtype = new CostTypeDto();
 
     this.name.setInitialValue(this.costtype.name);
 
@@ -95,27 +95,56 @@ export class CosttypeRowComponent implements OnInit {
   }
 
   applyNameChanges() {
+    this.SaveOrUpdate();
+  }
+  validateChanges(): boolean {
+
     if (this.name.hasError) {
-      return;
+      return false;
     }
 
     if (this.name.value == undefined)
-       return;
-
+      return false;
     const name = this.name.value.trim();
 
+    if (this.costTypeTemplate == undefined) {
+      return false;
+    }
+
     if (name.length == 0)
-        return;
+      return false;
+
+    return true;
+  }
+
+  SaveOrUpdate() {
+    if (!this.validateChanges()) {
+      return;
+    }
+
+    const name = this.name.value.trim();
 
     if (this.isNewRow) {
       const costTypeDto = new CostTypeDto();
       costTypeDto.name = name;
+      costTypeDto.order = parseInt(this.costTypeTemplate.id);
+      costTypeDto.displayNameCode = this.costTypeTemplate.displayNameCode;
+
+      const dontMatch: string[] = ["code", "name", "order", "id", "iconName", "lastModified"];
+
+      Object.keys(this.costTypeTemplate).forEach(key => {
+        if (!dontMatch.includes(key)) {
+          costTypeDto[key] = this.costTypeTemplate[key];
+        }
+      });
+
       this.costTypesFacade.createCostType(costTypeDto);
       this.costTypesFacade.createdId$.subscribe(createdId => {
         if (createdId && this.costtype.id == null)
           this.costtype.id = createdId.toString();
+        // save the Dropdown details to update the data
+        // this.templateComboBoxChanged(this.costTypeTemplate);
       });
-
       this.onNewRow.emit(this.costtype.id);
     } else {
       const nameof = <T>(name: keyof T) => name;
@@ -128,6 +157,10 @@ export class CosttypeRowComponent implements OnInit {
       return;
     }
 
+    if (!this.validateChanges()) {
+      return;
+    }
+
     if (textLogic.value == undefined) {
       return;
     }
@@ -137,8 +170,8 @@ export class CosttypeRowComponent implements OnInit {
     if (costField == undefined && trim == '')
       return;
 
-    if (costField == trim)
-      return;
+    // if (costField == trim)
+    //   return;
 
     // if the trim is diff from what the user entered, force the trim into the textInput
     if (trim != textLogic.value)
@@ -151,26 +184,26 @@ export class CosttypeRowComponent implements OnInit {
     const patch = new JsonPatch();
     patch.replace(costFieldName, values.name);
 
+    const dropDownValues = {};
+    CostTypeTemplates.copyTemplate(dropDownValues, this.costTypeTemplate);
+
+    Object.keys(dropDownValues).forEach(key => {
+      patch.replace(key, dropDownValues[key]);
+    });
+
     this.costtype.name = this.name.value;
+    this.costtype.order = parseInt(this.costTypeTemplate.id);
     this.costTypesFacade.editCostType(this.costtype, patch);
     this.onUpdatedRow.emit(this.costtype);
   }
 
   templateComboBoxChanged(template: CostType) {
     debugger;
-
     this.costTypeTemplate = template;
-
-    const values = {};
-    CostTypeTemplates.copyTemplate(values, template);
-
-    const patch = new JsonPatch();
-    Object.keys(values).forEach(key => {
-      patch.replace(key, values[key]);
-    });
-
-    this.costTypesFacade.editCostType(this.costtype, patch);
-    this.onUpdatedRow.emit(this.costtype);
+    if (!this.validateChanges()) {
+      return;
+    }
+    this.SaveOrUpdate();
   }
 
   get moreMenuItemsToDisplay(): DropdownItem[] {
