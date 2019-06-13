@@ -15,14 +15,12 @@ export class SearchItemComponent implements OnInit {
   @Output() createJobItem: EventEmitter<string> = new EventEmitter();
   @Output() addNewBDItem: EventEmitter<string> = new EventEmitter();
   @Output() cancelNewItem: EventEmitter<any> = new EventEmitter();
-
-  //@ViewChild("btnCreateItem") btnCreateItem: DxButtonComponent;
   @ViewChild("btnSelectItem") btnSelectItem: DxButtonComponent;
   @ViewChild('searchBDForm') searchBDForm: DxFormComponent;
   searchItem = { unitsOriginID: true, searchTerm: null, manufacturerID: null };
   showSearchResults = false;
   createItemText: string;
-
+  manufacturers = [];
   searchResults: SearchResultsViewModel[];
   currentKey = -1;
   fittingEntryId: string;
