@@ -34,7 +34,7 @@ xdescribe('Costtypes Selectors', () => {
       displayNameUnitCostAdjusted: string,
       displayNameTotal: string,
       displayNameTotalAdjusted: string,
-      displayNameGrossUnitcost: string,
+      displayNameGrossUnitCost: string,
       displayNameGrossTotal: string
     ): CostType => ({
       id,
@@ -53,7 +53,7 @@ xdescribe('Costtypes Selectors', () => {
       displayNameCostAdjustmentMethod,
       displayNameCostAdjustment,
       displayNameGrossTotal,
-      displayNameGrossUnitcost,
+      displayNameGrossUnitCost,
       displayNameQuantityAdjusted,
       displayNameQuantityAdjustmentMethod,
       displayNameRate,
