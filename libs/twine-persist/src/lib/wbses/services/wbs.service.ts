@@ -12,6 +12,6 @@ export class WbsService extends CrudService {
   constructor(http: HttpClient, @Inject(TwinePersistConfigService) public env: TwinePersistConfig) {
     // It's defined in twineui\src\assets\environment.*.js, w/ real URI (like http://localhost:49792) or fake one (api/costlibraries).
     // wbs is from the prefix of controller name, WbsController
-    super(env.costLibraryURI, "wbs", http);
+    super(env.costLibraryURI, "workbreakdowns", http);
   }
 }
