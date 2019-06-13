@@ -42,6 +42,7 @@ export class FilterSource {
 })
 export class FilterComponent {
 
+    // TODO: Items update
     @Input() recordSrc: any[];
     @Input() source: FilterSource[];
     @Input() selectedOptionsToFilter: any[];
