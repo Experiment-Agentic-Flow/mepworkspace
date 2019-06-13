@@ -1,31 +1,11 @@
-<!-- <form (submit)="onSearch()">
-  <dx-form #searchBDForm [formData]="searchItem" [showColonAfterLabel]="false" labelLocation="top"
-    [showValidationSummary]="true" validationGroup="searchItemData" [colCount]="2">
-    <dxi-item dataField="unitsOriginID" [label]="{text: 'Search imperial items only'}" editorType="dxCheckBox" [colSpan]="2"> 
-    </dxi-item>
-    <dxi-item dataField="manufacturerID" editorType="dxSelectBox" [colSpan]="2" [visible]="false"
-    [editorOptions]="{ items: manufacturers,  
-    displayExpr:'manufacturerName', valueExpr:'manufacturerID', searchEnabled:'true',  placeholder: 'All manufacturers', searchMode: 'contains' }">
-  </dxi-item>
-    <dxi-item dataField="searchTerm" [label]="{text: 'Item search'}" [colSpan]="2">
-      <dxi-validation-rule type="required" message="Item serach name is required"></dxi-validation-rule>
-    </dxi-item>
-    <dxi-item>
-      <dx-button #btnSearchBD id="btnSearchBD" text="Search Trimble" [useSubmitBehavior]="true" type="default"
-        validationGroup="searchItemData"></dx-button>
-    </dxi-item>
-    <dxi-item> <dx-button #btnClearBD id="btnClearBD" text="Clear Search" [useSubmitBehavior]="false" validationGroup="searchItemData"
-      (onClick)="resetForm()"></dx-button></dxi-item>
-  </dx-form>
-</form> -->
 <div class="search-holder">
-  <dx-form #searchBDForm id="searchBDForm" [formData]="searchItem" [showColonAfterLabel]="false" labelLocation="top" [showValidationSummary]="true"
+  <dx-form #searchForm id="searchForm" [formData]="searchItem" [showColonAfterLabel]="false" labelLocation="top" [showValidationSummary]="true"
   validationGroup="searchItemData" [colCount]="2">
   <dxi-item dataField="unitsOriginID" [label]="{text: 'Search imperial items only'}" editorType="dxCheckBox"> 
   </dxi-item>
     <dxi-item dataField="searchTerm">
       <dxo-label text="Search Trimble database"></dxo-label>
-      <dxi-validation-rule type="required" message="Item serach name is required"></dxi-validation-rule>
+      <dxi-validation-rule type="required" message="Item search name is required"></dxi-validation-rule>
     </dxi-item>
     <dxi-item dataField="manufacturerID" editorType="dxSelectBox" [visible]="false"
     [editorOptions]="{ items: manufacturers,  
@@ -36,9 +16,7 @@
   <dx-button text="Search" id="btnSearchItemDB" (onClick)="onSearch()"  validationGroup="searchItemData"></dx-button>
   <dx-button text="Clear" id="btnClearSearchItemDB" (onClick)="resetForm()"  validationGroup="searchItemData"></dx-button>
 </div>
-<div style="text-align: center; padding-top: 8px">
-  <h2>Results</h2>
-
+ 
 <div style="text-align: center">
   <dx-data-grid #bdGridView id="bdGridView" [dataSource]="searchResults" keyExpr="fittingEntryID" [allowColumnReordering]="true"
     [allowColumnResizing]="true" [rowAlternationEnabled]="false" twoWayBindingEnabled="true" [filterSyncEnabled]="true"
@@ -66,7 +44,6 @@
     <dxi-column dataField="manufacturerName"></dxi-column>
     <dxi-column dataField="fittingUnitsName"></dxi-column>
   </dx-data-grid>
-  
 </div>
 
 

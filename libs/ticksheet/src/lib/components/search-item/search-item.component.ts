@@ -16,7 +16,7 @@ export class SearchItemComponent implements OnInit {
   @Output() addNewBDItem: EventEmitter<string> = new EventEmitter();
   @Output() cancelNewItem: EventEmitter<any> = new EventEmitter();
   @ViewChild("btnSelectItem") btnSelectItem: DxButtonComponent;
-  @ViewChild('searchBDForm') searchBDForm: DxFormComponent;
+  @ViewChild('searchForm') searchForm: DxFormComponent;
   searchItem = { unitsOriginID: true, searchTerm: null, manufacturerID: null };
   showSearchResults = false;
   createItemText: string;
@@ -81,8 +81,7 @@ export class SearchItemComponent implements OnInit {
   }
 
   resetForm(){
-    this.searchBDForm.instance.resetValues();
-    this.searchItem.unitsOriginID = true;
-    this.searchBDForm.instance.option('formData', Object.assign({}, this.searchItem)) 
+    this.searchForm.instance.resetValues();
+     //todo: figure out how to set the checkbox back to checked = true as it's the default value
   }
 }
