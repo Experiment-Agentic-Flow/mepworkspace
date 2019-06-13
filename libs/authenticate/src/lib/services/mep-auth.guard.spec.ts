@@ -2,7 +2,7 @@ import { TestBed, async, inject } from '@angular/core/testing';
 
 import { MepAuthGuard } from './mep-auth.guard';
 import { AuthFacade } from '@hcworkspace/persist';
-import { hot, readFirst } from '@nrwl/nx/testing';
+import { hot, readFirst, cold } from '@nrwl/nx/testing';
 import { Router, UrlTree } from '@angular/router';
 import { Observable, of } from 'rxjs';
 
@@ -16,7 +16,6 @@ describe('MepAuthGuard', () => {
   }
 
   const authFacade: AuthFacade = <any> {
-    getSession() {},
     get validAuthentication$() {return;}
   }
 
@@ -40,11 +39,21 @@ describe('MepAuthGuard', () => {
     expect(tree).toBeTruthy();
   });
 
-  xit('should activate', async() => {
+  it('should activate', async() => {
     const testFacade = TestBed.get(AuthFacade);
-    spyOnProperty(testFacade, 'validAuthentication$').and.returnValue(hot('-k', {k: true}) );
-    const expected$ = hot('-d', { d: true });
+    const validAuthMarbles = hot('a', {a: true});
+    const expected$ = hot('d', { d: true });
+
+    spyOnProperty(testFacade, 'validAuthentication$').and.returnValue(validAuthMarbles);
     expect(gguard.canActivate() ).toBeObservable(expected$);
+  })
+
+  it('should not activate', async() => {
+    const testFacade = TestBed.get(AuthFacade);
+    const validAuthMarbles = hot('a', {a: false});
+
+    spyOnProperty(testFacade, 'validAuthentication$').and.returnValue(validAuthMarbles);
+    expect(gguard.canActivate()).toBeTruthy();
   })
 
 });

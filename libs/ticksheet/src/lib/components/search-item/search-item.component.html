@@ -1,24 +1,50 @@
+<!-- <form (submit)="onSearch()">
+  <dx-form #searchBDForm [formData]="searchItem" [showColonAfterLabel]="false" labelLocation="top"
+    [showValidationSummary]="true" validationGroup="searchItemData" [colCount]="2">
+    <dxi-item dataField="unitsOriginID" [label]="{text: 'Search imperial items only'}" editorType="dxCheckBox" [colSpan]="2"> 
+    </dxi-item>
+    <dxi-item dataField="manufacturerID" editorType="dxSelectBox" [colSpan]="2" [visible]="false"
+    [editorOptions]="{ items: manufacturers,  
+    displayExpr:'manufacturerName', valueExpr:'manufacturerID', searchEnabled:'true',  placeholder: 'All manufacturers', searchMode: 'contains' }">
+  </dxi-item>
+    <dxi-item dataField="searchTerm" [label]="{text: 'Item search'}" [colSpan]="2">
+      <dxi-validation-rule type="required" message="Item serach name is required"></dxi-validation-rule>
+    </dxi-item>
+    <dxi-item>
+      <dx-button #btnSearchBD id="btnSearchBD" text="Search Trimble" [useSubmitBehavior]="true" type="default"
+        validationGroup="searchItemData"></dx-button>
+    </dxi-item>
+    <dxi-item> <dx-button #btnClearBD id="btnClearBD" text="Clear Search" [useSubmitBehavior]="false" validationGroup="searchItemData"
+      (onClick)="resetForm()"></dx-button></dxi-item>
+  </dx-form>
+</form> -->
 <div class="search-holder">
-  <dx-form #searchForm id="searchForm" [formData]="searchItem" [showColonAfterLabel]="false" labelLocation="top" [showValidationSummary]="true"
-  validationGroup="searchItemData">
-
+  <dx-form #searchBDForm id="searchBDForm" [formData]="searchItem" [showColonAfterLabel]="false" labelLocation="top" [showValidationSummary]="true"
+  validationGroup="searchItemData" [colCount]="2">
+  <dxi-item dataField="unitsOriginID" [label]="{text: 'Search imperial items only'}" editorType="dxCheckBox"> 
+  </dxi-item>
     <dxi-item dataField="searchTerm">
       <dxo-label text="Search Trimble database"></dxo-label>
+      <dxi-validation-rule type="required" message="Item serach name is required"></dxi-validation-rule>
     </dxi-item>
-    <!-- <dxi-item dataField="searchTerm" [editorOptions]="{readOnly: true}" [label]="{text: 'Search Trimble for item named'}">
-      <dxi-validation-rule type="required" message="Search item name is required"></dxi-validation-rule>
-    </dxi-item> -->
+    <dxi-item dataField="manufacturerID" editorType="dxSelectBox" [visible]="false"
+    [editorOptions]="{ items: manufacturers,  
+    displayExpr:'manufacturerName', valueExpr:'manufacturerID', searchEnabled:'true',  placeholder: 'All manufacturers', searchMode: 'contains' }">
+  </dxi-item>
   </dx-form>
 
   <dx-button text="Search" id="btnSearchItemDB" (onClick)="onSearch()"  validationGroup="searchItemData"></dx-button>
+  <dx-button text="Clear" id="btnClearSearchItemDB" (onClick)="resetForm()"  validationGroup="searchItemData"></dx-button>
 </div>
-
+<div style="text-align: center; padding-top: 8px">
+  <h2>Results</h2>
 
 <div style="text-align: center">
   <dx-data-grid #bdGridView id="bdGridView" [dataSource]="searchResults" keyExpr="fittingEntryID" [allowColumnReordering]="true"
     [allowColumnResizing]="true" [rowAlternationEnabled]="false" twoWayBindingEnabled="true" [filterSyncEnabled]="true"
-    (onRowClick)="rowClicked($event)" noDataText="No results found">
-    <dxo-header-filter [visible]="true" [allowSearch]="true" (onRowPrepared)="rowPreparedHandler($event)">
+    (onRowClick)="rowClicked($event)" [hoverStateEnabled]="true">
+    <dxo-selection mode="single"></dxo-selection>
+    <dxo-header-filter [visible]="true" [allowSearch]="true">
     </dxo-header-filter>
     <dxo-filter-panel [visible]="false"></dxo-filter-panel>
     <dxo-paging [pageSize]="5" [pageIndex]="0">
@@ -29,15 +55,16 @@
     <dxi-column dataField="fittingEntryID" [visible]=false></dxi-column>
     <dxi-column dataField="base64Image" [width]="80" [allowFiltering]="false"
     [allowSorting]="false" cellTemplate="cellTemplate" caption="Image"></dxi-column>
-    <div *dxTemplate="let data of 'cellTemplate'">
+    <div style="height:38px" *dxTemplate="let data of 'cellTemplate'">
       <img [src]="sanitizer.bypassSecurityTrustUrl(data.value)"/>
     </div>
-    <dxi-column dataField="longDescription" [width]="220" caption="Item Description"></dxi-column>
-    <dxi-column dataField="materialName" [width]="100" caption="Material Name"></dxi-column>
-    <dxi-column dataField="installType" [width]="100" caption="Install Method"></dxi-column>
-    <dxi-column dataField="productLine" [width]="160" caption="Product Line"></dxi-column>
-    <dxi-column dataField="product" [width]="90"></dxi-column>
-    <dxi-column dataField="manufacturerName" [width]="100" caption="Manufacturer"></dxi-column>
+    <dxi-column dataField="longDescription"></dxi-column>
+    <dxi-column dataField="materialName"></dxi-column>
+    <dxi-column dataField="installType"></dxi-column>
+    <dxi-column dataField="productLine"></dxi-column>
+    <dxi-column dataField="product"></dxi-column>
+    <dxi-column dataField="manufacturerName"></dxi-column>
+    <dxi-column dataField="fittingUnitsName"></dxi-column>
   </dx-data-grid>
   
 </div>
