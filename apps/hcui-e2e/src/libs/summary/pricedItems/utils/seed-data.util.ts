@@ -132,6 +132,21 @@ export class SeedDataUtils {
     }
   }
 
+  async uploadTakeoffForExistingEstimate(estimate: Estimate, drawingName: string, data: Takeoff[]) {
+    const drawings = await this.getDrawings(estimate.id);
+    const drawingId = drawings[0].id;
+    console.log(`Uploading ${data.length} takeoff items...`);
+    for (let i = 0; i < data.length; i++) {
+      data[i].drawingName = drawingName;
+      await this.put(this.takeoffUrl, {
+        auditType: 'composite',
+        groupId: drawingId,
+        primaryPayload: 'null',
+        secondaryPayload: JSON.stringify(data[i])
+      });
+    }
+  }
+
   post<T>(url: string, body: any = '', options: CoreOptions = {}): Promise<T> {
     if (body !== '') { options.body = body };
     return this.request('POST', url, true, options);
