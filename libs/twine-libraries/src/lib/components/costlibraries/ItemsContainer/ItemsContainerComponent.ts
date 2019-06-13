@@ -15,6 +15,7 @@ import { SnackbarService } from "../../../common/snackbar/SnackbarService"
 import { SnackbarEntryMessageType, SnackbarEntryActionType } from "../../../common/snackbar/SnackbarEntry"
 import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
 import { RowHelper } from '../../../utils/row-helper/row-helper';
+import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
 
 @Component({
@@ -49,18 +50,9 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         {fieldName: "costTypes", fieldDisplayName: "Cost Types", width: 250},
     ];
   
-    private _focusOnId: string; // when this value is truthy, calls to ngAfterViewChecked() will (try to) move the focus to the element with this id
+    public focusHelper = new FocusHelper();
 
     selected : Selected = new Selected();
-
-    itemColumns: ItemColumn[] = [
-        {field: "code", name: "Item Code", width: "100px"},
-        {field: "description", name: "Description", width: "370px"},
-        {field: "takeoffUnit", name: "Unit", width: "130px"},
-        {field: "partNumber", name: "Part #", width: "100px"},
-        {field: "priceCode", name: "Price Code", width: "100px"},
-        {field: "note", name: "Note", width: "300px"},
-    ];
 
     private nameof = <T>(name: keyof T) => name;
   
@@ -92,13 +84,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     }
 
     ngAfterViewChecked() {
-        if (this._focusOnId) {
-            let id = this._focusOnId;
-            this._focusOnId = "";
-            let element = document.getElementById(id);
-            if (element)
-                element.focus();
-        }
+        this.focusHelper.setFocusOnPendingId();
     }
 
     get itemsHeight(): string {
@@ -131,11 +117,11 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     get itemFormHeight(): string {
         let div = document.getElementById("item-form");
         if (div) {
-        let top = div.offsetTop;
-        let client = window.innerHeight;
-        let height = client - top - 128;
-        //console.log("setting item-form height to " + height);
-        return height + "px";
+            let top = div.offsetTop;
+            let client = window.innerHeight;
+            let height = client - top - 128;
+            //console.log("setting item-form height to " + height);
+            return height + "px";
         }
 
         //console.log("setting item-form height to 200px");
@@ -155,12 +141,30 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         }
     }
 
+    // return true if a new row was added
+    public addItemRow(item: Item): boolean {
+        const fieldNameToSetFocusOnNew = this.nameof<Item>("code");
+        let itemRowNew: ItemRow;
+        let itemRowError: ItemRow;
+        let elementIdFocus: string;
+        let addedNewRow = false;
 
-    public setFocusOnId(id: string) {
-        this._focusOnId = id;
-    }
+        // scan the items looking for an existing new item or an existing in-error-state item
+        for (const itemRowScan of this.itemRows) {
+            if ( ! itemRowScan.item.code) {
+                itemRowNew = itemRowScan;
+                elementIdFocus = ItemFormItemRowComponent.generateElementId(itemRowScan, fieldNameToSetFocusOnNew);
+                break;
+            }
 
-    public addItemRow(item: Item) {
+            if (itemRowScan.errorIds.length > 0) {
+                itemRowError = itemRowScan;
+                elementIdFocus = itemRowScan.errorIds[itemRowScan.errorIds.length-1]; // last id added
+                break;
+            }
+        }
+        
+        // this selection stuff is the next thing to get fixed, bug MEPTW-575
         let someItemRowWasExpanded: ItemRow;
         let someItemRowWasSelected: ItemRow;
         for (const ir of this.itemRows){
@@ -175,25 +179,38 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
                 break;
         }
 
-        const itemRow = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
-        this.updateItemRows(itemRow);
-        
-        if (someItemRowWasSelected) {
-            someItemRowWasSelected.isSelected = false;
+        // if no existing new or errorstate item, proceed with doing the new
+        if ( ! itemRowNew && ! itemRowError) {
+ 
+            itemRowNew = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
+            this.updateItemRows(itemRowNew);
+            addedNewRow = true;
 
-            itemRow.isSelected = true;
-            this.selected.itemRow = itemRow;
+            
+          // this selection stuff is the next thing to get fixed, bug MEPTW-575
+          if (someItemRowWasSelected) {
+                someItemRowWasSelected.isSelected = false;
+
+                itemRowNew.isSelected = true;
+                this.selected.itemRow = itemRowNew;
+            }
+
+            if (someItemRowWasExpanded) {
+            //    someItemRowWasSelected.isExpanded = false;
+            //
+            //    itemRow.isExpanded = true;
+            }
+
+            // get element id of new item code field
+           elementIdFocus = ItemFormItemRowComponent.generateElementId(itemRowNew, fieldNameToSetFocusOnNew);
         }
 
-        if (someItemRowWasExpanded) {
-        //    someItemRowWasSelected.isExpanded = false;
-        //
-        //    itemRow.isExpanded = true;
+        // set focus on either the new item that existsed, or the new item that was created, or on the error state field
+        if (elementIdFocus) {
+            this.focusHelper.requestFocusOnId(elementIdFocus);
         }
 
-        // set the focus to the desired input elelment on this item
-        const fieldNameToSetFocusOn = this.nameof<Item>("code");
-        this.setFocusOnId(ItemFormItemRowComponent.generateElementId(itemRow, fieldNameToSetFocusOn));
+        return addedNewRow;
     }
 
     // Still need the string part?
@@ -238,7 +255,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             if (itemRowFocus) {
                 // set the focus to the description input elelment on the appropriate item
                 const fieldNameToSetFocusOn = this.nameof<Item>("description");
-                this.setFocusOnId (ItemFormItemRowComponent.generateElementId(itemRowFocus, fieldNameToSetFocusOn));
+                this.focusHelper.requestFocusOnId (ItemFormItemRowComponent.generateElementId(itemRowFocus, fieldNameToSetFocusOn));
             }
         }
 
@@ -404,12 +421,6 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 export class Selected {
   itemRow: ItemRow = null;
   //scrollY: number = 0;
-}
-
-export class ItemColumn {
-  field: string;
-  name: string;
-  width: string;
 }
 
 // This is just an idea for testing collections, e.g managing special unique key fields on a collection

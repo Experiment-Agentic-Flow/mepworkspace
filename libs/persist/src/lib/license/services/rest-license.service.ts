@@ -10,6 +10,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { Entitlement } from '../models/entitlement-model';
 import { License, TrimbleLicense } from '../../+state/license/license.reducer';
 import { ValidationError } from '../../+state/license/license.actions';
+import { RequestTrialPayload } from '../models/requestTrial-model';
 
 @Injectable({
   providedIn: 'root'
@@ -27,37 +28,12 @@ export class RestLicenseService {
     this.trialProductSku = this.env.trialproductSKU;
   }
 
-  // getCustomers(): Observable<Customer[]> {
-  //   return this.httpClient.get<Customer[]>(this.env.licenseURI + '/customer/list').pipe(
-  //     catchError(this.handleError('getCustomers', []))
-  //   );
-  // }
-
   getCustomers(): Observable<Customer[]> {
     return this.httpClient.get<Customer[]>(this.env.licenseURIv2 + `/customer/activations?sku=${this.productSku}&trialSku=${this.trialProductSku}`).pipe(
       catchError(this.handleError('getCustomers', []))
     );
     
   }
-
-  // addUserCustomer(customerId: string, email: string, adminEmail: string): Observable<User> {
-  //   const data = { 'emails': email, 'adminEmails': adminEmail };
-  //   return this.httpClient.post<null>(this.env.licenseURI + '/customer/' + customerId + '/users/add', data).pipe(
-  //     catchError(this.handleError('addUserCustomer', null)
-  //   ));
-  // }
-
-  // addUser(user: User): Observable<User> {
-  //   return this.httpClient.put<User>(this.env.licenseURI + '/user', user).pipe(
-  //     catchError(this.handleError('addUser', null)
-  //   ));
-  // }
-
-  // getUsers(customerId: string): Observable<User[]> {
-  //   return this.httpClient.get<User[]>(this.env.licenseURI + '/user/list/'+ customerId).pipe(
-  //     catchError(this.handleError('getUsers', null)
-  //   ));
-  // }
 
   saveCustomer(customer: Customer): Observable<Customer> {
     return this.httpClient.put<Customer>(this.env.licenseURI + '/customer', customer).pipe(
@@ -101,6 +77,15 @@ export class RestLicenseService {
       catchError(this.handleError('validateLicense', ValidationError))
     );
   }
+
+  requestTrial(): Observable<any> {
+    const payload : RequestTrialPayload = {trialSku: this.trialProductSku}
+    return this.httpClient.post<any>(this.env.licenseURIv2 + '/license/createtrial', payload ).pipe(
+      catchError(this.handleError('create trial', null))
+    );
+
+  }
+  
 
 
   /**
