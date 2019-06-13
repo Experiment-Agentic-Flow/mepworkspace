@@ -1,5 +1,6 @@
 import { License } from './license.reducer';
 import { LicenseAction, LicenseActionTypes } from './license.actions';
+import { AuthActionTypes, AuthActionsUnion } from '../authenticate/actions/actions';
 
 /**
  * Interface for the 'License' data used in
@@ -52,7 +53,7 @@ export const initialStateLicense: LicenseState = {
 
 export function licenseReducer(
   state: LicenseState = initialStateLicense,
-  action: LicenseAction
+  action: LicenseAction | AuthActionsUnion
 ): LicenseState {
   switch (action.type) {
     case LicenseActionTypes.LicenseSelected: {
@@ -130,6 +131,10 @@ export function licenseReducer(
         trialRequestSucceeded: false
       };
       break;
+    }
+
+    case AuthActionTypes.SetToken: {
+      state = initialStateLicense
     }
 
 

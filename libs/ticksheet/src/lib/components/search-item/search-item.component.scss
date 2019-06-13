@@ -59,6 +59,15 @@
   font-weight: bold;
 }
 
+::ng-deep #bdGridView .dx-datagrid-rowsview {
+  border: 1px solid rgb(226, 226, 231);
+  border-top: none;
+}
+
+::ng-deep #bdGridView .dx-scrollable-container {
+  height: 205px;
+}
+
 #searchForm {
   width: 362px;
 }
@@ -82,7 +91,14 @@ dx-button {
 
 #btnSearchItemDB{
   margin-left: 16px;
+ // padding-right: 20px;
 }
+
+#btnClearSearchItemDB{
+  margin-left: 16px;
+  //padding-left: 20px;
+}
+
 
 #btnCreateItem {
   background-color: #FFBE00;
