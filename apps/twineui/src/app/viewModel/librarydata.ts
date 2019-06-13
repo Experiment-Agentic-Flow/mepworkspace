@@ -21,7 +21,10 @@ export class LibraryDataVM {
     static sampleId = "12345";
     get isSampleLib(){return this.id == LibraryDataVM.sampleId}
 
-    get wbsTypesOrdered() {
-        return this.wbsTypes.sort(wbs => wbs.order);
+    get wbsTypesOrdered(): WbsTypeVM[] {
+        if(this.wbsTypes)
+            return this.wbsTypes.sort(wbs => wbs.order);
+
+        return [];
     }
 }

@@ -7,6 +7,8 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 import { ChipLiteModule } from "./chips/chip-lite.module";
 import { TwineCommonDirectivesModule } from './directives/twine-common-directives.module';
+import { TwineCommonSimpleControlsModule } from './simple-controls/twine-common-simple-controls.module';
+import { TwineDataSourcesModule } from './data/twine-data-sources.module';
 
 import { AttributeListPanelComponent, Attribute } from "./attribute-list-panel/attribute-list-panel.component";
 import { BaseComboComponent } from './combobox/BaseComboComponent';
@@ -36,7 +38,6 @@ import { TextInput1Component } from './reactive/TextInput1Component'
 import { TextInputComponent } from './textinput/TextInputComponent';
 import { TextInputErrorComponent } from './textinput/TextInputErrorComponent';
 import { InputRefDirective } from './reactive/InputRefDirective';
-import { TwineCommonSimpleControlsModule } from './simple-controls/twine-common-simple-controls.module';
 
 @NgModule({
   imports: [
@@ -47,6 +48,7 @@ import { TwineCommonSimpleControlsModule } from './simple-controls/twine-common-
     ReactiveFormsModule,
     ChipLiteModule,
     TwineCommonDirectivesModule,
+    TwineDataSourcesModule,
     TwineCommonSimpleControlsModule
   ],
   declarations: [
@@ -84,6 +86,7 @@ import { TwineCommonSimpleControlsModule } from './simple-controls/twine-common-
   exports: [
     ChipLiteModule,
     TwineCommonDirectivesModule,
+    TwineDataSourcesModule,
     TwineCommonSimpleControlsModule,
     Attribute,
     AttributeListPanelComponent,
