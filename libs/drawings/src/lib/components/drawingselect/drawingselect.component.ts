@@ -81,7 +81,7 @@ export class DrawingselectComponent implements OnInit, OnDestroy {
       withLatestFrom(this.drawingsFacade.allDrawings$),  watch("watch selectedDrawing$", 60)).
       subscribe(([selectedDrawing, allDrawings]) => {
         if (!selectedDrawing && allDrawings && allDrawings.length > 0) {
-          this.drawingsFacade.selectDrawing(allDrawings[0].id);
+          this.drawingsFacade.selectDrawing(this.sortedDrawings[0].id);
         }
       });
   }
