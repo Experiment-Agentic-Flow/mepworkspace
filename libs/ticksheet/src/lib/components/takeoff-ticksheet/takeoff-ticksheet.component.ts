@@ -107,7 +107,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     private estimatesService: EstimatesFacade,
     public sanitizer: DomSanitizer,
     private toolsService: ToolsService,
-    private ticksheetService: TicksheetService,
+    public ticksheetService: TicksheetService,
     private logsFacade: LogsFacade,
     private picklistService: PicklistsFacade,
     private drawingsFacade: DrawingsFacade,
@@ -630,6 +630,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   onAddBDItem(fittingEntryId: string) {
     this.picklistService.createNewBDItem(fittingEntryId);
+    this.searchVisible = false;
   }
 
   addTag(name) {

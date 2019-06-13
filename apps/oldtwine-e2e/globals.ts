@@ -16,6 +16,7 @@ export class MyGlobals {
     static newlyAddedEstimatetName = "";
     static estimatesList = new Array();
     static projectsList = new Array();
+    static costLibrariesList = new Array();
     static retrievedSystemTime = "";
     static subtractedSysTime = "";
     static addedSysTime = "";

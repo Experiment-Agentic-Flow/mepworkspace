@@ -31,7 +31,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   selectedbase64Image: string;
   selectedtextMatchScore: number;
   picklistNameUnique: boolean;
-  partUnique: boolean;
+  partUnique = true;
   constructor(private route: ActivatedRoute, private picklistService: ItemService, private logsFacade: LogsFacade) {
   }
 
@@ -123,7 +123,6 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     //assign the picklist its parts with the new part we just added
     this.allpicklists.forEach(apl => {
       if (apl.id === this.selectedPicklistId) {
-
         apl = picklistToAddPart;
       }
     }
@@ -143,18 +142,16 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   }
 
   onDeleteSystemSelected(e: SystemViewModel) {
-    //confirm('Are you sure you want to Delete the System: ' + e.name + '? ', 'Delete System')
-    
     const result = custom({
-      title: "Delete System",
-      message: "Are you sure you want to delete the system: " + e.name + "?",
+      title: "Remove System",
+      message: "Are you sure you want to remove the system: " + e.name + "?",
       buttons: [{
         text: "Cancel",
         onClick: (e) => {
           return false;
         }
       }, {
-        text: "Delete",
+        text: "Remove",
         elementAttr: { class: 'modal-delete-button' },
         onClick: (e) => {
           return true;
@@ -276,18 +273,19 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     // find any part in the catalog that is already there
     //we'll have at least one record in this.allpicklist per can't add a part unless you first
     //have a picklist
-    this.partUnique = false;
+ 
     if (this.allpicklists.length > 0) {
-
       const picklistToAddPart = this.allpicklists.find(x => x.id === e.selectedPicklistId);
-
       //if the part is already in our list then it's not unique!
       const dupIndex = picklistToAddPart.parts.findIndex(x => x.fittingMetaData.fittingEntryId === e.fittingEntryIdVal.toString());
-      if (dupIndex === -1) {//no dup found
-        this.partUnique = true;
+      if (dupIndex !== -1) {//means dup found
+        this.partUnique = false;
+        this.picklistService.partCheckUnique(this.partUnique);
       }
-
-      this.picklistService.partCheckUnique(this.partUnique);
+      else{
+        this.partUnique = true;
+        this.picklistService.partCheckUnique(this.partUnique);
+      }
     }
   }
 
