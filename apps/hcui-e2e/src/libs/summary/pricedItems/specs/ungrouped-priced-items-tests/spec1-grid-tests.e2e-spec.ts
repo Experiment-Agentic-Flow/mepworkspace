@@ -26,7 +26,7 @@ describe('Ungrouped Priced Items - Grid Tests', () => {
             takeoffData);
         
         await loginIfUserIsNotAlreadyLoggedIn();
-        await browser.wait(ExpectedConditions.elementToBeClickable(estimatesPage.getEstimateCardElement(estimateName)), 500000);
+        await browser.refresh();
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
