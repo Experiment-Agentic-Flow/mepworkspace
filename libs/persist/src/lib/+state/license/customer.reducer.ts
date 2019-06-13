@@ -1,4 +1,7 @@
-import { CustomerAction, CustomerActionTypes, CustomerSaved } from './customer.actions';
+import { CustomerAction, CustomerActionTypes } from './customer.actions';
+
+
+export const CUSTOMER_FEATURE_KEY = 'customer';
 
 export interface Customer {
 	accountId: string;

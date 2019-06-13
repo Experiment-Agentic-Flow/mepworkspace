@@ -4,8 +4,10 @@ import { Effect, Actions, ofType } from "@ngrx/effects";
 import { switchMap, mergeMap, filter, map } from "rxjs/operators";
 import { CredentialService } from '../../../authenticate/services/credential.service';
 import { DataPersistence } from '@nrwl/nx';
-import { AuthState } from '../reducers/auth.reducer';
+import { AuthState, AUTH_FEATURE_KEY } from '../reducers/auth.reducer';
 import { GainsightUser, GainsightAccount } from '../models/gainsight-models';
+import { LICENSE_FEATURE_KEY } from '../../license/license.reducer';
+import { CUSTOMER_FEATURE_KEY } from '../../license/customer.reducer';
 
 
 @Injectable({
@@ -26,7 +28,8 @@ export class AuthEffects {
   @Effect()
   getSession$ = this.dataPersistence.pessimisticUpdate(AuthActionTypes.GetSession, {
     run: (action: GetSession, state: any) => {
-      return this.credentialSerivce.isSessionValid(state.auth.accessToken).pipe(map(data => {
+      const authState = { ...state[AUTH_FEATURE_KEY]};
+      return this.credentialSerivce.isSessionValid(authState.accessToken).pipe(map(data => {
         return new SessionAcquired();
       }));
     },
@@ -39,17 +42,22 @@ export class AuthEffects {
   @Effect()
   gainSight$ = this.dataPersistence.fetch(AuthActionTypes.SessionAcquired, {
     run: (action: SessionAcquired, state: any) => {
+
+      const authState = { ...state[AUTH_FEATURE_KEY]};
+      const licenseState = {...state[LICENSE_FEATURE_KEY]};
+      const customerState = {...state[CUSTOMER_FEATURE_KEY]};
+
       const userFields = new GainsightUser();
-      userFields.id = state.auth.token.uuid;
-      userFields.email = state.auth.token.email;
-      userFields.lastName = state.auth.token.name;
+      userFields.id = authState.token.uuid;
+      userFields.email = authState.token.email;
+      userFields.lastName = authState.token.name;
       // don't have sign up date
-      userFields.plan = state.license.license.productSku;
+      userFields.plan = licenseState.license.productSku;
 
       const accountFields = new GainsightAccount();
-      accountFields.id = state.customer.customer.accountId;
-      accountFields.name = state.customer.customer.accountName;
-      accountFields.Program = state.customer.customer.sku;
+      accountFields.id = customerState.customer.accountId;
+      accountFields.name = customerState.customer.accountName;
+      accountFields.Program = customerState.customer.sku;
 
       window['aptrinsic']("identify", userFields, accountFields);
     },
