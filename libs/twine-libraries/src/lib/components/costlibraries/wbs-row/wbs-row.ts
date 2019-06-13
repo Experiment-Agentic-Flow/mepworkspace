@@ -3,8 +3,9 @@ import { ItemVM } from "apps/twineui/src/app/viewModel/item";
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
 import { WbsVM } from "apps/twineui/src/app/viewModel/wbs";
-import { Subject } from "rxjs";
+import { Subject, Subscription } from "rxjs";
 import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
+import { JsonPatch } from "libs/twine-persist/src/lib/CrudService";
 
 @Component({
     selector: "wbs-row",
@@ -35,6 +36,8 @@ export class WbsRowComponent {
 
     //the selected index of the current dropdown list
     private droplistselectedindex: number = 0;
+
+    private itemUpdateSub: Subscription;
 
     constructor (private itemService: CostLibraryItemService) {
     }
@@ -172,52 +175,33 @@ export class WbsRowComponent {
             this.droplists[ix] = null;
         }
 
-        //TODO: save change to db
-
-        //update the ui
         let wbsType = this.library.systemWbsTypes.find( w => w.id == wbsTypeId );
         let wbs: WbsVM;
         let ix = this._wbstypes.findIndex( wt => wt.id == wbsTypeId );
 
+        //unassigned or assigned wbs
         if (codeandname == this.unassignText) {
             //create a placeholder wbs
             wbs = new WbsVM();
             wbs.wbsType = wbsType;
+            wbs.id = "";
             wbs.code = "";
             wbs.name = "";
         } else {
             wbs = this.library.systemWbses.find( w => w.code + " " + w.name == codeandname && w.wbsType.id == wbsTypeId );
         }
-        
-        this.item.wbses[wbsType.code] = wbs;
-        this.wbses[ix] = wbs;
-        //elm.innerText = wbs.code + " " + wbs.name;
 
-        //populate up the hierarchy
+        //if no change, we're done
+        if (wbs.id == this.wbses[ix].id)
+            return;
+
+        //find the bottom level wbs to assign on the item
         let popwbs = wbs;
-        for (let wix = ix - 1; wix >= 0; wix--) {
-            let wt = this._wbstypes[wix];
-
-            if (wbs.id) {
-                popwbs = popwbs.parent;
-            } else {
-                //create a placeholder wbs
-                popwbs = new WbsVM();
-                popwbs.wbsType = wt;
-                popwbs.code = "";
-                popwbs.name = "";
-            }
-
-            this.item.wbses[popwbs.wbsType.code] = popwbs;
-            this.wbses[wix] = popwbs;
-        }
-
-        //populate down the hierarchy
-        popwbs = wbs;
         for (let wix = ix + 1; wix < this.wbses.length; wix++) {
             let wt = this._wbstypes[wix];
 
             if (popwbs.id) {
+                //find the first child (as sorted by code and name)
                 let wbses = this.library.systemWbses.filter( w => w.parent && w.parent.id == popwbs.id ).sort(this.compareWbs);
 
                 //TODO: handle when no child wbses exist
@@ -226,12 +210,111 @@ export class WbsRowComponent {
                 //create a placeholder wbs
                 popwbs = new WbsVM();
                 popwbs.wbsType = wt;
+                popwbs.id = "";
                 popwbs.code = "";
                 popwbs.name = "";
             }
+        }
 
-            this.item.wbses[popwbs.wbsType.code] = popwbs;
-            this.wbses[wix] = popwbs;
+        //popwbs now contains the bottom level wbs, which is the one attached to the item that we save
+        let bottomwbs = popwbs;
+        let ixbottom = this._wbstypes.findIndex( wt => wt.id == bottomwbs.wbsType.id );
+
+        //TODO: remove this temporary condition when we stop using mock data
+        if (bottomwbs.wbsType.id.length > 3) {
+
+        //save change to db
+        let patch = new JsonPatch();
+        if (bottomwbs.id)
+            patch.add("workBreakdownIds[" + bottomwbs.wbsType.code + "]", bottomwbs.id); //add or update
+        else
+            patch.remove("workBreakdownIds[" + bottomwbs.wbsType.code + "]");
+
+        this.itemUpdateSub = this.itemService.update(this.item.id, patch).subscribe(data => {
+            let item = data;
+
+            //success, so update the local wbs and view model
+
+            //the wbs that was changed
+            this.wbses[ix] = wbs;
+            //update the view model
+            this.item.wbses[wbsType.code] = wbs;
+
+            //populate up the hierarchy
+            let popwbs = wbs;
+            for (let wix = ix - 1; wix >= 0; wix--) {
+                let wt = this._wbstypes[wix];
+
+                if (wbs.id) {
+                    popwbs = popwbs.parent;
+                } else {
+                    //create a placeholder wbs
+                    popwbs = new WbsVM();
+                    popwbs.wbsType = wt;
+                    popwbs.id = "";
+                    popwbs.code = "";
+                    popwbs.name = "";
+                }
+
+                this.item.wbses[popwbs.wbsType.code] = popwbs;
+                this.wbses[wix] = popwbs;
+            }
+
+            //populate down the hierarchy
+            popwbs = wbs;
+            for (let wix = ix + 1; wix < this.wbses.length; wix++) {
+                let wt = this._wbstypes[wix];
+
+                if (popwbs.id) {
+                    //find the first child (as sorted by code and name)
+                    let wbses = this.library.systemWbses.filter( w => w.parent && w.parent.id == popwbs.id ).sort(this.compareWbs);
+
+                    //TODO: handle when no child wbses exist
+                    popwbs = wbses[0];
+                } else {
+                    //create a placeholder wbs
+                    popwbs = new WbsVM();
+                    popwbs.wbsType = wt;
+                    popwbs.id = "";
+                    popwbs.code = "";
+                    popwbs.name = "";
+                }
+
+                this.item.wbses[popwbs.wbsType.code] = popwbs;
+                this.wbses[wix] = popwbs;
+            }
+        },
+        error => {
+            //TODO: let user know
+            console.log("error updating item wbs assignment" + error);
+        });
+
+        //TODO: remove this when we stop using mock data
+        } else {
+            //the assigned wbs
+            this.wbses[ixbottom] = bottomwbs;
+            //update the view model
+            this.item.wbses[bottomwbs.wbsType.code] = bottomwbs;
+
+            //populate up the hierarchy
+            let popwbs = bottomwbs;
+            for (let wix = ixbottom - 1; wix >= 0; wix--) {
+                let wt = this._wbstypes[wix];
+
+                if (popwbs.id) {
+                    popwbs = popwbs.parent;
+                } else {
+                    //create a placeholder wbs
+                    popwbs = new WbsVM();
+                    popwbs.wbsType = wt;
+                    popwbs.id = "";
+                    popwbs.code = "";
+                    popwbs.name = "";
+                }
+
+                this.item.wbses[popwbs.wbsType.code] = popwbs;
+                this.wbses[wix] = popwbs;
+            }
         }
     }
 
@@ -274,6 +357,8 @@ export class WbsRowComponent {
         return this.library.systemWbsTypes.find( w => w.parent && w.parent.code == wbsTypeCode);
     }
 
+    //get the wbstypes and wbses for this.wbsType
+    //if this.wbsType is hierarchical we get the entire hierarchy
     private getWbses() : WbsVM[] {
         if (! this._wbses && this.wbsType) {
             //get wbstype hierarchy
@@ -299,6 +384,7 @@ export class WbsRowComponent {
                 while (itemWbsType) {
                     let placeholder = new WbsVM();
                     placeholder.wbsType = itemWbsType;
+                    placeholder.id = "";
                     placeholder.code = "";
                     placeholder.name = ""; //itemWbsType.name;
                     this._wbses.push(placeholder);
@@ -320,5 +406,10 @@ export class WbsRowComponent {
 
     get wbses() : WbsVM[] {
         return this.getWbses();
+    }
+
+    ngOnDestroy() {
+        if (this.itemUpdateSub)
+          this.itemUpdateSub.unsubscribe();
     }
 }
