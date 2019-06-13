@@ -334,8 +334,8 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         let errorCode = "";
         let errorArgs = {};
 
-        if (itemKey && !itemKey.isAlphaNumericSpecials()) {
-            errorCode = "FieldDataError_FieldMustBeSpecial";
+        if (itemKey && !itemKey.isControlCharacterFree()) {
+            errorCode = "FieldDataError_FieldMustBeControlCharacterFree";
         }
 
         if  ( ! errorCode) {
@@ -370,24 +370,28 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
             if ( ! this.logicItemCode.textInputLogic.hasChanges)
                 return;
             
-            const maxLength = ItemDto.constraints.code.maxLength
-            const minLength = ItemDto.constraints.code.minLength
-            
-            if (itemKey.length > maxLength) {
-                errorCode = "FieldDataError_FieldMustBeFewerChars"; 
-                errorArgs = { maxLength: maxLength }; 
-            } else if (minLength != undefined && itemKey.length  < minLength) {
-                errorCode = "FieldDataError_FieldMustBeMoreChars"; 
-                errorArgs = { minLength: minLength };             
-            } else  if (this.testItemUniqueItemCode != undefined) {
-                // check if key field is in use by another
-                const isUnique = this.testItemUniqueItemCode.isUnique(this.itemRow, itemKey);
-                if (! isUnique) {
-                    const fieldInfo = this.columnInfos.firstOrDefault(ci => ci.fieldName == this.itemKeyFieldName);
-                    const fieldDisplayName = fieldInfo ? fieldInfo.fieldDisplayName : this.itemKeyFieldName;
+            if (itemKey && !itemKey.isControlCharacterFree()) {
+                errorCode = "FieldDataError_FieldMustBeControlCharacterFree";
+            } else {
+                const maxLength = ItemDto.constraints.code.maxLength
+                const minLength = ItemDto.constraints.code.minLength
+                
+                if (itemKey.length > maxLength) {
+                    errorCode = "FieldDataError_FieldMustBeFewerChars"; 
+                    errorArgs = { maxLength: maxLength }; 
+                } else if (minLength != undefined && itemKey.length  < minLength) {
+                    errorCode = "FieldDataError_FieldMustBeMoreChars"; 
+                    errorArgs = { minLength: minLength };             
+                } else  if (this.testItemUniqueItemCode != undefined) {
+                    // check if key field is in use by another
+                    const isUnique = this.testItemUniqueItemCode.isUnique(this.itemRow, itemKey);
+                    if (! isUnique) {
+                        const fieldInfo = this.columnInfos.firstOrDefault(ci => ci.fieldName == this.itemKeyFieldName);
+                        const fieldDisplayName = fieldInfo ? fieldInfo.fieldDisplayName : this.itemKeyFieldName;
 
-                    errorCode = "FieldDataError_FieldValueAlreadyExists"; 
-                    errorArgs = { fieldDisplayName: fieldDisplayName, assetType: "Cost Library Item" }; // TODO: i18n
+                        errorCode = "FieldDataError_FieldValueAlreadyExists"; 
+                        errorArgs = { fieldDisplayName: fieldDisplayName, assetType: "Cost Library Item" }; // TODO: i18n
+                    }
                 }
             }
         }
