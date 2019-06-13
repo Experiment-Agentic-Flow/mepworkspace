@@ -57,7 +57,7 @@ export class SearchItemComponent implements OnInit, OnDestroy {
   }
 
   onCancel() {
-    this.searchBDForm.instance.resetValues(); //clear form for next time around
+    this.resetForm();
     this.cancelNewItem.emit();
   }
 
