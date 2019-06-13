@@ -5,7 +5,7 @@
                     icon="common:expand"
                     pressedIcon="common:collapse"
                     [preventPressedToggle] = "true"
-                    [pressed]="selected.itemRow == itemRow"
+                    [pressed]="expanded.itemRow == itemRow"
                     [shouldShowCircle]="false"></icon-button>
 <!-- 
         <ng-container *ngFor="let column of itemColumnInfos">
@@ -23,7 +23,7 @@
          
                 <!-- [systemCostTypes]="systemCostTypes" -->
  
-        <div id="irmm-{{itemRow.id}}" style="display: table-cell; width: 32px" [hidden]="selected && selected.itemRow && selected.itemRow.isExpanded">
+        <div id="irmm-{{itemRow.id}}" style="display: table-cell; width: 32px" [hidden]="selected && expanded.itemRow && expanded.itemRow.isExpanded">
             <more-menu [items]="menuItems" (onItem)="moreClicked($event)"></more-menu>
         </div>
     </div> 
@@ -60,9 +60,13 @@
                                 </div>
                             </td>
                             <td>
-                                <div style="text-align: left">
+                                <div *ngIf="itemRow.collections.costCenters == 0" style="text-align: left" >
                                     <div class="nocost-text" style="font-size: 20px" i18n="Field 1@@ItemRowContainer_NoCost1">No Cost Fields</div>
                                     <div class="nocost-text" style="font-size: 14px" i18n="Field 2@@ItemRowContainer_NoCost2">Try adding a cost category for this item by selecting from the Cost Types list above.</div>
+                                </div>
+                                <div  *ngIf="itemRow.collections.costCenters != 0" style="text-align: left">
+                                    <div class="nocost-text" style="font-size: 20px" i18n="Field 1@@ItemRowContainer_NoCost_CostCenters1">No Cost Fields</div>
+                                    <div class="nocost-text" style="font-size: 14px" i18n="Field 2@@ItemRowContainer_NoCost_CostCenters2">Try turning on one or more of the Cost Center chips above.</div>
                                 </div>
                             </td>
                         </tr>

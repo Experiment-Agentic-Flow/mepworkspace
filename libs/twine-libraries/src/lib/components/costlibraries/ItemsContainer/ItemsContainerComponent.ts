@@ -45,14 +45,14 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         //{fieldName: "id", fieldDisplayName: "id", width: 100},
         {fieldName: "code", fieldDisplayName: "Item Code", width: 150},
         {fieldName: "description", fieldDisplayName: "Description", width: 500},
-        {fieldName: "takeoffUnit", fieldDisplayName: "Takeoff Unit", width: 150},
+        {fieldName: "takeoffUnit", fieldDisplayName: "Unit", width: 150},
         {fieldName: "formulaId", fieldDisplayName: "Formula", width: 250},
         {fieldName: "costTypes", fieldDisplayName: "Cost Types", width: 250},
     ];
   
     public focusHelper = new FocusHelper();
 
-    selected : Selected = new Selected();
+    expanded : Expanded = new Expanded();
 
     private nameof = <T>(name: keyof T) => name;
   
@@ -164,42 +164,18 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             }
         }
         
-        // this selection stuff is the next thing to get fixed, bug MEPTW-575
-        let someItemRowWasExpanded: ItemRow;
-        let someItemRowWasSelected: ItemRow;
-        for (const ir of this.itemRows){
-            //if (ir.isExpanded) {
-            //    someItemRowWasExpanded = ir;
-            //}
-            if (ir.isSelected) {
-                someItemRowWasSelected = ir;
-            }
-
-            if (someItemRowWasExpanded && someItemRowWasExpanded)
-                break;
-        }
-
-        // if no existing new or errorstate item, proceed with doing the new
+             // if no existing new or errorstate item, proceed with doing the new
         if ( ! itemRowNew && ! itemRowError) {
  
             itemRowNew = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
             this.updateItemRows(itemRowNew);
             addedNewRow = true;
-
             
-          // this selection stuff is the next thing to get fixed, bug MEPTW-575
-          if (someItemRowWasSelected) {
-                someItemRowWasSelected.isSelected = false;
+            if (this.expanded.itemRow)
+                this.expanded.itemRow.isExpanded = false;
 
-                itemRowNew.isSelected = true;
-                this.selected.itemRow = itemRowNew;
-            }
-
-            if (someItemRowWasExpanded) {
-            //    someItemRowWasSelected.isExpanded = false;
-            //
-            //    itemRow.isExpanded = true;
-            }
+            this.expanded.itemRow = itemRowNew;
+            this.expanded.itemRow.isExpanded = true;
 
             // get element id of new item code field
            elementIdFocus = ItemFormItemRowComponent.generateElementId(itemRowNew, fieldNameToSetFocusOnNew);
@@ -418,7 +394,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     }
 }
 
-export class Selected {
+export class Expanded {
   itemRow: ItemRow = null;
   //scrollY: number = 0;
 }
