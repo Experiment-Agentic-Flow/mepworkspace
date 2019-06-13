@@ -630,6 +630,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   onAddBDItem(fittingEntryId: string) {
     this.picklistService.createNewBDItem(fittingEntryId);
+    this.searchVisible = false;
   }
 
   addTag(name) {
