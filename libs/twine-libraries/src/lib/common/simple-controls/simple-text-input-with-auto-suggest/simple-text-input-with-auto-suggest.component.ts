@@ -17,4 +17,8 @@ export class SimpleTextInputWithAutoSuggestComponent {
   get errorAttribute(): string {
       return TextInputValidatorBase.ErrorAttribute;
   }
+
+  onInput(value: string): void {
+    console.log("Input changed: " + value);
+  }
 }

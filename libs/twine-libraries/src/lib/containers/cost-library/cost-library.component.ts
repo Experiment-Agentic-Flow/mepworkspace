@@ -1,32 +1,33 @@
-import { Component, ViewChild, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-// TODO: Add common to paths
-import { LocalizationManager } from "../../common/localization/LocalizationManager"
-
-import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
-import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
-import { CostCenterDto } from "apps/twineui/src/app/dto/costcenter";
 import { CostDto } from "apps/twineui/src/app/dto/cost";
-import { ItemVM } from "apps/twineui/src/app/viewModel/item";
+import { CostCenterDto } from "apps/twineui/src/app/dto/costcenter";
+import { ItemDto } from 'apps/twineui/src/app/dto/item';
+import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
 import { CostVM } from "apps/twineui/src/app/viewModel/cost";
+import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
 import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
+import { ItemVM } from "apps/twineui/src/app/viewModel/item";
+import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { WbsVM } from "apps/twineui/src/app/viewModel/wbs";
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
-import { ItemsContainerComponent } from "../../components/costlibraries/ItemsContainer/ItemsContainerComponent"
-import { ItemDto } from 'apps/twineui/src/app/dto/item';
+import { Guid } from 'guid-typescript';
+import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costtype-row/costtype-templates';
+import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
-import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
-import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
-import { Type2ChipConfig, ChipSelection } from '../../components/costlibraries/chip/ChipComponent';
-import { TextInputLogic } from "../../common/textinput/TextInputLogic"
-import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costtype-row/costtype-templates';
-import { FieldUtils } from '../../utils/fieldutils/fieldutils'
-import { CostType } from '../../components/costtype-row/costtype-row.component';
-import { Guid } from 'guid-typescript';
-import { ChipPanelComponent } from '../../components/costlibraries/chip-panel/chip-panel.component';
-import { TextInput1Component } from '../../common/reactive/TextInput1Component';
+// TODO: Add common to paths
+import { LocalizationManager } from "../../common/localization/LocalizationManager";
 import { TextInputComponent } from '../../common/textinput/TextInputComponent';
+import { TextInputLogic } from "../../common/textinput/TextInputLogic";
+import { ChipSelection, Type2ChipConfig } from '../../components/costlibraries/chip/ChipComponent';
+import { ItemsContainerComponent } from "../../components/costlibraries/ItemsContainer/ItemsContainerComponent";
+import { FieldUtils } from '../../utils/fieldutils/fieldutils';
+import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { errorHandler } from '@angular/platform-browser/src/browser';
+import { skip, catchError, tap } from 'rxjs/operators';
+import { of } from 'rxjs';
+
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -343,6 +344,28 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       // Filter to those wbs types that contain the string value (case insensitive).
       .filter(swt => swt.name.toLowerCase().includes(value));
       // TODO: Should we sort so that those wbs types that start with the string come first?
+  }
+
+  addWbsTypeValidator(value: string): string {
+    return undefined;
+  }
+
+  onValidWbsTypeAdd(addMe: WbsTypeVM | undefined) {
+    if(!addMe)
+      return;
+
+    var patch = new JsonPatch();
+    patch.add("/workBreakDownTypeIds/-", addMe.id);
+    this.costLibraryService
+      .update(this.library.id, patch)
+      .pipe(
+        tap(data => this.library.wbsTypes.push(addMe)),
+        // Do we need to handle the error or does persist do that?
+        // catchError(err => {
+        //   this.toastService.error(`Failed to add the WBS type ${addMe.name}`);
+        //   return of(new Error(err));
+        // }
+        );
   }
 
   wbsTypeToStringFormatter(wbsType: WbsTypeVM): string {
