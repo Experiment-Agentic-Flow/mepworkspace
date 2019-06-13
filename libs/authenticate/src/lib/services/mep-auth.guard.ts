@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { CanActivate, Router, UrlTree } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { AuthFacade } from '@hcworkspace/persist';
-import { take, switchMap, map } from 'rxjs/operators';
+import { switchMap } from 'rxjs/operators';
 import { watch } from 'rxjs-watcher';
 
 @Injectable({
@@ -18,11 +18,10 @@ export class MepAuthGuard implements CanActivate {
     const tree: UrlTree = this.router.parseUrl(url);
     return of(tree);
   }
-  
-  canActivate(): Observable<boolean |  UrlTree>  {
 
+
+  canActivate(): Observable<boolean |  UrlTree>  {
     return this.authFacade.validAuthentication$.pipe(
-      take(1),
       watch('authentication check', 60),
       switchMap( (valid) => {
         if (valid) {
