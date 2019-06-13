@@ -25,8 +25,8 @@ export class AuthEffects {
 
   @Effect()
   getSession$ = this.dataPersistence.pessimisticUpdate(AuthActionTypes.GetSession, {
-    run: (action: GetSession, state: AuthState) => {
-      return this.credentialSerivce.isSessionValid(state.accessToken).pipe(map(data => {
+    run: (action: GetSession, state: any) => {
+      return this.credentialSerivce.isSessionValid(state.auth.accessToken).pipe(map(data => {
         return new SessionAcquired();
       }));
     },
