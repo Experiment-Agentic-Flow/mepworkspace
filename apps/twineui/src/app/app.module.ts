@@ -62,14 +62,15 @@ const env = browserWindow['__environment'] || {}
     DxPopoverModule,
     NxModule.forRoot(),
     AuthenticateModule,
-    EstimatesModule,
+    // TODO: Remove hcui specific ones
+    /*EstimatesModule,
     TakeoffModule,
     DrawingsModule.forRoot(drawingsConfig),
     TicksheetModule,
     AdminpicklistModule,
     SummaryModule.forRoot(summaryConfig),
     CloseoutModule,
-    PicklistModule,
+    PicklistModule,*/
     MatIconModule,
     PersistModule.forRoot(persistConfig),
     LoggerModule.forRoot(loggerConfig),

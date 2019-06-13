@@ -1,18 +1,19 @@
-import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
-import { DxButtonComponent, DxFormComponent } from 'devextreme-angular';
+import { Component, OnInit, Input, Output, EventEmitter, ViewChild, OnDestroy } from '@angular/core';
+import { DxButtonComponent, DxFormComponent, DxCheckBoxComponent } from 'devextreme-angular';
 import { TicksheetService, SearchResultsViewModel, ManufacturerViewModel, SystemViewModel, PickListViewModel, ItemService, System } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { AddPartModel } from '../../model/addPart.model';
 import { DomSanitizer } from '@angular/platform-browser';
 import { FittingDataFilter } from '@hcworkspace/persist';
 import { LogsFacade } from '@hcworkspace/logger';
+import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-search-item',
   templateUrl: './search-item.component.html',
   styleUrls: ['./search-item.component.scss']
 })
-export class SearchItemComponent implements OnInit {
+export class SearchItemComponent implements OnInit, OnDestroy {
 
   @Input() system: SystemViewModel;
   @Input() allpicklists: PickListViewModel[];
@@ -22,8 +23,9 @@ export class SearchItemComponent implements OnInit {
   @Output() addNewBDItem: EventEmitter<AddPartModel> = new EventEmitter();
   @Output() BDPartUniqueEmit: EventEmitter<{ fittingEntryIdVal: string, selectedPicklistId: string }> = new EventEmitter();
   @ViewChild("btnSelectItem") btnSelectItem: DxButtonComponent;
-  @ViewChild(DxFormComponent) searchForm: DxFormComponent;
-  searchItem = { searchTerm: '', manufacturer: '' };
+ 
+  select = 'Select';
+  searchItem = { unitsOriginID: true, searchTerm: null, manufacturerID: null };
   showSearchResults = false;
   createItemText: string;
 
@@ -34,29 +36,21 @@ export class SearchItemComponent implements OnInit {
   textMatchScore: number;
   searchTerm$: Observable<string>;
   partUniqueModel = { fittingEntryIdVal: '', selectedPicklistId: '' };
-  resultPartUnique: boolean;
+  resultPartUnique = true;
+  alive = true;
   @ViewChild(DxFormComponent) searchBDForm: DxFormComponent;
 
   constructor(private ticksheetService: TicksheetService, private picklistService: ItemService,
     private logsFacade: LogsFacade, public sanitizer: DomSanitizer) { }
 
   ngOnInit() {
-    this.resultPartUnique = true;//assume innocent til proven guilty
-
-    //for debugging
-    //const manufacturersList = this.manufacturers;
-
-    const allManufacturers: ManufacturerViewModel = {
-      manufacturerID: -1,
-      manufacturerName: 'All Manufacturers'
-    }
-    this.manufacturers.unshift(allManufacturers);
+   
     this.initSystemUpdate();
   }
 
   //need to know the selectedpicklistid even when it's new and we don't have the id yet back from mongo
   initSystemUpdate() {
-    this.picklistService.onPicklistToUpdate.subscribe(picklist => {
+    this.picklistService.onPicklistToUpdate.pipe(takeWhile(() => this.alive)).subscribe(picklist => {
       if (picklist) {
         this.selectedPicklist = picklist;
       }
@@ -64,7 +58,7 @@ export class SearchItemComponent implements OnInit {
   }
 
   onCancel() {
-    this.searchBDForm.instance.resetValues(); //clear form for next time around
+    this.resetForm();
     this.cancelNewItem.emit();
   }
 
@@ -82,19 +76,6 @@ export class SearchItemComponent implements OnInit {
 
   rowClicked(event) {
 
-    if (event.rowType !== "data")
-      return;
-    if (this.currentKey > -1 && this.currentKey !== event.key) {
-      const prevIndex = event.component.getRowIndexByKey(this.currentKey);
-      event.component.getRowElement(prevIndex).forEach(el => el.classList.remove("customColor"));
-
-    }
-    this.currentKey = event.key;
-    setTimeout(() => {
-      const index = event.component.getRowIndexByKey(this.currentKey);
-      event.component.getRowElement(index).forEach(el => el.classList.add("customColor"));
-    }, 0);
-
     this.fittingEntryId = event.data.fittingEntryID;
     this.base64Image = event.data.base64Image;
     this.textMatchScore = event.data.textMatchScore;
@@ -104,53 +85,45 @@ export class SearchItemComponent implements OnInit {
     this.partUniqueModel = { fittingEntryIdVal: this.fittingEntryId, selectedPicklistId: this.selectedPicklist.id };
     this.BDPartUniqueEmit.emit(this.partUniqueModel);
 
-    this.picklistService.onPartUnique.subscribe(part => {
+    this.picklistService.onPartUnique.pipe(takeWhile(() => this.alive)).subscribe(part => {
       this.resultPartUnique = part;
     });
     if (!this.resultPartUnique) {
-      this.logsFacade.saveLog('Item already exists in catalog.', 'warning');
-      return;
+        //have to set to true when complete in case next one is false, we need it to emit as such
+        //this.resultPartUnique = true;
+        //this.picklistService.partCheckUnique(this.resultPartUnique);
+        this.logsFacade.saveLog('Item already exists in catalog.', 'warning');
+        return;
     }
 
   }
 
-  rowPreparedHandler(event) {
-    if (event.rowType !== "data")
-      return;
-
-    setTimeout(() => {
-      const isEditing = event.rowElement.querySelector(".dx-focused") != null;
-      if (isEditing && !event.rowElement.classList.contains("customColor")) { // a new row is editing
-        const prevIndex = event.component.getRowIndexByKey(this.currentKey);
-        event.component.getRowElement(prevIndex).forEach(el => el.classList.remove("customColor"));
-        event.rowElement.classList.add("customColor");
-        this.currentKey = event.key;
-      }
-    }, 50);
-  }
-
-
   onSearch() {
-
+    //devnote: unitsOriginId 1 --Imperial / 2 --Metric
     const catalogBody: FittingDataFilter = {
       searchWords: this.searchItem.searchTerm,
       startRecordIndex: 0,
       recordCount: 1000,
-      measurementSystem: this.system.measurementSystem,
+      unitsOriginID:  this.searchItem.unitsOriginID ? 1: null,
+      manufacturerID: this.searchItem.manufacturerID,
+      productDisciplineID: 2
     }
 
-    this.ticksheetService.searchBuildingData(catalogBody).subscribe(results => {
+    this.ticksheetService.searchBuildingData(catalogBody).pipe(takeWhile(() => this.alive)).subscribe(results => {
       results.forEach(x => {
         x.base64Image = 'data:image/png;base64,' + x.base64Image;
       });
-
-      if (this.searchItem.manufacturer.length > 0 && this.searchItem.manufacturer !== "All Manufacturers") {
-        this.searchResults = results.filter(x => x.manufacturerName === this.searchItem.manufacturer);
-      }
-      else {
         this.searchResults = results;
-      }
     });
     this.showSearchResults = true;
+  }
+
+  resetForm(){
+    this.searchBDForm.instance.resetValues();
+    //todo: figure out how to set the checkbox back to checked = true
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 }

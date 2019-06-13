@@ -101,6 +101,8 @@ describe('CanvasComponent', () => {
       snapAngles: []
     };
 
+    component.activeAnnotations = {};
+
     canvas = TestBed.get(MEPCanvas);
     initSpy = spyOn(canvas, 'init').and.returnValue(true);
     resizeSpy = spyOn(canvas,'setViewport').and.returnValue(true);

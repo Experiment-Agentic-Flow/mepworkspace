@@ -1,6 +1,6 @@
 import { Component, Input, ViewChild, OnInit, Output, EventEmitter, OnChanges, SimpleChanges } from "@angular/core"
 import { TabsComponent } from "../../../common/tabs/TabsComponent"
-import { ItemColumn, Selected } from "../ItemsContainer/ItemsContainerComponent";
+import { Selected } from "../ItemsContainer/ItemsContainerComponent";
 import { DropdownItem } from '../../../common/BaseDropdown';
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { ItemVM as Item, ItemVM } from "apps/twineui/src/app/viewModel/item";
@@ -66,7 +66,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
 
             let menuItem = new DropdownItem(LocalizationManager.getElementText('Generic_Duplicate'));
             menuItem.key = MoreKeys.Duplicate;
-            menuItem.disabled = this.itemRow.item.isNewRow;
+            menuItem.visible = !this.itemRow.item.isNewRow;
             this.menuItems.push(menuItem);
 
             menuItem = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
@@ -305,7 +305,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
         //this.saveChange2(itemRow.item, values);
         
         if (values["fieldName"] == "id"){
-            this.menuItems[0].disabled = false;
+            this.menuItems[0].visible = true;
             // TODO: Disable inputs if pending delete/duplicate?
         }
     }

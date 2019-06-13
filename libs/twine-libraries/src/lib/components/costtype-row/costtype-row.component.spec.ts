@@ -20,6 +20,8 @@ import { PrimaryButtonComponent } from '../../common/buttons/PrimaryButtonCompon
 import { TestHelper } from '../../../test/TestHelper';
 import { DropdownItem } from '../../common/BaseDropdown';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
+import {CosttypesettingsComponent} from '../costtypesettings/costtypesettings.component'
+import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
 
 describe('CosttypeRowComponent', () => {
   let component: CosttypeRowComponent;
@@ -30,6 +32,9 @@ describe('CosttypeRowComponent', () => {
       get allCosttypes$() {
         return of([]);
       },
+      get createdId$() {
+        return of([]);
+      },
       loadAllCostTypes() {},
       createCostType: () => {},
       editCostType: () => {}
@@ -37,6 +42,7 @@ describe('CosttypeRowComponent', () => {
     TestBed.configureTestingModule({
       declarations: [
         CosttypeRowComponent,
+        CosttypesettingsComponent,
         TextInputComponent,
         ComboBoxComponent,
         MoreMenuComponent,
@@ -46,7 +52,8 @@ describe('CosttypeRowComponent', () => {
         CosttypeTableComponent,
         ComboTitleComponent,
         IconButtonComponent,
-        PrimaryButtonComponent
+        PrimaryButtonComponent,
+        SidePanelComponent
       ],
       imports: [RouterTestingModule, MatIconModule, FormsModule, StoreModule.forRoot({})],
       providers: [{ provide: Store }, { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub }]
@@ -111,18 +118,18 @@ describe('CosttypeRowComponent', () => {
     expect(newCostTypeSpy).toHaveBeenCalled();
   });
 
-  // it('can edit created cost type', () => {
-  //   component.name.value = 'ABCD';
-  //   const costTypesFacadeStub = TestBed.get(CosttypesFacade);
-  //   const newCostTypeSpy = spyOn(costTypesFacadeStub, 'createCostType').and.callThrough();
-  //   component.applyNameChanges();
-  //   expect(newCostTypeSpy).toHaveBeenCalled();
+  it('can edit created cost type', () => {
+    component.name.value = 'ABCD';
+    const costTypesFacadeStub = TestBed.get(CosttypesFacade);
+    const newCostTypeSpy = spyOn(costTypesFacadeStub, 'createCostType').and.callThrough();
+    component.applyNameChanges();
+    expect(newCostTypeSpy).toHaveBeenCalled();
 
-  //   component.name.value = 'Updated ABCD';
-  //   const editCostTypeSpy = spyOn(costTypesFacadeStub, 'editCostType').and.callThrough();
-  //   component.applyNameChanges();
-  //   expect(editCostTypeSpy).toHaveBeenCalled();
-  // });
+    component.name.value = 'Updated ABCD';
+    const editCostTypeSpy = spyOn(costTypesFacadeStub, 'editCostType').and.callThrough();
+    component.applyNameChanges();
+    expect(editCostTypeSpy).toHaveBeenCalled();
+  });
 
   it('should display default cost types in dropdown', () => {
     const helper = new TestHelper(fixture.debugElement);
