@@ -10,6 +10,7 @@ import { PricedItemsOrderService, ItemTypeOrder } from "../../services/priced-it
 import { LocaleService } from "@hcworkspace/share";
 import { PricedItemViewModel, calculateTotalLaborHours, calculateTotalPrice } from "./priced-item.view-model";
 import { DxDataGridComponent } from "devextreme-angular";
+import { StateService } from "../../application-services/state.service";
 
 interface GroupRowInfo {
   key: string[],
@@ -41,6 +42,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
 
   public totalLaborHours$: Observable<number>;
   public totalMaterialCost$: Observable<number>;
+  public gridStateKey$: BehaviorSubject<string> = new BehaviorSubject(null);
 
   public dataSource$: Observable<DataSource>;
   public pickedGroups$ = new BehaviorSubject([]);
@@ -62,11 +64,18 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
     return this.summaryFacade.selectedPricedItemIds$.pipe(distinctUntilChanged());
   }
 
-  constructor(private summaryFacade: SummaryFacade, private localeService: LocaleService, private itemTypeOrderService: PricedItemsOrderService) { 
-    
+  constructor(
+    private summaryFacade: SummaryFacade,
+    private stateService: StateService,
+    private localeService: LocaleService,
+    private itemTypeOrderService: PricedItemsOrderService) {
   }
 
   ngOnInit() {
+    this.stateService.userId$.pipe(
+      map(userId => `priced-items-grid-user-state-${userId}`)
+    ).subscribe(this.gridStateKey$);
+    
     this.pickedGroupsSubscription = this.pickedGroups$.subscribe(columns => {
       if(!this.dataGrid || !this.dataGrid.instance) { return; }
 
@@ -110,6 +119,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     if(this.summarySubscription) { this.summarySubscription.unsubscribe(); }
+    if(this.gridStateKey$) { this.gridStateKey$.unsubscribe(); }
     if(this.pickedGroupsSubscription) { this.pickedGroupsSubscription.unsubscribe(); }
   }
 
@@ -388,5 +398,20 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
 
   get isEditableClass$(): Observable<string> {
     return this.allowEditing$.pipe(map(allowEditing => allowEditing === true ? 'editable-cell' : ''));
+  }
+
+  saveState = (state: { selectedRowKeys: string[] }) => {
+    state.selectedRowKeys = [];
+    localStorage.setItem(this.gridStateKey$.value, JSON.stringify(state));
+  }
+
+  loadState = () => {
+    try {
+      return JSON.parse(localStorage.getItem(this.gridStateKey$.value));
+    }
+    catch
+    {
+      return undefined;
+    }
   }
 }
