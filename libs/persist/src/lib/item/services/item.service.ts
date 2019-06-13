@@ -13,6 +13,7 @@ import { FittingDetail } from '../models/fittingDetail-model';
 import { FittingDetailCustomer } from '../models/fittingDetailCustomer-model';
 import { PricingViewModel } from '../models/pricingview-model';
 import { PickListViewModel, SystemViewModel, CustomSizeData, ContextSetting, SeedSystemPayload } from '../models/picklist.model';
+ 
 @Injectable({
   providedIn: 'root'
 })
@@ -30,12 +31,11 @@ export class ItemService {
   private picklistNameUnique: BehaviorSubject<boolean> = new BehaviorSubject(false);
   onPicklistNameUnique = this.picklistNameUnique.asObservable();
 
-  private  partUnique:  BehaviorSubject<boolean> = new BehaviorSubject(false);
+  private  partUnique:  BehaviorSubject<boolean> = new BehaviorSubject(null);
   onPartUnique = this.partUnique.asObservable();
 
   private selectedSchedule = new Subject<string>();
   private selectedFitting = new Subject<string>();
-  //private selectedFittingCustomer = new Subject<string>();
   private fittingAddedToCatalog = new Subject<FittingDetail>();
 
   onScheduleSelected = this.selectedSchedule.asObservable();
