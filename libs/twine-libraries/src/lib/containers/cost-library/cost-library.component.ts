@@ -16,6 +16,8 @@ import { ItemsContainerComponent } from "../../components/costlibraries/ItemsCon
 import { ItemDto } from 'apps/twineui/src/app/dto/item';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
+import { WbsTypeService } from 'libs/twine-persist/src/lib/wbses/services/wbstype.service';
+import { WbsService } from 'libs/twine-persist/src/lib/wbses/services/wbs.service';
 import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
 import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
 import { Type2ChipConfig, ChipSelection } from '../../components/costlibraries/chip/ChipComponent';
@@ -54,7 +56,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute, 
     private costLibraryService: CostLibraryService,
     private costLibraryItemService: CostLibraryItemService,
-    private costCenterService: CostCenterService) {
+    private costCenterService: CostCenterService,
+    private wbsTypeService: WbsTypeService,
+    private wbsService: WbsService) {
     this.library = new LibraryDataVM();
 
     // Don't check required name on blur or user can't cancel, and prefer setting maxLength to validating upon input
@@ -455,6 +459,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
   
   maxCostCenterNameLength = CostCenterDto.constraints.name.maxLength;
+
+  private importTestData (libId: string) {
+    //let mock = this.createMockLibrary("whatthe");
+
+    
+  }
 
   private createMockLibrary (libId: string) : LibraryDataVM {
     //TODO: get real library data
