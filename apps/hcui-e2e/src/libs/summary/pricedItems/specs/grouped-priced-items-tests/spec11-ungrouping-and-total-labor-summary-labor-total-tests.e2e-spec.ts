@@ -103,11 +103,9 @@ describe('Grouped Priced Items - Total labor summary and labor total Tests when 
         }
     ]
 
-    beforeAll(async () => {
-        await seeder.login(
-            process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
-
-        await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
+    beforeAll(async (done) => {
+        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
+        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
 
         const estimate = await seeder.createEstimate(estimateName, '0000001');
 
@@ -129,10 +127,11 @@ describe('Grouped Priced Items - Total labor summary and labor total Tests when 
         await groupingDropDownList.groupByColumn(PricedItemsGridColumns.Drawing, 0);
         await groupingDropDownList.groupByColumn(PricedItemsGridColumns.System, 1);
         await groupingDropDownList.ungroupByColumn(PricedItemsGridColumns.Drawing, 0);
+        done();
     })
 
     afterAll(() => {
-        //deleteAllEstimates();
+        deleteAllEstimates();
     })
 
     it('Test 1 - ensure that total labor summary is correct for group when ungrouped by drawing column - group 1', async () => {
