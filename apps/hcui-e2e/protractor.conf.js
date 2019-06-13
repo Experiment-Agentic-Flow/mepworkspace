@@ -6,10 +6,6 @@
 let HtmlReporter = require('protractor-beautiful-reporter');
 
 // load params defined in .env file into environment variables for a local environment. All other environments (dev, stg, prod) will define these variables during the build.
-process.env.E2E_USER_NAME = ''
-process.env.E2E_USER_PWD = ''
-process.env.E2E_SEED_USER_NAME = ''
-process.env.E2E_SEED_USER_PWD = ''
 var result = require('dotenv').config({ path: './apps/hcui-e2e/.env', debug: true });
 if (result.error) {
   throw result.error
@@ -215,6 +211,10 @@ exports.config = {
     login: {
       username: process.env.E2E_SEED_USER_NAME,
       password: process.env.E2E_SEED_USER_PWD
+    },
+    seedLogin: {
+      username: process.env.E2E_SEED_USER_NAME,
+      password: process.env.E2E_SEED_USER_PWD,      
     }
   },
 };

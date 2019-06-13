@@ -96,10 +96,9 @@ describe('Ungrouped Priced Items - Updating priced items from takeoff tests', ()
     ]
 
     beforeAll(async (done) => {
-        await seeder.login(
-            process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
-
-        await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
+        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
+        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
+        
         estimate = await seeder.createEstimate(estimateName, '0000001');
         await seeder.seedDaataForEstimate(
             estimate,
@@ -138,8 +137,8 @@ describe('Ungrouped Priced Items - Updating priced items from takeoff tests', ()
             netPrice: 2999.99
         }]
 
-        await seeder.login(process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
-        await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
+        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
+        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
         await seeder.uploadTakeoffForExistingEstimate(estimate, fileName, updatedPricedItem);
 
         await browser.refresh();
@@ -147,7 +146,6 @@ describe('Ungrouped Priced Items - Updating priced items from takeoff tests', ()
         await expect(pricedItemsPage.isCorrectTextColorDisplayedForCellValue(2, PricedItemsGridColumns.Labor)).toBeTruthy();
         await expect(pricedItemsPage.isCorrectTextColorDisplayedForCellValue(2, PricedItemsGridColumns.DiscountMultiplier)).toBeTruthy();
 
-        //unrolled row as a result of update
         const expectedNetPriceForRow = formatNumber(dataArray[2].unitPrice * dataArray[2].discountMultiplier, 'en-US', '1.2-2');
         const rolledupQuantity = dataArray[3].quantity + updatedPricedItem[0].quantity;
         const totalPriceForRow = formatNumber(parseFloat(expectedNetPriceForRow.replace(/,/g,'')) * rolledupQuantity, localisation, '1.2-2');
@@ -187,8 +185,8 @@ describe('Ungrouped Priced Items - Updating priced items from takeoff tests', ()
             netPrice: 3.54
         }]
 
-        await seeder.login(process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
-        await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
+        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
+        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
         await seeder.uploadTakeoffForExistingEstimate(estimate, fileName, updatedPricedItem);
 
         await browser.refresh();
