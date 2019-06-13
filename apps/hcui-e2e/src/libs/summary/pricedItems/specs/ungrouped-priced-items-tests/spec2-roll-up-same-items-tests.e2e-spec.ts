@@ -152,7 +152,7 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
             dataArray);
 
         await loginIfUserIsNotAlreadyLoggedIn();
-        await browser.wait(ExpectedConditions.elementToBeClickable(estimatesPage.getEstimateCardElement(estimateName)), 500000);
+        await browser.refresh();
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();

@@ -27,7 +27,8 @@ exports.config = {
     //'./src/**/spec12-export-tests.e2e-spec.ts',
     //'./src/**/spec13-export-total-price-summary-tests.e2e-spec.ts',
     //'./src/**/spec14-export-total-labor-summary-tests.e2e-spec.ts'
-    './src/**/spec22-adding-priced-items-from-takeoff-tests.e2e-spec.ts'
+    './src/**/spec22-adding-priced-items-from-takeoff-tests.e2e-spec.ts',
+    './src/**/spec23-updating-priced-items-from-takeoff-tests.e2e-spec.ts'
   ],
   suites: {
     //Drawings: './src/**/drawings/specs/*.e2e-spec.ts',
