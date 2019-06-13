@@ -1,6 +1,6 @@
 import { Component, Input, ViewChild, OnInit, Output, EventEmitter, OnChanges, SimpleChanges } from "@angular/core"
 import { TabsComponent } from "../../../common/tabs/TabsComponent"
-import { ItemColumn, Selected } from "../ItemsContainer/ItemsContainerComponent";
+import { Selected } from "../ItemsContainer/ItemsContainerComponent";
 import { DropdownItem } from '../../../common/BaseDropdown';
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { ItemVM as Item, ItemVM } from "apps/twineui/src/app/viewModel/item";

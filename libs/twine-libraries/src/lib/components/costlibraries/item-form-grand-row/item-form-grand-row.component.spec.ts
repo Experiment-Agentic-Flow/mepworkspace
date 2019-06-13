@@ -13,7 +13,7 @@ import { TextInputComponent } from "../../../common/textinput/TextInputComponent
 import { TextInputErrorComponent } from "../../../common/textinput/TextInputErrorComponent";
 import { ErrorMessagesComponent } from "../../../common/errormessages/ErrorMessagesComponent";
 import { ComboBoxComponent } from "../../../common/combobox/ComboBoxComponent";
-import { CheckBoxComboBoxComponent } from "../../../common/combobox/CheckboxComboBoxComponent";
+import { CheckBoxComboBoxComponent } from "../../../common/combobox/CheckBoxComboBoxComponent";
 import { CustomCheckBoxComponent } from "../../../common/checkbox/CustomCheckBoxComponent";
 import { MockMatIconComponent } from "../../../../test/TestHelper";
 import { Store } from '@ngrx/store';
@@ -39,7 +39,7 @@ describe(ItemFormGrandRowComponent.name, () => {
 
     TestBed.configureTestingModule({
       declarations: [ 
-        ItemFormGrandRowComponent, 
+        ItemFormGrandRowComponent
       ],
       imports: [RouterTestingModule, MatIconModule, FormsModule, TwineCommonModule ],
       providers: [{provide: Store},
