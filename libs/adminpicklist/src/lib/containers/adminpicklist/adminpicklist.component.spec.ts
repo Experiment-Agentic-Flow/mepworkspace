@@ -276,7 +276,7 @@ it('should verify system name 2', () => {
 
 });
 
-fit('should ask for confirmation prior to delete', () => {
+it('should ask for confirmation prior to delete', () => {
   const foo : SystemViewModel = {
     id: 'abc',
     context: ContextSetting.Seed,
@@ -296,7 +296,7 @@ fit('should ask for confirmation prior to delete', () => {
   expect(confirmSpy).toHaveBeenCalled();
 });
 
-fit('should call on save when delete confirmed', () => {
+it('should call on save when delete confirmed', () => {
   const foo : SystemViewModel = {
     id: 'abc',
     context: ContextSetting.Seed,

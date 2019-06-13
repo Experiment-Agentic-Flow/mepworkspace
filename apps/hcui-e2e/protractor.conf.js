@@ -136,7 +136,10 @@ exports.config = {
     //'./specs/verify-company-name.e2e-spec.ts'
     //'./specs/verify-user-name.e2e-spec.ts'
     //'./specs/add-system.e2e-spec.ts'
-    './src/**/spec22-adding-priced-items-from-takeoff-tests.e2e-spec.ts'
+    //'./specs/add-system-color-picker.e2e-spec.ts'
+    //'./specs/add-system-rename.e2e-spec.ts'
+    //'./specs/add-system-delete-picklist.e2e-spec.ts'
+    './specs/add-system-cancel.e2e-spec.ts'
 
     
     
@@ -155,16 +158,19 @@ exports.config = {
     // Rich
     //allTestsSuite: './specs/*.e2e-spec.ts',
     testSuiteHCUI: [
-      //'./specs/logon.e2e-spec.ts',
-      //'./specs/create-estimate.e2e-spec.ts',
-      //'./specs/edit-estimate.e2e-spec.ts'//,
-      //'./specs/delete-estimate.e2e-spec.ts',
-      //'./specs/delete-all-auotmation-estimates.e2e-spec.ts',
-      //'./specs/upload-single-drawing.e2e-spec.ts',
-      //'./specs/verify-company-name.e2e-spec.ts',
-      //'./specs/verify-user-name.e2e-spec.ts',
-      //'./specs/add-system.e2e-spec.ts',
-      './specs/add-system-color-picker.e2e-spec.ts'
+      './specs/logon.e2e-spec.ts',
+      './specs/create-estimate.e2e-spec.ts',
+      './specs/edit-estimate.e2e-spec.ts',
+      './specs/delete-estimate.e2e-spec.ts',
+      './specs/delete-all-auotmation-estimates.e2e-spec.ts',
+      './specs/upload-single-drawing.e2e-spec.ts',
+      './specs/verify-company-name.e2e-spec.ts',
+      './specs/verify-user-name.e2e-spec.ts',
+      './specs/add-system.e2e-spec.ts',
+      './specs/add-system-color-picker.e2e-spec.ts',
+      './specs/add-system-rename.e2e-spec.ts',
+      './specs/add-system-delete-picklist.e2e-spec.ts',
+      './specs/add-system-cancel.e2e-spec.ts'
     ],
   },
 
