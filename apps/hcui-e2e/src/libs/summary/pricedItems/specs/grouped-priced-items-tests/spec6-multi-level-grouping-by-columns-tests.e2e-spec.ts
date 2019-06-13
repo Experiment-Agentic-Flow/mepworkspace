@@ -116,9 +116,9 @@ describe('Grouped Priced Items - Multi level grouping Tests', () => {
         },
     ]
 
-    beforeAll(async () => {
-        await seeder.login(process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
-        await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
+    beforeAll(async (done) => {
+        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
+        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
 
         const estimate = await seeder.createEstimate(estimateName, '0000001');
 
@@ -139,6 +139,7 @@ describe('Grouped Priced Items - Multi level grouping Tests', () => {
         await takeoffPage.clickSummaryLink();
         await groupingDropDownList.groupByColumn(PricedItemsGridColumns.Drawing, 0);
         await groupingDropDownList.groupByColumn(PricedItemsGridColumns.System, 1);
+        done();
     })
 
     afterAll(() => {
