@@ -97,9 +97,9 @@ describe('CosttypeRowComponent', () => {
     helper.mustHaveIds(['cost-type-more-menu']);
   });
 
-  it('should not create cost category name with more than 30 characters', () => {
-    // Entered 31 characters
-    component.name.value = 'abcdefghijklmnopqrstuvwxyz12345';
+  it('should not create cost category name with more than 100 characters', () => {
+    // Entered 101 characters
+    component.name.value = 'abcdefghijklmnopqrstuvwxyz1234567abcdefghijklmnopqrstuvwxyz1234567abcdefghijklmnopqrstuvwxyz123456789';
     component.validateNameKey();
     fixture.detectChanges();
     expect(component.name.errorCode).toBeTruthy();
@@ -130,10 +130,10 @@ describe('CosttypeRowComponent', () => {
   it('should display default cost types in dropdown', () => {
     const helper = new TestHelper(fixture.debugElement);
     const costTypesEle = helper.getElementById('cost-types');
-    expect(costTypesEle.textContent).toContain(component.costTypes[0].name);
-    expect(costTypesEle.textContent).toContain(component.costTypes[1].name);
-    expect(costTypesEle.textContent).toContain(component.costTypes[2].name);
-    expect(costTypesEle.textContent).toContain(component.costTypes[3].name);
-    expect(costTypesEle.textContent).toContain(component.costTypes[4].name);
+    expect(costTypesEle.textContent).toContain(component.costTypesTemplates[0].name);
+    expect(costTypesEle.textContent).toContain(component.costTypesTemplates[1].name);
+    expect(costTypesEle.textContent).toContain(component.costTypesTemplates[2].name);
+    expect(costTypesEle.textContent).toContain(component.costTypesTemplates[3].name);
+    expect(costTypesEle.textContent).toContain(component.costTypesTemplates[4].name);
   });
 });
