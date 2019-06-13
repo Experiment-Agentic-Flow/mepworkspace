@@ -1,4 +1,8 @@
 {
+    "headers": {
+        "pageHeader": "COST LIBRARIES & SYSTEM-LEVEL TABLES",
+        "CLSectionHeader": "COST LIBRARIES"
+    },
     "costLibraryTileDetails": {
         "defaultCostLibraryName": "Sample Cost Library",
         "defaultCLOwnerName": "Owner: Trimble Inc"
@@ -13,6 +17,10 @@
         ],
         "moreMenu": [
             "Enable Library Sharing",
+            "Delete"
+        ],
+        "sharedLibraryMoreMenu": [
+            "Disable Library Sharing",
             "Delete"
         ]
     },
