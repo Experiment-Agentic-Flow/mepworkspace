@@ -294,7 +294,7 @@
         <mep-takeoffinstruct></mep-takeoffinstruct>
       </div>
 
-      <div>
+      <div *ngIf="enableOST">
         <div id="input_container">
           <dx-text-box valueChangeEvent="keyup" [showClearButton]="true" class="searchAuditTextBox" id="searchAuditTxt"
              placeholder="&nbsp;&nbsp;Search audit..."
@@ -304,10 +304,9 @@
              http://plnkr.co/edit/7uC5ksmfRbTFMUr1etmu?p=preview-->
           <span id="input_img" class="fas fa-search"></span>
         </div>
-
       </div>
 
-      <dx-popup [width]="894" [height]="550" [showTitle]="true" titleTemplate="searchTitle"
+      <dx-popup [width]="1050" [height]="650" [showTitle]="true" titleTemplate="searchTitle"
         [resizeEnabled]="true" [shading]="true" [dragEnabled]="true" [(visible)]="searchVisible">
         <div *dxTemplate="let data of 'content'">
           <mep-search-item (cancelNewItem)="searchCancelItem($event)" (createJobItem)="searchCreateNewItem($event)"

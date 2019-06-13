@@ -1,6 +1,6 @@
 
-<div *ngIf="selectedPicklist" class="row" id="managePicklistDiv">
-  <div class="col-md-12 pull-left">
+<div *ngIf="selectedPicklist" class="row" id="managePicklistDivRow">
+  <div class="col-md-12 pull-left" id="managePicklistDivCol">
     <span> Manage Picklist for: {{selectedPicklist?.name}}&nbsp;&nbsp;&nbsp;&nbsp;</span>
     <span class="btn" (click)="editPicklistPopupVisible=true"><img src="assets/images/pencil_icon.svg"
         id="editImage" title="Edit Picklist"> &nbsp;&nbsp;&nbsp;&nbsp;</span>
@@ -12,7 +12,7 @@
 </div>
 
 
-<div style="overflow-x: hidden; height: 800px; width: 1080px;">
+<div style="overflow-x: hidden; height: 800px; width: 1080px;" id="managePicklistCardGroup">
   <div class="row card-group">
     <div class="col-3" *ngFor="let data of selectedPicklist?.parts; let i=index">
       <div class="card my-2" id="data{data?.fittingMetaData.fittingEntryId}">
@@ -34,15 +34,13 @@
         </div>
         <!--end our mongo BD items-->
       </div>
-
     </div>
   </div>
 </div>
 
-
 <!-- search nextgen builiding Data/BD-->
 <div *ngIf="searchVisible === true">
-  <dx-popup [width]="1200" [height]="750" [showTitle]="true" target="#managePicklistDiv" position="top"
+  <dx-popup [width]="1200" [height]="780" [showTitle]="true" target="#managePicklistCardGroup" position="left"
     title="Manage Picklist for Picklist: {{selectedPicklist?.name}}, System: {{system?.name}} ({{system?.measurementSystem.toString()}}) (drag title to move)"
     [dragEnabled]="true" [(visible)]="searchVisible" [resizeEnabled]="true" [shading]="false">
     <div *dxTemplate="let data of 'content'">
@@ -52,7 +50,6 @@
     </div>
   </dx-popup>
 </div>
-
 
 <!-- edit a new picklist-->
 <dx-popup #editPicklistPopup [width]="350" [height]="450" [showTitle]="true"
