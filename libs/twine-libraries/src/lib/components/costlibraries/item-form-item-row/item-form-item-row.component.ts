@@ -250,6 +250,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
                 values[key] = value;
         });
         
+        const oldValue = this.item.id;
         // do the create
         this.itemService.add(values).subscribe(data => {
             const itemReturned = data;
@@ -257,7 +258,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
             this.item.id = itemReturned[this.nameof<Item>("id")];
 
             // Tell others that the item is added to DB
-            this.fieldChanged.emit({fieldName: "id", newValue: this.item.id});
+            this.fieldChanged.emit({fieldName: "id", newValue: this.item.id, oldValue: oldValue});
         },
         error => {
             // TODO: show error state
@@ -266,13 +267,18 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     }
 
     private updateItem(fieldName: string, newValue: any) {
+        const oldValue = this.item[fieldName];
         const patch = new JsonPatch();
 
         // TODO: Double check any missing props
         // replace works for existing ones, use add for new ones
         patch.replace(fieldName, newValue);
-        this.itemService.update(this.item.id, patch).subscribe(nullReturned => {
+        this.itemService.update(this.item.id, patch).subscribe(data => {
             this.item[fieldName] = newValue;
+            if (fieldName == "code"){
+                // Tell others that the field is updated in DB
+                this.fieldChanged.emit({fieldName: fieldName, newValue: newValue, oldValue: oldValue});
+            }
         },
         error => {
             // TODO: show error state
