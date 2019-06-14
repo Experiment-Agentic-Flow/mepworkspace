@@ -1,6 +1,7 @@
-import { Component, OnInit,Input } from '@angular/core';
+import { Component, OnInit, Input,EventEmitter, AfterViewChecked } from '@angular/core';
 import { CosttypesFacade, CostCenter } from '@hcworkspace/twine-persist';
-import { CostTypeDto } from '@hcworkspace/twine-persist';
+// tslint:disable-next-line: nx-enforce-module-boundaries
+import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
 import { CosttypeRowComponent } from '../costtype-row/costtype-row.component';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { TextInputLogic } from '../../common/textinput/TextInputLogic';
@@ -8,29 +9,41 @@ import { DropdownItem } from '../../common/BaseDropdown';
 import { MoreKeys } from '../../common/MoreMenuComponent';
 import 'rxjs/add/operator/map'
 import { Guid } from 'guid-typescript';
+import { FocusHelper } from '../../utils/focus-helper/focus-helper';
+import { CosttypeSettingsDto } from 'libs/twine-persist/src/lib/costtypesettings/models/costtypesettings';
+import {CosttypesettingsComponent} from '../costtypesettings/costtypesettings.component'
 
 @Component({
   selector: 'hcworkspace-costtypetable',
   templateUrl: './costtypes.component.html',
   styleUrls: ['./costtypes.component.scss']
 })
-export class CosttypeTableComponent implements OnInit {
+export class CosttypeTableComponent implements OnInit, AfterViewChecked {
   @Input() textInput: TextInputLogic;
 
+  recentModifiedDate :Date;
   getElementText = LocalizationManager.getElementText;
   costtypes$ = null;
-  costTypeData: CostTypeDto[];
+  costTypeData: CostTypeDto[] = [];
   moreMenuItems: DropdownItem[] = [];
   dateModified: Date;
   isSidePanel = false;
 
+  public focusHelper = new FocusHelper();
+ 
   constructor(public costtypefacade: CosttypesFacade) {
     this.dateModified=new Date();
+    this.recentModifiedDate = new Date();
   }
 
   async ngOnInit() {
     this.costtypefacade.allCosttypes$.subscribe(results => {
-    this.costTypeData = Object.assign([], <CostTypeDto[]>results);
+      this.costTypeData = [];
+      results.forEach( result => {
+        let costType= new CostTypeDto();
+        Object.assign(costType, result);
+        this.costTypeData.push(costType);
+      });
      });
 
     this.costtypes$ = this.costtypefacade.allCosttypes$;
@@ -44,18 +57,16 @@ export class CosttypeTableComponent implements OnInit {
     this.moreMenuItems.push(moreMenuClicked);
     }
 
-  public setFocusOnId: string;
-
   get adding() {
-    return this.costTypeData && this.costTypeData.any(r => r.isNewCostCategory);
-}
+    return this.costTypeData && this.costTypeData.any(r => r.isNewCostCategory);   
+  }
 
   addCostCategory() {
     if (!this.adding) {
       var costType = new CostTypeDto();
       this.costTypeData.push(costType);
      this.scrollToBottom();
-     this.setFocusOnId = "costcategory-name-" + costType.id;
+     this.focusHelper.requestFocusOnId("costcategory-name-" + costType.id);
     }
   }
 
@@ -63,23 +74,19 @@ export class CosttypeTableComponent implements OnInit {
     // Scroll to div's bottom
     const elem = document.getElementById("div-costtype-table") as HTMLElement;
     elem.scrollTop = elem.scrollHeight;
-}
-
-ngAfterViewChecked() {
-  if (this.setFocusOnId) {
-      let id = this.setFocusOnId;
-      this.setFocusOnId = "";
-      let element = document.getElementById(id);
-      if (element)
-          element.focus();
   }
-}
+
+  ngAfterViewChecked() {
+    this.focusHelper.setFocusOnPendingId();
+  }
+
   costCategoryUpdated(_costTypes: CostTypeDto) {
-    this.costTypeData.forEach(costData => {
-      if (costData.id === _costTypes.id) {
-        costData = _costTypes;
-    }
-    });
+    this.recentModifiedDate=_costTypes.lastModified;
+    // this.costTypeData.forEach(costData => {
+    //   if (costData.id === _costTypes.id) {
+    //     costData = _costTypes;
+    // }
+    // });
   }
 
   costTypeAdded(id: number) {
@@ -97,7 +104,7 @@ ngAfterViewChecked() {
   private costTypeDeleted(costType: CostTypeDto) {
     // Can't undo delete since its users are moved
     costType.pendingDelete = false;
-    this.costtypefacade.deleteCostType(costType.id);
+    this.costTypeData.remove(costType);
     this.scrollToBottom();
   }
 
@@ -116,10 +123,7 @@ ngAfterViewChecked() {
     console.log("success duplicating: " + costTypeDto.name);
     if(data){
     costTypeDto.pendingDuplicate = false;
-    let newData = Object.assign({},costTypeDto);
-    newData.id = Guid.create().toString();
-    newData.name = "Copy of " + newData.name
-    this.costtypefacade.duplicateCostType(newData);
+    this.costtypefacade.duplicateCostType(costTypeDto);
     this.scrollToBottom();
     }
   }
@@ -142,6 +146,7 @@ ngAfterViewChecked() {
         costCategory.pendingDelete = false;
         costCategory = this.costTypeData[i];
         console.log(costCategory);
+        this.costtypefacade.deleteCostType(id);
         this.costTypeDeleted(costCategory);
       }
     }

@@ -1,34 +1,39 @@
-<dx-form #searchForm [formData]="searchItem" [showColonAfterLabel]="false" labelLocation="top" [showValidationSummary]="true"
-validationGroup="searchItemData">
-
-  <dxi-item dataField="searchTerm">
-    <dxo-label text="Search Trimble for item named"></dxo-label>
+<div class="search-holder">
+  <dx-form #searchForm id="searchForm" [formData]="searchItem" [showColonAfterLabel]="false" labelLocation="top" [showValidationSummary]="true"
+  validationGroup="searchItemData" [colCount]="2">
+  <dxi-item dataField="unitsOriginID" [label]="{text: 'Search imperial items only'}" editorType="dxCheckBox"> 
   </dxi-item>
-  <!-- <dxi-item dataField="searchTerm" [editorOptions]="{readOnly: true}" [label]="{text: 'Search Trimble for item named'}">
-    <dxi-validation-rule type="required" message="Search item name is required"></dxi-validation-rule>
-  </dxi-item> -->
-</dx-form>
-<div style="text-align: center; padding: 8px">
-  <dx-button text="Search Trimble" id="btnSearchItemDB" (onClick)="onSearch()"  validationGroup="searchItemData"></dx-button>
-</div>
-<div style="text-align: center">
-  <p>Results</p>
+    <dxi-item dataField="searchTerm">
+      <dxo-label text="Search Trimble database"></dxo-label>
+      <dxi-validation-rule type="required" message="Item search name is required"></dxi-validation-rule>
+    </dxi-item>
+    <dxi-item dataField="manufacturerID" editorType="dxSelectBox" [visible]="false"
+    [editorOptions]="{ items: manufacturers,  
+    displayExpr:'manufacturerName', valueExpr:'manufacturerID', searchEnabled:'true',  placeholder: 'All manufacturers', searchMode: 'contains' }">
+  </dxi-item>
+  </dx-form>
 
-  <dx-data-grid #bdGridView [dataSource]="searchResults" keyExpr="fittingEntryID" [allowColumnReordering]="true"
+  <dx-button text="Search" id="btnSearchItemDB" (onClick)="onSearch()"  validationGroup="searchItemData"></dx-button>
+  <dx-button text="Clear" id="btnClearSearchItemDB" (onClick)="resetForm()"  validationGroup="searchItemData"></dx-button>
+</div>
+ 
+<div style="text-align: center">
+  <dx-data-grid #bdGridView id="bdGridView" [dataSource]="searchResults" keyExpr="fittingEntryID" [allowColumnReordering]="true"
     [allowColumnResizing]="true" [rowAlternationEnabled]="false" twoWayBindingEnabled="true" [filterSyncEnabled]="true"
-    (onRowClick)="rowClicked($event)">
-    <dxo-header-filter [visible]="true" [allowSearch]="true" (onRowPrepared)="rowPreparedHandler($event)">
+    (onRowClick)="rowClicked($event)" [hoverStateEnabled]="true">
+    <dxo-selection mode="single"></dxo-selection>
+    <dxo-header-filter [visible]="true" [allowSearch]="true">
     </dxo-header-filter>
     <dxo-filter-panel [visible]="false"></dxo-filter-panel>
     <dxo-paging [pageSize]="5" [pageIndex]="0">
       </dxo-paging>
-      <dxo-pager [showNavigationButtons]="true" [showInfo]="true"
+      <dxo-pager [showNavigationButtons]="false" [showInfo]="false"
         infoText="Page #{0} of Total Pages: {1} ({2} items)">
       </dxo-pager>
     <dxi-column dataField="fittingEntryID" [visible]=false></dxi-column>
-    <dxi-column dataField="base64Image"  [allowFiltering]="false"
-    [allowSorting]="false" cellTemplate="cellTemplate" caption="BD Image"></dxi-column>
-    <div *dxTemplate="let data of 'cellTemplate'">
+    <dxi-column dataField="base64Image" [width]="80" [allowFiltering]="false"
+    [allowSorting]="false" cellTemplate="cellTemplate" caption="Image"></dxi-column>
+    <div style="height:38px" *dxTemplate="let data of 'cellTemplate'">
       <img [src]="sanitizer.bypassSecurityTrustUrl(data.value)"/>
     </div>
     <dxi-column dataField="longDescription"></dxi-column>
@@ -37,20 +42,16 @@ validationGroup="searchItemData">
     <dxi-column dataField="productLine"></dxi-column>
     <dxi-column dataField="product"></dxi-column>
     <dxi-column dataField="manufacturerName"></dxi-column>
+    <dxi-column dataField="fittingUnitsName"></dxi-column>
   </dx-data-grid>
-  <div style="text-align: left">
-    <dx-button #btnSelectItem id="btnSelectItem" text="Select Item" (onClick)="onSelectItem()" type="default"></dx-button>
-  </div>
 </div>
 
-<div style="text-align: center; padding: 8px">
-  <p style="padding: 8px; font-weight: bold">I don't see what I need above</p>
-  <dx-button #btnCreateItem text='Create Item "{{searchItem.searchTerm}}"' (onClick)="onCreateJobItem()"></dx-button>
+
+<div class="create-new-holder">
+  <dx-button #btnCreateItem id="btnCreateItem" text='Create New Item' (onClick)="onCreateJobItem()"></dx-button>
 </div>
 
-<div style="text-align: center">
-  <span style="padding-right: 10px">
-    <dx-button #btnComplete text="Cancel" (onClick)="onCancel()"></dx-button>
-  </span>
-
+<div class="bottom-buttons-holder">
+  <dx-button #btnComplete id="btnComplete" text="Cancel" (onClick)="onCancel()"></dx-button>
+  <dx-button #btnSelectItem id="btnSelectItem" text="Use selected item" (onClick)="onSelectItem()" type="default"></dx-button>
 </div>

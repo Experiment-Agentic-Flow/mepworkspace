@@ -15,7 +15,7 @@
                 [testItemUniqueItemCode]="testItemUniqueItemCode"
                 (fieldChanged)="fieldChanged($event)"
                 (itemAdded)="itemAdded($event)"
-                (itemDeleted)="itemDeleted($event)">
+                (itemDeleted)="itemDeleted($event)"
                 (itemDuplicated)="itemDuplicated($event)"></item-row-container>
         <br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/>
     </div>
@@ -33,8 +33,8 @@
                     (itemDeleted)="itemDeleted($event)"
                     (itemDuplicated)="itemDuplicated($event)"></item-row-container>
             </ng-container>
-            <!-- Padding for More -->
-            <div style="height: 60px">&nbsp;</div>
+            <!-- Padding for More and combo -->
+            <div style="height: 300px">&nbsp;</div>
         </cdk-virtual-scroll-viewport>
         
     </div>
