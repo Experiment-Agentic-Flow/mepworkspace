@@ -7,17 +7,9 @@
         </combo-title>
     </div>
 
-    <div *ngIf="isSidePanel" class="row-fluid ">
-            <div class="span6 text-right settings-sidepanel" >
-             <div style="margin: 4px 28px 0px 14px;">
-                  <mat-icon id="close-icon" class="escape-icon" fontSet="twine" fontIcon="icon-close" (click)="isSidePanel=false"></mat-icon>
-            </div>        
-            <div class= "sidepanel-title">Cost Type Table</div>
-            <div class="date-modified">Date Modified: <span class="date-modified1">{{dateModified | date:'MMMM d y h:mm a'}}</span></div>
-            <div class="date-modified">Last Modified By:<span class= "date-modified1">Trimble Inc</span></div>
-            <div class="date-modified"> Created On: <span class="date-modified1">{{dateModified | date:'MMMM d y h:mm a'}}</span></div>            
-    </div>
-    </div>  
+    <side-panel #settingsPanel id="settingsPanel" class="side-panel-float-right" style="margin-top: 84px; z-index: 1; right: 0;">
+        <hcworkspace-costtypesettings [dateModifiedSettings]="recentModifiedDate"></hcworkspace-costtypesettings>
+    </side-panel>
     <div id="div-costtype-table" class="box-system" style="background-color:white;">
         <div class=" d-flex flex-row justify-content-between w-100 m-4">
             <div id="cost-type-tables-title-bar" class="title-bar d-flex align-items-center">
@@ -34,11 +26,11 @@
             </div>
             <div class="d-flex align-items-center" style="margin-top: 15px;">
                 <span class="centerVertical" style="padding: 10px; float: right">
-                    <icon-button fontIcon="true"id="settings" icon="settings"showCircle="false"title="settings" (click)="isSidePanel=true" style="margin-right: 4px">
+                    <icon-button fontIcon="true"id="settings" icon="settings"showCircle="false"title="settings" (onButton)="settingsPanel.show()" style="margin-right: 4px">
                     </icon-button>
                 </span>
                 <span id="costtype-add-button" class="mr-5 new-library-text">
-                    <primary-button charIcon="+" text="ADD" [rightIcon]="false" (onButton)="addCostCategory()">
+                    <primary-button charIcon="+" text="ADD" [rightIcon]="false" height="2.5em" (onButton)="addCostCategory()">
                     </primary-button>
 
                 </span>

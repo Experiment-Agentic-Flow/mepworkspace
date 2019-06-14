@@ -3,12 +3,14 @@ import { TextInputLogic } from '../../common/textinput/TextInputLogic';
 import { TextInputComponent } from '../../common/textinput/TextInputComponent';
 import { ErrorMessagesComponent } from '../../common/errormessages/ErrorMessagesComponent';
 import { DropdownItem } from '../../common/BaseDropdown';
-import { CostTypeDto, CostCategoryTypeFlags } from '@hcworkspace/twine-persist';
+// tslint:disable-next-line: nx-enforce-module-boundaries
+import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
 import { Router } from '@angular/router';
 import { CosttypesFacade } from '@hcworkspace/twine-persist';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { MoreKeys } from '../../common/MoreMenuComponent';
 import { Guid } from 'guid-typescript';
+import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 
 export const costTypeConsts = {
   maxLengths: {
@@ -65,9 +67,7 @@ export class CosttypeRowComponent implements OnInit {
   }
 
   ngOnInit() {
-
-    if (!this.costtype)
-      this.costtype = new CostTypeDto();
+    if (!this.costtype) this.costtype = new CostTypeDto();
     this.name.setInitialValue(this.costtype.name);
 
     var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
@@ -84,7 +84,7 @@ export class CosttypeRowComponent implements OnInit {
   }
 
   applyNameChanges() {
-debugger;
+    
     if (this.name.hasError) {
       return;
     }
@@ -97,18 +97,22 @@ debugger;
     }
 
     if (this.isNewRow) {
-      this.costtype.id = Guid.create().toString();
-      this.costtype.datemodified = new Date();
-      this.costtype.name = this.name.value;
-      this.costTypesFacade.createCostType(this.costtype);
+      const costTypesDto = new CostTypeDto();
+      costTypesDto.name = this.name.value;
+      this.costTypesFacade.createCostType(costTypesDto);
+      this.costTypesFacade.createdId$.subscribe(createdId => {
+        if (createdId && this.costtype.id == null) this.costtype.id = createdId.toString();
+      });
+
+      this.onNewRow.emit(this.costtype.id);
     } else {
       const nameof = <T>(name: keyof T) => name;
       this.applyChanges(this.name, nameof<CostTypeDto>('name'));
     }
+    //this.onUpdatedRow.emit(this.costtype)
   }
 
   applyChanges(textLogic: TextInputLogic, costFieldName: string) {
-    debugger;
     if (this.isNewRow) {
       return;
     }
@@ -130,25 +134,27 @@ debugger;
     values[costFieldName] = trim;
     this.costtype[costFieldName] = trim;
 
-    if (this.costtype.name === this.name.value) {
-      console.log('No changes');
-    } else {
-      this.costtype.name = this.name.value;
-      this.costtype.datemodified = new Date();
-      this.costTypesFacade.editCostType(this.costtype.id,this.costtype);
-      this.onUpdatedRow.emit(this.costtype);
-    }
+    const patch = new JsonPatch();
+    patch.replace(costFieldName, values.name);
+
+    this.costtype.name = this.name.value;
+    this.costTypesFacade.editCostType(this.costtype, patch);
+    this.onUpdatedRow.emit(this.costtype);
   }
 
   get moreMenuItemsToDisplay(): DropdownItem[] {
     const available: DropdownItem[] = [];
     const canDelete = !(this.costtype.pendingDelete || this.costtype.pendingDuplicate);
-    const canDuplicate = !(this.costtype.isNewCostCategory || this.costtype.pendingDelete || this.costtype.pendingDuplicate);
+    const canDuplicate = !(
+      this.costtype.isNewCostCategory ||
+      this.costtype.pendingDelete ||
+      this.costtype.pendingDuplicate
+    );
 
     if (canDuplicate) {
       const duplicateEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Duplicate);
       available.push(duplicateEntry);
-  }
+    }
 
     if (this.costTypesDto.length > 1) {
       if (canDelete) {
@@ -160,11 +166,9 @@ debugger;
   }
 
   moreClicked(key: string) {
-    if (this.costtype.isNewCostCategory && key != MoreKeys.Delete)
-      return;
+    if (this.costtype.isNewCostCategory && key != MoreKeys.Delete) return;
 
-    if (this.costtype.isLocked && key == MoreKeys.Delete)
-      return;
+    if (this.costtype.isLocked && key == MoreKeys.Delete) return;
     this.onMoreMenu.emit(key);
   }
 
@@ -181,12 +185,12 @@ debugger;
       return false;
     }
 
-    if(this.name.hasValue){
+    if (this.name.hasValue) {
       const res = this.name.value.isAlphaNumericSpecials();
-            if (!res) {
-                this.name.errorCode = "FieldDataError_FieldMustBeSpecial";
-                return false;
-            }
+      if (!res) {
+        this.name.errorCode = 'FieldDataError_FieldMustBeSpecial';
+        return false;
+      }
     }
 
     this.name.errorCode = '';
@@ -211,13 +215,12 @@ debugger;
       }
 
       if (this.name.dirty && this.name.value != undefined) {
-        let idInUse = this.costTypesDto.any(i => i.id === this.costtype.id )
-        if(!idInUse){
-        let nameInUse = this.costTypesDto.any(p => p.name.toLowerCase() === this.name.value.toLowerCase());
-        this.name.errorCode = nameInUse ? 'FieldDataError_CostTypeAlreadyExists' : '';
+        let idInUse = this.costTypesDto.any(i => i.id === this.costtype.id);
+        if (!idInUse) {
+          let nameInUse = this.costTypesDto.any(p => p.name.toLowerCase() === this.name.value.toLowerCase());
+          this.name.errorCode = nameInUse ? 'FieldDataError_CostTypeAlreadyExists' : '';
         }
-        if (this.name.hasError)
-          return false;
+        if (this.name.hasError) return false;
       }
     }
     if (this.name.hasError) return false;
@@ -237,7 +240,7 @@ debugger;
     if (this.isNewRow) {
       return 'rgb(207, 225, 238)';
     } else {
-      return "";
+      return '';
     }
   }
 

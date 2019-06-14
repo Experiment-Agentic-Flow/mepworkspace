@@ -8,7 +8,6 @@ export class CostVM {
     conversion: number;
     unit: string;
     rate: number;
-    costAdjustmentMethod: number;
     unitCost: number;
     jobCostCategory: WbsVM;
     costType: CostTypeVM;

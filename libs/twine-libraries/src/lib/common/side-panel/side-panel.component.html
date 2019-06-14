@@ -6,7 +6,11 @@
         [style.width.px]="width">
         <div class="row m-0 p-0 justify-content-end">
             <div class="col-auto p-0">
-                <i #close id="close" class="ticons ticons-content_close twine-icon-button" (click)="hide()"></i>
+                <i #close id="close" 
+                    class="ticons ticons-content_close twine-icon-button" 
+                    (click)="hide()" 
+                    tabindex="0"
+                    data-toggle="tooltip" data-placement="top" title="Close"></i>
             </div>
         </div>
         <div class="row m-0 flex-grow-1">

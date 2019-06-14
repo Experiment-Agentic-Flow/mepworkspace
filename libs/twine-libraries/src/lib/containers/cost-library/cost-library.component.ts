@@ -16,6 +16,8 @@ import { ItemsContainerComponent } from "../../components/costlibraries/ItemsCon
 import { ItemDto } from 'apps/twineui/src/app/dto/item';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
+import { WbsTypeService } from 'libs/twine-persist/src/lib/wbses/services/wbstype.service';
+import { WbsService } from 'libs/twine-persist/src/lib/wbses/services/wbs.service';
 import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
 import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
 import { Type2ChipConfig, ChipSelection } from '../../components/costlibraries/chip/ChipComponent';
@@ -52,7 +54,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute, 
     private costLibraryService: CostLibraryService,
     private costLibraryItemService: CostLibraryItemService,
-    private costCenterService: CostCenterService) {
+    private costCenterService: CostCenterService,
+    private wbsTypeService: WbsTypeService,
+    private wbsService: WbsService) {
     this.library = new LibraryDataVM();
 
     // Don't check required name on blur or user can't cancel, and prefer setting maxLength to validating upon input
@@ -274,25 +278,27 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     public addItem() {
         const item = new ItemVM();
         item.libraryId = this.library.id;
-        item.id = undefined;
+        item.id = Guid.create().toString(); 
+        item.code = undefined;
+        item.takeoffUnit = "";
+        item.formulaId = "";
+
     	// support notion of a isSampleLib
         if (this.library.isSampleLib)
+            {
             item.id = `Test Item Id ${Math.random()}`;
-        else
-            item.id = Guid.create().toString();       
-
-        item.description = `Test Item ${Math.random()}`;  // TODO: I18N
-        item.takeoffUnit = "each";
-        item.code = undefined;
-        if (this.library.isSampleLib)
             item.code = (Math.random() * 10000).toString();
+            item.description = `Test Item ${Math.random()}`;  // TODO: I18N
+            item.takeoffUnit = "each";
+            item.formulaId = "1";
+            }
 
-        item.formulaId = "1";
         item.costs = {};
         item.wbses = {};
 
-        this.library.items.push(item);
-        this.itemsContainerComponent.addItemRow(item);
+        if (this.itemsContainerComponent.addItemRow(item))
+            this.library.items.push(item);
+
     }
 
   /*   Adding item to DB happens when the user enters a unique code, not right here.  See addItem() just above 
@@ -393,6 +399,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
   
   maxCostCenterNameLength = CostCenterDto.constraints.name.maxLength;
+
+  private importTestData (libId: string) {
+    //let mock = this.createMockLibrary("whatthe");
+
+    
+  }
 
   private createMockLibrary (libId: string) : LibraryDataVM {
     //TODO: get real library data
@@ -698,6 +710,23 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     wbs9.code = "AA";
     wbs9.name = "Insured";
     library.systemWbses.push(wbs9);
+
+    // add some mock JCCs so QA can test presence of JCC in cost tab
+    let jcc = new WbsVM();
+    jcc.id = "1";
+    jcc.wbsType = wbsJccWbsType;
+    jcc.code = "17";
+    jcc.name = "JCC1";
+    wbsJccWbsType.wbses.push(jcc);
+    library.systemWbses.push(jcc);
+
+    jcc = new WbsVM();
+    jcc.id = "18";
+    jcc.wbsType = wbsJccWbsType;
+    jcc.code = "02";
+    jcc.name = "JCC2";
+    wbsJccWbsType.wbses.push(jcc);
+    library.systemWbses.push(jcc);
 
     library.enablePricing = true;
     library.costCenters = [];

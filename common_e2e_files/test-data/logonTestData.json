@@ -1,0 +1,20 @@
+{ 
+ "HCUI_validLogon": {
+     "HCUI_emailAddress": "rich_olson+hcuiauto1@trimble.com",
+     "HCUI_password": "P@ssw0rd",
+     "HCUI_expectedResult": "TruEst"
+ }, 
+
+ "HCUI_validLogonRonActor": {
+     "HCUI_emailAddress": "autoron10@mailinator.com",
+     "HCUI_password": "P@ssw0rd",
+     "HCUI_expectedResult": "TruEst"
+ },
+
+ "invalidLogon": {
+     "emailAddress": "test@test.com",
+     "password": "test",
+     "expectedResult": "Sorry, unable to sign in.\n\nIf you forgot your password click here to reset."
+ }
+
+}

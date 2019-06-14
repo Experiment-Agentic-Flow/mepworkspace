@@ -1,7 +1,7 @@
 <div class="row d-flex flex-row h-100">
   <div class="col">
     <!--Title-->
-    <div id="library-title" class="row m-0" (click)="settingsPanel.show()">
+    <div id="library-title" class="row m-0">
       <combo-title title="Cost Library"
         i18n-title="Cost Library@@Libraries_CostLibrary"
         isVisibleSearchIcon="true" style="width: 100%">
@@ -35,7 +35,7 @@
 
               <!-- Action buttons -->
               <!-- TODO: (onButton)="itemsComponent.addItem()" -->
-              <primary-button class="section-action" charIcon="+" [rightIcon]="false" text="ADD ITEM"
+              <primary-button class="section-action" charIcon="+" [rightIcon]="false" text="ADD ITEM" height="2.5em"
                               i18n-buttonText="ADD ITEM@@CostLibraryComponent_Lables_AddItem" id="add-item"
                               (onButton)="addItem()">
               </primary-button>
