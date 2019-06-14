@@ -7,28 +7,75 @@ export class SystemsPicklistPage {
     
 
     
+    // buttons and icons
     addSystemsButton = element(by.id('btnAddSystem'));
-    selectSystemContainer = element(by.css('[class="ng-value-container"]'));
-    potableWaterColdDropdownItem = element(by.cssContainingText('.system-select-name', 'Potable Water, Cold'));
-    saveSystemButton = element(by.id('btnSaveSystem'));
-    potableWaterCold = element(by.cssContainingText('.static-estimate-name', ' Potable Water, Cold '));
-    picklistCopperTypeLPress = element(by.cssContainingText('.picklist-element', ' Copper, Type L, Press '));
-    colorSelectorPotableWaterColdLightBlue = element(by.css('[style="background-color: rgb(170, 240, 245);"]'));
-    colorSelectorNavyBlue = element(by.css('[style="background-color: rgb(0, 11, 105); height: 32px; width: 32px;"]'));
     saveButton = element(by.css('[aria-label="Save"]'));
-    colorSelectorPotableWaterColdNavyBlue = element(by.css('[style="background-color: rgb(0, 11, 105);"]'));
-    systemNameEditField = element(by.css('[class="system-select-holder"]')).element(by.css('[class="dx-texteditor-input"]'));
-    heatingHotWaterReturnDropdownItem = element(by.cssContainingText('.system-select-name', 'Heating Hot Water (Return)'));
+    saveSystemButton = element(by.id('btnSaveSystem'));
     trashCanIcon = element.all(by.css('[class="picklist-remove"]'));
-    PEXCrimpExpansionPlasticFittingsPicklistDropdown = element(by.cssContainingText('.picklist-element', ' PEX, Crimp/Expansion, Plastic Fittings '));
-    PEXCrimpExpansionBrassFittingsPicklistDropdown = element(by.cssContainingText('.picklist-element', ' PEX, Crimp/Expansion, Brass Fittings '));
     cancelAddSystemButton = element(by.id('btnCancelSystem'));
+    editPencilIcon = element.all(by.css('[class="edit-pencil"]'));
+    addPicklistButton = element(by.id('btnAddMaterialNew'));
+    createNewSystemButton = element(by.css('[class="system-select-create"]'));
+
+
+
+
+    /* Add Systems */
+    
+    // System select name dropdown items
+    potableWaterColdAddSystem = element(by.cssContainingText('.system-select-name', 'Potable Water, Cold'));
+    heatingHotWaterReturnAddSystem = element(by.cssContainingText('.system-select-name', 'Heating Hot Water (Return)'));
+    condensedWaterAddSystem = element(by.cssContainingText('.system-select-name', 'Condensed Water'));
+    steamCondensateAddSytem = element(by.cssContainingText('.system-select-name', 'Steam (Condensate)'));
+    
+
+
+    
+    /* Systems page */
+
+    // Systems displayed after system has been added
+    potableWaterColdSystemDisplayed = element(by.cssContainingText('.static-estimate-name', ' Potable Water, Cold '));
+    testSystemNameSystemDisplayed = element(by.cssContainingText('.static-estimate-name', ' Test System Name '));
+    allStaticEstimateNames = element.all(by.css('[class="static-estimate-name"]'));
+
+    // Added Picklists displayed after system has been added
+    copperTypeLPressAddedPicklist = element(by.cssContainingText('.picklist-element', ' Copper, Type L, Press '));
+    PEXCrimpExpansionPlasticFittingsAddedPicklist = element(by.cssContainingText('.picklist-element', ' PEX, Crimp/Expansion, Plastic Fittings '));
+    PEXCrimpExpansionBrassFittingsAddedPicklist = element(by.cssContainingText('.picklist-element', ' PEX, Crimp/Expansion, Brass Fittings '));
+    copperTypeL955SolderedAddedPicklist = element(by.cssContainingText('.picklist-element', ' Copper, Type L, 95/5 Soldered '));
+    forgedSteel3000ThreadedAddedPicklist = element(by.cssContainingText('.picklist-element', ' Forged Steel, 3000#, Threaded '));
+    
+    // Color displayed on Systems page
+    colorDisplayedPotableWaterColdSystemLightBlue = element(by.css('[style="background-color: rgb(170, 240, 245);"]'));
+    newColorDisplayedPotableWaterColdNavyBlue = element(by.css('[style="background-color: rgb(0, 11, 105);"]'));
+
+
+    /* Edit section */
+
+    // Systems editable fields
+    systemNameEditField = element(by.css('[class="system-select-holder"]')).element(by.css('[class="dx-texteditor-input"]'));
+    pickListDropdownEditorIcon = element.all(by.css('[class="dx-dropdowneditor-icon"]'));
+
+    // Picklist items that you can select from when adding or editing a system
+    copperTypeL955SolderedPicklistDropdown = element(by.id('Copper, Type L, 95/5 Soldered'));
+    forgedSteel3000ThreadedPicklistDropdown = element(by.id('Forged Steel, 3000#, Threaded'));
+    
+    // Edit Color selectors    
+    colorSelectorPopupNavyBlue = element(by.css('[style="background-color: rgb(0, 11, 105); height: 32px; width: 32px;"]'));
+    
+
+
+    /* Create New System */
+    nameTextBoxCreateNewSystem = element(by.css('[name="name"]'));
+    USCustomaryUnitsFeetInchesRadioButton = element.all(by.css('[class="dx-item-content"]')); // need get(0)
+    metricCentimetersMetersRadioButton = element.all(by.css('[class="dx-item-content"]')); // need get(1)    
+    saveSystemButtonCreateNewSystem = element.all(by.css('[aria-label="Save System"]'));
     
 
     
-    
-    
+    // static variables
     static timeout = 10000;
+
 
 
     
@@ -41,12 +88,12 @@ export class SystemsPicklistPage {
 
     };
 
-    public selectPotableWaterColdDropdownItem(): any {
+    public selectPotableWaterColdAddSystem(): any {
 
         let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.potableWaterColdDropdownItem);
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.potableWaterColdAddSystem);
 
-        this.potableWaterColdDropdownItem.click();
+        this.potableWaterColdAddSystem.click();
 
     };
 
@@ -59,46 +106,46 @@ export class SystemsPicklistPage {
 
     };
 
-    public returnPotableWaterColdResult(): any {
+    public returnPotableWaterColdSystemDisplayed(): any {
 
         let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.potableWaterCold);
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.potableWaterColdSystemDisplayed);
 
-        return this.potableWaterCold.getText();
+        return this.potableWaterColdSystemDisplayed.getText();
 
     };
 
-    public returnPicklistCopperTypeLPressResult(): any {
+    public returnCopperTypeLPressAddedPicklist(): any {
 
         let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.picklistCopperTypeLPress);
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.copperTypeLPressAddedPicklist);
 
-        return this.picklistCopperTypeLPress.getText();
+        return this.copperTypeLPressAddedPicklist.getText();
     };
 
-    public clickPotableWaterCold(): any {
+    public clickEditPencilIcon(rowNumber): any {
 
         let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.potableWaterCold);
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.editPencilIcon);
 
-        this.potableWaterCold.click();
+        this.editPencilIcon.get(rowNumber).click();
     };
 
-    public clickColorSelectorPotableWaterColdLightBlue(): any {
+    public clickColorDisplayedPotableWaterColdSystemLightBlue(): any {
 
         let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.colorSelectorPotableWaterColdLightBlue);
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.colorDisplayedPotableWaterColdSystemLightBlue);
 
-        this.colorSelectorPotableWaterColdLightBlue.click();
+        this.colorDisplayedPotableWaterColdSystemLightBlue.click();
 
     };
 
-    public clickColorSelectorNavyBlue(): any {
+    public clickColorSelectorPopupNavyBlue(): any {
 
         let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.colorSelectorNavyBlue);
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.colorSelectorPopupNavyBlue);
 
-        this.colorSelectorNavyBlue.click();
+        this.colorSelectorPopupNavyBlue.click();
 
     };
 
@@ -111,12 +158,12 @@ export class SystemsPicklistPage {
 
     };
 
-    public returnColorSelectorPotableWaterColdNavyBlue(): any {
+    public returnNewColorDisplayedPotableWaterColdNavyBlue(): any {
 
         let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.colorSelectorPotableWaterColdNavyBlue);
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.newColorDisplayedPotableWaterColdNavyBlue);
 
-        return this.colorSelectorPotableWaterColdNavyBlue.getCssValue('background-color');
+        return this.newColorDisplayedPotableWaterColdNavyBlue.getCssValue('background-color');
     };
 
     public changeTextOnSystemNameEditField(name): any {
@@ -129,12 +176,12 @@ export class SystemsPicklistPage {
 
     };
 
-    public selectHeatingHotWaterReturnDropdownItem(): any {
+    public selectHeatingHotWaterReturnAddSystem(): any {
 
         let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.heatingHotWaterReturnDropdownItem);
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.heatingHotWaterReturnAddSystem);
 
-        this.heatingHotWaterReturnDropdownItem.click();
+        this.heatingHotWaterReturnAddSystem.click();
 
     };
 
@@ -147,20 +194,20 @@ export class SystemsPicklistPage {
 
     };
 
-    public returnPEXCrimpExpansionPlasticFittingsPicklistDropdown(): any {
+    public returnPEXCrimpExpansionPlasticFittingsAddedPicklist(): any {
 
         let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.PEXCrimpExpansionPlasticFittingsPicklistDropdown);
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.PEXCrimpExpansionPlasticFittingsAddedPicklist);
 
-        return this.PEXCrimpExpansionPlasticFittingsPicklistDropdown.getText();
+        return this.PEXCrimpExpansionPlasticFittingsAddedPicklist.getText();
     }
 
-    public returnPEXCrimpExpansionBrassFittingsPicklistDropdown(): any {
+    public returnPEXCrimpExpansionBrassFittingsAddedPicklist(): any {
 
         let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.PEXCrimpExpansionBrassFittingsPicklistDropdown);
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.PEXCrimpExpansionBrassFittingsAddedPicklist);
 
-        return this.PEXCrimpExpansionBrassFittingsPicklistDropdown.getText();
+        return this.PEXCrimpExpansionBrassFittingsAddedPicklist.getText();
 
     };
 
@@ -172,5 +219,152 @@ export class SystemsPicklistPage {
         this.cancelAddSystemButton.click();
 
     };
+
+    public selectCondensedWaterAddSystem(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.condensedWaterAddSystem);
+
+        this.condensedWaterAddSystem.click();
+
+    };
+
+    public clickPickListDropdownEditorIcon(rowNumber): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.pickListDropdownEditorIcon);
+
+        this.pickListDropdownEditorIcon.get(rowNumber).click();
+
+    };
+
+    public selectCopperTypeL955SolderedPicklistDropdown(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.copperTypeL955SolderedPicklistDropdown);
+
+        this.copperTypeL955SolderedPicklistDropdown.click();
+
+    };
+
+    public returnCopperTypeL955SolderedAddedPicklist(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.copperTypeL955SolderedAddedPicklist);
+        
+        return this.copperTypeL955SolderedAddedPicklist.getText();
+
+    };
+
+    public isPotableWaterColdSystemDisplayed(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.potableWaterColdSystemDisplayed);
+       
+        return this.potableWaterColdSystemDisplayed.isPresent();
+    };
+
+    public selectSteamCondensateAddSytem(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.steamCondensateAddSytem);
+       
+        this.steamCondensateAddSytem.click();
+
+    };
+
+    public clickAddPicklistButton(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.addPicklistButton);
+       
+        this.addPicklistButton.click();
+
+    };
+
+    public selectForgedSteel3000ThreadedPicklistDropdown(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.forgedSteel3000ThreadedPicklistDropdown);
+       
+        this.forgedSteel3000ThreadedPicklistDropdown.click();
+
+    };
+
+    public returnforgedSteel3000ThreadedAddedPicklist(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.forgedSteel3000ThreadedAddedPicklist);
+       
+        return this.forgedSteel3000ThreadedAddedPicklist.getText();
+    };
+
+    public clickCreateNewSystemButton(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.createNewSystemButton);
+       
+        this.createNewSystemButton.click();
+
+    };
+
+    public enterNameTextBoxCreateNewSystem(name): any {
+        
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.nameTextBoxCreateNewSystem);
+       
+        this.nameTextBoxCreateNewSystem.clear();
+        this.nameTextBoxCreateNewSystem.sendKeys(name);
+
+    };
+
+    public selectUSCustomaryUnitsFeetInchesRadioButton(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.USCustomaryUnitsFeetInchesRadioButton);
+       
+        let USCustomary = 0;
+        this.USCustomaryUnitsFeetInchesRadioButton.get(USCustomary).click();
+
+    };
+
+    public selectMetricCentimetersMetersRadioButton(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.metricCentimetersMetersRadioButton);
+       
+        let Metric = 1;
+        this.metricCentimetersMetersRadioButton.get(Metric).click();
+
+    };
+
+    public clickSaveSystemButtonCreateNewSystem(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.saveSystemButtonCreateNewSystem);
+               
+        this.saveSystemButtonCreateNewSystem.click();
+        
+    };
+
+    public returnTestSystemNameSystemDisplayed(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.testSystemNameSystemDisplayed);
+        
+        return this.testSystemNameSystemDisplayed.getText();
+
+    };
+
+    public countOfAllStaticEstimateNames(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.allStaticEstimateNames);
+       
+        return this.allStaticEstimateNames.count();
+
+    };
+
+
  
 }; // end SystemsPicklistPage
