@@ -601,6 +601,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   onCancelCustomSize(e) {
     this.addCustomSizeVisible = false;
+    this.loadingEvent.emit(false);
   }
 
   private getPicklistById(id) {
@@ -630,6 +631,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   onAddBDItem(fittingEntryId: string) {
     this.picklistService.createNewBDItem(fittingEntryId);
+    this.searchVisible = false;
   }
 
   addTag(name) {

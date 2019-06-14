@@ -5,7 +5,7 @@ export class DxFormTestDoubleComponent {
     @Input() formData;
     @Input() showColonAfterLabel;
     @Input() showValidationSummary;
-
+    @Input() colCount;
     instance = {
         resetValues: () => {}
     }
@@ -22,6 +22,7 @@ export class DxiItemTestDoubleComponent {
     @Input() label;
     @Input() editorOptions;
     @Input() buttonOptions;
+    @Input() colSpan;
 }
 
 

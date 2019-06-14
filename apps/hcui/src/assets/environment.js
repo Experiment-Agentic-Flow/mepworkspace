@@ -31,6 +31,7 @@
     //window.__environment.licenseURI = "http://localhost:5000/licenses";
     //window.__environment.estimateURI = "http://localhost:49791/estimates";
     //window.__environment.takeoffURI = "http://localhost:49792/takeoffs";
+    //window.__environment.summaryURI = "http://localhost:5000/summary";
 
     window.__environment.licenseURIv2 = "https://dev-services.trimbleplatform.ninja/licenses/v2";
 

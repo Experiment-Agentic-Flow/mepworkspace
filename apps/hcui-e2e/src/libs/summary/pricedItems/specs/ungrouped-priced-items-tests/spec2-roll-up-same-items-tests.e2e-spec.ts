@@ -6,7 +6,7 @@ import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { deleteAllEstimates } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { formatNumber } from "@angular/common";
-import { browser } from "protractor";
+import { browser, ExpectedConditions } from "protractor";
 
 describe('Ungrouped Priced Items - Roll up same items tests', () => {
     const estimateName = generateUniqueName('PricedItemsRollUpSameItemsTests');
@@ -139,12 +139,9 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
         }
     ]
 
-    beforeAll(async () => {
-        await seeder.login(
-            process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
-
-        await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
-
+    beforeAll(async (done) => {
+        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
+        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
         await seeder.seedData(
             estimateName,
             '0000001',
@@ -157,6 +154,7 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
         await pricedItemsPage.sortByColumn(PricedItemsGridColumns.ItemDescription);
+        done();
     })
 
     afterAll(() => {
