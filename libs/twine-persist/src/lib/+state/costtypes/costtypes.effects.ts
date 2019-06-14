@@ -29,7 +29,7 @@ export class CosttypesEffects {
   loadCosttypes$ = this.dataPersistence.fetch(CosttypesActionTypes.LoadCosttypes, {
     run: (action: LoadCosttypes, state: CosttypesPartialState) => {
       // Your custom REST 'load' logic goes here. For now just return an empty list...
-      return this.costTypesService.getAllCosttypes().pipe(
+      return this.costTypesService.getAllCostTypes().pipe(
         map(data => {
           return new CosttypesLoaded(data);
         })
