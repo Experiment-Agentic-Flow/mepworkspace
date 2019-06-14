@@ -6,17 +6,20 @@ import { HttpClientModule } from '@angular/common/http';
 import { Store, StoreModule } from '@ngrx/store';
 
 import { ViewCostLibrariesComponent } from './viewcostlibraries.component';
-import { MoreMenuComponent } from '../../../common/MoreMenuComponent';
+import { MoreMenuComponent, MoreKeys } from '../../../common/MoreMenuComponent';
 import { CostLibrariesFacade } from '@hcworkspace/twine-persist';
 import { of } from 'rxjs';
 import { TestHelper } from '../../../../test/TestHelper';
+import { CostLibraryDto } from '@hcworkspace/twine-persist';
+import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 
 // Share w/ others
 export const costLibrariesFacadeStub = <any>{
   get allCostlibraries$() {
     return of([]);
   },
-  loadAll() {}
+  updateCostLibrary: () => { },
+  loadAll() { }
 };
 
 describe(ViewCostLibrariesComponent.name, () => {
@@ -53,7 +56,6 @@ describe(ViewCostLibrariesComponent.name, () => {
   describe('onInit', () => {
     it('should assign systemwbses observables.', () => {
       const costlibrariesFacadeStub = TestBed.get(CostLibrariesFacade);
-      costlibrariesFacadeStub.realService = true;
       spyOnProperty(costlibrariesFacadeStub, 'allCostlibraries$').and.returnValue(of([]));
 
       const testFixture = TestBed.createComponent(ViewCostLibrariesComponent);
@@ -61,5 +63,35 @@ describe(ViewCostLibrariesComponent.name, () => {
       testFixture.detectChanges();
       expect(subject.newCostLibraries$).toBeTruthy();
     });
+  });
+
+  it('should display more mneu items', () => {
+    let library: CostLibraryDto;
+    library = {
+      name: null,
+      id: '123',
+      status: false
+    };
+    component.getMoreItems(library);
+    fixture.detectChanges();
+    expect(component.moreMenuItems).toBeTruthy;
+  });
+
+  it('should update status flag', () => {
+    let library: CostLibraryDto;
+    library = {
+      name: null,
+      id: '123',
+      status: false
+    }
+    var cdto = { "id": library.id, "Status": library.status };
+    const patch = new JsonPatch();
+    patch.replace("status", cdto.Status);
+    library.status = true;
+
+    const editCostTypeSpy = spyOn(costLibrariesFacadeStub, 'updateCostLibrary').and.callThrough();
+    component.moreClicked('Enable Library Sharing', library);
+    fixture.detectChanges();
+    expect(editCostTypeSpy).toHaveBeenCalled();
   });
 });

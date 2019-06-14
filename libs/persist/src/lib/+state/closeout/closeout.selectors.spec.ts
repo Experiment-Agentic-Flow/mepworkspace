@@ -26,7 +26,6 @@ describe('Closeout Selectors', () => {
       directStarted: false,
       indirectStarted: false,
       breakdownStarted: false
-
     });
     storeState = {
       closeout: {
