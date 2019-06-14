@@ -1,7 +1,7 @@
 import { browser, by, element, $, $$ } from 'protractor/built'; 
 import { SystemsPicklistPage } from '../../../common_e2e_files/pages/picklists/systems-picklist.page';
 import { UploadDrawingsPage } from '../../../common_e2e_files/pages/drawings/upload-drawings.page';
-import { systemQuestionNames } from 'apps/oldtwine/src/app/estimating/serviceClients/SmartCategoryServiceClients';
+
 
 
  
@@ -236,9 +236,7 @@ export class SystemsHelper {
 
         // click US and then Metric - to make sure both work
         systemsPicklistPage.selectUSCustomaryUnitsFeetInchesRadioButton();
-        systemsPicklistPage.selectMetricCentimetersMetersRadioButton();
-
-        systemsPicklistPage.clickSaveSystemButtonCreateNewSystem();
+        systemsPicklistPage.selectMetricCentimetersMetersRadioButton();        
 
     };
 
@@ -247,6 +245,8 @@ export class SystemsHelper {
         let systemsPicklistPage = new SystemsPicklistPage();
 
         this.commonStepsToCreateSystem();
+
+        systemsPicklistPage.clickSaveSystemButtonCreateNewSystem();
 
         systemsPicklistPage.clickAddPicklistButton();
 
@@ -281,6 +281,8 @@ export class SystemsHelper {
 
         this.commonStepsToCreateSystem();
 
+        systemsPicklistPage.clickSaveSystemButtonCreateNewSystem();
+
         systemsPicklistPage.clickCancelAddSystemButton();
 
     };
@@ -292,6 +294,31 @@ export class SystemsHelper {
         let result = systemsPicklistPage.countOfAllStaticEstimateNames();
 
         return result;
+    };
+
+    public addSystemCreateSystemMissingInfo(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+
+        this.commonStepsToAddSystem();
+
+        systemsPicklistPage.clickCreateNewSystemButton();
+
+        systemsPicklistPage.clickSaveSystemButtonCreateNewSystem();
+
+    };
+
+    public verifyAddSystemCreateSystemMissingInfo(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+
+        let arrayOfRequiredFields = [];
+
+        arrayOfRequiredFields[0] = systemsPicklistPage.returnSystemNameIsRequiredNewSystem();
+        arrayOfRequiredFields[1] = systemsPicklistPage.returnUnitsIsRequiredNewSystem();
+
+        return arrayOfRequiredFields;
+
     };
  
 }; // end SystemsHelper
