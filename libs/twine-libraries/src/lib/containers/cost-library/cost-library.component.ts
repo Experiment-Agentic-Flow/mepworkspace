@@ -88,14 +88,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.sub.unsubscribe();
   }
 
-  toggleFilter() {
-    this.showFilter = !this.showFilter;
-  }
-
-  updateSearchResult(result: any[]) {
-    this.itemsContainerComponent.itemsFiltered(result);
-  }
-
   mapLibraryDtoToVM(dto: LibraryDataDto) {
     let vm = this.library;
 
@@ -860,6 +852,14 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
 
     // Filtering stuff
+    toggleFilter() {
+      this.showFilter = !this.showFilter;
+    }
+  
+    updateSearchResult(result: any[]) {
+      this.itemsContainerComponent.itemsFiltered(result);
+    }
+
     private data1: FilterSource;
 
     private setFilterSource(){
@@ -941,4 +941,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         this.data1.dispalySource.remove(filter);
       }
     }
+
+    // End Filtering stuff
 }

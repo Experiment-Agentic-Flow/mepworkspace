@@ -75,6 +75,7 @@ export class FilterComponent {
     @Input() selectedOptionsToFilter: any[];
     @Output() filterResult = new EventEmitter<any>();
 
+    // Can't remove it for now since UsersComponent has no view
     originalRecordSrc: any[];
 
     ngOnInit() {
