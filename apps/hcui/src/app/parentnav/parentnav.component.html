@@ -1,5 +1,5 @@
 <div *ngIf="(licensed$ | async) === true">
-  <div *ngIf="!hideMenu" class="row bg-white second-nav text-dark shadow-sm fixed-top-offset">
+  <div *ngIf="showTopNav" class="row bg-white second-nav text-dark shadow-sm fixed-top-offset">
     <div class="col-2 pt-1">
       <a id="btnBackEstimates" *ngIf="!hideEstimates" routerLink="/estimates" routerLinkActive="active" class="btn btn-link wide">
         <i class="fas fa-chevron-left"></i> Back to estimates

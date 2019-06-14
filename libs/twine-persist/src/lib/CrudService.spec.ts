@@ -4,7 +4,7 @@ import { HttpClientModule, HttpClient } from '@angular/common/http';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 
 import { Injectable } from '@angular/core';
-import { CrudService } from "./CrudService"
+import { CrudService, JsonPatch } from "./CrudService"
 
 class Entity {
     id: string;
@@ -31,6 +31,9 @@ describe(CrudService.name, () => {
         backend.verify();
       }));
 
+    // Don't forget the ending /
+    const entityUrl = "http://localhost:49792/costlibraries/entities/";
+
     it('should get entities using EntityService', async(inject([EntityService, HttpTestingController],
         (service: EntityService, backend: HttpTestingController) => {
             const entities: Entity[] = [{id:"1", name:"Name"}];
@@ -42,9 +45,84 @@ describe(CrudService.name, () => {
                 }
             );
 
-            // Don't forget the ending /
-            const req = backend.expectOne("http://localhost:49792/costlibraries/entities/");
+            const req = backend.expectOne(entityUrl);
             expect(req.request.method).toBe("GET");
             req.flush(entities);
         })));
+
+    it('should create Entity', async(inject([EntityService, HttpTestingController],
+        (service: EntityService, backend: HttpTestingController) => {
+            const entities: Entity[] = [{id:"1", name:"Name"}];
+
+            service.add<Entity>(entities[0]).subscribe(
+                data => {
+                    expect(data).toBeDefined();
+                    expect(data.name).toEqual(entities[0].name);
+                }
+            );
+
+            const req = backend.expectOne(entityUrl);
+            expect(req.request.method).toBe("POST");
+            req.flush(entities[0]);
+        })));
+
+    it('should update Entity', async(inject([EntityService, HttpTestingController],
+        (service: EntityService, backend: HttpTestingController) => {
+            const patch = new JsonPatch();
+            patch.replace("name", "Name");
+
+            service.update("1", patch).subscribe(() => {});
+
+            // NO ending /; url ends w/ /
+            const req = backend.expectOne(`${entityUrl}1`);
+            expect(req.request.method).toBe("PATCH");
+            // Flush anything but undefined
+            req.flush(null);
+        })));
+
+    it('should delete Entity', async(inject([EntityService, HttpTestingController],
+        (service: EntityService, backend: HttpTestingController) => {
+            service.delete("1").subscribe(
+                data => console.log("data", data)
+            );
+
+            // NO ending /
+            const req = backend.expectOne(`${entityUrl}1`);
+            expect(req.request.method).toBe("DELETE");
+            // Flush anything valid
+            req.flush(null);
+        })));
+});
+
+describe(JsonPatch.name, ()=>{
+    it("should create", ()=>{
+        let patch = new JsonPatch();
+        expect(patch).toBeDefined();
+        expect(patch.items.length).toBe(0);
+    });
+
+    it("should add", ()=>{
+        let patch = new JsonPatch();
+        patch.add("/name", "Name");
+        expect(patch.items.length).toBe(1);
+        expect(patch.items[0]["op"]).toBe("add");
+        expect(patch.items[0]["path"]).toBe("/name");
+        expect(patch.items[0]["value"]).toBe("Name");
+    });
+
+    it("should replace", ()=>{
+        let patch = new JsonPatch();
+        patch.replace("name", "Name");
+        expect(patch.items[0]["op"]).toBe("replace");
+        expect(patch.items[0]["path"]).toBe("/name");
+        expect(patch.items[0]["value"]).toBe("Name");
+    });
+
+    it("should replace", ()=>{
+        let patch = new JsonPatch();
+        patch.remove("name");
+        expect(patch.items[0]["op"]).toBe("remove");
+        expect(patch.items[0]["path"]).toBe("/name");
+        expect(patch.items[0]["value"]).toBeUndefined();
+    });
 });

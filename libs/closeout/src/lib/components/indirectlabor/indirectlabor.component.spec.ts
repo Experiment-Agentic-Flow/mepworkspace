@@ -105,6 +105,8 @@ describe('IndirectlaborComponent', () => {
       directStarted: boolean;
       indirectStarted: boolean;
       breakdownStarted: boolean;
+      factoredHours: number;
+      totalCost: number;
     }
     const foo = new LaborMock();
      
@@ -170,6 +172,8 @@ describe('IndirectlaborComponent', () => {
       directStarted: boolean;
       indirectStarted: boolean;
       breakdownStarted: boolean;
+      factoredHours: number;
+      totalCost: number;
     }
     const foo = new LaborMock();
      
@@ -235,6 +239,8 @@ describe('IndirectlaborComponent', () => {
       directStarted: boolean;
       indirectStarted: boolean;
       breakdownStarted: boolean;
+      factoredHours: number;
+      totalCost: number;
     }
     const foo = new LaborMock();
      
@@ -298,7 +304,9 @@ describe('IndirectlaborComponent', () => {
       laborCostTotal: number;
       directStarted: boolean;
       indirectStarted: boolean;
-      breakdownStarted: boolean;
+      breakdownStarted: boolean;  
+      factoredHours: number;
+      totalCost: number;
     }
     const foo = new LaborMock();
      
@@ -364,6 +372,8 @@ describe('IndirectlaborComponent', () => {
       directStarted: boolean;
       indirectStarted: boolean;
       breakdownStarted: boolean;
+      factoredHours: number;
+      totalCost: number;
     }
     const foo = new LaborMock();
      

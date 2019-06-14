@@ -15,8 +15,8 @@ describe('Drawing conversion - Estimates navigation tests', () => {
     const estimateName1 = generateUniqueName('DrawingConversionEstimate1');
     const estimateName2 = generateUniqueName('DrawingConversionEstimate2');
 
-    beforeAll(() => {
-        loginIfUserIsNotAlreadyLoggedIn();
+    beforeAll(async () => {
+        await loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName1,estimateName2);
     });
 

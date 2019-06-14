@@ -6,7 +6,7 @@ export async function loginIfUserIsNotAlreadyLoggedIn() {
     const honeycombIndexPage = new HoneycombIndexPage();
 
     try {
-        await honeycombIndexPage.userAvatar.isDisplayed();
+        await honeycombIndexPage.userSettings.isDisplayed();
     }
     catch {
         await browser.driver.manage().window().maximize();
