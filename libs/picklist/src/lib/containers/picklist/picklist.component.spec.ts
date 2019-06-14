@@ -1,7 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { PicklistsFacade, SystemSetupViewModel }  from '@hcworkspace/persist';
 import { PicklistComponent } from './picklist.component';
-import { Input, Component } from '@angular/core';
+import { Input, Component, Directive } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
@@ -19,6 +19,12 @@ class MepSystemHostListDoubleComponent {
   @Input() tenantPicklistsForEstimate;
 }
 describe('PicklistComponent', () => {
+
+  @Directive({ selector: '[mepBusy]' })
+  class BusyStubDirective {
+    @Input() mepBusy;
+    @Input() mepBusySize;
+  }
   // tslint:disable-next-line:prefer-const
   let picklistFacadeStub: PicklistsFacade;
 
@@ -29,7 +35,9 @@ describe('PicklistComponent', () => {
     allPicklists$: of([]),
     allPicklistsForTenant$: of([]),
     createSystem() {},
-    deleteSystem() {}
+    deleteSystem() {},
+    get creating$() { return of(true); },
+
   };
 
   beforeEach(async(() => {
@@ -38,7 +46,7 @@ describe('PicklistComponent', () => {
         DevextremeTestDoublesModule,
         RouterTestingModule,
       ],
-      declarations: [ PicklistComponent, MeppicklistDoubleComponent, MepSystemHostListDoubleComponent ],
+      declarations: [ PicklistComponent, MeppicklistDoubleComponent, MepSystemHostListDoubleComponent, BusyStubDirective],
       providers: [
         { provide: PicklistsFacade, useFactory: () => picklistFacadeStub },
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {} }) },
