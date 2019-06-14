@@ -12,7 +12,7 @@ import { LocalizationManager } from '../../common/localization/LocalizationManag
 import { MoreKeys } from '../../common/MoreMenuComponent';
 import { Guid } from 'guid-typescript';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
-import { CostTypeTemplates } from "./costtype-templates";
+import { CostTypeTemplates, CostTypeTemplate } from "./costtype-templates";
 
 // this stuff now lives in a "static constraints" on the dto
 // export const costTypeConsts = {
@@ -41,20 +41,20 @@ import { CostTypeTemplates } from "./costtype-templates";
   styleUrls: ['./costtype-row.component.scss']
 })
 export class CosttypeRowComponent implements OnInit {
-  @Input() costtype: CostTypeDto;
+  @Input() costType: CostType;
   //@Input() allCostTypes: CostTypeDto[];
 
-  @Output() onNewRow = new EventEmitter<any>();
-  @Output() onUpdatedRow = new EventEmitter<any>();
+  @Output() onNewRow = new EventEmitter<string>();
+  @Output() onUpdatedRow = new EventEmitter<CostType>();
   @Output() onMoreMenu = new EventEmitter<string>();
   @Input() moreMenuItems: DropdownItem[];
 
   //public consts = costTypeConsts;
   moreItems: DropdownItem[] = [];
-  public costTypesTemplates: CostType[] = [];
-  public costTypeTemplate: CostType;
+  public costTypesTemplates: CostTypeTemplate[] = [];
+  public costTypeTemplate: CostTypeTemplate;
   public name: TextInputLogic;
-  costTypesDto: CostTypeDto[];
+  public allCostTypes: CostType[];
   public costTypeNameMaxLength = CostTypeDto.constraints.name.maxLength;
   public costTypeNameMinLength = CostTypeDto.constraints.name.minLength;
 
@@ -63,7 +63,7 @@ export class CosttypeRowComponent implements OnInit {
     this.name.validateKey = () => this.validateNameKey();
     this.name.validateBlur = () => this.validateNameBlur();
     this.costTypesFacade.allCosttypes$.subscribe(results => {
-      this.costTypesDto = <CostTypeDto[]>results;
+        this.allCostTypes = results.map(dto => { const costType = new CostType(); costType.loadFromDto(dto); return costType;});
     });
     // this.costTypes.push(new CostType(1, 'Labor'));
     // this.costTypes.push(new CostType(2, 'Equipment'));
@@ -74,10 +74,10 @@ export class CosttypeRowComponent implements OnInit {
   }
 
   ngOnInit() {
-    if (!this.costtype)
-       this.costtype = new CostTypeDto();
+    if (!this.costType)
+       this.costType = new CostType();
 
-    this.name.setInitialValue(this.costtype.name);
+    this.name.setInitialValue(this.costType.name);
 
     var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
     moreMenuItems.key = MoreKeys.Delete;
@@ -87,10 +87,10 @@ export class CosttypeRowComponent implements OnInit {
     moreMenuClicked.key = MoreKeys.Duplicate;
     this.moreItems.push(moreMenuClicked);
 
-    this.costTypeTemplate = CostTypeTemplates.matchTemplate(this.costtype);
+    this.costTypeTemplate = CostTypeTemplates.matchTemplate(this.costType);
   }
 
-  get toolTipCostCategoryName() {
+  get toolTipCostTypeName() {
     return this.name.hasValue ? this.name.value : '';
   }
 
@@ -109,15 +109,16 @@ export class CosttypeRowComponent implements OnInit {
         return;
 
     if (this.isNewRow) {
-      const costTypeDto = new CostTypeDto();
+      //const costTypeDto = new CostTypeDto();
+      const costTypeDto = this.costType.toDto();
       costTypeDto.name = name;
       this.costTypesFacade.createCostType(costTypeDto);
       this.costTypesFacade.createdId$.subscribe(createdId => {
-        if (createdId && this.costtype.id == null)
-          this.costtype.id = createdId.toString();
+        if (createdId && this.costType.id == null)
+          this.costType.id = createdId.toString();
       });
 
-      this.onNewRow.emit(this.costtype.id);
+      this.onNewRow.emit(this.costType.id);
     } else {
       const nameof = <T>(name: keyof T) => name;
       this.applyChanges(this.name, nameof<CostTypeDto>('name'));
@@ -134,7 +135,7 @@ export class CosttypeRowComponent implements OnInit {
       return;
     }
 
-    const costField = this.costtype[costFieldName];
+    const costField = this.costType[costFieldName];
     const trim = textLogic.value.trim();
     if (costField == undefined && trim == '')
       return;
@@ -146,16 +147,16 @@ export class CosttypeRowComponent implements OnInit {
     if (trim != textLogic.value)
       textLogic.setValueDirect(trim);
 
-    let values = new CostTypeDto();
-    values[costFieldName] = trim;
-    this.costtype[costFieldName] = trim;
+    //let values = new CostTypeDto();
+    //values[costFieldName] = trim;
+    //this.costType[costFieldName] = trim;
 
     const patch = new JsonPatch();
-    patch.replace(costFieldName, values.name);
+    patch.replace(costFieldName, trim);
 
-    this.costtype.name = this.name.value;
-    this.costTypesFacade.editCostType(this.costtype, patch);
-    this.onUpdatedRow.emit(this.costtype);
+    this.costType.name = trim;
+    this.costTypesFacade.editCostType(this.costType.toDto(), patch);
+    this.onUpdatedRow.emit(this.costType);
   }
 
   templateComboBoxChanged(template: CostType) {
@@ -171,17 +172,17 @@ export class CosttypeRowComponent implements OnInit {
       patch.replace(key, values[key]);
     });
 
-    this.costTypesFacade.editCostType(this.costtype, patch);
-    this.onUpdatedRow.emit(this.costtype);
+    this.costTypesFacade.editCostType(this.costType, patch);
+    this.onUpdatedRow.emit(this.costType);
   }
 
   get moreMenuItemsToDisplay(): DropdownItem[] {
     const available: DropdownItem[] = [];
-    const canDelete = !(this.costtype.pendingDelete || this.costtype.pendingDuplicate);
+    const canDelete = !(this.costType.pendingDelete || this.costType.pendingDuplicate);
     const canDuplicate = !(
-      this.costtype.isNewCostCategory ||
-      this.costtype.pendingDelete ||
-      this.costtype.pendingDuplicate
+      this.costType.isNewCostType ||
+      this.costType.pendingDelete ||
+      this.costType.pendingDuplicate
     );
 
     if (canDuplicate) {
@@ -189,7 +190,7 @@ export class CosttypeRowComponent implements OnInit {
       available.push(duplicateEntry);
     }
 
-    if (this.costTypesDto.length > 1) {
+    if (this.allCostTypes.length > 1) {
       if (canDelete) {
         const deleteEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
         available.push(deleteEntry);
@@ -199,10 +200,10 @@ export class CosttypeRowComponent implements OnInit {
   }
 
   moreClicked(key: string) {
-    if (this.costtype.isNewCostCategory && key != MoreKeys.Delete)
+    if (this.costType.isNewCostType && key != MoreKeys.Delete)
       return;
 
-    if (this.costtype.isLocked && key == MoreKeys.Delete)
+    if (this.costType.isLocked && key == MoreKeys.Delete)
       return;
     this.onMoreMenu.emit(key);
   }
@@ -251,9 +252,9 @@ export class CosttypeRowComponent implements OnInit {
       }
 
       if (this.name.dirty && this.name.value != undefined) {
-        let idInUse = this.costTypesDto.any(i => i.id === this.costtype.id);
+        let idInUse = this.allCostTypes.any(i => i.id === this.costType.id);
         if (!idInUse) {
-          let nameInUse = this.costTypesDto.any(p => p.name.toLowerCase() === this.name.value.toLowerCase());
+          let nameInUse = this.allCostTypes.any(p => p.name.toLowerCase() === this.name.value.toLowerCase());
           this.name.errorCode = nameInUse ? 'FieldDataError_CostTypeAlreadyExists' : '';
         }
         if (this.name.hasError) return false;
@@ -264,12 +265,12 @@ export class CosttypeRowComponent implements OnInit {
     return true;
   }
 
-  get nomenclatureAssetTypeCostCategory(): string {
+  get nomenclatureAssetTypeCostType(): string {
     return 'CostCategory';
   }
 
   get isNewRow(): boolean {
-    return this.costtype.isNewCostCategory;
+    return this.costType.isNewCostType;
   }
 
   get getColor() {
