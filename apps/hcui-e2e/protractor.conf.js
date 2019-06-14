@@ -220,9 +220,12 @@ exports.config = {
     //HCUI_url: this.baseUrl,
     //HCUI_url: 'https://stg-hcui.trimbleplatform.ninja',
     login: {
-      username: process.env.E2E_USER_NAME,
-      password: process.env.E2E_USER_PWD
-      
+      username: process.env.E2E_SEED_USER_NAME,
+      password: process.env.E2E_SEED_USER_PWD
+    },
+    seedLogin: {
+      username: process.env.E2E_SEED_USER_NAME,
+      password: process.env.E2E_SEED_USER_PWD,      
     }
   },
 };
