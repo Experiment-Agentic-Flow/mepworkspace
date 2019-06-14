@@ -72,7 +72,7 @@
             </div>
           </div>
         </div>
-        <items-container [library]="library"></items-container>
+        <items-container [library]="library" (fieldChanged)="itemFieldChanged($event)" (itemDeleted)="itemDeleted($event)"></items-container>
         <side-panel #settingsPanel id="settingsPanel" class="drop-shadow-left" style="top: 0; right: 0;">
           <cost-library-settings [library]="library"></cost-library-settings>
         </side-panel>

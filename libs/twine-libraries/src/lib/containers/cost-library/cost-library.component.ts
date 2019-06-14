@@ -912,4 +912,19 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
         return cloned;
     }
+
+    itemFieldChanged(change: object)
+    {
+      const fieldName = change["values"]["fieldName"];
+      if (fieldName == "id"){
+        const item = change["item"];
+        console.log(`New item added, add its code ${item.code} to filter`)
+      } else if (fieldName == "code"){
+        console.log(`Item code ${change["values"]["oldValue"]} changed to ${change["values"]["newValue"]}, update filter`)
+      }
+    }
+
+    itemDeleted(item: ItemVM){
+      console.log(`Item ${item.id} deleted, remove its code ${item.code} from filter`)
+    }
 }

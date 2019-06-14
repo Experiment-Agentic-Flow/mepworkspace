@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, OnInit, OnChanges, AfterViewChecked, ChangeDetectorRef } from "@angular/core"
+import { Component, Input, Output, EventEmitter, ViewChild, OnInit, OnChanges, AfterViewChecked, ChangeDetectorRef } from "@angular/core"
 import { Guid } from 'guid-typescript';
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { CostTypeVM } from "apps/twineui/src/app/viewModel/costtype";
@@ -37,6 +37,9 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     get library(): LibraryDataVM {
         return this._library;
     }
+    @Output() fieldChanged = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object}>();
+    @Output() itemDeleted = new EventEmitter<Item>();
+
     public itemRows: ItemRow[] = [];
     public testItemUniqueItemCode: TestCollectionField<ItemRow>
     public jobCostCategoryWbsItems: WbsItem[] = [];
@@ -262,9 +265,11 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         // Show snackbar for existing items only
         if (!itemRow.item.isNewRow)
             this.showSnackbar("ItemsContainerComponent_ItemDeleted", [itemRow.item.code], SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: itemRow.item });
+
+        this.itemDeleted.emit(itemRow.item);
     }
 
-    public itemDeleted(deletion: {itemRow: ItemRow, item: Item | CostItem}) {
+    public onItemAdded(deletion: {itemRow: ItemRow, item: Item | CostItem}) {
         if (deletion.item instanceof CostItem) {
             //alert(`pretend we saved-to-persist the deletion of the CostType '${deletion.item.costType.name}' of the item '${deletion.itemRow.item.description}'`); 
         }
@@ -339,7 +344,9 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         }
     }
 
-    public fieldChanged(change: {itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object}) {
+    public itemFieldChanged(change: {itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object}) {
+        // Relay the message
+        this.fieldChanged.emit(change);
         /*
         const nameof = <T>(name: keyof T) => name;   
         const msgArg = JSON.stringify(change.values);
