@@ -1,6 +1,8 @@
 import * as AuthActions from '../actions/actions';
 import { SessionToken } from '../../../authenticate/model/sessionToken.model';
 
+export const AUTH_FEATURE_KEY = 'auth';
+
 export interface AuthState {
     token: SessionToken | null;
     accessToken: string;
