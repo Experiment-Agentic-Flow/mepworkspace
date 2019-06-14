@@ -16,13 +16,16 @@ import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costt
 import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
-// TODO: Add common to paths
-import { LocalizationManager } from "../../common/localization/LocalizationManager";
-import { TextInputComponent } from '../../common/textinput/TextInputComponent';
-import { TextInputLogic } from "../../common/textinput/TextInputLogic";
-import { ChipSelection, Type2ChipConfig } from '../../components/costlibraries/chip/ChipComponent';
-import { ItemsContainerComponent } from "../../components/costlibraries/ItemsContainer/ItemsContainerComponent";
-import { FieldUtils } from '../../utils/fieldutils/fieldutils';
+import { WbsTypeService } from 'libs/twine-persist/src/lib/wbses/services/wbstype.service';
+import { WbsService } from 'libs/twine-persist/src/lib/wbses/services/wbs.service';
+import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
+import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
+import { Type2ChipConfig, ChipSelection } from '../../components/costlibraries/chip/ChipComponent';
+import { TextInputLogic } from "../../common/textinput/TextInputLogic"
+import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costtype-row/costtype-templates';
+import { FieldUtils } from '../../utils/fieldutils/fieldutils'
+import { CostType } from '../../components/costtype-row/costtype-row.component';
+import { Guid } from 'guid-typescript';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { errorHandler } from '@angular/platform-browser/src/browser';
 import { skip, catchError, tap } from 'rxjs/operators';
@@ -56,7 +59,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute, 
     private costLibraryService: CostLibraryService,
     private costLibraryItemService: CostLibraryItemService,
-    private costCenterService: CostCenterService) {
+    private costCenterService: CostCenterService,
+    private wbsTypeService: WbsTypeService,
+    private wbsService: WbsService) {
     this.library = new LibraryDataVM();
 
     // Don't check required name on blur or user can't cancel, and prefer setting maxLength to validating upon input
@@ -437,6 +442,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
   
   maxCostCenterNameLength = CostCenterDto.constraints.name.maxLength;
+
+  private importTestData (libId: string) {
+    //let mock = this.createMockLibrary("whatthe");
+
+    
+  }
 
   private createMockLibrary (libId: string) : LibraryDataVM {
     //TODO: get real library data
