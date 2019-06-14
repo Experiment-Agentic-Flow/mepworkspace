@@ -15,7 +15,6 @@ const getLoaded = createSelector(getPicklistsState,
 const getAllPicklists = createSelector(
   getPicklistsState,
   getLoaded,
-  getPicklistCreating,
   (state: PicklistsState, isLoaded) => {
     return isLoaded ? state.list : [];
   });
