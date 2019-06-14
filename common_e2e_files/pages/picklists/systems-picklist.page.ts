@@ -70,6 +70,8 @@ export class SystemsPicklistPage {
     USCustomaryUnitsFeetInchesRadioButton = element.all(by.css('[class="dx-item-content"]')); // need get(0)
     metricCentimetersMetersRadioButton = element.all(by.css('[class="dx-item-content"]')); // need get(1)    
     saveSystemButtonCreateNewSystem = element.all(by.css('[aria-label="Save System"]'));
+    systemNameIsRequiredNewSystem = element.all(by.css('[class="dx-item-content dx-validationsummary-item-content"]'));
+    unitsIsRequiredNewSystem = element.all(by.css('[class="dx-item-content dx-validationsummary-item-content"]'));
     
 
     
@@ -362,6 +364,24 @@ export class SystemsPicklistPage {
         browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.allStaticEstimateNames);
        
         return this.allStaticEstimateNames.count();
+
+    };
+
+    public returnSystemNameIsRequiredNewSystem(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.systemNameIsRequiredNewSystem);
+       
+        return this.systemNameIsRequiredNewSystem.get(0).getText();
+
+    };
+
+    public returnUnitsIsRequiredNewSystem(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.unitsIsRequiredNewSystem);
+       
+        return this.unitsIsRequiredNewSystem.get(1).getText();
 
     };
 
