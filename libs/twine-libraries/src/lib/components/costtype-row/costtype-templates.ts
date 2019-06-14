@@ -2,6 +2,10 @@
 import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
 import { CostTypeDto } from "apps/twineui/src/app/dto/costtype";
 import { AdjustmentMethod } from "apps/twineui/src/app/viewModel/cost";
+import { CosttypeRowComponent } from "./costtype-row.component";
+
+export type CostTypeTemplate = CostTypeDto;
+
 
 // these are templates for creating cost types with the correct initial fields
 // TODO: get the correct iconName values
@@ -10,7 +14,7 @@ import { AdjustmentMethod } from "apps/twineui/src/app/viewModel/cost";
 // TODO: someday provide users a way to edit these
 // TODO: localize
 export class CostTypeTemplates {
-    static templates: CostType[] = [
+    static templates: CostTypeTemplate[] = [
         { 
             id: "1",
             code: "",
@@ -154,11 +158,11 @@ export class CostTypeTemplates {
 
     ];
 
-    static getTemplates(): CostType[] {
+    static getTemplates(): CostTypeTemplate[] {
         return CostTypeTemplates.templates;
     }
 
-    static matchTemplate(costType: CostType | CostTypeDto): CostType {
+    static matchTemplate(costType: CostType | CostTypeDto): CostTypeTemplate {
         const dontMatch: string[] = [ "code" , "name" ,  "order", "id", "iconName", "lastModified"];
             
         for (let index = 0; index < CostTypeTemplates.templates.length; ++index) {
@@ -172,8 +176,9 @@ export class CostTypeTemplates {
                 }
             });
             
-            if (match)
+            if (match) {
                 return costTypeTemplate;
+            }
         }
 
         return undefined;
@@ -196,11 +201,21 @@ export class CostTypeTemplates {
     }
 
 
-    static copyTemplate (costType: Object, costTypeTemplate: CostType) {
+    static copyTemplate (costType: Object, costTypeTemplate: CostTypeTemplate) {
         const dontCopy: string[] = [ "code" , "name" ,  "order", "id", "iconName", "lastModified"];
         Object.keys(costTypeTemplate).forEach(key => {
-            if (dontCopy.indexOf(key) < 0)
-                costType[key] = costTypeTemplate[key];
+            const value = costTypeTemplate[key];
+            let copy = true;
+            if (dontCopy.indexOf(key) >= 0)
+                copy = false;
+            else {
+                const type = typeof value;
+                if ( ! (type === "number" || type === "boolean" || type === "string"))
+                    copy = false;
+            }
+            
+            if (copy)
+                costType[key] = value;
 
         });
     }
