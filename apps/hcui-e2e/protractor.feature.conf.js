@@ -13,8 +13,8 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
-    //'./src/**/spec1-select-group-box-tests.e2e-spec.ts',
-    //'./src/**/spec2-grid-tests-when-items-are-grouped.e2e-spec.ts',
+    // './src/**/spec1-grid-tests.e2e-spec.ts',
+    // './src/**/spec2-roll-up-same-items-tests.e2e-spec.ts',
     //'./src/**/spec3-changing-grouping-by-columns-tests.e2e-spec.ts',
     //'./src/**/spec4-total-price-summary-and-project-total-tests.e2e-spec.ts',
     //'./src/**/spec5-total-labor-summary-tests.e2e-spec.ts',  
@@ -24,9 +24,12 @@ exports.config = {
     //'./src/**/spec9-ungrouping-tests.e2e-spec.ts',
     //'./src/**/spec10-ungrouping-and-total-price-summary-project-total-tests.e2e-spec.ts',
     //'./src/**/spec11-ungrouping-and-total-labor-summary-labor-total-tests.e2e-spec.ts',
-    //'./src/**/spec12-export-tests.e2e-spec.ts',
-    //'./src/**/spec13-export-total-price-summary-tests.e2e-spec.ts',
-    //'./src/**/spec14-export-total-labor-summary-tests.e2e-spec.ts'
+    // './src/**/spec12-export-tests.e2e-spec.ts',
+    // './src/**/spec13-export-total-price-summary-tests.e2e-spec.ts',
+    // './src/**/spec14-export-total-labor-summary-tests.e2e-spec.ts'
+   './src/**/spec22-adding-priced-items-from-takeoff-tests.e2e-spec.ts',
+    './src/**/spec23-updating-priced-items-from-takeoff-tests.e2e-spec.ts',
+    './src/**/spec24-updating-items-with-changed-netPrice-DM-from-takeoff-tests.e2e-spec.ts'
   ],
   suites: {
     //Drawings: './src/**/drawings/specs/*.e2e-spec.ts',
@@ -68,7 +71,13 @@ exports.config = {
   params: {
     login: {
       username: process.env.E2E_USER_NAME,
-      password: process.env.E2E_USER_PWD
+      password: process.env.E2E_USER_PWD, 
+      customerId: process.env.E2E_USER_CUSTOMER_ID     
+    },
+    seedLogin: {
+      username: process.env.E2E_SEED_USER_NAME,
+      password: process.env.E2E_SEED_USER_PWD,     
+      customerId: process.env.E2E_USER_CUSTOMER_ID, 
     }
   },
 };
