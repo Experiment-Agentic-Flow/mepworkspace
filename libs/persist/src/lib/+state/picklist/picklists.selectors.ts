@@ -9,9 +9,13 @@ const getPicklistsState = createFeatureSelector<PicklistsState>(PICKLISTS_FEATUR
 const getLoaded = createSelector(getPicklistsState,
   (state: PicklistsState) => state.loaded);
 
+  const getPicklistCreating = createSelector(getPicklistsState,
+    (state: PicklistsState) => state.creating);
+
 const getAllPicklists = createSelector(
   getPicklistsState,
   getLoaded,
+  getPicklistCreating,
   (state: PicklistsState, isLoaded) => {
     return isLoaded ? state.list : [];
   });
@@ -117,6 +121,7 @@ const getAllJobItemPicklists = createSelector(
 
 export const picklistsQuery = {
   getLoaded,
+  getPicklistCreating,
   getError,
   getAllPicklists,
   getLoadedPicklistsForTenant,
