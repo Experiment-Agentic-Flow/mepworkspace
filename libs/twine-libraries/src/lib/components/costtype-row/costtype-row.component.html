@@ -1,9 +1,9 @@
-<div [ngClass]="costtype.isNewCostCategory ? 'row-header-new' : 'row-header'">
+<div [ngClass]="costType.isNewCostType ? 'row-header-new' : 'row-header'">
     <div class="row align-items-center w-100 ml-0"
          style="height: 56px; font-size: 14px; border-bottom: 1px solid #E2E2E7;">
       <div class="col-auto"></div>
       <div class="col-4" style="width: 294px; ">
-        <text-input [id]="'costcategory-name-' + costtype.id"
+        <text-input [id]="'costcategory-name-' + costType.id"
                     [textInput]="name"
                     bind-placeHolder="'Enter a cost category name...'"
                     i18n-bind-placeHolder="Placeholder for costCategory Name@@CostTypeComponent_costCategoryNamePlaceholder"
@@ -11,7 +11,7 @@
                     [isCssMedium]="true"
                     [backgroundColor]="getColor"
                     [cssBorderBottom]="borderBottom"
-                    [title]="toolTipCostCategoryName"
+                    [title]="toolTipCostTypeName"
                     [isCssNoBorder]="true"
                     [escapeKeyReverts]="true"
                     (onEditingCompletedEvent)="applyNameChanges()">
@@ -19,7 +19,7 @@
       </div>
       <div class="col-2" style="width: 360px; ">
         <div id='cost-types' style="height: 56px; cursor: pointer; min-width: 180px; max-width: 180px;">
-          <combo-box [id]="'costtype-' + costtype.id"
+          <combo-box [id]="'costtype-' + costType.id"
                      [userOption]="true"
                      [isSelected]="true"
                      [includeMagicLabel]="false"
@@ -38,7 +38,7 @@
     <div class="col-1"></div>
 
     <div class="centerVertical col-3" style=" width: 328px; cursor: pointer;">
-      {{ costtype.lastModified | date: 'MMMM d y h:mm a' }}
+      {{ costType.lastModified | date: 'MMMM d y h:mm a' }}
     </div>
     <div class="col-auto" style="float: right; cursor: pointer;">
       <more-menu id="cost-type-more-menu" [items]="moreMenuItemsToDisplay" (onItem)="moreClicked($event)" itemTextAlign="center"></more-menu>

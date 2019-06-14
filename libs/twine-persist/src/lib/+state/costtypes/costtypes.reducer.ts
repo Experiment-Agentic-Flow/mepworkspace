@@ -13,6 +13,7 @@ export const COSTTYPES_FEATURE_KEY = 'costtypes';
  */
 
 /* tslint:disable:no-empty-interface */
+/*
 export interface CostType {
   id: string;
   name: string;
@@ -41,9 +42,9 @@ export interface CostType {
   displayNameGrossUnitCost: string;
   displayNameGrossTotal: string;
 }
-
+*/
 export interface CosttypesState {
-  list: CostType[]; // list of Costtypes; analogous to a sql normalized table
+  list: CostTypeDto[]; // list of Costtypes; analogous to a sql normalized table
   selectedId?: string | number; // which Costtypes record has been selected
   loaded: boolean; // has the Costtypes list been loaded
   error?: any; // last none error (if any)
