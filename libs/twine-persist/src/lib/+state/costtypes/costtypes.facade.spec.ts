@@ -50,7 +50,7 @@ xdescribe('CosttypesFacade', () => {
       displayNameUnitCostAdjusted: string,
       displayNameTotal: string,
       displayNameTotalAdjusted: string,
-      displayNameGrossUnitcost: string,
+      displayNameGrossUnitCost: string,
       displayNameGrossTotal: string
     ): CostType => ({
       id,
@@ -69,7 +69,7 @@ xdescribe('CosttypesFacade', () => {
       displayNameCostAdjustmentMethod,
       displayNameCostAdjustment,
       displayNameGrossTotal,
-      displayNameGrossUnitcost,
+      displayNameGrossUnitCost,
       displayNameQuantityAdjusted,
       displayNameQuantityAdjustmentMethod,
       displayNameRate,

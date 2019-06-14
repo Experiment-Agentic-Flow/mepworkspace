@@ -24,7 +24,7 @@ import { Type2ChipConfig, ChipSelection } from '../../components/costlibraries/c
 import { TextInputLogic } from "../../common/textinput/TextInputLogic"
 import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costtype-row/costtype-templates';
 import { FieldUtils } from '../../utils/fieldutils/fieldutils'
-import { CostType } from '../../components/costtype-row/costtype-row.component';
+//import { CostType } from '../../components/costtype-row/costtype-row.component';
 import { Guid } from 'guid-typescript';
 
 @Component({
