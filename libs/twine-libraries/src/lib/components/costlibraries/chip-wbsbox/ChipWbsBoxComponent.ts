@@ -89,7 +89,7 @@ export class ChipWbsBoxComponent {
     }
 
     private addChips() {
-        this.itemsSource.sort((a, b) => Object.throwIfUndefined(a.name).localeCompare(Object.throwIfUndefined(b.name))).forEach(i => { 
+        this.itemsSource.sort((a, b) => Object.throwIfUndefined(a.name).localeCompare(Object.throwIfUndefined(b.name))).forEach(i => {
             this.addChip(i, true);
 
             // Apply selection (esp. after coming back from step 2)
@@ -156,7 +156,7 @@ export class ChipWbsBoxComponent {
             elem.style.width = elem.value.length + 5 + "ch";
         }
         else {
-            elem.style.width = "40px";
+            elem.style.width = "auto";
         }
         if (this.items && this.items.length === 0 && elem.value.length === 0) {
             elem.style.width = "100%";
