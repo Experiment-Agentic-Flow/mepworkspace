@@ -4,6 +4,7 @@ import { DxButtonComponent } from 'devextreme-angular';
 import { SystemSetupViewModel } from '@hcworkspace/persist';
 import { takeWhile } from 'rxjs/operators';
 import * as _ from 'lodash';
+
 @Component({
   selector: 'mep-picklist',
   templateUrl: './picklist.component.html',
@@ -16,7 +17,8 @@ export class PicklistComponent implements OnInit, OnDestroy {
   newSystemAddVisible = false;
   systemSetupViewModels: SystemSetupViewModel[];
   systemSetupViewModelsForEstimateCopy: SystemSetupViewModel[];
-
+  busy: boolean;
+  creating$ =  this.picklistFacade.creating$;
   alive = true;
   tenantPicklistsForEstimateCopy: PickListSetupViewModel[];
   constructor(private picklistFacade: PicklistsFacade) { }
