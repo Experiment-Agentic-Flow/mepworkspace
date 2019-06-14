@@ -45,7 +45,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   calculatedScale = null;
   loading = false;
   autoRunCommands = true; //execute next pending command automatically. set to false for click driven method.
-
   styles = null;
   systems = null;
   scales = null;
