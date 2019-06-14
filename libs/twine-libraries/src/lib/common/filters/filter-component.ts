@@ -24,12 +24,39 @@ export class FilterSource {
     // Filter function provided by caller
     filterFunc: FilterFunc;
 
+    dispalySource: FilterItem[] = [];
+    // Found items
+    get foundItems(){
+        return this.dispalySource.filter(i => i.found);
+    }
+
+    get filterCount(): number {
+        const fCount = this.dispalySource.filter(filter => filter.checked == true);
+        return fCount.length;
+    }
+
     toFilterItem(item: any){
         const filter = new FilterItem();
         // Store value from valueName prop
         filter.value = item[this.valueName];
         filter.text = item[this.textName];
         return filter;
+    }
+
+    initDisplaySource(){
+        this.dispalySource.clear();
+        this.source.forEach(item => this.dispalySource.push(this.toFilterItem(item)));
+    }
+
+    findItems(inputLowerCase: string){
+        this.dispalySource.forEach(i => {
+            i.found = i.text.toLocaleLowerCase().indexOf(inputLowerCase) > -1;
+        });
+    }
+
+    addItem(item: any){
+        const filter = this.toFilterItem(item);
+        this.dispalySource.push(filter);
     }
 }
 
@@ -70,6 +97,7 @@ export class FilterComponent {
                 this.search();
             }
             else {
+                // TODO: Addde/deleted/updated item
                 this.filterResult.emit(this.originalRecordSrc);
             }
         }

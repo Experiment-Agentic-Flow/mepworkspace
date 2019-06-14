@@ -269,7 +269,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         this.itemDeleted.emit(itemRow.item);
     }
 
-    public onItemAdded(deletion: {itemRow: ItemRow, item: Item | CostItem}) {
+    public onItemDeleted(deletion: {itemRow: ItemRow, item: Item | CostItem}) {
         if (deletion.item instanceof CostItem) {
             //alert(`pretend we saved-to-persist the deletion of the CostType '${deletion.item.costType.name}' of the item '${deletion.itemRow.item.description}'`); 
         }
@@ -418,6 +418,9 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
         const itemRow = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
         this.updateItemRows(itemRow);
+
+        // Tell others that the item is restored in DB
+        this.fieldChanged.emit({itemRow: undefined, item: item, values: {fieldName: "id", newValue: item.id}});
     }
 
     private updateItemRows(itemRow: ItemRow){

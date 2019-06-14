@@ -2,7 +2,7 @@
     <div class="dropdown button">
         <button id="{{id}}" class="btn btn-primary dropdown-toggle filter-size" type="button" data-toggle="dropdown" data-placement="top" aria-expanded="false" (click)="openDropDown($event)">
             <span id="{{id}}-text">{{filterSource.displayName}}</span>
-            <div *ngIf="filterCount>0" class="rectangle"> <span class="userCountNumber">{{filterCount}}</span></div>
+            <div *ngIf="filterSource.filterCount>0" class="rectangle"> <span class="userCountNumber">{{filterSource.filterCount}}</span></div>
             <span style="margin-left: 17px;" class="caret"></span>
         </button>
 
@@ -45,7 +45,7 @@
                     <!--Filter Dropdown Options-->
                     <div class="filter-size">
                         <ul style="list-style-type:none; margin-left:-15px" (click)="onClick($event)">
-                            <li *ngFor="let filter of foundItems; let row=index">
+                            <li *ngFor="let filter of filterSource.foundItems; let row=index">
                                 <!-- TODO: Hover style -->
                                 <div class="dropdown-menu-div text-overflow">
                                     <div>

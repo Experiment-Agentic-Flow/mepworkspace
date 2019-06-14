@@ -34,13 +34,14 @@ describe(FilterComboBoxComponent.name, () => {
         component.filterSource.displayName = "Role";
         component.filterSource.columnName = "role";
 
+        component.filterSource.initDisplaySource();
         fixture.detectChanges();
       });
 
     it("should create", ()=>{
         expect(component).toBeDefined()
-        expect(component.dispalySource.length).toBe(component.filterSource.source.length);
-        expect(component.dispalySource.length).toBe(component.foundItems.length);
+        expect(component.filterSource.dispalySource.length).toBe(component.filterSource.source.length);
+        expect(component.filterSource.dispalySource.length).toBe(component.filterSource.foundItems.length);
     });
 
     it("should have required UI", ()=>{
@@ -63,29 +64,29 @@ describe(FilterComboBoxComponent.name, () => {
     it("can select al and deselect some", () => {
       component.selectAll();
       fixture.detectChanges();
-      expect(component.filterCount).toBe(component.filterSource.source.length);
+      expect(component.filterSource.filterCount).toBe(component.filterSource.source.length);
 
-      component.filterChecked(component.dispalySource[0]);
+      component.filterChecked(component.filterSource.dispalySource[0]);
       fixture.detectChanges();
-      expect(component.filterCount).toBe(component.filterSource.source.length - 1);
+      expect(component.filterSource.filterCount).toBe(component.filterSource.source.length - 1);
     });
 
     it("can find items", () => {
       component.input = "A";
       fixture.detectChanges();
-      expect(component.foundItems.length).toBe(2);
+      expect(component.filterSource.foundItems.length).toBe(2);
 
       let helper = new TestHelper(fixture.debugElement);
       helper.mustHaveIds["clearsearch"];
 
       component.clearSearch();
       fixture.detectChanges();
-      expect(component.foundItems.length).toBe(component.filterSource.source.length);
+      expect(component.filterSource.foundItems.length).toBe(component.filterSource.source.length);
       helper.cantHaveIds["clearsearch"];
 
       component.input = "X";
       fixture.detectChanges();
-      expect(component.foundItems.length).toBe(0);
+      expect(component.filterSource.foundItems.length).toBe(0);
     });
 
     // Auto test will cover user interaction
