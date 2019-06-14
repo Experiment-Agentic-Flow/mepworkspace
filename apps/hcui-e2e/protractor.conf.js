@@ -139,38 +139,43 @@ exports.config = {
     //'./specs/add-system-color-picker.e2e-spec.ts'
     //'./specs/add-system-rename.e2e-spec.ts'
     //'./specs/add-system-delete-picklist.e2e-spec.ts'
-    './specs/add-system-cancel.e2e-spec.ts'
-
-    
-    
+    //'./specs/add-system-cancel.e2e-spec.ts'
+    //'./specs/add-system-change-picklist.e2e-spec.ts'
+    //'./specs/add-system-add-picklist.e2e-spec.ts'
+    //'./specs/add-system-create-system-save.e2e-spec.ts'
+    './specs/add-system-create-system-cancel.e2e-spec.ts'
 
     
   ],
 
   suites: {
     //Drawings :  './src/**/drawings/specs/*.e2e-spec.ts',
-    PricedItems: './src/**/pricedItems/specs/**/*.e2e-spec.ts',
+    //PricedItems: './src/**/pricedItems/specs/**/*.e2e-spec.ts',
     //QuotedItems : './src/**/quotedItems/specs/*.e2e-spec.ts',
     //Estimates : './src/**/estimates/specs/*.e2e-spec.ts',
     //Common : './src/**/common/specs/*.e2e-spec.ts',
     //Test : './src/**/pricedItems/specs/test.e2e-spec.ts',
 
     // Rich
-    allTestsSuite: './specs/*.e2e-spec.ts',
+    //allTestsSuite: './specs/*.e2e-spec.ts',
     testSuiteHCUI: [
-      './specs/logon.e2e-spec.ts',
-      './specs/create-estimate.e2e-spec.ts',
-      './specs/edit-estimate.e2e-spec.ts',
-      './specs/delete-estimate.e2e-spec.ts',
-      './specs/delete-all-auotmation-estimates.e2e-spec.ts',
-      './specs/upload-single-drawing.e2e-spec.ts',
-      './specs/verify-company-name.e2e-spec.ts',
-      './specs/verify-user-name.e2e-spec.ts',
-      './specs/add-system.e2e-spec.ts',
-      './specs/add-system-color-picker.e2e-spec.ts',
-      './specs/add-system-rename.e2e-spec.ts',
-      './specs/add-system-delete-picklist.e2e-spec.ts',
-      './specs/add-system-cancel.e2e-spec.ts'
+      //'./specs/logon.e2e-spec.ts',
+      //'./specs/create-estimate.e2e-spec.ts',
+      //'./specs/edit-estimate.e2e-spec.ts',
+      //'./specs/delete-estimate.e2e-spec.ts',
+      //'./specs/delete-all-auotmation-estimates.e2e-spec.ts',
+      //'./specs/upload-single-drawing.e2e-spec.ts',
+      //'./specs/verify-company-name.e2e-spec.ts',
+      //'./specs/verify-user-name.e2e-spec.ts',
+      //'./specs/add-system.e2e-spec.ts',
+      //'./specs/add-system-color-picker.e2e-spec.ts',
+      //'./specs/add-system-rename.e2e-spec.ts',
+      //'./specs/add-system-delete-picklist.e2e-spec.ts',
+      //'./specs/add-system-cancel.e2e-spec.ts',
+      //'./specs/add-system-change-picklist.e2e-spec.ts'
+      //'./specs/add-system-add-picklist.e2e-spec.ts',
+      //'./specs/add-system-create-system-save.e2e-spec.ts',
+      './specs/add-system-create-system-cancel.e2e-spec.ts'
     ],
   },
 
