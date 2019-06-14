@@ -12,7 +12,7 @@ export interface DrawingsState {
   selectedDrawingScaleId?: string; // selected drawing scale
   calibratedDrawingScale?: Scale;
   selectedUoMId?: string;
-  loaded: boolean; // has the Drawings list been loaded
+  loaded: boolean | 'pending' ; // has the Drawings list been loaded
   scalesLoaded: boolean;
   uomsLoaded: boolean;
   error?: any; // last none error (if any)
@@ -60,7 +60,6 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     case DrawingsActionTypes.LoadDrawings: {
       state = {
         ...state,
-        loaded: false,
         selectedDrawingScaleId: null
       };
       break;

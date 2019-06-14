@@ -78,7 +78,7 @@ describe('UploadComponent', () => {
     const uploadStartedEventArgs =  { file: { id: undefined} };
     
     // Upload started should set an id on the file object so we can uniquely identify the upload once it finishes.
-    subject.uploadStarted(uploadStartedEventArgs);
+    subject.onUploadStarted(uploadStartedEventArgs);
     expect(uploadStartedEventArgs.file.id).toBeTruthy();
 
     // Create two upload file args, one that is in progress and one that is completed

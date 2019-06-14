@@ -11,9 +11,16 @@ export class FileUploadComponent {
   @Input() httpHeaders: { [name: string]: string };
   @Output() uploaded = new EventEmitter<FileUploadedEvent<any>>();
   @Output() uploadError = new EventEmitter<FileUploadErrorEvent>();
+  @Output() uploadStarted = new EventEmitter<boolean>();
+  @Output() uploadAborted = new EventEmitter<boolean>();
 
-  uploadStarted(event: any) {
+  onUploadStarted(event: any) {
     event.file['id'] = Math.random();
+    this.uploadStarted.emit(true);
+  }
+
+  onUploadAborted(event: any) {
+    this.uploadAborted.emit(true);
   }
 
   onUploaded(event: { component: { _files: any[], _options: any }, request: XMLHttpRequest, file: File }) {
@@ -58,3 +65,4 @@ export interface FileUploadErrorEvent {
   response: any,
   httpStatus: number
 }
+

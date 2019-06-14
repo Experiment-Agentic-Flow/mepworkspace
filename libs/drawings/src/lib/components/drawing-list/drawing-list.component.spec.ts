@@ -132,7 +132,7 @@ describe('DrawingListComponent', () => {
     expect(subject.hasImageLoaded).toBeTruthy();
   });
 
-  xdescribe('drawings input property', () => {
+  describe('drawings input property', () => {
     it('should setup the drawings data source that is sorted to display converting drawings first', () => {
       // Arrange
       const dxListStub = fixture.debugElement
@@ -467,7 +467,7 @@ describe('DrawingListComponent', () => {
     });
   });
 
-  xdescribe('re-ordering', () => {
+  describe('re-ordering', () => {
 
     it('should be disabled when editing a drawing', ()=>{
 
