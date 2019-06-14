@@ -13,8 +13,8 @@
                 [itemColumnInfos]="itemColumnInfos" 
                 [testItemUniqueItemCode]="testItemUniqueItemCode"
                 (fieldChanged)="itemFieldChanged($event)"
-                (itemAdded)="onItemAdded($event)"
-                (itemDeleted)="itemDeleted($event)"
+                (itemAdded)="itemAdded($event)"
+                (itemDeleted)="onItemDeleted($event)"
                 (itemDuplicated)="itemDuplicated($event)"></item-row-container>
         <br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/>
     </div>
@@ -29,7 +29,7 @@
                     [testItemUniqueItemCode]="testItemUniqueItemCode"
                     (fieldChanged)="itemFieldChanged($event)"
                     (itemAdded)="itemAdded($event)"
-                    (itemDeleted)="onItemAdded($event)"
+                    (itemDeleted)="onItemDeleted($event)"
                     (itemDuplicated)="itemDuplicated($event)"></item-row-container>
             </ng-container>
             <!-- Padding for More and combo -->

@@ -17,7 +17,6 @@ export class FilterComboBoxComponent implements AfterViewInit{
     @Output() searchFilter = new EventEmitter();
     @Output() clearFilter = new EventEmitter<any>();
 
-    dispalySource: FilterItem[] = [];
     selectAllCheckbox: boolean = false;
     showFilterOptions = false;
     hideFilter = false;
@@ -30,27 +29,17 @@ export class FilterComboBoxComponent implements AfterViewInit{
         if (value.length > 0)
             value = value.trim();
         if (value.length === 0) {
-            if (this.foundItems.length > 0)
+            if (this.filterSource.foundItems.length > 0)
                 this.clearSearch();
             return;
         }
 
         this._input = value;
-        this.findItems();
-    }
-
-    // Found items
-    get foundItems(){
-        return this.dispalySource.filter(i => i.found);
+        this.filterSource.findItems(value.toLocaleLowerCase());
     }
 
     ngOnInit() {
-        this.filterSource.source.forEach(item => this.dispalySource.push(this.filterSource.toFilterItem(item)));
-    }
-
-    get filterCount(): number {
-        const fCount = this.dispalySource.filter(filter => filter.checked == true);
-        return fCount.length;
+        this.filterSource.initDisplaySource();
     }
 
     // Any custom check boxes clicked?
@@ -89,7 +78,7 @@ export class FilterComboBoxComponent implements AfterViewInit{
 
     // Select all in foundItems
     selectAll(){
-        this.foundItems.forEach(filter => {
+        this.filterSource.foundItems.forEach(filter => {
             filter.checked = true;
             if (!this.selectedOptionsToFilter.any(so => so.filterItem.value == filter.value))
                 this.selectedOptionsToFilter.push({ filterItem: filter, columnName: this.filterSource.displayName });
@@ -155,13 +144,6 @@ export class FilterComboBoxComponent implements AfterViewInit{
     // Clear checked IN dispalySource
     clearSearch() {
         this._input = "";
-        this.dispalySource.forEach(i => i.found = true);
-    }
-
-    private findItems(){
-        const li = this._input.toLocaleLowerCase();
-        this.dispalySource.forEach(i => {
-            i.found = i.text.toLocaleLowerCase().indexOf(li) > -1;
-        });
+        this.filterSource.dispalySource.forEach(i => i.found = true);
     }
 }

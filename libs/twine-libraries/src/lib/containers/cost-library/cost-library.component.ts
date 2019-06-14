@@ -92,7 +92,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.showFilter = !this.showFilter;
   }
 
-  updateSearchResult(result: any) {
+  updateSearchResult(result: any[]) {
     this.itemsContainerComponent.itemsFiltered(result);
   }
 
@@ -213,61 +213,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     // TODO: Use right path if other than libraries
     this.breadcrumbItems.push([LocalizationManager.getElementText("Generic_CostLibraries"), "/libraries"]);
     this.breadcrumbItems.push([libName, ""]);
-
-    // Library is loaded already
-    const data1 = new FilterSource();
-    data1.source = this.library.items;
-    data1.displayName = LocalizationManager.getElementText("Filter_Item_Code");
-    data1.columnName = "code";
-    // Use ItemVM.code as display
-    data1.textName = "code";
-    data1.filterFunc = CostLibraryComponent.filterByItemCode;
-
-    // Just use library's cost types for now, may get those in use
-    const data2 = new FilterSource();
-    data2.source = this.library.systemCostTypes;
-    data2.displayName = LocalizationManager.getElementText("Filter_Cost_Category");
-    data2.columnName = "costs";
-    // Use CostType.name as display
-    data2.filterFunc = CostLibraryComponent.filterByCostCategory;
-
-    this.filterSource = [data1, data2];
-  }
-
-  static filterByItemCode(item: any, columnName: string, filterColumnValues: any[]): boolean {
-    if (item[columnName]) {
-      // ItemVM.code is string, so check item id; can't do so if code isn't unique
-      if (item["id"]) {
-        return filterColumnValues.includes(item["id"].toString());
-      }
-      else {
-        const prop = item[columnName];
-        return filterColumnValues.includes(prop.toString());
-      }
-    }
-    else {
-      return false;
-    }
-  }
-
-  static filterByCostCategory(item: any, columnName: string, filterColumnValues: any[]): boolean {
-    let costs: {[costTypeCode: string] : CostVM} = item[columnName];
-
-    if (costs) {
-      // ItemVM.costs is a dictionary, so loop thru it, assuming:
-      // filterColumnValues has CT ID 3 and 5, and costs has 3 and 4
-      // then found
-      for (let prop in costs){
-        let cost: CostVM = costs[prop];
-        if (filterColumnValues.includes(cost.costType.id)){
-          return true;
-        }
-      }
-      return false;
-    }
-    else {
-      return false;
-    }
+    this.setFilterSource();
   }
 
   //this is a fix (hack) for angular virtual scroll not refreshing the items list after adding a new item to it
@@ -913,18 +859,86 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         return cloned;
     }
 
+    // Filtering stuff
+    private data1: FilterSource;
+
+    private setFilterSource(){
+      // Library is loaded already
+      this.data1 = new FilterSource();
+      this.data1.source = this.library.items;
+      this.data1.displayName = LocalizationManager.getElementText("Filter_Item_Code");
+      this.data1.columnName = "code";
+      // Use ItemVM.code as display
+      this.data1.textName = "code";
+      this.data1.filterFunc = CostLibraryComponent.filterByItemCode;
+  
+      // Just use library's cost types for now, may get those in use
+      const data2 = new FilterSource();
+      data2.source = this.library.systemCostTypes;
+      data2.displayName = LocalizationManager.getElementText("Filter_Cost_Category");
+      data2.columnName = "costs";
+      // Use CostType.name as display
+      data2.filterFunc = CostLibraryComponent.filterByCostCategory;
+  
+      this.filterSource = [this.data1, data2];
+    }
+
+    static filterByItemCode(item: any, columnName: string, filterColumnValues: any[]): boolean {
+      if (item[columnName]) {
+        // ItemVM.code is string, so check item id; can't do so if code isn't unique
+        if (item["id"]) {
+          return filterColumnValues.includes(item["id"].toString());
+        }
+        else {
+          const prop = item[columnName];
+          return filterColumnValues.includes(prop.toString());
+        }
+      }
+      else {
+        return false;
+      }
+    }
+  
+    static filterByCostCategory(item: any, columnName: string, filterColumnValues: any[]): boolean {
+      let costs: {[costTypeCode: string] : CostVM} = item[columnName];
+  
+      if (costs) {
+        // ItemVM.costs is a dictionary, so loop thru it, assuming:
+        // filterColumnValues has CT ID 3 and 5, and costs has 3 and 4
+        // then found
+        for (let prop in costs){
+          let cost: CostVM = costs[prop];
+          if (filterColumnValues.includes(cost.costType.id)){
+            return true;
+          }
+        }
+        return false;
+      }
+      else {
+        return false;
+      }
+    }
+
+    // TODO: Watch out for value input
     itemFieldChanged(change: object)
     {
       const fieldName = change["values"]["fieldName"];
       if (fieldName == "id"){
-        const item = change["item"];
-        console.log(`New item added, add its code ${item.code} to filter`)
-      } else if (fieldName == "code"){
-        console.log(`Item code ${change["values"]["oldValue"]} changed to ${change["values"]["newValue"]}, update filter`)
+        this.data1.addItem(change["item"]);
+      } 
+      else if (fieldName == "code"){
+        const filter = this.data1.dispalySource.firstOrDefault(it => it.text === change["values"]["oldValue"]);
+        if (filter) {
+            filter.text = change["values"]["newValue"];
+        }
       }
     }
 
+    // TODO: Watch out for value input
     itemDeleted(item: ItemVM){
-      console.log(`Item ${item.id} deleted, remove its code ${item.code} from filter`)
+      const filter = this.data1.dispalySource.firstOrDefault(f => f.text === item.code);
+      if (filter){
+        this.data1.dispalySource.remove(filter);
+      }
     }
 }
