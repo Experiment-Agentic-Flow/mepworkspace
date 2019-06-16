@@ -107,9 +107,9 @@ describe('Grouped Priced Items - Export and total labor summary Tests', () => {
         },
     ]
 
-    beforeAll(async () => {
-        await seeder.login(process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
-        await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
+    beforeAll(async (done) => {
+        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
+        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
         await seeder.seedData(
             estimateName,
             '0000001',
@@ -128,11 +128,11 @@ describe('Grouped Priced Items - Export and total labor summary Tests', () => {
         const fileName = await exportSelectedRows(...exportRows);
         workbook = await workbook.xlsx.readFile(fileName);
         worksheet = await workbook.getWorksheet(1);
-        return worksheet;
+        done();
     })
 
     afterAll(() => {
-        //deleteAllEstimates();
+        deleteAllEstimates();
     })
 
     it('Test 1 - ensure that row values are correct in exported file - group1 , row 1', () => {

@@ -20,6 +20,8 @@ import { PrimaryButtonComponent } from '../../common/buttons/PrimaryButtonCompon
 import { TestHelper } from '../../../test/TestHelper';
 import { DropdownItem } from '../../common/BaseDropdown';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
+import {CosttypesettingsComponent} from '../costtypesettings/costtypesettings.component'
+import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
 
 describe('CosttypeRowComponent', () => {
   let component: CosttypeRowComponent;
@@ -40,6 +42,7 @@ describe('CosttypeRowComponent', () => {
     TestBed.configureTestingModule({
       declarations: [
         CosttypeRowComponent,
+        CosttypesettingsComponent,
         TextInputComponent,
         ComboBoxComponent,
         MoreMenuComponent,
@@ -49,7 +52,8 @@ describe('CosttypeRowComponent', () => {
         CosttypeTableComponent,
         ComboTitleComponent,
         IconButtonComponent,
-        PrimaryButtonComponent
+        PrimaryButtonComponent,
+        SidePanelComponent
       ],
       imports: [RouterTestingModule, MatIconModule, FormsModule, StoreModule.forRoot({})],
       providers: [{ provide: Store }, { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub }]
