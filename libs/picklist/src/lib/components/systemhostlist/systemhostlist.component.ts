@@ -61,7 +61,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
   }
 
   onCancelChanged(id: string, i) {
-    this.itemService.getEstimateSystemSetupForEstimate(this.systemsForEstimate[i].estimateId).pipe(takeWhile(() => this.alive)).subscribe(data => {
+    this.itemService.getEstimateSystemSetupForEstimate(this.systemsForEstimate[i].estimateId).subscribe(data => {
       const viewData = data.find(rec => rec.id === this.systemsForEstimate[i].id && rec.context === this.context);
 
       this.systemsForEstimate[i].name = viewData.name;
