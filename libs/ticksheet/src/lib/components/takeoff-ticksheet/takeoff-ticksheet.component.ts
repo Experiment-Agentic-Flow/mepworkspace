@@ -32,6 +32,7 @@ import {
 import { NewJobItemViewModel, CustomSizeViewModel } from '@hcworkspace/persist';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Scale, DrawingsFacade } from '@hcworkspace/drawings';
+import { HotkeysService, Hotkey } from 'angular2-hotkeys';
 
 @Component({
   selector: 'mep-takeoff-ticksheet',
@@ -44,7 +45,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @Input() activeCommand: CanvasCommand;
   @Input() currencyCode: string;
 
-  @Input() activeDrawing: any;//pre-existing condition
+  @Input() activeDrawing: any; //pre-existing condition
   @Input() showInstructions: boolean;
   @Input() calculatedScale: Scale;
 
@@ -111,8 +112,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     private logsFacade: LogsFacade,
     private picklistService: PicklistsFacade,
     private drawingsFacade: DrawingsFacade,
-    private takeoffFacade: TakeoffFacade
-  ) { }
+    private takeoffFacade: TakeoffFacade,
+    private hotkeysService: HotkeysService
+  ) {}
 
   ngOnInit() {
     //devnote: these are our flattened systems for the ticksheet
@@ -121,39 +123,53 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.onloadPicklistParts();
     this.onloadPriceAndLabor();
 
-
     this.allTakeoff$.subscribe(x => {
-      if(this.enableOST){
-      if (x) {
-        if (x.length === 0) {
-          this.tickSheetDataGrid.height = 80;
-          this.gridNoTakeoff = true;
-        }
-        else {
-
+      if (this.enableOST) {
+        if (x) {
+          if (x.length === 0) {
+            this.tickSheetDataGrid.height = 80;
+            this.gridNoTakeoff = true;
+          } else {
             this.monitorTicksheetCollapse();
 
-          // this.tickSheetDataGrid.height = '100%';
-          this.gridNoTakeoff = false;
+            // this.tickSheetDataGrid.height = '100%';
+            this.gridNoTakeoff = false;
+          }
         }
       }
-    }
     });
-    if(this.enableOST){
+    if (this.enableOST) {
       this.monitorTicksheetCollapse();
     }
+
+    this.bindHotkeys();
+  }
+
+  bindHotkeys(){
+    this.hotkeysService.add(
+      new Hotkey(
+        'esc',
+        (event: KeyboardEvent, combo: string): ExtendedKeyboardEvent => {
+
+          const e: ExtendedKeyboardEvent = event;
+          e.returnValue = false; // Prevent bubbling
+          this.cancelEdit();
+          return e;
+        },
+        undefined,
+        'cancel run'
+      )
+    );
   }
 
   monitorTicksheetCollapse() {
-
     //expandedTicksheetPanel = expand was clicked
     //!expandedTicksheetPanel = collapse was clicked
     this.takeoffFacade.onCollapseTicksheetPanel.pipe(takeWhile(() => this.alive)).subscribe(expandedTicksheetPanel => {
       this.ticksheetCollapsed = expandedTicksheetPanel;
       if (this.gridNoTakeoff && expandedTicksheetPanel) {
         this.tickSheetDataGrid.height = 80;
-      }
-      else if (!this.gridNoTakeoff && !expandedTicksheetPanel) {
+      } else if (!this.gridNoTakeoff && !expandedTicksheetPanel) {
         this.tickSheetDataGrid.height = '100%';
       }
       if (!this.gridNoTakeoff && expandedTicksheetPanel) {
@@ -424,8 +440,13 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       executeImmediately: true,
       blocking: false
     });
+    const validateResult = this.tickSheetDataGrid.instance.getController('validating').validate(true);
+    if (validateResult) {
+      this.tickSheetDataGrid.instance.saveEditData();
+    } else {
+      this.tickSheetDataGrid.instance.cancelEditData();
+    }
 
-    this.tickSheetDataGrid.instance.saveEditData();
     this.isEditing = false;
     this.runPending = false;
     this.takeoffTicksheetEvent.emit({
@@ -476,7 +497,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     if (newRecord.id) {
       const updateItem = this.activeAuditTrail.find(this.findIndexToUpdate, newRecord.id);
 
-      const selectedFitting: TakeoffPartView = this.items.find(item => item.fittingEntryId === newRecord.fittingEntryId);
+      const selectedFitting: TakeoffPartView = this.items.find(
+        item => item.fittingEntryId === newRecord.fittingEntryId
+      );
       newRecord.materialName = selectedFitting.materialName;
       newRecord.itemType = selectedFitting.product;
       newRecord.manufacturerName = selectedFitting.manufacturerName;
