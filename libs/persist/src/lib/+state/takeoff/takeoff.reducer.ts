@@ -179,10 +179,10 @@ function getFooterTotals(state: TakeoffState) {
   let sumLaborTotal = 0;
   if (list.length > 0) {
     // creates an array of the priceTotal attribute then sums it, http://www.ravikumargupta.com/2017/06/sum-of-array-of-numbers-in-typescript.html
-    const priceTotalList = list.map(i => i.secondaryPayload.priceTotal).filter((val) => val);
+    const priceTotalList = list.map(i => i.secondaryPayload ? i.secondaryPayload.priceTotal : 0).filter((val) => val);
       sumPriceTotal = priceTotalList.reduce((a, b) => a + b, 0);
     //creates an array of the laborTotal attribute then sums it
-    const laborTotalList = list.map(i => i.secondaryPayload.laborTotal).filter((val) => val);
+    const laborTotalList = list.map(i => i.secondaryPayload ? i.secondaryPayload.laborTotal: 0).filter((val) => val);
     sumLaborTotal = laborTotalList.reduce((a, b) => a + b, 0);
     
   }
@@ -195,10 +195,10 @@ function getFooterTotalsOnLoad(payload: TakeoffViewModel[]) {
   let sumPriceTotal = 0;
   let sumLaborTotal = 0;
   if (list.length > 0) {
-    const priceTotalList = list.map(i => i.secondaryPayload.priceTotal).filter((val) => val);
+    const priceTotalList = list.map(i => i.secondaryPayload ? i.secondaryPayload.priceTotal : 0).filter((val) => val);
      sumPriceTotal = priceTotalList.reduce((a, b) => a + b, 0);
 
-    const laborTotalList = list.map(i => i.secondaryPayload.laborTotal).filter((val) => val);
+    const laborTotalList = list.map(i => i.secondaryPayload ? i.secondaryPayload.laborTotal: 0).filter((val) => val);
     sumLaborTotal = laborTotalList.reduce((a, b) => a + b, 0);
 
   }
