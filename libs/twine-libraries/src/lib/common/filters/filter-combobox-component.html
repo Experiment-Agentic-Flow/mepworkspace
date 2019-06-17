@@ -35,7 +35,7 @@
                         <div class="flex-fill" style="height: 24px;">
                             <input style="border:none; outline: none; margin-top: 1px; width: 100%" id="value-input" [(ngModel)]="input" maxlength="256"/>
                         </div>
-                        <!-- hidden may not render icon in 2nd popup -->
+                        <!-- hidden may not render icon in 2nd popup; needed to clear text input -->
                         <div (click)="setClearAndFocus()" *ngIf="input.length > 0" style="cursor: pointer; color: #AEAEB6" id="clearsearch">
                             <!-- TODO: Use font sheet? -->
                             <mat-icon svgIcon="wizard:clearsearch"></mat-icon>

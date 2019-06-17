@@ -861,6 +861,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
 
     private data1: FilterSource;
+    private costTypesWithNull: {id: string, name: string}[] = [];
+    private static readonly nullCtId = "0";
 
     private setFilterSource(){
       // Library is loaded already
@@ -873,8 +875,13 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.data1.filterFunc = CostLibraryComponent.filterByItemCode;
   
       // Just use library's cost types for now, may get those in use
+      this.costTypesWithNull.push({id: CostLibraryComponent.nullCtId, name: LocalizationManager.getElementText("None_CtName")});
+      this.library.systemCostTypes.forEach(ct => {
+        this.costTypesWithNull.push({id: ct.id, name: ct.name});
+      });
+
       const data2 = new FilterSource();
-      data2.source = this.library.systemCostTypes;
+      data2.source = this.costTypesWithNull;
       data2.displayName = LocalizationManager.getElementText("Filter_Cost_Category");
       data2.columnName = "costs";
       // Use CostType.name as display
@@ -901,8 +908,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   
     static filterByCostCategory(item: any, columnName: string, filterColumnValues: any[]): boolean {
       let costs: {[costTypeCode: string] : CostVM} = item[columnName];
-  
-      if (costs) {
+
+      if (Object.keys(costs).length > 0) {
         // ItemVM.costs is a dictionary, so loop thru it, assuming:
         // filterColumnValues has CT ID 3 and 5, and costs has 3 and 4
         // then found
@@ -915,7 +922,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         return false;
       }
       else {
-        return false;
+        return filterColumnValues.includes(CostLibraryComponent.nullCtId);
       }
     }
 

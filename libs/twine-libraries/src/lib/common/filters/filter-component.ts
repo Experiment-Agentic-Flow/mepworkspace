@@ -4,7 +4,7 @@ export class FilterItem {
     value: string;
     text: string;
     checked = false;
-    // Item found by input given in filter-combobox
+    // Item matched input given in filter-combobox?
     found = true;
 }
 
@@ -82,7 +82,7 @@ export class FilterComponent {
         this.originalRecordSrc = Object.assign([], this.recordSrc);
     }
 
-    clearFilters(filterColumnName: any) {
+    clearFilters(filterColumnName: string) {
         let columnFilterToBeCleared = this.selectedOptionsToFilter.filter(x => x.columnName === filterColumnName);
         if (columnFilterToBeCleared && columnFilterToBeCleared.length > 0) {
             columnFilterToBeCleared.forEach(item => {
@@ -94,7 +94,7 @@ export class FilterComponent {
                 }
             }
 
-            if (this.selectedOptionsToFilter.length >0) {
+            if (this.selectedOptionsToFilter.length > 0) {
                 this.search();
             }
             else {

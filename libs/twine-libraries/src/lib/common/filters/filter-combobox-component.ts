@@ -15,7 +15,7 @@ export class FilterComboBoxComponent implements AfterViewInit{
     @Input() selectedOptionsToFilter: any[] = new Array();    
     @Input() recordSource: any[];
     @Output() searchFilter = new EventEmitter();
-    @Output() clearFilter = new EventEmitter<any>();
+    @Output() clearFilter = new EventEmitter<string>();
 
     selectAllCheckbox: boolean = false;
     showFilterOptions = false;
@@ -40,6 +40,8 @@ export class FilterComboBoxComponent implements AfterViewInit{
 
     ngOnInit() {
         this.filterSource.initDisplaySource();
+        // Check all boxes by default
+        this.filterSource.dispalySource.forEach(f => this.filterChecked(f));
     }
 
     // Any custom check boxes clicked?
@@ -86,8 +88,9 @@ export class FilterComboBoxComponent implements AfterViewInit{
         this.ccbClicked = true;
     }
 
+    // It just unchecks all in foundItems (and doesn't search items)
     clearFilterOption() {
-        this.clearFilter.emit(this.filterSource.displayName);
+        this.filterSource.foundItems.forEach(i => this.filterChecked(i));
     }
 
     // This handler is needed since custom-checkbox uses span in place of checkbox, and Bootstrap 4 treats clicking on the span as clicking outside the checkbox, hence closing the dropdown
@@ -112,7 +115,7 @@ export class FilterComboBoxComponent implements AfterViewInit{
 
     cancelFilter() {
         this.hideFilter = false;
-        this.clearFilterOption();
+        this.clearFilter.emit(this.filterSource.displayName);
         this.hideFilterChange.emit(this.hideFilter);        
     }
 
