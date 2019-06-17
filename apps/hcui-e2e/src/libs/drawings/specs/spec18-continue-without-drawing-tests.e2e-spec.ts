@@ -8,9 +8,9 @@ import { DeleteDrawingPopUpPage } from '../pages/delete-drawing-pop-up.page';
 import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
 import { browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
 
-describe('Upload single file tests', () => {
+describe('Continue without drawings tests', () => {
     const drawingsPage = new DrawingsPage();
-    const estimateName = generateUniqueName('Upload Single File');
+    const estimateName = generateUniqueName('Continue without drawings');
     const drawingName = 'E4.05 Roof Level Power Plan';
     const secondaryNavigationPage = new SecondaryNavigationPage();
     const deleteDrawingPopUpPage = new DeleteDrawingPopUpPage();
