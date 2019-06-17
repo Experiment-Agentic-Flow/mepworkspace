@@ -15,11 +15,11 @@
         (uploadError)="fileUploadError($event)">
       </mep-file-upload>
     </div>
-    <div *ngIf="showContinueWithoutDrawings$ | async" class="row no-drawings">
-    <div class="col text-center">
+    <div *ngIf="showContinueWithoutDrawings$ | async" class="row no-drawings" id="no-drawings">
+      <div class="col text-center">
       <a id="systems-link" routerLink="/picklist">Continue without drawings</a>
+      </div>
     </div>
-  </div>
     <div class="row search-list-holder">
       <div class="col">
         <mep-drawings-list 
