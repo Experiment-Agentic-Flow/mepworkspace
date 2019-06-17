@@ -16,6 +16,7 @@ export class SystemsPicklistPage {
     editPencilIcon = element.all(by.css('[class="edit-pencil"]'));
     addPicklistButton = element(by.id('btnAddMaterialNew'));
     createNewSystemButton = element(by.css('[class="system-select-create"]'));
+    nextBeginTakeoffButton = element(by.id('btnBeginTakeoff'));
 
 
 
@@ -59,6 +60,9 @@ export class SystemsPicklistPage {
     // Picklist items that you can select from when adding or editing a system
     copperTypeL955SolderedPicklistDropdown = element(by.id('Copper, Type L, 95/5 Soldered'));
     forgedSteel3000ThreadedPicklistDropdown = element(by.id('Forged Steel, 3000#, Threaded'));
+
+    // Picklist items selected by default
+    picklistItems = element.all(by.css('[class="dx-texteditor-input"]'));
     
     // Edit Color selectors    
     colorSelectorPopupNavyBlue = element(by.css('[style="background-color: rgb(0, 11, 105); height: 32px; width: 32px;"]'));
@@ -385,6 +389,21 @@ export class SystemsPicklistPage {
 
     };
 
+    public clickNextBeginTakeoffButton(): any {
 
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.nextBeginTakeoffButton);
+       
+        this.nextBeginTakeoffButton.click();
+
+    };
+
+    public returnSpecificPicklistItem(rowNumber): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.picklistItems);
+       
+        return this.picklistItems.get(rowNumber).getAttribute('value');
+    };
  
 }; // end SystemsPicklistPage
