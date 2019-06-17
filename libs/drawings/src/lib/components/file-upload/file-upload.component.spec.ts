@@ -4,7 +4,6 @@ import { FileUploadComponent } from './file-upload.component';
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { take, tap } from 'rxjs/operators';
-import { HttpHeaders } from '@angular/common/http';
 
 // tslint:disable-next-line:component-selector
 @Component({ selector: 'dx-file-uploader', template: '' })
@@ -20,6 +19,9 @@ class DevExtremeFileUploaderStubComponent {
   @Output() onUploaded = new EventEmitter<Event>();
   // tslint:disable-next-line:no-output-on-prefix
   @Output() onUploadError = new EventEmitter<Event>();
+// tslint:disable-next-line: no-output-on-prefix
+  @Output() onUploadAborted = new EventEmitter<Event>();
+
 }
 
 describe('UploadComponent', () => {
@@ -110,7 +112,7 @@ describe('UploadComponent', () => {
     }, 1000);
   });
 
-  describe('uploaded event', () => {
+  describe('file uploader events', () => {
 
     it('should emit an uploaded event with object containing response data', () => {
       const response = '{ "convertId" : "convert Id" }';
@@ -141,5 +143,20 @@ describe('UploadComponent', () => {
 
       dxUploadStub.onUploadError.emit(<any>{ request: { response: "error", status: 500 } });
     });
+
+    it('should emit an uploaded started event when upload is started', () => {
+
+      subject.uploadStarted.pipe(take(1)).subscribe(v => expect(v).toBeTruthy());
+      dxUploadStub.onUploadAborted.emit(<any>true);
+
+    });
+    
+    it('should emit an uploaded aborted event when upload is aborted', () => {
+
+      subject.uploadAborted.pipe(take(1)).subscribe(v => expect(v).toBeTruthy());
+      dxUploadStub.onUploadAborted.emit(<any>true);
+
+    });
+
   });
 });

@@ -31,8 +31,8 @@ export class DrawingComponent implements OnInit {
     return this._drawings$;
   }
 
-  private uploadingDrawings$: BehaviorSubject<number>;
-
+  public uploadingDrawings$: BehaviorSubject<number>;
+  
   public showContinueWithoutDrawings$: Observable<boolean>;
   
   get canSelectSystems$(): Observable<boolean> {
@@ -44,7 +44,6 @@ export class DrawingComponent implements OnInit {
 
   fileUploadComplete(event: FileUploadedEvent<{ convertId: string }>) {
     this.drawingsFacade.convertDrawing(event.response.convertId, event.file.name);
-    //this.uploadingDrawings$.next(this.uploadingDrawings$.value -1);
   }
 
   fileUploadError(event: FileUploadErrorEvent) {
@@ -71,13 +70,9 @@ export class DrawingComponent implements OnInit {
     );
     this.uploadingDrawings$ = new BehaviorSubject<number>(0);
     this.showContinueWithoutDrawings$ = combineLatest(this._drawings$, this.uploadingDrawings$).pipe(map(([drawings, uploading]) => {
-      console.log(`drawings: ${drawings.length}`);
-      console.log(`uploading: ${uploading}`);
       if (drawings.length > 0 || uploading > 0) {
-        console.log("don't show link");
         return false;
       }
-      console.log("show link");
       return true;
     }));
   }
