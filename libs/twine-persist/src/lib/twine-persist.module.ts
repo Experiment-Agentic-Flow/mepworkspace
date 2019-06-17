@@ -25,6 +25,13 @@ import { CosttypesFacade } from './+state/costtypes/costtypes.facade';
 
 import { TwinePersistConfig } from './config/models/TwinePersistConfig';
 import { TwinePersistConfigService } from './config/services/twine-persist-config.service';
+import {
+  COSTTYPESETTINGS_FEATURE_KEY,
+  initialCosttypeSettingsState as costtypesettingsInitialState,
+  costtypesettingsReducer
+} from './+state/costtypesettings/costtypesettings.reducer';
+import { CosttypesettingsEffects } from './+state/costtypesettings/costtypesettings.effects';
+import { CosttypesettingsFacade } from './+state/costtypesettings/costtypesettings.facade';
 
 @NgModule({
   imports: [
@@ -36,9 +43,13 @@ import { TwinePersistConfigService } from './config/services/twine-persist-confi
     }),
     EffectsModule.forFeature([CostLibrariesEffects]),
     StoreModule.forFeature(COSTTYPES_FEATURE_KEY, costtypesReducer, { initialState: costtypesInitialState }),
-    EffectsModule.forFeature([CosttypesEffects])
+    EffectsModule.forFeature([CosttypesEffects]),
+    StoreModule.forFeature(COSTTYPESETTINGS_FEATURE_KEY, costtypesettingsReducer, {
+      initialState: costtypesettingsInitialState
+    }),
+    EffectsModule.forFeature([CosttypesettingsEffects])
   ],
-  providers: [CostLibrariesFacade, CosttypesFacade]
+  providers: [CostLibrariesFacade, CosttypesFacade, CosttypesettingsFacade]
 })
 export class TwinePersistModule {
   public static forRoot(config: TwinePersistConfig): ModuleWithProviders {
@@ -50,6 +61,6 @@ export class TwinePersistModule {
           useValue: config
         }
       ]
-    }
+    };
   }
 }
