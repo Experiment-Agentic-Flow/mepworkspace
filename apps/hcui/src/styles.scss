@@ -41,6 +41,8 @@ input{
   background-color: white;
   margin-top: 72px;
   padding: 24px;
+  height: 100%;
+  box-shadow: 0 1px 1px 0 rgba(54,53,69,0.26), 0 1px 1px 0 rgba(54,53,69,0.16);
 }
 
 .footer {
@@ -562,6 +564,13 @@ tr.dx-header-row td {
   }
 }
 
+.dx-datagrid .dx-datagrid-content .dx-data-row.dx-state-hover:not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(.dx-row-focused) > td.editable-cell:not(.dx-focused) {
+  background-color: $col_yellow_pale_2;
+}
+
+.dx-datagrid .dx-datagrid-content .dx-data-row.dx-state-hover:not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(.dx-row-focused) > td:not(.dx-focused) {
+  background-color: $col_yellow_pale_darkened;
+}
 
 
 
