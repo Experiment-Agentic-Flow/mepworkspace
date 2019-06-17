@@ -80,7 +80,8 @@ export class PricedItemViewModel {
 
   private parseSize(value: string): number {
     let sizeValue = 0;
-    const stack = value.split(/[x]+/).map((x, index) => ({ textValue: x.trim(), position: index }));
+
+    const stack = value.split(/[x]+/).map((x, index) => ({ textValue: x.trim(), position: index, multiplier: index === 0 ? 10000 : 1 }));
     while (stack.length > 0) {
       const sizeSegment = stack.shift();
       
@@ -89,15 +90,17 @@ export class PricedItemViewModel {
 
       if (measurements[0].includes('-')) {
         measurements[0].split('-').forEach(part => {
-          stack.push({ textValue: part.trim(), position: sizeSegment.position });
+          stack.push({ textValue: part.trim(), position: sizeSegment.position, multiplier: sizeSegment.multiplier });
         });
+        continue;
       }
-      else if (measurements[0].includes('/')) {
+
+      if (measurements[0].includes('/')) {
         const parts = measurements[0].split('/');
-        sizeValue += round(Number.parseFloat(parts[0]) / (Number.parseFloat(parts[1]) * Math.pow(10, sizeSegment.position)), 4);
+        sizeValue += round(Number.parseFloat(parts[0]) / (Number.parseFloat(parts[1]) * Math.pow(10, sizeSegment.position)), 4) * sizeSegment.multiplier;
       }
       else {
-        sizeValue += round(Number.parseFloat(measurements[0]) / Math.pow(10, sizeSegment.position), 4);
+        sizeValue += round(Number.parseFloat(measurements[0]) / Math.pow(10, sizeSegment.position), 4) * sizeSegment.multiplier;      
       }
     }
 
