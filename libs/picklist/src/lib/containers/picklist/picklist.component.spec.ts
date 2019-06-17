@@ -1,11 +1,12 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, TestBed } from '@angular/core/testing';
 import { PicklistsFacade, SystemSetupViewModel }  from '@hcworkspace/persist';
 import { PicklistComponent } from './picklist.component';
-import { Input, Component } from '@angular/core';
-import { RouterTestingModule } from '@angular/router/testing';
-import { Store } from '@ngrx/store';
+import { Input, Component, Directive, HostListener } from '@angular/core';
 import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { By } from '@angular/platform-browser';
+import { clickButton } from 'libs/test-helpers';
+import { StateService } from '../../application-services/state.service';
 @Component({ selector: 'mep-systemhost', template: '' })
 class MeppicklistDoubleComponent {
   @Input() beforeSavingSystem;
@@ -18,151 +19,126 @@ class MepSystemHostListDoubleComponent {
   @Input() systemsForEstimate;
   @Input() tenantPicklistsForEstimate;
 }
+
+@Directive({
+  selector: '[routerLink]'
+})
+export class RouterLinkDirectiveStub {
+  @Input('routerLink') linkParams: any;
+  navigatedTo: any = null;
+
+  @HostListener('click')
+  onClick() {
+    this.navigatedTo = this.linkParams;
+  }
+}
+
 describe('PicklistComponent', () => {
-  // tslint:disable-next-line:prefer-const
-  let picklistFacadeStub: PicklistsFacade;
-
-  let component: PicklistComponent;
-  let fixture: ComponentFixture<PicklistComponent>;
-
-  picklistFacadeStub = <any> {
-    allPicklists$: of([]),
-    allPicklistsForTenant$: of([]),
-    createSystem() {},
-    deleteSystem() {}
-  };
-
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [
-        DevextremeTestDoublesModule,
-        RouterTestingModule,
+        DevextremeTestDoublesModule
       ],
-      declarations: [ PicklistComponent, MeppicklistDoubleComponent, MepSystemHostListDoubleComponent ],
+      declarations: [ PicklistComponent, MeppicklistDoubleComponent, MepSystemHostListDoubleComponent, RouterLinkDirectiveStub ],
       providers: [
-        { provide: PicklistsFacade, useFactory: () => picklistFacadeStub },
-        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {} }) },
+        { provide: PicklistsFacade, useValue: {
+          allPicklists$: of([]),
+          allPicklistsForTenant$: of([]),
+          createSystem() {}
+        } },
+        { provide: StateService, useValue: {
+          areUploadedDrawings$: of()
+        } }
       ]
     })
     .compileComponents();
   }));
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(PicklistComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
   it('should set buttons on add system', () => {
+    const component = TestBed.createComponent(PicklistComponent).componentInstance;
     component.addSystem();
     expect(component.newSystemAddVisible).toBe(true);
   });
 
   it('should set buttons on cancel system', () => {
+    const component = TestBed.createComponent(PicklistComponent).componentInstance;
     component.newSystemAddVisible = true;
     component.onCancelNewSystem();
     expect(component.newSystemAddVisible).toBe(false);
   });
 
   it('should save system on delete' , () => {
+    const fixture = TestBed.createComponent(PicklistComponent);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
 
-    class pkp implements SystemSetupViewModel {
-      id: string;      
-      context: import("../../../../../persist/src").ContextSetting;
-      estimateId: string;
-      name: string;
-      color: string;
-      createdDate: string | Date;
-      modifiedDate: string | Date;
-      delete: boolean;
-      pickLists: import("../../../../../persist/src").PickListSetupViewModel[];
-      update: boolean;
-      jobItem: boolean;
-      measurementSystem: import("../../../../../persist/src").MeasurementSystem;
-      originalSeedSystemId: string;
-    }
-    spyOn(component, 'onSaveSystem').and.callFake( () => {});
     component.newSystemAddVisible = true;
-    component.onDeleteNewSystemForEstimate(new pkp());
+    component.onDeleteNewSystemForEstimate(<SystemSetupViewModel>{});
     expect(component.newSystemAddVisible).toBe(false);
   });
 
   it('should call save system on save new system', () => {
-    class pkp implements SystemSetupViewModel {
-      id: string;      
-      context: import("../../../../../persist/src").ContextSetting;
-      estimateId: string;
-      name: string;
-      color: string;
-      createdDate: string | Date;
-      modifiedDate: string | Date;
-      delete: boolean;
-      pickLists: import("../../../../../persist/src").PickListSetupViewModel[];
-      update: boolean;
-      jobItem: boolean;
-      measurementSystem: import("../../../../../persist/src").MeasurementSystem;
-      originalSeedSystemId: string;
-    }
+    const component = TestBed.createComponent(PicklistComponent).componentInstance;
+
     const spy = spyOn(component, 'onSaveSystem').and.callFake( () => {});
-    component.onSaveNewSystem(new pkp());
+    component.onSaveNewSystem(<SystemSetupViewModel>{});
     expect(spy).toHaveBeenCalled();
   });
 
   it('should decison on save system', () => {
-    class pkp implements SystemSetupViewModel {
-      id: string;      
-      context: import("../../../../../persist/src").ContextSetting;
-      estimateId: string;
-      name: string;
-      color: string;
-      createdDate: string | Date;
-      modifiedDate: string | Date;
-      delete: boolean;
-      pickLists: import("../../../../../persist/src").PickListSetupViewModel[];
-      update: boolean;
-      jobItem: boolean;
-      measurementSystem: import("../../../../../persist/src").MeasurementSystem;
-      originalSeedSystemId: string;
-    }
+    const pickListFacade = TestBed.get(PicklistsFacade);
+    pickListFacade.createSystem = jasmine.createSpy('createSystem');
 
-    const pls = TestBed.get(PicklistsFacade);
-    const spy = spyOn(pls, 'createSystem').and.callFake( () => {});
-    component.onSaveSystem(new pkp());
-    expect(spy).toHaveBeenCalled();
+    const fixture = TestBed.createComponent(PicklistComponent);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+
+    component.onSaveSystem(<SystemSetupViewModel>{});
+    expect(pickListFacade.createSystem).toHaveBeenCalled();
   });
 
   it('should delete system for estimate', () => {
+    const pickListFacade = TestBed.get(PicklistsFacade);
+    pickListFacade.deleteSystem = jasmine.createSpy('deleteSystem');
 
-    class mkc implements SystemSetupViewModel {
-      id: string;      context: import("../../../../../persist/src").ContextSetting;
-      estimateId: string;
-      name: string;
-      color: string;
-      createdDate: string | Date;
-      modifiedDate: string | Date;
-      delete: boolean;
-      pickLists: import("../../../../../persist/src").PickListSetupViewModel[];
-      update: boolean;
-      jobItem: boolean;
-      measurementSystem: import("../../../../../persist/src").MeasurementSystem;
-      originalSeedSystemId: string;
-    }
-    const dkd = new mkc();
-    dkd.id = 'pkp';
-    component.systemSetupViewModelsForEstimateCopy =[dkd];
+    const component = TestBed.createComponent(PicklistComponent).componentInstance;
 
-    const pls = TestBed.get(PicklistsFacade);
-    const spy = spyOn(pls, 'deleteSystem').and.callFake( () => {});
-
+    component.systemSetupViewModelsForEstimateCopy =[<SystemSetupViewModel>{ id: 'pkp' }];
 
     component.onDeleteSystemForEstimate('pkp');
-    expect(spy).toHaveBeenCalled();
+    expect(pickListFacade.deleteSystem).toHaveBeenCalled();
 
   })
 
+  describe('Next Button', () => {
+    it('should navigate to the tick sheet if there are no uploaded drawings.', () => {
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.areUploadedDrawings$ = of(false);
 
+      const fixture = TestBed.createComponent(PicklistComponent);
+      fixture.detectChanges();
+
+      clickButton(fixture, '#btnBeginTakeoff');
+
+      const link = fixture.debugElement.query(By.css('#btnBeginTakeoff'));
+      const stub = link.injector.get(RouterLinkDirectiveStub);
+      
+      expect(stub.navigatedTo).toEqual(['ticksheet']);
+    });
+
+    it('should navigate to takeoff is there are uploaded drawings.', () => {
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.areUploadedDrawings$ = of(true);
+
+      const fixture = TestBed.createComponent(PicklistComponent);
+      fixture.detectChanges();
+
+      clickButton(fixture, '#btnBeginTakeoff');
+
+      const link = fixture.debugElement.query(By.css('#btnBeginTakeoff'));
+      const stub = link.injector.get(RouterLinkDirectiveStub);
+      
+      expect(stub.navigatedTo).toEqual(['takeoff']);
+    });
+  });
 });
