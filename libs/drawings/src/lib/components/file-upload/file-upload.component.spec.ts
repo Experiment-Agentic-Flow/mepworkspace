@@ -146,8 +146,8 @@ describe('UploadComponent', () => {
 
     it('should emit an uploaded started event when upload is started', () => {
 
-      subject.uploadStarted.pipe(take(1)).subscribe(v => expect(v).toBeTruthy());
-      dxUploadStub.onUploadAborted.emit(<any>true);
+      subject.uploadStarted.pipe(take(1)).subscribe(v => { console.log('started');expect(v).toBeTruthy() });
+      dxUploadStub.onUploadStarted.emit(<any>{ file: '' });
 
     });
     
