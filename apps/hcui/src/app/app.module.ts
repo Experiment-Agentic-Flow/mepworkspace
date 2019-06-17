@@ -13,7 +13,7 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { EstimatesModule } from '@hcworkspace/estimates';
 import { AppRoutingModule } from './app-routing.module';
 import { TakeoffModule } from '@hcworkspace/takeoff';
-import { DrawingsModule } from '@hcworkspace/drawings';
+import { DrawingsModule, DrawingsFacade } from '@hcworkspace/drawings';
 import { PersistModule, AuthFacade, EstimatesFacade } from '@hcworkspace/persist';
 import { AdminpicklistModule } from '@hcworkspace/adminpicklist';
 import { PicklistModule } from '@hcworkspace/picklist';
@@ -35,8 +35,9 @@ import { loggerConfig } from './module-configs/loggerConfig';
 import { summaryConfig } from './module-configs/summaryConfig';
 import { HotkeyModule } from 'angular2-hotkeys';
 import { utilsConfig } from './module-configs/utilsConfig';
-import { StateService } from 'libs/summary/src/lib/application-services/state.service';
+import { StateService as SummaryStateService } from 'libs/summary/src/lib/application-services/state.service';
 import { map } from 'rxjs/operators';
+import { StateService as PickListStateService } from 'libs/picklist/src/lib/application-services/state.service';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -46,12 +47,19 @@ const env = browserWindow['__environment'] || {}
   providers: [
     DrawingsResolverService,
     {
-      provide: StateService,
+      provide: SummaryStateService,
       useFactory: (estimatesFacade: EstimatesFacade,  authFacade: AuthFacade) => ({
         userId$: authFacade.userId$,
         selectedEstimateId$: estimatesFacade.selectedEstimates$.pipe(map(estimate => estimate.id))  
       }),
       deps: [EstimatesFacade, AuthFacade]
+    },
+    {
+      provide: PickListStateService,
+      useFactory: (drawingsFacade: DrawingsFacade) => ({
+        areUploadedDrawings$: drawingsFacade.allDrawings$.pipe(map(drawings => drawings.length > 0))
+      }),
+      deps: [DrawingsFacade]
     }
   ],
   imports: [
