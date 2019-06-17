@@ -1,4 +1,4 @@
-import { browser, by } from 'protractor';
+import { browser, by, ExpectedConditions } from 'protractor';
 import { browserWaitUntilUrlIs, browserWaitUntilVisibilityOf } from '../../../libs/common/utils/browser-wait-helper.util';
 
 export class SecondaryNavigationPage {
@@ -33,7 +33,7 @@ export class SecondaryNavigationPage {
 
     clickSystemsLink(): any {
         this.systemsLink.click();
-        browserWaitUntilUrlIs(browser.baseUrl + '/picklist', 1000);
+        browserWaitUntilUrlIs(browser.baseUrl + '/picklist', 10000);
     }
 
     clickTicksheetLink(): any {
@@ -43,7 +43,9 @@ export class SecondaryNavigationPage {
 
     clickTakeoffLink(): any {
         this.takeoffLink.click();
-        browserWaitUntilUrlIs(browser.baseUrl + '/takeoff', 1000);
+        const takeoffUrl = ExpectedConditions.urlIs(browser.baseUrl + '/takeoff');
+        const ticksheetUrl = ExpectedConditions.urlIs(browser.baseUrl + '/ticksheet');
+        browser.wait(ExpectedConditions.or(takeoffUrl, ticksheetUrl), 10000);
     }
     
     isSecondaryNavRowDisplayed() : any {
