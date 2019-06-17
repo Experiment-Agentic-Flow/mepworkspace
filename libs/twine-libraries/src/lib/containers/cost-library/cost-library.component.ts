@@ -861,12 +861,14 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
 
     private data1: FilterSource;
-    private costTypesWithNull: {id: string, name: string}[] = [];
-    private static readonly nullCtId = "0";
+    // Since new ItemVM is added w/o costs, we need a "none" entry in cost types
+    private costTypesWithNone: {id: string, name: string}[] = [];
+    private static readonly noneCtId = "0";
 
     private setFilterSource(){
       // Library is loaded already
       this.data1 = new FilterSource();
+      // May just use item codes now that they're unique in a library
       this.data1.source = this.library.items;
       this.data1.displayName = LocalizationManager.getElementText("Filter_Item_Code");
       this.data1.columnName = "code";
@@ -875,16 +877,16 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.data1.filterFunc = CostLibraryComponent.filterByItemCode;
   
       // Just use library's cost types for now, may get those in use
-      this.costTypesWithNull.push({id: CostLibraryComponent.nullCtId, name: LocalizationManager.getElementText("None_CtName")});
+      this.costTypesWithNone.push({id: CostLibraryComponent.noneCtId, name: LocalizationManager.getElementText("CostType_Name_None")});
       this.library.systemCostTypes.forEach(ct => {
-        this.costTypesWithNull.push({id: ct.id, name: ct.name});
+        this.costTypesWithNone.push({id: ct.id, name: ct.name});
       });
 
       const data2 = new FilterSource();
-      data2.source = this.costTypesWithNull;
+      data2.source = this.costTypesWithNone;
       data2.displayName = LocalizationManager.getElementText("Filter_Cost_Category");
       data2.columnName = "costs";
-      // Use CostType.name as display
+      // Use CostType.name as display by default
       data2.filterFunc = CostLibraryComponent.filterByCostCategory;
   
       this.filterSource = [this.data1, data2];
@@ -910,7 +912,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       let costs: {[costTypeCode: string] : CostVM} = item[columnName];
 
       if (Object.keys(costs).length > 0) {
-        // ItemVM.costs is a dictionary, so loop thru it, assuming:
+        // ItemVM.costs is a dictionary, so loop thru it. Example:
         // filterColumnValues has CT ID 3 and 5, and costs has 3 and 4
         // then found
         for (let prop in costs){
@@ -922,16 +924,23 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         return false;
       }
       else {
-        return filterColumnValues.includes(CostLibraryComponent.nullCtId);
+        return filterColumnValues.includes(CostLibraryComponent.noneCtId);
       }
     }
 
-    // TODO: Watch out for value input
     itemFieldChanged(change: object)
     {
       const fieldName = change["values"]["fieldName"];
       if (fieldName == "id"){
-        this.data1.addItem(change["item"]);
+        const item = change["item"];
+        this.data1.addItem(item);
+
+        // Since data1 uses library.items as its source, add the item to recordSrc backup
+        if (this.data1.filterComponent && this.data1.filterComponent.originalRecordSrc){
+          const target = this.data1.filterComponent.originalRecordSrc.firstOrDefault(rs => rs.id == item.id);
+          if (!target)
+              this.data1.filterComponent.originalRecordSrc.push(item);
+        }
       } 
       else if (fieldName == "code"){
         const filter = this.data1.dispalySource.firstOrDefault(it => it.text === change["values"]["oldValue"]);
@@ -941,11 +950,18 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       }
     }
 
-    // TODO: Watch out for value input
     itemDeleted(item: ItemVM){
       const filter = this.data1.dispalySource.firstOrDefault(f => f.text === item.code);
       if (filter){
+        // Remove its filter
         this.data1.dispalySource.remove(filter);
+
+        // Since data1 uses library.items as its source, remove the item from recordSrc backup
+        if (this.data1.filterComponent && this.data1.filterComponent.originalRecordSrc){
+          const target = this.data1.filterComponent.originalRecordSrc.firstOrDefault(rs => rs.id == item.id);
+          if (target)
+              this.data1.filterComponent.originalRecordSrc.remove(target);
+        }
       }
     }
 
