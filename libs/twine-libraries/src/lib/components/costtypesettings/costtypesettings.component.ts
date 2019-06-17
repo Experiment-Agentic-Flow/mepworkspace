@@ -9,6 +9,7 @@ import { Guid } from 'guid-typescript';
 import { CostType } from '../costtype-row/costtype-row.component';
 import { CostTypeDto } from '@hcworkspace/twine-persist';
 import { CosttypeSettingsDto } from 'libs/twine-persist/src/lib/costtypesettings/models/costtypesettings';
+import { Key } from 'wijmo/wijmo';
 
 export const costTypeHeaderConsts = {
   maxLengths: {
@@ -17,13 +18,17 @@ export const costTypeHeaderConsts = {
 
   minLengths: {
     costtypeheadername: 3
-  }
+  },
+  key: 'costlibrary'
 };
 
 @Component({
   selector: 'hcworkspace-costtypesettings',
   templateUrl: './costtypesettings.component.html',
-  styleUrls: ['./costtypesettings.component.scss']
+  styleUrls: ['./costtypesettings.component.scss'],
+  host: {
+    '(document:keyup)': 'onKeyUp($event)'
+  }
 })
 export class CosttypesettingsComponent implements OnInit {
   //dateModifiedSettings: Date;
@@ -42,6 +47,7 @@ export class CosttypesettingsComponent implements OnInit {
   costtypeSettings: CosttypeSettingsDto;
   costtype : CostTypeDto
   public consts = costTypeHeaderConsts;
+  public key = costTypeHeaderConsts.key;
 
 
   @Input() textInput: TextInputLogic;
@@ -105,4 +111,11 @@ export class CosttypesettingsComponent implements OnInit {
 
     return true;
   }
+
+  onTabKeyEscape(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.beginEdit();
+    }
+  }
+
 }
