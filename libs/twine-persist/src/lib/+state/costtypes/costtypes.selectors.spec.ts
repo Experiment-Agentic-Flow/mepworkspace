@@ -13,7 +13,7 @@ xdescribe('Costtypes Selectors', () => {
       id: string,
       name = '',
       datemodified: Date,
-      isNewCostCategory: boolean,
+      isNewCostType: boolean,
       code: string,
       order: number,
       quantityAdjustmentMethod: number,
@@ -40,7 +40,7 @@ xdescribe('Costtypes Selectors', () => {
       id,
       name: name || `name-${id}`,
       lastModified: datemodified,
-      isNewCostCategory,
+      isNewCostType,
       code,
       order,
       quantityAdjustmentMethod,
@@ -160,16 +160,16 @@ xdescribe('Costtypes Selectors', () => {
   });
 
   xdescribe('Costtypes Selectors', () => {
-    it('getAllCosttypes() should return the list of Costtypes', () => {
-      const results = costtypesQuery.getAllCosttypes(storeState);
+    it('getAllCostTypes() should return the list of Costtypes', () => {
+      const results = costtypesQuery.getAllCostTypes(storeState);
       const selId = getCosttypesId(results[1]);
 
       expect(results.length).toBe(3);
       expect(selId).toBe('PRODUCT-BBB');
     });
 
-    it('getSelectedCosttypes() should return the selected Entity', () => {
-      const result = costtypesQuery.getSelectedCosttypes(storeState);
+    it('getSelectedCostTypes() should return the selected Entity', () => {
+      const result = costtypesQuery.getSelectedCostTypes(storeState);
       const selId = getCosttypesId(result);
 
       expect(selId).toBe('PRODUCT-BBB');
