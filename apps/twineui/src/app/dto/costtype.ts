@@ -4,6 +4,8 @@ export class CostTypeDto {
     code: string;
     name: string;
     order: number;
+    iconName: string;  
+    lastModified: Date;  
     quantityAdjustmentMethod: number;
     costAdjustmentMethod: number;
     displayNameCode: string;
@@ -25,12 +27,12 @@ export class CostTypeDto {
     displayNameGrossUnitCost: string;
     displayNameGrossTotal: string;
 
-    isLocked?: boolean;
-    lastModified: Date;
-    pendingDelete?: boolean = false;
-    pendingDuplicate?: boolean = false;
+    //isLocked?: boolean;
+    //lastModified: Date;
+    //pendingDelete?: boolean = false;
+    //pendingDuplicate?: boolean = false;
 
-  get isNewCostCategory(): boolean {
-    return this.id == undefined;
-  }
+  //get isNewCostCategory(): boolean {
+  //  return this.id == undefined;
+  //}
 }
