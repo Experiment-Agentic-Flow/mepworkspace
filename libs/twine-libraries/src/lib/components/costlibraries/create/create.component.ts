@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, AfterViewChecked } from '@angular/core';
 import { Router } from '@angular/router';
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { Key } from 'wijmo/wijmo';
@@ -6,6 +6,7 @@ import { Type2ChipConfig, Type1ChipConfig, ChipItem } from '../chip/ChipComponen
 import { ChipWbsBoxComponent } from '../chip-wbsbox/ChipWbsBoxComponent';
 import { SystemwbsesFacade, CostCenter, CostLibraryDto, CostLibrariesFacade, CostLibraryCreateDto } from '@hcworkspace/twine-persist';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
+import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 
 export const CostLibraryCreationComponentConsts = {
   maxLengths: {
@@ -26,7 +27,7 @@ export const CostLibraryCreationComponentConsts = {
     '(document:keyup)': 'onKeyUp($event)'
   }
 })
-export class CreateComponent implements OnInit {
+export class CreateComponent implements OnInit, AfterViewChecked {
   public name: TextInputLogic;
   consts = CostLibraryCreationComponentConsts;
   public createCostLibraryURL: string;
@@ -39,6 +40,7 @@ export class CreateComponent implements OnInit {
   costLibrary: CostLibraryDto;
   public key = CostLibraryCreationComponentConsts.key;
   public selectedWbsIds: string[] = [];
+  public focusHelper = new FocusHelper();
 
   nomenclature = {
     wizard1Title: 'CREATE NEW COST LIBRARY',
@@ -69,6 +71,10 @@ export class CreateComponent implements OnInit {
   ngOnInit() {
     this.systemWbses = this.systemWbsesFacade.allSystemWbses$;
     this.systemWbsesFacade.loadAllSystemWbses();
+  }
+
+  ngAfterViewChecked() {
+    this.focusHelper.setFocusOnPendingId();
   }
 
   cancel() {
@@ -103,6 +109,7 @@ export class CreateComponent implements OnInit {
 
   setSwitchOnOrOff() {
     this.enableOrDisableButtons = !this.enableOrDisableButtons;
+    this.focusHelper.requestFocusOnId("textInput");
   }
 
   onTabKeySwitchGroup(event: KeyboardEvent) {
