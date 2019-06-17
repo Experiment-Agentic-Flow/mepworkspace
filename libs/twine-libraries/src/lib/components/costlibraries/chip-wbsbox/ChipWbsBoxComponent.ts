@@ -93,11 +93,13 @@ export class ChipWbsBoxComponent {
             this.addChip(i, true);
 
             // Apply selection (esp. after coming back from step 2)
+            if (this.isReadOnly === true){
             if (this.selectedWbsIds.length > 0){
                 let id = this.selectedWbsIds.firstOrDefault(wid => wid == i.id);
                 if (id)
                     this.chipSelector.chipClicked(id, false, this.items);
             }
+          }
         });
     }
 
@@ -156,7 +158,7 @@ export class ChipWbsBoxComponent {
             elem.style.width = elem.value.length + 5 + "ch";
         }
         else {
-            elem.style.width = "40px";
+            elem.style.width = "auto";
         }
         if (this.items && this.items.length === 0 && elem.value.length === 0) {
             elem.style.width = "100%";
