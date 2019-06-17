@@ -12,7 +12,7 @@ import { browser } from "protractor";
 const Excel = require('exceljs');
 
 describe('Ungrouped Priced Items - Export Tests', () => {
-    const estimateName = generateUniqueName('PricedItemsExportTests');
+    const estimateName = generateUniqueName('UngroupedPricedItemsExportTests');
     let workbook = new Excel.Workbook();
     let worksheet = workbook.getWorksheet(1);
     const exportRows: number[] = [0, 1, 2];
@@ -100,9 +100,9 @@ describe('Ungrouped Priced Items - Export Tests', () => {
         },
     ]
 
-    beforeAll(async () => {
-        await seeder.login(process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
-        await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
+    beforeAll(async (done) => {
+        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
+        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
         await seeder.seedData(
             estimateName,
             '0000001',
@@ -119,7 +119,7 @@ describe('Ungrouped Priced Items - Export Tests', () => {
         const fileName = await exportSelectedRows(...exportRows);
         workbook = await workbook.xlsx.readFile(fileName);
         worksheet = await workbook.getWorksheet(1);
-        return worksheet;
+        done();
     })
 
     afterAll(() => {

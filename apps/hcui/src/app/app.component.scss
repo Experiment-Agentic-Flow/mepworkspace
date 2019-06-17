@@ -37,7 +37,7 @@
 }
 
 .vertical-menu-title{
-    padding: 12px 16px;
+    padding: 12px 16px 8px 16px;
     font-size: 10px;
     font-weight: bold;
 }
@@ -83,13 +83,39 @@
     border-top: 1px solid #F3F3F7;
     margin-top: 8px;
 
+    & a {
+        padding: 0px;
+        display: flex;
+        align-items: center;
+    }
+
     &:hover{
         cursor: pointer;
         background-color: #F3F3F7;
+    }
+
+    & a {
+        display: flex;
+        align-items: center;
+        padding: 0;
     }
 }
 
 .vertical-menu-estimates i.ticons-home{
     font-size: 24px;
     margin-right: 8px;
+}
+
+#estimate-name-header {
+    position: fixed;
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, 0);
+    height:48px;
+    line-height: 48px;
+    vertical-align: middle;
+    z-index: 1600;
+    color:white;
+    font-size: 14px;
+    font-weight: 600;
 }
