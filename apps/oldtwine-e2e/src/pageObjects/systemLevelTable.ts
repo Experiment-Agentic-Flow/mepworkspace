@@ -16,6 +16,7 @@ export class SystemLevelTables {
     systemTableColumn3 = element(by.id("last modified"));
     systemTableColumn4 = element(by.id("status"));
     systemLevelTableRows = element.all(by.css("div[class='align-items-center']"));
+    tableRow1 = element(by.id("Cost Types"));
     tableRow1Submenu = element.all(by.css("div[class='col-4']")).get(2);
     tableRow2 = element(by.id("Work Breakdown Structures (WBS)"));
     tableRow3 = element(by.id("Units"));
