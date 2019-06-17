@@ -116,45 +116,67 @@ describe('UploadComponent', () => {
 
     it('should emit an uploaded event with object containing response data', () => {
       const response = '{ "convertId" : "convert Id" }';
+      const subscribeCheck = [];
+
 
       subject.uploaded.pipe(take(1)).subscribe(
-        v => expect(v).toEqual(jasmine.objectContaining({ response: { convertId: 'convert Id' } })),
-        e => fail(e));
+        v => {
+          subscribeCheck.push('subscribe');
+          expect(v).toEqual(jasmine.objectContaining({ response: { convertId: 'convert Id' } }))
+        });
 
       dxUploadStub.onUploaded.emit(<any>{ request: { response } });
+      expect(subscribeCheck).toEqual(['subscribe']);
     });
 
     it('should emit an uploaded event with object containing file name', () => {
+
       const file = { name: 'filename.pdf' };
+      const subscribeCheck = [];
 
       subject.uploaded.pipe(take(1)).subscribe(
-        v => expect(v.file.name).toEqual('filename.pdf'),
-        e => fail(e));
+        v => {
+          subscribeCheck.push('subscribe');
+          expect(v.file.name).toEqual('filename.pdf')
+        });
 
       dxUploadStub.onUploaded.emit(<any>{ file, request: { response: '{}' } });
+
+      expect(subscribeCheck).toEqual(['subscribe']);
     });
 
     it('should emit an uploaded error event with object containing response and http status', () => {
-      const response = '{"error"}';
+      
+      const subscribeCheck = [];
 
       subject.uploadError.pipe(take(1)).subscribe(
-        v => expect(v).toEqual(jasmine.objectContaining({ response: "error", httpStatus: 500 })),
-        e => fail(e));
+        v => {
+          subscribeCheck.push('subscribe');
+          expect(v).toEqual(jasmine.objectContaining({ response: "error", httpStatus: 500 }))
+        });
 
       dxUploadStub.onUploadError.emit(<any>{ request: { response: "error", status: 500 } });
+      expect(subscribeCheck).toEqual(['subscribe']);
+
     });
 
     it('should emit an uploaded started event when upload is started', () => {
 
-      subject.uploadStarted.pipe(take(1)).subscribe(v => { console.log('started');expect(v).toBeTruthy() });
-      dxUploadStub.onUploadStarted.emit(<any>{ file: '' });
+      const subscribeCheck = [];
+
+      subject.uploadStarted.pipe(take(1)).subscribe(v => subscribeCheck.push('subscribe'));
+      dxUploadStub.onUploadStarted.emit(<any>{ file: {} });
+      expect(subscribeCheck).toEqual(['subscribe']);
 
     });
     
     it('should emit an uploaded aborted event when upload is aborted', () => {
 
-      subject.uploadAborted.pipe(take(1)).subscribe(v => expect(v).toBeTruthy());
-      dxUploadStub.onUploadAborted.emit(<any>true);
+      const subscribeCheck = [];
+
+      subject.uploadAborted.pipe(take(1)).subscribe(v => subscribeCheck.push('subscribe'));
+      dxUploadStub.onUploadAborted.emit();
+      expect(subscribeCheck).toEqual(['subscribe']);
 
     });
 
