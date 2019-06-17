@@ -1,6 +1,7 @@
 import { browser, by, element, $, $$ } from 'protractor/built'; 
 import { SystemsPicklistPage } from '../../../common_e2e_files/pages/picklists/systems-picklist.page';
 import { UploadDrawingsPage } from '../../../common_e2e_files/pages/drawings/upload-drawings.page';
+import { TakeoffSideMenuPage } from '../../../common_e2e_files/pages/takeoff/takeoff-side-menu.page';
 
 
 
@@ -103,7 +104,7 @@ export class SystemsHelper {
 
     };
 
-    public addSystemDeletePicklist(): any {
+    public addSystemDeletePicklist(saveOrCancel): any {
 
         let systemsPicklistPage = new SystemsPicklistPage();
 
@@ -126,7 +127,15 @@ export class SystemsHelper {
         // delete last non-PEX picklist
         systemsPicklistPage.clickTrashCanIcon(lastRowNumberToDelete);
 
-        systemsPicklistPage.clickSaveSystemButton();
+        if (saveOrCancel === 'save') {
+
+            systemsPicklistPage.clickSaveSystemButton();
+
+        } else if (saveOrCancel === 'cancel') {
+
+            systemsPicklistPage.clickCancelAddSystemButton();
+
+        };        
         
     };
 
@@ -318,6 +327,66 @@ export class SystemsHelper {
         arrayOfRequiredFields[1] = systemsPicklistPage.returnUnitsIsRequiredNewSystem();
 
         return arrayOfRequiredFields;
+
+    };
+
+    public addSystemNextBeginTakeoff(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+
+        this.addSystem();
+
+        systemsPicklistPage.clickNextBeginTakeoffButton();
+
+
+    };
+
+    public verifyAddSystemNextBeginTakeoff(): any {
+
+        let takeoffSideMenuPage = new TakeoffSideMenuPage();
+        
+
+        let result = takeoffSideMenuPage.getTextFromStartTakeoffButton();
+
+        return result;
+
+    };
+
+    public addSystemDeletePicklistCancel(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+
+        let cancelPicklist = 'cancel';
+        
+        this.addSystemDeletePicklist(cancelPicklist);
+
+        systemsPicklistPage.clickAddSystemsButton();
+
+        systemsPicklistPage.selectHeatingHotWaterReturnAddSystem();        
+
+    };
+
+    public verifyAddSystemDeletePicklistCancel(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+
+        let result = [];
+
+        let rowNumber = 1;
+        let numberOfPicklistItems = 7;
+
+        //browser.executeScript('window.scrollTo(0,10000)');
+
+
+        for (let i = 0; i < numberOfPicklistItems; i++) {        
+            
+            result[i] = systemsPicklistPage.returnSpecificPicklistItem(rowNumber);
+            
+            rowNumber++;
+
+        };
+
+        return result;
 
     };
  

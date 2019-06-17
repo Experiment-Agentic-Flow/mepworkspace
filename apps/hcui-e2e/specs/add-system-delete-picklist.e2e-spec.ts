@@ -13,8 +13,10 @@ describe('Add System Delete Picklist', () => {
         let systemsHelper = new SystemsHelper(); 
 
         hcui_navigationHelperUtil.navigateToUploadDrawing();
+
+        let savePicklist = 'save';
         
-        systemsHelper.addSystemDeletePicklist();
+        systemsHelper.addSystemDeletePicklist(savePicklist);
 
      });
      

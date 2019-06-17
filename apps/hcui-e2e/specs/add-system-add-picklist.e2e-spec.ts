@@ -51,7 +51,7 @@ describe('Add System Add Picklist', () => {
                 retryHelper.retryHelperAddFailedSpecFile(specName);
             };
         },
-        };
+    };
         
         jasmine.getEnv().addReporter(myReporter);
         
