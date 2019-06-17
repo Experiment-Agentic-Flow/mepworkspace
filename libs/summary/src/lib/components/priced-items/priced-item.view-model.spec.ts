@@ -102,16 +102,28 @@ describe('Priced Item View Model', () => {
 
   describe('sortableSize', () => {
     const testData = [
-      { value: '1', expected: 1 },
-      { value: '1/4', expected: 1/4 },
-      { value: '3/8', expected: 3/8 },
-      { value: '1-1/2', expected: 1 + 1/2 },
-      { value: '20x15x15', expected: 20 },
-      { value: '1/4x1/4x1/4', expected: 1/4 },
-      { value: '9/8', expected: 9/8 },
-      { value: '1.5', expected: 1.5 },
-      { value: '12junk', expected: 12 },
-      { value: 'junk', expected: NaN }
+    { value: '1/2', expected: 0.5 },
+    { value: '3/4', expected: 0.75 },
+    { value: '3/4 x 1/2', expected: 0.8 },
+    { value: '3/4 x 1/2 x 1/2', expected: 0.8051 },
+    { value: '3/4 x 1/2 x 4/6', expected: 0.8068 },
+    { value: '3/4 x 1/2 x 5/6', expected: 0.8084 },
+    { value: '1 x 1/4', expected: 1.025 },
+    { value: '1 x 1/4 x 1/4', expected: 1.0275 },
+    { value: '1 x 1/4 x 2/4', expected: 1.03 },
+    { value: '1 x 1/4 x 3/4', expected: 1.0325 },
+    { value: '1 x 1/3 x 1/2', expected: 1.0384 },
+    { value: '1 x 1/2', expected: 1.05 },
+    { value: '1 x 3/4', expected: 1.075 },
+    { value: '1 - 1/2', expected: 1.5 },
+    { value: '1 - 1/2 x 1', expected: 1.6 },
+    { value: '2 x 1- 1/4', expected: 2.125 },
+    { value: '2 x 1- 1/2', expected: 2.15 },
+    { value: '4', expected: 4 },
+    { value: '12junk', expected: 12 },
+    { value: '20 x 15 x 14', expected: 21.6401 },
+    { value: '20 x 15 x 15', expected: 21.65 },
+    { value: 'junk', expected: NaN }
     ];
 
     for(let i = 0; i < testData.length; i++) {
