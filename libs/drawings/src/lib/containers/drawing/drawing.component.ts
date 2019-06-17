@@ -47,7 +47,6 @@ export class DrawingComponent implements OnInit {
   }
 
   fileUploadError(event: FileUploadErrorEvent) {
-    console.log('file error');
     if (event.httpStatus === 401) {
       this.store.dispatch(new ClearToken());
     }
@@ -61,7 +60,6 @@ export class DrawingComponent implements OnInit {
   fileUploadStarted() {
     this.uploadingDrawings$.next(this.uploadingDrawings$.value +1);
   }
-  
   
   ngOnInit() {
     this.loadDrawingsBusy$ = this.drawingsFacade.loaded$.pipe(map(hasloaded => !hasloaded));
