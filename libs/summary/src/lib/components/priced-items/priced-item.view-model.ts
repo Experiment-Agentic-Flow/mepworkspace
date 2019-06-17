@@ -66,11 +66,11 @@ export class PricedItemViewModel {
     return this.pricedItems.reduce((a, b) => a + b.quantity, 0)
   }
 
-  get totalPrice() { 
+  get totalPrice() {
     return calculateTotalPrice(this.quantity, this.netPrice);
   }
 
-  get totalLabor() { 
+  get totalLabor() {
     return calculateTotalLaborHours(this.laborHours, this.laborFactor, this.quantity);
   }
 
@@ -79,25 +79,34 @@ export class PricedItemViewModel {
   }
 
   private parseSize(value: string): number {
-    const measurements = value.match(/[\d'"\/\-\.]+/);
-    if (!measurements || measurements.length === 0) { return NaN; }
+    let sizeValue = 0;
+    const stack = value.split(/[x]+/).map((x, index) => ({ textValue: x.trim(), position: index }));
+    while (stack.length > 0) {
+      const sizeSegment = stack.shift();
+      
+      const measurements = sizeSegment.textValue.trim().match(/[\d' "\/\-\/x' .]+/);
+      if (!measurements || measurements.length === 0) { return NaN; }
 
-    if (measurements[0].includes('-')) {
-      const parts = measurements[0].split('-');
-      return this.parseSize(parts[0]) + this.parseSize(parts[1]);
+      if (measurements[0].includes('-')) {
+        measurements[0].split('-').forEach(part => {
+          stack.push({ textValue: part.trim(), position: sizeSegment.position });
+        });
+      }
+      else if (measurements[0].includes('/')) {
+        const parts = measurements[0].split('/');
+        sizeValue += round(Number.parseFloat(parts[0]) / (Number.parseFloat(parts[1]) * Math.pow(10, sizeSegment.position)), 4);
+      }
+      else {
+        sizeValue += round(Number.parseFloat(measurements[0]) / Math.pow(10, sizeSegment.position), 4);
+      }
     }
 
-    if (measurements[0].includes('/')) {
-      const parts = measurements[0].split('/');
-      return Number.parseInt(parts[0]) / Number.parseInt(parts[1]);
-    }
-
-    return Number.parseFloat(measurements[0]);
+    return round(sizeValue, 4);
   }
 }
 
 export function calculateTotalPrice(quantity, netPrice) {
-  return quantity * round(netPrice , 2);
+  return quantity * round(netPrice, 2);
 }
 
 export function calculateTotalLaborHours(laborHours, laborFactor, quantity) {
