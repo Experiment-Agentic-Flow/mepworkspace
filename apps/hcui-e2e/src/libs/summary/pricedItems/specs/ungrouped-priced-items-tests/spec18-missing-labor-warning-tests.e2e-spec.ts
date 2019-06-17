@@ -18,11 +18,9 @@ describe('Ungrouped Priced Items - missing labor warning tests', () => {
     const fileName = 'E1.1 - Trimble WCO.pdf';
     const estimatesPage = new EstimatesPage();
 
-    beforeAll(async () => {
-        await seeder.login(
-            process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
-
-        await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
+    beforeAll(async (done) => {
+        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
+        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
 
         await seeder.seedData(
             estimateName,
@@ -35,6 +33,7 @@ describe('Ungrouped Priced Items - missing labor warning tests', () => {
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
+        done();
     })
 
     afterAll(() => {

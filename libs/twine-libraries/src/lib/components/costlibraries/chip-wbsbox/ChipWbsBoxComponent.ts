@@ -89,15 +89,17 @@ export class ChipWbsBoxComponent {
     }
 
     private addChips() {
-        this.itemsSource.sort((a, b) => Object.throwIfUndefined(a.name).localeCompare(Object.throwIfUndefined(b.name))).forEach(i => { 
+        this.itemsSource.sort((a, b) => Object.throwIfUndefined(a.name).localeCompare(Object.throwIfUndefined(b.name))).forEach(i => {
             this.addChip(i, true);
 
             // Apply selection (esp. after coming back from step 2)
+            if (this.isReadOnly === true){
             if (this.selectedWbsIds.length > 0){
                 let id = this.selectedWbsIds.firstOrDefault(wid => wid == i.id);
                 if (id)
                     this.chipSelector.chipClicked(id, false, this.items);
             }
+          }
         });
     }
 
@@ -156,7 +158,7 @@ export class ChipWbsBoxComponent {
             elem.style.width = elem.value.length + 5 + "ch";
         }
         else {
-            elem.style.width = "40px";
+            elem.style.width = "auto";
         }
         if (this.items && this.items.length === 0 && elem.value.length === 0) {
             elem.style.width = "100%";
@@ -184,9 +186,9 @@ export class ChipWbsBoxComponent {
 
     // event: KeyboardEvent;
     validateNameKey(): boolean {
-        if (this.textInput.value.length > this.consts.maxLengths.name) {
-            this.textInput.errorCode = "FieldDataError_FieldMustBe50Chars";
-            this.textInput.errorArgs = { maxLength: this.consts.maxLengths.name };
+        if (this.textInput.value.length > this.maxLength) {
+            this.textInput.errorCode = "FieldDataError_FieldMustBe30Chars";
+            this.textInput.errorArgs = { maxLength: this.maxLength };
             return false;
         }
         if (this.items.length < 1 && this.textInput.value && this.textInput.value.trim() == "") {

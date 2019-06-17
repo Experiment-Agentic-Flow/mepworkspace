@@ -29,7 +29,9 @@ import { ScrollDispatchModule } from "@angular/cdk/scrolling";
 import { SystemlevelTablesComponent } from './components/systemlevel-tables/systemlevel-tables.component';
 import { ViewCostLibrariesComponent } from './components/costlibraries/viewcostlibraries/viewcostlibraries.component';
 import { WbsRowComponent } from './components/costlibraries/wbs-row/wbs-row';
+import { CosttypesettingsComponent } from './components/costtypesettings/costtypesettings.component';
 import { WbsCreateComponent } from './components/costlibraries/wbs-create/wbs-create.component';
+
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
@@ -69,6 +71,8 @@ export const librariesRoutes: Route[] = [
     SystemlevelTablesComponent,
     ViewCostLibrariesComponent,
     WbsRowComponent,
+    CosttypesettingsComponent,
+  
     WbsCreateComponent
   ],
   providers: [
