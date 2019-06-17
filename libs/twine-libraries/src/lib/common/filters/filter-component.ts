@@ -1,19 +1,26 @@
-import { Component, Input, Output, EventEmitter } from "@angular/core";
+import { Component, Input, Output, EventEmitter, SimpleChanges } from "@angular/core";
 
 export class FilterItem {
     value: string;
     text: string;
     checked = false;
-    // Item matched input given in filter-combobox?
+    // Item matches input given in filter-combobox?
     found = true;
 }
 
 export type FilterFunc = (item: any, columnName: string, filterColumnValues: any[]) => boolean;
 
+export interface IFilterComponent {
+    originalRecordSrc: any[];
+}
+
 export class FilterSource {
+    filterComponent: IFilterComponent;
+
     // These two apply to FilterComponent.recordSrc
     columnName: string;
     displayName: string;
+
     // It may be different than recordSrc
     source: any[];
     // These two apply to source
@@ -21,6 +28,7 @@ export class FilterSource {
     valueName = "id";
     // Property name of text display, e.g. Role/Division/CostType's name; allows different prop like Item's code
     textName = "name";
+
     // Filter function provided by caller
     filterFunc: FilterFunc;
 
@@ -48,6 +56,7 @@ export class FilterSource {
         this.source.forEach(item => this.dispalySource.push(this.toFilterItem(item)));
     }
 
+    // Find filters that contain input in texts (not starting with as G Sheet does)
     findItems(inputLowerCase: string){
         this.dispalySource.forEach(i => {
             i.found = i.text.toLocaleLowerCase().indexOf(inputLowerCase) > -1;
@@ -67,19 +76,29 @@ export class FilterSource {
         "./filter-component.css"
     ]
 })
-export class FilterComponent {
+export class FilterComponent implements IFilterComponent {
 
-    // TODO: Items update
     @Input() recordSrc: any[];
     @Input() source: FilterSource[];
     @Input() selectedOptionsToFilter: any[];
     @Output() filterResult = new EventEmitter<any>();
 
-    // Can't remove it for now since UsersComponent has no view
+    // Can't remove it since UsersComponent uses activeUsers as filtered view
     originalRecordSrc: any[];
+
+    ngOnChanges(changes: SimpleChanges){
+        if (changes["source"] && changes["source"].currentValue){
+            changes["source"].currentValue.forEach((fs: FilterSource) => fs.filterComponent = this);
+        }
+    }
 
     ngOnInit() {
         this.originalRecordSrc = Object.assign([], this.recordSrc);
+    }
+
+    ngOnDestroy(){
+        // Clear result
+        this.filterResult.emit(this.originalRecordSrc);
     }
 
     clearFilters(filterColumnName: string) {
@@ -98,7 +117,6 @@ export class FilterComponent {
                 this.search();
             }
             else {
-                // TODO: Addde/deleted/updated item
                 this.filterResult.emit(this.originalRecordSrc);
             }
         }
@@ -127,6 +145,6 @@ export class FilterComponent {
             }
         });
         this.filterResult.emit(data);
-    }   
+    }
 }
 
