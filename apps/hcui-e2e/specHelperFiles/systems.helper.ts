@@ -169,8 +169,12 @@ export class SystemsHelper {
 
         let systemsPicklistPage = new SystemsPicklistPage();
 
-        //return systemsPicklistPage.potableWaterColdAddedSystem.isPresent();
-        let result = systemsPicklistPage.isPotableWaterColdSystemDisplayed();
+
+        let result = [];
+        
+        result[0] = systemsPicklistPage.countOfAllStaticEstimateNames();
+
+        result[1] = systemsPicklistPage.returnJobItemsSystemDisplayed();
 
         return result;
 
@@ -300,9 +304,13 @@ export class SystemsHelper {
 
         let systemsPicklistPage = new SystemsPicklistPage();
 
-        let result = systemsPicklistPage.countOfAllStaticEstimateNames();
+        let result = [];
+        
+        result[0] = systemsPicklistPage.countOfAllStaticEstimateNames();
+        result[1] = systemsPicklistPage.returnJobItemsSystemDisplayed();
 
         return result;
+        
     };
 
     public addSystemCreateSystemMissingInfo(): any {
@@ -375,9 +383,6 @@ export class SystemsHelper {
         let rowNumber = 1;
         let numberOfPicklistItems = 7;
 
-        //browser.executeScript('window.scrollTo(0,10000)');
-
-
         for (let i = 0; i < numberOfPicklistItems; i++) {        
             
             result[i] = systemsPicklistPage.returnSpecificPicklistItem(rowNumber);
@@ -388,6 +393,36 @@ export class SystemsHelper {
 
         return result;
 
+    };
+
+    public addSystemRemoveSystem(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+
+        this.commonStepsToAddSystem();
+
+        systemsPicklistPage.selectPotableWaterColdAddSystem();
+
+        // this causes the screen to scroll to the bottom of the page
+        browser.executeScript('window.scrollTo(0,10000)');
+
+        systemsPicklistPage.clickRemoveThisSystemButton();
+
+        systemsPicklistPage.clickRemoveSystemOnPopupButton()
+
+    };
+
+    public verifyAddSystemRemoveSystem(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+
+        let result = [];
+
+        result[0] = systemsPicklistPage.countOfAllStaticEstimateNames();
+
+        result[1] = systemsPicklistPage.returnJobItemsSystemDisplayed();
+
+        return result;
     };
  
 }; // end SystemsHelper

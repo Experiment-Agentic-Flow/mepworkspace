@@ -1,7 +1,8 @@
-import { browser, by, element, $, $$ } from 'protractor/built';
+import { browser } from 'protractor/built';
 import { HCUI_NavigationHelperUtil } from '../../../common_e2e_files/utils/HCUI_navigationHelper.util';
 import { EstimateHelper } from '../specHelperFiles/Estimate.helper';
 import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
+
 
 
 
@@ -13,7 +14,7 @@ describe('Verify Company Name', () => {
 
         hcui_navigationHelperUtil.navigateToAllEstimatesPage();
 
-     });
+    });
      
     afterEach(() => {
 
@@ -22,10 +23,17 @@ describe('Verify Company Name', () => {
             .get('browser')
             .then(function (browserLog) {
                 console.log('\n log: ' + require('util').inspect(browserLog));
-            });
+        });
             
     });
 
+    afterAll(() => {        
+
+        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+
+        hcui_navigationHelperUtil.navigateToLogout();
+
+    });
 
     it('Test01 should verify company name',
         () => {
@@ -36,11 +44,11 @@ describe('Verify Company Name', () => {
             
             expect(estimateHelper.verifyCompanyName()).toBe('Trimble QA');
              
-        });
+    });
 
-        let myReporter = {          
-          specDone: function(result) {
-      
+    let myReporter = {          
+        specDone: function(result) {
+    
             if (result.status === 'failed') {
 
                 let retryHelper = new RetryHelper();
@@ -48,9 +56,9 @@ describe('Verify Company Name', () => {
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);
             };
-          },
-        };
-        
-        jasmine.getEnv().addReporter(myReporter);
+        },
+    };
+    
+    jasmine.getEnv().addReporter(myReporter);
 
 });
