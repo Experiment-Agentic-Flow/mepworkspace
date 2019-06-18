@@ -6,7 +6,8 @@ import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { By } from '@angular/platform-browser';
 import { clickButton } from 'libs/test-helpers';
-import { StateService } from '../../application-services/state.service';
+import { NavigationService } from '../../application-services/navigation.service';
+
 @Component({ selector: 'mep-systemhost', template: '' })
 class MeppicklistDoubleComponent {
   @Input() beforeSavingSystem;
@@ -33,21 +34,27 @@ export class RouterLinkDirectiveStub {
   }
 }
 
+@Directive({ selector: '[mepBusy]' })
+class BusyStubDirective {
+  @Input() mepBusy;
+  @Input() mepBusySize;
+}
+
 describe('PicklistComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [
         DevextremeTestDoublesModule
       ],
-      declarations: [ PicklistComponent, MeppicklistDoubleComponent, MepSystemHostListDoubleComponent, RouterLinkDirectiveStub ],
+      declarations: [ PicklistComponent, MeppicklistDoubleComponent, MepSystemHostListDoubleComponent, BusyStubDirective, RouterLinkDirectiveStub],
       providers: [
         { provide: PicklistsFacade, useValue: {
           allPicklists$: of([]),
           allPicklistsForTenant$: of([]),
           createSystem() {}
         } },
-        { provide: StateService, useValue: {
-          areUploadedDrawings$: of()
+        { provide: NavigationService, useValue: {
+          menuItems$: of([])
         } }
       ]
     })
@@ -111,9 +118,9 @@ describe('PicklistComponent', () => {
   })
 
   describe('Next Button', () => {
-    it('should navigate to the tick sheet if there are no uploaded drawings.', () => {
-      const stateService: StateService = TestBed.get(StateService);
-      stateService.areUploadedDrawings$ = of(false);
+    it('should navigate to the location specifed by the navigation service for Takeoff menu item.', () => {
+      const navService: NavigationService = TestBed.get(NavigationService);
+      navService.menuItems$ = of([<any>{ text: 'Takeoff', link: '/takeoff-link' }]);
 
       const fixture = TestBed.createComponent(PicklistComponent);
       fixture.detectChanges();
@@ -123,22 +130,7 @@ describe('PicklistComponent', () => {
       const link = fixture.debugElement.query(By.css('#btnBeginTakeoff'));
       const stub = link.injector.get(RouterLinkDirectiveStub);
       
-      expect(stub.navigatedTo).toEqual(['ticksheet']);
-    });
-
-    it('should navigate to takeoff is there are uploaded drawings.', () => {
-      const stateService: StateService = TestBed.get(StateService);
-      stateService.areUploadedDrawings$ = of(true);
-
-      const fixture = TestBed.createComponent(PicklistComponent);
-      fixture.detectChanges();
-
-      clickButton(fixture, '#btnBeginTakeoff');
-
-      const link = fixture.debugElement.query(By.css('#btnBeginTakeoff'));
-      const stub = link.injector.get(RouterLinkDirectiveStub);
-      
-      expect(stub.navigatedTo).toEqual(['takeoff']);
+      expect(stub.navigatedTo).toEqual(['/takeoff-link']);
     });
   });
 });

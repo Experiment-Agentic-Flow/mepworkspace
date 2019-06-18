@@ -11,15 +11,15 @@
 
         <div class="vertical-menu-popover" *ngIf="showVerticalMenu">
           <div class="vertical-menu-title">
-            Drawing or Estimate Title
+              <router-outlet name="estimate-name"></router-outlet>
           </div>
-          <a routerLink="/{{item.link}}" *ngFor="let item of menuData" routerLinkActive="active" [attr.data-test]="item.dataTest">
+          <a routerLink="/{{item.link}}" *ngFor="let item of (menuItems$ | async)" routerLinkActive="active" [attr.data-test]="item.dataTest">
             <span [ngClass]="{ 'currently-selected' : (router.url == item.link || (router.url == '/ticksheet' && item.link == '/takeoff')) }">
               {{item.text}}
             </span>
           </a>
           <div class="vertical-menu-estimates">
-              <a routerLink="/" routerLinkActive="false">
+              <a routerLink="/">
                 <i  class="ticons ticons-home"></i>
                   Back to Estimates
               </a>
@@ -29,7 +29,7 @@
     </div>
 
     <div class="col-4">
-      <router-outlet name="nav-center"></router-outlet>
+      <!-- <router-outlet name="nav-center"></router-outlet> -->
     </div>
     <div class="col-2"></div>
     <!-- Leaving these commented in case logs/socket info would help development
@@ -45,12 +45,15 @@
     </div>
   </div>
 
-  <mep-parentnav [menuData]="menuData" [showTopNav]="showTopNav" (currentRouteChanged)="onCurrentRouteChanged($event)"></mep-parentnav>
+  <mep-parentnav [menuData]="menuItems$ | async" [showTopNav]="showTopNav" (currentRouteChanged)="onCurrentRouteChanged($event)"></mep-parentnav>
+
+  <div id="estimate-name-header" class="primary-font">
+    <router-outlet name="nav-center"></router-outlet>
+  </div>
 
   <div id="main-content" class="h-100" [ngStyle]="{ 'margin-top': showTopNav ? '128px' : '50px' }" >
     <router-outlet ></router-outlet>
   </div>
-
 
   <!-- <mep-version></mep-version> -->
 </div>

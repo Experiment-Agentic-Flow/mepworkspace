@@ -37,7 +37,8 @@ import { HotkeyModule } from 'angular2-hotkeys';
 import { utilsConfig } from './module-configs/utilsConfig';
 import { StateService as SummaryStateService } from 'libs/summary/src/lib/application-services/state.service';
 import { map } from 'rxjs/operators';
-import { StateService as PickListStateService } from 'libs/picklist/src/lib/application-services/state.service';
+import { NavigationService as PicklistNavigationService } from 'libs/picklist/src/lib/application-services/navigation.service';
+import { NavigationService } from './services/navigation.service';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -55,11 +56,8 @@ const env = browserWindow['__environment'] || {}
       deps: [EstimatesFacade, AuthFacade]
     },
     {
-      provide: PickListStateService,
-      useFactory: (drawingsFacade: DrawingsFacade) => ({
-        areUploadedDrawings$: drawingsFacade.allDrawings$.pipe(map(drawings => drawings.length > 0))
-      }),
-      deps: [DrawingsFacade]
+      provide: PicklistNavigationService,
+      useExisting: NavigationService
     }
   ],
   imports: [
