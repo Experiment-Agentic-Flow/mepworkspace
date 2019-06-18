@@ -72,7 +72,7 @@ describe('Verify left navigation panel', () => {
     it('Verify whether the user can navigate to a respective project inventory page by clicking on the respective project from second level navigation panel', () => {
         leftNavigationPanel.secondLevelNavigationExistingProject.getText().then((selectedProjectName) => {
             leftNavigationPanel.secondLevelNavigationExistingProject.click();
-            browserWaitHelper.waitForTextToBePresentInElement(projectInventory.headerProjectName, selectedProjectName);
+            browserWaitHelper.waitForTextToBePresentInElement(projectInventory.projectTitle, selectedProjectName);
         })
     });
 
