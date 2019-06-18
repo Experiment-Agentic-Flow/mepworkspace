@@ -30,7 +30,8 @@ exports.config = {
   //  './src/**/spec22-adding-priced-items-from-takeoff-tests.e2e-spec.ts',
   //   './src/**/spec23-updating-priced-items-from-takeoff-tests.e2e-spec.ts',
   //   './src/**/spec24-updating-items-with-changed-netPrice-DM-from-takeoff-tests.e2e-spec.ts'
-  './src/**/spec19-no-drawing-full-page-takeoff-sheet-tests.e2e-spec.ts'
+  './src/**/spec19-no-drawing-full-page-takeoff-sheet-tests.e2e-spec.ts',
+  './src/**/spec18-continue-without-drawing-tests.e2e-spec.ts'
   ],
   suites: {
     //Drawings: './src/**/drawings/specs/*.e2e-spec.ts',

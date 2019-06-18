@@ -66,11 +66,11 @@ export class PricedItemViewModel {
     return this.pricedItems.reduce((a, b) => a + b.quantity, 0)
   }
 
-  get totalPrice() { 
+  get totalPrice() {
     return calculateTotalPrice(this.quantity, this.netPrice);
   }
 
-  get totalLabor() { 
+  get totalLabor() {
     return calculateTotalLaborHours(this.laborHours, this.laborFactor, this.quantity);
   }
 
@@ -79,25 +79,45 @@ export class PricedItemViewModel {
   }
 
   private parseSize(value: string): number {
-    const measurements = value.match(/[\d'"\/\-\.]+/);
-    if (!measurements || measurements.length === 0) { return NaN; }
 
-    if (measurements[0].includes('-')) {
-      const parts = measurements[0].split('-');
-      return this.parseSize(parts[0]) + this.parseSize(parts[1]);
+    // calculate a single value to allow ordering of size across all dimensions
+    let sizeValue = 0;
+    
+    // split size by dimension (x) - contribution from first dimension is increased by 10^4 to ensure range is adequate 
+    const stack = value.split('x').map((x, index) => ({ textValue: x.trim(), position: index, multiplier: index === 0 ? 10000 : 1 })); // position == dimension
+    while (stack.length > 0) {
+
+      const sizeSegment = stack.shift(); // gets next item to be evaluated
+    
+      // makes sure size is valid format i.e. digits then optional hyphen then optional fraction
+      const measurements = sizeSegment.textValue.trim().match(/[\d' "\/\-\.]+/);
+      if (!measurements || measurements.length !== 1) { return NaN; } // should only have 1 part for a valid number
+
+      if (measurements[0].includes('-')) { // number larger than 1 with a fractional component - add both parts to the stack because we need to evaluate each contribution separately
+
+        // separate the whole number from fractional part
+        measurements[0].split('-').forEach(part => {
+          // push the whole number and fractional part onto the stack with the same position == dimension for range purposes, also sets the multiplier based on the dimension
+          stack.push({ textValue: part.trim(), position: sizeSegment.position, multiplier: sizeSegment.multiplier }); 
+        });
+        continue;
+      }
+      
+      if (measurements[0].includes('/')) { // fractional less than 1 - can evaluate contribution directly
+        const parts = measurements[0].split('/');
+        sizeValue += round(Number.parseFloat(parts[0]) / (Number.parseFloat(parts[1]) * Math.pow(10, sizeSegment.position)), 4) * sizeSegment.multiplier;
+      }
+      else { // whole numbers - can evaluate contribution directly
+        sizeValue += round(Number.parseFloat(measurements[0]) / Math.pow(10, sizeSegment.position), 4) * sizeSegment.multiplier;      
+      }
     }
-
-    if (measurements[0].includes('/')) {
-      const parts = measurements[0].split('/');
-      return Number.parseInt(parts[0]) / Number.parseInt(parts[1]);
-    }
-
-    return Number.parseFloat(measurements[0]);
+    
+    return round(sizeValue, 4);
   }
 }
 
 export function calculateTotalPrice(quantity, netPrice) {
-  return quantity * round(netPrice , 2);
+  return quantity * round(netPrice, 2);
 }
 
 export function calculateTotalLaborHours(laborHours, laborFactor, quantity) {
