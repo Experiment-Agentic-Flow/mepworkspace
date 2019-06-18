@@ -4,7 +4,13 @@ import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { Key } from 'wijmo/wijmo';
 import { Type2ChipConfig, Type1ChipConfig, ChipItem } from '../chip/ChipComponent';
 import { ChipWbsBoxComponent } from '../chip-wbsbox/ChipWbsBoxComponent';
-import { SystemwbsesFacade, CostCenter, CostLibraryDto, CostLibrariesFacade, CostLibraryCreateDto } from '@hcworkspace/twine-persist';
+import {
+  SystemwbsesFacade,
+  CostCenter,
+  CostLibraryDto,
+  CostLibrariesFacade,
+  CostLibraryCreateDto
+} from '@hcworkspace/twine-persist';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 
@@ -41,6 +47,8 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   public key = CostLibraryCreationComponentConsts.key;
   public selectedWbsIds: string[] = [];
   public focusHelper = new FocusHelper();
+  hasCostCenterError: boolean;
+  hasFieldError: boolean;
 
   nomenclature = {
     wizard1Title: 'CREATE NEW COST LIBRARY',
@@ -62,7 +70,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     private costLibraryFacade: CostLibrariesFacade
   ) {
     this.createCostLibraryURL = '/libraries/costs/create';
-      this.name = new TextInputLogic();
+    this.name = new TextInputLogic();
     this.name.setInitialValue('Cost Library [1]');
     this.name.validateKey = () => this.validateNameKey();
     this.name.validateBlur = () => this.validateNameBlur();
@@ -109,7 +117,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
 
   setSwitchOnOrOff() {
     this.enableOrDisableButtons = !this.enableOrDisableButtons;
-    this.focusHelper.requestFocusOnId("textInput");
+    this.focusHelper.requestFocusOnId('textInput');
   }
 
   onTabKeySwitchGroup(event: KeyboardEvent) {
@@ -201,13 +209,28 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     return true;
   }
 
-  get nextDisabled() {
-    switch (this.step) {
-      case 1:
-        return this.enableOrDisableButtons === true && this.costCenters.length < 1;
-      default:
-        return this.step2Disabled;
+  errorCostCenter(raise: boolean) {
+    if (raise) {
+      this.hasCostCenterError = true;
+      this.hasFieldError = true;
+    } else {
+      this.hasCostCenterError = false;
+      this.hasFieldError = false;
     }
+  }
+
+  get nextDisabled() {
+    if (this.step === 1 && this.enableOrDisableButtons === true) {
+      if (this.costCenters.length < 1) {
+        this.hasFieldError = true;
+        return this.hasFieldError;
+      } else if (this.hasCostCenterError === true) {
+        this.hasFieldError = true;
+        return this.hasFieldError;
+      }
+    }
+    this.hasFieldError = this.step2Disabled;
+    return this.hasFieldError;
   }
 
   get createButtonDisabled() {
@@ -220,19 +243,24 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   }
 
   createCostLibrary() {
-    let cl: CostLibraryCreateDto = { id: '1', name: this.name.value, enablePricing: this.enableOrDisableButtons, isOnline: false};
+    let cl: CostLibraryCreateDto = {
+      id: '1',
+      name: this.name.value,
+      enablePricing: this.enableOrDisableButtons,
+      isOnline: false
+    };
     cl.id = null;
 
     // Gee, it's an Observable
     // TODO: Get it right
     //cl.systemWbsIds = this.systemWbses;
 
-      cl.WorkBreakDownTypeIds = this.selectedWbsIds;
+    cl.WorkBreakDownTypeIds = this.selectedWbsIds;
 
-      if (this.costCenters.length > 0) {
-        cl.costCenterNames = new Array<string>();
-        this.costCenters.forEach(cc => cl.costCenterNames.push(cc.name));
-      }
+    if (this.costCenters.length > 0) {
+      cl.costCenterNames = new Array<string>();
+      this.costCenters.forEach(cc => cl.costCenterNames.push(cc.name));
+    }
     if (this.enableOrDisableButtons && this.costCenters.length > 0) {
       cl.costCenterNames = new Array<string>();
       this.costCenters.forEach(cc => cl.costCenterNames.push(cc.name));
@@ -249,7 +277,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   }
 
   selectedSystemWbses(chipItem: ChipItem) {
-    if (chipItem.isSelected) this.selectedWbsIds.push(chipItem.id)
+    if (chipItem.isSelected) this.selectedWbsIds.push(chipItem.id);
     else this.selectedWbsIds.remove(chipItem.id);
   }
 }
