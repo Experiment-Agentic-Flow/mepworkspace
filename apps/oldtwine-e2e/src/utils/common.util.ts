@@ -7,7 +7,6 @@ let myGlobals = new MyGlobals();
 const browserWaitHelper = new BrowserWaitHelper();
 
 const jsonCommonData = require('../testData/commonData.json')
-const jsonBorderBottom = jsonCommonData.borderBottom;
 const firefoxSupport = require('../../../../node_modules/protractor-firefox-support/support.js')
 
 export class Common {
@@ -146,6 +145,7 @@ export class Common {
     validateAccessibilityOfDropDownListItems(comboBox, dropDownListItems): void {
         this.clickOnElement(comboBox);
         dropDownListItems.each((item) => {
+            this.mouseMove(item);
             item.getText().then((itemToBeSelected) => {
                 item.click().then(() => {
                     browser.sleep(2000)
@@ -246,12 +246,12 @@ export class Common {
 
     //Method to verify the text field's border bottom colour in default state
     borderbottomblue(ele): any {
-        expect(ele.getCssValue("border-bottom")).toContain(jsonBorderBottom.blueBorderBottom);
+        this.retrieveColor(ele, "border-bottom-color", jsonCommonData.borderBottomRgb.blueBorderBottom, jsonCommonData.borderBottomRgba.blueBorderBottom);
     }
 
     //Method to verify the text field's border bottom colour in error state
     borderbottomred(ele): any {
-        expect(ele.getCssValue("border-bottom")).toContain(jsonBorderBottom.redBorderBottom);
+        this.retrieveColor(ele, "border-bottom-color", jsonCommonData.borderBottomRgb.redBorderBottom, jsonCommonData.borderBottomRgba.redBorderBottom);
     }
 
     //Method to make sure that the text field allows supported special characters     //textFieldShouldAcceptSupportedCharacters
@@ -294,6 +294,7 @@ export class Common {
         dropDownButton.click();
         dropDownMenu.isPresent();
         listItems.each((item) => {
+            this.mouseMove(item);
             item.getText().then((text) => {
                 ddItems.push(text)
             })
@@ -329,8 +330,6 @@ export class Common {
         const today = new Date(),
             currentSystemTime = today.getMonth() + 1 + ' ' + today.getDate() + ' ' + today.getFullYear() + ' ' + today.getHours() + ':' + today.getMinutes();
         MyGlobals.retrievedSystemTime = moment(currentSystemTime, "M D YYYY hh:mm").format("MMM DD YYYY hh:mm A");
-        this.retrieveCurrentSysDateAndSubtractOneMinuteFromIt();
-        this.retrieveCurrentSysDateAndAddAMinuteToIt();
         return MyGlobals.retrievedSystemTime;
     }
 
@@ -361,7 +360,6 @@ export class Common {
     //Method to verify the modified date recorded in the layout
     verifyRecordedModifiedDate(modifiedDateList): any {
         modifiedDateList.getText().then((recordedDate) => {
-            console.log(recordedDate);
             const result = moment(recordedDate, "MMM DD YYYY hh:mm A").isBetween(moment(MyGlobals.subtractedSysTime, "MMM DD YYYY hh:mm A"), moment(MyGlobals.addedSysTime, "MMM DD YYYY hh:mm A"))
             expect(result).toBeTruthy();
         })

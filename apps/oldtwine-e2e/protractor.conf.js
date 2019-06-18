@@ -22,7 +22,7 @@ exports.config = {
     framework: 'jasmine',
     specs: [
         // './src/**/DashboardSpec.ts',
-        //'./src/**/CostTypesTableSpec.ts',
+        // './src/**/CostTypesTableSpec.ts',
         // './src/**/SystemLevelTableSpec.ts'
         //  './src/**/ProjectInventorySpec.ts'
         //'./src/**/EstimateLayoutSpec.ts'

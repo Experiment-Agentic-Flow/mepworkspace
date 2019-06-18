@@ -104,17 +104,19 @@ describe('DrawingListItemComponent', () => {
   describe("template: edit functionality", () => {
     describe('when NOT in edit mode', () => {
       it('the begin edit button should be displayed', () => {
-        const drawingModel: DrawingListModel = <any>{};
+        const drawingModel: DrawingListModel = <any>{createdDate:'01/01/2019'};
         component.drawing = drawingModel;
-  
+        
+        fixture.detectChanges();
         const input = fixture.nativeElement.querySelector("[data-test='drawing-begin-edit-button']");
         expect(input).not.toBeNull();
       });
 
       it('clicking the begin edit button should emit a beginEdit event', (done) => {
-        const drawingModel: DrawingListModel = <any>{};
+        const drawingModel: DrawingListModel = <any>{createdDate:'01/01/2019'};
         component.drawing = drawingModel;
   
+        fixture.detectChanges();
         component.beginEdit.subscribe(event => {
           expect(event).toBe(drawingModel);
           done();
