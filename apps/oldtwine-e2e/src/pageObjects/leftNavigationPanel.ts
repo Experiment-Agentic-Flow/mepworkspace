@@ -1,11 +1,9 @@
 import { browser, by, element } from 'protractor';
-import { DashboardPage } from './dashboardPage';
 import { PrimaryProjectPage } from '../pageObjects/primaryProjectPage';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.util';
 import { MyGlobals } from "../../../../apps/oldtwine-e2e/globals";
 import { Common } from '../utils/common.util';
 
-const dashboardPage = new DashboardPage();
 const jsonLeftNav = require('../testData/leftNavigationPanelData.json');
 const primaryProjectPage = new PrimaryProjectPage();
 const browserWaitHelper = new BrowserWaitHelper();

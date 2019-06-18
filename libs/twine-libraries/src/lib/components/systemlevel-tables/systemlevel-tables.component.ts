@@ -48,16 +48,28 @@ export class SystemlevelTablesComponent implements OnInit {
   constructor(private readonly route: ActivatedRoute, private readonly router: Router) {}
 
   ngOnInit() {
-    let item = new DropdownItem(this.getElementText('SystemLevelTableComponent_Import'));
-    item.action = () => this.router.navigate([`/libraries`]);
+    let item = new DropdownItem(this.getElementText('SystemLevelTableComponent_WorkBreakdownStructure(WBS)'));
+    item.action = () => this.router.navigate([`/libraries/cost/wbsCreate`]);
     this.menuItems.push(item);
 
-    item = new DropdownItem(this.getElementText('SystemLevelTableComponent_StartFromSampleHierarchy'));
+    item = new DropdownItem(this.getElementText('SystemLevelTableComponent_Formulas'));
     item.action = () => this.router.navigate([`/libraries`]);
+    item.disabled = true;
     this.menuItems.push(item);
 
-    item = new DropdownItem(this.getElementText('SystemLevelTableComponent_StartFromScratch'));
+    item = new DropdownItem(this.getElementText('SystemLevelTableComponent_LaborDefinitionAndRates'));
     item.action = () => this.router.navigate([`/libraries`]);
+    item.disabled = true;
+    this.menuItems.push(item);
+  
+    item = new DropdownItem(this.getElementText('SystemLevelTableComponent_EquipmentDefinitionAndRates'));
+    item.action = () => this.router.navigate([`/libraries`]);
+    item.disabled = true;
+    this.menuItems.push(item);
+    
+    item = new DropdownItem(this.getElementText('SystemLevelTableComponent_MarkupsTaxesAndBonds'));
+    item.action = () => this.router.navigate([`/libraries`]);
+    item.disabled = true;
     this.menuItems.push(item);
   }
   

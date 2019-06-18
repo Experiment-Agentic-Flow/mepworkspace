@@ -774,8 +774,15 @@ dx-list.full-row-reorder .dx-list-item.dx-item .dx-template-wrapper.dx-list-item
 
 
 // Application wide styles for overlays
-.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper{
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper,
+.dx-overlay-wrapper.dx-popup-wrapper.dx-overlay-modal.dx-overlay-shader{
   background-color: rgba(0,0,0, .33);
+
+  & .dx-overlay-content {
+    border-radius: 0px;
+    border: none;
+    box-shadow: 0 0 4px 0 rgba(0,0,0,0.2);
+  }
 }
 
 .dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-overlay-content{
