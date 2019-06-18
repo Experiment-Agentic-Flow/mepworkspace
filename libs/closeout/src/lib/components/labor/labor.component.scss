@@ -1,0 +1,46 @@
+button.t-button.secondary-color.--small {
+    width: 100%;
+}
+
+.center-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.closeout-footer {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 24px;
+    border: 1px solid #DADADC;
+    box-shadow: 0 1px 0 0 #E2E2E7;
+    height: 72px;
+    margin: 0 -15px;
+    position: absolute;
+    bottom: 0;
+}
+
+.closeout-footer > div {
+    text-align: right;
+}
+
+.closeout-footer-hours,
+.closeout-footer-labor {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.closeout-footer-title {
+    font-size: 10px;
+}
+
+.closeout-footer-value {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.closeout-footer-labor {
+    margin-left: 24px;
+}
