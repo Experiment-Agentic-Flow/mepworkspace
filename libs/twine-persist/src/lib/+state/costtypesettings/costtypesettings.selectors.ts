@@ -20,9 +20,16 @@ const getSelectedCosttypesettings = createSelector(getAllCosttypesettings, getSe
   return result ? Object.assign({}, result) : undefined;
 });
 
+const getCosttypesettings = createSelector(getCosttypesettingsState, getLoaded, (state: CosttypesettingsState, isLoaded) => {
+  return isLoaded ? state.content: state.defaultContent;
+});
+
+
+
 export const costtypesettingsQuery = {
   getLoaded,
   getError,
   getAllCosttypesettings,
-  getSelectedCosttypesettings
+  getSelectedCosttypesettings,
+  getCosttypesettings
 };

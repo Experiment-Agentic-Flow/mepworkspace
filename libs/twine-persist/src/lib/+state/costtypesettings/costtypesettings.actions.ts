@@ -21,7 +21,7 @@ export class CosttypesettingsLoadError implements Action {
 
 export class CosttypesettingsLoaded implements Action {
   readonly type = CosttypesettingsActionTypes.CosttypesettingsLoaded;
-  constructor(public payload: CosttypeSettings[]) {}
+  constructor(public payload: CosttypeSettingsDto) {}
 }
 
 export class CosttypeSettingsEdit implements Action {
@@ -31,7 +31,7 @@ export class CosttypeSettingsEdit implements Action {
 
 export class CosttypeSettingsEdited implements Action {
   readonly type = CosttypesettingsActionTypes.CosttypeSettingsEdited;
-  constructor(public payload: CosttypeSettingsDto) {}
+  constructor(public payload: any) {}
 }
 
 export type CosttypesettingsAction = LoadCosttypesettings | CosttypesettingsLoaded | CosttypesettingsLoadError | CosttypeSettingsEdit | CosttypeSettingsEdited;

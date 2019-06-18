@@ -10,22 +10,27 @@ export class CosttypeSettingsService {
 
   constructor() {}
 
-  getAllCosttypeSettings() {
+  public getCosttypeSettings() {
     return of(this.getMockCosttypeSettings());
   }
 
   private getMockCosttypeSettings() {
-    const costtypesettings = {
-      id: '0',
-      name: 'Labor',
-      createdon: new Date(),
-      datemodified: new Date(),
-      lastmodifiedby: 'Labor'
-    };
-    return costtypesettings;
+    if(!this.costtypesettings)
+    {
+      this.costtypesettings = {
+        id: '0',
+        name: 'Cost Type Table',
+        createdon: new Date(),
+        datemodified: new Date(),
+        lastmodifiedby: 'Labor'
+      };
+    }
+    return this.costtypesettings;
   }
 
-  public editCosttypeSettings() {
-    
-  }
+  public editCosttypeSettings(settings:CosttypeSettingsDto) {
+     this.costtypesettings = settings;
+     console.log(settings)
+     return of(settings)
+      }
 }
