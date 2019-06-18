@@ -6,7 +6,6 @@ import { BrowserWaitHelper } from "../utils/browserWaitHelper.util";
 import { browser } from "protractor";
 import { LoginPage } from "../pageObjects/loginPage";
 import { protractor } from "protractor/built/ptor";
-import { DashboardPage } from "../pageObjects/dashboardPage";
 import { MyGlobals } from "../../../../apps/oldtwine-e2e/globals";
 import { ItemsAssemblies } from "../pageObjects/itemsAssembliesPage";
 
@@ -16,14 +15,12 @@ const common = new Common();
 const params = browser.params;
 const loginPage = new LoginPage();
 const libraries = new Libraries();
-const costLibraryCreationWizard = new CostLibraryCreationWizard();
-const dashboardPage = new DashboardPage();
 const itemsAssemblies = new ItemsAssemblies();
+const costLibraryCreationWizard = new CostLibraryCreationWizard();
 
-const jsonLogin = require('../testData/loginData.json')
 const jsonCostLibraryCreationWizard = require('../testData/costLibraryCreationWizardData.json')
 const jsonCommon = require('../testData/commonData.json')
-const jsonSystemLevelTable = require('../testData/systemLevelTableData.json');
+const jsonCostLibrarySectionData = require('../testData/costLibrarySectionData.json');
 
 const newCLName = common.fnRandomChar();
 
@@ -31,17 +28,19 @@ describe("Verify Dashboard Page", () => {
 
     const wbsChip1 = costLibraryCreationWizard.wbschips.get(0);
     const wbsChipText1 = costLibraryCreationWizard.wbsChipText.get(0);
-    const selectedChipBgColour = jsonCostLibraryCreationWizard.colourCode.selectedChipBgColour;
-    const deselectedChipBgColour = jsonCostLibraryCreationWizard.colourCode.deselectedChipBgColour;
-    const selectedChipTextColour = jsonCostLibraryCreationWizard.colourCode.chipTextSelectedState;
-    const deselectedChipTextColour = jsonCostLibraryCreationWizard.colourCode.chipTextDeselectedState;
-
+    const selectedChipBgColorRgb = jsonCostLibraryCreationWizard.colorCodeRgb.selectedChipBgColor;
+    const selectedChipBgColorRgba = jsonCostLibraryCreationWizard.colorCodeRgba.selectedChipBgColor
+    const deselectedChipBgColorRgb = jsonCostLibraryCreationWizard.colorCodeRgb.deselectedChipBgColor;
+    const deselectedChipBgColorRgba = jsonCostLibraryCreationWizard.colorCodeRgba.deselectedChipBgColor;
+    const selectedChipTextColorRgb = jsonCostLibraryCreationWizard.colorCodeRgb.chipTextSelectedState;
+    const selectedChipTextColorRgba = jsonCostLibraryCreationWizard.colorCodeRgba.chipTextSelectedState;
+    const deselectedChipTextColorRgb = jsonCostLibraryCreationWizard.colorCodeRgb.chipTextDeselectedState;
+    const deselectedChipTextColorRgba = jsonCostLibraryCreationWizard.colorCodeRgba.chipTextDeselectedState;
 
     it('User should be able to sign in to twine with valid credentials', () => {
-        browserWaitHelper.waitForTextToBePresentInElement(loginPage.headerSignin, jsonLogin.title.signIn);
         loginPage.login(params.username, params.password);
-        browserWaitHelper.waitForElement(dashboardPage.dashboardHeader);
-        expect(dashboardPage.dashboardHeader.isDisplayed()).toBeTruthy();
+        // browserWaitHelper.waitForElement(dashboardPage.dashboardHeader);
+        // expect(dashboardPage.dashboardHeader.isDisplayed()).toBeTruthy();
     });
 
     it("User should be able to navigate to cost libraries landing page from dashboard page", () => {
@@ -65,7 +64,7 @@ describe("Verify Dashboard Page", () => {
     it("User should be able to close the cost library creation wizard by clicking on Esc button and libraries landing page should be displayed", () => {
         browserWaitHelper.waitForTextToBePresentInElement(costLibraryCreationWizard.escText, jsonCommon.buttonText.esc);
         common.clickOnElement(costLibraryCreationWizard.escIcon);
-        browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonSystemLevelTable.systemLevelTableComponents.sectionheader1);
+        browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonCostLibrarySectionData.headers.pageHeader);
     })
 
     it("Verify that clicking on new library button displays the drop down options", () => {
@@ -80,7 +79,7 @@ describe("Verify Dashboard Page", () => {
 
     it("User should be able to close the cost library creation wizard by shifting focus to Esc button and hitting ENTER on it", () => {
         costLibraryCreationWizard.escText.sendKeys(protractor.Key.ENTER);
-        browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonSystemLevelTable.systemLevelTableComponents.sectionheader1);
+        browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonCostLibrarySectionData.headers.pageHeader);
     })
 
     it("Verify that clicking on new library button displays the drop down options", () => {
@@ -95,7 +94,7 @@ describe("Verify Dashboard Page", () => {
 
     it("User should be able to close the cost library creation wizard by shifting focus to Esc button and hitting SPACE on it", () => {
         costLibraryCreationWizard.escText.sendKeys(protractor.Key.SPACE);
-        browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonSystemLevelTable.systemLevelTableComponents.sectionheader1);
+        browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonCostLibrarySectionData.headers.pageHeader);
     })
 
     it("Verify that clicking on new library button displays the drop down options", () => {
@@ -117,61 +116,61 @@ describe("Verify Dashboard Page", () => {
     })
 
     it("By default, all the WBS chips should be in de-selected state", () => {
-        costLibraryCreationWizard.verifyTheStateOfChips(costLibraryCreationWizard.wbschips, deselectedChipBgColour, costLibraryCreationWizard.wbsChipText, deselectedChipTextColour);
+        costLibraryCreationWizard.verifyTheStateOfChips(costLibraryCreationWizard.wbschips, deselectedChipBgColorRgb, deselectedChipBgColorRgba, costLibraryCreationWizard.wbsChipText, deselectedChipTextColorRgb, deselectedChipTextColorRgba);
     })
 
     it("Verify that the user should be able to select a chip by clicking on a chip and the respective chip should change to display its selected state", () => {
         common.clickOnElement(wbsChip1);
-        costLibraryCreationWizard.verifyUXOfAChipInSelectedDeselectedState(wbsChip1, selectedChipBgColour, wbsChipText1, selectedChipTextColour)
+        costLibraryCreationWizard.verifyUXOfAChipInSelectedDeselectedState(wbsChip1, selectedChipBgColorRgb, selectedChipBgColorRgba, wbsChipText1, selectedChipTextColorRgb, selectedChipTextColorRgba);
     })
 
     it("Verify that the user should be able to de-select a chip by clicking on a chip and the respective chip should change to display its default state", () => {
         common.clickOnElement(wbsChip1);
-        costLibraryCreationWizard.verifyUXOfAChipInSelectedDeselectedState(wbsChip1, deselectedChipBgColour, wbsChipText1, deselectedChipTextColour)
+        costLibraryCreationWizard.verifyUXOfAChipInSelectedDeselectedState(wbsChip1, deselectedChipBgColorRgb, deselectedChipBgColorRgba, wbsChipText1, deselectedChipTextColorRgb, deselectedChipTextColorRgba);
     })
 
     it("Verify that the user should be able to select a chip by pressing enter key when a chip has focus and the respective chip should change to display its selected state", () => {
         wbsChip1.sendKeys(protractor.Key.ENTER);
-        costLibraryCreationWizard.verifyUXOfAChipInSelectedDeselectedState(wbsChip1, selectedChipBgColour, wbsChipText1, selectedChipTextColour)
+        costLibraryCreationWizard.verifyUXOfAChipInSelectedDeselectedState(wbsChip1, selectedChipBgColorRgb, selectedChipBgColorRgba, wbsChipText1, selectedChipTextColorRgb, selectedChipTextColorRgba);
     })
 
     it("Verify that the user should be able to de-select a chip by pressing enter key when a chip has focus and the respective chip should change to display its default state", () => {
         wbsChip1.sendKeys(protractor.Key.ENTER);
-        costLibraryCreationWizard.verifyUXOfAChipInSelectedDeselectedState(wbsChip1, deselectedChipBgColour, wbsChipText1, deselectedChipTextColour)
+        costLibraryCreationWizard.verifyUXOfAChipInSelectedDeselectedState(wbsChip1, deselectedChipBgColorRgb, deselectedChipBgColorRgba, wbsChipText1, deselectedChipTextColorRgb, deselectedChipTextColorRgba);
     })
 
     it("Verify that the user should be able to select a chip by pressing space-bar key when a chip has focus and the respective chip should change to display its selected state", () => {
         wbsChip1.sendKeys(protractor.Key.SPACE);
-        costLibraryCreationWizard.verifyUXOfAChipInSelectedDeselectedState(wbsChip1, selectedChipBgColour, wbsChipText1, selectedChipTextColour)
+        costLibraryCreationWizard.verifyUXOfAChipInSelectedDeselectedState(wbsChip1, selectedChipBgColorRgb, selectedChipBgColorRgba, wbsChipText1, selectedChipTextColorRgb, selectedChipTextColorRgba);
     })
 
     it("Verify that the user should be able to de-select a chip by pressing space-bar key when a chip has focus and the respective chip should change to display its default state", () => {
         wbsChip1.sendKeys(protractor.Key.SPACE);
-        costLibraryCreationWizard.verifyUXOfAChipInSelectedDeselectedState(wbsChip1, deselectedChipBgColour, wbsChipText1, deselectedChipTextColour)
+        costLibraryCreationWizard.verifyUXOfAChipInSelectedDeselectedState(wbsChip1, deselectedChipBgColorRgb, deselectedChipBgColorRgba, wbsChipText1, deselectedChipTextColorRgb, deselectedChipTextColorRgba);
     })
 
     it("Verify that the user should be able to select all the available WBS chips by clicking on each one of those", () => {
-        costLibraryCreationWizard.eachAndEveryChipShouldBeClickable(costLibraryCreationWizard.wbschips, selectedChipBgColour, costLibraryCreationWizard.wbsChipText, selectedChipTextColour);
+        costLibraryCreationWizard.eachAndEveryChipShouldBeClickable(costLibraryCreationWizard.wbschips, selectedChipBgColorRgb, selectedChipBgColorRgba, costLibraryCreationWizard.wbsChipText, selectedChipTextColorRgb, selectedChipTextColorRgba);
     })
 
     it("Verify that the user should be able to de-select all the selected WBS chips by clicking on each one of the selected chips", () => {
-        costLibraryCreationWizard.eachAndEveryChipShouldBeClickable(costLibraryCreationWizard.wbschips, deselectedChipBgColour, costLibraryCreationWizard.wbsChipText, deselectedChipTextColour);
+        costLibraryCreationWizard.eachAndEveryChipShouldBeClickable(costLibraryCreationWizard.wbschips, deselectedChipBgColorRgb, deselectedChipBgColorRgba, costLibraryCreationWizard.wbsChipText, deselectedChipTextColorRgb, deselectedChipTextColorRgba);
     })
 
     it("Verify that the user should be able to select all the available WBS chips using ENTER key", () => {
-        costLibraryCreationWizard.selectEachAndEveryChipUsingKeyboardAction(costLibraryCreationWizard.wbschips, protractor.Key.ENTER, selectedChipBgColour, costLibraryCreationWizard.wbsChipText, selectedChipTextColour);
+        costLibraryCreationWizard.selectEachAndEveryChipUsingKeyboardAction(costLibraryCreationWizard.wbschips, protractor.Key.ENTER, selectedChipBgColorRgb, selectedChipBgColorRgba, costLibraryCreationWizard.wbsChipText, selectedChipTextColorRgb, selectedChipTextColorRgba);
     })
 
     it("Verify that the user should be able to de-select all the selected WBS chips using ENTER key", () => {
-        costLibraryCreationWizard.selectEachAndEveryChipUsingKeyboardAction(costLibraryCreationWizard.wbschips, protractor.Key.ENTER, deselectedChipBgColour, costLibraryCreationWizard.wbsChipText, deselectedChipTextColour);
+        costLibraryCreationWizard.selectEachAndEveryChipUsingKeyboardAction(costLibraryCreationWizard.wbschips, protractor.Key.ENTER, deselectedChipBgColorRgb, deselectedChipBgColorRgba, costLibraryCreationWizard.wbsChipText, deselectedChipTextColorRgb, deselectedChipTextColorRgba);
     })
 
     it("Verify that the user should be able to select all the available WBS chips using SPACEBAR key", () => {
-        costLibraryCreationWizard.selectEachAndEveryChipUsingKeyboardAction(costLibraryCreationWizard.wbschips, protractor.Key.SPACE, selectedChipBgColour, costLibraryCreationWizard.wbsChipText, selectedChipTextColour);
+        costLibraryCreationWizard.selectEachAndEveryChipUsingKeyboardAction(costLibraryCreationWizard.wbschips, protractor.Key.ENTER, selectedChipBgColorRgb, selectedChipBgColorRgba, costLibraryCreationWizard.wbsChipText, selectedChipTextColorRgb, selectedChipTextColorRgba);
     })
 
     it("Verify that the user should be able to de-select all the selected WBS chips using SPACEBAR key", () => {
-        costLibraryCreationWizard.selectEachAndEveryChipUsingKeyboardAction(costLibraryCreationWizard.wbschips, protractor.Key.SPACE, deselectedChipBgColour, costLibraryCreationWizard.wbsChipText, deselectedChipTextColour);
+        costLibraryCreationWizard.selectEachAndEveryChipUsingKeyboardAction(costLibraryCreationWizard.wbschips, protractor.Key.ENTER, deselectedChipBgColorRgb, deselectedChipBgColorRgba, costLibraryCreationWizard.wbsChipText, deselectedChipTextColorRgb, deselectedChipTextColorRgba);
     })
 
     it("Verify the content of multi-dimensional pricing title and hint text", () => {
@@ -180,13 +179,12 @@ describe("Verify Dashboard Page", () => {
     })
 
     it("By default, enable multi-dimensional pricing toggle should be in disabled state", () => {
-        costLibraryCreationWizard.toggleButton.getAttribute("ng-reflect-svg-icon").then((value) => {
-            expect(value).toBe(jsonCostLibraryCreationWizard.toggleAttributeValue.disabled);
-        })
+        expect(costLibraryCreationWizard.toggleButton.getAttribute("class")).toBe(jsonCostLibraryCreationWizard.toggleAttributeValue.disabled);
     })
 
     it("Verify that the user is able to enable multi-pricing toggle by clicking on it", () => {
         common.clickOnElement(costLibraryCreationWizard.toggleButton);
+        expect(costLibraryCreationWizard.toggleButton.getAttribute("class")).toBe(jsonCostLibraryCreationWizard.toggleAttributeValue.enabled);
         expect(costLibraryCreationWizard.costCenterTextInput.isDisplayed()).toBeTruthy();
     })
 
@@ -196,9 +194,7 @@ describe("Verify Dashboard Page", () => {
 
     it("Verify that the user is able to disable multi-pricing toggle by clicking on it", () => {
         common.clickOnElement(costLibraryCreationWizard.toggleButton);
-        costLibraryCreationWizard.toggleButton.getAttribute("ng-reflect-svg-icon").then((value) => {
-            expect(value).toBe(jsonCostLibraryCreationWizard.toggleAttributeValue.disabled);
-        })
+        expect(costLibraryCreationWizard.toggleButton.getAttribute("class")).toBe(jsonCostLibraryCreationWizard.toggleAttributeValue.disabled);
     })
 
     it("Verify that the next button is enabled once the enable multi-pricing toggle is disabled", () => {
@@ -208,29 +204,27 @@ describe("Verify Dashboard Page", () => {
     it("Verify that the user is able to enable multi-pricing toggle by pressing ENTER key when the toggle is focused", () => {
         costLibraryCreationWizard.wbschips.last().sendKeys(protractor.Key.TAB);
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
+        expect(costLibraryCreationWizard.toggleButton.getAttribute("class")).toBe(jsonCostLibraryCreationWizard.toggleAttributeValue.enabled);
         expect(costLibraryCreationWizard.costCenterTextInput.isDisplayed()).toBeTruthy();
     })
 
     it("Verify that the user is able to disable multi-pricing toggle by pressing ENTER key when the toggle is focused", () => {
         costLibraryCreationWizard.wbschips.last().sendKeys(protractor.Key.TAB);
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
-        costLibraryCreationWizard.toggleButton.getAttribute("ng-reflect-svg-icon").then((value) => {
-            expect(value).toBe(jsonCostLibraryCreationWizard.toggleAttributeValue.disabled);
-        })
+        expect(costLibraryCreationWizard.toggleButton.getAttribute("class")).toBe(jsonCostLibraryCreationWizard.toggleAttributeValue.disabled);
     })
 
     it("Verify that the user is able to enable multi-pricing toggle by pressing SPACE key when the toggle is focused", () => {
         costLibraryCreationWizard.wbschips.last().sendKeys(protractor.Key.TAB);
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.SPACE);
+        expect(costLibraryCreationWizard.toggleButton.getAttribute("class")).toBe(jsonCostLibraryCreationWizard.toggleAttributeValue.enabled);
         expect(costLibraryCreationWizard.costCenterTextInput.isDisplayed()).toBeTruthy();
     })
 
     it("Verify that the user is able to disable multi-pricing toggle by pressing SPACE key when the toggle is focused", () => {
         costLibraryCreationWizard.wbschips.last().sendKeys(protractor.Key.TAB);
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.SPACE);
-        costLibraryCreationWizard.toggleButton.getAttribute("ng-reflect-svg-icon").then((value) => {
-            expect(value).toBe(jsonCostLibraryCreationWizard.toggleAttributeValue.disabled);
-        })
+        expect(costLibraryCreationWizard.toggleButton.getAttribute("class")).toBe(jsonCostLibraryCreationWizard.toggleAttributeValue.disabled);
     })
 
     it("Verify that cost center field changes to display its edit status upon clicking on cost center bounding box", () => {
@@ -239,9 +233,20 @@ describe("Verify Dashboard Page", () => {
         common.borderbottomblue(costLibraryCreationWizard.borderBottomCC);
     })
 
+    it("Verify that the user is able to disable multi-pricing toggle by clicking on it", () => {
+        common.clickOnElement(costLibraryCreationWizard.toggleButton);
+        expect(costLibraryCreationWizard.toggleButton.getAttribute("class")).toBe(jsonCostLibraryCreationWizard.toggleAttributeValue.disabled);
+    })
+
+    it("Verify that the next button is enabled once the enable multi-pricing toggle is disabled", () => {
+        expect(costLibraryCreationWizard.nextButton.isEnabled()).toBeTruthy();
+    })
+
     it("Verify that cost center field changes to display its edit status upon shifting tab focus to cost center bounding box", () => {
-        costLibraryCreationWizard.toggleButton.sendKeys(protractor.Key.TAB);
-        common.borderbottomblue(costLibraryCreationWizard.borderBottomCC);
+        common.clickOnElement(costLibraryCreationWizard.toggleButton);
+        costLibraryCreationWizard.toggleButton.sendKeys(protractor.Key.TAB).then(() => {
+            common.borderbottomblue(costLibraryCreationWizard.borderBottomCC);
+        })
     })
 
     it("Verify that the error message for mandatory field is displayed under cost center bounding box as soon as the user tabs out of the cost center bounding box without entering value into it", () => {
@@ -253,24 +258,24 @@ describe("Verify Dashboard Page", () => {
     })
 
     it("As soon as the user starts entering text watermark text should be replaced by appropriate field label", () => {
-        costLibraryCreationWizard.costCenterTextInput.sendKeys(jsonCommon.textBoxInput.singleChar);
+        browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textBoxInput.singleChar);
         expect(costLibraryCreationWizard.costCenterFieldLabel.isDisplayed()).toBeTruthy();
         costLibraryCreationWizard.costCenterFieldLabel.getText().then((text) => {
             expect(text).toBe(jsonCostLibraryCreationWizard.fieldLabels.costCenter);
         })
-        costLibraryCreationWizard.costCenterTextInput.sendKeys(protractor.Key.BACK_SPACE);
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
     })
 
     it("As soon as the user enters a blank space into the empty cost center bounding box which doesn't has at least one valid chip, error message for blank cost center should be displayed", () => {
-        costLibraryCreationWizard.costCenterTextInput.sendKeys(protractor.Key.SPACE);
+        browser.driver.switchTo().activeElement().sendKeys(" ");
         common.borderbottomred(costLibraryCreationWizard.borderBottomCC);
         common.retrieveErrorString(costLibraryCreationWizard.costCenterErrorMsg, jsonCostLibraryCreationWizard.errorString.blankCostCenter)
         expect(costLibraryCreationWizard.nextButton.isEnabled()).toBeFalsy();
-        costLibraryCreationWizard.costCenterTextInput.sendKeys(protractor.Key.BACK_SPACE);
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
     })
 
     it("Error string displayed for blank cost center should disappear as soon as the user enters a character followed by blank space and Add new Cost Center/Location hint text should be displayed", () => {
-        costLibraryCreationWizard.costCenterTextInput.sendKeys(jsonCommon.textBoxInput.singleChar);
+        browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textBoxInput.singleChar);
         common.borderbottomblue(costLibraryCreationWizard.borderBottomCC);
         expect(costLibraryCreationWizard.addNewCCtext.isDisplayed()).toBeTruthy();
         costLibraryCreationWizard.addNewCCtext.getText().then((text) => {
@@ -279,7 +284,7 @@ describe("Verify Dashboard Page", () => {
     })
 
     it("Verify that the user is able to add new cost center by clicking on the add new cost center hint text", () => {
-        common.deleteText(costLibraryCreationWizard.costCenterTextInput);
+        common.clearTextUsingBackspace(3);
         costLibraryCreationWizard.costCenterTextInput.sendKeys(jsonCostLibraryCreationWizard.textInput.ccValidInput1);
         common.clickOnElement(costLibraryCreationWizard.addNewCCtext);
         costLibraryCreationWizard.verifyPresenceOfNewlyAddedCostCenterChip(1, 0, jsonCostLibraryCreationWizard.textInput.ccValidInput1);
@@ -304,7 +309,7 @@ describe("Verify Dashboard Page", () => {
     })
 
     it("Make sure that the duplication error message disappears after clearing the duplicate cost center", () => {
-        common.deleteText(costLibraryCreationWizard.costCenterTextInput);
+        costLibraryCreationWizard.costCenterTextInput.clear();
         expect(costLibraryCreationWizard.nextButton.isEnabled()).toBeTruthy();
     })
 
@@ -359,7 +364,12 @@ describe("Verify Dashboard Page", () => {
 
     it("Make sure that single clicking on a cost center chip doesn't change to display its filtered state", () => {
         costLibraryCreationWizard.costCenterChips.first().click();
-        expect(costLibraryCreationWizard.costCenterChips.first().getCssValue("background-color")).toBe(jsonCostLibraryCreationWizard.colourCode.deselectedChipBgColour);
+        common.retrieveColor(costLibraryCreationWizard.costCenterChips.first(), "background-color", jsonCostLibraryCreationWizard.colorCodeRgb.deselectedChipBgColor, jsonCostLibraryCreationWizard.colorCodeRgba.deselectedChipBgColor);
+    })
+
+    it("Verify that the user is able to disable multi-pricing toggle by clicking on it", () => {
+        common.clickOnElement(costLibraryCreationWizard.toggleButton);
+        expect(costLibraryCreationWizard.toggleButton.getAttribute("class")).toBe(jsonCostLibraryCreationWizard.toggleAttributeValue.disabled);
     })
 
     it("Double clicking on a cost center chip should change to display its edit state", () => {
@@ -455,27 +465,27 @@ describe("Verify Dashboard Page", () => {
     })
 
     it("On entering a single character into cost library name field, Error message for minimum length has to be displayed", () => {
-        common.deleteText(costLibraryCreationWizard.clNameInputText);
-        costLibraryCreationWizard.clNameInputText.sendKeys(jsonCommon.textBoxInput.singleChar);
+        costLibraryCreationWizard.clNameInputText.clear();
+        browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textBoxInput.singleChar);
         common.borderbottomred(costLibraryCreationWizard.clNameBorderBottom);
         common.retrieveErrorString(costLibraryCreationWizard.clNameErrorMsg, jsonCommon.errorString.minLength3Char);
         expect(costLibraryCreationWizard.createButton.isEnabled()).toBeFalsy();
     })
 
     it("Verify that error message thrown for minimum length is retained under cost library name field until user enters third character", () => {
-        costLibraryCreationWizard.clNameInputText.sendKeys(jsonCommon.textBoxInput.singleChar);
+        browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textBoxInput.singleChar);
         common.borderbottomred(costLibraryCreationWizard.clNameBorderBottom);
         common.retrieveErrorString(costLibraryCreationWizard.clNameErrorMsg, jsonCommon.errorString.minLength3Char);
         expect(costLibraryCreationWizard.createButton.isEnabled()).toBeFalsy();
     })
 
     it("As soon as the user enters third character into the cost library name field, Error message displayed for minimum length should disappear", () => {
-        costLibraryCreationWizard.clNameInputText.sendKeys(jsonCommon.textBoxInput.singleChar);
+        browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textBoxInput.singleChar);
         common.borderbottomblue(costLibraryCreationWizard.clNameBorderBottom);
     })
 
     it("Verify that by clearing the cost library name, no error message should be displayed", () => {
-        common.deleteText(costLibraryCreationWizard.clNameInputText);
+        common.clearTextUsingBackspace(4);
         common.borderbottomblue(costLibraryCreationWizard.clNameBorderBottom);
     })
 
@@ -496,34 +506,34 @@ describe("Verify Dashboard Page", () => {
         expect(costLibraryCreationWizard.createButton.isEnabled()).toBeFalsy();
     })
 
-    it("On entering a blank space into cost library name field error message should be displayed stating 'This field is required'", () => {
-        common.deleteText(costLibraryCreationWizard.clNameInputText);
-        costLibraryCreationWizard.clNameInputText.sendKeys(protractor.Key.SPACE);
+    it("On entering a blank space into cost library name field error message should be displayed stating 'This field must be at least 3 characters long'", () => {
+        browser.driver.switchTo().activeElement().sendKeys(" ");
         common.borderbottomred(costLibraryCreationWizard.clNameBorderBottom);
-        common.retrieveErrorString(costLibraryCreationWizard.clNameErrorMsg, jsonCommon.errorString.blankInput);
+        common.retrieveErrorString(costLibraryCreationWizard.clNameErrorMsg, jsonCommon.errorString.minLength3Char);
         expect(costLibraryCreationWizard.createButton.isEnabled()).toBeFalsy();
     })
 
     it("Verify that error message for max length is displayed under cost library name field upon entering more than 100 characters", () => {
-        costLibraryCreationWizard.clNameInputText.sendKeys(jsonCommon.textBoxInput.input101Characters);
+        common.clearTextUsingBackspace(2);
+        browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textBoxInput.input101Characters);
         common.borderbottomred(costLibraryCreationWizard.clNameBorderBottom);
         common.retrieveErrorString(costLibraryCreationWizard.clNameErrorMsg, jsonCommon.errorString.maxLength100char);
         expect(costLibraryCreationWizard.createButton.isEnabled()).toBeFalsy();
     })
 
     it("Verify that on clearing a 101th character, Error message displayed for max length under cost library name field should disappear", () => {
-        costLibraryCreationWizard.clNameInputText.sendKeys(protractor.Key.BACK_SPACE);
+        common.clearTextUsingBackspace(1);
         common.borderbottomblue(costLibraryCreationWizard.clNameBorderBottom);
     })
 
     it("Verify that cost library name field accepts all the characters(no control characters)", () => {
-        common.deleteText(costLibraryCreationWizard.clNameInputText);
-        costLibraryCreationWizard.clNameInputText.sendKeys(jsonCommon.textBoxInput.alphaNumericSpecialChar);
+        common.clearTextUsingBackspace(101);
+        browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textBoxInput.alphaNumericSpecialChar);
         common.borderbottomblue(costLibraryCreationWizard.clNameBorderBottom);
-        common.deleteText(costLibraryCreationWizard.clNameInputText);
     })
 
     it("Verify that user should not be allowed to tab out of cost library name field without entering value into it", () => {
+        common.clearTextUsingBackspace(69);
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
         common.borderbottomred(costLibraryCreationWizard.clNameBorderBottom);
         common.retrieveErrorString(costLibraryCreationWizard.clNameErrorMsg, jsonCommon.errorString.blankInput);
@@ -606,6 +616,6 @@ describe("Verify Dashboard Page", () => {
 
     it("Verify that clicking on the create button should navigate to items and assemblies page", () => {
         costLibraryCreationWizard.clickOnCreateButton();
-        browserWaitHelper.waitForTextToBePresentInElement(itemsAssemblies.costLibrariesLink, jsonSystemLevelTable.systemLevelTableComponents.sectionheader1);
+        browserWaitHelper.waitForTextToBePresentInElement(itemsAssemblies.costLibrariesLink, jsonCostLibrarySectionData.headers.pageHeader);
     })
 })
