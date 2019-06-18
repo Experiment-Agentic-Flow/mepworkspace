@@ -14,6 +14,7 @@ import { CustomSizeData } from '../../item/models/picklist.model';
 export class PicklistsFacade {
 
   loaded$ = this.store.pipe(select(picklistsQuery.getLoaded));
+  creating$ = this.store.pipe(select(picklistsQuery.getPicklistCreating));
   allPicklists$ = this.store.pipe(select(picklistsQuery.getAllPicklists));
   selectedPicklists$ = this.store.pipe(select(picklistsQuery.getSelectedPicklists));
 

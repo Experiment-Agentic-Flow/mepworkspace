@@ -2,9 +2,9 @@
     <span id="{{id}}-title" class="chip-panel-title">{{panelTitle}}:</span>
 </div>
 <expando-row rowHeight="4em">
-    <div #chipslist id="chipslist" class="col d-flex flex-row flex-wrap align-items-center"
-        cdkDropList cdkDropListOrientation="horizontal" (cdkDropListDropped)="drop($event)">
-        <chip *ngFor="let item of items" cdkDrag class="drop-box" [item]="item" [maxWidth]="maxLength"
+    <!-- Don't support drag&drop due to complex logic it updates -->
+    <div #chipslist id="chipslist" class="col d-flex flex-row flex-wrap align-items-center">
+        <chip *ngFor="let item of items" class="drop-box" [item]="item" [maxWidth]="maxLength"
               (onSave)="saveChip($event)" (onRemove)="removeChip($event)" (onClick)="chipClicked($event)" (onMenuItem)="onChipMenu.next($event)">
         </chip>
         <!-- Chip editor -->
