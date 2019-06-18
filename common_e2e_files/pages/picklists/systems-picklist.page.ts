@@ -19,6 +19,7 @@ export class SystemsPicklistPage {
     nextBeginTakeoffButton = element(by.id('btnBeginTakeoff'));
     removeThisSystemButton = element(by.id('btnRemoveSystemNew'));
     removeSystemOnPopupButton = element(by.css('[aria-label="Remove"]'));
+    cancelRemoveSystemOnPopupButton = element(by.css('[aria-label="Cancel"]'));
 
 
 
@@ -433,6 +434,15 @@ export class SystemsPicklistPage {
         browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.jobItemsSystemDisplayed);
       
         return this.jobItemsSystemDisplayed.getText();
+
+    };
+
+    public clickCancelRemoveSystemOnPopupButton(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.cancelRemoveSystemOnPopupButton);
+      
+        this.cancelRemoveSystemOnPopupButton.click();
 
     };
  

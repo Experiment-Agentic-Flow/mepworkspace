@@ -310,7 +310,7 @@ export class SystemsHelper {
         result[1] = systemsPicklistPage.returnJobItemsSystemDisplayed();
 
         return result;
-        
+
     };
 
     public addSystemCreateSystemMissingInfo(): any {
@@ -395,7 +395,7 @@ export class SystemsHelper {
 
     };
 
-    public addSystemRemoveSystem(): any {
+    public commonStepsToRemoveSystem(): any {
 
         let systemsPicklistPage = new SystemsPicklistPage();
 
@@ -407,6 +407,14 @@ export class SystemsHelper {
         browser.executeScript('window.scrollTo(0,10000)');
 
         systemsPicklistPage.clickRemoveThisSystemButton();
+
+    };
+
+    public addSystemRemoveSystem(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+
+        this.commonStepsToRemoveSystem();
 
         systemsPicklistPage.clickRemoveSystemOnPopupButton()
 
@@ -423,6 +431,24 @@ export class SystemsHelper {
         result[1] = systemsPicklistPage.returnJobItemsSystemDisplayed();
 
         return result;
+    };
+
+    public addSystemCancelRemoveSystem(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+
+        this.commonStepsToRemoveSystem();
+
+        systemsPicklistPage.clickCancelRemoveSystemOnPopupButton();
+
+        systemsPicklistPage.clickSaveSystemButton();
+
+    };
+
+    public verifyAddSystemCancelRemoveSystem(): any {
+        
+        return this.verifyAddSystem();
+
     };
  
 }; // end SystemsHelper
