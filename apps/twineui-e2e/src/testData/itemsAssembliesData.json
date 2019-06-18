@@ -1,0 +1,44 @@
+{
+    "expectedText": {
+        "pageHeader": "COST LIBRARIES & SYSTEM-LEVEL TABLES",
+        "pageBreadCrumb": "COST LIBRARIES",
+        "itemCodeColumn": "Item Code",
+        "descriptionColumn": "Description",
+        "formulaColumn": "Formula",
+        "unitsColumn": "Units",
+        "costCategoryColumn": "Cost Category",
+        "deleteText": "Delete",
+        "duplicateText": "Duplicate"
+    },
+    "itemsTableHeaders": {
+        "columnHeaders": [
+            "Item Code",
+            "Description",
+            "Formula",
+            "Units",
+            "Cost Category"
+        ]
+    },
+    "snackBar": {
+        "itemsDuplicatedSnackBar": "Item successfully duplicated",
+        "itemsDeletedSnackBar": "Item successfully deleted"
+    },
+    "colorCodeRgb": {
+        "listItemColorOnHover": "rgb(226, 226, 231)"
+    },
+    "colorCodeRgba": {
+        "listItemColorOnHover": "rgba(226, 226, 231, 1)"
+    },
+    "dropDownListItems": {
+        "moreButtonDropDownListItems": [
+            "Duplicate",
+            "Delete"
+        ],
+        "newRowmoreButtonDropDownListItems": [
+            "Delete"
+        ],
+        "leastRowmoreButtonDropDownListItems": [
+            "Duplicate"
+        ]
+    }
+}

@@ -17,18 +17,20 @@ export class LoginPage {
 
     //Method to sign in to Twine
     login(username, password): void {
-        browser.getCurrentUrl().then((currentUrl) => {
-            if (currentUrl === "https://dev-twine.trimbleplatform.ninja/") {
-                common.clickOnElement(leftNavigationPanel.librariesLink);
-                browserWaitHelper.waitForTextToBePresentInElement(this.headerSignin, jsonLogin.title.signInDev);
-            } else {
-                browserWaitHelper.waitForTextToBePresentInElement(this.headerSignin, jsonLogin.title.signInLocal);
-            }
-        })
+        // browser.getCurrentUrl().then((currentUrl) => {
+        //     if (currentUrl === "http://localhost:4200/") {
+        //         common.clickOnElement(leftNavigationPanel.librariesLink);
+        //         browserWaitHelper.waitForTextToBePresentInElement(this.headerSignin, jsonLogin.title.signInLocal);
+        //     } else {
+        //         browserWaitHelper.waitForTextToBePresentInElement(this.headerSignin, jsonLogin.title.signInDev);
+        //     }
+        // })
+        browserWaitHelper.waitForElement(this.headerSignin);
+        expect(this.headerSignin.getText()).toContain(jsonLogin.title.signIn);
         this.userNameTextInput.sendKeys(username);
         this.passwordTextInput.sendKeys(password);
         this.signInButton.click();
-        browser.sleep(5000);
-        browser.driver.navigate().refresh();
+        // browser.sleep(5000);
+        // browser.driver.navigate().refresh();
     }
 }
