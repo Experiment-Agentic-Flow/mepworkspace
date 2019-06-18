@@ -14,23 +14,20 @@ export class WbsCreateComponent implements OnInit {
   nomenclature = {
     wizard1Title: 'CREATE NEW WORK BREAKDOWN STRUCTURE TABLE',
     createFromTemplate: 'Create From Template',
-    templatesOfWorkBreakdownStructures: "We've provided some templates of most common types of Work Breakdown Structures to help get you started. ",
+    templatesOfWorkBreakdownStructures:
+      "We've provided some templates of most common types of Work Breakdown Structures to help get you started. ",
     importWBStable: 'Import Existing WBS Table',
     existingWBS: 'Import existing WBS table definitions and edit the Work Breakdown Structures as needed.',
     createYourOwn: 'Create Your Own',
-    controlOfWBS: 'Want complete control of your Work Breakdown Structure? Then his option is for your - define what your hierarchy looks like'
+    controlOfWBS:
+      'Want complete control of your Work Breakdown Structure? Then his option is for your - define what your hierarchy looks like'
   };
 
-  constructor(
-    private router: Router,
-
-  ) {
+  constructor(private router: Router) {
     this.wbsCreateURL = '/libraries/cost/wbsCreate';
-
   }
 
-  ngOnInit() {
-  }
+  ngOnInit() {}
   cancel() {
     if (this.router.url.match(this.wbsCreateURL)) {
       this.router.navigate(['/libraries']);
@@ -49,5 +46,4 @@ export class WbsCreateComponent implements OnInit {
   get currentStepIsLast(): boolean {
     return this.step === 2;
   }
-
 }
