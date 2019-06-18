@@ -30,6 +30,7 @@ import { LibraryButtonsComponent } from "../libraries/LibraryButtonsComponent";
 import { SystemLevelTableComponent } from "../libraries/systemleveltable/SystemLevelTableComponent";
 import { CostTypeTableRowComponent } from '../libraries/systemleveltable/CostTypeTableRowComponent'
 import { TwineCommonModule } from "libs/twine-libraries/src/lib/common/twine-common.module";
+import { WbsCreateComponent } from "libs/twine-libraries/src/lib/components/costlibraries/wbs-create/wbs-create.component";
 
 export const librariesRoutes = [
     { path: "", component: LibrariesComponent },
@@ -37,6 +38,7 @@ export const librariesRoutes = [
     { path: "cost", component: CostLibrariesComponent },
     { path: "costs/:libraryId", component: CostLibraryComponent },
     { path: "cost/costtypetable", component: CostTypesComponent },
+    { path: "cost/wbsCreate", component: WbsCreateComponent },
     { path: "**", redirectTo: "" }
 ];
 
@@ -73,7 +75,7 @@ export const librariesRoutes = [
         ItemFormWbsRowComponent,
         LibrariesComponent,
         LibraryButtonsComponent,
-        SystemLevelTableComponent
+        SystemLevelTableComponent,
     ],
     exports: [
         ChipComponent
