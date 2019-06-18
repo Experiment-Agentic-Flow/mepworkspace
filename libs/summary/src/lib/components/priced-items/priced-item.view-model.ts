@@ -80,27 +80,34 @@ export class PricedItemViewModel {
 
   private parseSize(value: string): number {
     let sizeValue = 0;
-    const stack = value.split(/[x]+/).map((x, index) => ({ textValue: x.trim(), position: index }));
-    while (stack.length > 0) {
-      const sizeSegment = stack.shift();
-      
-      const measurements = sizeSegment.textValue.trim().match(/[\d' "\/\-\/x' .]+/);
-      if (!measurements || measurements.length === 0) { return NaN; }
+    
+    // split size by dimension (x) - contribution from dimension decreases by 10^dimension 
 
-      if (measurements[0].includes('-')) {
+    const stack = value.split('x').map((x, index) => ({ textValue: x.trim(), position: index })); // position == dimension 
+    while (stack.length > 0) {
+      const sizeSegment = stack.shift(); // gets first item to be evaluated
+    
+      // makes sure size is valid format i.e. digits then optional hyphen then optional fraction
+      const measurements = sizeSegment.textValue.trim().match(/[\d' "\/\-\.]+/);
+      if (!measurements || measurements.length !== 1) { return NaN; } // should only have 1 part for a valid number
+
+      if (measurements[0].includes('-')) { // number larger than 1 with a fractional component - add to the stack because we need to evaluate and combine the two parts
+
+        // separate the whole number from fractional part
         measurements[0].split('-').forEach(part => {
-          stack.push({ textValue: part.trim(), position: sizeSegment.position });
+          stack.push({ textValue: part.trim(), position: sizeSegment.position });  // push the whole number and fractional part onto the stack with the same position == dimension
         });
       }
-      else if (measurements[0].includes('/')) {
+      
+      else if (measurements[0].includes('/')) { // fractional less than 1 - can evaluate immediately
         const parts = measurements[0].split('/');
-        sizeValue += round(Number.parseFloat(parts[0]) / (Number.parseFloat(parts[1]) * Math.pow(10, sizeSegment.position)), 4);
+        sizeValue += round(Number.parseFloat(parts[0]) / (Number.parseFloat(parts[1]) * Math.pow(100, sizeSegment.position)), 4);
       }
-      else {
-        sizeValue += round(Number.parseFloat(measurements[0]) / Math.pow(10, sizeSegment.position), 4);
+      else { // whole numbers - can evaluate immediately
+        sizeValue += round(Number.parseFloat(measurements[0]) / Math.pow(100, sizeSegment.position), 4);
       }
     }
-
+    
     return round(sizeValue, 4);
   }
 }
