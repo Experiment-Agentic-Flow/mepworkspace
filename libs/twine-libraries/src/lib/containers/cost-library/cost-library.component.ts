@@ -877,7 +877,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.data1.filterFunc = CostLibraryComponent.filterByItemCode;
   
       // Just use library's cost types for now, may get those in use
-      this.costTypesWithNone.push({id: CostLibraryComponent.noneCtId, name: LocalizationManager.getElementText("CostType_Name_None")});
+      this.costTypesWithNone.push({id: CostLibraryComponent.noneCtId, name: LocalizationManager.getElementText("CostType_Name_Blanks")});
       this.library.systemCostTypes.forEach(ct => {
         this.costTypesWithNone.push({id: ct.id, name: ct.name});
       });
