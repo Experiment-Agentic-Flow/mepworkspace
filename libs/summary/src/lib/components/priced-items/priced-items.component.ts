@@ -51,7 +51,6 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
   public expandedGroups: string[][] = [];
   public applyFilterWhen: any = { key: 'auto', name: 'Immediately' };
   public currentFilter = null;
-  public dataSourceSort$: BehaviorSubject<any[]>;
 
   private readonly keyFieldName = 'id';
   private summarySubscription: Subscription;
@@ -100,9 +99,8 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
       summary => this.summaryFacade.saveSummary(summary)
     );
 
-    this.dataSourceSort$ = new BehaviorSubject([]);
-    this.dataSource$ = combineLatest(this.summaryFacade.pricedItems$, this.pickedGroups$, this.dataSourceSort$).pipe(
-      map(([items, groups, sort]) => {
+    this.dataSource$ = combineLatest(this.summaryFacade.pricedItems$, this.pickedGroups$).pipe(
+      map(([items, groups]) => {
         const rolledUpItems = this.itemRollUp(items, 'fittingId', 'size', ...groups);
         return new DataSource({
           store: new ArrayStore({
@@ -110,7 +108,6 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
             key: this.keyFieldName,
             onUpdating: (key, update) => this.dataSourceUpdating(update, rolledUpItems.find(x => x.id === key))
           }),
-          sort: sort,
           filter: this.currentFilter
         });
       })
@@ -173,26 +170,6 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
         e.component.expandRow(groupInfo.key)
       }
     }
-
-    const currentSort: Array<any> = this.dataGrid.instance.getDataSource().sort();
-
-    if(!currentSort) { return; }
-
-    const sortFunctionIndex = currentSort.findIndex(sortItem => typeof sortItem.selector === 'function');
-    
-    if (sortFunctionIndex === currentSort.length - 1 && currentSort.length > 0) { return; }
-
-    if (currentSort[currentSort.length - 1] === 'itemType') { return; }
-
-    if (this.pickedGroups$.value.includes('itemType')) { return; }
-
-    if (sortFunctionIndex !== -1) {
-      currentSort.splice(sortFunctionIndex, 1);
-    }
-
-    currentSort.push('itemType');
-    this.dataSourceSort$.next(currentSort);
-    this.dataGrid.instance.getDataSource().load();
   }
 
   onSelectionChanged(e) {
