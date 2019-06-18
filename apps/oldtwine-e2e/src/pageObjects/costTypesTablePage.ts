@@ -109,7 +109,7 @@ export class CostTypeTable {
     }
 
     //Method to delete all the cost category
-    MakeSureMoreButtonHasOnlyDeleteOptionWhenRowCountIsOne(): any {
+    MakeSureMoreButtonHasOnlyDuplicateOptionWhenRowCountIsOne(): any {
         common.retrieveCount(this.moreButton);
         if (MyGlobals.retrievedCount > 1) {
             for (let i = MyGlobals.retrievedCount; i > 1; i--) {

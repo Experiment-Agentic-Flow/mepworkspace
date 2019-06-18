@@ -9,10 +9,10 @@ exports.config = {
     getPageTimeout: 90000,
     directConnect: true,
     params: {
-        username: 'venkateshkumar_selvarajan@trimble.com',
+        username: 'sharan_venkatesh@trimble.com',
         password: 'Welcome@123',
-        baseUrl:  'http://localhost:4200/'
-        // baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
+        //baseUrl:  'http://localhost:4200/'
+        baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
         // baseUrl: 'https://staging.stimating.com/twine/'
     },
     multiCapabilities: [
@@ -30,7 +30,8 @@ exports.config = {
         // './src/**/CreateNewEstimateSpec.ts'
         // './src/**/CostLibraryCreationWizardSpec.ts'
         // './src/**/LeftNavigationPanelSpec.ts'
-        './src/**/CostLibrarySectionSpec.ts'
+        //'./src/**/CostLibrarySectionSpec.ts'
+        './src/**/ItemsAssembliesSpec.ts'
         // './src/**/CreateNewProjectSpec.ts'
         // './src/**/AdminDashboardSpec.ts',
         // './src/**/UsersSpec.ts'
@@ -46,8 +47,8 @@ exports.config = {
         let globals = require('protractor');
         let browser = globals.browser;
         browser.ignoreSynchronization = true;
-        browser.get("http://localhost:4200/");
-        // browser.get("https://dev-twine.trimbleplatform.ninja/")
+        //browser.get("http://localhost:4200/");
+        browser.get("https://dev-twine.trimbleplatform.ninja/")
         // browser.get("https://staging.stimating.com/twine/");
         browser.manage().window().maximize();
         browser.manage().timeouts().implicitlyWait(20000);

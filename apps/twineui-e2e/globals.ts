@@ -10,9 +10,12 @@ export class MyGlobals {
     static firstUserRoleUserPage = ""
     static firstUserNameUsersPage = ""
     static wbsChipsList = new Array();
+    static itemsList = new Array();
     static availableWBSTablesList = new Array();
     static newlyAddedCostCenter = ""
     static newCLName = ""
+    static ccName = ""
+    static newItemCode = ""
     static newlyAddedEstimatetName = "";
     static estimatesList = new Array();
     static projectsList = new Array();
@@ -28,6 +31,8 @@ export class MyGlobals {
     static ccCountBeforeDeletion: number;
     static costCategoryRowCountBeforeAdditionDeletionDuplication: number;
     static costCategoryRowCountAfterAdditionDeletionDuplication: number;
+    static ItemRowCountAfterAdditionDeletionDuplication: number;
+    static ItemRowCountBeforeAdditionDeletionDuplication: number;
     static clTileCountBeforeCreation: number;
     static clTileCountAfterCreation: number;
     static costCategoryName = "";
