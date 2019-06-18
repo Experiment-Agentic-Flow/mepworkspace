@@ -3,6 +3,7 @@ import { WbsTypeVM } from "./wbstype";
 import { CostCenterVM } from "./costcenter";
 import { CostTypeVM } from "./costtype";
 import { WbsVM } from "./wbs";
+import { LibraryDataDto } from "../dto/librarydata";
 
 export class LibraryDataVM {
     id: string;
@@ -26,5 +27,59 @@ export class LibraryDataVM {
             return this.wbsTypes.sort(wbs => wbs.order);
 
         return [];
+    }
+
+    static fromDto(
+        dto: LibraryDataDto,
+        systemWbsTypes: WbsTypeVM[],
+        systemCostTypes: CostTypeVM[]): LibraryDataVM {
+        
+        const vm = new LibraryDataVM();
+
+        vm.id = dto.id;
+        vm.name = dto.name;
+        vm.notes = dto.notes;
+        vm.enablePricing = dto.enablePricing;
+
+        if ( ! dto.costCenters)
+            dto.costCenters = [];
+            
+        /* Remove test cost centers
+        // temp code
+        let mockcc = dto.costCenters.length == 0;
+        if (mockcc) {
+            let cc = new CostCenterDto()
+            cc.name = "East";
+            cc.id = "ccid_1";
+            cc.libraryId = dto.id;
+            dto.costCenters.push(cc);
+
+            cc = new CostCenterDto()
+            cc.name = "Central";
+            cc.id = "ccid_2";
+            cc.libraryId = dto.id;
+            dto.costCenters.push(cc);
+        }
+        */
+        vm.costCenters = [];
+        if (dto.enablePricing && dto.costCenters && dto.costCenters.length > 0){
+            dto.costCenters.forEach(cc => {
+                vm.costCenters.push(CostCenterVM.fromDto(cc));
+            });
+        }
+
+        vm.items = [];
+        dto.items.forEach(itemdto => {
+            vm.items.push(ItemVM.fromDto(itemdto, systemWbsTypes, systemCostTypes, vm.costCenters));
+        });
+
+        vm.systemWbsTypes = systemWbsTypes;
+        vm.systemCostTypes = systemCostTypes;
+
+        vm.wbsTypes = dto.workBreakdownTypeIds 
+            ? vm.systemWbsTypes.filter(swt => dto.workBreakdownTypeIds.includes(swt.id))
+            : [];
+
+        return vm;
     }
 }

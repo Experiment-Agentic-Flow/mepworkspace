@@ -41,33 +41,33 @@
                   [itemsSource]="library.wbsTypesOrdered" 
                   [chipIdAdded]="wbsTypeIdAdded"
                   (onSelect)="onSelectWbsType($event)">
-                  <div class="dropdown">
-                      <get-suggestions-data-source #suggestionSource [getSuggestions]="getAddWbsTypeSuggestions.bind(this)"></get-suggestions-data-source>
-                      <selected-item-data-source #dropdownSource [items]="suggestionSource.suggestions"></selected-item-data-source>
-                      <input #textInput id="{{id}}-input" type="text" 
-                        class="form-control"
-                        [text-input-on-change-validator]="addWbsTypeValidator"    
-                        (text-input-on-change-validator-validchange)="onValidWbsTypeAdd" 
-                        [text-input-selected-item]="dropdownSource.selectedItem"
-                        [text-input-selected-item-formatter]="wbsTypeToStringFormatter"
-                        (input)="suggestionSource.updateSuggestionsFor($event.target.value)"
-                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="true" />
-                      <div id="{{id}}-input-error" 
-                        *ngIf="textInput.hasAttribute('data-error-message')">
-                        {{textInput.getAttribute(errorAttribute)}}
-                      </div>
-                      <ul id="{{id}}-input-suggestions" 
-                        class="dropdown-menu dropdown-menu-right" 
-                        attr.aria-labelledby="{{id}}-input">
-                        <li id="{{id}}-input-suggestions-option-{{i}}"
-                          class="dropdown-item"
-                          tabindex="0"
-                          *ngFor="let item of dropdownSource.items; index as i"
-                          (click)="dropdownSource.selectedItem = item" 
-                          [innerHtml]="wbsTypeToStringFormatter(item)">
-                        </li>
-                      </ul>
+                  <div class="dropdown" *ngIf="panelWbsTypes.isAdding" >
+                    <get-suggestions-data-source #suggestionSource [getSuggestions]="getAddWbsTypeSuggestions.bind(this)"></get-suggestions-data-source>
+                    <selected-item-data-source #dropdownSource [items]="suggestionSource.suggestions"></selected-item-data-source>
+                    <input #textInput id="{{id}}-input" type="text" 
+                      class="form-control"
+                      [text-input-on-change-validator]="addWbsTypeValidator"    
+                      (text-input-on-change-validator-validchange)="onValidWbsTypeAdd" 
+                      [text-input-selected-item]="dropdownSource.selectedItem"
+                      [text-input-selected-item-formatter]="wbsTypeToStringFormatter"
+                      (input)="suggestionSource.updateSuggestionsFor($event.target.value)"
+                      data-toggle="dropdown" aria-haspopup="true" aria-expanded="true" />
+                    <div id="{{id}}-input-error" 
+                      *ngIf="textInput.hasAttribute('data-error-message')">
+                      {{textInput.getAttribute(errorAttribute)}}
                     </div>
+                    <ul id="{{id}}-input-suggestions" 
+                      class="dropdown-menu dropdown-menu-right" 
+                      attr.aria-labelledby="{{id}}-input">
+                      <li id="{{id}}-input-suggestions-option-{{i}}"
+                        class="dropdown-item"
+                        tabindex="0"
+                        *ngFor="let item of dropdownSource.items; index as i"
+                        (click)="dropdownSource.selectedItem = item" 
+                        [innerHtml]="wbsTypeToStringFormatter(item)">
+                      </li>
+                    </ul>
+                  </div>
                 </chip-panel>
               </div>              
               <div class="col-6 p-0 pl-3" *ngIf="library && library.enablePricing">
