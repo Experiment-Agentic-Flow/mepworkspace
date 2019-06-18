@@ -4,8 +4,9 @@ import { DxButtonComponent } from 'devextreme-angular';
 import { SystemSetupViewModel } from '@hcworkspace/persist';
 import { takeWhile, map } from 'rxjs/operators';
 import * as _ from 'lodash';
-import { StateService } from '../../application-services/state.service';
 import { Observable } from 'rxjs';
+import { NavigationService } from '../../application-services/navigation.service';
+
 @Component({
   selector: 'mep-picklist',
   templateUrl: './picklist.component.html',
@@ -16,13 +17,15 @@ export class PicklistComponent implements OnInit, OnDestroy {
   newSystemAddVisible = false;
   systemSetupViewModels: SystemSetupViewModel[];
   systemSetupViewModelsForEstimateCopy: SystemSetupViewModel[];
+  busy: boolean;
+  creating$ =  this.picklistFacade.creating$;
   alive = true;
   tenantPicklistsForEstimateCopy: PickListSetupViewModel[];
   nextLocation$: Observable<string[]>;
 
-  constructor(private picklistFacade: PicklistsFacade, private stateService: StateService) {
-    this.nextLocation$ = this.stateService.areUploadedDrawings$.pipe(
-      map(areUploadedDrawings => areUploadedDrawings ? ['/takeoff'] : ['/ticksheet'])
+  constructor(private picklistFacade: PicklistsFacade, navService: NavigationService) {
+    this.nextLocation$ = navService.menuItems$.pipe(
+      map(items => items.filter(i => i.text === 'Takeoff').map(i => i.link))
     );
   }
 
