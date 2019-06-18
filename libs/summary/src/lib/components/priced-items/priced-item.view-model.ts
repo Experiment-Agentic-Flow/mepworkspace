@@ -81,9 +81,8 @@ export class PricedItemViewModel {
   private parseSize(value: string): number {
     let sizeValue = 0;
     
-    // split size by dimension (x) - contribution from dimension decreases by 10^dimension 
-
-    const stack = value.split('x').map((x, index) => ({ textValue: x.trim(), position: index })); // position == dimension 
+    // split size by dimension (x) - contribution from first dimension is increased by 10^4
+    const stack = value.split('x').map((x, index) => ({ textValue: x.trim(), position: index, multiplier: index === 0 ? 10000 : 1 })); // position == dimension
     while (stack.length > 0) {
       const sizeSegment = stack.shift(); // gets first item to be evaluated
     
@@ -95,16 +94,18 @@ export class PricedItemViewModel {
 
         // separate the whole number from fractional part
         measurements[0].split('-').forEach(part => {
-          stack.push({ textValue: part.trim(), position: sizeSegment.position });  // push the whole number and fractional part onto the stack with the same position == dimension
+          // push the whole number and fractional part onto the stack with the same position == dimension, also sets the multiplier based on the dimension
+          stack.push({ textValue: part.trim(), position: sizeSegment.position, multiplier: sizeSegment.multiplier }); 
         });
+        continue;
       }
       
-      else if (measurements[0].includes('/')) { // fractional less than 1 - can evaluate immediately
+      if (measurements[0].includes('/')) { // fractional less than 1 - can evaluate immediately
         const parts = measurements[0].split('/');
-        sizeValue += round(Number.parseFloat(parts[0]) / (Number.parseFloat(parts[1]) * Math.pow(100, sizeSegment.position)), 4);
+        sizeValue += round(Number.parseFloat(parts[0]) / (Number.parseFloat(parts[1]) * Math.pow(10, sizeSegment.position)), 4) * sizeSegment.multiplier;
       }
       else { // whole numbers - can evaluate immediately
-        sizeValue += round(Number.parseFloat(measurements[0]) / Math.pow(100, sizeSegment.position), 4);
+        sizeValue += round(Number.parseFloat(measurements[0]) / Math.pow(10, sizeSegment.position), 4) * sizeSegment.multiplier;      
       }
     }
     
