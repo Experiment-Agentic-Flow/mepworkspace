@@ -147,7 +147,8 @@ exports.config = {
     //'./specs/add-system-create-system-missing-info.e2e-spec.ts'
     //'./specs/add-system-next-begin-takeoff.e2e-spec.ts'
     //'./specs/add-system-delete-picklist-cancel.e2e-spec.ts'
-    './specs/add-system-remove-system.e2e-spec.ts'
+    //'./specs/add-system-remove-system.e2e-spec.ts'
+    './specs/add-system-cancel-remove-system.e2e-spec.ts'
 
     
   ],
@@ -183,7 +184,8 @@ exports.config = {
       './specs/add-system-create-system-missing-info.e2e-spec.ts',
       './specs/add-system-next-begin-takeoff.e2e-spec.ts',
       './specs/add-system-delete-picklist-cancel.e2e-spec.ts',
-      './specs/add-system-remove-system.e2e-spec.ts'
+      './specs/add-system-remove-system.e2e-spec.ts',
+      './specs/add-system-cancel-remove-system.e2e-spec.ts'
     ],
   },
 
