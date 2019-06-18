@@ -177,8 +177,10 @@ export class ChipWbsBoxComponent {
       if (this.items && this.items.length > 0) {
         var existingItems = this.items.find(x => x.text === this.textInput.value);
         if (!existingItems) {
-          this.onCostCenter.emit(this.textInput.value);
-          this.textInput.value = '';
+          if (!this.textInput.hasError) {
+            this.onCostCenter.emit(this.textInput.value);
+            this.textInput.value = '';
+          }
         } else {
           this.textInput.errorCode = 'FieldDataError_CostCenterAlreadyExists';
           if (this.textInput.errorCode) {
@@ -462,5 +464,9 @@ export class ChipWbsBoxComponent {
 
   get showMagicLabel(): boolean {
     return this.textInput.hasValue || this.items.length > 0;
+  }
+
+  errorEditingChip(raise: boolean) {
+    this.onErrorValidator.emit(raise);
   }
 }
