@@ -20,10 +20,12 @@ export interface CosttypeSettings {
 }
 
 export interface CosttypesettingsState {
+  content: CosttypeSettings;
   list: CosttypeSettings[]; // list of Costtypesettings; analogous to a sql normalized table
   selectedId?: string | number; // which Costtypesettings record has been selected
   loaded: boolean; // has the Costtypesettings list been loaded
   error?: any; // last none error (if any)
+  defaultContent:CosttypeSettings;
 }
 
 export interface CosttypesettingsPartialState {
@@ -32,7 +34,15 @@ export interface CosttypesettingsPartialState {
 
 export const initialCosttypeSettingsState: CosttypesettingsState = {
   list: [],
-  loaded: false
+  loaded: false,
+  content: undefined,
+  defaultContent: {
+    id: '0',
+    name: 'Labor Demo',
+    createdon: new Date(),
+    datemodified: new Date(),
+    lastmodifiedby: 'Labor Demo'
+  }
 };
 
 export function costtypesettingsReducer(
@@ -43,7 +53,8 @@ export function costtypesettingsReducer(
     case CosttypesettingsActionTypes.CosttypesettingsLoaded: {
       state = {
         ...state,
-        list: action.payload,
+        // list: action.payload,
+        content: action.payload,
         loaded: true
       };
       break;

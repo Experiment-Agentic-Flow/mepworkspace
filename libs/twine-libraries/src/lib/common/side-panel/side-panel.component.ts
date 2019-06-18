@@ -43,7 +43,7 @@ export class SidePanelComponent {
         this.isVisible = false;
     }
 
-    onTabKeyEscape(event: KeyboardEvent) {
+    onTabKeyClose(event: KeyboardEvent) {
         if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
           this.hide();
         }
