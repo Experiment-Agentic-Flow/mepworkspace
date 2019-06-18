@@ -61,10 +61,10 @@ export class FilterComboBoxComponent implements AfterViewInit{
         }
     }
 
-    // What for?
+    /* What is it for?
     searchfunction(x: any, filter: FilterItem) {
         return x.filterItem.value.toString().trim() == filter.value.toString().trim() && x.columnName === this.filterSource.displayName;
-    }
+    }*/
 
     onExpandCollapseClick() {
         this.showFilterOptions = !this.showFilterOptions;
@@ -105,7 +105,7 @@ export class FilterComboBoxComponent implements AfterViewInit{
         }
     }
 
-    openDropDown(event: MouseEvent) {
+    openDropDown() {
         if (!this.hideFilter)
             this.input = "";
         this.hideFilter = !this.hideFilter;
