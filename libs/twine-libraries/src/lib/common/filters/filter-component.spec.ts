@@ -88,6 +88,10 @@ describe(FilterComponent.name, () => {
 
       component.search();
       fixture.detectChanges();
+
+      component.clearFilters("firstname");
+      fixture.detectChanges();
+      expect(component.selectedOptionsToFilter.length).toBe(entities.length);
     });
 
     function filterUsingInclude(item: any, columnName: string, filterColumnValues: any[]): boolean { 

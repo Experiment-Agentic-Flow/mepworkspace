@@ -1,6 +1,6 @@
 <div style="align-items: center; display: flex; margin-right:15px;">
     <div class="dropdown button">
-        <button id="{{id}}" class="btn btn-primary dropdown-toggle filter-size" type="button" data-toggle="dropdown" data-placement="top" aria-expanded="false" (click)="openDropDown($event)">
+        <button id="{{id}}" class="btn btn-primary dropdown-toggle filter-size" type="button" data-toggle="dropdown" data-placement="top" aria-expanded="false" (click)="openDropDown()">
             <span id="{{id}}-text">{{filterSource.displayName}}</span>
             <div *ngIf="filterSource.filterCount>0" class="rectangle"> <span class="userCountNumber">{{filterSource.filterCount}}</span></div>
             <span style="margin-left: 17px;" class="caret"></span>

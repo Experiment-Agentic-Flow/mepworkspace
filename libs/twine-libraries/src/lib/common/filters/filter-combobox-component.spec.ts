@@ -9,6 +9,7 @@ import { PrimaryButtonComponent } from '../buttons/PrimaryButtonComponent';
 import { SecondaryButtonComponent } from '../buttons/SecondaryButtonComponent';
 import { CustomCheckBoxComponent } from '../checkbox/CustomCheckBoxComponent';
 import { FilterSource } from './filter-component';
+import { CommonModule } from '@angular/common';
 
 describe(FilterComboBoxComponent.name, () => {
     let component: FilterComboBoxComponent;
@@ -61,7 +62,7 @@ describe(FilterComboBoxComponent.name, () => {
       helper.cantHaveIds(["select-all", "clear", "value-input"]);
     });
 
-    it("can select al and deselect some", () => {
+    it("can select all and deselect some", () => {
       component.selectAll();
       fixture.detectChanges();
       expect(component.filterSource.filterCount).toBe(component.filterSource.source.length);
@@ -69,12 +70,37 @@ describe(FilterComboBoxComponent.name, () => {
       component.filterChecked(component.filterSource.dispalySource[0]);
       fixture.detectChanges();
       expect(component.filterSource.filterCount).toBe(component.filterSource.source.length - 1);
+
+      component.clearFilterOption();
+      fixture.detectChanges();
+      expect(component.filterSource.filterCount).toBe(0);
+    });
+
+    it("can open drop down and close it", ()=>{
+      component.openDropDown();
+      fixture.detectChanges();
+      expect(component.hideFilter).toBeTruthy();
+
+      component.cancelFilter();
+      fixture.detectChanges();
+      expect(component.hideFilter).toBeFalsy();
+
+      component.openDropDown();
+      fixture.detectChanges();
+
+      const spy = spyOn(component.searchFilter, 'emit').and.callThrough();
+      component.filterData();
+      expect(spy).toHaveBeenCalled();
     });
 
     it("can find items", () => {
       component.input = "A";
       fixture.detectChanges();
       expect(component.filterSource.foundItems.length).toBe(2);
+
+      component.input = "";
+      fixture.detectChanges();
+      expect(component.filterSource.foundItems.length).toBe(3);
 
       let helper = new TestHelper(fixture.debugElement);
       helper.mustHaveIds["clearsearch"];
