@@ -145,12 +145,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.bindHotkeys();
   }
 
-  bindHotkeys(){
+  bindHotkeys() {
     this.hotkeysService.add(
       new Hotkey(
         'esc',
         (event: KeyboardEvent, combo: string): ExtendedKeyboardEvent => {
-
           const e: ExtendedKeyboardEvent = event;
           e.returnValue = false; // Prevent bubbling
           this.cancelEdit();
@@ -474,8 +473,10 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   cancelEdit() {
-    this.tickSheetDataGrid.instance.cancelEditData();
-    this.isEditing = false;
+    if (!this.runPending) {
+      this.tickSheetDataGrid.instance.cancelEditData();
+      this.isEditing = false;
+    }
   }
 
   onRowUpdating(event) {
