@@ -105,6 +105,7 @@ export class DxiColumnTestDoubleComponent {
   @Input() sortIndex;
   @Input() cssClass;
   @Input() calculateSortValue;
+  @Input() allowReordering;
 }
 
 @Component({ selector: 'dxo-selection', template: '' })
