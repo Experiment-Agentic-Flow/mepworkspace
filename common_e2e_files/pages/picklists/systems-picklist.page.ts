@@ -17,6 +17,8 @@ export class SystemsPicklistPage {
     addPicklistButton = element(by.id('btnAddMaterialNew'));
     createNewSystemButton = element(by.css('[class="system-select-create"]'));
     nextBeginTakeoffButton = element(by.id('btnBeginTakeoff'));
+    removeThisSystemButton = element(by.id('btnRemoveSystemNew'));
+    removeSystemOnPopupButton = element(by.css('[aria-label="Remove"]'));
 
 
 
@@ -38,6 +40,7 @@ export class SystemsPicklistPage {
     potableWaterColdSystemDisplayed = element(by.cssContainingText('.static-estimate-name', ' Potable Water, Cold '));
     testSystemNameSystemDisplayed = element(by.cssContainingText('.static-estimate-name', ' Test System Name '));
     allStaticEstimateNames = element.all(by.css('[class="static-estimate-name"]'));
+    jobItemsSystemDisplayed = element(by.cssContainingText('.static-estimate-name', ' Job Items '));
 
     // Added Picklists displayed after system has been added
     copperTypeLPressAddedPicklist = element(by.cssContainingText('.picklist-element', ' Copper, Type L, Press '));
@@ -404,6 +407,33 @@ export class SystemsPicklistPage {
         browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.picklistItems);
        
         return this.picklistItems.get(rowNumber).getAttribute('value');
+    };
+
+    public clickRemoveThisSystemButton(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.removeThisSystemButton);
+       
+        this.removeThisSystemButton.click();
+
+    };
+
+    public clickRemoveSystemOnPopupButton(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.removeSystemOnPopupButton);
+       
+        this.removeSystemOnPopupButton.click();
+
+    };
+
+    public returnJobItemsSystemDisplayed(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.jobItemsSystemDisplayed);
+      
+        return this.jobItemsSystemDisplayed.getText();
+
     };
  
 }; // end SystemsPicklistPage

@@ -5,6 +5,7 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 
 
+
 describe('Add System Delete Picklist Then Cancel', () => {
 
     beforeAll(() => {
@@ -16,7 +17,7 @@ describe('Add System Delete Picklist Then Cancel', () => {
         
         systemsHelper.addSystemDeletePicklistCancel();
 
-     });
+    });
      
     afterEach(() => {
 
@@ -25,10 +26,17 @@ describe('Add System Delete Picklist Then Cancel', () => {
             .get('browser')
             .then(function (browserLog) {
                 console.log('\n log: ' + require('util').inspect(browserLog));
-            });
+        });
             
     });
 
+    afterAll(() => {        
+
+        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+
+        hcui_navigationHelperUtil.navigateToLogout();
+
+    });
 
     it('Test01 should cancel and then the original picklist Black Malleable Iron, 150#, Threaded is displayed',
         () => {
