@@ -34,11 +34,11 @@ export class CosttypesettingsComponent implements OnInit {
 
   enableText: boolean = false;
 
-  
+
 
   @Input()
   dateModifiedSettings: Date
-  
+
   costtypeSettings: CosttypeSettingsDto;
   costtype : CostTypeDto
   public consts = costTypeHeaderConsts;
@@ -48,29 +48,28 @@ export class CosttypesettingsComponent implements OnInit {
   onUpdate = new EventEmitter<any>();
 
   onNotifyDateModified(date:any):void {
-  debugger;
     this.dateModifiedSettings = date;
   }
 
-  
+
 
   constructor() {
-    
+
     this.dateModifiedSettings = new Date();
     this.createdOn = new Date();
     this.name = new TextInputLogic();
     this.name.validateKey = () => this.validateNameKey();
-    this.name.validateBlur = () => this.validateNameBlur();    
+    this.name.validateBlur = () => this.validateNameBlur();
   }
 
   ngOnInit() {
-    
+
     this.name.setInitialValue('Cost Type Table');
-    
+
   }
 
   beginEdit() {
-    
+
     this.name.focused = true;
   }
 
