@@ -29838,7 +29838,7 @@ var MEPCanvas = (function(self) {
     }
 
     self.callback({
-      name: "loadAnnotationsCallback",
+      name: self.CALLBACK.loadAnnotationsCallback,
       type: "notify",
       data: { notifyConnectedClient: true }
     });
@@ -29863,7 +29863,7 @@ var MEPCanvas = (function(self) {
 
   function clearAnnotations() {
     self.callback({
-      name: "unloadAnnotationsCallback",
+      name: self.CALLBACK.unloadAnnotationsCallback,
       type: "notify",
       data: { notifyConnectedClient: false }
     });
@@ -29893,12 +29893,12 @@ var MEPCanvas = (function(self) {
       self.runInProgress = false;
       enableAll();
     }
-
+    self.canvas.fire(self.EVENTS.startRun, {tool: tool});
     setHoverCursor(tool);
   }
 
   function changeMode(mode) {
-    self.canvas.fire("custom:toggleCrosshair");
+    self.canvas.fire(self.EVENTS.toggleCrosshair);
     if (self.mode.name === mode.name) {
       self.mode.name = "Select";
     } else {
@@ -30614,11 +30614,11 @@ var MEPCanvas = (function(self) {
   }
 
   function endRun(continueRun) {
-    self.canvas.fire("custom:endRun", { continueRun: continueRun });
+    self.canvas.fire(self.EVENTS.endRun, { continueRun: continueRun });
   }
 
   function sendElevationChange(elevation) {
-    self.canvas.fire("custom:setElevation", { elevation: elevation });
+    self.canvas.fire(self.EVENTS.setElevation, { elevation: elevation });
   }
 
   function deleteAnnotation(deleteObject, removeGroup) {
@@ -30642,7 +30642,7 @@ var MEPCanvas = (function(self) {
   }
 
   function cancelRun(isExternal) {
-    self.canvas.fire("custom:cancelRun", isExternal);
+    self.canvas.fire(self.EVENTS.cancelRun, isExternal);
   }
 
   function setUoMList(uomList) {
@@ -30655,10 +30655,10 @@ var MEPCanvas = (function(self) {
   }
   function setCalibrateKnownLength(knownLength) {
     self.knownLength = knownLength;
-    self.canvas.fire("custom:calculateCalibration");
+    self.canvas.fire(self.EVENTS.calculateCalibration);
   }
   function cleanupCalibration() {
-    self.canvas.fire("custom:cleanupCalibration");
+    self.canvas.fire(self.EVENTS.cleanupCalibration);
   }
 
   function setDrawingScale(scale) {
@@ -31498,6 +31498,8 @@ var MEPCanvas = (function (self) {
         notifyActionPreventedCallBack: 'notifyActionPreventedCallBack',
         startLoadScreenCallBack: 'startLoadScreenCallBack',
         completeLoadScreenCallBack: 'completeLoadScreenCallBack',
+        loadAnnotationsCallback: 'loadAnnotationsCallback',        
+        unloadAnnotationsCallback: 'unloadAnnotationsCallback',
         objectsSelectedCallBack: 'objectsSelectedCallBack',
         deleteAnnotationCallBack: 'deleteAnnotationCallBack',
         toolChangedCallBack: 'toolChangedCallBack',
@@ -31516,6 +31518,17 @@ var MEPCanvas = (function (self) {
         linkedViewInitialPointPlaced: 'linkedViewInitialPointPlaced',
         linkedViewSecondaryPointPlaced: 'linkedViewSecondaryPointPlaced'
     };
+
+    self.EVENTS = {
+        startRun: 'custom:startRun',
+        endRun: 'custom:endRun',
+        cancelRun: 'custom:cancelRun',
+        toggleCrosshair: 'custom:toggleCrosshair',
+        setElevation: 'custom:setElevation',
+        calculateCalibration: 'custom:calculateCalibration',
+        cleanupCalibration: 'custom:cleanupCalibration',
+        newObjectAdded: 'custom:newObjectAdded'
+    }
 
     return self;
 }(MEPCanvas || {}));
@@ -33372,7 +33385,7 @@ var MEPCanvas = (function(self) {
   //Object event functions, handlers for object moving, modified and added events
 
   self.bindObjectEvents = function() {
-    self.canvas.on("custom:newObjectAdded", onNewObjectAdded);
+    self.canvas.on(self.EVENTS.newObjectAdded, onNewObjectAdded);
     self.canvas.on("object:moving", onObjectMoving);
     self.canvas.on("object:modified", onObjectModified);
     self.canvas.on("key:down", onKeyDown);
@@ -33646,7 +33659,7 @@ var MEPCanvas = (function (self) {
 
             });
 
-        self.canvas.on('custom:toggleCrosshair', function (e) {
+        self.canvas.on(self.EVENTS.toggleCrosshair, function (e) {
             self.canvas.remove(horizontalLine);
             self.canvas.remove(verticalLine);
             self.canvas.requestRenderAll();
@@ -34524,7 +34537,7 @@ var MEPCanvas = (function (self) {
                           );
                         runStarted = false;
                         self.canvas.add(circle2);
-                        self.canvas.fire('custom:calculateCalibration');
+                        self.canvas.fire(self.EVENTS.calculateCalibration);
                     }
 
 
@@ -34564,7 +34577,7 @@ var MEPCanvas = (function (self) {
                 }
             });
 
-        self.canvas.on('custom:calculateCalibration',
+        self.canvas.on(self.EVENTS.calculateCalibration,
             function(o) {
                 if (self.knownLength.value > 0 &&
                     self.knownLength.uom !== null &&
@@ -34575,7 +34588,7 @@ var MEPCanvas = (function (self) {
 
             });
 
-        self.canvas.on('custom:cleanupCalibration',
+        self.canvas.on(self.EVENTS.cleanupCalibration,
             function(o) {
                 if (self.calibratingScale) {
                     self.canvas.remove(circle);
@@ -34737,7 +34750,7 @@ var MEPCanvas = (function (self) {
                             self.canvas.remove(circle);
                         } else {
                             circle.setCoords();
-                            self.canvas.fire('custom:newObjectAdded', circle);
+                            self.canvas.fire(self.EVENTS.newObjectAdded, circle);
                             circle = null;
                             options.groupId = '';
                             options.detailScaleMultiplier = null;
@@ -34797,11 +34810,11 @@ var MEPCanvas = (function(self) {
     var polarActive = false;
 
     self.canvas.on("mouse:up", function(event) {
-      if (isConnectedLine()) {
-        if (self.isIsoMode && self.keys.manager.isCapturing()) {
-          self.keys.manager.endCapture();
-        }
-      }
+      // if (isConnectedLine()) {
+      //   if (self.isIsoMode && self.keys.manager.isCapturing()) {
+      //     self.keys.manager.endCapture();
+      //   }
+      // }
 
       // if we are capturing keyboard input, we need to finish with
       //  space or esc before we can draw the endpoint
@@ -34883,13 +34896,10 @@ var MEPCanvas = (function(self) {
 
           if (lines.length === 0) {
             var connection = [{ attach: "start", line: line }];
-          //  var connectionId = [{ attach: "start", lineId: line.id }];
+            //  var connectionId = [{ attach: "start", lineId: line.id }];
             circle = self.objects.buildCircle(options, line.x1, line.y1, null, line);
 
-            self.connections.connect(
-              circle,
-              connection
-            );
+            self.connections.connect(circle, connection);
 
             if (self.tool.continuedRun) {
               //update the first point with the continued run info if this is a continued run
@@ -34911,20 +34921,14 @@ var MEPCanvas = (function(self) {
             }
           } else if (polarActive) {
             var connections = [{ attach: "end", line: lines[lines.length - 1] }, { attach: "start", line: line }];
-           // var connectionIds = [{ attach: "end", lineId: lines[lines.length - 1].id }, { attach: "start", lineId: line.id }];
+            // var connectionIds = [{ attach: "end", lineId: lines[lines.length - 1].id }, { attach: "start", lineId: line.id }];
             circle = self.objects.buildCircle(options, lines[lines.length - 1].x2, lines[lines.length - 1].y2, lines[lines.length - 1], line);
-            self.connections.connect(
-              circle,
-              connections
-            );
+            self.connections.connect(circle, connections);
           } else {
             var connections2 = [{ attach: "end", line: lines[lines.length - 1] }, { attach: "start", line: line }];
-          //  var connection2Ids = [{ attach: "end", lineId: lines[lines.length - 1].id }, { attach: "start", lineId: line.id }];
+            //  var connection2Ids = [{ attach: "end", lineId: lines[lines.length - 1].id }, { attach: "start", lineId: line.id }];
             circle = self.objects.buildCircle(options, line.x1, line.y1, lines[lines.length - 1], line);
-            self.connections.connect(
-              circle,
-              connections2
-            );
+            self.connections.connect(circle, connections2);
           }
 
           if (self.keys.active === self.keybindings["disconnect"] || self.keys.active === self.keybindings["disconnect"].toUpperCase()) {
@@ -35060,12 +35064,9 @@ var MEPCanvas = (function(self) {
             self.canvas.add(line);
 
             var connection = [{ attach: "start", line: line }];
-          //  var connectionId = { attach: "start", lineId: line.id };
-           // lastCircle.connectionIds.push(connectionId);
-            self.connections.connect(
-              lastCircle,
-              connection
-            );
+            //  var connectionId = { attach: "start", lineId: line.id };
+            // lastCircle.connectionIds.push(connectionId);
+            self.connections.connect(lastCircle, connection);
 
             lastCircle.line2 = line;
             lastCircle.line2Id = line.id;
@@ -35141,7 +35142,11 @@ var MEPCanvas = (function(self) {
           /* end run */
           endRun();
         } else if (e.which === self.HOTKEYS.Escape) {
-          cancelRun();
+          if (objectsToSave.length > 1) {
+            undo();
+          } else {
+            cancelRun();
+          }
         } else if (e.key === self.keybindings["disconnect"]) {
           //disconnected Run
           line.counted = false;
@@ -35157,13 +35162,13 @@ var MEPCanvas = (function(self) {
       }
     });
 
-    self.canvas.on("custom:endRun", function(e) {
+    self.canvas.on(self.EVENTS.endRun, function(e) {
       if (isConnectedLine()) {
         endRun(e.continueRun);
       }
     });
 
-    self.canvas.on("custom:setElevation", function(e) {
+    self.canvas.on(self.EVENTS.setElevation, function(e) {
       if (isConnectedLine()) {
         setElevation(e.elevation);
       }
@@ -35376,11 +35381,34 @@ var MEPCanvas = (function(self) {
       }
     }
 
-    self.canvas.on("custom:cancelRun", function(external) {
+    self.canvas.on(self.EVENTS.cancelRun, function(external) {
       if (isConnectedLine()) {
         cancelRun(external);
       }
     });
+
+    function undo() {
+      //remove working line
+      if (line && line.decorations) line.removeDecorations();
+      self.canvas.remove(line);
+      //set working line to last saved line
+
+      //remove last circle and last saved line
+      self.canvas.remove(objectsToSave[objectsToSave.length - 1]);
+      if (objectsToSave[objectsToSave.length - 1].decorations) objectsToSave[objectsToSave.length - 1].removeDecorations();
+      objectsToSave.pop();
+      self.canvas.remove(objectsToSave[objectsToSave.length - 1]);
+      if (objectsToSave[objectsToSave.length - 1].decorations) objectsToSave[objectsToSave.length - 1].removeDecorations();
+      objectsToSave.pop();
+      if (objectsToSave.length > 1) {
+        line = objectsToSave[objectsToSave.length - 1].connections[1].line;
+      } else if (objectsToSave.length === 1) {
+        line = objectsToSave[objectsToSave.length - 1].connections[0].line;
+      }
+      self.canvas.add(line);
+      line.showDecorations(false);
+      self.canvas.renderAll();
+    }
 
     function cancelRun(external) {
       runStarted = false;
@@ -35595,14 +35623,14 @@ var MEPCanvas = (function (self) {
                 }
             });
 
-        self.canvas.on('custom:endRun',
+        self.canvas.on(self.EVENTS.endRun,
             function (e) {
                 if (isConnectedPolygon()) {
                     endRun();
                 }
             });
 
-        self.canvas.on('custom:cancelRun',
+        self.canvas.on(self.EVENTS.cancelRun,
             function (external) {
                 if (isConnectedPolygon()) {
                     cancelRun(external);
@@ -35989,12 +36017,7 @@ var MEPCanvas = (function (self) {
 
                 var path = self.objects.buildPath(event.path, options);
                 objectsToSave.push(path);
-                //self.canvas.fire('custom:newObjectAdded', path);
-                //self.utils.resetActiveTool();
-
-                //options.groupId = '';
                 self.currentRun = objectsToSave;
-                //  self.getCurrentRunCallBack();
                 self.callback({ name: self.CALLBACK.getCurrentRunCallBack, type: "notify", data: { currentRun: self.currentRun } });
             });
 
@@ -36008,14 +36031,14 @@ var MEPCanvas = (function (self) {
                 }
             });
 
-        self.canvas.on('custom:endRun',
+        self.canvas.on(self.EVENTS.endRun,
             function () {
                 if (isHighlighter()) {
                     endRun();
                 }
             });
 
-        self.canvas.on('custom:cancelRun',
+        self.canvas.on(self.EVENTS.cancelRun,
             function (external) {
                 if (isHighlighter()) {
                     cancelRun(external);
@@ -36159,14 +36182,14 @@ var MEPCanvas = (function (self) {
                 }
             });
 
-        self.canvas.on('custom:endRun',
+        self.canvas.on(self.EVENTS.endRun,
             function () {
                 if (isLinkedView()) {
                     endRun();
                 }
             });
 
-        self.canvas.on('custom:cancelRun',
+        self.canvas.on(self.EVENTS.cancelRun,
             function (external) {
                 if (isLinkedView()) {
                     cancelRun(external);
@@ -36345,17 +36368,21 @@ var MEPCanvas = (function(self) {
       if (isPointGroup() && e.which === self.HOTKEYS.Enter) {
         endRun();
       } else if (isPointGroup() && e.which === self.HOTKEYS.Escape) {
-        cancelRun();
+        if (objectsToSave.length > 1) {
+          undo();
+        } else {
+          cancelRun();
+        }
       }
     });
 
-    self.canvas.on("custom:endRun", function() {
+    self.canvas.on(self.EVENTS.endRun, function() {
       if (isPointGroup()) {
         endRun();
       }
     });
 
-    self.canvas.on("custom:cancelRun", function(external) {
+    self.canvas.on(self.EVENTS.cancelRun, function(external) {
       if (isPointGroup()) {
         cancelRun(external);
       }
@@ -36376,6 +36403,12 @@ var MEPCanvas = (function(self) {
       else{
         cancelRun(false);
       }
+    }
+
+    function undo(){
+      self.canvas.remove(objectsToSave[objectsToSave.length - 1]);
+      objectsToSave.pop();
+      self.canvas.renderAll();
     }
 
     function cancelRun(external) {
@@ -36472,7 +36505,7 @@ var MEPCanvas = (function (self) {
                             self.canvas.remove(rectangle);
                         } else {
                             rectangle.setCoords();
-                            self.canvas.fire('custom:newObjectAdded', rectangle);
+                            self.canvas.fire(self.EVENTS.newObjectAdded, rectangle);
                             rectangle = null;
                             options.detailScaleMultiplier = null;
                             options.workspaceId = '';
@@ -36591,7 +36624,7 @@ var MEPCanvas = (function (self) {
                         } else {
                             rectangle.detailScale = self.DRAWINGSCALE;
                             rectangle.setCoords();
-                            self.canvas.fire('custom:newObjectAdded', rectangle);
+                            self.canvas.fire(self.EVENTS.newObjectAdded, rectangle);
                             rectangle = null;
                             self.utils.resetActiveTool();
                         }
@@ -36728,14 +36761,14 @@ var MEPCanvas = (function (self) {
                 }
             });
 
-        self.canvas.on('custom:endRun',
+        self.canvas.on(self.EVENTS.endRun,
             function () {
                 if (isSearchResult()) {
                     endRun();
                 }
             });
 
-        self.canvas.on('custom:cancelRun',
+        self.canvas.on(self.EVENTS.cancelRun,
             function (external) {
                 if (isSearchResult()) {
                     cancelRun(external);
@@ -36836,7 +36869,7 @@ var MEPCanvas = (function (self) {
                     if (sticky) {
 
                         sticky.setCoords();
-                        self.canvas.fire('custom:newObjectAdded', sticky);
+                        self.canvas.fire(self.EVENTS.newObjectAdded, sticky);
                         self.utils.resetActiveTool();
                         self.canvas.setActiveObject(sticky);
                         sticky.enterEditing();
