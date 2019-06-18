@@ -10,9 +10,9 @@
 
         <div [ngStyle]="{'display' :hideFilter === true? 'block' : 'none'}" class="dropdown-menu dropdown-menu-right dropdown-size" (click)="onClickEvent($event)" >
             <div style="margin:16px 16px 0px 16px;">
-                <div class="expandCollapse" style="cursor: pointer" (click)="onExpandCollapseClick()">
-                    <!-- TODO: Use font sheet? -->
-                    <mat-icon [svgIcon]="showFilterOptions ? 'common:collapse' : 'common:expand'" inline="true" class="expandCollapseIcon"></mat-icon>
+                <div class="expandCollapse centerVertical" style="cursor: pointer;" (click)="onExpandCollapseClick()">
+                    <i *ngIf="!showFilterOptions" class="ticons ticons-arrow_drop_down" style="font-size: 2em; color: #375D9A"></i>
+                    <i *ngIf="showFilterOptions" class="ticons ticons-arrow_next" style="font-size: 2em; color: #375D9A"></i>
                     <span style="font-size: 14px; font-family: Open Sans; line-height: 15px; font-weight: 600; padding-left:10px;"
                           i18n="@@FilterComboBoxComponent_FilterByValues" id="byvalue">Filter by Values</span>
                 </div>
@@ -28,17 +28,15 @@
                     </div>
                     <!--Search textbox-->
                     <div class="d-flex flex-row" style="border: 1px solid rgba(0,0,0,.2); height: 27px; width: 100%; margin-bottom:1px; margin-left: 1px;">
-                        <div>
-                            <!-- TODO: Use font sheet? -->
-                            <mat-icon class="searchicon" svgIcon="wizard:searchmember"></mat-icon>
+                        <div style="font-size: 2em">
+                            <i class="ticons ticons-search"></i>
                         </div>
                         <div class="flex-fill" style="height: 24px;">
                             <input style="border:none; outline: none; margin-top: 1px; width: 100%" id="value-input" [(ngModel)]="input" maxlength="256"/>
                         </div>
                         <!-- hidden may not render icon in 2nd popup; needed to clear text input -->
-                        <div (click)="setClearAndFocus()" *ngIf="input.length > 0" style="cursor: pointer; color: #AEAEB6" id="clearsearch">
-                            <!-- TODO: Use font sheet? -->
-                            <mat-icon svgIcon="wizard:clearsearch"></mat-icon>
+                        <div (click)="setClearAndFocus()" *ngIf="input.length > 0" style="cursor: pointer; color: #AEAEB6; font-size: 2em" id="clearsearch">
+                            <i class="ticons ticons-highlight_off"></i>
                         </div>
                     </div>
 

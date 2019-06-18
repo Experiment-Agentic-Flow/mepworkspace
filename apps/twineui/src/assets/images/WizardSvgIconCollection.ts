@@ -24,11 +24,11 @@ export class WizardSvgIconCollection {
         // TODO: Uncomment once images are copied; use font sheet if applicable
         /*registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
             "cancel",
-            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-cancel.svg")));*/
+            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-cancel.svg")));
         registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
             "clearsearch",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-clear-search.svg")));
-        /*registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
+        registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
             "email",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-email.svg")));*/
         registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
@@ -48,10 +48,10 @@ export class WizardSvgIconCollection {
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-steps-3of3-complete.svg")));
         registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
             "removemember",
-            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-remove-member.svg")));*/
+            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-remove-member.svg")));
         registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
             "searchmember",
-            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-search-member.svg")));
+            sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-search-member.svg")));*/
         registry.addSvgIconLiteralInNamespace(WizardSvgIconCollection.namespace,
             "chevrondown",
             sanitizer.bypassSecurityTrustHtml(require("!svg-inline-loader?classPrefix&idPrefix!./wizard-chevron-down.svg")));
