@@ -1,5 +1,5 @@
 import { Component, OnInit, Input,EventEmitter, AfterViewChecked } from '@angular/core';
-import { CosttypesFacade, CostCenter } from '@hcworkspace/twine-persist';
+import { CosttypesFacade, CostCenter, CosttypesettingsFacade } from '@hcworkspace/twine-persist';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
 import { CosttypeRowComponent } from '../costtype-row/costtype-row.component';
@@ -20,7 +20,7 @@ import {CosttypesettingsComponent} from '../costtypesettings/costtypesettings.co
 })
 export class CosttypeTableComponent implements OnInit, AfterViewChecked {
   @Input() textInput: TextInputLogic;
-
+costTypeName :string;
   recentModifiedDate :Date;
   getElementText = LocalizationManager.getElementText;
   costtypes$ = null;
@@ -31,12 +31,17 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
 
   public focusHelper = new FocusHelper();
  
-  constructor(public costtypefacade: CosttypesFacade) {
+  constructor(public costtypefacade: CosttypesFacade,public costtypeSettingsFacade: CosttypesettingsFacade) {
     this.dateModified=new Date();
     this.recentModifiedDate = new Date();
   }
 
   async ngOnInit() {
+    
+    this.costtypeSettingsFacade.costtypesettings$.subscribe(result => {
+      this.costTypeName= result.name;
+      //this.costtypeSettings.datemodified = this.dateModifiedSettings;
+  });
     this.costtypefacade.allCosttypes$.subscribe(results => {
       this.costTypeData = [];
       results.forEach( result => {
@@ -78,6 +83,10 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
 
   ngAfterViewChecked() {
     this.focusHelper.setFocusOnPendingId();
+    
+    this.costtypeSettingsFacade.costtypesettings$.subscribe(result => {
+      this.costTypeName= result.name;
+    });
   }
 
   costCategoryUpdated(_costTypes: CostTypeDto) {

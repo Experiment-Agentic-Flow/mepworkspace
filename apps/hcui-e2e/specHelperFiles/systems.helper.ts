@@ -1,6 +1,7 @@
 import { browser, by, element, $, $$ } from 'protractor/built'; 
 import { SystemsPicklistPage } from '../../../common_e2e_files/pages/picklists/systems-picklist.page';
 import { UploadDrawingsPage } from '../../../common_e2e_files/pages/drawings/upload-drawings.page';
+import { systemQuestionNames } from 'apps/oldtwine/src/app/estimating/serviceClients/SmartCategoryServiceClients';
 
 
  
@@ -15,8 +16,6 @@ export class SystemsHelper {
 
         systemsPicklistPage.clickAddSystemsButton();
 
-        systemsPicklistPage.selectPotableWaterColdDropdownItem();
-
     };
     
     
@@ -25,6 +24,8 @@ export class SystemsHelper {
         let systemsPicklistPage = new SystemsPicklistPage();
 
         this.commonStepsToAddSystem();
+
+        systemsPicklistPage.selectPotableWaterColdAddSystem();
 
         // this causes the screen to scroll to the bottom of the page
         browser.executeScript('window.scrollTo(0,10000)');
@@ -37,7 +38,7 @@ export class SystemsHelper {
 
         let systemsPicklistPage = new SystemsPicklistPage();
 
-        let result = systemsPicklistPage.returnPotableWaterColdResult();
+        let result = systemsPicklistPage.returnPotableWaterColdSystemDisplayed();
 
         return result;
 
@@ -47,7 +48,7 @@ export class SystemsHelper {
 
         let systemsPicklistPage = new SystemsPicklistPage();
 
-        let result = systemsPicklistPage.returnPicklistCopperTypeLPressResult();
+        let result = systemsPicklistPage.returnCopperTypeLPressAddedPicklist();
 
         return result;
 
@@ -57,11 +58,12 @@ export class SystemsHelper {
 
         let systemsPicklistPage = new SystemsPicklistPage();
 
-        systemsPicklistPage.clickPotableWaterCold();
+        let rowNumber = 0;
+        systemsPicklistPage.clickEditPencilIcon(rowNumber);
 
-        systemsPicklistPage.clickColorSelectorPotableWaterColdLightBlue();
+        systemsPicklistPage.clickColorDisplayedPotableWaterColdSystemLightBlue();
 
-        systemsPicklistPage.clickColorSelectorNavyBlue();
+        systemsPicklistPage.clickColorSelectorPopupNavyBlue();
 
         // this causes the screen to scroll to the bottom of the page
         browser.executeScript('window.scrollTo(0,10000)');
@@ -74,7 +76,7 @@ export class SystemsHelper {
 
         let systemsPicklistPage = new SystemsPicklistPage();
 
-        let result = systemsPicklistPage.returnColorSelectorPotableWaterColdNavyBlue();
+        let result = systemsPicklistPage.returnNewColorDisplayedPotableWaterColdNavyBlue();
 
         return result;
     };
@@ -83,7 +85,8 @@ export class SystemsHelper {
 
         let systemsPicklistPage = new SystemsPicklistPage();
         
-        systemsPicklistPage.clickPotableWaterCold();
+        let rowNumber = 0;
+        systemsPicklistPage.clickEditPencilIcon(rowNumber);
         
         systemsPicklistPage.changeTextOnSystemNameEditField(name);
 
@@ -103,13 +106,10 @@ export class SystemsHelper {
     public addSystemDeletePicklist(): any {
 
         let systemsPicklistPage = new SystemsPicklistPage();
-        let uploadDrawingsPage = new UploadDrawingsPage();
 
-        uploadDrawingsPage.clickNextSelectSystemsButton();
+        this.commonStepsToAddSystem();
 
-        systemsPicklistPage.clickAddSystemsButton();
-
-        systemsPicklistPage.selectHeatingHotWaterReturnDropdownItem();
+        systemsPicklistPage.selectHeatingHotWaterReturnAddSystem();
 
         let rowNumberToDelete = 0;
         let numberOfPicklistItemsToRemove = 4;
@@ -136,8 +136,8 @@ export class SystemsHelper {
 
         let arrayOfPickLists = [];
 
-        arrayOfPickLists[0] = systemsPicklistPage.returnPEXCrimpExpansionPlasticFittingsPicklistDropdown();
-        arrayOfPickLists[1] = systemsPicklistPage.returnPEXCrimpExpansionBrassFittingsPicklistDropdown();
+        arrayOfPickLists[0] = systemsPicklistPage.returnPEXCrimpExpansionPlasticFittingsAddedPicklist();
+        arrayOfPickLists[1] = systemsPicklistPage.returnPEXCrimpExpansionBrassFittingsAddedPicklist();
 
         return arrayOfPickLists;
 
@@ -160,8 +160,138 @@ export class SystemsHelper {
 
         let systemsPicklistPage = new SystemsPicklistPage();
 
-        return systemsPicklistPage.potableWaterCold.isPresent();
+        //return systemsPicklistPage.potableWaterColdAddedSystem.isPresent();
+        let result = systemsPicklistPage.isPotableWaterColdSystemDisplayed();
 
+        return result;
+
+    };
+
+    public addSystemChangePicklist(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+
+        this.commonStepsToAddSystem();
+
+        systemsPicklistPage.selectCondensedWaterAddSystem();
+
+        let rowNumber = 0;
+        systemsPicklistPage.clickPickListDropdownEditorIcon(rowNumber);
+
+        systemsPicklistPage.selectCopperTypeL955SolderedPicklistDropdown();
+
+        systemsPicklistPage.clickSaveButton();
+
+    };
+
+    public verifyAddSystemChangePicklist(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+
+        let result = systemsPicklistPage.returnCopperTypeL955SolderedAddedPicklist();
+
+        return result;
+
+    };
+
+    public addSystemAddPicklist(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+
+        this.commonStepsToAddSystem();
+
+        systemsPicklistPage.selectSteamCondensateAddSytem();
+
+        systemsPicklistPage.clickAddPicklistButton();
+
+        let rowNumber = 2;
+        systemsPicklistPage.clickPickListDropdownEditorIcon(rowNumber);
+
+        systemsPicklistPage.selectForgedSteel3000ThreadedPicklistDropdown();
+
+        systemsPicklistPage.clickSaveButton();
+
+    };
+
+    public verifyAddSystemAddPicklist(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+
+        let result = systemsPicklistPage.returnforgedSteel3000ThreadedAddedPicklist();
+
+        return result;
+
+    };
+
+    private commonStepsToCreateSystem(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+
+        this.commonStepsToAddSystem();
+
+        systemsPicklistPage.clickCreateNewSystemButton();
+
+        let name = 'Test System Name';
+        systemsPicklistPage.enterNameTextBoxCreateNewSystem(name);
+
+        // click US and then Metric - to make sure both work
+        systemsPicklistPage.selectUSCustomaryUnitsFeetInchesRadioButton();
+        systemsPicklistPage.selectMetricCentimetersMetersRadioButton();
+
+        systemsPicklistPage.clickSaveSystemButtonCreateNewSystem();
+
+    };
+
+    public addSystemCreateSystemSave(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+
+        this.commonStepsToCreateSystem();
+
+        systemsPicklistPage.clickAddPicklistButton();
+
+        let rowNumber = 0;
+        systemsPicklistPage.clickPickListDropdownEditorIcon(rowNumber);
+
+        systemsPicklistPage.selectCopperTypeL955SolderedPicklistDropdown();
+
+        systemsPicklistPage.clickSaveSystemButton();
+
+    };
+
+    public verifyAddSystemCreateSystemSave(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+
+        //let result = systemsPicklistPage.returnTestSystemNameSystemDisplayed();
+        //return result;
+
+        let arrayOfNewSystemAndPickList = [];
+
+        arrayOfNewSystemAndPickList[0] = systemsPicklistPage.returnTestSystemNameSystemDisplayed();
+        arrayOfNewSystemAndPickList[1] = systemsPicklistPage.returnCopperTypeL955SolderedAddedPicklist();
+
+        return arrayOfNewSystemAndPickList;
+
+    };
+
+    public addSystemCreateSystemCancel(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+
+        this.commonStepsToCreateSystem();
+
+        systemsPicklistPage.clickCancelAddSystemButton();
+
+    };
+
+    public verifyAddSystemCreateSystemCancel(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+
+        let result = systemsPicklistPage.countOfAllStaticEstimateNames();
+
+        return result;
     };
  
 }; // end SystemsHelper

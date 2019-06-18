@@ -23,7 +23,7 @@ import {
   picklistsReducer
 } from '@hcworkspace/persist';
 import { PicklistsEffects, PicklistsFacade } from '@hcworkspace/persist';
-
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
 
 export const picklistRoutes: Route[] = [{ path: '', component: PicklistComponent, canActivate: [MepAuthGuard] }];
 
@@ -33,6 +33,7 @@ export const picklistRoutes: Route[] = [{ path: '', component: PicklistComponent
     RouterModule,
     DxButtonModule, DxSelectBoxModule, DxValidatorModule, DxTextBoxModule, DxValidationSummaryModule,
     DxListModule, DxPopupModule, DxFormModule,
+    UtilsCommonModule,
     NgSelectModule,
     FormsModule,
     ShareModule,
