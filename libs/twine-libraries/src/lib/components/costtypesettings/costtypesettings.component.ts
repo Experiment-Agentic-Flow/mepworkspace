@@ -7,8 +7,9 @@ import { TextInputLogic } from '../../common/textinput/TextInputLogic';
 import 'rxjs/add/operator/map';
 import { Guid } from 'guid-typescript';
 import { CostType } from '../costtype-row/costtype-row.component';
-import { CostTypeDto } from '@hcworkspace/twine-persist';
+import { CostTypeDto, CosttypesettingsFacade } from '@hcworkspace/twine-persist';
 import { CosttypeSettingsDto } from 'libs/twine-persist/src/lib/costtypesettings/models/costtypesettings';
+import { Key } from 'wijmo/wijmo';
 
 export const costTypeHeaderConsts = {
   maxLengths: {
@@ -17,13 +18,17 @@ export const costTypeHeaderConsts = {
 
   minLengths: {
     costtypeheadername: 3
-  }
+  },
+  key: 'costlibrary'
 };
 
 @Component({
   selector: 'hcworkspace-costtypesettings',
   templateUrl: './costtypesettings.component.html',
-  styleUrls: ['./costtypesettings.component.scss']
+  styleUrls: ['./costtypesettings.component.scss'],
+  host: {
+    '(document:keyup)': 'onKeyUp($event)'
+  }
 })
 export class CosttypesettingsComponent implements OnInit {
   //dateModifiedSettings: Date;
@@ -31,7 +36,7 @@ export class CosttypesettingsComponent implements OnInit {
   isSidePanel: boolean = false;
   costTypeHeader$ = null;
   public name: TextInputLogic;
-
+  datemodified: Date;
   enableText: boolean = false;
 
 
@@ -42,30 +47,41 @@ export class CosttypesettingsComponent implements OnInit {
   costtypeSettings: CosttypeSettingsDto;
   costtype : CostTypeDto
   public consts = costTypeHeaderConsts;
+  public key = costTypeHeaderConsts.key;
 
 
   @Input() textInput: TextInputLogic;
   onUpdate = new EventEmitter<any>();
+ 
 
   onNotifyDateModified(date:any):void {
     this.dateModifiedSettings = date;
   }
 
 
-
-  constructor() {
-
+  constructor(private costtypeSettingsFacade: CosttypesettingsFacade) {
+    
     this.dateModifiedSettings = new Date();
     this.createdOn = new Date();
     this.name = new TextInputLogic();
+    this.datemodified = new Date();
     this.name.validateKey = () => this.validateNameKey();
-    this.name.validateBlur = () => this.validateNameBlur();
+    this.name.validateBlur = () => this.validateNameBlur();   
+    // this.costtypeSettingsFacade.allCosttypesettings$.subscribe(results => {
+    //   this.costtypeSettings = <CosttypeSettingsDto[]>results;
+    // }); 
   }
 
   ngOnInit() {
+    this.costtypeSettingsFacade.loadAll();
+    this.costtypeSettingsFacade.costtypesettings$.subscribe(result => {
+        this.costtypeSettings = result;
+        this.name.setInitialValue(this.costtypeSettings.name);
+        //this.costtypeSettings.datemodified = this.dateModifiedSettings;
+    });
+    // if (!this.costtypeSettings) this.costtypeSettings = new CostTypeDto();
 
-    this.name.setInitialValue('Cost Type Table');
-
+    
   }
 
   beginEdit() {
@@ -104,4 +120,30 @@ export class CosttypesettingsComponent implements OnInit {
 
     return true;
   }
+
+  onTabKeyEsc(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.beginEdit();
+    }
+  }
+
+  applyNameChanges() {
+    
+    debugger;
+    if (this.name.hasError) {
+      return;
+    }
+
+    if (this.name.value == undefined) return;
+
+    if (this.name.value != undefined) {
+      const trim = this.name.value.trim();
+      if (trim.length == 0) return;
+    }
+  
+    this.costtypeSettings.name = this.name.value;
+   // this.costtypeSettings.datemodified = new Date();
+    this.costtypeSettingsFacade.editCosttypeSettings(this.costtypeSettings);
+  }
+
 }
