@@ -12,7 +12,7 @@ export class MenuPage {
     systemsLink = element(by.css('[ng-reflect-router-link="//material"]'));
     takeoffLink = element(by.css('[ng-reflect-router-link="//takeoff"]'));
     ticksheetLink = element(by.css('[ng-reflect-router-link="//ticksheet"]'));
-    closeoutLink = element(by.css('[ng-reflect-router-link="//closeout"]'));
+    closeoutLink = element(by.id('Closeout'));
     itemsLlink = element(by.css('[ng-reflect-router-link="//item"]'));
     backToEstimatesLink = element(by.id('btnBackEstimates'));
     signOutLink = element(by.id('user'));
