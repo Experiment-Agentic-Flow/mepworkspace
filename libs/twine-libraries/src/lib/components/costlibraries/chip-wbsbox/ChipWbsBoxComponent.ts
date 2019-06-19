@@ -1,449 +1,472 @@
-import { Component, EventEmitter, Input, Output, SimpleChanges, ChangeDetectorRef } from "@angular/core";
-import { Key } from "wijmo/wijmo";
+import { Component, EventEmitter, Input, Output, SimpleChanges, ChangeDetectorRef } from '@angular/core';
+import { Key } from 'wijmo/wijmo';
 
-import { ChipItem, BaseChipConfig, ChipSelectionLogic, ChipComponent } from "../chip/ChipComponent"
-import { TextInputLogic } from "../../../common/textinput/TextInputLogic"
+import { ChipItem, BaseChipConfig, ChipSelectionLogic, ChipComponent } from '../chip/ChipComponent';
+import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 
 export const ChipWbsBoxConsts = {
-    maxLengths: {
-        name: 50,
-    }
-}
+  maxLengths: {
+    name: 30
+  }
+};
 // Chip in WBS bounding box in cost library creation wizard
 @Component({
-    selector: 'chip-wbsbox',
-    templateUrl: './ChipWbsBoxComponent.html',
-    styleUrls: [
-        "./ChipWbsBoxComponent.css"
-    ]
+  selector: 'chip-wbsbox',
+  templateUrl: './ChipWbsBoxComponent.html',
+  styleUrls: ['./ChipWbsBoxComponent.css']
 })
 export class ChipWbsBoxComponent {
-    @Input() id: string;
-    @Input() textInput: TextInputLogic;
-    @Input() config: BaseChipConfig;
-    @Input() wbsBoxTitle: string;
-    // Multiple rows or single
-    @Input() set multiple(value: boolean) { this.chipSelector.multiple = value; }
-    // Must have id and name props
-    @Input() maxLength: number;
-    @Input() isReadOnly: boolean = true;
-    @Input() isVisible: boolean = false;
-    @Input() placeHolder: string;
-    @Output() onCostCenter = new EventEmitter<any>();
-    @Output() onCostcenterRemove = new EventEmitter<any>();
-    @Output() onEditCostCenterRemove = new EventEmitter<any>();
-    @Output() onTogglePlaceholder = new EventEmitter<any>();
-    @Output() onErrorValidator = new EventEmitter<any>();
-    //For Input Field
-    @Input() backgroundColor: string;
-    @Input() cssBorderBottom: string;
-    placeHolderCache: string;
-    @Input() includeMagicLabel: boolean;
-    @Input() label: string;
-    @Input() itemsSource: any[];
-    // Remember Ids selected in step 1
-    @Input() selectedWbsIds: string[];
-    @Input() cssMarginBottom: string;
-    @Input() cssMarginBtm: string;
-    @Input() cssMarginBtmForError: string;
-    items: ChipItem[] = [];
-    private chipSelector = new ChipSelectionLogic();
-    public consts = ChipWbsBoxConsts;
+  @Input() id: string;
+  @Input() textInput: TextInputLogic;
+  @Input() config: BaseChipConfig;
+  @Input() wbsBoxTitle: string;
+  // Multiple rows or single
+  @Input()
+  set multiple(value: boolean) {
+    this.chipSelector.multiple = value;
+  }
+  // Must have id and name props
+  @Input() maxLength: number;
+  @Input() isReadOnly: boolean = true;
+  @Input() isVisible: boolean = false;
+  @Input() placeHolder: string;
+  @Output() onCostCenter = new EventEmitter<any>();
+  @Output() onCostcenterRemove = new EventEmitter<any>();
+  @Output() onEditCostCenterRemove = new EventEmitter<any>();
+  @Output() onTogglePlaceholder = new EventEmitter<any>();
+  @Output() onErrorValidator = new EventEmitter<any>();
+  //For Input Field
+  @Input() backgroundColor: string;
+  @Input() cssBorderBottom: string;
+  placeHolderCache: string;
+  @Input() includeMagicLabel: boolean;
+  @Input() label: string;
+  @Input() itemsSource: any[];
+  // Remember Ids selected in step 1
+  @Input() selectedWbsIds: string[];
+  @Input() cssMarginBottom: string;
+  @Input() cssMarginBtm: string;
+  @Input() cssMarginBtmForError: string;
+  items: ChipItem[] = [];
+  private chipSelector = new ChipSelectionLogic();
+  public consts = ChipWbsBoxConsts;
+  public chipHasError: boolean;
 
-    // Outputs
-    @Output() onFocusEvent = new EventEmitter();
-    @Output() onFocusOutEvent = new EventEmitter();
-    @Output() onEditingCompletedEvent = new EventEmitter();
-    @Input() restoreFocusOnError: boolean = true;
-    @Input() escapeKeyReverts: boolean = false;
+  // Outputs
+  @Output() onFocusEvent = new EventEmitter();
+  @Output() onFocusOutEvent = new EventEmitter();
+  @Output() onEditingCompletedEvent = new EventEmitter();
+  @Input() restoreFocusOnError: boolean = true;
+  @Input() escapeKeyReverts: boolean = false;
 
-    @Output() selectedWbs = new EventEmitter();
+  @Output() selectedWbs = new EventEmitter();
 
-    constructor(
-        private changeDetectionRef: ChangeDetectorRef
-    ) {
-        this.textInput = new TextInputLogic();
-        this.textInput.validatorBlur = () => this.validateNameBlur();
-        this.textInput.validatorKey = () => this.validateNameKey();
+  constructor(private changeDetectionRef: ChangeDetectorRef) {
+    this.textInput = new TextInputLogic();
+    this.textInput.validatorBlur = () => this.validateNameBlur();
+    this.textInput.validatorKey = () => this.validateNameKey();
+  }
+
+  ngOnInit(): void {
+    this.placeHolderCache = this.placeHolder;
+  }
+
+  ngAfterViewChecked() {
+    this.setBackgroundColor();
+    this.setBorderBottom();
+    this.setMarginBottom();
+    this.setMarginBtm();
+    this.setMarginBtmForError();
+    // this.calculateWidth();
+    this.changeDetectionRef.detectChanges();
+  }
+
+  // Its first call is before ngOnInit's
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.itemsSource && changes.itemsSource.currentValue) {
+      this.addChips();
     }
+  }
 
-    ngOnInit(): void {
-        this.placeHolderCache = this.placeHolder;
-    }
+  private addChips() {
+    this.itemsSource
+      .sort((a, b) => Object.throwIfUndefined(a.name).localeCompare(Object.throwIfUndefined(b.name)))
+      .forEach(i => {
+        this.addChip(i, true);
 
-    ngAfterViewChecked() {
-        this.setBackgroundColor();
-        this.setBorderBottom();
-        this.setMarginBottom();
-        this.setMarginBtm();
-        this.setMarginBtmForError();
-       // this.calculateWidth();
-        this.changeDetectionRef.detectChanges();
-    }
-
-    // Its first call is before ngOnInit's
-    ngOnChanges(changes: SimpleChanges) {
-        if (changes.itemsSource && changes.itemsSource.currentValue) {
-            this.addChips();
-        }
-    }
-
-    private addChips() {
-        this.itemsSource.sort((a, b) => Object.throwIfUndefined(a.name).localeCompare(Object.throwIfUndefined(b.name))).forEach(i => {
-            this.addChip(i, true);
-
-            // Apply selection (esp. after coming back from step 2)
-            if (this.isReadOnly === true){
-            if (this.selectedWbsIds.length > 0){
-                let id = this.selectedWbsIds.firstOrDefault(wid => wid == i.id);
-                if (id)
-                    this.chipSelector.chipClicked(id, false, this.items);
-            }
+        // Apply selection (esp. after coming back from step 2)
+        if (this.isReadOnly === true) {
+          if (this.selectedWbsIds.length > 0) {
+            let id = this.selectedWbsIds.firstOrDefault(wid => wid == i.id);
+            if (id) this.chipSelector.chipClicked(id, false, this.items);
           }
-        });
-    }
-
-    saveChip(chipId: string) {
-        const item = this.items.firstOrDefault(i => i.id == chipId);
-        if (item)
-            console.log(`TODO: Save chip: ${chipId}, ${item.text}`);
-    }
-
-    removeChip(chipId: string) {
-        const item = this.items.firstOrDefault(i => i.id == chipId);
-        if (item) {
-            console.log(`TODO: Handle removed chip ${chipId}`);
-            this.items.remove(item);
-            this.placeHolderText();
-            this.calculateWidth();
         }
-        if (this.onCostcenterRemove) {
-            this.onCostcenterRemove.emit(item);
-        }
+      });
+  }
+
+  saveChip(chipId: string) {
+    const item = this.items.firstOrDefault(i => i.id == chipId);
+    if (item) console.log(`TODO: Save chip: ${chipId}, ${item.text}`);
+  }
+
+  removeChip(chipId: string) {
+    const item = this.items.firstOrDefault(i => i.id == chipId);
+    if (item) {
+      console.log(`TODO: Handle removed chip ${chipId}`);
+      this.items.remove(item);
+      this.placeHolderText();
+      this.calculateWidth();
     }
-
-    removeEditingChip(chipId: string){
-        const item = this.items.firstOrDefault(i => i.id == chipId);
-        if (item) {
-            console.log(`TODO: Handle removed chip ${chipId}`);
-            this.items.remove(item);
-            this.placeHolderText();
-            this.calculateWidth();
-        }
-        if (this.onEditCostCenterRemove) {
-            this.onEditCostCenterRemove.emit(item);
-        }
+    if (this.onCostcenterRemove) {
+      this.onCostcenterRemove.emit(item);
     }
+  }
 
-    chipClicked(arg: [string, MouseEvent], chipItem: ChipItem) {
-        //  Just use default impl.
-        this.chipSelector.chipClicked(arg[0], arg[1].shiftKey, this.items);
-        this.selectedWbs.emit(chipItem);
+  removeEditingChip(chipId: string) {
+    const item = this.items.firstOrDefault(i => i.id == chipId);
+    if (item) {
+      console.log(`TODO: Handle removed chip ${chipId}`);
+      this.items.remove(item);
+      this.placeHolderText();
+      this.calculateWidth();
     }
-
-    // public for unit test, which will call updateMultiRow separately
-    addChip(value: any, update: boolean) {
-        // TODO: Check duplicate
-        if (value && value["name"] && value["name"].length > 0) {
-            // TODO: Other id policy
-            const item = this.config.createChipItem(`${value["id"]}`, value["name"]);
-            this.items.push(item);
-            this.placeHolderText();
-        }
+    if (this.onEditCostCenterRemove) {
+      this.onEditCostCenterRemove.emit(item);
     }
+  }
 
-    calculateWidth() {
-        let elem = document.getElementById("textInput") as HTMLInputElement;
-        if (this.textInput.value && this.textInput.value.length > 0) {
-            elem.style.width = elem.value.length + 5 + "ch";
-        }
-        else {
-            elem.style.width = "auto";
-        }
-        if (this.items && this.items.length === 0 && elem.value.length === 0) {
-            elem.style.width = "100%";
-        }
+  chipClicked(arg: [string, MouseEvent], chipItem: ChipItem) {
+    //  Just use default impl.
+    this.chipSelector.chipClicked(arg[0], arg[1].shiftKey, this.items);
+    this.selectedWbs.emit(chipItem);
+  }
+
+  // public for unit test, which will call updateMultiRow separately
+  addChip(value: any, update: boolean) {
+    // TODO: Check duplicate
+    if (value && value['name'] && value['name'].length > 0) {
+      // TODO: Other id policy
+      const item = this.config.createChipItem(`${value['id']}`, value['name']);
+      this.items.push(item);
+      this.placeHolderText();
     }
+  }
 
-    addingCostCenter() {
-        if (this.textInput.hasValue && this.textInput.value && this.textInput.value.trim() !== "") {
-            if (this.items && this.items.length > 0) {
-                var existingItems = this.items.find(x => x.text === this.textInput.value);
-                if (!existingItems) {
-                    this.onCostCenter.emit(this.textInput.value);
-                    this.textInput.value = "";
-                }
-                else {
-                    this.textInput.errorCode = "FieldDataError_CostCenterAlreadyExists";
-                    return;
-                }
-            } else {
-                this.onCostCenter.emit(this.textInput.value);
-                this.textInput.value = "";
-            }
-        }
+  calculateWidth() {
+    let elem = document.getElementById('textInput') as HTMLInputElement;
+    if (this.textInput.value && this.textInput.value.length > 0) {
+      elem.style.width = elem.value.length + 5 + 'ch';
+    } else {
+      elem.style.width = 'auto';
     }
-
-    // event: KeyboardEvent;
-    validateNameKey(): boolean {
-        if (this.textInput.value.length > this.maxLength) {
-            this.textInput.errorCode = "FieldDataError_FieldMustBe30Chars";
-            this.textInput.errorArgs = { maxLength: this.maxLength };
-            return false;
-        }
-        if (this.items.length < 1 && this.textInput.value && this.textInput.value.trim() == "") {
-            this.textInput.errorCode = "FieldDataError_FieldCannotBeEmpty";
-            return false;
-        }
-        this.textInput.errorCode = "";
-        return true;
+    if (this.items && this.items.length === 0 && elem.value.length === 0) {
+      elem.style.width = '100%';
     }
+  }
 
-    validateNameBlur(): boolean {
-        if (this.items.length < 1 && !this.textInput.hasValue) {
-            this.textInput.errorCode = "FieldDataError_FieldIsRequired";
-            return false;
-        }
-        if (this.textInput.hasError)
-            return false;
-
-        return true;
+  clearTextEvent() {
+    if (!this.textInput.hasValue) {
+      this.onErrorValidator.emit(this.textInput.hasValue);
+    } else {
+      this.onErrorValidator.emit(!this.textInput.hasValue);
     }
+  }
 
-    onTabKeyAddCostCenter(event: KeyboardEvent) {
-        if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-            this.addingCostCenter();
-        }
-        this.calculateWidth();
-        event.preventDefault();
-    }
-
-    @Output() OnFocusEvent = new EventEmitter();
-    @Output() OnFocusOutEvent = new EventEmitter();
-
-    editCompleted(event) {
-        if (this.onEditingCompletedEvent)
-            this.onEditingCompletedEvent.emit();
-    }
-
-    setReadOnlyOnFocusIEFix(newFocusState: boolean) {
-        // For ellipsis input to work on Edge
-        // https://github.com/OfficeDev/office-ui-fabric-react/issues/831
-        const input = document.getElementById(this.id) as HTMLInputElement;
-        input.readOnly = !newFocusState || this.isReadOnly;
-    }
-
-    onFocus(event) {
-        this.setReadOnlyOnFocusIEFix(true);
-        this.textInput.focused = true;
-        this.OnFocusEvent.emit();
-    }
-
-    onFocusOut(event) {
-        {
-            this.inputBlur();
-            if (!this.textInput.hasError) {
-                this.editCompleted(event);
-                if (this.escapeKeyReverts)
-                    this.textInput.commitChanges();
-
-                this.setReadOnlyOnFocusIEFix(false);
-            } else {
-                if (this.restoreFocusOnError) {
-                    setTimeout(() => {
-                        const input = document.getElementById(this.id) as HTMLInputElement;
-                        if (input)
-                            input.focus();
-                    }, 10);
-                } else {
-                    this.setReadOnlyOnFocusIEFix(false);
-                }
-            }
-        }
-        this.onFocusOutEvent.emit();
-    }
-
-    private inputBlur(): boolean {
-        let valid = this.textInput.validateBlur();
-        this.textInput.focused = true;
-        return valid;
-    }
-
-    onKeyDown(event: KeyboardEvent) {
-         if (event.keyCode === Key.Tab) {
-            let reverseDirection = event.shiftKey;
-            let me = document.activeElement as HTMLInputElement;
-            this.textInput.tabDown = true;
-            this.inputBlur();
-
-            if (this.textInput.hasError) {
-                // force focus back, but must let Tab do its natural thing, then we set it back a 10th of second later
-                if (this.restoreFocusOnError) {
-                    setTimeout(() => me.focus(), 100);
-                }
-            }
-            else {
-                // if there is nowhere to tab to, do the editCompleted
-                if (!this.getNextInputControl(me, reverseDirection)) {
-                    this.editCompleted(event);
-
-                    if (this.escapeKeyReverts)
-                        this.textInput.commitChanges();
-                }
-            }
+  addingCostCenter() {
+    if (this.textInput.hasValue && this.textInput.value && this.textInput.value.trim() !== '') {
+      if (this.items && this.items.length > 0) {
+        var existingItems = this.items.find(x => x.text === this.textInput.value);
+        if (!existingItems) {
+          if (!this.textInput.hasError) {
+            this.onCostCenter.emit(this.textInput.value);
+            this.textInput.value = '';
+          }
         } else {
-            this.textInput.tabDown = false;
+          this.textInput.errorCode = 'FieldDataError_CostCenterAlreadyExists';
+          if (this.textInput.errorCode) {
+            this.onErrorValidator.emit(this.textInput.hasError);
+          }
+          return;
         }
+      } else {
+        this.onCostCenter.emit(this.textInput.value);
+        this.textInput.value = '';
+      }
+    }
+  }
+
+  // event: KeyboardEvent;
+  validateNameKey(): boolean {
+    if (this.textInput.value.length > this.consts.maxLengths.name) {
+      this.textInput.errorCode = 'FieldDataError_FieldMustBe30Chars';
+      this.textInput.errorArgs = { maxLength: this.consts.maxLengths.name };
+      if (this.textInput.errorCode) {
+        this.onErrorValidator.emit(this.textInput.hasError);
+      }
+      return false;
+    }
+    if (this.items.length < 1 && this.textInput.value && this.textInput.value.trim() == '') {
+      this.textInput.errorCode = 'FieldDataError_FieldCannotBeEmpty';
+      if (this.textInput.errorCode) {
+        this.onErrorValidator.emit(this.textInput.hasError);
+      }
+      return false;
+    }
+    this.textInput.errorCode = '';
+    return true;
+  }
+
+  validateNameBlur(): boolean {
+    if (this.items.length < 1 && !this.textInput.hasValue) {
+      this.textInput.errorCode = 'FieldDataError_FieldIsRequired';
+      if (this.textInput.errorCode) {
+        this.onErrorValidator.emit(this.textInput.hasError);
+      }
+      return false;
+    }
+    if (this.textInput.hasError) return false;
+
+    return true;
+  }
+
+  onTabKeyAddCostCenter(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.addingCostCenter();
     }
 
-    onKeyUp(event: KeyboardEvent) {
-        if (event.keyCode === Key.Enter) {
-            this.addingCostCenter();
-        }
-        if (event.keyCode === Key.Enter) {
-            let me = document.activeElement as HTMLInputElement;
-            this.inputBlur();
+    this.calculateWidth();
+    event.preventDefault();
+  }
 
-            if (!this.textInput.hasError) {
-                let moved = this.simulateTabToNextInputControl(me);
-                // if we did not actually move, then do the editCompleted
-                if (!moved) {
-                    this.editCompleted(event);
-                    if (this.escapeKeyReverts)
-                        this.textInput.commitChanges();
-                }
-            }
-        } else if (event.keyCode === Key.Escape) {
-            if (this.escapeKeyReverts) {
-                this.textInput.revertToOriginal();
-            }
-        } else if (event.keyCode !== Key.Tab) {}
-        this.calculateWidth();
-    }
+  @Output() OnFocusEvent = new EventEmitter();
+  @Output() OnFocusOutEvent = new EventEmitter();
 
-    private simulateTabToNextInputControl(activeElement: HTMLInputElement): boolean {
-        let next = this.getNextInputControl(activeElement);
-        if (next)
-            next.focus();
+  editCompleted(event) {
+    if (this.onEditingCompletedEvent) this.onEditingCompletedEvent.emit();
+  }
 
-        return next != undefined;
-    }
+  setReadOnlyOnFocusIEFix(newFocusState: boolean) {
+    // For ellipsis input to work on Edge
+    // https://github.com/OfficeDev/office-ui-fabric-react/issues/831
+    const input = document.getElementById(this.id) as HTMLInputElement;
+    input.readOnly = !newFocusState || this.isReadOnly;
+  }
 
-    private getNextInputControl(activeElement: HTMLInputElement, reverseDirection: boolean = false): HTMLInputElement | undefined {
-        let nextInput: HTMLInputElement | undefined = undefined;
+  onFocus(event) {
+    this.setReadOnlyOnFocusIEFix(true);
+    this.textInput.focused = true;
+    this.OnFocusEvent.emit();
+  }
 
-        try {
-            const nodeList = document.querySelectorAll("input");
-            const inputs = Array.prototype.slice.call(nodeList)
-            const tabToInputs: HTMLInputElement[] = [];
+  onFocusOut(event) {
+    {
+      this.inputBlur();
+      if (!this.textInput.hasError) {
+        this.editCompleted(event);
+        if (this.escapeKeyReverts) this.textInput.commitChanges();
 
-            // copy the specific inputs we want to support tabbing to
-            inputs.forEach(i => {
-                if (i.type == 'text')
-                    tabToInputs.push(i);
-            });
-
-            let index = -1;
-            let activeIndex = tabToInputs.indexOf(activeElement);
-            if (reverseDirection) {
-                if (activeIndex == 0)
-                    index = tabToInputs.length - 1;
-                else
-                    index = activeIndex - 1;
-            }
-            else {
-                index = (activeIndex + 1) % tabToInputs.length;
-            }
-
-            if (index >= 0 && index < tabToInputs.length) {
-                nextInput = tabToInputs[index];
-            }
-        } catch (ex) {
-            // TODO: what to do?
-        }
-
-        return nextInput;
-    }
-
-    setBackgroundColor(): void {
-        if (!this.backgroundColor || this.textInput.focused)
-            this.backgroundColor = 'white';
-    }
-
-    setBorderBottom(): void {
-        if (!(this.cssBorderBottom && !this.textInput.focused)) {
-            this.cssBorderBottom = this.textInput.borderBottom;
+        this.setReadOnlyOnFocusIEFix(false);
+      } else {
+        if (this.restoreFocusOnError) {
+          setTimeout(() => {
+            const input = document.getElementById(this.id) as HTMLInputElement;
+            if (input) input.focus();
+          }, 10);
         } else {
-            this.cssBorderBottom = 'white';
+          this.setReadOnlyOnFocusIEFix(false);
         }
+      }
     }
+    this.onFocusOutEvent.emit();
+  }
 
-    setMarginBottom(): void {
-        if ((!this.textInput.hasError && this.textInput.focused && this.textInput.value === undefined) || (!this.textInput.hasError && this.textInput.focused && this.textInput.value === "")) {
-            this.cssMarginBottom = "128px";
-        } else if ((!this.textInput.focused && this.textInput.value === undefined) || (!this.textInput.focused && this.textInput.value === "")) {
-            this.cssMarginBottom = "131px";
-        } else if (!this.textInput.focused && this.textInput.hasError) {
-            this.cssMarginBtmForError = "0px";
-        } else {
-            this.cssMarginBottom = "0px"
+  private inputBlur(): boolean {
+    let valid = this.textInput.validateBlur();
+    this.textInput.focused = true;
+    return valid;
+  }
+
+  onKeyDown(event: KeyboardEvent) {
+    if (event.keyCode === Key.Tab) {
+      let reverseDirection = event.shiftKey;
+      let me = document.activeElement as HTMLInputElement;
+      this.textInput.tabDown = true;
+      this.inputBlur();
+
+      if (this.textInput.hasError) {
+        // force focus back, but must let Tab do its natural thing, then we set it back a 10th of second later
+        if (this.restoreFocusOnError) {
+          setTimeout(() => me.focus(), 100);
         }
-    }
+      } else {
+        // if there is nowhere to tab to, do the editCompleted
+        if (!this.getNextInputControl(me, reverseDirection)) {
+          this.editCompleted(event);
 
-    setMarginBtm(): void {
-        if (this.textInput.focused && this.textInput.value && this.textInput.value !== "") {
-            this.cssMarginBtm = "128px";
-        } else if (!this.textInput.focused && this.textInput.value && this.textInput.value !== "") {
-            this.cssMarginBtm = "131px";
-        } else {
-            this.cssMarginBtm = "131px";
+          if (this.escapeKeyReverts) this.textInput.commitChanges();
         }
+      }
+    } else {
+      this.textInput.tabDown = false;
     }
+  }
 
-    setMarginBtmForError(): void {
-        if (this.textInput.focused && this.textInput.hasError) {
-            this.cssMarginBtmForError = "128px";
-        } else if (!this.textInput.focused && this.textInput.hasError) {
-            this.cssMarginBtmForError = "131px";
-        } else {
-            this.cssMarginBtmForError = "0px";
+  onKeyUp(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter) {
+      this.addingCostCenter();
+    } else if (event.keyCode === Key.Back) {
+      this.clearTextEvent();
+    }
+    if (event.keyCode === Key.Enter) {
+      let me = document.activeElement as HTMLInputElement;
+      this.inputBlur();
+
+      if (!this.textInput.hasError) {
+        let moved = this.simulateTabToNextInputControl(me);
+        // if we did not actually move, then do the editCompleted
+        if (!moved) {
+          this.editCompleted(event);
+          if (this.escapeKeyReverts) this.textInput.commitChanges();
         }
+      }
+    } else if (event.keyCode === Key.Escape) {
+      if (this.escapeKeyReverts) {
+        this.textInput.revertToOriginal();
+      }
+    } else if (event.keyCode !== Key.Tab) {
     }
 
-    get getMarginBottom(): string {
-        return this.cssMarginBottom;
+    this.calculateWidth();
+  }
+
+  private simulateTabToNextInputControl(activeElement: HTMLInputElement): boolean {
+    let next = this.getNextInputControl(activeElement);
+    if (next) next.focus();
+
+    return next != undefined;
+  }
+
+  private getNextInputControl(
+    activeElement: HTMLInputElement,
+    reverseDirection: boolean = false
+  ): HTMLInputElement | undefined {
+    let nextInput: HTMLInputElement | undefined = undefined;
+
+    try {
+      const nodeList = document.querySelectorAll('input');
+      const inputs = Array.prototype.slice.call(nodeList);
+      const tabToInputs: HTMLInputElement[] = [];
+
+      // copy the specific inputs we want to support tabbing to
+      inputs.forEach(i => {
+        if (i.type == 'text') tabToInputs.push(i);
+      });
+
+      let index = -1;
+      let activeIndex = tabToInputs.indexOf(activeElement);
+      if (reverseDirection) {
+        if (activeIndex == 0) index = tabToInputs.length - 1;
+        else index = activeIndex - 1;
+      } else {
+        index = (activeIndex + 1) % tabToInputs.length;
+      }
+
+      if (index >= 0 && index < tabToInputs.length) {
+        nextInput = tabToInputs[index];
+      }
+    } catch (ex) {
+      // TODO: what to do?
     }
 
-    get getMarginBtm(): string {
-        return this.cssMarginBtm;
-    }
+    return nextInput;
+  }
 
-    get getBorderBottom(): string {
-        return this.cssBorderBottom;
-    }
-    get getMarginBtmForError(): string {
-        return this.cssMarginBtmForError;
-    }
+  setBackgroundColor(): void {
+    if (!this.backgroundColor || this.textInput.focused) this.backgroundColor = 'white';
+  }
 
-    get getBackgroundColor() {
-        if (this.backgroundColor && !this.textInput.focused)
-            return this.backgroundColor;
-        else
-            return 'white';
+  setBorderBottom(): void {
+    if (!(this.cssBorderBottom && !this.textInput.focused)) {
+      this.cssBorderBottom = this.textInput.borderBottom;
+    } else {
+      this.cssBorderBottom = 'white';
     }
+  }
 
-    placeHolderText() {
-        if (this.items && this.items.length > 0) {
-            this.placeHolder = "";
-        } else {
-            this.placeHolder = this.placeHolderCache;
-        }
-        if (this.onTogglePlaceholder) {
-            this.onTogglePlaceholder.emit(this.items);
-        }
+  setMarginBottom(): void {
+    if (
+      (!this.textInput.hasError && this.textInput.focused && this.textInput.value === undefined) ||
+      (!this.textInput.hasError && this.textInput.focused && this.textInput.value === '')
+    ) {
+      this.cssMarginBottom = '128px';
+    } else if (
+      (!this.textInput.focused && this.textInput.value === undefined) ||
+      (!this.textInput.focused && this.textInput.value === '')
+    ) {
+      this.cssMarginBottom = '131px';
+    } else if (!this.textInput.focused && this.textInput.hasError) {
+      this.cssMarginBtmForError = '0px';
+    } else {
+      this.cssMarginBottom = '0px';
     }
+  }
 
-    get showMagicLabel(): boolean {
-        return this.textInput.hasValue || this.items.length > 0;
+  setMarginBtm(): void {
+    if (this.textInput.focused && this.textInput.value && this.textInput.value !== '') {
+      this.cssMarginBtm = '128px';
+    } else if (!this.textInput.focused && this.textInput.value && this.textInput.value !== '') {
+      this.cssMarginBtm = '131px';
+    } else {
+      this.cssMarginBtm = '131px';
     }
+  }
+
+  setMarginBtmForError(): void {
+    if (this.textInput.focused && this.textInput.hasError) {
+      this.cssMarginBtmForError = '128px';
+    } else if (!this.textInput.focused && this.textInput.hasError) {
+      this.cssMarginBtmForError = '131px';
+    } else {
+      this.cssMarginBtmForError = '0px';
+    }
+  }
+
+  get getMarginBottom(): string {
+    return this.cssMarginBottom;
+  }
+
+  get getMarginBtm(): string {
+    return this.cssMarginBtm;
+  }
+
+  get getBorderBottom(): string {
+    return this.cssBorderBottom;
+  }
+  get getMarginBtmForError(): string {
+    return this.cssMarginBtmForError;
+  }
+
+  get getBackgroundColor() {
+    if (this.backgroundColor && !this.textInput.focused) return this.backgroundColor;
+    else return 'white';
+  }
+
+  placeHolderText() {
+    if (this.items && this.items.length > 0) {
+      this.placeHolder = '';
+    } else {
+      this.placeHolder = this.placeHolderCache;
+    }
+    if (this.onTogglePlaceholder) {
+      this.onTogglePlaceholder.emit(this.items);
+    }
+  }
+
+  get showMagicLabel(): boolean {
+    return this.textInput.hasValue || this.items.length > 0;
+  }
+
+  errorEditingChip(raise: boolean) {
+    this.onErrorValidator.emit(raise);
+  }
 }

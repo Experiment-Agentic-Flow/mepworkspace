@@ -39,11 +39,11 @@ export class CosttypesettingsComponent implements OnInit {
   datemodified: Date;
   enableText: boolean = false;
 
-  
+
 
   @Input()
   dateModifiedSettings: Date
-  
+
   costtypeSettings: CosttypeSettingsDto;
   costtype : CostTypeDto
   public consts = costTypeHeaderConsts;
@@ -58,7 +58,6 @@ export class CosttypesettingsComponent implements OnInit {
     this.dateModifiedSettings = date;
   }
 
-  
 
   constructor(private costtypeSettingsFacade: CosttypesettingsFacade) {
     
@@ -86,7 +85,7 @@ export class CosttypesettingsComponent implements OnInit {
   }
 
   beginEdit() {
-    
+
     this.name.focused = true;
   }
 
