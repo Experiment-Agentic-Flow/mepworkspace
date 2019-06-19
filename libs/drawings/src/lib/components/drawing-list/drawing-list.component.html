@@ -1,13 +1,11 @@
 <div id="preview-popup" class="image-preview-holder" *ngIf="currentlyPreviewingDrawing" (click)="onModalClick($event)">
-    <!-- <div id="preview-background"  (click)="imagePopupHidden()"></div> -->
   <div id="preview-container" class="image-container" [mepBusy]="!hasImageLoaded" mepBusySize="medium">
     <i class="ticons ticons-cancel" (click)="imagePopupHidden()"></i>
     <img id="preview-image" [hidden]="!hasImageLoaded" [src]="currentlyPreviewingDrawing ? currentlyPreviewingDrawing.imagePath : ''"
-     (load)="imageLoaded()" (click)="onNoActionClick()"/>
+     (load)="imageLoaded()"/>
     
   </div>
 </div>
-
  
 <dx-list 
   *ngIf="drawingModels.length > 0"
@@ -18,7 +16,7 @@
   [hoverStateEnabled]="false"
   [allowItemReordering]="allowReordering$ | async"
   (onItemReordered)="itemReordered($event)"
-  [noDataText]="test"
+  [noDataText]=""
   [searchEnabled]="true"
   class="full-row-reorder"
   searchExpr="name"> 

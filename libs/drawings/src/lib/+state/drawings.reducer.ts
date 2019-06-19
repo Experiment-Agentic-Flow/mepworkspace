@@ -60,7 +60,6 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     case DrawingsActionTypes.LoadDrawings: {
       state = {
         ...state,
-        loaded: false,
         selectedDrawingScaleId: null
       };
       break;

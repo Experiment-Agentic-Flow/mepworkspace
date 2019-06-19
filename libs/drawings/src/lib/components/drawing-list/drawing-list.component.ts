@@ -5,8 +5,8 @@ import { DrawingListModel } from './drawing-list.model';
 import { confirm, custom } from 'devextreme/ui/dialog';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { Drawing } from '../../models/drawing-model';
-import { ReplaySubject, Observable, of } from 'rxjs';
-import { tap, switchMap, delay, combineLatest } from 'rxjs/operators';
+import { ReplaySubject, Observable, of, combineLatest } from 'rxjs';
+import { tap, switchMap, delay} from 'rxjs/operators';
 
 @Component({
   selector: 'mep-drawings-list',
@@ -41,8 +41,7 @@ export class DrawingListComponent implements OnInit {
       switchMap(drawings => of(drawings.findIndex(x => x.isConverting) >= 0))
       );
 
-    this.allowReordering$ = isConverting$.pipe(
-      combineLatest(isEditing$),
+    this.allowReordering$ = combineLatest(isEditing$,isConverting$).pipe(
       switchMap(([isConverting, isEditing])=> of(!isConverting && !isEditing)),
       // This following relates to a user clicking on an actionable element whilst being in edit mode.
       // Toggling this flag will cause the list immediateley re-renders the DOM items (to show/hide the move handle)
