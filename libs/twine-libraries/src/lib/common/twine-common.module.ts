@@ -35,6 +35,7 @@ import { TextInputErrorComponent } from './textinput/TextInputErrorComponent';
 import { SnackbarComponent } from "./snackbar/SnackbarComponent"
 import { FilterComboBoxComponent } from "./filters/filter-combobox-component"
 import { FilterComponent } from "./filters/filter-component"
+import { ComboBoxErrorComponent } from './combobox/ComboBoxErrorComponent';
 
 @NgModule({
   imports: [
@@ -75,7 +76,8 @@ import { FilterComponent } from "./filters/filter-component"
     TestFormComponent,
     TextInput1Component,
     TextInputComponent,
-    TextInputErrorComponent
+    TextInputErrorComponent,
+    ComboBoxErrorComponent
   ],
   exports: [
     ChipLiteModule,
@@ -108,7 +110,8 @@ import { FilterComponent } from "./filters/filter-component"
     TestFormComponent,
     TextInput1Component,
     TextInputComponent,
-    TextInputErrorComponent
+    TextInputErrorComponent,
+    ComboBoxErrorComponent
   ]
 })
 export class TwineCommonModule { }

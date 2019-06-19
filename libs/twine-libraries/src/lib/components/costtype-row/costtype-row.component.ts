@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, Input, Output, EventEmitter, OnChanges } from '@angular/core';
+import { Component, OnInit, ViewChild, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
 import { TextInputLogic } from '../../common/textinput/TextInputLogic';
 import { TextInputComponent } from '../../common/textinput/TextInputComponent';
 import { ErrorMessagesComponent } from '../../common/errormessages/ErrorMessagesComponent';
@@ -13,6 +13,7 @@ import { MoreKeys } from '../../common/MoreMenuComponent';
 import { Guid } from 'guid-typescript';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { CostTypeTemplates, CostTypeTemplate } from "./costtype-templates";
+import { ComboBoxComponent } from '../../common/combobox/ComboBoxComponent';
 
 // this stuff now lives in a "static constraints" on the dto
 // export const costTypeConsts = {
@@ -63,7 +64,7 @@ export class CosttypeRowComponent implements OnInit {
     this.name.validateKey = () => this.validateNameKey();
     this.name.validateBlur = () => this.validateNameBlur();
     this.costTypesFacade.allCosttypes$.subscribe(results => {
-        this.allCostTypes = results.map(dto => { const costType = new CostType(); costType.loadFromDto(dto); return costType;});
+      this.allCostTypes = results.map(dto => { const costType = new CostType(); costType.loadFromDto(dto); return costType;});
     });
     // this.costTypes.push(new CostType(1, 'Labor'));
     // this.costTypes.push(new CostType(2, 'Equipment'));
@@ -75,7 +76,7 @@ export class CosttypeRowComponent implements OnInit {
 
   ngOnInit() {
     if (!this.costType)
-       this.costType = new CostType();
+      this.costType = new CostType();
 
     this.name.setInitialValue(this.costType.name);
 
@@ -90,6 +91,10 @@ export class CosttypeRowComponent implements OnInit {
     this.costTypeTemplate = CostTypeTemplates.matchTemplate(this.costType);
   }
 
+  ngOnChanges(changes: SimpleChanges): void {
+    this.costTypeTemplate = CostTypeTemplates.matchTemplate(this.costType);
+  }
+
   get toolTipCostTypeName() {
     return this.name.hasValue ? this.name.value : '';
   }
@@ -97,6 +102,18 @@ export class CosttypeRowComponent implements OnInit {
   applyNameChanges() {
     this.SaveOrUpdate();
   }
+
+  validateCostTypeOrder(comboBoxComponent: any) {
+    var comboComponent = comboBoxComponent as ComboBoxComponent;
+    if (comboComponent && this.costType.order == undefined) {
+      comboComponent.errorCode = "FieldDataError_FieldIsRequired";
+      return false;
+    }
+    else {
+      comboComponent.errorCode = '';
+    }
+  }
+
   validateChanges(): boolean {
 
     if (this.name.hasError) {
@@ -192,14 +209,13 @@ export class CosttypeRowComponent implements OnInit {
       patch.replace(key, dropDownValues[key]);
     });
 
-    this.costtype.name = this.name.value;
-    this.costtype.order = parseInt(this.costTypeTemplate.id);
-    this.costTypesFacade.editCostType(this.costtype, patch);
-    this.onUpdatedRow.emit(this.costtype);
+    this.costType.name = this.name.value;
+    this.costType.order = parseInt(this.costTypeTemplate.id);
+    this.costTypesFacade.editCostType(this.costType, patch);
+    this.onUpdatedRow.emit(this.costType);
   }
 
   templateComboBoxChanged(template: CostType) {
-    debugger;
     this.costTypeTemplate = template;
     if (!this.validateChanges()) {
       return;

@@ -10,7 +10,7 @@ import { MatIconModule } from '@angular/material';
 import { TextInputErrorComponent } from '../../common/textinput/TextInputErrorComponent';
 import { FormsModule } from '@angular/forms';
 import { ErrorMessagesComponent } from '../../common/errormessages/ErrorMessagesComponent';
-import { CosttypesFacade, CostTypeDto } from '@hcworkspace/twine-persist';
+import { CosttypesFacade } from '@hcworkspace/twine-persist';
 import { of } from 'rxjs';
 import { Store, StoreModule } from '@ngrx/store';
 import { CosttypeTableComponent } from '../costtypes/costtypes.component';
@@ -22,6 +22,7 @@ import { DropdownItem } from '../../common/BaseDropdown';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import {CosttypesettingsComponent} from '../costtypesettings/costtypesettings.component'
 import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
+import { ComboBoxErrorComponent } from '../../common/combobox/ComboBoxErrorComponent';
 
 describe('CosttypeRowComponent', () => {
   let component: CosttypeRowComponent;
@@ -53,7 +54,8 @@ describe('CosttypeRowComponent', () => {
         ComboTitleComponent,
         IconButtonComponent,
         PrimaryButtonComponent,
-        SidePanelComponent
+        SidePanelComponent,
+        ComboBoxErrorComponent
       ],
       imports: [RouterTestingModule, MatIconModule, FormsModule, StoreModule.forRoot({})],
       providers: [{ provide: Store }, { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub }]

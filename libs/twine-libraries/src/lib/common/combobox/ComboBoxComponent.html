@@ -1,8 +1,8 @@
 <!-- Parent must set height and bg color, and might need box-shadow -->
 <!--<label for="{{id}}" *ngIf="includeMagicLabel" class="magic-label" id="{{id}}Label">{{showMagicLabel ? label : "&nbsp;"}}</label>-->
 <!-- Relative position is REQUIRED to position and scroll the dropdown -->
-<div id="divCombo" style="height: 100%; background-color: transparent; position: relative" tabindex="0" (keydown)="onKeyDown($event)" (keyup)="onKeyUp($event)" (focusout)="onFocusOut($event)">
-    <div id="{{id}}" contenteditable="false" class="flexColumnContainer" [ngClass]="(changeStyle)?'align-items':'align-item'" style="display: flex; outline-width: 0px; align-items: center;" (click)="onClick()" title="{{title}}">
+<div id="divCombo" style="background-color: transparent; position: relative" tabindex="0" (keydown)="onKeyDown($event)" (keyup)="onKeyUp($event)" (focusout)="onFocusOut($event)">
+    <div id="{{id}}" [style.border-bottom]="cssBorderBottom" contenteditable="false" class="flexColumnContainer" [ngClass]="(changeStyle)?'align-items':'align-item'" style="display: flex; outline-width: 0px; align-items: center;" (click)="onClick()" title="{{title}}">
     <!-- <div id="{{id}}" contenteditable="false" class="flexColumnContainer" [ngClass]="[(changeStyle)?'align-items':'align-item', (isCssNoBorder) ? 'no-border' : ''] " style="display: flex; outline-width: 0px; align-items: center;" (click)="onClick()" title="{{title}}"> -->
          
         <div [ngClass]="(textStyle)?'combo-icon-medium':'svg-size'" class="flexColumnStatic" *ngIf="iconLeft">
@@ -41,4 +41,7 @@
             <span class="flexColumnFill dropdown-optionName" title="{{option.name}}" data-placement="top">{{option.name}}</span>
         </div>
     </div>
+</div>
+<div *ngIf="selectedValue == undefined">
+    <combo-box-error *ngIf="hasError && !visible" id="{{id}}Error" [errorCode]="errorCode" [errorArgs]="errorArgs" [hasError]="hasError"></combo-box-error>
 </div>
