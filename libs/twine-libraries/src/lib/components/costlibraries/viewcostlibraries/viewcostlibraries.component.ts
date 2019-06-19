@@ -24,7 +24,7 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
 
   constructor(private costLibraryFacade: CostLibrariesFacade, private readonly _snackbarService: SnackbarService) {
     this.costLibraryFacade.allCostlibraries$.subscribe(results => {
-    this.costLibraryCollection = <CostLibraryDto[]>results;
+      this.costLibraryCollection = <CostLibraryDto[]>results;
     });
     this.name = new TextInputLogic();
   }
@@ -34,12 +34,11 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
     this.costLibraryFacade.loadAll();
     this.costLibraryFacade.allCostlibraries$.subscribe(results => {
       var data = <CostLibraryDto[]>results;
-      this.costLibraryCollection = data.sort((a,b)=>{
-        if(a.lastModified > b.lastModified)
-        {
+      this.costLibraryCollection = data.sort((a, b) => {
+        if (a.lastModified > b.lastModified) {
           return -1;
         }
-        return 0;  
+        return 0;
       });
     });
 
@@ -67,8 +66,10 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
       const online = this.moreMenuItems.firstOrDefault(mmi => mmi.key === VclMoreKeys.statusOnline);
       available.push(online)
     }
-    const deleteItem = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
-    available.push(deleteItem)
+    if (this.costLibraryCollection.length > 1) {
+      const deleteItem = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
+      available.push(deleteItem)
+    }
     return available;
   }
 
@@ -83,10 +84,10 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
       patch.replace("isOnline", cdto.IsOnline);
       this.costLibraryFacade.updateCostLibrary(cdto.id, patch);
 
-      if(costLibrary.isOnline){
+      if (costLibrary.isOnline) {
         this.showSnackbar("ViewCostLibrariesComponent_CostLibraryIsOnline", [], SnackbarEntryActionType.None, undefined);
       }
-      if(!costLibrary.isOnline){
+      if (!costLibrary.isOnline) {
         this.showSnackbar("ViewCostLibrariesComponent_CostLibraryIsOffline", [], SnackbarEntryActionType.None, undefined);
       }
     }
@@ -132,16 +133,16 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
 
   get hasValue(): boolean { return this.value != undefined && this.value.length > 0; }
 
-    // Also used as snackbar id
-    static readonly constRouter = "Cost library";
+  // Also used as snackbar id
+  static readonly constRouter = "Cost library";
 
-    // Snackbar stuff
-    public showSnackbar(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, data: any) {
-      this._snackbarService.show(ViewCostLibrariesComponent.constRouter, SnackbarEntryMessageType.Success, LocalizationManager.getElementText(messageId, messageArgs), SnackbarEntryActionType.None);
-    }
+  // Snackbar stuff
+  public showSnackbar(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, data: any) {
+    this._snackbarService.show(ViewCostLibrariesComponent.constRouter, SnackbarEntryMessageType.Success, LocalizationManager.getElementText(messageId, messageArgs), SnackbarEntryActionType.None);
+  }
 }
 
-enum VclMoreKeys{
+enum VclMoreKeys {
   statusOnline = "Enable Library Sharing",
   statusOffline = "Disable Library Sharing"
 }
