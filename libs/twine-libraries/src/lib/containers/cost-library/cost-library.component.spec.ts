@@ -27,6 +27,8 @@ import { CostCenterDto } from 'apps/twineui/src/app/dto/costcenter';
 describe(CostLibraryComponent.name, () => {
   let component: CostLibraryComponent;
   let fixture: ComponentFixture<CostLibraryComponent>;
+  // Cost center panel id
+  const ccpId = "panel2";
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -63,7 +65,7 @@ describe(CostLibraryComponent.name, () => {
     helper.mustHaveIds(["add-itemButton", "settingsButton", "gridonButton", "filterButton"]);
     
     // Can't have cost center panel for library w/o pricing
-    helper.cantHaveIds(["panel2"]);
+    helper.cantHaveIds([ccpId]);
 
     // But must have these defaults
     expect(component.costCenterIdAdded).toBeUndefined();
@@ -84,10 +86,10 @@ describe(CostLibraryComponent.name, () => {
     fixture.detectChanges();
 
     const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds(["panel2", "panel2-add-button"]);
+    helper.mustHaveIds([ccpId, `${ccpId}-add-button`]);
 
     names.forEach(name =>{
-      let elem = helper.getById(`panel2-${name}-text`) as HTMLElement;
+      let elem = helper.getById(`${ccpId}-${name}-text`) as HTMLElement;
       expect(elem.innerText).toBe(name);
     });
 
@@ -100,8 +102,10 @@ describe(CostLibraryComponent.name, () => {
     component.costCenterAdded(dto);
 
     fixture.detectChanges();
-    const newby = helper.getById("panel2-Central-text") as HTMLElement;
+    const newby = helper.getById(`${ccpId}-${dto.name}-text`) as HTMLElement;
     expect(newby).toBeDefined();
-    expect(newby.innerText).toBe("Central");
+    expect(newby.innerText).toBe(dto.name);
   });
+
+  // Auto test will cover filter
 });
