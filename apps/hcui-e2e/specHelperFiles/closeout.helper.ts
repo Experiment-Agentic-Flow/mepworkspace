@@ -1,0 +1,45 @@
+import { browser, by, element, $, $$ } from 'protractor/built'; 
+import { MenuPage } from '../../../common_e2e_files/pages/ui-common/menu.page';
+import { CloseoutPage } from '../../../common_e2e_files/pages/closeout/closeout.page';
+
+
+
+
+ 
+export class CloseoutHelper {
+
+    public closeoutLabor(): any {
+
+        let menuPage = new MenuPage();
+
+        menuPage.clickCloseoutLink();
+
+    };
+    
+    public verifyCloseoutLabor(): any {
+
+        let closeoutPage = new CloseoutPage();
+
+        let result = [];
+
+        result[0] = closeoutPage.returnLaborTabName();
+
+        result[1] = closeoutPage.returnRentalEquipmentTabName();
+
+        result[2] = closeoutPage.returnGeneralExpensesTabName();
+
+        result[3] = closeoutPage.returnSubContractorsTabName();
+
+        result[4] = closeoutPage.returnFinalPricingTabName();
+
+        result[5] = closeoutPage.returnDirectLaborTitleName();
+
+        result[6] = closeoutPage.returnBreakdownFactoringTitleName();
+
+        result[7] = closeoutPage.returnIndirectLaborTitleName();
+
+        return result;
+
+    };
+
+}; // end CloseoutHelper
