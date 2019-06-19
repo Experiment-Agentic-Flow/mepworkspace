@@ -275,7 +275,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         patch.replace(fieldName, newValue);
         this.itemService.update(this.item.id, patch).subscribe(data => {
             this.item[fieldName] = newValue;
-            if (fieldName == "code"){
+            if (fieldName == this.nameof<Item>("code")){
                 // Tell others that the field is updated in DB
                 this.fieldChanged.emit({fieldName: fieldName, newValue: newValue, oldValue: oldValue});
             }

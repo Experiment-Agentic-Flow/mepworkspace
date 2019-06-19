@@ -305,12 +305,12 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
         //this.saveChange2(itemRow.item, values);
         
         const fieldName = values["fieldName"];
-        if (fieldName == "id"){
+        if (fieldName == this.nameof<Item>("id")){
             this.menuItems[0].visible = true;
             // Relay the message
             this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, values: values});
             // TODO: Disable inputs if pending delete/duplicate?
-        } else if (fieldName == "code"){
+        } else if (fieldName == this.nameof<Item>("code")){
             // Relay the message
             this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, values: values});
         }

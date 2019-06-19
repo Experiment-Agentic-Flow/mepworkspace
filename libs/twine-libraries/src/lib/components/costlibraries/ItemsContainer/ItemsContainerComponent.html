@@ -12,10 +12,10 @@
                 [itemRow]="selected.itemRow" 
                 [itemColumnInfos]="itemColumnInfos" 
                 [testItemUniqueItemCode]="testItemUniqueItemCode"
-                (fieldChanged)="itemFieldChanged($event)"
-                (itemAdded)="itemAdded($event)"
+                (fieldChanged)="onItemFieldChanged($event)"
+                (itemAdded)="onItemAdded($event)"
                 (itemDeleted)="onItemDeleted($event)"
-                (itemDuplicated)="itemDuplicated($event)"></item-row-container>
+                (itemDuplicated)="onItemDuplicated($event)"></item-row-container>
         <br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/>
     </div>
     <div id="items-list" class="item-list" [style.height]="selected.itemRow ? '0px' : 'auto'">
@@ -27,10 +27,10 @@
                     [itemRow]="itemRow" 
                     [itemColumnInfos]="itemColumnInfos" 
                     [testItemUniqueItemCode]="testItemUniqueItemCode"
-                    (fieldChanged)="itemFieldChanged($event)"
-                    (itemAdded)="itemAdded($event)"
+                    (fieldChanged)="onItemFieldChanged($event)"
+                    (itemAdded)="onItemAdded($event)"
                     (itemDeleted)="onItemDeleted($event)"
-                    (itemDuplicated)="itemDuplicated($event)"></item-row-container>
+                    (itemDuplicated)="onItemDuplicated($event)"></item-row-container>
             </ng-container>
             <!-- Padding for More and combo -->
             <div style="height: 300px">&nbsp;</div>
