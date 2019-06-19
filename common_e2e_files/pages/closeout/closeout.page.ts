@@ -7,14 +7,20 @@ export class CloseoutPage {
     
 
     
+    // tabs
     laborTab = element(by.id('btnShowLaborPanel'));
     rentalEquipmentTab = element(by.id('btnShowEquipmentPanel'));
     generalExpensesTab = element(by.id('btnShowGEPanel'));
     subContractorsTab = element(by.id('btnShowSubContractPanel'));
     finalPricingTab = element(by.id('btnShowFinalPanel'));
+
+    // titles
     directLaborTitle = element.all(by.css('[class="col-6"]')).get(0);
     breakdownFactoringTitle = element.all(by.css('[class="col-6"]')).get(1);
     indirectLaborTitle = element.all(by.css('[class="col-6"]')).get(2);
+
+    // buttons
+    directLaborStartButton = element(by.id('crewRateBtn'));
     
     
 
@@ -92,6 +98,15 @@ export class CloseoutPage {
         browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.indirectLaborTitle);
 
         return this.indirectLaborTitle.getText();
+
+    };
+
+    public clickDirectLaborStartButton(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.directLaborStartButton);
+
+        this.directLaborStartButton.click();
 
     };
 
