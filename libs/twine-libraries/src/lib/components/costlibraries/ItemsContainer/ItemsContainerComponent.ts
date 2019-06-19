@@ -280,7 +280,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         }
     }
 
-    public itemAdded(addition: {itemRow: ItemRow, item: Item | CostItem}) {
+    public onItemAdded(addition: {itemRow: ItemRow, item: Item | CostItem}) {
         if (addition.item instanceof CostItem) {
             //alert(`pretend we saved-to-persist the addition of the CostType '${addition.item.costType.name}' of the item '${addition.itemRow.item.description}'`); 
         }
@@ -290,7 +290,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         }
     }
 
-    public itemDuplicated(clone: {itemRow: ItemRow, item: Item | CostItem}) {
+    public onItemDuplicated(clone: {itemRow: ItemRow, item: Item | CostItem}) {
         if (clone.item instanceof CostItem) {
             console.log("TODO: Duplicate cost item?")
         }
@@ -344,7 +344,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         }
     }
 
-    public itemFieldChanged(change: {itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object}) {
+    public onItemFieldChanged(change: {itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object}) {
         // Relay the message
         this.fieldChanged.emit(change);
         /*

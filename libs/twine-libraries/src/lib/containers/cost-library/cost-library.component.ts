@@ -928,9 +928,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       }
     }
 
-    itemFieldChanged(change: object)
+    onItemFieldChanged(change: object)
     {
-      const fieldName = change["values"]["fieldName"];
+      const values = change["values"];
+      const fieldName = values ["fieldName"];
+      
       if (fieldName == "id"){
         const item = change["item"];
         this.data1.addItem(item);
@@ -943,14 +945,14 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         }
       } 
       else if (fieldName == "code"){
-        const filter = this.data1.dispalySource.firstOrDefault(it => it.text === change["values"]["oldValue"]);
+        const filter = this.data1.dispalySource.firstOrDefault(it => it.text === values["oldValue"]);
         if (filter) {
-            filter.text = change["values"]["newValue"];
+            filter.text = values["newValue"];
         }
       }
     }
 
-    itemDeleted(item: ItemVM){
+    onItemDeleted(item: ItemVM){
       const filter = this.data1.dispalySource.firstOrDefault(f => f.text === item.code);
       if (filter){
         // Remove its filter
