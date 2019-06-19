@@ -69,16 +69,13 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       let costLibraryId = params['costLibraryId'];
       let isSampleLib = costLibraryId == LibraryDataVM.sampleId;
 
+      // library alread created in ctor
       if (!isSampleLib) {
-        this.costLibraryService.getLibraryForSpreadsheet(costLibraryId).subscribe(data => {
-          this.library = new LibraryDataVM();
-          let dto = data as LibraryDataDto;
+        this.costLibraryService.getLibraryForSpreadsheet(costLibraryId).subscribe((dto: LibraryDataDto) => {
           this.mapLibraryDtoToVM(dto);
-          this.setBreadcrumbs(this.library.name);
         });
       } else {
-        this.library = this.createMockLibrary(costLibraryId);
-        this.setBreadcrumbs(this.library.name);
+        this.createMockLibrary(costLibraryId);
       }
     });
   }
@@ -141,6 +138,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.mapItemDtoToVM(vm, itemdto, itemvm);
       this.library.items.push(itemvm);
     });
+
+    this.setBreadcrumbs(this.library.name);
   }
 
   mapCostCenterDtoToVM(dto: CostCenterDto, vm: CostCenterVM){
@@ -404,9 +403,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     
   }
 
-  private createMockLibrary (libId: string) : LibraryDataVM {
+  // public for testing; the function can be used to setup data
+  createMockLibrary (libId: string) : LibraryDataVM {
     //TODO: get real library data
-    var library = new LibraryDataVM;
+    var library = this.library;
     library.id = libId;
     library.items = [];
     library.wbsTypes = [];
@@ -829,7 +829,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         });
     });
 
-
+    this.setBreadcrumbs(this.library.name);
     return library;
   }
 
