@@ -214,6 +214,20 @@ export class CosttypeRowComponent implements OnInit {
         return false;
       }
 
+      if (this.name.value.length > this.consts.maxLengths.costtypename) {
+        this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+        this.name.errorArgs = { maxLength: this.consts.maxLengths.costtypename };
+        return false;
+      }
+
+      if (this.name.hasValue) {
+        const res = this.name.value.isAlphaNumericSpecials();
+        if (!res) {
+          this.name.errorCode = 'FieldDataError_FieldMustBeSpecial';
+          return false;
+        }
+      }
+
       if (this.name.dirty && this.name.value != undefined) {
         let idInUse = this.costTypesDto.any(i => i.id === this.costtype.id);
         if (!idInUse) {
