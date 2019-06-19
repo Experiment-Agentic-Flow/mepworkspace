@@ -1,12 +1,12 @@
 <div class="row">
   <div class="col py-2"></div>
-  <div class="col-6 py-2">
+  <div class="col-6 py-2 content-sizing-limit">
 
     <div *ngIf="directLaborMenuVisible">
       <div class="row my-2">
         <div class="col">
           <div class="card" style="max-width: 100%;">
-            <div class="card-body" style="border-top:3px solid #00437B;">
+            <div class="card-body" [ngClass]=" (laborAsync | async)?.directStarted ? 'labor-section-complete' : 'labor-section-incomplete' ">
               <div class="row">
                 <div class="col-6">
                   <h4>Direct Labor</h4>
@@ -36,7 +36,7 @@
       <div class="row my-2">
         <div class="col">
           <div class="card" style="max-width: 100%;">
-            <div class="card-body" style="border-top:3px solid rgba(0,67,123,0.3);">
+            <div class="card-body" [ngClass]=" (laborAsync | async)?.breakdownStarted ? 'labor-section-complete' : 'labor-section-incomplete' ">
               <div class="row">
                 <div class="col-6">
                   <h4>Breakdown Factoring</h4>
@@ -65,7 +65,7 @@
       <div class="row my-2">
         <div class="col">
           <div class="card" style="max-width: 100%;">
-            <div class="card-body" style="border-top:3px solid #00437B;">
+            <div class="card-body"  [ngClass]=" (laborAsync | async)?.indirectStarted ? 'labor-section-complete' : 'labor-section-incomplete' ">
               <div class="row">
                 <div class="col-6">
                   <h4>Indirect Labor</h4>
