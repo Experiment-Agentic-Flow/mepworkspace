@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, OnInit, OnChanges, AfterViewChecked, ChangeDetectorRef } from "@angular/core"
+import { Component, Input, Output, EventEmitter, ViewChild, OnInit, OnChanges, AfterViewChecked, ChangeDetectorRef } from "@angular/core"
 import { Guid } from 'guid-typescript';
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { CostTypeVM } from "apps/twineui/src/app/viewModel/costtype";
@@ -37,6 +37,9 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     get library(): LibraryDataVM {
         return this._library;
     }
+    @Output() fieldChanged = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object}>();
+    @Output() itemDeleted = new EventEmitter<Item>();
+
     public itemRows: ItemRow[] = [];
     public testItemUniqueItemCode: TestCollectionField<ItemRow>
     public jobCostCategoryWbsItems: WbsItem[] = [];
@@ -74,7 +77,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             this.library.formulas.push({id: "2", name: "Slab Volume"});
         }
 
-        this.buildItemRows();
+        this.buildItemRows(this.library.items);
 
         this.testItemUniqueItemCode = new TestCollectionField<ItemRow>(this.itemRows, (itemRow: ItemRow, code: string) => itemRow.item.code === code);
     }
@@ -128,12 +131,12 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         return "200px";
     }
 
-    buildItemRows() {
+    buildItemRows(items: Item[]) {
         //this.itemRows.clear();
         this.itemRows = [];
 
-        if (this.library.items){
-            this.library.items.forEach( item => {
+        if (items){
+            items.forEach( item => {
                 const itemRow = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
                 
                 this.itemRows.push(itemRow);
@@ -262,9 +265,11 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         // Show snackbar for existing items only
         if (!itemRow.item.isNewRow)
             this.showSnackbar("ItemsContainerComponent_ItemDeleted", [itemRow.item.code], SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: itemRow.item });
+
+        this.itemDeleted.emit(itemRow.item);
     }
 
-    public itemDeleted(deletion: {itemRow: ItemRow, item: Item | CostItem}) {
+    public onItemDeleted(deletion: {itemRow: ItemRow, item: Item | CostItem}) {
         if (deletion.item instanceof CostItem) {
             //alert(`pretend we saved-to-persist the deletion of the CostType '${deletion.item.costType.name}' of the item '${deletion.itemRow.item.description}'`); 
         }
@@ -275,7 +280,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         }
     }
 
-    public itemAdded(addition: {itemRow: ItemRow, item: Item | CostItem}) {
+    public onItemAdded(addition: {itemRow: ItemRow, item: Item | CostItem}) {
         if (addition.item instanceof CostItem) {
             //alert(`pretend we saved-to-persist the addition of the CostType '${addition.item.costType.name}' of the item '${addition.itemRow.item.description}'`); 
         }
@@ -285,7 +290,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         }
     }
 
-    public itemDuplicated(clone: {itemRow: ItemRow, item: Item | CostItem}) {
+    public onItemDuplicated(clone: {itemRow: ItemRow, item: Item | CostItem}) {
         if (clone.item instanceof CostItem) {
             console.log("TODO: Duplicate cost item?")
         }
@@ -339,7 +344,9 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         }
     }
 
-    public fieldChanged(change: {itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object}) {
+    public onItemFieldChanged(change: {itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object}) {
+        // Relay the message
+        this.fieldChanged.emit(change);
         /*
         const nameof = <T>(name: keyof T) => name;   
         const msgArg = JSON.stringify(change.values);
@@ -376,6 +383,11 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         });
     }
 
+    itemsFiltered(items: Item[]){
+        // TODO: Remember filtering for add, delete and change items
+        this.buildItemRows(items);
+    }
+
     // Snackbar stuff
     public showSnackbar(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, data: any) {
         this.snackbarService.show("items-container", SnackbarEntryMessageType.Success, LocalizationManager.getElementText(messageId, messageArgs), actionType, data => this.onSnackbarUndo(data), data);
@@ -406,6 +418,9 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
         const itemRow = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
         this.updateItemRows(itemRow);
+
+        // Tell others that the item is restored in DB
+        this.fieldChanged.emit({itemRow: undefined, item: item, values: {fieldName: "id", newValue: item.id}});
     }
 
     private updateItemRows(itemRow: ItemRow){
