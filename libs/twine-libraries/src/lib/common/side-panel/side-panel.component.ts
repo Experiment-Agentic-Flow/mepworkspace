@@ -10,8 +10,9 @@ export const sidePanelConsts = {
     selector: "side-panel",
     templateUrl: "./side-panel.component.html",
     styleUrls: ["./side-panel.component.css"],
+    // TODO: Provide missing onKeyUp or remove this
     host: {
-        '(document:keyup)': 'onKeyUp($event)'
+        //'(document:keyup)': 'onKeyUp($event)'
       }
 })
 export class SidePanelComponent {
