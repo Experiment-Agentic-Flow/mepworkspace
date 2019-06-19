@@ -125,6 +125,7 @@ describe(CostLibraryComponent.name, () => {
     });
 
     component.mapLibraryDtoToVM(dto);
+    component.setBreadcrumbs(dto.name);
     fixture.detectChanges();
 
     expect(component.library.systemCostTypes.length).toBe(5);

@@ -69,13 +69,15 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       let costLibraryId = params['costLibraryId'];
       let isSampleLib = costLibraryId == LibraryDataVM.sampleId;
 
-      // library alread created in ctor
       if (!isSampleLib) {
         this.costLibraryService.getLibraryForSpreadsheet(costLibraryId).subscribe((dto: LibraryDataDto) => {
+          this.library = new LibraryDataVM();
           this.mapLibraryDtoToVM(dto);
+          this.setBreadcrumbs(this.library.name);
         });
       } else {
-        this.createMockLibrary(costLibraryId);
+        this.library = this.createMockLibrary(costLibraryId);
+        this.setBreadcrumbs(this.library.name);
       }
     });
   }
@@ -138,8 +140,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.mapItemDtoToVM(vm, itemdto, itemvm);
       this.library.items.push(itemvm);
     });
-
-    this.setBreadcrumbs(this.library.name);
   }
 
   mapCostCenterDtoToVM(dto: CostCenterDto, vm: CostCenterVM){
@@ -199,7 +199,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
   }
 
-  private setBreadcrumbs(libName: string) {
+  setBreadcrumbs(libName: string) {
     this.breadcrumbItems.clear();
     // TODO: Use right path if other than libraries
     this.breadcrumbItems.push([LocalizationManager.getElementText("Generic_CostLibraries"), "/libraries"]);
@@ -406,7 +406,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   // public for testing; the function can be used to setup data
   createMockLibrary (libId: string) : LibraryDataVM {
     //TODO: get real library data
-    var library = this.library;
+    var library = new LibraryDataVM;
     library.id = libId;
     library.items = [];
     library.wbsTypes = [];
@@ -829,7 +829,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         });
     });
 
-    this.setBreadcrumbs(this.library.name);
     return library;
   }
 
