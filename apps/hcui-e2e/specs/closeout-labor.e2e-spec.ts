@@ -14,8 +14,7 @@ describe('Closeout Labor', () => {
         let closeoutHelper = new CloseoutHelper();
 
         hcui_navigationHelperUtil.navigateToCreateEstimate();
-            
-        // upload single file            
+                   
         closeoutHelper.closeoutLabor();
 
     });

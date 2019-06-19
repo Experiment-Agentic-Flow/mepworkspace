@@ -149,7 +149,8 @@ exports.config = {
     //'./specs/add-system-delete-picklist-cancel.e2e-spec.ts'
     //'./specs/add-system-remove-system.e2e-spec.ts'
     //'./specs/add-system-cancel-remove-system.e2e-spec.ts'
-    './specs/closeout-labor.e2e-spec.ts'
+    //'./specs/closeout-labor.e2e-spec.ts'
+    './specs/closeout-labor-direct-labor.e2e-spec.ts'
 
     
   ],
@@ -187,7 +188,8 @@ exports.config = {
       './specs/add-system-delete-picklist-cancel.e2e-spec.ts',
       './specs/add-system-remove-system.e2e-spec.ts',
       './specs/add-system-cancel-remove-system.e2e-spec.ts',
-      './specs/closeout-labor.e2e-spec.ts'
+      './specs/closeout-labor.e2e-spec.ts',
+      './specs/closeout-labor-direct-labor.e2e-spec.ts'
     ],
   },
 
