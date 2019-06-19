@@ -14,12 +14,13 @@
                     [title]="toolTipCostTypeName"
                     [isCssNoBorder]="true"
                     [escapeKeyReverts]="true"
-                    (onEditingCompletedEvent)="applyNameChanges()">
+                    (onEditingCompletedEvent)="applyNameChanges()"
+                    data-role="tagsinput" autocomplete="off">
         </text-input>
       </div>
       <div class="col-2" style="width: 360px; ">
         <div id='cost-types' style="height: 56px; cursor: pointer; min-width: 180px; max-width: 180px;">
-          <combo-box [id]="'costtype-' + costType.id"
+          <combo-box [id]="'costtype-' + costType.id" (OnFocusOutEvent)="applyNameChanges()" (OnValidateSelectedValue) ="validateCostTypeOrder($event)"
                      [userOption]="true"
                      [isSelected]="true"
                      [includeMagicLabel]="false"
@@ -31,7 +32,8 @@
                      [isIconItemList]="true"
                      [itemListWidth]="'230px'"
                      [changeStyle]="true"
-                     [disabled]="false">
+                     [disabled]="false"
+                     [cssBorderBottom]="borderBottom">
         </combo-box>
       </div>
     </div>
