@@ -78,20 +78,50 @@ describe('DrawingComponent', () => {
 
   describe('drawings$', () => {
     it('should provide an observable that contains a list of drawings and currently converting drawings', () => {
-      spyOnProperty(drawingFacadeStub, 'allDrawings$').and.returnValue(of([{ id: 'drawing-id-1', isConverting: false}]));
-      spyOnProperty(drawingFacadeStub, 'convertingDrawings$').and.returnValue(of([{ id: 'drawing-id-2', isConverting: true}]));
+      spyOnProperty(drawingFacadeStub, 'allDrawings$').and.returnValue(of([{ id: 'drawing-id-1', isConverting: false }]));
+      spyOnProperty(drawingFacadeStub, 'convertingDrawings$').and.returnValue(of([{ id: 'drawing-id-2', isConverting: true }]));
 
       subject.drawings$.subscribe((drawings) => {
         expect(drawings[0].id).toEqual('drawing-id-1');
         expect(drawings[1].id).toEqual('drawing-id-2');
       });
-    })
+    });
 
     it('should always provide the same drawings observable', () => {
       const drawingsA = subject.drawings$;
       const drawingsB = subject.drawings$;
 
       expect(drawingsA === drawingsB).toBeTruthy();
+    });
+  });
+
+  describe('showContinueWithoutDrawings$', () => {
+
+
+    it('should return true if there are no drawings loaded and no drawings currently uploading', () => {
+
+      spyOnProperty(subject, 'drawings$').and.returnValue(of([]));
+      spyOn(subject, 'uploadingDrawings$').and.returnValue(of(0));
+      
+      subject.showContinueWithoutDrawings$.subscribe(result => expect(result).toBeTruthy());
+
+    });
+
+    it('should return false if there are drawings loaded', () => {
+
+      spyOnProperty(subject, 'drawings$').and.returnValue(of(['drawing']));
+      spyOn(subject, 'uploadingDrawings$').and.returnValue(of(0));
+
+      subject.showContinueWithoutDrawings$.subscribe(result => expect(result).toBeFalsy());
+
+    });
+
+    it('should return false if there are drawings currently uploading', () => {
+
+      spyOnProperty(subject, 'drawings$').and.returnValue(of([]));
+      spyOn(subject, 'uploadingDrawings$').and.returnValue(of(1));
+
+      subject.showContinueWithoutDrawings$.subscribe(result => expect(result).toBeFalsy());
     });
   });
 
@@ -208,8 +238,42 @@ describe('DrawingComponent', () => {
 
       expect(busyStub.mepBusy).toBe(false);
     });
+
+    it('should show the option to continue without drawings if there have been no drawings loaded or in conversion', () => {
+
+
+      subject.showContinueWithoutDrawings$ = of(true);
+
+      fixture.detectChanges();
+
+      const nodrawings = fixture.debugElement.query(By.css('#no-drawings'));
+      expect(nodrawings).toBeDefined();
+
+    });
+
+    it('should NOT show the option to continue if there have been drawings loaded or currently in conversion', () => {
+      subject.showContinueWithoutDrawings$ = of(false);
+
+      fixture.detectChanges();
+
+      const nodrawings = fixture.debugElement.query(By.css('#no-drawings'));
+      expect(nodrawings).toBeNull();
+    });
+
   });
 
+  describe('fileUploadStarted', () => {
+
+    it('should increment the number of currently uploading files by 1', () => {
+
+      subject.uploadingDrawings$.next(0);
+      subject.fileUploadStarted();
+
+      subject.uploadingDrawings$.subscribe(result => expect(result).toBe(1));
+
+    });
+  });
+  
   describe('fileUploadComplete', () => {
     it('should call convertDrawing on facade with correct params', () => {
       const facadeStub = TestBed.get(DrawingsFacade)
@@ -219,6 +283,7 @@ describe('DrawingComponent', () => {
 
       expect(convertDrawingSpy).toHaveBeenCalledWith('convert Id', 'filename.pdf');
     });
+
   });
 
   describe('fileUploadError', () => {
@@ -239,5 +304,30 @@ describe('DrawingComponent', () => {
 
       expect(dispatchSpy).not.toHaveBeenCalled();
     });
+
+    it('should decrement the number of currently uploading items', () => {
+
+      subject.uploadingDrawings$.next(1);
+      subject.fileUploadError(<any>{ httpStatus: 500 });
+
+      subject.uploadingDrawings$.subscribe(result => expect(result).toBe(0));
+
+    });
+
   });
+
+  describe('fileAborted', () => {
+
+    it('should decrement the number of currently uploading items', () => {
+
+      subject.uploadingDrawings$.next(1);
+      subject.fileUploadAborted();
+
+      subject.uploadingDrawings$.subscribe(result => expect(result).toBe(0));
+
+    });
+  });
+
+
+
 });
