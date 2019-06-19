@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, HostListener, AfterViewInit } from "@angular/core";
-import { FilterSource, FilterItem } from "./filter-component";
+import { FilterSource, FilterItem } from "./filter-source";
 
 @Component({
     selector: "filter-combobox",
@@ -18,6 +18,8 @@ export class FilterComboBoxComponent implements AfterViewInit{
 
     showFilterOptions = false;
     hideFilter = false;
+
+    showFilterCondition = true;
 
     // Input to find items
     private _input = "";
@@ -150,4 +152,10 @@ export class FilterComboBoxComponent implements AfterViewInit{
         this._input = "";
         this.filterSource.dispalySource.forEach(i => i.found = true);
     }
+
+    // Filter by Condition
+    toggleCondition() {
+        this.showFilterCondition = !this.showFilterCondition;
+    }
+    // End of Filter by Condition
 }

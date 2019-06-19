@@ -4,7 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { MatIconModule } from "@angular/material"
 import { TestHelper } from "../../../test/TestHelper"
 
-import { FilterComponent, FilterSource } from "./filter-component"
+import { FilterComponent } from "./filter-component"
+import { FilterSource } from "./filter-source"
 import { FilterComboBoxComponent } from "./filter-combobox-component"
 import { PrimaryButtonComponent } from '../buttons/PrimaryButtonComponent';
 import { SecondaryButtonComponent } from '../buttons/SecondaryButtonComponent';
