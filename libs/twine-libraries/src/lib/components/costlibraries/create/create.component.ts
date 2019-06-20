@@ -43,12 +43,14 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   wizardCostCenterChipConfig = new Type1ChipConfig(false);
   systemWbses = null;
   costCenters: CostCenter[] = [];
-  costLibrary: CostLibraryDto;
+  costLibrary: CostLibraryDto[];
   public key = CostLibraryCreationComponentConsts.key;
   public selectedWbsIds: string[] = [];
   public focusHelper = new FocusHelper();
   hasCostCenterError: boolean;
   hasFieldError: boolean;
+  private Id: number;
+  private defaultName: string = "Cost Library [{0}]";
 
   nomenclature = {
     wizard1Title: 'CREATE NEW COST LIBRARY',
@@ -71,7 +73,6 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   ) {
     this.createCostLibraryURL = '/libraries/costs/create';
     this.name = new TextInputLogic();
-    this.name.setInitialValue('Cost Library [1]');
     this.name.validateKey = () => this.validateNameKey();
     this.name.validateBlur = () => this.validateNameBlur();
   }
@@ -79,6 +80,10 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   ngOnInit() {
     this.systemWbses = this.systemWbsesFacade.allSystemWbses$;
     this.systemWbsesFacade.loadAllSystemWbses();
+    this.costLibraryFacade.allCostlibraries$.subscribe(result => {
+      this.costLibrary = result;
+      this.createCostLibraryName();
+  });
   }
 
   ngAfterViewChecked() {
@@ -206,6 +211,11 @@ export class CreateComponent implements OnInit, AfterViewChecked {
 
     if (this.name.hasError) return false;
 
+    if (this.costLibrary && this.name.dirty) {
+      let nameInUse = this.costLibrary.any(p => p.name === this.name.value);
+      this.name.errorCode = nameInUse ? "FieldDataError_CostLibraryAlreadyExists" : "";
+      //this.name.errorArgs = { assetType: this.nomenclatureAssetTypeCostLibrary };
+    }
     return true;
   }
 
@@ -218,6 +228,27 @@ export class CreateComponent implements OnInit, AfterViewChecked {
       this.hasFieldError = false;
     }
   }
+
+  createCostLibraryName() {
+    this.Id = 0;
+
+    if (this.costLibrary) {
+        while (true) {
+            var existData = this.costLibrary.find(x => x.name === this.defaultName.format(this.Id.toString()));
+            if (!existData) {
+                this.name.value = this.defaultName.format(this.Id.toString());
+                return;
+            }
+            else {
+                this.Id++;
+            }
+        }
+    }
+    else {
+        this.name.value = this.defaultName.format(this.Id.toString());
+        return;
+    }      
+}
 
   get nextDisabled() {
     if (this.step === 1 && this.enableOrDisableButtons === true) {

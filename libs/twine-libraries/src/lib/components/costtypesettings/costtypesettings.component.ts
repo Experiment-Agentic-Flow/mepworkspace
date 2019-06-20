@@ -1,15 +1,15 @@
 import { Component, OnInit, Input,Output, EventEmitter } from '@angular/core';
 import { Estimate } from '@hcworkspace/persist';
 //import { DateTimeFormats } from "../../../common/localization/DateTimeFormats";
-
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { TextInputLogic } from '../../common/textinput/TextInputLogic';
 import 'rxjs/add/operator/map';
 import { Guid } from 'guid-typescript';
-import { CostType } from '../costtype-row/costtype-row.component';
+
 import { CostTypeDto, CosttypesettingsFacade } from '@hcworkspace/twine-persist';
 import { CosttypeSettingsDto } from 'libs/twine-persist/src/lib/costtypesettings/models/costtypesettings';
 import { Key } from 'wijmo/wijmo';
+
 
 export const costTypeHeaderConsts = {
   maxLengths: {
@@ -26,9 +26,7 @@ export const costTypeHeaderConsts = {
   selector: 'hcworkspace-costtypesettings',
   templateUrl: './costtypesettings.component.html',
   styleUrls: ['./costtypesettings.component.scss'],
-  host: {
-    '(document:keyup)': 'onKeyUp($event)'
-  }
+
 })
 export class CosttypesettingsComponent implements OnInit {
   //dateModifiedSettings: Date;
@@ -38,18 +36,12 @@ export class CosttypesettingsComponent implements OnInit {
   public name: TextInputLogic;
   datemodified: Date;
   enableText: boolean = false;
-
-
-
   @Input()
-  dateModifiedSettings: Date
-
+  dateModifiedSettings: Date;
   costtypeSettings: CosttypeSettingsDto;
   costtype : CostTypeDto
   public consts = costTypeHeaderConsts;
   public key = costTypeHeaderConsts.key;
-
-
   @Input() textInput: TextInputLogic;
   onUpdate = new EventEmitter<any>();
  
@@ -57,7 +49,6 @@ export class CosttypesettingsComponent implements OnInit {
   onNotifyDateModified(date:any):void {
     this.dateModifiedSettings = date;
   }
-
 
   constructor(private costtypeSettingsFacade: CosttypesettingsFacade) {
     
@@ -79,14 +70,10 @@ export class CosttypesettingsComponent implements OnInit {
         this.name.setInitialValue(this.costtypeSettings.name);
         //this.costtypeSettings.datemodified = this.dateModifiedSettings;
     });
-    // if (!this.costtypeSettings) this.costtypeSettings = new CostTypeDto();
-
-    
   }
 
   beginEdit() {
-
-    this.name.focused = true;
+      this.name.focused = true;
   }
 
   get toolTipCostHeaderName() {
@@ -128,8 +115,6 @@ export class CosttypesettingsComponent implements OnInit {
   }
 
   applyNameChanges() {
-    
-    debugger;
     if (this.name.hasError) {
       return;
     }
