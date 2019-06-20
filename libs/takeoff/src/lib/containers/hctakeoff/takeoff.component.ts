@@ -281,7 +281,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
           break;
         case 'delete':
-          notify('Object deleted event.', 'info', 1000);
+          notify('Object deleted event.', 'success', 1000);
           this.clearNotificationMessage();
           // deleteId is the id of the first item taken off
           const deleteId = event.data.objects[0].groupId;

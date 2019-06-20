@@ -1,6 +1,7 @@
 import { TakeoffAction, TakeoffActionTypes } from './takeoff.actions';
 import { TakeoffViewModel } from '../../takeoff/models/takeoff-model';
 import { CanvasCommand } from '../../takeoff/models/canvasCommand';
+import { AuditTrailRecord } from '../../takeoff/interfaces/canvasObjects';
 
 /**
  * Interface for the 'Takeoff' data used in
@@ -13,6 +14,8 @@ import { CanvasCommand } from '../../takeoff/models/canvasCommand';
 /* tslint:disable:no-empty-interface */
 
 export interface TakeoffState {
+  canvasMetrics: any;
+  auditTrail: AuditTrailRecord[];
   list: TakeoffViewModel[]; // list of Takeoff; analogous to a sql normalized table
   selectedId?: string | number; // which Takeoff record has been selected
   canvasCommands?: CanvasCommand[]; // incoming canvas commands
@@ -24,6 +27,8 @@ export interface TakeoffState {
 }
 
 export const initialTakeoffState: TakeoffState = {
+  canvasMetrics: [],
+  auditTrail: [],
   list: [],
   canvasCommands: [],
   activeCommand: null,
@@ -31,16 +36,19 @@ export const initialTakeoffState: TakeoffState = {
   footerPriceTotal: null,
   footerLaborTotal: null
 };
- 
+
 export function takeoffReducer(state: TakeoffState = initialTakeoffState, action: TakeoffAction): TakeoffState {
   switch (action.type) {
     case TakeoffActionTypes.TakeoffLoaded: {
-     
-     const  { sumPriceTotal, sumLaborTotal } = getFooterTotalsOnLoad(action.payload);
 
+     const  { sumPriceTotal, sumLaborTotal } = getFooterTotalsOnLoad(action.payload);
+      const canvasMetrics = combineCanvasMetrics(action.payload);
+      const auditTrail = combineAuditTrail(action.payload);
       state = {
         ...state,
         list: action.payload,
+        canvasMetrics: canvasMetrics,
+        auditTrail: auditTrail,
         footerPriceTotal: sumPriceTotal,
         footerLaborTotal: sumLaborTotal,
         loaded: true
@@ -74,7 +82,7 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
       }
 
       //if no active command pull first from the stack
-      if (!state.activeCommand) {
+      if (!activeCommand && !state.activeCommand) {
         activeCommand = newCommandList[0];
       }
 
@@ -132,9 +140,14 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
         const { sumPriceTotal, sumLaborTotal } = getFooterTotals(state);
         list[existingIdx] = updatedTakeoff;
 
+        const canvasMetrics = combineCanvasMetrics(list);
+        const auditTrail = combineAuditTrail(list);
+
         state = {
           ...state,
           list: list,
+          canvasMetrics: canvasMetrics,
+          auditTrail: auditTrail,
           footerPriceTotal: sumPriceTotal,
           footerLaborTotal: sumLaborTotal,
           loaded: true
@@ -149,9 +162,13 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
         //lost at the bottom which made it confusing for our add new row speed of entry initiative
         //that copies prepopulates the system with the system from the previous row
         newlist.unshift(action.payload);
+        const canvasMetrics = combineCanvasMetrics(newlist);
+        const auditTrail = combineAuditTrail(newlist);
         state = {
           ...state,
-          list: newlist
+          list: newlist,
+          canvasMetrics: canvasMetrics,
+          auditTrail: auditTrail
         };
         break;
       }
@@ -159,13 +176,22 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
     case TakeoffActionTypes.TakeoffDeleted: {
       const existingIdx = state.list.findIndex(x => x.itemId === action.payload.payload.groupId);
       const existingTakeoff = [...state.list];
-      existingTakeoff.splice(existingIdx, 1);
+
+
+      if(existingIdx !== -1) {
+        existingTakeoff.splice(existingIdx, 1);
+      }
+
+      const canvasMetrics = combineCanvasMetrics(existingTakeoff);
+      const auditTrail = combineAuditTrail(existingTakeoff);
 
       const { sumPriceTotal, sumLaborTotal } = getFooterTotals(state);
 
       state = {
         ...state,
         list: existingTakeoff,
+        canvasMetrics: canvasMetrics,
+        auditTrail: auditTrail,
         footerPriceTotal: sumPriceTotal,
         footerLaborTotal: sumLaborTotal
       };
@@ -184,7 +210,7 @@ function getFooterTotals(state: TakeoffState) {
     //creates an array of the laborTotal attribute then sums it
     const laborTotalList = list.map(i => i.secondaryPayload ? i.secondaryPayload.laborTotal: 0).filter((val) => val);
     sumLaborTotal = laborTotalList.reduce((a, b) => a + b, 0);
-    
+
   }
   return { sumPriceTotal, sumLaborTotal };
 }
@@ -203,5 +229,27 @@ function getFooterTotalsOnLoad(payload: TakeoffViewModel[]) {
 
   }
   return { sumPriceTotal, sumLaborTotal };
+}
+
+function combineCanvasMetrics(allTakeoff: TakeoffViewModel[]){
+  const takeoffData = { objects: [] };
+  takeoffData.objects = [];
+  for (const obj of allTakeoff) {
+    if (obj.primaryPayload && obj.primaryPayload.length > 0)
+      takeoffData.objects = takeoffData.objects.concat(obj.primaryPayload);
+  }
+  return takeoffData;
+}
+
+function combineAuditTrail(allTakeoff: TakeoffViewModel[]){
+  let combinedAuditTrail: AuditTrailRecord[] = [];
+  combinedAuditTrail = [];
+  for (const obj of allTakeoff) {
+    if (obj.secondaryPayload && obj.secondaryPayload.id) {
+      combinedAuditTrail.push(obj.secondaryPayload);
+    }
+  }
+  return combinedAuditTrail;
+
 }
 
