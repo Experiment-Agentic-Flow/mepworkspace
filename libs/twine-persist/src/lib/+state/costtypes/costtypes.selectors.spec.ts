@@ -1,5 +1,6 @@
-import { CostType, CosttypesState } from './costtypes.reducer';
+import { CosttypesState } from './costtypes.reducer';
 import { costtypesQuery } from './costtypes.selectors';
+import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
 
 //TODO: Implementation in progress - Remove skip (x)describe when it has ready
 xdescribe('Costtypes Selectors', () => {
@@ -13,8 +14,8 @@ xdescribe('Costtypes Selectors', () => {
       id: string,
       name = '',
       datemodified: Date,
-      isNewCostType: boolean,
       code: string,
+      iconName: string,
       order: number,
       quantityAdjustmentMethod: number,
       costAdjustmentMethod: number,
@@ -36,12 +37,12 @@ xdescribe('Costtypes Selectors', () => {
       displayNameTotalAdjusted: string,
       displayNameGrossUnitCost: string,
       displayNameGrossTotal: string
-    ): CostType => ({
+    ): CostTypeDto => ({
       id,
       name: name || `name-${id}`,
       lastModified: datemodified,
-      isNewCostType,
       code,
+      iconName,
       order,
       quantityAdjustmentMethod,
       costAdjustmentMethod,
@@ -71,7 +72,7 @@ xdescribe('Costtypes Selectors', () => {
             'PRODUCT-AAA',
             'PRODUCT-AAA1',
             new Date(),
-            true,
+            '',
             '',
             0,
             0,
@@ -99,7 +100,7 @@ xdescribe('Costtypes Selectors', () => {
             'PRODUCT-BBB',
             'PRODUCT-BBB1',
             new Date(),
-            true,
+            '',
             '',
             0,
             0,
@@ -127,7 +128,7 @@ xdescribe('Costtypes Selectors', () => {
             'PRODUCT-CCC',
             'PRODUCT-CCC1',
             new Date(),
-            true,
+            '',
             '',
             0,
             0,

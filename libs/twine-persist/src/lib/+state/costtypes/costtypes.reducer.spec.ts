@@ -1,5 +1,6 @@
 import { CosttypesLoaded } from './costtypes.actions';
-import { CosttypesState, CostType, initialCostTypeState, costtypesReducer } from './costtypes.reducer';
+import { CosttypesState, initialCostTypeState, costtypesReducer } from './costtypes.reducer';
+import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
 
 //TODO: Implementation in progress - Remove skip (x)describe when it has ready
 xdescribe('Costtypes Reducer', () => {
@@ -11,8 +12,8 @@ xdescribe('Costtypes Reducer', () => {
       id: string,
       name = '',
       datemodified: Date,
-      isNewCostType: boolean,
       code: string,
+      iconName: string,
       order: number,
       quantityAdjustmentMethod: number,
       costAdjustmentMethod: number,
@@ -34,12 +35,12 @@ xdescribe('Costtypes Reducer', () => {
       displayNameTotalAdjusted: string,
       displayNameGrossUnitCost: string,
       displayNameGrossTotal: string
-    ): CostType => ({
+    ): CostTypeDto => ({
       id,
       name: name || `name-${id}`,
       lastModified: datemodified,
-      isNewCostType,
       code,
+      iconName,
       order,
       quantityAdjustmentMethod,
       costAdjustmentMethod,
