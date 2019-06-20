@@ -9,7 +9,6 @@ import { PrimaryButtonComponent } from '../buttons/PrimaryButtonComponent';
 import { SecondaryButtonComponent } from '../buttons/SecondaryButtonComponent';
 import { CustomCheckBoxComponent } from '../checkbox/CustomCheckBoxComponent';
 import { FilterSource } from './filter-component';
-import { CommonModule } from '@angular/common';
 
 describe(FilterComboBoxComponent.name, () => {
     let component: FilterComboBoxComponent;
