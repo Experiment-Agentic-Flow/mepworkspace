@@ -43,8 +43,8 @@
       <div class="row"
         style="background-color:white;margin-left: 0px;margin-right: 0px;height: 48px;font-size:14px;border-bottom: 1px solid #E2E2E7; ">
         <span class="centerVertical" style="padding: 10px; float: right">
-          <icon-button fontIcon="true" id="grid-icon-button" (onButton)="x.status = !x.status" icon="chevron_down"
-            pressedIcon="content_subtract" [shouldShowCircle]="true" style="position: relative"></icon-button>
+          <icon-button fontIcon="true" id="grid-icon-button" (onButton)="x.status = !x.status" icon="chevron_right"
+            pressedIcon="chevron_down" [shouldShowCircle]="true" style="position: relative"></icon-button>
         </span>
         <div id="{{ x.name }}" class="col-4" style="margin-top:14px;" title="{{ x.name }}" data-placement="top">
           {{ x.name }}
@@ -80,7 +80,7 @@
       <div class="row"
         style="background-color:white;margin-left: 0px;margin-right: 0px;height: 48px;font-size:14px;border-bottom: 1px solid #E2E2E7; opacity: .5; ">
         <span class="centerVertical" style="padding: 10px; float: right">
-          <icon-button fontIcon="true" id="not-in-scope-grid-icon-button" icon="chevron_down" [shouldShowCircle]="false"
+          <icon-button fontIcon="true" id="not-in-scope-grid-icon-button" icon="chevron_right" [shouldShowCircle]="false"
             style="position: relative"></icon-button>
         </span>
         <div id="not-in-scope-{{ x.name }}" class="col-4" style="margin-top:14px;" title="{{ x.name }}"
