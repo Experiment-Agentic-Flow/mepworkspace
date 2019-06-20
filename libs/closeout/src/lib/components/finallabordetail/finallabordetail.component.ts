@@ -16,14 +16,14 @@ export class FinallabordetailComponent implements OnInit {
   }
 
   onViewDirectLabor(){
-    this.router.navigate(['/closeout'], { queryParams: { startTab: 'labor' } });
+    this.router.navigate(['/closeout'], { queryParams: { startTab: 'labor', laborSection: 'DirectLabor' } });
   }
   
   onViewBreakdownFactoring(){
-    this.router.navigate(['/closeout'], { queryParams: { startTab: 'labor' } });
+    this.router.navigate(['/closeout'], { queryParams: { startTab: 'labor', laborSection: 'BreakdownFactoring' } });
   }
   
   onViewIndirectLabor(){
-    this.router.navigate(['/closeout'], { queryParams: { startTab: 'labor' } });
+    this.router.navigate(['/closeout'], { queryParams: { startTab: 'labor', laborSection: 'IndirectLabor' } });
   }
 }
