@@ -1,3 +1,4 @@
+/*
 export class CostTypeDto {
   id: string;
   name: string;
@@ -19,3 +20,4 @@ export enum CostCategoryTypeFlags {
   Subcontractor = 4,
   Other = 5
 }
+*/

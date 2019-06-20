@@ -62,6 +62,50 @@
     -webkit-font-smoothing: antialiased;
 }
 
+.placeholder-text-font-medium {
+    font-style: italic;
+    font-size: 12px;
+    white-space: nowrap;
+    color: #9D9DA6;
+}
+
+.placeholder-style {
+    height: 23px;
+    color: #979797;
+    font-family: "Open Sans";
+    font-size: 14px;
+    font-style: italic;
+    font-weight: 300;
+    line-height: 19px;
+    padding-left: 16px;
+}
+
+.placeholder-error-text {
+    font-style: italic;
+    font-size: 16px;
+    white-space: nowrap;
+    color: #E72B2D;
+    -webkit-font-smoothing: antialiased;
+}
+
+.placeholder-error-text-font-medium {
+    font-style: italic;
+    font-size: 12px;
+    white-space: nowrap;
+    color: #E72B2D;
+}
+
+.placeholder-error-style {
+    height: 23px;
+    color: #E72B2D;
+    font-family: "Open Sans";
+    font-size: 14px;
+    font-style: italic;
+    font-weight: 300;
+    line-height: 19px;
+    padding-left: 16px;
+}
+
 .selected-text {
     font-style: inherit;
     font-size: 16px;
@@ -84,13 +128,6 @@
     line-height: 13px;
     color: #a8a8a3;
     font-weight: 400;
-}
-
-.placeholder-text-font-medium {
-    font-style: italic;
-    font-size: 12px;
-    white-space: nowrap;
-    color: #9D9DA6;
 }
 
 .selected-text-font-medium {
@@ -126,31 +163,24 @@
     position: relative;
     /* Pop up over others */
     z-index: 3000;
-    min-width: 150px;
+    /* min-width: 150px; */
     width: 230px;
-    margin-left: -50px;
+    /* margin-left: -50px; */
 }
 
 .change-iconColor {
     color: #009AD9;
 }
 
-.placeholder-style {
-    height: 23px;
-    color: #979797;
-    font-family: "Open Sans";
-    font-size: 14px;
-    font-style: italic;
-    font-weight: 300;
-    line-height: 19px;
-    padding-left: 16px;
+.error-iconColor {
+    color: #E72B2D;
 }
 
 .selectedText-Dropdwn {
     font-style: inherit;
     font-size: 14px;
     white-space: nowrap;
-    padding-left: 16px;
+    padding-left: 6px;
 }
 
 .svg-icon-color {

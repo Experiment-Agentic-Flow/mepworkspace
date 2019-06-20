@@ -1,5 +1,11 @@
+.content-sizing-limit {
+    min-width: 780px; 
+    max-width: 900px;
+}
+
 button.t-button.secondary-color.--small {
     width: 100%;
+    padding: 0px;
 }
 
 .center-content {
@@ -43,4 +49,12 @@ button.t-button.secondary-color.--small {
 
 .closeout-footer-labor {
     margin-left: 24px;
+}
+
+.labor-section-complete {
+    border-top:3px solid #00437B;
+}
+
+.labor-section-incomplete {
+    border-top:3px solid rgba(0,67,123,0.3);
 }

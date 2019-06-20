@@ -29,7 +29,7 @@
                     </icon-button>
                 </span>
                 <span id="costtype-add-button" class="mr-5 new-library-text">
-                    <primary-button charIcon="+" text="ADD" [rightIcon]="false" height="2.5em" (onButton)="addCostCategory()">
+                    <primary-button charIcon="+" text="ADD" [rightIcon]="false" height="2.5em" (onButton)="addCostType()">
                     </primary-button>
 
                 </span>
@@ -41,7 +41,7 @@
                 title="Cost Category">
                 Cost Category
             </div>
-            <div id="Cost-Type-label" class="col-3 cost-type-header" style="padding-left: 58px" data-toggle="tooltip" data-placement="top"
+            <div id="Cost-Type-label" class="col-3 cost-type-header" style="padding-left: 28px" data-toggle="tooltip" data-placement="top"
                 title="Cost Type">
                 Cost Type
             </div>
@@ -52,12 +52,12 @@
             <div class="col-auto"></div>
         </div>
         <div class="contanier"[style.height]="gridContainerHeight"style="overflow:auto;" >
-           <div class="row align-items-center w-100 cost-type-rows m-0"*ngFor="let costtype of costTypeData">
+           <div class="row align-items-center w-100 cost-type-rows m-0"*ngFor="let costType of costTypeData">
               <hcworkspace-costtype-row class="w-100" id="costcategory" 
-                                      [costtype]="costtype"
+                                      [costType]="costType"
                                       [moreMenuItems]="moreMenuItems"
-                                      (onMoreMenu)="moreClicked($event, costtype)"
-                                      (onUpdatedRow)="costCategoryUpdated($event)" 
+                                      (onMoreMenu)="moreClicked($event, costType)"
+                                      (onUpdatedRow)="costTypeUpdated($event)" 
                                       (onNewRow)="costTypeAdded($event)">
               </hcworkspace-costtype-row>
            </div>
