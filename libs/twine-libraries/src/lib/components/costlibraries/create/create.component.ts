@@ -230,7 +230,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   }
 
   createCostLibraryName() {
-    this.Id = 0;
+    this.Id = 1;
 
     if (this.costLibrary) {
         while (true) {
