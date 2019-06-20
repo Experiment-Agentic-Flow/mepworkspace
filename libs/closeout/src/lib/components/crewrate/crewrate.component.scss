@@ -1,0 +1,46 @@
+.center-grid {
+    display: flex;
+    justify-content: center;
+    padding: 0 16px;
+    border-left: 1px solid #E2E2E7;
+    border-right: 1px solid #E2E2E7;
+    border-bottom: 1px solid #E2E2E7;
+}
+
+
+
+::ng-deep .dx-datagrid div.dx-datagrid-headers.dx-datagrid-nowrap {
+    border-top: none;
+}
+
+::ng-deep .dx-datagrid div.dx-datagrid-rowsview.dx-datagrid-nowrap {
+    border-bottom: none;
+    & tbody tr:nth-last-of-type(2) {
+        border-bottom: none;
+        & td{
+            border-bottom: none;
+        }
+    }
+}
+
+.direct-labor-footer {
+    height: 64px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    border: 1px solid #E2E2E7;
+    border-top: none;
+    padding: 0 18px;
+}
+
+.crew-cost {
+    font-size: 12px;
+}
+
+.crew-cost-title {
+    font-size: 10px;
+}
+
+.crew-cost-value {
+    font-weight: bold;
+}

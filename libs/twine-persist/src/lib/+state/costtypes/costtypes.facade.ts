@@ -2,19 +2,20 @@ import { Injectable } from '@angular/core';
 
 import { select, Store } from '@ngrx/store';
 
-import { CosttypesPartialState, CostType } from './costtypes.reducer';
+import { CosttypesPartialState } from './costtypes.reducer';
 import { costtypesQuery } from './costtypes.selectors';
 import { LoadCosttypes, CreateCostType, CostTypeEdit, CostTypeDelete, DuplicateCostType } from './costtypes.actions';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
+//import { CostType } from '../../../../../../apps/twineui/src/app/viewModel/costtype';
 import { JsonPatch } from '../../CrudService';
 
 @Injectable()
 export class CosttypesFacade {
   loaded$ = this.store.pipe(select(costtypesQuery.getLoaded));
-  allCosttypes$ = this.store.pipe(select(costtypesQuery.getAllCosttypes));
-  selectedCosttypes$ = this.store.pipe(select(costtypesQuery.getSelectedCosttypes));
-  getCreated$ = this.store.pipe(select(costtypesQuery.getSelectedCosttypes));
+  allCosttypes$ = this.store.pipe(select(costtypesQuery.getAllCostTypes));
+  selectedCosttypes$ = this.store.pipe(select(costtypesQuery.getSelectedCostTypes));
+  getCreated$ = this.store.pipe(select(costtypesQuery.getSelectedCostTypes));
   createdId$ = this.store.pipe(select(costtypesQuery.getCreatedId));
 
   constructor(private store: Store<CosttypesPartialState>) { }
@@ -36,7 +37,7 @@ export class CosttypesFacade {
     this.store.dispatch(new CostTypeDelete(id))
   }
 
-  duplicateCostType(costtype: CostTypeDto) {
-    this.store.dispatch(new DuplicateCostType(costtype));
+  duplicateCostType(costType: CostTypeDto) {
+    this.store.dispatch(new DuplicateCostType(costType));
   }
 }
