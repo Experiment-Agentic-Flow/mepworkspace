@@ -18,8 +18,8 @@
                     data-role="tagsinput" autocomplete="off">
         </text-input>
       </div>
-      <div class="col-2" style="width: 360px; ">
-        <div id='cost-types' style="height: 56px; cursor: pointer; min-width: 180px; max-width: 180px;">
+      <div class="col-3" style="width: 360px; ">
+        <div id='cost-types' style="height: 56px; cursor: pointer">
           <combo-box [id]="'costtype-' + costType.id" (OnFocusOutEvent)="applyNameChanges()" (OnValidateSelectedValue) ="validateCostTypeOrder($event)"
                      [userOption]="true"
                      [isSelected]="true"
@@ -30,14 +30,15 @@
                      [selectedValue]="costTypeTemplate ? costTypeTemplate.id : undefined"
                      (onSelected)="templateComboBoxChanged($event)"
                      [isIconItemList]="true"
-                     [itemListWidth]="'230px'"
+                     [itemListWidth]="'590px'"
                      [changeStyle]="true"
                      [disabled]="false"
-                     [cssBorderBottom]="borderBottom">
+                     [cssBorderBottom]="borderBottom"
+                     [isErrorchangeStyle]= "true">
         </combo-box>
       </div>
     </div>
-    <div class="col-1"></div>
+    <!-- <div class="col-1"></div> -->
 
     <div class="centerVertical col-3" style=" width: 328px; cursor: pointer;">
       {{ costType.lastModified | date: 'MMMM d y h:mm a' }}

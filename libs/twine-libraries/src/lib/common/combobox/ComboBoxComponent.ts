@@ -20,10 +20,10 @@ export class BaseComboComponent {
     public visible = false;
     public focused = false;
 
-    // Error message
-    public errorCode = "";
+    // Error fields
+    public isError: boolean = false;
     public errorArgs: object | string[];
-    public get hasError() { return this.errorCode.length > 0; }
+    public get hasError() { return this.isError }
     get borderBottom() {
         if (this.hasError)
             return "3px solid #E72B2D";
@@ -78,6 +78,7 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
     @Input() isIconItemList = false;
     @Input() isSelected = false;
     @Input() itemListWidth: string;
+    @Input() isErrorchangeStyle: boolean = false;
     //@Input() isCssNoBorder = false;
     @Input() cssBorderBottom: string;
 
@@ -190,6 +191,9 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
 
         if (sendEvent)
             this.onSelected.emit(item);
+        if (this.selectedText != undefined) {
+            return this.isError = false;
+        }
     }
 
     private updateMagicLabel() {
@@ -201,13 +205,19 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
     }
 
     onClick() {
-        if (!this.disabled)
+        this.focused = true;
+        if (!this.disabled) {
             this.visible = !this.visible;
-
+        }
         if (this.visible)
             this.tabDown = true;
+
         this.OnFocusEvent.emit();
         this.onFocusVisible.emit(this.id);
+
+        if (this.selectedText != undefined) {
+            return this.isError = false;
+        }
     }
 
     onWheel(event: WheelEvent) {
@@ -254,6 +264,11 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
             this.onClick();
             this.tabDown = true;
             return;
+        }
+        if (this.hasError) {
+            event.preventDefault();
+            event.stopPropagation();
+            this.focused = true;
         }
         if ((event.keyCode === Key.Space || event.keyCode === Key.Enter || event.keyCode === Key.Down) &&
             this.tabDown === false &&
@@ -321,6 +336,9 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
             case Key.Tab:
                 this.visible = false;
                 this.tabDown = false;
+                this.focused = true;
+                event.preventDefault();
+                event.stopPropagation();
                 this.validateSelectedValue();
                 if (!this.hasError) {
                     if (this.OnFocusOutEvent) {
@@ -337,20 +355,34 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
             this.focused = true;
             return;
         }
+        if (this.hasError && event.keyCode === Key.Tab) {
+            this.divCombo.focus();
+            this.focused = true;
+            event.preventDefault();
+            event.stopPropagation();
+        }
     }
 
     onFocusOut(event) {
         if (this.hoverRow)
             return;
+        this.focused = false;
         this.tabDown = false;
         this.visible = false;
         this.keySuggestion = "";
         this.keyIndex = -1;
         this.validateSelectedValue();
         if (!this.hasError) {
+            this.focused = false;
             if (this.OnFocusOutEvent) {
                 this.OnFocusOutEvent.emit();
             }
+        }
+        if (this.hasError) {
+            this.divCombo.focus();
+            this.focused = true;
+            event.preventDefault();
+            event.stopPropagation();
         }
     }
 
@@ -361,6 +393,11 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
     }
 
     onFocusMethod(event) {
+        if (this.hasError) {
+            event.preventDefault();
+            event.stopPropagation();
+            this.focused = true;
+        }
         if (this.OnFocusEvent) {
             this.OnFocusEvent.emit();
         }
