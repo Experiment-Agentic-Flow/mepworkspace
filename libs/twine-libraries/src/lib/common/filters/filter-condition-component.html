@@ -1,10 +1,10 @@
-<!-- TODO: Validations -->
-<div>
+<!-- TODO: Events and validations -->
+<div style="width: 100%; margin-top: 5px">
     <div *ngIf="condition.requireInput1">
-        <input id="input1" type="text" [(ngModel)]="condition.input1" placeholder="Value" i18n-placeholder="@@FilterConditionComponent_Value" />
+        <input id="input1" type="text" [(ngModel)]="condition.input1" placeholder="Value" i18n-placeholder="@@FilterConditionComponent_Value" style="width: 100%;"/>
     </div>
     <ng-container *ngIf="condition.requireInput2">
-        <span id="and" i18n="@@FilterConditionComponent_And">and</span>
-        <input id="input2" type="text" [(ngModel)]="condition.input2" placeholder="Value" i18n-placeholder="@@FilterConditionComponent_Value" />
+        <div id="and" i18n="@@FilterConditionComponent_And">and</div>
+        <input id="input2" type="text" [(ngModel)]="condition.input2" placeholder="Value" i18n-placeholder="@@FilterConditionComponent_Value" style="width: 100%;"/>
     </ng-container>
 </div>

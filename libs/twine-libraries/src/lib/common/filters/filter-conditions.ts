@@ -2,6 +2,8 @@ export enum FilterConditionTypes {
     None,
     // Text types
     IsEmpty,
+    NotEmpty,
+    Contain,
     // Date types
     DateIs,
     // Number types
@@ -10,10 +12,12 @@ export enum FilterConditionTypes {
     IsBetween
 }
 
-// TODO: LOC in a comp
+// Keys must match above. Texts are defined in filter-component.html
 export const filterConditionTexts: {[key: string]:string} = {
     "None": "None",
     "IsEmpty": "Is empty",
+    "NotEmpty": "Is not empty",
+    "Contain": "Text contains",
     "DateIs": "Date is",
     "Greater": "Greater than",
     "IsBetween": "Is between",
@@ -45,6 +49,23 @@ export class EmptyCondition extends FilterCondition{
     }
 
     eval(value: string): boolean { return !value || value === ""; }
+}
+
+export class NotEmptyCondition extends FilterCondition{
+    constructor(){
+        super(FilterConditionTypes.NotEmpty, filterConditionTexts["NotEmpty"]);
+    }
+
+    eval(value: string): boolean { return !!value; }
+}
+
+export class ContainCondition extends FilterCondition{
+    constructor(){
+        super(FilterConditionTypes.Contain, filterConditionTexts["Contain"]);
+        this.requireInput1 = true;
+    }
+
+    eval(value: string): boolean { return !!value && value.indexOf(this.input1) != -1; }
 }
 
 // Date conditions

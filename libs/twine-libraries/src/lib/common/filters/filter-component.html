@@ -1,5 +1,15 @@
 <td *ngFor="let data of source; let row=index">
-    <filter-combobox [id]="'fcb'+row" [filterSource]="data" [selectedOptionsToFilter] ="selectedOptionsToFilter"
-        (searchFilter)="search()" (clearFilter)="clearFilters($event)"></filter-combobox>
+    <filter-combobox [id]="'fcb'+row" [filterSource]="data" [selectedOptionsToFilter] ="selectedOptionsToFilter" (searchFilter)="search()" 
+        (clearFilter)="clearFilters($event)"></filter-combobox>
 </td>
 
+<!-- Texts for filter condition types -->
+<ng-container>
+    <span hidden id="FCT_None" i18n="@@FCT_None">None</span>
+    <span hidden id="FCT_IsEmpty" i18n="@@FCT_IsEmpty">Is empty</span>
+    <span hidden id="FCT_NotEmpty" i18n="@@FCT_NotEmpty">Is not empty</span>
+    <span hidden id="FCT_Contain" i18n="@@FCT_Contain">Text contains</span>
+    <span hidden id="FCT_DateIs" i18n="@@FCT_DateIs">Date is</span>
+    <span hidden id="FCT_Greater" i18n="@@FCT_Greater">Greater than</span>
+    <span hidden id="FCT_IsBetween" i18n="@@FCT_IsBetween">Is between</span>
+</ng-container>

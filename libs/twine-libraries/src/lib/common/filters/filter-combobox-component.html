@@ -28,9 +28,9 @@
                             [source]="conditions"
                             [selectedValue]="selectedConditionId"
                             (onSelected)="onComboChanged($event)">
-                    </combo-box>
+                        </combo-box>
                     </div>
-                    <div *ngIf="selectedCondition.requireInput1">Cond comp</div>
+                    <filter-condition [condition]="filterSource.condition"></filter-condition>
                 </div>
 
                 <div><hr style=" margin: 8px 0px 8px 0px !important; border-top: 1px solid #ebebeb;"></div>
