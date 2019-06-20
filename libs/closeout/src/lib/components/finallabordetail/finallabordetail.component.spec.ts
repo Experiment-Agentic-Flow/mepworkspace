@@ -2,6 +2,14 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FinallabordetailComponent } from './finallabordetail.component';
 import { CloseoutFacade } from '@hcworkspace/persist';
 import { of } from 'rxjs';
+import { Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
+
+class MockRouter {
+  navigate() {}
+}
+
+const mockRouter = new MockRouter();
 
 describe('FinallabordetailComponent', () => {
   let component: FinallabordetailComponent;
@@ -14,9 +22,11 @@ describe('FinallabordetailComponent', () => {
   
   beforeEach(async(() => {
     TestBed.configureTestingModule({
+      imports: [RouterTestingModule],
       declarations: [ FinallabordetailComponent ],
        providers: [
-        {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub}
+        {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub},
+        { provide: Router, useValue: mockRouter }
       ],
     })
     .compileComponents();
@@ -30,5 +40,23 @@ describe('FinallabordetailComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should navigate correctly with onViewBreakdownFactoring', () => {
+    spyOn(mockRouter, 'navigate');
+    component.onViewBreakdownFactoring();
+    expect(mockRouter.navigate).toHaveBeenCalled();
+  });
+
+  it('should navigate correctly with onViewBreakdownFactoring', () => {
+    spyOn(mockRouter, 'navigate');
+    component.onViewBreakdownFactoring();
+    expect(mockRouter.navigate).toHaveBeenCalled();
+  });
+
+  it('should navigate correctly with onViewBreakdownFactoring', () => {
+    spyOn(mockRouter, 'navigate');
+    component.onViewBreakdownFactoring();
+    expect(mockRouter.navigate).toHaveBeenCalled();
   });
 });

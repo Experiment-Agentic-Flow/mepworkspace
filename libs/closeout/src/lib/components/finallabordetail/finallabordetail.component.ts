@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/persist';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-finallabordetail',
@@ -8,19 +9,21 @@ import { CloseoutFacade } from '@hcworkspace/persist';
 })
 export class FinallabordetailComponent implements OnInit {
   laborPricing = this.closeoutFacade.laborPricing$
-  constructor(private closeoutFacade: CloseoutFacade) { }
+  constructor(private closeoutFacade: CloseoutFacade, private router: Router) { }
 
   ngOnInit() {
 
   }
 
   onViewDirectLabor(){
-    
+    this.router.navigate(['/closeout'], { queryParams: { startTab: 'labor' } });
   }
   
   onViewBreakdownFactoring(){
+    this.router.navigate(['/closeout'], { queryParams: { startTab: 'labor' } });
   }
   
   onViewIndirectLabor(){
+    this.router.navigate(['/closeout'], { queryParams: { startTab: 'labor' } });
   }
 }
