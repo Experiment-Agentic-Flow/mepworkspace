@@ -23,6 +23,8 @@ import { WbsRowComponent } from '../../components/costlibraries/wbs-row/wbs-row'
 import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
 import { CostLibrarySettingsComponent } from '../../components/costlibraries/cost-library-settings/cost-library-settings.component';
 import { CostCenterDto } from 'apps/twineui/src/app/dto/costcenter';
+import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
+import { LibraryDataVM } from 'apps/twineui/src/app/viewModel/librarydata';
 
 describe(CostLibraryComponent.name, () => {
   let component: CostLibraryComponent;
@@ -107,5 +109,45 @@ describe(CostLibraryComponent.name, () => {
     expect(newby.innerText).toBe(dto.name);
   });
 
-  // Auto test will cover filter
+  it("can toggle Filter w/ simple library", () => {
+    const dto = new LibraryDataDto();
+    dto.id = "54321";
+    dto.name = "Simple Lib";
+    dto.items = [];
+    dto.costCenters = [];
+    dto.enablePricing = true;
+
+    const names = ["East", "West"];
+    names.forEach(name => {
+      let ccvm = new CostCenterVM();
+      ccvm.id = ccvm.name = name;
+      dto.costCenters.push(ccvm);
+    });
+
+    component.mapLibraryDtoToVM(dto);
+    component.setBreadcrumbs(dto.name);
+    fixture.detectChanges();
+
+    expect(component.library.systemCostTypes.length).toBe(5);
+
+    expect(component.showFilter).toBeFalsy();
+    const helper = new TestHelper(fixture.debugElement);
+    helper.cantHaveIds(["fcb0", "fcb1"]);
+
+    component.toggleFilter();
+    fixture.detectChanges();
+
+    // Simple lib has faster render
+    expect(component.showFilter).toBeTruthy();
+    helper.mustHaveIds(["fcb0", "fcb1"]);
+  });
+
+  // Just for code coverage since createMockLibrary introduces lots of code
+  it("can display mock library", () => {
+    component.createMockLibrary(LibraryDataVM.sampleId);
+    fixture.detectChanges();
+    expect(component.showFilter).toBeFalsy();
+  });
+
+  // Auto test will cover filtering w/ user interaction
 });
