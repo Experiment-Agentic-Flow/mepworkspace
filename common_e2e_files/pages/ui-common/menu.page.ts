@@ -8,9 +8,9 @@ export class MenuPage {
  
 
  
-    drawingsLink = element(by.css('[ng-reflect-router-link="//drawings"]'));
-    systemsLink = element(by.css('[ng-reflect-router-link="//material"]'));
-    takeoffLink = element(by.css('[ng-reflect-router-link="//takeoff"]'));
+    drawingsLink = element(by.id('Drawings'));
+    systemsLink = element(by.id('Systems'));
+    takeoffLink = element(by.id('Takeoff'));
     ticksheetLink = element(by.css('[ng-reflect-router-link="//ticksheet"]'));
     closeoutLink = element(by.id('Closeout'));
     itemsLlink = element(by.css('[ng-reflect-router-link="//item"]'));

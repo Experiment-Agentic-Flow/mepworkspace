@@ -13,7 +13,15 @@ export class CloseoutDirectLaborPage {
     foremanTitle = element.all(by.css('[data-test-field="description"]')).get(0);
     journeymanTitle = element.all(by.css('[data-test-field="description"]')).get(1);
     apprenticeTitle = element.all(by.css('[data-test-field="description"]')).get(2);
-        
+
+    // links
+    blendedRateLink = element(by.css('[class="col-3 rate-section-title"]'));
+
+    // buttons
+    useBlendedRateOnPopupButton = element(by.id('btnSwitch'));
+
+    // text boxes
+    directLaborBlendedRateCostTextBox = element(by.css('[class="dx-texteditor-input"]'));    
     
 
     
@@ -55,6 +63,45 @@ export class CloseoutDirectLaborPage {
 
         return this.apprenticeTitle.getText();
         
+    };
+
+    public clickBlendedRateLink(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.blendedRateLink);
+
+        this.blendedRateLink.click();
+
+    };
+
+    public clickUseBlendedRateOnPopupButton(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.useBlendedRateOnPopupButton);
+
+        this.useBlendedRateOnPopupButton.click();
+
+    };
+
+    public enterValueInDirectLaborBlendedRateCostTextBox(value): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.directLaborBlendedRateCostTextBox);
+
+        this.directLaborBlendedRateCostTextBox.clear();
+
+        this.directLaborBlendedRateCostTextBox.sendKeys(value);
+
+    };
+
+    public returnValueInDirectLaborBlendedRateCostTextBox(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.directLaborBlendedRateCostTextBox);
+
+        //return this.directLaborBlendedRateCostTextBox.getText();
+        return this.directLaborBlendedRateCostTextBox.getAttribute('value');
+
     };
  
 }; // end CloseoutDirectLaborPage
