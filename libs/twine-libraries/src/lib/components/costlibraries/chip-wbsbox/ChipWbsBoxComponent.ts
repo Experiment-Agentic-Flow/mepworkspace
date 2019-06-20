@@ -164,14 +164,6 @@ export class ChipWbsBoxComponent {
     }
   }
 
-  clearTextEvent() {
-    if (!this.textInput.hasValue) {
-      this.onErrorValidator.emit(this.textInput.hasValue);
-    } else {
-      this.onErrorValidator.emit(!this.textInput.hasValue);
-    }
-  }
-
   addingCostCenter() {
     if (this.textInput.hasValue && this.textInput.value && this.textInput.value.trim() !== '') {
       if (this.items && this.items.length > 0) {
@@ -314,8 +306,10 @@ export class ChipWbsBoxComponent {
   onKeyUp(event: KeyboardEvent) {
     if (event.keyCode === Key.Enter) {
       this.addingCostCenter();
-    } else if (event.keyCode === Key.Back) {
-      this.clearTextEvent();
+    } else if (event.keyCode) {
+      if (!this.textInput.hasError) {
+        this.onErrorValidator.emit(false);
+      }
     }
     if (event.keyCode === Key.Enter) {
       let me = document.activeElement as HTMLInputElement;
