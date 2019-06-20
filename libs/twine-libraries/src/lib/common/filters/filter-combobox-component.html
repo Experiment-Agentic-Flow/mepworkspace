@@ -2,7 +2,8 @@
     <div class="dropdown button">
         <button id="{{id}}" class="btn btn-primary dropdown-toggle filter-size" type="button" data-toggle="dropdown" data-placement="top" aria-expanded="false" (click)="openDropDown()">
             <span id="{{id}}-text">{{filterSource.displayName}}</span>
-            <div *ngIf="filterSource.filterCount>0" class="rectangle"> <span class="userCountNumber">{{filterSource.filterCount}}</span></div>
+            <!-- No filter count -->
+            <!--<div *ngIf="filterSource.filterCount>0" class="rectangle"> <span class="userCountNumber">{{filterSource.filterCount}}</span></div>-->
             <span style="margin-left: 17px;" class="caret"></span>
         </button>
 
@@ -44,23 +45,23 @@
 
                     <!--Select all & Clear-->
                     <div style="margin-top:6px;padding-bottom: 16px;">
-                        <a (click)="selectAll()" class="link-btn" style="text-decoration: underline; color: #005f9e;"
-                           i18n="@@FilterComboBoxComponent_SelectAll" id="select-all">Select All</a>
+                        <a (click)="selectAll()" class="link-btn" style="text-decoration: underline; color: #005f9e; text-decoration: none"
+                           i18n="@@FilterComboBoxComponent_SelectAll" id="select-all" tabindex="0">Select All</a>
                         <span style="margin: 5px 5px;">&nbsp;</span>
-                        <a (click)="clearFilterOption()" class="link-btn" style="text-decoration: underline; color: #005f9e;"
-                           i18n="@@FilterComboBoxComponent_Clear" id="clear">Clear</a>
+                        <a (click)="clearFilterOption()" class="link-btn" style="text-decoration: underline; color: #005f9e; text-decoration: none"
+                           i18n="@@FilterComboBoxComponent_Clear" id="clear" tabindex="0">Clear</a>
                     </div>
                     <!--Search textbox-->
-                    <div class="d-flex flex-row" style="border: 1px solid rgba(0,0,0,.2); height: 27px; width: 100%; margin-bottom:1px; margin-left: 1px;">
-                        <div style="font-size: 2em">
+                    <div class="d-flex flex-row" style="border: 1px solid rgba(0,0,0,.2); height: 46px; width: 100%; padding: 0.750em 1.0em; margin-bottom:1px; margin-left: 1px;">
+                        <div style="font-size: 2em; color: #6A6976">
                             <i class="ticons ticons-search"></i>
                         </div>
-                        <div class="flex-fill" style="height: 24px;">
-                            <input style="border:none; outline: none; margin-top: 1px; width: 100%" id="value-input" [(ngModel)]="input" maxlength="256"/>
+                        <div class="flex-fill" style="height: 25px; margin-left: 0.75em; margin-right: 0.75em">
+                            <input style="border:none; outline: none; width: 100%; font-size: 14px" id="value-input" [(ngModel)]="input" maxlength="256"/>
                         </div>
                         <!-- hidden may not render icon in 2nd popup; needed to clear text input -->
                         <div (click)="setClearAndFocus()" *ngIf="input.length > 0" style="cursor: pointer; color: #AEAEB6; font-size: 2em" id="clearsearch">
-                            <i class="ticons ticons-highlight_off"></i>
+                            <i class="ticons ticons-cancel"></i>
                         </div>
                     </div>
 
@@ -84,11 +85,11 @@
             <div><hr style=" margin: 8px 0px 0px 0px !important; border-top: 1px solid #ebebeb;"></div>
             <div class="d-flex flex-row" style="margin: 16px;">
                 <div id="ok-button" style="padding-left: 8px; padding-right: 8px;">
-                    <secondary-button [isButtonMedium]="true" text="CANCEL" i18n-text="@@Generic_Cancel" (onButton)="cancelFilter()"></secondary-button>
+                    <secondary-button [isButtonMedium]="true" text="CANCEL" i18n-text="@@Generic_Cancel" (onButton)="cancelFilter()" width="7em" height="2.5em"></secondary-button>
                 </div>
                 <div class="flex-fill"></div>
                 <div id="cancel-button">
-                    <primary-button text="OK" i18n-text="@@Generic_Ok" (onButton)="filterData()" isButtonMedium="true" [style.width]="6" [style.height]="2"></primary-button>
+                    <primary-button text="OK" i18n-text="@@Generic_Ok" (onButton)="filterData()" isButtonMedium="true" width="7em" height="2.5em"></primary-button>
                 </div>
             </div>
         </div>
