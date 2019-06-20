@@ -6,7 +6,7 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 
 
-describe('Closeout Labor', () => {
+describe('Closeout Labor Direct Labor', () => {
 
     beforeAll(() => {
 

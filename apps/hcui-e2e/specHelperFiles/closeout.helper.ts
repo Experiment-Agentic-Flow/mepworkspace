@@ -2,6 +2,7 @@ import { browser, by, element, $, $$ } from 'protractor/built';
 import { MenuPage } from '../../../common_e2e_files/pages/ui-common/menu.page';
 import { CloseoutPage } from '../../../common_e2e_files/pages/closeout/closeout.page';
 import { CloseoutDirectLaborPage } from '../../../common_e2e_files/pages/closeout/closeout-direct-labor.page';
+import { HeaderPage } from '../../../common_e2e_files/pages/ui-common/header.page';
 
 
 
@@ -64,6 +65,42 @@ export class CloseoutHelper {
         result[2] = closeoutDirectLaborPage.returnJourneymanTitleName();
 
         result[3] = closeoutDirectLaborPage.returnApprenticeTitleName();
+
+        return result;
+
+    };
+
+    public closeoutLaborDirectLaborBlendedRateSwitchUse(): any {
+
+        let menuPage = new MenuPage();
+        let headerPage = new HeaderPage();
+        let closeoutPage = new CloseoutPage();
+        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+
+        menuPage.clickTakeoffLink();
+
+        headerPage.clickMenuOnTakeoffScreenButton();
+
+        headerPage.clickCloseoutLinkOnMenuOnTakeoffScreen();
+
+        closeoutPage.clickDirectLaborStartButton();
+
+        closeoutDirectLaborPage.clickBlendedRateLink();
+
+        closeoutDirectLaborPage.clickUseBlendedRateOnPopupButton();
+
+        let value = 123;
+        closeoutDirectLaborPage.enterValueInDirectLaborBlendedRateCostTextBox(value);
+
+    };
+
+    public verifyCloseoutLaborDirectLaborBlendedRateSwitchUse(): any {
+
+        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+
+        let result = [];
+
+        result[0] = closeoutDirectLaborPage.returnValueInDirectLaborBlendedRateCostTextBox();
 
         return result;
 
