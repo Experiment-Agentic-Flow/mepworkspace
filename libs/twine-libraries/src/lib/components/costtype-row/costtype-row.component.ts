@@ -298,9 +298,9 @@ export class CosttypeRowComponent implements OnInit {
         return false;
       }
 
-      if (this.name.value.length > this.consts.maxLengths.costtypename) {
+      if (this.name.value.length > this.costTypeNameMaxLength) {
         this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-        this.name.errorArgs = { maxLength: this.consts.maxLengths.costtypename };
+        this.name.errorArgs = { maxLength: this.costTypeNameMaxLength };
         return false;
       }
 

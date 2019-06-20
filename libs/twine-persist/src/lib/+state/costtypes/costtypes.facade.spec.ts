@@ -12,7 +12,8 @@ import { CosttypesFacade } from './costtypes.facade';
 
 import { costtypesQuery } from './costtypes.selectors';
 import { LoadCosttypes, CosttypesLoaded } from './costtypes.actions';
-import { CosttypesState, CostType, initialCostTypeState, costtypesReducer } from './costtypes.reducer';
+import { CosttypesState, initialCostTypeState, costtypesReducer } from './costtypes.reducer';
+import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
 
 interface TestSchema {
   costtypes: CosttypesState;
@@ -29,7 +30,7 @@ xdescribe('CosttypesFacade', () => {
       id: string,
       name = '',
       datemodified: Date,
-      isNewCostType: boolean,
+      iconName: string,
       code: string,
       order: number,
       quantityAdjustmentMethod: number,
@@ -52,11 +53,11 @@ xdescribe('CosttypesFacade', () => {
       displayNameTotalAdjusted: string,
       displayNameGrossUnitCost: string,
       displayNameGrossTotal: string
-    ): CostType => ({
+    ): CostTypeDto => ({
       id,
       name: name || `name-${id}`,
       lastModified: datemodified,
-      isNewCostType,
+      iconName,
       code,
       order,
       quantityAdjustmentMethod,
