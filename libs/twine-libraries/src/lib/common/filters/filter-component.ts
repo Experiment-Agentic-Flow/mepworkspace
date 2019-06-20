@@ -1,5 +1,7 @@
 import { Component, Input, Output, EventEmitter, SimpleChanges } from "@angular/core";
+import { LocalizationManager } from "../../common/localization/LocalizationManager"
 import { IFilterComponent, FilterSource} from './filter-source'
+import * as fc from "./filter-conditions"
 
 @Component({
     selector: "filters",
@@ -26,6 +28,13 @@ export class FilterComponent implements IFilterComponent {
 
     ngOnInit() {
         this.originalRecordSrc = Object.assign([], this.recordSrc);
+
+        const values = Object.values(fc.FilterConditionTypes);
+        for (let i = 0; i < values.length / 2; i++){
+            let value = values[i];
+            let text = LocalizationManager.getElementText(`FCT_${value}`);
+            fc.filterConditionTexts[value] = text;
+        }
     }
 
     ngOnDestroy(){
@@ -73,7 +82,7 @@ export class FilterComponent implements IFilterComponent {
 
             if (filterColumnValues.length > 0) {
                 //console.log("filterColumnValues", filterColumnValues)
-                data = data.filter(item => diffColumn.filterFunc(item, diffColumn.columnName, filterColumnValues));
+                data = data.filter(item => diffColumn.filterFunc(item, diffColumn.columnName, filterColumnValues, diffColumn.condition));
             }
         });
         this.filterResult.emit(data);

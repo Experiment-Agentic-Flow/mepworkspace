@@ -21,11 +21,10 @@ export class FilterComboBoxComponent implements AfterViewInit{
     hideFilter = false;
 
     showFilterCondition = true;
+    // These can be in FS tied to prop type
     condition = new fc.NoneCondition();
-    // Input?
     conditions: {id: string, name: string}[] = [];
     selectedConditionId: string;
-    selectedCondition: fc.FilterCondition;
 
     // Input to find items
     private _input = "";
@@ -43,20 +42,18 @@ export class FilterComboBoxComponent implements AfterViewInit{
         this.filterSource.findItems(value.toLocaleLowerCase());
     }
 
-    constructor(){
+    ngOnInit() {
+        this.filterSource.initDisplaySource();
+        // Check all boxes by default
+        this.filterSource.dispalySource.forEach(f => this.filterChecked(f));
+
         for (let key in fc.filterConditionTexts){
             // TODO: Dividers
             this.conditions.push({id: key, name: fc.filterConditionTexts[key]});
         }
         
         this.selectedConditionId = this.conditions[0].id;
-        this.selectedCondition = new fc.NoneCondition();
-    }
-
-    ngOnInit() {
-        this.filterSource.initDisplaySource();
-        // Check all boxes by default
-        this.filterSource.dispalySource.forEach(f => this.filterChecked(f));
+        this.createCondition(fc.FilterConditionTypes.None);
     }
 
     // Any custom check boxes clicked?
@@ -175,9 +172,38 @@ export class FilterComboBoxComponent implements AfterViewInit{
     }
 
     onComboChanged(selected: { id: string, name: string }){
+        this.selectedConditionId = selected.id;
         const values = Object.values(fc.FilterConditionTypes);
-        const ix = values.indexOf(selected.id);
-        console.log("onComboChanged", selected, ix)
+        const type = values.indexOf(selected.id) as fc.FilterConditionTypes;
+        this.createCondition(type);
+    }
+
+    private createCondition(type: fc.FilterConditionTypes){
+        switch (type){
+            case fc.FilterConditionTypes.None:
+                this.filterSource.condition = new fc.NoneCondition();
+                break;
+            case fc.FilterConditionTypes.IsEmpty:
+                this.filterSource.condition = new fc.EmptyCondition();
+                break;
+            case fc.FilterConditionTypes.NotEmpty:
+                this.filterSource.condition = new fc.NotEmptyCondition();
+                break;
+            case fc.FilterConditionTypes.Contain:
+                this.filterSource.condition = new fc.ContainCondition();
+                break;
+            case fc.FilterConditionTypes.DateIs:
+                this.filterSource.condition = new fc.DateIsCondition();
+                break;
+            case fc.FilterConditionTypes.Greater:
+                this.filterSource.condition = new fc.GreaterCondition();
+                break;
+            case fc.FilterConditionTypes.IsBetween:
+                this.filterSource.condition = new fc.IsBetweenCondition();
+                break;
+        }
+
+        //console.log("created", this.filterSource.condition)
     }
     // End of Filter by Condition
 }

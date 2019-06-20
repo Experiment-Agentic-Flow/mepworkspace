@@ -1,3 +1,5 @@
+import { FilterCondition, NoneCondition } from "./filter-conditions"
+
 export class FilterItem {
     value: string;
     text: string;
@@ -6,7 +8,8 @@ export class FilterItem {
     found = true;
 }
 
-export type FilterFunc = (item: any, columnName: string, filterColumnValues: any[]) => boolean;
+// TODO: Require cond
+export type FilterFunc = (item: any, columnName: string, filterColumnValues: any[], condition?: FilterCondition) => boolean;
 
 export interface IFilterComponent {
     originalRecordSrc: any[];
@@ -40,6 +43,8 @@ export class FilterSource {
         const fCount = this.dispalySource.filter(filter => filter.checked == true);
         return fCount.length;
     }
+
+    condition: FilterCondition = new NoneCondition();
 
     toFilterItem(item: any){
         const filter = new FilterItem();

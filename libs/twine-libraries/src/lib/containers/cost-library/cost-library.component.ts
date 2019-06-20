@@ -25,6 +25,7 @@ import { TextInputLogic } from "../../common/textinput/TextInputLogic"
 import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costtype-row/costtype-templates';
 import { FieldUtils } from '../../utils/fieldutils/fieldutils'
 import { FilterSource } from "../../common/filters/filter-source"
+import * as fc from "../../common/filters/filter-conditions"
 import { Guid } from 'guid-typescript';
 
 @Component({
@@ -891,16 +892,25 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.filterSource = [this.data1, data2];
     }
 
-    static filterByItemCode(item: any, columnName: string, filterColumnValues: any[]): boolean {
+    static filterByItemCode(item: any, columnName: string, filterColumnValues: any[], condition?: fc.FilterCondition): boolean {
       if (item[columnName]) {
+        //console.log("filterByItemCode", filterColumnValues, item, condition);
         // ItemVM.code is string, so check item id; can't do so if code isn't unique
+        let result: boolean;
         if (item["id"]) {
-          return filterColumnValues.includes(item["id"].toString());
+          result = filterColumnValues.includes(item["id"].toString());
         }
         else {
           const prop = item[columnName];
-          return filterColumnValues.includes(prop.toString());
+          result = filterColumnValues.includes(prop.toString());
         }
+
+        // Apply condition to above true results
+        if (result && condition && condition.type != fc.FilterConditionTypes.None){
+          result = result && condition.eval(item["code"]);
+        }
+
+        return result;
       }
       else {
         return false;

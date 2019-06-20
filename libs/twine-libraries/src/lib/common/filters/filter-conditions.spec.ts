@@ -22,6 +22,32 @@ describe(fc.EmptyCondition.name, () => {
     });
 });
 
+describe(fc.NotEmptyCondition.name, () => {
+    it("should work", () => {
+        const subject = new fc.NotEmptyCondition();
+        expect(subject).toBeDefined();
+        expect(subject.type).toBe(fc.FilterConditionTypes.NotEmpty);
+        expect(subject.eval(undefined)).toBeFalsy();
+        expect(subject.eval(null)).toBeFalsy();
+        expect(subject.eval("")).toBeFalsy();
+        expect(subject.eval("abc")).toBeTruthy();
+    });
+});
+
+describe(fc.ContainCondition.name, () => {
+    it("should work", () => {
+        const subject = new fc.ContainCondition();
+        subject.input1 = "b";
+
+        expect(subject).toBeDefined();
+        expect(subject.type).toBe(fc.FilterConditionTypes.Contain);
+        expect(subject.eval(undefined)).toBeFalsy();
+        expect(subject.eval(null)).toBeFalsy();
+        expect(subject.eval("")).toBeFalsy();
+        expect(subject.eval("abc")).toBeTruthy();
+    });
+});
+
 // Dates
 describe(fc.DateIsCondition.name, () => {
     it("should work", () => {
