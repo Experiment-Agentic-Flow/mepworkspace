@@ -4,10 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { MatIconModule } from "@angular/material"
 import { TestHelper } from "../../../test/TestHelper"
 
+import { ComboBoxComponent } from '../combobox/ComboBoxComponent';
 import { FilterComboBoxComponent } from "./filter-combobox-component"
 import { PrimaryButtonComponent } from '../buttons/PrimaryButtonComponent';
 import { SecondaryButtonComponent } from '../buttons/SecondaryButtonComponent';
 import { CustomCheckBoxComponent } from '../checkbox/CustomCheckBoxComponent';
+import { FilterConditionComponent } from './filter-condition-component';
 import { FilterSource } from './filter-source';
 
 describe(FilterComboBoxComponent.name, () => {
@@ -18,8 +20,8 @@ describe(FilterComboBoxComponent.name, () => {
         TestBed.configureTestingModule({
           imports: [MatIconModule, RouterTestingModule, FormsModule],
           declarations: [
-              CustomCheckBoxComponent, PrimaryButtonComponent, SecondaryButtonComponent, 
-              FilterComboBoxComponent
+              CustomCheckBoxComponent, PrimaryButtonComponent, SecondaryButtonComponent, ComboBoxComponent, 
+              FilterComboBoxComponent, FilterConditionComponent
             ]
         })
         .compileComponents();

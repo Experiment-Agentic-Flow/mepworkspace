@@ -10,6 +10,8 @@ import { FilterComboBoxComponent } from "./filter-combobox-component"
 import { PrimaryButtonComponent } from '../buttons/PrimaryButtonComponent';
 import { SecondaryButtonComponent } from '../buttons/SecondaryButtonComponent';
 import { CustomCheckBoxComponent } from '../checkbox/CustomCheckBoxComponent';
+import { ComboBoxComponent } from '../combobox/ComboBoxComponent';
+import { FilterConditionComponent } from './filter-condition-component';
 
 describe(FilterComponent.name, () => {
     let component: FilterComponent;
@@ -19,8 +21,8 @@ describe(FilterComponent.name, () => {
         TestBed.configureTestingModule({
           imports: [MatIconModule, RouterTestingModule, FormsModule],
           declarations: [
-            CustomCheckBoxComponent, PrimaryButtonComponent, SecondaryButtonComponent, 
-            FilterComboBoxComponent, FilterComponent
+            CustomCheckBoxComponent, PrimaryButtonComponent, SecondaryButtonComponent, ComboBoxComponent,
+            FilterComboBoxComponent, FilterComponent, FilterConditionComponent
           ]
         })
         .compileComponents();
