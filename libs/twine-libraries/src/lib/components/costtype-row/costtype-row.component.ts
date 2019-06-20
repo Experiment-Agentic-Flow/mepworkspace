@@ -64,7 +64,7 @@ export class CosttypeRowComponent implements OnInit {
     this.name.validateKey = () => this.validateNameKey();
     this.name.validateBlur = () => this.validateNameBlur();
     this.costTypesFacade.allCosttypes$.subscribe(results => {
-      this.allCostTypes = results.map(dto => { const costType = new CostType(); costType.loadFromDto(dto); return costType;});
+      this.allCostTypes = results.map(dto => { const costType = new CostType(); costType.loadFromDto(dto); return costType; });
     });
     // this.costTypes.push(new CostType(1, 'Labor'));
     // this.costTypes.push(new CostType(2, 'Equipment'));
@@ -106,11 +106,11 @@ export class CosttypeRowComponent implements OnInit {
   validateCostTypeOrder(comboBoxComponent: any) {
     var comboComponent = comboBoxComponent as ComboBoxComponent;
     if (comboComponent && this.costType.order == undefined) {
-      comboComponent.errorCode = "FieldDataError_FieldIsRequired";
+      comboComponent.isError = true;
       return false;
     }
     else {
-      comboComponent.errorCode = '';
+      comboComponent.isError = false;
     }
   }
 
@@ -217,11 +217,11 @@ export class CosttypeRowComponent implements OnInit {
 
   templateComboBoxChanged(template: CostType) {
     this.costTypeTemplate = template;
-    if (!this.validateChanges()) {
-      return;
+      if (!this.validateChanges()) {
+        return;
+      }
+      this.SaveOrUpdate();
     }
-    this.SaveOrUpdate();
-  }
 
   get moreMenuItemsToDisplay(): DropdownItem[] {
     const available: DropdownItem[] = [];
