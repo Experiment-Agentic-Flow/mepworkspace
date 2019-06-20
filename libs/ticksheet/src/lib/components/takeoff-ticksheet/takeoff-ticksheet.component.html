@@ -61,7 +61,7 @@
           <!-- flatId is the concatenation of  picklistId to systemId; the unique identifer into the select box-->
           <dxi-column dataField="flatId" caption="Picklist" [setCellValue]="setMaterialValue"
             cellTemplate="systemsTemplate" editCellTemplate="systemsEditTemplate" [cssClass]="'editable-cell'">
-            <dxi-validation-rule type="required"></dxi-validation-rule>
+            <dxi-validation-rule type="required" message=""></dxi-validation-rule>
             <div style="padding-left: 8px;" *dxTemplate="let sys of 'systemsTemplate'">
 
               <i [ngStyle]="{'color':  sys.data.systemColor}" class="fas fa-circle"></i> &nbsp;&nbsp; <div
@@ -108,7 +108,7 @@
 
           <dxi-column dataField="itemId" caption="Item Description" [setCellValue]="setItemValue"
             cellTemplate="fooTemplate" editCellTemplate="fooEditTemplate" [cssClass]="'editable-cell'">
-            <dxi-validation-rule type="required"></dxi-validation-rule>
+            <dxi-validation-rule type="required" message=""></dxi-validation-rule>
             <div style="padding-left: 8px" *dxTemplate="let pkp of 'fooTemplate'">
               <!-- READ ONLY -->
               <label title="{{pkp.data.itemName}}">{{pkp.data.itemName}}</label>
@@ -134,7 +134,7 @@
           </dxi-column>
           <dxi-column dataField="sizeId" caption="Size" [setCellValue]="setSizeValue" cellTemplate="barTemplate"
             editCellTemplate="barEditTemplate" [cssClass]="'editable-cell'">
-            <dxi-validation-rule type="required"></dxi-validation-rule>
+            <dxi-validation-rule type="required" message=""></dxi-validation-rule>
             <div style="padding-left: 8px" *dxTemplate="let pkp of 'barTemplate'">
               <label>{{pkp.data.sizeId}}</label>
             </div>

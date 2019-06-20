@@ -129,6 +129,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
           if (x.length === 0) {
             this.tickSheetDataGrid.height = 80;
             this.gridNoTakeoff = true;
+
           } else {
             this.monitorTicksheetCollapse();
 
@@ -239,7 +240,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         this.tickSheetDataGrid.instance.cellValue(pricing.key, 'unitLabor', pricing.labor);
         if (this.initNewRun) {
           this.initNewRun = false;
-          this.runPending = false;
+          this.runPending = true;
           this.startRun(this.newRunInfo);
           this.newRunInfo = null;
           this.loadingEvent.emit(false);
@@ -349,7 +350,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.showTakeoffInstruction = false;
     this.tickSheetDataGrid.instance.addRow();
     event.stopPropagation();
-    this.addItemEvent = this.isEditing = this.runPending = true;
+    this.addItemEvent = this.isEditing =  true;
   }
 
   startRun(data) {
@@ -460,6 +461,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   deleteRow(row, data) {
+    this.tickSheetDataGrid.instance.deleteRow(data.row.rowIndex);
     if (data.data.takeoffId) {
       const command = this.toolsService.buildSimpleCommand(COMMAND.deleteByTakeoffId, data.data.takeoffId, {
         displayName: 'Delete Takeoff',
@@ -469,7 +471,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       });
       this.takeoffTicksheetEvent.emit({ command: command, message: null });
     }
-    this.tickSheetDataGrid.instance.deleteRow(data.row.rowIndex);
+
+    this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, data.data.id);
   }
 
   cancelEdit() {
