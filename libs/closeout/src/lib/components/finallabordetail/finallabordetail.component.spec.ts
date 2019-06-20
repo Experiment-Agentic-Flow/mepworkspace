@@ -48,15 +48,15 @@ describe('FinallabordetailComponent', () => {
     expect(mockRouter.navigate).toHaveBeenCalled();
   });
 
-  it('should navigate correctly with onViewBreakdownFactoring', () => {
+  it('should navigate correctly with onViewDirectLabor', () => {
     spyOn(mockRouter, 'navigate');
-    component.onViewBreakdownFactoring();
+    component.onViewDirectLabor();
     expect(mockRouter.navigate).toHaveBeenCalled();
   });
 
-  it('should navigate correctly with onViewBreakdownFactoring', () => {
+  it('should navigate correctly with onViewIndirectLabor', () => {
     spyOn(mockRouter, 'navigate');
-    component.onViewBreakdownFactoring();
+    component.onViewIndirectLabor();
     expect(mockRouter.navigate).toHaveBeenCalled();
   });
 });
