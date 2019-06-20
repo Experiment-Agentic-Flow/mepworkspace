@@ -110,11 +110,6 @@ export class PricedItemsPage {
         }).first();
     }
 
-    private rightClickOnColumnInGroupPanel(column: PricedItemsGridColumns): void {
-        browser.actions().mouseMove(this.getColumnInGroupPanel(column)).perform();
-        browser.actions().click(protractor.Button.RIGHT).perform();
-    }
-
     async sortByColumn(column: PricedItemsGridColumns) {
         const numberOfColumns = await this.getNumberOfColumnsInGrid();
         for (let i = 0; i <= numberOfColumns - 1; i++) {

@@ -9,10 +9,11 @@ describe('Search drawings tests', ()=>{
     const drawingsPage = new DrawingsPage();    
     const estimateName = generateUniqueName('Search drawings tests');
 
-    beforeAll(async ()=>{              
+    beforeAll(async (done)=>{              
         await loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
         uploadFilesOneByOne('E1.1 - Trimble WCO.pdf','E3.01 Level 1 Lighting Plan.pdf','E3.1 - Trimble WCO.pdf','E3.02 Level 2 Lighting Plan.pdf','E3.03 Level 3 Lighting Plan.pdf');
+        done();
     })
 
     afterAll(() => {

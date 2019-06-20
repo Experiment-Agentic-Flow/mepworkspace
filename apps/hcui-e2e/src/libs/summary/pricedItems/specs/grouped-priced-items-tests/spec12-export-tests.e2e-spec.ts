@@ -8,6 +8,7 @@ import { SeedDataUtils } from "../../utils/seed-data.util";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { browser } from "protractor";
 import { GroupingDropDownList } from "../../pages/grouping-drop-down-list.page";
+import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
 
 const Excel = require('exceljs');
 
@@ -133,10 +134,10 @@ describe('Grouped Priced Items - Export Tests', () => {
 
         await loginIfUserIsNotAlreadyLoggedIn();
         await browser.refresh();
+        await browser.executeScript(deleteLocalStorageGridUserStateKey);
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
-        await pricedItemsPage.sortByColumn(PricedItemsGridColumns.ItemDescription);
         await groupingDropDownList.groupByColumn(PricedItemsGridColumns.System, 0);
         await pricedItemsPage.expandAllGroups(PricedItemsGridColumns.System);
 
