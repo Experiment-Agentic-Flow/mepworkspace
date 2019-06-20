@@ -1,5 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { SubContractorsPricingModel } from '@hcworkspace/persist';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-finalsubcontractor',
@@ -10,7 +11,7 @@ export class FinalsubcontractorComponent implements OnInit {
   @Input() subContractorsPricingModel: SubContractorsPricingModel;
   @Output() subContractorsChanged: EventEmitter<SubContractorsPricingModel> = new EventEmitter();
 
-  constructor() { }
+  constructor(private router: Router) { }
 
   ngOnInit() {
   }
@@ -20,7 +21,7 @@ export class FinalsubcontractorComponent implements OnInit {
   }
 
   onViewSubcontractor(){
-    
+    return this.router.navigate(['/closeout'], { queryParams: { startTab: 'subContractors' } });
   }
   
   onFocusInAction(e: any) {
