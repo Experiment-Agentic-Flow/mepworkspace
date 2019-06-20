@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter, HostListener, AfterViewInit } from "@angular/core";
 import { FilterSource, FilterItem } from "./filter-source";
+import * as fc from "./filter-conditions"
 
 @Component({
     selector: "filter-combobox",
@@ -20,6 +21,11 @@ export class FilterComboBoxComponent implements AfterViewInit{
     hideFilter = false;
 
     showFilterCondition = true;
+    condition = new fc.NoneCondition();
+    // Input?
+    conditions: {id: string, name: string}[] = [];
+    selectedConditionId: string;
+    selectedCondition: fc.FilterCondition;
 
     // Input to find items
     private _input = "";
@@ -35,6 +41,16 @@ export class FilterComboBoxComponent implements AfterViewInit{
 
         this._input = value;
         this.filterSource.findItems(value.toLocaleLowerCase());
+    }
+
+    constructor(){
+        for (let key in fc.filterConditionTexts){
+            // TODO: Dividers
+            this.conditions.push({id: key, name: fc.filterConditionTexts[key]});
+        }
+        
+        this.selectedConditionId = this.conditions[0].id;
+        this.selectedCondition = new fc.NoneCondition();
     }
 
     ngOnInit() {
@@ -156,6 +172,12 @@ export class FilterComboBoxComponent implements AfterViewInit{
     // Filter by Condition
     toggleCondition() {
         this.showFilterCondition = !this.showFilterCondition;
+    }
+
+    onComboChanged(selected: { id: string, name: string }){
+        const values = Object.values(fc.FilterConditionTypes);
+        const ix = values.indexOf(selected.id);
+        console.log("onComboChanged", selected, ix)
     }
     // End of Filter by Condition
 }
