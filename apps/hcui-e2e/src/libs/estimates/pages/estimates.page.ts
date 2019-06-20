@@ -111,7 +111,7 @@ export class EstimatesPage {
         await browser.sleep(5000);
         
         const selectedEstimateName = await indexPage.getSelectedEstimateName();
-        await browser.wait(() => selectedEstimateName === estimateName, 5000);
+        await browser.wait(() => selectedEstimateName === estimateName, 120000);
     }
 
     clickCreateYourFirstEstimateButton(): any {
