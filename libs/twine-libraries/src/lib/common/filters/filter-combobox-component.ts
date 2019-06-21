@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, HostListener, AfterViewInit } from "@angular/core";
+import { Component, Input, Output, EventEmitter } from "@angular/core";
 import { FilterSource, FilterItem } from "./filter-source";
 import * as fc from "./filter-conditions"
 
@@ -9,7 +9,7 @@ import * as fc from "./filter-conditions"
         "./filter-combobox-component.css"
     ]
 })
-export class FilterComboBoxComponent implements AfterViewInit{
+export class FilterComboBoxComponent {
 
     @Input() id: string;
     @Input() filterSource: FilterSource;
@@ -18,7 +18,6 @@ export class FilterComboBoxComponent implements AfterViewInit{
     @Output() clearFilter = new EventEmitter<string>();
 
     showFilterOptions = false;
-    hideFilter = false;
 
     showFilterCondition = true;
     // These can be in FS tied to prop type
@@ -104,8 +103,7 @@ export class FilterComboBoxComponent implements AfterViewInit{
     }
 
     filterData() {
-        this.searchFilter.emit();
-        this.hideFilter = false;
+        this.searchFilter.emit()
     }
 
     // Select all in foundItems
@@ -139,17 +137,14 @@ export class FilterComboBoxComponent implements AfterViewInit{
     }
 
     openDropDown() {
-        if (!this.hideFilter){
-            // Reset these but not condition
-            this.input = "";
-            setTimeout(() => {
-                const elem = document.getElementById("value-input") as HTMLInputElement;
-                if (elem)
-                    elem.focus();
-            }, 250);
-        }
-            
-        this.hideFilter = !this.hideFilter;
+        // Reset these but not condition
+        this.input = "";
+
+        setTimeout(() => {
+            const elem = document.getElementById(`${this.id}-value-input`) as HTMLInputElement;
+            if (elem)
+                elem.focus();
+        }, 250);
     }
 
     onClickEvent(event: MouseEvent) {
@@ -157,33 +152,13 @@ export class FilterComboBoxComponent implements AfterViewInit{
     }
 
     cancelFilter() {
-        this.hideFilter = false;
         this.clearFilter.emit(this.filterSource.displayName);
-    }
-
-    ngAfterViewInit() {
-        this.divCombo = Object.throwIfUndefined(document.getElementById(`${this.id}`));
-        this.divComboItems = Object.throwIfUndefined(document.getElementById(`${this.id}`));
-    }
-
-    private divCombo: HTMLElement;
-    private divComboItems: HTMLElement;
-
-    @HostListener("document:click", ["$event"])
-    private onDocClick(event: MouseEvent) {
-        if (this.hideFilter) {
-            const r0 = this.divCombo.getBoundingClientRect();
-            const r1 = this.divComboItems.getBoundingClientRect();
-
-            if (event.clientX > r1.right || event.clientX < r1.left || event.clientY > r1.bottom || event.clientY < r0.top)
-                this.hideFilter = false;
-        }
     }
 
     setClearAndFocus() {
         this.clearSearch();
         // Input has focus when clicking clear, so give time for focusout to finish
-        setTimeout(() => (document.getElementById("value-input") as HTMLInputElement).focus(), 250);
+        setTimeout(() => (document.getElementById(`${this.id}-value-input`) as HTMLInputElement).focus(), 250);
     }
 
     // Clear checked IN dispalySource
