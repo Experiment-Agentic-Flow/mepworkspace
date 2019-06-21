@@ -1,7 +1,5 @@
 {
     "expectedText": {
-        "pageHeader": "COST LIBRARIES & SYSTEM-LEVEL TABLES",
-        "pageBreadCrumb": "COST LIBRARIES",
         "itemCodeColumn": "Item Code",
         "descriptionColumn": "Description",
         "formulaColumn": "Formula",
@@ -10,6 +8,7 @@
         "deleteText": "Delete",
         "duplicateText": "Duplicate"
     },
+
     "itemsTableHeaders": {
         "columnHeaders": [
             "Item Code",
@@ -19,16 +18,20 @@
             "Cost Category"
         ]
     },
+
     "snackBar": {
         "itemsDuplicatedSnackBar": "Item successfully duplicated",
         "itemsDeletedSnackBar": "Item successfully deleted"
     },
+
     "colorCodeRgb": {
         "listItemColorOnHover": "rgb(226, 226, 231)"
     },
+
     "colorCodeRgba": {
         "listItemColorOnHover": "rgba(226, 226, 231, 1)"
     },
+
     "dropDownListItems": {
         "moreButtonDropDownListItems": [
             "Duplicate",
@@ -36,9 +39,17 @@
         ],
         "newRowmoreButtonDropDownListItems": [
             "Delete"
-        ],
-        "leastRowmoreButtonDropDownListItems": [
-            "Duplicate"
         ]
+    },
+
+    "tooltip": {
+        "gearIcon": "Settings",
+        "tileIcon": "Grid View",
+        "filterIcon" : "Filter",
+        "settingsPanelCloseIcon" : "Close"
+    },
+
+    "breadcrumb": {
+        "costLibrary": "COST LIBRARIES"  
     }
 }
