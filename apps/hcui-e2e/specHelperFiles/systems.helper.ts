@@ -1,7 +1,8 @@
 import { browser, by, element, $, $$ } from 'protractor/built'; 
 import { SystemsPicklistPage } from '../../../common_e2e_files/pages/picklists/systems-picklist.page';
 import { UploadDrawingsPage } from '../../../common_e2e_files/pages/drawings/upload-drawings.page';
-import { systemQuestionNames } from 'apps/oldtwine/src/app/estimating/serviceClients/SmartCategoryServiceClients';
+import { TakeoffSideMenuPage } from '../../../common_e2e_files/pages/takeoff/takeoff-side-menu.page';
+
 
 
  
@@ -103,7 +104,7 @@ export class SystemsHelper {
 
     };
 
-    public addSystemDeletePicklist(): any {
+    public addSystemDeletePicklist(saveOrCancel): any {
 
         let systemsPicklistPage = new SystemsPicklistPage();
 
@@ -126,7 +127,15 @@ export class SystemsHelper {
         // delete last non-PEX picklist
         systemsPicklistPage.clickTrashCanIcon(lastRowNumberToDelete);
 
-        systemsPicklistPage.clickSaveSystemButton();
+        if (saveOrCancel === 'save') {
+
+            systemsPicklistPage.clickSaveSystemButton();
+
+        } else if (saveOrCancel === 'cancel') {
+
+            systemsPicklistPage.clickCancelAddSystemButton();
+
+        };        
         
     };
 
@@ -160,8 +169,12 @@ export class SystemsHelper {
 
         let systemsPicklistPage = new SystemsPicklistPage();
 
-        //return systemsPicklistPage.potableWaterColdAddedSystem.isPresent();
-        let result = systemsPicklistPage.isPotableWaterColdSystemDisplayed();
+
+        let result = [];
+        
+        result[0] = systemsPicklistPage.countOfAllStaticEstimateNames();
+
+        result[1] = systemsPicklistPage.returnJobItemsSystemDisplayed();
 
         return result;
 
@@ -236,9 +249,7 @@ export class SystemsHelper {
 
         // click US and then Metric - to make sure both work
         systemsPicklistPage.selectUSCustomaryUnitsFeetInchesRadioButton();
-        systemsPicklistPage.selectMetricCentimetersMetersRadioButton();
-
-        systemsPicklistPage.clickSaveSystemButtonCreateNewSystem();
+        systemsPicklistPage.selectMetricCentimetersMetersRadioButton();        
 
     };
 
@@ -247,6 +258,8 @@ export class SystemsHelper {
         let systemsPicklistPage = new SystemsPicklistPage();
 
         this.commonStepsToCreateSystem();
+
+        systemsPicklistPage.clickSaveSystemButtonCreateNewSystem();
 
         systemsPicklistPage.clickAddPicklistButton();
 
@@ -281,6 +294,8 @@ export class SystemsHelper {
 
         this.commonStepsToCreateSystem();
 
+        systemsPicklistPage.clickSaveSystemButtonCreateNewSystem();
+
         systemsPicklistPage.clickCancelAddSystemButton();
 
     };
@@ -289,9 +304,151 @@ export class SystemsHelper {
 
         let systemsPicklistPage = new SystemsPicklistPage();
 
-        let result = systemsPicklistPage.countOfAllStaticEstimateNames();
+        let result = [];
+        
+        result[0] = systemsPicklistPage.countOfAllStaticEstimateNames();
+        result[1] = systemsPicklistPage.returnJobItemsSystemDisplayed();
 
         return result;
+
+    };
+
+    public addSystemCreateSystemMissingInfo(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+
+        this.commonStepsToAddSystem();
+
+        systemsPicklistPage.clickCreateNewSystemButton();
+
+        systemsPicklistPage.clickSaveSystemButtonCreateNewSystem();
+
+    };
+
+    public verifyAddSystemCreateSystemMissingInfo(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+
+        let arrayOfRequiredFields = [];
+
+        arrayOfRequiredFields[0] = systemsPicklistPage.returnSystemNameIsRequiredNewSystem();
+        arrayOfRequiredFields[1] = systemsPicklistPage.returnUnitsIsRequiredNewSystem();
+
+        return arrayOfRequiredFields;
+
+    };
+
+    public addSystemNextBeginTakeoff(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+
+        this.addSystem();
+
+        systemsPicklistPage.clickNextBeginTakeoffButton();
+
+
+    };
+
+    public verifyAddSystemNextBeginTakeoff(): any {
+
+        let takeoffSideMenuPage = new TakeoffSideMenuPage();
+        
+
+        let result = takeoffSideMenuPage.getTextFromStartTakeoffButton();
+
+        return result;
+
+    };
+
+    public addSystemDeletePicklistCancel(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+
+        let cancelPicklist = 'cancel';
+        
+        this.addSystemDeletePicklist(cancelPicklist);
+
+        systemsPicklistPage.clickAddSystemsButton();
+
+        systemsPicklistPage.selectHeatingHotWaterReturnAddSystem();        
+
+    };
+
+    public verifyAddSystemDeletePicklistCancel(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+
+        let result = [];
+
+        let rowNumber = 1;
+        let numberOfPicklistItems = 7;
+
+        for (let i = 0; i < numberOfPicklistItems; i++) {        
+            
+            result[i] = systemsPicklistPage.returnSpecificPicklistItem(rowNumber);
+            
+            rowNumber++;
+
+        };
+
+        return result;
+
+    };
+
+    public commonStepsToRemoveSystem(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+
+        this.commonStepsToAddSystem();
+
+        systemsPicklistPage.selectPotableWaterColdAddSystem();
+
+        // this causes the screen to scroll to the bottom of the page
+        browser.executeScript('window.scrollTo(0,10000)');
+
+        systemsPicklistPage.clickRemoveThisSystemButton();
+
+    };
+
+    public addSystemRemoveSystem(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+
+        this.commonStepsToRemoveSystem();
+
+        systemsPicklistPage.clickRemoveSystemOnPopupButton()
+
+    };
+
+    public verifyAddSystemRemoveSystem(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+
+        let result = [];
+
+        result[0] = systemsPicklistPage.countOfAllStaticEstimateNames();
+
+        result[1] = systemsPicklistPage.returnJobItemsSystemDisplayed();
+
+        return result;
+    };
+
+    public addSystemCancelRemoveSystem(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+
+        this.commonStepsToRemoveSystem();
+
+        systemsPicklistPage.clickCancelRemoveSystemOnPopupButton();
+
+        systemsPicklistPage.clickSaveSystemButton();
+
+    };
+
+    public verifyAddSystemCancelRemoveSystem(): any {
+        
+        return this.verifyAddSystem();
+
     };
  
 }; // end SystemsHelper
