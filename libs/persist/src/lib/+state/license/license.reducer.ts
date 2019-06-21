@@ -2,15 +2,9 @@ import { License } from './license.reducer';
 import { LicenseAction, LicenseActionTypes } from './license.actions';
 import { AuthActionTypes, AuthActionsUnion } from '../authenticate/actions/actions';
 
-/**
- * Interface for the 'License' data used in
- *  - LicenseState, and
- *  - licenseReducer
- *
- *  Note: replace if already defined in another module
- */
 
-/* tslint:disable:no-empty-interface */
+export const LICENSE_FEATURE_KEY = 'license';
+
 export interface License {
   licenseId: string;
   userId: string;

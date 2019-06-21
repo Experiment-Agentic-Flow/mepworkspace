@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild, OnDestroy } from '@angular/core';
 import { DxButtonComponent, DxFormComponent } from 'devextreme-angular';
-import { TicksheetService, SearchResultsViewModel, ManufacturerViewModel, SystemViewModel, PickListViewModel, ItemService, System } from '@hcworkspace/persist';
+import { TicksheetService, SearchResultsViewModel, ManufacturerViewModel, SystemViewModel, PickListViewModel, ItemService } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { AddPartModel } from '../../model/addPart.model';
 import { DomSanitizer } from '@angular/platform-browser';
@@ -23,7 +23,7 @@ export class SearchItemComponent implements OnInit, OnDestroy {
   @Output() addNewBDItem: EventEmitter<AddPartModel> = new EventEmitter();
   @Output() BDPartUniqueEmit: EventEmitter<{ fittingEntryIdVal: string, selectedPicklistId: string }> = new EventEmitter();
   @ViewChild("btnSelectItem") btnSelectItem: DxButtonComponent;
-
+ 
   select = 'Select';
   searchItem = { unitsOriginID: true, searchTerm: null, manufacturerID: null };
   showSearchResults = false;
@@ -44,6 +44,7 @@ export class SearchItemComponent implements OnInit, OnDestroy {
     private logsFacade: LogsFacade, public sanitizer: DomSanitizer) { }
 
   ngOnInit() {
+   
     this.initSystemUpdate();
   }
 
@@ -119,8 +120,7 @@ export class SearchItemComponent implements OnInit, OnDestroy {
 
   resetForm(){
     this.searchBDForm.instance.resetValues();
-    this.searchItem.unitsOriginID = true;
-    this.searchBDForm.instance.option('formData', Object.assign({}, this.searchItem)) 
+    //todo: figure out how to set the checkbox back to checked = true
   }
 
   ngOnDestroy() {
