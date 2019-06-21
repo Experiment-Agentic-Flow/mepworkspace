@@ -34,11 +34,9 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
     this.costLibraryFacade.loadAll();
     this.costLibraryFacade.allCostlibraries$.subscribe(results => {
       var data = <CostLibraryDto[]>results;
+      debugger;
       this.costLibraryCollection = data.sort((a, b) => {
-        if (a.lastModified > b.lastModified) {
-          return -1;
-        }
-        return 0;
+        return a.lastModified === b.lastModified ? 0 : a.lastModified > b.lastModified ? -1 : 1;
       });
     });
 

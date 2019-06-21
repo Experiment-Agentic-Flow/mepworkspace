@@ -1,4 +1,4 @@
-import { Component, OnInit, Input,EventEmitter, AfterViewChecked } from '@angular/core';
+import { Component, OnInit, Input, EventEmitter, AfterViewChecked } from '@angular/core';
 import { CosttypesFacade, CostCenter, CosttypesettingsFacade } from '@hcworkspace/twine-persist';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
@@ -12,7 +12,7 @@ import 'rxjs/add/operator/map'
 import { Guid } from 'guid-typescript';
 import { FocusHelper } from '../../utils/focus-helper/focus-helper';
 import { CosttypeSettingsDto } from 'libs/twine-persist/src/lib/costtypesettings/models/costtypesettings';
-import {CosttypesettingsComponent} from '../costtypesettings/costtypesettings.component'
+import { CosttypesettingsComponent } from '../costtypesettings/costtypesettings.component'
 
 @Component({
   selector: 'hcworkspace-costtypetable',
@@ -21,37 +21,39 @@ import {CosttypesettingsComponent} from '../costtypesettings/costtypesettings.co
 })
 export class CosttypeTableComponent implements OnInit, AfterViewChecked {
   @Input() textInput: TextInputLogic;
-costTypeName :string;
-  recentModifiedDate :Date;
+  costTypeName: string;
+  recentModifiedDate: Date;
   getElementText = LocalizationManager.getElementText;
   costtypes$ = null;
   costTypeData: CostType[] = [];
   moreMenuItems: DropdownItem[] = [];
   dateModified: Date;
   isSidePanel = false;
+  public name: TextInputLogic;
 
   public focusHelper = new FocusHelper();
- 
-  constructor(public costtypefacade: CosttypesFacade,public costtypeSettingsFacade: CosttypesettingsFacade) {
-    this.dateModified=new Date();
+
+  constructor(public costtypefacade: CosttypesFacade, public costtypeSettingsFacade: CosttypesettingsFacade) {
+    this.dateModified = new Date();
     this.recentModifiedDate = new Date();
+    this.name = new TextInputLogic();
   }
 
   async ngOnInit() {
-    
+
     this.costtypeSettingsFacade.costtypesettings$.subscribe(result => {
-      this.costTypeName= result.name;
+      this.costTypeName = result.name;
       //this.costtypeSettings.datemodified = this.dateModifiedSettings;
-  });
+    });
     this.costtypefacade.allCosttypes$.subscribe(results => {
       this.costTypeData = [];
-      results.forEach( result => {
+      results.forEach(result => {
         let costType = new CostType();
         //Object.assign(costType, result);
         costType.loadFromDto(result);
         this.costTypeData.push(costType);
       });
-     });
+    });
 
     this.costtypes$ = this.costtypefacade.allCosttypes$;
     this.costtypefacade.loadAllCostTypes();
@@ -62,18 +64,19 @@ costTypeName :string;
     let moreMenuClicked = new DropdownItem(LocalizationManager.getElementText('Duplicate'));
     moreMenuClicked.key = MoreKeys.Duplicate;
     this.moreMenuItems.push(moreMenuClicked);
-    }
+  }
 
   get adding() {
-    return this.costTypeData && this.costTypeData.any(r => r.isNewCostType);   
+    return this.costTypeData && this.costTypeData.any(r => r.isNewCostType);
   }
 
   addCostType() {
+    debugger;
     if (!this.adding) {
       var costType = new CostType();
       this.costTypeData.push(costType);
-     this.scrollToBottom();
-     this.focusHelper.requestFocusOnId("costcategory-name-" + costType.id);
+      this.scrollToBottom();
+      this.focusHelper.requestFocusOnId("costcategory-name-" + costType.id);
     }
   }
 
@@ -85,9 +88,9 @@ costTypeName :string;
 
   ngAfterViewChecked() {
     this.focusHelper.setFocusOnPendingId();
-    
+
     this.costtypeSettingsFacade.costtypesettings$.subscribe(result => {
-      this.costTypeName= result.name;
+      this.costTypeName = result.name;
     });
   }
 
@@ -107,7 +110,7 @@ costTypeName :string;
     if (key == 'delete') {
       this.deleteCostType(costType);
     }
-    if(key == 'duplicate'){
+    if (key == 'duplicate') {
       this.duplicateCostType(costType);
     }
   }
@@ -132,10 +135,10 @@ costTypeName :string;
     console.log("begin duplicating costtype: " + costType.name);
     let data = this.costTypeData.any(i => i.id === costType.id);
     console.log("success duplicating: " + costType.name);
-    if(data){
-    costType.pendingDuplicate = false;
-    this.costtypefacade.duplicateCostType(costType);
-    this.scrollToBottom();
+    if (data) {
+      costType.pendingDuplicate = false;
+      this.costtypefacade.duplicateCostType(costType);
+      this.scrollToBottom();
     }
   }
 
@@ -145,7 +148,7 @@ costTypeName :string;
       return;
     }
     if (costType.isNewCostType) {
-        costType.pendingDelete = true;
+      costType.pendingDelete = true;
       this.costTypeDeleted(costType);
       return;
     }
