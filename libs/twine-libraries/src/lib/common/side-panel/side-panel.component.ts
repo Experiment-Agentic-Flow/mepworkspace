@@ -1,7 +1,6 @@
 import { Component, ElementRef, ViewChild, Renderer2, Input, HostBinding } from "@angular/core";
 import { Key } from "wijmo/wijmo";
 
-
 export const sidePanelConsts = {
     key: 'sidepanel'
   };
@@ -10,10 +9,6 @@ export const sidePanelConsts = {
     selector: "side-panel",
     templateUrl: "./side-panel.component.html",
     styleUrls: ["./side-panel.component.css"],
-    // TODO: Provide missing onKeyUp or remove this
-    host: {
-        //'(document:keyup)': 'onKeyUp($event)'
-      }
 })
 export class SidePanelComponent {
 
