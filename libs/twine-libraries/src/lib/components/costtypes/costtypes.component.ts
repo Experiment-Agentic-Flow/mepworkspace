@@ -71,7 +71,6 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
   }
 
   addCostType() {
-    debugger;
     if (!this.adding) {
       var costType = new CostType();
       this.costTypeData.push(costType);
