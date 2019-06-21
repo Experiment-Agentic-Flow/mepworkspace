@@ -1,10 +1,5 @@
 import { Component, Input, Output, EventEmitter, HostListener, AfterViewInit } from "@angular/core";
-
-class FilterItem {
-    value: string;
-    text: string;
-    checked = false;
-}
+import { FilterSource, FilterItem } from "./filter-component";
 
 @Component({
     selector: "filter-combobox",
@@ -15,34 +10,35 @@ class FilterItem {
 })
 export class FilterComboBoxComponent implements AfterViewInit{
 
-    @Input() id: any;
-    @Input() source: any;
-    @Input() displayColumnName: string;    
-    @Input() selectedOptionsToFilter: any[] = new Array();    
-    @Input() recordSource: any[];
+    @Input() id: string;
+    @Input() filterSource: FilterSource;
+    @Input() selectedOptionsToFilter: any[] = new Array();
     @Output() searchFilter = new EventEmitter();
-    @Output() clearFilter = new EventEmitter<any>();
+    @Output() clearFilter = new EventEmitter<string>();
 
-    dispalySource: FilterItem[] = [];
-    selectAllCheckbox: boolean = false;
     showFilterOptions = false;
     hideFilter = false;
-    hideFilterChange = new EventEmitter();
 
-    ngOnInit() {
+    // Input to find items
+    private _input = "";
+    get input(){ return this._input; }
+    set input(value: string){
+        if (value.length > 0)
+            value = value.trim();
+        if (value.length === 0) {
+            if (this.filterSource.foundItems.length > 0)
+                this.clearSearch();
+            return;
+        }
 
-        this.source.forEach(item => {
-            const filter = new FilterItem();
-            filter.value = item.id;
-            filter.text = item.name;
-            this.dispalySource.push(filter);
-        });
-
+        this._input = value;
+        this.filterSource.findItems(value.toLocaleLowerCase());
     }
 
-    get filterCount(): number {
-        const fCount = this.dispalySource.filter(filter => filter.checked == true);
-        return fCount.length;
+    ngOnInit() {
+        this.filterSource.initDisplaySource();
+        // Check all boxes by default
+        this.filterSource.dispalySource.forEach(f => this.filterChecked(f));
     }
 
     // Any custom check boxes clicked?
@@ -53,7 +49,7 @@ export class FilterComboBoxComponent implements AfterViewInit{
         this.ccbClicked = true;
 
         if (filter.checked) {
-            this.selectedOptionsToFilter.push({ filterItem: filter, columnName: this.displayColumnName });
+            this.selectedOptionsToFilter.push({ filterItem: filter, columnName: this.filterSource.displayName });
         }
         else {
             for (var i = 0; i <= this.selectedOptionsToFilter.length - 1; i++) {
@@ -65,9 +61,10 @@ export class FilterComboBoxComponent implements AfterViewInit{
         }
     }
 
+    /* What is it for?
     searchfunction(x: any, filter: FilterItem) {
-        return x.filterItem.value.toString().trim() == filter.value.toString().trim() && x.columnName === this.displayColumnName;
-    }
+        return x.filterItem.value.toString().trim() == filter.value.toString().trim() && x.columnName === this.filterSource.displayName;
+    }*/
 
     onExpandCollapseClick() {
         this.showFilterOptions = !this.showFilterOptions;
@@ -78,8 +75,22 @@ export class FilterComboBoxComponent implements AfterViewInit{
         this.hideFilter = false;
     }
 
+    // Select all in foundItems
+    selectAll(){
+        this.filterSource.foundItems.forEach(filter => {
+            filter.checked = true;
+            if (!this.selectedOptionsToFilter.any(so => so.filterItem.value == filter.value))
+                this.selectedOptionsToFilter.push({ filterItem: filter, columnName: this.filterSource.displayName });
+        });
+        this.ccbClicked = true;
+    }
+
+    // It just clears all checked in foundItems (and doesn't search)
     clearFilterOption() {
-        this.clearFilter.emit(this.displayColumnName);
+        this.filterSource.foundItems.forEach(i => {
+            if (i.checked)
+                this.filterChecked(i);
+        });
     }
 
     // This handler is needed since custom-checkbox uses span in place of checkbox, and Bootstrap 4 treats clicking on the span as clicking outside the checkbox, hence closing the dropdown
@@ -94,7 +105,16 @@ export class FilterComboBoxComponent implements AfterViewInit{
         }
     }
 
-    openDropDown(event: MouseEvent) {
+    openDropDown() {
+        if (!this.hideFilter){
+            this.input = "";
+            setTimeout(() => {
+                const elem = document.getElementById("value-input") as HTMLInputElement;
+                if (elem)
+                    elem.focus();
+            }, 250);
+        }
+            
         this.hideFilter = !this.hideFilter;
     }
 
@@ -104,14 +124,12 @@ export class FilterComboBoxComponent implements AfterViewInit{
 
     cancelFilter() {
         this.hideFilter = false;
-        this.clearFilterOption();
-        this.hideFilterChange.emit(this.hideFilter);        
+        this.clearFilter.emit(this.filterSource.displayName);
     }
 
     ngAfterViewInit() {
         this.divCombo = Object.throwIfUndefined(document.getElementById(`${this.id}`));
         this.divComboItems = Object.throwIfUndefined(document.getElementById(`${this.id}`));
-
     }
 
     private divCombo: HTMLElement;
@@ -126,5 +144,17 @@ export class FilterComboBoxComponent implements AfterViewInit{
             if (event.clientX > r1.right || event.clientX < r1.left || event.clientY > r1.bottom || event.clientY < r0.top)
                 this.hideFilter = false;
         }
+    }
+
+    setClearAndFocus() {
+        this.clearSearch();
+        // Input has focus when clicking clear, so give time for focusout to finish
+        setTimeout(() => (document.getElementById("value-input") as HTMLInputElement).focus(), 250);
+    }
+
+    // Clear checked IN dispalySource
+    clearSearch() {
+        this._input = "";
+        this.filterSource.dispalySource.forEach(i => i.found = true);
     }
 }

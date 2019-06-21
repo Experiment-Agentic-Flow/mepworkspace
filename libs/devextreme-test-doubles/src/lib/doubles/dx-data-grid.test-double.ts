@@ -91,6 +91,7 @@ export class DxiColumnTestDoubleComponent {
   @Input() allowFiltering;
   @Input() allowSorting;
   @Input() width;
+  @Input() minWidth;
   @Input() dataField;
   @Input() headerCellTemplate;
   @Input() caption;
@@ -105,6 +106,7 @@ export class DxiColumnTestDoubleComponent {
   @Input() sortIndex;
   @Input() cssClass;
   @Input() calculateSortValue;
+  @Input() allowReordering;
 }
 
 @Component({ selector: 'dxo-selection', template: '' })

@@ -7,21 +7,38 @@ import { InputLabelComponent } from '../../common/inputlabel/InputLabelComponent
 import { TextInputErrorComponent } from '../../common/textinput/TextInputErrorComponent';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
-import { StoreModule } from '@ngrx/store';
+import { Store, StoreModule } from '@ngrx/store';
 import { MatIconModule } from '@angular/material';
+import { CosttypesettingsFacade } from '@hcworkspace/twine-persist';
+import { of } from 'rxjs';
 
-describe('CosttypesettingsComponent', () => {
+describe(CosttypesettingsComponent.name, () => {
   let component: CosttypesettingsComponent;
   let fixture: ComponentFixture<CosttypesettingsComponent>;
 
   beforeEach(async(() => {
+    const costtypeSettingsFacadeStub = {
+      get costtypesettings$() {
+        return of({
+          id: '0',
+          name: 'Cost Type Table',
+          createdon: new Date(),
+          datemodified: new Date(),
+          lastmodifiedby: 'Labor'
+        });
+      },
+      loadAll() {},
+      editCosttypeSettings: () => {}
+    };
     TestBed.configureTestingModule({
-      declarations: [ CosttypesettingsComponent,
+      declarations: 
+      [ CosttypesettingsComponent,
         TextInputComponent,
         ErrorMessagesComponent,
         InputLabelComponent,
         TextInputErrorComponent ],
-        imports: [RouterTestingModule, MatIconModule, FormsModule, StoreModule.forRoot({})]
+        imports: [RouterTestingModule, MatIconModule, FormsModule, StoreModule.forRoot({})],
+        providers: [{ provide: Store }, { provide: CosttypesettingsFacade, useFactory: () => costtypeSettingsFacadeStub }]
     })
     .compileComponents();
   }));
@@ -34,6 +51,25 @@ describe('CosttypesettingsComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('onInit', () => {
+    it('should assign costtypesettingsfacade observables.', () => {
+      const costtypeSettingsFacadeStub = TestBed.get(CosttypesettingsFacade);
+      spyOnProperty(costtypeSettingsFacadeStub, 'costtypesettings$').and.returnValue(of({
+        id: '0',
+        name: 'Cost Type Table',
+        createdon: new Date(),
+        datemodified: new Date(),
+        lastmodifiedby: 'Labor'
+      }));
+
+      const testFixture = TestBed.createComponent(CosttypesettingsComponent);
+      const subject = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      expect(subject.costtypeSettings).toBeTruthy();
+    });
   });
 
   it('should not create cost category w/o name', () => {
