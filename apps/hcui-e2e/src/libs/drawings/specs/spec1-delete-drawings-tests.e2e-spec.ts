@@ -43,10 +43,10 @@ describe('Delete drawing tests', () => {
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(0);
     });
 
-    it('Test 4 - ensure that changes are saved in estimate after drawing is deleted', () => {
-        drawingsPage.clickBackToEstimatesButton();
-        estimatesPage.clickOnEstimate(estimateName);
-        expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(0);
-        drawingsPage.clickBackToEstimatesButton();
+    it('Test 4 - ensure that changes are saved in estimate after drawing is deleted', async () => {
+        await drawingsPage.clickBackToEstimatesButton();
+        await estimatesPage.clickOnEstimate(estimateName);
+        await expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(0);
+        await drawingsPage.clickBackToEstimatesButton();
     });    
 });
