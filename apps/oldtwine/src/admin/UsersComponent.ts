@@ -147,13 +147,16 @@ export class UsersComponent implements OnInit {
                 const data1 = new FilterSource();
                 data1.source = this.roles;
                 data1.displayName = LocalizationManager.getElementText("UsersComponent_Filter_Assigned_Role");
+                // User.role
                 data1.columnName = "role";
+                data1.filterFunc = UsersComponent.filter;
 
                 const data2 = new FilterSource();
                 data2.source = this.divisions;
                 data2.displayName = LocalizationManager.getElementText("UsersComponent_Filter_Division_Group");
+                // User.division
                 data2.columnName = "division";
-
+                data2.filterFunc = UsersComponent.filter;
 
                 this.filterSource = [data1, data2];
 
@@ -164,6 +167,21 @@ export class UsersComponent implements OnInit {
                 this._roleClient.logError("Error getting users, roles, and divisions", error);
             }
         );
+    }
+
+    static filter(item: any, columnName: string, filterColumnValues: any[]): boolean {
+        if (item[columnName]) {
+            // User has role/division w/ id
+            if (item[columnName]["id"]) {
+                return filterColumnValues.includes(item[columnName]["id"].toString());
+            }
+            else {
+                return filterColumnValues.includes(item[columnName].toString());
+            }
+        }
+        else {
+            return false;
+        }
     }
 
     private roleLoadComplete(user: User, error: any | undefined = undefined) {
