@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter, HostListener, AfterViewInit } from "@angular/core";
-import { FilterSource, FilterItem } from "./filter-component";
+import { FilterSource, FilterItem } from "./filter-source";
+import * as fc from "./filter-conditions"
 
 @Component({
     selector: "filter-combobox",
@@ -18,6 +19,12 @@ export class FilterComboBoxComponent implements AfterViewInit{
 
     showFilterOptions = false;
     hideFilter = false;
+
+    showFilterCondition = true;
+    // These can be in FS tied to prop type
+    condition = new fc.NoneCondition();
+    conditions: {id: string, name: string}[] = [];
+    selectedConditionId: string;
 
     // Input to find items
     private _input = "";
@@ -39,6 +46,32 @@ export class FilterComboBoxComponent implements AfterViewInit{
         this.filterSource.initDisplaySource();
         // Check all boxes by default
         this.filterSource.dispalySource.forEach(f => this.filterChecked(f));
+
+        if (!this.filterSource.useCondition)
+            return;
+
+        const keys = Object.keys(fc.filterConditionInfos);
+        const none = keys[0];
+        let condInfo = fc.filterConditionInfos[none];
+        this.conditions.push({id: none, name: condInfo.text});
+
+        // Add 2 nullables
+        [1, 2].forEach(ix => {
+            let key = keys[ix];
+            condInfo = fc.filterConditionInfos[key];
+            this.conditions.push({id: key, name: condInfo.text});
+        });
+
+        // Then mine
+        for (let key in fc.filterConditionInfos){
+            condInfo = fc.filterConditionInfos[key];
+            if (condInfo.dataType == this.filterSource.dataType){
+                this.conditions.push({id: key, name: condInfo.text});
+            }
+        }
+        
+        this.selectedConditionId = none;
+        this.createCondition(none);
     }
 
     // Any custom check boxes clicked?
@@ -107,6 +140,7 @@ export class FilterComboBoxComponent implements AfterViewInit{
 
     openDropDown() {
         if (!this.hideFilter){
+            // Reset these but not condition
             this.input = "";
             setTimeout(() => {
                 const elem = document.getElementById("value-input") as HTMLInputElement;
@@ -157,4 +191,24 @@ export class FilterComboBoxComponent implements AfterViewInit{
         this._input = "";
         this.filterSource.dispalySource.forEach(i => i.found = true);
     }
+
+    // Filter by Condition
+    toggleCondition() {
+        this.showFilterCondition = !this.showFilterCondition;
+    }
+
+    onComboChanged(selected: { id: string, name: string }){
+        this.selectedConditionId = selected.id;
+        this.createCondition(selected.id);
+    }
+
+    private createCondition(key: string){
+        const info = fc.filterConditionInfos[key];
+        this.filterSource.condition = info.factory();
+    }
+
+    get hasConditionInputs(){
+        return !this.filterSource.useCondition || this.filterSource.useCondition && this.filterSource.condition.hasInputs;
+    }
+    // End of Filter by Condition
 }
