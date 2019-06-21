@@ -1,5 +1,5 @@
 import { Component, Input } from "@angular/core";
-import * as fc from "./filter-conditions"
+import { FilterCondition } from "./filter-conditions"
 
 @Component({
     selector: "filter-condition",
@@ -10,9 +10,8 @@ import * as fc from "./filter-conditions"
 })
 export class FilterConditionComponent{
     get condition(){return this._condition;}
-    @Input() set condition(value: fc.FilterCondition){
+    @Input() set condition(value: FilterCondition){
         this._condition = value;
-        // TODO: Update UI (and reset?)
     }
-    private _condition: fc.FilterCondition;
+    private _condition: FilterCondition;
 }

@@ -205,7 +205,10 @@ export class FilterComboBoxComponent implements AfterViewInit{
     private createCondition(key: string){
         const info = fc.filterConditionInfos[key];
         this.filterSource.condition = info.factory();
-        //console.log("created", this.filterSource.condition)
+    }
+
+    get hasConditionInputs(){
+        return this.filterSource.useCondition && this.filterSource.condition.hasInputs;
     }
     // End of Filter by Condition
 }

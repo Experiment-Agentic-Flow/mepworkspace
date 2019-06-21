@@ -45,7 +45,8 @@ export class FilterSource {
         return fCount.length;
     }
 
-    useCondition = true;
+    // No condition by default (or require extra effort for existing stuff)
+    useCondition = false;
     // Condition is applied after filtered by value. See CL filterByItemCode for example
     condition: FilterCondition;
 
