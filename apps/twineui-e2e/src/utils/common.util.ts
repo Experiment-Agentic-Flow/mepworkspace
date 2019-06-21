@@ -111,9 +111,9 @@ export class Common {
     mouseMove(ele): void {
         browser.getCapabilities().then((capabilities) => {
             const browserName = capabilities.get('browserName');
-            if(browserName === 'firefox') {
+            if (browserName === 'firefox') {
                 ele.getLocation().then((location) => {
-                    browser.executeScript(firefoxSupport.mouseMove, {x: location.x, y: location.y})
+                    browser.executeScript(firefoxSupport.mouseMove, { x: location.x, y: location.y })
                 })
             } else {
                 browser.actions().mouseMove(ele).perform();
@@ -218,9 +218,9 @@ export class Common {
     retrieveColor(ele, cssAttribute, expectedRgb, expectedRgba): void {
         ele.getCssValue(cssAttribute).then((value) => {
             if (value === expectedRgb) {
-                expect(value).toBe(expectedRgb)
+                expect(value).toContain(expectedRgb)
             } else {
-                expect(value).toBe(expectedRgba)
+                expect(value).toContain(expectedRgba)
             }
         })
     }
@@ -363,5 +363,10 @@ export class Common {
             const result = moment(recordedDate, "MMM DD YYYY hh:mm A").isBetween(moment(MyGlobals.subtractedSysTime, "MMM DD YYYY hh:mm A"), moment(MyGlobals.addedSysTime, "MMM DD YYYY hh:mm A"))
             expect(result).toBeTruthy();
         })
+    }
+
+    //Method to retrieve element attribute's value and compare it with expected
+    retrieveElementAttributeValueAndCompareItWithExpected(ele, attributeName, expectedValue): any {
+        expect(ele.getAttribute(attributeName)).toBe(expectedValue);
     }
 }

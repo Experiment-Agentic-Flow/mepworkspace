@@ -5,14 +5,20 @@ import { MyGlobals } from '../../globals';
 
 const common = new Common();
 const jsonItemsAssemblies = require('../testData/itemsAssembliesData.json');
+const jsonItemsPage = require('../testData/itemsAssembliesData.json');
 
 
 export class ItemsAssemblies {
-    costLibrariesLink = element(by.css("a[id='bcrumb0'][href='/libraries']"));
-    itemsTableColumn = element.all(by.css("span[class='column-heading-cell']")).get(1);
-    settingsIcon = element(by.css("icon-button[id='settings']"));
-    gridIcon = element(by.css("icon-button[id='gridon']"));
-    filterIcon = element(by.css("icon-button[id='filter']"));
+    costLibraryPageHeader = element(by.id("title-header-text"));
+    costLibrariesBreadcrumb = element(by.css("a[id='bcrumb0'][href='/libraries']"));
+    costLibraryName = element(by.id("bcrumb1"));
+    // itemsTableColumn = element.all(by.css("span[class='column-heading-cell']")).get(1);
+    gearIcon = element(by.css("i[class='ticons ticons-settings']"));
+    toolTipGearIcon = element(by.id("settingsButton"));
+    gridIcon = element(by.css("i[class='ticons ticons-model_grid']"));
+    toolTipGridFormViewIcon = element(by.id("gridon"));
+    filterIcon = element(by.css("i[class='ticons ticons-filter']"));
+    toolTipFilterIcon = element(by.id("filterButton"));
     addButton = element(by.css("primary-button[id='add-item']"));
     moreButton = element.all(by.css("button[class='dropdown-toggle d-flex flex-row more-button']"));
     moreButtonDropDownList = element.all(by.css("ul[id='List']"));
@@ -20,11 +26,13 @@ export class ItemsAssemblies {
     duplicateOption = element.all(by.css("a[title='Duplicate']"));
     deleteOption = element.all(by.css("a[title='Delete']"));
     itemRows = element.all(by.css("div[class='item-row-container']"));
-    itemCodeInputText = element.all(by.css("hcworkspace-cost-library > div > div > div:nth-child(2) >div > items-container > div > div:nth-child(3) > cdk-virtual-scroll-viewport > div > item-row-container > div > div > item-form-item-row > div > div > data-entry > div > text-input> div > input")).get(0);
-    costLibraryPageHeader = element(by.css("div[id='title-header-text']"));
+    itemCodeBorderBottom = element.all(by.css("div[id*='codeBar']"));
+    itemCodeInputText = element.all(by.css("input[placeholder='Code']"));
     itemsPageSnackbar = element(by.css("tr td[class='snacktext']"));
     snackBarUndo = element(by.css("#snackbar-btn-txt"));
-
+    settingsPanel = element(by.id("panel"));
+    settingsPanelClose = element(by.css("i[class = 'ticons ticons-content_close twine-icon-button']"));
+    toolTipSettingsPanelCloseIcon = element(by.id("close"));
 
     //Method to verify whether only duplicate option is visible while clicking more button when the row count is 1
     MakeSureMoreButtonHasOnlyDuplicateOptionWhenRowCountIsOne(): any {
@@ -91,5 +99,19 @@ export class ItemsAssemblies {
         const deletedItem = element(by.xpath('//input[@ng-reflect-model="' + title + '"]'));
         this.snackBarUndo.click();
         expect(deletedItem.isDisplayed()).toBeTruthy();
+    }
+
+    // Method to verify the presence of gear, Tile view and filter icons
+    verifyThePresenceOfGearTileViewFilterIcons(): any {
+        expect(this.gearIcon.isDisplayed()).toBeTruthy();
+        expect(this.gridIcon.isDisplayed()).toBeTruthy();
+        expect(this.filterIcon.isDisplayed()).toBeTruthy();
+    }
+
+    //Method to verify the presence of tooltip on hovering over gear, Tile view and filter icons
+    verifyThePresenceOfTooltipOnHover(): any {
+        common.retrieveElementAttributeValueAndCompareItWithExpected(this.toolTipGearIcon, 'title', jsonItemsPage.tooltip.gearIcon);
+        common.retrieveElementAttributeValueAndCompareItWithExpected(this.toolTipGridFormViewIcon, 'title', jsonItemsPage.tooltip.tileIcon);
+        common.retrieveElementAttributeValueAndCompareItWithExpected(this.toolTipFilterIcon, 'title', jsonItemsPage.tooltip.filterIcon);
     }
 }
