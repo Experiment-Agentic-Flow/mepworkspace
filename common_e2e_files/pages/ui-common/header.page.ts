@@ -12,6 +12,8 @@ export class HeaderPage {
     companyName = element(by.css('[class="company-name"]'));
     userName = element(by.css('[class="user-name"]'));    
     userSettings = element(by.id('userSettings'));
+    signOutButton = element(by.id('settingsLogout'));
+    signOutPopupButton = element(by.css('[aria-label="Sign Out"]'));
 
     
 
@@ -50,6 +52,24 @@ export class HeaderPage {
         browserWaitHelper.browserWaitUntilPresenceOf(HeaderPage.timeout, this.companyName);
 
         return this.companyName.getText();
+
+    };
+
+    public clickSignOutButton(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(HeaderPage.timeout, this.signOutButton);
+
+        this.signOutButton.click();
+
+    };
+
+    public clickSignOutPopupButton(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(HeaderPage.timeout, this.signOutPopupButton);
+
+        this.signOutPopupButton.click();
 
     };
 

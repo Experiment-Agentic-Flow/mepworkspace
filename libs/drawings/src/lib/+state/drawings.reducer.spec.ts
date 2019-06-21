@@ -41,16 +41,7 @@ describe('Drawings Reducer', () => {
       const result = drawingsReducer(<any>state, new ConvertDrawingSuccess('drawing-id'));
       expect(result.convertingList).toEqual([]);
     });
-
-    it('LoadDrawings - should mark the drawings as not being loaded', () => {
-      const state = <any>{ loaded: true };
-
-      const action = new LoadDrawings();
-      const updatedState: DrawingsState = drawingsReducer(state, action);
-
-      expect(updatedState.loaded).toBe(false);
-    });
-
+    
     it('DrawingsLoaded - should replace the list of known drawings and update loaded', () => {
       const drawings = [
         createDrawings('drawing-1'),
