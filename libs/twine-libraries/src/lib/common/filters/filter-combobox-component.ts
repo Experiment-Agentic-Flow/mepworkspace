@@ -106,8 +106,15 @@ export class FilterComboBoxComponent implements AfterViewInit{
     }
 
     openDropDown() {
-        if (!this.hideFilter)
+        if (!this.hideFilter){
             this.input = "";
+            setTimeout(() => {
+                const elem = document.getElementById("value-input") as HTMLInputElement;
+                if (elem)
+                    elem.focus();
+            }, 250);
+        }
+            
         this.hideFilter = !this.hideFilter;
     }
 

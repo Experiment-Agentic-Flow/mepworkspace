@@ -5,8 +5,7 @@ import { LocalizationManager } from '../../common/localization/LocalizationManag
 import { TextInputLogic } from '../../common/textinput/TextInputLogic';
 import 'rxjs/add/operator/map';
 import { Guid } from 'guid-typescript';
-
-import { CostTypeDto, CosttypesettingsFacade } from '@hcworkspace/twine-persist';
+import { CosttypesettingsFacade } from '@hcworkspace/twine-persist';
 import { CosttypeSettingsDto } from 'libs/twine-persist/src/lib/costtypesettings/models/costtypesettings';
 import { Key } from 'wijmo/wijmo';
 
@@ -39,7 +38,7 @@ export class CosttypesettingsComponent implements OnInit {
   @Input()
   dateModifiedSettings: Date;
   costtypeSettings: CosttypeSettingsDto;
-  costtype : CostTypeDto
+  //costType : CostTypeDto
   public consts = costTypeHeaderConsts;
   public key = costTypeHeaderConsts.key;
   @Input() textInput: TextInputLogic;
