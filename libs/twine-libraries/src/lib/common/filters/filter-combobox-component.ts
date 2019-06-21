@@ -47,13 +47,31 @@ export class FilterComboBoxComponent implements AfterViewInit{
         // Check all boxes by default
         this.filterSource.dispalySource.forEach(f => this.filterChecked(f));
 
-        for (let key in fc.filterConditionTexts){
-            // TODO: Dividers
-            this.conditions.push({id: key, name: fc.filterConditionTexts[key]});
+        if (!this.filterSource.useCondition)
+            return;
+
+        const keys = Object.keys(fc.filterConditionInfos);
+        const none = keys[0];
+        let condInfo = fc.filterConditionInfos[none];
+        this.conditions.push({id: none, name: condInfo.text});
+
+        // Add 2 nullables
+        [1, 2].forEach(ix => {
+            let key = keys[ix];
+            condInfo = fc.filterConditionInfos[key];
+            this.conditions.push({id: key, name: condInfo.text});
+        });
+
+        // Then mine
+        for (let key in fc.filterConditionInfos){
+            condInfo = fc.filterConditionInfos[key];
+            if (condInfo.dataType == this.filterSource.dataType){
+                this.conditions.push({id: key, name: condInfo.text});
+            }
         }
         
-        this.selectedConditionId = this.conditions[0].id;
-        this.createCondition(fc.FilterConditionTypes.None);
+        this.selectedConditionId = none;
+        this.createCondition(none);
     }
 
     // Any custom check boxes clicked?
@@ -122,6 +140,7 @@ export class FilterComboBoxComponent implements AfterViewInit{
 
     openDropDown() {
         if (!this.hideFilter){
+            // Reset these but not condition
             this.input = "";
             setTimeout(() => {
                 const elem = document.getElementById("value-input") as HTMLInputElement;
@@ -180,36 +199,12 @@ export class FilterComboBoxComponent implements AfterViewInit{
 
     onComboChanged(selected: { id: string, name: string }){
         this.selectedConditionId = selected.id;
-        const values = Object.values(fc.FilterConditionTypes);
-        const type = values.indexOf(selected.id) as fc.FilterConditionTypes;
-        this.createCondition(type);
+        this.createCondition(selected.id);
     }
 
-    private createCondition(type: fc.FilterConditionTypes){
-        switch (type){
-            case fc.FilterConditionTypes.None:
-                this.filterSource.condition = new fc.NoneCondition();
-                break;
-            case fc.FilterConditionTypes.IsEmpty:
-                this.filterSource.condition = new fc.EmptyCondition();
-                break;
-            case fc.FilterConditionTypes.NotEmpty:
-                this.filterSource.condition = new fc.NotEmptyCondition();
-                break;
-            case fc.FilterConditionTypes.Contain:
-                this.filterSource.condition = new fc.ContainCondition();
-                break;
-            case fc.FilterConditionTypes.DateIs:
-                this.filterSource.condition = new fc.DateIsCondition();
-                break;
-            case fc.FilterConditionTypes.Greater:
-                this.filterSource.condition = new fc.GreaterCondition();
-                break;
-            case fc.FilterConditionTypes.IsBetween:
-                this.filterSource.condition = new fc.IsBetweenCondition();
-                break;
-        }
-
+    private createCondition(key: string){
+        const info = fc.filterConditionInfos[key];
+        this.filterSource.condition = info.factory();
         //console.log("created", this.filterSource.condition)
     }
     // End of Filter by Condition

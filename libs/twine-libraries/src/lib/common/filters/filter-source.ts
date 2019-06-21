@@ -1,4 +1,4 @@
-import { FilterCondition, NoneCondition } from "./filter-conditions"
+import { FilterCondition, NoneCondition, ConditionDateTypes } from "./filter-conditions"
 
 export class FilterItem {
     value: string;
@@ -8,8 +8,8 @@ export class FilterItem {
     found = true;
 }
 
-// TODO: Require cond
-export type FilterFunc = (item: any, columnName: string, filterColumnValues: any[], condition?: FilterCondition) => boolean;
+// condition may be undefined
+export type FilterFunc = (item: any, columnName: string, filterColumnValues: any[], condition: FilterCondition) => boolean;
 
 export interface IFilterComponent {
     originalRecordSrc: any[];
@@ -29,6 +29,7 @@ export class FilterSource {
     valueName = "id";
     // Property name of text display, e.g. Role/Division/CostType's name; allows different prop like Item's code
     textName = "name";
+    dataType = ConditionDateTypes.Text;
 
     // Filter function provided by caller
     filterFunc: FilterFunc;
@@ -44,7 +45,9 @@ export class FilterSource {
         return fCount.length;
     }
 
-    condition: FilterCondition = new NoneCondition();
+    useCondition = true;
+    // Condition is applied after filtered by value. See CL filterByItemCode for example
+    condition: FilterCondition;
 
     toFilterItem(item: any){
         const filter = new FilterItem();

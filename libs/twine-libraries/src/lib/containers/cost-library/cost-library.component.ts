@@ -875,6 +875,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       // Use ItemVM.code as display
       this.data1.textName = "code";
       this.data1.filterFunc = CostLibraryComponent.filterByItemCode;
+      this.data1.condition = new fc.NoneCondition();
   
       // Just use library's cost types for now, may get those in use
       this.costTypesWithNone.push({id: CostLibraryComponent.noneCtId, name: LocalizationManager.getElementText("CostType_Name_Blanks")});
@@ -888,13 +889,14 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       data2.columnName = "costs";
       // Use CostType.name as display by default
       data2.filterFunc = CostLibraryComponent.filterByCostCategory;
+      // No condition yet
+      data2.useCondition = false;
   
       this.filterSource = [this.data1, data2];
     }
 
-    static filterByItemCode(item: any, columnName: string, filterColumnValues: any[], condition?: fc.FilterCondition): boolean {
+    static filterByItemCode(item: any, columnName: string, filterColumnValues: any[], condition: fc.FilterCondition): boolean {
       if (item[columnName]) {
-        //console.log("filterByItemCode", filterColumnValues, item, condition);
         // ItemVM.code is string, so check item id; can't do so if code isn't unique
         let result: boolean;
         if (item["id"]) {

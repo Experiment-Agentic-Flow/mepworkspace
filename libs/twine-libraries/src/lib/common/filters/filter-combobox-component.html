@@ -11,30 +11,32 @@
 
         <div [ngStyle]="{'display' :hideFilter === true? 'block' : 'none'}" class="dropdown-menu dropdown-menu-right dropdown-size" (click)="onClickEvent($event)" >
             <div style="margin:16px 16px 0px 16px;">
-                <div class="expandCollapse centerVertical" style="cursor: pointer;" (click)="toggleCondition()">
-                    <i *ngIf="!showFilterCondition" class="ticons ticons-arrow_drop_down arrow-button"></i>
-                    <i *ngIf="showFilterCondition" class="ticons ticons-arrow_next arrow-button"></i>
-                    <span class="filter-by" i18n="@@FilterComboBoxComponent_FilterByCondition" id="byvalue">Filter by Condition</span>
-                </div>
-                <div *ngIf="!showFilterCondition">
-                    <div>
-                        <!-- TODO: Make it work -->
-                        <!--<bs-combo-box [itemsSource]="conditions" keyPath="key" textPath="text" width="100%" menuWidth="100%" icon="common:expand"></bs-combo-box>-->
-                        <combo-box 
-                            id="{{id}}-conds"
-                            includeMagicLabel="false"
-                            alwaysShowLabel="false"
-                            icon="wizard:chevrondown"
-                            [textAlign]="left"
-                            [source]="conditions"
-                            [selectedValue]="selectedConditionId"
-                            (onSelected)="onComboChanged($event)">
-                        </combo-box>
+                <ng-container *ngIf="filterSource.useCondition">
+                    <div class="expandCollapse centerVertical" style="cursor: pointer;" (click)="toggleCondition()">
+                        <i *ngIf="!showFilterCondition" class="ticons ticons-arrow_drop_down arrow-button"></i>
+                        <i *ngIf="showFilterCondition" class="ticons ticons-arrow_next arrow-button"></i>
+                        <span class="filter-by" i18n="@@FilterComboBoxComponent_FilterByCondition" id="byvalue">Filter by Condition</span>
                     </div>
-                    <filter-condition [condition]="filterSource.condition"></filter-condition>
-                </div>
-
-                <div><hr style=" margin: 8px 0px 8px 0px !important; border-top: 1px solid #ebebeb;"></div>
+                    <div *ngIf="!showFilterCondition">
+                        <div style="border: 1px solid rgba(0,0,0,.2)">
+                            <!-- TODO: Make it work -->
+                            <!--<bs-combo-box [itemsSource]="conditions" keyPath="key" textPath="text" width="100%" menuWidth="100%" icon="common:expand"></bs-combo-box>-->
+                            <combo-box 
+                                id="{{id}}-conds"
+                                includeMagicLabel="false"
+                                alwaysShowLabel="false"
+                                icon="wizard:chevrondown"
+                                [textAlign]="left"
+                                [source]="conditions"
+                                [selectedValue]="selectedConditionId"
+                                (onSelected)="onComboChanged($event)">
+                            </combo-box>
+                        </div>
+                        <filter-condition [condition]="filterSource.condition"></filter-condition>
+                    </div>
+    
+                    <div><hr style=" margin: 8px 0px 8px 0px !important; border-top: 1px solid #ebebeb;"></div>
+                </ng-container>
 
                 <div class="expandCollapse centerVertical" style="cursor: pointer;" (click)="onExpandCollapseClick()">
                     <i *ngIf="!showFilterOptions" class="ticons ticons-arrow_drop_down arrow-button arrow-button"></i>
