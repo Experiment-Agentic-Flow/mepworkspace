@@ -9,11 +9,11 @@
 
 
 
-::ng-deep .dx-datagrid div.dx-datagrid-headers.dx-datagrid-nowrap {
+::ng-deep mep-crewrate .dx-datagrid div.dx-datagrid-headers.dx-datagrid-nowrap {
     border-top: none;
 }
 
-::ng-deep .dx-datagrid div.dx-datagrid-rowsview.dx-datagrid-nowrap {
+::ng-deep mep-crewrate .dx-datagrid div.dx-datagrid-rowsview.dx-datagrid-nowrap {
     border-bottom: none;
     & tbody tr:nth-last-of-type(2) {
         border-bottom: none;

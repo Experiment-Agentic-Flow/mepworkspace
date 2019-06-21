@@ -7,6 +7,7 @@ import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { deleteAllEstimates } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { formatNumber } from "@angular/common";
 import { browser, ExpectedConditions } from "protractor";
+import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
 
 describe('Ungrouped Priced Items - Adding priced items from takeoff tests', () => {
     const estimateName = generateUniqueName('PricedItemsAddingNewItemFromTakeOffTests');
@@ -122,10 +123,10 @@ describe('Ungrouped Priced Items - Adding priced items from takeoff tests', () =
 
         await loginIfUserIsNotAlreadyLoggedIn();
         await browser.refresh();
+        await browser.executeScript(deleteLocalStorageGridUserStateKey);
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
-        await pricedItemsPage.sortByColumn(PricedItemsGridColumns.ItemDescription);
         done();
     })
 
@@ -134,8 +135,8 @@ describe('Ungrouped Priced Items - Adding priced items from takeoff tests', () =
     })
 
     it('Test 1 - ensure that new item, same as an existing item but different SIZE, is added successfully from takeoff', async () => {
-        await pricedItemsPage.enterNewValueInGridCell(3, PricedItemsGridColumns.DiscountMultiplier, '9.00');
-        await pricedItemsPage.enterNewValueInGridCell(3, PricedItemsGridColumns.Labor, '24.000');
+        await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.DiscountMultiplier, '9.00');
+        await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.Labor, '24.000');
         
         const newPricedItem = [{
             id: '6',
@@ -159,15 +160,13 @@ describe('Ungrouped Priced Items - Adding priced items from takeoff tests', () =
 
         await browser.refresh();
 
-        await pricedItemsPage.sortByColumn(PricedItemsGridColumns.ItemDescription);
-
-        await expect(pricedItemsPage.isCorrectTextColorDisplayedForCellValue(4, PricedItemsGridColumns.Labor)).toBeTruthy();
-        await expect(pricedItemsPage.isCorrectTextColorDisplayedForCellValue(4, PricedItemsGridColumns.DiscountMultiplier)).toBeTruthy();
+        await expect(pricedItemsPage.isCorrectTextColorDisplayedForCellValue(3, PricedItemsGridColumns.Labor)).toBeTruthy();
+        await expect(pricedItemsPage.isCorrectTextColorDisplayedForCellValue(3, PricedItemsGridColumns.DiscountMultiplier)).toBeTruthy();
 
         const expectedNetPrice = formatNumber(newPricedItem[0].discountMultiplier * newPricedItem[0].unitPrice, localisation, '1.2-2');
         const totalPrice = formatNumber(parseFloat(expectedNetPrice.replace(/,/g,'')) * newPricedItem[0].quantity, localisation, '1.2-2');
   
-        expect(pricedItemsPage.getAllCellValuesForRow(3)).toEqual([
+        expect(pricedItemsPage.getAllCellValuesForRow(1)).toEqual([
             newPricedItem[0].itemType,
             newPricedItem[0].itemName,
             newPricedItem[0].sizeId,
@@ -183,8 +182,8 @@ describe('Ungrouped Priced Items - Adding priced items from takeoff tests', () =
     })
 
     it('Test 2 - ensure that new item, same as an existing item but different QUANTITY, is added successfully from takeoff - rollup same items test', async () => {
-        await pricedItemsPage.enterNewValueInGridCell(4, PricedItemsGridColumns.DiscountMultiplier, '1.00');
-        await pricedItemsPage.enterNewValueInGridCell(4, PricedItemsGridColumns.Labor, dataArray[5].unitLabor);
+        await pricedItemsPage.enterNewValueInGridCell(3, PricedItemsGridColumns.DiscountMultiplier, '1.00');
+        await pricedItemsPage.enterNewValueInGridCell(3, PricedItemsGridColumns.Labor, dataArray[5].unitLabor);
 
         const newPricedItem = [{
             id: '7',
@@ -207,15 +206,14 @@ describe('Ungrouped Priced Items - Adding priced items from takeoff tests', () =
         await seeder.uploadTakeoffForExistingEstimate(estimate, fileName, newPricedItem);
 
         await browser.refresh();
-        await pricedItemsPage.sortByColumn(PricedItemsGridColumns.ItemDescription);
 
-        await expect(pricedItemsPage.isCorrectTextColorDisplayedForCellValue(4, PricedItemsGridColumns.Labor)).toBeTruthy();
-        await expect(pricedItemsPage.isCorrectTextColorDisplayedForCellValue(4, PricedItemsGridColumns.DiscountMultiplier)).toBeTruthy();
+        await expect(pricedItemsPage.isCorrectTextColorDisplayedForCellValue(3, PricedItemsGridColumns.Labor)).toBeTruthy();
+        await expect(pricedItemsPage.isCorrectTextColorDisplayedForCellValue(3, PricedItemsGridColumns.DiscountMultiplier)).toBeTruthy();
 
         const expectedNetPrice = formatNumber(newPricedItem[0].discountMultiplier * newPricedItem[0].unitPrice, localisation, '1.2-2');
         const rolledupQuantity = parseFloat(formatNumber(newPricedItem[0].quantity, localisation, '1.2-2')) + dataArray[4].quantity;
       
-        expect(pricedItemsPage.getAllCellValuesForRow(1)).toEqual([
+        expect(pricedItemsPage.getAllCellValuesForRow(4)).toEqual([
             newPricedItem[0].itemType,
             newPricedItem[0].itemName,
             newPricedItem[0].sizeId,

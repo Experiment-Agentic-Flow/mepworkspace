@@ -12,13 +12,13 @@ import { MatIconModule } from '@angular/material';
 import { CosttypesettingsFacade } from '@hcworkspace/twine-persist';
 import { of } from 'rxjs';
 
-xdescribe('CosttypesettingsComponent', () => {
+describe(CosttypesettingsComponent.name, () => {
   let component: CosttypesettingsComponent;
   let fixture: ComponentFixture<CosttypesettingsComponent>;
 
   beforeEach(async(() => {
     const costtypeSettingsFacadeStub = {
-      get getCosttypeSettings$() {
+      get costtypesettings$() {
         return of({
           id: '0',
           name: 'Cost Type Table',
@@ -51,6 +51,25 @@ xdescribe('CosttypesettingsComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('onInit', () => {
+    it('should assign costtypesettingsfacade observables.', () => {
+      const costtypeSettingsFacadeStub = TestBed.get(CosttypesettingsFacade);
+      spyOnProperty(costtypeSettingsFacadeStub, 'costtypesettings$').and.returnValue(of({
+        id: '0',
+        name: 'Cost Type Table',
+        createdon: new Date(),
+        datemodified: new Date(),
+        lastmodifiedby: 'Labor'
+      }));
+
+      const testFixture = TestBed.createComponent(CosttypesettingsComponent);
+      const subject = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      expect(subject.costtypeSettings).toBeTruthy();
+    });
   });
 
   it('should not create cost category w/o name', () => {
