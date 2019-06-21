@@ -8,6 +8,7 @@ import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { GroupingDropDownList } from "../../pages/grouping-drop-down-list.page";
 import { formatNumber } from "@angular/common";
 import { browser } from "protractor";
+import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
 
 describe('Grouped Priced Items - Total price summary Tests', () => {
     const estimateName = generateUniqueName('GroupedPricedItemsTotalPriceSummaryTests');
@@ -93,6 +94,7 @@ describe('Grouped Priced Items - Total price summary Tests', () => {
 
         await loginIfUserIsNotAlreadyLoggedIn();
         await browser.refresh();
+        await browser.executeScript(deleteLocalStorageGridUserStateKey);
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();

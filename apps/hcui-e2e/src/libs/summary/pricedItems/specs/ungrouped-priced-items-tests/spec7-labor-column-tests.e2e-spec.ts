@@ -7,6 +7,7 @@ import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { formatNumber } from "@angular/common";
 import { browser } from "protractor";
+import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
 
 describe('Ungrouped Priced Items - Labor column Tests', () => {
     const estimateName = generateUniqueName('PricedItemsLaborColumnTests');
@@ -103,15 +104,15 @@ describe('Ungrouped Priced Items - Labor column Tests', () => {
 
         await loginIfUserIsNotAlreadyLoggedIn();
         await browser.refresh();
+        await browser.executeScript(deleteLocalStorageGridUserStateKey);
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
-        await pricedItemsPage.sortByColumn(PricedItemsGridColumns.ItemDescription);
         done();
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+       deleteAllEstimates();
     })
 
     it('Test 1 - ensure that "Labor (hrs)" grid cell is editable', () => {
@@ -121,7 +122,7 @@ describe('Ungrouped Priced Items - Labor column Tests', () => {
     })
 
     it('Test 2 - ensure that "Labor (hrs)" can be 0', async () => {
-        await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, '0.000')
+        await pricedItemsPage.enterNewValueInGridCell(3, PricedItemsGridColumns.Labor, '0.000')
         const displayedLabor = await pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.Labor);
         expect(displayedLabor).toEqual('0.000');
     })
@@ -138,6 +139,7 @@ describe('Ungrouped Priced Items - Labor column Tests', () => {
     it('Test 5 - ensure that invalid error message text is correct when "Labor (hrs)" is set to -1', async () => {
         const errorMessage = await pricedItemsPage.getErrorMessageText();
         expect(errorMessage).toEqual('Labor must be a value of 0.0 or greater');
+        await pricedItemsPage.clickCancelChangesIcon();
     })
 
     it('Test 6 - ensure that labor grid cell is highlighted when edited', async () => {
