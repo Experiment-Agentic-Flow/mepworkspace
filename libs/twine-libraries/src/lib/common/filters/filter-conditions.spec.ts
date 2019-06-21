@@ -14,7 +14,7 @@ describe(fc.EmptyCondition.name, () => {
     it("should work", () => {
         const subject = new fc.EmptyCondition();
         expect(subject).toBeDefined();
-        expect(subject.type).toBe(fc.FilterConditionTypes.IsEmpty);
+        expect(subject.type).toBe(fc.FilterConditionTypes.Empty);
         expect(subject.eval(undefined)).toBeTruthy();
         expect(subject.eval(null)).toBeTruthy();
         expect(subject.eval("")).toBeTruthy();
@@ -93,13 +93,13 @@ describe(fc.EndWithCondition.name, () => {
     });
 });
 
-describe(fc.IsExactCondition.name, () => {
+describe(fc.ExactCondition.name, () => {
     it("should work", () => {
-        const subject = new fc.IsExactCondition();
+        const subject = new fc.ExactCondition();
         subject.input1 = "bc";
 
         expect(subject).toBeDefined();
-        expect(subject.type).toBe(fc.FilterConditionTypes.IsExact);
+        expect(subject.type).toBe(fc.FilterConditionTypes.Exact);
         expect(subject.eval(undefined)).toBeFalsy();
         expect(subject.eval(null)).toBeFalsy();
         expect(subject.eval("")).toBeFalsy();
@@ -123,13 +123,13 @@ describe(fc.DateIsCondition.name, () => {
     });
 });
 
-describe(fc.DateIsBeforeCondition.name, () => {
+describe(fc.DateBeforeCondition.name, () => {
     it("should work", () => {
-        const subject = new fc.DateIsBeforeCondition();
+        const subject = new fc.DateBeforeCondition();
         subject.input1 = new Date('2019-6-19');
 
         expect(subject).toBeDefined();
-        expect(subject.type).toBe(fc.FilterConditionTypes.DateIsBefore);
+        expect(subject.type).toBe(fc.FilterConditionTypes.DateBefore);
         expect(subject.requireInput1).toBeTruthy();
 
         expect(subject.eval(new Date('2019-6-18'))).toBeTruthy();
@@ -137,13 +137,13 @@ describe(fc.DateIsBeforeCondition.name, () => {
     });
 });
 
-describe(fc.DateIsAfterCondition.name, () => {
+describe(fc.DateAfterCondition.name, () => {
     it("should work", () => {
-        const subject = new fc.DateIsAfterCondition();
+        const subject = new fc.DateAfterCondition();
         subject.input1 = new Date('2019-6-19');
 
         expect(subject).toBeDefined();
-        expect(subject.type).toBe(fc.FilterConditionTypes.DateIsAfter);
+        expect(subject.type).toBe(fc.FilterConditionTypes.DateAfter);
         expect(subject.requireInput1).toBeTruthy();
 
         expect(subject.eval(new Date('2019-6-20'))).toBeTruthy();
@@ -242,14 +242,14 @@ describe(fc.NotEqualCondition.name, () => {
     });
 });
 
-describe(fc.IsBetweenCondition.name, () => {
+describe(fc.BetweenCondition.name, () => {
     it("should work", () => {
-        const subject = new fc.IsBetweenCondition();
+        const subject = new fc.BetweenCondition();
         subject.input1 = 0;
         subject.input2 = 2
 
         expect(subject).toBeDefined();
-        expect(subject.type).toBe(fc.FilterConditionTypes.IsBetween);
+        expect(subject.type).toBe(fc.FilterConditionTypes.Between);
         expect(subject.requireInput1).toBeTruthy();
         expect(subject.requireInput2).toBeTruthy();
 

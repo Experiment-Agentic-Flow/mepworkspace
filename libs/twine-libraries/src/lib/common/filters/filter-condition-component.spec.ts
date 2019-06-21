@@ -31,7 +31,7 @@ describe(FilterConditionComponent.name, () => {
     });
 
     it("should work with IsBetween", ()=>{
-        component.condition = new fc.IsBetweenCondition();
+        component.condition = new fc.BetweenCondition();
         component.condition.input1 = 0;
         component.condition.input2 = 2;
 

@@ -875,6 +875,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       // Use ItemVM.code as display
       this.data1.textName = "code";
       this.data1.filterFunc = CostLibraryComponent.filterByItemCode;
+      this.data1.useCondition = true;
       this.data1.condition = new fc.NoneCondition();
   
       // Just use library's cost types for now, may get those in use
@@ -889,8 +890,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       data2.columnName = "costs";
       // Use CostType.name as display by default
       data2.filterFunc = CostLibraryComponent.filterByCostCategory;
-      // No condition yet
-      data2.useCondition = false;
+      // Enable condition in future
   
       this.filterSource = [this.data1, data2];
     }
