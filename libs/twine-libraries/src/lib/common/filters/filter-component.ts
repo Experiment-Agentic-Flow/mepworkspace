@@ -33,7 +33,7 @@ export class FilterComponent implements IFilterComponent {
         for (let i = 0; i < values.length / 2; i++){
             let value = values[i];
             let text = LocalizationManager.getElementText(`FCT_${value}`);
-            fc.filterConditionTexts[value] = text;
+            fc.filterConditionInfos[value].text = text;
         }
     }
 
