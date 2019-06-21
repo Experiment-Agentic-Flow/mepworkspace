@@ -1,4 +1,4 @@
-import { FilterCondition, NoneCondition, ConditionDateTypes } from "./filter-conditions"
+import { FilterCondition, ConditionDateTypes } from "./filter-conditions"
 
 export class FilterItem {
     value: string;
