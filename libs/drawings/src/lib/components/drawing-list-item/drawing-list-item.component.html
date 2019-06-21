@@ -1,5 +1,5 @@
 <div [attr.id]="'drawing_' + index" class="row row-holder" [ngClass]="{'editing' : isEditing}">
-
+    
   <div class="col-3 image-container drawing-preview-thumbnail" data-test="preview-container" *ngIf="!drawing.isConverting" (click)="previewDrawing.emit(drawing);">
     <img data-test="drawing-thumbnail" class="w-100 img-fluid" src="{{drawing.thumbnailPath}}" />
 
@@ -12,7 +12,6 @@
 
   <div class="col-6 drawing-values">
     <div class="drawing-name">
-
       <div class="drawing-name-holder" data-test="drawing-name" *ngIf="!isEditing" (click)="beginEdit.emit(drawing)">
         <div class="drawing-name-only">
             {{drawing.name}}
@@ -24,17 +23,21 @@
           (click)="beginEdit.emit(drawing)">
         </i>
       </div>
-
-      <div class="drawing-name-editing" *ngIf="isEditing">
-        <input type="text" [class.error]="!nameEdit.pristine && nameEdit.invalid"
-            data-test="drawing-name-input" data-save="false"
-            required pattern=".*\S+.*"
-            mepAutoFocus
-            [(ngModel)]="drawing.name" #nameEdit="ngModel" >
-        <div [hidden]="nameEdit.pristine || nameEdit.valid" class="text-danger">Name is required.</div>
-        <i class="input-check-icon ticons ticons-check_circle"></i>
-      </div>
-
+      
+      <form #drawingEditForm="ngForm" data-save="false">
+        <div id="drawingEditor" #drawingEditor class="drawing-name-editing" *ngIf="isEditing">
+          <input type="text" name="nameEdit" [class.error]="!nameEdit.pristine && nameEdit.invalid" data-test="drawing-name-input" data-save="false"
+              #nameEdit="ngModel"
+              [(ngModel)]="drawing.name"
+              mepAutoFocus
+              required pattern=".*\S+.*"
+              [uniqueDrawingName]="originalDrawingName">
+          
+          <div *ngIf="nameEdit.errors?.required" class="text-danger" data-test="name-required-error">Name is required.</div>
+          <div *ngIf="nameEdit.errors?.uniqueName" class="text-danger" data-test="name-unique-error">There is already a drawing with that name.</div>
+          <i (click)="acceptEdit.emit(drawing)" class="input-check-icon ticons ticons-check_circle" data-test="accept-edit-tick"></i>
+        </div>
+      </form>
     </div>
   </div>
     
@@ -50,4 +53,6 @@
       data-test="drawing-delete-button">
     </i>
   </div>
+ 
 </div>
+<!-- </form> -->

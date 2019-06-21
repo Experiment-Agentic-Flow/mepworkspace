@@ -4,7 +4,7 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { MepAuthGuard } from '@hcworkspace/authenticate';
 import { RouterModule, Route } from '@angular/router';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { NgSelectModule } from '@ng-select/ng-select';
 import {
@@ -38,6 +38,7 @@ import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.
 import { ShareModule } from '@hcworkspace/share';
 import { DrawingRotationComponent } from './components/drawing-rotation/drawing-rotation.component';
 import { DrawingselectComponent } from './components/drawingselect/drawingselect.component';
+import { UniqueDrawingNameValidatorDirective } from './components/drawing-list-item/unique-drawing-name.directive';
 
 export const drawingRoutes: Route[] = [
   { path: '', component: DrawingComponent, canActivate: [MepAuthGuard] }
@@ -47,6 +48,7 @@ export const drawingRoutes: Route[] = [
   imports: [
     ShareModule,
     FormsModule,
+    //ReactiveFormsModule,
     CommonModule,
     RouterModule,
     HttpClientModule,
@@ -73,7 +75,7 @@ export const drawingRoutes: Route[] = [
   declarations: [
     DrawingSelectComponent, DrawingScaleComponent, DrawingRotationComponent, DrawingListComponent, FileUploadComponent, 
     DrawingComponent, FileUploadComponent, DrawingListComponent, DrawingselectComponent,
-    DrawingListItemComponent, DrawingScaleComponent, DrawingRotationComponent],
+    DrawingListItemComponent, DrawingScaleComponent, DrawingRotationComponent, UniqueDrawingNameValidatorDirective],
   exports : [
     DrawingSelectComponent, DrawingScaleComponent, DrawingRotationComponent, DrawingListComponent, FileUploadComponent, DrawingselectComponent
   ]
