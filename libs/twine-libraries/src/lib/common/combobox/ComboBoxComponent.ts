@@ -62,7 +62,7 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
     @Input() id: string;
     @Input() placeHolder: string;
     @Input() title: string;
-    @Input() textAlign = "center";
+    @Input() textAlign: string;;
     @Input() disabled: boolean;
     @Input() source: any;
     @Input() selectedValue: string;
@@ -249,9 +249,9 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
         } else {
             this.divComboItems.style.width = this.divCombo.offsetWidth + "px";
         }
-        if (!this.isIconItemList) {
-            this.divComboItems.style.top = (this.divCombo.offsetTop + this.divCombo.offsetHeight) + "px";
-        }
+        // if (!this.isIconItemList) {
+        //     this.divComboItems.style.top = (this.divCombo.offsetTop + this.divCombo.offsetHeight) + "px";
+        // }
     }
 
     onKeyDown(event: KeyboardEvent) {

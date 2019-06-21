@@ -21,7 +21,7 @@
       <div class="col-3" style="width: 360px; ">
         <div id='cost-types' style="height: 56px; cursor: pointer">
           <combo-box [id]="'costtype-' + costType.id" (OnFocusOutEvent)="applyNameChanges()" (OnValidateSelectedValue) ="validateCostTypeOrder($event)"
-                     [userOption]="true"
+                     [userOption]="false"
                      [isSelected]="true"
                      [includeMagicLabel]="false"
                      bind-placeHolder="'Select a cost type...'"
@@ -29,19 +29,19 @@
                      [source]="costTypesTemplates"
                      [selectedValue]="costTypeTemplate ? costTypeTemplate.id : undefined"
                      (onSelected)="templateComboBoxChanged($event)"
-                     [isIconItemList]="true"
                      [itemListWidth]="'590px'"
                      [changeStyle]="true"
                      [disabled]="false"
                      [cssBorderBottom]="borderBottom"
-                     [isErrorchangeStyle]= "true">
+                     [isErrorchangeStyle]= "true"
+                     [textAlign]= "left">
         </combo-box>
       </div>
     </div>
     <!-- <div class="col-1"></div> -->
 
     <div class="centerVertical col-3" style=" width: 328px; cursor: pointer;">
-      {{ costType.lastModified | date: 'MMMM d y h:mm a' }}
+      {{ costType.lastModified | date: 'MMMM dd y h:mm a' }}
     </div>
     <div class="col-auto" style="float: right; cursor: pointer;">
       <more-menu id="cost-type-more-menu" [items]="moreMenuItemsToDisplay" (onItem)="moreClicked($event)" itemTextAlign="center"></more-menu>
