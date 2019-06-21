@@ -1,6 +1,5 @@
 <dx-popup [width]="400" [height]="160" [showTitle]="true" [title]="modalTitle" [dragEnabled]="false" [shading]="true"
-  [closeOnOutsideClick]="false" [(visible)]="popupVisible" id="mdlSwitchRateType" [showCloseButton]="false"
-  [elementAttr]="{ id : 'switchRatePopup' , class : 'switch-rate-popup'}">
+  [closeOnOutsideClick]="false" [(visible)]="popupVisible" id="mdlSwitchRateType" [showCloseButton]="false">
   <div *dxTemplate="let data of 'content'">
     <mep-switch-rate (cancelSwitch)="cancelRateSwitch($event)" (switchRate)="switchLaborRate($event)" [showBlended]="false"></mep-switch-rate>
   </div>
