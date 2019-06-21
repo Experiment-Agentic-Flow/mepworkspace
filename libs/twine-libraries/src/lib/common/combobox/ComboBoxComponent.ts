@@ -260,7 +260,7 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
         }
 
         // Hitting Enter on a combobox should open the dropdown if it is closed and close the dropdown if it is open.
-        if (event.keyCode === Key.Enter && this.keyIndex === -1) {
+        if (event.keyCode=== Key.Space || event.keyCode === Key.Enter && this.keyIndex === -1) {
             this.onClick();
             this.tabDown = true;
             return;
@@ -271,8 +271,7 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
             this.focused = true;
         }
         if ((event.keyCode === Key.Space || event.keyCode === Key.Enter || event.keyCode === Key.Down) &&
-            this.tabDown === false &&
-            this.visible === false) {
+            this.tabDown === false && this.visible === false) {
             this.onClick();
             this.tabDown = true;
             event.preventDefault();
