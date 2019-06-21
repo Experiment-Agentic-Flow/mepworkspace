@@ -46,7 +46,6 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
 
   public dataSource$: Observable<DataSource>;
   public pickedGroups$ = new BehaviorSubject([]);
-  private pickedGroupsSubscription: Subscription;
 
   public expandedGroups: string[][] = [];
   public applyFilterWhen: any = { key: 'auto', name: 'Immediately' };
@@ -54,6 +53,8 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
 
   private readonly keyFieldName = 'id';
   private summarySubscription: Subscription;
+  private pickedGroupsSubscription: Subscription;
+  private gridStateKeySubscription: Subscription;
   
   @ViewChild('pricedItemsGrid') dataGrid: DxDataGridComponent;
 
@@ -71,7 +72,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.stateService.userId$.pipe(
+    this.gridStateKeySubscription = this.stateService.userId$.pipe(
       map(userId => `priced-items-grid-user-state-${userId}`)
     ).subscribe(this.gridStateKey$);
     
@@ -116,8 +117,9 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     if(this.summarySubscription) { this.summarySubscription.unsubscribe(); }
-    if(this.gridStateKey$) { this.gridStateKey$.complete(); }
+    if(this.gridStateKeySubscription) { this.gridStateKeySubscription.unsubscribe(); }
     if(this.pickedGroupsSubscription) { this.pickedGroupsSubscription.unsubscribe(); }
+    if(this.gridStateKey$) { this.gridStateKey$.complete(); }
   }
 
   dataSourceUpdating(update, pricedItem: PricedItemViewModel) {
