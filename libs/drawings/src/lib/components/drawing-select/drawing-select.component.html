@@ -1,41 +1,46 @@
-<span *ngIf="drawings$ | async">
-<dx-select-box
-  id="drawingSelectHeader"
-  [dataSource]="drawings$ | async"
-  displayExpr="name"
-  valueExpr="id"
-  fieldTemplate="field"
-  [value]="selectedId$ | async"
-  (onValueChanged)="onDrawingChanged($event)">
+<ng-select [items]="sortedDrawings$ | async" placeholder="Select or type a drawing" bindLabel="name" bindValue="id" id="drawingSelect"
+  (change)="onDrawingChanged($event)" [ngModel]="selectedId$ | async"><!--[ngModel]="selectedId$ | async" [(ngModel)]="drawingIdSelected"-->
+  <ng-template ng-option-tmp let-item="item">
+    <div title="{{item.name}}">{{item.name}}</div>
+    <span [ngStyle]="{'background-color': item.color, 'width':'24px', 'height':'24px', 'float':'right'}"></span>
+  </ng-template>
 
-  <div id="drawingField" *dxTemplate="let data of 'field'">
+  <ng-template ng-footer-tmp let-search="searchTerm">
+    <div style="text-align: left">
+      <a [routerLink]="" (click)="onUploadNewDrawing($event)">Upload new drawing</a>
+    </div>
+  </ng-template>
+</ng-select>
+<dx-popup [width]="800" [height]="1000" [showTitle]="false" title="Create New System" [dragEnabled]="false"
+  [closeOnOutsideClick]="true" [(visible)]="popupVisible">
+  <div *dxTemplate="let data of 'content'" class="allowScrolling">
 
-      <dx-text-box *ngIf="selectedDrawing$ | async"  class="product-name"
-      [value]="data.name"
-      [readOnly]="true"></dx-text-box>
-
-      <dx-text-box *ngIf="!(selectedDrawing$ | async)"  class="product-name"
-      value="Select Drawing"
-      [readOnly]="true"></dx-text-box>
-
-  </div>
-  <div *dxTemplate="let data of 'item'">
-      <div class="custom-item">
-          <div class="product-name" title="{{data.name}}">
-              {{data.name}}
-          </div>
+<div class="card my-5 mx-auto upload-card">
+    <div class="card-body">
+      <div class="row">
+        <div class="col text-center upload-title">
+          Upload your plans
+        </div>
       </div>
+      <div class="uploader-holder">
+        <mep-file-upload
+          [uploadUrl]="uploadUrl"
+          [httpHeaders]="headers$ | async"
+          (uploaded)="fileUploadComplete($event)"
+          (uploadError)="fileUploadError($event)" >
+        </mep-file-upload>
+      </div>
+      <div class="row search-list-holder">
+        <div class="col">
+          <mep-drawings-list
+            [drawings]="sortedDrawings"
+            [mepBusy]="loadDrawingsBusy$ | async"
+            mepBusySize="large"
+            mepBusyPosition="top">
+          </mep-drawings-list>
+        </div>
+      </div>
+    </div>
   </div>
-</dx-select-box>
-
- <dx-tooltip
-  target="#drawingField"
-  position="right"
-  showEvent="dxhoverstart"
-  hideEvent="dxhoverend">
-  <div style="z-index: 10906;" *dxTemplate="let data of 'content'">
-     <span *ngIf="selectedDrawing$ | async" >{{(selectedDrawing$ | async)?.name}}</span>
-     <span *ngIf="!(selectedDrawing$ | async)">{{(selectedDrawing$ | async)?.name}}</span>
-  </div>
-</dx-tooltip>
-</span>
+</div>
+</dx-popup>

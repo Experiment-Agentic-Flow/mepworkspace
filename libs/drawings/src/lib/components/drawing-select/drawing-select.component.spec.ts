@@ -1,16 +1,16 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { DrawingSelectComponent } from './drawing-select.component';
-import { NgSelectComponent } from '@ng-select/ng-select';
-import { Input, Component, Output, Directive } from '@angular/core';
-import { DrawingsFacade } from '@hcworkspace/drawings';
-import { of } from 'rxjs';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+
+import { async, TestBed } from '@angular/core/testing';
 import { MockComponent } from 'ng-mocks';
-import { Store } from '@ngrx/store';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { FileUploadComponent, DrawingListComponent, DrawingsFacade, DrawingsConfig } from '@hcworkspace/drawings';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { Input, Directive } from '@angular/core';
+
+import { NgSelectComponent } from '@ng-select/ng-select';
+import { DrawingSelectComponent } from '../drawing-select/drawing-select.component';
+import { StateService } from '../../application-services/state.service';
 import { FormsModule } from '@angular/forms';
-import { Router, ActivatedRoute } from '@angular/router';
- 
+import { of } from 'rxjs';
+
 @Directive({
   // tslint:disable-next-line:directive-selector
   selector: '[routerLink]'
@@ -18,55 +18,90 @@ import { Router, ActivatedRoute } from '@angular/router';
 class RouterLinkTestDoubleDirective {
   @Input() routerLink;
 }
-describe('DrawingSelectComponent', () => {
-  let component: DrawingSelectComponent;
-  let drawingFacadeStub: DrawingsFacade;
-  let fixture: ComponentFixture<DrawingSelectComponent>;
 
-  const router: Router = <any>{ navigate() { }, getCurrentNavigation() { } };
-  const store: Store<any> = <any>{
-    select: () => { }
-  };
-  @Component({ selector: 'mep-ng-select', template: '' })
-  class NgSelectTestDoubleComponent {
-    @Input() items;
- 
-  }
+@Directive({ selector: '[mepBusy]' })
+class BusyStubDirective {
+  @Input() mepBusy;
+  @Input() mepBusySize;
+}
 
+fdescribe('DrawingSelectComponent', () => {
   beforeEach(async(() => {
-
-    drawingFacadeStub = <any> {
-      get allDrawings$() { return of(); },
-      get selectedId$() { return of(); },
-      get drawings$() { return of(); },
-      get selectedDrawing$() { return of(); },
-      loadAll() { },
-      selectDrawing() {}
-    };
-
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, DevextremeTestDoublesModule, FormsModule],
-      declarations: [ DrawingSelectComponent,
-        MockComponent(NgSelectComponent),NgSelectTestDoubleComponent,
+      imports: [
+        FormsModule,
+        DevextremeTestDoublesModule
+      ],
+      declarations: [
+        DrawingSelectComponent, 
+        MockComponent(FileUploadComponent),
+        MockComponent(DrawingListComponent),
+        BusyStubDirective,
+        MockComponent(NgSelectComponent),
         RouterLinkTestDoubleDirective],
-        
-      providers: [
-        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
-        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
-        { provide: Store, useFactory: () => store },
-        { provide: Router, useFactory: () => router }
-      ]
+        providers: [
+          { provide: DrawingsFacade, useValue: {
+            convertingDrawings$: of(),
+            loaded$: of(),
+            selectDrawing() {}
+          } },
+          { provide: DrawingsConfig, useValue: {} },
+          { provide: StateService, useValue: {} }
+        ]
     })
     .compileComponents();
   }));
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(DrawingSelectComponent);
-    component = fixture.componentInstance;
+  it('sortedDrawings$ should emit sorted list of drawings when subscribed to', () => {
+    const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+    drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-1', order: 2 }, { id: 'drawing-2', order: 0 }, { id: 'drawing-3', order: 1 }]);
+
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.selectedEstimateId$ = of('selected-estimate-id');
+
+    const fixture = TestBed.createComponent(DrawingSelectComponent)
     fixture.detectChanges();
+    const component = fixture.componentInstance;
+
+    const emissions = [];
+    component.sortedDrawings$.subscribe(v => emissions.push(v));
+
+    const realDrawings = emissions[0].filter(drawing => drawing.id !== 'selected-estimate-id');
+
+    expect(realDrawings).toEqual([{ id: 'drawing-2', order: 0 }, { id: 'drawing-3', order: 1 }, { id: 'drawing-1', order: 2 }]);
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('sortedDrawings$ should append drawing with estimate id', () => {
+    const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+    drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-1', order: 2 }, { id: 'drawing-2', order: 0 }, { id: 'drawing-3', order: 1 }]);
+
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.selectedEstimateId$ = of('selected-estimate-id');
+
+    const fixture = TestBed.createComponent(DrawingSelectComponent)
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+
+    const emissions = [];
+    component.sortedDrawings$.subscribe(v => emissions.push(v));
+
+    const lastDrawing = emissions[0][emissions[0].length -1];
+
+    expect(lastDrawing).toEqual({ id: 'selected-estimate-id', name: 'No drawing' });
+  });
+
+  it('should select the first drawing on init', () => {
+    const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+    drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-1', order: 2 }, { id: 'drawing-2', order: 0 }, { id: 'drawing-3', order: 1 }]);
+    drawingsFacade.selectDrawing = jasmine.createSpy('selectDrawing');
+
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.selectedEstimateId$ = of('selected-estimate-id');
+
+
+    const fixture = TestBed.createComponent(DrawingSelectComponent)
+    fixture.detectChanges();
+
+    expect(drawingsFacade.selectDrawing).toHaveBeenCalledWith('drawing-2');
   });
 });

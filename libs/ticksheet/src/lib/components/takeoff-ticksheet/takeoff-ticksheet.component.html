@@ -8,27 +8,20 @@
           End Takeoff
         </button>
       </div>
-      <!-- <div class="col-5 px-0 py-3 text-center" style="border-right: 1px solid #e2e2e7" (click)="setDrawMode(true)">
-        <label class="cursor-pointer" [ngClass]="{'font-weight-bold': drawMode}">Drawing mode</label>
-      </div>
-      <div class="col-5 px-0 py-3 text-center cursor-pointer" (click)="setDrawMode(false)">
-        <label class="cursor-pointer" [ngClass]="{'font-weight-bold': !drawMode}">Manual entry</label>
-      </div> -->
     </div>
     <div class="row align-items-start" *ngIf="!isEditing">
       <div class="text-left" [ngClass]="{'py-2' : enableOST, 'col-12' : enableOST}">
         <button class="btn btn-warning btn-lg btn-block" id="btnAddItem"
-          (click)="$event.stopPropagation; addItem($event)" [disabled]="!(activeDrawingScale$ | async)">
+          (click)="addItem($event)">
           Start Takeoff
         </button>
       </div>
     </div>
 
     <div class="row align-items-start">
-      <!-- <div class="col" [ngClass]="{'addSearchPanelPadding' : enableOST}"> -->
       <div class="col" [ngClass]="enableOST ? 'ostTicksheet' : 'noOstTicksheet'" style="padding-top:20px">
         <div class="pb-4" *ngIf="enableOST">
-          <mep-drawingselect (drawingSelectedEvent)="onDrawingSelected($event)"></mep-drawingselect>
+          <mep-drawing-select (drawingSelectedEvent)="onDrawingSelected($event)"></mep-drawing-select>
         </div>
         <dx-data-grid #ticksheetGridView id="ticksheetGridView" [dataSource]="activeAuditTrail" keyExpr="id"
           [columnAutoWidth]="true" [showBorders]=true [hoverStateEnabled]="true"
@@ -37,8 +30,7 @@
           (onEditingStart)="onEditingStart($event)" [allowColumnResizing]="false"
           (onRowPrepared)="onRowPrepared($event)" (onRowPrepared)="rowPreparedHandler($event)"
           (onRowClick)="rowClicked($event)">
-          <!-- <dxo-search-panel [visible]=!isEditing [width]="150" placeholder="Search audit..." >
-            </dxo-search-panel> -->
+
           <dxo-paging [enabled]="true"></dxo-paging>
           <dxo-editing mode="row" [allowUpdating]="false" [allowDeleting]="false" [allowAdding]="false"
             [useIcons]="true">
@@ -262,19 +254,6 @@
             [attr.data-test-field]="cell.column.dataField">
             {{cell.text}}
           </div>
-
-            <!-- Header Templates -->
-            <!-- <div *dxTemplate="let data of 'ticksheetHeaderAddButton'">
-              <div *ngIf="!isEditing">
-                <div [ngClass]="{'py-2' : enableOST}">
-                  <button class="btn btn-warning btn-lg btn-block shadow" id="btnAddItem"
-                    (click)="$event.stopPropagation; addItem($event)">
-                    Start Takeoff
-                  </button>
-                </div>
-              </div>
-            </div> -->
-
         </dx-data-grid>
       </div>
       <div *ngIf="!(activeDrawingScale$ | async) && enableOST && !ticksheetCollapsed"
