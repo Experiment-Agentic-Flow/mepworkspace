@@ -188,6 +188,7 @@
 }
 
 .dropdown-optionName {
+    vertical-align: middle;
     text-align: left;
     padding-left: 7px;
     overflow: hidden;
@@ -197,7 +198,7 @@
 
 .dropdown-Row {
     height: 40px;
-    padding: 0px 16px 0px 16px;
+    /* padding: 0px 16px 0px 16px; */
     color: #363545;
     font-family: "Open Sans";
     font-size: 14px;

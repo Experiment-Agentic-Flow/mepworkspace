@@ -31,7 +31,13 @@ describe(CreateComponent.name, () => {
   beforeEach(async(() => {
     const systemWbsesFacadeStub = <any>{
       get allSystemWbses$() { return of([]); },
+      
       loadAllSystemWbses() { },
+    }
+
+    const costLibrariesFacadestub = <any>{
+      get allCostlibraries$() { return of([]); },
+      loadAll() {},
     }
 
     TestBed.configureTestingModule({
@@ -39,7 +45,7 @@ describe(CreateComponent.name, () => {
       declarations: [CreateComponent, NewCostLibraryComponent, ChipWbsBoxComponent, ChipComponent, PrimaryButtonComponent, TextInputComponent,
                      TextInputErrorComponent, InputLabelComponent, ErrorMessagesComponent ],
       providers: [{provide: Store},
-                  {provide: CostLibrariesFacade},
+                  {provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadestub},
                   {provide: SystemwbsesFacade,  useFactory: () => systemWbsesFacadeStub},
                  ]
     })
@@ -66,6 +72,17 @@ describe(CreateComponent.name, () => {
       testFixture.detectChanges();
 
       expect(subject.systemWbses).toBeTruthy();
+    });
+
+    it('should assign costlibraries observables.', () => {
+      const costLibrariesFacadestub = TestBed.get(CostLibrariesFacade);
+      spyOnProperty(costLibrariesFacadestub, 'allCostlibraries$').and.returnValue(of([]));
+
+      const testFixture = TestBed.createComponent(CreateComponent);
+      const subject = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      expect(subject.costLibrary).toBeTruthy();
     });
   });
 

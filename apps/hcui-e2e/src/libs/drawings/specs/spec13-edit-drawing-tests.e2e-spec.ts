@@ -9,8 +9,6 @@ import { browserWaitUntilVisibilityOf, browserWaitUntilElementIsClickable } from
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { TakeoffPage } from '../../takeoff/pages/takeoff.page';
 
-const dateFormat = require('dateformat');
-
 describe('Edit drawing tests', () => {
     const drawingsPage = new DrawingsPage();
     const estimatesPage = new EstimatesPage();
@@ -19,10 +17,11 @@ describe('Edit drawing tests', () => {
 
     const estimateName = generateUniqueName('Edit Drawings');
 
-    beforeAll(async () => {
+    beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
         uploadFilesOneByOne('E4.05 Roof Level Power Plan.pdf', 'E3.04 Level 4 Lighting Plan.pdf');
+        done();
     })
 
     afterAll(() => {
