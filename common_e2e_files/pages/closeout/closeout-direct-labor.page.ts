@@ -20,8 +20,12 @@ export class CloseoutDirectLaborPage {
     // buttons
     useBlendedRateOnPopupButton = element(by.id('btnSwitch'));
 
-    // text boxes
-    directLaborBlendedRateCostTextBox = element(by.css('[class="dx-texteditor-input"]'));    
+    // Direct Labor Blended Rate text boxes
+    blendedRateCostTextBox = element(by.css('[class="dx-texteditor-input"]'));
+
+    // Direct Labor Foreman text boxes
+    foremanQuantityTextBox = element.all(by.css('[class="editable-cell"]')).get(1);
+    foremanCostTextBox = element.all(by.css('[class="editable-cell"]')).get(2);
     
 
     
@@ -83,24 +87,53 @@ export class CloseoutDirectLaborPage {
 
     };
 
-    public enterValueInDirectLaborBlendedRateCostTextBox(value): any {
+    public enterValueInBlendedRateCostTextBox(value): any {
 
         let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.directLaborBlendedRateCostTextBox);
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.blendedRateCostTextBox);
 
-        this.directLaborBlendedRateCostTextBox.clear();
+        this.blendedRateCostTextBox.clear();
 
-        this.directLaborBlendedRateCostTextBox.sendKeys(value);
+        this.blendedRateCostTextBox.sendKeys(value);
 
     };
 
-    public returnValueInDirectLaborBlendedRateCostTextBox(): any {
+    public returnValueInBlendedRateCostTextBox(): any {
 
         let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.directLaborBlendedRateCostTextBox);
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.blendedRateCostTextBox);
 
-        //return this.directLaborBlendedRateCostTextBox.getText();
-        return this.directLaborBlendedRateCostTextBox.getAttribute('value');
+        return this.blendedRateCostTextBox.getAttribute('value');
+
+    };
+
+    public enterValueInForemanQuantityTextBox(value): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.foremanQuantityTextBox);
+
+        browser.actions()
+            .doubleClick(this.foremanQuantityTextBox)
+            .sendKeys(value)
+            .perform();
+
+    };
+
+    public clickForemanCostTextBox(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.foremanCostTextBox);
+
+        this.foremanCostTextBox.click();
+
+    };
+
+    public returnValueInForemanQuantityTextBox(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.foremanQuantityTextBox);
+
+        return this.foremanQuantityTextBox.getText();
 
     };
  

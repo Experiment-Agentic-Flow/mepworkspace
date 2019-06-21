@@ -3,6 +3,7 @@ import { MenuPage } from '../../../common_e2e_files/pages/ui-common/menu.page';
 import { CloseoutPage } from '../../../common_e2e_files/pages/closeout/closeout.page';
 import { CloseoutDirectLaborPage } from '../../../common_e2e_files/pages/closeout/closeout-direct-labor.page';
 import { HeaderPage } from '../../../common_e2e_files/pages/ui-common/header.page';
+import { SummaryPage } from '../../../common_e2e_files/pages/summary/summary.page';
 
 
 
@@ -90,7 +91,7 @@ export class CloseoutHelper {
         closeoutDirectLaborPage.clickUseBlendedRateOnPopupButton();
 
         let value = 123;
-        closeoutDirectLaborPage.enterValueInDirectLaborBlendedRateCostTextBox(value);
+        closeoutDirectLaborPage.enterValueInBlendedRateCostTextBox(value);
 
     };
 
@@ -98,12 +99,39 @@ export class CloseoutHelper {
 
         let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
-        let result = [];
-
-        result[0] = closeoutDirectLaborPage.returnValueInDirectLaborBlendedRateCostTextBox();
+        let result = closeoutDirectLaborPage.returnValueInBlendedRateCostTextBox();
 
         return result;
 
+    };
+
+    public closeoutLaborDirectLaborCrewRateDefaultOption(): any {
+
+        let menuPage = new MenuPage();
+        let summaryPage = new SummaryPage();
+        let closeoutPage = new CloseoutPage();
+        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+
+        menuPage.clickSummaryLink();
+
+        summaryPage.clickNextCloseoutButton();
+
+        closeoutPage.clickDirectLaborStartButton();
+
+        let value = '123';
+        closeoutDirectLaborPage.enterValueInForemanQuantityTextBox(value);
+
+        closeoutDirectLaborPage.clickForemanCostTextBox();
+
+    };
+
+    public verifyCloseoutLaborDirectLaborCrewRateDefaultOption(): any {
+
+        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+
+        let result = closeoutDirectLaborPage.returnValueInForemanQuantityTextBox();
+
+        return result;
     };
 
 }; // end CloseoutHelper

@@ -12,7 +12,7 @@ describe('Upload single file verify drawing name', () => {
 
         let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
 
-        hcui_navigationHelperUtil.navigateToCreateYourFirstEstimate();
+        hcui_navigationHelperUtil.navigateToCreateEstimate();
 
     });
      

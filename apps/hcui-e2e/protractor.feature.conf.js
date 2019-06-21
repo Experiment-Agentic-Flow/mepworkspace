@@ -151,7 +151,8 @@ exports.config = {
     //'./specs/add-system-cancel-remove-system.e2e-spec.ts'
     //'./specs/closeout-labor.e2e-spec.ts'
     //'./specs/closeout-labor-direct-labor.e2e-spec.ts'
-    './specs/closeout-labor-direct-labor-blended-rate-switch-use.e2e-spec.ts'
+    //'./specs/closeout-labor-direct-labor-blended-rate-switch-use.e2e-spec.ts'
+    './specs/closeout-labor-direct-labor-crew-rate-default-option.e2e-spec.ts'
 
     
   ],
@@ -191,7 +192,9 @@ exports.config = {
       './specs/add-system-cancel-remove-system.e2e-spec.ts',
       './specs/closeout-labor.e2e-spec.ts',
       './specs/closeout-labor-direct-labor.e2e-spec.ts',
-      './specs/closeout-labor-direct-labor-blended-rate-switch-use.e2e-spec.ts'
+      './specs/closeout-labor-direct-labor-blended-rate-switch-use.e2e-spec.ts',
+      './specs/closeout-labor-direct-labor-crew-rate-default-option.e2e-spec.ts'
+
     ],
   },
 
