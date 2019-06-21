@@ -4,11 +4,14 @@ import { FormsModule } from '@angular/forms';
 import { MatIconModule } from "@angular/material"
 import { TestHelper } from "../../../test/TestHelper"
 
+import { ComboBoxComponent } from '../combobox/ComboBoxComponent';
 import { FilterComboBoxComponent } from "./filter-combobox-component"
 import { PrimaryButtonComponent } from '../buttons/PrimaryButtonComponent';
 import { SecondaryButtonComponent } from '../buttons/SecondaryButtonComponent';
 import { CustomCheckBoxComponent } from '../checkbox/CustomCheckBoxComponent';
-import { FilterSource } from './filter-component';
+import { FilterConditionComponent } from './filter-condition-component';
+import { FilterSource } from './filter-source';
+import { NoneCondition } from "./filter-conditions"
 
 describe(FilterComboBoxComponent.name, () => {
     let component: FilterComboBoxComponent;
@@ -18,8 +21,8 @@ describe(FilterComboBoxComponent.name, () => {
         TestBed.configureTestingModule({
           imports: [MatIconModule, RouterTestingModule, FormsModule],
           declarations: [
-              CustomCheckBoxComponent, PrimaryButtonComponent, SecondaryButtonComponent, 
-              FilterComboBoxComponent
+              CustomCheckBoxComponent, PrimaryButtonComponent, SecondaryButtonComponent, ComboBoxComponent, 
+              FilterComboBoxComponent, FilterConditionComponent
             ]
         })
         .compileComponents();
@@ -47,6 +50,7 @@ describe(FilterComboBoxComponent.name, () => {
     it("should have required UI", ()=>{
       let helper = new TestHelper(fixture.debugElement);
       helper.mustHaveIds([component.id, `${component.id}-text`, "ok-button", "cancel-button", "byvalue", "select-all", "clear", "value-input"]);
+      helper.cantHaveIds(["bycondition"]);
 
       for (let i = 0; i < component.filterSource.source.length; i++){
         helper.mustHaveIds([`${component.id}-filter${i}-ccb`]);
@@ -112,6 +116,16 @@ describe(FilterComboBoxComponent.name, () => {
       component.input = "X";
       fixture.detectChanges();
       expect(component.filterSource.foundItems.length).toBe(0);
+    });
+
+    it("can work with filter by condition", () => {
+      component.filterSource.useCondition = true;
+      component.filterSource.condition = new NoneCondition();
+      component.showFilterCondition = false;
+      fixture.detectChanges();
+
+      let helper = new TestHelper(fixture.debugElement);
+      helper.mustHaveIds(["bycondition", `${component.id}-conds`]);
     });
 
     // Auto test will cover user interaction
