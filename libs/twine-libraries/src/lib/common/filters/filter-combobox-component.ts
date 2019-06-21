@@ -208,7 +208,7 @@ export class FilterComboBoxComponent implements AfterViewInit{
     }
 
     get hasConditionInputs(){
-        return this.filterSource.useCondition && this.filterSource.condition.hasInputs;
+        return !this.filterSource.useCondition || this.filterSource.useCondition && this.filterSource.condition.hasInputs;
     }
     // End of Filter by Condition
 }
