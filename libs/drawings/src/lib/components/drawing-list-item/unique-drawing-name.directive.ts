@@ -11,6 +11,7 @@ import { DrawingsFacade } from "../../+state/drawings.facade";
       {
         provide: NG_ASYNC_VALIDATORS,
         useExisting: forwardRef(() => UniqueDrawingNameValidatorDirective),
+        multi: true
       }
     ]
   })
