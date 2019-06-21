@@ -11,10 +11,11 @@ describe('Preview image tests', ()=>{
     const previewImagePopUpPage = new PreviewImagePopUpPage();
     const estimateName = generateUniqueName('Preview Image Tests');
 
-    beforeAll(async ()=>{              
+    beforeAll(async (done)=>{              
         await loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
         uploadFilesOneByOne('E1.1-rev1 - Trimble WCO.pdf', 'E4.05 Roof Level Power Plan.pdf');
+        done();
     })
 
     afterAll(() => {

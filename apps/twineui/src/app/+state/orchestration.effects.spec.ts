@@ -40,40 +40,4 @@ describe('Orchestration effects', () => {
   it('should be created', inject([OrchestrationEffects], (service: OrchestrationEffects) => {
     expect(service).toBeTruthy();
   }));
-
-  it('should redirect to drawings when the EstimateSelected action is dispatched', () => {
-
-    const router = TestBed.get(Router);
-    const routerSpy = spyOn(router, 'navigate');
-
-    const estimateSelected: EstimateSelected = new EstimateSelected('id');
-    actions$ = hot('a', { a: estimateSelected });
-    
-    expect(subject.navigateToDrawings$).toBeObservable(actions$);
-    expect(routerSpy).toHaveBeenCalledWith(['drawings'],{ state: { from : 'estimates'} });
-  }); 
-
-  it('should redirect to the logout page when LogoutSuccess action is dispatched', (done) => {
-
-    const authFacadeStub = TestBed.get(AuthFacade);
-
-    // TODO: This fake is not called, only the initial stub value is being passed
-    spyOnProperty(authFacadeStub, 'isAuthenticated$').and.callFake(()=> {
-      return of(false);
-    });
-
-    const credentialsServiceStub = TestBed.get(CredentialService);
-    spyOnProperty(credentialsServiceStub, 'logoutUrl').and.returnValue('logout-url')
-
-    const router = TestBed.get(Router);
-    const routerSpy = spyOn(router, 'navigate');
-    
-    actions$ = hot('a', { a: new LogoutSuccess() });
-    
-    subject.loggedOut$.subscribe(() => {
-      expect(routerSpy).toHaveBeenCalledWith(['externalRedirect', { externalUrl: 'logout-url' }]);
-      done();
-    });
-    getTestScheduler().flush();    
-  }); 
 });
