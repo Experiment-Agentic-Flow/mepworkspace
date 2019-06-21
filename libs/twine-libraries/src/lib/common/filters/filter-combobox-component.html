@@ -9,7 +9,7 @@
 
         <!--Dropdown Template-->
 
-        <div [ngStyle]="{'display' :hideFilter === true? 'block' : 'none'}" class="dropdown-menu dropdown-menu-right dropdown-size" (click)="onClickEvent($event)" >
+        <div class="dropdown-menu dropdown-menu-right dropdown-size" (click)="onClickEvent($event)">
             <div style="margin:16px 16px 0px 16px;">
                 <ng-container *ngIf="filterSource.useCondition">
                     <div class="expandCollapse centerVertical" style="cursor: pointer;" (click)="toggleCondition()">
@@ -59,7 +59,7 @@
                             <i class="ticons ticons-search"></i>
                         </div>
                         <div class="flex-fill" style="height: 25px; margin-left: 0.75em; margin-right: 0.75em">
-                            <input style="border:none; outline: none; width: 100%; font-size: 14px" id="value-input" [(ngModel)]="input" maxlength="256"/>
+                            <input style="border:none; outline: none; width: 100%; font-size: 14px" id="{{id}}-value-input" [(ngModel)]="input" maxlength="256"/>
                         </div>
                         <!-- hidden may not render icon in 2nd popup; needed to clear text input -->
                         <div (click)="setClearAndFocus()" *ngIf="input.length > 0" style="cursor: pointer; color: #AEAEB6; font-size: 2em" id="clearsearch">
