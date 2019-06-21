@@ -11,11 +11,8 @@ describe('Closeout Labor Direct Labor Blended Rate Switch Use', () => {
     beforeAll(() => {
 
         let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
-        let closeoutHelper = new CloseoutHelper();
 
         hcui_navigationHelperUtil.navigateToCreateEstimate();
-                   
-        closeoutHelper.closeoutLaborDirectLaborBlendedRateSwitchUse();
 
     });
      
@@ -44,7 +41,9 @@ describe('Closeout Labor Direct Labor Blended Rate Switch Use', () => {
             // Create instance of CloseoutHelper page object
             let closeoutHelper = new CloseoutHelper();
 
-            expect(closeoutHelper.verifyCloseoutLaborDirectLaborBlendedRateSwitchUse()[0]).toBe('$123.00');
+            closeoutHelper.closeoutLaborDirectLaborBlendedRateSwitchUse();
+
+            expect(closeoutHelper.verifyCloseoutLaborDirectLaborBlendedRateSwitchUse()).toBe('$123.00');
              
     });
 

@@ -17,6 +17,7 @@ export class MenuPage {
     backToEstimatesLink = element(by.id('btnBackEstimates'));
     signOutLink = element(by.id('user'));
     viewAllEstimatesLine = element(by.css('[ng-reflect-router-link="/estimates"]'));
+    summaryLink = element(by.id('Summary'));
     
 
 
@@ -102,6 +103,16 @@ export class MenuPage {
         browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.viewAllEstimatesLine);
 
         this.viewAllEstimatesLine.click();
+
+    };
+
+    public clickSummaryLink(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        this.summaryLink.click();
+        browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.summaryLink);
+
+        this.summaryLink.click();
 
     };
  
