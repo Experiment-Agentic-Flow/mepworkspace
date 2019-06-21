@@ -265,6 +265,9 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         // Show snackbar for existing items only
         if (!itemRow.item.isNewRow)
             this.showSnackbar("ItemsContainerComponent_ItemDeleted", [itemRow.item.code], SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: itemRow.item });
+        else if (this.cloneItem && this.cloneItem === itemRow.item){
+            this.cloneItem = undefined;
+        }
 
         this.itemDeleted.emit(itemRow.item);
     }
@@ -315,36 +318,42 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             //cloneDto.id = !this.library.isSampleLib? undefined : itemRow.id + " clone";
             //cloneDto.code = undefined;
 
-            const cloneItem = new Item();
-            Object.assign(cloneItem, itemRow.item);
-            cloneItem.id = Guid.create().toString();
-            cloneItem.code = undefined;
+            this.cloneItem = new Item();
+            Object.assign(this.cloneItem, itemRow.item);
+            this.cloneItem.id = Guid.create().toString();
+            this.cloneItem.code = undefined;
 
-            cloneItem.costs = {};
+            this.cloneItem.costs = {};
             Object.keys(itemRow.item.costs).forEach(key => {
                 const costItem = new CostItem();
                 Object.assign(costItem, itemRow.item.costs[key]);
-                cloneItem.costs[key] = costItem;
+                this.cloneItem.costs[key] = costItem;
             });
             
-            cloneItem.wbses = {};
+            this.cloneItem.wbses = {};
             Object.keys(itemRow.item.wbses).forEach(key => {
                 const wbsItem = new WbsItem();
                 Object.assign(wbsItem, itemRow.item.wbses[key]);
-                cloneItem.wbses[key] = wbsItem;
+                this.cloneItem.wbses[key] = wbsItem;
             });
 
             // Add it to lib
-            this._library.items.push(cloneItem);
+            this._library.items.push(this.cloneItem);
             
             // add it to the UI
-            this.addItemRow(cloneItem);
-
-            this.showSnackbar("ItemsContainerComponent_ItemDuplicated", [], SnackbarEntryActionType.None, undefined);
+            this.addItemRow(this.cloneItem);
         }
     }
 
+    // Remember clone item to show snackbar after clicking Duplicate menu
+    private cloneItem: Item;
+
     public onItemFieldChanged(change: {itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object}) {
+        if (this.cloneItem && change.item === this.cloneItem){
+            this.showSnackbar("ItemsContainerComponent_ItemDuplicated", [], SnackbarEntryActionType.None, undefined);
+            this.cloneItem = undefined;
+        }
+
         // Relay the message
         this.fieldChanged.emit(change);
         /*
