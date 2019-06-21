@@ -18,7 +18,7 @@ export class WbsCreateComponent implements OnInit {
     importWBStable: 'Import Existing WBS Table',
     existingWBS: 'Import existing WBS table definitions and edit the Work Breakdown Structures as needed.',
     createYourOwn: 'Create Your Own',
-    controlOfWBS: 'Want complete control of your Work Breakdown Structure? Then his option is for your - define what your hierarchy looks like'
+    controlOfWBS: 'Want complete control of your Work Breakdown Structure? Then this option is for you - define what your hierarchy looks like'
   };
 
   constructor(
