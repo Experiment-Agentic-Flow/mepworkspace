@@ -35,8 +35,10 @@ import { loggerConfig } from './module-configs/loggerConfig';
 import { summaryConfig } from './module-configs/summaryConfig';
 import { HotkeyModule } from 'angular2-hotkeys';
 import { utilsConfig } from './module-configs/utilsConfig';
-import { StateService } from 'libs/summary/src/lib/application-services/state.service';
-import { map } from 'rxjs/operators';
+import { StateService as SummaryStateServiceInterface } from '@hcworkspace/summary';
+import { StateService as DrawingStateServiceInterface } from '@hcworkspace/drawings';
+import { SummaryStateService } from './module-services/summary-state.service';
+import { DrawingsStateService } from './module-services/drawings-state.service';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -45,14 +47,8 @@ const env = browserWindow['__environment'] || {}
   declarations: [AppComponent, ParentnavComponent],
   providers: [
     DrawingsResolverService,
-    {
-      provide: StateService,
-      useFactory: (estimatesFacade: EstimatesFacade,  authFacade: AuthFacade) => ({
-        userId$: authFacade.userId$,
-        selectedEstimateId$: estimatesFacade.selectedEstimates$.pipe(map(estimate => estimate.id))  
-      }),
-      deps: [EstimatesFacade, AuthFacade]
-    }
+    { provide: SummaryStateServiceInterface, useExisting: SummaryStateService },
+    { provide: DrawingStateServiceInterface, useExisting: DrawingsStateService },
   ],
   imports: [
     UtilsCommonModule.forRoot(utilsConfig),

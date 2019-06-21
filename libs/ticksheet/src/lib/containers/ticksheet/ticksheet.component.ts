@@ -47,7 +47,6 @@ export class TicksheetComponent implements OnInit, OnDestroy {
     this.takeoffSub = this.takeoffFacade.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.takeoffFacade.allTakeoff$))
       .subscribe(([isLoaded, allTakeoffData]) => {
         if (isLoaded) {
-          this.activeAuditTrail = null;
           this.activeAuditTrail = this.combineAuditTrail(allTakeoffData);
 
         }
@@ -56,7 +55,6 @@ export class TicksheetComponent implements OnInit, OnDestroy {
     this.takeoffSubTest = this.takeoffFacade.allTakeoff$.pipe(takeWhile(() => this.alive))
       .subscribe((allTakeoff) => {
         if (allTakeoff && allTakeoff.length > 0) {
-          this.activeAuditTrail = null;
           this.activeAuditTrail = this.combineAuditTrail(allTakeoff);
         }
       });
