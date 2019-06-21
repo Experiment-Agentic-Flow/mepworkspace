@@ -107,7 +107,7 @@ export class EstimatesPage {
 
         const urlIsDrawings = until.urlIs(browser.baseUrl + '/drawings');
         const urlIsTakeoff = until.urlIs(browser.baseUrl + '/takeoff');
-        await browser.wait(until.or(urlIsDrawings, urlIsTakeoff), 50000);
+        await browser.wait(until.or(urlIsDrawings, urlIsTakeoff), 120000);
         await browser.sleep(5000);
         
         const selectedEstimateName = await indexPage.getSelectedEstimateName();

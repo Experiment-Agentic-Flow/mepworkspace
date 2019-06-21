@@ -6,7 +6,7 @@
 let HtmlReporter = require('protractor-beautiful-reporter');
 
 // load params defined in .env file into environment variables for a local environment. All other environments (dev, stg, prod) will define these variables during the build.
-var result = require('dotenv').config({ path: './apps/hcui-e2e/.env', debug: true });
+var result = require('dotenv').config({ path: './apps/hcui-e2e/.env' });
 if (result.error) {
   throw result.error
 }
