@@ -25,6 +25,13 @@ import { CostLibrarySettingsComponent } from '../../components/costlibraries/cos
 import { CostCenterDto } from 'apps/twineui/src/app/dto/costcenter';
 import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
 import { LibraryDataVM } from 'apps/twineui/src/app/viewModel/librarydata';
+import { ItemVM } from 'apps/twineui/src/app/viewModel/item';
+import { NoneCondition, StartWithCondition } from "../../common/filters/filter-conditions"
+import { CostVM } from 'apps/twineui/src/app/viewModel/cost';
+import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
+import { ItemDto } from 'apps/twineui/src/app/dto/item';
+import { CostDto } from 'apps/twineui/src/app/dto/cost';
+import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
 
 describe(CostLibraryComponent.name, () => {
   let component: CostLibraryComponent;
@@ -124,6 +131,19 @@ describe(CostLibraryComponent.name, () => {
       dto.costCenters.push(ccvm);
     });
 
+    let item = new ItemDto();
+    item.code = "item1";
+    item.libraryId = dto.id;
+    item.code = "ABC";
+    item.costs = {};
+    dto.items.push(item);
+
+    const cost = new CostDto();
+    cost.code = "ABC";
+    cost.costCenterId = "East";
+
+    item.costs["code1"] = cost;
+
     component.mapLibraryDtoToVM(dto);
     component.setBreadcrumbs(dto.name);
     fixture.detectChanges();
@@ -147,6 +167,38 @@ describe(CostLibraryComponent.name, () => {
     component.createMockLibrary(LibraryDataVM.sampleId);
     fixture.detectChanges();
     expect(component.showFilter).toBeFalsy();
+  });
+
+  it("can filter by item code with condition", () => {
+    const item = new ItemVM();
+    item.id = "1";
+    item.code = "ABC";
+
+    const filterColumnValues = ["1"];
+    let condition = new NoneCondition();
+
+    let result = CostLibraryComponent.filterByItemCode(item, "code", filterColumnValues, condition);
+    expect(result).toBeTruthy();
+
+    condition = new StartWithCondition();
+    condition.input1 = "a";
+
+    result = CostLibraryComponent.filterByItemCode(item, "code", filterColumnValues, condition);
+    expect(result).toBeTruthy();
+  });
+
+  it("can filter by cost category", () => {
+    const item = new ItemVM();
+    item.id = "1";
+    item.costs = {};
+    
+    const filterColumnValues = ["0", "2"];
+    let result = CostLibraryComponent.filterByCostCategory(item, "costs", filterColumnValues);
+    expect(result).toBeTruthy();
+
+    item.costs["code1"] = {code: "code1", costType: {id: "2"} as CostTypeVM} as CostVM;
+    result = CostLibraryComponent.filterByCostCategory(item, "costs", filterColumnValues);
+    expect(result).toBeTruthy();
   });
 
   // Auto test will cover filtering w/ user interaction
