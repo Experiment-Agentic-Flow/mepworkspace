@@ -5,6 +5,7 @@ import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/ser
 // Router needs it
 import { RouterTestingModule } from '@angular/router/testing';
 import { TwineCommonModule } from "../../../common/twine-common.module";
+import { FormsModule } from "@angular/forms";
 import { MatIconModule, MatIcon } from "@angular/material"
 import { DataEntryComponent } from "../../../common/DataEntryComponent";
 import { InputLabelComponent } from "../../../common/inputlabel/InputLabelComponent"
@@ -15,12 +16,14 @@ import { ComboBoxComponent } from "../../../common/combobox/ComboBoxComponent";
 import { CheckBoxComboBoxComponent } from "../../../common/combobox/CheckboxComboBoxComponent";
 import { MockMatIconComponent } from "../../../../test/TestHelper"
 import { Store } from '@ngrx/store';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 import { ItemFormItemRowComponent } from './item-form-item-row.component';
 import { TestHelper } from '../../../../test/TestHelper';
 
-import { ItemRow } from "../ItemRowContainer/item-row";
+import { ItemRow,  ItemRowCollections } from "../ItemRowContainer/item-row";
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
+import { WbsTypeVM as WbsType } from "apps/twineui/src/app/viewModel/wbstype";
 import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
 import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
@@ -28,9 +31,11 @@ import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 import { DxAutocompleteComponent } from "devextreme-angular";
 import { DataEntryMode } from "../../../common/DataEntryLogic";
 import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costtype-row/costtype-templates';
+import { MockCostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/mock.costlibrary.service";
+import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
 
 // TODO: Fix it
-xdescribe(ItemFormItemRowComponent.name, () => {
+describe(ItemFormItemRowComponent.name, () => {
   let component: ItemFormItemRowComponent;
   let fixture: ComponentFixture<ItemFormItemRowComponent>;
   const descriptionText = "Concrete Slab";
@@ -41,17 +46,9 @@ xdescribe(ItemFormItemRowComponent.name, () => {
 
     TestBed.configureTestingModule({
       declarations: [ 
-        ItemFormItemRowComponent, 
-        //DataEntryComponent, 
-        //InputLabelComponent, 
-        //TextInputComponent, 
-        //TextInputErrorComponent, 
-        //ErrorMessagesComponent
-        //CustomCheckBoxComponent,
-        //ComboBoxComponent, 
-        //CheckBoxComboBoxComponent
+        ItemFormItemRowComponent
       ],
-      imports: [RouterTestingModule, MatIconModule, TwineCommonModule ],
+      imports: [RouterTestingModule, MatIconModule, FormsModule, TwineCommonModule, HttpClientTestingModule ],
       providers: [{provide: Store},
         {provide: ItemFormItemRowComponent, useFactory: () => createComponentStub},
         { provide: TwinePersistConfigService, useValue: {costLibraryURI:"http://localhost:49792/costlibraries"}}]
@@ -79,7 +76,14 @@ xdescribe(ItemFormItemRowComponent.name, () => {
     const costCenters = [];
     const jcWbsItems = [];
     const formulas = [];
-    const itemRow = new ItemRow(item, undefined, wbsTypes);
+    const collections: {
+        wbsTypes: WbsType[];
+        costCenters: CostCenter[];
+        systemCostTypes: CostType[];
+        formulas: {id: string, name: string}[];
+    } = {wbsTypes: wbsTypes, costCenters: costCenters, systemCostTypes: systemCostTypes, formulas: formulas};
+    
+    const itemRow = new ItemRow(item, collections, wbsTypes);
 
     item.description = descriptionText;
     item.takeoffUnit = "each";
@@ -141,12 +145,89 @@ xdescribe(ItemFormItemRowComponent.name, () => {
     
     component.dataEntryLogics.forEach(logic => {
         if (logic.dataEntryInfo.fieldName ==   nameof<Item>("description")) {
-            const id = ItemFormItemRowComponent.generateElementId(this.itemRow, nameof<Item>("description"));
-            logic.dataChanged(this.id, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, this.textInputLogic.value);
+            const id = ItemFormItemRowComponent.generateElementId(component.itemRow, nameof<Item>("description"));
+            logic.dataChanged(logic.id, logic.dataEntryInfo.fieldName, logic.dataEntryInfo.dataType, logic.textInputLogic.value);
         }
     });
   });
 
+  it("simulate creating data for checked Cost Type checkboxes", () => {
+    const helper = new TestHelper(fixture.debugElement);
+    const nameof = <T>(name: keyof T) => name;
+    const numberOfSelectedCostCenters = 1; // no cost centers
+    
+    fixture.detectChanges();
+
+    // use a mock service that returns it's results immediately
+    component.itemService =  new MockCostLibraryItemService() as unknown as CostLibraryItemService;
+    
+    const mockCostTypes = CostTypeTemplates.getMockCostTypes();
+    
+    // add two costs
+    let selectedIds = [mockCostTypes[0].id, mockCostTypes[1].id ];
+
+    component.addOrRemoveCostTypes(selectedIds);
+   
+    expect(component.itemRow.costItems.length).toBe(2 * numberOfSelectedCostCenters);
+
+    let matches = component.itemRow.costItems.filter(ci => ci.costType.id === mockCostTypes[1].id);
+    expect(matches.length).toBe(1 * numberOfSelectedCostCenters);
+
+    // remove a cost
+    selectedIds = [mockCostTypes[1].id ];
+
+    component.addOrRemoveCostTypes(selectedIds);
+   
+    expect(component.itemRow.costItems.length).toBe(2 * numberOfSelectedCostCenters);
+
+    matches = component.itemRow.costItems.filter(ci => ci.costType.id === mockCostTypes[1].id);
+    expect(matches.length).toBe(1 * numberOfSelectedCostCenters);
+
+    });
+
+
+    it("simulate creating data for selected Cost Centers", () => {
+        const helper = new TestHelper(fixture.debugElement);
+        const nameof = <T>(name: keyof T) => name;
+        let numberOfSelectedCostCenters;
+        
+        fixture.detectChanges();
+        
+        // use a mock service that returns it's results immediately
+        component.itemService = new MockCostLibraryItemService() as unknown as CostLibraryItemService;
+
+        component.addOrRemoveCostTypes([]);
+
+        let costCenter = new CostCenter();
+        costCenter.name = "East";
+        component.itemRow.collections.costCenters.push(costCenter);
+        costCenter = new CostCenter();
+        costCenter.name = "West";
+        component.itemRow.collections.costCenters.push(costCenter);
+        costCenter = new CostCenter();
+        costCenter.name = "Central";
+        component.itemRow.collections.costCenters.push(costCenter);
+
+        const costCenters = component.itemRow.collections.costCenters.slice();
+
+        numberOfSelectedCostCenters = costCenters.length; 
+        component.itemRow.showTheseCostCenters(costCenters);
+
+        const mockCostTypes = CostTypeTemplates.getMockCostTypes();
+        const selectedIds = [mockCostTypes[0].id, mockCostTypes[1].id ];
+
+        component.addOrRemoveCostTypes(selectedIds);
+        
+        expect(component.itemRow.costItems.length).toBe(2 * numberOfSelectedCostCenters);
+
+        const matches = component.itemRow.costItems.filter(ci => ci.costType.id === mockCostTypes[1].id);
+        expect(matches.length).toBe(1 * numberOfSelectedCostCenters);
+        if (matches.length) {
+            expect(matches[0].costCenter.name).toBe(costCenters[0].name);
+        }
+    });
+
+        
     it("should retrieve same value from representative UI element that was loaded earlier", () => {
         const helper = new TestHelper(fixture.debugElement);
 
