@@ -7,7 +7,7 @@
       <dxi-validation-rule type="required" message="Job Item is required"></dxi-validation-rule>
     </dxi-item>
 
-    <dxi-item dataField="itemName" [label]="{text: 'Name'}">
+    <dxi-item dataField="itemName" [label]="{text: 'Item name'}">
         <dxi-validation-rule type="required" message="Item name is required"></dxi-validation-rule>
       </dxi-item>
       <dxi-item dataField="size" [label]="{text: 'Size'}">
@@ -19,10 +19,8 @@
       <dxi-item dataField="itemType" editorType="dxCheckBox" [label]="{text: 'Item is length based'}"></dxi-item>
   </dx-form>
 
-  <div style="text-align: center; padding: 8px">
-      <span style="padding-right: 10px">
-        <dx-button text="Cancel" (onClick)="onCancel()" id="buttonCancelJobItemSave"></dx-button>
-      </span>
-      <dx-button [useSubmitBehavior]="true" text="Save new item" type="default" id="buttonJobItemSave" validationGroup="jobItemData"></dx-button>
+  <div class="create-item-buttons">
+      <dx-button class="primary-font" text="Cancel" (onClick)="onCancel()" id="buttonCancelJobItemSave"></dx-button>
+      <dx-button class="primary-font" [useSubmitBehavior]="true" text="Save new item" type="default" id="buttonJobItemSave" validationGroup="jobItemData"></dx-button>
     </div>  
 </form>

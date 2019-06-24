@@ -7,6 +7,8 @@ import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { formatNumber } from "@angular/common";
 import { calculateProjectTotal } from "../../utils/calculations-helper.util";
+import { browser } from "protractor";
+import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
 
 describe('Ungrouped Priced Items - Apply discount multiplier calculation Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
@@ -109,9 +111,9 @@ describe('Ungrouped Priced Items - Apply discount multiplier calculation Tests',
             unitLabor: 0.333,
         }]
 
-    beforeAll(async () => {
-        await seeder.login(process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
-        await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
+    beforeAll(async (done) => {
+        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
+        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
         await seeder.seedData(
             estimateName,
             '0000001',
@@ -119,10 +121,12 @@ describe('Ungrouped Priced Items - Apply discount multiplier calculation Tests',
             dataArray);
 
         await loginIfUserIsNotAlreadyLoggedIn();
+        await browser.refresh();
+        await browser.executeScript(deleteLocalStorageGridUserStateKey);
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
-        await pricedItemsPage.sortByColumn(PricedItemsGridColumns.ItemDescription);
+        done();
     })
 
     afterAll(() => {
@@ -143,8 +147,8 @@ describe('Ungrouped Priced Items - Apply discount multiplier calculation Tests',
         const cellValues = await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.NetPrice, 0, 1, 2);
 
         netPriceForRow0 = formatNumber(dataArray[0].unitPrice * 9.000, '' + localisation, '1.2-2');
-        netPriceForRow1 = formatNumber(dataArray[2].unitPrice * 9.000, '' + localisation, '1.2-2');
-        netPriceForRow2 = formatNumber(dataArray[3].unitPrice * 9.000, '' + localisation, '1.2-2');
+        netPriceForRow1 = formatNumber(dataArray[3].unitPrice * 9.000, '' + localisation, '1.2-2');
+        netPriceForRow2 = formatNumber(dataArray[2].unitPrice * 9.000, '' + localisation, '1.2-2');
 
         expect(cellValues).toEqual([netPriceForRow0, netPriceForRow1, netPriceForRow2]);
     })
@@ -155,9 +159,9 @@ describe('Ungrouped Priced Items - Apply discount multiplier calculation Tests',
         const rolledUpQuantityForRow0 = dataArray[0].quantity + dataArray[1].quantity;
         totalPriceForRow0 = formatNumber(rolledUpQuantityForRow0 * parseFloat(netPriceForRow0.replace(/,/g, '')), '' + localisation, '1.2-2');
 
-        totalPriceForRow1 = formatNumber(dataArray[2].quantity * parseFloat(netPriceForRow1.replace(/,/g, '')), '' + localisation, '1.2-2');
+        totalPriceForRow1 = formatNumber(dataArray[3].quantity * parseFloat(netPriceForRow1.replace(/,/g, '')), '' + localisation, '1.2-2');
 
-        totalPriceForRow2 = formatNumber(dataArray[3].quantity * parseFloat(netPriceForRow2.replace(/,/g, '')), '' + localisation, '1.2-2');
+        totalPriceForRow2 = formatNumber(dataArray[2].quantity * parseFloat(netPriceForRow2.replace(/,/g, '')), '' + localisation, '1.2-2');
 
         expect(diaplyedTotalPriceForRows).toEqual([totalPriceForRow0, totalPriceForRow1, totalPriceForRow2]);
     })

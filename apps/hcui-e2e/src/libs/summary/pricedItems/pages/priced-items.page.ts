@@ -110,11 +110,6 @@ export class PricedItemsPage {
         }).first();
     }
 
-    private rightClickOnColumnInGroupPanel(column: PricedItemsGridColumns): void {
-        browser.actions().mouseMove(this.getColumnInGroupPanel(column)).perform();
-        browser.actions().click(protractor.Button.RIGHT).perform();
-    }
-
     async sortByColumn(column: PricedItemsGridColumns) {
         const numberOfColumns = await this.getNumberOfColumnsInGrid();
         for (let i = 0; i <= numberOfColumns - 1; i++) {
@@ -261,6 +256,18 @@ export class PricedItemsPage {
             for (let groupRowIndex = 0; groupRowIndex < allGroupHeaders.length; groupRowIndex++) {
                 await this.getGroupToggleArrow(allGroupHeaders[groupRowIndex]).click();
             }
+        }
+    }
+
+    async expandGroups(...requiredHeaderRowText) {
+        for (let headerRowTextIndex = 0; headerRowTextIndex <= requiredHeaderRowText.length - 1; headerRowTextIndex++) {
+                await this.getGroupToggleArrow(requiredHeaderRowText[headerRowTextIndex]).click();
+        }
+    }
+
+    async collapseGroups(...requiredHeaderRowText) {
+        for (let headerRowTextIndex = 0; headerRowTextIndex <= requiredHeaderRowText.length - 1; headerRowTextIndex++) {
+                await this.getGroupToggleArrow(requiredHeaderRowText[headerRowTextIndex]).click();
         }
     }
 

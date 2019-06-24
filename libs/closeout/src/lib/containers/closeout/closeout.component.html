@@ -28,13 +28,9 @@
         </div>
       </div>
 
-      <div *ngIf="showLabor" class="row">
-        <div class="col py-2"></div>
-        <div class="col-6 py-2">
-          <mep-labor [currencyCode]="currencyCode" (updateFooterNav)="onUpdateFooterNav($event)"
-            (saveLabor)="onSaveLabor($event)"></mep-labor>
-        </div>
-        <div class="col py-2"></div>
+      <div *ngIf="showLabor" style="height: calc(100% - 59px);">
+        <mep-labor [currencyCode]="currencyCode" (updateFooterNav)="onUpdateFooterNav($event)"
+          (saveLabor)="onSaveLabor($event)"></mep-labor>
       </div>
 
       <div *ngIf="showEquipment" class="row" class="text-center">
@@ -64,111 +60,55 @@
 
     </div>
   </div>
-
-
-
-
-
-
-
-
-
-
-
-
-  <!-- <div class="row" id="closeoutSummaryPanel">
-    <div class="col-sm-3"></div>
-    <div class="col-sm-2">
-      <button (click)="showPreviousPanel()" class="btn midwidth" id="btnPrevious">
-        <h4>
-          < Back </h4> </button>
-    </div>
-    <div class="col-md-1 text-right">
-      <div *ngIf="selectedPanel==='final'">
-            <h5> Total Markup</h5>
-            <h4>$ pending</h4>
-
-          </div>
-    </div>
-    <div class="col-sm-1 text-right">
-        <div *ngIf="selectedPanel==='final'">
-      <h5> Total Labor Hours</h5>
-      <h4>$ pending</h4>
-    </div></div>
-    <div class="col-sm-1 text-right">
-        <div *ngIf="selectedPanel==='final'">
-      <h5> Project Total</h5>
-      <h4>$ pending</h4>
-    </div>
-    </div>
-
-    <div class="col-sm-1 text-right">
-      <button (click)="showNextPanel()" class="btn midwidth btn-primary" id="btnNext">
-        {{nextButtonText}}
-      </button>
-    </div>
-    <div class="col-sm-4"></div>
-  </div> -->
-
 </div>
 
 
 <div class="footer">
 
+  <div class="footer-markups" *ngIf="showFinal">
+    <div class="footer-title"> Final Total Markups and Taxes</div>
+    <div class="total-holder">
+      <div class="total-title">
+        Tax
+      </div>
+      <div>
+        <dx-number-box id="footerTax" [(value)]="finalPricingPayloadModel.footerTax" format="#0.##%" (change)="onDataChange($event)"
+        [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
+      </dx-number-box>
+      </div>
+    </div>
+
+    <div class="total-holder">
+      <div class="total-title">
+        Overhead
+      </div>
+      <div>
+        <dx-number-box id="footerOverhead" [(value)]="finalPricingPayloadModel.footerOverhead" format="#0.##%" (change)="onDataChange($event)"
+        [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
+      </dx-number-box>
+      </div>
+    </div>
+
+    <div class="total-holder">
+      <div class="total-title">
+        Markup
+      </div>
+      <div>
+        <dx-number-box id="footerMarkup" [(value)]="finalPricingPayloadModel.footerMarkup" format="#0.##%" (change)="onDataChange($event)"
+        [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
+      </dx-number-box>
+      </div>
+    </div>
+  </div>
+
   <div class="pricing-button">
     <div class="footer-totals">
-<div class="footer-title"> Final Total Markups and Taxes</div>
-        <div class="total-holder">
-            <div class="total-title">
-             Tax
-            </div>
-            <div>
-                <dx-number-box id="burden"  format="#0.##%" [value]="0"
-                  type="fixedPoint" [step]="0"  
-                  dataType="number" precision="0">
-                </dx-number-box>
-            </div>
-          </div>
-
-          <div class="total-holder">
-              <div class="total-title">
-              Overhead
-              </div>
-              <div>
-                  <dx-number-box id="burden"  format="#0.##%" [value]="0"
-                  type="fixedPoint" [step]="0"  
-                  dataType="number" precision="0">
-                </dx-number-box>
-              </div>
-            </div>
-
-        <div class="total-holder">
-            <div class="total-title">
-             Markup
-            </div>
-            <div>
-                <dx-number-box id="burden" format="#0.##%" [value]="0"
-                type="fixedPoint" [step]="0"  
-                dataType="number" precision="0">
-              </dx-number-box>
-            </div>
-          </div>
-      <div class="total-holder">
-        <div class="total-title">
-          Total Markup
-        </div>
-        <div class="total-value">
-          $ pending
-        </div>
-      </div>
-
-
       <div class="total-holder">
         <div class="total-title">
           Total Labor Hours
         </div>
         <div class="total-value">
-          12 <span class="value-units">hrs</span>
+          <p> {{(laborAsync | async)?.directLaborTotalHours |  number:'1.3-3'}}</p>
         </div>
       </div>
 
@@ -177,20 +117,20 @@
           Project Total
         </div>
         <div class="total-value">
-          $ pending
+          <p> {{ finalPricingPayloadModel?.footerProjectTotal | currency }} </p>
         </div>
       </div>
 
     </div>
 
     <div *ngIf="nextButtonVisible">
-        <button (click)="showNextPanel()" class="btn btn-primary btn-lg btn-block" id="btnNext">
-          {{nextButtonText}}
-        </button>
-      </div>
-      <div *ngIf="!nextButtonVisible">
-        <a class="btn btn-primary btn-lg btn-block" id="closeoutNavEstimates" data-test="button-next" [routerLink]="['../estimates']"> {{nextButtonText}}</a>
-      </div>
+      <button (click)="showNextPanel()" class="btn btn-primary btn-lg btn-block" id="btnNext">
+        {{nextButtonText}}
+      </button>
+    </div>
+    <div *ngIf="!nextButtonVisible">
+      <a class="btn btn-primary btn-lg btn-block" id="closeoutNavEstimates" data-test="button-next"
+        [routerLink]="['../estimates']"> {{nextButtonText}}</a>
+    </div>
   </div>
 </div>
- 

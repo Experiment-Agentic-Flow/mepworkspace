@@ -43,10 +43,11 @@ a {
 .system-select-create{
     color: #363545;
     font-size: 12px;
-    padding: 16px;
+    padding: 12px;
 }
 
 .system-select-create a {
+    color: #363545;
     display: flex;
     align-items: center;
 }
@@ -57,6 +58,10 @@ a {
 
 .system-select-create a:hover {
     text-decoration: none;
+}
+
+.system-select-create a i {
+    font-size: 24px;
 }
 
 .system-select-create a:hover i{

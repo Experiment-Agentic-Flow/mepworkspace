@@ -7,8 +7,7 @@ import { By } from '@angular/platform-browser';
 import { DrawingListModel } from './drawing-list.model';
 import * as dialog from 'devextreme/ui/dialog';
 import { DrawingsFacade } from '../../+state/drawings.facade';
-import DataSource from 'devextreme/data/data_source';
-import { DevextremeTestDoublesModule, DxListTestDoubleComponent, DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule, DxListTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 
 describe('DrawingListComponent', () => {
 
@@ -100,6 +99,12 @@ describe('DrawingListComponent', () => {
     // Assert
     expect(fixture.debugElement.query(By.css("#preview-popup")).nativeElement).toBeTruthy();
     expect(subject.currentlyPreviewingDrawing.imagePath).toEqual('drawing-img-path');
+
+    // Act again
+    subject.onModalClick(new Event("click"));
+
+    // Assert
+    expect(subject.currentlyPreviewingDrawing).toBeNull();
   });
 
   it('should display a busy indicator while drawing image is loading', () => {
@@ -126,38 +131,44 @@ describe('DrawingListComponent', () => {
     expect(subject.hasImageLoaded).toBeTruthy();
   });
 
-  xdescribe('drawings input property', () => {
+  describe('drawings input property', () => {
     it('should setup the drawings data source that is sorted to display converting drawings first', () => {
+
       // Arrange
+      subject.drawings = <any>[{ id: 'drawing-id', uploadedDate: '2018-01-01' }, { id: 'converting-drawing-id', uploadedDate: '' }]
+      fixture.detectChanges();
+
       const dxListStub = fixture.debugElement
         .queryAll(By.directive(DxListTestDoubleComponent))
         .map(e => e.injector.get(DxListTestDoubleComponent))[0];
 
       // Act
-      subject.drawings = <any>[{ id: 'drawing-id', uploadedDate: '2018-01-01' }, { id: 'converting-drawing-id', uploadedDate: '' }]
       fixture.detectChanges();
 
-      // Assert
+      //Assert
       expect(dxListStub.dataSource).toBeDefined();
       expect(dxListStub.dataSource.loadOptions().sort[0]).toEqual({ getter: "isConverting", desc: false });
     });
 
     it('should not replace the currently editing drawing when the drawing input receives new drawings', ()=> {
-      const dxListStub = fixture.debugElement
-        .queryAll(By.directive(DxListTestDoubleComponent))
-        .map(e => e.injector.get(DxListTestDoubleComponent))[0];
-
+    
+      //Arrange
       subject.drawings = <any>[
         { id: 'drawing-id-a', name: 'drawing-a' },
         { id: 'drawing-id-b', name: 'drawing-b' }
       ]
-      fixture.detectChanges();
 
-      subject.beginEdit(new DrawingListModel(<any>{ id: 'drawing-id-a', name: 'drawing-a-edited' }));
       fixture.detectChanges();
+      
+      const dxListStub = fixture.debugElement
+        .queryAll(By.directive(DxListTestDoubleComponent))
+        .map(e => e.injector.get(DxListTestDoubleComponent))[0];
 
       // Act
+      subject.beginEdit(new DrawingListModel(<any>{ id: 'drawing-id-a', name: 'drawing-a-edited' }));
+
       subject.drawings = <any>[{ id: 'drawing-id-a', name: 'drawing-a' }, { id: 'drawing-id-b', name: 'drawing-b' }]
+
       fixture.detectChanges();
 
       // Assert
@@ -165,16 +176,18 @@ describe('DrawingListComponent', () => {
     });
 
     it('should replace the currently editing drawing when the drawing input receives new drawings and the edit is invalid', ()=> {
-      const dxListStub = fixture.debugElement
-        .queryAll(By.directive(DxListTestDoubleComponent))
-        .map(e => e.injector.get(DxListTestDoubleComponent))[0];
 
+      //Arrange
       subject.drawings = <any>[
         { id: 'drawing-id-a', name: 'drawing-a' },
         { id: 'drawing-id-b', name: 'drawing-b' }
       ]
       fixture.detectChanges();
 
+      const dxListStub = fixture.debugElement
+        .queryAll(By.directive(DxListTestDoubleComponent))
+        .map(e => e.injector.get(DxListTestDoubleComponent))[0];
+      
       subject.beginEdit(new DrawingListModel(<any>{ id: 'drawing-id-a', name: '' }));
       fixture.detectChanges();
 
@@ -461,31 +474,31 @@ describe('DrawingListComponent', () => {
     });
   });
 
-  xdescribe('re-ordering', () => {
+  describe('re-ordering', () => {
 
     it('should be disabled when editing a drawing', ()=>{
 
-      // Arrange
-      const dxListStub = fixture.debugElement
-      .queryAll(By.directive(DxListTestDoubleComponent))
-      .map(e => e.injector.get(DxListTestDoubleComponent))[0];
-      subject.drawings = <any>[];
+      subject.drawings = <any>[{ name: 'editing' }];
 
-      // Act
       subject.beginEdit(<any>{name: 'editing'})
       fixture.detectChanges();
 
-      // Assert
+      const dxListStub = fixture.debugElement
+      .queryAll(By.directive(DxListTestDoubleComponent))
+        .map(e => e.injector.get(DxListTestDoubleComponent))[0];
+      
       expect(dxListStub.allowItemReordering).toBeFalsy();
     });
 
     it('should remain disabled when editing a drawing and the list is refreshed', ()=>{
 
       // Arrange
+      subject.drawings = <any>[{ name: 'drawing-a' }]
+      fixture.detectChanges();
+
       const dxListStub = fixture.debugElement
       .queryAll(By.directive(DxListTestDoubleComponent))
       .map(e => e.injector.get(DxListTestDoubleComponent))[0];
-      subject.drawings = <any>[{ name: 'drawing-a'}]
 
       // Act
       subject.beginEdit(<any>{name: 'drawing-a-editing'})
@@ -498,12 +511,15 @@ describe('DrawingListComponent', () => {
 
     it('should be enabled when editing a drawing is cancelled', fakeAsync(()=>{
       //Arrange
+      const drawing = <any>{name: 'editing'};
+      subject.drawings = [drawing];
+
+      fixture.detectChanges();
+
       const dxListStub = fixture.debugElement
       .queryAll(By.directive(DxListTestDoubleComponent))
       .map(e => e.injector.get(DxListTestDoubleComponent))[0];
 
-      const drawing = <any>{name: 'editing'};
-      subject.drawings = [drawing];
       subject.beginEdit(drawing)
 
       // Act
@@ -517,12 +533,14 @@ describe('DrawingListComponent', () => {
 
     it('should be enabled when editing a drawing is accepted', fakeAsync(()=>{
       // Arrange
+      const drawing = <any>{name: 'editing'};
+      subject.drawings = [drawing];
+
+      fixture.detectChanges();
       const dxListStub = fixture.debugElement
       .queryAll(By.directive(DxListTestDoubleComponent))
       .map(e => e.injector.get(DxListTestDoubleComponent))[0];
 
-      const drawing = <any>{name: 'editing'};
-      subject.drawings = [drawing];
       subject.beginEdit(drawing)
 
       // Act
@@ -537,12 +555,15 @@ describe('DrawingListComponent', () => {
     it('should remain disabled while there are drawings currently being converted', fakeAsync(()=>{
 
       // Arrange
+
+      subject.drawings = <any>[{ isConverting: true}];
+      fixture.detectChanges();
+
       const dxListStub = fixture.debugElement
       .queryAll(By.directive(DxListTestDoubleComponent))
       .map(e => e.injector.get(DxListTestDoubleComponent))[0];
 
       // Act  (Conversion Started)
-      subject.drawings = <any>[{ isConverting: true}];
       tick(15);
       fixture.detectChanges();
 

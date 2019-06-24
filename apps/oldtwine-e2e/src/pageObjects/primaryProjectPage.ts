@@ -52,7 +52,7 @@ export class PrimaryProjectPage {
 
     //Method to navigate to projects page after creating a project
     ensureNewlyCreatedProjectIsDisplayedInProjectsPage(): void {
-        dashboardPage.projectsLink.click();
+        // dashboardPage.projectsLink.click();
         browser.driver.navigate().refresh();
         browserWaitHelper.waitForTextToBePresentInElement(this.allProjectsHeader, "ALL PROJECTS");
         browser.sleep(6000);

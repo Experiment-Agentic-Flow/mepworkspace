@@ -52,7 +52,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     public dataEntryLogics: DataEntryLogic[] = [];
     public label: string;
     public iconName: string;
-    public textInputLogicItemCode: TextInputLogic;
+    public logicItemCode: DataEntryLogic;
     private itemKeyFieldName: string;
     private _itemRow: ItemRow;
     private nameof = <T>(name: keyof T) => name;
@@ -131,15 +131,19 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
                     }
 
                     logic = new DataEntryLogic(elementId, value, entry, this.valueChanged);
+                    logic.errorStateChanged = this.errorStateChanged;
 
                     if (entry.fieldName === this.itemKeyFieldName) {
-                        this.textInputLogicItemCode = logic.textInputLogic;
-                        this.textInputLogicItemCode.validatorKey = () => this.validateItemCodeOnKey();
-                        this.textInputLogicItemCode.validatorBlur = () => this.validateItemCodeOnBlur();
+                        this.logicItemCode = logic;
+                        this.logicItemCode.textInputLogic.validatorKey = () => this.validateItemCodeOnKey();
+                        this.logicItemCode.textInputLogic.validatorBlur = () => this.validateItemCodeOnBlur();
                         
                         logic.textInputRestoreFocusOnError = true;
-                    } else if (entry.fieldName === this.nameof<Item>("formulaId"))
+                    } else if (entry.fieldName === this.nameof<Item>("formulaId")) {
                         this.setupFormulaLogic(logic);
+                    } else {
+
+                    }
                 }
 
                 if (logic) {
@@ -151,6 +155,20 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
                 }
             });
         }
+    }
+
+    private errorStateChanged = (elementId: string, inErrorState: boolean) => {
+        const alreadyThere = this.itemRow.errorIds.any(id => id === elementId);
+        if (alreadyThere && inErrorState)
+            return;
+        
+        if ( ! alreadyThere && ! inErrorState)
+            return;
+
+        if (inErrorState)
+            this.itemRow.errorIds.push(elementId);
+        else 
+            this.itemRow.errorIds.remove(elementId);
     }
 
     // the callback function for handling changes
@@ -172,8 +190,8 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
             }
 
             if (oldValue != newValue) {
-                // if we have no id for the item and we enter the key field, we create the record
-                if (fieldName === this.itemKeyFieldName && ! this.item.id) {
+                // if we have an undefined key for the item and we enter the key field, we create the record
+                if (fieldName === this.itemKeyFieldName && this.item[this.itemKeyFieldName] === undefined) {
                     this.addItem(newValue, this.itemKeyFieldName);
                 } else {
                     this.updateItem(newValue, fieldName);
@@ -186,22 +204,44 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     private addItem(itemKey: string, fieldName: string) {
         let values = {};
         values[fieldName] = itemKey;
-        
-        // things work much better if we populate the dictionary with cost type codes 
-        // and an empty record (actually, null is what we need) so that the C# costLibrary service has 
-        // something to work with on Patch.  Unfortutaly our JSON data does not go through to mongodb as easily as we 
-        // would like it to because of C# layer 
+
+        // we need to consider that the user might have done a "duplicate" on an existing item, in which case
+        // the item might be completely populated and it is just waiting for the user to enter the key field to
+        // trigger adding to th edb
+
+        // gather up any assigned costs
         const costs = {};
         const costCenters = this.costCentersOrNotArray();
         this.itemRow.collections.systemCostTypes.forEach(costType => {
             costCenters.forEach(costCenter => {
                 const key = FieldUtils.composeCostKey(costType, costCenter);
-                costs[key] = null; // yes, null.  To make C# happy
+                const existing = this.item.costs[key];
+                if (existing)
+                    costs[key] = existing.toDto();
+                else {
+                    // things work much better if we populate the dictionary with cost type codes 
+                    // and an empty record (actually, null is what we need) so that the C# costLibrary service has 
+                    // something to work with on Patch.  Unfortutaly our JSON data does not go through to mongodb as easily as we 
+                    // would like it to because of C# layer 
+                    costs[key] = null; // yes, null.
+                }
             });                        
         });
 
-        values[this.nameof<Item>("costs")] = costs;
-    
+        values[this.nameof<ItemDto>("costs")] = costs;
+
+        
+        /* TODO
+        // gather up any assigned wbs ids
+        const wbsItemIds = [];
+        Object.keys(this.itemRow.item.wbses).forEach(wbsTypeCode => {
+            const wbsItem = this.itemRow.item.wbses[wbsTypeCode];
+            wbsItemIds.push(wbsItem.id);
+        });
+
+        values[this.nameof<ItemDto>("workBreakdownIds")] = wbsItemIds;
+        */
+
         // copy over any non-default basic types (we include Date here, default or not)
         Object.keys(this.item).forEach(key => {
             const value = this.item[key];
@@ -229,9 +269,11 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         this.fieldChanged.emit({itemRow: this.itemRow, item: this.item, values: values});
     }
 
-    private updateItem(newValue: any, fieldName: string) {
+    private updateItem(fieldName: string, newValue: any) {
+        const oldValue = this.item[fieldName];
         const patch = new JsonPatch();
         // TODO: Double check any missing props
+        // replace works for existing ones, use add for new ones
         patch.replace(fieldName, newValue);
         if (this.itemService) {
             this.itemService.update(this.item.id, patch).subscribe(nullReturned => {
@@ -299,49 +341,80 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
 
     
     validateItemCodeOnKey(): boolean {
-        const itemKey = this.textInputLogicItemCode.value;
+        const textInputLogicItemCode = this.logicItemCode.textInputLogic;
+        const itemKey = textInputLogicItemCode.value;
         let errorCode = "";
+        let errorArgs = {};
 
-        if (itemKey && !itemKey.isAlphaNumericSpecials()) {
-            errorCode = "FieldDataError_FieldMustBeSpecial";
+        if (itemKey && !itemKey.isControlCharacterFree()) {
+            errorCode = "FieldDataError_FieldMustBeControlCharacterFree";
         }
 
-        this.textInputLogicItemCode.errorCode = errorCode;
+        if  ( ! errorCode) {
+            const maxLength = ItemDto.constraints.code.maxLength;
+            
+            if (maxLength != undefined && itemKey.length > maxLength) {
+                errorCode = "FieldDataError_FieldMustBeFewerChars"; 
+                errorArgs = { maxLength: maxLength }; 
+            }
+        }
+
+        if (this.errorStateChanged) {
+            if ((textInputLogicItemCode.errorCode === "") !== (errorCode === ""))
+                this.errorStateChanged(this.logicItemCode.id, errorCode !== "");
+        }
+
+        textInputLogicItemCode.errorCode = errorCode;
+        textInputLogicItemCode.errorArgs = errorArgs;
         return errorCode == "";
     }
 
     validateItemCodeOnBlur(): boolean {
         let errorCode = "";
         let errorArgs = {};
-        const itemKey = this.textInputLogicItemCode.value;
+        const textInputLogicItemCode = this.logicItemCode.textInputLogic;
+        const itemKey = textInputLogicItemCode.value;
 
         if ( ! itemKey) {
             errorCode = "FieldDataError_FieldIsRequired"; 
         } else {
 
-            if ( ! this.textInputLogicItemCode.hasChanges)
+            if ( ! this.logicItemCode.textInputLogic.hasChanges)
                 return;
             
-            const maxLength = 30; // TODO: get this elsewhere
-            
-            if (itemKey.length  > maxLength) {
-                errorCode = "FieldDataError_FieldMustBeFewerChars"; 
-                errorArgs = { maxLength: maxLength }; 
-            } else  if (this.testItemUniqueItemCode != undefined) {
-                // check if key field is in use by another
-                const isUnique = this.testItemUniqueItemCode.isUnique(this.itemRow, itemKey);
-                if (! isUnique) {
-                    const fieldInfo = this.columnInfos.firstOrDefault(ci => ci.fieldName == this.itemKeyFieldName);
-                    const fieldDisplayName = fieldInfo ? fieldInfo.fieldDisplayName : this.itemKeyFieldName;
+            if (itemKey && !itemKey.isControlCharacterFree()) {
+                errorCode = "FieldDataError_FieldMustBeControlCharacterFree";
+            } else {
+                const maxLength = ItemDto.constraints.code.maxLength
+                const minLength = ItemDto.constraints.code.minLength
+                
+                if (itemKey.length > maxLength) {
+                    errorCode = "FieldDataError_FieldMustBeFewerChars"; 
+                    errorArgs = { maxLength: maxLength }; 
+                } else if (minLength != undefined && itemKey.length  < minLength) {
+                    errorCode = "FieldDataError_FieldMustBeMoreChars"; 
+                    errorArgs = { minLength: minLength };             
+                } else  if (this.testItemUniqueItemCode != undefined) {
+                    // check if key field is in use by another
+                    const isUnique = this.testItemUniqueItemCode.isUnique(this.itemRow, itemKey);
+                    if (! isUnique) {
+                        const fieldInfo = this.columnInfos.firstOrDefault(ci => ci.fieldName == this.itemKeyFieldName);
+                        const fieldDisplayName = fieldInfo ? fieldInfo.fieldDisplayName : this.itemKeyFieldName;
 
-                    errorCode = "FieldDataError_FieldValueAlreadyExists"; 
-                    errorArgs = { fieldDisplayName: fieldDisplayName, assetType: "Cost Library Item" }; // TODO: i18n
+                        errorCode = "FieldDataError_FieldValueAlreadyExists"; 
+                        errorArgs = { fieldDisplayName: fieldDisplayName, assetType: "Cost Library Item" }; // TODO: i18n
+                    }
                 }
             }
         }
 
-        this.textInputLogicItemCode.errorCode = errorCode;
-        this.textInputLogicItemCode.errorArgs = errorArgs;
+        if (this.errorStateChanged) {
+            if ((textInputLogicItemCode.errorCode === "") !== (errorCode === ""))
+                this.errorStateChanged(this.logicItemCode.id, errorCode !== "");
+        }
+
+        textInputLogicItemCode.errorCode = errorCode;
+        textInputLogicItemCode.errorArgs = errorArgs;
         return errorCode == "";
     }
 

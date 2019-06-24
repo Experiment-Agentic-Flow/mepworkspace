@@ -7,7 +7,7 @@
 $table-border-style: 1px solid $col_gray_1;
 
 .nav.row.fixed-top{
-  z-index:  300012;
+  z-index: 1500;
  //z-index: 1060;
 }
 
@@ -28,25 +28,37 @@ input{
   color: $trimble_gray;
 }
 
+.primary-font {
+  font-family: $primary-font;
+}
+
 
 /* CUSTOM */
 
 // Footer styles
 
+.content-container {
+  background-color: white;
+  margin-top: 72px;
+  padding: 24px;
+  height: 100%;
+  box-shadow: 0 1px 1px 0 rgba(54,53,69,0.26), 0 1px 1px 0 rgba(54,53,69,0.16);
+}
+
 .footer {
   position: fixed;
   bottom: 0;
   left: 0;
-  z-index: 100010;
+  z-index: 1500;
   width: 100%;
   height: 72px;
-  background-color: white; 
+  background-color: white;
   box-shadow: 1px -1px 2px 0 rgba(174,174,182,0.5);
   display: flex;
 }
 
 .footer .next-button{
-  padding: 16px 24px; 
+  padding: 16px 24px;
   margin-left: auto;
   &:focus{
     box-shadow: none;
@@ -54,9 +66,9 @@ input{
 }
 
 .footer .pricing-button{
-  background-color: $col_gray_half; 
-  border: 1px solid $col_gray_0; 
-  padding: 16px 24px; 
+  background-color: $col_gray_half;
+  border: 1px solid $col_gray_0;
+  padding: 16px 24px;
   margin-left: auto;
   display: flex;
 }
@@ -123,7 +135,8 @@ input{
 
 
 .header-logo{
-  height:35px;
+  height:30px;
+  padding: 1px 0 0 1px;
 }
 
 // Reusable button styles
@@ -134,7 +147,7 @@ input{
   padding: 0 16px;
   border: none;
   border-radius: 2px;
-  
+
   background-color: $col_blue;
   color: $col_white;
 
@@ -168,6 +181,49 @@ input{
     background-color: $col_blue_dark;
   }
 }
+
+dx-button.dx-button-default.t-button {
+  font-size: 14px;
+  font-weight: 600;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 2px;
+
+  background-color: $col_blue;
+  color: $col_white;
+
+  &.secondary-color {
+    background-color: $col_gray_1;
+    color: $col_trimble_gray;
+    &:hover {
+      background-color: $col_gray_2;
+    }
+
+    &:focus {
+      background-color: $col_gray_2;
+    }
+
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+
+  &.--small {
+    font-size: 12px;
+    height: 32px;
+  }
+
+  &:hover {
+    background-color: $col_blue_dark;
+  }
+
+  &:focus {
+    background-color: $col_blue_dark;
+  }
+}
+
 
 
 .btn-circle.btn-xl {
@@ -282,10 +338,10 @@ input{
 
 /* Drawing Select and scale change inside app header */
 .fixed-top-left-header {
-  position: fixed; 
-  top: 2px; 
-  left: 210px; 
-  z-index: 10010; 
+  position: fixed;
+  top: 2px;
+  left: 210px;
+  z-index: 10010;
   width:600px;
 }
 
@@ -304,10 +360,10 @@ input{
 
 /* Ticksheet and initial drawing scale */
 .fixed-left-panel {
-  position: fixed; 
-  width:450px; 
-  top: 50px; 
-  left: 0; 
+  position: fixed;
+  width:450px;
+  top: 50px;
+  left: 0;
   z-index: 1050;
 }
 
@@ -326,8 +382,8 @@ input{
   position: fixed;
   bottom: 0;
   left: 0;
-  z-index: 10005; 
-  width:100%; 
+  z-index: 10005;
+  width:100%;
   max-width: 100%;
 }
 
@@ -378,7 +434,7 @@ $warning-border-color: #F3A56F;
   border-left: 2px solid $warning-border-color;
   text-align: left;
   padding: 0 10px 0 10px;
-  margin-bottom: 10px; 
+  margin-bottom: 10px;
 }
 
 .clickable-text{
@@ -416,6 +472,10 @@ input.devex-style{
   border: 1px solid #ddd;
   border-radius: 4px;
   width: 90px;
+}
+
+.dx-button {
+  font-weight: 600;
 }
 
 
@@ -459,7 +519,7 @@ tr.dx-header-row td {
     text-align:left;
     background-color: $col_gray_half;
     border: 1px $col_gray_1;
-    
+
     // Should be supported by all browsers unless we need OLD IE (like 6ish)
     display: flex;
     align-items: center;
@@ -504,6 +564,13 @@ tr.dx-header-row td {
   }
 }
 
+.dx-datagrid .dx-datagrid-content .dx-data-row.dx-state-hover:not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(.dx-row-focused) > td.editable-cell:not(.dx-focused) {
+  background-color: $col_yellow_pale_2;
+}
+
+.dx-datagrid .dx-datagrid-content .dx-data-row.dx-state-hover:not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(.dx-row-focused) > td:not(.dx-focused) {
+  background-color: $col_yellow_pale_darkened;
+}
 
 
 
@@ -511,7 +578,7 @@ tr.dx-header-row td {
 tr.dx-row.dx-group-row {
   height: 40px;
   color: $col_trimble_gray;
-  
+
   & > td{
     background-color: $white;
     padding: 0;
@@ -539,7 +606,7 @@ tr.dx-row.dx-group-row {
 
 // Change color/pointer of editable cells
 .dx-datagrid .dx-datagrid-content tr.dx-data-row td.editable-cell{
-  background-color: $white; 
+  background-color: $white;
   cursor: pointer;
   &  > div{
     background-color: $white;
@@ -548,7 +615,7 @@ tr.dx-row.dx-group-row {
 }
 
 .dx-datagrid .dx-datagrid-content tr.dx-data-row:hover td.editable-cell{
-  background-color: $col_yellow_pale_2; 
+  background-color: $col_yellow_pale_2;
   cursor: pointer;
   &  > div{
     background-color: $col_yellow_pale_2;
@@ -618,7 +685,7 @@ div.dx-template-wrapper[data-test-field="adjustedTotal"],
   color: black;
 }
 
-.dx-searchbox.drawings-search .dx-texteditor-input, 
+.dx-searchbox.drawings-search .dx-texteditor-input,
 .dx-searchbox.drawings-search .dx-placeholder:before {
   padding-left: 8px;
 }
@@ -628,7 +695,7 @@ div.dx-template-wrapper[data-test-field="adjustedTotal"],
   border-radius: 0px;
 }
 
-.dx-searchbox.drawings-search .dx-texteditor-buttons-container{
+.dx-searchbox.drawings-search:not(.dx-texteditor-empty) div.dx-icon-search {
   display: none;
 }
 
@@ -658,11 +725,15 @@ div.dx-template-wrapper[data-test-field="adjustedTotal"],
   height: 0px;
   border: none;
   overflow: visible;
+  padding: 0;
 
   & .row-holder{
-    margin-top: 100px;
+    padding: 10px 0;
+    margin-top: 104px;
     border-top: 1px solid $col_gray_1;
     border-bottom: 1px solid $col_gray_1;
+    background-color: #FFFAE3;
+    height: 124px;
   }
 }
 
@@ -703,8 +774,15 @@ dx-list.full-row-reorder .dx-list-item.dx-item .dx-template-wrapper.dx-list-item
 
 
 // Application wide styles for overlays
-.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper{
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper,
+.dx-overlay-wrapper.dx-popup-wrapper.dx-overlay-modal.dx-overlay-shader{
   background-color: rgba(0,0,0, .33);
+
+  & .dx-overlay-content {
+    border-radius: 0px;
+    border: none;
+    box-shadow: 0 0 4px 0 rgba(0,0,0,0.2);
+  }
 }
 
 .dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-overlay-content{
@@ -761,4 +839,27 @@ dx-list.full-row-reorder .dx-list-item.dx-item .dx-template-wrapper.dx-list-item
 .dx-dialog .dx-dialog-buttons .dx-toolbar-button .dx-dialog-button.modal-delete-button{
   background-color: #C81922;
   color: white;
+}
+
+.dx-dialog .dx-dialog-buttons .dx-toolbar-button .dx-dialog-button.modal-blue-button{
+  background-color: $col_blue;
+  color: white;
+  &:hover {
+    background-color: $col_blue_dark;
+  }
+}
+
+.dx-template-wrapper.dx-popup-title .popup-center-title {
+  font-size: 20px;
+  text-align: center;
+  font-family: $primary-font;
+}
+
+.btn-cancel{
+  font-size: 12px;
+  color:$blue_light;
+  text-decoration: underline;
+}
+.btn-cancel:hover {
+  text-decoration: underline;
 }

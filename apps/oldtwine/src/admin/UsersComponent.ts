@@ -11,9 +11,9 @@ import { User } from "./User";
 import { DivisionDto } from "../common/dto/Division"
 import { DivisionUsersDto } from "../common/dto/DivisionUsers"
 import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
-import { SnackbarService } from "../common/snackbar/SnackbarService"
-import { SnackbarEntry, SnackbarEntryMessageType, SnackbarEntryActionType } from "../common/snackbar/SnackbarEntry"
-import { FilterSource } from "../common/components/FilterComponent"
+import { SnackbarService } from "../../../../libs/twine-libraries/src/lib/common/snackbar/SnackbarService"
+import { SnackbarEntry, SnackbarEntryMessageType, SnackbarEntryActionType } from "../../../../libs/twine-libraries/src/lib/common/snackbar/SnackbarEntry"
+import { FilterSource } from "../../../../libs/twine-libraries/src/lib/common/filters/filter-source"
 import { WaitingTextLogic } from "../common/components/WaitingTextLogic";
 import { DivisionServiceClient } from "../common/serviceClients/DivisionServiceClient";
 import { RoleServiceClient } from "../common/serviceClients/RoleServiceClient";
@@ -147,13 +147,16 @@ export class UsersComponent implements OnInit {
                 const data1 = new FilterSource();
                 data1.source = this.roles;
                 data1.displayName = LocalizationManager.getElementText("UsersComponent_Filter_Assigned_Role");
+                // User.role
                 data1.columnName = "role";
+                data1.filterFunc = UsersComponent.filter;
 
                 const data2 = new FilterSource();
                 data2.source = this.divisions;
                 data2.displayName = LocalizationManager.getElementText("UsersComponent_Filter_Division_Group");
+                // User.division
                 data2.columnName = "division";
-
+                data2.filterFunc = UsersComponent.filter;
 
                 this.filterSource = [data1, data2];
 
@@ -164,6 +167,21 @@ export class UsersComponent implements OnInit {
                 this._roleClient.logError("Error getting users, roles, and divisions", error);
             }
         );
+    }
+
+    static filter(item: any, columnName: string, filterColumnValues: any[]): boolean {
+        if (item[columnName]) {
+            // User has role/division w/ id
+            if (item[columnName]["id"]) {
+                return filterColumnValues.includes(item[columnName]["id"].toString());
+            }
+            else {
+                return filterColumnValues.includes(item[columnName].toString());
+            }
+        }
+        else {
+            return false;
+        }
     }
 
     private roleLoadComplete(user: User, error: any | undefined = undefined) {
@@ -352,7 +370,7 @@ export class UsersComponent implements OnInit {
                 data => {
                     user.role = selectedRole;
                     if (previousRoleId != selectedRole.id)
-                        this.showSnackbar("UsersComponent_RoleUpdated", [user.userName], { action: MoreKeys.Update, selectedRoleId: selectedRole.id });
+                        this.showSnackbar("UsersComponent_RoleUpdated", [user.userName], { action: UcMoreKeys.Update, selectedRoleId: selectedRole.id });
                 },
                 error => {
                     if (error.error && error.error.ErrorCode == RoleDto.errors.cantChangeLastTwineAdmin) {
@@ -395,7 +413,7 @@ export class UsersComponent implements OnInit {
                 () => {
                     user.division = selectedDivision;
                     if (userOldDivisionId != selectedDivision.id)
-                        this.showSnackbar("UsersComponent_DivisionUpdated", [user.userName], { action: MoreKeys.Update, selectedDivisionId: selectedDivision.id });
+                        this.showSnackbar("UsersComponent_DivisionUpdated", [user.userName], { action: UcMoreKeys.Update, selectedDivisionId: selectedDivision.id });
                 },
                 error => {
                     this._userClient.logError(`An error occured while updating division for ${user.userName}.`, error);
@@ -416,7 +434,7 @@ export class UsersComponent implements OnInit {
 
     private onSnackbar(data: any, selectedRole: Role, user: User) {
         switch (data.action) {
-            case MoreKeys.Update:
+            case UcMoreKeys.Update:
                 const role = (data.role as Role);
                 this._userClient.updateRole(user.uuid, selectedRole.id)
                     .subscribe(
@@ -444,5 +462,8 @@ export class UsersComponent implements OnInit {
         $(this._keyCannotReassignLastTwineAdmin).hide();
         this.userForCannotToReassignLastAdmin = undefined;
     }
+}
 
+enum UcMoreKeys{
+    Update = "update"
 }

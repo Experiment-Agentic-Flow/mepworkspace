@@ -16,10 +16,11 @@ describe('Filtering estimates tests', () => {
     const estimateName4 = generateUniqueName('FilteringEstimates12');
     const estimateName5 = generateUniqueName('FilteringEstimates123');
 
-    beforeAll(() => {
-        loginIfUserIsNotAlreadyLoggedIn();
+    beforeAll(async (done) => {
+        await loginIfUserIsNotAlreadyLoggedIn();
         deleteAllEstimates();
         createNewEstimates(estimateName1,estimateName2,estimateName3,estimateName4,estimateName5);
+        done();
     })
 
     afterAll(() => {
