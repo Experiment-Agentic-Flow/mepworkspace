@@ -17,7 +17,6 @@ import { ComboBoxComponent } from "../../../common/combobox/ComboBoxComponent";
 import { CheckBoxComboBoxComponent } from "../../../common/combobox/CheckboxComboBoxComponent";
 import { MockMatIconComponent } from "../../../../test/TestHelper"
 import { Store } from '@ngrx/store';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 import { ItemFormItemRowComponent } from './item-form-item-row.component';
 import { TestHelper } from '../../../../test/TestHelper';
@@ -169,7 +168,7 @@ describe(ItemFormItemRowComponent.name, () => {
 
     component.addOrRemoveCostTypes(selectedIds);
    
-    expect(component.itemRow.costItems.length).toBe(2 * numberOfSelectedCostCenters);
+    expect(component.itemRow.costItems.length).toBe(selectedIds.length * numberOfSelectedCostCenters);
 
     let matches = component.itemRow.costItems.filter(ci => ci.costType.id === mockCostTypes[1].id);
     expect(matches.length).toBe(1 * numberOfSelectedCostCenters);
@@ -179,7 +178,7 @@ describe(ItemFormItemRowComponent.name, () => {
 
     component.addOrRemoveCostTypes(selectedIds);
    
-    expect(component.itemRow.costItems.length).toBe(2 * numberOfSelectedCostCenters);
+    expect(component.itemRow.costItems.length).toBe(selectedIds.length * numberOfSelectedCostCenters);
 
     matches = component.itemRow.costItems.filter(ci => ci.costType.id === mockCostTypes[1].id);
     expect(matches.length).toBe(1 * numberOfSelectedCostCenters);
@@ -219,7 +218,7 @@ describe(ItemFormItemRowComponent.name, () => {
 
         component.addOrRemoveCostTypes(selectedIds);
         
-        expect(component.itemRow.costItems.length).toBe(2 * numberOfSelectedCostCenters);
+        expect(component.itemRow.costItems.length).toBe(selectedIds.length * numberOfSelectedCostCenters);
 
         const matches = component.itemRow.costItems.filter(ci => ci.costType.id === mockCostTypes[1].id);
         expect(matches.length).toBe(1 * numberOfSelectedCostCenters);
