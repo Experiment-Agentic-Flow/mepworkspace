@@ -1,6 +1,11 @@
 
 import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
+import { CostTypeDto } from "apps/twineui/src/app/dto/costtype";
 import { AdjustmentMethod } from "apps/twineui/src/app/viewModel/cost";
+import { CosttypeRowComponent } from "./costtype-row.component";
+
+export type CostTypeTemplate = CostTypeDto;
+
 
 // these are templates for creating cost types with the correct initial fields
 // TODO: get the correct iconName values
@@ -9,13 +14,14 @@ import { AdjustmentMethod } from "apps/twineui/src/app/viewModel/cost";
 // TODO: someday provide users a way to edit these
 // TODO: localize
 export class CostTypeTemplates {
-    static templates: CostType[] = [
+    static templates: CostTypeTemplate[] = [
         { 
-            id: "",
+            id: "1",
             code: "",
             name: "Labor",
             order: 1,
             iconName: "",
+            lastModified: undefined,
             quantityAdjustmentMethod: AdjustmentMethod.multiply,
             costAdjustmentMethod: AdjustmentMethod.multiply,
             displayNameCode: "Crew",
@@ -34,15 +40,16 @@ export class CostTypeTemplates {
             displayNameUnitCostAdjusted: "Unit Cost - Adjusted",
             displayNameTotal: "Total",
             displayNameTotalAdjusted: "Totals - Adjusted",
-            displayNameGrossUnitcost: "Gross Unit Cost",
+            displayNameGrossUnitCost: "Gross Unit Cost",
             displayNameGrossTotal: "Gross Total",
         },
         { 
-            id: "",
+            id: "2",
             code: "",
             name: "Material",
             order: 2,
             iconName: "",
+            lastModified: undefined,
             quantityAdjustmentMethod: AdjustmentMethod.markupPercent,
             costAdjustmentMethod: AdjustmentMethod.multiply,
             displayNameCode: "Price Link",
@@ -61,15 +68,16 @@ export class CostTypeTemplates {
             displayNameUnitCostAdjusted: "Unit Cost - Adjusted",
             displayNameTotal: "Total",
             displayNameTotalAdjusted: "Totals - Adjusted",
-            displayNameGrossUnitcost: "Gross Unit Cost",
+            displayNameGrossUnitCost: "Gross Unit Cost",
             displayNameGrossTotal: "Gross Total",
         },
         { 
-            id: "",
+            id: "3",
             code: "",
             name: "Equipment",
             order: 3,
             iconName: "",
+            lastModified: undefined,
             quantityAdjustmentMethod: AdjustmentMethod.multiply,
             costAdjustmentMethod: AdjustmentMethod.multiply,
             displayNameCode: "Fleet",
@@ -88,15 +96,16 @@ export class CostTypeTemplates {
             displayNameUnitCostAdjusted: "Unit Cost - Adjusted",
             displayNameTotal: "Total",
             displayNameTotalAdjusted: "Totals - Adjusted",
-            displayNameGrossUnitcost: "Gross Unit Cost",
+            displayNameGrossUnitCost: "Gross Unit Cost",
             displayNameGrossTotal: "Gross Total",
         },
         { 
-            id: "",
+            id: "4",
             code: "",
             name: "Subcontractor",
             order: 4,
             iconName: "",
+            lastModified: undefined,
             quantityAdjustmentMethod: AdjustmentMethod.multiply,
             costAdjustmentMethod: AdjustmentMethod.multiply,
             displayNameCode: "",
@@ -115,15 +124,16 @@ export class CostTypeTemplates {
             displayNameUnitCostAdjusted: "Unit Cost - Adjusted",
             displayNameTotal: "Total",
             displayNameTotalAdjusted: "Totals - Adjusted",
-            displayNameGrossUnitcost: "Gross Unit Cost",
+            displayNameGrossUnitCost: "Gross Unit Cost",
             displayNameGrossTotal: "Gross Total",
         },
         { 
-            id: "",
+            id: "5",
             code: "",
             name: "Other",
             order: 5,
             iconName: "",
+            lastModified: undefined,
             quantityAdjustmentMethod: AdjustmentMethod.multiply,
             costAdjustmentMethod: AdjustmentMethod.multiply,
             displayNameCode: "",
@@ -142,15 +152,37 @@ export class CostTypeTemplates {
             displayNameUnitCostAdjusted: "Unit Cost - Adjusted",
             displayNameTotal: "Total",
             displayNameTotalAdjusted: "Totals - Adjusted",
-            displayNameGrossUnitcost: "Gross Unit Cost",
+            displayNameGrossUnitCost: "Gross Unit Cost",
             displayNameGrossTotal: "Gross Total",
         },
 
     ];
 
-    static getTemplates(): CostType[] {
+    static getTemplates(): CostTypeTemplate[] {
         return CostTypeTemplates.templates;
     }
+
+    static matchTemplate(costType: CostType | CostTypeDto): CostTypeTemplate {
+        const dontMatch: string[] = [ "code" , "name" ,  "order", "id", "iconName", "lastModified"];
+            
+        for (let index = 0; index < CostTypeTemplates.templates.length; ++index) {
+            const costTypeTemplate = CostTypeTemplates.templates[index];
+            let match = true;
+            Object.keys(costTypeTemplate).forEach(key => {
+                if (! dontMatch.includes(key)) {
+                    if (costType[key] != costTypeTemplate[key]) {
+                        match = false;
+                    }
+                }
+            });
+            
+            if (match) {
+                return costTypeTemplate;
+            }
+        }
+
+        return undefined;
+    } 
 
     static getMockCostTypes(): CostType[] {
         const mock: CostType[] = [];
@@ -169,11 +201,21 @@ export class CostTypeTemplates {
     }
 
 
-    static copyTemplate (costType :CostType, costTypeTemplate: CostType) {
-        const dontCopy: string[] = [ "code" , "name" ,  "order", "id"];
+    static copyTemplate (costType: Object, costTypeTemplate: CostTypeTemplate) {
+        const dontCopy: string[] = [ "code" , "name" ,  "order", "id", "iconName", "lastModified"];
         Object.keys(costTypeTemplate).forEach(key => {
-            if (dontCopy.indexOf(key) < 0)
-                costType[key] = costTypeTemplate[key];
+            const value = costTypeTemplate[key];
+            let copy = true;
+            if (dontCopy.indexOf(key) >= 0)
+                copy = false;
+            else {
+                const type = typeof value;
+                if ( ! (type === "number" || type === "boolean" || type === "string"))
+                    copy = false;
+            }
+            
+            if (copy)
+                costType[key] = value;
 
         });
     }

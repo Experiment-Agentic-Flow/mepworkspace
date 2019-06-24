@@ -65,7 +65,7 @@
     <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
 
     <!-- Column Definitions-->
-    <dxi-column type="selection"></dxi-column>
+    <dxi-column type="selection" [allowReordering]="false"></dxi-column>
 
     <dxi-column dataField="drawingName" caption="Drawing" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
       [allowEditing]="false" width="150" [allowSearch]="false" [visible]="false">
@@ -89,7 +89,7 @@
     </dxi-column>
 
     <dxi-column dataField="size" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
-      [width]="70" [allowEditing]="false" [allowGrouping]="false" [allowSearch]="false" calculateSortValue="sortableSize">
+      [width]="70" [allowEditing]="false" [allowGrouping]="false" [allowSearch]="false" [sortIndex]="1" sortOrder="asc" calculateSortValue="sortableSize">
     </dxi-column>
 
     <dxi-column dataField="manufacturer" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
