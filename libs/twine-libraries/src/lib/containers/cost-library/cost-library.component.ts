@@ -7,6 +7,7 @@ import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
 import { CostCenterDto } from "apps/twineui/src/app/dto/costcenter";
 import { CostDto } from "apps/twineui/src/app/dto/cost";
+import { WbsTypeDto } from "apps/twineui/src/app/dto/wbstype";
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
 import { CostVM } from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
@@ -26,6 +27,7 @@ import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costt
 import { FieldUtils } from '../../utils/fieldutils/fieldutils'
 import { CostType } from '../../components/costtype-row/costtype-row.component';
 import { Guid } from 'guid-typescript';
+import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -400,10 +402,66 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   
   maxCostCenterNameLength = CostCenterDto.constraints.name.maxLength;
 
-  private importTestData (libId: string) {
-    //let mock = this.createMockLibrary("whatthe");
+  private async AddWbsType(wbsTypeIn: WbsTypeDto) {
+    let wbsType: WbsTypeDto;
 
-    
+    try {
+      let wbstype$ = this.wbsTypeService.add(wbsTypeIn);
+      wbsType = await wbstype$.toPromise();
+    } catch (err) {
+      console.log(err.message);
+    }
+
+    return wbsType;
+  }
+
+  private async AddWbs(wbsIn: WbsDto) {
+    let wbs: WbsDto;
+
+    try {
+      let wbs$ = this.wbsService.add(wbsIn);
+      wbs = await wbs$.toPromise();
+    } catch (err) {
+      console.log(err.message);
+    }
+
+    return wbs;
+  }
+
+  private async importTestData () {
+    //create a 4 level csi type hierarchy
+    var hier4 = ["CSI", "Div", "Maj", "Min", "Sec"];
+    var wbstypes: WbsTypeDto[] = [];
+    for (let ix = 0; ix < hier4.length; ix++) {
+      let wbstype = new WbsTypeDto();
+      wbstype.order = ix + 1;
+      wbstype.code = hier4[ix];
+      wbstype.name = hier4[ix];
+      if (ix > 0)
+        wbstype.parentWorkBreakDownTypeId = wbstypes[ix - 1].id;
+
+      wbstype = await this.AddWbsType(wbstype);
+      wbstypes[ix] = wbstype;
+    }
+
+    //create heir4 wbses
+    var wbses: WbsDto[] = [];
+    var nwbses = 2*2*2*2;
+    for (let ix = 0; ix < nwbses; ix++) {
+      let level = ix; //todo: (some function of ix) + 1
+      let wbs = new WbsDto();
+      wbs.code = wbstypes[level].code;
+      wbs.name = hier4[ix];
+      if (ix > 0) {
+        wbs.parentWorkBreakdownId = wbses[ix - 1].id;
+      }
+
+      wbs = await this.AddWbs(wbs);
+      wbses[ix] = wbs;
+    }
+
+    //this.library.wbsTypes.push(csiWbsType);
+    //library.systemWbsTypes.push(csiWbsType);
   }
 
   private createMockLibrary (libId: string) : LibraryDataVM {
