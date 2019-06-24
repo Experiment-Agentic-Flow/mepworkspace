@@ -54,12 +54,14 @@ export class FilterComboBoxComponent {
         let condInfo = fc.filterConditionInfos[none];
         this.conditions.push({id: none, name: condInfo.text});
 
-        // Add 2 nullables
-        [1, 2].forEach(ix => {
-            let key = keys[ix];
-            condInfo = fc.filterConditionInfos[key];
-            this.conditions.push({id: key, name: condInfo.text});
-        });
+        // Add 2 nullables if applicable
+        if (this.filterSource.isDataNullable){
+            [1, 2].forEach(ix => {
+                let key = keys[ix];
+                condInfo = fc.filterConditionInfos[key];
+                this.conditions.push({id: key, name: condInfo.text});
+            });
+        }
 
         // Then mine
         for (let key in fc.filterConditionInfos){
