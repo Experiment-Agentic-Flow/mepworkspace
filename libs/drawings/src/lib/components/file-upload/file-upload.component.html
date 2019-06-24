@@ -9,7 +9,8 @@
   [allowedFileExtensions]="['.pdf']"
   [uploadHeaders]="httpHeaders"
   maxFileSize="524288000"
-  (onUploadStarted)="uploadStarted($event)"
+  (onUploadStarted)="onUploadStarted($event)"
   (onUploaded)="onUploaded($event)"
-  (onUploadError)="onUploadError($event)">
+  (onUploadError)="onUploadError($event)"
+  (onUploadAborted)="onUploadAborted($event)">
 </dx-file-uploader>
