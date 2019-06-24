@@ -1,4 +1,4 @@
-import { Component, OnInit, Input,Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input,Output, EventEmitter, NgModule } from '@angular/core';
 import { Estimate } from '@hcworkspace/persist';
 //import { DateTimeFormats } from "../../../common/localization/DateTimeFormats";
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
