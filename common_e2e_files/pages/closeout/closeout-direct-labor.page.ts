@@ -13,12 +13,14 @@ export class CloseoutDirectLaborPage {
     foremanTitle = element.all(by.css('[data-test-field="description"]')).get(0);
     journeymanTitle = element.all(by.css('[data-test-field="description"]')).get(1);
     apprenticeTitle = element.all(by.css('[data-test-field="description"]')).get(2);
+    centerGrid = element(by.css('[class="center-grid"]'));
 
     // links
     blendedRateLink = element(by.css('[class="col-3 rate-section-title"]'));
 
     // buttons
-    useBlendedRateOnPopupButton = element(by.id('btnSwitch'));
+    useBlendedRateOnPopupButton = element.all(by.id('btnSwitch')).get(0);
+    useLineItemCrewRateOnPopupButton = element.all(by.id('btnSwitch')).get(1);
 
     // Direct Labor Blended Rate text boxes
     blendedRateCostTextBox = element(by.css('[class="dx-texteditor-input"]'));
@@ -134,6 +136,24 @@ export class CloseoutDirectLaborPage {
         browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.foremanQuantityTextBox);
 
         return this.foremanQuantityTextBox.getText();
+
+    };
+
+    public clickCenterGrid(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.centerGrid);
+
+        this.centerGrid.click();
+
+    };
+
+    public clickUseLineItemCrewRateOnPopupButton(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.useLineItemCrewRateOnPopupButton);
+
+        this.useLineItemCrewRateOnPopupButton.click();
 
     };
  
