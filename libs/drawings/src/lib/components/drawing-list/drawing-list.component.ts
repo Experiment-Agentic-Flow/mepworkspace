@@ -5,7 +5,7 @@ import { DrawingListModel } from './drawing-list.model';
 import { confirm, custom } from 'devextreme/ui/dialog';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { Drawing } from '../../models/drawing-model';
-import { ReplaySubject, Observable, of, combineLatest } from 'rxjs';
+import { ReplaySubject, Observable, of, combineLatest, BehaviorSubject } from 'rxjs';
 import { tap, switchMap, delay } from 'rxjs/operators';
 import { FormGroup, FormControl, Validators, NgForm } from '@angular/forms';
 
@@ -17,10 +17,8 @@ import { FormGroup, FormControl, Validators, NgForm } from '@angular/forms';
 
 export class DrawingListComponent implements OnInit {
 
-  // Purposely using replay instead of behaviour subject here due to issue with scheduler in jasmine tests, it serves the same purpose.
-  currentlyEditingDrawing$: ReplaySubject<DrawingListModel> = new ReplaySubject(1);
-  private allDrawings$: ReplaySubject<DrawingListModel[]> = new ReplaySubject(1);
-  private currentlyEditingDrawing: DrawingListModel;
+  currentlyEditingDrawing$: BehaviorSubject<DrawingListModel> = new BehaviorSubject(null);
+  private allDrawings$: BehaviorSubject<DrawingListModel[]> = new BehaviorSubject(null);
   private originalDrawingName: string;
   drawingModels: DrawingListModel[] = [];
 
@@ -33,14 +31,12 @@ export class DrawingListComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.currentlyEditingDrawing$.next(null);
-
     const isConverting$ = this.allDrawings$.pipe(
       switchMap(drawings => of(drawings.findIndex(x => x.isConverting) >= 0))
     );
 
     this.allowReordering$ = combineLatest(isConverting$, this.currentlyEditingDrawing$).pipe(
-      switchMap(([isConverting, currentlyEditingDrawing]) => of(!isConverting && !currentlyEditingDrawing))
+      switchMap(([isConverting, editingDrawing]) => of(!isConverting && !editingDrawing))
     );
   }
 
@@ -49,7 +45,7 @@ export class DrawingListComponent implements OnInit {
 
     this.drawingModels = drawings ? drawings.map(drawing => {
       // Don't replace the currently editing drawing when the list of drawings is refreshed
-      return this.currentlyEditingDrawing && drawing.id === this.currentlyEditingDrawing.id ? this.currentlyEditingDrawing : new DrawingListModel(drawing)
+      return this.currentlyEditingDrawing$.value && drawing.id === this.currentlyEditingDrawing$.value.id ? this.currentlyEditingDrawing$.value : new DrawingListModel(drawing)
     }) : [];
 
     this.drawingsDataSource = new DataSource({
@@ -86,18 +82,15 @@ export class DrawingListComponent implements OnInit {
 
   beginEdit(drawing: DrawingListModel) {
     this.currentlyEditingDrawing$.next(drawing);
-    this.currentlyEditingDrawing = drawing;
     this.originalDrawingName = drawing.name;
   }
 
   cancelEdit(drawing: DrawingListModel) {
-    this.currentlyEditingDrawing = null;
     this.currentlyEditingDrawing$.next(null);
     drawing.name = this.originalDrawingName;
   }
 
   acceptEdit(drawing: DrawingListModel) {
-    this.currentlyEditingDrawing = null;
     this.currentlyEditingDrawing$.next(null);
 
     if (this.originalDrawingName && this.originalDrawingName.trim() !== drawing.name.trim()) {

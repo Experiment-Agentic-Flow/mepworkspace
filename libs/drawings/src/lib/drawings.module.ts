@@ -4,7 +4,7 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { MepAuthGuard } from '@hcworkspace/authenticate';
 import { RouterModule, Route } from '@angular/router';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { NgSelectModule } from '@ng-select/ng-select';
 import {
@@ -48,7 +48,6 @@ export const drawingRoutes: Route[] = [
   imports: [
     ShareModule,
     FormsModule,
-    //ReactiveFormsModule,
     CommonModule,
     RouterModule,
     HttpClientModule,

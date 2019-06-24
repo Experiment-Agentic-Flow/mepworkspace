@@ -32,21 +32,21 @@ export class DrawingListItemComponent implements OnInit, AfterViewInit {
 
     if(!this.isEditing) return;
 
-    const escapeKeyPress = fromEvent(this.drawingEditor.nativeElement, 'keyup').pipe(
+    const escapeKeyPress$ = fromEvent(this.drawingEditor.nativeElement, 'keyup').pipe(
       filter((event: KeyboardEvent) => event.key === 'Escape'),
       mapTo(false)
     );
 
-    const enterKeyPress = fromEvent(this.drawingEditor.nativeElement, 'keyup').pipe(
+    const enterKeyPress$ = fromEvent(this.drawingEditor.nativeElement, 'keyup').pipe(
       filter((event: KeyboardEvent) => event.key === 'Enter'),
       switchMap(() => of(this.editForm.valid))
     );
 
-    const focusLost = fromEvent(this.drawingEditor.nativeElement, 'focusout').pipe(
+    const focusLost$ = fromEvent(this.drawingEditor.nativeElement, 'focusout').pipe(
       switchMap(() => of(this.editForm.valid))
     );
     
-    merge(escapeKeyPress, enterKeyPress, focusLost).pipe(
+    merge(escapeKeyPress$, enterKeyPress$, focusLost$).pipe(
       takeWhile(()=> this.isEditing)
     )
     .subscribe((commitChanges) => { 

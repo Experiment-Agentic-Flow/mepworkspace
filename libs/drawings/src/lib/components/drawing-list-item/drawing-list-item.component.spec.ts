@@ -199,6 +199,21 @@ describe('DrawingListItemComponent', () => {
 
   });
 
+  it('should produce a validation error if the drawing name is not unique', fakeAsync(async() => {
+    component.isEditing = true;
+    component.drawing = <DrawingListModel>{ name: 'drawing' };
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const nameInput: HTMLInputElement = fixture.nativeElement.querySelector("[data-test='drawing-name-input']");
+    nameInput.value = 'NON-UNIQUE-NAME';
+    nameInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const uniqueError = fixture.nativeElement.querySelector("[data-test='name-unique-error']");
+    expect(uniqueError).toBeTruthy();
+  }));
+
   it('should emit an accept edit event when the accept edit icon is clicked', async() => {
     component.isEditing = true;
     component.drawing = <DrawingListModel>{ name: 'drawing' };
@@ -311,34 +326,4 @@ describe('DrawingListItemComponent', () => {
     expect(component.cancelEdit.emit).not.toHaveBeenCalled();
     expect(component.acceptEdit.emit).not.toHaveBeenCalled();
   });
-
-  it('should produce a validation error if the drawing name is not unique', fakeAsync(async() => {
-    component.isEditing = true;
-    component.drawing = <DrawingListModel>{ name: 'drawing' };
-    fixture.detectChanges();
-    await fixture.whenStable();
-
-    const nameInput: HTMLInputElement = fixture.nativeElement.querySelector("[data-test='drawing-name-input']");
-    nameInput.value = 'NON-UNIQUE-NAME';
-    nameInput.dispatchEvent(new Event('input'));
-    fixture.detectChanges();
-
-    const uniqueError = fixture.nativeElement.querySelector("[data-test='name-unique-error']");
-    expect(uniqueError).toBeTruthy();
-  }));
-
-  it('should validate that the drawing name is unique', fakeAsync(async() => {
-    component.isEditing = true;
-    component.drawing = <DrawingListModel>{ name: 'drawing' };
-    fixture.detectChanges();
-    await fixture.whenStable();
-
-    const nameInput: HTMLInputElement = fixture.nativeElement.querySelector("[data-test='drawing-name-input']");
-    nameInput.value = 'NON-UNIQUE-NAME';
-    nameInput.dispatchEvent(new Event('input'));
-    fixture.detectChanges();
-
-    const uniqueError = fixture.nativeElement.querySelector("[data-test='name-unique-error']");
-    expect(uniqueError).toBeTruthy();
-  }));
 });
