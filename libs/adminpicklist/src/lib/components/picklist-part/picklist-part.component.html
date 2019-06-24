@@ -3,7 +3,8 @@
         <div class="col-lg-4" style="padding-left: 75px">
              <mep-manage-picklist [system]="system" (selectedPicklistEmit)="onSelectedPicklistEmit($event)" (backButtonClicked)="onBackButtonClicked($event)" 
              (saveSystemWithPicklist)="onSaveSystemWithPicklist($event)" [allpicklists]="allpicklists" (picklistNameUniqueEmit)="onPicklistNameUniqueEmit($event)" 
-             [beforeSavingSystem]="isValid"  (reorderPicklists)="onReorderPicklists($event)" [mepBusy]="onPicklistsReorderd$ | async" mepBusySize="large" mepBusyPosition="centre"> 
+             [beforeSavingSystem]="isValid" (reorderPicklists)="onReorderPicklists($event)" (editSingleSystem)="onEditSingleSystem($event)"
+            [mepBusy]="onPicklistsReorderd$ | async" mepBusySize="large" mepBusyPosition="centre"> 
             </mep-manage-picklist>
         </div>
         <div class="col-lg-8" *ngIf="showManagedParts">
@@ -11,6 +12,6 @@
             <mep-manage-parts [selectedPicklist]="selectedPicklist" [manufacturers]="manufacturers" [system]="system" 
             (addNewBDItem)="onAddNewBDItem($event)" [selectedPicklist]="SelectedPicklist" [allpicklists]="allpicklists" (editSelectedPicklist)="onEditSelectedPicklist($event)" 
             (deleteSelectedPicklist)="onDeleteSelectedPicklist($event)" (BDPartUniqueEmit)="onBDPartUniqueEmit($event)" (picklistNameUniqueEmit)="onPicklistNameUniqueEmit($event)"
-             (reorderParts)="onReorderParts($event)" (editSingleSystem)="onEditSingleSystem($event)" [mepBusy]="onPartsReorderd$ | async" mepBusySize="large" mepBusyPosition="centre"></mep-manage-parts>
+            (reorderParts)="onReorderParts($event)" [mepBusy]="onPartsReorderd$ | async" mepBusySize="large" mepBusyPosition="centre"></mep-manage-parts>
         </div>
     </div>

@@ -84,7 +84,7 @@ export class PicklistPartComponent implements OnInit, OnDestroy {
   }
 
   onEditSingleSystem(e: SystemViewModel){
-   this.editSingleSystem.emit(this.system);
+   this.editSingleSystem.emit(e);
   }
 
   isValid = (systemName: string, id: string) => {

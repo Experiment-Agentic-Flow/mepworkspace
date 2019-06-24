@@ -13,7 +13,6 @@
                 id="btnAddSystem" hint="Add new system" icon="fa fa-plus-square">
               </dx-button>
             </div>
-          
             <dx-list [dataSource]="systemsDataSource" itemTemplate="item" labelLocation="top" selectionMode="single"
               noDataText="No Systems Created" [focusStateEnabled]="false" [activeStateEnabled]="false"
               (onItemRendered)="onItemRendered($event)" [allowItemReordering]="true" [searchEnabled]="true"
