@@ -166,7 +166,7 @@ describe('SystemhostlistComponent', () => {
         called = true;
       });
 
-      component.onDeleteSystem(idVal, indexVal);
+      component.onDeleteSystem(idValindexVal);
       expect(component.systemsForEstimate[indexVal] === null);
       expect(called).toBe(true);
     });

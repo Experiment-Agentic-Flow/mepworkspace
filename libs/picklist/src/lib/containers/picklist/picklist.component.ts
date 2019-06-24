@@ -12,12 +12,9 @@ import * as _ from 'lodash';
 })
 export class PicklistComponent implements OnInit, OnDestroy {
   @ViewChild("btnAddSystem") btnAddSystem: DxButtonComponent;
-  // @ViewChild("btnGoBack") btnGoBack: DxButtonComponent;
-  // @ViewChild("btnBeginTakeoff") btnBeginTakeoff: DxButtonComponent;
   newSystemAddVisible = false;
   systemSetupViewModels: SystemSetupViewModel[];
   systemSetupViewModelsForEstimateCopy: SystemSetupViewModel[];
-  busy: boolean;
   creating$ =  this.picklistFacade.creating$;
   alive = true;
   tenantPicklistsForEstimateCopy: PickListSetupViewModel[];
@@ -57,24 +54,18 @@ export class PicklistComponent implements OnInit, OnDestroy {
   onDeleteNewSystemForEstimate(system: SystemSetupViewModel) {
     this.newSystemAddVisible = false;
     this.btnAddSystem.disabled = false;
-    // this.btnGoBack.disabled = false;
-    // this.btnBeginTakeoff.disabled = false;
     this.onSaveSystem(system);
   }
 
   onSaveNewSystem(system: SystemSetupViewModel) {
     this.newSystemAddVisible = false;
     this.btnAddSystem.disabled = false;
-    // this.btnGoBack.disabled = false;
-    // this.btnBeginTakeoff.disabled = false;
     this.onSaveSystem(system);
   }
 
   onRemoveSystemPicklist(system: SystemSetupViewModel) {
     this.newSystemAddVisible = false;
     this.btnAddSystem.disabled = false;
-    // this.btnGoBack.disabled = false;
-    // this.btnBeginTakeoff.disabled = false;
     this.onSaveSystem(system);
   }
 
@@ -86,10 +77,6 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.picklistFacade.createSystem(this.systemSetupViewModelsForEstimateCopy);
     this.newSystemAddVisible = false;
     this.btnAddSystem.disabled = false;
-    // this.btnGoBack.disabled = false;
-    // this.btnBeginTakeoff.disabled = false;
-    // this.decsionNextTakeoffBtn();
-    // }
   }
 
   isValid = (systemName: string, id: string) => {
@@ -105,35 +92,17 @@ export class PicklistComponent implements OnInit, OnDestroy {
   }
 
   onDeleteSystemForEstimate(id: string) {
-    // this.btnGoBack.disabled = false;
     const deleteSystemIndex = this.systemSetupViewModelsForEstimateCopy.findIndex(x => x.id === id);
     this.systemSetupViewModelsForEstimateCopy[deleteSystemIndex].delete = true;
     this.picklistFacade.deleteSystem(this.systemSetupViewModelsForEstimateCopy);
     this.btnAddSystem.disabled = false;
-    // this.btnGoBack.disabled = false;
-    // this.decsionNextTakeoffBtn();
   }
   onUpdating(e: boolean) {
     if (this.newSystemAddVisible) {
       this.systemSetupViewModelsForEstimateCopy.forEach(x => x.update = false);
     }
-    // this.btnGoBack.disabled = e;
-    // this.btnBeginTakeoff.disabled = e;
     this.btnAddSystem.disabled = e;
   }
-
-  // private decsionNextTakeoffBtn() {
-  //   if (this.systemSetupViewModelsForEstimateCopy) {
-  //     if (this.systemSetupViewModelsForEstimateCopy.length === 0) {
-  //       this.btnBeginTakeoff.disabled = true;
-  //     }
-  //     else {
-  //       this.btnBeginTakeoff.disabled = false;
-  //     }
-  //   } else {
-  //     this.btnBeginTakeoff.disabled = true;
-  //   }
-  // }
 
   ngOnDestroy() {
     this.alive = false;

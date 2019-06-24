@@ -119,8 +119,8 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
           : updatedTakeoff.secondaryPayload;
         if (action.counts) {
           updatedTakeoff.secondaryPayload.quantity = action.counts.countedLength
-            ? action.counts.countedLength
-            : action.counts.countedCount;
+            ? roundTo(action.counts.countedLength, 2)
+            : roundTo(action.counts.countedCount, 2);
 
           updatedTakeoff.secondaryPayload.userQuantityEdit = false;
         }
@@ -173,6 +173,26 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
   }
   return state;
 }
+
+function roundTo(n, digits) {
+  let negative = false;
+  if (!digits) {
+    digits = 0;
+  }
+  if (n < 0) {
+    negative = true;
+    n = n * -1;
+  }
+  const multiplicator = Math.pow(10, digits);
+  n = parseFloat((n * multiplicator).toFixed(11));
+  n = (Math.round(n) / multiplicator).toFixed(3);
+  if( negative ) {    
+    n = (n * -1).toFixed(3);
+  }
+  return n;
+}
+
+
 function getFooterTotals(state: TakeoffState) {
   const list = [...state.list];
   let sumPriceTotal = 0;
@@ -203,5 +223,8 @@ function getFooterTotalsOnLoad(payload: TakeoffViewModel[]) {
 
   }
   return { sumPriceTotal, sumLaborTotal };
+
+  
 }
+
 

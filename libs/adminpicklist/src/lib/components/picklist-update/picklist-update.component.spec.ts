@@ -1,7 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { PicklistUpdateComponent } from './picklist-update.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { MeasurementSystem } from '@hcworkspace/persist';
+import { MeasurementSystem, SystemOrder } from '@hcworkspace/persist';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 describe('PicklistUpdateComponent', () => {
@@ -35,7 +35,14 @@ describe('PicklistUpdateComponent', () => {
       originalSeedSystemId: null,
       jobItem: false
     };
-    const stringOfSystems: string[] = new Array("test1", "test2", "test3", "test4");
+    const systemOrder: SystemOrder[] = new Array<SystemOrder>();
+    const systemOrderView: SystemOrder = {
+      systemId: null,
+      order: null
+    };
+    systemOrderView.systemId = '123';
+    systemOrderView.order = 1;
+    systemOrder.push(systemOrderView);
     subject.allpicklists =  [{
       id: '123',
       tid: '111',
@@ -45,7 +52,7 @@ describe('PicklistUpdateComponent', () => {
       imageBase64: null,
       estimateId: null,
       parts: null,
-      systems: stringOfSystems,
+      systemOrder: systemOrder,
       createdDate: null,
       modifiedDate: null,
       jobItem: false
