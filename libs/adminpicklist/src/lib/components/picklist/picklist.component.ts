@@ -92,6 +92,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.picklistUpdateVisible = true;
     this.picklistPartVisible = false;
   }
+
   monitorNewSystems(){
     this.picklistService.onSystemsToUpdate.pipe(takeWhile(() => this.alive)).subscribe(systemRecs => {
       if (systemRecs) {
@@ -214,7 +215,6 @@ export class PicklistComponent implements OnInit, OnDestroy {
   onDeleteSystemSelected(e: SystemViewModel, index: number) {
     e.delete = true;
     this.deleteSystemSelected.emit(e);
-    this.systems.splice(index, 1);
     this.setDataSource();
   }
 

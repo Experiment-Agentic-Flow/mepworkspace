@@ -1,4 +1,3 @@
-import { LegacyTwineConfig } from './../../../../../../apps/oldtwine/src/legacyTwineConfig';
 import { SystemViewModel, Hardware, ItemService, ContextSetting, MeasurementSystem, SystemOrder } from '@hcworkspace/persist';
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild, OnDestroy } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
@@ -109,8 +108,9 @@ export class ManagePicklistComponent implements OnInit, OnDestroy {
       this.picklistsForSystem.sort( (a, b) => this.compare(a, b) );
       //get the picklist that don't already roll to the selected system and match selected system.jobItem boolean
       //so we don't mix jobitem true/false within a system
-      // this.picklistsForImport = this.allpicklists.filter(x => x.systems.indexOf(this.system.id) === -1 && x.jobItem === this.system.jobItem);
-      this.picklistsForImport = this.allpicklists.filter(x => x.systemOrder.filter(z => z.systemId === this.system.id && x.jobItem === this.system.jobItem));
+       //this.picklistsForImport = this.allpicklists.filter(x => x.systems.indexOf(this.system.id) === -1 && x.jobItem === this.system.jobItem);
+       this.picklistsForImport = this.allpicklists.filter(x => x.systemOrder.some(z => z.systemId !== this.system.id && x.jobItem === this.system.jobItem));
+      //this.picklistsForImport = this.allpicklists.filter(x => x.systemOrder.some(z => z.systemId === this.system.id && x.jobItem === this.system.jobItem));
     }
     this.setDataSource();
 
@@ -144,7 +144,8 @@ export class ManagePicklistComponent implements OnInit, OnDestroy {
       if (picklist) {
         this.selectedPicklist = picklist;
         //this.picklistsForSystem = this.allpicklists.filter(x => x.systems.indexOf(this.system.id) !== -1);
-        this.picklistsForSystem = this.allpicklists.filter(x => x.systemOrder.filter(z => z.systemId === this.system.id));
+        //this.picklistsForSystem = this.allpicklists.filter(x => x.systemOrder.filter(z => z.systemId === this.system.id));
+        this.picklistsForSystem = this.allpicklists.filter(x => x.systemOrder.some(y => y.systemId === this.system.id));
         this.setDataSource();
       }
     });
@@ -204,7 +205,8 @@ export class ManagePicklistComponent implements OnInit, OnDestroy {
     this.saveSystemWithPicklist.emit(clone);
     this.picklistsForSystem.push(clone); //show it on UI
     // this.picklistsForSystem = this.allpicklists.filter(x => x.systems.indexOf(this.system.id) !== -1);
-    this.picklistsForSystem = this.allpicklists.filter(x => x.systemOrder.filter(z => z.systemId === this.system.id));
+    //this.picklistsForSystem = this.allpicklists.filter(x => x.systemOrder.filter(z => z.systemId === this.system.id));
+    this.picklistsForSystem = this.allpicklists.filter(x => x.systemOrder.some(y => y.systemId === this.system.id));
     this.setDataSource();
     this.addPicklistPopupVisible = false;
     this.newPicklistForm.instance.resetValues(); //clear form for next time around
@@ -265,22 +267,22 @@ export class ManagePicklistComponent implements OnInit, OnDestroy {
   }
   onFormSubmit(e) {
     this.isEditSystemPopupVisible = false;
-    this.editSingleSystem.emit(this.systemCopy);
     this.colorCopy = this.systemCopy.color;
+    this.system.name = this.systemCopy.name;
+    this.editSingleSystem.emit(this.systemCopy);
+    
   }
 
   itemReordered(e: { fromIndex: number, toIndex: number }) {
-    const originalPicklistsForSystem = this.picklistsForSystem;
-    this.picklistsForSystem = this.reorderPartsArray(e, originalPicklistsForSystem);//these are the picklists from our dxlist as ordered..truth of ordering we want
-
+     
+    this.picklistsForSystem = this.reorderPartsArray(e, this.picklistsForSystem);//these are the picklists from our dxlist as ordered..truth of ordering we want
     this.picklistsForSystem.forEach(y => {
       const systemOrderTarget = y.systemOrder.find(z => z.systemId === this.system.id);
       const indexOfDxListSystem = this.picklistsForSystem.findIndex(g => g.id === y.id);
       systemOrderTarget.order = indexOfDxListSystem;
     });
 
-    this.reorderPicklists.emit(this.allpicklists);
-
+    this.reorderPicklists.emit(this.picklistsForSystem);
     this.setDataSource();
   }
 
