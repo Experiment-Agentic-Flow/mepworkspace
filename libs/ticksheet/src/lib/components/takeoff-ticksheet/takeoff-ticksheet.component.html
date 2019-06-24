@@ -185,7 +185,7 @@
                 class="fas fa-circle"></i>
               <i *ngIf="data.data.type == 'length'" [ngStyle]="{'color': data.data.systemColor}"
                 class="fas fa-minus"></i>
-              &nbsp;<label>{{data.data.quantity | number}}</label>
+              &nbsp;<label>{{data.data.quantity | number: '1.2-2'}}</label>
             </div>
 
               <!-- edit mode button and quantity input -->
