@@ -153,7 +153,7 @@ REM ------------------------------------------------
 
 REM start running the suite for %Folder% - ex. %Folder% could be stage, dev or prod url
 REM call protractor protractor.conf.js --suite %Suite%  --params.HCUI_url=%URL%
-call npm run e2e -- --suite %Suite% --baseUrl=%URL%
+call npm run e2e:feature -- --suite %Suite% --baseUrl=%URL%
 
 REM \mepworkspace\apps\hcui-e2e
 

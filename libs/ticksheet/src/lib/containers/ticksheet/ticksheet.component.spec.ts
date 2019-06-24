@@ -9,6 +9,8 @@ import { of } from 'rxjs';
 import { DataPersistence } from '@nrwl/nx';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Component, Input } from '@angular/core';
+import { Routes, Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 
 @Component({ selector: 'mep-drawingselect', template: '' })
 class MepDrawingSelectTestDoubleComponent {}
@@ -25,6 +27,9 @@ class MepTakeoffTicksheetTestDoubleComponent {
   @Input() enableOST;
   @Input() currencyCode;
 }
+
+@Component({ template: '' })
+class FakeComponent {}
 
 class TickSheetStub {
   getMockItems() {
@@ -82,13 +87,18 @@ describe('TicksheetComponent', () => {
   }
 
   beforeEach(async(() => {
+    const routes: Routes = [
+      { path: 'summary', component: FakeComponent }
+    ];
+
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
-        DevextremeTestDoublesModule
+        DevextremeTestDoublesModule,
+        RouterTestingModule.withRoutes(routes) 
       ],
       declarations: [TicksheetComponent, MepDrawingSelectTestDoubleComponent,
-        MepTicksheetTotalsTestDoubleComponent, MepTakeoffTicksheetTestDoubleComponent],
+        MepTicksheetTotalsTestDoubleComponent, MepTakeoffTicksheetTestDoubleComponent, FakeComponent],
       providers: [
         DataPersistence,
         { provide: PersistConfigService, useValue: {} },
