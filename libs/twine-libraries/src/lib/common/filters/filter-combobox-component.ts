@@ -103,7 +103,9 @@ export class FilterComboBoxComponent {
     }
 
     filterData() {
-        this.searchFilter.emit()
+        this.searchFilter.emit();
+        // Close dropdown
+        $('.show').removeClass('show');
     }
 
     // Select all in foundItems
@@ -153,6 +155,8 @@ export class FilterComboBoxComponent {
 
     cancelFilter() {
         this.clearFilter.emit(this.filterSource.displayName);
+        $('.show').removeClass('show');
+
     }
 
     setClearAndFocus() {

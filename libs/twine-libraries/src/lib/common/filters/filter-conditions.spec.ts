@@ -58,8 +58,8 @@ describe(fc.NotContainCondition.name, () => {
         expect(subject.eval(undefined)).toBeTruthy();
         expect(subject.eval(null)).toBeTruthy();
         expect(subject.eval("")).toBeTruthy();
-        expect(subject.eval("def")).toBeFalsy();
-        expect(subject.eval("abc")).toBeTruthy();
+        expect(subject.eval("def")).toBeTruthy();
+        expect(subject.eval("abc")).toBeFalsy();
     });
 });
 
