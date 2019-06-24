@@ -2,6 +2,10 @@
     color: #FFFFFF;
 }
 
+.primary-button-small{
+    color: black;
+}
+
 .primary-button {
     background-color: #00437B;
 }
@@ -26,3 +30,15 @@
     width: 24px;
     height: 24px;
 }
+
+.primary-button-small{
+    background-color:#c1c1c6;
+}
+    .primary-button-small:hover {
+        background-color: #aeaeb1;
+    }
+
+    .primary-button-small:focus {
+        background-color: #aeaeb1;
+        outline-width: 0;
+    }

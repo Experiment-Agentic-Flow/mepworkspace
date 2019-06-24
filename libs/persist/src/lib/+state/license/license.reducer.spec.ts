@@ -1,4 +1,4 @@
-import { LicenseLoaded, LicenseSingleLoaded } from './license.actions';
+import { LicenseSingleLoaded } from './license.actions';
 import {
   LicenseState,
   License,

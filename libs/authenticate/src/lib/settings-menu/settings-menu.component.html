@@ -7,7 +7,7 @@
   <div class="settings-popover" [hidden]="!popupVisible">
     <div class="settings-user-info">
       <div class="company-name">
-          {{(selectedCustomer$ | async)?.name  }}
+          {{(selectedCustomer$ | async)?.accountName  }}
       </div>
       <div class="user-name">
           {{(userName$ | async)}}
@@ -21,7 +21,7 @@
     </div>
 
     <div id="settingsLogout" class="settings-logout" (click)="logout()">
-        <i class="ticons ticons-power"></i> Logout
+        <i class="ticons ticons-power"></i> Sign Out
     </div>
   </div>
 </div>

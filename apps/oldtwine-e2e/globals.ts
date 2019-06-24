@@ -13,9 +13,9 @@ export class MyGlobals {
     static availableWBSTablesList = new Array();
     static newlyAddedCostCenter = ""
     static newCLName = ""
-    static newlyAddedEstimatetName = "";
     static estimatesList = new Array();
     static projectsList = new Array();
+    static costLibrariesList = new Array();
     static retrievedSystemTime = "";
     static subtractedSysTime = "";
     static addedSysTime = "";
@@ -29,7 +29,7 @@ export class MyGlobals {
     static costCategoryRowCountAfterAdditionDeletionDuplication: number;
     static clTileCountBeforeCreation: number;
     static clTileCountAfterCreation: number;
-    static ccName = "";
+    static costCategoryName = "";
     static mostRecentItemsList = new Array();
     defaultorder = new Array();
     sortedasc = new Array();

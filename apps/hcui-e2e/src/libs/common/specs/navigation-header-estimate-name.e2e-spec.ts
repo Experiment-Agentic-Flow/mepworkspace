@@ -14,9 +14,10 @@ describe('Navigation header displays selected estimate name tests', () => {
     const drawingsPage = new DrawingsPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
 
-    beforeAll(() => {
-        loginIfUserIsNotAlreadyLoggedIn();
+    beforeAll(async (done) => {
+        await loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
+        done();
     })
 
     afterAll(() => {
@@ -33,18 +34,13 @@ describe('Navigation header displays selected estimate name tests', () => {
         expect(indexPage.getSelectedEstimateName()).toEqual(estimateName);
     });    
 
-    it('Test 3 - Should display the selected estimate name in the central navigation header when the ticksheet route is active', () => {
-        secondaryNavigationPage.clickTicksheetLink();
-        expect(indexPage.getSelectedEstimateName()).toEqual(estimateName);
-    });
-
-    it('Test 4 - Should display the selected estimate name in the central navigation header when the takeoff route is active', () => {
+    it('Test 3 - Should display the selected estimate name in the central navigation header when the takeoff route is active', () => {
         secondaryNavigationPage.clickTakeoffLink();
         expect(indexPage.getSelectedEstimateName()).toEqual(estimateName);
         navigateToDrawingsPageFromTakeoffPage();
     });
 
-    it('Test 5 - Should NOT display the selected estimate name in the central navigation header when the estimates route is active', () => {
+    it('Test 4 - Should NOT display the selected estimate name in the central navigation header when the estimates route is active', () => {
         drawingsPage.clickBackToEstimatesButton();
         expect(estimatesPage.isSelectedEstimateNameDisplayed()).toBeFalsy();
     });    

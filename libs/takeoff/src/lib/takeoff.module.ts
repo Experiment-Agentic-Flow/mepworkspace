@@ -16,7 +16,7 @@ import { EditTakeoffComponent } from './components/edit-object/edit-takeoff/edit
 import { HoverPanelComponent } from './components/hover-panel/hover-panel.component';
 import { FilterTakeoffComponent } from './components/filter-takeoff/filter-takeoff.component';
 import { HttpClientModule } from '@angular/common/http';
-import { AuthguardService } from '@hcworkspace/authenticate';
+import { MepAuthGuard } from '@hcworkspace/authenticate';
 import { MEPCanvasProvider } from './interfaces/IMEPCanvas';
 import { TicksheetModule } from '@hcworkspace/ticksheet';
 import { NotificationPanelComponent } from './components/notification-panel/notification-panel.component';
@@ -26,9 +26,10 @@ import { SvgObjectsComponent } from './components/svg-objects/svg-objects.compon
 import { takeoffReducer, TakeoffEffects, initialTakeoffState } from '@hcworkspace/persist';
 import { DrawingsModule } from '@hcworkspace/drawings';
 import { Route, RouterModule } from '@angular/router';
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
 
 export const takeoffRoutes: Route[] = [
-  {path: '', component: TakeoffComponent, canActivate: [AuthguardService]}
+  {path: '', component: TakeoffComponent, canActivate: [MepAuthGuard]}
 ];
 
 
@@ -48,6 +49,7 @@ export const takeoffRoutes: Route[] = [
     RouterModule,
     HttpClientModule,
     TicksheetModule,
+    UtilsCommonModule,
     StoreModule.forFeature('takeoff', takeoffReducer, { initialState: initialTakeoffState }),
     EffectsModule.forFeature([TakeoffEffects]),
     DrawingsModule
@@ -66,7 +68,7 @@ export const takeoffRoutes: Route[] = [
     HoverPanelComponent,
     FilterTakeoffComponent,
     NotificationPanelComponent,
-    SvgObjectsComponent 
+    SvgObjectsComponent
   ],
   providers: [SettingsService, MEPCanvasProvider]
 })

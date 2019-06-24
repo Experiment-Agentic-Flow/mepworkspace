@@ -1,29 +1,36 @@
- 
+
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { LicenseState } from './license.reducer';
- 
+
 import {
   LoadSingleLicense,
   LicenseLoadError,
   LicenseActionTypes,
   LicenseSingleLoaded,
   MaterialsAndItemsSeededTenant,
-  AcquireCustomerClaim,
-  CustomerClaimAcquired,
-  CustomerClaimError
+  CheckoutLicense,
+  LicenseCheckedOut,
+  LicenseCheckoutError,
+  ValidateLicense,
+  LicenseValid,
+  ValidationError,
+  RequestTrial,
+  TrialRequestSuccess,
+  TrialRequestError,
 } from './license.actions';
-import { map, switchMap } from 'rxjs/operators';
+import { map, switchMap, catchError } from 'rxjs/operators';
 import { RestLicenseService } from '../../license/services/rest-license.service';
 import { RestConfigureService } from '../../config/services/rest-configure.service';
+import { of } from 'rxjs';
 
 @Injectable()
 export class LicenseEffects {
-   @Effect()
+  @Effect()
   loadLicense$ = this.dataPersistence.fetch(LicenseActionTypes.LoadSingleLicense, {
     run: (single: LoadSingleLicense, state: LicenseState) => {
-      return this.restlicenseService.getLicense(single.customerId, single.sku).pipe(map (data => {
+      return this.restlicenseService.getLicense(single.customerId, single.sku).pipe(map(data => {
         return new LicenseSingleLoaded(data)
       }));
     },
@@ -31,33 +38,72 @@ export class LicenseEffects {
       console.error('Error', error);
       return new LicenseLoadError(error);
     }
-  }); 
+  });
+
   @Effect()
-  loadedLicense$ = this.dataPersistence.fetch(LicenseActionTypes.LicenseSingleLoaded, {
-    run: (single: LicenseSingleLoaded, state: LicenseState) => {
-      return this.restConfigureService.saveConfigureMaterialsandItemsSeed().pipe(map (data => {
+  loadedLicense$ = this.dataPersistence.fetch(LicenseActionTypes.LicenseCheckedOut, {
+    run: (action: LicenseCheckedOut, state: LicenseState) => {
+      return this.restConfigureService.saveConfigureMaterialsandItemsSeed().pipe(map(data => {
         return new MaterialsAndItemsSeededTenant;
       }));
     },
-    onError: (action: LicenseSingleLoaded, error) => {
+    onError: (action: LicenseCheckedOut, error) => {
       console.error('Error', error);
       return new LicenseLoadError(error);
     }
   });
 
   @Effect()
-  acquireCustomerClaim$ = this.actions$
-    .pipe(ofType(LicenseActionTypes.AcquireCustomerClaim), map((action: AcquireCustomerClaim) => action.payload),
-      switchMap(customerId => this.restlicenseService.addCustomerClaim(customerId).pipe(map(data => {
-        return new CustomerClaimAcquired();
-    })))
+  checkoutLicense$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.CheckoutLicense),
+    map((action: CheckoutLicense) => action),
+    switchMap((action) => this.restlicenseService.checkoutLicense(action.payload).pipe(
+      map(data => {
+        return new LicenseCheckedOut(data);
+      }
+      ),
+      catchError(() => of(new LicenseLoadError('')))
+    ))
   );
+
+  @Effect()
+  validateLicense$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.ValidateLicense),
+    map((action: ValidateLicense) => action),
+    switchMap((action) => this.restlicenseService.validateLicense().pipe(
+      map(result => {
+        if (result.name === "ValidationError") {
+          return new ValidationError();
+
+        }
+        else {
+          return new LicenseValid();
+        }
+      }
+      ),
+      catchError(() => of(new LicenseLoadError('')))
+    ))
+  );
+
+  @Effect()
+  requestTrial$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.RequestTrial),
+    map((action: RequestTrial) => action),
+    switchMap((action) => this.restlicenseService.requestTrial().pipe(
+      map( _ => {
+        return new TrialRequestSuccess();
+      }
+      ),
+      catchError(() => of(new TrialRequestError()))
+    ))
+  );
+
 
 
   constructor(
     private actions$: Actions,
-    private dataPersistence: DataPersistence<LicenseState>, 
-    private restlicenseService: RestLicenseService, 
-    private restConfigureService : RestConfigureService
-  ) {}
+    private dataPersistence: DataPersistence<LicenseState>,
+    private restlicenseService: RestLicenseService,
+    private restConfigureService: RestConfigureService
+  ) { }
 }

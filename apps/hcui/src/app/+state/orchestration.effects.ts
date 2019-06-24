@@ -2,11 +2,11 @@ import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
 import { tap, filter, switchMapTo } from 'rxjs/operators'
-import { EstimatesActionTypes, EstimateSelected, AuthActionTypes, AuthFacade, CredentialService, CustomerActionTypes, CustomerSelected, LicenseActionTypes } from '@hcworkspace/persist';
-import { EntitlementActionTypes } from '@hcworkspace/license';
+import { EstimatesActionTypes, EstimateSelected, AuthActionTypes, AuthFacade, CredentialService, CustomerActionTypes, LicenseActionTypes } from '@hcworkspace/persist';
 
 @Injectable()
 export class OrchestrationEffects {
+
   @Effect({ dispatch: false })
   navigateToDrawings$ = this.actions$.pipe(
     ofType(EstimatesActionTypes.EstimateSelected),
@@ -16,10 +16,9 @@ export class OrchestrationEffects {
 
   @Effect({ dispatch: false})
   navigateToEstimates$ = this.actions$.pipe(
-    ofType(CustomerActionTypes.CustomerClaimAdded),
-    tap((action:CustomerSelected) => this.router.navigate(['estimates']))
+    ofType(CustomerActionTypes.CustomerSelected),
+    tap(() => this.router.navigate(['estimates'], {state: {from: 'customers'}}  ))
   );
-
 
   @Effect({ dispatch: false})
   loggedOut$ = this.actions$.pipe(
@@ -34,17 +33,28 @@ export class OrchestrationEffects {
     );
 
     @Effect(  {dispatch: false})
-    entitlementLicenseError$ = this.actions$.pipe(
-      ofType(EntitlementActionTypes.EntitlementLoadError),
-      tap(() => this.router.navigate(['licenseError']))
-    )
-
-    @Effect(  {dispatch: false})
     licenseLoadError$ = this.actions$.pipe(
       ofType(LicenseActionTypes.LicenseLoadError),
       tap(() => this.router.navigate(['licenseError']))
     )
 
+    @Effect(  {dispatch: false})
+    customerLoadError$ = this.actions$.pipe(
+      ofType(CustomerActionTypes.CustomerLoadError),
+      tap(() => this.router.navigate(['licenseError']))
+    )
+
+    @Effect(  {dispatch: false})
+    customerSelectError$ = this.actions$.pipe(
+      ofType(CustomerActionTypes.CustomerSelectedError),
+      tap(() => this.router.navigate(['licenseError']))
+    )
+
+    @Effect(  {dispatch: false})
+    requestTrial$ = this.actions$.pipe(
+      ofType(CustomerActionTypes.PromptForTrial),
+      tap(() => this.router.navigate(['requesttrial']))
+    )
 
   constructor(private actions$: Actions, private router: Router,
     private authFacade: AuthFacade, private credentialsService: CredentialService) {}

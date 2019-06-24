@@ -5,8 +5,8 @@ import { DrawingListModel } from './drawing-list.model';
 import { confirm, custom } from 'devextreme/ui/dialog';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { Drawing } from '../../models/drawing-model';
-import { ReplaySubject, Observable, of } from 'rxjs';
-import { tap, switchMap, delay, combineLatest } from 'rxjs/operators';
+import { ReplaySubject, Observable, of, combineLatest } from 'rxjs';
+import { tap, switchMap, delay} from 'rxjs/operators';
 
 @Component({
   selector: 'mep-drawings-list',
@@ -21,7 +21,7 @@ export class DrawingListComponent implements OnInit {
   private isConvertingSource: ReplaySubject<DrawingListModel[]> = new ReplaySubject(1);
   private currentlyEditingDrawing: DrawingListModel;
   private originalDrawingName: string;
-  private drawingModels: DrawingListModel[] = [];
+  drawingModels: DrawingListModel[] = [];
 
   drawingsDataSource: DataSource;
   currentlyPreviewingDrawing: DrawingListModel;
@@ -41,8 +41,7 @@ export class DrawingListComponent implements OnInit {
       switchMap(drawings => of(drawings.findIndex(x => x.isConverting) >= 0))
       );
 
-    this.allowReordering$ = isConverting$.pipe(
-      combineLatest(isEditing$),
+    this.allowReordering$ = combineLatest(isEditing$,isConverting$).pipe(
       switchMap(([isConverting, isEditing])=> of(!isConverting && !isEditing)),
       // This following relates to a user clicking on an actionable element whilst being in edit mode.
       // Toggling this flag will cause the list immediateley re-renders the DOM items (to show/hide the move handle)
@@ -79,6 +78,12 @@ export class DrawingListComponent implements OnInit {
     this.currentlyPreviewingDrawing = drawingModel;
   }
 
+  public onModalClick(event) {
+    if(!document.getElementById('preview-container').contains(event.target)) {
+      this.imagePopupHidden();
+    }
+  }
+
   public imagePopupHidden() {
     this.hasImageLoaded = false;
     this.currentlyPreviewingDrawing = null;
@@ -89,8 +94,6 @@ export class DrawingListComponent implements OnInit {
   }
 
   deleteDrawing(drawing: DrawingListModel) {
-    //const result = confirm('Are you sure want to delete the drawing?', 'Delete Drawing');
-
     const confirmDelete = custom({
       title: "Delete drawing?",
       message: "Are you sure you want to delete drawing \"" + drawing.name + "\"?",
@@ -113,7 +116,7 @@ export class DrawingListComponent implements OnInit {
       if (dialogResult) {
         this.drawingsFacade.deleteDrawing(drawing.id);
       }
-    })
+    });
   }
 
   isEditing(drawing: DrawingListModel) {

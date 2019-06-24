@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { Customer, User } from './customer.reducer';
+import { Customer } from './customer.reducer';
 
 export enum CustomerActionTypes {
   LoadCustomer = '[Customer] Load Customer',
@@ -15,9 +15,13 @@ export enum CustomerActionTypes {
   SaveCustomerError = '[Customer] Save Customer Error',
   CustomerSaved = '[Customer] Customer Saved',
   CustomerSavedError = '[Customer] Customer Saved Error',
-  CustomerClaimAdded = '[Customer] Customer Claim Added',
   SelectCurrentCustomer = "[Customer] Select Current Customer",
-  RemoveCustomerClaim = "[Customer]  Remove Customer Claim"
+  RemoveCustomerClaim = "[Customer] Remove Customer Claim",
+  PromptForTrial = "[Customer] PromptForTrial"
+}
+
+export class PromptForTrial implements Action {
+  readonly type = CustomerActionTypes.PromptForTrial;
 }
 
 export class LoadCustomer implements Action {
@@ -31,11 +35,12 @@ export class CustomerLoadError implements Action {
 
 export class CustomerSelected implements Action {
   readonly type = CustomerActionTypes.CustomerSelected;
-  constructor(public customerId: string) {}
+  constructor(public payload: Customer) {}
 }
 
 export class SelectCurrentCustomer implements Action {
   readonly type = CustomerActionTypes.SelectCurrentCustomer;
+  constructor(public payload: Customer) {}
 }
 
 
@@ -67,38 +72,14 @@ export class CustomerSavedError implements Action {
   constructor(public payload: any) {}
 }
 
-export class CreateUserCustomer implements Action {
-  readonly type = CustomerActionTypes.CreateUserCustomer;
-  constructor(public payload: User) {}
-}
-
-export class CreateUserCustomerError implements Action {
-  readonly type = CustomerActionTypes.CreateUserCustomerError;
-  constructor(public payload: any) {}
-}
-
-export class UserCustomerCreated implements Action {
-  readonly type = CustomerActionTypes.UserCustomerCreated;
-  //constructor(public payload: User) {}
-}
-
-export class CustomerClaimAdded implements Action {
-  readonly type = CustomerActionTypes.CustomerClaimAdded;
-  constructor(public payload: string) {}
-
-}
-export class UserCustomerCreatedError implements Action {
-  readonly type = CustomerActionTypes.UserCustomerCreatedError;
-}
-
 export class RemoveCustomerClaim implements Action {
   readonly type = CustomerActionTypes.RemoveCustomerClaim;
 }
 
 export type CustomerAction = LoadCustomer | CustomerLoaded | CustomerLoadError 
-| CustomerSelected | CustomerSelectedError | CreateUserCustomer | CreateUserCustomerError 
-| UserCustomerCreated | UserCustomerCreatedError | 
-  SaveCustomer | SaveCustomerError | CustomerSaved | CustomerSavedError | CustomerClaimAdded | SelectCurrentCustomer | RemoveCustomerClaim;
+| CustomerSelected | CustomerSelectedError | 
+  PromptForTrial |
+  SaveCustomer | SaveCustomerError | CustomerSaved | CustomerSavedError | SelectCurrentCustomer | RemoveCustomerClaim;
 
 export const fromCustomerActions = {
   LoadCustomer,
@@ -106,15 +87,11 @@ export const fromCustomerActions = {
   CustomerLoadError,
   CustomerSelected,
   CustomerSelectedError,
-  CreateUserCustomer,
-  CreateUserCustomerError,
-  UserCustomerCreated,
-  UserCustomerCreatedError,
   SaveCustomer,
   SaveCustomerError,
   CustomerSaved,
   CustomerSavedError,
-  CustomerClaimAdded,
   SelectCurrentCustomer,
-  RemoveCustomerClaim
+  RemoveCustomerClaim,
+  PromptForTrial
 };

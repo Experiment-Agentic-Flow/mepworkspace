@@ -25,7 +25,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   laborUnits: LaborUnits[] = [...Object.values(LaborUnits)];
   uoms: string[]  = [...Object.values(MeasurementSystem)];
   estimates$ = this.estimateFacade.allEstimates$;
-
+  buttonText: string;
   @Input() estimateViewModel: EstimateViewModel;
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
   @Output() canceled: EventEmitter<boolean> = new EventEmitter();
@@ -38,6 +38,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.maxDate = this.addDays(this.maxDate, 365);
     this.estimateViewModelClone = { ...this.estimateViewModel };
+    this.estimateViewModelClone.id ? this.buttonText = "Edit estimate": this.buttonText = "Create estimate";    
   }
 
   addDays(date, daysToAdd) {

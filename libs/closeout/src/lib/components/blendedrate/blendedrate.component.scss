@@ -1,5 +1,32 @@
-input[type="number"]::-webkit-outer-spin-button,
-input[type="number"]::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
+// input[type="number"]::-webkit-outer-spin-button,
+// input[type="number"]::-webkit-inner-spin-button {
+//     -webkit-appearance: none;
+//     margin: 0;
+// }
+
+/*https://www.devexpress.com/Support/Center/Question/Details/T594957/text-alignment-within-devextreme-numberbox*/
+::ng-deep .numberAlign input {
+  text-align: right;
+}
+
+.direct-labor-title {
+  font-size: 14px;
+  font-weight: 600;
+  border-right: 1px solid #E2E2E7;
+  margin: -17px 0px;
+  padding: 17.5px 15px;
+}
+
+// @media screen and (max-width: 1200px) {
+//   .direct-labor-title {
+//     border-right: none;
+//     margin: 0px;
+//     padding: 0 15px 15px 15px;
+//   }
+// }
+
+.rate-section-title {
+  font-size: 12px;
+  font-weight: bold;
+  color: #363545;
 }

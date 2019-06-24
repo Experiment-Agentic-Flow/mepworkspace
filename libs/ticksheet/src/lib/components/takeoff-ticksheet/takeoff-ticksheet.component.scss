@@ -1,9 +1,6 @@
-
-
-::ng-deep #ticksheetGridView .dx-datagrid-header-panel   {
+::ng-deep #ticksheetGridView .dx-datagrid-header-panel {
   height: 50px !important;
 }
-
 
 /* ::ng-deep .dx-editor-cell.dx-focused {
   overflow: visible!important;
@@ -12,15 +9,60 @@
   overflow: visible!important;
 } */
 
-::ng-deep .customColor{
+::ng-deep #ticksheetGridView dx-text-box {
+  height: 40px;
+
+  & div.dx-texteditor-container {
+    height: 40px;
+
+    & input {
+      height: 40px;
+    }
+  }
+}
+
+::ng-deep #ticksheetGridView dx-select-box {
+  height: 40px;
+  
+  & div.dx-dropdowneditor-input-wrapper.dx-selectbox-container {
+    height: 40px;
+
+    & .dx-texteditor-container{
+      height: 40px;
+
+      & input {
+        height: 40px;
+      }
+    }
+  }
+}
+
+::ng-deep #ticksheetGridView ng-select {
+  height: 40px;
+  
+  & div.ng-select-container {
+    height: 40px;
+    min-height: 40px;
+
+    // & .dx-texteditor-container{
+    //   height: 40px;
+
+    //   & input {
+    //     height: 40px;
+    //   }
+    // }
+  }
+}
+
+::ng-deep .customColor {
   background-color: lightgreen;
 }
 
-::ng-deep tr.dx-header-row>td.dx-datagrid-action {
+::ng-deep tr.dx-header-row > td.dx-datagrid-action {
   text-align: left !important;
 }
 
-.ticksheet-link{
+.ticksheet-link {
   margin-bottom: 16px;
 }
 
@@ -36,8 +78,71 @@
 }
 
 .searchAuditTextBox {
-  width: 450px;
+  width: 418px;
   display: flex;
   margin-top: 5px;
-  padding: 5px;
+  padding-left: 10px;
+}
+
+#input_container {
+  position: relative;
+  margin: 0;
+  padding-left: 15px;
+}
+
+#input {
+  margin: 0;
+  padding-right: 30px;
+  padding-left: 30px;
+  padding-bottom: 30px;
+}
+
+#input_img {
+  position: absolute;
+  bottom: 8px;
+  left: 0px;
+  width: 18px;
+  height: 18px;
+  padding-left: 20px;
+}
+
+// Full page ticksheet styles
+.noOstTicksheet {
+  padding: 0px;
+}
+
+.noOstTicksheet #btnSaveData,
+.noOstTicksheet #btnAddItem {
+  display: inline-block;
+  width: 184px;
+  padding: 0px;
+  height: 32px;
+  line-height: 32px;
+  vertical-align: middle;
+  font-size: 12px;
+  margin-left: 8px;
+}
+
+.noOstTicksheet .drawing-select-holder {
+  width: 184px;
+  display: inline-block;
+  vertical-align: bottom;
+}
+
+.noOstTicksheet #ticksheetGridView {
+  margin-top: 16px;
+}
+
+.input-group-prepend button {
+  padding: 0 5px;
+}
+
+
+// Sidebar ticksheet
+.ostTicksheet {
+  padding-top: 20px;
+}
+
+.ostTicksheet .drawing-select-holder {
+  padding: 20px 0px;
 }

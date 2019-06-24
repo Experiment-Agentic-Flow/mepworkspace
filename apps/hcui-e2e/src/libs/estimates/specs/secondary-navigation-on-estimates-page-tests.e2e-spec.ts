@@ -6,8 +6,9 @@ describe('Secondary navigation on estimates page', () => {
     const takeoffPage = new TakeoffPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
 
-    beforeAll(() => {
-        loginIfUserIsNotAlreadyLoggedIn();
+    beforeAll(async (done) => {
+        await loginIfUserIsNotAlreadyLoggedIn();
+        done();
     })
 
     it('Test 1 - should not  display secondary navigation row', ()=>{

@@ -5,7 +5,8 @@ import { DxDataGridTestDoubleComponent, DxoHeaderFilterTestDoubleComponent,
   DxoEditingTestDoubleComponent, DxoTextsTestDoubleComponent, DxoSelectionTestDoubleComponent, DxoColumnChooserTestDoubleComponent, 
   DxoExportTestDoubleComponent, DxiGroupItemTestDoubleComponent, DxoGroupPanelTestDoubleComponent, DxoSummaryTestDoubleComponent, 
   DxoFilterPanelTestDoubleComponent, DxoGroupingTestDoubleComponent, DxoFormatTestDoubleComponent, DxoFilterRowTestDoubleComponent,
-  DxoScrollingTestDoubleComponent, DxoPagerTestDoubleComponent, DxoLoadPanelTestDoubleComponent, DxoSortingTestDoubleComponent
+  DxoScrollingTestDoubleComponent, DxoPagerTestDoubleComponent, DxoLoadPanelTestDoubleComponent, DxoSortingTestDoubleComponent,
+  DxoStateStoringTestDoubleComponent, DxiSortByGroupSummaryInfoTestDoubleComponent
 } 
 from './doubles/dx-data-grid.test-double';
 
@@ -44,7 +45,7 @@ const exported = [DxDataGridTestDoubleComponent, DxoHeaderFilterTestDoubleCompon
   DxoFormatTestDoubleComponent, DxoFilterRowTestDoubleComponent, DxoScrollingTestDoubleComponent, DxCheckBoxTestDoubleComponent,
   DxValidatorTestDoubleComponent, DxValidationSummaryTestDoubleComponent, DxValidationGroupTestDoubleComponent,
   DxoFilterRowTestDoubleComponent, DxoScrollingTestDoubleComponent, DxNumberBoxTestDoubleComponent, DxLookupTestDoubleComponent, DxPopoverTestDoubleComponent,
-  DxoSortingTestDoubleComponent,DxDropDownBoxComponent, DxoSearchEditorOptionTestDoubleComponent
+  DxoSortingTestDoubleComponent,DxDropDownBoxComponent, DxoSearchEditorOptionTestDoubleComponent, DxoStateStoringTestDoubleComponent, DxiSortByGroupSummaryInfoTestDoubleComponent
 ];
 
 @NgModule({

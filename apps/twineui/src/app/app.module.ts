@@ -10,26 +10,13 @@ import { ParentnavComponent } from './parentnav/parentnav.component';
 import { StoreModule } from '@ngrx/store';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
-import { EstimatesModule } from '@hcworkspace/estimates';
-import { AccountModule } from '@hcworkspace/account';
 import { AppRoutingModule } from './app-routing.module';
-import { TakeoffModule } from '@hcworkspace/takeoff';
-import { DrawingsModule } from '@hcworkspace/drawings';
 import { PersistModule } from '@hcworkspace/persist';
-import { AdminpicklistModule } from '@hcworkspace/adminpicklist';
-import { PicklistModule } from '@hcworkspace/picklist';
 import { reducers, metaReducers } from './+state/app.reducer';
 import { EffectsModule } from '@ngrx/effects';
-import { drawingsConfig } from './module-configs/drawingsConfig';
-import { TicksheetModule } from '@hcworkspace/ticksheet';
 import { persistConfig } from './module-configs/persistConfig';
 import { OrchestrationEffects } from './+state/orchestration.effects';
-import { EstimatesResolverService } from './services/estimates-resolver.service';
-import { DrawingsResolverService } from './services/drawings-resolver.service';
-import { RedirectGuard } from './services/redirect.guard';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
-import { CloseoutModule } from '@hcworkspace/closeout';
-import { SummaryModule } from '@hcworkspace/summary';
 import { TwinePersistModule } from '@hcworkspace/twine-persist';
 import { TwineLibrariesModule } from '@hcworkspace/twine-libraries';
 import { MatIconModule, MatIconRegistry } from '@angular/material';
@@ -38,8 +25,7 @@ import { DomSanitizer } from "@angular/platform-browser";
 import { CommonSvgIconCollection } from "../assets/images/CommonSvgIconCollection";
 import { NavigationSvgIconCollection } from "../assets/images/NavigationSvgIconCollection";
 import { WizardSvgIconCollection } from "../assets/images/WizardSvgIconCollection";
-import { summaryConfig } from './module-configs/summaryConfig';
-
+import { TwineCommonModule } from "@hcworkspace/twine-libraries";
 // TODO: Location and sharing w/ others
 import { TwineLocComponent } from './TwineLocComponent';
 import { LoggerModule } from '@hcworkspace/logger';
@@ -60,15 +46,6 @@ const env = browserWindow['__environment'] || {}
     DxPopoverModule,
     NxModule.forRoot(),
     AuthenticateModule,
-    EstimatesModule,
-    TakeoffModule,
-    DrawingsModule.forRoot(drawingsConfig),
-    TicksheetModule,
-    AccountModule,
-    AdminpicklistModule,
-    SummaryModule.forRoot(summaryConfig),
-    CloseoutModule,
-    PicklistModule,
     MatIconModule,
     PersistModule.forRoot(persistConfig),
     LoggerModule.forRoot(loggerConfig),
@@ -81,8 +58,8 @@ const env = browserWindow['__environment'] || {}
     // !env.production ? StoreDevtoolsModule.instrument() : [],
     StoreDevtoolsModule.instrument(), // I've turned this on full time because the new way of setting config values isn't getting production set correctly.
     // we'll have to revisit prior to release
-    AppRoutingModule
-
+    AppRoutingModule,
+    TwineCommonModule
   ],
   bootstrap: [AppComponent]
 })

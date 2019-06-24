@@ -6,6 +6,8 @@ import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { deleteAllEstimates } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { formatNumber } from "@angular/common";
+import { browser, ExpectedConditions } from "protractor";
+import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
 
 describe('Ungrouped Priced Items - Roll up same items tests', () => {
     const estimateName = generateUniqueName('PricedItemsRollUpSameItemsTests');
@@ -138,12 +140,9 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
         }
     ]
 
-    beforeAll(async () => {
-        await seeder.login(
-            process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
-
-        await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
-
+    beforeAll(async (done) => {
+        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
+        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
         await seeder.seedData(
             estimateName,
             '0000001',
@@ -151,10 +150,12 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
             dataArray);
 
         await loginIfUserIsNotAlreadyLoggedIn();
+        await browser.refresh();
+        await browser.executeScript(deleteLocalStorageGridUserStateKey);
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
-        await pricedItemsPage.sortByColumn(PricedItemsGridColumns.ItemDescription);
+        done();
     })
 
     afterAll(() => {
@@ -168,47 +169,6 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
     it('Test 2 - ensure that grid values are correct for row 0', async () => {
         const cellValuesForRow = await pricedItemsPage.getAllCellValuesForRow(0);
 
-        const rolledUpQuantity = dataArray[2].quantity + dataArray[3].quantity;
-        const totalPrice = formatNumber(rolledUpQuantity * dataArray[2].netPrice, '' + localisation, '1.2-2');
-        const totalLabor = formatNumber(rolledUpQuantity * dataArray[2].unitLabor, '' + localisation, '1.3-3');
-
-        expect(cellValuesForRow).toEqual([
-            dataArray[2].itemType,
-            dataArray[2].itemName,
-            dataArray[2].sizeId,
-            dataArray[2].manufacturerName,
-            formatNumber(rolledUpQuantity, '' + localisation, '1.2-2')+' ',
-            formatNumber(dataArray[2].unitPrice, '' + localisation, '1.2-2'),
-            formatNumber(dataArray[2].discountMultiplier, '' + localisation, '1.3-3'),
-            formatNumber(dataArray[2].netPrice, '' + localisation, '1.2-2'),
-            formatNumber(dataArray[2].unitLabor, '' + localisation, '1.3-3'),
-            totalPrice,
-            totalLabor]);
-    })
-
-    it('Test 3 - ensure that grid values are correct for row 1', async () => {
-        const cellValuesForRow = await pricedItemsPage.getAllCellValuesForRow(1);
-
-        const totalPrice = formatNumber(dataArray[4].quantity * dataArray[4].netPrice, '' + localisation, '1.2-2');
-        const totalLabor = formatNumber(dataArray[4].quantity * dataArray[4].unitLabor, '' + localisation, '1.3-3');
-
-        expect(cellValuesForRow).toEqual([
-            dataArray[4].itemType,
-            dataArray[4].itemName,
-            dataArray[4].sizeId,
-            dataArray[4].manufacturerName,
-            formatNumber(dataArray[4].quantity, '' + localisation, '1.2-2')+' ',
-            formatNumber(dataArray[4].unitPrice, '' + localisation, '1.2-2'),
-            formatNumber(dataArray[4].discountMultiplier, '' + localisation, '1.3-3'),
-            formatNumber(dataArray[4].netPrice, '' + localisation, '1.2-2'),
-            formatNumber(dataArray[4].unitLabor, '' + localisation, '1.3-3'),
-            totalPrice,
-            totalLabor]);
-    })
-
-    it('Test 4 - ensure that grid values are correct for row 2', async () => {
-        const cellValuesForRow = await pricedItemsPage.getAllCellValuesForRow(2);
-
         const rolledUpQuantity = dataArray[0].quantity + dataArray[1].quantity;
         const totalPrice = formatNumber(rolledUpQuantity * dataArray[0].netPrice, '' + localisation, '1.2-2');
         const totalLabor = formatNumber(rolledUpQuantity * dataArray[0].unitLabor, '' + localisation, '1.3-3');
@@ -218,7 +178,7 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
             dataArray[0].itemName,
             dataArray[0].sizeId,
             dataArray[0].manufacturerName,
-            formatNumber(rolledUpQuantity, '' + localisation, '1.2-2')+' ',
+            formatNumber(rolledUpQuantity, '' + localisation, '1.2-2') + ' ',
             formatNumber(dataArray[0].unitPrice, '' + localisation, '1.2-2'),
             formatNumber(dataArray[0].discountMultiplier, '' + localisation, '1.3-3'),
             formatNumber(dataArray[0].netPrice, '' + localisation, '1.2-2'),
@@ -227,8 +187,30 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
             totalLabor]);
     })
 
-    it('Test 5 - ensure that grid values are correct for row 3', async () => {
-        const cellValuesForRow = await pricedItemsPage.getAllCellValuesForRow(3);
+    it('Test 3 - ensure that grid values are correct for row 1', async () => {
+        const cellValuesForRow = await pricedItemsPage.getAllCellValuesForRow(1);
+
+
+        const rolledUpQuantity = dataArray[2].quantity + dataArray[3].quantity;
+        const totalPrice = formatNumber(rolledUpQuantity * dataArray[2].netPrice, '' + localisation, '1.2-2');
+        const totalLabor = formatNumber(rolledUpQuantity * dataArray[2].unitLabor, '' + localisation, '1.3-3');
+
+        expect(cellValuesForRow).toEqual([
+            dataArray[2].itemType,
+            dataArray[2].itemName,
+            dataArray[2].sizeId,
+            dataArray[2].manufacturerName,
+            formatNumber(rolledUpQuantity, '' + localisation, '1.2-2') + ' ',
+            formatNumber(dataArray[2].unitPrice, '' + localisation, '1.2-2'),
+            formatNumber(dataArray[2].discountMultiplier, '' + localisation, '1.3-3'),
+            formatNumber(dataArray[2].netPrice, '' + localisation, '1.2-2'),
+            formatNumber(dataArray[2].unitLabor, '' + localisation, '1.3-3'),
+            totalPrice,
+            totalLabor]);
+    })
+
+    it('Test 4 - ensure that grid values are correct for row 2', async () => {
+        const cellValuesForRow = await pricedItemsPage.getAllCellValuesForRow(2);
 
         const totalPrice = formatNumber(dataArray[5].quantity * dataArray[5].netPrice, '' + localisation, '1.2-2');
         const totalLabor = formatNumber(dataArray[5].quantity * dataArray[5].unitLabor, '' + localisation, '1.3-3');
@@ -238,11 +220,31 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
             dataArray[5].itemName,
             dataArray[5].sizeId,
             dataArray[5].manufacturerName,
-            formatNumber(dataArray[5].quantity, '' + localisation, '1.2-2')+' ',
+            formatNumber(dataArray[5].quantity, '' + localisation, '1.2-2') + ' ',
             formatNumber(dataArray[5].unitPrice, '' + localisation, '1.2-2'),
             formatNumber(dataArray[5].discountMultiplier, '' + localisation, '1.3-3'),
             formatNumber(dataArray[5].netPrice, '' + localisation, '1.2-2'),
             formatNumber(dataArray[5].unitLabor, '' + localisation, '1.3-3'),
+            totalPrice,
+            totalLabor]);
+    })
+
+    it('Test 5 - ensure that grid values are correct for row 3', async () => {
+        const cellValuesForRow = await pricedItemsPage.getAllCellValuesForRow(3);
+
+        const totalPrice = formatNumber(dataArray[4].quantity * dataArray[4].netPrice, '' + localisation, '1.2-2');
+        const totalLabor = formatNumber(dataArray[4].quantity * dataArray[4].unitLabor, '' + localisation, '1.3-3');
+
+        expect(cellValuesForRow).toEqual([
+            dataArray[4].itemType,
+            dataArray[4].itemName,
+            dataArray[4].sizeId,
+            dataArray[4].manufacturerName,
+            formatNumber(dataArray[4].quantity, '' + localisation, '1.2-2') + ' ',
+            formatNumber(dataArray[4].unitPrice, '' + localisation, '1.2-2'),
+            formatNumber(dataArray[4].discountMultiplier, '' + localisation, '1.3-3'),
+            formatNumber(dataArray[4].netPrice, '' + localisation, '1.2-2'),
+            formatNumber(dataArray[4].unitLabor, '' + localisation, '1.3-3'),
             totalPrice,
             totalLabor]);
     })
@@ -259,7 +261,7 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
             dataArray[6].itemName,
             dataArray[6].sizeId,
             dataArray[6].manufacturerName,
-            formatNumber(rolledUpQuantity, '' + localisation, '1.2-2')+' ',
+            formatNumber(rolledUpQuantity, '' + localisation, '1.2-2') + ' ',
             formatNumber(dataArray[6].unitPrice, '' + localisation, '1.2-2'),
             '',
             formatNumber(dataArray[6].netPrice, '' + localisation, '1.2-2'),

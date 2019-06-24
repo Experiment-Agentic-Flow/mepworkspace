@@ -1,31 +1,15 @@
-import { CustomerAction, CustomerActionTypes, CustomerSaved } from './customer.actions';
+import { CustomerAction, CustomerActionTypes } from './customer.actions';
 
-/**
- * Interface for the 'Customer' data used in
- *  - CustomerState, and
- *  - customerReducer
- *
- *  Note: replace if already defined in another module
- */
 
-/* tslint:disable:no-empty-interface */
- 
- 
-export interface Customer
-{
-    id: string;
-    name: string;
-    users: User[]; 
-    //adminUsers: User[]; 
-}
+export const CUSTOMER_FEATURE_KEY = 'customer';
 
-export interface User
-{
-    uuid: string;
-    firstName: string;
-    lastName: string;
-    email: string;
-    isAdmin: boolean;
+export interface Customer {
+	accountId: string;
+	accountName: string;
+	expiration: string;
+	licenseState: number;
+	sku: string;
+	uuid: string;
 }
 
 export interface CustomerState {
@@ -34,7 +18,7 @@ export interface CustomerState {
   loaded: boolean; // has the Customer list been loaded
   error?: any; // last none error (if any)
   deletedUserIndex: -1;
-  jwtHasCustomerClaim: boolean;
+  customer: Customer;
 }
 
 export const initialStateCust: CustomerState = {
@@ -42,7 +26,7 @@ export const initialStateCust: CustomerState = {
   loaded: false,
   deletedUserIndex: -1,
   selectedId: null,
-  jwtHasCustomerClaim: false
+  customer: null
 };
 
 export function customerReducer(
@@ -61,7 +45,6 @@ export function customerReducer(
     case CustomerActionTypes.SelectCurrentCustomer: {
       state = {
         ...state,
-        jwtHasCustomerClaim: false
       };
       break;
     }
@@ -70,23 +53,24 @@ export function customerReducer(
       state = {
         ...state,
        loaded: true,
-       selectedId: action.customerId
+       selectedId: action.payload.accountId,
+       customer: action.payload
       };
       break;
     }
 
-    case CustomerActionTypes.CustomerClaimAdded: {
-      state = {
-        ...state,
-        jwtHasCustomerClaim: true,
-      };
-      break;
-    }
+    // case CustomerActionTypes.CustomerClaimAdded: {
+    //   state = {
+    //     ...state,
+    //     // jwtHasCustomerClaim: true,
+    //   };
+    //   break;
+    // }
 
     case CustomerActionTypes.RemoveCustomerClaim: {
       state = {
         ...state,
-        jwtHasCustomerClaim: false,
+        loaded: false,
       };
       break;
     }
