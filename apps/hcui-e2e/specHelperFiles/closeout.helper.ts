@@ -105,18 +105,25 @@ export class CloseoutHelper {
 
     };
 
-    public closeoutLaborDirectLaborCrewRateDefaultOption(): any {
+    private sharedStepsForCloseoutDirectLaborCrewRate(): any {
 
         let menuPage = new MenuPage();
         let summaryPage = new SummaryPage();
-        let closeoutPage = new CloseoutPage();
-        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+        let closeoutPage = new CloseoutPage();        
 
         menuPage.clickSummaryLink();
 
         summaryPage.clickNextCloseoutButton();
 
         closeoutPage.clickDirectLaborStartButton();
+
+    };
+
+    public closeoutLaborDirectLaborCrewRateDefaultOption(): any {
+
+        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+
+        this.sharedStepsForCloseoutDirectLaborCrewRate();        
 
         let value = '123';
         closeoutDirectLaborPage.enterValueInForemanQuantityTextBox(value);
@@ -132,6 +139,37 @@ export class CloseoutHelper {
         let result = closeoutDirectLaborPage.returnValueInForemanQuantityTextBox();
 
         return result;
+    };
+
+    public closeoutLaborDirectLaborCrewRateSwitchUse(): any {
+
+        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+
+        this.sharedStepsForCloseoutDirectLaborCrewRate();
+
+        closeoutDirectLaborPage.clickBlendedRateLink();
+
+        closeoutDirectLaborPage.clickUseBlendedRateOnPopupButton();
+
+        closeoutDirectLaborPage.clickCenterGrid();
+
+        closeoutDirectLaborPage.clickUseLineItemCrewRateOnPopupButton();
+
+        let value = '123';
+        closeoutDirectLaborPage.enterValueInForemanQuantityTextBox(value);
+
+        closeoutDirectLaborPage.clickForemanCostTextBox();
+
+    };
+
+    public verifyCloseoutLaborDirectLaborCrewRateSwitchUse(): any {
+
+        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+
+        let result = this.verifyCloseoutLaborDirectLaborCrewRateDefaultOption();
+
+        return result;
+
     };
 
 }; // end CloseoutHelper
