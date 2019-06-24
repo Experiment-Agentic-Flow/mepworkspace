@@ -14,7 +14,6 @@ describe('UniqueDrawingNameValidatorDirective', () => {
     it('should pass validation if the current drawing name is the same as the original drawing name', () => {
       const mockDrawingFacade = {};
       const subject = new UniqueDrawingNameValidatorDirective(<any>mockDrawingFacade);
-      //jasmine.createSpy(''
       subject.originalName = 'drawing-name';
 
       const emits = [];
