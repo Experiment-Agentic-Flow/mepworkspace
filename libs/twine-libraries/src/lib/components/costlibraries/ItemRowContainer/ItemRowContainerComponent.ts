@@ -115,8 +115,8 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
         //this.selected.item = this.isExpanded ? this.item : null;
 
         if (! this.selected.itemRow) {
-            let div = document.getElementById("items-list");
-            let scrollTop = div.scrollTop;
+            //let div = document.getElementById("items-list");
+            //let scrollTop = div.scrollTop;
             //this.selected.scrollY = scrollTop;
             this.selected.itemRow = this.itemRow;
             this.selected.itemRow.isExpanded = true;
