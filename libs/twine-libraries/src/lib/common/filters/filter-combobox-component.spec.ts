@@ -49,7 +49,7 @@ describe(FilterComboBoxComponent.name, () => {
 
     it("should have required UI", ()=>{
       let helper = new TestHelper(fixture.debugElement);
-      helper.mustHaveIds([component.id, `${component.id}-text`, "ok-button", "cancel-button", "byvalue", "select-all", "clear", "value-input"]);
+      helper.mustHaveIds([component.id, `${component.id}-text`, "ok-button", "cancel-button", "byvalue", "select-all", "clear", `${component.id}-value-input`]);
       helper.cantHaveIds(["bycondition"]);
 
       for (let i = 0; i < component.filterSource.source.length; i++){
@@ -80,14 +80,6 @@ describe(FilterComboBoxComponent.name, () => {
     });
 
     it("can open drop down and close it", ()=>{
-      component.openDropDown();
-      fixture.detectChanges();
-      expect(component.hideFilter).toBeTruthy();
-
-      component.cancelFilter();
-      fixture.detectChanges();
-      expect(component.hideFilter).toBeFalsy();
-
       component.openDropDown();
       fixture.detectChanges();
 
