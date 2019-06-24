@@ -4,27 +4,49 @@
       <div class="container my-5">
         <div class="card mx-auto">
           <div class="card-body">
-
-
             <div class="btn-group buttons">
-
               <dx-button #revertNUD (onClick)="onDiscarWIP()" text="Revert Changes" id="btnRevertNUD"
                 hint="Revert to Published" icon="fa fa-undo-alt"></dx-button>
               <dx-button #publishNUD (onClick)="onPublishNUD()" text="Publish to users" id="btnPublishNUD"
                 hint="Publish to Tenant" icon="fa fa-cloud-upload-alt"></dx-button>
               <dx-button #newSystemButton (onClick)="onCreateSystem()" text="New System" type="default"
-                 id="btnAddSystem" hint="Add new system"  icon="fa fa-plus-square"> 
+                id="btnAddSystem" hint="Add new system" icon="fa fa-plus-square">
               </dx-button>
             </div>
-            <dx-list [items]="systems" itemTemplate="item" labelLocation="top" selectionMode="single"
+          
+            <dx-list [dataSource]="systemsDataSource" itemTemplate="item" labelLocation="top" selectionMode="single"
               noDataText="No Systems Created" [focusStateEnabled]="false" [activeStateEnabled]="false"
-              (onItemRendered)="onItemRendered($event)">
-              <!-- [scrollByContent]="true" 
-              [scrollByThumb]="true" [useNativeScrolling]="true"
-              showScrollbar="always" -->
+              (onItemRendered)="onItemRendered($event)" [allowItemReordering]="true" [searchEnabled]="true"
+              searchExpr="name" (onItemReordered)="itemReordered($event)">
+
+              <dxo-search-editor-options placeholder="Search by system name" [elementAttr]="{ class: 'system-search'}">
+              </dxo-search-editor-options>
               <div *dxTemplate="let item of 'item'; let i = index">
-                <mep-picklist-update [system]=item (picklistUpdateVisible)="onPicklistUpdateVisible($event)"
-                  [allpicklists]="allpicklists" (deleteSystemSelected)="onDeleteSystemSelected($event)">
+                <div [ngStyle]="{'background-color': item.color, 'width':'24px', 'height':'24px', 'float': 'left'}">
+                </div>
+                <div style="float: left; padding-left: 20px; font-weight: bold"> {{item.name}}
+                  ({{item?.measurementSystem.toString()}}) </div>
+                <br>
+                <div style="float: left; padding-left: 20px;">
+                  <i class="ticons ticons-chevron_down" id="iconMovePartTop"
+                    (click)="$event.stopPropagation(); itemReordered({ fromIndex: i, toIndex: systems.length });"
+                    title="Move To Bottom">Move To Bottom
+                  </i>
+
+                  <i class="ticons ticons-chevron_up" id="iconMovePartTop"
+                    (click)="$event.stopPropagation(); itemReordered({ fromIndex: i, toIndex: 0 });"
+                    title="Move To Top">Move To
+                    Top
+                  </i>
+                </div>
+                <p style="float: right; padding-right: 20px;">
+                  <span (click)="onPicklistUpdateVisible(item)" title="Manage Picklists"><img
+                      src="assets/images/pencil_icon.svg" id="editImage">&nbsp;&nbsp;Edit&nbsp;&nbsp;</span>
+                  <span (click)="onDeleteSystemSelected(item, i)" title="Delete System"><img
+                      src="assets/images/delete_icon.png" id="deleteImage">&nbsp;&nbsp;Delete</span>
+                </p>
+
+                <mep-picklist-update [system]=item [allpicklists]="allpicklists">
                 </mep-picklist-update>
               </div>
             </dx-list>
@@ -38,11 +60,12 @@
 
 
 <div *ngIf="picklistPartVisible">
-  <mep-picklist-part [system]="selectedSytem" [manufacturers]="manufacturers" [allpicklists]="allpicklists"
+  <mep-picklist-part [system]="selectedSystem" [manufacturers]="manufacturers" [allpicklists]="allpicklists"
     (backButtonClicked)="onBackButtonClicked($event)" (saveSystemWithPicklist)="onSaveSystemWithPicklist($event)"
     (addNewBDItem)="onAddNewBDItem($event)" (editSelectedPicklist)="onEditSelectedPicklist($event)"
     (deleteSelectedPicklist)="onDeleteSelectedPicklist($event)" (selectedPicklistEmit)="onSelectedPicklistEmit($event)"
-    (picklistNameUniqueEmit)="onPicklistNameUniqueEmit($event)" (BDPartUniqueEmit)="onBDPartUniqueEmit($event)">
+    (picklistNameUniqueEmit)="onPicklistNameUniqueEmit($event)" (BDPartUniqueEmit)="onBDPartUniqueEmit($event)"
+    (reorderParts)="onReorderParts($event)" (reorderPicklists)="onReorderPicklists($event)" (editSingleSystem)="onEditSingleSystem($event)">
   </mep-picklist-part>
 </div>
 
@@ -73,8 +96,8 @@
             message="This System is in use.  Enter a unique System.">
           </dxi-validation-rule>
         </dxi-item>
-        <dxi-item dataField="measurementSystem" editorType="dxRadioGroup" [editorOptions]="{ items: uoms, layout:'vertical'}"
-          [label]="{text: 'Measurement Units'}">
+        <dxi-item dataField="measurementSystem" editorType="dxRadioGroup"
+          [editorOptions]="{ items: uoms, layout:'vertical'}" [label]="{text: 'Measurement Units'}">
           <dxi-validation-rule type="required" message="Units is required"></dxi-validation-rule>
         </dxi-item>
 
@@ -82,7 +105,7 @@
         </dxi-item>
         <dxi-item>
           <div style="text-align: center;">
-            <dx-button text="Cancel" (onClick)="onCancel()" id="estimateCancelButton" width='100px'></dx-button>
+            <dx-button text="Cancel" (onClick)="onCancel()" id="newSystemCancelButton" width='100px'></dx-button>
           </div>
         </dxi-item>
 

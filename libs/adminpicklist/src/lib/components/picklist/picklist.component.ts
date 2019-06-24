@@ -1,8 +1,11 @@
 import { AddPartModel } from './../../model/addPart.model';
-import { Component, OnInit, Input, EventEmitter, Output, ViewChild } from '@angular/core';
-import { SystemViewModel, PickListViewModel, ManufacturerViewModel, ContextSetting, MeasurementSystem } from '@hcworkspace/persist';
+import { Component, OnInit, Input, EventEmitter, Output, ViewChild, OnDestroy } from '@angular/core';
+import { SystemViewModel, PickListViewModel, ManufacturerViewModel, ContextSetting, MeasurementSystem, ItemService } from '@hcworkspace/persist';
 import { DxFormComponent } from 'devextreme-angular';
 import { ToastService } from '@hcworkspace/utils-common';
+import DataSource from 'devextreme/data/data_source';
+import ArrayStore from 'devextreme/data/array_store';
+import { takeWhile } from 'rxjs/operators';
 
 
 class SystemData implements SystemViewModel {
@@ -24,7 +27,7 @@ class SystemData implements SystemViewModel {
   templateUrl: './picklist.component.html',
   styleUrls: ['./picklist.component.scss']
 })
-export class PicklistComponent implements OnInit {
+export class PicklistComponent implements OnInit, OnDestroy {
   @Input() systems: SystemViewModel[];
   @Input() manufacturers: ManufacturerViewModel[];
   @Input() allpicklists: PickListViewModel[];
@@ -35,17 +38,21 @@ export class PicklistComponent implements OnInit {
   @Output() saveSystems: EventEmitter<SystemViewModel[]> = new EventEmitter();
   @Output() saveSystemWithPicklist: EventEmitter<PickListViewModel[]> = new EventEmitter();
   @Output() addNewBDItem: EventEmitter<AddPartModel> = new EventEmitter();
-  @Output() deleteSystemSelected: EventEmitter<string> = new EventEmitter();
+  @Output() deleteSystemSelected: EventEmitter<SystemViewModel> = new EventEmitter();
   @Output() editSelectedPicklist: EventEmitter<PickListViewModel> = new EventEmitter();
+  @Output() reorderParts: EventEmitter<PickListViewModel> = new EventEmitter();
+  @Output() reorderPicklists: EventEmitter<PickListViewModel[]> = new EventEmitter();
   @Output() deleteSelectedPicklist: EventEmitter<PickListViewModel> = new EventEmitter();
   @Output() publishPicklists: EventEmitter<any> = new EventEmitter();
   @Output() discardDirtyPicklists: EventEmitter<any> = new EventEmitter();
   @Output() selectedPicklistEmit: EventEmitter<PickListViewModel> = new EventEmitter();
+  @Output() editSingleSystem: EventEmitter<SystemViewModel> = new EventEmitter();
   @ViewChild(DxFormComponent) newSystemForm: DxFormComponent;
+  systemsDataSource: DataSource;
+   
   currentColor = "#ffc0cb";
-
-  uoms: string[];
-
+  uoms: string[]  = [...Object.values(MeasurementSystem)];
+  onSystemsReorderd$ = this.picklistService.onSystemsReorderd;
   newSystem: SystemViewModel = {
     id: '',
     estimateId: '',
@@ -72,28 +79,35 @@ export class PicklistComponent implements OnInit {
   isPopupVisible = false;
   picklistUpdateVisible: boolean;
   picklistPartVisible: boolean;
-  selectedSytem: SystemViewModel;
+  selectedSystem: SystemViewModel;
   selected: PickListViewModel;
   picklistNameUniqueVal: boolean;
-  constructor(private toastService: ToastService) { this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this); }
+  alive=true;
+
+  constructor(private toastService: ToastService, private picklistService: ItemService) { this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this); }
 
   ngOnInit() {
+    this.monitorNewSystems();
+    this.setDataSource();
     this.picklistUpdateVisible = true;
     this.picklistPartVisible = false;
-    this.initUomOptions();
   }
-
-  initUomOptions() {
-    const units = Array<string>();
-    for (const key in MeasurementSystem) {
-      if (MeasurementSystem.hasOwnProperty(key)) {
-        units.push(MeasurementSystem[key].toString());
+  monitorNewSystems(){
+    this.picklistService.onSystemsToUpdate.pipe(takeWhile(() => this.alive)).subscribe(systemRecs => {
+      if (systemRecs) {
+        this.systems = systemRecs;
+         this.setDataSource();
       }
-    }
-    this.uoms = units;
+    });
   }
 
-
+  setDataSource(){
+    this.systemsDataSource = new DataSource({
+      store: new ArrayStore({
+        data: this.systems,
+      })
+    });
+  }
   onItemRendered(e) {
     e.itemElement.style.border = "solid"
     e.itemElement.style.borderColor = "black"
@@ -103,8 +117,8 @@ export class PicklistComponent implements OnInit {
     return e.itemData;
   }
 
-  onPicklistUpdateVisible(e) {
-    this.selectedSytem = e;
+  onPicklistUpdateVisible(e: SystemViewModel) {
+    this.selectedSystem = e;
     this.picklistUpdateVisible = false;
     this.picklistPartVisible = true;
     this.picklistPartShown.emit(true);
@@ -125,7 +139,9 @@ export class PicklistComponent implements OnInit {
       return;
     }
 
-    const systemMissingPickllist = this.allpicklists.find(x => x.systems.length === 0 && (x.context === ContextSetting.Seed || x.context === ContextSetting.Seed_Publish));
+    // const systemMissingPickllist = this.allpicklists.find(x => x.systems.length === 0 && (x.context === ContextSetting.Seed || x.context === ContextSetting.Seed_Publish));
+    const systemMissingPickllist = this.allpicklists.find(x => x.systemOrder.length === 0 && (x.context === ContextSetting.Seed || x.context === ContextSetting.Seed_Publish));
+
     if (systemMissingPickllist) {
       this.toastService.error("At least one picklist is required per system.");
       return;
@@ -154,7 +170,6 @@ export class PicklistComponent implements OnInit {
     this.saveSystemWithPicklist.emit(e);
   }
 
-
   onFormSubmit(e) {
     const data: SystemData = new SystemData();
     data.color = this.currentColor;
@@ -171,12 +186,12 @@ export class PicklistComponent implements OnInit {
 
     this.systems.push(data);
     this.saveSystems.emit(this.systems);
+    this.setDataSource();
     this.newSystemForm.instance.resetValues();
   }
 
   onColorChange(e) {
     this.currentColor = e;
-
   }
 
   validateCallBackSystemNotTaken(e) {
@@ -196,12 +211,16 @@ export class PicklistComponent implements OnInit {
   }
 
 
-  onDeleteSystemSelected(e) {
+  onDeleteSystemSelected(e: SystemViewModel, index: number) {
+    e.delete = true;
     this.deleteSystemSelected.emit(e);
+    this.systems.splice(index, 1);
+    this.setDataSource();
   }
 
   onEditSelectedPicklist(e: PickListViewModel) {
     this.editSelectedPicklist.emit(e);
+    this.setDataSource();
   }
 
   onDeleteSelectedPicklist(e: PickListViewModel) {
@@ -210,8 +229,42 @@ export class PicklistComponent implements OnInit {
 
   onSelectedPicklistEmit(e) {
     this.selectedPicklistEmit.emit(e);
+    this.setDataSource();
   }
 
+  onReorderParts(e: PickListViewModel) {
+    this.reorderParts.emit(e);
+  }
 
+  onReorderPicklists(e){
+    this.reorderPicklists.emit(this.allpicklists);
+  }
+
+  onEditSingleSystem(e: SystemViewModel){
+    this.editSingleSystem.emit(e);
+  }
+
+  itemReordered(e: { fromIndex: number, toIndex: number }) {
+    const originalSystems = this.systems;
+    this.systems = this.reorderSystemsArray(e, originalSystems);
+    this.saveSystems.emit(this.systems);
+    this.setDataSource();
+  }
+
+  reorderSystemsArray(e, originalArray: SystemViewModel[] ){
+    const movedItem = originalArray.find((item, index) => index === e.fromIndex);
+    const remainingItems = originalArray.filter((item, index) => index !== e.fromIndex);
+  
+    const reorderedItems = [
+        ...remainingItems.slice(0, e.toIndex),
+        movedItem,
+        ...remainingItems.slice(e.toIndex)
+    ];
+    return reorderedItems;
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
+  }
 
 }
