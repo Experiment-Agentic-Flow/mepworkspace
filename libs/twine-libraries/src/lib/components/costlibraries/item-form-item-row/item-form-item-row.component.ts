@@ -192,16 +192,16 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
             if (oldValue != newValue) {
                 // if we have an undefined key for the item and we enter the key field, we create the record
                 if (fieldName === this.itemKeyFieldName && this.item[this.itemKeyFieldName] === undefined) {
-                    this.addItem(newValue, this.itemKeyFieldName);
+                    this.addItem(this.itemKeyFieldName, newValue);
                 } else {
-                    this.updateItem(newValue, fieldName);
+                    this.updateItem(fieldName, newValue);
                 }
             }
         }
     };
 
     // 
-    private addItem(itemKey: string, fieldName: string) {
+    private addItem(fieldName: string, itemKey: string) {
         let values = {};
         values[fieldName] = itemKey;
 
@@ -485,17 +485,17 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
             }
         });
 
-        // emit the results of the adds
         costTypesToAdd.forEach(costType => {
             this.costItemAdd(costType);
+            // emit the results of the adds in case anyone is interested
             if (this.costItemAdded)
                 this.costItemAdded.emit(costType);
          });
 
         // TODO: add warning?
-        // emit the results of the removes
         costTypesToRemove.forEach(costType => {
             this.costItemRemove(costType);
+            // emit the results of the adds in case anyone is interested
             if (this.costItemRemoved)
                 this.costItemRemoved.emit(costType);
         });
