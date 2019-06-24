@@ -35,10 +35,16 @@ import { loggerConfig } from './module-configs/loggerConfig';
 import { summaryConfig } from './module-configs/summaryConfig';
 import { HotkeyModule } from 'angular2-hotkeys';
 import { utilsConfig } from './module-configs/utilsConfig';
+<<<<<<< HEAD
 import { StateService as SummaryStateServiceInterface } from '@hcworkspace/summary';
 import { StateService as DrawingStateServiceInterface } from '@hcworkspace/drawings';
 import { SummaryStateService } from './module-services/summary-state.service';
 import { DrawingsStateService } from './module-services/drawings-state.service';
+=======
+import { StateService } from '@hcworkspace/summary';
+import { map } from 'rxjs/operators';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+>>>>>>> 1492deed6e07674ed382cfb466ec562921081b3e
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}

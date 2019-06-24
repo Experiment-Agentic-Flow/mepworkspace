@@ -14,10 +14,11 @@ describe('Delete multiple drawings tests', () => {
 
     const estimateName = generateUniqueName('Delete Multiple Drawings');
     
-    beforeAll(async () => {
+    beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
         uploadMultipleFiles(3, 'E3.04 Level 4 Lighting Plan.pdf', 'E4.05 Roof Level Power Plan.pdf','4PagePDF.pdf');
+        done();
     })
 
     afterAll(() => {

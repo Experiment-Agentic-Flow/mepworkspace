@@ -15,10 +15,11 @@ describe('Upload multi page file tests', () => {
     const previewImagePopUpPage = new PreviewImagePopUpPage();
     const estimateName = generateUniqueName('Upload Multi Page File');
 
-    beforeAll(async () => {
+    beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
         uploadFilesOneByOne('4PagePDF.pdf');
+        done();
     })
 
     afterAll(() => {
