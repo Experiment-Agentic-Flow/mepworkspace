@@ -13,7 +13,6 @@ import {
 } from '@hcworkspace/twine-persist';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
-import { timingSafeEqual } from 'crypto';
 
 export const CostLibraryCreationComponentConsts = {
   maxLengths: {
