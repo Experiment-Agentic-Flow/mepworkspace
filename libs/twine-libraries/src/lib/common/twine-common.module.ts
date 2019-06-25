@@ -8,7 +8,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ChipLiteModule } from "./chips/chip-lite.module";
 import { TwineCommonDirectivesModule } from './directives/twine-common-directives.module';
 import { TwineCommonSimpleControlsModule } from './simple-controls/twine-common-simple-controls.module';
-import { TwineDataSourcesModule } from './data/twine-data-sources.module';
+import { TwineDataSourcesModule } from './data-sources/twine-data-sources.module';
 
 import { AttributeListPanelComponent, Attribute } from "./attribute-list-panel/attribute-list-panel.component";
 import { BaseComboComponent } from './combobox/BaseComboComponent';

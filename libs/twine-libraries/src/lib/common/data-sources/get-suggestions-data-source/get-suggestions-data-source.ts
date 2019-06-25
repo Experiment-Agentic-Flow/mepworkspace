@@ -30,6 +30,9 @@ export class GetSuggestionsDataSourceComponent implements OnChanges {
 
     private _suggestions: any[];
     get suggestions(): any[] {
+        if(!this._suggestions)
+            this.updateSuggestionsFor("");
+            
         return this._suggestions;
     }
 

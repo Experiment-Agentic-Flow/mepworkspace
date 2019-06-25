@@ -1,5 +1,8 @@
 import { Component, Input } from "@angular/core";
 
+/**
+ * WORK IN PROGRESS
+ */
 @Component({
   selector: "simple-combo-box",
   templateUrl: "./simple-combo-box.component.html",
