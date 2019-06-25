@@ -335,6 +335,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.library.costCenters.push(vm);
     
     this.costCenterIdAdded = vm.id;
+    this.addingCostCenter = false;
+    this.itemsContainerComponent.costCenterAdded(vm);
   }
 
   onSelectCostCenter(selection: ChipSelection) {
@@ -915,7 +917,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       else if (fieldName == "code"){
         const filter = this.data1.dispalySource.firstOrDefault(it => it.text === values["oldValue"]);
         if (filter) {
-            filter.text = values["newValue"];
+            filter.text = values["code"];
         }
       }
     }
