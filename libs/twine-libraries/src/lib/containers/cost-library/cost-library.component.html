@@ -34,14 +34,14 @@
             </section-header>
             <div class="row chip-panels">
               <div class="col-6 m-0 p-0 pr-3">
-                <chip-panel #panelWbsTypes id="{{id}}-panelWbsTypes" 
+                <chip-panel #panelWbsTypes id="panelWbsTypes" 
                   [config]="wbsTypeChipConfig" maxLength="128" [multiple]="true"
                   panelTitle="WORK BREAKDOWN STRUCTURES" i18n-panelTitle="WORK BREAKDOWN STRUCTURES@@CostLibraryComponent_Labels_Wbs"
                   addButtonTitle="Select WBS to add" i18n-addButtonTitle="Select WBS to add@@CostLibraryComponent_Labels_AddWbsType"
                   [itemsSource]="library.wbsTypes" 
                   (onSelect)="onSelectWbsType($event)">
                   <!-- Add new wbs type editor -->
-                  <simple-text-input-with-auto-suggest-options #panelWbsTypesEditor id="{{panelWbsTypes.id}}-editor"                    
+                  <simple-text-input-with-auto-suggest-options #panelWbsTypesEditor id="panelWbsTypes-editor"                    
                     *ngIf="panelWbsTypes.isAdding" 
                     (init)="panelWbsTypesEditor.focus()"
                     [getSuggestions]="getAddWbsTypeSuggestions.bind(this)"
