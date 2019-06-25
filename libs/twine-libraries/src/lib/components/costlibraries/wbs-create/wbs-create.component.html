@@ -72,7 +72,7 @@
         </text-input>
       </div>
 
-
+    <div>
       <div class="d-flex flex-row text-input-parent w-100 mt-3"
         [ngClass]="enableOrDisableButtons ? 'enable-margin' : 'disable-margin'">
 
@@ -81,7 +81,7 @@
           <div id="wbs-hierarchy-input-box" class="row w-100 ml-0 mr-0" style="margin-top: 5px;">
             <label class="field-name" i18n="WBS Hierarchy Levels Label@@WbsCreateComponent_WBS Hierarchy Levels">WBS
               Hierarchy Levels</label>
-            <plusminus-text-input [id]="'duration'" [textInput]="durationLogic" [minimumValue]="1">
+            <plusminus-text-input [id]="'duration'" [textInput]="durationLogic" [minimumValue]="1" (onClickPlusEvent)="hierarchyAdd($event)" (onClickMinusEvent)="hierarchyRemove($event)">
             </plusminus-text-input>
           </div>
         </div>
@@ -90,9 +90,12 @@
         <div class="flexRowStatic wbs-name-row" style="margin-top: 20px;">
         </div>
       </div>
+      <div *ngFor="let hierarchyLevel of hierarchyLevels">
       <text-input [id]="'level-' + id" [textInput]="level" [includeMagicLabel]="true" label="Hierarchy Level 1"
         placeHolder="Enter a name for Hierarchy Level 1 ..." [isCssTextInput]="true">
       </text-input>
+    </div>
+      </div>
     </div>
     <div style="width: 100%; margin-top: 43px;" class="d-flex flex-row">
       <div id="previous-button" style="margin-top: 80px;">
