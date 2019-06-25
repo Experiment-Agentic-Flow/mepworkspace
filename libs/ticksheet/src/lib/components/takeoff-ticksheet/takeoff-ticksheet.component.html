@@ -27,7 +27,7 @@
           <mep-drawingselect (drawingSelectedEvent)="onDrawingSelected($event)"></mep-drawingselect>
         </div>
 
-        <button class="btn btn-lg btn-block" [disabled]="runPending" id="btnSaveData" *ngIf="isEditing"
+        <button class="btn btn-lg btn-block" id="btnSaveData" *ngIf="isEditing"
           (click)="$event.stopPropagation; endRun();">
           End Takeoff
         </button>
@@ -42,7 +42,7 @@
         </div>
 
 
-        <dx-data-grid #ticksheetGridView id="ticksheetGridView" [dataSource]="activeAuditTrail" keyExpr="id"
+        <dx-data-grid #ticksheetGridView id="ticksheetGridView" [dataSource]="auditTrail$ | async" keyExpr="id"
           [columnAutoWidth]="true" [showBorders]=true [hoverStateEnabled]="true"
           (onCellPrepared)="onCellPrepared($event)" [noDataText]="noDataText" (onRowInserted)="onRowUpdating($event)"
           (onRowUpdating)="onRowUpdating($event)" (onInitNewRow)="onInitNewRow($event)"

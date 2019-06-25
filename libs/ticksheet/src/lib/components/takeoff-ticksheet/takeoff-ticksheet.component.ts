@@ -101,6 +101,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild('sizesSelectBox') sizesSelectBox;
   activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   allTakeoff$ = this.takeoffFacade.allTakeoff$;
+  auditTrail$ = this.takeoffFacade.auditTrail$;
   showTakeoffInstruction = true;
   ticksheetCollapsed: boolean;
   gridNoTakeoff = false;
@@ -123,7 +124,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.onloadPicklistParts();
     this.onloadPriceAndLabor();
 
-    this.allTakeoff$.subscribe(x => {
+    this.auditTrail$.subscribe(x => {
       if (this.enableOST) {
         if (x) {
           if (x.length === 0) {
@@ -187,8 +188,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       if (changes.hasOwnProperty(propName)) {
         const changedProp = changes[propName];
         if (propName === 'activeCommand') {
-          if (changedProp.currentValue === null) {
+          if (!changedProp.currentValue) {
             this.isEditing = false;
+          }
+          else if(changedProp.currentValue.command==='changeTool'){
+            this.isEditing = true;
           }
         }
       }

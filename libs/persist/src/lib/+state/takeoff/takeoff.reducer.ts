@@ -59,6 +59,8 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
       state = {
         ...state,
         list: [],
+        canvasMetrics: [],
+        auditTrail: [],
         canvasCommands: [],
         activeCommand: null,
         loaded: false
@@ -83,7 +85,7 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
 
       //if no active command pull first from the stack
       if (!activeCommand && !state.activeCommand) {
-        activeCommand = newCommandList[0];
+        activeCommand = newCommandList.length > 0 ? newCommandList[0] : null;
       }
 
       state = {

@@ -267,6 +267,11 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   // canvas component Output() event handlers
   onDataChanged(event: any) {
     if (event && event.action !== null) {
+
+      if (this.activeCommandId) {
+        this.clearActiveCommand(this.activeCommandId);
+      }
+
       switch (event.action) {
         case 'save':
           this.takeoffFacade.saveTakeoff(
@@ -275,9 +280,9 @@ export class TakeoffComponent implements OnInit, OnDestroy {
           );
           this.clearNotificationMessage();
 
-          if (this.activeCommandId) {
-            this.clearActiveCommand(this.activeCommandId);
-          }
+          // if (this.activeCommandId) {
+          //   this.clearActiveCommand(this.activeCommandId);
+          // }
 
           break;
         case 'delete':
@@ -286,6 +291,9 @@ export class TakeoffComponent implements OnInit, OnDestroy {
           // deleteId is the id of the first item taken off
           const deleteId = event.data.objects[0].groupId;
           this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, deleteId);
+          // if (this.activeCommandId) {
+          //   this.clearActiveCommand(this.activeCommandId);
+          // }
           break;
         default:
           console.log('Invalid data action');
