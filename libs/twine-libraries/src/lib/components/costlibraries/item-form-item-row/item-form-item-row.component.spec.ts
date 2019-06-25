@@ -159,7 +159,7 @@ describe(ItemFormItemRowComponent.name, () => {
     fixture.detectChanges();
 
     // use a mock service that returns it's results immediately
-    component.itemService =  new MockCostLibraryItemService() as unknown as CostLibraryItemService;
+    component.itemService =  new MockCostLibraryItemService() as CostLibraryItemService;
     
     const mockCostTypes = CostTypeTemplates.getMockCostTypes();
     
@@ -194,7 +194,7 @@ describe(ItemFormItemRowComponent.name, () => {
         fixture.detectChanges();
         
         // use a mock service that returns it's results immediately
-        component.itemService = new MockCostLibraryItemService() as unknown as CostLibraryItemService;
+        component.itemService = new MockCostLibraryItemService() as CostLibraryItemService;
 
         component.addOrRemoveCostTypes([]);
 

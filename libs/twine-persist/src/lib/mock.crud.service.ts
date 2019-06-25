@@ -1,14 +1,15 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { JsonPatch } from "./CrudService"
+import { CrudService, JsonPatch } from "./CrudService"
 import { Guid } from 'guid-typescript';
  
 
 // basic mock CRUD service - for use in unit tests
-export class MockCrudService
+export class MockCrudService extends CrudService
 {
   constructor()
   {
+      super("", "", undefined);
   }
 
   get<T>(): Observable<T> {
@@ -28,7 +29,7 @@ export class MockCrudService
     return of<T>(valueBack);
   }
 
-  update(id: string, patch: JsonPatch){
+  update<T>(id: string, patch: JsonPatch): Observable<T> {
     return this.patchRequest(id, patch);
   }
 
