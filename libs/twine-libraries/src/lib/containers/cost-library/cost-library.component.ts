@@ -273,7 +273,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       .subscribe(
         data => {
           console.log("Added: " + addMe.name);
-          library.wbsTypes.push(addMe)
+          library.addWbsType(addMe);
         },
         err => console.log(err) // TODO: Handle error correctly.
       );

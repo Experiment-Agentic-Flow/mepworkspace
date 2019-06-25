@@ -22,11 +22,13 @@ export class LibraryDataVM {
     static sampleId = "12345";
     get isSampleLib(){return this.id == LibraryDataVM.sampleId}
 
-    get wbsTypesOrdered(): WbsTypeVM[] {
-        if(this.wbsTypes)
-            return this.wbsTypes.sort(wbs => wbs.order);
-
-        return [];
+    addWbsType(wbsType: WbsTypeVM) {
+        for(var i = 0; i < this.wbsTypes.length; i++) {
+            if(wbsType.order < this.wbsTypes[i].order) {
+                this.wbsTypes.splice(i, 0, wbsType);
+                return;
+            }
+        }
     }
 
     static fromDto(
@@ -77,7 +79,7 @@ export class LibraryDataVM {
         vm.systemCostTypes = systemCostTypes;
 
         vm.wbsTypes = dto.workBreakdownTypeIds 
-            ? vm.systemWbsTypes.filter(swt => dto.workBreakdownTypeIds.includes(swt.id))
+            ? vm.systemWbsTypes.filter(swt => dto.workBreakdownTypeIds.includes(swt.id)).sort(wt => wt.order)
             : [];
 
         return vm;
