@@ -110,3 +110,16 @@ div.rotate {
     font-weight: 600; 
     cursor: pointer; 
 }
+
+.arrow-button {
+    font-size: 2em; 
+    color: #375D9A
+}
+
+.filter-by {
+    font-size: 14px; 
+    font-family: Open Sans; 
+    line-height: 15px; 
+    font-weight: 600; 
+    padding-left:10px;
+}
