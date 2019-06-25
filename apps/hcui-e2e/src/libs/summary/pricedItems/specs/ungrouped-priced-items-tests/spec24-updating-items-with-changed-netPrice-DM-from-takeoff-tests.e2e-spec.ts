@@ -7,6 +7,7 @@ import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { deleteAllEstimates } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { formatNumber } from "@angular/common";
 import { browser, ExpectedConditions } from "protractor";
+import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
 
 describe('Ungrouped Priced Items - Updating priced items with changed net price or discount from takeoff tests', () => {
     const estimateName = generateUniqueName('PricedItemsUpdatingItemWithChangedValuesFromTakeOffTests');
@@ -107,6 +108,7 @@ describe('Ungrouped Priced Items - Updating priced items with changed net price 
         
         await loginIfUserIsNotAlreadyLoggedIn();
         await browser.refresh();
+        await browser.executeScript(deleteLocalStorageGridUserStateKey);
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
@@ -142,7 +144,7 @@ describe('Ungrouped Priced Items - Updating priced items with changed net price 
 
         await browser.refresh();
 
-        await expect(pricedItemsPage.isCorrectTextColorDisplayedForCellValue(1, PricedItemsGridColumns.DiscountMultiplier)).toBeFalsy();
+        await expect(pricedItemsPage.isCorrectTextColorDisplayedForCellValue(1, PricedItemsGridColumns.DiscountMultiplier)).toBeTruthy();
 
         const expectedNetPriceForRow = formatNumber(dataArray[2].unitPrice * 9.00, 'en-US', '1.2-2');
         const rolledupQuantity = dataArray[3].quantity + updatedPricedItem[0].quantity;
@@ -187,9 +189,6 @@ describe('Ungrouped Priced Items - Updating priced items with changed net price 
         await seeder.uploadTakeoffForExistingEstimate(estimate, fileName, updatedPricedItem);
 
         await browser.refresh();
-
-        await pricedItemsPage.enterTextInSearchBox('Pipe');
-        await pricedItemsPage.sortByColumn(PricedItemsGridColumns.Size);
 
         await expect(pricedItemsPage.isCorrectTextColorDisplayedForCellValue(0, PricedItemsGridColumns.DiscountMultiplier)).toBeTruthy();
         await expect(pricedItemsPage.isCorrectTextColorDisplayedForCellValue(1, PricedItemsGridColumns.DiscountMultiplier)).toBeFalsy();

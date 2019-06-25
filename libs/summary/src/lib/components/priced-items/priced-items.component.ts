@@ -46,15 +46,15 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
 
   public dataSource$: Observable<DataSource>;
   public pickedGroups$ = new BehaviorSubject([]);
-  private pickedGroupsSubscription: Subscription;
 
   public expandedGroups: string[][] = [];
   public applyFilterWhen: any = { key: 'auto', name: 'Immediately' };
   public currentFilter = null;
-  public dataSourceSort$: BehaviorSubject<any[]>;
 
   private readonly keyFieldName = 'id';
   private summarySubscription: Subscription;
+  private pickedGroupsSubscription: Subscription;
+  private gridStateKeySubscription: Subscription;
   
   @ViewChild('pricedItemsGrid') dataGrid: DxDataGridComponent;
 
@@ -72,7 +72,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.stateService.userId$.pipe(
+    this.gridStateKeySubscription = this.stateService.userId$.pipe(
       map(userId => `priced-items-grid-user-state-${userId}`)
     ).subscribe(this.gridStateKey$);
     
@@ -100,9 +100,8 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
       summary => this.summaryFacade.saveSummary(summary)
     );
 
-    this.dataSourceSort$ = new BehaviorSubject([]);
-    this.dataSource$ = combineLatest(this.summaryFacade.pricedItems$, this.pickedGroups$, this.dataSourceSort$).pipe(
-      map(([items, groups, sort]) => {
+    this.dataSource$ = combineLatest(this.summaryFacade.pricedItems$, this.pickedGroups$).pipe(
+      map(([items, groups]) => {
         const rolledUpItems = this.itemRollUp(items, 'fittingId', 'size', ...groups);
         return new DataSource({
           store: new ArrayStore({
@@ -110,7 +109,6 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
             key: this.keyFieldName,
             onUpdating: (key, update) => this.dataSourceUpdating(update, rolledUpItems.find(x => x.id === key))
           }),
-          sort: sort,
           filter: this.currentFilter
         });
       })
@@ -119,8 +117,9 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     if(this.summarySubscription) { this.summarySubscription.unsubscribe(); }
-    if(this.gridStateKey$) { this.gridStateKey$.unsubscribe(); }
+    if(this.gridStateKeySubscription) { this.gridStateKeySubscription.unsubscribe(); }
     if(this.pickedGroupsSubscription) { this.pickedGroupsSubscription.unsubscribe(); }
+    if(this.gridStateKey$) { this.gridStateKey$.complete(); }
   }
 
   dataSourceUpdating(update, pricedItem: PricedItemViewModel) {
@@ -173,26 +172,6 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
         e.component.expandRow(groupInfo.key)
       }
     }
-
-    const currentSort: Array<any> = this.dataGrid.instance.getDataSource().sort();
-
-    if(!currentSort) { return; }
-
-    const sortFunctionIndex = currentSort.findIndex(sortItem => typeof sortItem.selector === 'function');
-    
-    if (sortFunctionIndex === currentSort.length - 1 && currentSort.length > 0) { return; }
-
-    if (currentSort[currentSort.length - 1] === 'itemType') { return; }
-
-    if (this.pickedGroups$.value.includes('itemType')) { return; }
-
-    if (sortFunctionIndex !== -1) {
-      currentSort.splice(sortFunctionIndex, 1);
-    }
-
-    currentSort.push('itemType');
-    this.dataSourceSort$.next(currentSort);
-    this.dataGrid.instance.getDataSource().load();
   }
 
   onSelectionChanged(e) {

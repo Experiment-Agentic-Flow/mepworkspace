@@ -7,6 +7,7 @@ import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { formatNumber } from "@angular/common";
 import { browser } from "protractor";
+import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
 
 describe('Ungrouped Priced Items - Labor change total labor calculation Tests', () => {
     const estimateName = generateUniqueName('PricedItemsLaborTests');
@@ -103,10 +104,10 @@ describe('Ungrouped Priced Items - Labor change total labor calculation Tests', 
 
         await loginIfUserIsNotAlreadyLoggedIn();
         await browser.refresh();
+        await browser.executeScript(deleteLocalStorageGridUserStateKey);
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
-        await pricedItemsPage.sortByColumn(PricedItemsGridColumns.ItemDescription);
         done();
     })
 
@@ -115,12 +116,12 @@ describe('Ungrouped Priced Items - Labor change total labor calculation Tests', 
     })
 
     it('Test 1 - ensure that "Total Labor (hrs)" is calculated correctly when Labor is changed', async () => {
-        await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.Labor, '8.750');
+        await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.Labor, '8.750');
 
         const rolledUpQuantity = dataArray[1].quantity + dataArray[2].quantity;
         const expectedTotalLabor = formatNumber(rolledUpQuantity * 8.750, '' + localisation, '1.3-3');
 
-        const displayedTotalLabor = await pricedItemsPage.getRequiredCellValue(2, PricedItemsGridColumns.TotalLabor);
+        const displayedTotalLabor = await pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.TotalLabor);
         expect(displayedTotalLabor).toEqual(expectedTotalLabor);
 
     })

@@ -1,5 +1,5 @@
 // TODO: Move to common if shared w/ others
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, AfterViewChecked } from '@angular/core';
 import { Key } from 'wijmo/wijmo';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 
@@ -80,6 +80,9 @@ export class ChipItem {
   showRightIcon = false;
   leftIcon: string;
   rightIcon: string;
+  // Temporary solution for bug MEPTW-363
+  // Values: true for input length > 30, false for length = 30 (correction for true case), undefined for no error
+  chipItemHasError?: boolean;
 
   constructor(id: string, text: string, config: BaseChipConfig) {
     this.id = id;
@@ -137,7 +140,14 @@ export class Type1ChipItem extends ChipItem {
     if (this.textInput.value.length > 30) {
       this.textInput.errorCode = 'FieldDataError_FieldMustBe30Chars';
       this.textInput.errorArgs = { maxLength: 30 };
+      this.chipItemHasError = true;
       return false;
+    }
+    else if (this.chipItemHasError == true && this.textInput.value.length == 30) {
+      this.chipItemHasError = false;
+    }
+    else if (this.chipItemHasError == false && this.textInput.value.length < 30) {
+      this.chipItemHasError = undefined;
     }
     // if (this.textInput.value && this.textInput.value.trim() == "") {
     //     this.textInput.errorCode = "FieldDataError_FieldCannotBeEmpty";
@@ -249,7 +259,7 @@ export class ChipSelectionLogic {
     './ChipComponent.css'
   ]
 })
-export class ChipComponent {
+export class ChipComponent implements AfterViewChecked {
   @Input() item: ChipItem;
   @Input() maxWidth?: number;
   // Fire w/ id
@@ -260,6 +270,7 @@ export class ChipComponent {
   // [chip id, menu id]
   @Output() onRemoveWhileEditing = new EventEmitter<string>();
   @Output() onMenuItem = new EventEmitter<[string, string]>();
+  @Output() onErrorWhileEditing = new EventEmitter<any>();
 
   isEditing = false;
 
@@ -272,6 +283,12 @@ export class ChipComponent {
     text: '#363545',
     rightBtn: '#6A6976'
   };
+
+  ngAfterViewChecked() {
+    if (this.item.chipItemHasError != undefined) {
+      this.onErrorWhileEditing.emit(this.item.chipItemHasError);
+    }
+  }
 
   get bgColor() {
     if (this.item.config.canFilter) {

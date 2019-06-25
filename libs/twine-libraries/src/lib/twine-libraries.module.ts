@@ -30,6 +30,7 @@ import { SystemlevelTablesComponent } from './components/systemlevel-tables/syst
 import { ViewCostLibrariesComponent } from './components/costlibraries/viewcostlibraries/viewcostlibraries.component';
 import { WbsRowComponent } from './components/costlibraries/wbs-row/wbs-row';
 import { CosttypesettingsComponent } from './components/costtypesettings/costtypesettings.component';
+import { WbsCreateComponent } from './components/costlibraries/wbs-create/wbs-create.component';
 
 
 export const librariesRoutes: Route[] = [
@@ -37,7 +38,8 @@ export const librariesRoutes: Route[] = [
   { path: 'cost', component: LibrariesComponent, canActivate: [AuthguardService] },
   { path: 'costs/create', component: CreateComponent, canActivate: [AuthguardService] },
   { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate: [AuthguardService]},
-  { path: 'cost/costtypetable', component: CosttypeTableComponent, canActivate: [AuthguardService]}
+  { path: 'cost/costtypetable', component: CosttypeTableComponent, canActivate: [AuthguardService]},
+  { path: 'cost/wbsCreate', component: WbsCreateComponent, canActivate:[AuthguardService]}
 ];
 
 @NgModule({
@@ -71,6 +73,7 @@ export const librariesRoutes: Route[] = [
     WbsRowComponent,
     CosttypesettingsComponent,
   
+    WbsCreateComponent
   ],
   providers: [
     CreateComponent

@@ -7,6 +7,7 @@ import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { SeedDataUtils } from "../../utils/seed-data.util";
 import { takeoffData } from "../../../../../../test-data/takeoff-data";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
+import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
 
 describe('Ungrouped Priced Items - Summary page footer Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
@@ -27,6 +28,7 @@ describe('Ungrouped Priced Items - Summary page footer Tests', () => {
 
         await loginIfUserIsNotAlreadyLoggedIn();
         await browser.refresh();
+        await browser.executeScript(deleteLocalStorageGridUserStateKey);
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();

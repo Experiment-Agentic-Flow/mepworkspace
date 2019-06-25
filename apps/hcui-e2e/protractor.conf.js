@@ -6,7 +6,7 @@
 let HtmlReporter = require('protractor-beautiful-reporter');
 
 // load params defined in .env file into environment variables for a local environment. All other environments (dev, stg, prod) will define these variables during the build.
-var result = require('dotenv').config({ path: './apps/hcui-e2e/.env', debug: true });
+var result = require('dotenv').config({ path: './apps/hcui-e2e/.env' });
 if (result.error) {
   throw result.error
 }
@@ -139,11 +139,16 @@ exports.config = {
     //'./specs/add-system-color-picker.e2e-spec.ts'
     //'./specs/add-system-rename.e2e-spec.ts'
     //'./specs/add-system-delete-picklist.e2e-spec.ts'
-    //'./specs/add-system-cancel.e2e-spec.ts'
+    //'./specs/add-system-cancel.e2e-spec.ts'    
     //'./specs/add-system-change-picklist.e2e-spec.ts'
     //'./specs/add-system-add-picklist.e2e-spec.ts'
     //'./specs/add-system-create-system-save.e2e-spec.ts'
-    './specs/add-system-create-system-cancel.e2e-spec.ts'
+    //'./specs/add-system-create-system-cancel.e2e-spec.ts'
+    //'./specs/add-system-create-system-missing-info.e2e-spec.ts'
+    //'./specs/add-system-next-begin-takeoff.e2e-spec.ts'
+    //'./specs/add-system-delete-picklist-cancel.e2e-spec.ts'
+    //'./specs/add-system-remove-system.e2e-spec.ts'
+    './specs/add-system-cancel-remove-system.e2e-spec.ts'
 
     
   ],
@@ -159,28 +164,35 @@ exports.config = {
     // Rich
     //allTestsSuite: './specs/*.e2e-spec.ts',
     testSuiteHCUI: [
-      //'./specs/logon.e2e-spec.ts',
-      //'./specs/create-estimate.e2e-spec.ts',
-      //'./specs/edit-estimate.e2e-spec.ts',
-      //'./specs/delete-estimate.e2e-spec.ts',
-      //'./specs/delete-all-auotmation-estimates.e2e-spec.ts',
-      //'./specs/upload-single-drawing.e2e-spec.ts',
-      //'./specs/verify-company-name.e2e-spec.ts',
-      //'./specs/verify-user-name.e2e-spec.ts',
-      //'./specs/add-system.e2e-spec.ts',
-      //'./specs/add-system-color-picker.e2e-spec.ts',
-      //'./specs/add-system-rename.e2e-spec.ts',
-      //'./specs/add-system-delete-picklist.e2e-spec.ts',
-      //'./specs/add-system-cancel.e2e-spec.ts',
-      //'./specs/add-system-change-picklist.e2e-spec.ts'
-      //'./specs/add-system-add-picklist.e2e-spec.ts',
-      //'./specs/add-system-create-system-save.e2e-spec.ts',
-      './specs/add-system-create-system-cancel.e2e-spec.ts'
+      './specs/logon.e2e-spec.ts',
+      './specs/create-estimate.e2e-spec.ts',
+      './specs/edit-estimate.e2e-spec.ts',
+      './specs/delete-estimate.e2e-spec.ts',
+      './specs/delete-all-auotmation-estimates.e2e-spec.ts',
+      './specs/upload-single-drawing.e2e-spec.ts',
+      './specs/verify-company-name.e2e-spec.ts',
+      './specs/verify-user-name.e2e-spec.ts',
+      './specs/add-system.e2e-spec.ts',
+      './specs/add-system-color-picker.e2e-spec.ts',
+      './specs/add-system-rename.e2e-spec.ts',
+      './specs/add-system-delete-picklist.e2e-spec.ts',
+      './specs/add-system-cancel.e2e-spec.ts',
+      './specs/add-system-change-picklist.e2e-spec.ts',
+      './specs/add-system-add-picklist.e2e-spec.ts',
+      './specs/add-system-create-system-save.e2e-spec.ts',
+      './specs/add-system-create-system-cancel.e2e-spec.ts',
+      './specs/add-system-create-system-missing-info.e2e-spec.ts',
+      './specs/add-system-next-begin-takeoff.e2e-spec.ts',
+      './specs/add-system-delete-picklist-cancel.e2e-spec.ts',
+      './specs/add-system-remove-system.e2e-spec.ts',
+      './specs/add-system-cancel-remove-system.e2e-spec.ts'
     ],
   },
 
   capabilities: {
     'browserName': 'chrome',
+    'shardTestFiles': true,
+    'maxInstances': 1,
     chromeOptions: {
       args: [
         "--disable-gpu",

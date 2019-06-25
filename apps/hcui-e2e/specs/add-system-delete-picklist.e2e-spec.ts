@@ -1,7 +1,8 @@
-import { browser, by, element, $, $$ } from 'protractor/built';
+import { browser } from 'protractor/built';
 import { SystemsHelper } from '../specHelperFiles/systems.helper';
 import { HCUI_NavigationHelperUtil } from '../../../common_e2e_files/utils/HCUI_navigationHelper.util';
 import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
+
 
 
 
@@ -13,10 +14,12 @@ describe('Add System Delete Picklist', () => {
         let systemsHelper = new SystemsHelper(); 
 
         hcui_navigationHelperUtil.navigateToUploadDrawing();
-        
-        systemsHelper.addSystemDeletePicklist();
 
-     });
+        let savePicklist = 'save';
+        
+        systemsHelper.addSystemDeletePicklist(savePicklist);
+
+    });
      
     afterEach(() => {
 
@@ -25,10 +28,17 @@ describe('Add System Delete Picklist', () => {
             .get('browser')
             .then(function (browserLog) {
                 console.log('\n log: ' + require('util').inspect(browserLog));
-            });
+        });
             
     });
 
+    afterAll(() => {        
+
+        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+
+        hcui_navigationHelperUtil.navigateToLogout();
+
+    });
 
     it('Test01 should delete all picklists except PEX, Crimp/Expansion, Plastic Fittings',
         () => {
@@ -39,7 +49,7 @@ describe('Add System Delete Picklist', () => {
             // access the first item in the array
             expect(systemsHelper.verifyAddSystemDeletePicklist()[0]).toBe('PEX, Crimp/Expansion, Plastic Fittings');
              
-        });
+    });
 
     it('Test02 should delete all picklists except PEX, Crimp/Expansion, Brass Fittings',
         () => {
@@ -50,8 +60,7 @@ describe('Add System Delete Picklist', () => {
             // access the second item in the array
             expect(systemsHelper.verifyAddSystemDeletePicklist()[1]).toBe('PEX, Crimp/Expansion, Brass Fittings');
             
-        });
-
+    });
     
     let nameOfFailedItStatementsArray = [];
 
