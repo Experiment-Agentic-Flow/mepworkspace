@@ -166,7 +166,7 @@ describe(ItemFormItemRowComponent.name, () => {
     // add two costs
     let selectedIds = [mockCostTypes[0].id, mockCostTypes[1].id ];
 
-    component.addOrRemoveCostTypes(selectedIds);
+    component.changeSetOfCostsForItem(selectedIds);
    
     expect(component.itemRow.costItems.length).toBe(selectedIds.length * numberOfSelectedCostCenters);
 
@@ -176,7 +176,7 @@ describe(ItemFormItemRowComponent.name, () => {
     // remove a cost
     selectedIds = [mockCostTypes[1].id ];
 
-    component.addOrRemoveCostTypes(selectedIds);
+    component.changeSetOfCostsForItem(selectedIds);
    
     expect(component.itemRow.costItems.length).toBe(selectedIds.length * numberOfSelectedCostCenters);
 
@@ -196,7 +196,8 @@ describe(ItemFormItemRowComponent.name, () => {
         // use a mock service that returns it's results immediately
         component.itemService = new MockCostLibraryItemService() as CostLibraryItemService;
 
-        component.addOrRemoveCostTypes([]);
+        // simulate turning off all the checkboxes
+        component.changeSetOfCostsForItem([]);
 
         let costCenter = new CostCenter();
         costCenter.name = "East";
@@ -216,7 +217,8 @@ describe(ItemFormItemRowComponent.name, () => {
         const mockCostTypes = CostTypeTemplates.getMockCostTypes();
         const selectedIds = [mockCostTypes[0].id, mockCostTypes[1].id ];
 
-        component.addOrRemoveCostTypes(selectedIds);
+         // simulate turning on some of the cost checkboxes
+        component.changeSetOfCostsForItem(selectedIds);
         
         expect(component.itemRow.costItems.length).toBe(selectedIds.length * numberOfSelectedCostCenters);
 
