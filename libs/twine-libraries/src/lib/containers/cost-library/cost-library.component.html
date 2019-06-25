@@ -39,7 +39,6 @@
                   panelTitle="WORK BREAKDOWN STRUCTURES" i18n-panelTitle="WORK BREAKDOWN STRUCTURES@@CostLibraryComponent_Labels_Wbs"
                   addButtonTitle="Select WBS to add" i18n-addButtonTitle="Select WBS to add@@CostLibraryComponent_Labels_AddWbsType"
                   [itemsSource]="library.wbsTypes" 
-                  [chipIdAdded]="wbsTypeIdAdded"
                   (onSelect)="onSelectWbsType($event)">
                   <!-- Add new wbs type editor -->
                   <simple-text-input-with-auto-suggest-options #panelWbsTypesEditor id="{{panelWbsTypes.id}}-editor"                    

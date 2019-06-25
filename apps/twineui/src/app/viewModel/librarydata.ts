@@ -4,6 +4,7 @@ import { CostCenterVM } from "./costcenter";
 import { CostTypeVM } from "./costtype";
 import { WbsVM } from "./wbs";
 import { LibraryDataDto } from "../dto/librarydata";
+import { windowTime } from "rxjs/operators";
 
 export class LibraryDataVM {
     id: string;
@@ -23,12 +24,12 @@ export class LibraryDataVM {
     get isSampleLib(){return this.id == LibraryDataVM.sampleId}
 
     addWbsType(wbsType: WbsTypeVM) {
-        for(var i = 0; i < this.wbsTypes.length; i++) {
-            if(wbsType.order < this.wbsTypes[i].order) {
-                this.wbsTypes.splice(i, 0, wbsType);
-                return;
-            }
-        }
+        // NOTE: Because of the way the ChipPanel handles binding, we need to replace
+        // the array in order for it to update.  Should probably fix the ChipPanel to
+        // handle it better at a later date.
+        var duplicate = this.wbsTypes.slice();
+        duplicate.push(wbsType);
+        this.wbsTypes = duplicate.sort(wt => wt.order);
     }
 
     static fromDto(
