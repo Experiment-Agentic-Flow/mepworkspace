@@ -14,7 +14,6 @@ import { TextInputLogic, TextInputLogicMode } from "../../../common/textinput/Te
 import { TextInputErrorComponent } from "../../../common/textinput/TextInputErrorComponent"
 import { ErrorMessagesComponent } from "../../../common/errormessages/ErrorMessagesComponent"
 import { ComboBoxComponent } from "../../../common/combobox/ComboBoxComponent";
-import { CheckBoxComboBoxComponent } from "../../../common/combobox/CheckboxComboBoxComponent";
 import { MockMatIconComponent } from "../../../../test/TestHelper"
 import { Store } from '@ngrx/store';
 
