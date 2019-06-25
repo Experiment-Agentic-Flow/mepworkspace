@@ -3,9 +3,9 @@ import { CommonModule } from "@angular/common";
 
 import { SimpleComboBoxComponent } from "./simple-combo-box/simple-combo-box.component";
 import { SimpleTextInputComponent } from "./simple-text-input/simple-text-input.component";
-import { SimpleTextInputWithAutoSuggestComponent } from "./simple-text-input-with-auto-suggest/simple-text-input-with-auto-suggest.component";
+import { SimpleTextInputWithAutoSuggestOptionsComponent } from "./simple-text-input-with-auto-suggest-options/simple-text-input-with-auto-suggest-options.component";
 import { TwineCommonDirectivesModule } from "../directives/twine-common-directives.module";
-import { TwineDataSourcesModule } from "../data/twine-data-sources.module";
+import { TwineDataSourcesModule } from "../data-sources/twine-data-sources.module";
 
 @NgModule({
   imports: [
@@ -16,12 +16,12 @@ import { TwineDataSourcesModule } from "../data/twine-data-sources.module";
   declarations: [
     SimpleComboBoxComponent,
     SimpleTextInputComponent,
-    SimpleTextInputWithAutoSuggestComponent
+    SimpleTextInputWithAutoSuggestOptionsComponent
   ],
   exports: [
     SimpleComboBoxComponent,
     SimpleTextInputComponent,
-    SimpleTextInputWithAutoSuggestComponent
+    SimpleTextInputWithAutoSuggestOptionsComponent
   ]
 })
 export class TwineCommonSimpleControlsModule { }

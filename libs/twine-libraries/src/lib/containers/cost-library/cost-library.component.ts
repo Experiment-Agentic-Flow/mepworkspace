@@ -28,6 +28,8 @@ import { ItemsContainerComponent } from "../../components/costlibraries/ItemsCon
 import { FieldUtils } from '../../utils/fieldutils/fieldutils';
 import { forkJoin, of } from 'rxjs';
 import { Guid } from 'guid-typescript';
+import { DataEntryLogic, DataEntryInfo, DataEntryMode } from '../../common/DataEntryLogic';
+import { DataType } from 'wijmo/wijmo';
 
 
 @Component({
@@ -245,7 +247,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     value = value.toLowerCase();
     return this.library.systemWbsTypes
       // Filter to those wbs types that have not already been added.
-      .filter(swt => this.library.wbsTypes.any(wt => wt.id === swt.id))
+      .filter(swt => this.library.wbsTypes.every(wt => wt.id !== swt.id))
       // Filter to those wbs types that contain the string value (case insensitive).
       .filter(swt => swt.name.toLowerCase().includes(value));
       // TODO: Should we sort so that those wbs types that start with the string come first?
@@ -255,22 +257,26 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     return undefined;
   }
 
-  onValidWbsTypeAdd(addMe: WbsTypeVM | undefined) {
-    if(!addMe)
+  onWbsTypeAdd(addMe: WbsTypeVM | undefined) {
+    if(!addMe) {
+      console.log("Adding: Empty");
       return;
+    }
+
+    console.log("Adding: " + addMe.name);
 
     var patch = new JsonPatch();
     patch.add("/workBreakdownTypeIds/-", addMe.id);
+    var library = this.library;
     this.costLibraryService
       .update(this.library.id, patch)
-      .pipe(
-        tap(data => this.library.wbsTypes.push(addMe)),
-        // Do we need to handle the error or does persist do that?
-        // catchError(err => {
-        //   this.toastService.error(`Failed to add the WBS type ${addMe.name}`);
-        //   return of(new Error(err));
-        // }
-        );
+      .subscribe(
+        data => {
+          console.log("Added: " + addMe.name);
+          library.wbsTypes.push(addMe)
+        },
+        err => console.log(err) // TODO: Handle error correctly.
+      );
   }
 
   wbsTypeToStringFormatter(wbsType: WbsTypeVM): string {

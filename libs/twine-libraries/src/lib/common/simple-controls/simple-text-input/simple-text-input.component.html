@@ -1,11 +1,18 @@
-<div class="d-flex flex-column">
-    <input #sourceInput  type="text" 
-        
-        keep-focus-on-error />
-    <div *ngIf="sourceInput.hasAttribute('data-error-message')">{{sourceInput.getAttribute("data-error-message")}}</div>
+<div class="form-group">
+    <label id="{{ id }}-label" 
+        *ngIf="label" 
+        for="{{ id }}-input">
+        {{ label }}
+    </label>
+    <input id="{{ id }}-input" 
+        type="text" 
+        class="form-control" 
+        placeholder="{{ placeholder }}"
+        [text-input-on-input-validator]="inputValidator"
+        [text-input-on-change-validator]="changeValidator" />
+    <small id="{{ id }}-error" 
+        *ngIf="input.hasAttribute('data-error-message')" 
+        class="form-text text-danger">
+        {{ input.getAttribute("data-error-message") }}
+    </small>
 </div>
-<!--
-
-    [text-input-on-change-validator]="validator" 
-        (text-input-on-change-validator-validchange)="onValid"
--->

@@ -22,8 +22,12 @@ export class TextInputSelectedItemDirective extends TextInputBase implements OnC
 
   ngOnChanges(changes: SimpleChanges) {
     var item = changes.selectedItem;
-    if (item)
-      this._hostElement.value = this.formatter(item);
+    if (item) {
+      this._hostElement.value = this.formatter(item.currentValue);
+      this._hostElement.dispatchEvent(new KeyboardEvent("keypress", {
+        bubbles : true,
+        key : "a"}));
+    }
   }
 
   private _selectedItem: any;
