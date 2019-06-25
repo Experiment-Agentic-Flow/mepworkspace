@@ -1,73 +1,7 @@
 import { Component, Input, Output, EventEmitter, SimpleChanges } from "@angular/core";
-
-export class FilterItem {
-    value: string;
-    text: string;
-    checked = false;
-    // Item matches input given in filter-combobox?
-    found = true;
-}
-
-export type FilterFunc = (item: any, columnName: string, filterColumnValues: any[]) => boolean;
-
-export interface IFilterComponent {
-    originalRecordSrc: any[];
-}
-
-export class FilterSource {
-    filterComponent: IFilterComponent;
-
-    // These two apply to FilterComponent.recordSrc
-    columnName: string;
-    displayName: string;
-
-    // It may be different than recordSrc
-    source: any[];
-    // These two apply to source
-    // Property name of value, e.g. Role/Division/CostType's id; allows different prop like User's email/firstname
-    valueName = "id";
-    // Property name of text display, e.g. Role/Division/CostType's name; allows different prop like Item's code
-    textName = "name";
-
-    // Filter function provided by caller
-    filterFunc: FilterFunc;
-
-    dispalySource: FilterItem[] = [];
-    // Found items
-    get foundItems(){
-        return this.dispalySource.filter(i => i.found);
-    }
-
-    get filterCount(): number {
-        const fCount = this.dispalySource.filter(filter => filter.checked == true);
-        return fCount.length;
-    }
-
-    toFilterItem(item: any){
-        const filter = new FilterItem();
-        // Store value from valueName prop
-        filter.value = item[this.valueName];
-        filter.text = item[this.textName];
-        return filter;
-    }
-
-    initDisplaySource(){
-        this.dispalySource.clear();
-        this.source.forEach(item => this.dispalySource.push(this.toFilterItem(item)));
-    }
-
-    // Find filters that contain input in texts (not starting with as G Sheet does)
-    findItems(inputLowerCase: string){
-        this.dispalySource.forEach(i => {
-            i.found = i.text.toLocaleLowerCase().indexOf(inputLowerCase) > -1;
-        });
-    }
-
-    addItem(item: any){
-        const filter = this.toFilterItem(item);
-        this.dispalySource.push(filter);
-    }
-}
+import { LocalizationManager } from "../../common/localization/LocalizationManager"
+import { IFilterComponent, FilterSource} from './filter-source'
+import * as fc from "./filter-conditions"
 
 @Component({
     selector: "filters",
@@ -94,6 +28,13 @@ export class FilterComponent implements IFilterComponent {
 
     ngOnInit() {
         this.originalRecordSrc = Object.assign([], this.recordSrc);
+
+        const values = Object.values(fc.FilterConditionTypes);
+        for (let i = 0; i < values.length / 2; i++){
+            let value = values[i];
+            let text = LocalizationManager.getElementText(`FCT_${value}`);
+            fc.filterConditionInfos[value].text = text;
+        }
     }
 
     ngOnDestroy(){
@@ -141,7 +82,7 @@ export class FilterComponent implements IFilterComponent {
 
             if (filterColumnValues.length > 0) {
                 //console.log("filterColumnValues", filterColumnValues)
-                data = data.filter(item => diffColumn.filterFunc(item, diffColumn.columnName, filterColumnValues));
+                data = data.filter(item => diffColumn.filterFunc(item, diffColumn.columnName, filterColumnValues, diffColumn.condition));
             }
         });
         this.filterResult.emit(data);

@@ -1,6 +1,6 @@
 {
     "headers": {
-        "pageHeader": "COST LIBRARIES & SYSTEM-LEVEL TABLES",
+        "pageHeader": "COST LIBRARIES AND SYSTEM-LEVEL TABLES",
         "CLSectionHeader": "COST LIBRARIES"
     },
     "costLibraryTileDetails": {
@@ -27,5 +27,17 @@
     "cssAttributeValue": {
         "importExistingCLOptionColor": "rgba(211, 211, 211, 1)",
         "importExistingCLOptionCursor": "not-allowed"
-    }
+    },
+    "inputText":{
+        "Delete": "Delete",
+        "DELETE": "DELETE"
+    },
+    "confirmationDialogBox": {
+        "title": "Confirm Delete Cost Library",
+        "description": "Deleting the selected cost library will permanently delete all of the items and assemblies (and associated data). This operation cannot be undone.",
+        "label": "Type \"delete\" to confirm"
+    },
+    "lastExistingCostLibrary": [
+        "Enable Library Sharing"
+    ]
 }

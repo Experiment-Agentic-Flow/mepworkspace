@@ -17,6 +17,10 @@ import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries
 import { RowHelper } from '../../../utils/row-helper/row-helper';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
+import { ItemDto } from 'apps/twineui/src/app/dto/item';
+import { FieldUtils } from "../../../utils/fieldutils/fieldutils";
+import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { CostDto } from "apps/twineui/src/app/dto/cost";
 
 @Component({
     selector: "items-container",
@@ -188,10 +192,9 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             itemRowNew = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
             this.updateItemRows(itemRowNew);
             addedNewRow = true;
-
-            
-          // this selection stuff is the next thing to get fixed, bug MEPTW-575
-          if (someItemRowWasSelected) {
+  
+            // this selection stuff is the next thing to get fixed, bug MEPTW-575
+            if (someItemRowWasSelected) {
                 someItemRowWasSelected.isSelected = false;
 
                 itemRowNew.isSelected = true;
@@ -205,7 +208,13 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             }
 
             // get element id of new item code field
-           elementIdFocus = ItemFormItemRowComponent.generateElementId(itemRowNew, fieldNameToSetFocusOnNew);
+            elementIdFocus = ItemFormItemRowComponent.generateElementId(itemRowNew, fieldNameToSetFocusOnNew);
+
+            if (this.selected.itemRow){
+                this.selected.itemRow.isExpanded = false;
+                this.selected.itemRow = itemRowNew;
+                this.selected.itemRow.isExpanded = true;
+            }
         }
 
         // set focus on either the new item that existsed, or the new item that was created, or on the error state field
@@ -228,11 +237,13 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         if (itemRow) {
             if (!this.library.isSampleLib && !itemRow.item.isNewRow){
                 this.itemService.delete(itemRow.id).subscribe(
-                    () => this.onItemRowDeleted(itemRow),
+                    () => {
+                        this.onItemRowDeleted(itemRow);
+                        console.log("itemService.delete succeeded for item with id: " + itemRow.id);
+                    },
                     error => console.log("TODO: Handle error", error)
                 );
             } else {
-                //alert(`pretend we saved-to-persist the removal of the row '${itemRow.item.description}'`); 
                 this.onItemRowDeleted(itemRow);
             }
         }
@@ -265,8 +276,15 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         // Show snackbar for existing items only
         if (!itemRow.item.isNewRow)
             this.showSnackbar("ItemsContainerComponent_ItemDeleted", [itemRow.item.code], SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: itemRow.item });
+        else if (this.cloneItem && this.cloneItem === itemRow.item){
+            this.cloneItem = undefined;
+        }
 
         this.itemDeleted.emit(itemRow.item);
+
+        if (this.selected.itemRow){
+            this.selected.itemRow = null;
+        }
     }
 
     public onItemDeleted(deletion: {itemRow: ItemRow, item: Item | CostItem}) {
@@ -315,36 +333,42 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             //cloneDto.id = !this.library.isSampleLib? undefined : itemRow.id + " clone";
             //cloneDto.code = undefined;
 
-            const cloneItem = new Item();
-            Object.assign(cloneItem, itemRow.item);
-            cloneItem.id = Guid.create().toString();
-            cloneItem.code = undefined;
+            this.cloneItem = new Item();
+            Object.assign(this.cloneItem, itemRow.item);
+            this.cloneItem.id = Guid.create().toString();
+            this.cloneItem.code = undefined;
 
-            cloneItem.costs = {};
+            this.cloneItem.costs = {};
             Object.keys(itemRow.item.costs).forEach(key => {
                 const costItem = new CostItem();
                 Object.assign(costItem, itemRow.item.costs[key]);
-                cloneItem.costs[key] = costItem;
+                this.cloneItem.costs[key] = costItem;
             });
             
-            cloneItem.wbses = {};
+            this.cloneItem.wbses = {};
             Object.keys(itemRow.item.wbses).forEach(key => {
                 const wbsItem = new WbsItem();
                 Object.assign(wbsItem, itemRow.item.wbses[key]);
-                cloneItem.wbses[key] = wbsItem;
+                this.cloneItem.wbses[key] = wbsItem;
             });
 
             // Add it to lib
-            this._library.items.push(cloneItem);
+            this._library.items.push(this.cloneItem);
             
             // add it to the UI
-            this.addItemRow(cloneItem);
-
-            this.showSnackbar("ItemsContainerComponent_ItemDuplicated", [], SnackbarEntryActionType.None, undefined);
+            this.addItemRow(this.cloneItem);
         }
     }
 
+    // Remember clone item to show snackbar after clicking Duplicate menu
+    private cloneItem: Item;
+
     public onItemFieldChanged(change: {itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object}) {
+        if (this.cloneItem && change.item === this.cloneItem){
+            this.showSnackbar("ItemsContainerComponent_ItemDuplicated", [], SnackbarEntryActionType.None, undefined);
+            this.cloneItem = undefined;
+        }
+
         // Relay the message
         this.fieldChanged.emit(change);
         /*
@@ -386,6 +410,148 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     itemsFiltered(items: Item[]){
         // TODO: Remember filtering for add, delete and change items
         this.buildItemRows(items);
+    }
+
+    public costCenterAdded(costCenter: CostCenter) {
+        this.itemRows.forEach( itemRow => {
+            this.costCenterAddToItem(itemRow, costCenter);
+        });
+    }
+
+    // this really should be somewhere else, but for now this will do
+    public costCenterAddToItem(itemRow: ItemRow, costCenter: CostCenter) {
+        const item = itemRow.item
+        const costTypesInUse: CostType[] = [];
+        const patch = new JsonPatch();
+
+        Object.keys(item.costs).forEach(key => {
+            const costItem = item.costs[key];
+            if ( ! costTypesInUse.includes(costItem.costType))
+                costTypesInUse.push(costItem.costType);
+        });
+        
+        costTypesInUse.forEach(costType => {
+            const costPath = FieldUtils.composeCostPath(costType, costCenter);
+            const costDto = {};
+            costDto[this.nameof<CostDto>("costTypeId")] = costType.id;
+            costDto[this.nameof<CostDto>("costCenterId")] = costCenter.id;
+
+            patch.add(costPath, costDto);
+        });
+ 
+         // send all the updates in one go.  The service should return success when it has saved everything successfully
+        this.itemService.update(item.id, patch).subscribe(nullReturned => {
+            costTypesInUse.forEach(costType => {
+                const costPath = FieldUtils.composeCostPath(costType, costCenter);
+                const costItem = new CostItem();
+                costItem.costType = costType;
+                costItem.costCenter = costCenter;
+                itemRow.item.costs[costPath] = costItem;
+            });
+                    
+            itemRow.loadItemRowCostItems();            
+        },
+        error => {
+            // TODO: show error state
+            console.log("error updating cost " + error);
+        });
+    }
+
+    public costCenterRenamed(costCenter: CostCenter, oldName: string) {
+        this.itemRows.forEach( itemRow => {
+            this.costCenterRenameInItem(itemRow, costCenter, oldName);
+        });
+    }
+
+    // this really should be somewhere else, but for now this will do
+    public costCenterRenameInItem(itemRow: ItemRow, costCenter: CostCenter, oldName: string) {
+        const newName = costCenter.name;
+        const item = itemRow.item
+        const costTypesInUse: CostType[] = [];
+        const patch = new JsonPatch();
+
+        // figure out which cost types are in use for this item
+        Object.keys(item.costs).forEach(key => {
+            const costItem = item.costs[key];
+            if ( ! costTypesInUse.includes(costItem.costType))
+                costTypesInUse.push(costItem.costType);
+        });
+        
+        // create patches for each rename - dictionary keys are not renamable, so
+        // we create a new entry using the old one and delete the old one
+        costTypesInUse.forEach(costType => {
+            const costPathOld = FieldUtils.composeCostPath(costType, oldName);
+            const costPathNew = FieldUtils.composeCostPath(costType, newName);
+            const costs = itemRow.item.costs[costPathOld];
+            if (costs) {
+                //const costsDto = costs.toDto();
+                //patch.remove(costPathOld);            
+                //patch.add(costPathNew, costsDto);
+                 
+                //TODO test this
+                patch.move(costPathNew, costPathOld);            
+            }
+        });
+
+         // send all the updates in one go.  The service should return success when it has saved everything successfully
+        this.itemService.update(item.id, patch).subscribe(nullReturned => {
+            costTypesInUse.forEach(costType => {
+                const costPathOld = FieldUtils.composeCostPath(costType, oldName);
+                const costPathNew = FieldUtils.composeCostPath(costType, newName);
+
+                // move the data in the viewmodels
+                itemRow.item.costs[costPathNew] = itemRow.item.costs[costPathOld];
+                delete(itemRow.item.costs[costPathOld]);
+            });
+                
+            itemRow.loadItemRowCostItems();            
+        },
+        error => {
+            // TODO: show error state
+            console.log("error updating cost " + error);
+        });
+    }
+
+    public costCenterDeleted(name: string) {
+        this.itemRows.forEach( itemRow => {
+            this.costCenterDeleteFromItem(itemRow, name);
+        });
+    }
+
+    // this really should be somewhere else, but for now this will do
+    public costCenterDeleteFromItem(itemRow: ItemRow, name: string) {
+        const item = itemRow.item
+        const costTypesInUse: CostType[] = [];
+        const patch = new JsonPatch();
+
+        Object.keys(item.costs).forEach(key => {
+            const costItem = item.costs[key];
+            if ( ! costTypesInUse.includes(costItem.costType))
+                costTypesInUse.push(costItem.costType);
+        });
+        
+        costTypesInUse.forEach(costType => {
+            const costPath = FieldUtils.composeCostPath(costType, name);
+            const costs = itemRow.item.costs[costPath];
+            if (costs) {
+                //patch.replace(costPath, null);            
+                patch.remove(costPath);
+            }
+        });
+ 
+         // send all the updates in one go.  The service should return success when it has saved everything successfully
+        this.itemService.update(item.id, patch).subscribe(nullReturned => {
+            costTypesInUse.forEach(costType => {
+                const costPath = FieldUtils.composeCostPath(costType, name);
+                delete(itemRow.item.costs[costPath]);
+            });
+                
+            itemRow.loadItemRowCostItems();            
+        },
+        error => {
+            // TODO: show error state
+            console.log("error updating cost " + error);
+        });
     }
 
     // Snackbar stuff
