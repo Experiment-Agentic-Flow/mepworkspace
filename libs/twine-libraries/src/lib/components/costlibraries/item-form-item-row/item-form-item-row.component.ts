@@ -469,10 +469,12 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         });
 
         // figure out which types are in the new list
-        const costTypesInSelectedList = allCostTypes.filter(costType => selectedIds.any(id => id === costType.id));
+        // Changed to costTypes from allCostTypes
+        // TODO: Find out where allCostTypes comes from
+        const costTypesInSelectedList = costTypes.filter(costType => selectedIds.any(id => id === costType.id));
 
         // now find the ones to add and the ones to remove
-        allCostTypes.forEach(costType => {
+        costTypes.forEach(costType => {
             if ( ! costTypesInUse.includes(costType) && costTypesInSelectedList.includes(costType))
                 costTypesToAdd.push(costType);
 
