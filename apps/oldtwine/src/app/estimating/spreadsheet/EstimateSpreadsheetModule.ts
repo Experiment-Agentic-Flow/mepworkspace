@@ -18,6 +18,8 @@ import { WjGridModule } from "wijmo/wijmo.angular2.grid";
 import { WjInputModule } from "wijmo/wijmo.angular2.input";
 import { WjChartModule } from "wijmo/wijmo.angular2.chart";
 
+import { TwineCommonModule } from "libs/twine-libraries/src/lib/common/twine-common.module";
+
 // This causes problem for npm test
 //import { PerfectScrollbarModule, PerfectScrollbarConfigInterface, PERFECT_SCROLLBAR_CONFIG } from 'ngx-perfect-scrollbar';
 
@@ -29,7 +31,6 @@ import { MessageService } from "../../../common/messaging/MessageService";
 
 import { SpreadsheetHubProxy, SpreadsheetUserManager } from "./services/SpreadsheetHubProxy";
 
-import { SizeToParentDirective } from "../../../common/directives/SizeToParentDirective";
 import { GroupRowItemFormatterDirective } from "./view/GroupRowItemFormatterDirective"
 
 import { ContextPanelModule } from "./ContextPanelModule"
@@ -91,7 +92,8 @@ import { SpreadsheetColumnsSvgCollection } from "./images/SpreadsheetColumnsSvgC
         WjGridModule,
         WjInputModule,
         ContextPanelModule,
-        FlexGridAddOnsModule
+        FlexGridAddOnsModule,
+        TwineCommonModule
         //,PerfectScrollbarModule
     ],
     declarations: [
@@ -111,7 +113,6 @@ import { SpreadsheetColumnsSvgCollection } from "./images/SpreadsheetColumnsSvgC
         StatusBarComponent,
         InsertColumnMenuComponent,
         FormatGridValuePipe,
-        SizeToParentDirective,
         GroupRowItemFormatterDirective
     ],
     exports: [
