@@ -24,6 +24,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
   }
+
   onItemSelected(e) {
 
     //cannot edit a JobItem System
@@ -56,7 +57,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
     this.saveSystem.emit(system);
   }
 
-  onCancelChanged(i) {
+  onCancelChanged(event, i: number) {
     this.itemService.getEstimateSystemSetupForEstimate(this.systemsForEstimate[i].estimateId).subscribe(data => {
       const viewData = data.find(rec => rec.id === this.systemsForEstimate[i].id && rec.context === this.context);
 
