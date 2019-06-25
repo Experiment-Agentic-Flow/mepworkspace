@@ -23,7 +23,7 @@
          
                 <!-- [systemCostTypes]="systemCostTypes" -->
  
-        <div id="irmm-{{itemRow.id}}" style="display: table-cell; width: 32px" [hidden]="selected && selected.itemRow && selected.itemRow.isExpanded">
+        <div id="irmm-{{itemRow.id}}" style="display: table-cell; width: 32px">
             <more-menu [items]="menuItems" (onItem)="moreClicked($event)"></more-menu>
         </div>
     </div> 

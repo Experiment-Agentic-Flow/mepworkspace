@@ -24,7 +24,7 @@ export class CostLibraryCreationWizard {
     wbsChipText = element.all(by.css("div[id='cl-wizard-wbs-list'] chip div[class='chip centerVertical d-flex flex-row bd-highlight'] div[class='chip-text useEllipses']"));
     escIcon = element(by.className("ticons ticons-content_close close-button"));
     escText = element(by.css("div[class='esc-text'][id='esc-text']"));
-    toggleButton = element(by.css("div[id='cost-center-toggle-button'] mat-icon"));
+    toggleButton = element(by.css("div[id='cost-center-toggle-button'] div i"));
     multiPricingTitle = element(by.id("multi-pricing-title"));
     multiPricingHintText = element(by.id("enable-multi-pricing"));
     costCenterFieldLabel = element(by.id("cl-wizard-costcenter-label"));
@@ -53,7 +53,7 @@ export class CostLibraryCreationWizard {
     async retrieveListOfWBSChips(): Promise<any> {
         const arr = [];
         await this.wbschips.each((chip) => {
-            browser.actions().mouseMove(chip).perform();
+            common.mouseMove(chip);
             chip.getText().then((wbs) => {
                 const wbsUppercase = wbs.toUpperCase();
                 arr.push(wbsUppercase);
@@ -71,66 +71,54 @@ export class CostLibraryCreationWizard {
     }
 
     //Method to verify the UX of a WBS chip in selected/de-selected state
-    verifyUXOfAChipInSelectedDeselectedState(chip, expectedBackgroundColour, chipText, expectedColour): void {
-        chip.getCssValue("background-color").then((backgroundColour) => {
-            expect(backgroundColour).toBe(expectedBackgroundColour);
-        })
-        chipText.getCssValue("color").then((colour) => {
-            expect(colour).toBe(expectedColour);
-        })
+    verifyUXOfAChipInSelectedDeselectedState(chip, expectedBgColorRgb, expectedBgColorRgba, chipText, expectedColorRgb, expectedColorRgba): void {
+        common.retrieveColor(chip, "background-color", expectedBgColorRgb, expectedBgColorRgba)
+        common.retrieveColor(chipText, "color", expectedColorRgb, expectedColorRgba)
     }
 
     //Method to verify the UX of each and every chip in selected or de-selected state
-    verifyUXOfEachAndEveryChip(chips, expectedBackgroundColour): void {
+    verifyUXOfEachAndEveryChip(chips, expectedBgColorRgb, expectedBgColorRgba): void {
         chips.each((chip) => {
-            browser.actions().mouseMove(chip).perform();
-            chip.getCssValue("background-color").then((backgroundColour) => {
-                expect(backgroundColour).toBe(expectedBackgroundColour);
-            })
+            common.mouseMove(chip);
+            common.retrieveColor(chip, "background-color", expectedBgColorRgb, expectedBgColorRgba)
         })
     }
 
     //Method to verify the UX of each and every chip text in selected or de-selected state
-    verifyUXOfEachAndEveryChipText(chipTexts, expectedColour): void {
+    verifyUXOfEachAndEveryChipText(chipTexts, expectedColorRgb, expectedColorRgba): void {
         chipTexts.each((chipText) => {
-            browser.actions().mouseMove(chipText).perform();
-            chipText.getCssValue("color").then((colour) => {
-                expect(colour).toBe(expectedColour);
-            })
+            common.mouseMove(chipText);
+            common.retrieveColor(chipText, "color", expectedColorRgb, expectedColorRgba)
         })
     }
 
     //Method to verify the state(selected or de-selected) of all the WBS Chips populated in WBS bounding box
-    verifyTheStateOfChips(chips, expectedBackgroundColour, chipTexts, expectedColour): void {
-        this.verifyUXOfEachAndEveryChip(chips, expectedBackgroundColour);
-        this.verifyUXOfEachAndEveryChipText(chipTexts, expectedColour)
+    verifyTheStateOfChips(chips, expectedBgColorRgb, expectedBgColorRgba, chipTexts, expectedColorRgb, expectedColorRgba): void {
+        this.verifyUXOfEachAndEveryChip(chips, expectedBgColorRgb, expectedBgColorRgba);
+        this.verifyUXOfEachAndEveryChipText(chipTexts, expectedColorRgb, expectedColorRgba)
     }
 
     //Method to select all the available WBS chips by clicking on each one of those
-    eachAndEveryChipShouldBeClickable(chips, expectedBackgroundColour, chipTexts, expectedColour): void {
+    eachAndEveryChipShouldBeClickable(chips, expectedBgColorRgb, expectedBgColorRgba, chipTexts, expectedColorRgb, expectedColorRgba): void {
         chips.each((chip) => {
-            browser.actions().mouseMove(chip).perform();
+            common.mouseMove(chip);
             chip.click().then(() => {
-                chip.getCssValue("background-color").then((backgroundColour) => {
-                    expect(backgroundColour).toBe(expectedBackgroundColour);
-                })
+                common.retrieveColor(chip, "background-color", expectedBgColorRgb, expectedBgColorRgba);
             })
         }).then(() => {
-            this.verifyUXOfEachAndEveryChipText(chipTexts, expectedColour)
+            this.verifyUXOfEachAndEveryChipText(chipTexts, expectedColorRgb, expectedColorRgba)
         })
     }
 
     //Method to select all the available WBS chips using keyboard actions(ENTER, SPACE-BAR)
-    selectEachAndEveryChipUsingKeyboardAction(chips, key, expectedBackgroundColour, chipTexts, expectedColour): void {
+    selectEachAndEveryChipUsingKeyboardAction(chips, key, expectedBgColorRgb, expectedBgColorRgba, chipTexts, expectedColorRgb, expectedColorRgba): void {
         chips.each((chip) => {
-            browser.actions().mouseMove(chip).perform();
+            common.mouseMove(chip);
             chip.sendKeys(key).then(() => {
-                chip.getCssValue("background-color").then((backgroundColour) => {
-                    expect(backgroundColour).toBe(expectedBackgroundColour);
-                })
+                common.retrieveColor(chip, "background-color", expectedBgColorRgb, expectedBgColorRgba);
             })
         }).then(() => {
-            this.verifyUXOfEachAndEveryChipText(chipTexts, expectedColour)
+            this.verifyUXOfEachAndEveryChipText(chipTexts, expectedColorRgb, expectedColorRgba)
         })
     }
 

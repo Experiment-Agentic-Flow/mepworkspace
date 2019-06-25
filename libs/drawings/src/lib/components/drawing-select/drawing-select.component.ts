@@ -6,7 +6,7 @@ import { Drawing } from '../../models/drawing-model';
 @Component({
   selector: 'mep-drawing-select',
   templateUrl: './drawing-select.component.html',
-  styleUrls: ['./drawing-select.component.css']
+  styleUrls: ['./drawing-select.component.scss']
 })
 export class DrawingSelectComponent implements OnInit, OnDestroy {
   selectedId$: Observable<string>;
