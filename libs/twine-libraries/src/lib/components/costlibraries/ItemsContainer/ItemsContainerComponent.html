@@ -5,7 +5,7 @@
             <span class="column-heading-cell" [style.width]="column.width + 'px'">{{column.fieldDisplayName}}</span>
         </ng-container>
     </div>
-    <div id="item-form" class="item-list" [style.height]="selected.itemRow ? itemFormHeight : '0px'" style="overflow: auto">
+    <div id="item-form" class="item-list" [style.height]="selected.itemRow ? auto : '0px'" style="overflow: auto">
         <item-row-container 
                 [library]="library"
                 [selected]="selected"
