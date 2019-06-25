@@ -140,7 +140,7 @@ this.items.forEach(item => item.select());
             this.addChipNoNameCheck(value, update);
     }
 
-    private addChipNoNameCheck(value: any, update: boolean = true) {
+    addChipNoNameCheck(value: any, update: boolean = true) {
         const item = this.config.createChipItem(this.makeItemId(Object.throwIfUndefined(value.id)), Object.throwIfUndefined(value.name));
         this.items.push(item);
         this._isAdding = false;
