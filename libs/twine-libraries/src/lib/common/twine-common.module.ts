@@ -24,8 +24,10 @@ import { ErrorMessagesComponent } from './errormessages/ErrorMessagesComponent';
 import { ExpandoRowComponent } from "./expando-row/expando-row.component";
 import { FilterComboBoxComponent } from "./filters/filter-combobox-component"
 import { FilterComponent } from "./filters/filter-component"
+import { FilterConditionComponent } from './filters/filter-condition-component';
 import { IconButtonComponent } from './buttons/IconButtonComponent';
 import { InputLabelComponent } from './inputlabel/InputLabelComponent';
+import { InputRefDirective } from './reactive/InputRefDirective';
 import { MoreMenuComponent } from "./MoreMenuComponent";
 import { PrimaryButtonComponent } from './buttons/PrimaryButtonComponent';
 import { SecondaryButtonComponent } from './buttons/SecondaryButtonComponent';
@@ -37,11 +39,6 @@ import { TestFormComponent } from './reactive/TestFormComponent'
 import { TextInput1Component } from './reactive/TextInput1Component'
 import { TextInputComponent } from './textinput/TextInputComponent';
 import { TextInputErrorComponent } from './textinput/TextInputErrorComponent';
-import { InputRefDirective } from './reactive/InputRefDirective';
-import { SnackbarComponent } from "./snackbar/SnackbarComponent"
-import { FilterComboBoxComponent } from "./filters/filter-combobox-component"
-import { FilterComponent } from "./filters/filter-component"
-import { FilterConditionComponent } from './filters/filter-condition-component';
 
 @NgModule({
   imports: [

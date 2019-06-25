@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, Input } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { CostDto } from "apps/twineui/src/app/dto/cost";
 import { CostCenterDto } from "apps/twineui/src/app/dto/costcenter";
@@ -42,6 +42,8 @@ import { DataType } from 'wijmo/wijmo';
 export class CostLibraryComponent implements OnInit, OnDestroy {
   
   @ViewChild(ItemsContainerComponent) itemsContainerComponent: ItemsContainerComponent;
+
+  @Input() id: string;
 
   library: LibraryDataVM;
 
@@ -91,7 +93,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
             const systemWbsTypes = systemWbsTypeDtos.map(wbsTypeDto => WbsTypeVM.fromDto(wbsTypeDto));
             WbsTypeVM.buildHeirarchy(systemWbsTypes);
 
-            // TODO: Probably need to conver system cost types to view models once they are dtos from a service.
+            // TODO: Probably need to convert system cost types to view models once they are dtos from a service.
 
             instance.library = LibraryDataVM.fromDto(libraryDto, systemWbsTypes, systemCostTypes);
             instance.setBreadcrumbs(this.library.name);
@@ -107,10 +109,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     if (this.sub)
       this.sub.unsubscribe();
-  }
-
-  toggleFilter() {
-    this.showFilter = !this.showFilter;
   }
 
   private setBreadcrumbs(libName: string) {
@@ -282,6 +280,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         },
         err => console.log(err) // TODO: Handle error correctly.
       );
+  }
+
+  onSelectWbsType(wbsType: WbsTypeVM) {
+    // TODO: filtering items.
   }
 
   wbsTypeToStringFormatter(wbsType: WbsTypeVM): string {

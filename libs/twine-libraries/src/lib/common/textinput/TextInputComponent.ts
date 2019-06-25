@@ -150,7 +150,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
                 // }
                 event.preventDefault();
                 event.stopPropagation();
-                this.onFocus(event);
+                this.onFocus();
             }
             else {
                 // if there is nowhere to tab to, do the editCompleted

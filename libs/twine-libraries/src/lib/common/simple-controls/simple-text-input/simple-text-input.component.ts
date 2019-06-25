@@ -12,5 +12,9 @@ import { Component, Input, ViewChild, AfterViewInit } from "@angular/core";
   styleUrls: ["./simple-text-input.component.css"]
 })
 export class SimpleTextInputComponent {
-    
+    @Input() id: string;
+    @Input() label: string;
+    @Input() placeholder: string;
+    @Input() changeValidator: (value: string) => string;    
+    @Input() inputValidator: (value: string) => string;
 }
