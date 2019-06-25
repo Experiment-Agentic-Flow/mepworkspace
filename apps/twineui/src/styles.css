@@ -93,3 +93,33 @@ img {
   width: 32px;
   height: 32px;
 }
+
+/* TODO: These should be part of the boostrap theme... I think */
+input[type="text"] {
+  border: 1px solid #eaeaef;
+}
+
+input[type="text"]:focus {
+  outline: none;
+  border-bottom: 3px solid #009ad9;
+}
+
+input[type="text"][data-error-message] {
+  outline: none;
+  border-bottom: 3px solid #e72b2d;
+}
+
+.form-control {
+  padding: 0;
+}
+
+.form-control:focus {
+  padding: 0;
+  outline: none;
+  border: 1px solid #eaeaef;
+  box-shadow: none;
+}
+
+.form-control.float {
+  box-shadow: 0 2px 4px 0 rgba(0,0,0,0.2);
+}
