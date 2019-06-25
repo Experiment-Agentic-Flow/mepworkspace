@@ -6,7 +6,6 @@ import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { ItemVM as Item, ItemVM } from "apps/twineui/src/app/viewModel/item";
 import { CostVM as CostItem} from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
-import { WbsTypeVM as WbsType } from "apps/twineui/src/app/viewModel/wbstype";
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 //import { ItemColumn } from "../ItemsContainer/ItemsContainerComponent";
 import { ItemRow, GrandCostItem } from "../ItemRowContainer/item-row";
@@ -15,7 +14,6 @@ import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { RowHelper, RowHelperColors } from '../../../utils/row-helper/row-helper';
 import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
 import { Subject } from "rxjs";
-import { FieldUtils } from '../../../utils/fieldutils/fieldutils'
 
 @Component({
     selector: "item-row-container",
@@ -300,17 +298,19 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
         this.itemRow.loadItemRowCostItems();//costItems);
     }
 
-    itemFieldChanged(itemRow: ItemRow, values: object) {
+    itemFieldChanged(itemRow: ItemRow, change: object) {
         //this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, fieldName: fieldName});
         //this.saveChange2(itemRow.item, values);
         
+        const values = change["values"];
         const fieldName = values["fieldName"];
-        if (fieldName == this.nameof<Item>("id")){
+        
+        if (fieldName === this.nameof<Item>("id")){
             this.menuItems[0].visible = true;
             // Relay the message
             this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, values: values});
             // TODO: Disable inputs if pending delete/duplicate?
-        } else if (fieldName == this.nameof<Item>("code")){
+        } else if (fieldName === this.nameof<Item>("code")){
             // Relay the message
             this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, values: values});
         }
