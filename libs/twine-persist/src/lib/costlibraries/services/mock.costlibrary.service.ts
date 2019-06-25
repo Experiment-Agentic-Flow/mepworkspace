@@ -10,7 +10,8 @@ import { TwinePersistConfig } from '@hcworkspace/twine-persist';
 })
 */
 export class MockCostLibraryItemService extends MockCrudService {
-  
+   public env: TwinePersistConfig;
+
   constructor() {
     super();
   }
