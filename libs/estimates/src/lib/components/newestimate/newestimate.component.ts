@@ -25,7 +25,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   laborUnits: LaborUnits[] = [...Object.values(LaborUnits)];
   uoms: string[]  = [...Object.values(MeasurementSystem)];
   estimates$ = this.estimateFacade.allEstimates$;
-
+  buttonText: string;
   @Input() estimateViewModel: EstimateViewModel;
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
   @Output() canceled: EventEmitter<boolean> = new EventEmitter();
@@ -33,11 +33,13 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   constructor(private estimateFacade: EstimatesFacade, private logsFacade: LogsFacade) {
     //devnote: neeeded so devextreme callback method can see the component properties
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
+    this.validateCallBackEstimateNameNotTaken = this.validateCallBackEstimateNameNotTaken.bind(this);
   }
 
   ngOnInit() {
     this.maxDate = this.addDays(this.maxDate, 365);
     this.estimateViewModelClone = { ...this.estimateViewModel };
+    this.estimateViewModelClone.id ? this.buttonText = "Edit estimate": this.buttonText = "Create estimate";    
   }
 
   addDays(date, daysToAdd) {
@@ -56,6 +58,26 @@ export class NewestimateComponent implements OnInit, OnDestroy {
         if (isLoaded) {
           const selectedJobIndex = allEstimates.findIndex(
             p => p.estimateid === e.value && p.id !== this.estimateViewModel.id
+          );
+          if (selectedJobIndex !== -1 && e.value !== null) {
+            e.isValid = false;
+          } else e.isValid = true;
+        }
+      });
+    return e.isValid;
+  }
+
+  validateCallBackEstimateNameNotTaken(e) {
+    e.isValid = true;
+    this.estimateFacade.loaded$
+      .pipe(
+        takeWhile(() => this.alive),
+        withLatestFrom(this.estimateFacade.allEstimates$)
+      )
+      .subscribe(([isLoaded, allEstimates]) => {
+        if (isLoaded) {
+          const selectedJobIndex = allEstimates.findIndex(
+            p => p.name.toLowerCase().trim() === e.value.toLowerCase().trim() && p.id !== this.estimateViewModel.id
           );
           if (selectedJobIndex !== -1 && e.value !== null) {
             e.isValid = false;

@@ -2,40 +2,43 @@ import { Drawing } from "../../models/drawing-model";
 
 
 export class DrawingListModel {
-  constructor(public drawing: Drawing) { }
-
-    get id(): string {
-      return this.drawing.id;
-    }
-
-    get thumbnailPath(): string {
-      return this.drawing.thumbnailPath;
-    }
-
-    get imagePath(): string {
-      return this.drawing.imagePath;
-    }
-
-    get order(): number {
-      return this.drawing.order;
-    }
-
-    get name(): string {
-      return this.drawing.name;
-    }
-    set name(name: string) {
-      this.drawing.name = name;
-    }
-
-    get createdDate(): string {
-      return this.drawing.createdDate;
-    }
-
-    get isConverting() {
-      return this.drawing.isConverting;
-    }
-
-    get disabled() { 
-      return this.isConverting;
-    }
+  constructor(public drawing: Drawing) { 
+    this._drawingName = drawing.name;
   }
+
+  get id(): string {
+    return this.drawing.id;
+  }
+
+  get thumbnailPath(): string {
+    return this.drawing.thumbnailPath;
+  }
+
+  get imagePath(): string {
+    return this.drawing.imagePath;
+  }
+
+  get order(): number {
+    return this.drawing.order;
+  }
+
+  private _drawingName;
+  get name(): string {
+    return this._drawingName;
+  }
+  set name(name: string) { 
+    this._drawingName = name;
+  }
+
+  get createdDate(): string {
+    return this.drawing.createdDate;
+  }
+
+  get isConverting() {
+    return this.drawing.isConverting;
+  }
+
+  get disabled() { 
+    return this.isConverting;
+  }
+}
