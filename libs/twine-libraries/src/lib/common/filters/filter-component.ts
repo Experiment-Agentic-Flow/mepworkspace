@@ -1,10 +1,7 @@
-import { Component, Input, Output, EventEmitter } from "@angular/core";
-
-export class FilterSource {
-    source: any[];
-    columnName: string;
-    displayName: string;
-}
+import { Component, Input, Output, EventEmitter, SimpleChanges } from "@angular/core";
+import { LocalizationManager } from "../../common/localization/LocalizationManager"
+import { IFilterComponent, FilterSource} from './filter-source'
+import * as fc from "./filter-conditions"
 
 @Component({
     selector: "filters",
@@ -13,29 +10,39 @@ export class FilterSource {
         "./filter-component.css"
     ]
 })
-export class FilterComponent {
+export class FilterComponent implements IFilterComponent {
 
     @Input() recordSrc: any[];
     @Input() source: FilterSource[];
     @Input() selectedOptionsToFilter: any[];
     @Output() filterResult = new EventEmitter<any>();
 
+    // Can't remove it since UsersComponent uses activeUsers as filtered view
     originalRecordSrc: any[];
 
-    ngOnInit() {
-        this.originalRecordSrc = Object.assign([], this.recordSrc);
-    }
-
-    get hasFilters(): boolean {
-
-        if (this.selectedOptionsToFilter && this.selectedOptionsToFilter.length > 0) {
-            return true;
-        } else {
-            return false;
+    ngOnChanges(changes: SimpleChanges){
+        if (changes["source"] && changes["source"].currentValue){
+            changes["source"].currentValue.forEach((fs: FilterSource) => fs.filterComponent = this);
         }
     }
 
-    clearFilters(filterColumnName: any) {
+    ngOnInit() {
+        this.originalRecordSrc = Object.assign([], this.recordSrc);
+
+        const values = Object.values(fc.FilterConditionTypes);
+        for (let i = 0; i < values.length / 2; i++){
+            let value = values[i];
+            let text = LocalizationManager.getElementText(`FCT_${value}`);
+            fc.filterConditionInfos[value].text = text;
+        }
+    }
+
+    ngOnDestroy(){
+        // Clear result
+        this.filterResult.emit(this.originalRecordSrc);
+    }
+
+    clearFilters(filterColumnName: string) {
         let columnFilterToBeCleared = this.selectedOptionsToFilter.filter(x => x.columnName === filterColumnName);
         if (columnFilterToBeCleared && columnFilterToBeCleared.length > 0) {
             columnFilterToBeCleared.forEach(item => {
@@ -47,7 +54,7 @@ export class FilterComponent {
                 }
             }
 
-            if (this.selectedOptionsToFilter.length >0) {
+            if (this.selectedOptionsToFilter.length > 0) {
                 this.search();
             }
             else {
@@ -60,31 +67,25 @@ export class FilterComponent {
         let data: any[] = [];
         Object.assign(data, this.originalRecordSrc);
         this.source.forEach(diffColumn => {
-
+            
+            // selectedOptionsToFilter={filterItem, columnName}
+            // Use diffColumn's filters
             var filterColumnsToBeSearchedForColumn = this.selectedOptionsToFilter.filter(item => { return item.columnName.includes(diffColumn.displayName) });
             var filterColumnValues: any[] = [];
+            //console.log(`search: diffColumn(cn=${diffColumn.columnName}, dn=${diffColumn.displayName}, tn=${diffColumn.textName}, vn=${diffColumn.valueName}), ${filterColumnsToBeSearchedForColumn.length} filters`)
+            //console.log("selectedOptionsToFilter", this.selectedOptionsToFilter)
 
+            // May be IDs of checked filters
             filterColumnsToBeSearchedForColumn.forEach(item => {
                 filterColumnValues.push(item.filterItem.value.toString());
             });
 
             if (filterColumnValues.length > 0) {
-                data = data.filter(function (item) {
-                    if (item[diffColumn.columnName]) {
-                        if (item[diffColumn.columnName]["id"]) {
-                            return filterColumnValues.includes(item[diffColumn.columnName]["id"].toString());
-                        }
-                        else {
-                            return filterColumnValues.includes(item[diffColumn.columnName].toString());
-                        }
-                    }
-                    else {
-                        return false;
-                    }
-                });
+                //console.log("filterColumnValues", filterColumnValues)
+                data = data.filter(item => diffColumn.filterFunc(item, diffColumn.columnName, filterColumnValues, diffColumn.condition));
             }
         });
         this.filterResult.emit(data);
-    }   
+    }
 }
 
