@@ -35405,6 +35405,7 @@ var MEPCanvas = (function(self) {
       } else if (objectsToSave.length === 1) {
         line = objectsToSave[objectsToSave.length - 1].connections[0].line;
       }
+      options.ordinal = options.ordinal - 2; 
       self.canvas.add(line);
       line.showDecorations(false);
       self.canvas.renderAll();
