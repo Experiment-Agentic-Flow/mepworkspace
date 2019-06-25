@@ -28,8 +28,8 @@ export class MyGlobals {
     static ccCountBeforeDeletion: number;
     static costCategoryRowCountBeforeAdditionDeletionDuplication: number;
     static costCategoryRowCountAfterAdditionDeletionDuplication: number;
-    static clTileCountBeforeCreation: number;
-    static clTileCountAfterCreation: number;
+    static clTileCountBeforeCreationDeletion: number;
+    static clTileCountAfterCreationDeletion: number;
     static costCategoryName = "";
     static mostRecentItemsList = new Array();
     defaultorder = new Array();
