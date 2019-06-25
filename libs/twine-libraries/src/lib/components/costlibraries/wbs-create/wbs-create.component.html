@@ -18,51 +18,106 @@
           <mat-icon id="wizard1-step-indicator" svgIcon="wizard:eststep10f2complete" inline="true"></mat-icon>
         </div>
       </div>
-      <div id="wbs-box" class="row w-100 ml-0 mr-0" style="margin-top: 50px;">
+      <div id="wbs-box" class="row w-100 ml-0 mr-0" style="margin-top: 24px;">
       </div>
-    <div style="margin-left: 75px;">
-      <div class="d-flex flex-row text-input-parent w-100 mt-3"
-        [ngClass]="enableOrDisableButtons ? 'enable-margin' : 'disable-margin'">
+      <div style="margin-left: 75px;">
+        <div class="d-flex flex-row text-input-parent w-100 mt-3"
+          [ngClass]="enableOrDisableButtons ? 'enable-margin' : 'disable-margin'">
 
-        <i class="ticons ticons-circle flex-column"style="font-size:24px;color:#BFBFC6"></i>
-        <div class="flex-column"style="opacity: 0.5;">
-          <div id="create-template" class="common-wbs">{{ nomenclature.createFromTemplate }}</div>
-          <div id="wbs-template" class="typesOf-wbs">{{ nomenclature.templatesOfWorkBreakdownStructures }}</div>
+          <i class="ticons ticons-circle flex-column" style="font-size:24px;color:#BFBFC6"></i>
+          <div class="flex-column" style="opacity: 0.5;">
+            <div id="create-template" class="common-wbs">{{ nomenclature.createFromTemplate }}</div>
+            <div id="wbs-template" class="typesOf-wbs">{{ nomenclature.templatesOfWorkBreakdownStructures }}</div>
+          </div>
         </div>
-      </div>
 
-      <div class="d-flex flex-row text-input-parent w-100 mt-3"
-        [ngClass]="enableOrDisableButtons ? 'enable-margin' : 'disable-margin'">
+        <div class="d-flex flex-row text-input-parent w-100 mt-3"
+          [ngClass]="enableOrDisableButtons ? 'enable-margin' : 'disable-margin'">
 
-        <i class="ticons ticons-circle flex-column"style="font-size:24px;color:#BFBFC6"></i>
-        <div class="flex-column"style="opacity: 0.5;">
-          <div id="existing-wbs" class="wbs-table-defintions">{{ nomenclature.importWBStable }}</div>
-          <div id="import-existing-wbs" class="wbs-table-edit">{{ nomenclature.existingWBS }}</div>
+          <i class="ticons ticons-circle flex-column" style="font-size:24px;color:#BFBFC6"></i>
+          <div class="flex-column" style="opacity: 0.5;">
+            <div id="existing-wbs" class="wbs-table-defintions">{{ nomenclature.importWBStable }}</div>
+            <div id="import-existing-wbs" class="wbs-table-edit">{{ nomenclature.existingWBS }}</div>
 
+          </div>
         </div>
-      </div>
 
-      <div class="d-flex flex-row text-input-parent w-100 mt-3"
-        [ngClass]="enableOrDisableButtons ? 'enable-margin' : 'disable-margin'">
+        <div class="d-flex flex-row text-input-parent w-100 mt-3"
+          [ngClass]="enableOrDisableButtons ? 'enable-margin' : 'disable-margin'">
 
-        <i class="ticons ticons-disabled flex-column"style="font-size:24px;color:#005F9E"></i>
-        <div class="flex-column">
-          <div id="create-wbs" class="wbs-option">{{ nomenclature.createYourOwn }}</div>
-          <div id="wbs-hierarchy" class="wbs-table-control">{{ nomenclature.controlOfWBS }}</div>
+          <i class="ticons ticons-disabled flex-column" style="font-size:24px;color:#005F9E"></i>
+          <div class="flex-column">
+            <div id="create-wbs" class="wbs-option">{{ nomenclature.createYourOwn }}</div>
+            <div id="wbs-hierarchy" class="wbs-table-control">{{ nomenclature.controlOfWBS }}</div>
+          </div>
         </div>
       </div>
     </div>
-  </div>
- 
-  <div style="width: 100%; margin-top: 43px;" class="d-flex flex-row">
-        <div class="flex-fill"></div>
-        <div id="next-button">
-          <primary-button *ngIf="!currentStepIsLast" width="180px" height="44px" id="next" text="NEXT"
-            i18n-text="Next page button label@@WbsCreateComponent_NextButton" title="Next"
-            i18n-title="Next page aria label for arrow@@WbsCreateComponent_NextArrowAriaLabel"
-            [svgIcon]="'wizard:rightarrow'" (onButton)="next()">
-          </primary-button>
+    <!-- wbs creation page 2 -->
+    <div *ngSwitchCase="2">
+      <div class="centerVertical">
+        <div id="wizard2-title" class="create-new-wbs center-item">{{ nomenclature.wizard2Title }}</div>
+      </div>
+      <div class="wbs-step-indicator">
+        <mat-icon id="wizard2-step-indicator" svgIcon="wizard:eststep20f2complete" inline="true"></mat-icon>
+      </div>
+      <!-- <div id="wbs-box" class="row w-100 ml-0 mr-0" style="margin-top: 40px;">
+      </div> -->
+      <!-- Wbs Name field -->
+      <div class="flexRowStatic wbs-name-row">
+        <text-input [id]="'name-' + id" [textInput]="name" [includeMagicLabel]="true"
+          label="Work Breakdown Structure(WBS) Name"
+          i18n-bind-label="Work Breakdown Structure(WBS) Name Label@@WbsCreateComponent_Work Breakdown Structure(WBS) Name Label"
+          placeHolder="Work Breakdown Structure(WBS) Name" [isCssTextInput]="true">
+        </text-input>
+      </div>
+
+
+      <div class="d-flex flex-row text-input-parent w-100 mt-3"
+        [ngClass]="enableOrDisableButtons ? 'enable-margin' : 'disable-margin'">
+
+        <div class="flex-column">
+          <div id="wbs-hierarchy" class="wbs-create-hierarchy">{{ nomenclature.createYourOwnWbsHierarchy }}</div>
+          <div id="wbs-hierarchy-input-box" class="row w-100 ml-0 mr-0" style="margin-top: 5px;">
+            <label class="field-name" i18n="WBS Hierarchy Levels Label@@WbsCreateComponent_WBS Hierarchy Levels">WBS
+              Hierarchy Levels</label>
+            <plusminus-text-input [id]="'duration'" [textInput]="durationLogic" [minimumValue]="1">
+            </plusminus-text-input>
+          </div>
         </div>
       </div>
+      <div class="d-flex flex-row">
+        <div class="flexRowStatic wbs-name-row" style="margin-top: 20px;">
+        </div>
+      </div>
+      <text-input [id]="'level-' + id" [textInput]="level" [includeMagicLabel]="true" label="Hierarchy Level 1"
+        placeHolder="Enter a name for Hierarchy Level 1 ..." [isCssTextInput]="true">
+      </text-input>
+    </div>
+    <div style="width: 100%; margin-top: 43px;" class="d-flex flex-row">
+      <div id="previous-button" style="margin-top: 80px;">
+        <primary-button *ngIf="step > 1" width="180px" height="44px" id="previous" text="PREVIOUS"
+          i18n-text="Previous Button label@@WbsCreateComponent_PreviousButtonLabel" title="Previous"
+          i18n-title="Previous Button hint@@WbsCreateComponent_PreviousArrowAriaLabel" [svgIcon]="'wizard:leftarrow'"
+          [rightIcon]="false" (onButton)="previous()">
+        </primary-button>
+      </div>
+      <div class="flex-fill"></div>
+      <div id="create-button" style="margin-left: 330px;margin-top: 80px;">
+        <primary-button *ngIf="currentStepIsLast" width="180px" height="44px" id="create" text="CREATE"
+          i18n-text="Create page button label@@WbsCreateComponent_CreateButton" title="Create"
+          i18n-title="Create page aria label for arrow@@WbsCreateComponent_CreateArrowAriaLabel"
+          [svgIcon]="'wizard:rightarrow'" [disabled]="createButtonDisabled" (onButton)="next()">
+        </primary-button>
+      </div>
+      <div class="flex-fill"></div>
+      <div id="next-button">
+        <primary-button *ngIf="!currentStepIsLast" width="180px" height="44px" id="next" text="NEXT"
+          i18n-text="Next page button label@@WbsCreateComponent_NextButton" title="Next"
+          i18n-title="Next page aria label for arrow@@WbsCreateComponent_NextArrowAriaLabel"
+          [svgIcon]="'wizard:rightarrow'" (onButton)="next()">
+        </primary-button>
+      </div>
+    </div>
   </div>
 </div>

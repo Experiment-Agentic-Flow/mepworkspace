@@ -4,6 +4,10 @@ import { WbsCreateComponent } from './wbs-create.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MatIconModule } from '@angular/material';
 import { PrimaryButtonComponent } from '../../../common/buttons/PrimaryButtonComponent';
+import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
+import { PlusMinusTextInputComponent } from '../../../common/PlusMinusTextInputComponent';
+import { InputLabelComponent } from '../../../common/inputlabel/InputLabelComponent';
+import { TextInputErrorComponent } from '../../../common/textinput/TextInputErrorComponent';
 
 describe('WbsCreateComponent', () => {
   let component: WbsCreateComponent;
@@ -12,7 +16,7 @@ describe('WbsCreateComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports:[RouterTestingModule,MatIconModule],
-      declarations: [ WbsCreateComponent,PrimaryButtonComponent ]
+      declarations: [ WbsCreateComponent,PrimaryButtonComponent,TextInputComponent,PlusMinusTextInputComponent, InputLabelComponent,TextInputErrorComponent ]
     })
     .compileComponents();
   }));
