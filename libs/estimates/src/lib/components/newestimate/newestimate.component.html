@@ -9,6 +9,8 @@
 
       <dxi-item dataField="name" cssClass="form-row" [label]="{text: 'Estimate name'}" id="txtEstimateName">
         <dxi-validation-rule type="required" message="Estimate name is required"></dxi-validation-rule>
+        <dxi-validation-rule type="custom" [validationCallback]="validateCallBackEstimateNameNotTaken" message="This is in use.  Enter a unique Estimate name.">
+        </dxi-validation-rule>
       </dxi-item>
 
       <dxi-item dataField="estimateid" cssClass="form-row" [label]="{text: 'Estimate ID'}"
