@@ -20,7 +20,7 @@ export class CosttypeService extends CrudService {
     super(env.costLibraryURI, "costtypes", http);
   }
 
-  getAllCosttypes(): Observable<CostTypeDto[]> {
+  getAllCostTypes(): Observable<CostTypeDto[]> {
     return this.get<CostTypeDto[]>();
   }
 

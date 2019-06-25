@@ -4,7 +4,7 @@
 <expando-row rowHeight="3em">
     <!-- Don't support drag&drop due to complex logic it updates -->
     <div #chipslist id="chipslist" class="col d-flex flex-row flex-wrap">
-        <chip *ngFor="let item of items" class="drop-box" [item]="item" [maxWidth]="maxLength"
+        <chip *ngFor="let item of items" class="drop-box pb-1" [item]="item" [maxWidth]="maxLength"
               (onSave)="saveChip($event)" (onRemove)="removeChip($event)" (onClick)="chipClicked($event)" (onMenuItem)="onChipMenu.next($event)">
         </chip>
         <!-- Chip editor -->
