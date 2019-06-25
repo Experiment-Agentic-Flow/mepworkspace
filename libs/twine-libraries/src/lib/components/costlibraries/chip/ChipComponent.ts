@@ -30,6 +30,9 @@ export class BaseChipConfig {
   }
 }
 
+// TODO: Should rename these to better indicate their purpose.  
+// Type1, Type2, etc aren't very helpful at identifying the options.
+
 export class Type1ChipConfig extends BaseChipConfig {
   // Default; caller provides right one
   maxLength = 30;

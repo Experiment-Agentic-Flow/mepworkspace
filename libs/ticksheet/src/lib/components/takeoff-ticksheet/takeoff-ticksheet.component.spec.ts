@@ -98,6 +98,7 @@ describe('TakeoffTicksheetComponent', () => {
 
   takeoffFacadeStub = <any>{
     allTakeoff$: of([]),
+    auditTrail$: of([]),
     CollapseTicksheetPanel(x: boolean) {},
     onCollapseTicksheetPanel: of({})
   };

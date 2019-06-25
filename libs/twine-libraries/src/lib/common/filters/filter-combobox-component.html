@@ -9,7 +9,7 @@
 
         <!--Dropdown Template-->
 
-        <div class="dropdown-menu dropdown-menu-right dropdown-size" (click)="onClickEvent($event)">
+        <div id="{{id}}-dropdown" class="dropdown-menu dropdown-menu-right dropdown-size" (click)="onClickEvent($event)">
             <div style="margin:16px 16px 0px 16px;">
                 <ng-container *ngIf="filterSource.useCondition">
                     <div class="expandCollapse centerVertical" style="cursor: pointer;" (click)="toggleCondition()">
