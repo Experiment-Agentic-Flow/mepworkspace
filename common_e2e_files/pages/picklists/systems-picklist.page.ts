@@ -16,6 +16,10 @@ export class SystemsPicklistPage {
     editPencilIcon = element.all(by.css('[class="edit-pencil"]'));
     addPicklistButton = element(by.id('btnAddMaterialNew'));
     createNewSystemButton = element(by.css('[class="system-select-create"]'));
+    nextBeginTakeoffButton = element(by.id('btnBeginTakeoff'));
+    removeThisSystemButton = element(by.id('btnRemoveSystemNew'));
+    removeSystemOnPopupButton = element(by.css('[aria-label="Remove"]'));
+    cancelRemoveSystemOnPopupButton = element(by.css('[aria-label="Cancel"]'));
 
 
 
@@ -37,6 +41,7 @@ export class SystemsPicklistPage {
     potableWaterColdSystemDisplayed = element(by.cssContainingText('.static-estimate-name', ' Potable Water, Cold '));
     testSystemNameSystemDisplayed = element(by.cssContainingText('.static-estimate-name', ' Test System Name '));
     allStaticEstimateNames = element.all(by.css('[class="static-estimate-name"]'));
+    jobItemsSystemDisplayed = element(by.cssContainingText('.static-estimate-name', ' Job Items '));
 
     // Added Picklists displayed after system has been added
     copperTypeLPressAddedPicklist = element(by.cssContainingText('.picklist-element', ' Copper, Type L, Press '));
@@ -59,6 +64,9 @@ export class SystemsPicklistPage {
     // Picklist items that you can select from when adding or editing a system
     copperTypeL955SolderedPicklistDropdown = element(by.id('Copper, Type L, 95/5 Soldered'));
     forgedSteel3000ThreadedPicklistDropdown = element(by.id('Forged Steel, 3000#, Threaded'));
+
+    // Picklist items selected by default
+    picklistItems = element.all(by.css('[class="dx-texteditor-input"]'));
     
     // Edit Color selectors    
     colorSelectorPopupNavyBlue = element(by.css('[style="background-color: rgb(0, 11, 105); height: 32px; width: 32px;"]'));
@@ -70,6 +78,8 @@ export class SystemsPicklistPage {
     USCustomaryUnitsFeetInchesRadioButton = element.all(by.css('[class="dx-item-content"]')); // need get(0)
     metricCentimetersMetersRadioButton = element.all(by.css('[class="dx-item-content"]')); // need get(1)    
     saveSystemButtonCreateNewSystem = element.all(by.css('[aria-label="Save System"]'));
+    systemNameIsRequiredNewSystem = element.all(by.css('[class="dx-item-content dx-validationsummary-item-content"]'));
+    unitsIsRequiredNewSystem = element.all(by.css('[class="dx-item-content dx-validationsummary-item-content"]'));
     
 
     
@@ -365,6 +375,75 @@ export class SystemsPicklistPage {
 
     };
 
+    public returnSystemNameIsRequiredNewSystem(): any {
 
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.systemNameIsRequiredNewSystem);
+       
+        return this.systemNameIsRequiredNewSystem.get(0).getText();
+
+    };
+
+    public returnUnitsIsRequiredNewSystem(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.unitsIsRequiredNewSystem);
+       
+        return this.unitsIsRequiredNewSystem.get(1).getText();
+
+    };
+
+    public clickNextBeginTakeoffButton(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.nextBeginTakeoffButton);
+       
+        this.nextBeginTakeoffButton.click();
+
+    };
+
+    public returnSpecificPicklistItem(rowNumber): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.picklistItems);
+       
+        return this.picklistItems.get(rowNumber).getAttribute('value');
+    };
+
+    public clickRemoveThisSystemButton(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.removeThisSystemButton);
+       
+        this.removeThisSystemButton.click();
+
+    };
+
+    public clickRemoveSystemOnPopupButton(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.removeSystemOnPopupButton);
+       
+        this.removeSystemOnPopupButton.click();
+
+    };
+
+    public returnJobItemsSystemDisplayed(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.jobItemsSystemDisplayed);
+      
+        return this.jobItemsSystemDisplayed.getText();
+
+    };
+
+    public clickCancelRemoveSystemOnPopupButton(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.cancelRemoveSystemOnPopupButton);
+      
+        this.cancelRemoveSystemOnPopupButton.click();
+
+    };
  
 }; // end SystemsPicklistPage
