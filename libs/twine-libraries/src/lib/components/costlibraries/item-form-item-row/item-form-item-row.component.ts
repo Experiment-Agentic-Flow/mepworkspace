@@ -180,7 +180,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
                 selectedIds = newValue;
 
             if (selectedIds != undefined)
-                this.addOrRemoveCostTypes(selectedIds);
+                this.changeSetOfCostsForItem(selectedIds);
         } else {
             // regular fields
             let oldValue = FieldUtils.getFieldValue(this.item, fieldName);
@@ -256,7 +256,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
                 const itemReturned = data;
                 this.item[fieldName] = itemKey;
                 this.item.id = itemReturned[this.nameof<Item>("id")];
-                console.log("itemService add succeeded: " + JSON.stringify(this.item));
+                //console.log("itemService add succeeded: " + JSON.stringify(this.item));
             },
             error => {
                 // TODO: show error state
@@ -277,7 +277,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         patch.replace(fieldName, newValue);
         if (this.itemService) {
             this.itemService.update(this.item.id, patch).subscribe(nullReturned => {
-                console.log("itemService patch succeeded: " + JSON.stringify(patch));
+                //console.log("itemService patch succeeded: " + JSON.stringify(patch));
                 this.item[fieldName] = newValue;
             },
             error => {
@@ -425,8 +425,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         if ( ! costTypes)
             return selectedIds;
 
-        // assumption: if there are item.costsCenterCosts, use the first on, else use item.costs
-        let costs = this.itemRow.item.costs;
+        const costs = this.itemRow.item.costs;
         
         if (costs) {
             Object.keys(costs).forEach(key => {
@@ -453,7 +452,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     }
 
     // the list of CostType Ids has changed, apply the change
-    addOrRemoveCostTypes(selectedIds: string[]): void {
+    changeSetOfCostsForItem(selectedIds: string[]): void {
         const costTypes = this.itemRow.collections.systemCostTypes;
         const costTypesToAdd: CostType[] = [];
         const costTypesToRemove: CostType[] = [];
@@ -524,7 +523,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
             });
 
             this.itemService.update(this.item.id, patch).subscribe(nullReturned => {
-                console.log("itemService patch succeeded: " + JSON.stringify(patch));
+                //console.log("itemService patch succeeded: " + JSON.stringify(patch));
                 this.updateForAdd(costType, costCenters);
             },
             error => {
@@ -565,7 +564,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
             });
     
             this.itemService.update(this.item.id, patch).subscribe(nullReturned => {
-                console.log("itemService patch succeeded: " + JSON.stringify(patch));
+                //console.log("itemService patch succeeded: " + JSON.stringify(patch));
                 this.updateForRemove(costType, costCenters);
             },
             error => {
