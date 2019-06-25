@@ -188,10 +188,9 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             itemRowNew = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
             this.updateItemRows(itemRowNew);
             addedNewRow = true;
-
-            
-          // this selection stuff is the next thing to get fixed, bug MEPTW-575
-          if (someItemRowWasSelected) {
+  
+            // this selection stuff is the next thing to get fixed, bug MEPTW-575
+            if (someItemRowWasSelected) {
                 someItemRowWasSelected.isSelected = false;
 
                 itemRowNew.isSelected = true;
@@ -205,7 +204,13 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             }
 
             // get element id of new item code field
-           elementIdFocus = ItemFormItemRowComponent.generateElementId(itemRowNew, fieldNameToSetFocusOnNew);
+            elementIdFocus = ItemFormItemRowComponent.generateElementId(itemRowNew, fieldNameToSetFocusOnNew);
+
+            if (this.selected.itemRow){
+                this.selected.itemRow.isExpanded = false;
+                this.selected.itemRow = itemRowNew;
+                this.selected.itemRow.isExpanded = true;
+            }
         }
 
         // set focus on either the new item that existsed, or the new item that was created, or on the error state field
@@ -228,11 +233,13 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         if (itemRow) {
             if (!this.library.isSampleLib && !itemRow.item.isNewRow){
                 this.itemService.delete(itemRow.id).subscribe(
-                    () => this.onItemRowDeleted(itemRow),
+                    () => {
+                        this.onItemRowDeleted(itemRow);
+                        console.log("itemService.delete succeeded for item with id: " + itemRow.id);
+                    },
                     error => console.log("TODO: Handle error", error)
                 );
             } else {
-                //alert(`pretend we saved-to-persist the removal of the row '${itemRow.item.description}'`); 
                 this.onItemRowDeleted(itemRow);
             }
         }
@@ -270,6 +277,10 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         }
 
         this.itemDeleted.emit(itemRow.item);
+
+        if (this.selected.itemRow){
+            this.selected.itemRow = null;
+        }
     }
 
     public onItemDeleted(deletion: {itemRow: ItemRow, item: Item | CostItem}) {

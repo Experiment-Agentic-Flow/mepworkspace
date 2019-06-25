@@ -30,6 +30,7 @@ export class FilterSource {
     // Property name of text display, e.g. Role/Division/CostType's name; allows different prop like Item's code
     textName = "name";
     dataType = ConditionDateTypes.Text;
+    isDataNullable = true;
 
     // Filter function provided by caller
     filterFunc: FilterFunc;
