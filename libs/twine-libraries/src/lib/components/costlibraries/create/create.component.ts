@@ -212,7 +212,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     if (this.name.hasError) return false;
 
     if (this.costLibrary && this.name.dirty) {
-      let nameInUse = this.costLibrary.any(p => p.name === this.name.value);
+      let nameInUse = this.costLibrary.any(p => p.name.toLowerCase() === this.name.value.toLowerCase());
       this.name.errorCode = nameInUse ? "FieldDataError_CostLibraryAlreadyExists" : "";
       //this.name.errorArgs = { assetType: this.nomenclatureAssetTypeCostLibrary };
     }
