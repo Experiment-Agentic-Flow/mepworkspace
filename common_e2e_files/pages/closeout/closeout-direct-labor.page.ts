@@ -1,4 +1,4 @@
-import { browser, by, element, $, $$ } from 'protractor/built';
+import { browser, by, element, $, $$, protractor } from 'protractor/built';
 import { BrowserWaitHelper } from '../../utils/browserWaitHelper.util';
 
 
@@ -14,17 +14,18 @@ export class CloseoutDirectLaborPage {
     journeymanTitle = element.all(by.css('[data-test-field="description"]')).get(1);
     apprenticeTitle = element.all(by.css('[data-test-field="description"]')).get(2);
     centerGrid = element(by.css('[class="center-grid"]'));
-
+      
     // links
     blendedRateLink = element(by.css('[class="col-3 rate-section-title"]'));
 
     // buttons
     useBlendedRateOnPopupButton = element.all(by.id('btnSwitch')).get(0);
     useLineItemCrewRateOnPopupButton = element.all(by.id('btnSwitch')).get(1);
+    useLineItemCrewRateCancelOnPopupButton = element.all(by.id('btnCancel')).get(1);
 
     // Direct Labor Blended Rate text boxes
-    blendedRateCostTextBox = element(by.css('[class="dx-texteditor-input"]'));
-
+    blendedRateCostTextBox = element.all(by.css('[class="dx-texteditor-input"]')).get(0);
+    
     // Direct Labor Foreman text boxes
     foremanQuantityTextBox = element.all(by.css('[class="editable-cell"]')).get(1);
     foremanCostTextBox = element.all(by.css('[class="editable-cell"]')).get(2);
@@ -94,9 +95,25 @@ export class CloseoutDirectLaborPage {
         let browserWaitHelper = new BrowserWaitHelper();
         browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.blendedRateCostTextBox);
 
-        this.blendedRateCostTextBox.clear();
+        //this.blendedRateCostTextBox.clear();
+
+        // .clear() causes an error since this is a pre-formatted cell and clearing it removes 
+        // the format. Performing a .click() solves this because it highlights all data and it is  
+        // deleted when you do a .sendkeys()
+        this.blendedRateCostTextBox.click();
 
         this.blendedRateCostTextBox.sendKeys(value);
+
+        this.blendedRateCostTextBox.sendKeys(protractor.Key.TAB);
+        
+    };
+
+    public enterTabInInBlendedRateCostTextBox(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.blendedRateCostTextBox);
+        
+        this.blendedRateCostTextBox.sendKeys(protractor.Key.TAB);
 
     };
 
@@ -145,7 +162,7 @@ export class CloseoutDirectLaborPage {
         browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.centerGrid);
 
         this.centerGrid.click();
-
+        
     };
 
     public clickUseLineItemCrewRateOnPopupButton(): any {
@@ -156,5 +173,14 @@ export class CloseoutDirectLaborPage {
         this.useLineItemCrewRateOnPopupButton.click();
 
     };
+
+    public clickUseLineItemCrewRateCancelOnPopupButton(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.useLineItemCrewRateCancelOnPopupButton);
+
+        this.useLineItemCrewRateCancelOnPopupButton.click();
+
+    };    
  
 }; // end CloseoutDirectLaborPage

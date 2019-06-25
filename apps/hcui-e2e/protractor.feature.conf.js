@@ -153,7 +153,8 @@ exports.config = {
     //'./specs/closeout-labor-direct-labor.e2e-spec.ts'
     //'./specs/closeout-labor-direct-labor-blended-rate-switch-use.e2e-spec.ts'
     //'./specs/closeout-labor-direct-labor-crew-rate-default-option.e2e-spec.ts'
-    './specs/closeout-labor-direct-labor-crew-rate-switch-use.e2e-spec.ts'
+    //'./specs/closeout-labor-direct-labor-crew-rate-switch-use.e2e-spec.ts'
+    './specs/closeout-labor-direct-labor-crew-rate-switch-cancel.e2e-spec.ts'
 
     
   ],
@@ -168,7 +169,7 @@ exports.config = {
 
     // Rich
     //allTestsSuite: './specs/*.e2e-spec.ts',
-    testSuiteHCUI: [
+    testSuiteHCUI: [/*
       './specs/logon.e2e-spec.ts',
       './specs/create-estimate.e2e-spec.ts',
       './specs/edit-estimate.e2e-spec.ts',
@@ -195,7 +196,8 @@ exports.config = {
       './specs/closeout-labor-direct-labor.e2e-spec.ts',
       './specs/closeout-labor-direct-labor-blended-rate-switch-use.e2e-spec.ts',
       './specs/closeout-labor-direct-labor-crew-rate-default-option.e2e-spec.ts',
-      './specs/closeout-labor-direct-labor-crew-rate-switch-use.e2e-spec.ts'
+      './specs/closeout-labor-direct-labor-crew-rate-switch-use.e2e-spec.ts',*/
+      './specs/closeout-labor-direct-labor-crew-rate-switch-cancel.e2e-spec.ts'
 
     ],
   },
