@@ -195,15 +195,15 @@ function roundTo(n, digits) {
 
 function getFooterTotals(state: TakeoffState) {
   const list = [...state.list];
-  let sumPriceTotal = 0;
-  let sumLaborTotal = 0;
+  let sumPriceTotal = 0.00;
+  let sumLaborTotal = 0.000;
   if (list.length > 0) {
     // creates an array of the priceTotal attribute then sums it, http://www.ravikumargupta.com/2017/06/sum-of-array-of-numbers-in-typescript.html
-    const priceTotalList = list.map(i => i.secondaryPayload ? i.secondaryPayload.priceTotal : 0).filter((val) => val);
-    sumPriceTotal = priceTotalList.reduce((a, b) => a + b, 0);
+    const priceTotalList = list.map(i => i.secondaryPayload ? i.secondaryPayload.priceTotal : 0.00);
+    sumPriceTotal = roundTo(priceTotalList.reduce((a, b) => Number(a) + Number(b), 0),2);
     //creates an array of the laborTotal attribute then sums it
-    const laborTotalList = list.map(i => i.secondaryPayload ? i.secondaryPayload.laborTotal : 0).filter((val) => val);
-    sumLaborTotal = laborTotalList.reduce((a, b) => a + b, 0);
+    const laborTotalList = list.map(i => i.secondaryPayload ?  i.secondaryPayload.laborTotal : 0.00);
+    sumLaborTotal = roundTo(laborTotalList.reduce((a, b) => Number(a) + Number(b), 0),3);
 
   }
   return { sumPriceTotal, sumLaborTotal };
@@ -212,14 +212,14 @@ function getFooterTotals(state: TakeoffState) {
 function getFooterTotalsOnLoad(payload: TakeoffViewModel[]) {
   const list = payload;
 
-  let sumPriceTotal = 0;
-  let sumLaborTotal = 0;
+  let sumPriceTotal = 0.00;
+  let sumLaborTotal = 0.000;
   if (list.length > 0) {
-    const priceTotalList = list.map(i => i.secondaryPayload ? i.secondaryPayload.priceTotal : 0).filter((val) => val);
-    sumPriceTotal = priceTotalList.reduce((a, b) => a + b, 0);
+    const priceTotalList = list.map(i => i.secondaryPayload ?  i.secondaryPayload.priceTotal : 0.00);
+    sumPriceTotal = roundTo(priceTotalList.reduce((a, b) => Number(a) + Number(b), 0),2);
 
-    const laborTotalList = list.map(i => i.secondaryPayload ? i.secondaryPayload.laborTotal : 0).filter((val) => val);
-    sumLaborTotal = laborTotalList.reduce((a, b) => a + b, 0);
+    const laborTotalList = list.map(i => i.secondaryPayload ?  i.secondaryPayload.laborTotal : 0.00);
+    sumLaborTotal = roundTo(laborTotalList.reduce((a, b) => Number(a) + Number(b), 0),3);
 
   }
   return { sumPriceTotal, sumLaborTotal };
