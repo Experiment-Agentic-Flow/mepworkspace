@@ -14,9 +14,10 @@ describe('Navigation header displays selected estimate name tests', () => {
     const drawingsPage = new DrawingsPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
 
-    beforeAll(async () => {
+    beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
+        done();
     })
 
     afterAll(() => {

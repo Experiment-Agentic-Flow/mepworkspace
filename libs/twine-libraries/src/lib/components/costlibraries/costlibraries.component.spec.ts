@@ -1,5 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ScrollDispatchModule } from '@angular/cdk/scrolling';
+import { FormsModule } from '@angular/forms';
+import { BrowserModule } from '@angular/platform-browser';
 // Router needs it
 import { RouterTestingModule } from '@angular/router/testing';
 import { TwineCommonModule } from '../../common/twine-common.module';
@@ -34,7 +36,7 @@ describe(CostLibrariesComponent.name, () => {
         ItemFormGrandRowComponent,
         ItemFormCostRowComponent,
       ],
-      imports: [RouterTestingModule, MatIconModule, TwineCommonModule, StoreModule.forRoot({}), ScrollDispatchModule],
+      imports: [RouterTestingModule, MatIconModule, TwineCommonModule, FormsModule, BrowserModule, StoreModule.forRoot({}), ScrollDispatchModule],
       providers: [{ provide: Store }, { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub }]
     })
       .overrideModule(MatIconModule, {

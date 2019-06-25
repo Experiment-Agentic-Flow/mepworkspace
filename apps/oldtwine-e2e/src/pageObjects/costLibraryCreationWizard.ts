@@ -1,11 +1,18 @@
-import { element, by, browser, protractor } from "protractor";
+import { element, by, browser, protractor, $ } from "protractor";
 import { MyGlobals } from "../../../../apps/oldtwine-e2e/globals";
 import { Common } from "../utils/common.util";
+import { BrowserWaitHelper } from "../utils/browserWaitHelper.util";
+import { Libraries } from "./librariesPage";
 
 const common = new Common();
-
+const browserWaitHelper = new BrowserWaitHelper();
+const libraries = new Libraries();
 const jsonCostLibraryCreationWizard = require('../testData/costLibraryCreationWizardData.json')
 const jsonCommon = require('../testData/commonData.json')
+const newCLName1 = common.fnRandomChar();
+const newCLName2 = common.fnRandomChar();
+const newCLName3 = common.fnRandomChar();
+const newCLName4 = common.fnRandomChar();
 
 export class CostLibraryCreationWizard {
     wizard1Header = element(by.id("wizard1-title"));
@@ -15,9 +22,9 @@ export class CostLibraryCreationWizard {
     wbsFieldLabel = element(by.id("cl-wizard-wbs-title"));
     wbschips = element.all(by.css("div[id='cl-wizard-wbs-list'] chip div[class='chip centerVertical d-flex flex-row bd-highlight']"));
     wbsChipText = element.all(by.css("div[id='cl-wizard-wbs-list'] chip div[class='chip centerVertical d-flex flex-row bd-highlight'] div[class='chip-text useEllipses']"));
-    escIcon = element(by.css("mat-icon[id='close-icon']"));
+    escIcon = element(by.className("ticons ticons-content_close close-button"));
     escText = element(by.css("div[class='esc-text'][id='esc-text']"));
-    toggleButton = element(by.css("div[id='cost-center-toggle-button'] mat-icon"));
+    toggleButton = element(by.css("div[id='cost-center-toggle-button'] div i"));
     multiPricingTitle = element(by.id("multi-pricing-title"));
     multiPricingHintText = element(by.id("enable-multi-pricing"));
     costCenterFieldLabel = element(by.id("cl-wizard-costcenter-label"));
@@ -46,7 +53,7 @@ export class CostLibraryCreationWizard {
     async retrieveListOfWBSChips(): Promise<any> {
         const arr = [];
         await this.wbschips.each((chip) => {
-            browser.actions().mouseMove(chip).perform();
+            common.mouseMove(chip);
             chip.getText().then((wbs) => {
                 const wbsUppercase = wbs.toUpperCase();
                 arr.push(wbsUppercase);
@@ -64,66 +71,54 @@ export class CostLibraryCreationWizard {
     }
 
     //Method to verify the UX of a WBS chip in selected/de-selected state
-    verifyUXOfAChipInSelectedDeselectedState(chip, expectedBackgroundColour, chipText, expectedColour): void {
-        chip.getCssValue("background-color").then((backgroundColour) => {
-            expect(backgroundColour).toBe(expectedBackgroundColour);
-        })
-        chipText.getCssValue("color").then((colour) => {
-            expect(colour).toBe(expectedColour);
-        })
+    verifyUXOfAChipInSelectedDeselectedState(chip, expectedBgColorRgb, expectedBgColorRgba, chipText, expectedColorRgb, expectedColorRgba): void {
+        common.retrieveColor(chip, "background-color", expectedBgColorRgb, expectedBgColorRgba)
+        common.retrieveColor(chipText, "color", expectedColorRgb, expectedColorRgba)
     }
 
     //Method to verify the UX of each and every chip in selected or de-selected state
-    verifyUXOfEachAndEveryChip(chips, expectedBackgroundColour): void {
+    verifyUXOfEachAndEveryChip(chips, expectedBgColorRgb, expectedBgColorRgba): void {
         chips.each((chip) => {
-            browser.actions().mouseMove(chip).perform();
-            chip.getCssValue("background-color").then((backgroundColour) => {
-                expect(backgroundColour).toBe(expectedBackgroundColour);
-            })
+            common.mouseMove(chip);
+            common.retrieveColor(chip, "background-color", expectedBgColorRgb, expectedBgColorRgba)
         })
     }
 
     //Method to verify the UX of each and every chip text in selected or de-selected state
-    verifyUXOfEachAndEveryChipText(chipTexts, expectedColour): void {
+    verifyUXOfEachAndEveryChipText(chipTexts, expectedColorRgb, expectedColorRgba): void {
         chipTexts.each((chipText) => {
-            browser.actions().mouseMove(chipText).perform();
-            chipText.getCssValue("color").then((colour) => {
-                expect(colour).toBe(expectedColour);
-            })
+            common.mouseMove(chipText);
+            common.retrieveColor(chipText, "color", expectedColorRgb, expectedColorRgba)
         })
     }
 
     //Method to verify the state(selected or de-selected) of all the WBS Chips populated in WBS bounding box
-    verifyTheStateOfChips(chips, expectedBackgroundColour, chipTexts, expectedColour): void {
-        this.verifyUXOfEachAndEveryChip(chips, expectedBackgroundColour);
-        this.verifyUXOfEachAndEveryChipText(chipTexts, expectedColour)
+    verifyTheStateOfChips(chips, expectedBgColorRgb, expectedBgColorRgba, chipTexts, expectedColorRgb, expectedColorRgba): void {
+        this.verifyUXOfEachAndEveryChip(chips, expectedBgColorRgb, expectedBgColorRgba);
+        this.verifyUXOfEachAndEveryChipText(chipTexts, expectedColorRgb, expectedColorRgba)
     }
 
     //Method to select all the available WBS chips by clicking on each one of those
-    eachAndEveryChipShouldBeClickable(chips, expectedBackgroundColour, chipTexts, expectedColour): void {
+    eachAndEveryChipShouldBeClickable(chips, expectedBgColorRgb, expectedBgColorRgba, chipTexts, expectedColorRgb, expectedColorRgba): void {
         chips.each((chip) => {
-            browser.actions().mouseMove(chip).perform();
+            common.mouseMove(chip);
             chip.click().then(() => {
-                chip.getCssValue("background-color").then((backgroundColour) => {
-                    expect(backgroundColour).toBe(expectedBackgroundColour);
-                })
+                common.retrieveColor(chip, "background-color", expectedBgColorRgb, expectedBgColorRgba);
             })
         }).then(() => {
-            this.verifyUXOfEachAndEveryChipText(chipTexts, expectedColour)
+            this.verifyUXOfEachAndEveryChipText(chipTexts, expectedColorRgb, expectedColorRgba)
         })
     }
 
     //Method to select all the available WBS chips using keyboard actions(ENTER, SPACE-BAR)
-    selectEachAndEveryChipUsingKeyboardAction(chips, key, expectedBackgroundColour, chipTexts, expectedColour): void {
+    selectEachAndEveryChipUsingKeyboardAction(chips, key, expectedBgColorRgb, expectedBgColorRgba, chipTexts, expectedColorRgb, expectedColorRgba): void {
         chips.each((chip) => {
-            browser.actions().mouseMove(chip).perform();
+            common.mouseMove(chip);
             chip.sendKeys(key).then(() => {
-                chip.getCssValue("background-color").then((backgroundColour) => {
-                    expect(backgroundColour).toBe(expectedBackgroundColour);
-                })
+                common.retrieveColor(chip, "background-color", expectedBgColorRgb, expectedBgColorRgba);
             })
         }).then(() => {
-            this.verifyUXOfEachAndEveryChipText(chipTexts, expectedColour)
+            this.verifyUXOfEachAndEveryChipText(chipTexts, expectedColorRgb, expectedColorRgba)
         })
     }
 
@@ -307,6 +302,44 @@ export class CostLibraryCreationWizard {
             else {
                 expect(create.isEnabled()).toBeTruthy();
             }
+        })
+    }
+    // Method to name multiple cost libraries with dynamic names during creation
+    async enterDynamicValueIntoCostLibraryNameTextBox(): Promise<any> {
+        common.clearTextFieldAndInputText(this.clNameInputText, newCLName1);
+        await this.clNameInputText.getAttribute("ng-reflect-model").then((retrievedCLName) => {
+            if (retrievedCLName === MyGlobals.costLibrariesList[0] && MyGlobals.costLibrariesList[1] === undefined) {
+                common.clearTextFieldAndInputText(this.clNameInputText, newCLName2);
+                MyGlobals.costLibrariesList.push(retrievedCLName)
+            }
+            else if (retrievedCLName === MyGlobals.costLibrariesList[0] && MyGlobals.costLibrariesList[2] === undefined) {
+                common.clearTextFieldAndInputText(this.clNameInputText, newCLName3);
+                this.clNameInputText.getAttribute("ng-reflect-model").then((changedName) => {
+                    MyGlobals.costLibrariesList.push(changedName);
+                })
+            }
+            else if (retrievedCLName === MyGlobals.costLibrariesList[0] && MyGlobals.costLibrariesList[3] === undefined) {
+                common.clearTextFieldAndInputText(this.clNameInputText, newCLName4);
+                this.clNameInputText.getAttribute("ng-reflect-model").then((changedName) => {
+                    MyGlobals.costLibrariesList.push(changedName);
+                })
+            }
+            else {
+                MyGlobals.costLibrariesList.push(retrievedCLName)
+            }
+        })
+
+        return MyGlobals.costLibrariesList;
+    }
+
+    //Method to create new cost library
+    createNewCostLibraryWithDynamicCLName(): void {
+        libraries.newLibraryButton.sendKeys(protractor.Key.ENTER, protractor.Key.DOWN, protractor.Key.DOWN, protractor.Key.ENTER);
+        browserWaitHelper.waitForTextToBePresentInElement(this.wizard1Header, jsonCostLibraryCreationWizard.titles.page1Title);
+        this.nextButton.click().then(() => {
+            this.enterDynamicValueIntoCostLibraryNameTextBox();
+        }).then(() => {
+            this.createButton.click();
         })
     }
 }

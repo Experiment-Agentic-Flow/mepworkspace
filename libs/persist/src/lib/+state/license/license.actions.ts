@@ -19,7 +19,10 @@ export enum LicenseActionTypes {
   CustomerClaimAdded = "[License] CustomerClaimAdded",
   ValidateLicense = "[License] ValidateLicense",
   ValidationError = "[License] ValidationError",
-  LicenseValid = "[License] LicenseValid"
+  LicenseValid = "[License] LicenseValid",
+  RequestTrial = "[License] RequestTrial",
+  TrialRequestSuccess = "[License] TrialRequestSuccess",
+  TrialRequestError = "[License] TrialRequestError"
 }
 
 export class LoadSingleLicense implements Action {
@@ -106,12 +109,24 @@ export class LicenseValid implements Action {
   readonly type = LicenseActionTypes.LicenseValid;
 }
 
+export class RequestTrial implements Action {
+  readonly type = LicenseActionTypes.RequestTrial;
+}
+
+export class TrialRequestSuccess implements Action {
+  readonly type = LicenseActionTypes.TrialRequestSuccess;
+}
+
+export class TrialRequestError implements Action {
+  readonly type = LicenseActionTypes.TrialRequestError;
+}
+
 export type LicenseAction = LoadLicense | LicenseLoaded 
 | LicenseLoadError | LicenseSelected 
 | LicenseSelectedError | LoadSingleLicense | LoadSingleLicenseError 
 | LicenseLoadedError | LicenseSingleLoaded | LicenseSingleLoadedError 
 | CheckoutLicense | LicenseCheckedOut | LicenseCheckoutError | CustomerClaimAdded 
-| ValidateLicense | ValidationError | LicenseValid
+| ValidateLicense | ValidationError | LicenseValid | RequestTrial | TrialRequestSuccess | TrialRequestError
 
 
 export const fromLicenseActions = {
@@ -132,5 +147,8 @@ export const fromLicenseActions = {
   CustomerClaimAdded,
   ValidateLicense,
   ValidationError,
-  LicenseValid
+  LicenseValid,
+  RequestTrial,
+  TrialRequestSuccess,
+  TrialRequestError
 };

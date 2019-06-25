@@ -40,14 +40,21 @@ export interface PickListViewModel {
     estimateId: string;
     tid: string;
     parts: Hardware[];
-    systems: string[];
+    systemOrder: SystemOrder[];
     createdDate: Date | string | null;
     modifiedDate: Date | string | null;
     jobItem: boolean;
 }
 
+export interface SystemOrder { 
+    systemId?: string;
+    order?: number;
+}
+
+
 
 export class PickListViewModelClass implements PickListViewModel {
+    
     constructor() {
         this.name = '';
         this.context = ContextSetting.Seed;
@@ -63,7 +70,7 @@ export class PickListViewModelClass implements PickListViewModel {
     estimateId: string;
     tid: string;
     parts: Hardware[];
-    systems: string[];
+    systemOrder: SystemOrder[];
     createdDate: Date | string | null;
     modifiedDate: Date | string | null;
     jobItem: boolean;

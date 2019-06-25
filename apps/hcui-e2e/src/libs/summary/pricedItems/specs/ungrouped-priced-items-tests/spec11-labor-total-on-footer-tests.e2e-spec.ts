@@ -4,12 +4,11 @@ import { deleteAllEstimates } from "../../../../estimates/utils/create-view-dele
 import { calculateLaborTotalOnFooter } from "../../utils/calculations-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { SeedDataUtils } from "../../utils/seed-data.util";
-import { takeoffData } from "../../../../../../test-data/takeoff-data";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
-import { GroupingDropDownList } from "../../pages/grouping-drop-down-list.page";
 import { formatNumber } from "@angular/common";
 import { browser } from "protractor";
+import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
 
 describe('Ungrouped Priced Items - Labor total Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
@@ -18,9 +17,8 @@ describe('Ungrouped Priced Items - Labor total Tests', () => {
     const seeder = new SeedDataUtils();
     const fileName = 'E1.1 - Trimble WCO.pdf';
     const estimatesPage = new EstimatesPage();
-    const groupingDropDownList = new GroupingDropDownList();
-    let totalLaborForRow1, totalLaborForRow2, totalLaborForRow3, expectedLaborTotal, newTotalLaborForRow2 ='';
-    let rolledUpQuantityForRow2 = 0;
+    let totalLaborForRow1, totalLaborForRow2, totalLaborForRow3, expectedLaborTotal, newTotalLaborForRow1 ='';
+    let rolledUpQuantityForRow1 = 0;
     const localisation = 'en-US';
     const dataArray = [
         {
@@ -85,19 +83,19 @@ describe('Ungrouped Priced Items - Labor total Tests', () => {
         },
     ]
 
-    beforeAll(async () => {
-        await seeder.login(process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
-        await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
+    beforeAll(async (done) => {
+        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
+        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
         await seeder.seedData(
             estimateName,
             '0000001',
             fileName,
             dataArray);
 
-        totalLaborForRow1 = formatNumber(dataArray[2].quantity * dataArray[2].unitLabor, ''+localisation, '1.3-3');
+        rolledUpQuantityForRow1 = dataArray[0].quantity + dataArray[1].quantity;
+        totalLaborForRow1 = formatNumber(rolledUpQuantityForRow1 * dataArray[0].unitLabor, ''+localisation, '1.3-3');
 
-        rolledUpQuantityForRow2 = dataArray[0].quantity + dataArray[1].quantity;
-        totalLaborForRow2 = formatNumber(rolledUpQuantityForRow2 * dataArray[0].unitLabor, ''+localisation, '1.3-3');
+        totalLaborForRow2 = formatNumber(dataArray[2].quantity * dataArray[2].unitLabor, ''+localisation, '1.3-3');
 
         totalLaborForRow3 = formatNumber(dataArray[3].quantity * dataArray[3].unitLabor, ''+localisation, '1.3-3');
 
@@ -106,10 +104,11 @@ describe('Ungrouped Priced Items - Labor total Tests', () => {
 
         await loginIfUserIsNotAlreadyLoggedIn();
         await browser.refresh();
+        await browser.executeScript(deleteLocalStorageGridUserStateKey);
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
-        await pricedItemsPage.sortByColumn(PricedItemsGridColumns.ItemDescription);
+        done();
     })
 
     afterAll(() => {
@@ -126,7 +125,7 @@ describe('Ungrouped Priced Items - Labor total Tests', () => {
     })
 
     it('Test 3 - ensure that displayed labor total calculation is correct when labor value is changed for item with qty=0', async () => {
-        await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, '78.000');
+        await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.Labor, '78.000');
         expect(calculateLaborTotalOnFooter()).toEqual(expectedLaborTotal);
     })
 
@@ -135,11 +134,11 @@ describe('Ungrouped Priced Items - Labor total Tests', () => {
     })
 
     it('Test 5 - ensure that displayed labor total calculation is correct when labor value is changed for row 2', async () => {
-        await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.Labor, '24.750');
+        await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, '24.750');
 
-        newTotalLaborForRow2 = formatNumber(rolledUpQuantityForRow2 * 24.750, ''+localisation, '1.3-3');
+        newTotalLaborForRow1 = formatNumber(rolledUpQuantityForRow1 * 24.750, ''+localisation, '1.3-3');
 
-        const newLaborTotal = parseFloat(totalLaborForRow1.replace(/,/g, '')) + parseFloat(newTotalLaborForRow2.replace(/,/g, '')) + parseFloat(totalLaborForRow3.replace(/,/g, ''));
+        const newLaborTotal = parseFloat(totalLaborForRow2.replace(/,/g, '')) + parseFloat(newTotalLaborForRow1.replace(/,/g, '')) + parseFloat(totalLaborForRow3.replace(/,/g, ''));
         expectedLaborTotal = formatNumber(newLaborTotal, ''+localisation, '1.3-3');
 
         const displayedMaterialTotal = calculateLaborTotalOnFooter();
@@ -156,7 +155,7 @@ describe('Ungrouped Priced Items - Labor total Tests', () => {
 
         const newTotalLaborForRow3 = formatNumber(dataArray[3].quantity * 24.777, ''+localisation, '1.3-3');
 
-        const laborTotal = parseFloat(totalLaborForRow1.replace(/,/g, '')) + parseFloat(newTotalLaborForRow2.replace(/,/g, '')) + parseFloat(newTotalLaborForRow3.replace(/,/g, ''));
+        const laborTotal = parseFloat(totalLaborForRow2.replace(/,/g, '')) + parseFloat(newTotalLaborForRow1.replace(/,/g, '')) + parseFloat(newTotalLaborForRow3.replace(/,/g, ''));
         expectedLaborTotal = formatNumber(laborTotal, ''+localisation, '1.3-3');
 
         const displayedLaborTotal = calculateLaborTotalOnFooter();

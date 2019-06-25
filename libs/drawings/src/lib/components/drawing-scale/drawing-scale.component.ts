@@ -1,10 +1,19 @@
-import { Component, OnInit, Input, Output, EventEmitter, OnDestroy, OnChanges, SimpleChange, ViewChild } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  Input,
+  Output,
+  EventEmitter,
+  OnDestroy,
+  OnChanges,
+  SimpleChange,
+  ViewChild
+} from '@angular/core';
 
 import { Observable } from 'rxjs';
 import { Scale } from '../../models/scale-model';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { ToolsService } from '@hcworkspace/persist';
-
 
 @Component({
   selector: 'mep-drawing-scale',
@@ -53,11 +62,9 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   ngOnInit() {
-
-
     this.drawingsFacade.loadAllScales();
     //  this.activeScale = this.activeDrawing && this.activeDrawing.scale ? this.activeDrawing.scale : null;
-    
+
     this.scaleSub = this.drawingsFacade.selectedScale$.subscribe(selectedScale => {
       if (selectedScale) {
         this.selectedScale = selectedScale;
@@ -120,8 +127,10 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
 
   setScale() {
     //active scale is set by redux when scale drop down is changed, setScale just emits that value to the parent container (takeoff)
-    this.drawingsFacade.editDrawingScale(this.activeDrawing.id, this.selectedScale.id, this.activeDrawing.scaleId);
-    this.scaleChangedEvent.emit(this.selectedScale);
+    if (this.selectedScale) {
+      this.drawingsFacade.editDrawingScale(this.activeDrawing.id, this.selectedScale.id, this.activeDrawing.scaleId);
+      this.scaleChangedEvent.emit(this.selectedScale);
+    }
   }
 
   calibrateScale() {

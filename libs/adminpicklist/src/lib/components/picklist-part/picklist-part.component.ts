@@ -1,13 +1,14 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { Fitting, PickListViewModel, SystemViewModel, ManufacturerViewModel } from '@hcworkspace/persist';
+import { Component, OnInit, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
+import { Fitting, PickListViewModel, SystemViewModel, ManufacturerViewModel, ItemService } from '@hcworkspace/persist';
 import { AddPartModel } from '../../model/addPart.model';
-
+import { ActivatedRoute } from '@angular/router';
+import { takeWhile } from 'rxjs/operators';
 @Component({
   selector: 'mep-picklist-part',
   templateUrl: './picklist-part.component.html',
   styleUrls: ['./picklist-part.component.scss']
 })
-export class PicklistPartComponent implements OnInit {
+export class PicklistPartComponent implements OnInit, OnDestroy {
   @Input() system: SystemViewModel;
   @Input() manufacturers: ManufacturerViewModel[];
   @Input() allpicklists: PickListViewModel[];
@@ -19,19 +20,28 @@ export class PicklistPartComponent implements OnInit {
   @Output() deleteSelectedPicklist: EventEmitter<PickListViewModel> = new EventEmitter();
   @Output() picklistNameUniqueEmit: EventEmitter<{picklistName: string, id: string}> = new EventEmitter();
   @Output() BDPartUniqueEmit: EventEmitter<{fittingEntryIdVal: string}> = new EventEmitter();
-
- selectedPicklist: PickListViewModel;
- showManagedParts: boolean;
- fittings: Fitting[];
- udpatedSystem: SystemViewModel;
-  constructor() { }
+  @Output() reorderParts: EventEmitter<PickListViewModel> = new EventEmitter();
+  @Output() editSingleSystem: EventEmitter<SystemViewModel> = new EventEmitter();
+  @Output() reorderPicklists: EventEmitter<PickListViewModel[]> = new EventEmitter();
+  systems: SystemViewModel[];
+  selectedPicklist: PickListViewModel;
+  showManagedParts: boolean;
+  fittings: Fitting[];
+  udpatedSystem: SystemViewModel;
+  sorting: boolean;
+  alive=true;
+  onPartsReorderd$ = this.itemService.onPartsReorderd;
+  onPicklistsReorderd$ = this.itemService.onPicklistsReorderd;
+  constructor(private route: ActivatedRoute, private itemService: ItemService) { }
 
   ngOnInit() {
-    
-    //for debugging
-    //const picklists = this.allpicklists;
+    this.systems = this.route.snapshot.data['systems'];
   }
-  
+   
+  onReorderPicklists(e){
+    this.reorderPicklists.emit(this.allpicklists);
+  }
+
   onSelectedPicklistEmit(e) {
     this.selectedPicklist = e;
     this.selectedPicklistEmit.emit(e);
@@ -69,4 +79,38 @@ export class PicklistPartComponent implements OnInit {
     this.BDPartUniqueEmit.emit(e);
   }
 
+  onReorderParts(e: PickListViewModel) {
+    this.reorderParts.emit(e);
+  }
+
+  onEditSingleSystem(e: SystemViewModel){
+   this.editSingleSystem.emit(e);
+  }
+
+  isValid = (systemName: string, id: string) => {
+    return this.isSystemNameValid(systemName, id);
+  }
+
+  isSystemNameValid(systemName: string, id: string): boolean {
+    let isValid: boolean;
+    // find any system except for (the proposed system itself when editing existing) that uses this name already
+    if (this.systems) //won't have any on the very first system
+    {
+      const target = this.systems.find(p => p.name.toLowerCase().trim() === systemName.toLowerCase().trim() && p.id !== id);
+      if (!target) {
+        isValid = true;
+      }
+      else {
+        isValid = false;
+      }
+    }
+    else {
+      isValid = true;
+    }
+    return isValid;
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
+  }
 }
