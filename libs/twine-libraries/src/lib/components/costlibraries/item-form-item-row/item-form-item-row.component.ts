@@ -252,33 +252,46 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         
         if (this.itemService) {
             // do the create
-            this.itemService.add(values).subscribe(data => {
-                const itemReturned = data;
+            this.itemService.add(values).subscribe(itemReturned => {
+                const idKey = this.nameof<Item>("id");
                 this.item[fieldName] = itemKey;
-                this.item.id = itemReturned[this.nameof<Item>("id")];
+                this.item.id = itemReturned[idKey];
                 //console.log("itemService add succeeded: " + JSON.stringify(this.item));
+
+                // Send added item to others (IRC and CL)
+                values = {};
+                values[idKey] = this.item.id;
+                // Requires fieldName
+                values["fieldName"] = idKey;
+                this.fieldChanged.emit({itemRow: this.itemRow, item: this.item, values: values});
             },
             error => {
                 // TODO: show error state
                 console.log("itemService add failed: " + error);
             });
         }
-    
-        values = {};
-        values[fieldName] = this.item.id;
-        this.fieldChanged.emit({itemRow: this.itemRow, item: this.item, values: values});
     }
 
     private updateItem(fieldName: string, newValue: any) {
         const oldValue = this.item[fieldName];
+
         const patch = new JsonPatch();
-        // TODO: Double check any missing props
         // replace works for existing ones, use add for new ones
         patch.replace(fieldName, newValue);
         if (this.itemService) {
             this.itemService.update(this.item.id, patch).subscribe(nullReturned => {
                 //console.log("itemService patch succeeded: " + JSON.stringify(patch));
                 this.item[fieldName] = newValue;
+
+                if (fieldName === this.nameof<Item>("code")){
+                    // Send updated code to CL, which will update filter
+                    const values = {};
+                    values[fieldName] = newValue;
+                    // Requires these
+                    values["fieldName"] = fieldName;
+                    values["oldValue"] = oldValue;
+                    this.fieldChanged.emit({itemRow: this.itemRow, item: this.item, values: values});
+                }
             },
             error => {
                 // TODO: show error state
@@ -286,10 +299,6 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
                 console.log("     Patch data: " + JSON.stringify(patch));
             });
         }
-
-        const values = {};
-        values[fieldName] = newValue;
-        this.fieldChanged.emit({itemRow: this.itemRow, item: this.item, values: values});
     }
 
 
