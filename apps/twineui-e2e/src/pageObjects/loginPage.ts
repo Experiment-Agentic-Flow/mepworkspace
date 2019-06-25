@@ -19,7 +19,7 @@ export class LoginPage {
     login(username, password): void {
         // browser.getCurrentUrl().then((currentUrl) => {
         //     if (currentUrl === "https://dev-twine.trimbleplatform.ninja/") {
-                common.clickOnElement(leftNavigationPanel.librariesLink);
+                // common.clickOnElement(leftNavigationPanel.librariesLink);
         //         browserWaitHelper.waitForTextToBePresentInElement(this.headerSignin, jsonLogin.title.signInDev);
         //     } else {
         //         browserWaitHelper.waitForTextToBePresentInElement(this.headerSignin, jsonLogin.title.signInLocal);
