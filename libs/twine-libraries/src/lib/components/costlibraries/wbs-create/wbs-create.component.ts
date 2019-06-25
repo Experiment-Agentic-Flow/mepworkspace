@@ -1,32 +1,47 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit,ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
+import { TextInputLogic, TextInputLogicMode } from '../../../common/textinput/TextInputLogic';
+import { PlusMinusTextInputComponent } from '../../../common/PlusMinusTextInputComponent';
+import { from } from 'rxjs';
 
 @Component({
   selector: 'hcworkspace-wbs-create',
   templateUrl: './wbs-create.component.html',
-  styleUrls: ['./wbs-create.component.scss']
+  styleUrls: ['./wbs-create.component.scss',
+    '../../../common/textinput/TextInputComponent.css']
 })
 export class WbsCreateComponent implements OnInit {
+  @ViewChild(PlusMinusTextInputComponent) child: PlusMinusTextInputComponent;
+  public durationLogic: TextInputLogic;
+  public name: TextInputLogic;
+  public level: TextInputLogic;
   public wbsCreateURL: string;
   enableOrDisableButtons: boolean = false;
   enableOrDisableRadioButton: boolean = false;
   nomenclature = {
     wizard1Title: 'CREATE NEW WORK BREAKDOWN STRUCTURE TABLE',
+    wizard2Title: 'DEFINE WORK BREAKDOWN STRUCTURE HIERARCHY',
     createFromTemplate: 'Create From Template',
     templatesOfWorkBreakdownStructures:
       "We've provided some templates of most common types of Work Breakdown Structures to help get you started. ",
     importWBStable: 'Import Existing WBS Table',
     existingWBS: 'Import existing WBS table definitions and edit the Work Breakdown Structures as needed.',
     createYourOwn: 'Create Your Own',
-    controlOfWBS: 'Want complete control of your Work Breakdown Structure? Then this option is for you - define what your hierarchy looks like'
+    controlOfWBS: 'Want complete control of your Work Breakdown Structure? Then this option is for you - define what your hierarchy looks like',
+    createYourOwnWbsHierarchy: 'To create your own WBS hierarchy, we need to collect some information about the hierarchy you would like to define.'
   };
 
   constructor(private router: Router) {
+    this.name = new TextInputLogic();
+    this.level = new TextInputLogic();
     this.wbsCreateURL = '/libraries/cost/wbsCreate';
+    let duration = 1;
+    this.durationLogic = new TextInputLogic(TextInputLogicMode.Integer);
+    this.durationLogic.value = duration.toString();
   }
 
-  ngOnInit() {}
+  ngOnInit() { }
   cancel() {
     if (this.router.url.match(this.wbsCreateURL)) {
       this.router.navigate(['/libraries']);
@@ -45,4 +60,19 @@ export class WbsCreateComponent implements OnInit {
   get currentStepIsLast(): boolean {
     return this.step === 2;
   }
+  get currentStepIsFirst(): boolean {
+    return this.step === 1;
+  }
+
+  previous() {
+    --this.step;
+  }
+
+  next() {
+    const oldStep = this.step;
+    if (this.step < 2)++this.step;
+    if (this.step === oldStep) {
+    }
+  }
+
 }
