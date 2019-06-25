@@ -292,6 +292,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   // Cost center stuff
   costCenterIdAdded: string;
+  addingCostCenter: boolean;
 
   onBeginAddCostCenter(editor: TextInputComponent){
     this.costCenterInput.setInitialValue("");
