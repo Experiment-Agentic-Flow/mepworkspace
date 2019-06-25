@@ -1,8 +1,10 @@
 import { element, by, browser } from "protractor";
 import { Common } from "../utils/common.util";
 import { MyGlobals } from "../../../../apps/twineui-e2e/globals";
+import { BrowserWaitHelper } from "../utils/browserWaitHelper.util";
 
 const common = new Common();
+const browserWaitHelper = new BrowserWaitHelper();
 const jsonCostLibrarySectionData = require('../testData/costLibrarySectionData.json')
 
 export class Libraries {
@@ -28,21 +30,24 @@ export class Libraries {
     deleteInputText = element.all(by.css("div[id='delete-text']"));
     cancelButton = element.all(by.css("primary-button[text='CANCEL']"));
     deleteButton = element.all(by.css("button[ng-reflect-ng-class='text-button-medium,text-button']"));
-    deleteCostLibrarySnackbar = element(by.css("tr td[class='snacktext']"));
-
+    costLibrarySnackbar = element(by.css("tr td[class='snacktext']"));
+    confirmationDialogBox = element.all(by.id("dialog-box"));
+    dialogBoxTitle = element.all(by.id("confirm-delete"));
+    dialogBoxDescription = element.all(by.css("#confirm-permanently-delete > span"));
+    typeDeleteLabel = element.all(by.id("type-delete"));
 
     //Method to retrieve cost library tile count before creation of new cost library
-    async retrieveCLTileCountBeforeCreation(): Promise<number> {
+    async retrieveCLTileCountBeforeCreationDeletion(): Promise<number> {
         await common.retrieveCount(this.costLibraryTiles);
-        MyGlobals.clTileCountBeforeCreation = MyGlobals.retrievedCount;
-        return MyGlobals.clTileCountBeforeCreation;
+        MyGlobals.clTileCountBeforeCreationDeletion = MyGlobals.retrievedCount;
+        return MyGlobals.clTileCountBeforeCreationDeletion;
     }
 
     //Method to retrieve cost library tile count after creation of new cost library
-    async retrieveCLTileCountAfterCreation(): Promise<number> {
+    async retrieveCLTileCountAfterCreationDeletion(): Promise<number> {
         await common.retrieveCount(this.costLibraryTiles);
-        MyGlobals.clTileCountAfterCreation = MyGlobals.retrievedCount;
-        return MyGlobals.clTileCountAfterCreation;
+        MyGlobals.clTileCountAfterCreationDeletion = MyGlobals.retrievedCount;
+        return MyGlobals.clTileCountAfterCreationDeletion;
     }
 
     //Method to make sure that the Import existing cost library option is disabled and grayed out
@@ -59,18 +64,40 @@ export class Libraries {
     //Method to delete all the existing cost llibraries
     deleteExistingCostLibraries(): any {
         this.costLibraryTiles.count().then((tileCount) => {
-            if (tileCount > 1) {
-                for (let i = tileCount; i > 1; i--) {
+            if (tileCount > 2) {
+                for (let i = tileCount; i > 2; i--) {
                     common.mouseMove(this.moreButton.get(1));
                     this.moreButton.get(1).click();
                     this.deleteCostLibraryButton.first().click();
                     this.deleteInputText.first().click();
-                    browser.driver.switchTo().activeElement().sendKeys("delete");
+                    browser.driver.switchTo().activeElement().sendKeys(jsonCostLibrarySectionData.inputText.Delete);
                     this.deleteButton.get(0).click();
-                    expect(this.deleteCostLibrarySnackbar.isDisplayed).toBeTruthy();
+                    expect(this.costLibrarySnackbar.isDisplayed).toBeTruthy();
                     browser.sleep(5000);
                 }
             }
         });
+    }
+
+    //Method to verify that the delete button(confirmation dialog box) is enabled upon entering the valid text
+    verifyDeleteIsEnabledOnlyUponEnteringValidText(inputText, booleanValue): void {
+        this.moreButton.get(1).click();
+        this.moreMenuItems.get(1).click();
+        this.deleteInputText.first().click();
+        browser.driver.switchTo().activeElement().sendKeys(inputText);
+        expect(this.deleteButton.first().isEnabled()).toBe(booleanValue);
+        this.cancelButton.first().click();
+    }
+
+    //Method to delete a cost library
+    deleteACostLibrary(): any {
+        this.moreButton.get(1).click();
+        this.moreMenuItems.get(1).click();
+        this.deleteInputText.first().click();
+        browser.driver.switchTo().activeElement().sendKeys(jsonCostLibrarySectionData.inputText.Delete);
+        this.deleteButton.first().click().then(() => {
+            browserWaitHelper.waitForInvisibilityOfElement(this.costLibrarySnackbar);
+            this.retrieveCLTileCountAfterCreationDeletion();
+        })
     }
 }
