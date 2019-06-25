@@ -7,6 +7,7 @@ import { MenuPage } from '../pages/ui-common/menu.page';
 import { UploadDrawingsHelper } from '../../apps/hcui-e2e/specHelperFiles/uploadDrawings.helper';
 import { EstimateHelper } from '../../Apps/hcui-e2e/specHelperFiles/estimate.helper';
 import { SystemsHelper } from '../../Apps/hcui-e2e/specHelperFiles/systems.helper';
+import { HeaderPage } from '../pages/ui-common/header.page';
 
 
 
@@ -80,6 +81,18 @@ export class HCUI_NavigationHelperUtil {
         this.navigateToUploadDrawing();
 
         systemsHelper.addSystem();
+
+    };
+
+    public navigateToLogout(): any {
+
+        let headerPage = new HeaderPage();
+
+        headerPage.clickUserSettings();
+
+        headerPage.clickSignOutButton();
+
+        headerPage.clickSignOutPopupButton();
 
     };
     
