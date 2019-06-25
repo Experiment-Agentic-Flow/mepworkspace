@@ -16,6 +16,8 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
     //@Input() unitTextId: string;
     @Input() minimumValue: number;
     @Input() maximumValue: number;
+    @Output() onClickPlusEvent = new EventEmitter<any>();
+    @Output() onClickMinusEvent = new EventEmitter<any>();
 
     public hasMaximum: boolean;
     public hasMinimum: boolean;
@@ -103,6 +105,7 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
 
         this.textInput.focused = true;
         this.onFocusEvent.emit();
+        this.onClickPlusEvent.emit();
     }
 
     onClickMinus(event) {
@@ -118,6 +121,7 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
 
         this.textInput.focused = true;
         this.onFocusEvent.emit();
+        this.onClickMinusEvent.emit();
     }
 
 }
