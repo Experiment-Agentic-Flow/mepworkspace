@@ -2,7 +2,7 @@ import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/pers
 import { Component, OnInit } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { Estimate } from '@hcworkspace/persist';
-import { confirm } from 'devextreme/ui/dialog';
+import { confirm, custom } from 'devextreme/ui/dialog';
 import { map } from 'rxjs/operators';
 import { ActivatedRoute } from '@angular/router';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -56,10 +56,25 @@ export class ViewComponent implements OnInit {
   }
 
   deleteEstimate(estimate: Estimate) {
-    const result = confirm(
-      'Are you sure you want to delete the estimate' + estimate.name + '?  This cannot be undone',
-      'Delete Estimate'
-    );
+
+    const result = custom({
+      title: "Delete estimate",
+      message: "Are you sure you want to delete the estimate <strong>" + estimate.name + "</strong>? This cannot be undone.",
+      buttons: [{
+        text: "Cancel",
+        onClick: (e) => {
+          return false;
+        }
+      }, {
+        text: "Delete",
+        elementAttr: { class: 'modal-delete-button' },
+        onClick: (e) => {
+          return true;
+        }
+      } ],
+      showTitle: true
+    }).show();
+
     result.then((dialogResult: any) => {
       if (dialogResult) {
         this.estimatesFacade.deleteEstimate(estimate.id);

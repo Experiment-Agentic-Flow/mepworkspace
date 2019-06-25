@@ -15,6 +15,7 @@ interface String {
     isAlphaNumericSpecials3(): boolean;
     // For inputs like project code
     isAlphaNumericWithSpace(): boolean;
+    isControlCharacterFree(): boolean;
     isEmail(): boolean;
     compareAlphaNumeric(compareWith: string): number;
     isAlphaNumericEmpty(): boolean;
@@ -24,6 +25,7 @@ interface String {
     trimLeft(): string;
     trimRight(): string;
     removeDiacritics(): string;
+    toIdentifier(): string;    
 }
 
 interface StringConstructor {
@@ -89,6 +91,11 @@ String.prototype.isAlphaNumericSpecials3 = function (): boolean {
 String.prototype.isAlphaNumericWithSpace = function (): boolean {
     const me = <string>this;
     return me.match(/^[a-zA-ZÀ-ÖØ-öø-ÿ0-9 ]*$/) !== null;
+}
+
+String.prototype.isControlCharacterFree = function (): boolean {
+    const me = <string>this;
+    return me.match(/^[^\x7F\x00-\x1F]*$/) !== null;
 }
 
 String.prototype.isEmail = function(): boolean {
@@ -193,6 +200,18 @@ String.prototype.trimRight = function () {
     return this.replace(/\s+$/, '');
 }
 
+String.prototype.toIdentifier = function () {
+    let identifier = this.trim().removeDiacritics();
+    if (identifier.length > 0) {
+        const firstChar = identifier.charAt(0);
+        if (firstChar >= "0" && firstChar <= "9")
+            identifier = "_" + identifier;
+
+        identifier = identifier.replace(/[^a-zA-Z0-9_]+/, '_');
+    }
+    
+    return identifier;
+}
 
 String.prototype.removeDiacritics = function() {
 

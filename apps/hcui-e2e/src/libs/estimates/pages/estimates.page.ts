@@ -13,7 +13,7 @@ export class EstimatesPage {
     dropDownMenuPopup = browser.element(by.css('[aria-labelledby="dropdownMenuLink"]'));
     deleteEstimateButton = browser.element(by.css('[data-test="estimate-delete"]'));
     deleteEstimatePopUp = browser.element(by.className('dx-overlay-content dx-popup-normal dx-popup-draggable dx-resizable'));
-    yesButtonOnDeleteEstimateDialogue = this.deleteEstimatePopUp.element(by.cssContainingText('span.dx-button-text', 'Yes'));
+    deleteButtonOnDeleteEstimateDialogue = this.deleteEstimatePopUp.element(by.cssContainingText('span.dx-button-text', 'Delete'));
     selectedEstimateName = browser.element.all(by.css('[data-test="selected-estimate-name"]'));
        
     getAllEstimateNameElements() : any {return browser.element.all(by.css('[data-test="estimate-name"]'))};
@@ -100,7 +100,6 @@ export class EstimatesPage {
     }
 
     async clickOnEstimate(estimateName) {
-        await browser.refresh();
         const indexPage = new HoneycombIndexPage();
         const until = protractor.ExpectedConditions;
 

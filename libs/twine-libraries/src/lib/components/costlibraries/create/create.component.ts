@@ -60,7 +60,7 @@ export class CreateComponent implements OnInit {
     private costLibraryFacade: CostLibrariesFacade
   ) {
     this.createCostLibraryURL = '/libraries/costs/create';
-    this.name = new TextInputLogic();
+      this.name = new TextInputLogic();
     this.name.setInitialValue('Cost Library [1]');
     this.name.validateKey = () => this.validateNameKey();
     this.name.validateBlur = () => this.validateNameBlur();
@@ -213,7 +213,7 @@ export class CreateComponent implements OnInit {
   }
 
   createCostLibrary() {
-    let cl: CostLibraryCreateDto = { id: '1', name: this.name.value, enablePricing: this.enableOrDisableButtons, status: false};
+    let cl: CostLibraryCreateDto = { id: '1', name: this.name.value, enablePricing: this.enableOrDisableButtons, isOnline: false};
     cl.id = null;
 
     // Gee, it's an Observable

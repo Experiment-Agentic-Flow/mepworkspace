@@ -1,16 +1,9 @@
-import { element, by, protractor, browser } from "protractor";
-import { CostLibraryCreationWizard } from "./costLibraryCreationWizard";
-import { BrowserWaitHelper } from "../utils/browserWaitHelper.util";
+import { element, by, browser } from "protractor";
 import { Common } from "../utils/common.util";
 import { MyGlobals } from "../../../../apps/oldtwine-e2e/globals";
 
-const costLibraryCreationWizard = new CostLibraryCreationWizard();
-const browserWaitHelper = new BrowserWaitHelper();
 const common = new Common();
-
-const jsonCostLibraryCreationWizard = require('../testData/costLibraryCreationWizardData.json')
-
-const newCLName = common.fnRandomChar();
+const jsonCostLibrarySectionData = require('../testData/costLibrarySectionData.json')
 
 export class Libraries {
     librariesHeader = element(by.id("title-header-text"));
@@ -26,22 +19,12 @@ export class Libraries {
     costLibraryTiles = element.all(by.className("cost-library-card mr-3"));
     costLibraryImages = element.all(by.css("a img"));
     costLibrarynames = element.all(by.css("div[class='cost-library-name useEllipses'] span"));
-    moreButton = element(by.className("flexColumnStatic mat-icon more-icon mat-icon-no-color"));
+    moreButton = element.all(by.className("flexColumnStatic mat-icon more-icon mat-icon-no-color"));
     moreMenu = element(by.css("ul[class='dropdown-menu dropdown-list dropdown-menu-right show'][id='cost-library-more-menuList']"));
     moreMenuItems = element.all(by.css("ul[class='dropdown-menu dropdown-list dropdown-menu-right show'][id='cost-library-more-menuList'] li a"));
-
-    //Method to create new cost library using dynamic cost library name
-    createNewCostLibrary(): void {
-        this.newLibraryButton.sendKeys(protractor.Key.ENTER, protractor.Key.DOWN, protractor.Key.DOWN, protractor.Key.ENTER);
-        browserWaitHelper.waitForTextToBePresentInElement(costLibraryCreationWizard.wizard1Header, jsonCostLibraryCreationWizard.titles.page1Title);
-        costLibraryCreationWizard.nextButton.click().then(() => {
-            common.clearTextFieldAndInputText(costLibraryCreationWizard.clNameInputText, newCLName);
-            browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-            costLibraryCreationWizard.retrieveDynamicInputEnteredIntoCLName();
-        }).then(() => {
-            costLibraryCreationWizard.createButton.click();
-        })
-    }
+    deleteCostLibraryButton = element.all(by.id("bsdropdown-noroute-item-Delete"));
+    enableCostLibraryIcon = element.all(by.css("i[class='ticons ticons-check white-icon']"));
+    disableCostLibraryIcon = element.all(by.css("i[class='ticons ticons-eye_visibility_off white-icon']"));
 
     //Method to retrieve cost library tile count before creation of new cost library
     async retrieveCLTileCountBeforeCreation(): Promise<number> {
@@ -55,5 +38,30 @@ export class Libraries {
         await common.retrieveCount(this.costLibraryTiles);
         MyGlobals.clTileCountAfterCreation = MyGlobals.retrievedCount;
         return MyGlobals.clTileCountAfterCreation;
+    }
+
+    //Method to make sure that the Import existing cost library option is disabled and grayed out
+    ensureImportFromExistingCLOptionIsDisabled(): void {
+        this.newLibraryButton.click().then(() => {
+            expect(this.newLibraryDropDownListItems.first().getCssValue("color")).toBe(jsonCostLibrarySectionData.cssAttributeValue.importExistingCLOptionColor);
+            expect(this.newLibraryDropDownListItems.first().getCssValue("cursor")).toBe(jsonCostLibrarySectionData.cssAttributeValue.importExistingCLOptionCursor);
+            expect(this.newLibraryDropDownListItems.first().isEnabled()).toBeFalsy();
+        }).then(() => {
+            this.newLibraryButton.click();
+        })
+    }
+
+    //Method to delete all the existing cost llibraries
+    deleteExistingCostLibraries(): any {
+        this.costLibraryTiles.count().then((tileCount) => {
+            if (tileCount > 1) {
+                for (let i = tileCount; i > 1; i--) {
+                    this.moreButton.get(1).click().then(() => {
+                        this.deleteCostLibraryButton.first().click();
+                        browser.sleep(3000);
+                    })
+                }
+            }
+        })
     }
 }

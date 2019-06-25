@@ -1,32 +1,21 @@
 import { HttpClientModule } from "@angular/common/http"
 import { FormsModule } from "@angular/forms"
 import { ComponentFixture, TestBed, async } from "@angular/core/testing"
-import { NgModule } from "@angular/core"
 import { DomSanitizer } from "@angular/platform-browser"
 import { MatIconModule, MatIconRegistry } from "@angular/material"
 
 import { TestHelper } from "../../../../test/TestHelper"
-import { LocalizationManager } from "../../../common/localization/LocalizationManager"
 import { WizardSvgIconCollection } from "apps/twineui/src/assets/images/WizardSvgIconCollection"
-// TODO: Uncomment when ready
-/*import { CommonComponentsModule } from "common/components/CommonComponentsModule"
 
-import { CostItem } from "app/estimating/spreadsheet/data/CostItem";
-import { CostType, CostTypeFlags } from "app/estimating/spreadsheet/data/CostType";
-import { EstimateItem } from "app/estimating/spreadsheet/data/EstimateItem";
-import { WbsItem } from "app/estimating/spreadsheet/data/WbsItem";
-import { ItemRow } from "./CostLibraryComponent"
-import { ItemFormCostRowComponent } from "./ItemFormCostRowComponent"
-import { ItemFormWbsRowComponent } from "./ItemFormWbsRowComponent"
-*/
-import { TabsComponent, TabComponent } from "../../../common/tabs/TabsComponent"
+import { TwineCommonModule } from "../../../common/twine-common.module"
+import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
+
 import { WbsRowComponent } from "./wbs-row"
 import { WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
 
-// TODO: Fix it
-xdescribe(WbsRowComponent.name, () => {
+describe(WbsRowComponent.name, () => {
   let comp: WbsRowComponent;
   let fixture: ComponentFixture<WbsRowComponent>;
 
@@ -38,7 +27,11 @@ xdescribe(WbsRowComponent.name, () => {
       imports: [
         FormsModule,
         HttpClientModule,
-        MatIconModule
+        MatIconModule,
+        TwineCommonModule
+      ],
+      providers: [
+        { provide: TwinePersistConfigService, useValue: {costLibraryURI:"http://localhost:49792/costlibraries"}}
       ]
     });
   }));
@@ -62,12 +55,21 @@ xdescribe(WbsRowComponent.name, () => {
     comp.item = new ItemVM();
     comp.item.wbses = {};
     comp.wbsType = new WbsTypeVM();
+    comp.wbsType.id = "1";
     fixture.detectChanges();
   });
 
-  xit("should have default UI items", () => {
-    const helper = new TestHelper(fixture.debugElement);
-    // Must have these
-    helper.mustHaveIds([`wbsType${comp.wbsType.id}`]);
+  it('should create', () => {
+    expect(comp).toBeTruthy();
   });
+
+  it("should have default UI items", () => {
+    const helper = new TestHelper(fixture.debugElement);
+    // Uncomment it to see element
+    //console.log(fixture.debugElement.nativeElement)
+    // Must have these
+    helper.mustHaveIds([`flatwbsType${comp.wbsType.id}`]);
+  });
+
+  // TODO: More?
 });

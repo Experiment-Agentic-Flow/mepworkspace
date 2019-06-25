@@ -13,8 +13,8 @@ describe('RedirectToTakeoffPage-BasicTests:', ()=>{
     const drawingsPage = new DrawingsPage();
     const estimateName = generateUniqueName('RedirectToTakeoffPage-BasicTests');
     
-    beforeAll(()=>{
-        loginIfUserIsNotAlreadyLoggedIn();
+    beforeAll(async ()=>{
+        await loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
     })
 

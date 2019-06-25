@@ -10,10 +10,7 @@ import { TwineCommonModule } from "libs/twine-libraries/src/lib/common/twine-com
 import { AutoCompleteComponent } from "./AutoCompleteComponent"
 import { BannerComponent } from "../../common/banner/BannerComponent"
 import { BaseComboComponent } from "./BaseComboComponent"
-import { FilterComboBoxComponent } from "./FilterComboBoxComponent"
-import { FilterComponent } from "./FilterComponent"
 import { PlusMinusTextInputComponent } from "./PlusMinusTextInputComponent"
-import { SnackbarComponent } from "../../common/snackbar/SnackbarComponent"
 import { TwineLocComponent } from "./TwineLocComponent"
 import { UserAvatarComponent } from "./UserAvatarComponent"
 import { WaitingTextComponent } from "./WaitingTextComponent";
@@ -38,10 +35,7 @@ import { ClickOnKeysDirective } from "../../common/directives/ClickOnKeysDirecti
         BaseComboComponent,
         ClickOnEnterDirective,
         ClickOnKeysDirective,
-        FilterComboBoxComponent,
-        FilterComponent,
         PlusMinusTextInputComponent,
-        SnackbarComponent,
         SortingColumnHeaderComponent,
         TwineLocComponent,
         UserAvatarComponent,
@@ -53,10 +47,7 @@ import { ClickOnKeysDirective } from "../../common/directives/ClickOnKeysDirecti
         BaseComboComponent,
         ClickOnEnterDirective,
         ClickOnKeysDirective,
-        FilterComboBoxComponent,
-        FilterComponent,
         PlusMinusTextInputComponent,
-        SnackbarComponent,
         SortingColumnHeaderComponent,
         TwineLocComponent,
         UserAvatarComponent,

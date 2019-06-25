@@ -5,8 +5,9 @@ import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { SeedDataUtils } from "../../utils/seed-data.util";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
+import { browser } from "protractor";
 
-describe('Priced Items - Apply discount multiplier button Tests', () => {
+describe('Ungrouped Priced Items - Apply discount multiplier button Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const estimateName = generateUniqueName('PricedItemsApplyDiscountMultiplierButtonTests');
@@ -19,7 +20,7 @@ describe('Priced Items - Apply discount multiplier button Tests', () => {
             fittingEntryId: "5",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
-            manufacturerName: '',
+            manufacturerName: 'Cambridge-Lee',
             itemType: 'Pipe',
             itemName: 'Type L Hard Copper Tube PE',
             sizeId: '1',
@@ -34,7 +35,7 @@ describe('Priced Items - Apply discount multiplier button Tests', () => {
             fittingEntryId: "5",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
-            manufacturerName: '',
+            manufacturerName: 'Cambridge-Lee',
             itemType: 'Pipe',
             itemName: 'Type L Hard Copper Tube PE',
             sizeId: '1',
@@ -49,7 +50,7 @@ describe('Priced Items - Apply discount multiplier button Tests', () => {
             fittingEntryId: "1",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
@@ -64,7 +65,7 @@ describe('Priced Items - Apply discount multiplier button Tests', () => {
             fittingEntryId: "1",
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
@@ -79,7 +80,7 @@ describe('Priced Items - Apply discount multiplier button Tests', () => {
             fittingEntryId: "1",
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '4',
@@ -94,7 +95,7 @@ describe('Priced Items - Apply discount multiplier button Tests', () => {
             fittingEntryId: "3",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
-            manufacturerName: '',
+            manufacturerName: 'Victaulic',
             itemType: 'Elbow',
             itemName: 'VIC 10 90 Elbow',
             sizeId: '2',
@@ -109,7 +110,7 @@ describe('Priced Items - Apply discount multiplier button Tests', () => {
             fittingEntryId: "2",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
-            manufacturerName: '',
+            manufacturerName: 'Victaulic',
             itemType: 'Tee',
             itemName: 'VIC 20 Tee',
             sizeId: '2',
@@ -124,7 +125,7 @@ describe('Priced Items - Apply discount multiplier button Tests', () => {
             fittingEntryId: "2",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
-            manufacturerName: '',
+            manufacturerName: 'Victaulic',
             itemType: 'Tee',
             itemName: 'VIC 20 Tee',
             sizeId: '2',
@@ -135,9 +136,9 @@ describe('Priced Items - Apply discount multiplier button Tests', () => {
             unitLabor: 0.333,
         }]
 
-    beforeAll(async () => {
-        await seeder.login(process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
-        await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
+    beforeAll(async (done) => {
+        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
+        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
         await seeder.seedData(
             estimateName,
             '0000001',
@@ -145,9 +146,11 @@ describe('Priced Items - Apply discount multiplier button Tests', () => {
             dataArray);
 
         await loginIfUserIsNotAlreadyLoggedIn();
+        await browser.refresh();
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
+        done();
     })
 
     afterAll(() => {

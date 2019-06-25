@@ -1,16 +1,21 @@
 import * as AuthActions from '../actions/actions';
 import { SessionToken } from '../../../authenticate/model/sessionToken.model';
 
+export const AUTH_FEATURE_KEY = 'auth';
+
 export interface AuthState {
     token: SessionToken | null;
     accessToken: string;
     authenticated: boolean;
+    sessionAcquired: boolean;
   }
   
   export const initialState: AuthState = {
     accessToken: null,
     token: null,
-    authenticated: false
+    authenticated: false,
+    sessionAcquired: false
+
   };
   
   export function authreducer(
@@ -29,6 +34,18 @@ export interface AuthState {
         return initialState;
       };
 
+      case AuthActions.AuthActionTypes.SessionAcquired: {
+        return {
+          ...state, sessionAcquired: true
+        }
+      }
+
+      case AuthActions.AuthActionTypes.ClearSession: {
+        return {
+          ...state, sessionAcquired: false
+        }
+      }
+  
       default: {
         return state;
       }

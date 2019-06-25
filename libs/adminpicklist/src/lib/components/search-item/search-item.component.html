@@ -1,37 +1,40 @@
 <form (submit)="onSearch()">
-  <dx-form #searchBDForm [formData]="searchItem" [showColonAfterLabel]="false" labelLocation="top"
-    [showValidationSummary]="true" validationGroup="searchItemData">
-    <dxi-item dataField="manufacturer" editorType="dxSelectBox" [editorOptions]="{ items: manufacturers, value: manufacturers[0].manufacturerName,
-displayExpr:'manufacturerName', valueExpr:'manufacturerName', searchEnabled:'true'}">
-      <!-- <dxi-validation-rule type="required" message="Manufacturuer is required"></dxi-validation-rule> -->
+  <dx-form #searchBDForm id="searchBDForm" [formData]="searchItem" [showColonAfterLabel]="false" labelLocation="top"
+    [showValidationSummary]="true" validationGroup="searchItemData" [colCount]="2">
+    <dxi-item dataField="unitsOriginID" [label]="{text: 'Search imperial items only'}" editorType="dxCheckBox" [colSpan]="2"> 
     </dxi-item>
-    <dxi-item dataField="searchTerm" [label]="{text: 'Item search'}">
-      <dxi-validation-rule type="required" message="Item serach name is required"></dxi-validation-rule>
+    <!-- other searchModeoption is 'startswith'
+    https://js.devexpress.com/Documentation/Guide/Widgets/Lookup/Configure_Search_Parameters/-->
+    <dxi-item dataField="manufacturerID" editorType="dxSelectBox" [colSpan]="2"
+      [editorOptions]="{ items: manufacturers,  
+      displayExpr:'manufacturerName', valueExpr:'manufacturerID', searchEnabled:'true',  placeholder: 'All manufacturers', searchMode: 'contains' }">
+    </dxi-item>
+    <dxi-item dataField="searchTerm" [label]="{text: 'Item search'}" [colSpan]="2">
+      <dxi-validation-rule type="required" message="Item search name is required"></dxi-validation-rule>
     </dxi-item>
     <dxi-item>
-      <div style="text-align: center">
-        <dx-button #btnSearchBD id="btnSearchBD" text="Search Trimble" [useSubmitBehavior]="true" type="default"
-          validationGroup="searchItemData"></dx-button>
-      </div>
+      <dx-button #btnSearchBD id="btnSearchBD" text="Search Trimble" [useSubmitBehavior]="true" type="default"
+        validationGroup="searchItemData"></dx-button>
     </dxi-item>
-
+    <dxi-item> <dx-button #btnClearBD id="btnClearBD" text="Clear Search" [useSubmitBehavior]="false" validationGroup="searchItemData"
+      (onClick)="resetForm()"></dx-button></dxi-item>
   </dx-form>
 </form>
 
-<div style="text-align: center">
-  <p>Results</p>
+<div style="text-align: center; padding-top: 8px">
+  <h2>Results</h2>
 
   <dx-data-grid #bdGridView [dataSource]="searchResults" keyExpr="fittingEntryID" [allowColumnReordering]="true"
     [allowColumnResizing]="true" [rowAlternationEnabled]="false" twoWayBindingEnabled="true" [filterSyncEnabled]="true"
-    (onRowClick)="rowClicked($event)">
-    <dxo-header-filter [visible]="true" [allowSearch]="true" (onRowPrepared)="rowPreparedHandler($event)">
+    (onRowClick)="rowClicked($event)" [hoverStateEnabled]="true">
+    <dxo-selection mode="single"></dxo-selection>
+    <dxo-header-filter [visible]="true" [allowSearch]="true">
     </dxo-header-filter>
     <dxo-load-panel [enabled]="true"></dxo-load-panel>
     <dxo-filter-panel [visible]="false"></dxo-filter-panel>
     <dxo-paging [pageSize]="5" [pageIndex]="0">
     </dxo-paging>
-    <dxo-pager [showNavigationButtons]="true" [showInfo]="true"
-      infoText="Page #{0} of Total Pages: {1} ({2} items)">
+    <dxo-pager [showNavigationButtons]="true" [showInfo]="true" infoText="Page #{0} of Total Pages: {1} ({2} items)">
     </dxo-pager>
     <dxo-column-chooser [enabled]="true"></dxo-column-chooser>
     <dxo-grouping [contextMenuEnabled]="true" [autoExpandAll]="false" [allowCollapsing]="true">
@@ -52,10 +55,11 @@ displayExpr:'manufacturerName', valueExpr:'manufacturerName', searchEnabled:'tru
     <dxi-column dataField="productLine"></dxi-column>
     <dxi-column dataField="product"></dxi-column>
     <dxi-column dataField="manufacturerName"></dxi-column>
+    <dxi-column dataField="fittingUnitsName"></dxi-column>
   </dx-data-grid>
   <div style="text-align: left">
     <dx-button #btnSelectItem id="btnSelectItem" text="Select Item" (onClick)="onSelectItem()" type="default"
-      [disabled]="resultPartUnique===false"></dx-button>
+      [(disabled)]="!resultPartUnique"></dx-button>
   </div>
 </div>
 
@@ -63,5 +67,4 @@ displayExpr:'manufacturerName', valueExpr:'manufacturerName', searchEnabled:'tru
   <span style="padding-right: 10px">
     <dx-button text="Cancel" id="btnCancelSearchItem" (onClick)="onCancel()"></dx-button>
   </span>
-
 </div>

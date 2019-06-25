@@ -10,6 +10,15 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { TwineCommonModule } from "../../../common/twine-common.module";
 import { FormsModule } from "@angular/forms";
 import { MatIconModule, MatIcon } from "@angular/material"
+import { DataEntryComponent } from "../../../common/DataEntryComponent";
+import { InputLabelComponent } from "../../../common/inputlabel/InputLabelComponent";
+import { TextInputComponent } from "../../../common/textinput/TextInputComponent";
+import { TextInputErrorComponent } from "../../../common/textinput/TextInputErrorComponent";
+import { ErrorMessagesComponent } from "../../../common/errormessages/ErrorMessagesComponent";
+import { ComboBoxComponent } from "../../../common/combobox/ComboBoxComponent";
+import { CheckBoxComboBoxComponent } from "../../../common/combobox/CheckBoxComboBoxComponent";
+import { CustomCheckBoxComponent } from "../../../common/checkbox/CustomCheckBoxComponent";
+import { MockMatIconComponent } from "../../../../test/TestHelper";
 import { Store } from '@ngrx/store';
 
 import { ItemFormCostRowComponent } from './item-form-cost-row.component';
@@ -20,6 +29,7 @@ import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
 import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
+
 
 describe(ItemFormCostRowComponent.name, () => {
   let component: ItemFormCostRowComponent;
@@ -32,7 +42,7 @@ describe(ItemFormCostRowComponent.name, () => {
 
     TestBed.configureTestingModule({
       declarations: [ 
-        ItemFormCostRowComponent, 
+        ItemFormCostRowComponent
       ],
       imports: [RouterTestingModule, MatIconModule, FormsModule, TwineCommonModule, HttpClientTestingModule],
       providers: [{provide: Store},
@@ -55,7 +65,6 @@ describe(ItemFormCostRowComponent.name, () => {
     const item = new Item();
     item.id = "1";
     item.costs = {};
-    item.costCenterCosts = {};
     item.wbses = {};
 
 

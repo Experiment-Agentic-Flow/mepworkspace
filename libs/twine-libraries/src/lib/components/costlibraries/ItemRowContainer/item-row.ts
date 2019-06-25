@@ -4,6 +4,7 @@ import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costc
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 import { WbsTypeVM as WbsType } from "apps/twineui/src/app/viewModel/wbstype";
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
+import { Subject, Observable } from "rxjs";
 
 export class GrandCostItem {
     public displayNameUnitCost: string;
@@ -32,12 +33,16 @@ export class ItemRow {
     //public costTypes: CostType[];
     //public formulas: {id: string, name: string}[];
     //public costCenters: CostCenter[];
-
     private _showTheseCostCenters: CostCenter[];
     private _showTheseWbsTypes: WbsType[] = [];
+    public errorIds: string[] = []; // when a control goes into an error state (e.g. the field is too long) then we add the id of the of the control here
     public collections: ItemRowCollections;
     public isExpanded: boolean;
     public isSelected = false;
+    public grandCostItemUpdatedSubject = new Subject<{item: GrandCostItem, fieldName: string}>();    
+    public grandCostItemUpdated$ = this.grandCostItemUpdatedSubject.asObservable();
+    private nameof = <T>(name: keyof T) => name; 
+
     
     constructor(item: Item, collections: ItemRowCollections, jobCostCategoryWbsItems: WbsItem[]) {
         this.item = item;
@@ -50,25 +55,10 @@ export class ItemRow {
         //this.formulas = formulas;
         //this.costCenters = costCenters;
 
-        const costCenters = collections.costCenters;
-       // TODO: when the cost centers chip feature is working, this will need changes
-        if (costCenters && costCenters.length) {
-            costCenters.forEach( cc => {
-                this.cloneCostsToCostCenter(item.costs, cc);
-            });
+ 
+        if ( ! item.costs) {
+            item.costs = {};
         }
-        /*
-        if (costCenters && costCenters.length) {
-            costCenters.forEach(cc => {
-                this.grandCostItems.push(this.createGrandCostItem(cc));
-            });
-        } else {
-            this.grandCostItems.push(this.createGrandCostItem());
-        }
-        */
-        //this.loadItemRowCostItems();
-        //this.loadItemRowGrandCostItems();
-        //this.loadItemRowWbsItems();
     }
 
     get id() : string {
@@ -106,6 +96,33 @@ export class ItemRow {
         return this._grandCostItems;
     }
 
+    // let the item row know it needs to recalc the grand unit cost
+    public costItemUpdated(costItem: CostItem) {
+        const grandUpdates = [];
+        this.grandCostItems.forEach(gci => {
+            if (costItem.costCenter === gci.costCenter) {
+                const costItems = this.costItems.filter(ci => ci.costCenter === gci.costCenter);
+                const originalUnitCost = gci.unitCost;
+                const originalTotal = gci.total;
+                gci.unitCost = 0;
+                costItems.forEach(ci => {
+                    if (ci.unitCost)
+                        gci.unitCost += ci.unitCost;
+                    
+                    // TODO: add total to CostItem viewModel so it can work with estimate costs and library costs
+                    //if (ci.total)
+                    //    gci.total += ci.total;
+                });
+
+                if (originalUnitCost !== gci.unitCost)
+                    this.grandCostItemUpdatedSubject.next({item: gci, fieldName: this.nameof<GrandCostItem>("unitCost")});
+                    
+                if (originalTotal !== gci.total)
+                    this.grandCostItemUpdatedSubject.next({item: gci, fieldName: this.nameof<GrandCostItem>("total")});
+            }
+        });
+    }
+
     // lazy load these
     public get wbsItems(): WbsItem[] {
         if ( ! this._wbsItems) {
@@ -122,16 +139,22 @@ export class ItemRow {
         gci.costCenter = costCenter;
         gci.displayNameUnitCost = "Unit Cost"; // TODO: localize
         //gci.displayNameTotal = "Total"; // TODO: localize
+        
         let costs = this.item.costs;
-        if (costCenter)
-            costs = this.item.costCenterCosts[costCenter.name];
-            
+        
         if (costs) {
             Object.keys(costs).forEach(key => {
-                gci.unitCost += costs[key].unitCost;
-                //gci.total += costs[key].unitCost; // TODO: remove this demo code
-            });
-        }
+                const unitCost = costs[key].unitCost;
+                if (unitCost)
+                    gci.unitCost += unitCost;
+ 
+                // TODO: fix when cost have totals
+                //const total = costs[key].total;
+                const total = 0;
+                if (total)
+                    gci.total += total;
+                });
+    }
 
         return gci;
     }
@@ -155,20 +178,13 @@ export class ItemRow {
     loadItemRowCostItems(costItemsLoadFrom?: CostItem[]) {
         if (costItemsLoadFrom == undefined) {
             costItemsLoadFrom = [];
-            if (this.item && this.item.costCenterCosts && Object.keys(this.item.costCenterCosts).length) {
-
-                Object.keys(this.item.costCenterCosts).forEach(costCenterName => {
-                    const costs = this.item.costCenterCosts[costCenterName];
-                    Object.keys(costs).forEach(costTypeCode => {
-                        costItemsLoadFrom.push(costs[costTypeCode]);
-                    });
+            if (this.item && this.item.costs && Object.keys(this.item.costs).length) {
+                 Object.keys(this.item.costs).forEach(costTypeCode => {
+                    const costItem = this.item.costs[costTypeCode]; 
+                    if (costItem)
+                        costItemsLoadFrom.push(costItem);
                 });
-            } else if (this.item && this.item.costs && Object.keys(this.item.costs).length) {
-
-                Object.keys(this.item.costs).forEach(costTypeCode => 
-                    costItemsLoadFrom.push(this.item.costs[costTypeCode])
-                );
-            }
+             }
         }
 
         if (this._costItems == undefined)
@@ -243,7 +259,7 @@ export class ItemRow {
                 show = this._showTheseCostCenters.firstOrDefault(cc => cc.id === gci.costCenter.id) != undefined;
 
             if (show)
-            this._grandCostItems.push(gci);
+                this._grandCostItems.push(gci);
         });
 
         // we want to sort the grandCostItems by costCenter order
@@ -305,24 +321,6 @@ export class ItemRow {
 
     }
 
-    // TODO: remove or move eventually, this supports temporary code now, although
-    // something like it will be needed down the road elesewhere
-    cloneCostsToCostCenter(costs:  { [costTypeCode: string] : CostItem; }, costCenter: CostCenter) {
-        const cloned = {};
 
-        Object.keys(costs).forEach(costTypeCode => {
-
-            const costItem = costs[costTypeCode];
-            const copy = new CostItem();
-            Object.assign(copy, costItem); 
-            copy.costCenter = costCenter;
-            cloned[costTypeCode] = copy;
-        });
-
-        if ( ! this.item.costCenterCosts)
-            this.item.costCenterCosts = {};
-        
-        this.item.costCenterCosts[costCenter.name] = cloned;
-    }
 }
 

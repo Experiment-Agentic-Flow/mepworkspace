@@ -17,7 +17,7 @@ export class CrudService
     else{
         // TODO: Move costlibraries to micro services in case they have different URI
         this.apiUri = `${serviceUri}/${area}`;
-    }    
+    }
     //console.log(`CrudService: apiUri=${this.apiUri}`);
   }
 
@@ -35,13 +35,23 @@ export class CrudService
       return this.postRequest<T>("", value);
   }
 
-  // Controllers don't return for update and delete
-  update(id: string, patch: JsonPatch){
+  update<T>(id: string, patch: JsonPatch): Observable<T>{
     return this.patchRequest(id, patch);
   }
 
   delete(id: string): Observable<boolean> {
-    return this.deleteRequest<boolean>(id);
+    return this.deleteRequest<boolean>(id);  // = Observable<any>
+  }
+
+  // For soft-deleted only (library and item)
+  restore(id: string) {
+    let requestTarget = this.getApiUri(`${id}/restore`);
+    return this.client.get(requestTarget);  // = Observable<any>
+  }
+
+  // For item only
+  duplicate<T>(id: string): Observable<T> {
+    return this.getRequest<T>(`${id}/duplicate`);
   }
 
   // CRUD impl. (asynchrounous)
@@ -98,9 +108,13 @@ export class JsonPatch{
   // TODO: More ops when needed
 
   private checkPath(path: string): string {
+    // allow dotted paths, convert to dots to slash
+    path = path.replace(/\./g, "/");
+
     if (!path.startsWith("/")){
       path = "/" + path;
     }
+
     return path;
   }
 }

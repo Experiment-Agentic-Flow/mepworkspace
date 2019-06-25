@@ -24,11 +24,8 @@ export class MoreMenuComponent extends BsDropdownComponent {
     }
 }
 
+// Must be common to most apps, or define specific ones at component level
 export enum MoreKeys {
-    //NoneAvailable = "none",
     Duplicate = "duplicate",
-    Delete = "delete",
-    Update = "update",
-    statusOnline = "Disable Library Sharing",
-    statusOffline = "Enable Library Sharing"
+    Delete = "delete"
 }

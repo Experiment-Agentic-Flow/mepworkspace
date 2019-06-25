@@ -31,12 +31,6 @@
 }
 
 
-input[type=number]::-webkit-inner-spin-button, 
-input[type=number]::-webkit-outer-spin-button { 
-  -webkit-appearance: none; 
-  margin: 0; 
-}
-
 label {
   display:block;
 }
@@ -83,3 +77,8 @@ label.lumpSum-label{
   margin: 0px;
   padding-bottom: 2px;
 }
+
+::ng-deep .numberAlign input {
+  text-align: right;
+}
+
