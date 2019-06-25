@@ -145,9 +145,12 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
 
             if (this.textInput.hasError) {
                 // force focus back, but must let Tab do its natural thing, then we set it back a 10th of second later
-                if (this.restoreFocusOnError) {
-                    setTimeout(() => me.focus(), 100);
-                }
+                // if (this.restoreFocusOnError) {
+                //     setTimeout(() => me.focus(), 100);
+                // }
+                event.preventDefault();
+                event.stopPropagation();
+                this.onFocus(event);
             }
             else {
                 // if there is nowhere to tab to, do the editCompleted

@@ -17,10 +17,11 @@ describe('Reorder drawings tests', ()=>{
     const previewImagePopUpPage = new PreviewImagePopUpPage();
     const estimateName = generateUniqueName('ReorderDrawingsTests');
 
-    beforeAll(async ()=>{        
+    beforeAll(async (done)=>{        
         await loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
         uploadFilesOneByOne('E3.01 Level 1 Lighting Plan.pdf','E3.1 - Trimble WCO.pdf','E3.02 Level 2 Lighting Plan.pdf','E3.03 Level 3 Lighting Plan.pdf');
+        done();
     })
 
     afterAll(() => {

@@ -38,6 +38,10 @@ import { TextInput1Component } from './reactive/TextInput1Component'
 import { TextInputComponent } from './textinput/TextInputComponent';
 import { TextInputErrorComponent } from './textinput/TextInputErrorComponent';
 import { InputRefDirective } from './reactive/InputRefDirective';
+import { SnackbarComponent } from "./snackbar/SnackbarComponent"
+import { FilterComboBoxComponent } from "./filters/filter-combobox-component"
+import { FilterComponent } from "./filters/filter-component"
+import { FilterConditionComponent } from './filters/filter-condition-component';
 
 @NgModule({
   imports: [
@@ -67,6 +71,7 @@ import { InputRefDirective } from './reactive/InputRefDirective';
     ExpandoRowComponent,
     FilterComboBoxComponent,
     FilterComponent,
+    FilterConditionComponent,
     IconButtonComponent,
     InputLabelComponent,
     InputRefDirective,
@@ -103,6 +108,7 @@ import { InputRefDirective } from './reactive/InputRefDirective';
     ExpandoRowComponent,
     FilterComboBoxComponent,
     FilterComponent,
+    FilterConditionComponent,
     IconButtonComponent,
     InputLabelComponent,
     InputRefDirective,

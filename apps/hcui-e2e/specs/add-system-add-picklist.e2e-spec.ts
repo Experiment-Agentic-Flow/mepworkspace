@@ -1,7 +1,8 @@
-import { browser, by, element, $, $$ } from 'protractor/built';
+import { browser } from 'protractor/built';
 import { SystemsHelper } from '../specHelperFiles/systems.helper';
 import { HCUI_NavigationHelperUtil } from '../../../common_e2e_files/utils/HCUI_navigationHelper.util';
 import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
+
 
 
 
@@ -13,7 +14,7 @@ describe('Add System Add Picklist', () => {
 
         hcui_navigationHelperUtil.navigateToUploadDrawing();
 
-     });
+    });
      
     afterEach(() => {
 
@@ -22,10 +23,17 @@ describe('Add System Add Picklist', () => {
             .get('browser')
             .then(function (browserLog) {
                 console.log('\n log: ' + require('util').inspect(browserLog));
-            });
+        });
             
     });
 
+    afterAll(() => {        
+
+        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+
+        hcui_navigationHelperUtil.navigateToLogout();
+
+    });
 
     it('Test01 should Add picklist Forged Steel, 3000#, Threaded',
         () => {
@@ -38,7 +46,7 @@ describe('Add System Add Picklist', () => {
             // access the first item in the array
             expect(systemsHelper.verifyAddSystemAddPicklist()).toBe('Forged Steel, 3000#, Threaded');
              
-        });
+    });
 
     let myReporter = {          
         specDone: function(result) {
@@ -51,8 +59,8 @@ describe('Add System Add Picklist', () => {
                 retryHelper.retryHelperAddFailedSpecFile(specName);
             };
         },
-        };
+    };
         
-        jasmine.getEnv().addReporter(myReporter);
+    jasmine.getEnv().addReporter(myReporter);
         
 });

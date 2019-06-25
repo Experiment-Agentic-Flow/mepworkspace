@@ -35,8 +35,9 @@ import { loggerConfig } from './module-configs/loggerConfig';
 import { summaryConfig } from './module-configs/summaryConfig';
 import { HotkeyModule } from 'angular2-hotkeys';
 import { utilsConfig } from './module-configs/utilsConfig';
-import { StateService } from 'libs/summary/src/lib/application-services/state.service';
+import { StateService } from '@hcworkspace/summary';
 import { map } from 'rxjs/operators';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
