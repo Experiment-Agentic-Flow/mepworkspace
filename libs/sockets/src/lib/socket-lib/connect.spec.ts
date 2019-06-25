@@ -1,6 +1,6 @@
 import { Connect } from "./connect";
 
-describe('socket connect library', function() {
+xdescribe('socket connect library', function() {
   var socketMock;
   var windowMock;
   var address = 'ws://test.address';

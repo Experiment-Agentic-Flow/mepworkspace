@@ -10,9 +10,13 @@ import { WbsTypeVM as WbsType } from "apps/twineui/src/app/viewModel/wbstype";
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 import { ItemRow, GrandCostItem } from "../ItemRowContainer/item-row";
 import { ItemFormItemRowComponent } from "../item-form-item-row/item-form-item-row.component"
-import { CdkVirtualForOf } from "@angular/cdk/scrolling";
+import { LocalizationManager } from "../../../common/localization/LocalizationManager"
+import { SnackbarService } from "../../../common/snackbar/SnackbarService"
+import { SnackbarEntryMessageType, SnackbarEntryActionType } from "../../../common/snackbar/SnackbarEntry"
 import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
 import { RowHelper } from '../../../utils/row-helper/row-helper';
+import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
+import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
 
 @Component({
     selector: "items-container",
@@ -41,27 +45,19 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         //{fieldName: "id", fieldDisplayName: "id", width: 100},
         {fieldName: "code", fieldDisplayName: "Item Code", width: 150},
         {fieldName: "description", fieldDisplayName: "Description", width: 500},
-        {fieldName: "takeoffUnit", fieldDisplayName: "Takeoff Unit", width: 150},
+        {fieldName: "takeoffUnit", fieldDisplayName: "Unit", width: 150},
         {fieldName: "formulaId", fieldDisplayName: "Formula", width: 250},
         {fieldName: "costTypes", fieldDisplayName: "Cost Types", width: 250},
     ];
   
-    private _focusOnId: string; // when this value is truthy, calls to ngAfterViewChecked() will (try to) move the focus to the element with this id
+    public focusHelper = new FocusHelper();
 
     selected : Selected = new Selected();
 
-    itemColumns: ItemColumn[] = [
-        {field: "code", name: "Item Code", width: "100px"},
-        {field: "description", name: "Description", width: "370px"},
-        {field: "takeoffUnit", name: "Unit", width: "130px"},
-        {field: "partNumber", name: "Part #", width: "100px"},
-        {field: "priceCode", name: "Price Code", width: "100px"},
-        {field: "note", name: "Note", width: "300px"},
-    ];
-
     private nameof = <T>(name: keyof T) => name;
   
-    constructor(private changeDetectionRef: ChangeDetectorRef, private rowHelper: RowHelper, private itemService: CostLibraryItemService) {
+    constructor(private changeDetectionRef: ChangeDetectorRef, private rowHelper: RowHelper, private itemService: CostLibraryItemService,
+        private readonly snackbarService: SnackbarService) {
         this.rowHelper.reset();
     }
 
@@ -88,13 +84,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     }
 
     ngAfterViewChecked() {
-        if (this._focusOnId) {
-            let id = this._focusOnId;
-            this._focusOnId = "";
-            let element = document.getElementById(id);
-            if (element)
-                element.focus();
-        }
+        this.focusHelper.setFocusOnPendingId();
     }
 
     get itemsHeight(): string {
@@ -127,11 +117,11 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     get itemFormHeight(): string {
         let div = document.getElementById("item-form");
         if (div) {
-        let top = div.offsetTop;
-        let client = window.innerHeight;
-        let height = client - top - 128;
-        //console.log("setting item-form height to " + height);
-        return height + "px";
+            let top = div.offsetTop;
+            let client = window.innerHeight;
+            let height = client - top - 128;
+            //console.log("setting item-form height to " + height);
+            return height + "px";
         }
 
         //console.log("setting item-form height to 200px");
@@ -151,12 +141,30 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         }
     }
 
+    // return true if a new row was added
+    public addItemRow(item: Item): boolean {
+        const fieldNameToSetFocusOnNew = this.nameof<Item>("code");
+        let itemRowNew: ItemRow;
+        let itemRowError: ItemRow;
+        let elementIdFocus: string;
+        let addedNewRow = false;
 
-    public setFocusOnId(id: string) {
-        this._focusOnId = id;
-    }
+        // scan the items looking for an existing new item or an existing in-error-state item
+        for (const itemRowScan of this.itemRows) {
+            if ( ! itemRowScan.item.code) {
+                itemRowNew = itemRowScan;
+                elementIdFocus = ItemFormItemRowComponent.generateElementId(itemRowScan, fieldNameToSetFocusOnNew);
+                break;
+            }
 
-    public addItemRow(item: Item) {
+            if (itemRowScan.errorIds.length > 0) {
+                itemRowError = itemRowScan;
+                elementIdFocus = itemRowScan.errorIds[itemRowScan.errorIds.length-1]; // last id added
+                break;
+            }
+        }
+        
+        // this selection stuff is the next thing to get fixed, bug MEPTW-575
         let someItemRowWasExpanded: ItemRow;
         let someItemRowWasSelected: ItemRow;
         for (const ir of this.itemRows){
@@ -171,33 +179,41 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
                 break;
         }
 
-        const itemRow = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
+        // if no existing new or errorstate item, proceed with doing the new
+        if ( ! itemRowNew && ! itemRowError) {
+ 
+            itemRowNew = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
+            this.updateItemRows(itemRowNew);
+            addedNewRow = true;
 
-        // CdkVirtualForOf does not seem to listen to changes in the contents of the list...
-        //this.itemRows.push(itemRow);
+            
+          // this selection stuff is the next thing to get fixed, bug MEPTW-575
+          if (someItemRowWasSelected) {
+                someItemRowWasSelected.isSelected = false;
 
-        // ...so for the moment we are just replacing the whole list.  not ideal.
-        const copiedList = this.itemRows.concat([itemRow]);
-        this.itemRows = copiedList;
-        
-        if (someItemRowWasSelected) {
-            someItemRowWasSelected.isSelected = false;
+                itemRowNew.isSelected = true;
+                this.selected.itemRow = itemRowNew;
+            }
 
-            itemRow.isSelected = true;
-            this.selected.itemRow = itemRow;
+            if (someItemRowWasExpanded) {
+            //    someItemRowWasSelected.isExpanded = false;
+            //
+            //    itemRow.isExpanded = true;
+            }
+
+            // get element id of new item code field
+           elementIdFocus = ItemFormItemRowComponent.generateElementId(itemRowNew, fieldNameToSetFocusOnNew);
         }
 
-        if (someItemRowWasExpanded) {
-        //    someItemRowWasSelected.isExpanded = false;
-        //
-        //    itemRow.isExpanded = true;
+        // set focus on either the new item that existsed, or the new item that was created, or on the error state field
+        if (elementIdFocus) {
+            this.focusHelper.requestFocusOnId(elementIdFocus);
         }
 
-        // set the focus to the desired input elelment on this item
-        const fieldNameToSetFocusOn = this.nameof<Item>("code");
-        this.setFocusOnId(ItemFormItemRowComponent.generateElementId(itemRow, fieldNameToSetFocusOn));
+        return addedNewRow;
     }
 
+    // Still need the string part?
     public deleteItemRow(itemIdOrRow: string | ItemRow) {
         let itemRow: ItemRow;
         
@@ -207,13 +223,13 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             itemRow = this.itemRows.firstOrDefault(ir => ir.id === itemIdOrRow);     
 
         if (itemRow) {
-            if (!this.library.isSampleLib){
+            if (!this.library.isSampleLib && !itemRow.item.isNewRow){
                 this.itemService.delete(itemRow.id).subscribe(
                     () => this.onItemRowDeleted(itemRow),
                     error => console.log("TODO: Handle error", error)
                 );
             } else {
-                alert(`pretend we saved-to-persist the removal of the row '${itemRow.item.description}'`); 
+                //alert(`pretend we saved-to-persist the removal of the row '${itemRow.item.description}'`); 
                 this.onItemRowDeleted(itemRow);
             }
         }
@@ -224,12 +240,9 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         let index = this.itemRows.indexOf(itemRow);
 
         this.itemRows.remove(itemRow);
+        this._library.items.remove(itemRow.item);
 
-        // CdkVirtualForOf does not seem to listen to changes in the contents of the list...
-
-        // ...so for the moment we are just replacing the whole list.  not ideal.
-        const copiedList = this.itemRows.concat([]);
-        this.itemRows = copiedList;
+        this.updateItemRows(undefined);
 
         // if the deleted row was the last row, we will put the focus on the previous row
         if (index >= this.itemRows.length)
@@ -242,25 +255,29 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             if (itemRowFocus) {
                 // set the focus to the description input elelment on the appropriate item
                 const fieldNameToSetFocusOn = this.nameof<Item>("description");
-                this.setFocusOnId (ItemFormItemRowComponent.generateElementId(itemRowFocus, fieldNameToSetFocusOn));
+                this.focusHelper.requestFocusOnId (ItemFormItemRowComponent.generateElementId(itemRowFocus, fieldNameToSetFocusOn));
             }
         }
+
+        // Show snackbar for existing items only
+        if (!itemRow.item.isNewRow)
+            this.showSnackbar("ItemsContainerComponent_ItemDeleted", [itemRow.item.code], SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: itemRow.item });
     }
 
     public itemDeleted(deletion: {itemRow: ItemRow, item: Item | CostItem}) {
         if (deletion.item instanceof CostItem) {
-            alert(`pretend we saved-to-persist the deletion of the CostType '${deletion.item.costType.name}' of the item '${deletion.itemRow.item.description}'`); 
+            //alert(`pretend we saved-to-persist the deletion of the CostType '${deletion.item.costType.name}' of the item '${deletion.itemRow.item.description}'`); 
         }
 
         if (deletion.item instanceof Item) {
-            alert(`pretend we saved-to-persist the deletion item '${deletion.item.description}'`); 
+            //alert(`pretend we saved-to-persist the deletion item '${deletion.item.description}'`); 
             this.deleteItemRow(deletion.itemRow);
         }
     }
 
     public itemAdded(addition: {itemRow: ItemRow, item: Item | CostItem}) {
         if (addition.item instanceof CostItem) {
-            alert(`pretend we saved-to-persist the addition of the CostType '${addition.item.costType.name}' of the item '${addition.itemRow.item.description}'`); 
+            //alert(`pretend we saved-to-persist the addition of the CostType '${addition.item.costType.name}' of the item '${addition.itemRow.item.description}'`); 
         }
 
         if (addition.item instanceof Item) {
@@ -268,7 +285,62 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         }
     }
 
+    public itemDuplicated(clone: {itemRow: ItemRow, item: Item | CostItem}) {
+        if (clone.item instanceof CostItem) {
+            console.log("TODO: Duplicate cost item?")
+        }
+
+        if (clone.item instanceof Item) {
+            this.duplicateItemRow(clone.itemRow);
+        }
+    }
+
+    // Still need the string part?
+    private duplicateItemRow(itemIdOrRow: string | ItemRow){
+        let itemRow: ItemRow;
+        
+        if (itemIdOrRow instanceof ItemRow)
+            itemRow = itemIdOrRow;
+        else
+            itemRow = this.itemRows.firstOrDefault(ir => ir.id === itemIdOrRow);     
+
+        if (itemRow) {
+            //const cloneDto = new ItemDto();
+            //Object.assign(cloneDto, itemRow.item.dto);
+            //cloneDto.id = !this.library.isSampleLib? undefined : itemRow.id + " clone";
+            //cloneDto.code = undefined;
+
+            const cloneItem = new Item();
+            Object.assign(cloneItem, itemRow.item);
+            cloneItem.id = Guid.create().toString();
+            cloneItem.code = undefined;
+
+            cloneItem.costs = {};
+            Object.keys(itemRow.item.costs).forEach(key => {
+                const costItem = new CostItem();
+                Object.assign(costItem, itemRow.item.costs[key]);
+                cloneItem.costs[key] = costItem;
+            });
+            
+            cloneItem.wbses = {};
+            Object.keys(itemRow.item.wbses).forEach(key => {
+                const wbsItem = new WbsItem();
+                Object.assign(wbsItem, itemRow.item.wbses[key]);
+                cloneItem.wbses[key] = wbsItem;
+            });
+
+            // Add it to lib
+            this._library.items.push(cloneItem);
+            
+            // add it to the UI
+            this.addItemRow(cloneItem);
+
+            this.showSnackbar("ItemsContainerComponent_ItemDuplicated", [], SnackbarEntryActionType.None, undefined);
+        }
+    }
+
     public fieldChanged(change: {itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object}) {
+        /*
         const nameof = <T>(name: keyof T) => name;   
         const msgArg = JSON.stringify(change.values);
         // TODO: save the change
@@ -289,6 +361,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             else
                 alert(`pretend we saved-to-persist the change '${msgArg}' of costType '${costType.name}' of item '${change.itemRow.item.description}'`); 
         }
+        */
     }
 
     public filterCostCenters(costCenters?: CostCenter[]) {
@@ -303,17 +376,51 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         });
     }
 
+    // Snackbar stuff
+    public showSnackbar(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, data: any) {
+        this.snackbarService.show("items-container", SnackbarEntryMessageType.Success, LocalizationManager.getElementText(messageId, messageArgs), actionType, data => this.onSnackbarUndo(data), data);
+    }
+
+    public showSnackbarError(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, action: ((data) => void) | undefined = undefined, data: any = undefined) {
+        this.snackbarService.show("items-container", SnackbarEntryMessageType.Error, LocalizationManager.getElementText(messageId, messageArgs), actionType, data => { if (action) action(data); }, data);
+    }
+
+    private onSnackbarUndo(data: any) {
+        if (data.action == MoreKeys.Delete){
+            // Restore soft-deleted
+            if (!this._library.isSampleLib){
+                this.itemService.restore(data.item.id).subscribe(
+                    () => this.onItemRestored(data.item),
+                    // TODO: Call showSnackbarError?
+                    error => console.log("Error restoring item " + data.item.id, error)
+                );
+            } else {
+                this.onItemRestored(data.item);
+            }
+        }
+    }
+
+    private onItemRestored(item: Item){
+        item.pendingDelete = false;
+        this._library.items.push(item);
+
+        const itemRow = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
+        this.updateItemRows(itemRow);
+    }
+
+    private updateItemRows(itemRow: ItemRow){
+        // CdkVirtualForOf does not seem to listen to changes in the contents of the list...
+        //this.itemRows.push(itemRow);
+
+        // ...so for the moment we are just replacing the whole list.  not ideal.
+        const copiedList = this.itemRows.concat(itemRow? [itemRow] : []);
+        this.itemRows = copiedList;
+    }
 }
 
 export class Selected {
   itemRow: ItemRow = null;
   //scrollY: number = 0;
-}
-
-export class ItemColumn {
-  field: string;
-  name: string;
-  width: string;
 }
 
 // This is just an idea for testing collections, e.g managing special unique key fields on a collection

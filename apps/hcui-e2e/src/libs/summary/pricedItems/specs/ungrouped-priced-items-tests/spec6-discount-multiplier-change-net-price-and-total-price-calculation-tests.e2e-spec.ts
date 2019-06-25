@@ -6,8 +6,9 @@ import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { SeedDataUtils } from "../../utils/seed-data.util";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { formatNumber } from "@angular/common";
+import { browser } from "protractor";
 
-describe('Priced Items - Changing Discount Multiplier Tests', () => {
+describe('Ungrouped Priced Items - Changing Discount Multiplier Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
@@ -20,7 +21,7 @@ describe('Priced Items - Changing Discount Multiplier Tests', () => {
         fittingEntryId: "5",
         systemName: 'Chilled Water (Return)',
         materialName: 'Copper',
-        manufacturerName: '',
+        manufacturerName: 'Cambridge-Lee',
         itemType: 'Pipe',
         itemName: 'Type L Hard Copper Tube PE',
         sizeId: '1',
@@ -35,7 +36,7 @@ describe('Priced Items - Changing Discount Multiplier Tests', () => {
         fittingEntryId: "5",
         systemName: 'Chilled Water (Return)',
         materialName: 'Copper',
-        manufacturerName: '',
+        manufacturerName: 'Cambridge-Lee',
         itemType: 'Pipe',
         itemName: 'Type L Hard Copper Tube PE',
         sizeId: '1',
@@ -50,7 +51,7 @@ describe('Priced Items - Changing Discount Multiplier Tests', () => {
         fittingEntryId: "1",
         systemName: 'Chilled Water (Return)',
         materialName: 'Carbon Steel',
-        manufacturerName: '',
+        manufacturerName: 'WeldBend',
         itemType: 'Elbow',
         itemName: 'CS 90 3D-LR Elbow STD',
         sizeId: '1',
@@ -65,7 +66,7 @@ describe('Priced Items - Changing Discount Multiplier Tests', () => {
         fittingEntryId: "1",
         systemName: 'Heating Hot Water (Return)',
         materialName: 'Carbon Steel',
-        manufacturerName: '',
+        manufacturerName: 'WeldBend',
         itemType: 'Elbow',
         itemName: 'CS 90 3D-LR Elbow STD',
         sizeId: '1',
@@ -80,7 +81,7 @@ describe('Priced Items - Changing Discount Multiplier Tests', () => {
         fittingEntryId: "1",
         systemName: 'Heating Hot Water (Return)',
         materialName: 'Carbon Steel',
-        manufacturerName: '',
+        manufacturerName: 'WeldBend',
         itemType: 'Elbow',
         itemName: 'CS 90 3D-LR Elbow STD',
         sizeId: '4',
@@ -95,7 +96,7 @@ describe('Priced Items - Changing Discount Multiplier Tests', () => {
         fittingEntryId: "3",
         systemName: 'Chilled Water (Return)',
         materialName: 'Ductile Iron',
-        manufacturerName: '',
+        manufacturerName: 'Victaulic',
         itemType: 'Elbow',
         itemName: 'VIC 10 90 Elbow',
         sizeId: '2',
@@ -108,9 +109,9 @@ describe('Priced Items - Changing Discount Multiplier Tests', () => {
     {
         id: '6',
         fittingEntryId: "2",
-        systemName: 'Chilled Water (Return)',        
+        systemName: 'Chilled Water (Return)',
         materialName: 'Ductile Iron',
-        manufacturerName: '',
+        manufacturerName: 'Victaulic',
         itemType: 'Tee',
         itemName: 'VIC 20 Tee',
         sizeId: '2',
@@ -118,14 +119,14 @@ describe('Priced Items - Changing Discount Multiplier Tests', () => {
         unitPrice: 0.00,
         discountMultiplier: null,
         netPrice: 0.00,
-        unitLabor: 0.333, 
-    },      
+        unitLabor: 0.333,
+    },
     {
         id: '7',
         fittingEntryId: "2",
-        systemName: 'Chilled Water (Return)',        
+        systemName: 'Chilled Water (Return)',
         materialName: 'Ductile Iron',
-        manufacturerName: '',
+        manufacturerName: 'Victaulic',
         itemType: 'Tee',
         itemName: 'VIC 20 Tee',
         sizeId: '2',
@@ -133,12 +134,12 @@ describe('Priced Items - Changing Discount Multiplier Tests', () => {
         unitPrice: 0.00,
         discountMultiplier: null,
         netPrice: 0.00,
-        unitLabor: 0.333,       
+        unitLabor: 0.333,
     }]
 
-    beforeAll(async () => {
-        await seeder.login(process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
-        await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
+    beforeAll(async (done) => {
+        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
+        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
         await seeder.seedData(
             estimateName,
             '0000001',
@@ -146,48 +147,49 @@ describe('Priced Items - Changing Discount Multiplier Tests', () => {
             dataArray);
 
         await loginIfUserIsNotAlreadyLoggedIn();
+        await browser.refresh();
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
         await pricedItemsPage.sortByColumn(PricedItemsGridColumns.ItemDescription);
+        done();
     })
 
     afterAll(() => {
         deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that net price is calculated correctly when discount multiplier is changed', async () => {        
-        pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.DiscountMultiplier, '75.555');
+    it('Test 1 - ensure that net price is calculated correctly when discount multiplier is changed', async () => {
+        await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.DiscountMultiplier, '75.555');
 
-        const expectedNetPrice = formatNumber(dataArray[4].unitPrice * 75.555,''+localisation,'1.2-2');      
+        const expectedNetPrice = formatNumber(dataArray[4].unitPrice * 75.555, '' + localisation, '1.2-2');
         const displayedNetPrice = await pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.NetPrice);
 
         expect(displayedNetPrice).toEqual(expectedNetPrice);
-    })   
+    })
 
-    it('Test 2 - ensure that net price is rounded up when discount multiplier is changed', async () => {        
-        pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.DiscountMultiplier, '2.333');
-       
-        const expectedNetPrice = formatNumber(dataArray[2].unitPrice * 2.333,''+localisation,'1.2-2');        
+    it('Test 2 - ensure that net price is rounded up when discount multiplier is changed', async () => {
+        await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.DiscountMultiplier, '2.333');
+
+        const expectedNetPrice = formatNumber(dataArray[2].unitPrice * 2.333, '' + localisation, '1.2-2');
         const displayedNetPrice = await pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.NetPrice);
 
         expect(displayedNetPrice).toEqual(expectedNetPrice);
     })
 
-    it('FAILING !! - Test 3 - ensure that total price is correct after discount multiplier is changed', async () => {
+    it('Test 3 - ensure that total price is correct after discount multiplier is changed', async () => {
         const displayedTotalPrice = await pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.TotalPrice);
 
         const rolledUpQuantity = dataArray[2].quantity + dataArray[3].quantity;
-        const expectedNetPrice = formatNumber(dataArray[2].unitPrice * 2.333,''+localisation,'1.2-2').replace(/,/g, '');
-        const expectedTotalPrice = formatNumber(rolledUpQuantity * parseFloat(expectedNetPrice), ''+localisation, '1.2-2')
+        const expectedNetPrice = formatNumber(dataArray[2].unitPrice * 2.333, '' + localisation, '1.2-2').replace(/,/g, '');
+        const expectedTotalPrice = formatNumber(rolledUpQuantity * parseFloat(expectedNetPrice), '' + localisation, '1.2-2')
 
         expect(displayedTotalPrice).toEqual(expectedTotalPrice);
     })
 
-    it('Test 4 - ensure that net price is 0 when discount multiplier is changed to 0', () => {
-        pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.DiscountMultiplier, '0.000');
-        pricedItemsPage.getRequiredCellValue(2, PricedItemsGridColumns.NetPrice).then((netPrice) => {
-            expect(netPrice).toEqual('0.00');
-        })
+    it('Test 4 - ensure that net price is 0 when discount multiplier is changed to 0', async () => {
+        await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.DiscountMultiplier, '0.000');
+        const displayedNetPrice = await pricedItemsPage.getRequiredCellValue(2, PricedItemsGridColumns.NetPrice);
+        expect(displayedNetPrice).toEqual('0.00');
     })
 })

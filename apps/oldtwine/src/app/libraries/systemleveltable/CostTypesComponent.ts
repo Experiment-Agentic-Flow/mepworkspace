@@ -7,8 +7,8 @@ import { DropdownItem } from "../../../common/components/BaseDropdown"
 import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
 import { EstimateCostTypeDto } from "../../estimating/dto/EstimateCostType";
 import { EstimateCostTypeServiceClient } from "../../estimating/serviceClients/EstimateCostTypeServiceClient";
-import { SnackbarEntryActionType,SnackbarEntry,SnackbarEntryMessageType } from "../../../common/snackbar/SnackbarEntry";
-import {SnackbarService} from "../../../common/snackbar/SnackbarService";
+import { SnackbarEntryActionType,SnackbarEntry,SnackbarEntryMessageType } from "../../../../../../libs/twine-libraries/src/lib/common/snackbar/SnackbarEntry";
+import {SnackbarService} from "../../../../../../libs/twine-libraries/src/lib/common/snackbar/SnackbarService";
 
 @Component({
     selector: 'cost-type',

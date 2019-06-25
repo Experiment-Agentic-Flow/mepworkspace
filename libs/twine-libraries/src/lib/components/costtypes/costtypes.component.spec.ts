@@ -18,7 +18,9 @@ import { TextInputErrorComponent } from '../../common/textinput/TextInputErrorCo
 import { ErrorMessagesComponent } from '../../common/errormessages/ErrorMessagesComponent';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { CosttypesFacade, CostTypeDto } from '@hcworkspace/twine-persist';
+import { CosttypesFacade } from '@hcworkspace/twine-persist';
+// tslint:disable-next-line: nx-enforce-module-boundaries
+import { CostTypeDto } from "../../../../../../apps/twineui/src/app/dto/costtype";
 import { ComboBoxComponent } from '../../common/combobox/ComboBoxComponent';
 
 //Can't measure the dynamic height using get property 'gridContainerHeight' in spec
@@ -32,9 +34,11 @@ xdescribe('CosttypeTableComponent', () => {
       get allCosttypes$() {
         return of([]);
       },
-      loadAllCostTypes() {},
-      deleteCostType(costType: CostTypeDto){}
+      loadAllCostTypes() { },
+      deleteCostType(costType: CostTypeDto) { },
+      duplicateCostType(costType: CostTypeDto) { }
     };
+    
     TestBed.configureTestingModule({
       declarations: [
         CosttypeTableComponent,
@@ -101,12 +105,26 @@ xdescribe('CosttypeTableComponent', () => {
     });
   });
 
-  it('should call deleteCostType with the object in the facade that a cost type should be deleted', () =>{
+  it('should call deleteCostType with the object in the facade that a cost type should be deleted', () => {
     const costtype = new CostTypeDto();
     costtype.name = 'ABCD';
     const costTypesFacadeStub = TestBed.get(CosttypesFacade);
 
     spyOn(costTypesFacadeStub, 'deleteCostType').and.callFake((costType: CostTypeDto) => expect(costType === costtype));
     component.deleteCostCategory(costtype);
+  });
+
+  it('duplicate cost types', () => {
+    const costtype = new CostTypeDto();
+    const costTypesFacadeStub = TestBed.get(CosttypesFacade);
+
+    spyOn(costTypesFacadeStub, 'duplicateCostType').and.callFake((costType: CostTypeDto) => expect(costType === costtype));
+    component.duplicateCostCategory(costtype);
+
+    const testFixture = TestBed.createComponent(CosttypeTableComponent);
+    const subject = testFixture.componentInstance;
+    testFixture.detectChanges();
+
+    expect(costtype.pendingDuplicate).toBeFalsy();
   });
 });

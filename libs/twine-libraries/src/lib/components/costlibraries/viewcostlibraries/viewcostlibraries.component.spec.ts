@@ -6,12 +6,13 @@ import { HttpClientModule } from '@angular/common/http';
 import { Store, StoreModule } from '@ngrx/store';
 
 import { ViewCostLibrariesComponent } from './viewcostlibraries.component';
-import { MoreMenuComponent, MoreKeys } from '../../../common/MoreMenuComponent';
+import { MoreMenuComponent } from '../../../common/MoreMenuComponent';
 import { CostLibrariesFacade } from '@hcworkspace/twine-persist';
 import { of } from 'rxjs';
 import { TestHelper } from '../../../../test/TestHelper';
 import { CostLibraryDto } from '@hcworkspace/twine-persist';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { PrimaryButtonComponent } from './../../../common/buttons/PrimaryButtonComponent';
 
 // Share w/ others
 export const costLibrariesFacadeStub = <any>{
@@ -28,7 +29,7 @@ describe(ViewCostLibrariesComponent.name, () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ViewCostLibrariesComponent, MoreMenuComponent],
+      declarations: [ViewCostLibrariesComponent, MoreMenuComponent, PrimaryButtonComponent],
       imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, StoreModule.forRoot({})],
       providers: [{ provide: Store }, { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub }]
     }).compileComponents();
@@ -70,11 +71,11 @@ describe(ViewCostLibrariesComponent.name, () => {
     library = {
       name: null,
       id: '123',
-      status: false
+      isOnline: false
     };
     component.getMoreItems(library);
     fixture.detectChanges();
-    expect(component.moreMenuItems).toBeTruthy;
+    expect(component.moreMenuItems).toBeTruthy();
   });
 
   it('should update status flag', () => {
@@ -82,16 +83,60 @@ describe(ViewCostLibrariesComponent.name, () => {
     library = {
       name: null,
       id: '123',
-      status: false
+      isOnline: false
     }
-    var cdto = { "id": library.id, "Status": library.status };
+    var cdto = { "id": library.id, "IsOnline": library.isOnline };
     const patch = new JsonPatch();
-    patch.replace("status", cdto.Status);
-    library.status = true;
+    patch.replace("isOnline", cdto.IsOnline);
+    library.isOnline = true;
 
     const editCostTypeSpy = spyOn(costLibrariesFacadeStub, 'updateCostLibrary').and.callThrough();
     component.moreClicked('Enable Library Sharing', library);
     fixture.detectChanges();
     expect(editCostTypeSpy).toHaveBeenCalled();
   });
+
+  it('should display the delete popup', () => {
+    let library: CostLibraryDto;
+    library = {
+      name: 'abc',
+      id: '123',
+      isOnline: false
+    }
+    const elem = document.getElementById("dialog-box") as HTMLElement;
+    expect(elem).toBeFalsy;
+
+    component.moreClicked('delete', library);
+    fixture.detectChanges();
+    const elem1 = document.getElementById("dialog-box") as HTMLElement;
+    expect(elem1).toBeTruthy;
+  })
+
+  it('delete button should be enabled when text equals to "delete"', () => {
+    component.value = 'delete';
+    component.deleteButtonDisabled;
+    fixture.detectChanges();
+    expect(component.deleteButtonDisabled).toBe(false);
+  })
+
+  it('delete button should be diabled when text not equals to "delete"', () => {
+    component.value! == 'delete';
+    component.deleteButtonDisabled;
+    fixture.detectChanges();
+    expect(component.deleteButtonDisabled).toBeTruthy();
+  })
+
+  it('should delete cost library', () => {
+    component.value! == 'delete';
+    let library: CostLibraryDto;
+    library = {
+      name: 'abc',
+      id: '123',
+      isOnline: false
+    }
+    component.deleteCostLibrary(library);
+    fixture.detectChanges();
+    expect(library).toBeFalsy;
+  })
+
 });

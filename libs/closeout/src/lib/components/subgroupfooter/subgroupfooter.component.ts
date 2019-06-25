@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { SubContractorGroup } from '@hcworkspace/persist';
+import { SubContractorGroup, CloseoutFacade } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-subgroupfooter',
@@ -9,8 +9,8 @@ import { SubContractorGroup } from '@hcworkspace/persist';
 
 export class SubgroupfooterComponent implements OnInit {
 
- @Input() subContractorGroup: SubContractorGroup;
- @Output() dataChanged: EventEmitter<SubContractorGroup> = new EventEmitter();
+  @Input() subContractorGroup: SubContractorGroup;
+  @Output() dataChanged: EventEmitter<SubContractorGroup> = new EventEmitter();
   constructor() { }
 
   ngOnInit() {
@@ -22,9 +22,7 @@ export class SubgroupfooterComponent implements OnInit {
 
   onFocusInAction(e: any) {
     const inputEl = e.element.querySelector(".dx-texteditor-input");
-    setTimeout(() => {
     inputEl.selectionStart = 0;
     inputEl.selectionEnd = inputEl.value.length;
-  }, 700);
   }
 }

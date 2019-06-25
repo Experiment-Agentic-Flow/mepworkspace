@@ -6,8 +6,9 @@ import { SeedDataUtils } from "../../utils/seed-data.util";
 import { takeoffData } from "../../../../../../test-data/takeoff-data";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
+import { browser, ExpectedConditions } from "protractor";
 
-describe('Priced Items - Grid Tests', () => {
+describe('Ungrouped Priced Items - Grid Tests', () => {
     const estimateName = generateUniqueName('PricedItemsGridTests');
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
@@ -15,19 +16,21 @@ describe('Priced Items - Grid Tests', () => {
     const fileName = 'E1.1 - Trimble WCO.pdf';
     const estimatesPage = new EstimatesPage();
 
-    beforeAll(async () => {
-        await seeder.login(process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
-        await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
+    beforeAll(async (done) => {
+        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
+        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
         await seeder.seedData(
             estimateName,
             '0000001',
             fileName,
             takeoffData);
-
+        
         await loginIfUserIsNotAlreadyLoggedIn();
+        await browser.refresh();
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
+        done();
     })
 
     afterAll(() => {

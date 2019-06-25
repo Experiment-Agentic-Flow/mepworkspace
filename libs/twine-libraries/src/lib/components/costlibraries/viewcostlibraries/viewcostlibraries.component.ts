@@ -4,6 +4,10 @@ import { LocalizationManager } from '../../../common/localization/LocalizationMa
 import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { CostLibrariesFacade, CostLibraryDto } from '@hcworkspace/twine-persist';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import * as $ from 'jquery';
+import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
+import { SnackbarService } from '../../../common/snackbar/SnackbarService';
+import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../../common/snackbar/SnackbarEntry';
 
 @Component({
   selector: 'hcworkspace-viewcostlibraries',
@@ -15,23 +19,36 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
   newCostLibraries$;
   moreMenuItems: DropdownItem[] = [];
   costLibraryCollection: CostLibraryDto[];
+  deleteText: string = '';
+  public name: TextInputLogic;
 
-  constructor(private costLibraryFacade: CostLibrariesFacade) {
+  constructor(private costLibraryFacade: CostLibrariesFacade, private readonly _snackbarService: SnackbarService) {
     this.costLibraryFacade.allCostlibraries$.subscribe(results => {
-      this.costLibraryCollection = <CostLibraryDto[]>results;
+    this.costLibraryCollection = <CostLibraryDto[]>results;
     });
+    this.name = new TextInputLogic();
   }
 
   ngOnInit() {
     this.newCostLibraries$ = this.costLibraryFacade.allCostlibraries$;
     this.costLibraryFacade.loadAll();
+    this.costLibraryFacade.allCostlibraries$.subscribe(results => {
+      var data = <CostLibraryDto[]>results;
+      this.costLibraryCollection = data.sort((a,b)=>{
+        if(a.lastModified > b.lastModified)
+        {
+          return -1;
+        }
+        return 0;  
+      });
+    });
 
-    let onlineItem = new DropdownItem(LocalizationManager.getElementText("Disable Library Sharing"));
-    onlineItem.key = MoreKeys.statusOnline;
+    let onlineItem = new DropdownItem(LocalizationManager.getElementText("Enable Library Sharing"));
+    onlineItem.key = VclMoreKeys.statusOnline;
     this.moreMenuItems.push(onlineItem);
 
-    let offlineItem = new DropdownItem(LocalizationManager.getElementText("Enable Library Sharing"));
-    offlineItem.key = MoreKeys.statusOffline;
+    let offlineItem = new DropdownItem(LocalizationManager.getElementText("Disable Library Sharing"));
+    offlineItem.key = VclMoreKeys.statusOffline;
     this.moreMenuItems.push(offlineItem);
 
     let deleteItem = new DropdownItem(LocalizationManager.getElementText("Generic_Delete"));
@@ -43,12 +60,11 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
 
   getMoreItems(costLibrary: CostLibraryDto): DropdownItem[] {
     const available: DropdownItem[] = [];
-    if (costLibrary.status) {
-      const statusEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.statusOnline);
-      const offline = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.statusOffline);
-      available.push(statusEntry)
+    if (costLibrary.isOnline) {
+      const offline = this.moreMenuItems.firstOrDefault(mmi => mmi.key === VclMoreKeys.statusOffline);
+      available.push(offline)
     } else {
-      const online = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.statusOffline);
+      const online = this.moreMenuItems.firstOrDefault(mmi => mmi.key === VclMoreKeys.statusOnline);
       available.push(online)
     }
     const deleteItem = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
@@ -58,17 +74,74 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
 
   moreClicked(key: string, costLibrary: CostLibraryDto) {
     if (key == 'delete') {
-      this.costLibraryFacade.deleteCostLibrary(costLibrary.id);
+      this.showDeletePopup(costLibrary);
     }
-    if (key == MoreKeys.statusOnline || key == MoreKeys.statusOffline) {
-      costLibrary.status = !costLibrary.status;
-
-      var cdto = { "id": costLibrary.id, "Status": costLibrary.status };
-
+    if (key == VclMoreKeys.statusOnline || key == VclMoreKeys.statusOffline) {
+      costLibrary.isOnline = !costLibrary.isOnline;
+      var cdto = { "id": costLibrary.id, "IsOnline": costLibrary.isOnline };
       const patch = new JsonPatch();
-      patch.replace("status", cdto.Status);
-
+      patch.replace("isOnline", cdto.IsOnline);
       this.costLibraryFacade.updateCostLibrary(cdto.id, patch);
+
+      if(costLibrary.isOnline){
+        this.showSnackbar("ViewCostLibrariesComponent_CostLibraryIsOnline", [], SnackbarEntryActionType.None, undefined);
+      }
+      if(!costLibrary.isOnline){
+        this.showSnackbar("ViewCostLibrariesComponent_CostLibraryIsOffline", [], SnackbarEntryActionType.None, undefined);
+      }
     }
   }
+  private _keyCantDeleteModal: string = "#cantDeleteModal";
+
+  //To display popup 
+  showDeletePopup(costLibrary: CostLibraryDto) {
+    this._keyCantDeleteModal = "#cantDeleteModal";
+    this._keyCantDeleteModal = this._keyCantDeleteModal + costLibrary.id;
+    $(this._keyCantDeleteModal).show();
+  }
+
+  //To hide delete popup 
+  hideDeletePopup() {
+    $(this._keyCantDeleteModal).hide();
+    this.value = '';
+  }
+
+  //Deleting Cost Library
+  deleteCostLibrary(costLibrary: CostLibraryDto) {
+    if (this.deleteText.toLowerCase() == 'delete') {
+      this.costLibraryFacade.deleteCostLibrary(costLibrary.id);
+      this.deleteText = "";
+    }
+    this.hideDeletePopup();
+    this.showSnackbar("ViewCostLibrariesComponent_CostLibraryDeleted", [], SnackbarEntryActionType.None, undefined);
+  }
+
+  //Enable or disable delete button in the popup
+  get deleteButtonDisabled() {
+    if (this.value == 'delete')
+      return false;
+    else if (this.value! == 'delete' || this.hasValue || this.value.trim() == '')
+      return true;
+  }
+
+  // To hold value from inputs
+  get value() { return this.deleteText.toLowerCase(); }
+  set value(val: string) {
+    this.deleteText = val;
+  }
+
+  get hasValue(): boolean { return this.value != undefined && this.value.length > 0; }
+
+    // Also used as snackbar id
+    static readonly constRouter = "Cost library";
+
+    // Snackbar stuff
+    public showSnackbar(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, data: any) {
+      this._snackbarService.show(ViewCostLibrariesComponent.constRouter, SnackbarEntryMessageType.Success, LocalizationManager.getElementText(messageId, messageArgs), SnackbarEntryActionType.None);
+    }
+}
+
+enum VclMoreKeys{
+  statusOnline = "Enable Library Sharing",
+  statusOffline = "Disable Library Sharing"
 }

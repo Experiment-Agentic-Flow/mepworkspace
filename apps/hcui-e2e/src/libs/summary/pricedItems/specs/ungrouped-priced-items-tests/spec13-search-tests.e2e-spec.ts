@@ -5,8 +5,9 @@ import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { SeedDataUtils } from "../../utils/seed-data.util";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
+import { browser } from "protractor";
 
-describe('Priced Items - Search Tests',() => {
+describe('Ungrouped Priced Items - Search Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const estimateName = generateUniqueName('PricedItemsSearchTests');
@@ -19,7 +20,7 @@ describe('Priced Items - Search Tests',() => {
             fittingEntryId: "5",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
-            manufacturerName: '',
+            manufacturerName: 'Cambridge-Lee',
             itemType: 'Pipe',
             itemName: 'Type L Hard Copper Tube PE',
             sizeId: '1',
@@ -49,7 +50,7 @@ describe('Priced Items - Search Tests',() => {
             fittingEntryId: "1",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
@@ -64,7 +65,7 @@ describe('Priced Items - Search Tests',() => {
             fittingEntryId: "1",
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
@@ -79,7 +80,7 @@ describe('Priced Items - Search Tests',() => {
             fittingEntryId: "1",
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '4',
@@ -94,7 +95,7 @@ describe('Priced Items - Search Tests',() => {
             fittingEntryId: "3",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
-            manufacturerName: '',
+            manufacturerName: 'Victaulic',
             itemType: 'Elbow',
             itemName: 'VIC 10 90 Elbow',
             sizeId: '2',
@@ -109,7 +110,7 @@ describe('Priced Items - Search Tests',() => {
             fittingEntryId: "2",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
-            manufacturerName: '',
+            manufacturerName: 'Victaulic',
             itemType: 'Tee',
             itemName: 'VIC 20 Tee',
             sizeId: '2',
@@ -124,7 +125,7 @@ describe('Priced Items - Search Tests',() => {
             fittingEntryId: "2",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
-            manufacturerName: '',
+            manufacturerName: 'Victaulic',
             itemType: 'Tee',
             itemName: 'VIC 20 Tee',
             sizeId: '2',
@@ -135,9 +136,9 @@ describe('Priced Items - Search Tests',() => {
             unitLabor: 0.333,
         }]
 
-    beforeAll( async() => {
-        await seeder.login(process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
-        await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
+    beforeAll(async (done) => {
+        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
+        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
         await seeder.seedData(
             estimateName,
             '0000001',
@@ -145,113 +146,130 @@ describe('Priced Items - Search Tests',() => {
             dataArray);
 
         await loginIfUserIsNotAlreadyLoggedIn();
+        await browser.refresh();
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
+        done();
     })
 
     afterAll(() => {
         deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that no data is displayed when searching on "System" column', () => {
+    it('Test 1 - ensure that no data is displayed when searching on "System" column', async () => {
         pricedItemsPage.enterTextInSearchBox('Chilled');
-        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);
+        const noOfDisplayedRows = await pricedItemsPage.getNumberOfDisplayedRowsInDataTable();
+        expect(noOfDisplayedRows).toEqual(0);
     })
 
-    it('Test 2 - ensure that correct number of rows are displayed when text in search box is cleared', () => {
+    it('Test 2 - ensure that correct number of rows are displayed when text in search box is cleared', async () => {
         pricedItemsPage.clearTextInSearchBox();
-        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(5);
+        const noOfDisplayedRows = await pricedItemsPage.getNumberOfDisplayedRowsInDataTable();
+        expect(noOfDisplayedRows).toEqual(5);
     })
 
-    it('FAILING !! - Test 3 - ensure that no data is displayed when searching on "Material" column', () => {
+    it('FAILING !! - Test 3 - ensure that no data is displayed when searching on "Material" column', async () => {
         pricedItemsPage.enterTextInSearchBox('Iron');
-        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);
+        const noOfDisplayedRows = await pricedItemsPage.getNumberOfDisplayedRowsInDataTable();
+        expect(noOfDisplayedRows).toEqual(0);
     })
 
-    it('Test 4 - ensure that search box can be cleared using backspace', () => {
+    it('Test 4 - ensure that search box can be cleared using backspace', async () => {
         pricedItemsPage.clearSearchBoxUsingBackspace();
-        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(5);
+        const noOfDisplayedRows = await pricedItemsPage.getNumberOfDisplayedRowsInDataTable();
+        expect(noOfDisplayedRows).toEqual(5);
     })
 
-    it('FAILING !!! - Test 5 - correct number of rows are displayed when searching on "Item Type" column', () => {
+    it('FAILING !!! - Test 5 - correct number of rows are displayed when searching on "Item Type" column', async () => {
         pricedItemsPage.enterTextInSearchBox('Tee');
-        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(1);
+        const noOfDisplayedRows = await pricedItemsPage.getNumberOfDisplayedRowsInDataTable();
+        expect(noOfDisplayedRows).toEqual(1);
     })
 
-    it('Test 6 - correct number of rows are displayed when searching on "Item Description" column', () => {
+    it('Test 6 - correct number of rows are displayed when searching on "Item Description" column', async () => {
         pricedItemsPage.clearTextInSearchBox();
         pricedItemsPage.enterTextInSearchBox('Type L')
-        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(1);
+        const noOfDisplayedRows = await pricedItemsPage.getNumberOfDisplayedRowsInDataTable();
+        expect(noOfDisplayedRows).toEqual(1);
     })
 
-    it('FAILING !! - Test 6.1 - correct number of rows are displayed when searching on "Item Description" column', () => {
+    it('FAILING !! - Test 6.1 - correct number of rows are displayed when searching on "Item Description" column', async () => {
         pricedItemsPage.clearTextInSearchBox();
         pricedItemsPage.enterTextInSearchBox('1')
-        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(1);
+        const noOfDisplayedRows = await pricedItemsPage.getNumberOfDisplayedRowsInDataTable();
+        expect(noOfDisplayedRows).toEqual(1);
     })
 
-    it('Test 7 - ensure that no data is displayed when searched on "Size" column', () => {
+    it('Test 7 - ensure that no data is displayed when searched on "Size" column', async () => {
         pricedItemsPage.clearTextInSearchBox();
         pricedItemsPage.enterTextInSearchBox('4')
-        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);
+        const noOfDisplayedRows = await pricedItemsPage.getNumberOfDisplayedRowsInDataTable();
+        expect(noOfDisplayedRows).toEqual(0);
     })
 
-    //manufacturer is blank in data pulled from takeoff service
-    // it('Test 8 - correct number of rows are displayed when searching on "Manufacturer" column', () => {
-    //     pricedItemsPage.clearTextInSearchBox();
-    //     pricedItemsPage.enterTextInSearchBox('Elk')
-    //     expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(12);
-    // })    
-
-    it('FAILING !! - Test 9 - ensure that no data is displayed when searched on "Quantity" column', () => {
+    it('Test 8 - correct number of rows are displayed when searching on "Manufacturer" column', () => {
         pricedItemsPage.clearTextInSearchBox();
-        pricedItemsPage.enterTextInSearchBox('163')
-        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);
-    })
-
-    it('FAILING !! - Test 10 - ensure that no data is displayed when searched on "Discount Multiplier" column', () => {
-        pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.DiscountMultiplier, 45.000);
-        pricedItemsPage.clearTextInSearchBox();
-        pricedItemsPage.enterTextInSearchBox('45.00')
-        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);
-        pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.DiscountMultiplier, 1.000);
+        pricedItemsPage.enterTextInSearchBox('Weld')
+        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(2);
     })    
 
-    it('FAILING !! - Test 11 - ensure that no data is displayed when searched on "Price" column', () => {
+    it('FAILING !! - Test 9 - ensure that no data is displayed when searched on "Quantity" column', async () => {
+        pricedItemsPage.clearTextInSearchBox();
+        pricedItemsPage.enterTextInSearchBox('163')
+        const noOfDisplayedRows = await pricedItemsPage.getNumberOfDisplayedRowsInDataTable();
+        expect(noOfDisplayedRows).toEqual(0);
+    })
+
+    it('FAILING !! - Test 10 - ensure that no data is displayed when searched on "Discount Multiplier" column', async () => {
+        await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.DiscountMultiplier, 45.000);
+        pricedItemsPage.clearTextInSearchBox();
+        pricedItemsPage.enterTextInSearchBox('45.00')
+        const noOfDisplayedRows = await pricedItemsPage.getNumberOfDisplayedRowsInDataTable();
+        await expect(noOfDisplayedRows).toEqual(0);
+        pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.DiscountMultiplier, 1.000);
+    })
+
+    it('FAILING !! - Test 11 - ensure that no data is displayed when searched on "Price" column', async () => {
         pricedItemsPage.clearTextInSearchBox();
         pricedItemsPage.enterTextInSearchBox('49.99')
-        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);
+        const noOfDisplayedRows = await pricedItemsPage.getNumberOfDisplayedRowsInDataTable();
+        expect(noOfDisplayedRows).toEqual(0);
         pricedItemsPage.clearTextInSearchBox();
     })
 
-    it('FAILING !! - Test 12 - ensure that no data is displayed when searched on "Net rice" column', () => {
-        pricedItemsPage.enterNewValueInGridCell(4, PricedItemsGridColumns.NetPrice, 89.99);
+    it('FAILING !! - Test 12 - ensure that no data is displayed when searched on "Net price" column', async () => {
+        await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.NetPrice, 89.99);
         pricedItemsPage.enterTextInSearchBox('89.99');
-        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);
+        const noOfDisplayedRows = await pricedItemsPage.getNumberOfDisplayedRowsInDataTable();
+        expect(noOfDisplayedRows).toEqual(0);
     })
 
-    it('FAILING !! - Test 13 - ensure that no data is displayed when searched on "Labor" column', () => {
+    it('FAILING !! - Test 13 - ensure that no data is displayed when searched on "Labor" column', async () => {
         pricedItemsPage.clearTextInSearchBox();
         pricedItemsPage.enterTextInSearchBox('0.333')
-        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);
+        const noOfDisplayedRows = await pricedItemsPage.getNumberOfDisplayedRowsInDataTable();
+        expect(noOfDisplayedRows).toEqual(0);
     })
 
-    it('Test 14 - ensure that no data is displayed when searched on "Total Price" column', () => {
+    it('Test 14 - ensure that no data is displayed when searched on "Total Price" column', async () => {
         pricedItemsPage.clearTextInSearchBox();
         pricedItemsPage.enterTextInSearchBox('99.98')
-        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);
+        const noOfDisplayedRows = await pricedItemsPage.getNumberOfDisplayedRowsInDataTable();
+        expect(noOfDisplayedRows).toEqual(0);
     })
 
-    it('Test 15 - ensure that no data is displayed when searched on "Total Labor" column', () => {
+    it('Test 15 - ensure that no data is displayed when searched on "Total Labor" column', async () => {
         pricedItemsPage.clearTextInSearchBox();
         pricedItemsPage.enterTextInSearchBox('33.633')
-        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);
-    })     
-    
-    it('Test 16 - ensure that no data is displayed when searching for item that does not exist', () => {
+        const noOfDisplayedRows = await pricedItemsPage.getNumberOfDisplayedRowsInDataTable();
+        expect(noOfDisplayedRows).toEqual(0);
+    })
+
+    it('Test 16 - ensure that no data is displayed when searching for item that does not exist', async () => {
         pricedItemsPage.clearTextInSearchBox();
         pricedItemsPage.enterTextInSearchBox('test')
-        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);
+        const noOfDisplayedRows = await pricedItemsPage.getNumberOfDisplayedRowsInDataTable();
+        expect(noOfDisplayedRows).toEqual(0);
     })
 })

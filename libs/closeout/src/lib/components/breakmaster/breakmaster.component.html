@@ -8,8 +8,8 @@
   </div>
   <div class="col-9">
     <mep-breakglobal (globalFactorsChanged)="onGlobalFactorsChanged($event)" (globalFactorsChanged)="onGlobalFactorsChanged($event)"></mep-breakglobal>
-    <div *ngIf="showSystem"><mep-breaksystem (systemBreakdownsChanged)="onSystemBreakdownsChanged($event)"></mep-breaksystem></div>
-    <div *ngIf="showDrawing"><mep-breakdrawing (drawingBreakdownsChanged)="onDrawingBreakdownsChanged($event)"></mep-breakdrawing></div>
+    <div *ngIf="showSystemBreakdown"><mep-breaksystem (systemBreakdownsChanged)="onSystemBreakdownsChanged($event)"></mep-breaksystem></div>
+    <div *ngIf="showDrawingBreakdown"><mep-breakdrawing (drawingBreakdownsChanged)="onDrawingBreakdownsChanged($event)"></mep-breakdrawing></div>
   </div>
 </div>
 <hr style="width:100%" />
@@ -31,10 +31,18 @@
   </div>
 </div>
 
-<dx-popup [width]="400" [height]="200" [showTitle]="true" [title]="modalTitle" [dragEnabled]="false" [shading]="true"
-  [closeOnOutsideClick]="false" [(visible)]="popupVisible" id="mdlSwitchRateType" [showCloseButton]="false">
+<dx-popup [width]="400" [height]="200" [showTitle]="true" [title]="modalTitleRemove" [dragEnabled]="false" [shading]="true"
+  [closeOnOutsideClick]="false" [(visible)]="removeBreakdDownPopupVisible" id="mdlRemoveBreakdown" [showCloseButton]="false">
   <div *dxTemplate="let data of 'content'">
-    <mep-breakremove (cancelSwitch)="onCancelBreakdownRemoveSwitch($event)" (switchBreakdownType)="onSwitchBreakdownType($event)"
+    <mep-breakremove (cancelRemove)="onCancelBreakdownRemove($event)" (removeBreakdownType)="onRemoveBreakdownType($event)"
     [showSystem]="showSystemBreakdown"></mep-breakremove>
+  </div>
+</dx-popup>
+
+<dx-popup [width]="400" [height]="200" [showTitle]="true" [title]="modalSwitchBreakdown" [dragEnabled]="false" [shading]="true"
+  [closeOnOutsideClick]="false" [(visible)]="switchBreakdDownPopupVisible" id="mdlSwitchBreakdown" [showCloseButton]="false">
+  <div *dxTemplate="let data of 'content'">
+    <mep-breakswitch (cancelSwitch)="onCancelBreakdownSwitch($event)" (switchBreakdownType)="onSwitchBreakdownType($event)"
+    [showSystem]="showSystemBreakdown"></mep-breakswitch>
   </div>
 </dx-popup>

@@ -6,8 +6,9 @@ import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { deleteAllEstimates } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { formatNumber } from "@angular/common";
+import { browser, ExpectedConditions } from "protractor";
 
-describe('Priced Items - Roll up same items tests', () => {
+describe('Ungrouped Priced Items - Roll up same items tests', () => {
     const estimateName = generateUniqueName('PricedItemsRollUpSameItemsTests');
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
@@ -21,7 +22,7 @@ describe('Priced Items - Roll up same items tests', () => {
             fittingEntryId: "5",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
-            manufacturerName: '',
+            manufacturerName: 'Cambridge-Lee',
             itemType: 'Pipe',
             itemName: 'Type L Hard Copper Tube PE',
             sizeId: '1',
@@ -36,7 +37,7 @@ describe('Priced Items - Roll up same items tests', () => {
             fittingEntryId: "5",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
-            manufacturerName: '',
+            manufacturerName: 'Cambridge-Lee',
             itemType: 'Pipe',
             itemName: 'Type L Hard Copper Tube PE',
             sizeId: '1',
@@ -51,7 +52,7 @@ describe('Priced Items - Roll up same items tests', () => {
             fittingEntryId: "1",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
@@ -66,7 +67,7 @@ describe('Priced Items - Roll up same items tests', () => {
             fittingEntryId: "1",
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
@@ -81,7 +82,7 @@ describe('Priced Items - Roll up same items tests', () => {
             fittingEntryId: "1",
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '4',
@@ -96,7 +97,7 @@ describe('Priced Items - Roll up same items tests', () => {
             fittingEntryId: "3",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
-            manufacturerName: '',
+            manufacturerName: 'Victaulic',
             itemType: 'Elbow',
             itemName: 'VIC 10 90 Elbow',
             sizeId: '2',
@@ -111,7 +112,7 @@ describe('Priced Items - Roll up same items tests', () => {
             fittingEntryId: "2",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
-            manufacturerName: '',
+            manufacturerName: 'Victaulic',
             itemType: 'Tee',
             itemName: 'VIC 20 Tee',
             sizeId: '2',
@@ -126,7 +127,7 @@ describe('Priced Items - Roll up same items tests', () => {
             fittingEntryId: "2",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
-            manufacturerName: '',
+            manufacturerName: 'Victaulic',
             itemType: 'Tee',
             itemName: 'VIC 20 Tee',
             sizeId: '2',
@@ -138,12 +139,9 @@ describe('Priced Items - Roll up same items tests', () => {
         }
     ]
 
-    beforeAll(async () => {
-        await seeder.login(
-            process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
-
-        await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
-
+    beforeAll(async (done) => {
+        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
+        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
         await seeder.seedData(
             estimateName,
             '0000001',
@@ -151,10 +149,12 @@ describe('Priced Items - Roll up same items tests', () => {
             dataArray);
 
         await loginIfUserIsNotAlreadyLoggedIn();
+        await browser.refresh();
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
         await pricedItemsPage.sortByColumn(PricedItemsGridColumns.ItemDescription);
+        done();
     })
 
     afterAll(() => {
@@ -177,7 +177,7 @@ describe('Priced Items - Roll up same items tests', () => {
             dataArray[2].itemName,
             dataArray[2].sizeId,
             dataArray[2].manufacturerName,
-            rolledUpQuantity.toString() + ' ',
+            formatNumber(rolledUpQuantity, '' + localisation, '1.2-2')+' ',
             formatNumber(dataArray[2].unitPrice, '' + localisation, '1.2-2'),
             formatNumber(dataArray[2].discountMultiplier, '' + localisation, '1.3-3'),
             formatNumber(dataArray[2].netPrice, '' + localisation, '1.2-2'),
@@ -197,7 +197,7 @@ describe('Priced Items - Roll up same items tests', () => {
             dataArray[4].itemName,
             dataArray[4].sizeId,
             dataArray[4].manufacturerName,
-            dataArray[4].quantity.toString() + ' ',
+            formatNumber(dataArray[4].quantity, '' + localisation, '1.2-2')+' ',
             formatNumber(dataArray[4].unitPrice, '' + localisation, '1.2-2'),
             formatNumber(dataArray[4].discountMultiplier, '' + localisation, '1.3-3'),
             formatNumber(dataArray[4].netPrice, '' + localisation, '1.2-2'),
@@ -218,7 +218,7 @@ describe('Priced Items - Roll up same items tests', () => {
             dataArray[0].itemName,
             dataArray[0].sizeId,
             dataArray[0].manufacturerName,
-            rolledUpQuantity.toString() + ' ',
+            formatNumber(rolledUpQuantity, '' + localisation, '1.2-2')+' ',
             formatNumber(dataArray[0].unitPrice, '' + localisation, '1.2-2'),
             formatNumber(dataArray[0].discountMultiplier, '' + localisation, '1.3-3'),
             formatNumber(dataArray[0].netPrice, '' + localisation, '1.2-2'),
@@ -238,7 +238,7 @@ describe('Priced Items - Roll up same items tests', () => {
             dataArray[5].itemName,
             dataArray[5].sizeId,
             dataArray[5].manufacturerName,
-            dataArray[5].quantity.toString() + ' ',
+            formatNumber(dataArray[5].quantity, '' + localisation, '1.2-2')+' ',
             formatNumber(dataArray[5].unitPrice, '' + localisation, '1.2-2'),
             formatNumber(dataArray[5].discountMultiplier, '' + localisation, '1.3-3'),
             formatNumber(dataArray[5].netPrice, '' + localisation, '1.2-2'),
@@ -259,7 +259,7 @@ describe('Priced Items - Roll up same items tests', () => {
             dataArray[6].itemName,
             dataArray[6].sizeId,
             dataArray[6].manufacturerName,
-            rolledUpQuantity.toString() + ' ',
+            formatNumber(rolledUpQuantity, '' + localisation, '1.2-2')+' ',
             formatNumber(dataArray[6].unitPrice, '' + localisation, '1.2-2'),
             '',
             formatNumber(dataArray[6].netPrice, '' + localisation, '1.2-2'),

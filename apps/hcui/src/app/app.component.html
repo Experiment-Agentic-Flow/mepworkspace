@@ -1,7 +1,8 @@
 <div [mepBusy]="showBusy$ | async" mepBusySize="large" class="h-100">
   <div class="row nav fixed-top p-2">
     <div class="col-5">
-      <a href="/"><img id="logo" class="header-logo" src="../assets/images/truEst_logoText-03.svg"></a>
+      <a *ngIf="hideMenu" routerLink="/"><img id="logo" class="header-logo" src="../assets/images/blueMidBkg_hrz.svg"></a>
+      <a *ngIf="!hideMenu" routerLink="/"><img id="logo" class="header-logo" src="../assets/images/blueMidBkg_logoOnly.svg"></a>
 
       <div class="vertical-menu" *ngIf="!hideMenu" (click)="clickedInside = true">
         <div id="verticalMenuOpen" class="vertical-menu-open" [ngClass]="{ 'menu-active' : showVerticalMenu }" (click)="showVerticalMenu = !showVerticalMenu" >
@@ -10,20 +11,25 @@
 
         <div class="vertical-menu-popover" *ngIf="showVerticalMenu">
           <div class="vertical-menu-title">
-            Drawing or Estimate Title
+              <router-outlet name="estimate-name"></router-outlet>
           </div>
           <a routerLink="/{{item.link}}" *ngFor="let item of menuData" routerLinkActive="active" [attr.data-test]="item.dataTest">
-            <span [ngClass]="{ 'currently-selected' : router.url == item.link }">{{item.text}}</span>
+            <span [ngClass]="{ 'currently-selected' : (router.url == item.link || (router.url == '/ticksheet' && item.link == '/takeoff')) }">
+              {{item.text}}
+            </span>
           </a>
           <div class="vertical-menu-estimates">
-              <i class="ticons ticons-home"></i> Back to Estimates
+              <a routerLink="/">
+                <i  class="ticons ticons-home"></i>
+                  Back to Estimates
+              </a>
           </div>
         </div>
       </div>
     </div>
 
     <div class="col-4">
-      <router-outlet name="nav-center"></router-outlet>
+      <!-- <router-outlet name="nav-center"></router-outlet> -->
     </div>
     <div class="col-2"></div>
     <!-- Leaving these commented in case logs/socket info would help development
@@ -41,11 +47,15 @@
 
   <mep-parentnav [menuData]="menuData" [showTopNav]="showTopNav" (currentRouteChanged)="onCurrentRouteChanged($event)"></mep-parentnav>
 
+<div id="estimate-name-header" class="primary-font">
+    <router-outlet name="nav-center"></router-outlet>
+</div>
+
   <div id="main-content" class="h-100" [ngStyle]="{ 'margin-top': showTopNav ? '128px' : '50px' }" >
     <router-outlet ></router-outlet>
   </div>
 
 
-  <mep-version></mep-version>
+  <!-- <mep-version></mep-version> -->
 </div>
 <hotkeys-cheatsheet></hotkeys-cheatsheet>

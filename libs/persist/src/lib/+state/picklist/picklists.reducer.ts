@@ -67,7 +67,8 @@ export interface PicklistsState {
   selectedTakeoffItemId: string;
   selectedItemSizes: string[];
   selectedItemSize: string;
-  takeoffItemPricing: PricingViewModel
+  takeoffItemPricing: PricingViewModel;
+  creating: boolean;
 }
 
 export interface PicklistsPartialState {
@@ -87,7 +88,8 @@ export const initialPicklistState: PicklistsState = {
   selectedTakeoffItemId: null,
   selectedItemSizes: [],
   selectedItemSize: '',
-  takeoffItemPricing: null
+  takeoffItemPricing: null,
+  creating: false
 };
 
 export function picklistsReducer(state: PicklistsState = initialPicklistState, action: PicklistsAction): PicklistsState {
@@ -108,21 +110,29 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
       };
       break;
     }
+    case PicklistsActionTypes.CreateSystem: {
+      state = {
+        ...state,
+        creating: true
+      };
+      break;
+    }
     case PicklistsActionTypes.CreateSystemCreated: {
       state = {
         ...state,
         list: action.payload,
-        loaded: true
+        loaded: true,
+        creating: false
       };
       break;
     }
     case PicklistsActionTypes.DeleteSystemDeleted: {
-      const oldSystems = [...state.list];
-      const deletedRecIndex = state.list.findIndex(x=>x.delete === true);
-      oldSystems.splice(deletedRecIndex, 1);
+      const systemsBeforeReduced = [...state.list];
+      const deletedRecIndex = action.payload.findIndex(x=>x.delete === true);
+      systemsBeforeReduced.splice(deletedRecIndex, 1);
       state = {
         ...state,
-        list: oldSystems,
+        list: systemsBeforeReduced,
         loaded: true
       };
       break;

@@ -9,8 +9,9 @@ import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { GroupingDropDownList } from "../../pages/grouping-drop-down-list.page";
 import { formatNumber } from "@angular/common";
+import { browser } from "protractor";
 
-describe('Priced Items - Labor total Tests', () => {
+describe('Ungrouped Priced Items - Labor total Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const estimateName = generateUniqueName('pricedItemsLaborTotalTests');
     const takeoffPage = new TakeoffPage();
@@ -27,7 +28,7 @@ describe('Priced Items - Labor total Tests', () => {
             fittingEntryId: "5",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
-            manufacturerName: '',
+            manufacturerName: 'Cambridge-Lee',
             itemType: 'Pipe',
             itemName: 'Type L Hard Copper Tube PE',
             sizeId: '1',
@@ -42,7 +43,7 @@ describe('Priced Items - Labor total Tests', () => {
             fittingEntryId: "5",
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
-            manufacturerName: '',
+            manufacturerName: 'Cambridge-Lee',
             itemType: 'Pipe',
             itemName: 'Type L Hard Copper Tube PE',
             sizeId: '1',
@@ -57,7 +58,7 @@ describe('Priced Items - Labor total Tests', () => {
             fittingEntryId: "1",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
-            manufacturerName: '',
+            manufacturerName: 'WeldBend',
             itemType: 'Elbow',
             itemName: 'CS 90 3D-LR Elbow STD',
             sizeId: '1',
@@ -72,7 +73,7 @@ describe('Priced Items - Labor total Tests', () => {
             fittingEntryId: "2",
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
-            manufacturerName: '',
+            manufacturerName: 'Victaulic',
             itemType: 'Tee',
             itemName: 'VIC 20 Tee',
             sizeId: '2',
@@ -84,9 +85,9 @@ describe('Priced Items - Labor total Tests', () => {
         },
     ]
 
-    beforeAll(async () => {
-        await seeder.login(process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
-        await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
+    beforeAll(async (done) => {
+        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
+        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
         await seeder.seedData(
             estimateName,
             '0000001',
@@ -104,10 +105,12 @@ describe('Priced Items - Labor total Tests', () => {
         expectedLaborTotal = formatNumber(laborTotal, ''+localisation, '1.3-3');
 
         await loginIfUserIsNotAlreadyLoggedIn();
+        await browser.refresh();
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
         await pricedItemsPage.sortByColumn(PricedItemsGridColumns.ItemDescription);
+        done();
     })
 
     afterAll(() => {
@@ -123,8 +126,8 @@ describe('Priced Items - Labor total Tests', () => {
         expect(pricedItemsPage.getLaborTotal()).toEqual(expectedLaborTotal+' hrs');
     })
 
-    it('Test 3 - ensure that displayed labor total calculation is correct when labor value is changed for item with qty=0', () => {
-        pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, '78.000');
+    it('Test 3 - ensure that displayed labor total calculation is correct when labor value is changed for item with qty=0', async () => {
+        await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, '78.000');
         expect(calculateLaborTotalOnFooter()).toEqual(expectedLaborTotal);
     })
 
@@ -133,7 +136,7 @@ describe('Priced Items - Labor total Tests', () => {
     })
 
     it('Test 5 - ensure that displayed labor total calculation is correct when labor value is changed for row 2', async () => {
-        pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.Labor, '24.750');
+        await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.Labor, '24.750');
 
         newTotalLaborForRow2 = formatNumber(rolledUpQuantityForRow2 * 24.750, ''+localisation, '1.3-3');
 
@@ -149,8 +152,8 @@ describe('Priced Items - Labor total Tests', () => {
         expect(pricedItemsPage.getLaborTotal()).toEqual(expectedLaborTotal+' hrs');
     })
 
-    it('Test 7- ensure that labor total is correct when labor value is changed from 0 value', () => {
-        pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.Labor, '24.777');
+    it('Test 7- ensure that labor total is correct when labor value is changed from 0 value', async () => {
+        await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.Labor, '24.777');
 
         const newTotalLaborForRow3 = formatNumber(dataArray[3].quantity * 24.777, ''+localisation, '1.3-3');
 
