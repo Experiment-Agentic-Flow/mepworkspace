@@ -1,6 +1,7 @@
 import { Action } from '@ngrx/store';
 import { CostLibrary, LibraryForSpreadsheet } from './costlibraries.reducer';
 import { JsonPatch } from '../../CrudService';
+import { LibraryDataDto } from 'apps/twineui/src/app/dto/librarydata';
 
 export enum CostLibrariesActionTypes {
   LoadCostLibraries = '[Costlibraries] Load Costlibraries',
@@ -61,7 +62,7 @@ export class GetLibraryForSpreadsheet implements Action {
 
 export class GotLibraryForSpreadsheet implements Action {
   readonly type = CostLibrariesActionTypes.GotLibraryForSpreadsheet;
-  constructor(public payload: LibraryForSpreadsheet) {}
+  constructor(public payload: LibraryDataDto) {}
 }
 
 export class GetLibraryForSpreadsheetError implements Action {

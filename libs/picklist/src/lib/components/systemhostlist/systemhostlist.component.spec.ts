@@ -87,7 +87,7 @@ describe('SystemhostlistComponent', () => {
 
       });
       component.systemsForEstimate[indexVal].update = false;
-      component.onCancelChanged(indexVal);
+      component.onCancelChanged(null, indexVal);
       expect(component.systemsForEstimate[indexVal].update).toBe(false);
       expect(called).toBe(true);
 

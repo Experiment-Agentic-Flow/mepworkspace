@@ -21,7 +21,7 @@ import { of } from 'rxjs';
 import { CosttypesFacade } from '@hcworkspace/twine-persist';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { CostTypeDto } from "../../../../../../apps/twineui/src/app/dto/costtype";
-import { CostTypeVM as CostType } from "../../../../../../apps/twineui/src/app/viewmodel/costtype";
+import { CostTypeVM as CostType } from '../../../../../../apps/twineui/src/app/viewModel/costtype';
 import { ComboBoxComponent } from '../../common/combobox/ComboBoxComponent';
 
 //Can't measure the dynamic height using get property 'gridContainerHeight' in spec
