@@ -111,7 +111,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.sub.unsubscribe();
   }
 
-  private setBreadcrumbs(libName: string) {
+  setBreadcrumbs(libName: string) {
     this.breadcrumbItems.clear();
     // TODO: Use right path if other than libraries
     this.breadcrumbItems.push([LocalizationManager.getElementText("Generic_CostLibraries"), "/libraries"]);
