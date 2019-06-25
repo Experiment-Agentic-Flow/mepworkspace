@@ -162,11 +162,46 @@ export class CloseoutHelper {
 
     };
 
-    public verifyCloseoutLaborDirectLaborCrewRateSwitchUse(): any {
-
-        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+    public verifyCloseoutLaborDirectLaborCrewRateSwitchUse(): any {        
 
         let result = this.verifyCloseoutLaborDirectLaborCrewRateDefaultOption();
+
+        return result;
+
+    };
+
+    public closeoutLaborDirectLaborCrewRateSwitchCancel(): any {
+
+        let menuPage = new MenuPage();
+        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+        let closeoutPage = new CloseoutPage();
+
+        menuPage.clickSystemsLink();
+
+        menuPage.clickCloseoutLink();
+
+        closeoutPage.clickDirectLaborStartButton();
+
+        closeoutDirectLaborPage.clickBlendedRateLink();
+
+        closeoutDirectLaborPage.clickUseBlendedRateOnPopupButton();
+
+        let value = '123';
+        closeoutDirectLaborPage.enterValueInBlendedRateCostTextBox(value);
+
+        // have to tab out of the Cost field so that the script can click on the Center Grid
+        // otherwise its not enabled and therefore not clickable
+        closeoutDirectLaborPage.enterTabInInBlendedRateCostTextBox();
+
+        closeoutDirectLaborPage.clickCenterGrid();
+
+        closeoutDirectLaborPage.clickUseLineItemCrewRateCancelOnPopupButton();
+
+    };
+
+    public verifyCloseoutLaborDirectLaborCrewRateSwitchCancel(): any {        
+
+        let result = this.verifyCloseoutLaborDirectLaborBlendedRateSwitchUse();
 
         return result;
 
