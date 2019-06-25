@@ -31,12 +31,12 @@ export const initialTakeoffState: TakeoffState = {
   footerPriceTotal: null,
   footerLaborTotal: null
 };
- 
+
 export function takeoffReducer(state: TakeoffState = initialTakeoffState, action: TakeoffAction): TakeoffState {
   switch (action.type) {
     case TakeoffActionTypes.TakeoffLoaded: {
-     
-     const  { sumPriceTotal, sumLaborTotal } = getFooterTotalsOnLoad(action.payload);
+
+      const { sumPriceTotal, sumLaborTotal } = getFooterTotalsOnLoad(action.payload);
 
       state = {
         ...state,
@@ -119,13 +119,13 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
           : updatedTakeoff.secondaryPayload;
         if (action.counts) {
           updatedTakeoff.secondaryPayload.quantity = action.counts.countedLength
-            ? action.counts.countedLength
-            : action.counts.countedCount;
+            ? roundTo(action.counts.countedLength, 2)
+            : roundTo(action.counts.countedCount, 2);
 
           updatedTakeoff.secondaryPayload.userQuantityEdit = false;
         }
-        updatedTakeoff.secondaryPayload.priceTotal = updatedTakeoff.secondaryPayload.unitPrice * updatedTakeoff.secondaryPayload.quantity;
-        updatedTakeoff.secondaryPayload.laborTotal = updatedTakeoff.secondaryPayload.unitLabor * updatedTakeoff.secondaryPayload.quantity;
+        updatedTakeoff.secondaryPayload.priceTotal = roundTo(updatedTakeoff.secondaryPayload.unitPrice * updatedTakeoff.secondaryPayload.quantity, 2);
+        updatedTakeoff.secondaryPayload.laborTotal = roundTo(updatedTakeoff.secondaryPayload.unitLabor * updatedTakeoff.secondaryPayload.quantity, 3);
         action.payload.primaryPayload = updatedTakeoff.primaryPayload;
         action.payload.secondaryPayload = updatedTakeoff.secondaryPayload;
         const list = [...state.list];
@@ -173,18 +173,38 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
   }
   return state;
 }
+
+function roundTo(n, digits) {
+  let negative = false;
+  if (!digits) {
+    digits = 0;
+  }
+  if (n < 0) {
+    negative = true;
+    n = n * -1;
+  }
+  const multiplicator = Math.pow(10, digits);
+  n = parseFloat((n * multiplicator).toFixed(11));
+  n = (Math.round(n) / multiplicator).toFixed(digits);
+  if (negative) {
+    n = (n * -1).toFixed(digits);
+  }
+  return n;
+}
+
+
 function getFooterTotals(state: TakeoffState) {
   const list = [...state.list];
-  let sumPriceTotal = 0;
-  let sumLaborTotal = 0;
+  let sumPriceTotal = 0.00;
+  let sumLaborTotal = 0.000;
   if (list.length > 0) {
     // creates an array of the priceTotal attribute then sums it, http://www.ravikumargupta.com/2017/06/sum-of-array-of-numbers-in-typescript.html
-    const priceTotalList = list.map(i => i.secondaryPayload ? i.secondaryPayload.priceTotal : 0).filter((val) => val);
-      sumPriceTotal = priceTotalList.reduce((a, b) => a + b, 0);
+    const priceTotalList = list.map(i => i.secondaryPayload ? i.secondaryPayload.priceTotal : 0.00);
+    sumPriceTotal = roundTo(priceTotalList.reduce((a, b) => Number(a) + Number(b), 0),2);
     //creates an array of the laborTotal attribute then sums it
-    const laborTotalList = list.map(i => i.secondaryPayload ? i.secondaryPayload.laborTotal: 0).filter((val) => val);
-    sumLaborTotal = laborTotalList.reduce((a, b) => a + b, 0);
-    
+    const laborTotalList = list.map(i => i.secondaryPayload ?  i.secondaryPayload.laborTotal : 0.00);
+    sumLaborTotal = roundTo(laborTotalList.reduce((a, b) => Number(a) + Number(b), 0),3);
+
   }
   return { sumPriceTotal, sumLaborTotal };
 }
@@ -192,16 +212,18 @@ function getFooterTotals(state: TakeoffState) {
 function getFooterTotalsOnLoad(payload: TakeoffViewModel[]) {
   const list = payload;
 
-  let sumPriceTotal = 0;
-  let sumLaborTotal = 0;
+  let sumPriceTotal = 0.00;
+  let sumLaborTotal = 0.000;
   if (list.length > 0) {
-    const priceTotalList = list.map(i => i.secondaryPayload ? i.secondaryPayload.priceTotal : 0).filter((val) => val);
-     sumPriceTotal = priceTotalList.reduce((a, b) => a + b, 0);
+    const priceTotalList = list.map(i => i.secondaryPayload ?  i.secondaryPayload.priceTotal : 0.00);
+    sumPriceTotal = roundTo(priceTotalList.reduce((a, b) => Number(a) + Number(b), 0),2);
 
-    const laborTotalList = list.map(i => i.secondaryPayload ? i.secondaryPayload.laborTotal: 0).filter((val) => val);
-    sumLaborTotal = laborTotalList.reduce((a, b) => a + b, 0);
+    const laborTotalList = list.map(i => i.secondaryPayload ?  i.secondaryPayload.laborTotal : 0.00);
+    sumLaborTotal = roundTo(laborTotalList.reduce((a, b) => Number(a) + Number(b), 0),3);
 
   }
   return { sumPriceTotal, sumLaborTotal };
+
 }
+
 

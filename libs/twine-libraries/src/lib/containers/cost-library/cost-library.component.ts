@@ -24,7 +24,8 @@ import { Type2ChipConfig, ChipSelection } from '../../components/costlibraries/c
 import { TextInputLogic } from "../../common/textinput/TextInputLogic"
 import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costtype-row/costtype-templates';
 import { FieldUtils } from '../../utils/fieldutils/fieldutils'
-import { CostType } from '../../components/costtype-row/costtype-row.component';
+import { FilterSource } from "../../common/filters/filter-source"
+import * as fc from "../../common/filters/filter-conditions"
 import { Guid } from 'guid-typescript';
 
 @Component({
@@ -46,9 +47,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   // Use settings panel to rename or remove
   readonly wbsTypeChipConfig = new Type2ChipConfig();
   readonly costCenterChipConfig = new Type2ChipConfig();
-
   readonly costCenterInput = new TextInputLogic();
+
   showFilter = false;
+  filterSource: FilterSource[];
+  filterSourceComp = new Array<any>();
 
   constructor(
     private route: ActivatedRoute, 
@@ -68,9 +71,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       let isSampleLib = costLibraryId == LibraryDataVM.sampleId;
 
       if (!isSampleLib) {
-        this.costLibraryService.getLibraryForSpreadsheet(costLibraryId).subscribe(data => {
+        this.costLibraryService.getLibraryForSpreadsheet(costLibraryId).subscribe((dto: LibraryDataDto) => {
           this.library = new LibraryDataVM();
-          let dto = data as LibraryDataDto;
           this.mapLibraryDtoToVM(dto);
           this.setBreadcrumbs(this.library.name);
         });
@@ -84,10 +86,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     if (this.sub)
       this.sub.unsubscribe();
-  }
-
-  toggleFilter() {
-    this.showFilter = !this.showFilter;
   }
 
   mapLibraryDtoToVM(dto: LibraryDataDto) {
@@ -200,14 +198,14 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         if (libraryVM.systemCostTypes)
             vm.costType = libraryVM.systemCostTypes.firstOrDefault(ct => ct.id == dto.costTypeId);
     }
-
   }
 
-  private setBreadcrumbs(libName: string) {
+  setBreadcrumbs(libName: string) {
     this.breadcrumbItems.clear();
     // TODO: Use right path if other than libraries
     this.breadcrumbItems.push([LocalizationManager.getElementText("Generic_CostLibraries"), "/libraries"]);
     this.breadcrumbItems.push([libName, ""]);
+    this.setFilterSource();
   }
 
   //this is a fix (hack) for angular virtual scroll not refreshing the items list after adding a new item to it
@@ -406,7 +404,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     
   }
 
-  private createMockLibrary (libId: string) : LibraryDataVM {
+  // public for testing; the function can be used to setup data
+  createMockLibrary (libId: string) : LibraryDataVM {
     //TODO: get real library data
     var library = new LibraryDataVM;
     library.id = libId;
@@ -831,7 +830,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         });
     });
 
-
     return library;
   }
 
@@ -852,4 +850,134 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
         return cloned;
     }
+
+    // Filtering stuff
+    toggleFilter() {
+      this.showFilter = !this.showFilter;
+    }
+  
+    updateSearchResult(result: any[]) {
+      this.itemsContainerComponent.itemsFiltered(result);
+    }
+
+    private data1: FilterSource;
+    // Since new ItemVM is added w/o costs, we need a "none" entry in cost types
+    private costTypesWithNone: {id: string, name: string}[] = [];
+    private static readonly noneCtId = "0";
+
+    private setFilterSource(){
+      // Library is loaded already
+      this.data1 = new FilterSource();
+      // May just use item codes now that they're unique in a library
+      this.data1.source = this.library.items;
+      this.data1.displayName = LocalizationManager.getElementText("Filter_Item_Code");
+      this.data1.columnName = "code";
+      // Use ItemVM.code as display
+      this.data1.textName = "code";
+      this.data1.filterFunc = CostLibraryComponent.filterByItemCode;
+      this.data1.useCondition = true;
+      this.data1.condition = new fc.NoneCondition();
+      this.data1.isDataNullable = false;
+      
+      // Just use library's cost types for now, may get those in use
+      this.costTypesWithNone.push({id: CostLibraryComponent.noneCtId, name: LocalizationManager.getElementText("CostType_Name_Blanks")});
+      this.library.systemCostTypes.forEach(ct => {
+        this.costTypesWithNone.push({id: ct.id, name: ct.name});
+      });
+
+      const data2 = new FilterSource();
+      data2.source = this.costTypesWithNone;
+      data2.displayName = LocalizationManager.getElementText("Filter_Cost_Category");
+      data2.columnName = "costs";
+      // Use CostType.name as display by default
+      data2.filterFunc = CostLibraryComponent.filterByCostCategory;
+      // Enable condition in future
+  
+      this.filterSource = [this.data1, data2];
+    }
+
+    static filterByItemCode(item: any, columnName: string, filterColumnValues: any[], condition: fc.FilterCondition): boolean {
+      if (item[columnName]) {
+        // ItemVM.code is string, so check item id; can't do so if code isn't unique
+        let result: boolean;
+        if (item["id"]) {
+          result = filterColumnValues.includes(item["id"].toString());
+        }
+        else {
+          const prop = item[columnName];
+          result = filterColumnValues.includes(prop.toString());
+        }
+
+        // Apply condition to above true results
+        if (result && condition && condition.type != fc.FilterConditionTypes.None){
+          result = result && condition.eval(item["code"]);
+        }
+
+        return result;
+      }
+      else {
+        return false;
+      }
+    }
+  
+    static filterByCostCategory(item: any, columnName: string, filterColumnValues: any[]): boolean {
+      let costs: {[costTypeCode: string] : CostVM} = item[columnName];
+
+      if (Object.keys(costs).length > 0) {
+        // ItemVM.costs is a dictionary, so loop thru it. Example:
+        // filterColumnValues has CT ID 3 and 5, and costs has 3 and 4
+        // then found
+        for (let prop in costs){
+          let cost: CostVM = costs[prop];
+          if (filterColumnValues.includes(cost.costType.id)){
+            return true;
+          }
+        }
+        return false;
+      }
+      else {
+        return filterColumnValues.includes(CostLibraryComponent.noneCtId);
+      }
+    }
+
+    onItemFieldChanged(change: object)
+    {
+      const values = change["values"];
+      const fieldName = values ["fieldName"];
+      
+      if (fieldName == "id"){
+        const item = change["item"];
+        this.data1.addItem(item);
+
+        // Since data1 uses library.items as its source, add the item to recordSrc backup
+        if (this.data1.filterComponent && this.data1.filterComponent.originalRecordSrc){
+          const target = this.data1.filterComponent.originalRecordSrc.firstOrDefault(rs => rs.id == item.id);
+          if (!target)
+              this.data1.filterComponent.originalRecordSrc.push(item);
+        }
+      } 
+      else if (fieldName == "code"){
+        const filter = this.data1.dispalySource.firstOrDefault(it => it.text === values["oldValue"]);
+        if (filter) {
+            filter.text = values["code"];
+        }
+      }
+    }
+
+    onItemDeleted(item: ItemVM){
+      const filter = this.data1.dispalySource.firstOrDefault(f => f.text === item.code);
+      if (filter){
+        // Remove its filter
+        this.data1.dispalySource.remove(filter);
+
+        // Since data1 uses library.items as its source, remove the item from recordSrc backup
+        if (this.data1.filterComponent && this.data1.filterComponent.originalRecordSrc){
+          const target = this.data1.filterComponent.originalRecordSrc.firstOrDefault(rs => rs.id == item.id);
+          if (target)
+              this.data1.filterComponent.originalRecordSrc.remove(target);
+        }
+      }
+    }
+
+    // End Filtering stuff
 }

@@ -6,10 +6,10 @@
             isVisibleSearchIcon="true" style="width: 100%">
         </combo-title>
     </div>
-
-    <side-panel #settingsPanel id="settingsPanel" class="side-panel-float-right" style="margin-top: 84px; z-index: 1; right: 0;">
+    
+    <side-panel #settingsPanel id="settingsPanel" class="drop-shadow-left" style="top: 0; right: 0;z-index: 1;margin-top: 65px;">
         <hcworkspace-costtypesettings [dateModifiedSettings]="recentModifiedDate"></hcworkspace-costtypesettings>
-    </side-panel>
+      </side-panel>
     <div id="div-costtype-table" class="box-system" style="background-color:white;">
         <div class=" d-flex flex-row justify-content-between w-100 m-4">
             <div id="cost-type-tables-title-bar" class="title-bar d-flex align-items-center">
@@ -20,8 +20,7 @@
                     <span style="color:#007bff">COST TYPES</span>
                 </a>
                 <span style="margin-right: 8px;font-size: 20px;font-weight: 300;"> > </span>
-                <span class="text-title" style="font-weight:500;color: #6A6976;font-size: 16px;margin-top: 0px;">COST
-                    TYPE TABLE</span>
+                <span class="text-title" style="font-weight:500;color: #6A6976;font-size: 16px;margin-top: 0px;">{{costTypeName}}</span>
 
             </div>
             <div class="d-flex align-items-center" style="margin-top: 15px;">
@@ -30,19 +29,18 @@
                     </icon-button>
                 </span>
                 <span id="costtype-add-button" class="mr-5 new-library-text">
-                    <primary-button charIcon="+" text="ADD" [rightIcon]="false" height="2.5em" (onButton)="addCostCategory()">
+                    <primary-button charIcon="+" text="ADD" [rightIcon]="false" height="2.5em" (onButton)="addCostType()">
                     </primary-button>
 
                 </span>
             </div>
         </div>
         <div class="row align-items-center w-100 header-row">
-            <div class="col-auto"></div>
             <div id="Cost-Category-label" class="col-4 cost-category-header" data-toggle="tooltip" data-placement="top"
                 title="Cost Category">
                 Cost Category
             </div>
-            <div id="Cost-Type-label" class="col-3 cost-type-header" style="padding-left: 58px" data-toggle="tooltip" data-placement="top"
+            <div id="Cost-Type-label" class="col-4 cost-type-header" style="padding-left: 28px" data-toggle="tooltip" data-placement="top"
                 title="Cost Type">
                 Cost Type
             </div>
@@ -50,15 +48,15 @@
                 title="Date Modified">
                 Date Modified
             </div>
-            <div class="col-auto"></div>
+            <div class="col-1"></div>
         </div>
         <div class="contanier"[style.height]="gridContainerHeight"style="overflow:auto;" >
-           <div class="row align-items-center w-100 cost-type-rows m-0"*ngFor="let costtype of costTypeData">
+           <div class="row align-items-center w-100 cost-type-rows m-0"*ngFor="let costType of costTypeData">
               <hcworkspace-costtype-row class="w-100" id="costcategory" 
-                                      [costtype]="costtype"
+                                      [costType]="costType"
                                       [moreMenuItems]="moreMenuItems"
-                                      (onMoreMenu)="moreClicked($event, costtype)"
-                                      (onUpdatedRow)="costCategoryUpdated($event)" 
+                                      (onMoreMenu)="moreClicked($event, costType)"
+                                      (onUpdatedRow)="costTypeUpdated($event)" 
                                       (onNewRow)="costTypeAdded($event)">
               </hcworkspace-costtype-row>
            </div>
