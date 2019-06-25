@@ -31,13 +31,13 @@ import { CostVM } from 'apps/twineui/src/app/viewModel/cost';
 import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
 import { ItemDto } from 'apps/twineui/src/app/dto/item';
 import { CostDto } from 'apps/twineui/src/app/dto/cost';
-import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
 
 describe(CostLibraryComponent.name, () => {
   let component: CostLibraryComponent;
   let fixture: ComponentFixture<CostLibraryComponent>;
   // Cost center panel id
-  const ccpId = "panel2";
+  const ccpId = "panelCostCenters";
+  const wtpId = "panelWbsTypes";
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -71,7 +71,7 @@ describe(CostLibraryComponent.name, () => {
     const helper = new TestHelper(fixture.debugElement);
 
     // Must have buttons
-    helper.mustHaveIds(["add-itemButton", "settingsButton", "gridonButton", "filterButton, panelWbsTypes, panelWbsTypes-editor"]);
+    helper.mustHaveIds(["add-itemButton", "settingsButton", "gridonButton", "filterButton", "panelWbsTypes"]);
     
     // Can't have cost center panel for library w/o pricing
     helper.cantHaveIds([ccpId]);
@@ -149,7 +149,7 @@ describe(CostLibraryComponent.name, () => {
     component.setBreadcrumbs(dto.name);
     fixture.detectChanges();
 
-    expect(component.library.systemCostTypes.length).toBe(5);
+    expect(component.library.systemCostTypes.length).toBe(7);
 
     expect(component.showFilter).toBeFalsy();
     const helper = new TestHelper(fixture.debugElement);
