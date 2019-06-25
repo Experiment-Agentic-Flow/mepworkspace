@@ -36408,6 +36408,7 @@ var MEPCanvas = (function(self) {
 
     function undo(){
       self.canvas.remove(objectsToSave[objectsToSave.length - 1]);
+      options.ordinal = options.ordinal - 1;
       objectsToSave.pop();
       self.canvas.renderAll();
     }
