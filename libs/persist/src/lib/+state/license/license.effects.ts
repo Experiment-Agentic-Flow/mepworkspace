@@ -12,13 +12,15 @@ import {
   MaterialsAndItemsSeededTenant,
   CheckoutLicense,
   LicenseCheckedOut,
-  LicenseCheckoutError,
   ValidateLicense,
   LicenseValid,
   ValidationError,
   RequestTrial,
   TrialRequestSuccess,
   TrialRequestError,
+  RequestFeatureFlags,
+  FeatureFlagSuccess,
+  FeatureFlagError,
 } from './license.actions';
 import { map, switchMap, catchError } from 'rxjs/operators';
 import { RestLicenseService } from '../../license/services/rest-license.service';
@@ -97,6 +99,18 @@ export class LicenseEffects {
       catchError(() => of(new TrialRequestError()))
     ))
   );
+
+  @Effect()
+  requestFeaturFlags$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.RequestFeatureFlags),
+    map( (action: RequestFeatureFlags) => action  ),
+    switchMap( (action) => this.restlicenseService.requestFeatureFlags().pipe(
+      map( data => {
+        return new FeatureFlagSuccess(data);
+      }),
+      catchError(  () => of (new FeatureFlagError()))
+    ) ) 
+  )
 
 
 
