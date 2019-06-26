@@ -1,10 +1,11 @@
 <div *ngIf="item" [id]="id" class="item-row-container" (mouseenter)="onMouseEnter()" (mouseleave)="onMouseLeave()">
     <div class="item-row" [style.background-color]="bgColor" [style.border-left]="itemRow.isExpanded ? '5px solid #009AD9' : '5px solid transparent'">
          <icon-button (click)="onExpandCollapseClick()" 
-                    style="width: 32px; padding: 4px; display: table-cell; transform: scale(0.5, 0.5)"
-                    icon="common:expand"
-                    pressedIcon="common:collapse"
-                    [preventPressedToggle] = "true"
+                    style="width: 32px; padding: 4px; display: table-cell; transform: translate(0, 17px);"
+                    fontIcon=true
+                    icon="chevron_right"
+                    pressedIcon="expand_less"
+                    [preventPressedToggle]="false"
                     [pressed]="selected.itemRow == itemRow"
                     [shouldShowCircle]="false"></icon-button>
 <!-- 
@@ -12,7 +13,7 @@
             <span class="item-cell" [id]="'item-' + itemRow.id + '-' + column.fieldName" (blur)="saveChange(column.fieldDisplayName)" contenteditable="true" [style.width]="column.width + 'px'" [innerHtml]="itemRow.item ? itemRow.item[column.fieldName] : 'xxxx' "></span>
         </ng-container>
    -->
-        <item-form-item-row style="display: table-cell"
+        <item-form-item-row style="display: table-cell;"
                 [itemRow]="itemRow" 
                 [itemColumnInfos]="itemColumnInfos" 
                 [testItemUniqueItemCode]="testItemUniqueItemCode" 
@@ -29,28 +30,32 @@
     </div> 
     <div style="padding: 16px; background-color: #CFE1EE; border-left: 5px solid #F5F5F5;" [style.display]="itemRow.isExpanded ? 'block' : 'none'">
         <div [style.border-left]="itemRow.isExpanded ? '5px solid #009AD9' : '5px solid transparent'">
-            <twn-tabs tabWidth="350px">
+            <twn-tabs tabWidth="350px" linePadding="16px">
                 <twn-tab id="{{id}}-tab1" tabTitle="Costs" i18n-tabTitle="Cost Types@@ItemRowContainer_TabTitle1" icon="common:costtypes" style="background-color:white">
                     <div *ngIf="itemRow.isExpanded && itemRow.costItems.length; else noCost">
                         <div class="tab-div">
-                            <ng-container *ngFor="let costItem of itemRow.costItems; let row=index">
-                                <item-form-cost-row 
-                                    id="crow-{{row}}"
-                                    [item]="itemRow.item"
-                                    [costItem]="costItem" 
-                                    [jobCostCategoryWbsItems]="itemRow.jobCostCategoryWbsItems" 
-                                    (fieldChanged)="costItemFieldChanged(itemRow, costItem, $event)">
-                                </item-form-cost-row>
-                             </ng-container>
-                             <div style="width: 100%; background-color: #EEEEEE" class="centerVertical">
-                                <div *ngFor="let grandCostItem of itemRow.grandCostItems">
-                                    <item-form-grand-row 
-                                        id="grow-{{row}}"
+                            <div class="pl-3 pb-3">
+                                <ng-container *ngFor="let costItem of itemRow.costItems; let row=index">
+                                    <item-form-cost-row 
+                                        id="crow-{{row}}"
                                         [item]="itemRow.item"
-                                        [grandCostItem]="grandCostItem" 
-                                        [updated$]="itemRow.grandCostItemUpdated$"
-                                        (fieldChanged)="grandCostItemFieldChanged(itemRow, grandCostItem, $event)">
-                                    </item-form-grand-row>
+                                        [costItem]="costItem" 
+                                        [jobCostCategoryWbsItems]="itemRow.jobCostCategoryWbsItems" 
+                                        (fieldChanged)="costItemFieldChanged(itemRow, costItem, $event)">
+                                    </item-form-cost-row>
+                                </ng-container>
+                            </div>
+                             <div style="width: 100%; background-color: #F3F3F7;">
+                                <div class="pl-3 pb-3 centerVertical">
+                                    <ng-container *ngFor="let grandCostItem of itemRow.grandCostItems">
+                                        <item-form-grand-row 
+                                            id="grow-{{row}}"
+                                            [item]="itemRow.item"
+                                            [grandCostItem]="grandCostItem" 
+                                            [updated$]="itemRow.grandCostItemUpdated$"
+                                            (fieldChanged)="grandCostItemFieldChanged(itemRow, grandCostItem, $event)">
+                                        </item-form-grand-row>
+                                    </ng-container>
                                 </div>
                              </div>
                         </div>
