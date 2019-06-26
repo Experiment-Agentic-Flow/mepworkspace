@@ -1,10 +1,27 @@
 .global-container {
-    padding: 16px 24px 24px 24px;
+    padding: 0px;
     background-color: white;
     border: 1px solid #E2E2E7;
-    display: inline-block;
+    display: inline-flex;
+}
+
+.global-inner-container {
+    padding: 12px 24px 24px 24px;
+}
+
+.blue-left-border ~ .global-inner-container {
+    padding-left: 19px;
+}
+
+.blue-left-border {
+    width: 5px;
+    background-color: #07599B;
 }
 
 .gridHeaderBorder {
     border-bottom:3px solid #A45DC3;
+}
+
+h4 {
+   font-size: 14px;
 }

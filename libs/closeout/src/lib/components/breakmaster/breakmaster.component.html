@@ -1,15 +1,12 @@
-<!-- <p>
-  breakmaster works!
-</p> -->
 <div class="breakdown-content">
   <div class="breakdown-sidebar">
     <mep-breakpanel (showBreakdownType)="onShowBreakdownType($event)" (hideBreakdownType)="onHideBreakdownType($event)">
     </mep-breakpanel>
   </div>
   <div class="breakdown-global">
-    <mep-breakglobal (globalFactorsChanged)="onGlobalFactorsChanged($event)" (globalFactorsChanged)="onGlobalFactorsChanged($event)"></mep-breakglobal>
-    <div *ngIf="showSystemBreakdown"><mep-breaksystem (systemBreakdownsChanged)="onSystemBreakdownsChanged($event)"></mep-breaksystem></div>
-    <div *ngIf="showDrawingBreakdown"><mep-breakdrawing (drawingBreakdownsChanged)="onDrawingBreakdownsChanged($event)"></mep-breakdrawing></div>
+    <mep-breakglobal (globalFactorsChanged)="onGlobalFactorsChanged($event)" [subSectionShown]="(showSystemBreakdown || showDrawingBreakdown)"></mep-breakglobal>
+    <div style="margin-top:-4px;" *ngIf="showSystemBreakdown"><mep-breaksystem (systemBreakdownsChanged)="onSystemBreakdownsChanged($event)"></mep-breaksystem></div>
+    <div style="margin-top:-4px;" *ngIf="showDrawingBreakdown"><mep-breakdrawing (drawingBreakdownsChanged)="onDrawingBreakdownsChanged($event)"></mep-breakdrawing></div>
   </div>
 </div>
 
