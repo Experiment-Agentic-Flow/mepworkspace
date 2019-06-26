@@ -6,7 +6,7 @@ const jsonSystemLevelTable = require('../testData/systemLevelTableData.json');
 const common = new Common();
 
 export class SystemLevelTables {
-    systemLevelTableHeader = element(by.id("system-level-tables-title-bar"));
+    systemLevelTableHeader = element(by.css("span[id='system-level-tables-text-title']"));
     newTableButton = element(by.id("system-new-tableButton"));
     newTableDropDownList = element(by.className("dropdown-menu dropdown-list dropdown-menu-right show"));
     newTableDropDownListItems = element.all(by.css("ul[class='dropdown-menu dropdown-list dropdown-menu-right show'] li a"));
