@@ -1,3 +1,4 @@
+<feature-toggle-provider [features]="featuretoggleData$" >
 <div *ngIf="isAuthenticated$ | async" class="nav-settings">
 
   <div id="userSettings" class="settings-icon-holder" [ngClass]="{'menu-active' : popupVisible}" (click)="openPopover()">
@@ -17,7 +18,7 @@
     <div class="settings-menu">
       <a id="picklistMenuLink" [routerLink]="['/adminpicklist']" routerLinkActive="active">Picklist Management</a>
       <a id="termsMenuLink" href="./assets/docs/TruEstTerms2019-5-8.pdf" target="_blank">Terms of Service</a>
-      <mep-logs></mep-logs>
+      <mep-logs *featureToggle="'TruestEventLog'"></mep-logs>
     </div>
 
     <div id="settingsLogout" class="settings-logout" (click)="logout()">
@@ -25,3 +26,4 @@
     </div>
   </div>
 </div>
+</feature-toggle-provider>
