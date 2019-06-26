@@ -185,7 +185,7 @@ describe('TakeoffTicksheetComponent', () => {
     fixture.detectChanges();
   });
 
-  afterEach(() => {});
+  // afterEach(() => {});
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -280,14 +280,14 @@ describe('TakeoffTicksheetComponent', () => {
     expect(component.searchVisible).toBeTruthy();
   });
 
-  // it('onloadPriceAndLabor is called with initNewRun true, start a new run', () => {
-  //   spyOn(component, 'startRun').and.callThrough();
-  //   component.initNewRun = true;
-  //   component.onloadPriceAndLabor();
-  //   expect(component.startRun).toHaveBeenCalled();
-  //   expect(component.initNewRun).toBeFalsy();
-  //   expect(component.runPending).toBeFalsy();
-  // });
+  it('onloadPriceAndLabor is called with initNewRun true, start a new run', () => {
+    spyOn(component, 'startRun');
+    component.initNewRun = true;
+    component.onloadPriceAndLabor();
+    expect(component.startRun).toHaveBeenCalled();
+    expect(component.initNewRun).toBeFalsy();
+    expect(component.runPending).toBeTruthy();
+  });
 
   // it('should start a new run', () => {
   //   spyOn(component, 'saveData');
