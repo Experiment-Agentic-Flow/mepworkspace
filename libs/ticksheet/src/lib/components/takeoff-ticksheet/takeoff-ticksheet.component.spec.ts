@@ -22,6 +22,7 @@ import { JobItemComponent } from '../job-item/job-item.component';
 import { NewSizeComponent } from '../new-size/new-size.component';
 import { Store } from '@ngrx/store';
 import { cold } from 'jasmine-marbles';
+import { HotkeysService } from 'angular2-hotkeys';
 
 @Component({ selector: 'mep-new-item', template: '' })
 class MepNewItemTestDoubleComponent {
@@ -97,6 +98,7 @@ describe('TakeoffTicksheetComponent', () => {
 
   takeoffFacadeStub = <any>{
     allTakeoff$: of([]),
+    auditTrail$: of([]),
     CollapseTicksheetPanel(x: boolean) {},
     onCollapseTicksheetPanel: of({})
   };
@@ -169,7 +171,8 @@ describe('TakeoffTicksheetComponent', () => {
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
         { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
-        { provide: DrawingsConfig, useValue: {} }
+        { provide: DrawingsConfig, useValue: {} },
+        { provide: HotkeysService, useFactory: () => ({ add: () => {} }) }
       ]
     }).compileComponents();
   }));

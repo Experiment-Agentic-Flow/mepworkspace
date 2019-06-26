@@ -28,6 +28,7 @@
 
     window.__environment.licenseURIv2 = "https://services.trimbleplatform.com/licenses/v2";
     window.__environment.authenticationURIv2 = "https://services.trimbleplatform.com/authentications/v2";
+    window.__environment.featureFlagURI = "https://services.trimbleplatform.com/featureflags";
 
     window.__environment.productSKU = "SUB-TRUEST-12M";
     window.__environment.trialproductSKU = "SOF-TRUEST-TRIAL";
