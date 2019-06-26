@@ -72,16 +72,19 @@ const trialRequestSucceeded = createSelector(
 
 const featureFlagsAcquired = createSelector(
   getLicenseState,
-  (state: LicenseState) => state.featureFlags != null ? true : false
+  (state: LicenseState) => state.flagsLoaded
 );
 
 const featureFlagData = createSelector(
   getLicenseState,
-  (state: LicenseState) => {
+  featureFlagsAcquired,
+  (state: LicenseState, acquired) => {
     const data = new FeatureToggleData();
-    state.featureFlags.forEach(function(item) {
-      data[item] = true;
-    })
+    if (acquired) {
+      state.featureFlags.forEach(function(item) {
+        data[item] = true;
+      })
+    }
     return data;
   }
 )

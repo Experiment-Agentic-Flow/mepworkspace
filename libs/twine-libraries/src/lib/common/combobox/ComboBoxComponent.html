@@ -22,7 +22,8 @@
             </span>
         </div>
         <div [ngClass]="(textStyle)?'combo-icon-medium':'combo-icon'" class="flex-column d-flex justify-content-between" style="cursor: pointer; margin-right: 7px;">
-            <mat-icon *ngIf="icon" [svgIcon]="icon" [ngClass]="[(textStyle)?'svg-icon-medium':'', (changeStyle)?'change-iconColor':'', (hasError && isErrorchangeStyle)?'error-iconColor':'']"></mat-icon>
+            <mat-icon *ngIf="!fontIcon && icon" [svgIcon]="icon" [ngClass]="[(textStyle)?'svg-icon-medium':'', (changeStyle)?'change-iconColor':'', (hasError && isErrorchangeStyle)?'error-iconColor':'']"></mat-icon>
+            <div *ngIf="fontIcon" style="font-size: 24px; margin-left: 2px; margin-top: 3px;"><i [ngClass]="'ticons ticons-' + icon"></i></div>
         </div>
     </div>
     <div *ngIf="!userOption" id="{{id}}Suggestions" class="dropdown-List flex-row w-100" [hidden]="!visible" style="box-shadow: 0 0 6px 0 rgba(0,0,0,0.3); margin-top:5px; max-height: 201px;">
