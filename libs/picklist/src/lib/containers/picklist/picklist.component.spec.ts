@@ -6,7 +6,7 @@ import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { By } from '@angular/platform-browser';
 import { clickButton } from 'libs/test-helpers';
-import { NavigationService } from '../../application-services/navigation.service';
+import { PicklistNavigationService } from '../../application-services/picklist-navigation.service';
 
 @Component({ selector: 'mep-systemhost', template: '' })
 class MeppicklistDoubleComponent {
@@ -25,6 +25,7 @@ class MepSystemHostListDoubleComponent {
   selector: '[routerLink]'
 })
 export class RouterLinkDirectiveStub {
+// tslint:disable-next-line: no-input-rename
   @Input('routerLink') linkParams: any;
   navigatedTo: any = null;
 
@@ -53,7 +54,7 @@ describe('PicklistComponent', () => {
           allPicklistsForTenant$: of([]),
           createSystem() {}
         } },
-        { provide: NavigationService, useValue: {
+        { provide: PicklistNavigationService, useValue: {
           menuItems$: of([])
         } }
       ]
@@ -119,7 +120,7 @@ describe('PicklistComponent', () => {
 
   describe('Next Button', () => {
     it('should navigate to the location specifed by the navigation service for Takeoff menu item.', () => {
-      const navService: NavigationService = TestBed.get(NavigationService);
+      const navService: PicklistNavigationService = TestBed.get(PicklistNavigationService);
       navService.menuItems$ = of([<any>{ text: 'Takeoff', link: '/takeoff-link' }]);
 
       const fixture = TestBed.createComponent(PicklistComponent);
