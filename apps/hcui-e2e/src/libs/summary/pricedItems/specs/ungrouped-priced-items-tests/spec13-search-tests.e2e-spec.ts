@@ -6,6 +6,7 @@ import { SeedDataUtils } from "../../utils/seed-data.util";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { browser } from "protractor";
+import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
 
 describe('Ungrouped Priced Items - Search Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
@@ -147,6 +148,7 @@ describe('Ungrouped Priced Items - Search Tests', () => {
 
         await loginIfUserIsNotAlreadyLoggedIn();
         await browser.refresh();
+        await browser.executeScript(deleteLocalStorageGridUserStateKey);
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
@@ -219,12 +221,12 @@ describe('Ungrouped Priced Items - Search Tests', () => {
         pricedItemsPage.enterTextInSearchBox('163')
         const noOfDisplayedRows = await pricedItemsPage.getNumberOfDisplayedRowsInDataTable();
         expect(noOfDisplayedRows).toEqual(0);
+        pricedItemsPage.clearTextInSearchBox();
     })
 
     it('FAILING !! - Test 10 - ensure that no data is displayed when searched on "Discount Multiplier" column', async () => {
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.DiscountMultiplier, 45.000);
-        pricedItemsPage.clearTextInSearchBox();
-        pricedItemsPage.enterTextInSearchBox('45.00')
+        pricedItemsPage.enterTextInSearchBox('45.00');
         const noOfDisplayedRows = await pricedItemsPage.getNumberOfDisplayedRowsInDataTable();
         await expect(noOfDisplayedRows).toEqual(0);
         pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.DiscountMultiplier, 1.000);
@@ -239,7 +241,7 @@ describe('Ungrouped Priced Items - Search Tests', () => {
     })
 
     it('FAILING !! - Test 12 - ensure that no data is displayed when searched on "Net price" column', async () => {
-        await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.NetPrice, 89.99);
+        await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, 89.99);
         pricedItemsPage.enterTextInSearchBox('89.99');
         const noOfDisplayedRows = await pricedItemsPage.getNumberOfDisplayedRowsInDataTable();
         expect(noOfDisplayedRows).toEqual(0);
@@ -271,5 +273,6 @@ describe('Ungrouped Priced Items - Search Tests', () => {
         pricedItemsPage.enterTextInSearchBox('test')
         const noOfDisplayedRows = await pricedItemsPage.getNumberOfDisplayedRowsInDataTable();
         expect(noOfDisplayedRows).toEqual(0);
+        pricedItemsPage.clearTextInSearchBox();
     })
 })

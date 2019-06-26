@@ -91,6 +91,7 @@ export class DxiColumnTestDoubleComponent {
   @Input() allowFiltering;
   @Input() allowSorting;
   @Input() width;
+  @Input() minWidth;
   @Input() dataField;
   @Input() headerCellTemplate;
   @Input() caption;

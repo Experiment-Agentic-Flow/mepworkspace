@@ -13,12 +13,12 @@ export class SecondaryNavigationPage {
 
     clickSummaryLink() : any {
         this.summaryLink.click();
-        browserWaitUntilUrlIs(browser.baseUrl + '/summary', 10000)
+        browserWaitUntilUrlIs(browser.baseUrl + '/summary', 120000)
     }
 
     clickTrimbleLogo() : any {
         this.trimbleLogo.click();
-        browserWaitUntilVisibilityOf(this.drawingsLink,2000);
+        browserWaitUntilVisibilityOf(this.drawingsLink,120000);
     }
         
     clickEstimateLink(): any {
@@ -28,24 +28,32 @@ export class SecondaryNavigationPage {
 
     clickDrawingsLink(): any {
         this.drawingsLink.click();
-        browserWaitUntilUrlIs(browser.baseUrl + '/drawings', 1000);
+        browserWaitUntilUrlIs(browser.baseUrl + '/drawings', 120000);
     }
 
     clickSystemsLink(): any {
         this.systemsLink.click();
+<<<<<<< HEAD
         browserWaitUntilUrlIs(browser.baseUrl + '/picklist', 10000);
+=======
+        browserWaitUntilUrlIs(browser.baseUrl + '/picklist', 120000);
+>>>>>>> develop
     }
 
     clickTicksheetLink(): any {
         this.ticksheetLink.click();
-        browserWaitUntilUrlIs(browser.baseUrl + '/ticksheet', 1000);
+        browserWaitUntilUrlIs(browser.baseUrl + '/ticksheet', 120000);
     }
 
     clickTakeoffLink(): any {
         this.takeoffLink.click();
+<<<<<<< HEAD
         const takeoffUrl = ExpectedConditions.urlIs(browser.baseUrl + '/takeoff');
         const ticksheetUrl = ExpectedConditions.urlIs(browser.baseUrl + '/ticksheet');
         browser.wait(ExpectedConditions.or(takeoffUrl, ticksheetUrl), 10000);
+=======
+        browserWaitUntilUrlIs(browser.baseUrl + '/takeoff', 120000);
+>>>>>>> develop
     }
     
     isSecondaryNavRowDisplayed() : any {

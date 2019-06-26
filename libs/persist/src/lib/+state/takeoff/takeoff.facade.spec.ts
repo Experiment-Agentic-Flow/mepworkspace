@@ -152,8 +152,8 @@ describe('TakeoffFacade', () => {
         
         expect(list.length).toBe(2);
         expect(isLoaded).toBe(true);
-        expect(footerPriceTotal).toBe(2);
-        expect(footerLaborTotal).toBe(2);
+        expect(Number(footerPriceTotal)).toEqual(2.00);
+        expect(Number(footerLaborTotal)).toEqual(2.000);
         done();
       } catch (err) {
         done.fail(err);

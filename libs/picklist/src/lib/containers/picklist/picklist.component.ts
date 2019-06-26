@@ -5,7 +5,7 @@ import { SystemSetupViewModel } from '@hcworkspace/persist';
 import { takeWhile, map } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { Observable } from 'rxjs';
-import { NavigationService } from '../../application-services/navigation.service';
+import { PicklistNavigationService } from '../../application-services/picklist-navigation.service';
 
 @Component({
   selector: 'mep-picklist',
@@ -17,13 +17,12 @@ export class PicklistComponent implements OnInit, OnDestroy {
   newSystemAddVisible = false;
   systemSetupViewModels: SystemSetupViewModel[];
   systemSetupViewModelsForEstimateCopy: SystemSetupViewModel[];
-  busy: boolean;
   creating$ =  this.picklistFacade.creating$;
   alive = true;
   tenantPicklistsForEstimateCopy: PickListSetupViewModel[];
   nextLocation$: Observable<string[]>;
 
-  constructor(private picklistFacade: PicklistsFacade, navService: NavigationService) {
+  constructor(private picklistFacade: PicklistsFacade, navService: PicklistNavigationService) {
     this.nextLocation$ = navService.menuItems$.pipe(
       map(items => items.filter(i => i.text === 'Takeoff').map(i => i.link))
     );

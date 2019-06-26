@@ -35,10 +35,10 @@ import { loggerConfig } from './module-configs/loggerConfig';
 import { summaryConfig } from './module-configs/summaryConfig';
 import { HotkeyModule } from 'angular2-hotkeys';
 import { utilsConfig } from './module-configs/utilsConfig';
-import { StateService as SummaryStateService } from 'libs/summary/src/lib/application-services/state.service';
-import { map } from 'rxjs/operators';
-import { NavigationService as PicklistNavigationService } from 'libs/picklist/src/lib/application-services/navigation.service';
+import { PicklistNavigationService } from '@hcworkspace/picklist';
 import { NavigationService } from './services/navigation.service';
+import { StateService as SummaryStateService } from '@hcworkspace/summary';
+import { map } from 'rxjs/operators';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
