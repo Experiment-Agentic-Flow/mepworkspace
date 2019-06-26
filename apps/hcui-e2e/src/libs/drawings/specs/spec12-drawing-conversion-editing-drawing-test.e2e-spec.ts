@@ -11,17 +11,18 @@ describe('Drawing conversion - Edit drawing tests', () => {
     const estimatesPage = new EstimatesPage();
     const estimateName = generateUniqueName('DrawingConversionEditDrawing');
 
-    beforeAll(async() => {
+    beforeAll(async(done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
-        uploadFilesOneByOne('E1.1 - Trimble WCO.pdf')
+        uploadFilesOneByOne('E1.1 - Trimble WCO.pdf');
+        done();
     });
 
     afterAll(() => {
         deleteAllEstimates();
     });
 
-    it('Test 1 - ensure that drawing continues to be in edit mode after drawing conversion is complete and drawing list is refreshed', async() => {
+    it('Test 1 - ensure that drawing continues to be in edit mode after drawing conversion is complete and drawing list is refreshed', async(done) => {
         browser.waitForAngularEnabled(false);
         
         uploadSingleFile('E4.04 Level4 Power Plan');
@@ -35,6 +36,7 @@ describe('Drawing conversion - Edit drawing tests', () => {
         await browser.wait(ExpectedConditions.elementToBeClickable(drawingsPage.getDrawingThumbnailElement(0)), 15000);
         
         expect(drawingsPage.isEditDrawingInputBoxDisplayed(0)).toBeTruthy();
+        done();
     });
 
     it('Test 2 - ensure that edited drawing name is saved', () => {

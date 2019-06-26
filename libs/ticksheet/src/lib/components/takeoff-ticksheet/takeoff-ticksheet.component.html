@@ -1,19 +1,13 @@
 <div class="card-body p-0">
   <div class="container" style="max-width: 100%;">
     <!-- Edit Mode active-->
-    <div class="row align-items-start" *ngIf="isEditing">
+    <!-- <div class="row align-items-start" *ngIf="isEditing">
       <div class="col-12 text-left py-2">
-        <button class="btn btn-lg btn-block" [disabled]="runPending" id="btnSaveData"
+        <button class="btn btn-lg btn-block"  id="btnSaveData"
           (click)="$event.stopPropagation; endRun();">
           End Takeoff
         </button>
       </div>
-      <!-- <div class="col-5 px-0 py-3 text-center" style="border-right: 1px solid #e2e2e7" (click)="setDrawMode(true)">
-        <label class="cursor-pointer" [ngClass]="{'font-weight-bold': drawMode}">Drawing mode</label>
-      </div>
-      <div class="col-5 px-0 py-3 text-center cursor-pointer" (click)="setDrawMode(false)">
-        <label class="cursor-pointer" [ngClass]="{'font-weight-bold': !drawMode}">Manual entry</label>
-      </div> -->
     </div>
     <div class="row align-items-start" *ngIf="!isEditing">
       <div class="text-left" [ngClass]="{'py-2' : enableOST, 'col-12' : enableOST}">
@@ -22,15 +16,33 @@
           Start Takeoff
         </button>
       </div>
-    </div>
+    </div> -->
 
     <div class="row align-items-start">
       <!-- <div class="col" [ngClass]="{'addSearchPanelPadding' : enableOST}"> -->
-      <div class="col" [ngClass]="enableOST ? 'ostTicksheet' : 'noOstTicksheet'" style="padding-top:20px">
-        <div class="pb-4" *ngIf="enableOST">
+      <div class="col" [ngClass]="enableOST ? 'ostTicksheet' : 'noOstTicksheet'">
+
+
+        <div class="drawing-select-holder" *ngIf="!enableOST">
           <mep-drawingselect (drawingSelectedEvent)="onDrawingSelected($event)"></mep-drawingselect>
         </div>
-        <dx-data-grid #ticksheetGridView id="ticksheetGridView" [dataSource]="activeAuditTrail" keyExpr="id"
+
+        <button class="btn btn-lg btn-block" id="btnSaveData" *ngIf="isEditing"
+          (click)="$event.stopPropagation; endRun();">
+          End Takeoff
+        </button>
+
+        <button class="btn btn-warning btn-lg btn-block" id="btnAddItem" *ngIf="!isEditing"
+          (click)="$event.stopPropagation; addItem($event)" [disabled]="!(activeDrawingScale$ | async)">
+          Start Takeoff
+        </button>
+
+        <div class="drawing-select-holder" *ngIf="enableOST">
+          <mep-drawingselect (drawingSelectedEvent)="onDrawingSelected($event)"></mep-drawingselect>
+        </div>
+
+
+        <dx-data-grid #ticksheetGridView id="ticksheetGridView" [dataSource]="auditTrail$ | async" keyExpr="id"
           [columnAutoWidth]="true" [showBorders]=true [hoverStateEnabled]="true"
           (onCellPrepared)="onCellPrepared($event)" [noDataText]="noDataText" (onRowInserted)="onRowUpdating($event)"
           (onRowUpdating)="onRowUpdating($event)" (onInitNewRow)="onInitNewRow($event)"
@@ -60,8 +72,9 @@
 
           <!-- flatId is the concatenation of  picklistId to systemId; the unique identifer into the select box-->
           <dxi-column dataField="flatId" caption="Picklist" [setCellValue]="setMaterialValue"
-            cellTemplate="systemsTemplate" editCellTemplate="systemsEditTemplate" [cssClass]="'editable-cell'">
-            <dxi-validation-rule type="required"></dxi-validation-rule>
+            cellTemplate="systemsTemplate" editCellTemplate="systemsEditTemplate" [cssClass]="'editable-cell'"
+            [minWidth]="!enableOST ? '250' : ''">
+            <dxi-validation-rule type="required" message=""></dxi-validation-rule>
             <div style="padding-left: 8px;" *dxTemplate="let sys of 'systemsTemplate'">
 
               <i [ngStyle]="{'color':  sys.data.systemColor}" class="fas fa-circle"></i> &nbsp;&nbsp; <div
@@ -108,7 +121,7 @@
 
           <dxi-column dataField="itemId" caption="Item Description" [setCellValue]="setItemValue"
             cellTemplate="fooTemplate" editCellTemplate="fooEditTemplate" [cssClass]="'editable-cell'">
-            <!-- <dxi-validation-rule type="required"></dxi-validation-rule> -->
+            <dxi-validation-rule type="required" message=""></dxi-validation-rule>
             <div style="padding-left: 8px" *dxTemplate="let pkp of 'fooTemplate'">
               <!-- READ ONLY -->
               <label title="{{pkp.data.itemName}}">{{pkp.data.itemName}}</label>
@@ -133,8 +146,8 @@
             </div>
           </dxi-column>
           <dxi-column dataField="sizeId" caption="Size" [setCellValue]="setSizeValue" cellTemplate="barTemplate"
-            editCellTemplate="barEditTemplate" [cssClass]="'editable-cell'">
-            <!-- <dxi-validation-rule type="required"></dxi-validation-rule> -->
+            editCellTemplate="barEditTemplate" [cssClass]="'editable-cell'" [minWidth]="!enableOST ? '100' : ''">
+            <dxi-validation-rule type="required" message=""></dxi-validation-rule>
             <div style="padding-left: 8px" *dxTemplate="let pkp of 'barTemplate'">
               <label>{{pkp.data.sizeId}}</label>
             </div>
@@ -172,7 +185,7 @@
                 class="fas fa-circle"></i>
               <i *ngIf="data.data.type == 'length'" [ngStyle]="{'color': data.data.systemColor}"
                 class="fas fa-minus"></i>
-              &nbsp;<label>{{data.data.quantity | number}}</label>
+              &nbsp;<label>{{data.data.quantity | number: '1.2-2'}}</label>
             </div>
 
               <!-- edit mode button and quantity input -->
@@ -210,7 +223,7 @@
 
             <dxi-column dataField="priceTotal" [visible]=!enableOST [allowEditing]="false"
               headerCellTemplate="priceTotalHeader" cellTemplate="ptTemplate" >
-              <div style="padding-left: 8px" *dxTemplate="let mkc of 'ptTemplate'" [attr.data-test-row]="mkc.rowIndex" 
+              <div style="padding-left: 8px" *dxTemplate="let mkc of 'ptTemplate'" [attr.data-test-row]="mkc.rowIndex"
                 [attr.data-test-field]="mkc.column.dataField" >
                 <label> {{  (mkc.data.unitPrice * mkc.data.quantity) | number: '1.2-2'   }} </label>
               </div>
@@ -218,7 +231,7 @@
 
             <dxi-column dataField="laborTotal" [visible]=!enableOST [allowEditing]="false"
               headerCellTemplate="laborTotalHeader" cellTemplate="ltTemplate">
-              <div sytle="padding-left: 8px" *dxTemplate="let mkc of 'ltTemplate'" [attr.data-test-row]="mkc.rowIndex" 
+              <div sytle="padding-left: 8px" *dxTemplate="let mkc of 'ltTemplate'" [attr.data-test-row]="mkc.rowIndex"
                 [attr.data-test-field]="mkc.column.dataField" >
                 <label> {{  (mkc.data.unitLabor * mkc.data.quantity) | number: '1.3-3'   }} </label>
               </div>
@@ -294,7 +307,7 @@
         <mep-takeoffinstruct></mep-takeoffinstruct>
       </div>
 
-      <div>
+      <div *ngIf="enableOST">
         <div id="input_container">
           <dx-text-box valueChangeEvent="keyup" [showClearButton]="true" class="searchAuditTextBox" id="searchAuditTxt"
              placeholder="&nbsp;&nbsp;Search audit..."
@@ -304,19 +317,21 @@
              http://plnkr.co/edit/7uC5ksmfRbTFMUr1etmu?p=preview-->
           <span id="input_img" class="fas fa-search"></span>
         </div>
-
       </div>
 
-      <dx-popup [width]="1200" [height]="900" [showTitle]="true" title="Let's see if the item already exists"
-        [resizeEnabled]="true" [shading]="false" [dragEnabled]="true" [(visible)]="searchVisible">
+      <dx-popup [width]="1050" [height]="650" [showTitle]="true" titleTemplate="searchTitle"
+        [resizeEnabled]="true" [shading]="true" [dragEnabled]="true" [(visible)]="searchVisible">
         <div *dxTemplate="let data of 'content'">
           <mep-search-item (cancelNewItem)="searchCancelItem($event)" (createJobItem)="searchCreateNewItem($event)"
             (addNewBDItem)="onAddBDItem($event)"></mep-search-item>
         </div>
+        <div *dxTemplate="let data of 'searchTitle'">
+          <div class='popup-center-title'>Let's see if this item already exists</div>
+        </div>
       </dx-popup>
 
       <dx-popup [width]="400" [height]="500" [showTitle]="true" titleTemplate="titleTemp" [dragEnabled]="true"
-        [(visible)]="createJobItemVisible" [resizeEnabled]="true" [shading]="false" [showCloseButton]="false">
+        [(visible)]="createJobItemVisible" [resizeEnabled]="true" [shading]="true" [showCloseButton]="false">
         <div *dxTemplate="let data of 'content'">
           <mep-job-item [jobItem]="createJobItem" (createItem)="onCreateJobItem($event)"
             (cancelItem)="onCancelJobItem($event)"></mep-job-item>

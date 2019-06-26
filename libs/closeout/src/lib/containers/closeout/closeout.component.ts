@@ -1,8 +1,8 @@
-import { EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, FinalPricingPayloadModel } from '@hcworkspace/persist';
+import { EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, FinalPricingPayloadModel, LicenseFacade } from '@hcworkspace/persist';
 import { Component, OnInit, Inject, LOCALE_ID, Input, Output, EventEmitter } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/persist';
 import { getLocaleCurrencySymbol } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { takeWhile } from 'rxjs/operators';
 
 @Component({
@@ -30,10 +30,11 @@ export class CloseoutComponent implements OnInit {
   laborAsync = this.closeoutFacade.labor$;
   finalPricingPayloadModel: FinalPricingPayloadModel;
   alive= true;
+  paramObj = {};
 
   @Output() finalPricingChanged: EventEmitter<FinalPricingPayloadModel> = new EventEmitter();
 
-  constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string, private router: Router) { }
+  constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string, private router: Router, private route: ActivatedRoute) { }
 
   ngOnInit() {
 
@@ -49,7 +50,19 @@ export class CloseoutComponent implements OnInit {
     this.closeoutFacade.finalPricing$.pipe(takeWhile(() => this.alive)).subscribe(x=>{
       //making copy so component values are immutable and redux takes care of state change
        this.finalPricingPayloadModel = {...x}; 
-  });
+    });
+
+
+    // Grab query parameters (https://alligator.io/angular/query-parameters/)
+    if(this.route.queryParamMap){
+      this.route.queryParamMap.subscribe(params => {
+        this.paramObj = {...params.keys, ...params};
+
+        if(this.paramObj["params"] && this.paramObj["params"]["startTab"]) {
+          this.showPanel(this.paramObj["params"]["startTab"]);
+        }
+      });
+    }
   }
 
   onSaveEquipment(e: EquipmentPayloadModel) {

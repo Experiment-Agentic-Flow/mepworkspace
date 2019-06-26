@@ -1,22 +1,24 @@
-import { browser, protractor } from 'protractor'
+import { browser, by, element, $$ } from 'protractor'
 import { SystemLevelTables } from '../pageObjects/systemLevelTable';
+import { AdminDashboard } from '../pageObjects/adminDashboardPage';
+import { DashboardPage } from '../pageObjects/dashboardPage'
 import { LoginPage } from '../pageObjects/loginPage';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.util';
 import { Common } from '../utils/common.util';
 import { NavigationHelper } from '../utils/navigationHelper.util';
-import { WBSCreationWizard } from '../pageObjects/wbsCreationWizardPage';
-import { Libraries } from '../pageObjects/librariesPage';
+import { LeftNavigationPanel } from '../pageObjects/leftNavigationPanel';
 
 const params = browser.params;
 const loginPage = new LoginPage();
 const systemLevelTables = new SystemLevelTables();
-const wbsCreationWizard = new WBSCreationWizard();
-const libraries = new Libraries();
+const leftNavigationPanel = new LeftNavigationPanel();
 const common = new Common();
+const dashboardPage = new DashboardPage();
+const adminDashboard = new AdminDashboard();
 const browserWaitHelper = new BrowserWaitHelper();
 const navigationHelper = new NavigationHelper();
 
-const jsonWBSCreationWizard = require('../testData/wbsCreationWizardData.json');
+const jsonLogin = require('../testData/loginData.json')
 const jsonSystemLevelTable = require('../testData/systemLevelTableData.json');
 
 describe('System Level Table', () => {
@@ -40,69 +42,8 @@ describe('System Level Table', () => {
   });
 
   it('Verify that the System level table has new table button and clicking on it changes to display its selected state', () => {
-    expect(systemLevelTables.newTableButton.getText()).toBe(jsonSystemLevelTable.buttonText.newTable);
     common.verifyPrimaryButtonUXInDefaultAndSelectedState(systemLevelTables.newTableButton, "background-color", jsonSystemLevelTable.colourCodeRgb.newTableButtonDefaultState, jsonSystemLevelTable.colourCodeRgba.newTableButtonDefaultState, jsonSystemLevelTable.colourCodeRgb.newTableButtonSelectedState, jsonSystemLevelTable.colourCodeRgba.newTableButtonSelectedState);
   });
-
-  it('On hover tooltips should be displayed for NEW TABLE button', () => {
-    expect(systemLevelTables.newTableButton.getAttribute("title")).toBe(jsonSystemLevelTable.buttonText.newTable)
-  });
-
-  it('On hover tooltips should be displayed for WBS dropdown option', () => {
-    expect(systemLevelTables.newTableDropDownListItems.first().getAttribute("title")).toBe(jsonSystemLevelTable.toolTips.wbsDropDownOption)
-    systemLevelTables.newTableButton.click();
-  });
-
-  it("Verify that clicking on a new table button should open the drop down list if it is closed and close the drop down list if it is open", () => {
-    common.clickOnComboBoxToOpenOrCloseDropDownList(systemLevelTables.newTableButton, systemLevelTables.newTableDropDownList);
-  })
-
-  it("Verify that pressing the enter key when new table drop down button has focus should open the drop down list if it is closed and close the dropdown if it is open", () => {
-    common.validateKeyboardAccessibilityOfComboBox(libraries.moreButton.first(), protractor.Key.ENTER, systemLevelTables.newTableDropDownList);
-  })
-
-  it("Verify that pressing the space key when new table drop down button has focus should open the drop down list if it is closed and close the dropdown if it is open", () => {
-    common.validateKeyboardAccessibilityOfComboBox(libraries.moreButton.first(), protractor.Key.SPACE, systemLevelTables.newTableDropDownList);
-  })
-
-  it("Verify that the user is able to get rid of the new table drop down by clicking away from it", () => {
-    common.clickAwayFromDropDownListtoCloseDropDownlist(systemLevelTables.newTableButton, systemLevelTables.newTableDropDownList, systemLevelTables.systemLevelTableHeader)
-  })
-
-  it("Verify the drop down menu item\'s content", () => {
-    common.compareDropDownMenuItemsWithExpectedListItems(systemLevelTables.newTableButton, systemLevelTables.newTableDropDownList, systemLevelTables.newTableDropDownListItems, jsonSystemLevelTable.dropDownListItems.newTable)
-  })
-
-  it("Verify that all the new table drop down options are disabled except WBS option", () => {
-    systemLevelTables.ensureOptionIsDisabled(systemLevelTables.newTableDropDownListItems.get(1));
-    systemLevelTables.ensureOptionIsDisabled(systemLevelTables.newTableDropDownListItems.get(2));
-    systemLevelTables.ensureOptionIsDisabled(systemLevelTables.newTableDropDownListItems.get(3));
-    systemLevelTables.ensureOptionIsDisabled(systemLevelTables.newTableDropDownListItems.get(4));
-  })
-
-  it("Verify that the user is able to select the new table drop down option through space key", () => {
-    systemLevelTables.newTableButton.sendKeys(protractor.Key.SPACE, protractor.Key.TAB, protractor.Key.SPACE)
-    browserWaitHelper.waitForTextToBePresentInElement(wbsCreationWizard.wizard1Header, jsonWBSCreationWizard.titles.page1Title);
-    wbsCreationWizard.escIcon.click();
-  })
-
-  it("Verify that the user is able to select the new table drop down option through enter key", () => {
-    systemLevelTables.newTableButton.sendKeys(protractor.Key.ENTER, protractor.Key.TAB, protractor.Key.ENTER)
-    browserWaitHelper.waitForTextToBePresentInElement(wbsCreationWizard.wizard1Header, jsonWBSCreationWizard.titles.page1Title);
-    wbsCreationWizard.escIcon.click();
-  })
-
-  it("Verify that the user is able to navigate through the drop-down list items using arrow down key and select an option from the drop down by space key", () => {
-    systemLevelTables.newTableButton.sendKeys(protractor.Key.SPACE, protractor.Key.DOWN, protractor.Key.SPACE)
-    browserWaitHelper.waitForTextToBePresentInElement(wbsCreationWizard.wizard1Header, jsonWBSCreationWizard.titles.page1Title);
-    wbsCreationWizard.escIcon.click();
-  })
-
-  it("Verify that the user is able to navigate through the drop-down list items using arrow down key and select an option from the drop down by enter key", () => {
-    systemLevelTables.newTableButton.sendKeys(protractor.Key.ENTER, protractor.Key.DOWN, protractor.Key.ENTER)
-    browserWaitHelper.waitForTextToBePresentInElement(wbsCreationWizard.wizard1Header, jsonWBSCreationWizard.titles.page1Title);
-    wbsCreationWizard.escIcon.click();
-  })
 
   it('Verify that scroll bar appears when the user on-hovers on table menu rows layout ', () => {
     common.mouseMove(systemLevelTables.systemTableScrollBar);

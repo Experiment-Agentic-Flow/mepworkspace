@@ -1,9 +1,9 @@
-<div class="container-fluid h-100" [mepBusy]="loading">
+<div class="container-fluid h-100" [mepBusy]="loading" mepBusySize="large">
   <div class="row flex-x1-nowrap h-100">
     <div class="col">
 
       <!-- Drawing Select -->
-      <div class="fixed-top-left-header">
+      <!-- <div class="fixed-top-left-header">
         <div class="row py-2" style="height: 32px;">
           <div class="col-4" style="height:1px;"></div>
           <div class="col text-white">
@@ -17,7 +17,7 @@
             </button>
           </div>
         </div>
-      </div>
+      </div> -->
 
       <!-- Pending command queue -->
       <div *ngIf="pendingCommands?.length > 1" class="card shadow fixed-top-right">

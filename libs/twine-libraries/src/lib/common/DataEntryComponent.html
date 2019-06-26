@@ -11,7 +11,7 @@
                 [isCssNoBorder]="logic.noBorder"
                 [escapeKeyReverts]="logic.textInputEscapeKeyReverts"
                 [restoreFocusOnError]="logic.textInputRestoreFocusOnError"
-                (onEditingCompletedEvent)="logic.onEditCompleted(id, $event)"
+                (editingComplete)="logic.onEditCompleted(id, $event)"
                 (onFocusEvent)="onFocusEvent.next()">
 
     </text-input>

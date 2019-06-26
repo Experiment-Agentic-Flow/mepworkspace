@@ -105,18 +105,16 @@ export class SystemUpdateComponent implements OnInit {
   }
 
   removeSystemForEstimate() {
-    //const result = confirm('Are you sure you want to delete this system?', 'Delete System');
-
     const result = custom({
-      title: "Delete System",
-      message: "Are you sure you want to delete this system?",
+      title: "Remove System",
+      message: "Are you sure you want to remove this system?",
       buttons: [{
         text: "Cancel",
         onClick: (e) => {
           return false;
         }
       }, {
-        text: "Delete",
+        text: "Remove",
         elementAttr: { class: 'modal-delete-button' },
         onClick: (e) => {
           return true;

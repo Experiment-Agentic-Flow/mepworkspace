@@ -14,7 +14,7 @@ import { EstimatesModule } from '@hcworkspace/estimates';
 import { AppRoutingModule } from './app-routing.module';
 import { TakeoffModule } from '@hcworkspace/takeoff';
 import { DrawingsModule } from '@hcworkspace/drawings';
-import { PersistModule } from '@hcworkspace/persist';
+import { PersistModule, AuthFacade, EstimatesFacade } from '@hcworkspace/persist';
 import { AdminpicklistModule } from '@hcworkspace/adminpicklist';
 import { PicklistModule } from '@hcworkspace/picklist';
 import { reducers, metaReducers } from './+state/app.reducer';
@@ -35,6 +35,9 @@ import { loggerConfig } from './module-configs/loggerConfig';
 import { summaryConfig } from './module-configs/summaryConfig';
 import { HotkeyModule } from 'angular2-hotkeys';
 import { utilsConfig } from './module-configs/utilsConfig';
+import { StateService } from '@hcworkspace/summary';
+import { map } from 'rxjs/operators';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -42,7 +45,15 @@ const env = browserWindow['__environment'] || {}
 @NgModule({
   declarations: [AppComponent, ParentnavComponent],
   providers: [
-    DrawingsResolverService
+    DrawingsResolverService,
+    {
+      provide: StateService,
+      useFactory: (estimatesFacade: EstimatesFacade,  authFacade: AuthFacade) => ({
+        userId$: authFacade.userId$,
+        selectedEstimateId$: estimatesFacade.selectedEstimates$.pipe(map(estimate => estimate.id))  
+      }),
+      deps: [EstimatesFacade, AuthFacade]
+    }
   ],
   imports: [
     UtilsCommonModule.forRoot(utilsConfig),

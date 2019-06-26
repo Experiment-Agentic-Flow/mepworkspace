@@ -5,18 +5,17 @@
             <span class="column-heading-cell" [style.width]="column.width + 'px'">{{column.fieldDisplayName}}</span>
         </ng-container>
     </div>
-    <div id="item-form" class="item-list" [style.height]="selected.itemRow ? itemFormHeight : '0px'" style="overflow: auto">
-        <!-- TODO: Hide More -->
+    <div id="item-form" class="item-list" [style.height]="selected.itemRow ? 'auto' : '0px'" style="overflow: auto">
         <item-row-container 
                 [library]="library"
                 [selected]="selected"
                 [itemRow]="selected.itemRow" 
                 [itemColumnInfos]="itemColumnInfos" 
                 [testItemUniqueItemCode]="testItemUniqueItemCode"
-                (fieldChanged)="fieldChanged($event)"
-                (itemAdded)="itemAdded($event)"
-                (itemDeleted)="itemDeleted($event)">
-                (itemDuplicated)="itemDuplicated($event)"></item-row-container>
+                (fieldChanged)="onItemFieldChanged($event)"
+                (itemAdded)="onItemAdded($event)"
+                (itemDeleted)="onItemDeleted($event)"
+                (itemDuplicated)="onItemDuplicated($event)"></item-row-container>
         <br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/><br/>
     </div>
     <div id="items-list" class="item-list" [style.height]="selected.itemRow ? '0px' : 'auto'">
@@ -28,13 +27,13 @@
                     [itemRow]="itemRow" 
                     [itemColumnInfos]="itemColumnInfos" 
                     [testItemUniqueItemCode]="testItemUniqueItemCode"
-                    (fieldChanged)="fieldChanged($event)"
-                    (itemAdded)="itemAdded($event)"
-                    (itemDeleted)="itemDeleted($event)"
-                    (itemDuplicated)="itemDuplicated($event)"></item-row-container>
+                    (fieldChanged)="onItemFieldChanged($event)"
+                    (itemAdded)="onItemAdded($event)"
+                    (itemDeleted)="onItemDeleted($event)"
+                    (itemDuplicated)="onItemDuplicated($event)"></item-row-container>
             </ng-container>
-            <!-- Padding for More -->
-            <div style="height: 60px">&nbsp;</div>
+            <!-- Padding for More and combo -->
+            <div style="height: 300px">&nbsp;</div>
         </cdk-virtual-scroll-viewport>
         
     </div>

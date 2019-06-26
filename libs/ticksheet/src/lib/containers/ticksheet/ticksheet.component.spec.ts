@@ -9,6 +9,8 @@ import { of } from 'rxjs';
 import { DataPersistence } from '@nrwl/nx';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Component, Input } from '@angular/core';
+import { Routes, Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 
 @Component({ selector: 'mep-drawingselect', template: '' })
 class MepDrawingSelectTestDoubleComponent {}
@@ -24,7 +26,11 @@ class MepTakeoffTicksheetTestDoubleComponent {
   @Input() activeAuditTrail;
   @Input() enableOST;
   @Input() currencyCode;
+  @Input() activeCommand;
 }
+
+@Component({ template: '' })
+class FakeComponent {}
 
 class TickSheetStub {
   getMockItems() {
@@ -82,13 +88,18 @@ describe('TicksheetComponent', () => {
   }
 
   beforeEach(async(() => {
+    const routes: Routes = [
+      { path: 'summary', component: FakeComponent }
+    ];
+
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
-        DevextremeTestDoublesModule
+        DevextremeTestDoublesModule,
+        RouterTestingModule.withRoutes(routes)
       ],
       declarations: [TicksheetComponent, MepDrawingSelectTestDoubleComponent,
-        MepTicksheetTotalsTestDoubleComponent, MepTakeoffTicksheetTestDoubleComponent],
+        MepTicksheetTotalsTestDoubleComponent, MepTakeoffTicksheetTestDoubleComponent, FakeComponent],
       providers: [
         DataPersistence,
         { provide: PersistConfigService, useValue: {} },
@@ -119,7 +130,7 @@ describe('TicksheetComponent', () => {
     const facade: TakeoffFacade = TestBed.get(TakeoffFacade);
     const saveSpy = spyOn(facade, 'saveTakeoff');
     component.activeDrawing = { id: 'id', name: 'drawing-a' };
-    
+
     component.onTicksheetDataEvent({});
     expect(saveSpy.calls.argsFor(0)[0].secondaryPayload.drawingName).toEqual('drawing-a');
   });
