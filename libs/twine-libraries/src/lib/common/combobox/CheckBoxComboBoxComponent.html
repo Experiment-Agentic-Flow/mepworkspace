@@ -5,12 +5,13 @@
     <div id="{{id}}" contenteditable="false" class="flexColumnContainer" [ngClass]="(changeStyle)?'align-items':'align-item'" style="display: flex; outline-width: 0px; align-items: center;"
          (click)="onClick()" title="{{title}}">
         <div class="flexColumnFill useEllipses">
-            <span class="selectedText-dropdown-lesspadding role">
+            <span class="selectedText-Dropdwn role">
                 <span [ngClass]="(isSelected)?'selected-Text':''" title="{{selectedText}}" data-placement="top">{{selectedText}}</span>
             </span>
         </div>
         <div [ngClass]="(textStyle)?'combo-icon-medium':'combo-icon'" class="flexColumnStatic" style="cursor: pointer;">
-            <mat-icon *ngIf="icon" [svgIcon]="icon" [ngClass]="[(textStyle)?'svg-icon-medium':'', (changeStyle)?'change-iconColor':'']"></mat-icon>
+            <mat-icon *ngIf="!fontIcon && icon" [svgIcon]="icon" [ngClass]="[(textStyle)?'svg-icon-medium':'', (changeStyle)?'change-iconColor':'']"></mat-icon>
+            <div *ngIf="fontIcon" style="font-size: 24px; margin-left: 2px;"><i [ngClass]="'ticons ticons-' + icon"></i></div>
         </div>
     </div>
     <div id="{{id}}Suggestions" class="dropdown-list" [hidden]="!visible">
