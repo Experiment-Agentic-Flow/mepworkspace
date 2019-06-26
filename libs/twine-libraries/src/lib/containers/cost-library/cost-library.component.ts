@@ -1,4 +1,4 @@
-import { Component, ViewChild, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, Input } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 // TODO: Add common to paths
 import { LocalizationManager } from "../../common/localization/LocalizationManager"
@@ -8,29 +8,38 @@ import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
 import { LibraryDto } from "apps/twineui/src/app/dto/library";
 import { CostCenterDto } from "apps/twineui/src/app/dto/costcenter";
 import { CostDto } from "apps/twineui/src/app/dto/cost";
-import { WbsTypeDto } from "apps/twineui/src/app/dto/wbstype";
-import { ItemVM } from "apps/twineui/src/app/viewModel/item";
 import { CostVM } from "apps/twineui/src/app/viewModel/cost";
-import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
-import { WbsVM } from "apps/twineui/src/app/viewModel/wbs";
-import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
-import { ItemsContainerComponent } from "../../components/costlibraries/ItemsContainer/ItemsContainerComponent"
 import { ItemDto } from 'apps/twineui/src/app/dto/item';
+import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
+import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
+import { ItemVM } from "apps/twineui/src/app/viewModel/item";
+import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
+import { WbsVM } from "apps/twineui/src/app/viewModel/wbs";
+import { WbsTypeDto } from "libs/twine-persist/src/lib/wbses/models/wbstype.model"
+import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
+import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costtype-row/costtype-templates';
+import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
-import { WbsTypeService } from 'libs/twine-persist/src/lib/wbses/services/wbstype.service';
+import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { WbsService } from 'libs/twine-persist/src/lib/wbses/services/wbs.service';
-import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
-import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
-import { Type2ChipConfig, ChipSelection } from '../../components/costlibraries/chip/ChipComponent';
-import { TextInputLogic } from "../../common/textinput/TextInputLogic"
-import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costtype-row/costtype-templates';
-import { FieldUtils } from '../../utils/fieldutils/fieldutils'
-import { FilterSource } from "../../common/filters/filter-source"
+import { WbsTypeService } from 'libs/twine-persist/src/lib/wbses/services/wbstype.service';
+import { tap, catchError } from 'rxjs/operators';
+import { LocalizationManager } from "../../common/localization/LocalizationManager";
+import { TextInputComponent } from '../../common/textinput/TextInputComponent';
+import { TextInputLogic } from "../../common/textinput/TextInputLogic";
+import { ChipSelection, Type2ChipConfig } from '../../components/costlibraries/chip/ChipComponent';
+import { ItemsContainerComponent } from "../../components/costlibraries/ItemsContainer/ItemsContainerComponent";
+import { FieldUtils } from '../../utils/fieldutils/fieldutils';
+import { forkJoin, of } from 'rxjs';
 import * as fc from "../../common/filters/filter-conditions"
+import { FilterSource } from "../../common/filters/filter-source"
 import { Guid } from 'guid-typescript';
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { DataEntryLogic, DataEntryInfo, DataEntryMode } from '../../common/DataEntryLogic';
+import { DataType } from 'wijmo/wijmo';
+
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -38,7 +47,10 @@ import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
   styleUrls: ['./cost-library.component.scss']
 })
 export class CostLibraryComponent implements OnInit, OnDestroy {
+  
   @ViewChild(ItemsContainerComponent) itemsContainerComponent: ItemsContainerComponent;
+
+  @Input() id: string;
 
   library: LibraryDataVM;
 
@@ -67,6 +79,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.library = new LibraryDataVM();
 
     // Don't check required name on blur or user can't cancel, and prefer setting maxLength to validating upon input
+    // (ED - 061419)  Mala has requested that we allow unlimited input and display an error if it is more characters than allowed.
   }
 
   ngOnInit() {
@@ -75,11 +88,24 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       let isSampleLib = costLibraryId == LibraryDataVM.sampleId;
 
       if (!isSampleLib) {
-        this.costLibraryService.getLibraryForSpreadsheet(costLibraryId).subscribe((dto: LibraryDataDto) => {
-          this.library = new LibraryDataVM();
-          this.mapLibraryDtoToVM(dto);
-          this.setBreadcrumbs(this.library.name);
-        });
+
+        var instance = this;
+        forkJoin([
+          this.costLibraryService.getLibraryForSpreadsheet(costLibraryId),  // Can pipe to catch error here if desired.
+          this.wbsTypeService.get<WbsTypeDto[]>(), // Should this get from store?  Maybe since WbsTypes are pretty global.
+          of(CostTypeTemplates.getMockCostTypes())
+        ]).subscribe(
+          ([libraryDto, systemWbsTypeDtos, systemCostTypes]) =>
+          {
+            const systemWbsTypes = systemWbsTypeDtos.map(wbsTypeDto => WbsTypeVM.fromDto(wbsTypeDto));
+            WbsTypeVM.buildHeirarchy(systemWbsTypes);
+
+            // TODO: Probably need to convert system cost types to view models once they are dtos from a service.
+
+            instance.library = LibraryDataVM.fromDto(libraryDto, systemWbsTypes, systemCostTypes);
+            instance.setBreadcrumbs(this.library.name);
+          }),
+          err => console.log(err) // TODO: Handle error correctly.
       } else {
         this.library = this.createMockLibrary(costLibraryId);
         this.setBreadcrumbs(this.library.name);
@@ -492,29 +518,76 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
   */
 
+  // Wbs Types Stuff
+
+  /**
+   * Gets suggestions of possible Wbs types based on the provided string.
+   * @param value The string value to find suggestions for.
+   * @returns An array of suggested Wbs types that may match the provided string value.
+   * @
+   */
+  getAddWbsTypeSuggestions(value: string): WbsTypeVM[] {
+    value = value.toLowerCase();
+    return this.library.systemWbsTypes
+      // Filter to those wbs types that have not already been added.
+      .filter(swt => this.library.wbsTypes.every(wt => wt.id !== swt.id))
+      // Filter to those wbs types that contain the string value (case insensitive).
+      .filter(swt => swt.name.toLowerCase().includes(value));
+      // TODO: Should we sort so that those wbs types that start with the string come first?
+  }
+
+  addWbsTypeValidator(value: string): string {
+    return undefined;
+  }
+
+  onWbsTypeAdd(addMe: WbsTypeVM | undefined) {
+    if(!addMe) {
+      console.log("Adding: Empty");
+      return;
+    }
+
+    console.log("Adding: " + addMe.name);
+
+    var patch = new JsonPatch();
+    patch.add("/workBreakdownTypeIds/-", addMe.id);
+    var library = this.library;
+    this.costLibraryService
+      .update(this.library.id, patch)
+      .subscribe(
+        data => {
+          console.log("Added: " + addMe.name);
+          library.addWbsType(addMe);
+        },
+        err => console.log(err) // TODO: Handle error correctly.
+      );
+  }
+
+  onSelectWbsType(wbsType: WbsTypeVM) {
+    // TODO: filtering items.
+  }
+
+  wbsTypeToStringFormatter(wbsType: WbsTypeVM): string {
+    return wbsType && wbsType.name || "";
+  }
+
   // Cost center stuff
   costCenterIdAdded: string;
-  addingCostCenter = false;
+  addingCostCenter: boolean;
 
-  onAddingCostCenter(){
+  onBeginAddCostCenter(editor: TextInputComponent){
     this.costCenterInput.setInitialValue("");
-    this.addingCostCenter = true;
 
     setTimeout(() => {
-        let elem = document.getElementById("panel2-editor") as HTMLInputElement;
-        if (elem)
-          elem.focus();
+        if (editor)
+          editor.onFocus();
     }, 250);
   }
 
-  applyCostCenterChanges(){
+  applyCostCenterChanges(editor: TextInputComponent) {
     let name = this.costCenterInput.value.trim();
     // Do nothing if center already there
     if (name == "" || this.library.costCenters.any(cc => cc.name === name))
-    {
-      this.addingCostCenter = false;
       return;
-    }
 
     let dto = new CostCenterDto();
     dto.name = name;
@@ -539,12 +612,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   // public for testing
   costCenterAdded(dto: CostCenterDto){
-    let vm = new CostCenterVM();
-    this.mapCostCenterDtoToVM(dto, vm);
+    let vm = CostCenterVM.fromDto(dto);
     this.library.costCenters.push(vm);
     
     this.costCenterIdAdded = vm.id;
     this.addingCostCenter = false;
+    this.itemsContainerComponent.costCenterAdded(vm);
   }
 
   onSelectCostCenter(selection: ChipSelection) {
@@ -827,6 +900,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     library.systemWbsTypes.push(wbs9WbsType);
 
     const wbsJccWbsType = new WbsTypeVM();
+    wbsJccWbsType.id = "10";
     wbsJccWbsType.code = "JobCostCat";
     wbsJccWbsType.name = "Job Cost Category";
     wbsJccWbsType.order = 10;
@@ -1129,7 +1203,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.data1.filterFunc = CostLibraryComponent.filterByItemCode;
       this.data1.useCondition = true;
       this.data1.condition = new fc.NoneCondition();
-  
+      this.data1.isDataNullable = false;
+      
       // Just use library's cost types for now, may get those in use
       this.costTypesWithNone.push({id: CostLibraryComponent.noneCtId, name: LocalizationManager.getElementText("CostType_Name_Blanks")});
       this.library.systemCostTypes.forEach(ct => {
@@ -1210,7 +1285,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       else if (fieldName == "code"){
         const filter = this.data1.dispalySource.firstOrDefault(it => it.text === values["oldValue"]);
         if (filter) {
-            filter.text = values["newValue"];
+            filter.text = values["code"];
         }
       }
     }

@@ -17,7 +17,9 @@ describe('Takeoff Reducer', () => {
       list: null,
       loaded: false,
       footerLaborTotal: null,
-      footerPriceTotal: null
+      footerPriceTotal: null,
+      canvasMetrics: [],
+      auditTrail: []
     });
   });
 

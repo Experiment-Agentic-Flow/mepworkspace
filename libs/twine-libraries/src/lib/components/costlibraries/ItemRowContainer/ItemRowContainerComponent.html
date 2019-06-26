@@ -1,5 +1,5 @@
 <div *ngIf="item" [id]="id" class="item-row-container" (mouseenter)="onMouseEnter()" (mouseleave)="onMouseLeave()">
-    <div class="item-row" [style.background-color]="bgColor">
+    <div class="item-row" [style.background-color]="bgColor" [style.border-left]="itemRow.isExpanded ? '5px solid #009AD9' : '5px solid transparent'">
          <icon-button (click)="onExpandCollapseClick()" 
                     style="width: 32px; padding: 4px; display: table-cell; transform: scale(0.5, 0.5)"
                     icon="common:expand"
@@ -23,64 +23,65 @@
          
                 <!-- [systemCostTypes]="systemCostTypes" -->
  
-        <div id="irmm-{{itemRow.id}}" style="display: table-cell; width: 32px" [hidden]="selected && selected.itemRow && selected.itemRow.isExpanded">
+        <div id="irmm-{{itemRow.id}}" style="display: table-cell; width: 32px">
             <more-menu [items]="menuItems" (onItem)="moreClicked($event)"></more-menu>
         </div>
     </div> 
-    <div style="margin: 16px" [style.border-left]="isSelected ? '5px solid #009AD9' : '5px solid transparent'"
-        [style.display]="itemRow.isExpanded ? 'block' : 'none'">
-        <twn-tabs tabWidth="350px">
-            <twn-tab id="{{id}}-tab1" tabTitle="Costs" i18n-tabTitle="Cost Types@@ItemRowContainer_TabTitle1" icon="common:costtypes" style="background-color:white">
-                <div *ngIf="itemRow.isExpanded && itemRow.costItems.length; else noCost">                 
+    <div style="padding: 16px; background-color: #CFE1EE; border-left: 5px solid #F5F5F5;" [style.display]="itemRow.isExpanded ? 'block' : 'none'">
+        <div [style.border-left]="itemRow.isExpanded ? '5px solid #009AD9' : '5px solid transparent'">
+            <twn-tabs tabWidth="350px">
+                <twn-tab id="{{id}}-tab1" tabTitle="Costs" i18n-tabTitle="Cost Types@@ItemRowContainer_TabTitle1" icon="common:costtypes" style="background-color:white">
+                    <div *ngIf="itemRow.isExpanded && itemRow.costItems.length; else noCost">
+                        <div class="tab-div">
+                            <ng-container *ngFor="let costItem of itemRow.costItems; let row=index">
+                                <item-form-cost-row 
+                                    id="crow-{{row}}"
+                                    [item]="itemRow.item"
+                                    [costItem]="costItem" 
+                                    [jobCostCategoryWbsItems]="itemRow.jobCostCategoryWbsItems" 
+                                    (fieldChanged)="costItemFieldChanged(itemRow, costItem, $event)"></item-form-cost-row>
+                             </ng-container>
+                             <ng-container *ngFor="let grandCostItem of itemRow.grandCostItems">
+                                <item-form-grand-row 
+                                    id="grow-{{row}}"
+                                    [item]="itemRow.item"
+                                    [grandCostItem]="grandCostItem" 
+                                    [updated$]="itemRow.grandCostItemUpdated$"
+                                     (fieldChanged)="grandCostItemFieldChanged(itemRow, grandCostItem, $event)"></item-form-grand-row>
+                             </ng-container>
+                        </div>
+                    </div>
+                    <ng-template #noCost>
+                        <table id="{{id}}-nocost" class="nocost-table">
+                            <tr>
+                                <td>
+                                    <div style="margin-right: 5px; width: 90px; height: 90px">
+                                        <mat-icon svgIcon="common:emptystateitem" inline="true"></mat-icon>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div style="text-align: left">
+                                        <div class="nocost-text" style="font-size: 20px" i18n="Field 1@@ItemRowContainer_NoCost1">No Cost Fields</div>
+                                        <div class="nocost-text" style="font-size: 14px" i18n="Field 2@@ItemRowContainer_NoCost2">Try adding a cost category for this item by selecting from the Cost Types list above.</div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </ng-template>
+                </twn-tab>
+                <twn-tab id="{{id}}-tab2" tabTitle="Work Breakdown Structures" i18n-tabTitle="Work Breakdown Structures@@ItemRowContainer_TabTitle2" icon="common:wbstab">
                     <div class="tab-div">
-                        <ng-container *ngFor="let costItem of itemRow.costItems; let row=index">
-                            <item-form-cost-row 
-                                id="crow-{{row}}"
-                                [item]="itemRow.item"
-                                [costItem]="costItem" 
-                                [jobCostCategoryWbsItems]="itemRow.jobCostCategoryWbsItems" 
-                                (fieldChanged)="costItemFieldChanged(itemRow, costItem, $event)"></item-form-cost-row>
-                         </ng-container>
-                         <ng-container *ngFor="let grandCostItem of itemRow.grandCostItems">
-                            <item-form-grand-row 
-                                id="grow-{{row}}"
-                                [item]="itemRow.item"
-                                [grandCostItem]="grandCostItem" 
-                                [updated$]="itemRow.grandCostItemUpdated$"
-                                 (fieldChanged)="grandCostItemFieldChanged(itemRow, grandCostItem, $event)"></item-form-grand-row>
-                         </ng-container>
+                        <div style="padding-bottom: 8px; margin-left: 16px">
+                            <ng-container *ngFor="let wbsType of wbsTypes">
+                                <wbs-row *ngIf="!wbsType.isJobCostCategory" [library]="library" [wbsType]="wbsType" [item]="item" (collapseLists)="collapseWbsLists($event)" [collapseChildWbsLists]="collapseChildWbsLists"></wbs-row>
+                            </ng-container>
+                        </div>
                     </div>
-                </div>
-                <ng-template #noCost>
-                    <table id="{{id}}-nocost" class="nocost-table">
-                        <tr>
-                            <td>
-                                <div style="margin-right: 5px; width: 90px; height: 90px">
-                                    <mat-icon svgIcon="common:emptystateitem" inline="true"></mat-icon>
-                                </div>
-                            </td>
-                            <td>
-                                <div style="text-align: left">
-                                    <div class="nocost-text" style="font-size: 20px" i18n="Field 1@@ItemRowContainer_NoCost1">No Cost Fields</div>
-                                    <div class="nocost-text" style="font-size: 14px" i18n="Field 2@@ItemRowContainer_NoCost2">Try adding a cost category for this item by selecting from the Cost Types list above.</div>
-                                </div>
-                            </td>
-                        </tr>
-                    </table>
-                </ng-template>
-            </twn-tab>
-            <twn-tab id="{{id}}-tab2" tabTitle="Work Breakdown Structures" i18n-tabTitle="Work Breakdown Structures@@ItemRowContainer_TabTitle2" icon="common:wbstab">
-                <div class="tab-div">
-                    <div style="padding-bottom: 8px; margin-left: 16px">
-                        <ng-container *ngFor="let wbsType of wbsTypes">
-                            <wbs-row *ngIf="!wbsType.isJobCostCategory" [library]="library" [wbsType]="wbsType" [item]="item" (collapseLists)="collapseWbsLists($event)" [collapseChildWbsLists]="collapseChildWbsLists"></wbs-row>
-                        </ng-container>
-                    </div>
-                </div>
-            </twn-tab>
-            <twn-tab id="{{id}}-tab3" tabTitle="Future Stuff" i18n-tabTitle="Future Stuff@@ItemRowContainer_TabTitle3" disabled="true">
-            </twn-tab>
-        </twn-tabs>
+                </twn-tab>
+                <twn-tab id="{{id}}-tab3" tabTitle="Future Stuff" i18n-tabTitle="Future Stuff@@ItemRowContainer_TabTitle3" disabled="true">
+                </twn-tab>
+            </twn-tabs>
+        </div>
     </div>
 </div>
 
