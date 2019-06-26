@@ -54,7 +54,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         {fieldName: "description", fieldDisplayName: "Description", width: 500},
         {fieldName: "formulaId", fieldDisplayName: "Formula", width: 250},
         {fieldName: "takeoffUnit", fieldDisplayName: "Unit", width: 150},
-        {fieldName: "costTypes", fieldDisplayName: "Cost Types", width: 250},
+        {fieldName: "costTypes", fieldDisplayName: "Cost Category", width: 250},
     ];
   
     public focusHelper = new FocusHelper();
