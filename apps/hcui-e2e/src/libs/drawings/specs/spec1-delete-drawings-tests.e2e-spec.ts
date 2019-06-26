@@ -39,14 +39,15 @@ describe('Delete drawing tests', () => {
     it('Test 3 - ensure that drawing can be deleted while being edited', () => {
         drawingsPage.clickEditDrawingButton(0);
         drawingsPage.clickDeleteDrawingButton(0);
+        drawingsPage.clickDeleteDrawingButton(0);
         deleteDrawingPopUpPage.clickDeleteDrawingOnDeleteDrawingDialogue();
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(0);
     });
 
-    it('Test 4 - ensure that changes are saved in estimate after drawing is deleted', async () => {
-        await drawingsPage.clickBackToEstimatesButton();
-        await estimatesPage.clickOnEstimate(estimateName);
-        await expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(0);
-        await drawingsPage.clickBackToEstimatesButton();
+    it('Test 4 - ensure that changes are saved in estimate after drawing is deleted', () => {
+        drawingsPage.clickBackToEstimatesButton();
+        estimatesPage.clickOnEstimate(estimateName);
+        expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(0);
+        drawingsPage.clickBackToEstimatesButton();
     });    
 });
