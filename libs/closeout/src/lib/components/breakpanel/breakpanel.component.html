@@ -16,19 +16,18 @@
 </div>
 
 <ng-template #showChooseBreakdown>
-  <div class="row">
-    <p>Delete your added breakdown to only <br>use a global factor.</p>
+  <div class="delete-breakdown-text">
+    Delete your added breakdown to only use a global factor.
   </div>
-  <div class="row">
-    <h5>Breakdown</h5>
+  <div class="system-select-header">
+    Breakdown
   </div>
-  <div class="row">
+  <div class="select-delete-breakdown">
     <dx-select-box [items]="breakdownType" [value]="selectedBreakdownVal" (onValueChanged)="onValueChanged($event)">
     </dx-select-box>
-    <div style="padding-left:10px;padding-top: 20px;color:#b2b2b7;" class="btn delete-pointer"
-      [class.disabled]="!enableTrashIcon" title="Remove Breakdown"
-      (click)="$event.stopPropagation(); removeBreakdown()">
-      <img src="assets/images/delete_icon.png" id="deleteBreakdownImage">
+    <div [class.disabled]="!enableTrashIcon" title="Remove Breakdown" (click)="$event.stopPropagation(); removeBreakdown()"
+      class="trash-holder">
+      <i class="ticons ticons-trash_outline" id="deleteBreakdownImage"></i>
     </div>
   </div>
 </ng-template>
