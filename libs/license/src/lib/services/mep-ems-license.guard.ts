@@ -13,12 +13,20 @@ export class MepEmsLicenseGuard implements CanActivate {
 
   constructor(private customerService: CustomerFacade, private licenseService: LicenseFacade, private authService: AuthFacade, private router: Router) {  }
 
+  waitForFlags() : Observable<boolean> {
+    return this.licenseService.featureFlagsAcquired$.pipe(
+      watch('wait for flags', 60),
+      filter(acq => acq)
+    )
+  }
+
   waitForSession(): Observable<boolean> {
     return this.authService.sessionAcquired$.pipe(
       watch('licensed session', 60),
       filter(acq => acq),
       switchMap(  () => {
-        return of(true);
+        this.licenseService.fetchFeatureFlags();
+        return this.waitForFlags();
       })
     )
   }
@@ -57,6 +65,7 @@ export class MepEmsLicenseGuard implements CanActivate {
       } )
     )
   }
+
 
   waitForCustomerClaim(): Observable<boolean | UrlTree> {
     return this.licenseService.customerClaimAcquired$.pipe(
