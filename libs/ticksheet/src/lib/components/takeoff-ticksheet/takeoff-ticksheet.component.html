@@ -1,27 +1,9 @@
 <div class="card-body p-0">
   <div class="container" style="max-width: 100%;">
-    <!-- Edit Mode active-->
-    <!-- <div class="row align-items-start" *ngIf="isEditing">
-      <div class="col-12 text-left py-2">
-        <button class="btn btn-lg btn-block"  id="btnSaveData"
-          (click)="$event.stopPropagation; endRun();">
-          End Takeoff
-        </button>
-      </div>
-    </div>
-    <div class="row align-items-start" *ngIf="!isEditing">
-      <div class="text-left" [ngClass]="{'py-2' : enableOST, 'col-12' : enableOST}">
-        <button class="btn btn-warning btn-lg btn-block" id="btnAddItem"
-          (click)="$event.stopPropagation; addItem($event)" [disabled]="!(activeDrawingScale$ | async)">
-          Start Takeoff
-        </button>
-      </div>
-    </div> -->
 
     <div class="row align-items-start">
       <!-- <div class="col" [ngClass]="{'addSearchPanelPadding' : enableOST}"> -->
       <div class="col" [ngClass]="enableOST ? 'ostTicksheet' : 'noOstTicksheet'">
-
 
         <div class="drawing-select-holder" *ngIf="!enableOST">
           <mep-drawingselect (drawingSelectedEvent)="onDrawingSelected($event)"></mep-drawingselect>
@@ -49,8 +31,7 @@
           (onEditingStart)="onEditingStart($event)" [allowColumnResizing]="false"
           (onRowPrepared)="onRowPrepared($event)" (onRowPrepared)="rowPreparedHandler($event)"
           (onRowClick)="rowClicked($event)">
-          <!-- <dxo-search-panel [visible]=!isEditing [width]="150" placeholder="Search audit..." >
-            </dxo-search-panel> -->
+          
           <dxo-paging [enabled]="true"></dxo-paging>
           <dxo-editing mode="row" [allowUpdating]="false" [allowDeleting]="false" [allowAdding]="false"
             [useIcons]="true">
@@ -276,18 +257,6 @@
             {{cell.text}}
           </div>
 
-            <!-- Header Templates -->
-            <!-- <div *dxTemplate="let data of 'ticksheetHeaderAddButton'">
-              <div *ngIf="!isEditing">
-                <div [ngClass]="{'py-2' : enableOST}">
-                  <button class="btn btn-warning btn-lg btn-block shadow" id="btnAddItem"
-                    (click)="$event.stopPropagation; addItem($event)">
-                    Start Takeoff
-                  </button>
-                </div>
-              </div>
-            </div> -->
-
         </dx-data-grid>
       </div>
       <div *ngIf="!(activeDrawingScale$ | async) && enableOST && !ticksheetCollapsed"
@@ -300,10 +269,9 @@
           (cancelCalibrateScaleEvent)="onCancelCalibrateScaleEvent()">
         </mep-drawing-scale>
       </div>
-      <!--only show instructions once scale is defined-->
-      <div *ngIf="enableOST && (activeDrawingScale$ | async) && (allTakeoff$ | async).length===0  && !ticksheetCollapsed"
-        style="max-width: 90%;padding-left:20px;padding-right:10px" id="takeoffInstructPanel">
-        <!--only show instructions if there is not takeoff yet-->
+      
+      <div *ngIf="(activeDrawingScale$ | async) && (allTakeoff$ | async).length === 0 && !this.isEditing"
+        style="max-width: 90%; margin:auto" id="takeoffInstructPanel">
         <mep-takeoffinstruct></mep-takeoffinstruct>
       </div>
 
