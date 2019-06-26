@@ -6,11 +6,11 @@
   <!-- <div class="drawing-select-holder">
     <mep-drawingselect (drawingSelectedEvent)="onDrawingSelected($event)"></mep-drawingselect>
   </div> -->
-  
-  <mep-takeoff-ticksheet [activeDrawing]="activeDrawing" [activeAuditTrail]="activeAuditTrail" [enableOST]="false"
+
+  <mep-takeoff-ticksheet [activeDrawing]="activeDrawing" [activeAuditTrail]="activeAuditTrail" [enableOST]="false" [activeCommand]="activeCommand | async"
     (takeoffTicksheetEvent)="onTicksheetEvent($event)" (takeoffTicksheetDataEvent)="onTicksheetDataEvent($event)" [currencyCode]="currencyCode">
   </mep-takeoff-ticksheet>
-  
+
 </div>
 
 

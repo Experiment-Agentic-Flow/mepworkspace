@@ -20,6 +20,23 @@ const getAllTakeoff = createSelector(
     return isLoaded ? state.list : [];
   }
 );
+
+const getCanvasMetrics = createSelector(
+  getTakeoffState,
+  getLoaded,
+  (state: TakeoffState, isLoaded) => {
+    return isLoaded ? state.canvasMetrics : [];
+  }
+);
+
+const getAuditTrail = createSelector(
+  getTakeoffState,
+  getLoaded,
+  (state: TakeoffState, isLoaded) => {
+    return isLoaded ? state.auditTrail : [];
+  }
+);
+
 const getSelectedId = createSelector(
   getTakeoffState,
   (state: TakeoffState) => state.selectedId
@@ -73,5 +90,7 @@ export const takeoffQuery = {
   getTakeoffCanvasCommands,
   getActiveCanvasCommand,
   getFooterPriceTotal,
-  getFooterLaborTotal
+  getFooterLaborTotal,
+  getCanvasMetrics,
+  getAuditTrail
 };

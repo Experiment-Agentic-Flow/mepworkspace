@@ -38,7 +38,7 @@ describe('SystemhostlistComponent', () => {
 
     fixture = TestBed.createComponent(SystemhostlistComponent);
     component = fixture.componentInstance;
- 
+
 
     const systemSetupViewModelVar = new Array<SystemSetupViewModel>();
     const tenantPicklistsForEstimateVar = new Array<PickListSetupViewModel>();
@@ -87,7 +87,7 @@ describe('SystemhostlistComponent', () => {
 
       });
       component.systemsForEstimate[indexVal].update = false;
-      component.onCancelChanged(indexVal);
+      component.onCancelChanged(null, indexVal);
       expect(component.systemsForEstimate[indexVal].update).toBe(false);
       expect(called).toBe(true);
 

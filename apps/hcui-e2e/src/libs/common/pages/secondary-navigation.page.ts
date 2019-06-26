@@ -33,11 +33,7 @@ export class SecondaryNavigationPage {
 
     clickSystemsLink(): any {
         this.systemsLink.click();
-<<<<<<< HEAD
-        browserWaitUntilUrlIs(browser.baseUrl + '/picklist', 10000);
-=======
         browserWaitUntilUrlIs(browser.baseUrl + '/picklist', 120000);
->>>>>>> develop
     }
 
     clickTicksheetLink(): any {
@@ -47,13 +43,9 @@ export class SecondaryNavigationPage {
 
     clickTakeoffLink(): any {
         this.takeoffLink.click();
-<<<<<<< HEAD
         const takeoffUrl = ExpectedConditions.urlIs(browser.baseUrl + '/takeoff');
         const ticksheetUrl = ExpectedConditions.urlIs(browser.baseUrl + '/ticksheet');
         browser.wait(ExpectedConditions.or(takeoffUrl, ticksheetUrl), 10000);
-=======
-        browserWaitUntilUrlIs(browser.baseUrl + '/takeoff', 120000);
->>>>>>> develop
     }
     
     isSecondaryNavRowDisplayed() : any {

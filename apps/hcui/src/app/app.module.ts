@@ -39,6 +39,7 @@ import { PicklistNavigationService } from '@hcworkspace/picklist';
 import { NavigationService } from './services/navigation.service';
 import { StateService as SummaryStateService } from '@hcworkspace/summary';
 import { map } from 'rxjs/operators';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
