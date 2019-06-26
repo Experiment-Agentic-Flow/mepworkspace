@@ -14,7 +14,6 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
-<<<<<<< HEAD
     // './src/**/spec1-grid-tests.e2e-spec.ts',
     // './src/**/spec2-roll-up-same-items-tests.e2e-spec.ts',
     //'./src/**/spec3-changing-grouping-by-columns-tests.e2e-spec.ts',
@@ -34,9 +33,6 @@ exports.config = {
   //   './src/**/spec24-updating-items-with-changed-netPrice-DM-from-takeoff-tests.e2e-spec.ts'
   './src/**/spec19-no-drawing-full-page-takeoff-sheet-tests.e2e-spec.ts',
   './src/**/spec18-continue-without-drawing-tests.e2e-spec.ts'
-=======
-    // './src/**/spec1-grid-tests.e2e-spec.ts'
->>>>>>> develop
   ],
 
   suites: {

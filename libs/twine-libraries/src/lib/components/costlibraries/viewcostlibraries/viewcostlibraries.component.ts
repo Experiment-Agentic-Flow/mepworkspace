@@ -63,10 +63,10 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
       const online = this.moreMenuItems.firstOrDefault(mmi => mmi.key === VclMoreKeys.statusOnline);
       available.push(online)
     }
-    if (this.costLibraryCollection.length > 1) {
-      const deleteItem = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
-      available.push(deleteItem)
-    }
+    
+    const deleteItem = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
+    available.push(deleteItem)
+
     return available;
   }
 
