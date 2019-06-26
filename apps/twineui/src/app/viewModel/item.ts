@@ -29,6 +29,7 @@ export class ItemVM {
     static fromDto(
         dto: ItemDto,
         systemWbsTypes: WbsTypeVM[],
+        systemWbses: WbsVM[],
         systemCostTypes: CostTypeVM[],
         costCenters: CostCenterVM[]): ItemVM {
             
@@ -55,8 +56,13 @@ export class ItemVM {
             });
         }
 
-        //TODO: map these also
+        //map the item's wbs assignments
         vm.wbses = {};
+        Object.keys(dto.workBreakDownIds).forEach( key => {
+            let wbsid = dto.workBreakDownIds[key];
+            let wbsvm = systemWbses.find(w => w.id == wbsid);
+            vm.wbses[key] = wbsvm;
+        });
 
         return vm;
     }
