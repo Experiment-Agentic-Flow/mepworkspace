@@ -29,11 +29,11 @@
     data-toggle="dropdown" aria-haspopup="true" aria-expanded="true"    
     [keysdown]="'Enter'" (keysdown)="input.blur()" />
   <ul id="{{id}}-input-suggestions" 
-    class="dropdown-menu dropdown-menu-right" 
+    class="dropdown-menu dropdown-menu-right float w-100" 
     tabindex="0"
     attr.aria-labelledby="{{id}}-input">
     <li #option id="{{id}}-input-suggestions-option-{{i}}"
-      class="dropdown-item is"
+      class="dropdown-item useEllipses"
       tabindex="0"
       *ngFor="let item of dropdownSource.items; index as i;"
       click-on-enter-or-space
