@@ -39,11 +39,7 @@ import { TestFormComponent } from './reactive/TestFormComponent'
 import { TextInput1Component } from './reactive/TextInput1Component'
 import { TextInputComponent } from './textinput/TextInputComponent';
 import { TextInputErrorComponent } from './textinput/TextInputErrorComponent';
-import { SnackbarComponent } from "./snackbar/SnackbarComponent"
-import { FilterComboBoxComponent } from "./filters/filter-combobox-component"
-import { FilterComponent } from "./filters/filter-component"
 import { PlusMinusTextInputComponent } from './PlusMinusTextInputComponent';
-import { FilterConditionComponent } from './filters/filter-condition-component';
 
 @NgModule({
   imports: [

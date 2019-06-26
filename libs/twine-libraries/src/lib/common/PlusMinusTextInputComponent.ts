@@ -104,7 +104,6 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
             this.textInput.value = newValue.toString();
 
         this.textInput.focused = true;
-        this.onFocusEvent.emit();
         this.onClickPlusEvent.emit();
     }
 
@@ -120,7 +119,6 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
         }
 
         this.textInput.focused = true;
-        this.onFocusEvent.emit();
         this.onClickMinusEvent.emit();
     }
 
