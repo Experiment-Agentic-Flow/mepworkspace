@@ -14,9 +14,11 @@ import { BehaviorSubject } from 'rxjs';
   providedIn: 'root'
 })
 export class TakeoffFacade {
- 
+
   loaded$ = this.store.select(takeoffQuery.getLoaded);
   allTakeoff$ = this.store.select(takeoffQuery.getAllTakeoff);
+  canvasMetrics$ = this.store.select(takeoffQuery.getCanvasMetrics);
+  auditTrail$ = this.store.select(takeoffQuery.getAuditTrail);
   selectedTakeoff$ = this.store.select(takeoffQuery.getSelectedTakeoff);
   canvasCommands$ = this.store.select(takeoffQuery.getTakeoffCanvasCommands);
   activeCommand$ = this.store.select(takeoffQuery.getActiveCanvasCommand);
@@ -28,7 +30,7 @@ export class TakeoffFacade {
 
   constructor(private store: Store<{ takeoff: TakeoffState }>) {}
 
-  
+
  CollapseTicksheetPanel(ticksheetPanelCollapsed: boolean){
   this.collapseTicksheetPanel.next(ticksheetPanelCollapsed);
 }

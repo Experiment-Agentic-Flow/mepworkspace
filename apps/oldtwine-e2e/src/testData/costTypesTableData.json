@@ -19,7 +19,11 @@
         "otherText": "Other",
         "costCategoryColumn": "Cost Category",
         "costTypeColumn": "Cost Type",
-        "dateModifiedColumn": "Date Modified"
+        "dateModifiedColumn": "Date Modified",
+        "dateModified": "Date Modified:",
+        "lastModifiedBy": "Last Modified By:",
+        "createdOn": "Created On:",
+        "trimbleInc": "Trimble Inc"
     },
     "dropDownListItems": {
         "moreButtonDropDownListItems": [
@@ -52,5 +56,9 @@
     "errorString": {
         "maxLengthError": "This field must be no more than 30 characters long",
         "duplicationError": "Duplicate cost types not permitted"
+    },
+    "textBoxInput": {
+        "alphaNumericSplChar": "1`~!@#$%^&*)_+-=}|]:;'<>?,./q"
     }
+
 }
