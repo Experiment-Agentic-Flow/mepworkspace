@@ -25,7 +25,7 @@ class BusyStubDirective {
   @Input() mepBusySize;
 }
 
-fdescribe('DrawingSelectComponent', () => {
+describe('DrawingSelectComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -66,28 +66,7 @@ fdescribe('DrawingSelectComponent', () => {
     const emissions = [];
     component.sortedDrawings$.subscribe(v => emissions.push(v));
 
-    const realDrawings = emissions[0].filter(drawing => drawing.id !== 'selected-estimate-id');
-
-    expect(realDrawings).toEqual([{ id: 'drawing-2', order: 0 }, { id: 'drawing-3', order: 1 }, { id: 'drawing-1', order: 2 }]);
-  });
-
-  it('sortedDrawings$ should append drawing with estimate id', () => {
-    const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-    drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-1', order: 2 }, { id: 'drawing-2', order: 0 }, { id: 'drawing-3', order: 1 }]);
-
-    const stateService: StateService = TestBed.get(StateService);
-    stateService.selectedEstimateId$ = of('selected-estimate-id');
-
-    const fixture = TestBed.createComponent(DrawingSelectComponent)
-    fixture.detectChanges();
-    const component = fixture.componentInstance;
-
-    const emissions = [];
-    component.sortedDrawings$.subscribe(v => emissions.push(v));
-
-    const lastDrawing = emissions[0][emissions[0].length -1];
-
-    expect(lastDrawing).toEqual({ id: 'selected-estimate-id', name: 'No drawing' });
+    expect(emissions).toEqual([[{ id: 'drawing-2', order: 0 }, { id: 'drawing-3', order: 1 }, { id: 'drawing-1', order: 2 }]]);
   });
 
   it('should select the first drawing on init', () => {
