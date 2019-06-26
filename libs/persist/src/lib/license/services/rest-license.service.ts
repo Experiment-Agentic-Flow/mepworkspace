@@ -87,6 +87,11 @@ export class RestLicenseService {
   }
   
 
+  requestFeatureFlags(): Observable<string[]> {
+    console.log('calling feature flag service')
+    return this.httpClient.get<string[]>(this.env.featureFlagURI + '/flags/listavailable').pipe();
+  }
+
 
   /**
  * Handle Http operation that failed.
