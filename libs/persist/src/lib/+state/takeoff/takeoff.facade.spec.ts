@@ -46,7 +46,9 @@ describe('TakeoffFacade', () => {
       list: null,
       loaded: false,
       footerLaborTotal: null,
-      footerPriceTotal: null
+      footerPriceTotal: null,
+      canvasMetrics: [],
+      auditTrail: []
     });
   });
 
@@ -149,7 +151,7 @@ describe('TakeoffFacade', () => {
         footerPriceTotal = await readFirst(facade.footerPriceTotal$);
         footerLaborTotal = await readFirst(facade.footerLaborTotal$);
 
-        
+
         expect(list.length).toBe(2);
         expect(isLoaded).toBe(true);
         expect(Number(footerPriceTotal)).toEqual(2.00);
@@ -379,7 +381,7 @@ function defineMockData() {
     createTakeoffModelMock2.primaryPayload = canvasObjectMockList,
     createTakeoffModelMock2.secondaryPayload = secondaryPayload1;
 
-  
+
   const takeoffViewModelList: TakeoffViewModel[] = new Array<TakeoffViewModel>();
   takeoffViewModelList.push(createTakeoffModelMock1);
   takeoffViewModelList.push(createTakeoffModelMock2);

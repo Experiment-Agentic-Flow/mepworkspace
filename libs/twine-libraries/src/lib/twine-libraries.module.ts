@@ -14,6 +14,7 @@ import { CostLibraryComponent } from './containers/cost-library/cost-library.com
 import { CostLibrarySettingsComponent } from "./components/costlibraries/cost-library-settings/cost-library-settings.component";
 import { CosttypeRowComponent } from './components/costtype-row/costtype-row.component';
 import { CosttypeTableComponent } from './components/costtypes/costtypes.component';
+import { CosttypesettingsComponent } from './components/costtypesettings/costtypesettings.component';
 import { CreateComponent } from './components/costlibraries/create/create.component';
 import { DragDropModule } from "@angular/cdk/drag-drop";
 import { FormsModule } from '@angular/forms';
@@ -28,9 +29,8 @@ import { Route } from '@angular/router';
 import { ScrollDispatchModule } from "@angular/cdk/scrolling";
 import { SystemlevelTablesComponent } from './components/systemlevel-tables/systemlevel-tables.component';
 import { ViewCostLibrariesComponent } from './components/costlibraries/viewcostlibraries/viewcostlibraries.component';
-import { WbsRowComponent } from './components/costlibraries/wbs-row/wbs-row';
-import { CosttypesettingsComponent } from './components/costtypesettings/costtypesettings.component';
 import { WbsCreateComponent } from './components/costlibraries/wbs-create/wbs-create.component';
+import { WbsRowComponent } from './components/costlibraries/wbs-row/wbs-row';
 
 
 export const librariesRoutes: Route[] = [
@@ -61,6 +61,7 @@ export const librariesRoutes: Route[] = [
     CostLibrarySettingsComponent,
     CosttypeRowComponent,
     CosttypeTableComponent,
+    CosttypesettingsComponent,  
     CreateComponent,
     ItemFormCostRowComponent,
     ItemFormGrandRowComponent,    
@@ -70,10 +71,8 @@ export const librariesRoutes: Route[] = [
     LibrariesComponent,
     SystemlevelTablesComponent,
     ViewCostLibrariesComponent,
-    WbsRowComponent,
-    CosttypesettingsComponent,
-  
-    WbsCreateComponent
+    WbsCreateComponent,
+    WbsRowComponent
   ],
   providers: [
     CreateComponent

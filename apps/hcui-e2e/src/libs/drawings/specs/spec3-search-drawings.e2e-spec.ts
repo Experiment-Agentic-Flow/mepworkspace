@@ -27,7 +27,7 @@ describe('Search drawings tests', ()=>{
         });        
     });
 
-    it('FAILING !! - Test 2 - ensure that real time filter is applied and displayed drawing names are correct', ()=> {
+    it('Test 2 - ensure that real time filter is applied and displayed drawing names are correct', ()=> {
         drawingsPage.getAllDrawingNames().then((drawings) => {
             expect(drawings).toEqual(['E3.01 Level 1 Lighting Plan','E3.1 - Trimble WCO','E3.02 Level 2 Lighting Plan','E3.03 Level 3 Lighting Plan']);
         });      
@@ -40,7 +40,7 @@ describe('Search drawings tests', ()=>{
         });
     });
 
-    it('FAILING !! - Test 4 - ensure that further real time filter is applied and displayed drawing names are correct', ()=> {
+    it('Test 4 - ensure that further real time filter is applied and displayed drawing names are correct', ()=> {
         drawingsPage.getAllDrawingNames().then((drawings) => {
             expect(drawings).toEqual(['E3.01 Level 1 Lighting Plan','E3.02 Level 2 Lighting Plan','E3.03 Level 3 Lighting Plan']);
         });
@@ -53,7 +53,7 @@ describe('Search drawings tests', ()=>{
         });
     });
 
-    it('FAILING !! - Test 6 - ensure that clearing filter is applied automatically and displayed drawing names are correct', ()=> {     
+    it('Test 6 - ensure that clearing filter is applied automatically and displayed drawing names are correct', ()=> {     
         drawingsPage.getAllDrawingNames().then((drawings) => {
             expect(drawings).toEqual(['E3.01 Level 1 Lighting Plan','E3.1 - Trimble WCO','E3.02 Level 2 Lighting Plan','E3.03 Level 3 Lighting Plan']);
         });
@@ -66,7 +66,7 @@ describe('Search drawings tests', ()=>{
         });
     });
 
-    it('FAILING !! - Test 8 - ensure that clear filter is applied automatically and displyed drawing names are correct', () => {        
+    it('Test 8 - ensure that clear filter is applied automatically and displyed drawing names are correct', () => {        
         drawingsPage.getAllDrawingNames().then((drawings) => {
             expect(drawings).toEqual(['E1.1 - Trimble WCO','E3.01 Level 1 Lighting Plan','E3.1 - Trimble WCO','E3.02 Level 2 Lighting Plan','E3.03 Level 3 Lighting Plan']);
         });
@@ -80,7 +80,7 @@ describe('Search drawings tests', ()=>{
         });
     });
 
-    it('FAILING !! - Test 10 - ensure that correct drawings are displayed in the list', ()=> {
+    it('Test 10 - ensure that correct drawings are displayed in the list', ()=> {
         drawingsPage.getAllDrawingNames().then((drawings) => {
             expect(drawings).toEqual(['E1.1 - Trimble WCO','E3.1 - Trimble WCO']);
         });

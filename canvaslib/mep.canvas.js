@@ -29838,7 +29838,7 @@ var MEPCanvas = (function(self) {
     }
 
     self.callback({
-      name: "loadAnnotationsCallback",
+      name: self.CALLBACK.loadAnnotationsCallback,
       type: "notify",
       data: { notifyConnectedClient: true }
     });
@@ -29863,7 +29863,7 @@ var MEPCanvas = (function(self) {
 
   function clearAnnotations() {
     self.callback({
-      name: "unloadAnnotationsCallback",
+      name: self.CALLBACK.unloadAnnotationsCallback,
       type: "notify",
       data: { notifyConnectedClient: false }
     });
@@ -29893,12 +29893,12 @@ var MEPCanvas = (function(self) {
       self.runInProgress = false;
       enableAll();
     }
-
+    self.canvas.fire(self.EVENTS.startRun, {tool: tool});
     setHoverCursor(tool);
   }
 
   function changeMode(mode) {
-    self.canvas.fire("custom:toggleCrosshair");
+    self.canvas.fire(self.EVENTS.toggleCrosshair);
     if (self.mode.name === mode.name) {
       self.mode.name = "Select";
     } else {
@@ -30614,11 +30614,11 @@ var MEPCanvas = (function(self) {
   }
 
   function endRun(continueRun) {
-    self.canvas.fire("custom:endRun", { continueRun: continueRun });
+    self.canvas.fire(self.EVENTS.endRun, { continueRun: continueRun });
   }
 
   function sendElevationChange(elevation) {
-    self.canvas.fire("custom:setElevation", { elevation: elevation });
+    self.canvas.fire(self.EVENTS.setElevation, { elevation: elevation });
   }
 
   function deleteAnnotation(deleteObject, removeGroup) {
@@ -30642,7 +30642,7 @@ var MEPCanvas = (function(self) {
   }
 
   function cancelRun(isExternal) {
-    self.canvas.fire("custom:cancelRun", isExternal);
+    self.canvas.fire(self.EVENTS.cancelRun, isExternal);
   }
 
   function setUoMList(uomList) {
@@ -30655,10 +30655,10 @@ var MEPCanvas = (function(self) {
   }
   function setCalibrateKnownLength(knownLength) {
     self.knownLength = knownLength;
-    self.canvas.fire("custom:calculateCalibration");
+    self.canvas.fire(self.EVENTS.calculateCalibration);
   }
   function cleanupCalibration() {
-    self.canvas.fire("custom:cleanupCalibration");
+    self.canvas.fire(self.EVENTS.cleanupCalibration);
   }
 
   function setDrawingScale(scale) {
@@ -31498,6 +31498,8 @@ var MEPCanvas = (function (self) {
         notifyActionPreventedCallBack: 'notifyActionPreventedCallBack',
         startLoadScreenCallBack: 'startLoadScreenCallBack',
         completeLoadScreenCallBack: 'completeLoadScreenCallBack',
+        loadAnnotationsCallback: 'loadAnnotationsCallback',        
+        unloadAnnotationsCallback: 'unloadAnnotationsCallback',
         objectsSelectedCallBack: 'objectsSelectedCallBack',
         deleteAnnotationCallBack: 'deleteAnnotationCallBack',
         toolChangedCallBack: 'toolChangedCallBack',
@@ -31516,6 +31518,17 @@ var MEPCanvas = (function (self) {
         linkedViewInitialPointPlaced: 'linkedViewInitialPointPlaced',
         linkedViewSecondaryPointPlaced: 'linkedViewSecondaryPointPlaced'
     };
+
+    self.EVENTS = {
+        startRun: 'custom:startRun',
+        endRun: 'custom:endRun',
+        cancelRun: 'custom:cancelRun',
+        toggleCrosshair: 'custom:toggleCrosshair',
+        setElevation: 'custom:setElevation',
+        calculateCalibration: 'custom:calculateCalibration',
+        cleanupCalibration: 'custom:cleanupCalibration',
+        newObjectAdded: 'custom:newObjectAdded'
+    }
 
     return self;
 }(MEPCanvas || {}));
@@ -33372,7 +33385,7 @@ var MEPCanvas = (function(self) {
   //Object event functions, handlers for object moving, modified and added events
 
   self.bindObjectEvents = function() {
-    self.canvas.on("custom:newObjectAdded", onNewObjectAdded);
+    self.canvas.on(self.EVENTS.newObjectAdded, onNewObjectAdded);
     self.canvas.on("object:moving", onObjectMoving);
     self.canvas.on("object:modified", onObjectModified);
     self.canvas.on("key:down", onKeyDown);
@@ -33646,7 +33659,7 @@ var MEPCanvas = (function (self) {
 
             });
 
-        self.canvas.on('custom:toggleCrosshair', function (e) {
+        self.canvas.on(self.EVENTS.toggleCrosshair, function (e) {
             self.canvas.remove(horizontalLine);
             self.canvas.remove(verticalLine);
             self.canvas.requestRenderAll();
@@ -34524,7 +34537,7 @@ var MEPCanvas = (function (self) {
                           );
                         runStarted = false;
                         self.canvas.add(circle2);
-                        self.canvas.fire('custom:calculateCalibration');
+                        self.canvas.fire(self.EVENTS.calculateCalibration);
                     }
 
 
@@ -34564,7 +34577,7 @@ var MEPCanvas = (function (self) {
                 }
             });
 
-        self.canvas.on('custom:calculateCalibration',
+        self.canvas.on(self.EVENTS.calculateCalibration,
             function(o) {
                 if (self.knownLength.value > 0 &&
                     self.knownLength.uom !== null &&
@@ -34575,7 +34588,7 @@ var MEPCanvas = (function (self) {
 
             });
 
-        self.canvas.on('custom:cleanupCalibration',
+        self.canvas.on(self.EVENTS.cleanupCalibration,
             function(o) {
                 if (self.calibratingScale) {
                     self.canvas.remove(circle);
@@ -34737,7 +34750,7 @@ var MEPCanvas = (function (self) {
                             self.canvas.remove(circle);
                         } else {
                             circle.setCoords();
-                            self.canvas.fire('custom:newObjectAdded', circle);
+                            self.canvas.fire(self.EVENTS.newObjectAdded, circle);
                             circle = null;
                             options.groupId = '';
                             options.detailScaleMultiplier = null;
@@ -34797,11 +34810,11 @@ var MEPCanvas = (function(self) {
     var polarActive = false;
 
     self.canvas.on("mouse:up", function(event) {
-      if (isConnectedLine()) {
-        if (self.isIsoMode && self.keys.manager.isCapturing()) {
-          self.keys.manager.endCapture();
-        }
-      }
+      // if (isConnectedLine()) {
+      //   if (self.isIsoMode && self.keys.manager.isCapturing()) {
+      //     self.keys.manager.endCapture();
+      //   }
+      // }
 
       // if we are capturing keyboard input, we need to finish with
       //  space or esc before we can draw the endpoint
@@ -34883,13 +34896,10 @@ var MEPCanvas = (function(self) {
 
           if (lines.length === 0) {
             var connection = [{ attach: "start", line: line }];
-          //  var connectionId = [{ attach: "start", lineId: line.id }];
+            //  var connectionId = [{ attach: "start", lineId: line.id }];
             circle = self.objects.buildCircle(options, line.x1, line.y1, null, line);
 
-            self.connections.connect(
-              circle,
-              connection
-            );
+            self.connections.connect(circle, connection);
 
             if (self.tool.continuedRun) {
               //update the first point with the continued run info if this is a continued run
@@ -34911,20 +34921,14 @@ var MEPCanvas = (function(self) {
             }
           } else if (polarActive) {
             var connections = [{ attach: "end", line: lines[lines.length - 1] }, { attach: "start", line: line }];
-           // var connectionIds = [{ attach: "end", lineId: lines[lines.length - 1].id }, { attach: "start", lineId: line.id }];
+            // var connectionIds = [{ attach: "end", lineId: lines[lines.length - 1].id }, { attach: "start", lineId: line.id }];
             circle = self.objects.buildCircle(options, lines[lines.length - 1].x2, lines[lines.length - 1].y2, lines[lines.length - 1], line);
-            self.connections.connect(
-              circle,
-              connections
-            );
+            self.connections.connect(circle, connections);
           } else {
             var connections2 = [{ attach: "end", line: lines[lines.length - 1] }, { attach: "start", line: line }];
-          //  var connection2Ids = [{ attach: "end", lineId: lines[lines.length - 1].id }, { attach: "start", lineId: line.id }];
+            //  var connection2Ids = [{ attach: "end", lineId: lines[lines.length - 1].id }, { attach: "start", lineId: line.id }];
             circle = self.objects.buildCircle(options, line.x1, line.y1, lines[lines.length - 1], line);
-            self.connections.connect(
-              circle,
-              connections2
-            );
+            self.connections.connect(circle, connections2);
           }
 
           if (self.keys.active === self.keybindings["disconnect"] || self.keys.active === self.keybindings["disconnect"].toUpperCase()) {
@@ -35060,12 +35064,9 @@ var MEPCanvas = (function(self) {
             self.canvas.add(line);
 
             var connection = [{ attach: "start", line: line }];
-          //  var connectionId = { attach: "start", lineId: line.id };
-           // lastCircle.connectionIds.push(connectionId);
-            self.connections.connect(
-              lastCircle,
-              connection
-            );
+            //  var connectionId = { attach: "start", lineId: line.id };
+            // lastCircle.connectionIds.push(connectionId);
+            self.connections.connect(lastCircle, connection);
 
             lastCircle.line2 = line;
             lastCircle.line2Id = line.id;
@@ -35141,7 +35142,11 @@ var MEPCanvas = (function(self) {
           /* end run */
           endRun();
         } else if (e.which === self.HOTKEYS.Escape) {
-          cancelRun();
+          if (objectsToSave.length > 1) {
+            undo();
+          } else {
+            cancelRun();
+          }
         } else if (e.key === self.keybindings["disconnect"]) {
           //disconnected Run
           line.counted = false;
@@ -35157,13 +35162,13 @@ var MEPCanvas = (function(self) {
       }
     });
 
-    self.canvas.on("custom:endRun", function(e) {
+    self.canvas.on(self.EVENTS.endRun, function(e) {
       if (isConnectedLine()) {
         endRun(e.continueRun);
       }
     });
 
-    self.canvas.on("custom:setElevation", function(e) {
+    self.canvas.on(self.EVENTS.setElevation, function(e) {
       if (isConnectedLine()) {
         setElevation(e.elevation);
       }
@@ -35371,15 +35376,40 @@ var MEPCanvas = (function(self) {
         resetToolState();
         self.canvas.renderAll();
       } else {
+        cancelRun(false);
         //cant create a single point in a run
       }
     }
 
-    self.canvas.on("custom:cancelRun", function(external) {
+    self.canvas.on(self.EVENTS.cancelRun, function(external) {
       if (isConnectedLine()) {
         cancelRun(external);
       }
     });
+
+    function undo() {
+      //remove working line
+      if (line && line.decorations) line.removeDecorations();
+      self.canvas.remove(line);
+      //set working line to last saved line
+
+      //remove last circle and last saved line
+      self.canvas.remove(objectsToSave[objectsToSave.length - 1]);
+      if (objectsToSave[objectsToSave.length - 1].decorations) objectsToSave[objectsToSave.length - 1].removeDecorations();
+      objectsToSave.pop();
+      self.canvas.remove(objectsToSave[objectsToSave.length - 1]);
+      if (objectsToSave[objectsToSave.length - 1].decorations) objectsToSave[objectsToSave.length - 1].removeDecorations();
+      objectsToSave.pop();
+      if (objectsToSave.length > 1) {
+        line = objectsToSave[objectsToSave.length - 1].connections[1].line;
+      } else if (objectsToSave.length === 1) {
+        line = objectsToSave[objectsToSave.length - 1].connections[0].line;
+      }
+      options.ordinal = options.ordinal - 2; 
+      self.canvas.add(line);
+      line.showDecorations(false);
+      self.canvas.renderAll();
+    }
 
     function cancelRun(external) {
       runStarted = false;
@@ -35594,14 +35624,14 @@ var MEPCanvas = (function (self) {
                 }
             });
 
-        self.canvas.on('custom:endRun',
+        self.canvas.on(self.EVENTS.endRun,
             function (e) {
                 if (isConnectedPolygon()) {
                     endRun();
                 }
             });
 
-        self.canvas.on('custom:cancelRun',
+        self.canvas.on(self.EVENTS.cancelRun,
             function (external) {
                 if (isConnectedPolygon()) {
                     cancelRun(external);
@@ -35988,12 +36018,7 @@ var MEPCanvas = (function (self) {
 
                 var path = self.objects.buildPath(event.path, options);
                 objectsToSave.push(path);
-                //self.canvas.fire('custom:newObjectAdded', path);
-                //self.utils.resetActiveTool();
-
-                //options.groupId = '';
                 self.currentRun = objectsToSave;
-                //  self.getCurrentRunCallBack();
                 self.callback({ name: self.CALLBACK.getCurrentRunCallBack, type: "notify", data: { currentRun: self.currentRun } });
             });
 
@@ -36007,14 +36032,14 @@ var MEPCanvas = (function (self) {
                 }
             });
 
-        self.canvas.on('custom:endRun',
+        self.canvas.on(self.EVENTS.endRun,
             function () {
                 if (isHighlighter()) {
                     endRun();
                 }
             });
 
-        self.canvas.on('custom:cancelRun',
+        self.canvas.on(self.EVENTS.cancelRun,
             function (external) {
                 if (isHighlighter()) {
                     cancelRun(external);
@@ -36158,14 +36183,14 @@ var MEPCanvas = (function (self) {
                 }
             });
 
-        self.canvas.on('custom:endRun',
+        self.canvas.on(self.EVENTS.endRun,
             function () {
                 if (isLinkedView()) {
                     endRun();
                 }
             });
 
-        self.canvas.on('custom:cancelRun',
+        self.canvas.on(self.EVENTS.cancelRun,
             function (external) {
                 if (isLinkedView()) {
                     cancelRun(external);
@@ -36237,194 +36262,200 @@ var MEPCanvas = (function (self) {
 
     return self;
 }(MEPCanvas || {}));
-var MEPCanvas = (function (self) {
-
-    self.bindToolPointSVGGroup = function () {
-        var isPointGroup = function () {
-            return self.tool && 'pointGroup' === self.tool.name;
-        };
-
-        var runStarted;
-        var objectsToSave = [];
-        var additionStarts = 0;
-        var additionStarted = false;
-        var draggedPoint = null;
-
-        var options = {
-            groupId: '',
-            groupType: 'pointGroup',
-            ordinal: 0,
-            counted: true
-        };
-
-        self.canvas.on('mouse:up',
-            function (event) {
-
-                if (isPointGroup() && event.e.button === 0 && !draggedPoint) {
-                    options.groupId = self.tool.groupId;
-
-                    if(self.tool.groupId)
-                        options.groupId = self.tool.groupId;
-
-                    if (self.tool.takeoffId !== null && self.tool.takeoffId !== '') {
-                        options.counted = true;
-                        options.takeoffId = self.tool.takeoffId;
-                        options.takeoffItem = self.tool.takeoffItem;
-                    }
-
-                    if (!options.groupId) {
-                        options.groupId = self.utils.generateGuid();
-                        self.tool.groupId = options.groupId;
-     
-                    } else if (options.groupId !== '' && self.tool.isAddition && !additionStarted) {
-                        var group = self.selectors.getObjectGroup(options.groupId);
-                        group = _.sortBy(group, 'ordinal');
-                        additionStarts = group.length;
-                        var lastPoint = _.last(group, 1);
-                        options.ordinal = lastPoint.ordinal;
-                        options.fill = lastPoint.fill;
-                        options.stroke = lastPoint.stroke;
-                        options.radius = lastPoint.radius;
-                        options.baseFill = lastPoint.baseFill;
-                        options.baseStroke = lastPoint.baseStroke;
-                        options.baseVertexStroke = lastPoint.baseVertexStroke;
-                        options.vertexStroke = lastPoint.stroke;
-                        options.strokeWidth = lastPoint.strokeWidth;
-                        options.takeoffId = lastPoint.takeoffId;
-                        options.takeoffItem = lastPoint.takeoffItem;
-                        options.jobId = lastPoint.jobId;
-                        options.jobName = lastPoint.jobName;
-                        self.tool.activeSymbolPath = lastPoint.svgPath;                         
-                        self.tool.svgWidth = lastPoint.width;
-                        self.tool.svgHeight = lastPoint.height;
-                        options.counted = true;
-
-                        for (var i = 0; i < group.length; i++) {
-                            objectsToSave.push(group[i]);
-                        }
-                        additionStarted = true;
-                    }
-                    runStarted = true;
-                    var pointer = self.canvas.getPointer(event.e);
-
-                    options.ordinal = options.ordinal + 1;
-
-                    var svgPath = self.tool.activeSymbolPath;
-                    options.svgPath = svgPath;
-
-                    if (svgPath) {
-                        options.width = self.tool.svgWidth ? self.tool.svgWidth : 100;
-                        options.height = self.tool.svgHeight ? self.tool.svgHeight : 50;
-
-                        fabric.loadSVGFromURL(svgPath,
-                            function (objects) {
-                                var point = self.objects.buildPathGroup(options, objects, pointer);
-                                self.utils.setObjectSpecialStyle(point);
-                                point.scaleToWidth(options.width);
-                                point.scaleToHeight(options.height);
-                                self.canvas.add(point);
-                                objectsToSave.push(point);
-                                self.currentRun = objectsToSave;
-                               // self.getCurrentRunCallBack();
-                               self.callback({ name: self.CALLBACK.getCurrentRunCallBack, type: "notify", data: { currentRun: self.currentRun } }); 
-                               self.canvas.renderAll();
-
-                            });
-                    } else {
-                        options.width = 25;
-                        options.height = 25;
-                        var point = self.objects.buildCircle(options, pointer.x, pointer.y, null, null);
-                        self.utils.setObjectSpecialStyle(point);
-                        self.canvas.add(point);
-                        objectsToSave.push(point);
-                        self.currentRun = objectsToSave;
-                       // self.getCurrentRunCallBack();
-                       self.callback({ name: self.CALLBACK.getCurrentRunCallBack, type: "notify", data: { currentRun: self.currentRun } });
-                        self.canvas.renderAll();
-                    }
-                }
-
-                draggedPoint = null;
-            });
-
-        self.canvas.on('key:down',
-            function (e) {
-                if (isPointGroup() && e.which === self.HOTKEYS.Enter) {
-                    endRun();
-                } else if (isPointGroup() && e.which === self.HOTKEYS.Escape) {
-                    cancelRun();
-                }
-            });
-
-        self.canvas.on('custom:endRun',
-            function () {
-                if (isPointGroup()) {
-                    endRun();
-                }
-            });
-
-        self.canvas.on('custom:cancelRun',
-            function (external) {
-                if (isPointGroup()) {
-                    cancelRun(external);
-                }
-            });
-
-        self.canvas.on('object:modified', function (e) {
-            if (isPointGroup()) {
-                draggedPoint = e.target;
-            }
-        });
-
-        function endRun() {
-            runStarted = false;
-            self.data.saveObjects(objectsToSave, true, false, true);
-            resetToolState();
-        }
-
-        function cancelRun(external) {
-            runStarted = false;
-
-            for (var obj in objectsToSave) {
-                if (objectsToSave.hasOwnProperty(obj)) {
-                    if (self.tool.isAddition && obj < additionStarts) {
-                        //if addition dont erase the last vertex
-                    } else {
-                        self.canvas.remove(objectsToSave[obj]);
-                    }
-                }
-            }
-            resetToolState();
-           // self.cancelRunCallBack(external);
-           self.callback({ name: self.CALLBACK.cancelRunCallBack, type: "notify", data: { external: external } });
-        }
-
-        function resetToolState() {
-            self.tool.groupId = '';
-            self.tool.takeoffId = null;
-            self.tool.takeoffItem = null;
-            options.groupId = '';
-            options.counted = true;
-            options.takeoffId = null;
-            options.takeoffItem = null;
-            objectsToSave.length = 0;
-            options.ordinal = 0;
-            options.fill = undefined;
-            options.baseFill = undefined;
-            options.baseStroke = undefined;
-            options.baseVertexStroke = undefined;
-            options.stroke = undefined;
-            options.vertexStroke = undefined;
-            options.radius = undefined;
-            additionStarts = 0;
-            additionStarted = false;
-            self.utils.resetActiveTool();
-        }
+var MEPCanvas = (function(self) {
+  self.bindToolPointSVGGroup = function() {
+    var isPointGroup = function() {
+      return self.tool && "pointGroup" === self.tool.name;
     };
 
+    var runStarted;
+    var objectsToSave = [];
+    var additionStarts = 0;
+    var additionStarted = false;
+    var draggedPoint = null;
 
-    return self;
-}(MEPCanvas || {}));
+    var options = {
+      groupId: "",
+      groupType: "pointGroup",
+      ordinal: 0,
+      counted: true
+    };
+
+    self.canvas.on("mouse:up", function(event) {
+      if (isPointGroup() && event.e.button === 0 && !draggedPoint) {
+        options.groupId = self.tool.groupId;
+
+        if (self.tool.groupId) options.groupId = self.tool.groupId;
+
+        if (self.tool.takeoffId !== null && self.tool.takeoffId !== "") {
+          options.counted = true;
+          options.takeoffId = self.tool.takeoffId;
+          options.takeoffItem = self.tool.takeoffItem;
+        }
+
+        if (!options.groupId) {
+          options.groupId = self.utils.generateGuid();
+          self.tool.groupId = options.groupId;
+        } else if (options.groupId !== "" && self.tool.isAddition && !additionStarted) {
+          var group = self.selectors.getObjectGroup(options.groupId);
+          group = _.sortBy(group, "ordinal");
+          additionStarts = group.length;
+          var lastPoint = _.last(group, 1);
+          options.ordinal = lastPoint.ordinal;
+          options.fill = lastPoint.fill;
+          options.stroke = lastPoint.stroke;
+          options.radius = lastPoint.radius;
+          options.baseFill = lastPoint.baseFill;
+          options.baseStroke = lastPoint.baseStroke;
+          options.baseVertexStroke = lastPoint.baseVertexStroke;
+          options.vertexStroke = lastPoint.stroke;
+          options.strokeWidth = lastPoint.strokeWidth;
+          options.takeoffId = lastPoint.takeoffId;
+          options.takeoffItem = lastPoint.takeoffItem;
+          options.jobId = lastPoint.jobId;
+          options.jobName = lastPoint.jobName;
+          self.tool.activeSymbolPath = lastPoint.svgPath;
+          self.tool.svgWidth = lastPoint.width;
+          self.tool.svgHeight = lastPoint.height;
+          options.counted = true;
+
+          for (var i = 0; i < group.length; i++) {
+            objectsToSave.push(group[i]);
+          }
+          additionStarted = true;
+        }
+        runStarted = true;
+        var pointer = self.canvas.getPointer(event.e);
+
+        options.ordinal = options.ordinal + 1;
+
+        var svgPath = self.tool.activeSymbolPath;
+        options.svgPath = svgPath;
+
+        if (svgPath) {
+          options.width = self.tool.svgWidth ? self.tool.svgWidth : 100;
+          options.height = self.tool.svgHeight ? self.tool.svgHeight : 50;
+
+          fabric.loadSVGFromURL(svgPath, function(objects) {
+            var point = self.objects.buildPathGroup(options, objects, pointer);
+            self.utils.setObjectSpecialStyle(point);
+            point.scaleToWidth(options.width);
+            point.scaleToHeight(options.height);
+            self.canvas.add(point);
+            objectsToSave.push(point);
+            self.currentRun = objectsToSave;
+            // self.getCurrentRunCallBack();
+            self.callback({ name: self.CALLBACK.getCurrentRunCallBack, type: "notify", data: { currentRun: self.currentRun } });
+            self.canvas.renderAll();
+          });
+        } else {
+          options.width = 25;
+          options.height = 25;
+          var point = self.objects.buildCircle(options, pointer.x, pointer.y, null, null);
+          self.utils.setObjectSpecialStyle(point);
+          self.canvas.add(point);
+          objectsToSave.push(point);
+          self.currentRun = objectsToSave;
+          // self.getCurrentRunCallBack();
+          self.callback({ name: self.CALLBACK.getCurrentRunCallBack, type: "notify", data: { currentRun: self.currentRun } });
+          self.canvas.renderAll();
+        }
+      }
+
+      draggedPoint = null;
+    });
+
+    self.canvas.on("key:down", function(e) {
+      if (isPointGroup() && e.which === self.HOTKEYS.Enter) {
+        endRun();
+      } else if (isPointGroup() && e.which === self.HOTKEYS.Escape) {
+        if (objectsToSave.length > 1) {
+          undo();
+        } else {
+          cancelRun();
+        }
+      }
+    });
+
+    self.canvas.on(self.EVENTS.endRun, function() {
+      if (isPointGroup()) {
+        endRun();
+      }
+    });
+
+    self.canvas.on(self.EVENTS.cancelRun, function(external) {
+      if (isPointGroup()) {
+        cancelRun(external);
+      }
+    });
+
+    self.canvas.on("object:modified", function(e) {
+      if (isPointGroup()) {
+        draggedPoint = e.target;
+      }
+    });
+
+    function endRun() {
+      if (objectsToSave.length > 0) {
+        runStarted = false;
+        self.data.saveObjects(objectsToSave, true, false, true);
+        resetToolState();
+      }
+      else{
+        cancelRun(false);
+      }
+    }
+
+    function undo(){
+      self.canvas.remove(objectsToSave[objectsToSave.length - 1]);
+      options.ordinal = options.ordinal - 1;
+      objectsToSave.pop();
+      self.canvas.renderAll();
+    }
+
+    function cancelRun(external) {
+      runStarted = false;
+
+      for (var obj in objectsToSave) {
+        if (objectsToSave.hasOwnProperty(obj)) {
+          if (self.tool.isAddition && obj < additionStarts) {
+            //if addition dont erase the last vertex
+          } else {
+            self.canvas.remove(objectsToSave[obj]);
+          }
+        }
+      }
+      resetToolState();
+      // self.cancelRunCallBack(external);
+      self.callback({ name: self.CALLBACK.cancelRunCallBack, type: "notify", data: { external: external } });
+    }
+
+    function resetToolState() {
+      self.tool.groupId = "";
+      self.tool.takeoffId = null;
+      self.tool.takeoffItem = null;
+      options.groupId = "";
+      options.counted = true;
+      options.takeoffId = null;
+      options.takeoffItem = null;
+      objectsToSave.length = 0;
+      options.ordinal = 0;
+      options.fill = undefined;
+      options.baseFill = undefined;
+      options.baseStroke = undefined;
+      options.baseVertexStroke = undefined;
+      options.stroke = undefined;
+      options.vertexStroke = undefined;
+      options.radius = undefined;
+      additionStarts = 0;
+      additionStarted = false;
+      self.utils.resetActiveTool();
+    }
+  };
+
+  return self;
+})(MEPCanvas || {});
+
 var MEPCanvas = (function (self) {
 
     self.bindToolRectangle = function() {
@@ -36476,7 +36507,7 @@ var MEPCanvas = (function (self) {
                             self.canvas.remove(rectangle);
                         } else {
                             rectangle.setCoords();
-                            self.canvas.fire('custom:newObjectAdded', rectangle);
+                            self.canvas.fire(self.EVENTS.newObjectAdded, rectangle);
                             rectangle = null;
                             options.detailScaleMultiplier = null;
                             options.workspaceId = '';
@@ -36595,7 +36626,7 @@ var MEPCanvas = (function (self) {
                         } else {
                             rectangle.detailScale = self.DRAWINGSCALE;
                             rectangle.setCoords();
-                            self.canvas.fire('custom:newObjectAdded', rectangle);
+                            self.canvas.fire(self.EVENTS.newObjectAdded, rectangle);
                             rectangle = null;
                             self.utils.resetActiveTool();
                         }
@@ -36732,14 +36763,14 @@ var MEPCanvas = (function (self) {
                 }
             });
 
-        self.canvas.on('custom:endRun',
+        self.canvas.on(self.EVENTS.endRun,
             function () {
                 if (isSearchResult()) {
                     endRun();
                 }
             });
 
-        self.canvas.on('custom:cancelRun',
+        self.canvas.on(self.EVENTS.cancelRun,
             function (external) {
                 if (isSearchResult()) {
                     cancelRun(external);
@@ -36840,7 +36871,7 @@ var MEPCanvas = (function (self) {
                     if (sticky) {
 
                         sticky.setCoords();
-                        self.canvas.fire('custom:newObjectAdded', sticky);
+                        self.canvas.fire(self.EVENTS.newObjectAdded, sticky);
                         self.utils.resetActiveTool();
                         self.canvas.setActiveObject(sticky);
                         sticky.enterEditing();
