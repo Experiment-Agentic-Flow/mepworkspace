@@ -1,45 +1,48 @@
-<div [ngClass]="costtype.isNewCostCategory ? 'row-header-new' : 'row-header'">
+<div [ngClass]="costType.isNewCostType ? 'row-header-new' : 'row-header'">
     <div class="row align-items-center w-100 ml-0"
          style="height: 56px; font-size: 14px; border-bottom: 1px solid #E2E2E7;">
-      <div class="col-auto"></div>
-      <div class="col-4" style="width: 294px; ">
-        <text-input [id]="'costcategory-name-' + costtype.id"
+      <div class="col-4" style="width: 294px; padding-left: 3rem;">
+        <text-input [id]="'costcategory-name-' + costType.id"
                     [textInput]="name"
                     bind-placeHolder="'Enter a cost category name...'"
                     i18n-bind-placeHolder="Placeholder for costCategory Name@@CostTypeComponent_costCategoryNamePlaceholder"
-                    [maxLength]="consts.maxLengths.costtypename + 1"
+                    [maxLength]="costTypeNameMaxLength + 1"
                     [isCssMedium]="true"
                     [backgroundColor]="getColor"
                     [cssBorderBottom]="borderBottom"
-                    [title]="toolTipCostCategoryName"
+                    [title]="toolTipCostTypeName"
                     [isCssNoBorder]="true"
                     [escapeKeyReverts]="true"
-                    (onEditingCompletedEvent)="applyNameChanges()">
+                    (onEditingCompletedEvent)="applyNameChanges()"
+                    data-role="tagsinput" autocomplete="off">
         </text-input>
       </div>
-      <div class="col-2" style="width: 360px; ">
-        <div id='cost-types' style="height: 56px; cursor: pointer; min-width: 180px; max-width: 180px;">
-          <combo-box [id]="'costtype-' + costtype.id"
-                     [userOption]="true"
+      <div class="col-4" style="width: 360px; ">
+        <div id='cost-types' style="height: 56px; cursor: pointer">
+          <combo-box [id]="'costtype-' + costType.id" (OnFocusOutEvent)="applyNameChanges()" (OnValidateSelectedValue) ="validateCostTypeOrder($event)"
+                     [userOption]="false"
                      [isSelected]="true"
                      [includeMagicLabel]="false"
                      bind-placeHolder="'Select a cost type...'"
                      icon="wizard:chevrondown"
-                     [source]="costTypes"
-                     [selectedValue]="costtype.order || -1"
-                     [isIconItemList]="true"
-                     [itemListWidth]="'230px'"
+                     [source]="costTypesTemplates"
+                     [selectedValue]="costTypeTemplate ? costTypeTemplate.id : undefined"
+                     (onSelected)="templateComboBoxChanged($event)"
+                     [itemListWidth]="'590px'"
                      [changeStyle]="true"
-                     [disabled]="false">
+                     [disabled]="false"
+                     [cssBorderBottom]="borderBottom"
+                     [isErrorchangeStyle]= "true"
+                     textAlign= "left">
         </combo-box>
       </div>
     </div>
-    <div class="col-1"></div>
+    <!-- <div class="col-1"></div> -->
 
-    <div class="centerVertical col-3" style=" width: 328px; cursor: pointer;">
-      {{ costtype.lastModified | date: 'MMMM d y h:mm a' }}
+    <div class="centerVertical col-3 pr-2" style=" width: 328px; cursor: pointer;">
+      {{ costType.lastModified | date: 'MMM dd y h:mm a' }}
     </div>
-    <div class="col-auto" style="float: right; cursor: pointer;">
+    <div class="col-1 pr-1 pl-0" style="float: right; cursor: pointer; text-align: right;">
       <more-menu id="cost-type-more-menu" [items]="moreMenuItemsToDisplay" (onItem)="moreClicked($event)" itemTextAlign="center"></more-menu>
     </div>
   </div>

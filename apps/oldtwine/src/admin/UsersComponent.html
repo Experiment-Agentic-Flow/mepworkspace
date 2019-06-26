@@ -13,7 +13,7 @@
                 </div>
             </div>
             <div *ngIf="showFilter" class="flexRowContainer dropdown" style="width:100%;">
-                <filters [recordSrc]="activeUsers" [source]="filterSource" [selectedOptionsToFilter] ="filterSourceComp" (filterResult)="updateSearchResult($event)" ></filters>
+                <filters [recordSrc]="activeUsers" [source]="filterSource" [selectedOptionsToFilter] ="filterSourceComp" (filterResult)="updateSearchResult($event)"></filters>
             </div>
             <div style="display: table-row; height: 1em">&nbsp;</div>
             <!--User Grid-->
