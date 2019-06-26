@@ -12,7 +12,7 @@ describe('Upload single file verify drawing name', () => {
 
         let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
 
-        hcui_navigationHelperUtil.navigateToCreateYourFirstEstimate();
+        hcui_navigationHelperUtil.navigateToCreateEstimate();
 
     });
      
@@ -44,7 +44,7 @@ describe('Upload single file verify drawing name', () => {
             // upload single file            
             uploadDrawingsHelper.uploadSingleFileDrawingName();
 
-            expect(uploadDrawingsHelper.verifyUploadSingleFileDrawingName()).toBe('AutoCountDrawingPDF Page 1');
+            expect(uploadDrawingsHelper.verifyUploadSingleFileDrawingName()).toBe('AutoCountDrawingPDF');
              
     });
 
