@@ -1,36 +1,10 @@
 <div class="card-body p-0">
   <div class="container" style="max-width: 100%;">
-    <!-- Edit Mode active-->
-    <!-- <div class="row align-items-start" *ngIf="isEditing">
-      <div class="col-12 text-left py-2">
-        <button class="btn btn-lg btn-block" [disabled]="runPending" id="btnSaveData"
-          (click)="$event.stopPropagation; endRun();">
-          End Takeoff
-        </button>
-      </div>
-    </div>
-    <div class="row align-items-start" *ngIf="!isEditing">
-      <div class="text-left" [ngClass]="{'py-2' : enableOST, 'col-12' : enableOST}">
-        <button class="btn btn-warning btn-lg btn-block" id="btnAddItem"
-          (click)="addItem($event)">
-          Start Takeoff
-        </button>
-      </div>
-    </div> -->
-
     <div class="row align-items-start">
-<<<<<<< HEAD
-      <div class="col" [ngClass]="enableOST ? 'ostTicksheet' : 'noOstTicksheet'" style="padding-top:20px">
-        <div class="pb-4" *ngIf="enableOST">
-          <mep-drawing-select (drawingSelectedEvent)="onDrawingSelected($event)"></mep-drawing-select>
-=======
       <!-- <div class="col" [ngClass]="{'addSearchPanelPadding' : enableOST}"> -->
-      <div class="col" [ngClass]="enableOST ? 'ostTicksheet' : 'noOstTicksheet'">
-        
-        
+      <div class="col" [ngClass]="enableOST ? 'ostTicksheet' : 'noOstTicksheet'"> 
         <div class="drawing-select-holder" *ngIf="!enableOST">
-          <mep-drawingselect (drawingSelectedEvent)="onDrawingSelected($event)"></mep-drawingselect>
->>>>>>> 1492deed6e07674ed382cfb466ec562921081b3e
+          <mep-drawing-select (drawingSelectedEvent)="onDrawingSelected($event)"></mep-drawing-select>
         </div>
 
         <button class="btn btn-lg btn-block" [disabled]="runPending" id="btnSaveData" *ngIf="isEditing"
@@ -39,12 +13,12 @@
         </button>
 
         <button class="btn btn-warning btn-lg btn-block" id="btnAddItem" *ngIf="!isEditing"
-          (click)="$event.stopPropagation; addItem($event)" [disabled]="!(activeDrawingScale$ | async)">
+          (click)="$event.stopPropagation; addItem($event)" [disabled]="!(isStartTakeoffAllowed$ | async)">
           Start Takeoff
         </button>
 
         <div class="drawing-select-holder" *ngIf="enableOST">
-          <mep-drawingselect (drawingSelectedEvent)="onDrawingSelected($event)"></mep-drawingselect>
+          <mep-drawing-select (drawingSelectedEvent)="onDrawingSelected($event)"></mep-drawing-select>
         </div>
 
 

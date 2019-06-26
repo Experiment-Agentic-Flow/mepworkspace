@@ -11,7 +11,8 @@ import {
   SimpleChange
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
-import { takeWhile, withLatestFrom } from 'rxjs/operators';
+import { takeWhile, map, withLatestFrom } from 'rxjs/operators';
+import { combineLatest } from 'rxjs';
 import { DomSanitizer } from '@angular/platform-browser';
 
 import {
@@ -97,7 +98,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild('groupedSystemsSelectBox') groupedSystemsSelectBox;
   @ViewChild('groupedItemsSelectBox') groupedItemsSelectBox;
   @ViewChild('sizesSelectBox') sizesSelectBox;
-  activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
+
+  isStartTakeoffAllowed$ = combineLatest(this.drawingsFacade.activeDrawingScale$, this.drawingsFacade.selectedDrawing$).pipe(
+    map(([scale, drawing]) => !drawing || scale)
+  );
+
   allTakeoff$ = this.takeoffFacade.allTakeoff$;
   showTakeoffInstruction = true;
   ticksheetCollapsed: boolean;
@@ -111,7 +116,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     private picklistService: PicklistsFacade,
     private drawingsFacade: DrawingsFacade,
     private takeoffFacade: TakeoffFacade
-  ) { }
+  ) {
+  }
 
   ngOnInit() {
     //devnote: these are our flattened systems for the ticksheet
@@ -159,10 +165,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   ngOnChanges(changes: { [propKey: string]: SimpleChange }) {
-    if(changes['activeAuditTrail']) {
-      console.log('activeAuditTrail', this.activeAuditTrail);
-    }
-
     for (const propName in changes) {
       if (changes.hasOwnProperty(propName)) {
         const changedProp = changes[propName];
