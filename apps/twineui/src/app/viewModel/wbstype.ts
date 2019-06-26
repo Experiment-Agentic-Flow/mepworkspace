@@ -26,7 +26,7 @@ export class WbsTypeVM {
         return vm;
     }
 
-    static buildHeirarchy(wbsTypes: WbsTypeVM[]) {
+    static buildHierarchy(wbsTypes: WbsTypeVM[]) {
         wbsTypes.forEach(wbsType => {
             if(wbsType.parentId)
                 wbsType.parent = wbsTypes.firstOrDefault(wt => wt.id === wbsType.parentId);

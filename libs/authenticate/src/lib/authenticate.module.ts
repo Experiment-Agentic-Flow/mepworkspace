@@ -9,6 +9,7 @@ import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { EffectsModule } from '@ngrx/effects';
 import { HttpinterceptService, authreducer, AuthEffects } from '@hcworkspace/persist';
 import { LoggerModule } from '@hcworkspace/logger';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
 
 export const authenticateRoutes: Route[] = [];
 @NgModule({
@@ -17,6 +18,7 @@ export const authenticateRoutes: Route[] = [];
     RouterModule,
     DxPopoverModule,
     LoggerModule,
+    FeatureToggleModule,
     StoreModule.forFeature('auth', authreducer),
     EffectsModule.forFeature([AuthEffects]),
 
