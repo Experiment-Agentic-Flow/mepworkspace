@@ -1,4 +1,5 @@
 export interface PersistConfig {
+
     production: boolean;
     estimateURI: string;
     toolsURI: string;
@@ -19,4 +20,5 @@ export interface PersistConfig {
     trialproductSKU: string;
     licenseURIv2: string;
     authenticationURIv2: string;
+    featureFlagURI: string;
 }

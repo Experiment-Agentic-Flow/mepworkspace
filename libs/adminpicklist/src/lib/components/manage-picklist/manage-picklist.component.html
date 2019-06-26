@@ -38,7 +38,9 @@
         <div class="col-md-4 pull-left">
           {{item.name}}
         </div>
-        <div class="col-md-2">
+        <!-- may come back but product asked for this to be excluded for now..if it comes back,
+          will need on new line per small monitor was colliding the move top/bottom text
+          <div class="col-md-2">
             <i class="ticons ticons-chevron_down" id="iconMovePartTop"
               (click)="$event.stopPropagation(); itemReordered({ fromIndex: i, toIndex: picklistsForSystem.length });"
               title="Move To Bottom">Move To Bottom
@@ -49,8 +51,8 @@
               (click)="$event.stopPropagation(); itemReordered({ fromIndex: i, toIndex: 0 });" title="Move To Top">Move To
               Top
             </i>
-          </div>
-        <div class="col-md-4 fas fa-arrow-alt-circle-right fa-2x text-right" (click)="selectParts(item)"
+          </div> -->
+        <div class="col-md-8 fas fa-arrow-alt-circle-right fa-2x text-right" (click)="selectParts(item)"
           title="Add Parts to Picklist">
         </div>
       </div>
