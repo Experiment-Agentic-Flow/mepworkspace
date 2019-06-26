@@ -5,6 +5,7 @@ import { LocalizationManager } from '../../common/localization/LocalizationManag
 import { TextInputLogic } from '../../common/textinput/TextInputLogic';
 import 'rxjs/add/operator/map';
 import { Guid } from 'guid-typescript';
+import { FocusHelper } from '../../utils/focus-helper/focus-helper';
 import { CosttypesettingsFacade } from '@hcworkspace/twine-persist';
 import { CosttypeSettingsDto } from 'libs/twine-persist/src/lib/costtypesettings/models/costtypesettings';
 import { Key } from 'wijmo/wijmo';
@@ -43,6 +44,7 @@ export class CosttypesettingsComponent implements OnInit {
   public key = costTypeHeaderConsts.key;
   @Input() textInput: TextInputLogic;
   onUpdate = new EventEmitter<any>();
+  public focusHelper = new FocusHelper();
  
 
   onNotifyDateModified(date:any):void {
@@ -73,6 +75,7 @@ export class CosttypesettingsComponent implements OnInit {
 
   beginEdit() {
       this.name.focused = true;
+      this.focusHelper.requestFocusOnId("name-");
   }
 
   get toolTipCostHeaderName() {
@@ -128,6 +131,10 @@ export class CosttypesettingsComponent implements OnInit {
     this.costtypeSettings.name = this.name.value;
    // this.costtypeSettings.datemodified = new Date();
     this.costtypeSettingsFacade.editCosttypeSettings(this.costtypeSettings);
+  }
+
+  ngAfterViewChecked() {
+    this.focusHelper.setFocusOnPendingId();
   }
 
 }
