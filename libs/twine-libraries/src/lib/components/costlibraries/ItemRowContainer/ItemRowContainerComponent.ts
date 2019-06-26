@@ -96,9 +96,6 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
         return this.library.wbsTypes;
     }
 
-    // TODO: Need ItemRow as view model of ItemDto or move isSelected (and others) to ItemDto
-    //isSelected = false;
-
     ngOnInit(){
     }
 
@@ -109,7 +106,6 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
     
     onExpandCollapseClick() {
         //this.isExpanded = !this.isExpanded;
-        //this.isSelected = true;
         //this.selected.item = this.isExpanded ? this.item : null;
 
         if (! this.selected.itemRow) {
