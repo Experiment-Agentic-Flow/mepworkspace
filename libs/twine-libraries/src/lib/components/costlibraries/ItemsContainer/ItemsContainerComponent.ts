@@ -17,6 +17,10 @@ import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries
 import { RowHelper } from '../../../utils/row-helper/row-helper';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
+import { ItemDto } from 'apps/twineui/src/app/dto/item';
+import { FieldUtils } from "../../../utils/fieldutils/fieldutils";
+import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { CostDto } from "apps/twineui/src/app/dto/cost";
 
 @Component({
     selector: "items-container",
@@ -406,6 +410,148 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     itemsFiltered(items: Item[]){
         // TODO: Remember filtering for add, delete and change items
         this.buildItemRows(items);
+    }
+
+    public costCenterAdded(costCenter: CostCenter) {
+        this.itemRows.forEach( itemRow => {
+            this.costCenterAddToItem(itemRow, costCenter);
+        });
+    }
+
+    // this really should be somewhere else, but for now this will do
+    public costCenterAddToItem(itemRow: ItemRow, costCenter: CostCenter) {
+        const item = itemRow.item
+        const costTypesInUse: CostType[] = [];
+        const patch = new JsonPatch();
+
+        Object.keys(item.costs).forEach(key => {
+            const costItem = item.costs[key];
+            if ( ! costTypesInUse.includes(costItem.costType))
+                costTypesInUse.push(costItem.costType);
+        });
+        
+        costTypesInUse.forEach(costType => {
+            const costPath = FieldUtils.composeCostPath(costType, costCenter);
+            const costDto = {};
+            costDto[this.nameof<CostDto>("costTypeId")] = costType.id;
+            costDto[this.nameof<CostDto>("costCenterId")] = costCenter.id;
+
+            patch.add(costPath, costDto);
+        });
+ 
+         // send all the updates in one go.  The service should return success when it has saved everything successfully
+        this.itemService.update(item.id, patch).subscribe(nullReturned => {
+            costTypesInUse.forEach(costType => {
+                const costPath = FieldUtils.composeCostPath(costType, costCenter);
+                const costItem = new CostItem();
+                costItem.costType = costType;
+                costItem.costCenter = costCenter;
+                itemRow.item.costs[costPath] = costItem;
+            });
+                    
+            itemRow.loadItemRowCostItems();            
+        },
+        error => {
+            // TODO: show error state
+            console.log("error updating cost " + error);
+        });
+    }
+
+    public costCenterRenamed(costCenter: CostCenter, oldName: string) {
+        this.itemRows.forEach( itemRow => {
+            this.costCenterRenameInItem(itemRow, costCenter, oldName);
+        });
+    }
+
+    // this really should be somewhere else, but for now this will do
+    public costCenterRenameInItem(itemRow: ItemRow, costCenter: CostCenter, oldName: string) {
+        const newName = costCenter.name;
+        const item = itemRow.item
+        const costTypesInUse: CostType[] = [];
+        const patch = new JsonPatch();
+
+        // figure out which cost types are in use for this item
+        Object.keys(item.costs).forEach(key => {
+            const costItem = item.costs[key];
+            if ( ! costTypesInUse.includes(costItem.costType))
+                costTypesInUse.push(costItem.costType);
+        });
+        
+        // create patches for each rename - dictionary keys are not renamable, so
+        // we create a new entry using the old one and delete the old one
+        costTypesInUse.forEach(costType => {
+            const costPathOld = FieldUtils.composeCostPath(costType, oldName);
+            const costPathNew = FieldUtils.composeCostPath(costType, newName);
+            const costs = itemRow.item.costs[costPathOld];
+            if (costs) {
+                //const costsDto = costs.toDto();
+                //patch.remove(costPathOld);            
+                //patch.add(costPathNew, costsDto);
+                 
+                //TODO test this
+                patch.move(costPathNew, costPathOld);            
+            }
+        });
+
+         // send all the updates in one go.  The service should return success when it has saved everything successfully
+        this.itemService.update(item.id, patch).subscribe(nullReturned => {
+            costTypesInUse.forEach(costType => {
+                const costPathOld = FieldUtils.composeCostPath(costType, oldName);
+                const costPathNew = FieldUtils.composeCostPath(costType, newName);
+
+                // move the data in the viewmodels
+                itemRow.item.costs[costPathNew] = itemRow.item.costs[costPathOld];
+                delete(itemRow.item.costs[costPathOld]);
+            });
+                
+            itemRow.loadItemRowCostItems();            
+        },
+        error => {
+            // TODO: show error state
+            console.log("error updating cost " + error);
+        });
+    }
+
+    public costCenterDeleted(name: string) {
+        this.itemRows.forEach( itemRow => {
+            this.costCenterDeleteFromItem(itemRow, name);
+        });
+    }
+
+    // this really should be somewhere else, but for now this will do
+    public costCenterDeleteFromItem(itemRow: ItemRow, name: string) {
+        const item = itemRow.item
+        const costTypesInUse: CostType[] = [];
+        const patch = new JsonPatch();
+
+        Object.keys(item.costs).forEach(key => {
+            const costItem = item.costs[key];
+            if ( ! costTypesInUse.includes(costItem.costType))
+                costTypesInUse.push(costItem.costType);
+        });
+        
+        costTypesInUse.forEach(costType => {
+            const costPath = FieldUtils.composeCostPath(costType, name);
+            const costs = itemRow.item.costs[costPath];
+            if (costs) {
+                //patch.replace(costPath, null);            
+                patch.remove(costPath);
+            }
+        });
+ 
+         // send all the updates in one go.  The service should return success when it has saved everything successfully
+        this.itemService.update(item.id, patch).subscribe(nullReturned => {
+            costTypesInUse.forEach(costType => {
+                const costPath = FieldUtils.composeCostPath(costType, name);
+                delete(itemRow.item.costs[costPath]);
+            });
+                
+            itemRow.loadItemRowCostItems();            
+        },
+        error => {
+            // TODO: show error state
+            console.log("error updating cost " + error);
+        });
     }
 
     // Snackbar stuff

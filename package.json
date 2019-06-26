@@ -76,6 +76,7 @@
     "ng-mocks": "^7.1.1",
     "ngrx-store-localstorage": "7.0.0",
     "ngx-dropdown-list": "^1.1.1",
+    "ngx-feature-toggle": "^7.0.0",
     "ngx-loading": "1.0.14",
     "ngx-perfect-scrollbar": "6.3.0",
     "npm": "^6.9.0",
