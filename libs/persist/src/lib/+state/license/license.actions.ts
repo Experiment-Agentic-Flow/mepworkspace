@@ -22,7 +22,10 @@ export enum LicenseActionTypes {
   LicenseValid = "[License] LicenseValid",
   RequestTrial = "[License] RequestTrial",
   TrialRequestSuccess = "[License] TrialRequestSuccess",
-  TrialRequestError = "[License] TrialRequestError"
+  TrialRequestError = "[License] TrialRequestError",
+  RequestFeatureFlags = "[License] RequestFeatureFlags",
+  FeatureFlagSuccess = "[License] FeatureFlagSuccess",
+  FeatureFlagError = "[License] FeatureFlagError"
 }
 
 export class LoadSingleLicense implements Action {
@@ -121,12 +124,26 @@ export class TrialRequestError implements Action {
   readonly type = LicenseActionTypes.TrialRequestError;
 }
 
+export class RequestFeatureFlags implements Action {
+  readonly type = LicenseActionTypes.RequestFeatureFlags;
+}
+
+export class FeatureFlagSuccess implements Action {
+  readonly type = LicenseActionTypes.FeatureFlagSuccess;
+  constructor(public payload: string[]) {}
+}
+export class FeatureFlagError implements Action {
+  readonly type = LicenseActionTypes.FeatureFlagError;
+}
+
 export type LicenseAction = LoadLicense | LicenseLoaded 
 | LicenseLoadError | LicenseSelected 
 | LicenseSelectedError | LoadSingleLicense | LoadSingleLicenseError 
 | LicenseLoadedError | LicenseSingleLoaded | LicenseSingleLoadedError 
 | CheckoutLicense | LicenseCheckedOut | LicenseCheckoutError | CustomerClaimAdded 
-| ValidateLicense | ValidationError | LicenseValid | RequestTrial | TrialRequestSuccess | TrialRequestError
+| ValidateLicense | ValidationError | LicenseValid | RequestTrial 
+| TrialRequestSuccess | TrialRequestError | RequestFeatureFlags 
+| FeatureFlagSuccess | FeatureFlagError
 
 
 export const fromLicenseActions = {
@@ -150,5 +167,9 @@ export const fromLicenseActions = {
   LicenseValid,
   RequestTrial,
   TrialRequestSuccess,
-  TrialRequestError
+  TrialRequestError,
+  RequestFeatureFlags,
+  FeatureFlagSuccess,
+  FeatureFlagError
+
 };

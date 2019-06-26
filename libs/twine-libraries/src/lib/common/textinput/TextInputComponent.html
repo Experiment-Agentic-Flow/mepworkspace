@@ -7,9 +7,9 @@
     </div>
     <div *ngIf="!icon" style="width: 6px; height: 100%;">&nbsp;</div>
     <!-- focusout is better than blur since it can bubble up -->
-    <input [ngClass]="[(isCssMedium)?'text-input-medium':'text-input', (isCssTextInput)?'text-input-value':'']" [style.backgroundColor]="backgroundColor"
+    <input #input [ngClass]="[(isCssMedium)?'text-input-medium':'text-input', (isCssTextInput)?'text-input-value':'']" [style.backgroundColor]="backgroundColor"
            [id]="id" [(ngModel)]="textInput.value" [maxlength]="maxLength" [placeholder]="placeHolder" [disabled]="disabled" [title]="title"
-           (keydown)="onKeyDown($event)" (keyup)="onKeyUp($event)" (focus)="onFocus($event)" (focusout)="onFocusOut($event)" ng-readonly="isReadOnly" />
+           (keydown)="onKeyDown($event)" (keyup)="onKeyUp($event)" (focus)="onFocus()" (focusout)="onFocusOut()" ng-readonly="isReadOnly" />
     <div *ngIf="rightIcon" (click)="clickRightIcon()" style="cursor: pointer;" class="svg-size">
         <mat-icon inline="true" [svgIcon]="rightIconIsMaterial ? null : rightIcon" [ngClass]="(isCssMedium)?'svg-size-medium':''" attr.aria-label="Icon">{{rightIconIsMaterial ? rightIcon : ''}}</mat-icon>
     </div>
