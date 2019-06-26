@@ -5,6 +5,7 @@ import { LocalizationManager } from "../../common/localization/LocalizationManag
 
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
+import { LibraryDto } from "apps/twineui/src/app/dto/library";
 import { CostCenterDto } from "apps/twineui/src/app/dto/costcenter";
 import { CostDto } from "apps/twineui/src/app/dto/cost";
 import { WbsTypeDto } from "apps/twineui/src/app/dto/wbstype";
@@ -29,6 +30,7 @@ import { FilterSource } from "../../common/filters/filter-source"
 import * as fc from "../../common/filters/filter-conditions"
 import { Guid } from 'guid-typescript';
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
+import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -90,6 +92,16 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.sub.unsubscribe();
   }
 
+  mapWbsTypeDtoToVM(dto: WbsTypeDto, vm: WbsTypeVM): WbsTypeVM {
+    Object.assign(vm, dto);
+    return vm;
+  }
+
+  mapWbsDtoToVM(dto: WbsDto, vm: WbsVM): WbsVM {
+    Object.assign(vm, dto);
+    return vm;
+  }
+
   mapLibraryDtoToVM(dto: LibraryDataDto) {
     let vm = this.library;
 
@@ -131,18 +143,164 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     //TODO: get this from the correct place
     vm.systemCostTypes = CostTypeTemplates.getMockCostTypes();
 
-    //TODO: get or map these
-    //vm.systemCostTypes = 
+    /*
+    //get all wbstypes
     //vm.systemWbsTypes = 
-    //vm.systemWbses = 
-    //vm.wbsTypes = 
+    //TODO: should we get only the types that are in dto.workBreakdownTypeIds and related hierarchical types?
+    let wbsTypes$ = this.wbsTypeService.get().toPromise();
+    let wbsTypeDtos = await wbsTypes$ as WbsTypeDto[];
 
-    this.library.items = [];
-    dto.items.forEach(itemdto => {
-      let itemvm = new ItemVM();
-      this.mapItemDtoToVM(vm, itemdto, itemvm);
-      this.library.items.push(itemvm);
+    vm.systemWbsTypes = [];
+    wbsTypeDtos.forEach ( wbsTypeDto => {
+      let wbsTypeVM = new WbsTypeVM();
+      vm.systemWbsTypes.push(this.mapWbsTypeDtoToVM(wbsTypeDto, wbsTypeVM));
+      //TODO: lookup wbs records to populate wbsTypeVM.wbses?
     });
+
+    //convert array of wbstype ids to wbstype records
+    vm.wbsTypes = [];
+    dto.workBreakdownTypeIds.forEach( id => {
+      let wt = vm.systemWbsTypes.find( t => t.id == id );
+      if (wt)
+        vm.wbsTypes.push(wt);
+    });
+    */
+
+    
+    this.wbsTypeService.get().subscribe( 
+      data => {
+        let wbsTypeDtos = data as WbsTypeDto[];
+        vm.systemWbsTypes = [];
+        wbsTypeDtos.forEach ( wbsTypeDto => {
+          let wbsTypeVM = new WbsTypeVM();
+          vm.systemWbsTypes.push(this.mapWbsTypeDtoToVM(wbsTypeDto, wbsTypeVM));
+          //TODO: lookup wbs records to populate wbsTypeVM.wbses?  Do we ever use it?
+        });
+
+        //link parent wbstype records
+        wbsTypeDtos.forEach ( wbsTypeDto => {
+          let wt = vm.systemWbsTypes.find( t => t.id == wbsTypeDto.id);
+          if (wt) {
+            if (wbsTypeDto.parentWorkBreakDownTypeId) {
+              let parent = vm.systemWbsTypes.find( t => t.id == wbsTypeDto.parentWorkBreakDownTypeId);
+              if (parent) {
+                wt.parent = parent;
+              }
+            }
+          }
+        });
+
+        //link library wbstype records
+        vm.wbsTypes = [];
+        dto.workBreakdownTypeIds.forEach( id => {
+          let wt = vm.systemWbsTypes.find( t => t.id == id );
+          if (wt) {
+            vm.wbsTypes.push(wt);
+          }
+        });
+
+        this.wbsService.get().subscribe( 
+          data => {
+            let wbsDtos = data as WbsDto[];
+            vm.systemWbses = [];
+            wbsDtos.forEach ( wbsDto => {
+              let wbsVM = new WbsVM();
+              vm.systemWbses.push(this.mapWbsDtoToVM(wbsDto, wbsVM));
+              //look up wbstype record
+              wbsVM.wbsType = vm.systemWbsTypes.find( wt => wt.id == wbsDto.workBreakDownTypeId);
+              if (!wbsVM.wbsType)
+                console.log("wbstypeid not found " + wbsDto.workBreakDownTypeId)
+            });
+    
+            //link parent wbses
+            wbsDtos.forEach ( wbsDto => {
+              if (wbsDto.parentWorkBreakDownId) {
+                let wbsvm = vm.systemWbses.find( w => w.id == wbsDto.id);
+                let parent = vm.systemWbses.find( w => w.id == wbsDto.parentWorkBreakDownId);
+                if (wbsvm && parent) {
+                    wbsvm.parent = parent;
+                }
+              }
+            });
+
+            //map the items
+            this.library.items = [];
+            dto.items.forEach(itemdto => {
+              let itemvm = new ItemVM();
+              this.mapItemDtoToVM(this.library, itemdto, itemvm);
+              this.library.items.push(itemvm);
+            });
+
+            setTimeout(() => {
+              this.library = this.duplicateLibrary(this.library);
+            }, 1);
+          },
+          error => {
+            console.log(error);
+          });
+      },
+      error => {
+        console.log(error);
+      });
+
+    /*
+    //get all wbses
+    //vm.systemWbses = 
+    //TODO: we should get only the wbs of types that are in dto.workBreakdownTypeIds, and their related hierarchical wbses
+    let wbsDtos$ = this.wbsService.get().toPromise();
+    let wbsDtos = await wbsDtos$ as WbsDto[];
+    vm.systemWbses = [];
+    wbsDtos.forEach ( wbsDto => {
+      let wbsVM = new WbsVM();
+      vm.systemWbses.push(this.mapWbsDtoToVM(wbsDto, wbsVM));
+
+      //look up wbstype record
+      wbsVM.wbsType = vm.systemWbsTypes.find( wt => wt.id == wbsDto.workBreakDownTypeId);
+
+      //link to parent - TODO: this assumes we get the records back in the same order they were created
+      if (wbsDto.parentWorkBreakdownId) {
+        let parentDto = wbsDtos.find(w => w.id == wbsDto.parentWorkBreakdownId);
+        if (parentDto) {
+          let parentVM = vm.systemWbses.find( w => w.id == parentDto.id);
+          if (parentVM) {
+            wbsVM.parent = parentVM;
+          }
+        }
+      }
+    });
+    */
+
+    /*
+    this.wbsService.get().subscribe( 
+      data => {
+        let wbsDtos = data as WbsDto[];
+        vm.systemWbses = [];
+        wbsDtos.forEach ( wbsDto => {
+          let wbsVM = new WbsVM();
+          vm.systemWbses.push(this.mapWbsDtoToVM(wbsDto, wbsVM));
+
+        //look up wbstype record
+        wbsVM.wbsType = vm.systemWbsTypes.find( wt => wt.id == wbsDto.workBreakDownTypeId);
+
+        //link to parent - TODO: this assumes we get the records back in the same order they were created
+        if (wbsDto.parentWorkBreakdownId) {
+          let parentDto = wbsDtos.find(w => w.id == wbsDto.parentWorkBreakdownId);
+          if (parentDto) {
+            let parentVM = vm.systemWbses.find( w => w.id == parentDto.id);
+            if (parentVM) {
+              wbsVM.parent = parentVM;
+            }
+          }
+        }
+      },
+      error => {
+        console.log(error);
+      });
+    */
+  }
+
+  refresh () {
+    this.library = this.duplicateLibrary(this.library);
   }
 
   mapCostCenterDtoToVM(dto: CostCenterDto, vm: CostCenterVM){
@@ -176,8 +334,13 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         });
     }
 
-    //TODO: map these also
+    //map the the item's wbs assignments
     vm.wbses = {};
+    Object.keys(dto.workBreakDownIds).forEach( key => {
+      let wbsid = dto.workBreakDownIds[key];
+      let wbsvm = libraryVM.systemWbses.find(w => w.id == wbsid);
+      vm.wbses[key] = wbsvm;
+    });
   }
 
   mapCostDtoToVM(libraryVM: LibraryDataVM, dto: CostDto, vm: CostVM) {
@@ -426,37 +589,68 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     return wbs;
   }
 
+  private async UpdateLibraryWbs(library: LibraryDto) {
+
+    try {
+      let patch = new JsonPatch();
+      patch.replace("workBreakdownTypeIds", library.workBreakdownTypeIds);
+      let library$ = this.costLibraryService.update(this.library.id, patch);
+      await library$.toPromise();
+    } catch (err) {
+      console.log(err.message);
+    }
+  }
+
+  private async importChildren(wbsTypes: WbsTypeDto[], parentLevel: number, parent: WbsDto, nChildren: number) {
+    for (let ix = 0; ix < nChildren; ix++) {
+      let wbs = new WbsDto();
+      wbs.code = parent.code + (ix + 1);
+      wbs.name = wbsTypes[parentLevel + 1].name + " " + parent.code + (ix + 1);
+      wbs.parentWorkBreakDownId = parent.id;
+      wbs.workBreakDownTypeId = wbsTypes[parentLevel + 1].id;
+      wbs = await this.AddWbs(wbs);
+
+      if (parentLevel + 2 < wbsTypes.length) {
+        await this.importChildren(wbsTypes, parentLevel + 1, wbs, nChildren);
+      }
+    }
+  }
+
   private async importTestData () {
     //create a 4 level csi type hierarchy
     var hier4 = ["CSI", "Div", "Maj", "Min", "Sec"];
-    var wbstypes: WbsTypeDto[] = [];
+    var wbsTypes: WbsTypeDto[] = [];
     for (let ix = 0; ix < hier4.length; ix++) {
       let wbstype = new WbsTypeDto();
       wbstype.order = ix + 1;
       wbstype.code = hier4[ix];
       wbstype.name = hier4[ix];
       if (ix > 0)
-        wbstype.parentWorkBreakDownTypeId = wbstypes[ix - 1].id;
+        wbstype.parentWorkBreakDownTypeId = wbsTypes[ix - 1].id;
 
       wbstype = await this.AddWbsType(wbstype);
-      wbstypes[ix] = wbstype;
+      wbsTypes[ix] = wbstype;
     }
 
     //create heir4 wbses
-    var wbses: WbsDto[] = [];
-    var nwbses = 2*2*2*2;
-    for (let ix = 0; ix < nwbses; ix++) {
-      let level = ix; //todo: (some function of ix) + 1
+    let level = 1;
+    for (let ix = 0; ix < 3; ix++) {
       let wbs = new WbsDto();
-      wbs.code = wbstypes[level].code;
-      wbs.name = hier4[ix];
-      if (ix > 0) {
-        wbs.parentWorkBreakdownId = wbses[ix - 1].id;
-      }
-
+      wbs.code = "" + (ix + 1);
+      wbs.name = wbsTypes[level].name + " " + (ix + 1);
+      wbs.workBreakDownTypeId = wbsTypes[level].id;
       wbs = await this.AddWbs(wbs);
-      wbses[ix] = wbs;
+
+      await this.importChildren(wbsTypes, level, wbs, 3);
     }
+
+    let library = new LibraryDto();
+    library.id = this.library.id;
+    library.name = this.library.name;
+    library.notes = this.library.notes;
+    library.workBreakdownTypeIds = [];
+    library.workBreakdownTypeIds.push(wbsTypes[0].id);
+    await this.UpdateLibraryWbs(library);
 
     //this.library.wbsTypes.push(csiWbsType);
     //library.systemWbsTypes.push(csiWbsType);
