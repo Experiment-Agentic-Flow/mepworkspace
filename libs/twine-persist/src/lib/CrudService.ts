@@ -21,6 +21,9 @@ export class CrudService
     //console.log(`CrudService: apiUri=${this.apiUri}`);
   }
 
+  // TODO: (ED - 061619)  The generic type parameter really should be on the class, not the method.
+  // On the method, it doesn't really type protect anything.
+
   // Public CRUD ops
   get<T>(): Observable<T> {
     return this.getRequest<T>("");
@@ -103,6 +106,10 @@ export class JsonPatch{
 
   remove(path: string) {
     this.items.push({ op: "remove", path: this.checkPath(path)});
+  }
+
+  move(toPath: string, fromPath: string) {
+    this.items.push({ op: "move", from: this.checkPath(fromPath), path: this.checkPath(toPath)});
   }
 
   // TODO: More ops when needed

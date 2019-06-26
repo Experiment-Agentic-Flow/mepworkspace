@@ -1,9 +1,6 @@
 import { SystemSetupViewModel, ItemService, PickListSetupViewModel, ContextSetting } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { DxListComponent } from 'devextreme-angular';
-import { takeWhile } from 'rxjs/operators';
-import { ActivatedRoute } from '@angular/router';
-import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-systemhostlist',
@@ -19,15 +16,15 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
   @Output() deleteSystemForEstimate: EventEmitter<string> = new EventEmitter();
   @Output() saveSystem: EventEmitter<SystemSetupViewModel> = new EventEmitter();
   selected: SystemSetupViewModel;
-  private alive = true;
   context: ContextSetting = ContextSetting.Estimate;
-  anySystemUpdating: boolean = false;
+  anySystemUpdating = false;
   
-  constructor(private itemService: ItemService, private route: ActivatedRoute) {
+  constructor(private itemService: ItemService) {
   }
 
   ngOnInit() {
   }
+
   onItemSelected(e) {
 
     //cannot edit a JobItem System
@@ -60,7 +57,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
     this.saveSystem.emit(system);
   }
 
-  onCancelChanged(id: string, i) {
+  onCancelChanged(event, i: number) {
     this.itemService.getEstimateSystemSetupForEstimate(this.systemsForEstimate[i].estimateId).subscribe(data => {
       const viewData = data.find(rec => rec.id === this.systemsForEstimate[i].id && rec.context === this.context);
 
@@ -75,7 +72,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
     this.anySystemUpdating = false;
   }
 
-  onDeleteSystem(id: string, i) {
+  onDeleteSystem(id: string) {
     this.deleteSystemForEstimate.emit(id);
   }
 
@@ -93,7 +90,6 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
 
 
   ngOnDestroy() {
-    this.alive = false;
   }
 }
 
