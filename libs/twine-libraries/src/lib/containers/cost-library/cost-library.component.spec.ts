@@ -145,7 +145,7 @@ describe(CostLibraryComponent.name, () => {
     item.costs["code1"] = cost;
 
     var mock = component.createMockLibrary("test");
-    component.library = LibraryDataVM.fromDto(dto, mock.systemWbsTypes, mock.systemCostTypes);
+    component.library = LibraryDataVM.fromDto(dto, mock.systemWbsTypes, mock.systemWbses, mock.systemCostTypes);
     component.setBreadcrumbs(dto.name);
     fixture.detectChanges();
 
