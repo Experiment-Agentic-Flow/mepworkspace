@@ -188,8 +188,8 @@ export class CosttypeRowComponent implements OnInit {
     if (costField == undefined && trim == '')
       return;
 
-    // if (costField == trim)
-    //   return;
+    if (costField == trim)
+      return;
 
     // if the trim is diff from what the user entered, force the trim into the textInput
     if (trim != textLogic.value)
