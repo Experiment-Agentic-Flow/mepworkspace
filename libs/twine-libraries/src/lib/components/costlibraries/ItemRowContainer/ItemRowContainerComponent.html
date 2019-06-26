@@ -39,23 +39,27 @@
                                     [item]="itemRow.item"
                                     [costItem]="costItem" 
                                     [jobCostCategoryWbsItems]="itemRow.jobCostCategoryWbsItems" 
-                                    (fieldChanged)="costItemFieldChanged(itemRow, costItem, $event)"></item-form-cost-row>
+                                    (fieldChanged)="costItemFieldChanged(itemRow, costItem, $event)">
+                                </item-form-cost-row>
                              </ng-container>
-                             <ng-container *ngFor="let grandCostItem of itemRow.grandCostItems">
-                                <item-form-grand-row 
-                                    id="grow-{{row}}"
-                                    [item]="itemRow.item"
-                                    [grandCostItem]="grandCostItem" 
-                                    [updated$]="itemRow.grandCostItemUpdated$"
-                                     (fieldChanged)="grandCostItemFieldChanged(itemRow, grandCostItem, $event)"></item-form-grand-row>
-                             </ng-container>
+                             <div style="width: 100%; background-color: #EEEEEE" class="centerVertical">
+                                <div *ngFor="let grandCostItem of itemRow.grandCostItems">
+                                    <item-form-grand-row 
+                                        id="grow-{{row}}"
+                                        [item]="itemRow.item"
+                                        [grandCostItem]="grandCostItem" 
+                                        [updated$]="itemRow.grandCostItemUpdated$"
+                                        (fieldChanged)="grandCostItemFieldChanged(itemRow, grandCostItem, $event)">
+                                    </item-form-grand-row>
+                                </div>
+                             </div>
                         </div>
                     </div>
                     <ng-template #noCost>
                         <table id="{{id}}-nocost" class="nocost-table">
                             <tr>
                                 <td>
-                                    <div style="margin-right: 5px; width: 90px; height: 90px">
+                                    <div style="margin-right: 5px; width: 120px; height: 100px">
                                         <mat-icon svgIcon="common:emptystateitem" inline="true"></mat-icon>
                                     </div>
                                 </td>
@@ -77,8 +81,6 @@
                             </ng-container>
                         </div>
                     </div>
-                </twn-tab>
-                <twn-tab id="{{id}}-tab3" tabTitle="Future Stuff" i18n-tabTitle="Future Stuff@@ItemRowContainer_TabTitle3" disabled="true">
                 </twn-tab>
             </twn-tabs>
         </div>
