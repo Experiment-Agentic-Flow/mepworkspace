@@ -31,6 +31,7 @@
     //window.__environment.licenseURI = "http://localhost:5000/licenses";
     //window.__environment.estimateURI = "http://localhost:49791/estimates";
     //window.__environment.takeoffURI = "http://localhost:49792/takeoffs";
+    //window.__environment.summaryURI = "http://localhost:5000/summary";
 
     window.__environment.licenseURIv2 = "https://dev-services.trimbleplatform.ninja/licenses/v2";
 
@@ -40,5 +41,6 @@
     // window.__environment.productSKU = "HNYCMB-01";
     // window.__environment.trialproductSKU = "HNYCMB-01-TRIAL";
     window.__environment.authenticationURIv2 = "https://dev-services.trimbleplatform.ninja/authentications/v2";
+    window.__environment.featureFlagURI = "https://dev-services.trimbleplatform.ninja/featureflags";
 
 }(this));

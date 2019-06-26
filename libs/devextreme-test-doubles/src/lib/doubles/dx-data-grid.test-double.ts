@@ -16,11 +16,13 @@ export class DxDataGridTestDoubleComponent {
   @Input() noDataText;
 
   instance = {
-    cellValue: () => { },
-    addRow: () => { },
-    filter: () => { },
-    clearFilter: () => { },
-    getDataSource: () => { }
+    columnOption() { },
+    cellValue() { },
+    addRow() { },
+    filter() { },
+    clearFilter() { },
+    clearGrouping() { },
+    getDataSource() { return  { load() {} } }
   }
 }
 
@@ -89,6 +91,7 @@ export class DxiColumnTestDoubleComponent {
   @Input() allowFiltering;
   @Input() allowSorting;
   @Input() width;
+  @Input() minWidth;
   @Input() dataField;
   @Input() headerCellTemplate;
   @Input() caption;
@@ -103,6 +106,7 @@ export class DxiColumnTestDoubleComponent {
   @Input() sortIndex;
   @Input() cssClass;
   @Input() calculateSortValue;
+  @Input() allowReordering;
 }
 
 @Component({ selector: 'dxo-selection', template: '' })
@@ -178,5 +182,12 @@ export class DxoScrollingTestDoubleComponent {
 @Component({ selector: 'dxo-sorting', template: '' })
 export class DxoSortingTestDoubleComponent {
   @Input() mode;
+};
+
+@Component({ selector: 'dxo-state-storing', template: '' })
+export class DxoStateStoringTestDoubleComponent {
+  @Input() enabled;
+  @Input() customLoad;
+  @Input() customSave;
 };
 

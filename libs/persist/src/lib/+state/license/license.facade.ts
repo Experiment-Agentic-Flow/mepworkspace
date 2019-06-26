@@ -4,12 +4,13 @@ import { Store } from '@ngrx/store';
 
 import { LicenseState } from './license.reducer';
 import { licenseQuery } from './license.selectors';
-import { LoadLicense, LicenseSelected, LoadSingleLicense, CheckoutLicense, ValidateLicense } from './license.actions';
+import { LoadLicense, LicenseSelected, LoadSingleLicense, CheckoutLicense, ValidateLicense, RequestTrial, RequestFeatureFlags } from './license.actions';
 
 @Injectable({
   providedIn: 'root'
 })
 export class LicenseFacade {
+  
   loaded$ = this.store.select(licenseQuery.getLoaded);
   allLicense$ = this.store.select(licenseQuery.getAllLicense);
   selectedLicense$ = this.store.select(licenseQuery.getSelectedLicense);
@@ -19,7 +20,9 @@ export class LicenseFacade {
   customerClaimAcquired$ = this.store.select(licenseQuery.customerClaimAcquired);
   licenseValid$ = this.store.select(licenseQuery.licenseValid);
   validationComplete$ = this.store.select(licenseQuery.validationComplete);
-
+  trialRequestSucceeded$ = this.store.select(licenseQuery.trialRequestSucceeded);
+  featureFlagsAcquired$ = this.store.select(licenseQuery.featureFlagsAcquired);
+  featureFlagData$ = this.store.select(licenseQuery.featureFlagData);
 
   constructor(private store: Store<{ license: LicenseState }>) {}
 
@@ -44,5 +47,12 @@ export class LicenseFacade {
     this.store.dispatch(new ValidateLicense());
   }
 
+  requestTrial() {
+    this.store.dispatch(new RequestTrial());
+  }
 
+  fetchFeatureFlags() {
+    this.store.dispatch(new RequestFeatureFlags());
+  }
+  
 }

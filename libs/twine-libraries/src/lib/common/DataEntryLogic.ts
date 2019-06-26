@@ -31,6 +31,7 @@ export class DataEntryLogic {
     alwaysShowLabel: boolean;
     noBorder: boolean;
     showPlaceholders: boolean;
+    errorStateChanged: (elementId: string, inErrorState: boolean) => void;
 
     constructor(public id: string, public value: string | number | boolean | Date | undefined, public dataEntryInfo: DataEntryInfo, public dataChanged: (id: string, fieldName: string, dataType: DataType, value: any) => void) {
         const dataEntryMode = dataEntryInfo.dataEntryMode;
@@ -48,7 +49,7 @@ export class DataEntryLogic {
             this.textInputLogic = new TextInputLogic(mode, dataEntryInfo.format);
             this.textInputLogic.setInitialValue(valueStringOrNumber);
             this.textInputEscapeKeyReverts = true;
-            this.textInputRestoreFocusOnError = false;
+            this.textInputRestoreFocusOnError = true;
             
             // these are basic that you can get  for just sending in a textInputRules, if you need something more complicated implement it on the textInputLogic after you create this constructor completes
             if (this.dataEntryInfo.textInputRules) {
@@ -95,13 +96,16 @@ export class DataEntryLogic {
         }
     }
 
-    validateTextInputOnKey(): boolean {
-        const value = this.textInputLogic.value;
+    private doCharacterSetTest(value: string): string {
         let errorCode = "";
-        let errorArgs = {};
 
-        // this is just a hack for the moment
         switch (this.dataEntryInfo.textInputRules.characterTest) {
+            case TextInputRulesCharacterTest.isControlCharacterFree: {
+                if ( !value.isControlCharacterFree())
+                    errorCode = "FieldDataError_FieldMustBeControlCharacterFree";
+            
+                break;
+                }
             case TextInputRulesCharacterTest.isAlphaNumericSpecials: {
                 if ( !value.isAlphaNumericSpecials())
                     errorCode = "FieldDataError_FieldMustBeSpecial";
@@ -127,6 +131,16 @@ export class DataEntryLogic {
                  break;
                  }
             }
+        
+        return errorCode;
+    }
+
+    validateTextInputOnKey(): boolean {
+        const value = this.textInputLogic.value;
+        let errorCode = "";
+        let errorArgs = {};
+
+        errorCode = this.doCharacterSetTest(value);
      
         if  ( ! errorCode) {
             const maxLength = this.dataEntryInfo.textInputRules.maxLength;
@@ -135,13 +149,16 @@ export class DataEntryLogic {
                 errorCode = "FieldDataError_FieldMustBeFewerChars"; 
                 errorArgs = { maxLength: maxLength }; 
             }
-    
         }
 
+        if (this.errorStateChanged) {
+            if ((this.textInputLogic.errorCode === "") !== (errorCode === ""))
+                this.errorStateChanged(this.id, errorCode !== "");
+        }
 
         this.textInputLogic.errorCode = errorCode;
         this.textInputLogic.errorArgs = errorArgs;
-        return errorCode == "";
+        return errorCode === "";
     }
 
     validateTextInputOnBlur(): boolean {
@@ -152,16 +169,27 @@ export class DataEntryLogic {
         let errorCode = "";
         let errorArgs = {};
 
-        if (maxLength != undefined && value.length  > maxLength) {
-            errorCode = "FieldDataError_FieldMustBeFewerChars"; 
-            errorArgs = { maxLength: maxLength }; 
-        } else if (minLength != undefined && value.length  < minLength) {
-            errorCode = "FieldDataError_FieldMustBeMoreChars"; 
-            errorArgs = { minLength: minLength }; 
+        // just in case the user pasted data into the edit control, do a character set test
+        errorCode = this.doCharacterSetTest(value);
+
+        if ( ! errorCode) {
+            if (maxLength != undefined && value.length  > maxLength) {
+                errorCode = "FieldDataError_FieldMustBeFewerChars"; 
+                errorArgs = { maxLength: maxLength }; 
+            } else if (minLength != undefined && value.length  < minLength) {
+                errorCode = "FieldDataError_FieldMustBeMoreChars"; 
+                errorArgs = { minLength: minLength }; 
+            }
         }
+        
+        if (this.errorStateChanged) {
+            if ((this.textInputLogic.errorCode === "") !== (errorCode === ""))
+                this.errorStateChanged(this.id, errorCode !== "");
+        }
+
         this.textInputLogic.errorCode = errorCode;
         this.textInputLogic.errorArgs = errorArgs;
-        return errorCode == "";
+        return errorCode === "";
     }
 
 

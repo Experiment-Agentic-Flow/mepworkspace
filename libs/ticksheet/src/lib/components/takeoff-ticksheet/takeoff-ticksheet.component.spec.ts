@@ -10,7 +10,7 @@ import {
   EstimatesFacade,
   TicksheetService,
   PicklistsFacade,
-  TakeoffFacade 
+  TakeoffFacade
 } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 import { FormsModule } from '@angular/forms';
@@ -22,6 +22,7 @@ import { JobItemComponent } from '../job-item/job-item.component';
 import { NewSizeComponent } from '../new-size/new-size.component';
 import { Store } from '@ngrx/store';
 import { cold } from 'jasmine-marbles';
+import { HotkeysService } from 'angular2-hotkeys';
 
 @Component({ selector: 'mep-new-item', template: '' })
 class MepNewItemTestDoubleComponent {
@@ -29,18 +30,13 @@ class MepNewItemTestDoubleComponent {
 }
 
 @Component({ selector: 'mep-search-item', template: '' })
-class MepSearchItemTestDoubleComponent {
-
-}
+class MepSearchItemTestDoubleComponent {}
 
 @Component({ selector: 'mep-drawingselect', template: '' })
-class MepDrawingSelectTestDoubleComponent {
-}
+class MepDrawingSelectTestDoubleComponent {}
 
 @Component({ selector: 'mep-takeoffinstruct', template: '' })
-class MepTakeoffInstructTestDoubleComponent {
-   
-}
+class MepTakeoffInstructTestDoubleComponent {}
 
 @Component({ selector: 'mep-drawing-scale', template: '' })
 class MepDrawingScaleTestDoubleComponent {
@@ -54,7 +50,6 @@ class MepDrawingScaleTestDoubleComponent {
 class NgSelectTestDoubleComponent {
   @Input() items;
   @Input() addTag;
-
 }
 class TickSheetStub {
   getMockItems() {
@@ -66,16 +61,19 @@ class TickSheetStub {
   getConfiguredMaterials(id) {
     return null;
   }
+  searchItemProvided(name) {
+    return null;
+  }
 }
 
-class SanitizerStub { }
+class SanitizerStub {}
 
 class ToolsStub {
-  buildSimpleCommand() { }
+  buildSimpleCommand() {}
   buildAddTakeoffCommand() {
     return { commandArgs: { takeoffId: 'takeoffId' } };
   }
-  newGuid() { }
+  newGuid() {}
 }
 
 describe('TakeoffTicksheetComponent', () => {
@@ -87,7 +85,7 @@ describe('TakeoffTicksheetComponent', () => {
   let takeoffFacadeStub: TakeoffFacade;
   let logsFacadeStub: LogsFacade;
   const store: Store<any> = <any>{
-    select: () => { }
+    select: () => {}
   };
 
   estimatesStub = <any>{
@@ -100,12 +98,13 @@ describe('TakeoffTicksheetComponent', () => {
 
   takeoffFacadeStub = <any>{
     allTakeoff$: of([]),
+    auditTrail$: of([]),
     CollapseTicksheetPanel(x: boolean) {},
-    onCollapseTicksheetPanel: of({}), 
+    onCollapseTicksheetPanel: of({})
   };
 
   logsFacadeStub = <any>{
-    saveLog() { },
+    saveLog() {}
   };
 
   const mockAuditTrail = [
@@ -137,9 +136,9 @@ describe('TakeoffTicksheetComponent', () => {
     allPicklistParts$: of([]),
     allPicklists$: of([]),
     takeoffPicklistId$: of({}),
-    unloadPricing() { },
-    loadPickListParts() { },
-    selectTakeoffPicklist() { },
+    unloadPricing() {},
+    loadPickListParts() {},
+    selectTakeoffPicklist() {},
     resetSelectedPicklist() {},
     loadedFlatSystems$: of([]),
     allFlatSystems$: of([]),
@@ -148,11 +147,7 @@ describe('TakeoffTicksheetComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [
-        HttpClientTestingModule,
-        FormsModule,
-        DevextremeTestDoublesModule
-      ],
+      imports: [HttpClientTestingModule, FormsModule, DevextremeTestDoublesModule],
       declarations: [
         JobItemComponent,
         NewSizeComponent,
@@ -162,7 +157,7 @@ describe('TakeoffTicksheetComponent', () => {
         NgSelectTestDoubleComponent,
         MepDrawingSelectTestDoubleComponent,
         MepTakeoffInstructTestDoubleComponent,
-        MepDrawingScaleTestDoubleComponent  
+        MepDrawingScaleTestDoubleComponent
       ],
       providers: [
         { provide: Store, useFactory: () => store },
@@ -176,10 +171,10 @@ describe('TakeoffTicksheetComponent', () => {
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
         { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
-        { provide: DrawingsConfig, useValue: {} }
+        { provide: DrawingsConfig, useValue: {} },
+        { provide: HotkeysService, useFactory: () => ({ add: () => {} }) }
       ]
     }).compileComponents();
-
   }));
 
   beforeEach(() => {
@@ -190,9 +185,7 @@ describe('TakeoffTicksheetComponent', () => {
     fixture.detectChanges();
   });
 
-  afterEach(() => {
-
-  });
+  afterEach(() => {});
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -232,41 +225,70 @@ describe('TakeoffTicksheetComponent', () => {
     expect(component.addItemEvent).toBeTruthy();
   });
 
-  it('should lookup the fitting item to include the material name as part of the emitted data', (done) => {
-    component.items = [<any>{ fittingEntryId: 1, materialName: 'Copper' }, <any>{ fittingEntryId: 2, materialName: 'Steel' }]
+  it('should lookup the fitting item to include the material name as part of the emitted data', done => {
+    component.items = [
+      <any>{ fittingEntryId: 1, materialName: 'Copper' },
+      <any>{ fittingEntryId: 2, materialName: 'Steel' }
+    ];
     component.activeDrawing = {};
 
-    component.takeoffTicksheetDataEvent.subscribe((data) => {
+    component.takeoffTicksheetDataEvent.subscribe(data => {
       expect(data.materialName).toEqual('Copper');
       done();
-    })
+    });
 
     component.saveRecord({ id: 'id', fittingEntryId: 1 });
   });
 
-  it('should lookup the fitting item to include the item type as part of the emitted data', (done) => {
-    component.items = [<any>{ fittingEntryId: 1, product: 'pipe' }, <any>{ fittingEntryId: 2, product: 'elbow' }]
+  it('should lookup the fitting item to include the item type as part of the emitted data', done => {
+    component.items = [<any>{ fittingEntryId: 1, product: 'pipe' }, <any>{ fittingEntryId: 2, product: 'elbow' }];
     component.activeDrawing = {};
 
-    component.takeoffTicksheetDataEvent.subscribe((data) => {
+    component.takeoffTicksheetDataEvent.subscribe(data => {
       expect(data.itemType).toEqual('elbow');
       done();
-    })
+    });
 
     component.saveRecord({ id: 'id', fittingEntryId: 2 });
   });
 
-  it('should lookup the manufacturer name to include the manufacturer as part of the emitted data', (done) => {
-    component.items = [<any>{ fittingEntryId: 1, product: 'pipe', manufacturerName: 'manufacturer 1' }, <any>{ fittingEntryId: 2, product: 'elbow', manufacturerName: 'manufacturer 2' }]
+  it('should lookup the manufacturer name to include the manufacturer as part of the emitted data', done => {
+    component.items = [
+      <any>{ fittingEntryId: 1, product: 'pipe', manufacturerName: 'manufacturer 1' },
+      <any>{ fittingEntryId: 2, product: 'elbow', manufacturerName: 'manufacturer 2' }
+    ];
     component.activeDrawing = {};
 
-    component.takeoffTicksheetDataEvent.subscribe((data) => {
+    component.takeoffTicksheetDataEvent.subscribe(data => {
       expect(data.manufacturerName).toEqual('manufacturer 2');
       done();
-    })
+    });
 
     component.saveRecord({ id: 'id', fittingEntryId: 2 });
   });
+
+  it('should emit a drawing selected event on drawing selected', () => {
+    spyOn(component.drawingSelectedEvent, 'emit');
+    component.onDrawingSelected(null);
+    expect(component.drawingSelectedEvent.emit).toHaveBeenCalled();
+  });
+
+  it('createCustomItem should make search visible', () => {
+    spyOn(component.ticksheetService, 'searchItemProvided').and.callThrough();
+    component.createCustomItem('itemName', 'picklistId');
+    expect(component.ticksheetService.searchItemProvided).toHaveBeenCalled();
+    expect(component.searchVisible).toBeTruthy();
+  });
+
+  // it('onloadPriceAndLabor is called with initNewRun true, start a new run', () => {
+  //   spyOn(component, 'startRun').and.callThrough();
+  //   component.initNewRun = true;
+  //   component.onloadPriceAndLabor();
+  //   expect(component.startRun).toHaveBeenCalled();
+  //   expect(component.initNewRun).toBeFalsy();
+  //   expect(component.runPending).toBeFalsy();
+  // });
+
   // it('should start a new run', () => {
   //   spyOn(component, 'saveData');
   //   spyOn(component.takeoffTicksheetEvent, 'emit');

@@ -5,6 +5,7 @@ import * as path from 'path';
 
 export class SeedDataUtils {
   private authUrl = 'https://dev-services.trimbleplatform.ninja/authentications/authentication';
+  private authUrl2 = 'https://dev-services.trimbleplatform.ninja/authentications/v2/authentication';
   private estimatesUrl = 'https://dev-services.trimbleplatform.ninja/estimates/estimate';
   private convertUrl = 'https://dev-services.trimbleplatform.ninja/conversions/convert';
   private documentUrl = 'https://dev-services.trimbleplatform.ninja/drawings/document';
@@ -26,7 +27,7 @@ export class SeedDataUtils {
   }
 
   chooseCustomer(customerId: string): Promise<void> {
-    return this.post(`${this.authUrl}/customer/${customerId}`);
+    return this.post(`${this.authUrl2}/customer/${customerId}?sku=SUB-TRUEST-12M`);
   }
 
   async seedData(estimateName: string, estimateId: string, drawing: string, data: Takeoff[]) {
@@ -119,6 +120,21 @@ export class SeedDataUtils {
   }
 
   async uploadTakeoff(drawingId: string, drawingName: string, data: Takeoff[]) {
+    console.log(`Uploading ${data.length} takeoff items...`);
+    for (let i = 0; i < data.length; i++) {
+      data[i].drawingName = drawingName;
+      await this.put(this.takeoffUrl, {
+        auditType: 'composite',
+        groupId: drawingId,
+        primaryPayload: 'null',
+        secondaryPayload: JSON.stringify(data[i])
+      });
+    }
+  }
+
+  async uploadTakeoffForExistingEstimate(estimate: Estimate, drawingName: string, data: Takeoff[]) {
+    const drawings = await this.getDrawings(estimate.id);
+    const drawingId = drawings[0].id;
     console.log(`Uploading ${data.length} takeoff items...`);
     for (let i = 0; i < data.length; i++) {
       data[i].drawingName = drawingName;

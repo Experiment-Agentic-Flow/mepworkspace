@@ -15,6 +15,7 @@ interface String {
     isAlphaNumericSpecials3(): boolean;
     // For inputs like project code
     isAlphaNumericWithSpace(): boolean;
+    isControlCharacterFree(): boolean;
     isEmail(): boolean;
     compareAlphaNumeric(compareWith: string): number;
     isAlphaNumericEmpty(): boolean;
@@ -90,6 +91,11 @@ String.prototype.isAlphaNumericSpecials3 = function (): boolean {
 String.prototype.isAlphaNumericWithSpace = function (): boolean {
     const me = <string>this;
     return me.match(/^[a-zA-ZÀ-ÖØ-öø-ÿ0-9 ]*$/) !== null;
+}
+
+String.prototype.isControlCharacterFree = function (): boolean {
+    const me = <string>this;
+    return me.match(/^[^\x7F\x00-\x1F]*$/) !== null;
 }
 
 String.prototype.isEmail = function(): boolean {

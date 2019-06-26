@@ -20,6 +20,7 @@ export class DrawingselectComponent implements OnInit, OnDestroy {
   drawingIdSelected: string;
   popupVisible: boolean;
   alive = true;
+  sortedDrawings: Drawing[] = null;
 
   selectedId$ = this.drawingsFacade.selectedId$;
   @Output() drawingSelectedEvent = new EventEmitter<any>();
@@ -38,8 +39,25 @@ export class DrawingselectComponent implements OnInit, OnDestroy {
   get drawings$(): Observable<Drawing[]> {
     return this._drawings$;
   }
+
   get uploadUrl() { return `${this.config.drawingsConvertURI}/convert` }
+
   ngOnInit() {
+
+    this.drawingSub = this.drawingsFacade.allDrawings$.subscribe(drawings =>{
+      if(drawings){
+              this.sortedDrawings = drawings.sort((a, b) => {
+                if(a.order > b.order) {
+                  return 1;
+                } else if(a.order < b.order) {
+                  return -1;
+                } else {
+                  return 0;
+                }
+              });;
+      }
+
+    })
 
     this.drawingsFacade.convertingDrawings$.pipe(
       watch("watch convertingDrawings$", 120),
@@ -63,7 +81,7 @@ export class DrawingselectComponent implements OnInit, OnDestroy {
       withLatestFrom(this.drawingsFacade.allDrawings$),  watch("watch selectedDrawing$", 60)).
       subscribe(([selectedDrawing, allDrawings]) => {
         if (!selectedDrawing && allDrawings && allDrawings.length > 0) {
-          this.drawingsFacade.selectDrawing(allDrawings[0].id);
+          this.drawingsFacade.selectDrawing(this.sortedDrawings[0].id);
         }
       });
   }
