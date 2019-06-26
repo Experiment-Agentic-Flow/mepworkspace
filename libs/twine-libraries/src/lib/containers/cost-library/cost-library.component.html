@@ -65,7 +65,7 @@
                     style="max-width: 150px; margin: 2px" 
                     [textInput]="costCenterInput" placeHolder="" [maxLength]="maxCostCenterNameLength" [isCssMedium]="true"
                     (initialized)="onBeginAddCostCenter(panelCostCentersEditor)"
-                    (editingComplete)="applyCostCenterChanges()"
+                    (editingComplete)="applyCostCenterChanges(panelCostCentersEditor)"
                     (focusout)="panelCostCenters.doneAdding()">
                   </text-input>
                 </chip-panel>
