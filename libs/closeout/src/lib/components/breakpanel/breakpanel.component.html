@@ -1,23 +1,20 @@
-<!-- <p>
-  breakpanel works!
-</p> -->
-<h4>Defining Breakdowns</h4>
-<div style="padding-top: 12px;padding-left: 12px;padding-bottom: 12px;">
-  <div *ngIf="!showDefine; else showChooseBreakdown">
-    <div>
-      <header style="padding-bottom: 8px;">
-        <div class="text-center" id="rcorners2" style="width: 80%">
-          <dx-button id="btnAddBreakdown" text="+ Add a breakdown" (onClick)="addBreakdownClicked()">
-          </dx-button>
-        </div>
-      </header>
-    </div>
-
-    <strong>Set a factor to the total labor. Or add <br>a breakdown to adjust factors on a <br>detailed level.</strong>
-    <br><br>
-    <p>You can always remove your breakdown.</p>
-  </div>
+<div class="breakdown-header">
+  Defining Breakdowns
 </div>
+
+<div *ngIf="!showDefine; else showChooseBreakdown">
+  <div>
+    <dx-button id="btnAddBreakdown" template="buttonTemp" (onClick)="addBreakdownClicked()">
+      <div *dxTemplate="let itemData of 'buttonTemp'">
+        <i class="ticons ticons-add_circle_outline" style="font-size: 20px; margin-bottom: -4px; display: block;"></i>Add a breakdown
+      </div>
+    </dx-button>
+  </div>
+
+  <div class="set-breakdown-text">Set a factor to the total labor. Or add a breakdown to adjust factors on a detailed level.</div>
+  <div class="remove-breakdown-text">You can always remove your breakdown.</div>
+</div>
+
 <ng-template #showChooseBreakdown>
   <div class="row">
     <p>Delete your added breakdown to only <br>use a global factor.</p>
