@@ -89,16 +89,20 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         forkJoin([
           this.costLibraryService.getLibraryForSpreadsheet(costLibraryId),  // Can pipe to catch error here if desired.
           this.wbsTypeService.get<WbsTypeDto[]>(), // Should this get from store?  Maybe since WbsTypes are pretty global.
+          this.wbsService.get<WbsDto[]>(), // Should this get from store?  Maybe since WbsTypes are pretty global.
           of(CostTypeTemplates.getMockCostTypes())
         ]).subscribe(
-          ([libraryDto, systemWbsTypeDtos, systemCostTypes]) =>
+          ([libraryDto, systemWbsTypeDtos, systemWbsDtos, systemCostTypes]) =>
           {
             const systemWbsTypes = systemWbsTypeDtos.map(wbsTypeDto => WbsTypeVM.fromDto(wbsTypeDto));
-            WbsTypeVM.buildHeirarchy(systemWbsTypes);
+            WbsTypeVM.buildHierarchy(systemWbsTypes);
+
+            const systemWbses = systemWbsDtos.map(wbsDto => WbsVM.fromDto(wbsDto, systemWbsTypes));
+            WbsVM.buildHierarchy(systemWbses);
 
             // TODO: Probably need to convert system cost types to view models once they are dtos from a service.
 
-            instance.library = LibraryDataVM.fromDto(libraryDto, systemWbsTypes, systemCostTypes);
+            instance.library = LibraryDataVM.fromDto(libraryDto, systemWbsTypes, systemWbses, systemCostTypes);
             instance.setBreadcrumbs(this.library.name);
           }),
           err => console.log(err) // TODO: Handle error correctly.
@@ -114,279 +118,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.sub.unsubscribe();
   }
 
-  mapWbsTypeDtoToVM(dto: WbsTypeDto, vm: WbsTypeVM): WbsTypeVM {
-    Object.assign(vm, dto);
-    return vm;
-  }
-
-  mapWbsDtoToVM(dto: WbsDto, vm: WbsVM): WbsVM {
-    Object.assign(vm, dto);
-    return vm;
-  }
-
-  mapLibraryDtoToVM(dto: LibraryDataDto) {
-    let vm = this.library;
-
-    vm.id = dto.id;
-    vm.name = dto.name;
-    vm.notes = dto.notes;
-    vm.enablePricing = dto.enablePricing;
-
-
-    if ( ! dto.costCenters)
-        dto.costCenters = [];
-        
-    /* Remove test cost centers
-    // temp code
-    let mockcc = dto.costCenters.length == 0;
-    if (mockcc) {
-        let cc = new CostCenterDto()
-        cc.name = "East";
-        cc.id = "ccid_1";
-        cc.libraryId = dto.id;
-        dto.costCenters.push(cc);
-
-        cc = new CostCenterDto()
-        cc.name = "Central";
-        cc.id = "ccid_2";
-        cc.libraryId = dto.id;
-        dto.costCenters.push(cc);
-    }
-    */
-    this.library.costCenters = [];
-    if (dto.enablePricing && dto.costCenters && dto.costCenters.length > 0){
-      dto.costCenters.forEach(cc => {
-        let ccvm = new CostCenterVM();
-        this.mapCostCenterDtoToVM(cc, ccvm);
-        this.library.costCenters.push(ccvm);
-      });
-    } 
-    
-    //TODO: get this from the correct place
-    vm.systemCostTypes = CostTypeTemplates.getMockCostTypes();
-
-    /*
-    //get all wbstypes
-    //vm.systemWbsTypes = 
-    //TODO: should we get only the types that are in dto.workBreakdownTypeIds and related hierarchical types?
-    let wbsTypes$ = this.wbsTypeService.get().toPromise();
-    let wbsTypeDtos = await wbsTypes$ as WbsTypeDto[];
-
-    vm.systemWbsTypes = [];
-    wbsTypeDtos.forEach ( wbsTypeDto => {
-      let wbsTypeVM = new WbsTypeVM();
-      vm.systemWbsTypes.push(this.mapWbsTypeDtoToVM(wbsTypeDto, wbsTypeVM));
-      //TODO: lookup wbs records to populate wbsTypeVM.wbses?
-    });
-
-    //convert array of wbstype ids to wbstype records
-    vm.wbsTypes = [];
-    dto.workBreakdownTypeIds.forEach( id => {
-      let wt = vm.systemWbsTypes.find( t => t.id == id );
-      if (wt)
-        vm.wbsTypes.push(wt);
-    });
-    */
-
-    
-    this.wbsTypeService.get().subscribe( 
-      data => {
-        let wbsTypeDtos = data as WbsTypeDto[];
-        vm.systemWbsTypes = [];
-        wbsTypeDtos.forEach ( wbsTypeDto => {
-          let wbsTypeVM = new WbsTypeVM();
-          vm.systemWbsTypes.push(this.mapWbsTypeDtoToVM(wbsTypeDto, wbsTypeVM));
-          //TODO: lookup wbs records to populate wbsTypeVM.wbses?  Do we ever use it?
-        });
-
-        //link parent wbstype records
-        wbsTypeDtos.forEach ( wbsTypeDto => {
-          let wt = vm.systemWbsTypes.find( t => t.id == wbsTypeDto.id);
-          if (wt) {
-            if (wbsTypeDto.parentWorkBreakDownTypeId) {
-              let parent = vm.systemWbsTypes.find( t => t.id == wbsTypeDto.parentWorkBreakDownTypeId);
-              if (parent) {
-                wt.parent = parent;
-              }
-            }
-          }
-        });
-
-        //link library wbstype records
-        vm.wbsTypes = [];
-        dto.workBreakdownTypeIds.forEach( id => {
-          let wt = vm.systemWbsTypes.find( t => t.id == id );
-          if (wt) {
-            vm.wbsTypes.push(wt);
-          }
-        });
-
-        this.wbsService.get().subscribe( 
-          data => {
-            let wbsDtos = data as WbsDto[];
-            vm.systemWbses = [];
-            wbsDtos.forEach ( wbsDto => {
-              let wbsVM = new WbsVM();
-              vm.systemWbses.push(this.mapWbsDtoToVM(wbsDto, wbsVM));
-              //look up wbstype record
-              wbsVM.wbsType = vm.systemWbsTypes.find( wt => wt.id == wbsDto.workBreakDownTypeId);
-              if (!wbsVM.wbsType)
-                console.log("wbstypeid not found " + wbsDto.workBreakDownTypeId)
-            });
-    
-            //link parent wbses
-            wbsDtos.forEach ( wbsDto => {
-              if (wbsDto.parentWorkBreakDownId) {
-                let wbsvm = vm.systemWbses.find( w => w.id == wbsDto.id);
-                let parent = vm.systemWbses.find( w => w.id == wbsDto.parentWorkBreakDownId);
-                if (wbsvm && parent) {
-                    wbsvm.parent = parent;
-                }
-              }
-            });
-
-            //map the items
-            this.library.items = [];
-            dto.items.forEach(itemdto => {
-              let itemvm = new ItemVM();
-              this.mapItemDtoToVM(this.library, itemdto, itemvm);
-              this.library.items.push(itemvm);
-            });
-
-            setTimeout(() => {
-              this.library = this.duplicateLibrary(this.library);
-            }, 1);
-          },
-          error => {
-            console.log(error);
-          });
-      },
-      error => {
-        console.log(error);
-      });
-
-    /*
-    //get all wbses
-    //vm.systemWbses = 
-    //TODO: we should get only the wbs of types that are in dto.workBreakdownTypeIds, and their related hierarchical wbses
-    let wbsDtos$ = this.wbsService.get().toPromise();
-    let wbsDtos = await wbsDtos$ as WbsDto[];
-    vm.systemWbses = [];
-    wbsDtos.forEach ( wbsDto => {
-      let wbsVM = new WbsVM();
-      vm.systemWbses.push(this.mapWbsDtoToVM(wbsDto, wbsVM));
-
-      //look up wbstype record
-      wbsVM.wbsType = vm.systemWbsTypes.find( wt => wt.id == wbsDto.workBreakDownTypeId);
-
-      //link to parent - TODO: this assumes we get the records back in the same order they were created
-      if (wbsDto.parentWorkBreakdownId) {
-        let parentDto = wbsDtos.find(w => w.id == wbsDto.parentWorkBreakdownId);
-        if (parentDto) {
-          let parentVM = vm.systemWbses.find( w => w.id == parentDto.id);
-          if (parentVM) {
-            wbsVM.parent = parentVM;
-          }
-        }
-      }
-    });
-    */
-
-    /*
-    this.wbsService.get().subscribe( 
-      data => {
-        let wbsDtos = data as WbsDto[];
-        vm.systemWbses = [];
-        wbsDtos.forEach ( wbsDto => {
-          let wbsVM = new WbsVM();
-          vm.systemWbses.push(this.mapWbsDtoToVM(wbsDto, wbsVM));
-
-        //look up wbstype record
-        wbsVM.wbsType = vm.systemWbsTypes.find( wt => wt.id == wbsDto.workBreakDownTypeId);
-
-        //link to parent - TODO: this assumes we get the records back in the same order they were created
-        if (wbsDto.parentWorkBreakdownId) {
-          let parentDto = wbsDtos.find(w => w.id == wbsDto.parentWorkBreakdownId);
-          if (parentDto) {
-            let parentVM = vm.systemWbses.find( w => w.id == parentDto.id);
-            if (parentVM) {
-              wbsVM.parent = parentVM;
-            }
-          }
-        }
-      },
-      error => {
-        console.log(error);
-      });
-    */
-  }
-
-  refresh () {
-    this.library = this.duplicateLibrary(this.library);
-  }
-
-  mapCostCenterDtoToVM(dto: CostCenterDto, vm: CostCenterVM){
-    vm.id = dto.id;
-    vm.name = dto.name;
-    vm.libraryId = dto.libraryId;
-  }
-
-  mapItemDtoToVM(libraryVM: LibraryDataVM, dto: ItemDto, vm: ItemVM) {
-    //vm.dto = dto;
-    vm.code = dto.code;
-    vm.description = dto.description;
-    vm.formulaId = dto.formulaId;
-    vm.id = dto.id;
-    vm.isAssemblyHeader = dto.isAssemblyHeader;
-    vm.libraryId = dto.libraryId;
-    vm.note = dto.note;
-    vm.partNumber = dto.partNumber;
-    vm.priceCode = dto.priceCode;
-    vm.takeoffUnit = dto.takeoffUnit;
-
-    vm.costs = {};
-    if (dto.costs) {
-        Object.keys(dto.costs).forEach(costTypeCode => {
-            const costDto = dto.costs[costTypeCode];
-            if (costDto) {
-                const cloned = new CostVM();
-                this.mapCostDtoToVM(libraryVM, costDto, cloned);
-                vm.costs[costTypeCode] = cloned;
-            }
-        });
-    }
-
-    //map the the item's wbs assignments
-    vm.wbses = {};
-    Object.keys(dto.workBreakDownIds).forEach( key => {
-      let wbsid = dto.workBreakDownIds[key];
-      let wbsvm = libraryVM.systemWbses.find(w => w.id == wbsid);
-      vm.wbses[key] = wbsvm;
-    });
-  }
-
-  mapCostDtoToVM(libraryVM: LibraryDataVM, dto: CostDto, vm: CostVM) {
-    Object.keys(dto).forEach(key =>{
-        if ( ! key.endsWith("Id"))
-            vm[key] = dto[key];
-    });
-    if (dto.jobCostCategoryId) {
-        const jccWbsType = libraryVM.systemWbsTypes.firstOrDefault(wbsType => wbsType.isJobCostCategory == true);
-        if (jccWbsType && jccWbsType.wbses)
-            vm.jobCostCategory = jccWbsType.wbses.firstOrDefault(jcc => jcc.id == dto.jobCostCategoryId);
-    }
-
-    if (dto.costCenterId) {
-        if (libraryVM.costCenters)
-            vm.costCenter = libraryVM.costCenters.firstOrDefault(cc => cc.id == dto.costCenterId);
-    }
-
-    if (dto.costTypeId) {
-        if (libraryVM.systemCostTypes)
-            vm.costType = libraryVM.systemCostTypes.firstOrDefault(ct => ct.id == dto.costTypeId);
-    }
-  }
-
   setBreadcrumbs(libName: string) {
     this.breadcrumbItems.clear();
     // TODO: Use right path if other than libraries
@@ -395,124 +126,32 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.setFilterSource();
   }
 
-  //this is a fix (hack) for angular virtual scroll not refreshing the items list after adding a new item to it
-  duplicateLibrary(old: LibraryDataVM): LibraryDataVM {
-    let lib = new LibraryDataVM();
-
-    //duplicate the library
-    for (const key in old) {
-      if (old.hasOwnProperty(key)) {
-        lib[key] = old[key];
-      }
-    }
-
-    //duplicate the items list
-    lib.items = [];
-    for (const key in old.items) {
-      if (old.items.hasOwnProperty(key)) {
-        lib.items[key] = old.items[key];
-      }
-    }
-  
-    return lib;
-  }
-/* Adding item to DB happens when the user enters a unique code, not right here.  See addItem() half a page down 
-  public addItem() {
-    const item = new ItemDto();
+  // this does not add the item to the DB.  The specifications call for the item to be added to the DB when the user gives the
+  // the item a unique code, so that is handled in the ItemFormItemRowComponent
+  addItem() {
+    const item = new ItemVM();
     item.libraryId = this.library.id;
+    item.id = Guid.create().toString(); 
+    item.code = undefined;
+    item.takeoffUnit = "";
+    item.formulaId = "";
+
+    // support notion of a isSampleLib
     if (this.library.isSampleLib)
+      {
       item.id = `Test Item Id ${Math.random()}`;
+      item.code = (Math.random() * 10000).toString();
+      item.description = `Test Item ${Math.random()}`;  // TODO: I18N
+      item.takeoffUnit = "each";
+      item.formulaId = "1";
+      }
 
-    item.description = `Test Item ${Math.random()}`;  // TODO: I18N
-    item.takeoffUnit = "each";
-    item.code = "";
-    item.formulaId = "1";
     item.costs = {};
-    //item.costCenterCosts = {};
+    item.wbses = {};
 
-
-    //const itemVM = new ItemVM();
-    //this.mapItemDtoToVM(item, itemVM);
-    //this.library.items.push(itemVM);
-    //this.itemsContainerComponent.addItemRow(itemVM);
-
-    // pretty sure we don't add the item to the db yet, must wait for the user to enter a unique code
-
-    //this.costLibraryItemsFacade.createCostLibraryItem(item);
-    //console.log("created a new item " + item.id);
-    //let dto = new ItemDto();
-    //this.mapItemVMToDto(dto, item);
-
-    if (!this.library.isSampleLib){
-      // This adds item to DB, and cancel has to delete it from DB
-      // TODO: Revisit
-      this.costLibraryItemService.add(item).subscribe(data => {
-        item.id = data.id;
-        this.onItemAdded(item);
-      }, error => {
-        // Don't use + or it'll give [object Object]
-        console.log ("error adding an item: ", error);
-      });
-    } else {
-      this.onItemAdded(item);
-    }
+    if (this.itemsContainerComponent.addItemRow(item))
+      this.library.items.push(item);
   }
-*/
-    // this version does not add the item to the DB.  The specifications call for the item to be added to the DB when the user gives the
-    // the item a unique code, so that is handled in the ItemFormItemRowComponent
-    public addItem() {
-        const item = new ItemVM();
-        item.libraryId = this.library.id;
-        item.id = Guid.create().toString(); 
-        item.code = undefined;
-        item.takeoffUnit = "";
-        item.formulaId = "";
-
-    	// support notion of a isSampleLib
-        if (this.library.isSampleLib)
-            {
-            item.id = `Test Item Id ${Math.random()}`;
-            item.code = (Math.random() * 10000).toString();
-            item.description = `Test Item ${Math.random()}`;  // TODO: I18N
-            item.takeoffUnit = "each";
-            item.formulaId = "1";
-            }
-
-        item.costs = {};
-        item.wbses = {};
-
-        if (this.itemsContainerComponent.addItemRow(item))
-            this.library.items.push(item);
-
-    }
-
-  /*   Adding item to DB happens when the user enters a unique code, not right here.  See addItem() just above 
-  private onItemAdded(item: ItemDto){
-    const itemVM = new ItemVM();
-    this.mapItemDtoToVM(item, itemVM);
-    this.library.items.push(itemVM);
-    this.itemsContainerComponent.addItemRow(itemVM);
-    this.library = this.duplicateLibrary(this.library);
-
-    console.log (`success adding an item: id=${item.id}`);
-  }
-
-  mapItemVMToDto(dto: ItemDto, vm: ItemVM) {
-    const nameof = <T>(name: keyof T) => name;   
-    Object.keys(vm).forEach(key => {
-        const value = vm[key];
-        const type = typeof value;
-        if (type === "number" || type === "boolean" || type === "string" || value instanceof Date)
-            dto[key] = value;
-        else if (key == nameof<ItemVM>("costs")) {
-            // need deep copy
-        } else if (key == nameof<ItemVM>("wbses")) {
-            // need deep copy
-        }
-
-    });
-  }
-  */
 
   // Wbs Types Stuff
 
