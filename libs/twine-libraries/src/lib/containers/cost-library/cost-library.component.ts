@@ -35,6 +35,7 @@ import { Guid } from 'guid-typescript';
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 import { DataEntryLogic, DataEntryInfo, DataEntryMode } from '../../common/DataEntryLogic';
 import { DataType } from 'wijmo/wijmo';
+import { Message } from '@angular/compiler/src/i18n/i18n_ast';
 
 
 @Component({
@@ -324,7 +325,24 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
   }
 
-  private async importTestData () {
+  private importTestData () {
+    this.wbsTypeService.get().subscribe(
+      data => {
+        let wbsTypes = data as WbsTypeDto[];
+        if (wbsTypes.length == 0) {
+          let ok = confirm("Click OK to create 4-level CSI system wbs test data");
+          if (ok)
+            this.importTestWbses();
+        } else {
+          alert("System wbs data already exists");
+        }
+      },
+      error => {
+
+      });
+  }
+
+  private async importTestWbses () {
     //create a 4 level csi type hierarchy
     var hier4 = ["CSI", "Div", "Maj", "Min", "Sec"];
     var wbsTypes: WbsTypeDto[] = [];
