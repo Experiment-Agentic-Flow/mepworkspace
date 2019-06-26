@@ -1,8 +1,6 @@
 import { Component, OnDestroy, OnInit, ViewChild, Input } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 // TODO: Add common to paths
-import { LocalizationManager } from "../../common/localization/LocalizationManager"
-
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
 import { LibraryDto } from "apps/twineui/src/app/dto/library";
@@ -13,7 +11,6 @@ import { ItemDto } from 'apps/twineui/src/app/dto/item';
 import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
 import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
-import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { WbsVM } from "apps/twineui/src/app/viewModel/wbs";
 import { WbsTypeDto } from "libs/twine-persist/src/lib/wbses/models/wbstype.model"
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
@@ -36,7 +33,6 @@ import * as fc from "../../common/filters/filter-conditions"
 import { FilterSource } from "../../common/filters/filter-source"
 import { Guid } from 'guid-typescript';
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
-import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { DataEntryLogic, DataEntryInfo, DataEntryMode } from '../../common/DataEntryLogic';
 import { DataType } from 'wijmo/wijmo';
 
