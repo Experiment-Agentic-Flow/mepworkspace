@@ -504,4 +504,186 @@ describe("Verify Cost Types page and table ", () => {
     it('Verify that the details of the duplicated cost category row', () => {
         costTypeTable.verifyTheDetailsOfDuplicatedCostCategory();
     })
+
+    //////////////////////////////
+
+    it('Verify the UX of Setting (Gear Icon) Cost Type Table', () => {
+        expect(costTypeTable.settingsIcon.isDisplayed()).toBeTruthy();
+    })
+
+    it('Verify that on clicking Gear Icon side panel is displayed', () => {
+        costTypeTable.settingsIcon.click();
+        expect(costTypeTable.sidePanel.isDisplayed()).toBeTruthy();
+    })
+
+    it('Verify the UX of close button in side panel Cost Type Table', () => {
+        expect(costTypeTable.pencilIcon.isDisplayed()).toBeTruthy();
+        expect(costTypeTable.headerNameSidePanel.isDisplayed()).toBeTruthy();
+        expect(costTypeTable.dateModifiedSidePanel.isDisplayed()).toBeTruthy();
+        expect(costTypeTable.lastModifiedSidePanel.isDisplayed()).toBeTruthy();
+        expect(costTypeTable.createdOnSidePanel.isDisplayed()).toBeTruthy();
+    })
+
+    it('Verify that clicking on the X button present at the top right corner to close the panel', () => {
+        expect(costTypeTable.closeButton.isDisplayed()).toBeTruthy();
+        costTypeTable.closeButton.click();
+    })
+
+    it('Verify that on clicking Gear Icon side panel is displayed', () => {
+        costTypeTable.settingsIcon.click();
+        expect(costTypeTable.sidePanel.isDisplayed()).toBeTruthy();
+    })
+
+    it('Verify that pressing TAB key on the X button present at the top right corner to close the panel', () => {
+       // expect(costTypeTable.closeButton.isDisplayed()).toBeTruthy();
+        costTypeTable.closeButton.sendKeys(protractor.Key.TAB);
+        browser.actions().sendKeys(protractor.Key.ENTER).perform();
+    })
+
+    it('Verify that the date modified, last modified by and created on label is displayed', () => {
+      //  costTypeTable.settingsIcon.click();
+        expect(costTypeTable.labelDateModified.getText()).toBe(jsonCostTypesTable.expectedText.dateModified);
+        expect(costTypeTable.labelLastModifiedBy.getText()).toBe(jsonCostTypesTable.expectedText.lastModifiedBy);
+        expect(costTypeTable.labelCreatedOn.getText()).toBe(jsonCostTypesTable.expectedText.createdOn);
+    })
+
+    it('Verify that clicking on pencil Icon header name will change to Inline editable', () => {
+        costTypeTable.pencilIcon.click();
+        common.borderbottomblue(costTypeTable.headerNameBarSidePanel);
+    })
+
+    it('Verify that clearing the input field and pressing the tab key should display the error', () => {
+        common.deleteText(costTypeTable.headerNameSidePanel);
+        browser.actions().sendKeys(protractor.Key.TAB).perform();
+        common.retrieveErrorString(costTypeTable.headerNameErrorSidePanel, jsonCommonData.errorString.blankInput);
+        common.borderbottomred(costTypeTable.headerNameBarSidePanel);
+    })  
+
+    it('On entering a single character into cost type table input field, Error message for minimum length has to be displayed', () => {
+        common.clearTextFieldAndInputText(costTypeTable.headerNameSidePanel, jsonCommonData.textBoxInput.singleChar);
+        browser.actions().sendKeys(protractor.Key.TAB).perform();
+        common.borderbottomred(costTypeTable.headerNameBarSidePanel);
+        common.retrieveErrorString(costTypeTable.headerNameErrorSidePanel, jsonCommonData.errorString.minLength3Char);
+    })
+
+    it("Verify that error message thrown for minimum length is retained under cost type input field until user enters third character", () => {
+        costTypeTable.headerNameSidePanel.sendKeys(jsonCommonData.textBoxInput.singleChar);
+        browser.actions().sendKeys(protractor.Key.TAB).perform();
+        common.borderbottomred(costTypeTable.headerNameBarSidePanel);
+        common.retrieveErrorString(costTypeTable.headerNameErrorSidePanel, jsonCommonData.errorString.minLength3Char);
+    })
+
+    it("As soon as the user enters third character into the cost type input field, Error message displayed for minimum length should disappear", () => {
+        costTypeTable.headerNameSidePanel.sendKeys(jsonCommonData.textBoxInput.singleChar);
+        common.borderbottomblue(costTypeTable.headerNameBarSidePanel);
+    })
+
+    it('On entering a maximum character into cost type input field, Error message for maximum length has to be displayed', () => {
+        common.clearTextFieldAndInputText(costTypeTable.headerNameSidePanel, jsonCommonData.textBoxInput.input101Characters);
+        common.borderbottomred(costTypeTable.headerNameBarSidePanel);
+        common.retrieveErrorString(costTypeTable.headerNameErrorSidePanel, jsonCommonData.errorString.maxLength100char);
+    })
+
+    it("Verify that on clearing a 101th character, Error message displayed for max length under cost type input field should disappear", () => {
+        costTypeTable.headerNameSidePanel.sendKeys(protractor.Key.BACK_SPACE);
+        common.borderbottomblue(costTypeTable.headerNameBarSidePanel);
+    })
+
+    it("Verify that by clearing the cost type input field, no error message should be displayed", () => {
+        common.deleteText(costTypeTable.headerNameSidePanel);
+        common.borderbottomblue(costTypeTable.headerNameBarSidePanel);
+    })
+
+    it('Maximum number of characters accepted by Cost type input field is 100', () => {
+        common.clearTextFieldAndInputText(costTypeTable.headerNameSidePanel, jsonCommonData.textBoxInput.input100Characters);
+        common.borderbottomblue(costTypeTable.headerNameBarSidePanel);
+    })
+
+    it('Cost type input field should read all type of input characters', () => {
+        common.clearTextFieldAndInputText(costTypeTable.headerNameSidePanel, jsonCostTypesTable.textBoxInput.alphaNumericSplChar);
+        common.borderbottomblue(costTypeTable.headerNameBarSidePanel);
+    })
+
+    it('Verify that the tooltip is displayed for cost type header name on hover', () => {
+        expect(costTypeTable.headerNameSidePanel.getAttribute("title")).toBe(jsonCostTypesTable.textBoxInput.alphaNumericSplChar);
+    })
+
+    it('Verify that the lengthy cost type header name gets truncated with ellipsis', () => {
+        expect(costTypeTable.headerNameSidePanel.getCssValue("text-overflow")).toBe(jsonCommonData.getCssValue.ellipSis);
+    })
+
+    it('Lengthy cost type header name should not overlap with the pencil icon', () => {
+        expect(costTypeTable.headerNameSidePanel.getCssValue("overflow")).toBe(jsonCommonData.getCssValue.overFlow);
+    })
+
+    it('Edit the cost type header name and enter tab key', () => {
+        common.clearTextFieldAndInputText(costTypeTable.headerNameSidePanel, jsonCommonData.textBoxInput.inputAlphanumeric);
+        browser.actions().sendKeys(protractor.Key.TAB).perform();
+    })
+
+    it('Verify that the edited name is also reflected in bread crumb', () => {
+        expect(costTypeTable.costTypeTableHeader.getText()).toBe(jsonCommonData.textBoxInput.inputAlphanumeric);
+    })
+
+    it('Verify that on clicking "COST TYPES" breadcrumb it should take the user to libraries landing page and the Cost types under system level table should be in expanded state', () => {
+        common.clickOnElement(costTypeTable.costTypesBreadCrumb);
+        expect(systemLevelTables.systemLevelTableHeader.getText()).toBe(jsonSystemLevelTable.systemLevelTableComponents.SLTSectionHeader);
+        browser.actions().mouseMove(systemLevelTables.tableRow1Submenu).perform();
+    })
+
+    it('Verify that the edited name is also reflected in system level table submenu', () => {
+        expect(systemLevelTables.tableRow1Submenu.getText()).toBe(jsonCommonData.textBoxInput.inputAlphanumeric);
+        systemLevelTables.tableRow1Submenu.click();
+    })
+
+    it('Verify that adding a cost category, Last modified is updated', () => {
+        costTypeTable.addButton.click();
+        costTypeTable.newCostCategoryName.sendKeys(jsonCommonData.textBoxInput.subStringsWithSpaceInBetween)
+        browser.actions().sendKeys(protractor.Key.TAB).perform();
+        costTypeTable.settingsIcon.click();
+        common.retrieveCurrentSystemDate();
+        common.retrieveCurrentSysDateAndAddAMinuteToIt();
+        common.retrieveCurrentSysDateAndSubtractOneMinuteFromIt();
+        common.verifyRecordedModifiedDate(costTypeTable.dateModifiedSidePanel);
+    })
+
+    it('Verify that Last modified By is displayed with "Trimble Inc"', () => {
+        expect(costTypeTable.lastModifiedSidePanel.getText()).toBe(jsonCostTypesTable.expectedText.trimbleInc);
+    })
+
+    xit('Verify that adding a cost category, Last modified By is updated', () => {
+    })
+
+    it('Verify that editing a cost category, Last modified is updated', () => {
+        costTypeTable.closeButton.click();
+        costTypeTable.costCategoryInputField.first().sendKeys(jsonCommonData.textBoxInput.singleChar);
+        browser.actions().sendKeys(protractor.Key.TAB).perform();
+        costTypeTable.settingsIcon.click();
+        common.retrieveCurrentSystemDate();
+        common.retrieveCurrentSysDateAndAddAMinuteToIt();
+        common.retrieveCurrentSysDateAndSubtractOneMinuteFromIt();
+        common.verifyRecordedModifiedDate(costTypeTable.dateModifiedSidePanel);
+    })
+
+    it('Verify that editing a cost type drop down, Last modified is updated', () => {
+        costTypeTable.closeButton.click();
+        costTypeTable.costTypeDropDown.first().click();
+        browser.actions().sendKeys(protractor.Key.ARROW_DOWN, protractor.Key.ARROW_DOWN, protractor.Key.ENTER).perform();
+        costTypeTable.settingsIcon.click();
+        common.retrieveCurrentSystemDate();
+        common.retrieveCurrentSysDateAndAddAMinuteToIt();
+        common.retrieveCurrentSysDateAndSubtractOneMinuteFromIt();
+        common.verifyRecordedModifiedDate(costTypeTable.dateModifiedSidePanel);
+    })
+
+    it('Verify that editing a cost type table name, Date modified is updated', () => {
+        costTypeTable.pencilIcon.click();
+        common.clearTextFieldAndInputText(costTypeTable.headerNameSidePanel, jsonCommonData.textBoxInput.subStringsWithSpaceInBetween);
+        browser.actions().sendKeys(protractor.Key.TAB).perform();
+        common.retrieveCurrentSystemDate();
+        common.retrieveCurrentSysDateAndAddAMinuteToIt();
+        common.retrieveCurrentSysDateAndSubtractOneMinuteFromIt();
+        common.verifyRecordedModifiedDate(costTypeTable.dateModifiedSidePanel);
+    })
+
 })
