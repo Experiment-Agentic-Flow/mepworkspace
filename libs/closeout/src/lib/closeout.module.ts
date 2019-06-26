@@ -43,6 +43,7 @@ import { BreakremoveComponent } from './components/breakremove/breakremove.compo
 import { BreaksystemComponent } from './components/breaksystem/breaksystem.component';
 import { BreakdrawingComponent } from './components/breakdrawing/breakdrawing.component';
 import { BreakswitchComponent } from './components/breakswitch/breakswitch.component';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
  
 
 export const closeoutRoutes: Route[] = [
@@ -68,7 +69,8 @@ export const closeoutRoutes: Route[] = [
     FormsModule,
     ReactiveFormsModule,
     ShareModule,
-    RouterModule
+    RouterModule,
+    FeatureToggleModule 
   ],
   declarations: [
     CloseoutComponent,
