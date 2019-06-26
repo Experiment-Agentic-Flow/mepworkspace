@@ -7,6 +7,7 @@
   <dx-data-grid id="priced-items-grid" #pricedItemsGrid
     [dataSource]="dataSource$ | async" showRowLines="true" [showBorders]="true"
     [allowColumnReordering]="true"
+    [allowColumnResizing]="true"
     (onExporting)="onExporting($event)"
     (onExported)="onExported($event)"
     (onRowExpanding)="onRowExpanding($event)"
@@ -73,10 +74,6 @@
 
     <dxi-column dataField="system" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
       [allowEditing]="false" width="150" [allowSearch]="false" [visible]="false">
-    </dxi-column>
-
-    <dxi-column dataField="material" headerCellTemplate="defaultHeaderCell" cellTemplate="materialCell" groupCellTemplate="groupedHeaderCell"
-      [allowEditing]="false" [width]="150" [visible]="false" >
     </dxi-column>
 
     <dxi-column dataField="itemType" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
@@ -179,14 +176,6 @@
       [attr.data-test-field]="cell.column.dataField"
       [ngClass]="{'edited-cell-value': formatEditedCell(cell)}">
       <span *ngIf="cell.data.price > 0">{{cell.text | number: '1.3-3'}}</span>
-    </div>
-
-    <div *dxTemplate="let cell of 'materialCell'"
-      class="image-cell"
-      [attr.data-test-row]="cell.rowIndex"
-      [attr.data-test-field]="cell.column.dataField">
-      <!-- When grouping is applied phantom images are being displayed in the group footer. Hiding when there is no actual data backing the cell  -->
-      <img *ngIf="cell.data.material" src="assets/images/material_icon_abs.png"/>&nbsp;{{cell.data.material}}
     </div>
 
     <div *dxTemplate="let cell of 'quantityCell'"
