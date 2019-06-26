@@ -2,6 +2,7 @@ import { CostCenterVM } from "./costcenter";
 import { CostTypeVM } from "./costtype";
 import { WbsVM } from "./wbs";
 import { CostDto } from "../dto/cost";
+import { WbsTypeVM } from "./wbstype";
 
 export class CostVM {
     code: string;
@@ -24,6 +25,35 @@ export class CostVM {
         dto.costCenterId = this.costCenter ? this.costCenter.id : undefined;
         dto.jobCostCategoryId = this.jobCostCategory ? this.jobCostCategory.id : undefined;
         return dto;
+    }
+
+    static fromDto(
+        dto: CostDto, 
+        systemWbsTypes: WbsTypeVM[],
+        systemCostTypes: CostTypeVM[] | undefined, 
+        costCenters: CostCenterVM[] | undefined): CostVM {
+
+        const vm = new CostVM();
+
+        Object.keys(dto).forEach(key =>{
+            if ( ! key.endsWith("Id"))
+                vm[key] = dto[key];
+        });
+        if (dto.jobCostCategoryId) {
+            const jccWbsType = systemWbsTypes.firstOrDefault(wbsType => wbsType.isJobCostCategory == true);
+            if (jccWbsType && jccWbsType.wbses)
+                vm.jobCostCategory = jccWbsType.wbses.firstOrDefault(jcc => jcc.id == dto.jobCostCategoryId);
+        }
+    
+        if (dto.costCenterId && costCenters) {
+            vm.costCenter = costCenters.firstOrDefault(cc => cc.id == dto.costCenterId);
+        }
+    
+        if (dto.costTypeId && systemCostTypes) {
+            vm.costType = systemCostTypes.firstOrDefault(ct => ct.id == dto.costTypeId);
+        }
+
+        return vm;
     }
 }
 
