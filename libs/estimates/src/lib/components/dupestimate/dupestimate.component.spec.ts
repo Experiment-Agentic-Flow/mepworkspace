@@ -1,16 +1,36 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DupestimateComponent } from './dupestimate.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { DuplicateEstimateViewModel } from '@hcworkspace/persist';
+import { DuplicateEstimateViewModel, EstimatesFacade, PersistConfigService, Estimate } from '@hcworkspace/persist';
+import { of } from 'rxjs';
+import { Store } from '@ngrx/store';
+import { hot } from 'jasmine-marbles';
 
 describe('DupestimateComponent', () => {
   let component: DupestimateComponent;
   let fixture: ComponentFixture<DupestimateComponent>;
 
   beforeEach(async(() => {
+    const storeStub = {
+      select() { return of(); },
+      pipe() {},
+      dispatch() {}
+    }
+    const estimateFacadeStub = {
+      allEstimates$: of([]),
+      loaded$: of( ),
+      createEstimate: () => {},
+      editEstimate: () => {}
+    };
+
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule],
-      declarations: [ DupestimateComponent ]
+      declarations: [ DupestimateComponent ],
+      providers: [
+        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
+        {provide: PersistConfigService, useValue: {}},
+        { provide: Store, useFactory: () => storeStub }
+      ]
     })
     .compileComponents();
   }));
@@ -46,4 +66,36 @@ describe('DupestimateComponent', () => {
     expect(component.duplcateComplete.emit).toHaveBeenCalled();
 
   })
+
+  it('should validate CallBack Estimate name Not Taken', async( () => {
+    const est : Estimate = {
+      id: 'abc',
+      name: 'def',
+      isDeleted: false,
+      projectId: '',
+      estimateid: 'string',   // the end user creates this value, it's for their use only and is not to be confused with a hcui identifier
+      estimatorName: 'string',
+      dueDate: null,
+      createdDate: null,
+      firstDrawingThumbUri: 'string',
+      measurementSystem: null,
+      laborUnits: null
+    };
+
+    const allEstimates = [est];
+    
+    component.alive = true;
+    const facadeStub = TestBed.get(EstimatesFacade);
+
+    const loadedHot = hot('-a', {a: true});
+    spyOn(facadeStub, 'loaded$').and.returnValue(loadedHot);
+
+    const estimatesHot = hot('-a', {a: allEstimates});
+    spyOn(facadeStub, 'allEstimates$').and.returnValue(estimatesHot);
+
+    const res =  component.validateCallBackEstimateNameNotTaken( {isValid: true, value: 'ekp' });
+    fixture.detectChanges();
+    expect(res).toBeTruthy();
+  }));
+  
 });
