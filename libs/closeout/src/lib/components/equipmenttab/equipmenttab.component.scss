@@ -6,19 +6,44 @@
   display: none !important;
 }
 
-#rcorners2 {
-    border-radius: 25px;
-    border: 2px dashed #1f7bb5;
-    padding: 20px;
-    width: 100%;
-    height: 85px;
+.equipment-content{
+  padding: 12px 24px 24px 24px; 
+  background-color: #F9F9FB; 
+  border: 1px solid #DEDEE0;
+}
+
+.equipment-grid-holder {
+  // display: flex;
+  // justify-content: space-around;
+  // flex-grow: 0;
+
+}
+
+::ng-deep #btnAddEquipment {
+  border-radius: 8px;
+  border: 1px dashed #D0D0D7;
+  padding: 20px;
+  width: 100%;
+  height: 85px;
+  background-color: white;
+  color: #1f7bb5; 
+  height: 70px;
+  padding: 12px;
+  margin-bottom: 8px;
+
+  & .dx-template-wrapper.dx-button-content {
+    font-weight: normal;
+    padding-top: 4px;
   }
-  
-  #btnAddEquipment {
-    background-color: transparent;
-    border: none;
-    color: #1f7bb5;
+
+  & span {
+    font-weight: normal;
   }
+
+  &:hover {
+    background-color: gainsboro;
+  }
+}
   
   #btnAddEquipment:hover {
     background-color: gainsboro;
