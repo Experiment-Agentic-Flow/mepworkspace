@@ -69,67 +69,67 @@
     <dxi-column type="selection" [allowReordering]="false"></dxi-column>
 
     <dxi-column dataField="drawingName" caption="Drawing" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
-      [allowEditing]="false" width="150" [allowSearch]="false" [visible]="false">
+      [allowEditing]="false" [allowSearch]="false" [visible]="false">
     </dxi-column>
 
     <dxi-column dataField="system" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
-      [allowEditing]="false" width="150" [allowSearch]="false" [visible]="false">
+      [allowEditing]="false" [allowSearch]="false" [visible]="false">
     </dxi-column>
 
     <dxi-column dataField="itemType" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
-      [width]="100" [allowEditing]="false" [sortingMethod]="sortPricedItemsByItemType" [calculateSortValue]="getItemTypeSortValue" 
+      [minWidth]="100" [width]="100" [allowEditing]="false" [sortingMethod]="sortPricedItemsByItemType" [calculateSortValue]="getItemTypeSortValue" 
       [sortIndex]="0" sortOrder="asc" [allowSorting]="true">
     </dxi-column>
 
     <dxi-column dataField="itemDescription" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
-      [allowEditing]="false" [allowGrouping]="false">
+      [minWidth]="120" [allowEditing]="false" [allowGrouping]="false">
     </dxi-column>
 
     <dxi-column dataField="size" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
-      [width]="120" [allowEditing]="false" [allowGrouping]="false" [allowSearch]="false" [sortIndex]="1" sortOrder="asc" calculateSortValue="sortableSize">
+      [minWidth]="120" [width]="120" [allowEditing]="false" [allowGrouping]="false" [allowSearch]="false" [sortIndex]="1" sortOrder="asc" calculateSortValue="sortableSize">
     </dxi-column>
 
     <dxi-column dataField="manufacturer" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell"
-      width="140" [allowEditing]="false">
+      [minWidth]="140" width="140" [allowEditing]="false">
     </dxi-column>
 
     <dxi-column dataField="quantity" headerCellTemplate="defaultHeaderCell" cellTemplate="quantityCell" groupCellTemplate="groupedHeaderCell"
-      [width]="100" [allowEditing]="false" [allowGrouping]="false" alignment="right">
+      [minWidth]="100" [width]="100" [allowEditing]="false" [allowGrouping]="false" alignment="right">
     </dxi-column>
 
     <dxi-column dataField="price" headerCellTemplate="priceHeader" cellTemplate="precisionTwoCell" groupCellTemplate="groupedHeaderCell"
-      [width]="70"  [allowEditing]="false" [allowGrouping]="false" alignment="right">
+      [minWidth]="70" [width]="70" [allowEditing]="false" [allowGrouping]="false" alignment="right">
     </dxi-column>
 
     <dxi-column dataField="priceUnit" headerCellTemplate="priceUnitHeader" cellTemplate="priceUnitCell" groupCellTemplate="groupedHeaderCell"
-      [width]="70"  [allowEditing]="false" [allowGrouping]="false" alignment="right" [visible]="false">
+      [minWidth]="70" [width]="70"  [allowEditing]="false" [allowGrouping]="false" alignment="right" [visible]="false">
     </dxi-column>
 
     <dxi-column dataField="discountMultiplier" headerCellTemplate="discountMultiplierHeader" cellTemplate="discountMultiplierCell" groupCellTemplate="groupedHeaderCell"
-      [width]="80" [allowEditing]="allowEditing$ | async" [cssClass]="isEditableClass$ | async" [allowGrouping]="false" alignment="right" [editorOptions]="{format: '#0.000' }" >
+      [minWidth]="80" [width]="80" [allowEditing]="allowEditing$ | async" [cssClass]="isEditableClass$ | async" [allowGrouping]="false" alignment="right" [editorOptions]="{format: '#0.000' }" >
         <dxi-validation-rule type="range" min="0.000" ignoreEmptyValue="false" message="Discount multiplier must be a number greater than or equal to 0"></dxi-validation-rule>
         <dxi-validation-rule type="required" message="Discount multiplier is a required value"></dxi-validation-rule>
     </dxi-column>
 
     <dxi-column dataField="netPrice" headerCellTemplate="netPriceHeader" cellTemplate="precisionTwoCell" groupCellTemplate="groupedHeaderCell"
-      [width]="80" [allowEditing]="allowEditing$ | async" [cssClass]="isEditableClass$ | async" [allowGrouping]="false" alignment="right" [editorOptions]="{format: '#0.00' }">
+      [minWidth]="80" [width]="80" [allowEditing]="allowEditing$ | async" [cssClass]="isEditableClass$ | async" [allowGrouping]="false" alignment="right" [editorOptions]="{format: '#0.00' }">
         <dxi-validation-rule type="range" min="0.00" max="99999.00" message="Net price must be between 0.00 and 99999.00" ></dxi-validation-rule>
         <dxi-validation-rule type="required" message="Net price is a required value"></dxi-validation-rule>
     </dxi-column>
 
     <dxi-column dataField="laborHours" headerCellTemplate="laborHoursHeader" cellTemplate="precisionThreeCell" groupCellTemplate="groupedHeaderCell"
-      [width]="70" [allowEditing]="allowEditing$ | async" [cssClass]="isEditableClass$ | async" [allowGrouping]="false" alignment="right" [editorOptions]="{format: '#0.000' }">
+      [minWidth]="70" [width]="70" [allowEditing]="allowEditing$ | async" [cssClass]="isEditableClass$ | async" [allowGrouping]="false" alignment="right" [editorOptions]="{format: '#0.000' }">
         <dxi-validation-rule type="range" reevaluate="true" min="0.0" message="Labor must be a value of 0.0 or greater" ></dxi-validation-rule>
         <dxi-validation-rule type="numeric" reevaluate="true" message="Labor must be a number"></dxi-validation-rule>
         <dxi-validation-rule type="required" reevaluate="true" message="Labor is a required value"></dxi-validation-rule>
     </dxi-column>
 
     <dxi-column dataField="totalPrice" name="totalPrice" headerCellTemplate="totalPriceHeader" cellTemplate="precisionTwoCell" groupCellTemplate="groupedHeaderCell"
-      [width]="90" [allowEditing]="false" [allowGrouping]="false" [allowSearch]="false" alignment="right" >
+      [minWidth]="90" [width]="90" [allowEditing]="false" [allowGrouping]="false" [allowSearch]="false" alignment="right" >
     </dxi-column>
 
     <dxi-column dataField="totalLabor" name="totalLabour" headerCellTemplate="totalLaborHeader" cellTemplate="precisionThreeCell" groupCellTemplate="groupedHeaderCell"
-      [width]="90" [allowEditing]="false" [allowGrouping]="false" [allowSearch]="false" alignment="right">
+      [minWidth]="90" [width]="90" [allowEditing]="false" [allowGrouping]="false" [allowSearch]="false" alignment="right">
     </dxi-column>
 
     <!-- Column Header Templates-->
