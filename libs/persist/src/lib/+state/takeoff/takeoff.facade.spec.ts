@@ -104,8 +104,8 @@ describe('TakeoffFacade', () => {
         let footerLaborTotal = await readFirst(facade.footerLaborTotal$);
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(false);
-        expect(footerPriceTotal).toBe(null);
-        expect(footerLaborTotal).toBe(null);
+        expect(footerPriceTotal).toBe(0);
+        expect(footerLaborTotal).toBe(0);
         facade.loadAll('123');
 
         list = await readFirst(facade.allTakeoff$);
@@ -139,8 +139,8 @@ describe('TakeoffFacade', () => {
 
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(false);
-        expect(footerPriceTotal).toBe(null);
-        expect(footerLaborTotal).toBe(null);
+        expect(footerPriceTotal).toBe(0);
+        expect(footerLaborTotal).toBe(0);
         store.dispatch(
           //new TakeoffLoaded([createTakeoff('AAA'), createTakeoff('BBB')])
           new TakeoffLoaded(takeoffViewModelList)
