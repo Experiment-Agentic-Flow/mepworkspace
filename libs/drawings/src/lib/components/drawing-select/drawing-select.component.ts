@@ -19,9 +19,7 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
   alive = true;
   sortedDrawings$: Observable<Drawing[]>;
 
-  selectedId$ = this.drawingsFacade.selectedId$.pipe(
-    tap(v => console.log('selectedId$', v))
-  );
+  selectedId$ = this.drawingsFacade.selectedId$;
   @Output() drawingSelectedEvent = new EventEmitter<any>();
 
   constructor(private config: DrawingsConfig, private drawingsFacade: DrawingsFacade, private stateService: StateService) { }
@@ -77,7 +75,6 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
   }
 
   onDrawingChanged(event) {
-    console.log('onDrawingChanged', event);
     this.popupVisible = false;
     this.drawingsFacade.selectDrawing(event.id);
     this.onDrawingSelected(event);
