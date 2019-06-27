@@ -10,6 +10,7 @@
   padding: 12px 24px 24px 24px; 
   background-color: #F9F9FB; 
   border: 1px solid #DEDEE0;
+  display: inline-block;
 }
 
 .equipment-grid-holder {
@@ -49,4 +50,41 @@
     background-color: gainsboro;
   }
 
-  
+  .closeout-footer {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 24px;
+    border: 1px solid #DADADC;
+    box-shadow: 0 1px 0 0 #E2E2E7;
+    height: 72px;
+    margin: 0 -15px;
+    position: absolute;
+    bottom: 0;
+}
+
+.closeout-footer > div {
+    text-align: right;
+}
+
+.closeout-footer-equipcost,
+.closeout-footer-totalcost {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.closeout-footer-title {
+  font-size: 10px;
+	color: #1B1A26;
+}
+
+.closeout-footer-value {
+    font-size: 18px;
+    font-weight: 600;
+    color: #1B1A26;
+}
+
+.closeout-footer-totalcost {
+  margin-left: 24px;
+}
