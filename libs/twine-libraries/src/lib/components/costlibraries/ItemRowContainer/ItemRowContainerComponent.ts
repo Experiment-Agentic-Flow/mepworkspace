@@ -82,6 +82,21 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
         //this.systemCostTypes = this.library.systemCostTypes;
     }
 
+    tabContentHeight(id: string) {
+        let div = document.getElementById(id);
+        if (div) {
+            let client = window.innerHeight;
+            let top = div.getBoundingClientRect().top;
+
+            //the bottom should be 32 pixels up from the bottom of the interior of the browser window
+            let height = Math.max(200, client - top - 32);
+
+            return height + "px";
+        }
+
+        return "200px";
+    }
+
     get id() {
         return this.item ? `irc${this.item.id}` : "none";
     }
