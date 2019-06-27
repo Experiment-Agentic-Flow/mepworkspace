@@ -2,7 +2,6 @@
   <div class="container" style="max-width: 100%;">
 
     <div class="row align-items-start">
-      <!-- <div class="col" [ngClass]="{'addSearchPanelPadding' : enableOST}"> -->
       <div class="col" [ngClass]="enableOST ? 'ostTicksheet' : 'noOstTicksheet'">
 
         <div class="drawing-select-holder" *ngIf="!enableOST">
@@ -23,7 +22,6 @@
           <mep-drawingselect (drawingSelectedEvent)="onDrawingSelected($event)"></mep-drawingselect>
         </div>
 
-
         <dx-data-grid #ticksheetGridView id="ticksheetGridView" [dataSource]="auditTrail$ | async" keyExpr="id"
           [columnAutoWidth]="true" [showBorders]=true [hoverStateEnabled]="true"
           (onCellPrepared)="onCellPrepared($event)" [noDataText]="noDataText" (onRowInserted)="onRowUpdating($event)"
@@ -31,7 +29,7 @@
           (onEditingStart)="onEditingStart($event)" [allowColumnResizing]="false"
           (onRowPrepared)="onRowPrepared($event)" (onRowPrepared)="rowPreparedHandler($event)"
           (onRowClick)="rowClicked($event)">
-          
+
           <dxo-paging [enabled]="true"></dxo-paging>
           <dxo-editing mode="row" [allowUpdating]="false" [allowDeleting]="false" [allowAdding]="false"
             [useIcons]="true">
@@ -169,22 +167,22 @@
               &nbsp;<label>{{data.data.quantity | number: '1.2-2'}}</label>
             </div>
 
-              <!-- edit mode button and quantity input -->
-              <div *dxTemplate="let data of 'quantityEditTemplate'">
+            <!-- edit mode button and quantity input -->
+            <div *dxTemplate="let data of 'quantityEditTemplate'">
 
-                <div class="input-group">
-                  <div class="input-group-prepend">
-                    <button class="btn btn-default" *ngIf="data.data.isValid" [disabled]="!drawMode"
-                      (click)="$event.stopPropagation(); startRun(data)">
-                      <i *ngIf="data.data.type == 'count'" [ngStyle]="{'color': data.data.systemColor}"
-                        class="fas fa-circle"></i>
-                      <i *ngIf="data.data.type == 'length'" [ngStyle]="{'color': data.data.systemColor}"
-                        class="fas fa-minus"></i>
-                    </button>
-                  </div>
-                  <dx-text-box #tbQuantity class="form-control" [value]="data.data.quantity"
-                    (onValueChanged)="onQuantityChanged($event, data)"></dx-text-box>
-                  <!-- <div class="input-group-append">
+              <div class="input-group">
+                <div class="input-group-prepend">
+                  <button class="btn btn-default" *ngIf="data.data.isValid" [disabled]="!drawMode"
+                    (click)="$event.stopPropagation(); startRun(data)">
+                    <i *ngIf="data.data.type == 'count'" [ngStyle]="{'color': data.data.systemColor}"
+                      class="fas fa-circle"></i>
+                    <i *ngIf="data.data.type == 'length'" [ngStyle]="{'color': data.data.systemColor}"
+                      class="fas fa-minus"></i>
+                  </button>
+                </div>
+                <dx-text-box #tbQuantity class="form-control" [value]="data.data.quantity"
+                  (onValueChanged)="onQuantityChanged($event, data)"></dx-text-box>
+                <!-- <div class="input-group-append">
                     <span class="input-group-text">ft</span>
                   </div> -->
               </div>
@@ -202,21 +200,21 @@
             <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
           </dxi-column>
 
-            <dxi-column dataField="priceTotal" [visible]=!enableOST [allowEditing]="false"
-              headerCellTemplate="priceTotalHeader" cellTemplate="ptTemplate" >
-              <div style="padding-left: 8px" *dxTemplate="let mkc of 'ptTemplate'" [attr.data-test-row]="mkc.rowIndex"
-                [attr.data-test-field]="mkc.column.dataField" >
-                <label> {{  (mkc.data.unitPrice * mkc.data.quantity) | number: '1.2-2'   }} </label>
-              </div>
-            </dxi-column>
+          <dxi-column dataField="priceTotal" [visible]=!enableOST [allowEditing]="false"
+            headerCellTemplate="priceTotalHeader" cellTemplate="ptTemplate">
+            <div style="padding-left: 8px" *dxTemplate="let mkc of 'ptTemplate'" [attr.data-test-row]="mkc.rowIndex"
+              [attr.data-test-field]="mkc.column.dataField">
+              <label> {{  (mkc.data.unitPrice * mkc.data.quantity) | number: '1.2-2'   }} </label>
+            </div>
+          </dxi-column>
 
-            <dxi-column dataField="laborTotal" [visible]=!enableOST [allowEditing]="false"
-              headerCellTemplate="laborTotalHeader" cellTemplate="ltTemplate">
-              <div sytle="padding-left: 8px" *dxTemplate="let mkc of 'ltTemplate'" [attr.data-test-row]="mkc.rowIndex"
-                [attr.data-test-field]="mkc.column.dataField" >
-                <label> {{  (mkc.data.unitLabor * mkc.data.quantity) | number: '1.3-3'   }} </label>
-              </div>
-            </dxi-column>
+          <dxi-column dataField="laborTotal" [visible]=!enableOST [allowEditing]="false"
+            headerCellTemplate="laborTotalHeader" cellTemplate="ltTemplate">
+            <div sytle="padding-left: 8px" *dxTemplate="let mkc of 'ltTemplate'" [attr.data-test-row]="mkc.rowIndex"
+              [attr.data-test-field]="mkc.column.dataField">
+              <label> {{  (mkc.data.unitLabor * mkc.data.quantity) | number: '1.3-3'   }} </label>
+            </div>
+          </dxi-column>
 
           <!-- save/cancel buttons-->
           <dxi-column dataField="dirty" caption="" [allowFiltering]="false" [allowSorting]="false"
@@ -259,6 +257,9 @@
 
         </dx-data-grid>
       </div>
+    </div>
+
+    <div class="row">
       <div *ngIf="!(activeDrawingScale$ | async) && enableOST && !ticksheetCollapsed"
         style="max-width: 90%;padding-left:20px;padding-right:10px" id="drawingScalePanel">
         <!--if scale is not yet defined-->
@@ -269,53 +270,60 @@
           (cancelCalibrateScaleEvent)="onCancelCalibrateScaleEvent()">
         </mep-drawing-scale>
       </div>
-      
+    </div>
+
+    <div class="row">
       <div *ngIf="(activeDrawingScale$ | async) && (allTakeoff$ | async).length === 0 && !this.isEditing"
         style="max-width: 90%; margin:auto" id="takeoffInstructPanel">
         <mep-takeoffinstruct></mep-takeoffinstruct>
       </div>
+    </div>
 
-      <div *ngIf="enableOST">
+    <div class="row">
+      <div class="row" *ngIf="enableOST">
         <div id="input_container">
           <dx-text-box valueChangeEvent="keyup" [showClearButton]="true" class="searchAuditTextBox" id="searchAuditTxt"
-             placeholder="&nbsp;&nbsp;Search audit..."
-            (onValueChanged)="onSearchChanged($event)" [visible]=enableOST>
+            placeholder="&nbsp;&nbsp;Search audit..." (onValueChanged)="onSearchChanged($event)" [visible]=enableOST>
           </dx-text-box>
           <!--reference https://www.devexpress.com/Support/Center/Question/Details/T541273/textbox-how-to-set-an-icon-inside-the-input-field and subarticle
-             http://plnkr.co/edit/7uC5ksmfRbTFMUr1etmu?p=preview-->
+            http://plnkr.co/edit/7uC5ksmfRbTFMUr1etmu?p=preview -->
           <span id="input_img" class="fas fa-search"></span>
         </div>
       </div>
+    </div>
 
-      <dx-popup [width]="1050" [height]="650" [showTitle]="true" titleTemplate="searchTitle"
-        [resizeEnabled]="true" [shading]="true" [dragEnabled]="true" [(visible)]="searchVisible">
-        <div *dxTemplate="let data of 'content'">
-          <mep-search-item (cancelNewItem)="searchCancelItem($event)" (createJobItem)="searchCreateNewItem($event)"
-            (addNewBDItem)="onAddBDItem($event)"></mep-search-item>
-        </div>
-        <div *dxTemplate="let data of 'searchTitle'">
-          <div class='popup-center-title'>Let's see if this item already exists</div>
-        </div>
-      </dx-popup>
+  </div>
+</div>
 
-      <dx-popup [width]="400" [height]="500" [showTitle]="true" titleTemplate="titleTemp" [dragEnabled]="true"
-        [(visible)]="createJobItemVisible" [resizeEnabled]="true" [shading]="true" [showCloseButton]="false">
-        <div *dxTemplate="let data of 'content'">
-          <mep-job-item [jobItem]="createJobItem" (createItem)="onCreateJobItem($event)"
-            (cancelItem)="onCancelJobItem($event)"></mep-job-item>
-        </div>
-        <div *dxTemplate="let data of 'titleTemp'">
-          <div class='popup-center-title'>Create new item</div>
-        </div>
-      </dx-popup>
+<dx-popup [width]="1050" [height]="650" [showTitle]="true" titleTemplate="searchTitle" [resizeEnabled]="true"
+  [shading]="true" [dragEnabled]="true" [(visible)]="searchVisible">
+  <div *dxTemplate="let data of 'content'">
+    <mep-search-item (cancelNewItem)="searchCancelItem($event)" (createJobItem)="searchCreateNewItem($event)"
+      (addNewBDItem)="onAddBDItem($event)"></mep-search-item>
+  </div>
+  <div *dxTemplate="let data of 'searchTitle'">
+    <div class='popup-center-title'>Let's see if this item already exists</div>
+  </div>
+</dx-popup>
 
-      <dx-popup [width]="400" [height]="340" [showTitle]="true" titleTemplate="titleTemp2" [dragEnabled]="true"
-        [(visible)]="addCustomSizeVisible" [resizeEnabled]="true" [shading]="false" [showCloseButton]="false">
-        <div *dxTemplate="let data of 'content'">
-          <mep-new-size [sizeData]="customSizeItem" (createCustomSize)="onCreateCustomSize($event)"
-            (cancelItem)="onCancelCustomSize($event)"></mep-new-size>
-        </div>
-        <div *dxTemplate="let data of 'titleTemp2'">
-          <div class='popup-center-title'>Create Size</div>
-        </div>
-      </dx-popup>
+<dx-popup [width]="400" [height]="500" [showTitle]="true" titleTemplate="titleTemp" [dragEnabled]="true"
+  [(visible)]="createJobItemVisible" [resizeEnabled]="true" [shading]="true" [showCloseButton]="false">
+  <div *dxTemplate="let data of 'content'">
+    <mep-job-item [jobItem]="createJobItem" (createItem)="onCreateJobItem($event)"
+      (cancelItem)="onCancelJobItem($event)"></mep-job-item>
+  </div>
+  <div *dxTemplate="let data of 'titleTemp'">
+    <div class='popup-center-title'>Create new item</div>
+  </div>
+</dx-popup>
+
+<dx-popup [width]="400" [height]="340" [showTitle]="true" titleTemplate="titleTemp2" [dragEnabled]="true"
+  [(visible)]="addCustomSizeVisible" [resizeEnabled]="true" [shading]="false" [showCloseButton]="false">
+  <div *dxTemplate="let data of 'content'">
+    <mep-new-size [sizeData]="customSizeItem" (createCustomSize)="onCreateCustomSize($event)"
+      (cancelItem)="onCancelCustomSize($event)"></mep-new-size>
+  </div>
+  <div *dxTemplate="let data of 'titleTemp2'">
+    <div class='popup-center-title'>Create Size</div>
+  </div>
+</dx-popup>
