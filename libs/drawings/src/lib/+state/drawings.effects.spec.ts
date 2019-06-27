@@ -75,12 +75,12 @@ describe('DrawingsEffects', () => {
       stateService.selectedEstimateId$ = of('estimate-id');
 
       const drawingsService: DrawingsService = TestBed.get(DrawingsService);
-      drawingsService.getDrawingsForEstimate = () => <any>of(['A', 'B']);
+      drawingsService.getDrawingsForEstimate = () => <any>of([{ id: 'A' }, { id: 'B' }]);
 
       const emissions = [];
       subject.loadDrawings$.subscribe(v => emissions.push(v));
 
-      expect(emissions).toEqual([new DrawingsLoaded(<any>jasmine.arrayContaining(['A', 'B']))]);
+      expect(emissions).toEqual([new DrawingsLoaded(<any>jasmine.arrayContaining([{ id: 'A', isPhysicalDrawing: true }, { id: 'B', isPhysicalDrawing: true }]))]);
     });
 
     it('should append the no drawing placeholder', () => {
@@ -90,7 +90,7 @@ describe('DrawingsEffects', () => {
       stateService.selectedEstimateId$ = of('estimate-id');
 
       const drawingsService: DrawingsService = TestBed.get(DrawingsService);
-      drawingsService.getDrawingsForEstimate = () => <any>of(['A', 'B']);
+      drawingsService.getDrawingsForEstimate = () => <any>of([{ id: 'A'}, { id: 'B' }]);
 
       const emissions = [];
       subject.loadDrawings$.subscribe(v => emissions.push(v));
@@ -100,7 +100,7 @@ describe('DrawingsEffects', () => {
           id: 'estimate-id',
           estimateId: 'estimate-id',
           name: 'No drawing',
-          isNoDrawingPlaceholder: true,
+          isPhysicalDrawing: false,
           order: 1000000 }]))
       ]);
     });

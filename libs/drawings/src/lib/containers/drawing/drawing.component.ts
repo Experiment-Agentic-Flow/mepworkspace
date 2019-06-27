@@ -31,7 +31,7 @@ export class DrawingComponent implements OnInit {
     return this._drawings$;
   }
 
-  public uploadingDrawings$: BehaviorSubject<number>;
+  public uploadingDrawings$ = new BehaviorSubject<number>(0);
   
   public showContinueWithoutDrawings$: Observable<boolean>;
   
@@ -66,7 +66,7 @@ export class DrawingComponent implements OnInit {
     this._drawings$ = combineLatest(this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$).pipe(
       map(([all, converting]) => [...all.filter(d => d.isPhysicalDrawing), ...converting])
     );
-    this.uploadingDrawings$ = new BehaviorSubject<number>(0);
+
     this.showContinueWithoutDrawings$ = combineLatest(this._drawings$, this.uploadingDrawings$).pipe(map(([drawings, uploading]) => {
       if (drawings.length > 0 || uploading > 0) {
         return false;

@@ -55,6 +55,7 @@ describe('DrawingSelectComponent', () => {
   it('sortedDrawings$ should emit sorted list of drawings when subscribed to', () => {
     const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
     drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-1', order: 2 }, { id: 'drawing-2', order: 0 }, { id: 'drawing-3', order: 1 }]);
+    drawingsFacade.selectedDrawing$ = <any>of({ id: 'drawing-1', order: 2 });
 
     const stateService: StateService = TestBed.get(StateService);
     stateService.selectedEstimateId$ = of('selected-estimate-id');
@@ -73,6 +74,7 @@ describe('DrawingSelectComponent', () => {
     const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
     drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-1', order: 2 }, { id: 'drawing-2', order: 0 }, { id: 'drawing-3', order: 1 }]);
     drawingsFacade.selectDrawing = jasmine.createSpy('selectDrawing');
+    drawingsFacade.selectedDrawing$ = of(null);
 
     const stateService: StateService = TestBed.get(StateService);
     stateService.selectedEstimateId$ = of('selected-estimate-id');
@@ -82,5 +84,21 @@ describe('DrawingSelectComponent', () => {
     fixture.detectChanges();
 
     expect(drawingsFacade.selectDrawing).toHaveBeenCalledWith('drawing-2');
+  });
+
+  it('should not select the first drawing on init when one is already selected', () => {
+    const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+    drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-1', order: 2 }, { id: 'drawing-2', order: 0 }, { id: 'drawing-3', order: 1 }]);
+    drawingsFacade.selectDrawing = jasmine.createSpy('selectDrawing');
+    drawingsFacade.selectedDrawing$ = <any>of({ id: 'drawing-1', order: 2 });
+
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.selectedEstimateId$ = of('selected-estimate-id');
+
+
+    const fixture = TestBed.createComponent(DrawingSelectComponent)
+    fixture.detectChanges();
+
+    expect(drawingsFacade.selectDrawing).not.toHaveBeenCalled();
   });
 });
