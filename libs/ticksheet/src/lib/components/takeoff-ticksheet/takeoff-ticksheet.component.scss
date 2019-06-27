@@ -2,13 +2,6 @@
   height: 50px !important;
 }
 
-/* ::ng-deep .dx-editor-cell.dx-focused {
-  overflow: visible!important;
-}
-::ng-deep .dx-editor-cell.dx-focused > div {
-  overflow: visible!important;
-} */
-
 ::ng-deep #ticksheetGridView dx-text-box {
   height: 40px;
 
@@ -43,14 +36,6 @@
   & div.ng-select-container {
     height: 40px;
     min-height: 40px;
-
-    // & .dx-texteditor-container{
-    //   height: 40px;
-
-    //   & input {
-    //     height: 40px;
-    //   }
-    // }
   }
 }
 
@@ -72,9 +57,7 @@
 
 .container {
   height: 100%;
-  //background: #f0e68c;
   background: white;
-  //z-index: 100011;
 }
 
 .searchAuditTextBox {
