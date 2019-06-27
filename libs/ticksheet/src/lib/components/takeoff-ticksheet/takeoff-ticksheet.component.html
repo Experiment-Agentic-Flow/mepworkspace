@@ -273,7 +273,7 @@
     </div>
 
     <div class="row">
-      <div *ngIf="(activeDrawingScale$ | async) && (allTakeoff$ | async).length === 0 && !this.isEditing"
+      <div *ngIf="(activeDrawingScale$ | async) && (takeoffLoaded$ | async) && (allTakeoff$ | async).length === 0 && !this.isEditing"
         style="max-width: 90%; margin:auto" id="takeoffInstructPanel">
         <mep-takeoffinstruct></mep-takeoffinstruct>
       </div>
@@ -291,7 +291,6 @@
         </div>
       </div>
     </div>
-
   </div>
 </div>
 

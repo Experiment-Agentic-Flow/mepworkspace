@@ -12,7 +12,7 @@ import {
   PicklistsFacade,
   TakeoffFacade
 } from '@hcworkspace/persist';
-import { of } from 'rxjs';
+import { of, BehaviorSubject } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { DrawingsConfig, DrawingsFacade } from '@hcworkspace/drawings';
 import { DataPersistence } from '@nrwl/nx';
@@ -280,13 +280,32 @@ describe('TakeoffTicksheetComponent', () => {
     expect(component.searchVisible).toBeTruthy();
   });
 
-  it('should display takeoff instructions on first use and a drawing scale has been selected.', ()=> {
+  it('should only display takeoff instructions when takeoff has been loaded.', async ()=> {
     
-    const takeoffInstructionsStub = fixture.debugElement
+    const loaded$ = new BehaviorSubject(false);
+    takeoffFacadeStub.loaded$ = loaded$;
+    takeoffFacadeStub.allTakeoff$ = of(<any>[]);
+    drawingsFacadeStub.activeDrawingScale$ = of({});
+    const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    testFixture.detectChanges();
+    
+    await testFixture.whenStable();
+
+    let takeoffInstructionsStub = testFixture.debugElement
+    .queryAll(By.directive(MepTakeoffInstructTestDoubleComponent))
+    .map(e => e.injector.get(MepTakeoffInstructTestDoubleComponent))[0];
+
+    expect(takeoffInstructionsStub).toBeUndefined();
+
+    loaded$.next(true);
+    testFixture.detectChanges();
+
+    takeoffInstructionsStub = testFixture.debugElement
     .queryAll(By.directive(MepTakeoffInstructTestDoubleComponent))
     .map(e => e.injector.get(MepTakeoffInstructTestDoubleComponent))[0];
 
     expect(takeoffInstructionsStub).toBeDefined();
+
   });
 
   it('should not display takeoff instructions when begin takeoff is clicked.', async ()=> {
@@ -302,7 +321,7 @@ describe('TakeoffTicksheetComponent', () => {
     expect(takeoffInstructionsStub).toBeUndefined();
   });
 
-  it('should not display takeoff instructions when takeoff already exists.', fakeAsync(async ()=> {
+  it('should not display takeoff instructions when takeoff already exists.', async ()=> {
     
     takeoffFacadeStub.allTakeoff$ = of(<any>[{}]);
     const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -314,9 +333,9 @@ describe('TakeoffTicksheetComponent', () => {
     .map(e => e.injector.get(MepTakeoffInstructTestDoubleComponent))[0];
 
     expect(takeoffInstructionsStub).toBeUndefined();
-  }));
+  });
 
-  it('should not display takeoff instructions when a drawing scale has not been set.', fakeAsync(async ()=> {
+  it('should not display takeoff instructions when a drawing scale has not been set.', async ()=> {
     
     takeoffFacadeStub.allTakeoff$ = of(<any>[]);
     drawingsFacadeStub.activeDrawingScale$ = of(null);
@@ -329,8 +348,6 @@ describe('TakeoffTicksheetComponent', () => {
     .map(e => e.injector.get(MepTakeoffInstructTestDoubleComponent))[0];
 
     expect(takeoffInstructionsStub).toBeUndefined();
-  }));
-
-
+  });
 
 });
