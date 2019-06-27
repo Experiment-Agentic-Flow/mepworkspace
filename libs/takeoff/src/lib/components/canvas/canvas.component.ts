@@ -185,19 +185,26 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
 
   processAnnotationsChange(annotations) {
     this.MEPCanvas.clearAnnotations();
+    // if(!this.activeDrawing.isPhysicalDrawing) {
+    //   return;
+    // }
+
+    console.log(this.activeDrawing.imagePath);
+
     const drawingInfo = {
       id: this.activeDrawing.id,
       name: this.activeDrawing.name,
       scale: this.activeDrawing.scale,
-      imagePath: this.activeDrawing.imagePath,
+      imagePath: this.activeDrawing.imagePath || 'data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg"%3E%3C/svg%3E',
       rotation: this.activeDrawing.rotation ? this.activeDrawing.rotation : null
     }
+
     this.MEPCanvas.loadAnnotations(annotations, drawingInfo, null); // could be problematic, activeDrawing is assumed to be set to resolve a race condition when activeDraing and activeAnnotations are handled separately
   }
 
   processDrawingChange(drawing, oldDrawing) {
 
-    if(drawing.rotation !== this.currentRotation){
+    if(drawing.rotation !== this.currentRotation && drawing.isPhysicalDrawing){
       console.log("canvas drawingChanged handler");
       const drawingInfo = {
         imagePath: drawing.imagePath,

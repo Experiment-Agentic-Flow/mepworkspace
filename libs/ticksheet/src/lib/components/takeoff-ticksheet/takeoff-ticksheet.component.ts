@@ -100,7 +100,10 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild('sizesSelectBox') sizesSelectBox;
 
   isStartTakeoffAllowed$ = combineLatest(this.drawingsFacade.activeDrawingScale$, this.drawingsFacade.selectedDrawing$).pipe(
-    map(([scale, drawing]) => !drawing || scale)
+    map(([scale, drawing]) => {
+      console.log('scale', scale);
+      return !drawing.isPhysicalDrawing || scale;
+    })
   );
 
   allTakeoff$ = this.takeoffFacade.allTakeoff$;
