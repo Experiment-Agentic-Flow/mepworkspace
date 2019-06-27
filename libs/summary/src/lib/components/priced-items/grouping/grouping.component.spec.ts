@@ -3,6 +3,7 @@ import { async, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core
 import { GroupingComponent } from './grouping.component';
 import { By } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
+import { clickButton, selectValue, getOptions } from 'libs/test-helpers';
 
 describe('GroupingComponent', () => {
   beforeEach(async(() => {
@@ -55,7 +56,8 @@ describe('GroupingComponent', () => {
 
     selectValue(fixture, '#group-select-0', 'one');
 
-    expect(getOptions(fixture, '#group-select-1')).toEqual(['two', 'three']);
+    // The first option is a placeholder
+    expect(getOptions(fixture, '#group-select-1').slice(1)).toEqual(['two', 'three']);
   });
 
   it('it should clear subsequent selections when a previous selection is changed', () => {
@@ -204,24 +206,3 @@ describe('GroupingComponent', () => {
     expect(emits).toEqual([['one','three']]);    
   });
 });
-
-function selectValue(fixture: ComponentFixture<any>, selector: string, value: string) {
-  const select: HTMLSelectElement = fixture.debugElement.query(By.css(selector)).nativeElement;
-  select.value = value;
-  select.dispatchEvent(new Event('change'));
-  fixture.detectChanges();
-}
-
-function clickButton(fixture: ComponentFixture<any>, selector: string) {
-  const button: HTMLButtonElement = fixture.debugElement.query(By.css(selector)).nativeElement;
-  button.click();
-  fixture.detectChanges(); 
-}
-
-function getOptions(fixture: ComponentFixture<any>, selector: string) {
-  const select: HTMLSelectElement = fixture.debugElement.query(By.css(selector)).nativeElement;
-  const options = [];
-  // Skip the placeholder option.
-  for(let i = 1; i < select.options.length; i++) { options.push(select.options.item(i).value); }
-  return options;
-}
