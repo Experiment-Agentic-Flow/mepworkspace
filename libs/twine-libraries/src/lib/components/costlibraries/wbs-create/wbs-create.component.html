@@ -91,9 +91,10 @@
         </div>
       </div>
       <div *ngFor="let hierarchyLevel of hierarchyLevels">
-      <text-input [id]="'level-' + id" [textInput]="level" [includeMagicLabel]="true" label="Hierarchy Level 1"
-        placeHolder="Enter a name for Hierarchy Level 1 ..." [isCssTextInput]="true">
-      </text-input>
+        <div>
+      <text-input [id]="'level-' + id" [textInput]="hierarchyLevel.name" [includeMagicLabel]="true" label="Hierarchy Level"
+        [isCssTextInput]="true">
+      </text-input></div>
     </div>
       </div>
     </div>

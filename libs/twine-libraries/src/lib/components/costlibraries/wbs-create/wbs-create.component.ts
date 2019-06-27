@@ -15,10 +15,11 @@ export class WbsCreateComponent implements OnInit {
   public durationLogic: TextInputLogic;
   public name: TextInputLogic;
   public level: TextInputLogic;
+  public title: Number;
   public wbsCreateURL: string;
   enableOrDisableButtons: boolean = false;
   enableOrDisableRadioButton: boolean = false;
-  hierarchyLevels = [{ id: 'hierarchy1Id', name: 'hierarchy1' }];
+  hierarchyLevels: HierarchyLevel[] = [];
 
   nomenclature = {
     wizard1Title: 'CREATE NEW WORK BREAKDOWN STRUCTURE TABLE',
@@ -38,10 +39,14 @@ export class WbsCreateComponent implements OnInit {
   constructor(private router: Router) {
     this.name = new TextInputLogic();
     this.level = new TextInputLogic();
+    this.title=1;
     this.wbsCreateURL = '/libraries/cost/wbsCreate';
     let duration = 1;
     this.durationLogic = new TextInputLogic(TextInputLogicMode.Integer);
     this.durationLogic.value = duration.toString();
+    if(this.hierarchyLevels.length==0){
+      this.hierarchyAdd()
+    }
   }
 
   ngOnInit() {}
@@ -79,7 +84,12 @@ export class WbsCreateComponent implements OnInit {
   }
 
   hierarchyAdd() {
-    this.hierarchyLevels.push({ id: 'newHierarchyId', name: 'newHierarchy' });
+    
+    var hierarchy = new HierarchyLevel();
+    hierarchy.name = new TextInputLogic();
+    hierarchy.id =  this.hierarchyLevels.length+1;
+    hierarchy.name.value = "Level" + hierarchy.id;
+    this.hierarchyLevels.push(hierarchy);
   }
 
   hierarchyRemove() {
@@ -88,4 +98,9 @@ export class WbsCreateComponent implements OnInit {
       this.hierarchyLevels.pop();
     }
   }
+}
+
+export class HierarchyLevel{
+  name:TextInputLogic;
+  id:number;
 }
