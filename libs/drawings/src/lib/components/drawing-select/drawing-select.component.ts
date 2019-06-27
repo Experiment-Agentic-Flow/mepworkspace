@@ -3,7 +3,7 @@ import { DrawingsConfig } from './../../config/drawings.config';
 import { Drawing } from './../../models/drawing-model';
 import { Component, OnInit, OnDestroy, Output, EventEmitter } from '@angular/core';
 import { Observable, combineLatest } from 'rxjs';
-import { map, takeWhile } from 'rxjs/operators';
+import { map, takeWhile, tap } from 'rxjs/operators';
 import { FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/drawings';
 import { watch } from "rxjs-watcher";
 import { StateService } from '../../application-services/state.service';
@@ -19,7 +19,9 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
   alive = true;
   sortedDrawings$: Observable<Drawing[]>;
 
-  selectedId$ = this.drawingsFacade.selectedId$;
+  selectedId$ = this.drawingsFacade.selectedId$.pipe(
+    tap(v => console.log('selectedId$', v))
+  );
   @Output() drawingSelectedEvent = new EventEmitter<any>();
 
   constructor(private config: DrawingsConfig, private drawingsFacade: DrawingsFacade, private stateService: StateService) { }
@@ -38,16 +40,15 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
   get uploadUrl() { return `${this.config.drawingsConvertURI}/convert` }
 
   ngOnInit() {
-    this.sortedDrawings$ =  this.drawingsFacade.allDrawings$.pipe(
-      map(drawings => {
-        console.log(drawings);
-        if(drawings && drawings.length > 0) {
-          drawings = drawings.sort((a, b) => a.order > b.order ? 1 : a.order < b.order ? -1 : 0);
-          this.drawingsFacade.selectDrawing(drawings[0].id);
+    this.sortedDrawings$ =  combineLatest(this.drawingsFacade.selectedDrawing$, this.drawingsFacade.allDrawings$).pipe(
+      map(([selectedDrawing, allDrawings]) => {
+        if(allDrawings && allDrawings.length > 0) {
+          allDrawings = allDrawings.sort((a, b) => a.order > b.order ? 1 : a.order < b.order ? -1 : 0);
+          if(!selectedDrawing) { this.drawingsFacade.selectDrawing(allDrawings[0].id); }
         }
-        else { drawings = []; }
+        else { allDrawings = []; }
 
-        return drawings;
+        return allDrawings;
       })
     );
 
@@ -76,6 +77,7 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
   }
 
   onDrawingChanged(event) {
+    console.log('onDrawingChanged', event);
     this.popupVisible = false;
     this.drawingsFacade.selectDrawing(event.id);
     this.onDrawingSelected(event);
