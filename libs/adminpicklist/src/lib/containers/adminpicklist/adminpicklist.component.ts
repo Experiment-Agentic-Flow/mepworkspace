@@ -64,7 +64,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
       });
   }
 
-  onReorderParts() {
+  onReorderParts(e) {
     this.picklistService.partsCheckReordered(true);
     this.picklistService.saveSeedPicklists(this.allpicklists).pipe(takeWhile(() => this.alive)).subscribe(succ => {
       this.allpicklists = succ;
@@ -76,7 +76,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     });
 }
 
-onReorderPicklists() {
+onReorderPicklists(e) {
   this.picklistService.picklistsCheckReordered(true);
   this.picklistService.saveSeedPicklists(this.allpicklists).pipe(takeWhile(() => this.alive)).subscribe(succ => {
     this.allpicklists = succ;
