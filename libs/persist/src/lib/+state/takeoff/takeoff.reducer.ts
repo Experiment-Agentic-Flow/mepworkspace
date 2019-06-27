@@ -40,9 +40,9 @@ export const initialTakeoffState: TakeoffState = {
 export function takeoffReducer(state: TakeoffState = initialTakeoffState, action: TakeoffAction): TakeoffState {
   switch (action.type) {
     case TakeoffActionTypes.TakeoffLoaded: {
-      const  { sumPriceTotal, sumLaborTotal } = getFooterTotalsOnLoad(action.payload);
       const canvasMetrics = combineCanvasMetrics(action.payload);
       const auditTrail = combineAuditTrail(action.payload);
+      const  { sumPriceTotal, sumLaborTotal } = getFooterTotalsOnLoad(action.payload);
       state = {
         ...state,
         list: action.payload,
@@ -138,12 +138,12 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
         action.payload.primaryPayload = updatedTakeoff.primaryPayload;
         action.payload.secondaryPayload = updatedTakeoff.secondaryPayload;
         const list = [...state.list];
-        const { sumPriceTotal, sumLaborTotal } = getFooterTotals(state);
         list[existingIdx] = updatedTakeoff;
-
+     
         const canvasMetrics = combineCanvasMetrics(list);
         const auditTrail = combineAuditTrail(list);
-
+        const { sumPriceTotal, sumLaborTotal } = getFooterTotals(list);
+    
         state = {
           ...state,
           list: list,
@@ -186,7 +186,7 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
       const canvasMetrics = combineCanvasMetrics(existingTakeoff);
       const auditTrail = combineAuditTrail(existingTakeoff);
 
-      const { sumPriceTotal, sumLaborTotal } = getFooterTotals(state);
+      const { sumPriceTotal, sumLaborTotal } = getFooterTotals(existingTakeoff);
 
       state = {
         ...state,
@@ -220,8 +220,7 @@ function roundTo(n, digits) {
 }
 
 
-function getFooterTotals(state: TakeoffState) {
-  const list = [...state.list];
+function getFooterTotals(list: TakeoffViewModel[]) {
   let sumPriceTotal = 0.00;
   let sumLaborTotal = 0.000;
   if (list.length > 0) {
