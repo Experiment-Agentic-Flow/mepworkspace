@@ -118,7 +118,7 @@
 
   <div class="col py-2"></div>
 </div>
-
+  
       <!-- <div class="row" *ngIf="showDirectLaborTotal"> -->
 <div class="closeout-footer" *ngIf="crewRateVisible">
 
@@ -132,7 +132,7 @@
   </div>
 
 </div>
-
+  
 <div class="closeout-footer" *ngIf="directLaborMenuVisible && indirectLaborMenuVisible && breakdownLaborMenuVisible">
 
   <div class="closeout-footer-hours">
@@ -149,6 +149,19 @@
         + (laborAsync | async)?.indirectLaborCostTotal | currency ) }}
       </div>
   </div>
+</div>
+  
+<div class="closeout-footer" *ngIf="indirectLaborVisible">
+
+  <div class="closeout-footer-hours">
+    <div class="closeout-footer-title">Total Indirect Labor Hours</div>
+    <div class="closeout-footer-value">{{(laborAsync | async)?.indirectLaborHoursTotal | number:'1.3-3'}}</div>
+  </div>
+  <div class="closeout-footer-labor">
+    <div class="closeout-footer-title">Total Indirect Labor Cost</div>
+    <div class="closeout-footer-value">{{(laborAsync | async)?.indirectLaborCostTotal | currency}}</div>
+  </div>
+
 </div>
 
 
