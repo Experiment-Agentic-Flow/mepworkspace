@@ -58,11 +58,13 @@ export class ItemVM {
 
         //map the item's wbs assignments
         vm.wbses = {};
-        Object.keys(dto.workBreakDownIds).forEach( key => {
-            let wbsid = dto.workBreakDownIds[key];
-            let wbsvm = systemWbses.find(w => w.id == wbsid);
-            vm.wbses[key] = wbsvm;
-        });
+        if (dto.workBreakDownIds){
+            Object.keys(dto.workBreakDownIds).forEach( key => {
+                let wbsid = dto.workBreakDownIds[key];
+                let wbsvm = systemWbses.find(w => w.id == wbsid);
+                vm.wbses[key] = wbsvm;
+            });
+        }
 
         return vm;
     }
