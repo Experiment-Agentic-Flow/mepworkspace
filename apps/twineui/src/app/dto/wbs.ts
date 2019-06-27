@@ -10,6 +10,6 @@ export class WbsDto {
     name: string;
     quantity: string;
     unit: string;
-    parentWorkBreakdownId: string;
-    workBreakdownTypeId: string;
+    parentWorkBreakDownId: string;
+    workBreakDownTypeId: string;
 }
