@@ -73,9 +73,11 @@ export class LibraryDataVM {
         }
 
         vm.items = [];
-        dto.items.forEach(itemdto => {
-            vm.items.push(ItemVM.fromDto(itemdto, systemWbsTypes, systemWbses, systemCostTypes, vm.costCenters));
-        });
+        if (dto.items){
+            dto.items.forEach(itemdto => {
+                vm.items.push(ItemVM.fromDto(itemdto, systemWbsTypes, systemWbses, systemCostTypes, vm.costCenters));
+            });
+        }
 
         vm.systemWbsTypes = systemWbsTypes;
         vm.systemWbses = systemWbses;

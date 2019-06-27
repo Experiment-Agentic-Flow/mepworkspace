@@ -325,7 +325,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
   }
 
-  private importTestData () {
+  importTestData () {
     this.wbsTypeService.get().subscribe(
       data => {
         let wbsTypes = data as WbsTypeDto[];
