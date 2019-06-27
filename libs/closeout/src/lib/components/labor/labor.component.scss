@@ -14,6 +14,11 @@ button.t-button.secondary-color.--small {
     justify-content: center;
 }
 
+.breakmaster-container {
+    height: calc(100% - 57px); 
+    margin: 0 -15px;
+}
+
 .closeout-footer {
     width: 100%;
     display: flex;
