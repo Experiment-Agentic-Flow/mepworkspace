@@ -53,32 +53,32 @@ export class CrewrateComponent implements OnInit, OnDestroy {
 
 
   dataSourceUpdating(key: any, update: any): any {
-    const equipmentListIndex = this.updatedLaborPayload.crewItemList.findIndex(x => x.id === key);
+    const crewRateListIndex = this.updatedLaborPayload.crewItemList.findIndex(x => x.id === key);
 
     switch (Object.keys(update)[0]) {
       case 'description':
         {
-          this.updatedLaborPayload.crewItemList[equipmentListIndex].description = update.equipment;
+          this.updatedLaborPayload.crewItemList[crewRateListIndex].description = update.description;
           break;
         }
       case 'quantity':
         {
-          this.updatedLaborPayload.crewItemList[equipmentListIndex].quantity = update.quantity;
+          this.updatedLaborPayload.crewItemList[crewRateListIndex].quantity = update.quantity;
           break;
         }
       case 'cost':
         {
-          this.updatedLaborPayload.crewItemList[equipmentListIndex].cost = update.cost;
+          this.updatedLaborPayload.crewItemList[crewRateListIndex].cost = update.cost;
           break;
         }
       case 'burden':
         {
-          this.updatedLaborPayload.crewItemList[equipmentListIndex].burden = update.burden;
+          this.updatedLaborPayload.crewItemList[crewRateListIndex].burden = update.burden;
           break;
         }
       case 'fringe':
         {
-          this.updatedLaborPayload.crewItemList[equipmentListIndex].fringe = update.fringe;
+          this.updatedLaborPayload.crewItemList[crewRateListIndex].fringe = update.fringe;
           break;
         }
     }
