@@ -1,7 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SettingsMenuComponent } from './settings-menu.component';
 import { of } from 'rxjs';
-import { AuthFacade, CustomerFacade } from '@hcworkspace/persist';
+import { AuthFacade, CustomerFacade, LicenseFacade } from '@hcworkspace/persist';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Routes } from '@angular/router';
@@ -10,6 +10,7 @@ import { Component } from '@angular/core';
 import { LogsComponent } from '@hcworkspace/logger';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { MockComponent } from 'ng-mocks';
+import { FeatureToggleProviderComponent, FeatureToggleModule } from 'ngx-feature-toggle';
 
 @Component({ template: '' })
 class FakeComponent {}
@@ -34,15 +35,26 @@ describe('HeaderComponent', () => {
       get selectedCustomer$() { return of(null); }
     };
 
+    const featureToggleData: any = {
+      enableFirstText: false,
+      enableSecondText: true,
+    };
+
+    const licenseFacadeStub = {
+      get featureFlagData$() {return of( featureToggleData );}
+    }
+
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule,
         HttpClientTestingModule,
+        FeatureToggleModule,
         RouterTestingModule.withRoutes(routes)
       ],
-      declarations: [SettingsMenuComponent, FakeComponent, MockComponent(LogsComponent)],
+      declarations: [SettingsMenuComponent, FakeComponent, MockComponent(LogsComponent) ],
       providers: [
         { provide: CustomerFacade, useFactory: () => customerFacadeStub},
-        { provide: AuthFacade, useFactory: () => authFacadeStub }
+        { provide: AuthFacade, useFactory: () => authFacadeStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub}
       ]
     }).compileComponents();
   }));
