@@ -40,25 +40,8 @@
 }
 
 .item-row {
-    display: table;
     border-bottom: solid 1px #D8D8D8;
-    padding-top: 2px;
-    padding-bottom: 2px;
     width: 100%;
-}
-
-.item-cell {
-    display: table-cell;
-    /*border: solid 1px #D8D8D8;*/
-    /* background-color: white; */
-    float: left;
-    margin-right: 8px;
-    font-size: 14px;
-    /*align-content: center;*/
-    text-align: left;
-    padding: 8px;
-    max-height: 100px;
-    overflow-y: auto;
 }
 
 .column-heading-row {

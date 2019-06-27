@@ -351,7 +351,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
     }
 
     get bgColor(){
-        if (this.item.id == undefined)
+        if (this.item.isNewRow)
             return RowHelperColors.newState;
 
         if (this.rowHelper.isHiliting(this.item))

@@ -70,16 +70,17 @@ const getFooterPriceTotal = createSelector(
   getTakeoffState,
   getLoaded,
   (state: TakeoffState, isLoaded) => {
-    return isLoaded ? state.footerPriceTotal : null;
+    return isLoaded ? 
+    state.footerPriceTotal ? state.footerPriceTotal: 0 
+    : 0;
   }
 );
-
 
 const getFooterLaborTotal = createSelector(
   getTakeoffState,
   getLoaded,
   (state: TakeoffState, isLoaded) => {
-    return isLoaded ? state.footerLaborTotal : null;
+    return isLoaded ? state.footerLaborTotal ? state.footerLaborTotal: 0 : 0;
   }
 );
 export const takeoffQuery = {
