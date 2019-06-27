@@ -1,8 +1,8 @@
 import { Injectable } from "@angular/core"
 
 export enum RowHelperColors {
-    hilite = "#CFE1EE",
-    hover = "#F5F5F5",
+    hilite = "#ECF3F8",
+    hover = "#ECF3F8",
     newState = "#CFE1EE",
     default = "white"
 }

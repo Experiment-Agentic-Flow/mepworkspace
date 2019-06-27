@@ -89,8 +89,7 @@ export class EstimateHelper {
 
     public deleteEstimate(): any {
 
-        let allEstimatesPage = new AllEstimatesPage();
-        let menuPage = new MenuPage();
+        let allEstimatesPage = new AllEstimatesPage();        
 
         this.sharedStepsForDuplicateDeleteEditEstimate();
 
