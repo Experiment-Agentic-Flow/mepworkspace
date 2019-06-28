@@ -120,7 +120,8 @@ export enum CANVAS_CALLBACK {
   presentCalibratedScaleCallBack = 'presentCalibratedScaleCallBack',
   calibrationCompleteCallBack = 'calibrationCompleteCallBack',
   startLoadScreenCallBack = 'startLoadScreenCallBack',
-  completeLoadScreenCallBack = 'completeLoadScreenCallBack'
+  completeLoadScreenCallBack = 'completeLoadScreenCallBack',
+  annotationsLoadedCallback = 'annotationsLoadedCallback'
 }
 
 export enum CANVAS_CALLBACK_TYPE {
