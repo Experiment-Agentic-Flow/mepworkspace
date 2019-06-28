@@ -1,3 +1,7 @@
+<div class="breakmaster-container" *ngIf="breakMasterVisible">
+    <mep-breakmaster [currencyCode]="currencyCode"></mep-breakmaster>
+</div>
+
 <div class="row">
   <div class="col py-2"></div>
   <div class="col-6 py-2 content-sizing-limit">
@@ -106,17 +110,15 @@
       </div>
     </div>
 
-    <div *ngIf="breakMasterVisible" class="row">
-      <div class="col-12">
+    <!-- <div *ngIf="breakMasterVisible">
         <mep-breakmaster [currencyCode]="currencyCode"></mep-breakmaster>
-      </div>
-    </div>
+    </div> -->
 
   </div>
 
   <div class="col py-2"></div>
 </div>
-
+  
       <!-- <div class="row" *ngIf="showDirectLaborTotal"> -->
 <div class="closeout-footer" *ngIf="crewRateVisible">
 
@@ -130,7 +132,7 @@
   </div>
 
 </div>
-
+  
 <div class="closeout-footer" *ngIf="directLaborMenuVisible && indirectLaborMenuVisible && breakdownLaborMenuVisible">
 
   <div class="closeout-footer-hours">
@@ -148,3 +150,41 @@
       </div>
   </div>
 </div>
+  
+<div class="closeout-footer" *ngIf="indirectLaborVisible">
+
+  <div class="closeout-footer-hours">
+    <div class="closeout-footer-title">Total Indirect Labor Hours</div>
+    <div class="closeout-footer-value">{{(laborAsync | async)?.indirectLaborHoursTotal | number:'1.3-3'}}</div>
+  </div>
+  <div class="closeout-footer-labor">
+    <div class="closeout-footer-title">Total Indirect Labor Cost</div>
+    <div class="closeout-footer-value">{{(laborAsync | async)?.indirectLaborCostTotal | currency}}</div>
+  </div>
+
+</div>
+
+
+
+
+<div class="closeout-footer" *ngIf="breakMasterVisible">
+    <div class="closeout-footer-hours">
+      <div class="closeout-footer-title">Unfactored Labor Hours</div>
+      <div class="closeout-footer-value">
+        {{(breakdownAsync | async)?.unfactoredLaborHours | number:'1.3-3'}}
+      </div>
+    </div>
+  
+    <div class="closeout-footer-labor">
+      <div class="closeout-footer-title">Total Labor Factor</div>
+      <div class="closeout-footer-value">
+          {{(breakdownAsync | async)?.totalLaborFactor | number:'1.3-3'}}
+      </div>
+    </div>
+    <div class="closeout-footer-labor">
+      <div class="closeout-footer-title">Total Labor Hours</div>
+      <div class="closeout-footer-value">
+          {{(breakdownAsync | async)?.totalLaborHours | number:'1.3-3'}}
+      </div>
+    </div>
+  </div>

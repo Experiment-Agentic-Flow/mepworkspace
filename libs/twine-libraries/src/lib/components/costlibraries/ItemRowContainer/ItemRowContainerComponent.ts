@@ -114,10 +114,12 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
             //this.selected.scrollY = scrollTop;
             this.selected.itemRow = this.itemRow;
             this.selected.itemRow.isExpanded = true;
+            this.rowHelper.hilitingRow = this.item;
         }
         else {
             this.selected.itemRow.isExpanded = false;
             this.selected.itemRow = null;
+            this.rowHelper.hilitingRow = undefined;
         }
     }
 
@@ -324,15 +326,17 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
     }
 
     onMouseEnter() {
-        this.rowHelper.hoveringRow = this.item;
+        if (!this.itemRow.isExpanded)
+            this.rowHelper.hoveringRow = this.item;
     }
 
     onMouseLeave() {
-        this.rowHelper.hoveringRow = undefined;
+        if (!this.itemRow.isExpanded)
+            this.rowHelper.hoveringRow = undefined;
     }
 
     get bgColor(){
-        if (this.item.id == undefined)
+        if (this.item.isNewRow)
             return RowHelperColors.newState;
 
         if (this.rowHelper.isHiliting(this.item))
