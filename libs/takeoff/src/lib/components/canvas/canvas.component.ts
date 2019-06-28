@@ -12,7 +12,7 @@ import {
   AfterViewInit
 } from '@angular/core';
 import { MEPCanvas, IMEPCanvas } from '../../interfaces/IMEPCanvas';
-import { CanvasCommand, TOOL_TYPE, COMMAND, CanvasCallback, CANVAS_CALLBACK_TYPE } from '@hcworkspace/persist';
+import { CanvasCommand, TOOL_TYPE, COMMAND, CanvasCallback, CANVAS_CALLBACK_TYPE, CANVAS_CALLBACK } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-canvas',
@@ -35,6 +35,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
 
   changeLog: string[] = [];
   currentRotation = 0;
+  resizeId = null;
   @ViewChild('canvasContainer') canvasContainerElement: ElementRef;
 
   ngOnInit() {
@@ -77,7 +78,14 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   }
 
   onCanvasResize(event: any) {
-    this.MEPCanvas.setViewport(this.calculateCanvasSize());
+    clearTimeout(this.resizeId);
+    this.resizeId = setTimeout(()=>{this.canvasResized()}, 500);
+
+  }
+  canvasResized(){
+    const height = this.canvasContainerElement.nativeElement.offsetHeight;
+    const width = this.canvasContainerElement.nativeElement.offsetWidth;
+    this.MEPCanvas.setViewport({ width: width, height: height });
   }
 
   calculateCanvasSize() {
@@ -231,6 +239,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
           break;
         case CANVAS_CALLBACK_TYPE.notify:
           this.notificationEvent.emit(callbackEvent);
+          if(callbackEvent.name === CANVAS_CALLBACK.annotationsLoadedCallback)
+          {this.canvasResized()}
           break;
         default:
           console.log('Invalid callback event type');

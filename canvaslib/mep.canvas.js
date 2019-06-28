@@ -29395,6 +29395,7 @@ var MEPCanvas = (function(self) {
   self.calibratingScale = false;
   self.isIsoMode = false;
   self.polarMode = false;
+  self.viewport = null;
   self.currentRun = [];
   self.runInProgress = false;
   self.reviewOnDrawingInProgress = false;
@@ -29437,19 +29438,16 @@ var MEPCanvas = (function(self) {
               const objToConnect = objects.filter(objs => objs.id === foundObj.lineId);
               if (objToConnect && objToConnect.length === 1) {
                 var connection = [{ attach: foundObj.attach, line: objToConnect[0], mirror: foundObj.mirror, mirrorObj: null }];
-                if(foundObj.mirror && foundObj.mirrorObjId){
+                if (foundObj.mirror && foundObj.mirrorObjId) {
                   const mirrorObj = objects.filter(objs => objs.id === foundObj.mirrorObjId);
                   connection[0].mirrorObj = mirrorObj[0];
                 }
-                self.connections.connect(
-                  objects[obj],
-                  connection
-                );
+                self.connections.connect(objects[obj], connection);
                 objects[obj].updateConnections(true);
               }
             }
           }
-        } 
+        }
       }
     }
   };
@@ -29685,7 +29683,10 @@ var MEPCanvas = (function(self) {
       centeredRotation: true
     });
 
-    if (options.viewport) setViewport(options.viewport);
+    if (options.viewport) {
+      self.viewport = options.viewport;
+     // setViewport(self.viewport);
+    }
 
     self.drawingId = options.drawingId;
     self.drawingName = options.drawingName;
@@ -29797,13 +29798,63 @@ var MEPCanvas = (function(self) {
     self.adderMode = state;
   }
 
-  function setViewport(viewport) {
-    if (self.canvas.width !== viewport.width) self.canvas.setWidth(viewport.width);
-
-    if (self.canvas.height !== viewport.height) self.canvas.setHeight(viewport.height);
+  function setInitialDimensions(){
+    if(self.canvas.backgroundImage){
+      self.canvas.setDimensions({width: self.canvas.backgroundImage.width, height: self.canvas.backgroundImage.height});
+      self.canvas.calcOffset();
+      self.canvas.renderAll();
+      self.callback({
+        name: self.CALLBACK.annotationsLoadedCallback,
+        type: "notify",
+        data: { notifyConnectedClient: true }
+      });
+    }
   }
 
+  function setViewport(viewport) {
+
+    if(self.canvas.backgroundImage){
+    if (self.canvas.backgroundImage.width < viewport.width) {
+      zoom = viewport.height / self.canvas.backgroundImage.height;
+
+      if (zoom * self.canvas.backgroundImage.width > viewport.width) {
+        zoom = viewport.width / self.canvas.backgroundImage.width;
+      }
+    } else {
+      zoom = viewport.width / self.canvas.backgroundImage.width;
+
+      if (zoom * self.canvas.backgroundImage.height > viewport.height) {
+        zoom = viewport.height / self.canvas.backgroundImage.height;
+      }
+    }
+//   //  if (self.canvas.width !== viewport.width) self.canvas.setWidth(viewport.width);
+
+//    //if (self.canvas.height !== viewport.height) self.canvas.setHeight(viewport.height);
+
+//     // background: background image
+//     // zoom: zoom amount usable with canvas.setZoom(zoom).
+
+    self.canvas.setDimensions({width: viewport.width, height: viewport.height});
+ // canvas.renderAll();
+    self.canvas.setZoom(zoom);
+    self.canvas.calcOffset();
+    self.canvas.forEachObject(function(o) {
+      o.setCoords();
+      o.isDirty = true;
+    });
+    self.canvas.renderAll();
+  }
+}
+
   function loadAnnotations(annotations, drawing, defaultSelectedId) {
+    if (drawing) {
+      if (!drawing.rotation) drawing.rotation = 0;
+      self.setBackgroundImage(drawing.imagePath, drawing.rotation);
+      self.setActiveRevisionId(drawing.id);
+      self.setActiveRevisionName(drawing.name);
+      if (drawing.scale) self.setDrawingScale(drawing.scale);
+    }
+
     if (annotations) {
       self.processEvent.select = false;
       self.canvas.loadFromJSON(annotations);
@@ -29825,27 +29876,23 @@ var MEPCanvas = (function(self) {
         disableByGroupType("linkedView", false);
       }
 
-      self.canvas.renderAll();
+
       //   drawTestShape();
     }
 
-    if (drawing) {
-      if (!drawing.rotation) drawing.rotation =0;      
-      self.setBackgroundImage(drawing.imagePath, drawing.rotation);
-      self.setActiveRevisionId(drawing.id);
-      self.setActiveRevisionName(drawing.name);
-      if (drawing.scale) self.setDrawingScale(drawing.scale);
-    }
 
-    self.callback({
-      name: self.CALLBACK.loadAnnotationsCallback,
-      type: "notify",
-      data: { notifyConnectedClient: true }
-    });
+   // setViewport(self.viewport);
+
+
+    // self.callback({
+    //   name: self.CALLBACK.annotationsLoadedCallback,
+    //   type: "notify",
+    //   data: { notifyConnectedClient: true }
+    // });
   }
 
   function rotateDrawing(drawing) {
-    if (!drawing.rotation) drawing.rotation =0;      
+    if (!drawing.rotation) drawing.rotation = 0;
     self.setBackgroundImage(drawing.imagePath, drawing.rotation);
   }
 
@@ -29893,7 +29940,7 @@ var MEPCanvas = (function(self) {
       self.runInProgress = false;
       enableAll();
     }
-    self.canvas.fire(self.EVENTS.startRun, {tool: tool});
+    self.canvas.fire(self.EVENTS.startRun, { tool: tool });
     setHoverCursor(tool);
   }
 
@@ -30000,7 +30047,6 @@ var MEPCanvas = (function(self) {
         }
       }
     } else {
-
       // flip the line ending if it is an arrow and this is the start point
       if (object.type === "amorphousVertex" && properties.lineEnding === "arrow") {
         if (object.ordinal === 0) {
@@ -30575,9 +30621,7 @@ var MEPCanvas = (function(self) {
   }
 
   function setPosition(settings) {
-
     if (settings.scale !== self.canvasSettings.scale || !settings.loaded) self.canvas.setZoom(settings.scale);
-
 
     var delta = new fabric.Point(-settings.x, -settings.y);
     self.canvas.absolutePan(delta);
@@ -30669,7 +30713,7 @@ var MEPCanvas = (function(self) {
   }
 
   function setDrawingRotation(rotation) {
-    if(rotation) {
+    if (rotation) {
       self.canvas.backgroundImage.setAngle(rotation);
     }
   }
@@ -30727,10 +30771,13 @@ var MEPCanvas = (function(self) {
   }
 
   function setBackgroundImage(imageUrl, rotation) {
-
     var center = self.canvas.getCenter();
 
-    self.canvas.setBackgroundImage(imageUrl, self.canvas.renderAll.bind(self.canvas), {
+    self.canvas.setBackgroundImage(imageUrl,
+      setInitialDimensions.bind(self.viewport),
+    //   self.canvas.renderAll.bind(self.canvas), 
+       
+       {
       top: center.top,
       left: center.left,
       stroke: "red",
@@ -30738,12 +30785,13 @@ var MEPCanvas = (function(self) {
       originY: "center",
       angle: rotation
     });
+    self.canvas.calcOffset();
   }
 
   function drawTestShape(testShapes) {
     self.canvas.loadFromJSON(testShapes, self.canvas.renderAll.bind(self.canvas));
     self.callback({
-      name: "loadAnnotationsCallback",
+      name: "annotationsLoadedCallback",
       type: "notify",
       data: { notifyConnectedClient: false }
     });
@@ -30757,9 +30805,8 @@ var MEPCanvas = (function(self) {
           stroke: "red",
           strokeWidth: 5,
           transformMatrix: paths[obj].Transform
-
         });
-        
+
         self.canvas.add(newPath);
       }
     }
@@ -30809,7 +30856,6 @@ var MEPCanvas = (function(self) {
           self.canvas.add(newShape);
           resultsToSave.push(newShape);
         }
-
       }
     }
 
@@ -31498,7 +31544,7 @@ var MEPCanvas = (function (self) {
         notifyActionPreventedCallBack: 'notifyActionPreventedCallBack',
         startLoadScreenCallBack: 'startLoadScreenCallBack',
         completeLoadScreenCallBack: 'completeLoadScreenCallBack',
-        loadAnnotationsCallback: 'loadAnnotationsCallback',        
+        annotationsLoadedCallback: 'annotationsLoadedCallback',        
         unloadAnnotationsCallback: 'unloadAnnotationsCallback',
         objectsSelectedCallBack: 'objectsSelectedCallBack',
         deleteAnnotationCallBack: 'deleteAnnotationCallBack',
