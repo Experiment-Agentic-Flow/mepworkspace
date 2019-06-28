@@ -10,7 +10,8 @@ export class CloseoutDirectLaborPage {
 
     // titles
     descriptionTitle = element.all(by.css('[class="dx-template-wrapper"]')).get(0); 
-    foremanTitle = element.all(by.css('[data-test-field="description"]')).get(0);
+    foremanTitleTextBox = element.all(by.css('[data-test-field="description"]')).get(0);
+    editForemanTitleTextBox = element.all(by.css('[class="dx-texteditor-input"]')).get(3);
     journeymanTitle = element.all(by.css('[data-test-field="description"]')).get(1);
     apprenticeTitle = element.all(by.css('[data-test-field="description"]')).get(2);
     centerGrid = element(by.css('[class="center-grid"]'));
@@ -45,12 +46,12 @@ export class CloseoutDirectLaborPage {
 
     };
 
-    public returnForemanTitleName(): any {
+    public returnForemanTitleTextBoxName(): any {
 
         let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.foremanTitle);
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.foremanTitleTextBox);
 
-        return this.foremanTitle.getText();
+        return this.foremanTitleTextBox.getText();
 
     };
 
@@ -108,7 +109,7 @@ export class CloseoutDirectLaborPage {
         
     };
 
-    public enterTabInInBlendedRateCostTextBox(): any {
+    public enterTabInBlendedRateCostTextBox(): any {
 
         let browserWaitHelper = new BrowserWaitHelper();
         browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.blendedRateCostTextBox);
@@ -181,6 +182,36 @@ export class CloseoutDirectLaborPage {
 
         this.useLineItemCrewRateCancelOnPopupButton.click();
 
-    };    
+    };
+
+    public clickForemanTitleTextBox(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.foremanTitleTextBox);
+        
+        this.foremanTitleTextBox.click();
+
+    };
+
+    public enterValueInEditForemanTitleTextBox(value): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.editForemanTitleTextBox);
+
+        // the foremanTitleTextBox element is different and only displays the value
+        // and this one is needed to actualy edit the Foreman field
+        this.editForemanTitleTextBox.clear();
+        this.editForemanTitleTextBox.sendKeys(value);
+
+    };
+
+    public enterTabInEditForemanTitleTextBox(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.editForemanTitleTextBox);
+        
+        this.editForemanTitleTextBox.sendKeys(protractor.Key.TAB);
+
+    };
  
 }; // end CloseoutDirectLaborPage
