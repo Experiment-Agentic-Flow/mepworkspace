@@ -4,6 +4,9 @@ import { CloseoutPage } from '../../../common_e2e_files/pages/closeout/closeout.
 import { CloseoutDirectLaborPage } from '../../../common_e2e_files/pages/closeout/closeout-direct-labor.page';
 import { HeaderPage } from '../../../common_e2e_files/pages/ui-common/header.page';
 import { SummaryPage } from '../../../common_e2e_files/pages/summary/summary.page';
+import { SystemsPicklistPage } from '../../../common_e2e_files/pages/picklists/systems-picklist.page';
+import { TakeoffSideMenuPage } from '../../../common_e2e_files/pages/takeoff/takeoff-side-menu.page';
+import { AnnotationHelper } from '../../../common_e2e_files/utils/annotationHelper.util';
 
 
 
@@ -61,7 +64,7 @@ export class CloseoutHelper {
 
         result[0] = closeoutDirectLaborPage.returnDescriptionTitleName();
 
-        result[1] = closeoutDirectLaborPage.returnForemanTitleName();
+        result[1] = closeoutDirectLaborPage.returnForemanTitleTextBoxName();
 
         result[2] = closeoutDirectLaborPage.returnJourneymanTitleName();
 
@@ -191,7 +194,7 @@ export class CloseoutHelper {
 
         // have to tab out of the Cost field so that the script can click on the Center Grid
         // otherwise its not enabled and therefore not clickable
-        closeoutDirectLaborPage.enterTabInInBlendedRateCostTextBox();
+        closeoutDirectLaborPage.enterTabInBlendedRateCostTextBox();
 
         closeoutDirectLaborPage.clickCenterGrid();
 
@@ -202,6 +205,66 @@ export class CloseoutHelper {
     public verifyCloseoutLaborDirectLaborCrewRateSwitchCancel(): any {        
 
         let result = this.verifyCloseoutLaborDirectLaborBlendedRateSwitchUse();
+
+        return result;
+
+    };
+
+    public closeoutLaborDirectLaborCrewRateEditValues(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+        let takeoffSideMenuPage = new TakeoffSideMenuPage();
+        let annotationHelper = new AnnotationHelper();
+        let summaryPage = new SummaryPage();
+        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+        let closeoutPage = new CloseoutPage();
+
+        systemsPicklistPage.clickNextBeginTakeoffButton();
+
+        takeoffSideMenuPage.clickSetScaleDropdownEditorIcon();
+
+        takeoffSideMenuPage.clickOneEigthEqualOneFootScaleDropdown();
+
+        takeoffSideMenuPage.clickSetScaleButton();
+
+        takeoffSideMenuPage.clickStartTakeoffButton();
+
+        takeoffSideMenuPage.clickPicklistLink();
+
+        takeoffSideMenuPage.clickCopperTypeLPressDropdownItem();
+
+        takeoffSideMenuPage.clickItemDescriptionDropdown();
+
+        takeoffSideMenuPage.clickUnionPxPM2960ZLDropdownItem();
+
+        takeoffSideMenuPage.clickSizeDropdownEditorIcon();
+
+        takeoffSideMenuPage.clickSizeOfOneAndOneHalfDropdownItem();
+
+        annotationHelper.moveMouseToXYCoordLeftClick(500, 200);
+        annotationHelper.moveMouseToXYCoordLeftClick(600, 200);
+        annotationHelper.endRun();
+
+        takeoffSideMenuPage.clickNextSummaryButton();
+
+        summaryPage.clickNextCloseoutButton();
+
+        closeoutPage.clickDirectLaborStartButton();
+        
+        closeoutDirectLaborPage.clickForemanTitleTextBox();
+
+        let value = 'Foreman New Name';
+        closeoutDirectLaborPage.enterValueInEditForemanTitleTextBox(value);
+
+        closeoutDirectLaborPage.enterTabInEditForemanTitleTextBox();
+
+    };
+
+    public verifyCloseoutLaborDirectLaborCrewRateEditValues(): any {
+
+        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+
+        let result = closeoutDirectLaborPage.returnForemanTitleTextBoxName();
 
         return result;
 
