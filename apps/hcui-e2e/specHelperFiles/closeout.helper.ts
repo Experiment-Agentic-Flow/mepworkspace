@@ -192,10 +192,6 @@ export class CloseoutHelper {
         let value = '123';
         closeoutDirectLaborPage.enterValueInBlendedRateCostTextBox(value);
 
-        // have to tab out of the Cost field so that the script can click on the Center Grid
-        // otherwise its not enabled and therefore not clickable
-        closeoutDirectLaborPage.enterTabInBlendedRateCostTextBox();
-
         closeoutDirectLaborPage.clickCenterGrid();
 
         closeoutDirectLaborPage.clickUseLineItemCrewRateCancelOnPopupButton();
@@ -250,13 +246,9 @@ export class CloseoutHelper {
         summaryPage.clickNextCloseoutButton();
 
         closeoutPage.clickDirectLaborStartButton();
-        
-        closeoutDirectLaborPage.clickForemanTitleTextBox();
 
         let value = 'Foreman New Name';
         closeoutDirectLaborPage.enterValueInEditForemanTitleTextBox(value);
-
-        closeoutDirectLaborPage.enterTabInEditForemanTitleTextBox();
 
     };
 
@@ -265,6 +257,45 @@ export class CloseoutHelper {
         let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
         let result = closeoutDirectLaborPage.returnForemanTitleTextBoxName();
+
+        return result;
+
+    };
+
+    public closeoutLaborDirectLaborCalculationsLineTotals(): any {
+
+        let closeoutPage = new CloseoutPage();
+        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+
+        closeoutPage.clickDirectLaborStartButton();
+
+        let quantity = '1';
+        closeoutDirectLaborPage.enterValueInForemanQuantityTextBox(quantity);
+
+        closeoutDirectLaborPage.clickOutsideGrid();
+
+        let cost = '1.11';
+        closeoutDirectLaborPage.enterValueInForemanCostTextBox(cost);
+
+        closeoutDirectLaborPage.clickOutsideGrid();
+
+        let burden = '2.222';
+        closeoutDirectLaborPage.enterValueInForemanBurdenTextBox(burden);
+
+        closeoutDirectLaborPage.clickOutsideGrid();
+
+        let fringe = '3.33';
+        closeoutDirectLaborPage.enterValueInForemanFringeTextBox(fringe);
+
+        closeoutDirectLaborPage.clickOutsideGrid();
+
+    };
+
+    public verifyCloseoutLaborDirectLaborCalculationsLineTotals(): any {
+
+        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+
+        let result = closeoutDirectLaborPage.returnForemanTotal();
 
         return result;
 
