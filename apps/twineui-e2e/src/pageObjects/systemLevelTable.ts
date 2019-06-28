@@ -8,7 +8,7 @@ const adminDashboard = new AdminDashboard();
 const navigationHelper = new NavigationHelper();
 
 export class SystemLevelTables {
-    systemTableHeader = element(by.id("system-level-tables-title-bar"));
+    systemLevelTableHeader = element(by.css("span[id='system-level-tables-text-title']"));
     newTableButton = element(by.id("system-new-tableButton"));
     systemTableScrollBar = element(by.css("div[class='system-level-table-scrollbar']"));
     systemTableColumn1 = element(by.id("name"));

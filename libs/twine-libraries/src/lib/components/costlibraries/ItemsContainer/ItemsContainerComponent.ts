@@ -52,9 +52,9 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         //{fieldName: "id", fieldDisplayName: "id", width: 100},
         {fieldName: "code", fieldDisplayName: "Item Code", width: 150},
         {fieldName: "description", fieldDisplayName: "Description", width: 500},
-        {fieldName: "takeoffUnit", fieldDisplayName: "Unit", width: 150},
         {fieldName: "formulaId", fieldDisplayName: "Formula", width: 250},
-        {fieldName: "costTypes", fieldDisplayName: "Cost Types", width: 250},
+        {fieldName: "takeoffUnit", fieldDisplayName: "Unit", width: 150},
+        {fieldName: "costTypes", fieldDisplayName: "Cost Category", width: 250},
     ];
   
     public focusHelper = new FocusHelper();
@@ -146,6 +146,9 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
                 this.itemRows.push(itemRow);
             });
         }
+
+        // because itemsrows is replaced rather than cleared, we have to recreate this test
+        this.testItemUniqueItemCode = new TestCollectionField<ItemRow>(this.itemRows, (itemRow: ItemRow, code: string) => itemRow.item.code === code);
     }
 
     // return true if a new row was added
