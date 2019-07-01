@@ -6,22 +6,85 @@
   display: none !important;
 }
 
-#rcorners2 {
-    border-radius: 25px;
-    border: 2px dashed #1f7bb5;
-    padding: 20px;
-    width: 100%;
-    height: 85px;
+.equipment-content{
+  padding: 12px 24px 24px 24px; 
+  background-color: #F9F9FB; 
+  border: 1px solid #DEDEE0;
+  display: inline-block;
+}
+
+.equipment-grid-holder {
+  // display: flex;
+  // justify-content: space-around;
+  // flex-grow: 0;
+
+}
+
+::ng-deep #btnAddEquipment {
+  border-radius: 8px;
+  border: 1px dashed #D0D0D7;
+  padding: 20px;
+  width: 100%;
+  height: 85px;
+  background-color: white;
+  color: #1f7bb5; 
+  height: 70px;
+  padding: 12px;
+  margin-bottom: 8px;
+
+  & .dx-template-wrapper.dx-button-content {
+    font-weight: normal;
+    padding-top: 4px;
   }
-  
-  #btnAddEquipment {
-    background-color: transparent;
-    border: none;
-    color: #1f7bb5;
+
+  & span {
+    font-weight: normal;
   }
+
+  &:hover {
+    background-color: gainsboro;
+  }
+}
   
   #btnAddEquipment:hover {
     background-color: gainsboro;
   }
 
-  
+  .closeout-footer {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 24px;
+    border: 1px solid #DADADC;
+    box-shadow: 0 1px 0 0 #E2E2E7;
+    height: 72px;
+    margin: 0 -15px;
+    position: absolute;
+    bottom: 0;
+}
+
+.closeout-footer > div {
+    text-align: right;
+}
+
+.closeout-footer-equipcost,
+.closeout-footer-totalcost {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.closeout-footer-title {
+  font-size: 10px;
+	color: #1B1A26;
+}
+
+.closeout-footer-value {
+    font-size: 18px;
+    font-weight: 600;
+    color: #1B1A26;
+}
+
+.closeout-footer-totalcost {
+  margin-left: 24px;
+}
