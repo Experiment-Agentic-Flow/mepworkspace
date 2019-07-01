@@ -100,7 +100,9 @@ describe('DrawingsEffects', () => {
           id: 'estimate-id',
           estimateId: 'estimate-id',
           name: 'No drawing',
+          imagePath: 'data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg"%3E%3C/svg%3E',
           isPhysicalDrawing: false,
+
           order: 1000000 }]))
       ]);
     });

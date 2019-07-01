@@ -185,17 +185,12 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
 
   processAnnotationsChange(annotations) {
     this.MEPCanvas.clearAnnotations();
-    // if(!this.activeDrawing.isPhysicalDrawing) {
-    //   return;
-    // }
-
-    console.log(this.activeDrawing.imagePath);
 
     const drawingInfo = {
       id: this.activeDrawing.id,
       name: this.activeDrawing.name,
       scale: this.activeDrawing.scale,
-      imagePath: this.activeDrawing.imagePath || 'data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg"%3E%3C/svg%3E',
+      imagePath: this.activeDrawing.imagePath,
       rotation: this.activeDrawing.rotation ? this.activeDrawing.rotation : null
     }
 
@@ -203,9 +198,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   }
 
   processDrawingChange(drawing, oldDrawing) {
-
-    if(drawing.rotation !== this.currentRotation && drawing.isPhysicalDrawing){
-      console.log("canvas drawingChanged handler");
+    if(drawing.rotation !== this.currentRotation){
       const drawingInfo = {
         imagePath: drawing.imagePath,
         rotation: drawing.rotation
@@ -213,8 +206,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
       this.currentRotation = drawing.rotation;
       this.MEPCanvas.rotateDrawing(drawingInfo);
     }
-
-
     //relevant drawing info is set on the canvas when annotations are loaded,
     //this handler could be used for other processing, leaving it in for now
   }
