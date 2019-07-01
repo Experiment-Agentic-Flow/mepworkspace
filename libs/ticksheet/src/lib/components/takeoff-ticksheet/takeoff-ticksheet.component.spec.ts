@@ -18,10 +18,18 @@ import { DrawingsConfig, DrawingsFacade } from '@hcworkspace/drawings';
 import { DataPersistence } from '@nrwl/nx';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Component, Input } from '@angular/core';
-import { JobItemComponent } from '../job-item/job-item.component';
-import { NewSizeComponent } from '../new-size/new-size.component';
 import { Store } from '@ngrx/store';
-import { cold } from 'jasmine-marbles';
+
+@Component({ selector: 'mep-job-item', template: '' })
+class MepJobItemTestDoubleComponent {
+  @Input() jobItem;
+}
+
+@Component({ selector: 'mep-new-size', template: '' })
+class MepNewSizeTestDoubleComponent {
+  @Input() sizeData;
+}
+
 
 @Component({ selector: 'mep-new-item', template: '' })
 class MepNewItemTestDoubleComponent {
@@ -31,8 +39,8 @@ class MepNewItemTestDoubleComponent {
 @Component({ selector: 'mep-search-item', template: '' })
 class MepSearchItemTestDoubleComponent {}
 
-@Component({ selector: 'mep-drawingselect', template: '' })
-class MepDrawingSelectTestDoubleComponent {}
+@Component({ selector: 'mep-drawing-select', template: '' })
+class MepDrawingSelectTestDoubleComponent { }
 
 @Component({ selector: 'mep-takeoffinstruct', template: '' })
 class MepTakeoffInstructTestDoubleComponent {}
@@ -92,7 +100,8 @@ describe('TakeoffTicksheetComponent', () => {
   };
 
   drawingsFacadeStub = <any>{
-    activeDrawingScale$: of({})
+    activeDrawingScale$: of(),
+    selectedDrawing$: of()
   };
 
   takeoffFacadeStub = <any>{
@@ -147,15 +156,15 @@ describe('TakeoffTicksheetComponent', () => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, FormsModule, DevextremeTestDoublesModule],
       declarations: [
-        JobItemComponent,
-        NewSizeComponent,
         TakeoffTicksheetComponent,
         MepNewItemTestDoubleComponent,
         MepSearchItemTestDoubleComponent,
         NgSelectTestDoubleComponent,
         MepDrawingSelectTestDoubleComponent,
         MepTakeoffInstructTestDoubleComponent,
-        MepDrawingScaleTestDoubleComponent
+        MepDrawingScaleTestDoubleComponent,
+        MepJobItemTestDoubleComponent,
+        MepNewSizeTestDoubleComponent
       ],
       providers: [
         { provide: Store, useFactory: () => store },
@@ -216,12 +225,6 @@ describe('TakeoffTicksheetComponent', () => {
     expect(component.addRowInit).toBeTruthy();
   });
 
-  it('should handle add items', () => {
-    const event = new Event('click', { bubbles: true });
-    component.addItem(event);
-    expect(component.addItemEvent).toBeTruthy();
-  });
-
   it('should lookup the fitting item to include the material name as part of the emitted data', done => {
     component.items = [
       <any>{ fittingEntryId: 1, materialName: 'Copper' },
@@ -277,118 +280,44 @@ describe('TakeoffTicksheetComponent', () => {
     expect(component.searchVisible).toBeTruthy();
   });
 
-  // it('onloadPriceAndLabor is called with initNewRun true, start a new run', () => {
-  //   spyOn(component, 'startRun').and.callThrough();
-  //   component.initNewRun = true;
-  //   component.onloadPriceAndLabor();
-  //   expect(component.startRun).toHaveBeenCalled();
-  //   expect(component.initNewRun).toBeFalsy();
-  //   expect(component.runPending).toBeFalsy();
-  // });
+  describe('isStartTakeoffAllowed$', () => {
+    it('should emit true when selected drawing is not a physical one', () => {
+      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      drawingsFacade.selectedDrawing$ = <any>of({ isPhysicalDrawing: false });
+      drawingsFacade.activeDrawingScale$ = of(undefined);
 
-  // it('should start a new run', () => {
-  //   spyOn(component, 'saveData');
-  //   spyOn(component.takeoffTicksheetEvent, 'emit');
-  //   const data = {
-  //     data: {
-  //       annotationGroupId: null,
-  //       id: 'auditid1',
-  //       itemId: 'itemid1',
-  //       itemName: 'Length of Pipe (steel)',
-  //       materialIcon: 'far fa-snowflake',
-  //       materialId: 'steelid1',
-  //       quantity: 100,
-  //       sizeId: 'sizeid1',
-  //       systemColor: '#5484ed',
-  //       systemId: 'systemid1',
-  //       systemName: 'Chilled Water',
-  //       takeoffId: 'takeoffid1',
-  //       type: 'length'
-  //     }
-  //   };
-  //   component.startRun(data);
+      const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+      subject.ngOnInit();
 
-  //   expect(component.saveData).toHaveBeenCalled();
-  //   expect(component.takeoffTicksheetEvent.emit).toHaveBeenCalled();
-  // });
+      const emissions = [];
+      subject.isStartTakeoffAllowed$.subscribe(v => emissions.push(v));
+      expect(emissions).toEqual([true]);
+    });
 
-  // it('should open edit mode when a row is clicked', () => {
-  //   spyOn(component.tickSheetDataGrid.instance, 'editRow');
-  //   const event = {
-  //     component: component.tickSheetDataGrid.instance,
-  //     rowIndex: 0
-  //   };
-  //   component.rowClicked(event);
-  //   expect(component.tickSheetDataGrid.instance.editRow).toHaveBeenCalled();
-  //   expect(component.isGridClicked).toBeTruthy();
-  // });
+    it('should emit true when selected drawing is physical one and a scale has been selected', () => {
+      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      drawingsFacade.selectedDrawing$ = <any>of({ isPhysicalDrawing: true });
+      drawingsFacade.activeDrawingScale$ = <any>of({});
 
-  // it('should call saveEditData when saveData is clicked', ()=>{
-  //   spyOn(component.tickSheetDataGrid.instance, 'saveEditData');
-  //   component.saveData();
-  //   expect(component.tickSheetDataGrid.instance.saveEditData).toHaveBeenCalled();
-  // })
+      const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+      subject.ngOnInit();
 
-  // it('should call cancelEditData when cancelEdit is clicked', ()=>{
-  //   spyOn(component.tickSheetDataGrid.instance, 'cancelEditData');
-  //   component.cancelEdit();
-  //   expect(component.tickSheetDataGrid.instance.cancelEditData).toHaveBeenCalled();
-  // })
+      const emissions = [];
+      subject.isStartTakeoffAllowed$.subscribe(v => emissions.push(v));
+      expect(emissions).toEqual([true]);
+    });
 
-  // it('should call deleteRow when deleteRow is clicked', ()=>{
-  //   spyOn(component.tickSheetDataGrid.instance, 'deleteRow');
-  //   spyOn(component.takeoffTicksheetEvent, 'emit');
-  //   const row={data:{takeoffId: 'takeoffId'}};
-  //   component.deleteRow(row);
+    it('should emit false when selected drawing is physical one and a scale has NOT been selected', () => {
+      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      drawingsFacade.selectedDrawing$ = <any>of({ isPhysicalDrawing: true });
+      drawingsFacade.activeDrawingScale$ = <any>of(undefined);
 
-  //   expect(component.tickSheetDataGrid.instance.deleteRow).toHaveBeenCalled();
-  //   expect(component.takeoffTicksheetEvent.emit).toHaveBeenCalled();
-  // })
+      const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+      subject.ngOnInit();
 
-  // it('should return false if record is not valid', () => {
-  //   let result = component.isValidRecord(null);
-  //   expect(result).toBeFalsy();
-
-  //   result = component.isValidRecord({ systemId: '', materialId: '', itemId: '', sizeId: '' });
-  //   expect(result).toBeFalsy();
-  // });
-
-  // it('should consolidate changes between old and new models', () => {
-  //   const oldData = { item: 'item', item2: 'item2' };
-  //   const newData = { item3: 'item3', item4: 'item4' };
-  //   const result = component.consolidateChanges(oldData, newData);
-  //   expect(result.item).toBeTruthy();
-  //   expect(result.item2).toBeTruthy();
-  //   expect(result.item3).toBeTruthy();
-  //   expect(result.item4).toBeTruthy();
-  // });
-
-  // it('should update an existing record onRowUpdating', () => {
-  //   const oldData = { item: 'item', item2: 'item2' };
-  //   const newData = { item3: 'item3', item4: 'item4' };
-  //   const event = { oldData: oldData, newData: newData };
-  //   spyOn(component, 'updateRecord');
-
-  //   component.onRowUpdating(event);
-  //   expect(component.updateRecord).toHaveBeenCalled();
-  // });
-
-  // it('should save a new record onRowUpdating', () => {
-  //   const data = { item: 'item', item2: 'item2', item3: 'item3', item4: 'item4' };
-  //   const event = { data: data };
-  //   spyOn(component, 'updateRecord');
-
-  //   component.onRowUpdating(event);
-  //   expect(component.updateRecord).toHaveBeenCalled();
-  // });
-
-  // it('should call save record on updateRecord', () => {
-  //   const record = { itemId: 'itemid1' };
-  //   spyOn(component, 'getItemById').and.returnValue({ itemName: 'itemName' });
-  //   spyOn(component, 'getItemTypeById').and.returnValue('length');
-  //   spyOn(component, 'saveRecord'); //obv change to real
-
-  //   component.updateRecord(record);
-  //   expect(component.saveRecord).toHaveBeenCalled();
-  // });
+      const emissions = [];
+      subject.isStartTakeoffAllowed$.subscribe(v => emissions.push(v));
+      expect(emissions).toEqual([false]);
+    });
+  });
 });

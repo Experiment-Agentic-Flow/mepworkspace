@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
 import { takeWhile, map, withLatestFrom } from 'rxjs/operators';
-import { combineLatest } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
 import { DomSanitizer } from '@angular/platform-browser';
 
 import {
@@ -27,7 +27,8 @@ import {
   AuditTrailRecord,
   CreateJobItemModel,
   CustomSizeData,
-  TakeoffFacade
+  TakeoffFacade,
+  TakeoffViewModel
 } from '@hcworkspace/persist';
 
 import { NewJobItemViewModel, CustomSizeViewModel } from '@hcworkspace/persist';
@@ -99,14 +100,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild('groupedItemsSelectBox') groupedItemsSelectBox;
   @ViewChild('sizesSelectBox') sizesSelectBox;
 
-  isStartTakeoffAllowed$ = combineLatest(this.drawingsFacade.activeDrawingScale$, this.drawingsFacade.selectedDrawing$).pipe(
-    map(([scale, drawing]) => {
-      console.log('scale', scale);
-      return !drawing.isPhysicalDrawing || scale;
-    })
-  );
+  isStartTakeoffAllowed$: Observable<boolean>;
+  allTakeoff$: Observable<TakeoffViewModel[]>;
 
-  allTakeoff$ = this.takeoffFacade.allTakeoff$;
   showTakeoffInstruction = true;
   ticksheetCollapsed: boolean;
   gridNoTakeoff = false;
@@ -129,6 +125,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.onloadPicklistParts();
     this.onloadPriceAndLabor();
 
+    this.isStartTakeoffAllowed$ = combineLatest(this.drawingsFacade.activeDrawingScale$, this.drawingsFacade.selectedDrawing$).pipe(
+      map(([scale, drawing]) => !drawing.isPhysicalDrawing || !!scale)
+    );
+
+    this.allTakeoff$ = this.takeoffFacade.allTakeoff$
 
     this.allTakeoff$.subscribe(items => {
       if(this.enableOST && items){
