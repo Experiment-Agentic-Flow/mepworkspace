@@ -30,6 +30,11 @@
           (onRowPrepared)="onRowPrepared($event)" (onRowPrepared)="rowPreparedHandler($event)"
           (onRowClick)="rowClicked($event)">
 
+
+          <div *ngIf="!enableOST">
+            <dxo-search-panel id="searchBox" [visible]="true" [width]="240" placeholder="Search...">
+            </dxo-search-panel>
+          </div>
           <dxo-paging [enabled]="true"></dxo-paging>
           <dxo-editing mode="row" [allowUpdating]="false" [allowDeleting]="false" [allowAdding]="false"
             [useIcons]="true">
@@ -273,7 +278,8 @@
     </div>
 
     <div class="row">
-      <div *ngIf="(activeDrawingScale$ | async) && (takeoffLoaded$ | async) && (allTakeoff$ | async).length === 0 && !this.isEditing"
+      <div
+        *ngIf="(activeDrawingScale$ | async) && (takeoffLoaded$ | async) && (allTakeoff$ | async).length === 0 && !this.isEditing"
         style="max-width: 90%; margin:auto" id="takeoffInstructPanel">
         <mep-takeoffinstruct></mep-takeoffinstruct>
       </div>
@@ -287,7 +293,7 @@
           </dx-text-box>
           <!--reference https://www.devexpress.com/Support/Center/Question/Details/T541273/textbox-how-to-set-an-icon-inside-the-input-field and subarticle
             http://plnkr.co/edit/7uC5ksmfRbTFMUr1etmu?p=preview -->
-          <span id="input_img" class="fas fa-search"></span>
+          <span id="input_img" class="fas fa-search icon-silver"></span>
         </div>
       </div>
     </div>

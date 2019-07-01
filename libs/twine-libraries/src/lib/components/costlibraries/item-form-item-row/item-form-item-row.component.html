@@ -1,5 +1,5 @@
-<div style="outline: 0" tabindex="0" (focus)="onFocus()" (focusout)="onFocusOut()">
-    <div class="centerVertical" style="background-color: white; min-height: 64px;">
+<div style="outline: 0" (focus)="onFocus()" (focusout)="onFocusOut()">
+    <div class="centerVertical" style="background-color: transparent; min-height: 61px">
         <data-entry *ngFor="let dataEntryLogic of dataEntryLogics" [id]="dataEntryLogic.id" [logic]="dataEntryLogic" includeMagicLabel="false"
             (onFocusEvent)="onFocus()" (onFocusOutEvent)="onFocusOut()"></data-entry>
     </div>

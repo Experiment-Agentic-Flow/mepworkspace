@@ -14,8 +14,8 @@
             <!-- (DVR - 02MAY20129) With the change to Mongo, in most cases ids are now strings.  Changed selectedValue test to check "!= undefined" rather than ">= 0." This means "-1" is not a legit way to represent unassigned - use "undefined" instead-->
             <span *ngIf="!(selectedValue != undefined) && !hasError" class="placeholder-text" [ngClass]="[(textStyle)?'placeholder-text-font-medium':'placeholder-text', (changeStyle)?'placeholder-style':'']" [style.font-weight]="fontWeight">{{placeHolder}}</span>
             <span *ngIf="!(selectedValue != undefined) && hasError" class="placeholder-error-text" [ngClass]="[(textStyle)?'placeholder-error-text-font-medium':'placeholder-error-text', (changeStyle)?'placeholder-error-style':'']" [style.font-weight]="fontWeight">{{placeHolder}}</span>
-            <span *ngIf="selectedValue != undefined  && !isIconItemList" class="selected-text pl-3" [ngClass]="(textStyle)?'selected-text-font-medium':'selected-text'">{{selectedText}}</span>
-            <span *ngIf="selectedValue != undefined && isIconItemList" class="selectedText-Dropdwn role">
+            <span *ngIf="selectedValue != undefined  && !isIconItemList" class="selected-text" [ngClass]="(textStyle)?'selected-text-font-medium':'selected-text'">{{selectedText}}</span>
+            <span *ngIf="selectedValue != undefined && isIconItemList" class="selectedText-Dropdwn">
                 <!-- TODO: Switch to font icons instead of mat icon -->
                 <mat-icon *ngIf="isSelected && selectedItem" [svgIcon]="selectedItem.icon" class="roleIcon" style="vertical-align: text-top;"></mat-icon>
                 <span [ngClass]="(isSelected)?'selected-Text':''" title="{{selectedText}}" data-placement="top">{{selectedText}}</span>
@@ -23,7 +23,7 @@
         </div>
         <div [ngClass]="(textStyle)?'combo-icon-medium':'combo-icon'" class="flex-column d-flex justify-content-between" style="cursor: pointer; margin-right: 7px;">
             <mat-icon *ngIf="!fontIcon && icon" [svgIcon]="icon" [ngClass]="[(textStyle)?'svg-icon-medium':'', (changeStyle)?'change-iconColor':'', (hasError && isErrorchangeStyle)?'error-iconColor':'']"></mat-icon>
-            <div *ngIf="fontIcon" style="font-size: 24px; margin-left: 2px; margin-top: 3px;"><i [ngClass]="'ticons ticons-' + icon"></i></div>
+            <div *ngIf="fontIcon" style="font-size: 24px; margin-left: 2px"><i [ngClass]="'ticons ticons-' + icon"></i></div>
         </div>
     </div>
     <div *ngIf="!userOption" id="{{id}}Suggestions" class="dropdown-List flex-row w-100" [hidden]="!visible" style="box-shadow: 0 0 6px 0 rgba(0,0,0,0.3); margin-top:5px; max-height: 201px;">
