@@ -75,7 +75,7 @@ export class NotContainCondition extends FilterCondition{
         super(FilterConditionTypes.NotContain, true); 
         this.input1 = "";
     }
-    eval(value: string): boolean { return !(!!value && value.toLocaleLowerCase().indexOf(this.input1.toLocaleLowerCase()) == -1); }
+    eval(value: string): boolean { return !value || (!!value && value.toLocaleLowerCase().indexOf(this.input1.toLocaleLowerCase()) == -1); }
     get hasInputs() { return this.input1 != ""; }
 }
 

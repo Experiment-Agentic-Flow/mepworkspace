@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 
 import { TakeoffTicksheetComponent } from './takeoff-ticksheet.component';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -12,13 +12,14 @@ import {
   PicklistsFacade,
   TakeoffFacade
 } from '@hcworkspace/persist';
-import { of } from 'rxjs';
+import { of, BehaviorSubject } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { DrawingsConfig, DrawingsFacade } from '@hcworkspace/drawings';
 import { DataPersistence } from '@nrwl/nx';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Component, Input } from '@angular/core';
 import { Store } from '@ngrx/store';
+import { HotkeysService } from 'angular2-hotkeys';
 
 @Component({ selector: 'mep-job-item', template: '' })
 class MepJobItemTestDoubleComponent {
@@ -29,7 +30,6 @@ class MepJobItemTestDoubleComponent {
 class MepNewSizeTestDoubleComponent {
   @Input() sizeData;
 }
-
 
 @Component({ selector: 'mep-new-item', template: '' })
 class MepNewItemTestDoubleComponent {
@@ -106,6 +106,7 @@ describe('TakeoffTicksheetComponent', () => {
 
   takeoffFacadeStub = <any>{
     allTakeoff$: of([]),
+    auditTrail$: of([]),
     CollapseTicksheetPanel(x: boolean) {},
     onCollapseTicksheetPanel: of({})
   };
@@ -178,7 +179,8 @@ describe('TakeoffTicksheetComponent', () => {
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
         { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
-        { provide: DrawingsConfig, useValue: {} }
+        { provide: DrawingsConfig, useValue: {} },
+        { provide: HotkeysService, useFactory: () => ({ add: () => {} }) }
       ]
     }).compileComponents();
   }));
@@ -320,4 +322,75 @@ describe('TakeoffTicksheetComponent', () => {
       expect(emissions).toEqual([false]);
     });
   });
+  
+  it('should only display takeoff instructions when takeoff has been loaded.', async ()=> {
+    
+    const loaded$ = new BehaviorSubject(false);
+    takeoffFacadeStub.loaded$ = loaded$;
+    takeoffFacadeStub.allTakeoff$ = of(<any>[]);
+    drawingsFacadeStub.activeDrawingScale$ = <any>of({});
+    const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    testFixture.detectChanges();
+    
+    await testFixture.whenStable();
+
+    let takeoffInstructionsStub = testFixture.debugElement
+    .queryAll(By.directive(MepTakeoffInstructTestDoubleComponent))
+    .map(e => e.injector.get(MepTakeoffInstructTestDoubleComponent))[0];
+
+    expect(takeoffInstructionsStub).toBeUndefined();
+
+    loaded$.next(true);
+    testFixture.detectChanges();
+
+    takeoffInstructionsStub = testFixture.debugElement
+    .queryAll(By.directive(MepTakeoffInstructTestDoubleComponent))
+    .map(e => e.injector.get(MepTakeoffInstructTestDoubleComponent))[0];
+
+    expect(takeoffInstructionsStub).toBeDefined();
+
+  });
+
+  it('should not display takeoff instructions when begin takeoff is clicked.', async ()=> {
+    
+    const startTakeoff: HTMLInputElement = fixture.nativeElement.querySelector("[id='btnAddItem']");
+    startTakeoff.click();
+    fixture.detectChanges();
+
+    const takeoffInstructionsStub = fixture.debugElement
+    .queryAll(By.directive(MepTakeoffInstructTestDoubleComponent))
+    .map(e => e.injector.get(MepTakeoffInstructTestDoubleComponent))[0];
+
+    expect(takeoffInstructionsStub).toBeUndefined();
+  });
+
+  it('should not display takeoff instructions when takeoff already exists.', async ()=> {
+    
+    takeoffFacadeStub.allTakeoff$ = of(<any>[{}]);
+    const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    testFixture.detectChanges();
+    await testFixture.whenStable();
+
+    const takeoffInstructionsStub = testFixture.debugElement
+    .queryAll(By.directive(MepTakeoffInstructTestDoubleComponent))
+    .map(e => e.injector.get(MepTakeoffInstructTestDoubleComponent))[0];
+
+    expect(takeoffInstructionsStub).toBeUndefined();
+  });
+
+  it('should not display takeoff instructions when a drawing scale has not been set.', async ()=> {
+    
+    takeoffFacadeStub.allTakeoff$ = of(<any>[]);
+    drawingsFacadeStub.activeDrawingScale$ = of(null);
+    const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    testFixture.detectChanges();
+    await testFixture.whenStable();
+
+    const takeoffInstructionsStub = testFixture.debugElement
+    .queryAll(By.directive(MepTakeoffInstructTestDoubleComponent))
+    .map(e => e.injector.get(MepTakeoffInstructTestDoubleComponent))[0];
+
+    expect(takeoffInstructionsStub).toBeUndefined();
+  });
+
 });

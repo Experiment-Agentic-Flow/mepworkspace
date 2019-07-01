@@ -6,7 +6,7 @@
             isVisibleSearchIcon="true" style="width: 100%">
         </combo-title>
     </div>
-    
+
     <side-panel #settingsPanel id="settingsPanel" class="drop-shadow-left" style="top: 0; right: 0;z-index: 1;margin-top: 65px;">
         <hcworkspace-costtypesettings [dateModifiedSettings]="recentModifiedDate"></hcworkspace-costtypesettings>
       </side-panel>
@@ -16,10 +16,10 @@
                 <!--<span id="cost-type-tables-text-title" class="text-title" data-toggle="tooltip" data-placement="top" title="COST TYPE TABLE">
                    <span id="cost-type-tables" i18n="System level tables Buttons@@SystemLevelTablesButtonsComponent_LibraryTypes">COST TYPES > COST TYPE TABLE</span>
                 </span>-->
-                <a class="crumb-title" style="margin-right: 8px;color:#007bff" routerLink="/libraries/cost">
+                <a class="crumb-title" style="margin-right: 3px;color:#007bff; cursor: pointer" (click)="navigateToLibrariesPage()" (keyup)="onTabKey($event)" tabindex="0">
                     <span style="color:#007bff">COST TYPES</span>
                 </a>
-                <span style="margin-right: 8px;font-size: 20px;font-weight: 300;"> > </span>
+                <span style="margin-right: 3px;font-size: 20px;font-weight: 300;"> > </span>
                 <span class="text-title" style="font-weight:500;color: #6A6976;font-size: 16px;margin-top: 0px;">{{costTypeName}}</span>
 
             </div>
@@ -36,12 +36,11 @@
             </div>
         </div>
         <div class="row align-items-center w-100 header-row">
-            <div class="col-auto"></div>
             <div id="Cost-Category-label" class="col-4 cost-category-header" data-toggle="tooltip" data-placement="top"
                 title="Cost Category">
                 Cost Category
             </div>
-            <div id="Cost-Type-label" class="col-3 cost-type-header" style="padding-left: 28px" data-toggle="tooltip" data-placement="top"
+            <div id="Cost-Type-label" class="col-4 cost-type-header" style="padding-left: 28px" data-toggle="tooltip" data-placement="top"
                 title="Cost Type">
                 Cost Type
             </div>
@@ -49,15 +48,15 @@
                 title="Date Modified">
                 Date Modified
             </div>
-            <div class="col-auto"></div>
+            <div class="col-1"></div>
         </div>
         <div class="contanier"[style.height]="gridContainerHeight"style="overflow:auto;" >
            <div class="row align-items-center w-100 cost-type-rows m-0"*ngFor="let costType of costTypeData">
-              <hcworkspace-costtype-row class="w-100" id="costcategory" 
+              <hcworkspace-costtype-row class="w-100" id="costcategory"
                                       [costType]="costType"
                                       [moreMenuItems]="moreMenuItems"
                                       (onMoreMenu)="moreClicked($event, costType)"
-                                      (onUpdatedRow)="costTypeUpdated($event)" 
+                                      (onUpdatedRow)="costTypeUpdated($event)"
                                       (onNewRow)="costTypeAdded($event)">
               </hcworkspace-costtype-row>
            </div>

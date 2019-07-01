@@ -208,12 +208,27 @@ export class CreateComponent implements OnInit, AfterViewChecked {
       this.name.errorCode = 'FieldDataError_FieldIsRequired';
       return false;
     }
+    if (this.name.dirty && this.name.value != undefined) {
+      let trim = this.name.value.trim();
+      if (this.name.value != trim) this.name.value = trim;
 
-    if (this.name.hasError) return false;
+      if (this.name.value.length > this.consts.maxLengths.costLibraryName) {
+        this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+        this.name.errorArgs = { maxLength: this.consts.maxLengths.costLibraryName };
+        return false;
+      }
 
+      if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.LibraryName) {
+        this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+        this.name.errorArgs = { minLength: this.consts.minLengths.LibraryName };
+        return false;
+      }
+
+      if (this.name.hasError) return false;
+    }
     if (this.costLibrary && this.name.dirty) {
-      let nameInUse = this.costLibrary.any(p => p.name === this.name.value);
-      this.name.errorCode = nameInUse ? "FieldDataError_CostLibraryAlreadyExists" : "";
+      let nameInUse = this.costLibrary.any(p => p.name.toLowerCase() === this.name.value.toLowerCase());
+      this.name.errorCode = nameInUse ? 'FieldDataError_CostLibraryAlreadyExists' : '';
       //this.name.errorArgs = { assetType: this.nomenclatureAssetTypeCostLibrary };
     }
     return true;
