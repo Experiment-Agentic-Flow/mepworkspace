@@ -14,14 +14,6 @@
             <section-header>
               <!-- Title -->
               <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb>
-              <!-- Icon buttons -->
-              <!-- These icons are in twineui app, and Button will be added to ids of their buttons -->
-              <!-- TODO: (onButton)="settingsPanel.show()" -->
-              <!--
-              <icon-button icon="navigation:settings" class="library-icon" id="settings"></icon-button>
-              <icon-button icon="common:gridon" class="library-icon" id="gridon"></icon-button>
-              <icon-button icon="common:filtericon" class="library-icon" id="filter"></icon-button>
-              -->
               <!-- font buttons -->
               <icon-button 
                 id="settings"
@@ -29,7 +21,12 @@
                 i18n-title="Settings@@Settings" title="Settings"
                 (onButton)="settingsPanel.show()">
               </icon-button>
-              <icon-button fontIcon="true" shouldShowCircle="false" icon="model_grid" class="library-icon" id="gridon" i18n-title="Grid View@@Grid_View" title="Grid View"></icon-button>
+              <icon-button 
+                id="gridon" 
+                fontIcon="true" shouldShowCircle="false" icon="model_grid" class="library-icon" 
+                i18n-title="View Grid@@View_Grid" title="View Grid"
+                (onButton)="importTestData()">
+              </icon-button>
               <icon-button fontIcon="true" shouldShowCircle="false" icon="filter" class="library-icon" id="filter" i18n-title="Filter@@Filter" title="Filter"
                 pressedColor="#009AD9" (onButton)="toggleFilter()"></icon-button>
 
@@ -42,27 +39,39 @@
             </section-header>
             <div class="row chip-panels">
               <div class="col-6 m-0 p-0 pr-3">
-                <!-- TODO: Add button title -->
-                <!-- <chip-panel #panel1 id="panel1" [config]="wbsTypeChipConfig" maxLength="128" [multiple]="true"
-                  panelTitle="WORK BREAKDOWN STRUCTURES"
-                  i18n-panelTitle="WORK BREAKDOWN STRUCTURES@@CostLibraryComponent_Labels_Wbs"
-                  [itemsSource]="wbsTypesToDisplayAsChips" [itemsSearch]="systemWbsTypes"
-                  [searchLogic]="wbsTypeSearchLogic" [searchProvider]="wbsTypeSearchProvider"
-                  (onChipMenu)="wbsTypeChipMenuClicked($event)" (onAdd)="onAddWbsType($event, panel1)"
-                  (onSelect)="onSelectWbsType($event)"></chip-panel> -->
-                  <!-- TODO: Remove when panel is ready -->
-                  TODO: WBS chips
+                <chip-panel #panelWbsTypes id="panelWbsTypes" 
+                  [config]="wbsTypeChipConfig" maxLength="128" [multiple]="true"
+                  panelTitle="WORK BREAKDOWN STRUCTURES" i18n-panelTitle="WORK BREAKDOWN STRUCTURES@@CostLibraryComponent_Labels_Wbs"
+                  addButtonTitle="Select WBS to add" i18n-addButtonTitle="Select WBS to add@@CostLibraryComponent_Labels_AddWbsType"
+                  [itemsSource]="library.wbsTypes" 
+                  (onSelect)="onSelectWbsType($event)">
+                  <!-- Add new wbs type editor -->
+                  <simple-text-input-with-auto-suggest-options #panelWbsTypesEditor id="panelWbsTypes-editor"                    
+                    *ngIf="panelWbsTypes.isAdding" 
+                    (init)="panelWbsTypesEditor.focus()"
+                    [getSuggestions]="getAddWbsTypeSuggestions.bind(this)"
+                    [formatter]="wbsTypeToStringFormatter"
+                    (optionSelected)="onWbsTypeAdd($event); panelWbsTypes.doneAdding();"
+                    isFloating="true">
+                  </simple-text-input-with-auto-suggest-options>                
+                </chip-panel>
               </div>              
               <div class="col-6 p-0 pl-3" *ngIf="library && library.enablePricing">
                 <!-- Hide it if multi-dimensional pricing is OFF. In future, distinguish removing all CC from turning off multi-dim pricing -->
-                <chip-panel id="panel2" [config]="costCenterChipConfig" maxLength="128" [multiple]="true"
+                <chip-panel #panelCostCenters id="panelCostCenters" 
+                  [config]="costCenterChipConfig" maxLength="128" [multiple]="true"
                   panelTitle="COST CENTERS" i18n-panelTitle="COST CENTERS@@CostLibraryComponent_Labels_CostCenters"
                   addButtonTitle="Add Cost Center" i18n-addButtonTitle="Add Cost Center@@CostLibraryComponent_Labels_AddCostCenter"
-                  [itemsSource]="library.costCenters" [chipIdAdded]="costCenterIdAdded"
-                  (onAdding)="onAddingCostCenter()" (onSelect)="onSelectCostCenter($event)">
-                  <text-input *ngIf="addingCostCenter" [id]="'panel2-editor'" style="max-width: 150px; margin: 2px" 
+                  [itemsSource]="library.costCenters" 
+                  [chipIdAdded]="costCenterIdAdded" 
+                  (onSelect)="onSelectCostCenter($event)">
+                  <text-input #panelCostCentersEditor  id="panelCostCenters-editor" 
+                    *ngIf="panelCostCenters.isAdding" 
+                    style="max-width: 150px; margin: 2px" 
                     [textInput]="costCenterInput" placeHolder="" [maxLength]="maxCostCenterNameLength" [isCssMedium]="true"
-                    (onEditingCompletedEvent)="applyCostCenterChanges()">
+                    (initialized)="onBeginAddCostCenter(panelCostCentersEditor)"
+                    (editingComplete)="applyCostCenterChanges(panelCostCentersEditor)"
+                    (focusout)="panelCostCenters.doneAdding()">
                   </text-input>
                 </chip-panel>
               </div>

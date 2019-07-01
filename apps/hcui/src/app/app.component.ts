@@ -4,6 +4,7 @@ import { Storage, AppState } from './+state/app.reducer';
 import { filter, switchMapTo, mapTo, delay, tap, distinct, } from 'rxjs/operators';
 import { NavigationEnd, Router, NavigationStart, NavigationCancel, NavigationError } from '@angular/router';
 import { Observable, race, interval, merge, of } from 'rxjs';
+import { NavigationService } from './services/navigation.service';
 
 @Component({
   selector: 'mep-root',
@@ -15,20 +16,22 @@ export class AppComponent implements OnInit {
   showTopNav = false;
   showVerticalMenu = false;
   clickedInside = false;
-  menuData = null;
   showBusy$: Observable<boolean>
+  menuItems$: Observable<{ text: string, link: string, dataTest: string }[]>;
 
   constructor(
     private router: Router,
     private readonly renderer: Renderer2,
-    private readonly store: Store<AppState>
+    private readonly store: Store<AppState>,
+    navigationService: NavigationService,
   ) {
-
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
       .subscribe(() => {
         this.showVerticalMenu = false;
       });
+
+    this.menuItems$ = navigationService.menuItems$;
   }
 
   ngOnInit() {
@@ -47,14 +50,6 @@ export class AppComponent implements OnInit {
     this.renderer.listen('window', 'storage', event => {
       this.store.dispatch(new Storage(event.key));
     });
-
-    this.menuData = [
-      { text: 'Drawings', link: '/drawings', dataTest : 'drawings-link' },
-      { text: 'Systems', link: '/picklist', dataTest : 'systems-link'},
-      { text: 'Takeoff', link: '/takeoff' , dataTest : 'takeoff-link' },
-      { text: 'Summary', link: '/summary', dataTest :  'summary-link'   },
-      { text: 'Closeout', link: '/closeout' , dataTest : 'closeout-link' }
-    ];
   }
 
   onCurrentRouteChanged(route) {

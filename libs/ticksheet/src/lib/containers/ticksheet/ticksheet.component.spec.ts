@@ -26,6 +26,7 @@ class MepTakeoffTicksheetTestDoubleComponent {
   @Input() activeAuditTrail;
   @Input() enableOST;
   @Input() currencyCode;
+  @Input() activeCommand;
 }
 
 @Component({ template: '' })
@@ -95,7 +96,7 @@ describe('TicksheetComponent', () => {
       imports: [
         HttpClientTestingModule,
         DevextremeTestDoublesModule,
-        RouterTestingModule.withRoutes(routes) 
+        RouterTestingModule.withRoutes(routes)
       ],
       declarations: [TicksheetComponent, MepDrawingSelectTestDoubleComponent,
         MepTicksheetTotalsTestDoubleComponent, MepTakeoffTicksheetTestDoubleComponent, FakeComponent],
@@ -129,7 +130,7 @@ describe('TicksheetComponent', () => {
     const facade: TakeoffFacade = TestBed.get(TakeoffFacade);
     const saveSpy = spyOn(facade, 'saveTakeoff');
     component.activeDrawing = { id: 'id', name: 'drawing-a' };
-    
+
     component.onTicksheetDataEvent({});
     expect(saveSpy.calls.argsFor(0)[0].secondaryPayload.drawingName).toEqual('drawing-a');
   });

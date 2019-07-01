@@ -14,7 +14,7 @@ import { EstimatesModule } from '@hcworkspace/estimates';
 import { AppRoutingModule } from './app-routing.module';
 import { TakeoffModule } from '@hcworkspace/takeoff';
 import { DrawingsModule } from '@hcworkspace/drawings';
-import { PersistModule, AuthFacade, EstimatesFacade } from '@hcworkspace/persist';
+import { PersistModule } from '@hcworkspace/persist';
 import { AdminpicklistModule } from '@hcworkspace/adminpicklist';
 import { PicklistModule } from '@hcworkspace/picklist';
 import { reducers, metaReducers } from './+state/app.reducer';
@@ -37,8 +37,13 @@ import { HotkeyModule } from 'angular2-hotkeys';
 import { utilsConfig } from './module-configs/utilsConfig';
 import { StateService as SummaryStateServiceInterface } from '@hcworkspace/summary';
 import { StateService as DrawingStateServiceInterface } from '@hcworkspace/drawings';
-import { SummaryStateService } from './module-services/summary-state.service';
 import { DrawingsStateService } from './module-services/drawings-state.service';
+import { PicklistNavigationService } from '@hcworkspace/picklist';
+import { NavigationService } from './services/navigation.service';
+import { SummaryStateService } from './module-services/summary-state.service';
+
+const browserWindow = window || {};
+const env = browserWindow['__environment'] || {}
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent],
@@ -46,6 +51,10 @@ import { DrawingsStateService } from './module-services/drawings-state.service';
     DrawingsResolverService,
     { provide: SummaryStateServiceInterface, useExisting: SummaryStateService },
     { provide: DrawingStateServiceInterface, useExisting: DrawingsStateService },
+    {
+      provide: PicklistNavigationService,
+      useExisting: NavigationService
+    }
   ],
   imports: [
     UtilsCommonModule.forRoot(utilsConfig),

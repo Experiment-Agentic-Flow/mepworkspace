@@ -1,4 +1,7 @@
-import { Component, EventEmitter, Input, Output, OnInit, ViewChild, OnChanges, SimpleChanges, SimpleChange, ChangeDetectorRef} from "@angular/core"
+import { 
+    AfterViewInit, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, 
+    OnChanges, OnInit, Output, QueryList, SimpleChanges, ViewChild, 
+} from "@angular/core"
 import { Key } from "wijmo/wijmo"
 import { TextInputLogic, TextInputLogicMode } from "./TextInputLogic"
 
@@ -9,7 +12,10 @@ import { TextInputLogic, TextInputLogicMode } from "./TextInputLogic"
         "./TextInputComponent.css"
     ]
 })
-export class TextInputComponent implements OnInit, OnChanges {
+export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
+
+    @ViewChild('input', { read: ElementRef }) input: ElementRef;
+
     @Input() id: string;
     // TODO: Wrap A6's FormControl inside TIL
     @Input() textInput: TextInputLogic;
@@ -48,10 +54,11 @@ export class TextInputComponent implements OnInit, OnChanges {
     @Input() backgroundColor: string;
 
     // Outputs
-    @Output() onFocusEvent = new EventEmitter();
-    @Output() onFocusOutEvent = new EventEmitter();
-    @Output() onEditingCompletedEvent = new EventEmitter<boolean>();
+    @Output() focus = new EventEmitter();
+    @Output() focusout = new EventEmitter();
+    @Output() editingComplete = new EventEmitter<boolean>();
     @Output() rightIconClick = new EventEmitter<any>();
+    @Output() initialized = new EventEmitter();
 
     constructor(private changeDetectionRef: ChangeDetectorRef) {
     }
@@ -59,7 +66,6 @@ export class TextInputComponent implements OnInit, OnChanges {
     ngOnChanges(changes: SimpleChanges) {
         //console.log("TextInputComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
     }
-
 
     ngAfterViewChecked() {
         this.setBackgroundColor();
@@ -73,13 +79,16 @@ export class TextInputComponent implements OnInit, OnChanges {
     ngOnInit() {
     }
 
+    ngAfterViewInit() {
+        this.initialized.emit();
+    }
+
     clickRightIcon() {
         this.rightIconClick.emit(null);
     }
 
     editCompleted(event) {
-        if (this.onEditingCompletedEvent)
-            this.onEditingCompletedEvent.emit(this.textInput.hasChanges);
+        this.editingComplete.emit(this.textInput.hasChanges);
     }
 
     setReadOnlyOnFocusIEFix(newFocusState: boolean) {
@@ -89,14 +98,14 @@ export class TextInputComponent implements OnInit, OnChanges {
         input.readOnly = ! newFocusState || this.isReadOnly;
     }
 
-    onFocus(event) {
+    onFocus() {
         this.setReadOnlyOnFocusIEFix(true);
         this.textInput.focused = true;
-        if (this.onFocusEvent)
-            this.onFocusEvent.emit();
+        this.focus.emit();
+        this.input.nativeElement.focus();
     }
 
-    onFocusOut(event) {
+    onFocusOut() {
         //if (!this.textInput.tabDown)
         {
             this.inputBlur();
@@ -105,7 +114,8 @@ export class TextInputComponent implements OnInit, OnChanges {
                 if (this.escapeKeyReverts)
                     this.textInput.commitChanges();
 
-                this.setReadOnlyOnFocusIEFix(false);
+                this.setReadOnlyOnFocusIEFix(false);                
+                this.focusout.emit();
             } else {
                 // on error, focus can be (optionally!) forced back to the input
                 if (this.restoreFocusOnError) {
@@ -121,7 +131,6 @@ export class TextInputComponent implements OnInit, OnChanges {
                 }
             }
         }
-        this.onFocusOutEvent.emit();
     }
 
     onKeyDown(event: KeyboardEvent) {
@@ -141,7 +150,7 @@ export class TextInputComponent implements OnInit, OnChanges {
                 // }
                 event.preventDefault();
                 event.stopPropagation();
-                this.onFocus(event);
+                this.onFocus();
             }
             else {
                 // if there is nowhere to tab to, do the editCompleted

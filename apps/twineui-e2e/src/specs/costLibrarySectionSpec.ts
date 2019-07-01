@@ -25,8 +25,6 @@ describe("Verify the cost library section", () => {
 
     it('User should be able to sign in to twine with valid credentials', () => {
         loginPage.login(params.username, params.password);
-        // browserWaitHelper.waitForElement(dashboardPage.dashboardHeader);
-        // expect(dashboardPage.dashboardHeader.isDisplayed()).toBeTruthy();
     });
 
     it("User should be able to navigate to cost libraries landing page from dashboard page", () => {
@@ -144,22 +142,23 @@ describe("Verify the cost library section", () => {
     })
 
     it("Verify that the newly created cost library is displayed under cost library section", () => {
-        libraries.retrieveCLTileCountBeforeCreation();
+        libraries.retrieveCLTileCountBeforeCreationDeletion();
         costLibraryCreationWizard.createNewCostLibraryWithDynamicCLName();
         navigationHelper.navigateToCostLibrariesPage();
-        libraries.retrieveCLTileCountAfterCreation();
         libraries.costLibrarynames.get(1).getText().then((text) => {
             expect(text).toBe(MyGlobals.costLibrariesList[0]);
+            libraries.retrieveCLTileCountAfterCreationDeletion();
         })
     })
 
     it("Make sure that the cost library tile count is incremented by 1 after creating a new cost library", () => {
-        expect(MyGlobals.clTileCountAfterCreation).toEqual(MyGlobals.clTileCountBeforeCreation + 1);
+        expect(MyGlobals.clTileCountAfterCreationDeletion).toEqual(MyGlobals.clTileCountBeforeCreationDeletion + 1);
     })
 
     it("Make sure that the newly created cost library tile has more button", () => {
         expect(libraries.moreButton.get(1).isDisplayed()).toBeTruthy();
     })
+
     it('Verify that the user is able to delete all the existing cost libraries', () => {
         libraries.deleteExistingCostLibraries();
     });
@@ -183,6 +182,7 @@ describe("Verify the cost library section", () => {
     it('Enable library sharing for the newly created cost library', () => {
         libraries.moreButton.get(1).click();
         libraries.moreMenuItems.get(0).click();
+        expect(libraries.costLibrarySnackbar.isDisplayed()).toBeTruthy();
     })
 
     it('Verify that the newly created cost library tile changes to display its online status', () => {
@@ -212,6 +212,59 @@ describe("Verify the cost library section", () => {
     it('Verify that the user is able to disable library sharing', () => {
         libraries.moreButton.get(2).click();
         libraries.moreMenuItems.get(0).click();
+        expect(libraries.costLibrarySnackbar.isDisplayed()).toBeTruthy();
         expect(libraries.disableCostLibraryIcon.get(2).isDisplayed()).toBeTruthy();
+    })
+
+    it('Verify that the confirmation dialog box is displayed upon selecting delete option from more menu', () => {
+        libraries.moreButton.get(2).click();
+        libraries.moreMenuItems.get(1).click();
+        expect(libraries.confirmationDialogBox.get(1).isDisplayed()).toBeTruthy();
+    })
+
+    it('Verify the UX of confirmation dialog box', () => {
+        expect(libraries.dialogBoxTitle.get(1).getText()).toBe(jsonCostLibrarySectionData.confirmationDialogBox.title);
+        expect(libraries.dialogBoxDescription.get(1).getText()).toBe(jsonCostLibrarySectionData.confirmationDialogBox.description);
+        expect(libraries.typeDeleteLabel.get(1).getText()).toBe(jsonCostLibrarySectionData.confirmationDialogBox.label);
+    })
+
+    it("By default, delete button should be in disabled state and cancel button should be enabled state", () => {
+        expect(libraries.deleteButton.get(1).isEnabled()).toBe(false);
+    })
+
+    it('Upon clicking cancel, confirmation dialog box should disappear', () => {
+        libraries.cancelButton.get(1).click();
+    })
+
+    it('Delete button should be enabled upon typing delete in the delete text box', () => {
+        libraries.verifyDeleteIsEnabledOnlyUponEnteringValidText(jsonCostLibrarySectionData.inputText.Delete, true)
+        libraries.verifyDeleteIsEnabledOnlyUponEnteringValidText(jsonCostLibrarySectionData.inputText.DELETE, true)
+    })
+
+    it('Make sure that the delete button is not enabled upon typing something else other than "delete"', () => {
+        libraries.verifyDeleteIsEnabledOnlyUponEnteringValidText(jsonCostLibrarySectionData.buttonText.newLibrary, false)
+    })
+
+    it('Verify that the user is able to delete a cost library', async () => {
+        await libraries.retrieveCLTileCountBeforeCreationDeletion();
+        libraries.deleteACostLibrary();
+    })
+
+    it('Make sure that the cost library tile count is decremented by 1 after deleting a cost library', () => {
+        expect(MyGlobals.clTileCountAfterCreationDeletion).toEqual(MyGlobals.clTileCountBeforeCreationDeletion - 1);
+    })
+
+    it('Verify that the user is able to delete all the existing cost libraries', () => {
+        libraries.deleteExistingCostLibraries();
+    });
+
+    it('Verify that there are only 2 cost libraries left after deleting all existing cost libraries', () => {
+        libraries.retrieveCLTileCountAfterCreationDeletion().then(() => {
+            expect(MyGlobals.clTileCountAfterCreationDeletion).toEqual(2);
+        })
+    })
+
+    it('Make sure that the more button of the last existing cost library do not have delete opton', () => {
+        common.compareDropDownMenuItemsWithExpectedListItems(libraries.moreButton.get(1), libraries.moreMenu, libraries.moreMenuItems, jsonCostLibrarySectionData.lastExistingCostLibrary);
     })
 });

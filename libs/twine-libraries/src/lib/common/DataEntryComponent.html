@@ -1,4 +1,4 @@
-<div *ngIf="isTextInput" [style.width]="logic.widthInPx" [style.padding]="'5px 5px 5px 5px'">
+<div *ngIf="isTextInput" [style.width]="logic.widthInPx" class="data-ctrl">
     <text-input id="{{id}}"
                 [textInput]="logic.textInputLogic"
                 [alwaysShowLabel]="logic.alwaysShowLabel"
@@ -11,13 +11,13 @@
                 [isCssNoBorder]="logic.noBorder"
                 [escapeKeyReverts]="logic.textInputEscapeKeyReverts"
                 [restoreFocusOnError]="logic.textInputRestoreFocusOnError"
-                (onEditingCompletedEvent)="logic.onEditCompleted(id, $event)"
+                (editingComplete)="logic.onEditCompleted(id, $event)"
                 (onFocusEvent)="onFocusEvent.next()">
 
     </text-input>
 </div>
 <!-- TODO: restore autocomplete
-<div *ngIf="isAutoComplete" [style.width]="logic.widthInPx" [style.padding]="'5px 5px 5px 5px'">
+<div *ngIf="isAutoComplete" [style.width]="logic.widthInPx" class="data-ctrl">
     <auto-complete id="{{id}}"
                    [textInput]="logic.textInputLogic"
                    [includeMagicLabel]="logic.includeMagicLabel"
@@ -32,7 +32,7 @@
     </auto-complete>
 </div>
 -->
-<div *ngIf="isComboBox" [style.width]="logic.widthInPx" [style.padding]="'5px 5px 5px 5px'">
+<div *ngIf="isComboBox" [style.width]="logic.widthInPx" class="data-ctrl">
     <input-label *ngIf="logic.alwaysShowLabel" [label]="logic.label" inputId="{{id}}" [hasValue]="logic.hasValue" [alwaysShowLabel]="logic.alwaysShowLabel"></input-label>
     <div class="combo-box">
         <combo-box id="{{id}}"
@@ -41,7 +41,8 @@
                    [alwaysShowLabel]="logic.alwaysShowLabel"
                    [label]="logic.label"
                    [placeHolder]="logic.showPlaceholders ? logic.label : ''"
-                   icon="wizard:chevrondown"
+                   fontIcon="true"
+                   [icon]="'arrow_drop_down'"
                    [textAlign]="left"
                    [source]="logic.comboBoxSource"
                    [selectedValue]="logic.comboBoxSelectedId"
@@ -50,7 +51,7 @@
     </div>
 </div>
 <!--When we have a checkboxComboBox, change this component out-->
-<div *ngIf="isCheckBoxComboBox" [style.width]="logic.widthInPx" [style.padding]="'5px 5px 5px 5px'">
+<div *ngIf="isCheckBoxComboBox" [style.width]="logic.widthInPx" class="data-ctrl">
     <!--<label *ngIf="includeMagicLabel" id="{{id}}-Label" for="{{id}}" class="field-name">{{logic.label}}</label>-->
     <input-label *ngIf="logic.alwaysShowLabel" [label]="logic.label" inputId="{{id}}" [hasValue]="logic.hasValue" [alwaysShowLabel]="logic.alwaysShowLabel"></input-label>
     <div class="combo-box">
@@ -59,7 +60,8 @@
                    [includeMagicLabel]="logic.includeMagicLabel"
                    [alwaysShowLabel]="logic.alwaysShowLabel"
                    [label]="logic.label"
-                   icon="wizard:chevrondown"
+                   fontIcon="true"
+                   [icon]="'arrow_drop_down'"
                    [placeHolder]="logic.showPlaceholders ? logic.label : ''"
                    [textAlign]="left"
                    [includeOkCancel]="false"
@@ -70,7 +72,7 @@
         </check-box-combo-box>
     </div>
 </div>
-<div *ngIf="isSpacer" [style.width]="logic.widthInPx" [style.padding]="'5px 5px 5px 5px'">
+<div *ngIf="isSpacer" [style.width]="logic.widthInPx" class="data-ctrl">
     <span>
         <!--SPACER-->
     </span>

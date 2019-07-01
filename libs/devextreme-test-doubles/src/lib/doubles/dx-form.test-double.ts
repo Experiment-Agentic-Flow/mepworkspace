@@ -23,6 +23,7 @@ export class DxiItemTestDoubleComponent {
     @Input() editorOptions;
     @Input() buttonOptions;
     @Input() colSpan;
+    @Input() disabled;
 }
 
 
