@@ -1,6 +1,6 @@
 .content-sizing-limit {
-    min-width: 780px; 
-    max-width: 900px;
+    min-width: 820px; 
+    max-width: 820px;
 }
 
 button.t-button.secondary-color.--small {
@@ -12,6 +12,11 @@ button.t-button.secondary-color.--small {
     display: flex;
     align-items: center;
     justify-content: center;
+}
+
+.breakmaster-container {
+    height: calc(100% - 57px); 
+    margin: 0 -15px;
 }
 
 .closeout-footer {
@@ -40,11 +45,13 @@ button.t-button.secondary-color.--small {
 
 .closeout-footer-title {
     font-size: 10px;
+	color: #1B1A26;
 }
 
 .closeout-footer-value {
     font-size: 18px;
     font-weight: 600;
+    color: #1B1A26;
 }
 
 .closeout-footer-labor {
@@ -57,4 +64,8 @@ button.t-button.secondary-color.--small {
 
 .labor-section-incomplete {
     border-top:3px solid rgba(0,67,123,0.3);
+}
+
+.bottom-margin-footer {
+    margin-bottom: 72px;
 }
