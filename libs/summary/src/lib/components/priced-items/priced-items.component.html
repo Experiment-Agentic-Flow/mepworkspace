@@ -1,8 +1,17 @@
+
+  
+
 <div style="padding-top: 12px;">
-  <mep-missing-information-warning-box
-    (showItemsClicked)="applyMissingInformationFilter()"
-    (showAllItemsClicked)="clearFilter()">
-  </mep-missing-information-warning-box>
+    <div class="info-container">
+        <mep-missing-information-warning-box class="info-item"
+          (showItemsClicked)="applyMissingInformationFilter()"
+          (showAllItemsClicked)="clearFilter()">
+        </mep-missing-information-warning-box>
+
+        <mep-price-update-notification-box class="info-item">
+
+        </mep-price-update-notification-box>
+      </div>
 
   <dx-data-grid id="priced-items-grid" #pricedItemsGrid
     [dataSource]="dataSource$ | async" showRowLines="true" [showBorders]="true"
@@ -38,7 +47,7 @@
         [applyFilter]="applyFilterWhen">
     </dxo-filter-row>
 
-    <dxo-export [enabled]="true" fileName="Priced items {{currentDate | date: 'yyyy-MM-dd-HH-mm'}}" [allowExportSelectedData]="true"
+    <dxo-export [enabled]="true" fileName="Priced items {{currentDate | date: 'yyyy-MM-dd'}}" [allowExportSelectedData]="true"
       [customizeExcelCell]="customizeExcelCell">
     </dxo-export>
 

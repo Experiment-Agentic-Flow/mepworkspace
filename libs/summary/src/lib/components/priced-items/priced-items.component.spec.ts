@@ -4,7 +4,7 @@ import { TestBed, async } from "@angular/core/testing";
 import { PricedItemsComponent } from "./priced-items.component";
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { ApplyDiscountComponent } from "../apply-discount/apply-discount.component";
-import { Directive, Input, Pipe, PipeTransform, Component } from "@angular/core";
+import { Directive, Input, Pipe, PipeTransform, Component, Output } from "@angular/core";
 import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
 import { PricedItem } from "../../models/priced-item.model";
 import { By } from "@angular/platform-browser";
@@ -37,6 +37,10 @@ class LocaleFormatterPipeStub implements PipeTransform {
 @Component({ selector: 'mep-missing-information-warning-box', template: '' })
 class WarningBoxTestDoubleComponent { }
 
+@Component({ selector: 'mep-price-update-notification-box', template: '' })
+class PriceUpdateTestDoubleComponent { 
+}
+
 describe('Priced items component', () => {
 
   beforeEach(async(() => {
@@ -67,7 +71,8 @@ describe('Priced items component', () => {
         ApplyDiscountComponent,
         RouterLinkTestDoubleDirective,
         LocaleFormatterPipeStub,
-        MepGroupingTestDoubleComponent
+        MepGroupingTestDoubleComponent,
+        PriceUpdateTestDoubleComponent
       ],
       imports: [DevextremeTestDoublesModule, UiCommonTestDoublesModule],
       providers: [
