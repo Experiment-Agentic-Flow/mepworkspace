@@ -47,7 +47,7 @@
         [applyFilter]="applyFilterWhen">
     </dxo-filter-row>
 
-    <dxo-export [enabled]="true" fileName="Priced items {{currentDate | date: 'yyyy-MM-dd'}}" [allowExportSelectedData]="true"
+    <dxo-export [enabled]="true" fileName="Priced items {{currentDate | date: 'yyyy-MM-dd-HH-mm'}}" [allowExportSelectedData]="true"
       [customizeExcelCell]="customizeExcelCell">
     </dxo-export>
 
