@@ -379,8 +379,9 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
     return Object.values(modelMap);
   }
 
-  saveState = (state: { selectedRowKeys: string[] }) => {
-    state.selectedRowKeys = [];
+  saveState = (state: { selectedRowKeys: string[], searchText: string }) => {
+    delete state.selectedRowKeys;
+    delete state.searchText;
     localStorage.setItem(this.gridStateKey$.value, JSON.stringify(state));
   }
 
