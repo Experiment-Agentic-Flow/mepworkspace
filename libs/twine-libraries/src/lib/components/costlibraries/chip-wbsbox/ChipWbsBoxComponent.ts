@@ -167,7 +167,7 @@ export class ChipWbsBoxComponent {
   addingCostCenter() {
     if (this.textInput.hasValue && this.textInput.value && this.textInput.value.trim() !== '') {
       if (this.items && this.items.length > 0) {
-        var existingItems = this.items.find(x => x.text === this.textInput.value);
+        var existingItems = this.items.find(x => x.text === this.textInput.value.trim());
         if (!existingItems) {
           if (!this.textInput.hasError) {
             this.onCostCenter.emit(this.textInput.value);
@@ -181,7 +181,7 @@ export class ChipWbsBoxComponent {
           return;
         }
       } else {
-        this.onCostCenter.emit(this.textInput.value);
+        this.onCostCenter.emit(this.textInput.value.trim());
         this.textInput.value = '';
       }
     }
