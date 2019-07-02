@@ -14,6 +14,7 @@ import { Guid } from 'guid-typescript';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { CostTypeTemplates, CostTypeTemplate } from "./costtype-templates";
 import { ComboBoxComponent } from '../../common/combobox/ComboBoxComponent';
+import { Key } from "wijmo/wijmo"
 
 // this stuff now lives in a "static constraints" on the dto
 // export const costTypeConsts = {
@@ -105,12 +106,24 @@ export class CosttypeRowComponent implements OnInit {
 
   validateCostTypeOrder(comboBoxComponent: any) {
     var comboComponent = comboBoxComponent as ComboBoxComponent;
-    if (comboComponent && this.costType.order == undefined) {
+    if (comboComponent && this.costType.order == undefined && !comboComponent.selectedValue) {
       comboComponent.isError = true;
       return false;
     }
     else {
       comboComponent.isError = false;
+    }
+  }
+
+  ValidateDataBlur(event: KeyboardEvent, textBoxComponent: any, comboBxComponent: any) {
+    if (event.keyCode != Key.Tab) {
+      if (this.name.hasError) {
+        return;
+      }
+      this.validateCostTypeOrder(comboBxComponent);
+      if (comboBxComponent.hasError) {
+        comboBxComponent.focused = true;
+      }
     }
   }
 
@@ -217,11 +230,11 @@ export class CosttypeRowComponent implements OnInit {
 
   templateComboBoxChanged(template: CostType) {
     this.costTypeTemplate = template;
-      if (!this.validateChanges()) {
-        return;
-      }
-      this.SaveOrUpdate();
+    if (!this.validateChanges()) {
+      return;
     }
+    this.SaveOrUpdate();
+  }
 
   get moreMenuItemsToDisplay(): DropdownItem[] {
     const available: DropdownItem[] = [];
@@ -237,7 +250,7 @@ export class CosttypeRowComponent implements OnInit {
       available.push(duplicateEntry);
     }
 
-    if (this.allCostTypes.length > 1) {
+    if (this.allCostTypes.length > 1 || this.costType.isNewCostType) {
       if (canDelete) {
         const deleteEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
         available.push(deleteEntry);
