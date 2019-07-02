@@ -13,7 +13,6 @@ export interface CreateJobItemModel
 
 export class NewJobItemViewModel implements CreateJobItemModel {
 
-
   constructor() {
          this.estimateId = null;
          //this.picklistId = null;
@@ -24,6 +23,32 @@ export class NewJobItemViewModel implements CreateJobItemModel {
          this.shortDescription = null;
          this.itemType=false;
  
+      }
+
+  estimateId: string;
+  picklistId: string;
+  itemName: string;
+  laborHours: number;
+  unitPrice: number;
+  size: string;
+  sizeOne: string = null;
+  sizeTwo: string = null;
+  sizeThree: string = null;
+  shortDescription: string;
+  itemType: boolean;
+}
+
+export class NewJobItemViewModelCopy implements CreateJobItemModel {
+
+  constructor() {
+         this.estimateId = null;
+         //this.picklistId = null;
+         this.itemName = '';
+         this.laborHours = 0;
+         this.unitPrice = 0;
+         this.size = null;
+         this.shortDescription = null;
+         this.itemType=false;
       }
 
   estimateId: string;

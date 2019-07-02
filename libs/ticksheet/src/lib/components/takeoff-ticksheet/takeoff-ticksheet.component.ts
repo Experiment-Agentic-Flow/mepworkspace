@@ -623,12 +623,14 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   onCreateCustomSize(customSize: CustomSizeData) {
     this.newCustomSizeItem = new CustomSizeViewModel();
-    (this.newCustomSizeItem.laborHours = customSize.laborHours === undefined ? 0 : customSize.laborHours),
-      (this.newCustomSizeItem.unitPrice = customSize.unitPrice === undefined ? 0 : customSize.unitPrice);
-    (this.newCustomSizeItem.size = customSize.size), (this.newCustomSizeItem.itemId = null);
+    this.newCustomSizeItem.laborHours = customSize.laborHours === undefined ? 0 : customSize.laborHours;
+    this.newCustomSizeItem.unitPrice = customSize.unitPrice === undefined ? 0 : customSize.unitPrice;
+    this.newCustomSizeItem.size = customSize.size;
+    this.newCustomSizeItem.itemId = null;
 
     this.addCustomSizeVisible = false;
     this.picklistService.addCustomSize(this.newCustomSizeItem);
+    this.loadingEvent.emit(false);
   }
 
   onCancelCustomSize(e) {
