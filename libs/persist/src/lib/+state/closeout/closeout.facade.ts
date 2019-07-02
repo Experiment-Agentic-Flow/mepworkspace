@@ -60,7 +60,7 @@ export class CloseoutFacade {
   systemBreakdownList$ = this.store.pipe(select(closeoutQuery.getSystemBreakdownList));
   drawingBreakdownList$ = this.store.pipe(select(closeoutQuery.getDrawingBreakdownList));
 
-  constructor(private store: Store<CloseoutPartialState>) { }
+  constructor(private store: Store<CloseoutPartialState>) {}
 
   private showLaborLanding:  BehaviorSubject<boolean> = new BehaviorSubject(false);
   onShowLaborLanding = this.showLaborLanding.asObservable();
