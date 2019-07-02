@@ -81,7 +81,7 @@
           <div id="wbs-hierarchy-input-box" class="row w-100 ml-0 mr-0" style="margin-top: 5px;">
             <label class="field-name" i18n="WBS Hierarchy Levels Label@@WbsCreateComponent_WBS Hierarchy Levels">WBS
               Hierarchy Levels</label>
-            <plusminus-text-input [id]="'duration'" [textInput]="durationLogic" [minimumValue]="1" (onClickPlusEvent)="hierarchyAdd($event)" (onClickMinusEvent)="hierarchyRemove($event)">
+            <plusminus-text-input [id]="'duration'" [textInput]="durationLogic" [minimumValue]="1" (onClickPlusEvent)="hierarchyAdd($event)" (onClickMinusEvent)="hierarchyRemove($event)" style="cursor:pointer;width:35%;">
             </plusminus-text-input>
           </div>
         </div>
@@ -91,7 +91,7 @@
         </div>
       </div>
       <div *ngFor="let hierarchyLevel of hierarchyLevels">
-        <div>
+        <div style="margin-top: 15px;">
       <text-input [id]="'level-' + id" [textInput]="hierarchyLevel.name" [includeMagicLabel]="true" label="Hierarchy Level"
         [isCssTextInput]="true">
       </text-input></div>
@@ -99,7 +99,7 @@
       </div>
     </div>
     <div style="width: 100%; margin-top: 43px;" class="d-flex flex-row">
-      <div id="previous-button" style="margin-top: 80px;">
+      <div id="previous-button" style="margin-top: 30px;">
         <primary-button *ngIf="step > 1" width="180px" height="44px" id="previous" text="PREVIOUS"
           i18n-text="Previous Button label@@WbsCreateComponent_PreviousButtonLabel" title="Previous"
           i18n-title="Previous Button hint@@WbsCreateComponent_PreviousArrowAriaLabel" [svgIcon]="'wizard:leftarrow'"
@@ -107,7 +107,7 @@
         </primary-button>
       </div>
       <div class="flex-fill"></div>
-      <div id="create-button" style="margin-left: 330px;margin-top: 80px;">
+      <div id="create-button" style="margin-left: 330px;margin-top: 30px;">
         <primary-button *ngIf="currentStepIsLast" width="180px" height="44px" id="create" text="CREATE"
           i18n-text="Create page button label@@WbsCreateComponent_CreateButton" title="Create"
           i18n-title="Create page aria label for arrow@@WbsCreateComponent_CreateArrowAriaLabel"
