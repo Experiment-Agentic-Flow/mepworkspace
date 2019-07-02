@@ -168,7 +168,7 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
 
   }
   get gridContainerHeight(): string {
-    return window.document.body.clientHeight - 240 + "px";
+    return window.document.body.clientHeight - 280 + "px";
   }
 
   navigateToLibrariesPage() {
