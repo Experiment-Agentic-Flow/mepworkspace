@@ -1,26 +1,49 @@
 <form (submit)="onFormSubmit()">
-    <dx-form #jobItemForm [formData]="jobItem" [showColonAfterLabel]="false" labelLocation="top" [showValidationSummary]="true"
-    validationGroup="jobItemData">
+  <dx-form #jobItemForm [formData]="jobItem" [showColonAfterLabel]="false" labelLocation="top"
+    [showValidationSummary]="true" validationGroup="jobItemData" [colCount]="5">
 
-    <dxi-item dataField="picklistId" [label]="{text: 'Choose Picklist'}" editorType="dxSelectBox" 
-    [editorOptions]="{items: ( allJobItemPicklists$ | async), displayExpr: 'picklistName', valueExpr: 'picklistId' }">
+    <dxi-item dataField="picklistId" [label]="{text: 'Choose Picklist'}" editorType="dxSelectBox" colSpan="5"
+      [editorOptions]="{items: ( allJobItemPicklists$ | async), displayExpr: 'picklistName', valueExpr: 'picklistId', placeholder: 'Enter name' }">
       <dxi-validation-rule type="required" message="Job Item is required"></dxi-validation-rule>
     </dxi-item>
 
-    <dxi-item dataField="itemName" [label]="{text: 'Item name'}">
-        <dxi-validation-rule type="required" message="Item name is required"></dxi-validation-rule>
-      </dxi-item>
-      <dxi-item dataField="size" [label]="{text: 'Size'}">
-      </dxi-item>
-      <dxi-item dataField="unitPrice" [label]="{text: 'Price'}" [editorOptions]="{  format:'$ #,##0.##;($ #,##0.##)' }">
-      </dxi-item>
-      <dxi-item dataField="laborHours" [label]="{text: 'Labor (hrs)'}">
-      </dxi-item>
-      <dxi-item dataField="itemType" editorType="dxCheckBox" [label]="{text: 'Item is length based'}"></dxi-item>
+    <dxi-item dataField="itemName" [label]="{text: 'Item name'}" colSpan="5">
+      <dxi-validation-rule type="required" message="Item name is required"></dxi-validation-rule>
+    </dxi-item>
+
+    <dxi-item dataField="sizeOne" cssClass="form-row" editorType="dxSelectBox" [label]="{text: 'Size One'}"  
+      [editorOptions]="{ items: sizeLov, placeholder: '', width:'75', onValueChanged: sizeOneChanged }"></dxi-item>
+    <dxi-item [template]="'sizeOneTemplate'"></dxi-item>
+    <dxi-item dataField="sizeTwo" cssClass="form-row" editorType="dxSelectBox" [label]="{text: 'Size Two'}" #sizeTwoDDL
+      [editorOptions]="{ items: sizeLov, placeholder: '', width:'75', onValueChanged: sizeTwoChanged }"></dxi-item>
+    <dxi-item [template]="'sizeTwoTemplate'"></dxi-item>
+    <dxi-item dataField="sizeThree" cssClass="form-row" editorType="dxSelectBox" [label]="{text: 'Size Three'}" #sizeThreeDDL
+      [editorOptions]="{ items: sizeLov, placeholder: '', width:'75'}"></dxi-item>
+    <dxi-item dataField="unitPrice" [label]="{text: 'Price'}"
+      [editorOptions]="{ format:'$ #,##0.##;($ #,##0.##)', placeholder: 'Enter price'}" colSpan="5">
+    </dxi-item>
+    <dxi-item dataField="laborHours" [label]="{text: 'Labor (Hours)'}" colSpan="5"
+      [editorOptions]="{ placeholder: 'Enter labor hours' }">
+    </dxi-item>
+    <dxi-item dataField="itemType" editorType="dxCheckBox" colSpan="1">
+      <dxo-label text="Item is length based" location="right">
+      </dxo-label>
+    </dxi-item>
+    <dxi-item itemType="empty" colSpan="4"></dxi-item>
+    <div *dxTemplate="let data of 'sizeOneTemplate'" id="labelX">
+      <p>x</p>
+    </div>
+    <div *dxTemplate="let data of 'sizeTwoTemplate'" id="labelX">
+      <p>x</p>
+    </div>
   </dx-form>
 
   <div class="create-item-buttons">
-      <dx-button class="primary-font" text="Cancel" (onClick)="onCancel()" id="buttonCancelJobItemSave"></dx-button>
-      <dx-button class="primary-font" [useSubmitBehavior]="true" text="Save new item" type="default" id="buttonJobItemSave" validationGroup="jobItemData"></dx-button>
-    </div>  
+    <dx-button class="primary-font" text="Cancel" (onClick)="onCancel()" id="buttonCancelJobItemSave"></dx-button>
+    <dx-button class="primary-font" [useSubmitBehavior]="true" text="Save new item" type="default"
+      id="buttonJobItemSave" validationGroup="jobItemData"></dx-button>
+  </div>
+  <!--devnote: workaround per editoroptions does not allow two way bindings-->
+
 </form>
+
