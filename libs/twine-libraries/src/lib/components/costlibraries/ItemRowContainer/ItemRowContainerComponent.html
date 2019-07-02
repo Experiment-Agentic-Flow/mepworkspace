@@ -1,19 +1,16 @@
 <div *ngIf="item" [id]="id" class="item-row-container" (mouseenter)="onMouseEnter()" (mouseleave)="onMouseLeave()">
-    <div class="item-row" [style.background-color]="bgColor" [style.border-left]="itemRow.isExpanded ? '5px solid #009AD9' : '5px solid transparent'">
+    <div class="item-row centerVertical" [style.background-color]="bgColor" [style.border-left]="itemRow.isExpanded ? '5px solid #009AD9' : '5px solid transparent'">
          <icon-button (click)="onExpandCollapseClick()" 
-                    style="width: 32px; display: table-cell; transform: translate(0, 17px)"
+                    style="width: 32px"
                     fontIcon=true
                     icon="chevron_right"
-                    pressedIcon="expand_less"
+                    pressedIcon="chevron_down"
                     [preventPressedToggle]="false"
                     [pressed]="selected.itemRow == itemRow"
                     [shouldShowCircle]="false"></icon-button>
-<!-- 
-        <ng-container *ngFor="let column of itemColumnInfos">
-            <span class="item-cell" [id]="'item-' + itemRow.id + '-' + column.fieldName" (blur)="saveChange(column.fieldDisplayName)" contenteditable="true" [style.width]="column.width + 'px'" [innerHtml]="itemRow.item ? itemRow.item[column.fieldName] : 'xxxx' "></span>
-        </ng-container>
-   -->
-        <item-form-item-row style="display: table-cell;"
+                    
+        <item-form-item-row 
+                style="width: 100%"
                 [itemRow]="itemRow" 
                 [itemColumnInfos]="itemColumnInfos" 
                 [testItemUniqueItemCode]="testItemUniqueItemCode" 
@@ -24,7 +21,7 @@
          
                 <!-- [systemCostTypes]="systemCostTypes" -->
  
-        <div id="irmm-{{itemRow.id}}" style="display: table-cell; width: 32px">
+        <div id="irmm-{{itemRow.id}}" style="width: 32px">
             <more-menu [items]="menuItems" (onItem)="moreClicked($event)"></more-menu>
         </div>
     </div> 
