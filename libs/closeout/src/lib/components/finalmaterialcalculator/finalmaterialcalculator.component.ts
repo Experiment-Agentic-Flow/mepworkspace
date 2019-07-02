@@ -15,7 +15,7 @@ export class FinalmaterialcalculatorComponent implements OnInit {
   ngOnInit() {
   }
   
-  onDataChange() {
+  onDataChange(e) {
     this.materialChanged.emit(this.materialPricingModel);
   }
 
