@@ -39,7 +39,7 @@ describe('TrimbleInfoBoxComponent', () => {
       fixture.componentInstance.headerText = 'header text';
       fixture.detectChanges();
 
-      const headerTextElement = fixture.debugElement.nativeElement.querySelector("[data-test='info-header-text']");
+      const headerTextElement = fixture.debugElement.nativeElement.querySelector("[data-test='header-text']");
       expect(headerTextElement.innerHTML).toBe('header text');
     });
 
@@ -51,7 +51,7 @@ describe('TrimbleInfoBoxComponent', () => {
       fixture.componentInstance.isExpanded$ = <any>of(true);
       fixture.detectChanges();
 
-      const actionLink = fixture.debugElement.nativeElement.querySelector("[data-test='action-link']");
+      const actionLink = fixture.debugElement.nativeElement.querySelector("[data-test='action']");
       expect(actionLink.innerHTML).toBe('action text');
     });
 
@@ -61,12 +61,12 @@ describe('TrimbleInfoBoxComponent', () => {
       fixture.componentInstance.visible = true;
       fixture.detectChanges();
 
-      let showDetailsLink = fixture.debugElement.nativeElement.querySelector("[data-test='show-details-link']");
+      let showDetailsLink = fixture.debugElement.nativeElement.querySelector("[data-test='show-details']");
       expect(showDetailsLink).not.toBeNull();
 
       showDetailsLink.click();
       fixture.detectChanges();
-      showDetailsLink = fixture.debugElement.nativeElement.querySelector("[data-test='show-details-link']");
+      showDetailsLink = fixture.debugElement.nativeElement.querySelector("[data-test='show-details']");
       expect(showDetailsLink).toBeNull();
     });
 
@@ -76,16 +76,16 @@ describe('TrimbleInfoBoxComponent', () => {
       fixture.componentInstance.visible = true;
       fixture.detectChanges();
 
-      const showDetailsLink = fixture.debugElement.nativeElement.querySelector("[data-test='show-details-link']");
+      const showDetailsLink = fixture.debugElement.nativeElement.querySelector("[data-test='show-details']");
       showDetailsLink.click();
       fixture.detectChanges();
       
-      let hideDetailsLink = fixture.debugElement.nativeElement.querySelector("[data-test='hide-details-link']");
+      let hideDetailsLink = fixture.debugElement.nativeElement.querySelector("[data-test='hide-details']");
       expect(hideDetailsLink).not.toBeNull();
 
       hideDetailsLink.click();
       fixture.detectChanges();
-      hideDetailsLink = fixture.debugElement.nativeElement.querySelector("[data-test='hide-details-link']");
+      hideDetailsLink = fixture.debugElement.nativeElement.querySelector("[data-test='hide-details']");
 
       expect(hideDetailsLink).toBeNull();
     });
@@ -96,14 +96,14 @@ describe('TrimbleInfoBoxComponent', () => {
       fixture.componentInstance.visible = true;
       fixture.detectChanges();
 
-      const showDetailsLink = fixture.debugElement.nativeElement.querySelector("[data-test='show-details-link']");
+      const showDetailsLink = fixture.debugElement.nativeElement.querySelector("[data-test='show-details']");
       showDetailsLink.click();
       fixture.detectChanges();
 
       const emits = [];
       fixture.componentInstance.actionClicked.subscribe(() => emits.push('emitted'));
 
-      const actionLink = fixture.debugElement.nativeElement.querySelector("[data-test='action-link']");
+      const actionLink = fixture.debugElement.nativeElement.querySelector("[data-test='action']");
       actionLink.click();
 
       expect(emits.length).toBe(1);
