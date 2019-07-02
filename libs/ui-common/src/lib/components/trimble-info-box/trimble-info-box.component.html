@@ -1,21 +1,21 @@
 <div *ngIf="visible" class="info-box" [ngClass]="{'info-box-stripe-default': boxType === 'info','info-box-stripe-warning': boxType === 'warning'}">
     
-    <div class="info-box-header">
-      <span class="info-box-header-title" data-test="info-header-text">{{headerText}}</span>
+  <div class="info-box-header">
+      <span class="info-box-header-title" data-test="header-text">{{headerText}}</span>
       <a *ngIf="!(isExpanded$ | async)" [routerLink]="" (click)="isExpanded$.next(true)" class="info-box-header-link" data-test="show-details-link">
         View Details
       </a>
       <a *ngIf="(isExpanded$ | async)" [routerLink]="" (click)="isExpanded$.next(false)" class="info-box-header-link" data-test="hide-details-link">
         Hide Details
       </a>
-    </div>
+  </div>
     
-    <div class="info-box-body" *ngIf="(isExpanded$ | async)">
-      <ng-content></ng-content>
-    </div>
+  <div class="info-box-body" *ngIf="(isExpanded$ | async)">
+    <ng-content></ng-content>
+  </div>
 
-    <div class="info-box-footer" *ngIf="(isExpanded$ | async)">
-      <span (click)="actionClicked.emit(null)" class="info-box-action-link"  data-test="action-link">{{actionText}}</span>
-    </div>
+  <div class="info-box-footer" *ngIf="(isExpanded$ | async)">
+    <span (click)="actionClicked.emit(null)" class="info-box-action-link"  data-test="action-link">{{actionText}}</span>
+  </div>
 </div>
 
