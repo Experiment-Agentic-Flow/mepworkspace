@@ -181,7 +181,7 @@ export class ChipWbsBoxComponent {
           return;
         }
       } else {
-        this.onCostCenter.emit(this.textInput.value);
+        this.onCostCenter.emit(this.textInput.value.trim());
         this.textInput.value = '';
       }
     }
