@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 
 import { TakeoffTicksheetComponent } from './takeoff-ticksheet.component';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -12,7 +12,7 @@ import {
   PicklistsFacade,
   TakeoffFacade
 } from '@hcworkspace/persist';
-import { of } from 'rxjs';
+import { of, BehaviorSubject } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { DrawingsConfig, DrawingsFacade } from '@hcworkspace/drawings';
 import { DataPersistence } from '@nrwl/nx';
@@ -280,118 +280,74 @@ describe('TakeoffTicksheetComponent', () => {
     expect(component.searchVisible).toBeTruthy();
   });
 
-  // it('onloadPriceAndLabor is called with initNewRun true, start a new run', () => {
-  //   spyOn(component, 'startRun').and.callThrough();
-  //   component.initNewRun = true;
-  //   component.onloadPriceAndLabor();
-  //   expect(component.startRun).toHaveBeenCalled();
-  //   expect(component.initNewRun).toBeFalsy();
-  //   expect(component.runPending).toBeFalsy();
-  // });
+  it('should only display takeoff instructions when takeoff has been loaded.', async ()=> {
+    
+    const loaded$ = new BehaviorSubject(false);
+    takeoffFacadeStub.loaded$ = loaded$;
+    takeoffFacadeStub.allTakeoff$ = of(<any>[]);
+    drawingsFacadeStub.activeDrawingScale$ = of({});
+    const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    testFixture.detectChanges();
+    
+    await testFixture.whenStable();
 
-  // it('should start a new run', () => {
-  //   spyOn(component, 'saveData');
-  //   spyOn(component.takeoffTicksheetEvent, 'emit');
-  //   const data = {
-  //     data: {
-  //       annotationGroupId: null,
-  //       id: 'auditid1',
-  //       itemId: 'itemid1',
-  //       itemName: 'Length of Pipe (steel)',
-  //       materialIcon: 'far fa-snowflake',
-  //       materialId: 'steelid1',
-  //       quantity: 100,
-  //       sizeId: 'sizeid1',
-  //       systemColor: '#5484ed',
-  //       systemId: 'systemid1',
-  //       systemName: 'Chilled Water',
-  //       takeoffId: 'takeoffid1',
-  //       type: 'length'
-  //     }
-  //   };
-  //   component.startRun(data);
+    let takeoffInstructionsStub = testFixture.debugElement
+    .queryAll(By.directive(MepTakeoffInstructTestDoubleComponent))
+    .map(e => e.injector.get(MepTakeoffInstructTestDoubleComponent))[0];
 
-  //   expect(component.saveData).toHaveBeenCalled();
-  //   expect(component.takeoffTicksheetEvent.emit).toHaveBeenCalled();
-  // });
+    expect(takeoffInstructionsStub).toBeUndefined();
 
-  // it('should open edit mode when a row is clicked', () => {
-  //   spyOn(component.tickSheetDataGrid.instance, 'editRow');
-  //   const event = {
-  //     component: component.tickSheetDataGrid.instance,
-  //     rowIndex: 0
-  //   };
-  //   component.rowClicked(event);
-  //   expect(component.tickSheetDataGrid.instance.editRow).toHaveBeenCalled();
-  //   expect(component.isGridClicked).toBeTruthy();
-  // });
+    loaded$.next(true);
+    testFixture.detectChanges();
 
-  // it('should call saveEditData when saveData is clicked', ()=>{
-  //   spyOn(component.tickSheetDataGrid.instance, 'saveEditData');
-  //   component.saveData();
-  //   expect(component.tickSheetDataGrid.instance.saveEditData).toHaveBeenCalled();
-  // })
+    takeoffInstructionsStub = testFixture.debugElement
+    .queryAll(By.directive(MepTakeoffInstructTestDoubleComponent))
+    .map(e => e.injector.get(MepTakeoffInstructTestDoubleComponent))[0];
 
-  // it('should call cancelEditData when cancelEdit is clicked', ()=>{
-  //   spyOn(component.tickSheetDataGrid.instance, 'cancelEditData');
-  //   component.cancelEdit();
-  //   expect(component.tickSheetDataGrid.instance.cancelEditData).toHaveBeenCalled();
-  // })
+    expect(takeoffInstructionsStub).toBeDefined();
 
-  // it('should call deleteRow when deleteRow is clicked', ()=>{
-  //   spyOn(component.tickSheetDataGrid.instance, 'deleteRow');
-  //   spyOn(component.takeoffTicksheetEvent, 'emit');
-  //   const row={data:{takeoffId: 'takeoffId'}};
-  //   component.deleteRow(row);
+  });
 
-  //   expect(component.tickSheetDataGrid.instance.deleteRow).toHaveBeenCalled();
-  //   expect(component.takeoffTicksheetEvent.emit).toHaveBeenCalled();
-  // })
+  it('should not display takeoff instructions when begin takeoff is clicked.', async ()=> {
+    
+    const startTakeoff: HTMLInputElement = fixture.nativeElement.querySelector("[id='btnAddItem']");
+    startTakeoff.click();
+    fixture.detectChanges();
 
-  // it('should return false if record is not valid', () => {
-  //   let result = component.isValidRecord(null);
-  //   expect(result).toBeFalsy();
+    const takeoffInstructionsStub = fixture.debugElement
+    .queryAll(By.directive(MepTakeoffInstructTestDoubleComponent))
+    .map(e => e.injector.get(MepTakeoffInstructTestDoubleComponent))[0];
 
-  //   result = component.isValidRecord({ systemId: '', materialId: '', itemId: '', sizeId: '' });
-  //   expect(result).toBeFalsy();
-  // });
+    expect(takeoffInstructionsStub).toBeUndefined();
+  });
 
-  // it('should consolidate changes between old and new models', () => {
-  //   const oldData = { item: 'item', item2: 'item2' };
-  //   const newData = { item3: 'item3', item4: 'item4' };
-  //   const result = component.consolidateChanges(oldData, newData);
-  //   expect(result.item).toBeTruthy();
-  //   expect(result.item2).toBeTruthy();
-  //   expect(result.item3).toBeTruthy();
-  //   expect(result.item4).toBeTruthy();
-  // });
+  it('should not display takeoff instructions when takeoff already exists.', async ()=> {
+    
+    takeoffFacadeStub.allTakeoff$ = of(<any>[{}]);
+    const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    testFixture.detectChanges();
+    await testFixture.whenStable();
 
-  // it('should update an existing record onRowUpdating', () => {
-  //   const oldData = { item: 'item', item2: 'item2' };
-  //   const newData = { item3: 'item3', item4: 'item4' };
-  //   const event = { oldData: oldData, newData: newData };
-  //   spyOn(component, 'updateRecord');
+    const takeoffInstructionsStub = testFixture.debugElement
+    .queryAll(By.directive(MepTakeoffInstructTestDoubleComponent))
+    .map(e => e.injector.get(MepTakeoffInstructTestDoubleComponent))[0];
 
-  //   component.onRowUpdating(event);
-  //   expect(component.updateRecord).toHaveBeenCalled();
-  // });
+    expect(takeoffInstructionsStub).toBeUndefined();
+  });
 
-  // it('should save a new record onRowUpdating', () => {
-  //   const data = { item: 'item', item2: 'item2', item3: 'item3', item4: 'item4' };
-  //   const event = { data: data };
-  //   spyOn(component, 'updateRecord');
+  it('should not display takeoff instructions when a drawing scale has not been set.', async ()=> {
+    
+    takeoffFacadeStub.allTakeoff$ = of(<any>[]);
+    drawingsFacadeStub.activeDrawingScale$ = of(null);
+    const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    testFixture.detectChanges();
+    await testFixture.whenStable();
 
-  //   component.onRowUpdating(event);
-  //   expect(component.updateRecord).toHaveBeenCalled();
-  // });
+    const takeoffInstructionsStub = testFixture.debugElement
+    .queryAll(By.directive(MepTakeoffInstructTestDoubleComponent))
+    .map(e => e.injector.get(MepTakeoffInstructTestDoubleComponent))[0];
 
-  // it('should call save record on updateRecord', () => {
-  //   const record = { itemId: 'itemid1' };
-  //   spyOn(component, 'getItemById').and.returnValue({ itemName: 'itemName' });
-  //   spyOn(component, 'getItemTypeById').and.returnValue('length');
-  //   spyOn(component, 'saveRecord'); //obv change to real
+    expect(takeoffInstructionsStub).toBeUndefined();
+  });
 
-  //   component.updateRecord(record);
-  //   expect(component.saveRecord).toHaveBeenCalled();
-  // });
 });
