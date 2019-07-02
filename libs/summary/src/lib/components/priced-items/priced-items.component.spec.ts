@@ -4,7 +4,7 @@ import { TestBed, async } from "@angular/core/testing";
 import { PricedItemsComponent } from "./priced-items.component";
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { ApplyDiscountComponent } from "../apply-discount/apply-discount.component";
-import { Directive, Input, Pipe, PipeTransform, Component } from "@angular/core";
+import { Directive, Input, Pipe, PipeTransform, Component, Output } from "@angular/core";
 import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
 import { PricedItem } from "../../models/priced-item.model";
 import { By } from "@angular/platform-browser";
@@ -37,6 +37,10 @@ class LocaleFormatterPipeStub implements PipeTransform {
 @Component({ selector: 'mep-missing-information-warning-box', template: '' })
 class WarningBoxTestDoubleComponent { }
 
+@Component({ selector: 'mep-price-update-notification-box', template: '' })
+class PriceUpdateTestDoubleComponent { 
+}
+
 describe('Priced items component', () => {
 
   beforeEach(async(() => {
@@ -67,7 +71,8 @@ describe('Priced items component', () => {
         ApplyDiscountComponent,
         RouterLinkTestDoubleDirective,
         LocaleFormatterPipeStub,
-        MepGroupingTestDoubleComponent
+        MepGroupingTestDoubleComponent,
+        PriceUpdateTestDoubleComponent
       ],
       imports: [DevextremeTestDoublesModule, UiCommonTestDoublesModule],
       providers: [
@@ -1096,7 +1101,7 @@ describe('Priced items component', () => {
     });
   });
 
-  describe('grid state persistance', () => {
+  describe('grid state persistence', () => {
     it('gridStateKey$ should provide the grid state key', () => {
       const stateService: StateService = TestBed.get(StateService);
       stateService.userId$ = of('user-id');
@@ -1107,7 +1112,20 @@ describe('Priced items component', () => {
       expect(fixture.componentInstance.gridStateKey$.value).toBe('priced-items-grid-user-state-user-id');   
     });
 
-    it('saveState should save to local storage and exclude selectedRowKeys', () => {
+    it('saveState should save to local storage', () => {
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.userId$ = of('user-id');
+
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      fixture.componentInstance.ngOnInit();
+      
+      window.localStorage.setItem = jasmine.createSpy('setItem');
+      fixture.componentInstance.saveState(<any>{ otherState: 'other'});
+
+      expect(window.localStorage.setItem).toHaveBeenCalledWith('priced-items-grid-user-state-user-id', JSON.stringify({ otherState: 'other' }));
+    });
+
+    it('saveState should exclude selectedRowKeys', () => {
       const stateService: StateService = TestBed.get(StateService);
       stateService.userId$ = of('user-id');
 
@@ -1117,7 +1135,20 @@ describe('Priced items component', () => {
       window.localStorage.setItem = jasmine.createSpy('setItem');
       fixture.componentInstance.saveState(<any>{ otherState: 'other', selectedRowKeys: [ 'a', 'b' ] });
 
-      expect(window.localStorage.setItem).toHaveBeenCalledWith('priced-items-grid-user-state-user-id', JSON.stringify({ otherState: 'other', selectedRowKeys: [ ] }));
+      expect(window.localStorage.setItem).toHaveBeenCalledWith('priced-items-grid-user-state-user-id', JSON.stringify({ otherState: 'other' }));
+    });
+
+    it('saveState should exclude searchText', () => {
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.userId$ = of('user-id');
+
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      fixture.componentInstance.ngOnInit();
+      
+      window.localStorage.setItem = jasmine.createSpy('setItem');
+      fixture.componentInstance.saveState(<any>{ otherState: 'other', searchText:'xyz' });
+
+      expect(window.localStorage.setItem).toHaveBeenCalledWith('priced-items-grid-user-state-user-id', JSON.stringify({ otherState: 'other' }));
     });
 
     it('loadState should return undefined if state is invalid', () => {
