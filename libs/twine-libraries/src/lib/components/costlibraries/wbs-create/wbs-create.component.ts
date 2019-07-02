@@ -5,6 +5,16 @@ import { TextInputLogic, TextInputLogicMode } from '../../../common/textinput/Te
 import { PlusMinusTextInputComponent } from '../../../common/PlusMinusTextInputComponent';
 import { from } from 'rxjs';
 
+export const WbsCreationComponentConsts = {
+  maxLengths: {
+    WbsName: 100
+  },
+  minLengths: {
+    WbsName: 3
+  },
+  key: 'wbs'
+};
+
 @Component({
   selector: 'hcworkspace-wbs-create',
   templateUrl: './wbs-create.component.html',
@@ -17,6 +27,7 @@ export class WbsCreateComponent implements OnInit {
   public level: TextInputLogic;
   public title: Number;
   public wbsCreateURL: string;
+  consts = WbsCreationComponentConsts;
   enableOrDisableButtons: boolean = false;
   enableOrDisableRadioButton: boolean = false;
   hierarchyLevels: HierarchyLevel[] = [];
@@ -46,6 +57,7 @@ export class WbsCreateComponent implements OnInit {
     this.durationLogic.value = duration.toString();
     if(this.hierarchyLevels.length==0){
       this.hierarchyAdd()
+    this.name.validateKey = () => this.validateNameKey();
     }
   }
 
@@ -84,11 +96,12 @@ export class WbsCreateComponent implements OnInit {
   }
 
   hierarchyAdd() {
-    
+
     var hierarchy = new HierarchyLevel();
     hierarchy.name = new TextInputLogic();
+    hierarchy.label = this.hierarchyLevels.length+1;
     hierarchy.id =  this.hierarchyLevels.length+1;
-    hierarchy.name.value = "Level" + hierarchy.id;
+    hierarchy.name.value = "Level "+ hierarchy.id;
     this.hierarchyLevels.push(hierarchy);
   }
 
@@ -98,9 +111,27 @@ export class WbsCreateComponent implements OnInit {
       this.hierarchyLevels.pop();
     }
   }
+  validateNameKey(): boolean {
+    if (this.name.value.length > this.consts.maxLengths.WbsName) {
+      this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      this.name.errorArgs = { maxLength: this.consts.maxLengths.WbsName };
+      return false;
+    }
+
+    if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.WbsName) {
+      this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+      this.name.errorArgs = { minLength: this.consts.minLengths.WbsName };
+      return false;
+    }
+
+    this.name.errorCode = '';
+    return true;
+  }
+
 }
 
 export class HierarchyLevel{
   name:TextInputLogic;
   id:number;
+  label:number;
 }
