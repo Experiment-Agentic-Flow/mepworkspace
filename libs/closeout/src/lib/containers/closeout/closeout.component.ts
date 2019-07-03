@@ -28,6 +28,7 @@ export class CloseoutComponent implements OnInit {
   navToLaborLanding: boolean;
   nextButtonVisible = true;
   laborAsync = this.closeoutFacade.labor$;
+  breakdownAsync = this.closeoutFacade.breakdown$;
   finalPricingPayloadModel: FinalPricingPayloadModel;
   alive = true;
   paramObj = {};
