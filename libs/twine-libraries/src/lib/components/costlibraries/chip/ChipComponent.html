@@ -32,6 +32,6 @@
 
 <ng-container *ngIf="item.config.chipType == ChipTypes.Type1 && isEditing">
     <!-- TODO: Enter doesn't fire onEditingCompletedEvent, see TI.onKeyUp for moved -->
-    <text-input id="{{item.id}}-editor" class="chip-edtor" [textInput]="item.textInput" placeHolder="" [isCssMedium]="true"
+    <text-input id="{{item.id}}-editor" class="chip-edtor" [textInput]="item.textInput" [maxLength]="item.config.maxLength + 1" placeHolder="" [isCssMedium]="true"
                 (editingComplete)="applyChanges()"></text-input>
 </ng-container>
