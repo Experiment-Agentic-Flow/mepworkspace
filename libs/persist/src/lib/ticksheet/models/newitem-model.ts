@@ -73,5 +73,22 @@ export class CustomSizeViewModel implements CustomSizeData {
   laborHours: number;
   unitPrice: number;
   size: string;
+  sizeOne: string = null;
+  sizeTwo: string = null;
+  sizeThree: string = null;
+  itemId: string;
+}
+
+export class CustomSizeViewModelCopy implements CustomSizeData {
+
+  constructor() {
+    this.laborHours = 0;
+    this.unitPrice = 0;
+    this.size = null;
+ }
+
+  laborHours: number;
+  unitPrice: number;
+  size: string;
   itemId: string;
 }

@@ -108,6 +108,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   showTakeoffInstruction = true;
   ticksheetCollapsed: boolean;
   gridNoTakeoff = false;
+  sizeLov = ['1/4', '3/8', '1/2', '3/4', '1', '1-1/4', '1-1/2', '2', '2-1/4', '2-1/2', '3', '3-1/4', '3-1/2', '4', '4-1/4', '4-1/2', '5', '6', '7', '8', '9', '10', '11', '12'];
   constructor(
     private estimatesService: EstimatesFacade,
     public sanitizer: DomSanitizer,
@@ -682,6 +683,13 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   onCalibrateKnownLengthChangedEvent(event: any) {
     this.calibrateKnownLengthChangedEvent.emit(event);
   }
+
+  //devnote: without this, spinner was eternally spinning with no way to stop it
+  onInitialized(e){
+    e.component.registerKeyHandler("escape", function (arg) {
+      arg.stopPropagation();
+  })
+}
 
   ngOnDestroy() {
     this.picklistService.unloadPricing();

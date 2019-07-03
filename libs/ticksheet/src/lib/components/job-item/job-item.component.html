@@ -11,14 +11,14 @@
       <dxi-validation-rule type="required" message="Item name is required"></dxi-validation-rule>
     </dxi-item>
 
-    <dxi-item dataField="sizeOne" cssClass="form-row" editorType="dxSelectBox" [label]="{text: 'Size One'}"  
-      [editorOptions]="{ items: sizeLov, placeholder: '', width:'75', onValueChanged: sizeOneChanged }"></dxi-item>
-    <dxi-item [template]="'sizeOneTemplate'"></dxi-item>
-    <dxi-item dataField="sizeTwo" cssClass="form-row" editorType="dxSelectBox" [label]="{text: 'Size Two'}" #sizeTwoDDL
-      [editorOptions]="{ items: sizeLov, placeholder: '', width:'75', onValueChanged: sizeTwoChanged }"></dxi-item>
-    <dxi-item [template]="'sizeTwoTemplate'"></dxi-item>
-    <dxi-item dataField="sizeThree" cssClass="form-row" editorType="dxSelectBox" [label]="{text: 'Size Three'}" #sizeThreeDDL
-      [editorOptions]="{ items: sizeLov, placeholder: '', width:'75'}"></dxi-item>
+    <dxi-item dataField="sizeOne" cssClass="form-row noPadding" editorType="dxSelectBox" [label]="{text: 'Size One'}"   
+      [editorOptions]="{ items: sizeLov, placeholder: '', width:'90', onValueChanged: sizeOneChanged }"></dxi-item>
+    <dxi-item [template]="'sizeOneTemplate'" [editorOptions]="{ width:'0' }"></dxi-item>
+    <dxi-item dataField="sizeTwo" cssClass="form-row noPadding" editorType="dxSelectBox" [label]="{text: 'Size Two'}" #sizeTwoDDL  
+      [editorOptions]="{ items: sizeLov, placeholder: '', width:'90', onValueChanged: sizeTwoChanged  }"></dxi-item>
+    <dxi-item [template]="'sizeTwoTemplate'" [editorOptions]="{ width:'0' }"></dxi-item>
+    <dxi-item dataField="sizeThree" cssClass="form-row noPadding" editorType="dxSelectBox" [label]="{text: 'Size Three'}" #sizeThreeDDL  
+      [editorOptions]="{ items: sizeLov, placeholder: '', width:'90'}"></dxi-item>
     <dxi-item dataField="unitPrice" [label]="{text: 'Price'}"
       [editorOptions]="{ format:'$ #,##0.##;($ #,##0.##)', placeholder: 'Enter price', onFocusIn: onFocusInAction }" colSpan="5">
     </dxi-item>
@@ -30,10 +30,10 @@
       </dxo-label>
     </dxi-item>
     <dxi-item itemType="empty" colSpan="4"></dxi-item>
-    <div *dxTemplate="let data of 'sizeOneTemplate'" id="labelX">
+    <div *dxTemplate="let data of 'sizeOneTemplate'" id="labelX1" class="labelX">
       <p>x</p>
     </div>
-    <div *dxTemplate="let data of 'sizeTwoTemplate'" id="labelX">
+    <div *dxTemplate="let data of 'sizeTwoTemplate'" id="labelX2" class="labelX"> 
       <p>x</p>
     </div>
   </dx-form>
