@@ -14,6 +14,7 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
+    './src/**/spec25-deleting-takeoff-item-summary-page-update.e2e-spec.ts'
     //'./src/**/*.e2e-spec.ts',
     // './src/**/apply-discount-multiplier-on-grouped-data-calculation-tests.e2e-spec.ts',
     // './src/**/apply-discount-multiplier-button-UI-tests.e2e-spec.ts',
@@ -155,7 +156,7 @@ exports.config = {
     //'./specs/closeout-labor-direct-labor-crew-rate-default-option.e2e-spec.ts'
     //'./specs/closeout-labor-direct-labor-crew-rate-switch-use.e2e-spec.ts'
     //'./specs/closeout-labor-direct-labor-crew-rate-switch-cancel.e2e-spec.ts'
-    './specs/add-system-edit-system-cancel.e2e-spec.ts'
+    //'./specs/add-system-edit-system-cancel.e2e-spec.ts'
 
     
   ],
@@ -199,7 +200,7 @@ exports.config = {
       './specs/closeout-labor-direct-labor-crew-rate-default-option.e2e-spec.ts',
       './specs/closeout-labor-direct-labor-crew-rate-switch-use.e2e-spec.ts',
       './specs/closeout-labor-direct-labor-crew-rate-switch-cancel.e2e-spec.ts',*/
-      './specs/add-system-edit-system-cancel.e2e-spec.ts'
+      //'./specs/add-system-edit-system-cancel.e2e-spec.ts'
 
     ],
   },
@@ -248,11 +249,13 @@ exports.config = {
     //HCUI_url: 'https://stg-hcui.trimbleplatform.ninja',
     login: {
       username: process.env.E2E_SEED_USER_NAME,
-      password: process.env.E2E_SEED_USER_PWD
+      password: process.env.E2E_SEED_USER_PWD,
+      customerId: process.env.E2E_SEED_USER_CUSTOMER_ID
     },
     seedLogin: {
       username: process.env.E2E_SEED_USER_NAME,
-      password: process.env.E2E_SEED_USER_PWD,      
+      password: process.env.E2E_SEED_USER_PWD, 
+      customerId: process.env.E2E_SEED_USER_CUSTOMER_ID
     }
   },
 };
