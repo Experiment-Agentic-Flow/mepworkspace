@@ -29591,6 +29591,7 @@ var MEPCanvas = (function(self) {
   self.setActiveRevisionName = setActiveRevisionName;
   self.setBackgroundImage = setBackgroundImage;
   self.loadAnnotations = loadAnnotations;
+  self.loadDrawing = loadDrawing;
   self.rotateDrawing = rotateDrawing;
   self.clearAnnotations = clearAnnotations;
   self.changeTool = changeTool;
@@ -29804,7 +29805,7 @@ var MEPCanvas = (function(self) {
       self.canvas.calcOffset();
       self.canvas.renderAll();
       self.callback({
-        name: self.CALLBACK.annotationsLoadedCallback,
+        name: self.CALLBACK.drawingLoadedCallback,
         type: "notify",
         data: { notifyConnectedClient: true }
       });
@@ -29846,14 +29847,24 @@ var MEPCanvas = (function(self) {
   }
 }
 
+function loadDrawing(drawing) {
+  if (drawing) {
+    if (!drawing.rotation) drawing.rotation = 0;
+    self.setBackgroundImage(drawing.imagePath, drawing.rotation);
+    self.setActiveRevisionId(drawing.id);
+    self.setActiveRevisionName(drawing.name);
+    if (drawing.scale) self.setDrawingScale(drawing.scale);
+  }
+}
+
   function loadAnnotations(annotations, drawing, defaultSelectedId) {
-    if (drawing) {
-      if (!drawing.rotation) drawing.rotation = 0;
-      self.setBackgroundImage(drawing.imagePath, drawing.rotation);
-      self.setActiveRevisionId(drawing.id);
-      self.setActiveRevisionName(drawing.name);
-      if (drawing.scale) self.setDrawingScale(drawing.scale);
-    }
+    // if (drawing) {
+    //   if (!drawing.rotation) drawing.rotation = 0;
+    //   self.setBackgroundImage(drawing.imagePath, drawing.rotation);
+    //   self.setActiveRevisionId(drawing.id);
+    //   self.setActiveRevisionName(drawing.name);
+    //   if (drawing.scale) self.setDrawingScale(drawing.scale);
+    // }
 
     if (annotations) {
       self.processEvent.select = false;
@@ -29884,11 +29895,11 @@ var MEPCanvas = (function(self) {
    // setViewport(self.viewport);
 
 
-    // self.callback({
-    //   name: self.CALLBACK.annotationsLoadedCallback,
-    //   type: "notify",
-    //   data: { notifyConnectedClient: true }
-    // });
+    self.callback({
+      name: self.CALLBACK.annotationsLoadedCallback,
+      type: "notify",
+      data: { notifyConnectedClient: true }
+    });
   }
 
   function rotateDrawing(drawing) {
@@ -29909,15 +29920,18 @@ var MEPCanvas = (function(self) {
   }
 
   function clearAnnotations() {
+    self.processEvent.select = false;
+    self.canvas.remove(...self.canvas.getObjects().concat());
+    self.canvas.clear();
+    self.canvas.setZoom(1); 
+    self.canvas.setDimensions({width: 300, height: 150});
+    self.canvas.renderAll();
+    self.processEvent.select = true;
     self.callback({
       name: self.CALLBACK.unloadAnnotationsCallback,
       type: "notify",
       data: { notifyConnectedClient: false }
     });
-
-    self.processEvent.select = false;
-    self.canvas.remove(...self.canvas.getObjects().concat());
-    self.processEvent.select = true;
   }
 
   function changeTool(tool) {
@@ -31544,7 +31558,8 @@ var MEPCanvas = (function (self) {
         notifyActionPreventedCallBack: 'notifyActionPreventedCallBack',
         startLoadScreenCallBack: 'startLoadScreenCallBack',
         completeLoadScreenCallBack: 'completeLoadScreenCallBack',
-        annotationsLoadedCallback: 'annotationsLoadedCallback',        
+        annotationsLoadedCallback: 'annotationsLoadedCallback',   
+        drawingLoadedCallback: 'drawingLoadedCallback',     
         unloadAnnotationsCallback: 'unloadAnnotationsCallback',
         objectsSelectedCallBack: 'objectsSelectedCallBack',
         deleteAnnotationCallBack: 'deleteAnnotationCallBack',
@@ -33753,8 +33768,8 @@ var MEPCanvas = (function(self) {
 
       let zoom = self.canvas.getZoom() + delta / 100;
 
-      if (zoom > 10) zoom = 10;
-      if (zoom < 0.01) zoom = 0.01;
+      if (zoom > 5) zoom = 5;
+      if (zoom < 0.1) zoom = 0.1;
 
       self.canvas.zoomToPoint({ x: event.e.offsetX, y: event.e.offsetY }, zoom);
       self.canvas.requestRenderAll();
@@ -34833,7 +34848,8 @@ var MEPCanvas = (function(self) {
       counted: true,
       detailScaleMultiplier: null,
       workspaceId: "",
-      elevation: 0
+      elevation: 0,
+      radius: 2
     };
 
     var circle = null;
