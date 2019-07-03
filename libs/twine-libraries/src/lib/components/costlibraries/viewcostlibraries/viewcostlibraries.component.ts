@@ -8,6 +8,8 @@ import * as $ from 'jquery';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 import { SnackbarService } from '../../../common/snackbar/SnackbarService';
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../../common/snackbar/SnackbarEntry';
+import { Router } from '@angular/router';
+import { Key } from 'wijmo/wijmo';
 
 @Component({
   selector: 'hcworkspace-viewcostlibraries',
@@ -22,7 +24,7 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
   deleteText: string = '';
   public name: TextInputLogic;
 
-  constructor(private costLibraryFacade: CostLibrariesFacade, private readonly _snackbarService: SnackbarService) {
+  constructor(private costLibraryFacade: CostLibrariesFacade, private readonly _snackbarService: SnackbarService, private readonly router: Router) {
     this.costLibraryFacade.allCostlibraries$.subscribe(results => {
       this.costLibraryCollection = <CostLibraryDto[]>results;
     });
@@ -63,7 +65,7 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
       const online = this.moreMenuItems.firstOrDefault(mmi => mmi.key === VclMoreKeys.statusOnline);
       available.push(online)
     }
-    
+
     const deleteItem = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
     available.push(deleteItem)
 
@@ -136,6 +138,27 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
   // Snackbar stuff
   public showSnackbar(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, data: any) {
     this._snackbarService.show(ViewCostLibrariesComponent.constRouter, SnackbarEntryMessageType.Success, LocalizationManager.getElementText(messageId, messageArgs), SnackbarEntryActionType.None);
+  }
+
+  costLibraryNavigation(costLibrary: CostLibraryDto) {
+    this.router.navigate([`/libraries/costs/${costLibrary.id}`]);
+  }
+
+  private onTabCostLibraryNavigation(event: KeyboardEvent, costLibrary: CostLibraryDto) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.costLibraryNavigation(costLibrary);
+    }
+  }
+
+  sampleCostLibraryNavigation() {
+    debugger;
+    this.router.navigate([`/libraries/costs/12345`]);
+  }
+
+  private onTabSampleCostLibraryNavigation(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.sampleCostLibraryNavigation();
+    }
   }
 }
 
