@@ -3,7 +3,7 @@ import { Component, OnInit, Inject, LOCALE_ID, Input, Output, EventEmitter } fro
 import { CloseoutFacade } from '@hcworkspace/persist';
 import { getLocaleCurrencySymbol } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
-import { takeWhile } from 'rxjs/operators';
+import { takeWhile, withLatestFrom } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-closeout',
@@ -46,11 +46,17 @@ export class CloseoutComponent implements OnInit {
     this.currencyCode = getLocaleCurrencySymbol(this.locale);
     this.closeoutFacade.loadFinalPricing();
 
-    this.closeoutFacade.finalPricing$.pipe(takeWhile(() => this.alive)).subscribe(x => {
-      //making copy so component values are immutable and redux takes care of state change
-      this.finalPricingPayloadModel = { ...x };
-    });
-
+    this.closeoutFacade.loadedFinalPricing$
+      .pipe(
+        takeWhile(() => this.alive),
+        withLatestFrom(this.closeoutFacade.finalPricing$)
+      )
+      .subscribe(([isLoaded, finalPricing]) => {
+        if (isLoaded) {
+          //making copy so component values are immutable and redux takes care of state change
+          this.finalPricingPayloadModel = { ...finalPricing };
+        }
+      });
 
     // Grab query parameters (https://alligator.io/angular/query-parameters/)
     if (this.route.queryParamMap) {

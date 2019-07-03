@@ -63,6 +63,13 @@ export class NewJobItemViewModelCopy implements CreateJobItemModel {
 
 
 export class CustomSizeViewModel implements CustomSizeData {
+
+  constructor() {
+    this.laborHours = 0;
+    this.unitPrice = 0;
+    this.size = null;
+ }
+
   laborHours: number;
   unitPrice: number;
   size: string;
