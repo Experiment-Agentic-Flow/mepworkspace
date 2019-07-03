@@ -84,24 +84,13 @@ export class SystemlevelTablesComponent implements OnInit {
     }
   }
 
-  navigateToTable(tableName: string) {
-    const table = this.libraryTypes.find(t => t.elements.find(e => e.name == tableName));
-
-    switch (table.type) {
-      case (table.type = 'cost'): {
-        this.router.navigate(['/libraries/cost/costtypetable']);
-        break;
-      }
-      case (table.type = 'units'): {
-        this.router.navigate(['/libraries/units']);
-        break;
-      }
-    }
+  navigateToTable(route: string) {
+    this.router.navigate([route]);
   }
 
-  onTabKey(event: KeyboardEvent, tableName: string) {
+  onTabKey(event: KeyboardEvent, route: string) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-      this.navigateToTable(tableName);
+      this.navigateToTable(route);
     }
   }
 }
