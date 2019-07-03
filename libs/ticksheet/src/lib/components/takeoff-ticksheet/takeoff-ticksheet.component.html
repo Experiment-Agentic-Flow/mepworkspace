@@ -150,13 +150,10 @@
                   <ng-template ng-footer-tmp let-search="searchTerm">
                     <div class="ng-tag-label" *ngIf="search === null || (search != null && search.length === 0)">
                       Create New Size: {{search}}
-                      <!-- <a [routerLink]="" (click)="onCreateNewSize($event, search)" >Create New Size: {{search}}</a> -->
                     </div>
                   </ng-template>
                 </ng-select>
               </div>
-
-
             </div>
 
           </dxi-column>
@@ -187,9 +184,6 @@
                 </div>
                 <dx-text-box #tbQuantity class="form-control" [value]="data.data.quantity"
                   (onValueChanged)="onQuantityChanged($event, data)"></dx-text-box>
-                <!-- <div class="input-group-append">
-                    <span class="input-group-text">ft</span>
-                  </div> -->
               </div>
             </div>
 
@@ -259,10 +253,6 @@
             [attr.data-test-field]="cell.column.dataField">
             {{cell.text}}
           </div>
-<<<<<<< HEAD
-=======
-
->>>>>>> 90ac2b4c142850ffad3fefdd02f897f090470b10
         </dx-data-grid>
       </div>
     </div>

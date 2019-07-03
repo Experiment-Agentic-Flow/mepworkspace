@@ -1,5 +1,5 @@
 <ng-select [items]="sortedDrawings$ | async" placeholder="Select or type a drawing" bindLabel="name" bindValue="id" id="drawingSelect"
-  (change)="onDrawingChanged($event)" [ngModel]="selectedId$ | async"><!--[ngModel]="selectedId$ | async" [(ngModel)]="drawingIdSelected"-->
+  (change)="onDrawingChanged($event)" [ngModel]="selectedId$ | async">
   <ng-template ng-option-tmp let-item="item">
     <div title="{{item.name}}">{{item.name}}</div>
     <span [ngStyle]="{'background-color': item.color, 'width':'24px', 'height':'24px', 'float':'right'}"></span>
