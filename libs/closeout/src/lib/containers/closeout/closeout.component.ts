@@ -46,12 +46,6 @@ export class CloseoutComponent implements OnInit {
     this.currencyCode = getLocaleCurrencySymbol(this.locale);
     this.closeoutFacade.loadFinalPricing();
 
-    // this.closeoutFacade.finalPricing$.pipe(takeWhile(() => this.alive)).subscribe(x => {
-    //   //making copy so component values are immutable and redux takes care of state change
-    //   this.finalPricingPayloadModel = { ...x };
-    // });
-
-
     this.closeoutFacade.loadedFinalPricing$
       .pipe(
         takeWhile(() => this.alive),
