@@ -108,7 +108,7 @@ describe('TakeoffTicksheetComponent', () => {
     allTakeoff$: of([]),
     auditTrail$: of([]),
     CollapseTicksheetPanel(x: boolean) {},
-    onCollapseTicksheetPanel: of({})
+    onCollapseTicksheetPanel: of(false)
   };
 
   logsFacadeStub = <any>{
@@ -329,6 +329,7 @@ describe('TakeoffTicksheetComponent', () => {
     takeoffFacadeStub.loaded$ = loaded$;
     takeoffFacadeStub.allTakeoff$ = of(<any>[]);
     drawingsFacadeStub.activeDrawingScale$ = <any>of({});
+    
     const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
     testFixture.detectChanges();
     
@@ -393,4 +394,21 @@ describe('TakeoffTicksheetComponent', () => {
     expect(takeoffInstructionsStub).toBeUndefined();
   });
 
+  it('should not display scale instructions for virtual drawings.', async ()=> {
+    
+    takeoffFacadeStub.allTakeoff$ = of(<any>[]);
+    drawingsFacadeStub.selectedDrawing$ = of(<any>{ isPhysicalDrawing: false});
+    drawingsFacadeStub.activeDrawingScale$ = of(undefined);
+    const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    testFixture.componentInstance.enableOST = true;
+    testFixture.detectChanges();
+    await testFixture.whenStable();
+
+    const scaleInstructions = testFixture.debugElement
+    .queryAll(By.directive(MepDrawingScaleTestDoubleComponent))
+    .map(e => e.injector.get(MepDrawingScaleTestDoubleComponent))[0];
+
+    console.log(testFixture.componentInstance.ticksheetCollapsed);
+    expect(scaleInstructions).toBeUndefined();
+  });
 });
