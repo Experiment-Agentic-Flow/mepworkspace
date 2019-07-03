@@ -117,6 +117,10 @@ export class CosttypeRowComponent implements OnInit {
 
   ValidateDataBlur(event: KeyboardEvent, textBoxComponent: any, comboBxComponent: any) {
     if (event.keyCode != Key.Tab) {
+      if (!(this.name.hasError && comboBxComponent.hasError)){
+        comboBxComponent.focused = false;
+        this.SaveOrUpdate();
+      }
       if (this.name.hasError) {
         return;
       }
