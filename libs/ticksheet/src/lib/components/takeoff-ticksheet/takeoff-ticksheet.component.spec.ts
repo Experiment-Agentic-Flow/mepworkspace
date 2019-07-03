@@ -24,11 +24,13 @@ import { HotkeysService } from 'angular2-hotkeys';
 @Component({ selector: 'mep-job-item', template: '' })
 class MepJobItemTestDoubleComponent {
   @Input() jobItem;
+  @Input() sizeLov;
 }
 
 @Component({ selector: 'mep-new-size', template: '' })
 class MepNewSizeTestDoubleComponent {
   @Input() sizeData;
+  @Input() sizeLov;
 }
 
 @Component({ selector: 'mep-new-item', template: '' })
