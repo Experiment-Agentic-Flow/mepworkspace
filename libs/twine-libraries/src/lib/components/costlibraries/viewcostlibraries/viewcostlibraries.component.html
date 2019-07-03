@@ -28,7 +28,6 @@
 
   <ng-container *ngIf="costLibraryCollection != null">
     <div *ngFor="let lib of costLibraryCollection" id="cost-library-tile-view-card" class="cost-library-card mr-3">
-      <!-- <div id="cost-library-card-default-image" class="cost-library-card-image"> -->
       <a routerLink="costs/{{ lib.id }}">
         <div id="cost-library-card-default-image" class="cost-library-card-image">
           <div id="toggleTile">
@@ -40,7 +39,6 @@
           <i class="ticons ticons-hard_hat"></i>
         </div>
       </a>
-      <!-- </div> -->
       <div id="cost-library-container-info" class="cost-library-card-container">
         <div id="cost-library-card-info" class="cost-library-info">
           <a routerLink="costs/{{ lib.id }}" style="text-decoration: none">
