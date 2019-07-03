@@ -231,7 +231,3 @@
         border-radius: 14px;
         width: 6px;
     }
-
-    .main-scrollbar:hover {
-        overflow-y: auto;
-    }

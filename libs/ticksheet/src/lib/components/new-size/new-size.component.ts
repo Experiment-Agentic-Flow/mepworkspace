@@ -29,5 +29,9 @@ export class NewSizeComponent implements OnInit {
     this.newSizeForm.instance.resetValues();
   }
 
-
+  onFocusInAction(e: any) {
+    const inputEl = e.element.querySelector(".dx-texteditor-input");
+    inputEl.selectionStart = 0;
+    inputEl.selectionEnd = inputEl.value.length;
+  }
 }

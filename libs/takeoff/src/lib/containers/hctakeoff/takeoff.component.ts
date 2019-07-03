@@ -115,6 +115,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     // active user settings is still mocked
     this.activeUserSettings = this.settingsService.getDefaultUserSettings('UserId');
     this.keybindings = this.activeUserSettings.keybindings;
+
     this.drawingSub = this.drawingsFacade.selectedDrawing$.subscribe(selectedDrawing => {
       if (selectedDrawing) {
         if (this.calculatedScale) {
