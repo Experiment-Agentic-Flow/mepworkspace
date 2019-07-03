@@ -1,8 +1,8 @@
-<div [ngClass]="costType.isNewCostType ? 'row-header-new' : 'row-header'" (focusout)="ValidateDataBlur($event,TextCostType,comboBoxCostType)">
+<div [ngClass]="costType.isNewCostType ? 'row-header-new' : 'row-header'" (focusout)="ValidateDataBlur($event,textCostCategory,comboBoxCostType)">
     <div class="row align-items-center w-100 ml-0" 
          style="height: 56px; font-size: 14px; border-bottom: 1px solid #E2E2E7;">
       <div class="col-4" style="width: 294px; padding-left: 3rem;">
-        <text-input #TextCostCategory [id]="'costcategory-name-' + costType.id" 
+        <text-input #textCostCategory [id]="'costcategory-name-' + costType.id" 
                     [textInput]="name"
                     bind-placeHolder="'Enter a cost category name...'"
                     i18n-bind-placeHolder="Placeholder for costCategory Name@@CostTypeComponent_costCategoryNamePlaceholder"
