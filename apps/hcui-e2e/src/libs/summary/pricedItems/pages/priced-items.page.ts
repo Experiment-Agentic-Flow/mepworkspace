@@ -434,12 +434,6 @@ export class PricedItemsPage {
         await browser.executeScript('arguments[0].scrollIntoView()', this.getGridCell(rowIndex, column));
 
         await this.getGridCell(rowIndex, column).click();
-        /*await this.gridEditInputBox.isDisplayed().then(() => {
-        }, async () => {
-            await this.getGridCell(rowIndex, column).click();
-            browserWaitUntilVisibilityOf(this.gridEditInputBox, 120000);
-        });*/
-
         await this.gridEditInputBox.sendKeys(newValue + protractor.Key.ENTER);
     }
 
