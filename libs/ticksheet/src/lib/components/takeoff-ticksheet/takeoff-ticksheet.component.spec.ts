@@ -193,7 +193,7 @@ describe('TakeoffTicksheetComponent', () => {
     fixture.detectChanges();
   });
 
-  afterEach(() => {});
+  // afterEach(() => {});
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -324,7 +324,7 @@ describe('TakeoffTicksheetComponent', () => {
   });
   
   it('should only display takeoff instructions when takeoff has been loaded.', async ()=> {
-    
+
     const loaded$ = new BehaviorSubject(false);
     takeoffFacadeStub.loaded$ = loaded$;
     takeoffFacadeStub.allTakeoff$ = of(<any>[]);
@@ -332,7 +332,7 @@ describe('TakeoffTicksheetComponent', () => {
     
     const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
     testFixture.detectChanges();
-    
+
     await testFixture.whenStable();
 
     let takeoffInstructionsStub = testFixture.debugElement
@@ -353,7 +353,7 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
   it('should not display takeoff instructions when begin takeoff is clicked.', async ()=> {
-    
+
     const startTakeoff: HTMLInputElement = fixture.nativeElement.querySelector("[id='btnAddItem']");
     startTakeoff.click();
     fixture.detectChanges();
@@ -366,7 +366,7 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
   it('should not display takeoff instructions when takeoff already exists.', async ()=> {
-    
+
     takeoffFacadeStub.allTakeoff$ = of(<any>[{}]);
     const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
     testFixture.detectChanges();
@@ -380,7 +380,7 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
   it('should not display takeoff instructions when a drawing scale has not been set.', async ()=> {
-    
+
     takeoffFacadeStub.allTakeoff$ = of(<any>[]);
     drawingsFacadeStub.activeDrawingScale$ = of(null);
     const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
