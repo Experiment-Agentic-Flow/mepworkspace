@@ -5,7 +5,7 @@
       <div class="col" [ngClass]="enableOST ? 'ostTicksheet' : 'noOstTicksheet'">
 
         <div class="drawing-select-holder" *ngIf="!enableOST">
-          <mep-drawingselect (drawingSelectedEvent)="onDrawingSelected($event)"></mep-drawingselect>
+          <mep-drawing-select (drawingSelectedEvent)="onDrawingSelected($event)"></mep-drawing-select>
         </div>
 
         <button class="btn btn-lg btn-block" id="btnSaveData" *ngIf="isEditing"
@@ -14,12 +14,12 @@
         </button>
 
         <button class="btn btn-warning btn-lg btn-block" id="btnAddItem" *ngIf="!isEditing"
-          (click)="$event.stopPropagation; addItem($event)" [disabled]="!(activeDrawingScale$ | async)">
+          (click)="$event.stopPropagation; addItem($event)" [disabled]="!(isStartTakeoffAllowed$ | async)">
           Start Takeoff
         </button>
 
         <div class="drawing-select-holder" *ngIf="enableOST">
-          <mep-drawingselect (drawingSelectedEvent)="onDrawingSelected($event)"></mep-drawingselect>
+          <mep-drawing-select (drawingSelectedEvent)="onDrawingSelected($event)"></mep-drawing-select>
         </div>
 
         <dx-data-grid #ticksheetGridView id="ticksheetGridView" [dataSource]="auditTrail$ | async" keyExpr="id"
@@ -150,13 +150,10 @@
                   <ng-template ng-footer-tmp let-search="searchTerm">
                     <div class="ng-tag-label" *ngIf="search === null || (search != null && search.length === 0)">
                       Create New Size: {{search}}
-                      <!-- <a [routerLink]="" (click)="onCreateNewSize($event, search)" >Create New Size: {{search}}</a> -->
                     </div>
                   </ng-template>
                 </ng-select>
               </div>
-
-
             </div>
 
           </dxi-column>
@@ -187,9 +184,6 @@
                 </div>
                 <dx-text-box #tbQuantity class="form-control" [value]="data.data.quantity"
                   (onValueChanged)="onQuantityChanged($event, data)"></dx-text-box>
-                <!-- <div class="input-group-append">
-                    <span class="input-group-text">ft</span>
-                  </div> -->
               </div>
             </div>
 
@@ -259,15 +253,13 @@
             [attr.data-test-field]="cell.column.dataField">
             {{cell.text}}
           </div>
-
         </dx-data-grid>
       </div>
     </div>
 
     <div class="row">
-      <div *ngIf="!(activeDrawingScale$ | async) && enableOST && !ticksheetCollapsed"
+      <div *ngIf="(isPhysicalDrawing$ | async) &&  !(activeDrawingScale$ | async) && enableOST && !ticksheetCollapsed"
         style="max-width: 90%;padding-left:20px;padding-right:10px" id="drawingScalePanel">
-        <!--if scale is not yet defined-->
         <div class=text-center><img src="../../assets/images/scale.svg" width="200" height="200" /></div>
         <mep-drawing-scale [showInstructions]="true" [activeDrawing]="activeDrawing" [calculatedScale]="calculatedScale"
           (scaleChangedEvent)="onScaleChangedEvent($event)" (calibrateScaleEvent)="onCalibrateScaleEvent($event)"

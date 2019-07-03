@@ -185,6 +185,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
 
   processAnnotationsChange(annotations) {
     this.MEPCanvas.clearAnnotations();
+
     const drawingInfo = {
       id: this.activeDrawing.id,
       name: this.activeDrawing.name,
@@ -192,13 +193,12 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
       imagePath: this.activeDrawing.imagePath,
       rotation: this.activeDrawing.rotation ? this.activeDrawing.rotation : null
     }
+
     this.MEPCanvas.loadAnnotations(annotations, drawingInfo, null); // could be problematic, activeDrawing is assumed to be set to resolve a race condition when activeDraing and activeAnnotations are handled separately
   }
 
   processDrawingChange(drawing, oldDrawing) {
-
     if(drawing.rotation !== this.currentRotation){
-      console.log("canvas drawingChanged handler");
       const drawingInfo = {
         imagePath: drawing.imagePath,
         rotation: drawing.rotation
@@ -206,8 +206,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
       this.currentRotation = drawing.rotation;
       this.MEPCanvas.rotateDrawing(drawingInfo);
     }
-
-
     //relevant drawing info is set on the canvas when annotations are loaded,
     //this handler could be used for other processing, leaving it in for now
   }
