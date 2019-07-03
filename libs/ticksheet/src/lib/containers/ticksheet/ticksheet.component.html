@@ -10,11 +10,17 @@
   <mep-takeoff-ticksheet [activeDrawing]="activeDrawing" [activeAuditTrail]="activeAuditTrail" [enableOST]="false" [activeCommand]="activeCommand | async"
     (takeoffTicksheetEvent)="onTicksheetEvent($event)" (takeoffTicksheetDataEvent)="onTicksheetDataEvent($event)" [currencyCode]="currencyCode">
   </mep-takeoff-ticksheet>
-
 </div>
 
-
-
+<div class="container-fluid h-100">
+  <div class="row flex-x1-nowrap h-100">
+    <div class="col-2 py-4">
+      <small>Drawing</small>
+      <mep-drawing-select (drawingSelectedEvent)="onDrawingSelected($event)"></mep-drawing-select>
+      <mep-ticksheet-totals [align]="'vertical'"></mep-ticksheet-totals>
+    </div>
+  </div>
+</div>
 
 <div class="footer">
   <div class="pricing-button">

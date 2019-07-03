@@ -3,6 +3,7 @@ import { Key } from 'wijmo/wijmo';
 
 import { ChipItem, BaseChipConfig, ChipSelectionLogic, ChipComponent } from '../chip/ChipComponent';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
+import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 
 export const ChipWbsBoxConsts = {
   maxLengths: {
@@ -51,6 +52,7 @@ export class ChipWbsBoxComponent {
   private chipSelector = new ChipSelectionLogic();
   public consts = ChipWbsBoxConsts;
   public chipHasError: boolean;
+  public focusHelper = new FocusHelper();
 
   // Outputs
   @Output() onFocusEvent = new EventEmitter();
@@ -72,6 +74,7 @@ export class ChipWbsBoxComponent {
   }
 
   ngAfterViewChecked() {
+    this.focusHelper.setFocusOnPendingId();
     this.setBackgroundColor();
     this.setBorderBottom();
     this.setMarginBottom();
@@ -166,11 +169,12 @@ export class ChipWbsBoxComponent {
 
   addingCostCenter() {
     if (this.textInput.hasValue && this.textInput.value && this.textInput.value.trim() !== '') {
+      this.focusHelper.requestFocusOnId('textInput');
       if (this.items && this.items.length > 0) {
         var existingItems = this.items.find(x => x.text === this.textInput.value.trim());
         if (!existingItems) {
           if (!this.textInput.hasError) {
-            this.onCostCenter.emit(this.textInput.value);
+            this.onCostCenter.emit(this.textInput.value.trim());
             this.textInput.value = '';
           }
         } else {
@@ -181,7 +185,7 @@ export class ChipWbsBoxComponent {
           return;
         }
       } else {
-        this.onCostCenter.emit(this.textInput.value);
+        this.onCostCenter.emit(this.textInput.value.trim());
         this.textInput.value = '';
       }
     }
@@ -268,6 +272,9 @@ export class ChipWbsBoxComponent {
           this.setReadOnlyOnFocusIEFix(false);
         }
       }
+    }
+    if (!this.textInput.hasError) {
+      this.textInput.focused = false;
     }
     this.onFocusOutEvent.emit();
   }
