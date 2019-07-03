@@ -136,5 +136,4 @@ export class CosttypesettingsComponent implements OnInit {
   ngAfterViewChecked() {
     this.focusHelper.setFocusOnPendingId();
   }
-
 }
