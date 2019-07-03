@@ -12,8 +12,12 @@
     margin-left: auto;
 }
 
-#labelX {
+.labelX {
     color: #D0D0D7;
-    padding-left: 15px;
+    padding: 0;
     padding-top: 20px;
+}
+
+.noPadding{
+    padding: 0;
 }
