@@ -315,7 +315,12 @@ export class CloseoutEffects {
   @Effect()
   loadFinalPricing$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadFinalPricing, {
     run: (action: LoadFinalPricing, state: any) => {
-      const pricedItems: PricedItemCopy[] = state.summary.summary.pricedItems;
+      let pricedItems: PricedItemCopy[] = null;
+      //devenote: there will be no summary state until user visits the summary page
+      //the api handles a null subTotalMaterialCost
+      if(state.summary.summary){
+        pricedItems = state.summary.summary.pricedItems;
+      }
       const subTotalMaterialCost = pricedItems ? pricedItems.reduce((current, item) => current + this.calculateTotalPrice(item.quantity, item.netPrice), 0): null;
        
       return this.closeoutService.getFinalPricing(state.estimates.selectedId, subTotalMaterialCost).pipe(
