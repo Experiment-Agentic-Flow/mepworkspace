@@ -70,9 +70,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   filteredSizes: any;
   isGridClicked = false;
   showSearch = false;
-  //not sure of a better way to test these built in devextreme handlers
-  //so I'm setting a bool and asserting against it.
-  //todo make more better
   addRowInit = false;
   isEditing = false;
   editIndex = null;
@@ -101,6 +98,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild('groupedItemsSelectBox') groupedItemsSelectBox;
   @ViewChild('sizesSelectBox') sizesSelectBox;
 
+  isPhysicalDrawing$: Observable<boolean>;
   isStartTakeoffAllowed$: Observable<boolean>;
   allTakeoff$: Observable<TakeoffViewModel[]>;
 
@@ -128,43 +126,31 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.loadPicklistParts();
     this.onloadPicklistParts();
     this.onloadPriceAndLabor();
+    
+    this.allTakeoff$ = this.takeoffFacade.allTakeoff$;
+    this.isPhysicalDrawing$ = this.drawingsFacade.selectedDrawing$.pipe(map(drawing => drawing.isPhysicalDrawing));
 
-    this.isStartTakeoffAllowed$ = combineLatest(this.drawingsFacade.activeDrawingScale$, this.drawingsFacade.selectedDrawing$).pipe(
+    this.isStartTakeoffAllowed$ = combineLatest([this.drawingsFacade.activeDrawingScale$, this.drawingsFacade.selectedDrawing$]).pipe(
       map(([scale, drawing]) => !drawing.isPhysicalDrawing || !!scale)
     );
 
-    this.allTakeoff$ = this.takeoffFacade.allTakeoff$
+    this.auditTrail$.subscribe(x => {
+      if (this.enableOST) {
+        if (x) {
+          if (x.length === 0) {
+            this.tickSheetDataGrid.height = 80;
+            this.gridNoTakeoff = true;
 
-    this.allTakeoff$.subscribe(items => {
-      if(this.enableOST && items){
-        if (items.length === 0) {
-          this.tickSheetDataGrid.height = 80;
-          this.gridNoTakeoff = true;
-        }
-        else {
-          this.monitorTicksheetCollapse();
-          this.gridNoTakeoff = false;
+          } else {
+            this.monitorTicksheetCollapse();
+            this.gridNoTakeoff = false;
+          }
         }
       }
     });
 
-    if(this.enableOST){
-      this.auditTrail$.subscribe(x => {
-        if (this.enableOST) {
-          if (x) {
-            if (x.length === 0) {
-              this.tickSheetDataGrid.height = 80;
-              this.gridNoTakeoff = true;
-
-            } else {
-              this.monitorTicksheetCollapse();
-
-              // this.tickSheetDataGrid.height = '100%';
-              this.gridNoTakeoff = false;
-            }
-          }
-        }
-      });
+    if (this.enableOST) {
+      this.monitorTicksheetCollapse();
     }
 
     this.bindHotkeys();

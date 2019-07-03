@@ -258,9 +258,8 @@
     </div>
 
     <div class="row">
-      <div *ngIf="!(activeDrawingScale$ | async) && enableOST && !ticksheetCollapsed"
+      <div *ngIf="(isPhysicalDrawing$ | async) &&  !(activeDrawingScale$ | async) && enableOST && !ticksheetCollapsed"
         style="max-width: 90%;padding-left:20px;padding-right:10px" id="drawingScalePanel">
-        <!--if scale is not yet defined-->
         <div class=text-center><img src="../../assets/images/scale.svg" width="200" height="200" /></div>
         <mep-drawing-scale [showInstructions]="true" [activeDrawing]="activeDrawing" [calculatedScale]="calculatedScale"
           (scaleChangedEvent)="onScaleChangedEvent($event)" (calibrateScaleEvent)="onCalibrateScaleEvent($event)"
