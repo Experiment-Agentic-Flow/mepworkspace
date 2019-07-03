@@ -5,10 +5,12 @@
     <dxi-item dataField="size" [label]="{text: 'Size'}">
       <dxi-validation-rule type="required" message="Size is required"></dxi-validation-rule>
     </dxi-item>
-    <dxi-item dataField="unitPrice" [label]="{text: 'Price'}" [editorOptions]="{  format:'$ #,##0.##;($ #,##0.##)' }">
-    </dxi-item>
-    <dxi-item dataField="laborHours" [label]="{text: 'Labor (hrs)'}">
-    </dxi-item>
+    <dxi-item dataField="unitPrice" [label]="{text: 'Price'}"
+    [editorOptions]="{ format:'$ #,##0.##;($ #,##0.##)', placeholder: 'Enter price', onFocusIn: onFocusInAction }">
+  </dxi-item>
+  <dxi-item dataField="laborHours" [label]="{text: 'Labor (Hours)'}" 
+    [editorOptions]="{  format: '#0.000', placeholder: 'Enter labor hours', onFocusIn: onFocusInAction }">
+  </dxi-item>
   </dx-form>
   <div class="create-size-buttons">
     <dx-button text="Cancel" (onClick)="onCancel()" id="buttonCancelSizeItem"></dx-button>
