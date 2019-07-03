@@ -304,21 +304,23 @@
 </dx-popup>
 
 <dx-popup [width]="400" [height]="500" [showTitle]="true" titleTemplate="titleTemp" [dragEnabled]="true"
-  [(visible)]="createJobItemVisible" [resizeEnabled]="true" [shading]="true" [showCloseButton]="false">
+  [(visible)]="createJobItemVisible" [resizeEnabled]="true" [shading]="true" [showCloseButton]="false"
+  (onInitialized)="onInitialized($event)">
   <div *dxTemplate="let data of 'content'">
     <mep-job-item [jobItem]="createJobItem" (createItem)="onCreateJobItem($event)"
-      (cancelItem)="onCancelJobItem($event)"></mep-job-item>
+      (cancelItem)="onCancelJobItem($event)" [sizeLov]="sizeLov"></mep-job-item>
   </div>
   <div *dxTemplate="let data of 'titleTemp'">
     <div class='popup-center-title'>Create new item</div>
   </div>
 </dx-popup>
 
-<dx-popup [width]="400" [height]="340" [showTitle]="true" titleTemplate="titleTemp2" [dragEnabled]="true"
-  [(visible)]="addCustomSizeVisible" [resizeEnabled]="true" [shading]="false" [showCloseButton]="false">
+<dx-popup [width]="400" [height]="355" [showTitle]="true" titleTemplate="titleTemp2" [dragEnabled]="true"
+  [(visible)]="addCustomSizeVisible" [resizeEnabled]="true" [shading]="false" [showCloseButton]="false"
+  (onInitialized)="onInitialized($event)">
   <div *dxTemplate="let data of 'content'">
     <mep-new-size [sizeData]="customSizeItem" (createCustomSize)="onCreateCustomSize($event)"
-      (cancelItem)="onCancelCustomSize($event)"></mep-new-size>
+      (cancelItem)="onCancelCustomSize($event)" [sizeLov]="sizeLov"></mep-new-size>
   </div>
   <div *dxTemplate="let data of 'titleTemp2'">
     <div class='popup-center-title'>Create Size</div>
