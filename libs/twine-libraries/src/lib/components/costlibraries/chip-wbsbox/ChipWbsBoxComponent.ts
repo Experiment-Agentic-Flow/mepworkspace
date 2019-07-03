@@ -169,7 +169,7 @@ export class ChipWbsBoxComponent {
 
   addingCostCenter() {
     if (this.textInput.hasValue && this.textInput.value && this.textInput.value.trim() !== '') {
-      this.focusHelper.requestFocusOnId("textInput");
+      this.focusHelper.requestFocusOnId('textInput');
       if (this.items && this.items.length > 0) {
         var existingItems = this.items.find(x => x.text === this.textInput.value.trim());
         if (!existingItems) {
@@ -273,7 +273,9 @@ export class ChipWbsBoxComponent {
         }
       }
     }
-    this.textInput.focused = false;
+    if (!this.textInput.hasError) {
+      this.textInput.focused = false;
+    }
     this.onFocusOutEvent.emit();
   }
 

@@ -58,7 +58,7 @@
       <div *ngIf="!x.status">
         <div *ngFor="let y of x.elements">
           <div class="row" style="background-color:#F9F9FB; cursor:pointer; margin-left: 19px;margin-right: 0px;height: 48px;
-          font-size:14px;border-bottom: 1px solid #E2E2E7;display: -webkit-box;" [routerLink]="y.route">
+          font-size:14px;border-bottom: 1px solid #E2E2E7;display: -webkit-box;" (click)="navigateToTable(y.name)" (keyup)="onTabKey($event, y.name)" tabindex="0">
             <div class="col-4" style="margin-left:10px; margin-top:14px; ">
               {{ y.name }}
             </div>
