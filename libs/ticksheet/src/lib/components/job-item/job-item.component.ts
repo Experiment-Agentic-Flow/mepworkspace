@@ -68,4 +68,10 @@ export class JobItemComponent implements OnInit {
     this.jobItemForm.instance.resetValues();
   }
 
+  onFocusInAction(e: any) {
+    const inputEl = e.element.querySelector(".dx-texteditor-input");
+    inputEl.selectionStart = 0;
+    inputEl.selectionEnd = inputEl.value.length;
+  }
+
 }
