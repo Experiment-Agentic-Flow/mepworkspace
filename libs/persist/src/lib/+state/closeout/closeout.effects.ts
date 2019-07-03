@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { ESTIMATE_FEATURE_KEY } from '../estimates/estimates/estimates.reducer';
-import { CloseoutPartialState, CLOSEOUT_FEATURE_KEY, LaborSection } from './closeout.reducer';
+import { CloseoutPartialState, CLOSEOUT_FEATURE_KEY, LaborSection, PricedItemCopy } from './closeout.reducer';
 import {
   LoadLabor, LaborLoaded, LaborLoadError, CloseoutActionTypes, LoadEquipment, EquipmentLoaded, EquipmentLoadError,
   LoadGeneralExpense, GeneralExpenseLoaded, GeneralExpenseLoadError, LoadSub, SubLoaded, SubLoadError,
@@ -17,12 +17,11 @@ import { CloseoutService } from './services/closeout.service';
 import { map, mergeMap } from 'rxjs/operators';
 import { EstimatesActionTypes, EstimateCreated, EstimateDuplicated } from '../estimates/estimates/estimates.actions';
 
-
+ 
 @Injectable()
 export class CloseoutEffects {
+
   //BEGIN LABOR
-
-
   //creates labor, expense and equipment templated/default data for enduser guide in form of sample data they can use
   @Effect()
   initializeCloseoutData = this.dataPersistence.fetch(EstimatesActionTypes.EstimateCreated, {
@@ -85,7 +84,8 @@ export class CloseoutEffects {
   @Effect()
   saveLabor$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.CreateLaborPayloadModel, {
     run: (action: CreateLaborPayloadModel, state: any) => {
-      action.payload.estimateId = state.estimates.selectedId;
+      const stateEstimates = { ...state[ESTIMATE_FEATURE_KEY] };
+      action.payload.estimateId = stateEstimates.selectedId;
       return this.closeoutService.saveLabor(action.payload).pipe(
         mergeMap(data =>
           [
@@ -103,7 +103,8 @@ export class CloseoutEffects {
   @Effect() startReview$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.StartLabor, {
     run: (action: StartLabor, state: any) => {
       const payload = { ...state[CLOSEOUT_FEATURE_KEY].labor };
-      payload.estimateId = state.estimates.selectedId;
+      const stateEstimates = { ...state[ESTIMATE_FEATURE_KEY] };
+      payload.estimateId = stateEstimates.selectedId;
       switch (action.payload) {
         case LaborSection.Direct: {
           payload.directStarted = true;
@@ -152,8 +153,8 @@ export class CloseoutEffects {
   @Effect()
   saveEquipment$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.CreateEquipmentPayloadModel, {
     run: (action: CreateEquipmentPayloadModel, state: any) => {
-      action.payload.estimateId = state.estimates.selectedId;
-
+      const stateEstimates = { ...state[ESTIMATE_FEATURE_KEY] };
+      action.payload.estimateId = stateEstimates.selectedId;
       return this.closeoutService.saveEquipment(action.payload).pipe(
         mergeMap(data =>
           [
@@ -189,7 +190,8 @@ export class CloseoutEffects {
   @Effect()
   saveGeneralExpense$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.CreateGeneralExpensePayloadModel, {
     run: (action: CreateGeneralExpensePayloadModel, state: any) => {
-      action.payload.estimateId = state.estimates.selectedId;
+      const stateEstimates = { ...state[ESTIMATE_FEATURE_KEY] };
+      action.payload.estimateId = stateEstimates.selectedId;
       return this.closeoutService.saveGeneralExpense(action.payload).pipe(
         mergeMap(data =>
           [
@@ -225,7 +227,8 @@ export class CloseoutEffects {
   @Effect()
   saveSub$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.CreateSubPayloadModel, {
     run: (action: CreateSubPayloadModel, state: any) => {
-      action.payload.estimateId = state.estimates.selectedId;
+      const stateEstimates = { ...state[ESTIMATE_FEATURE_KEY] };
+      action.payload.estimateId = stateEstimates.selectedId;
       return this.closeoutService.saveSub(action.payload).pipe(
         mergeMap(data =>
           [
@@ -244,6 +247,7 @@ export class CloseoutEffects {
   updateSub$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateSubPayloadModel, {
     run: (action: UpdateSubPayloadModel, state: CloseoutPartialState) => {
       const payload = { ...state[CLOSEOUT_FEATURE_KEY].sub };
+    
       const idx = payload.groups.findIndex(x => x.id === action.payload.id);
       if (idx !== -1) {
         payload.groups[idx] = action.payload;
@@ -269,7 +273,6 @@ export class CloseoutEffects {
   updateQuote$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateQuoteSubPayloadModel, {
     run: (action: UpdateQuoteSubPayloadModel, state: CloseoutPartialState) => {
       const payload = { ...state[CLOSEOUT_FEATURE_KEY].sub };
-
       for (let i = 0; i < payload.groups.length; i++) {
         const idx = payload.groups[i].subContractors.findIndex(x => x.id === action.payload.id);
         if (idx !== -1) {
@@ -309,11 +312,13 @@ export class CloseoutEffects {
   // });
 
   //BEGIN FINAL PRICING
-
   @Effect()
   loadFinalPricing$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadFinalPricing, {
     run: (action: LoadFinalPricing, state: any) => {
-      return this.closeoutService.getFinalPricing(state.estimates.selectedId).pipe(
+      const pricedItems: PricedItemCopy[] = state.summary.summary.pricedItems;
+      const subTotalMaterialCost = pricedItems ? pricedItems.reduce((current, item) => current + this.calculateTotalPrice(item.quantity, item.netPrice), 0): null;
+       
+      return this.closeoutService.getFinalPricing(state.estimates.selectedId, subTotalMaterialCost).pipe(
         map(data => {
           return new FinalPricingLoaded(data);
         })
@@ -482,7 +487,7 @@ export class CloseoutEffects {
     run: (action: UpdateGlobalFactorsModel, state: CloseoutPartialState) => {
       const payload = { ...state[CLOSEOUT_FEATURE_KEY].breakdown };
       payload.globalFactors = action.payload;
-
+     
       return this.closeoutService.saveBreakdown(payload).pipe(
         mergeMap(data =>
           [
@@ -523,7 +528,7 @@ export class CloseoutEffects {
     run: (action: UpdateDrawingsBreakdownsModel, state: CloseoutPartialState) => {
       const payload = { ...state[CLOSEOUT_FEATURE_KEY].breakdown };
       payload.drawingBreakdowns = action.payload;
-
+    
       return this.closeoutService.saveBreakdown(payload).pipe(
         mergeMap(data =>
           [
@@ -540,11 +545,16 @@ export class CloseoutEffects {
 
   //END BREAKDOWN FACTORING
 
-
-
-
   constructor(
     private actions$: Actions,
     private dataPersistence: DataPersistence<CloseoutPartialState>,
     private closeoutService: CloseoutService) { }
+
+    calculateTotalPrice(quantity, netPrice) {
+      return quantity * this.round(netPrice, 2);
+    }
+  
+    round(number, precision) {
+      return Math.ceil(number * Math.pow(10, precision)) / Math.pow(10, precision)
+    }
 }
