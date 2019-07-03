@@ -13,8 +13,8 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { EstimatesModule } from '@hcworkspace/estimates';
 import { AppRoutingModule } from './app-routing.module';
 import { TakeoffModule } from '@hcworkspace/takeoff';
-import { DrawingsModule, DrawingsFacade } from '@hcworkspace/drawings';
-import { PersistModule, AuthFacade, EstimatesFacade } from '@hcworkspace/persist';
+import { DrawingsModule } from '@hcworkspace/drawings';
+import { PersistModule } from '@hcworkspace/persist';
 import { AdminpicklistModule } from '@hcworkspace/adminpicklist';
 import { PicklistModule } from '@hcworkspace/picklist';
 import { reducers, metaReducers } from './+state/app.reducer';
@@ -35,11 +35,12 @@ import { loggerConfig } from './module-configs/loggerConfig';
 import { summaryConfig } from './module-configs/summaryConfig';
 import { HotkeyModule } from 'angular2-hotkeys';
 import { utilsConfig } from './module-configs/utilsConfig';
+import { StateService as SummaryStateServiceInterface } from '@hcworkspace/summary';
+import { StateService as DrawingStateServiceInterface } from '@hcworkspace/drawings';
+import { DrawingsStateService } from './module-services/drawings-state.service';
 import { PicklistNavigationService } from '@hcworkspace/picklist';
 import { NavigationService } from './services/navigation.service';
-import { StateService as SummaryStateService } from '@hcworkspace/summary';
-import { map } from 'rxjs/operators';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { SummaryStateService } from './module-services/summary-state.service';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -48,14 +49,8 @@ const env = browserWindow['__environment'] || {}
   declarations: [AppComponent, ParentnavComponent],
   providers: [
     DrawingsResolverService,
-    {
-      provide: SummaryStateService,
-      useFactory: (estimatesFacade: EstimatesFacade,  authFacade: AuthFacade) => ({
-        userId$: authFacade.userId$,
-        selectedEstimateId$: estimatesFacade.selectedEstimates$.pipe(map(estimate => estimate.id))  
-      }),
-      deps: [EstimatesFacade, AuthFacade]
-    },
+    { provide: SummaryStateServiceInterface, useExisting: SummaryStateService },
+    { provide: DrawingStateServiceInterface, useExisting: DrawingsStateService },
     {
       provide: PicklistNavigationService,
       useExisting: NavigationService

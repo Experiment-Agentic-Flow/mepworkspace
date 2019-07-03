@@ -1,6 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { SUMMARY_FEATURE_KEY, SummaryState } from './summary.reducer';
-
+ 
 
 const getSummaryState = createFeatureSelector<SummaryState>(SUMMARY_FEATURE_KEY);
 
@@ -28,5 +28,5 @@ export const summaryQuery = {
   getError,
   getPricedItems,
   getQuotedItems,
-  getSelectedPricedItemIds
+  getSelectedPricedItemIds 
 };
