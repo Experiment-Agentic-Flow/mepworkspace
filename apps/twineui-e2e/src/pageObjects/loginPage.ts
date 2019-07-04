@@ -17,11 +17,9 @@ export class LoginPage {
 
     //Method to sign in to Twine
     login(username, password): void {
-        browserWaitHelper.waitForElement(this.headerSignin);
+        browserWaitHelper.waitForTextToBePresentInElement(this.headerSignin, jsonLogin.title.signInDev);        
         this.userNameTextInput.sendKeys(username);
         this.passwordTextInput.sendKeys(password);
         this.signInButton.click();
-        // browser.sleep(5000);
-        // browser.driver.navigate().refresh();
     }
 }

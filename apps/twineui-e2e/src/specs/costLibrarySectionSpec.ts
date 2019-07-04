@@ -7,12 +7,14 @@ import { browser } from "protractor";
 import { LoginPage } from "../pageObjects/loginPage";
 import { protractor } from "protractor/built/ptor";
 import { MyGlobals } from "../../globals";
+import { LeftNavigationPanel } from '../pageObjects/leftNavigationPanel';
 import { ItemsAssemblies } from "../pageObjects/itemsAssembliesPage";
 
 const itemsAssembliesPage = new ItemsAssemblies;
 const navigationHelper = new NavigationHelper();
 const browserWaitHelper = new BrowserWaitHelper();
 const common = new Common();
+const leftNavigationPanel = new LeftNavigationPanel();
 const params = browser.params;
 const loginPage = new LoginPage();
 const libraries = new Libraries();
@@ -169,7 +171,7 @@ describe("Verify the cost library section", () => {
     });
 
     it("User should be able to navigate to cost libraries landing page from cost library items page", () => {
-        itemsAssembliesPage.costLibrariesLink.click();
+        leftNavigationPanel.librariesLink.click();
     });
 
     it('Verify that the newly created cost library is in offline state', () => {
@@ -198,7 +200,7 @@ describe("Verify the cost library section", () => {
     });
 
     it("User should be able to navigate to cost libraries landing page from cost library items page", () => {
-        itemsAssembliesPage.costLibrariesLink.click();
+        leftNavigationPanel.librariesLink.click();
     });
 
     it('Verify that the newly created cost library is in offline state', () => {

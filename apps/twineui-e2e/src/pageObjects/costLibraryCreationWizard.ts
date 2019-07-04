@@ -28,7 +28,7 @@ export class CostLibraryCreationWizard {
     multiPricingTitle = element(by.id("multi-pricing-title"));
     multiPricingHintText = element(by.id("enable-multi-pricing"));
     costCenterFieldLabel = element(by.id("cl-wizard-costcenter-label"));
-    costCenterTextInput = element(by.id("textInput"));
+    costCenterTextInput = element(by.css("input[id='textInput']"));
     costCenterErrorMsg = element(by.id("cl-wizard-costcenterError"));
     borderBottomCC = element(by.className("chip-costCenter w-100 text-input-div"))
     addNewCCtext = element(by.id("add-new-cost-center-text"));
@@ -304,7 +304,7 @@ export class CostLibraryCreationWizard {
             }
         })
     }
-    
+
     // Method to name multiple cost libraries with dynamic names during creation
     async enterDynamicValueIntoCostLibraryNameTextBox(): Promise<any> {
         common.clearTextFieldAndInputText(this.clNameInputText, newCLName1);
@@ -342,4 +342,23 @@ export class CostLibraryCreationWizard {
             this.createButton.click();
         })
     }
+
+    //Method to create new cost library
+    createNewCostLibraryWithCostCenters(): void {
+        libraries.newLibraryButton.sendKeys(protractor.Key.ENTER, protractor.Key.DOWN, protractor.Key.DOWN, protractor.Key.ENTER);
+        browserWaitHelper.waitForTextToBePresentInElement(this.wizard1Header, jsonCostLibraryCreationWizard.titles.page1Title);
+        common.clickOnElement(this.toggleButton);
+        common.clickOnElement(this.costCenterTextInput);
+        this.costCenterTextInput.sendKeys(jsonCostLibraryCreationWizard.textInput.ccValidInput1);
+        this.costCenterTextInput.getAttribute("ng-reflect-model").then((costCenterName) => {
+             MyGlobals.cCenterName = costCenterName;
+            common.clickOnElement(this.addNewCCtext);
+            this.nextButton.click().then(() => {
+                this.enterDynamicValueIntoCostLibraryNameTextBox();
+            }).then(() => {
+                this.createButton.click();
+            }) 
+
+        }) 
+    } 
 }

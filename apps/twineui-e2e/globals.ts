@@ -36,6 +36,7 @@ export class MyGlobals {
     static clTileCountBeforeCreation: number;
     static clTileCountAfterCreation: number;
     static costCategoryName = "";
+    static cCenterName = "";
     static mostRecentItemsList = new Array();
     defaultorder = new Array();
     sortedasc = new Array();

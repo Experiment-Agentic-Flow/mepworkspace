@@ -8,6 +8,7 @@ import { MyGlobals } from '../../globals';
 import { ItemsAssemblies } from "../pageObjects/itemsAssembliesPage";
 import { protractor } from "protractor/built/ptor";
 import { Libraries } from "../pageObjects/librariesPage";
+import { LeftNavigationPanel } from '../pageObjects/leftNavigationPanel';
 
 
 const navigationHelper = new NavigationHelper();
@@ -18,11 +19,15 @@ const loginPage = new LoginPage();
 const costLibraryCreationWizard = new CostLibraryCreationWizard();
 const itemsAssemblies = new ItemsAssemblies();
 const libraries = new Libraries();
-
+const leftNavigationPanel = new LeftNavigationPanel();
 const jsonCostLibraryCreationWizard = require('../testData/costLibraryCreationWizardData.json');
 const jsonItemsPage = require('../testData/itemsAssembliesData.json');
 const jsonCostLibrarySectionData = require('../testData/costLibrarySectionData.json');
-const newItemCode = common.fnRandomChar();
+
+const newItemCode1 = common.fnRandomChar();
+const newItemCode2 = common.fnRandomChar();
+const newItemCode3 = common.fnRandomChar();
+
 
 describe("Verify Items & Assemblies page", () => {
 
@@ -41,49 +46,57 @@ describe("Verify Items & Assemblies page", () => {
 
     it("Verify the presence of page header", () => {
         expect(itemsAssemblies.costLibraryPageHeader.getText()).toBe(jsonCostLibrarySectionData.headers.pageHeader);
-    })
+    });
 
     it("Verify the name of the cost library that the user is currently in", () => {
         expect(itemsAssemblies.costLibraryName.getText()).toBe(MyGlobals.costLibrariesList[0]);
-    })
+    });
+
+    it('Verify whether the items table has five column headers by default', () => {
+        expect(itemsAssemblies.tableItemCodeColumn.getText()).toBe(jsonItemsPage.expectedText.itemCodeColumn);
+        expect(itemsAssemblies.tableDescriptionColumn.getText()).toBe(jsonItemsPage.expectedText.descriptionColumn);
+        expect(itemsAssemblies.tableFormulaColumn.getText()).toBe(jsonItemsPage.expectedText.formulaColumn);
+        expect(itemsAssemblies.tableUnitColumn.getText()).toBe(jsonItemsPage.expectedText.unitsColumn);
+        expect(itemsAssemblies.tableCostCategoryColumn.getText()).toBe(jsonItemsPage.expectedText.costCategoryColumn);
+    });
 
     it("Verify the presence of gear, grid/form view and filter icons", () => {
         itemsAssemblies.verifyThePresenceOfGearTileViewFilterIcons();
-    })
+    });
 
     it("Verify that the tooltip is displayed upon hovering over an icon", () => {
         itemsAssemblies.verifyThePresenceOfTooltipOnHover();
-    })
+    });
 
     it("Verify that the settings panel is displayed upon clicking on the gear icon", () => {
         common.mouseMove(itemsAssemblies.gearIcon);
         itemsAssemblies.gearIcon.click();
         expect(itemsAssemblies.settingsPanel.isDisplayed()).toBeTruthy();
-    })
+    });
 
     it("Verify that the settings panel is closed upon clicking on the close icon", () => {
         common.mouseMove(itemsAssemblies.settingsPanelClose);
         itemsAssemblies.settingsPanelClose.click();
         browserWaitHelper.waitForInvisibilityOfElement(itemsAssemblies.settingsPanel);
-    })
+    });
 
     it("Verify that the tooltip is displayed upon hovering over the close icon in the settings panel", () => {
         common.retrieveElementAttributeValueAndCompareItWithExpected(itemsAssemblies.toolTipSettingsPanelCloseIcon, 'title', jsonItemsPage.tooltip.settingsPanelCloseIcon);
-    })
+    });
 
     it("Verify that the user is able to add new item row by clicking on the add item button", () => {
         itemsAssemblies.addButton.click().then(() => {
             itemsAssemblies.retrieveItemRowCountAfterAdditionDeletionDuplication();
         })
-    })
+    });
 
     it("Make sure that the item row count is incremented by one", () => {
         expect(MyGlobals.ItemRowCountAfterAdditionDeletionDuplication).toBe(1);
-    })
+    });
 
     it("Make sure that the item code field has default cursor focus", () => {
         common.borderbottomblue(itemsAssemblies.itemCodeBorderBottom);
-    })
+    });
 
     it("User should not be able to add a new item row again without saving the existing newly added item", () => {
         itemsAssemblies.addButton.click().then(() => {
@@ -110,19 +123,28 @@ describe("Verify Items & Assemblies page", () => {
         itemsAssemblies.moreButton.click();
     });
 
-    it("Verify that the user is able to enter a valid text in the item code text field", () => {
-        itemsAssemblies.itemCodeInputText.sendKeys(newItemCode);
-        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB).then(() => {
+    it('Verify user is able to delete the newly added row', () => {
+        itemsAssemblies.moreButton.click();
+        itemsAssemblies.deleteOption.click();
+    });
+
+    it('Add a new row by clicking on to add button', () => {
+        itemsAssemblies.addButton.click();
+    });
+
+    it("Verify that the user is able to enter a valid text in the item code text field and save the row by clicking outside", () => {
+        itemsAssemblies.itemCodeInputText.sendKeys(newItemCode1).then(() => {
             itemsAssemblies.itemCodeInputText.getText().then((itemCode) => {
                 MyGlobals.newItemCode = itemCode
             })
         })
-        // browser.sleep(3000);
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB)
+        browser.sleep(3000);
     });
 
     it("Verify the more drop down menu item\'s content after saving the value of items code", () => {
         common.compareDropDownMenuItemsWithExpectedListItems(itemsAssemblies.moreButton, itemsAssemblies.moreButtonDropDownList, itemsAssemblies.moreButtonDropDownListItems, jsonItemsPage.dropDownListItems.moreButtonDropDownListItems)
-    })
+    });
 
     it("Verify that the user is able to access more drop down by hitting ENTER key when More Icon has focus", () => {
         itemsAssemblies.moreButton.sendKeys(protractor.Key.ENTER);
@@ -177,23 +199,64 @@ describe("Verify Items & Assemblies page", () => {
                 itemsAssemblies.retrieveItemRowCountAfterAdditionDeletionDuplication();
             })
         })
-        
     });
 
-    it("Verify that the item's row count is decreased by one after deleting", () => {
-        expect(MyGlobals.ItemRowCountAfterAdditionDeletionDuplication).toEqual(MyGlobals.ItemRowCountBeforeAdditionDeletionDuplication - 1);
-    });
+     // it('Upon deleting the item row, Snackbar should be displayed stating "Item successfully deleted"', () => {
+    //     expect(itemsAssemblies.itemsPageSnackbar.isDisplayed).toBeTruthy();
+    //     expect(itemsAssemblies.itemsPageSnackbar.getText()).toContain(jsonItemsPage.snackBar.snackBarDeleteItem).then(() => {
+    //         itemsAssemblies.retrieveItemRowCountAfterAdditionDeletionDuplication();
+    //     })
+    // });
 
-    it('Upon deleting the item row, Snackbar should be displayed stating "Item successfully deleted"', () => {
-        expect(itemsAssemblies.itemsPageSnackbar.isDisplayed()).toBeTruthy();
-    });
+    // it("Verify that the item's row count is decreased by one after deleting", () => {
+    //     itemsAssemblies.retrieveItemRowCountAfterAdditionDeletionDuplication();
+    //     browser.sleep(6000);
+    //     expect(MyGlobals.ItemRowCountAfterAdditionDeletionDuplication).toEqual(MyGlobals.ItemRowCountBeforeAdditionDeletionDuplication - 1);
+    // });
 
     it('Verify that the deleted item row gets displayed once the user selects undo from the snackbar', () => {
         itemsAssemblies.verifyUndoDelete();
     });
 
-    // it("Verify that the user is able to navigate to libraries landing page by clicking on the cost libraries breadcrumb",()=>{
-    //     itemsAssemblies.costLibrariesBreadcrumb.click();
-    //     expect(libraries.costLibrarySectionHeader.getText()).toBe(jsonCostLibrarySectionData.headers.CLSectionHeader);
-    // })
+    it('Verify that the user is able to duplicate the item row by clicking on Duplicate option from more button', () => {
+        itemsAssemblies.moreButton.click();
+        itemsAssemblies.duplicateOption.click();
+    });
+
+    it("Verify that the user is able to enter a valid text in the item code text field", () => {
+        itemsAssemblies.itemCodeInputText.sendKeys(newItemCode2);
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+        browser.sleep(3000);
+        itemsAssemblies.itemCodeInputText.getText().then((itemCode) => {
+            MyGlobals.newItemCode = itemCode
+        })
+    });
+
+    it('Upon saving the item row, Snackbar should be displayed stating "Item successfully duplicated"', () => {
+        expect(itemsAssemblies.itemsPageSnackbar.isDisplayed).toBeTruthy();
+        expect(itemsAssemblies.itemsPageSnackbar.getText()).toContain(jsonItemsPage.snackBar.snackBarDuplicateItem).then(() => {
+            itemsAssemblies.retrieveItemRowCountAfterAdditionDeletionDuplication();
+        })
+    });
+
+    it("Verify that the item's row count is incremented by one after duplicating the row", () => {
+        expect(MyGlobals.ItemRowCountAfterAdditionDeletionDuplication).toEqual(MyGlobals.ItemRowCountBeforeAdditionDeletionDuplication + 1);
+    });
+
+    it("Verify whether the user is able to delete the duplicated row that has been saved", () => {
+        common.clickOnElement(itemsAssemblies.moreButton.get(1));
+        common.clickOnElement(itemsAssemblies.deleteOption.get(1));
+    });
+
+    it("Verify whether the user is able to delete a duplicated row before saving", () => {
+        common.clickOnElement(itemsAssemblies.moreButton);
+        common.clickOnElement(itemsAssemblies.duplicateOption);
+        common.clickOnElement(itemsAssemblies.moreButton.get(1));
+        common.clickOnElement(itemsAssemblies.deleteOption.get(1));
+    });
+
+    it("Verify that the user is able to navigate to libraries landing page by clicking on the cost libraries breadcrumb",()=>{
+        itemsAssemblies.costLibrariesBreadcrumb.click();
+        expect(libraries.costLibrarySectionHeader.getText()).toBe(jsonCostLibrarySectionData.headers.CLSectionHeader);
+    })
 })

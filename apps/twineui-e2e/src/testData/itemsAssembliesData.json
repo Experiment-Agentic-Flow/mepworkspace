@@ -1,27 +1,18 @@
 {
     "expectedText": {
+        "pageHeader": "COST LIBRARIES & SYSTEM-LEVEL TABLES",
         "itemCodeColumn": "Item Code",
         "descriptionColumn": "Description",
         "formulaColumn": "Formula",
-        "unitsColumn": "Units",
+        "unitsColumn": "Unit",
         "costCategoryColumn": "Cost Category",
         "deleteText": "Delete",
         "duplicateText": "Duplicate"
     },
 
-    "itemsTableHeaders": {
-        "columnHeaders": [
-            "Item Code",
-            "Description",
-            "Formula",
-            "Units",
-            "Cost Category"
-        ]
-    },
-
     "snackBar": {
-        "itemsDuplicatedSnackBar": "Item successfully duplicated",
-        "itemsDeletedSnackBar": "Item successfully deleted"
+        "snackBarDuplicateItem": "Item successfully duplicated",
+        "snackBarDeleteItem": "Item successfully deleted"
     },
 
     "colorCodeRgb": {
@@ -46,7 +37,8 @@
         "gearIcon": "Settings",
         "tileIcon": "Grid View",
         "filterIcon" : "Filter",
-        "settingsPanelCloseIcon" : "Close"
+        "settingsPanelCloseIcon" : "Close",
+        "costCenterAddIcon": "Add Cost Center"
     },
 
     "breadcrumb": {
