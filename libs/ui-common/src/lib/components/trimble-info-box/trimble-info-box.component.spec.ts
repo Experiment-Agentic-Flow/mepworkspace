@@ -3,7 +3,6 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { of } from 'rxjs';
 import { TrimbleInfoBoxComponent } from './trimble-info-box.component';
 
-
 describe('TrimbleInfoBoxComponent', () => {
 
   beforeEach(async(() => {
@@ -43,18 +42,6 @@ describe('TrimbleInfoBoxComponent', () => {
       expect(headerTextElement.innerHTML).toBe('header text');
     });
 
-    it('should customise the action link text', ()=> {
-
-      const fixture: ComponentFixture<TrimbleInfoBoxComponent> = TestBed.createComponent(TrimbleInfoBoxComponent);
-      fixture.componentInstance.visible = true;
-      fixture.componentInstance.actionText = 'action text';
-      fixture.componentInstance.isExpanded$ = <any>of(true);
-      fixture.detectChanges();
-
-      const actionLink = fixture.debugElement.nativeElement.querySelector("[data-test='action']");
-      expect(actionLink.innerHTML).toBe('action text');
-    });
-
     it('should only display the show details link while the details are collapsed', ()=> {
 
       const fixture: ComponentFixture<TrimbleInfoBoxComponent> = TestBed.createComponent(TrimbleInfoBoxComponent);
@@ -88,26 +75,6 @@ describe('TrimbleInfoBoxComponent', () => {
       hideDetailsLink = fixture.debugElement.nativeElement.querySelector("[data-test='hide-details']");
 
       expect(hideDetailsLink).toBeNull();
-    });
-
-    it('should emit an action clicked event when the action link has been clicked', ()=> {
-
-      const fixture: ComponentFixture<TrimbleInfoBoxComponent> = TestBed.createComponent(TrimbleInfoBoxComponent);
-      fixture.componentInstance.visible = true;
-      fixture.detectChanges();
-
-      const showDetailsLink = fixture.debugElement.nativeElement.querySelector("[data-test='show-details']");
-      showDetailsLink.click();
-      fixture.detectChanges();
-
-      const emits = [];
-      fixture.componentInstance.actionClicked.subscribe(() => emits.push('emitted'));
-
-      const actionLink = fixture.debugElement.nativeElement.querySelector("[data-test='action']");
-      actionLink.click();
-
-      expect(emits.length).toBe(1);
-
     });
   });
 });
