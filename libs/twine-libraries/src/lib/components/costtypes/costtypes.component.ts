@@ -117,14 +117,14 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
   }
 
   private costTypeDeleted(costType: CostType) {
-    // Can't undo delete since its users are moved
+    
     costType.pendingDelete = false;
     this.costTypeData.remove(costType);
     this.scrollToBottom();
   }
 
   duplicateCostType(costType: CostType) {
-    // Do nothing for new role (before name entered)
+    
     if (costType.isNewCostType)
       return;
 
@@ -168,7 +168,7 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
 
   }
   get gridContainerHeight(): string {
-    return window.document.body.clientHeight - 240 + "px";
+    return window.document.body.clientHeight - 280 + "px";
   }
 
   navigateToLibrariesPage() {
