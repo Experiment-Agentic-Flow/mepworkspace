@@ -19,9 +19,7 @@ export class DrawingsResolverService implements Resolve<boolean> {
 
     // When not navigating from the estimate screen we don't want to wait for the resolver.
     const { extras: { state: { from } = { from: '' } } = {} }  = this.router.getCurrentNavigation();
-    console.log("from " + from)
     if (from !== 'estimates') { 
-      console.log("from " + from)
       return of(true); 
     }
 
