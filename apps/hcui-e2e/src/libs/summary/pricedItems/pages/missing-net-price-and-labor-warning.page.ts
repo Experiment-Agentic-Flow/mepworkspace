@@ -3,7 +3,9 @@ import { PricedItemsPage, PricedItemsGridColumns } from './priced-items.page';
 import { browserWaitUntilInvisibilityOf } from '../../../common/utils/browser-wait-helper.util';
 
 export class WarningsPage {
-    warningBox = browser.element(by.css('div[data-test="missing-information-warning"]'));
+    warningBox = browser.element(by.css('[data-test="missing-information-warning"]'));
+    hideDetailsLink = browser.element(by.css('[data-test="hide-details"]'))
+    showDetailsLink = browser.element(by.css('[data-test="show-details"]'))
     netPriceWarning = this.warningBox.element(by.css('span[data-test^="net-price-"]'));
     netPriceWarningPluralWarning = this.warningBox.element(by.css('span[data-test="net-price-plural-warning"]'));
     netPriceSingularWarning = this.warningBox.element(by.css('span[data-test="net-price-singular-warning"]'));
@@ -13,7 +15,7 @@ export class WarningsPage {
     showItemsLink = this.warningBox.element(by.css('a[data-test^="show-"]'));
     showAllItemsLink = this.warningBox.element(by.css('a[data-test="show-all-items-link"]'));
     showTheseItemsLink = this.warningBox.element(by.css('a[data-test="show-items-link"]'))
-
+    
     isNetPriceWarningDisplayed(): promise.Promise<boolean> {
         browser.executeScript('window.scrollTo(0,0);');
         return this.netPriceWarning.isDisplayed().then(() => {
