@@ -1,8 +1,8 @@
-<div [ngClass]="costType.isNewCostType ? 'row-header-new' : 'row-header'">
-    <div class="row align-items-center w-100 ml-0"
+<div [ngClass]="costType.isNewCostType ? 'row-header-new' : 'row-header'" (focusout)="ValidateDataBlur($event,textCostCategory,comboBoxCostType)">
+    <div class="row align-items-center w-100 ml-0" 
          style="height: 56px; font-size: 14px; border-bottom: 1px solid #E2E2E7;">
       <div class="col-4" style="width: 294px; padding-left: 3rem;">
-        <text-input [id]="'costcategory-name-' + costType.id"
+        <text-input #textCostCategory [id]="'costcategory-name-' + costType.id" 
                     [textInput]="name"
                     bind-placeHolder="'Enter a cost category name...'"
                     i18n-bind-placeHolder="Placeholder for costCategory Name@@CostTypeComponent_costCategoryNamePlaceholder"
@@ -14,12 +14,12 @@
                     [isCssNoBorder]="true"
                     [escapeKeyReverts]="true"
                     (onEditingCompletedEvent)="applyNameChanges()"
-                    data-role="tagsinput" autocomplete="off">
+                    data-role="tagsinput">
         </text-input>
       </div>
       <div class="col-4" style="width: 360px; ">
         <div id='cost-types' style="height: 56px; cursor: pointer">
-          <combo-box [id]="'costtype-' + costType.id" (OnFocusOutEvent)="applyNameChanges()" (OnValidateSelectedValue) ="validateCostTypeOrder($event)"
+          <combo-box #comboBoxCostType [id]="'costtype-' + costType.id" (OnFocusOutEvent)="applyNameChanges()" (OnValidateSelectedValue) ="validateCostTypeOrder($event)"
                      [userOption]="false"
                      [isSelected]="true"
                      [includeMagicLabel]="false"
