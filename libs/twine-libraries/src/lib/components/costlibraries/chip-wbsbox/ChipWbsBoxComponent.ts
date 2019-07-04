@@ -168,11 +168,12 @@ export class ChipWbsBoxComponent {
   }
 
   addingCostCenter() {
-    if (this.textInput.hasValue && this.textInput.value && this.textInput.value.trim() !== '') {
+    if (this.textInput.hasValue && this.textInput.value && this.textInput.value.trim() !== '' && !this.textInput.hasError) {
       this.focusHelper.requestFocusOnId('textInput');
       if (this.items && this.items.length > 0) {
         var existingItems = this.items.find(x => x.text === this.textInput.value.trim());
-        if (!existingItems) {
+        var caseSensitiveItems = this.items.any(p => p.text.toLowerCase() === this.textInput.value.toLowerCase());
+        if (!existingItems && !caseSensitiveItems) {
           if (!this.textInput.hasError) {
             this.onCostCenter.emit(this.textInput.value.trim());
             this.textInput.value = '';
