@@ -102,7 +102,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
         this.setReadOnlyOnFocusIEFix(true);
         this.textInput.focused = true;
         this.focus.emit();
-        this.input.nativeElement.focus();
+        // this.input.nativeElement.focus();
     }
 
     onFocusOut() {

@@ -10,6 +10,7 @@
         <input [ngClass]="(isCssMedium)?'plus-minus-number-medium':'plus-minus-number'" [(ngModel)]="textInput.value"
                [id]="id" [maxlength]="maxLength" [disabled]="disabled" [title]="title"
                class="flexColumnFill centerVertical"
+               (keyup)= "onKeyUp($event)" 
                (focus)="onFocus($event)" (focusout)="onFocusOut($event)" />
         <div *ngIf="unitTextForNumber"
              tabindex="0"
