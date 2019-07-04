@@ -2,9 +2,11 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { SummaryFacade } from '../../../+state/summary.facade';
 import { of, BehaviorSubject } from 'rxjs';
-import { PriceUpdateNotificationBoxComponent } from './price-update-notification-box.component';
+import { PriceUpdateInformationBoxComponent } from './price-update-information-box.component';
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { By } from '@angular/platform-browser';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DxButtonComponent } from 'devextreme-angular';
 
 // tslint:disable-next-line: component-selector
 @Component({ selector: 'trimble-info-box', template: '<ng-content></ng-content>' })
@@ -16,12 +18,12 @@ import { By } from '@angular/platform-browser';
     @Output() actionClicked = new EventEmitter<any>();
   }
 
-describe('PriceUpdateNotificationBoxComponent', () => {
+describe('PriceUpdateInformationBoxComponent', () => {
   
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
-      declarations: [ PriceUpdateNotificationBoxComponent, InfoBoxTestDoubleComponent ],
+      imports: [RouterTestingModule, DevextremeTestDoublesModule],
+      declarations: [ PriceUpdateInformationBoxComponent, InfoBoxTestDoubleComponent ],
       providers: [
         { provide: SummaryFacade, useValue: {  } }
       ]
@@ -34,7 +36,7 @@ describe('PriceUpdateNotificationBoxComponent', () => {
       const summaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.priceUpdate$ = new BehaviorSubject(undefined);
 
-      const fixture = TestBed.createComponent(PriceUpdateNotificationBoxComponent);
+      const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
       fixture.detectChanges();
       
       let infoBoxStub = fixture.debugElement
@@ -54,18 +56,15 @@ describe('PriceUpdateNotificationBoxComponent', () => {
     it('should emit an update prices event when the update prices action was clicked', ()=> {
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.priceUpdate$ = of(<any>{});
-
-      const fixture = TestBed.createComponent(PriceUpdateNotificationBoxComponent);
+      const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
       fixture.detectChanges();
 
-      const emits = [];
-      fixture.componentInstance.updatePrices.subscribe(() => emits.push('emitted'));
-      
-      const infoBoxStub = fixture.debugElement
-                .queryAll(By.directive(InfoBoxTestDoubleComponent))
-                .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
-      infoBoxStub.actionClicked.emit();
-      expect(emits.length).toBe(1);
+      fixture.componentInstance.updatePrices.emit = jasmine.createSpy('emit');
+
+      const priceUpdateButton = fixture.debugElement.nativeElement.querySelector("[data-test='update-prices']");
+      priceUpdateButton.click();
+
+      expect(fixture.componentInstance.updatePrices.emit).toHaveBeenCalled();
 
     });
 
@@ -73,7 +72,7 @@ describe('PriceUpdateNotificationBoxComponent', () => {
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.priceUpdate$ = of(<any>{ updateDate: '2019-10-05'});
 
-      const fixture = TestBed.createComponent(PriceUpdateNotificationBoxComponent);
+      const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
       fixture.detectChanges();
      
       const updateDate = fixture.debugElement.nativeElement.querySelector("[data-test='price-update-date']");
