@@ -19,6 +19,8 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
     @Output() onClickPlusEvent = new EventEmitter<any>();
     @Output() onClickMinusEvent = new EventEmitter<any>();
     @Output() index = new EventEmitter<any>();
+    @Output() keyup = new EventEmitter<any>();
+    @Output() onFocusOutEvent = new EventEmitter<any>();
 
     public hasMaximum: boolean;
     public hasMinimum: boolean;
@@ -129,4 +131,32 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
             this.index.emit(this.textInput.value);
         }
     }
+    onFocusOut() {
+        //if (!this.textInput.tabDown)
+        {
+            this.inputBlur();
+            if (!this.textInput.hasError) {
+                this.editCompleted(event);
+                if (this.escapeKeyReverts)
+                    this.textInput.commitChanges();
+
+                this.setReadOnlyOnFocusIEFix(false);                
+                this.focusout.emit();
+            } else {
+                // on error, focus can be (optionally!) forced back to the input
+                if (this.restoreFocusOnError) {
+                    // Retain focus regardless tab down or not
+                    // FF requires setTimeout for focus to work
+                    setTimeout(() => {
+                        const input = document.getElementById(this.id) as HTMLInputElement;
+                        if (input)
+                            input.focus();
+                    }, 10);
+                } else {
+                    this.setReadOnlyOnFocusIEFix(false);
+                }
+            }
+        }
+    }
+
 }
