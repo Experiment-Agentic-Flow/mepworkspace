@@ -151,7 +151,6 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
   }
 
   sampleCostLibraryNavigation() {
-    debugger;
     this.router.navigate([`/libraries/costs/12345`]);
   }
 
