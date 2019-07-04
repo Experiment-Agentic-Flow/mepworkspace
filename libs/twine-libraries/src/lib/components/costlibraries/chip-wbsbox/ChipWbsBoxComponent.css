@@ -121,7 +121,7 @@
     font-family: "Open Sans";
     font-size: 14px;
     font-style: italic;
-    line-height: 19px; /* Firefox */
+    line-height: 40px; /* Firefox */
 }
 
 :-ms-input-placeholder { /* Internet Explorer 10-11 */
@@ -230,8 +230,4 @@
         background-color: #979797;
         border-radius: 14px;
         width: 6px;
-    }
-
-    .main-scrollbar:hover {
-        overflow-y: auto;
     }

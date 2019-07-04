@@ -1,7 +1,5 @@
 import { Injectable } from '@angular/core';
-
 import { Store } from '@ngrx/store';
-
 import { SummaryPartialState } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
 import { LoadSummary,  UpdatePricedItemNetPrice, UpdatePricedItemDiscountMultiplier, UpdatePricedItemLaborHours, UpdateSelectedPricedItems, BulkUpdatePricedItemDiscountMultiplier, SaveSummary} from './summary.actions';
