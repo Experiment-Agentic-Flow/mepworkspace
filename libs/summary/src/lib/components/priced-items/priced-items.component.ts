@@ -64,6 +64,14 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
     return this.summaryFacade.selectedPricedItemIds$.pipe(distinctUntilChanged());
   }
 
+  get allowEditing$(): Observable<boolean> {
+    return this.pickedGroups$.pipe(map(groups => groups.length === 0));
+  }
+
+  get isEditableClass$(): Observable<string> {
+    return this.allowEditing$.pipe(map(allowEditing => allowEditing === true ? 'editable-cell' : ''));
+  }
+
   constructor(
     private summaryFacade: SummaryFacade,
     private stateService: StateService,
@@ -100,7 +108,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
       summary => this.summaryFacade.saveSummary(summary)
     );
 
-    this.dataSource$ = combineLatest(this.summaryFacade.pricedItems$, this.pickedGroups$).pipe(
+    this.dataSource$ = combineLatest([this.summaryFacade.pricedItems$, this.pickedGroups$]).pipe(
       map(([items, groups]) => {
         const rolledUpItems = this.itemRollUp(items, 'fittingId', 'size', ...groups);
         return new DataSource({
@@ -369,14 +377,6 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
       modelMap[mapKey].addItem(item);
     });
     return Object.values(modelMap);
-  }
-
-  get allowEditing$(): Observable<boolean> {
-    return this.pickedGroups$.pipe(map(groups => groups.length === 0));
-  }
-
-  get isEditableClass$(): Observable<string> {
-    return this.allowEditing$.pipe(map(allowEditing => allowEditing === true ? 'editable-cell' : ''));
   }
 
   saveState = (state: { selectedRowKeys: string[], searchText: string }) => {

@@ -2,14 +2,14 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { drawingsQuery } from './drawings.selectors';
 import { LoadDrawings, ConvertDrawing, SelectDrawing, ClearSelectedDrawing, EditDrawingName, LoadDrawingScales, SelectDrawingScale, SetCalibratedDrawingScale, EditDrawingScale, DeleteDrawing, EditDrawingOrder, SaveCalibratedDrawingScale, EditDrawingRotation } from './drawings.actions';
-import { take, switchMap, map, tap } from 'rxjs/operators';
-import { DrawingsConfig } from '../config/drawings.config';
+import { take, switchMap, map } from 'rxjs/operators';
 import { Scale } from '../models/scale-model';
+import { StateService } from '../application-services/state.service';
 
 @Injectable()
 export class DrawingsFacade {
 
-  constructor(private store: Store<any>, private drawingsConfig: DrawingsConfig) { }
+  constructor(private store: Store<any>, private stateService: StateService) { }
 
   loaded$ = this.store.select(drawingsQuery.getDrawingsLoaded);
 
@@ -31,7 +31,7 @@ export class DrawingsFacade {
 
   suggestedScale$ = this.store.select(drawingsQuery.getSuggestedScale);
 
-  allDrawings$ = this.store.select(this.drawingsConfig.getSelectedEstimateId).pipe(
+  allDrawings$ = this.stateService.selectedEstimateId$.pipe(
     switchMap(estimateId => this.store.select(drawingsQuery.getAllDrawings).pipe(
       map(drawings => {
         // Local state may contain drawings for a previously selected estimate and won't be replaced until
@@ -43,7 +43,7 @@ export class DrawingsFacade {
     ))
   );
 
-  convertingDrawings$ = this.store.select(this.drawingsConfig.getSelectedEstimateId).pipe(
+  convertingDrawings$ = this.stateService.selectedEstimateId$.pipe(
     switchMap(estimateId => this.store.select(drawingsQuery.getConvertingDrawings).pipe(
       map(conversions => {
         if(conversions)
@@ -60,7 +60,7 @@ export class DrawingsFacade {
   }
 
   convertDrawing(convertId: string, filename: string) {
-    this.store.select(this.drawingsConfig.getSelectedEstimateId)
+    this.stateService.selectedEstimateId$
       .pipe((take(1)))
       .subscribe(estimateId => this.store.dispatch(new ConvertDrawing(convertId, filename, estimateId)));
   }

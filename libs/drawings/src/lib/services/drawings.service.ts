@@ -16,12 +16,8 @@ export class DrawingsService {
     private store: Store<any>,
     private auth: AuthFacade) { }
 
-  getDrawingsForEstimate(): Observable<Drawing[]> {
-    return this.store.select(this.drawingsConfig.getSelectedEstimateId).pipe(
-      filter(estimateId => estimateId !== undefined),
-      take(1),
-      concatMap(selectedEstimateId =>
-        this.httpClient.get< Drawing[] >(`${this.drawingsConfig.drawingsURI}/drawing/list/${selectedEstimateId}`)))
+  getDrawingsForEstimate(estimateId: string): Observable<Drawing[]> {
+    return this.httpClient.get< Drawing[] >(`${this.drawingsConfig.drawingsURI}/drawing/list/${estimateId}`);
   };
 
   convertDrawing(convertId: string, fileName: string, estimateId: string) {
