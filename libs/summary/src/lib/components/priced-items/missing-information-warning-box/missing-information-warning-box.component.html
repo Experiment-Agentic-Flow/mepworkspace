@@ -3,7 +3,7 @@
   [visible]="showWarning$ | async"
   [headerText]="'Warning'">
     <div>
-      <span>Some takeoff items are missing pricing or labor information.</span>
+      <span>Some takeoff items are missing pricing or labor information:</span>
       <div class="indent" *ngIf="missingNetPriceCount$ | async" [ngPlural]="missingNetPriceCount$ | async">
         <ng-template ngPluralCase="=1"><span data-test="net-price-singular-warning">{{missingNetPriceCount$ | async}} of your Priced Items is missing a material price.</span></ng-template>
         <ng-template ngPluralCase="other"><span data-test="net-price-plural-warning">{{missingNetPriceCount$ | async}} of your Priced Items are missing material prices.</span></ng-template>
@@ -14,8 +14,8 @@
       </div>
     </div>
     <div class="indent info-footer"> 
-      <a *ngIf="isShowingAllItems" [routerLink]="" data-test="show-items-link" (click)="onShowItemsClicked()">View these items</a>
-      <a *ngIf="!isShowingAllItems" [routerLink]="" data-test="show-all-items-link" (click)="onShowAllItemsClicked()">View all items</a>
+      <a class="action-link" *ngIf="isShowingAllItems" [routerLink]="" data-test="show-items-link" (click)="onShowItemsClicked()">View these items</a>
+      <a class="action-link" *ngIf="!isShowingAllItems" [routerLink]="" data-test="show-all-items-link" (click)="onShowAllItemsClicked()">View all items</a>
     </div>
     
 </trimble-info-box>
