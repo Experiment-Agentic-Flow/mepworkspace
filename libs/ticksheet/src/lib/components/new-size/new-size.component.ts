@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
-import { DxFormComponent } from 'devextreme-angular';
-import { CustomSizeViewModel } from '@hcworkspace/persist';
+import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
+import { CustomSizeViewModel, CustomSizeViewModelCopy } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-new-size',
@@ -10,24 +10,54 @@ import { CustomSizeViewModel } from '@hcworkspace/persist';
 export class NewSizeComponent implements OnInit {
 
   @Input() sizeData: CustomSizeViewModel;
-  @Output() createCustomSize: EventEmitter<CustomSizeViewModel> = new EventEmitter();
+  @Input() sizeLov: [];
+  @Output() createCustomSize: EventEmitter<CustomSizeViewModelCopy> = new EventEmitter();
   @Output() cancelItem: EventEmitter<any> = new EventEmitter();
-
+  sizeDataCopy: CustomSizeViewModelCopy;
   @ViewChild(DxFormComponent) newSizeForm: DxFormComponent;
-  constructor() { }
+  @ViewChild("sizeTwoDDL") disableSizeTwoCb: DxSelectBoxComponent;
+  @ViewChild("sizeThreeDDL") disableSizeThreeCb: DxSelectBoxComponent;
+  constructor() { 
+    this.sizeOneChanged = this.sizeOneChanged.bind(this);
+    this.sizeTwoChanged = this.sizeTwoChanged.bind(this);
+  }
 
   ngOnInit() {
   }
 
   onFormSubmit() {
-    this.createCustomSize.emit(this.sizeData);
+    this.sizeDataCopy = new CustomSizeViewModelCopy();
+    this.sizeDataCopy.itemId = this.sizeData.itemId;
+    this.sizeDataCopy.laborHours = this.sizeData.laborHours;
+    this.sizeDataCopy.unitPrice = this.sizeData.unitPrice;
+    let sizeDataSizeCollapse = this.sizeData.sizeOne;
+
+    if (this.sizeData.sizeTwo){
+      sizeDataSizeCollapse = this.sizeData.sizeOne + 'x' + this.sizeData.sizeTwo; 
+    }
+    if (this.sizeData.sizeThree){
+      sizeDataSizeCollapse = this.sizeData.sizeOne + 'x' + this.sizeData.sizeTwo + 'x' + this.sizeData.sizeThree; 
+    }
+
+    this.sizeDataCopy.size = sizeDataSizeCollapse;    
+    this.createCustomSize.emit(this.sizeDataCopy);
     this.newSizeForm.instance.resetValues();
   }
 
   onCancel() {
+    this.disableSizeTwoCb.disabled = true;
+    this.disableSizeThreeCb.disabled = true;
     this.cancelItem.emit();
     this.newSizeForm.instance.resetValues();
   }
+
+  sizeOneChanged() {
+    this.disableSizeTwoCb.disabled = false;
+    }
+  
+    sizeTwoChanged() {
+     this.disableSizeThreeCb.disabled = false;
+    }
 
   onFocusInAction(e: any) {
     const inputEl = e.element.querySelector(".dx-texteditor-input");
