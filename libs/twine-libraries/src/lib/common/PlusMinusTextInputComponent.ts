@@ -7,7 +7,7 @@ import { ErrorMessagesComponent } from "../common/errormessages/ErrorMessagesCom
     selector: "plusminus-text-input",
     templateUrl: "./PlusMinusTextInputComponent.html",
     styleUrls: [
-         "../common/textinput/TextInputComponent.css",
+        "../common/textinput/TextInputComponent.css",
         "./PlusMinusTextInputComponent.css"
     ]
 })
@@ -18,6 +18,7 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
     @Input() maximumValue: number;
     @Output() onClickPlusEvent = new EventEmitter<any>();
     @Output() onClickMinusEvent = new EventEmitter<any>();
+    @Output() index = new EventEmitter<any>();
 
     public hasMaximum: boolean;
     public hasMinimum: boolean;
@@ -100,7 +101,7 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
 
         let newValue = numberValue + this.increment;
 
-        if ( ! this.hasMaximum || newValue <= this.maximumValue)
+        if (!this.hasMaximum || newValue <= this.maximumValue)
             this.textInput.value = newValue.toString();
 
         this.textInput.focused = true;
@@ -121,5 +122,11 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
         this.textInput.focused = true;
         this.onClickMinusEvent.emit();
     }
-
+    onKeyUp(event: KeyboardEvent) {
+        //if (event.keyCode <= Key.Delete)
+        //    console.log(`ti(${this.id}).onKeyUp: ${event.keyCode}`);
+        if (event.keyCode === Key.Enter) {
+            this.index.emit(this.textInput.value);
+        }
+    }
 }

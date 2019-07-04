@@ -163,3 +163,28 @@
   line-height: 48px;
   margin-left: 5px;
 }
+
+.hierarchy-level-scrollbar{
+  float:left;
+  overflow-y: auto;
+  width:100%;
+  height: 332px;
+}
+
+
+.hierarchy-level-scrollbar::-webkit-scrollbar {
+  background-color: whitesmoke;
+  height: -4px;
+  width: 7px;
+}
+
+.hierarchy-level-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #7b7a86;
+  border-radius: 14px;
+  width: 7px;
+}
+
+.hierarchy-level-scrollbar:hover {
+  overflow-y: auto;
+  overflow-x: hidden;
+}

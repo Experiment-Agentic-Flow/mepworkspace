@@ -7,10 +7,12 @@ import { from } from 'rxjs';
 
 export const WbsCreationComponentConsts = {
   maxLengths: {
-    WbsName: 100
+    WbsName: 100,
+    hierarchyLevels: 21
   },
   minLengths: {
-    WbsName: 3
+    WbsName: 3,
+    hierarchyLevels: 1
   },
   key: 'wbs'
 };
@@ -27,6 +29,7 @@ export class WbsCreateComponent implements OnInit {
   public level: TextInputLogic;
   public title: Number;
   public wbsCreateURL: string;
+
   consts = WbsCreationComponentConsts;
   enableOrDisableButtons: boolean = false;
   enableOrDisableRadioButton: boolean = false;
@@ -50,18 +53,21 @@ export class WbsCreateComponent implements OnInit {
   constructor(private router: Router) {
     this.name = new TextInputLogic();
     this.level = new TextInputLogic();
-    this.title=1;
+    this.title = 1;
     this.wbsCreateURL = '/libraries/cost/wbsCreate';
     let duration = 1;
     this.durationLogic = new TextInputLogic(TextInputLogicMode.Integer);
     this.durationLogic.value = duration.toString();
-    if(this.hierarchyLevels.length==0){
+    if (this.hierarchyLevels.length == 0) {
       this.hierarchyAdd()
-    this.name.validateKey = () => this.validateNameKey();
+      this.name.validateKey = () => this.validateNameKey();
+      this.name.validateBlur = () => this.validateNameBlur();
+
     }
   }
 
-  ngOnInit() {}
+  ngOnInit() { }
+
   cancel() {
     if (this.router.url.match(this.wbsCreateURL)) {
       this.router.navigate(['/libraries']);
@@ -70,6 +76,11 @@ export class WbsCreateComponent implements OnInit {
   onTabKeyEscape(event: KeyboardEvent) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
       this.cancel();
+    }
+  }
+  onTabKeyEsc(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.hierarchyAdd();
     }
   }
 
@@ -90,7 +101,7 @@ export class WbsCreateComponent implements OnInit {
 
   next() {
     const oldStep = this.step;
-    if (this.step < 2) ++this.step;
+    if (this.step < 2)++this.step;
     if (this.step === oldStep) {
     }
   }
@@ -99,10 +110,27 @@ export class WbsCreateComponent implements OnInit {
 
     var hierarchy = new HierarchyLevel();
     hierarchy.name = new TextInputLogic();
-    hierarchy.label = this.hierarchyLevels.length+1;
-    hierarchy.id =  this.hierarchyLevels.length+1;
-    hierarchy.name.value = "Level "+ hierarchy.id;
+    hierarchy.id = this.hierarchyLevels.length + 1;
+    hierarchy.name.value = "Level " + hierarchy.id;
+    hierarchy.label = "Hierarchy Level " + hierarchy.id;
     this.hierarchyLevels.push(hierarchy);
+  }
+
+  hierarchysAdd(index: string) {
+    if (Number.parseInt(this.durationLogic.value) > this.hierarchyLevels.length)
+      for (var ip = 1; ip <= (Number.parseInt(this.durationLogic.value) - this.hierarchyLevels.length); ip + length) {
+        var hierarchy = new HierarchyLevel();
+        hierarchy.name = new TextInputLogic();
+        hierarchy.id = this.hierarchyLevels.length + 1;
+        hierarchy.name.value = "Level " + hierarchy.id;
+        hierarchy.label = "Hierarchy Level " + hierarchy.id;
+        this.hierarchyLevels.push(hierarchy);
+      } else {
+      var length = this.hierarchyLevels.length;
+      for (var ip = 1; ip <= length - Number.parseInt(this.durationLogic.value); ip++) {
+        this.hierarchyLevels.pop();
+      }
+    }
   }
 
   hierarchyRemove() {
@@ -111,6 +139,7 @@ export class WbsCreateComponent implements OnInit {
       this.hierarchyLevels.pop();
     }
   }
+
   validateNameKey(): boolean {
     if (this.name.value.length > this.consts.maxLengths.WbsName) {
       this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
@@ -127,11 +156,17 @@ export class WbsCreateComponent implements OnInit {
     this.name.errorCode = '';
     return true;
   }
+  validateNameBlur(): boolean {
+    if (!this.name.hasValue || this.name.value.trim() == '') {
+      this.name.errorCode = 'FieldDataError_FieldIsRequired';
+      return false;
+    }
 
+  }
 }
 
-export class HierarchyLevel{
-  name:TextInputLogic;
-  id:number;
-  label:number;
+export class HierarchyLevel {
+  name: TextInputLogic;
+  id: number;
+  label: string;
 }
