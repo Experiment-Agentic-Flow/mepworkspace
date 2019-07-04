@@ -10,11 +10,11 @@ import { PicklistsFacade, NewJobItemViewModel, NewJobItemViewModelCopy } from '@
 })
 export class JobItemComponent implements OnInit {
 
-  sizeLov = ['1/4', '3/8', '1/2', '3/4', '1', '1-1/4', '1-1/2', '2', '2-1/4', '2-1/2', '3', '3-1/4', '3-1/2', '4', '4-1/4', '4-1/2', '5', '6', '7', '8', '9', '10', '11', '12'];
   allJobItemPicklists$ = this.picklistFacade.allJobItemPicklists$;
   //takeoffPicklistId$ = this.picklistFacade.takeoffPicklistId$;
-
+  
   @Input() jobItem: NewJobItemViewModel;
+  @Input() sizeLov: [];
   @Output() createItem: EventEmitter<NewJobItemViewModelCopy> = new EventEmitter();
   @Output() cancelItem: EventEmitter<any> = new EventEmitter();
   jobItemCopy: NewJobItemViewModelCopy;
@@ -46,24 +46,26 @@ export class JobItemComponent implements OnInit {
     this.jobItemCopy.estimateId = this.jobItem.estimateId;
     this.jobItemCopy.itemName = this.jobItem.itemName;
     this.jobItemCopy.laborHours = this.jobItem.laborHours;
-    this.jobItemCopy.unitPrice = this.jobItem.laborHours;
+    this.jobItemCopy.unitPrice = this.jobItem.unitPrice;
     this.jobItemCopy.picklistId = this.jobItem.picklistId;
     //devnote: concatenate sizeOne, sizeTwo and SizeThree separating sizeOne and SizeTwo by an 'x' and separating sizeTwo and sizeThree by an 'x' for a single size datafield to send to data layer
-    let jobItemCondensedSizeVar = this.jobItem.sizeOne;
+    let jobItemSizeCollapse = this.jobItem.sizeOne;
 
     if (this.jobItem.sizeTwo){
-      jobItemCondensedSizeVar = this.jobItem.sizeOne + 'x' + this.jobItem.sizeTwo; 
+      jobItemSizeCollapse = this.jobItem.sizeOne + 'x' + this.jobItem.sizeTwo; 
     }
     if (this.jobItem.sizeThree){
-      jobItemCondensedSizeVar = this.jobItem.sizeOne + 'x' + this.jobItem.sizeTwo + 'x' + this.jobItem.sizeThree; 
+      jobItemSizeCollapse = this.jobItem.sizeOne + 'x' + this.jobItem.sizeTwo + 'x' + this.jobItem.sizeThree; 
     }
 
-    this.jobItemCopy.size = jobItemCondensedSizeVar;    
+    this.jobItemCopy.size = jobItemSizeCollapse;    
     this.createItem.emit(this.jobItemCopy);
     this.jobItemForm.instance.resetValues();
   }
 
   onCancel() {
+    this.disableSizeTwoCb.disabled = true;
+    this.disableSizeThreeCb.disabled = true;
     this.cancelItem.emit();
     this.jobItemForm.instance.resetValues();
   }

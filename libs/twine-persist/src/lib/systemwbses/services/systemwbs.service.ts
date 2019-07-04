@@ -25,7 +25,7 @@ export class SystemwbsService {
       },
       {
         id: 'id3',
-        name: 'Unformat'
+        name: 'Uniformat'
       },
       {
         id: 'id4',
