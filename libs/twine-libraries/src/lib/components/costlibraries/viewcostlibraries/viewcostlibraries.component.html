@@ -1,21 +1,18 @@
 <div class="d-flex flex-row flex-wrap m-4 side-scrollbar">
   <div id="default-cost-library-tile-view-card" class="cost-library-card mr-3">
     <!-- Mock data when not using persist -->
-    <a routerLink="costs/12345">
-      <div id="default-cost-library-card-default-image" class="cost-library-card-image">
+      <div id="default-cost-library-card-default-image" class="cost-library-card-image" (click)="sampleCostLibraryNavigation()" (keyup)="onTabSampleCostLibraryNavigation($event)" tabindex="0">
         <div id="toggleTile">
           <div class="triangle-topright-grey"> </div>
           <i class="ticons ticons-eye_visibility_off white-icon"></i>
         </div>
         <i class="ticons ticons-hard_hat"></i>
       </div>
-    </a>
     <div id="default-cost-library-container-info" class="cost-library-card-container">
       <div id="default-cost-library-card-info" class="cost-library-info">
-        <a routerLink="costs/12345" style="text-decoration: none">
           <div id="default-cost-library-card-name" class="cost-library-name useEllipses" data-placement="top">
             <span>Sample Cost Library</span>
-          </div></a>
+          </div>
         <div id="cost-libraries-card-owner-info" class="cost-library-owner-info useEllipses" data-placement="top">
           <span>Owner: Trimble Inc</span>
         </div>
@@ -28,8 +25,7 @@
 
   <ng-container *ngIf="costLibraryCollection != null">
     <div *ngFor="let lib of costLibraryCollection" id="cost-library-tile-view-card" class="cost-library-card mr-3">
-      <a routerLink="costs/{{ lib.id }}">
-        <div id="cost-library-card-default-image" class="cost-library-card-image">
+        <div id="cost-library-card-default-image" class="cost-library-card-image" (click)="costLibraryNavigation(lib)" (keyup)="onTabCostLibraryNavigation($event, lib)" tabindex="0">
           <div id="toggleTile">
             <div id="status-indicator" [ngClass]="(lib.isOnline)? 'triangle-topright-green' : 'triangle-topright-grey'">
             </div>
@@ -38,13 +34,11 @@
           </div>
           <i class="ticons ticons-hard_hat"></i>
         </div>
-      </a>
       <div id="cost-library-container-info" class="cost-library-card-container">
         <div id="cost-library-card-info" class="cost-library-info">
-          <a routerLink="costs/{{ lib.id }}" style="text-decoration: none">
             <div id="cost-library-card-name" class="cost-library-name useEllipses" data-placement="top">
               <span>{{ lib.name }}</span>
-            </div></a>
+            </div>
           <div id="new-cost-libraries-card-owner-info" class="cost-library-owner-info useEllipses" data-placement="top">
             <span>Owner: {{ lib.lastModifiedBy }}</span>
           </div>

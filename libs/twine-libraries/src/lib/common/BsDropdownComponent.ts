@@ -24,7 +24,8 @@ export class BsDropdownComponent extends BaseDropdown {
     @Input() charIcon: string;
     @Input() isChevronIconNotVisible: boolean= false;
     @Input() allignItems: boolean = false;
-
+    @Input() toolTipTextForButton: string;
+    
     constructor(private router: Router) {
         super();
     }
