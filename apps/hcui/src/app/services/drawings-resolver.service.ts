@@ -19,19 +19,21 @@ export class DrawingsResolverService implements Resolve<boolean> {
 
     // When not navigating from the estimate screen we don't want to wait for the resolver.
     const { extras: { state: { from } = { from: '' } } = {} }  = this.router.getCurrentNavigation();
-    if (from !== 'estimates') {
-        return of(true);
+    console.log("from " + from)
+    if (from !== 'estimates') { 
+      console.log("from " + from)
+      return of(true); 
     }
 
     const success$ = zip(
       this.actions$.pipe(ofType(DrawingsActionTypes.DrawingsLoaded)),
       this.actions$.pipe(ofType(DrawingsActionTypes.DrawingScalesLoaded))
     ).pipe(
-      switchMapTo(combineLatest(this.drawingsFacade.loaded$, this.drawingsFacade.scalesLoaded$)),
+      switchMapTo(combineLatest([this.drawingsFacade.loaded$, this.drawingsFacade.scalesLoaded$])),
       filter(([drawingsLoaded, scalesLoaded]) => drawingsLoaded && scalesLoaded),
       switchMapTo(this.drawingsFacade.allDrawings$),
       tap(drawings => {
-        if (drawings.length > 0) { this.router.navigate(['takeoff']); }
+        if (drawings.filter(x => x.isPhysicalDrawing).length > 0) { this.router.navigate(['takeoff']); }
       }),
       mapTo(true),
     );
