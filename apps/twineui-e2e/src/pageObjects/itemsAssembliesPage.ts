@@ -1,11 +1,14 @@
 import { element, by, browser } from "protractor";
 import { Common } from "../utils/common.util";
 import { MyGlobals } from '../../globals';
+import { CostLibraryCreationWizard } from "../pageObjects/costLibraryCreationWizard";
 
 
 const common = new Common();
 const jsonItemsAssemblies = require('../testData/itemsAssembliesData.json');
 const jsonItemsPage = require('../testData/itemsAssembliesData.json');
+const costLibraryCreationWizard = new CostLibraryCreationWizard();
+const jsonCostLibraryCreationWizard = require('../testData/costLibraryCreationWizardData.json');
 
 
 export class ItemsAssemblies {
@@ -13,13 +16,19 @@ export class ItemsAssemblies {
     costLibrariesBreadcrumb = element(by.css("a[id='bcrumb0'][href='/libraries']"));
     costLibraryName = element(by.id("bcrumb1"));
     // itemsTableColumn = element.all(by.css("span[class='column-heading-cell']")).get(1);
+    tableItemCodeColumn = element.all(by.css("span[class='column-heading-cell']")).get(1);
+    tableDescriptionColumn = element.all(by.css("span[class='column-heading-cell']")).get(2);
+    tableFormulaColumn = element.all(by.css("span[class='column-heading-cell']")).get(3);
+    tableUnitColumn = element.all(by.css("span[class='column-heading-cell']")).get(4);
+    tableCostCategoryColumn = element.all(by.css("span[class='column-heading-cell']")).get(5);
     gearIcon = element(by.css("i[class='ticons ticons-settings']"));
     toolTipGearIcon = element(by.id("settingsButton"));
     gridIcon = element(by.css("i[class='ticons ticons-model_grid']"));
     toolTipGridFormViewIcon = element(by.id("gridon"));
     filterIcon = element(by.css("i[class='ticons ticons-filter']"));
     toolTipFilterIcon = element(by.id("filterButton"));
-    addButton = element(by.css("primary-button[id='add-item']"));
+    addButton = element(by.css("primary-button[id='add-item']"));s
+    costCenterAddIcon = element(by.css("mat-icon[id='panel2-add-button']"));
     moreButton = element.all(by.css("button[class='dropdown-toggle d-flex flex-row more-button']"));
     moreButtonDropDownList = element.all(by.css("ul[id='List']"));
     moreButtonDropDownListItems = element.all(by.css("more-menu > div > ul > li > a"));
@@ -33,6 +42,7 @@ export class ItemsAssemblies {
     settingsPanel = element(by.id("panel"));
     settingsPanelClose = element(by.css("i[class = 'ticons ticons-content_close twine-icon-button']"));
     toolTipSettingsPanelCloseIcon = element(by.id("close"));
+    costCenterChips = element(by.css("chip[class='drop-box pb-1']"));
 
     //Method to verify whether only duplicate option is visible while clicking more button when the row count is 1
     MakeSureMoreButtonHasOnlyDuplicateOptionWhenRowCountIsOne(): any {
