@@ -144,7 +144,7 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
     this.router.navigate([`/libraries/costs/${costLibrary.id}`]);
   }
 
-  private onTabCostLibraryNavigation(event: KeyboardEvent, costLibrary: CostLibraryDto) {
+  onTabCostLibraryNavigation(event: KeyboardEvent, costLibrary: CostLibraryDto) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
       this.costLibraryNavigation(costLibrary);
     }
@@ -154,7 +154,7 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
     this.router.navigate([`/libraries/costs/12345`]);
   }
 
-  private onTabSampleCostLibraryNavigation(event: KeyboardEvent) {
+  onTabSampleCostLibraryNavigation(event: KeyboardEvent) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
       this.sampleCostLibraryNavigation();
     }
