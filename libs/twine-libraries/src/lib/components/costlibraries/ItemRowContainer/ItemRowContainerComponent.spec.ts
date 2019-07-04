@@ -21,6 +21,7 @@ import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costtype-row/costtype-templates';
 import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
 import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
+import { RowHelperColors } from '../../../utils/row-helper/row-helper';
 
 describe(ItemRowContainerComponent.name, () => {
   let comp: ItemRowContainerComponent;
@@ -165,6 +166,19 @@ describe(ItemRowContainerComponent.name, () => {
 
     fixture.detectChanges();
     helper.mustHaveIds([`${comp.id}-nocost`]);
+  });
+
+  it("should have right background colors", () => {
+    expect(comp.bgColor).toBe(RowHelperColors.newState);
+
+    comp.item.code = "ABC";
+    expect(comp.bgColor).toBe(RowHelperColors.default);
+
+    comp.onMouseEnter();
+    expect(comp.bgColor).toBe(RowHelperColors.hover);
+
+    comp.onExpandCollapseClick();
+    expect(comp.bgColor).toBe(RowHelperColors.hilite);
   });
 
   /* TODO: Finish
