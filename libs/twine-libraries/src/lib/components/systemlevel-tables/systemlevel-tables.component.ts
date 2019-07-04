@@ -48,10 +48,6 @@ export class SystemlevelTablesComponent implements OnInit {
   ];
   constructor(private readonly route: ActivatedRoute, private readonly router: Router) {}
 
-  get toolTipNewTable() {
-    return 'New Table';
-  }
-
   ngOnInit() {
     let item = new DropdownItem(this.getElementText('SystemLevelTableComponent_WorkBreakdownStructure(WBS)'));
     item.action = () => this.router.navigate([`/libraries/cost/wbsCreate`]);
