@@ -13,13 +13,11 @@ export class DrawingsResolverService implements Resolve<boolean> {
   }
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
-
     this.drawingsFacade.loadAll();
     this.drawingsFacade.loadAllScales();
 
-    // When not navigating from the estimate screen we don't want to wait for the resolver.
-    const { extras: { state: { from } = { from: '' } } = {} }  = this.router.getCurrentNavigation();
-    if (from !== 'estimates') { 
+    const { extras: { state: { loadAction } = { loadAction: '' } } = {} }  = this.router.getCurrentNavigation();
+    if (loadAction !== 'estimate-selected' || loadAction === 'estimate-created') {
       return of(true); 
     }
 
@@ -31,7 +29,11 @@ export class DrawingsResolverService implements Resolve<boolean> {
       filter(([drawingsLoaded, scalesLoaded]) => drawingsLoaded && scalesLoaded),
       switchMapTo(this.drawingsFacade.allDrawings$),
       tap(drawings => {
-        if (drawings.filter(x => x.isPhysicalDrawing).length > 0) { this.router.navigate(['takeoff']); }
+        if(drawings.filter(x => x.isPhysicalDrawing).length > 0) { 
+          this.router.navigate(['takeoff'])
+        } else {
+          this.router.navigate(['ticksheet']);
+        }
       }),
       mapTo(true),
     );

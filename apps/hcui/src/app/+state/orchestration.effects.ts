@@ -3,15 +3,22 @@ import { Effect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
 import { tap, filter, switchMapTo } from 'rxjs/operators'
 import { EstimatesActionTypes, EstimateSelected, AuthActionTypes, AuthFacade, CredentialService, CustomerActionTypes, LicenseActionTypes } from '@hcworkspace/persist';
+import { merge } from 'rxjs';
 
 @Injectable()
 export class OrchestrationEffects {
 
   @Effect({ dispatch: false })
-  navigateToDrawings$ = this.actions$.pipe(
-    ofType(EstimatesActionTypes.EstimateSelected),
-    filter(Boolean),
-    tap((action: EstimateSelected) => this.router.navigate(['drawings'], { state: { from : 'estimates'} })) 
+  navigateToDrawings$ = merge(
+    this.actions$.pipe(
+      ofType(EstimatesActionTypes.EstimateSelected),
+      filter(Boolean),
+      tap((action: EstimateSelected) => this.router.navigate(['drawings'], { state: { loadAction : 'estimate-selected'} }))),
+
+      this.actions$.pipe(
+        ofType(EstimatesActionTypes.EstimateCreated),
+        filter(Boolean),
+        tap((action: EstimateSelected) => this.router.navigate(['drawings'], { state: { loadAction : 'estimate-created'} }))),
   );
 
   @Effect({ dispatch: false})

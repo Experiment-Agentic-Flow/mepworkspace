@@ -69,7 +69,7 @@ export class EstimatesEffects {
           mergeMap(data =>
             [
               new EstimateCreated(data), 
-              new EstimateSelected(data.id)
+              //new EstimateSelected(data.id)
             ]
           ));
       },
