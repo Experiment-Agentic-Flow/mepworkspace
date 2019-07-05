@@ -68,21 +68,7 @@ describe('DrawingsResolverService', () => {
 
   });
 
-  it('should NOT redirect to take-off if the incoming request did not come from the estimates view component', () => {
-
-    const drawingsFacade = TestBed.get(DrawingsFacade);
-    spyOn(drawingsFacade, 'loadAll');
-    const router = TestBed.get(Router);
-    const navigateSpy = spyOn(router, 'navigate')
-    spyOn(router, 'getCurrentNavigation').and.returnValue({});
-
-    const route: ActivatedRouteSnapshot = <any>{};
-
-    subject.resolve(route, <any>{});
-    expect(navigateSpy).not.toHaveBeenCalled();
-  });
-
-  it('should redirect to take-off if there are any drawings when the incoming request came from the estimates view component', fakeAsync(() => {
+  it('should redirect to take-off if there are drawings and the navigation request came from the estimates view component', fakeAsync(() => {
 
     const router = TestBed.get(Router);
     const navigateSpy = spyOn(router, 'navigate')
@@ -98,7 +84,7 @@ describe('DrawingsResolverService', () => {
     spyOn(drawingsFacade, 'loadAllScales')
     spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('a', { a: true }));
     spyOnProperty(drawingsFacade, 'scalesLoaded$').and.returnValue(hot('a', { a: true }));
-    spyOnProperty(drawingsFacade, 'allDrawings$').and.returnValue(hot('a', { a: ['drawing'] }));
+    spyOnProperty(drawingsFacade, 'allDrawings$').and.returnValue(hot('a', { a: [{ isPhysicalDrawing: true }] }));
 
     const route: ActivatedRouteSnapshot = <any>{};
 
@@ -109,7 +95,21 @@ describe('DrawingsResolverService', () => {
 
   }));
 
-  it('should NOT redirect to take-off if there are no drawings when the incoming request came from the estimates view component', () => {
+  it('should NOT redirect to take-off if the navigation request did not come from the estimates view component', () => {
+
+    const drawingsFacade = TestBed.get(DrawingsFacade);
+    spyOn(drawingsFacade, 'loadAll');
+    const router = TestBed.get(Router);
+    const navigateSpy = spyOn(router, 'navigate')
+    spyOn(router, 'getCurrentNavigation').and.returnValue({});
+
+    const route: ActivatedRouteSnapshot = <any>{};
+
+    subject.resolve(route, <any>{});
+    expect(navigateSpy).not.toHaveBeenCalled();
+  });
+
+  it('should NOT redirect to take-off if there are no physical drawings when the navigation request came from the estimates view component', () => {
 
     const router = TestBed.get(Router);
     const navigateSpy = spyOn(router, 'navigate');
@@ -123,7 +123,7 @@ describe('DrawingsResolverService', () => {
     spyOn(drawingsFacade, 'loadAll');
     spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('a', { a: true }));
     spyOnProperty(drawingsFacade, 'scalesLoaded$').and.returnValue(hot('a', { a: true }));
-    spyOnProperty(drawingsFacade, 'allDrawings$').and.returnValue(hot('a', { a: [] }));
+    spyOnProperty(drawingsFacade, 'allDrawings$').and.returnValue(hot('a', { a: [ { isPhysicalDrawing: false}] }));
 
     const route: ActivatedRouteSnapshot = <any>{};
     const expected$ = hot('(a|)', { a: true });
@@ -152,7 +152,6 @@ describe('DrawingsResolverService', () => {
     expect(subject.resolve(route, <any>{})).toBeObservable(expected$);
     expect(navigateSpy).not.toHaveBeenCalled();
   });
-
 
   it('should wait until drawings data is available before resolving', () => {
 
