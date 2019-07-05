@@ -12,8 +12,8 @@ export class NavigationService {
       map(drawings => [
         { text: 'Drawings', link: '/drawings', dataTest: 'drawings-link' },
         { text: 'Systems', link: '/picklist', dataTest: 'systems-link'},
-        { text: 'Takeoff', link: drawings.length === 0 ? '/ticksheet' : '/takeoff' , dataTest: 'takeoff-link' },
-        { text: 'Summary', link: '/summary', dataTest:  'summary-link'   },
+        { text: 'Takeoff', link: drawings.filter(x=> x.isPhysicalDrawing).length === 0 ? '/ticksheet' : '/takeoff' , dataTest: 'takeoff-link' },
+        { text: 'Summary', link: '/summary', dataTest:  'summary-link' },
         { text: 'Closeout', link: '/closeout' , dataTest: 'closeout-link' }       
       ])
     );
