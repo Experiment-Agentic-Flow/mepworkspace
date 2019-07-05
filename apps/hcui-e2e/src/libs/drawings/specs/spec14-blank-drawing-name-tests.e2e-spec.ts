@@ -10,10 +10,11 @@ describe('Blank drawing name tests', () => {
 
     const estimateName = generateUniqueName('BlankDrawingNameTests');
 
-    beforeAll(async () => {
+    beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
         uploadFilesOneByOne('E4.05 Roof Level Power Plan.pdf','E3.05 Roof Level Lighting Plan.pdf');
+        done();
     });
 
     afterAll(() => {
@@ -34,16 +35,16 @@ describe('Blank drawing name tests', () => {
         expect(drawingsPage.getBlankDrawingNameErrorMessageText(0)).toEqual('Name is required.');
     });
 
-    it('FAILING !! - Test 4 - ensure that drawing name is reverted back to original name when clicked outside of edit box', () => {
+    it('Test 4 - ensure that drawing name is reverted back to original name when clicked outside of edit box', () => {
         drawingsPage.searchBox.click();
-        expect(drawingsPage.getDrawingName(0)).toEqual('E4.05 Roof Level Lighting Plan');
+        expect(drawingsPage.getDrawingName(0)).toEqual('E4.05 Roof Level Power Plan');
     });
 
     it('Test 5 - ensure that blank drawing name cannot be accepted using ENTER key', () => {
         drawingsPage.clickEditDrawingButton(0);
         drawingsPage.sendBackspaceInDrawingNameInputBox(0);
         drawingsPage.getEditDrawingNameInputBoxElement(0).sendKeys(protractor.Key.ENTER)
-        expect(drawingsPage.isBlankDrawingErrorMessageDisplayed(0)).toBeTruthy();
+        expect(drawingsPage.isBlankDrawingErrorMessageDisplayed(0)).toBeFalsy();
     });
 
     it('Test 6 - ensure that no blank drawing name error message is displayed after a new file upload is requested', () => {

@@ -60,7 +60,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     case DrawingsActionTypes.LoadDrawings: {
       state = {
         ...state,
-        loaded: false
+        selectedDrawingScaleId: null
       };
       break;
     }
@@ -75,14 +75,16 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     case DrawingsActionTypes.SelectDrawing: {
       state = {
         ...state,
-        selectedId: action.drawingId
+        selectedId: action.drawingId,
+        selectedDrawingScaleId: null
       };
       break;
     }
     case DrawingsActionTypes.ClearSelectedDrawing: {
       state = {
         ...state,
-        selectedId: null
+        selectedId: null,
+        selectedDrawingScaleId: null
       };
       break;
     }

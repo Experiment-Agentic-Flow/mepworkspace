@@ -2,7 +2,7 @@ import { NgModule, ModuleWithProviders, Injector } from '@angular/core'
 import { CommonModule } from '@angular/common';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { DrawingComponent } from './containers/drawing/drawing.component';
-import { AuthguardService } from '@hcworkspace/authenticate';
+import { MepAuthGuard } from '@hcworkspace/authenticate';
 import { RouterModule, Route } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
@@ -17,8 +17,6 @@ import {
   DxListModule,
   DxTextBoxModule,
   DxTooltipModule,
-
-
 } from 'devextreme-angular';
 
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
@@ -37,10 +35,10 @@ import { ScalesService } from './services/scales.service';
 import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.component';
 import { ShareModule } from '@hcworkspace/share';
 import { DrawingRotationComponent } from './components/drawing-rotation/drawing-rotation.component';
-import { DrawingselectComponent } from './components/drawingselect/drawingselect.component';
+import { UniqueDrawingNameValidatorDirective } from './components/drawing-list-item/unique-drawing-name.directive';
 
 export const drawingRoutes: Route[] = [
-  { path: '', component: DrawingComponent, canActivate: [AuthguardService] }
+  { path: '', component: DrawingComponent, canActivate: [MepAuthGuard] }
 ];
 
 @NgModule({
@@ -72,10 +70,10 @@ export const drawingRoutes: Route[] = [
   ],
   declarations: [
     DrawingSelectComponent, DrawingScaleComponent, DrawingRotationComponent, DrawingListComponent, FileUploadComponent, 
-    DrawingComponent, FileUploadComponent, DrawingListComponent, DrawingselectComponent,
-    DrawingListItemComponent, DrawingScaleComponent, DrawingRotationComponent],
+    DrawingComponent, FileUploadComponent, DrawingListComponent, DrawingSelectComponent,
+    DrawingListItemComponent, DrawingScaleComponent, DrawingRotationComponent, UniqueDrawingNameValidatorDirective],
   exports : [
-    DrawingSelectComponent, DrawingScaleComponent, DrawingRotationComponent, DrawingListComponent, FileUploadComponent, DrawingselectComponent
+    DrawingSelectComponent, DrawingScaleComponent, DrawingRotationComponent, DrawingListComponent, FileUploadComponent, DrawingSelectComponent
   ]
 
 })
