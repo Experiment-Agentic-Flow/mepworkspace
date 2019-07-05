@@ -26,9 +26,7 @@
           [columnAutoWidth]="true" [showBorders]=true [hoverStateEnabled]="true"
           (onCellPrepared)="onCellPrepared($event)" [noDataText]="noDataText" (onRowInserted)="onRowUpdating($event)"
           (onRowUpdating)="onRowUpdating($event)" (onInitNewRow)="onInitNewRow($event)"
-          (onEditingStart)="onEditingStart($event)" [allowColumnResizing]="false"
-          (onRowPrepared)="onRowPrepared($event)" (onRowPrepared)="rowPreparedHandler($event)"
-          (onRowClick)="rowClicked($event)">
+          (onEditingStart)="onEditingStart($event)" [allowColumnResizing]="false">
 
 
           <div *ngIf="!enableOST">

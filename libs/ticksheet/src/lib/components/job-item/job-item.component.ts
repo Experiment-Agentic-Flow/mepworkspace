@@ -45,8 +45,8 @@ export class JobItemComponent implements OnInit {
     this.jobItemCopy.shortDescription = this.jobItem.itemType ? 'pipe' : 'other';
     this.jobItemCopy.estimateId = this.jobItem.estimateId;
     this.jobItemCopy.itemName = this.jobItem.itemName;
-    this.jobItemCopy.laborHours = this.jobItem.laborHours;
-    this.jobItemCopy.unitPrice = this.jobItem.unitPrice;
+    this.jobItemCopy.laborHours = this.jobItem.laborHours ? this.jobItem.laborHours : 0.000;
+    this.jobItemCopy.unitPrice = this.jobItem.unitPrice ?  this.jobItem.unitPrice : 0.00;
     this.jobItemCopy.picklistId = this.jobItem.picklistId;
     //devnote: concatenate sizeOne, sizeTwo and SizeThree separating sizeOne and SizeTwo by an 'x' and separating sizeTwo and sizeThree by an 'x' for a single size datafield to send to data layer
     let jobItemSizeCollapse = this.jobItem.sizeOne;
