@@ -10,6 +10,7 @@ import { ContractPayloadModel } from '../models/subContractors';
 import { FinalPricingPayloadModel } from '../models/finalPricing';
 import { LaborPayloadModel } from '../models/labor';
 import { BreakdownPayloadModel } from '../models/breakdown';
+import { FinalPricingModel } from '../closeout.reducer';
 
 @Injectable({
   providedIn: 'root'
@@ -92,8 +93,9 @@ export class CloseoutService {
   //END SUBCONTRACTORS
 
   //BEGIN FINALPRICING
-    getFinalPricing(estimateId): Observable<FinalPricingPayloadModel> {
-      return this.httpClient.get<FinalPricingPayloadModel>(this.config.closeoutURI + '/finalpricing/' + estimateId).pipe(
+    getFinalPricing(estimateId, subTotalMaterialCost): Observable<FinalPricingPayloadModel> {
+      const getFinalPricingPayload: FinalPricingModel = { estimateId: estimateId, materialSubTotal: subTotalMaterialCost }
+      return this.httpClient.post<FinalPricingPayloadModel>(this.config.closeoutURI + '/finalpricing/subtotal', getFinalPricingPayload).pipe(
         catchError(this.handleError('get closeout final pricing', null)
         ));
     }

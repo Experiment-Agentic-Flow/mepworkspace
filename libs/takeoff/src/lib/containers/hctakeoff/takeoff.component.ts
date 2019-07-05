@@ -100,6 +100,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   activeCommandSub: any;
   scaleChangedReload = false;
   activeScaleSub: any;
+  currentRotation = 0;
 
   collapseVisible = true;
   constructor(
@@ -182,7 +183,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       )
       .subscribe(([isLoaded, allTakeoffData]) => {
         if (isLoaded) {
-          this.activeAnnotations = null;
+        //  this.activeAnnotations = null;
           this.activeAuditTrail = null;
           this.activeAnnotations = this.combineTakeoff(allTakeoffData);
           this.activeAuditTrail = this.combineAuditTrail(allTakeoffData);
@@ -491,6 +492,10 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
   onHoverPanelEvent(id) {
     this.selectDrawingById(id);
+  }
+
+  onRotationChangedEvent(event){
+    this.currentRotation = this.activeDrawing.rotation;
   }
 
   private setActiveCommand(command: CanvasCommand, message) {
