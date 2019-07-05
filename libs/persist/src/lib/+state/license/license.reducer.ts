@@ -1,15 +1,22 @@
 import { License } from './license.reducer';
 import { LicenseAction, LicenseActionTypes } from './license.actions';
+import { AuthActionTypes, AuthActionsUnion } from '../authenticate/actions/actions';
 
-/**
- * Interface for the 'License' data used in
- *  - LicenseState, and
- *  - licenseReducer
- *
- *  Note: replace if already defined in another module
- */
+export interface IFeatureToggle {
+  PriceSummary: boolean;
+  IndirectLabor: boolean;
+  BreakdownFactor: boolean;
+}
 
-/* tslint:disable:no-empty-interface */
+export const LICENSE_FEATURE_KEY = 'license';
+
+export class FeatureToggleData implements IFeatureToggle {
+  PriceSummary: boolean;  
+  IndirectLabor: boolean;
+  BreakdownFactor: boolean;
+  TruestEventLog: boolean;
+}
+
 export interface License {
   licenseId: string;
   userId: string;
@@ -36,6 +43,9 @@ export interface LicenseState {
   customerClaimAcquired: boolean;
   licenseValid: boolean;
   validationComplete: boolean;
+  trialRequestSucceeded: boolean;
+  featureFlags: string[];
+  flagsLoaded: boolean;
 }
 
 export const initialStateLicense: LicenseState = {
@@ -44,12 +54,16 @@ export const initialStateLicense: LicenseState = {
   license: null,
   customerClaimAcquired: false,
   licenseValid: false,
-  validationComplete: false
+  validationComplete: false,
+  trialRequestSucceeded: false,
+  featureFlags: null,
+  flagsLoaded: false
+
 };
 
 export function licenseReducer(
   state: LicenseState = initialStateLicense,
-  action: LicenseAction
+  action: LicenseAction | AuthActionsUnion
 ): LicenseState {
   switch (action.type) {
     case LicenseActionTypes.LicenseSelected: {
@@ -104,7 +118,6 @@ export function licenseReducer(
       break;
     }
 
-
     case LicenseActionTypes.ValidationError: {
       state = {
         ...state,
@@ -113,6 +126,37 @@ export function licenseReducer(
       };
       break;
     }
+
+    case LicenseActionTypes.TrialRequestSuccess: {
+      state = {
+        ...state,
+        trialRequestSucceeded: true
+      };
+      break;
+    }
+
+    case LicenseActionTypes.TrialRequestError: {
+      state = {
+        ...state,
+        trialRequestSucceeded: false
+      };
+      break;
+    }
+
+    case AuthActionTypes.SetToken: {
+      state = initialStateLicense;
+      break;
+    }
+
+    case LicenseActionTypes.FeatureFlagSuccess: {
+      state = {
+        ...state,
+        featureFlags: action.payload,
+        flagsLoaded: true
+      };
+      break;
+    }
+
 
   }
   return state;

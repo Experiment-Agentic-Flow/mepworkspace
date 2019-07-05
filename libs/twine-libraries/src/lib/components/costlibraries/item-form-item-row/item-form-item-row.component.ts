@@ -52,7 +52,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     public dataEntryLogics: DataEntryLogic[] = [];
     public label: string;
     public iconName: string;
-    public textInputLogicItemCode: TextInputLogic;
+    public logicItemCode: DataEntryLogic;
     private itemKeyFieldName: string;
     private _itemRow: ItemRow;
     private nameof = <T>(name: keyof T) => name;
@@ -72,7 +72,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     }
     */
 
-    constructor(private itemService: CostLibraryItemService) {
+    constructor(public itemService: CostLibraryItemService) {
         this.label = "";
         this.iconName = "";
         this.itemKeyFieldName = this.nameof<Item>("code") as string;
@@ -131,15 +131,19 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
                     }
 
                     logic = new DataEntryLogic(elementId, value, entry, this.valueChanged);
+                    logic.errorStateChanged = this.errorStateChanged;
 
                     if (entry.fieldName === this.itemKeyFieldName) {
-                        this.textInputLogicItemCode = logic.textInputLogic;
-                        this.textInputLogicItemCode.validatorKey = () => this.validateItemCodeOnKey();
-                        this.textInputLogicItemCode.validatorBlur = () => this.validateItemCodeOnBlur();
+                        this.logicItemCode = logic;
+                        this.logicItemCode.textInputLogic.validatorKey = () => this.validateItemCodeOnKey();
+                        this.logicItemCode.textInputLogic.validatorBlur = () => this.validateItemCodeOnBlur();
                         
                         logic.textInputRestoreFocusOnError = true;
-                    } else if (entry.fieldName === this.nameof<Item>("formulaId"))
+                    } else if (entry.fieldName === this.nameof<Item>("formulaId")) {
                         this.setupFormulaLogic(logic);
+                    } else {
+
+                    }
                 }
 
                 if (logic) {
@@ -153,8 +157,22 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         }
     }
 
+    private errorStateChanged = (elementId: string, inErrorState: boolean) => {
+        const alreadyThere = this.itemRow.errorIds.any(id => id === elementId);
+        if (alreadyThere && inErrorState)
+            return;
+        
+        if ( ! alreadyThere && ! inErrorState)
+            return;
+
+        if (inErrorState)
+            this.itemRow.errorIds.push(elementId);
+        else 
+            this.itemRow.errorIds.remove(elementId);
+    }
+
     // the callback function for handling changes
-    private valueChanged = (id: string, fieldName: string, dataType: DataType, newValue: any) => {
+    protected valueChanged = (id: string, fieldName: string, dataType: DataType, newValue: any) => {
         // handle the checkbox combo as the array of ids that it is
         if (fieldName === "costTypes") {
             let selectedIds: string[]; // = newValue;
@@ -162,7 +180,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
                 selectedIds = newValue;
 
             if (selectedIds != undefined)
-                this.addOrRemoveCostTypes(selectedIds);
+                this.changeSetOfCostsForItem(selectedIds);
         } else {
             // regular fields
             let oldValue = FieldUtils.getFieldValue(this.item, fieldName);
@@ -174,7 +192,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
             if (oldValue != newValue) {
                 // if we have an undefined key for the item and we enter the key field, we create the record
                 if (fieldName === this.itemKeyFieldName && this.item[this.itemKeyFieldName] === undefined) {
-                    this.addItem(newValue, this.itemKeyFieldName);
+                    this.addItem(this.itemKeyFieldName, newValue);
                 } else {
                     this.updateItem(fieldName, newValue);
                 }
@@ -183,13 +201,13 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     };
 
     // 
-    private addItem(itemKey: string, fieldName: string) {
-        const values = {};
+    private addItem(fieldName: string, itemKey: string) {
+        let values = {};
         values[fieldName] = itemKey;
 
         // we need to consider that the user might have done a "duplicate" on an existing item, in which case
         // the item might be completely populated and it is just waiting for the user to enter the key field to
-        // trigger adding to th edb
+        // trigger adding to the db
 
         // gather up any assigned costs
         const costs = {};
@@ -200,13 +218,6 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
                 const existing = this.item.costs[key];
                 if (existing)
                     costs[key] = existing.toDto();
-                else {
-                    // things work much better if we populate the dictionary with cost type codes 
-                    // and an empty record (actually, null is what we need) so that the C# costLibrary service has 
-                    // something to work with on Patch.  Unfortutaly our JSON data does not go through to mongodb as easily as we 
-                    // would like it to because of C# layer 
-                    costs[key] = null; // yes, null.
-                }
             });                        
         });
 
@@ -232,33 +243,55 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
                 values[key] = value;
         });
         
-        // do the create
-        this.itemService.add(values).subscribe(data => {
-            const itemReturned = data;
-            this.item[fieldName] = itemKey;
-            this.item.id = itemReturned[this.nameof<Item>("id")];
+        if (this.itemService) {
+            // do the create
+            this.itemService.add(values).subscribe(itemReturned => {
+                const idKey = this.nameof<Item>("id");
+                this.item[fieldName] = itemKey;
+                this.item.id = itemReturned[idKey];
+                //console.log("itemService add succeeded: " + JSON.stringify(this.item));
 
-            // Tell others that the item is added to DB
-            this.fieldChanged.emit({fieldName: "id", newValue: this.item.id});
-        },
-        error => {
-            // TODO: show error state
-            console.log("error creating item " + error);
-        });
+                // Send added item to others (IRC and CL)
+                values = {};
+                values[idKey] = this.item.id;
+                // Requires fieldName
+                values["fieldName"] = idKey;
+                this.fieldChanged.emit({itemRow: this.itemRow, item: this.item, values: values});
+            },
+            error => {
+                // TODO: show error state
+                console.log("itemService add failed: " + error);
+            });
+        }
     }
 
     private updateItem(fieldName: string, newValue: any) {
-        const patch = new JsonPatch();
+        const oldValue = this.item[fieldName];
 
-        // TODO: Double check any missing props
+        const patch = new JsonPatch();
+        // replace works for existing ones, use add for new ones
         patch.replace(fieldName, newValue);
-        this.itemService.update(this.item.id, patch).subscribe(nullReturned => {
-            this.item[fieldName] = newValue;
-        },
-        error => {
-            // TODO: show error state
-            console.log("error updating cost " + error);
-        });
+        if (this.itemService) {
+            this.itemService.update(this.item.id, patch).subscribe(nullReturned => {
+                //console.log("itemService patch succeeded: " + JSON.stringify(patch));
+                this.item[fieldName] = newValue;
+
+                if (fieldName === this.nameof<Item>("code")){
+                    // Send updated code to CL, which will update filter
+                    const values = {};
+                    values[fieldName] = newValue;
+                    // Requires these
+                    values["fieldName"] = fieldName;
+                    values["oldValue"] = oldValue;
+                    this.fieldChanged.emit({itemRow: this.itemRow, item: this.item, values: values});
+                }
+            },
+            error => {
+                // TODO: show error state
+                console.log("itemService patch failed: " + error);
+                console.log("     Patch data: " + JSON.stringify(patch));
+            });
+        }
     }
 
 
@@ -310,49 +343,80 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
 
     
     validateItemCodeOnKey(): boolean {
-        const itemKey = this.textInputLogicItemCode.value;
+        const textInputLogicItemCode = this.logicItemCode.textInputLogic;
+        const itemKey = textInputLogicItemCode.value;
         let errorCode = "";
+        let errorArgs = {};
 
-        if (itemKey && !itemKey.isAlphaNumericSpecials()) {
-            errorCode = "FieldDataError_FieldMustBeSpecial";
+        if (itemKey && !itemKey.isControlCharacterFree()) {
+            errorCode = "FieldDataError_FieldMustBeControlCharacterFree";
         }
 
-        this.textInputLogicItemCode.errorCode = errorCode;
+        if  ( ! errorCode) {
+            const maxLength = ItemDto.constraints.code.maxLength;
+            
+            if (maxLength != undefined && itemKey.length > maxLength) {
+                errorCode = "FieldDataError_FieldMustBeFewerChars"; 
+                errorArgs = { maxLength: maxLength }; 
+            }
+        }
+
+        if (this.errorStateChanged) {
+            if ((textInputLogicItemCode.errorCode === "") !== (errorCode === ""))
+                this.errorStateChanged(this.logicItemCode.id, errorCode !== "");
+        }
+
+        textInputLogicItemCode.errorCode = errorCode;
+        textInputLogicItemCode.errorArgs = errorArgs;
         return errorCode == "";
     }
 
     validateItemCodeOnBlur(): boolean {
         let errorCode = "";
         let errorArgs = {};
-        const itemKey = this.textInputLogicItemCode.value;
+        const textInputLogicItemCode = this.logicItemCode.textInputLogic;
+        const itemKey = textInputLogicItemCode.value;
 
         if ( ! itemKey) {
             errorCode = "FieldDataError_FieldIsRequired"; 
         } else {
 
-            if ( ! this.textInputLogicItemCode.hasChanges)
+            if ( ! this.logicItemCode.textInputLogic.hasChanges)
                 return;
             
-            const maxLength = 30; // TODO: get this elsewhere
-            
-            if (itemKey.length  > maxLength) {
-                errorCode = "FieldDataError_FieldMustBeFewerChars"; 
-                errorArgs = { maxLength: maxLength }; 
-            } else  if (this.testItemUniqueItemCode != undefined) {
-                // check if key field is in use by another
-                const isUnique = this.testItemUniqueItemCode.isUnique(this.itemRow, itemKey);
-                if (! isUnique) {
-                    const fieldInfo = this.columnInfos.firstOrDefault(ci => ci.fieldName == this.itemKeyFieldName);
-                    const fieldDisplayName = fieldInfo ? fieldInfo.fieldDisplayName : this.itemKeyFieldName;
+            if (itemKey && !itemKey.isControlCharacterFree()) {
+                errorCode = "FieldDataError_FieldMustBeControlCharacterFree";
+            } else {
+                const maxLength = ItemDto.constraints.code.maxLength
+                const minLength = ItemDto.constraints.code.minLength
+                
+                if (itemKey.length > maxLength) {
+                    errorCode = "FieldDataError_FieldMustBeFewerChars"; 
+                    errorArgs = { maxLength: maxLength }; 
+                } else if (minLength != undefined && itemKey.length  < minLength) {
+                    errorCode = "FieldDataError_FieldMustBeMoreChars"; 
+                    errorArgs = { minLength: minLength };             
+                } else  if (this.testItemUniqueItemCode != undefined) {
+                    // check if key field is in use by another
+                    const isUnique = this.testItemUniqueItemCode.isUnique(this.itemRow, itemKey);
+                    if (! isUnique) {
+                        const fieldInfo = this.columnInfos.firstOrDefault(ci => ci.fieldName == this.itemKeyFieldName);
+                        const fieldDisplayName = fieldInfo ? fieldInfo.fieldDisplayName : this.itemKeyFieldName;
 
-                    errorCode = "FieldDataError_FieldValueAlreadyExists"; 
-                    errorArgs = { fieldDisplayName: fieldDisplayName, assetType: "Cost Library Item" }; // TODO: i18n
+                        errorCode = "FieldDataError_FieldValueAlreadyExists"; 
+                        errorArgs = { fieldDisplayName: fieldDisplayName, assetType: "Cost Library Item" }; // TODO: i18n
+                    }
                 }
             }
         }
 
-        this.textInputLogicItemCode.errorCode = errorCode;
-        this.textInputLogicItemCode.errorArgs = errorArgs;
+        if (this.errorStateChanged) {
+            if ((textInputLogicItemCode.errorCode === "") !== (errorCode === ""))
+                this.errorStateChanged(this.logicItemCode.id, errorCode !== "");
+        }
+
+        textInputLogicItemCode.errorCode = errorCode;
+        textInputLogicItemCode.errorArgs = errorArgs;
         return errorCode == "";
     }
 
@@ -363,8 +427,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         if ( ! costTypes)
             return selectedIds;
 
-        // assumption: if there are item.costsCenterCosts, use the first on, else use item.costs
-        let costs = this.itemRow.item.costs;
+        const costs = this.itemRow.item.costs;
         
         if (costs) {
             Object.keys(costs).forEach(key => {
@@ -391,119 +454,133 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     }
 
     // the list of CostType Ids has changed, apply the change
-    addOrRemoveCostTypes(selectedIds: string[]): void {
+    changeSetOfCostsForItem(selectedIds: string[]): void {
         const costTypes = this.itemRow.collections.systemCostTypes;
         const costTypesToAdd: CostType[] = [];
         const costTypesToRemove: CostType[] = [];
-        const unSelectedIds: string[] = [];
+        const item = this.itemRow.item;
+        const costTypesInUse: CostType[] = [];
+ 
+        // figure out which types are in use already
+        Object.keys(item.costs).forEach(key => {
+            const costItem = item.costs[key];
+            if ( ! costTypesInUse.includes(costItem.costType))
+                costTypesInUse.push(costItem.costType);
+        });
 
-        if ( ! costTypes)
-            return;
+        // figure out which types are in the new list
+        // Changed to costTypes from allCostTypes
+        // TODO: Find out where allCostTypes comes from
+        const costTypesInSelectedList = costTypes.filter(costType => selectedIds.any(id => id === costType.id));
 
-        // figure out which types have been added
+        // now find the ones to add and the ones to remove
         costTypes.forEach(costType => {
-            if (selectedIds.findIndex(costTypeId => costTypeId === costType.id) >= 0) {
+            if ( ! costTypesInUse.includes(costType) && costTypesInSelectedList.includes(costType))
                 costTypesToAdd.push(costType);
-            } else {
-                unSelectedIds.push(costType.id);
-            }
-        });
-        
-        // figure out which types have been removed
-        this.itemRow.costItems.forEach(costItem => {
-            if (costItem.costType && costItem.costType.id != undefined) {// && ! costItem.isDeleted) {
-                const costType = costTypes.firstOrDefault(ct => ct.id === costItem.costType.id);
-                // remove if already in add list
-                costTypesToAdd.remove(costType);
 
-                /* is the costType in the unselected list?  In so, remove it */
-                if (unSelectedIds.findIndex(costTypeId => costTypeId === costItem.costType.id) >= 0) {
-                    costTypesToRemove.push(costItem.costType);
-                }
-            }
+            if (costTypesInUse.includes(costType) && ! costTypesInSelectedList.includes(costType))
+                costTypesToRemove.push(costType);
         });
 
-        // emit the results of the adds
         costTypesToAdd.forEach(costType => {
-            if (this.itemService)
-                this.costItemAdd(costType);
-            else if (this.costItemAdded)
+            this.costItemAdd(costType);
+            // emit the results of the adds in case anyone is interested
+            if (this.costItemAdded)
                 this.costItemAdded.emit(costType);
          });
 
         // TODO: add warning?
-        // emit the results of the removes
         costTypesToRemove.forEach(costType => {
-            if (this.itemService)
-                this.costItemRemove(costType);
-            else if (this.costItemRemoved)
+            this.costItemRemove(costType);
+            // emit the results of the adds in case anyone is interested
+            if (this.costItemRemoved)
                 this.costItemRemoved.emit(costType);
         });
      
     }
 
     costItemAdd(costType: CostType) {
-        const patch = new JsonPatch();
         const costCenters = this.costCentersOrNotArray();
     
-        costCenters.forEach(costCenter => {
-            // the service expects a dotted path to the fields that have changed
-            const costPath = FieldUtils.composeCostPath(costType, costCenter);
-            const costs = {};
-            if (costType)
-                costs[this.nameof<CostDto>("costTypeId")] = costType.id;
-            
-            if (costCenter)
-                costs[this.nameof<CostDto>("costCenterId")] = costCenter.id;
-
-            patch.replace(costPath, costs);
-        });
-
-        // send all the updates in one go.  The service should return success when it has saved everything successfully
-        this.itemService.update(this.item.id, patch).subscribe(nullReturned => {
+        if ( ! this.itemService) {
+            this.updateForAdd(costType, costCenters);
+        } else {
+            // send all the updates in one go.  The service should return success when it has saved everything successfully
+            const patch = new JsonPatch();
             costCenters.forEach(costCenter => {
-                const costItem = new CostItem();
-                costItem.costType = costType;
-                costItem.costCenter = costCenter;
-                const costKey = FieldUtils.composeCostKey(costType, costCenter);
-                if ( ! this.itemRow.item.costs)
-                    this.itemRow.item.costs = {};
+                // the service expects a dotted path to the fields that have changed
+                const costPath = FieldUtils.composeCostPath(costType, costCenter);
+                const costs = {};
+                if (costType)
+                    costs[this.nameof<CostDto>("costTypeId")] = costType.id;
                 
-                this.itemRow.item.costs[costKey] = costItem;
+                if (costCenter)
+                    costs[this.nameof<CostDto>("costCenterId")] = costCenter.id;
+    
+                patch.add(costPath, costs);
             });
 
-            this.itemRow.loadItemRowCostItems();            
-        },
-        error => {
-            // TODO: show error state
-            console.log("error updating cost " + error);
+            this.itemService.update(this.item.id, patch).subscribe(nullReturned => {
+                //console.log("itemService patch succeeded: " + JSON.stringify(patch));
+                this.updateForAdd(costType, costCenters);
+            },
+            error => {
+                // TODO: show error state
+                console.log("itemService patch failed: " + error);
+                console.log("     Patch data: " + JSON.stringify(patch));
+            });
+        }
+    }
+
+    updateForAdd(costType: CostType, costCenters: CostCenter[]) {
+        costCenters.forEach(costCenter => {
+            const costItem = new CostItem();
+            costItem.costType = costType;
+            costItem.costCenter = costCenter;
+            const costKey = FieldUtils.composeCostKey(costType, costCenter);
+            if ( ! this.itemRow.item.costs)
+                this.itemRow.item.costs = {};
+            
+            this.itemRow.item.costs[costKey] = costItem;
         });
+
+        this.itemRow.loadItemRowCostItems();            
 
     }
 
     costItemRemove(costType: CostType) {
-        const patch = new JsonPatch();
         const costCenters = this.costCentersOrNotArray();
 
-        costCenters.forEach(costCenter => {
-            const costPath = FieldUtils.composeCostPath(costType, costCenter);
-
-            patch.replace(costPath, null); // yes, null.  Make C# happy
-        });
-
-        this.itemService.update(this.item.id, patch).subscribe(nullReturned => {
+        if ( ! this.itemService) {
+            this.updateForRemove(costType, costCenters);
+        } else {
+            const patch = new JsonPatch();
             costCenters.forEach(costCenter => {
-                const costKey = FieldUtils.composeCostKey(costType, costCenter);
-                const costs = this.item.costs; 
-                delete(this.item.costs[costKey]);
+                const costPath = FieldUtils.composeCostPath(costType, costCenter);
+    
+                patch.remove(costPath);
             });
-            
-            this.itemRow.loadItemRowCostItems();            
-        },
-        error => {
-            // TODO: show error state
-            console.log("error updating cost " + error);
+    
+            this.itemService.update(this.item.id, patch).subscribe(nullReturned => {
+                //console.log("itemService patch succeeded: " + JSON.stringify(patch));
+                this.updateForRemove(costType, costCenters);
+            },
+            error => {
+                // TODO: show error state
+                console.log("itemService patch failed: " + error);
+                console.log("     Patch data: " + JSON.stringify(patch));
+            });
+        }
+    }
+
+    updateForRemove(costType: CostType, costCenters: CostCenter[]) {
+        costCenters.forEach(costCenter => {
+            const costKey = FieldUtils.composeCostKey(costType, costCenter);
+            const costs = this.item.costs; 
+            delete(this.item.costs[costKey]);
         });
+        
+        this.itemRow.loadItemRowCostItems();            
     }
 
     costCentersOrNotArray() {
@@ -554,8 +631,8 @@ class ItemFormRowColumns {
         //{ fieldDisplayName: "id", fieldName: "id", dataType: DataType.String, format: "", align: "left", width: "150", dataEntryMode: DataEntryMode.TextInput },
         { fieldDisplayName: "Code", fieldName: "code", "dataType": DataType.String, format: "", align: "left", width: "150", "dataEntryMode": DataEntryMode.TextInput, rules: new TextInputRules(ItemDto.constraints.code.minLength, ItemDto.constraints.code.maxLength) },
         { fieldDisplayName: "Description", fieldName: "description", dataType: DataType.String, format: "", align: "left", width: "500", dataEntryMode: DataEntryMode.TextInput, rules: new TextInputRules(ItemDto.constraints.description.minLength, ItemDto.constraints.description.maxLength) }, 
-        { fieldDisplayName: "Unit", fieldName: "takeoffUnit", dataType: DataType.String, format: "", align: "center", width: "150", "dataEntryMode": DataEntryMode.TextInput, rules: new TextInputRules(ItemDto.constraints.takeoffUnit.minLength, ItemDto.constraints.takeoffUnit.maxLength) },
         { fieldDisplayName: "Formula", fieldName: "formulaId", dataType: DataType.Number, format: "", align: "left", width: "250", "dataEntryMode": DataEntryMode.ComboBox },
+        { fieldDisplayName: "Unit", fieldName: "takeoffUnit", dataType: DataType.String, format: "", align: "center", width: "150", "dataEntryMode": DataEntryMode.TextInput, rules: new TextInputRules(ItemDto.constraints.takeoffUnit.minLength, ItemDto.constraints.takeoffUnit.maxLength) },
         /* will use the "costTypes" as  fieldname for costTypes, it is not a real field on the estimateItem */
         { fieldDisplayName: "Cost Types", fieldName: "costTypes", dataType: DataType.Object, format: "", align: "left", width: "250", "dataEntryMode": DataEntryMode.CheckboxComboBox },
         ];

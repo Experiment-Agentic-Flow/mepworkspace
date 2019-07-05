@@ -1,3 +1,4 @@
+import { SystemOrder } from './../../../../../persist/src/lib/item/models/picklist.model';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AdminpicklistComponent } from './adminpicklist.component';
@@ -9,8 +10,15 @@ import { Store } from '@ngrx/store';
 import { MockComponent } from 'ng-mocks';
 import { PicklistComponent } from '../../components/picklist/picklist.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { Input, Directive } from '@angular/core';
 
 describe('AdminpicklistComponent', () => {
+
+  @Directive({ selector: '[mepBusy]' })
+  class BusyStubDirective {
+    @Input() mepBusy;
+    @Input() mepBusySize;
+  }
   let component: AdminpicklistComponent;
   let fixture: ComponentFixture<AdminpicklistComponent>;
   let storeStub: Store<any>;
@@ -26,7 +34,9 @@ describe('AdminpicklistComponent', () => {
       getFittingDetail(e) {},
       partCheckUnique(e) {},
       picklistNameCheckUnique(e) {},
-      picklistSentToUpdate(e) {}
+      picklistSentToUpdate(e) {},
+      systemsSentToUpdate(e) {},
+      systemsCheckReordered(e) {},
     };
 
 
@@ -36,7 +46,7 @@ describe('AdminpicklistComponent', () => {
         RouterTestingModule,
         HttpClientTestingModule,
       ],
-      declarations: [AdminpicklistComponent, MockComponent(PicklistComponent)],
+      declarations: [AdminpicklistComponent, MockComponent(PicklistComponent), BusyStubDirective],
       providers: [
         { provide: Store, useFactory: () => storeStub },
         { provide: PersistConfigService, useValue: {}},
@@ -90,7 +100,7 @@ describe('AdminpicklistComponent', () => {
       imageBase64: '',
       tid: null,
       parts: [],
-      systems: [],
+      systemOrder: [],
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
@@ -111,6 +121,15 @@ it('should call save on add item', () => {
   spyOn(component, 'onSaveSystemWithPicklist');
   
   component.selectedPicklistId = 'abc';
+
+  const systemOrderView: SystemOrder = {
+    systemId: null,
+    order: null
+  };
+  const systemOrder: SystemOrder[] = new Array<SystemOrder>();
+  systemOrderView.systemId = '123';
+  systemOrderView.order = 1;
+  systemOrder.push(systemOrderView);
   const foo: PickListViewModel = {
     id: 'abc',
     context: ContextSetting.Seed,
@@ -120,7 +139,7 @@ it('should call save on add item', () => {
     imageBase64: '',
     tid: null,
     parts: [],
-    systems: [],
+    systemOrder: systemOrder,
     createdDate: null,
     modifiedDate: null,
     jobItem: false,
@@ -200,7 +219,7 @@ it('should check unique before saveing part', () => {
     imageBase64: '',
     tid: null,
     parts: [],
-    systems: [],
+    systemOrder: [],
     createdDate: null,
     modifiedDate: null,
     jobItem: false,
@@ -232,7 +251,7 @@ it('should check plist name p', () => {
     imageBase64: '',
     tid: null,
     parts: [],
-    systems: [],
+    systemOrder: [],
     createdDate: null,
     modifiedDate: null,
     jobItem: false,
@@ -276,7 +295,7 @@ it('should verify system name 2', () => {
 
 });
 
-fit('should ask for confirmation prior to delete', () => {
+it('should ask for confirmation prior to delete', () => {
   const foo : SystemViewModel = {
     id: 'abc',
     context: ContextSetting.Seed,
@@ -296,7 +315,7 @@ fit('should ask for confirmation prior to delete', () => {
   expect(confirmSpy).toHaveBeenCalled();
 });
 
-fit('should call on save when delete confirmed', () => {
+it('should call on save when delete confirmed', () => {
   const foo : SystemViewModel = {
     id: 'abc',
     context: ContextSetting.Seed,
@@ -330,7 +349,7 @@ it('should save system with picklist', () => {
     imageBase64: '',
     tid: null,
     parts: [],
-    systems: [],
+    systemOrder: [],
     createdDate: null,
     modifiedDate: null,
     jobItem: false,

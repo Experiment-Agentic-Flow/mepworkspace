@@ -11,7 +11,8 @@ import {
   SimpleChange
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
-import { takeWhile, withLatestFrom } from 'rxjs/operators';
+import { takeWhile, map, withLatestFrom } from 'rxjs/operators';
+import { combineLatest, Observable } from 'rxjs';
 import { DomSanitizer } from '@angular/platform-browser';
 
 import {
@@ -26,12 +27,14 @@ import {
   AuditTrailRecord,
   CreateJobItemModel,
   CustomSizeData,
-  TakeoffFacade
+  TakeoffFacade,
+  TakeoffViewModel
 } from '@hcworkspace/persist';
 
 import { NewJobItemViewModel, CustomSizeViewModel } from '@hcworkspace/persist';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Scale, DrawingsFacade } from '@hcworkspace/drawings';
+import { HotkeysService, Hotkey } from 'angular2-hotkeys';
 
 @Component({
   selector: 'mep-takeoff-ticksheet',
@@ -44,7 +47,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @Input() activeCommand: CanvasCommand;
   @Input() currencyCode: string;
 
-  @Input() activeDrawing: any;//pre-existing condition
+  @Input() activeDrawing: any; //pre-existing condition
   @Input() showInstructions: boolean;
   @Input() calculatedScale: Scale;
 
@@ -67,11 +70,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   filteredSizes: any;
   isGridClicked = false;
   showSearch = false;
-  //not sure of a better way to test these built in devextreme handlers
-  //so I'm setting a bool and asserting against it.
-  //todo make more better
   addRowInit = false;
-  addItemEvent = false;
   isEditing = false;
   editIndex = null;
   drawMode = true; //default to draw takeoff mode
@@ -98,21 +97,29 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild('groupedSystemsSelectBox') groupedSystemsSelectBox;
   @ViewChild('groupedItemsSelectBox') groupedItemsSelectBox;
   @ViewChild('sizesSelectBox') sizesSelectBox;
+
+  isPhysicalDrawing$: Observable<boolean>;
+  isStartTakeoffAllowed$: Observable<boolean>;
+  allTakeoff$: Observable<TakeoffViewModel[]>;
+
+  takeoffLoaded$ = this.takeoffFacade.loaded$;
   activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
-  allTakeoff$ = this.takeoffFacade.allTakeoff$;
+  auditTrail$ = this.takeoffFacade.auditTrail$;
   showTakeoffInstruction = true;
   ticksheetCollapsed: boolean;
   gridNoTakeoff = false;
+  sizeLov = ['1/4', '3/8', '1/2', '3/4', '1', '1-1/4', '1-1/2', '2', '2-1/4', '2-1/2', '3', '3-1/4', '3-1/2', '4', '4-1/4', '4-1/2', '5', '6', '7', '8', '9', '10', '11', '12'];
   constructor(
     private estimatesService: EstimatesFacade,
     public sanitizer: DomSanitizer,
     private toolsService: ToolsService,
-    private ticksheetService: TicksheetService,
+    public ticksheetService: TicksheetService,
     private logsFacade: LogsFacade,
     private picklistService: PicklistsFacade,
     private drawingsFacade: DrawingsFacade,
-    private takeoffFacade: TakeoffFacade
-  ) { }
+    private takeoffFacade: TakeoffFacade,
+    private hotkeysService: HotkeysService
+  ) {}
 
   ngOnInit() {
     //devnote: these are our flattened systems for the ticksheet
@@ -120,40 +127,58 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.loadPicklistParts();
     this.onloadPicklistParts();
     this.onloadPriceAndLabor();
+    
+    this.allTakeoff$ = this.takeoffFacade.allTakeoff$;
+    this.isPhysicalDrawing$ = this.drawingsFacade.selectedDrawing$.pipe(map(drawing => drawing.isPhysicalDrawing));
 
+    this.isStartTakeoffAllowed$ = combineLatest([this.drawingsFacade.activeDrawingScale$, this.drawingsFacade.selectedDrawing$]).pipe(
+      map(([scale, drawing]) => !drawing.isPhysicalDrawing || !!scale)
+    );
 
-    this.allTakeoff$.subscribe(x => {
-      if(this.enableOST){
-      if (x) {
-        if (x.length === 0) {
-          this.tickSheetDataGrid.height = 80;
-          this.gridNoTakeoff = true;
-        }
-        else {
+    this.auditTrail$.subscribe(x => {
+      if (this.enableOST) {
+        if (x) {
+          if (x.length === 0) {
+            this.tickSheetDataGrid.height = 80;
+            this.gridNoTakeoff = true;
 
+          } else {
             this.monitorTicksheetCollapse();
-
-          // this.tickSheetDataGrid.height = '100%';
-          this.gridNoTakeoff = false;
+            this.gridNoTakeoff = false;
+          }
         }
       }
-    }
     });
-    if(this.enableOST){
+
+    if (this.enableOST) {
       this.monitorTicksheetCollapse();
     }
+
+    this.bindHotkeys();
+  }
+
+  bindHotkeys() {
+    this.hotkeysService.add(
+      new Hotkey(
+        'esc',
+        (event: KeyboardEvent, combo: string): ExtendedKeyboardEvent => {
+          const e: ExtendedKeyboardEvent = event;
+          e.returnValue = false; // Prevent bubbling
+          this.cancelEdit();
+          return e;
+        },
+        undefined,
+        'cancel run'
+      )
+    );
   }
 
   monitorTicksheetCollapse() {
-
-    //expandedTicksheetPanel = expand was clicked
-    //!expandedTicksheetPanel = collapse was clicked
     this.takeoffFacade.onCollapseTicksheetPanel.pipe(takeWhile(() => this.alive)).subscribe(expandedTicksheetPanel => {
       this.ticksheetCollapsed = expandedTicksheetPanel;
       if (this.gridNoTakeoff && expandedTicksheetPanel) {
         this.tickSheetDataGrid.height = 80;
-      }
-      else if (!this.gridNoTakeoff && !expandedTicksheetPanel) {
+      } else if (!this.gridNoTakeoff && !expandedTicksheetPanel) {
         this.tickSheetDataGrid.height = '100%';
       }
       if (!this.gridNoTakeoff && expandedTicksheetPanel) {
@@ -171,8 +196,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       if (changes.hasOwnProperty(propName)) {
         const changedProp = changes[propName];
         if (propName === 'activeCommand') {
-          if (changedProp.currentValue === null) {
+          if (!changedProp.currentValue) {
             this.isEditing = false;
+          }
+          else if(changedProp.currentValue.command==='changeTool'){
+            this.isEditing = true;
           }
         }
       }
@@ -182,18 +210,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   onSearchChanged(e) {
     this.tickSheetDataGrid.instance.searchByText(e.value);
   }
-
-  // onToolbarPreparing(e) {
-  //   e.toolbarOptions.items.unshift(
-  //   {
-  //   location: 'before',
-  //   template: 'ticksheetHeaderAddButton'
-  // },
-  // {
-  //   location: 'center',
-  //   template: 'ticksheetHeaderTitle'
-  // });
-  //}
 
   createCustomItem(itemName: string, picklistId: string) {
     this.createJobItem = new NewJobItemViewModel();
@@ -224,7 +240,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         this.tickSheetDataGrid.instance.cellValue(pricing.key, 'unitLabor', pricing.labor);
         if (this.initNewRun) {
           this.initNewRun = false;
-          this.runPending = false;
+          this.runPending = true;
           this.startRun(this.newRunInfo);
           this.newRunInfo = null;
           this.loadingEvent.emit(false);
@@ -306,35 +322,16 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     event.data.id = this.toolsService.newGuid();
     this.addRowInit = true;
     event.data.quantity = 0;
-    //to save keystrokes/speed of ticksheet, we're settting values in the next row to
-    //previous row
-    // if (this.activeAuditTrail.length > 0) {
-    //   event.data.systemColor = this.activeAuditTrail[0].systemColor;
-    //   //event.data.materialIcon = this.activeAuditTrail[0].materialIcon;
-    //   event.data.systemId = this.activeAuditTrail[0].systemId;
-    //   event.data.systemName = this.activeAuditTrail[0].systemName;
-    //   event.data.styleId = this.activeAuditTrail[0].styleId;
-    //   event.data.picklistId = this.activeAuditTrail[0].picklistId;
 
-    //     this.systems.forEach(x => {
-    //       if (x.picklistId === event.data.picklistId) {
-    //         event.data.picklistName = x.picklistName;
-    //       }
-    //     });
-
-    //   this.picklistService.selectTakeoffPicklist(event.data.picklistId);
-    // }
-    // else {
     // items and sizes need to be cleared
     this.picklistService.resetSelectedPicklist();
-    //}
   }
 
   addItem(event) {
     this.showTakeoffInstruction = false;
     this.tickSheetDataGrid.instance.addRow();
     event.stopPropagation();
-    this.addItemEvent = this.isEditing = this.runPending = true;
+    this.isEditing = this.runPending = true;
   }
 
   startRun(data) {
@@ -424,8 +421,13 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       executeImmediately: true,
       blocking: false
     });
+    const validateResult = this.tickSheetDataGrid.instance.getController('validating').validate(true);
+    if (validateResult) {
+      this.tickSheetDataGrid.instance.saveEditData();
+    } else {
+      this.tickSheetDataGrid.instance.cancelEditData();
+    }
 
-    this.tickSheetDataGrid.instance.saveEditData();
     this.isEditing = false;
     this.runPending = false;
     this.takeoffTicksheetEvent.emit({
@@ -440,6 +442,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   deleteRow(row, data) {
+    this.tickSheetDataGrid.instance.deleteRow(data.row.rowIndex);
     if (data.data.takeoffId) {
       const command = this.toolsService.buildSimpleCommand(COMMAND.deleteByTakeoffId, data.data.takeoffId, {
         displayName: 'Delete Takeoff',
@@ -449,12 +452,15 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       });
       this.takeoffTicksheetEvent.emit({ command: command, message: null });
     }
-    this.tickSheetDataGrid.instance.deleteRow(data.row.rowIndex);
+
+    this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, data.data.id);
   }
 
   cancelEdit() {
-    this.tickSheetDataGrid.instance.cancelEditData();
-    this.isEditing = false;
+    if (!this.runPending) {
+      this.tickSheetDataGrid.instance.cancelEditData();
+      this.isEditing = false;
+    }
   }
 
   onRowUpdating(event) {
@@ -476,7 +482,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     if (newRecord.id) {
       const updateItem = this.activeAuditTrail.find(this.findIndexToUpdate, newRecord.id);
 
-      const selectedFitting: TakeoffPartView = this.items.find(item => item.fittingEntryId === newRecord.fittingEntryId);
+      const selectedFitting: TakeoffPartView = this.items.find(
+        item => item.fittingEntryId === newRecord.fittingEntryId
+      );
       newRecord.materialName = selectedFitting.materialName;
       newRecord.itemType = selectedFitting.product;
       newRecord.manufacturerName = selectedFitting.manufacturerName;
@@ -591,16 +599,19 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   onCreateCustomSize(customSize: CustomSizeData) {
     this.newCustomSizeItem = new CustomSizeViewModel();
-    (this.newCustomSizeItem.laborHours = customSize.laborHours === undefined ? 0 : customSize.laborHours),
-      (this.newCustomSizeItem.unitPrice = customSize.unitPrice === undefined ? 0 : customSize.unitPrice);
-    (this.newCustomSizeItem.size = customSize.size), (this.newCustomSizeItem.itemId = null);
+    this.newCustomSizeItem.laborHours = customSize.laborHours === undefined ? 0 : customSize.laborHours;
+    this.newCustomSizeItem.unitPrice = customSize.unitPrice === undefined ? 0 : customSize.unitPrice;
+    this.newCustomSizeItem.size = customSize.size;
+    this.newCustomSizeItem.itemId = null;
 
     this.addCustomSizeVisible = false;
     this.picklistService.addCustomSize(this.newCustomSizeItem);
+    this.loadingEvent.emit(false);
   }
 
   onCancelCustomSize(e) {
     this.addCustomSizeVisible = false;
+    this.loadingEvent.emit(false);
   }
 
   private getPicklistById(id) {
@@ -630,6 +641,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   onAddBDItem(fittingEntryId: string) {
     this.picklistService.createNewBDItem(fittingEntryId);
+    this.searchVisible = false;
   }
 
   addTag(name) {
@@ -671,6 +683,13 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   onCalibrateKnownLengthChangedEvent(event: any) {
     this.calibrateKnownLengthChangedEvent.emit(event);
   }
+
+  //devnote: without this, spinner was eternally spinning with no way to stop it
+  onInitialized(e){
+    e.component.registerKeyHandler("escape", function (arg) {
+      arg.stopPropagation();
+  })
+}
 
   ngOnDestroy() {
     this.picklistService.unloadPricing();

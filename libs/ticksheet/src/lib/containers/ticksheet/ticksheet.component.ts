@@ -3,6 +3,7 @@ import { AuditTrailRecord, TakeoffFacade, EstimatesFacade, TakeoffViewModel } fr
 import { DrawingsFacade } from '@hcworkspace/drawings';
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { getLocaleCurrencySymbol } from '@angular/common';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-ticksheet',
@@ -24,6 +25,7 @@ export class TicksheetComponent implements OnInit, OnDestroy {
     private takeoffFacade: TakeoffFacade,
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
+    private router: Router,
     @Inject(LOCALE_ID) public locale: string) { }
 
   ngOnInit() {
@@ -47,7 +49,6 @@ export class TicksheetComponent implements OnInit, OnDestroy {
     this.takeoffSub = this.takeoffFacade.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.takeoffFacade.allTakeoff$))
       .subscribe(([isLoaded, allTakeoffData]) => {
         if (isLoaded) {
-          this.activeAuditTrail = null;
           this.activeAuditTrail = this.combineAuditTrail(allTakeoffData);
 
         }
@@ -56,7 +57,6 @@ export class TicksheetComponent implements OnInit, OnDestroy {
     this.takeoffSubTest = this.takeoffFacade.allTakeoff$.pipe(takeWhile(() => this.alive))
       .subscribe((allTakeoff) => {
         if (allTakeoff && allTakeoff.length > 0) {
-          this.activeAuditTrail = null;
           this.activeAuditTrail = this.combineAuditTrail(allTakeoff);
         }
       });
@@ -97,6 +97,10 @@ export class TicksheetComponent implements OnInit, OnDestroy {
 
   onTicksheetEvent(event: any) {
     this.takeoffFacade.addCanvasCommand(event.command);
+  }
+
+  navigateSummary() {
+    this.router.navigate(['summary']);
   }
 
   ngOnDestroy() {

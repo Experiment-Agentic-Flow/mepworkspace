@@ -1,4 +1,3 @@
-import { browser, ElementFinder, element, by, protractor } from 'protractor';
 import { Common } from './common.util';
 import { BrowserWaitHelper } from './browserWaitHelper.util';
 import { AdminDashboard } from '../pageObjects/adminDashboardPage';
@@ -16,7 +15,7 @@ const primaryProjectPage = new PrimaryProjectPage();
 const dashboardPage = new DashboardPage();
 const leftNavigationPanel = new LeftNavigationPanel();
 const libraries = new Libraries();
-const projectInventoryPage = new ProjectInventory(); 
+const projectInventoryPage = new ProjectInventory();
 const estimateLayoutPage = new EstimateLayoutPage();
 
 const jsonDashboardData = require('../testData/dashboardData.json')
