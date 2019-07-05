@@ -6,10 +6,11 @@ let HtmlReporter = require('protractor-beautiful-reporter');
 let path = require('path');
 exports.config = {
     seleniumAddress: 'http://localhost:4444/wd/hub',
+    edgeDriver: "C:/Users/Prajan/Desktop/Edge/mepworkspace/node_modules/protractor/node_modules/webdriver-manager/selenium/MicrosoftWebDriver.exe",
     getPageTimeout: 90000,
     directConnect: true,
     params: {
-        username: 'venkateshkumar_selvarajan@trimble.com',
+        username: 'poovinraj_rajan@trimble.com',
         password: 'Welcome@123',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
@@ -17,6 +18,7 @@ exports.config = {
     },
     multiCapabilities: [
         { 'browserName': 'chrome' },
+        // { 'browserName' : 'MicrosoftEdge'},
         // { 'browserName': 'firefox' }
     ],
     framework: 'jasmine',
@@ -24,15 +26,16 @@ exports.config = {
         // './src/**/DashboardSpec.ts',
         // './src/**/CostTypesTableSpec.ts',
         // './src/**/SystemLevelTableSpec.ts'
-        //  './src/**/ProjectInventorySpec.ts'
-        //'./src/**/EstimateLayoutSpec.ts'
+        // './src/**/ProjectInventorySpec.ts'
+        // './src/**/EstimateLayoutSpec.ts'
         // './src/**/CreateNewEstimateSpec.ts'
-        // './src/**/CostLibraryCreationWizardSpec.ts'
+        './src/**/CostLibraryCreationWizardSpec.ts'
         // './src/**/LeftNavigationPanelSpec.ts'
         './src/**/CostLibrarySectionSpec.ts'
         // './src/**/CreateNewProjectSpec.ts'
         // './src/**/AdminDashboardSpec.ts',
-        // './src/**/UsersSpec.ts'
+        // './src/**/UsersSpec.ts',
+        // './src/**/WBSCreationWizardSpec.ts'
     ],
     jasmineNodeOpts: {
         defaultTimeoutInterval: 90000
