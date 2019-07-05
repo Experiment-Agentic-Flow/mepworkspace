@@ -166,37 +166,45 @@ describe('TakeoffFacade', () => {
 
 function defineMockData() {
   class SecondaryPayload implements AuditTrailRecord {
-    id: string;
-    takeoffId: string;
-    materialIcon: string;
-    systemId: string;
-    systemName: string;
-    systemColor: string;
-    styleId: string;
-    picklistId: string;
-    itemId: string;
-    fittingEntryId: string;
-    sizeId: string;
-    quantity: number;
-    unitPrice: number;
-    unitLabor: number;
-    priceTotal: number;
-    laborTotal: number;
-    estimateId: string;
-    drawingName: string;
-    materialName: string;
-    itemType: string;
-    userQuantityEdit: boolean;
-    manufacturerName: string;
+            takeoffId: string;
+            id: string; //matches groupId in canvasObject
+            quantity: number;
+            isValid: boolean;
+            systemColor: string;
+            systemId: string;
+            systemName: string;
+            picklistId: string;
+            picklistName: string;
+            jobItem: boolean;
+            itemId: string;
+            flatId: string;
+            fittingEntryId: string;
+            type: string;
+            customItem: boolean;
+            sizeId: string;
+            unitPrice: number;
+            unitLabor: number;
+            itemName: string;
+            materialName: string;
+            itemType: string;
+            manufacturerName: string;
+            userQuantityEdit: boolean;
+            drawingName: string;
+            estimateId: string;
+            priceTotal: number;
+            laborTotal: number;
   }
+
   const secondaryPayload1 = new SecondaryPayload();
   secondaryPayload1.id = '123',
     secondaryPayload1.takeoffId = '123',
-    secondaryPayload1.materialIcon = '123',
+    secondaryPayload1.isValid = true,
+    secondaryPayload1.jobItem = true,
+    secondaryPayload1.picklistName = '123',
+    secondaryPayload1.flatId = '123',
     secondaryPayload1.systemId = '123',
     secondaryPayload1.systemName = '123',
     secondaryPayload1.systemColor = '123',
-    secondaryPayload1.styleId = '123',
     secondaryPayload1.picklistId = '123',
     secondaryPayload1.itemId = '123',
     secondaryPayload1.fittingEntryId = '123',
@@ -212,6 +220,8 @@ function defineMockData() {
     secondaryPayload1.itemType = '123',
     secondaryPayload1.userQuantityEdit = false,
     secondaryPayload1.manufacturerName = '123';
+    secondaryPayload1.priceTotal = 1;
+    secondaryPayload1.laborTotal=  1;
   class CanvasObjectModel implements CanvasObject {
     type: import("../../takeoff/interfaces/canvasObjects").CANVAS_OBJECT_TYPE;
     version?: number;

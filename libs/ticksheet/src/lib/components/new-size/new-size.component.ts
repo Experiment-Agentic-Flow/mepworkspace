@@ -23,13 +23,15 @@ export class NewSizeComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.disableSizeTwoCb.disabled = true;
+    this.disableSizeThreeCb.disabled = true;
   }
 
   onFormSubmit() {
     this.sizeDataCopy = new CustomSizeViewModelCopy();
     this.sizeDataCopy.itemId = this.sizeData.itemId;
-    this.sizeDataCopy.laborHours = this.sizeData.laborHours;
-    this.sizeDataCopy.unitPrice = this.sizeData.unitPrice;
+    this.sizeDataCopy.laborHours = this.sizeData.laborHours ? this.sizeData.laborHours : 0.000 ;
+    this.sizeDataCopy.unitPrice = this.sizeData.unitPrice ? this.sizeData.unitPrice : 0.00;
     let sizeDataSizeCollapse = this.sizeData.sizeOne;
 
     if (this.sizeData.sizeTwo){
