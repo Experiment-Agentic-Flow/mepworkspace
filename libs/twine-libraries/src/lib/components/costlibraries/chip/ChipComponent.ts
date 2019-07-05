@@ -393,7 +393,7 @@ export class ChipComponent implements AfterViewChecked {
 
   applyChanges() {
     let t1 = this.item as Type1ChipItem;
-    this.item.text = t1.textInput.value;
+    this.item.text = t1.textInput.value.trim();
     if (t1.textInput.value.length <= 0 || t1.textInput.value.trim() == '') {
       this.onRemoveWhileEditing.next(this.item.id);
       this.isEditing = false;

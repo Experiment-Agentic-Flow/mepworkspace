@@ -157,6 +157,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.bindHotkeys();
   }
 
+  ngOnDestroy() {
+    this.picklistService.unloadPricing();
+    this.alive = false;
+  }
+
   bindHotkeys() {
     this.hotkeysService.add(
       new Hotkey(
@@ -680,10 +685,5 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   onCalibrateKnownLengthChangedEvent(event: any) {
     this.calibrateKnownLengthChangedEvent.emit(event);
-  }
-
-  ngOnDestroy() {
-    this.picklistService.unloadPricing();
-    this.alive = false;
   }
 }
