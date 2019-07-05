@@ -11,7 +11,7 @@ import {
   SimpleChange
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
-import { takeWhile, map, withLatestFrom } from 'rxjs/operators';
+import { takeWhile, map, withLatestFrom, filter } from 'rxjs/operators';
 import { combineLatest, Observable } from 'rxjs';
 import { DomSanitizer } from '@angular/platform-browser';
 
@@ -33,7 +33,7 @@ import {
 
 import { NewJobItemViewModel, CustomSizeViewModel } from '@hcworkspace/persist';
 import { LogsFacade } from '@hcworkspace/logger';
-import { Scale, DrawingsFacade } from '@hcworkspace/drawings';
+import { Scale, DrawingsFacade, Drawing } from '@hcworkspace/drawings';
 import { HotkeysService, Hotkey } from 'angular2-hotkeys';
 
 @Component({
@@ -129,10 +129,13 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.onloadPriceAndLabor();
     
     this.allTakeoff$ = this.takeoffFacade.allTakeoff$;
-    this.isPhysicalDrawing$ = this.drawingsFacade.selectedDrawing$.pipe(map(drawing => drawing.isPhysicalDrawing));
+    this.isPhysicalDrawing$ = this.drawingsFacade.selectedDrawing$.pipe(
+      filter<Drawing>(Boolean),
+      map(drawing => drawing.isPhysicalDrawing));
 
-    this.isStartTakeoffAllowed$ = combineLatest([this.drawingsFacade.activeDrawingScale$, this.drawingsFacade.selectedDrawing$]).pipe(
-      map(([scale, drawing]) => !drawing.isPhysicalDrawing || !!scale)
+    this.isStartTakeoffAllowed$ = combineLatest([
+      this.drawingsFacade.activeDrawingScale$, this.drawingsFacade.selectedDrawing$.pipe(filter<Drawing>(Boolean))]).pipe(
+        map(([scale, drawing]) => !drawing.isPhysicalDrawing || !!scale)
     );
 
     this.auditTrail$.subscribe(x => {
