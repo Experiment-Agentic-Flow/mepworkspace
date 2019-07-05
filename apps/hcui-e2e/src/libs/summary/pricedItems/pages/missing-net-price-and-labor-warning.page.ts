@@ -12,9 +12,9 @@ export class WarningsPage {
     laborWarning = this.warningBox.element(by.css('span[data-test^="labor-"]'));
     laborPluralWarning = this.warningBox.element(by.css('span[data-test="labor-plural-warning"]'));
     laborSingularWarning = this.warningBox.element(by.css('span[data-test="labor-singular-warning"]'));
-    showItemsLink = this.warningBox.element(by.css('a[data-test^="show-"]'));
-    showAllItemsLink = this.warningBox.element(by.css('a[data-test="show-all-items-link"]'));
-    showTheseItemsLink = this.warningBox.element(by.css('a[data-test="show-items-link"]'))
+    showItemsLink = this.warningBox.element(by.css('[data-test^="show"]'));
+    showAllItemsLink = this.warningBox.element(by.css('[data-test="show-all-items-link"]'));
+    showTheseItemsLink = this.warningBox.element(by.css('[data-test="show-items-link"]'))
     
     isNetPriceWarningDisplayed(): promise.Promise<boolean> {
         browser.executeScript('window.scrollTo(0,0);');
@@ -140,14 +140,6 @@ export class WarningsPage {
             }
         }
         return noOfRowsWithMissingInformation;
-    }
-    //created this function just to make script more readable
-    clickShowAllItemsLink() {
-        return this.showAllItemsLink.click();
-    }
-    //created this function just to make script more readable
-    clickShowItemsWithMissingInformationLink() {
-        return this.showTheseItemsLink.click();
     }
 
     async enterNetPriceForAllRowsWithMissingNetPrice() {
