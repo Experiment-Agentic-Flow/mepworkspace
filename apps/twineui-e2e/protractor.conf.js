@@ -29,7 +29,7 @@ exports.config = {
         // './src/**/ProjectInventorySpec.ts'
         // './src/**/EstimateLayoutSpec.ts'
         // './src/**/CreateNewEstimateSpec.ts'
-        './src/**/CostLibraryCreationWizardSpec.ts'
+        './src/**/CostLibraryCreationWizardSpec.ts',
         // './src/**/LeftNavigationPanelSpec.ts'
         './src/**/CostLibrarySectionSpec.ts'
         // './src/**/CreateNewProjectSpec.ts'
