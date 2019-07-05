@@ -14,7 +14,16 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
-    './src/**/spec25-deleting-takeoff-item-summary-page-update.e2e-spec.ts'
+    './src/**/ungrouped-priced-items-tests/spec25**',
+    './src/**/ungrouped-priced-items-tests/spec26**',
+    './src/**/ungrouped-priced-items-tests/spec27**',
+    './src/**/ungrouped-priced-items-tests/spec28**',
+    './src/**/ungrouped-priced-items-tests/spec29**',
+    // './src/**/spec25-deleting-takeoff-unrolling-test.e2e-spec.ts',
+    // './src/**/spec26-deleting-multiple-takeoff-items-test.e2e-spec.ts',
+    // './src/**/spec27-deleting-takeoff-item-edit-item-in-summary-then-delete-test.e2e-spec.ts',
+    // './src/**/spec28-deleting-takeoff-item-retaining-edit-after-delete-test.e2e-spec.ts',
+    // './src/**/spec29-deleting-takeoff-item-add-item-then-delete-test.e2e-spec.ts'
     //'./src/**/*.e2e-spec.ts',
     // './src/**/apply-discount-multiplier-on-grouped-data-calculation-tests.e2e-spec.ts',
     // './src/**/apply-discount-multiplier-button-UI-tests.e2e-spec.ts',
@@ -248,9 +257,9 @@ exports.config = {
     //HCUI_url: this.baseUrl,
     //HCUI_url: 'https://stg-hcui.trimbleplatform.ninja',
     login: {
-      username: process.env.E2E_SEED_USER_NAME,
-      password: process.env.E2E_SEED_USER_PWD,
-      customerId: process.env.E2E_SEED_USER_CUSTOMER_ID
+      username: process.env.E2E_USER_NAME,
+      password: process.env.E2E_USER_PWD,
+      customerId: process.env.E2E_USER_CUSTOMER_ID
     },
     seedLogin: {
       username: process.env.E2E_SEED_USER_NAME,

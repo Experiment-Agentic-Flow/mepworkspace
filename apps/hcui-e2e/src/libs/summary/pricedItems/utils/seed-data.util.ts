@@ -129,14 +129,11 @@ export class SeedDataUtils {
         secondaryPayload: JSON.stringify(data[i])
       })).itemId;
       data[i].takeoffId = takeOffId;
-      console.log('data[i].drawingId  = '+data[i].drawingId );
-      console.log('data[i].takeoffId = '+data[i].takeoffId);
     }
   }
 
   async deleteTakeoffItem(dataIndex: number, data: Takeoff[]) {
     console.log(`Deleteing the takeoff item...`);
-    console.log(`${this.takeoffUrl}/${data[dataIndex].drawingId}/${data[dataIndex].takeoffId}`)
     await this.delete(`${this.takeoffUrl}/${data[dataIndex].drawingId}/${data[dataIndex].takeoffId}`);
   }
 
