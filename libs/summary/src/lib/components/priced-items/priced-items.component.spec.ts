@@ -37,7 +37,7 @@ class LocaleFormatterPipeStub implements PipeTransform {
 @Component({ selector: 'mep-missing-information-warning-box', template: '' })
 class WarningBoxTestDoubleComponent { }
 
-@Component({ selector: 'mep-price-update-notification-box', template: '' })
+@Component({ selector: 'mep-price-update-information-box', template: '' })
 class PriceUpdateTestDoubleComponent { 
 }
 

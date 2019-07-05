@@ -1,13 +1,12 @@
 <div id="priced-items-container-wrapper">
   <div id="priced-items-container">
     <div class="info-container">
-      <mep-missing-information-warning-box class="info-item" (showItemsClicked)="applyMissingInformationFilter()"
+      <mep-missing-information-warning-box class="info-item"
+        (showItemsClicked)="applyMissingInformationFilter()"
         (showAllItemsClicked)="clearFilter()">
       </mep-missing-information-warning-box>
 
-      <mep-price-update-notification-box class="info-item">
-
-      </mep-price-update-notification-box>
+      <mep-price-update-information-box class="info-item"></mep-price-update-information-box>
     </div>
 
     <div class="grid-container">
