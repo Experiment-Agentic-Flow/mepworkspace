@@ -4,6 +4,17 @@
 @import '../../../../libs/ui-common/src/lib/styles/devextreme-overrides/dxi-button-overrides.scss';
 @import '../../../../libs/ui-common/src/lib/styles/devextreme-overrides/dxi-popup-overrides.scss';
 
+.dx-datagrid-search-panel.dx-texteditor.dx-editor-outlined {
+  border-radius: 0;
+
+  .dx-texteditor-container {
+    border-radius: 0;
+
+    > .dx-texteditor-input {
+      border-radius: 0;
+    }
+  }
+}
 
 .dx-overlay-wrapper {
   color: $trimble_gray;

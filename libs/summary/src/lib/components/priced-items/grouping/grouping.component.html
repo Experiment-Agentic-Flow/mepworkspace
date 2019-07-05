@@ -1,16 +1,10 @@
 <div class="form-row align-items-center">
-  <div *ngIf="groups.length > 1" class="col-auto">
-    <i id="clear-groups-button" (click)="clearAll()" class="fas fa-times-circle fa-2x glyph-btn glyph-btn-delete"></i>
-  </div>
   <div class="col-auto" *ngFor="let group of groups; index as i">
-    <div class="input-group">
-    <select id="group-select-{{i}}" class="form-control" [ngModel]="group.column" (ngModelChange)="selectionChanged(i, $event)">
-      <option [value]="undefined" disabled selected hidden>Choose grouping...</option>
-      <option *ngFor="let column of getColumns(i)" [value]="column.dataField">{{column.name}}</option>
-    </select>
-    <div class="input-group-append">
-      <i *ngIf="group.column" id="group-clear-{{i}}" (click)="clearGroup(i)" class="far fa-trash-alt glyph-btn glyph-btn-secondary input-group-text"></i>
-    </div>
+      <select id="group-select-{{i}}" class="form-control" [ngModel]="group.column" (ngModelChange)="selectionChanged(i, $event)">
+        <option [value]="undefined" disabled selected hidden>Add grouping...</option>
+        <option *ngFor="let column of getColumns(i)" [value]="column.dataField">{{column.name}}</option>
+      </select>
+      <i *ngIf="group.column" id="group-clear-{{i}}" (click)="clearGroup(i)" class="far fa-trash-alt fa-2x glyph-btn glyph-btn-secondary"></i>
   </div>
-  </div>
+  <a *ngIf="groups.length > 1" id="clear-groups-button" (click)="clearAll()" [routerLink]="">Clear all</a>
 </div>
