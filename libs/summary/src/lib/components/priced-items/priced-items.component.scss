@@ -1,3 +1,8 @@
+#priced-items-container {
+    padding: 24px;
+    background-color: white;
+}
+
 footer {
     position: fixed;
     bottom: 0;
@@ -28,10 +33,10 @@ footer {
     }
 }
 
-::ng-deep #priced-items-grid {
-    min-height: 70vh;
-    max-height: 70vh;
-}
+// ::ng-deep #priced-items-grid {
+//     min-height: 70vh;
+//     max-height: 70vh;
+// }
 
 .edited-cell-value {
     font-weight: bold;
@@ -39,4 +44,12 @@ footer {
 
 ::ng-deep .dx-freespace-row td  {
     border-color: transparent!important;
+}
+
+::ng-deep #priced-items-grid-export-button {
+    height: 36px;
+}
+
+::ng-deep select.form-control {
+    height: 36px;
 }
