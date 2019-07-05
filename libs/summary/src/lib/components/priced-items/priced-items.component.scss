@@ -44,10 +44,11 @@ footer {
 .info-container {
     display: flex;
     flex-direction: row;
-    align-items: baseline;
     padding-bottom: 5px;
+    //border: solid 1px blue;
 
     .info-item {
-        padding-right: 15px;
+        //border: dashed 1px red;
+        padding: 0px 15px 0px 0px
     }
 }
