@@ -1,3 +1,5 @@
+@import '../../styles/colors';
+
 .info-box {
   display: flex;
   flex-direction: column;
@@ -9,11 +11,18 @@
   padding: 12px;
   width: 375px;
 
+  &.info-box-expanded {
+    height: 100%;
+  }
   &.info-box-stripe-default {
-    border-left: 2px solid #8DB938; border-width: 4px;
+    border-left: 2px solid;
+    border-width: 4px;
+    border-left-color: $col_green;
   }
   &.info-box-stripe-warning {
-    border-left: 2px solid #F39F66; border-width: 4px;
+    border-left: 2px solid;
+    border-width: 4px;
+    border-left-color: $col_orange_light;
   }
   .info-box-header {
     display: flex;
@@ -26,21 +35,12 @@
     font-weight: bold;
   }
   a.info-box-header-link {
-    color: #AEAEB6;	
+    color: $col_gray_4;
+    text-decoration: underline;
   }
   .info-box-body {
     line-height: 20px;
     padding-top: 12px;
-  }
-  .info-box-footer {
-    padding-top: 12px;
-  }
-  .info-box-action-link {
-    color: #197CB6;
-    cursor: pointer;
-  }
-  .info-box-action-link:hover {
-    text-decoration: underline;
   }
 }
 
