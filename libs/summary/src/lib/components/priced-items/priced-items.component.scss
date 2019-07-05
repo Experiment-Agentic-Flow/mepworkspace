@@ -53,3 +53,14 @@ footer {
 ::ng-deep select.form-control {
     height: 36px;
 }
+
+.info-container {
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    padding-bottom: 5px;
+
+    .info-item {
+        padding-right: 15px;
+    }
+}

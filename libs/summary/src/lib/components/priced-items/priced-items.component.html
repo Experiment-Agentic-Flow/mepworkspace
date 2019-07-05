@@ -1,7 +1,13 @@
 <div id="priced-items-container">
-  <mep-missing-information-warning-box (showItemsClicked)="applyMissingInformationFilter()"
-    (showAllItemsClicked)="clearFilter()">
-  </mep-missing-information-warning-box>
+  <div class="info-container">
+    <mep-missing-information-warning-box class="info-item" (showItemsClicked)="applyMissingInformationFilter()"
+      (showAllItemsClicked)="clearFilter()">
+    </mep-missing-information-warning-box>
+
+    <mep-price-update-notification-box class="info-item">
+
+    </mep-price-update-notification-box>
+  </div>
 
   <dx-data-grid id="priced-items-grid" #pricedItemsGrid [dataSource]="dataSource$ | async" showRowLines="true"
     [showBorders]="true" [allowColumnReordering]="true" [allowColumnResizing]="true" (onExporting)="onExporting($event)"

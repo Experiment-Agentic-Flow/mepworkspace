@@ -12,7 +12,7 @@ import { Component, Input } from '@angular/core';
 import { Routes, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 
-@Component({ selector: 'mep-drawingselect', template: '' })
+@Component({ selector: 'mep-drawing-select', template: '' })
 class MepDrawingSelectTestDoubleComponent {}
 
 @Component({ selector: 'mep-ticksheet-totals', template: '' })

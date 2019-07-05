@@ -65,11 +65,14 @@ export class TakeoffEffects {
           for (const obj of data) {      //unpack array of results
             const takeoffData: CanvasObject[] = [];
             const takeoff: string[] = JSON.parse(obj.primaryPayload); //primarypayload is array of canvasObjects
+            
             if(takeoff){
-            for(const tk of takeoff) {
-              const tkvalue = typeof tk === 'string' ? JSON.parse(tk) : tk // weird bug, sometimes it's not json, bug might be in canvas serializer json parse string to get CanvasObject
-              takeoffData.unshift(tkvalue);
-            }}
+              for(const tk of takeoff) {
+                const tkvalue = typeof tk === 'string' ? JSON.parse(tk) : tk // weird bug, sometimes it's not json, bug might be in canvas serializer json parse string to get CanvasObject
+                takeoffData.unshift(tkvalue);
+              }
+            }
+
             unpackedData.unshift({
               groupId: obj.groupId,
               itemId: obj.itemId,

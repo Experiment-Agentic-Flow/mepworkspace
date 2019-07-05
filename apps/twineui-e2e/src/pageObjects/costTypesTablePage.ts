@@ -92,7 +92,7 @@ export class CostTypeTable {
     ensureNewlyAddedLineItemIsInEditStatus(): any {
         expect(this.newlyAddedRow.isPresent()).toBeTruthy();
         common.retrieveColor(this.newlyAddedRow, "background-color", jsonCostTypesTable.colorCodeRgb.rowBgColorEditState, jsonCostTypesTable.colorCodeRgba.rowBgColorEditState);
-        common.borderbottomblue(this.newCostCategoryNameBorderBottom);
+        common.borderBottomBlue(this.newCostCategoryNameBorderBottom);
     }
 
     // Method to verify the dropdown list items of new cost category row
