@@ -1,6 +1,34 @@
+#priced-items-container-wrapper {
+    padding: 112px 15px 88px 15px;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;   
+}
+
 #priced-items-container {
+    height: 100%;
     padding: 24px;
     background-color: white;
+    display: flex;
+    flex-direction: column;
+
+    .info-container {
+        display: flex;
+        flex-direction: row;
+        align-items: baseline;
+    }
+
+    .grid-container {
+        flex-grow: 1;
+        flex-shrink: 1;
+        min-height: 50px;
+
+        dx-data-grid {
+            height: 100%;
+        }
+    }
 }
 
 footer {
@@ -33,11 +61,6 @@ footer {
     }
 }
 
-// ::ng-deep #priced-items-grid {
-//     min-height: 70vh;
-//     max-height: 70vh;
-// }
-
 .edited-cell-value {
     font-weight: bold;
 }
@@ -52,15 +75,4 @@ footer {
 
 ::ng-deep select.form-control {
     height: 36px;
-}
-
-.info-container {
-    display: flex;
-    flex-direction: row;
-    align-items: baseline;
-    padding-bottom: 5px;
-
-    .info-item {
-        padding-right: 15px;
-    }
 }
