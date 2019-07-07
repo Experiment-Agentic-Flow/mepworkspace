@@ -7,6 +7,7 @@ import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { deleteAllEstimates } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { formatNumber } from "@angular/common";
 import { browser, ExpectedConditions } from "protractor";
+import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
 
 describe('Ungrouped Priced Items - Updating priced items from takeoff tests', () => {
     const estimateName = generateUniqueName('PricedItemsUpdatingItemFromTakeOffTests');
@@ -107,6 +108,7 @@ describe('Ungrouped Priced Items - Updating priced items from takeoff tests', ()
         
         await loginIfUserIsNotAlreadyLoggedIn();
         await browser.refresh();
+        await browser.executeScript(deleteLocalStorageGridUserStateKey);
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
@@ -193,9 +195,6 @@ describe('Ungrouped Priced Items - Updating priced items from takeoff tests', ()
                 
         await expect(pricedItemsPage.isCorrectTextColorDisplayedForCellValue(3, PricedItemsGridColumns.Labor)).toBeTruthy();
         await expect(pricedItemsPage.isCorrectTextColorDisplayedForCellValue(3, PricedItemsGridColumns.DiscountMultiplier)).toBeTruthy();
-
-        await pricedItemsPage.enterTextInSearchBox('Pipe');
-        await pricedItemsPage.sortByColumn(PricedItemsGridColumns.Size);
 
         //unrolled row as a result of update
         const expectedNetPriceForUnrolledRow = formatNumber(dataArray[1].unitPrice * dataArray[1].discountMultiplier, 'en-US', '1.2-2');

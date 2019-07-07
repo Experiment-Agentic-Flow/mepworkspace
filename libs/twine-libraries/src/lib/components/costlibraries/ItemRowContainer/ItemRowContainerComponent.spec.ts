@@ -21,6 +21,7 @@ import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costtype-row/costtype-templates';
 import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
 import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
+import { RowHelperColors } from '../../../utils/row-helper/row-helper';
 
 describe(ItemRowContainerComponent.name, () => {
   let comp: ItemRowContainerComponent;
@@ -82,11 +83,10 @@ describe(ItemRowContainerComponent.name, () => {
   it("should have default UI items", () => {
     const helper = new TestHelper(fixture.debugElement);
     // Must have these
-    helper.mustHaveIds([comp.id, `${comp.id}-tab1`, `${comp.id}-tab2`, `${comp.id}-tab3`/*, `${comp.id}-nocost`*/, `irmm-${comp.item.id}`]);
+    helper.mustHaveIds([comp.id, `${comp.id}-tab1`, `${comp.id}-tab2`/*, `${comp.id}-nocost`*/, `irmm-${comp.item.id}`]);
     // Right tab states
     expect(comp.tabsComp.tabs[0].active).toBeTruthy();
     expect(comp.tabsComp.tabs[1].active).toBeFalsy();
-    expect(comp.tabsComp.tabs[2].disabled).toBeTruthy();
 
     // Must have More
     // TODO: Finish
@@ -99,14 +99,6 @@ describe(ItemRowContainerComponent.name, () => {
 
       expect(comp.tabsComp.tabs[0].active).toBeFalsy();
       expect(comp.tabsComp.tabs[1].active).toBeTruthy();
-  });
-
-  it("can't go to 3rd tab", () => {
-      comp.tabsComp.selectTab(comp.tabsComp.tabs[2]);
-      fixture.detectChanges();
-
-      expect(comp.tabsComp.tabs[0].active).toBeTruthy();
-      expect(comp.tabsComp.tabs[2].active).toBeFalsy();
   });
 
   it("should reflect cost type and center selection", () => {
@@ -174,6 +166,19 @@ describe(ItemRowContainerComponent.name, () => {
 
     fixture.detectChanges();
     helper.mustHaveIds([`${comp.id}-nocost`]);
+  });
+
+  it("should have right background colors", () => {
+    expect(comp.bgColor).toBe(RowHelperColors.newState);
+
+    comp.item.code = "ABC";
+    expect(comp.bgColor).toBe(RowHelperColors.default);
+
+    comp.onMouseEnter();
+    expect(comp.bgColor).toBe(RowHelperColors.hover);
+
+    comp.onExpandCollapseClick();
+    expect(comp.bgColor).toBe(RowHelperColors.hilite);
   });
 
   /* TODO: Finish

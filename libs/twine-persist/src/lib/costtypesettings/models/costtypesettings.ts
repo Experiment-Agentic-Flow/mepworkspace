@@ -3,5 +3,5 @@ export interface CosttypeSettingsDto {
     name: string;
     datemodified: Date;
     createdon: Date;
-    lastmodifiedby: String;
+    lastmodifiedby: string;
   }

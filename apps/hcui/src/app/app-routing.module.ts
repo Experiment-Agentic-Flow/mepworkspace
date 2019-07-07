@@ -18,6 +18,7 @@ import { SystemsResolverService, SystemsetupestimateResolveService, Picklistsetu
 import { uiCommonRoutes } from '@hcworkspace/ui-common';
  
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
+const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
 
 const appRoutes: Routes = [
 
@@ -29,11 +30,11 @@ const appRoutes: Routes = [
     { path: 'login/:code', component: LoginComponent },
     { path: 'estimates', children: [...estimatesRoutes] },
     {
-        path: 'takeoff', children: [...takeoffRoutes, estimateNameRoute], canActivate: [MepAuthGuard, MepcustomerGuard, MepEmsLicenseGuard],
+        path: 'takeoff', children: [...takeoffRoutes, estimateNameRoute, estimateNameMenu], canActivate: [MepAuthGuard, MepcustomerGuard, MepEmsLicenseGuard],
         resolve: { TakeoffResolverService }
     },
     {
-        path: 'ticksheet', children: [...ticksheetRoutes, estimateNameRoute], canActivate: [MepAuthGuard, MepcustomerGuard, MepEmsLicenseGuard],
+        path: 'ticksheet', children: [...ticksheetRoutes, estimateNameRoute, estimateNameMenu], canActivate: [MepAuthGuard, MepcustomerGuard, MepEmsLicenseGuard],
         resolve: { TakeoffResolverService }
     },
     { path: 'summary', children: [ ...summaryRoutes, estimateNameRoute ] } ,

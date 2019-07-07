@@ -8,6 +8,8 @@ import * as $ from 'jquery';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 import { SnackbarService } from '../../../common/snackbar/SnackbarService';
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../../common/snackbar/SnackbarEntry';
+import { Router } from '@angular/router';
+import { Key } from 'wijmo/wijmo';
 
 @Component({
   selector: 'hcworkspace-viewcostlibraries',
@@ -22,9 +24,9 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
   deleteText: string = '';
   public name: TextInputLogic;
 
-  constructor(private costLibraryFacade: CostLibrariesFacade, private readonly _snackbarService: SnackbarService) {
+  constructor(private costLibraryFacade: CostLibrariesFacade, private readonly _snackbarService: SnackbarService, private readonly router: Router) {
     this.costLibraryFacade.allCostlibraries$.subscribe(results => {
-    this.costLibraryCollection = <CostLibraryDto[]>results;
+      this.costLibraryCollection = <CostLibraryDto[]>results;
     });
     this.name = new TextInputLogic();
   }
@@ -34,12 +36,8 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
     this.costLibraryFacade.loadAll();
     this.costLibraryFacade.allCostlibraries$.subscribe(results => {
       var data = <CostLibraryDto[]>results;
-      this.costLibraryCollection = data.sort((a,b)=>{
-        if(a.lastModified > b.lastModified)
-        {
-          return -1;
-        }
-        return 0;  
+      this.costLibraryCollection = data.sort((a, b) => {
+        return a.lastModified === b.lastModified ? 0 : a.lastModified > b.lastModified ? -1 : 1;
       });
     });
 
@@ -67,8 +65,10 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
       const online = this.moreMenuItems.firstOrDefault(mmi => mmi.key === VclMoreKeys.statusOnline);
       available.push(online)
     }
+
     const deleteItem = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
     available.push(deleteItem)
+
     return available;
   }
 
@@ -83,10 +83,10 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
       patch.replace("isOnline", cdto.IsOnline);
       this.costLibraryFacade.updateCostLibrary(cdto.id, patch);
 
-      if(costLibrary.isOnline){
+      if (costLibrary.isOnline) {
         this.showSnackbar("ViewCostLibrariesComponent_CostLibraryIsOnline", [], SnackbarEntryActionType.None, undefined);
       }
-      if(!costLibrary.isOnline){
+      if (!costLibrary.isOnline) {
         this.showSnackbar("ViewCostLibrariesComponent_CostLibraryIsOffline", [], SnackbarEntryActionType.None, undefined);
       }
     }
@@ -132,16 +132,36 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
 
   get hasValue(): boolean { return this.value != undefined && this.value.length > 0; }
 
-    // Also used as snackbar id
-    static readonly constRouter = "Cost library";
+  // Also used as snackbar id
+  static readonly constRouter = "Cost library";
 
-    // Snackbar stuff
-    public showSnackbar(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, data: any) {
-      this._snackbarService.show(ViewCostLibrariesComponent.constRouter, SnackbarEntryMessageType.Success, LocalizationManager.getElementText(messageId, messageArgs), SnackbarEntryActionType.None);
+  // Snackbar stuff
+  public showSnackbar(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, data: any) {
+    this._snackbarService.show(ViewCostLibrariesComponent.constRouter, SnackbarEntryMessageType.Success, LocalizationManager.getElementText(messageId, messageArgs), SnackbarEntryActionType.None);
+  }
+
+  costLibraryNavigation(costLibrary: CostLibraryDto) {
+    this.router.navigate([`/libraries/costs/${costLibrary.id}`]);
+  }
+
+  onTabCostLibraryNavigation(event: KeyboardEvent, costLibrary: CostLibraryDto) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.costLibraryNavigation(costLibrary);
     }
+  }
+
+  sampleCostLibraryNavigation() {
+    this.router.navigate([`/libraries/costs/12345`]);
+  }
+
+  onTabSampleCostLibraryNavigation(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.sampleCostLibraryNavigation();
+    }
+  }
 }
 
-enum VclMoreKeys{
+enum VclMoreKeys {
   statusOnline = "Enable Library Sharing",
   statusOffline = "Disable Library Sharing"
 }

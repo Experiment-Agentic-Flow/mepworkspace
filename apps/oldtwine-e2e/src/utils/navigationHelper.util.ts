@@ -67,9 +67,11 @@ export class NavigationHelper {
             expect(text).toBe(jsonUsers.usersHeaders.english)
         })
     }
+    
 
     //Method to navigate to cost libraries page
     navigateToCostLibrariesPage(): void {
+        browserWaitHelper.waitForElementToBeClickable(leftNavigationPanel.librariesLink);
         common.clickOnElement(leftNavigationPanel.librariesLink);
         browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonCostLibrarySectionData.headers.pageHeader);
     }

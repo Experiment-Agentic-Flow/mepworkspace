@@ -1,4 +1,4 @@
-import { Component, Input, Output, AfterViewInit, AfterContentChecked, EventEmitter, HostListener, OnChanges, SimpleChanges } from "@angular/core";
+import { Component, Input, Output, AfterViewInit, AfterContentChecked, EventEmitter, HostListener, OnChanges, SimpleChanges, ChangeDetectorRef } from "@angular/core";
 import { Key } from "wijmo/wijmo";
 import { ComboHelper } from "./BaseComboComponent";
 
@@ -16,6 +16,18 @@ export class BaseComboComponent {
     onRowLeave(option: any) {
         this.hoverRow = "";
         this.keySuggestion = "";
+    }
+    public visible = false;
+    public focused = false;
+
+    // Error fields
+    public isError: boolean = false;
+    public errorArgs: object | string[];
+    public get hasError() { return this.isError }
+    get borderBottom() {
+        if (this.hasError)
+            return "3px solid #E72B2D";
+        return this.focused ? "3px solid #009AD9" : "3px solid white";
     }
 
     bgColor(option: any) {
@@ -45,12 +57,13 @@ export class BaseComboComponent {
     }
 })
 export class ComboBoxComponent extends BaseComboComponent implements AfterViewInit, OnChanges, AfterContentChecked {
+    @Input() fontIcon = false;
     @Input() icon: string;
     @Input() iconLeft: string;
     @Input() id: string;
     @Input() placeHolder: string;
     @Input() title: string;
-    @Input() textAlign = "center";
+    @Input() textAlign: string;;
     @Input() disabled: boolean;
     @Input() source: any;
     @Input() selectedValue: string;
@@ -66,25 +79,31 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
     @Input() isIconItemList = false;
     @Input() isSelected = false;
     @Input() itemListWidth: string;
+    @Input() isErrorchangeStyle: boolean = false;
     //@Input() isCssNoBorder = false;
+    @Input() cssBorderBottom: string;
+
     @Output() onFocusVisible = new EventEmitter<any>();
+    @Output() OnFocusOutEvent = new EventEmitter();
+    @Output() OnValidateSelectedValue = new EventEmitter<any>();
 
     private divCombo: HTMLElement;
     private divComboItems: HTMLElement;
 
-    public visible = false;
+    //visible property declared in base component
+    // public visible = false;
     public selectedItem: any;
     public selectedText: string;
     public tabDown = false;
 
-     // Scrolling
-     private readonly maxScrollHeight = 5;
-     private scrollHeight = this.maxScrollHeight;
-     private topIndex = -1;
-     private keyIndex = -1;
- 
-    
-    constructor() {
+    // Scrolling
+    private readonly maxScrollHeight = 5;
+    private scrollHeight = this.maxScrollHeight;
+    private topIndex = -1;
+    private keyIndex = -1;
+
+
+    constructor(private changeDetectionRef: ChangeDetectorRef) {
         super();
     }
 
@@ -103,6 +122,8 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
 
     ngAfterContentChecked() {
         this.loadSelectedText();
+        this.setBorderBottom();
+        this.changeDetectionRef.detectChanges();
 
         // For those hidden beneath a tab
         if (this.divCombo && this.divComboItems.offsetTop === 0)
@@ -135,6 +156,16 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
         }
     }
 
+    setBorderBottom(): void {
+        if (!(this.cssBorderBottom && !this.focused)) {
+            this.cssBorderBottom = this.borderBottom;
+        } else {
+            this.cssBorderBottom = 'white';
+        }
+    }
+    get getBorderBottom(): string {
+        return this.cssBorderBottom;
+    }
 
     get showMagicLabel(): boolean {
         return this.alwaysShowLabel ? true : !!this.selectedValue;
@@ -161,8 +192,11 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
 
         if (sendEvent)
             this.onSelected.emit(item);
+        if (this.selectedText != undefined) {
+            return this.isError = false;
+        }
     }
-    
+
     private updateMagicLabel() {
         if (this.magicLabelHack) {
             const labelElement = document.getElementById(this.magicLabelHack);
@@ -172,13 +206,19 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
     }
 
     onClick() {
-        if (!this.disabled)
+        this.focused = true;
+        if (!this.disabled) {
             this.visible = !this.visible;
-
+        }
         if (this.visible)
             this.tabDown = true;
+
         this.OnFocusEvent.emit();
         this.onFocusVisible.emit(this.id);
+
+        if (this.selectedText != undefined) {
+            return this.isError = false;
+        }
     }
 
     onWheel(event: WheelEvent) {
@@ -210,9 +250,9 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
         } else {
             this.divComboItems.style.width = this.divCombo.offsetWidth + "px";
         }
-        if (!this.isIconItemList) {
-            this.divComboItems.style.top = (this.divCombo.offsetTop + this.divCombo.offsetHeight) + "px";
-        }
+        // if (!this.isIconItemList) {
+        //     this.divComboItems.style.top = (this.divCombo.offsetTop + this.divCombo.offsetHeight) + "px";
+        // }
     }
 
     onKeyDown(event: KeyboardEvent) {
@@ -221,17 +261,21 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
         }
 
         // Hitting Enter on a combobox should open the dropdown if it is closed and close the dropdown if it is open.
-        if (event.keyCode === Key.Enter && this.keyIndex === -1) {
+        if ((event.keyCode=== Key.Space || event.keyCode === Key.Enter) && this.keyIndex === -1) {
             this.onClick();
             this.tabDown = true;
             return;
         }
+        if (this.hasError) {
+            event.preventDefault();
+            event.stopPropagation();
+            this.focused = true;
+        }
         if ((event.keyCode === Key.Space || event.keyCode === Key.Enter || event.keyCode === Key.Down) &&
-            this.tabDown === false &&
-            this.visible === false) {
+            this.tabDown === false && this.visible === false) {
             this.onClick();
             this.tabDown = true;
-            event.preventDefault();                                                                                                         
+            event.preventDefault();
             return;
         } else {
             if (this.visible && this.tabDown) {
@@ -292,6 +336,15 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
             case Key.Tab:
                 this.visible = false;
                 this.tabDown = false;
+                this.focused = true;
+                event.preventDefault();
+                event.stopPropagation();
+                this.validateSelectedValue();
+                if (!this.hasError) {
+                    if (this.OnFocusOutEvent) {
+                        this.OnFocusOutEvent.emit();
+                    }
+                }
                 break;
         }
     }
@@ -299,20 +352,52 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
     onKeyUp(event: KeyboardEvent) {
         if (event.keyCode === Key.Tab) {
             this.divCombo.focus();
+            this.focused = true;
             return;
+        }
+        if (this.hasError && event.keyCode === Key.Tab) {
+            this.divCombo.focus();
+            this.focused = true;
+            event.preventDefault();
+            event.stopPropagation();
         }
     }
 
     onFocusOut(event) {
         if (this.hoverRow)
             return;
+        this.focused = false;
         this.tabDown = false;
         this.visible = false;
         this.keySuggestion = "";
         this.keyIndex = -1;
+        this.validateSelectedValue();
+        if (!this.hasError) {
+            this.focused = false;
+            if (this.OnFocusOutEvent) {
+                this.OnFocusOutEvent.emit();
+            }
+        }
+        if (this.hasError) {
+            this.divCombo.focus();
+            this.focused = true;
+            event.preventDefault();
+            event.stopPropagation();
+        }
+    }
+
+    validateSelectedValue() {
+        if (this.OnValidateSelectedValue) {
+            this.OnValidateSelectedValue.emit(this);
+        }
     }
 
     onFocusMethod(event) {
+        if (this.hasError) {
+            event.preventDefault();
+            event.stopPropagation();
+            this.focused = true;
+        }
         if (this.OnFocusEvent) {
             this.OnFocusEvent.emit();
         }

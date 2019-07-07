@@ -67,7 +67,8 @@ export interface PicklistsState {
   selectedTakeoffItemId: string;
   selectedItemSizes: string[];
   selectedItemSize: string;
-  takeoffItemPricing: PricingViewModel
+  takeoffItemPricing: PricingViewModel;
+  creating: boolean;
 }
 
 export interface PicklistsPartialState {
@@ -86,8 +87,9 @@ export const initialPicklistState: PicklistsState = {
   listTakeoffParts: [],
   selectedTakeoffItemId: null,
   selectedItemSizes: [],
-  selectedItemSize: '',
-  takeoffItemPricing: null
+  selectedItemSize: null,
+  takeoffItemPricing: null,
+  creating: false
 };
 
 export function picklistsReducer(state: PicklistsState = initialPicklistState, action: PicklistsAction): PicklistsState {
@@ -108,17 +110,25 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
       };
       break;
     }
+    case PicklistsActionTypes.CreateSystem: {
+      state = {
+        ...state,
+        creating: true
+      };
+      break;
+    }
     case PicklistsActionTypes.CreateSystemCreated: {
       state = {
         ...state,
         list: action.payload,
-        loaded: true
+        loaded: true,
+        creating: false
       };
       break;
     }
     case PicklistsActionTypes.DeleteSystemDeleted: {
       const systemsBeforeReduced = [...state.list];
-      const deletedRecIndex = action.payload.findIndex(x=>x.delete === true);
+      const deletedRecIndex = action.payload.findIndex(x => x.delete === true);
       systemsBeforeReduced.splice(deletedRecIndex, 1);
       state = {
         ...state,
@@ -189,7 +199,13 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
       }
       break;
     };
-
+    case PicklistsActionTypes.InitializeSize: {
+        state = {
+          ...state,
+          selectedItemSize: action.size 
+      }
+      break;
+    };
     case PicklistsActionTypes.UnloadPricing: {
       state = {
         ...state,
@@ -207,7 +223,7 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
         takeoffPicklistId: null
       };
       break;
-    }    
+    }
 
     case PicklistsActionTypes.CustomSizeAdded: {
 
@@ -218,12 +234,12 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
       newPartsList.push(target[0]);
 
       state = {
-        ...state, 
+        ...state,
         selectedItemSizes: action.sizes,
         listTakeoffParts: newPartsList
       };
       break;
-    }    
+    }
   }
   return state;
 }

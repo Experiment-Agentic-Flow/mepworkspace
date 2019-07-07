@@ -4,6 +4,12 @@
 @import '../../../libs/ui-common/src/lib/styles/font.scss';
 @import './assets/icons/trimble-icons.css';
 
+a.action-link {
+  text-decoration:  underline;
+  color: $blue_light;
+  display: inline-block;
+}
+
 $table-border-style: 1px solid $col_gray_1;
 
 .nav.row.fixed-top{
@@ -36,6 +42,14 @@ input{
 /* CUSTOM */
 
 // Footer styles
+
+.content-container {
+  background-color: white;
+  margin-top: 72px;
+  padding: 24px;
+  height: 100%;
+  box-shadow: 0 1px 1px 0 rgba(54,53,69,0.26), 0 1px 1px 0 rgba(54,53,69,0.16);
+}
 
 .footer {
   position: fixed;
@@ -556,6 +570,13 @@ tr.dx-header-row td {
   }
 }
 
+.dx-datagrid .dx-datagrid-content .dx-data-row.dx-state-hover:not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(.dx-row-focused) > td.editable-cell:not(.dx-focused) {
+  background-color: $col_yellow_pale_2;
+}
+
+.dx-datagrid .dx-datagrid-content .dx-data-row.dx-state-hover:not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(.dx-row-focused) > td:not(.dx-focused) {
+  background-color: $col_yellow_pale_darkened;
+}
 
 
 
@@ -759,8 +780,15 @@ dx-list.full-row-reorder .dx-list-item.dx-item .dx-template-wrapper.dx-list-item
 
 
 // Application wide styles for overlays
-.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper{
+.dx-dialog .dx-overlay-wrapper.dx-popup-wrapper,
+.dx-overlay-wrapper.dx-popup-wrapper.dx-overlay-modal.dx-overlay-shader{
   background-color: rgba(0,0,0, .33);
+
+  & .dx-overlay-content {
+    border-radius: 0px;
+    border: none;
+    box-shadow: 0 0 4px 0 rgba(0,0,0,0.2);
+  }
 }
 
 .dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-overlay-content{

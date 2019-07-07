@@ -4,7 +4,7 @@ import { TestBed, async } from "@angular/core/testing";
 import { PricedItemsComponent } from "./priced-items.component";
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { ApplyDiscountComponent } from "../apply-discount/apply-discount.component";
-import { Directive, Input, Pipe, PipeTransform, Component } from "@angular/core";
+import { Directive, Input, Pipe, PipeTransform, Component, Output } from "@angular/core";
 import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
 import { PricedItem } from "../../models/priced-item.model";
 import { By } from "@angular/platform-browser";
@@ -37,6 +37,10 @@ class LocaleFormatterPipeStub implements PipeTransform {
 @Component({ selector: 'mep-missing-information-warning-box', template: '' })
 class WarningBoxTestDoubleComponent { }
 
+@Component({ selector: 'mep-price-update-information-box', template: '' })
+class PriceUpdateTestDoubleComponent { 
+}
+
 describe('Priced items component', () => {
 
   beforeEach(async(() => {
@@ -67,7 +71,8 @@ describe('Priced items component', () => {
         ApplyDiscountComponent,
         RouterLinkTestDoubleDirective,
         LocaleFormatterPipeStub,
-        MepGroupingTestDoubleComponent
+        MepGroupingTestDoubleComponent,
+        PriceUpdateTestDoubleComponent
       ],
       imports: [DevextremeTestDoublesModule, UiCommonTestDoublesModule],
       providers: [
@@ -415,149 +420,6 @@ describe('Priced items component', () => {
   });
 
   describe('onContentReady', () => {
-    it('should not attempt to update sort if the current sort is null', () => {
-      const fixture = TestBed.createComponent(PricedItemsComponent);
-      const subject: PricedItemsComponent = fixture.componentInstance;
-      subject.dataSourceSort$ = new BehaviorSubject([]);
-      const dataSourceStub = {
-        sort: () => null,
-        load() {}
-      };
-
-      spyOn(subject.dataGrid.instance, 'getDataSource').and.returnValue(dataSourceStub);
-
-      const nextSpy = spyOn(subject.dataSourceSort$, 'next').and.callThrough();
-
-      subject.onContentReady({});
-      expect(nextSpy).not.toHaveBeenCalled();
-    });
-
-    it('should NOT attempt to update sort if the last item in currentSort is itemType', () => {
-      const fixture = TestBed.createComponent(PricedItemsComponent);
-      const subject: PricedItemsComponent = fixture.componentInstance;
-      subject.dataSourceSort$ = new BehaviorSubject([]);
-      const dataSourceStub = {
-        sort: () => ['column 1', 'itemType']
-      };
-
-      spyOn(subject.dataGrid.instance, 'getDataSource').and.returnValue(dataSourceStub);
-
-      const nextSpy = spyOn(subject.dataSourceSort$, 'next').and.callThrough();
-
-      subject.onContentReady({});
-      expect(nextSpy).not.toHaveBeenCalled();
-    });
-
-    it('should not attempt to update sort if the grid is grouped by item type', () => {
-      const fixture = TestBed.createComponent(PricedItemsComponent);
-      const subject: PricedItemsComponent = fixture.componentInstance;
-      subject.pickedGroups$ = new BehaviorSubject(['itemType']);
-      subject.dataSourceSort$ = new BehaviorSubject([]);
-      const dataSourceStub = {
-        sort: () => [],
-        load() {}
-      };
-
-      spyOn(subject.dataGrid.instance, 'getDataSource').and.returnValue(dataSourceStub);
-
-      const nextSpy = spyOn(subject.dataSourceSort$, 'next').and.callThrough();
-
-      subject.onContentReady({});
-      expect(nextSpy).not.toHaveBeenCalled();
-
-    });
-
-    it('should add the item type column as the last sort if not present', (done) => {
-      const fixture = TestBed.createComponent(PricedItemsComponent);
-      const subject: PricedItemsComponent = fixture.componentInstance;
-      subject.ngOnInit();
-
-      subject.dataSourceSort$ = new BehaviorSubject([]);
-      const dataSourceStub = {
-        sort: () => [],
-        load: () => { }
-      };
-
-      spyOn(subject.dataGrid.instance, 'getDataSource').and.returnValue(dataSourceStub);
-      const loadSpy = spyOn(dataSourceStub, 'load').and.callThrough();
-
-      const eventData = {
-        component: {
-          expandRow() { },
-        }
-      };
-
-      subject.ngOnInit();
-
-      subject.onContentReady(eventData);
-      subject.dataSourceSort$.subscribe((sort) => {
-        expect(sort.length).toBe(1);
-        expect(sort[sort.length - 1]).toBe('itemType');
-        expect(loadSpy).toHaveBeenCalled();
-        done();
-      });
-    });
-
-    it('should NOT update the sort if the item type column sort is already present as the last item', () => {
-      const fixture = TestBed.createComponent(PricedItemsComponent);
-      const subject: PricedItemsComponent = fixture.componentInstance;
-      subject.ngOnInit();
-      subject.dataSourceSort$ = new BehaviorSubject([]);
-      const dataSourceStub = {
-        sort: () => ['First', { selector: () => { } }],
-        load: () => { }
-      };
-
-      spyOn(subject.dataGrid.instance, 'getDataSource').and.returnValue(dataSourceStub);
-      const nextSpy = spyOn(subject.dataSourceSort$, 'next').and.callThrough();
-      const loadSpy = spyOn(dataSourceStub, 'load').and.callThrough();
-      const eventData = {
-        component: {
-          expandRow() { },
-        }
-      };
-
-      subject.ngOnInit();
-
-      subject.onContentReady(eventData);
-      expect(loadSpy).not.toHaveBeenCalled();
-      expect(nextSpy).not.toHaveBeenCalled();
-
-    });
-
-    it('should remove the item type column if it is already present but not the last item and re-add it as the last item', () => {
-      const fixture = TestBed.createComponent(PricedItemsComponent);
-      const subject: PricedItemsComponent = fixture.componentInstance;
-      subject.ngOnInit();
-      subject.dataSourceSort$ = new BehaviorSubject([]);
-      const dataSourceStub = {
-        sort: () => ['First', { selector: () => { } }, 'Second'],
-        load: () => { }
-      };
-
-      const sortSpy = spyOn(dataSourceStub, 'sort').and.callThrough();
-      spyOn(subject.dataGrid.instance, 'getDataSource').and.returnValue(dataSourceStub);
-      const loadSpy = spyOn(dataSourceStub, 'load').and.callThrough();
-
-      const eventData = {
-        component: {
-          expandRow() { },
-        }
-      };
-
-      subject.ngOnInit();
-
-      subject.onContentReady(eventData);
-      subject.dataSourceSort$.subscribe((sort) => {
-        expect(sort.length).toBe(3);
-        expect(sort[sort.length - 1]).toBe('itemType');
-        expect(sort[sort.length - 2]).toBe('Second');
-      });
-
-      expect(sortSpy).toHaveBeenCalled();
-      expect(loadSpy).toHaveBeenCalled();
-
-    });
 
     it('should ONLY re-expand groups that were in an expanded state before the grid refreshed', () => {
 
@@ -566,7 +428,6 @@ describe('Priced items component', () => {
       const subject: PricedItemsComponent = fixture.componentInstance;
       subject.ngOnInit();
 
-      subject.dataSourceSort$ = new BehaviorSubject([]);
       const dataSourceStub = {
         sort: () => [],
         load: () => { }
@@ -1240,7 +1101,7 @@ describe('Priced items component', () => {
     });
   });
 
-  describe('grid state persistance', () => {
+  describe('grid state persistence', () => {
     it('gridStateKey$ should provide the grid state key', () => {
       const stateService: StateService = TestBed.get(StateService);
       stateService.userId$ = of('user-id');
@@ -1251,7 +1112,20 @@ describe('Priced items component', () => {
       expect(fixture.componentInstance.gridStateKey$.value).toBe('priced-items-grid-user-state-user-id');   
     });
 
-    it('saveState should save to local storage and exclude selectedRowKeys', () => {
+    it('saveState should save to local storage', () => {
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.userId$ = of('user-id');
+
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      fixture.componentInstance.ngOnInit();
+      
+      window.localStorage.setItem = jasmine.createSpy('setItem');
+      fixture.componentInstance.saveState(<any>{ otherState: 'other'});
+
+      expect(window.localStorage.setItem).toHaveBeenCalledWith('priced-items-grid-user-state-user-id', JSON.stringify({ otherState: 'other' }));
+    });
+
+    it('saveState should exclude selectedRowKeys', () => {
       const stateService: StateService = TestBed.get(StateService);
       stateService.userId$ = of('user-id');
 
@@ -1261,7 +1135,20 @@ describe('Priced items component', () => {
       window.localStorage.setItem = jasmine.createSpy('setItem');
       fixture.componentInstance.saveState(<any>{ otherState: 'other', selectedRowKeys: [ 'a', 'b' ] });
 
-      expect(window.localStorage.setItem).toHaveBeenCalledWith('priced-items-grid-user-state-user-id', JSON.stringify({ otherState: 'other', selectedRowKeys: [ ] }));
+      expect(window.localStorage.setItem).toHaveBeenCalledWith('priced-items-grid-user-state-user-id', JSON.stringify({ otherState: 'other' }));
+    });
+
+    it('saveState should exclude searchText', () => {
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.userId$ = of('user-id');
+
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      fixture.componentInstance.ngOnInit();
+      
+      window.localStorage.setItem = jasmine.createSpy('setItem');
+      fixture.componentInstance.saveState(<any>{ otherState: 'other', searchText:'xyz' });
+
+      expect(window.localStorage.setItem).toHaveBeenCalledWith('priced-items-grid-user-state-user-id', JSON.stringify({ otherState: 'other' }));
     });
 
     it('loadState should return undefined if state is invalid', () => {
