@@ -16,6 +16,7 @@ export class SystemLevelTables {
     systemTableColumn3 = element(by.id("last modified"));
     systemTableColumn4 = element(by.id("status"));
     systemLevelTableRows = element.all(by.css("div[class='align-items-center']"));
+    tableRow1 = element(by.id("Cost Types"));
     tableRow1Submenu = element.all(by.css("div[class='col-4']")).get(2);
     tableRow2 = element(by.id("Work Breakdown Structures (WBS)"));
     tableRow3 = element(by.id("Units"));
@@ -49,7 +50,7 @@ export class SystemLevelTables {
         this.verifyUXOfSystemLevelTableColumn(this.systemTableColumn2, jsonSystemLevelTable.systemLevelTableComponents.columnOwner);
         this.verifyUXOfSystemLevelTableColumn(this.systemTableColumn3, jsonSystemLevelTable.systemLevelTableComponents.columnModified);
         this.verifyUXOfSystemLevelTableColumn(this.systemTableColumn4, jsonSystemLevelTable.systemLevelTableComponents.columnStatus);
-        this.verifyUXOfSystemLevelTableRow(this.tableRow1, this.expandCollapseIcon.first(), jsonSystemLevelTable.systemLevelTableComponents.tableMenu1);
+      //  this.verifyUXOfSystemLevelTableRow(this.tableRow1, this.expandCollapseIcon.first(), jsonSystemLevelTable.systemLevelTableComponents.tableMenu1);
         this.verifyUXOfSystemLevelTableRow(this.tableRow2, this.expandCollapseIcon.get(1), jsonSystemLevelTable.systemLevelTableComponents.tableMenu2);
         this.verifyUXOfSystemLevelTableRow(this.tableRow3, this.expandCollapseIcon.get(2), jsonSystemLevelTable.systemLevelTableComponents.tableMenu3);
         // this.verifyUXOfSystemLevelTableRow(this.tableRow4, this.expandCollapseIcon.get(3), jsonSystemLevelTable.systemLevelTableComponents.tableMenu4);

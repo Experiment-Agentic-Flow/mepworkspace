@@ -1,4 +1,4 @@
-<div class="container-fluid h-100" [mepBusy]="loading">
+<div class="container-fluid h-100" [mepBusy]="loading" mepBusySize="large">
   <div class="row flex-x1-nowrap h-100">
     <div class="col">
 
@@ -86,7 +86,7 @@
       </div>
       <!-- Canvas -->
       <mep-canvas [canvasCommand]="activeCommand" [userSettings]="activeUserSettings" [appSettings]="appSettings"
-        [activeAnnotations]="activeAnnotations" [activeDrawing]="activeDrawing"
+        [activeAnnotations]="activeAnnotations" [activeDrawing]="activeDrawing" [rotationChange]="currentRotation"
         (dataChangedEvent)="onDataChanged($event)" (inputRequiredEvent)="onInputRequired($event)"
         (notificationEvent)="onNotifyUser($event)">
       </mep-canvas>
@@ -158,7 +158,7 @@
     <div class="control-section">
       <div class="inner-container grey-border-right">
         <div class="control-section-title">Rotate</div>
-        <mep-drawing-rotation [activeDrawing]="activeDrawing" [canRotate]="activeAnnotations?.objects?.length == 0">
+        <mep-drawing-rotation [activeDrawing]="activeDrawing" (rotationChangedEvent)="onRotationChangedEvent($event)" [canRotate]="activeAnnotations?.objects?.length == 0">
         </mep-drawing-rotation>
       </div>
     </div>

@@ -1,8 +1,8 @@
 <div class="container-fluid h-100">
-  <div class="row flex-x1-nowrap h-90 w-80 white-bg">
+  <div class="row flex-x1-nowrap h-90 w-80 white-bg footer-margin-bottom">
     <div class="col">
       <div class="row">
-        <div class="col py-2">
+        <div class="col">
           <div class="text-center border-bottom">
             <button (click)="showPanel('labor')" id="btnShowLaborPanel" [ngClass]="{'active': showLabor}"
               class="btn btn-link midwidth">
@@ -28,16 +28,12 @@
         </div>
       </div>
 
-      <div *ngIf="showLabor" class="row">
-        <div class="col py-2"></div>
-        <div class="col-6 py-2">
-          <mep-labor [currencyCode]="currencyCode" (updateFooterNav)="onUpdateFooterNav($event)"
-            (saveLabor)="onSaveLabor($event)"></mep-labor>
-        </div>
-        <div class="col py-2"></div>
+      <div *ngIf="showLabor" style="height: calc(100% - 59px);">
+        <mep-labor [currencyCode]="currencyCode" (updateFooterNav)="onUpdateFooterNav($event)"
+          (saveLabor)="onSaveLabor($event)"></mep-labor>
       </div>
 
-      <div *ngIf="showEquipment" class="row" class="text-center">
+      <div *ngIf="showEquipment" class="row" class="equipment-container text-center">
         <mep-equipmenttab [currencyCode]="currencyCode" (saveEquipment)="onSaveEquipment($event)"></mep-equipmenttab>
       </div>
 
@@ -67,50 +63,53 @@
 </div>
 
 
-<div class="footer" *ngIf="!nextButtonVisible">
+<div class="footer">
+
+  <div class="footer-markups" *ngIf="showFinal">
+    <div class="footer-title"> Final Total Markups and Taxes</div>
+    <div class="total-holder">
+      <div class="total-title">
+        Tax
+      </div>
+      <div>
+        <dx-number-box id="footerTax" [(value)]="finalPricingPayloadModel.footerTax" format="#0.##%" (change)="onDataChange($event)"
+        [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
+      </dx-number-box>
+      </div>
+    </div>
+
+    <div class="total-holder">
+      <div class="total-title">
+        Overhead
+      </div>
+      <div>
+        <dx-number-box id="footerOverhead" [(value)]="finalPricingPayloadModel.footerOverhead" format="#0.##%" (change)="onDataChange($event)"
+        [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
+      </dx-number-box>
+      </div>
+    </div>
+
+    <div class="total-holder">
+      <div class="total-title">
+        Markup
+      </div>
+      <div>
+        <dx-number-box id="footerMarkup" [(value)]="finalPricingPayloadModel.footerMarkup" format="#0.##%" (change)="onDataChange($event)"
+        [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
+      </dx-number-box>
+      </div>
+    </div>
+  </div>
 
   <div class="pricing-button">
     <div class="footer-totals">
-      <div class="footer-title"> Final Total Markups and Taxes</div>
-      <div class="total-holder">
-        <div class="total-title">
-          Tax
-        </div>
-        <div>
-          <dx-number-box id="footerTax" [(value)]="finalPricingPayloadModel.footerTax" format="#0.##%" (change)="onDataChange($event)"
-          [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
-        </dx-number-box>
-        </div>
-      </div>
-
-      <div class="total-holder">
-        <div class="total-title">
-          Overhead
-        </div>
-        <div>
-          <dx-number-box id="footerOverhead" [(value)]="finalPricingPayloadModel.footerOverhead" format="#0.##%" (change)="onDataChange($event)"
-          [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
-        </dx-number-box>
-        </div>
-      </div>
-
-      <div class="total-holder">
-        <div class="total-title">
-          Markup
-        </div>
-        <div>
-          <dx-number-box id="footerMarkup" [(value)]="finalPricingPayloadModel.footerMarkup" format="#0.##%" (change)="onDataChange($event)"
-          [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
-        </dx-number-box>
-        </div>
-      </div>
- 
       <div class="total-holder">
         <div class="total-title">
           Total Labor Hours
         </div>
         <div class="total-value">
-          <p> {{(laborAsync | async)?.directLaborTotalHours |  number:'1.3-3'}}</p>
+          <p> {{ ((laborAsync | async)?.directLaborTotalHours + ( (breakdownAsync | async)?.totalLaborHours - (breakdownAsync |
+              async)?.unfactoredLaborHours ) + (laborAsync | async)?.indirectLaborHoursTotal ) | number:'1.3-3' }}</p>
         </div>
       </div>
 
@@ -119,7 +118,7 @@
           Project Total
         </div>
         <div class="total-value">
-          <p> {{ finalPricingPayloadModel.footerProjectTotal | currency }} </p>
+          <p> {{ finalPricingPayloadModel?.footerProjectTotal | currency }} </p>
         </div>
       </div>
 

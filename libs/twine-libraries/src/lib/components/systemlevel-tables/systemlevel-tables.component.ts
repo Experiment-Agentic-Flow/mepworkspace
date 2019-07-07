@@ -2,6 +2,7 @@ import { Component, OnInit, Input } from '@angular/core';
 import { DropdownItem } from '../../common/BaseDropdown';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { Router, ActivatedRoute } from '@angular/router';
+import { Key } from 'wijmo/wijmo';
 
 @Component({
   selector: 'hcworkspace-systemlevel-tables',
@@ -48,28 +49,48 @@ export class SystemlevelTablesComponent implements OnInit {
   constructor(private readonly route: ActivatedRoute, private readonly router: Router) {}
 
   ngOnInit() {
-    let item = new DropdownItem(this.getElementText('SystemLevelTableComponent_Import'));
-    item.action = () => this.router.navigate([`/libraries`]);
+    let item = new DropdownItem(this.getElementText('SystemLevelTableComponent_WorkBreakdownStructure(WBS)'));
+    item.action = () => this.router.navigate([`/libraries/cost/wbsCreate`]);
     this.menuItems.push(item);
 
-    item = new DropdownItem(this.getElementText('SystemLevelTableComponent_StartFromSampleHierarchy'));
+    item = new DropdownItem(this.getElementText('SystemLevelTableComponent_Formulas'));
     item.action = () => this.router.navigate([`/libraries`]);
+    item.disabled = true;
     this.menuItems.push(item);
 
-    item = new DropdownItem(this.getElementText('SystemLevelTableComponent_StartFromScratch'));
+    item = new DropdownItem(this.getElementText('SystemLevelTableComponent_LaborDefinitionAndRates'));
     item.action = () => this.router.navigate([`/libraries`]);
+    item.disabled = true;
+    this.menuItems.push(item);
+
+    item = new DropdownItem(this.getElementText('SystemLevelTableComponent_EquipmentDefinitionAndRates'));
+    item.action = () => this.router.navigate([`/libraries`]);
+    item.disabled = true;
+    this.menuItems.push(item);
+
+    item = new DropdownItem(this.getElementText('SystemLevelTableComponent_MarkupsTaxesAndBonds'));
+    item.action = () => this.router.navigate([`/libraries`]);
+    item.disabled = true;
     this.menuItems.push(item);
   }
-  
-  ngAfterViewChecked(){   
-    if(this.route.snapshot.url[0] !== undefined && this.route.snapshot.url[0].path==="cost"){
-    this.libraryTypes.forEach(element => {
-      if(element.type==="cost")
-      {
-        element.status=false;
-      }
-    })
-  }
-}
 
+  ngAfterViewChecked() {
+    if (this.route.snapshot.url[0] !== undefined && this.route.snapshot.url[0].path === 'cost') {
+      this.libraryTypes.forEach(element => {
+        if (element.type === 'cost') {
+          element.status = false;
+        }
+      });
+    }
+  }
+
+  navigateToTable(route: string) {
+    this.router.navigate([route]);
+  }
+
+  onTabKey(event: KeyboardEvent, route: string) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.navigateToTable(route);
+    }
+  }
 }

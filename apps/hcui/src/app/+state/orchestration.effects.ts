@@ -17,7 +17,7 @@ export class OrchestrationEffects {
   @Effect({ dispatch: false})
   navigateToEstimates$ = this.actions$.pipe(
     ofType(CustomerActionTypes.CustomerSelected),
-    tap(() => this.router.navigate(['estimates'], {state: {from: 'customers'}}  ))
+    tap(() => this.router.navigate(['estimates'], {state: { from: 'customers'}}  ))
   );
 
   @Effect({ dispatch: false})
@@ -26,9 +26,7 @@ export class OrchestrationEffects {
       switchMapTo(this.authFacade.isAuthenticated$),
       filter(authenticated => !authenticated),
       tap(() => {
-          this.router.navigate(
-            ['externalRedirect', { externalUrl: this.credentialsService.logoutUrl }]
-          );
+          this.router.navigate(['externalRedirect', { externalUrl: this.credentialsService.logoutUrl }]);
       })
     );
 

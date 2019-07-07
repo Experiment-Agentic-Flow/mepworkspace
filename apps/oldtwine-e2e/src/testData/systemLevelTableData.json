@@ -18,10 +18,6 @@
         "onHoverScrollBar": "auto",
         "disabledRowOpacity": "1"
     },
-    "costTypePageHeaders": {
-        "costTypesHeader": "COST TYPES",
-        "costTypeTableHeader": "COST TYPE TABLE"
-    },
     "colourCodeRgb": {
         "panelBorderColour": "4px solid rgb(0, 154, 217)",
         "newTableButtonDefaultState": "rgb(0, 67, 123)",

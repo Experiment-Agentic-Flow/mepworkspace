@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SearchItemComponent } from './search-item.component';
-import { PersistConfigService, MeasurementSystem, ContextSetting, FittingDataFilter, TicksheetService, SearchResultsViewModel } from '@hcworkspace/persist';
+import { PersistConfigService, MeasurementSystem, ContextSetting, FittingDataFilter, TicksheetService, SearchResultsViewModel, SystemOrder } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
@@ -48,7 +48,14 @@ describe('SearchItemComponent', () => {
       originalSeedSystemId: null,
       jobItem: false
     };
-    const stringOfSystems: string[] = new Array("test1", "test2", "test3", "test4");
+    const systemOrder: SystemOrder[] = new Array<SystemOrder>();
+    const systemOrderView: SystemOrder = {
+      systemId: null,
+      order: null
+    };
+    systemOrderView.systemId = '123';
+    systemOrderView.order = 1;
+    systemOrder.push(systemOrderView);
     subject.allpicklists = [{
       id: '123',
       tid: '111',
@@ -58,7 +65,7 @@ describe('SearchItemComponent', () => {
       imageBase64: null,
       estimateId: null,
       parts: null,
-      systems: stringOfSystems,
+      systemOrder: systemOrder,
       createdDate: null,
       modifiedDate: null,
       jobItem: false
@@ -84,7 +91,7 @@ describe('SearchItemComponent', () => {
       estimateId: '',
       tid: '',
       parts: null,
-      systems: ['abc'],
+      systemOrder: null,
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
@@ -112,7 +119,7 @@ describe('SearchItemComponent', () => {
       estimateId: '',
       tid: '',
       parts: null,
-      systems: ['abc'],
+      systemOrder: null,
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
@@ -126,10 +133,7 @@ describe('SearchItemComponent', () => {
     expect(subject.addNewBDItem.emit).toHaveBeenCalled();
   });
 
-
-  //to do: address  this.searchBDForm.instance.option('formData', Object.assign({}, this.searchItem))
-  //TypeError: this.searchBDForm.instance.option is not a function
-  xit('should emit on cancel', () => {
+  it('should emit on cancel', () => {
     subject.searchBDForm = <any>{ instance: { resetValues() {}, validate() {return {isValid:true}} } };
     spyOn( subject.cancelNewItem, 'emit');
     subject.onCancel();
