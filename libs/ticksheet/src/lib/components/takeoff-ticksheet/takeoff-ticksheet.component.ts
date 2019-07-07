@@ -698,6 +698,14 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     })
   }
 
+   // devnote: recent article on how to handle selected row highlight
+  // https://www.devexpress.com/Support/Center/Question/Details/T641429/datagrid-how-to-highlight-an-entire-row-on-a-cell-click-in-editing-mode-in-angular
+  rowClicked(event) {
+    this.isGridClicked = this.isEditing = true;
+    event.component.editRow(event.rowIndex);
+    if (event.rowType !== 'data') return;
+  }
+
   ngOnDestroy() {
     this.picklistFacade.unloadPricing();
     this.alive = false;
