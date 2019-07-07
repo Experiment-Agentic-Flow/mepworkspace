@@ -445,14 +445,15 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
          // send all the updates in one go.  The service should return success when it has saved everything successfully
         this.itemService.update(item.id, patch).subscribe(nullReturned => {
             costTypesInUse.forEach(costType => {
-                const costPath = FieldUtils.composeCostPath(costType, costCenter);
+                const costKey = FieldUtils.composeCostKey(costType, costCenter);
                 const costItem = new CostItem();
                 costItem.costType = costType;
                 costItem.costCenter = costCenter;
-                itemRow.item.costs[costPath] = costItem;
+                itemRow.item.costs[costKey] = costItem;
             });
                     
             itemRow.loadItemRowCostItems();            
+            itemRow.loadItemRowGrandCostItems();                        
         },
         error => {
             // TODO: show error state
@@ -499,15 +500,16 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
          // send all the updates in one go.  The service should return success when it has saved everything successfully
         this.itemService.update(item.id, patch).subscribe(nullReturned => {
             costTypesInUse.forEach(costType => {
-                const costPathOld = FieldUtils.composeCostPath(costType, oldName);
-                const costPathNew = FieldUtils.composeCostPath(costType, newName);
+                const costKeyOld = FieldUtils.composeCostKey(costType, oldName);
+                const costKeyNew = FieldUtils.composeCostKey(costType, newName);
 
                 // move the data in the viewmodels
-                itemRow.item.costs[costPathNew] = itemRow.item.costs[costPathOld];
-                delete(itemRow.item.costs[costPathOld]);
+                itemRow.item.costs[costKeyNew] = itemRow.item.costs[costKeyOld];
+                delete(itemRow.item.costs[costKeyOld]);
             });
                 
             itemRow.loadItemRowCostItems();            
+            itemRow.loadItemRowGrandCostItems();                        
         },
         error => {
             // TODO: show error state
@@ -545,11 +547,12 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
          // send all the updates in one go.  The service should return success when it has saved everything successfully
         this.itemService.update(item.id, patch).subscribe(nullReturned => {
             costTypesInUse.forEach(costType => {
-                const costPath = FieldUtils.composeCostPath(costType, name);
-                delete(itemRow.item.costs[costPath]);
+                const costKey = FieldUtils.composeCostKey(costType, name);
+                delete(itemRow.item.costs[costKey]);
             });
                 
-            itemRow.loadItemRowCostItems();            
+            itemRow.loadItemRowCostItems();
+            itemRow.loadItemRowGrandCostItems();                        
         },
         error => {
             // TODO: show error state
