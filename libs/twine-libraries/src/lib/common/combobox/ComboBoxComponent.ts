@@ -82,7 +82,7 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
     @Input() isErrorchangeStyle: boolean = false;
     //@Input() isCssNoBorder = false;
     @Input() cssBorderBottom: string;
-
+    
     @Output() onFocusVisible = new EventEmitter<any>();
     @Output() OnFocusOutEvent = new EventEmitter();
     @Output() OnValidateSelectedValue = new EventEmitter<any>();
@@ -393,11 +393,7 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
     }
 
     onFocusMethod(event) {
-        if (this.hasError) {
-            event.preventDefault();
-            event.stopPropagation();
-            this.focused = true;
-        }
+        this.focused = true;
         if (this.OnFocusEvent) {
             this.OnFocusEvent.emit();
         }
