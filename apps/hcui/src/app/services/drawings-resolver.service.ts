@@ -3,7 +3,8 @@ import { Resolve, ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@a
 import { of, throwError, merge, zip, combineLatest } from 'rxjs';
 import { DrawingsFacade, DrawingsActionTypes } from '@hcworkspace/drawings';
 import { Actions, ofType } from '@ngrx/effects';
-import { mapTo, switchMapTo, tap, filter, switchMap, take, race, finalize } from 'rxjs/operators';
+import { mapTo, switchMapTo, tap, filter, switchMap, take, race, finalize, map } from 'rxjs/operators';
+import { EstimatesActionTypes } from '@hcworkspace/persist';
 
 @Injectable()
 export class DrawingsResolverService implements Resolve<boolean> {
@@ -16,10 +17,9 @@ export class DrawingsResolverService implements Resolve<boolean> {
     this.drawingsFacade.loadAll();
     this.drawingsFacade.loadAllScales();
 
-    const { extras: { state: { loadAction } = { loadAction: '' } } = {} }  = this.router.getCurrentNavigation();
-    if (loadAction !== 'estimate-selected' || loadAction === 'estimate-created') {
-      return of(true); 
-    }
+    const { extras: { state: { waitForResolver } = { waitForResolver: true } } = { } }  = this.router.getCurrentNavigation();
+    
+    if (!waitForResolver) { return of(true); }
 
     const success$ = zip(
       this.actions$.pipe(ofType(DrawingsActionTypes.DrawingsLoaded)),
@@ -28,14 +28,14 @@ export class DrawingsResolverService implements Resolve<boolean> {
       switchMapTo(combineLatest([this.drawingsFacade.loaded$, this.drawingsFacade.scalesLoaded$])),
       filter(([drawingsLoaded, scalesLoaded]) => drawingsLoaded && scalesLoaded),
       switchMapTo(this.drawingsFacade.allDrawings$),
-      tap(drawings => {
-        if(drawings.filter(x => x.isPhysicalDrawing).length > 0) { 
-          this.router.navigate(['takeoff'])
+      map((drawings) => {
+        if(drawings.filter(x => x.isPhysicalDrawing).length > 0) {
+          this.router.navigate(['takeoff']);
         } else {
           this.router.navigate(['ticksheet']);
         }
       }),
-      mapTo(true),
+      mapTo(true)
     );
 
     const error$ = merge(

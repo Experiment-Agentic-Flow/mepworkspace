@@ -18,6 +18,10 @@
           Start Takeoff
         </button>
 
+        <div class="drawing-select-holder" *ngIf="enableOST">
+          <mep-drawing-select (drawingSelectedEvent)="onDrawingSelected($event)"></mep-drawing-select>
+        </div>
+
         <dx-data-grid #ticksheetGridView id="ticksheetGridView" [dataSource]="auditTrail$ | async" keyExpr="id"
           [columnAutoWidth]="true" [showBorders]=true [hoverStateEnabled]="true"
           (onCellPrepared)="onCellPrepared($event)" [noDataText]="noDataText" (onRowInserted)="onRowUpdating($event)"
@@ -251,8 +255,7 @@
     </div>
 
     <div class="row">
-      <div *ngIf="(isPhysicalDrawing$ | async) &&  !(activeDrawingScale$ | async) && enableOST"
-        style="max-width: 90%;padding-left:20px;padding-right:10px" id="drawingScalePanel">
+      <div *ngIf="showScaleInstructions$ | async" style="max-width: 90%; margin:auto" id="drawingScalePanel">
         <div class=text-center><img src="../../assets/images/scale.svg" width="200" height="200" /></div>
         <mep-drawing-scale [showInstructions]="true" [activeDrawing]="activeDrawing" [calculatedScale]="calculatedScale"
           (scaleChangedEvent)="onScaleChangedEvent($event)" (calibrateScaleEvent)="onCalibrateScaleEvent($event)"
@@ -264,8 +267,7 @@
 
     <div class="row">
       <div
-        *ngIf="(activeDrawingScale$ | async) && (takeoffLoaded$ | async) && (allTakeoff$ | async).length === 0 && !this.isEditing"
-        style="max-width: 90%; margin:auto" id="takeoffInstructPanel">
+        *ngIf="showTakeoffInstructions$ | async"style="max-width: 90%; margin:auto" id="takeoffInstructPanel">
         <mep-takeoffinstruct></mep-takeoffinstruct>
       </div>
     </div>
