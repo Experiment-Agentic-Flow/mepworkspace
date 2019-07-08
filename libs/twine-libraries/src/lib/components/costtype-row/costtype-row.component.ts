@@ -107,7 +107,7 @@ export class CosttypeRowComponent implements OnInit {
 
   validateCostTypeOrder(comboBoxComponent: any) {
     var comboComponent = comboBoxComponent as ComboBoxComponent;
-    if (comboComponent && this.costType.order == undefined && !comboComponent.selectedValue) {
+    if (comboComponent && this.costType.order == undefined) {
       comboComponent.isError = true;
       return false;
     }
@@ -119,6 +119,7 @@ export class CosttypeRowComponent implements OnInit {
   ValidateDataBlur(event: KeyboardEvent, textBoxComponent: any, comboBxComponent: any) {
     if (event.keyCode != Key.Tab) {
       if (!(this.name.hasError && comboBxComponent.hasError)){
+        comboBxComponent.isError = false;
         comboBxComponent.focused = false;
         this.SaveOrUpdate();
       }
@@ -126,8 +127,14 @@ export class CosttypeRowComponent implements OnInit {
         return;
       }
       this.validateCostTypeOrder(comboBxComponent);
-      if (comboBxComponent.hasError) {
+      if (comboBxComponent.hasError && comboBxComponent.selectedText == undefined) {
         comboBxComponent.focused = true;
+      }
+      else{
+        comboBxComponent.focused = false;
+      }
+      if (comboBxComponent.selectedText != undefined) {
+        return comboBxComponent.isError = false;
       }
     }
   }
