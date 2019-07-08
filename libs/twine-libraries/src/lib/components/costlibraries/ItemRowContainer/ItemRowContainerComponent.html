@@ -1,13 +1,13 @@
 <div *ngIf="item" [id]="id" class="item-row-container" (mouseenter)="onMouseEnter()" (mouseleave)="onMouseLeave()">
     <div class="item-row centerVertical" [style.background-color]="bgColor" [style.border-left]="itemRow.isExpanded ? '5px solid #009AD9' : '5px solid transparent'">
-         <icon-button (click)="onExpandCollapseClick()" 
-                    style="width: 32px"
-                    fontIcon=true
-                    icon="chevron_right"
-                    pressedIcon="chevron_down"
-                    [preventPressedToggle]="false"
-                    [pressed]="selected.itemRow == itemRow"
-                    [shouldShowCircle]="false"></icon-button>
+        <icon-button (click)="onExpandCollapseClick()" 
+                style="width: 32px"
+                fontIcon=true
+                icon="chevron_right"
+                pressedIcon="chevron_down"
+                [preventPressedToggle]="true"
+                [pressed]="selected.itemRow == itemRow"
+                [shouldShowCircle]="false"></icon-button>
                     
         <item-form-item-row 
                 style="width: 100%"
