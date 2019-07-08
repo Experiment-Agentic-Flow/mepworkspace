@@ -10,7 +10,7 @@ import * as _ from 'lodash';
   templateUrl: './systemlevel-tables.component.html',
   styleUrls: ['./systemlevel-tables.component.scss']
 })
-export class SystemlevelTablesComponent implements OnInit{
+export class SystemlevelTablesComponent implements OnInit {
   nomenclature = {
     title: 'SYSTEM-LEVEL TABLES'
   };
@@ -74,13 +74,14 @@ export class SystemlevelTablesComponent implements OnInit{
     this.menuItems.push(item);
 
     if (this.route.snapshot.url[0] !== undefined) {
-      const path=this.route.snapshot.url[0].path
-      const ltype=_.find(this.libraryTypes, function(lt) { return lt.type===path })
-      ltype.status=false;
+      const path = this.route.snapshot.url[0].path;
+      const ltype = _.find(this.libraryTypes, function(lt) {
+        return lt.type === path;
+      });
+      ltype.status = false;
     }
   }
 
-  
   navigateToTable(route: string) {
     this.router.navigate([route]);
   }

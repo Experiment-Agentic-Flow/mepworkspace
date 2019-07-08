@@ -33,8 +33,6 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
   isSidePanel = false;
   public name: TextInputLogic;
 
-  //errorMessage: Boolean;
-
   public focusHelper = new FocusHelper();
 
   constructor(private router: Router, public costtypefacade: CosttypesFacade, public costtypeSettingsFacade: CosttypesettingsFacade) {
