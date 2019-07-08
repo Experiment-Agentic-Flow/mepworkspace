@@ -355,12 +355,6 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
             this.focused = true;
             return;
         }
-        if (this.hasError && event.keyCode === Key.Tab) {
-            this.divCombo.focus();
-            this.focused = true;
-            event.preventDefault();
-            event.stopPropagation();
-        }
     }
 
     onFocusOut(event) {
@@ -393,7 +387,6 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
     }
 
     onFocusMethod(event) {
-        this.focused = true;
         if (this.OnFocusEvent) {
             this.OnFocusEvent.emit();
         }
