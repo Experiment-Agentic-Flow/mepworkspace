@@ -50,6 +50,7 @@ export class CosttypeRowComponent implements OnInit {
   @Output() onUpdatedRow = new EventEmitter<CostType>();
   @Output() onMoreMenu = new EventEmitter<string>();
   @Input() moreMenuItems: DropdownItem[];
+  @Input() isEnabled: boolean;
 
   //public consts = costTypeConsts;
   moreItems: DropdownItem[] = [];
@@ -351,7 +352,7 @@ export class CosttypeRowComponent implements OnInit {
     return this.costType.isNewCostType;
   }
 
-  get getColor() {
+  get getColor() { 
     if (this.isNewRow) {
       return 'rgb(207, 225, 238)';
     } else {
