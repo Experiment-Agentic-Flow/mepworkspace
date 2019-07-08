@@ -1,4 +1,4 @@
-import { Component, OnInit, Input,Output, EventEmitter, NgModule } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, NgModule } from '@angular/core';
 import { Estimate } from '@hcworkspace/persist';
 //import { DateTimeFormats } from "../../../common/localization/DateTimeFormats";
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
@@ -9,7 +9,6 @@ import { FocusHelper } from '../../utils/focus-helper/focus-helper';
 import { CosttypesettingsFacade } from '@hcworkspace/twine-persist';
 import { CosttypeSettingsDto } from 'libs/twine-persist/src/lib/costtypesettings/models/costtypesettings';
 import { Key } from 'wijmo/wijmo';
-
 
 export const costTypeHeaderConsts = {
   maxLengths: {
@@ -25,8 +24,7 @@ export const costTypeHeaderConsts = {
 @Component({
   selector: 'hcworkspace-costtypesettings',
   templateUrl: './costtypesettings.component.html',
-  styleUrls: ['./costtypesettings.component.scss'],
-
+  styleUrls: ['./costtypesettings.component.scss']
 })
 export class CosttypesettingsComponent implements OnInit {
   //dateModifiedSettings: Date;
@@ -36,8 +34,7 @@ export class CosttypesettingsComponent implements OnInit {
   public name: TextInputLogic;
   datemodified: Date;
   enableText: boolean = false;
-  @Input()
-  dateModifiedSettings: Date;
+  @Input() dateModifiedSettings: Date;
   costtypeSettings: CosttypeSettingsDto;
   //costType : CostTypeDto
   public consts = costTypeHeaderConsts;
@@ -45,37 +42,35 @@ export class CosttypesettingsComponent implements OnInit {
   @Input() textInput: TextInputLogic;
   onUpdate = new EventEmitter<any>();
   public focusHelper = new FocusHelper();
- 
 
-  onNotifyDateModified(date:any):void {
+  onNotifyDateModified(date: any): void {
     this.dateModifiedSettings = date;
   }
 
   constructor(private costtypeSettingsFacade: CosttypesettingsFacade) {
-    
     this.dateModifiedSettings = new Date();
     this.createdOn = new Date();
     this.name = new TextInputLogic();
     this.datemodified = new Date();
     this.name.validateKey = () => this.validateNameKey();
-    this.name.validateBlur = () => this.validateNameBlur();   
+    this.name.validateBlur = () => this.validateNameBlur();
     // this.costtypeSettingsFacade.allCosttypesettings$.subscribe(results => {
     //   this.costtypeSettings = <CosttypeSettingsDto[]>results;
-    // }); 
+    // });
   }
 
   ngOnInit() {
     this.costtypeSettingsFacade.loadAll();
     this.costtypeSettingsFacade.costtypesettings$.subscribe(result => {
-        this.costtypeSettings = result;
-        this.name.setInitialValue(this.costtypeSettings.name);
-        //this.costtypeSettings.datemodified = this.dateModifiedSettings;
+      this.costtypeSettings = result;
+      this.name.setInitialValue(this.costtypeSettings.name);
+      //this.costtypeSettings.datemodified = this.dateModifiedSettings;
     });
   }
 
   beginEdit() {
-      this.name.focused = true;
-      this.focusHelper.requestFocusOnId("name-");
+    this.name.focused = true;
+    this.focusHelper.requestFocusOnId('name-');
   }
 
   get toolTipCostHeaderName() {
@@ -146,9 +141,9 @@ export class CosttypesettingsComponent implements OnInit {
       const trim = this.name.value.trim();
       if (trim.length == 0) return;
     }
-  
+
     this.costtypeSettings.name = this.name.value;
-   // this.costtypeSettings.datemodified = new Date();
+    // this.costtypeSettings.datemodified = new Date();
     this.costtypeSettingsFacade.editCosttypeSettings(this.costtypeSettings);
   }
 
