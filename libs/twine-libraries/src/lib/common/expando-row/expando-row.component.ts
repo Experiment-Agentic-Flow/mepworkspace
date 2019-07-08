@@ -6,8 +6,7 @@ import { Component, Input, OnInit, OnChanges, ViewChild } from "@angular/core";
     styleUrls: ["./expando-row.component.css"]
 })
 export class ExpandoRowComponent implements OnInit, OnChanges {
-    //@ViewChild(HTMLElement) expandoRow: HTMLElement;
-
+    @Input() id: string;
     /* The height of a single row.  Unit must be specified. */
     @Input() rowHeight: string;
 
@@ -28,7 +27,7 @@ export class ExpandoRowComponent implements OnInit, OnChanges {
     }
 
     get canExpand(){
-        //return this.expandoRow.scrollHeight;// > 36;
-        return false;
+        const expandoRow = document.getElementById(this.id + '-div') as HTMLDivElement;
+        return expandoRow? expandoRow.scrollHeight > 36 : false;
     }
 }
