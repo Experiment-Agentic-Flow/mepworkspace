@@ -122,6 +122,7 @@ export class TrialRequestSuccess implements Action {
 
 export class TrialRequestError implements Action {
   readonly type = LicenseActionTypes.TrialRequestError;
+  constructor(public payload: any) {}
 }
 
 export class RequestFeatureFlags implements Action {
