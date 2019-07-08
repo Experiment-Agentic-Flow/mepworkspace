@@ -33,7 +33,7 @@
           (saveLabor)="onSaveLabor($event)"></mep-labor>
       </div>
 
-      <div *ngIf="showEquipment" class="row" class="text-center">
+      <div *ngIf="showEquipment" class="row" class="equipment-container text-center">
         <mep-equipmenttab [currencyCode]="currencyCode" (saveEquipment)="onSaveEquipment($event)"></mep-equipmenttab>
       </div>
 
@@ -108,7 +108,8 @@
           Total Labor Hours
         </div>
         <div class="total-value">
-          <p> {{(laborAsync | async)?.directLaborTotalHours |  number:'1.3-3'}}</p>
+          <p> {{ ((laborAsync | async)?.directLaborTotalHours + ( (breakdownAsync | async)?.totalLaborHours - (breakdownAsync |
+              async)?.unfactoredLaborHours ) + (laborAsync | async)?.indirectLaborHoursTotal ) | number:'1.3-3' }}</p>
         </div>
       </div>
 
