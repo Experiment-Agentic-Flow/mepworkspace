@@ -81,7 +81,7 @@ export class RestLicenseService {
   requestTrial(): Observable<any> {
     const payload : RequestTrialPayload = {trialSku: this.trialProductSku}
     return this.httpClient.post<any>(this.env.licenseURIv2 + '/license/createtrial', payload ).pipe(
-      catchError(this.handleError('create trial', null))
+      //catchError(this.handleError('create trial', null))
     );
 
   }
