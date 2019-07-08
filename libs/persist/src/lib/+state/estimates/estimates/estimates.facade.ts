@@ -13,7 +13,8 @@ export class EstimatesFacade {
   
   loaded$ = this.store.pipe(select(estimatesQuery.getLoaded));
   allEstimates$ = this.store.pipe(select(estimatesQuery.getAllEstimates));
-  selectedEstimateId$ = this.store.pipe(select(estimatesQuery.getSelectedId));
+  
+  selectedEstimateId$ = this.store.select(estimatesQuery.getSelectedId);
   
   selectedEstimates$ = this.store.pipe(select(estimatesQuery.getSelectedEstimate));
 

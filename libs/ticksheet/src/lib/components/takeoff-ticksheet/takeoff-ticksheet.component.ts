@@ -98,15 +98,13 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild('groupedItemsSelectBox') groupedItemsSelectBox;
   @ViewChild('sizesSelectBox') sizesSelectBox;
 
-  isPhysicalDrawing$: Observable<boolean>;
   isStartTakeoffAllowed$: Observable<boolean>;
   allTakeoff$: Observable<TakeoffViewModel[]>;
-
   takeoffLoaded$ = this.takeoffFacade.loaded$;
   activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   auditTrail$ = this.takeoffFacade.auditTrail$;
-  showTakeoffInstruction = true;
-  ticksheetCollapsed: boolean;
+  showTakeoffInstructions$: Observable<boolean>;
+  showScaleInstructions$: Observable<boolean>;
   gridNoTakeoff = false;
   sizeLov = ['1/4', '3/8', '1/2', '3/4', '1', '1-1/4', '1-1/2', '2', '2-1/4', '2-1/2', '3', '3-1/4', '3-1/2', '4', '4-1/4', '4-1/2', '5', '6', '7', '8', '9', '10', '11', '12'];
   autoAssignedSize: string;
@@ -131,15 +129,24 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.onloadPriceAndLabor();
 
     this.allTakeoff$ = this.takeoffFacade.allTakeoff$;
-    this.isPhysicalDrawing$ = this.drawingsFacade.selectedDrawing$.pipe(
+
+    const isPhysicalDrawing$ = this.drawingsFacade.selectedDrawing$.pipe(
       filter<Drawing>(Boolean),
       map(drawing => drawing.isPhysicalDrawing));
 
-    this.isStartTakeoffAllowed$ = combineLatest([
-      this.drawingsFacade.activeDrawingScale$, this.drawingsFacade.selectedDrawing$.pipe(filter<Drawing>(Boolean))]).pipe(
-        map(([scale, drawing]) => !drawing.isPhysicalDrawing || !!scale)
+    this.isStartTakeoffAllowed$ = combineLatest([this.drawingsFacade.activeDrawingScale$, isPhysicalDrawing$]).pipe(
+        map(([scale, isPhysicalDrawing]) => !isPhysicalDrawing || !!scale)
       );
 
+    this.showScaleInstructions$ = combineLatest([isPhysicalDrawing$, this.drawingsFacade.activeDrawingScale$, this.takeoffFacade.isTicksheetCollapsed$]).pipe(
+      map(([isPhysicalDrawing, activeScale, isTicksheetCollapsed]) => { 
+        return isPhysicalDrawing && !activeScale && (this.enableOST && !isTicksheetCollapsed || !this.enableOST)
+      })
+    );
+
+    this.showTakeoffInstructions$ = combineLatest([this.takeoffLoaded$, this.activeDrawingScale$, this.allTakeoff$]).pipe(
+      map(([hasLoaded, activeDrawingScale, allTakeoff]) => hasLoaded && activeDrawingScale && allTakeoff.length === 0));
+    
     this.auditTrail$.pipe(
       watch('initializeSize', 5000),
       takeWhile(() => this.alive)).subscribe(x => {
@@ -196,14 +203,13 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   monitorTicksheetCollapse() {
-    this.takeoffFacade.onCollapseTicksheetPanel.pipe(takeWhile(() => this.alive)).subscribe(expandedTicksheetPanel => {
-      this.ticksheetCollapsed = expandedTicksheetPanel;
-      if (this.gridNoTakeoff && expandedTicksheetPanel) {
+    this.takeoffFacade.isTicksheetCollapsed$.pipe(takeWhile(() => this.alive)).subscribe(isTicksheetCollapsed => {
+      if (this.gridNoTakeoff && isTicksheetCollapsed) {
         this.tickSheetDataGrid.height = 80;
-      } else if (!this.gridNoTakeoff && !expandedTicksheetPanel) {
+      } else if (!this.gridNoTakeoff && !isTicksheetCollapsed) {
         this.tickSheetDataGrid.height = '100%';
       }
-      if (!this.gridNoTakeoff && expandedTicksheetPanel) {
+      if (!this.gridNoTakeoff && isTicksheetCollapsed) {
         this.tickSheetDataGrid.height = 90;
       }
     });
@@ -282,8 +288,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
           this.systems = allFlatSystems;
           this.groupedSystems = new DataSource({
             store: this.systems,
-            group: 'systemName' //,
-            //key: 'systemId'
+            group: 'systemName'
           });
           this.logsFacade.saveLog('Ticksheet systems loaded', 'success');
         }
@@ -371,7 +376,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   addItem(event) {
-    this.showTakeoffInstruction = false;
     this.tickSheetDataGrid.instance.addRow();
     event.stopPropagation();
     this.isEditing = this.runPending = true;
