@@ -54,13 +54,12 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         {fieldName: "description", fieldDisplayName: "Description", width: 500},
         {fieldName: "takeoffUnit", fieldDisplayName: "Unit", width: 150},
         {fieldName: "formulaId", fieldDisplayName: "Formula", width: 250},
-        {fieldName: "takeoffUnit", fieldDisplayName: "Unit", width: 150},
         {fieldName: "costTypes", fieldDisplayName: "Cost Category", width: 250},
     ];
   
     public focusHelper = new FocusHelper();
 
-    expanded : Expanded = new Expanded();
+    public expanded : Expanded = new Expanded();
 
     private nameof = <T>(name: keyof T) => name;
   
@@ -179,25 +178,23 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         if ( ! itemRowNew && ! itemRowError) {
  
             itemRowNew = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
-            this.updateItemRows(itemRowNew);
-            addedNewRow = true;
   
-            // this selection stuff is the next thing to get fixed, bug MEPTW-575
-            if (someItemRowWasSelected) {
-                someItemRowWasSelected.isSelected = false;
-
-            this.expanded.itemRow = itemRowNew;
-            this.expanded.itemRow.isExpanded = true;
-
             // get element id of new item code field
             elementIdFocus = ItemFormItemRowComponent.generateElementId(itemRowNew, fieldNameToSetFocusOnNew);
 
-            if (this.selected.itemRow){
-                this.selected.itemRow.isExpanded = false;
-                this.selected.itemRow = itemRowNew;
-                this.selected.itemRow.isExpanded = true;
+            // collapse any existing expanded row
+            if (this.expanded.itemRow) {
+                this.expanded.itemRow.isExpanded = false;
+                this.expanded.itemRow = undefined;
             }
-        }
+
+            // expand the new row
+            this.expanded.itemRow = itemRowNew;
+            this.expanded.itemRow.isExpanded = true;
+
+            this.updateItemRows(itemRowNew);
+            addedNewRow = true;
+       }
 
         // set focus on either the new item that existsed, or the new item that was created, or on the error state field
         if (elementIdFocus) {
@@ -264,8 +261,8 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
         this.itemDeleted.emit(itemRow.item);
 
-        if (this.selected.itemRow){
-            this.selected.itemRow = null;
+        if (this.expanded.itemRow){
+            this.expanded.itemRow = null;
         }
     }
 
@@ -289,6 +286,28 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             // we don't handle this here, actually.  The item gets created on fieldChange of the uniqe key (item code)       
         }
     }
+
+    public onItemExpandedOrCollapsed(changed: {itemRow: ItemRow, isExpanded: boolean}) {
+      this.buildItemRows(this.library.items);
+      /*
+      let test = false;
+      
+      if (test)
+        return;
+
+      // unfortunately, changes to an expanded item do not get refreshed to the collapsed HTML elments, so we need to clone the item to force angular's hand  
+      if ( ! changed.isExpanded) {
+            const index = this.itemRows.findIndex(ir => ir.id === changed.itemRow.id);
+            if (index >= 0) {
+              const oldItemRow = this.itemRows[index];
+              let comp = ItemFormItemRowComponent.generateElementId(oldItemRow, "");
+                const cloned = new ItemRow(changed.itemRow.item, oldItemRow.collections, oldItemRow.jobCostCategoryWbsItems);
+                Object.assign(cloned, oldItemRow);
+                this.itemRows[index] = cloned;
+            }
+        }*/
+    }
+
 
     public onItemDuplicated(clone: {itemRow: ItemRow, item: Item | CostItem}) {
         if (clone.item instanceof CostItem) {
@@ -317,7 +336,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
             this.cloneItem = new Item();
             Object.assign(this.cloneItem, itemRow.item);
-            this.cloneItem.id = Guid.create().toString();
+            this.cloneItem.id = undefined; //Guid.create().toString();
             this.cloneItem.code = undefined;
 
             this.cloneItem.costs = {};
