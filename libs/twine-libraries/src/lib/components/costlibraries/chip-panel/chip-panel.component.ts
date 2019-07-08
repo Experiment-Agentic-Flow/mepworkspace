@@ -70,7 +70,7 @@ export class ChipPanelComponent {
             this.items.clear();
             changes.itemsSource.currentValue.forEach(i => this.addChip(i, false));
             // Select all by default (or based on config?)
-this.items.forEach(item => item.select());
+            this.items.forEach(item => item.select());
         }
     }
 
@@ -84,7 +84,8 @@ this.items.forEach(item => item.select());
 
     add() {
         this._isAdding = true;
-        this.expando.isExpanded = true;
+        if (this.expando.canExpand)
+            this.expando.isExpanded = true;
         this.onBeginAdd.emit();
     }
 
