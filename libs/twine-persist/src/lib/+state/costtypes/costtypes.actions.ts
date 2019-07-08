@@ -1,7 +1,9 @@
 import { Action } from '@ngrx/store';
-import { CostType } from './costtypes.reducer';
+//import { CostType } from './costtypes.reducer';
+//import { CostType } from './costtypes.reducer';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
+import { CostTypeVM as CostType } from '../../../../../../apps/twineui/src/app/viewModel/costtype';
 import { JsonPatch } from '../../CrudService';
 
 export enum CosttypesActionTypes {
@@ -76,7 +78,7 @@ export class CostTypeDeleteError implements Action {
 //Duplicate costtype
 export class DuplicateCostType implements Action {
   readonly type = CosttypesActionTypes.DuplicateCostType;
-  constructor(public payload: CostType) { }
+  constructor(public payload: CostTypeDto) { }
 }
 
 export class CostTypeDuplicated implements Action {

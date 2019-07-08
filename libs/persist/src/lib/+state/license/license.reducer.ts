@@ -2,8 +2,20 @@ import { License } from './license.reducer';
 import { LicenseAction, LicenseActionTypes } from './license.actions';
 import { AuthActionTypes, AuthActionsUnion } from '../authenticate/actions/actions';
 
+export interface IFeatureToggle {
+  PriceSummary: boolean;
+  IndirectLabor: boolean;
+  BreakdownFactor: boolean;
+}
 
 export const LICENSE_FEATURE_KEY = 'license';
+
+export class FeatureToggleData implements IFeatureToggle {
+  PriceSummary: boolean;  
+  IndirectLabor: boolean;
+  BreakdownFactor: boolean;
+  TruestEventLog: boolean;
+}
 
 export interface License {
   licenseId: string;
@@ -32,6 +44,8 @@ export interface LicenseState {
   licenseValid: boolean;
   validationComplete: boolean;
   trialRequestSucceeded: boolean;
+  featureFlags: string[];
+  flagsLoaded: boolean;
 }
 
 export const initialStateLicense: LicenseState = {
@@ -41,7 +55,9 @@ export const initialStateLicense: LicenseState = {
   customerClaimAcquired: false,
   licenseValid: false,
   validationComplete: false,
-  trialRequestSucceeded: false
+  trialRequestSucceeded: false,
+  featureFlags: null,
+  flagsLoaded: false
 
 };
 
@@ -128,7 +144,17 @@ export function licenseReducer(
     }
 
     case AuthActionTypes.SetToken: {
-      state = initialStateLicense
+      state = initialStateLicense;
+      break;
+    }
+
+    case LicenseActionTypes.FeatureFlagSuccess: {
+      state = {
+        ...state,
+        featureFlags: action.payload,
+        flagsLoaded: true
+      };
+      break;
     }
 
 

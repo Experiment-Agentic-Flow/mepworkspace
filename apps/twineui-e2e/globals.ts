@@ -14,8 +14,7 @@ export class MyGlobals {
     static availableWBSTablesList = new Array();
     static newlyAddedCostCenter = ""
     static newCLName = ""
-    static ccName = ""
-    static newItemCode = ""
+    static duplicateCLName = ""
     static newlyAddedEstimatetName = "";
     static estimatesList = new Array();
     static projectsList = new Array();
@@ -26,15 +25,13 @@ export class MyGlobals {
     static projectTileCount;
     static folderNameListProjectInventory = new Array();
     static costCategoryListItems = new Array();
-    static ccCountAfterDeletion: number;
+    static ccCountAfterAdditionDeletion: number;
     static retrievedCount: number;
-    static ccCountBeforeDeletion: number;
+    static ccCountBeforeAdditionDeletion: number;
     static costCategoryRowCountBeforeAdditionDeletionDuplication: number;
     static costCategoryRowCountAfterAdditionDeletionDuplication: number;
-    static ItemRowCountAfterAdditionDeletionDuplication: number;
-    static ItemRowCountBeforeAdditionDeletionDuplication: number;
-    static clTileCountBeforeCreation: number;
-    static clTileCountAfterCreation: number;
+    static clTileCountBeforeCreationDeletion: number;
+    static clTileCountAfterCreationDeletion: number;
     static costCategoryName = "";
     static cCenterName = "";
     static mostRecentItemsList = new Array();

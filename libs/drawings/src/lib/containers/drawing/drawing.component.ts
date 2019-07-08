@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy, OnDestroy } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { map } from 'rxjs/operators';
-import { Observable, combineLatest } from 'rxjs';
+import { map, delay } from 'rxjs/operators';
+import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
 import { DrawingsConfig } from '../../config/drawings.config';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { FileUploadedEvent, FileUploadErrorEvent } from '../../components/file-upload/file-upload.component';
@@ -31,6 +31,10 @@ export class DrawingComponent implements OnInit {
     return this._drawings$;
   }
 
+  public uploadingDrawings$ = new BehaviorSubject<number>(0);
+  
+  public showContinueWithoutDrawings$: Observable<boolean>;
+  
   get canSelectSystems$(): Observable<boolean> {
     return this.drawingsFacade.allDrawings$.pipe(
       map(drawings => drawings.length > 0));
@@ -46,12 +50,28 @@ export class DrawingComponent implements OnInit {
     if (event.httpStatus === 401) {
       this.store.dispatch(new ClearToken());
     }
+    this.uploadingDrawings$.next(this.uploadingDrawings$.value -1);
   }
 
+  fileUploadAborted() {
+    this.uploadingDrawings$.next(this.uploadingDrawings$.value -1);
+  }
+
+  fileUploadStarted() {
+    this.uploadingDrawings$.next(this.uploadingDrawings$.value +1);
+  }
+  
   ngOnInit() {
     this.loadDrawingsBusy$ = this.drawingsFacade.loaded$.pipe(map(hasloaded => !hasloaded));
     this._drawings$ = combineLatest(this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$).pipe(
-      map(([all, converting]) => [...all, ...converting])
+      map(([all, converting]) => [...all.filter(d => d.isPhysicalDrawing), ...converting])
     );
+
+    this.showContinueWithoutDrawings$ = combineLatest(this._drawings$, this.uploadingDrawings$).pipe(map(([drawings, uploading]) => {
+      if (drawings.length > 0 || uploading > 0) {
+        return false;
+      }
+      return true;
+    }));
   }
 }

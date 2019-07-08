@@ -6,30 +6,29 @@ import { uploadMultipleFiles, uploadFilesOneByOne } from '../utils/upload-helper
 import { navigateToDrawingsPageFromTakeoffPage } from '../../takeoff/utils/navigation-from-takeoff-page-helper.util';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 
-const dateFormat = require('dateformat');
-
 describe('Upload multiple files tests', ()=>{
     const drawingsPage = new DrawingsPage();
     const estimatesPage = new EstimatesPage();
     const estimateName = generateUniqueName('Upload Multiple Files');
 
-    beforeAll(async ()=>{        
+    beforeAll(async (done)=>{        
         await loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
         uploadMultipleFiles(2,'E3.03 Level 3 Lighting Plan.pdf', 'E3.04 Level 4 Lighting Plan.pdf');
+        done();
     })
 
     afterAll(() => {
         deleteAllEstimates();
     });
 
-    it('FAILING !! - Test 1 - ensure that correct number of rows are displayed and enusre that drawing names are correct', ()=> {
+    it('Test 1 - ensure that correct number of rows are displayed and enusre that drawing names are correct', ()=> {
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(2);
         expect(drawingsPage.getAllDrawingNames()).toContain('E3.03 Level 3 Lighting Plan');
         expect(drawingsPage.getAllDrawingNames()).toContain('E3.04 Level 4 Lighting Plan');        
     }) 
 
-    it('FAILING !! - Test 2 - ensure that uploaded files are saved in estimate', ()=> {    
+    it('Test 2 - ensure that uploaded files are saved in estimate', ()=> {    
         drawingsPage.clickBackToEstimatesButton();        
         estimatesPage.clickOnEstimate(estimateName);
         navigateToDrawingsPageFromTakeoffPage();

@@ -1,7 +1,8 @@
-import { browser, by, element, $, $$ } from 'protractor/built';
+import { browser } from 'protractor/built';
 import { UploadDrawingsHelper } from '../specHelperFiles/uploadDrawings.helper';
 import { HCUI_NavigationHelperUtil } from '../../../common_e2e_files/utils/HCUI_navigationHelper.util';
 import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
+
 
 
 
@@ -11,9 +12,9 @@ describe('Upload single file verify drawing name', () => {
 
         let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
 
-        hcui_navigationHelperUtil.navigateToCreateYourFirstEstimate();
+        hcui_navigationHelperUtil.navigateToCreateEstimate();
 
-     });
+    });
      
     afterEach(() => {
 
@@ -22,10 +23,17 @@ describe('Upload single file verify drawing name', () => {
             .get('browser')
             .then(function (browserLog) {
                 console.log('\n log: ' + require('util').inspect(browserLog));
-            });
+        });
             
     });
 
+    afterAll(() => {        
+
+        let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
+
+        hcui_navigationHelperUtil.navigateToLogout();
+
+    });
 
     it('Test01 should upload single file and verify drawing name',
         () => {
@@ -36,13 +44,13 @@ describe('Upload single file verify drawing name', () => {
             // upload single file            
             uploadDrawingsHelper.uploadSingleFileDrawingName();
 
-            expect(uploadDrawingsHelper.verifyUploadSingleFileDrawingName()).toBe('AutoCountDrawingPDF Page 1');
+            expect(uploadDrawingsHelper.verifyUploadSingleFileDrawingName()).toBe('AutoCountDrawingPDF');
              
-        });
+    });
 
-        let myReporter = {          
-          specDone: function(result) {
-      
+    let myReporter = {          
+        specDone: function(result) {
+    
             if (result.status === 'failed') {
 
                 let retryHelper = new RetryHelper();
@@ -50,9 +58,9 @@ describe('Upload single file verify drawing name', () => {
 
                 retryHelper.retryHelperAddFailedSpecFile(specName);
             };
-          },
-        };
-        
-        jasmine.getEnv().addReporter(myReporter);
+        },
+    };
+    
+    jasmine.getEnv().addReporter(myReporter);
 
 });
