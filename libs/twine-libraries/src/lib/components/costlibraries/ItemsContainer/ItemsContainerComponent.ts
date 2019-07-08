@@ -602,6 +602,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     }
 }
 
+// May merge w/ ItemRowService
 export class Selected {
   itemRow: ItemRow = null;
   //scrollY: number = 0;
