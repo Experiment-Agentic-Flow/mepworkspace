@@ -121,6 +121,7 @@ describe(ItemRowContainerComponent.name, () => {
     comp.itemRow.isExpanded = true;
     comp.selected.itemRow = comp.itemRow;
 
+    fixture.detectChanges();
     const helper = new TestHelper(fixture.debugElement);
 
     // Cost tab should have nocost
@@ -159,15 +160,15 @@ describe(ItemRowContainerComponent.name, () => {
     comp.itemRow.loadItemRowCostItems();
     fixture.detectChanges();
 
-    //helper.mustHaveIds([`${comp.id}-nocost`]);
-    //helper.cantHaveIds(["crow-0", "crow-1"]); // TODO:, "grow-0", "grow-1"
+    helper.mustHaveIds([`${comp.id}-nocost`]);
+    helper.cantHaveIds(["crow-0", "crow-1"]); // TODO:, "grow-0", "grow-1"
     
     // Reselect the type but deselect centers
     comp.itemRow.loadItemRowCostItems(costItems);
     comp.itemRow.showTheseCostCenters(undefined);
 
     fixture.detectChanges();
-    //helper.cantHaveIds([`${comp.id}-nocost`]);
+    helper.mustHaveIds([`${comp.id}-nocost`]);
   });
 
   it("should have right background colors", () => {
