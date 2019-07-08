@@ -13,14 +13,14 @@ import { ShareModule } from '@hcworkspace/share';
 import { PicklistPartComponent } from './components/picklist-part/picklist-part.component';
 import { ManagePicklistComponent } from './components/manage-picklist/manage-picklist.component';
 import { ManagePartsComponent } from './components/manage-parts/manage-parts.component';
-
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
  
 export const adminpicklistRoutes: Route[] = [
   { path: '', component: AdminpicklistComponent, canActivate: [MepAuthGuard] }
 ];
 
 @NgModule({
-  imports: [CommonModule,
+  imports: [CommonModule, UtilsCommonModule,
     RouterModule,
     DxFormModule, DxButtonModule, DxPopupModule, DxValidationSummaryModule, DxListModule, DxDataGridModule,
     NgSelectModule, FormsModule, ShareModule

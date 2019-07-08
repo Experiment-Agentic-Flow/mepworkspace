@@ -122,37 +122,21 @@ export class CostLibraryCreationWizard {
         })
     }
 
-    //Method to verify the populated cost center chip's text against the one entered
-    verifyPopulatedCCChipText(ccChipindexNumber, expectedValue): void {
-        this.costCenterChipTexts.get(ccChipindexNumber).getText().then((text) => {
-            expect(text).toBe(expectedValue);
-        })
-    }
-
-    //Method to verify that the newly added cost center is populated as a cost center chip in cost center bounding box
-    verifyPresenceOfNewlyAddedCostCenterChip(expectedCostCenterChipCount: number, ccChipindexNumber: number, expectedValue): any {
-        this.costCenterChips.count().then((costCenterCount) => {
-            expect(costCenterCount).toBe(expectedCostCenterChipCount);
-        })
-        this.verifyPopulatedCCChipText(ccChipindexNumber, expectedValue);
-        expect(this.removeIcon.isDisplayed()).toBeTruthy();
-    }
-
     //Method to add new cost center chip
-    addNewCostCenterChip(newCostCenter, expectedCostCenterChipCount: number, ccChipindexNumber: number): void {
+    addNewCostCenterChip(newCostCenter): void {
         this.costCenterTextInput.sendKeys(newCostCenter);
         this.addNewCCtext.click();
-        this.verifyPresenceOfNewlyAddedCostCenterChip(expectedCostCenterChipCount, ccChipindexNumber, newCostCenter)
+        this.verifyPresenceOfNewlyAddedCostCenterChip(newCostCenter)
     }
 
     //Method to add multiple cost center chips one at a time
     addMultipleCostCenterChips(): void {
-        this.addNewCostCenterChip(jsonCostLibraryCreationWizard.textInput.ccValidInput3, 3, 2);
-        this.addNewCostCenterChip(jsonCostLibraryCreationWizard.textInput.ccValidInput4, 4, 3);
+        this.addNewCostCenterChip(jsonCostLibraryCreationWizard.textInput.ccValidInput3);
+        this.addNewCostCenterChip(jsonCostLibraryCreationWizard.textInput.ccValidInput4);
     }
 
     //Method to make sure that the duplicate cost center chip is added into the cost center bounding box and Duplicate cost center chip changes to display its error state
-    makeSureDuplicateCostCenterChipDisplaysErrorState(duplicateCCName): void {
+    ensureDuplicateCostCenterIsNotPopulatedAsACCChip(duplicateCCName): void {
         const title = duplicateCCName;
         const duplicateCostCenterChipTexts = element.all(by.css("div[class='chip-text useEllipses'][title='" + title + "']"));
         duplicateCostCenterChipTexts.count().then((count) => {
@@ -161,27 +145,28 @@ export class CostLibraryCreationWizard {
     }
 
     //Method to make sure that cost center field does not allow duplicate values
-    ensureCCFieldDoesNotAllowDuplicateValues(): void {
-        this.costCenterTextInput.sendKeys(jsonCostLibraryCreationWizard.textInput.ccValidInput4);
+    ensureCCFieldDoesNotAllowDuplicateValues(duplicateValue): void {
+        this.costCenterTextInput.sendKeys(duplicateValue);
         this.addNewCCtext.click();
-        this.makeSureDuplicateCostCenterChipDisplaysErrorState(jsonCostLibraryCreationWizard.textInput.ccValidInput4);
-        common.borderbottomred(this.borderBottomCC);
-        common.retrieveErrorString(this.costCenterErrorMsg, jsonCostLibraryCreationWizard.errorString.duplicationError);
+        // this.ensureDuplicateCostCenterIsNotPopulatedAsACCChip(duplicateValue);
+        common.borderBottomRed(this.borderBottomCC);
+        common.retrieveErrorString(this.costCenterErrorMsg, jsonCostLibraryCreationWizard.errorString.duplicationErrorCC);
         expect(this.nextButton.isEnabled()).toBeFalsy();
+        common.clearTextUsingBackspace(this.costCenterTextInput, 9);
     }
 
     //Method to retrieve cost center count before deletion of cost center
-    async retrieveCostCenterCountBeforeDeletion(): Promise<number> {
+    async retrieveCostCenterCountBeforeAdditionDeletion(): Promise<number> {
         await common.retrieveCount(this.costCenterChips);
-        MyGlobals.ccCountBeforeDeletion = MyGlobals.retrievedCount;
-        return MyGlobals.ccCountBeforeDeletion;
+        MyGlobals.ccCountBeforeAdditionDeletion = MyGlobals.retrievedCount;
+        return MyGlobals.ccCountBeforeAdditionDeletion;
     }
 
     //Method to retrieve cost center count after deletion of cost center
-    async retrieveCostCenterCountAfterDeletion(): Promise<number> {
+    async retrieveCostCenterCountAfterAdditionDeletion(): Promise<number> {
         await common.retrieveCount(this.costCenterChips);
-        MyGlobals.ccCountAfterDeletion = MyGlobals.retrievedCount;
-        return MyGlobals.ccCountAfterDeletion;
+        MyGlobals.ccCountAfterAdditionDeletion = MyGlobals.retrievedCount;
+        return MyGlobals.ccCountAfterAdditionDeletion;
     }
 
     //Method to remove a cost center
@@ -197,18 +182,18 @@ export class CostLibraryCreationWizard {
         browser.driver.switchTo().activeElement().sendKeys(key);
     }
 
-    //Method to make sure that cost center field doesn't allow more than 50 characters
-    ensureCCAllowsOnly50Characters(fiftyOneCharCostCenter): void {
-        const title = fiftyOneCharCostCenter;
-        const costCenterWith51CharacterInput = element(by.css("div[class='chip-text useEllipses'][title='" + title + "']"))
-        expect(costCenterWith51CharacterInput.isDisplayed()).toBeFalsy();
+    //Method to make sure that cost center field doesn't allow more than 30 characters
+    ensureCCFieldAllowsOnly30Characters(thirtyOneCharCostCenter): void {
+        const title = thirtyOneCharCostCenter;
+        const costCenterWith31CharacterInput = element(by.css("div[class='chip-text useEllipses'][title='" + title + "']"))
+        expect(costCenterWith31CharacterInput.isPresent()).toBeFalsy();
     }
 
     //Method to make sure that changes made to a respective cost center chip is saved after hitting enter
     ensureChangesAreSavedToCostCenterChip(editedCCChipContent): void {
         const title = editedCCChipContent;
         const editedCCChip = element(by.css("div[class='chip-text useEllipses'][title='" + title + "']"))
-        expect(editedCCChip.isDisplayed()).toBeTruthy();
+        expect(editedCCChip.isPresent()).toBeTruthy();
     }
 
     //Method to make sure that duplicate cost centers are not allowed upon editing a cost center chip
@@ -219,20 +204,20 @@ export class CostLibraryCreationWizard {
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
         browser.driver.switchTo().activeElement().sendKeys(jsonCostLibraryCreationWizard.textInput.editedCC);
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
-        this.makeSureDuplicateCostCenterChipDisplaysErrorState(jsonCostLibraryCreationWizard.textInput.editedCC);
-        common.borderbottomred(this.borderBottomCC);
-        common.retrieveErrorString(this.costCenterErrorMsg, jsonCostLibraryCreationWizard.errorString.duplicationError);
+        // this.makeSureDuplicateCostCenterChipDisplaysErrorState(jsonCostLibraryCreationWizard.textInput.editedCC);
+        common.borderBottomRed(this.borderBottomCC);
+        common.retrieveErrorString(this.costCenterErrorMsg, jsonCostLibraryCreationWizard.errorString.duplicationErrorCC);
         expect(this.nextButton.isEnabled()).toBeFalsy();
     }
 
-    //Method to make sure that cost center chip throws error message on entering 51st character while editing an existing chip
-    ensureCCAcceptsOnly50CharacUponEditing(): void {
+    //Method to make sure that cost center chip throws error message on entering 31st character while editing an existing chip
+    ensureCCAcceptsOnly30CharacUponEditing(): void {
         browser.actions().doubleClick(this.costCenterChips.last()).perform();
         expect(this.costCenterInEditState.isDisplayed()).toBeTruthy();
         browser.sleep(2000)
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
-        browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textBoxInput.input51Characters);
-        common.borderbottomred(this.ccEditBar);
+        browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textBoxInput.input31Characters);
+        common.borderBottomRed(this.ccEditBar);
         common.retrieveErrorString(this.ccEditBarErrMsg, jsonCostLibraryCreationWizard.errorString.maxLength);
         expect(this.nextButton.isEnabled()).toBeFalsy();
     }
@@ -283,28 +268,7 @@ export class CostLibraryCreationWizard {
             common.clickOnElement(this.createButton);
         })
     }
-
-    //Method to retrieve dynamic input text entered into the cost library name
-    async retrieveDynamicInputEnteredIntoCLName(): Promise<any> {
-        await this.clNameInputText.getAttribute("ng-reflect-model").then((costLibraryName) => {
-            MyGlobals.newCLName = costLibraryName;
-        })
-        return MyGlobals.newCLName;
-    }
-
-    //Method to make sure that the create button is disabled when there is an error message associated with cost library name field
-    verifyAccessibilityOfCreateButton(): void {
-        const create = this.createButton;
-        this.clNameErrorMsg.isDisplayed().then(function (result) {
-            if (result === true) {
-                expect(create.isEnabled()).toBeFalsy();
-            }
-            else {
-                expect(create.isEnabled()).toBeTruthy();
-            }
-        })
-    }
-
+    
     // Method to name multiple cost libraries with dynamic names during creation
     async enterDynamicValueIntoCostLibraryNameTextBox(): Promise<any> {
         common.clearTextFieldAndInputText(this.clNameInputText, newCLName1);
@@ -343,22 +307,58 @@ export class CostLibraryCreationWizard {
         })
     }
 
-    //Method to create new cost library
-    createNewCostLibraryWithCostCenters(): void {
-        libraries.newLibraryButton.sendKeys(protractor.Key.ENTER, protractor.Key.DOWN, protractor.Key.DOWN, protractor.Key.ENTER);
-        browserWaitHelper.waitForTextToBePresentInElement(this.wizard1Header, jsonCostLibraryCreationWizard.titles.page1Title);
-        common.clickOnElement(this.toggleButton);
-        common.clickOnElement(this.costCenterTextInput);
-        this.costCenterTextInput.sendKeys(jsonCostLibraryCreationWizard.textInput.ccValidInput1);
-        this.costCenterTextInput.getAttribute("ng-reflect-model").then((costCenterName) => {
-             MyGlobals.cCenterName = costCenterName;
-            common.clickOnElement(this.addNewCCtext);
-            this.nextButton.click().then(() => {
-                this.enterDynamicValueIntoCostLibraryNameTextBox();
-            }).then(() => {
-                this.createButton.click();
-            }) 
+    //Method to make sure that leading and trailing spaces are trimmed for each and evry cost center chip
+    ensureLeadingAndTrailingSpacesAreTrimmedForEachAndEveryCCChip(inputWithLeadingTrailingSpace, singleCharInput): void {
+        this.costCenterTextInput.sendKeys(inputWithLeadingTrailingSpace);
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
+        this.ensureLeadingAndTrailingSpacesAreTrimmed(singleCharInput);
+        this.costCenterTextInput.sendKeys(protractor.Key.BACK_SPACE);
+    }
 
-        }) 
-    } 
+    //Method to ensure that leading and trailing spaces are trimmed in cost center field
+    ensureLeadingAndTrailingSpacesAreTrimmed(singleCharInput): void {
+        const title = singleCharInput
+        const costCenter = element(by.css("div[class='text-input-div-border W-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight'][id='" + title + "']"));
+        expect(costCenter.isPresent()).toBeTruthy().then(() => {
+            this.crossVerifyLeadingAndTrailingSpacesAreTrimmed(singleCharInput);
+        })
+    }
+
+    //Method to cross check that the leading and trailing spaces are trimmed
+    crossVerifyLeadingAndTrailingSpacesAreTrimmed(singleCharInput): void {
+        this.costCenterTextInput.sendKeys(singleCharInput);
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
+        common.borderBottomRed(this.borderBottomCC);
+        common.retrieveErrorString(this.costCenterErrorMsg, jsonCostLibraryCreationWizard.errorString.duplicationErrorCC);
+        expect(this.nextButton.isEnabled()).toBeFalsy();
+    }
+
+    //Method to make sure that leading and trailing spaces are trimmed upon editing a cost center chip
+    ensureLeadingAndTrailingSpacesAreTrimmedUponEditingCCChip(inputWithLeadingTrailingSpace, singleCharInput): void {
+        browser.actions().doubleClick(this.costCenterChips.first()).perform();
+        browser.sleep(2000)
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
+        browser.driver.switchTo().activeElement().sendKeys(inputWithLeadingTrailingSpace);
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+        this.ensureLeadingAndTrailingSpacesAreTrimmed(singleCharInput);
+        this.costCenterTextInput.sendKeys(protractor.Key.BACK_SPACE);
+    }
+
+    //Method to ensure the presence of newly added cost center chip
+    verifyPresenceOfNewlyAddedCostCenterChip(newCostCenter): void {
+        const title = newCostCenter;
+        const costCenter = element(by.css("div[class='text-input-div-border W-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight'][id='" + title + "']"));
+        expect(costCenter.isPresent()).toBeTruthy();
+        const removeIcon = element(by.css("div[class='text-input-div-border W-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight'][id='" + title + "'] div mat-icon"));
+        expect(removeIcon.isPresent()).toBeTruthy();
+    }
+
+    //Method to make sure that the cost center accepts both alphanumeric and special characters upon editing
+    ensureCCAcceptsBothAlphanumericSpecialCharsUponEditing(inputText): void {
+        browser.actions().doubleClick(this.costCenterChips.first()).perform();
+        browser.sleep(5000);
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
+        browser.driver.switchTo().activeElement().sendKeys(inputText, protractor.Key.ENTER);
+        expect(this.costCenterChipTexts.first().getText()).toBe(inputText);
+    }
 }

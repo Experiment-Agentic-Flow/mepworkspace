@@ -72,7 +72,7 @@ describe('Create new project validation', () => {
         expect(createNewProject.nextButton.isEnabled()).toBeFalsy();
         createNewProject.projectNameInput.sendKeys(protractor.Key.TAB);
         expect(createNewProject.projectNameError.getText()).toContain(jsonCreateNewProjectPage1.projectNameErrorRequiredField);
-        common.borderbottomred(createNewProject.projectNameBorderBottom)
+        common.borderBottomRed(createNewProject.projectNameBorderBottom)
     })
 
     it('Entering a blank space into the project name field should display the error message', () => {
@@ -80,7 +80,7 @@ describe('Create new project validation', () => {
         createNewProject.projectNameInput.sendKeys(protractor.Key.SPACE);
         createNewProject.projectNameInput.sendKeys(protractor.Key.TAB);
         expect(createNewProject.projectNameError.getText()).toContain(jsonCreateNewProjectPage1.projectNameErrorRequiredField);
-        common.borderbottomred(createNewProject.projectNameBorderBottom);
+        common.borderBottomRed(createNewProject.projectNameBorderBottom);
         createNewProject.projectNameInput.sendKeys(protractor.Key.ESCAPE);
     })
 
@@ -89,7 +89,7 @@ describe('Create new project validation', () => {
         dashboardPage.project.click();
         createNewProject.projectNameInput.sendKeys(jsonTextBoxInput.input150Characters);
         expect(createNewProject.projectNameError.getText()).toContain(jsonCreateNewProjectPage1.projectNameErrorLimit150Characters);
-        common.borderbottomred(createNewProject.projectNameBorderBottom);
+        common.borderBottomRed(createNewProject.projectNameBorderBottom);
         common.deleteText(createNewProject.projectNameInput);
     })
 
@@ -100,7 +100,7 @@ describe('Create new project validation', () => {
     })
 
     it('Verify that while click on the project name field it should trigger a blue highlighted line under the field', () => {
-        common.borderbottomblue(createNewProject.projectNameBorderBottom);
+        common.borderBottomBlue(createNewProject.projectNameBorderBottom);
     })
 
     it('Project name field placeholder should display upon clear the entered text', () => {
@@ -303,13 +303,13 @@ describe('Create new project validation', () => {
 
     it('Verify that the project code should have border bottom should be a blue color', () => {
         createNewProject.projectCodeInput.sendKeys(projectName);
-        common.borderbottomblue(createNewProject.projectCodeBorderBottom);
+        common.borderBottomBlue(createNewProject.projectCodeBorderBottom);
         common.deleteText(createNewProject.projectCodeInput);
     });
 
     it('Project code must accept only 65 characters', () => {
         createNewProject.projectCodeInput.sendKeys(jsonTextBoxInput.input65Characters);
-        common.borderbottomred(createNewProject.projectCodeBorderBottom);
+        common.borderBottomRed(createNewProject.projectCodeBorderBottom);
         expect(createNewProject.projectCodeError.getText()).toBe(jsonCreateNewProjectPage1.projectCodeErrorLimit65Characters);
         common.deleteText(createNewProject.projectCodeInput);
     });
@@ -560,7 +560,7 @@ describe('Create new project validation', () => {
 
     it('Architect field must accept only 256 characters', () => {
         createNewProject.architectInput.sendKeys(jsonTextBoxInput.input256Characters);
-        common.borderbottomred(createNewProject.architectBorderBottom);
+        common.borderBottomRed(createNewProject.architectBorderBottom);
         expect(createNewProject.architectError.getText()).toBe(jsonCreateNewProjectPage3.architectErrorMaximum256Characters);
         common.deleteText(createNewProject.architectInput);
     })
@@ -748,14 +748,14 @@ describe('Create new project validation', () => {
 
     it('Client Name field must accept only 256 characters', () => {
         createNewProject.clientNameInput.sendKeys(jsonTextBoxInput.input256Characters);
-        common.borderbottomred(createNewProject.clientNameBorderBottom);
+        common.borderBottomRed(createNewProject.clientNameBorderBottom);
         expect(createNewProject.clientNameError.getText()).toBe(jsonCreateNewProjectPage3.clientNameErrorMaximum256Characters);
         common.deleteText(createNewProject.clientNameInput);
     })
 
     it('Project size field must accept only up to 15 digits', () => {
         createNewProject.projectSizeInput.sendKeys(jsonTextBoxInput.inputNumbers);
-        common.borderbottomred(createNewProject.projectSizeBorderBottom);
+        common.borderBottomRed(createNewProject.projectSizeBorderBottom);
         expect(createNewProject.projectSizeError.getText()).toBe(jsonCreateNewProjectPage3.projectSizeErrorLimit15Characters);
         common.deleteText(createNewProject.projectSizeInput);
     })

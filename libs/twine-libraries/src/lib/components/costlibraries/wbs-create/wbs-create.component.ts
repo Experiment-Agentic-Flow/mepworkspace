@@ -1,36 +1,73 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
+import { TextInputLogic, TextInputLogicMode } from '../../../common/textinput/TextInputLogic';
+import { PlusMinusTextInputComponent } from '../../../common/PlusMinusTextInputComponent';
+import { from } from 'rxjs';
+
+export const WbsCreationComponentConsts = {
+  maxLengths: {
+    WbsName: 100,
+    hierarchyLevels: 21
+  },
+  minLengths: {
+    WbsName: 3,
+    hierarchyLevels: 1
+  },
+  key: 'wbs'
+};
 
 @Component({
   selector: 'hcworkspace-wbs-create',
   templateUrl: './wbs-create.component.html',
-  styleUrls: ['./wbs-create.component.scss']
+  styleUrls: ['./wbs-create.component.scss', '../../../common/textinput/TextInputComponent.css']
 })
 export class WbsCreateComponent implements OnInit {
+  @ViewChild(PlusMinusTextInputComponent) child: PlusMinusTextInputComponent;
+  public durationLogic: TextInputLogic;
+  public name: TextInputLogic;
+  public level: TextInputLogic;
+  public title: Number;
   public wbsCreateURL: string;
+
+  consts = WbsCreationComponentConsts;
   enableOrDisableButtons: boolean = false;
   enableOrDisableRadioButton: boolean = false;
+  hierarchyLevels: HierarchyLevel[] = [];
+
   nomenclature = {
     wizard1Title: 'CREATE NEW WORK BREAKDOWN STRUCTURE TABLE',
+    wizard2Title: 'DEFINE WORK BREAKDOWN STRUCTURE HIERARCHY',
     createFromTemplate: 'Create From Template',
-    templatesOfWorkBreakdownStructures: "We've provided some templates of most common types of Work Breakdown Structures to help get you started. ",
+    templatesOfWorkBreakdownStructures:
+      "We've provided some templates of most common types of Work Breakdown Structures to help get you started. ",
     importWBStable: 'Import Existing WBS Table',
     existingWBS: 'Import existing WBS table definitions and edit the Work Breakdown Structures as needed.',
     createYourOwn: 'Create Your Own',
-    controlOfWBS: 'Want complete control of your Work Breakdown Structure? Then his option is for your - define what your hierarchy looks like'
+    controlOfWBS:
+      'Want complete control of your Work Breakdown Structure? Then this option is for you - define what your hierarchy looks like',
+    createYourOwnWbsHierarchy:
+      'To create your own WBS hierarchy, we need to collect some information about the hierarchy you would like to define.'
   };
 
-  constructor(
-    private router: Router,
-
-  ) {
+  constructor(private router: Router) {
+    this.name = new TextInputLogic();
+    this.level = new TextInputLogic();
+    this.title = 1;
     this.wbsCreateURL = '/libraries/cost/wbsCreate';
+    let duration = 1;
+    this.durationLogic = new TextInputLogic(TextInputLogicMode.Integer);
+    this.durationLogic.value = duration.toString();
+    if (this.hierarchyLevels.length == 0) {
+      this.hierarchyAdd()
+      this.name.validateKey = () => this.validateNameKey();
+      this.name.validateBlur = () => this.validateNameBlur();
 
+    }
   }
 
-  ngOnInit() {
-  }
+  ngOnInit() { }
+
   cancel() {
     if (this.router.url.match(this.wbsCreateURL)) {
       this.router.navigate(['/libraries']);
@@ -41,6 +78,11 @@ export class WbsCreateComponent implements OnInit {
       this.cancel();
     }
   }
+  onTabKeyEsc(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.hierarchyAdd();
+    }
+  }
 
   // Creation steps from 1 to 2
   step = 1;
@@ -49,5 +91,82 @@ export class WbsCreateComponent implements OnInit {
   get currentStepIsLast(): boolean {
     return this.step === 2;
   }
+  get currentStepIsFirst(): boolean {
+    return this.step === 1;
+  }
 
+  previous() {
+    --this.step;
+  }
+
+  next() {
+    const oldStep = this.step;
+    if (this.step < 2)++this.step;
+    if (this.step === oldStep) {
+    }
+  }
+
+  hierarchyAdd() {
+
+    var hierarchy = new HierarchyLevel();
+    hierarchy.name = new TextInputLogic();
+    hierarchy.id = this.hierarchyLevels.length + 1;
+    hierarchy.name.value = "Level " + hierarchy.id;
+    hierarchy.label = "Hierarchy Level " + hierarchy.id;
+    this.hierarchyLevels.push(hierarchy);
+  }
+
+  hierarchysAdd(index: string) {
+    if (Number.parseInt(this.durationLogic.value) > this.hierarchyLevels.length)
+      for (var ip = 1; ip <= (Number.parseInt(this.durationLogic.value) - this.hierarchyLevels.length); ip + length) {
+        var hierarchy = new HierarchyLevel();
+        hierarchy.name = new TextInputLogic();
+        hierarchy.id = this.hierarchyLevels.length + 1;
+        hierarchy.name.value = "Level " + hierarchy.id;
+        hierarchy.label = "Hierarchy Level " + hierarchy.id;
+        this.hierarchyLevels.push(hierarchy);
+      } else {
+      var length = this.hierarchyLevels.length;
+      for (var ip = 1; ip <= length - Number.parseInt(this.durationLogic.value); ip++) {
+        this.hierarchyLevels.pop();
+      }
+    }
+  }
+
+  hierarchyRemove() {
+    var hierarchyLength = this.hierarchyLevels.length - 1;
+    if (hierarchyLength !== 0) {
+      this.hierarchyLevels.pop();
+    }
+  }
+
+  validateNameKey(): boolean {
+    if (this.name.value.length > this.consts.maxLengths.WbsName) {
+      this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      this.name.errorArgs = { maxLength: this.consts.maxLengths.WbsName };
+      return false;
+    }
+
+    if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.WbsName) {
+      this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+      this.name.errorArgs = { minLength: this.consts.minLengths.WbsName };
+      return false;
+    }
+
+    this.name.errorCode = '';
+    return true;
+  }
+  validateNameBlur(): boolean {
+    if (!this.name.hasValue || this.name.value.trim() == '') {
+      this.name.errorCode = 'FieldDataError_FieldIsRequired';
+      return false;
+    }
+
+  }
+}
+
+export class HierarchyLevel {
+  name: TextInputLogic;
+  id: number;
+  label: string;
 }

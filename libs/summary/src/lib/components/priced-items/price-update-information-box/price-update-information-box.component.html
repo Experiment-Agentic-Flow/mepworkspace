@@ -1,0 +1,18 @@
+<trimble-info-box data-test="price-update-information"
+  [visible]="priceUpdate$ | async"
+  [headerText]="'Pricing Update'">
+    <div>
+      <span>Some of these items may have a new price.</span><br>
+      <span>Would you like to update the pricing in this estimate?</span><br>
+    </div>
+
+    <div class="info-footer">
+      <div>
+        <span class="font-weight-bold font-italic">Update Available: </span>
+        <span data-test="price-update-date">{{(priceUpdate$ | async)?.updateDate | date: 'MMM dd yyyy'}}</span>
+      </div>
+      <div>
+        <dx-button class="btn-primary" text="Update Prices" (onClick)="updatePrices.emit($event)" data-test="update-prices"></dx-button>
+      </div>
+    </div>
+</trimble-info-box>

@@ -21,6 +21,7 @@ import { of } from 'rxjs';
 import { CosttypesFacade } from '@hcworkspace/twine-persist';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { CostTypeDto } from "../../../../../../apps/twineui/src/app/dto/costtype";
+import { CostTypeVM as CostType } from '../../../../../../apps/twineui/src/app/viewModel/costtype';
 import { ComboBoxComponent } from '../../common/combobox/ComboBoxComponent';
 
 //Can't measure the dynamic height using get property 'gridContainerHeight' in spec
@@ -35,8 +36,8 @@ xdescribe('CosttypeTableComponent', () => {
         return of([]);
       },
       loadAllCostTypes() { },
-      deleteCostType(costType: CostTypeDto) { },
-      duplicateCostType(costType: CostTypeDto) { }
+      deleteCostType(costType: CostType) { },
+      duplicateCostType(costType: CostType) { }
     };
     
     TestBed.configureTestingModule({
@@ -106,20 +107,20 @@ xdescribe('CosttypeTableComponent', () => {
   });
 
   it('should call deleteCostType with the object in the facade that a cost type should be deleted', () => {
-    const costtype = new CostTypeDto();
+    const costtype = new CostType();
     costtype.name = 'ABCD';
     const costTypesFacadeStub = TestBed.get(CosttypesFacade);
 
-    spyOn(costTypesFacadeStub, 'deleteCostType').and.callFake((costType: CostTypeDto) => expect(costType === costtype));
-    component.deleteCostCategory(costtype);
+    spyOn(costTypesFacadeStub, 'deleteCostType').and.callFake((costType: CostType) => expect(costType === costtype));
+    component.deleteCostType(costtype);
   });
 
   it('duplicate cost types', () => {
-    const costtype = new CostTypeDto();
+    const costtype = new CostType();
     const costTypesFacadeStub = TestBed.get(CosttypesFacade);
 
-    spyOn(costTypesFacadeStub, 'duplicateCostType').and.callFake((costType: CostTypeDto) => expect(costType === costtype));
-    component.duplicateCostCategory(costtype);
+    spyOn(costTypesFacadeStub, 'duplicateCostType').and.callFake((costType: CostType) => expect(costType === costtype));
+    component.duplicateCostType(costtype);
 
     const testFixture = TestBed.createComponent(CosttypeTableComponent);
     const subject = testFixture.componentInstance;

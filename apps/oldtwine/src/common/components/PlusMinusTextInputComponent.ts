@@ -1,3 +1,6 @@
+export { PlusMinusTextInputComponent } from "../../../../../libs/twine-libraries/src/lib/common/PlusMinusTextInputComponent";
+
+/*
 import { Component, EventEmitter, Input, Output, ViewChild, ChangeDetectorRef } from "@angular/core"
 import { Key } from "wijmo/wijmo"
 import { TextInputComponent } from "../../common/components/TextInputComponent"
@@ -102,7 +105,7 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
             this.textInput.value = newValue.toString();
 
         this.textInput.focused = true;
-        this.onFocusEvent.emit();
+        this.focus.emit();
     }
 
     onClickMinus(event) {
@@ -117,7 +120,8 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
         }
 
         this.textInput.focused = true;
-        this.onFocusEvent.emit();
+        this.focus.emit();
     }
 
 }
+*/

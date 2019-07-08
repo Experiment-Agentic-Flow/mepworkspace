@@ -17,16 +17,7 @@ export class LoginPage {
 
     //Method to sign in to Twine
     login(username, password): void {
-        // browser.getCurrentUrl().then((currentUrl) => {
-        //     if (currentUrl === "http://localhost:4200/") {
-        //         common.clickOnElement(leftNavigationPanel.librariesLink);
-        //         browserWaitHelper.waitForTextToBePresentInElement(this.headerSignin, jsonLogin.title.signInLocal);
-        //     } else {
-        //         browserWaitHelper.waitForTextToBePresentInElement(this.headerSignin, jsonLogin.title.signInDev);
-        //     }
-        // })
-        browserWaitHelper.waitForElement(this.headerSignin);
-        expect(this.headerSignin.getText()).toContain(jsonLogin.title.signIn);
+        browserWaitHelper.waitForTextToBePresentInElement(this.headerSignin, jsonLogin.title.signInDev);
         this.userNameTextInput.sendKeys(username);
         this.passwordTextInput.sendKeys(password);
         this.signInButton.click();

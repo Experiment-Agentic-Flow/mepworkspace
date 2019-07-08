@@ -6,35 +6,40 @@ import { RouterModule } from '@angular/router';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 import { ChipLiteModule } from "./chips/chip-lite.module";
+import { TwineCommonDirectivesModule } from './directives/twine-common-directives.module';
+import { TwineCommonSimpleControlsModule } from './simple-controls/twine-common-simple-controls.module';
+import { TwineDataSourcesModule } from './data-sources/twine-data-sources.module';
 
 import { AttributeListPanelComponent, Attribute } from "./attribute-list-panel/attribute-list-panel.component";
+import { BaseComboComponent } from './combobox/BaseComboComponent';
 import { BreadcrumbComponent } from './breadcrumb/BreadcrumbComponent';
 import { BsComboBoxComponent } from './BsComboBoxComponent';
 import { BsDropdownComponent } from './BsDropdownComponent';
 import { CheckBoxComboBoxComponent } from './combobox/CheckBoxComboBoxComponent';
 import { ComboBoxComponent } from './combobox/ComboBoxComponent';
-import { BaseComboComponent } from './combobox/BaseComboComponent';
 import { ComboTitleComponent } from './combotitle/combo-title.component';
 import { CustomCheckBoxComponent } from './checkbox/CustomCheckBoxComponent';
 import { DataEntryComponent } from './DataEntryComponent';
 import { ErrorMessagesComponent } from './errormessages/ErrorMessagesComponent';
 import { ExpandoRowComponent } from "./expando-row/expando-row.component";
+import { FilterComboBoxComponent } from "./filters/filter-combobox-component"
+import { FilterComponent } from "./filters/filter-component"
+import { FilterConditionComponent } from './filters/filter-condition-component';
 import { IconButtonComponent } from './buttons/IconButtonComponent';
 import { InputLabelComponent } from './inputlabel/InputLabelComponent';
-import { InputRefDirective } from './reactive/InputRefDirective'
+import { InputRefDirective } from './reactive/InputRefDirective';
 import { MoreMenuComponent } from "./MoreMenuComponent";
 import { PrimaryButtonComponent } from './buttons/PrimaryButtonComponent';
 import { SecondaryButtonComponent } from './buttons/SecondaryButtonComponent';
 import { SectionHeaderComponent } from './section-header/section-header.component';
 import { SidePanelComponent } from './side-panel/side-panel.component';
+import { SnackbarComponent } from "./snackbar/SnackbarComponent"
 import { TabComponent, TabsComponent } from './tabs/TabsComponent';
 import { TestFormComponent } from './reactive/TestFormComponent'
 import { TextInput1Component } from './reactive/TextInput1Component'
 import { TextInputComponent } from './textinput/TextInputComponent';
 import { TextInputErrorComponent } from './textinput/TextInputErrorComponent';
-import { SnackbarComponent } from "./snackbar/SnackbarComponent"
-import { FilterComboBoxComponent } from "./filters/filter-combobox-component"
-import { FilterComponent } from "./filters/filter-component"
+import { PlusMinusTextInputComponent } from './PlusMinusTextInputComponent';
 
 @NgModule({
   imports: [
@@ -43,16 +48,19 @@ import { FilterComponent } from "./filters/filter-component"
     FormsModule,
     RouterModule,
     ReactiveFormsModule,
-    ChipLiteModule
+    ChipLiteModule,
+    TwineCommonDirectivesModule,
+    TwineDataSourcesModule,
+    TwineCommonSimpleControlsModule
   ],
   declarations: [
     Attribute,
     AttributeListPanelComponent,
+    BaseComboComponent,
     BreadcrumbComponent,
     BsComboBoxComponent,
     BsDropdownComponent,
     CheckBoxComboBoxComponent,
-    BaseComboComponent,
     ComboBoxComponent,
     ComboTitleComponent,
     CustomCheckBoxComponent,
@@ -61,6 +69,7 @@ import { FilterComponent } from "./filters/filter-component"
     ExpandoRowComponent,
     FilterComboBoxComponent,
     FilterComponent,
+    FilterConditionComponent,
     IconButtonComponent,
     InputLabelComponent,
     InputRefDirective,
@@ -75,17 +84,21 @@ import { FilterComponent } from "./filters/filter-component"
     TestFormComponent,
     TextInput1Component,
     TextInputComponent,
-    TextInputErrorComponent
+    TextInputErrorComponent,
+    PlusMinusTextInputComponent
   ],
   exports: [
     ChipLiteModule,
+    TwineCommonDirectivesModule,
+    TwineDataSourcesModule,
+    TwineCommonSimpleControlsModule,
     Attribute,
     AttributeListPanelComponent,
+    BaseComboComponent,
     BreadcrumbComponent,
     BsComboBoxComponent,
     BsDropdownComponent,
     CheckBoxComboBoxComponent,
-    BaseComboComponent,
     ComboBoxComponent,
     ComboTitleComponent,
     CustomCheckBoxComponent,
@@ -94,6 +107,7 @@ import { FilterComponent } from "./filters/filter-component"
     ExpandoRowComponent,
     FilterComboBoxComponent,
     FilterComponent,
+    FilterConditionComponent,
     IconButtonComponent,
     InputLabelComponent,
     InputRefDirective,
@@ -108,7 +122,8 @@ import { FilterComponent } from "./filters/filter-component"
     TestFormComponent,
     TextInput1Component,
     TextInputComponent,
-    TextInputErrorComponent
+    TextInputErrorComponent,
+    PlusMinusTextInputComponent
   ]
 })
 export class TwineCommonModule { }

@@ -4,10 +4,10 @@ import { deleteAllEstimates } from "../../../../estimates/utils/create-view-dele
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { WarningsPage } from "../../pages/missing-net-price-and-labor-warning.page";
 import { SeedDataUtils } from "../../utils/seed-data.util";
-import { takeoffData } from "../../../../../../test-data/takeoff-data";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { browser } from "protractor";
+import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
 
 describe('Ungrouped Priced Items - missing labor warning tests', () => {
     const pricedItemsPage = new PricedItemsPage();
@@ -17,6 +17,72 @@ describe('Ungrouped Priced Items - missing labor warning tests', () => {
     const seeder = new SeedDataUtils();
     const fileName = 'E1.1 - Trimble WCO.pdf';
     const estimatesPage = new EstimatesPage();
+    const dataArray = [
+        {
+            id: '0',   
+            fittingEntryId: "14", 
+            manufacturerName: 'Generic Pipes',    
+            systemName: 'Heating Hot Water (Return)',
+            drawingName: 'E1.1 - Trimble WCO Page 1',
+            materialName: 'Carbon Steel',
+            itemType: 'Pipe',
+            itemName: 'A53 CW Sch 40 Blk T&C',
+            sizeId: '1/4',
+            quantity: 743,
+            unitPrice: 0.00,
+            unitLabor: 0.000,
+            discountMultiplier: null,
+            netPrice: 0.00,
+        },
+        {
+            id: '1',  
+            fittingEntryId: "13",    
+            manufacturerName: 'Anvil',  
+            systemName: 'Heating Hot Water (Return)',
+            drawingName: 'E1.1 - Trimble WCO Page 1',
+            materialName: 'Black Malleable Iron',
+            itemName: 'Fig_1101 Elbow',
+            itemType: 'Elbow',
+            sizeId: '1/4',
+            quantity: 67,
+            unitPrice: 8.37,
+            unitLabor: 0.332,
+            discountMultiplier: 1.000,
+            netPrice: 8.37,
+        },
+        {
+            id: '2',
+            fittingEntryId: "15",
+            manufacturerName: 'Viega',
+            systemName: 'Chilled Water (Return)',
+            drawingName: 'E1.1 - Trimble WCO Page 1',
+            materialName: 'Bronze',
+            itemType: 'Tee',
+            itemName: 'Tee PxPxFPT M2917_2ZL',
+            sizeId: '3/4x1/2',
+            discountMultiplier: null,
+            quantity: 231,
+            unitPrice: 0.00,
+            netPrice: 0.00,
+            unitLabor: 0.13,  
+        },
+        {
+            id: '3',
+            fittingEntryId: "16",
+            manufacturerName: 'Viega',
+            systemName: 'Chilled Water (Return)',
+            drawingName: 'E1.1 - Trimble WCO Page 1',
+            materialName: 'Copper',
+            itemType: 'Tee',
+            itemName: 'Tee PxPxP Model 2918',
+            sizeId: '20x15x15',
+            quantity: 43,
+            discountMultiplier: 1.000,
+            unitPrice: 13.00,
+            netPrice: 13.00,
+            unitLabor: 0,
+        },
+    ]
 
     beforeAll(async (done) => {
         await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
@@ -26,10 +92,11 @@ describe('Ungrouped Priced Items - missing labor warning tests', () => {
             estimateName,
             '0000001',
             fileName,
-            takeoffData);
+            dataArray);
 
         await loginIfUserIsNotAlreadyLoggedIn();
         await browser.refresh();
+        await browser.executeScript(deleteLocalStorageGridUserStateKey);
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
@@ -41,79 +108,54 @@ describe('Ungrouped Priced Items - missing labor warning tests', () => {
     })
 
     it('Test 1 - ensure that warning message is displayed for missing labor items', async () => {
+        await warningsPage.showDetailsLink.click();
         const laborWarningDisplayed = await warningsPage.isLaborWarningDisplayed();
         await expect(laborWarningDisplayed).toBeTruthy();
     })
 
-    it('Test 2 - ensure that grid cells with missing net price are highlighted', async () => {
-        const row = await warningsPage.getRowNumbersWithMissingLabor();
-        const gridCellHighlighted = await warningsPage.isGridCellHighlighted(row[0], PricedItemsGridColumns.Labor);
-        expect(gridCellHighlighted).toBeTruthy();
+    it('Test 2 - ensure that grid cells with missing labor are highlighted', async () => {    
+        expect(warningsPage.isGridCellHighlighted(0, PricedItemsGridColumns.Labor) && 
+        warningsPage.isGridCellHighlighted(2, PricedItemsGridColumns.Labor) && 
+        warningsPage.isGridCellHighlighted(3, PricedItemsGridColumns.Labor)).toBeTruthy();
+        expect(warningsPage.isGridCellHighlighted(1, PricedItemsGridColumns.Labor)).toBeFalsy();
     })
 
     it('Test 3 - ensure that warning message is correct for missing labor items', async () => {
-        const noOfRows = await warningsPage.getNumberOfRowsWithMissingLabor();
-        if (noOfRows <= 1) expect(warningsPage.laborSingularWarning.getText()).toEqual('' + noOfRows + ' of your Priced Items is missing labor.');
-        else expect(warningsPage.laborPluralWarning.getText()).toEqual('' + noOfRows + ' of your Priced Items are missing labor.');
+        expect(warningsPage.laborPluralWarning.getText()).toEqual('2 of your Priced Items are missing labor.');
     })
 
     it('Test 4 - ensure that warning message is updated when labor is entered for one of the items with missing labor', async () => {
-        const row = await warningsPage.getRowNumbersWithMissingLabor();
-        await pricedItemsPage.enterNewValueInGridCell(row[0], PricedItemsGridColumns.Labor, '24.000');
-        const noOfRows = await warningsPage.getNumberOfRowsWithMissingLabor();
-        if (noOfRows <= 1) {
-            await expect(warningsPage.laborSingularWarning.getText()).toEqual('' + noOfRows + ' of your Priced Items is missing labor.');
-        }
-        else {
-            await expect(warningsPage.laborPluralWarning.getText()).toEqual('' + noOfRows + ' of your Priced Items are missing labor.');
-        }
-
-        await pricedItemsPage.enterNewValueInGridCell(row[0], PricedItemsGridColumns.Labor, '0.000');
+        await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, '24.000');
+        expect(warningsPage.laborSingularWarning.getText()).toEqual('1 of your Priced Items is missing labor.');
+        await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, '0.000');
     })
 
     it('Test 5 - ensure that show items link text is correct', () => {
-        expect(warningsPage.showItemsLink.getText()).toEqual('Show these items');
+        expect(warningsPage.showItemsLink.getText()).toEqual('View these items');
     })
 
     it('Test 6 - ensure that number of rows displayed is correct when "Show these items" link is clicked', () => {
         warningsPage.clickShowItemsWithMissingInformationLink();
-        pricedItemsPage.getNumberOfDisplayedRowsInDataTable().then((noOfDisplayedRows) => {
-            warningsPage.getTotalNumberOfRowsWithMissingInformation().then((noOfExpectedRows) => {
-                expect(noOfDisplayedRows).toEqual(noOfExpectedRows);
-            })
-        })
+        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(3);
     })
 
     it('Test 7 - ensure that show items link text is correct', () => {
-        expect(warningsPage.showItemsLink.getText()).toEqual('Show all items');
+        expect(warningsPage.showItemsLink.getText()).toEqual('View all items');
     })
 
     it('Test 8 - ensure that number of rows displayed is correct when "Show all items" link is clicked', async () => {
         await warningsPage.clickShowAllItemsLink();
-        const noOfDisplayedRows = await pricedItemsPage.getNumberOfDisplayedRowsInDataTable();
-        await expect(noOfDisplayedRows).toEqual(25);
+        await expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(4);
     })
 
     it('Test 9 - ensure that labor can be entered while list is filtered and list is updated as expected', async () => {
         warningsPage.clickShowItemsWithMissingInformationLink();
-
-        const noOfExpectedRows = await warningsPage.getTotalNumberOfRowsWithMissingInformation();
-
         await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.Labor, '0.250');
-
-        const noOfDisplayedRows = await pricedItemsPage.getNumberOfDisplayedRowsInDataTable();
-        const netPrice = await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.NetPrice, 2);
-
-        if (netPrice[0] === null || netPrice[0] === '0.00' || netPrice[0] === '')
-            await expect(noOfDisplayedRows).toEqual(noOfExpectedRows);
-        else
-            await expect(noOfDisplayedRows).toEqual(noOfExpectedRows - 1);
+        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(2);
     })
 
     it('Test 10 - ensure that show items link is correct after missing labor is entered for one of the items', async () => {
-        const noOfDisplayedRows = await pricedItemsPage.getNumberOfDisplayedRowsInDataTable();
-        if (noOfDisplayedRows === 21) await expect(warningsPage.showItemsLink.getText()).toEqual('Show these items');
-        else await expect(warningsPage.showItemsLink.getText()).toEqual('Show all items');
+        expect(warningsPage.showItemsLink.getText()).toEqual('View all items');
         await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.Labor, '0.250');
     })
 
