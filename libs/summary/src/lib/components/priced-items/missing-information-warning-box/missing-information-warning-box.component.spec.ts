@@ -238,43 +238,53 @@ describe('MissingInformationWarningBoxComponent', () => {
     
           const fixture: ComponentFixture<MissingInformationWarningBoxComponent> = TestBed.createComponent(MissingInformationWarningBoxComponent);
           fixture.detectChanges();
-  
+    
+          const showItemsLink: HTMLAnchorElement = fixture.debugElement.query(By.css('[data-test="show-items-link"]')).nativeElement;
+    
           let clickCount = 0;
           const component = fixture.componentInstance;
           component.showItemsClicked.subscribe(() => clickCount++);
-          
-          const infoBoxStub = fixture.debugElement
-                .queryAll(By.directive(InfoBoxTestDoubleComponent))
-                .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
-          infoBoxStub.actionClicked.emit();
-
+    
+          showItemsLink.dispatchEvent(new Event('click'));
           expect(clickCount).toBe(1);
         });
 
-        it('should update the action link to show all items after being clicked.', () => {
+        it('should be hidden after clicked.', () => {
           const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
           summaryFacade.pricedItems$ = of(<any>[
             { netPrice: 10, laborHours: 1 }, { laborHours: 12 }, { laborHours: 2 }
           ]);
     
           const fixture: ComponentFixture<MissingInformationWarningBoxComponent> = TestBed.createComponent(MissingInformationWarningBoxComponent);
-
-          let infoBoxStub = fixture.debugElement
-                .queryAll(By.directive(InfoBoxTestDoubleComponent))
-                .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
-          infoBoxStub.actionClicked.emit();
-
+          fixture.detectChanges();
+    
+          const showItemsLink: HTMLAnchorElement = fixture.debugElement.query(By.css('[data-test="show-items-link"]')).nativeElement;
+    
+          showItemsLink.dispatchEvent(new Event('click'));
           fixture.detectChanges();
 
-          infoBoxStub = fixture.debugElement
-                .queryAll(By.directive(InfoBoxTestDoubleComponent))
-                .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
+          expect(fixture.debugElement.query(By.css('[data-test="show-items-link"]'))).toBe(null);
+        });
 
-          expect(infoBoxStub.actionText).toBe('Show all items');
+        it('should unhide show all items after clicked.', () => {
+          const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+          summaryFacade.pricedItems$ = of(<any>[
+            { netPrice: 10, laborHours: 1 }, { laborHours: 12 }, { laborHours: 2 }
+          ]);
+    
+          const fixture: ComponentFixture<MissingInformationWarningBoxComponent> = TestBed.createComponent(MissingInformationWarningBoxComponent);
+          fixture.detectChanges();
+    
+          const showItemsLink: HTMLAnchorElement = fixture.debugElement.query(By.css('[data-test="show-items-link"]')).nativeElement;
+    
+          showItemsLink.dispatchEvent(new Event('click'));
+          fixture.detectChanges();
+     
+          expect(fixture.debugElement.query(By.css('[data-test="show-all-items-link"]'))).not.toBe(null);
         });
       });
 
-      describe('show all items', () => {
+      describe('show all these items', () => {
         it('should emit showAllItemsClicked.', () => {
           const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
           summaryFacade.pricedItems$ = of(<any>[
@@ -285,19 +295,17 @@ describe('MissingInformationWarningBoxComponent', () => {
           fixture.componentInstance.isShowingAllItems = false;
           fixture.detectChanges();
     
+          const showAllItemsLink: HTMLAnchorElement = fixture.debugElement.query(By.css('[data-test="show-all-items-link"]')).nativeElement;
+    
           let clickCount = 0;
           const component = fixture.componentInstance;
           component.showAllItemsClicked.subscribe(() => clickCount++);
     
-          const infoBoxStub = fixture.debugElement
-                .queryAll(By.directive(InfoBoxTestDoubleComponent))
-                .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
-          infoBoxStub.actionClicked.emit();
-
+          showAllItemsLink.dispatchEvent(new Event('click'));
           expect(clickCount).toBe(1);
         });
 
-        it('should update the action link to show filtered items after clicked.', () => {
+        it('should be hidden after clicked.', () => {
           const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
           summaryFacade.pricedItems$ = of(<any>[
             { netPrice: 10, laborHours: 1 }, { laborHours: 12 }, { laborHours: 2 }
@@ -305,20 +313,34 @@ describe('MissingInformationWarningBoxComponent', () => {
     
           const fixture: ComponentFixture<MissingInformationWarningBoxComponent> = TestBed.createComponent(MissingInformationWarningBoxComponent);
           fixture.componentInstance.isShowingAllItems = false;
-
-          let infoBoxStub = fixture.debugElement
-                .queryAll(By.directive(InfoBoxTestDoubleComponent))
-                .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
-          infoBoxStub.actionClicked.emit();
           fixture.detectChanges();
     
-          infoBoxStub = fixture.debugElement
-                .queryAll(By.directive(InfoBoxTestDoubleComponent))
-                .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
+          const showAllItemsLink: HTMLAnchorElement = fixture.debugElement.query(By.css('[data-test="show-all-items-link"]')).nativeElement;
+    
+          showAllItemsLink.dispatchEvent(new Event('click'));
+          fixture.detectChanges();
 
-          expect(infoBoxStub.actionText).toBe('Show these items');
+          expect(fixture.debugElement.query(By.css('[data-test="show-all-items-link"]'))).toBe(null);
         });
-      });
+
+        it('should unhide show items after clicked.', () => {
+          const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+          summaryFacade.pricedItems$ = of(<any>[
+            { netPrice: 10, laborHours: 1 }, { laborHours: 12 }, { laborHours: 2 }
+          ]);
+    
+          const fixture: ComponentFixture<MissingInformationWarningBoxComponent> = TestBed.createComponent(MissingInformationWarningBoxComponent);
+          fixture.componentInstance.isShowingAllItems = false;
+          fixture.detectChanges();
+    
+          const showAllItemsLink: HTMLAnchorElement = fixture.debugElement.query(By.css('[data-test="show-all-items-link"]')).nativeElement;
+    
+          showAllItemsLink.dispatchEvent(new Event('click'));
+          fixture.detectChanges();
+     
+          expect(fixture.debugElement.query(By.css('[data-test="show-items-link"]'))).not.toBe(null);
+        });
+        });
     });
   })
 });

@@ -9,8 +9,8 @@ const getPicklistsState = createFeatureSelector<PicklistsState>(PICKLISTS_FEATUR
 const getLoaded = createSelector(getPicklistsState,
   (state: PicklistsState) => state.loaded);
 
-  const getPicklistCreating = createSelector(getPicklistsState,
-    (state: PicklistsState) => state.creating);
+const getPicklistCreating = createSelector(getPicklistsState,
+  (state: PicklistsState) => state.creating);
 
 const getAllPicklists = createSelector(
   getPicklistsState,
@@ -70,6 +70,31 @@ const getTakeoffPicklistId = createSelector(
 const getAllItemSizes = createSelector(
   getPicklistsState,
   (state: PicklistsState) => state.selectedItemSizes
+);
+
+//devnote: this is the size that was selected and row saved completed/last completed takeoff
+//from ticksheet grid, 
+const getSelecetedItemSize = createSelector(
+  getPicklistsState,
+  (state: PicklistsState) => state.selectedItemSize
+);
+
+//devnote: this is the size we want to assign
+//when end user adds a new row in the ticksheet
+//uses size from previous row 'if' it exists in the 
+//list of sizes for the item they select
+const getAutoAssignedSize = createSelector(
+  getSelecetedItemSize,
+  getAllItemSizes,
+  (selecetedItemSize: string, allItemSizes: string[]) => {
+    if (allItemSizes.length > 0) {
+      const allItemSizesIndex = allItemSizes.indexOf(selecetedItemSize);
+      if (allItemSizesIndex !== -1) {
+        return allItemSizes[allItemSizesIndex];
+      }
+    }
+    return 'sizeNotFound';
+  }
 );
 
 const getTakeoffItemPricing = createSelector(
@@ -133,6 +158,8 @@ export const picklistsQuery = {
   getAllPicklistParts,
   getTakeoffPicklistId,
   getAllItemSizes,
+  getSelecetedItemSize,
+  getAutoAssignedSize,
   getTakeoffItemPricing,
   getJobItemPicklists,
   getNonJobItemPicklists,
