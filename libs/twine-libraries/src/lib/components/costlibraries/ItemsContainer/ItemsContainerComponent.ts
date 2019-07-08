@@ -150,6 +150,9 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
                 this.itemRows.push(itemRow);
             });
         }
+
+        // because itemsrows is replaced rather than cleared, we have to recreate this test
+        this.testItemUniqueItemCode = new TestCollectionField<ItemRow>(this.itemRows, (itemRow: ItemRow, code: string) => itemRow.item.code === code);
     }
 
     // return true if a new row was added

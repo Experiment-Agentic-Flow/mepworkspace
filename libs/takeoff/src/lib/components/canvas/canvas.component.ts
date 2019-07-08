@@ -12,7 +12,14 @@ import {
   AfterViewInit
 } from '@angular/core';
 import { MEPCanvas, IMEPCanvas } from '../../interfaces/IMEPCanvas';
-import { CanvasCommand, TOOL_TYPE, COMMAND, CanvasCallback, CANVAS_CALLBACK_TYPE } from '@hcworkspace/persist';
+import {
+  CanvasCommand,
+  TOOL_TYPE,
+  COMMAND,
+  CanvasCallback,
+  CANVAS_CALLBACK_TYPE,
+  CANVAS_CALLBACK
+} from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-canvas',
@@ -27,6 +34,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() appSettings: any;
   @Input() activeAnnotations: any;
   @Input() activeDrawing: any;
+  @Input() rotationChange: any;
 
   @Input() canvasCommand: CanvasCommand;
   @Output() dataChangedEvent = new EventEmitter<CanvasCallback>();
@@ -35,6 +43,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
 
   changeLog: string[] = [];
   currentRotation = 0;
+  resizeId = null;
   @ViewChild('canvasContainer') canvasContainerElement: ElementRef;
 
   ngOnInit() {
@@ -77,7 +86,15 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   }
 
   onCanvasResize(event: any) {
-    this.MEPCanvas.setViewport(this.calculateCanvasSize());
+    clearTimeout(this.resizeId);
+    this.resizeId = setTimeout(() => {
+      this.canvasResized();
+    }, 500);
+  }
+  canvasResized() {
+    const height = this.canvasContainerElement.nativeElement.offsetHeight;
+    const width = this.canvasContainerElement.nativeElement.offsetWidth;
+    this.MEPCanvas.setViewport({ width: width, height: height });
   }
 
   calculateCanvasSize() {
@@ -100,14 +117,11 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
         } else {
           const from = JSON.stringify(changedProp.previousValue);
           log.push(`${propName} changed from ${from} to ${to}`);
-         // console.log(log);
+          // console.log(log);
         }
 
         if (propName === 'canvasCommand') {
-          if (
-            changedProp.currentValue !== null &&
-            changedProp.currentValue.type !== null
-          ) {
+          if (changedProp.currentValue !== null && changedProp.currentValue.type !== null) {
             this.processCommand(changedProp.currentValue);
           }
         }
@@ -116,15 +130,16 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
           this.processStateChange(changedProp.currentValue);
         }
 
-        if (propName === 'activeAnnotations' && !changedProp.isFirstChange()) {
+        if (propName === 'activeAnnotations' && !changedProp.isFirstChange() && changedProp.currentValue !== null) {
+          this.currentRotation = 0;
           this.processAnnotationsChange(changedProp.currentValue);
           this.MEPCanvas.changeMode({ name: 'Select' });
         }
 
-        if (propName === 'activeDrawing' && !changedProp.isFirstChange()) {
-          this.processDrawingChange(changedProp.currentValue, changedProp.previousValue);
+        if (propName === 'rotationChange' && !changedProp.isFirstChange()) {
+          this.currentRotation = 0;
+          this.processDrawingChange(this.activeDrawing);
         }
-
       }
     }
     this.changeLog.push(log.join(', '));
@@ -183,33 +198,40 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
     }
   }
 
-  processAnnotationsChange(annotations) {
-    this.MEPCanvas.clearAnnotations();
-    const drawingInfo = {
-      id: this.activeDrawing.id,
-      name: this.activeDrawing.name,
-      scale: this.activeDrawing.scale,
-      imagePath: this.activeDrawing.imagePath,
-      rotation: this.activeDrawing.rotation ? this.activeDrawing.rotation : null
-    }
-    this.MEPCanvas.loadAnnotations(annotations, drawingInfo, null); // could be problematic, activeDrawing is assumed to be set to resolve a race condition when activeDraing and activeAnnotations are handled separately
-  }
+ clearAnnotations(){
+  this.MEPCanvas.clearAnnotations();
+ }
 
-  processDrawingChange(drawing, oldDrawing) {
+ loadAnnotations(annotations){
+  this.MEPCanvas.loadAnnotations(annotations, null, null);
+ }
 
-    if(drawing.rotation !== this.currentRotation){
-      console.log("canvas drawingChanged handler");
+ processAnnotationsChange(annotations) {
+   this.clearAnnotations();
+ }
+
+  // processAnnotationsChange(annotations) {
+  //   this.MEPCanvas.clearAnnotations();
+  //   const drawingInfo = {
+  //     id: this.activeDrawing.id,
+  //     name: this.activeDrawing.name,
+  //     scale: this.activeDrawing.scale,
+  //     imagePath: this.activeDrawing.imagePath,
+  //     rotation: this.activeDrawing.rotation ? this.activeDrawing.rotation : null
+  //   };
+  //   this.MEPCanvas.loadAnnotations(annotations, drawingInfo, null); // could be problematic, activeDrawing is assumed to be set to resolve a race condition when activeDraing and activeAnnotations are handled separately
+  // }
+
+  processDrawingChange(drawing) {
+    if (drawing.rotation !== this.currentRotation && this.activeAnnotations.objects.length ===0) {
+      console.log('canvas drawingChanged handler');
       const drawingInfo = {
         imagePath: drawing.imagePath,
         rotation: drawing.rotation
-      }
+      };
       this.currentRotation = drawing.rotation;
       this.MEPCanvas.rotateDrawing(drawingInfo);
     }
-
-
-    //relevant drawing info is set on the canvas when annotations are loaded,
-    //this handler could be used for other processing, leaving it in for now
   }
 
   processStateChange(change) {
@@ -231,6 +253,15 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
           break;
         case CANVAS_CALLBACK_TYPE.notify:
           this.notificationEvent.emit(callbackEvent);
+          if (callbackEvent.name === CANVAS_CALLBACK.unloadAnnotationsCallback) {
+            this.loadAnnotations(this.activeAnnotations);
+          }
+          if (callbackEvent.name === CANVAS_CALLBACK.annotationsLoadedCallback) {
+            this.MEPCanvas.loadDrawing(this.activeDrawing);
+          }
+          if (callbackEvent.name === CANVAS_CALLBACK.drawingLoadedCallback) {
+            this.canvasResized();
+          }
           break;
         default:
           console.log('Invalid callback event type');

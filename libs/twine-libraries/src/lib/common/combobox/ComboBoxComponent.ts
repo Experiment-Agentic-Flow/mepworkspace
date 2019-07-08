@@ -82,7 +82,7 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
     @Input() isErrorchangeStyle: boolean = false;
     //@Input() isCssNoBorder = false;
     @Input() cssBorderBottom: string;
-
+    
     @Output() onFocusVisible = new EventEmitter<any>();
     @Output() OnFocusOutEvent = new EventEmitter();
     @Output() OnValidateSelectedValue = new EventEmitter<any>();
@@ -261,7 +261,7 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
         }
 
         // Hitting Enter on a combobox should open the dropdown if it is closed and close the dropdown if it is open.
-        if (event.keyCode=== Key.Space || event.keyCode === Key.Enter && this.keyIndex === -1) {
+        if ((event.keyCode=== Key.Space || event.keyCode === Key.Enter) && this.keyIndex === -1) {
             this.onClick();
             this.tabDown = true;
             return;
@@ -355,12 +355,6 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
             this.focused = true;
             return;
         }
-        if (this.hasError && event.keyCode === Key.Tab) {
-            this.divCombo.focus();
-            this.focused = true;
-            event.preventDefault();
-            event.stopPropagation();
-        }
     }
 
     onFocusOut(event) {
@@ -393,11 +387,6 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
     }
 
     onFocusMethod(event) {
-        if (this.hasError) {
-            event.preventDefault();
-            event.stopPropagation();
-            this.focused = true;
-        }
         if (this.OnFocusEvent) {
             this.OnFocusEvent.emit();
         }

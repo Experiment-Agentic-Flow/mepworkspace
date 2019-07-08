@@ -1,6 +1,14 @@
 .row-header {
-    background-color: white;
+  background-color: white;
 }
 .row-header-new {
-    background-color: #CFE1EE; /* pale blue */
+  background-color: #CFE1EE; /* pale blue */
+}
+
+.disabledExistingRows {
+  pointer-events: none;
+}
+
+.enabledExistingDiv {
+  pointer-events: all;
 }
