@@ -105,6 +105,25 @@ export class CosttypesettingsComponent implements OnInit {
       return false;
     }
 
+    if (this.name.dirty && this.name.value != undefined) {
+      let trim = this.name.value.trim();
+      if (this.name.value != trim) this.name.value = trim;
+
+      if (this.name.value.length > this.consts.maxLengths.costtypeheadername) {
+        this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+        this.name.errorArgs = { maxLength: this.consts.maxLengths.costtypeheadername };
+        return false;
+      }
+
+      if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.costtypeheadername) {
+        this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+        this.name.errorArgs = { minLength: this.consts.minLengths.costtypeheadername };
+        return false;
+      }
+
+      if (this.name.hasError) return false;
+    }
+
     if (this.name.hasError) return false;
 
     return true;
