@@ -33,7 +33,7 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
   isSidePanel = false;
   public name: TextInputLogic;
 
-  errorMessage: Boolean;
+  //errorMessage: Boolean;
 
   public focusHelper = new FocusHelper();
 
@@ -75,7 +75,7 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
   }
 
   addCostType() {
-    if (!this.adding && this.errorMessage) {
+    if (!this.adding) {
       var costType = new CostType();
       this.costTypeData.push(costType);
       this.scrollToBottom();

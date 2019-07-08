@@ -51,7 +51,7 @@ export class CosttypeRowComponent implements OnInit {
   @Output() onMoreMenu = new EventEmitter<string>();
   @Input() moreMenuItems: DropdownItem[];
 
-  @Output() errorState = new EventEmitter<Boolean>();
+  //@Output() errorState = new EventEmitter<Boolean>();
 
   //public consts = costTypeConsts;
   moreItems: DropdownItem[] = [];
@@ -278,14 +278,14 @@ export class CosttypeRowComponent implements OnInit {
     if (this.name.value.length > this.costTypeNameMaxLength) {
       this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
       this.name.errorArgs = { maxLength: this.costTypeNameMaxLength };
-      this.errorState.emit(false)
+      //this.errorState.emit(false)
       return false;
     }
 
     if (this.name.value.length > 0 && this.name.value.length < this.costTypeNameMinLength) {
       this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
       this.name.errorArgs = { minLength: this.costTypeNameMinLength };
-      this.errorState.emit(false)
+      //this.errorState.emit(false)
       return false;
     }
 
@@ -293,12 +293,12 @@ export class CosttypeRowComponent implements OnInit {
       const res = this.name.value.isAlphaNumericSpecials();
       if (!res) {
         this.name.errorCode = 'FieldDataError_FieldMustBeSpecial';
-        this.errorState.emit(false)
+        //this.errorState.emit(false)
         return false;
       }
     }
     this.name.errorCode = '';
-    this.errorState.emit(true)
+    //this.errorState.emit(true)
     return true;
   }
 
