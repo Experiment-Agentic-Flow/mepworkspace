@@ -1,12 +1,7 @@
 <div class="content-container">
 
   <div class="title-drawings">Project drawings</div>
-  <!-- <mep-drawing-select (drawingSelectedEvent)="onDrawingSelected($event)">
-  </mep-drawing-select> -->
-  <!-- <div class="drawing-select-holder">
-    <mep-drawingselect (drawingSelectedEvent)="onDrawingSelected($event)"></mep-drawingselect>
-  </div> -->
-
+  
   <mep-takeoff-ticksheet [activeDrawing]="activeDrawing" [activeAuditTrail]="activeAuditTrail" [enableOST]="false" [activeCommand]="activeCommand | async"
     (takeoffTicksheetEvent)="onTicksheetEvent($event)" (takeoffTicksheetDataEvent)="onTicksheetDataEvent($event)" [currencyCode]="currencyCode">
   </mep-takeoff-ticksheet>

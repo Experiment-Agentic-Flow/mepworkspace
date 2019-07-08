@@ -18,10 +18,6 @@
           Start Takeoff
         </button>
 
-        <div class="drawing-select-holder" *ngIf="enableOST">
-          <mep-drawing-select (drawingSelectedEvent)="onDrawingSelected($event)"></mep-drawing-select>
-        </div>
-
         <dx-data-grid #ticksheetGridView id="ticksheetGridView" [dataSource]="auditTrail$ | async" keyExpr="id"
           [columnAutoWidth]="true" [showBorders]=true [hoverStateEnabled]="true"
           (onCellPrepared)="onCellPrepared($event)" [noDataText]="noDataText" (onRowInserted)="onRowUpdating($event)"
