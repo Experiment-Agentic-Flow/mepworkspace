@@ -53,7 +53,7 @@ describe(ItemRowContainerComponent.name, () => {
   }));
 
   beforeEach(() => {
-
+ 
     // NOTE: This doesn't quite work yet.  The icon collections use webpack inline
     // loader to get the SVG, but that doesn't run in karma so the icons are empty.
     // This results in some logged errors getting an icon by name.  Not sure how
@@ -61,48 +61,27 @@ describe(ItemRowContainerComponent.name, () => {
     WizardSvgIconCollection.register(
         TestBed.get(MatIconRegistry) as MatIconRegistry,
         TestBed.get(DomSanitizer) as DomSanitizer);
-
+ 
     fixture = TestBed.createComponent(ItemRowContainerComponent);
     comp = fixture.componentInstance;
     comp.emergencyShutOffValveForTests = true;
-
+ 
     comp.library = new LibraryDataVM();
     comp.selected = new Selected();
-
-    const item = new ItemVM();
-    item.id = "1";
-    item.description = descriptionText;
-
-    const costType = new CostTypeVM();
-    costType.code = "Lab";
-    costType.name = "Labor";
-    costType.id = "1";
-
-    const cost = new CostItem();
-    cost.costType = costType;
-
-    item.costs = { Lab: cost };
-
-    item.wbses = {};
-
+ 
+    comp.item = new ItemVM();
+    comp.item.id = "1";
+ 
     const wbsTypes = [];
     // TODO: Finish
     const collections = {} as ItemRowCollections;
-    const itemRow = new ItemRow(item, collections, wbsTypes);
-
-    itemRow.item = item;
-    itemRow.isSelected = true;
-    itemRow.isExpanded = true;
+    const itemRow = new ItemRow(comp.item, collections, wbsTypes);
+ 
+    comp.item.description = descriptionText;
     comp.itemRow = itemRow;
-
-    const selected = new Selected();
-    selected.itemRow = itemRow;
-    comp.selected = selected;
-
-    comp.initFromInputs();
-
-    fixture.detectChanges();
-  });
+ 
+    fixture.detectChanges(); 
+  });   
 
   it("should have default UI items", () => {
     const helper = new TestHelper(fixture.debugElement);
