@@ -14,6 +14,7 @@ import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { RowHelper, RowHelperColors } from '../../../utils/row-helper/row-helper';
 import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
 import { Subject } from "rxjs";
+import { FieldUtils } from '../../../utils/fieldutils/fieldutils'
 
 @Component({
     selector: "item-row-container",
@@ -38,6 +39,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
     @Output() itemAdded = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem}>();
     @Output() itemDeleted = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem}>();
     @Output() itemDuplicated = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem}>();
+    @Output() itemExpandedOrCollapsed = new EventEmitter<{itemRow: ItemRow, isExpanded: boolean}>();
     
     collapseChildWbsLists: Subject<any> = new Subject();
 
@@ -96,6 +98,10 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
         return this.library.wbsTypes;
     }
 
+    //get isExpanded(): boolean {
+    //    return this.expanded && this.expanded.itemRow && this.expanded.itemRow.isExpanded;
+    //}
+
     ngOnInit(){
     }
 
@@ -108,18 +114,30 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
         //this.isExpanded = !this.isExpanded;
         //this.selected.item = this.isExpanded ? this.item : null;
 
-        if (! this.selected.itemRow) {
+        if (! this.expanded.itemRow) {
             //let div = document.getElementById("items-list");
             //let scrollTop = div.scrollTop;
             //this.selected.scrollY = scrollTop;
-            this.selected.itemRow = this.itemRow;
-            this.selected.itemRow.isExpanded = true;
-            this.rowHelper.hilitingRow = this.item;
+            this.expanded.itemRow = this.itemRow;
+            this.expanded.itemRow.isExpanded = true;
+            if (this.itemExpandedOrCollapsed)
+                this.itemExpandedOrCollapsed.emit({itemRow: this.itemRow, isExpanded: true});
         }
         else {
-            this.selected.itemRow.isExpanded = false;
-            this.selected.itemRow = null;
-            this.rowHelper.hilitingRow = undefined;
+            this.expanded.itemRow.isExpanded = false;
+            this.expanded.itemRow = null;
+            if (this.itemExpandedOrCollapsed)
+                this.itemExpandedOrCollapsed.emit({itemRow: this.itemRow, isExpanded: false});
+        }
+    }
+
+    setCollapseExpandState(isExpanded: boolean) {
+        if (isExpanded) {
+            this.expanded.itemRow = this.itemRow;
+            this.expanded.itemRow.isExpanded = true;
+        } else {
+            this.expanded.itemRow.isExpanded = false;
+            this.expanded.itemRow = null;
         }
     }
 

@@ -132,7 +132,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   addItem() {
     const item = new ItemVM();
     item.libraryId = this.library.id;
-    item.id = Guid.create().toString(); 
+    item.id = undefined;//Guid.create().toString(); 
     item.code = undefined;
     item.takeoffUnit = "";
     item.formulaId = "";
