@@ -4,7 +4,7 @@ import { OrchestrationEffects } from "./orchestration.effects";
 import { provideMockActions } from "@ngrx/effects/testing";
 import { Observable, empty, of } from "rxjs";
 import { hot, getTestScheduler } from "jasmine-marbles";
-import { EstimateSelected, LogoutSuccess, CredentialService, AuthFacade, LicenseLoadError, CustomerSelected, Customer, CustomerLoadError, CustomerSelectedError } from "@hcworkspace/persist";
+import { EstimateSelected, LogoutSuccess, CredentialService, AuthFacade, LicenseLoadError, CustomerSelected, Customer, CustomerLoadError, CustomerSelectedError, TrialRequestSuccess, TrialRequestError } from "@hcworkspace/persist";
 
 describe('Orchestration effects', () => {
 
@@ -129,6 +129,28 @@ describe('Orchestration effects', () => {
     actions$ = hot('a', { a: licenseLoadError });
 
     expect(subject.licenseLoadError$).toBeObservable(actions$);    
+    expect(routerSpy).toHaveBeenCalledWith(['licenseError']);
+  });
+
+  it('should redirect to estimate on request trial success', () => {
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, 'navigate');
+
+    const trialSuccess: TrialRequestSuccess = new TrialRequestSuccess();
+    actions$ = hot('a', { a: trialSuccess });
+    expect(subject.trialRequestSucess$).toBeObservable(actions$);
+
+    expect(routerSpy).toHaveBeenCalledWith(['estimates']);
+  });
+
+  it('should redirect to license error on trial request error', () => {
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, 'navigate');
+
+    const trialError: TrialRequestError = new TrialRequestError('any');
+    actions$ = hot('a', { a: trialError });
+    expect(subject.createTrialError$).toBeObservable(actions$);
+
     expect(routerSpy).toHaveBeenCalledWith(['licenseError']);
   });
 

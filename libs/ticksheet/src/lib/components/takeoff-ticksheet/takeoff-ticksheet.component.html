@@ -5,7 +5,7 @@
       <div class="col" [ngClass]="enableOST ? 'ostTicksheet' : 'noOstTicksheet'">
 
         <div class="drawing-select-holder" *ngIf="!enableOST">
-          <mep-drawingselect (drawingSelectedEvent)="onDrawingSelected($event)"></mep-drawingselect>
+          <mep-drawing-select (drawingSelectedEvent)="onDrawingSelected($event)"></mep-drawing-select>
         </div>
 
         <button class="btn btn-lg btn-block" id="btnSaveData" *ngIf="isEditing"
@@ -14,22 +14,24 @@
         </button>
 
         <button class="btn btn-warning btn-lg btn-block" id="btnAddItem" *ngIf="!isEditing"
-          (click)="$event.stopPropagation; addItem($event)" [disabled]="!(activeDrawingScale$ | async)">
+          (click)="$event.stopPropagation; addItem($event)" [disabled]="!(isStartTakeoffAllowed$ | async)">
           Start Takeoff
         </button>
 
         <div class="drawing-select-holder" *ngIf="enableOST">
-          <mep-drawingselect (drawingSelectedEvent)="onDrawingSelected($event)"></mep-drawingselect>
+          <mep-drawing-select (drawingSelectedEvent)="onDrawingSelected($event)"></mep-drawing-select>
         </div>
 
         <dx-data-grid #ticksheetGridView id="ticksheetGridView" [dataSource]="auditTrail$ | async" keyExpr="id"
           [columnAutoWidth]="true" [showBorders]=true [hoverStateEnabled]="true"
           (onCellPrepared)="onCellPrepared($event)" [noDataText]="noDataText" (onRowInserted)="onRowUpdating($event)"
           (onRowUpdating)="onRowUpdating($event)" (onInitNewRow)="onInitNewRow($event)"
-          (onEditingStart)="onEditingStart($event)" [allowColumnResizing]="false"
-          (onRowPrepared)="onRowPrepared($event)" (onRowPrepared)="rowPreparedHandler($event)"
-          (onRowClick)="rowClicked($event)">
+          (onEditingStart)="onEditingStart($event)" [allowColumnResizing]="false" (onRowClick)="rowClicked($event)">
 
+          <div *ngIf="!enableOST">
+            <dxo-search-panel id="searchBox" [visible]="true" [width]="240" placeholder="Search...">
+            </dxo-search-panel>
+          </div>
           <dxo-paging [enabled]="true"></dxo-paging>
           <dxo-editing mode="row" [allowUpdating]="false" [allowDeleting]="false" [allowAdding]="false"
             [useIcons]="true">
@@ -145,13 +147,10 @@
                   <ng-template ng-footer-tmp let-search="searchTerm">
                     <div class="ng-tag-label" *ngIf="search === null || (search != null && search.length === 0)">
                       Create New Size: {{search}}
-                      <!-- <a [routerLink]="" (click)="onCreateNewSize($event, search)" >Create New Size: {{search}}</a> -->
                     </div>
                   </ng-template>
                 </ng-select>
               </div>
-
-
             </div>
 
           </dxi-column>
@@ -182,9 +181,6 @@
                 </div>
                 <dx-text-box #tbQuantity class="form-control" [value]="data.data.quantity"
                   (onValueChanged)="onQuantityChanged($event, data)"></dx-text-box>
-                <!-- <div class="input-group-append">
-                    <span class="input-group-text">ft</span>
-                  </div> -->
               </div>
             </div>
 
@@ -254,15 +250,13 @@
             [attr.data-test-field]="cell.column.dataField">
             {{cell.text}}
           </div>
-
         </dx-data-grid>
       </div>
     </div>
 
     <div class="row">
-      <div *ngIf="!(activeDrawingScale$ | async) && enableOST && !ticksheetCollapsed"
+      <div *ngIf="(isPhysicalDrawing$ | async) &&  !(activeDrawingScale$ | async) && enableOST && !ticksheetCollapsed"
         style="max-width: 90%;padding-left:20px;padding-right:10px" id="drawingScalePanel">
-        <!--if scale is not yet defined-->
         <div class=text-center><img src="../../assets/images/scale.svg" width="200" height="200" /></div>
         <mep-drawing-scale [showInstructions]="true" [activeDrawing]="activeDrawing" [calculatedScale]="calculatedScale"
           (scaleChangedEvent)="onScaleChangedEvent($event)" (calibrateScaleEvent)="onCalibrateScaleEvent($event)"
@@ -273,7 +267,8 @@
     </div>
 
     <div class="row">
-      <div *ngIf="(activeDrawingScale$ | async) && (takeoffLoaded$ | async) && (allTakeoff$ | async).length === 0 && !this.isEditing"
+      <div
+        *ngIf="(activeDrawingScale$ | async) && (takeoffLoaded$ | async) && (allTakeoff$ | async).length === 0 && !this.isEditing"
         style="max-width: 90%; margin:auto" id="takeoffInstructPanel">
         <mep-takeoffinstruct></mep-takeoffinstruct>
       </div>
@@ -287,7 +282,7 @@
           </dx-text-box>
           <!--reference https://www.devexpress.com/Support/Center/Question/Details/T541273/textbox-how-to-set-an-icon-inside-the-input-field and subarticle
             http://plnkr.co/edit/7uC5ksmfRbTFMUr1etmu?p=preview -->
-          <span id="input_img" class="fas fa-search"></span>
+          <span id="input_img" class="fas fa-search icon-silver"></span>
         </div>
       </div>
     </div>
@@ -306,21 +301,23 @@
 </dx-popup>
 
 <dx-popup [width]="400" [height]="500" [showTitle]="true" titleTemplate="titleTemp" [dragEnabled]="true"
-  [(visible)]="createJobItemVisible" [resizeEnabled]="true" [shading]="true" [showCloseButton]="false">
+  [(visible)]="createJobItemVisible" [resizeEnabled]="true" [shading]="true" [showCloseButton]="false"
+  (onInitialized)="onInitialized($event)">
   <div *dxTemplate="let data of 'content'">
     <mep-job-item [jobItem]="createJobItem" (createItem)="onCreateJobItem($event)"
-      (cancelItem)="onCancelJobItem($event)"></mep-job-item>
+      (cancelItem)="onCancelJobItem($event)" [sizeLov]="sizeLov"></mep-job-item>
   </div>
   <div *dxTemplate="let data of 'titleTemp'">
     <div class='popup-center-title'>Create new item</div>
   </div>
 </dx-popup>
 
-<dx-popup [width]="400" [height]="340" [showTitle]="true" titleTemplate="titleTemp2" [dragEnabled]="true"
-  [(visible)]="addCustomSizeVisible" [resizeEnabled]="true" [shading]="false" [showCloseButton]="false">
+<dx-popup [width]="400" [height]="355" [showTitle]="true" titleTemplate="titleTemp2" [dragEnabled]="true"
+  [(visible)]="addCustomSizeVisible" [resizeEnabled]="true" [shading]="false" [showCloseButton]="false"
+  (onInitialized)="onInitialized($event)">
   <div *dxTemplate="let data of 'content'">
     <mep-new-size [sizeData]="customSizeItem" (createCustomSize)="onCreateCustomSize($event)"
-      (cancelItem)="onCancelCustomSize($event)"></mep-new-size>
+      (cancelItem)="onCancelCustomSize($event)" [sizeLov]="sizeLov"></mep-new-size>
   </div>
   <div *dxTemplate="let data of 'titleTemp2'">
     <div class='popup-center-title'>Create Size</div>
