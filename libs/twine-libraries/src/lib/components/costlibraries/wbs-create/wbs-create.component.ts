@@ -54,19 +54,18 @@ export class WbsCreateComponent implements OnInit {
     this.name = new TextInputLogic();
     this.level = new TextInputLogic();
     this.title = 1;
-    this.wbsCreateURL = '/libraries/cost/wbsCreate';
+    this.wbsCreateURL = '/libraries/wbs/create';
     let duration = 1;
     this.durationLogic = new TextInputLogic(TextInputLogicMode.Integer);
     this.durationLogic.value = duration.toString();
     if (this.hierarchyLevels.length == 0) {
-      this.hierarchyAdd()
+      this.hierarchyAdd();
       this.name.validateKey = () => this.validateNameKey();
       this.name.validateBlur = () => this.validateNameBlur();
-
     }
   }
 
-  ngOnInit() { }
+  ngOnInit() {}
 
   cancel() {
     if (this.router.url.match(this.wbsCreateURL)) {
@@ -101,31 +100,35 @@ export class WbsCreateComponent implements OnInit {
 
   next() {
     const oldStep = this.step;
-    if (this.step < 2)++this.step;
+    if (this.step < 2) ++this.step;
     if (this.step === oldStep) {
+      this.createWbs();
     }
+  }
+  createWbs() {
+    this.router.navigate([`/libraries/wbs/12345`]);
   }
 
   hierarchyAdd() {
-
     var hierarchy = new HierarchyLevel();
     hierarchy.name = new TextInputLogic();
     hierarchy.id = this.hierarchyLevels.length + 1;
-    hierarchy.name.value = "Level " + hierarchy.id;
-    hierarchy.label = "Hierarchy Level " + hierarchy.id;
+    hierarchy.name.value = 'Level ' + hierarchy.id;
+    hierarchy.label = 'Hierarchy Level ' + hierarchy.id;
     this.hierarchyLevels.push(hierarchy);
   }
 
   hierarchysAdd(index: string) {
     if (Number.parseInt(this.durationLogic.value) > this.hierarchyLevels.length)
-      for (var ip = 1; ip <= (Number.parseInt(this.durationLogic.value) - this.hierarchyLevels.length); ip + length) {
+      for (var ip = 1; ip <= Number.parseInt(this.durationLogic.value) - this.hierarchyLevels.length; ip + length) {
         var hierarchy = new HierarchyLevel();
         hierarchy.name = new TextInputLogic();
         hierarchy.id = this.hierarchyLevels.length + 1;
-        hierarchy.name.value = "Level " + hierarchy.id;
-        hierarchy.label = "Hierarchy Level " + hierarchy.id;
+        hierarchy.name.value = 'Level ' + hierarchy.id;
+        hierarchy.label = 'Hierarchy Level ' + hierarchy.id;
         this.hierarchyLevels.push(hierarchy);
-      } else {
+      }
+    else {
       var length = this.hierarchyLevels.length;
       for (var ip = 1; ip <= length - Number.parseInt(this.durationLogic.value); ip++) {
         this.hierarchyLevels.pop();
@@ -161,7 +164,6 @@ export class WbsCreateComponent implements OnInit {
       this.name.errorCode = 'FieldDataError_FieldIsRequired';
       return false;
     }
-
   }
 }
 

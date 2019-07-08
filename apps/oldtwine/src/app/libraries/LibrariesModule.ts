@@ -31,6 +31,7 @@ import { SystemLevelTableComponent } from "../libraries/systemleveltable/SystemL
 import { CostTypeTableRowComponent } from '../libraries/systemleveltable/CostTypeTableRowComponent'
 import { TwineCommonModule } from "libs/twine-libraries/src/lib/common/twine-common.module";
 import { WbsCreateComponent } from "libs/twine-libraries/src/lib/components/costlibraries/wbs-create/wbs-create.component";
+import { WbsComponent } from "libs/twine-libraries/src/lib/containers/wbs/wbs.component";
 
 export const librariesRoutes = [
     { path: "", component: LibrariesComponent },
@@ -38,7 +39,8 @@ export const librariesRoutes = [
     { path: "cost", component: CostLibrariesComponent },
     { path: "costs/:libraryId", component: CostLibraryComponent },
     { path: "cost/costtypetable", component: CostTypesComponent },
-    { path: "cost/wbsCreate", component: WbsCreateComponent },
+    { path: "wbs/create", component: WbsCreateComponent },
+    { path: "wbs/:wbsId", component: WbsComponent },
     { path: "**", redirectTo: "" }
 ];
 
