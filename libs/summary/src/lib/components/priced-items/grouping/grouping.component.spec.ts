@@ -4,17 +4,23 @@ import { GroupingComponent } from './grouping.component';
 import { By } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { clickButton, selectValue, getOptions } from 'libs/test-helpers';
+import { Directive, Input } from '@angular/core';
+
+@Directive({ selector: '[routerLink]' })
+class RouterLinkTestDouble {
+  @Input() routerLink;
+}
 
 describe('GroupingComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [FormsModule],
-      declarations: [ GroupingComponent ]
+      declarations: [ GroupingComponent, RouterLinkTestDouble ]
     })
     .compileComponents();
   }));
 
-  it('should initially display a single select box with Choose grouping... selected', fakeAsync(() => {
+  it('should initially display a single select box with Add grouping... selected', fakeAsync(() => {
     const fixture = TestBed.createComponent(GroupingComponent);
     fixture.componentInstance.availableColumns = [{ name: 'One', dataField: 'one' }];
     fixture.detectChanges();
@@ -22,7 +28,7 @@ describe('GroupingComponent', () => {
 
     const selects = fixture.debugElement.queryAll(By.css('select'));
     expect(selects.length).toBe(1);
-    expect((<HTMLSelectElement>selects[0].nativeElement).selectedOptions[0].innerText).toBe('Choose grouping...');
+    expect((<HTMLSelectElement>selects[0].nativeElement).selectedOptions[0].innerText).toBe('Add grouping...');
   }));
 
   it('should add another select box when the last is selected', () => {
