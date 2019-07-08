@@ -8,7 +8,7 @@
     </div>
 
     <side-panel #settingsPanel id="settingsPanel" class="drop-shadow-left" style="top: 0; right: 0;z-index: 1;margin-top: 65px;">
-        <hcworkspace-costtypesettings [dateModifiedSettings]="recentModifiedDate"></hcworkspace-costtypesettings>
+        <hcworkspace-costtypesettings ></hcworkspace-costtypesettings>
       </side-panel>
     <div id="div-costtype-table" class="box-system" style="background-color:white;">
         <div class=" d-flex flex-row justify-content-between w-100 m-4">
@@ -57,7 +57,8 @@
                                       [moreMenuItems]="moreMenuItems"
                                       (onMoreMenu)="moreClicked($event, costType)"
                                       (onUpdatedRow)="costTypeUpdated($event)"
-                                      (onNewRow)="costTypeAdded($event)">
+                                      (onNewRow)="costTypeAdded($event)"
+                                      >
               </hcworkspace-costtype-row>
            </div>
        </div>
