@@ -146,6 +146,7 @@ describe('TakeoffTicksheetComponent', () => {
     allPicklistParts$: of([]),
     allPicklists$: of([]),
     takeoffPicklistId$: of({}),
+    autoAssignedSize$: of([]),
     unloadPricing() {},
     loadPickListParts() {},
     selectTakeoffPicklist() {},
