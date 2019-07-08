@@ -276,12 +276,14 @@ export class CosttypeRowComponent implements OnInit {
     if (this.name.value.length > this.costTypeNameMaxLength) {
       this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
       this.name.errorArgs = { maxLength: this.costTypeNameMaxLength };
+      
       return false;
     }
 
     if (this.name.value.length > 0 && this.name.value.length < this.costTypeNameMinLength) {
       this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
       this.name.errorArgs = { minLength: this.costTypeNameMinLength };
+      
       return false;
     }
 
@@ -289,10 +291,10 @@ export class CosttypeRowComponent implements OnInit {
       const res = this.name.value.isAlphaNumericSpecials();
       if (!res) {
         this.name.errorCode = 'FieldDataError_FieldMustBeSpecial';
+       
         return false;
       }
     }
-
     this.name.errorCode = '';
     return true;
   }
