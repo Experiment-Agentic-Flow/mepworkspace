@@ -11,8 +11,8 @@
     <div class="d-flex align-items-center" style="margin-top:-18px;">
       <span id="new-library-text-button" class="mr-5 new-library-text" style="margin-top:14px;">
         <bs-dropdown id="system-new-table" height="40px" icon="wizard:chevrondown" [items]="menuItems"
-          [text]="getElementText('Generic_NewTable')" toolTipTextForButton= "New Table"  style="float: right" menuWidth="240px" itemTextAlign="left"
-          itemFontSize="14px"></bs-dropdown>
+          [text]="getElementText('Generic_NewTable')" toolTipTextForButton="Create New Table" style="float: right"
+          menuWidth="240px" itemTextAlign="left" itemFontSize="14px"></bs-dropdown>
       </span>
     </div>
   </div>
@@ -44,7 +44,8 @@
         style="background-color:white;margin-left: 0px;margin-right: 0px;height: 48px;font-size:14px;border-bottom: 1px solid #E2E2E7; ">
         <span class="centerVertical" style="padding: 10px; float: right">
           <icon-button fontIcon="true" id="grid-icon-button" (onButton)="x.status = !x.status" icon="chevron_right"
-            pressedIcon="chevron_down" [shouldShowCircle]="true" style="position: relative"></icon-button>
+            [pressed]="!x.status" pressedIcon="chevron_down" [shouldShowCircle]="true" style="position: relative">
+          </icon-button>
         </span>
         <div id="{{ x.name }}" class="col-4" style="margin-top:14px;" title="{{ x.name }}" data-placement="top">
           {{ x.name }}
@@ -58,7 +59,8 @@
       <div *ngIf="!x.status">
         <div *ngFor="let y of x.elements">
           <div class="row" style="background-color:#F9F9FB; cursor:pointer; margin-left: 19px;margin-right: 0px;height: 48px;
-          font-size:14px;border-bottom: 1px solid #E2E2E7;display: -webkit-box;" (click)="navigateToTable(y.route)" (keyup)="onTabKey($event, y.route)" tabindex="0">
+          font-size:14px;border-bottom: 1px solid #E2E2E7;display: -webkit-box;" (click)="navigateToTable(y.route)"
+            (keyup)="onTabKey($event, y.route)" tabindex="0">
             <div class="col-4" style="margin-left:10px; margin-top:14px; ">
               {{ y.name }}
             </div>
@@ -67,7 +69,7 @@
             <span class="online-indicator" style="margin-top: 17px"></span>
             <div class="col-2" style="margin-top: 14px;">Online</div>
             <!-- TODO: Uncomment this when more button is required -->
-              <!-- <div class="col-1" style="margin-left: -53px;margin-top: 8px;">
+            <!-- <div class="col-1" style="margin-left: -53px;margin-top: 8px;">
               <more-menu></more-menu>
               </div> -->
           </div>
@@ -80,8 +82,8 @@
       <div class="row"
         style="background-color:white;margin-left: 0px;margin-right: 0px;height: 48px;font-size:14px;border-bottom: 1px solid #E2E2E7; opacity: .5; ">
         <span class="centerVertical" style="padding: 10px; float: right">
-          <icon-button fontIcon="true" id="not-in-scope-grid-icon-button" icon="chevron_right" [shouldShowCircle]="false"
-            style="position: relative"></icon-button>
+          <icon-button fontIcon="true" id="not-in-scope-grid-icon-button" icon="chevron_right"
+            [shouldShowCircle]="false" style="position: relative"></icon-button>
         </span>
         <div id="not-in-scope-{{ x.name }}" class="col-4" style="margin-top:14px;" title="{{ x.name }}"
           data-placement="top">
@@ -98,9 +100,13 @@
 
 <ng-container>
   <span hidden id="Generic_NewTable" i18n="@@Generic_NewTable">NEW TABLE</span>
-  <span hidden id="SystemLevelTableComponent_WorkBreakdownStructure(WBS)" i18n="@@SystemLevelTableComponent_WorkBreakdownStructure (WBS)">Work Breakdown Structure (WBS)</span>
+  <span hidden id="SystemLevelTableComponent_WorkBreakdownStructure(WBS)"
+    i18n="@@SystemLevelTableComponent_WorkBreakdownStructure (WBS)">Work Breakdown Structure (WBS)</span>
   <span hidden id="SystemLevelTableComponent_Formulas" i18n="@@SystemLevelTableComponent_Formulas">Formulas</span>
-  <span hidden id="SystemLevelTableComponent_LaborDefinitionAndRates" i18n="@@SystemLevelTableComponent_LaborDefinitionAndRates">Labor Definition and Rates</span>
-  <span hidden id="SystemLevelTableComponent_EquipmentDefinitionAndRates" i18n="@@SystemLevelTableComponent_EquipmentDefinitionAndRates">Equipment Definition and Rates</span>
-  <span hidden id="SystemLevelTableComponent_MarkupsTaxesAndBonds" i18n="@@SystemLevelTableComponent_MarkupsTaxesAndBonds">Markups, Taxes, and Bonds</span>
+  <span hidden id="SystemLevelTableComponent_LaborDefinitionAndRates"
+    i18n="@@SystemLevelTableComponent_LaborDefinitionAndRates">Labor Definition and Rates</span>
+  <span hidden id="SystemLevelTableComponent_EquipmentDefinitionAndRates"
+    i18n="@@SystemLevelTableComponent_EquipmentDefinitionAndRates">Equipment Definition and Rates</span>
+  <span hidden id="SystemLevelTableComponent_MarkupsTaxesAndBonds"
+    i18n="@@SystemLevelTableComponent_MarkupsTaxesAndBonds">Markups, Taxes, and Bonds</span>
 </ng-container>
