@@ -16,7 +16,7 @@ import { TwineCommonModule } from "../../../common/twine-common.module"
 import { ItemRowContainerComponent } from "./ItemRowContainerComponent"
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
 import { ItemRow, ItemRowCollections, GrandCostItem } from "../ItemRowContainer/item-row";
-import { Selected } from "../ItemsContainer/ItemsContainerComponent";
+import { Expanded } from "../ItemsContainer/ItemsContainerComponent";
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costtype-row/costtype-templates';
 import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
@@ -64,7 +64,7 @@ describe(ItemRowContainerComponent.name, () => {
     comp = fixture.componentInstance;
 
     comp.library = new LibraryDataVM();
-    comp.selected = new Selected();
+    comp.expanded = new Expanded();
 
     comp.item = new ItemVM();
     comp.item.id = "1";
@@ -116,7 +116,7 @@ describe(ItemRowContainerComponent.name, () => {
 
     // Select and expand the row
     comp.itemRow.isExpanded = true;
-    comp.selected.itemRow = comp.itemRow;
+    comp.expanded.itemRow = comp.itemRow;
 
     fixture.detectChanges();
     const helper = new TestHelper(fixture.debugElement);
