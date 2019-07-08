@@ -102,7 +102,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
         this.setReadOnlyOnFocusIEFix(true);
         this.textInput.focused = true;
         this.focus.emit();
-        this.input.nativeElement.focus();
+        // this.input.nativeElement.focus();
     }
 
     onFocusOut() {
@@ -239,7 +239,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
         return nextInput;
     }
 
-    private inputBlur(): boolean {
+    public inputBlur(): boolean {
         // To avoid confusion, just validate but don't retain focus
         let valid = this.textInput.validateBlur();
 
