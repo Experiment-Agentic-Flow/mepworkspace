@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<testsuite name="HeadlessChrome 75.0.3770 (Windows 10.0.0)" package="" timestamp="2019-07-03T12:17:53" id="0" hostname="ADUNA-RO-LE" tests="3" errors="1" failures="0" time="0">
+<testsuite name="HeadlessChrome 75.0.3770 (Windows 10.0.0)" package="" timestamp="2019-07-08T13:26:57" id="0" hostname="ADUNA-RO-LE" tests="3" errors="1" failures="0" time="0">
   <properties>
     <property name="browser.fullName" value="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/75.0.3770.100 Safari/537.36"/>
   </properties>
