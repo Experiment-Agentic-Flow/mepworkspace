@@ -37,6 +37,8 @@ describe('AdminpicklistComponent', () => {
       picklistSentToUpdate(e) {},
       systemsSentToUpdate(e) {},
       systemsCheckReordered(e) {},
+      picklistsCheckReordered(e) {},
+      partCheckCrud(e) {},
     };
 
 

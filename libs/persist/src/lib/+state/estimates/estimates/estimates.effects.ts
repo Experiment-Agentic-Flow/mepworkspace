@@ -18,9 +18,6 @@ import {
   EstimateCreateError,
   EstimateDeleteError,
   EstimateSelected,
-  // SaveEstimates,
-  // SaveEstimatesError,
-  // EstimatesSaved,
   EditEstimate,
   EditEstimateError,
   EstimateEdited,
@@ -66,12 +63,8 @@ export class EstimatesEffects {
       run: (action: CreateEstimate) => {
         
         return this.restestimateService.createEstimate(action.payload).pipe(
-          mergeMap(data =>
-            [
-              new EstimateCreated(data), 
-              new EstimateSelected(data.id)
-            ]
-          ));
+          map(data => new EstimateCreated(data)), 
+        );
       },
       onError: (action: CreateEstimate, error) => {
         console.error('Error', error);

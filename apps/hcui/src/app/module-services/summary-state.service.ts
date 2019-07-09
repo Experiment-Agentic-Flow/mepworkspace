@@ -13,7 +13,7 @@ export class SummaryStateService extends StateService {
 
   constructor(estimatesFacade: EstimatesFacade, authFacade: AuthFacade) {
     super();
-    this.selectedEstimateId$ = estimatesFacade.selectedEstimates$.pipe(map(estimate => estimate.id));
+    this.selectedEstimateId$ = estimatesFacade.selectedEstimateId$;
     this.userId$ = authFacade.userId$
   }
 }

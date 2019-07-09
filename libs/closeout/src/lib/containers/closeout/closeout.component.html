@@ -37,7 +37,7 @@
         <mep-equipmenttab [currencyCode]="currencyCode" (saveEquipment)="onSaveEquipment($event)"></mep-equipmenttab>
       </div>
 
-      <div *ngIf="showGE" class="row" class="text-center">
+      <div *ngIf="showGE" class="row" class="equipment-container text-center">
         <mep-getab [currencyCode]="currencyCode" (saveGeneralExpense)="onSaveGeneralExpense($event)">
         </mep-getab>
       </div>
