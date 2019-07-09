@@ -101,7 +101,7 @@
       <!-- Cost Library Name field -->
       <div class="flexRowStatic cost-library-name-row">
         <text-input
-          [id]="'name-' + id"
+          [id]="'name'" #nameEditor
           [textInput]="name"
           [includeMagicLabel]="true"
           label="Cost Library Name"
@@ -109,7 +109,7 @@
           placeHolder="Cost Library Name"
           [maxLength]="consts.maxLengths.costLibraryName + 1"
           [isCssTextInput]="true"
-        >
+          (initialized)="nameEditor.autoFocus(false)">
         </text-input>
       </div>
 
