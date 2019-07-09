@@ -357,10 +357,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       event.data.systemName = this.activeAuditTrail[0].systemName;
       event.data.picklistId = this.activeAuditTrail[0].picklistId;
       event.data.flatId = this.activeAuditTrail[0].flatId;//is concatenation of this.activeAuditTrail[0].picklistId + '|' + this.activeAuditTrail[0].systemId;
-      //devnote: rememberSize for when we don't yet have a selectedSizeId$
-      //which is the case when page is loaded
-      //this.rememberSize = this.activeAuditTrail[0].sizeId;
-      event.data.sizeId = null;//will set this to previous row's sizeId in takeoffItemChanged function
+      event.data.type = null; //will set this accordingly in takeoffItemChanged function
+      event.data.sizeId = null; //will set this to previous row's sizeId in takeoffItemChanged function
       this.systems.forEach(x => {
         if (x.picklistId === event.data.picklistId) {
           event.data.picklistName = x.picklistName;
@@ -571,7 +569,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     // const sizeToCopy = this.autoAssignedSize ? this.autoAssignedSize : this.rememberSize;
     if (this.autoAssignedSize !== 'sizeNotFound') {
       ekp.data.sizeId = this.autoAssignedSize;
-
+      ekp.data.type = event.type;
       this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'sizeId', this.autoAssignedSize);
       this.picklistFacade.selectItemSize(ekp.data.sizeId, ekp.rowIndex);
 

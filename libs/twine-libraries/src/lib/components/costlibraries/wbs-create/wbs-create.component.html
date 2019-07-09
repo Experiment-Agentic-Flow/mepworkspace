@@ -1,7 +1,7 @@
 <div class="container-fluid m-0 p-0 h-100">
   <div class="d-flex flex-row-reverse">
     <div style="margin: 4px 28px 0px 14px;">
-      <i class="ticons ticons-content_close close-button" (click)="cancel()" tabindex="0"></i>
+      <i class="ticons ticons-content_close close-button" (click)="cancel()" (keyup)="onTabKeyEscape($event)" tabindex="0"></i>
     </div>
   </div>
   <div class="d-flex flex-row-reverse bd-highlight">
