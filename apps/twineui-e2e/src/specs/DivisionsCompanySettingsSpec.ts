@@ -54,7 +54,7 @@ describe('Verify Company Divisions/Groups in company settings page', () => {
 
     it('On clicking the Add button, a new row should be added to the bottom of the table with default focus in division field', () => {
         companyDivisions.ensureDefaultCursorFocusInDivisionOnClickingAdd();
-        common.borderbottomblue(companyDivisions.newlyAddedDivisionName);
+        common.borderBottomBlue(companyDivisions.newlyAddedDivisionName);
     });
 
     it('Verify the UX of newly added division row', () => {
@@ -69,7 +69,7 @@ describe('Verify Company Divisions/Groups in company settings page', () => {
 
     it('User should not be allowed to shift focus to the next clickable field without entering value in the mandatory field', async () => {
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-        companyDivisions.borderbottomredcolor(companyDivisions.newDivisionError);
+        companyDivisions.borderBottomRedColor(companyDivisions.newDivisionError);
         common.retrieveErrorString(companyDivisions.newDivisionError, jsonCompanyDivisions.errorMessage.mandatoryFieldError);
     });
 
@@ -84,14 +84,14 @@ describe('Verify Company Divisions/Groups in company settings page', () => {
 
     it('Division name should not accept more than 100 characters', () => {
         common.clearTextFieldAndInputText(companyDivisions.newDivisionTextInput, jsonCompanyDivisions.companyDivisionsTextInput.hundredAndOneCharacters);
-        companyDivisions.borderbottomredcolor(companyDivisions.newDivisionError)
+        companyDivisions.borderBottomRedColor(companyDivisions.newDivisionError)
         common.retrieveErrorString(companyDivisions.newDivisionError, jsonCompanyDivisions.errorMessage.maxLengthError);
     });
 
     it('Verify that the division name does not accept duplicate values', () => {
         common.clearTextFieldAndInputText(companyDivisions.newDivisionTextInput, jsonCompanyDivisions.HQDetails.corporateHeadquartersText);
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB)
-        companyDivisions.borderbottomredcolor(companyDivisions.newDivisionError);
+        companyDivisions.borderBottomRedColor(companyDivisions.newDivisionError);
         common.retrieveErrorString(companyDivisions.newDivisionError, jsonCompanyDivisions.errorMessage.duplicationError);
     });
 
@@ -102,7 +102,7 @@ describe('Verify Company Divisions/Groups in company settings page', () => {
 
     it('Verify that the division name accepts allowed special characters', () => {
         common.clearTextFieldAndInputText(companyDivisions.newDivisionTextInput, jsonCompanyDivisions.companyDivisionsTextInput.acceptedSplCharacters);
-        common.borderbottomblue(companyDivisions.newlyAddedDivisionName);
+        common.borderBottomBlue(companyDivisions.newlyAddedDivisionName);
     });
 
     it('User should be able to create new division', () => {

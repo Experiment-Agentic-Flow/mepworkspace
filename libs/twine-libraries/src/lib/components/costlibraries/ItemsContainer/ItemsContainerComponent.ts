@@ -94,30 +94,34 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         this.focusHelper.setFocusOnPendingId();
     }
 
+    /*
+    // use element.getBoundingClientRect() instead of this...
+    getOffset( el ) {
+        var _x = 0;
+        var _y = 0;
+        while( el && !isNaN( el.offsetLeft ) && !isNaN( el.offsetTop ) ) {
+            _x += el.offsetLeft - el.scrollLeft;
+            _y += el.offsetTop - el.scrollTop;
+            el = el.offsetParent;
+        }
+        return { top: _y, left: _x };
+    }
+    */
+
     get itemsHeight(): string {
         let div = document.getElementById("items-list");
         if (div) {
-            /*
-            if (this.selected.scrollY != 0) {
-                div.scrollTop = this.selected.scrollY;
-                //console.log("setting scrollTop to " + this.selected.scrollY);
-                this.selected.scrollY = 0;
-            }
-            */
-
-            let top = div.offsetTop;
             let client = window.innerHeight;
-            let height = client - top - 128;
-            if (height < 200) {
-                return "200px";
-            }
-            else {
-                //console.log("setting items-list height to " + height);
-                return height + "px";
-            }
+            //let top = div.offsetTop; //this is the offset relative to the parent, not the absolute position within the browser client area
+            //let top = this.getOffset(div).top;
+            let top = div.getBoundingClientRect().top;
+
+            //the bottom should be 16 pixels up from the bottom of the interior of the browser window
+            let height = Math.max(200, client - top - 16);
+
+            return height + "px";
         }
 
-        //console.log("setting items-list height to 200px");
         return "200px";
     }
 
@@ -602,6 +606,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     }
 }
 
+// May merge w/ ItemRowService
 export class Selected {
   itemRow: ItemRow = null;
   //scrollY: number = 0;
