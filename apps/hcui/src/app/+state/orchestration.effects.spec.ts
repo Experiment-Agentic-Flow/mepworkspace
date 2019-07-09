@@ -157,15 +157,4 @@ describe('Orchestration effects', () => {
     expect(routerSpy).toHaveBeenCalledWith(['estimates']);
   });
 
-  it('should redirect to license error on trial request error', () => {
-    const router = TestBed.get(Router);
-    const routerSpy = spyOn(router, 'navigate');
-
-    const trialError: TrialRequestError = new TrialRequestError('any');
-    actions$ = hot('a', { a: trialError });
-    expect(subject.createTrialError$).toBeObservable(actions$);
-
-    expect(routerSpy).toHaveBeenCalledWith(['licenseError']);
-  });
-
 });

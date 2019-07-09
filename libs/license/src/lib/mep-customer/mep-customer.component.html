@@ -14,3 +14,7 @@
   </div>
 </div>
 </div>
+
+<div *ngIf=" (trialExpired$ | async)">
+  <p>Your 30 day trial has expired. If you wish to purchase the software please click <a href="https://ecom-prd.trimblepaas.com/cart/#/anonymous/checkoutsteps/cart">here.</a></p>
+</div>

@@ -21,6 +21,7 @@ export class LicenseFacade {
   licenseValid$ = this.store.select(licenseQuery.licenseValid);
   validationComplete$ = this.store.select(licenseQuery.validationComplete);
   trialRequestSucceeded$ = this.store.select(licenseQuery.trialRequestSucceeded);
+  trialExpired$ = this.store.select(licenseQuery.trialExpired);
   featureFlagsAcquired$ = this.store.select(licenseQuery.featureFlagsAcquired);
   featureFlagData$ = this.store.select(licenseQuery.featureFlagData);
 

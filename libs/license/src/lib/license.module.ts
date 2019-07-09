@@ -6,8 +6,6 @@ import { DxSelectBoxModule, DxValidatorModule, DxPopupModule } from 'devextreme-
 import { LicenseErrorsComponent } from './error/license-errors/license-errors.component';
 import { MepCustomerComponent } from './mep-customer/mep-customer.component';
 import { customerReducer, licenseReducer, CustomerEffects, LicenseEffects, initialStateCust, initialStateLicense } from '@hcworkspace/persist';
-import { TrialLicenseComponent } from './trial-license/trial-license.component';
-import { TrialPopupComponent } from './trial-popup/trial-popup.component';
 
 @NgModule({
   imports: [
@@ -18,7 +16,7 @@ import { TrialPopupComponent } from './trial-popup/trial-popup.component';
     StoreModule.forFeature('license', licenseReducer, { initialState: initialStateLicense }),
     EffectsModule.forFeature([LicenseEffects])
   ],
-  declarations: [LicenseErrorsComponent, MepCustomerComponent, TrialLicenseComponent, TrialPopupComponent],
+  declarations: [LicenseErrorsComponent, MepCustomerComponent],
   exports: [MepCustomerComponent]
 })
 export class LicenseModule {}
