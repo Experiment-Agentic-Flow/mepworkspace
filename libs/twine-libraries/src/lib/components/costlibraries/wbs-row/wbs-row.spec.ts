@@ -14,6 +14,7 @@ import { WbsRowComponent } from "./wbs-row"
 import { WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
+import { WbsVM } from "apps/twineui/src/app/viewModel/wbs";
 
 describe(WbsRowComponent.name, () => {
   let comp: WbsRowComponent;
@@ -42,20 +43,44 @@ describe(WbsRowComponent.name, () => {
     // loader to get the SVG, but that doesn't run in karma so the icons are empty.
     // This results in some logged errors getting an icon by name.  Not sure how
     // to fix, but it doesn't break the test so ignoring it for now.
-    WizardSvgIconCollection.register(
-        TestBed.get(MatIconRegistry) as MatIconRegistry,
-        TestBed.get(DomSanitizer) as DomSanitizer);
+    //WizardSvgIconCollection.register(
+    //    TestBed.get(MatIconRegistry) as MatIconRegistry,
+    //    TestBed.get(DomSanitizer) as DomSanitizer);
 
     fixture = TestBed.createComponent(WbsRowComponent);
     comp = fixture.componentInstance;
 
-    // Have to set up these inputs
+    // set up the component's inputs
     comp.library = new LibraryDataVM();
+
     comp.library.systemWbsTypes = [];
+    let wt = new WbsTypeVM();
+    wt.id = "1";
+    wt.code = "abc";
+    wt.name = "abc";
+    comp.wbsType = wt;
+    comp.library.systemWbsTypes.push(wt);
+
+    comp.library.systemWbses = [];
+    let wbs1 = new WbsVM();
+    wbs1.id = "1";
+    wbs1.code = "007";
+    wbs1.name = "James Bond";
+    wbs1.wbsType = wt;
+    comp.library.systemWbses.push(wbs1);
+
+    let wbs2 = new WbsVM();
+    wbs2.id = "2";
+    wbs2.code = "00Trump";
+    wbs2.name = "Agent Orange";
+    wbs2.wbsType = wt;
+    comp.library.systemWbses.push(wbs2);
+
     comp.item = new ItemVM();
-    comp.item.wbses = {};
-    comp.wbsType = new WbsTypeVM();
-    comp.wbsType.id = "1";
+    comp.item.wbses = { abc: wbs1 };
+
+    //let wbses = comp.wbses; //force creation of the internal (private) structures
+
     fixture.detectChanges();
   });
 
@@ -68,8 +93,38 @@ describe(WbsRowComponent.name, () => {
     // Uncomment it to see element
     //console.log(fixture.debugElement.nativeElement)
     // Must have these
-    helper.mustHaveIds([`flatwbsType${comp.wbsType.id}`]);
+    helper.mustHaveIds([`flat${comp.id}`, `wbs${comp.wbses[0].wbsType.id}`]);
   });
 
-  // TODO: More?
+  it('should display choices in a dropdown', () => {
+    const helper = new TestHelper(fixture.debugElement);
+
+    helper.cantHaveIds([`droplist${comp.wbses[0].wbsType.id}`]);
+
+    comp.initDropDown("1");
+    fixture.detectChanges();
+
+    helper.mustHaveIds([`droplist${comp.wbses[0].wbsType.id}`]);
+  });
+
+  it('should select a choice from the dropdown', () => {
+    const helper = new TestHelper(fixture.debugElement);
+
+    comp.expandOrCollapse("1");
+    fixture.detectChanges();
+
+    helper.mustHaveIds([`droplist${comp.wbses[0].wbsType.id}`]);
+
+    comp.selectWbs("1", "00Trump Agent Orange");
+    fixture.detectChanges();
+
+    helper.cantHaveIds([`droplist${comp.wbses[0].wbsType.id}`]);
+
+    let wbsinput = document.getElementById(`wbs${comp.wbses[0].wbsType.id}`);
+    expect(wbsinput).toBeTruthy();
+    expect(wbsinput.innerText == "00Trump Agent Orange").toBeTruthy();
+    expect(comp.item.wbses["abc"].name == "Agent Orange").toBeTruthy();
+  });
+
+  // TODO: More? Hierarchical?
 });
