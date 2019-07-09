@@ -207,7 +207,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
 
         // we need to consider that the user might have done a "duplicate" on an existing item, in which case
         // the item might be completely populated and it is just waiting for the user to enter the key field to
-        // trigger adding to th edb
+        // trigger adding to the db
 
         // gather up any assigned costs
         const costs = {};
@@ -218,13 +218,6 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
                 const existing = this.item.costs[key];
                 if (existing)
                     costs[key] = existing.toDto();
-                else {
-                    // things work much better if we populate the dictionary with cost type codes 
-                    // and an empty record (actually, null is what we need) so that the C# costLibrary service has 
-                    // something to work with on Patch.  Unfortutaly our JSON data does not go through to mongodb as easily as we 
-                    // would like it to because of C# layer 
-                    costs[key] = null; // yes, null.
-                }
             });                        
         });
 
@@ -465,32 +458,28 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         const costTypes = this.itemRow.collections.systemCostTypes;
         const costTypesToAdd: CostType[] = [];
         const costTypesToRemove: CostType[] = [];
-        const unSelectedIds: string[] = [];
-
-        if ( ! costTypes)
-            return;
-
-        // figure out which types have been added
-        costTypes.forEach(costType => {
-            if (selectedIds.findIndex(costTypeId => costTypeId === costType.id) >= 0) {
-                costTypesToAdd.push(costType);
-            } else {
-                unSelectedIds.push(costType.id);
-            }
+        const item = this.itemRow.item;
+        const costTypesInUse: CostType[] = [];
+ 
+        // figure out which types are in use already
+        Object.keys(item.costs).forEach(key => {
+            const costItem = item.costs[key];
+            if ( ! costTypesInUse.includes(costItem.costType))
+                costTypesInUse.push(costItem.costType);
         });
-        
-        // figure out which types have been removed
-        this.itemRow.costItems.forEach(costItem => {
-            if (costItem.costType && costItem.costType.id != undefined) {// && ! costItem.isDeleted) {
-                const costType = costTypes.firstOrDefault(ct => ct.id === costItem.costType.id);
-                // remove if already in add list
-                costTypesToAdd.remove(costType);
 
-                /* is the costType in the unselected list?  In so, remove it */
-                if (unSelectedIds.findIndex(costTypeId => costTypeId === costItem.costType.id) >= 0) {
-                    costTypesToRemove.push(costItem.costType);
-                }
-            }
+        // figure out which types are in the new list
+        // Changed to costTypes from allCostTypes
+        // TODO: Find out where allCostTypes comes from
+        const costTypesInSelectedList = costTypes.filter(costType => selectedIds.any(id => id === costType.id));
+
+        // now find the ones to add and the ones to remove
+        costTypes.forEach(costType => {
+            if ( ! costTypesInUse.includes(costType) && costTypesInSelectedList.includes(costType))
+                costTypesToAdd.push(costType);
+
+            if (costTypesInUse.includes(costType) && ! costTypesInSelectedList.includes(costType))
+                costTypesToRemove.push(costType);
         });
 
         costTypesToAdd.forEach(costType => {
@@ -642,8 +631,8 @@ class ItemFormRowColumns {
         //{ fieldDisplayName: "id", fieldName: "id", dataType: DataType.String, format: "", align: "left", width: "150", dataEntryMode: DataEntryMode.TextInput },
         { fieldDisplayName: "Code", fieldName: "code", "dataType": DataType.String, format: "", align: "left", width: "150", "dataEntryMode": DataEntryMode.TextInput, rules: new TextInputRules(ItemDto.constraints.code.minLength, ItemDto.constraints.code.maxLength) },
         { fieldDisplayName: "Description", fieldName: "description", dataType: DataType.String, format: "", align: "left", width: "500", dataEntryMode: DataEntryMode.TextInput, rules: new TextInputRules(ItemDto.constraints.description.minLength, ItemDto.constraints.description.maxLength) }, 
-        { fieldDisplayName: "Unit", fieldName: "takeoffUnit", dataType: DataType.String, format: "", align: "center", width: "150", "dataEntryMode": DataEntryMode.TextInput, rules: new TextInputRules(ItemDto.constraints.takeoffUnit.minLength, ItemDto.constraints.takeoffUnit.maxLength) },
         { fieldDisplayName: "Formula", fieldName: "formulaId", dataType: DataType.Number, format: "", align: "left", width: "250", "dataEntryMode": DataEntryMode.ComboBox },
+        { fieldDisplayName: "Unit", fieldName: "takeoffUnit", dataType: DataType.String, format: "", align: "center", width: "150", "dataEntryMode": DataEntryMode.TextInput, rules: new TextInputRules(ItemDto.constraints.takeoffUnit.minLength, ItemDto.constraints.takeoffUnit.maxLength) },
         /* will use the "costTypes" as  fieldname for costTypes, it is not a real field on the estimateItem */
         { fieldDisplayName: "Cost Types", fieldName: "costTypes", dataType: DataType.Object, format: "", align: "left", width: "250", "dataEntryMode": DataEntryMode.CheckboxComboBox },
         ];

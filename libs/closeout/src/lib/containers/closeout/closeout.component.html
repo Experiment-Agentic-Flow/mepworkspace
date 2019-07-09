@@ -1,8 +1,8 @@
 <div class="container-fluid h-100">
-  <div class="row flex-x1-nowrap h-90 w-80 white-bg">
+  <div class="row flex-x1-nowrap h-90 w-80 white-bg footer-margin-bottom">
     <div class="col">
       <div class="row">
-        <div class="col py-2">
+        <div class="col">
           <div class="text-center border-bottom">
             <button (click)="showPanel('labor')" id="btnShowLaborPanel" [ngClass]="{'active': showLabor}"
               class="btn btn-link midwidth">
@@ -33,7 +33,7 @@
           (saveLabor)="onSaveLabor($event)"></mep-labor>
       </div>
 
-      <div *ngIf="showEquipment" class="row" class="text-center">
+      <div *ngIf="showEquipment" class="row" class="equipment-container text-center">
         <mep-equipmenttab [currencyCode]="currencyCode" (saveEquipment)="onSaveEquipment($event)"></mep-equipmenttab>
       </div>
 
@@ -108,7 +108,8 @@
           Total Labor Hours
         </div>
         <div class="total-value">
-          <p> {{(laborAsync | async)?.directLaborTotalHours |  number:'1.3-3'}}</p>
+          <p> {{ ((laborAsync | async)?.directLaborTotalHours + ( (breakdownAsync | async)?.totalLaborHours - (breakdownAsync |
+              async)?.unfactoredLaborHours ) + (laborAsync | async)?.indirectLaborHoursTotal ) | number:'1.3-3' }}</p>
         </div>
       </div>
 

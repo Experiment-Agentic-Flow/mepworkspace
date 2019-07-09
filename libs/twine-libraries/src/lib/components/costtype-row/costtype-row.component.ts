@@ -14,6 +14,7 @@ import { Guid } from 'guid-typescript';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { CostTypeTemplates, CostTypeTemplate } from "./costtype-templates";
 import { ComboBoxComponent } from '../../common/combobox/ComboBoxComponent';
+import { Key } from "wijmo/wijmo"
 
 // this stuff now lives in a "static constraints" on the dto
 // export const costTypeConsts = {
@@ -49,6 +50,7 @@ export class CosttypeRowComponent implements OnInit {
   @Output() onUpdatedRow = new EventEmitter<CostType>();
   @Output() onMoreMenu = new EventEmitter<string>();
   @Input() moreMenuItems: DropdownItem[];
+  @Input() isEnabled: boolean;
 
   //public consts = costTypeConsts;
   moreItems: DropdownItem[] = [];
@@ -111,6 +113,29 @@ export class CosttypeRowComponent implements OnInit {
     }
     else {
       comboComponent.isError = false;
+    }
+  }
+
+  ValidateDataBlur(event: KeyboardEvent, textBoxComponent: any, comboBxComponent: any) {
+    if (event.keyCode != Key.Tab) {
+      if (!(this.name.hasError && comboBxComponent.hasError)){
+        comboBxComponent.isError = false;
+        comboBxComponent.focused = false;
+        this.SaveOrUpdate();
+      }
+      if (this.name.hasError) {
+        return;
+      }
+      this.validateCostTypeOrder(comboBxComponent);
+      if (comboBxComponent.hasError && comboBxComponent.selectedText == undefined) {
+        comboBxComponent.focused = true;
+      }
+      else{
+        comboBxComponent.focused = false;
+      }
+      if (comboBxComponent.selectedText != undefined) {
+        return comboBxComponent.isError = false;
+      }
     }
   }
 
@@ -188,8 +213,8 @@ export class CosttypeRowComponent implements OnInit {
     if (costField == undefined && trim == '')
       return;
 
-    // if (costField == trim)
-    //   return;
+    if (costField == trim)
+      return;
 
     // if the trim is diff from what the user entered, force the trim into the textInput
     if (trim != textLogic.value)
@@ -217,11 +242,11 @@ export class CosttypeRowComponent implements OnInit {
 
   templateComboBoxChanged(template: CostType) {
     this.costTypeTemplate = template;
-      if (!this.validateChanges()) {
-        return;
-      }
-      this.SaveOrUpdate();
+    if (!this.validateChanges()) {
+      return;
     }
+    this.SaveOrUpdate();
+  }
 
   get moreMenuItemsToDisplay(): DropdownItem[] {
     const available: DropdownItem[] = [];
@@ -237,7 +262,7 @@ export class CosttypeRowComponent implements OnInit {
       available.push(duplicateEntry);
     }
 
-    if (this.allCostTypes.length > 1) {
+    if (this.allCostTypes.length > 1 || this.costType.isNewCostType) {
       if (canDelete) {
         const deleteEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
         available.push(deleteEntry);
@@ -259,12 +284,14 @@ export class CosttypeRowComponent implements OnInit {
     if (this.name.value.length > this.costTypeNameMaxLength) {
       this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
       this.name.errorArgs = { maxLength: this.costTypeNameMaxLength };
+      
       return false;
     }
 
     if (this.name.value.length > 0 && this.name.value.length < this.costTypeNameMinLength) {
       this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
       this.name.errorArgs = { minLength: this.costTypeNameMinLength };
+      
       return false;
     }
 
@@ -272,10 +299,10 @@ export class CosttypeRowComponent implements OnInit {
       const res = this.name.value.isAlphaNumericSpecials();
       if (!res) {
         this.name.errorCode = 'FieldDataError_FieldMustBeSpecial';
+       
         return false;
       }
     }
-
     this.name.errorCode = '';
     return true;
   }
@@ -334,7 +361,7 @@ export class CosttypeRowComponent implements OnInit {
     return this.costType.isNewCostType;
   }
 
-  get getColor() {
+  get getColor() { 
     if (this.isNewRow) {
       return 'rgb(207, 225, 238)';
     } else {
