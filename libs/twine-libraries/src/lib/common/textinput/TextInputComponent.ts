@@ -98,6 +98,19 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
         input.readOnly = ! newFocusState || this.isReadOnly;
     }
 
+    autoFocus(initValue: boolean) {
+        if (initValue){
+            this.textInput.setInitialValue("");
+        }
+
+        setTimeout(() => {
+            const input = document.getElementById(this.id) as HTMLInputElement;
+            if (input){
+                input.focus();
+            }
+        }, 250);
+    }
+
     onFocus() {
         this.setReadOnlyOnFocusIEFix(true);
         this.textInput.focused = true;
