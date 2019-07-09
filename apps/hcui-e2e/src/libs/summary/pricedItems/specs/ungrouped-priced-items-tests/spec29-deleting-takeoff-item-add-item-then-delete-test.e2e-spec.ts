@@ -107,21 +107,20 @@ describe('Ungrouped Priced Items - Deleting items from takeoff and summary page 
 
         expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(1);
 
-        // const displayedCellValuesForRow = await pricedItemsPage.getAllCellValuesForRow(0);
-        // const rolledUpQuantity = formatNumber(dataArray[2].quantity + dataArray[3].quantity + dataArray[4].quantity, localisation, '1.2-2');
+        const displayedCellValuesForRow = await pricedItemsPage.getAllCellValuesForRow(0);
 
-        // expect(displayedCellValuesForRow).toEqual([
-        //     dataArray[2].itemType,
-        //     dataArray[2].itemName,
-        //     dataArray[2].sizeId,
-        //     dataArray[2].manufacturerName,
-        //     formatNumber(parseFloat(rolledUpQuantity), localisation, '1.2-2') + ' ',
-        //     formatNumber(dataArray[2].unitPrice, localisation, '1.2-2'),
-        //     formatNumber(dataArray[2].discountMultiplier, localisation, '1.3-3'),
-        //     formatNumber(dataArray[2].unitPrice * dataArray[2].discountMultiplier, localisation, '1.2-2'),
-        //     formatNumber(dataArray[2].unitLabor, localisation, '1.3-3'),
-        //     formatNumber(dataArray[2].unitPrice * dataArray[2].discountMultiplier * parseFloat(rolledUpQuantity), localisation, '1.2-2'),
-        //     formatNumber(dataArray[2].unitLabor * parseFloat(rolledUpQuantity), localisation, '1.3-3')
-        // ])
+        expect(displayedCellValuesForRow).toEqual([
+            dataArray[2].itemType,
+            dataArray[2].itemName,
+            dataArray[2].sizeId,
+            dataArray[2].manufacturerName,
+            formatNumber(dataArray[2].quantity, localisation, '1.2-2') + ' ',
+            formatNumber(dataArray[2].unitPrice, localisation, '1.2-2'),
+            formatNumber(dataArray[2].discountMultiplier, localisation, '1.3-3'),
+            formatNumber(dataArray[2].unitPrice * dataArray[2].discountMultiplier, localisation, '1.2-2'),
+            formatNumber(dataArray[2].unitLabor, localisation, '1.3-3'),
+            formatNumber(dataArray[2].unitPrice * dataArray[2].discountMultiplier * dataArray[2].quantity, localisation, '1.2-2'),
+            formatNumber(dataArray[2].unitLabor * dataArray[2].quantity, localisation, '1.3-3')
+        ])
     })
 })
