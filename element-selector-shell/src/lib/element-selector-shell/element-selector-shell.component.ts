@@ -1,0 +1,15 @@
+import { Component, OnInit } from '@angular/core';
+
+@Component({
+  selector: 'contentselectorworkspacenew-element-selector-shell',
+  templateUrl: './element-selector-shell.component.html',
+  styleUrls: ['./element-selector-shell.component.scss']
+})
+export class ElementSelectorShellComponent implements OnInit {
+
+  constructor() { }
+
+  ngOnInit() {
+  }
+
+}
