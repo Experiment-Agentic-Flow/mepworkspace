@@ -262,32 +262,62 @@ export class CloseoutHelper {
 
     };
 
+    private helperMethodToEnterForemanDirectLaborData(foremanQuantity, foremanCost, foremanBurden, foremanFringe): any {
+
+        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+        
+        closeoutDirectLaborPage.enterValueInForemanQuantityTextBox(foremanQuantity);
+
+        closeoutDirectLaborPage.clickOutsideGrid();
+        
+        closeoutDirectLaborPage.enterValueInForemanCostTextBox(foremanCost);
+
+        closeoutDirectLaborPage.clickOutsideGrid();
+       
+        closeoutDirectLaborPage.enterValueInForemanBurdenTextBox(foremanBurden);
+
+        closeoutDirectLaborPage.clickOutsideGrid();
+        
+        closeoutDirectLaborPage.enterValueInForemanFringeTextBox(foremanFringe);
+
+        closeoutDirectLaborPage.clickOutsideGrid();
+
+    };
+
+    private helperMethodToEnterJourneymanDirectLaborData(journeymanQuantity, journeymanCost, journeymanBurden, journeymanFringe): any {
+
+        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+
+        closeoutDirectLaborPage.enterValueInJourneymanQuantityTextBox(journeymanQuantity);
+
+        closeoutDirectLaborPage.clickOutsideGrid();
+
+        closeoutDirectLaborPage.enterValueInJourneymanCostTextBox(journeymanCost);
+
+        closeoutDirectLaborPage.clickOutsideGrid();
+
+        closeoutDirectLaborPage.enterValueInJourneymanBurdenTextBox(journeymanBurden);
+
+        closeoutDirectLaborPage.clickOutsideGrid();
+
+        closeoutDirectLaborPage.enterValueInJourneymanFringeTextBox(journeymanFringe);
+
+        closeoutDirectLaborPage.clickOutsideGrid();
+
+    };
+
     public closeoutLaborDirectLaborCalculationsLineTotals(): any {
 
         let closeoutPage = new CloseoutPage();
-        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
         closeoutPage.clickDirectLaborStartButton();
 
-        let quantity = '1';
-        closeoutDirectLaborPage.enterValueInForemanQuantityTextBox(quantity);
-
-        closeoutDirectLaborPage.clickOutsideGrid();
-
-        let cost = '1.11';
-        closeoutDirectLaborPage.enterValueInForemanCostTextBox(cost);
-
-        closeoutDirectLaborPage.clickOutsideGrid();
-
-        let burden = '2.222';
-        closeoutDirectLaborPage.enterValueInForemanBurdenTextBox(burden);
-
-        closeoutDirectLaborPage.clickOutsideGrid();
-
-        let fringe = '3.33';
-        closeoutDirectLaborPage.enterValueInForemanFringeTextBox(fringe);
-
-        closeoutDirectLaborPage.clickOutsideGrid();
+        let foremanQuantity = '1';  
+        let foremanCost = '1.11';
+        let foremanBurden = '2.222';
+        let foremanFringe = '3.33';
+        
+        this.helperMethodToEnterForemanDirectLaborData(foremanQuantity, foremanCost, foremanBurden, foremanFringe);
 
     };
 
@@ -296,6 +326,38 @@ export class CloseoutHelper {
         let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
 
         let result = closeoutDirectLaborPage.returnForemanTotal();
+
+        return result;
+
+    };
+
+    public closeoutLaborDirectLaborCalculationsCrewCostPerHour(): any {
+
+        let closeoutPage = new CloseoutPage();
+
+        closeoutPage.clickDirectLaborStartButton();
+
+        let foremanQuantity = '1';  
+        let foremanCost = '2.22';
+        let foremanBurden = '3.333';
+        let foremanFringe = '4.44';
+        
+        this.helperMethodToEnterForemanDirectLaborData(foremanQuantity, foremanCost, foremanBurden, foremanFringe);
+
+        let journeymanQuantity = '5';
+        let journeymanCost = '6.66';
+        let journeymanBurden = '7.777';
+        let journeymanFringe = '8.88';
+
+        this.helperMethodToEnterJourneymanDirectLaborData(journeymanQuantity, journeymanCost, journeymanBurden, journeymanFringe);
+
+    };
+
+    public verifyCloseoutLaborDirectLaborCalculationsCrewCostPerHour(): any {
+
+        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+
+        let result = closeoutDirectLaborPage.returnCrewCostPerHour();
 
         return result;
 

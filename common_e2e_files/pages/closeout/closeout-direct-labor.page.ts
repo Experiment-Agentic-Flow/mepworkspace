@@ -36,7 +36,15 @@ export class CloseoutDirectLaborPage {
     
     // used to click outside of the grid so the cells are no longer in edit mode
     outsideGrid = element(by.css('[class="col py-2"]'));
+
+    // Direct Labor Journeyman text boxes
+    journeymanQuantityTextBox = element(by.css('[aria-rowindex="2"]')).element(by.css('[data-test-field="quantity"]'));
+    journeymanCostTextBox = element(by.css('[aria-rowindex="2"]')).element(by.css('[data-test-field="cost"]'));
+    journeymanBurdenTextBox = element(by.css('[aria-rowindex="2"]')).element(by.css('[data-test-field="burden"]'));
+    journeymanFringeTextBox = element(by.css('[aria-rowindex="2"]')).element(by.css('[data-test-field="fringe"]'));
     
+    // Totals at bottom of page
+    crewCostPerHour = element(by.css('[class="crew-cost-value"]'));
 
     
     static timeout = 5000;
@@ -113,19 +121,7 @@ export class CloseoutDirectLaborPage {
 
         this.blendedRateCostTextBox.sendKeys(protractor.Key.TAB);
         
-    };
-
-    /*
-
-    public enterTabInBlendedRateCostTextBox(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.blendedRateCostTextBox);
-        
-        this.blendedRateCostTextBox.sendKeys(protractor.Key.TAB);
-
-    };
-    */
+    };    
 
     public returnValueInBlendedRateCostTextBox(): any {
 
@@ -140,7 +136,6 @@ export class CloseoutDirectLaborPage {
 
         let browserWaitHelper = new BrowserWaitHelper();
         browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.foremanQuantityTextBox);
-
         
         browser.actions()
             .doubleClick(this.foremanQuantityTextBox)
@@ -264,6 +259,63 @@ export class CloseoutDirectLaborPage {
         browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.foremanTotal);
         
         return this.foremanTotal.getText();
+
+    };
+
+    public enterValueInJourneymanQuantityTextBox(value): any {
+        
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.journeymanQuantityTextBox);
+        
+        browser.actions()
+            .doubleClick(this.journeymanQuantityTextBox)
+            .sendKeys(value)
+            .perform();
+
+    };
+
+    public enterValueInJourneymanCostTextBox(value): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.journeymanCostTextBox);
+        
+        browser.actions()
+        .doubleClick(this.journeymanCostTextBox)
+        .sendKeys(value)
+        .perform();
+
+    };
+
+    public enterValueInJourneymanBurdenTextBox(value): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.journeymanBurdenTextBox);
+        
+        browser.actions()
+        .doubleClick(this.journeymanBurdenTextBox)
+        .sendKeys(value)
+        .perform();
+
+    };
+
+    public enterValueInJourneymanFringeTextBox(value): any {
+        
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.journeymanFringeTextBox);
+        
+        browser.actions()
+        .doubleClick(this.journeymanFringeTextBox)
+        .sendKeys(value)
+        .perform();
+
+    };
+
+    public returnCrewCostPerHour(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.crewCostPerHour);
+        
+        return this.crewCostPerHour.getText();
 
     };
  
