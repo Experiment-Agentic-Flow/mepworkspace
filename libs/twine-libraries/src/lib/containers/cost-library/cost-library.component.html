@@ -65,12 +65,13 @@
                   [itemsSource]="library.costCenters" 
                   [chipIdAdded]="costCenterIdAdded" 
                   (onSelect)="onSelectCostCenter($event)">
-                  <text-input #panelCostCentersEditor id="panelCostCenters-editor" 
+                  <!-- Notice [] for id -->
+                  <text-input #panelCostCentersEditor [id]="'panelCostCenters-editor'" 
                     *ngIf="panelCostCenters.isAdding" 
                     style="max-width: 150px; margin: 2px" 
                     [textInput]="costCenterInput" placeHolder="" [maxLength]="maxCostCenterNameLength" [isCssMedium]="true"
-                    (initialized)="onBeginAddCostCenter(panelCostCentersEditor)"
-                    (editingComplete)="applyCostCenterChanges(panelCostCentersEditor)"
+                    (initialized)="panelCostCentersEditor.autoFocus(true)"
+                    (editingComplete)="applyCostCenterChanges()"
                     (focusout)="panelCostCenters.doneAdding()">
                   </text-input>
                 </chip-panel>

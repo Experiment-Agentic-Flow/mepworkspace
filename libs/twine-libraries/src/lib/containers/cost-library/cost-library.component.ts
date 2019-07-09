@@ -23,7 +23,6 @@ import { WbsService } from 'libs/twine-persist/src/lib/wbses/services/wbs.servic
 import { WbsTypeService } from 'libs/twine-persist/src/lib/wbses/services/wbstype.service';
 import { tap, catchError } from 'rxjs/operators';
 import { LocalizationManager } from "../../common/localization/LocalizationManager";
-import { TextInputComponent } from '../../common/textinput/TextInputComponent';
 import { TextInputLogic } from "../../common/textinput/TextInputLogic";
 import { ChipSelection, Type2ChipConfig } from '../../components/costlibraries/chip/ChipComponent';
 import { ItemsContainerComponent } from "../../components/costlibraries/ItemsContainer/ItemsContainerComponent";
@@ -210,16 +209,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   costCenterIdAdded: string;
   addingCostCenter: boolean;
 
-  onBeginAddCostCenter(editor: TextInputComponent){
-    this.costCenterInput.setInitialValue("");
-
-    setTimeout(() => {
-        if (editor)
-          editor.onFocus();
-    }, 250);
-  }
-
-  applyCostCenterChanges(editor: TextInputComponent) {
+  applyCostCenterChanges() {
     let name = this.costCenterInput.value.trim();
     // Do nothing if empty or center already there
     if (name == "") return;
