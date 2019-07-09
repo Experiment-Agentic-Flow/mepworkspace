@@ -117,17 +117,48 @@ describe('DrawingsResolverService', () => {
     expect(navigateSpy).toHaveBeenCalledWith(['ticksheet']);
   });
 
-  it('should NOT perform any redirects when the router state has specified not to wait for the resolver', () => {
+  it('should NOT perform any redirects when the router state is blank', () => {
 
-    const drawingsFacade = TestBed.get(DrawingsFacade);
-    spyOn(drawingsFacade, 'loadAll');
     const router = TestBed.get(Router);
     const navigateSpy = spyOn(router, 'navigate')
-    spyOn(router, 'getCurrentNavigation').and.returnValue({});
+  
+    spyOn(router, 'getCurrentNavigation').and.returnValue({ });
+
+    const drawingsLoaded = new DrawingsLoaded([<any>'drawing']);
+    const scalesLoaded = new DrawingScalesLoaded([<any>'drawing-scales']);
+    actions$ = hot('(ab)', { a: drawingsLoaded, b: scalesLoaded });
+
+    const drawingsFacade = TestBed.get(DrawingsFacade);
+    spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('a', { a: true }));
+    spyOnProperty(drawingsFacade, 'scalesLoaded$').and.returnValue(hot('a', { a: true }));
+    spyOnProperty(drawingsFacade, 'allDrawings$').and.returnValue(hot('a', { a: [{ isPhysicalDrawing: true }] }));
 
     const route: ActivatedRouteSnapshot = <any>{};
 
-    subject.resolve(route, <any>{});
+    const expected$ = hot('(a|)', { a: true });
+    expect(subject.resolve(route, <any>{})).toBeObservable(expected$);
+
+    expect(navigateSpy).not.toHaveBeenCalled();
+  });
+
+  it('should NOT perform any redirects when the router state has specified not to wait for the resolver', () => {
+
+    const router = TestBed.get(Router);
+    const navigateSpy = spyOn(router, 'navigate')
+  
+    spyOn(router, 'getCurrentNavigation').and.returnValue({ extras: { state: { waitForResolver: false } } });
+
+    const drawingsLoaded = new DrawingsLoaded([<any>'drawing']);
+    const scalesLoaded = new DrawingScalesLoaded([<any>'drawing-scales']);
+    actions$ = hot('(ab)', { a: drawingsLoaded, b: scalesLoaded });
+
+    const drawingsFacade = TestBed.get(DrawingsFacade);
+    spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('a', { a: true }));
+    spyOnProperty(drawingsFacade, 'scalesLoaded$').and.returnValue(hot('a', { a: true }));
+    spyOnProperty(drawingsFacade, 'allDrawings$').and.returnValue(hot('a', { a: [] }));
+
+    const route: ActivatedRouteSnapshot = <any>{};
+
     expect(navigateSpy).not.toHaveBeenCalled();
   });
 
@@ -138,7 +169,7 @@ describe('DrawingsResolverService', () => {
 
     const router = TestBed.get(Router);
     const navigateSpy = spyOn(router, 'navigate')
-    spyOn(router, 'getCurrentNavigation').and.returnValue({});
+    spyOn(router, 'getCurrentNavigation').and.returnValue({ extras: { state: { waitForResolver: true } } });
 
     const drawingsFacade = TestBed.get(DrawingsFacade);
     spyOn(drawingsFacade, 'loadAll')
@@ -147,16 +178,15 @@ describe('DrawingsResolverService', () => {
 
     const route: ActivatedRouteSnapshot = <any>{};
     const expected$ = hot('#', null, drawingsError);
-    
     expect(subject.resolve(route, <any>{})).toBeObservable(expected$);
     expect(navigateSpy).not.toHaveBeenCalled();
   });
 
-  it('should wait until drawings data is available before resolving', () => {
+  it('should wait until drawings data is available before resolving when the router state has flagged to wait', () => {
 
     const router = TestBed.get(Router);
     spyOn(router, 'navigate');
-    spyOn(router, 'getCurrentNavigation').and.returnValue({});
+    spyOn(router, 'getCurrentNavigation').and.returnValue({ extras: { state: { waitForResolver: true } } });
 
     const drawingsLoaded = new DrawingsLoaded([<any>'drawing']);
     const scalesLoaded = new DrawingScalesLoaded([<any>'drawing-scales']);

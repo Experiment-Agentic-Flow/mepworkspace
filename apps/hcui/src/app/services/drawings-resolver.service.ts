@@ -17,7 +17,7 @@ export class DrawingsResolverService implements Resolve<boolean> {
     this.drawingsFacade.loadAll();
     this.drawingsFacade.loadAllScales();
 
-    const { extras: { state: { waitForResolver } = { waitForResolver: true } } = { } }  = this.router.getCurrentNavigation();
+    const { extras: { state: { waitForResolver } = { waitForResolver: false } } = { } }  = this.router.getCurrentNavigation();
     
     if (!waitForResolver) { return of(true); }
 
