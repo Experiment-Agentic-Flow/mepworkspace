@@ -13,7 +13,7 @@ export class DrawingsStateService extends StateService {
 
   constructor(estimatesFacade: EstimatesFacade, private authFacade: AuthFacade) {
     super();
-    this.selectedEstimateId$ = estimatesFacade.selectedEstimates$.pipe(map(estimate => estimate.id));
+    this.selectedEstimateId$ = estimatesFacade.selectedEstimateId$;
     this.authToken$ = authFacade.token$;
   }
 

@@ -18,6 +18,7 @@ export class DupestimateComponent implements OnInit, OnDestroy {
 
   constructor(private estimateFacade: EstimatesFacade) { 
     this.validateCallBackEstimateNameNotTaken = this.validateCallBackEstimateNameNotTaken.bind(this);
+    this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
   }
 
   ngOnInit() {
@@ -45,6 +46,26 @@ export class DupestimateComponent implements OnInit, OnDestroy {
         if (isLoaded) {
           const selectedJobIndex = allEstimates.findIndex(
             p => p.name.toLowerCase().trim() === e.value.toLowerCase().trim() //&& p.id !== this.model.originalId
+          );
+          if (selectedJobIndex !== -1 && e.value !== null) {
+            e.isValid = false;
+          } else e.isValid = true;
+        }
+      });
+    return e.isValid;
+  }
+  
+  validateCallBackEstimateIdNotTaken(e) {
+    e.isValid = true;
+    this.estimateFacade.loaded$
+      .pipe(
+        takeWhile(() => this.alive),
+        withLatestFrom(this.estimateFacade.allEstimates$)
+      )
+      .subscribe(([isLoaded, allEstimates]) => {
+        if (isLoaded) {
+          const selectedJobIndex = allEstimates.findIndex(
+            p => p.estimateid === e.value //&& p.id !== this.model.originalId
           );
           if (selectedJobIndex !== -1 && e.value !== null) {
             e.isValid = false;

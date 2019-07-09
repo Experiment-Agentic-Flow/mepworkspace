@@ -97,5 +97,36 @@ describe('DupestimateComponent', () => {
     fixture.detectChanges();
     expect(res).toBeTruthy();
   }));
+
+  it('should validate CallBack EstimateId Not Taken', async( () => {
+    const est : Estimate = {
+      id: 'abc',
+      name: 'string',
+      isDeleted: false,
+      projectId: '',
+      estimateid: 'string',   // the end user creates this value, it's for their use only and is not to be confused with a hcui identifier
+      estimatorName: 'string',
+      dueDate: null,
+      createdDate: null,
+      firstDrawingThumbUri: 'string',
+      measurementSystem: null,
+      laborUnits: null
+    };
+
+    const allEstimates = [est];
+    
+    component.alive = true;
+    const facadeStub = TestBed.get(EstimatesFacade);
+
+    const loadedHot = hot('-a', {a: true});
+    spyOn(facadeStub, 'loaded$').and.returnValue(loadedHot);
+
+    const estimatesHot = hot('-a', {a: allEstimates});
+    spyOn(facadeStub, 'allEstimates$').and.returnValue(estimatesHot);
+
+    const res =  component.validateCallBackEstimateIdNotTaken( {isValid: true, value: 'ekp' });
+    fixture.detectChanges();
+    expect(res).toBeTruthy();
+  }));
   
 });

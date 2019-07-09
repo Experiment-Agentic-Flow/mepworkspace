@@ -2,23 +2,6 @@
   <div class="row flex-x1-nowrap h-100">
     <div class="col">
 
-      <!-- Drawing Select -->
-      <!-- <div class="fixed-top-left-header">
-        <div class="row py-2" style="height: 32px;">
-          <div class="col-4" style="height:1px;"></div>
-          <div class="col text-white">
-            <button id="btnEditRotation" *ngIf="activeAnnotations?.objects?.length == 0 && !editRotation"
-              class="btn btn-link btn-link-header" (click)="editRotation = true">
-              Rotate
-            </button>
-            <button id="btnCancelRotationEdit" *ngIf="activeAnnotations?.objects?.length == 0 && editRotation"
-              class="btn btn-link btn-link-header" (click)="editRotation = false">
-              Cancel
-            </button>
-          </div>
-        </div>
-      </div> -->
-
       <!-- Pending command queue -->
       <div *ngIf="pendingCommands?.length > 1" class="card shadow fixed-top-right">
         <div class="card-body p-2">
@@ -27,30 +10,6 @@
         </div>
       </div>
 
-      <!-- Bottom Bar -->
-      <!-- <div class="card shadow fixed-bottom-bar">
-        <div>
-          <div class="row justify-content-end">
-            <div class="col-3 px-2 py-3">
-              <h5>ANNOTATE</h5>
-              <mep-toolbar [tools]="tools" [keybindings]="keybindings" [filter]="TOOL_CATEGORY.annotations"
-                (toolSelectedEvent)="onToolSelected($event)">
-              </mep-toolbar>
-            </div>
-            <div class="col-2 px-2 py-3">
-              <h5>NAVIGATE</h5>
-              <mep-toolbar [tools]="tools" [keybindings]="keybindings" [filter]="TOOL_CATEGORY.views" (toolSelectedEvent)="onToolSelected($event)">
-              </mep-toolbar>
-            </div>
-            <div class="col-2 py-3 grey-background">
-              <mep-ticksheet-totals [align]="'horizontal'"></mep-ticksheet-totals>
-            </div>
-            <div class="col-2 py-3"><button id="btnNavigateSummary" class="btn btn-primary btn-lg btn-block" (click)="navigateSummary()"> Next: Summary
-              </button></div>
-          </div>
-        </div>
-      </div> -->
-      <!-- *ngIf="activeDrawing"  -->
        <!-- z-index: 300011 one less than nav.row.fixed-top-->
       <div class="card fixed-left-panel" style="height: 100%;" id="pnlTicksheet">
         <!-- Ticksheet -->
@@ -138,7 +97,6 @@
   </div>
 </div>
 
-
 <div class="footer">
   <div class="ticksheet-footer-controls">
     <div class="control-section">
@@ -171,14 +129,6 @@
         </mep-toolbar>
       </div>
     </div>
-    <!-- <div class="control-section">
-      <div class="inner-container">
-        <div class="control-section-title">Navigate</div>
-        <mep-toolbar [tools]="tools" [keybindings]="keybindings" [filter]="TOOL_CATEGORY.views"
-          (toolSelectedEvent)="onToolSelected($event)">
-        </mep-toolbar>
-      </div>
-    </div> -->
   </div>
   <div class="pricing-button">
     <mep-ticksheet-totals [align]="'horizontal'"></mep-ticksheet-totals>
