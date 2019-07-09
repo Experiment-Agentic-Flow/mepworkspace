@@ -61,10 +61,15 @@
 }
 
 .searchAuditTextBox {
-  width: 418px;
+  width: 448px;
   display: flex;
   margin-top: 5px;
   padding-left: 10px;
+  border-radius: 0px;
+
+  & input {
+    border-radius: 0px;
+  }
 }
 
 #input_container {
@@ -123,11 +128,22 @@
 
 // Sidebar ticksheet
 .ostTicksheet {
-  padding-top: 20px;
+  padding: 20px 0px 0px 0px;
 }
 
 .ostTicksheet .drawing-select-holder {
   padding: 20px 0px;
+  margin: 0px 15px;
+}
+
+.ostTicksheet #btnAddItem,
+.ostTicksheet #btnSaveData {
+  margin: 0 15px;
+  width: calc(100% - 30px);
 }
 
 .icon-silver {color: #999999}
+
+.takeoff-ticksheet {
+  height: 100%;
+}

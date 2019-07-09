@@ -20,7 +20,7 @@
   font-size: 14pt;
 }
 
-.footer{
+.footer.left-panel-padding{
   padding-left: 448px;
 }
 
@@ -61,7 +61,7 @@
 // }
 
 .ticksheetfooter {
-  position: unset; //fixed
+  position: absolute; //fixed
   //  right: 0;
    bottom: 0;
    left: 0;
@@ -70,4 +70,31 @@
   //background-color: #d60d0d;
   // text-align: center;
   // z-index: 100011;
+}
+
+/* Ticksheet and initial drawing scale */
+.fixed-left-panel {
+  position: fixed;
+  width:450px;
+  top: 50px;
+  left: 0;
+  z-index: 1505;
+}
+
+.fixed-left-panel:not(.expanded-left-panel){
+  padding-bottom: 40px;
+}
+
+.expanded-left-panel {
+  height: calc(100% - 48px);
+}
+
+.sidebar-controls{
+  padding: 10px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+mep-takeoff-ticksheet {
+  height: 100%;
 }
