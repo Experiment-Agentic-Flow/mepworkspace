@@ -13,6 +13,7 @@ import { hot } from '@nrwl/nx/testing';
 import { SystemwbsesEffects } from './systemwbses.effects';
 import { LoadSystemwbses, SystemwbsesLoaded } from './systemwbses.actions';
 import { SystemwbsService } from '../../systemwbses/services/systemwbs.service';
+import { HttpClientModule } from '@angular/common/http';
 
 describe('SystemwbsesEffects', () => {
   let actions: Observable<any>;
@@ -23,7 +24,7 @@ describe('SystemwbsesEffects', () => {
     mockSystemwbsService.getAllSystemWbses.and.returnValue(of([]));
 
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [HttpClientModule,NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         SystemwbsesEffects,
         DataPersistence,

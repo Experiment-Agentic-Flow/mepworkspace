@@ -1,4 +1,4 @@
-import { Entity, SystemwbsesState } from './systemwbses.reducer';
+import { WbsTypeEntity, SystemwbsesState } from './systemwbses.reducer';
 import { systemwbsesQuery } from './systemwbses.selectors';
 
 describe('Systemwbses Selectors', () => {
@@ -8,13 +8,28 @@ describe('Systemwbses Selectors', () => {
   let storeState;
 
   beforeEach(() => {
-    const createSystemwbses = (id: string, name = ''): Entity => ({
+    const createSystemwbses = (
+      id: string,
+      name = '',
+      code: string,
+      isJobCostCategory: boolean,
+      order: number,
+      parentWorkBreakDownTypeId: string
+    ): WbsTypeEntity => ({
       id,
-      name: name || `name-${id}`
+      name: name || `name-${id}`,
+      code,
+      isJobCostCategory,
+      order,
+      parentWorkBreakDownTypeId
     });
     storeState = {
       systemwbses: {
-        list: [createSystemwbses('PRODUCT-AAA'), createSystemwbses('PRODUCT-BBB'), createSystemwbses('PRODUCT-CCC')],
+        list: [
+          createSystemwbses('PRODUCT-AAA', 'PRODUCT-A', '111', false, 1, null),
+          createSystemwbses('PRODUCT-BBB', 'PRODUCT-B', '222', false, 2, null),
+          createSystemwbses('PRODUCT-CCC', 'PRODUCT-C', '333', false, 3, null)
+        ],
         selectedId: 'PRODUCT-BBB',
         error: ERROR_MSG,
         loaded: true
