@@ -222,7 +222,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   applyCostCenterChanges(editor: TextInputComponent) {
     let name = this.costCenterInput.value.trim();
     // Do nothing if center already there
-    if (name == "" || this.library.costCenters.any(cc => cc.name === name))
+    if (name == "" || this.library.costCenters.any(cc => cc.name.localeCompare(name, undefined, { sensitivity: 'variant' }) === 0))
       return;
 
     let dto = new CostCenterDto();
