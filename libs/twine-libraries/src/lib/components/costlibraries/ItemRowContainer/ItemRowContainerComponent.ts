@@ -57,7 +57,8 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
     ngOnChanges(changes: SimpleChanges) {
         //console.log("ItemRowContainerComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
         //if (Object.keys(changes).any(key => key == this.nameof<ItemRowContainerComponent>("itemRow")))
-            this.initFromInputs();
+
+        this.initFromInputs();
         
         if (changes["itemRow"] && changes["itemRow"].currentValue){
             this.menuItems.clear();
@@ -82,8 +83,28 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
         //this.systemCostTypes = this.library.systemCostTypes;
     }
 
+    emergencyShutOffValveForTests = false;
+    
+    tabContentHeight(id: string) {
+        if (this.emergencyShutOffValveForTests)
+            return "200px";
+
+        let div = document.getElementById(id);
+        if (div) {
+            let client = window.innerHeight;
+            let top = div.getBoundingClientRect().top;
+
+            //the bottom should be 32 pixels up from the bottom of the interior of the browser window
+            let height = Math.max(200, client - top - 32);
+
+            return height + "px";
+        }
+
+        return "200px";
+    }
+
     get id() {
-        return this.item ? `irc${this.item.id}` : "none";
+        return this.item ? `irc${this.item.id}$((this.itemRow && this.itemRow.isExpanded) ? 'exp' : '')` : "none";
     }
 
     get wbsKeys() {
