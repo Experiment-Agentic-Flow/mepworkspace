@@ -56,12 +56,6 @@ export class OrchestrationEffects {
       tap(() => this.router.navigate(['estimates']))
     )
 
-    @Effect(  {dispatch: false})
-    createTrialError$ = this.actions$.pipe(
-      ofType(LicenseActionTypes.TrialRequestError),
-      tap(() => this.router.navigate(['licenseError']))
-    )
-
 
   constructor(private actions$: Actions, private router: Router,
     private authFacade: AuthFacade, private credentialsService: CredentialService) {}
