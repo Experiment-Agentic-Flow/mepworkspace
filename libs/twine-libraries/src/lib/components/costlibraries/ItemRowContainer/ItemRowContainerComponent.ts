@@ -11,8 +11,7 @@ import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 import { ItemRow, GrandCostItem } from "../ItemRowContainer/item-row";
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
-import { RowHelper, RowHelperColors } from '../../../utils/row-helper/row-helper';
-import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
+import { RowHelper, RowHelperColors, ItemRowService } from '../../../utils/row-helper/row-helper';
 import { Subject } from "rxjs";
 
 @Component({
@@ -33,7 +32,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
     @Input() itemRow: ItemRow;
     //@Input() item: Item;
     @Input() itemColumnInfos: {fieldName: string, width: string}[];  //optional
-    @Input() testItemUniqueItemCode: {exists: (value: string) => boolean}; 
+    @Input() testItemUniqueItemCode: {exists: (value: string) => boolean};
     @Output() fieldChanged = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object}>();
     @Output() itemAdded = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem}>();
     @Output() itemDeleted = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem}>();
@@ -46,13 +45,12 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
     }
     
     menuItems: DropdownItem[] = [];
-    private _itemRow: ItemRow;
     public unitSearchProvider; // TODO
     public item: Item;
     //public systemCostTypes: CostType[] = [];
     private nameof = <T>(name: keyof T) => name;
 
-    constructor(private rowHelper: RowHelper, private itemService: CostLibraryItemService){}
+    constructor(private rowHelper: RowHelper, private itemRowService: ItemRowService){}
 
     ngOnChanges(changes: SimpleChanges) {
         //console.log("ItemRowContainerComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
@@ -136,8 +134,10 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
             this.selected.itemRow = this.itemRow;
             this.selected.itemRow.isExpanded = true;
             this.rowHelper.hilitingRow = this.item;
+            this.itemRowService.expandedRowId = this.itemRow.id;
         }
         else {
+            this.itemRowService.collapsedRow = this.selected.itemRow;
             this.selected.itemRow.isExpanded = false;
             this.selected.itemRow = null;
             this.rowHelper.hilitingRow = undefined;
