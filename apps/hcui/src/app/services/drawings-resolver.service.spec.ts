@@ -2,7 +2,7 @@ import { TestBed, flushMicrotasks, fakeAsync } from '@angular/core/testing';
 
 import { DrawingsResolverService } from './drawings-resolver.service';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { hot, cold, getTestScheduler } from 'jasmine-marbles';
 import { DrawingsFacade, DrawingsLoaded, DrawingsLoadError, DrawingScalesLoaded } from '@hcworkspace/drawings';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -68,12 +68,11 @@ describe('DrawingsResolverService', () => {
 
   });
 
-  it('should redirect to take-off if there are drawings and the navigation request came from the estimates view component', fakeAsync(() => {
+  it('should redirect to graphical take-off when physical drawings exist', fakeAsync(() => {
 
     const router = TestBed.get(Router);
     const navigateSpy = spyOn(router, 'navigate')
-    spyOn(router, 'getCurrentNavigation').and.returnValue({ extras: { state: { from: 'estimates' } } });
-
+    spyOn(router, 'getCurrentNavigation').and.returnValue({ extras: { state: { waitForResolver: true } } });
 
     const drawingsLoaded = new DrawingsLoaded([<any>'drawing']);
     const scalesLoaded = new DrawingScalesLoaded([<any>'drawing-scales']);
@@ -95,25 +94,11 @@ describe('DrawingsResolverService', () => {
 
   }));
 
-  it('should NOT redirect to take-off if the navigation request did not come from the estimates view component', () => {
-
-    const drawingsFacade = TestBed.get(DrawingsFacade);
-    spyOn(drawingsFacade, 'loadAll');
-    const router = TestBed.get(Router);
-    const navigateSpy = spyOn(router, 'navigate')
-    spyOn(router, 'getCurrentNavigation').and.returnValue({});
-
-    const route: ActivatedRouteSnapshot = <any>{};
-
-    subject.resolve(route, <any>{});
-    expect(navigateSpy).not.toHaveBeenCalled();
-  });
-
-  it('should NOT redirect to take-off if there are no physical drawings when the navigation request came from the estimates view component', () => {
+  it('should redirect to fullscreen takeoff when no physical drawings exist', () => {
 
     const router = TestBed.get(Router);
     const navigateSpy = spyOn(router, 'navigate');
-    spyOn(router, 'getCurrentNavigation').and.returnValue({ extras: { state: { from: 'estimates' } } });
+    spyOn(router, 'getCurrentNavigation').and.returnValue({ extras: { state: { waitForResolver: true } } });
 
     const drawingsLoaded = new DrawingsLoaded([]);
     const scalesLoaded = new DrawingScalesLoaded([<any>'drawing-scales']);
@@ -129,17 +114,62 @@ describe('DrawingsResolverService', () => {
     const expected$ = hot('(a|)', { a: true });
 
     expect(subject.resolve(route, <any>{})).toBeObservable(expected$);
+    expect(navigateSpy).toHaveBeenCalledWith(['ticksheet']);
+  });
+
+  it('should NOT perform any redirects when the router state is blank', () => {
+
+    const router = TestBed.get(Router);
+    const navigateSpy = spyOn(router, 'navigate')
+  
+    spyOn(router, 'getCurrentNavigation').and.returnValue({ });
+
+    const drawingsLoaded = new DrawingsLoaded([<any>'drawing']);
+    const scalesLoaded = new DrawingScalesLoaded([<any>'drawing-scales']);
+    actions$ = hot('(ab)', { a: drawingsLoaded, b: scalesLoaded });
+
+    const drawingsFacade = TestBed.get(DrawingsFacade);
+    spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('a', { a: true }));
+    spyOnProperty(drawingsFacade, 'scalesLoaded$').and.returnValue(hot('a', { a: true }));
+    spyOnProperty(drawingsFacade, 'allDrawings$').and.returnValue(hot('a', { a: [{ isPhysicalDrawing: true }] }));
+
+    const route: ActivatedRouteSnapshot = <any>{};
+
+    const expected$ = hot('(a|)', { a: true });
+    expect(subject.resolve(route, <any>{})).toBeObservable(expected$);
+
     expect(navigateSpy).not.toHaveBeenCalled();
   });
 
-  it('should NOT redirect to take-off if there is an error loading drawings when the incoming request came from the estimates view component', () => {
+  it('should NOT perform any redirects when the router state has specified not to wait for the resolver', () => {
+
+    const router = TestBed.get(Router);
+    const navigateSpy = spyOn(router, 'navigate')
+  
+    spyOn(router, 'getCurrentNavigation').and.returnValue({ extras: { state: { waitForResolver: false } } });
+
+    const drawingsLoaded = new DrawingsLoaded([<any>'drawing']);
+    const scalesLoaded = new DrawingScalesLoaded([<any>'drawing-scales']);
+    actions$ = hot('(ab)', { a: drawingsLoaded, b: scalesLoaded });
+
+    const drawingsFacade = TestBed.get(DrawingsFacade);
+    spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('a', { a: true }));
+    spyOnProperty(drawingsFacade, 'scalesLoaded$').and.returnValue(hot('a', { a: true }));
+    spyOnProperty(drawingsFacade, 'allDrawings$').and.returnValue(hot('a', { a: [] }));
+
+    const route: ActivatedRouteSnapshot = <any>{};
+
+    expect(navigateSpy).not.toHaveBeenCalled();
+  });
+
+  it('should NOT perform any redirects when there is an error loading drawings ', () => {
 
     const drawingsError = new DrawingsLoadError(Error('error'));
     actions$ = hot('a', { a: drawingsError });
 
     const router = TestBed.get(Router);
     const navigateSpy = spyOn(router, 'navigate')
-    spyOn(router, 'getCurrentNavigation').and.returnValue({ extras: { state: { from: 'estimates' } } });
+    spyOn(router, 'getCurrentNavigation').and.returnValue({ extras: { state: { waitForResolver: true } } });
 
     const drawingsFacade = TestBed.get(DrawingsFacade);
     spyOn(drawingsFacade, 'loadAll')
@@ -148,16 +178,15 @@ describe('DrawingsResolverService', () => {
 
     const route: ActivatedRouteSnapshot = <any>{};
     const expected$ = hot('#', null, drawingsError);
-    
     expect(subject.resolve(route, <any>{})).toBeObservable(expected$);
     expect(navigateSpy).not.toHaveBeenCalled();
   });
 
-  it('should wait until drawings data is available before resolving', () => {
+  it('should wait until drawings data is available before resolving when the router state has flagged to wait', () => {
 
     const router = TestBed.get(Router);
     spyOn(router, 'navigate');
-    spyOn(router, 'getCurrentNavigation').and.returnValue({ extras: { state: { from: 'estimates' } } });
+    spyOn(router, 'getCurrentNavigation').and.returnValue({ extras: { state: { waitForResolver: true } } });
 
     const drawingsLoaded = new DrawingsLoaded([<any>'drawing']);
     const scalesLoaded = new DrawingScalesLoaded([<any>'drawing-scales']);
