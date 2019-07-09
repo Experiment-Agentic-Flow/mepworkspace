@@ -3,7 +3,10 @@ import { Router } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
 import { TextInputLogic, TextInputLogicMode } from '../../../common/textinput/TextInputLogic';
 import { PlusMinusTextInputComponent } from '../../../common/PlusMinusTextInputComponent';
-import { from } from 'rxjs';
+import {
+  SystemwbsesFacade
+} from '@hcworkspace/twine-persist';
+import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 
 export const WbsCreationComponentConsts = {
   maxLengths: {
@@ -50,7 +53,7 @@ export class WbsCreateComponent implements OnInit {
       'To create your own WBS hierarchy, we need to collect some information about the hierarchy you would like to define.'
   };
 
-  constructor(private router: Router) {
+  constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade) {
     this.name = new TextInputLogic();
     this.level = new TextInputLogic();
     this.title = 1;
@@ -106,7 +109,19 @@ export class WbsCreateComponent implements OnInit {
     }
   }
   createWbs() {
-    this.router.navigate([`/libraries/wbs/12345`]);
+    const wbsTypeDto = new WbsTypeDto;
+    wbsTypeDto.name = this.name.value;
+    wbsTypeDto.code = "111";
+
+     // Subscribe it first
+     this.systemWbsesFacade.createdId$.subscribe(createdId => {
+      // TODO: Should navigate to wbs individual page
+      if (createdId)  this.router.navigate([`/libraries/wbs/${createdId}`]);
+    });
+
+    // Then call it
+    this.systemWbsesFacade.createWbs(wbsTypeDto);
+
   }
 
   hierarchyAdd() {
