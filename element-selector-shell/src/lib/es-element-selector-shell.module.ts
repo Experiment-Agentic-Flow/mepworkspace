@@ -13,7 +13,7 @@ import { ESEffects } from './+state/es-shell.effects';
     CommonModule,
     EsFiltersModule,
     StoreModule.forRoot({ reducer }),
-    EffectsModule.forFeature([ESEffects])
+    EffectsModule.forRoot([ESEffects])
   ],
   declarations: [ElementSelectorShellComponent],
   exports: [ElementSelectorShellComponent]
