@@ -26,12 +26,12 @@ export class CustomerEffects {
     run: (action: LoadCustomer, state: CustomerState) => {
       return this.restlicenseService.getCustomers().pipe(map(data => {
         //empty is an error
-        if (!data) {
-          return new PromptForTrial();
-        }
-        if (data.length === 0) {
-          return new PromptForTrial();
-        }
+        // if (!data) {
+        //   return new PromptForTrial();
+        // }
+        // if (data.length === 0) {
+        //   return new PromptForTrial();
+        // }
         return new CustomerLoaded(data);
       }));
     },

@@ -72,30 +72,36 @@ export interface CanvasObject {
   y2?: number;
 }
 
-export interface AuditTrailRecord {
-  id: string; //matches groupId in canvasObject
-  takeoffId: string;
-  materialIcon: string;
-  systemId: string;
-  systemName: string;
-  systemColor: string;
-  styleId: string;
-  picklistId: string;
-  itemId: string;
-  fittingEntryId: string;
-  sizeId: string;
-  quantity: number;
-  unitPrice: number;
-  unitLabor: number;
-  priceTotal: number;
-  laborTotal: number;
-  estimateId: string;
-  drawingName: string;
-  materialName: string;
-  itemType: string;
-  userQuantityEdit: boolean;
-  manufacturerName: string;
-}
+export interface AuditTrailRecord
+        {
+            takeoffId: string;
+            id: string; //matches groupId in canvasObject
+            quantity: number;
+            isValid: boolean;
+            systemColor: string;
+            systemId: string;
+            systemName: string;
+            picklistId: string;
+            picklistName: string;
+            jobItem: boolean;
+            itemId: string;
+            flatId: string;
+            fittingEntryId: string;
+            type: string;
+            customItem: boolean;
+            sizeId: string;
+            unitPrice: number;
+            unitLabor: number;
+            itemName: string;
+            materialName: string;
+            itemType: string;
+            manufacturerName: string;
+            userQuantityEdit: boolean;
+            drawingName: string;
+            estimateId: string;
+            priceTotal: number;
+            laborTotal: number;
+        }
 
 export enum CANVAS_OBJECT_TYPE {
   amorphousVertex = 'amorphousVertex',
