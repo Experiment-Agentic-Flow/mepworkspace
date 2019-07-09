@@ -139,22 +139,18 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
             //this.selected.scrollY = scrollTop;
             this.expanded.itemRow = this.itemRow;
             this.expanded.itemRow.isExpanded = true;
-            if (this.itemExpandedOrCollapsed)
-                this.itemExpandedOrCollapsed.emit({itemRow: this.itemRow, isExpanded: true});
-            this.selected.itemRow = this.itemRow;
-            this.selected.itemRow.isExpanded = true;
             this.rowHelper.hilitingRow = this.item;
             this.itemRowService.expandedRowId = this.itemRow.id;
+            if (this.itemExpandedOrCollapsed)
+                this.itemExpandedOrCollapsed.emit({itemRow: this.itemRow, isExpanded: true});
         }
         else {
+            this.itemRowService.collapsedRow = this.expanded.itemRow;
             this.expanded.itemRow.isExpanded = false;
             this.expanded.itemRow = null;
+            this.rowHelper.hilitingRow = undefined;
             if (this.itemExpandedOrCollapsed)
                 this.itemExpandedOrCollapsed.emit({itemRow: this.itemRow, isExpanded: false});
-            this.itemRowService.collapsedRow = this.selected.itemRow;
-            this.selected.itemRow.isExpanded = false;
-            this.selected.itemRow = null;
-            this.rowHelper.hilitingRow = undefined;
         }
     }
 
