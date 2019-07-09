@@ -265,6 +265,7 @@ export class ManagePicklistComponent implements OnInit, OnDestroy {
     this.systemCopy = this.system;
     this.isEditSystemPopupVisible = false;
   }
+  
   onFormSubmit(e) {
     this.isEditSystemPopupVisible = false;
     this.colorCopy = this.systemCopy.color;
