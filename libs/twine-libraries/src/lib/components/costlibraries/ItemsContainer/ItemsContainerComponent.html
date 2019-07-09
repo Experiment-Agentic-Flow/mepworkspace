@@ -6,10 +6,11 @@
         </ng-container>
     </div>
     <div id="item-form" class="item-list" [style.height]="selected.itemRow ? itemFormHeight : '0px'" [style.overflow]="selected.itemRow ? 'auto' : 'hidden'">
+    <div id="item-form" class="item-list" [style.height]="expanded.itemRow ? itemFormHeight : '0px'" style="overflow: auto">
         <item-row-container 
                 [library]="library"
-                [selected]="selected"
-                [itemRow]="selected.itemRow" 
+                [expanded]="expanded"
+                [itemRow]="expanded.itemRow" 
                 [itemColumnInfos]="itemColumnInfos" 
                 [testItemUniqueItemCode]="testItemUniqueItemCode"
                 (fieldChanged)="onItemFieldChanged($event)"
@@ -18,11 +19,12 @@
                 (itemDuplicated)="onItemDuplicated($event)"></item-row-container>
     </div>
     <div id="items-list" class="item-list" [style.height]="selected.itemRow ? '0px' : 'auto'" [style.overflow]="selected.itemRow ? 'hidden' : 'auto'">
+    <div id="items-list" class="item-list" [style.height]="expanded.itemRow ? '0px' : 'auto'">
         <cdk-virtual-scroll-viewport [style.height]="itemsHeight" itemSize=47>
             <ng-container *cdkVirtualFor="let itemRow of itemRows">
                 <item-row-container 
                     [library]="library"
-                    [selected]="selected"
+                    [expanded]="expanded"
                     [itemRow]="itemRow" 
                     [itemColumnInfos]="itemColumnInfos" 
                     [testItemUniqueItemCode]="testItemUniqueItemCode"
