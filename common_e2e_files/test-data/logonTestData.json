@@ -1,7 +1,7 @@
 { 
  "HCUI_validLogon": {
      "HCUI_emailAddress": "rich_olson+hcuiauto1@trimble.com",
-     "HCUI_password": "P@ssw0rd",
+     "HCUI_password": "P@ssw0rd1",
      "HCUI_expectedResult": "TruEst"
  }, 
 
