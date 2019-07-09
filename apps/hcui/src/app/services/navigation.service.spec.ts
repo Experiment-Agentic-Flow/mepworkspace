@@ -17,7 +17,7 @@ describe('Navigation service', () => {
     ]);
   });
 
-  it('menuItems$ Takeoff should navigate to /ticksheet when there are no drawings.', () => {
+  it('menuItems$ Takeoff should navigate to /ticksheet when there are no physical drawings.', () => {
     const subject = new NavigationService(<any>{ allDrawings$: of([]) })
 
     const emissions = [];
@@ -29,8 +29,8 @@ describe('Navigation service', () => {
     ]);
   });
 
-  it('menuItems$ Takeoff should navigate to /takeoff when there are drawings.', () => {
-    const subject = new NavigationService(<any>{ allDrawings$: of([{}]) })
+  it('menuItems$ Takeoff should navigate to /takeoff when there are physical drawings.', () => {
+    const subject = new NavigationService(<any>{ allDrawings$: of([{ isPhysicalDrawing: true}]) })
 
     const emissions = [];
     subject.menuItems$.subscribe(v => emissions.push(v));
