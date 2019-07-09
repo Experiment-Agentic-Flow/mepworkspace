@@ -8,7 +8,7 @@ import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
 import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
-import { WbsTypeVM as WbsType } from "apps/twineui/src/app/viewModel/wbstype";
+import { ItemRowService } from '../../../utils/row-helper/row-helper';
 import { ItemRow } from "../ItemRowContainer/item-row";
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { ItemDto  } from "apps/twineui/src/app/dto/item";
@@ -23,6 +23,7 @@ import { TextInputRules } from "../../../utils/textinputrules/textinputrules";
 //import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
 import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { Subscription } from "rxjs";
 
 @Component({
     // Below [] is required as attribute directive for the component to be used as table row, and isn't in other cases.
@@ -54,7 +55,6 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     public iconName: string;
     public logicItemCode: DataEntryLogic;
     private itemKeyFieldName: string;
-    private _itemRow: ItemRow;
     private nameof = <T>(name: keyof T) => name;
     
     /*
@@ -72,12 +72,13 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     }
     */
 
-    constructor(public itemService: CostLibraryItemService) {
+    constructor(public itemService: CostLibraryItemService, private readonly itemRowService: ItemRowService) {
         this.label = "";
         this.iconName = "";
         this.itemKeyFieldName = this.nameof<Item>("code") as string;
         this.columnInfos = [];
         //this.formulas = [];
+        this.irsSub = itemRowService.rowCollapsed.subscribe((data: ItemRow) => this.onRowCollapsed(data));
     }
 
     // We are doing our initialization on ngOnChanges rather than ngOnInit because 
@@ -92,6 +93,10 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     }
 
     ngOnInit() {
+    }
+
+    ngOnDestroy() {
+        this.irsSub.unsubscribe();
     }
 
     initFromInputs() {
@@ -173,6 +178,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
 
     // the callback function for handling changes
     protected valueChanged = (id: string, fieldName: string, dataType: DataType, newValue: any) => {
+        this.itemRowService.changedRowId = this.itemRow.id;
         // handle the checkbox combo as the array of ids that it is
         if (fieldName === "costTypes") {
             let selectedIds: string[]; // = newValue;
@@ -181,6 +187,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
 
             if (selectedIds != undefined)
                 this.changeSetOfCostsForItem(selectedIds);
+                
         } else {
             // regular fields
             let oldValue = FieldUtils.getFieldValue(this.item, fieldName);
@@ -612,6 +619,15 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         }
 
         return result;
+    }
+
+    private irsSub: Subscription;
+
+    private onRowCollapsed(value: ItemRow) {
+        if (value && this.itemRow && value.id === this.itemRow.id){
+            this.initFromInputs();
+            this.itemRowService.clearCollapsedRow();
+        }
     }
 }
 

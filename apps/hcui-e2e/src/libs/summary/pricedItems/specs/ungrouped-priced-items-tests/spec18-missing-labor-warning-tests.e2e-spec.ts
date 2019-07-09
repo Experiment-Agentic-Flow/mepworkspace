@@ -114,48 +114,48 @@ describe('Ungrouped Priced Items - missing labor warning tests', () => {
     })
 
     it('Test 2 - ensure that grid cells with missing labor are highlighted', async () => {    
-        expect(warningsPage.isGridCellHighlighted(0, PricedItemsGridColumns.Labor) && 
-        warningsPage.isGridCellHighlighted(2, PricedItemsGridColumns.Labor) && 
-        warningsPage.isGridCellHighlighted(3, PricedItemsGridColumns.Labor)).toBeTruthy();
-        expect(warningsPage.isGridCellHighlighted(1, PricedItemsGridColumns.Labor)).toBeFalsy();
+        await expect(warningsPage.isGridCellHighlighted(0, PricedItemsGridColumns.Labor)).toBeTruthy(); 
+        await expect(warningsPage.isGridCellHighlighted(1, PricedItemsGridColumns.Labor)).toBeFalsy();
+        await expect(warningsPage.isGridCellHighlighted(2, PricedItemsGridColumns.Labor)).toBeFalsy(); 
+        await expect(warningsPage.isGridCellHighlighted(3, PricedItemsGridColumns.Labor)).toBeTruthy();
     })
 
     it('Test 3 - ensure that warning message is correct for missing labor items', async () => {
-        expect(warningsPage.laborPluralWarning.getText()).toEqual('2 of your Priced Items are missing labor.');
+        await expect(warningsPage.laborPluralWarning.getText()).toEqual('2 of your Priced Items are missing labor.');
     })
 
     it('Test 4 - ensure that warning message is updated when labor is entered for one of the items with missing labor', async () => {
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, '24.000');
-        expect(warningsPage.laborSingularWarning.getText()).toEqual('1 of your Priced Items is missing labor.');
+        await expect(warningsPage.laborSingularWarning.getText()).toEqual('1 of your Priced Items is missing labor.');
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, '0.000');
     })
 
-    it('Test 5 - ensure that show items link text is correct', () => {
-        expect(warningsPage.showItemsLink.getText()).toEqual('View these items');
+    it('Test 5 - ensure that show items link text is correct', async () => {
+        await expect(warningsPage.showItemsLink.getText()).toEqual('View these items');
     })
 
-    it('Test 6 - ensure that number of rows displayed is correct when "Show these items" link is clicked', () => {
-        warningsPage.clickShowItemsWithMissingInformationLink();
-        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(3);
+    it('Test 6 - ensure that number of rows displayed is correct when "Show these items" link is clicked', async () => {
+        await warningsPage.showTheseItemsLink.click();
+        await expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(3);
     })
 
-    it('Test 7 - ensure that show items link text is correct', () => {
-        expect(warningsPage.showItemsLink.getText()).toEqual('View all items');
+    it('Test 7 - ensure that show items link text is correct', async () => {
+        await expect(warningsPage.showItemsLink.getText()).toEqual('View all items');
     })
 
     it('Test 8 - ensure that number of rows displayed is correct when "Show all items" link is clicked', async () => {
-        await warningsPage.clickShowAllItemsLink();
+        await warningsPage.showAllItemsLink.click();
         await expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(4);
     })
 
     it('Test 9 - ensure that labor can be entered while list is filtered and list is updated as expected', async () => {
-        warningsPage.clickShowItemsWithMissingInformationLink();
+        await warningsPage.showTheseItemsLink.click();
         await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.Labor, '0.250');
-        expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(2);
+        await expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(2);
     })
 
     it('Test 10 - ensure that show items link is correct after missing labor is entered for one of the items', async () => {
-        expect(warningsPage.showItemsLink.getText()).toEqual('View all items');
+        await expect(warningsPage.showItemsLink.getText()).toEqual('View all items');
         await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.Labor, '0.250');
     })
 
