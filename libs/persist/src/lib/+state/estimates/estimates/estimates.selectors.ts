@@ -45,6 +45,7 @@ export const estimatesQuery = {
   getLoaded,
   getError,
   getAllEstimates,
+  getSelectedId,
   getSelectedEstimate,
   getSelectedEstimateMeasurementSystem
 };
