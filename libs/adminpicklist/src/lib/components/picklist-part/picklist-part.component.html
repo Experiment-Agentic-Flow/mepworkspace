@@ -10,8 +10,8 @@
         <div class="col-lg-8" *ngIf="showManagedParts">
             <!-- <p>show parts here</p> -->
             <mep-manage-parts [selectedPicklist]="selectedPicklist" [manufacturers]="manufacturers" [system]="system" 
-            (addNewBDItem)="onAddNewBDItem($event)" [selectedPicklist]="SelectedPicklist" [allpicklists]="allpicklists" (editSelectedPicklist)="onEditSelectedPicklist($event)" 
+            (addNewBDItem)="onAddNewBDItem($event)" [selectedPicklist]="selectedPicklist" [allpicklists]="allpicklists" (editSelectedPicklist)="onEditSelectedPicklist($event)" 
             (deleteSelectedPicklist)="onDeleteSelectedPicklist($event)" (BDPartUniqueEmit)="onBDPartUniqueEmit($event)" (picklistNameUniqueEmit)="onPicklistNameUniqueEmit($event)"
-            (reorderParts)="onReorderParts($event)" [mepBusy]="onPartsReorderd$ | async" mepBusySize="large" mepBusyPosition="centre"></mep-manage-parts>
+            (reorderParts)="onReorderParts($event)" [mepBusy]="(onPartsReorderd$ | async) || (onPartCrudRequest$ | async)" mepBusySize="large" mepBusyPosition="centre"></mep-manage-parts>
         </div>
     </div>

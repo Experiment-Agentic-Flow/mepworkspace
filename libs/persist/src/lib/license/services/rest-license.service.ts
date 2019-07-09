@@ -30,7 +30,7 @@ export class RestLicenseService {
 
   getCustomers(): Observable<Customer[]> {
     return this.httpClient.get<Customer[]>(this.env.licenseURIv2 + `/customer/activations?sku=${this.productSku}&trialSku=${this.trialProductSku}`).pipe(
-      catchError(this.handleError('getCustomers', []))
+      // catchError(this.handleError('getCustomers', []))
     );
     
   }

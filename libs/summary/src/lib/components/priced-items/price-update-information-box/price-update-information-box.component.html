@@ -8,11 +8,11 @@
 
     <div class="info-footer">
       <div>
-        <span class="font-weight-bold font-italic">Update Available: </span>
+        <span class="font-weight-semi-bold font-italic">Update Available: </span>
         <span data-test="price-update-date">{{(priceUpdate$ | async)?.updateDate | date: 'MMM dd yyyy'}}</span>
       </div>
       <div>
-        <dx-button class="btn-primary" text="Update Prices" (onClick)="updatePrices.emit($event)" data-test="update-prices"></dx-button>
+        <dx-button class="dx-button-default t-button --small" text="Update Prices" (onClick)="updatePrices.emit($event)" data-test="update-prices"></dx-button>
       </div>
     </div>
 </trimble-info-box>
