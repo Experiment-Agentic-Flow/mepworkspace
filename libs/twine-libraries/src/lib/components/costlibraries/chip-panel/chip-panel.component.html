@@ -1,9 +1,9 @@
 <div class="row">
     <span id="{{id}}-title" class="chip-panel-title">{{panelTitle}}:</span>
 </div>
-<expando-row rowHeight="3em">
+<expando-row rowHeight="3em" id="{{id}}-expando">
     <!-- Don't support drag&drop due to complex logic it updates -->
-    <div #chipslist id="chipslist" class="col d-flex flex-row flex-wrap align-items-center pb-2" >
+    <div #chipslist id="chipslist" class="col d-flex flex-row flex-wrap">
         <chip *ngFor="let item of items" class="drop-box pb-1" [item]="item" [maxWidth]="maxLength"
               (onSave)="saveChip($event)" (onRemove)="removeChip($event)" (onClick)="chipClicked($event)" (onMenuItem)="onChipMenu.next($event)">
         </chip>
@@ -11,37 +11,11 @@
         <ng-content></ng-content>
     </div>    
     <div class="col-auto">
-        <mat-icon id="{{id}}-add-button" class="chip-add-btn align-self-center"
-                  (click)="add()" (keydown)="onAddBtnDown($event)"
-                  tabindex="0" title="{{addButtonTitle}}">add_circle_outline</mat-icon>
+        <i id="{{id}}-add-button"
+            class="ticons ticons-add_circle_outline chip-add-btn"
+            title="{{addButtonTitle}}"
+            tabindex="0" 
+            (click)="add()" 
+            click-on-keys="Enter, "></i> 
     </div>
 </expando-row>
-
-<!--
-<div [id]="id" class="row m-0 p-0 d-flex flex-row chip-panel" (window:resize)="onResize($event)">
-    <div id="{{id}}-list" class="chip-list">
-        <div class="centerVertical drop-list" cdkDropList cdkDropListOrientation="horizontal" (cdkDropListDropped)="drop($event)">
-            <chip *ngFor="let item of items" cdkDrag class="drop-box" [item]="item"
-                  (onSave)="saveChip($event)" (onRemove)="removeChip($event)" (onClick)="chipClicked($event)" (onMenuItem)="onChipMenu.next($event)"></chip>
-        </div>
-        <auto-complete *ngIf="adding" style="margin: 2px; max-width: 150px"
-                       id="{{id}}-editor" [includeMagicLabel]="false" [maxLength]="maxLength" placeHolder="" rightIcon="wizard:chevrondown"
-                       [textInput]="searchLogic" [searchProvider]="searchProvider" [overrideCss]="true"
-                       (suggestionSelected)="onSearch($event)" (suggestionEntered)="onSearchEntered($event)"
-                       (mouseenter)="hasMouse=true" (mouseleave)="hasMouse=false" (focusout)="doneAdding()">
-        </auto-complete>
-    </div>-->
-    <!-- Requires chip-btns.margin-top because chip-panel is top-aligned 
-    <div id="{{id}}-btns" class="chip-btns centerVertical">
-        <!-- Hide add when toggle to single -->
-     <!--   <div [hidden]="adding || isMultiRow == false" id="{{id}}-add" class="chip-btn" (click)="add()" (keydown)="onBtnClick($event, 'add')" tabindex="0">
-            <mat-icon svgIcon="common:addcircle" inline="true"></mat-icon>
-        </div>
-        <div [hidden]="isMultiRow != true" id="{{id}}-toggle-s" class="chip-btn" (click)="toggle()" (keydown)="onBtnClick($event, 'toggle')" tabindex="0">
-            <mat-icon svgIcon="common:unfoldless" inline="true"></mat-icon>
-        </div>
-        <div [hidden]="isMultiRow != false" id="{{id}}-toggle-m" class="chip-btn" (click)="toggle()" (keydown)="onBtnClick($event, 'toggle')" tabindex="0">
-            <mat-icon svgIcon="common:unfoldmore" inline="true"></mat-icon>
-        </div>
-    </div>
-</div>-->

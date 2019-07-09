@@ -30,6 +30,9 @@ export class BaseChipConfig {
   }
 }
 
+// TODO: Should rename these to better indicate their purpose.  
+// Type1, Type2, etc aren't very helpful at identifying the options.
+
 export class Type1ChipConfig extends BaseChipConfig {
   // Default; caller provides right one
   maxLength = 30;
@@ -276,11 +279,11 @@ export class ChipComponent implements AfterViewChecked {
 
   // TODO: Global colors
   colors = {
-    chipBackground: '#E2E2E7',
-    chipFocus: '#3EB2E2',
+    chipBackground: '#EAEAEF',
+    chipFocus: '#40B2E2',
     // Also for selected
     chipHover: '#009AD9',
-    text: '#363545',
+    text: '#3F3E4E',
     rightBtn: '#6A6976'
   };
 
@@ -292,8 +295,12 @@ export class ChipComponent implements AfterViewChecked {
 
   get bgColor() {
     if (this.item.config.canFilter) {
-      //Prefer focus to select
-      if (this._hasFocus && !this.item.select) return this.colors.chipFocus;
+      if (this._hasFocus) {
+        if (this.item.isSelected)
+          return this.colors.chipFocus;
+        else
+          return this.colors.chipBackground;
+      }
       if (this.item.isSelected) return this.colors.chipHover;
       if (this.item.deselect) return this.colors.chipBackground;
     }
@@ -390,7 +397,7 @@ export class ChipComponent implements AfterViewChecked {
 
   applyChanges() {
     let t1 = this.item as Type1ChipItem;
-    this.item.text = t1.textInput.value;
+    this.item.text = t1.textInput.value.trim();
     if (t1.textInput.value.length <= 0 || t1.textInput.value.trim() == '') {
       this.onRemoveWhileEditing.next(this.item.id);
       this.isEditing = false;

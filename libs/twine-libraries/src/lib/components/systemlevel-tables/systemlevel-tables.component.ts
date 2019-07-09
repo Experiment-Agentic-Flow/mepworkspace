@@ -1,7 +1,9 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, OnChanges, AfterViewChecked, AfterViewInit } from '@angular/core';
 import { DropdownItem } from '../../common/BaseDropdown';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { Router, ActivatedRoute } from '@angular/router';
+import { Key } from 'wijmo/wijmo';
+import * as _ from 'lodash';
 
 @Component({
   selector: 'hcworkspace-systemlevel-tables',
@@ -46,7 +48,6 @@ export class SystemlevelTablesComponent implements OnInit {
     { type: 'subcontractor', status: true, name: 'Subs & Suppliers Rates' }
   ];
   constructor(private readonly route: ActivatedRoute, private readonly router: Router) {}
-
   ngOnInit() {
     let item = new DropdownItem(this.getElementText('SystemLevelTableComponent_WorkBreakdownStructure(WBS)'));
     item.action = () => this.router.navigate([`/libraries/cost/wbsCreate`]);
@@ -61,27 +62,33 @@ export class SystemlevelTablesComponent implements OnInit {
     item.action = () => this.router.navigate([`/libraries`]);
     item.disabled = true;
     this.menuItems.push(item);
-  
+
     item = new DropdownItem(this.getElementText('SystemLevelTableComponent_EquipmentDefinitionAndRates'));
     item.action = () => this.router.navigate([`/libraries`]);
     item.disabled = true;
     this.menuItems.push(item);
-    
+
     item = new DropdownItem(this.getElementText('SystemLevelTableComponent_MarkupsTaxesAndBonds'));
     item.action = () => this.router.navigate([`/libraries`]);
     item.disabled = true;
     this.menuItems.push(item);
-  }
-  
-  ngAfterViewChecked(){   
-    if(this.route.snapshot.url[0] !== undefined && this.route.snapshot.url[0].path==="cost"){
-    this.libraryTypes.forEach(element => {
-      if(element.type==="cost")
-      {
-        element.status=false;
-      }
-    })
-  }
-}
 
+    if (this.route.snapshot.url[0] !== undefined) {
+      const path = this.route.snapshot.url[0].path;
+      const ltype = _.find(this.libraryTypes, function(lt) {
+        return lt.type === path;
+      });
+      ltype.status = false;
+    }
+  }
+
+  navigateToTable(route: string) {
+    this.router.navigate([route]);
+  }
+
+  onTabKey(event: KeyboardEvent, route: string) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.navigateToTable(route);
+    }
+  }
 }

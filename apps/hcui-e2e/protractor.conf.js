@@ -1,7 +1,7 @@
 // Protractor configuration file, see link for more information
 // https://github.com/angular/protractor/blob/master/lib/config.ts
 
-//const { SpecReporter } = require('jasmine-spec-reporter');
+const { SpecReporter } = require('jasmine-spec-reporter');
 //var Jasmine2HtmlReporter = require('protractor-jasmine2-html-reporter');
 let HtmlReporter = require('protractor-beautiful-reporter');
 
@@ -14,6 +14,9 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
+    './src/**/spec25-pricing-update-tests.e2e-spec.ts'
+    //'./src/**/spec18-missing-labor-warning-tests.e2e-spec.ts',
+    //'./src/**/spec19-missing-net-price-warning-tests.e2e-spec.ts'
     //'./src/**/*.e2e-spec.ts',
     // './src/**/apply-discount-multiplier-on-grouped-data-calculation-tests.e2e-spec.ts',
     // './src/**/apply-discount-multiplier-button-UI-tests.e2e-spec.ts',
@@ -148,7 +151,14 @@ exports.config = {
     //'./specs/add-system-next-begin-takeoff.e2e-spec.ts'
     //'./specs/add-system-delete-picklist-cancel.e2e-spec.ts'
     //'./specs/add-system-remove-system.e2e-spec.ts'
-    './specs/add-system-cancel-remove-system.e2e-spec.ts'
+    //'./specs/add-system-cancel-remove-system.e2e-spec.ts'
+    //'./specs/closeout-labor.e2e-spec.ts'
+    //'./specs/closeout-labor-direct-labor.e2e-spec.ts'
+    //'./specs/closeout-labor-direct-labor-blended-rate-switch-use.e2e-spec.ts'
+    //'./specs/closeout-labor-direct-labor-crew-rate-default-option.e2e-spec.ts'
+    //'./specs/closeout-labor-direct-labor-crew-rate-switch-use.e2e-spec.ts'
+    //'./specs/closeout-labor-direct-labor-crew-rate-switch-cancel.e2e-spec.ts'
+    //'./specs/add-system-edit-system-cancel.e2e-spec.ts'
 
     
   ],
@@ -163,7 +173,7 @@ exports.config = {
 
     // Rich
     //allTestsSuite: './specs/*.e2e-spec.ts',
-    testSuiteHCUI: [
+    testSuiteHCUI: [/*
       './specs/logon.e2e-spec.ts',
       './specs/create-estimate.e2e-spec.ts',
       './specs/edit-estimate.e2e-spec.ts',
@@ -185,7 +195,15 @@ exports.config = {
       './specs/add-system-next-begin-takeoff.e2e-spec.ts',
       './specs/add-system-delete-picklist-cancel.e2e-spec.ts',
       './specs/add-system-remove-system.e2e-spec.ts',
-      './specs/add-system-cancel-remove-system.e2e-spec.ts'
+      './specs/add-system-cancel-remove-system.e2e-spec.ts',
+      './specs/closeout-labor.e2e-spec.ts',
+      './specs/closeout-labor-direct-labor.e2e-spec.ts',
+      './specs/closeout-labor-direct-labor-blended-rate-switch-use.e2e-spec.ts',
+      './specs/closeout-labor-direct-labor-crew-rate-default-option.e2e-spec.ts',
+      './specs/closeout-labor-direct-labor-crew-rate-switch-use.e2e-spec.ts',
+      './specs/closeout-labor-direct-labor-crew-rate-switch-cancel.e2e-spec.ts',*/
+      //'./specs/add-system-edit-system-cancel.e2e-spec.ts'
+
     ],
   },
 
@@ -216,7 +234,7 @@ exports.config = {
     require('ts-node').register({
       project: require('path').join(__dirname, './tsconfig.e2e.json')
     });
-    //jasmine.getEnv().addReporter(new SpecReporter({ spec: { displayStacktrace: true } }));
+    jasmine.getEnv().addReporter(new SpecReporter({ spec: { displayStacktrace: true } }));
     //jasmine.getEnv().addReporter(new Jasmine2HtmlReporter({ savePath: process.env.E2E_REPORTS_PATH, displayStacktrace: true }));
     //jasmine.getEnv().throwOnExpectationFailure(true);
     jasmine.getEnv().addReporter(new HtmlReporter( {
@@ -232,12 +250,14 @@ exports.config = {
     //HCUI_url: this.baseUrl,
     //HCUI_url: 'https://stg-hcui.trimbleplatform.ninja',
     login: {
-      username: process.env.E2E_SEED_USER_NAME,
-      password: process.env.E2E_SEED_USER_PWD
+      username: process.env.E2E_USER_NAME,
+      password: process.env.E2E_USER_PWD,
+      customerId: process.env.E2E_USER_CUSTOMER_ID
     },
     seedLogin: {
       username: process.env.E2E_SEED_USER_NAME,
-      password: process.env.E2E_SEED_USER_PWD,      
+      password: process.env.E2E_SEED_USER_PWD,       
+      customerId: process.env.E2E_SEED_USER_CUSTOMER_ID     
     }
   },
 };

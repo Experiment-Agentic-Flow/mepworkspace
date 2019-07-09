@@ -12,18 +12,21 @@ import {
   MaterialsAndItemsSeededTenant,
   CheckoutLicense,
   LicenseCheckedOut,
-  LicenseCheckoutError,
   ValidateLicense,
   LicenseValid,
   ValidationError,
   RequestTrial,
   TrialRequestSuccess,
   TrialRequestError,
+  RequestFeatureFlags,
+  FeatureFlagSuccess,
+  FeatureFlagError,
 } from './license.actions';
-import { map, switchMap, catchError } from 'rxjs/operators';
+import { map, switchMap, catchError, mergeMap } from 'rxjs/operators';
 import { RestLicenseService } from '../../license/services/rest-license.service';
 import { RestConfigureService } from '../../config/services/rest-configure.service';
 import { of } from 'rxjs';
+import { RemoveCustomerClaim } from './customer.actions';
 
 @Injectable()
 export class LicenseEffects {
@@ -90,13 +93,26 @@ export class LicenseEffects {
     ofType(LicenseActionTypes.RequestTrial),
     map((action: RequestTrial) => action),
     switchMap((action) => this.restlicenseService.requestTrial().pipe(
-      map( _ => {
-        return new TrialRequestSuccess();
-      }
-      ),
-      catchError(() => of(new TrialRequestError()))
+      mergeMap( _ => [
+        new RemoveCustomerClaim(),
+        new TrialRequestSuccess()
+      ]),
+
+      catchError((error) => of(new TrialRequestError(error)))
     ))
   );
+
+  @Effect()
+  requestFeaturFlags$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.RequestFeatureFlags),
+    map( (action: RequestFeatureFlags) => action  ),
+    switchMap( (action) => this.restlicenseService.requestFeatureFlags().pipe(
+      map( data => {
+        return new FeatureFlagSuccess(data);
+      }),
+      catchError(  () => of (new FeatureFlagError()))
+    ) ) 
+  )
 
 
 
