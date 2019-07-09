@@ -8,10 +8,13 @@ import { reducers, metaReducers } from './reducers';
 
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 
+import { EsElementSelectorShellModule } from '@contentselectorworkspacenew/es/element-selector-shell';
+
 @NgModule({
   declarations: [AppComponent],
   imports: [
     BrowserModule,
+    EsElementSelectorShellModule,
     RouterModule.forRoot([], { initialNavigation: 'enabled' }),
     StoreModule.forRoot(reducers, { metaReducers }),
     StoreDevtoolsModule.instrument({ name: 'Element Selector', maxAge: 50 })
