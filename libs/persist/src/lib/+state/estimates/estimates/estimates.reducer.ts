@@ -36,6 +36,7 @@ export interface Estimate {
   firstDrawingThumbUri?: string;
   measurementSystem: MeasurementSystem;
   laborUnits: LaborUnits;
+  datePriceUpdateAvailable: Date;
 }
 
 
@@ -60,6 +61,7 @@ export class EstimateViewModel implements Estimate {
   firstDrawingThumbUri?: string;
   measurementSystem: MeasurementSystem;
   laborUnits: LaborUnits;
+  datePriceUpdateAvailable: Date;
 }
 
 export class DuplicateEstimateViewModel {
