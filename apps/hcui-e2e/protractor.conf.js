@@ -14,10 +14,10 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
-    './src/**/ungrouped-priced-items-tests/spec25**',
-    './src/**/ungrouped-priced-items-tests/spec26**',
-    './src/**/ungrouped-priced-items-tests/spec27**',
-    './src/**/ungrouped-priced-items-tests/spec28**',
+    // './src/**/ungrouped-priced-items-tests/spec25**',
+    // './src/**/ungrouped-priced-items-tests/spec26**',
+    // './src/**/ungrouped-priced-items-tests/spec27**',
+    // './src/**/ungrouped-priced-items-tests/spec28**',
     './src/**/ungrouped-priced-items-tests/spec29**',    
   ],
 
