@@ -643,14 +643,14 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
   collapsePanel() {
     this.collapseVisible = false;
-    document.getElementById('pnlTicksheet').style.height = '10%';
+    //document.getElementById('pnlTicksheet').style.height = '10%';
     //beh subject for takeoff-ticksheet to know when to change grid height
     this.takeoffFacade.CollapseTicksheetPanel(true);
   }
 
   expandPanel() {
     this.collapseVisible = true;
-    document.getElementById('pnlTicksheet').style.height = '100%';
+    //document.getElementById('pnlTicksheet').style.height = '100%';
     this.takeoffFacade.CollapseTicksheetPanel(false);
   }
 

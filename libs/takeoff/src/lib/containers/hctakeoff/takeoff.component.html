@@ -52,7 +52,7 @@
       </div> -->
       <!-- *ngIf="activeDrawing"  -->
        <!-- z-index: 300011 one less than nav.row.fixed-top-->
-      <div class="card fixed-left-panel" style="height: 100%;" id="pnlTicksheet">
+      <div class="card fixed-left-panel" [ngClass]="{ 'expanded-left-panel' : collapseVisible }" id="pnlTicksheet">
         <!-- Ticksheet -->
         <mep-takeoff-ticksheet [activeDrawing]="activeDrawing" [activeAuditTrail]="activeAuditTrail"
           [activeCommand]="activeCommand" [enableOST]="true" (takeoffTicksheetEvent)="onTicksheetEvent($event)"
@@ -62,24 +62,24 @@
           (calibrateKnownLengthChangedEvent)="onCalibrateKnownLengthChangedEvent($event)"
           (cancelCalibrateScaleEvent)="onCancelCalibrateScaleEvent()"
           (drawingSelectedEvent)="onDrawingSelected($event)"
-          (loadingEvent)="onTicksheetLoadingEvent($event)">
+          (loadingEvent)="onTicksheetLoadingEvent($event)" style="height: calc(100% - 40px);">
         </mep-takeoff-ticksheet>
 
         <div class="row ticksheetfooter" style="padding-left:10px;padding-right:10px">
           <div *ngIf="collapseVisible" class="col-md-6 text-primary">
-            <span (click)="collapsePanel()">
-              <h4>Collapse <i class="fas fa-caret-up" title="Collapse panel"></i></h4>
+            <span (click)="collapsePanel()" class="sidebar-controls" style="float:left;">
+              Collapse <i class="fas fa-caret-up" title="Collapse panel"></i>
             </span>
           </div>
           <div *ngIf="!collapseVisible" class="col-md-6 text-primary">
-            <span (click)="expandPanel()">
-              <h4>Expand <i class="fas fa-caret-down" title="Expand panel"></i></h4>
+            <span (click)="expandPanel()" class="sidebar-controls" style="float:left;">
+              Expand <i class="fas fa-caret-down" title="Expand panel"></i>
             </span>
           </div>
           <div class="col-md-6">
-            <span class="float-right">
+            <span class="float-right sidebar-controls">
               <a target="_blank" routerLink="/ticksheet" routerLinkActive="active">
-                <h4>Fullscreen <i class="fas fa-external-link-alt" title="Open in new window"></i></h4>
+                Fullscreen <i class="fas fa-external-link-alt" title="Open in new window"></i>
               </a></span>
           </div>
         </div>
@@ -139,7 +139,7 @@
 </div>
 
 
-<div class="footer">
+<div class="footer" [ngClass]="{ 'left-panel-padding' : collapseVisible }">
   <div class="ticksheet-footer-controls">
     <div class="control-section">
       <div class="inner-container grey-border-right">
