@@ -7,6 +7,7 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { DxButtonComponent } from 'devextreme-angular';
+import { StateService } from '../../../application-services/state.service';
 
 // tslint:disable-next-line: component-selector
 @Component({ selector: 'trimble-info-box', template: '<ng-content></ng-content>' })
@@ -25,7 +26,7 @@ describe('PriceUpdateInformationBoxComponent', () => {
       imports: [RouterTestingModule, DevextremeTestDoublesModule],
       declarations: [ PriceUpdateInformationBoxComponent, InfoBoxTestDoubleComponent ],
       providers: [
-        { provide: SummaryFacade, useValue: {  } }
+        { provide: StateService, useValue: {  } }
       ]
     })
     .compileComponents();
@@ -33,8 +34,8 @@ describe('PriceUpdateInformationBoxComponent', () => {
 
   describe('template', () => {
     it('should display the price update notification box only when pricing update has occured', () => {
-      const summaryFacade = TestBed.get(SummaryFacade);
-      summaryFacade.priceUpdate$ = new BehaviorSubject(undefined);
+      const stateService = TestBed.get(StateService);
+      stateService.datePriceUpdateAvailable$ = new BehaviorSubject(undefined);
 
       const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
       fixture.detectChanges();
@@ -44,7 +45,7 @@ describe('PriceUpdateInformationBoxComponent', () => {
                 .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
       expect(infoBoxStub.visible).toBeFalsy();
 
-      summaryFacade.priceUpdate$.next({});
+      stateService.datePriceUpdateAvailable$.next(new Date());
       fixture.detectChanges();
 
       infoBoxStub = fixture.debugElement
@@ -54,8 +55,9 @@ describe('PriceUpdateInformationBoxComponent', () => {
     });
 
     it('should emit an update prices event when the update prices action was clicked', ()=> {
-      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
-      summaryFacade.priceUpdate$ = of(<any>{});
+      const stateService: StateService = TestBed.get(StateService);
+
+      stateService.datePriceUpdateAvailable$ = of(new Date());
       const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
       fixture.detectChanges();
 
@@ -68,9 +70,9 @@ describe('PriceUpdateInformationBoxComponent', () => {
 
     });
 
-    it('should display the update date in the correct format', ()=> {
-      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
-      summaryFacade.priceUpdate$ = of(<any>{ updateDate: '2019-10-05'});
+    it('should display the update date in the correct format', () => {
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.datePriceUpdateAvailable$ = of(new Date('2019-10-05'));
 
       const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
       fixture.detectChanges();
