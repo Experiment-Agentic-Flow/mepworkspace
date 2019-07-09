@@ -3,7 +3,8 @@ import { Resolve, ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@a
 import { of, throwError, merge, zip, combineLatest } from 'rxjs';
 import { DrawingsFacade, DrawingsActionTypes } from '@hcworkspace/drawings';
 import { Actions, ofType } from '@ngrx/effects';
-import { mapTo, switchMapTo, tap, filter, switchMap, take, race, finalize } from 'rxjs/operators';
+import { mapTo, switchMapTo, tap, filter, switchMap, take, race, finalize, map } from 'rxjs/operators';
+import { EstimatesActionTypes } from '@hcworkspace/persist';
 
 @Injectable()
 export class DrawingsResolverService implements Resolve<boolean> {
@@ -13,27 +14,28 @@ export class DrawingsResolverService implements Resolve<boolean> {
   }
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
-
     this.drawingsFacade.loadAll();
     this.drawingsFacade.loadAllScales();
 
-    // When not navigating from the estimate screen we don't want to wait for the resolver.
-    const { extras: { state: { from } = { from: '' } } = {} }  = this.router.getCurrentNavigation();
-    if (from !== 'estimates') {
-        return of(true);
-    }
+    const { extras: { state: { waitForResolver } = { waitForResolver: false } } = { } }  = this.router.getCurrentNavigation();
+    
+    if (!waitForResolver) { return of(true); }
 
     const success$ = zip(
       this.actions$.pipe(ofType(DrawingsActionTypes.DrawingsLoaded)),
       this.actions$.pipe(ofType(DrawingsActionTypes.DrawingScalesLoaded))
     ).pipe(
-      switchMapTo(combineLatest(this.drawingsFacade.loaded$, this.drawingsFacade.scalesLoaded$)),
+      switchMapTo(combineLatest([this.drawingsFacade.loaded$, this.drawingsFacade.scalesLoaded$])),
       filter(([drawingsLoaded, scalesLoaded]) => drawingsLoaded && scalesLoaded),
       switchMapTo(this.drawingsFacade.allDrawings$),
-      tap(drawings => {
-        if (drawings.length > 0) { this.router.navigate(['takeoff']); }
+      map((drawings) => {
+        if(drawings.filter(x => x.isPhysicalDrawing).length > 0) {
+          this.router.navigate(['takeoff']);
+        } else {
+          this.router.navigate(['ticksheet']);
+        }
       }),
-      mapTo(true),
+      mapTo(true)
     );
 
     const error$ = merge(

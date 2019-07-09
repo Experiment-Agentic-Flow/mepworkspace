@@ -4,11 +4,16 @@
 @import '../../../libs/ui-common/src/lib/styles/font.scss';
 @import './assets/icons/trimble-icons.css';
 
+a.action-link {
+  text-decoration:  underline;
+  color: $blue_light;
+  display: inline-block;
+}
+
 $table-border-style: 1px solid $col_gray_1;
 
 .nav.row.fixed-top{
   z-index: 1500;
- //z-index: 1060;
 }
 
 .ticksheetItemSelect.ng-dropdown-panel {
@@ -31,7 +36,6 @@ input{
 .primary-font {
   font-family: $primary-font;
 }
-
 
 /* CUSTOM */
 

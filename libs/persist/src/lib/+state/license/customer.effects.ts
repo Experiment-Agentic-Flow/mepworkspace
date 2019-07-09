@@ -12,7 +12,6 @@ import {
   CustomerActionTypes,
   CustomerSelected,
   SelectCurrentCustomer,
-  PromptForTrial,
 
 } from './customer.actions';
 import { RestLicenseService } from '../../license/services/rest-license.service';
@@ -25,13 +24,6 @@ export class CustomerEffects {
   loadCustomer$ = this.dataPersistence.fetch(CustomerActionTypes.LoadCustomer, {
     run: (action: LoadCustomer, state: CustomerState) => {
       return this.restlicenseService.getCustomers().pipe(map(data => {
-        //empty is an error
-        if (!data) {
-          return new PromptForTrial();
-        }
-        if (data.length === 0) {
-          return new PromptForTrial();
-        }
         return new CustomerLoaded(data);
       }));
     },

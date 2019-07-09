@@ -25,7 +25,7 @@ export class PricedItemsPage {
     allRowsInPricedItemsHeadersTable = this.pricedItemsHeadersTable.all(by.tagName('tr'));
     pricedItemsDataTable = browser.element(by.className('dx-datagrid-rowsview dx-datagrid-nowrap'));
     allRowsInPricedItemsDataTable = this.pricedItemsDataTable.all(by.tagName('tr'));
-    gridEditInputBox = browser.element(by.css('input[id^="dx-col-"]'));
+    gridEditInputBox = browser.element(by.css('div[class^="dx-numberbox dx-texteditor"]')).element(by.css('input[class="dx-texteditor-input"]'));
     selectAllCheckbox = this.pricedItemsHeadersTable.element(by.className('dx-checkbox-icon'));
     cancelChangesIcon = browser.element(by.css('div[title="Cancel changes"]'));
     invalidValueErrorMessage = browser.element(by.css('div[class^="dx-invalid-message"]'));
@@ -432,14 +432,7 @@ export class PricedItemsPage {
 
     async enterNewValueInGridCell(rowIndex: number, column: PricedItemsGridColumns, newValue) {
         await browser.executeScript('arguments[0].scrollIntoView()', this.getGridCell(rowIndex, column));
-
         await this.getGridCell(rowIndex, column).click();
-        await this.gridEditInputBox.isDisplayed().then(() => {
-        }, async () => {
-            await this.getGridCell(rowIndex, column).click();
-            browserWaitUntilVisibilityOf(this.gridEditInputBox, 1000);
-        });
-
         await this.gridEditInputBox.sendKeys(newValue + protractor.Key.ENTER);
     }
 

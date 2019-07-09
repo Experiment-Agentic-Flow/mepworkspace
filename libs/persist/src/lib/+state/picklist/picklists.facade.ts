@@ -3,7 +3,7 @@ import { select, Store } from '@ngrx/store';
 import { PicklistsPartialState, SystemSetupViewModel } from './picklists.reducer';
 import {
   LoadPicklists, CreateSystem, DeleteSystem, LoadFlatSystems, TakeoffPicklistSelected, LoadPickListParts, TakeoffItemSelected,
-  CreateNewBDItem, ResetSelectedPicklist, UnloadPricing, ItemSizeSelected, ItemCustomSize, LoadPicklistsForTenant, CreateNewJobItem
+  CreateNewBDItem, ResetSelectedPicklist, UnloadPricing, ItemSizeSelected, ItemCustomSize, LoadPicklistsForTenant, CreateNewJobItem, InitializeSize
 } from './picklists.actions';
 import { picklistsQuery } from './picklists.selectors';
 import { } from './picklists.actions';
@@ -29,6 +29,8 @@ export class PicklistsFacade {
   allPicklistParts$ = this.store.pipe(select(picklistsQuery.getAllPicklistParts));
 
   allItemSizes$ = this.store.pipe(select(picklistsQuery.getAllItemSizes));
+  selectedItemSize$ = this.store.pipe(select(picklistsQuery.getSelecetedItemSize));
+  autoAssignedSize$ = this.store.pipe(select(picklistsQuery.getAutoAssignedSize));
   takeoffItemPricing$ = this.store.pipe(select(picklistsQuery.getTakeoffItemPricing));
 
   jobItemPicklists$ = this.store.pipe(select(picklistsQuery.getJobItemPicklists));
@@ -86,6 +88,10 @@ export class PicklistsFacade {
 
   selectItemSize(size: string, key: number) {
     this.store.dispatch(new ItemSizeSelected(size, key));
+  }
+
+  intializeSize(size: string){
+    this.store.dispatch(new InitializeSize(size))
   }
 
   addCustomSize(size: CustomSizeData) {

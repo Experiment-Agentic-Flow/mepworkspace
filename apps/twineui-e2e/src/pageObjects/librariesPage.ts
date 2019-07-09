@@ -68,10 +68,10 @@ export class Libraries {
                 for (let i = tileCount; i > 2; i--) {
                     common.mouseMove(this.moreButton.get(1));
                     this.moreButton.get(1).click();
-                    this.deleteCostLibraryButton.first().click();
-                    this.deleteInputText.first().click();
+                    this.deleteCostLibraryButton.get(1).click();
+                    this.deleteInputText.get(1).click();
                     browser.driver.switchTo().activeElement().sendKeys(jsonCostLibrarySectionData.inputText.Delete);
-                    this.deleteButton.get(0).click();
+                    this.deleteButton.get(1).click();
                     expect(this.costLibrarySnackbar.isDisplayed).toBeTruthy();
                     browser.sleep(5000);
                 }
@@ -81,8 +81,8 @@ export class Libraries {
 
     //Method to verify that the delete button(confirmation dialog box) is enabled upon entering the valid text
     verifyDeleteIsEnabledOnlyUponEnteringValidText(inputText, booleanValue): void {
-        this.moreButton.get(1).click();
-        this.moreMenuItems.get(1).click();
+        this.moreButton.first().click();
+        this.moreMenuItems.last().click();
         this.deleteInputText.first().click();
         browser.driver.switchTo().activeElement().sendKeys(inputText);
         expect(this.deleteButton.first().isEnabled()).toBe(booleanValue);
@@ -91,7 +91,7 @@ export class Libraries {
 
     //Method to delete a cost library
     deleteACostLibrary(): any {
-        this.moreButton.get(1).click();
+        this.moreButton.first().click();
         this.moreMenuItems.get(1).click();
         this.deleteInputText.first().click();
         browser.driver.switchTo().activeElement().sendKeys(jsonCostLibrarySectionData.inputText.Delete);

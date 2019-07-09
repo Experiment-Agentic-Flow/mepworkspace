@@ -18,11 +18,20 @@ import { DrawingsConfig, DrawingsFacade } from '@hcworkspace/drawings';
 import { DataPersistence } from '@nrwl/nx';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Component, Input } from '@angular/core';
-import { JobItemComponent } from '../job-item/job-item.component';
-import { NewSizeComponent } from '../new-size/new-size.component';
 import { Store } from '@ngrx/store';
-import { cold } from 'jasmine-marbles';
 import { HotkeysService } from 'angular2-hotkeys';
+
+@Component({ selector: 'mep-job-item', template: '' })
+class MepJobItemTestDoubleComponent {
+  @Input() jobItem;
+  @Input() sizeLov;
+}
+
+@Component({ selector: 'mep-new-size', template: '' })
+class MepNewSizeTestDoubleComponent {
+  @Input() sizeData;
+  @Input() sizeLov;
+}
 
 @Component({ selector: 'mep-new-item', template: '' })
 class MepNewItemTestDoubleComponent {
@@ -32,8 +41,8 @@ class MepNewItemTestDoubleComponent {
 @Component({ selector: 'mep-search-item', template: '' })
 class MepSearchItemTestDoubleComponent {}
 
-@Component({ selector: 'mep-drawingselect', template: '' })
-class MepDrawingSelectTestDoubleComponent {}
+@Component({ selector: 'mep-drawing-select', template: '' })
+class MepDrawingSelectTestDoubleComponent { }
 
 @Component({ selector: 'mep-takeoffinstruct', template: '' })
 class MepTakeoffInstructTestDoubleComponent {}
@@ -93,14 +102,16 @@ describe('TakeoffTicksheetComponent', () => {
   };
 
   drawingsFacadeStub = <any>{
-    activeDrawingScale$: of({})
+    activeDrawingScale$: of(),
+    selectedDrawing$: of()
   };
 
   takeoffFacadeStub = <any>{
+    loaded$: of(false),
     allTakeoff$: of([]),
     auditTrail$: of([]),
-    CollapseTicksheetPanel(x: boolean) {},
-    onCollapseTicksheetPanel: of({})
+    collapseTicksheetPanel(x: boolean) {},
+    isTicksheetCollapsed$: of(false)
   };
 
   logsFacadeStub = <any>{
@@ -136,6 +147,7 @@ describe('TakeoffTicksheetComponent', () => {
     allPicklistParts$: of([]),
     allPicklists$: of([]),
     takeoffPicklistId$: of({}),
+    autoAssignedSize$: of([]),
     unloadPricing() {},
     loadPickListParts() {},
     selectTakeoffPicklist() {},
@@ -149,15 +161,15 @@ describe('TakeoffTicksheetComponent', () => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, FormsModule, DevextremeTestDoublesModule],
       declarations: [
-        JobItemComponent,
-        NewSizeComponent,
         TakeoffTicksheetComponent,
         MepNewItemTestDoubleComponent,
         MepSearchItemTestDoubleComponent,
         NgSelectTestDoubleComponent,
         MepDrawingSelectTestDoubleComponent,
         MepTakeoffInstructTestDoubleComponent,
-        MepDrawingScaleTestDoubleComponent
+        MepDrawingScaleTestDoubleComponent,
+        MepJobItemTestDoubleComponent,
+        MepNewSizeTestDoubleComponent
       ],
       providers: [
         { provide: Store, useFactory: () => store },
@@ -185,7 +197,7 @@ describe('TakeoffTicksheetComponent', () => {
     fixture.detectChanges();
   });
 
-  afterEach(() => {});
+  // afterEach(() => {});
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -217,12 +229,6 @@ describe('TakeoffTicksheetComponent', () => {
     const event = { data: { takeoffid: null } };
     component.onInitNewRow(event);
     expect(component.addRowInit).toBeTruthy();
-  });
-
-  it('should handle add items', () => {
-    const event = new Event('click', { bubbles: true });
-    component.addItem(event);
-    expect(component.addItemEvent).toBeTruthy();
   });
 
   it('should lookup the fitting item to include the material name as part of the emitted data', done => {
@@ -280,74 +286,211 @@ describe('TakeoffTicksheetComponent', () => {
     expect(component.searchVisible).toBeTruthy();
   });
 
-  it('should only display takeoff instructions when takeoff has been loaded.', async ()=> {
-    
-    const loaded$ = new BehaviorSubject(false);
-    takeoffFacadeStub.loaded$ = loaded$;
-    takeoffFacadeStub.allTakeoff$ = of(<any>[]);
-    drawingsFacadeStub.activeDrawingScale$ = of({});
-    const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
-    testFixture.detectChanges();
-    
-    await testFixture.whenStable();
+  describe('isStartTakeoffAllowed$', () => {
+    it('should emit true when selected drawing is not a physical one', () => {
+      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      takeoffFacade.isTicksheetCollapsed$ = of(false);
+      
+      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      drawingsFacade.selectedDrawing$ = <any>of({ isPhysicalDrawing: false });
+      drawingsFacade.activeDrawingScale$ = of(undefined);
 
-    let takeoffInstructionsStub = testFixture.debugElement
-    .queryAll(By.directive(MepTakeoffInstructTestDoubleComponent))
-    .map(e => e.injector.get(MepTakeoffInstructTestDoubleComponent))[0];
+      const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+      subject.ngOnInit();
 
-    expect(takeoffInstructionsStub).toBeUndefined();
+      const emissions = [];
+      subject.isStartTakeoffAllowed$.subscribe(v => emissions.push(v));
+      expect(emissions).toEqual([true]);
+    });
 
-    loaded$.next(true);
-    testFixture.detectChanges();
+    it('should emit true when selected drawing is physical one and a scale has been selected', () => {
+      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      takeoffFacade.isTicksheetCollapsed$ = of(false);
+      
+      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      drawingsFacade.selectedDrawing$ = <any>of({ isPhysicalDrawing: true });
+      drawingsFacade.activeDrawingScale$ = <any>of({});
 
-    takeoffInstructionsStub = testFixture.debugElement
-    .queryAll(By.directive(MepTakeoffInstructTestDoubleComponent))
-    .map(e => e.injector.get(MepTakeoffInstructTestDoubleComponent))[0];
+      const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+      subject.ngOnInit();
 
-    expect(takeoffInstructionsStub).toBeDefined();
+      const emissions = [];
+      subject.isStartTakeoffAllowed$.subscribe(v => emissions.push(v));
+      expect(emissions).toEqual([true]);
+    });
 
+    it('should emit false when selected drawing is physical one and a scale has NOT been selected', () => {
+      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      takeoffFacade.isTicksheetCollapsed$ = of(false);
+      
+      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      drawingsFacade.selectedDrawing$ = <any>of({ isPhysicalDrawing: true });
+      drawingsFacade.activeDrawingScale$ = <any>of(undefined);
+
+      const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+      subject.ngOnInit();
+
+      const emissions = [];
+      subject.isStartTakeoffAllowed$.subscribe(v => emissions.push(v));
+      expect(emissions).toEqual([false]);
+    });
   });
+  
+  describe('Takeoff instructions', () => {
+    it('should display takeoff instructions once takeoff has been loaded and it has been determined there are no pre-existing takeoff items', async ()=> {
 
-  it('should not display takeoff instructions when begin takeoff is clicked.', async ()=> {
-    
-    const startTakeoff: HTMLInputElement = fixture.nativeElement.querySelector("[id='btnAddItem']");
-    startTakeoff.click();
-    fixture.detectChanges();
-
-    const takeoffInstructionsStub = fixture.debugElement
-    .queryAll(By.directive(MepTakeoffInstructTestDoubleComponent))
-    .map(e => e.injector.get(MepTakeoffInstructTestDoubleComponent))[0];
-
-    expect(takeoffInstructionsStub).toBeUndefined();
+      const loaded$ = new BehaviorSubject(false);
+      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      takeoffFacade.loaded$ = loaded$;
+      takeoffFacade.allTakeoff$ = of(<any>[]);
+      takeoffFacade.isTicksheetCollapsed$ = of(false);
+      
+      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      drawingsFacade.activeDrawingScale$ = <any>of({});
+      
+      const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      testFixture.detectChanges();
+  
+      await testFixture.whenStable();
+  
+      let takeoffInstructionsStub = testFixture.debugElement
+      .queryAll(By.directive(MepTakeoffInstructTestDoubleComponent))
+      .map(e => e.injector.get(MepTakeoffInstructTestDoubleComponent))[0];
+  
+      expect(takeoffInstructionsStub).toBeUndefined();
+  
+      loaded$.next(true);
+      testFixture.detectChanges();
+  
+      takeoffInstructionsStub = testFixture.debugElement
+      .queryAll(By.directive(MepTakeoffInstructTestDoubleComponent))
+      .map(e => e.injector.get(MepTakeoffInstructTestDoubleComponent))[0];
+  
+      expect(takeoffInstructionsStub).toBeDefined();
+  
+    });
+  
+    it('should NOT display takeoff instructions when takeoff already exists.', async ()=> {
+  
+      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      takeoffFacade.isTicksheetCollapsed$ = of(false);
+      takeoffFacade.allTakeoff$ = of(<any>[{}]);
+      
+      const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      testFixture.detectChanges();
+      await testFixture.whenStable();
+  
+      const takeoffInstructionsStub = testFixture.debugElement
+      .queryAll(By.directive(MepTakeoffInstructTestDoubleComponent))
+      .map(e => e.injector.get(MepTakeoffInstructTestDoubleComponent))[0];
+  
+      expect(takeoffInstructionsStub).toBeUndefined();
+    });
+  
+    it('should NOT display takeoff instructions when a drawing scale has not been set.', async ()=> {
+      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      takeoffFacade.isTicksheetCollapsed$ = of(false);
+      takeoffFacade.allTakeoff$ = of(<any>[]);
+      
+      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      drawingsFacade.activeDrawingScale$ = of(null);
+      const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      testFixture.detectChanges();
+      await testFixture.whenStable();
+  
+      const takeoffInstructionsStub = testFixture.debugElement
+      .queryAll(By.directive(MepTakeoffInstructTestDoubleComponent))
+      .map(e => e.injector.get(MepTakeoffInstructTestDoubleComponent))[0];
+  
+      expect(takeoffInstructionsStub).toBeUndefined();
+    });
   });
+  
+  describe('Scale instructions', () => {
+    it('should display scale instructions for physical drawings that have no scale in graphical takeoff', async ()=> {
+      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      takeoffFacade.isTicksheetCollapsed$ = of(false);
+      takeoffFacade.allTakeoff$ = of(<any>[]);
+      
+      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      drawingsFacade.selectedDrawing$ = of(<any>{ isPhysicalDrawing: true});
+      drawingsFacade.activeDrawingScale$ = of(undefined);
+      
+      const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      testFixture.componentInstance.enableOST = true;
+      testFixture.detectChanges();
+      await testFixture.whenStable();
+  
+      const scaleInstructions = testFixture.debugElement
+      .queryAll(By.directive(MepDrawingScaleTestDoubleComponent))
+      .map(e => e.injector.get(MepDrawingScaleTestDoubleComponent))[0];
 
-  it('should not display takeoff instructions when takeoff already exists.', async ()=> {
-    
-    takeoffFacadeStub.allTakeoff$ = of(<any>[{}]);
-    const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
-    testFixture.detectChanges();
-    await testFixture.whenStable();
+      expect(scaleInstructions).toBeDefined();
 
-    const takeoffInstructionsStub = testFixture.debugElement
-    .queryAll(By.directive(MepTakeoffInstructTestDoubleComponent))
-    .map(e => e.injector.get(MepTakeoffInstructTestDoubleComponent))[0];
+    });
 
-    expect(takeoffInstructionsStub).toBeUndefined();
+    it('should display scale instructions for physical drawings that have no scale in fullscreen takeoff', async ()=> {
+      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      takeoffFacade.isTicksheetCollapsed$ = of(false);
+      takeoffFacade.allTakeoff$ = of(<any>[]);
+      
+      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      drawingsFacade.selectedDrawing$ = of(<any>{ isPhysicalDrawing: true});
+      drawingsFacade.activeDrawingScale$ = of(undefined);
+      
+      const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      testFixture.componentInstance.enableOST = false;
+      testFixture.detectChanges();
+      await testFixture.whenStable();
+  
+      const scaleInstructions = testFixture.debugElement
+      .queryAll(By.directive(MepDrawingScaleTestDoubleComponent))
+      .map(e => e.injector.get(MepDrawingScaleTestDoubleComponent))[0];
+
+      expect(scaleInstructions).toBeDefined();
+
+    });
+
+    it('should NOT display scale instructions for virtual drawings.', async ()=> {
+      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      takeoffFacade.isTicksheetCollapsed$ = of(false);
+      takeoffFacade.allTakeoff$ = of(<any>[]);
+      
+      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      drawingsFacade.selectedDrawing$ = of(<any>{ isPhysicalDrawing: false});
+      drawingsFacade.activeDrawingScale$ = of(undefined);
+      
+      const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      testFixture.componentInstance.enableOST = true;
+      testFixture.detectChanges();
+      await testFixture.whenStable();
+  
+      const scaleInstructions = testFixture.debugElement
+      .queryAll(By.directive(MepDrawingScaleTestDoubleComponent))
+      .map(e => e.injector.get(MepDrawingScaleTestDoubleComponent))[0];
+  
+      expect(scaleInstructions).toBeUndefined();
+    });
+
+    it('should NOT display scale instructions when in graphical takeoff and the ticksheet panel is collapsed', async ()=> {
+      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      takeoffFacade.isTicksheetCollapsed$ = of(true);
+      takeoffFacade.allTakeoff$ = of(<any>[]);
+      
+      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      drawingsFacade.selectedDrawing$ = of(<any>{ isPhysicalDrawing: false});
+      drawingsFacade.activeDrawingScale$ = of(undefined);
+      
+      const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      testFixture.componentInstance.enableOST = true;
+      testFixture.detectChanges();
+      await testFixture.whenStable();
+  
+      const scaleInstructions = testFixture.debugElement
+      .queryAll(By.directive(MepDrawingScaleTestDoubleComponent))
+      .map(e => e.injector.get(MepDrawingScaleTestDoubleComponent))[0];
+  
+      expect(scaleInstructions).toBeUndefined();
+    });
   });
-
-  it('should not display takeoff instructions when a drawing scale has not been set.', async ()=> {
-    
-    takeoffFacadeStub.allTakeoff$ = of(<any>[]);
-    drawingsFacadeStub.activeDrawingScale$ = of(null);
-    const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
-    testFixture.detectChanges();
-    await testFixture.whenStable();
-
-    const takeoffInstructionsStub = testFixture.debugElement
-    .queryAll(By.directive(MepTakeoffInstructTestDoubleComponent))
-    .map(e => e.injector.get(MepTakeoffInstructTestDoubleComponent))[0];
-
-    expect(takeoffInstructionsStub).toBeUndefined();
-  });
-
 });

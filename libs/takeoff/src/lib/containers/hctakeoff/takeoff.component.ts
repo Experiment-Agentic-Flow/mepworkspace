@@ -100,6 +100,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   activeCommandSub: any;
   scaleChangedReload = false;
   activeScaleSub: any;
+  currentRotation = 0;
 
   collapseVisible = true;
   constructor(
@@ -114,6 +115,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     // active user settings is still mocked
     this.activeUserSettings = this.settingsService.getDefaultUserSettings('UserId');
     this.keybindings = this.activeUserSettings.keybindings;
+
     this.drawingSub = this.drawingsFacade.selectedDrawing$.subscribe(selectedDrawing => {
       if (selectedDrawing) {
         if (this.calculatedScale) {
@@ -181,7 +183,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       )
       .subscribe(([isLoaded, allTakeoffData]) => {
         if (isLoaded) {
-          this.activeAnnotations = null;
+        //  this.activeAnnotations = null;
           this.activeAuditTrail = null;
           this.activeAnnotations = this.combineTakeoff(allTakeoffData);
           this.activeAuditTrail = this.combineAuditTrail(allTakeoffData);
@@ -492,6 +494,10 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     this.selectDrawingById(id);
   }
 
+  onRotationChangedEvent(event){
+    this.currentRotation = this.activeDrawing.rotation;
+  }
+
   private setActiveCommand(command: CanvasCommand, message) {
     if (message) command.instructions = message;
     if (command.executeImmediately) {
@@ -638,14 +644,13 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   collapsePanel() {
     this.collapseVisible = false;
     document.getElementById('pnlTicksheet').style.height = '10%';
-    //beh subject for takeoff-ticksheet to know when to change grid height
-    this.takeoffFacade.CollapseTicksheetPanel(true);
+    this.takeoffFacade.collapseTicksheetPanel(true);
   }
 
   expandPanel() {
     this.collapseVisible = true;
     document.getElementById('pnlTicksheet').style.height = '100%';
-    this.takeoffFacade.CollapseTicksheetPanel(false);
+    this.takeoffFacade.collapseTicksheetPanel(false);
   }
 
   ngOnDestroy() {

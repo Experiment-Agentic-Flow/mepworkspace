@@ -34,6 +34,7 @@ describe("Verify Cost Types page and table ", () => {
 
     it('User should be able to sign in to twine with valid credentials', () => {
         loginPage.login(params.username, params.password);
+        browser.driver.navigate().refresh();
         // browserWaitHelper.waitForElement(dashboardPage.dashboardHeader);
         // expect(dashboardPage.dashboardHeader.isDisplayed).toBeTruthy();
     })
@@ -142,56 +143,55 @@ describe("Verify Cost Types page and table ", () => {
     it('Verify that clicking on cost category input field changes to display its edit status', () => {
        // browser.sleep(2000);
         costTypeTable.costCategoryInputField.first().click();
-        common.borderbottomblue(costTypeTable.costCategoryField);
+        common.borderBottomBlue(costTypeTable.costCategoryField);
     })
 
     it('User should not be allowed to tab out of the cost category field when its value is empty', () => {
         common.clearTextUsingBackspace(20)
         costTypeTable.costCategoryInputField.first().sendKeys(protractor.Key.TAB);
         common.retrieveErrorString(costTypeTable.costCategoryError, jsonCommonData.errorString.blankInput);
-        common.borderbottomred(costTypeTable.costCategoryField);
+        common.borderBottomRed(costTypeTable.costCategoryField);
     })
 
     it('On entering a single character into cost category field, Error message for minimum length has to be displayed', () => {
         browser.driver.switchTo().activeElement().sendKeys(jsonCommonData.textBoxInput.singleChar);
         costTypeTable.costCategoryInputField.first().sendKeys(protractor.Key.TAB)
-        common.borderbottomred(costTypeTable.costCategoryField);
+        common.borderBottomRed(costTypeTable.costCategoryField);
         common.retrieveErrorString(costTypeTable.costCategoryError, jsonCommonData.errorString.minLength3Char);
     })
 
     it("Verify that error message thrown for minimum length is retained under cost category field until user enters third character", () => {
         browser.driver.switchTo().activeElement().sendKeys(jsonCommonData.textBoxInput.singleChar);
         costTypeTable.costCategoryInputField.first().sendKeys(protractor.Key.TAB);
-        common.borderbottomred(costTypeTable.costCategoryField);
+        common.borderBottomRed(costTypeTable.costCategoryField);
         common.retrieveErrorString(costTypeTable.costCategoryError, jsonCommonData.errorString.minLength3Char);
     })
 
     it("As soon as the user enters the third character into the cost category field, Error message displayed for minimum length should disappear", () => {
         costTypeTable.costCategoryInputField.first().sendKeys(jsonCommonData.textBoxInput.singleChar).then(() => {
-            common.borderbottomblue(costTypeTable.costCategoryField);
+            common.borderBottomBlue(costTypeTable.costCategoryField);
         })
     })
 
     it('On entering a maximum character into cost category field, Error message for maximum length has to be displayed', () => {
         common.clearTextFieldAndInputText(costTypeTable.costCategoryInputField.first(), jsonCommonData.textBoxInput.input31Characters);
-       // browserWaitHelper.waitForElement(costTypeTable.costCategoryError);
-        common.borderbottomred(costTypeTable.costCategoryField);
+        common.borderBottomRed(costTypeTable.costCategoryField);
         common.retrieveErrorString(costTypeTable.costCategoryError, jsonCostTypesTable.errorString.maxLengthError);
     })
 
     it("Verify that on clearing a 31th character, Error message displayed for max length under cost category field should disappear", () => {
         costTypeTable.costCategoryInputField.first().sendKeys(protractor.Key.BACK_SPACE);
-        common.borderbottomblue(costTypeTable.costCategoryField);
+        common.borderBottomBlue(costTypeTable.costCategoryField);
     })
 
     it("Verify that by clearing the cost category name, no error message should be displayed", () => {
         common.clearTextUsingBackspace(30);
-        common.borderbottomblue(costTypeTable.costCategoryField);
+        common.borderBottomBlue(costTypeTable.costCategoryField);
     })
 
     it('Cost Category field should read alphanumeric characters', () => {
         browser.driver.switchTo().activeElement().sendKeys(jsonCommonData.textBoxInput.inputAlphanumeric);
-        common.borderbottomblue(costTypeTable.costCategoryField);
+        common.borderBottomBlue(costTypeTable.costCategoryField);
     })
 
     it('Verify that the tooltip is displayed for cost category name on hover', () => {
@@ -200,7 +200,7 @@ describe("Verify Cost Types page and table ", () => {
 
     it('Cost Category field should read some of the specified special characters', () => {
         common.clearTextFieldAndInputText(costTypeTable.costCategoryInputField.first(), jsonCommonData.textBoxInput.acceptedSplCharacters);
-        common.borderbottomblue(costTypeTable.costCategoryField);
+        common.borderBottomBlue(costTypeTable.costCategoryField);
     })
 
     it('Error message should be displayed when the user enters unsupported characters in Cost Category field', () => {
@@ -220,7 +220,7 @@ describe("Verify Cost Types page and table ", () => {
         costTypeTable.costCategoryInputField.first().clear();
         common.clearTextUsingBackspace(4);
         browser.driver.switchTo().activeElement().sendKeys(costCategoryName);
-        common.borderbottomblue(costTypeTable.costCategoryField);
+        common.borderBottomBlue(costTypeTable.costCategoryField);
     })
 
     it("Verify that clicking on a cost type combo-box should open the drop down list if it is closed and close the drop down list if it is open", () => {
@@ -302,14 +302,14 @@ describe("Verify Cost Types page and table ", () => {
 
     it('Hitting TAB without entering the value in the mandatory field, should throw an error message', () => {
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-        common.borderbottomred(costTypeTable.newCostCategoryNameBorderBottom);
+        common.borderBottomRed(costTypeTable.newCostCategoryNameBorderBottom);
         common.retrieveErrorString(costTypeTable.newcostCategoryFieldError, jsonCommonData.errorString.blankInput);
     });
 
     it('User should not be able to add new cost category row without entering value in the mandatory field of an existing newly added cost category', () => {
         costTypeTable.retrieveCostCategoryRowCountBeforeAdditionDeletionDuplication();
         costTypeTable.addButton.click();
-        common.borderbottomred(costTypeTable.newCostCategoryNameBorderBottom);
+        common.borderBottomRed(costTypeTable.newCostCategoryNameBorderBottom);
         common.retrieveErrorString(costTypeTable.newcostCategoryFieldError, jsonCommonData.errorString.blankInput);
         costTypeTable.retrieveCostCategoryRowCountAfterAdditionDeletionDuplication();
     });
@@ -321,43 +321,43 @@ describe("Verify Cost Types page and table ", () => {
     it('On entering a single character into newly added cost category name field, Error message for minimum length has to be displayed', () => {
         browser.driver.switchTo().activeElement().sendKeys(jsonCommonData.textBoxInput.singleChar);
         costTypeTable.newCostCategoryName.sendKeys(protractor.Key.TAB)
-        common.borderbottomred(costTypeTable.newCostCategoryNameBorderBottom);
+        common.borderBottomRed(costTypeTable.newCostCategoryNameBorderBottom);
         common.retrieveErrorString(costTypeTable.newcostCategoryFieldError, jsonCommonData.errorString.minLength3Char);
     })
 
     it("Verify that the error message thrown for minimum length is retained under newly added cost category name field until user enters third character", () => {
         browser.driver.switchTo().activeElement().sendKeys(jsonCommonData.textBoxInput.singleChar);
         costTypeTable.newCostCategoryName.sendKeys(protractor.Key.TAB);
-        common.borderbottomred(costTypeTable.newCostCategoryNameBorderBottom);
+        common.borderBottomRed(costTypeTable.newCostCategoryNameBorderBottom);
         common.retrieveErrorString(costTypeTable.newcostCategoryFieldError, jsonCommonData.errorString.minLength3Char);
     })
 
     it("As soon as the user enters the third character into the newly added cost category name field, Error message displayed for minimum length should disappear", () => {
         browser.driver.switchTo().activeElement().sendKeys(jsonCommonData.textBoxInput.singleChar).then(() => {
-            common.borderbottomblue(costTypeTable.newCostCategoryNameBorderBottom);
+            common.borderBottomBlue(costTypeTable.newCostCategoryNameBorderBottom);
         })
     })
 
     it('On entering a maximum character into the newly added cost category name field, Error message for maximum length has to be displayed', () => {
         common.clearTextUsingBackspace(3);
         browser.driver.switchTo().activeElement().sendKeys(jsonCommonData.textBoxInput.input31Characters)
-        common.borderbottomred(costTypeTable.newCostCategoryNameBorderBottom);
+        common.borderBottomRed(costTypeTable.newCostCategoryNameBorderBottom);
         common.retrieveErrorString(costTypeTable.newcostCategoryFieldError, jsonCostTypesTable.errorString.maxLengthError);
     })
 
     it("Verify that on clearing a 31th character, Error message displayed for max length under newly added cost category name field should disappear", () => {
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
-        common.borderbottomblue(costTypeTable.newCostCategoryNameBorderBottom);
+        common.borderBottomBlue(costTypeTable.newCostCategoryNameBorderBottom);
     })
 
     it("Verify that by clearing the cost category name of the newly added row, no error message should be displayed", () => {
         common.clearTextUsingBackspace(30);
-        common.borderbottomblue(costTypeTable.newCostCategoryNameBorderBottom);
+        common.borderBottomBlue(costTypeTable.newCostCategoryNameBorderBottom);
     })
 
     it('Newly added cost category name field should read alphanumeric characters', () => {
         browser.driver.switchTo().activeElement().sendKeys(jsonCommonData.textBoxInput.inputAlphanumeric);
-        common.borderbottomblue(costTypeTable.newCostCategoryNameBorderBottom);
+        common.borderBottomBlue(costTypeTable.newCostCategoryNameBorderBottom);
     })
 
     it('Verify that the tooltip is displayed on the newly added cost category name field on hover', () => {
@@ -367,7 +367,7 @@ describe("Verify Cost Types page and table ", () => {
     it('Newly added cost category name field should read some of the specified special characters', () => {
         common.clearTextUsingBackspace(30);
         browser.driver.switchTo().activeElement().sendKeys(jsonCommonData.textBoxInput.acceptedSplCharacters);
-        common.borderbottomblue(costTypeTable.newCostCategoryNameBorderBottom);
+        common.borderBottomBlue(costTypeTable.newCostCategoryNameBorderBottom);
     })
 
     it('Error message should be displayed when the user enters unsupported characters in newly added cost category name field', () => {
@@ -390,7 +390,7 @@ describe("Verify Cost Types page and table ", () => {
         costTypeTable.newCostCategoryName.getAttribute("ng-reflect-model").then((retrievedCostCategoryName) => {
             MyGlobals.costCategoryName = retrievedCostCategoryName
         })
-        common.borderbottomblue(costTypeTable.newCostCategoryNameBorderBottom);
+        common.borderBottomBlue(costTypeTable.newCostCategoryNameBorderBottom);
     })
 
     it('Upon clicking enter or hitting tab, current system date should get displayed at Date modified column', () => {
@@ -447,7 +447,7 @@ describe("Verify Cost Types page and table ", () => {
         costTypeTable.addButton.click().then(() => {
             browser.driver.switchTo().activeElement().sendKeys(MyGlobals.costCategoryName);
             browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-            common.borderbottomred(costTypeTable.newCostCategoryNameBorderBottom);
+            common.borderBottomRed(costTypeTable.newCostCategoryNameBorderBottom);
             common.retrieveErrorString(costTypeTable.newcostCategoryFieldError, jsonCostTypesTable.errorString.duplicationError);
         })
     });

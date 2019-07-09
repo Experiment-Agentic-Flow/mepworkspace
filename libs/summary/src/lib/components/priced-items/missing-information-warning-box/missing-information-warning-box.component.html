@@ -1,13 +1,21 @@
-<div *ngIf="showWarning$ | async" class="warning-box" data-test="missing-information-warning">
-  <span class="font-weight-bold">Warning:</span> Some takeoff items are missing pricing or labor information.
-  <div *ngIf="missingNetPriceCount$ | async" [ngPlural]="missingNetPriceCount$ | async">
-    <ng-template ngPluralCase="=1"><span data-test="net-price-singular-warning">{{missingNetPriceCount$ | async}} of your Priced Items is missing a material price.</span></ng-template>
-    <ng-template ngPluralCase="other"><span data-test="net-price-plural-warning">{{missingNetPriceCount$ | async}} of your Priced Items are missing material prices.</span></ng-template>
-  </div>
-  <div *ngIf="missingLaborCount$ | async" [ngPlural]="missingLaborCount$ | async">
-    <ng-template ngPluralCase="=1"><span data-test="labor-singular-warning">{{missingLaborCount$ | async}} of your Priced Items is missing labor.</span></ng-template>
-    <ng-template ngPluralCase="other"><span data-test="labor-plural-warning">{{missingLaborCount$ | async}} of your Priced Items are missing labor.</span></ng-template>
-  </div>
-  <a *ngIf="isShowingAllItems" data-test="show-items-link" [routerLink]="" (click)="onShowItemsClicked()">Show these items</a>
-  <a *ngIf="!isShowingAllItems" data-test="show-all-items-link" [routerLink]="" (click)="onShowAllItemsClicked()">Show all items</a>
-</div>
+<trimble-info-box data-test="missing-information-warning"
+  [boxType]="'warning'"
+  [visible]="showWarning$ | async"
+  [headerText]="'Warning'">
+    <div>
+      <span>Some takeoff items are missing pricing or labor information:</span>
+      <div class="indent" *ngIf="missingNetPriceCount$ | async" [ngPlural]="missingNetPriceCount$ | async">
+        <ng-template ngPluralCase="=1"><span data-test="net-price-singular-warning">{{missingNetPriceCount$ | async}} of your Priced Items is missing a material price.</span></ng-template>
+        <ng-template ngPluralCase="other"><span data-test="net-price-plural-warning">{{missingNetPriceCount$ | async}} of your Priced Items are missing material prices.</span></ng-template>
+      </div>
+      <div class="indent" *ngIf="missingLaborCount$ | async" [ngPlural]="missingLaborCount$ | async">
+        <ng-template ngPluralCase="=1"><span data-test="labor-singular-warning">{{missingLaborCount$ | async}} of your Priced Items is missing labor.</span></ng-template>
+        <ng-template ngPluralCase="other"><span data-test="labor-plural-warning">{{missingLaborCount$ | async}} of your Priced Items are missing labor.</span></ng-template>
+      </div>
+    </div>
+    <div class="indent info-footer"> 
+      <a class="action-link" *ngIf="isShowingAllItems" [routerLink]="" data-test="show-items-link" (click)="onShowItemsClicked()">View these items</a>
+      <a class="action-link" *ngIf="!isShowingAllItems" [routerLink]="" data-test="show-all-items-link" (click)="onShowAllItemsClicked()">Back to all items</a>
+    </div>
+    
+</trimble-info-box>

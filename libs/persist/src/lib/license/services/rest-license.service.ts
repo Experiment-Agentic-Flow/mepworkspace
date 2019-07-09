@@ -30,7 +30,7 @@ export class RestLicenseService {
 
   getCustomers(): Observable<Customer[]> {
     return this.httpClient.get<Customer[]>(this.env.licenseURIv2 + `/customer/activations?sku=${this.productSku}&trialSku=${this.trialProductSku}`).pipe(
-      catchError(this.handleError('getCustomers', []))
+      // catchError(this.handleError('getCustomers', []))
     );
     
   }
@@ -81,14 +81,13 @@ export class RestLicenseService {
   requestTrial(): Observable<any> {
     const payload : RequestTrialPayload = {trialSku: this.trialProductSku}
     return this.httpClient.post<any>(this.env.licenseURIv2 + '/license/createtrial', payload ).pipe(
-      catchError(this.handleError('create trial', null))
+      //catchError(this.handleError('create trial', null))
     );
 
   }
   
 
   requestFeatureFlags(): Observable<string[]> {
-    console.log('calling feature flag service')
     return this.httpClient.get<string[]>(this.env.featureFlagURI + '/flags/listavailable').pipe();
   }
 
