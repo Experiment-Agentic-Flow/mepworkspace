@@ -1,3 +1,32 @@
-<p>
-  filters works!
-</p>
+<div class="dx-fieldset">
+  <div class="dx-field">
+    <div class="dx-field-label">Discipline</div>
+    <div class="dx-field-value">
+      <dx-select-box
+        [dataSource]="products"
+        displayExpr="Name"
+        [searchMode]="searchModeOption"
+        [searchExpr]="searchExprOption"
+        [searchTimeout]="searchTimeoutOption"
+        [minSearchLength]="minSearchLengthOption"
+        [searchEnabled]="true"
+      ></dx-select-box>
+    </div>
+  </div>
+</div>
+<div class="dx-fieldset">
+  <div class="dx-field">
+    <div class="dx-field-label">Fittings</div>
+    <div class="dx-field-value">
+      <dx-select-box
+        [dataSource]="products"
+        displayExpr="Name"
+        [searchMode]="searchModeOption"
+        [searchExpr]="searchExprOption"
+        [searchTimeout]="searchTimeoutOption"
+        [minSearchLength]="minSearchLengthOption"
+        [searchEnabled]="true"
+      ></dx-select-box>
+    </div>
+  </div>
+</div>
