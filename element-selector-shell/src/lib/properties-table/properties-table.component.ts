@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ESState, selectUrl } from '../+state/es-shell.reducer';
+import { ESState } from '../+state/es-shell.reducer';
 import { Store } from '@ngrx/store';
 import { changeUrl } from '../+state/es-shell.actions';
 
