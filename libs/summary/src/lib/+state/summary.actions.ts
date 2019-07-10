@@ -13,6 +13,8 @@ export enum SummaryActionTypes {
   SaveSummary = '[Summary] Save',
   SummarySaved = '[Summary] Saved',
   SummarySaveError = '[Summary] Save Error',
+  ApplyPricingUpdate = '[Summary] Apply Pricing Update',
+  ApplyPricingUpdateError = '[Summary] Apply Pricing Update Error',
 }
 
 export class LoadSummary implements Action {
@@ -67,6 +69,16 @@ export class UpdatePricedItemLaborHours implements Action {
 export class UpdateSelectedPricedItems implements Action {
   readonly type = SummaryActionTypes.UpdateSelectedPricedItems;
   constructor(public payload: { ids: string[] }) { }
+}
+
+export class ApplyPricingUpdate implements Action {
+  readonly type = SummaryActionTypes.ApplyPricingUpdate;
+  constructor() { }
+}
+
+export class ApplyPricingUpdateError implements Action {
+  readonly type = SummaryActionTypes.ApplyPricingUpdateError;
+  constructor(public payload: any) {}
 }
 
 export type SummaryAction = LoadSummary | SummaryLoaded | SummaryLoadError | UpdatePricedItemDiscountMultiplier |
