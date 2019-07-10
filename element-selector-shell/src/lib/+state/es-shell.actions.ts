@@ -1,8 +1,9 @@
 /* NgRx */
 import { createAction, props } from '@ngrx/store';
 
-export const exampleOfAction = createAction(
-  '[SelectableTable] ToBeDeletedAction'
+export const changeUrl = createAction(
+  '[SelectableContentLists] ChangeUrl',
+  props<{ newUrl: string }>()
 );
 
 export const changeFilterAction = createAction(
