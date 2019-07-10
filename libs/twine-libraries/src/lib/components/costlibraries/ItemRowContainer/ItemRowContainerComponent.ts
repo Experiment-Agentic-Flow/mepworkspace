@@ -139,7 +139,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
             this.expanded.itemRow = this.itemRow;
             this.expanded.itemRow.isExpanded = true;
             this.rowHelper.hilitingRow = this.item;
-            this.itemRowService.expandedRowId = this.itemRow.id;
+            this.itemRowService.expandedItemRow = this.itemRow;
             if (this.itemExpandedOrCollapsed)
                 this.itemExpandedOrCollapsed.emit({itemRow: this.itemRow, isExpanded: true});
         }

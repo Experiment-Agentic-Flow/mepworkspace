@@ -197,7 +197,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             // expand the new row
             this.expanded.itemRow = itemRowNew;
             this.expanded.itemRow.isExpanded = true;
-            this.itemRowService.expandedRowId = this.expanded.itemRow.id;
+            this.itemRowService.expandedItemRow = this.expanded.itemRow;
 
             this.updateItemRows(itemRowNew);
             addedNewRow = true;
