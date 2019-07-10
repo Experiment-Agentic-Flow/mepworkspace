@@ -40,7 +40,7 @@ describe('Summary Services', () => {
 
       subject.applyPricingUpdate("estimate-id").subscribe();
 
-      httpTestingController.expectOne('http://priceupdate.service/estimate-id');
+      httpTestingController.expectOne('http://priceupdate.service/PriceUpdate/estimate-id');
     });
   });
 

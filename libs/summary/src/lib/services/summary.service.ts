@@ -9,8 +9,8 @@ import { SummaryConfig } from "../config/summary.config";
 export class SummaryService {
   constructor(private summaryConfig: SummaryConfig, private httpClient: HttpClient) { }
 
-  applyPricingUpdate(id: string): Observable<boolean> {
-    return this.httpClient.get<any>(`${this.summaryConfig.pricingUpdateURI}/${id}`);
+  applyPricingUpdate(estimateId: string): Observable<boolean> {
+    return this.httpClient.get<any>(`${this.summaryConfig.pricingUpdateURI}/PriceUpdate/${estimateId}`);
   }
 
   getSummary(id: string): Observable<TakeoffSummary> {

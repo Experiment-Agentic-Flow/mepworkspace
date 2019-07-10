@@ -1,5 +1,5 @@
-import { Component, EventEmitter, Output, AfterViewInit } from '@angular/core';
-import { SummaryFacade } from '../../../+state/summary.facade';
+import { Component, EventEmitter, Output } from '@angular/core';
+import { StateService } from '../../../application-services/state.service';
 
 @Component({
   selector: 'mep-price-update-information-box',
@@ -10,9 +10,10 @@ export class PriceUpdateInformationBoxComponent  {
   
   @Output() updatePricesClicked = new EventEmitter<void>();
 
-  priceUpdate$ = this.summaryFacade$.priceUpdate$;
+  priceUpdateDate$ = this.applicationStateService.datePriceUpdateAvailable$;
 
-  constructor(private summaryFacade$: SummaryFacade) {
-    
+  isPriceUpdateAvailable$ = this.applicationStateService.isPriceUpdateAvailable$;
+
+  constructor(private applicationStateService: StateService) {
   }
 }
