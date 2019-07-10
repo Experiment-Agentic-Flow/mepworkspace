@@ -32,7 +32,7 @@ export class CloseoutComponent implements OnInit {
   finalPricingPayloadModel: FinalPricingPayloadModel;
   alive = true;
   paramObj = {};
-  
+
   @Output() finalPricingChanged: EventEmitter<FinalPricingPayloadModel> = new EventEmitter();
 
   constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string, private route: ActivatedRoute) { }
@@ -79,7 +79,7 @@ export class CloseoutComponent implements OnInit {
   }
 
   // onSaveSubContractor(e: ContractPayloadModel){
-  //   this.closeoutFacade.saveSub(e); 
+  //   this.closeoutFacade.saveSub(e);
   // }
 
   onUpdateFooterNav(callingComponent: string) {
@@ -238,6 +238,7 @@ export class CloseoutComponent implements OnInit {
         this.showGE = false;
         this.showSubContractors = false;
         this.showFinal = false;
+        this.navToLaborLanding = false; //back on labor landing
         break;
     }
   }
