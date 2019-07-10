@@ -126,5 +126,19 @@ describe(WbsRowComponent.name, () => {
     expect(comp.item.wbses["abc"].name == "Agent Orange").toBeTruthy();
   });
 
+  it('should unassign a wbs', () => {
+    const helper = new TestHelper(fixture.debugElement);
+
+    comp.selectWbs("1", comp.unassignText);
+    fixture.detectChanges();
+
+    helper.cantHaveIds([`droplist${comp.wbses[0].wbsType.id}`]);
+
+    let wbsinput = document.getElementById(`wbs${comp.wbses[0].wbsType.id}`);
+    expect(wbsinput).toBeTruthy();
+    expect(wbsinput.innerText == "").toBeTruthy();
+    expect(!comp.item.wbses["abc"] || !comp.item.wbses["abc"].id).toBeTruthy();
+  });
+
   // TODO: More? Hierarchical?
 });
