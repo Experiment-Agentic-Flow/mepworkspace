@@ -102,8 +102,8 @@ describe('CosttypeRowComponent', () => {
   });
 
   it('should not create cost category name with more than 35 characters', () => {
-    // Entered 101 characters
-    component.name.value = 'abcdefghijklmnopqrstuvwxyz1234567abcde';
+    // Entered 36 characters
+    component.name.value = 'abcdefghijklmnopqrstuvwxyz1234567abc';
     component.validateNameKey();
     fixture.detectChanges();
     expect(component.name.errorCode).toBeTruthy();
