@@ -88,14 +88,6 @@ describe('CosttypeRowComponent', () => {
     expect(component.name.errorCode).toBe('FieldDataError_FieldMustBeMoreChars');
   });
 
-  it("can't create cost category w/o alphanumeric", () => {
-    component.name.value = ']%^&*$';
-    component.validateNameKey();
-    fixture.detectChanges();
-    expect(component.name.errorCode).toBeTruthy();
-    expect(component.name.errorCode).toBe('FieldDataError_FieldMustBeSpecial');
-  });
-
   it('should have required UI items', () => {
     const helper = new TestHelper(fixture.debugElement);
     helper.mustHaveIds(['cost-type-more-menu']);

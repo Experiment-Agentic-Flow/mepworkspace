@@ -295,14 +295,6 @@ export class CosttypeRowComponent implements OnInit {
       return false;
     }
 
-    if (this.name.hasValue) {
-      const res = this.name.value.isAlphaNumericSpecials();
-      if (!res) {
-        this.name.errorCode = 'FieldDataError_FieldMustBeSpecial';
-       
-        return false;
-      }
-    }
     this.name.errorCode = '';
     return true;
   }
@@ -329,14 +321,6 @@ export class CosttypeRowComponent implements OnInit {
         this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
         this.name.errorArgs = { maxLength: this.costTypeNameMaxLength };
         return false;
-      }
-
-      if (this.name.hasValue) {
-        const res = this.name.value.isAlphaNumericSpecials();
-        if (!res) {
-          this.name.errorCode = 'FieldDataError_FieldMustBeSpecial';
-          return false;
-        }
       }
 
       if (this.name.dirty && this.name.value != undefined) {
