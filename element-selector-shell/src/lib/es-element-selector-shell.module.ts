@@ -9,10 +9,12 @@ import { FiltersComponent } from './filters/filters.component';
 import { PropertiesTableComponent } from './properties-table/properties-table.component';
 import { TreeViewComponent } from './tree-view/tree-view.component';
 import { DxTreeViewModule } from 'devextreme-angular';
+import { HttpClientModule } from '@angular/common/http';
 
 @NgModule({
   imports: [
     CommonModule,
+    HttpClientModule,
     DxTreeViewModule,
     StoreModule.forRoot({ reducer }),
     EffectsModule.forRoot([ESEffects])

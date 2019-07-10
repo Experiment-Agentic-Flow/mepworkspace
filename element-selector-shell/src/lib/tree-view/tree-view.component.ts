@@ -1,5 +1,8 @@
 import { Component, OnInit } from '@angular/core';
-import { Manufacturer } from '@contentselectorworkspacenew/shared/data-access-msds';
+import {
+  Manufacturer,
+  DataAccessMsdsService
+} from '@contentselectorworkspacenew/shared/data-access-msds';
 
 @Component({
   selector: 'contentselectorworkspacenew-tree-view',
@@ -8,10 +11,22 @@ import { Manufacturer } from '@contentselectorworkspacenew/shared/data-access-ms
 })
 export class TreeViewComponent implements OnInit {
   manufacturers: Array<Manufacturer> = [];
-  constructor() {}
+  constructor(private readonly dataAccessMsdsService: DataAccessMsdsService) {}
 
-  ngOnInit() {
-    this.manufacturers = [];
+  async ngOnInit() {
+    const manufacturersData = await this.dataAccessMsdsService.getManufacturers();
+    const productLines = await this.dataAccessMsdsService.getProductLines();
+    manufacturersData.forEach(element => {
+      const manufacturerEntity: Manufacturer = {
+        id: element.id,
+        name: element.name,
+        productLineList: productLines.filter(
+          m => m.manufacturerId === element.id
+        )
+      };
+
+      this.manufacturers.push(manufacturerEntity);
+    });
   }
 
   selectItem(event) {}
