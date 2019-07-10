@@ -101,7 +101,7 @@ describe('Ungrouped Priced Items - Updating priced items with changed net price 
         await seeder.chooseCustomer(browser.params.seedLogin.customerId);
         
         estimate = await seeder.createEstimate(estimateName, '0000001');
-        await seeder.seedDaataForEstimate(
+        await seeder.seedDataForEstimate(
             estimate,
             fileName,
             dataArray);
