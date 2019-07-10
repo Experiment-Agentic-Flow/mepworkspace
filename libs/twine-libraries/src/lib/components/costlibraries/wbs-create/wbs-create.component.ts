@@ -10,7 +10,7 @@ import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 
 export const WbsCreationComponentConsts = {
   maxLengths: {
-    WbsName: 100,
+    WbsName: 200,
     hierarchyLevels: 21
   },
   minLengths: {
@@ -32,6 +32,9 @@ export class WbsCreateComponent implements OnInit {
   public level: TextInputLogic;
   public title: Number;
   public wbsCreateURL: string;
+  private Id: number;
+  private defaultName: string = "Work Breakdown Structure [{0}]";
+  wbs: WbsTypeDto[];
 
   consts = WbsCreationComponentConsts;
   enableOrDisableButtons: boolean = false;
@@ -68,7 +71,8 @@ export class WbsCreateComponent implements OnInit {
     }
   }
 
-  ngOnInit() {}
+  ngOnInit() {       this.createWbsName();
+  }
 
   cancel() {
     if (this.router.url.match(this.wbsCreateURL)) {
@@ -103,7 +107,7 @@ export class WbsCreateComponent implements OnInit {
 
   next() {
     const oldStep = this.step;
-    if (this.step < 2) ++this.step;
+    if (this.step < 2)++this.step;
     if (this.step === oldStep) {
       this.createWbs();
     }
@@ -113,17 +117,36 @@ export class WbsCreateComponent implements OnInit {
     wbsTypeDto.name = this.name.value;
     wbsTypeDto.code = "111";
 
-     // Subscribe it first
-     this.systemWbsesFacade.createdId$.subscribe(createdId => {
+    // Subscribe it first
+    this.systemWbsesFacade.createdId$.subscribe(createdId => {
       // TODO: Should navigate to wbs individual page
-      if (createdId)  this.router.navigate([`/libraries/wbs/${createdId}`]);
+      if (createdId) this.router.navigate([`/libraries/wbs/${createdId}`]);
     });
 
     // Then call it
     this.systemWbsesFacade.createWbs(wbsTypeDto);
 
   }
+  createWbsName() {
+    this.Id = 1;
 
+    if (this.wbs) {
+        while (true) {
+            var existData = this.wbs.find(x => x.name === this.defaultName.format(this.Id.toString()));
+            if (!existData) {
+                this.name.value = this.defaultName.format(this.Id.toString());
+                return;
+            }
+            else {
+                this.Id++;
+            }
+        }
+    }
+    else {
+        this.name.value = this.defaultName.format(this.Id.toString());
+        return;
+    }      
+}
   hierarchyAdd() {
     var hierarchy = new HierarchyLevel();
     hierarchy.name = new TextInputLogic();
@@ -179,6 +202,29 @@ export class WbsCreateComponent implements OnInit {
       this.name.errorCode = 'FieldDataError_FieldIsRequired';
       return false;
     }
+    if (this.name.dirty && this.name.value != undefined) {
+      let trim = this.name.value.trim();
+      if (this.name.value != trim) this.name.value = trim;
+
+      if (this.name.value.length > this.consts.maxLengths.WbsName) {
+        this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+        this.name.errorArgs = { maxLength: this.consts.maxLengths.WbsName };
+        return false;
+      }
+
+      if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.WbsName) {
+        this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+        this.name.errorArgs = { minLength: this.consts.minLengths.WbsName };
+        return false;
+      }
+
+      if (this.name.hasError) return false;
+    }
+
+    if (this.name.hasError) return false;
+
+    return true;
+
   }
 }
 

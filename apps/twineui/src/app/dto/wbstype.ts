@@ -1,7 +1,7 @@
 export class WbsTypeDto {
     static constraints = {
         code: {minLength: 3, maxLength: 30}, 
-        name: {minLength: 3, maxLength: 100}
+        name: {minLength: 3, maxLength: 200}
     };
     id: string;
     code: string;
