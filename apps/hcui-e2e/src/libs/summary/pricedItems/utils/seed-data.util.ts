@@ -49,7 +49,7 @@ export class SeedDataUtils {
     await this.uploadTakeoff(drawings[0].id, path.basename(drawingName), data);
   }
 
-  async seedDaataForEstimate(estimate: Estimate, drawing: string, data: Takeoff[]) {
+  async seedDataForEstimate(estimate: Estimate, drawing: string, data: Takeoff[]) {
     if (!this.accessToken) { throw new Error('You must login first.'); }
 
     const drawingPath = this.pathToDrawings + drawing;
