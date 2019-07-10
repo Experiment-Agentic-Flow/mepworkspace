@@ -1,6 +1,6 @@
 import { Component, Input, ViewChild, OnInit, Output, EventEmitter, OnChanges, SimpleChanges } from "@angular/core"
 import { TabsComponent } from "../../../common/tabs/TabsComponent"
-import { Selected } from "../ItemsContainer/ItemsContainerComponent";
+import { Expanded } from "../ItemsContainer/ItemsContainerComponent";
 import { DropdownItem } from '../../../common/BaseDropdown';
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { ItemVM as Item, ItemVM } from "apps/twineui/src/app/viewModel/item";
@@ -11,9 +11,9 @@ import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 import { ItemRow, GrandCostItem } from "../ItemRowContainer/item-row";
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
-import { RowHelper, RowHelperColors } from '../../../utils/row-helper/row-helper';
-import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
+import { RowHelper, RowHelperColors, ItemRowService } from '../../../utils/row-helper/row-helper';
 import { Subject } from "rxjs";
+import { FieldUtils } from '../../../utils/fieldutils/fieldutils'
 
 @Component({
     selector: "item-row-container",
@@ -29,15 +29,16 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
     @ViewChild(TabsComponent) tabsComp: TabsComponent;
     //@Input() isExpanded = false;
     @Input() library: LibraryDataVM;
-    @Input() selected: Selected;
+    @Input() expanded: Expanded;
     @Input() itemRow: ItemRow;
     //@Input() item: Item;
     @Input() itemColumnInfos: {fieldName: string, width: string}[];  //optional
-    @Input() testItemUniqueItemCode: {exists: (value: string) => boolean}; 
+    @Input() testItemUniqueItemCode: {exists: (value: string) => boolean};
     @Output() fieldChanged = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object}>();
     @Output() itemAdded = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem}>();
     @Output() itemDeleted = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem}>();
     @Output() itemDuplicated = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem}>();
+    @Output() itemExpandedOrCollapsed = new EventEmitter<{itemRow: ItemRow, isExpanded: boolean}>();
     
     collapseChildWbsLists: Subject<any> = new Subject();
 
@@ -46,13 +47,12 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
     }
     
     menuItems: DropdownItem[] = [];
-    private _itemRow: ItemRow;
     public unitSearchProvider; // TODO
     public item: Item;
     //public systemCostTypes: CostType[] = [];
     private nameof = <T>(name: keyof T) => name;
 
-    constructor(private rowHelper: RowHelper, private itemService: CostLibraryItemService){}
+    constructor(private rowHelper: RowHelper, private itemRowService: ItemRowService){}
 
     ngOnChanges(changes: SimpleChanges) {
         //console.log("ItemRowContainerComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
@@ -117,6 +117,10 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
         return this.library.wbsTypes;
     }
 
+    //get isExpanded(): boolean {
+    //    return this.expanded && this.expanded.itemRow && this.expanded.itemRow.isExpanded;
+    //}
+
     ngOnInit(){
     }
 
@@ -129,18 +133,34 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
         //this.isExpanded = !this.isExpanded;
         //this.selected.item = this.isExpanded ? this.item : null;
 
-        if (! this.selected.itemRow) {
+        if (! this.expanded.itemRow) {
             //let div = document.getElementById("items-list");
             //let scrollTop = div.scrollTop;
             //this.selected.scrollY = scrollTop;
-            this.selected.itemRow = this.itemRow;
-            this.selected.itemRow.isExpanded = true;
+            this.expanded.itemRow = this.itemRow;
+            this.expanded.itemRow.isExpanded = true;
             this.rowHelper.hilitingRow = this.item;
+            this.itemRowService.expandedRowId = this.itemRow.id;
+            if (this.itemExpandedOrCollapsed)
+                this.itemExpandedOrCollapsed.emit({itemRow: this.itemRow, isExpanded: true});
         }
         else {
-            this.selected.itemRow.isExpanded = false;
-            this.selected.itemRow = null;
+            this.itemRowService.collapsedRow = this.expanded.itemRow;
+            this.expanded.itemRow.isExpanded = false;
+            this.expanded.itemRow = null;
             this.rowHelper.hilitingRow = undefined;
+            if (this.itemExpandedOrCollapsed)
+                this.itemExpandedOrCollapsed.emit({itemRow: this.itemRow, isExpanded: false});
+        }
+    }
+
+    setCollapseExpandState(isExpanded: boolean) {
+        if (isExpanded) {
+            this.expanded.itemRow = this.itemRow;
+            this.expanded.itemRow.isExpanded = true;
+        } else {
+            this.expanded.itemRow.isExpanded = false;
+            this.expanded.itemRow = null;
         }
     }
 
