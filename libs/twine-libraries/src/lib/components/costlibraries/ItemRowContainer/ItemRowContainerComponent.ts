@@ -57,8 +57,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
     ngOnChanges(changes: SimpleChanges) {
         //console.log("ItemRowContainerComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
         //if (Object.keys(changes).any(key => key == this.nameof<ItemRowContainerComponent>("itemRow")))
-
-        this.initFromInputs();
+            this.initFromInputs();
         
         if (changes["itemRow"] && changes["itemRow"].currentValue){
             this.menuItems.clear();
@@ -140,15 +139,15 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
             this.expanded.itemRow = this.itemRow;
             this.expanded.itemRow.isExpanded = true;
             this.rowHelper.hilitingRow = this.item;
-            this.itemRowService.expandedRowId = this.itemRow.id;
+            this.itemRowService.expandedItemRow = this.itemRow;
             if (this.itemExpandedOrCollapsed)
                 this.itemExpandedOrCollapsed.emit({itemRow: this.itemRow, isExpanded: true});
         }
         else {
+            this.rowHelper.hilitingRow = undefined;
             this.itemRowService.collapsedRow = this.expanded.itemRow;
             this.expanded.itemRow.isExpanded = false;
             this.expanded.itemRow = null;
-            this.rowHelper.hilitingRow = undefined;
             if (this.itemExpandedOrCollapsed)
                 this.itemExpandedOrCollapsed.emit({itemRow: this.itemRow, isExpanded: false});
         }
