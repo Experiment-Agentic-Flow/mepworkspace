@@ -1,5 +1,5 @@
 import{ browser, by } from 'protractor';
-import { browserWaitUntilUrlIs, browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
+import { browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
 
 
 export class TakeoffPage {
@@ -20,7 +20,6 @@ export class TakeoffPage {
 
     async clickMenuButton() {
         await this.menuButton.click();
-            //await browserWaitUntilVisibilityOf(this.drawingsDropDownLink,12000);
     }
 
     clickDrawingsLink() : any {
