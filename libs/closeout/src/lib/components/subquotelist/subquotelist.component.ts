@@ -87,7 +87,6 @@ export class SubquotelistComponent implements OnInit {
 
     if (!this.isSubContractorEditValid()) {
       this.cancelEdit(this.currentlyEditingSubContractor);
-      return false;
     }
     else if (!save || save.value !== 'false') {
       this.acceptEdit(this.currentlyEditingSubContractor);

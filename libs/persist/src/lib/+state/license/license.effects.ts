@@ -12,15 +12,21 @@ import {
   MaterialsAndItemsSeededTenant,
   CheckoutLicense,
   LicenseCheckedOut,
-  LicenseCheckoutError,
   ValidateLicense,
   LicenseValid,
   ValidationError,
+  RequestTrial,
+  TrialRequestSuccess,
+  TrialRequestError,
+  RequestFeatureFlags,
+  FeatureFlagSuccess,
+  FeatureFlagError,
 } from './license.actions';
-import { map, switchMap, catchError } from 'rxjs/operators';
+import { map, switchMap, catchError, mergeMap } from 'rxjs/operators';
 import { RestLicenseService } from '../../license/services/rest-license.service';
 import { RestConfigureService } from '../../config/services/rest-configure.service';
 import { of } from 'rxjs';
+import { RemoveCustomerClaim } from './customer.actions';
 
 @Injectable()
 export class LicenseEffects {
@@ -52,36 +58,63 @@ export class LicenseEffects {
 
   @Effect()
   checkoutLicense$ = this.actions$.pipe(
-    ofType(LicenseActionTypes.CheckoutLicense), 
+    ofType(LicenseActionTypes.CheckoutLicense),
     map((action: CheckoutLicense) => action),
-      switchMap((action) => this.restlicenseService.checkoutLicense(action.payload).pipe(
-        map(data => {
-          return new LicenseCheckedOut(data);
+    switchMap((action) => this.restlicenseService.checkoutLicense(action.payload).pipe(
+      map(data => {
+        return new LicenseCheckedOut(data);
+      }
+      ),
+      catchError(() => of(new LicenseLoadError('')))
+    ))
+  );
+
+  @Effect()
+  validateLicense$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.ValidateLicense),
+    map((action: ValidateLicense) => action),
+    switchMap((action) => this.restlicenseService.validateLicense().pipe(
+      map(result => {
+        if (result.name === "ValidationError") {
+          return new ValidationError();
+
         }
-        ),
-        catchError(() =>  of( new LicenseLoadError('')) )        
-        ))
-    );
+        else {
+          return new LicenseValid();
+        }
+      }
+      ),
+      catchError(() => of(new LicenseLoadError('')))
+    ))
+  );
 
-    @Effect()
-    validateLicense$ = this.actions$.pipe(
-      ofType(LicenseActionTypes.ValidateLicense), 
-      map((action: ValidateLicense) => action),
-        switchMap((action) => this.restlicenseService.validateLicense().pipe(
-          map( result => {
-            if (result.name === "ValidationError") {
-              return new ValidationError();
+  @Effect()
+  requestTrial$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.RequestTrial),
+    map((action: RequestTrial) => action),
+    switchMap((action) => this.restlicenseService.requestTrial().pipe(
+      mergeMap( _ => [
+        new RemoveCustomerClaim(),
+        new TrialRequestSuccess()
+      ]),
 
-            }
-            else {
-              return new LicenseValid();
-            }
-          }
-          ),
-          catchError(() =>  of( new LicenseLoadError('')) )        
-          ))
-      );
-  
+      catchError((error) => of(new TrialRequestError(error)))
+    ))
+  );
+
+  @Effect()
+  requestFeaturFlags$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.RequestFeatureFlags),
+    map( (action: RequestFeatureFlags) => action  ),
+    switchMap( (action) => this.restlicenseService.requestFeatureFlags().pipe(
+      map( data => {
+        return new FeatureFlagSuccess(data);
+      }),
+      catchError(  () => of (new FeatureFlagError()))
+    ) ) 
+  )
+
+
 
   constructor(
     private actions$: Actions,

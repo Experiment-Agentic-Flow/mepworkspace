@@ -1,5 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { RentalEquipmentPricingModel } from '@hcworkspace/persist';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-finalrentalequipment',
@@ -10,7 +11,7 @@ export class FinalrentalequipmentComponent implements OnInit {
   @Input() rentalEquipmentPricingModel: RentalEquipmentPricingModel;
   @Output() rentalEquipmentChanged: EventEmitter<RentalEquipmentPricingModel> = new EventEmitter();
 
-  constructor() { }
+  constructor(private router: Router) { }
 
   ngOnInit() {
   }
@@ -19,7 +20,7 @@ export class FinalrentalequipmentComponent implements OnInit {
   }
 
   onViewRentalEquipment(){
-    
+    this.router.navigate(['/closeout'], { queryParams: { startTab: 'equipment' } });
   }
 
   onFocusInAction(e: any) {

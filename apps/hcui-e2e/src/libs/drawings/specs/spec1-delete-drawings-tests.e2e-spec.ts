@@ -13,10 +13,11 @@ describe('Delete drawing tests', () => {
 
     const estimateName = generateUniqueName('Delete Drawings');
 
-    beforeAll(async () => {
+    beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
         uploadFilesOneByOne('E4.05 Roof Level Power Plan.pdf', 'E1.1 - Trimble WCO.pdf');
+        done();
     });
 
     afterAll(() => {
@@ -38,6 +39,7 @@ describe('Delete drawing tests', () => {
     it('Test 3 - ensure that drawing can be deleted while being edited', () => {
         drawingsPage.clickEditDrawingButton(0);
         drawingsPage.clickDeleteDrawingButton(0);
+        drawingsPage.clickDeleteDrawingButton(0);
         deleteDrawingPopUpPage.clickDeleteDrawingOnDeleteDrawingDialogue();
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(0);
     });
@@ -46,5 +48,6 @@ describe('Delete drawing tests', () => {
         drawingsPage.clickBackToEstimatesButton();
         estimatesPage.clickOnEstimate(estimateName);
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(0);
+        drawingsPage.clickBackToEstimatesButton();
     });    
 });

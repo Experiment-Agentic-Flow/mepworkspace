@@ -16,7 +16,7 @@ import { SummaryService } from '../services/summary.service';
 import { ToastService } from '@hcworkspace/utils-common';
 import { LogsFacade } from '@hcworkspace/logger';
 import { SummaryConfig } from '../config/summary.config';
-import { InjectionToken } from '@angular/core';
+import { StateService } from '../application-services/state.service';
 
 describe('SummaryEffects', () => {
   let actions$: Observable<any>;
@@ -38,7 +38,7 @@ describe('SummaryEffects', () => {
         SummaryEffects,
         { provide: SummaryService, useFactory: () => summaryService },
         { provide: ToastService, useFactory: () => toastServiceStub },
-        { provide: SummaryConfig, useValue: {}},
+        { provide: StateService, useValue: {}},
         { provide: LogsFacade, useValue: { saveLog: ()=>{}} },
         DataPersistence,
         provideMockActions(() => actions$)]
@@ -51,8 +51,8 @@ describe('SummaryEffects', () => {
     it('should call getSummary with estimate id provided by getSelectedEstimateId', () => {
       const summaryService: SummaryService = TestBed.get(SummaryService);
       const subject: SummaryEffects = TestBed.get(SummaryEffects);
-      const config: SummaryConfig = TestBed.get(SummaryConfig);
-      config.getSelectedEstimateId = (state) => 'estimate-id';
+      const config: StateService = TestBed.get(StateService);
+      config.selectedEstimateId$ = of('estimate-id');
       const getSummarySpy = spyOn(summaryService, 'getSummary');
   
       actions$ = hot('-a-|', { a: new LoadSummary() });
@@ -65,8 +65,8 @@ describe('SummaryEffects', () => {
     it('should dispatch a SummaryLoaded action and return an observable of SummaryLoaded', () => {
       const summaryService: SummaryService = TestBed.get(SummaryService);
       const subject: SummaryEffects = TestBed.get(SummaryEffects);
-      const config: SummaryConfig = TestBed.get(SummaryConfig);
-      config.getSelectedEstimateId = (state) => 'estimate-id';
+      const config: StateService = TestBed.get(StateService);
+      config.selectedEstimateId$ = of('estimate-id');
   
       const summary = {
         id: '1',
@@ -81,8 +81,8 @@ describe('SummaryEffects', () => {
     it('should handle errors by returning a SummaryLoadError action and notify the user', () => {
       const summaryService: SummaryService = TestBed.get(SummaryService);
       const subject: SummaryEffects = TestBed.get(SummaryEffects);
-      const config: SummaryConfig = TestBed.get(SummaryConfig);
-      config.getSelectedEstimateId = (state) => 'estimate-id';
+      const config: StateService = TestBed.get(StateService);
+      config.selectedEstimateId$ = of('estimate-id');
   
       spyOn(summaryService, 'getSummary').and.returnValue(throwError('error loading priced items'));
 

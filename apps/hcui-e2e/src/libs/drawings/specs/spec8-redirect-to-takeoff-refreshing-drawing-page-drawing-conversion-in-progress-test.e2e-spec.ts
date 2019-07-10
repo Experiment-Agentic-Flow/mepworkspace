@@ -14,9 +14,10 @@ describe('Redirect to takeoff - Refreshing drawing page while conversion is in p
 
     const estimateName = generateUniqueName('RefreshingDrawingPage-ConversionInProgress-Test');
 
-    beforeAll(async () => {
+    beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
+        done();
     })
 
     afterAll(() => {

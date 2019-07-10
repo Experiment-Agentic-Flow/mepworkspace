@@ -11,16 +11,17 @@ describe('Estimates navigation while conversion is in progress test', ()=>{
     const drawingsPage = new DrawingsPage();
     const estimateName = generateUniqueName('EstimatesNavigation-ConversionInProgress-Test');
     
-    beforeAll(async ()=>{
+    beforeAll(async (done)=>{
         await loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
+        done();
     })
 
     afterAll(() => {
         deleteAllEstimates();
     });
 
-    it('Test 1 - ensure that navigating away and to estimate while drawing conversion is in progress does not redirect to takeoff page', async()=>{
+    it('Test 1 - ensure that navigating away and to estimate while drawing conversion is in progress does not redirect to takeoff page', async(done)=>{
         browser.waitForAngularEnabled(false);
 
         uploadSingleFile('E4.04 Level4 Power Plan');
@@ -33,5 +34,6 @@ describe('Estimates navigation while conversion is in progress test', ()=>{
         expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/drawings');
 
         browser.waitForAngularEnabled(true);
+        done();
     })
 })

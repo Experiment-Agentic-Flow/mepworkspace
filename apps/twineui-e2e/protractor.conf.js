@@ -6,35 +6,36 @@ let HtmlReporter = require('protractor-beautiful-reporter');
 let path = require('path');
 exports.config = {
     seleniumAddress: 'http://localhost:4444/wd/hub',
+    edgeDriver: "C:/Users/Prajan/Desktop/Edge/mepworkspace/node_modules/protractor/node_modules/webdriver-manager/selenium/MicrosoftWebDriver.exe",
     getPageTimeout: 90000,
     directConnect: true,
     params: {
-        username: 'venkateshkumar_selvarajan@trimble.com',
+        username: 'poovinraj_rajan@trimble.com',
         password: 'Welcome@123',
-        baseUrl:  'http://localhost:4200/'
-        // baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
+        // baseUrl:  'http://localhost:4200/'
+        baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
         // baseUrl: 'https://staging.stimating.com/twine/'
     },
     multiCapabilities: [
         { 'browserName': 'chrome' },
+        // { 'browserName' : 'MicrosoftEdge'},
         // { 'browserName': 'firefox' }
-
     ],
     framework: 'jasmine',
     specs: [
         // './src/**/DashboardSpec.ts',
         // './src/**/CostTypesTableSpec.ts',
         // './src/**/SystemLevelTableSpec.ts'
-        //  './src/**/ProjectInventorySpec.ts'
-        //'./src/**/EstimateLayoutSpec.ts'
+        // './src/**/ProjectInventorySpec.ts'
+        // './src/**/EstimateLayoutSpec.ts'
         // './src/**/CreateNewEstimateSpec.ts'
-        // './src/**/CostLibraryCreationWizardSpec.ts'
+        './src/**/CostLibraryCreationWizardSpec.ts',
         // './src/**/LeftNavigationPanelSpec.ts'
-        // './src/**/CostLibrarySectionSpec.ts'
+        './src/**/CostLibrarySectionSpec.ts'
         // './src/**/CreateNewProjectSpec.ts'
         // './src/**/AdminDashboardSpec.ts',
         // './src/**/UsersSpec.ts',
-          './src/**/WBSCreationWizardSpec.ts'
+        // './src/**/WBSCreationWizardSpec.ts'
     ],
     jasmineNodeOpts: {
         defaultTimeoutInterval: 90000
@@ -47,8 +48,8 @@ exports.config = {
         let globals = require('protractor');
         let browser = globals.browser;
         browser.ignoreSynchronization = true;
-        browser.get("http://localhost:4200/");
-        // browser.get("https://dev-twine.trimbleplatform.ninja/")
+        // browser.get("http://localhost:4200/");
+        browser.get("https://dev-twine.trimbleplatform.ninja/")
         // browser.get("https://staging.stimating.com/twine/");
         browser.manage().window().maximize();
         browser.manage().timeouts().implicitlyWait(20000);

@@ -12,7 +12,8 @@ import { CosttypesFacade } from './costtypes.facade';
 
 import { costtypesQuery } from './costtypes.selectors';
 import { LoadCosttypes, CosttypesLoaded } from './costtypes.actions';
-import { CosttypesState, CostType, initialCostTypeState, costtypesReducer } from './costtypes.reducer';
+import { CosttypesState, initialCostTypeState, costtypesReducer } from './costtypes.reducer';
+import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
 
 interface TestSchema {
   costtypes: CosttypesState;
@@ -25,12 +26,60 @@ xdescribe('CosttypesFacade', () => {
   let createCosttypes;
 
   beforeEach(() => {
-    createCosttypes = (id: string, name = '', type: string, datemodified: Date, isNewCostCategory: boolean): CostType => ({
+    createCosttypes = (
+      id: string,
+      name = '',
+      datemodified: Date,
+      iconName: string,
+      code: string,
+      order: number,
+      quantityAdjustmentMethod: number,
+      costAdjustmentMethod: number,
+      displayNameCode: string,
+      displayNameConversion: string,
+      displayNameConversionAdjusted: string,
+      displayNameQuantity: string,
+      displayNameQuantityAdjustment: string,
+      displayNameQuantityAdjustmentMethod: string,
+      displayNameQuantityAdjusted: string,
+      displayNameUnit: string,
+      displayNameRate: string,
+      displayNameCostAdjustment: string,
+      displayNameCostAdjustmentMethod: string,
+      displayNameRateAdjusted: string,
+      displayNameUnitCost: string,
+      displayNameUnitCostAdjusted: string,
+      displayNameTotal: string,
+      displayNameTotalAdjusted: string,
+      displayNameGrossUnitCost: string,
+      displayNameGrossTotal: string
+    ): CostTypeDto => ({
       id,
       name: name || `name-${id}`,
-      type,
-      datemodified,
-      isNewCostCategory
+      lastModified: datemodified,
+      iconName,
+      code,
+      order,
+      quantityAdjustmentMethod,
+      costAdjustmentMethod,
+      displayNameCode,
+      displayNameConversion,
+      displayNameConversionAdjusted,
+      displayNameQuantity,
+      displayNameQuantityAdjustment,
+      displayNameCostAdjustmentMethod,
+      displayNameCostAdjustment,
+      displayNameGrossTotal,
+      displayNameGrossUnitCost,
+      displayNameQuantityAdjusted,
+      displayNameQuantityAdjustmentMethod,
+      displayNameRate,
+      displayNameRateAdjusted,
+      displayNameTotal,
+      displayNameTotalAdjusted,
+      displayNameUnit,
+      displayNameUnitCost,
+      displayNameUnitCostAdjusted
     });
   });
 

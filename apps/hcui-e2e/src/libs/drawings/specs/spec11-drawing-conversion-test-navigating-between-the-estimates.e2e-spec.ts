@@ -18,16 +18,17 @@ xdescribe('Drawing conversion - Estimates navigation tests', () => {
     const estimateName1 = generateUniqueName('DrawingConversionEstimate1');
     const estimateName2 = generateUniqueName('DrawingConversionEstimate2');
 
-    beforeAll(async () => {
+    beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName1,estimateName2);
+        done();
     });
 
     afterAll(() => {
         deleteAllEstimates();
     });
 
-    it('Test 1 - drawing conversion should finish after navigating between the estimates', async() => {
+    it('Test 1 - drawing conversion should finish after navigating between the estimates', async(done) => {
         browser.waitForAngularEnabled(false);
 
         uploadSingleFile('E4.05 Roof Level Power Plan');
@@ -52,5 +53,6 @@ xdescribe('Drawing conversion - Estimates navigation tests', () => {
         expect(drawingName).toMatch('E4.05 Roof Level Power Plan');
 
         browser.waitForAngularEnabled(true);
+        done();
     });
 });

@@ -5,12 +5,23 @@ import { MissingInformationWarningBoxComponent } from './missing-information-war
 import { SummaryFacade } from '../../../+state/summary.facade';
 import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 
+// tslint:disable-next-line: component-selector
+@Component({ selector: 'trimble-info-box', template: '<ng-content></ng-content>' })
+  class InfoBoxTestDoubleComponent { 
+    @Input() boxType: 'info' | 'warning' = 'info';
+    @Input() headerText;
+    @Input() visible;
+    @Input() actionText;
+    @Output() actionClicked = new EventEmitter<any>();
+}
+  
 describe('MissingInformationWarningBoxComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule],
-      declarations: [ MissingInformationWarningBoxComponent ],
+      declarations: [ MissingInformationWarningBoxComponent, InfoBoxTestDoubleComponent ],
       providers: [
         { provide: SummaryFacade, useValue: {  } }
       ]
@@ -28,8 +39,11 @@ describe('MissingInformationWarningBoxComponent', () => {
       const fixture: ComponentFixture<MissingInformationWarningBoxComponent> = TestBed.createComponent(MissingInformationWarningBoxComponent);
       fixture.detectChanges();
 
-      const warningBox = fixture.debugElement.query(By.css('.warning-box'));
-      expect(warningBox).not.toBeNull();
+      const infoBoxStub = fixture.debugElement
+                .queryAll(By.directive(InfoBoxTestDoubleComponent))
+                .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
+      
+      expect(infoBoxStub.visible).toBeTruthy();
     });
 
     it('should show the warning box if there are any items with a missing net price', () => {
@@ -41,8 +55,11 @@ describe('MissingInformationWarningBoxComponent', () => {
       const fixture: ComponentFixture<MissingInformationWarningBoxComponent> = TestBed.createComponent(MissingInformationWarningBoxComponent);
       fixture.detectChanges();
 
-      const warningBox = fixture.debugElement.query(By.css('.warning-box'));
-      expect(warningBox).not.toBeNull();
+      const infoBoxStub = fixture.debugElement
+                .queryAll(By.directive(InfoBoxTestDoubleComponent))
+                .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
+      
+      expect(infoBoxStub.visible).toBeTruthy();
     });
 
     it('should show the warning box if there are any items with a null net price', () => {
@@ -54,8 +71,11 @@ describe('MissingInformationWarningBoxComponent', () => {
       const fixture: ComponentFixture<MissingInformationWarningBoxComponent> = TestBed.createComponent(MissingInformationWarningBoxComponent);
       fixture.detectChanges();
 
-      const warningBox = fixture.debugElement.query(By.css('.warning-box'));
-      expect(warningBox).not.toBeNull();
+      const infoBoxStub = fixture.debugElement
+                .queryAll(By.directive(InfoBoxTestDoubleComponent))
+                .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
+      
+      expect(infoBoxStub.visible).toBeTruthy();
     });
 
     it('should show the warning box if there are any items with zero labor', () => {
@@ -67,8 +87,11 @@ describe('MissingInformationWarningBoxComponent', () => {
       const fixture: ComponentFixture<MissingInformationWarningBoxComponent> = TestBed.createComponent(MissingInformationWarningBoxComponent);
       fixture.detectChanges();
 
-      const warningBox = fixture.debugElement.query(By.css('.warning-box'));
-      expect(warningBox).not.toBeNull();
+      const infoBoxStub = fixture.debugElement
+                .queryAll(By.directive(InfoBoxTestDoubleComponent))
+                .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
+      
+      expect(infoBoxStub.visible).toBeTruthy();
     });
 
     it('should show the warning box if there are any items with missing labor', () => {
@@ -80,8 +103,11 @@ describe('MissingInformationWarningBoxComponent', () => {
       const fixture: ComponentFixture<MissingInformationWarningBoxComponent> = TestBed.createComponent(MissingInformationWarningBoxComponent);
       fixture.detectChanges();
 
-      const warningBox = fixture.debugElement.query(By.css('.warning-box'));
-      expect(warningBox).not.toBeNull();
+      const infoBoxStub = fixture.debugElement
+                .queryAll(By.directive(InfoBoxTestDoubleComponent))
+                .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
+      
+      expect(infoBoxStub.visible).toBeTruthy();
     });
 
     it('should show the warning box if there are any items with null labor', () => {
@@ -93,8 +119,11 @@ describe('MissingInformationWarningBoxComponent', () => {
       const fixture: ComponentFixture<MissingInformationWarningBoxComponent> = TestBed.createComponent(MissingInformationWarningBoxComponent);
       fixture.detectChanges();
 
-      const warningBox = fixture.debugElement.query(By.css('.warning-box'));
-      expect(warningBox).not.toBeNull();
+      const infoBoxStub = fixture.debugElement
+                .queryAll(By.directive(InfoBoxTestDoubleComponent))
+                .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
+      
+      expect(infoBoxStub.visible).toBeTruthy();
     });
 
     it('should NOT show the warning box if all items have both a net price and labor.', () => {
@@ -106,8 +135,11 @@ describe('MissingInformationWarningBoxComponent', () => {
       const fixture: ComponentFixture<MissingInformationWarningBoxComponent> = TestBed.createComponent(MissingInformationWarningBoxComponent);
       fixture.detectChanges();
 
-      const warningBox = fixture.debugElement.query(By.css('.warning-box'));
-      expect(warningBox).toBeNull();
+      const infoBoxStub = fixture.debugElement
+                .queryAll(By.directive(InfoBoxTestDoubleComponent))
+                .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
+      
+      expect(infoBoxStub.visible).toBeFalsy();
     });
 
     describe('net price warning', () => {
@@ -308,7 +340,7 @@ describe('MissingInformationWarningBoxComponent', () => {
      
           expect(fixture.debugElement.query(By.css('[data-test="show-items-link"]'))).not.toBe(null);
         });
-      });
+        });
     });
   })
 });

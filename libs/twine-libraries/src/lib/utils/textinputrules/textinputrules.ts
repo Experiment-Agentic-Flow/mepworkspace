@@ -4,9 +4,10 @@ export enum TextInputRulesCharacterTest {
     isAlphaNumericSpecials1 = 2,
     isAlphaNumericSpecials2 = 3,
     isAlphaNumericSpecials3 = 4,
+    isControlCharacterFree = 5,
 }
 
 export class TextInputRules {
-    constructor(public minLength: number | undefined, public maxLength: number | undefined, public characterTest: TextInputRulesCharacterTest = TextInputRulesCharacterTest.None) {
+    constructor(public minLength: number | undefined, public maxLength: number | undefined, public characterTest: TextInputRulesCharacterTest = TextInputRulesCharacterTest.isControlCharacterFree) {
     }
 }

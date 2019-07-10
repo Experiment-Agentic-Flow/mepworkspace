@@ -7,7 +7,9 @@ import { browser } from "protractor";
 import { LoginPage } from "../pageObjects/loginPage";
 import { protractor } from "protractor/built/ptor";
 import { MyGlobals } from "../../globals";
+import { ItemsAssemblies } from "../pageObjects/itemsAssembliesPage";
 
+const itemsAssembliesPage = new ItemsAssemblies;
 const navigationHelper = new NavigationHelper();
 const browserWaitHelper = new BrowserWaitHelper();
 const common = new Common();
@@ -16,8 +18,10 @@ const loginPage = new LoginPage();
 const libraries = new Libraries();
 const costLibraryCreationWizard = new CostLibraryCreationWizard();
 
+const jsonLogin = require('../testData/loginData.json')
 const jsonCostLibraryCreationWizard = require('../testData/costLibraryCreationWizardData.json')
 const jsonCostLibrarySectionData = require('../testData/costLibrarySectionData.json')
+
 
 describe("Verify the cost library section", () => {
 
@@ -159,4 +163,58 @@ describe("Verify the cost library section", () => {
     //     expect(libraries.moreButton.get(1).isDisplayed()).toBeTruthy();
     // })
 
+    it('Verify that the user is able to delete all the existing cost libraries', () => {
+        libraries.deleteExistingCostLibraries();
+    });
+
+    it('Create a new cost library', () => {
+        costLibraryCreationWizard.createNewCostLibraryWithDynamicCLName();
+    });
+
+    it("User should be able to navigate to cost libraries landing page from cost library items page", () => {
+        itemsAssembliesPage.costLibrariesLink.click();
+    });
+
+    it('Verify that the newly created cost library is in offline state', () => {
+        expect(libraries.disableCostLibraryIcon.last().isDisplayed()).toBeTruthy();
+    });
+
+    it('Verify the more menu options of the newly created cost library which is in offline state', () => {
+        common.compareDropDownMenuItemsWithExpectedListItems(libraries.moreButton.get(1), libraries.moreMenu, libraries.moreMenuItems, jsonCostLibrarySectionData.dropDownListItems.moreMenu)
+    })
+
+    it('Enable library sharing for the newly created cost library', () => {
+        libraries.moreButton.get(1).click();
+        libraries.moreMenuItems.get(0).click();
+    })
+
+    it('Verify that the newly created cost library tile changes to display its online status', () => {
+        expect(libraries.enableCostLibraryIcon.last().isDisplayed()).toBeTruthy();
+    })
+
+    it('Verify the more menu options of the newly created cost library after enabling the library sharing', () => {
+        common.compareDropDownMenuItemsWithExpectedListItems(libraries.moreButton.get(1), libraries.moreMenu, libraries.moreMenuItems, jsonCostLibrarySectionData.dropDownListItems.sharedLibraryMoreMenu)
+    })
+
+    it('Create another cost library', () => {
+        costLibraryCreationWizard.createNewCostLibraryWithDynamicCLName()
+    });
+
+    it("User should be able to navigate to cost libraries landing page from cost library items page", () => {
+        itemsAssembliesPage.costLibrariesLink.click();
+    });
+
+    it('Verify that the newly created cost library is in offline state', () => {
+        expect(libraries.disableCostLibraryIcon.last().isDisplayed()).toBeTruthy();
+    });
+
+    it('Verify the more menu options of the newly created cost library which is in offline state', () => {
+        common.compareDropDownMenuItemsWithExpectedListItems(libraries.moreButton.get(2), libraries.moreMenu, libraries.moreMenuItems, jsonCostLibrarySectionData.dropDownListItems.moreMenu)
+    })
+
+    it('Verify that the user is able to disable library sharing', () => {
+        libraries.moreButton.get(1).click();
+        libraries.moreMenuItems.get(0).click();
+        expect(libraries.disableCostLibraryIcon.get(1).isDisplayed()).toBeTruthy();
+    })
 });

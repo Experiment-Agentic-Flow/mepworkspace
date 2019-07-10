@@ -5,6 +5,8 @@ import { CostLibraryDto, CostLibraryCreateDto } from '../models/costlibrary';
 import { CrudService } from '../../CrudService';
 import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
 import { TwinePersistConfig } from '@hcworkspace/twine-persist';
+import { LibraryDataDto } from 'apps/twineui/src/app/dto/librarydata';
+import { LibraryForSpreadsheet } from '../../+state/costlibraries/costlibraries.reducer';
 
 @Injectable({
   providedIn: 'root'
@@ -22,7 +24,7 @@ export class CostLibraryService extends CrudService {
   }
 
   // TODO: Return Spreadsheet
-  getLibraryForSpreadsheet(id: string): Observable<any> {
+  getLibraryForSpreadsheet(id: string): Observable<LibraryDataDto> {
     return this.getRequest<any>(`${id}/spreadsheet`);
   }
 

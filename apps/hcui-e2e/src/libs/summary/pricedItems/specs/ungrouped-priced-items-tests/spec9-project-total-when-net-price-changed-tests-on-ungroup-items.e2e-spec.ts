@@ -8,6 +8,7 @@ import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
 import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { formatNumber } from "@angular/common";
 import { browser } from "protractor";
+import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
 
 describe('Ungrouped Priced Items - Project total when net price changed Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
@@ -17,7 +18,7 @@ describe('Ungrouped Priced Items - Project total when net price changed Tests', 
     const fileName = 'E1.1 - Trimble WCO.pdf';
     const estimatesPage = new EstimatesPage();
     let expectedProjectTotal, totalPriceForRow1, totalPriceForRow2, totalPriceForRow3, newExpectedProjectTotal = '';
-    let rolledUpQuantityForRow2, rolledUpQuantityForRow3 = 0;
+    let rolledUpQuantityForRow1, rolledUpQuantityForRow3 = 0;
     const localisation = 'en-US';
     const dataArray = [
         {
@@ -97,11 +98,9 @@ describe('Ungrouped Priced Items - Project total when net price changed Tests', 
         },
     ]
 
-    beforeAll(async () => {
-        await seeder.login(
-            process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
-
-        await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
+    beforeAll(async (done) => {
+        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
+        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
 
         await seeder.seedData(
             estimateName,
@@ -109,10 +108,10 @@ describe('Ungrouped Priced Items - Project total when net price changed Tests', 
             fileName,
             dataArray);
 
-        totalPriceForRow1 = formatNumber(dataArray[2].quantity * dataArray[2].netPrice, '' + localisation, '1.2-2');
+        rolledUpQuantityForRow1 = dataArray[0].quantity + dataArray[1].quantity;
+        totalPriceForRow1 = formatNumber(rolledUpQuantityForRow1 * dataArray[0].netPrice, '' + localisation, '1.2-2');
 
-        rolledUpQuantityForRow2 = dataArray[0].quantity + dataArray[1].quantity;
-        totalPriceForRow2 = formatNumber(rolledUpQuantityForRow2 * dataArray[0].netPrice, '' + localisation, '1.2-2');
+        totalPriceForRow2 = formatNumber(dataArray[2].quantity * dataArray[2].netPrice, '' + localisation, '1.2-2');
 
         rolledUpQuantityForRow3 = dataArray[3].quantity + dataArray[4].quantity;
         totalPriceForRow3 = formatNumber(rolledUpQuantityForRow3 * dataArray[3].netPrice, '' + localisation, '1.2-2');
@@ -123,10 +122,11 @@ describe('Ungrouped Priced Items - Project total when net price changed Tests', 
 
         await loginIfUserIsNotAlreadyLoggedIn();
         await browser.refresh();
+        await browser.executeScript(deleteLocalStorageGridUserStateKey);
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
-        await pricedItemsPage.sortByColumn(PricedItemsGridColumns.ItemDescription);
+        done();
     })
 
     afterAll(() => {

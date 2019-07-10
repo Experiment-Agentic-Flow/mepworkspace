@@ -48,7 +48,7 @@ const getSingleCustomer = createSelector(
 const customerSelected = createSelector(
   getCustomerState,
   (state: CustomerState) => {
-    return state.selectedId != null;
+    return state.selectedId != null ? true : false;
   }
 );
 

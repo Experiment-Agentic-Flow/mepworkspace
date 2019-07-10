@@ -18,6 +18,10 @@
         "moreMenu": [
             "Enable Library Sharing",
             "Delete"
+        ],
+        "sharedLibraryMoreMenu": [
+            "Disable Library Sharing",
+            "Delete"
         ]
     },
     "cssAttributeValue": {

@@ -1,9 +1,12 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { PicklistComponent } from './picklist.component';
 import { Input, Component } from '@angular/core';
-import { PickListViewModel, ContextSetting } from '@hcworkspace/persist';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-
+import {ItemService, PersistConfigService, PickListViewModel, ContextSetting, SystemViewModel, MeasurementSystem, SystemOrder } from '@hcworkspace/persist';
+import {  DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { componentFactoryName } from '@angular/compiler';
+import { Store } from '@ngrx/store';
+import { of } from 'rxjs';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 @Component({ selector: 'mep-picklist-update', template: '' })
 class MepMangePicklistUpdateDoubleComponent {
   @Input() system;
@@ -20,25 +23,48 @@ class MepMangePicklistPartDoubleComponent {
 @Component({ selector: 'mep-colorselector', template: '' })
 class MepColorSelectortDoubleComponent {
   @Input() systemColor;
- 
+
 }
 
 describe('PicklistComponent', () => {
   let component: PicklistComponent;
   let fixture: ComponentFixture<PicklistComponent>;
-
+  let storeStub: Store<any>;
+  let itemStub: ItemService;
   beforeEach(async(() => {
+    storeStub = <any>{ select() { return of(); }, dispatch() {}, pipe() {} };
+    itemStub = <ItemService> {
+      saveSeedSystems(e) {},
+      publishPicklists(e) {},
+      saveSeedPicklists(e) {},
+      discardDirtyPicklists(e) {},
+      getFittingDetail(e) {},
+      partCheckUnique(e) {},
+      picklistNameCheckUnique(e) {},
+      picklistSentToUpdate(e) {},
+      systemsSentToUpdate(e) {},
+      get onSystemsToUpdate() {return of() ;},
+    };
+
+
     TestBed.configureTestingModule({
       imports: [
-        DevextremeTestDoublesModule
+        DevextremeTestDoublesModule,
+        HttpClientTestingModule
       ],
-      declarations: [ PicklistComponent, MepMangePicklistUpdateDoubleComponent, 
-        MepMangePicklistPartDoubleComponent, MepColorSelectortDoubleComponent ]
+      declarations: [PicklistComponent, MepMangePicklistUpdateDoubleComponent,
+        MepMangePicklistPartDoubleComponent, MepColorSelectortDoubleComponent],
+        providers: [
+          { provide: Store, useFactory: () => storeStub },
+          { provide: PersistConfigService, useValue: {}},
+          { provide: ItemService, useFactory: () => itemStub}
+        ]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {
+
     fixture = TestBed.createComponent(PicklistComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -49,7 +75,7 @@ describe('PicklistComponent', () => {
   });
 
   it('should emit on picklist visible', () => {
-    spyOn( component.picklistPartShown, 'emit');
+    spyOn(component.picklistPartShown, 'emit');
     component.onPicklistUpdateVisible(null);
     fixture.detectChanges();
     expect(component.picklistPartShown.emit).toHaveBeenCalled();
@@ -62,43 +88,86 @@ describe('PicklistComponent', () => {
   });
 
   it('should emit on discard wip', () => {
-    spyOn( component.discardDirtyPicklists, 'emit');
+    spyOn(component.discardDirtyPicklists, 'emit');
     component.onDiscarWIP();
     fixture.detectChanges();
     expect(component.discardDirtyPicklists.emit).toHaveBeenCalled();
   });
 
   it('should emit name unique', () => {
-    spyOn( component.beforeSavingPicklist, 'emit');
+    spyOn(component.beforeSavingPicklist, 'emit');
     component.onPicklistNameUniqueEmit({});
     fixture.detectChanges();
     expect(component.beforeSavingPicklist.emit).toHaveBeenCalled();
   });
 
   it('should emit part unique', () => {
-    spyOn( component.beforeSavingPart, 'emit');
+    spyOn(component.beforeSavingPart, 'emit');
     component.onBDPartUniqueEmit({});
     fixture.detectChanges();
     expect(component.beforeSavingPart.emit).toHaveBeenCalled();
   });
 
   it('should emit delete system', () => {
-    spyOn( component.deleteSystemSelected, 'emit');
-    component.onDeleteSystemSelected({});
+    spyOn(component.deleteSystemSelected, 'emit');
+
+    class FakeSystemDef implements SystemViewModel {
+      id: string; context: ContextSetting;
+      estimateId: string;
+      name: string;
+      color: string;
+      measurementSystem: MeasurementSystem;
+      createdDate: string | Date;
+      modifiedDate: string | Date;
+      delete: boolean;
+      jobItem: boolean;
+      originalSeedSystemId: string;
+    }
+
+    const fakeSystemModel = new FakeSystemDef();
+      fakeSystemModel.id = '123',
+      fakeSystemModel.estimateId = '123',
+      fakeSystemModel.name = '123',
+      fakeSystemModel.color = '#ffffff',
+      fakeSystemModel.measurementSystem = MeasurementSystem.MetricScale;
+      fakeSystemModel.createdDate = null,
+      fakeSystemModel.modifiedDate = null,
+      fakeSystemModel.delete = true,
+      fakeSystemModel.jobItem = true,
+      fakeSystemModel.originalSeedSystemId = '123'
+
+    const fakeSystemModelList = new Array<SystemViewModel>();
+    fakeSystemModelList.push(fakeSystemModel);
+    component.systems = fakeSystemModelList;
+    component.onDeleteSystemSelected(fakeSystemModel, 1);
     fixture.detectChanges();
     expect(component.deleteSystemSelected.emit).toHaveBeenCalled();
   });
 
   it('should emit select picklist', () => {
-    spyOn( component.selectedPicklistEmit, 'emit');
+    spyOn(component.selectedPicklistEmit, 'emit');
     component.onSelectedPicklistEmit({});
     fixture.detectChanges();
     expect(component.selectedPicklistEmit.emit).toHaveBeenCalled();
   });
 
+   
+  it('should emit on publish nud', () => {
 
-  it ('should emit on publish nud', () => {
-    const foo = { id: 'id',
+
+    const systemOrder: SystemOrder[] = new Array<SystemOrder>();
+
+    class FakeSystemOrderDef implements SystemOrder {
+      systemId?: string;
+      order?: number;
+    }
+    const systemOrderModel = new FakeSystemOrderDef();
+   
+    systemOrderModel.systemId = '123';
+    systemOrderModel.order = 1;
+    systemOrder.push(systemOrderModel);
+    const foo = {
+      id: 'id',
       context: ContextSetting.Seed,
       name: '',
       used: false,
@@ -106,7 +175,7 @@ describe('PicklistComponent', () => {
       estimateId: '',
       tid: '',
       parts: null,
-      systems: ['abc'],
+      systemOrder: systemOrder,
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
@@ -114,22 +183,22 @@ describe('PicklistComponent', () => {
     component.allpicklists = new Array<PickListViewModel>();
     component.allpicklists.push(foo);
 
-    spyOn( component.publishPicklists, 'emit');
+    spyOn(component.publishPicklists, 'emit');
     component.onPublishNUD();
 
     fixture.detectChanges();
     expect(component.publishPicklists.emit).toHaveBeenCalled();
   })
 
-  it ('should emit on form submit', () => {
-    component.newSystemForm = <any>{ instance: { resetValues() {}, validate() {return {isValid:true}} } };
-    spyOn( component.saveSystems, 'emit');
+  it('should emit on form submit', () => {
+    component.newSystemForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
+    spyOn(component.saveSystems, 'emit');
     component.onFormSubmit(null);
     fixture.detectChanges();
     expect(component.saveSystems.emit).toHaveBeenCalled();
   });
 
-  it ('should emit on form submit', () => {
+  it('should emit on form submit', () => {
 
     const test = {
       itemData: 'data',
@@ -147,15 +216,15 @@ describe('PicklistComponent', () => {
         }
       }
     }
-  
+
     const result = component.onItemRendered(test);
     fixture.detectChanges();
-    expect (result).toEqual('data');
+    expect(result).toEqual('data');
   });
 
   it('cancel sets visible false', () => {
     component.isPopupVisible = true;
-    component.newSystemForm = <any>{ instance: { resetValues() {}, validate() {return {isValid:true}} } };
+    component.newSystemForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
     component.onCancel({});
     fixture.detectChanges();
     expect(component.isPopupVisible).toBe(false);

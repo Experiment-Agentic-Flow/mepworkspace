@@ -3,6 +3,14 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { FinalgeneralexpenseComponent } from './finalgeneralexpense.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { GeneralExpensePricingModel } from '@hcworkspace/persist';
+import { RouterTestingModule } from '@angular/router/testing';
+import { Router } from '@angular/router';
+
+class MockRouter {
+  navigate() {}
+}
+
+const mockRouter = new MockRouter();
 
 describe('FinalgeneralexpenseComponent', () => {
   let component: FinalgeneralexpenseComponent;
@@ -12,8 +20,9 @@ describe('FinalgeneralexpenseComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule, HttpClientTestingModule],
-      declarations: [ FinalgeneralexpenseComponent ]
+      imports: [DevextremeTestDoublesModule, HttpClientTestingModule, RouterTestingModule],
+      declarations: [ FinalgeneralexpenseComponent ],
+      providers: [{provide: Router, useValue: mockRouter }]
     })
     .compileComponents();
   }));
@@ -34,5 +43,11 @@ describe('FinalgeneralexpenseComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should navigate correctly with onViewGeneralExpense', () => {
+    spyOn(mockRouter, 'navigate');
+    component.onViewGeneralExpense();
+    expect(mockRouter.navigate).toHaveBeenCalled();
   });
 });

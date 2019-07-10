@@ -10,7 +10,7 @@ import { watch } from "rxjs-watcher";
 })
 export class MepcustomerGuard implements CanActivate {
 
-  constructor(private customerService: CustomerFacade, private router: Router) {  }
+  constructor(private customerService: CustomerFacade, private router: Router ) {  }
 
   waitforCustomersToLoad() : Observable<boolean> {
     return this.customerService.loaded$.pipe( 

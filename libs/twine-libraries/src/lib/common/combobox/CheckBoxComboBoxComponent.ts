@@ -1,4 +1,4 @@
-import { Component, Input, Output, AfterViewInit, AfterContentChecked, EventEmitter, HostListener, OnChanges, SimpleChanges } from "@angular/core";
+import { Component, Input, Output, AfterViewInit, AfterContentChecked, EventEmitter, HostListener, OnChanges, SimpleChanges, ChangeDetectorRef } from "@angular/core";
 import { Key } from "wijmo/wijmo";
 import { ComboBoxComponent } from "./ComboBoxComponent";
 
@@ -17,13 +17,13 @@ import { ComboBoxComponent } from "./ComboBoxComponent";
     }
 })
 export class CheckBoxComboBoxComponent extends ComboBoxComponent {
-   @Output() onChecked = new EventEmitter<string>();
-   @Output() onClosed = new EventEmitter<boolean>();
-   @Input() checkedItemIds: string[];
-   @Input() includeOkCancel: boolean;
-
-    constructor() {
-        super();
+    @Output() onChecked = new EventEmitter<string>();
+    @Output() onClosed = new EventEmitter<boolean>();
+    @Input() checkedItemIds: string[];
+    @Input() includeOkCancel: boolean;
+    
+    constructor(changeDetectionRef: ChangeDetectorRef) {
+        super(changeDetectionRef);
     }
 
     get checkBoxItems(): boolean {
@@ -42,7 +42,7 @@ export class CheckBoxComboBoxComponent extends ComboBoxComponent {
             });
 
             this.selectedText = commaTextList.substring(2);
-        } 
+        }
 
         if (countSelected === 0)
             this.selectedText = "";//this.placeHolder ? this.placeHolder : "(none selected)"; // TODO - rethink this

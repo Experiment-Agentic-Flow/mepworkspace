@@ -11,7 +11,6 @@ import * as _ from 'lodash';
 export class BlendedrateComponent implements OnInit, OnDestroy {
   @Input() currencyCode: string;
   @Output() saveLabor: EventEmitter<LaborPayloadModel> = new EventEmitter();
-  laborAsync = this.closeoutFacade.labor$;
   laborModel: LaborPayloadModel;
   percentSymbol = '%'
   popupVisible = false;
@@ -26,18 +25,9 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
   constructor(private closeoutFacade: CloseoutFacade) { }
 
   ngOnInit() {
-    this.laborAsync.pipe(takeWhile(() => this.alive)).subscribe(data => {
+    this.closeoutFacade.labor$.pipe(takeWhile(() => this.alive)).subscribe(data => {
       this.laborModel = _.cloneDeep(data);
-    });
-
-    this.rateTypeListener();
-
-  }
-
-  private rateTypeListener() {
-    this.closeoutFacade.labor$.pipe( takeWhile(() => this.alive ) ).subscribe(data => {
       if (data.rateType === LaborRateType.Blended) {
-        this.enable();
         this.currentOpacity = this.enabledOpacity;
       }
       else {
@@ -45,11 +35,11 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
         this.laborModel.blended.cost = 0.00;
         this.laborModel.blended.fringe = 0.00;
         this.laborModel.blended.burden = 0.000;
-        this.disable();
         this.currentOpacity = this.disabledOpacity;
       }
     });
   }
+
 
   onFocusInAction(e: any) {
     const inputEl = e.element.querySelector(".dx-texteditor-input");
@@ -57,15 +47,6 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
     inputEl.selectionEnd = inputEl.value.length;
   }
 
-  private disable() {
-    this.currentOpacity = this.disabledOpacity;
-  }
-
-  private enable() {
-    this.currentOpacity = this.enabledOpacity;
-  }
-
- 
   onDataChange(e) {
     this.saveLabor.emit(this.laborModel);
   }

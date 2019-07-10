@@ -5,11 +5,11 @@ import { DataPersistence } from '@nrwl/nx';
 import { SummaryPartialState } from './summary.reducer';
 import { SummaryActionTypes, LoadSummary, SummaryLoaded, SummaryLoadError, SaveSummary, SummarySaveError, SummarySaved } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
-import { map, tap, mapTo } from 'rxjs/operators';
+import { map, mapTo, concatMap, take } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
-import { SummaryConfig } from '../config/summary.config';
-import { throwError, of } from 'rxjs';
 import { ToastService } from '@hcworkspace/utils-common';
+import { StateService } from '../application-services/state.service';
+import { of } from 'rxjs';
 
 @Injectable()
 export class SummaryEffects {
@@ -19,15 +19,17 @@ export class SummaryEffects {
     private dataPersistence: DataPersistence<SummaryPartialState>,
     private summaryService: SummaryService,
     private logsFacade: LogsFacade,
-    private summaryConfig: SummaryConfig,
+    private stateService: StateService,
     private toastService: ToastService,
   ) { }
   @Effect()
   loadSummary$ = this.dataPersistence.fetch(SummaryActionTypes.LoadSummary, {
     run: (action: LoadSummary, state: SummaryPartialState) => {
-        return this.summaryService
-          .getSummary(this.summaryConfig.getSelectedEstimateId(state)).pipe(
-            map(data => new SummaryLoaded(data)));
+        return this.stateService.selectedEstimateId$.pipe(
+          take(1),
+          concatMap(estimateId => this.summaryService.getSummary(estimateId)),
+          map(data => new SummaryLoaded(data))
+        );
     },
 
     onError: (action: LoadSummary, error) => {

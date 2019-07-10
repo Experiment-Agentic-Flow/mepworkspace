@@ -1,44 +1,42 @@
-<div id="preview-popup" class="image-preview-holder" *ngIf="currentlyPreviewingDrawing" (click)="onModalClick($event)">
-    <!-- <div id="preview-background"  (click)="imagePopupHidden()"></div> -->
-  <div id="preview-container" class="image-container" [mepBusy]="!hasImageLoaded" mepBusySize="medium">
-    <i class="ticons ticons-cancel" (click)="imagePopupHidden()"></i>
-    <img id="preview-image" [hidden]="!hasImageLoaded" [src]="currentlyPreviewingDrawing ? currentlyPreviewingDrawing.imagePath : ''"
-     (load)="imageLoaded()" (click)="onNoActionClick()"/>
-    
+
+  <div id="preview-popup" class="image-preview-holder" *ngIf="currentlyPreviewingDrawing" (click)="onModalClick($event)">
+    <div id="preview-container" class="image-container" [mepBusy]="!hasImageLoaded" mepBusySize="medium">
+      <i class="ticons ticons-cancel" (click)="imagePopupHidden()"></i>
+      <img id="preview-image" [hidden]="!hasImageLoaded" [src]="currentlyPreviewingDrawing ? currentlyPreviewingDrawing.imagePath : ''"
+      (load)="imageLoaded()"/>
+      
+    </div>
   </div>
-</div>
+  
+  <dx-list 
+    *ngIf="drawingModels.length > 0"
+    id="drawing-list"
+    [dataSource]="drawingsDataSource"
+    [focusStateEnabled]="false"
+    [activeStateEnabled]="false"
+    [hoverStateEnabled]="false"
+    [allowItemReordering]="allowReordering$ | async"
+    (onItemReordered)="itemReordered($event)"
+    [noDataText]=""
+    [searchEnabled]="true"
+    class="full-row-reorder"
+    searchExpr="name"> 
 
- 
-<dx-list 
-  *ngIf="drawingModels.length > 0"
-  id="drawing-list"
-  [dataSource]="drawingsDataSource"
-  [focusStateEnabled]="false"
-  [activeStateEnabled]="false"
-  [hoverStateEnabled]="false"
-  [allowItemReordering]="allowReordering$ | async"
-  (onItemReordered)="itemReordered($event)"
-  [noDataText]="test"
-  [searchEnabled]="true"
-  class="full-row-reorder"
-  searchExpr="name"> 
+    <dxo-search-editor-options 
+      placeholder="Search by drawing name"
+      [elementAttr]="{ class: 'drawings-search'}">
+    </dxo-search-editor-options>
 
-  <dxo-search-editor-options 
-    placeholder="Search by drawing name"
-    [elementAttr]="{ class: 'drawings-search'}">
-  </dxo-search-editor-options>
-
-
-  <div *dxTemplate="let item of 'item'; let i = index">
-    <mep-drawings-list-item
-        [index]="i"
-        [drawing]="item"
-        [isEditing]="isEditing(item)"
-        (previewDrawing) = "previewDrawing($event)"
-        (deleteDrawing) = "deleteDrawing($event)"
-        (beginEdit)="beginEdit($event)"
-        (acceptEdit)="acceptEdit($event)">
-    </mep-drawings-list-item>
-  </div>
-</dx-list>
- 
+    <div *dxTemplate="let item of 'item'; let i = index">
+      <mep-drawings-list-item
+          [index]="i"
+          [drawing]="item"
+          [isEditing]="(currentlyEditingDrawing$ | async) === item"
+          (previewDrawing) = "previewDrawing($event)"
+          (deleteDrawing) = "deleteDrawing($event)"
+          (beginEdit)="beginEdit($event)"
+          (cancelEdit)="cancelEdit($event)"
+          (acceptEdit)="acceptEdit($event)">
+      </mep-drawings-list-item>
+    </div>
+  </dx-list>

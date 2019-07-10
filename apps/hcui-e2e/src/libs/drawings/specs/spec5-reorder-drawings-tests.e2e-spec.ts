@@ -17,10 +17,11 @@ describe('Reorder drawings tests', ()=>{
     const previewImagePopUpPage = new PreviewImagePopUpPage();
     const estimateName = generateUniqueName('ReorderDrawingsTests');
 
-    beforeAll(async ()=>{        
+    beforeAll(async (done)=>{        
         await loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
         uploadFilesOneByOne('E3.01 Level 1 Lighting Plan.pdf','E3.1 - Trimble WCO.pdf','E3.02 Level 2 Lighting Plan.pdf','E3.03 Level 3 Lighting Plan.pdf');
+        done();
     })
 
     afterAll(() => {
@@ -29,25 +30,25 @@ describe('Reorder drawings tests', ()=>{
 
     it('Test 1 - ensure that drawings can be reordered using reorder drawing icon', ()=> {
         drawingsPage.dragAndDropFromTo(1,3);
-        expect(drawingsPage.getAllDrawingNames()).toEqual(['E3.01 Level 1 Lighting Plan Page 1','E3.02 Level 2 Lighting Plan Page 1','E3.03 Level 3 Lighting Plan Page 1','E3.1 - Trimble WCO Page 1'])
+        expect(drawingsPage.getAllDrawingNames()).toEqual(['E3.01 Level 1 Lighting Plan','E3.02 Level 2 Lighting Plan','E3.03 Level 3 Lighting Plan','E3.1 - Trimble WCO'])
     }) 
 
     it('Test 2 - ensure that reordered drawings are saved in estimate', ()=> {    
         drawingsPage.clickBackToEstimatesButton();        
         estimatesPage.clickOnEstimate(estimateName);
         navigateToDrawingsPageFromTakeoffPage();
-        expect(drawingsPage.getAllDrawingNames()).toEqual(['E3.01 Level 1 Lighting Plan Page 1','E3.02 Level 2 Lighting Plan Page 1','E3.03 Level 3 Lighting Plan Page 1','E3.1 - Trimble WCO Page 1']);
+        expect(drawingsPage.getAllDrawingNames()).toEqual(['E3.01 Level 1 Lighting Plan','E3.02 Level 2 Lighting Plan','E3.03 Level 3 Lighting Plan','E3.1 - Trimble WCO']);
     });
 
     it('Test 3 - ensure that filtered drawings can be reordered', ()=> {   
         drawingsPage.enterTextInSearchBox('E3.0');
         drawingsPage.dragAndDropFromTo(2,0);
-        expect(drawingsPage.getAllDrawingNames()).toEqual(['E3.03 Level 3 Lighting Plan Page 1','E3.01 Level 1 Lighting Plan Page 1','E3.02 Level 2 Lighting Plan Page 1'])
+        expect(drawingsPage.getAllDrawingNames()).toEqual(['E3.03 Level 3 Lighting Plan','E3.01 Level 1 Lighting Plan','E3.02 Level 2 Lighting Plan'])
     });
 
     it('Test 4 - ensure that ordering of the filtered drawings is retained after filter is cleared', ()=> {  
         drawingsPage.enterTextInSearchBox(protractor.Key.BACK_SPACE, true);
-        expect(drawingsPage.getAllDrawingNames()).toEqual(['E3.03 Level 3 Lighting Plan Page 1','E3.01 Level 1 Lighting Plan Page 1','E3.02 Level 2 Lighting Plan Page 1','E3.1 - Trimble WCO Page 1'])
+        expect(drawingsPage.getAllDrawingNames()).toEqual(['E3.03 Level 3 Lighting Plan','E3.01 Level 1 Lighting Plan','E3.02 Level 2 Lighting Plan','E3.1 - Trimble WCO'])
         drawingsPage.clearSearchDrawingFilterInputBox();
     });
 

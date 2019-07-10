@@ -1,9 +1,9 @@
-import { EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, FinalPricingPayloadModel } from '@hcworkspace/persist';
+import { EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, FinalPricingPayloadModel, LicenseFacade } from '@hcworkspace/persist';
 import { Component, OnInit, Inject, LOCALE_ID, Input, Output, EventEmitter } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/persist';
 import { getLocaleCurrencySymbol } from '@angular/common';
-import { Router } from '@angular/router';
-import { takeWhile } from 'rxjs/operators';
+import { ActivatedRoute } from '@angular/router';
+import { takeWhile, withLatestFrom } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-closeout',
@@ -28,12 +28,14 @@ export class CloseoutComponent implements OnInit {
   navToLaborLanding: boolean;
   nextButtonVisible = true;
   laborAsync = this.closeoutFacade.labor$;
+  breakdownAsync = this.closeoutFacade.breakdown$;
   finalPricingPayloadModel: FinalPricingPayloadModel;
-  alive= true;
-
+  alive = true;
+  paramObj = {};
+  
   @Output() finalPricingChanged: EventEmitter<FinalPricingPayloadModel> = new EventEmitter();
 
-  constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string, private router: Router) { }
+  constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string, private route: ActivatedRoute) { }
 
   ngOnInit() {
 
@@ -45,11 +47,28 @@ export class CloseoutComponent implements OnInit {
     this.currencyCode = getLocaleCurrencySymbol(this.locale);
     this.closeoutFacade.loadFinalPricing();
 
+    this.closeoutFacade.loadedFinalPricing$
+      .pipe(
+        takeWhile(() => this.alive),
+        withLatestFrom(this.closeoutFacade.finalPricing$)
+      )
+      .subscribe(([isLoaded, finalPricing]) => {
+        if (isLoaded) {
+          //making copy so component values are immutable and redux takes care of state change
+          this.finalPricingPayloadModel = { ...finalPricing };
+        }
+      });
 
-    this.closeoutFacade.finalPricing$.pipe(takeWhile(() => this.alive)).subscribe(x=>{
-      //making copy so component values are immutable and redux takes care of state change
-       this.finalPricingPayloadModel = {...x}; 
-  });
+    // Grab query parameters (https://alligator.io/angular/query-parameters/)
+    if (this.route.queryParamMap) {
+      this.route.queryParamMap.subscribe(params => {
+        this.paramObj = { ...params.keys, ...params };
+
+        if (this.paramObj["params"] && this.paramObj["params"]["startTab"]) {
+          this.showPanel(this.paramObj["params"]["startTab"]);
+        }
+      });
+    }
   }
 
   onSaveEquipment(e: EquipmentPayloadModel) {
@@ -200,7 +219,7 @@ export class CloseoutComponent implements OnInit {
         break;
 
       case 'final':
-      // Should never enter in here as the button should not be in the DOM
+        // Should never enter in here as the button should not be in the DOM
         break;
       case 'labor':
       default:
@@ -215,7 +234,7 @@ export class CloseoutComponent implements OnInit {
           this.showEquipment = false;
         }
         else //infers original navigation to this page where this.navToLaborLanding = false
-        {  
+        {
           this.nextButtonText = 'General Expenses';
           this.showLabor = false;
           this.showEquipment = true;
@@ -225,12 +244,12 @@ export class CloseoutComponent implements OnInit {
         this.showSubContractors = false;
         this.showFinal = false;
         break;
-    } 
+    }
   }
 
   onDataChange(e) {
-   // this.finalPricingChanged.emit(this.finalPricingPayloadModel);
-   this.closeoutFacade.saveFinalPricing(this.finalPricingPayloadModel);
+    // this.finalPricingChanged.emit(this.finalPricingPayloadModel);
+    this.closeoutFacade.saveFinalPricing(this.finalPricingPayloadModel);
   }
 
   onFocusInAction(e: any) {

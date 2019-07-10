@@ -9,10 +9,11 @@ describe('Reorder mulit page drawings test', ()=>{
     const drawingsPage = new DrawingsPage();
     const estimateName = generateUniqueName('ReorderMultiPageDrawingsTest');
 
-    beforeAll(async ()=>{        
+    beforeAll(async (done)=>{        
         await loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
         uploadFilesOneByOne('4PagePDF.pdf','E3.03 Level 3 Lighting Plan.pdf');
+        done();
     })
 
     afterAll(() => {

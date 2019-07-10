@@ -143,6 +143,8 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
             // TODO: Double check any missing props
             patch.replace(costPath, newValue);
             this.itemService.update(this.item.id, patch).subscribe(nullReturned => {
+                console.log("itemService patch succeeded: " + JSON.stringify(patch));
+                
                 FieldUtils.setFieldValue(this.costItem, fieldName, newValue);
                 
                  // we still tell the parent of this component about change in case it is interested (and it is)
@@ -152,8 +154,9 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
             },
             error => {
                 // TODO: show error state
-                console.log("error updating cost " + error);
-            });
+                console.log("itemService patch failed: " + error);
+                console.log("     Patch data: " + JSON.stringify(patch));
+                });
         }
     }
 

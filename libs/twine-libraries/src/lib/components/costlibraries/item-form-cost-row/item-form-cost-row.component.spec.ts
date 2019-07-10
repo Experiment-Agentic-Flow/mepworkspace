@@ -16,7 +16,7 @@ import { TextInputComponent } from "../../../common/textinput/TextInputComponent
 import { TextInputErrorComponent } from "../../../common/textinput/TextInputErrorComponent";
 import { ErrorMessagesComponent } from "../../../common/errormessages/ErrorMessagesComponent";
 import { ComboBoxComponent } from "../../../common/combobox/ComboBoxComponent";
-import { CheckBoxComboBoxComponent } from "../../../common/combobox/CheckboxComboBoxComponent";
+import { CheckBoxComboBoxComponent } from "../../../common/combobox/CheckBoxComboBoxComponent";
 import { CustomCheckBoxComponent } from "../../../common/checkbox/CustomCheckBoxComponent";
 import { MockMatIconComponent } from "../../../../test/TestHelper";
 import { Store } from '@ngrx/store';
@@ -30,6 +30,7 @@ import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype"
 import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 
+
 describe(ItemFormCostRowComponent.name, () => {
   let component: ItemFormCostRowComponent;
   let fixture: ComponentFixture<ItemFormCostRowComponent>;
@@ -41,7 +42,7 @@ describe(ItemFormCostRowComponent.name, () => {
 
     TestBed.configureTestingModule({
       declarations: [ 
-        ItemFormCostRowComponent, 
+        ItemFormCostRowComponent
       ],
       imports: [RouterTestingModule, MatIconModule, FormsModule, TwineCommonModule, HttpClientTestingModule],
       providers: [{provide: Store},

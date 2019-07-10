@@ -1,11 +1,35 @@
 import { WbsVM } from "./wbs";
+import { WbsTypeDto } from "libs/twine-persist/src/lib/wbses/models/wbstype.model";
 
 export class WbsTypeVM {
     id: string;
     code: string;
     name: string;
     order: number;
+    parentId: string; // Only need this if the hierarchy is not built at the service.
     parent: WbsTypeVM;
     wbses: WbsVM[];
     isJobCostCategory: boolean;
+
+    static fromDto(dto: WbsTypeDto): WbsTypeVM {
+        const vm = new WbsTypeVM();
+
+        vm.id = dto.id;
+        vm.code = dto.code;
+        vm.isJobCostCategory = dto.isJobCostCategory;
+        vm.name = dto.name;
+        vm.order = dto.order;
+        vm.parentId = dto.parentWorkBreakDownTypeId;
+        
+        //vm.wbses = ???
+
+        return vm;
+    }
+
+    static buildHierarchy(wbsTypes: WbsTypeVM[]) {
+        wbsTypes.forEach(wbsType => {
+            if(wbsType.parentId)
+                wbsType.parent = wbsTypes.firstOrDefault(wt => wt.id === wbsType.parentId);
+        })
+    }
 }

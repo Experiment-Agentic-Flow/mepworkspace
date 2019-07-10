@@ -56,12 +56,9 @@ export class PicklistsEffects {
           systems: action.payload
         }
         // Your custom REST 'load' logic goes here. For now just return an empty list...
-        return this.itemService.saveEstimateSystemSetup(systemSetupPayloadRec)
-          .pipe(
-            switchMap(data =>
-              [
-                new CreateSystemCreated(data),
-              ]));
+        return this.itemService.saveEstimateSystemSetup(systemSetupPayloadRec).pipe(map (data =>  {
+          return new CreateSystemCreated(data);
+        }));
       },
 
       onError: (action: CreateSystem, error) => {

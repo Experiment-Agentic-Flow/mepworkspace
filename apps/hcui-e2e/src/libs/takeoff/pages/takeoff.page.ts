@@ -33,5 +33,10 @@ export class TakeoffPage {
         await this.summaryDropDownLink.click();
         await browserWaitUntilUrlIs(browser.baseUrl + '/summary',20000);
     }
+
+    async clickSystmesLink() {
+        await this.systemsDropDownLink.click();
+        await browserWaitUntilUrlIs(browser.baseUrl + '/picklist', 12000);
+    }
 }
 

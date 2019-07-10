@@ -1,7 +1,7 @@
 .upload-card{
-    border: none;
-    box-shadow: 0px 0px 3px rgba(0,0,0,0.11);
-    margin-bottom: 104px;
+  border: none;
+  box-shadow: 0px 0px 3px rgba(0,0,0,0.11);
+  margin-bottom: 104px;
 }
 
 .upload-title {
@@ -20,8 +20,17 @@
     box-shadow: 0 -1px 0 0 #E2E2E7;
 }
 
-.row.search-list-holder .col{
+.row.search-list-holder .col {
     padding: 0px;
+}
+
+.row.no-drawings .col {
+    padding-bottom: 24px;
+}
+
+.row.no-drawings .col #systems-link {
+  color: #197CB6;
+  font-weight: bold;
 }
 
 .card.upload-card .card-body{

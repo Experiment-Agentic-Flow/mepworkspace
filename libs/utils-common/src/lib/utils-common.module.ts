@@ -7,12 +7,15 @@ import { VersionComponent } from './components/version/version.component';
 import { UtilsConfig } from './config/models/UtilsConfig';
 import { UtilsConfigService } from './config/services/utils-config.service';
 
+import { CookieService } from 'ngx-cookie-service';
+
 @NgModule({
   imports: [CommonModule],
   declarations: [BusyDirective, VersionComponent],
   exports:[BusyDirective, VersionComponent],
   providers:[
-    ToastService
+    ToastService,
+    CookieService
     ]
 })
 export class UtilsCommonModule {

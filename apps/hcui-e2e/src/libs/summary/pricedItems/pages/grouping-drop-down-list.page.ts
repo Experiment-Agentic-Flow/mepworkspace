@@ -1,41 +1,55 @@
 import { browser, by, promise, protractor, ElementArrayFinder, ElementFinder } from 'protractor';
-import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf } from '../../../common/utils/browser-wait-helper.util';
-import { PricedItemsGridColumns, PricedItemsPage } from './priced-items.page';
+import { PricedItemsGridColumns } from './priced-items.page';
 
 export class GroupingDropDownList {
     pricedItemsGrid = browser.element(by.id('priced-items-grid'));
-    groupPicker = this.pricedItemsGrid.element(by.id('group-picker')).element(by.className('dx-dropdowneditor-icon'));
-    allGrouptemsInTheList = browser.element.all(by.css('div[data-test^="group-item:"]'));
 
-    async groupByColumn(column: PricedItemsGridColumns) {
-        await this.displayGroupPickerDropDownList();
-        await browser.element(by.css('[data-test="group-item:' + column + '"]')).click();
-        await this.closeGroupPickerDropDownList();
+    getGroupSelectBox(groupLevel: number): ElementFinder { return this.pricedItemsGrid.element(by.css('select[id="group-select-' + groupLevel + '"]')) };
+    getClearGroupIcon(groupLevel: number): ElementFinder { return this.pricedItemsGrid.element(by.css('[id="group-clear-' + groupLevel + '"]')) };
+    getAllGroupByColumnElementsInDropDownList(groupLevel: number): ElementArrayFinder { 
+        return this.getGroupSelectBox(groupLevel).all(by.tagName('option ')).filter((group) => {
+            return group.getAttribute('value').then((groupValue) => {
+                return groupValue !== 'undefined';
+            })
+        })
+    };
+
+    async getNumberOfGroupByColumnsInDropDownList(groupLevel: number){
+        const noOfAllGroupByColumns = await this.getAllGroupByColumnElementsInDropDownList(groupLevel).count();
+        return noOfAllGroupByColumns-1;
     }
 
-    async ungroupByColumn(column: PricedItemsGridColumns) {
-        await this.displayGroupPickerDropDownList();
-        await browser.element(by.css('[data-test="group-item:' + column + '"]')).click();
-        await this.closeGroupPickerDropDownList();
+    async groupByColumn(column: PricedItemsGridColumns, groupLevel: number) {
+        await this.getGroupSelectBox(groupLevel).click();
+        await this.getAllGroupByColumnElementsInDropDownList(groupLevel).filter((group) => {
+            return group.getAttribute('value').then((groupValue) => {
+                return groupValue === column;
+            })
+        }).first().click();
     }
 
-    async displayGroupPickerDropDownList() {
-        await this.groupPicker.click();
+    async ungroupByColumn(column: PricedItemsGridColumns, groupLevel: number) {
+        await this.getClearGroupIcon(groupLevel).click();
     }
 
-    async closeGroupPickerDropDownList() {
-        await this.groupPicker.click();
+    async isGroupSelectBoxDisplayed(groupLevel): promise.Promise<boolean> {
+        return this.getGroupSelectBox(groupLevel).isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false
+        })
     }
 
-    async getGroupByColumnNamesInGroupPickerList(): promise.Promise<string[]> {
+    async getAllGroupByColumnNamesDisplayedInDropDownList(groupLevel: number): promise.Promise<string[]> {
         const groupByColumns = [];
-
-        const noOfGroupItemssInGroupPicker = await this.allGrouptemsInTheList.count();
-
-        for(let listIndex = 0; listIndex <= noOfGroupItemssInGroupPicker-1; listIndex++) {
-            groupByColumns.push(await this.allGrouptemsInTheList.get(listIndex).getText());
+        const noOfGroupItemssInGroupPicker = await this.getAllGroupByColumnElementsInDropDownList(groupLevel).count();
+        
+        for (let listIndex = 0; listIndex <= noOfGroupItemssInGroupPicker - 1; listIndex++) {
+            groupByColumns.push(await this.getAllGroupByColumnElementsInDropDownList(groupLevel).get(listIndex).getText());
         }
+        
+        await browser.actions().sendKeys(protractor.Key.ESCAPE).perform();
 
         return Promise.all(groupByColumns);
-    }   
+    }
 }

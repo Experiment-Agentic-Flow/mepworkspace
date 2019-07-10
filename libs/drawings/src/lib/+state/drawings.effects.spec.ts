@@ -16,6 +16,7 @@ import { DrawingsConfig } from '../config/drawings.config';
 import { ToastService } from '@hcworkspace/utils-common';
 import { ScalesService } from '../services/scales.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { StateService } from '../application-services/state.service';
 
 describe('DrawingsEffects', () => {
   let actions$: Observable<any>;
@@ -58,6 +59,7 @@ describe('DrawingsEffects', () => {
         { provide: ScalesService, useFactory: () => scalesServiceStub },
         { provide: DrawingsConfig, useFactory: () => drawingsConfig },
         { provide: ToastService, useFactory: () => toastServiceStub },
+        { provide: StateService, useValue: {} },
         provideMockActions(() => actions$)
       ]
     });
@@ -67,18 +69,49 @@ describe('DrawingsEffects', () => {
 
   describe('loadDrawings$', () => {
     it('should return a drawings loaded action with a payload of drawings for the specified id', () => {
-      actions$ = hot('a', { a: new LoadDrawings() });
+      actions$ = of(new LoadDrawings());
 
-      const drawingsServiceStub = TestBed.get(DrawingsService);
-      spyOn(drawingsServiceStub, 'getDrawingsForEstimate').and.callFake(() => of(['A', 'B']));
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.selectedEstimateId$ = of('estimate-id');
 
-      expect(subject.loadDrawings$).toBeObservable(
-        hot('a', { a: new DrawingsLoaded(<any>['A', 'B']) })
-      );
+      const drawingsService: DrawingsService = TestBed.get(DrawingsService);
+      drawingsService.getDrawingsForEstimate = () => <any>of([{ id: 'A' }, { id: 'B' }]);
+
+      const emissions = [];
+      subject.loadDrawings$.subscribe(v => emissions.push(v));
+
+      expect(emissions).toEqual([new DrawingsLoaded(<any>jasmine.arrayContaining([{ id: 'A', isPhysicalDrawing: true }, { id: 'B', isPhysicalDrawing: true }]))]);
+    });
+
+    it('should append the no drawing placeholder', () => {
+      actions$ = of(new LoadDrawings());
+
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.selectedEstimateId$ = of('estimate-id');
+
+      const drawingsService: DrawingsService = TestBed.get(DrawingsService);
+      drawingsService.getDrawingsForEstimate = () => <any>of([{ id: 'A'}, { id: 'B' }]);
+
+      const emissions = [];
+      subject.loadDrawings$.subscribe(v => emissions.push(v));
+
+      expect(emissions).toEqual([
+        new DrawingsLoaded(<any>jasmine.arrayContaining([{
+          id: 'estimate-id',
+          estimateId: 'estimate-id',
+          name: 'No drawing',
+          imagePath: 'data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg"%3E%3C/svg%3E',
+          isPhysicalDrawing: false,
+
+          order: 1000000 }]))
+      ]);
     });
 
     it('should handle errors by returning a drawings load error action and notify the user', () => {
       actions$ = hot('a', { a: new LoadDrawings() });
+
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.selectedEstimateId$ = of('estimate-id');
 
       const drawingsServiceStub = TestBed.get(DrawingsService);
       spyOn(drawingsServiceStub, 'getDrawingsForEstimate').and.returnValue(throwError('error loading drawings'));
@@ -94,9 +127,7 @@ describe('DrawingsEffects', () => {
   });
 
   describe('convertDrawing$', () => {
-
-    it('should emit LoadDrawings and ConvertDrawingSuccess actions with the payload of the converted drawing Id ', () => {
-      
+    it('should emit LoadDrawings and ConvertDrawingSuccess actions with the payload of the converted drawing Id ', () => {    
       actions$ = hot('-a', { a: new ConvertDrawing('convert-id', 'filename', 'estimate-id') });
 
       const drawingsServiceStub = TestBed.get(DrawingsService);
@@ -107,8 +138,7 @@ describe('DrawingsEffects', () => {
       );
     });
 
-    it('should provide a message to the user when an error occurs', () => {
-      
+    it('should provide a message to the user when an error occurs', () => {  
       actions$ = hot('a', { a: new ConvertDrawing('convert-id', 'filename.pdf', 'estimate-id') });
 
       const drawingsServiceStub = TestBed.get(DrawingsService);
@@ -162,7 +192,6 @@ describe('DrawingsEffects', () => {
     });
 
     it('should call the toast service on failure', () => {
-
       actions$ = hot('a', { a: new DeleteDrawing('drawing-id') });
 
       const drawingsServiceStub = TestBed.get(DrawingsService);
@@ -177,7 +206,6 @@ describe('DrawingsEffects', () => {
     });
 
     it('should emit a LoadDrawings action on failure', () => {
-
       actions$ = hot('-a-', { a: new DeleteDrawing('drawing-id') });
 
       const drawingsServiceStub = TestBed.get(DrawingsService);
@@ -189,7 +217,6 @@ describe('DrawingsEffects', () => {
   });
 
   describe('editDrawingName$', () => {
-
     it('should call updateDrawing with correct params', () => {
       actions$ = hot('a', { a: new EditDrawingName('drawingId', 'new name', 'old name') });
 
@@ -228,7 +255,6 @@ describe('DrawingsEffects', () => {
   });
 
   describe('editDrawingOrder$', () => {
-
     it('it should call the drawings service to update the order with the correct values', () => {
       actions$ = hot('a', { a: new EditDrawingOrder('drawing-a', 2, 1) });
 

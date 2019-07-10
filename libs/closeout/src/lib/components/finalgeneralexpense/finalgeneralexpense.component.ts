@@ -1,5 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { GeneralExpensePricingModel } from '@hcworkspace/persist';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-finalgeneralexpense',
@@ -11,7 +12,7 @@ export class FinalgeneralexpenseComponent implements OnInit {
   @Input() generalExpensePricingModel: GeneralExpensePricingModel;
   @Output() generalExpenseChanged: EventEmitter<GeneralExpensePricingModel> = new EventEmitter();
    
-  constructor() { }
+  constructor(private router: Router) { }
 
   ngOnInit() { 
   }
@@ -21,7 +22,7 @@ export class FinalgeneralexpenseComponent implements OnInit {
   }
 
   onViewGeneralExpense(){
-    
+    this.router.navigate(['/closeout'], { queryParams: { startTab: 'ge' } });
   }
 
   onFocusInAction(e: any) {

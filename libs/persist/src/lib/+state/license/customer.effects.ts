@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { CustomerState } from './customer.reducer';
-import { map, switchMap, mapTo } from 'rxjs/operators'
+import { map, switchMap } from 'rxjs/operators'
 
 
 import {
@@ -10,17 +10,11 @@ import {
   CustomerLoaded,
   CustomerLoadError,
   CustomerActionTypes,
-  SaveCustomer,
-  SaveCustomerError,
-  CustomerSaved,
   CustomerSelected,
-  CustomerSelectedError,
   SelectCurrentCustomer,
-  RemoveCustomerClaim,
 
 } from './customer.actions';
 import { RestLicenseService } from '../../license/services/rest-license.service';
-import { SetToken, AuthActionTypes } from '../authenticate/actions/actions';
 import { CustomerClaimAdded } from './license.actions';
 
 
@@ -30,13 +24,6 @@ export class CustomerEffects {
   loadCustomer$ = this.dataPersistence.fetch(CustomerActionTypes.LoadCustomer, {
     run: (action: LoadCustomer, state: CustomerState) => {
       return this.restlicenseService.getCustomers().pipe(map(data => {
-        //empty is an error
-        if (!data) {
-          return new CustomerLoadError('no customers for user');
-        }
-        if (data.length === 0) {
-          return new CustomerLoadError('no customers for user');
-        }
         return new CustomerLoaded(data);
       }));
     },

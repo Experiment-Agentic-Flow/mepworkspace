@@ -22,6 +22,5 @@ export interface TwinePersistConfig {
     trialproductSKU: string;
     licenseURIv2: string;
     authenticationURIv2: string;
-
-
+    featureFlagURI: string;
 }

@@ -11,4 +11,5 @@ export class LibraryDataDto {
     wbs: WbsDto[];
     costCenters: CostCenterDto[];
     enablePricing: boolean;
+    isOnline: boolean;
 }
