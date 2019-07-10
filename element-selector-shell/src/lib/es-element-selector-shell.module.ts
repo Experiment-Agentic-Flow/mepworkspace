@@ -16,7 +16,7 @@ import { HttpClientModule } from '@angular/common/http';
     CommonModule,
     HttpClientModule,
     DxTreeViewModule,
-    StoreModule.forRoot({ reducer }),
+    StoreModule.forFeature('ElementSelector', reducer),
     EffectsModule.forRoot([ESEffects])
   ],
   declarations: [
