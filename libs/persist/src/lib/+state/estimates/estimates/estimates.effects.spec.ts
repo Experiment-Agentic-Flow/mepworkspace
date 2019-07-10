@@ -77,7 +77,7 @@ describe('EstimatesEffects', () => {
   });
 
   describe('createEstimate$', () => {
-    xit('should emit actions for both estimate created, with the payload of the created estimate and estimate selected, with the id of the created estimate', () => {
+    it('should emit actions for estimate created, with the payload of the created estimate', () => {
       
       const restEstimateServiceStub = TestBed.get(RestEstimateService);
 
@@ -88,7 +88,7 @@ describe('EstimatesEffects', () => {
      
       actions$ = hot('-a', { a: new CreateEstimate(<any>{ id: 'estimate-id'}) });
       
-      expect(subject.createEstimate$).toBeObservable(hot('-(ab)', { a: new EstimateCreated(<any>{ id: 'estimate-id' }), b: new EstimateSelected('estimate-id') } ));
+      expect(subject.createEstimate$).toBeObservable(hot('-a', { a: new EstimateCreated(<any>{ id: 'estimate-id' }) } ));
     });
 
     it('should emit an error action when there has been error creating an estimate', () => {
