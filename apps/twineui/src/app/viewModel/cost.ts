@@ -51,6 +51,16 @@ export class CostVM {
     
         if (dto.costTypeId && systemCostTypes) {
             vm.costType = systemCostTypes.firstOrDefault(ct => ct.id == dto.costTypeId);
+
+            if ( ! vm.costType) {
+                  // TODO remove this hack when we can count on some fresh db's being created
+                vm.costType = systemCostTypes.firstOrDefault(ct => ct.id == "~" + dto.costTypeId);
+                }
+
+            if ( ! vm.costType) {
+                // TODO remove this hack when we can count on some fresh db's being created
+                vm.costType = systemCostTypes.firstOrDefault(ct => "~" + ct.id == dto.costTypeId);
+            }
         }
 
         return vm;

@@ -70,6 +70,12 @@ const trialRequestSucceeded = createSelector(
   (state: LicenseState) => state.trialRequestSucceeded
 );
 
+
+const trialExpired = createSelector(
+  getLicenseState,
+  (state: LicenseState) => state.trialExpired
+);
+
 const featureFlagsAcquired = createSelector(
   getLicenseState,
   (state: LicenseState) => state.flagsLoaded
@@ -102,6 +108,7 @@ export const licenseQuery = {
   licenseValid,
   validationComplete,
   trialRequestSucceeded,
+  trialExpired,
   featureFlagsAcquired,
   featureFlagData
 };
