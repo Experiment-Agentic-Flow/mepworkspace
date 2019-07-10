@@ -1,24 +1,26 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ManagePicklistComponent } from './manage-picklist.component';
-import { PersistConfigService, MeasurementSystem, PickListViewModelClass } from '@hcworkspace/persist';
+import { PersistConfigService, MeasurementSystem, PickListViewModelClass, SystemOrder } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-
+import { ColorselectorComponent } from '@hcworkspace/share';
+import { MockComponent } from 'ng-mocks';
 describe('ManagePicklistComponent', () => {
   let subject: ManagePicklistComponent;
   let fixture: ComponentFixture<ManagePicklistComponent>;
   let storeStub: Store<any>;
 
   beforeEach(async(() => {
-    storeStub = <any>{ select() { return of(); }, dispatch() {}, pipe() {} };
+    storeStub = <any>{ select() { return of(); }, dispatch() { }, pipe() { } };
     TestBed.configureTestingModule({
       imports: [
         DevextremeTestDoublesModule,
-        HttpClientTestingModule,
+        HttpClientTestingModule
       ],
-      declarations: [ManagePicklistComponent],
+      declarations: [ManagePicklistComponent,
+        MockComponent(ColorselectorComponent)],
       providers: [
         { provide: Store, useFactory: () => storeStub },
         { provide: PersistConfigService, useValue: {} },
@@ -44,38 +46,46 @@ describe('ManagePicklistComponent', () => {
       measurementSystem: MeasurementSystem.UsScale
     }
 
-    const stringOfSystems: string[] = new Array("test1", "test2", "test3", "test4");
-  subject.allpicklists = [{
-    id: '123',
-    tid: '111',
-    context: null,
-    name: null,
-    used: false,
-    imageBase64: null,
-    estimateId: null,
-    parts: null,
-    systems: stringOfSystems,
-    createdDate: null,
-    modifiedDate: null,
-    jobItem: false
-  }];
-  subject.picklistsForSystem = [{
-    id: '123',
-    tid: '111',
-    context: null,
-    name: null,
-    used: false,
-    imageBase64: null,
-    estimateId: null,
-    parts: null,
-    systems: stringOfSystems,
-    createdDate: null,
-    modifiedDate: null,
-    jobItem: false
-  }];
 
-  fixture.detectChanges();
-});
+    const systemOrder: SystemOrder[] = new Array<SystemOrder>();
+    const systemOrderView: SystemOrder = {
+      systemId: null,
+      order: null
+    };
+    systemOrderView.systemId = '123';
+    systemOrderView.order = 1;
+    systemOrder.push(systemOrderView);
+    subject.allpicklists = [{
+      id: '123',
+      tid: '111',
+      context: null,
+      name: null,
+      used: false,
+      imageBase64: null,
+      estimateId: null,
+      parts: null,
+      systemOrder: systemOrder,
+      createdDate: null,
+      modifiedDate: null,
+      jobItem: false
+    }];
+    subject.picklistsForSystem = [{
+      id: '123',
+      tid: '111',
+      context: null,
+      name: null,
+      used: false,
+      imageBase64: null,
+      estimateId: null,
+      parts: null,
+      systemOrder: systemOrder,
+      createdDate: null,
+      modifiedDate: null,
+      jobItem: false
+    }];
+
+    fixture.detectChanges();
+  });
 
 
   it('should create', () => {
@@ -89,31 +99,31 @@ describe('ManagePicklistComponent', () => {
   })
 
   it('should emit on form submit', () => {
-    subject.newPicklistForm = <any>{ instance: { resetValues() {}, validate() {return {isValid:true}} } };
-    spyOn( subject.saveSystemWithPicklist, 'emit');
+    subject.newPicklistForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
+    spyOn(subject.saveSystemWithPicklist, 'emit');
     subject.onNewPicklistFormSubmit(null);
     fixture.detectChanges();
     expect(subject.saveSystemWithPicklist.emit).toHaveBeenCalled();
-  } ) 
+  })
 
   it('should emit on validate', () => {
     subject.newPicklist = new PickListViewModelClass();
     subject.newPicklist.id = 'id';
     spyOn(subject.picklistNameUniqueEmit, 'emit');
-    subject.validateCallBackPicklistNotTaken( { value: 'foo'});
+    subject.validateCallBackPicklistNotTaken({ value: 'foo' });
     fixture.detectChanges();
     expect(subject.picklistNameUniqueEmit.emit).toHaveBeenCalled();
   })
 
   it('should be false on cancel', () => {
-    subject.newPicklistForm = <any>{ instance: { resetValues() {}, validate() {return {isValid:true}} } };
+    subject.newPicklistForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
     subject.onCancel(null);
     fixture.detectChanges();
     expect(subject.addPicklistPopupVisible).toBeFalsy();
   })
 
   it('should be false on cancel import', () => {
-    subject.importPicklistForm = <any>{ instance: { resetValues() {}, validate() {return {isValid:true}} } };
+    subject.importPicklistForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
     subject.onCancelImport(null);
     fixture.detectChanges();
     expect(subject.importPicklistPopupVisible).toBeFalsy();

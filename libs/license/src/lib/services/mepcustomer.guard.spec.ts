@@ -119,11 +119,12 @@ describe('MepcustomerGuard', () => {
     expect(gguard.validateCustomer()).toBeObservable(expected$);
   });
 
-  xit('canActivate should call wait for claim', async () => {
+  it('canActivate should call wait for claim', async () => {
     const testFacade = TestBed.get(CustomerFacade);
-    spyOnProperty(testFacade, 'loaded$').and.returnValue(cold('kk', { k: true}));
+    spyOnProperty(testFacade, 'loaded$').and.returnValue(hot('k', { k: true}));
+    spyOn(gguard, 'isValid').and.returnValue(  hot('c', {c: true}));
 
-    const expected$ = cold('-d', { d: true });
+    const expected$ = hot('d', { d: true });
     expect(gguard.canActivate()).toBeObservable(expected$);
   });
 

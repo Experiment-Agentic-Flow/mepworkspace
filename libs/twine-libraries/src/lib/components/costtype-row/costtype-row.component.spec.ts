@@ -10,7 +10,7 @@ import { MatIconModule } from '@angular/material';
 import { TextInputErrorComponent } from '../../common/textinput/TextInputErrorComponent';
 import { FormsModule } from '@angular/forms';
 import { ErrorMessagesComponent } from '../../common/errormessages/ErrorMessagesComponent';
-import { CosttypesFacade, CostTypeDto } from '@hcworkspace/twine-persist';
+import { CosttypesFacade } from '@hcworkspace/twine-persist';
 import { of } from 'rxjs';
 import { Store, StoreModule } from '@ngrx/store';
 import { CosttypeTableComponent } from '../costtypes/costtypes.component';
@@ -20,6 +20,8 @@ import { PrimaryButtonComponent } from '../../common/buttons/PrimaryButtonCompon
 import { TestHelper } from '../../../test/TestHelper';
 import { DropdownItem } from '../../common/BaseDropdown';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
+import {CosttypesettingsComponent} from '../costtypesettings/costtypesettings.component'
+import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
 
 describe('CosttypeRowComponent', () => {
   let component: CosttypeRowComponent;
@@ -30,6 +32,9 @@ describe('CosttypeRowComponent', () => {
       get allCosttypes$() {
         return of([]);
       },
+      get createdId$() {
+        return of([]);
+      },
       loadAllCostTypes() {},
       createCostType: () => {},
       editCostType: () => {}
@@ -37,6 +42,7 @@ describe('CosttypeRowComponent', () => {
     TestBed.configureTestingModule({
       declarations: [
         CosttypeRowComponent,
+        CosttypesettingsComponent,
         TextInputComponent,
         ComboBoxComponent,
         MoreMenuComponent,
@@ -46,7 +52,8 @@ describe('CosttypeRowComponent', () => {
         CosttypeTableComponent,
         ComboTitleComponent,
         IconButtonComponent,
-        PrimaryButtonComponent
+        PrimaryButtonComponent,
+        SidePanelComponent        
       ],
       imports: [RouterTestingModule, MatIconModule, FormsModule, StoreModule.forRoot({})],
       providers: [{ provide: Store }, { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub }]
@@ -94,22 +101,22 @@ describe('CosttypeRowComponent', () => {
     helper.mustHaveIds(['cost-type-more-menu']);
   });
 
-  it('should not create cost category name with more than 30 characters', () => {
-    // Entered 31 characters
-    component.name.value = 'abcdefghijklmnopqrstuvwxyz12345';
+  it('should not create cost category name with more than 100 characters', () => {
+    // Entered 101 characters
+    component.name.value = 'abcdefghijklmnopqrstuvwxyz1234567abcdefghijklmnopqrstuvwxyz1234567abcdefghijklmnopqrstuvwxyz123456789';
     component.validateNameKey();
     fixture.detectChanges();
     expect(component.name.errorCode).toBeTruthy();
     expect(component.name.errorCode).toBe('FieldDataError_FieldMustBeFewerChars');
   });
 
-  it('should create cost type with valid name', () => {
-    component.name.value = 'ABCD';
-    const costTypesFacadeStub = TestBed.get(CosttypesFacade);
-    const newCostTypeSpy = spyOn(costTypesFacadeStub, 'createCostType').and.callThrough();
-    component.applyNameChanges();
-    expect(newCostTypeSpy).toHaveBeenCalled();
-  });
+  // it('should create cost type with valid name', () => {
+  //   component.name.value = 'ABCD';
+  //   const costTypesFacadeStub = TestBed.get(CosttypesFacade);
+  //   const newCostTypeSpy = spyOn(costTypesFacadeStub, 'createCostType').and.callThrough();
+  //   component.applyNameChanges();
+  //   expect(newCostTypeSpy).toHaveBeenCalled();
+  // });
 
   // it('can edit created cost type', () => {
   //   component.name.value = 'ABCD';
@@ -127,10 +134,10 @@ describe('CosttypeRowComponent', () => {
   it('should display default cost types in dropdown', () => {
     const helper = new TestHelper(fixture.debugElement);
     const costTypesEle = helper.getElementById('cost-types');
-    expect(costTypesEle.textContent).toContain(component.costTypes[0].name);
-    expect(costTypesEle.textContent).toContain(component.costTypes[1].name);
-    expect(costTypesEle.textContent).toContain(component.costTypes[2].name);
-    expect(costTypesEle.textContent).toContain(component.costTypes[3].name);
-    expect(costTypesEle.textContent).toContain(component.costTypes[4].name);
+    expect(costTypesEle.textContent).toContain(component.costTypesTemplates[0].name);
+    expect(costTypesEle.textContent).toContain(component.costTypesTemplates[1].name);
+    expect(costTypesEle.textContent).toContain(component.costTypesTemplates[2].name);
+    expect(costTypesEle.textContent).toContain(component.costTypesTemplates[3].name);
+    expect(costTypesEle.textContent).toContain(component.costTypesTemplates[4].name);
   });
 });

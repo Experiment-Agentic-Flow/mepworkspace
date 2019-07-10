@@ -2,17 +2,15 @@ import { browser } from 'protractor';
 import { createNewEstimates, deleteAllEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util'
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { uploadFilesOneByOne } from '../utils/upload-helper.util';
-import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 
 describe('Redirect to takeoff - Refreshing drawing page with uploaded file test:', () => {
-    const secondaryNavigationPage = new SecondaryNavigationPage();
-
     const estimateName = generateUniqueName('RefreshingDrawingPage-WithUploadedFile-Test');
 
-    beforeAll(async () => {
+    beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
+        done();
     })
 
     afterAll(() => {

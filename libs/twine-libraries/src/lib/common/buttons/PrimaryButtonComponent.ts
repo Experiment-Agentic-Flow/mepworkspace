@@ -25,6 +25,7 @@ export class PrimaryButtonComponent extends TextButton {
     // onButton won't fire if routerLink is set
     @Input() routerLink: string;
     @Input() isButtonMedium: boolean = false;
+    @Input() isColorChanged: boolean = false;
 
     constructor(private router: Router) {
         super();

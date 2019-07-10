@@ -121,7 +121,7 @@
 
       <button *ngIf="customScale" class="btn btn-primary btn-block" id="btnSetCalibratedScale2" [disabled]="!calculatedScale" (click)="setCalibratedScale()">Set Scale</button>
 
-      <button *ngIf="customScale" id="btnSelectPresetScale" class="btn btn-link btn-block" (click)="customScale = false; cancelCalibrate()">Cancel</button>
+      <button *ngIf="customScale" id="btnSelectPresetScale" class="btn btn-cancel btn-block" (click)="customScale = false; cancelCalibrate()">Cancel</button>
 
       <button *ngIf="!customScale" id="btnMeasureScale" class="btn btn-primary btn-block" (click)="customScale = true">Draw Scale</button>
     </div>

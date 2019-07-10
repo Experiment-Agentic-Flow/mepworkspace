@@ -3,7 +3,7 @@ import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { DrawingsState } from './drawings.reducer';
 import { DrawingsService } from '../services/drawings.service';
-import { concatMap, skip, catchError, mergeMap, mapTo, map } from 'rxjs/operators';
+import { concatMap, skip, catchError, mergeMap, mapTo, map, filter, take } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { ToastService } from '@hcworkspace/utils-common';
 import {
@@ -30,6 +30,7 @@ import {
   EditDrawingRotationError
 } from './drawings.actions';
 import { ScalesService } from '../services/scales.service';
+import { StateService } from '../application-services/state.service';
 
 @Injectable()
 export class DrawingsEffects {
@@ -38,14 +39,32 @@ export class DrawingsEffects {
     private drawingService: DrawingsService,
     private actions$: Actions,
     private toastService: ToastService,
-    private scalesService: ScalesService
+    private scalesService: ScalesService,
+    private stateService: StateService
   ) {}
 
   @Effect()
   loadDrawings$ = this.dataPersistence.fetch(DrawingsActionTypes.LoadDrawings, {
     run: (action: LoadDrawings, state: DrawingsState) => {
-      return this.drawingService
-        .getDrawingsForEstimate().pipe(map(data => new DrawingsLoaded(data)));
+      return this.stateService.selectedEstimateId$.pipe(
+        take(1),
+        concatMap(estimateId => this.drawingService.getDrawingsForEstimate(estimateId).pipe(map(data => { 
+          data = data.map(d => {
+            d.isPhysicalDrawing = true;
+            return d;
+          });
+          
+          data.push(<any>{
+            id: estimateId,
+            estimateId,
+            name: 'No drawing',
+            imagePath: 'data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg"%3E%3C/svg%3E',
+            isPhysicalDrawing: false,
+            order: 1000000 });
+            
+          return new DrawingsLoaded(data);
+        })))
+      );
     },
     onError: (action: LoadDrawings, error) => {
       this.toastService.error('Error loading drawings');

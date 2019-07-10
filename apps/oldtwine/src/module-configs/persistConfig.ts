@@ -24,6 +24,7 @@ export const persistConfig: PersistConfig = {
         productSKUv2: '',
         trialproductSKU: '',
         licenseURIv2: '',
-        authenticationURIv2: ''
+        authenticationURIv2: '',
+        featureFlagURI: ''
     
   }

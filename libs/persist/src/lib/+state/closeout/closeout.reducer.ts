@@ -64,6 +64,37 @@ export const initialCloseoutState: CloseoutState = {
   breakdownLoaded: false
 };
 
+export class FinalPricingModel
+{
+    estimateId: string;
+    materialSubTotal?: number;
+}
+
+export class PricedItemCopy {
+  id: string;
+  fittingId: string;
+  system: string;
+  material: string;
+  materialImage: string;
+  itemDescription: string;
+  itemType: string;
+  manufacturer: string;
+  size: string;
+  quantity: number;
+  quantityUnit: string;
+  price: number;
+  priceUnit: string;
+  discountMultiplier: number;
+  discountMultiplierManuallyChanged: boolean;
+  netPrice: number;
+  netPriceManuallyChanged: boolean;
+  laborHours: number;
+  laborHoursManuallyChanged: boolean;
+  laborFactor: number;
+  subProductName = 'default';
+  drawingName: string
+}
+
 export function closeoutReducer(state: CloseoutState = initialCloseoutState, action: CloseoutAction): CloseoutState {
   switch (action.type) {
     case CloseoutActionTypes.LaborStarted: {

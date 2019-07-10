@@ -32,6 +32,7 @@ describe(ChipWbsBoxComponent.name, () => {
         fixture = TestBed.createComponent(ChipWbsBoxComponent);
         component = fixture.componentInstance;
         component.id = "wbsbox";
+        component.maxLength = 30;
         component.config = new Type2ChipConfig();
         // Needed or test may fail
         component.itemsSource = [];
@@ -76,11 +77,13 @@ describe(ChipWbsBoxComponent.name, () => {
         expect(component.textInput.focused).toBeTruthy;
     });
 
-    it("should not create with chip-wbs more than 50 char length", () => {
-        const maxLength = "abcdefghijABCDEFGHIJ012345~!@#$%^&*()_+|}{:?><abcdefghijklmn"
+    it("should not create with chip-wbs more than 30 char length", () => {
+        // Giving input as 31 characters
+        const maxLength = "abcdefghijABCDEFGHIJ012345~!@#$"
         component.textInput.value = maxLength;
         component.validateNameKey();
         expect(component.textInput.errorCode).toBeTruthy();
+        expect(component.textInput.errorCode).toBe('FieldDataError_FieldMustBe30Chars');
     });
 
     it("should be focused", () => {

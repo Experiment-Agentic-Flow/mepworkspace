@@ -1,17 +1,9 @@
-import { element, by, protractor, browser } from "protractor";
-import { CostLibraryCreationWizard } from "./costLibraryCreationWizard";
-import { BrowserWaitHelper } from "../utils/browserWaitHelper.util";
+import { element, by, browser } from "protractor";
 import { Common } from "../utils/common.util";
 import { MyGlobals } from "../../../../apps/oldtwine-e2e/globals";
 
-const costLibraryCreationWizard = new CostLibraryCreationWizard();
-const browserWaitHelper = new BrowserWaitHelper();
 const common = new Common();
-
-const jsonCostLibraryCreationWizard = require('../testData/costLibraryCreationWizardData.json')
 const jsonCostLibrarySectionData = require('../testData/costLibrarySectionData.json')
-
-const newCLName = common.fnRandomChar();
 
 export class Libraries {
     librariesHeader = element(by.id("title-header-text"));
@@ -37,19 +29,6 @@ export class Libraries {
     // element(by.css("input[class='delete-textinput ng-pristine ng-valid ng-touched']"));
     cancelButton = element.all(by.css("primary-button[text='CANCEL']"));
     deleteButton = element.all(by.css("button[ng-reflect-ng-class='text-button-medium,text-button']"));
-
-    //Method to create new cost library using dynamic cost library name
-    createNewCostLibrary(): void {
-        this.newLibraryButton.sendKeys(protractor.Key.ENTER, protractor.Key.DOWN, protractor.Key.DOWN, protractor.Key.ENTER);
-        browserWaitHelper.waitForTextToBePresentInElement(costLibraryCreationWizard.wizard1Header, jsonCostLibraryCreationWizard.titles.page1Title);
-        costLibraryCreationWizard.nextButton.click().then(() => {
-            common.clearTextFieldAndInputText(costLibraryCreationWizard.clNameInputText, newCLName);
-            browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-            costLibraryCreationWizard.retrieveDynamicInputEnteredIntoCLName();
-        }).then(() => {
-            costLibraryCreationWizard.createButton.click();
-        })
-    }
 
     //Method to retrieve cost library tile count before creation of new cost library
     async retrieveCLTileCountBeforeCreation(): Promise<number> {

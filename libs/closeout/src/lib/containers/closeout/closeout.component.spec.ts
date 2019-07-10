@@ -24,12 +24,7 @@ describe('CloseoutComponent', () => {
 
   let component: CloseoutComponent;
   let fixture: ComponentFixture<CloseoutComponent>;
-  // let closeoutFacadeStub: CloseoutFacade;
-  // closeoutFacadeStub = <any> {
-  //   finalPricing$: of(),
-  //   subGroup$: of(),
-  //   labor$: of(),
-  // }
+
   const storeStub = {
     select() {},
     pipe() {},
@@ -52,9 +47,9 @@ describe('CloseoutComponent', () => {
     get generalExpenses() { return; },
     get subContractors() { return; },
     get laborfinalPricingTotals() { return; },
-    get loadedFinalPricing() { return; },
+    get loadedFinalPricing$() { return of(); },
     get finalPricing$() { return of(); },
-  
+
   }
 
   beforeEach(async(() => {

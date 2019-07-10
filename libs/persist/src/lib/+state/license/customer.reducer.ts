@@ -1,23 +1,7 @@
-import { CustomerAction, CustomerActionTypes, CustomerSaved } from './customer.actions';
+import { CustomerAction, CustomerActionTypes } from './customer.actions';
 
-/**
- * Interface for the 'Customer' data used in
- *  - CustomerState, and
- *  - customerReducer
- *
- *  Note: replace if already defined in another module
- */
 
-/* tslint:disable:no-empty-interface */
- 
- 
-// export interface Customer
-// {
-//     id: string;
-//     name: string;
-//     users: User[]; 
-//     //adminUsers: User[]; 
-// }
+export const CUSTOMER_FEATURE_KEY = 'customer';
 
 export interface Customer {
 	accountId: string;
@@ -51,9 +35,13 @@ export function customerReducer(
 ): CustomerState {
   switch (action.type) {
     case CustomerActionTypes.CustomerLoaded: {
+      let customerList = action.payload;
+      if (!customerList) {
+        customerList = [];
+      }
       state = {
         ...state,
-        list: action.payload,
+        list: customerList,
         loaded: true
       };
       break;
@@ -74,14 +62,6 @@ export function customerReducer(
       };
       break;
     }
-
-    // case CustomerActionTypes.CustomerClaimAdded: {
-    //   state = {
-    //     ...state,
-    //     // jwtHasCustomerClaim: true,
-    //   };
-    //   break;
-    // }
 
     case CustomerActionTypes.RemoveCustomerClaim: {
       state = {

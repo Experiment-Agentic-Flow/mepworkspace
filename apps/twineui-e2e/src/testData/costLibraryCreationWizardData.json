@@ -29,21 +29,27 @@
         "addNewCostCenter": "Add New Cost Center/Location"
     },
     "fieldLabels": {
-        "WBS": "Choose Work breakdown structures (WBS)",
+        "WBS": "Choose Work Breakdown Structures (WBS)",
         "costCenter": "Enter cost center or location names, and press Enter, or click Add new Cost Center/Location",
         "clName": "Cost Library Name"
     },
     "textInput": {
+        "singleCharCC": "E",
+        "singleCharCC1": "A",
+        "singleCharWithLeadingAndTrailingSpace": " E ",
         "ccValidInput1": "East",
         "ccValidInput2": "West",
         "ccValidInput3": "North",
         "ccValidInput4": "Central",
-        "editedCC": "NorthE",
-        "defaultCLName": "Cost Library [1]"
+        "caseSensitiveInput": "CENTRAL",
+        "editedCC": "NorthC",
+        "defaultCLName": "Cost Library",
+        "editedCCWithLeadingTrailingSpaces": " A "
     },
     "errorString": {
-        "duplicationError": "Duplicate cost centers not permitted",
+        "duplicationErrorCC": "Duplicate cost centers not permitted",
         "blankCostCenter": "Cost center/location cannot be blank",
-        "maxLength": "Cost center/location can not exceed 50 characters"
+        "maxLength": "Cost center/location can not exceed 30 characters",
+        "duplicationErrorCLName": "Duplicate Cost Library names not permitted"
     }
 }

@@ -8,7 +8,8 @@ export enum AuthActionTypes {
   CLEAR_TOKEN = '[Auth] ClearToken',
   GetSession = "[Auth] GetSession",
   SessionAcquired = "[Auth] SessionAcquired",
-  GetSessionError = "[Auth] GetSessionError"
+  GetSessionError = "[Auth] GetSessionError",
+  ClearSession = "[Auth] ClearSession"
 }
 
 export class SetToken implements Action {
@@ -34,6 +35,11 @@ export class GetSession implements Action {
   readonly type = AuthActionTypes.GetSession;
 }
 
+export class ClearSession implements Action {
+  readonly type = AuthActionTypes.ClearSession;
+}
+
+
 export class SessionAcquired implements Action {
   readonly type = AuthActionTypes.SessionAcquired;
 }
@@ -50,4 +56,5 @@ export type AuthActionsUnion =
   | GetSession
   | SessionAcquired
   | GetSessionError
+  | ClearSession
   ;

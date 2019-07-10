@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter, OnDestroy } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, OnDestroy, Input } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { map, takeWhile } from "rxjs/operators";
@@ -11,6 +11,7 @@ import { GlobalFactors, CloseoutFacade, NewGlobalFactorsViewModel, UpdatableProp
   styleUrls: ['./breakglobal.component.scss']
 })
 export class BreakglobalComponent implements OnInit, OnDestroy {
+  @Input() subSectionShown: boolean;
   @Output() globalFactorsChanged: EventEmitter<GlobalFactors[]> = new EventEmitter();
   alive = true;
   public dataSource$: Observable<DataSource>;

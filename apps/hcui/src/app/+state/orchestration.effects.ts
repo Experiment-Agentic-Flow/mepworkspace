@@ -1,22 +1,25 @@
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, filter, switchMapTo } from 'rxjs/operators'
-import { EstimatesActionTypes, EstimateSelected, AuthActionTypes, AuthFacade, CredentialService, CustomerActionTypes, LicenseActionTypes, CustomerClaimAdded } from '@hcworkspace/persist';
+import { tap, filter, switchMapTo } from 'rxjs/operators';
+import { EstimatesActionTypes, EstimateSelected, AuthActionTypes, AuthFacade, CredentialService, CustomerActionTypes, LicenseActionTypes } from '@hcworkspace/persist';
+import { Action } from '@ngrx/store';
 
 @Injectable()
 export class OrchestrationEffects {
+
   @Effect({ dispatch: false })
   navigateToDrawings$ = this.actions$.pipe(
-    ofType(EstimatesActionTypes.EstimateSelected),
-    filter(Boolean),
-    tap((action: EstimateSelected) => this.router.navigate(['drawings'], { state: { from : 'estimates'} })) 
+      filter((action: Action) => action.type === EstimatesActionTypes.EstimateSelected || action.type === EstimatesActionTypes.EstimateCreated),
+      tap((action: Action) =>  {
+        this.router.navigate(['drawings'], { state: { waitForResolver : action.type !== EstimatesActionTypes.EstimateCreated} })
+      })
   );
 
   @Effect({ dispatch: false})
   navigateToEstimates$ = this.actions$.pipe(
     ofType(CustomerActionTypes.CustomerSelected),
-    tap(() => this.router.navigate(['estimates'], {state: {from: 'customers'}}  ))
+    tap(() => this.router.navigate(['estimates'], {state: { from: 'customers'}}  ))
   );
 
   @Effect({ dispatch: false})
@@ -25,9 +28,7 @@ export class OrchestrationEffects {
       switchMapTo(this.authFacade.isAuthenticated$),
       filter(authenticated => !authenticated),
       tap(() => {
-          this.router.navigate(
-            ['externalRedirect', { externalUrl: this.credentialsService.logoutUrl }]
-          );
+          this.router.navigate(['externalRedirect', { externalUrl: this.credentialsService.logoutUrl }]);
       })
     );
 
@@ -49,7 +50,11 @@ export class OrchestrationEffects {
       tap(() => this.router.navigate(['licenseError']))
     )
 
-
+    @Effect(  {dispatch: false})
+    trialRequestSucess$ = this.actions$.pipe(
+      ofType(LicenseActionTypes.TrialRequestSuccess),
+      tap(() => this.router.navigate(['estimates']))
+    )
 
 
   constructor(private actions$: Actions, private router: Router,

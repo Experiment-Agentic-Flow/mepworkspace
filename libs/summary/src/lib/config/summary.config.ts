@@ -4,5 +4,4 @@ import { Injectable } from "@angular/core";
 export class SummaryConfig {
   production: boolean;
   summaryURI: string;
-  getSelectedEstimateId: (state: any) => string;
 }

@@ -35,6 +35,12 @@ import { loggerConfig } from './module-configs/loggerConfig';
 import { summaryConfig } from './module-configs/summaryConfig';
 import { HotkeyModule } from 'angular2-hotkeys';
 import { utilsConfig } from './module-configs/utilsConfig';
+import { StateService as SummaryStateServiceInterface } from '@hcworkspace/summary';
+import { StateService as DrawingStateServiceInterface } from '@hcworkspace/drawings';
+import { DrawingsStateService } from './module-services/drawings-state.service';
+import { PicklistNavigationService } from '@hcworkspace/picklist';
+import { NavigationService } from './services/navigation.service';
+import { SummaryStateService } from './module-services/summary-state.service';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -42,7 +48,13 @@ const env = browserWindow['__environment'] || {}
 @NgModule({
   declarations: [AppComponent, ParentnavComponent],
   providers: [
-    DrawingsResolverService
+    DrawingsResolverService,
+    { provide: SummaryStateServiceInterface, useExisting: SummaryStateService },
+    { provide: DrawingStateServiceInterface, useExisting: DrawingsStateService },
+    {
+      provide: PicklistNavigationService,
+      useExisting: NavigationService
+    }
   ],
   imports: [
     UtilsCommonModule.forRoot(utilsConfig),

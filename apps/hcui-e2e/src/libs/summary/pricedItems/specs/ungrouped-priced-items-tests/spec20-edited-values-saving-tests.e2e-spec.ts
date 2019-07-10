@@ -9,6 +9,7 @@ import { formatNumber } from "@angular/common";
 import { SummaryPage } from "../../../pages/summary.page";
 import { SecondaryNavigationPage } from "../../../../common/pages/secondary-navigation.page";
 import { browser } from "protractor";
+import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
 
 describe('Priced Items - Edited values saving Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
@@ -113,9 +114,9 @@ describe('Priced Items - Edited values saving Tests', () => {
         },
     ]
 
-    beforeAll(async () => {
-        await seeder.login(process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
-        await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
+    beforeAll(async (done) => {
+        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
+        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
         await seeder.seedData(
             estimateName,
             '0000001',
@@ -124,9 +125,11 @@ describe('Priced Items - Edited values saving Tests', () => {
 
         await loginIfUserIsNotAlreadyLoggedIn();
         await browser.refresh();
+        await browser.executeScript(deleteLocalStorageGridUserStateKey);
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
+        done();
     })
 
     afterAll(() => {
@@ -139,7 +142,6 @@ describe('Priced Items - Edited values saving Tests', () => {
     }
 
     it('Test 1 - ensure that edited value of net price and recalculated discount multiplier values have been saved after reloading the summary page', async () => {
-
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, '99.99');
         reloadSummary();
 
@@ -152,7 +154,6 @@ describe('Priced Items - Edited values saving Tests', () => {
     });
 
     it('Test 2 - ensure that edited value of discount multiplier and updated net price have been saved after reloading the summary page', async () => {
-        
         await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.DiscountMultiplier, '9.999');
         reloadSummary();
 

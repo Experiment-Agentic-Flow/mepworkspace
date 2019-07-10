@@ -114,5 +114,5 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  handleKeybinding(keybinding) {}
+  // handleKeybinding(keybinding) {}
 }

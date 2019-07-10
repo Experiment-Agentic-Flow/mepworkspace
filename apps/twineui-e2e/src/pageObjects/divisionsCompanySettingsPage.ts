@@ -221,7 +221,7 @@ export class CompanyDivisions {
         browser.navigate().refresh();
         browser.actions().mouseMove(cityTextInput).perform();
         common.clearTextFieldAndInputText(cityTextInput, inputValue);
-        // common.borderbottomred(cityError);
+        // common.borderBottomRed(cityError);
         common.retrieveErrorString(cityError, errMsg);
     }
 
@@ -232,7 +232,7 @@ export class CompanyDivisions {
         const cityTextBox = element(by.xpath('//input[@title="' + title + '"]/ancestor::tr/td[' + columnNumber + ']/div/text-input/div'));
         const cityTextInput = element(by.xpath('//input[@title="' + title + '"]/ancestor::tr/td[' + columnNumber + ']/div/text-input/div/input'));
         common.clearTextFieldAndInputText(cityTextInput, splchar);
-        common.borderbottomblue(cityTextBox);
+        common.borderBottomBlue(cityTextBox);
     }
 
     //Method to validate tooltip 
@@ -259,7 +259,7 @@ export class CompanyDivisions {
         const stateTextInput = element(by.xpath('//input[@title="' + title + '"]/ancestor::tr/td[' + columnNumber + ']/div/text-input/div/input'));
         const cityTextBox = element(by.xpath('//input[@title="' + title + '"]/ancestor::tr/td[' + columnNumber + ']/div/text-input/div'));
         stateTextInput.click();
-        common.borderbottomblue(cityTextBox);
+        common.borderBottomBlue(cityTextBox);
     }
 
     // Method to verify that the tooltip is displayed for division name
@@ -277,7 +277,7 @@ export class CompanyDivisions {
         const cityTextInput = element(by.xpath('//input[@title="' + title + '"]/ancestor::tr/td[' + columnNumber + ']/div/text-input/div/input'));
         const cityTextBox = element(by.xpath('//input[@title="' + title + '"]/ancestor::tr/td[' + columnNumber + ']/div/text-input/div'));
         common.clearTextFieldAndInputText(cityTextInput, alphanum);
-        common.borderbottomblue(cityTextBox);
+        common.borderBottomBlue(cityTextBox);
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB)
         browserWaitHelper.waitForTextToBePresentInElement(this.divisionsSnackbar, snackbarmsg);
         browser.sleep(5000);
@@ -289,14 +289,14 @@ export class CompanyDivisions {
         this.addButton.click();
         browser.actions().mouseMove(this.newDivisionTextInput).click().perform();
         common.clearTextFieldAndInputText(this.newDivisionTextInput, jsonCompanyDivisions.companyDivisionsTextInput.alphaNumeric);
-        common.borderbottomblue(this.newlyAddedDivisionName).then(() => {
+        common.borderBottomBlue(this.newlyAddedDivisionName).then(() => {
             browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB)
         })
         expect(this.divisionsSnackbar.getText()).toBe(jsonCompanyDivisions.snackBar.divisionAddedSnackBar);
     }
 
     //Method to verify border bottom red color
-    borderbottomredcolor(ele): any {
+    borderBottomRedColor(ele): any {
         expect(ele.getCssValue("border-bottom")).toContain(jsonCompanyDivisions.colorCode.redBorderBottom);
     }
 
@@ -314,7 +314,7 @@ export class CompanyDivisions {
             errMsg.getText().then((txt) => {
                 expect(txt).toBe(expectedErrorString);
             });
-            common.borderbottomred(borderBottomLocator)
+            common.borderBottomRed(borderBottomLocator)
         });
     }
 
@@ -444,7 +444,7 @@ export class CompanyDivisions {
     ensureDivisionNameMustBeAtleast3CharsLong(): any {
         this.newDivisionTextInput.sendKeys(jsonCompanyDivisions.companyDivisionsTextInput.singleCharacter);
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB)
-        this.borderbottomredcolor(this.newDivisionError);
+        this.borderBottomRedColor(this.newDivisionError);
         common.retrieveErrorString(this.newDivisionError, jsonCompanyDivisions.errorMessage.minLengthError);
     }
 }

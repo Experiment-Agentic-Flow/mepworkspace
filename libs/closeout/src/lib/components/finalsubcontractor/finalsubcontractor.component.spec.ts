@@ -3,15 +3,25 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FinalsubcontractorComponent } from './finalsubcontractor.component';
 import { SubContractorsPricingModel } from '@hcworkspace/persist';
+import { RouterTestingModule } from '@angular/router/testing';
+import { Router } from '@angular/router';
+
+class MockRouter {
+  navigate() {}
+}
+
+const mockRouter = new MockRouter();
 
 describe('FinalsubcontractorComponent', () => {
   let component: FinalsubcontractorComponent;
   let fixture: ComponentFixture<FinalsubcontractorComponent>;
 
   beforeEach(async(() => {
+
     TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule, HttpClientTestingModule],
-      declarations: [ FinalsubcontractorComponent ]
+      imports: [DevextremeTestDoublesModule, HttpClientTestingModule, RouterTestingModule],
+      declarations: [ FinalsubcontractorComponent ],
+      providers: [{ provide: Router, useValue: mockRouter }]
     })
     .compileComponents();
   }));
@@ -33,5 +43,13 @@ describe('FinalsubcontractorComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should navigate correctly with onViewSubcontractor', () => {
+    spyOn(mockRouter, 'navigate');
+
+    component.onViewSubcontractor();
+
+    expect(mockRouter.navigate).toHaveBeenCalled();
   });
 });

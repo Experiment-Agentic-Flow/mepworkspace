@@ -1,22 +1,36 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, ComponentFixture, TestBed, tick, fakeAsync } from '@angular/core/testing';
 import { DrawingListItemComponent} from './drawing-list-item.component';
-import { Component, Input } from '@angular/core';
+import { Component, Input, Directive, forwardRef } from '@angular/core';
 import { DrawingListModel } from '../drawing-list/drawing-list.model';
 import { DrawingsFacade } from '../../+state/drawings.facade';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
 import * as dialog from 'devextreme/ui/dialog';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { By } from '@angular/platform-browser';
+import { UniqueDrawingNameValidatorDirective } from './unique-drawing-name.directive';
+import { of } from 'rxjs';
 
-// tslint:disable-next-line:component-selector
-@Component({ selector: 'dx-text-box', template: '' })
-class DxTextBoxStubComponent {
-  @Input() value;
+@Directive({
+  // tslint:disable-next-line:directive-selector
+  selector: '[uniqueDrawingName]',
+  providers: [
+    {
+      provide: NG_ASYNC_VALIDATORS,
+      useExisting: forwardRef(() => UniqueDrawingNameValidatorStubDirective),
+      multi: true
+    }
+  ]
+})
+class UniqueDrawingNameValidatorStubDirective {
+// tslint:disable-next-line: no-input-rename
+  @Input('uniqueDrawingName') originalName;
+  validate = (control: AbstractControl) => control.value === 'NON-UNIQUE-NAME' ? of({ uniqueName: true }) : of(null);
 }
 
 describe('DrawingListItemComponent', () => {
   let component: DrawingListItemComponent;
   let fixture: ComponentFixture<DrawingListItemComponent>;
   let drawingsFacadeStub: DrawingsFacade;
-
   beforeEach(async(() => {
 
     drawingsFacadeStub = <any>{
@@ -24,15 +38,15 @@ describe('DrawingListItemComponent', () => {
       editDrawingName: () => {}
     };
 
+
     TestBed.configureTestingModule({
-      imports: [FormsModule],
+      imports: [FormsModule, DevextremeTestDoublesModule],
       declarations: [
         DrawingListItemComponent,
-        DxTextBoxStubComponent
+        UniqueDrawingNameValidatorStubDirective
       ],
       providers: [
-        { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
-        DrawingListItemComponent
+        { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub }
       ]
     })
     .compileComponents();
@@ -104,17 +118,19 @@ describe('DrawingListItemComponent', () => {
   describe("template: edit functionality", () => {
     describe('when NOT in edit mode', () => {
       it('the begin edit button should be displayed', () => {
-        const drawingModel: DrawingListModel = <any>{};
+        const drawingModel: DrawingListModel = <any>{createdDate:'01/01/2019'};
         component.drawing = drawingModel;
-  
+        
+        fixture.detectChanges();
         const input = fixture.nativeElement.querySelector("[data-test='drawing-begin-edit-button']");
         expect(input).not.toBeNull();
       });
 
       it('clicking the begin edit button should emit a beginEdit event', (done) => {
-        const drawingModel: DrawingListModel = <any>{};
+        const drawingModel: DrawingListModel = <any>{createdDate:'01/01/2019'};
         component.drawing = drawingModel;
   
+        fixture.detectChanges();
         component.beginEdit.subscribe(event => {
           expect(event).toBe(drawingModel);
           done();
@@ -163,8 +179,151 @@ describe('DrawingListItemComponent', () => {
 
         const input = fixture.nativeElement.querySelector("[data-test='drawing-name']");
         expect(input).toBeNull();
-      });  
+      });
     }); 
   });
   
+  it('should produce a validation error if the drawing name is not entered', async() => {
+    component.isEditing = true;
+    component.drawing = <DrawingListModel>{ name: 'drawing' };
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const nameInput: HTMLInputElement = fixture.nativeElement.querySelector("[data-test='drawing-name-input']");
+    nameInput.value = '';
+    nameInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const requiredError = fixture.nativeElement.querySelector("[data-test='name-required-error']");
+    expect(requiredError).toBeTruthy()
+
+  });
+
+  it('should produce a validation error if the drawing name is not unique', fakeAsync(async() => {
+    component.isEditing = true;
+    component.drawing = <DrawingListModel>{ name: 'drawing' };
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const nameInput: HTMLInputElement = fixture.nativeElement.querySelector("[data-test='drawing-name-input']");
+    nameInput.value = 'NON-UNIQUE-NAME';
+    nameInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const uniqueError = fixture.nativeElement.querySelector("[data-test='name-unique-error']");
+    expect(uniqueError).toBeTruthy();
+  }));
+
+  it('should emit an accept edit event when the accept edit icon is clicked', async() => {
+    component.isEditing = true;
+    component.drawing = <DrawingListModel>{ name: 'drawing' };
+    fixture.detectChanges();
+    await fixture.whenStable();
+    
+    component.acceptEdit.emit = jasmine.createSpy('emit');
+
+    const acceptEdit: HTMLElement = fixture.nativeElement.querySelector("[data-test='accept-edit-tick']")
+    acceptEdit.click();
+
+    expect(component.acceptEdit.emit).toHaveBeenCalled();
+  });
+
+  it('should emit an accept edit event when the user presses enter whilst in edit mode', async() => {
+    component.index = 1;
+    component.isEditing = true;
+    component.drawing = <DrawingListModel>{ name: 'drawing' };
+    fixture.detectChanges();
+    component.ngAfterViewInit();
+    await fixture.whenStable();
+    
+    component.acceptEdit.emit = jasmine.createSpy('emit');
+
+    const editor : HTMLElement = fixture.debugElement.query((de)=>de.nativeElement.id === "drawingEditor").nativeElement;
+    editor.dispatchEvent(new KeyboardEvent("keyup", { key: "Enter" }));
+    fixture.detectChanges();
+
+    expect(component.acceptEdit.emit).toHaveBeenCalled();
+  });
+
+  it('should emit an accept edit event when focus is lost and a valid edit has been made', async() => {
+
+    component.isEditing = true;
+    component.drawing = <DrawingListModel>{ name: 'drawing' };
+    fixture.detectChanges();
+    component.ngAfterViewInit();
+    await fixture.whenStable();
+    component.acceptEdit.emit = jasmine.createSpy('emit');
+
+    const nameInput: HTMLInputElement = fixture.nativeElement.querySelector("[data-test='drawing-name-input']");
+    nameInput.value = 'Name Edit';
+    nameInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const editor : HTMLElement = fixture.debugElement.query((de)=>de.nativeElement.id === "drawingEditor").nativeElement;
+    editor.dispatchEvent(new FocusEvent("focusout"));
+    fixture.detectChanges();
+
+    expect(component.acceptEdit.emit).toHaveBeenCalled();
+  });
+
+  it('should emit cancel edit event when focus is lost and an invalid edit has been made', async() => {
+    component.isEditing = true;
+    component.drawing = <DrawingListModel>{ name: 'drawing' };
+    fixture.detectChanges();
+    component.ngAfterViewInit();
+    await fixture.whenStable();
+    
+    component.cancelEdit.emit = jasmine.createSpy('emit');
+
+    const nameInput: HTMLInputElement = fixture.nativeElement.querySelector("[data-test='drawing-name-input']");
+    nameInput.value = '';
+    nameInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const editor : HTMLElement = fixture.debugElement.query((de)=>de.nativeElement.id === "drawingEditor").nativeElement;
+    editor.dispatchEvent(new FocusEvent("focusout"));
+    fixture.detectChanges();
+
+    expect(component.cancelEdit.emit).toHaveBeenCalled();
+  });
+
+  it('should emit a cancel edit event when the user presses escape whilst in edit mode', async() => {
+    component.index = 1;
+    component.isEditing = true;
+    component.drawing = <DrawingListModel>{ name: 'drawing' };
+    fixture.detectChanges();
+    component.ngAfterViewInit();
+    await fixture.whenStable();
+    
+    component.cancelEdit.emit = jasmine.createSpy('emit');
+
+    const editor : HTMLElement = fixture.debugElement.query((de)=>de.nativeElement.id === "drawingEditor").nativeElement;
+    editor.dispatchEvent(new KeyboardEvent("keyup", { key: "Escape" }));
+    fixture.detectChanges();
+
+    expect(component.cancelEdit.emit).toHaveBeenCalled();
+  });
+
+  it('should not emit any events when edit mode has ended', async() => {
+    component.isEditing = true;
+    component.drawing = <DrawingListModel>{ name: 'drawing' };
+    fixture.detectChanges();
+    component.ngAfterViewInit();
+    await fixture.whenStable();
+    
+    component.acceptEdit.emit = jasmine.createSpy('emit');
+    component.cancelEdit.emit = jasmine.createSpy('emit');
+
+    component.isEditing = false;
+
+    const editor : HTMLElement = fixture.debugElement.query((de)=>de.nativeElement.id === "drawingEditor").nativeElement;
+    editor.dispatchEvent(new FocusEvent("focusout"));
+    editor.dispatchEvent(new KeyboardEvent("keyup", { key: "Enter" }));
+    editor.dispatchEvent(new KeyboardEvent("keyup", { key: "Escape" }));
+
+    fixture.detectChanges();
+
+    expect(component.cancelEdit.emit).not.toHaveBeenCalled();
+    expect(component.acceptEdit.emit).not.toHaveBeenCalled();
+  });
 });

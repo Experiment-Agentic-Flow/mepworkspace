@@ -4,7 +4,7 @@ import { TakeoffTicksheetComponent } from './components/takeoff-ticksheet/takeof
 import { DxDataGridModule, DxSelectBoxModule, DxTextBoxModule, DxDropDownBoxModule, DxListModule, DxPopupModule, DxFormModule, DxButtonModule } from 'devextreme-angular';
 import { TicksheetTotalsComponent } from './components/ticksheet-totals/ticksheet-totals.component';
 import { Route, RouterModule } from '@angular/router';
-import { AuthguardService } from '@hcworkspace/authenticate';
+import { MepAuthGuard } from '@hcworkspace/authenticate';
 import { TicksheetComponent } from './containers/ticksheet/ticksheet.component';
 import { DrawingsModule } from '@hcworkspace/drawings';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -15,7 +15,7 @@ import { NewSizeComponent } from './components/new-size/new-size.component';
 import { TakeoffinstructComponent } from './components/takeoffinstruct/takeoffinstruct.component';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 export const ticksheetRoutes: Route[] = [
-  {path: '', component: TicksheetComponent, canActivate: [AuthguardService]}
+  {path: '', component: TicksheetComponent, canActivate: [MepAuthGuard]}
 ];
 
 @NgModule({

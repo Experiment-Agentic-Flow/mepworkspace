@@ -8,6 +8,7 @@ import { IndirectlaborComponent } from '../indirectlabor/indirectlabor.component
 import { CloseoutFacade, LaborPayloadModel } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 import { BreakmasterComponent } from '../breakmaster/breakmaster.component';
+import { RouterTestingModule } from '@angular/router/testing';
 
 describe('LaborComponent', () => {
   let component: LaborComponent;
@@ -42,11 +43,13 @@ describe('LaborComponent', () => {
     LaborLandingShow(x: boolean) {},
     onShowLaborLanding: of(dummyBoolean),
     onShowDirectLaborTotals: of(dummyBoolean),
-    DirectLaborTotalsShow(x : boolean) {}
+    DirectLaborTotalsShow(x : boolean) {},
+    sectionStarted(x : any) {}
   }
 
   beforeEach(() => {
     TestBed.configureTestingModule({
+      imports: [RouterTestingModule],
       declarations: [ LaborComponent,
         MockComponent(BlendedrateComponent),
         MockComponent(CrewrateComponent),
@@ -68,5 +71,25 @@ describe('LaborComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should correctly set section visibility on setVisibility', () => {
+    component.setVisibility('mep-crewrate');
+
+    expect(component.crewRateVisible).toBeTruthy();
+    expect(component.indirectLaborVisible).toBeFalsy();
+    expect(component.breakMasterVisible).toBeFalsy();
+
+    component.setVisibility('mep-indirectlabor');
+
+    expect(component.indirectLaborVisible).toBeTruthy();
+    expect(component.crewRateVisible).toBeFalsy();
+    expect(component.breakMasterVisible).toBeFalsy();
+
+    component.setVisibility('mep-breakmaster');
+
+    expect(component.breakMasterVisible).toBeTruthy();
+    expect(component.indirectLaborVisible).toBeFalsy();
+    expect(component.crewRateVisible).toBeFalsy();
   });
 });

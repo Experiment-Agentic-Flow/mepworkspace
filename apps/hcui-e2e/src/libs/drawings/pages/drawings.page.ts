@@ -15,6 +15,7 @@ export class DrawingsPage {
     browseFilesButton = browser.element(by.cssContainingText('span.dx-button-text', 'Browse files'));
     disabledListItem = this.drawingList.element(by.className('dx-state-disabled dx-item dx-list-item'));
     allReorderDrawingIcons = browser.element.all(by.className('dx-list-reorder-handle'));
+    continueWithoutDrawingsLink = browser.element(by.id('systems-link'));
     
     getDrawingRowElement(rowNumber): any { return this.drawingList.element(by.id('drawing_' + rowNumber)); };
     getDrawingThumbnailElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('img[data-test="drawing-thumbnail"]')); };

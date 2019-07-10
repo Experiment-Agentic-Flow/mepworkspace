@@ -104,7 +104,6 @@ isEditing(subContractorGroup: SubContractorGroup) {
     if(!this.isSubContractorGroupEditValid())
     {
       this.cancelEdit(this.currentlyEditingSubContractorGroup);
-      return false;
     }
     else if(!save || save.value !== 'false') {
       this.acceptEdit(this.currentlyEditingSubContractorGroup);

@@ -2,13 +2,15 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
 import { LoginComponent } from './login/login.component';
+import { EulaComponent } from './eula/eula.component';
 import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
 import { StoreModule } from '@ngrx/store';
-import { DxPopoverModule } from 'devextreme-angular';
+import { DxPopoverModule, DxPopupModule } from 'devextreme-angular';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { EffectsModule } from '@ngrx/effects';
 import { HttpinterceptService, authreducer, AuthEffects } from '@hcworkspace/persist';
 import { LoggerModule } from '@hcworkspace/logger';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
 
 export const authenticateRoutes: Route[] = [];
 @NgModule({
@@ -16,13 +18,15 @@ export const authenticateRoutes: Route[] = [];
     CommonModule,
     RouterModule,
     DxPopoverModule,
+    DxPopupModule,
     LoggerModule,
+    FeatureToggleModule,
     StoreModule.forFeature('auth', authreducer),
     EffectsModule.forFeature([AuthEffects]),
 
   ],
-  declarations: [LoginComponent, SettingsMenuComponent],
-  exports: [SettingsMenuComponent, LoginComponent]
+  declarations: [LoginComponent, SettingsMenuComponent, EulaComponent],
+  exports: [SettingsMenuComponent, LoginComponent, EulaComponent]
   ,
   providers: [ {
     provide: HTTP_INTERCEPTORS,

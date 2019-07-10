@@ -238,35 +238,40 @@ export class Common {
     }
 
     //Method to clear text using keyboard action
-    clearTextUsingBackspace(charCount): void {
+    clearTextUsingBackspace(ele, charCount): void {
         for (let i = charCount; i >= 0; i--) {
-            browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
+            ele.sendKeys(protractor.Key.BACK_SPACE);
         }
     }
 
     //Method to verify the text field's border bottom colour in default state
-    borderbottomblue(ele): any {
+    borderBottomBlue(ele): any {
         this.retrieveColor(ele, "border-bottom-color", jsonCommonData.borderBottomRgb.blueBorderBottom, jsonCommonData.borderBottomRgba.blueBorderBottom);
     }
 
     //Method to verify the text field's border bottom colour in error state
-    borderbottomred(ele): any {
+    borderBottomRed(ele): any {
         this.retrieveColor(ele, "border-bottom-color", jsonCommonData.borderBottomRgb.redBorderBottom, jsonCommonData.borderBottomRgba.redBorderBottom);
     }
 
+    //Method to verify the text field's border bottom colour in error state
+    borderBottomWhite(ele): any {
+        this.retrieveColor(ele, "border-bottom-color", jsonCommonData.borderBottomRgb.whiteBorderBottom, jsonCommonData.borderBottomRgba.whiteBorderBottom);
+    }
+
     //Method to make sure that the text field allows supported special characters     //textFieldShouldAcceptSupportedCharacters
-    supportedCharacters(ele, input, borderbottomblue): any {
+    supportedCharacters(ele, input, borderBottomBlue): any {
         ele.sendKeys(input);
         expect(ele.getAttribute("title")).toBe(input);
-        expect(borderbottomblue.getCssValue("border-bottom")).toContain("3px solid rgb(0, 154, 217)");
+        expect(borderBottomBlue.getCssValue("border-bottom")).toContain("3px solid rgb(0, 154, 217)");
         ele.sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
     }
 
     //Method to make sure that the text field doesn't allows unsupported special characters     //textFieldShouldNotAcceptUnsupportedCharacters
-    textFieldShouldNotAcceptUnsupportedCharacters(ele, input, borderbottomred): any {
+    textFieldShouldNotAcceptUnsupportedCharacters(ele, input, borderBottomRed): any {
         ele.sendKeys(input);
         expect(ele.getAttribute("title")).toBe(input);
-        expect(borderbottomred.getCssValue("border-bottom")).toContain("3px solid rgb(231, 43, 45)");
+        expect(borderBottomRed.getCssValue("border-bottom")).toContain("3px solid rgb(231, 43, 45)");
     }
 
     //Method to retrieve error string

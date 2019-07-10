@@ -17,9 +17,12 @@ export class CrudService
     else{
         // TODO: Move costlibraries to micro services in case they have different URI
         this.apiUri = `${serviceUri}/${area}`;
-    }    
+    }
     //console.log(`CrudService: apiUri=${this.apiUri}`);
   }
+
+  // TODO: (ED - 061619)  The generic type parameter really should be on the class, not the method.
+  // On the method, it doesn't really type protect anything.
 
   // Public CRUD ops
   get<T>(): Observable<T> {
@@ -35,8 +38,7 @@ export class CrudService
       return this.postRequest<T>("", value);
   }
 
-  // Controllers don't return for update and delete
-  update(id: string, patch: JsonPatch){
+  update<T>(id: string, patch: JsonPatch): Observable<T>{
     return this.patchRequest(id, patch);
   }
 
@@ -106,16 +108,20 @@ export class JsonPatch{
     this.items.push({ op: "remove", path: this.checkPath(path)});
   }
 
+  move(toPath: string, fromPath: string) {
+    this.items.push({ op: "move", from: this.checkPath(fromPath), path: this.checkPath(toPath)});
+  }
+
   // TODO: More ops when needed
 
   private checkPath(path: string): string {
-    // allow dotted paths, convert to dots to slash 
+    // allow dotted paths, convert to dots to slash
     path = path.replace(/\./g, "/");
-    
+
     if (!path.startsWith("/")){
       path = "/" + path;
     }
-    
+
     return path;
   }
 }
