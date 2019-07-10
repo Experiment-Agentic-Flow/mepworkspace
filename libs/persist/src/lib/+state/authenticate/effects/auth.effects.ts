@@ -52,7 +52,8 @@ export class AuthEffects {
       userFields.email = authState.token.email;
       userFields.lastName = authState.token.name;
       // don't have sign up date
-      userFields.plan = licenseState.license.productSku;
+      // userFields.plan = licenseState.license.productSku;
+      userFields.subscriptionId = licenseState.license.productSku;
 
       const accountFields = new GainsightAccount();
       accountFields.id = customerState.customer.accountId;
