@@ -79,7 +79,7 @@ export class CosttypeRowComponent implements OnInit {
   ngOnInit() {
     if (!this.costType)
       this.costType = new CostType();
-
+      
     this.name.setInitialValue(this.costType.name);
 
     var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
@@ -170,7 +170,7 @@ export class CosttypeRowComponent implements OnInit {
       //const costTypeDto = new CostTypeDto();
       const costTypeDto = this.costType.toDto();
       costTypeDto.name = name;
-      costTypeDto.order = parseInt(this.costTypeTemplate.id);
+      costTypeDto.order = this.costTypeTemplate.order;
       costTypeDto.displayNameCode = this.costTypeTemplate.displayNameCode;
 
       const dontMatch: string[] = ["code", "name", "order", "id", "iconName", "lastModified"];
@@ -212,8 +212,8 @@ export class CosttypeRowComponent implements OnInit {
     const trim = textLogic.value.trim();
     if (costField == undefined && trim == '')
       return;
-
-    if (costField == trim)
+      
+    if (costField == trim && this.costType.order == this.costTypeTemplate.order)
       return;
 
     // if the trim is diff from what the user entered, force the trim into the textInput
@@ -235,7 +235,7 @@ export class CosttypeRowComponent implements OnInit {
     });
 
     this.costType.name = this.name.value;
-    this.costType.order = parseInt(this.costTypeTemplate.id);
+    this.costType.order = this.costTypeTemplate.order;
     this.costTypesFacade.editCostType(this.costType, patch);
     this.onUpdatedRow.emit(this.costType);
   }
