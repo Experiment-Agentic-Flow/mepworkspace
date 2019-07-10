@@ -16,7 +16,7 @@ import { EsElementSelectorShellModule } from '@contentselectorworkspacenew/es/el
     BrowserModule,
     EsElementSelectorShellModule,
     RouterModule.forRoot([], { initialNavigation: 'enabled' }),
-    StoreModule.forRoot(reducers, { metaReducers }),
+    StoreModule.forRoot({}),
     StoreDevtoolsModule.instrument({ name: 'Element Selector', maxAge: 50 })
   ],
   providers: [],
