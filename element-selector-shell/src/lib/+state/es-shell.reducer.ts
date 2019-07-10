@@ -1,14 +1,24 @@
 import { Action, createReducer, on } from '@ngrx/store';
 import * as ESActions from './es-shell.actions';
 
-export interface ESState {}
+// STORE/STATE INTERFACE
+export interface ESState {
+  url: string;
+}
 
-export const initialState: ESState = {};
+export const initialState: ESState = {
+  url: ''
+};
 
+// SELECTORS
+export const selectUrl = (state: ESState) => state.url;
+
+// REDUCERS
 const elementSelectorReducer = createReducer(
   initialState,
-  on(ESActions.exampleOfAction, state => ({
-    ...state
+  on(ESActions.changeUrl, (state, { newUrl }) => ({
+    ...state,
+    url: newUrl
   }))
 );
 

@@ -14,7 +14,7 @@ import { DxTreeViewModule } from 'devextreme-angular';
   imports: [
     CommonModule,
     DxTreeViewModule,
-    StoreModule.forRoot({ reducer }),
+    StoreModule.forFeature('ElementSelector', reducer),
     EffectsModule.forRoot([ESEffects])
   ],
   declarations: [
