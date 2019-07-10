@@ -8,10 +8,12 @@ import { ESEffects } from './+state/es-shell.effects';
 import { FiltersComponent } from './filters/filters.component';
 import { PropertiesTableComponent } from './properties-table/properties-table.component';
 import { TreeViewComponent } from './tree-view/tree-view.component';
+import { DxTreeViewModule } from 'devextreme-angular';
 
 @NgModule({
   imports: [
     CommonModule,
+    DxTreeViewModule,
     StoreModule.forRoot({ reducer }),
     EffectsModule.forRoot([ESEffects])
   ],
