@@ -8,7 +8,7 @@ import { SummaryFacade } from '../../../+state/summary.facade';
 })
 export class PriceUpdateInformationBoxComponent  {
   
-  @Output() updatePrices = new EventEmitter<void>();
+  @Output() updatePricesClicked = new EventEmitter<void>();
 
   priceUpdate$ = this.summaryFacade$.priceUpdate$;
 

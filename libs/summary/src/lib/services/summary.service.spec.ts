@@ -29,6 +29,21 @@ describe('Summary Services', () => {
     expect(subject).toBeTruthy();
   });
 
+  describe('applyPricingUpdate', () => {
+    it('should call the price update endpoint with the correct estimate id.', () => {
+      const config: SummaryConfig = TestBed.get(SummaryConfig);
+      config.pricingUpdateURI = 'http://priceupdate.service';
+
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const subject: SummaryService = TestBed.get(SummaryService);
+
+      subject.applyPricingUpdate("estimate-id").subscribe();
+
+      httpTestingController.expectOne('http://priceupdate.service/estimate-id');
+    });
+  });
+
   describe('getSummary', () => {
     it('should call httpClient get with correct URL.', () => {
       const config: SummaryConfig = TestBed.get(SummaryConfig);

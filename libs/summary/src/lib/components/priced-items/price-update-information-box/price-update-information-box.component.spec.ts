@@ -59,12 +59,12 @@ describe('PriceUpdateInformationBoxComponent', () => {
       const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
       fixture.detectChanges();
 
-      fixture.componentInstance.updatePrices.emit = jasmine.createSpy('emit');
+      fixture.componentInstance.updatePricesClicked.emit = jasmine.createSpy('emit');
 
       const priceUpdateButton = fixture.debugElement.nativeElement.querySelector("[data-test='update-prices']");
       priceUpdateButton.click();
 
-      expect(fixture.componentInstance.updatePrices.emit).toHaveBeenCalled();
+      expect(fixture.componentInstance.updatePricesClicked.emit).toHaveBeenCalled();
 
     });
 
