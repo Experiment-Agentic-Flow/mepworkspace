@@ -20,7 +20,7 @@ export class TakeoffPage {
 
     async clickMenuButton() {
         await this.menuButton.click();
-        //await browserWaitUntilVisibilityOf(this.drawingsDropDownLink,12000);
+            //await browserWaitUntilVisibilityOf(this.drawingsDropDownLink,12000);
     }
 
     clickDrawingsLink() : any {
