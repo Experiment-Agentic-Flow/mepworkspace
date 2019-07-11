@@ -3,11 +3,12 @@ import { Router } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
 import { TextInputLogic, TextInputLogicMode } from '../../../common/textinput/TextInputLogic';
 import { PlusMinusTextInputComponent } from '../../../common/PlusMinusTextInputComponent';
-import { from } from 'rxjs';
+import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
+import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 
 export const WbsCreationComponentConsts = {
   maxLengths: {
-    WbsName: 100,
+    WbsName: 35,
     hierarchyLevels: 21
   },
   minLengths: {
@@ -29,6 +30,9 @@ export class WbsCreateComponent implements OnInit {
   public level: TextInputLogic;
   public title: Number;
   public wbsCreateURL: string;
+  private Id: number;
+  private defaultName: string = 'Work Breakdown Structure [{0}]';
+  wbs: WbsTypeDto[];
 
   consts = WbsCreationComponentConsts;
   enableOrDisableButtons: boolean = false;
@@ -50,23 +54,24 @@ export class WbsCreateComponent implements OnInit {
       'To create your own WBS hierarchy, we need to collect some information about the hierarchy you would like to define.'
   };
 
-  constructor(private router: Router) {
+  constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade) {
     this.name = new TextInputLogic();
     this.level = new TextInputLogic();
     this.title = 1;
-    this.wbsCreateURL = '/libraries/cost/wbsCreate';
+    this.wbsCreateURL = '/libraries/wbs/create';
     let duration = 1;
     this.durationLogic = new TextInputLogic(TextInputLogicMode.Integer);
     this.durationLogic.value = duration.toString();
     if (this.hierarchyLevels.length == 0) {
-      this.hierarchyAdd()
+      this.hierarchyAdd();
       this.name.validateKey = () => this.validateNameKey();
       this.name.validateBlur = () => this.validateNameBlur();
-
     }
   }
 
-  ngOnInit() { }
+  ngOnInit() {
+    this.createWbsName();
+  }
 
   cancel() {
     if (this.router.url.match(this.wbsCreateURL)) {
@@ -101,35 +106,77 @@ export class WbsCreateComponent implements OnInit {
 
   next() {
     const oldStep = this.step;
-    if (this.step < 2)++this.step;
+    if (this.step < 2) ++this.step;
     if (this.step === oldStep) {
+      this.createWbs();
     }
   }
+  createWbs() {
+    const wbsTypeDto = new WbsTypeDto();
+    wbsTypeDto.name = this.name.value;
+    wbsTypeDto.code = '111';
 
+    // Subscribe it first
+    this.systemWbsesFacade.createdId$.subscribe(createdId => {
+      // TODO: Should navigate to wbs individual page
+      if (createdId) this.router.navigate([`/libraries/wbs/${createdId}`]);
+    });
+
+    // Then call it
+    this.systemWbsesFacade.createWbs(wbsTypeDto);
+  }
+  createWbsName() {
+    this.Id = 1;
+
+    if (this.wbs) {
+      while (true) {
+        var existData = this.wbs.find(x => x.name === this.defaultName.format(this.Id.toString()));
+        if (!existData) {
+          this.name.value = this.defaultName.format(this.Id.toString());
+          return;
+        } else {
+          this.Id++;
+        }
+      }
+    } else {
+      this.name.value = this.defaultName.format(this.Id.toString());
+      return;
+    }
+  }
+  get createButtonDisabled() {
+    if (this.step === 2) return this.step2Disabled;
+    return false;
+  }
+
+  get step2Disabled() {
+    return this.name.hasError;
+  }
   hierarchyAdd() {
-
     var hierarchy = new HierarchyLevel();
     hierarchy.name = new TextInputLogic();
     hierarchy.id = this.hierarchyLevels.length + 1;
-    hierarchy.name.value = "Level " + hierarchy.id;
-    hierarchy.label = "Hierarchy Level " + hierarchy.id;
+    hierarchy.name.value = 'Level ' + hierarchy.id;
+    hierarchy.label = 'Hierarchy Level ' + hierarchy.id;
     this.hierarchyLevels.push(hierarchy);
   }
 
   hierarchysAdd(index: string) {
+    if (Number.parseInt(this.durationLogic.value) < 1) {
+      let previousValue = this.hierarchyLevels.length.toString();
+      this.durationLogic.value = previousValue;
+    }
     if (Number.parseInt(this.durationLogic.value) > this.hierarchyLevels.length)
-      for (var ip = 1; ip <= (Number.parseInt(this.durationLogic.value) - this.hierarchyLevels.length); ip + length) {
+      for (var ip = 1; ip <= Number.parseInt(this.durationLogic.value) - this.hierarchyLevels.length; ip + length) {
         var hierarchy = new HierarchyLevel();
         hierarchy.name = new TextInputLogic();
         hierarchy.id = this.hierarchyLevels.length + 1;
-        hierarchy.name.value = "Level " + hierarchy.id;
-        hierarchy.label = "Hierarchy Level " + hierarchy.id;
+        hierarchy.name.value = 'Level ' + hierarchy.id;
+        hierarchy.label = 'Hierarchy Level ' + hierarchy.id;
         this.hierarchyLevels.push(hierarchy);
-      } else {
-      var length = this.hierarchyLevels.length;
-      for (var ip = 1; ip <= length - Number.parseInt(this.durationLogic.value); ip++) {
-        this.hierarchyLevels.pop();
       }
+    else var length = this.hierarchyLevels.length;
+    for (var ip = 1; ip <= length - Number.parseInt(this.durationLogic.value); ip++) {
+      this.hierarchyLevels.pop();
     }
   }
 
@@ -161,7 +208,28 @@ export class WbsCreateComponent implements OnInit {
       this.name.errorCode = 'FieldDataError_FieldIsRequired';
       return false;
     }
+    if (this.name.dirty && this.name.value != undefined) {
+      let trim = this.name.value.trim();
+      if (this.name.value != trim) this.name.value = trim;
 
+      if (this.name.value.length > this.consts.maxLengths.WbsName) {
+        this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+        this.name.errorArgs = { maxLength: this.consts.maxLengths.WbsName };
+        return false;
+      }
+
+      if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.WbsName) {
+        this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+        this.name.errorArgs = { minLength: this.consts.minLengths.WbsName };
+        return false;
+      }
+
+      if (this.name.hasError) return false;
+    }
+
+    if (this.name.hasError) return false;
+
+    return true;
   }
 }
 

@@ -1,5 +1,5 @@
 <trimble-info-box data-test="price-update-information"
-  [visible]="priceUpdate$ | async"
+  [visible]="(isPriceUpdateAvailable$ | async) === true"
   [headerText]="'Pricing Update'">
     <div>
       <span>Some of these items may have a new price.</span><br>
@@ -8,11 +8,16 @@
 
     <div class="info-footer">
       <div>
-        <span class="font-weight-semi-bold font-italic">Update Available: </span>
-        <span data-test="price-update-date">{{(priceUpdate$ | async)?.updateDate | date: 'MMM dd yyyy'}}</span>
+        <div  *ngIf="!(hasPriceUpdateBeenApplied$ | async)">
+          <span class="font-weight-semi-bold font-italic">Update Available: </span>
+          <span data-test="price-update-date">{{(priceUpdateDate$ | async) | date: 'MMM dd yyyy'}}</span>
+        </div>
+        <div *ngIf="hasPriceUpdateBeenApplied$ | async">
+            <span data-test="price-up-to-date" class="font-weight-semi-bold font-italic">Prices are up to date.</span>
+        </div>
       </div>
       <div>
-        <dx-button class="dx-button-default t-button --small" text="Update Prices" (onClick)="updatePrices.emit($event)" data-test="update-prices"></dx-button>
+        <dx-button class="dx-button-default t-button --small" text="Update Prices" (onClick)="updatePricesClicked.emit($event)" data-test="update-prices"></dx-button>
       </div>
     </div>
 </trimble-info-box>

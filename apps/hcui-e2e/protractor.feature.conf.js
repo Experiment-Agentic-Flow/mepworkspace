@@ -12,49 +12,14 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
+    './src/**/spec31-update-pricing-functionality-tests.e2e-spec.ts' 
   ],
-
   suites: {
     //Drawings :  './src/**/drawings/specs/*.e2e-spec.ts',
     //PricedItems: './src/**/pricedItems/specs/**/*.e2e-spec.ts',
     //QuotedItems : './src/**/quotedItems/specs/*.e2e-spec.ts',
     //Estimates : './src/**/estimates/specs/*.e2e-spec.ts',
     //Common : './src/**/common/specs/*.e2e-spec.ts',
-
-    // Rich
-    //allTestsSuite: './specs/*.e2e-spec.ts',
-    testSuiteHCUI: [/*
-      './specs/logon.e2e-spec.ts',
-      './specs/create-estimate.e2e-spec.ts',
-      './specs/edit-estimate.e2e-spec.ts',
-      './specs/delete-estimate.e2e-spec.ts',
-      './specs/delete-all-auotmation-estimates.e2e-spec.ts',
-      './specs/upload-single-drawing.e2e-spec.ts',
-      './specs/verify-company-name.e2e-spec.ts',
-      './specs/verify-user-name.e2e-spec.ts',
-      './specs/add-system.e2e-spec.ts',
-      './specs/add-system-color-picker.e2e-spec.ts',
-      './specs/add-system-rename.e2e-spec.ts',
-      './specs/add-system-delete-picklist.e2e-spec.ts',
-      './specs/add-system-cancel.e2e-spec.ts',
-      './specs/add-system-change-picklist.e2e-spec.ts',
-      './specs/add-system-add-picklist.e2e-spec.ts',
-      './specs/add-system-create-system-save.e2e-spec.ts',
-      './specs/add-system-create-system-cancel.e2e-spec.ts',
-      './specs/add-system-create-system-missing-info.e2e-spec.ts',
-      './specs/add-system-next-begin-takeoff.e2e-spec.ts',
-      './specs/add-system-delete-picklist-cancel.e2e-spec.ts',
-      './specs/add-system-remove-system.e2e-spec.ts',
-      './specs/add-system-cancel-remove-system.e2e-spec.ts',
-      './specs/closeout-labor.e2e-spec.ts',
-      './specs/closeout-labor-direct-labor.e2e-spec.ts',
-      './specs/closeout-labor-direct-labor-blended-rate-switch-use.e2e-spec.ts',
-      './specs/closeout-labor-direct-labor-crew-rate-default-option.e2e-spec.ts',
-      './specs/closeout-labor-direct-labor-crew-rate-switch-use.e2e-spec.ts',
-      './specs/closeout-labor-direct-labor-crew-rate-switch-cancel.e2e-spec.ts',*/
-     //'./specs/add-system-edit-system-cancel.e2e-spec.ts'
-
-    ],
   },
 
   capabilities: {

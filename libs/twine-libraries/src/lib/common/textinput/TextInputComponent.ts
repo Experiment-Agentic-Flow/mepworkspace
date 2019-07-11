@@ -24,6 +24,8 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     @Input() maxLength: number;
     @Input() disabled: boolean;
     @Input() isReadOnly: boolean = false;
+    // Turn it off if caller shows input error itself
+    @Input() showError = true;
 
     // Event
     @Input() escapeKeyReverts: boolean = false;
@@ -96,6 +98,19 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
         // https://github.com/OfficeDev/office-ui-fabric-react/issues/831
         const input = document.getElementById(this.id) as HTMLInputElement;
         input.readOnly = ! newFocusState || this.isReadOnly;
+    }
+
+    autoFocus(initValue: boolean) {
+        if (initValue){
+            this.textInput.setInitialValue("");
+        }
+
+        setTimeout(() => {
+            const input = document.getElementById(this.id) as HTMLInputElement;
+            if (input){
+                input.focus();
+            }
+        }, 250);
     }
 
     onFocus() {

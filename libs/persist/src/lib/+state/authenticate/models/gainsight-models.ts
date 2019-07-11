@@ -5,6 +5,7 @@ export interface IGainsightUser{
     lastName: string;
     signUpDate: number;
     plan: string;
+    subscriptionId: string;
 }
 
 export class GainsightUser implements IGainsightUser {
@@ -14,6 +15,7 @@ export class GainsightUser implements IGainsightUser {
     lastName: string;
     signUpDate: number;
     plan: string;
+    subscriptionId: string;
 }
 
 export interface IGainsightAccount{

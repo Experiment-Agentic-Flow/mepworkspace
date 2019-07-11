@@ -38,7 +38,7 @@
               </primary-button>
             </section-header>
             <div class="row chip-panels">
-              <div class="col-6 m-0 p-0 pr-3">
+              <div class="col m-0 p-0 pr-3">
                 <chip-panel #panelWbsTypes id="panelWbsTypes" 
                   [config]="wbsTypeChipConfig" maxLength="128" [multiple]="true"
                   panelTitle="WORK BREAKDOWN STRUCTURES" i18n-panelTitle="WORK BREAKDOWN STRUCTURES@@CostLibraryComponent_Labels_Wbs"
@@ -56,7 +56,7 @@
                   </simple-text-input-with-auto-suggest-options>                
                 </chip-panel>
               </div>              
-              <div class="col-6 p-0 pl-3" *ngIf="library && library.enablePricing">
+              <div class="col m-0 p-0" *ngIf="library && library.enablePricing">
                 <!-- Hide it if multi-dimensional pricing is OFF. In future, distinguish removing all CC from turning off multi-dim pricing -->
                 <chip-panel #panelCostCenters id="panelCostCenters" 
                   [config]="costCenterChipConfig" maxLength="128" [multiple]="true"
@@ -65,15 +65,17 @@
                   [itemsSource]="library.costCenters" 
                   [chipIdAdded]="costCenterIdAdded" 
                   (onSelect)="onSelectCostCenter($event)">
-                  <text-input #panelCostCentersEditor id="panelCostCenters-editor" 
+                  <!-- Notice [] for id -->
+                  <text-input #panelCostCentersEditor [id]="'panelCostCenters-editor'" 
                     *ngIf="panelCostCenters.isAdding" 
                     style="max-width: 150px; margin: 2px" 
-                    [textInput]="costCenterInput" placeHolder="" [maxLength]="maxCostCenterNameLength" [isCssMedium]="true"
-                    (initialized)="onBeginAddCostCenter(panelCostCentersEditor)"
-                    (editingComplete)="applyCostCenterChanges(panelCostCentersEditor)"
-                    (focusout)="panelCostCenters.doneAdding()">
+                    [textInput]="costCenterInput" placeHolder="" [isCssMedium]="true" showError="false"
+                    (initialized)="panelCostCentersEditor.autoFocus(true)"
+                    (editingComplete)="applyCostCenterChanges()"
+                    (focusout)="onCostCenterEditorFocusOut(panelCostCenters)">
                   </text-input>
                 </chip-panel>
+                <text-input-error id="panelCostCentersError" [textInput]="costCenterInput"></text-input-error>
               </div>
             </div>
             <div *ngIf="showFilter" class="row" style="width:100%">

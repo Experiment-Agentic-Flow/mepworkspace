@@ -293,37 +293,14 @@ export class CloseoutEffects {
       return new CreateSubPayloadModelSaveError(error);
     }
   });
-
-
   //END SUBCONTRACTORS
-  // @Effect()
-  // loadSubContractors$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadSubContractors, {
-  //   run: (action: LoadSubContractors, state: CloseoutPartialState) => {
-  //     return this.closeoutService.getSubContractors(action.payload).pipe(
-  //       map(data => {
-  //         return new SubContractorsLoaded(data);
-  //       })
-  //     )
-  //   },
-  //   onError: (action: LoadSubContractors, error) => {
-  //     console.error('Error', error);
-  //     return new SubContractorsLoadError(error);
-  //   }
-  // });
 
+  
   //BEGIN FINAL PRICING
   @Effect()
   loadFinalPricing$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadFinalPricing, {
     run: (action: LoadFinalPricing, state: any) => {
-      let pricedItems: PricedItemCopy[] = null;
-      //devenote: there will be no summary state until user visits the summary page
-      //the api handles a null subTotalMaterialCost
-      if(state.summary.summary){
-        pricedItems = state.summary.summary.pricedItems;
-      }
-      const subTotalMaterialCost = pricedItems ? pricedItems.reduce((current, item) => current + this.calculateTotalPrice(item.quantity, item.netPrice), 0): null;
-       
-      return this.closeoutService.getFinalPricing(state.estimates.selectedId, subTotalMaterialCost).pipe(
+      return this.closeoutService.getFinalPricing(state.estimates.selectedId).pipe(
         map(data => {
           return new FinalPricingLoaded(data);
         })
@@ -336,10 +313,10 @@ export class CloseoutEffects {
   });
 
 
+
   @Effect()
   updateFinalPricing$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.CreateFinalPricingPayloadModel, {
     run: (action: CreateFinalPricingPayloadModel, state: CloseoutPartialState) => {
-      //let payload = {...state[CLOSEOUT_FEATURE_KEY].finalPricing};
       const payload = action.payload;
       return this.closeoutService.saveFinalPricing(payload).pipe(
         mergeMap(data =>

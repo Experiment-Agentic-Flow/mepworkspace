@@ -44,6 +44,7 @@ export interface LicenseState {
   licenseValid: boolean;
   validationComplete: boolean;
   trialRequestSucceeded: boolean;
+  trialExpired: boolean;
   featureFlags: string[];
   flagsLoaded: boolean;
 }
@@ -56,6 +57,7 @@ export const initialStateLicense: LicenseState = {
   licenseValid: false,
   validationComplete: false,
   trialRequestSucceeded: false,
+  trialExpired: false,
   featureFlags: null,
   flagsLoaded: false
 
@@ -130,7 +132,8 @@ export function licenseReducer(
     case LicenseActionTypes.TrialRequestSuccess: {
       state = {
         ...state,
-        trialRequestSucceeded: true
+        trialRequestSucceeded: true,
+        trialExpired: false
       };
       break;
     }
@@ -138,7 +141,8 @@ export function licenseReducer(
     case LicenseActionTypes.TrialRequestError: {
       state = {
         ...state,
-        trialRequestSucceeded: false
+        trialRequestSucceeded: false,
+        trialExpired: true
       };
       break;
     }

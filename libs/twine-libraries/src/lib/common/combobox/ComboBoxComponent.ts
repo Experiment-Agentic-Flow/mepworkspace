@@ -216,6 +216,10 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
         this.OnFocusEvent.emit();
         this.onFocusVisible.emit(this.id);
 
+        if(this.focused) {
+            this.isError = false;
+        }
+
         if (this.selectedText != undefined) {
             return this.isError = false;
         }
@@ -353,8 +357,11 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
         if (event.keyCode === Key.Tab) {
             this.divCombo.focus();
             this.focused = true;
+            if(this.focused) {
+                this.isError = false;
+            }
             return;
-        }
+        }        
     }
 
     onFocusOut(event) {
