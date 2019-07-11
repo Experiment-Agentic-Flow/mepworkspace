@@ -3,12 +3,14 @@ import * as ESActions from './es-shell.actions';
 
 // STORE/STATE INTERFACE
 export interface ESState {
-  filterUrl: string;
+  discipline: string;
+  fitting: string;
   url: string;
 }
 
 export const initialState: ESState = {
-  filterUrl: '',
+  discipline: 'Piping',
+  fitting: 'Bend',
   url: ''
 };
 
@@ -18,9 +20,13 @@ export const selectUrl = (state: ESState) => state.url;
 // REDUCERS
 const elementSelectorReducer = createReducer(
   initialState,
-  on(ESActions.changeFilterAction, (state, { newUrl }) => ({
+  on(ESActions.changeDisciplineAction, (state, { newDiscipline }) => ({
     ...state,
-    filterUrl: newUrl
+    filterUrl: newDiscipline
+  })),
+  on(ESActions.changeFittingAction, (state, { newFitting }) => ({
+    ...state,
+    filterUrl: newFitting
   })),
   on(ESActions.changeUrl, (state, { newUrl }) => ({
     ...state,

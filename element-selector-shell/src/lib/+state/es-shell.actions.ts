@@ -6,7 +6,12 @@ export const changeUrl = createAction(
   props<{ newUrl: string }>()
 );
 
-export const changeFilterAction = createAction(
+export const changeDisciplineAction = createAction(
   '[SelectableTable] ChangeFilterAction',
-  props<{ newUrl: string }>()
+  props<{ newDiscipline: string }>()
+);
+
+export const changeFittingAction = createAction(
+  '[SelectableTable] ChangeFilterAction',
+  props<{ newFitting: string }>()
 );

@@ -3,13 +3,15 @@
     <div class="dx-field-label">Discipline</div>
     <div class="dx-field-value">
       <dx-select-box
-        [dataSource]="products"
-        displayExpr="Name"
+        [dataSource]="disciplines"
+        displayExpr="name"
         [searchMode]="searchModeOption"
         [searchExpr]="searchExprOption"
         [searchTimeout]="searchTimeoutOption"
         [minSearchLength]="minSearchLengthOption"
         [searchEnabled]="true"
+        (onSelectionChanged)="selectDiscipline($event)"
+        [focusStateEnabled]="false"
       ></dx-select-box>
     </div>
   </div>
@@ -19,13 +21,15 @@
     <div class="dx-field-label">Fittings</div>
     <div class="dx-field-value">
       <dx-select-box
-        [dataSource]="products"
-        displayExpr="Name"
+        [dataSource]="categories"
+        displayExpr="name"
         [searchMode]="searchModeOption"
         [searchExpr]="searchExprOption"
         [searchTimeout]="searchTimeoutOption"
         [minSearchLength]="minSearchLengthOption"
         [searchEnabled]="true"
+        (onSelectionChanged)="selectFitting($event)"
+        [focusStateEnabled]="false"
       ></dx-select-box>
     </div>
   </div>
