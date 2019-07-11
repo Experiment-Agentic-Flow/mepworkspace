@@ -147,3 +147,99 @@
 .takeoff-ticksheet {
   height: 100%;
 }
+
+.hide-data-grid {
+  height: 0;
+  overflow: hidden;
+}
+
+// non-hover styles to show/hide the delete/save icon
+::ng-deep #ticksheetGridView tr td[aria-colindex='4'] {
+  width:100px;
+  background-color: rgba(0,0,0,0);
+  overflow:hidden;
+  //display: none;
+  & .quantity-delete-cell {
+    width:55px;
+
+    & .delete-row-button {
+      display:none;
+    }
+  }
+
+  & .quantity-save-cell {
+    width:55px;
+
+    & .delete-row-button {
+      display:none;
+    }
+  }
+}
+::ng-deep #ticksheetGridView tr:hover td[aria-colindex='4']{
+  background-color: rgb(255, 250, 227);
+}
+
+// hover styles to show/hide the delete/save icon
+::ng-deep #ticksheetGridView tr:hover td[aria-colindex='4'] .quantity-delete-cell,
+::ng-deep #ticksheetGridView tr:hover td[aria-colindex='4'] .quantity-save-cell {
+  width:92px;
+
+  & .delete-row-button{
+    float:right;
+    display: block;
+    background-color: #F5E9EA;
+    border-radius: 0 4px 4px 0;
+    border: 1px solid #E2E2E7;
+  }
+}
+
+// Force show save button while row is selected (not just hovered)
+// ::ng-deep #ticksheetGridView tr td.dx-focused~td[aria-colindex='4'] .quantity-save-cell .delete-row-button,
+// ::ng-deep #ticksheetGridView tr td.dx-focused .quantity-save-cell .delete-row-button,
+::ng-deep #ticksheetGridView tr.dx-edit-row td[aria-colindex='4'] .quantity-save-cell .delete-row-button{
+  float:right;
+  display: block;
+  background-color: #F5E9EA;
+  border-radius: 0 4px 4px 0;
+  border: 1px solid #E2E2E7;
+}
+
+
+// Base styles for the delete/save button
+.delete-row-button{
+  height: 40px;
+  width:34px;
+  & button {
+    height: 36px;
+    width: 32px;
+    display:block;
+  }
+}
+
+.quantity-delete-cell,
+.quantity-save-cell {
+  //position: relative;
+  border-radius: 0 4px 4px 0;
+  overflow: visible;
+}
+
+.quantity-save-cell .btn {
+  font-size: 12px;
+}
+
+.quantity-save-cell .input-group {
+  width: 100px;
+}
+
+::ng-deep .quantity-save-cell dx-text-box{
+  padding: 0px;
+  & input.dx-texteditor-input {
+    padding: 0px;
+  }
+}
+
+
+::ng-deep div:not(.grid-collapsed) > #ticksheetGridView .dx-datagrid-rowsview,
+::ng-deep div:not(.grid-collapsed) > #ticksheetGridView .dx-datagrid-rowsview .dx-scrollable-container {
+  overflow:visible;
+}
