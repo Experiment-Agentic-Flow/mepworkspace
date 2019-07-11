@@ -12,7 +12,6 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
   customers$ = this.customerService.allCustomer$;
   selectedCustomer$ = this.customerService.selectedCustomer$;
   customerSelected$ = this.customerService.customerSelected$;
-  trialExpired$ = this.licenseFacade.trialExpired$;
   alive = true;
 
   constructor(private customerService: CustomerFacade, private licenseFacade: LicenseFacade) {
