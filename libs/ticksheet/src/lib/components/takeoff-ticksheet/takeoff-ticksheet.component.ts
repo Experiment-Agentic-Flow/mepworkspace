@@ -135,12 +135,12 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       map(drawing => drawing.isPhysicalDrawing));
 
     this.isStartTakeoffAllowed$ = combineLatest([this.drawingsFacade.activeDrawingScale$, isPhysicalDrawing$]).pipe(
-        map(([scale, isPhysicalDrawing]) => !isPhysicalDrawing || !!scale)
+        map(([scale, isPhysicalDrawing]) => (this.enableOST && isPhysicalDrawing && !!scale) || !this.enableOST)
       );
 
     this.showScaleInstructions$ = combineLatest([isPhysicalDrawing$, this.drawingsFacade.activeDrawingScale$, this.takeoffFacade.isTicksheetCollapsed$]).pipe(
       map(([isPhysicalDrawing, activeScale, isTicksheetCollapsed]) => { 
-        return isPhysicalDrawing && !activeScale && (this.enableOST && !isTicksheetCollapsed || !this.enableOST)
+        return isPhysicalDrawing && !activeScale && (this.enableOST && !isTicksheetCollapsed)
       })
     );
 
@@ -278,21 +278,14 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   onLoadSystemPicklists() {
-    this.picklistFacade.loadedFlatSystems$
-      .pipe(
-        takeWhile(() => this.alive),
-        withLatestFrom(this.picklistFacade.allFlatSystems$)
-      )
-      .subscribe(([isLoaded, allFlatSystems]) => {
-        if (isLoaded && allFlatSystems) {
-          this.systems = allFlatSystems;
-          this.groupedSystems = new DataSource({
-            store: this.systems,
-            group: 'systemName'
-          });
-          this.logsFacade.saveLog('Ticksheet systems loaded', 'success');
-        }
+    this.picklistFacade.allFlatSystems$.pipe(takeWhile(() => this.alive)).subscribe(data => {
+      this.systems = data;
+      this.groupedSystems = new DataSource({
+        store: this.systems,
+        group: 'systemName'
       });
+      this.logsFacade.saveLog('Ticksheet systems loaded', 'success');
+    })
   }
 
   @HostListener('document:click', ['$event'])

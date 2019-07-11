@@ -83,7 +83,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     this.costLibraryFacade.allCostlibraries$.subscribe(result => {
       this.costLibrary = result;
       this.createCostLibraryName();
-  });
+    });
   }
 
   ngAfterViewChecked() {
@@ -114,7 +114,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
 
   next() {
     const oldStep = this.step;
-    if (this.step < 2) ++this.step;
+    if (this.step < 2)++this.step;
     if (this.step === oldStep) {
       this.createCostLibrary();
     }
@@ -248,22 +248,22 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     this.Id = 1;
 
     if (this.costLibrary) {
-        while (true) {
-            var existData = this.costLibrary.find(x => x.name === this.defaultName.format(this.Id.toString()));
-            if (!existData) {
-                this.name.value = this.defaultName.format(this.Id.toString());
-                return;
-            }
-            else {
-                this.Id++;
-            }
+      while (true) {
+        var existData = this.costLibrary.find(x => x.name === this.defaultName.format(this.Id.toString()));
+        if (!existData) {
+          this.name.value = this.defaultName.format(this.Id.toString());
+          return;
         }
+        else {
+          this.Id++;
+        }
+      }
     }
     else {
-        this.name.value = this.defaultName.format(this.Id.toString());
-        return;
-    }      
-}
+      this.name.value = this.defaultName.format(this.Id.toString());
+      return;
+    }
+  }
 
   get nextDisabled() {
     if (this.step === 1 && this.enableOrDisableButtons === true) {
@@ -275,8 +275,6 @@ export class CreateComponent implements OnInit, AfterViewChecked {
         return this.hasFieldError;
       }
     }
-    this.hasFieldError = this.step2Disabled;
-    return this.hasFieldError;
   }
 
   get createButtonDisabled() {

@@ -21,6 +21,8 @@
     window.__environment.closeoutURI = "https://stg-services.trimbleplatform.ninja/closeouts";
     window.__environment.drawingConvertURI = "https://stg-services.trimbleplatform.ninja/conversions";
     window.__environment.summaryURI = "https://stg-services.trimbleplatform.ninja/summary";
+    window.__environment.pricingUpdateURI = "https://stg-services.trimbleplatform.ninja/priceupdates";
+
     window.__environment.socketsURI = "wss://stg-services.trimbleplatform.ninja/sockets/ws";
     window.__environment.loggerURI = "";
     window.__environment.version = window.__environment.Version;

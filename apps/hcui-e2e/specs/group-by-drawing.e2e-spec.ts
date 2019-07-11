@@ -26,12 +26,12 @@ describe('Priced Items - Group by drawing Tests', () => {
 
         const estimate = await seeder.createEstimate(estimateName,'0000001');
 
-        await seeder.seedDaataForEstimate(
+        await seeder.seedDataForEstimate(
             estimate,
             'C:\\source\\mepworkspace\\apps\\hcui-e2e\\test-data\\pdf-drawings\\' + fileName1,
             takeoffData.slice(0,20));
 
-        await seeder.seedDaataForEstimate(
+        await seeder.seedDataForEstimate(
             estimate,
             'C:\\source\\mepworkspace\\apps\\hcui-e2e\\test-data\\pdf-drawings\\' + fileName2,
             takeoffData.slice(9,30));

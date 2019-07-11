@@ -176,7 +176,9 @@ describe('ViewComponent', () => {
       dueDate: null,
       createdDate: null,
       measurementSystem: null,
-      laborUnits: null
+      laborUnits: null,
+      priceUpdateAvailable: false,
+      datePriceUpdateAvailable: new Date()
     };
     const index = 1;
 

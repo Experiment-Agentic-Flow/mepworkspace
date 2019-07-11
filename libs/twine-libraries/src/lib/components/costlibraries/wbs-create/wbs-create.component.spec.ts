@@ -10,15 +10,28 @@ import { InputLabelComponent } from '../../../common/inputlabel/InputLabelCompon
 import { TextInputErrorComponent } from '../../../common/textinput/TextInputErrorComponent';
 import { FormsModule } from '@angular/forms';
 import { ErrorMessagesComponent } from '../../../common/errormessages/ErrorMessagesComponent';
+import { StoreModule, Store } from '@ngrx/store';
+import { HttpClientModule } from '@angular/common/http';
+import { of } from 'rxjs';
+import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
 
 describe('WbsCreateComponent', () => {
   let component: WbsCreateComponent;
   let fixture: ComponentFixture<WbsCreateComponent>;
 
   beforeEach(async(() => {
+    const systemWbsesFacadeStub = <any>{
+      get allSystemWbses$() { return of([]); },
+
+      loadAllSystemWbses() { },
+    }
+
     TestBed.configureTestingModule({
-      imports:[RouterTestingModule,MatIconModule,FormsModule],
-      declarations: [ WbsCreateComponent,PrimaryButtonComponent,TextInputComponent,PlusMinusTextInputComponent, InputLabelComponent,TextInputErrorComponent,ErrorMessagesComponent]
+      imports:[RouterTestingModule,MatIconModule,FormsModule, HttpClientModule,StoreModule.forRoot({})],
+      declarations: [ WbsCreateComponent,PrimaryButtonComponent,TextInputComponent,PlusMinusTextInputComponent, InputLabelComponent,TextInputErrorComponent,ErrorMessagesComponent],
+      providers: [{provide: Store},
+                  {provide: SystemwbsesFacade,  useFactory: () => systemWbsesFacadeStub},
+                 ]
     })
     .compileComponents();
   }));
@@ -43,7 +56,7 @@ describe('WbsCreateComponent', () => {
     expect(component.step).toBe(1);
   });
 
-  it("shouyld go to steps 2", () => {
+  it("should go to steps 2", () => {
     component.next();
     expect(component.step).toBe(2);
 
@@ -59,12 +72,12 @@ describe('WbsCreateComponent', () => {
     expect(component.name.errorCode).toBe('FieldDataError_FieldMustBeMoreChars');
   });
 
-  it("should not create wbs with more than 100 char length", () => {
-    const maxLength = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789~!@#$%^&*()_+|}{:?><abcdefghijklmnopqrs"
+  it("should not create wbs with more than 35 char length", () => {
+    const maxLength = "abcdefghijklmnopqrstuvwxyz0123456789"
     component.next();
     component.name.value = maxLength;
     component.validateNameKey();
-    expect(component.name.errorCode).toBeTruthy();    
+    expect(component.name.errorCode).toBeTruthy();
     expect(component.name.errorCode).toBe('FieldDataError_FieldMustBeFewerChars');
   });
   it("should not create wbs library w/o name", () => {
@@ -73,5 +86,13 @@ describe('WbsCreateComponent', () => {
     component.validateNameBlur();
     expect(component.name.errorCode).toBeTruthy();
   });
-
+  it("should disabled create button", () => {
+    component.createButtonDisabled;
+    fixture.detectChanges();
+    expect(component.name.hasError).toBeFalsy();
+  });
+  it("should have default values", () => {
+    expect(component.step).toBe(1);
+    expect(component.enableOrDisableButtons).toBeFalsy();
+  });
 });
