@@ -33,12 +33,14 @@ export interface SummaryPartialState {
 export const initialState: SummaryState = {
   summary: null,
   summaryLoaded: false,
-  selectedPricedItemIds: []
+  selectedPricedItemIds: [],
 };
 
 export function summaryReducer(state: SummaryState = initialState, action: SummaryAction): SummaryState {
   switch (action.type) {
     case SummaryActionTypes.SummaryLoaded: {
+      action.summary.hasPriceUpdateBeenApplied = state.summary && state.summary.id === action.summary.id ? state.summary.hasPriceUpdateBeenApplied : false
+      
       state = {
         ...state,
         summary: action.summary,
@@ -153,6 +155,15 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
       }
 
       break;
+    }
+
+    case SummaryActionTypes.ApplyPricingUpdateSuccess: {
+      state = {
+      ...state,
+      summary: {
+        ...state.summary, hasPriceUpdateBeenApplied: true
+      },
+      }
     }
   }
   return state;

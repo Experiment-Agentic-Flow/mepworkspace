@@ -3,9 +3,9 @@ import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 
 import { SummaryPartialState } from './summary.reducer';
-import { SummaryActionTypes, LoadSummary, SummaryLoaded, SummaryLoadError, SaveSummary, SummarySaveError, SummarySaved, ApplyPricingUpdateError, ApplyPricingUpdate } from './summary.actions';
+import { SummaryActionTypes, LoadSummary, SummaryLoaded, SummaryLoadError, SaveSummary, SummarySaveError, SummarySaved, ApplyPricingUpdateError, ApplyPricingUpdate, ApplyPricingUpdateSuccess } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
-import { map, mapTo, concatMap, take } from 'rxjs/operators';
+import { map, mapTo, concatMap, take, mergeMap } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
 import { ToastService } from '@hcworkspace/utils-common';
 import { StateService } from '../application-services/state.service';
@@ -57,8 +57,12 @@ export class SummaryEffects {
         return this.stateService.selectedEstimateId$.pipe(
           take(1),
           concatMap(estimateId => this.summaryService.applyPricingUpdate(estimateId)),
-          mapTo(new LoadSummary())
-        );
+          mergeMap(data =>
+            [
+              new LoadSummary(), 
+              new ApplyPricingUpdateSuccess()
+            ]
+        ));
     },
     onError: (action: ApplyPricingUpdate, error) => {
       this.logsFacade.saveLog('Error applying price updates', 'error');
