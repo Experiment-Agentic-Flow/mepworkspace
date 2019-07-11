@@ -40,20 +40,24 @@ export class RowHelper {
 // Simple service between item rows
 @Injectable({ providedIn: "root" })
 export class ItemRowService {
+    private _valueChangedItemRow: ItemRow;
+    private _expandedItemRow: ItemRow;
+
     rowCollapsed = new EventEmitter<ItemRow>();
 
-    set expandedRowId(id: string){
-        this.expandedItemId = id;
+    set expandedItemRow(itemRow: ItemRow){
+        this._expandedItemRow = itemRow;
     }
     
-    set changedRowId(id: string){
-        this.valueChangedItemId = id;
+    set changedItemRow(itemRow: ItemRow){
+        if (itemRow == this._expandedItemRow)
+            this._valueChangedItemRow = itemRow;
     }
 
     // An expanded row just collapsed, so let its other row know and update
     set collapsedRow(value: ItemRow) {
         // Give rows time to show up
-        if (this.expandedItemId && this.expandedItemId === this.valueChangedItemId){
+        if (this._expandedItemRow && this._expandedItemRow === this._valueChangedItemRow){
             setTimeout(() => {
                 this.rowCollapsed.emit(value);
             }, 250);
@@ -61,9 +65,6 @@ export class ItemRowService {
     }
 
     clearCollapsedRow(){
-        this.expandedItemId = this.valueChangedItemId = undefined;
+        this._expandedItemRow = this._valueChangedItemRow = undefined;
     }
-
-    private valueChangedItemId: string;
-    private expandedItemId: string;
 }

@@ -24,6 +24,8 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     @Input() maxLength: number;
     @Input() disabled: boolean;
     @Input() isReadOnly: boolean = false;
+    // Turn it off if caller shows input error itself
+    @Input() showError = true;
 
     // Event
     @Input() escapeKeyReverts: boolean = false;
