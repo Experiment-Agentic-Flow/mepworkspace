@@ -1,6 +1,6 @@
 <div [ngClass]="[(isCssMedium)?'text-input-div-medium':'text-input-div', (isCssNoBorder)?'text-input-div-noborder':'text-input-div-border']" [style.border-bottom]="textInput.borderBottom" id="{{id}}Bar">
-    <div style="margin-left: 5px;" class="centerVertical">
-                  <i class="ticons ticons-subtract" alt="Decrement"
+    <div>
+                  <i class="ticons ticons-subtract" tabindex="0" alt="Decrement"
                   i18n-alt="Decrement Button Alt Label@@PlusMinusTextInputComponent_DecrementButtonAltLabel"
                   (focus)="onFocus()" (focusout)="onFocusOut()"
                   [ngClass]="(isCssMedium) ? 'plus-minus-icon-medium' : 'plus-minus-icon'"
@@ -11,7 +11,7 @@
                [id]="id" [maxlength]="maxLength" [disabled]="disabled" [title]="title"
                class="flexColumnFill centerVertical"
                (keyup)= "onKeyUp($event)" 
-               (focus)="onFocus()" (focusout)="onFocusOut()" />
+               (focus)="onFocus()" (focusout)="onFocusOut()" style="margin-left: 25px;" />
         <div *ngIf="unitTextForNumber"
              tabindex="0"
              id="{{id}}UnitText"
@@ -19,8 +19,8 @@
              (focus)="onFocus()" (focusout)="onFocusOut()" 
              class="flexColumnFill centerVertical">{{'&nbsp;' + unitTextForNumber}}</div>
     </div> 
-    <div style="margin-right: 5px;" class="centerVertical">
-                  <i class="ticons ticons-add" alt="Decrement"
+    <div>
+                  <i class="ticons ticons-add" tabindex="0" alt="Decrement"
                   i18n-alt="Decrement Button Alt Label@@PlusMinusTextInputComponent_DecrementButtonAltLabel"
                   (focus)="onFocus()" (focusout)="onFocusOut()"
                   [ngClass]="(isCssMedium) ? 'plus-minus-icon-medium' : 'plus-minus-icon'"
