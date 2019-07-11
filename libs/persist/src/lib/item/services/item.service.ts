@@ -40,6 +40,9 @@ export class ItemService {
   private partsReordered: BehaviorSubject<boolean> = new BehaviorSubject(false);
   onPartsReorderd = this.partsReordered.asObservable();
 
+  private partCrudRequest: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  onPartCrudRequest = this.partCrudRequest.asObservable();
+
   private picklistsReordered: BehaviorSubject<boolean> = new BehaviorSubject(false);
   onPicklistsReorderd = this.picklistsReordered.asObservable();
 
@@ -89,6 +92,10 @@ export class ItemService {
 
   partsCheckReordered(isReordered: boolean) {
     this.partsReordered.next(isReordered);
+  }
+
+  partCheckCrud(isCruding: boolean) {
+    this.partCrudRequest.next(isCruding);
   }
 
   picklistsCheckReordered(isReordered: boolean) {

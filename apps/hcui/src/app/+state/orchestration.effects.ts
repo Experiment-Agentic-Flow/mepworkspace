@@ -1,17 +1,19 @@
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, filter, switchMapTo } from 'rxjs/operators'
+import { tap, filter, switchMapTo } from 'rxjs/operators';
 import { EstimatesActionTypes, EstimateSelected, AuthActionTypes, AuthFacade, CredentialService, CustomerActionTypes, LicenseActionTypes } from '@hcworkspace/persist';
+import { Action } from '@ngrx/store';
 
 @Injectable()
 export class OrchestrationEffects {
 
   @Effect({ dispatch: false })
   navigateToDrawings$ = this.actions$.pipe(
-    ofType(EstimatesActionTypes.EstimateSelected),
-    filter(Boolean),
-    tap((action: EstimateSelected) => this.router.navigate(['drawings'], { state: { from : 'estimates'} })) 
+      filter((action: Action) => action.type === EstimatesActionTypes.EstimateSelected || action.type === EstimatesActionTypes.EstimateCreated),
+      tap((action: Action) =>  {
+        this.router.navigate(['drawings'], { state: { waitForResolver : action.type !== EstimatesActionTypes.EstimateCreated} })
+      })
   );
 
   @Effect({ dispatch: false})
@@ -57,9 +59,18 @@ export class OrchestrationEffects {
     @Effect(  {dispatch: false})
     createTrialError$ = this.actions$.pipe(
       ofType(LicenseActionTypes.TrialRequestError),
-      tap(() => this.router.navigate(['licenseError']))
+      tap(() => {
+        this.router.navigate(['licenseError']),
+        window.open('https://ecom-prd.trimblepaas.com/cart/#/anonymous/checkoutsteps/cart', '_blank');      
+      })
     )
 
+    //please keep
+    // @Effect(  {dispatch: false})
+    // createTrialError$ = this.actions$.pipe(
+    //   ofType(LicenseActionTypes.TrialRequestError),
+    //   tap(() => this.router.navigate(['licenseError']))
+    // )
 
   constructor(private actions$: Actions, private router: Router,
     private authFacade: AuthFacade, private credentialsService: CredentialService) {}

@@ -11,7 +11,7 @@ import {
   SimpleChange
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
-import { takeWhile, map, withLatestFrom, filter } from 'rxjs/operators';
+import { takeWhile, map, withLatestFrom, tap, filter } from 'rxjs/operators';
 import { combineLatest, Observable } from 'rxjs';
 
 import {
@@ -98,15 +98,13 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild('groupedItemsSelectBox') groupedItemsSelectBox;
   @ViewChild('sizesSelectBox') sizesSelectBox;
 
-  isPhysicalDrawing$: Observable<boolean>;
   isStartTakeoffAllowed$: Observable<boolean>;
   allTakeoff$: Observable<TakeoffViewModel[]>;
-
   takeoffLoaded$ = this.takeoffFacade.loaded$;
   activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   auditTrail$ = this.takeoffFacade.auditTrail$;
-  showTakeoffInstruction = true;
-  ticksheetCollapsed: boolean;
+  showTakeoffInstructions$: Observable<boolean>;
+  showScaleInstructions$: Observable<boolean>;
   gridNoTakeoff = false;
   sizeLov = ['1/4', '3/8', '1/2', '3/4', '1', '1-1/4', '1-1/2', '2', '2-1/4', '2-1/2', '3', '3-1/4', '3-1/2', '4', '4-1/4', '4-1/2', '5', '6', '7', '8', '9', '10', '11', '12'];
   autoAssignedSize: string;
@@ -131,15 +129,24 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.onloadPriceAndLabor();
 
     this.allTakeoff$ = this.takeoffFacade.allTakeoff$;
-    this.isPhysicalDrawing$ = this.drawingsFacade.selectedDrawing$.pipe(
+
+    const isPhysicalDrawing$ = this.drawingsFacade.selectedDrawing$.pipe(
       filter<Drawing>(Boolean),
       map(drawing => drawing.isPhysicalDrawing));
 
-    this.isStartTakeoffAllowed$ = combineLatest([
-      this.drawingsFacade.activeDrawingScale$, this.drawingsFacade.selectedDrawing$.pipe(filter<Drawing>(Boolean))]).pipe(
-        map(([scale, drawing]) => !drawing.isPhysicalDrawing || !!scale)
+    this.isStartTakeoffAllowed$ = combineLatest([this.drawingsFacade.activeDrawingScale$, isPhysicalDrawing$]).pipe(
+        map(([scale, isPhysicalDrawing]) => (this.enableOST && isPhysicalDrawing && !!scale) || !this.enableOST)
       );
 
+    this.showScaleInstructions$ = combineLatest([isPhysicalDrawing$, this.drawingsFacade.activeDrawingScale$, this.takeoffFacade.isTicksheetCollapsed$]).pipe(
+      map(([isPhysicalDrawing, activeScale, isTicksheetCollapsed]) => { 
+        return isPhysicalDrawing && !activeScale && (this.enableOST && !isTicksheetCollapsed)
+      })
+    );
+
+    this.showTakeoffInstructions$ = combineLatest([this.takeoffLoaded$, this.activeDrawingScale$, this.allTakeoff$]).pipe(
+      map(([hasLoaded, activeDrawingScale, allTakeoff]) => hasLoaded && activeDrawingScale && allTakeoff.length === 0));
+    
     this.auditTrail$.pipe(
       watch('initializeSize', 5000),
       takeWhile(() => this.alive)).subscribe(x => {
@@ -196,14 +203,13 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   monitorTicksheetCollapse() {
-    this.takeoffFacade.onCollapseTicksheetPanel.pipe(takeWhile(() => this.alive)).subscribe(expandedTicksheetPanel => {
-      this.ticksheetCollapsed = expandedTicksheetPanel;
-      if (this.gridNoTakeoff && expandedTicksheetPanel) {
+    this.takeoffFacade.isTicksheetCollapsed$.pipe(takeWhile(() => this.alive)).subscribe(isTicksheetCollapsed => {
+      if (this.gridNoTakeoff && isTicksheetCollapsed) {
         this.tickSheetDataGrid.height = 80;
-      } else if (!this.gridNoTakeoff && !expandedTicksheetPanel) {
+      } else if (!this.gridNoTakeoff && !isTicksheetCollapsed) {
         this.tickSheetDataGrid.height = '100%';
       }
-      if (!this.gridNoTakeoff && expandedTicksheetPanel) {
+      if (!this.gridNoTakeoff && isTicksheetCollapsed) {
         this.tickSheetDataGrid.height = 90;
       }
     });
@@ -272,22 +278,14 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   onLoadSystemPicklists() {
-    this.picklistFacade.loadedFlatSystems$
-      .pipe(
-        takeWhile(() => this.alive),
-        withLatestFrom(this.picklistFacade.allFlatSystems$)
-      )
-      .subscribe(([isLoaded, allFlatSystems]) => {
-        if (isLoaded && allFlatSystems) {
-          this.systems = allFlatSystems;
-          this.groupedSystems = new DataSource({
-            store: this.systems,
-            group: 'systemName' //,
-            //key: 'systemId'
-          });
-          this.logsFacade.saveLog('Ticksheet systems loaded', 'success');
-        }
+    this.picklistFacade.allFlatSystems$.pipe(takeWhile(() => this.alive)).subscribe(data => {
+      this.systems = data;
+      this.groupedSystems = new DataSource({
+        store: this.systems,
+        group: 'systemName'
       });
+      this.logsFacade.saveLog('Ticksheet systems loaded', 'success');
+    })
   }
 
   @HostListener('document:click', ['$event'])
@@ -352,10 +350,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       event.data.systemName = this.activeAuditTrail[0].systemName;
       event.data.picklistId = this.activeAuditTrail[0].picklistId;
       event.data.flatId = this.activeAuditTrail[0].flatId;//is concatenation of this.activeAuditTrail[0].picklistId + '|' + this.activeAuditTrail[0].systemId;
-      //devnote: rememberSize for when we don't yet have a selectedSizeId$
-      //which is the case when page is loaded
-      //this.rememberSize = this.activeAuditTrail[0].sizeId;
-      event.data.sizeId = null;//will set this to previous row's sizeId in takeoffItemChanged function
+      event.data.type = null; //will set this accordingly in takeoffItemChanged function
+      event.data.sizeId = null; //will set this to previous row's sizeId in takeoffItemChanged function
       this.systems.forEach(x => {
         if (x.picklistId === event.data.picklistId) {
           event.data.picklistName = x.picklistName;
@@ -371,7 +367,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   addItem(event) {
-    this.showTakeoffInstruction = false;
     this.tickSheetDataGrid.instance.addRow();
     event.stopPropagation();
     this.isEditing = this.runPending = true;
@@ -567,7 +562,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     // const sizeToCopy = this.autoAssignedSize ? this.autoAssignedSize : this.rememberSize;
     if (this.autoAssignedSize !== 'sizeNotFound') {
       ekp.data.sizeId = this.autoAssignedSize;
-
+      ekp.data.type = event.type;
       this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'sizeId', this.autoAssignedSize);
       this.picklistFacade.selectItemSize(ekp.data.sizeId, ekp.rowIndex);
 
@@ -605,10 +600,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   onCreateCustomSize(customSize: CustomSizeData) {
     this.newCustomSizeItem = new CustomSizeViewModel();
-    this.newCustomSizeItem.laborHours = customSize.laborHours === undefined ? 0 : customSize.laborHours;
-    this.newCustomSizeItem.unitPrice = customSize.unitPrice === undefined ? 0 : customSize.unitPrice;
-    this.newCustomSizeItem.size = customSize.size;
-    this.newCustomSizeItem.itemId = null;
+    (this.newCustomSizeItem.laborHours = customSize.laborHours === undefined ? 0 : customSize.laborHours),
+      (this.newCustomSizeItem.unitPrice = customSize.unitPrice === undefined ? 0 : customSize.unitPrice);
+    (this.newCustomSizeItem.size = customSize.size), (this.newCustomSizeItem.itemId = null);
 
     this.addCustomSizeVisible = false;
     this.picklistFacade.addCustomSize(this.newCustomSizeItem);

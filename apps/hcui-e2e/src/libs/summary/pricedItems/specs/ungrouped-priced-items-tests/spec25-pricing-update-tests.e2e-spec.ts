@@ -57,29 +57,29 @@ describe('Ungrouped Priced Items - pricing update tests', () => {
     })
 
     it('Test 1 - ensure that pricing update is displayed when there is at least one item with price update', async () => {
-        expect(pricingUpdatePage.pricingUpdateInfoBox.isDisplayed()).toBeTruthy();
-        expect(pricingUpdatePage.pricingUpdateHeader.isDisplayed()).toBeTruthy();
-        expect(pricingUpdatePage.isLinkOrElementDisplayed(pricingUpdatePage.pricingUpdateInfoBoxBody)).toBeFalsy();
+        await expect(pricingUpdatePage.pricingUpdateInfoBox.isDisplayed()).toBeTruthy();
+        await expect(pricingUpdatePage.pricingUpdateHeader.isDisplayed()).toBeTruthy();
+        await expect(pricingUpdatePage.isLinkOrElementDisplayed(pricingUpdatePage.pricingUpdateInfoBoxBody)).toBeFalsy();
     })
 
     it('Test 2 - ensure that pricing update details are hidden by default', async () => {
-        expect(pricingUpdatePage.isLinkOrElementDisplayed(pricingUpdatePage.showDetailsHeaderLink)).toBeTruthy();
-        expect(pricingUpdatePage.isLinkOrElementDisplayed(pricingUpdatePage.hideDetailsHeaderLink)).toBeFalsy();
+        await expect(pricingUpdatePage.isLinkOrElementDisplayed(pricingUpdatePage.showDetailsHeaderLink)).toBeTruthy();
+        await expect(pricingUpdatePage.isLinkOrElementDisplayed(pricingUpdatePage.hideDetailsHeaderLink)).toBeFalsy();
     })
 
     it('Test 3 - ensure that pricing update header text is correct', async () => {
-        expect(pricingUpdatePage.pricingUpdateHeader.getText()).toEqual('Pricing Update');
+        await expect(pricingUpdatePage.pricingUpdateHeader.getText()).toEqual('Pricing Update');
     })
 
     it('Test 4 - ensure that pricing update details can be viewed by clicking on the link', async () => {
-        pricingUpdatePage.showDetailsHeaderLink.click();
+        await pricingUpdatePage.showDetailsHeaderLink.click();
         const pricingUpdateDetails = await pricingUpdatePage.pricingUpdateInfoBoxBody.getText();
-        expect(pricingUpdateDetails.indexOf('Some of these items may have a new price. Would you like to update the pricing in this estimate?')).toBeTruthy();
-        pricingUpdatePage.hideDetailsHeaderLink.click();
+        await expect(pricingUpdateDetails.indexOf('Some of these items may have a new price. Would you like to update the pricing in this estimate?')).toBeTruthy();
+        await pricingUpdatePage.hideDetailsHeaderLink.click();
     })
 
     it('Test 5 - ensure that update prices link is clickable', async () => {
-        pricingUpdatePage.showDetailsHeaderLink.click();
-        expect(pricingUpdatePage.isLinkOrButtonClickable(pricingUpdatePage.updatePricesButton)).toBeTruthy()
+        await pricingUpdatePage.showDetailsHeaderLink.click();
+        await expect(pricingUpdatePage.isLinkOrButtonClickable(pricingUpdatePage.updatePricesButton)).toBeTruthy()
     })
 })

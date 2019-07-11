@@ -1,13 +1,4 @@
-<div class="form-row align-items-center">
-  <!-- <div class="col-auto" *ngFor="let group of groups; index as i">
-      <select id="group-select-{{i}}" class="form-control" [ngModel]="group.column" (ngModelChange)="selectionChanged(i, $event)">
-        <option [value]="undefined" disabled selected hidden>Add grouping...</option>
-        <option *ngFor="let column of getColumns(i)" [value]="column.dataField">{{column.name}}</option>
-      </select>
-      <i *ngIf="group.column" id="group-clear-{{i}}" (click)="clearGroup(i)" class="far fa-trash-alt fa-2x glyph-btn glyph-btn-secondary"></i>
-  </div>
-  <a *ngIf="groups.length > 1" class="action-link" id="clear-groups-button" (click)="clearAll()" [routerLink]="">Clear</a> -->
-
+<div class="form-row align-items-center group-select-container">
   <div class="col-auto" *ngFor="let model of (models$ | async); index as i">
     <ng-select
       id="group-select-{{i}}"

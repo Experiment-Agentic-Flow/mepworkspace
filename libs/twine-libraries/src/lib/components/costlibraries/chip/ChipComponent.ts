@@ -279,11 +279,11 @@ export class ChipComponent implements AfterViewChecked {
 
   // TODO: Global colors
   colors = {
-    chipBackground: '#E2E2E7',
-    chipFocus: '#3EB2E2',
+    chipBackground: '#EAEAEF',
+    chipFocus: '#40B2E2',
     // Also for selected
     chipHover: '#009AD9',
-    text: '#363545',
+    text: '#3F3E4E',
     rightBtn: '#6A6976'
   };
 
@@ -295,8 +295,12 @@ export class ChipComponent implements AfterViewChecked {
 
   get bgColor() {
     if (this.item.config.canFilter) {
-      //Prefer focus to select
-      if (this._hasFocus && !this.item.select) return this.colors.chipFocus;
+      if (this._hasFocus) {
+        if (this.item.isSelected)
+          return this.colors.chipFocus;
+        else
+          return this.colors.chipBackground;
+      }
       if (this.item.isSelected) return this.colors.chipHover;
       if (this.item.deselect) return this.colors.chipBackground;
     }
