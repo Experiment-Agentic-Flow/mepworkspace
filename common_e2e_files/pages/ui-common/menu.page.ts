@@ -8,15 +8,16 @@ export class MenuPage {
  
 
  
-    drawingsLink = element(by.css('[ng-reflect-router-link="//drawings"]'));
-    systemsLink = element(by.css('[ng-reflect-router-link="//material"]'));
-    takeoffLink = element(by.css('[ng-reflect-router-link="//takeoff"]'));
+    drawingsLink = element(by.id('Drawings'));
+    systemsLink = element(by.id('Systems'));
+    takeoffLink = element(by.id('Takeoff'));
     ticksheetLink = element(by.css('[ng-reflect-router-link="//ticksheet"]'));
-    closeoutLink = element(by.css('[ng-reflect-router-link="//closeout"]'));
+    closeoutLink = element(by.id('Closeout'));
     itemsLlink = element(by.css('[ng-reflect-router-link="//item"]'));
     backToEstimatesLink = element(by.id('btnBackEstimates'));
     signOutLink = element(by.id('user'));
     viewAllEstimatesLine = element(by.css('[ng-reflect-router-link="/estimates"]'));
+    summaryLink = element(by.id('Summary'));
     
 
 
@@ -102,6 +103,16 @@ export class MenuPage {
         browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.viewAllEstimatesLine);
 
         this.viewAllEstimatesLine.click();
+
+    };
+
+    public clickSummaryLink(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        this.summaryLink.click();
+        browserWaitHelper.browserWaitUntilPresenceOf(MenuPage.timeout, this.summaryLink);
+
+        this.summaryLink.click();
 
     };
  

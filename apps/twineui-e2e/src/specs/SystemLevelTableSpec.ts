@@ -6,25 +6,31 @@ import { LoginPage } from '../pageObjects/loginPage';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.util';
 import { Common } from '../utils/common.util';
 import { NavigationHelper } from '../utils/navigationHelper.util';
-import { LeftNavigationPanel } from '../pageObjects/leftNavigationPanel';
+import { WBSCreationWizard } from '../pageObjects/wbsCreationWizardPage';
+import { Libraries } from '../pageObjects/librariesPage';
+import { CostTypeTable } from '../pageObjects/costTypesTablePage';
 
 const params = browser.params;
 const loginPage = new LoginPage();
 const systemLevelTables = new SystemLevelTables();
-const leftNavigationPanel = new LeftNavigationPanel();
+const wbsCreationWizard = new WBSCreationWizard();
+const costTypeTable = new CostTypeTable();
+const libraries = new Libraries();
 const common = new Common();
 const dashboardPage = new DashboardPage();
 const adminDashboard = new AdminDashboard();
 const browserWaitHelper = new BrowserWaitHelper();
 const navigationHelper = new NavigationHelper();
 
-const jsonLogin = require('../testData/loginData.json')
+const jsonWBSCreationWizard = require('../testData/wbsCreationWizardData.json');
+const jsonCostTypesTable = require('../testData/costTypesTableData.json');
 const jsonSystemLevelTable = require('../testData/systemLevelTableData.json');
 
 describe('System Level Table', () => {
 
   it('User should be able to sign in to twine with valid credentials', () => {
     loginPage.login(params.username, params.password);
+    browser.driver.navigate().refresh();
     // browserWaitHelper.waitForElement(dashboardPage.dashboardHeader);
     // expect(dashboardPage.dashboardHeader.isDisplayed()).toBeTruthy();
   });
@@ -77,5 +83,6 @@ describe('System Level Table', () => {
 
   it('Click on cost type table to navigate to its respective page', () => {
     systemLevelTables.tableRow1Submenu.click();
+    browserWaitHelper.waitForTextToBePresentInElement(costTypeTable.costTypeTextTitle, jsonCostTypesTable.costTypeTable.textTitle);
   });
 });

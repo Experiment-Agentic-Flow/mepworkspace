@@ -35,6 +35,7 @@ export class LibraryDataVM {
     static fromDto(
         dto: LibraryDataDto,
         systemWbsTypes: WbsTypeVM[],
+        systemWbses: WbsVM[],
         systemCostTypes: CostTypeVM[]): LibraryDataVM {
         
         const vm = new LibraryDataVM();
@@ -72,11 +73,14 @@ export class LibraryDataVM {
         }
 
         vm.items = [];
-        dto.items.forEach(itemdto => {
-            vm.items.push(ItemVM.fromDto(itemdto, systemWbsTypes, systemCostTypes, vm.costCenters));
-        });
+        if (dto.items){
+            dto.items.forEach(itemdto => {
+                vm.items.push(ItemVM.fromDto(itemdto, systemWbsTypes, systemWbses, systemCostTypes, vm.costCenters));
+            });
+        }
 
         vm.systemWbsTypes = systemWbsTypes;
+        vm.systemWbses = systemWbses;
         vm.systemCostTypes = systemCostTypes;
 
         vm.wbsTypes = dto.workBreakdownTypeIds 

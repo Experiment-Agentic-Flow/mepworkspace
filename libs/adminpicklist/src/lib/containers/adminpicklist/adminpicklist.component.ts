@@ -38,14 +38,14 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     this.systems = this.route.snapshot.data['systems'];
     this.manufacturers = this.route.snapshot.data['manufacturers'];
     this.allpicklists = this.route.snapshot.data['allpicklists'];
-   
+
   }
 
   onpicklistPartShown(e) {
     this.picklistPartVisible = true;
   }
 
-  
+
   showNewSystem(e) {
     this.createNewSystemPopupVisible = true;
   }
@@ -64,29 +64,31 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
       });
   }
 
-  onReorderParts() {
+  onReorderParts(e: PickListViewModel) {
     this.picklistService.partsCheckReordered(true);
+    const allPicklistIndex = this.allpicklists.findIndex(x => x.id === e.id);
+    this.allpicklists[allPicklistIndex].parts = e.parts;
     this.picklistService.saveSeedPicklists(this.allpicklists).pipe(takeWhile(() => this.alive)).subscribe(succ => {
       this.allpicklists = succ;
       this.picklistService.partsCheckReordered(false);
       this.logsFacade.saveLog("Picklist saved with Parts reordering.", "success");
     },
-    err => {
-      console.log(err);
-    });
-}
+      err => {
+        console.log(err);
+      });
+  }
 
-onReorderPicklists() {
-  this.picklistService.picklistsCheckReordered(true);
-  this.picklistService.saveSeedPicklists(this.allpicklists).pipe(takeWhile(() => this.alive)).subscribe(succ => {
-    this.allpicklists = succ;
-    this.picklistService.picklistsCheckReordered(false);
-    this.logsFacade.saveLog("Picklist saved with reordering.", "success");
-  },
-  err => {
-    console.log(err);
-  });
-}
+  onReorderPicklists(e) {
+    this.picklistService.picklistsCheckReordered(true);
+    this.picklistService.saveSeedPicklists(this.allpicklists).pipe(takeWhile(() => this.alive)).subscribe(succ => {
+      this.allpicklists = succ;
+      this.picklistService.picklistsCheckReordered(false);
+      this.logsFacade.saveLog("Picklist saved with reordering.", "success");
+    },
+      err => {
+        console.log(err);
+      });
+  }
 
   onCreateNewSystemVisible(e) {
     this.createNewSystemPopupVisible = true;
@@ -184,10 +186,10 @@ onReorderPicklists() {
         onClick: (e) => {
           return true;
         }
-      } ],
+      }],
       showTitle: true
     }).show();
-    
+
     result.then((response) => {
       if (response) {
         const deleteRecIndex = this.systems.findIndex(x => x.id === e.id);
@@ -197,11 +199,11 @@ onReorderPicklists() {
     });
   }
 
-onEditSingleSystem(e:SystemViewModel){
-  const editRecIndex = this.systems.findIndex(x => x.id === e.id);
-  this.systems[editRecIndex] = e;
-  this.onSaveSystems(this.systems)
-}
+  onEditSingleSystem(e: SystemViewModel) {
+    const editRecIndex = this.systems.findIndex(x => x.id === e.id);
+    this.systems[editRecIndex] = e;
+    this.onSaveSystems(this.systems)
+  }
 
   onEditSelectedPicklist(e: PickListViewModel) {
     this.onSaveSystemWithPicklist(e);
@@ -224,11 +226,13 @@ onEditSingleSystem(e:SystemViewModel){
     {
       this.allpicklists.push(e);
     }
-
+     
+    this.picklistService.partCheckCrud(true);
     this.picklistService.saveSeedPicklists(this.allpicklists).pipe(takeWhile(() => this.alive)).subscribe(succ => {
       this.allpicklists = succ;
       const updatedPicklist = this.allpicklists.find(x => x.name === e.name)
       this.picklistService.picklistSentToUpdate(updatedPicklist);
+      this.picklistService.partCheckCrud(false);
       this.logsFacade.saveLog("Picklist saved.", "success");
     },
       err => {
@@ -290,7 +294,7 @@ onEditSingleSystem(e:SystemViewModel){
     if (this.allpicklists.length > 0)//won't have any on the very first picklist
     {
       // const target = this.allpicklists.find(p => p.name.toLowerCase().trim() === e.picklistName.toLowerCase().trim() && p.id !== e.id && p.systems.indexOf(e.systemId) !== -1);
-      const target = this.allpicklists.find(p => p.name.toLowerCase().trim() === e.picklistName.toLowerCase().trim() && p.id !== e.id &&  (p.systemOrder.find(x => x.systemId === e.systemId ) !== undefined  )  );
+      const target = this.allpicklists.find(p => p.name.toLowerCase().trim() === e.picklistName.toLowerCase().trim() && p.id !== e.id && (p.systemOrder.find(x => x.systemId === e.systemId) !== undefined));
       if (!target) {
         this.picklistNameUnique = true;
       }
@@ -308,7 +312,7 @@ onEditSingleSystem(e:SystemViewModel){
     // find any part in the catalog that is already there
     //we'll have at least one record in this.allpicklist per can't add a part unless you first
     //have a picklist
- 
+
     if (this.allpicklists.length > 0) {
       const picklistToAddPart = this.allpicklists.find(x => x.id === e.selectedPicklistId);
       //if the part is already in our list then it's not unique!
@@ -317,7 +321,7 @@ onEditSingleSystem(e:SystemViewModel){
         this.partUnique = false;
         this.picklistService.partCheckUnique(this.partUnique);
       }
-      else{
+      else {
         this.partUnique = true;
         this.picklistService.partCheckUnique(this.partUnique);
       }

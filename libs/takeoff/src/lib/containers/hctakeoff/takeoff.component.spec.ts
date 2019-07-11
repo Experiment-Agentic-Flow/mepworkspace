@@ -8,7 +8,7 @@ import { ToolbarComponent } from '../../components/toolbar/toolbar.component';
 import { CanvasComponent } from '../../components/canvas/canvas.component';
 import { ContextMenuComponent } from '../../components/context-menu/context-menu.component';
 import { EditObjectComponent } from '../../components/edit-object/edit-object.component';
- 
+
 
 import {
   DxDataGridModule,
@@ -154,7 +154,8 @@ describe('TakeoffComponent', () => {
     showAnnotations: () => null,
     cancelRun: (externalRequest: boolean) => null,
     clearAnnotations: () => null,
-    rotateDrawing: (rotation: any) => null
+    rotateDrawing: (rotation: any) => null,
+    loadDrawing: (drawing: any) => null
   };
 
   mockDrawings = [
@@ -216,7 +217,7 @@ describe('TakeoffComponent', () => {
     beforeEach(async(() => {
       const routes: Routes = [
         { path: 'summary', component: FakeComponent },
-         
+
       ];
 
 
@@ -254,7 +255,7 @@ describe('TakeoffComponent', () => {
         DxDropDownBoxModule,
         DxTreeViewModule,
         HttpClientTestingModule,
-        RouterTestingModule.withRoutes(routes) 
+        RouterTestingModule.withRoutes(routes)
       ],
       providers: [
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
@@ -353,7 +354,7 @@ describe('TakeoffComponent', () => {
     const facade: TakeoffFacade = TestBed.get(TakeoffFacade);
     const saveSpy = spyOn(facade, 'saveTakeoff');
     component.activeDrawing = { id: 'id', name: 'drawing-a' };
-    
+
     component.onTicksheetDataEvent({});
     expect(saveSpy.calls.argsFor(0)[0].secondaryPayload.drawingName).toEqual('drawing-a');
   });

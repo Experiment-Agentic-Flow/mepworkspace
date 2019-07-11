@@ -105,13 +105,15 @@ export class EstimatesPage {
 
         await this.getEstimateCardElement(estimateName).click();
 
-        const urlIsDrawings = until.urlIs(browser.baseUrl + '/drawings');
-        const urlIsTakeoff = until.urlIs(browser.baseUrl + '/takeoff');
-        await browser.wait(until.or(urlIsDrawings, urlIsTakeoff), 120000);
-        await browser.sleep(5000);
+        const isDrawingsUrl = until.urlIs(browser.baseUrl + '/drawings');
+        const isTakeoffUrl = until.urlIs(browser.baseUrl + '/takeoff');
+        const isTicksheetUrl = until.urlIs(browser.baseUrl + '/ticksheet');
+        
+        await browser.wait(until.or(isDrawingsUrl, isTakeoffUrl, isTicksheetUrl), 120000);
+        await browser.sleep(10000);
         
         const selectedEstimateName = await indexPage.getSelectedEstimateName();
-        await browser.wait(() => selectedEstimateName === estimateName, 120000);
+        await browser.wait(() => selectedEstimateName === estimateName, 200000);
     }
 
     clickCreateYourFirstEstimateButton(): any {

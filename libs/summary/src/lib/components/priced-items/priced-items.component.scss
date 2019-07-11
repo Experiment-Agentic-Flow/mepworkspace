@@ -40,3 +40,13 @@ footer {
 ::ng-deep .dx-freespace-row td  {
     border-color: transparent!important;
 }
+
+.info-container {
+    display: flex;
+    flex-direction: row;
+    padding-bottom: 5px;
+
+    .info-item {
+        padding: 0px 15px 0px 0px
+    }
+}

@@ -77,8 +77,8 @@ export class PickListViewModelClass implements PickListViewModel {
 }
 
 export interface CustomSizeData {
-    laborHours: number;
-    unitPrice: number;
+    laborHours?: number;
+    unitPrice?: number;
     itemId: string;
     size: string;
 }

@@ -2,8 +2,10 @@ import { PicklistsFacade, PickListSetupViewModel } from '@hcworkspace/persist';
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { DxButtonComponent } from 'devextreme-angular';
 import { SystemSetupViewModel } from '@hcworkspace/persist';
-import { takeWhile } from 'rxjs/operators';
+import { takeWhile, map } from 'rxjs/operators';
 import * as _ from 'lodash';
+import { Observable } from 'rxjs';
+import { PicklistNavigationService } from '../../application-services/picklist-navigation.service';
 
 @Component({
   selector: 'mep-picklist',
@@ -18,7 +20,13 @@ export class PicklistComponent implements OnInit, OnDestroy {
   creating$ =  this.picklistFacade.creating$;
   alive = true;
   tenantPicklistsForEstimateCopy: PickListSetupViewModel[];
-  constructor(private picklistFacade: PicklistsFacade) { }
+  nextLocation$: Observable<string[]>;
+
+  constructor(private picklistFacade: PicklistsFacade, navService: PicklistNavigationService) {
+    this.nextLocation$ = navService.menuItems$.pipe(
+      map(items => items.filter(i => i.text === 'Takeoff').map(i => i.link))
+    );
+  }
 
   ngOnInit() {
     //devnote: allPicklists$ are the picklists for the context = Estimate
@@ -35,20 +43,16 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.picklistFacade.allPicklistsForTenant$.pipe(takeWhile(() => this.alive)).subscribe(y => {
       this.tenantPicklistsForEstimateCopy = [...y];
     });
-
-
   }
 
   addSystem() {
     this.newSystemAddVisible = true;
     this.btnAddSystem.disabled = true;
-    // this.btnGoBack.disabled = true;
   }
 
   onCancelNewSystem() {
     this.newSystemAddVisible = false;
     this.btnAddSystem.disabled = false;
-    // this.btnGoBack.disabled = false;
   }
 
   onDeleteNewSystemForEstimate(system: SystemSetupViewModel) {

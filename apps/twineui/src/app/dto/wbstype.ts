@@ -7,6 +7,6 @@ export class WbsTypeDto {
     code: string;
     name: string;
     order: number;
-    parentWorkBreakdownTypeId: string;
+    parentWorkBreakDownTypeId: string;
     isJobCostCategory: boolean;
 }

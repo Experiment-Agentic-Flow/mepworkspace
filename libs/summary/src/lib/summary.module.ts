@@ -28,6 +28,7 @@ import { PricedItemsOrderService } from './services/priced-items-order.service';
 import { MissingInformationWarningBoxComponent } from './components/priced-items/missing-information-warning-box/missing-information-warning-box.component';
 import { GroupingComponent } from './components/priced-items/grouping/grouping.component';
 import { FormsModule } from '@angular/forms';
+import { PriceUpdateInformationBoxComponent } from './components/priced-items/price-update-information-box/price-update-information-box.component';
 
 export const summaryRoutes: Route[] =
   [
@@ -40,7 +41,6 @@ export const summaryRoutes: Route[] =
       ]
     }
   ];
-
 @NgModule({
   imports: [
     FormsModule,
@@ -63,7 +63,8 @@ export const summaryRoutes: Route[] =
 
   ],
   declarations: [
-    SummaryComponent, SummaryNavigationComponent, QuotedItemsComponent, PricedItemsComponent, ItemsFromTakeoffComponent, ApplyDiscountComponent, MissingInformationWarningBoxComponent, GroupingComponent
+    SummaryComponent, SummaryNavigationComponent, QuotedItemsComponent, PricedItemsComponent, ItemsFromTakeoffComponent, ApplyDiscountComponent, 
+    MissingInformationWarningBoxComponent, GroupingComponent, PriceUpdateInformationBoxComponent
   ],
   exports: [
     SummaryComponent, PricedItemsComponent, QuotedItemsComponent, SummaryNavigationComponent, ItemsFromTakeoffComponent, ApplyDiscountComponent

@@ -26,7 +26,7 @@ export class WbsRowComponent {
     private _wbstypes: WbsTypeVM[];
 
     //TODO: i18n
-    private unassignText = "(unassign)";
+    unassignText = "(unassign)";
 
     //a list of all, or child system wbs items of the type that has focus
     private list: WbsVM[];
@@ -227,10 +227,12 @@ export class WbsRowComponent {
 
         //save change to db
         let patch = new JsonPatch();
-        if (bottomwbs.id)
-            patch.add("workBreakdownIds[" + bottomwbs.wbsType.code + "]", bottomwbs.id); //add or update
+        if (bottomwbs.id) {
+            patch.add("workBreakdownIds/" + bottomwbs.wbsType.code, bottomwbs.id); //add or update
+            //patch.replace("workBreakdownIds", { [bottomwbs.wbsType.code] : bottomwbs.id }); //add or update
+        }
         else
-            patch.remove("workBreakdownIds[" + bottomwbs.wbsType.code + "]");
+            patch.remove("workBreakdownIds/" + bottomwbs.wbsType.code);
 
         this.itemUpdateSub = this.itemService.update(this.item.id, patch).subscribe(data => {
             let item = data;

@@ -24,6 +24,8 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     @Input() maxLength: number;
     @Input() disabled: boolean;
     @Input() isReadOnly: boolean = false;
+    // Turn it off if caller shows input error itself
+    @Input() showError = true;
 
     // Event
     @Input() escapeKeyReverts: boolean = false;
@@ -87,7 +89,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
         this.rightIconClick.emit(null);
     }
 
-    editCompleted(event) {
+    editCompleted() {
         this.editingComplete.emit(this.textInput.hasChanges);
     }
 
@@ -98,11 +100,24 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
         input.readOnly = ! newFocusState || this.isReadOnly;
     }
 
+    autoFocus(initValue: boolean) {
+        if (initValue){
+            this.textInput.setInitialValue("");
+        }
+
+        setTimeout(() => {
+            const input = document.getElementById(this.id) as HTMLInputElement;
+            if (input){
+                input.focus();
+            }
+        }, 250);
+    }
+
     onFocus() {
         this.setReadOnlyOnFocusIEFix(true);
         this.textInput.focused = true;
         this.focus.emit();
-        this.input.nativeElement.focus();
+        // this.input.nativeElement.focus();
     }
 
     onFocusOut() {
@@ -110,7 +125,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
         {
             this.inputBlur();
             if (!this.textInput.hasError) {
-                this.editCompleted(event);
+                this.editCompleted();
                 if (this.escapeKeyReverts)
                     this.textInput.commitChanges();
 
@@ -155,7 +170,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
             else {
                 // if there is nowhere to tab to, do the editCompleted
                 if (!this.getNextInputControl(me, reverseDirection)) {
-                    this.editCompleted(event);
+                    this.editCompleted();
 
                     if (this.escapeKeyReverts)
                         this.textInput.commitChanges();
@@ -178,7 +193,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
                 let moved = this.simulateTabToNextInputControl(me);
                 // if we did not actually move, then do the editCompleted
                 if (!moved) {
-                    this.editCompleted(event);
+                    this.editCompleted();
                     if (this.escapeKeyReverts)
                         this.textInput.commitChanges();
                 }
@@ -239,7 +254,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
         return nextInput;
     }
 
-    private inputBlur(): boolean {
+    public inputBlur(): boolean {
         // To avoid confusion, just validate but don't retain focus
         let valid = this.textInput.validateBlur();
 

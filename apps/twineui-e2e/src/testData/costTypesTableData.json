@@ -19,8 +19,16 @@
         "otherText": "Other",
         "costCategoryColumn": "Cost Category",
         "costTypeColumn": "Cost Type",
-        "dateModifiedColumn": "Date Modified"
+        "dateModifiedColumn": "Date Modified",
+        "trimbleINC": "Trimble Inc"
     },
+
+    "settingsPanelLabels": {
+        "dateModified": "Date Modified:",
+        "lastModifiedBy": "Last Modified By:",
+        "createdOn": "Created On:"
+    },
+
     "dropDownListItems": {
         "moreButtonDropDownListItems": [
             "Duplicate",

@@ -21,7 +21,12 @@
                 i18n-title="Settings@@Settings" title="Settings"
                 (onButton)="settingsPanel.show()">
               </icon-button>
-              <icon-button fontIcon="true" shouldShowCircle="false" icon="model_grid" class="library-icon" id="gridon" i18n-title="Grid View@@Grid_View" title="Grid View"></icon-button>
+              <icon-button 
+                id="gridon" 
+                fontIcon="true" shouldShowCircle="false" icon="model_grid" class="library-icon" 
+                i18n-title="View Grid@@View_Grid" title="View Grid"
+                (onButton)="importTestData()">
+              </icon-button>
               <icon-button fontIcon="true" shouldShowCircle="false" icon="filter" class="library-icon" id="filter" i18n-title="Filter@@Filter" title="Filter"
                 pressedColor="#009AD9" (onButton)="toggleFilter()"></icon-button>
 
@@ -60,15 +65,17 @@
                   [itemsSource]="library.costCenters" 
                   [chipIdAdded]="costCenterIdAdded" 
                   (onSelect)="onSelectCostCenter($event)">
-                  <text-input #panelCostCentersEditor  id="panelCostCenters-editor" 
+                  <!-- Notice [] for id -->
+                  <text-input #panelCostCentersEditor [id]="'panelCostCenters-editor'" 
                     *ngIf="panelCostCenters.isAdding" 
                     style="max-width: 150px; margin: 2px" 
-                    [textInput]="costCenterInput" placeHolder="" [maxLength]="maxCostCenterNameLength" [isCssMedium]="true"
-                    (initialized)="onBeginAddCostCenter(panelCostCentersEditor)"
+                    [textInput]="costCenterInput" placeHolder="" [maxLength]="maxCostCenterNameLength" [isCssMedium]="true" showError="false"
+                    (initialized)="panelCostCentersEditor.autoFocus(true)"
                     (editingComplete)="applyCostCenterChanges()"
-                    (focusout)="panelCostCenters.doneAdding()">
+                    (focusout)="onCostCenterEditorFocusOut(panelCostCenters)">
                   </text-input>
                 </chip-panel>
+                <text-input-error id="panelCostCentersError" [textInput]="costCenterInput"></text-input-error>
               </div>
             </div>
             <div *ngIf="showFilter" class="row" style="width:100%">

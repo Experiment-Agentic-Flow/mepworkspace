@@ -41,7 +41,7 @@
         <!-- may come back but product asked for this to be excluded for now..if it comes back,
           will need on new line per small monitor was colliding the move top/bottom text
           <div class="col-md-2">
-            <i class="ticons ticons-chevron_down" id="iconMovePartTop"
+            <i class="ticons ticons-chevron_down" id="iconMovePartBottom"
               (click)="$event.stopPropagation(); itemReordered({ fromIndex: i, toIndex: picklistsForSystem.length });"
               title="Move To Bottom">Move To Bottom
             </i>
@@ -102,7 +102,6 @@
           [editorOptions]="{ items: picklistsForImport, displayExpr:'name', valueExpr:'id'}"
           [label]="{text: 'Picklist'}">
           <dxi-validation-rule type="required" message="Picklist is required"></dxi-validation-rule>
-
         </dxi-item>
         <dxi-item>
           <div style="text-align: center;">
