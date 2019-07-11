@@ -6,9 +6,11 @@ const getSystemwbsesState = createFeatureSelector<SystemwbsesState>(SYSTEMWBSES_
 
 const getLoaded = createSelector(getSystemwbsesState, (state: SystemwbsesState) => state.loaded);
 const getError = createSelector(getSystemwbsesState, (state: SystemwbsesState) => state.error);
+const getCreatedId = createSelector(getSystemwbsesState, (state: SystemwbsesState) => state.createdId);
+const getCreatedWbsType = createSelector(getSystemwbsesState, (state: SystemwbsesState) => state.createdWbsType)
 
 const getAllSystemwbses = createSelector(getSystemwbsesState, getLoaded, (state: SystemwbsesState, isLoaded) => {
-  return isLoaded ? state.list : [];
+  return isLoaded ? state.wbsTypeList : [];
 });
 const getSelectedId = createSelector(getSystemwbsesState, (state: SystemwbsesState) => state.selectedId);
 const getSelectedSystemwbses = createSelector(getAllSystemwbses, getSelectedId, (systemwbses, id) => {
@@ -20,5 +22,7 @@ export const systemwbsesQuery = {
   getLoaded,
   getError,
   getAllSystemwbses,
-  getSelectedSystemwbses
+  getSelectedSystemwbses,
+  getCreatedId,
+  getCreatedWbsType
 };

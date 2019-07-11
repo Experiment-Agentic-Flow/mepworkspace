@@ -5,7 +5,7 @@
             <span class="column-heading-cell" [style.width]="column.width + 'px'">{{column.fieldDisplayName}}</span>
         </ng-container>
     </div>
-    <div id="item-form" class="item-list" [style.height]="expanded.itemRow ? itemFormHeight : '0px'" style="overflow: auto">
+    <div id="item-form" class="item-list" [style.height]="expanded.itemRow ? itemFormHeight : '0px'" [style.overflow]="expanded.itemRow ? 'auto' : 'hidden'">
         <item-row-container 
                 [library]="library"
                 [expanded]="expanded"
@@ -17,7 +17,7 @@
                 (itemDeleted)="onItemDeleted($event)"
                 (itemDuplicated)="onItemDuplicated($event)"></item-row-container>
     </div>
-    <div id="items-list" class="item-list" [style.height]="expanded.itemRow ? '0px' : 'auto'">
+    <div id="items-list" class="item-list" [style.height]="expanded.itemRow ? '0px' : 'auto'" [style.overflow]="expanded.itemRow ? 'hidden' : 'auto'">
         <cdk-virtual-scroll-viewport [style.height]="itemsHeight" itemSize=47>
             <ng-container *cdkVirtualFor="let itemRow of itemRows">
                 <item-row-container 

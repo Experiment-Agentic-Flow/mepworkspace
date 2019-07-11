@@ -132,7 +132,8 @@ export function licenseReducer(
     case LicenseActionTypes.TrialRequestSuccess: {
       state = {
         ...state,
-        trialRequestSucceeded: true
+        trialRequestSucceeded: true,
+        trialExpired: false
       };
       break;
     }

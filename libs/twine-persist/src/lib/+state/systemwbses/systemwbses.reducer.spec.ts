@@ -1,14 +1,18 @@
 import { SystemwbsesLoaded } from './systemwbses.actions';
-import { SystemwbsesState, Entity, initialSystemWbsesState, systemwbsesReducer } from './systemwbses.reducer';
+import { SystemwbsesState, WbsTypeEntity, initialSystemWbsesState, systemwbsesReducer } from './systemwbses.reducer';
 
 describe('Systemwbses Reducer', () => {
   const getSystemwbsesId = it => it['id'];
   let createSystemwbses;
 
   beforeEach(() => {
-    createSystemwbses = (id: string, name = ''): Entity => ({
+    createSystemwbses = (id: string, name = '', code: string, isJobCostCategory: boolean, order: number, parentWorkBreakDownTypeId: string): WbsTypeEntity => ({
       id,
-      name: name || `name-${id}`
+      name: name || `name-${id}`,
+      code,
+      isJobCostCategory,
+      order,
+      parentWorkBreakDownTypeId
     });
   });
 
@@ -17,10 +21,10 @@ describe('Systemwbses Reducer', () => {
       const systemwbsess = [createSystemwbses('PRODUCT-AAA'), createSystemwbses('PRODUCT-zzz')];
       const action = new SystemwbsesLoaded(systemwbsess);
       const result: SystemwbsesState = systemwbsesReducer(initialSystemWbsesState, action);
-      const selId: string = getSystemwbsesId(result.list[1]);
+      const selId: string = getSystemwbsesId(result.wbsTypeList[1]);
 
       expect(result.loaded).toBe(true);
-      expect(result.list.length).toBe(2);
+      expect(result.wbsTypeList.length).toBe(2);
       expect(selId).toBe('PRODUCT-zzz');
     });
   });

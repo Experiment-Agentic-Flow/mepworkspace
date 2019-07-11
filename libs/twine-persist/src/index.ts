@@ -15,3 +15,4 @@ export * from './lib/costcenters/models/costcenter';
 //export * from './lib/costtypes/models/costtypes';
 export * from './lib/costlibraries/models/costlibrary';
 export * from './lib/config/models/TwinePersistConfig';
+export * from './lib/wbses/services/wbs.service'

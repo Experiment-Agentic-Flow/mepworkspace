@@ -50,7 +50,7 @@ export class SystemlevelTablesComponent implements OnInit {
   constructor(private readonly route: ActivatedRoute, private readonly router: Router) {}
   ngOnInit() {
     let item = new DropdownItem(this.getElementText('SystemLevelTableComponent_WorkBreakdownStructure(WBS)'));
-    item.action = () => this.router.navigate([`/libraries/cost/wbsCreate`]);
+    item.action = () => this.router.navigate([`/libraries/wbs/create`]);
     this.menuItems.push(item);
 
     item = new DropdownItem(this.getElementText('SystemLevelTableComponent_Formulas'));

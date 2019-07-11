@@ -12,8 +12,15 @@ export class LicenseErrorsComponent implements OnInit {
   // error$ = this.entitlementFacade.error$;
 
   // constructor(private entitlementFacade: EntitlementFacade) { }
-  constructor() { }
+  trialExpired$ = this.licenseFacade.trialExpired$;
+  constructor(private licenseFacade: LicenseFacade) { }
   ngOnInit() {
   }
+
+  //please keep
+  // navNewTrial(e){
+  //   console.log("test trial button");
+  //   //window.open('https://ecom-prd.trimblepaas.com/cart/#/anonymous/checkoutsteps/cart', '_blank');
+  // }
 
 }
