@@ -7,6 +7,8 @@ import { SummaryPage } from '../../../common_e2e_files/pages/summary/summary.pag
 import { SystemsPicklistPage } from '../../../common_e2e_files/pages/picklists/systems-picklist.page';
 import { TakeoffSideMenuPage } from '../../../common_e2e_files/pages/takeoff/takeoff-side-menu.page';
 import { AnnotationHelper } from '../../../common_e2e_files/utils/annotationHelper.util';
+import { UploadDrawingsPage } from '../../../common_e2e_files/pages/drawings/upload-drawings.page';
+import { TicksheetPage } from '../../../common_e2e_files/pages/ticksheet/ticksheet.page';
 
 
 
@@ -361,6 +363,78 @@ export class CloseoutHelper {
 
         return result;
 
+    };
+
+    public closeoutLaborDirectLaborCalculationsHoursTotal(): any {
+
+        let uploadDrawingsPage = new UploadDrawingsPage();
+        let systemsPicklistPage = new SystemsPicklistPage();
+        let ticksheetPage = new TicksheetPage();
+        let headerPage = new HeaderPage();
+        let closeoutPage = new CloseoutPage();
+        
+        uploadDrawingsPage.clickContinueWithoutDrawingsLink();
+
+        systemsPicklistPage.clickAddSystemsButton();
+
+        systemsPicklistPage.selectChilledWaterReturnAddSystem();
+
+        // this causes the screen to scroll to the bottom of the page
+        browser.executeScript('window.scrollTo(0,10000)');
+
+        systemsPicklistPage.clickSaveSystemButton();
+
+        systemsPicklistPage.clickNextBeginTakeoffButton();
+
+        ticksheetPage.clickStartTakeoffButton();
+
+        ticksheetPage.clickPicklistDropdown();
+
+        ticksheetPage.selectCopperTypeL955SolderedPicklistDropdown();
+
+        ticksheetPage.clickItemDescriptionsDropdown();
+
+        ticksheetPage.selectElbowPC60790ElbowPxPItemDescriptionDropdown();
+
+        ticksheetPage.clickSizeDropdown();
+
+        ticksheetPage.selectOneAndOneFourthSizeDropdown();
+
+        let quantityValue = '1000';
+        ticksheetPage.enterValueInQuantityTextbox(quantityValue);
+
+        ticksheetPage.clickCheckbox();
+
+        ticksheetPage.clickEndTakeoffButton();
+
+        ticksheetPage.clickStartTakeoffButton();
+
+        ticksheetPage.clickItemDescriptionsDropdown();
+
+        ticksheetPage.selectElbow90790ElbowCxCItemDescriptionDropdown();
+
+        let quantityValue2 = '01234';
+        ticksheetPage.enterValueInQuantityTextbox(quantityValue2);
+
+        ticksheetPage.clickCheckbox();
+
+        ticksheetPage.clickEndTakeoffButton();
+
+        headerPage.clickMenuOnTakeoffScreenButton();
+
+        headerPage.clickCloseoutLinkOnMenuOnTakeoffScreen();
+        
+        closeoutPage.clickDirectLaborStartButton();
+
+    };
+
+    public verifyCloseoutLaborDirectLaborCalculationsHoursTotal(): any {
+
+        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+
+        let result = closeoutDirectLaborPage.returnTotalHours();
+
+        return result;
     };
 
 }; // end CloseoutHelper

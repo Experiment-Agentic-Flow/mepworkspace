@@ -45,6 +45,7 @@ export class CloseoutDirectLaborPage {
     
     // Totals at bottom of page
     crewCostPerHour = element(by.css('[class="crew-cost-value"]'));
+    totalHours = element(by.css('[class="closeout-footer-hours"]')).element(by.css('[class="closeout-footer-value"]'));
 
     
     static timeout = 5000;
@@ -316,6 +317,15 @@ export class CloseoutDirectLaborPage {
         browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.crewCostPerHour);
         
         return this.crewCostPerHour.getText();
+
+    };
+
+    public returnTotalHours(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.totalHours);
+       
+        return this.totalHours.getText();
 
     };
  
