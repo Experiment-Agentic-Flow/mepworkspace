@@ -109,7 +109,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   gridNoTakeoff = false;
   sizeLov = ['1/4', '3/8', '1/2', '3/4', '1', '1-1/4', '1-1/2', '2', '2-1/4', '2-1/2', '3', '3-1/4', '3-1/2', '4', '4-1/4', '4-1/2', '5', '6', '7', '8', '9', '10', '11', '12'];
   autoAssignedSize: string;
- 
+
   constructor(
     private estimatesService: EstimatesFacade,
     private toolsService: ToolsService,
@@ -140,14 +140,14 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       );
 
     this.showScaleInstructions$ = combineLatest([isPhysicalDrawing$, this.drawingsFacade.activeDrawingScale$, this.takeoffFacade.isTicksheetCollapsed$]).pipe(
-      map(([isPhysicalDrawing, activeScale, isTicksheetCollapsed]) => { 
+      map(([isPhysicalDrawing, activeScale, isTicksheetCollapsed]) => {
         return isPhysicalDrawing && !activeScale && (this.enableOST && !isTicksheetCollapsed)
       })
     );
 
     this.showTakeoffInstructions$ = combineLatest([this.takeoffLoaded$, this.activeDrawingScale$, this.allTakeoff$]).pipe(
       map(([hasLoaded, activeDrawingScale, allTakeoff]) => hasLoaded && activeDrawingScale && allTakeoff.length === 0));
-    
+
     this.auditTrail$.pipe(
       watch('initializeSize', 5000),
       takeWhile(() => this.alive)).subscribe(x => {
@@ -380,7 +380,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   addItem(event) {
     this.tickSheetDataGrid.instance.addRow();
     event.stopPropagation();
-    this.isEditing = this.runPending = true;
+    this.isEditing = true;
   }
 
   startRun(data) {
@@ -411,7 +411,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       e.data.isValid = this.isValidRecord(e.data);
     }
   }
-  
+
   endRun() {
     const command = this.toolsService.buildSimpleCommand(COMMAND.endRun, false, {
       displayName: 'endRun',
