@@ -1,5 +1,4 @@
 <div id="eula" class="logs-menu">
-  <a id="btnShowEula" (click)="displayEula = true">End User License</a>
   <dx-popup
     class="eulapopup"
     [width]="500"
@@ -12,7 +11,7 @@
     [closeOnBackButton]="false"
     [(visible)]="displayEula"
   >
-    <div *dxTemplate="let data of 'content'">
+    <div *dxTemplate="let data of 'content'" style="overflow-y: scroll;">
       <p>
         These Terms of Service (this “Agreement”) are entered into as of the Effective Date between Trimble Inc. or the
         Trimble affiliate identified on the Order Form (“Trimble”) and you (“Customer” or “you”), an entity accessing or
