@@ -19,7 +19,7 @@ describe('Summary Selectors', () => {
         },
         selectedPricedItemIds: ['item-1', 'item-3'],
         error: ERROR_MSG,
-        summaryLoaded: true
+        summaryLoaded: true,
       }
     };
   });
