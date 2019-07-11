@@ -1,6 +1,26 @@
 <dx-toast 
     message="Connection problem"
-    type="warning"
-    [displayTime]="30000"
-    [(visible)]="isToastVisible">
+    [type]="typeOfToast"
+    [(visible)]="isToastVisible"
+    [height]="50"
+    [width]="500"
+    [displayTime]="3000000"
+    [closeOnClick]=closeClick
+   >
+    <dxo-position
+        my="bottom right"
+        at="bottom right"
+        of= window
+        offset= '-20'>
+    </dxo-position>
 </dx-toast>
+
+<!-- <div [ngClass]="['snackbar-wrap', typeOfToast]">
+    <p class="snackbar-text">
+        {{message}}
+    </p>
+    <button type="button" class="btn btn-light" (onclick)="onHiding(#event)">Close</button>
+</div> -->
+
+
+
