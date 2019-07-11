@@ -206,22 +206,18 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   monitorTicksheetCollapse() {
     this.takeoffFacade.isTicksheetCollapsed$.pipe(takeWhile(() => this.alive)).subscribe(isTicksheetCollapsed => {
       if (this.gridNoTakeoff && isTicksheetCollapsed) {
-        console.log("no takeoff and collapsed");
-        //this.tickSheetDataGrid.height = 0;
         this.tickSheetDataGrid.showColumnHeaders = false;
       } else if (!this.gridNoTakeoff && !isTicksheetCollapsed) {
         this.tickSheetDataGrid.height = '100%';
         this.tickSheetDataGrid.showColumnHeaders = true;
         this.tickSheetDataGrid.scrolling.useNative = true;
         this.tickSheetDataGrid.scrolling.showScrollbar = 'onHover';
-        console.log("yes takeoff and not collapsed");
       }
       if (!this.gridNoTakeoff && isTicksheetCollapsed) {
         this.tickSheetDataGrid.height = 44;
         this.tickSheetDataGrid.showColumnHeaders = false;
         this.tickSheetDataGrid.scrolling.useNative = false;
         this.tickSheetDataGrid.scrolling.showScrollbar = 'never';
-        console.log("yes takeoff and collapsed");
       }
     });
   }
