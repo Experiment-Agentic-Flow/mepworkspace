@@ -16,13 +16,14 @@
 
 .column-heading-row {
     display: table;
+    table-layout: fixed;
     background-color: #F9F9FB;
     width: 100%;
+    padding-left: 40px;
 }
 
 .column-heading-cell {
     display: table-cell;
-    float: left;
     color: #6A6976;
     font-weight: 600;
     text-align: left;
