@@ -1,10 +1,11 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ErrorHandlerComponent } from './error-handler/error-handler.component';
-import { DxToastModule } from "devextreme-angular"
+import { DxToastModule,DxButtonModule } from "devextreme-angular"
+import {SnackbarModule} from 'ngx-snackbar';
 
 @NgModule({
-  imports: [CommonModule,DxToastModule],
+  imports: [CommonModule,DxToastModule,DxButtonModule,SnackbarModule],
   declarations: [ErrorHandlerComponent],
   exports:[ErrorHandlerComponent]
 })
