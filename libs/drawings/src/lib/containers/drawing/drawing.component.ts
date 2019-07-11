@@ -62,6 +62,7 @@ export class DrawingComponent implements OnInit {
   }
   
   ngOnInit() {
+
     this.loadDrawingsBusy$ = this.drawingsFacade.loaded$.pipe(map(hasloaded => !hasloaded));
     this._drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
       map(([all, converting]) => [...all.filter(d => d.isPhysicalDrawing), ...converting])

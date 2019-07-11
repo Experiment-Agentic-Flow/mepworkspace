@@ -1,14 +1,13 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, TestBed } from '@angular/core/testing';
 import { DrawingComponent } from './drawing.component';
-import { Component, Input, Output, EventEmitter, Directive } from '@angular/core';
+import { Component, Input, Directive, ChangeDetectionStrategy } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { DrawingsConfig } from '../../config/drawings.config';
 import { DrawingsFacade } from '../../+state/drawings.facade';
-import { AuthState, ClearToken } from '@hcworkspace/persist';
+import { ClearToken } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { Drawing } from '../../models/drawing-model';
-import { hot, getTestScheduler } from 'jasmine-marbles';
 
 describe('DrawingComponent', () => {
   @Component({ selector: 'mep-file-upload', template: '' })
@@ -53,7 +52,9 @@ describe('DrawingComponent', () => {
       ],
       declarations: [DrawingComponent, FileUploadStubComponent, DrawingListStubComponent,
         DxButtonStubComponent, NgBusyStubDirective]
-    }).compileComponents();
+    })
+    .overrideComponent(DrawingComponent, { set: { changeDetection: ChangeDetectionStrategy.Default } })
+    .compileComponents();
   }));
 
   describe('drawings$', () => {
@@ -257,25 +258,24 @@ describe('DrawingComponent', () => {
     });
 
     it('should show the option to continue without drawings if there have been no drawings loaded or in conversion', () => {
+
       const fixture = TestBed.createComponent(DrawingComponent);
-
-      fixture.componentInstance.showContinueWithoutDrawings$ = of(true);
-
       fixture.detectChanges();
-
-      const nodrawings = fixture.debugElement.query(By.css('#no-drawings'));
-      expect(nodrawings).toBeDefined();
+      fixture.componentInstance.showContinueWithoutDrawings$ = of(true);
+      fixture.detectChanges();
+      const nodrawings = fixture.debugElement.query(By.css('#no-drawings-systems-link'));
+      expect(nodrawings).not.toBeNull();
 
     });
 
     it('should NOT show the option to continue if there have been drawings loaded or currently in conversion', () => {
       const fixture = TestBed.createComponent(DrawingComponent);
 
+      fixture.detectChanges();
       fixture.componentInstance.showContinueWithoutDrawings$ = of(false);
-
       fixture.detectChanges();
 
-      const nodrawings = fixture.debugElement.query(By.css('#no-drawings'));
+      const nodrawings = fixture.debugElement.query(By.css('#no-drawings-systems-link'));
       expect(nodrawings).toBeNull();
     });
   });
