@@ -1,11 +1,10 @@
 <div class="items-container">
     <div class="column-heading-row">
-        <span class="column-heading-cell" style="width: 40px">&nbsp;</span>
         <ng-container *ngFor="let column of itemColumnInfos">
-            <span class="column-heading-cell" [style.width]="column.width + 'px'">{{column.fieldDisplayName}}</span>
+            <span class="column-heading-cell" [style.width.px]="column.width">{{column.fieldDisplayName}}</span>
         </ng-container>
     </div>
-    <div id="item-form" class="item-list" [style.height]="expanded.itemRow ? itemFormHeight : '0px'" style="overflow: auto">
+    <div id="item-form" class="item-list" [style.height]="expanded.itemRow ? itemFormHeight : '0px'">
         <item-row-container 
                 [library]="library"
                 [expanded]="expanded"
@@ -33,8 +32,7 @@
             </ng-container>
             <!-- Padding for More and combo -->
             <div style="height: 300px">&nbsp;</div>
-        </cdk-virtual-scroll-viewport>
-        
+        </cdk-virtual-scroll-viewport>        
     </div>
 </div>
 
