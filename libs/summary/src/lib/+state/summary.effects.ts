@@ -3,7 +3,7 @@ import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 
 import { SummaryPartialState } from './summary.reducer';
-import { SummaryActionTypes, LoadSummary, SummaryLoaded, SummaryLoadError, SaveSummary, SummarySaveError, SummarySaved } from './summary.actions';
+import { SummaryActionTypes, LoadSummary, SummaryLoaded, SummaryLoadError, SaveSummary, SummarySaveError, SummarySaved, ApplyPricingUpdateError, ApplyPricingUpdate } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
 import { map, mapTo, concatMap, take } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -48,6 +48,21 @@ export class SummaryEffects {
     undoAction: (action: SaveSummary, error) => {
       this.toastService.error('Unable to save summary information');
       return of(new SummarySaveError(error));
+    }
+  });
+
+  @Effect()
+  applyPricingUpdate$ = this.dataPersistence.fetch(SummaryActionTypes.ApplyPricingUpdate, {
+    run: (action: ApplyPricingUpdate, state: SummaryPartialState) => {
+        return this.stateService.selectedEstimateId$.pipe(
+          take(1),
+          concatMap(estimateId => this.summaryService.applyPricingUpdate(estimateId)),
+          mapTo(new LoadSummary())
+        );
+    },
+    onError: (action: ApplyPricingUpdate, error) => {
+      this.logsFacade.saveLog('Error applying price updates', 'error');
+      return new ApplyPricingUpdateError(error);
     }
   });
 }
