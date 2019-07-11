@@ -278,21 +278,14 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   onLoadSystemPicklists() {
-    this.picklistFacade.loadedFlatSystems$
-      .pipe(
-        takeWhile(() => this.alive),
-        withLatestFrom(this.picklistFacade.allFlatSystems$)
-      )
-      .subscribe(([isLoaded, allFlatSystems]) => {
-        if (isLoaded && allFlatSystems) {
-          this.systems = allFlatSystems;
-          this.groupedSystems = new DataSource({
-            store: this.systems,
-            group: 'systemName'
-          });
-          this.logsFacade.saveLog('Ticksheet systems loaded', 'success');
-        }
+    this.picklistFacade.allFlatSystems$.pipe(takeWhile(() => this.alive)).subscribe(data => {
+      this.systems = data;
+      this.groupedSystems = new DataSource({
+        store: this.systems,
+        group: 'systemName'
       });
+      this.logsFacade.saveLog('Ticksheet systems loaded', 'success');
+    })
   }
 
   @HostListener('document:click', ['$event'])
