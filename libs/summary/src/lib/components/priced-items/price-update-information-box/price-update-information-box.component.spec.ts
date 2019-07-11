@@ -26,7 +26,8 @@ describe('PriceUpdateInformationBoxComponent', () => {
       imports: [RouterTestingModule, DevextremeTestDoublesModule],
       declarations: [ PriceUpdateInformationBoxComponent, InfoBoxTestDoubleComponent ],
       providers: [
-        { provide: StateService, useValue: {  } }
+        { provide: StateService, useFactory: () => ({}) },
+        { provide: SummaryFacade, useFactory: () => ({ }) }
       ]
     })
     .compileComponents();
@@ -36,6 +37,9 @@ describe('PriceUpdateInformationBoxComponent', () => {
     it('should display the price update notification box only when pricing update has occured', () => {
       const stateService = TestBed.get(StateService);
       stateService.isPriceUpdateAvailable$ = new BehaviorSubject(false);
+
+      const summaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.summary$ = of({ hasPriceUpdateBeenApplied: false  });
 
       const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
       fixture.detectChanges();
@@ -56,8 +60,11 @@ describe('PriceUpdateInformationBoxComponent', () => {
 
     it('should emit an update prices event when the update prices action was clicked', ()=> {
       const stateService: StateService = TestBed.get(StateService);
+      stateService.isPriceUpdateAvailable$ = of(false);
 
-      stateService.datePriceUpdateAvailable$ = of(new Date());
+      const summaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.summary$ = of({ hasPriceUpdateBeenApplied: false });
+
       const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
       fixture.detectChanges();
 
@@ -71,14 +78,52 @@ describe('PriceUpdateInformationBoxComponent', () => {
     });
 
     it('should display the update date in the correct format', () => {
+
       const stateService: StateService = TestBed.get(StateService);
       stateService.datePriceUpdateAvailable$ = of(new Date('2019-10-05'));
+
+      const summaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.summary$ = of({ hasPriceUpdateBeenApplied: false });
 
       const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
       fixture.detectChanges();
      
       const updateDate = fixture.debugElement.nativeElement.querySelector("[data-test='price-update-date']");
       expect(updateDate.innerHTML).toContain('Oct 05 2019');
+    });
+
+    it('should display the update date when price update is available and prices have not yet been updated', () => {
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.datePriceUpdateAvailable$ = of(new Date('2019-10-05'));
+
+      const summaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.summary$ = new BehaviorSubject({ hasPriceUpdateBeenApplied: false });
+
+      const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
+      fixture.detectChanges();
+     
+      let updateDate = fixture.debugElement.nativeElement.querySelector("[data-test='price-update-date']");
+      expect(updateDate.innerHTML).toContain('Oct 05 2019');
+
+      summaryFacade.summary$.next({ hasPriceUpdateBeenApplied: true });
+      fixture.detectChanges();
+      updateDate = fixture.debugElement.nativeElement.querySelector("[data-test='price-update-date']");
+
+      expect(updateDate).toBeFalsy();
+    });
+
+    it('should display a message that the prices are up to date when the prices have been updated', () => {
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.datePriceUpdateAvailable$ = of(new Date('2019-10-05'));
+
+      const summaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.summary$ = of({ hasPriceUpdateBeenApplied: true });
+
+      const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
+      fixture.detectChanges();
+     
+      const updateDate = fixture.debugElement.nativeElement.querySelector("[data-test='price-up-to-date']");
+      expect(updateDate).toBeTruthy();
     });
   });
 });

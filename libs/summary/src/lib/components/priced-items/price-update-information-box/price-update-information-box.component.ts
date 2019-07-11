@@ -1,5 +1,7 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { StateService } from '../../../application-services/state.service';
+import { SummaryFacade } from '../../../+state/summary.facade';
+import { map } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-price-update-information-box',
@@ -14,6 +16,9 @@ export class PriceUpdateInformationBoxComponent  {
 
   isPriceUpdateAvailable$ = this.applicationStateService.isPriceUpdateAvailable$;
 
-  constructor(private applicationStateService: StateService) {
+  hasPriceUpdateBeenApplied$ = this.summaryFacade.summary$.pipe(map(summary => summary.hasPriceUpdateBeenApplied));
+
+  constructor(private summaryFacade: SummaryFacade, private applicationStateService: StateService) {
+    
   }
 }
