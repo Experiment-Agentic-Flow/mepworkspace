@@ -197,6 +197,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   // Cost center stuff
   costCenterIdAdded: string;
   addingCostCenter: boolean;
+  maxCostCenterNameLength = CostCenterDto.constraints.name.maxLength;
 
   applyCostCenterChanges() {
     let name = this.costCenterInput.value.trim();
