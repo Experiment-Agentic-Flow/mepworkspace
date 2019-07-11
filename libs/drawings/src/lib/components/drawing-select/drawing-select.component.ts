@@ -27,6 +27,7 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
   loadDrawingsBusy$: Observable<boolean>;
 
   get headers$(): Observable<{ Authorization: string }> {
+    console.log(this.stateService);
     return this.stateService.accessToken$.pipe(map(token => ({ Authorization: `Bearer ${token}` })));
   }
 

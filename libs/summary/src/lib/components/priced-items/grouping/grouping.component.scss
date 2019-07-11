@@ -11,3 +11,29 @@ i {
 a {
   font-size: 14px;
 }
+
+::ng-deep ng-select.ng-select.ng-select-single.ng-select-searchable {
+  height: 36px;
+  width: 130px;
+
+  .ng-select-container {
+      border-radius: 0;
+      height: 36px;
+  }
+
+  .ng-placeholder {
+    font-style: italic;
+  }
+
+  .ng-dropdown-panel {
+    border-radius: 0;
+  }
+}
+
+button.action-link {
+  background: none;
+  border: none;
+  color: #005F9E;
+  text-decoration: underline;
+  font-size: 14px;
+}

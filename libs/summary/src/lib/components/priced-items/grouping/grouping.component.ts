@@ -1,83 +1,98 @@
-import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, OnInit, OnDestroy } from '@angular/core';
+import { BehaviorSubject, Observable, combineLatest, Subscription } from 'rxjs';
+import { map, tap, mapTo, distinctUntilChanged } from 'rxjs/operators';
+import { select } from '@ngrx/store';
 
+interface Column {
+  name: string,
+  dataField: string
+}
 
+interface SelectModel {
+  selectedColumn: Column,
+  availableColumns: Column[]
+}
 
 @Component({
   selector: 'mep-grouping',
   templateUrl: './grouping.component.html',
   styleUrls: ['./grouping.component.scss']
 })
-export class GroupingComponent implements OnInit, OnChanges {
+export class GroupingComponent implements OnInit, OnDestroy, OnChanges {
   @Input() availableColumns: { name: string, dataField: string }[];
   @Input() selectedColumns: string[]=[];
   @Output() selectedColumnsChange: EventEmitter<string[]> = new EventEmitter<string[]>();
 
-  groups: { column: string }[];
+  availableColumns$ = new BehaviorSubject<Column[]>([]);
+  selectedColumns$ = new BehaviorSubject<Column[]>([]);
+  models$: Observable<SelectModel[]>;
 
-  ngOnInit(): void {
-    this.groups = this.selectedColumns ? this.selectedColumns.map(c => ({ column: c })) : [];
-    this.addUnselectedGroup();
+  selectedColumnsSunscription: Subscription;
+
+  ngOnInit() {
+    this.models$ = combineLatest(this.availableColumns$, this.selectedColumns$).pipe(
+      map(([available, selected]) => {
+        selected = selected.length === available.length ? selected : [...selected, undefined];
+        return selected.map((col, i) => {
+          const taken = selected.slice(0, i);
+          return { selectedColumn: col, availableColumns: available.filter(c => !taken.includes(c)) };
+        })
+      })
+    );
+
+    this.selectedColumnsSunscription = this.selectedColumns$.pipe(
+      map(columns => columns.map(c => c.dataField)),
+      distinctUntilChanged(this.isArrayContentEqual),
+      tap(selectedDataFields => this.selectedColumns = selectedDataFields)
+    ).subscribe(this.selectedColumnsChange);
+  }
+
+  ngOnDestroy() {
+    if(this.selectedColumnsSunscription) {
+      this.selectedColumnsSunscription.unsubscribe();
+    }
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if(changes['availableColumns']) {
+      const change = changes['availableColumns'];
+      this.availableColumns$.next(change.currentValue);
+
+      if(!change.isFirstChange) { this.selectedColumns$.next([]); }
+    }
+
+    if(changes['selectedColumns']) {
+      const newValue: string[] = changes['selectedColumns'].currentValue;
+      const currentSelection = newValue
+        .map(selected => this.availableColumns.find(available => available.dataField === selected))
+        .filter(col => !!col);
+      this.selectedColumns$.next(currentSelection);
+    }
+  }
+
+  valueChange(index: number, newColumn: Column) {
+    const selected = this.selectedColumns$.getValue();
+
+    if(selected[index] !== newColumn) {
+      selected[index] = newColumn;
+      this.selectedColumns$.next(selected.slice(0, index + 1));
+    }
   }
 
   clearAll() {
-    this.groups = [];
-    this.selectedColumns = [];
-    this.selectedColumnsChange.emit([]);  
+    this.selectedColumns$.next([]);
   }
 
-  clearGroup(index) {
-    this.groups.splice(index, 1);
-    this.selectedColumns.splice(index, 1);
-    this.selectedColumnsChange.emit(this.selectedColumns);
+  clearOne(index: number) {
+    const currentSelection = this.selectedColumns$.getValue();
+    this.selectedColumns$.next(currentSelection.filter(c => c !== currentSelection[index]));
   }
 
-  getColumns(index: number) {
-    const previouslySelectedColumns = this.groups.slice(0, index).map(g => g.column);
-    return this.availableColumns.filter(c => !previouslySelectedColumns.includes(c.dataField));
-  }
-
-  selectionChanged(index: number, selectedColumn: string) {
-    this.groups[index].column = selectedColumn;
-    this.groups = this.groups.slice(0, index + 1);
-
-    this.selectedColumns[index] = this.groups[index].column;
-    this.selectedColumnsChange.emit(this.groups.map(g => g.column));
-
-    if(index === this.groups.length - 1) {
-       this.addUnselectedGroup();
+  private isArrayContentEqual(a: any[], b: any[]) {
+    if(a.length !== b.length) { return false; }
+    for(let i = 0; i < a.length; i++) {
+      if(a[i] != b[i]) { return false; }
     }
-  }
-
-  ngOnChanges(changes: SimpleChanges): void {
-    if(changes['selectedColumns']) {
-      const change = changes['selectedColumns'];
-
-      this.selectedColumns = change.currentValue === undefined ? []
-        : change.currentValue.filter(col => this.availableColumns.find(availableColumn => availableColumn.dataField === col));
-      this.groups = this.selectedColumns.map(column => ({ column }));
-
-      // Some of the selected columns aren't in the availableColumn list.
-      if(change.currentValue && this.selectedColumns.length !== change.currentValue.length) {
-        this.selectedColumnsChange.emit(this.selectedColumns);
-      }
-    }
-
-    if(changes['availableColumns']) {
-      const change = changes['availableColumns'];
-      this.groups = [];
-
-      if(!change.firstChange) {
-        this.selectedColumns = [];
-        this.selectedColumnsChange.next([]);
-      }
-    }
-
-    this.addUnselectedGroup();
-  }
-
-  private addUnselectedGroup() {
-    if(this.availableColumns && this.availableColumns.length > this.groups.length) {
-      this.groups.push({ column: undefined });
-    }
+    return true;   
   }
 }
