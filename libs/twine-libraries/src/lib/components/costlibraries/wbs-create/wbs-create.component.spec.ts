@@ -56,7 +56,7 @@ describe('WbsCreateComponent', () => {
     expect(component.step).toBe(1);
   });
 
-  it("shouyld go to steps 2", () => {
+  it("should go to steps 2", () => {
     component.next();
     expect(component.step).toBe(2);
 
@@ -72,8 +72,8 @@ describe('WbsCreateComponent', () => {
     expect(component.name.errorCode).toBe('FieldDataError_FieldMustBeMoreChars');
   });
 
-  it("should not create wbs with more than 100 char length", () => {
-    const maxLength = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789~!@#$%^&*()_+|}{:?><abcdefghijklmnopqrs"
+  it("should not create wbs with more than 35 char length", () => {
+    const maxLength = "abcdefghijklmnopqrstuvwxyz0123456789"
     component.next();
     component.name.value = maxLength;
     component.validateNameKey();
@@ -86,5 +86,13 @@ describe('WbsCreateComponent', () => {
     component.validateNameBlur();
     expect(component.name.errorCode).toBeTruthy();
   });
-
+  it("should disabled create button", () => {
+    component.createButtonDisabled;
+    fixture.detectChanges();
+    expect(component.name.hasError).toBeFalsy();
+  });
+  it("should have default values", () => {
+    expect(component.step).toBe(1);
+    expect(component.enableOrDisableButtons).toBeFalsy();
+  });
 });
