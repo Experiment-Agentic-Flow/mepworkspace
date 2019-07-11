@@ -48,7 +48,6 @@ exports.config = {
     './specs/closeout-labor-direct-labor-calculations-hours-total.e2e-spec.ts'
 
   ],
-
   suites: {
     //Drawings :  './src/**/drawings/specs/*.e2e-spec.ts',
     //PricedItems: './src/**/pricedItems/specs/**/*.e2e-spec.ts',

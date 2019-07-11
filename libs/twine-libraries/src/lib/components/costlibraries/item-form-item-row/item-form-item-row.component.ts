@@ -178,7 +178,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
 
     // the callback function for handling changes
     protected valueChanged = (id: string, fieldName: string, dataType: DataType, newValue: any) => {
-        this.itemRowService.changedRowId = this.itemRow.id;
+        this.itemRowService.changedItemRow = this.itemRow;
         // handle the checkbox combo as the array of ids that it is
         if (fieldName === "costTypes") {
             let selectedIds: string[]; // = newValue;
@@ -623,8 +623,8 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
 
     private irsSub: Subscription;
 
-    private onRowCollapsed(value: ItemRow) {
-        if (value && this.itemRow && value.id === this.itemRow.id){
+    private onRowCollapsed(itemRow: ItemRow) {
+        if (itemRow && this.itemRow && itemRow === this.itemRow){
             this.initFromInputs();
             this.itemRowService.clearCollapsedRow();
         }

@@ -9,11 +9,9 @@ import { watch } from 'rxjs-watcher';
   styleUrls: ['./mep-customer.component.scss']
 })
 export class MepCustomerComponent implements OnInit, OnDestroy {
-
   customers$ = this.customerService.allCustomer$;
   selectedCustomer$ = this.customerService.selectedCustomer$;
   customerSelected$ = this.customerService.customerSelected$;
-
   alive = true;
 
   constructor(private customerService: CustomerFacade, private licenseFacade: LicenseFacade) {
@@ -30,7 +28,7 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
       watch('customer component checking count', 360),
       takeWhile(() => this.alive)
 
-    ).subscribe(count => { 
+    ).subscribe(count => {
       if (count === 0) {
         this.licenseFacade.requestTrial();
       }
@@ -40,6 +38,4 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.alive = false;
   }
-
-
 }

@@ -5,4 +5,5 @@ export interface TakeoffSummary {
   id: string;
   pricedItems: PricedItem[];
   quotedItems: QuotedItem[];
+  hasPriceUpdateBeenApplied: boolean;
 }

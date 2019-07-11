@@ -10,7 +10,6 @@ import { ContractPayloadModel } from '../models/subContractors';
 import { FinalPricingPayloadModel } from '../models/finalPricing';
 import { LaborPayloadModel } from '../models/labor';
 import { BreakdownPayloadModel } from '../models/breakdown';
-import { FinalPricingModel } from '../closeout.reducer';
 
 @Injectable({
   providedIn: 'root'
@@ -27,12 +26,6 @@ export class CloseoutService {
     return this.httpClient.get<boolean>(this.config.closeoutURI + '/estimate/copycloseout/' + originalId + '/' + targetId, { responseType: 'text' as 'json' }).pipe();
   }
 
-
-  // getAllCloseoutItemsByEstimateId(estimateId): Observable<any> {
-  //   return this.httpClient
-  //     .get(this.config.closeoutURI + '/' + estimateId)
-  //     .pipe(catchError(this.handleError('getAllCloseoutItemsByEstimateId', [])));
-  // }
 
   //BEGIN LABOR
   //this handles the button text of Start or Review on the libs>closeout>labor>labor.component
@@ -93,18 +86,15 @@ export class CloseoutService {
   //END SUBCONTRACTORS
 
   //BEGIN FINALPRICING
-    getFinalPricing(estimateId, subTotalMaterialCost): Observable<FinalPricingPayloadModel> {
-      const getFinalPricingPayload: FinalPricingModel = { estimateId: estimateId, materialSubTotal: subTotalMaterialCost }
-      return this.httpClient.post<FinalPricingPayloadModel>(this.config.closeoutURI + '/finalpricing/subtotal', getFinalPricingPayload).pipe(
-        catchError(this.handleError('get closeout final pricing', null)
-        ));
+
+    getFinalPricing(estimateId): Observable<FinalPricingPayloadModel> {
+      return this.httpClient.get<FinalPricingPayloadModel>(this.config.closeoutURI + '/finalpricing/' + estimateId);
     }
-  
+
     saveFinalPricing(finalPricingPayloadModel: FinalPricingPayloadModel): Observable<FinalPricingPayloadModel> {
-      return this.httpClient.post<FinalPricingPayloadModel>(this.config.closeoutURI + '/finalpricing', finalPricingPayloadModel).pipe(
-        catchError(this.handleError('save closeout final pricing', null)
-        ));
+      return this.httpClient.post<FinalPricingPayloadModel>(this.config.closeoutURI + '/finalpricing', finalPricingPayloadModel);
     }
+    
   //END FINALPRICING
 
   //BEGIN BREAKDOWN
@@ -121,22 +111,7 @@ export class CloseoutService {
     }
   //END BREAKDOWN
 
-  // getSubContractors(estimateId): Observable<SubContractors[]> {
-  //   // return this.httpClient
-  //   //   .get(this.config.closeoutUrl + '/subcon' + estimateId)
-  //   //   .pipe(catchError(this.handleError('getLaborTotals', [])));
-
-  //   return of(this.getMockSubContractors());
-  // }
-
-  // getFinalPricing(estimateId): Observable<FinalPricing> {
-  //   // return this.httpClient
-  //   //   .get(this.config.closeoutUrl + '/subcon' + estimateId)
-  //   //   .pipe(catchError(this.handleError('getLaborTotals', [])));
-
-  //   return of(this.getMockFinalPricing());
-  // }
-
+  
   /**
    * Handle Http operation that failed.
    * Let the app continue.
