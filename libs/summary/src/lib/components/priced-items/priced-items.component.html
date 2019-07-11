@@ -69,6 +69,10 @@
           groupCellTemplate="groupedHeaderCell" [allowEditing]="false" [allowSearch]="false" [visible]="false">
         </dxi-column>
 
+        <dxi-column dataField="material" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
+          groupCellTemplate="groupedHeaderCell" [allowEditing]="false" [allowSearch]="false" [visible]="false">
+        </dxi-column>
+
         <dxi-column dataField="itemType" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
           groupCellTemplate="groupedHeaderCell" [minWidth]="100" [width]="100" [allowEditing]="false"
           [sortingMethod]="sortPricedItemsByItemType" [calculateSortValue]="getItemTypeSortValue" [sortIndex]="0"
