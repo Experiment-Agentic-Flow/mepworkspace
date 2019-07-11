@@ -103,6 +103,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   takeoffLoaded$ = this.takeoffFacade.loaded$;
   activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   auditTrail$ = this.takeoffFacade.auditTrail$;
+  ticksheetCollapsed$ = this.takeoffFacade.isTicksheetCollapsed$;
   showTakeoffInstructions$: Observable<boolean>;
   showScaleInstructions$: Observable<boolean>;
   gridNoTakeoff = false;
@@ -158,7 +159,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         if (this.enableOST) {
           if (x) {
             if (x.length === 0) {
-              this.tickSheetDataGrid.height = 80;
+              //this.tickSheetDataGrid.height = 80;
               this.gridNoTakeoff = true;
 
             } else {
@@ -205,12 +206,22 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   monitorTicksheetCollapse() {
     this.takeoffFacade.isTicksheetCollapsed$.pipe(takeWhile(() => this.alive)).subscribe(isTicksheetCollapsed => {
       if (this.gridNoTakeoff && isTicksheetCollapsed) {
-        this.tickSheetDataGrid.height = 80;
+        console.log("no takeoff and collapsed");
+        //this.tickSheetDataGrid.height = 0;
+        this.tickSheetDataGrid.showColumnHeaders = false;
       } else if (!this.gridNoTakeoff && !isTicksheetCollapsed) {
         this.tickSheetDataGrid.height = '100%';
+        this.tickSheetDataGrid.showColumnHeaders = true;
+        this.tickSheetDataGrid.scrolling.useNative = true;
+        this.tickSheetDataGrid.scrolling.showScrollbar = 'onHover';
+        console.log("yes takeoff and not collapsed");
       }
       if (!this.gridNoTakeoff && isTicksheetCollapsed) {
-        this.tickSheetDataGrid.height = 90;
+        this.tickSheetDataGrid.height = 44;
+        this.tickSheetDataGrid.showColumnHeaders = false;
+        this.tickSheetDataGrid.scrolling.useNative = false;
+        this.tickSheetDataGrid.scrolling.showScrollbar = 'never';
+        console.log("yes takeoff and collapsed");
       }
     });
   }
