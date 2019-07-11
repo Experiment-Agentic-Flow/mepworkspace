@@ -87,7 +87,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
         this.rightIconClick.emit(null);
     }
 
-    editCompleted(event) {
+    editCompleted() {
         this.editingComplete.emit(this.textInput.hasChanges);
     }
 
@@ -110,7 +110,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
         {
             this.inputBlur();
             if (!this.textInput.hasError) {
-                this.editCompleted(event);
+                this.editCompleted();
                 if (this.escapeKeyReverts)
                     this.textInput.commitChanges();
 
@@ -155,7 +155,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
             else {
                 // if there is nowhere to tab to, do the editCompleted
                 if (!this.getNextInputControl(me, reverseDirection)) {
-                    this.editCompleted(event);
+                    this.editCompleted();
 
                     if (this.escapeKeyReverts)
                         this.textInput.commitChanges();
@@ -178,7 +178,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
                 let moved = this.simulateTabToNextInputControl(me);
                 // if we did not actually move, then do the editCompleted
                 if (!moved) {
-                    this.editCompleted(event);
+                    this.editCompleted();
                     if (this.escapeKeyReverts)
                         this.textInput.commitChanges();
                 }

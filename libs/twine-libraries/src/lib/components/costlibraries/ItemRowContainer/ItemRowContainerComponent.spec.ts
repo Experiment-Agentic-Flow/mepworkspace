@@ -21,6 +21,8 @@ import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costtype-row/costtype-templates';
 import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
 import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
+import { CostTypeVM } from "apps/twineui/src/app/viewModel/costtype";
+import { TabsComponent } from "../../../common/tabs/TabsComponent";
 import { RowHelperColors } from '../../../utils/row-helper/row-helper';
 
 describe(ItemRowContainerComponent.name, () => {
@@ -51,7 +53,7 @@ describe(ItemRowContainerComponent.name, () => {
   }));
 
   beforeEach(() => {
-
+ 
     // NOTE: This doesn't quite work yet.  The icon collections use webpack inline
     // loader to get the SVG, but that doesn't run in karma so the icons are empty.
     // This results in some logged errors getting an icon by name.  Not sure how
@@ -59,26 +61,27 @@ describe(ItemRowContainerComponent.name, () => {
     WizardSvgIconCollection.register(
         TestBed.get(MatIconRegistry) as MatIconRegistry,
         TestBed.get(DomSanitizer) as DomSanitizer);
-
+ 
     fixture = TestBed.createComponent(ItemRowContainerComponent);
     comp = fixture.componentInstance;
-
+    comp.emergencyShutOffValveForTests = true;
+ 
     comp.library = new LibraryDataVM();
     comp.selected = new Selected();
-
+ 
     comp.item = new ItemVM();
     comp.item.id = "1";
-
+ 
     const wbsTypes = [];
     // TODO: Finish
     const collections = {} as ItemRowCollections;
     const itemRow = new ItemRow(comp.item, collections, wbsTypes);
-
+ 
     comp.item.description = descriptionText;
     comp.itemRow = itemRow;
-
-    fixture.detectChanges();
-  });
+ 
+    fixture.detectChanges(); 
+  });   
 
   it("should have default UI items", () => {
     const helper = new TestHelper(fixture.debugElement);
