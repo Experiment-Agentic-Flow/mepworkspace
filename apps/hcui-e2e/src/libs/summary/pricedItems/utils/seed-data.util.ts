@@ -47,10 +47,9 @@ export class SeedDataUtils {
     const drawings = await this.getDrawings(estimate.id);
 
     await this.uploadTakeoff(drawings[0].id, path.basename(drawingName), data);
-
   }
 
-  async seedDaataForEstimate(estimate: Estimate, drawing: string, data: Takeoff[]) {
+  async seedDataForEstimate(estimate: Estimate, drawing: string, data: Takeoff[]) {
     if (!this.accessToken) { throw new Error('You must login first.'); }
 
     const drawingPath = this.pathToDrawings + drawing;
@@ -120,6 +119,27 @@ export class SeedDataUtils {
   }
 
   async uploadTakeoff(drawingId: string, drawingName: string, data: Takeoff[]) {
+    for (let i = 0; i < data.length; i++) {
+      data[i].drawingId = drawingId;
+      data[i].drawingName = drawingName;
+      const takeOffId = (await this.put<{ itemId: string }>(this.takeoffUrl, {
+        auditType: 'composite',
+        groupId: drawingId,
+        primaryPayload: 'null',
+        secondaryPayload: JSON.stringify(data[i])
+      })).itemId;
+      data[i].takeoffId = takeOffId;
+    }
+  }
+
+  async deleteTakeoffItem(dataIndex: number, data: Takeoff[]) {
+    console.log(`Deleteing the takeoff item...`);
+    await this.delete(`${this.takeoffUrl}/${data[dataIndex].drawingId}/${data[dataIndex].takeoffId}`);
+  }
+
+  async uploadTakeoffForExistingEstimate(estimate: Estimate, drawingName: string, data: Takeoff[]) {
+    const drawings = await this.getDrawings(estimate.id);
+    const drawingId = drawings[0].id;
     console.log(`Uploading ${data.length} takeoff items...`);
     for (let i = 0; i < data.length; i++) {
       data[i].drawingName = drawingName;
@@ -132,15 +152,12 @@ export class SeedDataUtils {
     }
   }
 
-  async uploadTakeoffForExistingEstimate(estimate: Estimate, drawingName: string, data: Takeoff[]) {
-    const drawings = await this.getDrawings(estimate.id);
-    const drawingId = drawings[0].id;
+  async uploadTakeoffForExistingEstimateWithoutDrawing(estimate: Estimate, data: Takeoff[]) {
     console.log(`Uploading ${data.length} takeoff items...`);
     for (let i = 0; i < data.length; i++) {
-      data[i].drawingName = drawingName;
       await this.put(this.takeoffUrl, {
         auditType: 'composite',
-        groupId: drawingId,
+        groupId: estimate.id,
         primaryPayload: 'null',
         secondaryPayload: JSON.stringify(data[i])
       });
@@ -198,6 +215,7 @@ export class Takeoff {
   unit?: string;
   takeoffId?: string;
   id: string;
+  drawingId?: string;
   quantity: number;
   isValid?: boolean;
   systemColor?: string;

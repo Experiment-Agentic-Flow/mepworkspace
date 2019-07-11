@@ -12,16 +12,14 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
-    './src/**/spec18-missing-labor-warning-tests.e2e-spec.ts'
+    './src/**/spec30-items-with-no-drawings-tests.e2e-spec.ts' 
   ],
-
   suites: {
     //Drawings :  './src/**/drawings/specs/*.e2e-spec.ts',
     //PricedItems: './src/**/pricedItems/specs/**/*.e2e-spec.ts',
     //QuotedItems : './src/**/quotedItems/specs/*.e2e-spec.ts',
     //Estimates : './src/**/estimates/specs/*.e2e-spec.ts',
     //Common : './src/**/common/specs/*.e2e-spec.ts',
-    //Test : './src/**/pricedItems/specs/test.e2e-spec.ts',
   },
 
   capabilities: {

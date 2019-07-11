@@ -6,7 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { clickButton, ngSelectValue } from 'libs/test-helpers';
 import { NgSelectModule, NgSelectComponent } from '@ng-select/ng-select';
 
-fdescribe('GroupingComponent', () => {
+describe('GroupingComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [FormsModule, NgSelectModule],

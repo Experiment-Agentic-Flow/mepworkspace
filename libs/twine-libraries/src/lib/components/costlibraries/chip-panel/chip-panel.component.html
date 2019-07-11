@@ -1,7 +1,7 @@
 <div class="row">
     <span id="{{id}}-title" class="chip-panel-title">{{panelTitle}}:</span>
 </div>
-<expando-row rowHeight="3em">
+<expando-row rowHeight="3em" id="{{id}}-expando">
     <!-- Don't support drag&drop due to complex logic it updates -->
     <div #chipslist id="chipslist" class="col d-flex flex-row flex-wrap">
         <chip *ngFor="let item of items" class="drop-box pb-1" [item]="item" [maxWidth]="maxLength"

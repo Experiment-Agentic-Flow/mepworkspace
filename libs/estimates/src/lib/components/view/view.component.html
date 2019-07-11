@@ -56,7 +56,7 @@
   </div>
 </dx-popup>
 
-<dx-popup [width]="400" [height]="480" [showTitle]="true" title="Duplicate estimate" [dragEnabled]="false"
+<dx-popup [width]="400" [height]="580" [showTitle]="true" title="Duplicate estimate" [dragEnabled]="false"
   [closeOnOutsideClick]="false" [(visible)]="popupVisibleDuplicate" id="popupDuplicateEstimate" [showCloseButton]="false">
   <div *dxTemplate="let data of 'content'">
     <mep-dupestimate [model]="dupEstimateViewModel" (duplcateComplete)="onEstimateDuplicate($event)" ></mep-dupestimate>

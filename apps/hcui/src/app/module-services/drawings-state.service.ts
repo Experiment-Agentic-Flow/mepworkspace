@@ -9,12 +9,12 @@ import { StateService } from "@hcworkspace/drawings";
 @Injectable({ providedIn: 'root' })
 export class DrawingsStateService extends StateService {
   selectedEstimateId$: Observable<string>;
-  authToken$: Observable<string>;
+  accessToken$: Observable<string>;
 
   constructor(estimatesFacade: EstimatesFacade, private authFacade: AuthFacade) {
     super();
-    this.selectedEstimateId$ = estimatesFacade.selectedEstimates$.pipe(map(estimate => estimate.id));
-    this.authToken$ = authFacade.token$;
+    this.selectedEstimateId$ = estimatesFacade.selectedEstimateId$;
+    this.accessToken$ = authFacade.token$;
   }
 
   clearSession() {

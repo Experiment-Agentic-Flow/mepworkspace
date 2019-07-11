@@ -1,7 +1,7 @@
 import { DrawingsFacade } from './drawings.facade';
 import { LoadDrawings, ConvertDrawing, EditDrawingName, DeleteDrawing, EditDrawingOrder } from './drawings.actions';
 import { Drawing } from '../models/drawing-model';
-import { of, empty } from 'rxjs';
+import { of, empty, EMPTY } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { drawingsQuery } from './drawings.selectors';
 import { StateService } from '../application-services/state.service';
@@ -9,11 +9,11 @@ import { StateService } from '../application-services/state.service';
 
 describe('DrawingsFacade', () => {
   let storeStub: Store<any>;
-  let stateService: StateService = <any>{};
+  const stateService: StateService = <any>{};
 
   beforeEach(() => {   
     storeStub = <any> {
-      select(selector: any) { return empty(); }, 
+      select(selector: any) { return EMPTY; }, 
       dispatch(action: any) { } 
     }   
   });
@@ -25,7 +25,7 @@ describe('DrawingsFacade', () => {
       spyOn(storeStub, 'select').and.callFake((getLoadedSelector) => {
         if(getLoadedSelector === drawingsQuery.getDrawingsLoaded) { return of(true) };
         
-        return empty();
+        return EMPTY
       });
 
       const subject = new DrawingsFacade(storeStub, stateService);
@@ -44,7 +44,7 @@ describe('DrawingsFacade', () => {
       spyOn(storeStub, 'select').and.callFake((selector) => {
         if(selector === drawingsQuery.getConvertingDrawings) { return of([{ estimateId: 'estimate-id-1' }, { estimateId: 'estimate-id-2' }]) };
 
-        return empty();
+        return EMPTY;
       });
       
       const subject = new DrawingsFacade(storeStub, stateService);
@@ -65,7 +65,7 @@ describe('DrawingsFacade', () => {
           return of([{ estimateId: 'estimate-id-1' }, { estimateId: 'estimate-id-2' } ]) 
         }
 
-        return empty();
+        return EMPTY;
       });
       
       const subject = new DrawingsFacade(storeStub, stateService);
