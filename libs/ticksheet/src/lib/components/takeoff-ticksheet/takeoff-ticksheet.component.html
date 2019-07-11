@@ -23,7 +23,7 @@
         </div>
 
         <div [ngClass]="{ 'hide-data-grid' : !(runPending || isEditing || !(ticksheetCollapsed$ | async)),
-           'grid-collapsed' : (ticksheetCollapsed$ | async) }" style="width:482px;">
+           'grid-collapsed' : (ticksheetCollapsed$ | async), 'sidebar-grid' : enableOST }">
           <dx-data-grid #ticksheetGridView id="ticksheetGridView" [dataSource]="auditTrail$ | async" keyExpr="id"
             [columnAutoWidth]="true" [showBorders]=true [hoverStateEnabled]="true"
             (onCellPrepared)="onCellPrepared($event)" [noDataText]="noDataText" (onRowInserted)="onRowUpdating($event)"
@@ -59,7 +59,7 @@
             <!-- flatId is the concatenation of  picklistId to systemId; the unique identifer into the select box-->
             <dxi-column dataField="flatId" caption="Picklist" [setCellValue]="setMaterialValue"
               cellTemplate="systemsTemplate" editCellTemplate="systemsEditTemplate" [cssClass]="'editable-cell'"
-              [minWidth]="!enableOST ? '235' : ''" [width]="enableOST ? '180' : ''">
+              [minWidth]="!enableOST ? '235' : ''" [width]="enableOST ? '180' : null">
               <dxi-validation-rule type="required" message=""></dxi-validation-rule>
               <div style="padding-left: 8px;" *dxTemplate="let sys of 'systemsTemplate'">
 
@@ -107,7 +107,7 @@
 
             <dxi-column dataField="itemId" caption="Item Description" [setCellValue]="setItemValue"
               cellTemplate="fooTemplate" editCellTemplate="fooEditTemplate" [cssClass]="'editable-cell'"
-              [width]="enableOST ? '110' : ''">
+              [width]="enableOST ? '110' : null">
               <dxi-validation-rule type="required" message=""></dxi-validation-rule>
               <div *dxTemplate="let pkp of 'fooTemplate'">
                 <!-- READ ONLY -->
@@ -134,7 +134,7 @@
             </dxi-column>
             <dxi-column dataField="sizeId" caption="Size" [setCellValue]="setSizeValue" cellTemplate="barTemplate"
               editCellTemplate="barEditTemplate" [cssClass]="'editable-cell'" [minWidth]="!enableOST ? '100' : ''"
-              [width]="enableOST ? '90' : ''">
+              [width]="enableOST ? '90' : null">
               <dxi-validation-rule type="required" message=""></dxi-validation-rule>
               <div *dxTemplate="let pkp of 'barTemplate'">
                 <label>{{pkp.data.sizeId}}</label>
@@ -162,7 +162,7 @@
 
             </dxi-column>
             <dxi-column dataField="quantity" caption="Qty" cellTemplate="quantityTemplate"
-              editCellTemplate="quantityEditTemplate" [cssClass]="'editable-cell'" [width]="enableOST ? '67' : ''">
+              editCellTemplate="quantityEditTemplate" [cssClass]="'editable-cell'" [width]="enableOST ? '67' : null">
 
               <!-- read only run type and count [ngClass]="{'grid-yellow-background': activeCommand?.commandArgs?.groupId == data.data.id}" -->
               <div *dxTemplate="let data of 'quantityTemplate'" class="quantity-delete-cell">
