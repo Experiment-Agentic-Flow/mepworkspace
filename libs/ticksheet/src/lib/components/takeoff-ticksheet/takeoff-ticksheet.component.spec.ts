@@ -287,12 +287,12 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
   describe('isStartTakeoffAllowed$', () => {
-    it('should emit true when selected drawing is not a physical one', () => {
+    it('should emit true when in fullscreen takeoff', () => {
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(false);
       
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingsFacade.selectedDrawing$ = <any>of({ isPhysicalDrawing: false });
+      drawingsFacade.selectedDrawing$ = <any>of({ isPhysicalDrawing: true });
       drawingsFacade.activeDrawingScale$ = of(undefined);
 
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
@@ -303,7 +303,7 @@ describe('TakeoffTicksheetComponent', () => {
       expect(emissions).toEqual([true]);
     });
 
-    it('should emit true when selected drawing is physical one and a scale has been selected', () => {
+    it('should emit true when in graphical takeoff and the selected drawing is physical one and a scale has been selected', () => {
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(false);
       
@@ -319,7 +319,7 @@ describe('TakeoffTicksheetComponent', () => {
       expect(emissions).toEqual([true]);
     });
 
-    it('should emit false when selected drawing is physical one and a scale has NOT been selected', () => {
+    it('should emit false when in graphical takeoff and the selected drawing is physical one and a scale has NOT been selected', () => {
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(false);
       
@@ -328,6 +328,7 @@ describe('TakeoffTicksheetComponent', () => {
       drawingsFacade.activeDrawingScale$ = <any>of(undefined);
 
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+      subject.enableOST = true;
       subject.ngOnInit();
 
       const emissions = [];
@@ -429,7 +430,7 @@ describe('TakeoffTicksheetComponent', () => {
 
     });
 
-    it('should display scale instructions for physical drawings that have no scale in fullscreen takeoff', async ()=> {
+    it('should NOT display scale instructions for physical drawings that have no scale in fullscreen takeoff', async ()=> {
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(false);
       takeoffFacade.allTakeoff$ = of(<any>[]);
@@ -447,7 +448,7 @@ describe('TakeoffTicksheetComponent', () => {
       .queryAll(By.directive(MepDrawingScaleTestDoubleComponent))
       .map(e => e.injector.get(MepDrawingScaleTestDoubleComponent))[0];
 
-      expect(scaleInstructions).toBeDefined();
+      expect(scaleInstructions).toBeUndefined();
 
     });
 
