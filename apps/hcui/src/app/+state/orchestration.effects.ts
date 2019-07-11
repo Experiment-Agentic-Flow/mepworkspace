@@ -56,6 +56,21 @@ export class OrchestrationEffects {
       tap(() => this.router.navigate(['estimates']))
     )
 
+    @Effect(  {dispatch: false})
+    createTrialError$ = this.actions$.pipe(
+      ofType(LicenseActionTypes.TrialRequestError),
+      tap(() => {
+        this.router.navigate(['licenseError']),
+        window.open('https://ecom-prd.trimblepaas.com/cart/#/anonymous/checkoutsteps/cart', '_blank');      
+      })
+    )
+
+    //please keep
+    // @Effect(  {dispatch: false})
+    // createTrialError$ = this.actions$.pipe(
+    //   ofType(LicenseActionTypes.TrialRequestError),
+    //   tap(() => this.router.navigate(['licenseError']))
+    // )
 
   constructor(private actions$: Actions, private router: Router,
     private authFacade: AuthFacade, private credentialsService: CredentialService) {}
