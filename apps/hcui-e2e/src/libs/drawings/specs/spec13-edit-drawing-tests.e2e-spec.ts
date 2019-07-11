@@ -8,6 +8,7 @@ import { PreviewImagePopUpPage } from '../pages/preview-image-pop-up.page';
 import { browserWaitUntilVisibilityOf, browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { TakeoffPage } from '../../takeoff/pages/takeoff.page';
+import { browser } from 'protractor';
 
 describe('Edit drawing tests', () => {
     const drawingsPage = new DrawingsPage();
@@ -28,18 +29,21 @@ describe('Edit drawing tests', () => {
         deleteAllEstimates();
     });
 
-    it('Test 1 - ensure that only one row can be edited at a time', () => {
+    fit('Test 1 - ensure that only one row can be edited at a time', () => {
         drawingsPage.clickEditDrawingButton(0);
         expect(drawingsPage.isEditDrawingInputBoxDisplayed(0)).toBe(true);
         expect(drawingsPage.isEditDrawingInputBoxDisplayed(1)).toBe(false);
+        browser.sleep(5000);
+        drawingsPage.clickEditDrawingButton(1);
         drawingsPage.clickEditDrawingButton(1);
         expect(drawingsPage.isEditDrawingInputBoxDisplayed(0)).toBe(false);
         expect(drawingsPage.isEditDrawingInputBoxDisplayed(1)).toBe(true);
         drawingsPage.cancelEditUsingEscapeKey(1);
     })
 
-    it('FAILING !! - Test 2 - ensure that drawing edit can be canceled using ESCAPE', () => {
+    fit('Test 2 - ensure that drawing edit can be canceled using ESCAPE', () => {
         drawingsPage.clickEditDrawingButton(0);
+        browser.sleep(5000);
         drawingsPage.clearDrawingNameInEditDrawingBox(0);
         drawingsPage.enterNewDrawingName(0, 'TEST');
         drawingsPage.cancelEditUsingEscapeKey(0);

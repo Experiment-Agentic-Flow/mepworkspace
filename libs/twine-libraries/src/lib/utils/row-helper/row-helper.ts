@@ -1,8 +1,9 @@
-import { Injectable } from "@angular/core"
+import { Injectable, EventEmitter } from "@angular/core"
+import { ItemRow } from "../../components/costlibraries/ItemRowContainer/item-row";
 
 export enum RowHelperColors {
-    hilite = "#CFE1EE",
-    hover = "#F5F5F5",
+    hilite = "#ECF3F8",
+    hover = "#ECF3F8",
     newState = "#CFE1EE",
     default = "white"
 }
@@ -33,5 +34,37 @@ export class RowHelper {
     reset(){
         this.hilitingRow = undefined;
         this.hoveringRow = undefined;
+    }
+}
+
+// Simple service between item rows
+@Injectable({ providedIn: "root" })
+export class ItemRowService {
+    private _valueChangedItemRow: ItemRow;
+    private _expandedItemRow: ItemRow;
+
+    rowCollapsed = new EventEmitter<ItemRow>();
+
+    set expandedItemRow(itemRow: ItemRow){
+        this._expandedItemRow = itemRow;
+    }
+    
+    set changedItemRow(itemRow: ItemRow){
+        if (itemRow == this._expandedItemRow)
+            this._valueChangedItemRow = itemRow;
+    }
+
+    // An expanded row just collapsed, so let its other row know and update
+    set collapsedRow(value: ItemRow) {
+        // Give rows time to show up
+        if (this._expandedItemRow && this._expandedItemRow === this._valueChangedItemRow){
+            setTimeout(() => {
+                this.rowCollapsed.emit(value);
+            }, 250);
+        }
+    }
+
+    clearCollapsedRow(){
+        this._expandedItemRow = this._valueChangedItemRow = undefined;
     }
 }

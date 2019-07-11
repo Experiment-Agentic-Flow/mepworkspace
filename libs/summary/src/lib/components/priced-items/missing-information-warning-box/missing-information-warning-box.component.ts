@@ -19,7 +19,7 @@ export class MissingInformationWarningBoxComponent {
       map(items => items.reduce((acc, item) => item.laborHours ? acc : acc + 1, 0))
     );
 
-    this.showWarning$ = combineLatest(this.missingNetPriceCount$, this.missingLaborCount$).pipe(
+    this.showWarning$ = combineLatest([this.missingNetPriceCount$, this.missingLaborCount$]).pipe(
       map(([missingNetPriceCount, missingLaborCount]) => missingNetPriceCount > 0 || missingLaborCount > 0)
     );
   }

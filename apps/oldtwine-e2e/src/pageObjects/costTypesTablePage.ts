@@ -36,6 +36,21 @@ export class CostTypeTable {
     newRowMoreButton = element.all(by.id("cost-type-more-menuButton")).get(5);
     newcostCategoryFieldError = element(by.css("div[id='costcategory-name-undefinedError']"))
 
+    costTypeTableHeader = element(by.css("span[class='text-title']"));
+    settingsIcon = element.all(by.css("div[class='icon-div']")).last();
+    sidePanel = element(by.id("panel"));
+    closeButton = element(by.css("i[id='close']"));
+    pencilIcon = element(by.css("i[class='ticons ticons-edit cost-type-settings-edit']"));
+    headerNameSidePanel = element.all(by.id("name-")).last();
+    headerNameBarSidePanel = element(by.id("name-Bar"));
+    headerNameErrorSidePanel = element(by.id("name-Error"));
+    labelDateModified = element(by.id("dateModifiedCt"));
+    labelLastModifiedBy = element(by.id("lastModifiedCT"));
+    labelCreatedOn = element(by.id("createdOnCT"));
+    dateModifiedSidePanel = element(by.css("span[id='dateModifiedCt1']"));
+    lastModifiedSidePanel = element(by.css("span[id='lastModifiedCT1']"));
+    createdOnSidePanel = element(by.id("createdOnCT1"));
+
     //Method to Verify that error message is displayed when the user enters an unsupported special character in Cost Category input field
     unsupportedCharCostCategory(textField, errorMessage, borderBottomLocator): void {
 
@@ -213,4 +228,16 @@ export class CostTypeTable {
             })
         }
     }
+
+    // Method to verify the last modified by
+    // verifyLastModifiedBy(): any {
+    //     dashboardPage.userProfileIcon.click();
+    //     browserWaitHelper.waitForElement(projectInventory.userProfileName);
+    //     projectInventory.userProfileName.getText().then((userName) => {
+    //         this.dateModifiedSidePanel.get(1).getText().then((defaultName) => {
+    //             expect(defaultName).toBe(userName);
+    //         })
+    //     })
+    // }
+
 }

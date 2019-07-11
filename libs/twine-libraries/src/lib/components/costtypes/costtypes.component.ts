@@ -13,6 +13,8 @@ import { Guid } from 'guid-typescript';
 import { FocusHelper } from '../../utils/focus-helper/focus-helper';
 import { CosttypeSettingsDto } from 'libs/twine-persist/src/lib/costtypesettings/models/costtypesettings';
 import { CosttypesettingsComponent } from '../costtypesettings/costtypesettings.component'
+import { Router } from '@angular/router';
+import { Key } from 'wijmo/wijmo';
 
 @Component({
   selector: 'hcworkspace-costtypetable',
@@ -31,9 +33,19 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
   isSidePanel = false;
   public name: TextInputLogic;
 
+  get disableExistingRowsExceptNewRow() {
+    if (this.costTypeData) {
+      var isNewRowExists = this.costTypeData.find(x => x.isNewCostType);
+      if (isNewRowExists) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   public focusHelper = new FocusHelper();
 
-  constructor(public costtypefacade: CosttypesFacade, public costtypeSettingsFacade: CosttypesettingsFacade) {
+  constructor(private router: Router, public costtypefacade: CosttypesFacade, public costtypeSettingsFacade: CosttypesettingsFacade) {
     this.dateModified = new Date();
     this.recentModifiedDate = new Date();
     this.name = new TextInputLogic();
@@ -115,14 +127,14 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
   }
 
   private costTypeDeleted(costType: CostType) {
-    // Can't undo delete since its users are moved
+
     costType.pendingDelete = false;
     this.costTypeData.remove(costType);
     this.scrollToBottom();
   }
 
   duplicateCostType(costType: CostType) {
-    // Do nothing for new role (before name entered)
+
     if (costType.isNewCostType)
       return;
 
@@ -166,6 +178,16 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
 
   }
   get gridContainerHeight(): string {
-    return window.document.body.clientHeight - 240 + "px";
+    return window.document.body.clientHeight - 280 + "px";
+  }
+
+  navigateToLibrariesPage() {
+    this.router.navigate(['/libraries/cost']);
+  }
+
+  onTabKey(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.navigateToLibrariesPage();
+    }
   }
 }

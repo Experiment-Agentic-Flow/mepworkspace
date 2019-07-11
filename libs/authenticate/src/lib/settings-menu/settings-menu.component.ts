@@ -1,21 +1,24 @@
 import { Component, HostListener } from '@angular/core';
 import { custom } from 'devextreme/ui/dialog';
-import { AuthFacade, CustomerFacade } from '@hcworkspace/persist';
+import { AuthFacade, CustomerFacade, LicenseFacade } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-settings-menu',
   templateUrl: './settings-menu.component.html',
   styleUrls: ['./settings-menu.component.scss']
 })
-export class SettingsMenuComponent {
+export class SettingsMenuComponent  {
+
   popupVisible  = false;
   selectedCustomer$ = this.customerService.selectedCustomer$
   isAuthenticated$ = this.authFacade.isAuthenticated$;
   userName$ = this.authFacade.userName$;
   clickedInside = false;
+  featuretoggleData$ = this.licenseService.featureFlagData$;
 
   constructor(private authFacade: AuthFacade,
-    private customerService: CustomerFacade
+    private customerService: CustomerFacade,
+    private licenseService: LicenseFacade
   ) {  }
 
   logout() {

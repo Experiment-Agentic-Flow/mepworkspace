@@ -83,7 +83,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     this.costLibraryFacade.allCostlibraries$.subscribe(result => {
       this.costLibrary = result;
       this.createCostLibraryName();
-  });
+    });
   }
 
   ngAfterViewChecked() {
@@ -114,7 +114,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
 
   next() {
     const oldStep = this.step;
-    if (this.step < 2) ++this.step;
+    if (this.step < 2)++this.step;
     if (this.step === oldStep) {
       this.createCostLibrary();
     }
@@ -208,12 +208,27 @@ export class CreateComponent implements OnInit, AfterViewChecked {
       this.name.errorCode = 'FieldDataError_FieldIsRequired';
       return false;
     }
+    if (this.name.dirty && this.name.value != undefined) {
+      let trim = this.name.value.trim();
+      if (this.name.value != trim) this.name.value = trim;
 
-    if (this.name.hasError) return false;
+      if (this.name.value.length > this.consts.maxLengths.costLibraryName) {
+        this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+        this.name.errorArgs = { maxLength: this.consts.maxLengths.costLibraryName };
+        return false;
+      }
 
+      if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.LibraryName) {
+        this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+        this.name.errorArgs = { minLength: this.consts.minLengths.LibraryName };
+        return false;
+      }
+
+      if (this.name.hasError) return false;
+    }
     if (this.costLibrary && this.name.dirty) {
       let nameInUse = this.costLibrary.any(p => p.name.toLowerCase() === this.name.value.toLowerCase());
-      this.name.errorCode = nameInUse ? "FieldDataError_CostLibraryAlreadyExists" : "";
+      this.name.errorCode = nameInUse ? 'FieldDataError_CostLibraryAlreadyExists' : '';
       //this.name.errorArgs = { assetType: this.nomenclatureAssetTypeCostLibrary };
     }
     return true;
@@ -233,22 +248,22 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     this.Id = 1;
 
     if (this.costLibrary) {
-        while (true) {
-            var existData = this.costLibrary.find(x => x.name === this.defaultName.format(this.Id.toString()));
-            if (!existData) {
-                this.name.value = this.defaultName.format(this.Id.toString());
-                return;
-            }
-            else {
-                this.Id++;
-            }
+      while (true) {
+        var existData = this.costLibrary.find(x => x.name === this.defaultName.format(this.Id.toString()));
+        if (!existData) {
+          this.name.value = this.defaultName.format(this.Id.toString());
+          return;
         }
+        else {
+          this.Id++;
+        }
+      }
     }
     else {
-        this.name.value = this.defaultName.format(this.Id.toString());
-        return;
-    }      
-}
+      this.name.value = this.defaultName.format(this.Id.toString());
+      return;
+    }
+  }
 
   get nextDisabled() {
     if (this.step === 1 && this.enableOrDisableButtons === true) {
@@ -260,8 +275,6 @@ export class CreateComponent implements OnInit, AfterViewChecked {
         return this.hasFieldError;
       }
     }
-    this.hasFieldError = this.step2Disabled;
-    return this.hasFieldError;
   }
 
   get createButtonDisabled() {

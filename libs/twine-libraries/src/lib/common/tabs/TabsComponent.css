@@ -3,12 +3,11 @@
     display: flex;
     align-items: center;
     /*margin: 1.0em 1.5em 1.0em 1.0em;*/
-    background-color:white;
 }
 
 .tab-header, .tab-header-active, .tab-header-disabled {
-    padding-bottom: 12px;
-    padding-top: 12px;
+    padding-bottom: 8px;
+    padding-top: 8px;
     font-size: 14px;
     white-space: nowrap;
     text-align: center;

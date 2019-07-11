@@ -24,6 +24,7 @@ export class DxiItemTestDoubleComponent {
     @Input() buttonOptions;
     @Input() colSpan;
     @Input() disabled;
+    @Input() template;
 }
 
 

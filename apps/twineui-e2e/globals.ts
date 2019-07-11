@@ -13,6 +13,7 @@ export class MyGlobals {
     static availableWBSTablesList = new Array();
     static newlyAddedCostCenter = ""
     static newCLName = ""
+    static duplicateCLName = ""
     static newlyAddedEstimatetName = "";
     static estimatesList = new Array();
     static projectsList = new Array();
@@ -23,9 +24,9 @@ export class MyGlobals {
     static projectTileCount;
     static folderNameListProjectInventory = new Array();
     static costCategoryListItems = new Array();
-    static ccCountAfterDeletion: number;
+    static ccCountAfterAdditionDeletion: number;
     static retrievedCount: number;
-    static ccCountBeforeDeletion: number;
+    static ccCountBeforeAdditionDeletion: number;
     static costCategoryRowCountBeforeAdditionDeletionDuplication: number;
     static costCategoryRowCountAfterAdditionDeletionDuplication: number;
     static clTileCountBeforeCreationDeletion: number;

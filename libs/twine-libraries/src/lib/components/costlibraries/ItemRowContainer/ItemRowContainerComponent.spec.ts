@@ -16,11 +16,14 @@ import { TwineCommonModule } from "../../../common/twine-common.module"
 import { ItemRowContainerComponent } from "./ItemRowContainerComponent"
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
 import { ItemRow, ItemRowCollections, GrandCostItem } from "../ItemRowContainer/item-row";
-import { Selected } from "../ItemsContainer/ItemsContainerComponent";
+import { Expanded } from "../ItemsContainer/ItemsContainerComponent";
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costtype-row/costtype-templates';
 import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
 import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
+import { CostTypeVM } from "apps/twineui/src/app/viewModel/costtype";
+import { TabsComponent } from "../../../common/tabs/TabsComponent";
+import { RowHelperColors } from '../../../utils/row-helper/row-helper';
 
 describe(ItemRowContainerComponent.name, () => {
   let comp: ItemRowContainerComponent;
@@ -50,7 +53,7 @@ describe(ItemRowContainerComponent.name, () => {
   }));
 
   beforeEach(() => {
-
+ 
     // NOTE: This doesn't quite work yet.  The icon collections use webpack inline
     // loader to get the SVG, but that doesn't run in karma so the icons are empty.
     // This results in some logged errors getting an icon by name.  Not sure how
@@ -58,35 +61,35 @@ describe(ItemRowContainerComponent.name, () => {
     WizardSvgIconCollection.register(
         TestBed.get(MatIconRegistry) as MatIconRegistry,
         TestBed.get(DomSanitizer) as DomSanitizer);
-
+ 
     fixture = TestBed.createComponent(ItemRowContainerComponent);
     comp = fixture.componentInstance;
-
+    comp.emergencyShutOffValveForTests = true;
+ 
     comp.library = new LibraryDataVM();
-    comp.selected = new Selected();
+    comp.expanded = new Expanded();
 
     comp.item = new ItemVM();
     comp.item.id = "1";
-
+ 
     const wbsTypes = [];
     // TODO: Finish
     const collections = {} as ItemRowCollections;
     const itemRow = new ItemRow(comp.item, collections, wbsTypes);
-
+ 
     comp.item.description = descriptionText;
     comp.itemRow = itemRow;
-
-    fixture.detectChanges();
-  });
+ 
+    fixture.detectChanges(); 
+  });   
 
   it("should have default UI items", () => {
     const helper = new TestHelper(fixture.debugElement);
     // Must have these
-    helper.mustHaveIds([comp.id, `${comp.id}-tab1`, `${comp.id}-tab2`, `${comp.id}-tab3`/*, `${comp.id}-nocost`*/, `irmm-${comp.item.id}`]);
+    helper.mustHaveIds([comp.id, `${comp.id}-tab1`, `${comp.id}-tab2`/*, `${comp.id}-nocost`*/, `irmm-${comp.item.id}`]);
     // Right tab states
     expect(comp.tabsComp.tabs[0].active).toBeTruthy();
     expect(comp.tabsComp.tabs[1].active).toBeFalsy();
-    expect(comp.tabsComp.tabs[2].disabled).toBeTruthy();
 
     // Must have More
     // TODO: Finish
@@ -99,14 +102,6 @@ describe(ItemRowContainerComponent.name, () => {
 
       expect(comp.tabsComp.tabs[0].active).toBeFalsy();
       expect(comp.tabsComp.tabs[1].active).toBeTruthy();
-  });
-
-  it("can't go to 3rd tab", () => {
-      comp.tabsComp.selectTab(comp.tabsComp.tabs[2]);
-      fixture.detectChanges();
-
-      expect(comp.tabsComp.tabs[0].active).toBeTruthy();
-      expect(comp.tabsComp.tabs[2].active).toBeFalsy();
   });
 
   it("should reflect cost type and center selection", () => {
@@ -124,7 +119,7 @@ describe(ItemRowContainerComponent.name, () => {
 
     // Select and expand the row
     comp.itemRow.isExpanded = true;
-    comp.selected.itemRow = comp.itemRow;
+    comp.expanded.itemRow = comp.itemRow;
 
     fixture.detectChanges();
     const helper = new TestHelper(fixture.debugElement);
@@ -174,6 +169,19 @@ describe(ItemRowContainerComponent.name, () => {
 
     fixture.detectChanges();
     helper.mustHaveIds([`${comp.id}-nocost`]);
+  });
+
+  it("should have right background colors", () => {
+    expect(comp.bgColor).toBe(RowHelperColors.newState);
+
+    comp.item.code = "ABC";
+    expect(comp.bgColor).toBe(RowHelperColors.default);
+
+    comp.onMouseEnter();
+    expect(comp.bgColor).toBe(RowHelperColors.hover);
+
+    comp.onExpandCollapseClick();
+    expect(comp.bgColor).toBe(RowHelperColors.hilite);
   });
 
   /* TODO: Finish

@@ -100,7 +100,9 @@ export class SystemsHelper {
 
     public verifyAddSystemRename(): any {
 
-        return this.verifyAddSystem();
+        let result = this.verifyAddSystem();
+
+        return result;
 
     };
 
@@ -143,12 +145,12 @@ export class SystemsHelper {
 
         let systemsPicklistPage = new SystemsPicklistPage();
 
-        let arrayOfPickLists = [];
+        let result = [];
 
-        arrayOfPickLists[0] = systemsPicklistPage.returnPEXCrimpExpansionPlasticFittingsAddedPicklist();
-        arrayOfPickLists[1] = systemsPicklistPage.returnPEXCrimpExpansionBrassFittingsAddedPicklist();
+        result[0] = systemsPicklistPage.returnPEXCrimpExpansionPlasticFittingsAddedPicklist();
+        result[1] = systemsPicklistPage.returnPEXCrimpExpansionBrassFittingsAddedPicklist();
 
-        return arrayOfPickLists;
+        return result;
 
     };
 
@@ -276,15 +278,12 @@ export class SystemsHelper {
 
         let systemsPicklistPage = new SystemsPicklistPage();
 
-        //let result = systemsPicklistPage.returnTestSystemNameSystemDisplayed();
-        //return result;
+        let result = [];
 
-        let arrayOfNewSystemAndPickList = [];
+        result[0] = systemsPicklistPage.returnTestSystemNameSystemDisplayed();
+        result[1] = systemsPicklistPage.returnCopperTypeL955SolderedAddedPicklist();
 
-        arrayOfNewSystemAndPickList[0] = systemsPicklistPage.returnTestSystemNameSystemDisplayed();
-        arrayOfNewSystemAndPickList[1] = systemsPicklistPage.returnCopperTypeL955SolderedAddedPicklist();
-
-        return arrayOfNewSystemAndPickList;
+        return result;
 
     };
 
@@ -329,12 +328,12 @@ export class SystemsHelper {
 
         let systemsPicklistPage = new SystemsPicklistPage();
 
-        let arrayOfRequiredFields = [];
+        let result = [];
 
-        arrayOfRequiredFields[0] = systemsPicklistPage.returnSystemNameIsRequiredNewSystem();
-        arrayOfRequiredFields[1] = systemsPicklistPage.returnUnitsIsRequiredNewSystem();
+        result[0] = systemsPicklistPage.returnSystemNameIsRequiredNewSystem();
+        result[1] = systemsPicklistPage.returnUnitsIsRequiredNewSystem();
 
-        return arrayOfRequiredFields;
+        return result;
 
     };
 
@@ -351,8 +350,7 @@ export class SystemsHelper {
 
     public verifyAddSystemNextBeginTakeoff(): any {
 
-        let takeoffSideMenuPage = new TakeoffSideMenuPage();
-        
+        let takeoffSideMenuPage = new TakeoffSideMenuPage();        
 
         let result = takeoffSideMenuPage.getTextFromStartTakeoffButton();
 
@@ -447,7 +445,37 @@ export class SystemsHelper {
 
     public verifyAddSystemCancelRemoveSystem(): any {
         
-        return this.verifyAddSystem();
+        let result = this.verifyAddSystem();
+
+        return result;
+
+    };
+
+    public addSystemEditSystemCancel(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+
+        let rowNumber = 0;
+
+        systemsPicklistPage.clickEditPencilIcon(rowNumber);
+
+        let name = 'New Name'
+        systemsPicklistPage.changeTextOnSystemNameEditField(name);
+
+        // this causes the screen to scroll to the bottom of the page
+        browser.executeScript('window.scrollTo(0,10000)');
+
+        systemsPicklistPage.clickCancelAddSystemButton();        
+
+    };
+
+    public verifyAddSystemEditSystemCancel(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+
+        let result = systemsPicklistPage.returnPotableWaterColdSystemDisplayed();
+
+        return result;
 
     };
  

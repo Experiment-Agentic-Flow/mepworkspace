@@ -22,13 +22,13 @@ describe('Upload multiple files tests', ()=>{
         deleteAllEstimates();
     });
 
-    it('FAILING !! - Test 1 - ensure that correct number of rows are displayed and enusre that drawing names are correct', ()=> {
+    it('Test 1 - ensure that correct number of rows are displayed and enusre that drawing names are correct', ()=> {
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(2);
         expect(drawingsPage.getAllDrawingNames()).toContain('E3.03 Level 3 Lighting Plan');
         expect(drawingsPage.getAllDrawingNames()).toContain('E3.04 Level 4 Lighting Plan');        
     }) 
 
-    it('FAILING !! - Test 2 - ensure that uploaded files are saved in estimate', ()=> {    
+    it('Test 2 - ensure that uploaded files are saved in estimate', ()=> {    
         drawingsPage.clickBackToEstimatesButton();        
         estimatesPage.clickOnEstimate(estimateName);
         navigateToDrawingsPageFromTakeoffPage();
