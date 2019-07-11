@@ -64,9 +64,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     private wbsService: WbsService) {
     this.library = new LibraryDataVM();
 
-    this.costCenterInput.validateBlur = () => this.validateCostCenterInputBlur();
-    // Prefer setting maxLength to validating upon input
-    // (ED - 061419)  Mala has requested that we allow unlimited input and display an error if it is more characters than allowed.
+    this.costCenterInput.validateKey = () => this.validateCostCenterInputKey();
   }
 
   ngOnInit() {
@@ -199,7 +197,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   // Cost center stuff
   costCenterIdAdded: string;
   addingCostCenter: boolean;
-  maxCostCenterNameLength = CostCenterDto.constraints.name.maxLength;
 
   applyCostCenterChanges() {
     let name = this.costCenterInput.value.trim();
@@ -258,8 +255,15 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.itemsContainerComponent.filterCostCenters(newSelection);
   }
   
-  validateCostCenterInputBlur(){
+  validateCostCenterInputKey(){
     let name = this.costCenterInput.value.trim();
+
+    if (name.length > CostCenterDto.constraints.name.maxLength) {
+      this.costCenterInput.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      this.costCenterInput.errorArgs = { maxLength: CostCenterDto.constraints.name.maxLength };
+      return false;
+    }
+
     const ln = name.toLocaleLowerCase();
     for (let i = 0; i < this.library.costCenters.length; i++){
       if (ln === this.library.costCenters[i].name.toLocaleLowerCase()){
