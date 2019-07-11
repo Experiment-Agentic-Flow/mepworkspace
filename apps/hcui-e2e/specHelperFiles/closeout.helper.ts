@@ -4,6 +4,11 @@ import { CloseoutPage } from '../../../common_e2e_files/pages/closeout/closeout.
 import { CloseoutDirectLaborPage } from '../../../common_e2e_files/pages/closeout/closeout-direct-labor.page';
 import { HeaderPage } from '../../../common_e2e_files/pages/ui-common/header.page';
 import { SummaryPage } from '../../../common_e2e_files/pages/summary/summary.page';
+import { SystemsPicklistPage } from '../../../common_e2e_files/pages/picklists/systems-picklist.page';
+import { TakeoffSideMenuPage } from '../../../common_e2e_files/pages/takeoff/takeoff-side-menu.page';
+import { AnnotationHelper } from '../../../common_e2e_files/utils/annotationHelper.util';
+import { UploadDrawingsPage } from '../../../common_e2e_files/pages/drawings/upload-drawings.page';
+import { TicksheetPage } from '../../../common_e2e_files/pages/ticksheet/ticksheet.page';
 
 
 
@@ -61,7 +66,7 @@ export class CloseoutHelper {
 
         result[0] = closeoutDirectLaborPage.returnDescriptionTitleName();
 
-        result[1] = closeoutDirectLaborPage.returnForemanTitleName();
+        result[1] = closeoutDirectLaborPage.returnForemanTitleTextBoxName();
 
         result[2] = closeoutDirectLaborPage.returnJourneymanTitleName();
 
@@ -189,10 +194,6 @@ export class CloseoutHelper {
         let value = '123';
         closeoutDirectLaborPage.enterValueInBlendedRateCostTextBox(value);
 
-        // have to tab out of the Cost field so that the script can click on the Center Grid
-        // otherwise its not enabled and therefore not clickable
-        closeoutDirectLaborPage.enterTabInInBlendedRateCostTextBox();
-
         closeoutDirectLaborPage.clickCenterGrid();
 
         closeoutDirectLaborPage.clickUseLineItemCrewRateCancelOnPopupButton();
@@ -205,6 +206,235 @@ export class CloseoutHelper {
 
         return result;
 
+    };
+
+    public closeoutLaborDirectLaborCrewRateEditValues(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+        let takeoffSideMenuPage = new TakeoffSideMenuPage();
+        let annotationHelper = new AnnotationHelper();
+        let summaryPage = new SummaryPage();
+        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+        let closeoutPage = new CloseoutPage();
+
+        systemsPicklistPage.clickNextBeginTakeoffButton();
+
+        takeoffSideMenuPage.clickSetScaleDropdownEditorIcon();
+
+        takeoffSideMenuPage.clickOneEigthEqualOneFootScaleDropdown();
+
+        takeoffSideMenuPage.clickSetScaleButton();
+
+        takeoffSideMenuPage.clickStartTakeoffButton();
+
+        takeoffSideMenuPage.clickPicklistLink();
+
+        takeoffSideMenuPage.clickCopperTypeLPressDropdownItem();
+
+        takeoffSideMenuPage.clickItemDescriptionDropdown();
+
+        takeoffSideMenuPage.clickUnionPxPM2960ZLDropdownItem();
+
+        takeoffSideMenuPage.clickSizeDropdownEditorIcon();
+
+        takeoffSideMenuPage.clickSizeOfOneAndOneHalfDropdownItem();
+
+        annotationHelper.moveMouseToXYCoordLeftClick(500, 200);
+        annotationHelper.moveMouseToXYCoordLeftClick(600, 200);
+        annotationHelper.endRun();
+
+        takeoffSideMenuPage.clickNextSummaryButton();
+
+        summaryPage.clickNextCloseoutButton();
+
+        closeoutPage.clickDirectLaborStartButton();
+
+        let value = 'Foreman New Name';
+        closeoutDirectLaborPage.enterValueInEditForemanTitleTextBox(value);
+
+    };
+
+    public verifyCloseoutLaborDirectLaborCrewRateEditValues(): any {
+
+        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+
+        let result = closeoutDirectLaborPage.returnForemanTitleTextBoxName();
+
+        return result;
+
+    };
+
+    private helperMethodToEnterForemanDirectLaborData(foremanQuantity, foremanCost, foremanBurden, foremanFringe): any {
+
+        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+        
+        closeoutDirectLaborPage.enterValueInForemanQuantityTextBox(foremanQuantity);
+
+        closeoutDirectLaborPage.clickOutsideGrid();
+        
+        closeoutDirectLaborPage.enterValueInForemanCostTextBox(foremanCost);
+
+        closeoutDirectLaborPage.clickOutsideGrid();
+       
+        closeoutDirectLaborPage.enterValueInForemanBurdenTextBox(foremanBurden);
+
+        closeoutDirectLaborPage.clickOutsideGrid();
+        
+        closeoutDirectLaborPage.enterValueInForemanFringeTextBox(foremanFringe);
+
+        closeoutDirectLaborPage.clickOutsideGrid();
+
+    };
+
+    private helperMethodToEnterJourneymanDirectLaborData(journeymanQuantity, journeymanCost, journeymanBurden, journeymanFringe): any {
+
+        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+
+        closeoutDirectLaborPage.enterValueInJourneymanQuantityTextBox(journeymanQuantity);
+
+        closeoutDirectLaborPage.clickOutsideGrid();
+
+        closeoutDirectLaborPage.enterValueInJourneymanCostTextBox(journeymanCost);
+
+        closeoutDirectLaborPage.clickOutsideGrid();
+
+        closeoutDirectLaborPage.enterValueInJourneymanBurdenTextBox(journeymanBurden);
+
+        closeoutDirectLaborPage.clickOutsideGrid();
+
+        closeoutDirectLaborPage.enterValueInJourneymanFringeTextBox(journeymanFringe);
+
+        closeoutDirectLaborPage.clickOutsideGrid();
+
+    };
+
+    public closeoutLaborDirectLaborCalculationsLineTotals(): any {
+
+        let closeoutPage = new CloseoutPage();
+
+        closeoutPage.clickDirectLaborStartButton();
+
+        let foremanQuantity = '1';  
+        let foremanCost = '1.11';
+        let foremanBurden = '2.222';
+        let foremanFringe = '3.33';
+        
+        this.helperMethodToEnterForemanDirectLaborData(foremanQuantity, foremanCost, foremanBurden, foremanFringe);
+
+    };
+
+    public verifyCloseoutLaborDirectLaborCalculationsLineTotals(): any {
+
+        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+
+        let result = closeoutDirectLaborPage.returnForemanTotal();
+
+        return result;
+
+    };
+
+    public closeoutLaborDirectLaborCalculationsCrewCostPerHour(): any {
+
+        let closeoutPage = new CloseoutPage();
+
+        closeoutPage.clickDirectLaborStartButton();
+
+        let foremanQuantity = '1';  
+        let foremanCost = '2.22';
+        let foremanBurden = '3.333';
+        let foremanFringe = '4.44';
+        
+        this.helperMethodToEnterForemanDirectLaborData(foremanQuantity, foremanCost, foremanBurden, foremanFringe);
+
+        let journeymanQuantity = '5';
+        let journeymanCost = '6.66';
+        let journeymanBurden = '7.777';
+        let journeymanFringe = '8.88';
+
+        this.helperMethodToEnterJourneymanDirectLaborData(journeymanQuantity, journeymanCost, journeymanBurden, journeymanFringe);
+
+    };
+
+    public verifyCloseoutLaborDirectLaborCalculationsCrewCostPerHour(): any {
+
+        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+
+        let result = closeoutDirectLaborPage.returnCrewCostPerHour();
+
+        return result;
+
+    };
+
+    public closeoutLaborDirectLaborCalculationsHoursTotal(): any {
+
+        let uploadDrawingsPage = new UploadDrawingsPage();
+        let systemsPicklistPage = new SystemsPicklistPage();
+        let ticksheetPage = new TicksheetPage();
+        let headerPage = new HeaderPage();
+        let closeoutPage = new CloseoutPage();
+        
+        uploadDrawingsPage.clickContinueWithoutDrawingsLink();
+
+        systemsPicklistPage.clickAddSystemsButton();
+
+        systemsPicklistPage.selectChilledWaterReturnAddSystem();
+
+        // this causes the screen to scroll to the bottom of the page
+        browser.executeScript('window.scrollTo(0,10000)');
+
+        systemsPicklistPage.clickSaveSystemButton();
+
+        systemsPicklistPage.clickNextBeginTakeoffButton();
+
+        ticksheetPage.clickStartTakeoffButton();
+
+        ticksheetPage.clickPicklistDropdown();
+
+        ticksheetPage.selectCopperTypeL955SolderedPicklistDropdown();
+
+        ticksheetPage.clickItemDescriptionsDropdown();
+
+        ticksheetPage.selectElbowPC60790ElbowPxPItemDescriptionDropdown();
+
+        ticksheetPage.clickSizeDropdown();
+
+        ticksheetPage.selectOneAndOneFourthSizeDropdown();
+
+        let quantityValue = '1000';
+        ticksheetPage.enterValueInQuantityTextbox(quantityValue);
+
+        ticksheetPage.clickCheckbox();
+
+        ticksheetPage.clickEndTakeoffButton();
+
+        ticksheetPage.clickStartTakeoffButton();
+
+        ticksheetPage.clickItemDescriptionsDropdown();
+
+        ticksheetPage.selectElbow90790ElbowCxCItemDescriptionDropdown();
+
+        let quantityValue2 = '01234';
+        ticksheetPage.enterValueInQuantityTextbox(quantityValue2);
+
+        ticksheetPage.clickCheckbox();
+
+        ticksheetPage.clickEndTakeoffButton();
+
+        headerPage.clickMenuOnTakeoffScreenButton();
+
+        headerPage.clickCloseoutLinkOnMenuOnTakeoffScreen();
+        
+        closeoutPage.clickDirectLaborStartButton();
+
+    };
+
+    public verifyCloseoutLaborDirectLaborCalculationsHoursTotal(): any {
+
+        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+
+        let result = closeoutDirectLaborPage.returnTotalHours();
+
+        return result;
     };
 
 }; // end CloseoutHelper
