@@ -5,6 +5,8 @@
       <dx-select-box
         [dataSource]="disciplines"
         displayExpr="name"
+        valueExpr="name"
+        [value]="disciplines[0].name"
         [searchMode]="searchModeOption"
         [searchExpr]="searchExprOption"
         [searchTimeout]="searchTimeoutOption"
@@ -23,6 +25,8 @@
       <dx-select-box
         [dataSource]="categories"
         displayExpr="name"
+        valueExpr="name"
+        [value]="categories[0].name"
         [searchMode]="searchModeOption"
         [searchExpr]="searchExprOption"
         [searchTimeout]="searchTimeoutOption"
