@@ -161,7 +161,7 @@
 ::ng-deep #ticksheetGridView tr td[aria-colindex='4'] {
   width:100px;
   background-color: rgba(0,0,0,0);
-  overflow:hidden;
+  overflow:visible;
   //display: none;
   & .quantity-delete-cell {
     width:55px;
@@ -213,6 +213,10 @@
 .delete-row-button{
   height: 40px;
   width:34px;
+  box-shadow: 2px 1px 3px 1px rgba(174,174,182,0.7);
+  border-right-width: 0px;
+  border-top-width: 0px;
+  border-bottom-width:0px;
   & button {
     height: 36px;
     width: 32px;
