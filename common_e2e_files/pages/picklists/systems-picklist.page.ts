@@ -254,7 +254,12 @@ export class SystemsPicklistPage {
         let browserWaitHelper = new BrowserWaitHelper();
         browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.copperTypeL955SolderedPicklistDropdown);
 
-        this.copperTypeL955SolderedPicklistDropdown.click();
+        //this.copperTypeL955SolderedPicklistDropdown.click();
+        // had to change this since the item was not at the top of the pick list anymore
+        browser.actions()
+            .mouseMove(this.copperTypeL955SolderedPicklistDropdown)
+            .click()
+            .perform();
 
     };
 
