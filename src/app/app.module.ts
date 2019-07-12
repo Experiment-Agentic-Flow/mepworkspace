@@ -9,11 +9,13 @@ import { reducers, metaReducers } from './reducers';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 
 import { EsElementSelectorShellModule } from '@contentselectorworkspacenew/es/element-selector-shell';
+import { SharedButtonsModule } from '@contentselectorworkspacenew/shared/buttons';
 
 @NgModule({
   declarations: [AppComponent],
   imports: [
     BrowserModule,
+    SharedButtonsModule,
     EsElementSelectorShellModule,
     RouterModule.forRoot([], { initialNavigation: 'enabled' }),
     StoreModule.forRoot(reducers, { metaReducers }),
