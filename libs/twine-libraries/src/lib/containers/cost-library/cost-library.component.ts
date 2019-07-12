@@ -19,7 +19,7 @@ import { WbsService } from 'libs/twine-persist/src/lib/wbses/services/wbs.servic
 import { WbsTypeService } from 'libs/twine-persist/src/lib/wbses/services/wbstype.service';
 import { LocalizationManager } from "../../common/localization/LocalizationManager";
 import { TextInputLogic } from "../../common/textinput/TextInputLogic";
-import { ChipSelection, Type2ChipConfig } from '../../components/costlibraries/chip/ChipComponent';
+import { ChipSelection, FilterChipConfig } from '../../components/costlibraries/chip/ChipComponent';
 import { ChipPanelComponent } from "../../components/costlibraries/chip-panel/chip-panel.component"
 import { ItemsContainerComponent } from "../../components/costlibraries/ItemsContainer/ItemsContainerComponent";
 import { FieldUtils } from '../../utils/fieldutils/fieldutils';
@@ -48,8 +48,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   private sub: any;
   
   // Use settings panel to rename or remove
-  readonly wbsTypeChipConfig = new Type2ChipConfig();
-  readonly costCenterChipConfig = new Type2ChipConfig();
+  readonly wbsTypeChipConfig = new FilterChipConfig();
+  readonly costCenterChipConfig = new FilterChipConfig();
   readonly costCenterInput = new TextInputLogic();
 
   showFilter = false;
