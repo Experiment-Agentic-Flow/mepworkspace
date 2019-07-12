@@ -32150,7 +32150,7 @@ var MEPCanvas = (function(self) {
         vertexStroke: self.toolProperties.vertexStroke,
         baseVertexStroke: self.toolProperties.vertexStroke,
         strokeWidth: self.toolProperties.strokeWidth,
-        radius: self.toolProperties.radius ? self.toolProperties.radius : 8,
+        radius: self.toolProperties.radius ? self.toolProperties.radius : 2,
         opacity: 1,
         selectable: true,
         locked: false,
@@ -35530,7 +35530,7 @@ var MEPCanvas = (function(self) {
       options.baseVertexStroke = undefined;
       options.stroke = undefined;
       options.strokeWidth = undefined;
-      options.radius = undefined;
+      options.radius = 2;
       options.vertexStroke = undefined;
       options.strokeDashArray = undefined;
       options.detailScaleMultiplier = null;
@@ -36340,7 +36340,8 @@ var MEPCanvas = (function(self) {
       groupId: "",
       groupType: "pointGroup",
       ordinal: 0,
-      counted: true
+      counted: true,
+      radius: 8
     };
 
     self.canvas.on("mouse:up", function(event) {
