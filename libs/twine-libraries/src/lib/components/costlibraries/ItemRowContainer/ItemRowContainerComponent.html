@@ -1,13 +1,13 @@
 <div *ngIf="item" [id]="id" class="item-row-container" (mouseenter)="onMouseEnter()" (mouseleave)="onMouseLeave()">
     <div class="item-row centerVertical" [style.background-color]="bgColor" [style.border-left]="itemRow.isExpanded ? '5px solid #009AD9' : '5px solid transparent'">
-         <icon-button (click)="onExpandCollapseClick()" 
-                    style="width: 32px"
-                    fontIcon=true
-                    icon="chevron_right"
-                    pressedIcon="chevron_down"
-                    [preventPressedToggle]="false"
-                    [pressed]="selected.itemRow == itemRow"
-                    [shouldShowCircle]="false"></icon-button>
+        <icon-button (click)="onExpandCollapseClick()" 
+                style="width: 32px"
+                fontIcon=true
+                icon="chevron_right"
+                pressedIcon="chevron_down"
+                [preventPressedToggle]="true"
+                [pressed]="selected.itemRow == itemRow"
+                [shouldShowCircle]="false"></icon-button>
                     
         <item-form-item-row 
                 style="width: 100%"
@@ -30,7 +30,7 @@
             <twn-tabs tabWidth="350px" linePadding="16px">
                 <twn-tab id="{{id}}-tab1" tabTitle="Costs" i18n-tabTitle="Cost Types@@ItemRowContainer_TabTitle1" icon="common:costtypes" style="background-color:white">
                     <div *ngIf="itemRow.isExpanded && itemRow.costItems.length; else noCost">
-                        <div class="tab-div">
+                        <div id="{{id}}-tab1content" class="tab-div" [style.height]="tabContentHeight(id + '-tab1content')">
                             <div class="pl-3 pb-3">
                                 <ng-container *ngFor="let costItem of itemRow.costItems; let row=index">
                                     <item-form-cost-row 
@@ -76,7 +76,7 @@
                     </ng-template>
                 </twn-tab>
                 <twn-tab id="{{id}}-tab2" tabTitle="Work Breakdown Structures" i18n-tabTitle="Work Breakdown Structures@@ItemRowContainer_TabTitle2" icon="common:wbstab">
-                    <div class="tab-div">
+                    <div id="{{id}}-tab2content" class="tab-div" [style.height]="tabContentHeight(id + '-tab2content')">
                         <div style="padding-bottom: 8px; margin-left: 16px">
                             <ng-container *ngFor="let wbsType of wbsTypes">
                                 <wbs-row *ngIf="!wbsType.isJobCostCategory" [library]="library" [wbsType]="wbsType" [item]="item" (collapseLists)="collapseWbsLists($event)" [collapseChildWbsLists]="collapseChildWbsLists"></wbs-row>
