@@ -45,7 +45,8 @@ exports.config = {
     //'./specs/closeout-labor-direct-labor-crew-rate-edit-values.e2e-spec.ts'
     //'./specs/closeout-labor-direct-labor-calculations-line-totals.e2e-spec.ts'
     //'./specs/closeout-labor-direct-labor-calculations-crew-cost-per-hour.e2e-spec.ts'
-    './specs/closeout-labor-direct-labor-calculations-hours-total.e2e-spec.ts'
+    //'./specs/closeout-labor-direct-labor-calculations-hours-total.e2e-spec.ts'
+    './specs/closeout-labor-direct-labor-calculations-labor-cost-total.e2e-spec.ts'
 
   ],
   suites: {
@@ -89,8 +90,9 @@ exports.config = {
       './specs/add-system-edit-system-cancel.e2e-spec.ts',
       './specs/closeout-labor-direct-labor-crew-rate-edit-values.e2e-spec.ts',
       './specs/closeout-labor-direct-labor-calculations-line-totals.e2e-spec.ts',
-      './specs/closeout-labor-direct-labor-calculations-crew-cost-per-hour.e2e-spec.ts',*/
-      './specs/closeout-labor-direct-labor-calculations-hours-total.e2e-spec.ts'
+      './specs/closeout-labor-direct-labor-calculations-crew-cost-per-hour.e2e-spec.ts',
+      './specs/closeout-labor-direct-labor-calculations-hours-total.e2e-spec.ts',*/
+      './specs/closeout-labor-direct-labor-calculations-labor-cost-total.e2e-spec.ts'
 
     ],
   },
