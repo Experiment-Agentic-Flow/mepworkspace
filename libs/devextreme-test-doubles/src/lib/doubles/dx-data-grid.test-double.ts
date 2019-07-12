@@ -177,6 +177,8 @@ export class DxoFormatTestDoubleComponent {
 @Component({ selector: 'dxo-scrolling', template: '' })
 export class DxoScrollingTestDoubleComponent {
   @Input() mode;
+  @Input() useNative;
+  @Input() showScrollbar;
 }
 
 @Component({ selector: 'dxo-sorting', template: '' })
@@ -190,4 +192,3 @@ export class DxoStateStoringTestDoubleComponent {
   @Input() customLoad;
   @Input() customSave;
 };
-

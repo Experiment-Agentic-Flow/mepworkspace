@@ -325,6 +325,10 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
     this.dataGrid.instance.filter(this.currentFilter);
   }
 
+  applyPricingUpdate() {
+    this.summaryFacade.applyPricingUpdate();
+  }
+
   clearFilter() {
     this.currentFilter = null;
     this.dataGrid.instance.clearFilter();

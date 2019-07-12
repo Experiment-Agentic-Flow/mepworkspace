@@ -14,8 +14,9 @@ export class AllEstimatesPage {
     areYouSureDeleteButton = element(by.css('[aria-label="Delete"]'));
     allDrawingNames = element.all(by.css('[data-test="estimate-name"]'));
     editButton = element(by.css('[data-test="estimate-edit"]'));
-    
+    acceptCookieForTermsOfService = element.all(by.css('[class="btn btn-default"]')).get(0);
 
+        
 
     static timeout = 5000;
 
@@ -78,6 +79,15 @@ export class AllEstimatesPage {
         browserWaitHelper.browserWaitUntilPresenceOf(AllEstimatesPage.timeout, this.editButton);
 
         this.editButton.click();
+
+    };
+
+    public clickAcceptCookieForTermsOfService(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(AllEstimatesPage.timeout, this.acceptCookieForTermsOfService);
+
+        this.acceptCookieForTermsOfService.click();
 
     };
  

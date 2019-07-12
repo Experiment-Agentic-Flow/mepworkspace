@@ -31,6 +31,7 @@ export class SystemsPicklistPage {
     heatingHotWaterReturnAddSystem = element(by.cssContainingText('.system-select-name', 'Heating Hot Water (Return)'));
     condensedWaterAddSystem = element(by.cssContainingText('.system-select-name', 'Condensed Water'));
     steamCondensateAddSytem = element(by.cssContainingText('.system-select-name', 'Steam (Condensate)'));
+    chilledWaterReturnAddSystem = element(by.cssContainingText('.system-select-name', 'Chilled Water (Return)'));
     
 
 
@@ -443,6 +444,15 @@ export class SystemsPicklistPage {
         browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.cancelRemoveSystemOnPopupButton);
       
         this.cancelRemoveSystemOnPopupButton.click();
+
+    };
+
+    public selectChilledWaterReturnAddSystem(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.chilledWaterReturnAddSystem);
+      
+        this.chilledWaterReturnAddSystem.click();
 
     };
  
