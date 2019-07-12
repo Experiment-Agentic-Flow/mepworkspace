@@ -124,6 +124,7 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
         this.textInput.focused = true;
         this.onClickMinusEvent.emit();
     }
+    
     onKeyUp(event: KeyboardEvent) {
         //if (event.keyCode <= Key.Delete)
         //    console.log(`ti(${this.id}).onKeyUp: ${event.keyCode}`);
@@ -131,32 +132,6 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
             this.index.emit(this.textInput.value);
         }
     }
-    onFocusOut() {
-        //if (!this.textInput.tabDown)
-        {
-            this.inputBlur();
-            if (!this.textInput.hasError) {
-                this.editCompleted(event);
-                if (this.escapeKeyReverts)
-                    this.textInput.commitChanges();
 
-                this.setReadOnlyOnFocusIEFix(false);                
-                this.focusout.emit();
-            } else {
-                // on error, focus can be (optionally!) forced back to the input
-                if (this.restoreFocusOnError) {
-                    // Retain focus regardless tab down or not
-                    // FF requires setTimeout for focus to work
-                    setTimeout(() => {
-                        const input = document.getElementById(this.id) as HTMLInputElement;
-                        if (input)
-                            input.focus();
-                    }, 10);
-                } else {
-                    this.setReadOnlyOnFocusIEFix(false);
-                }
-            }
-        }
-    }
-
+    // Don't define onFocusOut unless it needs to override TextInputComponent's
 }
