@@ -17,7 +17,17 @@ export const changeFitting = createAction(
   props<{ newFitting: string }>()
 );
 
-export const loadManufacturerAndPlsSuccess = createAction(
-  '[Filters] Load manufacturer and Pls Success',
+export const initialLoad = createAction(
+  '[Filters] Initial load of manufacturers and Pls',
+  props<{ newDiscipline: string; newFitting: string }>()
+);
+
+export const loadManufacturersSuccess = createAction(
+  '[Filters] Load manufacturers Success',
   props<{ manufacturers: FilterItem[] }>()
+);
+
+export const loadProductLinesSuccess = createAction(
+  '[Filters] Load product lines Success',
+  props<{ productLines: FilterItem[] }>()
 );

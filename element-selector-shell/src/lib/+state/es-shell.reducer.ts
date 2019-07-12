@@ -14,13 +14,15 @@ export interface ESState {
   fitting: string;
   url: string;
   manufacturers: FilterItem[];
+  productLines: FilterItem[];
 }
 
 export const initialState: ESState = {
   discipline: 'Piping',
   fitting: 'Bend',
   url: '',
-  manufacturers: []
+  manufacturers: [],
+  productLines: []
 };
 
 // SELECTORS
@@ -42,19 +44,28 @@ const elementSelectorReducer = createReducer(
   initialState,
   on(ESActions.changeDiscipline, (state, { newDiscipline }) => ({
     ...state,
-    filterUrl: newDiscipline
+    discipline: newDiscipline
   })),
   on(ESActions.changeFitting, (state, { newFitting }) => ({
     ...state,
-    filterUrl: newFitting
+    fitting: newFitting
   })),
   on(ESActions.changeUrl, (state, { newUrl }) => ({
     ...state,
     url: newUrl
   })),
-  on(ESActions.loadManufacturerAndPlsSuccess, (state, { manufacturers }) => ({
+  on(ESActions.initialLoad, (state, { newDiscipline, newFitting }) => ({
+    ...state,
+    discipline: newDiscipline,
+    fitting: newFitting
+  })),
+  on(ESActions.loadManufacturersSuccess, (state, { manufacturers }) => ({
     ...state,
     manufacturers: manufacturers
+  })),
+  on(ESActions.loadProductLinesSuccess, (state, { productLines }) => ({
+    ...state,
+    productLines: productLines
   }))
 );
 

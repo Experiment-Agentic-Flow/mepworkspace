@@ -13,12 +13,34 @@ import { Action } from '@ngrx/store';
 export class ESEffects {
   loadManufacturers$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(actions.changeFitting),
+      ofType(
+        actions.changeFitting,
+        actions.changeDiscipline,
+        actions.initialLoad
+      ),
       switchMap(
         async () =>
           await this.dataService.getManufacturers().then(manufacturers =>
-            actions.loadManufacturerAndPlsSuccess({
+            actions.loadManufacturersSuccess({
               manufacturers: manufacturers
+            })
+          )
+      )
+    )
+  );
+
+  loadPls$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(
+        actions.changeFitting,
+        actions.changeDiscipline,
+        actions.initialLoad
+      ),
+      switchMap(
+        async () =>
+          await this.dataService.getProductLines().then(productLines =>
+            actions.loadProductLinesSuccess({
+              productLines: productLines
             })
           )
       )
