@@ -47,7 +47,7 @@ describe(`Type2 ${ChipComponent.name}`, () => {
 
     comp.item.select();
     fixture.detectChanges();
-    expect(comp.bgColor).toBe(comp.colors.chipHover, "Chip has wrong selected background color");
+    expect(comp.bgColor).toBe(comp.colors.chipSelected, "Chip has wrong selected background color");
     expect(comp.textColor).toBe("white", "Chip has wrong selected text color");
     helper.mustHaveIds([`${comp.id}-chip-left-icon`]);
 
