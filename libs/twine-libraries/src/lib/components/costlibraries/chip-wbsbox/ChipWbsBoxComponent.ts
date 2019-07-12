@@ -87,6 +87,7 @@ export class ChipWbsBoxComponent {
   // Its first call is before ngOnInit's
   ngOnChanges(changes: SimpleChanges) {
     if (changes.itemsSource && changes.itemsSource.currentValue) {
+      this.items.clear();
       this.addChips();
     }
   }

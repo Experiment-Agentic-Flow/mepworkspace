@@ -114,6 +114,9 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
             this.columnInfos.forEach(column => {
                 const entry = new DataEntryInfo(column.dataEntryMode, column.fieldName, column.dataType, column.fieldDisplayName, column.width, column.align, column.format, column.rules);
                 entries.push(entry);
+                if (column.isRequired && column.isRequired === true){
+                    entry.isRequired = true;
+                }
             });
 
             entries.forEach(entry => {
@@ -126,7 +129,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
 
                     logic = new DataEntryLogic(elementId, undefined, entry, this.valueChanged);
                     logic.comboBoxSource = checkableItems;
-                    logic.checkBoxComboBoxSelectedIds = this.costTypeSelectedIds(costTypes); 
+                    logic.checkBoxComboBoxSelectedIds = this.costTypeSelectedIds(costTypes);
                  } else {
                     // regular fields
                     let value = FieldUtils.getFieldValue(this.item, entry.fieldName);
@@ -178,7 +181,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
 
     // the callback function for handling changes
     protected valueChanged = (id: string, fieldName: string, dataType: DataType, newValue: any) => {
-        this.itemRowService.changedRowId = this.itemRow.id;
+        this.itemRowService.changedItemRow = this.itemRow;
         // handle the checkbox combo as the array of ids that it is
         if (fieldName === "costTypes") {
             let selectedIds: string[]; // = newValue;
@@ -623,8 +626,8 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
 
     private irsSub: Subscription;
 
-    private onRowCollapsed(value: ItemRow) {
-        if (value && this.itemRow && value.id === this.itemRow.id){
+    private onRowCollapsed(itemRow: ItemRow) {
+        if (itemRow && this.itemRow && itemRow === this.itemRow){
             this.initFromInputs();
             this.itemRowService.clearCollapsedRow();
         }
@@ -640,6 +643,7 @@ interface ColumnInfo {
     format: string;
     dataEntryMode: DataEntryMode;
     rules?: TextInputRules;
+    isRequired?: boolean;
 }
 
 class ItemFormRowColumns {
@@ -650,7 +654,7 @@ class ItemFormRowColumns {
         { fieldDisplayName: "Formula", fieldName: "formulaId", dataType: DataType.Number, format: "", align: "left", width: "250", "dataEntryMode": DataEntryMode.ComboBox },
         { fieldDisplayName: "Unit", fieldName: "takeoffUnit", dataType: DataType.String, format: "", align: "center", width: "150", "dataEntryMode": DataEntryMode.TextInput, rules: new TextInputRules(ItemDto.constraints.takeoffUnit.minLength, ItemDto.constraints.takeoffUnit.maxLength) },
         /* will use the "costTypes" as  fieldname for costTypes, it is not a real field on the estimateItem */
-        { fieldDisplayName: "Cost Types", fieldName: "costTypes", dataType: DataType.Object, format: "", align: "left", width: "250", "dataEntryMode": DataEntryMode.CheckboxComboBox },
+        { fieldDisplayName: "Cost Types", fieldName: "costTypes", dataType: DataType.Object, format: "", align: "left", width: "250", "dataEntryMode": DataEntryMode.CheckboxComboBox, isRequired: true },
         ];
     
 

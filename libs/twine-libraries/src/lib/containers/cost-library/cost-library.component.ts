@@ -2,12 +2,9 @@ import { Component, OnDestroy, OnInit, ViewChild, Input } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 // TODO: Add common to paths
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
-import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
 import { LibraryDto } from "apps/twineui/src/app/dto/library";
 import { CostCenterDto } from "apps/twineui/src/app/dto/costcenter";
-import { CostDto } from "apps/twineui/src/app/dto/cost";
 import { CostVM } from "apps/twineui/src/app/viewModel/cost";
-import { ItemDto } from 'apps/twineui/src/app/dto/item';
 import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
 import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
@@ -17,25 +14,19 @@ import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
 import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costtype-row/costtype-templates';
 import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
-import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { WbsService } from 'libs/twine-persist/src/lib/wbses/services/wbs.service';
 import { WbsTypeService } from 'libs/twine-persist/src/lib/wbses/services/wbstype.service';
-import { tap, catchError } from 'rxjs/operators';
 import { LocalizationManager } from "../../common/localization/LocalizationManager";
 import { TextInputLogic } from "../../common/textinput/TextInputLogic";
 import { ChipSelection, Type2ChipConfig } from '../../components/costlibraries/chip/ChipComponent';
+import { ChipPanelComponent } from "../../components/costlibraries/chip-panel/chip-panel.component"
 import { ItemsContainerComponent } from "../../components/costlibraries/ItemsContainer/ItemsContainerComponent";
 import { FieldUtils } from '../../utils/fieldutils/fieldutils';
 import { forkJoin, of } from 'rxjs';
 import * as fc from "../../common/filters/filter-conditions"
 import { FilterSource } from "../../common/filters/filter-source"
-import { Guid } from 'guid-typescript';
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
-import { DataEntryLogic, DataEntryInfo, DataEntryMode } from '../../common/DataEntryLogic';
-import { DataType } from 'wijmo/wijmo';
-import { Message } from '@angular/compiler/src/i18n/i18n_ast';
-
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -68,14 +59,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   constructor(
     private route: ActivatedRoute, 
     private costLibraryService: CostLibraryService,
-    private costLibraryItemService: CostLibraryItemService,
     private costCenterService: CostCenterService,
     private wbsTypeService: WbsTypeService,
     private wbsService: WbsService) {
     this.library = new LibraryDataVM();
 
-    // Don't check required name on blur or user can't cancel, and prefer setting maxLength to validating upon input
-    // (ED - 061419)  Mala has requested that we allow unlimited input and display an error if it is more characters than allowed.
+    this.costCenterInput.validateKey = () => this.validateCostCenterInputKey();
   }
 
   ngOnInit() {
@@ -208,19 +197,14 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   // Cost center stuff
   costCenterIdAdded: string;
   addingCostCenter: boolean;
+  maxCostCenterNameLength = CostCenterDto.constraints.name.maxLength;
 
   applyCostCenterChanges() {
     let name = this.costCenterInput.value.trim();
-    // Do nothing if empty or center already there
-    if (name == "") return;
 
-    const ln = name.toLocaleLowerCase();
-    for (let i = 0; i < this.library.costCenters.length; i++){
-      if (ln === this.library.costCenters[i].name.toLocaleLowerCase()){
-        return;
-      }
-    }
-    
+    // Do nothing if empty or error
+    if (name == "" || this.costCenterInput.hasError) return;
+
     let dto = new CostCenterDto();
     dto.name = name;
     dto.libraryId = this.library.id;
@@ -239,6 +223,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     } else {
       dto.id = "" + (this.library.costCenters.length + 1);
       this.costCenterAdded(dto);
+    }
+  }
+
+  onCostCenterEditorFocusOut(panel: ChipPanelComponent) {
+    if (!this.costCenterInput.hasError){
+      panel.doneAdding();
     }
   }
 
@@ -266,8 +256,28 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.itemsContainerComponent.filterCostCenters(newSelection);
   }
   
-  maxCostCenterNameLength = CostCenterDto.constraints.name.maxLength;
+  validateCostCenterInputKey(){
+    let name = this.costCenterInput.value.trim();
 
+    if (name.length > CostCenterDto.constraints.name.maxLength) {
+      this.costCenterInput.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      this.costCenterInput.errorArgs = { maxLength: CostCenterDto.constraints.name.maxLength };
+      return false;
+    }
+
+    const ln = name.toLocaleLowerCase();
+    for (let i = 0; i < this.library.costCenters.length; i++){
+      if (ln === this.library.costCenters[i].name.toLocaleLowerCase()){
+        this.costCenterInput.errorCode = "FieldDataError_CostCenterAlreadyExists";
+        return false;
+      }
+    }
+
+    this.costCenterInput.errorCode = "";
+    return true;
+  }
+
+  // WBS stuff
   private async AddWbsType(wbsTypeIn: WbsTypeDto) {
     let wbsType: WbsTypeDto;
 

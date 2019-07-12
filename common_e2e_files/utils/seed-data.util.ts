@@ -56,7 +56,7 @@ export class SeedDataUtils {
 
   }
 
-  async seedDaataForEstimate(estimate: Estimate, drawing: string, data: Takeoff[]) {
+  async seedDataForEstimate(estimate: Estimate, drawing: string, data: Takeoff[]) {
     if (!this.accessToken) { throw new Error('You must login first.'); }
 
     const drawingName = drawing.slice(0,-4);
