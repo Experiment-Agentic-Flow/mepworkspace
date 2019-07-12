@@ -18,6 +18,7 @@ export interface WbsTypeEntity {
   order: number;
   parentWorkBreakDownTypeId: string;
   isJobCostCategory: boolean;
+  hierarchyLevels: number;
 }
 
 export interface SystemwbsesState {
