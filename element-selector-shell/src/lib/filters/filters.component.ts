@@ -48,7 +48,7 @@ export class FiltersComponent implements OnInit {
 
   selectDiscipline(event) {
     this.store.dispatch(
-      fromESShellAction.changeDisciplineAction({
+      fromESShellAction.changeDiscipline({
         newDiscipline: event.selectedItem.id
       })
     );
@@ -56,7 +56,7 @@ export class FiltersComponent implements OnInit {
 
   selectFitting(event) {
     this.store.dispatch(
-      fromESShellAction.changeFittingAction({
+      fromESShellAction.changeFitting({
         newFitting: event.selectedItem.id
       })
     );

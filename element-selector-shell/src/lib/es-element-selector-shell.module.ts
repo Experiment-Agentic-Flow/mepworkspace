@@ -10,15 +10,18 @@ import { PropertiesTableComponent } from './properties-table/properties-table.co
 import { TreeViewComponent } from './tree-view/tree-view.component';
 import { HttpClientModule } from '@angular/common/http';
 import { DxTreeViewModule, DxSelectBoxModule } from 'devextreme-angular';
+import { SharedDataAccessMsdsModule } from '@contentselectorworkspacenew/shared/data-access-msds';
 
 @NgModule({
   imports: [
     CommonModule,
     HttpClientModule,
-    DxTreeViewModule,
     DxSelectBoxModule,
+    DxTreeViewModule,
+    EffectsModule.forFeature([ESEffects]),
     StoreModule.forFeature('ElementSelector', reducer),
-    EffectsModule.forRoot([ESEffects])
+    EffectsModule.forRoot([ESEffects]),
+    SharedDataAccessMsdsModule
   ],
   declarations: [
     ElementSelectorShellComponent,

@@ -1,36 +1,60 @@
-import { Action, createReducer, on } from '@ngrx/store';
+import {
+  Action,
+  createReducer,
+  on,
+  createFeatureSelector,
+  createSelector
+} from '@ngrx/store';
 import * as ESActions from './es-shell.actions';
+import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
 
 // STORE/STATE INTERFACE
 export interface ESState {
   discipline: string;
   fitting: string;
   url: string;
+  manufacturers: FilterItem[];
 }
 
 export const initialState: ESState = {
   discipline: 'Piping',
   fitting: 'Bend',
-  url: ''
+  url: '',
+  manufacturers: []
 };
 
 // SELECTORS
 export const selectUrl = (state: ESState) => state.url;
+export const getFeatureState = createFeatureSelector<ESState>(
+  'ElementSelector'
+);
+export const getUrl = createSelector(
+  getFeatureState,
+  state => state.url
+);
+export const getManufacturers = createSelector(
+  getFeatureState,
+  state => state.manufacturers
+);
 
 // REDUCERS
 const elementSelectorReducer = createReducer(
   initialState,
-  on(ESActions.changeDisciplineAction, (state, { newDiscipline }) => ({
+  on(ESActions.changeDiscipline, (state, { newDiscipline }) => ({
     ...state,
     filterUrl: newDiscipline
   })),
-  on(ESActions.changeFittingAction, (state, { newFitting }) => ({
+  on(ESActions.changeFitting, (state, { newFitting }) => ({
     ...state,
     filterUrl: newFitting
   })),
   on(ESActions.changeUrl, (state, { newUrl }) => ({
     ...state,
     url: newUrl
+  })),
+  on(ESActions.loadManufacturerAndPlsSuccess, (state, { manufacturers }) => ({
+    ...state,
+    manufacturers: manufacturers
   }))
 );
 
