@@ -11,7 +11,7 @@
         <span *ngIf="selectedItem" [title]="title" [style.font-size]="fontSize" class="selected-text useEllipses flex-grow-1" id="{{id}}Sel">{{selectedItem.text}}</span>
 
         <!-- Right icon; may have different size -->
-        <mat-icon [svgIcon]="icon" [ngClass]="iconClass" [style.width]="iconSize" [style.height]="iconSize"></mat-icon>
+        <mat-icon [svgIcon]="icon" [ngClass]="iconClass" [style.width]="iconSize" [style.height]="iconSize" style="cursor: pointer"></mat-icon>
     </a>
 
     <!-- Based on bs-dropdown's; changes must be in sync -->
