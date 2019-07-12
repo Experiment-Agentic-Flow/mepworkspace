@@ -365,7 +365,7 @@ export class CloseoutHelper {
 
     };
 
-    public closeoutLaborDirectLaborCalculationsHoursTotal(): any {
+    private helperMethodToCreateTickSheet(quantityValue, quantityValue2): any {
 
         let uploadDrawingsPage = new UploadDrawingsPage();
         let systemsPicklistPage = new SystemsPicklistPage();
@@ -400,7 +400,6 @@ export class CloseoutHelper {
 
         ticksheetPage.selectOneAndOneFourthSizeDropdown();
 
-        let quantityValue = '1000';
         ticksheetPage.enterValueInQuantityTextbox(quantityValue);
 
         ticksheetPage.clickCheckbox();
@@ -413,7 +412,6 @@ export class CloseoutHelper {
 
         ticksheetPage.selectElbow90790ElbowCxCItemDescriptionDropdown();
 
-        let quantityValue2 = '01234';
         ticksheetPage.enterValueInQuantityTextbox(quantityValue2);
 
         ticksheetPage.clickCheckbox();
@@ -428,6 +426,15 @@ export class CloseoutHelper {
 
     };
 
+    public closeoutLaborDirectLaborCalculationsHoursTotal(): any {
+
+        let quantityValue = '1000';
+        let quantityValue2 = '01234';
+       
+        this.helperMethodToCreateTickSheet(quantityValue, quantityValue2);
+
+    };
+
     public verifyCloseoutLaborDirectLaborCalculationsHoursTotal(): any {
 
         let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
@@ -435,6 +442,36 @@ export class CloseoutHelper {
         let result = closeoutDirectLaborPage.returnTotalHours();
 
         return result;
+    };
+
+    public closeoutLaborDirectLaborCalculationsLaborCostTotal(): any {
+
+        this.closeoutLaborDirectLaborCalculationsHoursTotal();
+
+        let foremanQuantity = '11';        
+        let foremanCost = '22.22';        
+        let foremanBurden = '33.333';        
+        let foremanFringe = '44.44';
+        
+        this.helperMethodToEnterForemanDirectLaborData(foremanQuantity, foremanCost, foremanBurden, foremanFringe);
+
+        let journeymanQuantity = '4';
+        let journeymanCost = '3.00';
+        let journeymanBurden = '2.000';
+        let journeymanFringe = '1';
+
+        this.helperMethodToEnterJourneymanDirectLaborData(journeymanQuantity, journeymanCost, journeymanBurden, journeymanFringe);
+
+    };
+
+    public verifyCloseoutLaborDirectLaborCalculationsLaborCostTotal(): any {
+
+        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+
+        let result = closeoutDirectLaborPage.returnTotalLaborCost();
+
+        return result;
+
     };
 
 }; // end CloseoutHelper
