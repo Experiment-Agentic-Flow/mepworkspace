@@ -11,7 +11,7 @@ import { Action } from '@ngrx/store';
 
 @Injectable()
 export class ESEffects {
-  loadMovies$ = createEffect(() =>
+  loadManufacturers$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.changeFitting),
       switchMap(
