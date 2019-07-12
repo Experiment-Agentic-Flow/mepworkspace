@@ -60,9 +60,9 @@
             <!-- flatId is the concatenation of  picklistId to systemId; the unique identifer into the select box-->
             <dxi-column dataField="flatId" caption="Picklist" [setCellValue]="setMaterialValue"
               cellTemplate="systemsTemplate" editCellTemplate="systemsEditTemplate" [cssClass]="'editable-cell'"
-              [minWidth]="!enableOST ? '235' : ''" [width]="enableOST ? '180' : null">
+              [minWidth]="!enableOST ? '235' : ''" [width]="enableOST ? '140' : null">
               <dxi-validation-rule type="required" message=""></dxi-validation-rule>
-              <div style="padding-left: 8px;" *dxTemplate="let sys of 'systemsTemplate'">
+              <div style="padding-left: 8px;padding-right: 8px;overflow: hidden;" *dxTemplate="let sys of 'systemsTemplate'">
 
                 <i [ngStyle]="{'color':  sys.data.systemColor}" class="fas fa-circle"></i> &nbsp; <div
                   style="display:inline-block" title="{{sys.data.picklistName +'-'+ sys.data.systemName}}">
@@ -108,9 +108,9 @@
 
             <dxi-column dataField="itemId" caption="Item Description" [setCellValue]="setItemValue"
               cellTemplate="fooTemplate" editCellTemplate="fooEditTemplate" [cssClass]="'editable-cell'"
-              [width]="enableOST ? '110' : null">
+              [width]="enableOST ? '150' : null">
               <dxi-validation-rule type="required" message=""></dxi-validation-rule>
-              <div *dxTemplate="let pkp of 'fooTemplate'">
+              <div style="padding-right: 8px;overflow: hidden;" *dxTemplate="let pkp of 'fooTemplate'">
                 <!-- READ ONLY -->
                 <label title="{{pkp.data.itemName}}">{{pkp.data.itemName}}</label>
               </div>
@@ -172,7 +172,7 @@
                 <i *ngIf="data.data.type == 'length'" [ngStyle]="{'color': data.data.systemColor}"
                   class="fas fa-minus"></i> -->
                 <!-- &nbsp; -->
-                <label>{{data.data.quantity | number: '1.0-3'}}</label>
+                <label>{{data.data.quantity | number: '1.2-2'}}</label>
                 <div div *ngIf="enableOST"  class="delete-row-button">
                   <button style="padding:0;color:#b2b2b7;height:40px;" class="btn"
                     (click)="$event.stopPropagation(); deleteRow($event, data)">
