@@ -11,7 +11,7 @@ import { DataPersistence } from '@nrwl/nx';
 import { hot, getTestScheduler } from '@nrwl/nx/testing';
 
 import { SummaryEffects } from './summary.effects';
-import { SummaryLoaded, SummaryLoadError, LoadSummary, SaveSummary, SummarySaved, SummarySaveError, ApplyPricingUpdate, ApplyPricingUpdateError } from './summary.actions';
+import { SummaryLoaded, SummaryLoadError, LoadSummary, SaveSummary, SummarySaved, SummarySaveError, ApplyPricingUpdate, ApplyPricingUpdateError, ApplyPricingUpdateSuccess } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
 import { ToastService } from '@hcworkspace/utils-common';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -151,8 +151,8 @@ describe('SummaryEffects', () => {
 
       const subject: SummaryEffects = TestBed.get(SummaryEffects);
 
-      actions$ = hot('-a-|', { a: new ApplyPricingUpdate() });
-      expect(subject.applyPricingUpdate$).toBeObservable(hot('-a-|', { a: new LoadSummary() }));
+      actions$ = hot('-a', { a: new ApplyPricingUpdate() });
+      expect(subject.applyPricingUpdate$).toBeObservable(hot('-(ab)', { a: new LoadSummary(), b: new ApplyPricingUpdateSuccess() }));
     });
   
     it('should disptach an ApplyPricingUpdateError action and notify the user after pricing update failed', () => {
