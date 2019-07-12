@@ -279,8 +279,7 @@ export class ChipComponent implements AfterViewChecked {
   colors = {
     chipBackground: '#EAEAEF',
     chipFocus: '#40B2E2',
-    // Also for selected
-    chipHover: '#009AD9',
+    chipSelected: '#009AD9',
     text: '#3F3E4E',
     rightBtn: '#6A6976'
   };
@@ -293,14 +292,13 @@ export class ChipComponent implements AfterViewChecked {
 
   get bgColor() {
     if (this.item.config.canFilter) {
-      if (this._hasFocus) {
-        if (this.item.isSelected)
-          return this.colors.chipFocus;
-        else
-          return this.colors.chipBackground;
+      if (this._hasFocus && this.item.isSelected) {
+        return this.colors.chipFocus;
       }
-      if (this.item.isSelected) return this.colors.chipHover;
-      if (this.item.deselect) return this.colors.chipBackground;
+      else if (this.item.isSelected) {
+        return this._hasMouse? this.colors.chipFocus : this.colors.chipSelected;
+      }
+      else return this.colors.chipBackground;
     }
     return this.colors.chipBackground;
   }
@@ -313,7 +311,7 @@ export class ChipComponent implements AfterViewChecked {
 
   get rightBtnColor() {
     if (this.item.config.canFilter && (this.item.isSelected || this._hasFocus)) return 'white';
-    return this._hasMouse || this._rbtnFocus ? this.colors.chipHover : this.colors.rightBtn;
+    return this._hasMouse || this._rbtnFocus ? this.colors.chipSelected : this.colors.rightBtn;
   }
 
   // Shortcuts
