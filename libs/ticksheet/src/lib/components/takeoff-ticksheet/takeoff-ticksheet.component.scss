@@ -53,7 +53,7 @@
 
 
 
-.grid-scroll-helper{
+.ostTicksheet .grid-scroll-helper{
   height: calc( 100%);
   width: calc(100% + 51px);
 
@@ -66,7 +66,7 @@
   transform:scaleX(-1);
 }
 
-.sidebar-grid {
+.ostTicksheet .sidebar-grid {
   width:482px;
   transform:scaleX(-1);
   margin-right: -17px;
@@ -180,10 +180,10 @@
 }
 
 // non-hover styles to show/hide the delete/save icon
-::ng-deep #ticksheetGridView tr td[aria-colindex='4'] {
-  width:83px;
+::ng-deep .ostTicksheet #ticksheetGridView tr td[aria-colindex='4'] {
+  width:50px;
   background-color: rgba(0,0,0,0);
-  overflow:hidden;
+  overflow:visible;
   //display: none;
   & .quantity-delete-cell {
     width:38px;
@@ -240,6 +240,10 @@
 .delete-row-button{
   height: 40px;
   width:34px;
+  box-shadow: 2px 1px 3px 1px rgba(174,174,182,0.7);
+  border-right-width: 0px;
+  border-top-width: 0px;
+  border-bottom-width:0px;
   & button {
     height: 36px;
     width: 32px;
@@ -270,7 +274,7 @@
 ::ng-deep .quantity-save-cell dx-text-box{
   padding: 0px;
   & div.dx-texteditor-container {
-    width:50px;
+    width:48px;
   }
   & input.dx-texteditor-input {
     padding: 0px;
