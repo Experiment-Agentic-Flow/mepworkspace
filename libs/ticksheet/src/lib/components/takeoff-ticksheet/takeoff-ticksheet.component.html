@@ -1,7 +1,7 @@
 <div class="card-body p-0 takeoff-ticksheet">
   <div class="container" style="max-width: 100%; position: relative;">
 
-    <div class="row align-items-start">
+    <div class="row align-items-start sidebar-inner-container">
       <div class="col" [ngClass]="enableOST ? 'ostTicksheet' : 'noOstTicksheet'">
 
         <div class="drawing-select-holder" *ngIf="!enableOST">
@@ -22,6 +22,7 @@
           <mep-drawing-select (drawingSelectedEvent)="onDrawingSelected($event)"></mep-drawing-select>
         </div>
 
+        <div class="grid-scroll-helper">
         <div [ngClass]="{ 'hide-data-grid' : !(runPending || isEditing || !(ticksheetCollapsed$ | async)),
            'grid-collapsed' : (ticksheetCollapsed$ | async), 'sidebar-grid' : enableOST }">
           <dx-data-grid #ticksheetGridView id="ticksheetGridView" [dataSource]="auditTrail$ | async" keyExpr="id"
@@ -162,15 +163,16 @@
 
             </dxi-column>
             <dxi-column dataField="quantity" caption="Qty" cellTemplate="quantityTemplate"
-              editCellTemplate="quantityEditTemplate" [cssClass]="'editable-cell'" [width]="enableOST ? '67' : null">
+              editCellTemplate="quantityEditTemplate" [cssClass]="'editable-cell'" [width]="enableOST ? '50' : null">
 
               <!-- read only run type and count [ngClass]="{'grid-yellow-background': activeCommand?.commandArgs?.groupId == data.data.id}" -->
               <div *dxTemplate="let data of 'quantityTemplate'" class="quantity-delete-cell">
-                <i *ngIf="data.data.type == 'count'" [ngStyle]="{'color': data.data.systemColor}"
+                <!-- <i *ngIf="data.data.type == 'count'" [ngStyle]="{'color': data.data.systemColor}"
                   class="fas fa-circle"></i>
                 <i *ngIf="data.data.type == 'length'" [ngStyle]="{'color': data.data.systemColor}"
-                  class="fas fa-minus"></i>
-                &nbsp;<label>{{data.data.quantity | number: '1.2-2'}}</label>
+                  class="fas fa-minus"></i> -->
+                <!-- &nbsp; -->
+                <label>{{data.data.quantity | number: '1.0-3'}}</label>
                 <div div *ngIf="enableOST"  class="delete-row-button">
                   <button style="padding:0;color:#b2b2b7;" class="btn"
                     (click)="$event.stopPropagation(); deleteRow($event, data)">
@@ -181,26 +183,14 @@
 
               <!-- edit mode button and quantity input -->
               <div *dxTemplate="let data of 'quantityEditTemplate'"  class="quantity-save-cell">
-
-                <div class="input-group">
-                  <div class="input-group-prepend">
-                    <button class="btn btn-default" *ngIf="data.data.isValid" [disabled]="!drawMode"
-                      (click)="$event.stopPropagation(); startRun(data)">
-                      <i *ngIf="data.data.type == 'count'" [ngStyle]="{'color': data.data.systemColor}"
-                        class="fas fa-circle"></i>
-                      <i *ngIf="data.data.type == 'length'" [ngStyle]="{'color': data.data.systemColor}"
-                        class="fas fa-minus"></i>
-                    </button>
-                  </div>
-                  <dx-text-box #tbQuantity class="form-control" [value]="data.data.quantity"
-                    (onValueChanged)="onQuantityChanged($event, data)"></dx-text-box>
-                    
-                  <div *ngIf="enableOST" class="delete-row-button">
-                    <button style="padding:7px;color:#b2b2b7;" *ngIf="data.data.isValid" class="btn"
-                      (click)="$event.stopPropagation(); saveData()">
-                      <i class="fas fa-check"></i>
-                    </button>
-                  </div>
+                <dx-text-box #tbQuantity [value]="data.data.quantity"
+                  (onValueChanged)="onQuantityChanged($event, data)"></dx-text-box>
+                  
+                <div *ngIf="enableOST" class="delete-row-button">
+                  <button style="padding:7px;color:#b2b2b7;" *ngIf="data.data.isValid" class="btn"
+                    (click)="$event.stopPropagation(); saveData()">
+                    <i class="fas fa-check"></i>
+                  </button>
                 </div>
               </div>
 
@@ -270,6 +260,7 @@
             </div>
           </dx-data-grid>
         </div>
+      </div>
 
       </div>
     </div>
