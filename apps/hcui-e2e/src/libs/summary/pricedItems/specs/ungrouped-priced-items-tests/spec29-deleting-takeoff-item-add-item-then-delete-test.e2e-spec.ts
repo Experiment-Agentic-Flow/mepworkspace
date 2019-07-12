@@ -71,7 +71,7 @@ describe('Ungrouped Priced Items - Deleting items from takeoff and summary page 
         await seeder.chooseCustomer(browser.params.seedLogin.customerId);
 
         estimate = await seeder.createEstimate(estimateName, '0000001');
-        await seeder.seedDaataForEstimate(
+        await seeder.seedDataForEstimate(
             estimate,
             fileName,
             dataArray.slice(0, 2));
@@ -95,7 +95,7 @@ describe('Ungrouped Priced Items - Deleting items from takeoff and summary page 
 
         await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
         await seeder.chooseCustomer(browser.params.seedLogin.customerId);
-        await seeder.seedDaataForEstimate(
+        await seeder.seedDataForEstimate(
             estimate,
             fileName,
             dataArray.slice(2,3));

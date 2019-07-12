@@ -46,36 +46,8 @@ export class CostTypeTemplates {
         { 
             id: "2",
             code: "",
-            name: "Material",
-            order: 2,
-            iconName: "",
-            lastModified: undefined,
-            quantityAdjustmentMethod: AdjustmentMethod.markupPercent,
-            costAdjustmentMethod: AdjustmentMethod.multiply,
-            displayNameCode: "Price Link",
-            displayNameConversion: "Conversion",
-            displayNameConversionAdjusted: "Conversion - Adjusted",
-            displayNameQuantity: "Quantity",
-            displayNameQuantityAdjustment: "Waste",
-            displayNameQuantityAdjustmentMethod: "",
-            displayNameQuantityAdjusted: "Quantity - Adjusted",
-            displayNameUnit: "Unit",
-            displayNameRate: "Price",
-            displayNameCostAdjustment: "Adjustment",
-            displayNameCostAdjustmentMethod: "",
-            displayNameRateAdjusted: "Price - Adjusted",
-            displayNameUnitCost: "Unit Cost",
-            displayNameUnitCostAdjusted: "Unit Cost - Adjusted",
-            displayNameTotal: "Total",
-            displayNameTotalAdjusted: "Totals - Adjusted",
-            displayNameGrossUnitCost: "Gross Unit Cost",
-            displayNameGrossTotal: "Gross Total",
-        },
-        { 
-            id: "3",
-            code: "",
             name: "Equipment",
-            order: 3,
+            order: 2,
             iconName: "",
             lastModified: undefined,
             quantityAdjustmentMethod: AdjustmentMethod.multiply,
@@ -92,6 +64,34 @@ export class CostTypeTemplates {
             displayNameCostAdjustment: "Adjustment",
             displayNameCostAdjustmentMethod: "",
             displayNameRateAdjusted: "Rate - Adjusted",
+            displayNameUnitCost: "Unit Cost",
+            displayNameUnitCostAdjusted: "Unit Cost - Adjusted",
+            displayNameTotal: "Total",
+            displayNameTotalAdjusted: "Totals - Adjusted",
+            displayNameGrossUnitCost: "Gross Unit Cost",
+            displayNameGrossTotal: "Gross Total",
+        },
+        { 
+            id: "3",
+            code: "",
+            name: "Material",
+            order: 3,
+            iconName: "",
+            lastModified: undefined,
+            quantityAdjustmentMethod: AdjustmentMethod.markupPercent,
+            costAdjustmentMethod: AdjustmentMethod.multiply,
+            displayNameCode: "Price Link",
+            displayNameConversion: "Conversion",
+            displayNameConversionAdjusted: "Conversion - Adjusted",
+            displayNameQuantity: "Quantity",
+            displayNameQuantityAdjustment: "Waste",
+            displayNameQuantityAdjustmentMethod: "",
+            displayNameQuantityAdjusted: "Quantity - Adjusted",
+            displayNameUnit: "Unit",
+            displayNameRate: "Price",
+            displayNameCostAdjustment: "Adjustment",
+            displayNameCostAdjustmentMethod: "",
+            displayNameRateAdjusted: "Price - Adjusted",
             displayNameUnitCost: "Unit Cost",
             displayNameUnitCostAdjusted: "Unit Cost - Adjusted",
             displayNameTotal: "Total",
@@ -339,15 +339,17 @@ export class CostTypeTemplates {
     }
 
     static matchTemplate(costType: CostType | CostTypeDto): CostTypeTemplate {
-        const dontMatch: string[] = [ "code" , "name" ,  "order", "id", "iconName", "lastModified"];
+        //const dontMatch: string[] = [ "code" , "name" ,  "order", "id", "iconName", "lastModified"];
+        //Default 5 CT rows pushed in backend side and most of the fields are created as null value. So while using above condition the CT option not gets displayed in UI.
+        const doMatch: string[] = [ "order"];
             
         for (let index = 0; index < CostTypeTemplates.templates.length; ++index) {
             const costTypeTemplate = CostTypeTemplates.templates[index];
-            let match = true;
+            let match = false;
             Object.keys(costTypeTemplate).forEach(key => {
-                if (! dontMatch.includes(key)) {
-                    if (costType[key] != costTypeTemplate[key]) {
-                        match = false;
+                if ( doMatch.includes(key)) {
+                    if (costType[key] == costTypeTemplate[key]) {
+                        match = true;
                     }
                 }
             });
@@ -393,7 +395,7 @@ export class CostTypeTemplates {
     }
 
     static copyTemplate (costType: Object, costTypeTemplate: CostTypeTemplate) {
-        const dontCopy: string[] = [ "code" , "name" ,  "order", "id", "iconName", "lastModified"];
+        const dontCopy: string[] = [ "code" , "name" , "id", "iconName", "lastModified"];
         Object.keys(costTypeTemplate).forEach(key => {
             const value = costTypeTemplate[key];
             let copy = true;

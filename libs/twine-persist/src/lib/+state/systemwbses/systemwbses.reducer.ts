@@ -11,13 +11,23 @@ export const SYSTEMWBSES_FEATURE_KEY = 'systemwbses';
  */
 
 /* tslint:disable:no-empty-interface */
-export interface Entity {}
+export interface WbsTypeEntity {
+  id: string;
+  code: string;
+  name: string;
+  order: number;
+  parentWorkBreakDownTypeId: string;
+  isJobCostCategory: boolean;
+}
 
 export interface SystemwbsesState {
-  list: Entity[]; // list of Systemwbses; analogous to a sql normalized table
+  wbsTypeList: WbsTypeEntity[]; // list of Systemwbses; analogous to a sql normalized table
   selectedId?: string | number; // which Systemwbses record has been selected
   loaded: boolean; // has the Systemwbses list been loaded
   error?: any; // last none error (if any)
+  // Which wbs is just created? It's different than selectedId
+  createdId?: string | number;
+  createdWbsType?: WbsTypeEntity;
 }
 
 export interface SystemwbsesPartialState {
@@ -25,7 +35,7 @@ export interface SystemwbsesPartialState {
 }
 
 export const initialSystemWbsesState: SystemwbsesState = {
-  list: [],
+  wbsTypeList: [],
   loaded: false
 };
 
@@ -37,8 +47,17 @@ export function systemwbsesReducer(
     case SystemwbsesActionTypes.SystemwbsesLoaded: {
       state = {
         ...state,
-        list: action.payload,
+        wbsTypeList: action.payload,
         loaded: true
+      };
+      break;
+    }
+    case SystemwbsesActionTypes.WbsTypeCreated: {
+      state = {
+        ...state,
+        wbsTypeList: [...state.wbsTypeList, action.payload],
+        createdId: action.payload.id,
+        createdWbsType: action.payload
       };
       break;
     }

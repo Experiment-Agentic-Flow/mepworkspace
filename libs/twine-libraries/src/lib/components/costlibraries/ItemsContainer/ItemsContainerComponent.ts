@@ -14,7 +14,7 @@ import { LocalizationManager } from "../../../common/localization/LocalizationMa
 import { SnackbarService } from "../../../common/snackbar/SnackbarService"
 import { SnackbarEntryMessageType, SnackbarEntryActionType } from "../../../common/snackbar/SnackbarEntry"
 import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
-import { RowHelper } from '../../../utils/row-helper/row-helper';
+import { RowHelper, ItemRowService } from '../../../utils/row-helper/row-helper';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
 import { ItemDto } from 'apps/twineui/src/app/dto/item';
@@ -52,8 +52,8 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         //{fieldName: "id", fieldDisplayName: "id", width: 100},
         {fieldName: "code", fieldDisplayName: "Item Code", width: 150},
         {fieldName: "description", fieldDisplayName: "Description", width: 500},
-        {fieldName: "takeoffUnit", fieldDisplayName: "Unit", width: 150},
         {fieldName: "formulaId", fieldDisplayName: "Formula", width: 250},
+        {fieldName: "takeoffUnit", fieldDisplayName: "Unit", width: 150},
         {fieldName: "costTypes", fieldDisplayName: "Cost Category", width: 250},
     ];
   
@@ -64,6 +64,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     private nameof = <T>(name: keyof T) => name;
   
     constructor(private changeDetectionRef: ChangeDetectorRef, private rowHelper: RowHelper, private itemService: CostLibraryItemService,
+        private itemRowService: ItemRowService,
         private readonly snackbarService: SnackbarService) {
         this.rowHelper.reset();
     }
@@ -188,6 +189,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
             // collapse any existing expanded row
             if (this.expanded.itemRow) {
+                this.itemRowService.collapsedRow = this.expanded.itemRow;
                 this.expanded.itemRow.isExpanded = false;
                 this.expanded.itemRow = undefined;
             }
@@ -195,6 +197,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             // expand the new row
             this.expanded.itemRow = itemRowNew;
             this.expanded.itemRow.isExpanded = true;
+            this.itemRowService.expandedItemRow = this.expanded.itemRow;
 
             this.updateItemRows(itemRowNew);
             addedNewRow = true;
@@ -447,14 +450,15 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
          // send all the updates in one go.  The service should return success when it has saved everything successfully
         this.itemService.update(item.id, patch).subscribe(nullReturned => {
             costTypesInUse.forEach(costType => {
-                const costPath = FieldUtils.composeCostPath(costType, costCenter);
+                const costKey = FieldUtils.composeCostKey(costType, costCenter);
                 const costItem = new CostItem();
                 costItem.costType = costType;
                 costItem.costCenter = costCenter;
-                itemRow.item.costs[costPath] = costItem;
+                itemRow.item.costs[costKey] = costItem;
             });
                     
             itemRow.loadItemRowCostItems();            
+            itemRow.loadItemRowGrandCostItems();                        
         },
         error => {
             // TODO: show error state
@@ -501,15 +505,16 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
          // send all the updates in one go.  The service should return success when it has saved everything successfully
         this.itemService.update(item.id, patch).subscribe(nullReturned => {
             costTypesInUse.forEach(costType => {
-                const costPathOld = FieldUtils.composeCostPath(costType, oldName);
-                const costPathNew = FieldUtils.composeCostPath(costType, newName);
+                const costKeyOld = FieldUtils.composeCostKey(costType, oldName);
+                const costKeyNew = FieldUtils.composeCostKey(costType, newName);
 
                 // move the data in the viewmodels
-                itemRow.item.costs[costPathNew] = itemRow.item.costs[costPathOld];
-                delete(itemRow.item.costs[costPathOld]);
+                itemRow.item.costs[costKeyNew] = itemRow.item.costs[costKeyOld];
+                delete(itemRow.item.costs[costKeyOld]);
             });
                 
             itemRow.loadItemRowCostItems();            
+            itemRow.loadItemRowGrandCostItems();                        
         },
         error => {
             // TODO: show error state
@@ -547,11 +552,12 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
          // send all the updates in one go.  The service should return success when it has saved everything successfully
         this.itemService.update(item.id, patch).subscribe(nullReturned => {
             costTypesInUse.forEach(costType => {
-                const costPath = FieldUtils.composeCostPath(costType, name);
-                delete(itemRow.item.costs[costPath]);
+                const costKey = FieldUtils.composeCostKey(costType, name);
+                delete(itemRow.item.costs[costKey]);
             });
                 
-            itemRow.loadItemRowCostItems();            
+            itemRow.loadItemRowCostItems();
+            itemRow.loadItemRowGrandCostItems();                        
         },
         error => {
             // TODO: show error state
