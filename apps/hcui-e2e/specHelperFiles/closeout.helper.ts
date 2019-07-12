@@ -474,4 +474,28 @@ export class CloseoutHelper {
 
     };
 
+    public closeoutLaborDirectLaborFooterNavigationLabor(): any {
+
+        let menuPage = new MenuPage();
+        let closeoutPage = new CloseoutPage();
+        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+
+
+        menuPage.clickCloseoutLink();
+
+        closeoutPage.clickDirectLaborStartButton();
+
+        closeoutDirectLaborPage.clickLaborButton();
+
+    };
+
+    public verifyCloseoutLaborDirectLaborFooterNavigationLabor(): any {
+
+        let closeoutPage = new CloseoutPage();
+        
+        let result = closeoutPage.returnDirectLaborTitleName();
+
+        return result;
+    };
+
 }; // end CloseoutHelper
