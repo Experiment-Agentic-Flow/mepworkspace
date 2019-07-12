@@ -9,11 +9,13 @@ import { reducers, metaReducers } from './reducers';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 
 import { EsElementSelectorShellModule } from '@contentselectorworkspacenew/es/element-selector-shell';
+import { EffectsModule } from '@ngrx/effects';
 
 @NgModule({
   declarations: [AppComponent],
   imports: [
     BrowserModule,
+    EffectsModule.forRoot([]),
     EsElementSelectorShellModule,
     RouterModule.forRoot([], { initialNavigation: 'enabled' }),
     StoreModule.forRoot({}),
