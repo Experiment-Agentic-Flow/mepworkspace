@@ -41,8 +41,9 @@ const licenseSelected = createSelector(
 );
 
 const license = createSelector(
+  getLoaded,
   getLicenseState,
-  (state: LicenseState) => state.single
+  (isLoaded,  state: LicenseState) => isLoaded ? state.license : null
 );
 
 const licenseCheckedOut = createSelector(
