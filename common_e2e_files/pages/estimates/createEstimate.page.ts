@@ -8,7 +8,7 @@ export class CreateEstimatePage {
 
     
     createYourFirstEstimatePageButton = element(by.css('[aria-label="Create your first estimate"]'));
-    createEstimateButton = element(by.id('estimate-create-button'));
+    createEstimateButton = element(by.id('estimate-create-button')).element(by.css('[class="btn btn-primary"]'));    
     estimateNameTextbox = element(by.css('[name="name"]'));
     estimateIDTextbox = element(by.css('[name="estimateid"]'));
     bidDateTimeCalendarIcon = element(by.css('[class="dx-dropdowneditor-icon"]'));

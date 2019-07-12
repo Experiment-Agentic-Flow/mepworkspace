@@ -1,5 +1,4 @@
-import { Component, Input, Output, AfterViewInit, AfterContentChecked, EventEmitter, HostListener, OnChanges, SimpleChanges, ChangeDetectorRef } from "@angular/core";
-import { Key } from "wijmo/wijmo";
+import { Component, Input, Output, EventEmitter, ChangeDetectorRef } from "@angular/core";
 import { ComboBoxComponent } from "./ComboBoxComponent";
 
 @Component({
@@ -88,4 +87,10 @@ export class CheckBoxComboBoxComponent extends ComboBoxComponent {
         // do nothing
     }
 
+    protected validateSelectedValue() {
+        if (this.required){
+            this.isError = this.checkedItemIds.length == 0;
+        }
+        super.validateSelectedValue();
+    }
 }
