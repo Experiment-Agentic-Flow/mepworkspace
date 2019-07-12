@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed, async } from "@angular/core/testing"
 // import { NgModule } from "@angular/core"
 // import { DomSanitizer } from "@angular/platform-browser"
 import { MatIconModule, MatIconRegistry } from "@angular/material"
-import { ChipComponent, Type2ChipConfig } from "./ChipComponent";
+import { ChipComponent, FilterChipConfig } from "./ChipComponent";
 
 import { TestHelper } from "../../../../test/TestHelper"
 // import { WizardSvgIconCollection } from "app/images/WizardSvgIconCollection"
@@ -33,7 +33,7 @@ describe(`Type2 ${ChipComponent.name}`, () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(ChipComponent);
     comp = fixture.componentInstance;
-    let config = new Type2ChipConfig();
+    let config = new FilterChipConfig();
     comp.item = config.createChipItem("chip1", "Chip")
     fixture.detectChanges();
   });
