@@ -115,6 +115,7 @@ export class WbsCreateComponent implements OnInit {
     const wbsTypeDto = new WbsTypeDto();
     wbsTypeDto.name = this.name.value;
     wbsTypeDto.code = '111';
+    wbsTypeDto.hierarchyLevels = Number.parseInt(this.durationLogic.value);
 
     // Subscribe it first
     this.systemWbsesFacade.createdId$.subscribe(createdId => {
