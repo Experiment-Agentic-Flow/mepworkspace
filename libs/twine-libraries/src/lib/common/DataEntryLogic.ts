@@ -279,7 +279,6 @@ export class DataEntryInfo { // TODO: restore: implements ColumnInfo {
     locked: boolean; // has the user locked out editing, even though the data type allows it
     dataEntryMode: DataEntryMode;
     textInputRules?: TextInputRules;
-    isRequired = false;
 
     constructor(
         dataEntryMode: DataEntryMode,
