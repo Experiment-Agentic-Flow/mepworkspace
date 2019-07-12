@@ -38,7 +38,7 @@ describe(`Type2 ${ChipComponent.name}`, () => {
     fixture.detectChanges();
   });
 
-  fit("should have right icon and colors", () => {
+  it("should have right icon and colors", () => {
     const helper = new TestHelper(fixture.debugElement);
 
     expect(comp.bgColor).toBe(chipColors.background, "Chip has wrong default background color");
