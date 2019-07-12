@@ -47,6 +47,10 @@
   text-align: left !important;
 }
 
+.sidebar-grid {
+  width:482px;
+}
+
 .ticksheet-link {
   margin-bottom: 16px;
 }
@@ -242,4 +246,12 @@
 ::ng-deep div:not(.grid-collapsed) > #ticksheetGridView .dx-datagrid-rowsview,
 ::ng-deep div:not(.grid-collapsed) > #ticksheetGridView .dx-datagrid-rowsview .dx-scrollable-container {
   overflow:visible;
+}
+
+.delete-row-cell-inner{
+  cursor: pointer;
+  display:flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
 }

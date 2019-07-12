@@ -1,23 +1,26 @@
 @import "../../../../../../apps/hcui/src/styles/colors";
 
-#rcorners2 {
-    border-radius: 25px;
-    border: 2px dashed $col_gray_1;
-    padding: 20px;
-    height: 85px;
-    background-color: white;
-    min-width: 100px;
-  }
-  
-  #btnAddSubContractorGroup {
-    background-color: transparent;
-    border: none;
-    color: #1f7bb5;
-  }
-  
-  #btnAddSubContractorGroup:hover {
-    background-color: gainsboro;
+::ng-deep #btnAddSubContractorGroup {
+  border-radius: 8px;
+  border: 1px dashed #D0D0D7;
+  padding: 20px;
+  width: 100%;
+  height: 85px;
+  background-color: white;
+  color: #1f7bb5; 
+  height: 70px;
+  padding: 12px;
+
+  & .dx-template-wrapper.dx-button-content {
+    font-weight: normal;
+    padding-top: 4px;
   }
 
-  .add-subcontractor-group{
+  & span {
+    font-weight: normal;
   }
+}
+
+#btnAddSubContractorGroup:hover {
+  background-color: gainsboro;
+}
