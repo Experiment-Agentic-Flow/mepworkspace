@@ -114,9 +114,6 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
             this.columnInfos.forEach(column => {
                 const entry = new DataEntryInfo(column.dataEntryMode, column.fieldName, column.dataType, column.fieldDisplayName, column.width, column.align, column.format, column.rules);
                 entries.push(entry);
-                if (column.isRequired && column.isRequired === true){
-                    entry.isRequired = true;
-                }
             });
 
             entries.forEach(entry => {
@@ -643,7 +640,6 @@ interface ColumnInfo {
     format: string;
     dataEntryMode: DataEntryMode;
     rules?: TextInputRules;
-    isRequired?: boolean;
 }
 
 class ItemFormRowColumns {
@@ -654,7 +650,7 @@ class ItemFormRowColumns {
         { fieldDisplayName: "Formula", fieldName: "formulaId", dataType: DataType.Number, format: "", align: "left", width: "250", "dataEntryMode": DataEntryMode.ComboBox },
         { fieldDisplayName: "Unit", fieldName: "takeoffUnit", dataType: DataType.String, format: "", align: "center", width: "150", "dataEntryMode": DataEntryMode.TextInput, rules: new TextInputRules(ItemDto.constraints.takeoffUnit.minLength, ItemDto.constraints.takeoffUnit.maxLength) },
         /* will use the "costTypes" as  fieldname for costTypes, it is not a real field on the estimateItem */
-        { fieldDisplayName: "Cost Types", fieldName: "costTypes", dataType: DataType.Object, format: "", align: "left", width: "250", "dataEntryMode": DataEntryMode.CheckboxComboBox, isRequired: true },
+        { fieldDisplayName: "Cost Types", fieldName: "costTypes", dataType: DataType.Object, format: "", align: "left", width: "250", "dataEntryMode": DataEntryMode.CheckboxComboBox },
         ];
     
 

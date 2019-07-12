@@ -250,6 +250,16 @@ export class ChipSelectionLogic {
   }
 }
 
+export const chipColors = {
+  // Chip colors
+  background: '#EAEAEF',
+  focused: '#40B2E2',
+  selected: '#009AD9',
+  // Others
+  text: '#3F3E4E',
+  rightBtn: '#6A6976'
+};
+
 // Simple component for chip (WBS/cost center); caller must handle chip removal and update
 @Component({
   selector: 'chip',
@@ -275,15 +285,6 @@ export class ChipComponent implements AfterViewChecked {
 
   isEditing = false;
 
-  // TODO: Global colors
-  colors = {
-    chipBackground: '#EAEAEF',
-    chipFocus: '#40B2E2',
-    chipSelected: '#009AD9',
-    text: '#3F3E4E',
-    rightBtn: '#6A6976'
-  };
-
   ngAfterViewChecked() {
     if (this.item.chipItemHasError != undefined) {
       this.onErrorWhileEditing.emit(this.item.chipItemHasError);
@@ -293,25 +294,25 @@ export class ChipComponent implements AfterViewChecked {
   get bgColor() {
     if (this.item.config.canFilter) {
       if (this._hasFocus && this.item.isSelected) {
-        return this.colors.chipFocus;
+        return chipColors.focused;
       }
       else if (this.item.isSelected) {
-        return this._hasMouse? this.colors.chipFocus : this.colors.chipSelected;
+        return this._hasMouse? chipColors.focused : chipColors.selected;
       }
-      else return this.colors.chipBackground;
+      else return chipColors.background;
     }
-    return this.colors.chipBackground;
+    return chipColors.background;
   }
 
   get textColor() {
     return this.item.config.canFilter && (this.item.isSelected || (this._hasFocus && !this.item.select))
       ? 'white'
-      : this.colors.text;
+      : chipColors.text;
   }
 
   get rightBtnColor() {
     if (this.item.config.canFilter && (this.item.isSelected || this._hasFocus)) return 'white';
-    return this._hasMouse || this._rbtnFocus ? this.colors.chipSelected : this.colors.rightBtn;
+    return this._hasMouse || this._rbtnFocus ? chipColors.selected : chipColors.rightBtn;
   }
 
   // Shortcuts
