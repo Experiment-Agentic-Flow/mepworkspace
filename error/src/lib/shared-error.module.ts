@@ -1,11 +1,27 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ErrorHandlerComponent } from './error-handler/error-handler.component';
+import { ErrorHandlerComponent } from './message-alert/error-handler.component';
 import { DxToastModule,DxButtonModule } from "devextreme-angular"
 import {SnackbarModule} from 'ngx-snackbar';
+import {NgbModule} from '@ng-bootstrap/ng-bootstrap';
+import { AngularFontAwesomeModule } from 'angular-font-awesome';
+import {HttpClient, HttpClientModule} from '@angular/common/http';
+import {TranslateModule, TranslateLoader} from '@ngx-translate/core';
+import {TranslateHttpLoader} from '@ngx-translate/http-loader';
 
+export function HttpLoaderFactory(httpClient: HttpClient) {
+  return new TranslateHttpLoader(httpClient, './assets/i18n/', '.json');
+}
 @NgModule({
-  imports: [CommonModule,DxToastModule,DxButtonModule,SnackbarModule],
+  imports: [CommonModule,DxToastModule,DxButtonModule,SnackbarModule,NgbModule,AngularFontAwesomeModule,
+    HttpClientModule,
+    TranslateModule.forRoot({
+      loader: {
+        provide: TranslateLoader,
+        useFactory: HttpLoaderFactory,
+        deps: [HttpClient]
+      }
+    })],
   declarations: [ErrorHandlerComponent],
   exports:[ErrorHandlerComponent]
 })

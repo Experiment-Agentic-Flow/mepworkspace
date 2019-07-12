@@ -1,0 +1,53 @@
+<!--varianta devextreme -->
+<!-- <dx-toast 
+    message="Connection problem"
+    [type]="typeOfToast"
+    [(visible)]="isToastVisible"
+    [height]="50"
+    [width]="500"
+    [displayTime]="3000000"
+    [closeOnClick]=closeClick
+   >
+    <dxo-position
+        my="bottom right"
+        at="bottom right"
+        of= window
+        offset= '-20'>
+    </dxo-position>
+</dx-toast> -->
+
+<!--varianta custom -->
+<!-- <div [ngClass]="['snackbar-wrap', typeOfToast]">
+    <p class="snackbar-text">
+        {{message}}
+    </p>
+    <button type="button" class="btn btn-light" (onclick)="onHiding(#event)">Close</button>
+</div> -->
+
+<!-- ng bootstrap alert-->
+<!-- <ngb-toast *ngIf="show"  [autohide]="false" [ngClass]="['alert', typeOfToast]"
+  (hide)="close()">
+  <ng-template ngbToastHeader>
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"><path d="M16.896 10l-4.896-8-4.896 8-7.104-4 3 11v5h18v-5l3-11-7.104 4zm-11.896 10v-2h14v2h-14zm14.2-4h-14.4l-1.612-5.909 4.615 2.598 4.197-6.857 4.197 6.857 4.615-2.598-1.612 5.909z"/></svg>
+    <strong class="mx-1">{{typeOfToast}}</strong>
+  </ng-template>
+  <p class="snackbar-text">
+    <strong class="mx-1">{{message}}</strong>
+    
+</p>
+</ngb-toast> -->
+
+
+<div [ngClass]="['alert alert-dismissible fade show', typeOfNotification ]" role="alert">
+    <i class="fa fa-info-circle"></i>
+    <strong class="text">{{( key +'.title' ) | translate }}</strong> 
+    <p>{{(key +'.message' | translate)}}
+    <a href={{link}} class="alert-link">{{ (key +'.linkMessage') | translate}}</a> 
+    </p>
+    <button *ngIf="setButtonVisibility()" type="button" class="close" data-dismiss="alert" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</div>
+
+
+
