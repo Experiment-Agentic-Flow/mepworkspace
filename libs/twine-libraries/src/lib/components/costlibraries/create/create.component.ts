@@ -2,7 +2,7 @@ import { Component, OnInit, AfterViewChecked } from '@angular/core';
 import { Router } from '@angular/router';
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { Key } from 'wijmo/wijmo';
-import { Type2ChipConfig, Type1ChipConfig, ChipItem } from '../chip/ChipComponent';
+import { FilterChipConfig, InputChipConfig, ChipItem } from '../chip/ChipComponent';
 import { ChipWbsBoxComponent } from '../chip-wbsbox/ChipWbsBoxComponent';
 import {
   SystemwbsesFacade,
@@ -39,8 +39,8 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   public createCostLibraryURL: string;
   enableOrDisableButtons: boolean = false;
   enableOrDisableRadioButton: boolean = false;
-  wizardWbsChipConfig = new Type2ChipConfig();
-  wizardCostCenterChipConfig = new Type1ChipConfig(false);
+  wizardWbsChipConfig = new FilterChipConfig();
+  wizardCostCenterChipConfig = new InputChipConfig(false);
   systemWbses = null;
   costCenters: CostCenter[] = [];
   costLibrary: CostLibraryDto[];
