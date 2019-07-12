@@ -198,7 +198,7 @@ export class ItemRow {
                 show = this._showTheseCostCenters.firstOrDefault(cc => cc.id === ci.costCenter.id) != undefined;
 
             if (show)
-            this._costItems.push(ci);
+                this._costItems.push(ci);
         });
 
         // we want to sort the costItems by costCenter order (if there are costCenters) then costType order
