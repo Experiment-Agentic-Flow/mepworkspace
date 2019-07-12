@@ -47,8 +47,29 @@
   text-align: left !important;
 }
 
+.sidebar-inner-container {
+  height: calc(100% - 148px);
+}
+
+
+
+.grid-scroll-helper{
+  height: calc( 100%);
+  width: calc(100% + 51px);
+
+  overflow-y:auto;
+  overflow-x:visible;
+  // &::-webkit-scrollbar{
+  //   width: 0 !important;
+  // }
+
+  transform:scaleX(-1);
+}
+
 .sidebar-grid {
   width:482px;
+  transform:scaleX(-1);
+  margin-right: -17px;
 }
 
 .ticksheet-link {
@@ -133,6 +154,7 @@
 // Sidebar ticksheet
 .ostTicksheet {
   padding: 20px 0px 0px 0px;
+  height: 100%;
 }
 
 .ostTicksheet .drawing-select-holder {
@@ -159,20 +181,25 @@
 
 // non-hover styles to show/hide the delete/save icon
 ::ng-deep #ticksheetGridView tr td[aria-colindex='4'] {
-  width:100px;
+  width:83px;
   background-color: rgba(0,0,0,0);
   overflow:hidden;
   //display: none;
   & .quantity-delete-cell {
-    width:55px;
+    width:38px;
 
     & .delete-row-button {
       display:none;
     }
+
+    & label{
+      overflow: hidden;
+      max-width:40px;
+    }
   }
 
   & .quantity-save-cell {
-    width:55px;
+    width:38px;
 
     & .delete-row-button {
       display:none;
@@ -186,7 +213,7 @@
 // hover styles to show/hide the delete/save icon
 ::ng-deep #ticksheetGridView tr:hover td[aria-colindex='4'] .quantity-delete-cell,
 ::ng-deep #ticksheetGridView tr:hover td[aria-colindex='4'] .quantity-save-cell {
-  width:92px;
+  width:75px;
 
   & .delete-row-button{
     float:right;
@@ -235,10 +262,19 @@
   width: 100px;
 }
 
+.quantity-save-cell{
+  
+  display:flex;
+}
+
 ::ng-deep .quantity-save-cell dx-text-box{
   padding: 0px;
+  & div.dx-texteditor-container {
+    width:50px;
+  }
   & input.dx-texteditor-input {
     padding: 0px;
+    padding-left:8px;
   }
 }
 
