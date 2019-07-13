@@ -32,6 +32,7 @@ export class BsComboBoxComponent extends BaseDropdown {
         if (this.items)
             this.findSelected(value);
     }
+    // TODO: SelectedValue
 
     iconSize: string;
     fontSize: string;
