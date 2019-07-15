@@ -4,8 +4,6 @@ import { NgModule, ErrorHandler } from '@angular/core';
 import { AppComponent } from './app.component';
 import { RouterModule } from '@angular/router';
 import { StoreModule } from '@ngrx/store';
-import { reducers, metaReducers } from './reducers';
-
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import {ErrorHandlerService} from '../../../../libs/es/element-selector-shell/src/lib/error-handler.service'
 import { EsElementSelectorShellModule } from '@contentselectorworkspacenew/es/element-selector-shell';
