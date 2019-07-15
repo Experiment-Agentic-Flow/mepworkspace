@@ -315,6 +315,11 @@ export class CreateComponent implements OnInit, AfterViewChecked {
       // Validation required
       if (createdId) this.router.navigate([`/libraries/costs/${createdId}`]);
     });
+    this.costLibraryFacade.error$.subscribe(error => {
+      if(error !== undefined && error.status === 409){
+        this.name.errorCode = 'FieldDataError_CostLibraryAlreadyExists' ;
+      }
+    });
 
     // Then call it
     this.costLibraryFacade.createCostLibrary(cl);
