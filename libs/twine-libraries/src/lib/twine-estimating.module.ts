@@ -1,10 +1,10 @@
+import { Route } from '@angular/router';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material';
 import { TwineCommonModule } from "./common/twine-common.module";
-import { Route } from '@angular/router';
 
 import { AuthguardService } from '@hcworkspace/authenticate';
 
@@ -15,7 +15,7 @@ import { CreateEstimateComponent } from "./components/estimates/create/create-es
 export const estimatingRoutes: Route[] = [
   { path: '', component: EstimatesComponent, canActivate: [AuthguardService] },
   { path: 'create', component: CreateEstimateComponent, canActivate: [AuthguardService] },
-  { path: ':estimateId', component: EstimateComponent, canActivate: [AuthguardService]}
+  { path: ':estimateId', component: EstimateComponent, canActivate: [AuthguardService] }
 ];
 
 @NgModule({

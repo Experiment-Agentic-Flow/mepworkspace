@@ -14,8 +14,8 @@ const appRoutes: Routes = [
     { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
     { path: 'login', component: LoginComponent },
     { path: 'login/:code', component: LoginComponent },
-    { path: 'libraries', children: librariesRoutes, canActivate: [AuthguardService] },
-    { path: 'estimates', children: estimatingRoutes, canActivate: [AuthguardService] },
+    { path: 'libraries', children: [...librariesRoutes], canActivate: [AuthguardService] },
+    { path: 'estimates', children: [...estimatingRoutes], canActivate: [AuthguardService] },
     // TODO: Probably should redirect to dashboard, but since we don't have that yet... libraries it is.
     { path: '**', redirectTo: 'libraries' },
 ];
@@ -23,7 +23,10 @@ const appRoutes: Routes = [
 @NgModule({
     providers: [RedirectGuard],
     declarations: [RedirectGuard],
-    imports: [RouterModule.forRoot(appRoutes, {scrollPositionRestoration: 'enabled' }), SandBoxModule],
+    imports: [
+        RouterModule.forRoot(appRoutes, {scrollPositionRestoration: 'enabled' }), 
+        SandBoxModule
+    ],
     exports: [RouterModule]
 })
 export class AppRoutingModule { }
