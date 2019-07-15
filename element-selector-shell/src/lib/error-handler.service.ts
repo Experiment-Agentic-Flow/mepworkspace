@@ -7,9 +7,7 @@ import { BehaviorSubject } from 'rxjs';
 const MAX_SERVER_ERROR_STATUS = 599;
 const MAX_NOT_FOUND_STATUS = 499;
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable()
 export class ErrorHandlerService implements ErrorHandler {
 
 
@@ -22,7 +20,6 @@ export class ErrorHandlerService implements ErrorHandler {
 
   public handleError(error: any): void {
     if (error.rejection) {
-      console.log("a");
       this.rejection = error.rejection;
       switch (true) {
         case this.rejection.status === UNAUTHORIZED:
@@ -46,7 +43,7 @@ export class ErrorHandlerService implements ErrorHandler {
       }
     }
     else {
-      this.key.next("No internet");
+      this.key.next("General error");
     }
 
   }
