@@ -6,10 +6,9 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./element-selector-shell.component.scss']
 })
 export class ElementSelectorShellComponent implements OnInit {
+  primaryButtonTextName = 'Place';
+  secondaryButtonTextName = 'Cancel';
+  constructor() {}
 
-  constructor() { }
-
-  ngOnInit() {
-  }
-
+  ngOnInit() {}
 }
