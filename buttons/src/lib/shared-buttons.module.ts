@@ -1,7 +1,11 @@
 import { NgModule } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { DxButtonModule } from 'devextreme-angular/ui/button';
+
+import { OkCancelButtonsComponent } from './ok-cancel-buttons/ok-cancel-buttons.component';
 
 @NgModule({
-  imports: [CommonModule]
+  imports: [ DxButtonModule],
+  declarations: [OkCancelButtonsComponent],
+  exports: [OkCancelButtonsComponent]
 })
 export class SharedButtonsModule {}
