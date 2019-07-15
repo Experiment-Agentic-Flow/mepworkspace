@@ -80,7 +80,7 @@ describe('PriceUpdateInformationBoxComponent', () => {
     it('should display the update date in the correct format', () => {
 
       const stateService: StateService = TestBed.get(StateService);
-      stateService.datePriceUpdateAvailable$ = of(new Date('2019-10-05'));
+      stateService.datePriceUpdateAvailable$ = of(new Date('2019-10-05 GMT-0600'));
 
       const summaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.summary$ = of({ hasPriceUpdateBeenApplied: false });
@@ -94,7 +94,7 @@ describe('PriceUpdateInformationBoxComponent', () => {
 
     it('should display the update date when price update is available and prices have not yet been updated', () => {
       const stateService: StateService = TestBed.get(StateService);
-      stateService.datePriceUpdateAvailable$ = of(new Date('2019-10-05'));
+      stateService.datePriceUpdateAvailable$ = of(new Date('2019-10-05 GMT-0600'));
 
       const summaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.summary$ = new BehaviorSubject({ hasPriceUpdateBeenApplied: false });
@@ -114,7 +114,7 @@ describe('PriceUpdateInformationBoxComponent', () => {
 
     it('should display a message that the prices are up to date when the prices have been updated', () => {
       const stateService: StateService = TestBed.get(StateService);
-      stateService.datePriceUpdateAvailable$ = of(new Date('2019-10-05'));
+      stateService.datePriceUpdateAvailable$ = of(new Date('2019-10-05 GMT-0600'));
 
       const summaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.summary$ = of({ hasPriceUpdateBeenApplied: true });
