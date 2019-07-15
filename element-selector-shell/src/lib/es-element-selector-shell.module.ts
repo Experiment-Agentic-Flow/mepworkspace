@@ -12,12 +12,15 @@ import { HttpClientModule } from '@angular/common/http';
 import { DxTreeViewModule, DxSelectBoxModule } from 'devextreme-angular';
 import { SharedDataAccessMsdsModule } from '@contentselectorworkspacenew/shared/data-access-msds';
 
+import { SharedButtonsModule } from '@contentselectorworkspacenew/shared/buttons';
+
 @NgModule({
   imports: [
     CommonModule,
     HttpClientModule,
     DxSelectBoxModule,
     DxTreeViewModule,
+    SharedButtonsModule,
     EffectsModule.forFeature([ESEffects]),
     StoreModule.forFeature('ElementSelector', reducer),
     EffectsModule.forRoot([ESEffects]),
