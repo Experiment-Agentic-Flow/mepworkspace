@@ -10,11 +10,14 @@ import { PropertiesTableComponent } from './properties-table/properties-table.co
 import { TreeViewComponent } from './tree-view/tree-view.component';
 import { DxTreeViewModule, DxSelectBoxModule } from 'devextreme-angular';
 
+import { SharedButtonsModule } from '@contentselectorworkspacenew/shared/buttons';
+
 @NgModule({
   imports: [
     CommonModule,
     DxTreeViewModule,
     DxSelectBoxModule,
+    SharedButtonsModule,
     StoreModule.forFeature('ElementSelector', reducer),
     EffectsModule.forRoot([ESEffects])
   ],
