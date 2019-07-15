@@ -74,6 +74,10 @@
   overflow: visible;
 }
 
+.ostTicksheet .grid-scroll-helper.visible-overflow {
+  overflow: visible;
+}
+
 .ostTicksheet .sidebar-grid {
   width:482px;
   transform:scaleX(-1);
@@ -276,6 +280,7 @@
   //position: relative;
   border-radius: 0 4px 4px 0;
   overflow: visible;
+  text-align: left;
 }
 
 .quantity-save-cell .btn {
@@ -287,7 +292,6 @@
 }
 
 .quantity-save-cell{
-  
   display:flex;
 }
 
@@ -299,6 +303,7 @@
   & input.dx-texteditor-input {
     padding: 0px;
     padding-left:8px;
+    text-align: left !important;
   }
 }
 
