@@ -1,10 +1,10 @@
-import { Component, OnInit, NgZone, Input, ErrorHandler, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { Store } from '@ngrx/store';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { ErrorHandlerService } from 'libs/es/element-selector-shell/src/lib/error-handler.service'
-import { UNAUTHORIZED } from 'http-status-codes';
 import { Subscription } from 'rxjs';
+import { UNAUTHORIZED } from 'http-status-codes';
 
 @Component({
   selector: 'contentselectorworkspacenew-message-alert',
@@ -17,19 +17,21 @@ export class MessageAlertComponent implements OnInit, OnDestroy {
   sub: Subscription;
 
 
-  constructor(public translate: TranslateService, private serviciu: ErrorHandlerService) {
+  constructor(public translate: TranslateService, private service: ErrorHandlerService) {
     translate.addLangs(['en']);
     translate.setDefaultLang('en');
     const browserLang = translate.getBrowserLang();
-    translate.use(browserLang.match(/en|fr/) ? browserLang : 'en');
-    this.sub = this.serviciu.currentKey.subscribe(newKey => this.key = newKey);
+    translate.use(browserLang.match(/en/) ? browserLang : 'en');
+    this.sub = this.service.currentKey.subscribe(newKey => this.key = newKey);
   }
 
   ngOnInit() {
-    this.serviciu.handleError(UNAUTHORIZED.valueOf);
+    // this.service.handleError(UNAUTHORIZED.valueOf).toPromise();
   }
 
   ngOnDestroy() {
-    this.sub.unsubscribe();
+    if (this.sub) {
+      this.sub.unsubscribe();
+    }
   }
 }
