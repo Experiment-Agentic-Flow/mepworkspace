@@ -47,7 +47,30 @@
   text-align: left !important;
 }
 
-.sidebar-grid {
+.sidebar-inner-container {
+  height: calc(100% - 148px);
+}
+
+.sidebar-inner-container-reduced {
+  height: calc(100% - 500px);
+}
+
+
+
+.ostTicksheet .grid-scroll-helper{
+  height: calc( 100%);
+  width: calc(100% + 51px);
+
+  overflow-y:auto;
+  overflow-x:visible;
+  // &::-webkit-scrollbar{
+  //   width: 0 !important;
+  // }
+
+  transform:scaleX(-1);
+}
+
+.ostTicksheet .sidebar-grid {
   width:482px;
 }
 
