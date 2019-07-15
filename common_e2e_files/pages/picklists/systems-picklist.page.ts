@@ -29,7 +29,7 @@ export class SystemsPicklistPage {
     // System select name dropdown items
     potableWaterColdAddSystem = element(by.cssContainingText('.system-select-name', 'Potable Water, Cold'));
     heatingHotWaterReturnAddSystem = element(by.cssContainingText('.system-select-name', 'Heating Hot Water (Return)'));
-    condensedWaterAddSystem = element(by.cssContainingText('.system-select-name', 'Condensed Water'));
+    condenserWaterAddSystem = element(by.cssContainingText('.system-select-name', 'Condenser Water'));
     steamCondensateAddSytem = element(by.cssContainingText('.system-select-name', 'Steam (Condensate)'));
     chilledWaterReturnAddSystem = element(by.cssContainingText('.system-select-name', 'Chilled Water (Return)'));
     
@@ -51,8 +51,8 @@ export class SystemsPicklistPage {
     copperTypeL955SolderedAddedPicklist = element(by.cssContainingText('.picklist-element', ' Copper, Type L, 95/5 Soldered '));
     forgedSteel3000ThreadedAddedPicklist = element(by.cssContainingText('.picklist-element', ' Forged Steel, 3000#, Threaded '));
     
-    // Color displayed on Systems page
-    colorDisplayedPotableWaterColdSystemLightBlue = element(by.css('[style="background-color: rgb(170, 240, 245);"]'));
+    // Color displayed on Systems page    
+    colorDisplayedPotableWaterColdSystem = element(by.id('trigger'));  // light green now instead of blue
     newColorDisplayedPotableWaterColdNavyBlue = element(by.css('[style="background-color: rgb(0, 11, 105);"]'));
 
 
@@ -140,14 +140,15 @@ export class SystemsPicklistPage {
         browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.editPencilIcon);
 
         this.editPencilIcon.get(rowNumber).click();
+                
     };
 
-    public clickColorDisplayedPotableWaterColdSystemLightBlue(): any {
+    public clickColorDisplayedPotableWaterColdSystem(): any {
 
         let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.colorDisplayedPotableWaterColdSystemLightBlue);
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.colorDisplayedPotableWaterColdSystem);
 
-        this.colorDisplayedPotableWaterColdSystemLightBlue.click();
+        this.colorDisplayedPotableWaterColdSystem.click();
 
     };
 
@@ -231,13 +232,13 @@ export class SystemsPicklistPage {
 
     };
 
-    public selectCondensedWaterAddSystem(): any {
+    public selectCondenserWaterAddSystem(): any {
 
         let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.condensedWaterAddSystem);
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.condenserWaterAddSystem);
 
-        this.condensedWaterAddSystem.click();
-
+        this.condenserWaterAddSystem.click();
+        
     };
 
     public clickPickListDropdownEditorIcon(rowNumber): any {

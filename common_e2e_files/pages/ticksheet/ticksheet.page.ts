@@ -19,11 +19,11 @@ export class TicksheetPage {
     itemDescriptionsDropdown = element(by.css('[bindlabel="itemName"]')).element(by.css('[class="ng-arrow-wrapper"]'));
     elbowPC60790ElbowPxPItemDescriptionDropdown = element.all(by.css('[class="ng-option ng-option-child"]')).get(0);
     elbow90790ElbowCxCItemDescriptionDropdown = element.all(by.css('[class="ng-option ng-option-child"]')).get(1);
-
+    
     // Size
     sizeDropdown = element(by.css('[class="editable-cell dx-datagrid-validator dx-validator dx-visibility-change-handler dx-editor-cell dx-datagrid-invalid dx-cell-modified"]'));
-    oneAndOneFourthSizeDropdown = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(4);
-
+    oneAndOneFourthSizeDropdown = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(7);
+    
     // Quantity
     quantityTextbox = element.all(by.css('[aria-colindex="4"]')).get(1);
 

@@ -62,7 +62,7 @@ export class SystemsHelper {
         let rowNumber = 0;
         systemsPicklistPage.clickEditPencilIcon(rowNumber);
 
-        systemsPicklistPage.clickColorDisplayedPotableWaterColdSystemLightBlue();
+        systemsPicklistPage.clickColorDisplayedPotableWaterColdSystem();
 
         systemsPicklistPage.clickColorSelectorPopupNavyBlue();
 
@@ -188,7 +188,7 @@ export class SystemsHelper {
 
         this.commonStepsToAddSystem();
 
-        systemsPicklistPage.selectCondensedWaterAddSystem();
+        systemsPicklistPage.selectCondenserWaterAddSystem();
 
         let rowNumber = 0;
         systemsPicklistPage.clickPickListDropdownEditorIcon(rowNumber);

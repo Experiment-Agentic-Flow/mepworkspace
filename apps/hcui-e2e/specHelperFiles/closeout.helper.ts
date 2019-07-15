@@ -9,6 +9,7 @@ import { TakeoffSideMenuPage } from '../../../common_e2e_files/pages/takeoff/tak
 import { AnnotationHelper } from '../../../common_e2e_files/utils/annotationHelper.util';
 import { UploadDrawingsPage } from '../../../common_e2e_files/pages/drawings/upload-drawings.page';
 import { TicksheetPage } from '../../../common_e2e_files/pages/ticksheet/ticksheet.page';
+import { CloseoutIndirectLaborPage } from '../../../common_e2e_files/pages/closeout/closeout-indirect-labor.page';
 
 
 
@@ -496,6 +497,41 @@ export class CloseoutHelper {
         let result = closeoutPage.returnDirectLaborTitleName();
 
         return result;
+    };
+
+    public closeoutLaborIndirectLabor(): any {
+
+        let uploadDrawingsPage = new UploadDrawingsPage();
+        let systemsPicklistPage = new SystemsPicklistPage();        
+        let headerPage = new HeaderPage();        
+        let closeoutPage = new CloseoutPage();
+
+        uploadDrawingsPage.clickNextSelectSystemsButton();
+
+        systemsPicklistPage.clickNextBeginTakeoffButton();
+
+        headerPage.clickMenuOnTakeoffScreenButton();
+
+        headerPage.clickCloseoutLinkOnMenuOnTakeoffScreen();
+
+        closeoutPage.clickIndirectLaborStartButton();
+
+    };
+
+    public verifyCloseoutLaborIndirectLabor(): any {
+
+        let closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
+
+        let result = [];
+
+        result[0] = closeoutIndirectLaborPage.returnGeneralFormenDescription();
+
+        result[1] = closeoutIndirectLaborPage.returnProjectManagerDescription();
+
+        result[2] = closeoutIndirectLaborPage.returnEstimatorDescription();
+
+        return result;
+
     };
 
 }; // end CloseoutHelper
