@@ -33,28 +33,30 @@ describe('DrawingSelectComponent', () => {
         DevextremeTestDoublesModule
       ],
       declarations: [
-        DrawingSelectComponent, 
+        DrawingSelectComponent,
         MockComponent(FileUploadComponent),
         MockComponent(DrawingListComponent),
         BusyStubDirective,
         MockComponent(NgSelectComponent),
         RouterLinkTestDoubleDirective],
-        providers: [
-          { provide: DrawingsFacade, useValue: {
+      providers: [
+        {
+          provide: DrawingsFacade, useValue: {
             convertingDrawings$: of(),
             loaded$: of(),
-            selectDrawing() {}
-          } },
-          { provide: DrawingsConfig, useValue: {} },
-          { provide: StateService, useValue: {} }
-        ]
+            selectDrawing() { }
+          }
+        },
+        { provide: DrawingsConfig, useValue: {} },
+        { provide: StateService, useValue: {} }
+      ]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   it('sortedDrawings$ should emit sorted list of drawings when subscribed to', () => {
     const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-    drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-1', order: 2 }, { id: 'drawing-2', order: 0 }, { id: 'drawing-3', order: 1 }]);
+    drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-1', order: 2, isPhysicalDrawing:true }, { id: 'drawing-2', order: 0, isPhysicalDrawing:true }, { id: 'drawing-3', order: 1, isPhysicalDrawing:true }]);
     drawingsFacade.selectedDrawing$ = <any>of({ id: 'drawing-1', order: 2 });
 
     const stateService: StateService = TestBed.get(StateService);
@@ -67,12 +69,33 @@ describe('DrawingSelectComponent', () => {
     const emissions = [];
     component.sortedDrawings$.subscribe(v => emissions.push(v));
 
-    expect(emissions).toEqual([[{ id: 'drawing-2', order: 0 }, { id: 'drawing-3', order: 1 }, { id: 'drawing-1', order: 2 }]]);
+    expect(emissions).toEqual([[{ id: 'drawing-2', order: 0, isPhysicalDrawing:true }, { id: 'drawing-3', order: 1, isPhysicalDrawing:true }, { id: 'drawing-1', order: 2, isPhysicalDrawing:true }]]);
   });
+
+  it('sortedDrawings$ should exclude drawings with no physical drawing attached', () => {
+
+    const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+    drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-1', order: 2, isPhysicalDrawing:true }, { id: 'drawing-2', order: 0, isPhysicalDrawing:true }, { id: 'drawing-3', order: 1, isPhysicalDrawing:true }, { id: 'no drawing', order: 3, isPhysicalDrawing: false }]);
+    drawingsFacade.selectedDrawing$ = <any>of({ id: 'drawing-1', order: 2 });
+
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.selectedEstimateId$ = of('selected-estimate-id');
+
+    const fixture = TestBed.createComponent(DrawingSelectComponent)
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+
+    const emissions = [];
+    component.sortedDrawings$.subscribe(v => emissions.push(v));
+
+    expect(emissions).toEqual([[{ id: 'drawing-2', order: 0, isPhysicalDrawing:true }, { id: 'drawing-3', order: 1, isPhysicalDrawing:true }, { id: 'drawing-1', order: 2, isPhysicalDrawing:true }]]);
+
+  });
+
 
   it('should select the first drawing on init', () => {
     const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-    drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-1', order: 2 }, { id: 'drawing-2', order: 0 }, { id: 'drawing-3', order: 1 }]);
+    drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-1', order: 2 }, { id: 'drawing-2', order: 0, isPhysicalDrawing:true }, { id: 'drawing-3', order: 1, isPhysicalDrawing:true }]);
     drawingsFacade.selectDrawing = jasmine.createSpy('selectDrawing');
     drawingsFacade.selectedDrawing$ = of(null);
 
@@ -88,7 +111,7 @@ describe('DrawingSelectComponent', () => {
 
   it('should not select the first drawing on init when one is already selected', () => {
     const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-    drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-1', order: 2 }, { id: 'drawing-2', order: 0 }, { id: 'drawing-3', order: 1 }]);
+    drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-1', order: 2, isPhysicalDrawing:true }, { id: 'drawing-2', order: 0, isPhysicalDrawing:true }, { id: 'drawing-3', order: 1, isPhysicalDrawing:true }]);
     drawingsFacade.selectDrawing = jasmine.createSpy('selectDrawing');
     drawingsFacade.selectedDrawing$ = <any>of({ id: 'drawing-1', order: 2 });
 
