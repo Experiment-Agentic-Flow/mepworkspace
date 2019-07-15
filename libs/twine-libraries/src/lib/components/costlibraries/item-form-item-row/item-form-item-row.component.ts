@@ -126,7 +126,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
 
                     logic = new DataEntryLogic(elementId, undefined, entry, this.valueChanged);
                     logic.comboBoxSource = checkableItems;
-                    logic.checkBoxComboBoxSelectedIds = this.costTypeSelectedIds(costTypes); 
+                    logic.checkBoxComboBoxSelectedIds = this.costTypeSelectedIds(costTypes);
                  } else {
                     // regular fields
                     let value = FieldUtils.getFieldValue(this.item, entry.fieldName);

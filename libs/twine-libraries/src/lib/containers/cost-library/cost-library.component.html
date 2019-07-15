@@ -4,7 +4,7 @@
     <div id="library-title" class="row m-0">
       <combo-title title="Cost Libraries & System-Level Tables"
         i18n-title="Cost Libraries & System-Level Tables@@Libraries_CostLibrariesAndSystemLevelTables"
-        isVisibleSearchIcon="true" style="width: 100%">
+        isSearchIconVisible="true" style="width: 100%">
       </combo-title>
     </div>
     <div class="row m-0 p-0 flex-grow-1">
@@ -31,7 +31,6 @@
                 pressedColor="#009AD9" (onButton)="toggleFilter()"></icon-button>
 
               <!-- Action buttons -->
-              <!-- TODO: (onButton)="itemsComponent.addItem()" -->
               <primary-button class="section-action" charIcon="+" [rightIcon]="false" text="ADD ITEM" height="2.5em"
                               i18n-buttonText="ADD ITEM@@CostLibraryComponent_Lables_AddItem" id="add-item"
                               (onButton)="addItem()">
@@ -68,7 +67,8 @@
                   <!-- Notice [] for id -->
                   <text-input #panelCostCentersEditor [id]="'panelCostCenters-editor'" 
                     *ngIf="panelCostCenters.isAdding" 
-                    style="max-width: 150px; margin: 2px" 
+                    style="max-width: 150px; margin: 2px"
+                    [maxLength]="maxCostCenterNameLength + 1"
                     [textInput]="costCenterInput" placeHolder="" [isCssMedium]="true" showError="false"
                     (initialized)="panelCostCentersEditor.autoFocus(true)"
                     (editingComplete)="applyCostCenterChanges()"
