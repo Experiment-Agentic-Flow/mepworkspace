@@ -6,4 +6,9 @@ import { Component } from "@angular/core";
   templateUrl: "./ribbonbar.component.html",
   styleUrls: ["ribbonbar.component.css"]
 })
-export class RibbonBarComponent{}
+export class RibbonBarComponent{
+  onResize() {
+    //this.delayLayout(250);
+    console.log("onResize")
+  }
+}
