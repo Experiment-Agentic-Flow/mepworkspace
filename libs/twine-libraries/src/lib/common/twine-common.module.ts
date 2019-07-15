@@ -40,6 +40,7 @@ import { TextInput1Component } from './reactive/TextInput1Component'
 import { TextInputComponent } from './textinput/TextInputComponent';
 import { TextInputErrorComponent } from './textinput/TextInputErrorComponent';
 import { PlusMinusTextInputComponent } from './PlusMinusTextInputComponent';
+import { RibbonBarComponent } from './ribbonbar/ribbonbar.component';
 
 @NgModule({
   imports: [
@@ -85,7 +86,8 @@ import { PlusMinusTextInputComponent } from './PlusMinusTextInputComponent';
     TextInput1Component,
     TextInputComponent,
     TextInputErrorComponent,
-    PlusMinusTextInputComponent
+    PlusMinusTextInputComponent,
+    RibbonBarComponent
   ],
   exports: [
     ChipLiteModule,
@@ -123,7 +125,8 @@ import { PlusMinusTextInputComponent } from './PlusMinusTextInputComponent';
     TextInput1Component,
     TextInputComponent,
     TextInputErrorComponent,
-    PlusMinusTextInputComponent
+    PlusMinusTextInputComponent,
+    RibbonBarComponent
   ]
 })
 export class TwineCommonModule { }
