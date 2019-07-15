@@ -1,4 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  Input,
+  SimpleChanges,
+  OnChanges
+} from '@angular/core';
 
 @Component({
   selector: 'contentselectorworkspacenew-ok-cancel-buttons',
@@ -7,7 +13,9 @@ import { Component, OnInit } from '@angular/core';
 })
 export class OkCancelButtonsComponent implements OnInit {
   buttonDisabled = false;
-  constructor() {}
+  @Input() primaryButtonTextName: string;
+  @Input() secondaryButtonTextName: string;
 
+  constructor() {}
   ngOnInit() {}
 }

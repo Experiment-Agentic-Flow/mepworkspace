@@ -1,9 +1,9 @@
 <div class="container-selector-buttons">
   <dx-button
-    class="place_button"
+    class="ok_button"
     [disabled]="buttonDisabled"
     type="default"
-    text="Place"
+    [text]="primaryButtonTextName"
     focusStateEnabled="false"
   >
   </dx-button>
@@ -11,7 +11,7 @@
   <dx-button
     class="cancel_button "
     [disabled]="buttonDisabled"
-    text="Cancel"
+    [text]="secondaryButtonTextName"
     focusStateEnabled="false"
   >
   </dx-button>
