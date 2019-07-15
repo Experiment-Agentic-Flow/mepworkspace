@@ -1,20 +1,20 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { ErrorHandlerComponent } from './error-handler.component';
+import { MessageAlertComponent } from './message-alert.component';
 
 describe('ErrorHandlerComponent', () => {
-  let component: ErrorHandlerComponent;
-  let fixture: ComponentFixture<ErrorHandlerComponent>;
+  let component: MessageAlertComponent;
+  let fixture: ComponentFixture<MessageAlertComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ErrorHandlerComponent ]
+      declarations: [ MessageAlertComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ErrorHandlerComponent);
+    fixture = TestBed.createComponent(MessageAlertComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
