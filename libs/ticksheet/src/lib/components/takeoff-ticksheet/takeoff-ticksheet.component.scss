@@ -47,10 +47,11 @@
   text-align: left !important;
 }
 
-// .sidebar-inner-container {
-//   height: calc(100% - 148px);
-// }
 .sidebar-inner-container {
+  height: calc(100% - 148px);
+}
+
+.sidebar-inner-container-reduced {
   height: calc(100% - 500px);
 }
 
@@ -180,6 +181,10 @@
 .hide-data-grid {
   height: 0;
   overflow: hidden;
+}
+
+::ng-deep .hide-scroll-helper .dx-gridbase-container > .dx-datagrid-rowsview {
+  height: 1px;
 }
 
 // non-hover styles to show/hide the delete/save icon
