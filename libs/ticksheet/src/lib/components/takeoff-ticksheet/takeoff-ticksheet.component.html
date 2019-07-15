@@ -1,7 +1,7 @@
 <div class="card-body p-0 takeoff-ticksheet">
   <div class="container" style="max-width: 100%; position: relative;">
 
-    <div [ngClass]=" ((showScaleInstructions$ | async) || ( showTakeoffInstructions$ | async )) ? 'row align-items-start sidebar-inner-container-reduced' : 'row align-items-start sidebar-inner-container' ">
+    <div [ngClass]=" ((showScaleInstructions$ | async) || ( showTakeoffInstructions$ | async )) ? 'row align-items-start' : 'row align-items-start sidebar-inner-container' ">
       <div class="col" [ngClass]="enableOST ? 'ostTicksheet' : 'noOstTicksheet'">
 
         <div class="drawing-select-holder" *ngIf="!enableOST">
