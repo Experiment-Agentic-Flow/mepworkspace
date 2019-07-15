@@ -5,7 +5,8 @@ import { LoginComponent, AuthguardService } from '@hcworkspace/authenticate';
 
 import { RedirectGuard } from './services/redirect.guard';
 import { librariesRoutes } from '@hcworkspace/twine-libraries';
-
+// For development experimentation.
+import { SandBoxModule } from "../../../../libs/twine-libraries/src/lib/sandbox/SandBoxModule";
 
 const appRoutes: Routes = [
 
@@ -20,7 +21,7 @@ const appRoutes: Routes = [
 @NgModule({
     providers: [RedirectGuard],
     declarations: [RedirectGuard],
-    imports: [RouterModule.forRoot(appRoutes, {scrollPositionRestoration: 'enabled' })],
+    imports: [RouterModule.forRoot(appRoutes, {scrollPositionRestoration: 'enabled' }), SandBoxModule],
     exports: [RouterModule]
 })
 export class AppRoutingModule { }
