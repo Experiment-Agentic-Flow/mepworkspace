@@ -55,6 +55,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
   onSaveChanges(system: SystemSetupViewModel, i) {
     this.systemsForEstimate[i].update = false;
     this.saveSystem.emit(system);
+    this.anySystemUpdating = false;
   }
 
   onCancelChanged(event, i: number) {
