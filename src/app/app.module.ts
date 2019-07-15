@@ -23,11 +23,6 @@ import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
     StoreModule.forRoot({}),
     StoreDevtoolsModule.instrument({ name: 'Element Selector', maxAge: 50 }),
     SharedErrorModule,
-    // RouterModule.forRoot([
-    //   { path: 'error', component: MessageAlertComponent },
-
-    //   { path: '**', redirectTo: 'error', pathMatch: 'full' }
-    // ]),
     TranslateModule.forRoot({
       loader: {
         provide: TranslateLoader,
