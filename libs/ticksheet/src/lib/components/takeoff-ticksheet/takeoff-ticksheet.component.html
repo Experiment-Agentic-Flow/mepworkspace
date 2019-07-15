@@ -22,7 +22,8 @@
           <mep-drawing-select (drawingSelectedEvent)="onDrawingSelected($event)"></mep-drawing-select>
         </div>
 
-        <div class="grid-scroll-helper">
+        <div class="grid-scroll-helper" [ngClass]="{ 'hide-scroll-helper' : ( ((showScaleInstructions$ | async) || 
+          (showTakeoffInstructions$ | async)) || (auditTrail$ | async)?.length > 0 ) }">
         <div [ngClass]="{ 'hide-data-grid' : !(runPending || isEditing || !(ticksheetCollapsed$ | async)),
            'grid-collapsed' : (ticksheetCollapsed$ | async), 'sidebar-grid' : enableOST }">
           <dx-data-grid #ticksheetGridView id="ticksheetGridView" [dataSource]="auditTrail$ | async" keyExpr="id"
@@ -267,7 +268,7 @@
     </div>
 
     <div class="row">
-      <div *ngIf="showScaleInstructions$ | async" style="max-width: 90%; margin:auto" id="drawingScalePanel">
+      <div *ngIf="showScaleInstructions$ | async" style="max-width: 90%; margin:auto; padding-top:36px;" id="drawingScalePanel">
         <div class=text-center><img src="../../assets/images/scale.svg" width="200" height="200" /></div>
         <mep-drawing-scale [showInstructions]="true" [activeDrawing]="activeDrawing" [calculatedScale]="calculatedScale"
           (scaleChangedEvent)="onScaleChangedEvent($event)" (calibrateScaleEvent)="onCalibrateScaleEvent($event)"
@@ -279,7 +280,7 @@
 
     <div class="row">
       <div
-        *ngIf="showTakeoffInstructions$ | async"style="max-width: 90%; margin:auto" id="takeoffInstructPanel">
+        *ngIf="showTakeoffInstructions$ | async"style="max-width: 90%; margin:auto; padding-top:36px;" id="takeoffInstructPanel">
         <mep-takeoffinstruct></mep-takeoffinstruct>
       </div>
     </div>
