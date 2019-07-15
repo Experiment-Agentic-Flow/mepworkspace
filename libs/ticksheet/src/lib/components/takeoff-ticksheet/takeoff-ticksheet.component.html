@@ -1,7 +1,7 @@
 <div class="card-body p-0 takeoff-ticksheet">
   <div class="container" style="max-width: 100%; position: relative;">
 
-    <div [ngClass]=" ((showScaleInstructions$ | async) || ( showTakeoffInstructions$ | async )) ? 'row align-items-start sidebar-inner-container-reduced' : 'row align-items-start sidebar-inner-container' ">
+    <div [ngClass]=" ((showScaleInstructions$ | async) || ( showTakeoffInstructions$ | async )) ? 'row align-items-start instructions-shown' : 'row align-items-start sidebar-inner-container' ">
       <div class="col" [ngClass]="enableOST ? 'ostTicksheet' : 'noOstTicksheet'">
 
         <div class="drawing-select-holder" *ngIf="!enableOST">
@@ -23,7 +23,8 @@
         </div>
 
         <div class="grid-scroll-helper" [ngClass]="{ 'hide-scroll-helper' : ( ((showScaleInstructions$ | async) || 
-          (showTakeoffInstructions$ | async)) || (auditTrail$ | async)?.length > 0 ) }">
+          (showTakeoffInstructions$ | async)) || ((auditTrail$ | async)?.length > 0) ),
+          'visible-overflow' : (ticksheetCollapsed$ | async) }">
         <div [ngClass]="{ 'hide-data-grid' : !(runPending || isEditing || !(ticksheetCollapsed$ | async)),
            'grid-collapsed' : (ticksheetCollapsed$ | async), 'sidebar-grid' : enableOST }">
           <dx-data-grid #ticksheetGridView id="ticksheetGridView" [dataSource]="auditTrail$ | async" keyExpr="id"
