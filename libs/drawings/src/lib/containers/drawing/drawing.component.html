@@ -1,45 +1,50 @@
-<div class="card mx-auto upload-card">
-  <div class="card-body">
-    <div class="row">
-      <div class="col text-center upload-title">
-        Upload your plans
+<div class="drawing-upload-container">
+  <div class="card mx-auto upload-card">
+    <div class="card-body">
+      <div class="row">
+        <div class="col text-center upload-title">
+          Upload your plans
+        </div>
       </div>
-    </div>
-    <div class="uploader-holder">
-      <mep-file-upload
-        [uploadUrl]="uploadUrl"
-        [httpHeaders]="headers$ | async"
-        (uploadStarted)="fileUploadStarted()"
-        (uploadAborted)="fileUploadAborted()"
-        (uploaded)="fileUploadComplete($event)"
-        (uploadError)="fileUploadError($event)">
-      </mep-file-upload>
-    </div>
-    <div class="row search-list-holder">
-      <div class="col">
-        <mep-drawings-list 
-          [drawings]="drawings$ | async"
-          [mepBusy]="loadDrawingsBusy$ | async"
-          mepBusySize="large"
-          mepBusyPosition="top" >
-        </mep-drawings-list>
+      <div class="uploader-holder">
+        <mep-file-upload
+          [uploadUrl]="uploadUrl"
+          [httpHeaders]="headers$ | async"
+          (uploadStarted)="fileUploadStarted()"
+          (uploadAborted)="fileUploadAborted()"
+          (uploaded)="fileUploadComplete($event)"
+          (uploadError)="fileUploadError($event)"
+        >
+        </mep-file-upload>
+      </div>
+      <div class="row search-list-holder">
+        <div class="col">
+          <mep-drawings-list
+            [drawings]="drawings$ | async"
+            [mepBusy]="loadDrawingsBusy$ | async"
+            mepBusySize="large"
+            mepBusyPosition="top"
+          >
+          </mep-drawings-list>
+        </div>
       </div>
     </div>
   </div>
-</div>
 
-<div class="text-center pt-4" *ngIf="showContinueWithoutDrawings$ | async">
-  <a id="no-drawings-systems-link" class="action-link"  routerLink="/picklist">Continue without drawings</a>
-</div>
+  <div class="text-center pt-4" *ngIf="showContinueWithoutDrawings$ | async">
+    <a id="no-drawings-systems-link" class="action-link" routerLink="/picklist">Continue without drawings</a>
+  </div>
 
-<div class="footer">
-  <div class="next-button">
-    <dx-button 
-      text="Next: Select systems"  
-      type="default" 
-      class="btn btn-primary float-right" 
-      id="select-systems-button"
-      routerLink="/picklist"
-      [disabled]="!(canSelectSystems$ | async)"></dx-button>
+  <div class="footer">
+    <div class="next-button">
+      <dx-button
+        text="Next: Select systems"
+        type="default"
+        class="btn btn-primary float-right"
+        id="select-systems-button"
+        routerLink="/picklist"
+        [disabled]="!(canSelectSystems$ | async)"
+      ></dx-button>
+    </div>
   </div>
 </div>
