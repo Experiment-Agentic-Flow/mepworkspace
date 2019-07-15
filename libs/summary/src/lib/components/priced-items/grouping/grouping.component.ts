@@ -27,7 +27,7 @@ export class GroupingComponent implements OnInit, OnDestroy, OnChanges {
   selectedColumns$ = new BehaviorSubject<Column[]>([]);
   models$: Observable<SelectModel[]>;
 
-  selectedColumnsSunscription: Subscription;
+  selectedColumnsSubscription: Subscription;
 
   ngOnInit() {
     this.models$ = combineLatest(this.availableColumns$, this.selectedColumns$).pipe(
@@ -40,7 +40,7 @@ export class GroupingComponent implements OnInit, OnDestroy, OnChanges {
       })
     );
 
-    this.selectedColumnsSunscription = this.selectedColumns$.pipe(
+    this.selectedColumnsSubscription = this.selectedColumns$.pipe(
       map(columns => columns.map(c => c.dataField)),
       distinctUntilChanged(this.isArrayContentEqual),
       tap(selectedDataFields => this.selectedColumns = selectedDataFields)
@@ -48,8 +48,8 @@ export class GroupingComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   ngOnDestroy() {
-    if(this.selectedColumnsSunscription) {
-      this.selectedColumnsSunscription.unsubscribe();
+    if(this.selectedColumnsSubscription) {
+      this.selectedColumnsSubscription.unsubscribe();
     }
   }
 
@@ -91,7 +91,7 @@ export class GroupingComponent implements OnInit, OnDestroy, OnChanges {
   private isArrayContentEqual(a: any[], b: any[]) {
     if(a.length !== b.length) { return false; }
     for(let i = 0; i < a.length; i++) {
-      if(a[i] != b[i]) { return false; }
+      if(a[i] !== b[i]) { return false; }
     }
     return true;   
   }

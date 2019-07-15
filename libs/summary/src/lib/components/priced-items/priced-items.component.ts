@@ -85,7 +85,6 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
     ).subscribe(this.gridStateKey$);
     
     this.pickedGroupsSubscription = this.pickedGroups$.subscribe(columns => {
-      console.log(columns);
       if(!this.dataGrid || !this.dataGrid.instance) { return; }
 
       this.dataGrid.instance.clearGrouping();
