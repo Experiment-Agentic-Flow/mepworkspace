@@ -86,11 +86,4 @@ export class CheckBoxComboBoxComponent extends ComboBoxComponent {
     public onSelect(item: any) {
         // do nothing
     }
-
-    protected validateSelectedValue() {
-        if (this.required){
-            this.isError = this.checkedItemIds.length == 0;
-        }
-        super.validateSelectedValue();
-    }
 }
