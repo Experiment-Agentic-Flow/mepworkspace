@@ -183,6 +183,10 @@
   overflow: hidden;
 }
 
+::ng-deep .hide-scroll-helper .dx-gridbase-container > .dx-datagrid-rowsview {
+  height: 1px;
+}
+
 // non-hover styles to show/hide the delete/save icon
 ::ng-deep .ostTicksheet #ticksheetGridView tr td[aria-colindex='4'] {
   width:50px;
