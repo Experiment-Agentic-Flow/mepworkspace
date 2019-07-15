@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ErrorHandlerComponent } from './message-alert/error-handler.component';
+import { MessageAlertComponent } from './message-alert/message-alert.component';
 import { DxToastModule,DxButtonModule } from "devextreme-angular"
 import {SnackbarModule} from 'ngx-snackbar';
 import {NgbModule} from '@ng-bootstrap/ng-bootstrap';
@@ -22,7 +22,7 @@ export function HttpLoaderFactory(httpClient: HttpClient) {
         deps: [HttpClient]
       }
     })],
-  declarations: [ErrorHandlerComponent],
-  exports:[ErrorHandlerComponent]
+  declarations: [MessageAlertComponent],
+  exports:[MessageAlertComponent]
 })
 export class SharedErrorModule {}

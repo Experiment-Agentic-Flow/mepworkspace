@@ -1,4 +1,4 @@
-interface IAlert {
+export interface IAlert {
     type: string;
     message: string;
     title:string;
@@ -6,7 +6,7 @@ interface IAlert {
     linkMessage:string;
   }
  
- export const ALERTS: { [id: string]: IAlert; }  = 
+ export  const ALERTS: { [id: string]: IAlert; }  = 
   {
    "No internet": {type: 'error',
     title: ' No internet',
