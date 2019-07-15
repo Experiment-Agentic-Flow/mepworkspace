@@ -49,7 +49,9 @@ describe('EstimatesFacade', () => {
       projectId: projectId, estimateid: estimateid, estimatorName: estimatorName,
       dueDate: dueDate,
       createdDate: new Date(),
-      laborUnits: null
+      laborUnits: null,
+      priceUpdateAvailable: false,
+      datePriceUpdateAvailable: new Date()
     });
   });
 

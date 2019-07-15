@@ -17,11 +17,11 @@
     <dxi-item [template]="'sizeTwoTemplate'" [editorOptions]="{ width:'0' }"></dxi-item>
     <dxi-item dataField="sizeThree" cssClass="form-row" editorType="dxSelectBox" [label]="{text: 'Size Three'}"
       #sizeThreeDDL [editorOptions]="{ items: sizeLov, placeholder: '', width:'90' }"></dxi-item>
-    <dxi-item dataField="unitPrice" [label]="{text: 'Price'}"
+    <dxi-item dataField="unitPrice" [label]="{text: 'Price'}" editorType="dxNumberBox"
       [editorOptions]="{ format:'$ #,##0.##;($ #,##0.##)', placeholder: 'Enter price', onFocusIn: onFocusInAction }"
       colSpan="5">
     </dxi-item>
-    <dxi-item dataField="laborHours" [label]="{text: 'Labor (Hours)'}"
+    <dxi-item dataField="laborHours" [label]="{text: 'Labor (Hours)'}" editorType="dxNumberBox"
       [editorOptions]="{  format: '#0.000', placeholder: 'Enter labor hours', onFocusIn: onFocusInAction }" colSpan="5">
     </dxi-item>
     <div *dxTemplate="let data of 'sizeOneTemplate'" id="labelX1" class="labelX">
@@ -33,7 +33,7 @@
   </dx-form>
   <div class="create-size-buttons">
     <dx-button text="Cancel" (onClick)="onCancel()" id="buttonCancelSizeItem"></dx-button>
-    <dx-button [useSubmitBehavior]="true" text="Save new size" type="default" id="buttonSizeSave"
+    <dx-button [useSubmitBehavior]="true" text="Create New Size" type="default" id="buttonSizeSave"
       validationGroup="sizeData"></dx-button>
   </div>
 </form>
