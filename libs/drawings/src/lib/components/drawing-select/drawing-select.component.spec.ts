@@ -72,7 +72,7 @@ describe('DrawingSelectComponent', () => {
     expect(emissions).toEqual([[{ id: 'drawing-2', order: 0, isPhysicalDrawing:true }, { id: 'drawing-3', order: 1, isPhysicalDrawing:true }, { id: 'drawing-1', order: 2, isPhysicalDrawing:true }]]);
   });
 
-  it('sortedDrawings$ should exclude drawings with no physical drawing attached', () => {
+  it('sortedDigitalDrawings$ should exclude drawings with no physical drawing attached', () => {
 
     const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
     drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-1', order: 2, isPhysicalDrawing:true }, { id: 'drawing-2', order: 0, isPhysicalDrawing:true }, { id: 'drawing-3', order: 1, isPhysicalDrawing:true }, { id: 'no drawing', order: 3, isPhysicalDrawing: false }]);
@@ -86,7 +86,7 @@ describe('DrawingSelectComponent', () => {
     const component = fixture.componentInstance;
 
     const emissions = [];
-    component.sortedDrawings$.subscribe(v => emissions.push(v));
+    component.sortedDigitalDrawings$.subscribe(v => emissions.push(v));
 
     expect(emissions).toEqual([[{ id: 'drawing-2', order: 0, isPhysicalDrawing:true }, { id: 'drawing-3', order: 1, isPhysicalDrawing:true }, { id: 'drawing-1', order: 2, isPhysicalDrawing:true }]]);
 
