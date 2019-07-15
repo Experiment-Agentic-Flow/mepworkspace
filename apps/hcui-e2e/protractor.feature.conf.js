@@ -48,7 +48,8 @@ exports.config = {
     //'./specs/closeout-labor-direct-labor-calculations-hours-total.e2e-spec.ts'
     //'./specs/closeout-labor-direct-labor-calculations-labor-cost-total.e2e-spec.ts'
     //'./specs/closeout-labor-direct-labor-footer-navigation-labor.e2e-spec.ts'
-    './specs/closeout-labor-indirect-labor.e2e-spec.ts'
+    //'./specs/closeout-labor-indirect-labor.e2e-spec.ts'
+    './specs/closeout-labor-breakdown-factoring.e2e-spec.ts'
 
   ],
   suites: {
@@ -96,7 +97,8 @@ exports.config = {
       './specs/closeout-labor-direct-labor-calculations-hours-total.e2e-spec.ts',
       './specs/closeout-labor-direct-labor-calculations-labor-cost-total.e2e-spec.ts',
       './specs/closeout-labor-direct-labor-footer-navigation-labor.e2e-spec.ts',
-      './specs/closeout-labor-indirect-labor.e2e-spec.ts'
+      './specs/closeout-labor-indirect-labor.e2e-spec.ts',
+      './specs/closeout-labor-breakdown-factoring.e2e-spec.ts'
 
     ],
   },

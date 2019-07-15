@@ -22,6 +22,7 @@ export class CloseoutPage {
     // buttons
     directLaborStartButton = element(by.id('crewRateBtn'));
     indirectLaborStartButton = element(by.id('btnIndirectLaborStart'));
+    breakdownFactoringStartButton = element(by.id('breakBtn'));
     
     
 
@@ -117,6 +118,12 @@ export class CloseoutPage {
         browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.indirectLaborStartButton);
 
         this.indirectLaborStartButton.click();
+
+    };
+
+    public clickBreakdownFactoringStartButton(): any {
+
+        this.breakdownFactoringStartButton.click();
 
     };
 

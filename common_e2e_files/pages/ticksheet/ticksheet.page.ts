@@ -10,6 +10,7 @@ export class TicksheetPage {
     // buttons
     startTakeoffButton = element(by.id('btnAddItem'));
     endTakeoffButton = element(by.id('btnSaveData'));
+    nextSummaryButton = element(by.id('btnNavigateSummary'));
 
     // Picklist
     picklistDropdown = element(by.id('groupedSystemsSelectBox')).element(by.css('[class="fas fa-caret-down fa-lg"]'));
@@ -135,6 +136,15 @@ export class TicksheetPage {
         browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.elbow90790ElbowCxCItemDescriptionDropdown);
 
         this.elbow90790ElbowCxCItemDescriptionDropdown.click();
+
+    };
+
+    public clickNextSummaryButton(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.nextSummaryButton);
+
+        this.nextSummaryButton.click();
 
     };
  

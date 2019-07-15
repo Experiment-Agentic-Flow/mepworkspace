@@ -9,6 +9,8 @@ import { EstimateHelper } from '../../Apps/hcui-e2e/specHelperFiles/estimate.hel
 import { SystemsHelper } from '../../Apps/hcui-e2e/specHelperFiles/systems.helper';
 import { HeaderPage } from '../pages/ui-common/header.page';
 import { AllEstimatesPage } from '../pages/estimates/allEstimates.page';
+import { CloseoutHelper } from '../../Apps/hcui-e2e/specHelperFiles/closeout.helper';
+import { TicksheetPage } from '../pages/ticksheet/ticksheet.page';
 
 
 
@@ -106,6 +108,16 @@ export class HCUI_NavigationHelperUtil {
         this.navigateToCreateEstimate();
 
         menuPage.clickCloseoutLink();
+
+    };
+
+    public navigateToSummary(): any {
+
+        let closeoutHelper = new CloseoutHelper();
+
+        this.navigateToAddSystem();
+
+        closeoutHelper.helperMethodToCreateTakeoff();
 
     };
     

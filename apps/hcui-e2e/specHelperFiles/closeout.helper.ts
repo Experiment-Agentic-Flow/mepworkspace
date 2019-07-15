@@ -10,6 +10,7 @@ import { AnnotationHelper } from '../../../common_e2e_files/utils/annotationHelp
 import { UploadDrawingsPage } from '../../../common_e2e_files/pages/drawings/upload-drawings.page';
 import { TicksheetPage } from '../../../common_e2e_files/pages/ticksheet/ticksheet.page';
 import { CloseoutIndirectLaborPage } from '../../../common_e2e_files/pages/closeout/closeout-indirect-labor.page';
+import { CloseoutBreakdownFactoringPage } from '../../../common_e2e_files/pages/closeout/closeout-breakdown-factoring.page';
 
 
 
@@ -209,14 +210,11 @@ export class CloseoutHelper {
 
     };
 
-    public closeoutLaborDirectLaborCrewRateEditValues(): any {
+    public helperMethodToCreateTakeoff(): any {
 
         let systemsPicklistPage = new SystemsPicklistPage();
         let takeoffSideMenuPage = new TakeoffSideMenuPage();
-        let annotationHelper = new AnnotationHelper();
-        let summaryPage = new SummaryPage();
-        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
-        let closeoutPage = new CloseoutPage();
+        let annotationHelper = new AnnotationHelper();        
 
         systemsPicklistPage.clickNextBeginTakeoffButton();
 
@@ -245,6 +243,16 @@ export class CloseoutHelper {
         annotationHelper.endRun();
 
         takeoffSideMenuPage.clickNextSummaryButton();
+
+    };
+
+    public closeoutLaborDirectLaborCrewRateEditValues(): any {
+
+        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+        let closeoutPage = new CloseoutPage();
+        let summaryPage = new SummaryPage();
+
+        this.helperMethodToCreateTakeoff();
 
         summaryPage.clickNextCloseoutButton();
 
@@ -366,14 +374,12 @@ export class CloseoutHelper {
 
     };
 
-    private helperMethodToCreateTickSheet(quantityValue, quantityValue2): any {
+    public helperMethodToCreateTickSheet(quantityValue, quantityValue2): any {
 
         let uploadDrawingsPage = new UploadDrawingsPage();
         let systemsPicklistPage = new SystemsPicklistPage();
         let ticksheetPage = new TicksheetPage();
-        let headerPage = new HeaderPage();
-        let closeoutPage = new CloseoutPage();
-        
+                
         uploadDrawingsPage.clickContinueWithoutDrawingsLink();
 
         systemsPicklistPage.clickAddSystemsButton();
@@ -417,22 +423,25 @@ export class CloseoutHelper {
 
         ticksheetPage.clickCheckbox();
 
-        ticksheetPage.clickEndTakeoffButton();
+        ticksheetPage.clickEndTakeoffButton();                
+
+    };
+
+    public closeoutLaborDirectLaborCalculationsHoursTotal(): any {
+
+        let headerPage = new HeaderPage();
+        let closeoutPage = new CloseoutPage();
+
+        let quantityValue = '1000';
+        let quantityValue2 = '01234';
+       
+        this.helperMethodToCreateTickSheet(quantityValue, quantityValue2);
 
         headerPage.clickMenuOnTakeoffScreenButton();
 
         headerPage.clickCloseoutLinkOnMenuOnTakeoffScreen();
         
         closeoutPage.clickDirectLaborStartButton();
-
-    };
-
-    public closeoutLaborDirectLaborCalculationsHoursTotal(): any {
-
-        let quantityValue = '1000';
-        let quantityValue2 = '01234';
-       
-        this.helperMethodToCreateTickSheet(quantityValue, quantityValue2);
 
     };
 
@@ -532,6 +541,27 @@ export class CloseoutHelper {
 
         return result;
 
+    };
+
+    public closeoutLaborBreakdownFactoring(): any {
+
+        let closeoutPage = new CloseoutPage();
+
+        let summaryPage = new SummaryPage();
+
+        summaryPage.clickNextCloseoutButton();
+
+        closeoutPage.clickBreakdownFactoringStartButton();
+
+    };
+
+    public verifyCloseoutLaborBreakdownFactoring(): any {
+
+        let closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+        
+        let result = closeoutBreakdownFactoringPage.returnDefiningBreakdownsText();
+
+        return result;
     };
 
 }; // end CloseoutHelper
