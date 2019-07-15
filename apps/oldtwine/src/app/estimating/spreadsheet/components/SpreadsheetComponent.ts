@@ -24,8 +24,8 @@ import { ViewInfoLoader } from "../services/ViewInfoLoader"
 
 import { ContextMenuCommand, TwineContextMenu } from "../view/TwineContextMenu"
 import { InsertColumnMenuComponent } from "./InsertColumnMenuComponent"
-import { CommandRouter } from "../services/CommandRouter"
-import { CommandInfo } from "../services/CommandInfo"
+import { CommandRouter } from "../../../../../../../libs/twine-libraries/src/lib/common/services/CommandRouter"
+import { CommandInfo } from "../../../../../../../libs/twine-libraries/src/lib/common/services/CommandInfo"
 import { SpreadsheetCommandExecuter } from "../services/SpreadsheetCommandExecuter"
 import { AddItemToEstimate } from "../services/AddItemToEstimate";
 import { UpdateToEstimate } from "../services/UpdateToEstimate";
