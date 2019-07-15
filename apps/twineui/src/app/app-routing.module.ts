@@ -4,7 +4,8 @@ import { RouterModule, Routes } from '@angular/router';
 import { LoginComponent, AuthguardService } from '@hcworkspace/authenticate';
 
 import { RedirectGuard } from './services/redirect.guard';
-import { librariesRoutes } from '@hcworkspace/twine-libraries';
+import { librariesRoutes, estimatingRoutes } from '@hcworkspace/twine-libraries';
+
 // For development experimentation.
 import { SandBoxModule } from "../../../../libs/twine-libraries/src/lib/sandbox/SandBoxModule";
 
@@ -13,7 +14,8 @@ const appRoutes: Routes = [
     { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
     { path: 'login', component: LoginComponent },
     { path: 'login/:code', component: LoginComponent },
-    { path: 'libraries', children: [...librariesRoutes], canActivate: [AuthguardService] },
+    { path: 'libraries', children: librariesRoutes, canActivate: [AuthguardService] },
+    { path: 'estimates', children: estimatingRoutes, canActivate: [AuthguardService] },
     // TODO: Probably should redirect to dashboard, but since we don't have that yet... libraries it is.
     { path: '**', redirectTo: 'libraries' },
 ];
