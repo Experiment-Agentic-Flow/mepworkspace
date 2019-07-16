@@ -6,6 +6,7 @@ import { BrowserWaitHelper } from "../utils/browserWaitHelper.util";
 import { browser } from "protractor";
 import { LoginPage } from "../pageObjects/loginPage";
 import { protractor } from "protractor/built/ptor";
+import { LeftNavigationPanel } from '../pageObjects/leftNavigationPanel';
 import { MyGlobals } from "../../../../apps/twineui-e2e/globals";
 import { ItemsAssemblies } from "../pageObjects/itemsAssembliesPage";
 
@@ -13,6 +14,7 @@ const navigationHelper = new NavigationHelper();
 const browserWaitHelper = new BrowserWaitHelper();
 const common = new Common();
 const params = browser.params;
+const leftNavigationPanel = new LeftNavigationPanel();
 const loginPage = new LoginPage();
 const libraries = new Libraries();
 const costLibraryCreationWizard = new CostLibraryCreationWizard();

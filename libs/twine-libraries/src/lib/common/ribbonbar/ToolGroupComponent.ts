@@ -6,7 +6,7 @@ import { MenuGroup } from "./RibbonCommands"
     selector: "tool-group",
     templateUrl: "./ToolGroupComponent.html",
     styleUrls: [
-        "../../../../common/styles/menu.css"
+        //"../../../../common/styles/menu.css"
     ]
 })
 export class ToolGroupComponent {
