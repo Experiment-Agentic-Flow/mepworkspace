@@ -15,20 +15,15 @@ export class RibbonBarComponent{
   // The only 1 item
   @Input() menuItem: RibbonMenuCommand;
 
-  constructor(
-  ){
-    //this._multiUserManager.onUserJoined$.subscribe(user => this.delayLayout(250));
-  }
-
   ngAfterViewInit() {
-    if (this.moreComponent == null)
-        throw "Missing MoreComponent named 'moreComponent'";
+    if (this.moreComponent == null) {
+      throw "Missing MoreComponent named 'moreComponent'";
+    }
 
     this.delayRefresh(500);
 }
 
   onResize() {
-    console.log("onResize")
     this.delayLayout(250);
   }
 
@@ -37,13 +32,10 @@ export class RibbonBarComponent{
         const children = $("#toolbar").find("> div");
 
         if (children) {
-          let total = 0;
           for (let index = 0; index < this.menuItem.groups.length; index++) {
             const width = children[index].offsetWidth;
             this.menuItem.groups[index].width = width;
-            total += width;
           }
-          console.log("updateGroupWidths", total)
         }
     }
 }
@@ -65,10 +57,9 @@ export class RibbonBarComponent{
   }
 
   private layoutToolbar() {
-    // Hide popup if visible
-    this.moreComponent.hide(2);
+    this.moreComponent.hidePopup();
 
-    // and move groups back for now
+    // Move groups back for now
     if (this.moreComponent.moreGroups.length > 0)
         this.moreComponent.moveGroups(this.menuItem.groups);
 
@@ -76,7 +67,7 @@ export class RibbonBarComponent{
     const toMove = [] as number[];
 
     // Check groups to move
-    if (this.menuItem.groups && this.menuItem.groups.length > 0) {
+    if (this.menuItem && this.menuItem.groups && this.menuItem.groups.length > 0) {
         const rightGroup = $("#rightGroup");
         const toolbar = $("#toolbar");
 
@@ -91,21 +82,21 @@ export class RibbonBarComponent{
 
             if (group.clipped) {
                 toMove.splice(0, 0, index);
-                this.moreComponent.moreGroups.push(group);
+                this.moreComponent.addGroup(group);
             }
 
             curLeft += width;
         };
     }
 
+    //console.log("show More?", this.moreComponent.moreGroups.length > 0)
     if (this.moreComponent.moreGroups.length > 0) {
-        this.moreComponent.show();
-        // Move groups to More
+        // Remove groups from menu
         toMove.forEach(index => {
             this.menuItem.groups.removeAtIndex(index);
         });
     } else
-        this.moreComponent.hide(3);
+        this.moreComponent.hidePopup();
   }
   
   private _resizeTimer: any;
