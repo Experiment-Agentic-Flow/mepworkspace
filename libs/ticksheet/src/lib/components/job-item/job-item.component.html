@@ -23,7 +23,7 @@
       [editorOptions]="{ format:'$ #,##0.##;($ #,##0.##)', placeholder: 'Enter price', onFocusIn: onFocusInAction }" colSpan="5">
     </dxi-item>
     <dxi-item dataField="laborHours" [label]="{text: 'Labor (Hours)'}" colSpan="5" editorType="dxNumberBox"
-      [editorOptions]="{  format: '#0.000', placeholder: 'Enter labor hours', onFocusIn: onFocusInAction }">
+      [editorOptions]="{  format: '#,##0.000', placeholder: 'Enter labor hours', onFocusIn: onFocusInAction }">
     </dxi-item>
     <dxi-item dataField="itemType" editorType="dxCheckBox" colSpan="1">
       <dxo-label text="Item is length based" location="right">
