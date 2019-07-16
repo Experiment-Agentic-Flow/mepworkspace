@@ -1,12 +1,11 @@
 import { Component, ViewChild, ElementRef, Renderer2 } from "@angular/core";
-import { MenuGroup } from "../../../../../../../libs/twine-libraries/src/lib/common/ribbonbar/RibbonCommands"
-//import { ITwineNomenItem } from "../services/TwineNomenclature"
+import { MenuGroup } from "./RibbonCommands"
 
 @Component({
     selector: "more",
     templateUrl: "./MoreComponent.html",
     styleUrls: [
-        "../../../../common/styles/menu.css"
+        "./ribbon.css"
     ]
 })
 export class MoreComponent {
@@ -16,17 +15,18 @@ export class MoreComponent {
     @ViewChild("morePopup", { read: ElementRef }) _morePopup: ElementRef;
 
     moreGroups = new Array<MenuGroup>();
+    showMore = false;
+    showPopup = false;
 
     constructor(
         private readonly _renderer: Renderer2) {
-
     }
 
     // TODO: There is some HTML property related stuff that should go through Angular's Renderer2
     // https://medium.com/@kmathy/angular-manipulate-properly-the-dom-with-renderer-16a756508cba
     onClick() {
         const popup = this._morePopup.nativeElement;
-        if (popup.style.visibility === "hidden") {
+        if (!this.showPopup) {
             let clippedWidth = 0;
             this.moreGroups.forEach(g => clippedWidth += g.width);
 
@@ -49,13 +49,22 @@ export class MoreComponent {
     }
 
     show() {
+        console.log("show")
         this._renderer.setStyle(this._more.nativeElement, "visibility", "visible");
+        this.showMore = true;
+        this.showPopup = true;
     }
 
     hide(flag: number) {
-        if ((flag & 2) === 2)
+        console.log(`hide: flag=${flag}`)
+        if ((flag & 2) === 2){
             this._renderer.setStyle(this._morePopup.nativeElement, "visibility", "hidden");
-        if ((flag & 1) === 1)
+            this.showPopup = false;
+        }
+            
+        if ((flag & 1) === 1){
             this._renderer.setStyle(this._more.nativeElement, "visibility", "hidden");
+            this.showMore = false;
+        }
     }
 }
