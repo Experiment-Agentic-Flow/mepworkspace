@@ -27,6 +27,8 @@ export class RibbonBarComponent{
     this.delayLayout(250);
   }
 
+  // TODO: Copy Menu's onMenuClicked???
+  
   private updateGroupWidths() {
     if (this.menuItem && this.menuItem.groups) {
         const children = $("#toolbar").find("> div");

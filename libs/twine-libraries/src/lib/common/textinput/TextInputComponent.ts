@@ -190,13 +190,18 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
             this.inputBlur();
 
             if (!this.textInput.hasError) {
-                let moved = this.simulateTabToNextInputControl(me);
-                // if we did not actually move, then do the editCompleted
-                if (!moved) {
-                    this.editCompleted();
-                    if (this.escapeKeyReverts)
-                        this.textInput.commitChanges();
-                }
+                // Complete edit first
+                if (this.escapeKeyReverts)
+                    this.textInput.commitChanges();
+
+                this.setReadOnlyOnFocusIEFix(false);                
+                this.focusout.emit();
+
+                // Then check next control
+                this.simulateTabToNextInputControl(me);
+            } else {
+                // Retain focus
+                this.onFocus();
             }
         } else if (event.keyCode === Key.Escape) {
             if (this.escapeKeyReverts) {
