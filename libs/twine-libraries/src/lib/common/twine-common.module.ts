@@ -40,6 +40,12 @@ import { TextInput1Component } from './reactive/TextInput1Component'
 import { TextInputComponent } from './textinput/TextInputComponent';
 import { TextInputErrorComponent } from './textinput/TextInputErrorComponent';
 import { PlusMinusTextInputComponent } from './PlusMinusTextInputComponent';
+import { RibbonBarComponent } from './ribbonbar/ribbonbar.component';
+import { ToolGroupComponent } from "./ribbonbar/ToolGroupComponent";
+import { RibbonItemComponent } from "./ribbonbar/RibbonItemComponent"
+import { RibbonButtonComponent } from "./ribbonbar/RibbonButtonComponent"
+import { RibbonDropDownComponent } from "./ribbonbar/RibbonDropDownComponent"
+import { RibbonColorPickerComponent } from "./ribbonbar/RibbonColorComponent"
 
 @NgModule({
   imports: [
@@ -85,7 +91,13 @@ import { PlusMinusTextInputComponent } from './PlusMinusTextInputComponent';
     TextInput1Component,
     TextInputComponent,
     TextInputErrorComponent,
-    PlusMinusTextInputComponent
+    PlusMinusTextInputComponent,
+    RibbonBarComponent,
+    ToolGroupComponent,
+    RibbonItemComponent,
+    RibbonButtonComponent,
+    RibbonDropDownComponent,
+    RibbonColorPickerComponent
   ],
   exports: [
     ChipLiteModule,
@@ -123,7 +135,19 @@ import { PlusMinusTextInputComponent } from './PlusMinusTextInputComponent';
     TextInput1Component,
     TextInputComponent,
     TextInputErrorComponent,
-    PlusMinusTextInputComponent
+    PlusMinusTextInputComponent,
+    RibbonBarComponent,
+    ToolGroupComponent,
+    RibbonItemComponent,
+    RibbonButtonComponent,
+    RibbonDropDownComponent,
+    RibbonColorPickerComponent
+  ],
+  // If a component is dynamically placed and NOT in the HTML, it needs to be listed here as well as declarations.
+  entryComponents: [
+      RibbonButtonComponent,
+      RibbonDropDownComponent,
+      RibbonColorPickerComponent
   ]
 })
 export class TwineCommonModule { }

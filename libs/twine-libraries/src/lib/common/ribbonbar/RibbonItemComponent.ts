@@ -7,9 +7,7 @@ import { RibbonColorPickerComponent } from "./RibbonColorComponent"
 @Component({
     selector: "ribbon-item",
     template: "",
-    styleUrls: [
-        "../../../../common/styles/menu.css"
-    ],
+    styleUrls: [],
 })
 export class RibbonItemComponent implements OnInit {
     @Input()

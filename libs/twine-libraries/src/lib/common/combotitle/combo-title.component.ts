@@ -17,7 +17,7 @@ export const enum ComboTitleCaps {
 export class ComboTitleComponent {
     @Input() title: string;
     @Input() caps = ComboTitleCaps.Search;
-    @Input() isVisibleSearchIcon: boolean;
+    @Input() isSearchIconVisible: boolean;
 
     get canSearch() { return (this.caps & ComboTitleCaps.Search) > 0; }
     get canWrite() { return (this.caps & ComboTitleCaps.Write) > 0; }
