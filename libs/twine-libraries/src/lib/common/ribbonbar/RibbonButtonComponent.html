@@ -6,10 +6,10 @@
             <ng-template #icon>
                 <div *ngIf="command.iconIsMaterial; then material else svg"></div>
                 <ng-template #material>
-                    <mat-icon [innerHtml]="command.icon"></mat-icon>
+                    <mat-icon [innerHtml]="command.icon" style="width: 32px; height: 32px"></mat-icon>
                 </ng-template>
                 <ng-template #svg>
-                    <div style="width: 32px; height: 32px;">
+                    <div style="width: 32px; height: 32px">
                         <mat-icon [svgIcon]="command.icon"></mat-icon>
                     </div>
                 </ng-template>
