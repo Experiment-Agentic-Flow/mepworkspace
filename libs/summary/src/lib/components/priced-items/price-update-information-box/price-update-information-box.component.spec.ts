@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { SummaryFacade } from '../../../+state/summary.facade';
 import { of, BehaviorSubject } from 'rxjs';
@@ -6,15 +6,8 @@ import { PriceUpdateInformationBoxComponent } from './price-update-information-b
 import { Component, Input, Output, EventEmitter, Directive } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { DevextremeTestDoublesModule, DxButtonTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
-import { DxButtonComponent } from 'devextreme-angular';
 import { StateService } from '../../../application-services/state.service';
 import { PriceUpdateStatus } from '../../../models/price-update-status.enum';
-
-@Directive({ selector: '[mepBusy]' })
-class BusyStubDirective {
-  @Input() mepBusy;
-  @Input() mepBusySize;
-}
 
 // tslint:disable-next-line: component-selector
 @Component({ selector: 'trimble-info-box', template: '<ng-content></ng-content>' })
@@ -31,7 +24,7 @@ describe('PriceUpdateInformationBoxComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, DevextremeTestDoublesModule, ],
-      declarations: [ PriceUpdateInformationBoxComponent, InfoBoxTestDoubleComponent, BusyStubDirective],
+      declarations: [ PriceUpdateInformationBoxComponent, InfoBoxTestDoubleComponent],
       providers: [
         { provide: StateService, useFactory: () => ({}) },
         { provide: SummaryFacade, useFactory: () => ({ }) }

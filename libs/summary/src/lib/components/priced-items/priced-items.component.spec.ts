@@ -14,6 +14,13 @@ import { PricedItemViewModel } from "./priced-item.view-model";
 import { hot } from "jasmine-marbles";
 import { AuthFacade } from "@hcworkspace/persist";
 import { StateService } from "../../application-services/state.service";
+import { PriceUpdateStatus } from "../../models/price-update-status.enum";
+
+@Directive({ selector: '[mepBusy]' })
+class BusyStubDirective {
+  @Input() mepBusy;
+  @Input() mepBusySize;
+}
 
 @Directive({
   // tslint:disable-next-line:directive-selector
@@ -72,7 +79,8 @@ describe('Priced items component', () => {
         RouterLinkTestDoubleDirective,
         LocaleFormatterPipeStub,
         MepGroupingTestDoubleComponent,
-        PriceUpdateTestDoubleComponent
+        PriceUpdateTestDoubleComponent,
+        BusyStubDirective
       ],
       imports: [DevextremeTestDoublesModule, UiCommonTestDoublesModule],
       providers: [
@@ -89,6 +97,24 @@ describe('Priced items component', () => {
 
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
     expect(subject).toBeTruthy();
+  });
+
+  it('should display the busy indicator while a price update is pending', () => {
+    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    const summaryFacade = TestBed.get(SummaryFacade);
+    summaryFacade.summary$ = new BehaviorSubject(<any>{ priceUpdateStatus: PriceUpdateStatus.Pending });
+    summaryFacade.saveSummary = ()=> {};
+    subject.ngOnInit();
+
+    const emits = [];
+    subject.showBusy$.subscribe(e => emits.push(e));
+    
+    expect(emits[0]).toBeTruthy();
+
+    summaryFacade.summary$.next(<any>{ priceUpdateStatus: PriceUpdateStatus.Success })
+
+    expect(emits[1]).toBeFalsy();
+
   });
 
   it('should apply the modified discount multiplier to all items that have been rolled up when the discount multiplier is changed', () => {
@@ -1296,4 +1322,5 @@ describe('Priced items component', () => {
       expect(columnOptionsSpy.calls.argsFor(1)).toEqual(['secondColumn', 'groupIndex', 1]);
     });
   });
+
 });
