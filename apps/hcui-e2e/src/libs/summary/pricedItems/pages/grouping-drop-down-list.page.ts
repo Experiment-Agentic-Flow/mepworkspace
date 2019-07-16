@@ -4,26 +4,27 @@ import { PricedItemsGridColumns } from './priced-items.page';
 export class GroupingDropDownList {
     pricedItemsGrid = browser.element(by.id('priced-items-grid'));
 
-    getGroupSelectBox(groupLevel: number): ElementFinder { return this.pricedItemsGrid.element(by.css('select[id="group-select-' + groupLevel + '"]')) };
+    getGroupSelectBox(groupLevel: number): ElementFinder { return this.pricedItemsGrid.element(by.css('[id="group-select-' + groupLevel + '"]')) };
     getClearGroupIcon(groupLevel: number): ElementFinder { return this.pricedItemsGrid.element(by.css('[id="group-clear-' + groupLevel + '"]')) };
-    getAllGroupByColumnElementsInDropDownList(groupLevel: number): ElementArrayFinder { 
-        return this.getGroupSelectBox(groupLevel).all(by.tagName('option ')).filter((group) => {
-            return group.getAttribute('value').then((groupValue) => {
-                return groupValue !== 'undefined';
-            })
-        })
+    getAllGroupByColumnElementsInDropDownList(groupLevel: number): ElementArrayFinder {
+        this.getGroupSelectBox(groupLevel).click();
+        return this.getGroupSelectBox(groupLevel).all(by.css('div[class^="ng-option"]'));
     };
 
-    async getNumberOfGroupByColumnsInDropDownList(groupLevel: number){
+    async getNumberOfGroupByColumnsInDropDownList(groupLevel: number) {
         const noOfAllGroupByColumns = await this.getAllGroupByColumnElementsInDropDownList(groupLevel).count();
-        return noOfAllGroupByColumns-1;
+        return noOfAllGroupByColumns - 1;
     }
 
     async groupByColumn(column: PricedItemsGridColumns, groupLevel: number) {
-        await this.getGroupSelectBox(groupLevel).click();
         await this.getAllGroupByColumnElementsInDropDownList(groupLevel).filter((group) => {
-            return group.getAttribute('value').then((groupValue) => {
-                return groupValue === column;
+            return group.getText().then((groupValue) => {
+                if(column === PricedItemsGridColumns.Drawing){
+                    return groupValue.replace(' ', '').toLowerCase() === 'drawing';
+
+                }else{
+                    return groupValue.replace(' ', '').toLowerCase() === column.toLowerCase();
+                }                
             })
         }).first().click();
     }
@@ -43,11 +44,11 @@ export class GroupingDropDownList {
     async getAllGroupByColumnNamesDisplayedInDropDownList(groupLevel: number): promise.Promise<string[]> {
         const groupByColumns = [];
         const noOfGroupItemssInGroupPicker = await this.getAllGroupByColumnElementsInDropDownList(groupLevel).count();
-        
+
         for (let listIndex = 0; listIndex <= noOfGroupItemssInGroupPicker - 1; listIndex++) {
             groupByColumns.push(await this.getAllGroupByColumnElementsInDropDownList(groupLevel).get(listIndex).getText());
         }
-        
+
         await browser.actions().sendKeys(protractor.Key.ESCAPE).perform();
 
         return Promise.all(groupByColumns);
