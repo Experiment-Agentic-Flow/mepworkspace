@@ -1,12 +1,11 @@
 <button (click)="onSubmit()">ChangeUrl</button> <P>{{ url }}</P>
 <div class="row no-wrap">
   <dx-list
-    *ngFor="let propertyColumn of selectableProperties; let i = index"
-    [dataSource]="selectableProperties[i]"
+    *ngFor="let propertyColumn of propertiesList"
     [width]="auto"
     [searchEnabled]="true"
     selectionMode="single"
-    searchExpr="selectedItemValue"
+    searchExpr="propertyName"
     searchMode="contains"
     noDataText="No results"
   >

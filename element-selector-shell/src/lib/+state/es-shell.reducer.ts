@@ -43,6 +43,11 @@ export const getManufacturersAndPls = createSelector(
   })
 );
 
+export const getCurrentFitting = createSelector(
+  getFeatureState,
+  state => state.fitting
+);
+
 // REDUCERS
 const elementSelectorReducer = createReducer(
   initialState,
