@@ -6,7 +6,7 @@ import { EstimateCommandNames } from "../services/EstimateCommandExecuter"
 import { CommandRouter } from "../../../../../../../libs/twine-libraries/src/lib/common/services/CommandRouter"
 import { CommandInfo } from "../../../../../../../libs/twine-libraries/src/lib/common/services/CommandInfo"
 import { RibbonMenuCommand, RibbonButtonCommand, RibbonDropDownCommand, MenuGroup, RibbonColorPickerCommand } from "../../../../../../../libs/twine-libraries/src/lib/common/ribbonbar/RibbonCommands"
-import { MoreComponent } from "./MoreComponent"
+import { MoreComponent } from "../../../../../../../libs/twine-libraries/src/lib/common/ribbonbar/MoreComponent"
 import { ViewInfoLoader } from "../services/ViewInfoLoader"
 
 // for the viewInfoList combo
