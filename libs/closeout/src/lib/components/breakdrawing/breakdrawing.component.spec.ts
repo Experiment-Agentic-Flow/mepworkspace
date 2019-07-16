@@ -37,4 +37,32 @@ describe('BreakdrawingComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should handle keypress correctly', () => {
+   var fakeEvent = {
+    preventDefault : function() {},
+    keyCode : 46
+   };
+
+   spyOn(fakeEvent, 'preventDefault');
+
+   component.onKeyPress({event : fakeEvent});
+
+   expect(fakeEvent.preventDefault).toHaveBeenCalled();
+  });
+
+  it('should call onEditorPreparing to focus', () => {
+    var fakePrepare = {
+      dataField: "factor",
+      parentType : "dataRow",
+      editorOptions: { onFocusIn : null }
+    };
+    
+    expect(fakePrepare.editorOptions.onFocusIn).toBeFalsy();
+ 
+    component.onEditorPreparing(fakePrepare);
+ 
+    // Should be truthy instead of null
+    expect(fakePrepare.editorOptions.onFocusIn).toBeTruthy();
+   });
 });
