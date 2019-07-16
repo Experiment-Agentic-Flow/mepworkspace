@@ -11,6 +11,7 @@ import { LocaleService } from "@hcworkspace/share";
 import { PricedItemViewModel, calculateTotalLaborHours, calculateTotalPrice } from "./priced-item.view-model";
 import { DxDataGridComponent } from "devextreme-angular";
 import { StateService } from "../../application-services/state.service";
+import { PriceUpdateStatus } from "../../models/price-update-status.enum";
 
 interface GroupRowInfo {
   key: string[],
@@ -30,6 +31,8 @@ interface GroupPickerInfo {
   styleUrls: ['priced-items.component.scss']
 })
 export class PricedItemsComponent implements OnInit, OnDestroy {
+
+  public showBusy$: Observable<boolean>;
 
   public groupRowState: { [groupRowKey: string]: GroupRowInfo } = {};
   public groupPickerOptions: GroupPickerInfo[] = [
@@ -80,6 +83,9 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+
+    this.showBusy$ = this.summaryFacade.summary$.pipe(map(summary => summary.priceUpdateStatus === PriceUpdateStatus.Pending));
+
     this.gridStateKeySubscription = this.stateService.userId$.pipe(
       map(userId => `priced-items-grid-user-state-${userId}`)
     ).subscribe(this.gridStateKey$);
@@ -128,6 +134,8 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
     if(this.gridStateKeySubscription) { this.gridStateKeySubscription.unsubscribe(); }
     if(this.pickedGroupsSubscription) { this.pickedGroupsSubscription.unsubscribe(); }
     if(this.gridStateKey$) { this.gridStateKey$.complete(); }
+
+
   }
 
   dataSourceUpdating(update, pricedItem: PricedItemViewModel) {
