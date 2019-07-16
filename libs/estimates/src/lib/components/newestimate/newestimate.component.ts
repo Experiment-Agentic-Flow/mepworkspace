@@ -58,7 +58,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   validateCallBackEstimateIdNotTaken(e) {
     e.isValid = true;
     const selectedJobIndex = this.estimates.findIndex(
-      p => p.estimateid === e.value 
+      p => p.estimateid === e.value && p.id !== this.estimateViewModel.id
     );
     if (selectedJobIndex !== -1 && e.value !== null) {
       e.isValid = false;
@@ -69,7 +69,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   validateCallBackEstimateNameNotTaken(e) {
     e.isValid = true;
     const selectedJobIndex = this.estimates.findIndex(
-      p => p.name.toLowerCase().trim() === e.value.toLowerCase().trim() 
+      p => p.name.toLowerCase().trim() === e.value.toLowerCase().trim() && p.id !== this.estimateViewModel.id
     );
     if (selectedJobIndex !== -1 && e.value !== null) {
       e.isValid = false;
