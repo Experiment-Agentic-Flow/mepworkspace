@@ -1,8 +1,8 @@
 import { Component, OnInit } from '@angular/core';
-import {
-  Manufacturer,
-  DataAccessMsdsService
-} from '@contentselectorworkspacenew/shared/data-access-msds';
+import * as fromESState from '../+state/es-shell.reducer';
+import { Manufacturer } from '@contentselectorworkspacenew/shared/data-access-msds';
+import { Store, select } from '@ngrx/store';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'contentselectorworkspacenew-tree-view',
@@ -11,22 +11,39 @@ import {
 })
 export class TreeViewComponent implements OnInit {
   manufacturers: Array<Manufacturer> = [];
-  constructor(private readonly dataAccessMsdsService: DataAccessMsdsService) {}
+  sub: Subscription;
+
+  constructor(private readonly store: Store<fromESState.ESState>) {}
 
   async ngOnInit() {
-    const manufacturersData = await this.dataAccessMsdsService.getManufacturers();
-    const productLines = await this.dataAccessMsdsService.getProductLines();
-    manufacturersData.forEach(element => {
-      const manufacturerEntity: Manufacturer = {
-        id: element.id,
-        name: element.name,
-        productLineList: productLines.filter(
-          m => m.manufacturerId === element.id
-        )
-      };
+    let manufacturersData = [];
+    let productLineData = [];
 
-      this.manufacturers.push(manufacturerEntity);
-    });
+    this.sub = this.store
+      .pipe(select(fromESState.getManufacturersAndPls))
+      .subscribe(data => {
+        manufacturersData = data.manufacturers;
+        productLineData = data.productLines;
+
+        this.manufacturers = [];
+
+        manufacturersData.forEach(element => {
+          const manufacturerEntity: Manufacturer = {
+            id: element.id,
+            name: element.name,
+            productLineList: productLineData.filter(
+              m => m.manufacturerId === element.id
+            )
+          };
+          this.manufacturers.push(manufacturerEntity);
+        });
+      });
+  }
+
+  ngOnDestroy() {
+    if (this.sub) {
+      this.sub.unsubscribe();
+    }
   }
 
   selectItem(event) {}
