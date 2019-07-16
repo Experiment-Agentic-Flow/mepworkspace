@@ -168,7 +168,7 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
       state = {
         ...state,
         summary: {
-          ...state.summary, priceUpdateStatus: PriceUpdateStatus.Failed
+          ...state.summary, priceUpdateStatus: PriceUpdateStatus.Success
         },
       }
       break;
