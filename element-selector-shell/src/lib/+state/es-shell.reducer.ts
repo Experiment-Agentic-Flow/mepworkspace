@@ -34,9 +34,12 @@ export const getUrl = createSelector(
   getFeatureState,
   state => state.url
 );
-export const getManufacturers = createSelector(
+export const getManufacturersAndPls = createSelector(
   getFeatureState,
-  state => state.manufacturers
+  state => ({
+    manufacturers: state.manufacturers,
+    productLines: state.productLines
+  })
 );
 
 // REDUCERS

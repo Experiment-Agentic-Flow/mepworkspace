@@ -1,13 +1,9 @@
 import { Injectable } from '@angular/core';
-import { Actions, Effect, ofType } from '@ngrx/effects';
+import { Actions, ofType } from '@ngrx/effects';
 import { createEffect } from '@ngrx/effects';
 import * as actions from '../+state/es-shell.actions';
-import { map, switchMap, catchError } from 'rxjs/operators';
-import {
-  Manufacturer,
-  DataAccessMsdsService
-} from '@contentselectorworkspacenew/shared/data-access-msds';
-import { Action } from '@ngrx/store';
+import { switchMap, map } from 'rxjs/operators';
+import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
 
 @Injectable()
 export class ESEffects {
@@ -18,13 +14,19 @@ export class ESEffects {
         actions.changeDiscipline,
         actions.initialLoad
       ),
+      map(action => ({
+        discipline: action['newDiscipline'],
+        fitting: action['newFitting']
+      })),
       switchMap(
-        async () =>
-          await this.dataService.getManufacturers().then(manufacturers =>
-            actions.loadManufacturersSuccess({
-              manufacturers: manufacturers
-            })
-          )
+        async data =>
+          await this.dataService
+            .getManufacturers(data.discipline, data.fitting)
+            .then(manufacturers =>
+              actions.loadManufacturersSuccess({
+                manufacturers: manufacturers
+              })
+            )
       )
     )
   );
@@ -36,17 +38,22 @@ export class ESEffects {
         actions.changeDiscipline,
         actions.initialLoad
       ),
+      map(action => ({
+        discipline: action['newDiscipline'],
+        fitting: action['newFitting']
+      })),
       switchMap(
-        async () =>
-          await this.dataService.getProductLines().then(productLines =>
-            actions.loadProductLinesSuccess({
-              productLines: productLines
-            })
-          )
+        async data =>
+          await this.dataService
+            .getProductLines(data.discipline, data.fitting)
+            .then(productLines =>
+              actions.loadProductLinesSuccess({
+                productLines: productLines
+              })
+            )
       )
     )
   );
-
   constructor(
     private actions$: Actions,
     private dataService: DataAccessMsdsService
