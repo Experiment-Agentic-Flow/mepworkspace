@@ -3,7 +3,13 @@
       <div *ngFor="let group of menuItem?.groups" class="flex-col" style="display: flex;">
         <tool-group [group]="group"></tool-group>
       </div>
+
+      <!-- Separator -->
+      <div class="col"></div>
+
+      <div class="flex-col m-1" style="display: flex;" id="rightGroup">
+        <more></more>
+        <!--<div class="flex-col m-1" title="Adv. customers only">Multi User</div>-->
+      </div>
   </div>
-  <div class="flex-col m-1">More Button</div>
-  <div class="flex-col m-1" title="Adv. customers only">Multi User</div>
 </div>

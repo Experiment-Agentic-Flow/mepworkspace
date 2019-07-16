@@ -3,3 +3,14 @@
   background: none;
   padding: 8px 9px 8px 9px
 }
+
+/* More */
+.more {
+  height: 24px;
+  color: #363545;
+  font-family: "Open Sans"; /*TODO: Use parent's*/
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+  cursor: pointer;
+}
