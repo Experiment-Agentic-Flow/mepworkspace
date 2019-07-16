@@ -1,8 +1,13 @@
 import { Component, OnInit } from '@angular/core';
 import { ESState } from '../+state/es-shell.reducer';
-import { Store } from '@ngrx/store';
+import { Store, select } from '@ngrx/store';
 import { changeUrl } from '../+state/es-shell.actions';
-import { SelectedItem } from '@contentselectorworkspacenew/shared/data-access-msds';
+import {
+  SelectedItem,
+  Property
+} from '@contentselectorworkspacenew/shared/data-access-msds';
+import * as fromESState from '../+state/es-shell.reducer';
+import { Utils } from '../utils';
 
 @Component({
   selector: 'contentselectorworkspacenew-properties-table',
@@ -12,6 +17,8 @@ import { SelectedItem } from '@contentselectorworkspacenew/shared/data-access-ms
 export class PropertiesTableComponent implements OnInit {
   url: string;
   number = 0;
+  propertiesList: Property[] = [];
+
   properties: SelectedItem[] = [
     { selectedItemValue: 'test', selectedProperty: 'test' }
   ];
@@ -38,9 +45,17 @@ export class PropertiesTableComponent implements OnInit {
   constructor(private store: Store<ESState>) {}
 
   ngOnInit() {
+    // TODO : unsubscribe
     this.store
       .select('ElementSelector')
       .subscribe(result => (this.url = result.url));
+
+    // TODO : unsubscribe
+    this.store
+      .pipe(select(fromESState.getCurrentFitting))
+      .subscribe(fitting => {
+        this.propertiesList = Utils.categories.get(fitting);
+      });
 
     this.selectableProperties = [
       this.properties1,

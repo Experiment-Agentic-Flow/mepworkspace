@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { Store } from '@ngrx/store';
+import { Utils } from '../utils';
 import * as fromESShellReducer from './../+state/es-shell.reducer';
 import * as fromESShellAction from './../+state/es-shell.actions';
 @Component({
@@ -9,12 +10,8 @@ import * as fromESShellAction from './../+state/es-shell.actions';
   styleUrls: ['./filters.component.scss']
 })
 export class FiltersComponent implements OnInit {
-  categories: FilterItem[] = [
-    { id: 'BEND', name: 'Bend' },
-    { id: 'FLOWPATH', name: 'Flowpath' },
-    { id: 'COUPLING', name: 'Coupling' },
-    { id: 'ENDPIECE', name: 'EndPiece' }
-  ];
+  categories: FilterItem[] = Utils.addFittingsCategories();
+
   disciplines: FilterItem[] = [
     {
       id: 'PIPING',
