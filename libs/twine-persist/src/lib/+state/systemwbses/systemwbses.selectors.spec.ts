@@ -14,21 +14,23 @@ describe('Systemwbses Selectors', () => {
       code: string,
       isJobCostCategory: boolean,
       order: number,
-      parentWorkBreakDownTypeId: string
+      parentWorkBreakDownTypeId: string,
+      hierarchyLevels: number
     ): WbsTypeEntity => ({
       id,
       name: name || `name-${id}`,
       code,
       isJobCostCategory,
       order,
-      parentWorkBreakDownTypeId
+      parentWorkBreakDownTypeId,
+      hierarchyLevels
     });
     storeState = {
       systemwbses: {
         wbsTypeList: [
-          createSystemwbses('PRODUCT-AAA', 'PRODUCT-A', '111', false, 1, null),
-          createSystemwbses('PRODUCT-BBB', 'PRODUCT-B', '222', false, 2, null),
-          createSystemwbses('PRODUCT-CCC', 'PRODUCT-C', '333', false, 3, null)
+          createSystemwbses('PRODUCT-AAA', 'PRODUCT-A', '111', false, 1, null,1),
+          createSystemwbses('PRODUCT-BBB', 'PRODUCT-B', '222', false, 2, null,4),
+          createSystemwbses('PRODUCT-CCC', 'PRODUCT-C', '333', false, 3, null,2)
         ],
         selectedId: 'PRODUCT-BBB',
         error: ERROR_MSG,
