@@ -28,7 +28,7 @@ export class CostLibraryCreationWizard {
     multiPricingTitle = element(by.id("multi-pricing-title"));
     multiPricingHintText = element(by.id("enable-multi-pricing"));
     costCenterFieldLabel = element(by.id("cl-wizard-costcenter-label"));
-    costCenterTextInput = element(by.id("textInput"));
+    costCenterTextInput = element(by.css("input[id='textInput']"));
     costCenterErrorMsg = element(by.id("cl-wizard-costcenterError"));
     borderBottomCC = element(by.className("chip-costCenter w-100 text-input-div"))
     addNewCCtext = element(by.id("add-new-cost-center-text"));
