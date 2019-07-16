@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { NgModule, ErrorHandler } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ElementSelectorShellComponent } from './element-selector-shell/element-selector-shell.component';
 import { StoreModule } from '@ngrx/store';
@@ -13,6 +13,7 @@ import { DxTreeViewModule, DxSelectBoxModule } from 'devextreme-angular';
 import { SharedDataAccessMsdsModule } from '@contentselectorworkspacenew/shared/data-access-msds';
 
 import { SharedButtonsModule } from '@contentselectorworkspacenew/shared/buttons';
+import { ErrorHandlerService } from './error-handler.service';
 
 @NgModule({
   imports: [
@@ -32,6 +33,7 @@ import { SharedButtonsModule } from '@contentselectorworkspacenew/shared/buttons
     PropertiesTableComponent,
     TreeViewComponent
   ],
+  providers: [ErrorHandlerService, { provide: ErrorHandler, useClass: ErrorHandlerService }],
   exports: [ElementSelectorShellComponent]
 })
-export class EsElementSelectorShellModule {}
+export class EsElementSelectorShellModule { }
