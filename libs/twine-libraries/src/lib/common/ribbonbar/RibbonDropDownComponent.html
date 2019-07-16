@@ -1,7 +1,7 @@
 ﻿<!-- May use bs 4 -->
 <div style="height: 100%; outline: 0" class="centerVertical" [ngSwitch]="command.useHorizontalIcons" [id]="command.name" (focusout)="onFocusOut()" tabindex="0">
     <div *ngIf="command.useHorizontalIcons; else vertical">
-        <div (click)="onClick()" [title]="command.tooltip">
+        <div (click)="onClick()" [title]="command.tooltip" style="min-width: 66px">
             <i class="material-icons" style="padding: 8px 9px 8px 9px; cursor: pointer;" [innerHtml]="command.selectedItem"></i>
             <!--arrow_drop_down-->
             <i class="material-icons grid-colheader-arrow" style="cursor: pointer;">&#xE5C5;</i>

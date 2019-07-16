@@ -25,13 +25,13 @@ export class EstimateComponent{
   ngOnInit() {
     this.sub = this.route.params.subscribe(params => {
       this.estimateId = params['estimateId'];
-    });
-
-    // TypeScript strings of MockData can be set here (or in SpreadsheetComponent's)
-    if (!this._commandInfo.entries){
-      EstimateComponent.createEntries(this._commandInfo);
+    
+      // TypeScript strings of MockData can be set here (or in SpreadsheetComponent's)
+      if (!this._commandInfo.entries){
+        EstimateComponent.createEntries(this._commandInfo);
+      }
       this.createMenuItem();
-    }
+    });
   }
 
   private createMenuItem(){

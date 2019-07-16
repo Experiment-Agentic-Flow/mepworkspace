@@ -24,8 +24,8 @@ export class RibbonDropDownComponent
             // Left align popup w/ me
             const me = $(`#${this.command.name}`);
             const pos = me.position();
-            // Align right if inside More
-            const delta = this.command.useHorizontalIcons? me.innerWidth() - popup.innerWidth() : 0;
+            // Align right if inside More (icons may be in 2 lines)
+            const delta = this.command.inMore? me.innerWidth() - popup.innerWidth() : 0;
             popup.css("left", pos.left + delta);
             popup.css("top", pos.top + Object.defaultIfUndefined<number>(me.innerHeight(), 0));
         } else {
