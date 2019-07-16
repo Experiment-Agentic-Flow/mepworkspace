@@ -53,8 +53,8 @@ export class PropertiesTableComponent implements OnInit {
     // TODO : unsubscribe
     this.store
       .pipe(select(fromESState.getCurrentFitting))
-      .subscribe(fitting => {
-        this.propertiesList = Utils.categories.get(fitting);
+      .subscribe(selectedData => {
+        this.propertiesList = Utils.categories.get(selectedData.fitting);
       });
 
     this.selectableProperties = [

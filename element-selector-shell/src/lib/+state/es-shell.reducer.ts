@@ -12,6 +12,7 @@ import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds
 export interface ESState {
   discipline: string;
   fitting: string;
+  selectedProductLine: string;
   url: string;
   manufacturers: FilterItem[];
   productLines: FilterItem[];
@@ -22,7 +23,8 @@ export const initialState: ESState = {
   fitting: 'Bend',
   url: '',
   manufacturers: [],
-  productLines: []
+  productLines: [],
+  selectedProductLine: ''
 };
 
 // SELECTORS
@@ -45,7 +47,7 @@ export const getManufacturersAndPls = createSelector(
 
 export const getCurrentFitting = createSelector(
   getFeatureState,
-  state => state.fitting
+  state => ({ fitting: state.fitting, productline: state.selectedProductLine })
 );
 
 // REDUCERS
@@ -75,6 +77,10 @@ const elementSelectorReducer = createReducer(
   on(ESActions.loadProductLinesSuccess, (state, { productLines }) => ({
     ...state,
     productLines: productLines
+  })),
+  on(ESActions.selectProductLine, (state, { selectedProductline }) => ({
+    ...state,
+    selectedProductLine: selectedProductline
   }))
 );
 
