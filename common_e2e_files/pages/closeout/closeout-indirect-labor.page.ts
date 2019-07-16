@@ -11,9 +11,16 @@ export class CloseoutIndirectLaborPage {
     generalFormenDescription = element(by.css('[aria-rowindex="1"]')).element(by.css('[data-test-field="description"]'));
     projectManagerDescription = element(by.css('[aria-rowindex="2"]')).element(by.css('[data-test-field="description"]'));
     estimatorDescription = element(by.css('[aria-rowindex="3"]')).element(by.css('[data-test-field="description"]'));
+    newAddIndirectLaborDescription = element(by.css('[aria-rowindex="4"]')).element(by.css('[data-test-field="description"]'));
+
+    // Buttons
+    addIndirectLaborButton = element(by.id('btnAddLabor'));
     
-      
-        
+    // space off to the right of grid
+    spaceOffToTheRightOfGrid = element(by.css('[class="col py-2"]'));
+
+
+    
     static timeout = 5000;
 
 
@@ -42,6 +49,33 @@ export class CloseoutIndirectLaborPage {
         browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.estimatorDescription);
 
         return this.estimatorDescription.getText();
+
+    };
+
+    public clickAddIndirectLaborButton(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.addIndirectLaborButton);
+
+        this.addIndirectLaborButton.click();
+        
+    };
+
+    public clickSpaceOffToTheRightOfGrid(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.spaceOffToTheRightOfGrid);
+
+        this.spaceOffToTheRightOfGrid.click();
+
+    };
+
+    public returnNewAddIndirectLaborDescription(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.newAddIndirectLaborDescription);
+
+        return this.newAddIndirectLaborDescription.getText();
 
     };
  
