@@ -36,6 +36,9 @@ import { Scale, DrawingsFacade, Drawing } from '@hcworkspace/drawings';
 import { HotkeysService, Hotkey } from 'angular2-hotkeys';
 import { watch } from 'rxjs-watcher';
 
+// Jquery import to call $ selector for DevExtreme hack
+import * as $ from 'jquery';
+
 @Component({
   selector: 'mep-takeoff-ticksheet',
   templateUrl: './takeoff-ticksheet.component.html',
@@ -205,19 +208,46 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   monitorTicksheetCollapse() {
     this.takeoffFacade.isTicksheetCollapsed$.pipe(takeWhile(() => this.alive)).subscribe(isTicksheetCollapsed => {
-      if (this.gridNoTakeoff && isTicksheetCollapsed) {
+      // if (this.gridNoTakeoff && isTicksheetCollapsed) {
+      //   this.tickSheetDataGrid.showColumnHeaders = false;
+      //   this.tickSheetDataGrid.height = 44;
+      //   this.tickSheetDataGrid.scrolling.showScrollbar = 'never';
+      //   this.tickSheetDataGrid.scrolling.useNative = false;
+      // } 
+      // else if (!this.gridNoTakeoff && !isTicksheetCollapsed) {
+      //   this.tickSheetDataGrid.height = '100%';
+      //   this.tickSheetDataGrid.showColumnHeaders = true;
+      //   this.tickSheetDataGrid.scrolling.useNative = true;
+      //   this.tickSheetDataGrid.scrolling.showScrollbar = 'onHover';
+      // }
+      // if (!this.gridNoTakeoff && isTicksheetCollapsed) {
+      //   this.tickSheetDataGrid.height = 44;
+      //   this.tickSheetDataGrid.showColumnHeaders = false;
+      //   this.tickSheetDataGrid.scrolling.useNative = false;
+      //   this.tickSheetDataGrid.scrolling.showScrollbar = 'never';
+      // }
+      if(isTicksheetCollapsed) {
         this.tickSheetDataGrid.showColumnHeaders = false;
-      } else if (!this.gridNoTakeoff && !isTicksheetCollapsed) {
+        this.tickSheetDataGrid.height = 44;
+        if(this.tickSheetDataGrid.scrolling){
+          this.tickSheetDataGrid.scrolling.showScrollbar = 'never';
+          this.tickSheetDataGrid.scrolling.useNative = false;
+        }
+
+        // Scroll to editing row (needed timeout for DevExtreme)
+        setTimeout(x => {
+          if($(".dx-edit-row").length > 0){
+            $(".dx-scrollable-container").scrollTop($(".dx-edit-row").position().top || 0)
+          } }, 
+          400);
+      }
+      else{
         this.tickSheetDataGrid.height = '100%';
         this.tickSheetDataGrid.showColumnHeaders = true;
-        this.tickSheetDataGrid.scrolling.useNative = true;
-        this.tickSheetDataGrid.scrolling.showScrollbar = 'onHover';
-      }
-      if (!this.gridNoTakeoff && isTicksheetCollapsed) {
-        this.tickSheetDataGrid.height = 44;
-        this.tickSheetDataGrid.showColumnHeaders = false;
-        this.tickSheetDataGrid.scrolling.useNative = false;
-        this.tickSheetDataGrid.scrolling.showScrollbar = 'never';
+        if(this.tickSheetDataGrid.scrolling){
+          this.tickSheetDataGrid.scrolling.useNative = true;
+          this.tickSheetDataGrid.scrolling.showScrollbar = 'onHover';
+        }
       }
     });
   }

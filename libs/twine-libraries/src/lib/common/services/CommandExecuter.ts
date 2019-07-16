@@ -1,4 +1,4 @@
-﻿import { TwineException } from '../services/TwineException'
+﻿import { TwineException } from './TwineException'
 import { CommandRouter, CommandState } from '../services/CommandRouter'
 
 // How to make a new command executer

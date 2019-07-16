@@ -387,7 +387,7 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
         }
     }
 
-    protected validateSelectedValue() {
+    validateSelectedValue() {
         if (this.OnValidateSelectedValue) {
             this.OnValidateSelectedValue.emit(this);
         }
