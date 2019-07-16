@@ -1,5 +1,6 @@
 import { UiCommand } from "../UiCommand"
 import { CommandRouter } from "../services/CommandRouter"
+import { DomSharedStylesHost } from "@angular/platform-browser/src/dom/shared_styles_host";
 
 export class EsRibbonCommandTypes {
     static get Button() { return "button"; }
@@ -64,47 +65,27 @@ export class RibbonDropDownCommand extends BaseRibbonCommand {
     // TODO: Can this be typed?  Interface?
     // Vertical text items or horizontal icons
     items: any[];
-    subType = "VerticalText";
+    useHorizontalIcons = false;
+    width: string;
+    selectedIndex = -1;
 
-    private _selectedItem: any;
-    private _selectedIndex: number;
+    inMore = false;
 
     constructor(name: string, commandRouter: CommandRouter, init?: Partial<RibbonDropDownCommand>) {
         super(name, commandRouter, init);
-
-        if (this.items != undefined) {
-            if (name !== "font_name")
-                this.subType = typeof (this.items[0]) === "string" && (this.items[0] as string).indexOf("&#") !== -1
-                    ? "HorizontalIcons"
-                    : "VerticalText";
-            else
-                this.subType = "Font";
-
-            if (this._selectedIndex == undefined)
-                this._selectedIndex = 0;
-            
-            this.selectedItem = this.items[this._selectedIndex];
-        }
+        Object.assign(this, init);
     }
 
     get selectedItem(): any {
-        return this.items[this._selectedIndex];
+        return this.items[this.selectedIndex];
     }
 
     set selectedItem(value: any) {
-        this._selectedIndex = this.items.indexOf[value];
-    }
-
-    get selectedIndex(): number {
-        return this._selectedIndex;
-    }
-
-    set selectedIndex(value: number) {
-        this._selectedIndex = value;
+        this.selectedIndex = this.items.indexOf[value];
     }
 
     get icon(): string {
-        if (this.selectedItem && this.subType === "HorizontalIcons") {
+        if (this.selectedItem && this.useHorizontalIcons) {
             return this.selectedItem.icon;
         }
 
@@ -112,7 +93,7 @@ export class RibbonDropDownCommand extends BaseRibbonCommand {
     }
 
     get iconIsMaterial(): boolean {
-        if (this.selectedItem && this.subType === "HorizontalIcons") {
+        if (this.selectedItem && this.useHorizontalIcons) {
             return this.selectedItem.iconIsMaterial;
         }
 
@@ -128,13 +109,11 @@ export class MenuGroup {
     ) {
         if (caption) {
             this.caption = caption;
-            //this.captionNomenKey = BaseRibbonCommand.getNomenKey(caption);
         }
     }
 
     caption: string;
-    //captionNomenKey: string;
-    items: Array<BaseRibbonCommand>;
+    items: BaseRibbonCommand[];
 
     // For layout only
     width: number;

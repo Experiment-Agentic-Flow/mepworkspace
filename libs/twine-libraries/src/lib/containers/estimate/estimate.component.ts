@@ -83,11 +83,14 @@ export class EstimateComponent{
                     LocalizationManager.getElementText("MenuComponent_OpenSans"),
                     LocalizationManager.getElementText("MenuComponent_TimesNewRomans")
                 ],
-                selectedIndex: 1    // Open Sans
+                selectedIndex: 1,    // Open Sans
+                tooltip: "Font",
+                width: "70px"
             }),
             new RibbonDropDownCommand("font_size", this._commandRouter, {
                 items: [6, 7, 8, 9, 10, 11, 12, 16, 24, 36],
-                selectedIndex: 4
+                selectedIndex: 4,    // 10
+                tooltip: "Font Size"
             })
         ];
 
@@ -95,7 +98,10 @@ export class EstimateComponent{
         group.items = [
             new RibbonDropDownCommand("horizontal_align", this._commandRouter, {
                 //format_align_left/center/right
-                items: ["&#xE236;", "&#xE234;", "&#xE237;"]
+                items: ["&#xE236;", "&#xE234;", "&#xE237;"],
+                selectedIndex: 0,
+                tooltip: "Horizontal align",
+                useHorizontalIcons: true
             })
         ];
 
@@ -113,7 +119,9 @@ export class EstimateComponent{
             new RibbonDropDownCommand("vertical_align", this._commandRouter, {
                 //vertical_align_top/center/bottom
                 items: ["&#xE25A;", "&#xE259;", "&#xE258;"],
-                selectedIndex: 2
+                selectedIndex: 2,
+                tooltip: "Vertical align",
+                useHorizontalIcons: true
             })
         ];
   }
