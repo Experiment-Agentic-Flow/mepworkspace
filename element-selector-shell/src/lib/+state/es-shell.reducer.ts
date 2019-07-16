@@ -34,6 +34,7 @@ export const getUrl = createSelector(
   getFeatureState,
   state => state.url
 );
+
 export const getManufacturersAndPls = createSelector(
   getFeatureState,
   state => ({
