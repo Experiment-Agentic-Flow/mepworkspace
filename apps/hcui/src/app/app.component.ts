@@ -54,7 +54,7 @@ export class AppComponent implements OnInit {
 
   onCurrentRouteChanged(route) {
     this.hideMenu = !(route === '/takeoff' || route === '/ticksheet');
-    this.showTopNav = (route === '/drawings' || route === '/picklist' || route === '/summary' || route === '/closeout');
+    this.showTopNav = (route === '/drawings' || route === '/picklist' || route === '/summary' || route.startsWith('/closeout'));
   }
 
   @HostListener("document:click", ["$event"])
