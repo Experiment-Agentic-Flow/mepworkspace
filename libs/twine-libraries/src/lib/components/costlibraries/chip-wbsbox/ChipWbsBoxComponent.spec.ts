@@ -8,7 +8,7 @@ import { MatIconModule, MatIconRegistry } from "@angular/material"
 
 import { TestHelper } from "../../../../test/TestHelper"
 import { ChipWbsBoxComponent } from "./ChipWbsBoxComponent"
-import { ChipComponent, ChipTypes, Type2ChipConfig, ChipItem } from "../../../components/costlibraries/chip/ChipComponent";
+import { ChipComponent, ChipTypes, FilterChipConfig, ChipItem } from "../../../components/costlibraries/chip/ChipComponent";
 import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
 import { TextInputErrorComponent } from '../../../common/textinput/TextInputErrorComponent';
 import { InputLabelComponent } from '../../../common/inputlabel/InputLabelComponent';
@@ -33,7 +33,7 @@ describe(ChipWbsBoxComponent.name, () => {
         component = fixture.componentInstance;
         component.id = "wbsbox";
         component.maxLength = 30;
-        component.config = new Type2ChipConfig();
+        component.config = new FilterChipConfig();
         // Needed or test may fail
         component.itemsSource = [];
         fixture.detectChanges();

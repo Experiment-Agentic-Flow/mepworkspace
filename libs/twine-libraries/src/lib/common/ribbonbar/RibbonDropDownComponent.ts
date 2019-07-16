@@ -5,7 +5,7 @@ import { RibbonDropDownCommand } from "./RibbonCommands"
     selector: "ribbon-dropdown",
     templateUrl: "./RibbonDropDownComponent.html",
     styleUrls: [
-        "../../../../common/styles/menu.css"
+        "./ribbon.css"
     ]
 })
 export class RibbonDropDownComponent
