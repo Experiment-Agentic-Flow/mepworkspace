@@ -1,4 +1,4 @@
-import { UiCommand } from "../view/UiCommand"
+import { UiCommand } from "../UiCommand"
 import { CommandRouter } from "../services/CommandRouter"
 
 export class EsRibbonCommandTypes {

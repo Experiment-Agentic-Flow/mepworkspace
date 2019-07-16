@@ -1,4 +1,4 @@
-﻿import { CommandRouter, CommandState } from "../services/CommandRouter"
+﻿import { CommandRouter, CommandState } from "./services/CommandRouter"
 
 export class UiCommand {
     public commandState: CommandState;

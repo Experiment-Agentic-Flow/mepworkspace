@@ -5,7 +5,7 @@ import { RibbonColorPickerCommand } from "./RibbonCommands"
     selector: "ribbon-dropdown",
     templateUrl: "./RibbonColorComponent.html",
     styleUrls: [
-        "../../../../common/styles/menu.css"
+        "./ribbon.css"
     ]
 })
 export class RibbonColorPickerComponent {
