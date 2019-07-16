@@ -1,6 +1,7 @@
 {
     "title": {
         "signInLocal": "Sign in to Old Twine Local",
-        "signInDev": "Sign in to Twine UI Dev"
+        "signInDev": "Sign in to Twine UI Dev",
+        "signIn": "Sign in to"
     }
 }
