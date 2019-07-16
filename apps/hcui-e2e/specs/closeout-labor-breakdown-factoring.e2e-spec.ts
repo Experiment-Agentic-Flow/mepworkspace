@@ -13,7 +13,7 @@ describe('Closeout Labor Breakdown Factoring', () => {
         let hcui_navigationHelperUtil = new HCUI_NavigationHelperUtil();
         let closeoutHelper = new CloseoutHelper();
 
-        hcui_navigationHelperUtil.navigateToSummary();
+        hcui_navigationHelperUtil.navigateToSummaryAfterCreatingTakeoff();
 
     });
      

@@ -10,7 +10,7 @@ import { SystemsHelper } from '../../Apps/hcui-e2e/specHelperFiles/systems.helpe
 import { HeaderPage } from '../pages/ui-common/header.page';
 import { AllEstimatesPage } from '../pages/estimates/allEstimates.page';
 import { CloseoutHelper } from '../../Apps/hcui-e2e/specHelperFiles/closeout.helper';
-import { TicksheetPage } from '../pages/ticksheet/ticksheet.page';
+import { SystemsPicklistPage } from '../../common_e2e_files/pages/picklists/systems-picklist.page';
 
 
 
@@ -111,13 +111,28 @@ export class HCUI_NavigationHelperUtil {
 
     };
 
-    public navigateToSummary(): any {
+    public navigateToSummaryAfterCreatingTakeoff(): any {
 
         let closeoutHelper = new CloseoutHelper();
 
         this.navigateToAddSystem();
 
         closeoutHelper.helperMethodToCreateTakeoff();
+
+    };
+
+    public navigateToCloseoutAfterGettingToTakeoffPage(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+        let headerPage = new HeaderPage();
+
+        this.navigateToAddSystem();
+
+        systemsPicklistPage.clickNextBeginTakeoffButton();
+
+        headerPage.clickMenuOnTakeoffScreenButton();
+
+        headerPage.clickCloseoutLinkOnMenuOnTakeoffScreen();
 
     };
     

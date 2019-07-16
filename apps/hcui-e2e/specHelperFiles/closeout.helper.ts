@@ -562,6 +562,29 @@ export class CloseoutHelper {
         let result = closeoutBreakdownFactoringPage.returnDefiningBreakdownsText();
 
         return result;
+
     };
+
+    public closeoutLaborIndirectLaborAddIndirectLabor(): any {
+
+        let closeoutPage = new CloseoutPage();
+        let closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
+
+        closeoutPage.clickIndirectLaborStartButton();
+
+        closeoutIndirectLaborPage.clickAddIndirectLaborButton();
+
+        closeoutIndirectLaborPage.clickSpaceOffToTheRightOfGrid();
+
+    };
+
+    public verifyCloseoutLaborIndirectLaborAddIndirectLabor(): any {
+
+        let closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
+
+        let result = closeoutIndirectLaborPage.returnNewAddIndirectLaborDescription();
+
+        return result;
+    }
 
 }; // end CloseoutHelper
