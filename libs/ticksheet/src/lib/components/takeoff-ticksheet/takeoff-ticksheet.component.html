@@ -8,7 +8,7 @@
           <mep-drawing-select (drawingSelectedEvent)="onDrawingSelected($event)"></mep-drawing-select>
         </div>
 
-        <button class="btn btn-lg btn-block" id="btnSaveData" *ngIf="isEditing"
+        <button class="btn btn-lg btn-block btn-secondary" id="btnSaveData" *ngIf="isEditing"
           (click)="$event.stopPropagation; endRun();">
           End Takeoff
         </button>
@@ -325,7 +325,7 @@
 </dx-popup>
 
 <dx-popup [width]="400" [height]="355" [showTitle]="true" titleTemplate="titleTemp2" [dragEnabled]="true"
-  [(visible)]="addCustomSizeVisible" [resizeEnabled]="true" [shading]="false" [showCloseButton]="false"
+  [(visible)]="addCustomSizeVisible" [resizeEnabled]="true" [shading]="true" [showCloseButton]="false"
   (onInitialized)="onInitialized($event)">
   <div *dxTemplate="let data of 'content'" style="padding-left:4px; padding-right:4px;">
     <mep-new-size [sizeData]="customSizeItem" (createCustomSize)="onCreateCustomSize($event)"
