@@ -1,0 +1,10 @@
+<div class="contanier"[style.height]="gridContainerHeight"style="overflow:auto; margin: 0px 15px;" >
+  <div class="row align-items-center w-100 cost-type-rows m-0"*ngFor="let wbs of wbsData">
+     <wbs-item-row class="w-100" id="wbs-item-row"
+                             [wbs]="wbs"
+                             [moreMenuItems]="moreMenuItems"
+                             (onMoreMenu)="moreClicked($event, wbs)"
+                             >
+     </wbs-item-row>
+  </div>
+</div>

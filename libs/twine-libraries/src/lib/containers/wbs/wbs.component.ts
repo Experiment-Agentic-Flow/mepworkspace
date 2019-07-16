@@ -13,6 +13,7 @@ export class WbsComponent {
   // Tuple of [text, value]
   readonly breadcrumbItems: [string, string][] = [];
   wbsType: WbsTypeDto;
+  isNewLevel: Boolean;
 
   constructor(private systemWbsesFacade: SystemwbsesFacade) {
     this.wbsType = new WbsTypeDto();
@@ -26,7 +27,7 @@ export class WbsComponent {
   }
 
   addLevel() {
-    alert('TODO: Add Level 1');
+    this.isNewLevel = true;
   }
 
   setBreadcrumbs(libName: string) {
