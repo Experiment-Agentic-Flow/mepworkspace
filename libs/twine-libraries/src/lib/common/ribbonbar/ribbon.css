@@ -1,5 +1,6 @@
 .buttonIcon {
-  border: none;
+  outline: 0;
+  border: 0;
   background: none;
   padding: 8px 9px 8px 9px
 }
