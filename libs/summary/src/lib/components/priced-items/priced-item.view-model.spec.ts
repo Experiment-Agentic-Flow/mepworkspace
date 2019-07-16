@@ -144,7 +144,7 @@ describe('Priced Item View Model', () => {
     }
   });
 
-  fdescribe('round', () => {
+  describe('round', () => {
     const testData = [
       { value: 8.88, expected: 8.88 },
       { value: 1.005, expected: 1.01 },
