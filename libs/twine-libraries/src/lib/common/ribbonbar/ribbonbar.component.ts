@@ -24,11 +24,10 @@ export class RibbonBarComponent{
 }
 
   onResize() {
+    // TODO: Throttle resize events
     this.delayLayout(250);
   }
 
-  // TODO: Copy Menu's onMenuClicked???
-  
   private updateGroupWidths() {
     if (this.menuItem && this.menuItem.groups) {
         const children = $("#toolbar").find("> div");
@@ -40,7 +39,7 @@ export class RibbonBarComponent{
           }
         }
     }
-}
+  }
 
   // delay in ms
   private delayRefresh(delay: number) {

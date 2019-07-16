@@ -14,6 +14,7 @@ import { RibbonMenuCommand, RibbonButtonCommand, RibbonDropDownCommand, RibbonCo
 })
 export class EstimateComponent{
   estimateId: string;
+  // The only menu item since TWINE just needs toolbar (for now)
   menuItem: RibbonMenuCommand;
 
   constructor(
@@ -233,7 +234,7 @@ export class EstimateComponent{
   private sub: any;
 }
 
-// TODO: Move it out
+// TODO: Move these out
 export class SpreadsheetCommandNames  {
     static get HideColumn(): string { return "spreadsheet.HideColumn"; }
     static get UnhideColumnLeft(): string { return "spreadsheet.UnhideColumnLeft"; }
