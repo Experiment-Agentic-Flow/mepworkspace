@@ -6,7 +6,7 @@ import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
 
 
 
-describe('Closeout Labor Direct Labor Calculations Crew Cost Per Hour', () => {
+describe('Closeout Labor Direct Labor Calculations Average Cost per Hour', () => {
 
     beforeAll(() => {
 
@@ -36,7 +36,7 @@ describe('Closeout Labor Direct Labor Calculations Crew Cost Per Hour', () => {
 
     });
 
-    it('Test01 should have a Crew Cost Per Hour = $14.51',
+    it('Test01 should have a Average Cost per Hour = $14.51',
         () => {
             
             // Create instance of CloseoutHelper page object
