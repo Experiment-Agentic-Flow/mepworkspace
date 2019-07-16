@@ -1,5 +1,5 @@
 import { Component, ViewChild, ElementRef, Renderer2 } from "@angular/core";
-import { MenuGroup } from "./RibbonCommands"
+import { MenuGroup } from "../../../../../../../libs/twine-libraries/src/lib/common/ribbonbar/RibbonCommands"
 //import { ITwineNomenItem } from "../services/TwineNomenclature"
 
 @Component({
