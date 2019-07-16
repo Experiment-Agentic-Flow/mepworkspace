@@ -48,7 +48,10 @@ export class DataAccessMsdsService {
    * Gets product lines
    * @returns product lines
    */
-  async getProductLines(): Promise<Array<ProductLine>> {
+  async getProductLines(
+    discipline: string,
+    fitting: string
+  ): Promise<Array<ProductLine>> {
     const url =
       'https://dev-mepschemadataservice.mepdevelopment.com/api/v1/ProductLineCollections/list';
 
@@ -75,7 +78,10 @@ export class DataAccessMsdsService {
    * Gets manufacturers
    * @returns manufacturers
    */
-  async getManufacturers(): Promise<Array<FilterItem>> {
+  async getManufacturers(
+    discipline: string,
+    fitting: string
+  ): Promise<Array<FilterItem>> {
     const url =
       'https://dev-mepschemadataservice.mepdevelopment.com/api/v1/ManufacturerCollections/list';
     return await this.readDataFromApi(url);
