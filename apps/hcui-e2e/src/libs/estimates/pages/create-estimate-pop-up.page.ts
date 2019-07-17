@@ -9,23 +9,23 @@ export class CreateEstimatePopUpPage {
     imperialUnitRadioButton = browser.element.all(by.className('dx-radiobutton-icon')).first();
     metricUnitRadioButton = browser.element.all(by.className('dx-radiobutton-icon')).last();
 
-    selectImperialUnit() {
-        this.imperialUnitRadioButton.click();
+    async selectImperialUnit() {
+        await this.imperialUnitRadioButton.click();
     }
 
     selectMetricUnit() {
         this.metricUnitRadioButton.click();
     }
 
-    enterEstimateName(estimateName) {
-        this.estimateName.click();
-        this.estimateName.clear();
-        this.estimateName.sendKeys(estimateName);
+    async enterEstimateName(estimateName) {
+        await this.estimateName.click();
+        await this.estimateName.clear();
+        await this.estimateName.sendKeys(estimateName);
     }
 
-    saveEstimate() {
-        this.saveEstimateButton.click();
-        browserWaitUntilUrlIs(browser.baseUrl + '/drawings', 20000);
+    async saveEstimate() {
+        await this.saveEstimateButton.click();
+        await browserWaitUntilUrlIs(browser.baseUrl + '/drawings', 20000);
     }
 }
 

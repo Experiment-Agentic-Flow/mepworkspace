@@ -18,6 +18,7 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
   popupVisible: boolean;
   alive = true;
   sortedDrawings$: Observable<Drawing[]>;
+  sortedDigitalDrawings$: Observable<Drawing[]>;
 
   selectedId$ = this.drawingsFacade.selectedId$;
   @Output() drawingSelectedEvent = new EventEmitter<any>();
@@ -38,17 +39,18 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
   get uploadUrl() { return `${this.config.drawingsConvertURI}/convert` }
 
   ngOnInit() {
-    this.sortedDrawings$ =  combineLatest(this.drawingsFacade.selectedDrawing$, this.drawingsFacade.allDrawings$).pipe(
+    this.sortedDrawings$ = combineLatest(this.drawingsFacade.selectedDrawing$, this.drawingsFacade.allDrawings$).pipe(
       map(([selectedDrawing, allDrawings]) => {
-        if(allDrawings && allDrawings.length > 0) {
+        if (allDrawings && allDrawings.length > 0) {
           allDrawings = allDrawings.sort((a, b) => a.order > b.order ? 1 : a.order < b.order ? -1 : 0);
-          if(!selectedDrawing) { this.drawingsFacade.selectDrawing(allDrawings[0].id); }
+          if (!selectedDrawing) { this.drawingsFacade.selectDrawing(allDrawings[0].id); }
         }
         else { allDrawings = []; }
 
         return allDrawings;
-      })
-    );
+      }));
+
+    this.sortedDigitalDrawings$ = this.sortedDrawings$.pipe(map((drawings) => drawings.filter(drawing=>drawing.isPhysicalDrawing)));
 
     this.drawingsFacade.convertingDrawings$.pipe(
       watch("watch convertingDrawings$", 120),
