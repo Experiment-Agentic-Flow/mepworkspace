@@ -67,6 +67,7 @@
                    [includeOkCancel]="false"
                    [checkedItemIds]="logic.checkBoxComboBoxSelectedIds"
                    [source]="logic.comboBoxSource"
+                   [required]="logic.dataEntryInfo.isRequired"
                    (onClosed)="logic.onCheckboxComboClosed($event)"
                    (onChecked)="logic.onCheckboxComboChanged($event)">
         </check-box-combo-box>
