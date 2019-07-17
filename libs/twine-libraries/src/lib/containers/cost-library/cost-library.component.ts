@@ -2,6 +2,7 @@ import { Component, OnDestroy, OnInit, ViewChild, Input } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 // TODO: Add common to paths
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
+import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
 import { LibraryDto } from "apps/twineui/src/app/dto/library";
 import { CostCenterDto } from "apps/twineui/src/app/dto/costcenter";
 import { CostVM } from "apps/twineui/src/app/viewModel/cost";
@@ -64,7 +65,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     private wbsService: WbsService) {
     this.library = new LibraryDataVM();
 
-    this.costCenterInput.validateKey = () => this.validateCostCenterInputKey();
+    this.costCenterInput.validatorKey = () => this.validateCostCenterInputKey();
   }
 
   ngOnInit() {
@@ -113,6 +114,13 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.breadcrumbItems.push([LocalizationManager.getElementText("Generic_CostLibraries"), "/libraries"]);
     this.breadcrumbItems.push([libName, ""]);
     this.setFilterSource();
+  }
+
+  // May not needed if receiving SignalR for ME
+  onLibraryUpdated(value: LibraryDataDto){
+    this.library.name = this.breadcrumbItems[1][0] = value.name;
+    this.library.lastModified = value.lastModified;
+    this.library.lastModifiedBy = value.lastModifiedBy;
   }
 
   // this does not add the item to the DB.  The specifications call for the item to be added to the DB when the user gives the

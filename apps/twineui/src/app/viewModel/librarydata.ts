@@ -1,10 +1,10 @@
+// TODO: Rename file to reflect VM
 import { ItemVM } from "./item";
 import { WbsTypeVM } from "./wbstype";
 import { CostCenterVM } from "./costcenter";
 import { CostTypeVM } from "./costtype";
 import { WbsVM } from "./wbs";
 import { LibraryDataDto } from "../dto/librarydata";
-import { windowTime } from "rxjs/operators";
 
 export class LibraryDataVM {
     id: string;
@@ -18,6 +18,12 @@ export class LibraryDataVM {
     systemCostTypes: CostTypeVM[];
     formulas: {id: string, name: string}[]; // not sure it this will live here or not!
     enablePricing: boolean;
+    isOnline: boolean;
+
+    lastModified: Date;
+    lastModifiedBy: string;
+    // TODO: createdOn?
+    createdBy: string;
 
     // TODO: Remove when done sample lib
     static sampleId = "12345";
@@ -44,6 +50,11 @@ export class LibraryDataVM {
         vm.name = dto.name;
         vm.notes = dto.notes;
         vm.enablePricing = dto.enablePricing;
+        vm.isOnline = dto.isOnline;
+
+        vm.lastModified = dto.lastModified;
+        vm.lastModifiedBy = dto.lastModifiedBy;
+        vm.createdBy = dto.createdBy;
 
         if ( ! dto.costCenters)
             dto.costCenters = [];
