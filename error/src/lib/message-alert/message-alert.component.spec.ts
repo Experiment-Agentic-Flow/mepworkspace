@@ -4,12 +4,10 @@ import { MessageAlertComponent } from './message-alert.component';
 import { TranslateModule } from '@ngx-translate/core';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ErrorHandlerService } from 'libs/es/element-selector-shell/src/lib/error-handler.service';
-import { Subscription } from 'rxjs';
 
 describe('ErrorHandlerComponent', () => {
   let component: MessageAlertComponent;
   let fixture: ComponentFixture<MessageAlertComponent>;
-  let sub: Subscription;
   let translateService: TranslateService;
   let errorService: ErrorHandlerService;
   let spy: jasmine.Spy;
@@ -21,7 +19,6 @@ describe('ErrorHandlerComponent', () => {
       providers: [ErrorHandlerService]
     })
       .compileComponents();
-    sub = new Subscription();
   }));
 
   beforeEach(() => {
