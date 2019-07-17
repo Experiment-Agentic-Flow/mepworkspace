@@ -24,6 +24,7 @@ export class RibbonBarComponent{
 }
 
   onResize() {
+    // TODO: Throttle resize events
     this.delayLayout(250);
   }
 
@@ -38,7 +39,7 @@ export class RibbonBarComponent{
           }
         }
     }
-}
+  }
 
   // delay in ms
   private delayRefresh(delay: number) {
