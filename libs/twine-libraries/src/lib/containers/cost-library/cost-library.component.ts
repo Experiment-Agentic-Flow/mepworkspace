@@ -64,7 +64,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     private wbsService: WbsService) {
     this.library = new LibraryDataVM();
 
-    this.costCenterInput.validateKey = () => this.validateCostCenterInputKey();
+    this.costCenterInput.validatorKey = () => this.validateCostCenterInputKey();
   }
 
   ngOnInit() {
@@ -113,6 +113,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.breadcrumbItems.push([LocalizationManager.getElementText("Generic_CostLibraries"), "/libraries"]);
     this.breadcrumbItems.push([libName, ""]);
     this.setFilterSource();
+  }
+
+  onNameChanged(value: string){
+    this.breadcrumbItems[1][0] = value;
   }
 
   // this does not add the item to the DB.  The specifications call for the item to be added to the DB when the user gives the
