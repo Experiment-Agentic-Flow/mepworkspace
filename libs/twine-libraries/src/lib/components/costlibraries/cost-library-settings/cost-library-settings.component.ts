@@ -115,7 +115,6 @@ export class CostLibrarySettingsComponent {
             this.service.update(this.library.id, patch).subscribe(
                 () => {
                     this.library.name = newName;
-                    console.log(`changeName: libName=${this.library.name}`)
                     this.libIdNames[this.library.id] = newName;
                     this.isEditing = false;
                     this.nameChanged.emit(newName);
