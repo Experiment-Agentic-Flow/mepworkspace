@@ -109,6 +109,18 @@
   }
 }
 
+.searchAuditTextBoxFullScreen {
+  width: 370px;
+  display: flex;
+  margin-top: 5px;
+  padding-left: 10px;
+  border-radius: 0px;
+
+  & input {
+    border-radius: 0px;
+  }
+}
+
 #input_container {
   position: relative;
   margin: 0;
