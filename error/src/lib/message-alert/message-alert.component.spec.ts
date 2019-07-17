@@ -10,7 +10,8 @@ describe('ErrorHandlerComponent', () => {
   let component: MessageAlertComponent;
   let fixture: ComponentFixture<MessageAlertComponent>;
   let sub: Subscription;
-  let service: TranslateService;
+  let translateService: TranslateService;
+  let errorService: ErrorHandlerService;
   let spy: jasmine.Spy;
 
   beforeEach(async(() => {
@@ -21,15 +22,15 @@ describe('ErrorHandlerComponent', () => {
     })
       .compileComponents();
     sub = new Subscription();
-
   }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(MessageAlertComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    service = TestBed.get(TranslateService);
-    spy = spyOn(service, "use").and.callThrough();
+    translateService = TestBed.get(TranslateService);
+    errorService = TestBed.get(ErrorHandlerService);
+    spy = spyOn(translateService, "use").and.callThrough();
   });
 
   afterEach(() => {
@@ -40,7 +41,6 @@ describe('ErrorHandlerComponent', () => {
     expect((component as any).service).toBeTruthy();
   });
 
-  // spyOn(sub,"unsubscribe").and.callThrough();
   it('unsubscribes when destroyed', () => {
     let spy = spyOn(component.sub, "unsubscribe");
     component.ngOnDestroy();
@@ -53,11 +53,9 @@ describe('ErrorHandlerComponent', () => {
     expect(component.sub).toBeNull();
   })
 
-
   it('should use default language', () => {
-    spyOn(service, "getBrowserLang").and.returnValue('fr')
-    fixture = TestBed.createComponent(MessageAlertComponent);
-    component = fixture.componentInstance;
-    expect(spy).toHaveBeenCalledWith(service.getDefaultLang());
+    spyOn(translateService, "getBrowserLang").and.returnValue('fr')
+    component = new MessageAlertComponent(translateService, errorService);
+    expect(spy).toHaveBeenCalledWith(translateService.getDefaultLang());
   });
 });
