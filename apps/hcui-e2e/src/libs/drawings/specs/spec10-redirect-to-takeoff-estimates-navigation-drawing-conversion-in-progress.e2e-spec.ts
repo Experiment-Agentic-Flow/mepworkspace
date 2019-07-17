@@ -31,7 +31,7 @@ describe('Estimates navigation while conversion is in progress test', ()=>{
         drawingsPage.clickBackToEstimatesButton();
         await estimatesPage.clickOnEstimate(estimateName);
 
-        expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/drawings');
+        expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/ticksheet');
 
         browser.waitForAngularEnabled(true);
         done();

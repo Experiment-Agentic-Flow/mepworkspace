@@ -5,9 +5,11 @@ import { deleteDrawing } from '../utils/delete-drawings.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { uploadFilesOneByOne } from '../utils/upload-helper.util';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
+import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
 
 describe('Next select system button tests', ()=>{
     const drawingsPage = new DrawingsPage();
+    const secondaryNavigationPage = new SecondaryNavigationPage();
     const estimateName = generateUniqueName('Next: Select Syetsm Tests');
     
     beforeAll(async (done)=>{
@@ -20,34 +22,24 @@ describe('Next select system button tests', ()=>{
         //deleteAllEstimates();
     });
 
-    it('Test 1 - ensure that button is not clickable when no files are uploaded', ()=> {
-        drawingsPage.clickSelectSystemButton().then((result)=>{
-            expect(result).toBe(false);
-        })
-    });
-
-    it('Test 2 - ensure that button is disabled', ()=> {
-           expect(drawingsPage.selectSystemsButton.getAttribute('aria-disabled')).toBe('true');
-    });
-
-    it('Test 3 - ensure that button is enabled when a file is uploaded', ()=> {
+    it('Test 1 - ensure that button is enabled when a file is uploaded', async ()=> {
         uploadFilesOneByOne('E1.1 - Trimble WCO.pdf');
-        expect(drawingsPage.selectSystemsButton.isEnabled()).toBe(true);
+        const wasClicked = await drawingsPage.clickSelectSystemButton();
+
+        expect(wasClicked).toBe(true);
+        secondaryNavigationPage.clickDrawingsLink();
     });
 
-    it('Test 4 - ensure that button is not clickable when a file is deleted and list is empty', ()=> {
+    it('Test 2 - ensure that button is clickable when a file is deleted and list is empty', async ()=> {
         deleteDrawing(0);
-        drawingsPage.clickSelectSystemButton().then((result)=>{
-            expect(result).toBe(false);
-        })
-        expect(drawingsPage.selectSystemsButton.isEnabled()).toBe(true);
+        const wasClicked = await drawingsPage.clickSelectSystemButton();
+        expect(wasClicked).toBe(true);
+        secondaryNavigationPage.clickDrawingsLink();
     });
 
-    it('Test 5 - ensure that button is clickable when a file is uploaded and correct url is displayed when button is clicked', ()=> {
+    it('Test 3 - ensure that button is clickable when a file is uploaded and correct url is displayed when button is clicked', async ()=> {
         uploadFilesOneByOne('E4.05 Roof Level Power Plan.pdf');
-        drawingsPage.clickSelectSystemButton().then((result)=>{
-            expect(result).toBe(true);
-        })
-        expect(browser.getCurrentUrl()).toEqual(browser.baseUrl+'/picklist');
+        await drawingsPage.clickSelectSystemButton();
+        expect(browser.getCurrentUrl()).toEqual(browser.baseUrl +'/picklist');
     });
 })

@@ -3,107 +3,116 @@ import { async, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core
 import { GroupingComponent } from './grouping.component';
 import { By } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
-import { clickButton, selectValue, getOptions } from 'libs/test-helpers';
+import { clickButton, ngSelectValue } from 'libs/test-helpers';
+import { NgSelectModule, NgSelectComponent } from '@ng-select/ng-select';
 
 describe('GroupingComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [FormsModule],
+      imports: [FormsModule, NgSelectModule],
       declarations: [ GroupingComponent ]
     })
     .compileComponents();
   }));
 
-  it('should initially display a single select box with Choose grouping... selected', fakeAsync(() => {
+  it('should initially display a single select box with Add grouping... selected', () => {
     const fixture = TestBed.createComponent(GroupingComponent);
-    fixture.componentInstance.availableColumns = [{ name: 'One', dataField: 'one' }];
+    const available = [{ name: 'One', dataField: 'one'  }];
+    fixture.componentInstance.availableColumns = available
+    fixture.componentInstance.ngOnChanges({ availableColumns: <any>{ currentValue: available } });
     fixture.detectChanges();
-    tick();
 
-    const selects = fixture.debugElement.queryAll(By.css('select'));
+    const selects = fixture.debugElement.queryAll(By.css('ng-select'));
+
     expect(selects.length).toBe(1);
-    expect((<HTMLSelectElement>selects[0].nativeElement).selectedOptions[0].innerText).toBe('Choose grouping...');
-  }));
+    expect((<HTMLSelectElement>selects[0].nativeElement).innerText).toBe('Add grouping...');
+  });
 
   it('should add another select box when the last is selected', () => {
     const fixture = TestBed.createComponent(GroupingComponent);
-    fixture.componentInstance.availableColumns = [{ name: 'One', dataField: 'one'  }, { name: 'Two', dataField: 'two'  }, { name: 'Three', dataField: 'three'  }];
+    const available = [{ name: 'One', dataField: 'one'  }, { name: 'Two', dataField: 'two'  }, { name: 'Three', dataField: 'three'  }];
+    fixture.componentInstance.availableColumns = available
+    fixture.componentInstance.ngOnChanges({ availableColumns: <any>{ currentValue: available } });
     fixture.detectChanges();
 
-    selectValue(fixture, '#group-select-0', 'one');
-    selectValue(fixture, '#group-select-1', 'two');
+    ngSelectValue(fixture, '#group-select-0', available[0]);
+    ngSelectValue(fixture, '#group-select-1', available[1]);
 
-    const selects = fixture.debugElement.queryAll(By.css('select'));
+    const selects = fixture.debugElement.queryAll(By.css('ng-select'));
     expect(selects.length).toBe(3);
   });
 
   it('should NOT add another a select box when a selection is changed', () => {
     const fixture = TestBed.createComponent(GroupingComponent);
-    fixture.componentInstance.availableColumns = [{ name: 'One', dataField: 'one'  }, { name: 'Two', dataField: 'two'  }, { name: 'Three', dataField: 'three'  }];
+    const available = [{ name: 'One', dataField: 'one'  }, { name: 'Two', dataField: 'two'  }, { name: 'Three', dataField: 'three'  }];
+    fixture.componentInstance.availableColumns = available
+    fixture.componentInstance.ngOnChanges({ availableColumns: <any>{ currentValue: available } });
     fixture.detectChanges();
 
-    selectValue(fixture, '#group-select-0', 'one');
-    selectValue(fixture, '#group-select-0', 'two');
+    ngSelectValue(fixture, '#group-select-0', available[0]);
+    ngSelectValue(fixture, '#group-select-0', available[1]);
 
-    const selects = fixture.debugElement.queryAll(By.css('select'));
+    const selects = fixture.debugElement.queryAll(By.css('ng-select'));
     expect(selects.length).toBe(2);
   });
 
   it('it should NOT allow the user to select previously selected columns', () => {
     const fixture = TestBed.createComponent(GroupingComponent);
-    fixture.componentInstance.availableColumns = [{ name: 'One', dataField: 'one'  }, { name: 'Two', dataField: 'two'  }, { name: 'Three', dataField: 'three'  }];
+    const available = [{ name: 'One', dataField: 'one'  }, { name: 'Two', dataField: 'two'  }, { name: 'Three', dataField: 'three'  }];
+    fixture.componentInstance.availableColumns = available
+    fixture.componentInstance.ngOnChanges({ availableColumns: <any>{ currentValue: available } });
     fixture.detectChanges();
 
-    selectValue(fixture, '#group-select-0', 'one');
+    ngSelectValue(fixture, '#group-select-0', available[0]);
 
-    // The first option is a placeholder
-    expect(getOptions(fixture, '#group-select-1').slice(1)).toEqual(['two', 'three']);
+    const comp = fixture.debugElement.query(By.css('#group-select-1')).injector.get(NgSelectComponent);
+    expect(comp.items).toEqual([{ name: 'Two', dataField: 'two'  }, { name: 'Three', dataField: 'three'  }]);
   });
 
   it('it should clear subsequent selections when a previous selection is changed', () => {
     const fixture = TestBed.createComponent(GroupingComponent);
-    fixture.componentInstance.availableColumns = [{ name: 'One', dataField: 'one'  }, { name: 'Two', dataField: 'two'  }, { name: 'Three', dataField: 'three'  }];
+    const available = [{ name: 'One', dataField: 'one'  }, { name: 'Two', dataField: 'two'  }, { name: 'Three', dataField: 'three'  }];
+    fixture.componentInstance.availableColumns = available
+    fixture.componentInstance.ngOnChanges({ availableColumns: <any>{ currentValue: available } });
     fixture.detectChanges();
 
-    selectValue(fixture, '#group-select-0', 'one');
+    ngSelectValue(fixture, '#group-select-0', available[0]);
+    ngSelectValue(fixture, '#group-select-1', available[1]);
+    ngSelectValue(fixture, '#group-select-0', available[2]);
 
-    selectValue(fixture, '#group-select-1', 'two');
-
-    selectValue(fixture, '#group-select-0', 'three');
-
-    expect(fixture.debugElement.queryAll(By.css('select')).length).toEqual(2);
+    expect(fixture.debugElement.queryAll(By.css('ng-select')).length).toEqual(2);
   });
 
   it('it should not add another select when all available columns have been selected', () => {
     const fixture = TestBed.createComponent(GroupingComponent);
-    fixture.componentInstance.availableColumns = [{ name: 'One', dataField: 'one'  }, { name: 'Two', dataField: 'two'  }, { name: 'Three', dataField: 'three'  }];
+    const available = [{ name: 'One', dataField: 'one'  }, { name: 'Two', dataField: 'two'  }, { name: 'Three', dataField: 'three'  }];
+    fixture.componentInstance.availableColumns = available
+    fixture.componentInstance.ngOnChanges({ availableColumns: <any>{ currentValue: available } });
     fixture.detectChanges();
 
-    selectValue(fixture, '#group-select-0', 'one');
+    ngSelectValue(fixture, '#group-select-0', available[0]);
+    ngSelectValue(fixture, '#group-select-1', available[1]);
+    ngSelectValue(fixture, '#group-select-2', available[2]);
 
-    selectValue(fixture, '#group-select-1', 'two');
-
-    selectValue(fixture, '#group-select-2', 'three');
-
-    const selects = fixture.debugElement.queryAll(By.css('select'));
+    const selects = fixture.debugElement.queryAll(By.css('ng-select'));
     expect(selects.length).toBe(3);
   });
 
   it('should fire the selectedColumnsChanged event when the selection changes', () => {
     const fixture = TestBed.createComponent(GroupingComponent);
-    fixture.componentInstance.availableColumns = [{ name: 'One', dataField: 'one'  }, { name: 'Two', dataField: 'two'  }, { name: 'Three', dataField: 'three'  }];
+    const available = [{ name: 'One', dataField: 'one'  }, { name: 'Two', dataField: 'two'  }, { name: 'Three', dataField: 'three'  }];
+    fixture.componentInstance.availableColumns = available
+    fixture.componentInstance.ngOnChanges({ availableColumns: <any>{ currentValue: available } });
     fixture.detectChanges();
 
     const emits = [];
     fixture.componentInstance.selectedColumnsChange.subscribe(v => emits.push(v))
 
-    selectValue(fixture, '#group-select-0', 'one');
+    ngSelectValue(fixture, '#group-select-0', available[0]);
+    ngSelectValue(fixture, '#group-select-1', available[1]);
+    ngSelectValue(fixture, '#group-select-2', available[2]);
 
-    selectValue(fixture, '#group-select-1', 'two');
-
-    selectValue(fixture, '#group-select-2', 'three');
-
-    selectValue(fixture, '#group-select-0', 'two');
+    ngSelectValue(fixture, '#group-select-0', available[1]);
 
     expect(emits).toEqual([
       ['one'],
@@ -115,47 +124,57 @@ describe('GroupingComponent', () => {
 
   it('should remove all selections if the available columns list changes', () => {
     const fixture = TestBed.createComponent(GroupingComponent);
-    fixture.componentInstance.availableColumns = [{ name: 'One', dataField: 'one'  }, { name: 'Two', dataField: 'two'  }, { name: 'Three', dataField: 'three'  }];
+    let available = [{ name: 'One', dataField: 'one'  }, { name: 'Two', dataField: 'two'  }, { name: 'Three', dataField: 'three'  }];
+    fixture.componentInstance.availableColumns = available
+    fixture.componentInstance.ngOnChanges({ availableColumns: <any>{ currentValue: available } });
     fixture.detectChanges();
 
-    selectValue(fixture, '#group-select-0', 'one');
+    ngSelectValue(fixture, '#group-select-0', available[0]);
+    ngSelectValue(fixture, '#group-select-1', available[1]);
+    ngSelectValue(fixture, '#group-select-2', available[2]);
 
-    selectValue(fixture, '#group-select-1', 'two');
-
-    selectValue(fixture, '#group-select-2', 'three');
-
-    fixture.componentInstance.availableColumns =[{ name: 'One', dataField: 'one'  }, { name: 'Four', dataField: 'four'  }];;
-    fixture.componentInstance.ngOnChanges(<any>{ availableColumns: { } })
+    available = [{ name: 'One', dataField: 'one'  }, { name: 'Four', dataField: 'four'  }];
+    fixture.componentInstance.availableColumns = available;
+    fixture.componentInstance.ngOnChanges(<any>{ availableColumns: { currentValue: available } })
     fixture.detectChanges();
 
-    expect(fixture.debugElement.queryAll(By.css('select')).length).toBe(1);
+    expect(fixture.debugElement.queryAll(By.css('ng-select')).length).toBe(1);
   });
 
   it('should not display the initial select box if there are no available columns', () => {
     const fixture = TestBed.createComponent(GroupingComponent);
     fixture.detectChanges();
 
-    const selects = fixture.debugElement.queryAll(By.css('select'));
+    const selects = fixture.debugElement.queryAll(By.css('ng-select'));
     expect(selects.length).toBe(0);
   });
 
   it('should reflect changes to selectedColumns', fakeAsync(() => {
     const fixture = TestBed.createComponent(GroupingComponent);
-    fixture.componentInstance.availableColumns = [{ name: 'One', dataField: 'one'  }, { name: 'Two', dataField: 'two'  }, { name: 'Three', dataField: 'three'  }];
+    const available = [{ name: 'One', dataField: 'one'  }, { name: 'Two', dataField: 'two'  }, { name: 'Three', dataField: 'three'  }];
+    fixture.componentInstance.availableColumns = available
+    fixture.componentInstance.ngOnChanges({ availableColumns: <any>{ currentValue: available } });
     fixture.detectChanges();
 
-    fixture.componentInstance.selectedColumns = ['two', 'one'];
-    fixture.componentInstance.ngOnChanges(<any>{ selectedColumns: { currentValue: ['two', 'one'] } })
+    const selected = ['two', 'one']
+    fixture.componentInstance.selectedColumns = selected;
+    fixture.componentInstance.ngOnChanges(<any>{ selectedColumns: { currentValue: selected } })
     fixture.detectChanges();
     tick();
+    fixture.detectChanges();
 
-    expect(fixture.debugElement.query(By.css('#group-select-0')).nativeElement.value).toBe('two');
-    expect(fixture.debugElement.query(By.css('#group-select-1')).nativeElement.value).toBe('one');
+    const select1 = fixture.debugElement.query(By.css('#group-select-0')).injector.get(NgSelectComponent);
+    const select2 = fixture.debugElement.query(By.css('#group-select-1')).injector.get(NgSelectComponent);
+
+    expect(select1.selectedValues).toEqual([{ name: 'Two', dataField: 'two'  }]);
+    expect(select2.selectedValues).toEqual([{ name: 'One', dataField: 'one'  }]);
   }));
 
   it('should filter selectedColumns to contain only columns in availableColumns', fakeAsync(() => {
     const fixture = TestBed.createComponent(GroupingComponent);
-    fixture.componentInstance.availableColumns = [{ name: 'One', dataField: 'one'  }, { name: 'Two', dataField: 'two'  }, { name: 'Three', dataField: 'three'  }];
+    const available = [{ name: 'One', dataField: 'one'  }, { name: 'Two', dataField: 'two'  }, { name: 'Three', dataField: 'three'  }];
+    fixture.componentInstance.availableColumns = available
+    fixture.componentInstance.ngOnChanges({ availableColumns: <any>{ currentValue: available } });
     fixture.detectChanges();
 
     fixture.componentInstance.selectedColumns = ['two', 'one', 'not a column'];
@@ -166,14 +185,14 @@ describe('GroupingComponent', () => {
 
   it('should clear all groups when the clear all button is clicked', () => {
     const fixture = TestBed.createComponent(GroupingComponent);
-    fixture.componentInstance.availableColumns = [{ name: 'One', dataField: 'one'  }, { name: 'Two', dataField: 'two'  }, { name: 'Three', dataField: 'three'  }];
+    const available = [{ name: 'One', dataField: 'one'  }, { name: 'Two', dataField: 'two'  }, { name: 'Three', dataField: 'three'  }];
+    fixture.componentInstance.availableColumns = available
+    fixture.componentInstance.ngOnChanges({ availableColumns: <any>{ currentValue: available } });
     fixture.detectChanges();
 
-    selectValue(fixture, '#group-select-0', 'one');
-
-    selectValue(fixture, '#group-select-1', 'two');
-
-    selectValue(fixture, '#group-select-2', 'three');
+    ngSelectValue(fixture, '#group-select-0', available[0]);
+    ngSelectValue(fixture, '#group-select-1', available[1]);
+    ngSelectValue(fixture, '#group-select-2', available[2]);
     
     const emits = [];
     fixture.componentInstance.selectedColumnsChange.subscribe(v => emits.push(v));
@@ -186,23 +205,22 @@ describe('GroupingComponent', () => {
   });
 
   it('should remove the selected grouping when the clear group button is clicked', () => {
-
     const fixture = TestBed.createComponent(GroupingComponent);
-    fixture.componentInstance.availableColumns = [{ name: 'One', dataField: 'one'  }, { name: 'Two', dataField: 'two'  }, { name: 'Three', dataField: 'three'  }];
+    const available = [{ name: 'One', dataField: 'one'  }, { name: 'Two', dataField: 'two'  }, { name: 'Three', dataField: 'three'  }];
+    fixture.componentInstance.availableColumns = available
+    fixture.componentInstance.ngOnChanges({ availableColumns: <any>{ currentValue: available } });
     fixture.detectChanges();
 
-    selectValue(fixture, '#group-select-0', 'one');
-
-    selectValue(fixture, '#group-select-1', 'two');
-
-    selectValue(fixture, '#group-select-2', 'three');
+    ngSelectValue(fixture, '#group-select-0', available[0]);
+    ngSelectValue(fixture, '#group-select-1', available[1]);
+    ngSelectValue(fixture, '#group-select-2', available[2]);
 
     const emits = [];
     fixture.componentInstance.selectedColumnsChange.subscribe(v => emits.push(v));
 
     clickButton(fixture, '#group-clear-1');
 
-    expect(fixture.componentInstance.selectedColumns.filter(column=>column==='two').length).toEqual(0);
-    expect(emits).toEqual([['one','three']]);    
+    expect(fixture.componentInstance.selectedColumns.filter(column => column === 'two').length).toEqual(0);
+    expect(emits).toEqual([['one','three']]);   
   });
 });

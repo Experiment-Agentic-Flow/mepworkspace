@@ -11,17 +11,21 @@ import { RibbonDropDownCommand } from "./RibbonCommands"
 export class RibbonDropDownComponent
 {
     @Input() command: RibbonDropDownCommand;
+    
+    ngOnInit() {
+        this.popupName = `#${this.command.name}-popup`;
+    }
 
     onClick() {
-        const popup = $(`#${this.command.name}-popup`);
+        const popup = $(this.popupName);
         if (popup.css("display") === "none") {
             popup.show();
 
             // Left align popup w/ me
             const me = $(`#${this.command.name}`);
             const pos = me.position();
-            // TODO: Align right if inside More
-            const delta = 0;//+ me.innerWidth() - popup.innerWidth();
+            // Align right if inside More (icons may be in 2 lines)
+            const delta = this.command.inMore? me.innerWidth() - popup.innerWidth() : 0;
             popup.css("left", pos.left + delta);
             popup.css("top", pos.top + Object.defaultIfUndefined<number>(me.innerHeight(), 0));
         } else {
@@ -30,9 +34,13 @@ export class RibbonDropDownComponent
     }
 
     onClickItem(item: any) {
-        this.command.selectedItem = item;
+        this.command.selectedIndex = this.command.items.indexOf(item);
         // TODO: Command executer
     }
 
-    // TODO: Close popup for esc/clickOut/etc.
+    onFocusOut() {
+        $(this.popupName).hide();
+    }
+
+    private popupName: string;
 }
