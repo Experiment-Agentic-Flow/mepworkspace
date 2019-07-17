@@ -48,10 +48,9 @@ export class TreeViewComponent implements OnInit {
   }
 
   selectItem(event) {
-    console.log(event);
     this.store.dispatch(
-      fromESShellAction.changeDiscipline({
-        newDiscipline: event.itemData.id
+      fromESShellAction.selectProductLine({
+        selectedProductline: event.itemData.id
       })
     );
   }

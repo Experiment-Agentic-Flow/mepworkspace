@@ -13,7 +13,6 @@ export interface ESState {
   discipline: string;
   fitting: string;
   selectedProductLine: string;
-  url: string;
   manufacturers: FilterItem[];
   productLines: FilterItem[];
 }
@@ -21,20 +20,14 @@ export interface ESState {
 export const initialState: ESState = {
   discipline: 'Piping',
   fitting: 'Bend',
-  url: '',
   manufacturers: [],
   productLines: [],
   selectedProductLine: ''
 };
 
 // SELECTORS
-export const selectUrl = (state: ESState) => state.url;
 export const getFeatureState = createFeatureSelector<ESState>(
   'ElementSelector'
-);
-export const getUrl = createSelector(
-  getFeatureState,
-  state => state.url
 );
 
 export const getManufacturersAndPls = createSelector(
@@ -60,10 +53,6 @@ const elementSelectorReducer = createReducer(
   on(ESActions.changeFitting, (state, { newFitting }) => ({
     ...state,
     fitting: newFitting
-  })),
-  on(ESActions.changeUrl, (state, { newUrl }) => ({
-    ...state,
-    url: newUrl
   })),
   on(ESActions.initialLoad, (state, { newDiscipline, newFitting }) => ({
     ...state,
