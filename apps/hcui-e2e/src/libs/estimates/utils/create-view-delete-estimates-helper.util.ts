@@ -45,7 +45,7 @@ export function deleteAllEstimates(): any {
                 estimatesPage.getDeleteEstimateButtonElement(estimateName).click();
 
                 browserWaitUntilVisibilityOf(estimatesPage.deleteEstimatePopUp, 1000);
-                estimatesPage.deleteEstimatePopUp.click();
+                //estimatesPage.deleteEstimatePopUp.click();
 
                 browser.actions().mouseMove(estimatesPage.deleteButtonOnDeleteEstimateDialogue).perform();
                 estimatesPage.deleteButtonOnDeleteEstimateDialogue.click();

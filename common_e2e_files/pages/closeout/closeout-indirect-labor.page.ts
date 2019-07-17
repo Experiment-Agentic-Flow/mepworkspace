@@ -15,6 +15,7 @@ export class CloseoutIndirectLaborPage {
 
     // Buttons
     addIndirectLaborButton = element(by.id('btnAddLabor'));
+    deleteEstimatorTrashCan = element.all(by.id('deleteIndirectLaborImage')).get(2);
     
     // space off to the right of grid
     spaceOffToTheRightOfGrid = element(by.css('[class="col py-2"]'));
@@ -76,6 +77,24 @@ export class CloseoutIndirectLaborPage {
         browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.newAddIndirectLaborDescription);
 
         return this.newAddIndirectLaborDescription.getText();
+
+    };
+
+    public clickDeleteEstimatorTrashCan(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.deleteEstimatorTrashCan);
+
+        this.deleteEstimatorTrashCan.click();
+
+    };
+
+    public returnIsEstimatorDescriptionPresent(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilInvisibilityOf(CloseoutIndirectLaborPage.timeout, this.estimatorDescription);
+
+        return this.estimatorDescription.isPresent();
 
     };
  

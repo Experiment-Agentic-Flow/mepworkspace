@@ -21,7 +21,7 @@ describe('Delete drawing tests', () => {
     });
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     });
 
     it('Test 1 - ensure that delete drawing can be canceled by clicking No', () => {

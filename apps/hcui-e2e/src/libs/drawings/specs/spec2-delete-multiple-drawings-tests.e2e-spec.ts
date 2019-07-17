@@ -22,7 +22,7 @@ describe('Delete multiple drawings tests', () => {
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     });
 
     it('Test 1 - ensure that multiple drawings can be deleted one by one', () => {
