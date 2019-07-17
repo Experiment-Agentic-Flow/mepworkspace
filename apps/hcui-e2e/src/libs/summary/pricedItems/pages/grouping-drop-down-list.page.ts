@@ -17,11 +17,11 @@ export class GroupingDropDownList {
     }
 
     async groupByColumn(column: PricedItemsGridColumns, groupLevel: number) {
+        
         await this.getAllGroupByColumnElementsInDropDownList(groupLevel).filter((group) => {
             return group.getText().then((groupValue) => {
                 if(column === PricedItemsGridColumns.Drawing){
                     return groupValue.replace(' ', '').toLowerCase() === 'drawing';
-
                 }else{
                     return groupValue.replace(' ', '').toLowerCase() === column.toLowerCase();
                 }                

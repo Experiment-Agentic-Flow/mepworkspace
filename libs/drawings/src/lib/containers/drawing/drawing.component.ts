@@ -1,6 +1,6 @@
 import { Component, OnInit, ChangeDetectionStrategy, OnDestroy } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { map, delay } from 'rxjs/operators';
+import { map, delay, tap } from 'rxjs/operators';
 import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
 import { DrawingsConfig } from '../../config/drawings.config';
 import { DrawingsFacade } from '../../+state/drawings.facade';
@@ -35,9 +35,9 @@ export class DrawingComponent implements OnInit {
   
   public showContinueWithoutDrawings$: Observable<boolean>;
   
-  get canSelectSystems$(): Observable<boolean> {
+  get showSelectSystems$(): Observable<boolean> {
     return this.drawingsFacade.allDrawings$.pipe(
-      map(drawings => drawings.length > 0));
+      map(drawings => drawings.filter(x=> x.isPhysicalDrawing).length > 0), tap((val) => "can select systems is: " + val));
   }
 
   get uploadUrl() { return `${this.config.drawingsConvertURI}/convert` }

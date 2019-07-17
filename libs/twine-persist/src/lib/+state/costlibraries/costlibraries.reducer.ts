@@ -81,6 +81,15 @@ export function costLibrariesReducer(
       //console.log("CL created:", action.payload.id);
       break;
     }
+    case CostLibrariesActionTypes.CostLibraryCreateError: {
+      state = {
+        ...state,
+        // costLibraryList: [...state.costLibraryList, action.payload],
+        error: action.payload
+      };
+      //console.log("CL created:", action.payload.id);
+      break;
+    }
     case CostLibrariesActionTypes.GotLibraryForSpreadsheet: {
       state = {
         ...state,
