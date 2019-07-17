@@ -43,19 +43,20 @@ export function uploadSingleFile(drawingName: string) {
     drawingsPage.uploadSelectedFilesInput.sendKeys(drawingFilePath);
 }
 
-export function uploadFilesOneByOne(...fileNames): any {
+export async function uploadFilesOneByOne(...fileNames) {
     const drawingsPage = new DrawingsPage();
-    fileNames.forEach((fileName) => {
-        const pathToDrawings = '../../../../test-data/pdf-drawings/';
-        const fileToUpload = pathToDrawings + fileName;
+    const pathToDrawings = '../../../../test-data/pdf-drawings/';
+    for(let i=0; i <= fileNames.length-1; i++){
+        const fileToUpload = pathToDrawings + fileNames[i];
         const absolutePath = path.resolve(__dirname, fileToUpload);
-        drawingsPage.uploadSelectedFilesInput.sendKeys(absolutePath);
+        await drawingsPage.uploadSelectedFilesInput.sendKeys(absolutePath);
 
-        browserWaitUntilVisibilityOf(drawingsPage.allDrawingsInTheDrawingList.last(), 15000);
-    });
+        await browserWaitUntilVisibilityOf(drawingsPage.allDrawingsInTheDrawingList[i], 15000);
+    };
 
-    drawingsPage.getNumberOfDrawingsInTheList().then((count) => {
+    await drawingsPage.getNumberOfDrawingsInTheList().then((count) => {
         const rowNumber = count - 1;
         browserWaitUntilElementIsClickable(drawingsPage.getDrawingThumbnailElement(rowNumber), 150000);
     })
 }
+
