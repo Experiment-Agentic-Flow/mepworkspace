@@ -1,4 +1,13 @@
-import { Component, OnInit, Input, EventEmitter, AfterViewChecked, Output, ChangeDetectorRef, SimpleChanges } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  Input,
+  EventEmitter,
+  AfterViewChecked,
+  Output,
+  ChangeDetectorRef,
+  SimpleChanges
+} from '@angular/core';
 import { SystemwbsesFacade, CostCenter } from '@hcworkspace/twine-persist';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { WbsTypeDto } from '../../../../../../../apps/twineui/src/app/dto/wbstype';
@@ -7,13 +16,13 @@ import { LocalizationManager } from '../../../common/localization/LocalizationMa
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 import { DropdownItem } from '../../../common/BaseDropdown';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
-import 'rxjs/add/operator/map'
+import 'rxjs/add/operator/map';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { Router } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 import { ItemRow } from '../../costlibraries/ItemRowContainer/item-row';
-import { ItemVM as Item} from 'apps/twineui/src/app/viewModel/item';
+import { ItemVM as Item } from 'apps/twineui/src/app/viewModel/item';
 import { RowHelper, ItemRowService } from '../../../utils/row-helper/row-helper';
 import { WbsVM as WbsItem, WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
 import { LibraryDataVM } from 'apps/twineui/src/app/viewModel/librarydata';
@@ -27,6 +36,7 @@ import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
 import { CostVM } from 'apps/twineui/src/app/viewModel/cost';
 import { FieldUtils } from '../../../utils/fieldutils/fieldutils';
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
+import { HierarchyLevel } from '../../costlibraries/wbs-create/wbs-create.component';
 
 @Component({
   selector: 'wbs-items-container',
@@ -39,43 +49,72 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   public description: TextInputLogic;
 
   @Input() isNewLevel: Boolean;
+  levelGroup: HierarchyLevelsGroup[] = [];
 
   constructor() {
     this.description = new TextInputLogic();
   }
 
   ngOnInit() {
-    var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
+    const moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
     moreMenuItems.key = MoreKeys.Delete;
     this.moreMenuItems.push(moreMenuItems);
 
-    var wbs = new WbsVM();
-    this.wbsData.push(wbs);
+    const initalLevels = this.createMockWbsLevels();
+
+    const hierarchyLevelsGroupObj = new HierarchyLevelsGroup();
+    hierarchyLevelsGroupObj.levels = initalLevels;
+
+    this.levelGroup.push(hierarchyLevelsGroupObj);
   }
 
-  ngAfterViewChecked() {
+  createMockWbsLevels(): HierarchyLevel[] {
+    const wbsLevels = [];
+    let hierarchyMockLevel = new HierarchyLevel();
+    hierarchyMockLevel.id = 1;
+    hierarchyMockLevel.name = new TextInputLogic();
+    hierarchyMockLevel.name.value = 'Division';
+    wbsLevels.push(hierarchyMockLevel);
+
+    hierarchyMockLevel = new HierarchyLevel();
+    hierarchyMockLevel.id = 2;
+    hierarchyMockLevel.name = new TextInputLogic();
+    hierarchyMockLevel.name.value = 'Major';
+    wbsLevels.push(hierarchyMockLevel);
+
+    hierarchyMockLevel = new HierarchyLevel();
+    hierarchyMockLevel.id = 3;
+    hierarchyMockLevel.name = new TextInputLogic();
+    hierarchyMockLevel.name.value = 'Minor';
+    wbsLevels.push(hierarchyMockLevel);
+
+    return wbsLevels;
   }
+
+  ngAfterViewChecked() {}
 
   // Its first call is before ngOnInit's
   ngOnChanges(changes: SimpleChanges) {
     if (changes) {
-      if(this.isNewLevel)
-      this.addLevel();
+      if (this.isNewLevel) this.addLevel();
     }
   }
 
-  addLevel(){
+  addLevel() {
     if (!this.adding) {
-      var wbs = new WbsVM();
-      this.wbsData.push(wbs);
+      const newWbsLevel = this.createMockWbsLevels();
+      const hierarchyLevelsGroupObj = new HierarchyLevelsGroup();
+      hierarchyLevelsGroupObj.levels = newWbsLevel;
+
+      this.levelGroup.push(hierarchyLevelsGroupObj);
     }
   }
   moreClicked(key: string, wbs: WbsVM) {
     if (key == 'delete') {
-      alert("TODO: delete wbs")
+      alert('TODO: delete wbs');
     }
     if (key == 'duplicate') {
-      alert("TODO: duplicate wbs")
+      alert('TODO: duplicate wbs');
     }
   }
 
@@ -84,6 +123,13 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
   get gridContainerHeight(): string {
-    return window.document.body.clientHeight - 280 + "px";
+    return window.document.body.clientHeight - 280 + 'px';
   }
+}
+
+export class HierarchyLevelsGroup {
+  levels: HierarchyLevel[] = [];
+  name: TextInputLogic;
+  id: number;
+  label: string;
 }

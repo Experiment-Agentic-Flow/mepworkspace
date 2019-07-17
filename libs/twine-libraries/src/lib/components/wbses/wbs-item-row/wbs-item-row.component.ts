@@ -23,6 +23,7 @@ import { ItemDto } from 'apps/twineui/src/app/dto/item';
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 import { WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { HierarchyLevel } from '../../costlibraries/wbs-create/wbs-create.component';
 
 @Component({
   selector: 'wbs-item-row',
@@ -33,6 +34,8 @@ export class WbsItemRowComponent implements OnInit {
   @Input() wbs: WbsVM;
   @Input() moreMenuItems: DropdownItem[];
 
+  @Input() wbsLevel: HierarchyLevel;
+
   @Output() onNewRow = new EventEmitter<string>();
   @Output() onUpdatedRow = new EventEmitter<WbsVM>();
   @Output() onMoreMenu = new EventEmitter<string>();
@@ -40,6 +43,7 @@ export class WbsItemRowComponent implements OnInit {
   public allWbses: WbsVM[];
   public description: TextInputLogic;
   public code: TextInputLogic;
+  moreItems: DropdownItem[] = [];
   public wbsDescriptionMaxLength = WbsDto.constraints.name.maxLength;
   public wbsDescriptionMinLength = WbsDto.constraints.name.minLength;
   public wbsCodeMaxLength = WbsDto.constraints.code.maxLength;
@@ -47,9 +51,15 @@ export class WbsItemRowComponent implements OnInit {
   constructor() {
     this.description = new TextInputLogic();
     this.code = new TextInputLogic();
+    this.description.validateKey = () => this.validateDescriptionKey();
+    this.description.validateBlur = () => this.validateDescriptionBlur();
   }
 
   ngOnInit() {
+
+    var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
+    moreMenuItems.key = MoreKeys.Delete;
+    this.moreItems.push(moreMenuItems);
 
   }
 
@@ -82,11 +92,12 @@ export class WbsItemRowComponent implements OnInit {
     }
 
     const desc = this.description.value.trim();
+    const code = this.code.value.trim();
 
     if (this.isNewRow) {
-      const costTypeDto = new WbsDto();
-      // const costTypeDto = this.wbs.toDto();
-      costTypeDto.name = desc;
+      const wbsDto = new WbsDto();
+      wbsDto.name = desc;
+      wbsDto.code = code
 
       //TODO: save wbs
 
@@ -124,10 +135,6 @@ export class WbsItemRowComponent implements OnInit {
     // if the trim is diff from what the user entered, force the trim into the textInput
     if (trim != textLogic.value)
       textLogic.setValueDirect(trim);
-
-    //let values = new CostTypeDto();
-    //values[costFieldName] = trim;
-    //this.costType[costFieldName] = trim;
 
     const patch = new JsonPatch();
     patch.replace(fieldName, trim);
@@ -178,6 +185,72 @@ export class WbsItemRowComponent implements OnInit {
     this.onMoreMenu.emit(key);
   }
 
+  validateDescriptionKey(): boolean {
+    if (this.description.value.length > this.wbsDescriptionMaxLength) {
+      this.description.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      this.description.errorArgs = { maxLength: this.wbsDescriptionMaxLength };
+      return false;
+    }
+
+    if (this.description.value.length > 0 && this.description.value.length < this.wbsDescriptionMinLength) {
+      this.description.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+      this.description.errorArgs = { minLength: this.wbsDescriptionMinLength };
+      return false;
+    }
+
+    this.description.errorCode = '';
+    return true;
+  }
+
+  validateNameBlur(): boolean {
+    if (!this.description.hasValue || this.description.value.trim() == '') {
+      this.description.errorCode = 'FieldDataError_FieldIsRequired';
+      return false;
+    }
+
+    if (this.description.dirty && this.description.value != undefined) {
+      let trim = this.description.value.trim();
+      if (this.description.value != trim)
+        this.description.value = trim;
+
+      // better to check min length on Blur rather than Key
+      if (this.description.value.length < this.wbsDescriptionMinLength) {
+        this.description.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+        this.description.errorArgs = { minLength: this.wbsDescriptionMinLength };
+        return false;
+      }
+
+      if (this.description.value.length > this.wbsDescriptionMaxLength) {
+        this.description.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+        this.description.errorArgs = { maxLength: this.wbsDescriptionMaxLength };
+        return false;
+      }
+
+      if (this.description.dirty && this.description.value != undefined) {
+        let idInUse = this.allWbses.any(i => i.id === this.wbs.id);
+        if (!idInUse) {
+          let nameInUse = this.allWbses.any(p => p.name.toLowerCase() === this.description.value.toLowerCase());
+          this.description.errorCode = nameInUse ? 'FieldDataError_WbsItemAlreadyExists' : '';
+        }
+        if (this.description.hasError) return false;
+      }
+
+      const nameInUse = this.allWbses && this.allWbses.any(r => r.id !== this.wbs.id && r.name === this.description.value)
+      if(nameInUse){
+        this.description.errorCode = nameInUse ? 'FieldDataError_WbsItemAlreadyExists' : '';
+        this.description.errorArgs = {assetType : this.nomenclatureAssetTypeWbs}
+      }
+
+    }
+    if (this.description.hasError) return false;
+
+    return true;
+  }
+
+  get nomenclatureAssetTypeWbs(): string {
+    return 'Description';
+  }
+
   get toolTipWbsDescription() {
     return this.description.hasValue ? this.description.value : '';
   }
@@ -188,6 +261,14 @@ export class WbsItemRowComponent implements OnInit {
 
   get isNewRow(): boolean {
     return this.wbs.isNewParentWbs;
+  }
+
+  get getColor() {
+    if (this.isNewRow) {
+      return 'rgb(207, 225, 238)';
+    } else {
+      return '';
+    }
   }
 
   get borderBottom() {
