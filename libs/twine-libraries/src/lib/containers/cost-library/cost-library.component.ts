@@ -260,7 +260,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     let name = this.costCenterInput.value.trim();
 
     if (name.length > CostCenterDto.constraints.name.maxLength) {
-      this.costCenterInput.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      this.costCenterInput.errorCode = 'FieldDataError_FieldMustBe30Chars';
       this.costCenterInput.errorArgs = { maxLength: CostCenterDto.constraints.name.maxLength };
       return false;
     }
