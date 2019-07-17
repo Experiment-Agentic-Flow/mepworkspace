@@ -47,6 +47,43 @@
   text-align: left !important;
 }
 
+.sidebar-inner-container {
+  height: calc(100% - 148px);
+}
+
+.sidebar-inner-container-reduced {
+  height: calc(100% - 500px);
+}
+
+
+
+.ostTicksheet .grid-scroll-helper{
+  height: calc( 100%);
+  width: calc(100% + 51px);
+
+  overflow-y:auto;
+  overflow-x:visible;
+  // &::-webkit-scrollbar{
+  //   width: 0 !important;
+  // }
+
+  transform:scaleX(-1);
+}
+
+.row.align-items-start.instructions-shown .ostTicksheet .grid-scroll-helper {
+  overflow: visible;
+}
+
+.ostTicksheet .grid-scroll-helper.visible-overflow {
+  overflow: visible;
+}
+
+.ostTicksheet .sidebar-grid {
+  width:482px;
+  transform:scaleX(-1);
+  margin-right: -17px;
+}
+
 .ticksheet-link {
   margin-bottom: 16px;
 }
@@ -61,10 +98,27 @@
 }
 
 .searchAuditTextBox {
-  width: 418px;
+  width: 448px;
   display: flex;
   margin-top: 5px;
   padding-left: 10px;
+  border-radius: 0px;
+
+  & input {
+    border-radius: 0px;
+  }
+}
+
+.searchAuditTextBoxFullScreen {
+  width: 370px;
+  display: flex;
+  margin-top: 5px;
+  padding-left: 10px;
+  border-radius: 0px;
+
+  & input {
+    border-radius: 0px;
+  }
 }
 
 #input_container {
@@ -123,11 +177,158 @@
 
 // Sidebar ticksheet
 .ostTicksheet {
-  padding-top: 20px;
+  padding: 20px 0px 0px 0px;
+  height: 100%;
 }
 
 .ostTicksheet .drawing-select-holder {
   padding: 20px 0px;
+  margin: 0px 15px;
+}
+
+.ostTicksheet #btnAddItem,
+.ostTicksheet #btnSaveData {
+  margin: 0 15px;
+  width: calc(100% - 30px);
 }
 
 .icon-silver {color: #999999}
+
+.takeoff-ticksheet {
+  height: 100%;
+}
+
+.hide-data-grid {
+  height: 0;
+  overflow: hidden;
+}
+
+::ng-deep .hide-scroll-helper .dx-gridbase-container > .dx-datagrid-rowsview.dx-empty {
+  height: 1px;
+}
+
+// non-hover styles to show/hide the delete/save icon
+::ng-deep .ostTicksheet #ticksheetGridView tr td[aria-colindex='4'] {
+  width:50px;
+  background-color: rgba(0,0,0,0);
+  overflow:visible;
+  //display: none;
+  & .quantity-delete-cell {
+    width:41px;
+
+    & .delete-row-button {
+      display:none;
+    }
+
+    & label{
+      overflow: hidden;
+      max-width:40px;
+    }
+  }
+
+  & .quantity-save-cell {
+    width:41px;
+
+    & .delete-row-button {
+      display:none;
+    }
+  }
+}
+::ng-deep #ticksheetGridView tr:hover td[aria-colindex='4']{
+  background-color: rgb(255, 250, 227);
+}
+
+// hover styles to show/hide the delete/save icon
+::ng-deep #ticksheetGridView tr:hover td[aria-colindex='4'] .quantity-delete-cell,
+::ng-deep #ticksheetGridView tr:hover td[aria-colindex='4'] .quantity-save-cell {
+  width:75px;
+
+  & .delete-row-button{
+    float:right;
+    display: block;
+    background-color: #F5E9EA;
+    border-radius: 0 4px 4px 0;
+    border: 1px solid #E2E2E7;
+  }
+}
+
+// Force show save button while row is selected (not just hovered)
+// ::ng-deep #ticksheetGridView tr td.dx-focused~td[aria-colindex='4'] .quantity-save-cell .delete-row-button,
+// ::ng-deep #ticksheetGridView tr td.dx-focused .quantity-save-cell .delete-row-button,
+::ng-deep #ticksheetGridView tr.dx-edit-row td[aria-colindex='4'] .quantity-save-cell .delete-row-button{
+  float:right;
+  display: block;
+  background-color: #F5E9EA;
+  border-radius: 0 4px 4px 0;
+  border: 1px solid #E2E2E7;
+}
+
+
+::ng-deep #ticksheetGridView tr.dx-row-inserted td[aria-colindex='4'] .quantity-save-cell {
+  width: 50px;
+
+  & .delete-row-button{
+    display: none;
+  }
+}
+
+// Base styles for the delete/save button
+.delete-row-button{
+  height: 40px;
+  width:34px;
+  box-shadow: 2px 1px 3px 1px rgba(174,174,182,0.7);
+  border-right-width: 0px;
+  border-top-width: 0px;
+  border-bottom-width:0px;
+  & button {
+    height: 36px;
+    width: 32px;
+    display:block;
+  }
+}
+
+.quantity-delete-cell,
+.quantity-save-cell {
+  //position: relative;
+  border-radius: 0 4px 4px 0;
+  overflow: visible;
+  text-align: left;
+}
+
+.quantity-save-cell .btn {
+  font-size: 12px;
+}
+
+.quantity-save-cell .input-group {
+  width: 100px;
+}
+
+.quantity-save-cell{
+  display:flex;
+}
+
+::ng-deep .quantity-save-cell dx-text-box{
+  padding: 0px;
+  & div.dx-texteditor-container {
+    width:48px;
+  }
+  & input.dx-texteditor-input {
+    padding: 0px;
+    padding-left:8px;
+    text-align: left !important;
+  }
+}
+
+
+::ng-deep div:not(.grid-collapsed) > #ticksheetGridView .dx-datagrid-rowsview,
+::ng-deep div:not(.grid-collapsed) > #ticksheetGridView .dx-datagrid-rowsview .dx-scrollable-container {
+  overflow:visible;
+}
+
+.delete-row-cell-inner{
+  cursor: pointer;
+  display:flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}

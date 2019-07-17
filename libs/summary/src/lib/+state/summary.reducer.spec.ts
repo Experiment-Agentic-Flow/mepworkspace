@@ -9,14 +9,38 @@ describe('Summary Reducer', () => {
   });
 
   describe('valid summary actions', () => {
-    it('should set the summary when passed SummaryLoaded', () => {
-      const summary: TakeoffSummary = <any>{  };
-      const action = new SummaryLoaded(summary);
-      const result: SummaryState = summaryReducer(initialState, action);
 
-      expect(result.summaryLoaded).toBe(true);
-      expect(result.summary).toEqual(summary);
+    describe('SummaryLoaded', ()=> {
+      it('should set the summary when passed SummaryLoaded', () => {
+        const summary: TakeoffSummary = <any>{  };
+        const action = new SummaryLoaded(summary);
+        const result: SummaryState = summaryReducer(initialState, action);
+  
+        expect(result.summaryLoaded).toBe(true);
+        expect(result.summary).toEqual(summary);
+      });
+
+      it('should maintain the price updates have been applied flag when the loaded summary is the same', () => {
+        const summary: TakeoffSummary = <any>{   };
+        const action = new SummaryLoaded(summary);
+
+        const currentState = { summary: { hasPriceUpdateBeenApplied: true } };
+        const result: SummaryState = summaryReducer(<any>currentState, action);
+  
+        expect(result.summary.hasPriceUpdateBeenApplied).toEqual(true);
+      });
+
+      it('should not maintain the price updates have been applied flag when the loaded summary is different', () => {
+        const summary: TakeoffSummary = <any>{ id: 1 };
+        const action = new SummaryLoaded(summary);
+
+        const currentState = { summary: { id: 2,  hasPriceUpdateBeenApplied: true } };
+        const result: SummaryState = summaryReducer(<any>currentState, action);
+  
+        expect(result.summary.hasPriceUpdateBeenApplied).toEqual(false);
+      });
     });
+    
   });
 
   describe('valid priced item actions', () => {

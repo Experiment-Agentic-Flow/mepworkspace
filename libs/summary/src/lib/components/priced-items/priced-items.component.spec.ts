@@ -877,7 +877,7 @@ describe('Priced items component', () => {
       const emits = [];
       subject.totalMaterialCost$.subscribe(v => emits.push(v));
 
-      expect(emits).toEqual([1065.15]);
+      expect(emits).toEqual([1065]);
     });
   });
 
@@ -1098,6 +1098,23 @@ describe('Priced items component', () => {
 
       expect(clearFilterSpy).toHaveBeenCalled();
       expect(fixture.componentInstance.currentFilter).toBeNull();
+    });
+  });
+
+  describe('price update information box', () => {
+    it('should request prices to be updated when the price update event is fired', () => {
+      const fixture = TestBed.createComponent(PricedItemsComponent)
+      fixture.componentInstance.ngOnInit();
+
+      const summaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.applyPricingUpdate = jasmine.createSpy('applyPricingUpdate');
+      const filterSpy = spyOn(fixture.componentInstance.dataGrid.instance, 'filter');
+
+      const priceUpdateBox = fixture.debugElement.query(By.css('mep-price-update-information-box'));
+      priceUpdateBox.nativeElement.dispatchEvent(new Event('updatePricesClicked'));
+
+      expect(summaryFacade.applyPricingUpdate).toHaveBeenCalled();
+     
     });
   });
 

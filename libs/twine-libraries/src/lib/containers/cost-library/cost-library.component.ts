@@ -19,7 +19,7 @@ import { WbsService } from 'libs/twine-persist/src/lib/wbses/services/wbs.servic
 import { WbsTypeService } from 'libs/twine-persist/src/lib/wbses/services/wbstype.service';
 import { LocalizationManager } from "../../common/localization/LocalizationManager";
 import { TextInputLogic } from "../../common/textinput/TextInputLogic";
-import { ChipSelection, Type2ChipConfig } from '../../components/costlibraries/chip/ChipComponent';
+import { ChipSelection, FilterChipConfig } from '../../components/costlibraries/chip/ChipComponent';
 import { ChipPanelComponent } from "../../components/costlibraries/chip-panel/chip-panel.component"
 import { ItemsContainerComponent } from "../../components/costlibraries/ItemsContainer/ItemsContainerComponent";
 import { FieldUtils } from '../../utils/fieldutils/fieldutils';
@@ -48,8 +48,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   private sub: any;
   
   // Use settings panel to rename or remove
-  readonly wbsTypeChipConfig = new Type2ChipConfig();
-  readonly costCenterChipConfig = new Type2ChipConfig();
+  readonly wbsTypeChipConfig = new FilterChipConfig();
+  readonly costCenterChipConfig = new FilterChipConfig();
   readonly costCenterInput = new TextInputLogic();
 
   showFilter = false;
@@ -64,9 +64,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     private wbsService: WbsService) {
     this.library = new LibraryDataVM();
 
-    this.costCenterInput.validateBlur = () => this.validateCostCenterInputBlur();
-    // Prefer setting maxLength to validating upon input
-    // (ED - 061419)  Mala has requested that we allow unlimited input and display an error if it is more characters than allowed.
+    this.costCenterInput.validateKey = () => this.validateCostCenterInputKey();
   }
 
   ngOnInit() {
@@ -278,8 +276,15 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.itemsContainerComponent.filterCostCenters(newSelection);
   }
   
-  validateCostCenterInputBlur(){
+  validateCostCenterInputKey(){
     let name = this.costCenterInput.value.trim();
+
+    if (name.length > CostCenterDto.constraints.name.maxLength) {
+      this.costCenterInput.errorCode = 'FieldDataError_FieldMustBe30Chars';
+      this.costCenterInput.errorArgs = { maxLength: CostCenterDto.constraints.name.maxLength };
+      return false;
+    }
+
     const ln = name.toLocaleLowerCase();
     for (let i = 0; i < this.library.costCenters.length; i++){
       if (ln === this.library.costCenters[i].name.toLocaleLowerCase()){

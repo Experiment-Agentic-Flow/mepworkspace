@@ -2,7 +2,7 @@ import { ConditionCriteria, GroupMode, ViewSortInfo, ViewConditionInfo, GrandTot
 import { SortInfo } from '../data/FieldInfo'
 import { ViewRec, ViewRecGroupType, ViewUtils } from './ViewUtils'
 import { DataType } from 'wijmo/wijmo'
-import { TwineException } from '../services/TwineException'
+import { TwineException } from '../../../../../../../libs/twine-libraries/src/lib/common/services/TwineException'
 import { Estimate } from '../data/Estimate'
 
 import { GroupRow as wjGroupRow } from 'wijmo/wijmo.grid'

@@ -44,6 +44,10 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
             this.modalSwitchBreakdown = 'Switch to System Breakdown?'
           }
         }
+        else{
+          this.showSystemBreakdown = false;
+          this.showDrawingBreakdown = false;
+        }
       }
     });
   }
