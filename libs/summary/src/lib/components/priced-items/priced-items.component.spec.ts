@@ -877,7 +877,7 @@ describe('Priced items component', () => {
       const emits = [];
       subject.totalMaterialCost$.subscribe(v => emits.push(v));
 
-      expect(emits).toEqual([1065.15]);
+      expect(emits).toEqual([1065]);
     });
   });
 
