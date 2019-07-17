@@ -17,7 +17,7 @@ describe('Next select system button tests', ()=>{
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     });
 
     it('Test 1 - ensure that button is not clickable when no files are uploaded', ()=> {

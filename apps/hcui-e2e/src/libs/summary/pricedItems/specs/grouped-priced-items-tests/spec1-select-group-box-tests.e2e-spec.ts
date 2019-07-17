@@ -129,7 +129,7 @@ describe('Grouped Priced Items - Select group box Tests', () => {
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     it('Test 1 - ensure that group select box is displayed and enabled by default', async () => {

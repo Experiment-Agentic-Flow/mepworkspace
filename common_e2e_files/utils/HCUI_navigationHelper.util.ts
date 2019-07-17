@@ -56,6 +56,8 @@ export class HCUI_NavigationHelperUtil {
 
         allEstimatesPage.clickAcceptCookieForTermsOfService();
 
+        allEstimatesPage.clickXForOnboardingAssistant();
+
     };
 
     

@@ -116,7 +116,7 @@ describe('Ungrouped Priced Items - Deleting items from takeoff and summary page 
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     it('Test 1 - ensure that edited values are retained when items are unrolled as a result of deleting', async () => {

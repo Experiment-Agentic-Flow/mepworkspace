@@ -25,7 +25,7 @@ async function seedData() {
     await seeder.login(process.env.E2E_USER_NAME, process.env.E2E_USER_PWD);
     await seeder.chooseCustomer(process.env.E2E_USER_CUSTOMER_ID);
 
-    await seeder.deleteAllEstimates();
+    //await seeder.deleteAllEstimates();
 
     await seeder.seedData(
         estimateName,

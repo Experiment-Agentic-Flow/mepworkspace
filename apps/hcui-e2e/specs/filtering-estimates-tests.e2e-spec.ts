@@ -18,7 +18,7 @@ describe('Filtering estimates tests', () => {
 
     beforeAll(() => {
         loginIfUserIsNotAlreadyLoggedIn();
-        deleteAllEstimates();
+        //deleteAllEstimates();
         createNewEstimates(estimateName1,estimateName2,estimateName3,estimateName4,estimateName5);
     })
 

@@ -18,7 +18,7 @@ describe('Estimates navigation while conversion is in progress test', ()=>{
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     });
 
     it('Test 1 - ensure that navigating away and to estimate while drawing conversion is in progress does not redirect to takeoff page', async(done)=>{

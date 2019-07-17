@@ -46,7 +46,9 @@ describe('Closeout Labor Indirect Labor Add Indirect Labor', () => {
 
             expect(closeoutHelper.verifyCloseoutLaborIndirectLaborAddIndirectLabor()).toBe('[Add Indirect Labor]');
              
-    });let myReporter = {          
+    });
+    
+    let myReporter = {          
         specDone: function(result) {
                 
             if (result.status === 'failed') {
