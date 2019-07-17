@@ -42,12 +42,12 @@ export class FiltersComponent implements OnInit {
 
   ngOnInit() {
     this.categories = this.utilsService.addFittingsCategories();
-    this.store.dispatch(
+    /* this.store.dispatch(
       fromESShellAction.initialLoad({
         newDiscipline: this.disciplines[0].id,
         newFitting: this.categories[0].id
       })
-    );
+    );*/
   }
 
   selectDiscipline(event) {
