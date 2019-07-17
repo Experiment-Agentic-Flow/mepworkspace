@@ -16,7 +16,7 @@
       </div>
 
         <div class="wbs-text-medium col p-0">
-          Division
+          {{wbsLevel.name.value}}
         </div>
       </div>
     </div>
@@ -30,6 +30,7 @@
         i18n-bind-placeHolder="Placeholder for wbs code@@WbsItemRowComponent_wbsCodePlaceholder"
         [maxLength]="wbsCodeMaxLength + 1"
         [isCssMedium]="true"
+        [backgroundColor]="getColor"
         [cssBorderBottom]="borderBottom"
         [title]="toolTipWbsCode"
         [isCssNoBorder]="true"
@@ -49,6 +50,7 @@
         i18n-bind-placeHolder="Placeholder for wbs description@@WbsItemRowComponent_wbsDescriptionPlaceholder"
         [maxLength]="wbsDescriptionMaxLength + 1"
         [isCssMedium]="true"
+        [backgroundColor]="getColor"
         [cssBorderBottom]="borderBottom"
         [title]="toolTipWbsDescription"
         [isCssNoBorder]="true"
