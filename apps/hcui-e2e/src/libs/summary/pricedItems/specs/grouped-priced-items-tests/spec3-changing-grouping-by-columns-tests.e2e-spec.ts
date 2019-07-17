@@ -110,7 +110,7 @@ describe('Grouped Priced Items - Grouping extension Tests', () => {
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     it('Test 1 - ensure grouping is correct when grouped by all columns - group1', async () => {

@@ -84,7 +84,10 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
 
-    this.showBusy$ = this.summaryFacade.summary$.pipe(map(summary => summary.priceUpdateStatus === PriceUpdateStatus.Pending));
+    this.showBusy$ = combineLatest([this.summaryFacade.summaryLoaded$, this.summaryFacade.summary$.pipe(
+        map(summary => summary.priceUpdateStatus === PriceUpdateStatus.Pending))]).pipe(
+        map(([loaded, priceUpdatePending]) => priceUpdatePending || !loaded)
+    );
 
     this.gridStateKeySubscription = this.stateService.userId$.pipe(
       map(userId => `priced-items-grid-user-state-${userId}`)

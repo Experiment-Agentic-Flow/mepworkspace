@@ -39,6 +39,14 @@ export const initialState: SummaryState = {
 
 export function summaryReducer(state: SummaryState = initialState, action: SummaryAction): SummaryState {
   switch (action.type) {
+    case SummaryActionTypes.LoadSummary: {
+      state = {
+        ...state,
+        summaryLoaded: false
+      };
+      break;
+    }
+
     case SummaryActionTypes.SummaryLoaded: {
       state = {
         ...state,

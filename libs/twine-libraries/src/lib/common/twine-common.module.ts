@@ -46,6 +46,7 @@ import { RibbonItemComponent } from "./ribbonbar/RibbonItemComponent"
 import { RibbonButtonComponent } from "./ribbonbar/RibbonButtonComponent"
 import { RibbonDropDownComponent } from "./ribbonbar/RibbonDropDownComponent"
 import { RibbonColorPickerComponent } from "./ribbonbar/RibbonColorComponent"
+import { MoreComponent } from "./ribbonbar/MoreComponent"
 
 @NgModule({
   imports: [
@@ -97,7 +98,8 @@ import { RibbonColorPickerComponent } from "./ribbonbar/RibbonColorComponent"
     RibbonItemComponent,
     RibbonButtonComponent,
     RibbonDropDownComponent,
-    RibbonColorPickerComponent
+    RibbonColorPickerComponent,
+    MoreComponent
   ],
   exports: [
     ChipLiteModule,
@@ -141,7 +143,8 @@ import { RibbonColorPickerComponent } from "./ribbonbar/RibbonColorComponent"
     RibbonItemComponent,
     RibbonButtonComponent,
     RibbonDropDownComponent,
-    RibbonColorPickerComponent
+    RibbonColorPickerComponent,
+    MoreComponent
   ],
   // If a component is dynamically placed and NOT in the HTML, it needs to be listed here as well as declarations.
   entryComponents: [

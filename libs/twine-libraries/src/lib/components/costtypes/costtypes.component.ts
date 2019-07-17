@@ -32,6 +32,7 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
   dateModified: Date;
   isSidePanel = false;
   public name: TextInputLogic;
+  hasError: Boolean;
 
   get disableExistingRowsExceptNewRow() {
     if (this.costTypeData) {
@@ -83,7 +84,7 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
   }
 
   addCostType() {
-    if (!this.adding) {
+    if (!this.adding && !this.hasError) {
       var costType = new CostType();
       this.costTypeData.push(costType);
       this.scrollToBottom();
