@@ -11,8 +11,8 @@ export class ESEffects {
     this.actions$.pipe(
       ofType(
         actions.changeFitting,
-        actions.changeDiscipline,
-        actions.initialLoad
+        actions.changeDiscipline
+        //  actions.initialLoad
       ),
       map(action => ({
         discipline: action['newDiscipline'],
@@ -34,8 +34,8 @@ export class ESEffects {
     this.actions$.pipe(
       ofType(
         actions.changeFitting,
-        actions.changeDiscipline,
-        actions.initialLoad
+        actions.changeDiscipline
+        //  actions.initialLoad
       ),
       map(action => ({
         discipline: action['newDiscipline'],
