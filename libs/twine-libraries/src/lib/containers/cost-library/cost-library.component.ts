@@ -172,7 +172,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     //return this.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
 
     //so...
-    if (! this._chipWbsTypes)
+    if (this.library && this.library.wbsTypes && ! this._chipWbsTypes)
       this._chipWbsTypes = this.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
 
     return this._chipWbsTypes;
