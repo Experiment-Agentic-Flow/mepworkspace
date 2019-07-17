@@ -1,7 +1,7 @@
 ﻿// code copied from the retired MasterCommandExecuter, which was a lousy name
 
 import { Injectable } from '@angular/core'
-import { TwineException } from '../services/TwineException'
+import { TwineException } from './TwineException'
 import { CommandExecuter, CommandNameMap } from '../services/CommandExecuter'
 
 // This is a first pass at a central command router. Components that are available for "commanding" using standard

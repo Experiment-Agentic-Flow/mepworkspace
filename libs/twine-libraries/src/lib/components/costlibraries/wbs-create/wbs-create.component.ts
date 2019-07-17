@@ -9,7 +9,7 @@ import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 export const WbsCreationComponentConsts = {
   maxLengths: {
     WbsName: 35,
-    hierarchyLevels: 21
+    hierarchyLevels: 7
   },
   minLengths: {
     WbsName: 3,
@@ -29,6 +29,7 @@ export class WbsCreateComponent implements OnInit {
   public name: TextInputLogic;
   public level: TextInputLogic;
   public title: Number;
+  public hierarchyLevel: TextInputLogic;
   public wbsCreateURL: string;
   private Id: number;
   private defaultName: string = 'Work Breakdown Structure [{0}]';
@@ -44,7 +45,7 @@ export class WbsCreateComponent implements OnInit {
     wizard2Title: 'DEFINE WORK BREAKDOWN STRUCTURE HIERARCHY',
     createFromTemplate: 'Create From Template',
     templatesOfWorkBreakdownStructures:
-      "We've provided some templates of most common types of Work Breakdown Structures to help get you started. ",
+      "We've provided some templates of the most common types of Work Breakdown Structures to help get you started. ",
     importWBStable: 'Import Existing WBS Table',
     existingWBS: 'Import existing WBS table definitions and edit the Work Breakdown Structures as needed.',
     createYourOwn: 'Create Your Own',
@@ -57,6 +58,7 @@ export class WbsCreateComponent implements OnInit {
   constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade) {
     this.name = new TextInputLogic();
     this.level = new TextInputLogic();
+    this.hierarchyLevel = new TextInputLogic();
     this.title = 1;
     this.wbsCreateURL = '/libraries/wbs/create';
     let duration = 1;
@@ -66,6 +68,7 @@ export class WbsCreateComponent implements OnInit {
       this.hierarchyAdd();
       this.name.validateKey = () => this.validateNameKey();
       this.name.validateBlur = () => this.validateNameBlur();
+
     }
   }
 
@@ -85,7 +88,7 @@ export class WbsCreateComponent implements OnInit {
   }
   onTabKeyEsc(event: KeyboardEvent) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-      this.hierarchyAdd();
+      this.cancel();
     }
   }
 
@@ -106,7 +109,7 @@ export class WbsCreateComponent implements OnInit {
 
   next() {
     const oldStep = this.step;
-    if (this.step < 2) ++this.step;
+    if (this.step < 2)++this.step;
     if (this.step === oldStep) {
       this.createWbs();
     }
@@ -157,13 +160,20 @@ export class WbsCreateComponent implements OnInit {
     hierarchy.id = this.hierarchyLevels.length + 1;
     hierarchy.name.value = 'Level ' + hierarchy.id;
     hierarchy.label = 'Hierarchy Level ' + hierarchy.id;
-    this.hierarchyLevels.push(hierarchy);
+    if (this.hierarchyLevels.length < 7) {
+      this.hierarchyLevels.push(hierarchy);
+    }
+    else {
+      this.durationLogic.errorCode = 'FieldDataError_MaximumSupportedLevelsReached';
+    }
   }
 
   hierarchysAdd(index: string) {
-    if (Number.parseInt(this.durationLogic.value) < 1) {
+    if (Number.parseInt(this.durationLogic.value) < 1 || (Number.parseInt(this.durationLogic.value) > 7)) {
       let previousValue = this.hierarchyLevels.length.toString();
       this.durationLogic.value = previousValue;
+      this.durationLogic.errorCode = 'FieldDataError_MaximumSupportedLevelsReached';
+
     }
     if (Number.parseInt(this.durationLogic.value) > this.hierarchyLevels.length)
       for (var ip = 1; ip <= Number.parseInt(this.durationLogic.value) - this.hierarchyLevels.length; ip + length) {
@@ -187,6 +197,18 @@ export class WbsCreateComponent implements OnInit {
     }
   }
 
+  onKeyHierarchyAdd(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.hierarchyAdd();
+    }
+  }
+
+  onKeyHierarchyRemove(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.hierarchyRemove();
+    }
+  }
+
   validateNameKey(): boolean {
     if (this.name.value.length > this.consts.maxLengths.WbsName) {
       this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
@@ -203,6 +225,7 @@ export class WbsCreateComponent implements OnInit {
     this.name.errorCode = '';
     return true;
   }
+
   validateNameBlur(): boolean {
     if (!this.name.hasValue || this.name.value.trim() == '') {
       this.name.errorCode = 'FieldDataError_FieldIsRequired';
