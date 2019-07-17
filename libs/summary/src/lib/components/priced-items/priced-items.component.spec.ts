@@ -99,7 +99,7 @@ describe('Priced items component', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should display the busy indicator while a price update is pending', () => {
+  it('should display the busy indicator while the update status is pending', () => {
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
     const summaryFacade = TestBed.get(SummaryFacade);
     summaryFacade.summary$ = new BehaviorSubject(<any>{ priceUpdateStatus: PriceUpdateStatus.Pending });
@@ -111,7 +111,7 @@ describe('Priced items component', () => {
     
     expect(emits[0]).toBeTruthy();
 
-    summaryFacade.summary$.next(<any>{ priceUpdateStatus: PriceUpdateStatus.Success })
+    summaryFacade.summary$.next(<any>{ })
 
     expect(emits[1]).toBeFalsy();
 
