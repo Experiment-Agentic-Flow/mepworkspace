@@ -11,9 +11,10 @@
 <div class="row m-0 p-0">
     <div *ngIf="library" class="col">
         <attribute-list-panel id="{{library.id}}-attribute-list" class="attribute-list-panel">
-            <input type="hidden" attribute attribute-name="Last Modified" [attribute-value]="library.lastModifiedOn | date: dateTimeFormats.mediumDateAndTime" />
+            <input type="hidden" attribute attribute-name="Last Modified" [attribute-value]="library.lastModified | date: dateTimeFormats.mediumDateAndTime" />
             <input type="hidden" attribute attribute-name="Last Modified By" [attribute-value]="library.lastModifiedBy" />
-            <input type="hidden" attribute attribute-name="Created On" [attribute-value]="library.createdOn | date: dateTimeFormats.mediumDateAndTime" />
+            <!--TODO: <input type="hidden" attribute attribute-name="Created On" [attribute-value]="library.createdOn | date: dateTimeFormats.mediumDateAndTime" />-->
+            <input type="hidden" attribute attribute-name="Created By" [attribute-value]="library.createdBy" />
         </attribute-list-panel>
     </div>
 </div>

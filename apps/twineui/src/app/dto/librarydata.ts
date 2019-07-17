@@ -12,4 +12,9 @@ export class LibraryDataDto {
     costCenters: CostCenterDto[];
     enablePricing: boolean;
     isOnline: boolean;
+
+    lastModified: Date;
+    lastModifiedBy: string;
+    // TODO: createdOn?
+    createdBy: string;
 }
