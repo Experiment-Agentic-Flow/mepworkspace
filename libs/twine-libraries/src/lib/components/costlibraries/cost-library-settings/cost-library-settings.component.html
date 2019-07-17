@@ -1,10 +1,20 @@
 <!-- Header row -->
-<div class="row m-0 p-0 mt-3 d-flex flex-row justify-content-between">
+<div class="row m-0 p-0 mt-3 d-flex flex-row justify-content-between centerVertical">
     <div class="col-xs-6 m-0 p-0">
-        <h1 *ngIf="library" id="costLibraryName">{{library.name}}</h1>
+        <h1 *ngIf="library && !isEditing" id="costLibraryName">{{library.name}}</h1>
+        <text-input *ngIf="library && isEditing" 
+            [id]="'cl-settings-name'" #nameEditor
+            [textInput]="name"            
+            label="Cost Library Name"
+            i18n-bind-label="Cost Library Name Label@@CostLibrarySettingsComponent_CostLibraryNameLabel"
+            placeHolder="Cost Library Name"
+            [maxLength]="consts.maxLengths.costLibraryName + 1"
+            [isCssTextInput]="true"
+            (initialized)="nameEditor.autoFocus(false)"
+            (editingComplete)="changeName()"></text-input>
     </div>
     <div class="col-xs-6 m-0 p-0">
-        <i class="ticons ticons-edit cost-library-settings-edit" (click)="beginEdit()" tabindex="0"></i>
+        <i class="ticons ticons-edit cost-library-settings-edit" (click)="isEditing = true" tabindex="0"></i>
     </div>
 </div>
 <!-- Details row -->
@@ -29,7 +39,8 @@
                     <div class="d-flex flex-row justify-content-between">
                         <div>Allow sharing of cost library</div>
                         <div class="custom-control custom-switch align-self-end">
-                            <input type="checkbox" class="custom-control-input" id="customSwitches" tabindex="1">   
+                            <input type="checkbox" class="custom-control-input" id="customSwitches" tabindex="1" 
+                                [(ngModel)]="library.isOnline" (change)="toggleOnline()">
                             <label class="custom-control-label" for="customSwitches"><!-- No label here.  It always goes on the right and we want a left lable. --></label>
                         </div>
                     </div>

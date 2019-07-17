@@ -17,6 +17,7 @@ export class LibraryDataVM {
     systemCostTypes: CostTypeVM[];
     formulas: {id: string, name: string}[]; // not sure it this will live here or not!
     enablePricing: boolean;
+    isOnline: boolean;
 
     lastModified: Date;
     lastModifiedBy: string;
@@ -48,6 +49,7 @@ export class LibraryDataVM {
         vm.name = dto.name;
         vm.notes = dto.notes;
         vm.enablePricing = dto.enablePricing;
+        vm.isOnline = dto.isOnline;
 
         vm.lastModified = dto.lastModified;
         vm.lastModifiedBy = dto.lastModifiedBy;
