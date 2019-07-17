@@ -1,43 +1,34 @@
-// import { ComponentFixture, TestBed, async } from "@angular/core/testing"
-// import { CUSTOM_ELEMENTS_SCHEMA } from "@angular/core"
-// import { By } from '@angular/platform-browser';
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatIconModule } from '@angular/material';
+import { TwineCommonModule } from "../../common/twine-common.module";
+import { TestHelper } from "../../../test/TestHelper"
+import { MoreComponent } from "./MoreComponent";
+import { MenuGroup } from './RibbonCommands';
 
-// import { MoreComponent } from "./MoreComponent"
+describe(MoreComponent.name, () => {
+  let component: MoreComponent;
+  let fixture: ComponentFixture<MoreComponent>;
 
-// // Unit test for static UI
-// describe("MoreComponent", () => {
-//     let comp: MoreComponent;
-//     let fixture: ComponentFixture<MoreComponent>;
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      imports: [MatIconModule, TwineCommonModule],
+      // Don't declare TwineCommonModule's components here
+      declarations: [
+      ]
+    })
+    .compileComponents();
+  }));
 
-//     // Async beforeEach (for external template)
-//     beforeEach(async(() => {
-//         TestBed.configureTestingModule({
-//             declarations: [MoreComponent], // Declare the component
-//             // Need this to supress tool-group error
-//             // TODO: How to test it?
-//             schemas: [CUSTOM_ELEMENTS_SCHEMA]
-//         });
-//     }));
+  beforeEach(() => {
+    fixture = TestBed.createComponent(MoreComponent);
+    component = fixture.componentInstance;
+    component.moreGroups.push(new MenuGroup("test"));
+    fixture.detectChanges();
+  });
 
-//     // Synchronous beforeEach
-//     beforeEach(() => {
-//         fixture = TestBed.createComponent(MoreComponent);
-
-//         comp = fixture.componentInstance; // MoreComponent test instance
-
-//         //console.log(`fixture.debugElement: native id=${fixture.debugElement.nativeElement.id}, name=${fixture.debugElement.name}`);
-//     });
-
-//     it("should display More", () => {
-//         fixture.detectChanges();
-//         //console.log(`el.textContent=${el.textContent}`);
-
-//         // Query by CSS element selector doesn't work, have to find it by id
-//         // Hm, this works now
-//         var res = fixture.debugElement.query(By.css('#more'));
-//         expect(res).toBeDefined();
-//         const el = res.nativeElement as HTMLElement;
-//         // English only
-//         expect(el.textContent).toContain("More");
-//     });
-// });
+  it('should create', () => {
+    expect(component).toBeTruthy();
+    const helper = new TestHelper(fixture.debugElement);
+    helper.mustHaveIds(["more", "more-popup"]);
+  });
+});
