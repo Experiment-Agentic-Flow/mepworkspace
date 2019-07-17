@@ -99,11 +99,14 @@ describe('Priced items component', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should display the busy indicator while the update status is pending', () => {
+  it('should display the busy indicator while the update status is pending and summary has not been loaded', () => {
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
     const summaryFacade = TestBed.get(SummaryFacade);
-    summaryFacade.summary$ = new BehaviorSubject(<any>{ priceUpdateStatus: PriceUpdateStatus.Pending });
     summaryFacade.saveSummary = ()=> {};
+
+    summaryFacade.summaryLoaded$ = new BehaviorSubject(false);
+    summaryFacade.summary$ = new BehaviorSubject(<any>{ priceUpdateStatus: PriceUpdateStatus.Pending });
+    
     subject.ngOnInit();
 
     const emits = [];
@@ -111,9 +114,10 @@ describe('Priced items component', () => {
     
     expect(emits[0]).toBeTruthy();
 
+    summaryFacade.summaryLoaded$.next(true);
     summaryFacade.summary$.next(<any>{ })
 
-    expect(emits[1]).toBeFalsy();
+    expect(emits[2]).toBeFalsy();
 
   });
 
@@ -903,7 +907,7 @@ describe('Priced items component', () => {
       const emits = [];
       subject.totalMaterialCost$.subscribe(v => emits.push(v));
 
-      expect(emits).toEqual([1065.15]);
+      expect(emits).toEqual([1065]);
     });
   });
 

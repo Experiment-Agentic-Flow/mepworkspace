@@ -29,7 +29,7 @@ describe('Edit drawing tests', () => {
         deleteAllEstimates();
     });
 
-    fit('Test 1 - ensure that only one row can be edited at a time', () => {
+    it('Test 1 - ensure that only one row can be edited at a time', () => {
         drawingsPage.clickEditDrawingButton(0);
         expect(drawingsPage.isEditDrawingInputBoxDisplayed(0)).toBe(true);
         expect(drawingsPage.isEditDrawingInputBoxDisplayed(1)).toBe(false);
@@ -41,7 +41,7 @@ describe('Edit drawing tests', () => {
         drawingsPage.cancelEditUsingEscapeKey(1);
     })
 
-    fit('Test 2 - ensure that drawing edit can be canceled using ESCAPE', () => {
+    it('Test 2 - ensure that drawing edit can be canceled using ESCAPE', () => {
         drawingsPage.clickEditDrawingButton(0);
         browser.sleep(5000);
         drawingsPage.clearDrawingNameInEditDrawingBox(0);

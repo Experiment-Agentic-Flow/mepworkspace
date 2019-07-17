@@ -1,4 +1,4 @@
-import { SummaryLoaded, UpdatePricedItemDiscountMultiplier, UpdatePricedItemNetPrice, UpdatePricedItemLaborHours, UpdateSelectedPricedItems, BulkUpdatePricedItemDiscountMultiplier, ApplyPricingUpdateSuccess, ApplyPricingUpdate, ApplyPricingUpdateError } from './summary.actions';
+import { SummaryLoaded, UpdatePricedItemDiscountMultiplier, UpdatePricedItemNetPrice, UpdatePricedItemLaborHours, UpdateSelectedPricedItems, BulkUpdatePricedItemDiscountMultiplier, ApplyPricingUpdateSuccess, ApplyPricingUpdate, ApplyPricingUpdateError, LoadSummary } from './summary.actions';
 import { SummaryState, summaryReducer, initialState } from './summary.reducer';
 import { TakeoffSummary } from '../models/takeoff-summary.model';
 import { PriceUpdateStatus } from '../models/price-update-status.enum';
@@ -10,6 +10,17 @@ describe('Summary Reducer', () => {
   });
 
   describe('valid summary actions', () => {
+
+    describe('LoadSummary', ()=> {
+      it('should set the summary state loaded to false', () => {
+        const action = new LoadSummary();
+        
+        const state = <any>{ summaryLoaded: true }
+        const result: SummaryState = summaryReducer(state, action);
+  
+        expect(result.summaryLoaded).toBe(false);
+      });
+    });
 
     describe('SummaryLoaded', ()=> {
       it('should set the summary when passed SummaryLoaded', () => {

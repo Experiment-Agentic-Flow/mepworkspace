@@ -16,7 +16,8 @@ export class ContextMenuCommand extends UiCommand {
         public commandRouter: CommandRouter,
         protected cellType: CellType) {
 
-        super(name, caption, commandRouter);
+        super(name, commandRouter);
+        this.caption = caption;
     }
 
     // menu items have a "header" which is the text to display.  Will probably want to do something more complex

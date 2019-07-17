@@ -19,7 +19,7 @@
     <div class="card-body">
       <div class="row">
         <div class="col text-center upload-title">
-          Upload your plans
+          Upload your drawings
         </div>
       </div>
       <div class="uploader-holder">
@@ -33,7 +33,7 @@
       <div class="row search-list-holder">
         <div class="col">
           <mep-drawings-list
-            [drawings]="sortedDrawings"
+            [drawings]="sortedDigitalDrawings$ | async"
             [mepBusy]="loadDrawingsBusy$ | async"
             mepBusySize="large"
             mepBusyPosition="top">
