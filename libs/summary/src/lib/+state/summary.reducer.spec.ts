@@ -359,7 +359,7 @@ describe('Summary Reducer', () => {
   });
 
   describe('Price Update actions', () => {
-    it('should mark summary has as having pending price updates', () => {
+    it('ApplyPricingUpdate - should mark summary has as having pending price updates', () => {
       const state = <any>{
         summary: {}
       };
@@ -369,7 +369,7 @@ describe('Summary Reducer', () => {
       expect(currentState.summary).toEqual(<any>{ priceUpdateStatus: PriceUpdateStatus.Pending });
     });
 
-    it('should mark summary has having successfully updated prices', () => {
+    it('ApplyPricingUpdateSuccess- should mark summary has having successfully updated prices', () => {
       const state = <any>{
         summary: {}
       };
@@ -379,7 +379,7 @@ describe('Summary Reducer', () => {
       expect(currentState.summary).toEqual(<any>{ priceUpdateStatus: PriceUpdateStatus.Success });
     });
 
-    it('should mark summary as having failed price updates', () => {
+    it('ApplyPricingUpdateError - should mark summary as having failed price updates', () => {
       const state = <any>{
         summary: {}
       };

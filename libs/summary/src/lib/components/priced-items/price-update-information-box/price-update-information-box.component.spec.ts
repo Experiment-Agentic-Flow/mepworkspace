@@ -19,7 +19,7 @@ import { PriceUpdateStatus } from '../../../models/price-update-status.enum';
     @Output() actionClicked = new EventEmitter<any>();
   }
 
-describe('PriceUpdateInformationBoxComponent', () => {
+  describe('PriceUpdateInformationBoxComponent', () => {
   
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -53,7 +53,7 @@ describe('PriceUpdateInformationBoxComponent', () => {
       
       expect(infoBoxStub.boxType).toBe('info');
     });
-
+  
     it('should always display the price update notification box once a pricing update has occured', () => {
       const stateService = TestBed.get(StateService);
       stateService.isPriceUpdateAvailable$ = new BehaviorSubject(true);
@@ -81,7 +81,7 @@ describe('PriceUpdateInformationBoxComponent', () => {
 
     it('should emit an update prices event when the update prices action was clicked', ()=> {
       const stateService: StateService = TestBed.get(StateService);
-      stateService.isPriceUpdateAvailable$ = of(false);
+      stateService.isPriceUpdateAvailable$ = of(true);
 
       const summaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.summary$ = of({ hasPriceUpdateBeenApplied: false });
@@ -114,7 +114,7 @@ describe('PriceUpdateInformationBoxComponent', () => {
       expect(updateDate.innerHTML).toContain('Oct 05 2019');
     });
 
-    it('should display the available update date when a price update is available and update prices has not yet been clicked', () => {
+    it('should display the available update date when a price update is available until update prices has been clicked', () => {
       const stateService: StateService = TestBed.get(StateService);
       stateService.isPriceUpdateAvailable$ = of(true);
       stateService.datePriceUpdateAvailable$ = of(new Date('2019-10-05 GMT-0600'));
@@ -128,7 +128,6 @@ describe('PriceUpdateInformationBoxComponent', () => {
       let updateDate = fixture.debugElement.nativeElement.querySelector("[data-test='price-update-date']");
       expect(updateDate.innerHTML).toContain('Oct 05 2019');
 
-      summaryFacade.summary$.next({ Price: true });
       fixture.detectChanges();
       updateDate = fixture.debugElement.nativeElement.querySelector("[data-test='price-update-date']");
 
@@ -153,8 +152,8 @@ describe('PriceUpdateInformationBoxComponent', () => {
       const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
       fixture.detectChanges();
      
-      const updateDate = fixture.debugElement.nativeElement.querySelector("[data-test='price-update-success']");
-      expect(updateDate).toBeTruthy();
+      const successMessage = fixture.debugElement.nativeElement.querySelector("[data-test='price-update-success']");
+      expect(successMessage).toBeTruthy();
     });
 
     it('should retain the success message after the update has been applied and summary is refreshed', () => {
@@ -184,13 +183,13 @@ describe('PriceUpdateInformationBoxComponent', () => {
       stateService.datePriceUpdateAvailable$ = of(new Date('2019-10-05 GMT-0600'));
 
       const summaryFacade = TestBed.get(SummaryFacade);
-      summaryFacade.summary$ = of({ priceUpdateStatus: PriceUpdateStatus.Success });
+      summaryFacade.summary$ = of({ priceUpdateStatus: PriceUpdateStatus.Failed });
 
       const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
       fixture.detectChanges();
      
-      const updateDate = fixture.debugElement.nativeElement.querySelector("[data-test='price-update-success']");
-      expect(updateDate).toBeTruthy();
+      const failureMessage = fixture.debugElement.nativeElement.querySelector("[data-test='price-update-failed']");
+      expect(failureMessage).toBeTruthy();
     });
 
     it('should retain the failure message after the update has been applied and summary is refreshed', () => {
