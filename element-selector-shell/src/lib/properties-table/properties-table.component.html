@@ -1,10 +1,9 @@
 <div class="row no-wrap">
   <dx-list
-    *ngFor="let propertyColumn of propertiesList; let i = index"
-    [dataSource]="selectableProperties[i]"
+    *ngFor="let prop of properties"
+    [dataSource]="getArrayFromASet(prop)"
     [searchEnabled]="true"
     selectionMode="single"
-    searchExpr="propertyName"
     searchMode="contains"
     noDataText="No results"
   >

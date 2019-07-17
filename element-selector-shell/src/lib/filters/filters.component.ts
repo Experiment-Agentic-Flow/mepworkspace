@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { Store } from '@ngrx/store';
-import { Utils } from '../utils';
+import { UtilsService } from '../utils/utils-service';
 import * as fromESShellReducer from './../+state/es-shell.reducer';
 import * as fromESShellAction from './../+state/es-shell.actions';
 @Component({
@@ -10,7 +10,7 @@ import * as fromESShellAction from './../+state/es-shell.actions';
   styleUrls: ['./filters.component.scss']
 })
 export class FiltersComponent implements OnInit {
-  categories: FilterItem[] = Utils.addFittingsCategories();
+  categories: FilterItem[] = [];
 
   disciplines: FilterItem[] = [
     {
@@ -35,9 +35,13 @@ export class FiltersComponent implements OnInit {
     }
   ];
 
-  constructor(private store: Store<fromESShellReducer.ESState>) {}
+  constructor(
+    private store: Store<fromESShellReducer.ESState>,
+    private readonly utilsService: UtilsService
+  ) {}
 
   ngOnInit() {
+    this.categories = this.utilsService.addFittingsCategories();
     this.store.dispatch(
       fromESShellAction.initialLoad({
         newDiscipline: this.disciplines[0].id,

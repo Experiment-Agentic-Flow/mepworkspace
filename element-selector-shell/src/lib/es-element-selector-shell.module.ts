@@ -18,6 +18,7 @@ import { SharedDataAccessMsdsModule } from '@contentselectorworkspacenew/shared/
 
 import { SharedButtonsModule } from '@contentselectorworkspacenew/shared/buttons';
 import { ErrorHandlerService } from './error-handler.service';
+import { UtilsService } from './utils/utils-service';
 
 @NgModule({
   imports: [
@@ -40,6 +41,7 @@ import { ErrorHandlerService } from './error-handler.service';
   ],
   providers: [
     ErrorHandlerService,
+    UtilsService,
     { provide: ErrorHandler, useClass: ErrorHandlerService }
   ],
   exports: [ElementSelectorShellComponent]
