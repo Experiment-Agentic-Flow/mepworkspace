@@ -32,6 +32,7 @@ export class ChipWbsBoxComponent {
   @Input() isVisible: boolean = false;
   @Input() placeHolder: string;
   @Output() onCostCenter = new EventEmitter<any>();
+  @Output() onCostCenterUpdate = new EventEmitter<any>();
   @Output() onCostcenterRemove = new EventEmitter<any>();
   @Output() onEditCostCenterRemove = new EventEmitter<any>();
   @Output() onTogglePlaceholder = new EventEmitter<any>();
@@ -108,9 +109,8 @@ export class ChipWbsBoxComponent {
       });
   }
 
-  saveChip(chipId: string) {
-    const item = this.items.firstOrDefault(i => i.id == chipId);
-    if (item) console.log(`TODO: Save chip: ${chipId}, ${item.text}`);
+  updateChipItem(updatedChipItem: ChipItem) {
+    this.onCostCenterUpdate.emit(updatedChipItem);
   }
 
   removeChip(chipId: string) {
