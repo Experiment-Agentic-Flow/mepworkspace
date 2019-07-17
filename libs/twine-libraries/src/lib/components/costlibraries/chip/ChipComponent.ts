@@ -138,7 +138,7 @@ export class InputChipItem extends ChipItem {
 
   validateNameKey(): boolean {
     const ml = (this.config as InputChipConfig).maxLength;
-    if (this.textInput.value.length > ml) {
+    if (this.textInput.value.trim().length > ml) {
       this.textInput.errorCode = 'FieldDataError_FieldMustBe30Chars';
       this.textInput.errorArgs = { maxLength: ml };
       this.chipItemHasError = true;
