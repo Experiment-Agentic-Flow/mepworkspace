@@ -15,7 +15,7 @@ export class TextInputErrorComponent {
     @Input() textInput: TextInputLogic;
 
     get errorMessage(): string {
-        let message = "";
+        let message = "default";
         let code = this.textInput.errorCode;
         if (code) {
             let args = this.textInput.errorArgs;
@@ -25,7 +25,7 @@ export class TextInputErrorComponent {
             else // fallback
                 message = code + (args ? " " + args.toString() : "");
         }
-
+        
         return message;
     }
 
