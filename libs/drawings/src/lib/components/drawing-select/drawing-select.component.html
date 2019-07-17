@@ -33,7 +33,7 @@
       <div class="row search-list-holder">
         <div class="col">
           <mep-drawings-list
-            [drawings]="sortedDrawings"
+            [drawings]="sortedDigitalDrawings$ | async"
             [mepBusy]="loadDrawingsBusy$ | async"
             mepBusySize="large"
             mepBusyPosition="top">
