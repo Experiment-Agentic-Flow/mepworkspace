@@ -109,7 +109,6 @@ export class CostLibrarySettingsComponent {
     changeName() {
         if (this.name.hasChanges){
             const newName = this.name.value.trim();
-            console.log(`changeName: newName=${newName}`)
             const patch = new JsonPatch();
             patch.replace("/name", newName);
 
