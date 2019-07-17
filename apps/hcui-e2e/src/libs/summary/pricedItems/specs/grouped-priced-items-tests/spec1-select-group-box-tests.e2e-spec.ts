@@ -133,7 +133,8 @@ describe('Grouped Priced Items - Select group box Tests', () => {
     })
 
     it('Test 1 - ensure that group select box is displayed and enabled by default', async () => {
-        expect(groupingDropDownList.getGroupSelectBox(0).isDisplayed() && groupingDropDownList.getGroupSelectBox(0).isEnabled()).toBeTruthy();
+        expect(groupingDropDownList.getGroupSelectBox(0).isDisplayed());
+        expect(groupingDropDownList.getGroupSelectBox(0).isEnabled()).toBeTruthy();
     })
 
     it('Test 2 - ensure that correct number and names of group by columns are displayed in the group select drop down list - first and default group select box and drop down list', async () => {
@@ -144,7 +145,8 @@ describe('Grouped Priced Items - Select group box Tests', () => {
 
     it('Test 3 - ensure that next group select box is displayed and enabled after group by column is selected in previous select box', async () => {
         await groupingDropDownList.groupByColumn(PricedItemsGridColumns.System, 0);
-        expect(groupingDropDownList.getGroupSelectBox(1).isEnabled() && groupingDropDownList.getGroupSelectBox(1).isDisplayed()).toBeTruthy();
+        expect(groupingDropDownList.getGroupSelectBox(1).isEnabled()).toBeTruthy();
+        expect(groupingDropDownList.getGroupSelectBox(1).isDisplayed()).toBeTruthy();
     })
 
     it('Test 4 - ensure that correct number and names of group by columns are displayed in the group select drop down list - second group select box', async () => {

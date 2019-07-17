@@ -2,21 +2,24 @@ import { DrawingsPage } from '../pages/drawings.page';
 import { createNewEstimates, deleteAllEstimates  } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
-import { uploadFilesOneByOne } from '../utils/upload-helper.util';
+import { uploadFilesOneByOne, uploadMultipleFiles } from '../utils/upload-helper.util';
 import { DeleteDrawingPopUpPage } from '../pages/delete-drawing-pop-up.page';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
+import { TakeoffPage } from '../../takeoff/pages/takeoff.page';
+import { browser } from 'protractor';
 
 describe('Delete drawing tests', () => {
     const drawingsPage = new DrawingsPage();
     const estimatesPage = new EstimatesPage();
     const deleteDrawingPopUpPage = new DeleteDrawingPopUpPage();
+    const takeoffPage = new TakeoffPage();
 
     const estimateName = generateUniqueName('Delete Drawings');
 
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
-        uploadFilesOneByOne('E4.05 Roof Level Power Plan.pdf', 'E1.1 - Trimble WCO.pdf');
+        uploadMultipleFiles(2, 'E4.05 Roof Level Power Plan.pdf', 'E1.1 - Trimble WCO.pdf');
         done();
     });
 
@@ -47,6 +50,8 @@ describe('Delete drawing tests', () => {
     it('Test 4 - ensure that changes are saved in estimate after drawing is deleted', () => {
         drawingsPage.clickBackToEstimatesButton();
         estimatesPage.clickOnEstimate(estimateName);
+        takeoffPage.clickMenuButton();
+        takeoffPage.clickDrawingsLink();
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(0);
         drawingsPage.clickBackToEstimatesButton();
     });    
