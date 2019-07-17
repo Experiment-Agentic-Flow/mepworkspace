@@ -85,7 +85,7 @@
         </div>
         <items-container [library]="library" (fieldChanged)="onItemFieldChanged($event)" (itemDeleted)="onItemDeleted($event)"></items-container>
         <side-panel #settingsPanel id="settingsPanel" class="drop-shadow-left" style="top: 0; right: 0;">
-          <cost-library-settings [library]="library" (nameChanged)="onNameChanged($event)"></cost-library-settings>
+          <cost-library-settings [library]="library" (libraryUpdated)="onLibraryUpdated($event)"></cost-library-settings>
         </side-panel>
       </div>
     </div>
