@@ -24,8 +24,8 @@ import { TwineCommonModule } from "libs/twine-libraries/src/lib/common/twine-com
 //import { PerfectScrollbarModule, PerfectScrollbarConfigInterface, PERFECT_SCROLLBAR_CONFIG } from 'ngx-perfect-scrollbar';
 
 import { EstimateSpreadsheetSharedData } from "./services/EstimateSpreadsheetSharedData";
-import { CommandRouter } from "./services/CommandRouter"
-import { CommandInfo } from "./services/CommandInfo"
+import { CommandRouter } from "../../../../../../libs/twine-libraries/src/lib/common/services/CommandRouter"
+import { CommandInfo } from "../../../../../../libs/twine-libraries/src/lib/common/services/CommandInfo"
 import { ViewState } from "./view/ViewState";
 import { MessageService } from "../../../common/messaging/MessageService";
 
@@ -38,13 +38,7 @@ import { ContextPanelModule } from "./ContextPanelModule"
 import { PageComponent } from "./components/PageComponent";
 import { SpreadsheetComponent } from "./components/SpreadsheetComponent";
 import { MenuComponent } from "./components/MenuComponent";
-import { ToolGroupComponent } from "./components/ToolGroupComponent";
-import { MoreComponent } from "./components/MoreComponent"
 import { MultiUserComponent } from "./components/MultiUserComponent"
-import { RibbonItemComponent } from "./components/RibbonItemComponent"
-import { RibbonButtonComponent } from "./components/RibbonButtonComponent"
-import { RibbonDropDownComponent } from "./components/RibbonDropDownComponent"
-import { RibbonColorPickerComponent } from "./components/RibbonColorComponent"
 import { PanelToolbarComponent } from "./components/PanelToolbarComponent";
 import { ViewEditorComponent } from "./components/ViewEditorComponent";
 import { StatusBarComponent } from "./components/StatusBarComponent";
@@ -100,14 +94,8 @@ import { SpreadsheetColumnsSvgCollection } from "./images/SpreadsheetColumnsSvgC
         PageComponent,
         SpreadsheetComponent,
         MenuComponent,
-        ToolGroupComponent,
         MultiUserComponent,
-        MoreComponent,
         //ToolbarComponent,
-        RibbonItemComponent,
-        RibbonButtonComponent,
-        RibbonDropDownComponent,
-        RibbonColorPickerComponent,
         PanelToolbarComponent,
         ViewEditorComponent,
         StatusBarComponent,
@@ -120,7 +108,6 @@ import { SpreadsheetColumnsSvgCollection } from "./images/SpreadsheetColumnsSvgC
         PageComponent,
         SpreadsheetComponent,
         MenuComponent,
-        ToolGroupComponent,
         //ToolbarComponent,
         PanelToolbarComponent,
         ViewEditorComponent,
@@ -135,9 +122,6 @@ import { SpreadsheetColumnsSvgCollection } from "./images/SpreadsheetColumnsSvgC
     ],
     // If a component is dynamically placed and NOT in the HTML, it needs to be listed here as well as declarations.
     entryComponents: [
-        RibbonButtonComponent,
-        RibbonDropDownComponent,
-        RibbonColorPickerComponent
     ]
 })
 export class EstimateSpreadsheetModule {

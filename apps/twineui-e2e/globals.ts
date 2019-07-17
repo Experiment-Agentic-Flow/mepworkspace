@@ -10,6 +10,7 @@ export class MyGlobals {
     static firstUserRoleUserPage = ""
     static firstUserNameUsersPage = ""
     static wbsChipsList = new Array();
+    static itemsList = new Array();
     static availableWBSTablesList = new Array();
     static newlyAddedCostCenter = ""
     static newCLName = ""
@@ -32,6 +33,7 @@ export class MyGlobals {
     static clTileCountBeforeCreationDeletion: number;
     static clTileCountAfterCreationDeletion: number;
     static costCategoryName = "";
+    static cCenterName = "";
     static mostRecentItemsList = new Array();
     defaultorder = new Array();
     sortedasc = new Array();

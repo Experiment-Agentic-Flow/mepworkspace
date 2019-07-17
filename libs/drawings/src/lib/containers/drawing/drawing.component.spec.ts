@@ -196,35 +196,6 @@ describe('DrawingComponent', () => {
       expect(uploadComponentStub.uploadUrl).toEqual('www.convert.com/convert');
     });
 
-    it('should disable the select systems buttons when there are no uploaded drawings', () => {
-      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingsFacade.allDrawings$ = of([]);
-
-      const testfixture = TestBed.createComponent(DrawingComponent);
-      const dxButtonStub: DxButtonStubComponent = testfixture.debugElement
-        .queryAll(By.directive(DxButtonStubComponent))
-        .map(e => e.injector.get(DxButtonStubComponent))[0];
-
-      testfixture.detectChanges();
-
-      expect(dxButtonStub.disabled).toBe(true);
-    });
-
-    it('should enable the select systems buttons when drawings have been uploaded', () => {
-      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingsFacade.allDrawings$ = <any>of([{}]);
-
-      const testfixture = TestBed.createComponent(DrawingComponent);
-      const dxButtonStub: DxButtonStubComponent = testfixture.debugElement
-        .queryAll(By.directive(DxButtonStubComponent))
-        .map(e => e.injector.get(DxButtonStubComponent))[0];
-
-
-      testfixture.detectChanges(); // Activates subscriptions.
-
-      expect(dxButtonStub.disabled).toBe(false);
-    });
-
     it('should show a busy indicator when drawings are being loading', () => {
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
       drawingsFacade.allDrawings$ = <any>of([{}]);
