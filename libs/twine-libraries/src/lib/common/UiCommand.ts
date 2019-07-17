@@ -1,10 +1,11 @@
-﻿import { CommandRouter, CommandState } from "../services/CommandRouter"
+﻿import { CommandRouter, CommandState } from "./services/CommandRouter"
 
 export class UiCommand {
     public commandState: CommandState;
+    public caption: string;
+    
     constructor(
         public name: string,   // this is the command name
-        public caption: string | null,
         public commandRouter: CommandRouter) {
 
         this.name = name;

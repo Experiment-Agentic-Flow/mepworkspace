@@ -31,7 +31,9 @@ exports.config = {
         // './src/**/CreateNewEstimateSpec.ts'
         // './src/**/CostLibraryCreationWizardSpec.ts',
         // './src/**/LeftNavigationPanelSpec.ts'
-        // './src/**/CostLibrarySectionSpec.ts'
+        //'./src/**/CostLibrarySectionSpec.ts'
+        './src/**/ItemsAssembliesSpec.ts'
+        //'./src/**/ItemsCostTypesSpec.ts'
         // './src/**/CreateNewProjectSpec.ts'
         // './src/**/AdminDashboardSpec.ts',
         // './src/**/UsersSpec.ts',
