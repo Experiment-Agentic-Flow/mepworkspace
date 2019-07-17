@@ -1,6 +1,5 @@
 import { UiCommand } from "../UiCommand"
 import { CommandRouter } from "../services/CommandRouter"
-import { DomSharedStylesHost } from "@angular/platform-browser/src/dom/shared_styles_host";
 
 export class EsRibbonCommandTypes {
     static get Button() { return "button"; }
@@ -14,18 +13,13 @@ export abstract class BaseRibbonCommand extends UiCommand {
         commandRouter: CommandRouter,
         init?: Partial<BaseRibbonCommand>) {
 
-        super(name, null, commandRouter);
+        super(name, commandRouter);
         Object.assign(this, init);
     }
 
     abstract get type(): string;
 
     tooltip: string = "";
-    toolTipIsNomenclatureKey = false;
-
-    caption: string = "";
-    captionIsNomenclatureKey = false;
-    
     icon: string;
     iconIsMaterial: boolean;
 }
@@ -62,8 +56,7 @@ export class RibbonCheckableButtonCommand extends BaseRibbonCommand {
 
 export class RibbonDropDownCommand extends BaseRibbonCommand {
 
-    // TODO: Can this be typed?  Interface?
-    // Vertical text items or horizontal icons
+    // items contain vertical text or horizontal icons, string | number
     items: any[];
     useHorizontalIcons = false;
     width: string;
@@ -76,7 +69,7 @@ export class RibbonDropDownCommand extends BaseRibbonCommand {
         Object.assign(this, init);
     }
 
-    get selectedItem(): any {
+    get selectedItem(): (any) {
         return this.items[this.selectedIndex];
     }
 
