@@ -129,14 +129,12 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     get itemFormHeight(): string {
         let div = document.getElementById("item-form");
         if (div) {
-            let top = div.offsetTop;
+            let top = div.getBoundingClientRect().top;
             let client = window.innerHeight;
-            let height = client - top - 128;
-            //console.log("setting item-form height to " + height);
+            let height = client - top;
             return height + "px";
         }
 
-        //console.log("setting item-form height to 200px");
         return "200px";
     }
 
