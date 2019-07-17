@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter, SimpleChanges } from "@angular/core";
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
+import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
 import { WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
 import { CostCenterVM } from "apps/twineui/src/app/viewModel/costcenter";
 import { DateTimeFormats } from "../../../common/localization/DateTimeFormats";
@@ -21,7 +22,7 @@ import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 export class CostLibrarySettingsComponent {
 
     @Input() library: LibraryDataVM;
-    @Output() nameChanged = new EventEmitter<string>()
+    @Output() libraryUpdated = new EventEmitter<LibraryDataDto>()
 
     consts = CostLibraryCreationComponentConsts;
     readonly name = new TextInputLogic();
@@ -108,16 +109,15 @@ export class CostLibrarySettingsComponent {
 
     changeName() {
         if (this.name.hasChanges){
-            const newName = this.name.value.trim();
             const patch = new JsonPatch();
-            patch.replace("/name", newName);
+            patch.replace("/name", this.name.value.trim());
 
             this.service.update(this.library.id, patch).subscribe(
-                () => {
-                    this.library.name = newName;
-                    this.libIdNames[this.library.id] = newName;
+                (data: LibraryDataDto) => {
+                    this.library.name = data.name;
+                    this.libIdNames[this.library.id] = data.name;
                     this.isEditing = false;
-                    this.nameChanged.emit(newName);
+                    this.libraryUpdated.emit(data);
                 },
                 error => console.log("Error updating name", error)
             );
@@ -131,7 +131,9 @@ export class CostLibrarySettingsComponent {
         patch.replace("/isOnline", this.library.isOnline);
 
         this.service.update(this.library.id, patch).subscribe(
-            () => {},
+            (data: LibraryDataDto) => {
+                this.libraryUpdated.emit(data);
+            },
             error => console.log("Error updating isOnline", error)
         );
     }
