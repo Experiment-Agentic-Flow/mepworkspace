@@ -1,0 +1,75 @@
+$height: 65px;
+$bg-color: #eee;
+.container {
+  width: 350px;
+  max-width: 300px;
+  position: relative;
+  bottom: 440px;
+  right: -10px;
+  height: $height;
+  margin: 5em auto;
+  display: table;
+}
+
+::ng-deep .dx-scrollable-content {
+  display: block;
+}
+
+::ng-deep .t2 .dx-scrollable-content {
+  display: none !important;
+}
+
+.row {
+  position: relative;
+  max-height: 400px;
+}
+
+.container {
+  .par {
+    width: 95%;
+    height: 100%;
+    padding-top: 4px;
+    float: right;
+  }
+  .title {
+    width: 85%;
+    height: 15px;
+    margin-top: 11px;
+  }
+  .text {
+    @extend .title;
+    width: 100%;
+  }
+  .second {
+    @extend .title;
+    width: 70%;
+  }
+}
+
+// animations
+@keyframes placeHolderShimmer {
+  0% {
+    background-position: -468px 0;
+  }
+  100% {
+    background-position: 468px 0;
+  }
+}
+
+.text,
+.title {
+  animation-duration: 1.5s;
+  animation-fill-mode: forwards;
+  animation-iteration-count: infinite;
+  animation-name: placeHolderShimmer;
+  animation-timing-function: linear;
+  background: $bg-color;
+  background: linear-gradient(to right, #eeeeee 8%, #dddddd 18%, #eeeeee 33%);
+  background-size: 800px 104px;
+}
+
+.btn {
+  position: fixed;
+  left: 5px;
+  top: 60px;
+}
