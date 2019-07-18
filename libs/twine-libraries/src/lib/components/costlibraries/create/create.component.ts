@@ -175,6 +175,14 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     costcenter.addChip(center, true);
   }
 
+  updateCostCenter(chipItem: ChipItem) {
+    let item = this.costCenters.firstOrDefault(i => i.id == chipItem.id); 
+    if(item){
+      item.id=chipItem.text;
+      item.name = chipItem.text;
+    }
+  }
+
   removeCostCenter(chipItem: ChipItem) {
     // tslint:disable-next-line: triple-equals
     let item = this.costCenters.firstOrDefault(i => i.name == chipItem.text);
