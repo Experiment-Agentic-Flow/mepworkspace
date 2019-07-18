@@ -73,6 +73,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   ) {
     this.createCostLibraryURL = '/libraries/costs/create';
     this.name = new TextInputLogic();
+    // TODO: Use validatorXXX here!
     this.name.validateKey = () => this.validateNameKey();
     this.name.validateBlur = () => this.validateNameBlur();
   }
@@ -172,6 +173,14 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     //TODO: Assign Id
     this.costCenters.push(center);
     costcenter.addChip(center, true);
+  }
+
+  updateCostCenter(chipItem: ChipItem) {
+    let item = this.costCenters.firstOrDefault(i => i.id == chipItem.id); 
+    if(item){
+      item.id=chipItem.text;
+      item.name = chipItem.text;
+    }
   }
 
   removeCostCenter(chipItem: ChipItem) {
