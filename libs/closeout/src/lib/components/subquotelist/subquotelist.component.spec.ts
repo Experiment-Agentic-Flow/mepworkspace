@@ -28,7 +28,8 @@ describe('SubquotelistComponent', () => {
 
   closeoutFacadeStub = <any> {
     subGroups$: of(),
-    updateSub() {}
+    updateSub() {},
+    updateQuote() {}
   }
   
   beforeEach(async(() => {
@@ -49,5 +50,115 @@ describe('SubquotelistComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+
+
+  it('should call beginEdit', () => {
+    const subContractorModel = new SubContractorMock();
+    subContractorModel.name = 'test new name';
+    component.beginEdit(subContractorModel);
+    expect(component.currentlyEditingSubContractor).toEqual(subContractorModel);
+    expect(component.originalSubContractorName).toEqual('test new name');
+  });
+
+  it('should call cancelEdit', () => {
+    const subContractorModel = new SubContractorMock();
+    subContractorModel.name = 'test';
+    component.originalSubContractorName = 'originalNameTest';
+
+    component.currentlyEditingSubContractor = subContractorModel;
+
+    component.cancelEdit(subContractorModel);
+    expect(component.currentlyEditingSubContractor).toBeNull();
+    expect(subContractorModel.name).toEqual('originalNameTest');
+  });
+
+  it('should call closeout facade on edit accept', () => {
+    const subModel = new SubContractorMock();
+    subModel.name = 'new name';
+
+    component.currentlyEditingSubContractor = null;
+    expect(component.acceptEdit(subModel)).toBeFalsy();
+
+    component.currentlyEditingSubContractor = subModel;
+    component.originalSubContractorName = 'original name';
+
+    spyOn(closeoutFacadeStub, 'updateQuote');
+    component.acceptEdit(subModel);
+    expect(closeoutFacadeStub.updateQuote).toHaveBeenCalled();
+    expect(component.currentlyEditingSubContractor).toBeNull();
+  });
+
+  it('should return correct value with isEditing', () => {
+    const subModel = new SubContractorMock();
+    subModel.id = "1";
+
+    expect(component.isEditing(subModel)).toBeFalsy();
+    component.currentlyEditingSubContractor = subModel;
+    expect(component.isEditing(subModel)).toBeTruthy();
+  });
+
+  it('should handle Enter/Escape keyup events', () => { 
+    // set up for private method
+    const subContractorGroupModel = new SubContractorMock();
+    subContractorGroupModel.name = 'test';
+    component.currentlyEditingSubContractor = subContractorGroupModel;
+
+    const keyUpEnter = new KeyboardEvent('keyup', { bubbles: true, key: 'Enter' });
+    spyOn(component, 'acceptEdit');
+    document.dispatchEvent(keyUpEnter);
+    expect(component.acceptEdit).toHaveBeenCalled();
+
+    //component.currentlyEditingSubContractorGroup = subContractorGroupModel;
+    const keyUpEscape = new KeyboardEvent('keyup', { bubbles: true, key: 'Escape' });
+    spyOn(component, 'cancelEdit');
+    document.dispatchEvent(keyUpEscape);
+    expect(component.cancelEdit).toHaveBeenCalled();
+  });
+
+  it('should handle mouseup', () => {
+    // set up for private method
+    const subContractorGroupModel = new SubContractorMock();
+    subContractorGroupModel.name = 'test';
+    component.currentlyEditingSubContractor = subContractorGroupModel;
+
+    // Mock Attr to pass to the function
+    var testEl = document.createAttribute('data-save');
+    testEl.value = 'true';
+
+    // Test with good value
+    spyOn(component, 'acceptEdit');
+    component.handleMouseup(testEl);
+    expect(component.acceptEdit).toHaveBeenCalled();
+
+    const subGroupModelBad = new SubContractorMock();
+    subGroupModelBad.name = '';
+    component.currentlyEditingSubContractor = subGroupModelBad;
+
+    // Test with bad value
+    spyOn(component, 'cancelEdit');
+    component.handleMouseup(testEl);
+    expect(component.cancelEdit).toHaveBeenCalled();
+  });
+
+  it('should delete sub contractor on deleteSubContractor', () => {
+    const subContractorModel = new SubContractorMock();
+    subContractorModel.deleted = false;
+
+    spyOn(closeoutFacadeStub, 'updateQuote');
+    component.deleteSubContractor(subContractorModel);
+    expect(subContractorModel.deleted).toBeTruthy();
+    expect(closeoutFacadeStub.updateQuote).toHaveBeenCalled();
+  });
+
+  it('should set quote active after calling onUseQuote', () => {
+    const subContractorModel = new SubContractorMock();
+    subContractorModel.active = false;
+
+    spyOn(closeoutFacadeStub, 'updateQuote');
+    component.onUseQuote(subContractorModel, 1);
+    expect(subContractorModel.active).toBeTruthy();
+    expect(closeoutFacadeStub.updateQuote).toHaveBeenCalled();
   });
 });
