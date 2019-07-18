@@ -79,7 +79,7 @@ export class ApplyPricingUpdate implements Action {
 
 export class ApplyPricingUpdateSuccess implements Action {
   readonly type = SummaryActionTypes.ApplyPricingUpdateSuccess;
-  constructor() { }
+  constructor(public payload: string) { }
 }
 
 export class ApplyPricingUpdateError implements Action {
@@ -89,7 +89,7 @@ export class ApplyPricingUpdateError implements Action {
 
 export type SummaryAction = LoadSummary | SummaryLoaded | SummaryLoadError | UpdatePricedItemDiscountMultiplier |
   BulkUpdatePricedItemDiscountMultiplier | UpdatePricedItemNetPrice| UpdatePricedItemLaborHours | UpdateSelectedPricedItems |
-  SaveSummary | SummarySaved | SummarySaveError | ApplyPricingUpdateSuccess;
+  SaveSummary | SummarySaved | SummarySaveError | ApplyPricingUpdate | ApplyPricingUpdateSuccess | ApplyPricingUpdateError;
 
 export const fromSummaryActions = {
   LoadSummary,
