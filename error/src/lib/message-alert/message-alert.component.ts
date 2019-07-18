@@ -21,7 +21,7 @@ export class MessageAlertComponent implements OnInit, OnDestroy {
     translate.addLangs(['en']);
     translate.setDefaultLang('en');
     const browserLang = translate.getBrowserLang();
-    translate.use(browserLang.match(/en/) ? browserLang : 'en');
+    translate.use(browserLang.match(/en/) ? browserLang : translate.getDefaultLang());
     this.sub = this.service.currentKey.subscribe(newKey => this.key = newKey);
   }
 
