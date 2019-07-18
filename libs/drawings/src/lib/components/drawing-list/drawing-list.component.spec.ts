@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { async, ComponentFixture, TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DrawingListComponent } from './drawing-list.component';
 import { Input, Component, Directive, Output, EventEmitter } from '@angular/core';
@@ -8,6 +8,8 @@ import { DrawingListModel } from './drawing-list.model';
 import * as dialog from 'devextreme/ui/dialog';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { DevextremeTestDoublesModule, DxListTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { StateService } from '../../application-services/state.service';
+import { of } from 'rxjs';
 
 describe('DrawingListComponent', () => {
 
@@ -69,7 +71,8 @@ describe('DrawingListComponent', () => {
                 BusyStubDirective
             ],
             providers: [
-                { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub }
+                { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
+                { provide: StateService, useValue: { canDeleteDrawing() { return of(); } } }
             ]
         }).compileComponents();
     }));
@@ -177,33 +180,84 @@ describe('DrawingListComponent', () => {
     });
 
     describe('delete drawing', () => {
+        it('should display an info dialog informing the user when the drawing can\'t be deleted.', fakeAsync(() => {
+            const stateService: StateService = TestBed.get(StateService);
+            stateService.canDeleteDrawing = () => of(false);
 
-        it('should ask for confirmation before deleting a drawing', () => {
+            const alertSpy = spyOn(dialog, "alert");
+            subject.deleteDrawing(<any>{ id: "drawing.id", name: "drawing.name" });
+
+            flush();
+
+            expect(alertSpy).toHaveBeenCalledWith(
+                'You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.',
+                'Remove Drawing?');                 
+        }));
+
+        it('should NOT display confirmation if the drawing can\'t be deleted.', fakeAsync(() => {
+            const stateService: StateService = TestBed.get(StateService);
+            stateService.canDeleteDrawing = () => of(false);
+
+            spyOn(dialog, "alert").and.returnValue(Promise.resolve());
+            const customSpy = spyOn(dialog, "custom");
+            subject.deleteDrawing(<any>{ id: "drawing.id", name: "drawing.name" });
+
+            flush();
+
+            expect(customSpy).not.toHaveBeenCalled();
+        }));
+
+        it('should NOT display an info dialog informing the user when the drawing can be deleted.', fakeAsync(() => {
+            const stateService: StateService = TestBed.get(StateService);
+            stateService.canDeleteDrawing = () => of(true);
+
+            const alertSpy = spyOn(dialog, "alert");
+            subject.deleteDrawing(<any>{ id: "drawing.id", name: "drawing.name" });
+
+            flush();
+
+            expect(alertSpy).not.toHaveBeenCalled();                
+        }));
+
+        it('should ask for confirmation before deleting a drawing', fakeAsync(() => {
             const drawingModel = <any>{ id: "drawing.id", name: "drawing.name" };
 
             const confirmSpy = spyOn(dialog, "custom").and.callThrough();
             subject.deleteDrawing(drawingModel);
+
+            flush();
+
             expect(confirmSpy).toHaveBeenCalled();
-        });
+        }));
 
-        it('should call deleteDrawing with the correct id in the facade on confirmation that a drawing should be deleted', () => {
-            const drawingModel = <any>{ id: "drawing.id", name: "drawing.name" };
+        it('should call deleteDrawing with the correct id in the facade on confirmation that a drawing should be deleted', fakeAsync(() => {
+            const stateService: StateService = TestBed.get(StateService);
+            stateService.canDeleteDrawing = () => of(true);
 
-            spyOn(dialog, 'custom').and.callThrough();
+            spyOn(dialog, 'custom').and.returnValue({ show() { return Promise.resolve(true); } });
             const drawingsFacade = TestBed.get(DrawingsFacade)
 
-            spyOn(drawingsFacade, 'deleteDrawing').and.callFake((drawingId) => expect(drawingId === 'drawing-id'));
-            subject.deleteDrawing(drawingModel);
-        });
+            const deleteDrawingSpy = spyOn(drawingsFacade, 'deleteDrawing');
+            subject.deleteDrawing(<any>{ id: "drawing.id", name: "drawing.name" });
 
-        it('should not call deleteDrawing if the user decides not to delete a drawing', () => {
+            flush();
+
+            expect(deleteDrawingSpy).toHaveBeenCalledWith('drawing.id');
+        }));
+
+        it('should not call deleteDrawing if the user decides not to delete a drawing', fakeAsync(() => {
             const drawingModel = <any>{ id: "drawing.id", name: "drawing.name" };
 
-            spyOn(dialog, 'custom').and.callThrough();
+            spyOn(dialog, 'custom').and.returnValue({ show() { return Promise.resolve(false); } });
             const drawingFacadeStub = TestBed.get(DrawingsFacade)
-            spyOn(drawingFacadeStub, 'deleteDrawing').and.callFake(() => { expect(1).toEqual(2) }); // expect will only evaluated and test will fail if deleteDrawing is called
+
+            const deleteDrawingSpy = spyOn(drawingFacadeStub, 'deleteDrawing');
             subject.deleteDrawing(drawingModel);
-        });
+
+            flush();
+
+            expect(deleteDrawingSpy).not.toHaveBeenCalled();
+        }));
     });
 
     describe('re-ordering', () => {
