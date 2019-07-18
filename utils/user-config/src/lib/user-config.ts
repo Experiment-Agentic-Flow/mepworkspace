@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { Params } from '@angular/router';
-import * as env from '../../../../../../apps/elementselector/src/environments/environment';
 
 @Injectable()
 export class UserConfig {
@@ -22,12 +21,8 @@ export class UserConfig {
         this.accessToken = this.getParameterByName('access_token');
         this.category = (params['category'] ? params['category'] : UserConfig.stringEmpty).toUpperCase();
         this.region = params['region'] ? params['region'] : UserConfig.stringEmpty;
-
         this.language = params['language'] ? params['language'] : UserConfig.stringEmpty;
-
         this.trimbleId = params['trimble_id'] ? params['trimble_id'] : UserConfig.stringEmpty;
         this.systemTypes = params['system_types'] ? params['system_types'].split(',') : ['-'];
-        // if (params['service_address']) {
-        //     env.environment.baseUrl = params['service_address'];
     }
 }
