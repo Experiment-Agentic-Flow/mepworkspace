@@ -188,10 +188,9 @@ export class MenuComponent implements OnInit, AfterViewInit {
     }
 
     private layoutToolbar() {
-        // Hide popup if visible
-        this.moreComponent.hide(2);
+        this.moreComponent.hidePopup();
 
-        // and move groups back for now
+        // Move groups back for now
         if (this.moreComponent.moreGroups.length > 0)
             this.moreComponent.moveGroups(this.selectedItem.groups);
 
@@ -222,13 +221,12 @@ export class MenuComponent implements OnInit, AfterViewInit {
         }
 
         if (this.moreComponent.moreGroups.length > 0) {
-            this.moreComponent.show();
-            // Move groups to More
+            // Remove groups from menu
             toMove.forEach(index => {
                 this.selectedItem.groups.removeAtIndex(index);
             });
         } else
-            this.moreComponent.hide(3);
+            this.moreComponent.hidePopup();
     }
 
     private delayLayout(delay: number) {
@@ -252,7 +250,7 @@ export class MenuComponent implements OnInit, AfterViewInit {
                 this.moreComponent.moveGroups(item.groups);
 
                 // Hide More and popup
-                this.moreComponent.hide(3);
+                this.moreComponent.hidePopup();
             }
         }
 

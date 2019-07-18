@@ -98,7 +98,7 @@
 }
 
 .searchAuditTextBox {
-  width: 448px;
+  width: 463px;
   display: flex;
   margin-top: 5px;
   padding-left: 10px;
@@ -109,10 +109,21 @@
   }
 }
 
+.searchAuditTextBoxFullScreen {
+  width: 370px;
+  display: block;
+  border-radius: 0px;
+  overflow: auto;
+  float: right;
+
+  & input {
+    border-radius: 0px;
+  }
+}
+
 #input_container {
   position: relative;
   margin: 0;
-  padding-left: 15px;
 }
 
 #input {
@@ -120,15 +131,6 @@
   padding-right: 30px;
   padding-left: 30px;
   padding-bottom: 30px;
-}
-
-#input_img {
-  position: absolute;
-  bottom: 8px;
-  left: 0px;
-  width: 18px;
-  height: 18px;
-  padding-left: 20px;
 }
 
 // Full page ticksheet styles

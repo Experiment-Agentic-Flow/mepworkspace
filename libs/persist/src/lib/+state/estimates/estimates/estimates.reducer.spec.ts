@@ -1,4 +1,4 @@
-import { EstimatesLoaded, EstimateFirstDrawingLoaded } from './estimates.actions';
+import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess } from './estimates.actions';
 import {
   EstimatesState,
   Estimate,
@@ -26,9 +26,8 @@ describe('Estimates Reducer', () => {
       dueDate: dueDate,
       createdDate: new Date(),
       laborUnits: null,
-      priceUpdateAvailable: false,
+      priceUpdateAvailable: null,
       datePriceUpdateAvailable: new Date()
-
     });
   });
 
@@ -94,6 +93,21 @@ describe('Estimates Reducer', () => {
       const result = estimatesReducer(initialStateEst, action);
 
       expect(result).toBe(initialStateEst);
+    });
+  });
+
+  describe('LoadEstimateSuccess', () => {
+    it('should replace the existing estimate', ()=> {
+      const state = { estimateList: [
+        { id: 'estimate-id-1', name: 'existing-estimate-1' },
+        { id: 'estimate-id-2', name: 'existing-estimate-2' }
+      ] }
+      const result = estimatesReducer(<any>state, new LoadEstimateSuccess(<any>{ id: 'estimate-id-1', name: 'latest-estimate-1' }));
+      
+      expect(result.estimateList).toEqual(jasmine.arrayContaining(<Estimate[]>[
+        <any>{ id: 'estimate-id-1', name: 'latest-estimate-1' },
+        <any>{ id: 'estimate-id-2', name: 'existing-estimate-2' }
+      ]));
     });
   });
 });

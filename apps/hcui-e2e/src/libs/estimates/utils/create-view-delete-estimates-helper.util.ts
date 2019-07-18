@@ -3,7 +3,7 @@ import { CreateEstimatePopUpPage } from '../pages/create-estimate-pop-up.page';
 import { EstimatesPage } from '../pages/estimates.page';
 import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf } from '../../common/utils/browser-wait-helper.util';
 
-function navigateToEstimatesPage(): any {
+function navigateToEstimatesPage() {
     const until = protractor.ExpectedConditions;
     const estimatesPage = new EstimatesPage();
 
@@ -15,14 +15,26 @@ function navigateToEstimatesPage(): any {
     browser.wait(until.or(visibilityOfCreateEstimateButton, visibilityOfCreateYourFirstEstimateButton), 8000);
 }
 
+async function asyncNavigateToEstimatesPage() {
+    const until = protractor.ExpectedConditions;
+    const estimatesPage = new EstimatesPage();
+
+    await browser.get(browser.baseUrl + '/estimates');
+
+    const visibilityOfCreateYourFirstEstimateButton = until.visibilityOf(estimatesPage.createYourFirstEstimateButton);
+    const visibilityOfCreateEstimateButton = until.visibilityOf(estimatesPage.createEstimateButton);
+
+    await browser.wait(until.or(visibilityOfCreateEstimateButton, visibilityOfCreateYourFirstEstimateButton), 8000);
+}
+
 export function createNewEstimates(...estimateNames) {
     const createEstimatePage = new CreateEstimatePopUpPage();
     const estimatesPage = new EstimatesPage();
 
     browser.waitForAngularEnabled(true);
 
-    estimateNames.forEach((estimateName)=>{
-        navigateToEstimatesPage();  
+    estimateNames.forEach((estimateName) => {
+        navigateToEstimatesPage();
         estimatesPage.createEstimateButton.isDisplayed().then(() => {
             estimatesPage.clickCreateEstimateButton();
         }, () => {
@@ -31,7 +43,25 @@ export function createNewEstimates(...estimateNames) {
         createEstimatePage.enterEstimateName(estimateName);
         createEstimatePage.selectImperialUnit();
         createEstimatePage.saveEstimate();
-    })    
+    })
+}
+
+export async function createNewEstimate(estimateName) {
+    const createEstimatePage = new CreateEstimatePopUpPage();
+    const estimatesPage = new EstimatesPage();
+
+    await browser.waitForAngularEnabled(true);
+
+    await asyncNavigateToEstimatesPage();
+    await estimatesPage.createEstimateButton.isDisplayed().then(() => {
+        estimatesPage.clickCreateEstimateButton();
+    }, () => {
+        estimatesPage.clickCreateYourFirstEstimateButton();
+    })
+    await createEstimatePage.enterEstimateName(estimateName);
+    await createEstimatePage.selectImperialUnit();
+    await createEstimatePage.saveEstimate();
+
 }
 
 export function deleteAllEstimates(): any {
