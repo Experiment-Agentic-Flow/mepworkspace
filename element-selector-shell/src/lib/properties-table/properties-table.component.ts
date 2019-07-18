@@ -1,7 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { ESState } from '../+state/es-shell.reducer';
-import { Store } from '@ngrx/store';
-import { changeUrl } from '../+state/es-shell.actions';
+import { Store, select } from '@ngrx/store';
+import * as fromESState from '../+state/es-shell.reducer';
+import { UtilsService } from '../utils/utils-service';
+import { SelectableProperty } from '../utils/selectable-property';
+import { Property } from 'libs/shared/data-access-msds/src/lib/models/property';
+import { Subscription } from 'rxjs';
+import { SelectableItem } from '../utils/selectable-item';
 
 @Component({
   selector: 'contentselectorworkspacenew-properties-table',
@@ -11,17 +16,37 @@ import { changeUrl } from '../+state/es-shell.actions';
 export class PropertiesTableComponent implements OnInit {
   url: string;
   number = 0;
-  constructor(private store: Store<ESState>) {}
+
+  selectableProperties: SelectableProperty[] = [];
+  properties: Property[] = [];
+  sub: Subscription;
+
+  constructor(
+    private store: Store<ESState>,
+    private readonly utilsService: UtilsService
+  ) {}
 
   ngOnInit() {
-    this.store
-      .select('ElementSelector')
-      .subscribe(result => (this.url = result.url));
+    this.sub = this.store
+      .pipe(select(fromESState.getCurrentFitting))
+      .subscribe(async selectedData => {
+        this.properties = this.utilsService.categories.get(
+          selectedData.fitting
+        );
+        this.selectableProperties = await this.utilsService.getSelectableProperties(
+          selectedData.fitting,
+          selectedData.productline
+        );
+      });
   }
 
-  onSubmit() {
-    this.store.dispatch(
-      changeUrl({ newUrl: 'url#' + (++this.number).toString() })
-    );
+  getArrayFromASet(prop: Property): Array<SelectableItem> {
+    return Array.from(this.selectableProperties[prop.propertyName]);
+  }
+
+  ngOnDestroy() {
+    if (this.sub) {
+      this.sub.unsubscribe();
+    }
   }
 }
