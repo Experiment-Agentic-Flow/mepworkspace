@@ -218,7 +218,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   selectedChipWbsTypes: WbsTypeVM[] = [];
 
-  onSelectWbsType(what: any) {
+  onSelectWbsType(what: ChipSelection) {
     this.selectedChipWbsTypes = [];
 
     let nsel = what.selected.length;
