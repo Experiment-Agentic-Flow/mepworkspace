@@ -1,10 +1,8 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { Store } from '@ngrx/store';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { ErrorHandlerService } from 'libs/es/element-selector-shell/src/lib/error-handler.service'
 import { Subscription } from 'rxjs';
-import { UNAUTHORIZED } from 'http-status-codes';
 
 @Component({
   selector: 'contentselectorworkspacenew-message-alert',
@@ -26,7 +24,7 @@ export class MessageAlertComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    // this.service.handleError(UNAUTHORIZED.valueOf);
+    // this.service.handleError(FORBIDDEN.valueOf);
   }
 
   ngOnDestroy() {
