@@ -105,4 +105,23 @@ export class DataAccessMsdsService {
 
     return list;
   }
+
+  /**
+   * Gets data from MS DS
+   * @returns collection list
+   */
+  async getCollectionList(fitting: string, productLine: string): Promise<any> {
+    if (fitting && productLine) {
+      let f = fitting.toUpperCase();
+      let url =
+        'https://dev-mepschemadataservice.mepdevelopment.com/api/v1/ComponentCollections/list?Filters=' +
+        encodeURIComponent(
+          `item.data.category=${f}&&item.data.productLine=${productLine}`
+        );
+      if (url) {
+        return await this.runQuery(url);
+      }
+    }
+    return undefined;
+  }
 }
