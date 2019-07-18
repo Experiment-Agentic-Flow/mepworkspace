@@ -160,7 +160,10 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
         }
     }
 
-   
+    get costLabelId(): string {
+        return this.generateElementId("COSTLABEL");
+    }
+
     // this is handy also for unit testing
     public generateElementId(fieldName: string): string {
         let id = "";
@@ -169,9 +172,9 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
 
         let appendCostCenterName = "";
         if (this.costCenter)
-            appendCostCenterName = "-" + this.costCenter.name;
+            appendCostCenterName = "_" + this.costCenter.name;
 
-        return `item-${id}-cost-${this.costType.code}-${fieldName}` + appendCostCenterName;
+        return `item-${id}-cost-${this.costType.code}${appendCostCenterName}-${fieldName}`;
     }
 
     private costTypeHasProductivity(costType: CostType) {
