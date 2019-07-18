@@ -24,10 +24,9 @@
           <div *ngIf="!enableOST" class="col-md-2 offset-md-2">
             <div id="input_container">
               <dx-text-box valueChangeEvent="keyup" [showClearButton]="true" class="searchAuditTextBoxFullScreen"
-                id="searchAuditTxtNoOST" placeholder="&nbsp;&nbsp;Search takeoff..."
-                (onValueChanged)="onSearchChanged($event)" [visible]=!enableOST>
+                id="searchAuditTxtNoOST" placeholder="Search takeoff..."
+                (onValueChanged)="onSearchChanged($event)" [visible]=!enableOST mode="search">
               </dx-text-box>
-              <span id="input_img" class="fas fa-search icon-silver"></span>
             </div>
           </div>
         </div>
@@ -314,15 +313,12 @@
       </div>
     </div>
 
-    <div *ngIf="!(ticksheetCollapsed$ | async)" class="row" style="position: absolute; bottom: 0px;">
+    <div *ngIf="!(ticksheetCollapsed$ | async)" class="row" style="position: absolute; bottom: 0px;padding-left: 5px">
       <div class="row" *ngIf="enableOST">
         <div id="input_container">
           <dx-text-box valueChangeEvent="keyup" [showClearButton]="true" class="searchAuditTextBox" id="searchAuditTxt"
-            placeholder="&nbsp;&nbsp;Search takeoff..." (onValueChanged)="onSearchChanged($event)" [visible]=enableOST>
+            placeholder="Search takeoff..." (onValueChanged)="onSearchChanged($event)" [visible]=enableOST mode=search>
           </dx-text-box>
-          <!--reference https://www.devexpress.com/Support/Center/Question/Details/T541273/textbox-how-to-set-an-icon-inside-the-input-field and subarticle
-            http://plnkr.co/edit/7uC5ksmfRbTFMUr1etmu?p=preview -->
-          <span id="input_img" class="fas fa-search icon-silver"></span>
         </div>
       </div>
     </div>
