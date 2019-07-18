@@ -116,7 +116,6 @@ export class ChipItem {
 
 export class InputChipItem extends ChipItem {
   readonly textInput = new TextInputLogic();
-  items: ChipItem[] = [];
 
   constructor(id: string, text: string, config: BaseChipConfig) {
     super(id, text, config);
