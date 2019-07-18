@@ -400,12 +400,12 @@ export class CloseoutHelper {
         ticksheetPage.selectCopperTypeL955SolderedPicklistDropdown();
 
         ticksheetPage.clickItemDescriptionsDropdown();
-
-        ticksheetPage.selectElbowPC60790ElbowPxPItemDescriptionDropdown();
-
+        
+        ticksheetPage.selectCap619AirChamberFittingX6ItemDescriptionDropdown();
+                
         ticksheetPage.clickSizeDropdown();
 
-        ticksheetPage.selectOneAndOneFourthSizeDropdown();
+        ticksheetPage.selectOneHalfFor619AirChamberFittingX6SizeDropdown();
 
         ticksheetPage.enterValueInQuantityTextbox(quantityValue);
 
@@ -417,14 +417,14 @@ export class CloseoutHelper {
 
         ticksheetPage.clickItemDescriptionsDropdown();
 
-        ticksheetPage.selectElbow90790ElbowCxCItemDescriptionDropdown();
+        ticksheetPage.selectCap617TubeCapCItemDescriptionDropdown();
 
         ticksheetPage.enterValueInQuantityTextbox(quantityValue2);
 
         ticksheetPage.clickCheckbox();
 
-        ticksheetPage.clickEndTakeoffButton();                
-
+        ticksheetPage.clickEndTakeoffButton();   
+        
     };
 
     public closeoutLaborDirectLaborCalculationsHoursTotal(): any {
@@ -432,7 +432,7 @@ export class CloseoutHelper {
         let headerPage = new HeaderPage();
         let closeoutPage = new CloseoutPage();
 
-        let quantityValue = '1000';
+        let quantityValue = '123';
         let quantityValue2 = '01234';
        
         this.helperMethodToCreateTickSheet(quantityValue, quantityValue2);

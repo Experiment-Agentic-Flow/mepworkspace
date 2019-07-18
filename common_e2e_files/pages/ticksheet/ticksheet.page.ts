@@ -14,16 +14,17 @@ export class TicksheetPage {
 
     // Picklist
     picklistDropdown = element(by.id('groupedSystemsSelectBox')).element(by.css('[class="fas fa-caret-down fa-lg"]'));
-    copperTypeL955SolderedPicklistDropdown = element(by.css('[title="Copper, Type L, 95/5 Soldered-Chilled Water (Return)"]'));
+    copperTypeL955SolderedPicklistDropdown = element(by.css('[title="Copper, Type L, 95/5 Solder-Chilled Water (Return)"]'));
 
     // Item Description
-    itemDescriptionsDropdown = element(by.css('[bindlabel="itemName"]')).element(by.css('[class="ng-arrow-wrapper"]'));
-    elbowPC60790ElbowPxPItemDescriptionDropdown = element.all(by.css('[class="ng-option ng-option-child"]')).get(0);
-    elbow90790ElbowCxCItemDescriptionDropdown = element.all(by.css('[class="ng-option ng-option-child"]')).get(1);
+    itemDescriptionsDropdown = element(by.css('[bindlabel="itemName"]')).element(by.css('[class="ng-arrow-wrapper"]'));    
+    cap619AirChamberFittingX6ItemDescriptionDropdown = element.all(by.css('[class="ng-option ng-option-child ng-option-marked"]')).get(0);
+    cap617TubeCapCItemDescriptionDropdown = element.all(by.css('[class="ng-option ng-option-child"]')).get(0);
     
     // Size
     sizeDropdown = element(by.css('[class="editable-cell dx-datagrid-validator dx-validator dx-visibility-change-handler dx-editor-cell dx-datagrid-invalid dx-cell-modified"]'));
     oneAndOneFourthSizeDropdown = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(7);
+    oneHalfFor619AirChamberFittingX6SizeDropdown = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(0);
     
     // Quantity
     quantityTextbox = element.all(by.css('[aria-colindex="4"]')).get(1);
@@ -70,15 +71,6 @@ export class TicksheetPage {
         browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.itemDescriptionsDropdown);
 
         this.itemDescriptionsDropdown.click();
-
-    };
-
-    public selectElbowPC60790ElbowPxPItemDescriptionDropdown(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.elbowPC60790ElbowPxPItemDescriptionDropdown);
-
-        this.elbowPC60790ElbowPxPItemDescriptionDropdown.click();
 
     };
 
@@ -130,21 +122,39 @@ export class TicksheetPage {
 
     };
 
-    public selectElbow90790ElbowCxCItemDescriptionDropdown(): any {
-
-        let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.elbow90790ElbowCxCItemDescriptionDropdown);
-
-        this.elbow90790ElbowCxCItemDescriptionDropdown.click();
-
-    };
-
     public clickNextSummaryButton(): any {
 
         let browserWaitHelper = new BrowserWaitHelper();
         browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.nextSummaryButton);
 
         this.nextSummaryButton.click();
+
+    };
+
+    public selectCap619AirChamberFittingX6ItemDescriptionDropdown(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.cap619AirChamberFittingX6ItemDescriptionDropdown);
+
+        this.cap619AirChamberFittingX6ItemDescriptionDropdown.click();
+
+    };
+
+    public selectCap617TubeCapCItemDescriptionDropdown(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.cap617TubeCapCItemDescriptionDropdown);
+
+        this.cap617TubeCapCItemDescriptionDropdown.click();
+
+    };
+
+    public selectOneHalfFor619AirChamberFittingX6SizeDropdown(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.oneHalfFor619AirChamberFittingX6SizeDropdown);
+
+        this.oneHalfFor619AirChamberFittingX6SizeDropdown.click();
 
     };
  
