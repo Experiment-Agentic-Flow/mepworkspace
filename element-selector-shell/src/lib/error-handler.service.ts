@@ -30,10 +30,10 @@ export class ErrorHandlerService implements ErrorHandler {
         case this.rejection.status === SERVICE_UNAVAILABLE:
           this.key.next("No internet");
           break;
-        case this.rejection.status >= INTERNAL_SERVER_ERROR && this.rejection.status < MAX_SERVER_ERROR_STATUS:
+        case this.rejection.status >= INTERNAL_SERVER_ERROR && this.rejection.status <= MAX_SERVER_ERROR_STATUS:
           this.key.next("Server error");
           break;
-        case this.rejection.status >= NOT_FOUND && this.rejection.status < MAX_NOT_FOUND_STATUS:
+        case this.rejection.status >= NOT_FOUND && this.rejection.status <= MAX_NOT_FOUND_STATUS:
           this.key.next("Web address not found");
           break;
         default:
