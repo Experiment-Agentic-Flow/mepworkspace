@@ -8,7 +8,6 @@ export class SecondaryNavigationPage {
     takeoffLink = browser.element(by.id('Takeoff'));
     summaryLink = browser.element(by.id('Summary'));
     ticksheetLink = browser.element(by.id('Ticksheet'));
-    trimbleLogo = browser.element(by.id('logo_hide'));
     secondaryNavRow = browser.element(by.css('body > div > mep-root > mep-parentnav > div'));
 
     clickSummaryLink() : any {
@@ -16,11 +15,6 @@ export class SecondaryNavigationPage {
         browserWaitUntilUrlIs(browser.baseUrl + '/summary', 120000)
     }
 
-    clickTrimbleLogo() : any {
-        this.trimbleLogo.click();
-        browserWaitUntilVisibilityOf(this.drawingsLink,120000);
-    }
-        
     clickEstimateLink(): any {
         this.estimateLink.click();
         browserWaitUntilUrlIs(browser.baseUrl + '/estimates', 120000);

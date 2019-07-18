@@ -21,9 +21,8 @@ describe('Estimates Selectors', () => {
       projectId: projectId, estimateid: estimateid, estimatorName: estimatorName,
       dueDate: dueDate, createdDate: null,
       laborUnits: null,
-      priceUpdateAvailable: false,
-      datePriceUpdateAvailable: new Date()
-
+      priceUpdateAvailable: null,
+      datePriceUpdateAvailable: null
     });
 
     storeState = {
