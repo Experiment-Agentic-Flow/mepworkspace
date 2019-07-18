@@ -22,8 +22,7 @@ describe('Systemwbses Selectors', () => {
       code,
       isJobCostCategory,
       order,
-      parentWorkBreakDownTypeId,
-      hierarchyLevels
+      parentWorkBreakDownTypeId
     });
     storeState = {
       systemwbses: {
