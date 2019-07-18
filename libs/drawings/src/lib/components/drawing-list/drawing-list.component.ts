@@ -18,6 +18,7 @@ import { StateService } from '../../application-services/state.service';
 
 export class DrawingListComponent implements OnInit {
 
+  showBusy$ = new BehaviorSubject(false);
   currentlyEditingDrawing$: BehaviorSubject<DrawingListModel> = new BehaviorSubject(null);
   private allDrawings$: BehaviorSubject<DrawingListModel[]> = new BehaviorSubject(null);
   private originalDrawingName: string;
@@ -134,19 +135,22 @@ export class DrawingListComponent implements OnInit {
   }
 
   async deleteDrawing(drawing: DrawingListModel) {
+
+    this.showBusy$.next(true);
     const canDeleteDrawing = await this.stateService.canDeleteDrawing(drawing.id).pipe(
-      take(1)
+      take(1),
     ).toPromise();
+    this.showBusy$.next(false);
 
     if(!canDeleteDrawing) {
       alert(
         'You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.',
-        'Remove Drawing?');
+        'Remove Drawing');
     }
     else {
       const confirmDelete: Promise<boolean> = custom({
-        title: "Delete drawing?",
-        messageHtml: "Are you sure you want to delete drawing \"" + drawing.name + "\"?",
+        title: "Delete drawing",
+        messageHtml: "Are you sure you want to delete the drawing \"" + drawing.name + "\" ?",
         buttons: [
           { text: "Cancel", onClick: () => false },
           { text: "Delete drawing", elementAttr: { class: 'modal-delete-button' }, onClick: () => true }
