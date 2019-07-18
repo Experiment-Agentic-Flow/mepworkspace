@@ -20,48 +20,48 @@ describe('Ungrouped Priced Items - Updating price tests', () => {
     const dataArray = [
         {
             id: '0',
-            fittingEntryId: "5",
+            fittingEntryId: '184671',
             systemName: 'Chilled Water (Return)',
-            materialName: 'Copper',
-            manufacturerName: 'Cambridge-Lee',
             itemType: 'Pipe',
-            itemName: 'Type L Hard Copper Tube PE',
-            sizeId: '1',
-            quantity: 189,
-            unitPrice: 16.54,
-            unitLabor: 0.0455,
+            materialName: 'Copper',
+            itemName: "Type L Hard Copper Tube PE",
+            sizeId: "1/4",
+            manufacturerName: 'Cambridge-Lee',
+            quantity: 56,            
+            unitPrice: 11.54,
             discountMultiplier: 1.000,
-            netPrice: 16.54
+            unitLabor: 0.045,           
+            netPrice: 101.00,
         },
         {
             id: '1',
-            fittingEntryId: "1",
+            fittingEntryId: '2711',
             systemName: 'Chilled Water (Return)',
+            itemType: 'Tee',
             materialName: 'Carbon Steel',
-            manufacturerName: 'WeldBend',
-            itemType: 'Elbow',
-            itemName: 'CS 90 3D-LR Elbow STD',
-            sizeId: '1',
-            quantity: 34,
-            unitPrice: 3000.99,
+            itemName: "611 Tee Straight CxCxC",
+            sizeId: "1/8",
+            manufacturerName: 'Nibco',    
+            quantity: 34,        
+            unitPrice: 18.10,
             discountMultiplier: 1.000,
-            unitLabor: 1.027,
-            netPrice: 3000.99
+            unitLabor: 0.428,
+            netPrice: 18.10
         },
         {
             id: '2',
-            fittingEntryId: "2",
+            fittingEntryId: "2727",
             systemName: 'Chilled Water (Return)',
-            materialName: 'Ductile Iron',
-            manufacturerName: 'Victaulic',
-            itemType: 'Tee',
-            itemName: 'VIC 20 Tee',
-            sizeId: '2',
-            quantity: 56,
-            unitPrice: 101.00,
+            itemType: 'Flange',
+            materialName: 'Copper',
+            itemName: "771 Companion Flange",
+            sizeId: "3/4",
+            manufacturerName: 'Nibco',
+            quantity: 189,
+            unitPrice: 263.90,
             discountMultiplier: 1.000,
-            netPrice: 101.00,
-            unitLabor: 0.333,
+            unitLabor: 0.510,      
+            netPrice: 263.90
         },
     ]
 
@@ -91,7 +91,7 @@ describe('Ungrouped Priced Items - Updating price tests', () => {
         //deleteAllEstimates();
     })
 
-    it('Test01 - ensure that pricing update is displayed', async () => {
+    fit('Test01 - ensure that pricing update is displayed', async () => {
         expect(pricingUpdatePage.isLinkOrElementDisplayed(pricingUpdatePage.pricingUpdateHeader)).toBeTruthy();
     })
 

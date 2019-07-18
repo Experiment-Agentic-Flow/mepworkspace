@@ -85,6 +85,12 @@ describe(ItemRowContainerComponent.name, () => {
 
   it("should have default UI items", () => {
     const helper = new TestHelper(fixture.debugElement);
+
+    // Select and expand the row
+    comp.itemRow.isExpanded = true;
+    comp.expanded.itemRow = comp.itemRow;
+    fixture.detectChanges();
+    
     // Must have these
     helper.mustHaveIds([comp.id, `${comp.id}-tab1`, `${comp.id}-tab2`/*, `${comp.id}-nocost`*/, `irmm-${comp.item.id}`]);
     // Right tab states
@@ -97,7 +103,12 @@ describe(ItemRowContainerComponent.name, () => {
   });
 
   it("can go to 2nd tab", () => {
-      comp.tabsComp.selectTab(comp.tabsComp.tabs[1]);
+    // Select and expand the row
+    comp.itemRow.isExpanded = true;
+    comp.expanded.itemRow = comp.itemRow;
+    fixture.detectChanges();
+
+    comp.tabsComp.selectTab(comp.tabsComp.tabs[1]);
       fixture.detectChanges();
 
       expect(comp.tabsComp.tabs[0].active).toBeFalsy();
