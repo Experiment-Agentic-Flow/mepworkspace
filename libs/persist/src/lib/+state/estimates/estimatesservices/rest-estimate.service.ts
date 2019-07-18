@@ -28,33 +28,36 @@ export class RestEstimateService {
     // );
   }
 
+  getEstimate(estimateId): Observable<Estimate> {
+    return this.httpClient.get<Estimate>(`${this.env.estimateURI}/estimate/${estimateId}`);
+  }
+
   getFirstDrawingForEstimate(estimateId: string) {
     return this.httpClient.get<[{ estimateId: string, thumbnailPath: string }]>(`${this.env.drawingsURI}/drawing/list/${estimateId}/1`).pipe(
       map(drawings => drawings.length > 0 ? drawings[0] : { estimateId, thumbnailPath: null })
     );
   }
 
-
   createEstimate(estimate: Estimate): Observable<Estimate> {
-   return this.httpClient.post<Estimate>(this.env.estimateURI + '/estimate',estimate).pipe(
+    return this.httpClient.post<Estimate>(this.env.estimateURI + '/estimate', estimate).pipe(
 
-    catchError(this.handleError('createEstimate', estimate))
-  );
-}
+      catchError(this.handleError('createEstimate', estimate))
+    );
+  }
 
   deleteEstimate(estimateId: string): Observable<boolean> {
     return this.httpClient.delete(this.env.estimateURI + '/estimate/' + estimateId).pipe(
       catchError(this.handleError('deleteEstimate', null))
-     );
+    );
   }
 
   saveEstimates(estimates: Estimate[]): Observable<Estimate[]> {
     return this.httpClient.put<Estimate[]>(this.env.estimateURI + '/estimate', estimates).pipe(
-         catchError(this.handleError('saveEstimates', estimates)
-        ));
+      catchError(this.handleError('saveEstimates', estimates)
+      ));
   }
 
-  duplicateEstimate(estimate: DuplicateEstimateViewModel) : Observable<Estimate> {
+  duplicateEstimate(estimate: DuplicateEstimateViewModel): Observable<Estimate> {
     return this.httpClient.post<Estimate>(this.env.estimateURI + '/estimate/duplicate', estimate);
     // don't catch the error let effects handle it
   }
@@ -66,22 +69,22 @@ export class RestEstimateService {
  * @param operation - name of the operation that failed
  * @param result - optional value to return as the observable result
  */
-private handleError<T> (operation = 'operation', result?: T) {
-  return (error: any): Observable<T> => {
+  private handleError<T>(operation = 'operation', result?: T) {
+    return (error: any): Observable<T> => {
 
-    // TODO: send the error to remote logging infrastructure
-    console.error(error); // log to console instead
+      // TODO: send the error to remote logging infrastructure
+      console.error(error); // log to console instead
 
-    // TODO: better job of transforming error for user consumption
-    this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
-    // Let the app keep running by returning an empty result.
-    return of(result as T);
-  };
-}
+      // TODO: better job of transforming error for user consumption
+      this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
+      // Let the app keep running by returning an empty result.
+      return of(result as T);
+    };
+  }
 
-getUOMList() {
-  return uomListOfValues;
-}
+  getUOMList() {
+    return uomListOfValues;
+  }
 }
 
 
@@ -89,7 +92,7 @@ export class UOMLookups {
   Name: string;
 }
 
-const  uomListOfValues: UOMLookups[] = [{
+const uomListOfValues: UOMLookups[] = [{
   'Name': 'US customary units (feet, inches)'
 }, {
 
