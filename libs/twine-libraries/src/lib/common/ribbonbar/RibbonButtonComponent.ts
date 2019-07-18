@@ -16,6 +16,7 @@ export class RibbonButtonComponent
 
     // This is a just a basic tooltip, we will likely want to do something better but
     // for now it is helpful for debugging button commands
+    // TODO: Remove when done
     private _toolTipTimer: number;
     private _toolTip: Tooltip;
 
@@ -39,7 +40,7 @@ export class RibbonButtonComponent
         this._toolTipTimer = 0;
 
         this._toolTip.hide();
-        }
+    }
 
     onClick() {
         this.command.execute();
