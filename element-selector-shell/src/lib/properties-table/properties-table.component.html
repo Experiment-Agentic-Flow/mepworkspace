@@ -1,1 +1,14 @@
-<button (click)="onSubmit()">ChangeUrl</button> <P>{{ url }}</P>
+<div class="row no-wrap">
+  <dx-list
+    *ngFor="let prop of properties"
+    [dataSource]="getArrayFromASet(prop)"
+    [searchEnabled]="true"
+    selectionMode="single"
+    searchMode="contains"
+    noDataText="No results"
+  >
+    <div *dxTemplate="let data of 'item'">
+      <div>{{ data.selectedItemValue }}</div>
+    </div>
+  </dx-list>
+</div>
