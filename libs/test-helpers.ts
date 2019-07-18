@@ -8,6 +8,12 @@ export function selectValue(fixture: ComponentFixture<any>, selector: string, va
     fixture.detectChanges();
 }
 
+export function ngSelectValue(fixture: ComponentFixture<any>, selector: string, value: any) {
+    const select = fixture.debugElement.query(By.css(selector));
+    select.triggerEventHandler('change', value);
+    fixture.detectChanges();
+}
+
 export function clickButton(fixture: ComponentFixture<any>, selector: string) {
     const button: HTMLButtonElement = fixture.debugElement.query(By.css(selector)).nativeElement;
     button.click();

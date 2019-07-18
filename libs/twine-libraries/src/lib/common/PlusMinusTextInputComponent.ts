@@ -128,8 +128,20 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
     onKeyUp(event: KeyboardEvent) {
         //if (event.keyCode <= Key.Delete)
         //    console.log(`ti(${this.id}).onKeyUp: ${event.keyCode}`);
-        if (event.keyCode === Key.Enter) {
+        if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
             this.index.emit(this.textInput.value);
+        }
+    }
+
+    onKeyUpPlus(event: KeyboardEvent) {
+        if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+            this.onClickPlus(event);            
+        }
+    }
+
+    onKeyUpMinus(event: KeyboardEvent) {
+        if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+            this.onClickMinus(event);            
         }
     }
 
