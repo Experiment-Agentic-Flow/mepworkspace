@@ -51,6 +51,7 @@ export class CosttypeRowComponent implements OnInit {
   @Output() onMoreMenu = new EventEmitter<string>();
   @Input() moreMenuItems: DropdownItem[];
   @Input() isEnabled: boolean;
+  @Output() hasError = new EventEmitter<Boolean>()
 
   //public consts = costTypeConsts;
   moreItems: DropdownItem[] = [];
@@ -63,6 +64,7 @@ export class CosttypeRowComponent implements OnInit {
 
   constructor(private costTypesFacade: CosttypesFacade) {
     this.name = new TextInputLogic();
+    // TODO: Use validatorXXX here!
     this.name.validateKey = () => this.validateNameKey();
     this.name.validateBlur = () => this.validateNameBlur();
     this.costTypesFacade.allCosttypes$.subscribe(results => {
@@ -284,16 +286,19 @@ export class CosttypeRowComponent implements OnInit {
     if (this.name.value.length > this.costTypeNameMaxLength) {
       this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
       this.name.errorArgs = { maxLength: this.costTypeNameMaxLength };
+      this.hasError.emit(true)
       return false;
     }
 
     if (this.name.value.length > 0 && this.name.value.length < this.costTypeNameMinLength) {
       this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
       this.name.errorArgs = { minLength: this.costTypeNameMinLength };
+      this.hasError.emit(true)
       return false;
     }
 
     this.name.errorCode = '';
+    this.hasError.emit(false)
     return true;
   }
 

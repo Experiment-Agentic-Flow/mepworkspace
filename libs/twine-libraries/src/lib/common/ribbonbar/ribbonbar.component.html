@@ -1,9 +1,18 @@
-<div id="ribbonbar" class="d-flex flex-row" (window:resize)="onResize()">
-  <div id="toolbar" class="col d-flex flex-row">
+<div id="ribbonbar" class="d-flex flex-row">
+  <!-- Other structural parts like menubar or hamburger when needed -->
+  <div id="toolbar" class="col d-flex flex-row" (window:resize)="onResize()">
       <div *ngFor="let group of menuItem?.groups" class="flex-col" style="display: flex;">
         <tool-group [group]="group"></tool-group>
       </div>
+
+      <!-- Separator -->
+      <div class="col"></div>
+
+      <div class="flex-col" style="display: flex;" id="rightGroup">
+        <more></more>
+        <ng-content select="[tool]">
+          <!-- TODO: Extra tools like multi-user -->
+        </ng-content>
+      </div>
   </div>
-  <div class="flex-col m-1">More Button</div>
-  <div class="flex-col m-1" title="Adv. customers only">Multi User</div>
 </div>

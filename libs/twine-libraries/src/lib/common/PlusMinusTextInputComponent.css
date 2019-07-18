@@ -24,7 +24,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     overflow: hidden;
-    text-align: right;
+    text-align: center;
 }
 
 
@@ -42,7 +42,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     overflow: hidden;
-    text-align: right;
+    text-align: center;
 }
 
 /* TODO: Put it in central style */
