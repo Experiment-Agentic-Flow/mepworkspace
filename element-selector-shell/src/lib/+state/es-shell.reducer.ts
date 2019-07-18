@@ -12,7 +12,7 @@ import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds
 export interface ESState {
   discipline: string;
   fitting: string;
-  url: string;
+  selectedProductLine: string;
   manufacturers: FilterItem[];
   productLines: FilterItem[];
 }
@@ -20,19 +20,14 @@ export interface ESState {
 export const initialState: ESState = {
   discipline: 'Piping',
   fitting: 'Bend',
-  url: '',
   manufacturers: [],
-  productLines: []
+  productLines: [],
+  selectedProductLine: ''
 };
 
 // SELECTORS
-export const selectUrl = (state: ESState) => state.url;
 export const getFeatureState = createFeatureSelector<ESState>(
   'ElementSelector'
-);
-export const getUrl = createSelector(
-  getFeatureState,
-  state => state.url
 );
 
 export const getManufacturersAndPls = createSelector(
@@ -41,6 +36,11 @@ export const getManufacturersAndPls = createSelector(
     manufacturers: state.manufacturers,
     productLines: state.productLines
   })
+);
+
+export const getCurrentFitting = createSelector(
+  getFeatureState,
+  state => ({ fitting: state.fitting, productline: state.selectedProductLine })
 );
 
 // REDUCERS
@@ -54,15 +54,11 @@ const elementSelectorReducer = createReducer(
     ...state,
     fitting: newFitting
   })),
-  on(ESActions.changeUrl, (state, { newUrl }) => ({
-    ...state,
-    url: newUrl
-  })),
-  on(ESActions.initialLoad, (state, { newDiscipline, newFitting }) => ({
+  /*  on(ESActions.initialLoad, (state, { newDiscipline, newFitting }) => ({
     ...state,
     discipline: newDiscipline,
     fitting: newFitting
-  })),
+  })),*/
   on(ESActions.loadManufacturersSuccess, (state, { manufacturers }) => ({
     ...state,
     manufacturers: manufacturers
@@ -70,6 +66,10 @@ const elementSelectorReducer = createReducer(
   on(ESActions.loadProductLinesSuccess, (state, { productLines }) => ({
     ...state,
     productLines: productLines
+  })),
+  on(ESActions.selectProductLine, (state, { selectedProductline }) => ({
+    ...state,
+    selectedProductLine: selectedProductline
   }))
 );
 

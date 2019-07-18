@@ -1,8 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { ESState } from '../+state/es-shell.reducer';
-import { Store } from '@ngrx/store';
-import { changeUrl } from '../+state/es-shell.actions';
-import { SelectedItem } from '@contentselectorworkspacenew/shared/data-access-msds';
+import { Store, select } from '@ngrx/store';
+import * as fromESState from '../+state/es-shell.reducer';
+import { UtilsService } from '../utils/utils-service';
+import { SelectableProperty } from '../utils/selectable-property';
+import { Property } from 'libs/shared/data-access-msds/src/lib/models/property';
+import { Subscription } from 'rxjs';
+import { SelectableItem } from '../utils/selectable-item';
 
 @Component({
   selector: 'contentselectorworkspacenew-properties-table',
@@ -13,47 +17,38 @@ export class PropertiesTableComponent implements OnInit {
   isContentOnList = true;
   url: string;
   number = 0;
-  properties: SelectedItem[] = [
-    { selectedItemValue: 'test', selectedProperty: 'test' }
-  ];
 
-  selectableProperties: Array<SelectedItem[]>;
-  properties1: SelectedItem[] = [
-    { selectedItemValue: 'test1', selectedProperty: 'test1' },
-    { selectedItemValue: 'test2', selectedProperty: 'test2' },
-    { selectedItemValue: 'test3', selectedProperty: 'test3' },
-    { selectedItemValue: 'test4', selectedProperty: 'test4' }
-  ];
+  selectableProperties: SelectableProperty[] = [];
+  properties: Property[] = [];
+  sub: Subscription;
 
-  properties2: SelectedItem[] = [
-    { selectedItemValue: 'prop1', selectedProperty: 'prop1' },
-    { selectedItemValue: 'prop2', selectedProperty: 'prop2' }
-  ];
-
-  properties3: SelectedItem[] = [
-    { selectedItemValue: 'diameter1', selectedProperty: 'diameter1' },
-    { selectedItemValue: 'diameter2', selectedProperty: 'diameter2' },
-    { selectedItemValue: 'diameter3', selectedProperty: 'diameter3' }
-  ];
-
-  constructor(private store: Store<ESState>) {}
+  constructor(
+    private store: Store<ESState>,
+    private readonly utilsService: UtilsService
+  ) {}
 
   ngOnInit() {
-    this.store
-      .select('ElementSelector')
-      .subscribe(result => (this.url = result.url));
-
-    this.selectableProperties = [
-      this.properties1,
-      this.properties2,
-      this.properties3
-    ];
+    this.sub = this.store
+      .pipe(select(fromESState.getCurrentFitting))
+      .subscribe(async selectedData => {
+        this.properties = this.utilsService.categories.get(
+          selectedData.fitting
+        );
+        this.selectableProperties = await this.utilsService.getSelectableProperties(
+          selectedData.fitting,
+          selectedData.productline
+        );
+      });
   }
 
-  onSubmit() {
-    this.store.dispatch(
-      changeUrl({ newUrl: 'url#' + (++this.number).toString() })
-    );
+  getArrayFromASet(prop: Property): Array<SelectableItem> {
+    return Array.from(this.selectableProperties[prop.propertyName]);
+  }
+
+  ngOnDestroy() {
+    if (this.sub) {
+      this.sub.unsubscribe();
+    }
   }
 
   triggerBtnView() {

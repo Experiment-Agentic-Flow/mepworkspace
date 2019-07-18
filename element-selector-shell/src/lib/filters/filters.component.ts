@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { Store } from '@ngrx/store';
+import { UtilsService } from '../utils/utils-service';
 import * as fromESShellReducer from './../+state/es-shell.reducer';
 import * as fromESShellAction from './../+state/es-shell.actions';
 @Component({
@@ -9,12 +10,8 @@ import * as fromESShellAction from './../+state/es-shell.actions';
   styleUrls: ['./filters.component.scss']
 })
 export class FiltersComponent implements OnInit {
-  categories: FilterItem[] = [
-    { id: 'BEND', name: 'Bend' },
-    { id: 'FLOWPATH', name: 'Flowpath' },
-    { id: 'COUPLING', name: 'Coupling' },
-    { id: 'ENDPIECE', name: 'EndPiece' }
-  ];
+  categories: FilterItem[] = [];
+
   disciplines: FilterItem[] = [
     {
       id: 'PIPING',
@@ -38,15 +35,19 @@ export class FiltersComponent implements OnInit {
     }
   ];
 
-  constructor(private store: Store<fromESShellReducer.ESState>) {}
+  constructor(
+    private store: Store<fromESShellReducer.ESState>,
+    private readonly utilsService: UtilsService
+  ) {}
 
   ngOnInit() {
-    this.store.dispatch(
+    this.categories = this.utilsService.addFittingsCategories();
+    /* this.store.dispatch(
       fromESShellAction.initialLoad({
         newDiscipline: this.disciplines[0].id,
         newFitting: this.categories[0].id
       })
-    );
+    );*/
   }
 
   selectDiscipline(event) {

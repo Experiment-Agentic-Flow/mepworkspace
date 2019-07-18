@@ -3,6 +3,7 @@ import * as fromESState from '../+state/es-shell.reducer';
 import { Manufacturer } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { Store, select } from '@ngrx/store';
 import { Subscription } from 'rxjs';
+import * as fromESShellAction from './../+state/es-shell.actions';
 
 @Component({
   selector: 'contentselectorworkspacenew-tree-view',
@@ -46,5 +47,11 @@ export class TreeViewComponent implements OnInit {
     }
   }
 
-  selectItem(event) {}
+  selectItem(event) {
+    this.store.dispatch(
+      fromESShellAction.selectProductLine({
+        selectedProductline: event.itemData.id
+      })
+    );
+  }
 }

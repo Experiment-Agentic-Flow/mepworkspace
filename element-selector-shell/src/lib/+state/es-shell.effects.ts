@@ -11,22 +11,21 @@ export class ESEffects {
     this.actions$.pipe(
       ofType(
         actions.changeFitting,
-        actions.changeDiscipline,
-        actions.initialLoad
+        actions.changeDiscipline
+        //  actions.initialLoad
       ),
       map(action => ({
         discipline: action['newDiscipline'],
         fitting: action['newFitting']
       })),
-      switchMap(
-        async data =>
-          await this.dataService
-            .getManufacturers(data.discipline, data.fitting)
-            .then(manufacturers =>
-              actions.loadManufacturersSuccess({
-                manufacturers: manufacturers
-              })
-            )
+      switchMap(data =>
+        this.dataService
+          .getManufacturers(data.discipline, data.fitting)
+          .then(manufacturers =>
+            actions.loadManufacturersSuccess({
+              manufacturers: manufacturers
+            })
+          )
       )
     )
   );
@@ -35,25 +34,25 @@ export class ESEffects {
     this.actions$.pipe(
       ofType(
         actions.changeFitting,
-        actions.changeDiscipline,
-        actions.initialLoad
+        actions.changeDiscipline
+        //  actions.initialLoad
       ),
       map(action => ({
         discipline: action['newDiscipline'],
         fitting: action['newFitting']
       })),
-      switchMap(
-        async data =>
-          await this.dataService
-            .getProductLines(data.discipline, data.fitting)
-            .then(productLines =>
-              actions.loadProductLinesSuccess({
-                productLines: productLines
-              })
-            )
+      switchMap(data =>
+        this.dataService
+          .getProductLines(data.discipline, data.fitting)
+          .then(productLines =>
+            actions.loadProductLinesSuccess({
+              productLines: productLines
+            })
+          )
       )
     )
   );
+
   constructor(
     private actions$: Actions,
     private dataService: DataAccessMsdsService

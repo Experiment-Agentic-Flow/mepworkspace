@@ -1,0 +1,102 @@
+import {
+  Property,
+  FilterItem,
+  DataAccessMsdsService
+} from '@contentselectorworkspacenew/shared/data-access-msds';
+import { Injectable } from '@angular/core';
+import { SelectableProperty } from './selectable-property';
+
+@Injectable()
+export class UtilsService {
+  constructor(private service: DataAccessMsdsService) {}
+
+  categories: Map<string, Property[]> = new Map([
+    [
+      'Bend',
+      [
+        { propertyName: 'Type' },
+        { propertyName: 'Diameter1Description' },
+        { propertyName: 'Diameter2Description' }
+      ]
+    ],
+    [
+      'Flowpath',
+      [{ propertyName: 'Type' }, { propertyName: 'Diameter1Description' }]
+    ],
+    [
+      'Coupling',
+      [
+        { propertyName: 'Type' },
+        { propertyName: 'Diameter1Description' },
+        { propertyName: 'Diameter2Description' }
+      ]
+    ],
+    [
+      'Endpiece',
+      [{ propertyName: 'Type' }, { propertyName: 'Diameter1Description' }]
+    ]
+  ]);
+
+  addFittingsCategories() {
+    let categoriesList: FilterItem[] = [];
+    const categoriesKeys = Array.from(this.categories.keys());
+    categoriesKeys.forEach(key => {
+      const category: FilterItem = {
+        id: key,
+        name: key
+      };
+      categoriesList.push(category);
+    });
+    return categoriesList;
+  }
+
+  //TODO : return SelectableProperty[] when getCollectionList returns an Observable
+  async getSelectableProperties(
+    fitting: string,
+    productLine: string
+  ): Promise<SelectableProperty[]> {
+    let properties = this.categories.get(fitting);
+    let components = await this.service.getCollectionList(fitting, productLine);
+
+    if (components && properties) {
+      let selectbaleItems: SelectableProperty[] = [];
+      components.data.forEach((component: any) => {
+        properties.forEach(property => {
+          this.populatePropertySet(property, component, selectbaleItems);
+        });
+      });
+
+      return selectbaleItems;
+    }
+    return [];
+  }
+
+  /**
+   * Populates property set getting data from collection
+   * @param selectableProperty
+   * @param collection
+   */
+  private populatePropertySet(
+    selectableProperty: Property,
+    collection: any,
+    selectableProperties: SelectableProperty[]
+  ) {
+    if (selectableProperty && collection) {
+      if (!selectableProperties[selectableProperty.propertyName]) {
+        selectableProperties[selectableProperty.propertyName] = new Set();
+      }
+
+      const catalogArticle = collection.attributeSets.catalogArticle.data;
+      const valueToAdd = this.service.getJsonProperty(
+        catalogArticle,
+        selectableProperty.propertyName
+      );
+
+      if (valueToAdd) {
+        selectableProperties[selectableProperty.propertyName].add({
+          selectedItemValue: valueToAdd
+        });
+      }
+    }
+  }
+}
