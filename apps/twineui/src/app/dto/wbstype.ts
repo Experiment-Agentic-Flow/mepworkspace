@@ -9,5 +9,4 @@ export class WbsTypeDto {
     order: number;
     parentWorkBreakDownTypeId: string;
     isJobCostCategory: boolean;
-    hierarchyLevels: number;
 }

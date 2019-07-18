@@ -11,7 +11,7 @@ import { LocalizationManager } from '../../../common/localization/LocalizationMa
 import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { Guid } from 'guid-typescript';
 import { ComboBoxComponent } from '../../../common/combobox/ComboBoxComponent';
-import { Key, DataType } from "wijmo/wijmo";
+import { Key, DataType } from 'wijmo/wijmo';
 import { DataEntryLogic, DataEntryInfo, DataEntryMode } from '../../../common/DataEntryLogic';
 import { ItemRow } from '../../costlibraries/ItemRowContainer/item-row';
 import { ItemVM } from 'apps/twineui/src/app/viewModel/item';
@@ -44,6 +44,7 @@ export class WbsItemRowComponent implements OnInit {
   public description: TextInputLogic;
   public code: TextInputLogic;
   moreItems: DropdownItem[] = [];
+  public units: MockUnits[] = [];
   public wbsDescriptionMaxLength = WbsDto.constraints.name.maxLength;
   public wbsDescriptionMinLength = WbsDto.constraints.name.minLength;
   public wbsCodeMaxLength = WbsDto.constraints.code.maxLength;
@@ -53,36 +54,47 @@ export class WbsItemRowComponent implements OnInit {
     this.code = new TextInputLogic();
     this.description.validateKey = () => this.validateDescriptionKey();
     this.description.validateBlur = () => this.validateDescriptionBlur();
+
+    let sampleUnits = new MockUnits();
+    sampleUnits.name = 'Unit 1';
+    this.units.push(sampleUnits);
+    sampleUnits = new MockUnits();
+    sampleUnits.name = "Unit 2";
+    this.units.push(sampleUnits);
   }
 
   ngOnInit() {
-
     var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
     moreMenuItems.key = MoreKeys.Delete;
     this.moreItems.push(moreMenuItems);
-
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
-  }
+  ngOnChanges(changes: SimpleChanges): void {}
 
   applyNameChanges() {
     this.SaveOrUpdate();
   }
 
   validateChanges(): boolean {
-
+    // Description
     if (this.description.hasError) {
       return false;
     }
 
-    if (this.description.value == undefined)
-      return false;
+    if (this.description.value == undefined) return false;
     const desc = this.description.value.trim();
 
-    if (desc.length == 0)
-      return false;
+    if (desc.length == 0) return false;
 
+    // Code
+    if (this.code.hasError) {
+      return false;
+    }
+
+    if (this.code.value == undefined) return false;
+    const code = this.code.value.trim();
+
+    if (code.length == 0) return false;
     return true;
   }
 
@@ -97,7 +109,7 @@ export class WbsItemRowComponent implements OnInit {
     if (this.isNewRow) {
       const wbsDto = new WbsDto();
       wbsDto.name = desc;
-      wbsDto.code = code
+      wbsDto.code = code;
 
       //TODO: save wbs
 
@@ -107,7 +119,7 @@ export class WbsItemRowComponent implements OnInit {
       //     this.costType.id = createdId.toString();
       // });
 
-       this.onNewRow.emit(this.wbs.id);
+      this.onNewRow.emit(this.wbs.id);
     } else {
       const nameof = <T>(name: keyof T) => name;
       this.applyChanges(this.description, nameof<WbsDto>('name'));
@@ -129,12 +141,10 @@ export class WbsItemRowComponent implements OnInit {
 
     const field = this.wbs[fieldName];
     const trim = textLogic.value.trim();
-    if (field == undefined && trim == '')
-      return;
+    if (field == undefined && trim == '') return;
 
     // if the trim is diff from what the user entered, force the trim into the textInput
-    if (trim != textLogic.value)
-      textLogic.setValueDirect(trim);
+    if (trim != textLogic.value) textLogic.setValueDirect(trim);
 
     const patch = new JsonPatch();
     patch.replace(fieldName, trim);
@@ -150,17 +160,13 @@ export class WbsItemRowComponent implements OnInit {
     //TODO: update wbs
 
     // this.costTypesFacade.editCostType(this.costType, patch);
-   this.onUpdatedRow.emit(this.wbs);
+    this.onUpdatedRow.emit(this.wbs);
   }
 
   get moreMenuItemsToDisplay(): DropdownItem[] {
     const available: DropdownItem[] = [];
     const canDelete = !(this.wbs.pendingDelete || this.wbs.pendingDuplicate);
-    const canDuplicate = !(
-      this.wbs.isNewParentWbs ||
-      this.wbs.pendingDelete ||
-      this.wbs.pendingDuplicate
-    );
+    const canDuplicate = !(this.wbs.isNewParentWbs || this.wbs.pendingDelete || this.wbs.pendingDuplicate);
 
     if (canDuplicate) {
       const duplicateEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Duplicate);
@@ -177,11 +183,9 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   moreClicked(key: string) {
-    if (this.wbs.isNewParentWbs && key != MoreKeys.Delete)
-      return;
+    if (this.wbs.isNewParentWbs && key != MoreKeys.Delete) return;
 
-    if (this.wbs.isLocked && key == MoreKeys.Delete)
-      return;
+    if (this.wbs.isLocked && key == MoreKeys.Delete) return;
     this.onMoreMenu.emit(key);
   }
 
@@ -202,7 +206,7 @@ export class WbsItemRowComponent implements OnInit {
     return true;
   }
 
-  validateNameBlur(): boolean {
+  validateDescriptionBlur(): boolean {
     if (!this.description.hasValue || this.description.value.trim() == '') {
       this.description.errorCode = 'FieldDataError_FieldIsRequired';
       return false;
@@ -210,8 +214,7 @@ export class WbsItemRowComponent implements OnInit {
 
     if (this.description.dirty && this.description.value != undefined) {
       let trim = this.description.value.trim();
-      if (this.description.value != trim)
-        this.description.value = trim;
+      if (this.description.value != trim) this.description.value = trim;
 
       // better to check min length on Blur rather than Key
       if (this.description.value.length < this.wbsDescriptionMinLength) {
@@ -225,24 +228,39 @@ export class WbsItemRowComponent implements OnInit {
         this.description.errorArgs = { maxLength: this.wbsDescriptionMaxLength };
         return false;
       }
-
-      if (this.description.dirty && this.description.value != undefined) {
-        let idInUse = this.allWbses.any(i => i.id === this.wbs.id);
-        if (!idInUse) {
-          let nameInUse = this.allWbses.any(p => p.name.toLowerCase() === this.description.value.toLowerCase());
-          this.description.errorCode = nameInUse ? 'FieldDataError_WbsItemAlreadyExists' : '';
-        }
-        if (this.description.hasError) return false;
-      }
-
-      const nameInUse = this.allWbses && this.allWbses.any(r => r.id !== this.wbs.id && r.name === this.description.value)
-      if(nameInUse){
-        this.description.errorCode = nameInUse ? 'FieldDataError_WbsItemAlreadyExists' : '';
-        this.description.errorArgs = {assetType : this.nomenclatureAssetTypeWbs}
-      }
-
     }
     if (this.description.hasError) return false;
+
+    return true;
+  }
+
+  validateCodeKey(): boolean {
+    if (this.code.value.length > this.wbsCodeMaxLength) {
+      this.code.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      this.code.errorArgs = { maxLength: this.wbsCodeMaxLength };
+      return false;
+    }
+    this.code.errorCode = '';
+    return true;
+  }
+
+  validateCodeBlur(): boolean {
+    if (!this.code.hasValue || this.code.value.trim() == '') {
+      this.code.errorCode = 'FieldDataError_FieldIsRequired';
+      return false;
+    }
+
+    if (this.code.dirty && this.code.value != undefined) {
+      let trim = this.code.value.trim();
+      if (this.code.value != trim) this.code.value = trim;
+
+      if (this.code.value.length > this.wbsCodeMaxLength) {
+        this.code.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+        this.code.errorArgs = { maxLength: this.wbsCodeMaxLength };
+        return false;
+      }
+    }
+    if (this.code.hasError) return false;
 
     return true;
   }
@@ -278,4 +296,9 @@ export class WbsItemRowComponent implements OnInit {
       return null;
     }
   }
+}
+
+export class MockUnits {
+  id: number;
+  name: string;
 }

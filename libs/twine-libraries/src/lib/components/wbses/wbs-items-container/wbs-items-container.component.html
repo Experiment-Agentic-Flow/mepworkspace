@@ -3,7 +3,7 @@
     <div *ngFor="let level of group.levels" class="col-12 w-100 p-0">
       <wbs-item-row
         class="w-100"
-        id="wbs-item-row"
+        [id]="'wbs-item-row-' + level.name"
         [wbs]="level"
         [wbsLevel]="level"
         [moreMenuItems]="moreMenuItems"

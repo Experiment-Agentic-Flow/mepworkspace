@@ -24,7 +24,6 @@ export class WbsComponent implements OnInit, OnDestroy {
     this.systemWbsSub = this.systemWbsesFacade.createdWbsType$.subscribe(createdWbsType => {
       this.wbsType.name = createdWbsType.name;
       this.setBreadcrumbs(this.wbsType.name);
-      this.wbsType.hierarchyLevels = createdWbsType.hierarchyLevels;
     });
   }
 
