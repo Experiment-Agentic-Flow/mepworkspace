@@ -37,8 +37,6 @@ export class ChipPanelComponent {
     // Items to display
     @Input() itemsSource: {id: string, name: string}[];
 
-    @Input() maxLength: number;
-
     @Input() addButtonTitle = "";
 
     @Output() onSelect = new EventEmitter<ChipSelection>();
