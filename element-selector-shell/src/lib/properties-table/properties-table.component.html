@@ -1,14 +1,16 @@
 <button class="btn" (click)="triggerBtnView()">List</button>
-<button (click)="onSubmit()">ChangeUrl</button> <P>{{ url }}</P>
 <div class="row no-wrap">
-  <dx-list
+  <!-- <dx-list
     [ngClass]="{ t2: isContentOnList == false }"
     *ngFor="let propertyColumn of selectableProperties; let i = index"
     [dataSource]="selectableProperties[i]"
     [width]="'auto'"
+<div class="row no-wrap">-->
+  <dx-list
+    *ngFor="let prop of properties"
+    [dataSource]="getArrayFromASet(prop)"
     [searchEnabled]="true"
     selectionMode="single"
-    searchExpr="selectedItemValue"
     searchMode="contains"
     noDataText="No results"
   >
