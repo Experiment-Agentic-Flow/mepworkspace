@@ -5,7 +5,7 @@ import { AppComponent } from './app.component';
 import { RouterModule } from '@angular/router';
 import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
-
+import { EffectsModule } from '@ngrx/effects';
 import { EsElementSelectorShellModule, ErrorHandlerService } from '@contentselectorworkspacenew/es/element-selector-shell';
 import { SharedErrorModule } from "@contentselectorworkspacenew/shared/error";
 import { HttpClient } from '@angular/common/http';
@@ -16,6 +16,7 @@ import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
   declarations: [AppComponent],
   imports: [
     BrowserModule,
+    EffectsModule.forRoot([]),
     EsElementSelectorShellModule,
     RouterModule.forRoot([], { initialNavigation: 'enabled' }),
     StoreModule.forRoot({}),
