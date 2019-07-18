@@ -191,14 +191,16 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
 
             if (!this.textInput.hasError) {
                 // Complete edit first
+                this.editCompleted();
                 if (this.escapeKeyReverts)
                     this.textInput.commitChanges();
 
-                this.setReadOnlyOnFocusIEFix(false);                
-                this.focusout.emit();
+                this.setReadOnlyOnFocusIEFix(false);
+                //DW: I don't think TI should be responsible for checking next input; its parent should!
+                /*this.focusout.emit();
 
                 // Then check next control
-                this.simulateTabToNextInputControl(me);
+                this.simulateTabToNextInputControl(me);*/
             } else {
                 // Retain focus
                 this.onFocus();
