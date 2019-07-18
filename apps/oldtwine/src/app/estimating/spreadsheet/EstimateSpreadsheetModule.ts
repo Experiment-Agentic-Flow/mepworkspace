@@ -38,7 +38,6 @@ import { ContextPanelModule } from "./ContextPanelModule"
 import { PageComponent } from "./components/PageComponent";
 import { SpreadsheetComponent } from "./components/SpreadsheetComponent";
 import { MenuComponent } from "./components/MenuComponent";
-import { MoreComponent } from "./components/MoreComponent"
 import { MultiUserComponent } from "./components/MultiUserComponent"
 import { PanelToolbarComponent } from "./components/PanelToolbarComponent";
 import { ViewEditorComponent } from "./components/ViewEditorComponent";
@@ -96,7 +95,6 @@ import { SpreadsheetColumnsSvgCollection } from "./images/SpreadsheetColumnsSvgC
         SpreadsheetComponent,
         MenuComponent,
         MultiUserComponent,
-        MoreComponent,
         //ToolbarComponent,
         PanelToolbarComponent,
         ViewEditorComponent,
