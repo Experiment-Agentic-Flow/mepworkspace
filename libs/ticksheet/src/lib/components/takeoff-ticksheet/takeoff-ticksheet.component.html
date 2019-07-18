@@ -313,7 +313,7 @@
       </div>
     </div>
 
-    <div *ngIf="!(ticksheetCollapsed$ | async)" class="row" style="position: absolute; bottom: 0px;padding-left: 5px">
+    <div *ngIf="!(ticksheetCollapsed$ | async)" class="row" style="position: absolute; bottom: 0px;">
       <div class="row" *ngIf="enableOST">
         <div id="input_container">
           <dx-text-box valueChangeEvent="keyup" [showClearButton]="true" class="searchAuditTextBox" id="searchAuditTxt"
