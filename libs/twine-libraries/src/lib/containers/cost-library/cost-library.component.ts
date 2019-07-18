@@ -2,6 +2,7 @@ import { Component, OnDestroy, OnInit, ViewChild, Input } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 // TODO: Add common to paths
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
+import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
 import { LibraryDto } from "apps/twineui/src/app/dto/library";
 import { CostCenterDto } from "apps/twineui/src/app/dto/costcenter";
 import { CostVM } from "apps/twineui/src/app/viewModel/cost";
@@ -64,7 +65,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     private wbsService: WbsService) {
     this.library = new LibraryDataVM();
 
-    this.costCenterInput.validateKey = () => this.validateCostCenterInputKey();
+    this.costCenterInput.validatorKey = () => this.validateCostCenterInputKey();
   }
 
   ngOnInit() {
@@ -115,6 +116,13 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.setFilterSource();
   }
 
+  // May not needed if receiving SignalR for ME
+  onLibraryUpdated(value: LibraryDataDto){
+    this.library.name = this.breadcrumbItems[1][0] = value.name;
+    this.library.lastModified = value.lastModified;
+    this.library.lastModifiedBy = value.lastModifiedBy;
+  }
+
   // this does not add the item to the DB.  The specifications call for the item to be added to the DB when the user gives the
   // the item a unique code, so that is handled in the ItemFormItemRowComponent
   addItem() {
@@ -156,8 +164,26 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       // Filter to those wbs types that have not already been added.
       .filter(swt => this.library.wbsTypes.every(wt => wt.id !== swt.id))
       // Filter to those wbs types that contain the string value (case insensitive).
-      .filter(swt => swt.name.toLowerCase().includes(value));
+      .filter(swt => swt.name.toLowerCase().includes(value))
+      // Filter out the job cost category types
+      .filter(swt => ! swt.isJobCostCategory)
+      // Filter out children of hierarchical types
+      .filter(swt => ! swt.parent);
       // TODO: Should we sort so that those wbs types that start with the string come first?
+  }
+
+  private _chipWbsTypes: WbsTypeVM[];
+
+  // get the library wbs types minus job cost category
+  getChipWbsTypes(): WbsTypeVM[] {
+    //this works but then somehow makes the above getAddWbsTypeSuggestions never get called
+    //return this.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
+
+    //so...
+    if (this.library && this.library.wbsTypes && ! this._chipWbsTypes)
+      this._chipWbsTypes = this.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
+
+    return this._chipWbsTypes;
   }
 
   addWbsTypeValidator(value: string): string {
@@ -171,6 +197,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
 
     console.log("Adding: " + addMe.name);
+
+    this._chipWbsTypes = null;
 
     var patch = new JsonPatch();
     patch.add("/workBreakdownTypeIds/-", addMe.id);
