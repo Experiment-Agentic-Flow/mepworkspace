@@ -114,9 +114,10 @@ describe('Priced items component', () => {
     
     expect(emits[0]).toBeTruthy();
 
-    summaryFacade.summaryLoaded$.next(true);
     summaryFacade.summary$.next(<any>{ })
-
+    expect(emits[1]).toBeTruthy();
+    
+    summaryFacade.summaryLoaded$.next(true);
     expect(emits[2]).toBeFalsy();
 
   });
