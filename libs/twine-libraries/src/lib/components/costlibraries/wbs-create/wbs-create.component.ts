@@ -73,7 +73,11 @@ export class WbsCreateComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.createWbsName();
+    this.systemWbsesFacade.loadAllSystemWbses();
+    this.systemWbsesFacade.allSystemWbses$.subscribe(result => {
+      this.wbs = result;
+      this.createWbsName();
+    });
   }
 
   cancel() {
@@ -129,6 +133,7 @@ export class WbsCreateComponent implements OnInit {
     this.systemWbsesFacade.createWbs(wbsTypeDto);
   }
   createWbsName() {
+    debugger;
     this.Id = 1;
 
     if (this.wbs) {
