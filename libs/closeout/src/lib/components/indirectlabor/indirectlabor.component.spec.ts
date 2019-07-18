@@ -120,41 +120,8 @@ describe('IndirectlaborComponent', () => {
 
 
   it('should emit save of equipment payload when the description value is changed in the grid', () => {
-   
-    // class  LaborMock implements LaborPayloadModel {
-    //   id: string;      estimateId: string;
-    //   rateType: import("../../../../../persist/src").LaborRateType;
-    //   crewItemList: import("../../../../../persist/src").LaborCrewItemModel[];
-    //   indirectLaborCrewItemList: IndirectLaborCrewItemModel[];
-    //   blended: import("../../../../../persist/src").LaborBlendedModel;
-    //   crewCostPerHour: number;
-    //   directLaborTotalHours: number;
-    //   directLaborCostTotal: number;
-    //   indirectLaborCostTotal: number;
-    //   indirectLaborHoursTotal: number;
-    //   totalHours: number;
-    //   laborCostTotal: number;
-    //   directStarted: boolean;
-    //   indirectStarted: boolean;
-    //   breakdownStarted: boolean;
-    //   factoredHours: number;
-    //   totalCost: number;
-    // }
     const foo = new LaborMock();
-     
-    //  class IndirectLaborCrewItemListMock implements IndirectLaborCrewItemModel{
-    //    id: string;       
-    //    description: string;
-    //    hours: number;
-    //    cost: number;
-    //    burden: number;
-    //    fringe: number;
-    //    hourlyCost: number;
-    //    total: number;
-    //    delete: boolean;
- 
-      
-    // }
+
     foo.indirectLaborCrewItemList = new Array<IndirectLaborCrewItemListMock>();
     
     component.updatedLaborPayload = foo;
@@ -188,39 +155,8 @@ describe('IndirectlaborComponent', () => {
 
   it('should emit save of equipment payload when the hours value is changed in the grid', () => {
    
-    // class  LaborMock implements LaborPayloadModel {
-    //   id: string;      estimateId: string;
-    //   rateType: import("../../../../../persist/src").LaborRateType;
-    //   crewItemList: import("../../../../../persist/src").LaborCrewItemModel[];
-    //   indirectLaborCrewItemList: IndirectLaborCrewItemModel[];
-    //   blended: import("../../../../../persist/src").LaborBlendedModel;
-    //   crewCostPerHour: number;
-    //   directLaborTotalHours: number;
-    //   directLaborCostTotal: number;
-    //   indirectLaborCostTotal: number;
-    //   indirectLaborHoursTotal: number;
-    //   totalHours: number;
-    //   laborCostTotal: number;
-    //   directStarted: boolean;
-    //   indirectStarted: boolean;
-    //   breakdownStarted: boolean;
-    //   factoredHours: number;
-    //   totalCost: number;
-    // }
     const foo = new LaborMock();
-     
-    //  class IndirectLaborCrewItemListMock implements IndirectLaborCrewItemModel{
-    //    id: string;       
-    //    description: string;
-    //    hours: number;
-    //    cost: number;
-    //    burden: number;
-    //    fringe: number;
-    //    hourlyCost: number;
-    //    total: number;
-    //    delete: boolean;
 
-    // }
     foo.indirectLaborCrewItemList = new Array<IndirectLaborCrewItemListMock>();
     
     component.updatedLaborPayload = foo;
@@ -288,40 +224,9 @@ describe('IndirectlaborComponent', () => {
   })
 
   it('should emit save of equipment payload when the burden value is changed in the grid', () => {
-   
-    // class  LaborMock implements LaborPayloadModel {
-    //   id: string;      estimateId: string;
-    //   rateType: import("../../../../../persist/src").LaborRateType;
-    //   crewItemList: import("../../../../../persist/src").LaborCrewItemModel[];
-    //   indirectLaborCrewItemList: IndirectLaborCrewItemModel[];
-    //   blended: import("../../../../../persist/src").LaborBlendedModel;
-    //   crewCostPerHour: number;
-    //   directLaborTotalHours: number;
-    //   directLaborCostTotal: number;
-    //   indirectLaborCostTotal: number;
-    //   indirectLaborHoursTotal: number;
-    //   totalHours: number;
-    //   laborCostTotal: number;
-    //   directStarted: boolean;
-    //   indirectStarted: boolean;
-    //   breakdownStarted: boolean;  
-    //   factoredHours: number;
-    //   totalCost: number;
-    // }
+
     const foo = new LaborMock();
      
-    //  class IndirectLaborCrewItemListMock implements IndirectLaborCrewItemModel{
-    //    id: string;       
-    //    description: string;
-    //    hours: number;
-    //    cost: number;
-    //    burden: number;
-    //    fringe: number;
-    //    hourlyCost: number;
-    //    total: number;
-    //    delete: boolean;
-
-    // }
     foo.indirectLaborCrewItemList = new Array<IndirectLaborCrewItemListMock>();
     
     component.updatedLaborPayload = foo;
@@ -356,39 +261,7 @@ describe('IndirectlaborComponent', () => {
 
   it('should emit save of equipment payload when the fringe value is changed in the grid', () => {
    
-    // class  LaborMock implements LaborPayloadModel {
-    //   id: string;      estimateId: string;
-    //   rateType: import("../../../../../persist/src").LaborRateType;
-    //   crewItemList: import("../../../../../persist/src").LaborCrewItemModel[];
-    //   indirectLaborCrewItemList: IndirectLaborCrewItemModel[];
-    //   blended: import("../../../../../persist/src").LaborBlendedModel;
-    //   crewCostPerHour: number;
-    //   directLaborTotalHours: number;
-    //   directLaborCostTotal: number;
-    //   indirectLaborCostTotal: number;
-    //   indirectLaborHoursTotal: number;
-    //   totalHours: number;
-    //   laborCostTotal: number;
-    //   directStarted: boolean;
-    //   indirectStarted: boolean;
-    //   breakdownStarted: boolean;
-    //   factoredHours: number;
-    //   totalCost: number;
-    // }
     const foo = new LaborMock();
-     
-    //  class IndirectLaborCrewItemListMock implements IndirectLaborCrewItemModel{
-    //    id: string;       
-    //    description: string;
-    //    hours: number;
-    //    cost: number;
-    //    burden: number;
-    //    fringe: number;
-    //    hourlyCost: number;
-    //    total: number;
-    //    delete: boolean;
-
-    // }
     foo.indirectLaborCrewItemList = new Array<IndirectLaborCrewItemListMock>();
     
     component.updatedLaborPayload = foo;
