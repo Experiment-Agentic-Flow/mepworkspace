@@ -123,13 +123,20 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     onFocusOut() {
         //if (!this.textInput.tabDown)
         {
-            this.inputBlur();
+            const wasDirty = this.textInput.dirty;
+            if (wasDirty) {
+                this.inputBlur();
+            }
+            
             if (!this.textInput.hasError) {
-                this.editCompleted();
-                if (this.escapeKeyReverts)
-                    this.textInput.commitChanges();
+                if (wasDirty) {
+                    this.editCompleted();
+                    if (this.escapeKeyReverts) {
+                        this.textInput.commitChanges();
+                    }
+                    this.setReadOnlyOnFocusIEFix(false);
+                }
 
-                this.setReadOnlyOnFocusIEFix(false);                
                 this.focusout.emit();
             } else {
                 // on error, focus can be (optionally!) forced back to the input
@@ -169,12 +176,13 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
             }
             else {
                 // if there is nowhere to tab to, do the editCompleted
-                if (!this.getNextInputControl(me, reverseDirection)) {
+                //DW: I don't think TI should be responsible for checking next input; its parent should!
+                //if (!this.getNextInputControl(me, reverseDirection)) {
                     this.editCompleted();
 
                     if (this.escapeKeyReverts)
                         this.textInput.commitChanges();
-                }
+                //}
             }
         } else {
             this.textInput.tabDown = false;
