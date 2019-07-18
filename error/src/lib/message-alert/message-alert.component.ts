@@ -26,7 +26,7 @@ export class MessageAlertComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    // this.service.handleError(UNAUTHORIZED.valueOf).toPromise();
+    // this.service.handleError(UNAUTHORIZED.valueOf);
   }
 
   ngOnDestroy() {
