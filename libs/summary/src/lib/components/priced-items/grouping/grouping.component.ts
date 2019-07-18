@@ -30,7 +30,7 @@ export class GroupingComponent implements OnInit, OnDestroy, OnChanges {
   selectedColumnsSubscription: Subscription;
 
   ngOnInit() {
-    this.models$ = combineLatest(this.availableColumns$, this.selectedColumns$).pipe(
+    this.models$ = combineLatest([this.availableColumns$, this.selectedColumns$]).pipe(
       map(([available, selected]) => {
         selected = selected.length === available.length ? selected : [...selected, undefined];
         return selected.map((col, i) => {

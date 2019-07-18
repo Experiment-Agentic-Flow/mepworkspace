@@ -162,8 +162,6 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
         //    console.log(`ti(${this.id}).onKeyDown: ${event.keyCode}`);
 
         if (event.keyCode === Key.Tab) {
-            let reverseDirection = event.shiftKey;
-            let me = document.activeElement as HTMLInputElement;
             this.textInput.tabDown = true;
             this.validateBlurAndClearFocus();
 
@@ -178,13 +176,17 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
             }
             else {
                 // if there is nowhere to tab to, do the editCompleted
-                //DW: I don't think TI should be responsible for checking next input; its parent should!
-                //if (!this.getNextInputControl(me, reverseDirection)) {
+                // DW 7/18/2019: Don't do this check since browser will tab to next (or nothing) anyway. Moreover, it'll cause problems like:
+                // A cost center chip won't be created upon tabbing on input IF the CL has no items (hence inputs to tab to)
+                /*let reverseDirection = event.shiftKey;
+                let me = document.activeElement as HTMLInputElement;
+                if (!this.getNextInputControl(me, reverseDirection)) */
+                {
                     this.editCompleted();
 
                     if (this.escapeKeyReverts)
                         this.textInput.commitChanges();
-                //}
+                }
             }
         } else {
             this.textInput.tabDown = false;
@@ -202,15 +204,15 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
             if (!this.textInput.hasError) {
                 // Complete edit first
                 this.editCompleted();
-                if (this.escapeKeyReverts)
+                if (this.escapeKeyReverts){
                     this.textInput.commitChanges();
+                }
 
                 this.setReadOnlyOnFocusIEFix(false);
-                //DW: I don't think TI should be responsible for checking next input; its parent should!
-                /*this.focusout.emit();
+                this.focusout.emit();
 
                 // Then check next control
-                this.simulateTabToNextInputControl(me);*/
+                this.simulateTabToNextInputControl(me);
             } else {
                 // Retain focus
                 this.onFocus();
