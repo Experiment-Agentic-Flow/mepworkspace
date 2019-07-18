@@ -133,7 +133,6 @@ export class WbsCreateComponent implements OnInit {
     this.systemWbsesFacade.createWbs(wbsTypeDto);
   }
   createWbsName() {
-    debugger;
     this.Id = 1;
 
     if (this.wbs) {
@@ -255,8 +254,11 @@ export class WbsCreateComponent implements OnInit {
       if (this.name.hasError) return false;
     }
 
-    if (this.name.hasError) return false;
-
+    if (this.wbs && this.name.dirty) {
+      let nameInUse = this.wbs.any(p => p.name.toLowerCase() === this.name.value.toLowerCase());
+      this.name.errorCode = nameInUse ? 'FieldDataError_WbsAlreadyExists' : '';
+      //this.name.errorArgs = { assetType: this.nomenclatureAssetTypeCostLibrary };
+    }
     return true;
   }
 }
