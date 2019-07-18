@@ -35,7 +35,7 @@ describe('Closeout Labor Direct Labor Calculations Labor Cost Total', () => {
 
     });
 
-    it('Test01 should have a Labor Cost Total = $25,160.46',
+    it('Test01 should have a Labor Cost Total = $13,005.76',
         () => {
             
             // Create instance of CloseoutHelper page object
@@ -43,7 +43,7 @@ describe('Closeout Labor Direct Labor Calculations Labor Cost Total', () => {
 
             closeoutHelper.closeoutLaborDirectLaborCalculationsLaborCostTotal();
 
-            expect(closeoutHelper.verifyCloseoutLaborDirectLaborCalculationsLaborCostTotal()).toBe('$25,160.46');
+            expect(closeoutHelper.verifyCloseoutLaborDirectLaborCalculationsLaborCostTotal()).toBe('$13,005.76');
              
     });
 

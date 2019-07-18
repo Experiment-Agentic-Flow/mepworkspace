@@ -51,11 +51,11 @@ exports.config = {
     //'./specs/closeout-labor-indirect-labor.e2e-spec.ts'
     //'./specs/closeout-labor-breakdown-factoring.e2e-spec.ts'
     //'./specs/closeout-labor-indirect-labor-add-indirect-labor.e2e-spec.ts'
-    //'./specs/closeout-labor-indirect-labor-delete-indirect-labor.e2e-spec.ts'
+    './specs/closeout-labor-indirect-labor-delete-indirect-labor.e2e-spec.ts'
 
     // Shubhada
     //'./src/libs/drawings/specs/spec1-delete-drawings-tests.e2e-spec.ts'
-    './src/libs/summary/pricedItems/specs/grouped-priced-items-tests/spec2-grid-tests-when-items-are-grouped.e2e-spec.ts',
+    //'./src/libs/summary/pricedItems/specs/grouped-priced-items-tests/spec2-grid-tests-when-items-are-grouped.e2e-spec.ts',
 
   ],
   suites: {

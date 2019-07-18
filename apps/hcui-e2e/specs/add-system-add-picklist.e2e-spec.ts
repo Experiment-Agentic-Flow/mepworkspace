@@ -44,7 +44,9 @@ describe('Add System Add Picklist', () => {
             systemsHelper.addSystemAddPicklist();
 
             // access the first item in the array
-            expect(systemsHelper.verifyAddSystemAddPicklist()).toBe('Forged Steel, 3000#, Threaded');
+            //expect(systemsHelper.verifyAddSystemAddPicklist()).toBe('Forged Steel, 3000#, Threaded');
+            expect(systemsHelper.verifyAddSystemAddPicklist()).toBe('Forged Steel, 3000#, Thread');
+            
              
     });
 
