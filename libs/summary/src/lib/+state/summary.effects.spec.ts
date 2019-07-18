@@ -152,13 +152,16 @@ describe('SummaryEffects', () => {
       const subject: SummaryEffects = TestBed.get(SummaryEffects);
 
       actions$ = hot('-a', { a: new ApplyPricingUpdate() });
-      expect(subject.applyPricingUpdate$).toBeObservable(hot('-(ab)', { a: new LoadSummary(), b: new ApplyPricingUpdateSuccess() }));
+      expect(subject.applyPricingUpdate$).toBeObservable(hot('-(ab)', { a: new ApplyPricingUpdateSuccess('estimate-id'), b: new LoadSummary() }));
     });
   
-    it('should disptach an ApplyPricingUpdateError action and notify the user after pricing update failed', () => {
+    it('should disptach an ApplyPricingUpdateError action', () => {
       
       const applicationState: StateService = TestBed.get(StateService);
       applicationState.selectedEstimateId$ = of('estimate-id');
+
+      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+      logsFacade.saveLog = jasmine.createSpy('saveLog');
 
       const summaryService: SummaryService = TestBed.get(SummaryService);
       summaryService.applyPricingUpdate = () => throwError('error applying price update');
@@ -169,6 +172,8 @@ describe('SummaryEffects', () => {
       expect(subject.applyPricingUpdate$).toBeObservable(
         hot('a', { a: new ApplyPricingUpdateError('error applying price update') })
       );
+
+      expect(logsFacade.saveLog).toHaveBeenCalled();
     });
   });
 });
