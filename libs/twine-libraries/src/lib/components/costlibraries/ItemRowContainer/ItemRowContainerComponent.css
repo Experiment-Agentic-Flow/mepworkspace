@@ -21,8 +21,6 @@
 }
 
 .tab-div {
-    width: 100%;
-    height: 200px;
     background-color: white;
     overflow: auto;
 }
@@ -42,7 +40,6 @@
 
 .item-row {
     border-bottom: solid 1px #D8D8D8;
-    width: 100%;
 }
 
 .column-heading-row {

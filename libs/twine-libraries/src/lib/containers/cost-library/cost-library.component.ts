@@ -164,8 +164,26 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       // Filter to those wbs types that have not already been added.
       .filter(swt => this.library.wbsTypes.every(wt => wt.id !== swt.id))
       // Filter to those wbs types that contain the string value (case insensitive).
-      .filter(swt => swt.name.toLowerCase().includes(value));
+      .filter(swt => swt.name.toLowerCase().includes(value))
+      // Filter out the job cost category types
+      .filter(swt => ! swt.isJobCostCategory)
+      // Filter out children of hierarchical types
+      .filter(swt => ! swt.parent);
       // TODO: Should we sort so that those wbs types that start with the string come first?
+  }
+
+  private _chipWbsTypes: WbsTypeVM[];
+
+  // get the library wbs types minus job cost category
+  getChipWbsTypes(): WbsTypeVM[] {
+    //this works but then somehow makes the above getAddWbsTypeSuggestions never get called
+    //return this.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
+
+    //so...
+    if (this.library && this.library.wbsTypes && ! this._chipWbsTypes)
+      this._chipWbsTypes = this.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
+
+    return this._chipWbsTypes;
   }
 
   addWbsTypeValidator(value: string): string {
@@ -179,6 +197,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
 
     console.log("Adding: " + addMe.name);
+
+    this._chipWbsTypes = null;
 
     var patch = new JsonPatch();
     patch.add("/workBreakdownTypeIds/-", addMe.id);
