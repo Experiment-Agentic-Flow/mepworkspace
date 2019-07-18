@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { NgModule, ErrorHandler } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ElementSelectorShellComponent } from './element-selector-shell/element-selector-shell.component';
 import { StoreModule } from '@ngrx/store';
@@ -8,21 +8,41 @@ import { ESEffects } from './+state/es-shell.effects';
 import { FiltersComponent } from './filters/filters.component';
 import { PropertiesTableComponent } from './properties-table/properties-table.component';
 import { TreeViewComponent } from './tree-view/tree-view.component';
-import { DxTreeViewModule, DxSelectBoxModule } from 'devextreme-angular';
+import { HttpClientModule } from '@angular/common/http';
+import {
+  DxTreeViewModule,
+  DxSelectBoxModule,
+  DxListModule
+} from 'devextreme-angular';
+import { SharedDataAccessMsdsModule } from '@contentselectorworkspacenew/shared/data-access-msds';
+
+import { SharedButtonsModule } from '@contentselectorworkspacenew/shared/buttons';
+import { ErrorHandlerService } from './error-handler.service';
+import { UtilsService } from './utils/utils-service';
 
 @NgModule({
   imports: [
     CommonModule,
-    DxTreeViewModule,
+    HttpClientModule,
     DxSelectBoxModule,
+    DxTreeViewModule,
+    DxListModule,
+    SharedButtonsModule,
+    EffectsModule.forFeature([ESEffects]),
     StoreModule.forFeature('ElementSelector', reducer),
-    EffectsModule.forRoot([ESEffects])
+    EffectsModule.forRoot([ESEffects]),
+    SharedDataAccessMsdsModule
   ],
   declarations: [
     ElementSelectorShellComponent,
     FiltersComponent,
     PropertiesTableComponent,
     TreeViewComponent
+  ],
+  providers: [
+    ErrorHandlerService,
+    UtilsService,
+    { provide: ErrorHandler, useClass: ErrorHandlerService }
   ],
   exports: [ElementSelectorShellComponent]
 })

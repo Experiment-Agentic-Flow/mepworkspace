@@ -1,11 +1,11 @@
 <div class="form">
   <dx-tree-view
-    id="simple-treeview"
+    class="tree"
     [items]="manufacturers"
     [searchEnabled]="true"
     searchMode="startsWith"
     [width]="'250px'"
-    [itemsExpr]="'productLines'"
+    [itemsExpr]="'productLineList'"
     [displayExpr]="'name'"
     (onItemClick)="selectItem($event)"
     [noDataText]="'No manufacturers'"
