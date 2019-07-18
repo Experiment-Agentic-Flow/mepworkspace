@@ -9,7 +9,8 @@ import * as dialog from 'devextreme/ui/dialog';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { DevextremeTestDoublesModule, DxListTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { StateService } from '../../application-services/state.service';
-import { of } from 'rxjs';
+import { of, BehaviorSubject, ReplaySubject } from 'rxjs';
+import { hot } from 'jasmine-marbles';
 
 describe('DrawingListComponent', () => {
 
@@ -191,7 +192,7 @@ describe('DrawingListComponent', () => {
 
             expect(alertSpy).toHaveBeenCalledWith(
                 'You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.',
-                'Remove Drawing?');                 
+                'Remove Drawing');                 
         }));
 
         it('should NOT display confirmation if the drawing can\'t be deleted.', fakeAsync(() => {
@@ -258,6 +259,32 @@ describe('DrawingListComponent', () => {
 
             expect(deleteDrawingSpy).not.toHaveBeenCalled();
         }));
+
+        it('should display a busy indicator while determining if the drawing can be deleted.', async (done) => {
+            const stateService: StateService = TestBed.get(StateService);
+            const canDeleteSource$ = new ReplaySubject<boolean>(1);
+            stateService.canDeleteDrawing = () => canDeleteSource$;
+            spyOn(dialog, "alert").and.callFake(()=> {});
+            let busyStub;
+            
+            subject.deleteDrawing(<any>{ id: "drawing.id", name: "drawing.name" }).then(() => {
+                fixture.detectChanges();
+                busyStub = fixture.debugElement
+                .queryAll(By.directive(BusyStubDirective))
+                .map(e => e.injector.get(BusyStubDirective))[0];
+                
+                expect(busyStub.mepBusy).toBeFalsy();
+                done();
+            });
+
+            fixture.detectChanges();
+            busyStub = fixture.debugElement
+                .queryAll(By.directive(BusyStubDirective))
+                .map(e => e.injector.get(BusyStubDirective))[0];
+                
+            expect(busyStub.mepBusy).toBeTruthy();
+            canDeleteSource$.next(false);
+        });            
     });
 
     describe('re-ordering', () => {
