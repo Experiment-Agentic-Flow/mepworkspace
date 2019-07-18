@@ -15,9 +15,10 @@ import {
   DxListModule
 } from 'devextreme-angular';
 import { SharedDataAccessMsdsModule } from '@contentselectorworkspacenew/shared/data-access-msds';
-
+import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen'
 import { SharedButtonsModule } from '@contentselectorworkspacenew/shared/buttons';
 import { ErrorHandlerService } from './error-handler.service';
+
 
 @NgModule({
   imports: [
@@ -27,6 +28,7 @@ import { ErrorHandlerService } from './error-handler.service';
     DxTreeViewModule,
     DxListModule,
     SharedButtonsModule,
+    SharedLoadingScreenModule,
     EffectsModule.forFeature([ESEffects]),
     StoreModule.forFeature('ElementSelector', reducer),
     EffectsModule.forRoot([ESEffects]),

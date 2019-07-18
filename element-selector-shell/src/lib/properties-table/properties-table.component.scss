@@ -1,3 +1,15 @@
 .no-wrap {
   flex-wrap: nowrap;
 }
+.btn {
+  position: relative;
+  right: 670px;
+}
+
+::ng-deep .t2 .dx-scrollable-content {
+  display: none !important;
+}
+
+::ng-deep .dx-searchbox {
+  min-width: 283px;
+}

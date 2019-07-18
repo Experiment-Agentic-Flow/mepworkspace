@@ -10,6 +10,7 @@ import { SelectedItem } from '@contentselectorworkspacenew/shared/data-access-ms
   styleUrls: ['./properties-table.component.scss']
 })
 export class PropertiesTableComponent implements OnInit {
+  isContentOnList = true;
   url: string;
   number = 0;
   properties: SelectedItem[] = [
@@ -53,5 +54,13 @@ export class PropertiesTableComponent implements OnInit {
     this.store.dispatch(
       changeUrl({ newUrl: 'url#' + (++this.number).toString() })
     );
+  }
+
+  triggerBtnView() {
+    if (this.isContentOnList == true) {
+      this.isContentOnList = false;
+    } else {
+      this.isContentOnList = true;
+    }
   }
 }
