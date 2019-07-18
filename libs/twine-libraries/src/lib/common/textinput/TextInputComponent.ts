@@ -125,7 +125,9 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
         {
             const wasDirty = this.textInput.dirty;
             if (wasDirty) {
-                this.inputBlur();
+                this.validateBlurAndClearFocus();
+            } else {
+                this.textInput.focused = false;
             }
             
             if (!this.textInput.hasError) {
@@ -163,7 +165,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
             let reverseDirection = event.shiftKey;
             let me = document.activeElement as HTMLInputElement;
             this.textInput.tabDown = true;
-            this.inputBlur();
+            this.validateBlurAndClearFocus();
 
             if (this.textInput.hasError) {
                 // force focus back, but must let Tab do its natural thing, then we set it back a 10th of second later
@@ -195,7 +197,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
 
         if (event.keyCode === Key.Enter) {
             let me = document.activeElement as HTMLInputElement;
-            this.inputBlur();
+            this.validateBlurAndClearFocus();
 
             if (!this.textInput.hasError) {
                 // Complete edit first
@@ -269,7 +271,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
         return nextInput;
     }
 
-    public inputBlur(): boolean {
+    public validateBlurAndClearFocus(): boolean {
         // To avoid confusion, just validate but don't retain focus
         let valid = this.textInput.validateBlur();
 
