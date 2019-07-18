@@ -1,5 +1,5 @@
-<div id="priced-items-container-wrapper">
-  <div id="priced-items-container">
+<div id="priced-items-container-wrapper" >
+  <div id="priced-items-container" [mepBusy]="showBusy$ | async" mepBusySize="large">
     <div class="info-container">
       <mep-missing-information-warning-box class="info-item"
         (showItemsClicked)="applyMissingInformationFilter()"

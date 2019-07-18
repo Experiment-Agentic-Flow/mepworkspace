@@ -25,6 +25,11 @@
     border-width: 4px;
     border-left-color: $col_orange_light;
   }
+  &.info-box-stripe-error {
+    border-left: 2px solid;
+    border-width: 4px;
+    border-left-color: $col_red_dark;
+  }
   .info-box-header {
     display: flex;
     flex-direction: row;
