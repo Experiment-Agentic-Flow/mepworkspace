@@ -54,30 +54,33 @@ export class UtilsService {
   }
 
   //TODO : return SelectableProperty[] when getCollectionList returns an Observable
-  async getSelectableProperties(
+  getSelectableProperties(
     fitting: string,
     productLine: string
-  ): Promise<SelectablePropertyArray> {
+  ): SelectablePropertyArray {
     let properties = this.categories.get(fitting);
-    let components = await this.service.getCollectionList(fitting, productLine);
+    let components = [];
+    let newSelectableItems: SelectablePropertyArray = {};
+    this.service.getCollectionList(fitting, productLine).subscribe(data => {
+      console.log(data);
+      components = data;
 
-    if (components && properties) {
-      let selectbaleItems: SelectablePropertySet = {};
-      components.data.forEach((component: any) => {
-        properties.forEach(property => {
-          this.populatePropertySet(property, component, selectbaleItems);
+      if (components && properties) {
+        let selectbaleItems: SelectablePropertySet = {};
+        components.forEach((component: any) => {
+          properties.forEach(property => {
+            this.populatePropertySet(property, component, selectbaleItems);
+          });
         });
-      });
 
-      let newSelectableItems: SelectablePropertyArray = {};
-      properties.forEach(prop => {
-        newSelectableItems[prop.propertyName] = Array.from(
-          selectbaleItems[prop.propertyName]
-        );
-      });
-      return newSelectableItems;
-    }
-    return {};
+        properties.forEach(prop => {
+          newSelectableItems[prop.propertyName] = Array.from(
+            selectbaleItems[prop.propertyName]
+          );
+        });
+      }
+    });
+    return newSelectableItems;
   }
 
   /**
