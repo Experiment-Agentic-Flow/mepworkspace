@@ -21,7 +21,7 @@ describe('Redirect to takeoff - Refreshing drawing page while conversion is in p
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     });
 
     it('Test 1 - ensure that when a drawing page is refreshed while drawing conversion is in prgress does not redirect to takeoff page', async() => {

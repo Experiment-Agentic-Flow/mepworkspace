@@ -14,6 +14,7 @@ import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { RowHelper, RowHelperColors, ItemRowService } from '../../../utils/row-helper/row-helper';
 import { Subject } from "rxjs";
 import { FieldUtils } from '../../../utils/fieldutils/fieldutils'
+import { WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
 
 @Component({
     selector: "item-row-container",
@@ -29,6 +30,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
     @ViewChild(TabsComponent) tabsComp: TabsComponent;
     //@Input() isExpanded = false;
     @Input() library: LibraryDataVM;
+    @Input() selectedChipWbsTypes: WbsTypeVM[];
     @Input() expanded: Expanded;
     @Input() itemRow: ItemRow;
     //@Input() item: Item;

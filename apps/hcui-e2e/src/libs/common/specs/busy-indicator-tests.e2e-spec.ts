@@ -19,7 +19,7 @@ describe('BusyIndicatorOnEstimatePageTests :', () => {
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     });
 
     it('Test 1 - ensure that when navigating back to estimates from drawings page with no drawings, busy indicator is displayed', () => {

@@ -19,7 +19,7 @@ describe('Next select system button tests', ()=>{
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     });
 
     it('Test 1 - ensure that button is enabled when a file is uploaded', async ()=> {

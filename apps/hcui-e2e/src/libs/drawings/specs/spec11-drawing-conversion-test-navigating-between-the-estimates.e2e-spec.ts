@@ -25,7 +25,7 @@ xdescribe('Drawing conversion - Estimates navigation tests', () => {
     });
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     });
 
     it('Test 1 - drawing conversion should finish after navigating between the estimates', async(done) => {
