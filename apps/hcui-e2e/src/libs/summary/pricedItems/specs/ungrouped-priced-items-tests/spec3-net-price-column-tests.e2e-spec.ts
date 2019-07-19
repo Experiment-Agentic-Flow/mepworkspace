@@ -99,7 +99,7 @@ describe('Ungrouped Priced Items - Net Price Column Tests', () => {
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
    it('Test 1 - ensure that error message text is correct when  a value greater than 99,999.0 is entered in "Net Price ($)" grid cell', async () => {
