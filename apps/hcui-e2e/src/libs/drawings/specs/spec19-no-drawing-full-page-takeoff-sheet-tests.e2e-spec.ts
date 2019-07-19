@@ -23,7 +23,7 @@ describe('No Drawing uploaded - full page takeoff sheet tests', () => {
     });
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     });
 
     it('Test 1 - ensure that full page takeoff sheet is displayed when no drawings are uploaded when clicked on takeoff button on systems page', async () => {

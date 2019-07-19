@@ -17,7 +17,7 @@ describe('Search drawings tests', ()=>{
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     });
 
     it('Test 1 - ensure that real time filter is applied and correct number of drawings are displayed', ()=> {

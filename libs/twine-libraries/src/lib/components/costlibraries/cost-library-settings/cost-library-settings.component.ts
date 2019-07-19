@@ -58,6 +58,10 @@ export class CostLibrarySettingsComponent {
         }
     }
 
+    onFocusOut() {
+        this.isEditing = false;
+    }
+
     validateNameKey(): boolean {
         if (this.name.value.length > this.consts.maxLengths.costLibraryName) {
             this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
@@ -101,7 +105,12 @@ export class CostLibrarySettingsComponent {
 
         let nameInUse = false;
         if (this.libIdNames && this.name.dirty) {
-            nameInUse = Object.values(this.libIdNames).any(n => n.toLowerCase() === this.name.value.toLowerCase());
+            for (let id in this.libIdNames){
+                if (id !== this.library.id && this.libIdNames[id].toLowerCase() === this.name.value.toLowerCase()) {
+                    nameInUse = true;
+                    break;
+                }
+            }
             this.name.errorCode = nameInUse ? 'FieldDataError_CostLibraryAlreadyExists' : '';
         }
         return !nameInUse;

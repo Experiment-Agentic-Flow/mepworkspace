@@ -133,7 +133,7 @@ describe('Grouped Priced Items - Total labor summary and labor total Tests when 
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     it('Test 1 - ensure that total labor summary is correct for group when ungrouped by drawing column - group 1', async () => {
