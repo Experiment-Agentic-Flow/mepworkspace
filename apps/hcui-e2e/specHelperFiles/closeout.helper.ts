@@ -609,4 +609,28 @@ export class CloseoutHelper {
 
     };
 
+    public closeoutLaborIndirectLaborEditDescription(): any {
+
+        let closeoutPage = new CloseoutPage();
+        let closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
+
+        closeoutPage.clickIndirectLaborStartButton();
+
+        let value = 'NewName'
+        closeoutIndirectLaborPage.enterValueInEstimatorDescription(value);
+
+        closeoutIndirectLaborPage.clickSpaceOffToTheRightOfGrid();
+
+    };
+
+    public verifyCloseoutLaborIndirectLaborEditDescription(): any {
+
+        let closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
+        
+        let result = closeoutIndirectLaborPage.returnEstimatorDescription();
+
+        return result;
+
+    };
+
 }; // end CloseoutHelper
