@@ -52,7 +52,6 @@ describe('EstimatesFacade', () => {
       laborUnits: null,
       priceUpdateAvailable: false,
       datePriceUpdateAvailable: new Date()
-    
     });
   });
 

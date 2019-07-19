@@ -6,9 +6,6 @@
          (click)="onClick()" title="{{title}}">
         <div class="flex-column useEllipses w-100 d-flex justify-content-between">
             <span class="selectedText-Dropdwn">
-                <ng-container *ngIf="checkedItemIds.length == 0">
-                    <span [ngClass]="hasError? 'placeholder-error-text': 'placeholder-text'" data-placement="top">{{placeHolder}}</span>
-                </ng-container>
                 <span [ngClass]="(isSelected)?'selected-Text':''" title="{{selectedText}}" data-placement="top">{{selectedText}}</span>
             </span>
         </div>

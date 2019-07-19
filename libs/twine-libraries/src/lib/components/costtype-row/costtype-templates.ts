@@ -339,17 +339,15 @@ export class CostTypeTemplates {
     }
 
     static matchTemplate(costType: CostType | CostTypeDto): CostTypeTemplate {
-        //const dontMatch: string[] = [ "code" , "name" ,  "order", "id", "iconName", "lastModified"];
-        //Default 5 CT rows pushed in backend side and most of the fields are created as null value. So while using above condition the CT option not gets displayed in UI.
-        const doMatch: string[] = [ "order"];
+        const dontMatch: string[] = [ "code" , "name" ,  "order", "id", "iconName", "lastModified"];
             
         for (let index = 0; index < CostTypeTemplates.templates.length; ++index) {
             const costTypeTemplate = CostTypeTemplates.templates[index];
-            let match = false;
+            let match = true;
             Object.keys(costTypeTemplate).forEach(key => {
-                if ( doMatch.includes(key)) {
-                    if (costType[key] == costTypeTemplate[key]) {
-                        match = true;
+                if (! dontMatch.includes(key)) {
+                    if (costType[key] != costTypeTemplate[key]) {
+                        match = false;
                     }
                 }
             });
@@ -395,7 +393,7 @@ export class CostTypeTemplates {
     }
 
     static copyTemplate (costType: Object, costTypeTemplate: CostTypeTemplate) {
-        const dontCopy: string[] = [ "code" , "name" , "id", "iconName", "lastModified"];
+        const dontCopy: string[] = [ "code" , "name" , "id", "order", "iconName", "lastModified"];
         Object.keys(costTypeTemplate).forEach(key => {
             const value = costTypeTemplate[key];
             let copy = true;
