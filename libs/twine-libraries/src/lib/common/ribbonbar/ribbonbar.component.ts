@@ -1,5 +1,4 @@
-// To share ribbonbar across MEP, we may promote it as a library, along w/ its supporting lib of UI commands (UiCommand + services/CommandXXX)
-// But need to revisit TwineException since it's added during WeMi time!
+// To share ribbonbar across MEP, we need to promote it as a library, along w/ its supporting lib, ui-commands (UiCommand + services/CommandXXX)
 import { Component, Input, ViewChild } from "@angular/core";
 
 import { MoreComponent } from "./MoreComponent"

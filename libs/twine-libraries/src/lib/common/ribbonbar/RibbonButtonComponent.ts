@@ -3,6 +3,7 @@ import { BaseRibbonCommand, RibbonButtonCommand } from "./RibbonCommands"
 import { Tooltip } from "wijmo/wijmo"
 import { WindowProvider } from "../../../../../../apps/oldtwine/src/common/utilities/WindowProvider";
 
+// TODO: Tab support?
 @Component({
     selector: "ribbon-button",
     templateUrl: "./RibbonButtonComponent.html",
