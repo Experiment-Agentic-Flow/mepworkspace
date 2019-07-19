@@ -29,6 +29,7 @@ export class WbsRowComponent {
     private _wbstypes: WbsTypeVM[];
 
     //TODO: i18n
+    //unassignText = LocalizationManager.getElementText("(unassign)@@WbsRow_Unassign");
     unassignText = "(unassign)";
 
     //a list of all, or child system wbs items of the type that has focus
