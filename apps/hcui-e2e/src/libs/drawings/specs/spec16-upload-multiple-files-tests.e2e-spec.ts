@@ -19,7 +19,7 @@ describe('Upload multiple files tests', ()=>{
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     });
 
     it('Test 1 - ensure that correct number of rows are displayed and enusre that drawing names are correct', ()=> {

@@ -93,7 +93,7 @@ describe('Ungrouped Priced Items - Priced items with no drawings tests', () => {
   })
 
   afterAll(() => {
-    deleteAllEstimates();
+    //deleteAllEstimates();
   })
 
   it('Test 1 - ensure that correct number of rows are displayed when items are uploaded without drawing', async () => {

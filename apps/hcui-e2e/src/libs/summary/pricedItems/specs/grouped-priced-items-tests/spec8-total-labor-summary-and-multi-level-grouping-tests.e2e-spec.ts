@@ -116,7 +116,7 @@ describe('Grouped Priced Items - Multi level grouping and total labor summary Te
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
 
