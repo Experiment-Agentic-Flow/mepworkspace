@@ -1,40 +1,38 @@
-<div class="row h-100 w-auto">
-    <div class="col d-flex flex-column w-auto">
-        <div class="row column-heading-row">
-            <ng-container *ngFor="let column of itemColumnInfos">
-                <span class="column-heading-cell" [style.width.px]="column.width">{{column.fieldDisplayName}}</span>
-            </ng-container>
-        </div>
-        <!-- <div id="item-form" class="row flex-grow-1 item-list" [style.height]="expanded.itemRow ? itemFormHeight : '0px'">
-            <item-row-container 
+<div class="d-flex flex-column h-100" style="width: fit-content;">
+    <div class="column-heading-row">
+        <ng-container *ngFor="let column of itemColumnInfos">
+            <div class="column-heading-cell" [style.min-width.px]="column.width">{{column.fieldDisplayName}}</div>
+        </ng-container>
+    </div>
+    <!-- <div id="item-form" class="item-list">
+        <item-row-container 
+                [library]="library"
+                [expanded]="expanded"
+                [itemRow]="expanded.itemRow" 
+                [itemColumnInfos]="itemColumnInfos" 
+                [testItemUniqueItemCode]="testItemUniqueItemCode"
+                (fieldChanged)="onItemFieldChanged($event)"
+                (itemAdded)="onItemAdded($event)"
+                (itemDeleted)="onItemDeleted($event)"
+                (itemDuplicated)="onItemDuplicated($event)"></item-row-container>
+    </div> -->
+    <div id="items-list" class="flex-grow-1 item-list">
+        <cdk-virtual-scroll-viewport itemSize=47 size-to-parent>
+            <ng-container *cdkVirtualFor="let itemRow of itemRows">
+                <item-row-container 
                     [library]="library"
                     [expanded]="expanded"
-                    [itemRow]="expanded.itemRow" 
+                    [itemRow]="itemRow" 
                     [itemColumnInfos]="itemColumnInfos" 
                     [testItemUniqueItemCode]="testItemUniqueItemCode"
                     (fieldChanged)="onItemFieldChanged($event)"
                     (itemAdded)="onItemAdded($event)"
                     (itemDeleted)="onItemDeleted($event)"
                     (itemDuplicated)="onItemDuplicated($event)"></item-row-container>
-        </div> -->
-        <div id="items-list" class="row flex-grow-1 item-list magenta w-auto">
-            <cdk-virtual-scroll-viewport itemSize=47>
-                <ng-container *cdkVirtualFor="let itemRow of itemRows">
-                    <item-row-container 
-                        [library]="library"
-                        [expanded]="expanded"
-                        [itemRow]="itemRow" 
-                        [itemColumnInfos]="itemColumnInfos" 
-                        [testItemUniqueItemCode]="testItemUniqueItemCode"
-                        (fieldChanged)="onItemFieldChanged($event)"
-                        (itemAdded)="onItemAdded($event)"
-                        (itemDeleted)="onItemDeleted($event)"
-                        (itemDuplicated)="onItemDuplicated($event)"></item-row-container>
-                </ng-container>
-                <!-- Padding for More and combo -->
-                <div style="height: 300px">&nbsp;</div>
-            </cdk-virtual-scroll-viewport>        
-        </div>
+            </ng-container>
+            <!-- Padding for More and combo -->
+            <div style="height: 300px">&nbsp;</div>
+        </cdk-virtual-scroll-viewport>        
     </div>
 </div>
 
