@@ -13,9 +13,9 @@ import { LogsFacade } from '@hcworkspace/logger';
 export class TakeoffService {
   constructor(@Inject(PersistConfigService) public env: PersistConfig, private httpClient: HttpClient, private logsFacade: LogsFacade) {}
 
-  getAllTakeoffByDrawingId(drawingId): Observable<any> {
+  getAllTakeoffByDrawingId(drawingId): Observable<any[]> {
     return this.httpClient
-      .get(this.env.takeoffURI + '/takeoff/' + drawingId)
+      .get<any[]>(this.env.takeoffURI + '/takeoff/' + drawingId)
       .pipe(catchError(this.handleError('getAllTakeoffByDrawingId', [])));
   }
 

@@ -56,13 +56,9 @@ export class SummaryEffects {
     run: (action: ApplyPricingUpdate, state: SummaryPartialState) => {
         return this.stateService.selectedEstimateId$.pipe(
           take(1),
-          concatMap(estimateId => this.summaryService.applyPricingUpdate(estimateId)),
-          mergeMap(data =>
-            [
-              new LoadSummary(), 
-              new ApplyPricingUpdateSuccess()
-            ]
-        ));
+          concatMap((estimateId) => this.summaryService.applyPricingUpdate(estimateId).pipe(mapTo(estimateId))),
+          mergeMap((estimateId) => [ new ApplyPricingUpdateSuccess(estimateId), new LoadSummary()])
+        );
     },
     onError: (action: ApplyPricingUpdate, error) => {
       this.logsFacade.saveLog('Error applying price updates', 'error');

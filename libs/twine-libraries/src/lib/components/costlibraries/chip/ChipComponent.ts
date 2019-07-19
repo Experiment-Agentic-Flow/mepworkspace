@@ -138,7 +138,7 @@ export class InputChipItem extends ChipItem {
 
   validateNameKey(): boolean {
     const ml = (this.config as InputChipConfig).maxLength;
-    if (this.textInput.value.length > ml) {
+    if (this.textInput.value.trim().length > ml) {
       this.textInput.errorCode = 'FieldDataError_FieldMustBe30Chars';
       this.textInput.errorArgs = { maxLength: ml };
       this.chipItemHasError = true;
@@ -274,7 +274,7 @@ export class ChipComponent implements AfterViewChecked {
   @Input() item: ChipItem;
   @Input() maxWidth?: number;
   // Fire w/ id
-  @Output() onSave = new EventEmitter<string>();
+  @Output() onSave = new EventEmitter<ChipItem>();
   @Output() onRemove = new EventEmitter<string>();
   // [chip id, event]
   @Output() onClick = new EventEmitter<[string, MouseEvent]>();
@@ -400,7 +400,7 @@ export class ChipComponent implements AfterViewChecked {
       this.isEditing = false;
     } else if (t1.textInput.value.length > 0) {
       // Don't fire for Enter since focus out will do it
-      this.onSave.next(this.item.id);
+      this.onSave.next(this.item);
       this.isEditing = false;
       setTimeout(() => this.getWidth(), 250);
     }

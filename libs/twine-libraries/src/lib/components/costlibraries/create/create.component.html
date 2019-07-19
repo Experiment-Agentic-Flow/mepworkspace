@@ -78,6 +78,7 @@
           [multiple]="true"
           [itemsSource]="costCenters"
           (onCostCenter)="addCostCenters($event, costCenter)"
+          (onCostCenterUpdate)="updateCostCenter($event, costCenter)"
           (onCostcenterRemove)="removeCostCenter($event, costCenter)"
           (onEditCostCenterRemove)="removeEditCostCenter($event, costCenter)"
           (onErrorValidator)="errorCostCenter($event, costCenter)"
