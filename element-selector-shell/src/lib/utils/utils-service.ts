@@ -4,7 +4,10 @@ import {
   DataAccessMsdsService
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { Injectable } from '@angular/core';
-import { SelectableProperty } from './selectable-property';
+import {
+  SelectablePropertyArray,
+  SelectablePropertySet
+} from './selectable-property';
 
 @Injectable()
 export class UtilsService {
@@ -54,21 +57,27 @@ export class UtilsService {
   async getSelectableProperties(
     fitting: string,
     productLine: string
-  ): Promise<SelectableProperty[]> {
+  ): Promise<SelectablePropertyArray> {
     let properties = this.categories.get(fitting);
     let components = await this.service.getCollectionList(fitting, productLine);
 
     if (components && properties) {
-      let selectbaleItems: SelectableProperty[] = [];
+      let selectbaleItems: SelectablePropertySet = {};
       components.data.forEach((component: any) => {
         properties.forEach(property => {
           this.populatePropertySet(property, component, selectbaleItems);
         });
       });
 
-      return selectbaleItems;
+      let newSelectableItems: SelectablePropertyArray = {};
+      properties.forEach(prop => {
+        newSelectableItems[prop.propertyName] = Array.from(
+          selectbaleItems[prop.propertyName]
+        );
+      });
+      return newSelectableItems;
     }
-    return [];
+    return {};
   }
 
   /**
@@ -79,7 +88,7 @@ export class UtilsService {
   private populatePropertySet(
     selectableProperty: Property,
     collection: any,
-    selectableProperties: SelectableProperty[]
+    selectableProperties: SelectablePropertySet
   ) {
     if (selectableProperty && collection) {
       if (!selectableProperties[selectableProperty.propertyName]) {
