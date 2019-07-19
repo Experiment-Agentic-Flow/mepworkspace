@@ -10,8 +10,8 @@ export class ESEffects {
   loadManufacturers$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
-        actions.changeFitting,
-        actions.changeDiscipline
+        actions.changeFitting
+        //actions.changeDiscipline
         //  actions.initialLoad
       ),
       map(action => ({
@@ -19,13 +19,13 @@ export class ESEffects {
         fitting: action['newFitting']
       })),
       switchMap(data =>
-        this.dataService
-          .getManufacturers(data.discipline, data.fitting)
-          .then(manufacturers =>
+        this.dataService.getManufacturers(data.discipline, data.fitting).pipe(
+          map(manufacturers =>
             actions.loadManufacturersSuccess({
               manufacturers: manufacturers
             })
           )
+        )
       )
     )
   );
@@ -42,13 +42,13 @@ export class ESEffects {
         fitting: action['newFitting']
       })),
       switchMap(data =>
-        this.dataService
-          .getProductLines(data.discipline, data.fitting)
-          .then(productLines =>
+        this.dataService.getProductLines(data.discipline, data.fitting).pipe(
+          map(productLines =>
             actions.loadProductLinesSuccess({
               productLines: productLines
             })
           )
+        )
       )
     )
   );

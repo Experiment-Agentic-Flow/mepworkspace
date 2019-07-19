@@ -1,6 +1,9 @@
 /* NgRx */
 import { createAction, props } from '@ngrx/store';
-import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
+import {
+  FilterItem,
+  ProductLine
+} from '@contentselectorworkspacenew/shared/data-access-msds';
 
 export const changeDiscipline = createAction(
   '[Filters] ChangeDiscipline',
@@ -29,5 +32,5 @@ export const loadManufacturersSuccess = createAction(
 
 export const loadProductLinesSuccess = createAction(
   '[Filters] Load product lines Success',
-  props<{ productLines: FilterItem[] }>()
+  props<{ productLines: ProductLine[] }>()
 );
