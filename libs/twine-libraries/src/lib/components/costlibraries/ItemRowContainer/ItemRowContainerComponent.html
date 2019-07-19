@@ -1,4 +1,5 @@
 <div *ngIf="item" [id]="id" class="item-row-container" (mouseenter)="onMouseEnter()" (mouseleave)="onMouseLeave()">
+    <span id="database_object_id" [style.display]="'none'">{{item.id}}</span>
     <div class="item-row centerVertical" [style.background-color]="bgColor" [style.border-left]="itemRow.isExpanded ? '5px solid #009AD9' : '5px solid transparent'">
          <icon-button (click)="onExpandCollapseClick()" 
                     style="width: 32px"
