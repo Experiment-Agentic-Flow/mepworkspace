@@ -17,7 +17,7 @@ describe('Upload single file tests', () => {
     });
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     });
 
     it('Test 1 - Should display a placeholder drawing in the list while the conversion is in progress, with the correct name', async () => {

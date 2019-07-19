@@ -53,7 +53,7 @@ describe('Ungrouped Priced Items - pricing update tests', () => {
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     it('Test 1 - ensure that pricing update is displayed when there is at least one item with price update', async () => {
