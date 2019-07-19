@@ -64,6 +64,7 @@ export class CosttypeRowComponent implements OnInit {
 
   constructor(private costTypesFacade: CosttypesFacade) {
     this.name = new TextInputLogic();
+    // TODO: Use validatorXXX here!
     this.name.validateKey = () => this.validateNameKey();
     this.name.validateBlur = () => this.validateNameBlur();
     this.costTypesFacade.allCosttypes$.subscribe(results => {

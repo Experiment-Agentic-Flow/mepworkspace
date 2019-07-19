@@ -12,7 +12,9 @@ import { HttpinterceptService, authreducer, AuthEffects } from '@hcworkspace/per
 import { LoggerModule } from '@hcworkspace/logger';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 
-export const authenticateRoutes: Route[] = [];
+export const authenticateRoutes: Route[] = [
+  {path: 'eula', component: EulaComponent}
+];
 @NgModule({
   imports: [
     CommonModule,

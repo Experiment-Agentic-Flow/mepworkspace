@@ -2,12 +2,13 @@ import { Component, Input, HostListener, OnInit, ViewChild } from '@angular/core
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { DrawingListModel } from './drawing-list.model';
-import { confirm, custom } from 'devextreme/ui/dialog';
+import { confirm, custom, alert } from 'devextreme/ui/dialog';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { Drawing } from '../../models/drawing-model';
 import { ReplaySubject, Observable, of, combineLatest, BehaviorSubject } from 'rxjs';
-import { tap, switchMap, delay } from 'rxjs/operators';
+import { tap, switchMap, delay, take } from 'rxjs/operators';
 import { FormGroup, FormControl, Validators, NgForm } from '@angular/forms';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-drawings-list',
@@ -17,6 +18,7 @@ import { FormGroup, FormControl, Validators, NgForm } from '@angular/forms';
 
 export class DrawingListComponent implements OnInit {
 
+  showBusy$ = new BehaviorSubject(false);
   currentlyEditingDrawing$: BehaviorSubject<DrawingListModel> = new BehaviorSubject(null);
   private allDrawings$: BehaviorSubject<DrawingListModel[]> = new BehaviorSubject(null);
   private originalDrawingName: string;
@@ -27,7 +29,7 @@ export class DrawingListComponent implements OnInit {
   hasImageLoaded = false;
   allowReordering$: Observable<boolean>;
 
-  constructor(private drawingsFacade: DrawingsFacade) {
+  constructor(private drawingsFacade: DrawingsFacade, private stateService: StateService) {
   }
 
   ngOnInit(): void {
@@ -132,29 +134,31 @@ export class DrawingListComponent implements OnInit {
     this.drawingsFacade.editDrawingOrder(e.itemData.id, parseFloat(newOrder.toFixed(10)), e.itemData.order);
   }
 
-  deleteDrawing(drawing: DrawingListModel) {
-    const confirmDelete = custom({
-      title: "Delete drawing?",
-      message: "Are you sure you want to delete drawing \"" + drawing.name + "\"?",
-      buttons: [{
-        text: "Cancel",
-        onClick: (e) => {
-          return false;
-        }
-      }, {
-        text: "Delete drawing",
-        elementAttr: { class: 'modal-delete-button' },
-        onClick: (e) => {
-          return true;
-        }
-      }],
-      showTitle: true
-    }).show();
+  async deleteDrawing(drawing: DrawingListModel) {
 
-    confirmDelete.then((dialogResult) => {
-      if (dialogResult) {
-        this.drawingsFacade.deleteDrawing(drawing.id);
-      }
-    });
+    this.showBusy$.next(true);
+    const canDeleteDrawing = await this.stateService.canDeleteDrawing(drawing.id).pipe(
+      take(1),
+    ).toPromise();
+    this.showBusy$.next(false);
+
+    if(!canDeleteDrawing) {
+      alert(
+        'You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.',
+        'Remove Drawing');
+    }
+    else {
+      const confirmDelete: Promise<boolean> = custom({
+        title: "Delete drawing",
+        messageHtml: "Are you sure you want to delete the drawing \"" + drawing.name + "\" ?",
+        buttons: [
+          { text: "Cancel", onClick: () => false },
+          { text: "Delete drawing", elementAttr: { class: 'modal-delete-button' }, onClick: () => true }
+        ],
+        showTitle: true
+      }).show();
+
+      if(await confirmDelete) { this.drawingsFacade.deleteDrawing(drawing.id); }
+    }
   }
 }

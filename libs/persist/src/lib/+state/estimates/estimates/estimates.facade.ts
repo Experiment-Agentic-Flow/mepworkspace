@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { EstimatesState, Estimate, DuplicateEstimateViewModel } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
-import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate } from './estimates.actions';
+import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate } from './estimates.actions';
 import { skipUntil, filter, tap } from 'rxjs/operators';
  
 
@@ -25,7 +25,7 @@ export class EstimatesFacade {
   loadAll() {
     this.store.dispatch(new LoadEstimates());
   }
-  
+
   createEstimate(estimate: Estimate) {
     this.store.dispatch(new CreateEstimate(estimate));
   }

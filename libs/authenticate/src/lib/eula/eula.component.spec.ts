@@ -1,4 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { RouterTestingModule } from '@angular/router/testing';
 import { EulaComponent } from './eula.component';
 import { DxPopupModule } from 'devextreme-angular';
 import { AuthState } from '@hcworkspace/persist';
@@ -24,7 +25,7 @@ describe('EulaComponent', () => {
   beforeEach(async(() => {
     storeStub = <any>{ select() { return of(authState); }, dispatch() { } };
     TestBed.configureTestingModule({
-      imports: [DxPopupModule],
+      imports: [DxPopupModule, RouterTestingModule],
       declarations: [ EulaComponent ],
       providers: [
         { provide: CookieService, useFactory: () => cookieStub },
