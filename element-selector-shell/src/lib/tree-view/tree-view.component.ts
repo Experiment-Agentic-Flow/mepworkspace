@@ -51,7 +51,6 @@ export class TreeViewComponent implements OnInit {
   }
 
   selectItem(event) {
-    console.log(event);
     let itemData = event.itemData;
     var selectedProductLineId;
     if (itemData.productLineList) {

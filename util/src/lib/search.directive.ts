@@ -13,7 +13,16 @@ export class SearchDirective {
   constructor() {}
 
   @HostListener('onItemClick', ['$event']) onItemClick(event) {
-    this.setSearcHBar(event.itemData.name);
+    let itemData = event.itemData;
+    var selectedProductLine = '';
+    if (itemData.productLineList) {
+      if (itemData.productLineList.length === 1) {
+        selectedProductLine = itemData.productLineList[0].name;
+      }
+    } else {
+      selectedProductLine = itemData.name;
+    }
+    this.setSearcHBar(selectedProductLine);
   }
 
   private setSearcHBar(searchText: string) {
