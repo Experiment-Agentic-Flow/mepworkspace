@@ -167,6 +167,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
     // this is handy also for unit testing
     public generateElementId(fieldName: string): string {
         let id = "";
+
         if (this.item)
             id = this.item.id;
 
@@ -174,7 +175,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
         if (this.costCenter)
             appendCostCenterName = "_" + this.costCenter.name;
 
-        return `item-${id}-cost-${this.costType.code}${appendCostCenterName}-${fieldName}`;
+        return `item:${id}:cost:${this.costType.code}${appendCostCenterName}:${fieldName}`;
     }
 
     private costTypeHasProductivity(costType: CostType) {

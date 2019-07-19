@@ -310,7 +310,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
             id = itemRow.id;
         }
         
-        return "item-" + id + "-" + fieldName;
+        return "item:" + id + ":" + fieldName;
     }
 
     private getColumnInfosForItem(): any[] {//ColumnInfo[] {
