@@ -97,5 +97,18 @@ export class CloseoutIndirectLaborPage {
         return this.estimatorDescription.isPresent();
 
     };
+
+    public enterValueInEstimatorDescription(value): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutIndirectLaborPage.timeout, this.estimatorDescription);
+
+        //this.estimatorDescription.click();
+        browser.actions()
+            .doubleClick(this.estimatorDescription)
+            .sendKeys(value)
+            .perform();
+
+    };
  
 }; // end CloseoutIndirectLaborPage
