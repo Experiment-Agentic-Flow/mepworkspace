@@ -3,7 +3,7 @@ import { ESState } from '../+state/es-shell.reducer';
 import { Store, select } from '@ngrx/store';
 import * as fromESState from '../+state/es-shell.reducer';
 import { UtilsService } from '../utils/utils-service';
-import { SelectableProperty } from '../utils/selectable-property';
+import { SelectablePropertyArray } from '../utils/selectable-property';
 import { Property } from 'libs/shared/data-access-msds/src/lib/models/property';
 import { Subscription } from 'rxjs';
 import { SelectableItem } from '../utils/selectable-item';
@@ -17,7 +17,7 @@ export class PropertiesTableComponent implements OnInit {
   url: string;
   number = 0;
 
-  selectableProperties: SelectableProperty[] = [];
+  selectableProperties: SelectablePropertyArray = {};
   properties: Property[] = [];
   sub: Subscription;
 
@@ -33,15 +33,12 @@ export class PropertiesTableComponent implements OnInit {
         this.properties = this.utilsService.categories.get(
           selectedData.fitting
         );
+        this.selectableProperties = {};
         this.selectableProperties = await this.utilsService.getSelectableProperties(
           selectedData.fitting,
           selectedData.productline
         );
       });
-  }
-
-  getArrayFromASet(prop: Property): Array<SelectableItem> {
-    return Array.from(this.selectableProperties[prop.propertyName]);
   }
 
   ngOnDestroy() {
