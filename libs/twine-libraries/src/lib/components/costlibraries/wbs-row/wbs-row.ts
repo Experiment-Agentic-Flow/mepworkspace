@@ -6,6 +6,9 @@ import { WbsVM } from "apps/twineui/src/app/viewModel/wbs";
 import { Subject, Subscription } from "rxjs";
 import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
 import { JsonPatch } from "libs/twine-persist/src/lib/CrudService";
+import { SnackbarService } from "../../../common/snackbar/SnackbarService";
+import { SnackbarEntryActionType, SnackbarEntryMessageType } from "../../../common/snackbar/SnackbarEntry";
+import { LocalizationManager } from "../../../common/localization/LocalizationManager";
 
 @Component({
     selector: "wbs-row",
@@ -39,7 +42,9 @@ export class WbsRowComponent {
 
     private itemUpdateSub: Subscription;
 
-    constructor (private itemService: CostLibraryItemService) {
+    constructor (
+        private itemService: CostLibraryItemService,
+        private readonly snackbarService: SnackbarService) {
     }
 
     get id() {
@@ -54,6 +59,15 @@ export class WbsRowComponent {
                 this.droplists[ix] = null;
             }
         });
+    }
+
+    // Snackbar stuff
+    public showSnackbar(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, data: any) {
+        this.snackbarService.show("items-container", SnackbarEntryMessageType.Success, LocalizationManager.getElementText(messageId, messageArgs), actionType, data => {}, data);
+    }
+
+    public showSnackbarError(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, action: ((data) => void) | undefined = undefined, data: any = undefined) {
+        this.snackbarService.show("items-container", SnackbarEntryMessageType.Error, LocalizationManager.getElementText(messageId, messageArgs), actionType, data => { if (action) action(data); }, data);
     }
 
     onkeydown (e: KeyboardEvent) {
@@ -211,14 +225,18 @@ export class WbsRowComponent {
                 //find the first child (as sorted by code and name)
                 let wbses = this.library.systemWbses.filter( w => w.parent && w.parent.id == popwbs.id ).sort(this.compareWbs);
 
-                //TODO: handle when no child wbses exist
-                popwbs = wbses[0];
+                //if no child wbses exist
+                if (wbses.length == 0)
+                    popwbs = this.createPlaceHolder(wt);
+                else
+                    popwbs = wbses[0];
             } else {
                 popwbs = this.createPlaceHolder(wt);
             }
         }
 
         //popwbs now contains the bottom level wbs, which is the one attached to the item that we save
+        //popwbs could be just a placeholder with no id, which means unassigned
         let bottomwbs = popwbs;
         let bottomlevel = this._wbstypes.findIndex( wt => wt.id == bottomwbs.wbsType.id );
 
@@ -284,7 +302,8 @@ export class WbsRowComponent {
             }
         },
         error => {
-            //TODO: let user know
+            //let user know
+            this.showSnackbarError("WbsRowComponent_WbsAssignmentUpdateError", [], SnackbarEntryActionType.None);
             console.log("error updating item wbs assignment" + error);
         });
 
