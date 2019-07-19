@@ -18,7 +18,7 @@ describe('Blank drawing name tests', () => {
     });
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     });
 
     it('Test 1 - ensure that an error message is displayed when drawing name is blanked out', () => {

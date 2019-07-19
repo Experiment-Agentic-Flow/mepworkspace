@@ -156,7 +156,7 @@ describe('Ungrouped Priced Items - Apply discount multiplier button Tests', () =
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     it('Test 1 - ensure that apply discount multiplier button is not displayed by default', () => {

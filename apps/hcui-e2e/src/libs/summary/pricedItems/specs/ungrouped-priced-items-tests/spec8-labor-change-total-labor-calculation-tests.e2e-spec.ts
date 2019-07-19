@@ -112,7 +112,7 @@ describe('Ungrouped Priced Items - Labor change total labor calculation Tests', 
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     it('Test 1 - ensure that "Total Labor (hrs)" is calculated correctly when Labor is changed', async () => {

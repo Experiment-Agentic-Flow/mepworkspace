@@ -93,11 +93,13 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
             // TODO: Probably need to convert system cost types to view models once they are dtos from a service.
 
             instance.library = LibraryDataVM.fromDto(libraryDto, systemWbsTypes, systemWbses, systemCostTypes);
+            this.selectedChipWbsTypes = this.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
             instance.setBreadcrumbs(this.library.name);
           }),
           err => console.log(err) // TODO: Handle error correctly.
       } else {
         this.library = this.createMockLibrary(costLibraryId);
+        this.selectedChipWbsTypes = this.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
         this.setBreadcrumbs(this.library.name);
       }
     });
@@ -214,8 +216,19 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       );
   }
 
-  onSelectWbsType(wbsType: WbsTypeVM) {
-    // TODO: filtering items.
+  selectedChipWbsTypes: WbsTypeVM[] = [];
+
+  onSelectWbsType(what: ChipSelection) {
+    this.selectedChipWbsTypes = [];
+
+    let nsel = what.selected.length;
+    for (let ix = 0; ix < nsel; ix++) {
+      let id = what.selected[ix].substr("panelWbsTypes-".length);
+      let wt = this.library.systemWbsTypes.find(wt => wt.id == id);
+      if (wt) {
+        this.selectedChipWbsTypes.push(wt);
+      }
+    }
   }
 
   wbsTypeToStringFormatter(wbsType: WbsTypeVM): string {

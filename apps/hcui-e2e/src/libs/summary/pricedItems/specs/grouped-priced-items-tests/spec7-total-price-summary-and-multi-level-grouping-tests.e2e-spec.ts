@@ -116,7 +116,7 @@ describe('Grouped Priced Items - Multi level grouping and total price summary Te
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     it('Test 1 - ensure that total price summary is correct for group - group 1', async () => {
