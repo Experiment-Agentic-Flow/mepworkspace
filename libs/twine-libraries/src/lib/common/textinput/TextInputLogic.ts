@@ -69,7 +69,7 @@ export class TextInputLogic extends BaseInputLogic {
     // To hold value from inputs like project name or code
     get value() { return this._value; }
     set value(val: string) {
-        this._value = val.trim();
+        this._value = val;
         this.dirty = true;
         this.validateKey();
 
