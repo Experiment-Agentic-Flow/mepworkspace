@@ -3,7 +3,7 @@ import { Injectable } from "@angular/core";
 import { ViewInfoDto } from "../../../../common/dto/ViewInfo";
 import { Observable, Subject } from "rxjs";
 import { ViewInfoServiceClient } from "../../serviceClients/ViewInfoServiceClient";
-import { TwineException } from "../../../../../../../libs/twine-libraries/src/lib/common/services/TwineException";
+import { TwineException } from "../../../../../../../libs/twine-libraries/src/lib/common/ui-commands/services/TwineException";
 import { ViewInfo } from "../view/ViewInfo";
 import { ViewUtils } from "../view/ViewUtils";
 import { EstimateItem } from "../data/EstimateItem";
