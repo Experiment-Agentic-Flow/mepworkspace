@@ -1,5 +1,5 @@
 ﻿import { TwineException } from './TwineException'
-import { CommandRouter, CommandState } from '../services/CommandRouter'
+import { CommandRouter, CommandState } from './CommandRouter'
 
 // How to make a new command executer
 // 1) decide on a name that will represent a group of commands.  For example, Pizza
