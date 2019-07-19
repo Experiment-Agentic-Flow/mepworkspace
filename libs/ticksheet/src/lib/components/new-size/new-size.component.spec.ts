@@ -3,6 +3,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { NewSizeComponent } from './new-size.component';
 import { DxFormModule } from 'devextreme-angular';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { CustomSizeViewModel } from '@hcworkspace/persist';
 
 describe('NewSizeComponent', () => {
   let component: NewSizeComponent;
@@ -25,4 +26,31 @@ describe('NewSizeComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should emit, it shouid emit on submit', () => {
+    component.newSizeForm = <any>{ instance: { resetValues() {}, validate() {return {isValid:true}} } };
+    const spy = spyOn(component.createCustomSize, 'emit');
+    component.sizeData = new CustomSizeViewModel();
+
+    component.onFormSubmit();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should emit on cancel', () => {
+    component.newSizeForm = <any>{ instance: { resetValues() {}, validate() {return {isValid:true}} } };
+    const spy = spyOn(component.cancelItem, 'emit');
+    component.onCancel();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should enable on size one changed', () => {
+    component.sizeOneChanged();
+    expect(component.disableSizeTwoCb.disabled).toBe(false);
+  });
+
+  it('should enable on size two changed', () => {
+    component.sizeTwoChanged();
+    expect(component.disableSizeThreeCb.disabled).toBe(false);
+
+  })
 });
