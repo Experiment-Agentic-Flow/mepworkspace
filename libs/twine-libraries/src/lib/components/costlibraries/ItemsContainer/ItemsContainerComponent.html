@@ -8,6 +8,7 @@
     <div id="item-form" class="item-list" [style.height]="expanded.itemRow ? itemFormHeight : '0px'" [style.overflow]="expanded.itemRow ? 'auto' : 'hidden'">
         <item-row-container 
                 [library]="library"
+                [selectedChipWbsTypes]="selectedChipWbsTypes"
                 [expanded]="expanded"
                 [itemRow]="expanded.itemRow" 
                 [itemColumnInfos]="itemColumnInfos" 
@@ -22,6 +23,7 @@
             <ng-container *cdkVirtualFor="let itemRow of itemRows">
                 <item-row-container 
                     [library]="library"
+                    [selectedChipWbsTypes]="selectedChipWbsTypes"
                     [expanded]="expanded"
                     [itemRow]="itemRow" 
                     [itemColumnInfos]="itemColumnInfos" 
