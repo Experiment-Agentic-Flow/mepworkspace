@@ -1,7 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { of } from 'rxjs';
-import { CloseoutFacade } from '@hcworkspace/persist';
+import { CloseoutFacade, BreakdownType } from '@hcworkspace/persist';
 import { BreakglobalComponent } from './breakglobal.component';
 
 describe('BreakglobalComponent', () => {
@@ -12,30 +12,76 @@ describe('BreakglobalComponent', () => {
 
     const closeoutFacade = <any>{
       get breakdown$() {
-        return of();
+        return of({
+          id: "-1",
+          estimateId: "-1",
+          selectedBreakdown: null,
+          globalFactors: [{globalFactor : 1.0}],
+          systemBreakdowns: [],
+          drawingBreakdowns: [],
+          unfactoredLaborHours: 0,
+          totalLaborFactor: 0,
+          totalLaborHours: 0
+        });
       } 
     };
 
 
 
-  TestBed.configureTestingModule({
-    declarations: [ BreakglobalComponent ],
-    imports: [DevextremeTestDoublesModule],
-    providers: [
-      { provide: CloseoutFacade, useFactory: () => closeoutFacade }
-    ]
-  })
-  .compileComponents();
-}));
+    TestBed.configureTestingModule({
+      declarations: [ BreakglobalComponent ],
+      imports: [DevextremeTestDoublesModule],
+      providers: [
+        { provide: CloseoutFacade, useFactory: () => closeoutFacade }
+      ]
+    })
+    .compileComponents();
+  }));
 
-beforeEach(() => {
-  fixture = TestBed.createComponent(BreakglobalComponent);
-  component = fixture.componentInstance;
-  fixture.detectChanges();
-});
+  beforeEach(() => {
+    fixture = TestBed.createComponent(BreakglobalComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
 
-it('should create', () => {
-  expect(component).toBeTruthy();
-});
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should call onEditorPreparing to focus', () => {
+    var fakePrepare = {
+      dataField: "globalFactor",
+      parentType : "dataRow",
+      editorOptions: { onFocusIn : null }
+    };
+    
+    expect(fakePrepare.editorOptions.onFocusIn).toBeFalsy();
+ 
+    component.onEditorPreparing(fakePrepare);
+ 
+    // Should be truthy instead of null
+    expect(fakePrepare.editorOptions.onFocusIn).toBeTruthy();
+  });
+
+  it('should handle keypress correctly', () => {
+    var fakeEvent = {
+      preventDefault : function() {},
+      keyCode : 46
+    };
+ 
+    spyOn(fakeEvent, 'preventDefault');
+    component.onKeyPress({event : fakeEvent});
+    expect(fakeEvent.preventDefault).toHaveBeenCalled();
+   });
+
+   it('should update on dataSourceUpdating', () => {
+    spyOn(component.globalFactorsChanged, 'emit');
+
+    component.dataSourceUpdating("", { globalFactor: 1.4 });
+
+    expect(component.updatedBreakdownPayload.globalFactors[0].globalFactor).toEqual(1.4);
+    expect(component.globalFactorsChanged.emit).toHaveBeenCalled();
+   });
+
 });
 

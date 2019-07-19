@@ -1,4 +1,5 @@
 import { Component, OnInit, ViewChild, AfterContentInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { CookieService } from 'ngx-cookie-service';
 import { AuthFacade } from '@hcworkspace/persist';
 import { DxPopupComponent } from 'devextreme-angular';
@@ -15,7 +16,7 @@ export class EulaComponent implements OnInit, AfterContentInit {
 
   @ViewChild(DxPopupComponent) popup: DxPopupComponent
 
-  constructor(private cookieService: CookieService, private authFacade: AuthFacade) {
+  constructor(private cookieService: CookieService, private authFacade: AuthFacade,  private router: Router) {
 
    }
 
@@ -29,10 +30,15 @@ export class EulaComponent implements OnInit, AfterContentInit {
 
   }
 
+  scroll(el: HTMLElement) {
+    el.scrollIntoView();
+  }
+
   accept() {
     this.cookieService.set('MEPEula', 'yes', 1000);
     this.eulaAccepted = 'yes';
     this.displayEula = false;
+    this.router.navigate(['']);
   }
 
   decline() {
