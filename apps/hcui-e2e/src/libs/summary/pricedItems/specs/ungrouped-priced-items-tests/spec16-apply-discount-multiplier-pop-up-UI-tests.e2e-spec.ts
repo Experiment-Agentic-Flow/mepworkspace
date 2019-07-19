@@ -82,7 +82,7 @@ describe('Ungrouped Priced Items - Apply discount multiplier pop up UI Tests', (
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     it('Test 1 - ensure that a dialogue is displayed when clicked on Apply Discount Multiplier button', async () => {
