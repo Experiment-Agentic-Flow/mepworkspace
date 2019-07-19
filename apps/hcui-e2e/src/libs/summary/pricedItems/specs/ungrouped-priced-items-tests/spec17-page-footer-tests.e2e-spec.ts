@@ -36,7 +36,7 @@ describe('Ungrouped Priced Items - Summary page footer Tests', () => {
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     it('Test 1 - ensure that correct message is displayed in footer', async () => {

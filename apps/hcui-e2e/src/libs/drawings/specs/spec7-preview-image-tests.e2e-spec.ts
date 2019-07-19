@@ -19,7 +19,7 @@ describe('Preview image tests', ()=>{
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     });
 
     it('Test 1 - Should display a loading indicator while the preview image is being loaded', ()=> {
