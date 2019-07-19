@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { ProductLine } from '../models/productline';
 import { FilterItem } from '../..';
-import { of } from 'rxjs';
+import { of, Observable } from 'rxjs';
 import { map, reduce, concatMap, startWith } from 'rxjs/operators';
 
 @Injectable({
@@ -112,16 +112,15 @@ export class DataAccessMsdsService {
    * Gets data from MS DS
    * @returns collection list
    */
-  async getCollectionList(fitting: string, productLine: string): Promise<any> {
+  getCollectionList(fitting: string, productLine: string): Observable<any> {
     if (fitting && productLine) {
       let f = fitting.toUpperCase();
       let url =
-        'https://dev-mepschemadataservice.mepdevelopment.com/api/v1/ComponentCollections/list?CurrentPage=1&ItemsOnPage=15&Filters=' +
+        'https://dev-mepschemadataservice.mepdevelopment.com/api/v1/ComponentCollections/list?CurrentPage=1&ItemsOnPage=500&Filters=' +
         encodeURIComponent(
           `item.data.category=${f}&&item.data.productLine=${productLine}`
         );
       if (url) {
-        this.getdata(url).subscribe(val => console.log(val));
         return this.getdata(url);
       }
     }
