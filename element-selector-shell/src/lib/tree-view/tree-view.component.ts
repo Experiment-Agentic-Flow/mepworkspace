@@ -51,10 +51,22 @@ export class TreeViewComponent implements OnInit {
   }
 
   selectItem(event) {
-    this.filtersStore.dispatch(
-      fromESShellAction.selectProductLine({
-        selectedProductline: event.itemData.id
-      })
-    );
+    console.log(event);
+    let itemData = event.itemData;
+    var selectedProductLineId;
+    if (itemData.productLineList) {
+      if (itemData.productLineList.length === 1) {
+        selectedProductLineId = itemData.productLineList[0].id;
+      }
+    } else {
+      selectedProductLineId = itemData.id;
+    }
+    if (selectedProductLineId) {
+      this.filtersStore.dispatch(
+        fromESShellAction.selectProductLine({
+          selectedProductline: selectedProductLineId
+        })
+      );
+    }
   }
 }
