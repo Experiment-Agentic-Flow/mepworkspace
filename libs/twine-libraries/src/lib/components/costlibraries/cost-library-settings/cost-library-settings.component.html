@@ -11,7 +11,8 @@
             [maxLength]="consts.maxLengths.costLibraryName + 1"
             [isCssTextInput]="true"
             (initialized)="nameEditor.autoFocus(false)"
-            (editingComplete)="changeName()"></text-input>
+            (editingComplete)="changeName()"
+            (focusout)="onFocusOut()"></text-input>
     </div>
     <div class="col-xs-6 m-0 p-0" id="edit-btn">
         <i class="ticons ticons-edit cost-library-settings-edit" (click)="isEditing = true" tabindex="0"></i>
