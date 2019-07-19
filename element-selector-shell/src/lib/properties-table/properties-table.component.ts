@@ -1,5 +1,4 @@
 import { Component, OnInit } from '@angular/core';
-import { ESState } from '../+state/es-shell.reducer';
 import { Store, select } from '@ngrx/store';
 import * as fromESState from '../+state/es-shell.reducer';
 import { UtilsService } from '../utils/utils-service';
@@ -22,7 +21,7 @@ export class PropertiesTableComponent implements OnInit {
   sub: Subscription;
 
   constructor(
-    private store: Store<ESState>,
+    private store: Store<fromESState.FiltersState>,
     private readonly utilsService: UtilsService
   ) {}
 

@@ -36,22 +36,17 @@ export class FiltersComponent implements OnInit {
   ];
 
   constructor(
-    private store: Store<fromESShellReducer.ESState>,
+    private filtersStore: Store<fromESShellReducer.FiltersState>,
+    private productsStore: Store<fromESShellReducer.PLState>,
     private readonly utilsService: UtilsService
   ) {}
 
   ngOnInit() {
     this.categories = this.utilsService.addFittingsCategories();
-    /* this.store.dispatch(
-      fromESShellAction.initialLoad({
-        newDiscipline: this.disciplines[0].id,
-        newFitting: this.categories[0].id
-      })
-    );*/
   }
 
   selectDiscipline(event) {
-    this.store.dispatch(
+    this.filtersStore.dispatch(
       fromESShellAction.changeDiscipline({
         newDiscipline: event.selectedItem.id
       })
@@ -59,7 +54,7 @@ export class FiltersComponent implements OnInit {
   }
 
   selectFitting(event) {
-    this.store.dispatch(
+    this.filtersStore.dispatch(
       fromESShellAction.changeFitting({
         newFitting: event.selectedItem.id
       })
