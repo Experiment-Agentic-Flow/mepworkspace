@@ -40,7 +40,8 @@ import { Message } from '@angular/compiler/src/i18n/i18n_ast';
 @Component({
   selector: 'hcworkspace-cost-library',
   templateUrl: './cost-library.component.html',
-  styleUrls: ['./cost-library.component.scss']
+  styleUrls: ['./cost-library.component.scss'],
+  host: {class: "h-100"}
 })
 export class CostLibraryComponent implements OnInit, OnDestroy {
   

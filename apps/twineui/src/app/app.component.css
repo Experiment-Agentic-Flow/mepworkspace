@@ -4,15 +4,11 @@
       padding-top: 50px;
 
   }
-  .noscrollbar {
-      overflow-x: hidden;
-      overflow-y: hidden;
+  .min-width {
       min-width: 800px;
   }
 }
 
-/* Remove margins and paddings from all rows and columns in the component by default */
-.row, .col, [class*="col-"] {
-    padding: 0;
-    margin: 0;
+content {
+    background-color: #f3f3f7;
 }
