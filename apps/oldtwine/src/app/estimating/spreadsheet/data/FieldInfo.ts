@@ -16,7 +16,7 @@ import { UnitType } from './UnitType'
 import { UnitAbbreviation } from './UnitAbbreviation'
 
 import { FieldValueRec } from '../view/ViewUtils'
-import { TwineException } from '../../../../../../../libs/twine-libraries/src/lib/common/services/TwineException'
+import { TwineException } from '../../../../../../../libs/twine-libraries/src/lib/common/ui-commands/services/TwineException'
 
 export enum DataEntryMode {
     None = 0,
