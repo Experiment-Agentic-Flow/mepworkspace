@@ -1,7 +1,7 @@
 <div class="card-body p-0 takeoff-ticksheet">
   <div class="container" style="max-width: 100%; position: relative;">
 
-    <div [ngClass]=" ((showScaleInstructions$ | async) || ( showTakeoffInstructions$ | async )) ? 'row align-items-start sidebar-inner-container-reduced' : 'row align-items-start sidebar-inner-container' ">
+    <div [ngClass]=" ((showScaleInstructions$ | async) || ( showTakeoffInstructions$ | async )) ? 'row align-items-start instructions-shown' : 'row align-items-start sidebar-inner-container' ">
       <div class="col" [ngClass]="enableOST ? 'ostTicksheet' : 'noOstTicksheet'">
 
         <div class="drawing-select-holder" *ngIf="!enableOST">
@@ -22,6 +22,9 @@
           <mep-drawing-select (drawingSelectedEvent)="onDrawingSelected($event)"></mep-drawing-select>
         </div>
 
+        <div class="grid-scroll-helper" [ngClass]="{ 'hide-scroll-helper' : ( ((showScaleInstructions$ | async) || 
+          (showTakeoffInstructions$ | async)) || ((auditTrail$ | async)?.length > 0) ),
+          'visible-overflow' : (ticksheetCollapsed$ | async) }">
         <div [ngClass]="{ 'hide-data-grid' : !(runPending || isEditing || !(ticksheetCollapsed$ | async)),
            'grid-collapsed' : (ticksheetCollapsed$ | async), 'sidebar-grid' : enableOST }">
           <dx-data-grid #ticksheetGridView id="ticksheetGridView" [dataSource]="auditTrail$ | async" keyExpr="id"
@@ -59,9 +62,9 @@
             <!-- flatId is the concatenation of  picklistId to systemId; the unique identifer into the select box-->
             <dxi-column dataField="flatId" caption="Picklist" [setCellValue]="setMaterialValue"
               cellTemplate="systemsTemplate" editCellTemplate="systemsEditTemplate" [cssClass]="'editable-cell'"
-              [minWidth]="!enableOST ? '235' : ''" [width]="enableOST ? '180' : null">
+              [minWidth]="!enableOST ? '235' : ''" [width]="enableOST ? '140' : null">
               <dxi-validation-rule type="required" message=""></dxi-validation-rule>
-              <div style="padding-left: 8px;" *dxTemplate="let sys of 'systemsTemplate'">
+              <div style="padding-left: 8px;padding-right: 8px;overflow: hidden;" *dxTemplate="let sys of 'systemsTemplate'">
 
                 <i [ngStyle]="{'color':  sys.data.systemColor}" class="fas fa-circle"></i> &nbsp; <div
                   style="display:inline-block" title="{{sys.data.picklistName +'-'+ sys.data.systemName}}">
@@ -107,9 +110,9 @@
 
             <dxi-column dataField="itemId" caption="Item Description" [setCellValue]="setItemValue"
               cellTemplate="fooTemplate" editCellTemplate="fooEditTemplate" [cssClass]="'editable-cell'"
-              [width]="enableOST ? '110' : null">
+              [width]="enableOST ? '150' : null">
               <dxi-validation-rule type="required" message=""></dxi-validation-rule>
-              <div *dxTemplate="let pkp of 'fooTemplate'">
+              <div style="padding-right: 8px;overflow: hidden;" *dxTemplate="let pkp of 'fooTemplate'">
                 <!-- READ ONLY -->
                 <label title="{{pkp.data.itemName}}">{{pkp.data.itemName}}</label>
               </div>
@@ -162,45 +165,35 @@
 
             </dxi-column>
             <dxi-column dataField="quantity" caption="Qty" cellTemplate="quantityTemplate"
-              editCellTemplate="quantityEditTemplate" [cssClass]="'editable-cell'" [width]="enableOST ? '67' : null">
+              editCellTemplate="quantityEditTemplate" [cssClass]="'editable-cell'" [width]="enableOST ? '50' : null">
 
               <!-- read only run type and count [ngClass]="{'grid-yellow-background': activeCommand?.commandArgs?.groupId == data.data.id}" -->
               <div *dxTemplate="let data of 'quantityTemplate'" class="quantity-delete-cell">
-                <i *ngIf="data.data.type == 'count'" [ngStyle]="{'color': data.data.systemColor}"
+                <!-- <i *ngIf="data.data.type == 'count'" [ngStyle]="{'color': data.data.systemColor}"
                   class="fas fa-circle"></i>
                 <i *ngIf="data.data.type == 'length'" [ngStyle]="{'color': data.data.systemColor}"
-                  class="fas fa-minus"></i>
-                &nbsp;<label>{{data.data.quantity | number: '1.2-2'}}</label>
+                  class="fas fa-minus"></i> -->
+                <!-- &nbsp; -->
+                <label>{{data.data.quantity | number: '1.2-2'}}</label>
                 <div div *ngIf="enableOST"  class="delete-row-button">
-                  <button style="padding:0;color:#b2b2b7;" class="btn"
+                  <button style="padding:0;color:#b2b2b7;height:40px;" class="btn"
                     (click)="$event.stopPropagation(); deleteRow($event, data)">
-                    <img src="assets/images/delete_icon.png" id="deleteTakeoffImage" title="Delete Takeoff">
+                    <i style="color:#C81922;font-size: 16px;" class="ticons ticons-trash_outline" id="deleteTakeoffImage" title="Delete Takeoff"></i>
+                    <!-- <img src="assets/images/delete_icon.png" id="deleteTakeoffImage" title="Delete Takeoff"> -->
                   </button>
                 </div>
               </div>
 
               <!-- edit mode button and quantity input -->
               <div *dxTemplate="let data of 'quantityEditTemplate'"  class="quantity-save-cell">
-
-                <div class="input-group">
-                  <div class="input-group-prepend">
-                    <button class="btn btn-default" *ngIf="data.data.isValid" [disabled]="!drawMode"
-                      (click)="$event.stopPropagation(); startRun(data)">
-                      <i *ngIf="data.data.type == 'count'" [ngStyle]="{'color': data.data.systemColor}"
-                        class="fas fa-circle"></i>
-                      <i *ngIf="data.data.type == 'length'" [ngStyle]="{'color': data.data.systemColor}"
-                        class="fas fa-minus"></i>
-                    </button>
-                  </div>
-                  <dx-text-box #tbQuantity class="form-control" [value]="data.data.quantity"
-                    (onValueChanged)="onQuantityChanged($event, data)"></dx-text-box>
-                    
-                  <div *ngIf="enableOST" class="delete-row-button">
-                    <button style="padding:7px;color:#b2b2b7;" *ngIf="data.data.isValid" class="btn"
-                      (click)="$event.stopPropagation(); saveData()">
-                      <i class="fas fa-check"></i>
-                    </button>
-                  </div>
+                <dx-text-box #tbQuantity [value]="data.data.quantity"
+                  (onValueChanged)="onQuantityChanged($event, data)"></dx-text-box>
+                  
+                <div *ngIf="enableOST" class="delete-row-button">
+                  <button style="padding:7px;color:#b2b2b7;" *ngIf="data.data.isValid" class="btn"
+                    (click)="$event.stopPropagation(); saveData()">
+                    <i class="fas fa-check"></i>
+                  </button>
                 </div>
               </div>
 
@@ -270,12 +263,13 @@
             </div>
           </dx-data-grid>
         </div>
+      </div>
 
       </div>
     </div>
 
     <div class="row">
-      <div *ngIf="showScaleInstructions$ | async" style="max-width: 90%; margin:auto" id="drawingScalePanel">
+      <div *ngIf="showScaleInstructions$ | async" style="max-width: 90%; margin:auto; padding-top:36px;" id="drawingScalePanel">
         <div class=text-center><img src="../../assets/images/scale.svg" width="200" height="200" /></div>
         <mep-drawing-scale [showInstructions]="true" [activeDrawing]="activeDrawing" [calculatedScale]="calculatedScale"
           (scaleChangedEvent)="onScaleChangedEvent($event)" (calibrateScaleEvent)="onCalibrateScaleEvent($event)"
@@ -287,7 +281,7 @@
 
     <div class="row">
       <div
-        *ngIf="showTakeoffInstructions$ | async"style="max-width: 90%; margin:auto" id="takeoffInstructPanel">
+        *ngIf="showTakeoffInstructions$ | async"style="max-width: 90%; margin:auto; padding-top:36px;" id="takeoffInstructPanel">
         <mep-takeoffinstruct></mep-takeoffinstruct>
       </div>
     </div>
@@ -321,7 +315,7 @@
 <dx-popup [width]="400" [height]="500" [showTitle]="true" titleTemplate="titleTemp" [dragEnabled]="true"
   [(visible)]="createJobItemVisible" [resizeEnabled]="true" [shading]="true" [showCloseButton]="false"
   (onInitialized)="onInitialized($event)">
-  <div *dxTemplate="let data of 'content'">
+  <div *dxTemplate="let data of 'content'" style="padding-left:4px; padding-right:4px;">
     <mep-job-item [jobItem]="createJobItem" (createItem)="onCreateJobItem($event)"
       (cancelItem)="onCancelJobItem($event)" [sizeLov]="sizeLov"></mep-job-item>
   </div>
@@ -333,7 +327,7 @@
 <dx-popup [width]="400" [height]="355" [showTitle]="true" titleTemplate="titleTemp2" [dragEnabled]="true"
   [(visible)]="addCustomSizeVisible" [resizeEnabled]="true" [shading]="false" [showCloseButton]="false"
   (onInitialized)="onInitialized($event)">
-  <div *dxTemplate="let data of 'content'">
+  <div *dxTemplate="let data of 'content'" style="padding-left:4px; padding-right:4px;">
     <mep-new-size [sizeData]="customSizeItem" (createCustomSize)="onCreateCustomSize($event)"
       (cancelItem)="onCancelCustomSize($event)" [sizeLov]="sizeLov"></mep-new-size>
   </div>

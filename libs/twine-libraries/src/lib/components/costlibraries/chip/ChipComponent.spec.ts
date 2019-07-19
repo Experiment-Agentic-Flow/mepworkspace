@@ -4,13 +4,13 @@ import { ComponentFixture, TestBed, async } from "@angular/core/testing"
 // import { NgModule } from "@angular/core"
 // import { DomSanitizer } from "@angular/platform-browser"
 import { MatIconModule, MatIconRegistry } from "@angular/material"
-import { ChipComponent, FilterChipConfig } from "./ChipComponent";
+import { ChipComponent, FilterChipConfig, chipColors } from "./ChipComponent";
 
 import { TestHelper } from "../../../../test/TestHelper"
 // import { WizardSvgIconCollection } from "app/images/WizardSvgIconCollection"
 import { TwineCommonModule } from "../../../common/twine-common.module"
 // import { LocalizationManager } from "common/localization/LocalizationManager"
-//import { ChipComponent, ChipItem, Type1ChipItem, ChipTypes, Type1ChipConfig, Type2ChipConfig, Type3ChipConfig } from "./ChipComponent"
+// import { ChipComponent, ChipItem, Type1ChipItem, ChipTypes, Type1ChipConfig, Type2ChipConfig, Type3ChipConfig } from "./ChipComponent"
 
 describe(`Type2 ${ChipComponent.name}`, () => {
   let comp: ChipComponent;
@@ -41,19 +41,24 @@ describe(`Type2 ${ChipComponent.name}`, () => {
   it("should have right icon and colors", () => {
     const helper = new TestHelper(fixture.debugElement);
 
-    expect(comp.bgColor).toBe(comp.colors.chipBackground, "Chip has wrong default background color");
-    expect(comp.textColor).toBe(comp.colors.text, "Chip has wrong default text color");
+    expect(comp.bgColor).toBe(chipColors.background, "Chip has wrong default background color");
+    expect(comp.textColor).toBe(chipColors.text, "Chip has wrong default text color");
     helper.cantHaveIds([`${comp.id}-chip-left-icon`]);
 
     comp.item.select();
     fixture.detectChanges();
-    expect(comp.bgColor).toBe(comp.colors.chipSelected, "Chip has wrong selected background color");
+    expect(comp.bgColor).toBe(chipColors.selected, "Chip has wrong selected background color");
     expect(comp.textColor).toBe("white", "Chip has wrong selected text color");
     helper.mustHaveIds([`${comp.id}-chip-left-icon`]);
 
     comp.onFocus();
     fixture.detectChanges();
-    expect(comp.bgColor).toBe(comp.colors.chipFocus, "Chip has wrong focused background color");
+    expect(comp.bgColor).toBe(chipColors.focused, "Chip has wrong focused background color");
+
+    comp.onFocusOut();
+    comp.onMouseEnter();
+    fixture.detectChanges();
+    expect(comp.bgColor).toBe(chipColors.focused, "Chip has wrong hover background color");
   });
 });
 

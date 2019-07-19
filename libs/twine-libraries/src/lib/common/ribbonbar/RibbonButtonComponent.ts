@@ -1,13 +1,13 @@
 import { Component, Input } from "@angular/core";
 import { BaseRibbonCommand, RibbonButtonCommand } from "./RibbonCommands"
 import { Tooltip } from "wijmo/wijmo"
-import { WindowProvider } from "../../../../common/utilities/WindowProvider";
+import { WindowProvider } from "../../../../../../apps/oldtwine/src/common/utilities/WindowProvider";
 
 @Component({
     selector: "ribbon-button",
     templateUrl: "./RibbonButtonComponent.html",
     styleUrls: [
-        "../../../../common/styles/menu.css"
+        "./ribbon.css"
     ]
 })
 export class RibbonButtonComponent
