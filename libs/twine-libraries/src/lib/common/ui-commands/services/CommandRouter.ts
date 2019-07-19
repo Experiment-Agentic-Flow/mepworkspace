@@ -2,7 +2,7 @@
 
 import { Injectable } from '@angular/core'
 import { TwineException } from './TwineException'
-import { CommandExecuter, CommandNameMap } from '../services/CommandExecuter'
+import { CommandExecuter, CommandNameMap } from './CommandExecuter'
 
 // This is a first pass at a central command router. Components that are available for "commanding" using standard
 // two part dotted commands (like "spreadsheet.HideColumn") can register a CommandExecuter here to process commands
