@@ -29,15 +29,19 @@ export class PropertiesTableComponent implements OnInit {
   ngOnInit() {
     this.sub = this.store
       .pipe(select(fromESState.getCurrentFitting))
-      .subscribe(async selectedData => {
+      .subscribe(selectedData => {
         this.properties = this.utilsService.categories.get(
           selectedData.fitting
         );
         this.selectableProperties = {};
-        this.selectableProperties = await this.utilsService.getSelectableProperties(
-          selectedData.fitting,
-          selectedData.productline
-        );
+        if (selectedData.productline) {
+          this.selectableProperties = this.utilsService.getSelectableProperties(
+            selectedData.fitting,
+            selectedData.productline
+          );
+        }
+
+        console.log(this.selectableProperties);
       });
   }
 
