@@ -1,5 +1,6 @@
 ﻿import { CommandRouter, CommandState } from "./services/CommandRouter"
 
+// Other libs like ribbonbar depend on it
 export class UiCommand {
     public commandState: CommandState;
     public caption: string;
