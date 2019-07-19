@@ -34,7 +34,6 @@ import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costt
 import { MockCostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/mock.costlibrary.service";
 import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
 
-// TODO: Fix it
 describe(ItemFormItemRowComponent.name, () => {
   let component: ItemFormItemRowComponent;
   let fixture: ComponentFixture<ItemFormItemRowComponent>;
