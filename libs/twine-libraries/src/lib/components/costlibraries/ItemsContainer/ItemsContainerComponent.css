@@ -2,6 +2,22 @@
     background-color: white;
 }
 
+.magenta {
+    background-color: magenta;
+  }
+  
+  .lime {
+    background-color: lime;
+  }
+  
+  .corn {
+    background-color: cornflowerblue;
+  }
+  
+  .coral {
+    background-color: coral;
+  }
+
 .item-list {
     padding-top: 0px;
     display: block;
@@ -13,11 +29,15 @@
 }
 
 .column-heading-row {
+    display: table;
+    table-layout: fixed;
     background-color: #F9F9FB;
+    width: 100%;
     padding-left: 40px;
 }
 
 .column-heading-cell {
+    display: table-cell;
     color: #6A6976;
     font-weight: 600;
     text-align: left;
