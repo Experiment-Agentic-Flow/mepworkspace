@@ -2,7 +2,7 @@ import { Injectable, ErrorHandler } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { UNAUTHORIZED, INTERNAL_SERVER_ERROR, SERVICE_UNAVAILABLE, NETWORK_AUTHENTICATION_REQUIRED, BAD_REQUEST, NOT_FOUND, FORBIDDEN } from 'http-status-codes';
 import { BehaviorSubject } from 'rxjs';
-
+import * as util from '@contentselectorworkspacenew/es/util';
 
 const MAX_SERVER_ERROR_STATUS = 599;
 const MAX_NOT_FOUND_STATUS = 499;
@@ -25,25 +25,25 @@ export class ErrorHandlerService implements ErrorHandler {
         case this.rejection.status === UNAUTHORIZED:
         case this.rejection.status === NETWORK_AUTHENTICATION_REQUIRED:
         case this.rejection.status === FORBIDDEN:
-          this.key.next("Log in needed");
+          this.key.next(util.logInNeeded);
           break;
         case this.rejection.status === SERVICE_UNAVAILABLE:
-          this.key.next("No internet");
+          this.key.next(util.noInternet);
           break;
         case this.rejection.status >= INTERNAL_SERVER_ERROR && this.rejection.status <= MAX_SERVER_ERROR_STATUS:
-          this.key.next("Server error");
+          this.key.next(util.serverError);
           break;
         case this.rejection.status >= NOT_FOUND && this.rejection.status <= MAX_NOT_FOUND_STATUS:
-          this.key.next("Web address not found");
+          this.key.next(util.webAddressNotFound);
           break;
         default:
-          this.key.next("General error");
+          this.key.next(util.generalError);
           break;
 
       }
     }
     else {
-      this.key.next("General error");
+      this.key.next(util.generalError);
     }
 
   }
