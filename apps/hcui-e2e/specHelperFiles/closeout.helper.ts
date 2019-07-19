@@ -633,4 +633,38 @@ export class CloseoutHelper {
 
     };
 
+    public closeoutLaborIndirectLaborTotalIndirectLaborHours(): any {
+
+        let closeoutPage = new CloseoutPage();
+        let closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
+
+        closeoutPage.clickIndirectLaborStartButton();
+
+        let generalForemanHours = '11.111';
+        closeoutIndirectLaborPage.enterValueInGeneralForemanHours(generalForemanHours);
+
+        closeoutIndirectLaborPage.clickSpaceOffToTheRightOfGrid();
+
+        let projectManagerHours = '22.222';
+        closeoutIndirectLaborPage.enterValueInProjectManagerHours(projectManagerHours);
+
+        closeoutIndirectLaborPage.clickSpaceOffToTheRightOfGrid();
+
+        let estimatorHours = '33.333';
+        closeoutIndirectLaborPage.enterValueInEstimatorHours(estimatorHours);
+
+        closeoutIndirectLaborPage.clickSpaceOffToTheRightOfGrid();
+
+    };
+
+    public verifyCSloseoutLaborIndirectLaborTotalIndirectLaborHours(): any {
+
+        let closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
+        
+        let result = closeoutIndirectLaborPage.returnTotalIndirectLaborHours();
+
+        return result;
+        
+    };
+
 }; // end CloseoutHelper
