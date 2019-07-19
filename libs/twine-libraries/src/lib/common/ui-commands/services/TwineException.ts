@@ -4,7 +4,7 @@
 }
 
 // Simple logger to console for unit test
-// TODO: Merge w/ Logger in future?
+// TODO: May use whatever loggers available in MEP/monorepo
 export class ConsoleLogger implements IExceptionLogger {
     logException(ex: any): void {
         console.log(ex);
@@ -16,6 +16,7 @@ export class ConsoleLogger implements IExceptionLogger {
 }
 
 // Just a wrapper for wemiException (for now)
+// Drop it if no longer needed
 export class TwineException {
     static logException(ex: any): void {
         TwineException.logger.logException(ex);
