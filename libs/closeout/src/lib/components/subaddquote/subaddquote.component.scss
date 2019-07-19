@@ -10,18 +10,32 @@
   align-items: center;
 }
 
-#btnAddSubContractor {
-  background-color: transparent;
-  border: none;
-  color: #1f7bb5;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  word-wrap: break-word;
+::ng-deep #btnAddSubContractor {
+  border-radius: 8px;
+  border: 1px dashed #D0D0D7;
+  padding: 20px;
+  width: 100%;
+  height: 150px;
+  background-color: white;
+  color: #1f7bb5; 
+  padding: 12px;
+
+  & .dx-template-wrapper.dx-button-content {
+    font-weight: normal;
+    padding-top: 42px;
+  }
+
+  & span {
+    font-weight: normal;
+  }
 }
 
 #btnAddSubContractor:hover {
   background-color: gainsboro;
+}
+
+div.add-quote{
+  margin-top:12px;
 }
 
 .subaddquote-holder{

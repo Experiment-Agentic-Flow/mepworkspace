@@ -51,6 +51,7 @@ export class CosttypeRowComponent implements OnInit {
   @Output() onMoreMenu = new EventEmitter<string>();
   @Input() moreMenuItems: DropdownItem[];
   @Input() isEnabled: boolean;
+  @Output() hasError = new EventEmitter<Boolean>()
 
   //public consts = costTypeConsts;
   moreItems: DropdownItem[] = [];
@@ -63,6 +64,7 @@ export class CosttypeRowComponent implements OnInit {
 
   constructor(private costTypesFacade: CosttypesFacade) {
     this.name = new TextInputLogic();
+    // TODO: Use validatorXXX here!
     this.name.validateKey = () => this.validateNameKey();
     this.name.validateBlur = () => this.validateNameBlur();
     this.costTypesFacade.allCosttypes$.subscribe(results => {
@@ -79,7 +81,7 @@ export class CosttypeRowComponent implements OnInit {
   ngOnInit() {
     if (!this.costType)
       this.costType = new CostType();
-
+      
     this.name.setInitialValue(this.costType.name);
 
     var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
@@ -170,7 +172,7 @@ export class CosttypeRowComponent implements OnInit {
       //const costTypeDto = new CostTypeDto();
       const costTypeDto = this.costType.toDto();
       costTypeDto.name = name;
-      costTypeDto.order = parseInt(this.costTypeTemplate.id);
+      costTypeDto.order = this.costTypeTemplate.order;
       costTypeDto.displayNameCode = this.costTypeTemplate.displayNameCode;
 
       const dontMatch: string[] = ["code", "name", "order", "id", "iconName", "lastModified"];
@@ -212,8 +214,8 @@ export class CosttypeRowComponent implements OnInit {
     const trim = textLogic.value.trim();
     if (costField == undefined && trim == '')
       return;
-
-    if (costField == trim)
+      
+    if (costField == trim && this.costType.order == this.costTypeTemplate.order)
       return;
 
     // if the trim is diff from what the user entered, force the trim into the textInput
@@ -235,7 +237,7 @@ export class CosttypeRowComponent implements OnInit {
     });
 
     this.costType.name = this.name.value;
-    this.costType.order = parseInt(this.costTypeTemplate.id);
+    this.costType.order = this.costTypeTemplate.order;
     this.costTypesFacade.editCostType(this.costType, patch);
     this.onUpdatedRow.emit(this.costType);
   }
@@ -284,26 +286,19 @@ export class CosttypeRowComponent implements OnInit {
     if (this.name.value.length > this.costTypeNameMaxLength) {
       this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
       this.name.errorArgs = { maxLength: this.costTypeNameMaxLength };
-      
+      this.hasError.emit(true)
       return false;
     }
 
     if (this.name.value.length > 0 && this.name.value.length < this.costTypeNameMinLength) {
       this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
       this.name.errorArgs = { minLength: this.costTypeNameMinLength };
-      
+      this.hasError.emit(true)
       return false;
     }
 
-    if (this.name.hasValue) {
-      const res = this.name.value.isAlphaNumericSpecials();
-      if (!res) {
-        this.name.errorCode = 'FieldDataError_FieldMustBeSpecial';
-       
-        return false;
-      }
-    }
     this.name.errorCode = '';
+    this.hasError.emit(false)
     return true;
   }
 
@@ -331,14 +326,6 @@ export class CosttypeRowComponent implements OnInit {
         return false;
       }
 
-      if (this.name.hasValue) {
-        const res = this.name.value.isAlphaNumericSpecials();
-        if (!res) {
-          this.name.errorCode = 'FieldDataError_FieldMustBeSpecial';
-          return false;
-        }
-      }
-
       if (this.name.dirty && this.name.value != undefined) {
         let idInUse = this.allCostTypes.any(i => i.id === this.costType.id);
         if (!idInUse) {
@@ -347,6 +334,13 @@ export class CosttypeRowComponent implements OnInit {
         }
         if (this.name.hasError) return false;
       }
+
+      const nameInUse = this.allCostTypes && this.allCostTypes.any(r => r.id !== this.costType.id && r.name === this.name.value)
+      if(nameInUse){
+        this.name.errorCode = nameInUse ? 'FieldDataError_CostTypeAlreadyExists' : '';
+        this.name.errorArgs = {assetType : this.nomenclatureAssetTypeCostType}
+      }
+
     }
     if (this.name.hasError) return false;
 

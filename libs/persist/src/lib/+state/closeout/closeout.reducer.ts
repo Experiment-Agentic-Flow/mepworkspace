@@ -64,12 +64,6 @@ export const initialCloseoutState: CloseoutState = {
   breakdownLoaded: false
 };
 
-export class FinalPricingModel
-{
-    estimateId: string;
-    materialSubTotal?: number;
-}
-
 export class PricedItemCopy {
   id: string;
   fittingId: string;

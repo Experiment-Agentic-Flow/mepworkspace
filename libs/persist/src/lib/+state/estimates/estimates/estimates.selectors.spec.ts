@@ -20,7 +20,9 @@ describe('Estimates Selectors', () => {
       name: name || `name-${id}`, isDeleted: isDeleted, measurementSystem: measurementSystem,
       projectId: projectId, estimateid: estimateid, estimatorName: estimatorName,
       dueDate: dueDate, createdDate: null,
-      laborUnits: null
+      laborUnits: null,
+      priceUpdateAvailable: null,
+      datePriceUpdateAvailable: null
     });
 
     storeState = {

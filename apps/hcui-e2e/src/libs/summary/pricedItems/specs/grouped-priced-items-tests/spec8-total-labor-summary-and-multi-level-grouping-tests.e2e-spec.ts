@@ -94,12 +94,12 @@ describe('Grouped Priced Items - Multi level grouping and total labor summary Te
 
         const estimate = await seeder.createEstimate(estimateName, '0000001');
 
-        await seeder.seedDaataForEstimate(
+        await seeder.seedDataForEstimate(
             estimate,
             fileName1,
             dataArray.slice(0, 3));
 
-        await seeder.seedDaataForEstimate(
+        await seeder.seedDataForEstimate(
             estimate,
             fileName2,
             dataArray.slice(3, 4));

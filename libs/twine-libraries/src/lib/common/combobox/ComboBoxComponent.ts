@@ -82,6 +82,7 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
     @Input() isErrorchangeStyle: boolean = false;
     //@Input() isCssNoBorder = false;
     @Input() cssBorderBottom: string;
+    @Input() required = false;
     
     @Output() onFocusVisible = new EventEmitter<any>();
     @Output() OnFocusOutEvent = new EventEmitter();
@@ -215,6 +216,10 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
 
         this.OnFocusEvent.emit();
         this.onFocusVisible.emit(this.id);
+
+        if(this.focused) {
+            this.isError = false;
+        }
 
         if (this.selectedText != undefined) {
             return this.isError = false;
@@ -353,8 +358,11 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
         if (event.keyCode === Key.Tab) {
             this.divCombo.focus();
             this.focused = true;
+            if(this.focused) {
+                this.isError = false;
+            }
             return;
-        }
+        }        
     }
 
     onFocusOut(event) {
@@ -371,8 +379,7 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
             if (this.OnFocusOutEvent) {
                 this.OnFocusOutEvent.emit();
             }
-        }
-        if (this.hasError) {
+        } else {
             this.divCombo.focus();
             this.focused = true;
             event.preventDefault();
