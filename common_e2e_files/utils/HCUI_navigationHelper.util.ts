@@ -9,6 +9,8 @@ import { EstimateHelper } from '../../Apps/hcui-e2e/specHelperFiles/estimate.hel
 import { SystemsHelper } from '../../Apps/hcui-e2e/specHelperFiles/systems.helper';
 import { HeaderPage } from '../pages/ui-common/header.page';
 import { AllEstimatesPage } from '../pages/estimates/allEstimates.page';
+import { CloseoutHelper } from '../../Apps/hcui-e2e/specHelperFiles/closeout.helper';
+import { SystemsPicklistPage } from '../../common_e2e_files/pages/picklists/systems-picklist.page';
 
 
 
@@ -53,6 +55,8 @@ export class HCUI_NavigationHelperUtil {
         browser.ignoreSynchronization = false;
 
         allEstimatesPage.clickAcceptCookieForTermsOfService();
+
+        allEstimatesPage.clickXForOnboardingAssistant();
 
     };
 
@@ -106,6 +110,31 @@ export class HCUI_NavigationHelperUtil {
         this.navigateToCreateEstimate();
 
         menuPage.clickCloseoutLink();
+
+    };
+
+    public navigateToSummaryAfterCreatingTakeoff(): any {
+
+        let closeoutHelper = new CloseoutHelper();
+
+        this.navigateToAddSystem();
+
+        closeoutHelper.helperMethodToCreateTakeoff();
+
+    };
+
+    public navigateToCloseoutAfterGettingToTakeoffPage(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+        let headerPage = new HeaderPage();
+
+        this.navigateToAddSystem();
+
+        systemsPicklistPage.clickNextBeginTakeoffButton();
+
+        headerPage.clickMenuOnTakeoffScreenButton();
+
+        headerPage.clickCloseoutLinkOnMenuOnTakeoffScreen();
 
     };
     

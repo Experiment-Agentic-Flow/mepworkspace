@@ -38,80 +38,80 @@ describe('Add System Delete Picklist Then Cancel', () => {
 
     });
 
-    it('Test01 should cancel and then the original picklist Black Malleable Iron, 150#, Threaded is displayed',
+    it('Test01 should cancel and then the original picklist Copper, Type L, 95/5 Solder',
         () => {
             
             // Create instance of SystemsHelper page object
             let systemsHelper = new SystemsHelper();
 
             // access the first item in the array
-            expect(systemsHelper.verifyAddSystemDeletePicklistCancel()[0]).toBe('Black Malleable Iron, 150#, Threaded');
+            expect(systemsHelper.verifyAddSystemDeletePicklistCancel()[0]).toBe('Copper, Type L, 95/5 Solder');
             
     });
 
-    it('Test02 should cancel and then the original picklist Carbon Steel, STD WT, Grooved is displayed',
+    it('Test02 should cancel and then the original picklist Malleable Iron, Black, 150#, Thread is displayed',
         () => {
             
             // Create instance of SystemsHelper page object
             let systemsHelper = new SystemsHelper();
 
             // access the second item in the array
-            expect(systemsHelper.verifyAddSystemDeletePicklistCancel()[1]).toBe('Carbon Steel, STD WT, Grooved');
+            expect(systemsHelper.verifyAddSystemDeletePicklistCancel()[1]).toBe('Malleable Iron, Black, 150#, Thread');
             
     });
 
-    it('Test03 should cancel and then the original picklist Carbon Steel, STD WT, Buttweld is displayed',
+    it('Test03 should cancel and then the original picklist Carbon Steel, Std Wt, Groove is displayed',
         () => {
             
             // Create instance of SystemsHelper page object
             let systemsHelper = new SystemsHelper();
 
             // access the third item in the array
-            expect(systemsHelper.verifyAddSystemDeletePicklistCancel()[2]).toBe('Carbon Steel, STD WT, Buttweld');
+            expect(systemsHelper.verifyAddSystemDeletePicklistCancel()[2]).toBe('Carbon Steel, Std Wt, Groove');
             
     });
     
-    it('Test04 should cancel and then the original picklist Copper, Type L, Press is displayed',
+    it('Test04 should cancel and then the original picklist Carbon Steel, Std Wt, Butt Weld is displayed',
         () => {
             
             // Create instance of SystemsHelper page object
             let systemsHelper = new SystemsHelper();
 
             // access the fourth item in the array
-            expect(systemsHelper.verifyAddSystemDeletePicklistCancel()[3]).toBe('Copper, Type L, Press');
+            expect(systemsHelper.verifyAddSystemDeletePicklistCancel()[3]).toBe('Carbon Steel, Std Wt, Butt Weld');
             
     });
 
-    it('Test05 should cancel and then the original picklist PEX, Crimp/Expansion, Plastic Fittings is displayed',
+   it('Test05 should cancel and then the original picklist Copper, Type L, Press is displayed',
         () => {
             
             // Create instance of SystemsHelper page object
             let systemsHelper = new SystemsHelper();
 
             // access the fifth item in the array
-            expect(systemsHelper.verifyAddSystemDeletePicklistCancel()[4]).toBe('PEX, Crimp/Expansion, Plastic Fittings');
+            expect(systemsHelper.verifyAddSystemDeletePicklistCancel()[4]).toBe('Copper, Type L, Press');
             
     });
 
-    it('Test06 should cancel and then the original picklist PEX, Crimp/Expansion, Brass Fittings is displayed',
+    it('Test06 should cancel and then the original picklist PEX, Crimp/Expansion Ring, Plastic Fittings is displayed',
         () => {
             
             // Create instance of SystemsHelper page object
             let systemsHelper = new SystemsHelper();
 
             // access the sixth item in the array
-            expect(systemsHelper.verifyAddSystemDeletePicklistCancel()[5]).toBe('PEX, Crimp/Expansion, Brass Fittings');
+            expect(systemsHelper.verifyAddSystemDeletePicklistCancel()[5]).toBe('PEX, Crimp/Expansion Ring, Plastic Fittings');
             
     });
 
-    it('Test07 should cancel and then the original picklist Copper, DWV, Type L, 50/50 Soldered is displayed',
+    it('Test07 should cancel and then the original picklist PEX, Crimp/Expansion Ring, Brass Fittings is displayed',
         () => {
             
             // Create instance of SystemsHelper page object
             let systemsHelper = new SystemsHelper();
 
             // access the seventh item in the array
-            expect(systemsHelper.verifyAddSystemDeletePicklistCancel()[6]).toBe('Copper, DWV, Type L, 50/50 Soldered');
+            expect(systemsHelper.verifyAddSystemDeletePicklistCancel()[6]).toBe('PEX, Crimp/Expansion Ring, Brass Fittings');
             
     });
     
