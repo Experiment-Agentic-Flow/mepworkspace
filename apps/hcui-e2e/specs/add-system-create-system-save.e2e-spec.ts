@@ -56,7 +56,7 @@ describe('Add System Create System Save', () => {
             let systemsHelper = new SystemsHelper();
 
             // access the second item in the array
-            expect(systemsHelper.verifyAddSystemCreateSystemSave()[1]).toBe('Copper, Type L, 95/5 Soldered');
+            expect(systemsHelper.verifyAddSystemCreateSystemSave()[1]).toBe('Copper, Type L, 95/5 Solder');
              
     });
 

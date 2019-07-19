@@ -1,6 +1,6 @@
 import { SpreadsheetComponent } from '../components/SpreadsheetComponent'
-import { CommandExecuter} from '../../../../../../../libs/twine-libraries/src/lib/common/services/CommandExecuter'
-import { CommandState } from '../../../../../../../libs/twine-libraries/src/lib/common/services/CommandRouter'
+import { CommandExecuter} from '../../../../../../../libs/twine-libraries/src/lib/common/ui-commands/services/CommandExecuter'
+import { CommandState } from '../../../../../../../libs/twine-libraries/src/lib/common/ui-commands/services/CommandRouter'
 import { Estimate } from '../data/Estimate'
 import { EstimatingEntity } from '../data/EstRec'
 import { EstimateItem } from '../data/EstimateItem'
