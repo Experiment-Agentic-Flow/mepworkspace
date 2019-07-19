@@ -7,7 +7,7 @@ import { ViewSortInfo } from '../view/ViewInfo'
 import { LocaleFormats } from '../data/Region'
 import { DataType } from 'wijmo/wijmo'
 import { Row } from '../view/ViewTable'
-import { TwineException } from '../../../../../../../libs/twine-libraries/src/lib/common/services/TwineException'
+import { TwineException } from '../../../../../../../libs/twine-libraries/src/lib/common/ui-commands/services/TwineException'
 /*
 export const enum EstRecType {
     None = 0,
