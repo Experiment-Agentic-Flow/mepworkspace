@@ -657,7 +657,7 @@ export class CloseoutHelper {
 
     };
 
-    public verifyCSloseoutLaborIndirectLaborTotalIndirectLaborHours(): any {
+    public verifyCloseoutLaborIndirectLaborTotalIndirectLaborHours(): any {
 
         let closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
         
@@ -665,6 +665,30 @@ export class CloseoutHelper {
 
         return result;
         
+    };
+
+    public closeoutLaborBreakdownFactoringAddSystemBreakdown(): any {
+
+        let closeoutPage = new CloseoutPage();
+        let closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+
+        closeoutPage.clickBreakdownFactoringStartButton();
+
+        closeoutBreakdownFactoringPage.clickAddABreakdownButton();
+
+        closeoutBreakdownFactoringPage.clickBreakdownDropdown();
+
+        closeoutBreakdownFactoringPage.selectSystemBreakdown();
+
+    };
+
+    public verifyCloseoutLaborBreakdownFactoringAddSystemBreakdown(): any {
+
+        let closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+        
+        let result = closeoutBreakdownFactoringPage.returnSystemBreakdownText();
+
+        return result;
     };
 
 }; // end CloseoutHelper
