@@ -13,7 +13,7 @@ describe('ToolbarComponent', () => {
     TestBed.configureTestingModule({
       declarations: [ ToolbarComponent ],
       imports: [DxTooltipModule, HotkeyModule],
-      providers: [{ provide: HotkeysService, useFactory: () => ({ add: () => {} }) }]
+      providers: [{ provide: HotkeysService, useFactory: () => ({ add: () => {}, remove: () => {} }) }]
     })
     .compileComponents();
   }));
