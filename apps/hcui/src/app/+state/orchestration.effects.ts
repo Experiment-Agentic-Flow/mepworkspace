@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, filter, switchMapTo } from 'rxjs/operators';
-import { EstimatesActionTypes, EstimateSelected, AuthActionTypes, AuthFacade, CredentialService, CustomerActionTypes, LicenseActionTypes } from '@hcworkspace/persist';
+import { tap, filter, switchMapTo,  map } from 'rxjs/operators';
+import { EstimatesActionTypes, AuthActionTypes, AuthFacade, CredentialService, CustomerActionTypes, LicenseActionTypes, LoadEstimate } from '@hcworkspace/persist';
 import { Action } from '@ngrx/store';
+import { SummaryActionTypes, ApplyPricingUpdateSuccess } from '@hcworkspace/summary';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -56,6 +57,26 @@ export class OrchestrationEffects {
       tap(() => this.router.navigate(['estimates']))
     )
 
+    @Effect(  {dispatch: false})
+    createTrialError$ = this.actions$.pipe(
+      ofType(LicenseActionTypes.TrialRequestError),
+      tap(() => {
+        this.router.navigate(['licenseError']),
+        window.open('https://ecom-prd.trimblepaas.com/cart/#/anonymous/checkoutsteps/cart', '_blank');      
+      })
+    )
+    
+    @Effect()
+    priceUpdateApplied$ = this.actions$.pipe(
+      ofType(SummaryActionTypes.ApplyPricingUpdateSuccess),
+      map((action: ApplyPricingUpdateSuccess) => new LoadEstimate(action.payload)))
+
+    //please keep
+    // @Effect(  {dispatch: false})
+    // createTrialError$ = this.actions$.pipe(
+    //   ofType(LicenseActionTypes.TrialRequestError),
+    //   tap(() => this.router.navigate(['licenseError']))
+    // )
 
   constructor(private actions$: Actions, private router: Router,
     private authFacade: AuthFacade, private credentialsService: CredentialService) {}

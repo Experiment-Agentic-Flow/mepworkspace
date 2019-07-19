@@ -2,7 +2,7 @@ import { Component, OnInit, AfterViewChecked } from '@angular/core';
 import { Router } from '@angular/router';
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { Key } from 'wijmo/wijmo';
-import { Type2ChipConfig, Type1ChipConfig, ChipItem } from '../chip/ChipComponent';
+import { FilterChipConfig, InputChipConfig, ChipItem } from '../chip/ChipComponent';
 import { ChipWbsBoxComponent } from '../chip-wbsbox/ChipWbsBoxComponent';
 import {
   SystemwbsesFacade,
@@ -39,8 +39,8 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   public createCostLibraryURL: string;
   enableOrDisableButtons: boolean = false;
   enableOrDisableRadioButton: boolean = false;
-  wizardWbsChipConfig = new Type2ChipConfig();
-  wizardCostCenterChipConfig = new Type1ChipConfig(false);
+  wizardWbsChipConfig = new FilterChipConfig();
+  wizardCostCenterChipConfig = new InputChipConfig(false);
   systemWbses = null;
   costCenters: CostCenter[] = [];
   costLibrary: CostLibraryDto[];
@@ -73,6 +73,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   ) {
     this.createCostLibraryURL = '/libraries/costs/create';
     this.name = new TextInputLogic();
+    // TODO: Use validatorXXX here!
     this.name.validateKey = () => this.validateNameKey();
     this.name.validateBlur = () => this.validateNameBlur();
   }
@@ -83,7 +84,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     this.costLibraryFacade.allCostlibraries$.subscribe(result => {
       this.costLibrary = result;
       this.createCostLibraryName();
-  });
+    });
   }
 
   ngAfterViewChecked() {
@@ -114,7 +115,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
 
   next() {
     const oldStep = this.step;
-    if (this.step < 2) ++this.step;
+    if (this.step < 2)++this.step;
     if (this.step === oldStep) {
       this.createCostLibrary();
     }
@@ -172,6 +173,14 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     //TODO: Assign Id
     this.costCenters.push(center);
     costcenter.addChip(center, true);
+  }
+
+  updateCostCenter(chipItem: ChipItem) {
+    let item = this.costCenters.firstOrDefault(i => i.id == chipItem.id); 
+    if(item){
+      item.id=chipItem.text;
+      item.name = chipItem.text;
+    }
   }
 
   removeCostCenter(chipItem: ChipItem) {
@@ -248,22 +257,22 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     this.Id = 1;
 
     if (this.costLibrary) {
-        while (true) {
-            var existData = this.costLibrary.find(x => x.name === this.defaultName.format(this.Id.toString()));
-            if (!existData) {
-                this.name.value = this.defaultName.format(this.Id.toString());
-                return;
-            }
-            else {
-                this.Id++;
-            }
+      while (true) {
+        var existData = this.costLibrary.find(x => x.name === this.defaultName.format(this.Id.toString()));
+        if (!existData) {
+          this.name.value = this.defaultName.format(this.Id.toString());
+          return;
         }
+        else {
+          this.Id++;
+        }
+      }
     }
     else {
-        this.name.value = this.defaultName.format(this.Id.toString());
-        return;
-    }      
-}
+      this.name.value = this.defaultName.format(this.Id.toString());
+      return;
+    }
+  }
 
   get nextDisabled() {
     if (this.step === 1 && this.enableOrDisableButtons === true) {
@@ -275,8 +284,6 @@ export class CreateComponent implements OnInit, AfterViewChecked {
         return this.hasFieldError;
       }
     }
-    this.hasFieldError = this.step2Disabled;
-    return this.hasFieldError;
   }
 
   get createButtonDisabled() {
@@ -316,6 +323,11 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     this.costLibraryFacade.createdId$.subscribe(createdId => {
       // Validation required
       if (createdId) this.router.navigate([`/libraries/costs/${createdId}`]);
+    });
+    this.costLibraryFacade.error$.subscribe(error => {
+      if(error !== undefined && error.status === 409){
+        this.name.errorCode = 'FieldDataError_CostLibraryAlreadyExists' ;
+      }
     });
 
     // Then call it

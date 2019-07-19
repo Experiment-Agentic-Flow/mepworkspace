@@ -15,6 +15,11 @@ describe('FinalmasterComponent', () => {
   let closeoutFacadeStub: CloseoutFacade;
   closeoutFacadeStub = <any> {
     finalPricing$: of(),
+    updateMaterial: function() {},
+    updateLabor: function() {},
+    updateRentalEquipment: function() {},
+    updateGeneralExpense: function() {},
+    updateSubContractors: function() {}
   }
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -39,5 +44,35 @@ describe('FinalmasterComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should call facade updateMaterial with onMaterialChanged call', () => {
+    spyOn(closeoutFacadeStub, 'updateMaterial');
+    component.onMaterialChanged({});
+    expect(closeoutFacadeStub.updateMaterial).toHaveBeenCalled();
+  });
+
+  it('should call facade updateLabor with onLaborChanged call', () => {
+    spyOn(closeoutFacadeStub, 'updateLabor');
+    component.onLaborChanged({});
+    expect(closeoutFacadeStub.updateLabor).toHaveBeenCalled();
+  });
+
+  it('should call facade updateRentalEquipment with onRentalEquipmentChanged call', () => {
+    spyOn(closeoutFacadeStub, 'updateRentalEquipment');
+    component.onRentalEquipmentChanged({});
+    expect(closeoutFacadeStub.updateRentalEquipment).toHaveBeenCalled();
+  });
+
+  it('should call facade updateGeneralExpense with onGeneralExpenseChanged call', () => {
+    spyOn(closeoutFacadeStub, 'updateGeneralExpense');
+    component.onGeneralExpenseChanged({});
+    expect(closeoutFacadeStub.updateGeneralExpense).toHaveBeenCalled();
+  });
+
+  it('should call facade updateSubContractors with onSubContractorsChanged call', () => {
+    spyOn(closeoutFacadeStub, 'updateSubContractors');
+    component.onSubContractorsChanged({});
+    expect(closeoutFacadeStub.updateSubContractors).toHaveBeenCalled();
   });
 });

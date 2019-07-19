@@ -21,7 +21,7 @@ export class LoginPage {
         this.userNameTextInput.sendKeys(username);
         this.passwordTextInput.sendKeys(password);
         this.signInButton.click();
-        browser.sleep(5000);
-        browser.driver.navigate().refresh();
+        // browser.sleep(5000);
+        // browser.driver.navigate().refresh();
     }
 }

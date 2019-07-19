@@ -8,6 +8,7 @@ import { UploadDrawingsHelper } from '../../apps/hcui-e2e/specHelperFiles/upload
 import { EstimateHelper } from '../../Apps/hcui-e2e/specHelperFiles/estimate.helper';
 import { SystemsHelper } from '../../Apps/hcui-e2e/specHelperFiles/systems.helper';
 import { HeaderPage } from '../pages/ui-common/header.page';
+import { AllEstimatesPage } from '../pages/estimates/allEstimates.page';
 
 
 
@@ -44,18 +45,20 @@ export class HCUI_NavigationHelperUtil {
 
         // Create instance of LogonPage page object
         let logonHelper = new LogonHelper();
+        let allEstimatesPage = new AllEstimatesPage();
 
         // Logon as a valid user
         logonHelper.logon(usr, pwd);
 
         browser.ignoreSynchronization = false;
 
+        allEstimatesPage.clickAcceptCookieForTermsOfService();
+
     };
 
     
     public navigateToCreateEstimate(): any {
 
-        let menuPage = new MenuPage();
         let estimateHelper = new EstimateHelper();
         
         this.navigateToAllEstimatesPage();

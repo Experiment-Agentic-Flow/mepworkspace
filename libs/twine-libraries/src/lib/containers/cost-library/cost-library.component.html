@@ -4,7 +4,7 @@
     <div id="library-title" class="row">
       <combo-title title="Cost Libraries & System-Level Tables"
         i18n-title="Cost Libraries & System-Level Tables@@Libraries_CostLibrariesAndSystemLevelTables"
-        isVisibleSearchIcon="true" style="width: 100%">
+        isSearchIconVisible="true" style="width: 100%">
       </combo-title>
     </div>
     <!-- Content -->
@@ -34,7 +34,6 @@
                 pressedColor="#009AD9" (onButton)="toggleFilter()"></icon-button>
     
               <!-- Action buttons -->
-              <!-- TODO: (onButton)="itemsComponent.addItem()" -->
               <primary-button class="section-action" charIcon="+" [rightIcon]="false" text="ADD ITEM" height="2.5em"
                               i18n-buttonText="ADD ITEM@@CostLibraryComponent_Lables_AddItem" id="add-item"
                               (onButton)="addItem()">
@@ -46,7 +45,7 @@
                   [config]="wbsTypeChipConfig" maxLength="128" [multiple]="true"
                   panelTitle="WORK BREAKDOWN STRUCTURES" i18n-panelTitle="WORK BREAKDOWN STRUCTURES@@CostLibraryComponent_Labels_Wbs"
                   addButtonTitle="Select WBS to add" i18n-addButtonTitle="Select WBS to add@@CostLibraryComponent_Labels_AddWbsType"
-                  [itemsSource]="library.wbsTypes" 
+                  [itemsSource]="getChipWbsTypes()" 
                   (onSelect)="onSelectWbsType($event)">
                   <!-- Add new wbs type editor -->
                   <simple-text-input-with-auto-suggest-options #panelWbsTypesEditor id="panelWbsTypes-editor"                    
@@ -71,13 +70,15 @@
                   <!-- Notice [] for id -->
                   <text-input #panelCostCentersEditor [id]="'panelCostCenters-editor'" 
                     *ngIf="panelCostCenters.isAdding" 
-                    style="max-width: 150px; margin: 2px" 
-                    [textInput]="costCenterInput" placeHolder="" [maxLength]="maxCostCenterNameLength" [isCssMedium]="true"
+                    style="max-width: 150px; margin: 2px"
+                    [maxLength]="maxCostCenterNameLength + 1"
+                    [textInput]="costCenterInput" placeHolder="" [isCssMedium]="true" showError="false"
                     (initialized)="panelCostCentersEditor.autoFocus(true)"
                     (editingComplete)="applyCostCenterChanges()"
-                    (focusout)="panelCostCenters.doneAdding()">
+                    (focusout)="onCostCenterEditorFocusOut(panelCostCenters)">
                   </text-input>
                 </chip-panel>
+                <text-input-error id="panelCostCentersError" [textInput]="costCenterInput"></text-input-error>
               </div>
             </div>
             <div *ngIf="showFilter" class="row" style="width:100%">
@@ -91,7 +92,7 @@
           </div> 
         </div>
         <side-panel #settingsPanel id="settingsPanel" class="drop-shadow-left" style="top: 0; right: 0;">
-          <cost-library-settings [library]="library"></cost-library-settings>
+          <cost-library-settings [library]="library" (libraryUpdated)="onLibraryUpdated($event)"></cost-library-settings>
         </side-panel>
       </div>
     </div>

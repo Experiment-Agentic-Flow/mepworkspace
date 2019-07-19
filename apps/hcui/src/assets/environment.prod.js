@@ -20,7 +20,9 @@
     window.__environment.drawingScalesURI = "https://services.trimbleplatform.com/canvasutilities";
     window.__environment.closeoutURI = "https://services.trimbleplatform.com/closeouts";
     window.__environment.drawingConvertURI = "https://services.trimbleplatform.com/conversions";
-    window.__environment.summaryURI = "https://services.trimbleplatform.com/summary";
+    window.__environment.summaryURI = "https://services.trimbleplatform.com/summaries/summary";
+    window.__environment.pricingUpdateURI = "https://services.trimbleplatform.ninja/priceupdates";
+
     window.__environment.socketsURI = "wss://services.trimbleplatform.ninja/sockets/ws";
     window.__environment.loggerURI = "";
     window.__environment.version = window.__environment.Version;

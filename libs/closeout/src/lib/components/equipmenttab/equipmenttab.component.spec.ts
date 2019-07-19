@@ -679,6 +679,43 @@ describe('EquipmenttabComponent', () => {
     expect(spy).toHaveBeenCalledWith(subject.updatedEquipmentPayload);
 
   })
+
+  it('should change cell background color with onCellPrepared call', () => {
+    var fakeEl = {
+      rowType: 'data',
+      column: { dataField: 'adjustedTotal' },
+      cellElement: { bgColor: '#000000' }
+    };
+
+    component.onCellPrepared(fakeEl);
+    expect(fakeEl.cellElement.bgColor).toEqual('#f7f8fa');
+  });
+
+  it('should add function to editorOptions.onFocusIn with onEditorPreparing call', () => {
+    var fakeEl = {
+      parentType: 'dataRow',
+      editorOptions: { onFocusIn: null }
+    };
+
+    component.onEditorPreparing(fakeEl);
+    expect(fakeEl.editorOptions).toBeTruthy();
+  });
+
+  it('should preventDefault only on delete kepress when caught with onKeyPress', () => {
+    const fakeEvent = {
+      event: {
+        keyCode : 14, // Random number not 46 (46 is delete)
+        preventDefault: function() {}
+      }
+    };
+    spyOn(fakeEvent.event, 'preventDefault');
+    component.onKeyPress(fakeEvent);
+    expect(fakeEvent.event.preventDefault).not.toHaveBeenCalled();
+
+    fakeEvent.event.keyCode = 46;
+    component.onKeyPress(fakeEvent);
+    expect(fakeEvent.event.preventDefault).toHaveBeenCalled();
+  });
 });
 
 

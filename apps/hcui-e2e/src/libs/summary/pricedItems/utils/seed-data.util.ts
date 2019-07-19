@@ -49,7 +49,7 @@ export class SeedDataUtils {
     await this.uploadTakeoff(drawings[0].id, path.basename(drawingName), data);
   }
 
-  async seedDaataForEstimate(estimate: Estimate, drawing: string, data: Takeoff[]) {
+  async seedDataForEstimate(estimate: Estimate, drawing: string, data: Takeoff[]) {
     if (!this.accessToken) { throw new Error('You must login first.'); }
 
     const drawingPath = this.pathToDrawings + drawing;
@@ -85,6 +85,7 @@ export class SeedDataUtils {
         estimateid: estimateId,
         laborUnits: 'Trimble Labor',
         measurementSystem: 'US customary units (feet, inches)',
+        priceUpdateAvailable: true,
         name
       });
   }
@@ -146,6 +147,18 @@ export class SeedDataUtils {
       await this.put(this.takeoffUrl, {
         auditType: 'composite',
         groupId: drawingId,
+        primaryPayload: 'null',
+        secondaryPayload: JSON.stringify(data[i])
+      });
+    }
+  }
+
+  async uploadTakeoffForExistingEstimateWithoutDrawing(estimate: Estimate, data: Takeoff[]) {
+    console.log(`Uploading ${data.length} takeoff items...`);
+    for (let i = 0; i < data.length; i++) {
+      await this.put(this.takeoffUrl, {
+        auditType: 'composite',
+        groupId: estimate.id,
         primaryPayload: 'null',
         secondaryPayload: JSON.stringify(data[i])
       });

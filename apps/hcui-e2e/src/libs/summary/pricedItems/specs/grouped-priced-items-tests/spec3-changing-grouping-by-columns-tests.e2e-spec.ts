@@ -87,12 +87,12 @@ describe('Grouped Priced Items - Grouping extension Tests', () => {
         await seeder.chooseCustomer(browser.params.seedLogin.customerId);
         const estimate = await seeder.createEstimate(estimateName, '0000001');
 
-        await seeder.seedDaataForEstimate(
+        await seeder.seedDataForEstimate(
             estimate,
             fileName1,
             dataArray.slice(0, 3));
 
-        await seeder.seedDaataForEstimate(
+        await seeder.seedDataForEstimate(
             estimate,
             fileName2,
             dataArray.slice(3, 4));
@@ -110,7 +110,7 @@ describe('Grouped Priced Items - Grouping extension Tests', () => {
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     it('Test 1 - ensure grouping is correct when grouped by all columns - group1', async () => {

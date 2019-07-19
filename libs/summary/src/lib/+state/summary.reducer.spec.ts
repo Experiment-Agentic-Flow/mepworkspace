@@ -1,6 +1,7 @@
-import { SummaryLoaded, UpdatePricedItemDiscountMultiplier, UpdatePricedItemNetPrice, UpdatePricedItemLaborHours, UpdateSelectedPricedItems, BulkUpdatePricedItemDiscountMultiplier } from './summary.actions';
+import { SummaryLoaded, UpdatePricedItemDiscountMultiplier, UpdatePricedItemNetPrice, UpdatePricedItemLaborHours, UpdateSelectedPricedItems, BulkUpdatePricedItemDiscountMultiplier, ApplyPricingUpdateSuccess, ApplyPricingUpdate, ApplyPricingUpdateError, LoadSummary } from './summary.actions';
 import { SummaryState, summaryReducer, initialState } from './summary.reducer';
 import { TakeoffSummary } from '../models/takeoff-summary.model';
+import { PriceUpdateStatus } from '../models/price-update-status.enum';
 
 describe('Summary Reducer', () => {
 
@@ -9,14 +10,29 @@ describe('Summary Reducer', () => {
   });
 
   describe('valid summary actions', () => {
-    it('should set the summary when passed SummaryLoaded', () => {
-      const summary: TakeoffSummary = <any>{  };
-      const action = new SummaryLoaded(summary);
-      const result: SummaryState = summaryReducer(initialState, action);
 
-      expect(result.summaryLoaded).toBe(true);
-      expect(result.summary).toEqual(summary);
+    describe('LoadSummary', ()=> {
+      it('should set the summary state loaded to false', () => {
+        const action = new LoadSummary();
+        
+        const state = <any>{ summaryLoaded: true }
+        const result: SummaryState = summaryReducer(state, action);
+  
+        expect(result.summaryLoaded).toBe(false);
+      });
     });
+
+    describe('SummaryLoaded', ()=> {
+      it('should set the summary when passed SummaryLoaded', () => {
+        const summary: TakeoffSummary = <any>{  };
+        const action = new SummaryLoaded(summary);
+        const result: SummaryState = summaryReducer(initialState, action);
+  
+        expect(result.summaryLoaded).toBe(true);
+        expect(result.summary).toEqual(summary);
+      });
+    });
+    
   });
 
   describe('valid priced item actions', () => {
@@ -346,7 +362,6 @@ describe('Summary Reducer', () => {
     expect(currentState.selectedPricedItemIds).toEqual(['item-2', 'item-4']);
   });
 
-
   it('should return the orginal state when an unknown action is recieved', () => {
     const originalState = { summary: {}, summaryLoaded: true }
     const action = {} as any;
@@ -354,5 +369,35 @@ describe('Summary Reducer', () => {
     expect(result).toBe(<any>originalState);
   });
 
+  describe('Price Update actions', () => {
+    it('ApplyPricingUpdate - should mark summary has as having pending price updates', () => {
+      const state = <any>{
+        summary: {}
+      };
   
+      const action = new ApplyPricingUpdate();
+      const currentState = summaryReducer(state, action);
+      expect(currentState.summary).toEqual(<any>{ priceUpdateStatus: PriceUpdateStatus.Pending });
+    });
+
+    it('ApplyPricingUpdateSuccess- should mark summary has having successfully updated prices', () => {
+      const state = <any>{
+        summary: {}
+      };
+  
+      const action = new ApplyPricingUpdateSuccess('estimate-id');
+      const currentState = summaryReducer(state, action);
+      expect(currentState.summary).toEqual(<any>{ priceUpdateStatus: PriceUpdateStatus.Success });
+    });
+
+    it('ApplyPricingUpdateError - should mark summary as having failed price updates', () => {
+      const state = <any>{
+        summary: {}
+      };
+  
+      const action = new ApplyPricingUpdateError('error');
+      const currentState = summaryReducer(state, action);
+      expect(currentState.summary).toEqual(<any>{ priceUpdateStatus: PriceUpdateStatus.Failed });
+    });
+  })
 });
