@@ -52,4 +52,25 @@ describe('FinalsubcontractorComponent', () => {
 
     expect(mockRouter.navigate).toHaveBeenCalled();
   });
+
+  it('should emit with onDataChange call', () => {
+    spyOn(component.subContractorsChanged, 'emit');
+    component.onDataChange({});
+    expect(component.subContractorsChanged.emit).toHaveBeenCalled();
+  });
+
+  it('should select all input with focusInAction', () => {
+
+    // Building out mock elements since the DevExtreme stuff is populated async
+    const mockParentEl = document.createElement("div");
+    const mockEl = document.createElement("input");
+    mockEl.className = "dx-texteditor-input";
+    mockEl.value = "testword";
+    mockParentEl.appendChild(mockEl);
+
+    component.onFocusInAction({element: mockParentEl});
+
+    expect(mockEl.selectionStart).toEqual(0);
+    expect(mockEl.selectionEnd).toEqual(8);
+  });
 });
