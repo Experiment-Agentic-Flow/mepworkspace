@@ -2,6 +2,20 @@
     background-color: white;
 }
 
+.bs-combo:focus {
+    outline: none;
+    background: #e2e2e7 !important;
+    /*border: 0px solid #e2e2e7;*/
+    border-bottom: 3px solid #009ad9;
+}
+/* To use it, set data-error-message="XXX" in elem applying this class; and it others if multiple */
+.bs-combo[data-error-message] {
+    outline: none;
+    background: #e2e2e7 !important;
+    /*border: 0px solid #e2e2e7;*/
+    border-bottom: 3px solid #e72b2d;
+}
+
 .combo-icon {
     color: black;
     height: 24px;
@@ -22,14 +36,6 @@
 }
 
 .align-item {
-    display: flex;
     outline-width: 0px;
-    align-items: center;
     padding: 6px 12px;
-}
-
-.bs-combo:focus {
-    outline: none;
-    border: 0px solid #e2e2e7;
-    background: #e2e2e7 !important;
 }

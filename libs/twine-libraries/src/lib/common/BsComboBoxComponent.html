@@ -11,7 +11,7 @@
         <span *ngIf="selectedItem" [title]="title" [style.font-size]="fontSize" class="selected-text useEllipses flex-grow-1" id="{{id}}Sel">{{selectedItem.text}}</span>
 
         <!-- Right icon; may have different size -->
-        <mat-icon [svgIcon]="icon" [ngClass]="iconClass" [style.width]="iconSize" [style.height]="iconSize" style="cursor: pointer"></mat-icon>
+        <mat-icon [svgIcon]="icon" style="cursor: pointer;" [ngStyle]="iconStyle"></mat-icon>
     </a>
 
     <!-- Based on bs-dropdown's; changes must be in sync -->
@@ -20,7 +20,8 @@
             <!-- Default implementation -->
             <ng-container *ngIf="!useTemplate">
                 <!-- Combo item doesn't have url for router link -->
-                <a class="dropdown-item useEllipses" [ngClass]="item.disabled? 'disabled' : ''" [style.text-align]="itemTextAlign" href="javascript:void(0)" [title]="item.text"
+                <a class="dropdown-item useEllipses" [ngClass]="item.disabled? 'disabled' : ''" 
+                    [style.text-align]="itemTextAlign" [style.font-size]="itemFontSize" [title]="item.text" href="javascript:void(0)"
                    (click)="itemClicked(item)" (keyup)="onKeyUp($event, item)">{{item.text}}</a>
             </ng-container>
 

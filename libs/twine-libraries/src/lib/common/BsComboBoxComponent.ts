@@ -33,10 +33,23 @@ export class BsComboBoxComponent extends BaseDropdown {
         if (this.items)
             this.findSelected(value);
     }
-    // TODO: SelectedValue
+
+    get selectedValue() {
+        return this._selectedValue;
+    }
+    @Input() set selectedValue(value: string) {
+        if (this.items){
+            this.findSelectedValue(value);
+        }
+    }
 
     iconSize: string;
     fontSize: string;
+
+    // Copied from combo-box
+    focused = false;
+    hasError = false;
+    isError = false;
 
     ngOnInit() {
         this.iconClass = "combo-icon";
@@ -51,8 +64,11 @@ export class BsComboBoxComponent extends BaseDropdown {
         if (changes.itemsSource && changes.itemsSource.currentValue)
             this.items = BsBaseItem.sourceToItems(this.itemsSource, (text: string) => new BsBaseItem(text), this.textPath, this.keyPath);
 
-        if (changes.selectedItem && changes.selectedItem.currentValue)
+        if (changes.selectedItem && changes.selectedItem.currentValue) {
             this.findSelected(changes.selectedItem.currentValue);
+        } else if (changes.selectedValue && changes.selectedValue.currentValue) {
+                this.findSelectedValue(changes.selectedValue.currentValue);
+            }
     }
 
     itemClicked(item: BsBaseItem) {
@@ -67,5 +83,11 @@ export class BsComboBoxComponent extends BaseDropdown {
         //console.log(`found selected: ${this._selectedItem.text}`);
     }
 
+    private findSelectedValue(value: any) {
+        this._selectedValue = value;
+        this._selectedItem = this.items.mustFind(i => i.key == value);
+    }
+
     private _selectedItem: BsBaseItem;
+    private _selectedValue: string;
 }

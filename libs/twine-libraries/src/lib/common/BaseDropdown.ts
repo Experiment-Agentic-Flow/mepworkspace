@@ -79,8 +79,8 @@ export class BaseDropdown {
     // Elements must be same (base) type
     @Input() itemsSource: any[];
     // Their text/key property names
-    @Input() textPath: string;
-    @Input() keyPath: string;
+    @Input() textPath: string = "name";
+    @Input() keyPath: string = "id";
 
     @Output() onItem = new EventEmitter<string>();
 
@@ -91,6 +91,7 @@ export class BaseDropdown {
     @Input() set iconClass(value: string) {
         this._iconClass = value;
     }
+    @Input() iconStyle = "{'width': '32px', 'height': '32px', 'color': 'black'}";
 
     get visibleItems(){
         return this.items? this.items.filter(i => i.visible) : [];
