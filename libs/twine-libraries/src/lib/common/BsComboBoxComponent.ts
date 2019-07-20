@@ -1,4 +1,4 @@
-import { Component, Input, ContentChild, TemplateRef, SimpleChanges } from "@angular/core"
+import { Component, Input, Output, ContentChild, TemplateRef, SimpleChanges, EventEmitter } from "@angular/core"
 import { BaseDropdown, BsBaseItem } from "./BaseDropdown"
 
 // Declarative combo box based on Bootstrap 4 and supporting built-in types and objects with text/key properties
@@ -23,8 +23,11 @@ export class BsComboBoxComponent extends BaseDropdown {
     // Use it to specify color, esp. ng::deep when needed
     @Input() leftIcon: string;
     @Input() leftIconClass = "combo-icon";
-    // Set it to use different configuration
-    @Input() isMedium: boolean;
+    @Input() iconColor = "black";
+    @Input() iconSize = "32px";
+    @Input() fontSize = "16px";
+
+    @Output() focusout = new EventEmitter();
 
     get selectedItem() {
         return this._selectedItem;
@@ -43,19 +46,22 @@ export class BsComboBoxComponent extends BaseDropdown {
         }
     }
 
-    iconSize: string;
-    fontSize: string;
-
     // Copied from combo-box
     focused = false;
     hasError = false;
     isError = false;
 
+    get borderBottom() {
+        if (this.hasError)
+            return "3px solid #E72B2D";
+        return this.focused ? "3px solid #009AD9" : "3px solid white";
+    }
+
     ngOnInit() {
         this.iconClass = "combo-icon";
-        this.iconSize = this.isMedium ? "24px" : "32px";
-        this.fontSize = this.isMedium ? "12px" : "16px";
         this.useTemplate = this.itemTemplate != undefined;
+        //DW: TEST
+        //this.hasError = !this.selectedItem
     }
 
     // Its first call is before ngOnInit's
@@ -74,6 +80,18 @@ export class BsComboBoxComponent extends BaseDropdown {
     itemClicked(item: BsBaseItem) {
         this._selectedItem = item;
         this.onItem.next(item.key);
+    }
+
+    onFocusOut() {
+        if (!this.hasError) {
+            this.focused = false;
+            this.focusout.emit();
+        } else {
+            document.getElementById(this.id).focus();
+            this.focused = true;
+            event.preventDefault();
+            event.stopPropagation();
+        }
     }
 
     private findSelected(value: any) {
