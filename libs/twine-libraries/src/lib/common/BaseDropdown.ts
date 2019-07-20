@@ -60,7 +60,7 @@ export class BaseDropdown {
     // Required
     // Callers must set it
     @Input() icon: string;
-    // TODO: fontIcon: boolean
+    @Input() fontIcon = false;
 
     // Optional
     @Input() id: string;
