@@ -18,13 +18,13 @@ describe('Filtering estimates tests', () => {
 
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
-        deleteAllEstimates();
+        //deleteAllEstimates();
         createNewEstimates(estimateName1,estimateName2,estimateName3,estimateName4,estimateName5);
         done();
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     });
 
     it('Test 1 - ensure that real time filter is applied and correct number of estimates are displayed', () => {

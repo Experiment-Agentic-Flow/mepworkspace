@@ -26,7 +26,7 @@ describe('Edit drawing tests', () => {
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     });
 
     it('Test 1 - ensure that only one row can be edited at a time', () => {

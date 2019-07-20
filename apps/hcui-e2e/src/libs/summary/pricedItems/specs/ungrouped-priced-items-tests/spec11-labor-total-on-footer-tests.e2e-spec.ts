@@ -112,7 +112,7 @@ describe('Ungrouped Priced Items - Labor total Tests', () => {
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     it('Test 1 - ensure that default value of labor total is correct', async () => {

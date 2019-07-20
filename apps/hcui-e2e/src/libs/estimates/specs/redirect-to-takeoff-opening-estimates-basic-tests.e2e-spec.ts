@@ -20,7 +20,7 @@ describe('RedirectToTakeoffPage-BasicTests:', ()=>{
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     });
 
     it('Test 1 - ensure that when an empty estimate is opened it redirects to drawings page', ()=> {

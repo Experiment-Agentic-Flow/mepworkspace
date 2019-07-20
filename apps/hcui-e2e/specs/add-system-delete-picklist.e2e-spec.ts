@@ -40,25 +40,25 @@ describe('Add System Delete Picklist', () => {
 
     });
 
-    it('Test01 should delete all picklists except PEX, Crimp/Expansion, Plastic Fittings',
+    it('Test01 should delete all picklists except PEX, Crimp/Expansion Ring, Plastic Fittings',
         () => {
             
             // Create instance of SystemsHelper page object
             let systemsHelper = new SystemsHelper();
 
             // access the first item in the array
-            expect(systemsHelper.verifyAddSystemDeletePicklist()[0]).toBe('PEX, Crimp/Expansion, Plastic Fittings');
+            expect(systemsHelper.verifyAddSystemDeletePicklist()[0]).toBe('PEX, Crimp/Expansion Ring, Plastic Fittings');
              
     });
 
-    it('Test02 should delete all picklists except PEX, Crimp/Expansion, Brass Fittings',
+    it('Test02 should delete all picklists except PEX, Crimp/Expansion Ring, Brass Fittings',
         () => {
             
             // Create instance of SystemsHelper page object
             let systemsHelper = new SystemsHelper();
 
             // access the second item in the array
-            expect(systemsHelper.verifyAddSystemDeletePicklist()[1]).toBe('PEX, Crimp/Expansion, Brass Fittings');
+            expect(systemsHelper.verifyAddSystemDeletePicklist()[1]).toBe('PEX, Crimp/Expansion Ring, Brass Fittings');
             
     });
     

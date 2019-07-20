@@ -1,5 +1,5 @@
-import { UiCommand } from "../UiCommand"
-import { CommandRouter } from "../services/CommandRouter"
+import { UiCommand } from "../ui-commands/UiCommand"
+import { CommandRouter } from "../ui-commands/services/CommandRouter"
 
 export class EsRibbonCommandTypes {
     static get Button() { return "button"; }
