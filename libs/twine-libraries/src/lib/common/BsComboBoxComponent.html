@@ -9,14 +9,18 @@
             <mat-icon *ngIf="leftIcon" [svgIcon]="leftIcon" class="svg-size" [ngClass]="leftIconClass"></mat-icon>
 
             <!-- Text -->
-            <div id="{{id}}Sel" [style.font-size]="fontSize" style="text-align: left; width: 100%; padding-left: 0;">
+            <div id="{{id}}Sel" [style.font-size]="fontSize" style="text-align: left; width: 100%; padding-left: 0">
                 <span *ngIf="!selectedItem" [style.color]="hasError?'#e72b2d':''" class="placeholder-text useEllipses">{{placeholder}}</span>
                 <span *ngIf="selectedItem" class="selected-text useEllipses" [title]="selectedItem.text">{{selectedItem.text}}</span>
             </div>
 
             <!-- Right icon -->
-            <mat-icon [svgIcon]="icon" style="cursor: pointer;" [style.width]="iconSize" [style.height]="iconSize"
-                [style.color]="hasError? '#e72b2d' : iconColor"></mat-icon>
+            <div [style.color]="hasError? '#e72b2d' : iconColor" style="cursor: pointer">
+                <mat-icon *ngIf="!fontIcon" [svgIcon]="icon" [style.width]="iconSize" [style.height]="iconSize"></mat-icon>
+                <div *ngIf="fontIcon" [style.font-size]="iconSize" class="centerVertical">
+                    <i [ngClass]="'ticons ticons-' + icon"></i>
+                </div>
+            </div>
         </div>
     </button>
 
