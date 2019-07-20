@@ -1,3 +1,4 @@
+// TODO: Move this and related files to folder bootstrap?
 import { Input, Output, EventEmitter } from "@angular/core";
 import { Key } from "wijmo/wijmo";
 
