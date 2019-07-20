@@ -17,7 +17,7 @@ describe('Reorder mulit page drawings test', ()=>{
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     });
 
     it('FAILING - Test 1 - ensure that single page drawing can be dragged and dropped between pages of multi page drawing', ()=> {

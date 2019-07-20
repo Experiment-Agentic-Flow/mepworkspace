@@ -8,8 +8,8 @@ export class CloseoutDirectLaborPage {
     
     
 
-    // titles
-    descriptionTitle = element.all(by.css('[class="dx-template-wrapper"]')).get(0);    
+    // titles    
+    descriptionTitle = element(by.css('[aria-label="Column Description"]'));
     journeymanTitle = element.all(by.css('[data-test-field="description"]')).get(1);
     apprenticeTitle = element.all(by.css('[data-test-field="description"]')).get(2);
     centerGrid = element(by.css('[class="center-grid"]'));
@@ -21,6 +21,7 @@ export class CloseoutDirectLaborPage {
     useBlendedRateOnPopupButton = element.all(by.id('btnSwitch')).get(0);
     useLineItemCrewRateOnPopupButton = element.all(by.id('btnSwitch')).get(1);
     useLineItemCrewRateCancelOnPopupButton = element.all(by.id('btnCancel')).get(1);
+    laborButton = element(by.id('btnNext'));
 
     // Direct Labor Blended Rate text boxes
     blendedRateCostTextBox = element.all(by.css('[class="dx-texteditor-input"]')).get(0);
@@ -46,6 +47,7 @@ export class CloseoutDirectLaborPage {
     // Totals at bottom of page
     crewCostPerHour = element(by.css('[class="crew-cost-value"]'));
     totalHours = element(by.css('[class="closeout-footer-hours"]')).element(by.css('[class="closeout-footer-value"]'));
+    totalLaborCost = element(by.css('[class="closeout-footer-labor"]')).element(by.css('[class="closeout-footer-value"]'));
 
     
     static timeout = 5000;
@@ -326,6 +328,24 @@ export class CloseoutDirectLaborPage {
         browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.totalHours);
        
         return this.totalHours.getText();
+
+    };
+
+    public returnTotalLaborCost(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.totalLaborCost);
+       
+        return this.totalLaborCost.getText();
+
+    };
+
+    public clickLaborButton(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.laborButton);
+       
+        this.laborButton.click();
 
     };
  
