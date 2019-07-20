@@ -59,12 +59,14 @@ export class BaseDropdown {
     // Required
     // Callers must set it
     @Input() icon: string;
+    // TODO: fontIcon: boolean
 
     // Optional
     @Input() id: string;
+    // TODO: disabled style
     @Input() disabled: boolean;
     @Input() itemTextAlign: string;
-    @Input() itemFontSize: number;
+    @Input() itemFontSize = "14px";
     @Input() alignMenuRight = true;
     // Width of dropdown; use 100% to match width of the box
     @Input() menuWidth: string;
@@ -82,6 +84,7 @@ export class BaseDropdown {
     @Input() textPath: string = "name";
     @Input() keyPath: string = "id";
 
+    // TODO: Rename itemClicked
     @Output() onItem = new EventEmitter<string>();
 
     // Use it to specify color, esp. ng::deep when needed
@@ -91,7 +94,6 @@ export class BaseDropdown {
     @Input() set iconClass(value: string) {
         this._iconClass = value;
     }
-    @Input() iconStyle = "{'width': '32px', 'height': '32px', 'color': 'black'}";
 
     get visibleItems(){
         return this.items? this.items.filter(i => i.visible) : [];

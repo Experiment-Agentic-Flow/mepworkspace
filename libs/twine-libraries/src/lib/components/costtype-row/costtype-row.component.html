@@ -1,4 +1,4 @@
-<!-- ValidateDataBlur has problem referencing comboBoxCostType which is undefined yet -->
+<!-- ValidateDataBlur has problem referencing comboBoxCostType which is undefined yet: -->
 <div [ngClass]="costType.isNewCostType ? 'row-header-new' : 'row-header'" (focusout)="ValidateDataBlur($event,textCostCategory,comboBoxCostType)">
     <div class="row align-items-center w-100 ml-0" 
          style="height: 56px; font-size: 14px; border-bottom: 1px solid #E2E2E7;">    
@@ -38,12 +38,13 @@
                      textAlign="left"
                      (OnFocusOutEvent)="applyNameChanges()" (OnValidateSelectedValue)="validateCostTypeOrder($event)">
           </combo-box>
-          <!-- For cssBorderBottom and isErrorchangeStyle, see Ed's simple-text-input for example -->
+          
+          <!-- TODO: Handle focusout and OnItem -->
           <bs-combo-box *ngIf="useBsCombo"
             [id]="'costtype-' + costType.id" #comboBoxCostType
-            [itemsSource]="costTypesTemplates" [selectedValue]="costTypeTemplate ? costTypeTemplate.id : undefined" itemFontSize="14px"
-            menuWidth="100%" bind-placeholder="'Select a cost type...'"
-            icon="wizard:chevrondown" [iconStyle]="{'width': '24px', 'height': '24px', 'color': '#009AD9'}">
+            [itemsSource]="costTypesTemplates" [selectedValue]="costTypeTemplate ? costTypeTemplate.id : undefined"
+            height="50px" menuWidth="100%" bind-placeholder="'Select a cost type...'"
+            icon="wizard:chevrondown" iconColor="#009AD9" iconSize="24px">
           </bs-combo-box>
       </div>
     </div>
