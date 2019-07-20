@@ -43,7 +43,7 @@
           <bs-combo-box *ngIf="useBsCombo"
             [id]="'costtype-' + costType.id" #comboBoxCostType
             [itemsSource]="costTypesTemplates" [selectedValue]="costTypeTemplate ? costTypeTemplate.id : undefined"
-            height="50px" menuWidth="100%" bind-placeholder="'Select a cost type...'"
+            height="50px" width="100%" menuWidth="100%" bind-placeholder="'Select a cost type...'"
             icon="wizard:chevrondown" iconColor="#009AD9" iconSize="24px">
           </bs-combo-box>
       </div>

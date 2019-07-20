@@ -2,15 +2,17 @@
     background-color: white;
 }
 
-.bs-combo:focus {
+.bs-combo {
+    border: 0;
     outline: none;
+}
+.bs-combo:focus {
     background: #e2e2e7 !important;
     /*border: 0px solid #e2e2e7;*/
     border-bottom: 3px solid #009ad9;
 }
 /* To use it, set data-error-message="XXX" in elem applying this class; and it others if multiple */
 .bs-combo[data-error-message] {
-    outline: none;
     background: #e2e2e7 !important;
     /*border: 0px solid #e2e2e7;*/
     border-bottom: 3px solid #e72b2d;
@@ -26,16 +28,9 @@
 
 .placeholder-text {
     font-style: italic;
-    white-space: nowrap;
     color: #9D9DA6;
 }
 
 .selected-text {
     font-style: inherit;
-    white-space: nowrap;
-}
-
-.align-item {
-    outline-width: 0px;
-    padding: 6px 12px;
 }
