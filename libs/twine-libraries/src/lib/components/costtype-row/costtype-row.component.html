@@ -44,8 +44,8 @@
             [id]="'costtype-' + costType.id" #comboBoxCostType
             [itemsSource]="costTypesTemplates" [selectedValue]="costTypeTemplate ? costTypeTemplate.id : undefined"
             height="50px" width="100%" menuWidth="100%" bind-placeholder="'Select a cost type...'"
-            icon="wizard:chevrondown" fontIcon="false" iconColor="#009AD9" iconSize="24px">
-            <!-- icon="arrow_drop_down"-->
+            icon="wizard:chevrondown" iconColor="#009AD9" iconSize="24px">
+            <!-- icon="arrow_drop_down" fontIcon="true" [disabled]="true"-->
           </bs-combo-box>
       </div>
     </div>

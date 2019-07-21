@@ -60,10 +60,10 @@ export class BaseDropdown {
     // Required
     // Callers must set it
     @Input() icon: string;
-    @Input() fontIcon = false;
-
+    
     // Optional
     @Input() id: string;
+    @Input() fontIcon = false;
     // TODO: disabled style
     @Input() disabled: boolean;
     @Input() itemTextAlign: string;
@@ -85,10 +85,11 @@ export class BaseDropdown {
     @Input() textPath: string = "name";
     @Input() keyPath: string = "id";
 
-    // TODO: Rename itemClicked
+    // TODO: Rename itemClicked?
     @Output() onItem = new EventEmitter<string>();
 
     // Use it to specify color, esp. ng::deep when needed
+    // Otherwise, use iconColor/Size like bs-combo does
     get iconClass() {
         return this._iconClass;
     }
@@ -103,7 +104,7 @@ export class BaseDropdown {
     itemClicked(item: BsBaseItem) { }
 
     onKeyUp(event: KeyboardEvent, item: BsBaseItem) {
-             if (event.keyCode === Key.Space) {
+        if (event.keyCode === Key.Space) {
             this.itemClicked(item);
             // TODO: This is for pressing Esc again on button after closing menu, to focus out
             // Close dropdown
