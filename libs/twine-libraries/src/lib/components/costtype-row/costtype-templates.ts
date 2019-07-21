@@ -393,7 +393,7 @@ export class CostTypeTemplates {
     }
 
     static copyTemplate (costType: Object, costTypeTemplate: CostTypeTemplate) {
-        const dontCopy: string[] = [ "code" , "name" , "id", "order", "iconName", "lastModified"];
+        const dontCopy: string[] = [ "code" , "name" , "id", "iconName", "lastModified"];
         Object.keys(costTypeTemplate).forEach(key => {
             const value = costTypeTemplate[key];
             let copy = true;

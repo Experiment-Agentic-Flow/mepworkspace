@@ -131,7 +131,7 @@ describe('Grouped Priced Items - Grid Tests', () => {
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     it('Test 1 - ensure that net price grid cell is not editable when items are grouped', () => {

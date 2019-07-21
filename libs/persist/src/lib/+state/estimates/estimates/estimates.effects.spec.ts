@@ -12,7 +12,7 @@ import { DataPersistence } from '@nrwl/nx';
 import { hot, getTestScheduler, cold } from '@nrwl/nx/testing';
 
 import { EstimatesEffects } from './estimates.effects';
-import { LoadEstimates, EstimatesLoaded, EstimateCreated, CreateEstimate, EstimateSelected, EditEstimate, EstimateEdited, EstimatesLoadError, EstimateCreateError, EstimateEditedError, EstimateFirstDrawingLoaded } from './estimates.actions';
+import { LoadEstimates, EstimatesLoaded, EstimateCreated, CreateEstimate, EstimateSelected, EditEstimate, EstimateEdited, EstimatesLoadError, EstimateCreateError, EstimateEditedError, EstimateFirstDrawingLoaded, LoadEstimate, LoadEstimateError, LoadEstimateSuccess } from './estimates.actions';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { PersistConfigService, Estimate } from '@hcworkspace/persist';
  
@@ -23,6 +23,7 @@ describe('EstimatesEffects', () => {
   beforeEach(() => {
     const restEstimateServiceStub: RestEstimateService = <any> {
       createEstimate(estimate: Estimate) {},
+      getEstimate() {},
       getEstimates() {},
       getFirstDrawingForEstimate() {}
     }
@@ -130,5 +131,28 @@ describe('EstimatesEffects', () => {
     //   expect(subject.editEstimate$).toBeObservable(hot('-a', { a: new EstimateEditedError('error') }));
     // });
   });
-  
+
+  describe('loadEstimate$', () => {
+    it('should emit an error action when there has been error retrieving estimate', () => {
+      const restEstimateServiceStub = TestBed.get(RestEstimateService);
+      restEstimateServiceStub.getEstimate = () => cold('#', null, 'error');
+     
+      actions$ = hot('-a', { a: new LoadEstimate('estimate-id') });
+      expect(subject.loadEstimate$).toBeObservable(hot('-a', { a: new LoadEstimateError('error') }));
+    });
+
+    it('should emit a LoadEstimateSuccess action with the payload of the retrieved estimate that includes the drawing thumbnail Uri', () => {
+      const restEstimateServiceStub = TestBed.get(RestEstimateService);
+      restEstimateServiceStub.getEstimate = () => cold('-a|', { a: { id: 'estimate-1' }});
+
+      restEstimateServiceStub.getFirstDrawingForEstimate = () => cold('-a|', { a: { thumbnailPath: 'thumb-url' }});
+      
+      actions$ = hot('-a', { a: new LoadEstimate('estimate-id-1') });
+      expect(subject.loadEstimate$).toBeObservable(
+        hot('--a', { a: new LoadEstimateSuccess(<any>{ id: 'estimate-1', firstDrawingThumbUri: 'thumb-url' }) })
+      )
+        
+    });
+  });
+
 });

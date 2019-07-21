@@ -14,6 +14,7 @@ import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { RowHelper, RowHelperColors, ItemRowService } from '../../../utils/row-helper/row-helper';
 import { Subject } from "rxjs";
 import { FieldUtils } from '../../../utils/fieldutils/fieldutils'
+import { WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
 
 @Component({
     selector: "item-row-container",
@@ -29,6 +30,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
     @ViewChild(TabsComponent) tabsComp: TabsComponent;
     //@Input() isExpanded = false;
     @Input() library: LibraryDataVM;
+    @Input() selectedChipWbsTypes: WbsTypeVM[];
     @Input() expanded: Expanded;
     @Input() itemRow: ItemRow;
     //@Input() item: Item;
@@ -86,7 +88,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
     
     tabContentHeight(id: string) {
         if (this.emergencyShutOffValveForTests)
-            return "200px";
+            return "0px";
 
         let div = document.getElementById(id);
         if (div) {
@@ -94,12 +96,12 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
             let top = div.getBoundingClientRect().top;
 
             //the bottom should be 32 pixels up from the bottom of the interior of the browser window
-            let height = Math.max(200, client - top - 32);
+            let height = Math.max(0, client - top - 32);
 
             return height + "px";
         }
 
-        return "200px";
+        return "0px";
     }
 
     get id() {

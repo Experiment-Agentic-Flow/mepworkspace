@@ -25,7 +25,7 @@ describe('Reorder drawings tests', ()=>{
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     });
 
     it('Test 1 - ensure that drawings can be reordered using reorder drawing icon', ()=> {
