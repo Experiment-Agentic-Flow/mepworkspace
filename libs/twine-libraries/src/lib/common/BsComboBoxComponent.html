@@ -15,7 +15,7 @@
             </div>
 
             <!-- Right icon -->
-            <div [style.color]="hasError? '#e72b2d' : iconColor" style="cursor: pointer">
+            <div [style.color]="hasError? '#e72b2d' : iconColor" [style.cursor]="!disabled? 'pointer' : ''">
                 <mat-icon *ngIf="!fontIcon" [svgIcon]="icon" [style.width]="iconSize" [style.height]="iconSize"></mat-icon>
                 <div *ngIf="fontIcon" [style.font-size]="iconSize" class="centerVertical">
                     <i [ngClass]="'ticons ticons-' + icon"></i>
