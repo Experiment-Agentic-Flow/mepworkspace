@@ -112,7 +112,7 @@ describe('Ungrouped Priced Items - Labor column Tests', () => {
     })
 
     afterAll(() => {
-       deleteAllEstimates();
+       //deleteAllEstimates();
     })
 
     it('Test 1 - ensure that "Labor (hrs)" grid cell is editable', () => {

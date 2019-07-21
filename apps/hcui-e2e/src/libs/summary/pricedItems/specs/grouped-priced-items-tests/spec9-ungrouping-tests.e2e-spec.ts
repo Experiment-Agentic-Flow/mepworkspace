@@ -113,7 +113,7 @@ describe('Grouped Priced Items - Ungrouping Tests', () => {
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     it('Test 1 - ensure that correct number of group rows are displayed when ungrouped by drawing column', async () => {

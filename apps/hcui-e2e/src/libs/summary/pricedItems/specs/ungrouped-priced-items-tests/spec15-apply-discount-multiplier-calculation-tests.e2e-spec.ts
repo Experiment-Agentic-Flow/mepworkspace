@@ -130,7 +130,7 @@ describe('Ungrouped Priced Items - Apply discount multiplier calculation Tests',
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     it('Test 1 - ensure that discount multiplier is applied correctly when multiple rows are selected', async () => {

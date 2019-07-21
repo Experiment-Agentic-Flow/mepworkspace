@@ -35,7 +35,7 @@ describe('Closeout Labor Direct Labor Calculations Hours Total', () => {
 
     });
 
-    it('Test01 should have a Total Hours = 454.160',
+    it('Test01 should have a Total Hours = 234.761',
         () => {
             
             // Create instance of CloseoutHelper page object
@@ -43,7 +43,7 @@ describe('Closeout Labor Direct Labor Calculations Hours Total', () => {
 
             closeoutHelper.closeoutLaborDirectLaborCalculationsHoursTotal();
 
-            expect(closeoutHelper.verifyCloseoutLaborDirectLaborCalculationsHoursTotal()).toBe('454.160');
+            expect(closeoutHelper.verifyCloseoutLaborDirectLaborCalculationsHoursTotal()).toBe('234.761');
              
     });
 
