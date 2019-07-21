@@ -9,7 +9,6 @@ import { CanvasComponent } from '../../components/canvas/canvas.component';
 import { ContextMenuComponent } from '../../components/context-menu/context-menu.component';
 import { EditObjectComponent } from '../../components/edit-object/edit-object.component';
 
-
 import {
   DxDataGridModule,
   DxColorBoxModule,
@@ -17,32 +16,39 @@ import {
   DxTextBoxModule,
   DxTooltipModule,
   DxDropDownBoxModule,
-  DxTreeViewModule
+  DxTreeViewModule,
+  DxPopupModule,
+  DxListModule,
+  DxFileUploaderModule
 } from 'devextreme-angular';
-import {
-  MEPCanvasProvider,
-  IMEPCanvas,
-  MEPCanvas
-} from '../../interfaces/IMEPCanvas';
+import { MEPCanvasProvider, IMEPCanvas, MEPCanvas } from '../../interfaces/IMEPCanvas';
 import { SelectedObjectBarComponent } from '../../components/selected-object-bar/selected-object-bar.component';
 import { AutoCountComponent } from '../../components/auto-count/auto-count.component';
 import { EditStyleComponent } from '../../components/edit-object/edit-style/edit-style.component';
 import { EditTakeoffComponent } from '../../components/edit-object/edit-takeoff/edit-takeoff.component';
 import { EditTextComponent } from '../../components/edit-object/edit-text/edit-text.component';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
 import { HoverPanelComponent } from '../../components/hover-panel/hover-panel.component';
 
 import { FilterTakeoffComponent } from '../../components/filter-takeoff/filter-takeoff.component';
 
 import { HttpClientModule } from '@angular/common/http';
 import { NotificationPanelComponent } from '../../components/notification-panel/notification-panel.component';
-import { ToolsService, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY, CANVAS_CALLBACK, TakeoffFacade } from '@hcworkspace/persist';
+import {
+  ToolsService,
+  CanvasCommand,
+  TOOL_TYPE,
+  COMMAND,
+  TOOL_CATEGORY,
+  CANVAS_CALLBACK,
+  TakeoffFacade
+} from '@hcworkspace/persist';
 import { StoreModule, Store } from '@ngrx/store';
 import { takeoffReducer, initialTakeoffState } from '@hcworkspace/persist';
 import { TakeoffTicksheetComponent, TicksheetTotalsComponent } from '@hcworkspace/ticksheet';
 import { of } from 'rxjs';
-import { DrawingScaleComponent, DrawingsFacade } from '@hcworkspace/drawings';
-import { DrawingSelectComponent} from '@hcworkspace/drawings';
+import { DrawingScaleComponent, DrawingsFacade, DrawingsModule, DrawingListComponent, FileUploadComponent } from '@hcworkspace/drawings';
+import { DrawingSelectComponent } from '@hcworkspace/drawings';
 import { RouterTestingModule } from '@angular/router/testing';
 import { takeoffRoutes } from '../../takeoff.module';
 import { AppRoutingModule } from 'apps/hcui/src/app/app-routing.module';
@@ -50,16 +56,39 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Routes, Router } from '@angular/router';
 import { DrawingRotationComponent } from 'libs/drawings/src/lib/components/drawing-rotation/drawing-rotation.component';
 import { HotkeysService } from 'angular2-hotkeys';
-import { Component } from '@angular/core';
-
+import { Component, Directive, Input, forwardRef } from '@angular/core';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { DrawingListItemComponent } from 'libs/drawings/src/lib/components/drawing-list-item/drawing-list-item.component';
 
 @Component({ template: '' })
 class FakeComponent {}
 
+@Directive({
+  // tslint:disable-next-line:directive-selector
+  selector: '[uniqueDrawingName]',
+  providers: [
+    {
+      provide: NG_ASYNC_VALIDATORS,
+      useExisting: forwardRef(() => UniqueDrawingNameValidatorStubDirective),
+      multi: true
+    }
+  ]
+})
+class UniqueDrawingNameValidatorStubDirective {
+// tslint:disable-next-line: no-input-rename
+  @Input('uniqueDrawingName') originalName;
+  validate = (control: AbstractControl) => control.value === 'NON-UNIQUE-NAME' ? of({ uniqueName: true }) : of(null);
+}
+
+@Directive({ selector: '[mepBusy]' })
+class BusyStubDirective {
+  @Input() mepBusy;
+  @Input() mepBusySize;
+}
+
 describe('TakeoffComponent', () => {
   let component: TakeoffComponent;
   let fixture: ComponentFixture<TakeoffComponent>;
-
 
   let MEPCanvasStub: IMEPCanvas;
   let mockDrawings;
@@ -76,7 +105,7 @@ describe('TakeoffComponent', () => {
     name: 'mockCommand'
   };
 
-  takeoffFacadeStub = <any> {
+  takeoffFacadeStub = <any>{
     loaded$: of([]),
     allTakeoff$: of([]),
     loadAll(id: any) {},
@@ -87,10 +116,11 @@ describe('TakeoffComponent', () => {
     activeCommand$: of(mockCommand),
     addCanvasCommand(command: any) {},
     changeScale(scale: any) {},
-    clearCanvasCommand() {}
-  }
+    clearCanvasCommand() {},
+    collapseTicksheetPanel() {}
+  };
 
-  drawingFacadeStub = <any> {
+  drawingFacadeStub = <any>{
     loaded$: of([]),
     loadAll() {},
     allDrawingScales$: of([]),
@@ -125,11 +155,11 @@ describe('TakeoffComponent', () => {
     allDrawings$: of(mockDrawings),
     loadAllScales() {},
     editDrawingScale(drawingId: string, newScale: any, oldScale: any) {}
-  }
+  };
 
-  estimatesFacadeStub = <any> {
+  estimatesFacadeStub = <any>{
     selectedEstimates$: of({})
-  }
+  };
 
   MEPCanvasStub = {
     init: (options: any) => true,
@@ -143,11 +173,7 @@ describe('TakeoffComponent', () => {
     changeTool: (mode: any) => null,
     drawTestShape: (testShapes: any, backgroundUrl: string) => null,
     setBackgroundImage: (imageUrl: string) => null,
-    loadAnnotations: (
-      annotations: any,
-      notify: boolean,
-      defaultSelectedId: string
-    ) => null,
+    loadAnnotations: (annotations: any, notify: boolean, defaultSelectedId: string) => null,
     toggleShadows: (state: boolean) => null,
     setPolarMode: (state: boolean) => null,
     hideAnnotations: () => null,
@@ -211,21 +237,16 @@ describe('TakeoffComponent', () => {
     }
   ];
 
-  beforeEach(() => {
-
-
-    beforeEach(async(() => {
-      const routes: Routes = [
-        { path: 'summary', component: FakeComponent },
-
-      ];
-
+  beforeEach(async(() => {
+    const routes: Routes = [{ path: 'summary', component: FakeComponent }];
 
     TestBed.configureTestingModule({
       declarations: [
         TakeoffComponent,
         ToolbarComponent,
         DrawingSelectComponent,
+        DrawingListComponent,
+        DrawingListItemComponent,
         CanvasComponent,
         ContextMenuComponent,
         EditObjectComponent,
@@ -235,11 +256,15 @@ describe('TakeoffComponent', () => {
         EditStyleComponent,
         EditTakeoffComponent,
         EditTextComponent,
+        FileUploadComponent,
         HoverPanelComponent,
         DrawingScaleComponent,
         DrawingRotationComponent,
         FilterTakeoffComponent,
         NotificationPanelComponent,
+        BusyStubDirective,
+        FakeComponent,
+        UniqueDrawingNameValidatorStubDirective,
         MockComponent(TakeoffTicksheetComponent),
         MockComponent(TicksheetTotalsComponent)
       ],
@@ -250,22 +275,26 @@ describe('TakeoffComponent', () => {
         DxDataGridModule,
         DxColorBoxModule,
         DxSelectBoxModule,
+        DxFileUploaderModule,
         DxTextBoxModule,
         DxTooltipModule,
         DxDropDownBoxModule,
+        DxPopupModule,
+        DxListModule,
         DxTreeViewModule,
+        NgSelectModule,
         HttpClientTestingModule,
         RouterTestingModule.withRoutes(routes)
       ],
       providers: [
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         { provide: MEPCanvas, useValue: MEPCanvasStub },
-        { provide: PersistConfigService, useValue: {}},
-        { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub},
-        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub},
-        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub},
-       // { provide: Router, useValue: {} },
-       { provide: Router, useClass: routes },
+        { provide: PersistConfigService, useValue: {} },
+        { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
+        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+        // { provide: Router, useValue: {} },
+      //  { provide: Router, useValue: routes },
         { provide: HotkeysService, useFactory: () => ({ add: () => {} }) }
       ]
     }).compileComponents();
@@ -296,7 +325,6 @@ describe('TakeoffComponent', () => {
     component.onToolSelected(mockCommand);
 
     expect(takeoffFacadeStub.addCanvasCommand).toHaveBeenCalled();
-
   });
 
   it('should set active command onContextMenuEvent', () => {
@@ -323,14 +351,16 @@ describe('TakeoffComponent', () => {
   it('should react to a data change save event', () => {
     spyOn(takeoffFacadeStub, 'saveTakeoff');
 
-    component.onDataChanged({ action: 'save',
-    data: {
-      objects: [
-        { id: 1, name: 'object1', rawShape: '{"im":"json"}' },
-        { id: 2, name: 'object2', rawShape: '{"im":"json"}' },
-        { id: 3, name: 'object3', rawShape: '{"im":"json"}' }
-      ]
-    } });
+    component.onDataChanged({
+      action: 'save',
+      data: {
+        objects: [
+          { id: 1, name: 'object1', rawShape: '{"im":"json"}' },
+          { id: 2, name: 'object2', rawShape: '{"im":"json"}' },
+          { id: 3, name: 'object3', rawShape: '{"im":"json"}' }
+        ]
+      }
+    });
     expect(takeoffFacadeStub.saveTakeoff).toHaveBeenCalled();
   });
 
@@ -339,18 +369,13 @@ describe('TakeoffComponent', () => {
     component.onDataChanged({
       action: 'delete',
       data: {
-        objects: [
-          { id: 1, name: 'object1' },
-          { id: 2, name: 'object2' },
-          { id: 3, name: 'object3' }
-        ]
+        objects: [{ id: 1, name: 'object1' }, { id: 2, name: 'object2' }, { id: 3, name: 'object3' }]
       }
     });
     expect(takeoffFacadeStub.deleteTakeoff).toHaveBeenCalled();
   });
 
   it('should include the current drawing name as part of the secondary payload when saving the takeoff', () => {
-
     const facade: TakeoffFacade = TestBed.get(TakeoffFacade);
     const saveSpy = spyOn(facade, 'saveTakeoff');
     component.activeDrawing = { id: 'id', name: 'drawing-a' };
@@ -444,15 +469,41 @@ describe('TakeoffComponent', () => {
         cssIcon: 'far fa-meh'
       };
       toolsService = TestBed.get(ToolsService);
-      spyOn(toolsService, 'buildSimpleCommand').and.returnValue(
-        mockChangeScaleCommand
-      );
+      spyOn(toolsService, 'buildSimpleCommand').and.returnValue(mockChangeScaleCommand);
 
-     // component.onScaleChangedEvent(newScale);
-    //  expect(toolsService.buildSimpleCommand).toHaveBeenCalled();
+      // component.onScaleChangedEvent(newScale);
+      //  expect(toolsService.buildSimpleCommand).toHaveBeenCalled();
       // expect(component.activeDrawing.scale).toBe(newScale);
       // expect(component.activeCommand).toBe(mockChangeScaleCommand);
     });
+
+    it('should display a loading spinner if ticksheet outputs a true loading event', ()=>{
+      component.onTicksheetLoadingEvent(true);
+      expect(component.loading).toBeTruthy();
+    });
+
+    it('should hide the loading spinner if ticksheet outputs a false loading event', ()=>{
+      component.onTicksheetLoadingEvent(false);
+      expect(component.loading).toBeFalsy();
+    });
+
+    it('should reset takeoff data on a drawing selected event', ()=>{
+     component.onDrawingSelected({id:'mockdrawing'});
+     expect(component.activeAnnotations).toBeNull();
+     expect(component.activeAuditTrail).toBeNull();
+     expect(component.activeDrawing.id).toBe('mockdrawing');
+    })
+
+    it('should handle scale change events', ()=>{
+      component.onScaleChangedEvent(false);
+      expect(component.editActiveScale).toBeFalsy();
+      expect(component.scaleChangedReload).toBeTruthy();
+    });
+
+    it('should hide the ticksheet panel on collapsePanel', ()=>{
+      component.collapsePanel();
+      expect(component.collapseVisible).toBeFalsy();
+    })
+
   });
-});
 });
