@@ -25,6 +25,9 @@ export class DataEntryComponent implements OnInit, OnChanges {
     @Output() onFocusEvent = new EventEmitter();    
     @Output() onFocusOutEvent = new EventEmitter();
 
+    // Experimental; remove when bs combo is ready
+    useBsCombo = false;
+
     ngOnChanges(changes: SimpleChanges) {
         //console.log("DataEntryComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
     }
