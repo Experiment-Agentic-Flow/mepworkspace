@@ -35,7 +35,8 @@
 <div *ngIf="isComboBox" [style.width]="logic.widthInPx" class="data-ctrl">
     <input-label *ngIf="logic.alwaysShowLabel" [label]="logic.label" inputId="{{id}}" [hasValue]="logic.hasValue" [alwaysShowLabel]="logic.alwaysShowLabel"></input-label>
     <div class="combo-box">
-        <combo-box id="{{id}}"
+        <combo-box *ngIf="!useBsCombo"
+                   id="{{id}}"
                    magicLabelHack="{{id}}-Label"
                    [includeMagicLabel]="logic.includeMagicLabel"
                    [alwaysShowLabel]="logic.alwaysShowLabel"
@@ -48,6 +49,14 @@
                    [selectedValue]="logic.comboBoxSelectedId"
                    (onSelected)="logic.onComboChanged($event)">
         </combo-box>
+        <!-- TODO: Handle focusout and OnItem -->
+        <bs-combo-box *ngIf="useBsCombo"
+                    [placeholder]="logic.showPlaceholders ? logic.label : ''"
+                    fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px"
+                    height="32px" width="100%" menuWidth="100%"
+                    [itemsSource]="logic.comboBoxSource" [selectedValue]="logic.comboBoxSelectedId">
+                    <!-- [disabled]="true" -->
+        </bs-combo-box>
     </div>
 </div>
 <!--When we have a checkboxComboBox, change this component out-->
