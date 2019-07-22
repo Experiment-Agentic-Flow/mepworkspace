@@ -37,7 +37,7 @@ export class FiltersComponent implements OnInit {
 
   constructor(
     private filtersStore: Store<fromESShellReducer.FiltersState>,
-    private productsStore: Store<fromESShellReducer.PLState>,
+    private productsStore: Store<fromESShellReducer.TreeViewState>,
     private readonly utilsService: UtilsService
   ) {}
 

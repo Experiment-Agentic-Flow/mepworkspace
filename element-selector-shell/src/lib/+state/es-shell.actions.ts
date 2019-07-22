@@ -13,7 +13,7 @@ export const changeFitting = createAction(
 );
 
 export const selectProductLine = createAction(
-  '[FiltersProductLines] SelectProductLine',
+  '[TreeView] SelectProductLine',
   props<{ selectedProductline: string }>()
 );
 /*
@@ -23,11 +23,11 @@ export const initialLoad = createAction(
 );*/
 
 export const loadManufacturersSuccess = createAction(
-  '[FiltersProductLines] Load manufacturers Success',
+  '[TreeView] Load manufacturers Success',
   props<{ manufacturers: FilterItem[] }>()
 );
 
 export const loadProductLinesSuccess = createAction(
-  '[FiltersProductLines] Load product lines Success',
+  '[TreeView] Load product lines Success',
   props<{ productLines: FilterItem[] }>()
 );

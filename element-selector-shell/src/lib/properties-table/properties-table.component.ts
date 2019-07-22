@@ -5,7 +5,6 @@ import { UtilsService } from '../utils/utils-service';
 import { SelectablePropertyArray } from '../utils/selectable-property';
 import { Property } from 'libs/shared/data-access-msds/src/lib/models/property';
 import { Subscription } from 'rxjs';
-import { SelectableItem } from '../utils/selectable-item';
 
 @Component({
   selector: 'contentselectorworkspacenew-properties-table',

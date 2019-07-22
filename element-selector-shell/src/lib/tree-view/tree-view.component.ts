@@ -15,7 +15,7 @@ export class TreeViewComponent implements OnInit {
   sub: Subscription;
 
   constructor(
-    private readonly productsStore: Store<fromESState.PLState>,
+    private readonly productsStore: Store<fromESState.TreeViewState>,
     private readonly filtersStore: Store<fromESState.FiltersState>
   ) {}
 

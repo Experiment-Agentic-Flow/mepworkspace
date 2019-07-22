@@ -2,7 +2,7 @@ import { NgModule, ErrorHandler } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ElementSelectorShellComponent } from './element-selector-shell/element-selector-shell.component';
 import { StoreModule } from '@ngrx/store';
-import { reducerFilters, reducerPLS } from './+state/es-shell.reducer';
+import { reducerFilters, reducerTreeView } from './+state/es-shell.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { ESEffects } from './+state/es-shell.effects';
 import { FiltersComponent } from './filters/filters.component';
@@ -30,8 +30,8 @@ import { SearchDirective } from '../../../util/src/lib/search.directive';
     DxListModule,
     SharedButtonsModule,
     EffectsModule.forFeature([ESEffects]),
-    StoreModule.forFeature('FiltersSelector', reducerFilters),
-    StoreModule.forFeature('ProductLinesSelector', reducerPLS),
+    StoreModule.forFeature('Filters', reducerFilters),
+    StoreModule.forFeature('TreeView', reducerTreeView),
     EffectsModule.forRoot([ESEffects]),
     SharedDataAccessMsdsModule
   ],
