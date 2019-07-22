@@ -2,7 +2,7 @@ import { NgModule, ErrorHandler } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ElementSelectorShellComponent } from './element-selector-shell/element-selector-shell.component';
 import { StoreModule } from '@ngrx/store';
-import { reducer } from './+state/es-shell.reducer';
+import { reducerFilters, reducerTreeView } from './+state/es-shell.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { ESEffects } from './+state/es-shell.effects';
 import { FiltersComponent } from './filters/filters.component';
@@ -19,6 +19,7 @@ import { SharedDataAccessMsdsModule } from '@contentselectorworkspacenew/shared/
 import { SharedButtonsModule } from '@contentselectorworkspacenew/shared/buttons';
 import { ErrorHandlerService } from './error-handler.service';
 import { UtilsService } from './utils/utils-service';
+import { InputDirective } from '../../../util/src/lib/input.directive';
 
 @NgModule({
   imports: [
@@ -29,7 +30,8 @@ import { UtilsService } from './utils/utils-service';
     DxListModule,
     SharedButtonsModule,
     EffectsModule.forFeature([ESEffects]),
-    StoreModule.forFeature('ElementSelector', reducer),
+    StoreModule.forFeature('Filters', reducerFilters),
+    StoreModule.forFeature('TreeView', reducerTreeView),
     EffectsModule.forRoot([ESEffects]),
     SharedDataAccessMsdsModule
   ],
@@ -37,7 +39,8 @@ import { UtilsService } from './utils/utils-service';
     ElementSelectorShellComponent,
     FiltersComponent,
     PropertiesTableComponent,
-    TreeViewComponent
+    TreeViewComponent,
+    InputDirective
   ],
   providers: [
     ErrorHandlerService,
