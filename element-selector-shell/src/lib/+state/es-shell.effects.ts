@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Actions, ofType } from '@ngrx/effects';
 import { createEffect } from '@ngrx/effects';
 import * as actions from '../+state/es-shell.actions';
-import { switchMap, map } from 'rxjs/operators';
+import { switchMap, map, take } from 'rxjs/operators';
 import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
 
 @Injectable()
@@ -24,7 +24,8 @@ export class ESEffects {
             actions.loadManufacturersSuccess({
               manufacturers: manufacturers
             })
-          )
+          ),
+          take(1)
         )
       )
     )
@@ -47,7 +48,8 @@ export class ESEffects {
             actions.loadProductLinesSuccess({
               productLines: productLines
             })
-          )
+          ),
+          take(1)
         )
       )
     )
