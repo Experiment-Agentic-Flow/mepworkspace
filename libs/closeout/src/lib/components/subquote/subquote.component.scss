@@ -11,7 +11,7 @@
 .subcontractor-name {
   font-weight: 600;
   font-size:14px;
-  padding-bottom: 14px;
+  padding-bottom: 12px;
   max-width: calc(100% - 45px);
   overflow-x: hidden;
   text-overflow: ellipsis;
@@ -24,6 +24,9 @@
   color: $col_trimble_blue_mid;
   width:60px;
   font-size: 10px;
+  height: 34px;
+  line-height: 29px;
+  vertical-align: middle;
 
   & span:not(.current-using):hover{
     text-decoration: underline;
@@ -69,6 +72,14 @@ label {
 
 .subquote-lumpsum-using{
   white-space: normal;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.lump-sum-label {
+  color: $col_gray_6;
+  font-size: 10px;
+  padding-bottom: 2px;
 }
 
 label.lumpSum-label{
