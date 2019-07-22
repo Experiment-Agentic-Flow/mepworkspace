@@ -8,7 +8,7 @@ import {
 import * as ESActions from './es-shell.actions';
 import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
 
-export interface PLState {
+export interface TreeViewState {
   manufacturers: FilterItem[];
   productLines: FilterItem[];
 }
@@ -19,7 +19,7 @@ export interface FiltersState {
   selectedProductLine: string;
 }
 
-export const initialPLState: PLState = {
+export const initialTreeViewState: TreeViewState = {
   manufacturers: [],
   productLines: []
 };
@@ -31,13 +31,9 @@ export const initialFiltersState: FiltersState = {
 };
 
 // SELECTORS
-export const getFiltersState = createFeatureSelector<FiltersState>(
-  'FiltersSelector'
-);
+export const getFiltersState = createFeatureSelector<FiltersState>('Filters');
 
-export const getPLState = createFeatureSelector<PLState>(
-  'ProductLinesSelector'
-);
+export const getPLState = createFeatureSelector<TreeViewState>('TreeView');
 
 export const getManufacturersAndPls = createSelector(
   getPLState,
@@ -55,7 +51,7 @@ export const getCurrentFitting = createSelector(
 // REDUCERS
 
 const productLinesReducer = createReducer(
-  initialPLState,
+  initialTreeViewState,
   on(ESActions.loadManufacturersSuccess, (state, { manufacturers }) => ({
     ...state,
     manufacturers: manufacturers
@@ -89,9 +85,9 @@ export function reducerFilters(
   return filtersReducer(state, action);
 }
 
-export function reducerPLS(
-  state: PLState | undefined,
+export function reducerTreeView(
+  state: TreeViewState | undefined,
   action: Action
-): PLState {
+): TreeViewState {
   return productLinesReducer(state, action);
 }
