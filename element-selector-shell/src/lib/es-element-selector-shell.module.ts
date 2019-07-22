@@ -19,7 +19,7 @@ import { SharedDataAccessMsdsModule } from '@contentselectorworkspacenew/shared/
 import { SharedButtonsModule } from '@contentselectorworkspacenew/shared/buttons';
 import { ErrorHandlerService } from './error-handler.service';
 import { UtilsService } from './utils/utils-service';
-import { SearchDirective } from '../../../util/src/lib/search.directive';
+import { InputDirective } from '../../../util/src/lib/input.directive';
 
 @NgModule({
   imports: [
@@ -40,7 +40,7 @@ import { SearchDirective } from '../../../util/src/lib/search.directive';
     FiltersComponent,
     PropertiesTableComponent,
     TreeViewComponent,
-    SearchDirective
+    InputDirective
   ],
   providers: [
     ErrorHandlerService,
