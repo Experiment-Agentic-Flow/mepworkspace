@@ -19,11 +19,6 @@ export const selectProductLine = createAction(
   '[Filters] SelectProductLine',
   props<{ selectedProductline: string }>()
 );
-/*
-export const initialLoad = createAction(
-  '[Filters] Initial load of manufacturers and Pls',
-  props<{ newDiscipline: string; newFitting: string }>()
-);*/
 
 export const loadManufacturersSuccess = createAction(
   '[Filters] Load manufacturers Success',
