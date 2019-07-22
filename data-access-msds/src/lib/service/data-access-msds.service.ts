@@ -57,7 +57,7 @@ export class DataAccessMsdsService {
     fitting: string
   ): Observable<Array<ProductLine>> {
     const url =
-      'https://dev-mepschemadataservice.mepdevelopment.com/api/v1/ProductLineCollections/list?CurrentPage=1&ItemsOnPage=500';
+      'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/ProductLineCollections/list?CurrentPage=1&ItemsOnPage=500';
 
     const list: Array<ProductLine> = new Array<ProductLine>();
     this.getBatchData(url).subscribe(data => {
@@ -89,7 +89,7 @@ export class DataAccessMsdsService {
     fitting: string
   ): Observable<Array<FilterItem>> {
     const url =
-      'https://dev-mepschemadataservice.mepdevelopment.com/api/v1/ManufacturerCollections/list?CurrentPage=1&ItemsOnPage=500';
+      'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/ManufacturerCollections/list?CurrentPage=1&ItemsOnPage=500';
     return this.readDataFromApi(url);
   }
 
@@ -121,7 +121,7 @@ export class DataAccessMsdsService {
     if (fitting && productLine) {
       let f = fitting.toUpperCase();
       let url =
-        'https://dev-mepschemadataservice.mepdevelopment.com/api/v1/ComponentCollections/list?CurrentPage=1&ItemsOnPage=500&Filters=' +
+        'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/ComponentCollections/list?CurrentPage=1&ItemsOnPage=500&Filters=' +
         encodeURIComponent(
           `item.data.category=${f}&&item.data.productLine=${productLine}`
         );
