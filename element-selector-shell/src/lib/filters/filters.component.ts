@@ -4,6 +4,7 @@ import { Store } from '@ngrx/store';
 import { UtilsService } from '../utils/utils-service';
 import * as fromESShellReducer from './../+state/es-shell.reducer';
 import * as fromESShellAction from './../+state/es-shell.actions';
+import { disciplines } from '@contentselectorworkspacenew/es/util';
 @Component({
   selector: 'contentselectorworkspacenew-filters',
   templateUrl: './filters.component.html',
@@ -11,14 +12,7 @@ import * as fromESShellAction from './../+state/es-shell.actions';
 })
 export class FiltersComponent implements OnInit {
   categories: FilterItem[] = [];
-
-  disciplines: FilterItem[] = [
-    {
-      id: 'PIPING',
-      name: 'Piping'
-    }
-  ];
-
+  disciplines = disciplines;
   searchModeOption = 'startsWith';
   searchExprOption = 'name';
   searchTimeoutOption = 0;
@@ -42,12 +36,6 @@ export class FiltersComponent implements OnInit {
 
   ngOnInit() {
     this.categories = this.utilsService.addFittingsCategories();
-    /* this.store.dispatch(
-      fromESShellAction.initialLoad({
-        newDiscipline: this.disciplines[0].id,
-        newFitting: this.categories[0].id
-      })
-    );*/
   }
 
   selectDiscipline(event) {

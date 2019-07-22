@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Actions, ofType } from '@ngrx/effects';
+import { Actions, ofType, act } from '@ngrx/effects';
 import { createEffect } from '@ngrx/effects';
 import * as actions from '../+state/es-shell.actions';
 import { switchMap, map } from 'rxjs/operators';
@@ -9,11 +9,7 @@ import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-
 export class ESEffects {
   loadManufacturers$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(
-        actions.changeFitting,
-        actions.changeDiscipline
-        //  actions.initialLoad
-      ),
+      ofType(actions.changeFitting, actions.changeDiscipline),
       map(action => ({
         discipline: action['newDiscipline'],
         fitting: action['newFitting']
@@ -32,11 +28,7 @@ export class ESEffects {
 
   loadPls$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(
-        actions.changeFitting,
-        actions.changeDiscipline
-        //  actions.initialLoad
-      ),
+      ofType(actions.changeFitting, actions.changeDiscipline),
       map(action => ({
         discipline: action['newDiscipline'],
         fitting: action['newFitting']
