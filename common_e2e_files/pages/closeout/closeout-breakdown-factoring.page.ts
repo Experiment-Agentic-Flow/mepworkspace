@@ -10,6 +10,7 @@ export class CloseoutBreakdownFactoringPage {
     // text    
     definingBreakdownsText = element(by.css('[class="breakdown-header"]'));    
     systemBreakdownText = element.all(by.tagName('h4')).get(1);
+    drawingBreakdownText = element.all(by.tagName('h4')).get(1);
 
     // Buttons
     addABreakdownButton = element(by.id('btnAddBreakdown'));
@@ -19,6 +20,7 @@ export class CloseoutBreakdownFactoringPage {
 
     // Breakdown list
     systemBreakdown = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(0);
+    drawingBreakdown = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(1);
     
 
         
@@ -68,6 +70,24 @@ export class CloseoutBreakdownFactoringPage {
         browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.systemBreakdownText);
 
         return this.systemBreakdownText.getText();
+
+    };
+
+    public selectDrawingBreakdown(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.drawingBreakdown);
+
+        this.drawingBreakdown.click();
+
+    };
+
+    public returnDrawingBreakdownText(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.drawingBreakdownText);
+
+        return this.drawingBreakdownText.getText();
 
     };
  

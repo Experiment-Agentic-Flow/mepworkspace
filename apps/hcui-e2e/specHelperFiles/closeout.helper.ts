@@ -689,6 +689,51 @@ export class CloseoutHelper {
         let result = closeoutBreakdownFactoringPage.returnSystemBreakdownText();
 
         return result;
+
+    };
+
+    public closeoutLaborBreakdownFactoringAddDrawingBreakdown(): any {
+
+        let uploadDrawingsPage = new UploadDrawingsPage();
+        let systemsPicklistPage = new SystemsPicklistPage();
+        let headerPage = new HeaderPage();
+        let closeoutPage = new CloseoutPage();
+        let closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+        
+        uploadDrawingsPage.clickContinueWithoutDrawingsLink();
+
+        systemsPicklistPage.clickAddSystemsButton();
+
+        systemsPicklistPage.selectChilledWaterReturnAddSystem();
+
+        // this causes the screen to scroll to the bottom of the page
+        browser.executeScript('window.scrollTo(0,10000)');
+
+        systemsPicklistPage.clickSaveSystemButton();
+
+        systemsPicklistPage.clickNextBeginTakeoffButton();
+
+        headerPage.clickMenuOnTakeoffScreenButton();
+
+        headerPage.clickCloseoutLinkOnMenuOnTakeoffScreen();
+
+        closeoutPage.clickBreakdownFactoringStartButton();
+        
+        closeoutBreakdownFactoringPage.clickAddABreakdownButton()
+
+        closeoutBreakdownFactoringPage.clickBreakdownDropdown();
+
+        closeoutBreakdownFactoringPage.selectDrawingBreakdown();
+
+    };
+
+    public verifyCloseoutLaborBreakdownFactoringAddDrawingBreakdown(): any {
+
+        let closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+        
+        let result = closeoutBreakdownFactoringPage.returnDrawingBreakdownText();
+
+        return result;
     };
 
 }; // end CloseoutHelper
