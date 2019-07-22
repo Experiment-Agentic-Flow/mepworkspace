@@ -54,11 +54,6 @@ const elementSelectorReducer = createReducer(
     ...state,
     fitting: newFitting
   })),
-  /*  on(ESActions.initialLoad, (state, { newDiscipline, newFitting }) => ({
-    ...state,
-    discipline: newDiscipline,
-    fitting: newFitting
-  })),*/
   on(ESActions.loadManufacturersSuccess, (state, { manufacturers }) => ({
     ...state,
     manufacturers: manufacturers
