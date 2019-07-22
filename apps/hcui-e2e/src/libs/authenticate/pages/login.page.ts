@@ -15,6 +15,7 @@ export class LoginPage {
         await this.signInButton.click();
         const estimatesUrl = browser.baseUrl + '/estimates';
         const customersUrl = browser.baseUrl + '/customers';
-        await browser.wait(ExpectedConditions.or(ExpectedConditions.urlIs(estimatesUrl),ExpectedConditions.urlIs(customersUrl)), 12000);
+        const eulaUrl = browser.baseUrl + '/eula';
+        await browser.wait(ExpectedConditions.or(ExpectedConditions.urlIs(estimatesUrl),ExpectedConditions.urlIs(customersUrl),ExpectedConditions.urlIs(eulaUrl)), 12000);
     }
 }
