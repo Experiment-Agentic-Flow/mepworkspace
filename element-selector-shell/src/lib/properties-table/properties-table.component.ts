@@ -3,10 +3,10 @@ import { ESState } from '../+state/es-shell.reducer';
 import { Store, select } from '@ngrx/store';
 import * as fromESState from '../+state/es-shell.reducer';
 import { UtilsService } from '../utils/utils-service';
-import { SelectablePropertyArray } from '../utils/selectable-property';
+import { SelectableProperty } from '../utils/selectable-property';
 import { Property } from 'libs/shared/data-access-msds/src/lib/models/property';
 import { Subscription } from 'rxjs';
-import { SelectableItem } from '../utils/selectable-item';
+import { categories } from '@contentselectorworkspacenew/es/util';
 
 @Component({
   selector: 'contentselectorworkspacenew-properties-table',
@@ -17,7 +17,7 @@ export class PropertiesTableComponent implements OnInit {
   url: string;
   number = 0;
 
-  selectableProperties: SelectablePropertyArray = {};
+  selectableProperties: SelectableProperty = {};
   properties: Property[] = [];
   sub: Subscription;
 
@@ -30,9 +30,7 @@ export class PropertiesTableComponent implements OnInit {
     this.sub = this.store
       .pipe(select(fromESState.getCurrentFitting))
       .subscribe(async selectedData => {
-        this.properties = this.utilsService.categories.get(
-          selectedData.fitting
-        );
+        this.properties = categories.get(selectedData.fitting);
         this.selectableProperties = {};
         this.selectableProperties = await this.utilsService.getSelectableProperties(
           selectedData.fitting,
