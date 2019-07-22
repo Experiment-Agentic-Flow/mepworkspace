@@ -153,13 +153,16 @@ export class DataAccessMsdsService {
       pageToken: false,
       pageNumber: 1
     }).pipe(
+      map(batch => ({
+        data: batch['data']
+      })),
       reduce((accumulated, newBatch) => {
         if (accumulated) {
-          newBatch['data'] = accumulated['data'].concat(newBatch['data']);
+          newBatch.data = accumulated.data.concat(newBatch.data);
         }
         return newBatch;
       }),
-      map(result => result['data'])
+      map(result => result.data)
     );
   }
 
