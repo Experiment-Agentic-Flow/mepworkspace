@@ -54,7 +54,17 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
     //public systemCostTypes: CostType[] = [];
     private nameof = <T>(name: keyof T) => name;
 
-    constructor(private rowHelper: RowHelper, private itemRowService: ItemRowService){}
+    constructor(
+        private readonly rowHelper: RowHelper, 
+        private readonly itemRowService: ItemRowService){
+
+        this.itemRowService.rowCreated.subscribe((data: ItemVM) => {
+            if (data == this.item) {
+                // Do it regardless collapsed or not
+                this.menuItems[0].visible = true;
+            }
+        });
+    }
 
     ngOnChanges(changes: SimpleChanges) {
         //console.log("ItemRowContainerComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
