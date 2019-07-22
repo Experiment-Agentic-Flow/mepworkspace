@@ -50,7 +50,7 @@ export const getCurrentFitting = createSelector(
 
 // REDUCERS
 
-const productLinesReducer = createReducer(
+const treeViewReducer = createReducer(
   initialTreeViewState,
   on(ESActions.loadManufacturersSuccess, (state, { manufacturers }) => ({
     ...state,
@@ -89,5 +89,5 @@ export function reducerTreeView(
   state: TreeViewState | undefined,
   action: Action
 ): TreeViewState {
-  return productLinesReducer(state, action);
+  return treeViewReducer(state, action);
 }
