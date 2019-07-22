@@ -16,16 +16,16 @@ export const changeFitting = createAction(
 );
 
 export const selectProductLine = createAction(
-  '[Filters] SelectProductLine',
+  '[TreeView] SelectProductLine',
   props<{ selectedProductline: string }>()
 );
 
 export const loadManufacturersSuccess = createAction(
-  '[Filters] Load manufacturers Success',
+  '[TreeView] Load manufacturers Success',
   props<{ manufacturers: FilterItem[] }>()
 );
 
 export const loadProductLinesSuccess = createAction(
-  '[Filters] Load product lines Success',
-  props<{ productLines: ProductLine[] }>()
+  '[TreeView] Load product lines Success',
+  props<{ productLines: FilterItem[] }>()
 );

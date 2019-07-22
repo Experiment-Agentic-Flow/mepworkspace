@@ -30,7 +30,8 @@ export class FiltersComponent implements OnInit {
   ];
 
   constructor(
-    private store: Store<fromESShellReducer.ESState>,
+    private filtersStore: Store<fromESShellReducer.FiltersState>,
+    private productsStore: Store<fromESShellReducer.TreeViewState>,
     private readonly utilsService: UtilsService
   ) {}
 
@@ -39,7 +40,7 @@ export class FiltersComponent implements OnInit {
   }
 
   selectDiscipline(event) {
-    this.store.dispatch(
+    this.filtersStore.dispatch(
       fromESShellAction.changeDiscipline({
         newDiscipline: event.selectedItem.id
       })
@@ -47,7 +48,7 @@ export class FiltersComponent implements OnInit {
   }
 
   selectFitting(event) {
-    this.store.dispatch(
+    this.filtersStore.dispatch(
       fromESShellAction.changeFitting({
         newFitting: event.selectedItem.id
       })
