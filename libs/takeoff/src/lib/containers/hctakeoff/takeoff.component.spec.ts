@@ -437,44 +437,90 @@ describe('TakeoffComponent', () => {
       expect(component.displayHoverPanel).toBeFalsy();
     });
 
-    it('should set active drawing scale and create a change scale canvas command', () => {
-      component.activeDrawing = mockDrawings[0];
+    it('should handle notifyUser toolChangedCallBack', () => {
+      spyOn(component, 'handleToolChanged');
+      const event = { name: CANVAS_CALLBACK.toolChangedCallBack, data: {} };
+      component.onNotifyUser(event);
+      expect(component.handleToolChanged).toHaveBeenCalled();
+    });
 
-      const newScale = {
-        id: 'scale2',
-        name: "1' = 20 feet",
-        screenLength: 1.0,
-        scaleType: 'Engineering',
-        screenUoM: {
-          id: '5786b056abcf3357ba547080',
-          name: 'Inches',
-          abbreviation: 'In',
-          isMetric: false
-        },
-        drawingLength: 20.0,
-        drawingUoM: {
-          id: '57868145abcf3357ba547073',
-          name: 'Feet',
-          abbreviation: 'ft',
-          isMetric: false
-        },
-        order: 201
-      };
-      const mockChangeScaleCommand: CanvasCommand = {
-        type: TOOL_TYPE.simple,
-        command: COMMAND.setDrawingScale,
-        commandArgs: newScale,
-        category: TOOL_CATEGORY.commands,
-        name: 'setDrawingScale',
-        cssIcon: 'far fa-meh'
-      };
-      toolsService = TestBed.get(ToolsService);
-      spyOn(toolsService, 'buildSimpleCommand').and.returnValue(mockChangeScaleCommand);
+    it('should handle notifyUser continueRunCallBack', () => {
+      spyOn(component, 'handleContinueRun');
+      const event = { name: CANVAS_CALLBACK.continueRunCallBack, data: {} };
+      component.onNotifyUser(event);
+      expect(component.handleContinueRun).toHaveBeenCalled();
+    });
 
-      // component.onScaleChangedEvent(newScale);
-      //  expect(toolsService.buildSimpleCommand).toHaveBeenCalled();
-      // expect(component.activeDrawing.scale).toBe(newScale);
-      // expect(component.activeCommand).toBe(mockChangeScaleCommand);
+    it('should handle notifyUser runContinuedSuccessfullyCallBack', () => {
+      spyOn(component, 'handleRunContinuedSuccessfully');
+      const event = { name: CANVAS_CALLBACK.runContinuedSuccessfullyCallBack, data: {} };
+      component.onNotifyUser(event);
+      expect(component.handleRunContinuedSuccessfully).toHaveBeenCalled();
+    });
+
+
+    it('should handle notifyUser linkedViewInitialPointPlaced', () => {
+      spyOn(component, 'handleLinkedViewInitial');
+      const event = { name: CANVAS_CALLBACK.linkedViewInitialPointPlaced, data: {} };
+      component.onNotifyUser(event);
+      expect(component.handleLinkedViewInitial).toHaveBeenCalled();
+    });
+
+    it('should handle notifyUser linkedViewSecondaryPointPlaced', () => {
+      spyOn(component, 'handleLinkedViewSecondary');
+      const event = { name: CANVAS_CALLBACK.linkedViewSecondaryPointPlaced, data: {} };
+      component.onNotifyUser(event);
+      expect(component.handleLinkedViewSecondary).toHaveBeenCalled();
+    });
+
+
+    //refactor out notify from takeoff, change to call logger service
+    // it('should handle notifyUser notifyActionPreventedCallBack', () => {
+    //   notify = TestBed.get(notify);
+    //   spyOn(toolsService, 'buildSimpleCommand').and.returnValue(mockChangeScaleCommand);
+    //   const event = { name: CANVAS_CALLBACK.notifyActionPreventedCallBack, data: {} };
+    //   component.onNotifyUser(event);
+    //   expect(component.handleLinkedViewSecondary).toHaveBeenCalled();
+    // });
+
+
+    it('should handle notifyUser cancelRunCallBack', () => {
+      spyOn(component, 'clearActiveCommand');
+      spyOn(component, 'clearNotificationMessage');
+      component.activeCommandId = 'activeCommandId';
+      const event = { name: CANVAS_CALLBACK.cancelRunCallBack, data: {} };
+      component.onNotifyUser(event);
+      expect(component.clearActiveCommand).toHaveBeenCalled();
+      expect(component.clearNotificationMessage).toHaveBeenCalled();
+    });
+
+    it('should handle notifyUser presentCalibratedScaleCallBack', () => {
+      spyOn(component, 'clearActiveCommand');
+      component.activeCommandId = 'activeCommandId';
+      const event = { name: CANVAS_CALLBACK.presentCalibratedScaleCallBack, data: {calculatedScale: {name:'calcScale'}} };
+      component.onNotifyUser(event);
+      expect(component.clearActiveCommand).toHaveBeenCalled();
+      expect(component.calculatedScale.name).toBe('calcScale');
+    });
+
+    it('should handle notifyUser calibrationCompleteCallBack', () => {
+      spyOn(component, 'clearActiveCommand');
+      component.activeCommandId = 'activeCommandId';
+      const event = { name: CANVAS_CALLBACK.calibrationCompleteCallBack, data: {calculatedScale: {name:'calcScale'}} };
+      component.onNotifyUser(event);
+      expect(component.clearActiveCommand).toHaveBeenCalled();
+    });
+
+    it('should handle notifyUser startLoadScreenCallBack', () => {
+      const event = { name: CANVAS_CALLBACK.startLoadScreenCallBack, data: {} };
+      component.onNotifyUser(event);
+      expect(component.loading).toBeTruthy();
+    });
+
+    it('should handle notifyUser completeLoadScreenCallBack', () => {
+      const event = { name: CANVAS_CALLBACK.completeLoadScreenCallBack, data: {} };
+      component.onNotifyUser(event);
+      expect(component.loading).toBeFalsy();
     });
 
     it('should display a loading spinner if ticksheet outputs a true loading event', ()=>{
@@ -498,6 +544,73 @@ describe('TakeoffComponent', () => {
       component.onScaleChangedEvent(false);
       expect(component.editActiveScale).toBeFalsy();
       expect(component.scaleChangedReload).toBeTruthy();
+    });
+
+    it('should handle calibrate scale events', () => {
+
+
+      const mockChangeScaleCommand: CanvasCommand = {
+        type: TOOL_TYPE.simple,
+        command: COMMAND.setDrawingScale,
+        commandArgs: null,
+        category: TOOL_CATEGORY.commands,
+        name: 'setDrawingScale',
+        cssIcon: 'far fa-meh'
+      };
+      toolsService = TestBed.get(ToolsService);
+      spyOn(toolsService, 'buildSimpleCommand').and.returnValue(mockChangeScaleCommand);
+      spyOn(component, 'setActiveCommand');
+
+      component.onCalibrateScaleEvent(null);
+     expect(toolsService.buildSimpleCommand).toHaveBeenCalled();
+     expect(component.setActiveCommand).toHaveBeenCalled();
+    });
+
+    it('should handle on Calibrate Known Length Changed Event', () => {
+
+
+      const mockChangeScaleCommand: CanvasCommand = {
+        type: TOOL_TYPE.simple,
+        command: COMMAND.setDrawingScale,
+        commandArgs: null,
+        category: TOOL_CATEGORY.commands,
+        name: 'setDrawingScale',
+        cssIcon: 'far fa-meh'
+      };
+      toolsService = TestBed.get(ToolsService);
+      spyOn(toolsService, 'buildSimpleCommand').and.returnValue(mockChangeScaleCommand);
+      spyOn(component, 'setActiveCommand');
+
+      component.onCalibrateKnownLengthChangedEvent(null);
+     expect(toolsService.buildSimpleCommand).toHaveBeenCalled();
+     expect(component.setActiveCommand).toHaveBeenCalled();
+    });
+
+    it('should handle on Ticksheet Event', () => {
+
+      spyOn(component, 'setActiveCommand');
+
+      component.onTicksheetEvent({command:null});
+
+     expect(component.setActiveCommand).toHaveBeenCalled();
+    });
+
+    it('should handle on Hover Panel Event', () => {
+
+      spyOn(component, 'selectDrawingById');
+
+      component.onHoverPanelEvent('id');
+
+     expect(component.selectDrawingById).toHaveBeenCalled();
+    });
+
+    it('should handle on RotationChangedEvent', () => {
+
+      component.activeDrawing = {rotation:180}
+
+      component.onRotationChangedEvent(null);
+
+     expect(component.currentRotation).toBe(180);
     });
 
     it('should hide the ticksheet panel on collapsePanel', ()=>{
