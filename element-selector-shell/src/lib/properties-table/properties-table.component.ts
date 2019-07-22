@@ -28,7 +28,7 @@ export class PropertiesTableComponent implements OnInit {
   ngOnInit() {
     this.sub = this.store
       .pipe(select(fromESState.getCurrentFitting))
-      .subscribe(async selectedData => {
+      .subscribe(selectedData => {
         this.properties = categories.get(selectedData.fitting);
         this.selectableProperties = {};
         if (selectedData.productline) {
@@ -37,8 +37,6 @@ export class PropertiesTableComponent implements OnInit {
             selectedData.productline
           );
         }
-
-        console.log(this.selectableProperties);
       });
   }
 
