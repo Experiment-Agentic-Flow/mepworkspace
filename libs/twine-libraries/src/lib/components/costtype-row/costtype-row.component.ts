@@ -62,6 +62,9 @@ export class CosttypeRowComponent implements OnInit {
   public costTypeNameMaxLength = CostTypeDto.constraints.name.maxLength;
   public costTypeNameMinLength = CostTypeDto.constraints.name.minLength;
 
+  // Experimental; remove when bs combo is ready
+  useBsCombo = false;
+
   constructor(private costTypesFacade: CosttypesFacade) {
     this.name = new TextInputLogic();
     // TODO: Use validatorXXX here!

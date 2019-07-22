@@ -14,7 +14,7 @@ import {
 } from '@hcworkspace/persist';
 import { of, BehaviorSubject } from 'rxjs';
 import { FormsModule } from '@angular/forms';
-import { DrawingsConfig, DrawingsFacade } from '@hcworkspace/drawings';
+import { DrawingsConfig, DrawingsFacade, EditDrawingOrder } from '@hcworkspace/drawings';
 import { DataPersistence } from '@nrwl/nx';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Component, Input } from '@angular/core';
@@ -154,7 +154,9 @@ describe('TakeoffTicksheetComponent', () => {
     resetSelectedPicklist() {},
     loadedFlatSystems$: of([]),
     allFlatSystems$: of([]),
-    takeoffItemPricing$: of([])
+    takeoffItemPricing$: of([]),
+    addCustomSize() {},
+    selectItemSize(val, idx) {}
   };
 
   beforeEach(async(() => {
@@ -472,6 +474,97 @@ describe('TakeoffTicksheetComponent', () => {
   
       expect(scaleInstructions).toBeUndefined();
     });
+
+
+    it('should execute item size chagned b', () => {
+
+      class Stub {
+        dummy(p1) {}
+      };
+
+      const mkc = new Stub();
+      const mypy = spyOn(mkc, 'dummy');
+      const pick = TestBed.get(PicklistsFacade);
+      const spya = spyOn(pick, 'selectItemSize');
+      const spy = spyOn(component.loadingEvent, 'emit');
+
+      const event = { tag: false};
+      const ekp = { data: {quantity: 0}, row: {rowIndex: {}}};
+      component.itemSizeChanged(event, ekp, mkc.dummy);
+      expect(spya).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalled();
+    });
+
+
+    it('should execute item size chagned', () => {
+
+      class Stub {
+        dummy(p1) {}
+      };
+
+      const mkc = new Stub();
+      const mypy = spyOn(mkc, 'dummy');
+      const pick = TestBed.get(PicklistsFacade);
+      //const spy = spyOn(pick, 'selectItemSize');
+      const spy = spyOn(component.loadingEvent, 'emit');
+
+      const event = { tag: 'a'};
+      const ekp = { data: {quantity: 0}};
+      component.itemSizeChanged(event, ekp, mkc.dummy);
+      expect(spy).toHaveBeenCalled();
+    });
+
+
+
+    it('should create new size', () => {
+      const pick = TestBed.get(PicklistsFacade);
+      const spy = spyOn(pick, 'addCustomSize');
+      component.onCreateNewSize({}, true);
+      expect(spy).toHaveBeenCalled();
+    })
+
+    it('should cancel search', () => {
+      component.searchCancelItem( {});
+      expect(component.searchVisible).toBe(false);
+    })
+
+
+    it('should search create new item', () => {
+      component.searchCreateNewItem( {} );
+      expect(component.searchVisible).toBe(false);
+    });
+
+    it('should emit on scale change', () => {
+      const spy = spyOn(component.scaleChangedEvent, 'emit');
+      component.onScaleChangedEvent( {});
+      expect(spy).toHaveBeenCalled();
+    })
+
+    it('should emit on scale calibrate', () => {
+      const spy = spyOn(component.calibrateScaleEvent, 'emit');
+      component.onCalibrateScaleEvent( {});
+      expect(spy).toHaveBeenCalled();
+    });
+
+    it('should emit on cancel calibrate', () => {
+      const spy = spyOn(component.cancelCalibrateScaleEvent, 'emit');
+      component.onCancelCalibrateScaleEvent();
+      expect(spy).toHaveBeenCalled();
+    })
+
+    it('should emit on calibrate', () => {
+      const spy = spyOn(component.calibrateKnownLengthChangedEvent, 'emit');
+      component.onCalibrateKnownLengthChangedEvent({});
+      expect(spy).toHaveBeenCalled();
+
+    })
+
+    it('should set editing to true', () => {
+      component.rowClicked( { component: { editRow() {} }, rowType: {}  } );
+      expect(component.isGridClicked).toBe(true);
+    });
+
+
 
     it('should NOT display scale instructions when in graphical takeoff and the ticksheet panel is collapsed', async ()=> {
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
