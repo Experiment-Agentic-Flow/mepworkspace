@@ -350,7 +350,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
             // Relay the message
             this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, values: values});
             // TODO: Disable inputs if pending delete/duplicate?
-        } else if (fieldName === this.nameof<Item>("code")){
+        } else {
             // Relay the message
             this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, values: values});
         }
