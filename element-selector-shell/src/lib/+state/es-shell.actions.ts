@@ -27,5 +27,5 @@ export const loadManufacturersSuccess = createAction(
 
 export const loadProductLinesSuccess = createAction(
   '[TreeView] Load product lines Success',
-  props<{ productLines: FilterItem[] }>()
+  props<{ productLines: ProductLine[] }>()
 );
