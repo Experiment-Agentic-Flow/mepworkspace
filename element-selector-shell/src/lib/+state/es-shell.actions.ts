@@ -16,11 +16,6 @@ export const selectProductLine = createAction(
   '[TreeView] SelectProductLine',
   props<{ selectedProductline: string }>()
 );
-/*
-export const initialLoad = createAction(
-  '[Filters] Initial load of manufacturers and Pls',
-  props<{ newDiscipline: string; newFitting: string }>()
-);*/
 
 export const loadManufacturersSuccess = createAction(
   '[TreeView] Load manufacturers Success',

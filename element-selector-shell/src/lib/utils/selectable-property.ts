@@ -1,9 +1,5 @@
 import { SelectableItem } from './selectable-item';
 
-export class SelectablePropertyArray {
+export class SelectableProperty {
   [propertyName: string]: Array<SelectableItem>;
-}
-
-export class SelectablePropertySet {
-  [propertyName: string]: Set<SelectableItem>;
 }

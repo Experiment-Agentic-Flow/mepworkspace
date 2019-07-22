@@ -1,48 +1,21 @@
 import {
   Property,
   FilterItem,
-  DataAccessMsdsService
+  DataAccessMsdsService,
+  SelectableItem
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { Injectable } from '@angular/core';
-import {
-  SelectablePropertyArray,
-  SelectablePropertySet
-} from './selectable-property';
+import { SelectableProperty } from './selectable-property';
+import './array.extend';
+import { categories } from '@contentselectorworkspacenew/es/util';
 
 @Injectable()
 export class UtilsService {
   constructor(private service: DataAccessMsdsService) {}
 
-  categories: Map<string, Property[]> = new Map([
-    [
-      'Bend',
-      [
-        { propertyName: 'Type' },
-        { propertyName: 'Diameter1Description' },
-        { propertyName: 'Diameter2Description' }
-      ]
-    ],
-    [
-      'Flowpath',
-      [{ propertyName: 'Type' }, { propertyName: 'Diameter1Description' }]
-    ],
-    [
-      'Coupling',
-      [
-        { propertyName: 'Type' },
-        { propertyName: 'Diameter1Description' },
-        { propertyName: 'Diameter2Description' }
-      ]
-    ],
-    [
-      'Endpiece',
-      [{ propertyName: 'Type' }, { propertyName: 'Diameter1Description' }]
-    ]
-  ]);
-
   addFittingsCategories() {
     let categoriesList: FilterItem[] = [];
-    const categoriesKeys = Array.from(this.categories.keys());
+    const categoriesKeys = Array.from(categories.keys());
     categoriesKeys.forEach(key => {
       const category: FilterItem = {
         id: key,
@@ -57,25 +30,25 @@ export class UtilsService {
   async getSelectableProperties(
     fitting: string,
     productLine: string
-  ): Promise<SelectablePropertyArray> {
-    let properties = this.categories.get(fitting);
+  ): Promise<SelectableProperty> {
+    let properties = categories.get(fitting);
     let components = await this.service.getCollectionList(fitting, productLine);
 
     if (components && properties) {
-      let selectbaleItems: SelectablePropertySet = {};
+      let selectbaleItems: SelectableProperty = {};
       components.data.forEach((component: any) => {
         properties.forEach(property => {
           this.populatePropertySet(property, component, selectbaleItems);
         });
       });
 
-      let newSelectableItems: SelectablePropertyArray = {};
-      properties.forEach(prop => {
-        newSelectableItems[prop.propertyName] = Array.from(
-          selectbaleItems[prop.propertyName]
-        );
+      properties.forEach(property => {
+        selectbaleItems[property.propertyName] = selectbaleItems[
+          property.propertyName
+        ].sortSelectableItem();
       });
-      return newSelectableItems;
+
+      return selectbaleItems;
     }
     return {};
   }
@@ -88,11 +61,13 @@ export class UtilsService {
   private populatePropertySet(
     selectableProperty: Property,
     collection: any,
-    selectableProperties: SelectablePropertySet
+    selectableProperties: SelectableProperty
   ) {
     if (selectableProperty && collection) {
       if (!selectableProperties[selectableProperty.propertyName]) {
-        selectableProperties[selectableProperty.propertyName] = new Set();
+        selectableProperties[selectableProperty.propertyName] = new Array<
+          SelectableItem
+        >();
       }
 
       const catalogArticle = collection.attributeSets.catalogArticle.data;
@@ -101,10 +76,18 @@ export class UtilsService {
         selectableProperty.propertyName
       );
 
+      const sortingValueToAdd = this.service.getJsonProperty(
+        catalogArticle,
+        selectableProperty.sortingPropertyName
+      );
+
       if (valueToAdd) {
-        selectableProperties[selectableProperty.propertyName].add({
-          selectedItemValue: valueToAdd
-        });
+        selectableProperties[selectableProperty.propertyName].addSelectableItem(
+          {
+            selectedItemValue: valueToAdd,
+            sortingValue: sortingValueToAdd
+          }
+        );
       }
     }
   }
