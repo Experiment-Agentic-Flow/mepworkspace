@@ -62,7 +62,6 @@ export class UtilsService {
     let components = [];
     let newSelectableItems: SelectablePropertyArray = {};
     this.service.getCollectionList(fitting, productLine).subscribe(data => {
-      console.log(data);
       components = data;
 
       if (components && properties) {
