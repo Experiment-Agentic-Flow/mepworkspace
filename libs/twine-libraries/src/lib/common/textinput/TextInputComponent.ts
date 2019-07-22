@@ -236,6 +236,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
         return next != undefined;
     }
 
+    // DW: This just gets next input, but ignores next tabindex, hence may skip combo LHS to input!
     private getNextInputControl(activeElement: HTMLInputElement, reverseDirection: boolean = false): HTMLInputElement | undefined {
         let nextInput: HTMLInputElement | undefined = undefined;
 
