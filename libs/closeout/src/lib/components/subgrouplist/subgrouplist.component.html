@@ -23,12 +23,8 @@
           <mep-subquotelist [subContractors]=item.subContractors [currencyCode]="currencyCode"></mep-subquotelist>
           
         </div>
-        <div class="row">
-          <div class="col-12">
-            <!-- this is a the financial footer per each subcontractyor group; i.e. Paitners, Plumbers, Electricians  -->
-            <mep-subgroupfooter [subContractorGroup]=item (dataChanged)="footerDataChange($event)"></mep-subgroupfooter>
-          </div>
-        </div>
+        <!-- this is a the financial footer per each subcontractyor group; i.e. Paitners, Plumbers, Electricians  -->
+        <mep-subgroupfooter [subContractorGroup]=item (dataChanged)="footerDataChange($event)"></mep-subgroupfooter>
       </div>
     </div>
 
