@@ -15,14 +15,12 @@ export class SearchDirective {
   @HostListener('onItemClick', ['$event']) onItemClick(event) {
     let itemData = event.itemData;
     var selectedProductLine = '';
-    if (itemData.productLineList) {
-      if (itemData.productLineList.length === 1) {
-        selectedProductLine = itemData.productLineList[0].name;
-      }
-    } else {
+    if (!itemData.productLineList) {
       selectedProductLine = itemData.name;
     }
-    this.setSearcHBar(selectedProductLine);
+    if (selectedProductLine) {
+      this.setSearcHBar(selectedProductLine);
+    }
   }
 
   private setSearcHBar(searchText: string) {
