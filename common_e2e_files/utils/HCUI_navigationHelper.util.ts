@@ -8,6 +8,9 @@ import { UploadDrawingsHelper } from '../../apps/hcui-e2e/specHelperFiles/upload
 import { EstimateHelper } from '../../Apps/hcui-e2e/specHelperFiles/estimate.helper';
 import { SystemsHelper } from '../../Apps/hcui-e2e/specHelperFiles/systems.helper';
 import { HeaderPage } from '../pages/ui-common/header.page';
+import { AllEstimatesPage } from '../pages/estimates/allEstimates.page';
+import { CloseoutHelper } from '../../Apps/hcui-e2e/specHelperFiles/closeout.helper';
+import { SystemsPicklistPage } from '../../common_e2e_files/pages/picklists/systems-picklist.page';
 
 
 
@@ -44,18 +47,22 @@ export class HCUI_NavigationHelperUtil {
 
         // Create instance of LogonPage page object
         let logonHelper = new LogonHelper();
+        let allEstimatesPage = new AllEstimatesPage();
 
         // Logon as a valid user
         logonHelper.logon(usr, pwd);
 
         browser.ignoreSynchronization = false;
 
+        allEstimatesPage.clickAcceptCookieForTermsOfService();
+
+        allEstimatesPage.clickXForOnboardingAssistant();
+
     };
 
     
     public navigateToCreateEstimate(): any {
 
-        let menuPage = new MenuPage();
         let estimateHelper = new EstimateHelper();
         
         this.navigateToAllEstimatesPage();
@@ -103,6 +110,31 @@ export class HCUI_NavigationHelperUtil {
         this.navigateToCreateEstimate();
 
         menuPage.clickCloseoutLink();
+
+    };
+
+    public navigateToSummaryAfterCreatingTakeoff(): any {
+
+        let closeoutHelper = new CloseoutHelper();
+
+        this.navigateToAddSystem();
+
+        closeoutHelper.helperMethodToCreateTakeoff();
+
+    };
+
+    public navigateToCloseoutAfterGettingToTakeoffPage(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+        let headerPage = new HeaderPage();
+
+        this.navigateToAddSystem();
+
+        systemsPicklistPage.clickNextBeginTakeoffButton();
+
+        headerPage.clickMenuOnTakeoffScreenButton();
+
+        headerPage.clickCloseoutLinkOnMenuOnTakeoffScreen();
 
     };
     

@@ -1,7 +1,7 @@
 <div class="container-fluid w-100s m-0 p-0">
     <!--Title-->
     <div id="libraries-title" class="row w-100 m-0">
-        <combo-title title="Cost Libraries & System-Level Tables"
+        <combo-title title="Cost Libraries and System-Level Tables"
             i18n-title="Cost Libraries & System-Level Tables@@Libraries_CostLibrariesAndSystemLevelTables"
             isVisibleSearchIcon="true" style="width: 100%">
         </combo-title>
@@ -40,7 +40,7 @@
                 title="Cost Category">
                 Cost Category
             </div>
-            <div id="Cost-Type-label" class="col-4 cost-type-header" style="padding-left: 28px" data-toggle="tooltip" data-placement="top"
+            <div id="Cost-Type-label" class="col-4 cost-type-header" data-toggle="tooltip" data-placement="top"
                 title="Cost Type">
                 Cost Type
             </div>
@@ -54,11 +54,12 @@
            <div class="row align-items-center w-100 cost-type-rows m-0"*ngFor="let costType of costTypeData">
               <hcworkspace-costtype-row class="w-100" id="costcategory"
                                       [costType]="costType"
+                                      [isEnabled]= "costType.isNewCostType? !disableExistingRowsExceptNewRow : disableExistingRowsExceptNewRow"
                                       [moreMenuItems]="moreMenuItems"
                                       (onMoreMenu)="moreClicked($event, costType)"
                                       (onUpdatedRow)="costTypeUpdated($event)"
                                       (onNewRow)="costTypeAdded($event)"
-                                      >
+                                      (hasError)="hasError=$event">
               </hcworkspace-costtype-row>
            </div>
        </div>

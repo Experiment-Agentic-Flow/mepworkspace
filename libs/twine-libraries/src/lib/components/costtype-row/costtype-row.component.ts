@@ -50,6 +50,11 @@ export class CosttypeRowComponent implements OnInit {
   @Output() onUpdatedRow = new EventEmitter<CostType>();
   @Output() onMoreMenu = new EventEmitter<string>();
   @Input() moreMenuItems: DropdownItem[];
+  @Input() isEnabled: boolean;
+  @Output() hasError = new EventEmitter<Boolean>()
+
+  // ED: Added to fix prod compile error.   
+  @ViewChild('comboBoxCostType') comboBoxCostType: ComboBoxComponent;
 
   //public consts = costTypeConsts;
   moreItems: DropdownItem[] = [];
@@ -60,8 +65,12 @@ export class CosttypeRowComponent implements OnInit {
   public costTypeNameMaxLength = CostTypeDto.constraints.name.maxLength;
   public costTypeNameMinLength = CostTypeDto.constraints.name.minLength;
 
+  // Experimental; remove when bs combo is ready
+  useBsCombo = false;
+
   constructor(private costTypesFacade: CosttypesFacade) {
     this.name = new TextInputLogic();
+    // TODO: Use validatorXXX here!
     this.name.validateKey = () => this.validateNameKey();
     this.name.validateBlur = () => this.validateNameBlur();
     this.costTypesFacade.allCosttypes$.subscribe(results => {
@@ -78,7 +87,7 @@ export class CosttypeRowComponent implements OnInit {
   ngOnInit() {
     if (!this.costType)
       this.costType = new CostType();
-
+      
     this.name.setInitialValue(this.costType.name);
 
     var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
@@ -106,7 +115,7 @@ export class CosttypeRowComponent implements OnInit {
 
   validateCostTypeOrder(comboBoxComponent: any) {
     var comboComponent = comboBoxComponent as ComboBoxComponent;
-    if (comboComponent && this.costType.order == undefined && !comboComponent.selectedValue) {
+    if (comboComponent && this.costType.order == undefined) {
       comboComponent.isError = true;
       return false;
     }
@@ -115,18 +124,25 @@ export class CosttypeRowComponent implements OnInit {
     }
   }
 
-  ValidateDataBlur(event: KeyboardEvent, textBoxComponent: any, comboBxComponent: any) {
+  ValidateDataBlur(event: KeyboardEvent, textBoxComponent: any) {
     if (event.keyCode != Key.Tab) {
-      if (!(this.name.hasError && comboBxComponent.hasError)){
-        comboBxComponent.focused = false;
+      if (!(this.name.hasError && this.comboBoxCostType.hasError)){
+        this.comboBoxCostType.isError = false;
+        this.comboBoxCostType.focused = false;
         this.SaveOrUpdate();
       }
       if (this.name.hasError) {
         return;
       }
-      this.validateCostTypeOrder(comboBxComponent);
-      if (comboBxComponent.hasError) {
-        comboBxComponent.focused = true;
+      this.validateCostTypeOrder(this.comboBoxCostType);
+      if (this.comboBoxCostType.hasError && this.comboBoxCostType.selectedText == undefined) {
+        this.comboBoxCostType.focused = true;
+      }
+      else{
+        this.comboBoxCostType.focused = false;
+      }
+      if (this.comboBoxCostType.selectedText != undefined) {
+        return this.comboBoxCostType.isError = false;
       }
     }
   }
@@ -162,7 +178,7 @@ export class CosttypeRowComponent implements OnInit {
       //const costTypeDto = new CostTypeDto();
       const costTypeDto = this.costType.toDto();
       costTypeDto.name = name;
-      costTypeDto.order = parseInt(this.costTypeTemplate.id);
+      costTypeDto.order = this.costTypeTemplate.order;
       costTypeDto.displayNameCode = this.costTypeTemplate.displayNameCode;
 
       const dontMatch: string[] = ["code", "name", "order", "id", "iconName", "lastModified"];
@@ -204,8 +220,8 @@ export class CosttypeRowComponent implements OnInit {
     const trim = textLogic.value.trim();
     if (costField == undefined && trim == '')
       return;
-
-    if (costField == trim)
+      
+    if (costField == trim && this.costType.order == this.costTypeTemplate.order)
       return;
 
     // if the trim is diff from what the user entered, force the trim into the textInput
@@ -227,7 +243,7 @@ export class CosttypeRowComponent implements OnInit {
     });
 
     this.costType.name = this.name.value;
-    this.costType.order = parseInt(this.costTypeTemplate.id);
+    this.costType.order = this.costTypeTemplate.order;
     this.costTypesFacade.editCostType(this.costType, patch);
     this.onUpdatedRow.emit(this.costType);
   }
@@ -276,26 +292,19 @@ export class CosttypeRowComponent implements OnInit {
     if (this.name.value.length > this.costTypeNameMaxLength) {
       this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
       this.name.errorArgs = { maxLength: this.costTypeNameMaxLength };
-      
+      this.hasError.emit(true)
       return false;
     }
 
     if (this.name.value.length > 0 && this.name.value.length < this.costTypeNameMinLength) {
       this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
       this.name.errorArgs = { minLength: this.costTypeNameMinLength };
-      
+      this.hasError.emit(true)
       return false;
     }
 
-    if (this.name.hasValue) {
-      const res = this.name.value.isAlphaNumericSpecials();
-      if (!res) {
-        this.name.errorCode = 'FieldDataError_FieldMustBeSpecial';
-       
-        return false;
-      }
-    }
     this.name.errorCode = '';
+    this.hasError.emit(false)
     return true;
   }
 
@@ -323,14 +332,6 @@ export class CosttypeRowComponent implements OnInit {
         return false;
       }
 
-      if (this.name.hasValue) {
-        const res = this.name.value.isAlphaNumericSpecials();
-        if (!res) {
-          this.name.errorCode = 'FieldDataError_FieldMustBeSpecial';
-          return false;
-        }
-      }
-
       if (this.name.dirty && this.name.value != undefined) {
         let idInUse = this.allCostTypes.any(i => i.id === this.costType.id);
         if (!idInUse) {
@@ -339,6 +340,13 @@ export class CosttypeRowComponent implements OnInit {
         }
         if (this.name.hasError) return false;
       }
+
+      const nameInUse = this.allCostTypes && this.allCostTypes.any(r => r.id !== this.costType.id && r.name === this.name.value)
+      if(nameInUse){
+        this.name.errorCode = nameInUse ? 'FieldDataError_CostTypeAlreadyExists' : '';
+        this.name.errorArgs = {assetType : this.nomenclatureAssetTypeCostType}
+      }
+
     }
     if (this.name.hasError) return false;
 
@@ -353,7 +361,7 @@ export class CosttypeRowComponent implements OnInit {
     return this.costType.isNewCostType;
   }
 
-  get getColor() {
+  get getColor() { 
     if (this.isNewRow) {
       return 'rgb(207, 225, 238)';
     } else {

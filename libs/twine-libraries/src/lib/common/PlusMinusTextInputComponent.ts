@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, ViewChild, ChangeDetectorRef } from "@angular/core"
+import { Component, EventEmitter, Input, Output, ViewChild, ChangeDetectorRef, HostListener, ElementRef } from "@angular/core"
 import { Key } from "wijmo/wijmo"
 import { TextInputComponent } from "../common/textinput/TextInputComponent"
 import { ErrorMessagesComponent } from "../common/errormessages/ErrorMessagesComponent";
@@ -26,10 +26,10 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
     public hasMinimum: boolean;
     public increment: number;
 
-    constructor(changeDetectionRef: ChangeDetectorRef) {
+    constructor(changeDetectionRef: ChangeDetectorRef, private _el: ElementRef) {
         super(changeDetectionRef);
         if (this.maxLength == undefined) {
-            this.maxLength = 15;
+            this.maxLength = 1;
         }
 
         this.increment = 1;
@@ -124,39 +124,37 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
         this.textInput.focused = true;
         this.onClickMinusEvent.emit();
     }
+
     onKeyUp(event: KeyboardEvent) {
         //if (event.keyCode <= Key.Delete)
         //    console.log(`ti(${this.id}).onKeyUp: ${event.keyCode}`);
-        if (event.keyCode === Key.Enter) {
+        if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
             this.index.emit(this.textInput.value);
         }
     }
-    onFocusOut() {
-        //if (!this.textInput.tabDown)
-        {
-            this.inputBlur();
-            if (!this.textInput.hasError) {
-                this.editCompleted(event);
-                if (this.escapeKeyReverts)
-                    this.textInput.commitChanges();
 
-                this.setReadOnlyOnFocusIEFix(false);                
-                this.focusout.emit();
-            } else {
-                // on error, focus can be (optionally!) forced back to the input
-                if (this.restoreFocusOnError) {
-                    // Retain focus regardless tab down or not
-                    // FF requires setTimeout for focus to work
-                    setTimeout(() => {
-                        const input = document.getElementById(this.id) as HTMLInputElement;
-                        if (input)
-                            input.focus();
-                    }, 10);
-                } else {
-                    this.setReadOnlyOnFocusIEFix(false);
-                }
-            }
+    onKeyUpPlus(event: KeyboardEvent) {
+        if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+            this.onClickPlus(event);
         }
     }
 
+    onKeyUpMinus(event: KeyboardEvent) {
+        if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+            this.onClickMinus(event);
+        }
+    }
+
+    // Don't define onFocusOut unless it needs to override TextInputComponent's
+
+
+    @HostListener('keydown', ['$event'])
+    onKeyDown(event: KeyboardEvent) {
+        const charCode = (event.which) ? event.which : event.keyCode;
+        if (charCode > 31 && (charCode < 48 || charCode > 57)) {
+            return false;
+        }
+        return true;
+    }
 }
+

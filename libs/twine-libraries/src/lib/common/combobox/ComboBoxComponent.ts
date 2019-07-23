@@ -82,7 +82,8 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
     @Input() isErrorchangeStyle: boolean = false;
     //@Input() isCssNoBorder = false;
     @Input() cssBorderBottom: string;
-
+    @Input() required = false;
+    
     @Output() onFocusVisible = new EventEmitter<any>();
     @Output() OnFocusOutEvent = new EventEmitter();
     @Output() OnValidateSelectedValue = new EventEmitter<any>();
@@ -215,6 +216,10 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
 
         this.OnFocusEvent.emit();
         this.onFocusVisible.emit(this.id);
+
+        if(this.focused) {
+            this.isError = false;
+        }
 
         if (this.selectedText != undefined) {
             return this.isError = false;
@@ -353,14 +358,11 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
         if (event.keyCode === Key.Tab) {
             this.divCombo.focus();
             this.focused = true;
+            if(this.focused) {
+                this.isError = false;
+            }
             return;
-        }
-        if (this.hasError && event.keyCode === Key.Tab) {
-            this.divCombo.focus();
-            this.focused = true;
-            event.preventDefault();
-            event.stopPropagation();
-        }
+        }        
     }
 
     onFocusOut(event) {
@@ -377,8 +379,7 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
             if (this.OnFocusOutEvent) {
                 this.OnFocusOutEvent.emit();
             }
-        }
-        if (this.hasError) {
+        } else {
             this.divCombo.focus();
             this.focused = true;
             event.preventDefault();
@@ -393,11 +394,6 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
     }
 
     onFocusMethod(event) {
-        if (this.hasError) {
-            event.preventDefault();
-            event.stopPropagation();
-            this.focused = true;
-        }
         if (this.OnFocusEvent) {
             this.OnFocusEvent.emit();
         }

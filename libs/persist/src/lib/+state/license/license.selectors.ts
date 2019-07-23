@@ -41,8 +41,9 @@ const licenseSelected = createSelector(
 );
 
 const license = createSelector(
+  getLoaded,
   getLicenseState,
-  (state: LicenseState) => state.single
+  (isLoaded,  state: LicenseState) => isLoaded ? state.license : null
 );
 
 const licenseCheckedOut = createSelector(
@@ -68,6 +69,12 @@ const validationComplete = createSelector(
 const trialRequestSucceeded = createSelector(
   getLicenseState,
   (state: LicenseState) => state.trialRequestSucceeded
+);
+
+
+const trialExpired = createSelector(
+  getLicenseState,
+  (state: LicenseState) => state.trialExpired
 );
 
 const featureFlagsAcquired = createSelector(
@@ -102,6 +109,7 @@ export const licenseQuery = {
   licenseValid,
   validationComplete,
   trialRequestSucceeded,
+  trialExpired,
   featureFlagsAcquired,
   featureFlagData
 };

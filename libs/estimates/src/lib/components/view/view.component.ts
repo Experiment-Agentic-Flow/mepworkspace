@@ -2,7 +2,7 @@ import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/pers
 import { Component, OnInit } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { Estimate } from '@hcworkspace/persist';
-import { confirm, custom } from 'devextreme/ui/dialog';
+import { custom } from 'devextreme/ui/dialog';
 import { map } from 'rxjs/operators';
 import { ActivatedRoute } from '@angular/router';
 import { LogsFacade } from '@hcworkspace/logger';

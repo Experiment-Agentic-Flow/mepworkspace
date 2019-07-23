@@ -1,4 +1,4 @@
-import { TestBed, inject } from '@angular/core/testing';
+import { TestBed, inject, tick, fakeAsync } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { RestEstimateService } from './rest-estimate.service';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
@@ -11,7 +11,7 @@ import { Store } from '@ngrx/store';
 
 describe('RestEstimateService', () => {
   let httpTestingController: HttpTestingController;
-  const config: PersistConfig = <any>{ };
+  const config: PersistConfig = <any>{  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -35,6 +35,29 @@ describe('RestEstimateService', () => {
   it('should be created', inject([RestEstimateService], (service: RestEstimateService) => {
     expect(service).toBeTruthy();
   }));
+
+  describe('getEstimate', () => {
+
+    it('should make return the specified estimate from the server', () => {
+      const configStub = TestBed.get(PersistConfigService);
+      configStub.estimateURI = 'http://service/estimates'
+
+      const httpTestController: HttpTestingController = TestBed.get(HttpTestingController);
+      const subject = TestBed.get(RestEstimateService);
+
+      const emissions = []
+      subject.getEstimate('estimate-id').subscribe(e => emissions.push(e));
+
+      const req = httpTestController.expectOne({ 
+        url: 'http://service/estimates/estimate/estimate-id',
+        method: 'GET'
+      });
+
+      req.flush({ id: 'estimate-id'});
+
+      expect(emissions[0]).toEqual({ id: 'estimate-id' });
+    });
+  });
 
   describe('getFirstDrawingForEstimate', () => {
     it('should make get request to the correct endpoint', inject([RestEstimateService], (service: RestEstimateService) => {

@@ -12,16 +12,123 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
-    './src/**/spec18-missing-labor-warning-tests.e2e-spec.ts'
-  ],
+    // Rich new
+    //'./specs/logon.e2e-spec.ts'
+    //'./specs/create-estimate.e2e-spec.ts'
+    //'./specs/edit-estimate.e2e-spec.ts'
+    //'./specs/delete-estimate.e2e-spec.ts'
+    //'./specs/delete-all-auotmation-estimates.e2e-spec.ts'
+    //'./specs/upload-single-drawing.e2e-spec.ts'
+    //'./specs/verify-company-name.e2e-spec.ts'
+    //'./specs/verify-user-name.e2e-spec.ts'
+    //'./specs/add-system.e2e-spec.ts'
+    //'./specs/add-system-color-picker.e2e-spec.ts'
+    //'./specs/add-system-rename.e2e-spec.ts'
+    //'./specs/add-system-delete-picklist.e2e-spec.ts'
+    //'./specs/add-system-cancel.e2e-spec.ts'    
+    //'./specs/add-system-change-picklist.e2e-spec.ts'
+    //'./specs/add-system-add-picklist.e2e-spec.ts'
+    //'./specs/add-system-create-system-save.e2e-spec.ts'
+    //'./specs/add-system-create-system-cancel.e2e-spec.ts'
+    //'./specs/add-system-create-system-missing-info.e2e-spec.ts'
+    //'./specs/add-system-next-begin-takeoff.e2e-spec.ts'
+    //'./specs/add-system-delete-picklist-cancel.e2e-spec.ts'
+    //'./specs/add-system-remove-system.e2e-spec.ts'
+    //'./specs/add-system-cancel-remove-system.e2e-spec.ts'
+    //'./specs/closeout-labor.e2e-spec.ts'
+    //'./specs/closeout-labor-direct-labor.e2e-spec.ts'
+    //'./specs/closeout-labor-direct-labor-blended-rate-switch-use.e2e-spec.ts'
+    //'./specs/closeout-labor-direct-labor-crew-rate-default-option.e2e-spec.ts'
+    //'./specs/closeout-labor-direct-labor-crew-rate-switch-use.e2e-spec.ts'
+    //'./specs/closeout-labor-direct-labor-crew-rate-switch-cancel.e2e-spec.ts'
+    //'./specs/add-system-edit-system-cancel.e2e-spec.ts'
+    //'./specs/closeout-labor-direct-labor-crew-rate-edit-values.e2e-spec.ts'
+    //'./specs/closeout-labor-direct-labor-calculations-line-totals.e2e-spec.ts'
+    //'./specs/closeout-labor-direct-labor-calculations-crew-cost-per-hour.e2e-spec.ts'
+    //'./specs/closeout-labor-direct-labor-calculations-hours-total.e2e-spec.ts'
+    //'./specs/closeout-labor-direct-labor-calculations-labor-cost-total.e2e-spec.ts'
+    //'./specs/closeout-labor-direct-labor-footer-navigation-labor.e2e-spec.ts'
+    //'./specs/closeout-labor-indirect-labor.e2e-spec.ts'
+    //'./specs/closeout-labor-breakdown-factoring.e2e-spec.ts'
+    //'./specs/closeout-labor-indirect-labor-add-indirect-labor.e2e-spec.ts'
+    //'./specs/closeout-labor-indirect-labor-delete-indirect-labor.e2e-spec.ts'
+    //'./specs/closeout-labor-indirect-labor-edit-description.e2e-spec.ts'
+    './specs/closeout-labor-indirect-labor-total-indirect-labor-hours.e2e-spec.ts'
 
+    // Shubhada
+    //'./src/libs/drawings/specs/spec1-delete-drawings-tests.e2e-spec.ts'
+    //'./src/libs/summary/pricedItems/specs/grouped-priced-items-tests/spec2-grid-tests-when-items-are-grouped.e2e-spec.ts',
+
+  ],
   suites: {
-    //Drawings :  './src/**/drawings/specs/*.e2e-spec.ts',
-    //PricedItems: './src/**/pricedItems/specs/**/*.e2e-spec.ts',
-    //QuotedItems : './src/**/quotedItems/specs/*.e2e-spec.ts',
-    //Estimates : './src/**/estimates/specs/*.e2e-spec.ts',
-    //Common : './src/**/common/specs/*.e2e-spec.ts',
-    //Test : './src/**/pricedItems/specs/test.e2e-spec.ts',
+    Drawings:  './src/**/drawings/specs/*.e2e-spec.ts',
+    PricedItems: './src/**/pricedItems/specs/**/**/*.e2e-spec.ts',
+    Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
+    Common: './src/**/common/specs/*.e2e-spec.ts',
+
+    // Rich
+    allTestsSuite: [
+      //'./specs/*.e2e-spec.ts',
+      './specs/logon.e2e-spec.ts',
+      './specs/create-estimate.e2e-spec.ts',
+      './specs/edit-estimate.e2e-spec.ts',
+      './specs/delete-estimate.e2e-spec.ts',
+      './specs/delete-all-auotmation-estimates.e2e-spec.ts',
+      './specs/upload-single-drawing.e2e-spec.ts',
+      './specs/verify-company-name.e2e-spec.ts',
+      './specs/verify-user-name.e2e-spec.ts',
+      './specs/add-system*.e2e-spec.ts',
+      './specs/closeout-labor*.e2e-spec.ts',
+      './src/**/drawings/specs/*.e2e-spec.ts',
+      //'./src/**/pricedItems/specs/**/*.e2e-spec.ts',
+      './src/**/estimates/specs/*.e2e-spec.ts',
+      './src/**/common/specs/*.e2e-spec.ts',
+    ],
+
+    testSuiteHCUI: [
+      './specs/logon.e2e-spec.ts',
+      './specs/create-estimate.e2e-spec.ts',
+      './specs/edit-estimate.e2e-spec.ts',
+      './specs/delete-estimate.e2e-spec.ts',
+      './specs/delete-all-auotmation-estimates.e2e-spec.ts',
+      './specs/upload-single-drawing.e2e-spec.ts',
+      './specs/verify-company-name.e2e-spec.ts',
+      './specs/verify-user-name.e2e-spec.ts',
+      './specs/add-system.e2e-spec.ts',
+      './specs/add-system-color-picker.e2e-spec.ts',
+      './specs/add-system-rename.e2e-spec.ts',
+      './specs/add-system-delete-picklist.e2e-spec.ts',
+      './specs/add-system-cancel.e2e-spec.ts',
+      './specs/add-system-change-picklist.e2e-spec.ts',
+      './specs/add-system-add-picklist.e2e-spec.ts',
+      './specs/add-system-create-system-save.e2e-spec.ts',
+      './specs/add-system-create-system-cancel.e2e-spec.ts',
+      './specs/add-system-create-system-missing-info.e2e-spec.ts',
+      './specs/add-system-next-begin-takeoff.e2e-spec.ts',
+      './specs/add-system-delete-picklist-cancel.e2e-spec.ts',
+      './specs/add-system-remove-system.e2e-spec.ts',
+      './specs/add-system-cancel-remove-system.e2e-spec.ts',
+      './specs/closeout-labor.e2e-spec.ts',
+      './specs/closeout-labor-direct-labor.e2e-spec.ts',
+      './specs/closeout-labor-direct-labor-blended-rate-switch-use.e2e-spec.ts',
+      './specs/closeout-labor-direct-labor-crew-rate-default-option.e2e-spec.ts',
+      './specs/closeout-labor-direct-labor-crew-rate-switch-use.e2e-spec.ts',
+      './specs/closeout-labor-direct-labor-crew-rate-switch-cancel.e2e-spec.ts',
+      './specs/add-system-edit-system-cancel.e2e-spec.ts',
+      './specs/closeout-labor-direct-labor-crew-rate-edit-values.e2e-spec.ts',
+      './specs/closeout-labor-direct-labor-calculations-line-totals.e2e-spec.ts',
+      './specs/closeout-labor-direct-labor-calculations-crew-cost-per-hour.e2e-spec.ts',
+      './specs/closeout-labor-direct-labor-calculations-hours-total.e2e-spec.ts',
+      './specs/closeout-labor-direct-labor-calculations-labor-cost-total.e2e-spec.ts',
+      './specs/closeout-labor-direct-labor-footer-navigation-labor.e2e-spec.ts',
+      './specs/closeout-labor-indirect-labor.e2e-spec.ts',
+      './specs/closeout-labor-breakdown-factoring.e2e-spec.ts',
+      './specs/closeout-labor-indirect-labor-add-indirect-labor.e2e-spec.ts',
+      './specs/closeout-labor-indirect-labor-delete-indirect-labor.e2e-spec.ts',
+      './specs/closeout-labor-indirect-labor-edit-description.e2e-spec.ts',
+      './specs/closeout-labor-indirect-labor-total-indirect-labor-hours.e2e-spec.ts'
+      
+    ],
   },
 
   capabilities: {

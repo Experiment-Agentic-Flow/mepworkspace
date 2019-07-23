@@ -94,12 +94,12 @@ describe('Grouped Priced Items - Multi level grouping and total price summary Te
         
         const estimate = await seeder.createEstimate(estimateName, '0000001');
         
-        await seeder.seedDaataForEstimate(
+        await seeder.seedDataForEstimate(
             estimate,
             fileName1,
             dataArray.slice(0, 3));
 
-        await seeder.seedDaataForEstimate(
+        await seeder.seedDataForEstimate(
             estimate,
             fileName2,
             dataArray.slice(3, 4));
@@ -116,7 +116,7 @@ describe('Grouped Priced Items - Multi level grouping and total price summary Te
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     it('Test 1 - ensure that total price summary is correct for group - group 1', async () => {

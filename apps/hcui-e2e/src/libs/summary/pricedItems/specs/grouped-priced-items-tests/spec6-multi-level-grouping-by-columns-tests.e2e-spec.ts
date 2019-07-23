@@ -123,12 +123,12 @@ describe('Grouped Priced Items - Multi level grouping Tests', () => {
 
         const estimate = await seeder.createEstimate(estimateName, '0000001');
 
-        await seeder.seedDaataForEstimate(
+        await seeder.seedDataForEstimate(
             estimate,
             fileName1,
             dataArray.slice(0, 3));
 
-        await seeder.seedDaataForEstimate(
+        await seeder.seedDataForEstimate(
             estimate,
             fileName2,
             dataArray.slice(3, 6));
@@ -145,7 +145,7 @@ describe('Grouped Priced Items - Multi level grouping Tests', () => {
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     it('Test 1 - ensure that correct number of group header rows for Drawing group are displayed', () => {

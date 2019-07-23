@@ -16,7 +16,7 @@ import { ViewRec } from '../view/ViewUtils'
 import { MessageService } from '../../../../common/messaging/MessageService'
 import { SpreadsheetHubProxy } from './SpreadsheetHubProxy'
 import { SpreadsheetMessages } from '../Messages'
-import { TwineException } from '../services/TwineException'
+import { TwineException } from '../../../../../../../libs/twine-libraries/src/lib/common/ui-commands/services/TwineException'
 import { EstimateLoader } from '../services/EstimateLoader';
 import { WindowProvider } from "../../../../common/utilities/WindowProvider";
 

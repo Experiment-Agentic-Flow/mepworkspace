@@ -16,9 +16,9 @@ export class SubquotelistComponent implements OnInit {
   contractPayLoadModelAsync = this.closeoutFacade.sub$;
   subContractorGroupAsync = this.closeoutFacade.subGroups$;
   contractPayloadModel: ContractPayloadModel;
-  private currentlyEditingSubContractor: SubContractor;
-  private originalSubContractorName: string;
-  private originalLumpSum: number;
+  currentlyEditingSubContractor: SubContractor;
+  originalSubContractorName: string;
+  originalLumpSum: number;
 
   constructor(private closeoutFacade: CloseoutFacade) { }
 

@@ -35,7 +35,7 @@ describe('Add System Change Picklist', () => {
 
     });
 
-    it('Test01 should change first picklist to Copper, Type L, 95/5 Soldered',
+    it('Test01 should change first picklist to Copper, Type L, 95/5 Solder',
         () => {
             
             // Create instance of SystemsHelper page object
@@ -44,7 +44,7 @@ describe('Add System Change Picklist', () => {
             systemsHelper.addSystemChangePicklist();
 
             // access the first item in the array
-            expect(systemsHelper.verifyAddSystemChangePicklist()).toBe('Copper, Type L, 95/5 Soldered');
+            expect(systemsHelper.verifyAddSystemChangePicklist()).toBe('Copper, Type L, 95/5 Solder');
              
     });
 

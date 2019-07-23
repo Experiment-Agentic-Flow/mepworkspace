@@ -8,8 +8,9 @@
   font-family: "Open Sans";
   font-size: 12px;
   text-align: left;
-  padding: 12px;
+  padding: 16px;
   width: 375px;
+  border-radius: 0px 4px 4px 0px;
 
   &.info-box-expanded {
     height: 100%;
@@ -23,6 +24,11 @@
     border-left: 2px solid;
     border-width: 4px;
     border-left-color: $col_orange_light;
+  }
+  &.info-box-stripe-error {
+    border-left: 2px solid;
+    border-width: 4px;
+    border-left-color: $col_red_dark;
   }
   .info-box-header {
     display: flex;

@@ -1,23 +1,6 @@
-<div class="container-fluid h-100" [mepBusy]="loading" mepBusySize="large">
+<div class="container-fluid h-100" [mepBusy]="loading" mepBusySize="large" style="overflow:hidden;">
   <div class="row flex-x1-nowrap h-100">
     <div class="col">
-
-      <!-- Drawing Select -->
-      <!-- <div class="fixed-top-left-header">
-        <div class="row py-2" style="height: 32px;">
-          <div class="col-4" style="height:1px;"></div>
-          <div class="col text-white">
-            <button id="btnEditRotation" *ngIf="activeAnnotations?.objects?.length == 0 && !editRotation"
-              class="btn btn-link btn-link-header" (click)="editRotation = true">
-              Rotate
-            </button>
-            <button id="btnCancelRotationEdit" *ngIf="activeAnnotations?.objects?.length == 0 && editRotation"
-              class="btn btn-link btn-link-header" (click)="editRotation = false">
-              Cancel
-            </button>
-          </div>
-        </div>
-      </div> -->
 
       <!-- Pending command queue -->
       <div *ngIf="pendingCommands?.length > 1" class="card shadow fixed-top-right">
@@ -27,32 +10,8 @@
         </div>
       </div>
 
-      <!-- Bottom Bar -->
-      <!-- <div class="card shadow fixed-bottom-bar">
-        <div>
-          <div class="row justify-content-end">
-            <div class="col-3 px-2 py-3">
-              <h5>ANNOTATE</h5>
-              <mep-toolbar [tools]="tools" [keybindings]="keybindings" [filter]="TOOL_CATEGORY.annotations"
-                (toolSelectedEvent)="onToolSelected($event)">
-              </mep-toolbar>
-            </div>
-            <div class="col-2 px-2 py-3">
-              <h5>NAVIGATE</h5>
-              <mep-toolbar [tools]="tools" [keybindings]="keybindings" [filter]="TOOL_CATEGORY.views" (toolSelectedEvent)="onToolSelected($event)">
-              </mep-toolbar>
-            </div>
-            <div class="col-2 py-3 grey-background">
-              <mep-ticksheet-totals [align]="'horizontal'"></mep-ticksheet-totals>
-            </div>
-            <div class="col-2 py-3"><button id="btnNavigateSummary" class="btn btn-primary btn-lg btn-block" (click)="navigateSummary()"> Next: Summary
-              </button></div>
-          </div>
-        </div>
-      </div> -->
-      <!-- *ngIf="activeDrawing"  -->
        <!-- z-index: 300011 one less than nav.row.fixed-top-->
-      <div class="card fixed-left-panel" style="height: 100%;" id="pnlTicksheet">
+      <div class="card fixed-left-panel" [ngClass]="{ 'expanded-left-panel' : collapseVisible }" id="pnlTicksheet">
         <!-- Ticksheet -->
         <mep-takeoff-ticksheet [activeDrawing]="activeDrawing" [activeAuditTrail]="activeAuditTrail"
           [activeCommand]="activeCommand" [enableOST]="true" (takeoffTicksheetEvent)="onTicksheetEvent($event)"
@@ -62,24 +21,24 @@
           (calibrateKnownLengthChangedEvent)="onCalibrateKnownLengthChangedEvent($event)"
           (cancelCalibrateScaleEvent)="onCancelCalibrateScaleEvent()"
           (drawingSelectedEvent)="onDrawingSelected($event)"
-          (loadingEvent)="onTicksheetLoadingEvent($event)">
+          (loadingEvent)="onTicksheetLoadingEvent($event)" style="height: calc(100% - 40px);">
         </mep-takeoff-ticksheet>
 
         <div class="row ticksheetfooter" style="padding-left:10px;padding-right:10px">
           <div *ngIf="collapseVisible" class="col-md-6 text-primary">
-            <span (click)="collapsePanel()">
-              <h4>Collapse <i class="fas fa-caret-up" title="Collapse panel"></i></h4>
+            <span (click)="collapsePanel()" class="sidebar-controls" style="float:left;">
+              Collapse <i class="fas fa-caret-up" title="Collapse panel"></i>
             </span>
           </div>
           <div *ngIf="!collapseVisible" class="col-md-6 text-primary">
-            <span (click)="expandPanel()">
-              <h4>Expand <i class="fas fa-caret-down" title="Expand panel"></i></h4>
+            <span (click)="expandPanel()" class="sidebar-controls" style="float:left;">
+              Expand <i class="fas fa-caret-down" title="Expand panel"></i>
             </span>
           </div>
           <div class="col-md-6">
-            <span class="float-right">
+            <span class="float-right sidebar-controls">
               <a target="_blank" routerLink="/ticksheet" routerLinkActive="active">
-                <h4>Fullscreen <i class="fas fa-external-link-alt" title="Open in new window"></i></h4>
+                Fullscreen <i class="fas fa-external-link-alt" title="Open in new window"></i>
               </a></span>
           </div>
         </div>
@@ -139,7 +98,7 @@
 </div>
 
 
-<div class="footer">
+<div class="footer" [ngClass]="{ 'left-panel-padding' : collapseVisible }">
   <div class="ticksheet-footer-controls">
     <div class="control-section">
       <div class="inner-container grey-border-right">
@@ -171,14 +130,6 @@
         </mep-toolbar>
       </div>
     </div>
-    <!-- <div class="control-section">
-      <div class="inner-container">
-        <div class="control-section-title">Navigate</div>
-        <mep-toolbar [tools]="tools" [keybindings]="keybindings" [filter]="TOOL_CATEGORY.views"
-          (toolSelectedEvent)="onToolSelected($event)">
-        </mep-toolbar>
-      </div>
-    </div> -->
   </div>
   <div class="pricing-button">
     <mep-ticksheet-totals [align]="'horizontal'"></mep-ticksheet-totals>

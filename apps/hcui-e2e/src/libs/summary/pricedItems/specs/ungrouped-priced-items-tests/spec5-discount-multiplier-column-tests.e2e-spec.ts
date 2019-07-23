@@ -97,7 +97,7 @@ describe('Ungrouped Priced Items - Discount Multiplier Column Tests', () => {
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     it('Test 1 - ensure that new value can be entered for "Discount Multiplier"', async () => {
