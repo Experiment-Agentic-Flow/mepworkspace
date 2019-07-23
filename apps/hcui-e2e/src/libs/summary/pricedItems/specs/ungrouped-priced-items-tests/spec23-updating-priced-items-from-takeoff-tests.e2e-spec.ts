@@ -101,7 +101,7 @@ describe('Ungrouped Priced Items - Updating priced items from takeoff tests', ()
         await seeder.chooseCustomer(browser.params.seedLogin.customerId);
         
         estimate = await seeder.createEstimate(estimateName, '0000001');
-        await seeder.seedDaataForEstimate(
+        await seeder.seedDataForEstimate(
             estimate,
             fileName,
             dataArray);
@@ -116,7 +116,7 @@ describe('Ungrouped Priced Items - Updating priced items from takeoff tests', ()
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     it('Test 1 - ensure that quantity can be updated successfully from takeoff - rollup test', async () => {

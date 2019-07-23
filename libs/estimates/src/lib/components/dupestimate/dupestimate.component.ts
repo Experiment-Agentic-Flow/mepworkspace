@@ -1,7 +1,7 @@
 import { Component, OnInit, Output, EventEmitter, ViewChild, Input, OnDestroy } from '@angular/core';
-import { DuplicateEstimateViewModel, EstimatesFacade } from '@hcworkspace/persist';
+import { DuplicateEstimateViewModel, EstimatesFacade, Estimate } from '@hcworkspace/persist';
 import { DxFormComponent } from 'devextreme-angular';
-import { takeWhile, withLatestFrom } from 'rxjs/operators';
+import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-dupestimate',
@@ -10,7 +10,7 @@ import { takeWhile, withLatestFrom } from 'rxjs/operators';
 })
 export class DupestimateComponent implements OnInit, OnDestroy {
   alive = true;
-  estimates$ = this.estimateFacade.allEstimates$;
+  estimates: Estimate[];
   @ViewChild(DxFormComponent) duplicateForm: DxFormComponent;
 
   @Input() model: DuplicateEstimateViewModel;
@@ -18,9 +18,15 @@ export class DupestimateComponent implements OnInit, OnDestroy {
 
   constructor(private estimateFacade: EstimatesFacade) { 
     this.validateCallBackEstimateNameNotTaken = this.validateCallBackEstimateNameNotTaken.bind(this);
+    this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
   }
 
   ngOnInit() {
+    this.estimateFacade.allEstimates$.pipe(
+      takeWhile( () => this.alive )
+    ).subscribe(data => {
+      this.estimates = data;
+    });
   }
 
   onFormSubmit(e) {
@@ -36,21 +42,23 @@ export class DupestimateComponent implements OnInit, OnDestroy {
 
   validateCallBackEstimateNameNotTaken(e) {
     e.isValid = true;
-    this.estimateFacade.loaded$
-      .pipe(
-        takeWhile(() => this.alive),
-        withLatestFrom(this.estimateFacade.allEstimates$)
-      )
-      .subscribe(([isLoaded, allEstimates]) => {
-        if (isLoaded) {
-          const selectedJobIndex = allEstimates.findIndex(
-            p => p.name.toLowerCase().trim() === e.value.toLowerCase().trim() //&& p.id !== this.model.originalId
-          );
-          if (selectedJobIndex !== -1 && e.value !== null) {
-            e.isValid = false;
-          } else e.isValid = true;
-        }
-      });
+    const selectedJobIndex = this.estimates.findIndex(
+      p => p.name.toLowerCase().trim() === e.value.toLowerCase().trim() 
+    );
+    if (selectedJobIndex !== -1 && e.value !== null) {
+      e.isValid = false;
+    } 
+    return e.isValid;
+  }
+  
+  validateCallBackEstimateIdNotTaken(e) {
+    e.isValid = true;
+    const selectedJobIndex = this.estimates.findIndex(
+      p => p.estimateid === e.value 
+    );
+    if (selectedJobIndex !== -1 && e.value !== null) {
+      e.isValid = false;
+    }
     return e.isValid;
   }
 

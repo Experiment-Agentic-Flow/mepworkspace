@@ -7,7 +7,7 @@ import { ConditionCriteria, ColumnInfo, GroupMode, ViewColumn, ViewConditionInfo
 import { MockData } from '../mockData/MockData'
 import { FieldInfo, FieldUtils, SortInfo } from '../data/FieldInfo'
 import { EstimateItem } from '../data/EstimateItem'
-import { TwineException } from '../services/TwineException';
+import { TwineException } from '../../../../../../../libs/twine-libraries/src/lib/common/ui-commands/services/TwineException';
 
 // View utility functions, just a place to hold some random bits for the moment
 

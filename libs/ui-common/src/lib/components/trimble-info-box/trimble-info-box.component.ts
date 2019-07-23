@@ -10,7 +10,7 @@ import { BehaviorSubject} from "rxjs";
 export class TrimbleInfoBoxComponent {
   isExpanded$ = new BehaviorSubject(false);
 
-  @Input() boxType: 'info' | 'warning' = 'info';
+  @Input() boxType: 'info' | 'warning' | 'error' = 'info';
   @Input() headerText: string;
   @Input() visible: boolean;
   @Input() actionText: string;

@@ -432,9 +432,7 @@ export class PricedItemsPage {
 
     async enterNewValueInGridCell(rowIndex: number, column: PricedItemsGridColumns, newValue) {
         await browser.executeScript('arguments[0].scrollIntoView()', this.getGridCell(rowIndex, column));
-
         await this.getGridCell(rowIndex, column).click();
-
         await this.gridEditInputBox.sendKeys(newValue + protractor.Key.ENTER);
     }
 

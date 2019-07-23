@@ -13,12 +13,15 @@ a.action-link {
 $table-border-style: 1px solid $col_gray_1;
 
 .nav.row.fixed-top{
-  z-index: 1500;
- //z-index: 1060;
+  z-index: 1600;
 }
 
 .ticksheetItemSelect.ng-dropdown-panel {
   width: auto !important;
+}
+
+.ticons-trash_outline {
+  font-size: 16px;
 }
 
 html, body {
@@ -37,7 +40,6 @@ input{
 .primary-font {
   font-family: $primary-font;
 }
-
 
 /* CUSTOM */
 
@@ -362,15 +364,6 @@ dx-button.dx-button-default.t-button {
 
 .fixed-expand-caret {
   position: fixed; top: 50px; left: 0; z-index: 10001;
-}
-
-/* Ticksheet and initial drawing scale */
-.fixed-left-panel {
-  position: fixed;
-  width:450px;
-  top: 50px;
-  left: 0;
-  z-index: 1050;
 }
 
 /* external and single use toolbar  */
@@ -868,4 +861,8 @@ dx-list.full-row-reorder .dx-list-item.dx-item .dx-template-wrapper.dx-list-item
 }
 .btn-cancel:hover {
   text-decoration: underline;
+}
+
+.eulapopup{
+  overflow-y:scroll;
 }

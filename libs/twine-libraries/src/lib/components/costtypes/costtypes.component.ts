@@ -32,6 +32,17 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
   dateModified: Date;
   isSidePanel = false;
   public name: TextInputLogic;
+  hasError: Boolean;
+
+  get disableExistingRowsExceptNewRow() {
+    if (this.costTypeData) {
+      var isNewRowExists = this.costTypeData.find(x => x.isNewCostType);
+      if (isNewRowExists) {
+        return true;
+      }
+    }
+    return false;
+  }
 
   public focusHelper = new FocusHelper();
 
@@ -73,7 +84,7 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
   }
 
   addCostType() {
-    if (!this.adding) {
+    if (!this.adding && !this.hasError) {
       var costType = new CostType();
       this.costTypeData.push(costType);
       this.scrollToBottom();
@@ -117,14 +128,14 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
   }
 
   private costTypeDeleted(costType: CostType) {
-    
+
     costType.pendingDelete = false;
     this.costTypeData.remove(costType);
     this.scrollToBottom();
   }
 
   duplicateCostType(costType: CostType) {
-    
+
     if (costType.isNewCostType)
       return;
 
@@ -172,11 +183,11 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
   }
 
   navigateToLibrariesPage() {
-      this.router.navigate(['/libraries/cost']);
+    this.router.navigate(['/libraries/cost']);
   }
 
-  onTabKey(event: KeyboardEvent){
-    if(event.keyCode === Key.Enter || event.keyCode === Key.Space){
+  onTabKey(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
       this.navigateToLibrariesPage();
     }
   }

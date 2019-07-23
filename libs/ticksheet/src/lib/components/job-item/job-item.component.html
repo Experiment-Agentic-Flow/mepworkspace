@@ -1,5 +1,5 @@
 <form (submit)="onFormSubmit()">
-  <dx-form #jobItemForm [formData]="jobItem" [showColonAfterLabel]="false" labelLocation="top"
+  <dx-form id="jobItemForm" #jobItemForm [formData]="jobItem" [showColonAfterLabel]="false" labelLocation="top"
     [showValidationSummary]="true" validationGroup="jobItemData" [colCount]="5">
 
     <dxi-item dataField="picklistId" [label]="{text: 'Choose Picklist'}" editorType="dxSelectBox" colSpan="5"
@@ -19,11 +19,11 @@
     <dxi-item [template]="'sizeTwoTemplate'" [editorOptions]="{ width:'0' }"></dxi-item>
     <dxi-item dataField="sizeThree" cssClass="form-row noPadding" editorType="dxSelectBox" [label]="{text: 'Size Three'}" #sizeThreeDDL  
       [editorOptions]="{ items: sizeLov, placeholder: '', width:'90'}"></dxi-item>
-    <dxi-item dataField="unitPrice" [label]="{text: 'Price'}"
+    <dxi-item dataField="unitPrice" [label]="{text: 'Price'}" editorType="dxNumberBox"
       [editorOptions]="{ format:'$ #,##0.##;($ #,##0.##)', placeholder: 'Enter price', onFocusIn: onFocusInAction }" colSpan="5">
     </dxi-item>
-    <dxi-item dataField="laborHours" [label]="{text: 'Labor (Hours)'}" colSpan="5"
-      [editorOptions]="{  format: '#0.000', placeholder: 'Enter labor hours', onFocusIn: onFocusInAction }">
+    <dxi-item dataField="laborHours" [label]="{text: 'Labor (Hours)'}" colSpan="5" editorType="dxNumberBox"
+      [editorOptions]="{  format: '#,##0.000', placeholder: 'Enter labor hours', onFocusIn: onFocusInAction }">
     </dxi-item>
     <dxi-item dataField="itemType" editorType="dxCheckBox" colSpan="1">
       <dxo-label text="Item is length based" location="right">
@@ -40,7 +40,7 @@
 
   <div class="create-item-buttons">
     <dx-button class="primary-font" text="Cancel" (onClick)="onCancel()" id="buttonCancelJobItemSave"></dx-button>
-    <dx-button class="primary-font" [useSubmitBehavior]="true" text="Save new item" type="default"
+    <dx-button class="primary-font" [useSubmitBehavior]="true" text="Create New Item" type="default"
       id="buttonJobItemSave" validationGroup="jobItemData"></dx-button>
   </div>
 </form>

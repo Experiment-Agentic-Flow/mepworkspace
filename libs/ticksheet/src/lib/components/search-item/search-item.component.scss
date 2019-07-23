@@ -69,7 +69,7 @@
 }
 
 #searchForm {
-  width: 362px;
+  width: 1000px;
 }
 
 ::ng-deep #searchForm span.dx-field-item-label-text {
@@ -91,14 +91,19 @@ dx-button {
 
 #btnSearchItemDB{
   margin-left: 16px;
+  margin-top:26px;
  // padding-right: 20px;
 }
 
 #btnClearSearchItemDB{
+  margin-top:26px;
   margin-left: 16px;
   //padding-left: 20px;
 }
 
+::ng-deep .dx-first-row.dx-last-col.dx-field-item.dx-col-2.dx-field-item-optional.dx-flex-layout.dx-label-v-align.add-padding-left {
+  padding-left: 200px;
+}
 
 #btnCreateItem {
   background-color: #FFBE00;

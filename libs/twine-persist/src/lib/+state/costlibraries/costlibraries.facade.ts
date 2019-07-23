@@ -15,6 +15,7 @@ export class CostLibrariesFacade {
   allCostlibraries$ = this.store.pipe(select(costLibrariesQuery.getAllCostlibraries));
   selectedSpreadsheet$ = this.store.pipe(select(costLibrariesQuery.getSelectedSpreadsheet));
   createdId$ = this.store.pipe(select(costLibrariesQuery.getCreatedId));
+  error$ = this.store.pipe(select(costLibrariesQuery.getError));
 
   constructor(private store: Store<CostLibrariesPartialState>) {}
 

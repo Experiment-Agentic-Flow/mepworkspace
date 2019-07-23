@@ -16,11 +16,13 @@ import { TwineCommonModule } from "../../../common/twine-common.module"
 import { ItemRowContainerComponent } from "./ItemRowContainerComponent"
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
 import { ItemRow, ItemRowCollections, GrandCostItem } from "../ItemRowContainer/item-row";
-import { Selected } from "../ItemsContainer/ItemsContainerComponent";
+import { Expanded } from "../ItemsContainer/ItemsContainerComponent";
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costtype-row/costtype-templates';
 import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
 import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
+import { CostTypeVM } from "apps/twineui/src/app/viewModel/costtype";
+import { TabsComponent } from "../../../common/tabs/TabsComponent";
 import { RowHelperColors } from '../../../utils/row-helper/row-helper';
 
 describe(ItemRowContainerComponent.name, () => {
@@ -51,7 +53,7 @@ describe(ItemRowContainerComponent.name, () => {
   }));
 
   beforeEach(() => {
-
+ 
     // NOTE: This doesn't quite work yet.  The icon collections use webpack inline
     // loader to get the SVG, but that doesn't run in karma so the icons are empty.
     // This results in some logged errors getting an icon by name.  Not sure how
@@ -59,29 +61,36 @@ describe(ItemRowContainerComponent.name, () => {
     WizardSvgIconCollection.register(
         TestBed.get(MatIconRegistry) as MatIconRegistry,
         TestBed.get(DomSanitizer) as DomSanitizer);
-
+ 
     fixture = TestBed.createComponent(ItemRowContainerComponent);
     comp = fixture.componentInstance;
-
+    comp.emergencyShutOffValveForTests = true;
+ 
     comp.library = new LibraryDataVM();
-    comp.selected = new Selected();
+    comp.expanded = new Expanded();
 
     comp.item = new ItemVM();
     comp.item.id = "1";
-
+ 
     const wbsTypes = [];
     // TODO: Finish
     const collections = {} as ItemRowCollections;
     const itemRow = new ItemRow(comp.item, collections, wbsTypes);
-
+ 
     comp.item.description = descriptionText;
     comp.itemRow = itemRow;
-
-    fixture.detectChanges();
-  });
+ 
+    fixture.detectChanges(); 
+  });   
 
   it("should have default UI items", () => {
     const helper = new TestHelper(fixture.debugElement);
+
+    // Select and expand the row
+    comp.itemRow.isExpanded = true;
+    comp.expanded.itemRow = comp.itemRow;
+    fixture.detectChanges();
+    
     // Must have these
     helper.mustHaveIds([comp.id, `${comp.id}-tab1`, `${comp.id}-tab2`/*, `${comp.id}-nocost`*/, `irmm-${comp.item.id}`]);
     // Right tab states
@@ -94,7 +103,12 @@ describe(ItemRowContainerComponent.name, () => {
   });
 
   it("can go to 2nd tab", () => {
-      comp.tabsComp.selectTab(comp.tabsComp.tabs[1]);
+    // Select and expand the row
+    comp.itemRow.isExpanded = true;
+    comp.expanded.itemRow = comp.itemRow;
+    fixture.detectChanges();
+
+    comp.tabsComp.selectTab(comp.tabsComp.tabs[1]);
       fixture.detectChanges();
 
       expect(comp.tabsComp.tabs[0].active).toBeFalsy();
@@ -116,7 +130,7 @@ describe(ItemRowContainerComponent.name, () => {
 
     // Select and expand the row
     comp.itemRow.isExpanded = true;
-    comp.selected.itemRow = comp.itemRow;
+    comp.expanded.itemRow = comp.itemRow;
 
     fixture.detectChanges();
     const helper = new TestHelper(fixture.debugElement);

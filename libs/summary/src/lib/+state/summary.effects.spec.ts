@@ -11,7 +11,7 @@ import { DataPersistence } from '@nrwl/nx';
 import { hot, getTestScheduler } from '@nrwl/nx/testing';
 
 import { SummaryEffects } from './summary.effects';
-import { SummaryLoaded, SummaryLoadError, LoadSummary, SaveSummary, SummarySaved, SummarySaveError } from './summary.actions';
+import { SummaryLoaded, SummaryLoadError, LoadSummary, SaveSummary, SummarySaved, SummarySaveError, ApplyPricingUpdate, ApplyPricingUpdateError, ApplyPricingUpdateSuccess } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
 import { ToastService } from '@hcworkspace/utils-common';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -136,6 +136,44 @@ describe('SummaryEffects', () => {
 
       expect(toastSpy).toHaveBeenCalled();
 
+    });
+  });
+
+  describe('applyPricingUpdate$', () => {
+  
+    it('should dispatch a LoadSummary action after pricing update was successfull', () => {
+      
+      const applicationState: StateService = TestBed.get(StateService);
+      applicationState.selectedEstimateId$ = of('estimate-id');
+      
+      const summaryService: SummaryService = TestBed.get(SummaryService);
+      summaryService.applyPricingUpdate = () => of(true);
+
+      const subject: SummaryEffects = TestBed.get(SummaryEffects);
+
+      actions$ = hot('-a', { a: new ApplyPricingUpdate() });
+      expect(subject.applyPricingUpdate$).toBeObservable(hot('-(ab)', { a: new ApplyPricingUpdateSuccess('estimate-id'), b: new LoadSummary() }));
+    });
+  
+    it('should disptach an ApplyPricingUpdateError action', () => {
+      
+      const applicationState: StateService = TestBed.get(StateService);
+      applicationState.selectedEstimateId$ = of('estimate-id');
+
+      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+      logsFacade.saveLog = jasmine.createSpy('saveLog');
+
+      const summaryService: SummaryService = TestBed.get(SummaryService);
+      summaryService.applyPricingUpdate = () => throwError('error applying price update');
+      
+      const subject: SummaryEffects = TestBed.get(SummaryEffects);
+      actions$ = hot('a', { a: new ApplyPricingUpdate() });
+
+      expect(subject.applyPricingUpdate$).toBeObservable(
+        hot('a', { a: new ApplyPricingUpdateError('error applying price update') })
+      );
+
+      expect(logsFacade.saveLog).toHaveBeenCalled();
     });
   });
 });

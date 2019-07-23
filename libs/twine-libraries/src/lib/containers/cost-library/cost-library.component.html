@@ -1,15 +1,18 @@
-<div class="row d-flex flex-row h-100">
-  <div class="col">
+<div class="row h-100">
+  <div class="col d-flex flex-column">
     <!--Title-->
-    <div id="library-title" class="row m-0">
+    <div id="library-title" class="row">
       <combo-title title="Cost Libraries & System-Level Tables"
         i18n-title="Cost Libraries & System-Level Tables@@Libraries_CostLibrariesAndSystemLevelTables"
-        isVisibleSearchIcon="true" style="width: 100%">
+        isSearchIconVisible="true" style="width: 100%">
       </combo-title>
     </div>
-    <div class="row m-0 p-0 flex-grow-1">
-      <div class="col">
-        <div class="row p-3 library-header" style="margin-left: 0px; margin-right: 0px; margin-top: 23px;">
+    <!-- Content -->
+    <div class="row flex-grow-1 p-3">
+      <!-- All content should have default bootstrap margin (level 3) around it. -->
+      <div class="col d-flex flex-column">
+        <!-- Header -->
+        <div class="row p-3 library-header">
           <div class="col">
             <section-header>
               <!-- Title -->
@@ -29,21 +32,20 @@
               </icon-button>
               <icon-button fontIcon="true" shouldShowCircle="false" icon="filter" class="library-icon" id="filter" i18n-title="Filter@@Filter" title="Filter"
                 pressedColor="#009AD9" (onButton)="toggleFilter()"></icon-button>
-
+    
               <!-- Action buttons -->
-              <!-- TODO: (onButton)="itemsComponent.addItem()" -->
               <primary-button class="section-action" charIcon="+" [rightIcon]="false" text="ADD ITEM" height="2.5em"
                               i18n-buttonText="ADD ITEM@@CostLibraryComponent_Lables_AddItem" id="add-item"
                               (onButton)="addItem()">
               </primary-button>
             </section-header>
             <div class="row chip-panels">
-              <div class="col-6 m-0 p-0 pr-3">
+              <div class="col-6 pr-3">
                 <chip-panel #panelWbsTypes id="panelWbsTypes" 
                   [config]="wbsTypeChipConfig" maxLength="128" [multiple]="true"
                   panelTitle="WORK BREAKDOWN STRUCTURES" i18n-panelTitle="WORK BREAKDOWN STRUCTURES@@CostLibraryComponent_Labels_Wbs"
                   addButtonTitle="Select WBS to add" i18n-addButtonTitle="Select WBS to add@@CostLibraryComponent_Labels_AddWbsType"
-                  [itemsSource]="library.wbsTypes" 
+                  [itemsSource]="getChipWbsTypes()" 
                   (onSelect)="onSelectWbsType($event)">
                   <!-- Add new wbs type editor -->
                   <simple-text-input-with-auto-suggest-options #panelWbsTypesEditor id="panelWbsTypes-editor"                    
@@ -56,7 +58,7 @@
                   </simple-text-input-with-auto-suggest-options>                
                 </chip-panel>
               </div>              
-              <div class="col-6 p-0 pl-3" *ngIf="library && library.enablePricing">
+              <div class="col-6 pl-3" *ngIf="library && library.enablePricing">
                 <!-- Hide it if multi-dimensional pricing is OFF. In future, distinguish removing all CC from turning off multi-dim pricing -->
                 <chip-panel #panelCostCenters id="panelCostCenters" 
                   [config]="costCenterChipConfig" maxLength="128" [multiple]="true"
@@ -65,15 +67,18 @@
                   [itemsSource]="library.costCenters" 
                   [chipIdAdded]="costCenterIdAdded" 
                   (onSelect)="onSelectCostCenter($event)">
-                  <text-input #panelCostCentersEditor  id="panelCostCenters-editor" 
+                  <!-- Notice [] for id -->
+                  <text-input #panelCostCentersEditor [id]="'panelCostCenters-editor'" 
                     *ngIf="panelCostCenters.isAdding" 
-                    style="max-width: 150px; margin: 2px" 
-                    [textInput]="costCenterInput" placeHolder="" [maxLength]="maxCostCenterNameLength" [isCssMedium]="true"
-                    (initialized)="onBeginAddCostCenter(panelCostCentersEditor)"
-                    (editingComplete)="applyCostCenterChanges(panelCostCentersEditor)"
-                    (focusout)="panelCostCenters.doneAdding()">
+                    style="max-width: 150px; margin: 2px"
+                    [maxLength]="maxCostCenterNameLength + 1"
+                    [textInput]="costCenterInput" placeHolder="" [isCssMedium]="true" showError="false"
+                    (initialized)="panelCostCentersEditor.autoFocus(true)"
+                    (editingComplete)="applyCostCenterChanges()"
+                    (focusout)="onCostCenterEditorFocusOut(panelCostCenters)">
                   </text-input>
                 </chip-panel>
+                <text-input-error id="panelCostCentersError" [textInput]="costCenterInput"></text-input-error>
               </div>
             </div>
             <div *ngIf="showFilter" class="row" style="width:100%">
@@ -81,18 +86,23 @@
             </div>
           </div>
         </div>
-        <items-container [library]="library" (fieldChanged)="onItemFieldChanged($event)" (itemDeleted)="onItemDeleted($event)"></items-container>
+        <div class="row flex-grow-1 overflow-hidden">  
+          <div class="col overflow-auto">
+            <items-container [library]="library" [selectedChipWbsTypes]="selectedChipWbsTypes" (fieldChanged)="onItemFieldChanged($event)" (itemDeleted)="onItemDeleted($event)"></items-container>
+          </div> 
+        </div>
         <side-panel #settingsPanel id="settingsPanel" class="drop-shadow-left" style="top: 0; right: 0;">
-          <cost-library-settings [library]="library"></cost-library-settings>
+          <cost-library-settings [library]="library" (libraryUpdated)="onLibraryUpdated($event)"></cost-library-settings>
         </side-panel>
       </div>
     </div>
   </div>
 </div>
+
 <!-- For TypeScript strings -->
 <ng-container>
-  <span hidden id="Generic_CostLibraries" i18n="@@Generic_CostLibraries">COST LIBRARIES</span>
-  <span hidden id="Filter_Item_Code" i18n="Library filter item code column name@@CostLibraryComponent_Filter_Item_Code">Item Code</span>
-  <span hidden id="Filter_Cost_Category" i18n="Library filter cost category column name@@CostLibraryComponent_Filter_Cost_Category">Cost Category</span>
-  <span hidden id="CostType_Name_Blanks" i18n="Cost type name Blanks@@CostLibraryComponent_CostType_Name_Blanks">(Blanks)</span>
+<span hidden id="Generic_CostLibraries" i18n="@@Generic_CostLibraries">COST LIBRARIES</span>
+<span hidden id="Filter_Item_Code" i18n="Library filter item code column name@@CostLibraryComponent_Filter_Item_Code">Item Code</span>
+<span hidden id="Filter_Cost_Category" i18n="Library filter cost category column name@@CostLibraryComponent_Filter_Cost_Category">Cost Category</span>
+<span hidden id="CostType_Name_Blanks" i18n="Cost type name Blanks@@CostLibraryComponent_CostType_Name_Blanks">(Blanks)</span>
 </ng-container>

@@ -1,7 +1,7 @@
 import { FieldFormat, FieldFormatShow, FieldFormatMode } from "./FieldFormat"
 import { FieldValueRec } from '../view/ViewUtils'
 //import { Logger } from "../../../common/logging/Logger"
-import { TwineException } from '../services/TwineException'
+import { TwineException } from '../../../../../../../libs/twine-libraries/src/lib/common/ui-commands/services/TwineException'
 
 // formatting and locale
 export class LocaleFormats {

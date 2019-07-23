@@ -4,7 +4,7 @@
 }
 
 .create-size-buttons dx-button {
-    width: 148px;
+    width: 167px;
     height: 40px;
 }
 
@@ -16,4 +16,12 @@
     color: #D0D0D7;
     padding: 0;
     padding-top: 20px;
+}
+
+::ng-deep form #newSizeForm .dx-item .dx-item-content .dx-first-col {
+    padding-right: 0px;
+}
+
+::ng-deep form #newSizeForm .dx-item .dx-item-content .dx-item .dx-item-content .form-row {
+    margin-bottom: 0px;
 }

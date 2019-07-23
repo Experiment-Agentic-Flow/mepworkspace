@@ -1,5 +1,5 @@
 <div *ngIf="!isEditing" [id]="id" class="chip centerVertical d-flex flex-row bd-highlight" [ngClass]="useBsDropdown? 'dropdown':''" tabindex="0"
-     [style.cursor]="item.config.isReadOnly? 'default' : 'pointer'" [style.background-color]="bgColor" [style.max-width.px]="maxWidth"
+     [style.cursor]="item.config.isReadOnly? 'default' : 'pointer'" [style.background-color]="bgColor" [title]="item.text"
      (mouseenter)="onMouseEnter()" (mouseleave)="onMouseLeave()" (focus)="onFocus()" (focusout)="onFocusOut()"
      (dblclick)="edit()" (click)="chipClicked($event)" (keydown)="onKeyDown($event)">
 
@@ -8,7 +8,7 @@
         <!-- <mat-icon *ngIf="showLeftIcon; else noLeftIcon" id="{{id}}-chip-left-icon" [fontIcon]="leftIcon" class="chip-left-icon"></mat-icon> -->
     </div>
 
-    <div id="{{id}}-text" class="chip-text useEllipses" [style.color]="textColor" [title]="item.text">{{item.text}}</div>
+    <div id="{{id}}-text" class="chip-text useEllipses" [style.color]="textColor">{{item.text}}</div>
 
     <div class="chip-icon centerVertical" style="justify-content: center">
             <button *ngIf="useBsDropdown; else noBsDropdown" type="button" class="dropdown-toggle chip-btn" data-toggle="dropdown"
@@ -16,7 +16,7 @@
                 <mat-icon id="{{id}}-chip-right-button" [svgIcon]="rightIcon" class="chip-right-icon" [style.color]="rightBtnColor"></mat-icon>
             </button>
             <ng-template #noBsDropdown>
-                <mat-icon *ngIf="showRightIcon; else noRightIcon" id="{{id}}-chip-right-icon" [attr.tabindex]="item.config.chipType == ChipTypes.Type1? 0 : -1"
+                <mat-icon *ngIf="showRightIcon; else noRightIcon" id="{{id}}-chip-right-icon" [attr.tabindex]="item.config.chipType == ChipTypes.Input? 0 : -1"
                           [svgIcon]="rightIcon" class="chip-right-icon" [style.color]="rightBtnColor" style="margin-top: -3px"
                           (click)="onRightBtnClick()" (keydown)="onRightBtnKeyDown($event)" (focus)="onRightBtnFocus()" (focusout)="onRightBtnFocusOut()"></mat-icon>
             </ng-template>
@@ -30,7 +30,7 @@
     </ul>
 </div>
 
-<ng-container *ngIf="item.config.chipType == ChipTypes.Type1 && isEditing">
+<ng-container *ngIf="item.config.chipType == ChipTypes.Input && isEditing">
     <!-- TODO: Enter doesn't fire onEditingCompletedEvent, see TI.onKeyUp for moved -->
     <text-input id="{{item.id}}-editor" class="chip-edtor" [textInput]="item.textInput" [maxLength]="item.config.maxLength + 1" placeHolder="" [isCssMedium]="true"
                 (editingComplete)="applyChanges()"></text-input>

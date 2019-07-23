@@ -310,8 +310,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       groupId: drawingId,
       itemId: objectGroupId,
       auditType: 'composite',
-      primaryPayload: rawShapes,
-      secondaryPayload: null //reducer will handle locating any existing records and update them
+      primaryPayload: rawShapes
     };
     return objectToSave;
   }
@@ -643,15 +642,15 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
   collapsePanel() {
     this.collapseVisible = false;
-    document.getElementById('pnlTicksheet').style.height = '10%';
+    //document.getElementById('pnlTicksheet').style.height = '10%';
     //beh subject for takeoff-ticksheet to know when to change grid height
-    this.takeoffFacade.CollapseTicksheetPanel(true);
+    this.takeoffFacade.collapseTicksheetPanel(true);
   }
 
   expandPanel() {
     this.collapseVisible = true;
-    document.getElementById('pnlTicksheet').style.height = '100%';
-    this.takeoffFacade.CollapseTicksheetPanel(false);
+    //document.getElementById('pnlTicksheet').style.height = '100%';
+    this.takeoffFacade.collapseTicksheetPanel(false);
   }
 
   ngOnDestroy() {

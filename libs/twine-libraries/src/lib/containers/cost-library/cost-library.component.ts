@@ -5,9 +5,7 @@ import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
 import { LibraryDto } from "apps/twineui/src/app/dto/library";
 import { CostCenterDto } from "apps/twineui/src/app/dto/costcenter";
-import { CostDto } from "apps/twineui/src/app/dto/cost";
 import { CostVM } from "apps/twineui/src/app/viewModel/cost";
-import { ItemDto } from 'apps/twineui/src/app/dto/item';
 import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
 import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
@@ -17,31 +15,25 @@ import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
 import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costtype-row/costtype-templates';
 import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
-import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { WbsService } from 'libs/twine-persist/src/lib/wbses/services/wbs.service';
 import { WbsTypeService } from 'libs/twine-persist/src/lib/wbses/services/wbstype.service';
-import { tap, catchError } from 'rxjs/operators';
 import { LocalizationManager } from "../../common/localization/LocalizationManager";
-import { TextInputComponent } from '../../common/textinput/TextInputComponent';
 import { TextInputLogic } from "../../common/textinput/TextInputLogic";
-import { ChipSelection, Type2ChipConfig } from '../../components/costlibraries/chip/ChipComponent';
+import { ChipSelection, FilterChipConfig } from '../../components/costlibraries/chip/ChipComponent';
+import { ChipPanelComponent } from "../../components/costlibraries/chip-panel/chip-panel.component"
 import { ItemsContainerComponent } from "../../components/costlibraries/ItemsContainer/ItemsContainerComponent";
 import { FieldUtils } from '../../utils/fieldutils/fieldutils';
 import { forkJoin, of } from 'rxjs';
 import * as fc from "../../common/filters/filter-conditions"
 import { FilterSource } from "../../common/filters/filter-source"
-import { Guid } from 'guid-typescript';
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
-import { DataEntryLogic, DataEntryInfo, DataEntryMode } from '../../common/DataEntryLogic';
-import { DataType } from 'wijmo/wijmo';
-import { Message } from '@angular/compiler/src/i18n/i18n_ast';
-
 
 @Component({
   selector: 'hcworkspace-cost-library',
   templateUrl: './cost-library.component.html',
-  styleUrls: ['./cost-library.component.scss']
+  styleUrls: ['./cost-library.component.scss'],
+  host: { class: "h-100" }
 })
 export class CostLibraryComponent implements OnInit, OnDestroy {
   
@@ -58,8 +50,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   private sub: any;
   
   // Use settings panel to rename or remove
-  readonly wbsTypeChipConfig = new Type2ChipConfig();
-  readonly costCenterChipConfig = new Type2ChipConfig();
+  readonly wbsTypeChipConfig = new FilterChipConfig();
+  readonly costCenterChipConfig = new FilterChipConfig();
   readonly costCenterInput = new TextInputLogic();
 
   showFilter = false;
@@ -69,14 +61,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   constructor(
     private route: ActivatedRoute, 
     private costLibraryService: CostLibraryService,
-    private costLibraryItemService: CostLibraryItemService,
     private costCenterService: CostCenterService,
     private wbsTypeService: WbsTypeService,
     private wbsService: WbsService) {
     this.library = new LibraryDataVM();
 
-    // Don't check required name on blur or user can't cancel, and prefer setting maxLength to validating upon input
-    // (ED - 061419)  Mala has requested that we allow unlimited input and display an error if it is more characters than allowed.
+    this.costCenterInput.validatorKey = () => this.validateCostCenterInputKey();
   }
 
   ngOnInit() {
@@ -104,11 +94,13 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
             // TODO: Probably need to convert system cost types to view models once they are dtos from a service.
 
             instance.library = LibraryDataVM.fromDto(libraryDto, systemWbsTypes, systemWbses, systemCostTypes);
+            this.selectedChipWbsTypes = this.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
             instance.setBreadcrumbs(this.library.name);
           }),
           err => console.log(err) // TODO: Handle error correctly.
       } else {
         this.library = this.createMockLibrary(costLibraryId);
+        this.selectedChipWbsTypes = this.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
         this.setBreadcrumbs(this.library.name);
       }
     });
@@ -127,12 +119,19 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.setFilterSource();
   }
 
+  // May not needed if receiving SignalR for ME
+  onLibraryUpdated(value: LibraryDataDto){
+    this.library.name = this.breadcrumbItems[1][0] = value.name;
+    this.library.lastModified = value.lastModified;
+    this.library.lastModifiedBy = value.lastModifiedBy;
+  }
+
   // this does not add the item to the DB.  The specifications call for the item to be added to the DB when the user gives the
   // the item a unique code, so that is handled in the ItemFormItemRowComponent
   addItem() {
     const item = new ItemVM();
     item.libraryId = this.library.id;
-    item.id = Guid.create().toString(); 
+    item.id = undefined;//Guid.create().toString(); 
     item.code = undefined;
     item.takeoffUnit = "";
     item.formulaId = "";
@@ -168,8 +167,26 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       // Filter to those wbs types that have not already been added.
       .filter(swt => this.library.wbsTypes.every(wt => wt.id !== swt.id))
       // Filter to those wbs types that contain the string value (case insensitive).
-      .filter(swt => swt.name.toLowerCase().includes(value));
+      .filter(swt => swt.name.toLowerCase().includes(value))
+      // Filter out the job cost category types
+      .filter(swt => ! swt.isJobCostCategory)
+      // Filter out children of hierarchical types
+      .filter(swt => ! swt.parent);
       // TODO: Should we sort so that those wbs types that start with the string come first?
+  }
+
+  private _chipWbsTypes: WbsTypeVM[];
+
+  // get the library wbs types minus job cost category
+  getChipWbsTypes(): WbsTypeVM[] {
+    //this works but then somehow makes the above getAddWbsTypeSuggestions never get called
+    //return this.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
+
+    //so...
+    if (this.library && this.library.wbsTypes && ! this._chipWbsTypes)
+      this._chipWbsTypes = this.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
+
+    return this._chipWbsTypes;
   }
 
   addWbsTypeValidator(value: string): string {
@@ -183,6 +200,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
 
     console.log("Adding: " + addMe.name);
+
+    this._chipWbsTypes = null;
 
     var patch = new JsonPatch();
     patch.add("/workBreakdownTypeIds/-", addMe.id);
@@ -198,8 +217,19 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       );
   }
 
-  onSelectWbsType(wbsType: WbsTypeVM) {
-    // TODO: filtering items.
+  selectedChipWbsTypes: WbsTypeVM[] = [];
+
+  onSelectWbsType(what: ChipSelection) {
+    this.selectedChipWbsTypes = [];
+
+    let nsel = what.selected.length;
+    for (let ix = 0; ix < nsel; ix++) {
+      let id = what.selected[ix].substr("panelWbsTypes-".length);
+      let wt = this.library.systemWbsTypes.find(wt => wt.id == id);
+      if (wt) {
+        this.selectedChipWbsTypes.push(wt);
+      }
+    }
   }
 
   wbsTypeToStringFormatter(wbsType: WbsTypeVM): string {
@@ -209,21 +239,13 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   // Cost center stuff
   costCenterIdAdded: string;
   addingCostCenter: boolean;
+  maxCostCenterNameLength = CostCenterDto.constraints.name.maxLength;
 
-  onBeginAddCostCenter(editor: TextInputComponent){
-    this.costCenterInput.setInitialValue("");
-
-    setTimeout(() => {
-        if (editor)
-          editor.onFocus();
-    }, 250);
-  }
-
-  applyCostCenterChanges(editor: TextInputComponent) {
+  applyCostCenterChanges() {
     let name = this.costCenterInput.value.trim();
-    // Do nothing if center already there
-    if (name == "" || this.library.costCenters.any(cc => cc.name === name))
-      return;
+
+    // Do nothing if empty or error
+    if (name == "" || this.costCenterInput.hasError) return;
 
     let dto = new CostCenterDto();
     dto.name = name;
@@ -243,6 +265,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     } else {
       dto.id = "" + (this.library.costCenters.length + 1);
       this.costCenterAdded(dto);
+    }
+  }
+
+  onCostCenterEditorFocusOut(panel: ChipPanelComponent) {
+    if (!this.costCenterInput.hasError){
+      panel.doneAdding();
     }
   }
 
@@ -270,8 +298,28 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.itemsContainerComponent.filterCostCenters(newSelection);
   }
   
-  maxCostCenterNameLength = CostCenterDto.constraints.name.maxLength;
+  validateCostCenterInputKey(){
+    let name = this.costCenterInput.value.trim();
 
+    if (name.length > CostCenterDto.constraints.name.maxLength) {
+      this.costCenterInput.errorCode = 'FieldDataError_FieldMustBe30Chars';
+      this.costCenterInput.errorArgs = { maxLength: CostCenterDto.constraints.name.maxLength };
+      return false;
+    }
+
+    const ln = name.toLocaleLowerCase();
+    for (let i = 0; i < this.library.costCenters.length; i++){
+      if (ln === this.library.costCenters[i].name.toLocaleLowerCase()){
+        this.costCenterInput.errorCode = "FieldDataError_CostCenterAlreadyExists";
+        return false;
+      }
+    }
+
+    this.costCenterInput.errorCode = "";
+    return true;
+  }
+
+  // WBS stuff
   private async AddWbsType(wbsTypeIn: WbsTypeDto) {
     let wbsType: WbsTypeDto;
 
@@ -921,6 +969,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
     onItemFieldChanged(change: object)
     {
+      this.updateLastModified();
       const values = change["values"];
       const fieldName = values ["fieldName"];
       
@@ -944,6 +993,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
 
     onItemDeleted(item: ItemVM){
+      this.updateLastModified();
       const filter = this.data1.dispalySource.firstOrDefault(f => f.text === item.code);
       if (filter){
         // Remove its filter
@@ -959,4 +1009,14 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
 
     // End Filtering stuff
+
+    private updateLastModified() {
+      this.costLibraryService.getById(this.library.id).subscribe(
+        (data: LibraryDataDto) => {
+          this.library.lastModified = data.lastModified;
+          this.library.lastModifiedBy = data.lastModifiedBy;
+        },
+        error => console.log("Error getting library", error)
+      );
+    }
 }

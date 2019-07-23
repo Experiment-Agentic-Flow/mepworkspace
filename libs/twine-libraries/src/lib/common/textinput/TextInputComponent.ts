@@ -24,6 +24,8 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     @Input() maxLength: number;
     @Input() disabled: boolean;
     @Input() isReadOnly: boolean = false;
+    // Turn it off if caller shows input error itself
+    @Input() showError = true;
 
     // Event
     @Input() escapeKeyReverts: boolean = false;
@@ -87,7 +89,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
         this.rightIconClick.emit(null);
     }
 
-    editCompleted(event) {
+    editCompleted() {
         this.editingComplete.emit(this.textInput.hasChanges);
     }
 
@@ -98,23 +100,45 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
         input.readOnly = ! newFocusState || this.isReadOnly;
     }
 
+    autoFocus(initValue: boolean) {
+        if (initValue){
+            this.textInput.setInitialValue("");
+        }
+
+        setTimeout(() => {
+            const input = document.getElementById(this.id) as HTMLInputElement;
+            if (input){
+                input.focus();
+            }
+        }, 250);
+    }
+
     onFocus() {
         this.setReadOnlyOnFocusIEFix(true);
         this.textInput.focused = true;
-        this.focus.emit();
+        this.focus.emit(this.textInput);
         // this.input.nativeElement.focus();
     }
 
     onFocusOut() {
         //if (!this.textInput.tabDown)
         {
-            this.inputBlur();
+            const wasDirty = this.textInput.dirty;
+            if (wasDirty) {
+                this.validateBlurAndClearFocus();
+            } else {
+                this.textInput.focused = false;
+            }
+            
             if (!this.textInput.hasError) {
-                this.editCompleted(event);
-                if (this.escapeKeyReverts)
-                    this.textInput.commitChanges();
+                if (wasDirty) {
+                    this.editCompleted();
+                    if (this.escapeKeyReverts) {
+                        this.textInput.commitChanges();
+                    }
+                    this.setReadOnlyOnFocusIEFix(false);
+                }
 
-                this.setReadOnlyOnFocusIEFix(false);                
                 this.focusout.emit();
             } else {
                 // on error, focus can be (optionally!) forced back to the input
@@ -138,10 +162,8 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
         //    console.log(`ti(${this.id}).onKeyDown: ${event.keyCode}`);
 
         if (event.keyCode === Key.Tab) {
-            let reverseDirection = event.shiftKey;
-            let me = document.activeElement as HTMLInputElement;
             this.textInput.tabDown = true;
-            this.inputBlur();
+            this.validateBlurAndClearFocus();
 
             if (this.textInput.hasError) {
                 // force focus back, but must let Tab do its natural thing, then we set it back a 10th of second later
@@ -154,8 +176,13 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
             }
             else {
                 // if there is nowhere to tab to, do the editCompleted
-                if (!this.getNextInputControl(me, reverseDirection)) {
-                    this.editCompleted(event);
+                // DW 7/18/2019: Don't do this check since browser will tab to next (or nothing) anyway. Moreover, it'll cause problems like:
+                // A cost center chip won't be created upon tabbing on input IF the CL has no items (hence inputs to tab to)
+                /*let reverseDirection = event.shiftKey;
+                let me = document.activeElement as HTMLInputElement;
+                if (!this.getNextInputControl(me, reverseDirection)) */
+                {
+                    this.editCompleted();
 
                     if (this.escapeKeyReverts)
                         this.textInput.commitChanges();
@@ -172,16 +199,23 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
 
         if (event.keyCode === Key.Enter) {
             let me = document.activeElement as HTMLInputElement;
-            this.inputBlur();
+            this.validateBlurAndClearFocus();
 
             if (!this.textInput.hasError) {
-                let moved = this.simulateTabToNextInputControl(me);
-                // if we did not actually move, then do the editCompleted
-                if (!moved) {
-                    this.editCompleted(event);
-                    if (this.escapeKeyReverts)
-                        this.textInput.commitChanges();
+                // Complete edit first
+                this.editCompleted();
+                if (this.escapeKeyReverts){
+                    this.textInput.commitChanges();
                 }
+
+                this.setReadOnlyOnFocusIEFix(false);
+                this.focusout.emit();
+
+                // Then check next control
+                this.simulateTabToNextInputControl(me);
+            } else {
+                // Retain focus
+                this.onFocus();
             }
         } else if (event.keyCode === Key.Escape) {
             if (this.escapeKeyReverts) {
@@ -202,6 +236,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
         return next != undefined;
     }
 
+    // DW: This just gets next input, but ignores next tabindex, hence may skip combo LHS to input!
     private getNextInputControl(activeElement: HTMLInputElement, reverseDirection: boolean = false): HTMLInputElement | undefined {
         let nextInput: HTMLInputElement | undefined = undefined;
 
@@ -239,7 +274,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
         return nextInput;
     }
 
-    public inputBlur(): boolean {
+    public validateBlurAndClearFocus(): boolean {
         // To avoid confusion, just validate but don't retain focus
         let valid = this.textInput.validateBlur();
 
