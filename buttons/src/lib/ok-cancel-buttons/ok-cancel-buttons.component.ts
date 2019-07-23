@@ -12,10 +12,25 @@ import {
   styleUrls: ['./ok-cancel-buttons.component.scss']
 })
 export class OkCancelButtonsComponent implements OnInit {
-  buttonDisabled = false;
   @Input() primaryButtonTextName: string;
   @Input() secondaryButtonTextName: string;
+  @Input() primaryButtonEnableState = true;
+  @Input() secondaryButtonEnableState = true;
+  @Input() parsedSerializedValue: string;
+  @Input() boundObjectName: string;
+  @Input() boundMethodNamePrimaryButton = '';
+  @Input() boundMethodNameSecondaryButton = '';
 
   constructor() {}
   ngOnInit() {}
+
+  passValue() {
+    window[this.boundObjectName][this.boundMethodNamePrimaryButton](
+      this.parsedSerializedValue
+    );
+  }
+
+  closeWindow() {
+    window[this.boundObjectName][this.boundMethodNameSecondaryButton]();
+  }
 }
