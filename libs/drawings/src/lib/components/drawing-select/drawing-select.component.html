@@ -1,26 +1,33 @@
+
 <ng-select [items]="sortedDrawings$ | async" placeholder="Select or type a drawing" bindLabel="name" bindValue="id" id="drawingSelect"
-  (change)="onDrawingChanged($event)" [ngModel]="selectedId$ | async">
+  (change)="onDrawingChanged($event)" [ngModel]="selectedId$ | async" data-test="select-drawings">
+
   <ng-template ng-option-tmp let-item="item">
     <div title="{{item.name}}">{{item.name}}</div>
     <span [ngStyle]="{'background-color': item.color, 'width':'24px', 'height':'24px', 'float':'right'}"></span>
   </ng-template>
 
-  <ng-template ng-footer-tmp let-search="searchTerm">
+  
+  <ng-template ng-footer-tmp data-test="footer-template">
+    
     <div style="text-align: left">
       <a [routerLink]="" (click)="onUploadNewDrawing($event)">Upload new drawing</a>
     </div>
+
+    <div *ngIf="manageDrawings" style="text-align: left">
+      <a [routerLink]="" (click)="manageDrawingsClicked($event)" data-test="manage-drawings-link">Manage drawing List</a>
+    </div>
   </ng-template>
 </ng-select>
-<dx-popup [width]="800" [height]="1000" [showTitle]="false" title="Create New System" [dragEnabled]="false"
-  [closeOnOutsideClick]="true" [(visible)]="popupVisible">
+
+<dx-popup [width]="800" [height]="1000" [showTitle]="false" [dragEnabled]="false" [closeOnOutsideClick]="true" [(visible)]="popupVisible">
+
   <div *dxTemplate="let data of 'content'" class="allowScrolling">
 
-<div class="card my-5 mx-auto upload-card">
-    <div class="card-body">
+    <div class="card my-5 mx-auto upload-card">
+      <div class="card-body">
       <div class="row">
-        <div class="col text-center upload-title">
-          Upload your drawings
-        </div>
+        <div class="col text-center upload-title">Upload your drawings</div>
       </div>
       <div class="uploader-holder">
         <mep-file-upload
@@ -40,7 +47,14 @@
           </mep-drawings-list>
         </div>
       </div>
+      </div>
     </div>
   </div>
-</div>
 </dx-popup>
+
+<dx-popup [width]="800" [height]="800" [showTitle]="false" [dragEnabled]="false" [closeOnOutsideClick]="true" 
+  [visible]="true" 
+  data-test="manage-drawings-popup">
+    <!-- <mep-manage-drawings></mep-manage-drawings> -->
+</dx-popup>
+

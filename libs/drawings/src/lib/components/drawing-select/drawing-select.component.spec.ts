@@ -3,13 +3,22 @@ import { async, TestBed } from '@angular/core/testing';
 import { MockComponent } from 'ng-mocks';
 import { FileUploadComponent, DrawingListComponent, DrawingsFacade, DrawingsConfig } from '@hcworkspace/drawings';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { Input, Directive } from '@angular/core';
+import { Input, Directive, Component, ViewChild, TemplateRef, ContentChild } from '@angular/core';
 
-import { NgSelectComponent } from '@ng-select/ng-select';
+import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { DrawingSelectComponent } from '../drawing-select/drawing-select.component';
 import { StateService } from '../../application-services/state.service';
 import { FormsModule } from '@angular/forms';
 import { of } from 'rxjs';
+import { By } from '@angular/platform-browser';
+
+@Component({
+  template: `<ng-template [ngTemplateOutlet]="footerTemplateRef" </ng-template>`
+})
+export class DrawingSelectDoubleComponent {
+  @ViewChild(DrawingSelectComponent) drawingSelectComponent: DrawingSelectComponent;
+  @ContentChild(TemplateRef) footerTemplateRef: TemplateRef<any>;
+}
 
 @Directive({
   // tslint:disable-next-line:directive-selector
@@ -29,6 +38,7 @@ describe('DrawingSelectComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [
+        NgSelectModule,
         FormsModule,
         DevextremeTestDoublesModule
       ],
@@ -37,7 +47,7 @@ describe('DrawingSelectComponent', () => {
         MockComponent(FileUploadComponent),
         MockComponent(DrawingListComponent),
         BusyStubDirective,
-        MockComponent(NgSelectComponent),
+        //MockComponent(NgSelectComponent),
         RouterLinkTestDoubleDirective],
       providers: [
         {
@@ -123,5 +133,38 @@ describe('DrawingSelectComponent', () => {
     fixture.detectChanges();
 
     expect(drawingsFacade.selectDrawing).not.toHaveBeenCalled();
+  });
+
+  fit('should display a manage drawings option when the manageDrawings input is been set', () => {
+    const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+    drawingsFacade.allDrawings$ = of(<any>[{ id: 'no-drawing', isPhysicalDrawing: false}]);
+    drawingsFacade.selectedDrawing$ = <any>of(null);
+    
+    const fixture = TestBed.createComponent(DrawingSelectComponent);
+    const subject = fixture.componentInstance;
+    const select = fixture.debugElement.query(By.directive(NgSelectComponent)).injector.get(NgSelectComponent);
+
+    subject.manageDrawings = false;
+    
+    select.open();
+    fixture.detectChanges();
+
+    let manageDrawingsOption = fixture.debugElement.nativeElement.querySelector("[data-test='manage-drawings-link']");
+    expect(manageDrawingsOption).toBeFalsy();
+
+    subject.manageDrawings = true;
+    fixture.detectChanges();
+
+    manageDrawingsOption = fixture.debugElement.nativeElement.querySelector("[data-test='manage-drawings-link']");
+    expect(manageDrawingsOption).toBeTruthy();
+  });
+
+  fit('should display the manage drawing popup when the manage drawing link is selected', () => {
+    const fixture = TestBed.createComponent(DrawingSelectComponent);
+    const subject = fixture.componentInstance;
+
+    const manageDrawingPopup = fixture.debugElement.nativeElement.querySelector("[data-test='manage-drawings-popup']");
+    console.log(manageDrawingPopup);
+    expect(manageDrawingPopup).toBeTruthy();
   });
 });
