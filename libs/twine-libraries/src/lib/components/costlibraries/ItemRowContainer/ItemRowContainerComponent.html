@@ -1,14 +1,9 @@
 <div *ngIf="item" [id]="id" class="item-row-container" (mouseenter)="onMouseEnter()" (mouseleave)="onMouseLeave()">
     <span id="database_object_id" [style.display]="'none'">{{item.id}}</span>
     <div class="item-row centerVertical" [style.background-color]="bgColor" [style.border-left]="itemRow.isExpanded ? '5px solid #009AD9' : '5px solid transparent'">
-         <icon-button (click)="onExpandCollapseClick()" 
-                    style="width: 32px"
-                    fontIcon=true
-                    icon="chevron_right"
-                    pressedIcon="chevron_down"
-                    [preventPressedToggle]="true"
-                    [pressed]="expanded.itemRow == itemRow"
-                    [shouldShowCircle]="false"></icon-button>
+        <div style="font-size: 24px; margin-left: 2px; margin-top: 3px" class="centerVertical" (click)="onExpandCollapseClick()">
+            <i [ngClass]="'ticons ticons-' + (expanded.itemRow == itemRow? 'chevron_down' : 'chevron_right')" style="color: #7B7A86"></i>
+        </div>
                     
         <item-form-item-row 
                 style="width: 100%"

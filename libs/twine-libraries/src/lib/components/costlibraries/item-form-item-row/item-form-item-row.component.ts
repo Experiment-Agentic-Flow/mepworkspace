@@ -199,6 +199,11 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
                 oldValue = FieldUtils.defaultValueFromDataType(dataType);
             }
 
+            // the item key field should get trimmed
+            if (fieldName == this.itemKeyFieldName && typeof newValue === "string") {
+                newValue = newValue.trim();
+            }
+
             if (oldValue != newValue) {
                 // if we have an undefined key for the item and we enter the key field, we create the record
                 if (fieldName === this.itemKeyFieldName && this.item[this.itemKeyFieldName] === undefined) {
@@ -365,9 +370,12 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     
     validateItemCodeOnKey(): boolean {
         const textInputLogicItemCode = this.logicItemCode.textInputLogic;
-        const itemKey = textInputLogicItemCode.value;
+        let itemKey = textInputLogicItemCode.value;
         let errorCode = "";
         let errorArgs = {};
+
+        if (itemKey)
+            itemKey = itemKey.trim();
 
         if (itemKey && !itemKey.isControlCharacterFree()) {
             errorCode = "FieldDataError_FieldMustBeControlCharacterFree";
@@ -396,7 +404,10 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         let errorCode = "";
         let errorArgs = {};
         const textInputLogicItemCode = this.logicItemCode.textInputLogic;
-        const itemKey = textInputLogicItemCode.value;
+        let itemKey = textInputLogicItemCode.value;
+
+        if (itemKey)
+            itemKey = itemKey.trim();
 
         if ( ! itemKey) {
             errorCode = "FieldDataError_FieldIsRequired"; 

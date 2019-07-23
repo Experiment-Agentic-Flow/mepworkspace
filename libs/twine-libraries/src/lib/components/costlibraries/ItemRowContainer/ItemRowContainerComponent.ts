@@ -115,7 +115,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
     }
 
     get id() {
-        return this.item ? `irc${this.item.id}$((this.itemRow && this.itemRow.isExpanded) ? 'exp' : '')` : "none";
+        return this.item ? `irc${this.item.id}${(this.itemRow && this.itemRow.isExpanded) ? 'exp' : ''}` : "none";
     }
 
     get wbsKeys() {
