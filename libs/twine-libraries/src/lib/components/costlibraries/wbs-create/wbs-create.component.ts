@@ -112,7 +112,7 @@ export class WbsCreateComponent implements OnInit {
 
   next() {
     const oldStep = this.step;
-    if (this.step < 2)++this.step;
+    if (this.step < 2) ++this.step;
     if (this.step === oldStep) {
       this.createWbs();
     }
@@ -155,7 +155,7 @@ export class WbsCreateComponent implements OnInit {
   }
 
   get step2Disabled() {
-    return this.name.hasError;
+    return this.name.hasError || this.durationLogic.hasError || this.hierarchyLevel.hasError;
   }
   hierarchyAdd() {
     var hierarchy = new HierarchyLevel();
@@ -164,13 +164,11 @@ export class WbsCreateComponent implements OnInit {
     hierarchy.name.value = 'Level ' + hierarchy.id;
     hierarchy.label = 'Hierarchy Level ' + hierarchy.id;
     hierarchy.name.validateKey = () => this.validatehierarchyLevel();
-    hierarchy.name.validateBlur=() => this.validatehierarchyOnBlur();
-
+    hierarchy.name.validateBlur = () => this.validatehierarchyOnBlur();
 
     if (this.hierarchyLevels.length < 7) {
       this.hierarchyLevels.push(hierarchy);
-    }
-    else {
+    } else {
       this.durationLogic.errorCode = 'FieldDataError_MaximumSupportedLevelsReached';
     }
   }
@@ -188,14 +186,14 @@ export class WbsCreateComponent implements OnInit {
       let previousValue = this.hierarchyLevels.length.toString();
       this.durationLogic.value = previousValue;
     }
-     if (Number.parseInt(this.durationLogic.value) > 7) {
+    if (Number.parseInt(this.durationLogic.value) > 7) {
       let previousValue = this.hierarchyLevels.length.toString();
       this.durationLogic.value = previousValue;
       this.durationLogic.errorCode = 'FieldDataError_MaximumSupportedLevelsReached';
     }
-         if (Number.parseInt(this.durationLogic.value) > 0) {
-         this.durationLogic.errorCode = '';
-     }
+    if (Number.parseInt(this.durationLogic.value) > 0) {
+      this.durationLogic.errorCode = '';
+    }
 
     if (Number.parseInt(this.durationLogic.value) > this.hierarchyLevels.length)
       for (var ip = 1; ip <= Number.parseInt(this.durationLogic.value) - this.hierarchyLevels.length; ip + length) {
@@ -205,7 +203,7 @@ export class WbsCreateComponent implements OnInit {
         hierarchy.name.value = 'Level ' + hierarchy.id;
         hierarchy.label = 'Hierarchy Level ' + hierarchy.id;
         hierarchy.name.validateKey = () => this.validatehierarchyLevel();
-        hierarchy.name.validateBlur=() => this.validatehierarchyOnBlur();
+        hierarchy.name.validateBlur = () => this.validatehierarchyOnBlur();
         this.hierarchyLevels.push(hierarchy);
       }
     else var length = this.hierarchyLevels.length;
@@ -281,31 +279,28 @@ export class WbsCreateComponent implements OnInit {
     }
     return true;
   }
-  onSelect(text:TextInputLogic){
-this.hierarchyLevel= text;
+  onSelect(text: TextInputLogic) {
+    this.hierarchyLevel = text;
   }
   validatehierarchyLevel(): boolean {
-    if (this.hierarchyLevel.dirty && this.hierarchyLevel.value != undefined) {
-      let trim = this.hierarchyLevel.value.trim();
-      if (this.hierarchyLevel.value != trim) this.hierarchyLevel.value = trim;
-
- //     if (this.hierarchyLevel.hasError) return false;
-    }
-
-    if (this.hierarchyLevel && this.hierarchyLevel.dirty) {
-      let hierarchyLevelInUse = this.hierarchyLevels.any(p => p.name.value.toLowerCase() === this.hierarchyLevel.value.toLowerCase()&& p.name.focused==false);
-      this.hierarchyLevel.errorCode = hierarchyLevelInUse ? 'FieldDataError_WbsHierarchyLevelAlreadyExists' : '';
-      this.hierarchyLevel.focused=true;
-    }
-    
-    return false;
+    return;
   }
 
   validatehierarchyOnBlur(): boolean {
-    if (this.hierarchyLevel.hasError) {
-      this.hierarchyLevel.focused=true
-      return false;
+    if (this.hierarchyLevel.dirty && this.hierarchyLevel.value != undefined) {
+      let trim = this.hierarchyLevel.value.trim();
+      if (this.hierarchyLevel.value != trim) this.hierarchyLevel.value = trim;
     }
+
+    if (this.hierarchyLevel && this.hierarchyLevel.dirty) {
+      let hierarchyLevelInUse = this.hierarchyLevels.any(
+        p => p.name.value.toLowerCase() === this.hierarchyLevel.value.toLowerCase() && p.name.focused == false
+      );
+      this.hierarchyLevel.errorCode = hierarchyLevelInUse ? 'FieldDataError_WbsHierarchyLevelAlreadyExists' : '';
+      this.hierarchyLevel.focused = true;
+    }
+    if (this.hierarchyLevel.hasError) return false;
+    return false;
   }
 }
 
