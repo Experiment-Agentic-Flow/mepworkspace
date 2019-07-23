@@ -133,7 +133,7 @@ describe('Priced Items - Edited values saving Tests', () => {
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     function reloadSummary() {

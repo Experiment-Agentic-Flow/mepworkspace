@@ -13,5 +13,5 @@ export interface TakeoffViewModel {
   itemId: string;
   auditType: string;
   primaryPayload: CanvasObject[];
-  secondaryPayload: AuditTrailRecord;
+  secondaryPayload?: AuditTrailRecord;
 }

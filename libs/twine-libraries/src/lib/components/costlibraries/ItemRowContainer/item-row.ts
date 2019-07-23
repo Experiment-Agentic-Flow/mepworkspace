@@ -318,9 +318,6 @@ export class ItemRow {
 
             return wi1Order - wi2Order;
         });
-
     }
-
-
 }
 

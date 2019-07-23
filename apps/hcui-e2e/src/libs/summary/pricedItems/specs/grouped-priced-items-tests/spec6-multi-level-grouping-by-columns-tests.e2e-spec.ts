@@ -145,7 +145,7 @@ describe('Grouped Priced Items - Multi level grouping Tests', () => {
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     it('Test 1 - ensure that correct number of group header rows for Drawing group are displayed', () => {
