@@ -6,24 +6,22 @@ import { DxTreeViewComponent, DxListComponent } from 'devextreme-angular';
 })
 export class InputDirective {
   @ContentChild(DxTreeViewComponent, { static: false })
-  treeView: DxTreeViewComponent;
+  treeView?: DxTreeViewComponent;
   @ContentChild(DxListComponent, { static: false })
-  listComonent: DxListComponent;
+  listComponent?: DxListComponent;
 
   constructor() {}
 
   @HostListener('onItemClick', ['$event']) onItemClick(event) {
     let itemData = event.itemData;
-    var selectedProductLine = '';
+    var selectedItem = '';
     if (!itemData.productLineList) {
-      selectedProductLine = itemData.name;
-    }
-    if (selectedProductLine) {
-      this.setSearcHBar(selectedProductLine);
+      selectedItem = itemData.name ? itemData.name : itemData.selectedItemValue;
+      this.setSearchBarText(selectedItem);
     }
   }
 
-  private setSearcHBar(searchText: string) {
+  private setSearchBarText(searchText: string) {
     let searchOptions = {
       text: searchText
     };
@@ -33,9 +31,9 @@ export class InputDirective {
       this.treeView.searchValue = '';
     }
 
-    if (this.listComonent) {
-      //this.listComonent.searchEditorOptions = searchOptions;
-      //this.listComonent.searchValue = '';
+    if (this.listComponent) {
+      this.listComponent.searchEditorOptions = searchOptions;
+      this.listComponent.searchValue = '';
     }
   }
 }
