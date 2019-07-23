@@ -24,7 +24,7 @@ import { MessageService } from '../../../../common/messaging/MessageService';
 import { Row } from '../view/ViewTable'
 import { UpdateToEstimate } from '../services/UpdateToEstimate';
 import { AddItemToEstimate } from '../services/AddItemToEstimate';
-import { TwineException } from "../../../../../../../libs/twine-libraries/src/lib/common/services/TwineException";
+import { TwineException } from "../../../../../../../libs/twine-libraries/src/lib/common/ui-commands/services/TwineException";
 import { RepositoryById } from "./RepositoryById";
 import { EstimateDto } from "../../dto/Estimate";
 

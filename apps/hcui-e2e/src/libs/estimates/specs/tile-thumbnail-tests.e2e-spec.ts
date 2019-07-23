@@ -22,7 +22,7 @@ describe('TileThumbnailTests:', ()=>{
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     });
 
     it('Test 1 - ensure that construction helmet is displayed on an empty estimate', ()=> {

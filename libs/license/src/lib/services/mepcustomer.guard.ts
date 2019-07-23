@@ -4,23 +4,24 @@ import { Observable, of } from 'rxjs';
 import { CustomerFacade } from '@hcworkspace/persist';
 import { filter, take, switchMap, withLatestFrom } from 'rxjs/operators';
 import { watch } from "rxjs-watcher";
+import { AuthFacade } from '@hcworkspace/persist';
 
 @Injectable({
   providedIn: 'root'
 })
 export class MepcustomerGuard implements CanActivate {
 
-  constructor(private customerService: CustomerFacade, private router: Router ) {  }
+  constructor(private authFacade: AuthFacade, private customerService: CustomerFacade, private router: Router ) {  }
 
   waitforCustomersToLoad() : Observable<boolean> {
-    return this.customerService.loaded$.pipe( 
+    return this.customerService.loaded$.pipe(
       filter(loaded => loaded),
       take(1)
     )
   }
 
   validateCustomer() : Observable< boolean> {
-    return this.customerService.customerCount$.pipe( 
+    return this.customerService.customerCount$.pipe(
       withLatestFrom(this.customerService.customer$, this.customerService.allCustomer$, this.customerService.customerSelected$, this.customerService.selectedCustomer$),
       watch("validate customer", 60),
       switchMap( ([count, customer, customers, selected, selectedCustomer] )=> {
@@ -33,7 +34,7 @@ export class MepcustomerGuard implements CanActivate {
           this.customerService.selectCustomer(customer);
           return of(true)
         }
-        else 
+        else
         if (count === 1) {
           this.customerService.selectCustomer(customers[0]);
           return of(true)
@@ -46,21 +47,21 @@ export class MepcustomerGuard implements CanActivate {
   }
 
   // used to direct the user to the customer component when multiple customers to choose from
-  buildTree() : Observable<UrlTree> {
-    const url = 'customers';
+  buildTree(url) : Observable<UrlTree> {
+   // const url = 'customers';
     // redirect to the customer component
     const tree: UrlTree = this.router.parseUrl(url);
     return of(tree);
   }
 
-  isValid() : Observable< boolean | UrlTree> { 
+  isValid() : Observable< boolean | UrlTree> {
     return this.validateCustomer().pipe(
       switchMap(valid => {
         if (valid) {
-          return of(valid)
+          return of(valid);
         }
         else {
-          return this.buildTree()
+          return this.buildTree('customers');
         }
       }),
     )
@@ -68,18 +69,30 @@ export class MepcustomerGuard implements CanActivate {
 
   canActivate(): boolean | UrlTree | Observable<boolean | UrlTree> | Promise<boolean | UrlTree> {
 
-    return this.customerService.loaded$.pipe(
-      switchMap(loaded => {
-        if (loaded ) {
-          return this.isValid();
+    return this.authFacade.validAuthentication$.pipe(
+      watch('authentication check', 60),
+      switchMap( (valid) => {
+        if (valid) {
+          return this.customerService.loaded$.pipe(
+            switchMap(loaded => {
+              if (loaded ) {
+                return this.isValid();
+              }
+              else {
+                this.customerService.loadAll();
+                return this.waitforCustomersToLoad().pipe(
+                  switchMap( () => this.isValid() )
+                )
+              }
+            })
+          )
         }
         else {
-          this.customerService.loadAll();
-          return this.waitforCustomersToLoad().pipe(
-            switchMap( () => this.isValid() )
-          )
+          return this.buildTree('login');
         }
       })
     )
+
+
   }
 }
