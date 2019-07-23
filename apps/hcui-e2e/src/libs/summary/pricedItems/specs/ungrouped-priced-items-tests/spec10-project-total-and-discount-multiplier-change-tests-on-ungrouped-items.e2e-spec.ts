@@ -130,7 +130,7 @@ describe('Ungrouped Priced Items - Project total when Discount multiplier change
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     it('Test 1 - ensure that project total is correct when discount multiplier is changed when items are ungrouped', async () => {

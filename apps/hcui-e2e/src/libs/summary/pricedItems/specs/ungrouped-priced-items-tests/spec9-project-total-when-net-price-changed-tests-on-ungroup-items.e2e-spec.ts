@@ -130,7 +130,7 @@ describe('Ungrouped Priced Items - Project total when net price changed Tests', 
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     it('Test 1 - ensure that default value of project total is correct', async () => {

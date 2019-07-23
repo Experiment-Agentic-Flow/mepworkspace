@@ -50,7 +50,7 @@ describe('EstimatesFacade', () => {
       dueDate: dueDate,
       createdDate: new Date(),
       laborUnits: null,
-      priceUpdateAvailable: false,
+      priceUpdateAvailable: null,
       datePriceUpdateAvailable: new Date()
     });
   });

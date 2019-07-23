@@ -1,3 +1,4 @@
+// TODO: Move this and related files to folder bootstrap?
 import { Input, Output, EventEmitter } from "@angular/core";
 import { Key } from "wijmo/wijmo";
 
@@ -59,12 +60,14 @@ export class BaseDropdown {
     // Required
     // Callers must set it
     @Input() icon: string;
-
+    
     // Optional
     @Input() id: string;
+    @Input() fontIcon = false;
+    // TODO: disabled style
     @Input() disabled: boolean;
     @Input() itemTextAlign: string;
-    @Input() itemFontSize: number;
+    @Input() itemFontSize = "14px";
     @Input() alignMenuRight = true;
     // Width of dropdown; use 100% to match width of the box
     @Input() menuWidth: string;
@@ -79,12 +82,14 @@ export class BaseDropdown {
     // Elements must be same (base) type
     @Input() itemsSource: any[];
     // Their text/key property names
-    @Input() textPath: string;
-    @Input() keyPath: string;
+    @Input() textPath: string = "name";
+    @Input() keyPath: string = "id";
 
+    // TODO: Rename itemClicked?
     @Output() onItem = new EventEmitter<string>();
 
     // Use it to specify color, esp. ng::deep when needed
+    // Otherwise, use iconColor/Size like bs-combo does
     get iconClass() {
         return this._iconClass;
     }
@@ -99,7 +104,7 @@ export class BaseDropdown {
     itemClicked(item: BsBaseItem) { }
 
     onKeyUp(event: KeyboardEvent, item: BsBaseItem) {
-             if (event.keyCode === Key.Space) {
+        if (event.keyCode === Key.Space) {
             this.itemClicked(item);
             // TODO: This is for pressing Esc again on button after closing menu, to focus out
             // Close dropdown

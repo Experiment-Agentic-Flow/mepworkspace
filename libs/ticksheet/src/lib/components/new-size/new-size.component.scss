@@ -17,3 +17,11 @@
     padding: 0;
     padding-top: 20px;
 }
+
+::ng-deep form #newSizeForm .dx-item .dx-item-content .dx-first-col {
+    padding-right: 0px;
+}
+
+::ng-deep form #newSizeForm .dx-item .dx-item-content .dx-item .dx-item-content .form-row {
+    margin-bottom: 0px;
+}

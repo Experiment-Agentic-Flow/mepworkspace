@@ -24,10 +24,9 @@
           <div *ngIf="!enableOST" class="col-md-2 offset-md-2">
             <div id="input_container">
               <dx-text-box valueChangeEvent="keyup" [showClearButton]="true" class="searchAuditTextBoxFullScreen"
-                id="searchAuditTxtNoOST" placeholder="&nbsp;&nbsp;Search takeoff..."
-                (onValueChanged)="onSearchChanged($event)" [visible]=!enableOST>
+                id="searchAuditTxtNoOST" placeholder="Search takeoff..."
+                (onValueChanged)="onSearchChanged($event)" [visible]=!enableOST mode="search">
               </dx-text-box>
-              <span id="input_img" class="fas fa-search icon-silver"></span>
             </div>
           </div>
         </div>
@@ -62,7 +61,7 @@
               (onInitNewRow)="onInitNewRow($event)" (onEditingStart)="onEditingStart($event)"
               [allowColumnResizing]="false" (onRowClick)="rowClicked($event)">
 
-              <dxo-scrolling showScrollbar="never" [useNative]="false"> </dxo-scrolling>
+              <dxo-scrolling showScrollbar="never" [useNative]="true"> </dxo-scrolling>
               <dxo-paging [enabled]="true"></dxo-paging>
               <dxo-editing mode="row" [allowUpdating]="false" [allowDeleting]="false" [allowAdding]="false"
                 [useIcons]="true">
@@ -318,11 +317,8 @@
       <div class="row" *ngIf="enableOST">
         <div id="input_container">
           <dx-text-box valueChangeEvent="keyup" [showClearButton]="true" class="searchAuditTextBox" id="searchAuditTxt"
-            placeholder="&nbsp;&nbsp;Search takeoff..." (onValueChanged)="onSearchChanged($event)" [visible]=enableOST>
+            placeholder="Search takeoff..." (onValueChanged)="onSearchChanged($event)" [visible]=enableOST mode=search>
           </dx-text-box>
-          <!--reference https://www.devexpress.com/Support/Center/Question/Details/T541273/textbox-how-to-set-an-icon-inside-the-input-field and subarticle
-            http://plnkr.co/edit/7uC5ksmfRbTFMUr1etmu?p=preview -->
-          <span id="input_img" class="fas fa-search icon-silver"></span>
         </div>
       </div>
     </div>
@@ -340,7 +336,7 @@
   </div>
 </dx-popup>
 
-<dx-popup [width]="400" [height]="500" [showTitle]="true" titleTemplate="titleTemp" [dragEnabled]="true"
+<dx-popup [width]="400" [height]="483" [showTitle]="true" titleTemplate="titleTemp" [dragEnabled]="true"
   [(visible)]="createJobItemVisible" [resizeEnabled]="true" [shading]="true" [showCloseButton]="false"
   (onInitialized)="onInitialized($event)">
   <div *dxTemplate="let data of 'content'" style="padding-left:4px; padding-right:4px;">
@@ -352,7 +348,7 @@
   </div>
 </dx-popup>
 
-<dx-popup [width]="400" [height]="355" [showTitle]="true" titleTemplate="titleTemp2" [dragEnabled]="true"
+<dx-popup [width]="400" [height]="334" [showTitle]="true" titleTemplate="titleTemp2" [dragEnabled]="true"
   [(visible)]="addCustomSizeVisible" [resizeEnabled]="true" [shading]="true" [showCloseButton]="false"
   (onInitialized)="onInitialized($event)">
   <div *dxTemplate="let data of 'content'" style="padding-left:4px; padding-right:4px;">
