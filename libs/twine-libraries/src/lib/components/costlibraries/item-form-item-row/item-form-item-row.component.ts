@@ -370,9 +370,12 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     
     validateItemCodeOnKey(): boolean {
         const textInputLogicItemCode = this.logicItemCode.textInputLogic;
-        const itemKey = textInputLogicItemCode.value.trim();
+        let itemKey = textInputLogicItemCode.value;
         let errorCode = "";
         let errorArgs = {};
+
+        if (itemKey)
+            itemKey = itemKey.trim();
 
         if (itemKey && !itemKey.isControlCharacterFree()) {
             errorCode = "FieldDataError_FieldMustBeControlCharacterFree";
@@ -401,7 +404,10 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         let errorCode = "";
         let errorArgs = {};
         const textInputLogicItemCode = this.logicItemCode.textInputLogic;
-        const itemKey = textInputLogicItemCode.value.trim();
+        let itemKey = textInputLogicItemCode.value;
+
+        if (itemKey)
+            itemKey = itemKey.trim();
 
         if ( ! itemKey) {
             errorCode = "FieldDataError_FieldIsRequired"; 
