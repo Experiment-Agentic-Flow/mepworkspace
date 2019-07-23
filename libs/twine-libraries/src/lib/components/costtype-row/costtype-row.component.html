@@ -1,5 +1,5 @@
 <!-- ValidateDataBlur has problem referencing comboBoxCostType which is undefined yet: -->
-<div [ngClass]="costType.isNewCostType ? 'row-header-new' : 'row-header'" (focusout)="ValidateDataBlur($event,textCostCategory,comboBoxCostType)">
+<div [ngClass]="costType.isNewCostType ? 'row-header-new' : 'row-header'" (focusout)="ValidateDataBlur($event,textCostCategory)">
     <div class="row align-items-center w-100 ml-0" 
          style="height: 56px; font-size: 14px; border-bottom: 1px solid #E2E2E7;">    
       <div class="col-4" style="width: 294px; padding-left: 3rem;" [ngClass]= "isEnabled?'disabledExistingRows':'enabledExistingDiv'">
