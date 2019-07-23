@@ -3,10 +3,6 @@
   height: 24px;
 }
 
-::ng-deep .widget-container {
-  margin-right: 320px;
-}
-
 ::ng-deep .current-product {
   padding-top: 11px;
 }
@@ -47,23 +43,55 @@
 
   }
 
-  .dx-texteditor-input{
-    padding: 0px 9px 8px;
-  }
-
   .dx-dropdowneditor-icon:before{
     height: 5px;	
     width: 10px;
   }
 
 }
+
+::ng-deep.dx-texteditor-input{
+  height: 16px!important;	
+  width: 108px!important;
+}
+
+::ng-deep.dx-field-label{
+  height: 16px;	
+  width: 51px;	
+  color:black;	
+  font-family: "Segoe UI";	
+  font-size: 12px;	
+  line-height: 16px;
+  align-self: center;
+  padding: 0px;
+}
+
+::ng-deep.texteditor-input-container{
+  width: 200px!important;
+}
   
+::ng-deep.row.no-wrap{
+  padding-left: 11px;
+}
+
+::ng-deep.row{
+  margin-left: 0px;
+}
 ::ng-deep.dx-selectbox.dx-textbox.dx-texteditor.dx-editor-outlined{
   border-radius: 0px;
 }
 
+::ng-deep .input .dx-texteditor-input {
+  min-height: 16px!important;	
+  width: 108px!important;
+  padding-left: 5px !important;
+  align-self: center;
+  font-size: 12px;
+}
+
 ::ng-deep.dx-popup-wrapper .dx-overlay-content {
   border-radius: 0 !important;
+  min-height: 24px!important;
 
   .dx-popup-content {
     padding: 0;
@@ -74,26 +102,28 @@
     font-size: 12px;
     background-color: #FFFFFF;
     align-content: center;
+    height: 24px!important;
   }
 
   .dx-item:hover {
     background-color: #005F9E !important;
     color: #FFFFFF !important;
   }
+}
 
-  .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-state-focused.dx-list-item-selected{
+::ng-deep.dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-state-focused.dx-list-item-selected{
+  background-color: #005F9E !important;
+  color: #fff !important;
+}
+
+::ng-deep.dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-list-item-selected {
     background-color: #005F9E !important;
     color: #fff !important;
   }
 
-}
-
-::ng-deep.dx-popup-content{
-  height: auto !important;
-}
 
 ::ng-deep.dx-dropdownlist-popup-wrapper .dx-list{
-min-height: 24px;
+      min-height: 24px !important;
 }
 
 ::ng-deep.dx-template-wrapper.dx-item-content.dx-list-item-content:focus{
@@ -113,3 +143,12 @@ min-height: 24px;
   }
 }
 
+::ng-deep.dx-dropdownlist-popup-wrapper .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item-content {
+ padding: 4px 4px; 
+}
+
+div.dx-fieldset{
+  margin-top: 8px;
+  margin-bottom: 0px;
+  width: 257px;
+}
