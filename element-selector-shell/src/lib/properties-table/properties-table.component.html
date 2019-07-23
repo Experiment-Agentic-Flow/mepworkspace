@@ -7,6 +7,7 @@
     [width]="'auto'"
 <div class="row no-wrap">-->
   <dx-list
+    [ngClass]="{ t2: isContentOnList == false }"
     *ngFor="let prop of properties"
     [dataSource]="getArrayFromASet(prop)"
     [searchEnabled]="true"
