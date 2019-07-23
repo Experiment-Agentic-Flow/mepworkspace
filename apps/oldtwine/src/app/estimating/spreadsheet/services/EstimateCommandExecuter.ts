@@ -1,6 +1,6 @@
 import { PageComponent } from '../components/PageComponent'
-import { CommandExecuter } from '../../../../../../../libs/twine-libraries/src/lib/common/services/CommandExecuter'
-import { CommandState } from '../../../../../../../libs/twine-libraries/src/lib/common/services/CommandRouter'
+import { CommandExecuter } from '../../../../../../../libs/twine-libraries/src/lib/common/ui-commands/services/CommandExecuter'
+import { CommandState } from '../../../../../../../libs/twine-libraries/src/lib/common/ui-commands/services/CommandRouter'
 
 export class EstimateCommandNames {
 

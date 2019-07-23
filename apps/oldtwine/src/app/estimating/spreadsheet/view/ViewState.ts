@@ -23,7 +23,7 @@ import { Observable, Subject } from "rxjs";
 import { AddItemToEstimate } from "../services/AddItemToEstimate";
 import { ViewInfoLoader } from "../services/ViewInfoLoader"
 import { GroupRow } from "../view/ViewTable"
-import { TwineException } from "../../../../../../../libs/twine-libraries/src/lib/common/services/TwineException";
+import { TwineException } from "../../../../../../../libs/twine-libraries/src/lib/common/ui-commands/services/TwineException";
 import { Row } from "../view/ViewTable"
 
 // way to link a grid, viewInfo, and ViewTable
