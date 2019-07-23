@@ -21,6 +21,7 @@
               Start Takeoff
             </button>
           </div>
+
           <div *ngIf="!enableOST" class="col-md-2 offset-md-2">
             <div id="input_container">
               <dx-text-box valueChangeEvent="keyup" [showClearButton]="true" class="searchAuditTextBoxFullScreen"
@@ -30,6 +31,7 @@
             </div>
           </div>
         </div>
+        
         <div *ngIf="enableOST">
           <div class="drawing-select-holder" *ngIf="!enableOST">
             <mep-drawing-select (drawingSelectedEvent)="onDrawingSelected($event)"></mep-drawing-select>
