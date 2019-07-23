@@ -1,7 +1,8 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { of } from 'rxjs';
+import { of, BehaviorSubject } from 'rxjs';
 import { TrimbleInfoBoxComponent } from './trimble-info-box.component';
+import { By } from '@angular/platform-browser';
 
 describe('TrimbleInfoBoxComponent', () => {
 
@@ -75,6 +76,60 @@ describe('TrimbleInfoBoxComponent', () => {
       hideDetailsLink = fixture.debugElement.nativeElement.querySelector("[data-test='hide-details']");
 
       expect(hideDetailsLink).toBeNull();
+    });
+
+    it('should apply the default stripe class by when the box type is not set', ()=> {
+
+      const fixture: ComponentFixture<TrimbleInfoBoxComponent> = TestBed.createComponent(TrimbleInfoBoxComponent);
+      fixture.componentInstance.visible = true;
+      fixture.detectChanges();
+
+      const box = fixture.debugElement.query(By.css('.info-box'));
+      expect(box.classes['info-box-stripe-default']).toBeTruthy();
+    });
+
+    it('should apply the default stripe class when the box type is set to info', ()=> {
+
+      const fixture: ComponentFixture<TrimbleInfoBoxComponent> = TestBed.createComponent(TrimbleInfoBoxComponent);
+      fixture.componentInstance.boxType = 'info'
+      fixture.componentInstance.visible = true;
+      fixture.detectChanges();
+
+      const box = fixture.debugElement.query(By.css('.info-box'));
+      expect(box.classes['info-box-stripe-default']).toBeTruthy();
+    });
+
+    it('should apply the warning stripe class when the box type is set to warning', ()=> {
+
+      const fixture: ComponentFixture<TrimbleInfoBoxComponent> = TestBed.createComponent(TrimbleInfoBoxComponent);
+      fixture.componentInstance.boxType = 'warning'
+      fixture.componentInstance.visible = true;
+      fixture.detectChanges();
+
+      const box = fixture.debugElement.query(By.css('.info-box'));
+      expect(box.classes['info-box-stripe-warning']).toBeTruthy();
+    });
+
+    it('should apply the error stripe class when the box type is set to error', ()=> {
+
+      const fixture: ComponentFixture<TrimbleInfoBoxComponent> = TestBed.createComponent(TrimbleInfoBoxComponent);
+      fixture.componentInstance.boxType = 'error'
+      fixture.componentInstance.visible = true;
+      fixture.detectChanges();
+
+      const box = fixture.debugElement.query(By.css('.info-box'));
+      expect(box.classes['info-box-stripe-error']).toBeTruthy();
+    });
+
+    it('should apply the expanded class when the box is expanded', ()=> {
+
+      const fixture: ComponentFixture<TrimbleInfoBoxComponent> = TestBed.createComponent(TrimbleInfoBoxComponent);
+      fixture.componentInstance.isExpanded$ = new BehaviorSubject(true);
+      fixture.componentInstance.visible = true;
+      fixture.detectChanges();
+
+      const box = fixture.debugElement.query(By.css('.info-box'));
+      expect(box.classes['info-box-expanded']).toBeTruthy();
     });
   });
 });

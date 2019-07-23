@@ -42,7 +42,7 @@ describe('Verify User Name', () => {
 
             estimateHelper.findUserName();
             
-            expect(estimateHelper.verifyFindUserName()).toBe('Rich Olson');
+            expect(estimateHelper.verifyFindUserName()).toBe('R Olson');
              
     });
 

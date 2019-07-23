@@ -75,7 +75,7 @@ export class SeedDataUtils {
 
     console.log(`Deleting ${estimates.length} estimates...`);
     for(let i = 0; i < estimates.length; i++) {
-      await this.delete(`${this.estimatesUrl}/${estimates[i].id}`);
+      //await this.delete(`${this.estimatesUrl}/${estimates[i].id}`);
     }
   }
 

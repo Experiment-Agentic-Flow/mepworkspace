@@ -103,7 +103,7 @@ describe('Grouped Priced Items - Total labor summary Tests', () => {
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     it('Test 1 - ensure that total labor summary is correct for first group - "Chilled water (Return)"', async () => {

@@ -97,7 +97,7 @@ describe('Ungrouped Priced Items - Export button Tests', () => {
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     it('Test 1 - ensure that export button text is correct by default', () => {

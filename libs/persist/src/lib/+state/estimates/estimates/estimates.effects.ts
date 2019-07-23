@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
 import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
+import { combineLatest } from 'rxjs'
 import { map, switchMap, mergeMap, mapTo } from 'rxjs/operators'
 import { EstimatesState } from './estimates.reducer';
 
 import { RestEstimateService } from '../../estimates/estimatesservices/rest-estimate.service';
- 
+
 import {
   LoadEstimates,
   EstimatesLoaded,
@@ -24,14 +25,18 @@ import {
   EstimateFirstDrawingLoaded,
   DuplicateEstimate,
   DuplicateEstimateError,
-  EstimateDuplicated} from './estimates.actions';
+  EstimateDuplicated,
+  LoadEstimate,
+  LoadEstimateSuccess,
+  LoadEstimateError
+} from './estimates.actions';
 import { from, of, merge } from 'rxjs';
- 
+
 @Injectable()
 export class EstimatesEffects {
   constructor(
     private dataPersistence: DataPersistence<EstimatesState>,
-    private restestimateService: RestEstimateService  ) {}
+    private restestimateService: RestEstimateService) { }
 
   @Effect()
   loadEstimates$ = this.dataPersistence.fetch(
@@ -58,12 +63,31 @@ export class EstimatesEffects {
   );
 
   @Effect()
+  loadEstimate$ = this.dataPersistence.fetch(
+    EstimatesActionTypes.LoadEstimate,
+    {
+      run: (action: LoadEstimate, state: EstimatesState) => {
+        return combineLatest([this.restestimateService.getEstimate(action.payload), this.restestimateService.getFirstDrawingForEstimate(action.payload)]).pipe(
+          map(([estimate, draiwngThumb]) => {
+            estimate.firstDrawingThumbUri = draiwngThumb.thumbnailPath;
+            return new LoadEstimateSuccess(estimate);
+          })
+        )
+      },
+      onError: (action: LoadEstimate, error) => {
+        console.error('Estimates Load Error', error);
+        return new LoadEstimateError(error);
+      }
+    }
+  );
+
+  @Effect()
   createEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.CreateEstimate,
-  {
+    {
       run: (action: CreateEstimate) => {
-        
+
         return this.restestimateService.createEstimate(action.payload).pipe(
-          map(data => new EstimateCreated(data)), 
+          map(data => new EstimateCreated(data)),
         );
       },
       onError: (action: CreateEstimate, error) => {
@@ -72,12 +96,12 @@ export class EstimatesEffects {
       }
     }
   );
-  
+
   @Effect()
   editEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.EditEstimate, {
     run: (action: EditEstimate) => {
       // devote: createEstimate handles save and update
-      return this.restestimateService.createEstimate(action.payload).pipe( 
+      return this.restestimateService.createEstimate(action.payload).pipe(
         mapTo(new EstimateEdited())
       );
     },
@@ -95,7 +119,8 @@ export class EstimatesEffects {
         // Your custom REST 'load' logic goes here. For now just return an empty list...
         return this.restestimateService.deleteEstimate(action.id).pipe(
           mapTo(new EstimateDeleted(action.id))
-      )},
+        )
+      },
       onError: (action: EstimateDelete, error) => {
         console.error('Error', error);
         return new EstimateDeleteError(error);

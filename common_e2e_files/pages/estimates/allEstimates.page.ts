@@ -15,6 +15,7 @@ export class AllEstimatesPage {
     allDrawingNames = element.all(by.css('[data-test="estimate-name"]'));
     editButton = element(by.css('[data-test="estimate-edit"]'));
     acceptCookieForTermsOfService = element.all(by.css('[class="btn btn-default"]')).get(0);
+    xForOnboardingAssistant = element(by.css('[class="recommendation-close"]'));
 
         
 
@@ -88,6 +89,15 @@ export class AllEstimatesPage {
         browserWaitHelper.browserWaitUntilPresenceOf(AllEstimatesPage.timeout, this.acceptCookieForTermsOfService);
 
         this.acceptCookieForTermsOfService.click();
+
+    };
+
+    public clickXForOnboardingAssistant(): any {
+
+        //let browserWaitHelper = new BrowserWaitHelper();
+        //browserWaitHelper.browserWaitUntilPresenceOf(AllEstimatesPage.timeout, this.xForOnboardingAssistant);
+
+       // this.xForOnboardingAssistant.click();
 
     };
  
