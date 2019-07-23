@@ -16,7 +16,7 @@ export class EditStyleComponent implements OnInit, OnDestroy, OnChanges {
   constructor() {}
 
   ngOnInit() {
-    if (this.styles === undefined) {
+    if (!this.styles) {
       this.styles = [
         {
           id: '400de83f-92eb-0000-0000-30b259134260',
@@ -33,7 +33,7 @@ export class EditStyleComponent implements OnInit, OnDestroy, OnChanges {
         }
       ];
     }
-    if (this.systems === undefined) {
+    if (!this.systems) {
       this.systems = [
         {
           id: 'layer1',
