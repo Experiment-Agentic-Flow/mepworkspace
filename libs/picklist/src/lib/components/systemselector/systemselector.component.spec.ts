@@ -70,7 +70,8 @@ describe('SystemselectorComponent', () => {
   });
 
   it('should set system name on search', () => {
-    component.onSearch('cookies');
+    const changeArgs = {"term": "cookies", "items": {} }
+    component.onSearch(changeArgs);
     fixture.detectChanges();
     expect(component.newSystemName).toEqual('cookies');
   });
