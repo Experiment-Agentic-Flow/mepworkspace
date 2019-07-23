@@ -20,23 +20,25 @@
       </div>
       <div class="col-4" style="width: 360px; ">
         <div id='cost-types' style="height: 56px; cursor: pointer; padding: 1px" [ngClass]= "isEnabled?'disabledExistingRows':'enabledExistingDiv'">
-          <combo-box *ngIf="!useBsCombo"
-                     [id]="'costtype-' + costType.id" #comboBoxCostType
-                     [userOption]="false"
-                     [isSelected]="true"
-                     [includeMagicLabel]="false"
-                     bind-placeHolder="'Select a cost type...'"
-                     icon="wizard:chevrondown"
-                     [source]="costTypesTemplates"
-                     [selectedValue]="costTypeTemplate ? costTypeTemplate.id : undefined"
-                     (onSelected)="templateComboBoxChanged($event)"
-                     [itemListWidth]="'590px'"
-                     [changeStyle]="true"
-                     [disabled]="false"
-                     [cssBorderBottom]="borderBottom"
-                     [isErrorchangeStyle]="true"
-                     textAlign="left"
-                     (OnFocusOutEvent)="applyNameChanges()" (OnValidateSelectedValue)="validateCostTypeOrder($event)">
+          <combo-box 
+            *ngIf="!useBsCombo"
+            #comboBoxCostType
+            [id]="'costtype-' + costType.id" 
+            [userOption]="false"
+            [isSelected]="true"
+            [includeMagicLabel]="false"
+            bind-placeHolder="'Select a cost type...'"
+            icon="wizard:chevrondown"
+            [source]="costTypesTemplates"
+            [selectedValue]="costTypeTemplate ? costTypeTemplate.id : undefined"
+            (onSelected)="templateComboBoxChanged($event)"
+            [itemListWidth]="'590px'"
+            [changeStyle]="true"
+            [disabled]="false"
+            [cssBorderBottom]="borderBottom"
+            [isErrorchangeStyle]="true"
+            textAlign="left"
+            (OnFocusOutEvent)="applyNameChanges()" (OnValidateSelectedValue)="validateCostTypeOrder($event)">
           </combo-box>
           
           <!-- TODO: Handle focusout and OnItem -->
