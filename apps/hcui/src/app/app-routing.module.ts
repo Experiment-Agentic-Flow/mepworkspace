@@ -1,3 +1,4 @@
+import { ApierrorComponent } from './apierror/apierror.component';
 import { EquipmentResolverService, GeneralExpenseResolverService, LaborResolverService, SubResolverService, BreakdownResolverService  } from '@hcworkspace/closeout';
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes, Route } from '@angular/router';
@@ -27,6 +28,7 @@ const appRoutes: Routes = [
     { path: '', children: [...estimatesRoutes] },
     { path: 'login', component: LoginComponent },
     {path: 'eula', component: EulaComponent},
+    {path: 'apiError', component: ApierrorComponent},
     { path: 'login/:code', component: LoginComponent },
     { path: 'customers', component: MepCustomerComponent, canActivate: [MepAuthGuard, EulaGuardService] },
 
