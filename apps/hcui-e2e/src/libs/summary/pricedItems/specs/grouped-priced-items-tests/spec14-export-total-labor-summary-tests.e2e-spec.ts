@@ -133,7 +133,7 @@ describe('Grouped Priced Items - Export and total labor summary Tests', () => {
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     it('Test 1 - ensure that row values are correct in exported file - group1 , row 1', () => {

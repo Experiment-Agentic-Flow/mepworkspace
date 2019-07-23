@@ -19,7 +19,7 @@ describe('Drawing conversion - Edit drawing tests', () => {
     });
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     });
 
     it('Test 1 - ensure that drawing continues to be in edit mode after drawing conversion is complete and drawing list is refreshed', async(done) => {

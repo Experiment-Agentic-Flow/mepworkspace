@@ -158,7 +158,7 @@ describe('Ungrouped Priced Items - Changing Net Price Tests', () => {
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     it('Test 1 - ensure that discount multiplier is calculated correctly when net price is changed', async () => {

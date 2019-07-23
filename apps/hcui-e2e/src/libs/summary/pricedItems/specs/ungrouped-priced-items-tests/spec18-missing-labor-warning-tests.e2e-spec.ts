@@ -104,7 +104,7 @@ describe('Ungrouped Priced Items - missing labor warning tests', () => {
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     it('Test 1 - ensure that warning message is displayed for missing labor items', async () => {

@@ -105,7 +105,7 @@ describe('Ungrouped Priced Items - missing net price warning tests', () => {
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     it('Test 1 - ensure that warning message is displayed for missing net price items', async () => {
