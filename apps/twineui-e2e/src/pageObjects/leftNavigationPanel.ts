@@ -22,7 +22,7 @@ export class LeftNavigationPanel {
   secondLevelNavigationExistingProject = element(by.id("project"));
   secondLevelNavigationLastCreatedProject = element.all(by.css("span[id='project']")).get(0);
   secondLevelNavigationPanelScrollbar = element(by.css("div[class='flexColumnFill flexRowContainer navmenu-scrollbar']"));
-  librariesLink = element(by.css("a[href='/libraries']"));
+  librariesLink = element(by.css("a[ng-reflect-router-link='/libraries']"));
   librariesIconLeftNavMenu = element(by.css("div > div > a > mat-icon[title='Libraries']"));
   selectedMenuItemLeftBorder = element(by.css("div[class='flexRowStatic nav-item nav-item-selected']"));
   reportingLink = element(by.id("navmenu-reporting"));

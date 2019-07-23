@@ -3,7 +3,6 @@ import { Common } from "../utils/common.util";
 import { MyGlobals } from '../../globals';
 import { CostLibraryCreationWizard } from "../pageObjects/costLibraryCreationWizard";
 
-
 const common = new Common();
 const jsonItemsAssemblies = require('../testData/itemsAssembliesData.json');
 const jsonItemsPage = require('../testData/itemsAssembliesData.json');
@@ -13,9 +12,8 @@ const jsonCostLibraryCreationWizard = require('../testData/costLibraryCreationWi
 
 export class ItemsAssemblies {
     costLibraryPageHeader = element(by.id("title-header-text"));
-    costLibrariesBreadcrumb = element(by.css("a[id='bcrumb0'][href='/libraries']"));
+    costLibrariesBreadcrumb = element(by.id("bcrumb0"));
     costLibraryName = element(by.id("bcrumb1"));
-    // itemsTableColumn = element.all(by.css("span[class='column-heading-cell']")).get(1);
     tableItemCodeColumn = element.all(by.css("span[class='column-heading-cell']")).get(1);
     tableDescriptionColumn = element.all(by.css("span[class='column-heading-cell']")).get(2);
     tableFormulaColumn = element.all(by.css("span[class='column-heading-cell']")).get(3);
@@ -27,8 +25,15 @@ export class ItemsAssemblies {
     toolTipGridFormViewIcon = element(by.id("gridon"));
     filterIcon = element(by.css("i[class='ticons ticons-filter']"));
     toolTipFilterIcon = element(by.id("filterButton"));
-    addButton = element(by.css("primary-button[id='add-item']"));s
-    costCenterAddIcon = element(by.css("mat-icon[id='panel2-add-button']"));
+    addButton = element(by.css("primary-button[id='add-item']"));
+    costCenterLabel = element(by.css("span[id='panelCostCenters-title']"));
+    costCenterAddIcon = element(by.css("i[id='panelCostCenters-add-button']"));
+    costCenterTextBox = element(by.id("panelCostCenters-editor"));
+    borderBottomCCChip = element(by.id("panelCostCenters-editorBar"));
+    costCenterErrorMsg = element(by.id("panelCostCentersError"));
+
+    costCenterChips = element.all(by.css("div[class='chip centerVertical d-flex flex-row bd-highlight']"));
+    costCenterChipIcon = element.all(by.css("mat-icon[class='chip-left-icon mat-icon mat-icon-no-color']"));
     moreButton = element.all(by.css("button[class='dropdown-toggle d-flex flex-row more-button']"));
     moreButtonDropDownList = element.all(by.css("ul[id='List']"));
     moreButtonDropDownListItems = element.all(by.css("more-menu > div > ul > li > a"));
@@ -37,12 +42,22 @@ export class ItemsAssemblies {
     itemRows = element.all(by.css("div[class='item-row-container']"));
     itemCodeBorderBottom = element.all(by.css("div[id*='codeBar']"));
     itemCodeInputText = element.all(by.css("input[placeholder='Code']"));
+    costCategoryDropdown = element.all(by.css("div[id='item--costTypes']")).get(0);
+    cCDropdownListItem1 = element.all(by.css("span[id='item--costTypesSuggestions-checkbox-label-~111']")).get(0);
+    cCDropdownListItem1Dropbox = element.all(by.css("custom-checkbox[ng-reflect-id='item--costTypesSuggestions-che']"));
+    cCDropdownListItem2 = element.all(by.css("span[id='item--costTypesSuggestions-checkbox-label-~222']")).get(0);
+    cCDropdownListItem3 = element.all(by.css("span[id='item--costTypesSuggestions-checkbox-label-~333']")).get(0);
+    costFieldPlaceholder1 = element.all(by.css("tbody > tr > td:nth-child(2) > div > div:nth-child(1)")).get(0);
+    costFieldPlaceholder2 = element.all(by.css("tbody > tr > td:nth-child(2) > div > div:nth-child(2)")).get(0);
+    costTypeRowEquipment = element.all(by.css("span[id='Equipment-undefined']"));
+    itemRowExpandIcon = element.all(by.css("i[class='ticons ticons-chevron_down']"));
+    costTypeTab = element.all(by.css("div[class='tab-header-active']"));
     itemsPageSnackbar = element(by.css("tr td[class='snacktext']"));
     snackBarUndo = element(by.css("#snackbar-btn-txt"));
     settingsPanel = element(by.id("panel"));
     settingsPanelClose = element(by.css("i[class = 'ticons ticons-content_close twine-icon-button']"));
     toolTipSettingsPanelCloseIcon = element(by.id("close"));
-    costCenterChips = element(by.css("chip[class='drop-box pb-1']"));
+
 
     //Method to verify whether only duplicate option is visible while clicking more button when the row count is 1
     MakeSureMoreButtonHasOnlyDuplicateOptionWhenRowCountIsOne(): any {
@@ -123,5 +138,12 @@ export class ItemsAssemblies {
         common.retrieveElementAttributeValueAndCompareItWithExpected(this.toolTipGearIcon, 'title', jsonItemsPage.tooltip.gearIcon);
         common.retrieveElementAttributeValueAndCompareItWithExpected(this.toolTipGridFormViewIcon, 'title', jsonItemsPage.tooltip.tileIcon);
         common.retrieveElementAttributeValueAndCompareItWithExpected(this.toolTipFilterIcon, 'title', jsonItemsPage.tooltip.filterIcon);
+    }
+
+    //Method to make sure that cost center field doesn't allow more than 30 characters
+    ensureCCChipFieldAllowsOnly30Characters(thirtyOneCharCostCenter): void {
+        const title = thirtyOneCharCostCenter;
+        const costCenterWith31CharacterInput = element(by.css("div[class='chip-text useEllipses'][title='" + title + "']"))
+        expect(costCenterWith31CharacterInput.isPresent()).toBeFalsy();
     }
 }

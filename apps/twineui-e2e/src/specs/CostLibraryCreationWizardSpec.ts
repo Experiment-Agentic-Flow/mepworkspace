@@ -311,7 +311,11 @@ describe("Verify Dashboard Page", () => {
     })
 
     it("Verify that the cost center field does not allow duplicate values", () => {
-        costLibraryCreationWizard.ensureCCFieldDoesNotAllowDuplicateValues(jsonCostLibraryCreationWizard.textInput.ccValidInput4);
+        costLibraryCreationWizard.ensureCCFieldDoesNotAllowDuplicateValues(costLibraryCreationWizard.costCenterTextInput, jsonCostLibraryCreationWizard.textInput.ccValidInput4, costLibraryCreationWizard.borderBottomCC, costLibraryCreationWizard.costCenterErrorMsg);
+    })
+
+    it("Make sure that the next button is disabled when the cost center field throws duplication error message", () => {
+        expect(this.nextButton.isEnabled()).toBeFalsy();
     })
 
     it("Make sure that the duplication error message disappears after clearing the duplicate cost center", () => {
@@ -321,8 +325,19 @@ describe("Verify Dashboard Page", () => {
     })
 
     it("Make sure that the cost center field is case insensitive", () => {
-        costLibraryCreationWizard.ensureCCFieldDoesNotAllowDuplicateValues(jsonCostLibraryCreationWizard.textInput.caseSensitiveInput);
+        costLibraryCreationWizard.ensureCCFieldDoesNotAllowDuplicateValues(costLibraryCreationWizard.costCenterTextInput, jsonCostLibraryCreationWizard.textInput.caseSensitiveInput, costLibraryCreationWizard.borderBottomCC, costLibraryCreationWizard.costCenterErrorMsg);
     })
+
+    it("Make sure that the next button is disabled when the cost center field throws duplication error message", () => {
+        expect(this.nextButton.isEnabled()).toBeFalsy();
+    })
+
+    it("Make sure that the duplication error message disappears after clearing the duplicate cost center", () => {
+        common.clearTextUsingBackspace(costLibraryCreationWizard.costCenterTextInput, 8);
+        common.borderBottomBlue(costLibraryCreationWizard.borderBottomCC);
+        expect(costLibraryCreationWizard.nextButton.isEnabled()).toBeTruthy();
+    })
+
 
     it("Make sure that the cost center field accepts alphanumeric characters", () => {
         costLibraryCreationWizard.addNewCostCenterChip(jsonCommon.textBoxInput.inputAlphanumeric);
@@ -648,7 +663,7 @@ describe("Verify Dashboard Page", () => {
 
     it("Verify that clicking on the create button should navigate to items and assemblies page", () => {
         costLibraryCreationWizard.clickOnCreateButton();
-        browserWaitHelper.waitForElement(itemsAssemblies.costLibrariesLink);
+        browserWaitHelper.waitForElement(libraries.librariesHeader);
         // browserWaitHelper.waitForTextToBePresentInElement(itemsAssemblies.costLibrariesLink, jsonCostLibrarySectionData.headers.pageHeader);
     })
 })
