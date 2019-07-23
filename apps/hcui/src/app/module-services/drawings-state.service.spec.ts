@@ -3,7 +3,7 @@ import { DrawingsStateService } from "./drawings-state.service";
 import { EstimatesFacade, AuthFacade, TakeoffService } from "@hcworkspace/persist";
 import { of } from "rxjs";
 
-fdescribe('DrawingStateService', () => {
+describe('DrawingStateService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
