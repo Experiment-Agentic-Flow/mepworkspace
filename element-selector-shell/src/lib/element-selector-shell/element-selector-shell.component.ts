@@ -8,7 +8,29 @@ import { Component, OnInit } from '@angular/core';
 export class ElementSelectorShellComponent implements OnInit {
   primaryButtonTextName = 'Place';
   secondaryButtonTextName = 'Cancel';
+  enablePrimaryButton = true;
+  foundTrimbleId = '';
+  systemType = '';
+  serializedOutput = '';
+  //TODO: get bound object and methods names from wpf as input
+  boundObjectName = 'boundObj';
+  boundMethodNamePrimaryButton = 'getSelectionResult';
+  boundMethodNameSecondaryButton = 'closeWindow';
+
   constructor() {}
 
-  ngOnInit() {}
+  ngOnInit() {
+    this.serializeOutputData();
+  }
+
+  /**
+   * Serializes output data
+   */
+  serializeOutputData() {
+    this.serializedOutput = JSON.stringify({
+      trimble_id: this.foundTrimbleId,
+      system_type: this.systemType,
+      error_code: ''
+    });
+  }
 }
