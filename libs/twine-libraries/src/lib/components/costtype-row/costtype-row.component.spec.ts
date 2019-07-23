@@ -22,6 +22,7 @@ import { DropdownItem } from '../../common/BaseDropdown';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import {CosttypesettingsComponent} from '../costtypesettings/costtypesettings.component'
 import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
+import { BsComboBoxComponent } from "../../common/BsComboBoxComponent"
 
 describe('CosttypeRowComponent', () => {
   let component: CosttypeRowComponent;
@@ -53,7 +54,8 @@ describe('CosttypeRowComponent', () => {
         ComboTitleComponent,
         IconButtonComponent,
         PrimaryButtonComponent,
-        SidePanelComponent        
+        SidePanelComponent,
+        BsComboBoxComponent     
       ],
       imports: [RouterTestingModule, MatIconModule, FormsModule, StoreModule.forRoot({})],
       providers: [{ provide: Store }, { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub }]

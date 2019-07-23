@@ -32,7 +32,8 @@ import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 @Component({
   selector: 'hcworkspace-cost-library',
   templateUrl: './cost-library.component.html',
-  styleUrls: ['./cost-library.component.scss']
+  styleUrls: ['./cost-library.component.scss'],
+  host: { class: "h-100" }
 })
 export class CostLibraryComponent implements OnInit, OnDestroy {
   
@@ -968,6 +969,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
     onItemFieldChanged(change: object)
     {
+      this.updateLastModified();
       const values = change["values"];
       const fieldName = values ["fieldName"];
       
@@ -991,6 +993,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
 
     onItemDeleted(item: ItemVM){
+      this.updateLastModified();
       const filter = this.data1.dispalySource.firstOrDefault(f => f.text === item.code);
       if (filter){
         // Remove its filter
@@ -1006,4 +1009,14 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
 
     // End Filtering stuff
+
+    private updateLastModified() {
+      this.costLibraryService.getById(this.library.id).subscribe(
+        (data: LibraryDataDto) => {
+          this.library.lastModified = data.lastModified;
+          this.library.lastModifiedBy = data.lastModifiedBy;
+        },
+        error => console.log("Error getting library", error)
+      );
+    }
 }

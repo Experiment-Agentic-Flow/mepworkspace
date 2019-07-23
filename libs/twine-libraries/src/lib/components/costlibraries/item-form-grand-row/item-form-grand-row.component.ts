@@ -127,9 +127,9 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges {
     
         let appendCostCenterName = "";
         if (this.costCenter)
-            appendCostCenterName = "-" + this.costCenter.name;
+            appendCostCenterName = "_" + this.costCenter.name;
 
-        return `item-${id}-grand-${fieldName}` + appendCostCenterName;
+        return `item:${id}:grand:${fieldName}` + appendCostCenterName;
     }
 }
 
