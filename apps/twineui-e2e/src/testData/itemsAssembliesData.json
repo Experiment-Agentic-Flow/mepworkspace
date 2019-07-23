@@ -1,28 +1,27 @@
 {
     "expectedText": {
-        "pageHeader": "COST LIBRARIES & SYSTEM-LEVEL TABLES",
         "itemCodeColumn": "Item Code",
         "descriptionColumn": "Description",
         "formulaColumn": "Formula",
         "unitsColumn": "Unit",
         "costCategoryColumn": "Cost Category",
         "deleteText": "Delete",
-        "duplicateText": "Duplicate"
+        "duplicateText": "Duplicate",
+        "costCenterLabel": "COST CENTERS:",
+        "costFieldPlaceholder1": "No Cost Fields",
+        "costFieldPlaceholder2": "Try adding a cost category for this item by selecting from the Cost Types list above.",
+        "costTypeEquipment": "Equipment"
     },
-
+    "colorCodeRgb": {
+        "itemsTabBorderBottomColor": "3px solid rgb(54, 53, 69)"
+    },
+    "colorCodeRgba": {
+        "itemsTabBorderBottomColor": "3px solid rgba(54, 53, 69, 1)"
+    },
     "snackBar": {
         "snackBarDuplicateItem": "Item successfully duplicated",
         "snackBarDeleteItem": "Item successfully deleted"
     },
-
-    "colorCodeRgb": {
-        "listItemColorOnHover": "rgb(226, 226, 231)"
-    },
-
-    "colorCodeRgba": {
-        "listItemColorOnHover": "rgba(226, 226, 231, 1)"
-    },
-
     "dropDownListItems": {
         "moreButtonDropDownListItems": [
             "Duplicate",
@@ -32,16 +31,16 @@
             "Delete"
         ]
     },
-
     "tooltip": {
         "gearIcon": "Settings",
         "tileIcon": "Grid View",
-        "filterIcon" : "Filter",
-        "settingsPanelCloseIcon" : "Close",
-        "costCenterAddIcon": "Add Cost Center"
+        "filterIcon": "Filter",
+        "settingsPanelCloseIcon": "Close",
+        "costCenterAddIcon": "Add Cost Center",
+        "ccValidInput1": "East",
+        "costCenterChip": "East"
     },
-
     "breadcrumb": {
-        "costLibrary": "COST LIBRARIES"  
+        "costLibrary": "COST LIBRARIES"
     }
 }

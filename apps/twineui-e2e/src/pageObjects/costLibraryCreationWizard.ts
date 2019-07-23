@@ -39,7 +39,7 @@ export class CostLibraryCreationWizard {
     ccEditBar = element(by.css("div[class='text-input-div-medium text-input-div-border'][id*='editorBar']"));
     ccEditBarErrMsg = element(by.css("div[class='field-error-message'][id*='editorError']"));
     clNameFieldLabel = element(by.id("name-undefinedLabel"));
-    clNameInputText = element(by.css("input[id='name-undefined']"));
+    clNameInputText = element(by.css("input[id='name']"));
     formViewRadioButton = element(by.css("div[id='form-view-radio-button'] span mat-icon"));
     gridViewRadioButton = element(by.css("div[id='grid-view-radio-button'] span mat-icon"));
     previousButton = element(by.id("previousButton"));
@@ -145,14 +145,12 @@ export class CostLibraryCreationWizard {
     }
 
     //Method to make sure that cost center field does not allow duplicate values
-    ensureCCFieldDoesNotAllowDuplicateValues(duplicateValue): void {
-        this.costCenterTextInput.sendKeys(duplicateValue);
-        this.addNewCCtext.click();
+    ensureCCFieldDoesNotAllowDuplicateValues(ele, duplicateValue, elementBorderBottom, fieldError): void {
+        ele.sendKeys(duplicateValue);
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
         // this.ensureDuplicateCostCenterIsNotPopulatedAsACCChip(duplicateValue);
-        common.borderBottomRed(this.borderBottomCC);
-        common.retrieveErrorString(this.costCenterErrorMsg, jsonCostLibraryCreationWizard.errorString.duplicationErrorCC);
-        expect(this.nextButton.isEnabled()).toBeFalsy();
-        common.clearTextUsingBackspace(this.costCenterTextInput, 9);
+        common.borderBottomRed(elementBorderBottom);
+        browserWaitHelper.waitForTextToBePresentInElement(fieldError, jsonCostLibraryCreationWizard.errorString.duplicationErrorCC);
     }
 
     //Method to retrieve cost center count before deletion of cost center
@@ -268,7 +266,7 @@ export class CostLibraryCreationWizard {
             common.clickOnElement(this.createButton);
         })
     }
-    
+
     // Method to name multiple cost libraries with dynamic names during creation
     async enterDynamicValueIntoCostLibraryNameTextBox(): Promise<any> {
         common.clearTextFieldAndInputText(this.clNameInputText, newCLName1);
@@ -300,6 +298,21 @@ export class CostLibraryCreationWizard {
     createNewCostLibraryWithDynamicCLName(): void {
         libraries.newLibraryButton.sendKeys(protractor.Key.ENTER, protractor.Key.DOWN, protractor.Key.DOWN, protractor.Key.ENTER);
         browserWaitHelper.waitForTextToBePresentInElement(this.wizard1Header, jsonCostLibraryCreationWizard.titles.page1Title);
+        this.nextButton.click().then(() => {
+            this.enterDynamicValueIntoCostLibraryNameTextBox();
+        }).then(() => {
+            this.createButton.click();
+        })
+    }
+
+    //Method to create new cost library with cost centers
+    createNewCostLibraryWithCostCenters(): void {
+        libraries.newLibraryButton.sendKeys(protractor.Key.ENTER, protractor.Key.DOWN, protractor.Key.DOWN, protractor.Key.ENTER);
+        browserWaitHelper.waitForTextToBePresentInElement(this.wizard1Header, jsonCostLibraryCreationWizard.titles.page1Title);
+        common.clickOnElement(this.toggleButton);
+        expect(this.toggleButton.getAttribute("class")).toBe(jsonCostLibraryCreationWizard.toggleAttributeValue.enabled);
+        this.addNewCostCenterChip(jsonCostLibraryCreationWizard.textInput.ccValidInput1);
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
         this.nextButton.click().then(() => {
             this.enterDynamicValueIntoCostLibraryNameTextBox();
         }).then(() => {

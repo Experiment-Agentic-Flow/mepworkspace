@@ -1,14 +1,21 @@
 {
     "colorCodeRgb": {
+        "listItemColorOnHover": "rgb(226, 226, 231)",
         "selectedChipBgColor": "rgb(0, 154, 217)",
-        "deselectedChipBgColor": "rgb(226, 226, 231)",
-        "chipTextDeselectedState": "rgb(54, 53, 69)",
+        "deselectedChipBgColor": "rgb(234, 234, 239)",
+        "selectedChipOnHoverColor": "rgb(64, 178, 226)",
+        "deselectedChipOnHoverColor": "1px solid rgb(64, 178, 226)",
+        "chipTextDeselectedState": "rgb(63, 62, 78)",
         "chipTextSelectedState": "rgb(255, 255, 255)"
     },
+
     "colorCodeRgba": {
+        "listItemColorOnHover": "rgba(226, 226, 231, 1)",
         "selectedChipBgColor": "rgba(0, 154, 217, 1)",
-        "deselectedChipBgColor": "rgba(226, 226, 231, 1)",
-        "chipTextDeselectedState": "rgba(54, 53, 69, 1)",
+        "deselectedChipBgColor": "rgba(234, 234, 239, 1)",
+        "selectedChipOnHoverColor": "rgba(64, 178, 226, 1)",
+        "deselectedChipOnHoverColor": "1px solid rgba(64, 178, 226, 1)",
+        "chipTextDeselectedState": "rgba(63, 62, 78, 1)",
         "chipTextSelectedState": "rgba(255, 255, 255, 1)"
     },
     "toggleAttributeValue": {
