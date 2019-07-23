@@ -310,8 +310,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       groupId: drawingId,
       itemId: objectGroupId,
       auditType: 'composite',
-      primaryPayload: rawShapes,
-      secondaryPayload: null //reducer will handle locating any existing records and update them
+      primaryPayload: rawShapes
     };
     return objectToSave;
   }
