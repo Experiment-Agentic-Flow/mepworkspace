@@ -263,6 +263,8 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
 
                 // Send added item to others (IRC and CL)
                 this.emitFieldChanged(idKey, this.item.id);
+                // Tell the other (collapsed) row about it
+                this.itemRowService.rowCreated.emit(this.item);
             },
             error => {
                 // TODO: show error state
@@ -322,7 +324,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
             id = itemRow.id;
         }
         
-        return "item-" + id + "-" + fieldName;
+        return "item:" + id + ":" + fieldName;
     }
 
     private getColumnInfosForItem(): any[] {//ColumnInfo[] {
