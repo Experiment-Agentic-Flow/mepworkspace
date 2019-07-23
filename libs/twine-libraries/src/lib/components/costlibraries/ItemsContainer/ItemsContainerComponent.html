@@ -4,21 +4,24 @@
             <div class="column-heading-cell" [style.min-width.px]="column.width">{{column.fieldDisplayName}}</div>
         </ng-container>
     </div>
-    <!-- <div id="item-form" class="item-list">
-        <item-row-container 
-                [library]="library"
-                [selectedChipWbsTypes]="selectedChipWbsTypes"
-                [expanded]="expanded"
-                [itemRow]="expanded.itemRow" 
-                [itemColumnInfos]="itemColumnInfos" 
-                [testItemUniqueItemCode]="testItemUniqueItemCode"
-                (fieldChanged)="onItemFieldChanged($event)"
-                (itemAdded)="onItemAdded($event)"
-                (itemDeleted)="onItemDeleted($event)"
-                (itemDuplicated)="onItemDuplicated($event)"></item-row-container>
-    </div> -->
     <div id="items-list" class="flex-grow-1 item-list">
-        <cdk-virtual-scroll-viewport itemSize=47 size-to-parent>
+        <item-row-container
+            [class.d-none]="!expanded.isExpanded"
+            size-to-parent 
+            [library]="library"
+            [selectedChipWbsTypes]="selectedChipWbsTypes"
+            [expanded]="expanded"
+            [itemRow]="expanded.itemRow" 
+            [itemColumnInfos]="itemColumnInfos" 
+            [testItemUniqueItemCode]="testItemUniqueItemCode"
+            (fieldChanged)="onItemFieldChanged($event)"
+            (itemAdded)="onItemAdded($event)"
+            (itemDeleted)="onItemDeleted($event)"
+            (itemDuplicated)="onItemDuplicated($event)"></item-row-container>
+        <cdk-virtual-scroll-viewport 
+            [class.d-none]="expanded.isExpanded"
+            itemSize=47 
+            size-to-parent>
             <ng-container *cdkVirtualFor="let itemRow of itemRows">
                 <item-row-container 
                     [library]="library"
