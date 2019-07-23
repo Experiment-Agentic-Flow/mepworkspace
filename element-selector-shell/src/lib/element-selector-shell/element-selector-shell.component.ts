@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
 
 @Component({
   selector: 'contentselectorworkspacenew-element-selector-shell',
@@ -8,6 +8,8 @@ import { Component, OnInit } from '@angular/core';
 export class ElementSelectorShellComponent implements OnInit {
   primaryButtonTextName = 'Place';
   secondaryButtonTextName = 'Cancel';
+
+  @Input() testThis : boolean;
   constructor() {}
 
   ngOnInit() {}
