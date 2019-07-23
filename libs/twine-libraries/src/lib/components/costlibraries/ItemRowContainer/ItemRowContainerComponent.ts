@@ -148,12 +148,18 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
             //let div = document.getElementById("items-list");
             //let scrollTop = div.scrollTop;
             //this.selected.scrollY = scrollTop;
-            this.expanded.itemRow = this.itemRow;
+
+            //this copy of the itemRow is so we don't expand the itemRow of the item in the list.
+            //we only want to expand the item in the form
+            const itemRow = new ItemRow(this.item, this.itemRow.collections, this.itemRow.jobCostCategoryWbsItems);
+            itemRow.isExpanded = true;
+
+            this.expanded.itemRow = itemRow;
             this.expanded.itemRow.isExpanded = true;
             this.rowHelper.hilitingRow = this.item;
-            this.itemRowService.expandedItemRow = this.itemRow;
+            this.itemRowService.expandedItemRow = itemRow;
             if (this.itemExpandedOrCollapsed)
-                this.itemExpandedOrCollapsed.emit({itemRow: this.itemRow, isExpanded: true});
+                this.itemExpandedOrCollapsed.emit({itemRow: itemRow, isExpanded: true});
         }
         else {
             this.rowHelper.hilitingRow = undefined;
