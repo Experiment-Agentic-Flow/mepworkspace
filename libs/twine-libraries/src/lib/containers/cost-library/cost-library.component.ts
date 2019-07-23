@@ -32,7 +32,8 @@ import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 @Component({
   selector: 'hcworkspace-cost-library',
   templateUrl: './cost-library.component.html',
-  styleUrls: ['./cost-library.component.scss']
+  styleUrls: ['./cost-library.component.scss'],
+  host: { class: "h-100" }
 })
 export class CostLibraryComponent implements OnInit, OnDestroy {
   
