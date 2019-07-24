@@ -1,7 +1,7 @@
 import { DrawingsFacade } from './../../+state/drawings.facade';
 import { DrawingsConfig } from './../../config/drawings.config';
 import { Drawing } from './../../models/drawing-model';
-import { Component, OnInit, OnDestroy, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, OnDestroy, Output, EventEmitter, Input } from '@angular/core';
 import { Observable, combineLatest } from 'rxjs';
 import { map, takeWhile, tap } from 'rxjs/operators';
 import { FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/drawings';
@@ -21,17 +21,21 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
   sortedDigitalDrawings$: Observable<Drawing[]>;
 
   selectedId$ = this.drawingsFacade.selectedId$;
+
+  @Input() showUploadDrawing;
+
   @Output() drawingSelectedEvent = new EventEmitter<any>();
 
   constructor(private config: DrawingsConfig, private drawingsFacade: DrawingsFacade, private stateService: StateService) { }
 
   loadDrawingsBusy$: Observable<boolean>;
-
+  
   get headers$(): Observable<{ Authorization: string }> {
     return this.stateService.accessToken$.pipe(map(token => ({ Authorization: `Bearer ${token}` })));
   }
 
   private _drawings$: Observable<Drawing[]>;
+  
   get drawings$(): Observable<Drawing[]> {
     return this._drawings$;
   }
@@ -39,7 +43,7 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
   get uploadUrl() { return `${this.config.drawingsConvertURI}/convert` }
 
   ngOnInit() {
-    this.sortedDrawings$ = combineLatest(this.drawingsFacade.selectedDrawing$, this.drawingsFacade.allDrawings$).pipe(
+    this.sortedDrawings$ = combineLatest([this.drawingsFacade.selectedDrawing$, this.drawingsFacade.allDrawings$]).pipe(
       map(([selectedDrawing, allDrawings]) => {
         if (allDrawings && allDrawings.length > 0) {
           allDrawings = allDrawings.sort((a, b) => a.order > b.order ? 1 : a.order < b.order ? -1 : 0);
