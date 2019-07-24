@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 
 @Component({
   selector: 'contentselectorworkspacenew-loading-screen',
@@ -6,16 +6,5 @@ import { Component, OnInit, Input } from '@angular/core';
   styleUrls: ['./loading-screen.component.scss']
 })
 export class LoadingScreenComponent implements OnInit {
-  listVisibility: boolean = false;
-
-   triggerBtnView() {
-    let x = document.getElementById('triggerView');
-    if (x.style.display === 'none') {
-      x.style.display = 'block';
-    } else {
-      x.style.display = 'none';
-    }
-  }
-
   ngOnInit() {}
 }

@@ -1,47 +1,36 @@
-$height: 65px;
 $bg-color: #eee;
 .container {
   width: 350px;
-  max-width: 300px;
+  max-width: 285px;
   position: relative;
-  bottom: 440px;
-  right: -10px;
-  height: $height;
-  margin: 5em auto;
-  display: table;
 }
 
 ::ng-deep .dx-scrollable-content {
   display: block;
 }
 
-::ng-deep .t2 .dx-scrollable-content {
-  display: none !important;
-}
-
-.row {
-  position: relative;
-  max-height: 400px;
+::ng-deep .dx-scrollable-scroll {
+  display: none;
 }
 
 .container {
-  .par {
+  .loading-container {
     width: 95%;
     height: 100%;
     padding-top: 4px;
-    float: right;
   }
-  .title {
+
+  .first-element {
     width: 85%;
     height: 15px;
     margin-top: 11px;
   }
-  .text {
-    @extend .title;
+  .second-element {
+    @extend .first-element;
     width: 100%;
   }
-  .second {
-    @extend .title;
+  .third-element {
+    @extend .first-element;
     width: 70%;
   }
 }
@@ -56,8 +45,8 @@ $bg-color: #eee;
   }
 }
 
-.text,
-.title {
+.second-element,
+.first-element {
   animation-duration: 1.5s;
   animation-fill-mode: forwards;
   animation-iteration-count: infinite;
@@ -66,10 +55,4 @@ $bg-color: #eee;
   background: $bg-color;
   background: linear-gradient(to right, #eeeeee 8%, #dddddd 18%, #eeeeee 33%);
   background-size: 800px 104px;
-}
-
-.btn {
-  position: fixed;
-  left: 5px;
-  top: 60px;
 }
