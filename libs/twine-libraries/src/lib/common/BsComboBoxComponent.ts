@@ -78,7 +78,7 @@ export class BsComboBoxComponent extends BaseDropdown {
 
     itemClicked(item: BsBaseItem) {
         this._selectedItem = item;
-        this.onItem.next(item.key);
+        this.onItem.emit(item.key);
     }
 
     onFocusOut() {
