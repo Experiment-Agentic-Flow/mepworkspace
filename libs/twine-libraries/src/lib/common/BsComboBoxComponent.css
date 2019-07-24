@@ -34,3 +34,15 @@
 .selected-text {
     font-style: inherit;
 }
+
+.dropdown-Row {
+    height: 37px;
+    color: #363545;
+    font-family: "Open Sans";
+    font-size: 14px;
+    /* min-width: 150px; */
+}
+
+/* .dropdown-Row:hover {
+    background-color: #e2e2e7;
+} */

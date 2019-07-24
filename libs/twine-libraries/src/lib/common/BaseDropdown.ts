@@ -71,6 +71,7 @@ export class BaseDropdown {
     @Input() alignMenuRight = true;
     // Width of dropdown; use 100% to match width of the box
     @Input() menuWidth: string;
+    @Input() menuHeight: string;
     // Size
     @Input() width: string;
     @Input() height = "2.5em";
