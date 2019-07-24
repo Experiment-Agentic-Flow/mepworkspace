@@ -3,7 +3,7 @@
 <div [id]="id" class="dropdown">
     <button id="{{id}}Button" class="dropdown-toggle bs-combo" data-toggle="dropdown" 
         [disabled]="disabled" [ngClass]="comboClass" [style.width]="width" [style.height]="height" [style.border-bottom]="borderBottom"
-        (focus)="focused=true" (focusout)="onFocusOut()">
+        (focus)="focused=true" (focusout)="onFocusOut($event)">
         <div class="centerVertical">
             <!-- Left icon if given -->
             <mat-icon *ngIf="leftIcon" [svgIcon]="leftIcon" class="svg-size" [ngClass]="leftIconClass"></mat-icon>
