@@ -13,7 +13,7 @@ import { LocalizationManager } from '../../../common/localization/LocalizationMa
 import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { RowHelper, RowHelperColors, ItemRowService } from '../../../utils/row-helper/row-helper';
 import { Subject } from "rxjs";
-import { FieldUtils } from '../../../utils/fieldutils/fieldutils'
+import { Key } from "wijmo/wijmo";
 import { WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
 
 @Component({
@@ -140,6 +140,12 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
           this.itemUpdateSub.unsubscribe();
     }
     
+    onExpandKeyUp(event: KeyboardEvent) {
+        if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+            this.onExpandCollapseClick();
+        }
+    }
+
     onExpandCollapseClick() {
         //this.isExpanded = !this.isExpanded;
         //this.selected.item = this.isExpanded ? this.item : null;
