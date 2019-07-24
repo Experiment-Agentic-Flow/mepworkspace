@@ -15,7 +15,11 @@ export class InputDirective {
   @HostListener('onItemClick', ['$event']) onItemClick(event) {
     this.selectedItemData = event.itemData;
     if (this.treeView) {
-      event.component.expandItem(event.node.key);
+      if (!event.node.expanded) {
+        event.component.expandItem(event.node.key);
+      } else {
+        event.component.collapseItem(event.node.key);
+      }
       let itemData = event.itemData;
       var selectedItem = '';
       if (!itemData.productLineList) {
