@@ -1,14 +1,3 @@
-::ng-deep .selected-tree-item {
-  background-color: #005f9e;
-  color: white !important;
-  font-weight: bold;
-}
-
-::ng-deep .selected-tree-item:hover {
-  background-color: #005f9e;
-  color: white !important;
-}
-
 ::ng-deep
   .dx-treeview
   .dx-treeview-node:not(.dx-treeview-item-with-checkbox).dx-state-focused
@@ -37,4 +26,21 @@
   > .dx-treeview-item.selected-tree-item
   * {
   color: white !important;
+}
+
+.tree {
+  ::ng-deep.dx-treeview-node-container {
+    .dx-treeview-node {
+      .selected-tree-item {
+        background-color: #005f9e;
+        color: white !important;
+        font-weight: bold;
+      }
+
+      .selected-tree-item:hover {
+        background-color: #005f9e;
+        color: white !important;
+      }
+    }
+  }
 }
