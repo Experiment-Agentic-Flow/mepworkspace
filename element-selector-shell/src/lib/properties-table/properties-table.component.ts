@@ -14,10 +14,8 @@ import { SelectableItem } from '../utils/selectable-item';
   styleUrls: ['./properties-table.component.scss']
 })
 export class PropertiesTableComponent implements OnInit {
-  isContentOnList = true;
   url: string;
-  number = 0;
-
+  appearLoading = true;
   selectableProperties: SelectableProperty[] = [];
   properties: Property[] = [];
   sub: Subscription;
@@ -52,10 +50,6 @@ export class PropertiesTableComponent implements OnInit {
   }
 
   triggerBtnView() {
-    if (this.isContentOnList == true) {
-      this.isContentOnList = false;
-    } else {
-      this.isContentOnList = true;
-    }
+    this.appearLoading = !this.appearLoading;
   }
 }

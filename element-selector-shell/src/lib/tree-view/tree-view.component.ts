@@ -13,6 +13,7 @@ import * as fromESShellAction from './../+state/es-shell.actions';
 export class TreeViewComponent implements OnInit {
   manufacturers: Array<Manufacturer> = [];
   sub: Subscription;
+  isContentOnTree = false;
 
   constructor(private readonly store: Store<fromESState.ESState>) {}
 
@@ -53,5 +54,9 @@ export class TreeViewComponent implements OnInit {
         selectedProductline: event.itemData.id
       })
     );
+  }
+
+  triggerBtnView() {
+    this.isContentOnTree = !this.isContentOnTree;
   }
 }
