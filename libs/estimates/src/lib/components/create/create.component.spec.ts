@@ -4,6 +4,7 @@ import { CreateComponent } from './create.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { MockComponent } from 'ng-mocks';
 
 describe('CreateComponent', () => {
   let component: CreateComponent;
@@ -12,7 +13,7 @@ describe('CreateComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule, RouterTestingModule, UiCommonModule],
-      declarations: [CreateComponent, NewestimateComponent]
+      declarations: [CreateComponent, MockComponent(NewestimateComponent)]
     }).compileComponents();
   }));
 
