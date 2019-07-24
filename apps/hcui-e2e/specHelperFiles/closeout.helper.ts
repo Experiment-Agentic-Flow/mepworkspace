@@ -718,7 +718,7 @@ export class CloseoutHelper {
         headerPage.clickCloseoutLinkOnMenuOnTakeoffScreen();
 
         closeoutPage.clickBreakdownFactoringStartButton();
-        
+
         closeoutBreakdownFactoringPage.clickAddABreakdownButton()
 
         closeoutBreakdownFactoringPage.clickBreakdownDropdown();
@@ -734,6 +734,29 @@ export class CloseoutHelper {
         let result = closeoutBreakdownFactoringPage.returnDrawingBreakdownText();
 
         return result;
+
+    };
+
+    public closeoutLaborBreakdownFactoringDeleteSystemBreakdown(): any {
+
+        let closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+
+        this.closeoutLaborBreakdownFactoringAddSystemBreakdown();
+
+        closeoutBreakdownFactoringPage.clickDeleteBreakdownTrashCanButton();
+
+        closeoutBreakdownFactoringPage.clickRemoveBreakdownConfirmationButton();
+
+    };
+
+    public verifyCloseoutLaborBreakdownFactoringDeleteSystemBreakdown(): any {
+
+        let closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+        
+        let result = closeoutBreakdownFactoringPage.returnIsSystemBreakdownTextPresent();
+
+        return result;
+
     };
 
 }; // end CloseoutHelper

@@ -9,11 +9,13 @@ export class CloseoutBreakdownFactoringPage {
     
     // text    
     definingBreakdownsText = element(by.css('[class="breakdown-header"]'));    
-    systemBreakdownText = element.all(by.tagName('h4')).get(1);
-    drawingBreakdownText = element.all(by.tagName('h4')).get(1);
+    systemBreakdownText = element(by.css('[class="system-breakdown"]')).element(by.tagName('h4'));
+    drawingBreakdownText =  element(by.css('[class="drawing-breakdown"]')).element(by.tagName('h4'));
 
     // Buttons
     addABreakdownButton = element(by.id('btnAddBreakdown'));
+    deleteBreakdownTrashCanButton = element(by.id('deleteBreakdownImage'));
+    removeBreakdownConfirmationButton = element(by.id('btnRemoveBreakdown'));
 
     // Dropdowns
     breakdownDropdown = element(by.css('[class="dx-dropdowneditor-icon"]'));
@@ -88,6 +90,33 @@ export class CloseoutBreakdownFactoringPage {
         browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.drawingBreakdownText);
 
         return this.drawingBreakdownText.getText();
+
+    };
+
+    public clickDeleteBreakdownTrashCanButton(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.deleteBreakdownTrashCanButton);
+
+        this.deleteBreakdownTrashCanButton.click();
+
+    };
+
+    public clickRemoveBreakdownConfirmationButton(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.removeBreakdownConfirmationButton);
+
+        this.removeBreakdownConfirmationButton.click();
+
+    };
+    
+    public returnIsSystemBreakdownTextPresent(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilInvisibilityOf(CloseoutBreakdownFactoringPage.timeout, this.systemBreakdownText);
+
+        return this.systemBreakdownText.isPresent();
 
     };
  
