@@ -51,7 +51,6 @@ export class TreeViewComponent implements OnInit {
   }
 
   selectItem(event) {
-    event.component.expandItem(event.node.key);
     let itemData = event.itemData;
     var selectedProductLineId;
     if (!itemData.productLineList) {
