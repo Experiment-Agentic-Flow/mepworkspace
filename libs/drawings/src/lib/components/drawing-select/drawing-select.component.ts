@@ -22,6 +22,7 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
   selectedId$ = this.drawingsFacade.selectedId$;
   loadDrawingsBusy$: Observable<boolean>;
   showManageDrawings$ = new BehaviorSubject(false);
+  featureFlags$: Observable<any>;
 
   @Input() manageDrawings: boolean;
   @Output() drawingSelectedEvent = new EventEmitter<any>();
@@ -68,6 +69,8 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
     this._drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
       map(([all, converting]) => [...all, ...converting])
     );
+
+    this.featureFlags$ = this.stateService.featureFlags$;
   }
 
   onUploadNewDrawing() {
@@ -97,5 +100,4 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.alive = false;
   }
-
 }
