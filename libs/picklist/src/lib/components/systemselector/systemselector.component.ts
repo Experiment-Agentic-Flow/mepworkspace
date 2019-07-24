@@ -61,7 +61,7 @@ export class SystemselectorComponent implements OnInit {
   }
 
   onSearch(search) {
-    this.newSystemName = search;
+    this.newSystemName = search.term;
   }
 
   //this is when user enters a custom system by typing it in and circumvents the popup

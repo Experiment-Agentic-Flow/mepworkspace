@@ -15,6 +15,7 @@ import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
 import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costtype-row/costtype-templates';
 import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
+import { CosttypeService } from 'libs/twine-persist/src/lib/costtypes/services/costtypes.service';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { WbsService } from 'libs/twine-persist/src/lib/wbses/services/wbs.service';
 import { WbsTypeService } from 'libs/twine-persist/src/lib/wbses/services/wbstype.service';
@@ -32,7 +33,8 @@ import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 @Component({
   selector: 'hcworkspace-cost-library',
   templateUrl: './cost-library.component.html',
-  styleUrls: ['./cost-library.component.scss']
+  styleUrls: ['./cost-library.component.scss'],
+  host: { class: "h-100" }
 })
 export class CostLibraryComponent implements OnInit, OnDestroy {
   
@@ -61,6 +63,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute, 
     private costLibraryService: CostLibraryService,
     private costCenterService: CostCenterService,
+    private costTypeService: CosttypeService,
     private wbsTypeService: WbsTypeService,
     private wbsService: WbsService) {
     this.library = new LibraryDataVM();
@@ -80,7 +83,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           this.costLibraryService.getLibraryForSpreadsheet(costLibraryId),  // Can pipe to catch error here if desired.
           this.wbsTypeService.get<WbsTypeDto[]>(), // Should this get from store?  Maybe since WbsTypes are pretty global.
           this.wbsService.get<WbsDto[]>(), // Should this get from store?  Maybe since WbsTypes are pretty global.
-          of(CostTypeTemplates.getMockCostTypes())
+          this.costTypeService.getAllCostTypes()
         ]).subscribe(
           ([libraryDto, systemWbsTypeDtos, systemWbsDtos, systemCostTypes]) =>
           {
@@ -90,9 +93,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
             const systemWbses = systemWbsDtos.map(wbsDto => WbsVM.fromDto(wbsDto, systemWbsTypes));
             WbsVM.buildHierarchy(systemWbses);
 
-            // TODO: Probably need to convert system cost types to view models once they are dtos from a service.
+            const costTypes = systemCostTypes.map(ctDto => CostTypeVM.fromDto(ctDto));
 
-            instance.library = LibraryDataVM.fromDto(libraryDto, systemWbsTypes, systemWbses, systemCostTypes);
+            instance.library = LibraryDataVM.fromDto(libraryDto, systemWbsTypes, systemWbses, costTypes);
             this.selectedChipWbsTypes = this.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
             instance.setBreadcrumbs(this.library.name);
           }),
@@ -968,6 +971,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
     onItemFieldChanged(change: object)
     {
+      this.updateLastModified();
       const values = change["values"];
       const fieldName = values ["fieldName"];
       
@@ -991,6 +995,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
 
     onItemDeleted(item: ItemVM){
+      this.updateLastModified();
       const filter = this.data1.dispalySource.firstOrDefault(f => f.text === item.code);
       if (filter){
         // Remove its filter
@@ -1006,4 +1011,14 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
 
     // End Filtering stuff
+
+    private updateLastModified() {
+      this.costLibraryService.getById(this.library.id).subscribe(
+        (data: LibraryDataDto) => {
+          this.library.lastModified = data.lastModified;
+          this.library.lastModifiedBy = data.lastModifiedBy;
+        },
+        error => console.log("Error getting library", error)
+      );
+    }
 }
