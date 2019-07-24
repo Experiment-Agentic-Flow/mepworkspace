@@ -47,17 +47,15 @@ import { StoreModule, Store } from '@ngrx/store';
 import { takeoffReducer, initialTakeoffState } from '@hcworkspace/persist';
 import { TakeoffTicksheetComponent, TicksheetTotalsComponent } from '@hcworkspace/ticksheet';
 import { of } from 'rxjs';
-import { DrawingScaleComponent, DrawingsFacade, DrawingsModule, DrawingListComponent, FileUploadComponent } from '@hcworkspace/drawings';
+import { DrawingScaleComponent, DrawingsFacade, DrawingListComponent, FileUploadComponent } from '@hcworkspace/drawings';
 import { DrawingSelectComponent } from '@hcworkspace/drawings';
 import { RouterTestingModule } from '@angular/router/testing';
-import { takeoffRoutes } from '../../takeoff.module';
-import { AppRoutingModule } from 'apps/hcui/src/app/app-routing.module';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { Routes, Router } from '@angular/router';
-import { DrawingRotationComponent } from 'libs/drawings/src/lib/components/drawing-rotation/drawing-rotation.component';
+import { Routes } from '@angular/router';
 import { HotkeysService } from 'angular2-hotkeys';
 import { Component, Directive, Input, forwardRef } from '@angular/core';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { DrawingRotationComponent } from 'libs/drawings/src/lib/components/drawing-rotation/drawing-rotation.component';
 import { DrawingListItemComponent } from 'libs/drawings/src/lib/components/drawing-list-item/drawing-list-item.component';
 
 @Component({ template: '' })
@@ -244,7 +242,7 @@ describe('TakeoffComponent', () => {
       declarations: [
         TakeoffComponent,
         ToolbarComponent,
-        DrawingSelectComponent,
+        MockComponent(DrawingSelectComponent),
         DrawingListComponent,
         DrawingListItemComponent,
         CanvasComponent,
