@@ -14,8 +14,8 @@ export class AllEstimatesPage {
     areYouSureDeleteButton = element(by.css('[aria-label="Delete"]'));
     allDrawingNames = element.all(by.css('[data-test="estimate-name"]'));
     editButton = element(by.css('[data-test="estimate-edit"]'));
-    acceptCookieForTermsOfService = element.all(by.css('[class="btn btn-default"]')).get(0);
-    //acceptCookieForTermsOfService = element.all(by.css('[class="btn btn-primary"]')).get(0);
+    //acceptCookieForTermsOfService = element.all(by.css('[class="btn btn-default"]')).get(0); // stage
+    acceptCookieForTermsOfService = element.all(by.css('[class="btn btn-primary"]')).get(0); // dev
     
         
 

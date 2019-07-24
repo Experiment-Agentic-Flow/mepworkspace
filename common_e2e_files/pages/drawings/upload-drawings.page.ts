@@ -17,8 +17,8 @@ export class UploadDrawingsPage {
     drawingUploadDateTime = element(by.css('[data-test="drawing-upload-date"]'));
     allDrawingsInTheDrawingList = element(by.id('drawing-list')).all(by.className('dx-item dx-list-item'));
     nextSelectSystemsButton = element(by.id('select-systems-button'));
-    continueWithoutDrawingsLink = element(by.id('systems-link'));
-    //continueWithoutDrawingsLink = element(by.id('no-drawings-systems-link'));
+    //continueWithoutDrawingsLink = element(by.id('systems-link')); // stage
+    continueWithoutDrawingsLink = element(by.id('no-drawings-systems-link')); // dev
 
 
     

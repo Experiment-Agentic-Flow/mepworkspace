@@ -55,7 +55,8 @@ exports.config = {
     //'./specs/closeout-labor-indirect-labor-edit-description.e2e-spec.ts'
     //'./specs/closeout-labor-indirect-labor-total-indirect-labor-hours.e2e-spec.ts'
     //'./specs/closeout-labor-breakdown-factoring-add-system-breakdown.e2e-spec.ts'
-    './specs/closeout-labor-breakdown-factoring-add-drawing-breakdown.e2e-spec.ts'
+    //'./specs/closeout-labor-breakdown-factoring-add-drawing-breakdown.e2e-spec.ts'
+    './specs/closeout-labor-breakdown-factoring-delete-system-breakdown.e2e-spec.ts'
 
 
     // Shubhada
@@ -71,19 +72,9 @@ exports.config = {
 
     // Rich
     allTestsSuite: [
-      //'./specs/*.e2e-spec.ts',
-      './specs/logon.e2e-spec.ts',
-      './specs/create-estimate.e2e-spec.ts',
-      './specs/edit-estimate.e2e-spec.ts',
-      './specs/delete-estimate.e2e-spec.ts',
-      './specs/delete-all-auotmation-estimates.e2e-spec.ts',
-      './specs/upload-single-drawing.e2e-spec.ts',
-      './specs/verify-company-name.e2e-spec.ts',
-      './specs/verify-user-name.e2e-spec.ts',
-      './specs/add-system*.e2e-spec.ts',
-      './specs/closeout-labor*.e2e-spec.ts',
+      './specs/*.e2e-spec.ts',      
       './src/**/drawings/specs/*.e2e-spec.ts',
-      //'./src/**/pricedItems/specs/**/*.e2e-spec.ts',
+      './src/**/pricedItems/specs/**/*.e2e-spec.ts',
       './src/**/estimates/specs/*.e2e-spec.ts',
       './src/**/common/specs/*.e2e-spec.ts',
     ],
@@ -131,7 +122,8 @@ exports.config = {
       './specs/closeout-labor-indirect-labor-edit-description.e2e-spec.ts',
       './specs/closeout-labor-indirect-labor-total-indirect-labor-hours.e2e-spec.ts',
       './specs/closeout-labor-breakdown-factoring-add-system-breakdown.e2e-spec.ts',
-      './specs/closeout-labor-breakdown-factoring-add-drawing-breakdown.e2e-spec.ts'
+      './specs/closeout-labor-breakdown-factoring-add-drawing-breakdown.e2e-spec.ts',
+      './specs/closeout-labor-breakdown-factoring-delete-system-breakdown.e2e-spec.ts'
       
     ],
   },
