@@ -201,6 +201,18 @@ describe('TakeoffTicksheetComponent', () => {
 
   // afterEach(() => {});
 
+
+
+it('should check for valid record onCellPrepared', () => {
+    const spy = spyOn(component, 'onCellPrepared').and.callFake(() => { });
+    const spyisValidRecord = spyOn(component, 'isValidRecord').and.callFake(() => { });
+    let e =  {data: {sizeId: '8x8x7', picklistId: '123',itemId: '123', systemId: '123', jobItem: false, isValid: false}};
+    component.onCellPrepared(e);
+    expect(spy).toHaveBeenCalled();
+    expect(spyisValidRecord).toHaveBeenCalled();
+    expect(e.data.isValid).toBe(true);
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
