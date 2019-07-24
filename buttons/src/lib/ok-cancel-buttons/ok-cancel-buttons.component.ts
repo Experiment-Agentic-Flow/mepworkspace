@@ -24,13 +24,13 @@ export class OkCancelButtonsComponent implements OnInit {
   constructor() {}
   ngOnInit() {}
 
-  passValue() {
+  primaryBoundMethod() {
     window[this.boundObjectName][this.boundMethodNamePrimaryButton](
       this.parsedSerializedValue
     );
   }
 
-  closeWindow() {
+  secondaryBoundMethod() {
     window[this.boundObjectName][this.boundMethodNameSecondaryButton]();
   }
 }
