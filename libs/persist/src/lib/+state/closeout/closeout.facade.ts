@@ -15,7 +15,9 @@ import { LoadEquipment, LoadFinalPricing, CreateEquipmentPayloadModel, LoadGener
   CreateBreakdownPayloadModel,
   UpdateSystemsBreakdownsModel,
   UpdateGlobalFactorsModel,
-  UpdateDrawingsBreakdownsModel} from './closeout.actions';
+  UpdateDrawingsBreakdownsModel,
+  EquipmentLoadError,
+  ApiError} from './closeout.actions';
 import { EquipmentPayloadModel } from './models/equipment';
 import { LaborPayloadModel } from './models/labor';
 import { BehaviorSubject } from 'rxjs';
@@ -100,6 +102,10 @@ export class CloseoutFacade {
   //BEGIN EQUIPMENT
   loadEquipment() {
     this.store.dispatch(new LoadEquipment());
+  }
+  
+  equipmentLoadErrorDispatch(error: string){
+    this.store.dispatch(new EquipmentLoadError(error));
   }
 
   saveEquipment(equipmentPayloadModel: EquipmentPayloadModel) {
@@ -190,4 +196,9 @@ export class CloseoutFacade {
     this.store.dispatch(new UpdateDrawingsBreakdownsModel(data));
   }
   //END BREAKDOWN
+
+  //used by all closeout effects when api call fails
+  raiseApiError(errorMessage: any){
+    this.store.dispatch(new ApiError(errorMessage));
+  }
 }
