@@ -1,45 +1,20 @@
+@import '../../../../../shared/styles/colors.scss';
+
 ::ng-deep.dx-selectbox{
   width: 220px;
   height: 24px;
 }
 
-::ng-deep .current-product {
-  padding-top: 11px;
-}
-
-::ng-deep .current-value {
-  font-weight: bold;
-}
-
-::ng-deep .options {
-  padding: 20px;
-  background-color: rgba(191, 191, 191, 0.15);
-  position: absolute;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  width: 260px;
-}
-
-::ng-deep .caption {
-  font-weight: 500;
-  font-size: 18px;
-}
-
-::ng-deep .option {
-  margin-top: 10px;
-}
-
 ::ng-deep.dx-dropdowneditor{
 
   .dx-dropdowneditor-icon {
-    background-color: white !important;
-    border: none !important;
+    background-color: $col_white ;
+    border: none ;
   }
 
   .dx-dropdowneditor-icon:hover {
-    background-color: white !important;
-    border: none !important;
+    background-color: $col_white ;
+    border: none ;
 
   }
 
@@ -47,8 +22,17 @@
     height: 5px;	
     width: 10px;
   }
-
 }
+
+::ng-deep.dx-dropdowneditor.dx-state-hover:not(.dx-custom-button-hovered) .dx-dropdowneditor-icon{
+    background-color: $col_white !important;
+  }
+
+::ng-deep.dx-dropdowneditor.dx-dropdowneditor-active .dx-dropdowneditor-icon{
+  background-color: $col_white !important;
+}
+
+
 
 ::ng-deep.dx-texteditor-input{
   height: 16px!important;	
@@ -58,7 +42,7 @@
 ::ng-deep.dx-field-label{
   height: 16px;	
   width: 51px;	
-  color:black;	
+  color:$col_black;	
   font-family: "Segoe UI";	
   font-size: 12px;	
   line-height: 16px;
@@ -100,25 +84,25 @@
   .dx-item {
     font-family: Segoe UI;
     font-size: 12px;
-    background-color: #FFFFFF;
+    background-color: $col_white;
     align-content: center;
     height: 24px!important;
   }
 
   .dx-item:hover {
-    background-color: #005F9E !important;
-    color: #FFFFFF !important;
+    background-color: $col_trimble_blue_mid ;
+    color: $col_white ;
   }
 }
 
 ::ng-deep.dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-state-focused.dx-list-item-selected{
-  background-color: #005F9E !important;
-  color: #fff !important;
+  background-color: $col_trimble_blue_mid ;
+  color:$col_white ;
 }
 
 ::ng-deep.dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-list-item-selected {
-    background-color: #005F9E !important;
-    color: #fff !important;
+    background-color: $col_trimble_blue_mid ;
+    color: $col_white ;
   }
 
 
@@ -127,19 +111,19 @@
 }
 
 ::ng-deep.dx-template-wrapper.dx-item-content.dx-list-item-content:focus{
-  background-color: #005F9E !important;
-  color: white;
+  background-color: $col_trimble_blue_mid ;
+  color:$col_white;
 }
 
 ::ng-deep.dx-template-wrapper.dx-item-content.dx-list-item-content:hover{
-  background-color: #005F9E !important;
-  color: white;
+  background-color: $col_trimble_blue_mid ;
+  color: $col_white;
 }
 
 ::ng-deep.dx.scrollview-content{
   .dx-item:hover{
-    background-color: #005F9E !important;
-    color: #FFFFFF !important;
+    background-color: $col_trimble_blue_mid ;
+    color: $col_white ;
   }
 }
 
@@ -150,5 +134,7 @@
 div.dx-fieldset{
   margin-top: 8px;
   margin-bottom: 0px;
+  margin-right: 0px;
+  margin-left: 15px;
   width: 257px;
 }
