@@ -114,11 +114,26 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       };
       break;
     }
+    case CloseoutActionTypes.LaborStartedError: {
+      const tmpLabor = null;
+      state = {
+        ...state,
+        labor:tmpLabor
+      };
+      break;
+    }
     case CloseoutActionTypes.LaborLoaded: {
       state = {
         ...state,
         labor: action.payload,
         laborLoaded: true
+      };
+      break;
+    }
+    case CloseoutActionTypes.LaborLoadError: {
+      state = {
+        ...state,
+        laborLoaded: false
       };
       break;
     }
@@ -130,11 +145,25 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       };
       break;
     }
+    case CloseoutActionTypes.CreateLaborPayloadModelSaveError: {
+      state = {
+        ...state,
+        laborLoaded: false  
+      };
+      break;
+    }
     case CloseoutActionTypes.EquipmentLoaded: {
       state = {
         ...state,
         equipment: action.payload,
         equipmentLoaded: true
+      };
+      break;
+    }
+    case CloseoutActionTypes.EquipmentLoadError: {
+      state = {
+        ...state,
+        equipmentLoaded: false
       };
       break;
     }
@@ -146,11 +175,25 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       };
       break;
     }
+    case CloseoutActionTypes.CreateEquipmentPayloadModelSaveError: {
+      state = {
+        ...state,
+        laborLoaded: false 
+      };
+      break;
+    }
     case CloseoutActionTypes.GeneralExpenseLoaded: {
       state = {
         ...state,
         generalExpense: action.payload,
         generalExpenseLoaded: true
+      };
+      break;
+    }
+    case CloseoutActionTypes.GeneralExpenseLoadError: {
+      state = {
+        ...state,
+        generalExpenseLoaded: false
       };
       break;
     }
@@ -162,11 +205,25 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       };
       break;
     }
+    case CloseoutActionTypes.CreateGeneralExpensePayloadModelSaveError: {
+      state = {
+        ...state,
+        generalExpenseLoaded: false  
+      };
+      break;
+    }
     case CloseoutActionTypes.SubLoaded: {
       state = {
         ...state,
         sub: action.payload,
         subLoaded: true
+      };
+      break;
+    }
+    case CloseoutActionTypes.SubLoadError: {
+      state = {
+        ...state,
+        subLoaded: false
       };
       break;
     }
@@ -178,6 +235,20 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       };
       break;
     }
+    case CloseoutActionTypes.CreateSubPayloadModelSaveError: {
+      state = {
+        ...state,
+        subLoaded: false  
+      };
+      break;
+    }
+    case CloseoutActionTypes.CreateSubPayloadModelSaveError: {
+      state = {
+        ...state,
+        subLoaded: false  
+      };
+      break;
+    }
     case CloseoutActionTypes.FinalPricingLoaded: {
       state = {
         ...state,
@@ -186,11 +257,25 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       };
       break;
     }
+    case CloseoutActionTypes.FinalPricingLoadError: {
+      state = {
+        ...state,
+        finalPricingLoaded: false
+      };
+      break;
+    }
     case CloseoutActionTypes.CreateFinalPricingPayloadModelSaved: {
       state = {
         ...state,
         finalPricing: action.payload,
         finalPricingLoaded: true
+      };
+      break;
+    }
+    case CloseoutActionTypes.CreateFinalPricingPayloadModelSaveError: {
+      state = {
+        ...state,
+        finalPricingLoaded: false
       };
       break;
     }
@@ -207,6 +292,13 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
         ...state,
         breakdown: action.payload,
         breakdownLoaded: true
+      };
+      break;
+    }
+    case CloseoutActionTypes.CreateBreakdownPayloadModelSaveError: {
+      state = {
+        ...state,
+        breakdownLoaded: false
       };
       break;
     }
