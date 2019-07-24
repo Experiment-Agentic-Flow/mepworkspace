@@ -5,7 +5,7 @@ import {
   SelectableItem
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { Injectable } from '@angular/core';
-import { SelectableProperty } from './selectable-property';
+import { SelectableProperties } from './selectable-properties';
 import './array.extend';
 import { categories } from '@contentselectorworkspacenew/es/util';
 
@@ -30,12 +30,14 @@ export class UtilsService {
   async getSelectableProperties(
     fitting: string,
     productLine: string
-  ): Promise<SelectableProperty> {
+  ): Promise<SelectableProperties> {
+    alert(fitting);
+    alert(productLine);
     let properties = categories.get(fitting);
     let components = await this.service.getCollectionList(fitting, productLine);
 
     if (components && properties) {
-      let selectbaleItems: SelectableProperty = {};
+      let selectbaleItems: SelectableProperties = {};
       components.data.forEach((component: any) => {
         properties.forEach(property => {
           this.populatePropertySet(property, component, selectbaleItems);
@@ -53,6 +55,10 @@ export class UtilsService {
     return {};
   }
 
+  getCategories(Key: string) {
+    return categories[Key];
+  }
+
   /**
    * Populates property set getting data from collection
    * @param selectableProperty
@@ -61,7 +67,7 @@ export class UtilsService {
   private populatePropertySet(
     selectableProperty: Property,
     collection: any,
-    selectableProperties: SelectableProperty
+    selectableProperties: SelectableProperties
   ) {
     if (selectableProperty && collection) {
       if (!selectableProperties[selectableProperty.propertyName]) {
