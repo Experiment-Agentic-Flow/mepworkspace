@@ -1,0 +1,39 @@
+::ng-deep .selected-tree-item {
+  background-color: #005f9e;
+  color: white !important;
+}
+
+::ng-deep .selected-tree-item:hover {
+  background-color: #005f9e;
+  color: white !important;
+}
+
+::ng-deep
+  .dx-treeview
+  .dx-treeview-node:not(.dx-treeview-item-with-checkbox).dx-state-focused
+  > .dx-treeview-item {
+  background-color: white !important;
+}
+
+::ng-deep
+  .dx-treeview
+  .dx-treeview-node:not(.dx-treeview-item-with-checkbox).dx-state-focused
+  > .dx-treeview-item.selected-tree-item {
+  background-color: #005f9e !important;
+}
+
+::ng-deep
+  .dx-treeview
+  .dx-treeview-node:not(.dx-treeview-item-with-checkbox).dx-state-focused
+  > .dx-treeview-item
+  * {
+  color: black !important;
+}
+
+::ng-deep
+  .dx-treeview
+  .dx-treeview-node:not(.dx-treeview-item-with-checkbox).dx-state-focused
+  > .dx-treeview-item.selected-tree-item
+  * {
+  color: white !important;
+}
