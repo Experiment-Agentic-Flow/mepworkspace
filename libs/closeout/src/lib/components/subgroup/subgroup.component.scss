@@ -10,11 +10,13 @@
 
         input {
             width: 100%;
+            margin-bottom: 16px;
         }
 
         input.error {
             border: 0.5px solid red;
             outline-color: red;
+            margin-bottom: 0px;
         }
 
         div {
