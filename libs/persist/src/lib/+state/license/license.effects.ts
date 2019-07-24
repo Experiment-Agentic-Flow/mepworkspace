@@ -97,7 +97,6 @@ export class LicenseEffects {
         new RemoveCustomerClaim(),
         new TrialRequestSuccess()
       ]),
-
       catchError((error) => of(new TrialRequestError(error)))
     ))
   );
