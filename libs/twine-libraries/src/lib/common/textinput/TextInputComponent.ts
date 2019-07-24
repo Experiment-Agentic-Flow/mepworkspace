@@ -124,11 +124,12 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
         //if (!this.textInput.tabDown)
         {
             const wasDirty = this.textInput.dirty;
-            if (wasDirty) {
+            
+            //if (wasDirty) {
                 this.validateBlurAndClearFocus();
-            } else {
-                this.textInput.focused = false;
-            }
+            //} else {
+            //    this.textInput.focused = false;
+            //}
             
             if (!this.textInput.hasError) {
                 if (wasDirty) {
