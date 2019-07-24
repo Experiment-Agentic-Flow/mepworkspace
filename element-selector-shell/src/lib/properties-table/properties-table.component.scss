@@ -4,9 +4,10 @@
 .btn {
   position: relative;
   right: 670px;
+  background-color: aqua;
 }
 
-::ng-deep .t2 .dx-scrollable-content {
+::ng-deep .display-type .dx-scrollable-content {
   display: none !important;
 }
 

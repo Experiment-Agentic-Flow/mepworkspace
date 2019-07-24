@@ -8,8 +8,6 @@ import { Component, OnInit, Input } from '@angular/core';
 export class ElementSelectorShellComponent implements OnInit {
   primaryButtonTextName = 'Place';
   secondaryButtonTextName = 'Cancel';
-
-  @Input() testThis : boolean;
   constructor() {}
 
   ngOnInit() {}
