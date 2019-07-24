@@ -8,30 +8,35 @@ import {
 import * as ESActions from './es-shell.actions';
 import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
 
-// STORE/STATE INTERFACE
-export interface ESState {
-  discipline: string;
-  fitting: string;
-  selectedProductLine: string;
+export interface TreeViewState {
   manufacturers: FilterItem[];
   productLines: FilterItem[];
 }
 
-export const initialState: ESState = {
+export interface FiltersState {
+  discipline: string;
+  fitting: string;
+  selectedProductLine: string;
+}
+
+export const initialTreeViewState: TreeViewState = {
+  manufacturers: [],
+  productLines: []
+};
+
+export const initialFiltersState: FiltersState = {
   discipline: 'Piping',
   fitting: 'Bend',
-  manufacturers: [],
-  productLines: [],
   selectedProductLine: ''
 };
 
 // SELECTORS
-export const getFeatureState = createFeatureSelector<ESState>(
-  'ElementSelector'
-);
+export const getFiltersState = createFeatureSelector<FiltersState>('Filters');
+
+export const getPLState = createFeatureSelector<TreeViewState>('TreeView');
 
 export const getManufacturersAndPls = createSelector(
-  getFeatureState,
+  getPLState,
   state => ({
     manufacturers: state.manufacturers,
     productLines: state.productLines
@@ -39,13 +44,26 @@ export const getManufacturersAndPls = createSelector(
 );
 
 export const getCurrentFitting = createSelector(
-  getFeatureState,
+  getFiltersState,
   state => ({ fitting: state.fitting, productline: state.selectedProductLine })
 );
 
 // REDUCERS
-const elementSelectorReducer = createReducer(
-  initialState,
+
+const treeViewReducer = createReducer(
+  initialTreeViewState,
+  on(ESActions.loadManufacturersSuccess, (state, { manufacturers }) => ({
+    ...state,
+    manufacturers: manufacturers
+  })),
+  on(ESActions.loadProductLinesSuccess, (state, { productLines }) => ({
+    ...state,
+    productLines: productLines
+  }))
+);
+
+const filtersReducer = createReducer(
+  initialFiltersState,
   on(ESActions.changeDiscipline, (state, { newDiscipline }) => ({
     ...state,
     discipline: newDiscipline
@@ -54,25 +72,22 @@ const elementSelectorReducer = createReducer(
     ...state,
     fitting: newFitting
   })),
-  /*  on(ESActions.initialLoad, (state, { newDiscipline, newFitting }) => ({
-    ...state,
-    discipline: newDiscipline,
-    fitting: newFitting
-  })),*/
-  on(ESActions.loadManufacturersSuccess, (state, { manufacturers }) => ({
-    ...state,
-    manufacturers: manufacturers
-  })),
-  on(ESActions.loadProductLinesSuccess, (state, { productLines }) => ({
-    ...state,
-    productLines: productLines
-  })),
   on(ESActions.selectProductLine, (state, { selectedProductline }) => ({
     ...state,
     selectedProductLine: selectedProductline
   }))
 );
 
-export function reducer(state: ESState | undefined, action: Action): ESState {
-  return elementSelectorReducer(state, action);
+export function reducerFilters(
+  state: FiltersState | undefined,
+  action: Action
+): FiltersState {
+  return filtersReducer(state, action);
+}
+
+export function reducerTreeView(
+  state: TreeViewState | undefined,
+  action: Action
+): TreeViewState {
+  return treeViewReducer(state, action);
 }

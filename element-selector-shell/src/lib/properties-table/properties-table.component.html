@@ -5,7 +5,11 @@
     [searchEnabled]="true"
     selectionMode="single"
     searchMode="contains"
+    displayExpr="selectedItemValue"
+    searchExpr="selectedItemValue"
     noDataText="No results"
+    pageLoadMode="scrollBottom"
+    height="70vh"
   >
     <div *dxTemplate="let data of 'item'">
       <div>{{ data.selectedItemValue }}</div>

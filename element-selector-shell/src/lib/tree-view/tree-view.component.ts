@@ -14,13 +14,16 @@ export class TreeViewComponent implements OnInit {
   manufacturers: Array<Manufacturer> = [];
   sub: Subscription;
 
-  constructor(private readonly store: Store<fromESState.ESState>) {}
+  constructor(
+    private readonly productsStore: Store<fromESState.TreeViewState>,
+    private readonly filtersStore: Store<fromESState.FiltersState>
+  ) {}
 
   async ngOnInit() {
     let manufacturersData = [];
     let productLineData = [];
 
-    this.sub = this.store
+    this.sub = this.productsStore
       .pipe(select(fromESState.getManufacturersAndPls))
       .subscribe(data => {
         manufacturersData = data.manufacturers;
@@ -48,10 +51,18 @@ export class TreeViewComponent implements OnInit {
   }
 
   selectItem(event) {
-    this.store.dispatch(
-      fromESShellAction.selectProductLine({
-        selectedProductline: event.itemData.id
-      })
-    );
+    event.component.expandItem(event.node.key);
+    let itemData = event.itemData;
+    var selectedProductLineId;
+    if (!itemData.productLineList) {
+      selectedProductLineId = itemData.id;
+    }
+    if (selectedProductLineId) {
+      this.filtersStore.dispatch(
+        fromESShellAction.selectProductLine({
+          selectedProductline: selectedProductLineId
+        })
+      );
+    }
   }
 }
