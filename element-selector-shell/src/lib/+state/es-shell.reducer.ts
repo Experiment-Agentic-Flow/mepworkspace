@@ -6,8 +6,13 @@ import {
   createSelector
 } from '@ngrx/store';
 import * as ESActions from './es-shell.actions';
-import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
+import {
+  FilterItem,
+  Property
+} from '@contentselectorworkspacenew/shared/data-access-msds';
+import { SelectableProperties } from '../utils/selectable-properties';
 
+//interfaces
 export interface TreeViewState {
   manufacturers: FilterItem[];
   productLines: FilterItem[];
@@ -19,6 +24,12 @@ export interface FiltersState {
   selectedProductLine: string;
 }
 
+export interface SelectablePropertiesState {
+  selectablePropertiesContent: SelectableProperties;
+  selectablePropertiesHeader: Property[];
+}
+
+//initial states
 export const initialTreeViewState: TreeViewState = {
   manufacturers: [],
   productLines: []
@@ -30,10 +41,32 @@ export const initialFiltersState: FiltersState = {
   selectedProductLine: ''
 };
 
+export const initialSelectablePropertiesState: SelectablePropertiesState = {
+  selectablePropertiesContent: {},
+  selectablePropertiesHeader: [
+    { propertyName: 'Type' },
+    {
+      propertyName: 'Diameter1Description',
+      sortingPropertyName: 'Diameter1'
+    },
+    { propertyName: 'Diameter2Description', sortingPropertyName: 'Diameter2' }
+  ]
+};
+
 // SELECTORS
 export const getFiltersState = createFeatureSelector<FiltersState>('Filters');
-
+export const getSPState = createFeatureSelector<SelectablePropertiesState>(
+  'SelectableProperties'
+);
 export const getPLState = createFeatureSelector<TreeViewState>('TreeView');
+
+export const getSelectablePropertiesList = createSelector(
+  getSPState,
+  state => ({
+    selectablePropertiesContent: state.selectablePropertiesContent,
+    selectablePropertiesHeader: state.selectablePropertiesHeader
+  })
+);
 
 export const getManufacturersAndPls = createSelector(
   getPLState,
@@ -72,12 +105,31 @@ const filtersReducer = createReducer(
     ...state,
     fitting: newFitting
   })),
-  on(ESActions.selectProductLine, (state, { selectedProductline }) => ({
+  on(ESActions.changeProductLine, (state, { newSelectedProductLine }) => ({
     ...state,
-    selectedProductLine: selectedProductline
+    selectedProductLine: newSelectedProductLine
   }))
 );
 
+const selectablePropertiesReducer = createReducer(
+  initialSelectablePropertiesState,
+  on(
+    ESActions.loadSelectablePropertiesContentSuccess,
+    (state, { selectablePropertiesContent }) => ({
+      ...state,
+      selectablePropertiesCont: selectablePropertiesContent
+    })
+  ),
+  on(
+    ESActions.loadSelectablePropertiesHeaderSuccess,
+    (state, { selectablePropertiesHeader }) => ({
+      ...state,
+      selectablePropertiesHeader: selectablePropertiesHeader
+    })
+  )
+);
+
+//reducers
 export function reducerFilters(
   state: FiltersState | undefined,
   action: Action
@@ -90,4 +142,11 @@ export function reducerTreeView(
   action: Action
 ): TreeViewState {
   return treeViewReducer(state, action);
+}
+
+export function reducerSelectableProperties(
+  state: SelectablePropertiesState | undefined,
+  action: Action
+): SelectablePropertiesState {
+  return selectablePropertiesReducer(state, action);
 }

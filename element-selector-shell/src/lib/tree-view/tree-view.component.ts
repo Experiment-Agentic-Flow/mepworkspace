@@ -59,8 +59,8 @@ export class TreeViewComponent implements OnInit {
     }
     if (selectedProductLineId) {
       this.filtersStore.dispatch(
-        fromESShellAction.selectProductLine({
-          selectedProductline: selectedProductLineId
+        fromESShellAction.changeProductLine({
+          newSelectedProductLine: selectedProductLineId
         })
       );
     }
