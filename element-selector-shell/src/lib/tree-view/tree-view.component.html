@@ -1,16 +1,19 @@
 <button class="btn" (click)="triggerBtnView()">Tree</button>
 <div class="form">
   <dx-tree-view
+    id="tree-view-list"
     class="tree"
     [ngClass]="{ 'display-type': isContentOnTree === false }"
     [items]="manufacturers"
     [searchEnabled]="true"
-    searchMode="startsWith"
+    searchMode="contains"
     [width]="'250px'"
     [itemsExpr]="'productLineList'"
     [displayExpr]="'name'"
     (onItemClick)="selectItem($event)"
     [noDataText]="'No manufacturers'"
+    inputDirective
+    height="70vh"
   ></dx-tree-view>
   <contentselectorworkspacenew-loading-screen
     *ngIf="!isContentOnTree"

@@ -3,11 +3,15 @@
   <div *ngFor="let prop of properties">
     <dx-list
       [ngClass]="{ 'display-type': appearLoading === true }"
-      [dataSource]="getArrayFromASet(prop)"
+      [dataSource]="selectableProperties[prop.propertyName]"
       [searchEnabled]="true"
       selectionMode="single"
       searchMode="contains"
+      displayExpr="selectedItemValue"
+      searchExpr="selectedItemValue"
       noDataText="No results"
+      pageLoadMode="scrollBottom"
+      height="70vh"
     >
       <div *dxTemplate="let data of 'item'">
         <div>{{ data.selectedItemValue }}</div>

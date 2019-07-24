@@ -1,5 +1,10 @@
 .no-wrap {
   flex-wrap: nowrap;
+
+  ::ng-deep .dx-list-item,
+  .dx-list .dx-empty-message {
+    border-top: 0;
+  }
 }
 .btn {
   position: relative;
