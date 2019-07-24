@@ -101,6 +101,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @ViewChild('groupedItemsSelectBox') groupedItemsSelectBox;
   @ViewChild('sizesSelectBox') sizesSelectBox;
 
+  isManageDrawingsAllowed$: Observable<boolean>;
   isStartTakeoffAllowed$: Observable<boolean>;
   allTakeoff$: Observable<TakeoffViewModel[]>;
   takeoffLoaded$ = this.takeoffFacade.loaded$;
@@ -133,6 +134,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.onloadPriceAndLabor();
 
     this.allTakeoff$ = this.takeoffFacade.allTakeoff$;
+
+    this.isManageDrawingsAllowed$ = this.drawingsFacade.allDrawings$.pipe(map(drawings => !this.enableOST && !drawings.some(d => d.isPhysicalDrawing)));
 
     const isPhysicalDrawing$ = this.drawingsFacade.selectedDrawing$.pipe(
       filter<Drawing>(Boolean),
