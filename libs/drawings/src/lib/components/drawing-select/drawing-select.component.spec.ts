@@ -2,7 +2,7 @@
 import { async, TestBed } from '@angular/core/testing';
 import { MockComponent } from 'ng-mocks';
 import { FileUploadComponent, DrawingListComponent, DrawingsFacade, DrawingsConfig } from '@hcworkspace/drawings';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule, DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { Input, Directive, Component, ViewChild, TemplateRef, ContentChild } from '@angular/core';
 
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
@@ -11,14 +11,8 @@ import { StateService } from '../../application-services/state.service';
 import { FormsModule } from '@angular/forms';
 import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
-
-@Component({
-  template: `<ng-template [ngTemplateOutlet]="footerTemplateRef" </ng-template>`
-})
-export class DrawingSelectDoubleComponent {
-  @ViewChild(DrawingSelectComponent) drawingSelectComponent: DrawingSelectComponent;
-  @ContentChild(TemplateRef) footerTemplateRef: TemplateRef<any>;
-}
+import { ManageDrawingsComponent } from '../manage-drawings/manage-drawings.component';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
 
 @Directive({
   // tslint:disable-next-line:directive-selector
@@ -38,16 +32,17 @@ describe('DrawingSelectComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [
+        FeatureToggleModule,
         NgSelectModule,
         FormsModule,
-        DevextremeTestDoublesModule
+        DevextremeTestDoublesModule,
       ],
       declarations: [
         DrawingSelectComponent,
+        MockComponent(ManageDrawingsComponent),
         MockComponent(FileUploadComponent),
         MockComponent(DrawingListComponent),
         BusyStubDirective,
-        //MockComponent(NgSelectComponent),
         RouterLinkTestDoubleDirective],
       providers: [
         {
@@ -58,7 +53,10 @@ describe('DrawingSelectComponent', () => {
           }
         },
         { provide: DrawingsConfig, useValue: {} },
-        { provide: StateService, useValue: {} }
+        { provide: StateService, useValue: {
+            featureFlags$: of({})
+          } 
+        }
       ]
     })
       .compileComponents();
@@ -102,7 +100,6 @@ describe('DrawingSelectComponent', () => {
 
   });
 
-
   it('should select the first drawing on init', () => {
     const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
     drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-1', order: 2 }, { id: 'drawing-2', order: 0, isPhysicalDrawing:true }, { id: 'drawing-3', order: 1, isPhysicalDrawing:true }]);
@@ -128,43 +125,114 @@ describe('DrawingSelectComponent', () => {
     const stateService: StateService = TestBed.get(StateService);
     stateService.selectedEstimateId$ = of('selected-estimate-id');
 
-
     const fixture = TestBed.createComponent(DrawingSelectComponent)
     fixture.detectChanges();
 
     expect(drawingsFacade.selectDrawing).not.toHaveBeenCalled();
   });
 
-  fit('should display a manage drawings option when the manageDrawings input is been set', () => {
+  it('should display a manage drawings option when flagged to manageDrawings', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.featureFlags$ = of({ PriceSummary: true });
+
+    // Arrange
     const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
     drawingsFacade.allDrawings$ = of(<any>[{ id: 'no-drawing', isPhysicalDrawing: false}]);
     drawingsFacade.selectedDrawing$ = <any>of(null);
-    
+
     const fixture = TestBed.createComponent(DrawingSelectComponent);
     const subject = fixture.componentInstance;
-    const select = fixture.debugElement.query(By.directive(NgSelectComponent)).injector.get(NgSelectComponent);
+    const ngSelect = fixture.debugElement.query(By.directive(NgSelectComponent)).injector.get(NgSelectComponent);
+    ngSelect.open();
 
+    // Act
     subject.manageDrawings = false;
-    
-    select.open();
     fixture.detectChanges();
 
-    let manageDrawingsOption = fixture.debugElement.nativeElement.querySelector("[data-test='manage-drawings-link']");
+    // Assert
+    let manageDrawingsOption = fixture.debugElement.nativeElement.querySelector("[data-test='manage-drawings-option']");
     expect(manageDrawingsOption).toBeFalsy();
+
+    // Act
+    subject.manageDrawings = true;
+    fixture.detectChanges();
+
+    // Assert
+    manageDrawingsOption = fixture.debugElement.nativeElement.querySelector("[data-test='manage-drawings-option']");
+    expect(manageDrawingsOption).toBeTruthy();
+  });
+
+  it('should display the manage drawing list when the manage drawing option has been clicked', () => {
+    // Arrange
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.featureFlags$ = of({ PriceSummary: true });
+
+    const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+    drawingsFacade.allDrawings$ = of(<any>[{ id: 'no-drawing', isPhysicalDrawing: false}]);
+    drawingsFacade.selectedDrawing$ = <any>of(null);
+
+    const fixture = TestBed.createComponent(DrawingSelectComponent);
+    const subject = fixture.componentInstance;
+    
+    const select = fixture.debugElement.query(By.directive(NgSelectComponent)).injector.get(NgSelectComponent);
+    select.open();
 
     subject.manageDrawings = true;
     fixture.detectChanges();
 
-    manageDrawingsOption = fixture.debugElement.nativeElement.querySelector("[data-test='manage-drawings-link']");
-    expect(manageDrawingsOption).toBeTruthy();
+    // Act
+    const manageDrawingsOption = fixture.debugElement.nativeElement.querySelector("[data-test='manage-drawings-option']");
+    manageDrawingsOption.click();
+    fixture.detectChanges();
+
+    // Assert
+    const manageDrawings = fixture.debugElement.query(By.css('mep-manage-drawings'));
+    expect(manageDrawings).toBeTruthy();
   });
 
-  fit('should display the manage drawing popup when the manage drawing link is selected', () => {
-    const fixture = TestBed.createComponent(DrawingSelectComponent);
-    const subject = fixture.componentInstance;
+  it('should not display the manage drawing list when the popup is closed on focus lost', () => {
+    // Arrange
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.featureFlags$ = of({ PriceSummary: true });
+    
+    const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+    drawingsFacade.allDrawings$ = of(<any>[{ id: 'no-drawing', isPhysicalDrawing: false}]);
+    drawingsFacade.selectedDrawing$ = <any>of(null);
 
-    const manageDrawingPopup = fixture.debugElement.nativeElement.querySelector("[data-test='manage-drawings-popup']");
-    console.log(manageDrawingPopup);
-    expect(manageDrawingPopup).toBeTruthy();
+    const fixture = TestBed.createComponent(DrawingSelectComponent);
+    fixture.componentInstance.showManageDrawings$.next(true);
+    fixture.detectChanges();
+
+    // Act
+    const manageDrawingsPopup = fixture.debugElement.nativeElement.querySelector("[data-test='manage-drawings-popup']");
+    manageDrawingsPopup.dispatchEvent(new Event('onHidden')); // Event that dxpop fires on focus lost
+    fixture.detectChanges();
+
+    // Assert
+    const manageDrawings = fixture.debugElement.query(By.css('mep-manage-drawings'));
+    expect(manageDrawings).toBeFalsy();
+  });
+
+  it('should close the manage drawing popup when the user cancels', () => {
+    // Arrange
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.featureFlags$ = of({ PriceSummary: true });
+    
+    const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+    drawingsFacade.allDrawings$ = of(<any>[{ id: 'no-drawing', isPhysicalDrawing: false}]);
+    drawingsFacade.selectedDrawing$ = <any>of(null);
+
+    const fixture = TestBed.createComponent(DrawingSelectComponent);
+    fixture.componentInstance.showManageDrawings$.next(true);
+    fixture.detectChanges();
+
+    // Act
+    const cancelChanges = fixture.debugElement.nativeElement.querySelector("[data-test='cancel-changes']");
+    cancelChanges.click();
+    fixture.detectChanges();
+
+    // Assert
+    const manageDrawings = fixture.debugElement.query(By.css('mep-manage-drawings'));
+    expect(manageDrawings).toBeFalsy();
   });
 });
