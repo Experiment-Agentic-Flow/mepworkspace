@@ -100,11 +100,24 @@ label {
           height: 24px;
         }
       }
+    }
 
-      .dx-empty-message {
-        font-style: italic;
-        text-align: center;
+    .dx-scrollable-scroll {
+      padding: 0;
+      .dx-scrollable-scroll-content {
+        background-color: rgba(191, 191, 191, 1);
       }
+    }
+
+    .dx-empty-message {
+      font-style: italic;
+      text-align: center;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: auto;
+      height: 12px;
     }
   }
 }
