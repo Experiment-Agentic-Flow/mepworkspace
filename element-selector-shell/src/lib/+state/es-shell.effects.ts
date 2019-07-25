@@ -52,13 +52,10 @@ export class ESEffects {
   loadSelectablePropertiesContent$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.changeProductLine),
-      withLatestFrom(this.store$),
+      withLatestFrom(this.store$.select(store => store.Filters)),
       switchMap(([action, store]) =>
         this.utilService
-          .getSelectableProperties(
-            (store as any).Filters.fitting,
-            (store as any).Filters.selectedProductLine
-          )
+          .getSelectableProperties(store.fitting, store.selectedProductLine)
           .then(selectableProperties =>
             actions.loadSelectablePropertiesContentSuccess({
               selectablePropertiesContent: selectableProperties
@@ -81,7 +78,7 @@ export class ESEffects {
 
   constructor(
     private actions$: Actions,
-    private store$: Store<FiltersState>,
+    private store$: Store<any>,
     private dataService: DataAccessMsdsService,
     private utilService: UtilsService
   ) {}
