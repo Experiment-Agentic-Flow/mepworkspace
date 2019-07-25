@@ -73,7 +73,7 @@ export class ESEffects {
       ofType(actions.changeFitting),
       map(action => {
         return actions.loadSelectablePropertiesHeaderSuccess({
-          selectablePropertiesHeader: categories.get(action['newFitting'])
+          selectablePropertiesHeader: categories.get(action.newFitting)
         });
       })
     )
