@@ -1,16 +1,18 @@
 <div class="genexpenses-content">
   <div>
-    <dx-button id="btnAddGeneralExpense" template="buttonTemplate" (onClick)="addGeneralExpense();$event.stopPropagation;">
+    <dx-button id="btnAddGeneralExpense" template="buttonTemplate"
+      (onClick)="addGeneralExpense();$event.stopPropagation;">
       <div *dxTemplate="let itemData of 'buttonTemplate'">
-          <i class="ticons ticons-add_circle_outline" style="font-size: 20px; margin-bottom: -4px; display: block;"></i>Add General Expense
+        <i class="ticons ticons-add_circle_outline"
+          style="font-size: 20px; margin-bottom: -4px; display: block;"></i>Add General Expense
       </div>
     </dx-button>
   </div>
 
   <div class="expenses-grid-holder">
-    <dx-data-grid #gridContainerGeneralExpense id="gridContainerGeneralExpense" [dataSource]="dataSource$ | async" showRowLines="true"
-      [showBorders]="true" (onCellPrepared)="onCellPrepared($event)" [allowColumnResizing]="true"
-      (onEditorPreparing)="onEditorPreparing($event)"  (onContentReady)="onContentReady($event)">
+    <dx-data-grid #gridContainerGeneralExpense id="gridContainerGeneralExpense" [dataSource]="dataSource$ | async"
+      showRowLines="true" [showBorders]="true" [allowColumnResizing]="true"
+      (onEditorPreparing)="onEditorPreparing($event)" (onContentReady)="onContentReady($event)">
 
       <dxo-filter-row [visible]="false" [applyFilter]="currentFilter">
       </dxo-filter-row>
@@ -26,7 +28,9 @@
       </dxi-column>
 
       <dxi-column dataField="quantity" headerCellTemplate="quantityHeader" cellTemplate="defaultCell"
-        [allowEditing]="true" [cssClass]="'editable-cell'" [width]="70" [editorOptions]="{onKeyPress: onKeyPress, step:0}"><!-- , onKeyDown: onKeyDown -->
+        [allowEditing]="true" [cssClass]="'editable-cell'" [width]="70"
+        [editorOptions]="{onKeyPress: onKeyPress, step:0}">
+        <!-- , onKeyDown: onKeyDown -->
         <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
           message="Quantity must be a number between 0 and 1,000,000,000"></dxi-validation-rule>
         <dxi-validation-rule type="required" message="Quantity is a required value"></dxi-validation-rule>
@@ -37,8 +41,8 @@
         <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
       </dxi-column>
 
-      <dxi-column dataField="initialTotal" headerCellTemplate="initialTotalHeader" cellTemplate="defaultCell" width="100"
-        [allowEditing]="false">
+      <dxi-column dataField="initialTotal" headerCellTemplate="initialTotalHeader" cellTemplate="defaultCell"
+        width="100" [allowEditing]="false">
         <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
       </dxi-column>
 
@@ -51,7 +55,8 @@
       </dxi-column>
 
       <dxi-column dataField="overhead" headerCellTemplate="overheadHeader" cellTemplate="defaultCell" [width]="100"
-        [allowEditing]="true" [cssClass]="'editable-cell'" alignment="right" [editorOptions]="{format: '#0.00', step:0 }">
+        [allowEditing]="true" [cssClass]="'editable-cell'" alignment="right"
+        [editorOptions]="{format: '#0.00', step:0 }">
         <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
         <dxi-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
           message="Overhead must be a number between 0.001 and 99.999"></dxi-validation-rule>
@@ -59,7 +64,8 @@
       </dxi-column>
 
       <dxi-column dataField="markup" headerCellTemplate="markupHeader" cellTemplate="defaultCell" [width]="85"
-        [allowEditing]="true" [cssClass]="'editable-cell'" alignment="right" [visible]="true" [editorOptions]="{format: '#0.00', step:0 }">
+        [allowEditing]="true" [cssClass]="'editable-cell'" alignment="right" [visible]="true"
+        [editorOptions]="{format: '#0.00', step:0 }">
         <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
         <dxi-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
           message="Markup must be a number between 0 and 100"></dxi-validation-rule>
@@ -74,8 +80,8 @@
       <dxi-column caption="" [allowFiltering]="false" [allowSorting]="false" cellTemplate="commandTemplate"
         editCellTemplate="commandEditTemplate" alignment="center" [width]="30">
         <div *dxTemplate="let data of 'commandTemplate'">
-          <span style="padding:0;color:#b2b2b7;cursor: pointer; vertical-align: middle;" (click)="$event.stopPropagation(); deleteRow(data)"
-            title="Delete General Expense" class="btn">
+          <span style="padding:0;color:#b2b2b7;cursor: pointer; vertical-align: middle;"
+            (click)="$event.stopPropagation(); deleteRow(data)" title="Delete General Expense" class="btn">
             <img style="padding-top: 10px;" src="assets/images/delete_icon.png" id="deleteGEImage">
           </span>
         </div>
@@ -92,7 +98,8 @@
       <div *dxTemplate="let cell of 'adjustedTotalHeader'" [attr.data-test-header]="cell.column.dataField">Total
         ({{currencyCode}})</div>
 
-      <div *dxTemplate="let cell of 'descriptionHeader'" [attr.data-test-header]="cell.column.dataField">Description</div>
+      <div *dxTemplate="let cell of 'descriptionHeader'" [attr.data-test-header]="cell.column.dataField">Description
+      </div>
       <div *dxTemplate="let cell of 'quantityHeader'" [attr.data-test-header]="cell.column.dataField">Quantity</div>
       <div *dxTemplate="let cell of 'taxHeader'" [attr.data-test-header]="cell.column.dataField">Tax (%)</div>
       <div *dxTemplate="let cell of 'overheadHeader'" [attr.data-test-header]="cell.column.dataField">Overhead (%)</div>

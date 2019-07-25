@@ -61,6 +61,7 @@ export class BsComboBoxComponent extends BaseDropdown {
 
     public get hasError() { return this.isError }
 
+    // May follow simple-text-input's
     get borderBottom() {
         if (this.hasError)
             return "3px solid #E72B2D";
@@ -159,8 +160,11 @@ export class BsComboBoxComponent extends BaseDropdown {
         } else {
             document.getElementById(this.id).focus();
             this.focused = true;
-            event.preventDefault();
-            event.stopPropagation();
+
+            if (event){
+                event.preventDefault();
+                event.stopPropagation();
+            }
         }
     }
 

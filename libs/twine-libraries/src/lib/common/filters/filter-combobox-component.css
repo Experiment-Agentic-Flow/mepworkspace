@@ -9,8 +9,11 @@
 .filter-size {
     width: 260px;
     max-height: 160px;
-    overflow-y: auto;
+    overflow-y: hidden;
     overflow-x: hidden;
+}
+.filter-size:hover {
+    overflow-y: auto;
 }
 
 .btn-primary {
