@@ -6,7 +6,7 @@
   </ng-template>
 
   <ng-template ng-footer-tmp let-search="searchTerm">
-    <div style="text-align: left">
+    <div *ngIf="showUploadDrawing" style="text-align: left" data-test="upload-drawing" id="upload-drawing">
       <a [routerLink]="" (click)="onUploadNewDrawing($event)">Upload new drawing</a>
     </div>
   </ng-template>
