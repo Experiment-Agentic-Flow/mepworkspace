@@ -118,7 +118,8 @@ const selectablePropertiesReducer = createReducer(
     ESActions.loadSelectablePropertiesHeaderSuccess,
     (state, { selectablePropertiesHeader }) => ({
       ...state,
-      selectablePropertiesHeader: selectablePropertiesHeader
+      selectablePropertiesHeader: selectablePropertiesHeader,
+      selectablePropertiesContent: {}
     })
   )
 );
