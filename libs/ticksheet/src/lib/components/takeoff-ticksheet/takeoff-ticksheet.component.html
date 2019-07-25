@@ -20,6 +20,7 @@
               Start Takeoff
             </button>
           </div>
+
           <div *ngIf="!enableOST" class="col-md-2 offset-md-2">
             <div id="input_container">
               <dx-text-box valueChangeEvent="keyup" [showClearButton]="true" class="searchAuditTextBoxFullScreen"
@@ -29,6 +30,7 @@
             </div>
           </div>
         </div>
+        
         <div *ngIf="enableOST">
           <button class="btn btn-lg btn-block btn-secondary" id="btnSaveData" *ngIf="isEditing"
             (click)="$event.stopPropagation; endRun();">
@@ -41,7 +43,7 @@
           </button>
         </div>
         <div class="drawing-select-holder" *ngIf="enableOST">
-          <mep-drawing-select (drawingSelectedEvent)="onDrawingSelected($event)" [showUploadDrawing]="true" ></mep-drawing-select>
+          <mep-drawing-select (drawingSelectedEvent)="onDrawingSelected($event)" [showUploadDrawing]="showUploadDrawing$ | async" ></mep-drawing-select>
         </div>
 
         <div class="grid-scroll-helper" [ngClass]="{ 'hide-scroll-helper' : ( ((showScaleInstructions$ | async) || 
@@ -182,7 +184,7 @@
                 </div>
 
               </dxi-column>
-              <dxi-column dataField="quantity" caption="Qty" cellTemplate="quantityTemplate"
+              <dxi-column dataField="quantity" [caption]="enableOST ? 'Qty' : 'Quantity'" cellTemplate="quantityTemplate"
                 editCellTemplate="quantityEditTemplate" [cssClass]="'editable-cell'" [width]="enableOST ? '50' : null">
 
                 <!-- read only run type and count [ngClass]="{'grid-yellow-background': activeCommand?.commandArgs?.groupId == data.data.id}" -->
