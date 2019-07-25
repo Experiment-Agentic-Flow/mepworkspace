@@ -1,4 +1,5 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from "@angular/core"
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, OnDestroy } from "@angular/core"
+import { Observable, Subscription } from "rxjs";
 import { TextInputLogic, TextInputLogicMode } from "../../../common/textinput/TextInputLogic"
 //import { AutoCompleteComponent } from "common/components/AutoCompleteComponent"
 //import { ComboBoxComponent } from "common/components/ComboBoxComponent"
@@ -8,7 +9,7 @@ import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
 import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
-import { ItemRowService } from '../../../utils/row-helper/row-helper';
+//import { ItemRowService } from '../../../utils/row-helper/row-helper';
 import { ItemRow } from "../ItemRowContainer/item-row";
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { ItemDto  } from "apps/twineui/src/app/dto/item";
@@ -23,7 +24,6 @@ import { TextInputRules } from "../../../utils/textinputrules/textinputrules";
 //import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
 import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
-import { Subscription } from "rxjs";
 
 @Component({
     // Below [] is required as attribute directive for the component to be used as table row, and isn't in other cases.
@@ -34,13 +34,14 @@ import { Subscription } from "rxjs";
         "./item-form-item-row.component.css"
     ]
 })
-export class ItemFormItemRowComponent implements OnInit, OnChanges {
+export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
     //@Input() set itemRow(value: ItemRow) { this.setItemRow(value); }
     //get itemRow() { return this.getItemRow(); }
     @Input() itemRow: ItemRow;
     //@Input() systemCostTypes: CostType[];
     @Input() itemColumnInfos: any[];
     @Input() testItemUniqueItemCode: {isUnique: (itemRow: ItemRow, value: string) => boolean}; 
+    @Input() updated$: Observable<{item: Item, fieldName: string}>;    
     @Output() fieldChanged = new EventEmitter<object>();
     @Output() costItemAdded = new EventEmitter<CostType>();
     @Output() costItemRemoved = new EventEmitter<CostType>();
@@ -54,6 +55,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     public label: string;
     public iconName: string;
     public logicItemCode: DataEntryLogic;
+    private _updatedSubscription: Subscription;
     private itemKeyFieldName: string;
     private nameof = <T>(name: keyof T) => name;
     
@@ -72,31 +74,70 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     }
     */
 
-    constructor(public itemService: CostLibraryItemService, private readonly itemRowService: ItemRowService) {
+    constructor(public itemService: CostLibraryItemService) {//, private readonly itemRowService: ItemRowService) {
         this.label = "";
         this.iconName = "";
         this.itemKeyFieldName = this.nameof<Item>("code") as string;
         this.columnInfos = [];
         //this.formulas = [];
-        this.irsSub = itemRowService.rowCollapsed.subscribe((data: ItemRow) => this.onRowCollapsed(data));
+        //this.irsSub = itemRowService.rowCollapsed.subscribe((data: ItemRow) => this.onRowCollapsed(data));
     }
 
     // We are doing our initialization on ngOnChanges rather than ngOnInit because 
     // the input to this component can change (the virtual scrolling caches and reuses components)
     ngOnChanges(changes: SimpleChanges) {
+        const keys = Object.keys(changes);
         //console.log("ItemFormItemRowComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
-        if (Object.keys(changes).any(key => key == this.nameof<ItemFormItemRowComponent>("itemColumnInfos")))
+        if (keys.any(key => key == this.nameof<ItemFormItemRowComponent>("itemColumnInfos")))
             this.columnInfos = this.getColumnInfosForItem();
 
-        if (Object.keys(changes).any(key => key == this.nameof<ItemFormItemRowComponent>("itemRow")))
+        if (keys.any(key => key == this.nameof<ItemFormItemRowComponent>("itemRow")))
             this.initFromInputs();
-    }
+
+        if (this.item && keys.any(key => key === this.nameof<ItemFormItemRowComponent>("updated$"))) 
+            this.initFromUpdated();
+        }
 
     ngOnInit() {
     }
 
     ngOnDestroy() {
-        this.irsSub.unsubscribe();
+        //this.irsSub.unsubscribe();
+        this.unsubscribeUpdated();
+    }
+
+    unsubscribeUpdated() {
+        // because we are using virtual scrolling, we have to be prepared to reload when a new item is switched in  
+        if (this._updatedSubscription) {
+            this._updatedSubscription.unsubscribe();       
+            this._updatedSubscription = undefined;
+        }
+    }
+
+    initFromUpdated() {
+        this.unsubscribeUpdated();
+
+        if  ( ! this.updated$)
+          return;
+
+        this._updatedSubscription = this.updated$.subscribe(itemAndFieldName => {
+            if (itemAndFieldName.item === this.item) {
+                this.dataEntryLogics.forEach(logic => {
+                    if ( ! itemAndFieldName.fieldName || itemAndFieldName.fieldName === logic.dataEntryInfo.fieldName) {
+                        let value = this.item[logic.dataEntryInfo.fieldName];
+                        if (logic.dataEntryInfo.dataEntryMode === DataEntryMode.CheckboxComboBox) {
+                            const costTypes = this.itemRow.collections.systemCostTypes || [];
+                            value = this.costTypeSelectedIds(costTypes);
+                        }
+                        
+                        logic.update(value);
+                    }
+                });           
+            }
+        },
+        error => {
+            console.log(error);
+        });
     }
 
     initFromInputs() {
@@ -178,7 +219,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
 
     // the callback function for handling changes
     protected valueChanged = (id: string, fieldName: string, dataType: DataType, newValue: any) => {
-        this.itemRowService.changedItemRow = this.itemRow;
+        //this.itemRowService.changedItemRow = this.itemRow;
         // handle the checkbox combo as the array of ids that it is
         if (fieldName === "costTypes") {
             let selectedIds: string[]; // = newValue;
@@ -216,9 +257,9 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     };
 
     // 
-    private addItem(fieldName: string, itemKey: string) {
-        let values = {};
-        values[fieldName] = itemKey;
+    private addItem(itemKeyFieldName: string, itemKeyValue: string) {
+        const values = {};
+        values[itemKeyFieldName] = itemKeyValue;
 
         // we need to consider that the user might have done a "duplicate" on an existing item, in which case
         // the item might be completely populated and it is just waiting for the user to enter the key field to
@@ -261,16 +302,19 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         if (this.itemService) {
             // do the create
             this.itemService.add(values).subscribe(itemReturned => {
-                const idKey = this.nameof<Item>("id");
-                this.item[fieldName] = itemKey;
-                this.item.id = itemReturned[idKey];
+                const idFieldName = this.nameof<Item>("id");
+                this.item[itemKeyFieldName] = itemKeyValue;
+                this.item.id = itemReturned[idFieldName];
                 //console.log("itemService add succeeded: " + JSON.stringify(this.item));
 
                 // Send added item to others (IRC and CL)
-                this.emitFieldChanged(idKey, this.item.id);
+                this.emitFieldChanged(itemKeyFieldName, itemKeyValue);
+                this.emitFieldChanged(idFieldName, this.item.id);
                 // Tell the other (collapsed) row about it
-                this.itemRowService.rowCreated.emit(this.item);
-            },
+                //this.itemRowService.rowCreated.emit(this.item);
+                this.itemRow.itemUpdated(itemKeyFieldName);                
+                this.itemRow.itemUpdated(idFieldName);                
+              },
             error => {
                 // TODO: show error state
                 console.log("itemService add failed: " + error);
@@ -297,6 +341,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
                     // Also send others to CL for last modified
                     this.emitFieldChanged(fieldName);
                 }
+               this.itemRow.itemUpdated(fieldName);                
             },
             error => {
                 // TODO: show error state
@@ -535,7 +580,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         const costCenters = this.costCentersOrNotArray();
     
         if ( ! this.itemService) {
-            this.updateForAdd(costType, costCenters);
+            this.updateOnCostItemAdd(costType, costCenters);
         } else {
             // send all the updates in one go.  The service should return success when it has saved everything successfully
             const patch = new JsonPatch();
@@ -554,7 +599,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
 
             this.itemService.update(this.item.id, patch).subscribe(nullReturned => {
                 //console.log("itemService patch succeeded: " + JSON.stringify(patch));
-                this.updateForAdd(costType, costCenters);
+                this.updateOnCostItemAdd(costType, costCenters);
             },
             error => {
                 // TODO: show error state
@@ -564,7 +609,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         }
     }
 
-    updateForAdd(costType: CostType, costCenters: CostCenter[]) {
+    updateOnCostItemAdd(costType: CostType, costCenters: CostCenter[]) {
         costCenters.forEach(costCenter => {
             const costItem = new CostItem();
             costItem.costType = costType;
@@ -577,7 +622,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         });
 
         this.itemRow.loadItemRowCostItems();            
-
+        this.itemRow.itemUpdated();                
     }
 
     costItemRemove(costType: CostType) {
@@ -645,7 +690,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
 
         return result;
     }
-
+/*
     private irsSub: Subscription;
 
     private onRowCollapsed(itemRow: ItemRow) {
@@ -654,6 +699,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
             this.itemRowService.clearCollapsedRow();
         }
     }
+*/
 }
 
 interface ColumnInfo {

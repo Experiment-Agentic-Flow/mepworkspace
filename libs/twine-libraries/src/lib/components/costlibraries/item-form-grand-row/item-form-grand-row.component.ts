@@ -1,7 +1,7 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from "@angular/core";
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges } from "@angular/core";
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
-import { throwError, Observable } from "rxjs";
+import { throwError, Observable, Subscription } from "rxjs";
 import { catchError } from "rxjs/operators";
 import { DataType } from 'wijmo/wijmo';
 import { FieldUtils } from '../../../utils/fieldutils/fieldutils'
@@ -15,7 +15,7 @@ import { GrandCostItem} from "../ItemRowContainer/item-row";
         "./item-form-grand-row.component.css"
     ]
 })
-export class ItemFormGrandRowComponent implements OnInit, OnChanges {
+export class ItemFormGrandRowComponent implements OnInit, OnChanges, OnDestroy {
     @Input() item: Item;  // not sure if we will need this
     @Input() grandCostItem: GrandCostItem;
     @Input() updated$: Observable<{item: GrandCostItem, fieldName: string}>;    
@@ -26,6 +26,7 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges {
     public dataEntryLogics: DataEntryLogic[];
     public label: string;
     public width = 100;
+    private _updatedSubscription: Subscription;
     private nameof = <T>(name: keyof T) => name;
 
     constructor() {
@@ -45,11 +46,28 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges {
     ngOnInit() {
     }
 
+    ngOnDestroy() {
+        this.unsubscribeUpdated();
+    }
+
+    unsubscribeUpdated() {
+        // because we are using virtual scrolling, we have to be prepared to reload when a new item is switched in  
+        if (this._updatedSubscription) {
+            this._updatedSubscription.unsubscribe();       
+            this._updatedSubscription = undefined;
+        }
+    }
+  
     initFromUpdated() {
-        this.updated$.subscribe(itemAndFieldName => {
+        // because we are using virtual scrolling, we have to be prepared to reload when a new item is switched in  
+        this.unsubscribeUpdated();
+        if  ( ! this.updated$)
+          return;
+          
+        this._updatedSubscription = this.updated$.subscribe(itemAndFieldName => {
             if (itemAndFieldName.item === this.grandCostItem) {
                 this.dataEntryLogics.forEach(logic => {
-                    if (itemAndFieldName.fieldName === logic.dataEntryInfo.fieldName)
+                    if ( ! itemAndFieldName.fieldName || itemAndFieldName.fieldName === logic.dataEntryInfo.fieldName)
                         logic.update(this.grandCostItem[logic.dataEntryInfo.fieldName]);
                 });           
             }
