@@ -2,8 +2,11 @@ import { Injectable } from '@angular/core';
 import { Actions, ofType } from '@ngrx/effects';
 import { createEffect } from '@ngrx/effects';
 import * as actions from '../+state/es-shell.actions';
-import { switchMap, map } from 'rxjs/operators';
+import { switchMap, map, withLatestFrom } from 'rxjs/operators';
 import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
+import { UtilsService } from '../utils/utils-service';
+import { Store } from '@ngrx/store';
+import { categories } from '@contentselectorworkspacenew/es/util';
 
 @Injectable()
 export class ESEffects {
@@ -45,8 +48,39 @@ export class ESEffects {
     )
   );
 
+  loadSelectablePropertiesContent$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.changeProductLine),
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      switchMap(([action, store]) =>
+        this.utilService
+          .getSelectableProperties(store.fitting, store.selectedProductLine)
+          .pipe(
+            map(selectableProperties =>
+              actions.loadSelectablePropertiesContentSuccess({
+                selectablePropertiesContent: selectableProperties
+              })
+            )
+          )
+      )
+    )
+  );
+
+  loadSelectablePropertiesHeader$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.changeFitting),
+      map(action => {
+        return actions.loadSelectablePropertiesHeaderSuccess({
+          selectablePropertiesHeader: categories.get(action.newFitting)
+        });
+      })
+    )
+  );
+
   constructor(
     private actions$: Actions,
-    private dataService: DataAccessMsdsService
+    private store$: Store<any>,
+    private dataService: DataAccessMsdsService,
+    private utilService: UtilsService
   ) {}
 }
