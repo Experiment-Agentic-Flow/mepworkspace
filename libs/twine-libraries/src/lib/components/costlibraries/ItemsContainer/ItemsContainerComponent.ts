@@ -49,6 +49,15 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     public testItemUniqueItemCode: TestCollectionField<ItemRow>
     public jobCostCategoryWbsItems: WbsItem[] = [];
     //public formulas: {id: string, name: string}[] = [];
+    // TODO: Total width = 1300
+    /*public itemColumnInfos: {fieldName: string, fieldDisplayName: string, width: string}[] = [
+        //{fieldName: "id", fieldDisplayName: "id", width: 100},
+        {fieldName: "code", fieldDisplayName: "Item Code", width: "12%"},//150
+        {fieldName: "description", fieldDisplayName: "Description", width: "38%"},//500
+        {fieldName: "formulaId", fieldDisplayName: "Formula", width: "19%"},//250
+        {fieldName: "takeoffUnit", fieldDisplayName: "Unit", width: "12%"},//150
+        {fieldName: "costTypes", fieldDisplayName: "Cost Category", width: "19%"},//250
+    ];*/
     public itemColumnInfos: {fieldName: string, fieldDisplayName: string, width: number}[] = [
         //{fieldName: "id", fieldDisplayName: "id", width: 100},
         {fieldName: "code", fieldDisplayName: "Item Code", width: 150},
