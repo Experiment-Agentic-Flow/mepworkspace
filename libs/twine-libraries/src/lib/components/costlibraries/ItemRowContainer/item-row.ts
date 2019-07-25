@@ -22,6 +22,11 @@ export interface ItemRowCollections {
     formulas: {id: string, name: string}[];
 }
 
+export class ItemUpdate<T> {
+  item: T;
+  fieldName: string;
+}
+
 export class ItemRow {
     public item: Item;
     private _costItems: CostItem[];
@@ -37,13 +42,13 @@ export class ItemRow {
     private _showTheseWbsTypes: WbsType[] = [];
     public errorIds: string[] = []; // when a control goes into an error state (e.g. the field is too long) then we add the id of the of the control here
     public collections: ItemRowCollections;
-    public isExpanded: boolean;
+    //public isExpanded: boolean;  // not stored here anymore, you have to get this info from the component somehow.  We have good reasons for this!
     public isSelected = false;
-    public itemUpdatedSubject = new Subject<{item: Item, fieldName: string}>();    
+    public itemUpdatedSubject = new Subject<ItemUpdate<Item>>();    
     public itemUpdated$ = this.itemUpdatedSubject.asObservable();
-    public costItemUpdatedSubject = new Subject<{item: CostItem, fieldName: string}>();    
+    public costItemUpdatedSubject = new Subject<ItemUpdate<CostItem>>();    
     public costItemUpdated$ = this.costItemUpdatedSubject.asObservable();
-    public grandCostItemUpdatedSubject = new Subject<{item: GrandCostItem, fieldName: string}>();    
+    public grandCostItemUpdatedSubject = new Subject<ItemUpdate<GrandCostItem>>();    
     public grandCostItemUpdated$ = this.grandCostItemUpdatedSubject.asObservable();
     private nameof = <T>(name: keyof T) => name; 
 

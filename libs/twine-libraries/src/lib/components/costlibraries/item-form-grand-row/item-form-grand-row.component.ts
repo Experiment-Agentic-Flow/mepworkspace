@@ -7,6 +7,7 @@ import { DataType } from 'wijmo/wijmo';
 import { FieldUtils } from '../../../utils/fieldutils/fieldutils'
 import { DataEntryLogic, DataEntryInfo, DataEntryMode } from "../../../common/DataEntryLogic";
 import { GrandCostItem} from "../ItemRowContainer/item-row";
+import { ItemUpdate } from "../ItemRowContainer/item-row";
 
 @Component({
     selector: "item-form-grand-row", // [] is required in selector for the component to be used as table row
@@ -18,7 +19,7 @@ import { GrandCostItem} from "../ItemRowContainer/item-row";
 export class ItemFormGrandRowComponent implements OnInit, OnChanges, OnDestroy {
     @Input() item: Item;  // not sure if we will need this
     @Input() grandCostItem: GrandCostItem;
-    @Input() updated$: Observable<{item: GrandCostItem, fieldName: string}>;    
+    @Input() updated$: Observable<ItemUpdate<GrandCostItem>>;    
     @Output() fieldChanged = new EventEmitter<object>();
  
     public costCenter: CostCenter;
@@ -64,10 +65,10 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges, OnDestroy {
         if  ( ! this.updated$)
           return;
           
-        this._updatedSubscription = this.updated$.subscribe(itemAndFieldName => {
-            if (itemAndFieldName.item === this.grandCostItem) {
+        this._updatedSubscription = this.updated$.subscribe(update => {
+            if (update.item === this.grandCostItem) {
                 this.dataEntryLogics.forEach(logic => {
-                    if ( ! itemAndFieldName.fieldName || itemAndFieldName.fieldName === logic.dataEntryInfo.fieldName)
+                    if ( ! update.fieldName || update.fieldName === logic.dataEntryInfo.fieldName)
                         logic.update(this.grandCostItem[logic.dataEntryInfo.fieldName]);
                 });           
             }
