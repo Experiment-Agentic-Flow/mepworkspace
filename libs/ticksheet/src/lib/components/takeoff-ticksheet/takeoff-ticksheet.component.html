@@ -7,7 +7,11 @@
         <div class="row" *ngIf="!enableOST">
           <div class="col-md-8">
             <div class="drawing-select-holder">
-              <mep-drawing-select (drawingSelectedEvent)="onDrawingSelected($event)" [showUploadDrawing]="showUploadDrawing$ | async"></mep-drawing-select>
+              <mep-drawing-select 
+              (drawingSelectedEvent)="onDrawingSelected($event)"
+               [showUploadDrawing]="showUploadDrawing$ | async"
+               [manageDrawings]="(isManageDrawingsAllowed$ | async)">
+              </mep-drawing-select>
             </div>
 
             <button class="btn btn-lg btn-block btn-secondary" id="btnSaveData" *ngIf="isEditing"
@@ -43,7 +47,12 @@
           </button>
         </div>
         <div class="drawing-select-holder" *ngIf="enableOST">
-          <mep-drawing-select (drawingSelectedEvent)="onDrawingSelected($event)" [showUploadDrawing]="showUploadDrawing$ | async" ></mep-drawing-select>
+          <!-- <p>we are here 1</p> -->
+          <mep-drawing-select 
+            [manageDrawings]="isManageDrawingsAllowed$ | async" 
+            [showUploadDrawing]="showUploadDrawing$ | async" 
+            (drawingSelectedEvent)="onDrawingSelected($event)">
+          </mep-drawing-select>
         </div>
 
         <div class="grid-scroll-helper" [ngClass]="{ 'hide-scroll-helper' : ( ((showScaleInstructions$ | async) || 

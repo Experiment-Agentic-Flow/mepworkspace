@@ -15,12 +15,13 @@ import {
 } from '@hcworkspace/persist';
 import { of, BehaviorSubject } from 'rxjs';
 import { FormsModule } from '@angular/forms';
-import { DrawingsConfig, DrawingsFacade, EditDrawingOrder } from '@hcworkspace/drawings';
+import { DrawingsConfig, DrawingsFacade, EditDrawingOrder, DrawingSelectComponent } from '@hcworkspace/drawings';
 import { DataPersistence } from '@nrwl/nx';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Component, Input } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { HotkeysService } from 'angular2-hotkeys';
+import { MockComponent } from 'ng-mocks';
 
 @Component({ selector: 'mep-job-item', template: '' })
 class MepJobItemTestDoubleComponent {
@@ -105,7 +106,8 @@ describe('TakeoffTicksheetComponent', () => {
 
   drawingsFacadeStub = <any>{
     activeDrawingScale$: of(),
-    selectedDrawing$: of()
+    selectedDrawing$: of(),
+    allDrawings$: of()
   };
 
   takeoffFacadeStub = <any>{
@@ -173,7 +175,7 @@ describe('TakeoffTicksheetComponent', () => {
         MepNewItemTestDoubleComponent,
         MepSearchItemTestDoubleComponent,
         NgSelectTestDoubleComponent,
-        MepDrawingSelectTestDoubleComponent,
+        MockComponent(DrawingSelectComponent),
         MepTakeoffInstructTestDoubleComponent,
         MepDrawingScaleTestDoubleComponent,
         MepJobItemTestDoubleComponent,
@@ -665,6 +667,69 @@ describe('TakeoffTicksheetComponent', () => {
     });
   });
 
+  describe('isManageDrawingsAllowed$', () => {
+    it('should enable the manage drawings option for the drawing selector when in fullscreen takeoff and no physical drawings exist', async ()=> {
+      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      takeoffFacade.isTicksheetCollapsed$ = of(true);
+      takeoffFacade.allTakeoff$ = of(<any>[]);
+      
+      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      drawingsFacade.allDrawings$ = of([<any>{ isPhysicalDrawing: false}]);
+      drawingsFacade.selectedDrawing$ = of();
+      drawingsFacade.activeDrawingScale$ = of(undefined);
+      
+      const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      testFixture.componentInstance.enableOST = false;
+      testFixture.detectChanges();
+      await testFixture.whenStable();
+  
+      const drawingSelect = testFixture.debugElement
+      .query(By.directive(DrawingSelectComponent)).injector.get(DrawingSelectComponent);
+  
+      expect(drawingSelect.manageDrawings).toBeTruthy();
+    });
+
+    it('should disable the manage drawings options for the drawing selector when in fullscreen takeoff and physical drawings exist', async ()=> {
+      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      takeoffFacade.isTicksheetCollapsed$ = of(true);
+      takeoffFacade.allTakeoff$ = of(<any>[]);
+      
+      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      drawingsFacade.allDrawings$ = of([<any>{ isPhysicalDrawing: true}]);
+      drawingsFacade.selectedDrawing$ = of();
+      drawingsFacade.activeDrawingScale$ = of(undefined);
+      
+      const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      testFixture.componentInstance.enableOST = false;
+      testFixture.detectChanges();
+      await testFixture.whenStable();
+  
+      const drawingSelect = testFixture.debugElement.query(By.directive(DrawingSelectComponent)).injector.get(DrawingSelectComponent);
+  
+      expect(drawingSelect.manageDrawings).toBeFalsy();
+    });
+
+    it('should disable the manage drawings options for the drawing selector when in graphical takeoff', async ()=> {
+      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      takeoffFacade.isTicksheetCollapsed$ = of(true);
+      takeoffFacade.allTakeoff$ = of(<any>[]);
+      
+      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      drawingsFacade.allDrawings$ = of([<any>{ isPhysicalDrawing: false}]);
+      drawingsFacade.selectedDrawing$ = of();
+      drawingsFacade.activeDrawingScale$ = of(undefined);
+      
+      const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      testFixture.componentInstance.enableOST = true;
+      testFixture.detectChanges();
+      await testFixture.whenStable();
+  
+      const drawingSelect = testFixture.debugElement.query(By.directive(DrawingSelectComponent)).injector.get(DrawingSelectComponent);
+  
+      expect(drawingSelect.manageDrawings).toBeFalsy();
+    });
+  });
+
   describe('showUploadDrawing$', () => {
 
     it('should emit true if the no drawing option has NO take off and the ticksheet is used in full screen mode', async () => {
@@ -676,7 +741,7 @@ describe('TakeoffTicksheetComponent', () => {
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
       drawingsFacade.selectedDrawing$ = of(<any>{ isPhysicalDrawing: false });
       drawingsFacade.activeDrawingScale$ = of(undefined);
-      drawingsFacade.allDrawings$ = of(<any>{ isPhysicalDrawing: false, id: 'estimate-id' }, { isPhysicalDrawing: true, id: 'drawing-id' });
+      drawingsFacade.allDrawings$ = of(<any>[]);
       
       const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
       estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
@@ -706,7 +771,7 @@ describe('TakeoffTicksheetComponent', () => {
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
       drawingsFacade.selectedDrawing$ = of(<any>{ isPhysicalDrawing: false});
       drawingsFacade.activeDrawingScale$ = of(undefined);
-      drawingsFacade.allDrawings$ = of(<any>{ isPhysicalDrawing: false, id: 'estimate-id' }, { isPhysicalDrawing: true, id: 'drawing-id' });
+      drawingsFacade.allDrawings$ = of(<any>[]);
       
       const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
       estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
@@ -736,7 +801,7 @@ describe('TakeoffTicksheetComponent', () => {
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
       drawingsFacade.selectedDrawing$ = of(<any>{});
       drawingsFacade.activeDrawingScale$ = of(undefined);
-      drawingsFacade.allDrawings$ = of(<any>{ isPhysicalDrawing: false, id: 'estimate-id' }, { isPhysicalDrawing: true, id: 'drawing-id' });
+      drawingsFacade.allDrawings$ = of(<any>[]);
       
       const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
       estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
@@ -754,6 +819,41 @@ describe('TakeoffTicksheetComponent', () => {
       testFixture.componentInstance.showUploadDrawing$.subscribe((value)=>emits.push(value));
 
       expect(emits[0]).toBeFalsy();
+    });
+
+    it('should re-evaluate when takeoff changes', async () => {
+      const takeoffFacade = TestBed.get(TakeoffFacade);
+      takeoffFacade.isTicksheetCollapsed$ = of(true);
+      
+      takeoffFacade.allTakeoff$ = new BehaviorSubject(<any>[]);
+      
+      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      drawingsFacade.selectedDrawing$ = of(<any>{ isPhysicalDrawing: false });
+      drawingsFacade.activeDrawingScale$ = of(undefined);
+      drawingsFacade.allDrawings$ = of(<any>[]);
+      
+      const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+      estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
+
+      const takeoffService: TakeoffService = TestBed.get(TakeoffService);
+      let response = of([]);
+      takeoffService.getAllTakeoffByDrawingId = ()=> response;
+
+      const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      testFixture.componentInstance.enableOST = false; // full screen take off
+      testFixture.detectChanges();
+      await testFixture.whenStable();
+
+      const emits: boolean[] = [];
+      testFixture.componentInstance.showUploadDrawing$.subscribe((value)=>emits.push(value));
+      expect(emits[0]).toBeTruthy();
+
+      response = of([{}]);
+      takeoffFacade.allTakeoff$.next([{}]);
+      
+      expect(emits[1]).toBeFalsy();
+      expect(emits.length).toBe(2)
+
     });
   });
 });
