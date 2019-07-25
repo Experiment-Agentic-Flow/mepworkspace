@@ -9,7 +9,7 @@ import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { DrawingSelectComponent } from '../drawing-select/drawing-select.component';
 import { StateService } from '../../application-services/state.service';
 import { FormsModule } from '@angular/forms';
-import { of } from 'rxjs';
+import { of, BehaviorSubject } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { ManageDrawingsComponent } from '../manage-drawings/manage-drawings.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -267,45 +267,76 @@ describe('DrawingSelectComponent', () => {
 
   describe('Show upload drawing option', () => {
 
-    it('should show the upload drawing option if the uploadDrawing input is true', () => {
+    describe('Physical drawings feature flag disabled', () => {
+      it('should show the upload drawing option if the uploadDrawing input is true', () => {
   
-      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingsFacade.allDrawings$ = <any>of({});
-      drawingsFacade.selectDrawing = jasmine.createSpy('selectDrawing');
-      drawingsFacade.selectedDrawing$ = <any>of({});
-    
-      const stateService: StateService = TestBed.get(StateService);
-      stateService.selectedEstimateId$ = of('selected-estimate-id');
-      const fixture = TestBed.createComponent(DrawingSelectComponent);
-    
-      fixture.componentInstance.showUploadDrawing = true;
-      fixture.detectChanges();
-
-      const select = fixture.debugElement.query(By.css("#drawingSelect")).injector.get(NgSelectComponent);
-      select.open();
-
-      expect(fixture.debugElement.query(By.css("#upload-drawing"))).toBeTruthy();
-
+        const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+        drawingsFacade.allDrawings$ = <any>of({});
+        drawingsFacade.selectDrawing = jasmine.createSpy('selectDrawing');
+        drawingsFacade.selectedDrawing$ = <any>of({});
+      
+        const stateService: StateService = TestBed.get(StateService);
+        stateService.selectedEstimateId$ = of('selected-estimate-id');
+        const fixture = TestBed.createComponent(DrawingSelectComponent);
+      
+        fixture.componentInstance.showUploadDrawing = true;
+        fixture.detectChanges();
+  
+        const select = fixture.debugElement.query(By.css("#drawingSelect")).injector.get(NgSelectComponent);
+        select.open();
+  
+        expect(fixture.debugElement.query(By.css("#upload-drawing"))).toBeTruthy();
+  
+      });
+  
+      it('should not show the upload drawing option if the uploadDrawing input is false', () => {
+  
+        const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+        drawingsFacade.allDrawings$ = <any>of({});
+        drawingsFacade.selectDrawing = jasmine.createSpy('selectDrawing');
+        drawingsFacade.selectedDrawing$ = <any>of({});
+      
+        const stateService: StateService = TestBed.get(StateService);
+        stateService.selectedEstimateId$ = of('selected-estimate-id');
+        const fixture = TestBed.createComponent(DrawingSelectComponent);
+      
+        fixture.componentInstance.showUploadDrawing = false;
+        fixture.detectChanges();
+  
+        const select = fixture.debugElement.query(By.css("#drawingSelect")).injector.get(NgSelectComponent);
+        select.open();
+  
+        expect(fixture.debugElement.query(By.css("#upload-drawing"))).toBeNull();
+      });
     });
 
-    it('should not show the upload drawing option if the uploadDrawing input is false', () => {
+    describe('Physical drawings feature flag enabled', () => {
+      it('should only show the upload drawing option when there are existing drawings uploaded', () => {
+        
+        const drawingsFacade = TestBed.get(DrawingsFacade);
 
-      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingsFacade.allDrawings$ = <any>of({});
-      drawingsFacade.selectDrawing = jasmine.createSpy('selectDrawing');
-      drawingsFacade.selectedDrawing$ = <any>of({});
-    
-      const stateService: StateService = TestBed.get(StateService);
-      stateService.selectedEstimateId$ = of('selected-estimate-id');
-      const fixture = TestBed.createComponent(DrawingSelectComponent);
-    
-      fixture.componentInstance.showUploadDrawing = false;
-      fixture.detectChanges();
+        drawingsFacade.allDrawings$ = <any>new BehaviorSubject([{ isPhysicalDrawing: false}]);
+        drawingsFacade.selectDrawing = jasmine.createSpy('selectDrawing');
+        drawingsFacade.selectedDrawing$ = <any>of({});
+      
+        const stateService: StateService = TestBed.get(StateService);
+        stateService.selectedEstimateId$ = of('selected-estimate-id');
+        stateService.featureFlags$ = of({ TruEst_Drawings_PhysicalDrawingList: true });
+        const fixture = TestBed.createComponent(DrawingSelectComponent);
+      
+        fixture.componentInstance.showUploadDrawing = true;
+        fixture.detectChanges();
+  
+        const select = fixture.debugElement.query(By.css("#drawingSelect")).injector.get(NgSelectComponent);
+        select.open();
+  
+        expect(fixture.debugElement.query(By.css("#upload-drawing"))).toBeFalsy();
 
-      const select = fixture.debugElement.query(By.css("#drawingSelect")).injector.get(NgSelectComponent);
-      select.open();
+        drawingsFacade.allDrawings$.next([{isPhysicalDrawing: true }]);
 
-      expect(fixture.debugElement.query(By.css("#upload-drawing"))).toBeNull();
+        fixture.detectChanges();
+        expect(fixture.debugElement.query(By.css("#upload-drawing"))).toBeTruthy();
+      });
     });
   });
 });

@@ -11,7 +11,7 @@ import {
   SimpleChange
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
-import { takeWhile, map, withLatestFrom, tap, filter, switchMap } from 'rxjs/operators';
+import { takeWhile, map, withLatestFrom, tap, filter, switchMap, take } from 'rxjs/operators';
 import { combineLatest, Observable, of } from 'rxjs';
 
 import {
@@ -194,9 +194,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       this.monitorTicksheetCollapse();
     }
 
-    this.showUploadDrawing$ = this.selectedEstimates$.pipe(
-      switchMap(estimate => this.takeoffService.getAllTakeoffByDrawingId(estimate.id)),
-      map((takeoff) => this.enableOST || takeoff.length === 0));
+    this.showUploadDrawing$ = combineLatest([this.selectedEstimates$, this.allTakeoff$]).pipe(
+      switchMap(([estimate, _]) => this.takeoffService.getAllTakeoffByDrawingId(estimate.id)),
+      map((noDrawingTakeoff) => this.enableOST || noDrawingTakeoff.length === 0));
     
     this.bindHotkeys();
   }
