@@ -91,7 +91,7 @@ describe('Ungrouped Priced Items - Updating price tests', () => {
         //deleteAllEstimates();
     })
 
-    fit('Test01 - ensure that pricing update is displayed', async () => {
+    it('Test01 - ensure that pricing update is displayed', async () => {
         expect(pricingUpdatePage.isLinkOrElementDisplayed(pricingUpdatePage.pricingUpdateHeader)).toBeTruthy();
     })
 

@@ -50,6 +50,7 @@ export class BsComboBoxComponent extends BaseDropdown {
     hasError = false;
     isError = false;
 
+    // May follow simple-text-input's
     get borderBottom() {
         if (this.hasError)
             return "3px solid #E72B2D";
@@ -78,18 +79,21 @@ export class BsComboBoxComponent extends BaseDropdown {
 
     itemClicked(item: BsBaseItem) {
         this._selectedItem = item;
-        this.onItem.next(item.key);
+        this.onItem.emit(item.key);
     }
 
-    onFocusOut() {
+    onFocusOut(event: MouseEvent) {
         if (!this.hasError) {
             this.focused = false;
             this.focusout.emit();
         } else {
             document.getElementById(this.id).focus();
             this.focused = true;
-            event.preventDefault();
-            event.stopPropagation();
+
+            if (event){
+                event.preventDefault();
+                event.stopPropagation();
+            }
         }
     }
 

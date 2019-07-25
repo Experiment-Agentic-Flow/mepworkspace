@@ -9,11 +9,11 @@
 
     <ng-template ng-footer-tmp data-test="footer-template">
       
-      <div style="text-align: left">
+      <div *ngIf="showUploadDrawing" style="text-align: left" data-test="upload-drawing" id="upload-drawing">
         <a [routerLink]="" (click)="onUploadNewDrawing($event)">Upload new drawing</a>
       </div>
 
-      <div *featureToggle="'PriceSummary'">
+      <div *featureToggle="'TruEst_Drawings_PhysicalDrawingList'">
         <div *ngIf="manageDrawings" style="text-align: left">
           <a [routerLink]="" (click)="showManageDrawings$.next(true)" data-test="manage-drawings-option">Manage Drawing List</a>
         </div>

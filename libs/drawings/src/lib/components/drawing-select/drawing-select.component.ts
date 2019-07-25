@@ -25,6 +25,9 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
   featureFlags$: Observable<any>;
 
   @Input() manageDrawings: boolean;
+
+  @Input() showUploadDrawing;
+
   @Output() drawingSelectedEvent = new EventEmitter<any>();
 
   constructor(private config: DrawingsConfig, private drawingsFacade: DrawingsFacade, private stateService: StateService) { }
@@ -34,6 +37,7 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
   }
 
   private _drawings$: Observable<Drawing[]>;
+  
   get drawings$(): Observable<Drawing[]> {
     return this._drawings$;
   }
