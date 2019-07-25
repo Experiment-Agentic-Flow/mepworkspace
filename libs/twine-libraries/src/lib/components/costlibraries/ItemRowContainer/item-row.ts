@@ -39,6 +39,10 @@ export class ItemRow {
     public collections: ItemRowCollections;
     public isExpanded: boolean;
     public isSelected = false;
+    public itemUpdatedSubject = new Subject<{item: Item, fieldName: string}>();    
+    public itemUpdated$ = this.itemUpdatedSubject.asObservable();
+    public costItemUpdatedSubject = new Subject<{item: CostItem, fieldName: string}>();    
+    public costItemUpdated$ = this.costItemUpdatedSubject.asObservable();
     public grandCostItemUpdatedSubject = new Subject<{item: GrandCostItem, fieldName: string}>();    
     public grandCostItemUpdated$ = this.grandCostItemUpdatedSubject.asObservable();
     private nameof = <T>(name: keyof T) => name; 
@@ -98,6 +102,8 @@ export class ItemRow {
 
     // let the item row know it needs to recalc the grand unit cost
     public costItemUpdated(costItem: CostItem) {
+        this.costItemUpdatedSubject.next({item: costItem, fieldName: ""}); 
+
         const grandUpdates = [];
         this.grandCostItems.forEach(gci => {
             if (costItem.costCenter === gci.costCenter) {
@@ -121,6 +127,10 @@ export class ItemRow {
                     this.grandCostItemUpdatedSubject.next({item: gci, fieldName: this.nameof<GrandCostItem>("total")});
             }
         });
+    }
+
+    public itemUpdated(fieldName?: string) {
+        this.itemUpdatedSubject.next({item: this.item, fieldName: fieldName ? fieldName : ""});                
     }
 
     // lazy load these

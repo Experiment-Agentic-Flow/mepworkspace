@@ -11,6 +11,7 @@
                 [itemRow]="itemRow" 
                 [itemColumnInfos]="itemColumnInfos" 
                 [testItemUniqueItemCode]="testItemUniqueItemCode" 
+                [updated$]="itemRow.itemUpdated$"
                 (fieldChanged)="itemFieldChanged(itemRow, $event)" 
                 (costItemAdded)="costItemAdded(itemRow, $event)" 
                 (costItemRemoved)="costItemRemoved(itemRow, $event)"
@@ -35,6 +36,7 @@
                                         [item]="itemRow.item"
                                         [costItem]="costItem" 
                                         [jobCostCategoryWbsItems]="itemRow.jobCostCategoryWbsItems" 
+                                        [updated$]="itemRow.costItemUpdated$"
                                         (fieldChanged)="costItemFieldChanged(itemRow, costItem, $event)">
                                     </item-form-cost-row>
                                 </ng-container>
