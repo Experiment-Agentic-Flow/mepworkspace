@@ -667,97 +667,7 @@ describe('TakeoffTicksheetComponent', () => {
     });
   });
 
-  describe('showUploadDrawing$', () => {
-
-    it('should emit true if the no drawing option has NO take off and the ticksheet is used in full screen mode', async () => {
-
-      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
-      takeoffFacade.isTicksheetCollapsed$ = of(true);
-      takeoffFacade.allTakeoff$ = of(<any>[{ groupId: 'drawing-id' }]);
-      
-      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingsFacade.selectedDrawing$ = of(<any>{ isPhysicalDrawing: false });
-      drawingsFacade.activeDrawingScale$ = of(undefined);
-      drawingsFacade.allDrawings$ = of(<any>{ isPhysicalDrawing: false, id: 'estimate-id' }, { isPhysicalDrawing: true, id: 'drawing-id' });
-      
-      const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
-      estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
-
-      const takeoffService: TakeoffService = TestBed.get(TakeoffService);
-      takeoffService.getAllTakeoffByDrawingId = jasmine.createSpy("getAllTakeoffByDrawingId").and.returnValue(of([]));
-
-      const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      testFixture.componentInstance.enableOST = false; // full screen take off
-      testFixture.detectChanges();
-      await testFixture.whenStable();
-
-      const emits: boolean[] = [];
-
-      testFixture.componentInstance.showUploadDrawing$.subscribe((value)=>emits.push(value));
-
-      expect(emits[0]).toBeTruthy();
-
-    });
-
-    it('should emit true if the no drawing option has take off and the ticksheet is used in OST mode' , async () => {
-
-      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
-      takeoffFacade.isTicksheetCollapsed$ = of(true);
-      takeoffFacade.allTakeoff$ = of(<any>[{ groupId : 'estimate-id'}]);
-      
-      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingsFacade.selectedDrawing$ = of(<any>{ isPhysicalDrawing: false});
-      drawingsFacade.activeDrawingScale$ = of(undefined);
-      drawingsFacade.allDrawings$ = of(<any>{ isPhysicalDrawing: false, id: 'estimate-id' }, { isPhysicalDrawing: true, id: 'drawing-id' });
-      
-      const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
-      estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
-
-      const takeoffService: TakeoffService = TestBed.get(TakeoffService);
-      takeoffService.getAllTakeoffByDrawingId = jasmine.createSpy("getAllTakeoffByDrawingId").and.returnValue(of([{ groupId : 'estimate-id'}]));
-      
-      const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      testFixture.componentInstance.enableOST = true; 
-      testFixture.detectChanges();
-      await testFixture.whenStable();
-
-      const emits: boolean[] = [];
-
-      testFixture.componentInstance.showUploadDrawing$.subscribe((value)=>emits.push(value));
-
-      expect(emits[0]).toBeTruthy();
-
-    });
-
-    it('should emit false if the no drawing option has take off and the ticksheet is used in full screen mode', async () => {
-
-      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
-      takeoffFacade.isTicksheetCollapsed$ = of(true);
-      takeoffFacade.allTakeoff$ = of(<any>[{ groupId: 'estimate-id'}]);
-      
-      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingsFacade.selectedDrawing$ = of(<any>{});
-      drawingsFacade.activeDrawingScale$ = of(undefined);
-      drawingsFacade.allDrawings$ = of(<any>{ isPhysicalDrawing: false, id: 'estimate-id' }, { isPhysicalDrawing: true, id: 'drawing-id' });
-      
-      const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
-      estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
-
-      const takeoffService: TakeoffService = TestBed.get(TakeoffService);
-      takeoffService.getAllTakeoffByDrawingId = jasmine.createSpy("getAllTakeoffByDrawingId").and.returnValue(of([{ groupId : 'estimate-id'}]));
-
-      const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      testFixture.componentInstance.enableOST = false; // full screen take off
-      testFixture.detectChanges();
-      await testFixture.whenStable();
-
-      const emits: boolean[] = [];
-
-      testFixture.componentInstance.showUploadDrawing$.subscribe((value)=>emits.push(value));
-
-      expect(emits[0]).toBeFalsy();
-    });
-
+  describe('isManageDrawingsAllowed$', () => {
     it('should enable the manage drawings option for the drawing selector when in fullscreen takeoff and no physical drawings exist', async ()=> {
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(true);
@@ -818,7 +728,97 @@ describe('TakeoffTicksheetComponent', () => {
   
       expect(drawingSelect.manageDrawings).toBeFalsy();
     });
+  });
 
-    
+  describe('showUploadDrawing$', () => {
+
+    it('should emit true if the no drawing option has NO take off and the ticksheet is used in full screen mode', async () => {
+
+      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      takeoffFacade.isTicksheetCollapsed$ = of(true);
+      takeoffFacade.allTakeoff$ = of(<any>[{ groupId: 'drawing-id' }]);
+      
+      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      drawingsFacade.selectedDrawing$ = of(<any>{ isPhysicalDrawing: false });
+      drawingsFacade.activeDrawingScale$ = of(undefined);
+      drawingsFacade.allDrawings$ = of(<any>[]);
+      
+      const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+      estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
+
+      const takeoffService: TakeoffService = TestBed.get(TakeoffService);
+      takeoffService.getAllTakeoffByDrawingId = jasmine.createSpy("getAllTakeoffByDrawingId").and.returnValue(of([]));
+
+      const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      testFixture.componentInstance.enableOST = false; // full screen take off
+      testFixture.detectChanges();
+      await testFixture.whenStable();
+
+      const emits: boolean[] = [];
+
+      testFixture.componentInstance.showUploadDrawing$.subscribe((value)=>emits.push(value));
+
+      expect(emits[0]).toBeTruthy();
+
+    });
+
+    it('should emit true if the no drawing option has take off and the ticksheet is used in OST mode' , async () => {
+
+      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      takeoffFacade.isTicksheetCollapsed$ = of(true);
+      takeoffFacade.allTakeoff$ = of(<any>[{ groupId : 'estimate-id'}]);
+      
+      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      drawingsFacade.selectedDrawing$ = of(<any>{ isPhysicalDrawing: false});
+      drawingsFacade.activeDrawingScale$ = of(undefined);
+      drawingsFacade.allDrawings$ = of(<any>[]);
+      
+      const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+      estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
+
+      const takeoffService: TakeoffService = TestBed.get(TakeoffService);
+      takeoffService.getAllTakeoffByDrawingId = jasmine.createSpy("getAllTakeoffByDrawingId").and.returnValue(of([{ groupId : 'estimate-id'}]));
+      
+      const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      testFixture.componentInstance.enableOST = true; 
+      testFixture.detectChanges();
+      await testFixture.whenStable();
+
+      const emits: boolean[] = [];
+
+      testFixture.componentInstance.showUploadDrawing$.subscribe((value)=>emits.push(value));
+
+      expect(emits[0]).toBeTruthy();
+
+    });
+
+    it('should emit false if the no drawing option has take off and the ticksheet is used in full screen mode', async () => {
+
+      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      takeoffFacade.isTicksheetCollapsed$ = of(true);
+      takeoffFacade.allTakeoff$ = of(<any>[{ groupId: 'estimate-id'}]);
+      
+      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      drawingsFacade.selectedDrawing$ = of(<any>{});
+      drawingsFacade.activeDrawingScale$ = of(undefined);
+      drawingsFacade.allDrawings$ = of(<any>[]);
+      
+      const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+      estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
+
+      const takeoffService: TakeoffService = TestBed.get(TakeoffService);
+      takeoffService.getAllTakeoffByDrawingId = jasmine.createSpy("getAllTakeoffByDrawingId").and.returnValue(of([{ groupId : 'estimate-id'}]));
+
+      const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      testFixture.componentInstance.enableOST = false; // full screen take off
+      testFixture.detectChanges();
+      await testFixture.whenStable();
+
+      const emits: boolean[] = [];
+
+      testFixture.componentInstance.showUploadDrawing$.subscribe((value)=>emits.push(value));
+
+      expect(emits[0]).toBeFalsy();
+    });
   });
 });
