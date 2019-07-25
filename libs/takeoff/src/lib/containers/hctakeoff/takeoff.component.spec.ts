@@ -1,10 +1,8 @@
 import { PersistConfigService, TakeoffDataModel, EstimatesFacade } from '@hcworkspace/persist';
 import { MockComponent } from 'ng-mocks';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { TakeoffComponent } from './takeoff.component';
 import { ToolbarComponent } from '../../components/toolbar/toolbar.component';
-
 import { CanvasComponent } from '../../components/canvas/canvas.component';
 import { ContextMenuComponent } from '../../components/context-menu/context-menu.component';
 import { EditObjectComponent } from '../../components/edit-object/edit-object.component';
@@ -21,7 +19,7 @@ import {
   DxListModule,
   DxFileUploaderModule
 } from 'devextreme-angular';
-import { MEPCanvasProvider, IMEPCanvas, MEPCanvas } from '../../interfaces/IMEPCanvas';
+import { IMEPCanvas, MEPCanvas } from '../../interfaces/IMEPCanvas';
 import { SelectedObjectBarComponent } from '../../components/selected-object-bar/selected-object-bar.component';
 import { AutoCountComponent } from '../../components/auto-count/auto-count.component';
 import { EditStyleComponent } from '../../components/edit-object/edit-style/edit-style.component';
@@ -29,10 +27,7 @@ import { EditTakeoffComponent } from '../../components/edit-object/edit-takeoff/
 import { EditTextComponent } from '../../components/edit-object/edit-text/edit-text.component';
 import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
 import { HoverPanelComponent } from '../../components/hover-panel/hover-panel.component';
-
 import { FilterTakeoffComponent } from '../../components/filter-takeoff/filter-takeoff.component';
-
-import { HttpClientModule } from '@angular/common/http';
 import { NotificationPanelComponent } from '../../components/notification-panel/notification-panel.component';
 import {
   ToolsService,
@@ -55,8 +50,8 @@ import { Routes } from '@angular/router';
 import { HotkeysService } from 'angular2-hotkeys';
 import { Component, Directive, Input, forwardRef } from '@angular/core';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { DrawingRotationComponent } from 'libs/drawings/src/lib/components/drawing-rotation/drawing-rotation.component';
-import { DrawingListItemComponent } from 'libs/drawings/src/lib/components/drawing-list-item/drawing-list-item.component';
+import { DrawingRotationComponent } from '@hcworkspace/drawings'
+import { DrawingListItemComponent } from '@hcworkspace/drawings'
 
 @Component({ template: '' })
 class FakeComponent {}
