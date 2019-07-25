@@ -1,6 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 import { DrawingsStateService } from "./drawings-state.service";
-import { EstimatesFacade, AuthFacade, TakeoffService } from "@hcworkspace/persist";
+import { EstimatesFacade, AuthFacade, TakeoffService, LicenseFacade } from "@hcworkspace/persist";
 import { of } from "rxjs";
 
 describe('DrawingStateService', () => {
@@ -11,6 +11,7 @@ describe('DrawingStateService', () => {
         { provide: EstimatesFacade, useValue: {} },
         { provide: AuthFacade, useValue: {} },
         { provide: TakeoffService, useValue: {} },
+        { provide: LicenseFacade, useValue: {} },
       ]
     });
   })

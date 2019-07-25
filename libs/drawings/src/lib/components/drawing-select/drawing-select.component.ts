@@ -2,7 +2,7 @@ import { DrawingsFacade } from './../../+state/drawings.facade';
 import { DrawingsConfig } from './../../config/drawings.config';
 import { Drawing } from './../../models/drawing-model';
 import { Component, OnInit, OnDestroy, Output, EventEmitter, Input } from '@angular/core';
-import { Observable, combineLatest } from 'rxjs';
+import { Observable, combineLatest, BehaviorSubject, of } from 'rxjs';
 import { map, takeWhile, tap } from 'rxjs/operators';
 import { FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/drawings';
 import { watch } from "rxjs-watcher";
@@ -19,8 +19,14 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
   alive = true;
   sortedDrawings$: Observable<Drawing[]>;
   sortedDigitalDrawings$: Observable<Drawing[]>;
-
   selectedId$ = this.drawingsFacade.selectedId$;
+  loadDrawingsBusy$: Observable<boolean>;
+  showManageDrawings$ = new BehaviorSubject(false);
+  featureFlags$: Observable<any>;
+
+  showUploadDrawing$: Observable<boolean>;
+
+  @Input() manageDrawings: boolean;
 
   @Input() showUploadDrawing;
 
@@ -28,8 +34,6 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
 
   constructor(private config: DrawingsConfig, private drawingsFacade: DrawingsFacade, private stateService: StateService) { }
 
-  loadDrawingsBusy$: Observable<boolean>;
-  
   get headers$(): Observable<{ Authorization: string }> {
     return this.stateService.accessToken$.pipe(map(token => ({ Authorization: `Bearer ${token}` })));
   }
@@ -57,7 +61,6 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
     this.sortedDigitalDrawings$ = this.sortedDrawings$.pipe(map((drawings) => drawings.filter(drawing=>drawing.isPhysicalDrawing)));
 
     this.drawingsFacade.convertingDrawings$.pipe(
-      watch("watch convertingDrawings$", 120),
       takeWhile(() => this.alive)).subscribe(list => {
         if (!list || list.length === 0 && this.popupVisible) {
         this.popupVisible = false;
@@ -65,15 +68,18 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
     });
 
     this.loadDrawingsBusy$ = this.drawingsFacade.loaded$.pipe(
-      watch("watch busyLoaded$", 60),
       takeWhile(() => this.alive),
       map(hasloaded => !hasloaded)
     );
 
-    this._drawings$ = combineLatest(this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$).pipe(
-      watch("watch busyLoaded internal allDrawings$ and convertingDrawings$", 60),
+    this._drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
       map(([all, converting]) => [...all, ...converting])
     );
+
+    this.featureFlags$ = this.stateService.featureFlags$;
+
+    this.showUploadDrawing$ =  combineLatest([this.drawingsFacade.allDrawings$, this.featureFlags$]).pipe(
+        map(([drawings, flags]) => !flags['TruEst_Drawings_PhysicalDrawingList'] ? this.showUploadDrawing : this.showUploadDrawing && drawings.some(d => d.isPhysicalDrawing)));
   }
 
   onUploadNewDrawing() {
@@ -103,5 +109,4 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.alive = false;
   }
-
 }
