@@ -22,10 +22,12 @@
 <div class="row m-0 p-0">
     <div *ngIf="library" class="col">
         <attribute-list-panel id="{{library.id}}-attribute-list" class="attribute-list-panel">
-            <input type="hidden" attribute attribute-name="Last Modified" [attribute-value]="library.lastModified | date: dateTimeFormats.mediumDateAndTime" />
-            <input type="hidden" attribute attribute-name="Last Modified By" [attribute-value]="library.lastModifiedBy" />
-            <!--TODO: <input type="hidden" attribute attribute-name="Created On" [attribute-value]="library.createdOn | date: dateTimeFormats.mediumDateAndTime" />-->
-            <input type="hidden" attribute attribute-name="Created By" [attribute-value]="library.createdBy" />
+            <input type="hidden" attribute attribute-name="Last Modified" [attribute-value]="library.lastModified | date: dateTimeFormats.mediumDateAndTime" 
+                i18n-attribute-name="Last Modified@@CostLibrarySettingsComponent_Attributes_LastModified"/>
+            <input type="hidden" attribute attribute-name="Last Modified By" [attribute-value]="library.lastModifiedBy" 
+                i18n-attribute-name="Last Modified By@@CostLibrarySettingsComponent_Attributes_LastModifiedBy"/>
+            <input type="hidden" attribute attribute-name="Created On" [attribute-value]="library.created | date: dateTimeFormats.mediumDateAndTime" 
+                i18n-attribute-name="CreatedOn@@CostLibrarySettingsComponent_Attributes_CreatedOn"/>
         </attribute-list-panel>
     </div>
 </div>
