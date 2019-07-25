@@ -11,8 +11,8 @@ import {
   SimpleChange
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
-import { takeWhile, map, withLatestFrom, tap, filter } from 'rxjs/operators';
-import { combineLatest, Observable } from 'rxjs';
+import { takeWhile, map, withLatestFrom, tap, filter, switchMap } from 'rxjs/operators';
+import { combineLatest, Observable, of } from 'rxjs';
 
 import {
   ToolsService,
@@ -27,7 +27,8 @@ import {
   CreateJobItemModel,
   CustomSizeData,
   TakeoffFacade,
-  TakeoffViewModel
+  TakeoffViewModel,
+  TakeoffService
 } from '@hcworkspace/persist';
 
 import { NewJobItemViewModel, CustomSizeViewModel } from '@hcworkspace/persist';
@@ -114,6 +115,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   sizeLov = ['1/4', '3/8', '1/2', '3/4', '1', '1-1/4', '1-1/2', '2', '2-1/4', '2-1/2', '3', '3-1/4', '3-1/2', '4', '4-1/4', '4-1/2', '5', '6', '7', '8', '9', '10', '11', '12'];
   autoAssignedSize: string;
 
+  showUploadDrawing$: Observable<boolean>;
+  
   constructor(
     private estimatesService: EstimatesFacade,
     private toolsService: ToolsService,
@@ -122,7 +125,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     private picklistFacade: PicklistsFacade,
     private drawingsFacade: DrawingsFacade,
     private takeoffFacade: TakeoffFacade,
-    private hotkeysService: HotkeysService
+    private hotkeysService: HotkeysService,
+    private takeoffService: TakeoffService
   ) {
   }
 
@@ -142,8 +146,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       map(drawing => drawing.isPhysicalDrawing));
 
     this.isStartTakeoffAllowed$ = combineLatest([this.drawingsFacade.activeDrawingScale$, isPhysicalDrawing$]).pipe(
-        map(([scale, isPhysicalDrawing]) => (this.enableOST && isPhysicalDrawing && !!scale) || !this.enableOST)
-      );
+      map(([scale, isPhysicalDrawing]) => (this.enableOST && isPhysicalDrawing && !!scale) || !this.enableOST)
+    );
 
     this.showScaleInstructions$ = combineLatest([isPhysicalDrawing$, this.drawingsFacade.activeDrawingScale$, this.takeoffFacade.isTicksheetCollapsed$]).pipe(
       map(([isPhysicalDrawing, activeScale, isTicksheetCollapsed]) => {
@@ -190,6 +194,10 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       this.monitorTicksheetCollapse();
     }
 
+    this.showUploadDrawing$ = this.selectedEstimates$.pipe(
+      switchMap(estimate => this.takeoffService.getAllTakeoffByDrawingId(estimate.id)),
+      map((takeoff) => this.enableOST || takeoff.length === 0));
+    
     this.bindHotkeys();
   }
 

@@ -22,6 +22,9 @@
 
 .tab-div {
     background-color: white;
+    overflow: hidden;
+}
+.tab-div:hover {
     overflow: auto;
 }
 
