@@ -6,7 +6,7 @@ export class TermsOfServicePage {
     termsOfServiceWindow = browser.element(by.className('dx-overlay-content dx-popup-normal dx-resizable'));
     
     async clickAcceptButton() {
-      await browser.executeScript('window.scrollTo(0,1000000);')
+      await browser.executeScript('window.scrollTo(0,1000000);');
       await this.acceptButton.click();
       await browserWaitUntilUrlIs(browser.baseUrl + '/estimates', 120000);
     }

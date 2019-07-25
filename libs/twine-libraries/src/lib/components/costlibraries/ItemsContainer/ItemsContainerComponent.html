@@ -1,27 +1,31 @@
-<div class="items-container">
+<div class="d-flex flex-column h-100" style="width: fit-content;">
     <div class="column-heading-row">
-        <span class="column-heading-cell" style="width: 40px">&nbsp;</span>
         <ng-container *ngFor="let column of itemColumnInfos">
-            <span class="column-heading-cell" [style.width]="column.width + 'px'">{{column.fieldDisplayName}}</span>
+            <div class="column-heading-cell" [style.min-width.px]="column.width">{{column.fieldDisplayName}}</div>
         </ng-container>
     </div>
-    <div id="item-form" class="item-list" [style.height]="expanded.itemRow ? itemFormHeight : '0px'" [style.overflow]="expanded.itemRow ? 'auto' : 'hidden'">
-        <item-row-container 
-                [library]="library"
-                [expanded]="expanded"
-                [itemRow]="expanded.itemRow" 
-                [itemColumnInfos]="itemColumnInfos" 
-                [testItemUniqueItemCode]="testItemUniqueItemCode"
-                (fieldChanged)="onItemFieldChanged($event)"
-                (itemAdded)="onItemAdded($event)"
-                (itemDeleted)="onItemDeleted($event)"
-                (itemDuplicated)="onItemDuplicated($event)"></item-row-container>
-    </div>
-    <div id="items-list" class="item-list" [style.height]="expanded.itemRow ? '0px' : 'auto'" [style.overflow]="expanded.itemRow ? 'hidden' : 'auto'">
-        <cdk-virtual-scroll-viewport [style.height]="itemsHeight" itemSize=47>
+    <div id="items-list" class="flex-grow-1 item-list">
+        <item-row-container
+            [class.d-none]="!expanded.isExpanded"
+            size-to-parent 
+            [library]="library"
+            [selectedChipWbsTypes]="selectedChipWbsTypes"
+            [expanded]="expanded"
+            [itemRow]="expanded.itemRow" 
+            [itemColumnInfos]="itemColumnInfos" 
+            [testItemUniqueItemCode]="testItemUniqueItemCode"
+            (fieldChanged)="onItemFieldChanged($event)"
+            (itemAdded)="onItemAdded($event)"
+            (itemDeleted)="onItemDeleted($event)"
+            (itemDuplicated)="onItemDuplicated($event)"></item-row-container>
+        <cdk-virtual-scroll-viewport 
+            [class.d-none]="expanded.isExpanded"
+            itemSize=47 
+            size-to-parent>
             <ng-container *cdkVirtualFor="let itemRow of itemRows">
                 <item-row-container 
                     [library]="library"
+                    [selectedChipWbsTypes]="selectedChipWbsTypes"
                     [expanded]="expanded"
                     [itemRow]="itemRow" 
                     [itemColumnInfos]="itemColumnInfos" 
@@ -33,8 +37,7 @@
             </ng-container>
             <!-- Padding for More and combo -->
             <div style="height: 300px">&nbsp;</div>
-        </cdk-virtual-scroll-viewport>
-        
+        </cdk-virtual-scroll-viewport>        
     </div>
 </div>
 
@@ -42,5 +45,5 @@
 <ng-container>
     <span hidden id="ItemsContainerComponent_ItemDeleted" i18n="Snackbar message for item deletion@@ItemsContainerComponent_ItemDeleted">Item "[[0]]" successfully deleted</span>
     <span hidden id="ItemsContainerComponent_ItemDuplicated" i18n="Snackbar message for item duplication@@ItemsContainerComponent_ItemDuplicated">Item successfully duplicated</span>
-    <span hidden id="Generic_Duplicate" i18n="More menu text of Duplicate@@Generic_Delete">Duplicate</span>
+    <span hidden id="Generic_Duplicate" i18n="More menu text of Duplicate@@Generic_Duplicate">Duplicate</span>
 </ng-container> 

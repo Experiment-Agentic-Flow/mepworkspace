@@ -1,8 +1,8 @@
 import { Component } from "@angular/core";
 import { ActivatedRoute } from '@angular/router';
 
-import { CommandInfo } from "../../common/services/CommandInfo"
-import { CommandRouter } from "../../common/services/CommandRouter"
+import { CommandInfo } from "../../common/ui-commands/services/CommandInfo"
+import { CommandRouter } from "../../common/ui-commands/services/CommandRouter"
 import { LocalizationManager } from "../../common/localization/LocalizationManager"
 import { RibbonMenuCommand, RibbonButtonCommand, RibbonDropDownCommand, RibbonColorPickerCommand } from "../../common/ribbonbar/RibbonCommands"
 
