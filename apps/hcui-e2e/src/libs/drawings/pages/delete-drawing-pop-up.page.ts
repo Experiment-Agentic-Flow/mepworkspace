@@ -6,7 +6,7 @@ export class DeleteDrawingPopUpPage {
     deleteDrawingButtonOnDeleteDrawingDialogue = this.deleteDrawingPopUp.element(by.cssContainingText('span.dx-button-text', 'Delete drawing'));
     cancelButtonOnDeleteDrawingDialogue = this.deleteDrawingPopUp.element(by.cssContainingText('span.dx-button-text', 'Cancel'));
 
-    async clickDeleteDrawingOnDeleteDrawingDialogue() {
+    async clickDeleteDrawing() {
         await this.deleteDrawingPopUp.click();
         await browser.actions().mouseMove(this.deleteDrawingButtonOnDeleteDrawingDialogue).perform();
         await this.deleteDrawingButtonOnDeleteDrawingDialogue.click();
