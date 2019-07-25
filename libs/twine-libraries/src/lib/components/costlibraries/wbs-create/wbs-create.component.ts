@@ -283,24 +283,27 @@ export class WbsCreateComponent implements OnInit {
     this.hierarchyLevel = text;
   }
   validatehierarchyLevel(): boolean {
-    return;
-  }
-
-  validatehierarchyOnBlur(): boolean {
     if (this.hierarchyLevel.dirty && this.hierarchyLevel.value != undefined) {
       let trim = this.hierarchyLevel.value.trim();
       if (this.hierarchyLevel.value != trim) this.hierarchyLevel.value = trim;
+
+ //     if (this.hierarchyLevel.hasError) return false;
     }
 
     if (this.hierarchyLevel && this.hierarchyLevel.dirty) {
-      let hierarchyLevelInUse = this.hierarchyLevels.any(
-        p => p.name.value.toLowerCase() === this.hierarchyLevel.value.toLowerCase() && p.name.focused == false
-      );
+      let hierarchyLevelInUse = this.hierarchyLevels.any(p => p.name.value.toLowerCase() === this.hierarchyLevel.value.toLowerCase()&& p.name.focused==false);
       this.hierarchyLevel.errorCode = hierarchyLevelInUse ? 'FieldDataError_WbsHierarchyLevelAlreadyExists' : '';
-      this.hierarchyLevel.focused = true;
+      this.hierarchyLevel.focused=true;
     }
-    if (this.hierarchyLevel.hasError) return false;
+    
     return false;
+  }
+
+  validatehierarchyOnBlur(): boolean {
+    if (this.hierarchyLevel.hasError) {
+      this.hierarchyLevel.focused=true
+      return false;
+    }
   }
 }
 
