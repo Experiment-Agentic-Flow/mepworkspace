@@ -19,6 +19,7 @@ chip {
     font-size: 10px;
     font-weight: 600;
     line-height: 14px;
+    margin-bottom: 10px;
 }
 
 .chip-btns {
