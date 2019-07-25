@@ -133,7 +133,7 @@ describe('DrawingSelectComponent', () => {
 
   it('should display a manage drawings option when flagged to manageDrawings', () => {
     const stateService: StateService = TestBed.get(StateService);
-    stateService.featureFlags$ = of({ PriceSummary: true });
+    stateService.featureFlags$ = of({ TruEst_Drawings_PhysicalDrawingList: true });
 
     // Arrange
     const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
@@ -165,7 +165,7 @@ describe('DrawingSelectComponent', () => {
   it('should display the manage drawing list when the manage drawing option has been clicked', () => {
     // Arrange
     const stateService: StateService = TestBed.get(StateService);
-    stateService.featureFlags$ = of({ PriceSummary: true });
+    stateService.featureFlags$ = of({ TruEst_Drawings_PhysicalDrawingList: true });
 
     const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
     drawingsFacade.allDrawings$ = of(<any>[{ id: 'no-drawing', isPhysicalDrawing: false}]);
@@ -193,7 +193,7 @@ describe('DrawingSelectComponent', () => {
   it('should not display the manage drawing list when the popup is closed on focus lost', () => {
     // Arrange
     const stateService: StateService = TestBed.get(StateService);
-    stateService.featureFlags$ = of({ PriceSummary: true });
+    stateService.featureFlags$ = of({ TruEst_Drawings_PhysicalDrawingList: true });
     
     const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
     drawingsFacade.allDrawings$ = of(<any>[{ id: 'no-drawing', isPhysicalDrawing: false}]);
@@ -216,7 +216,7 @@ describe('DrawingSelectComponent', () => {
   it('should close the manage drawing popup when the user cancels', () => {
     // Arrange
     const stateService: StateService = TestBed.get(StateService);
-    stateService.featureFlags$ = of({ PriceSummary: true });
+    stateService.featureFlags$ = of({ TruEst_Drawings_PhysicalDrawingList: true });
     
     const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
     drawingsFacade.allDrawings$ = of(<any>[{ id: 'no-drawing', isPhysicalDrawing: false}]);
