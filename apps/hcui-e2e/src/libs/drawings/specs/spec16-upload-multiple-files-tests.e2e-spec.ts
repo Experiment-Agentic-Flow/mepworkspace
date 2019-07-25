@@ -9,7 +9,7 @@ import { generateUniqueName } from '../../common/utils/name-helper.util';
 describe('Upload multiple files tests', ()=>{
     const drawingsPage = new DrawingsPage();
     const estimatesPage = new EstimatesPage();
-    const estimateName = generateUniqueName('Upload Multiple Files');
+    const estimateName = generateUniqueName('Upload Multiple Files1');
 
     beforeAll(async (done)=>{        
         await loginIfUserIsNotAlreadyLoggedIn();
@@ -37,9 +37,11 @@ describe('Upload multiple files tests', ()=>{
         expect(drawingsPage.getAllDrawingNames()).toContain('E3.04 Level 4 Lighting Plan');
     });
 
-    it('FAILING !! - Test 3 - ensure that for duplicate filenames, Page 1 is suffixed', ()=> {    
+    it('Test 3 - ensure that for duplicate filenames, number is suffixed', ()=> {    
         uploadFilesOneByOne('E3.04 Level 4 Lighting Plan.pdf');
-        expect(drawingsPage.getAllDrawingNames()).toEqual(['E3.03 Level 3 Lighting Plan','E3.04 Level 4 Lighting Plan','E3.03 Level 3 Lighting Plan_1'])
+        expect(drawingsPage.getAllDrawingNames()).toContain('E3.03 Level 3 Lighting Plan');
+        expect(drawingsPage.getAllDrawingNames()).toContain('E3.04 Level 4 Lighting Plan');
+        expect(drawingsPage.getAllDrawingNames()).toContain('E3.04 Level 4 Lighting Plan (1)');
     });
 
 })

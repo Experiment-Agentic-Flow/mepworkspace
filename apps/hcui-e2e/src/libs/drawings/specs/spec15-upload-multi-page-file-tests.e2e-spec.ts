@@ -23,8 +23,8 @@ describe('Upload multi page file tests', () => {
     })
 
     afterAll(() => {
-        deleteAllEstimates();
-        browser.executeScript('window.scrollTo(0,0);');
+        //deleteAllEstimates();
+        //browser.executeScript('window.scrollTo(0,0);');
     });
 
     it('Test 1 - ensure that correct number of rows are displayed in the list', () => {

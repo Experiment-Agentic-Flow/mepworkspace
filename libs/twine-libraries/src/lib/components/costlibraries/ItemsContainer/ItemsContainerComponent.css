@@ -1,7 +1,11 @@
-.items-container {
-    /*margin-left: 6px;*/
-    /*padding: 16px;*/
+:host {
     background-color: white;
+}
+
+/* Remove margins and paddings from all rows and columns in the component by default */
+.row, .col, [class*="col-"] {
+    padding: 0;
+    margin: 0;
 }
 
 .item-list {
@@ -15,14 +19,14 @@
 }
 
 .column-heading-row {
-    display: table;
+    white-space: nowrap;
     background-color: #F9F9FB;
-    width: 100%;
+    padding-left: 40px;
+    padding-right: 36px;
 }
 
 .column-heading-cell {
-    display: table-cell;
-    float: left;
+    display: inline-block;
     color: #6A6976;
     font-weight: 600;
     text-align: left;
@@ -56,4 +60,12 @@
 
 ::-webkit-scrollbar-thumb:hover {
     background-color: #ccc;
+}
+
+/* Overrides */
+.cdk-virtual-scroll-viewport {
+    overflow: hidden;
+}
+.cdk-virtual-scroll-viewport:hover {
+    overflow: auto;
 }

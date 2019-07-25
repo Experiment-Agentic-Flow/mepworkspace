@@ -23,10 +23,10 @@ export async function loginIfUserIsNotAlreadyLoggedIn() {
         {
             await customersPage.selectCustomer(process.env.E2E_USER_CUSTOMER_NAME);  
             await browserWaitUntilUrlIs(browser.baseUrl + '/estimates', 120000);
-        }
+        } 
         if(currentUrl === browser.baseUrl + '/eula'){
-            await termsOfServicePage.clickAcceptButton();
-        }
+            await termsOfServicePage.clickAcceptButton();  
+        }         
     }
 }
 
