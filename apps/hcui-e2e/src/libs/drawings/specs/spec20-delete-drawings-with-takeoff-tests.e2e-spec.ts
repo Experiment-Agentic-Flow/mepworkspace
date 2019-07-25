@@ -78,22 +78,22 @@ describe('Delete drawing with takeoff tests', () => {
         deleteAllEstimates();
     });
 
-    it('Test01 - ensure that title of the dialogue displayed when tried to delete drawing with takeoffs is correct', async () => {
+    it('Test01 - ensure that title of the dialogue displayed when trying to delete drawing with takeoffs is correct', async () => {
         const dialogueTitle = await removeDrawingPopUpPage.removeDrawingPopUpTitle.getText();
         await expect(dialogueTitle).toEqual('Remove Drawing');
     });
 
-    it('Test02 - ensure that content of the dialogue displayed when tried to delete drawing with takeoffs is correct', async () => {
+    it('Test02 - ensure that content of the dialogue displayed when trying to delete drawing with takeoffs is correct', async () => {
         const dialogueContent = await removeDrawingPopUpPage.removeDrawingPopUpMessage.getText();
         await expect(dialogueContent).toEqual('You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.');
     });
 
-    it('Test03 - ensure that dialogue displayed when tried to delete drawing with takeoffs can be accepted', () => {
+    it('Test03 - ensure that dialogue is closed when accepted', () => {
         removeDrawingPopUpPage.okButtonOnRemoveDrawingDialogue.click();
         expect(removeDrawingPopUpPage.isRemoveDrawingsDialogueDisplayed()).toBeFalsy();
     });
 
-    it('Test04 - ensure that drawing with no takeoffs can be deleted', async () => {
+    it('Test04 - ensure that warning message is not displayed instead delete drawing dialogue is displayed when trying to delete a drawing with no takeoffs', async () => {
         await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
         await seeder.chooseCustomer(browser.params.seedLogin.customerId);
         await seeder.deleteTakeoffItem(0, dataArray);
@@ -106,7 +106,7 @@ describe('Delete drawing with takeoff tests', () => {
         await deleteDrawingPopUpPage.clickCancelOnDeleteDrawingDialogue();
     });
 
-    it('Test05 - ensure that drawing with takeoffs cannot be deleted - uploading and updating items', async () => {
+    it('Test05 - ensure that drawing with takeoffs cannot be deleted when new takeoff items are uploaded', async () => {
         await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
         await seeder.chooseCustomer(browser.params.seedLogin.customerId);
         await seeder.seedData(
@@ -122,7 +122,7 @@ describe('Delete drawing with takeoff tests', () => {
     });
 
     it('Test06 - ensure that drawing with no takeoffs can be deleted', async () => {
-        await deleteDrawingPopUpPage.clickDeleteDrawingOnDeleteDrawingDialogue();
+        await deleteDrawingPopUpPage.clickDeleteDrawing();
         await expect(drawingsPage.getNumberOfDrawingsInTheList()).toEqual(0);
     });
 });
