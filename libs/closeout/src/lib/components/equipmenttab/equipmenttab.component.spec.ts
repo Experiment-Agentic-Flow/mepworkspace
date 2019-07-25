@@ -41,16 +41,17 @@ describe('EquipmenttabComponent', () => {
   });
 
 
-  it('should call change color onCellPrepared', () => {
+  //retired this method but keeping here for reference
+  // it('should call change color onCellPrepared', () => {
 
-    const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
-    const spy = spyOn(subject, 'onCellPrepared').and.callFake(() => { });
-    let e = { rowType: 'data', column: { dataField: 'initialTotal' }, cellElement: { bgColor: '#f7f8fa' } };
-    subject.onCellPrepared(e);
-    expect(e.cellElement.bgColor).toBe('#f7f8fa');
-    expect(spy).toHaveBeenCalled();
+  //   const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
+  //   const spy = spyOn(subject, 'onCellPrepared').and.callFake(() => { });
+  //   let e = { rowType: 'data', column: { dataField: 'initialTotal' }, cellElement: { bgColor: '#f7f8fa' } };
+  //   subject.onCellPrepared(e);
+  //   expect(e.cellElement.bgColor).toBe('#f7f8fa');
+  //   expect(spy).toHaveBeenCalled();
 
-  });
+  // });
 
   it('should populate the datasource for equipmenet grid on init', () => {
 
@@ -680,16 +681,17 @@ describe('EquipmenttabComponent', () => {
 
   })
 
-  it('should change cell background color with onCellPrepared call', () => {
-    var fakeEl = {
-      rowType: 'data',
-      column: { dataField: 'adjustedTotal' },
-      cellElement: { bgColor: '#000000' }
-    };
+   //retired this method but keeping for reference
+  // it('should change cell background color with onCellPrepared call', () => {
+  //   var fakeEl = {
+  //     rowType: 'data',
+  //     column: { dataField: 'adjustedTotal' },
+  //     cellElement: { bgColor: '#000000' }
+  //   };
 
-    component.onCellPrepared(fakeEl);
-    expect(fakeEl.cellElement.bgColor).toEqual('#f7f8fa');
-  });
+  //   component.onCellPrepared(fakeEl);
+  //   expect(fakeEl.cellElement.bgColor).toEqual('#f7f8fa');
+  // });
 
   it('should add function to editorOptions.onFocusIn with onEditorPreparing call', () => {
     var fakeEl = {
