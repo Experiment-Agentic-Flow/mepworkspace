@@ -108,15 +108,6 @@ export class IndirectlaborComponent implements OnInit, OnDestroy {
     this.added = true;
   }
  
-
-  onCellPrepared(e) {
-    if (e.rowType === 'data' && (e.column.dataField === 'hourlyCost'
-    || e.column.dataField === 'total')) {
-      e.cellElement.bgColor = '#f7f8fa';
-    }
-  }
- 
-
   onEditorPreparing(e) {
     if(e.parentType === "dataRow"){
              
