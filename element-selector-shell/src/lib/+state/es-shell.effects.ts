@@ -71,13 +71,10 @@ export class ESEffects {
   loadSelectablePropertiesHeader$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.changeFitting),
-      map(action => action['newFitting']),
-      switchMap(fitting => {
-        return [
-          actions.loadSelectablePropertiesHeaderSuccess({
-            selectablePropertiesHeader: categories['Bend']
-          })
-        ];
+      map(action => {
+        return actions.loadSelectablePropertiesHeaderSuccess({
+          selectablePropertiesHeader: categories.get(action['newFitting'])
+        });
       })
     )
   );

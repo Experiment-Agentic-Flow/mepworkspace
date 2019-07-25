@@ -31,8 +31,6 @@ export class UtilsService {
     fitting: string,
     productLine: string
   ): Promise<SelectableProperties> {
-    alert(fitting);
-    alert(productLine);
     let properties = categories.get(fitting);
     let components = await this.service.getCollectionList(fitting, productLine);
 
@@ -53,10 +51,6 @@ export class UtilsService {
       return selectbaleItems;
     }
     return {};
-  }
-
-  getCategories(Key: string) {
-    return categories[Key];
   }
 
   /**

@@ -11,6 +11,7 @@ import {
   Property
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { SelectableProperties } from '../utils/selectable-properties';
+import { categories } from 'libs/es/util/src/lib/util';
 
 //interfaces
 export interface TreeViewState {
@@ -43,14 +44,7 @@ export const initialFiltersState: FiltersState = {
 
 export const initialSelectablePropertiesState: SelectablePropertiesState = {
   selectablePropertiesContent: {},
-  selectablePropertiesHeader: [
-    { propertyName: 'Type' },
-    {
-      propertyName: 'Diameter1Description',
-      sortingPropertyName: 'Diameter1'
-    },
-    { propertyName: 'Diameter2Description', sortingPropertyName: 'Diameter2' }
-  ]
+  selectablePropertiesHeader: categories.get('Bend')
 };
 
 // SELECTORS
@@ -117,7 +111,7 @@ const selectablePropertiesReducer = createReducer(
     ESActions.loadSelectablePropertiesContentSuccess,
     (state, { selectablePropertiesContent }) => ({
       ...state,
-      selectablePropertiesCont: selectablePropertiesContent
+      selectablePropertiesContent: selectablePropertiesContent
     })
   ),
   on(
