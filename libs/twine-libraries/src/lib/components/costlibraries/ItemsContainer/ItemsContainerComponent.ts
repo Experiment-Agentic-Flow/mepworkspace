@@ -189,13 +189,13 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             // collapse any existing expanded row
             if (this.expanded.itemRow) {
                 //this.itemRowService.collapsedRow = this.expanded.itemRow;
-                this.expanded.itemRow.isExpanded = false;
+                //this.expanded.itemRow.isExpanded = false;
                 this.expanded.itemRow = undefined;
             }
 
             // expand the new row
             this.expanded.itemRow = itemRowNew;
-            this.expanded.itemRow.isExpanded = true;
+            //this.expanded.itemRow.isExpanded = true;
             //this.itemRowService.expandedItemRow = this.expanded.itemRow;
 
             this.updateItemRows(itemRowNew);

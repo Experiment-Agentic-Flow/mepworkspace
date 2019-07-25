@@ -16,6 +16,7 @@ import { RowHelper, RowHelperColors } from '../../../utils/row-helper/row-helper
 import { Subject, Observable, Subscription } from "rxjs";
 import { Key } from "wijmo/wijmo";
 import { WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
+import { ItemUpdate } from "../ItemRowContainer/item-row";
 
 @Component({
     selector: "item-row-container",
@@ -37,7 +38,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
     //@Input() item: Item;
     @Input() itemColumnInfos: {fieldName: string, width: string}[];  //optional
     @Input() testItemUniqueItemCode: {exists: (value: string) => boolean};
-    @Input() updated$: Observable<{item: Item, fieldName: string}>;    
+    @Input() updated$: Observable<ItemUpdate<Item>>;    
     @Output() fieldChanged = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object}>();
     @Output() itemAdded = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem}>();
     @Output() itemDeleted = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem}>();
@@ -109,9 +110,9 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
         if  ( ! this.updated$)
             return;
 
-        this._updatedSubscription = this.updated$.subscribe(itemAndFieldName => {
-            if (itemAndFieldName.item === this.item) {
-                if (itemAndFieldName.fieldName === this.nameof<Item>("id")) {
+        this._updatedSubscription = this.updated$.subscribe(update => {
+            if (update.item === this.item) {
+                if (update.fieldName === this.nameof<Item>("id")) {
                     this.itemWasCreated();
                 }
             }
@@ -142,7 +143,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     get id() {
-        return this.item ? `irc${this.item.id}${(this.itemRow && this.itemRow.isExpanded) ? 'exp' : ''}` : "none";
+        return this.item ? `irc${this.item.id}${(this.itemRow && this.isExpanded) ? 'exp' : ''}` : "none";
     }
 
     get wbsKeys() {
@@ -155,9 +156,9 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
         return this.library.wbsTypes;
     }
 
-    //get isExpanded(): boolean {
-    //    return this.expanded && this.expanded.itemRow && this.expanded.itemRow.isExpanded;
-    //}
+    get isExpanded(): boolean {
+        return this.expanded && this.expanded.itemRow === this.itemRow;
+    }
 
     ngOnInit(){
     }
@@ -179,20 +180,20 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
 
             //this copy of the itemRow is so we don't expand the itemRow of the item in the list.
             //we only want to expand the item in the form
-            const itemRow = new ItemRow(this.item, this.itemRow.collections, this.itemRow.jobCostCategoryWbsItems);
-            itemRow.isExpanded = true;
+            //const itemRow = new ItemRow(this.item, this.itemRow.collections, this.itemRow.jobCostCategoryWbsItems);
+            //itemRow.isExpanded = true;
 
-            this.expanded.itemRow = itemRow;
-            this.expanded.itemRow.isExpanded = true;
+            this.expanded.itemRow = this.itemRow;
+            //this.expanded.itemRow.isExpanded = true;
             this.rowHelper.hilitingRow = this.item;
             //this.itemRowService.expandedItemRow = this.itemRow;
             if (this.itemExpandedOrCollapsed)
-                this.itemExpandedOrCollapsed.emit({itemRow: itemRow, isExpanded: true});
+                this.itemExpandedOrCollapsed.emit({itemRow: this.itemRow, isExpanded: true});
         }
         else {
             this.rowHelper.hilitingRow = undefined;
             //this.itemRowService.collapsedRow = this.expanded.itemRow;
-            this.expanded.itemRow.isExpanded = false;
+            //this.expanded.itemRow.isExpanded = false;
             this.expanded.itemRow = null;
             if (this.itemExpandedOrCollapsed)
                 this.itemExpandedOrCollapsed.emit({itemRow: this.itemRow, isExpanded: false});
@@ -202,9 +203,9 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
     setCollapseExpandState(isExpanded: boolean) {
         if (isExpanded) {
             this.expanded.itemRow = this.itemRow;
-            this.expanded.itemRow.isExpanded = true;
+            //this.expanded.itemRow.isExpanded = true;
         } else {
-            this.expanded.itemRow.isExpanded = false;
+            //this.expanded.itemRow.isExpanded = false;
             this.expanded.itemRow = null;
         }
     }
@@ -416,12 +417,12 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     onMouseEnter() {
-        if (!this.itemRow.isExpanded)
+        if ( ! this.isExpanded)
             this.rowHelper.hoveringRow = this.item;
     }
 
     onMouseLeave() {
-        if (!this.itemRow.isExpanded)
+        if ( ! this.isExpanded)
             this.rowHelper.hoveringRow = undefined;
     }
 

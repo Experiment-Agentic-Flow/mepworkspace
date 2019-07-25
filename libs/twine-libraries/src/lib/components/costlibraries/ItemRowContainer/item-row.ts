@@ -22,9 +22,11 @@ export interface ItemRowCollections {
     formulas: {id: string, name: string}[];
 }
 
+// this object is used by the updated$ observables to communicate changes
 export class ItemUpdate<T> {
   item: T;
   fieldName: string;
+  // feel free to add any new properties that needs to be communicated as updated
 }
 
 export class ItemRow {
