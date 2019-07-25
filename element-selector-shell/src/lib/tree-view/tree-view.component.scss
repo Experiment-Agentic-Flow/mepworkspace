@@ -1,9 +1,16 @@
 @import '../../../../../shared/styles/colors.scss';
 
+label {
+  height: 16px;
+  font-family: 'Segoe UI';
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
 ::ng-deep
   .dx-treeview
   .dx-treeview-node:not(.dx-treeview-item-with-checkbox).dx-state-focused
-  > .dx-treeview-item {
+  > .dx-treeview-item:not(:hover) {
   background-color: white !important;
 }
 
@@ -17,7 +24,7 @@
 ::ng-deep
   .dx-treeview
   .dx-treeview-node:not(.dx-treeview-item-with-checkbox).dx-state-focused
-  > .dx-treeview-item
+  > .dx-treeview-item:not(:hover)
   * {
   color: black !important;
 }
@@ -31,22 +38,72 @@
 }
 
 .tree {
-  ::ng-deep.dx-treeview-node-container {
-    .dx-treeview-node {
-      .selected-tree-item {
-        background-color: #005f9e;
-        color: white !important;
-        font-weight: bold;
+  ::ng-deep.dx-treeview-search {
+    height: 24px;
+    border-radius: 0;
+    line-height: 18px;
+    .dx-texteditor-input {
+      padding: 0 6px;
+      min-height: 22px;
+      width: 100% !important;
+      font-size: 12px;
+    }
+    .dx-placeholder::before {
+      font-family: 'Segoe UI';
+      font-size: 12px;
+      padding: 0 6px;
+    }
+    .dx-icon-search {
+      visibility: hidden;
+    }
+    .dx-clear-button-area {
+      width: 20px;
+      min-width: 20px;
+      .dx-icon-clear {
+        padding-left: 0;
+        width: 20px;
+      }
+    }
+  }
+
+  ::ng-deep.dx-scrollable {
+    border: 1px solid #e2e2e7;
+
+    .dx-treeview-node-container {
+      .dx-treeview-node {
+        line-height: 18px;
+        .selected-tree-item {
+          background-color: #005f9e;
+          color: white !important;
+          font-weight: bold;
+        }
+
+        .selected-tree-item:hover {
+          background-color: #005f9e;
+          color: white !important;
+        }
+
+        .dx-treeview-item:hover {
+          background-color: $col_trimble_blue_light;
+          color: white !important;
+        }
+
+        .dx-treeview-item {
+          padding: 0 6px;
+          min-height: 0;
+          height: 24px;
+          font-size: 12px;
+          font-family: 'Segoe UI';
+        }
+
+        .dx-treeview-toggle-item-visibility {
+          height: 24px;
+        }
       }
 
-      .selected-tree-item:hover {
-        background-color: #005f9e;
-        color: white !important;
-      }
-
-      .dx-treeview-item:hover {
-        background-color: $col_trimble_blue_light;
-        color: white !important;
+      .dx-empty-message {
+        font-style: italic;
+        text-align: center;
       }
     }
   }
