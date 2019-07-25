@@ -18,9 +18,10 @@
             (itemAdded)="onItemAdded($event)"
             (itemDeleted)="onItemDeleted($event)"
             (itemDuplicated)="onItemDuplicated($event)"></item-row-container>
+        <!-- itemSize matches row height (collapsed, in pixels) -->
         <cdk-virtual-scroll-viewport 
             [class.d-none]="expanded.isExpanded"
-            itemSize=47 
+            itemSize="64"
             size-to-parent>
             <ng-container *cdkVirtualFor="let itemRow of itemRows">
                 <item-row-container 
@@ -35,9 +36,8 @@
                     (itemDeleted)="onItemDeleted($event)"
                     (itemDuplicated)="onItemDuplicated($event)"></item-row-container>
             </ng-container>
-            <!-- Padding for More and combo -->
-            <div style="height: 300px">&nbsp;</div>
-        </cdk-virtual-scroll-viewport>        
+            <!-- Cost Category combo must support drop-up -->
+        </cdk-virtual-scroll-viewport>
     </div>
 </div>
 
