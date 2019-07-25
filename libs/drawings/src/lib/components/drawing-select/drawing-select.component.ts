@@ -2,7 +2,7 @@ import { DrawingsFacade } from './../../+state/drawings.facade';
 import { DrawingsConfig } from './../../config/drawings.config';
 import { Drawing } from './../../models/drawing-model';
 import { Component, OnInit, OnDestroy, Output, EventEmitter, Input } from '@angular/core';
-import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
+import { Observable, combineLatest, BehaviorSubject, of } from 'rxjs';
 import { map, takeWhile, tap } from 'rxjs/operators';
 import { FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/drawings';
 import { watch } from "rxjs-watcher";
@@ -23,6 +23,8 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
   loadDrawingsBusy$: Observable<boolean>;
   showManageDrawings$ = new BehaviorSubject(false);
   featureFlags$: Observable<any>;
+
+  showUploadDrawing$: Observable<boolean>;
 
   @Input() manageDrawings: boolean;
 
@@ -75,6 +77,9 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
     );
 
     this.featureFlags$ = this.stateService.featureFlags$;
+
+    this.showUploadDrawing$ =  combineLatest([this.drawingsFacade.allDrawings$, this.featureFlags$]).pipe(
+        map(([drawings, flags]) => !flags['TruEst_Drawings_PhysicalDrawingList'] ? this.showUploadDrawing : this.showUploadDrawing && drawings.some(d => d.isPhysicalDrawing)));
   }
 
   onUploadNewDrawing() {
