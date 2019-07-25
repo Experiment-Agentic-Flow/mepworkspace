@@ -307,16 +307,17 @@ describe('IndirectlaborComponent', () => {
     expect(component.saveLabor.emit).toHaveBeenCalled();
   });
 
-  it('should change cell background color with onCellPrepared call', () => {
-    var fakeEl = {
-      rowType: 'data',
-      column: { dataField: 'hourlyCost' },
-      cellElement: { bgColor: '#000000' }
-    };
+  //retired this method but keeping for reference
+  // it('should change cell background color with onCellPrepared call', () => {
+  //   var fakeEl = {
+  //     rowType: 'data',
+  //     column: { dataField: 'hourlyCost' },
+  //     cellElement: { bgColor: '#000000' }
+  //   };
 
-    component.onCellPrepared(fakeEl);
-    expect(fakeEl.cellElement.bgColor).toEqual('#f7f8fa');
-  });
+  //   component.onCellPrepared(fakeEl);
+  //   expect(fakeEl.cellElement.bgColor).toEqual('#f7f8fa');
+  // });
 
   it('should add function to editorOptions.onFocusIn with onEditorPreparing call', () => {
     var fakeEl = {
