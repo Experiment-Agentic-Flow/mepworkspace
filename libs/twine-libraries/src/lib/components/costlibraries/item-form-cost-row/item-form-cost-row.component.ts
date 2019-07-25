@@ -17,6 +17,7 @@ import { map } from "rxjs-compat/operator/map";
 //import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
 import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { ItemUpdate } from "../ItemRowContainer/item-row";
 
 @Component({
     selector: "item-form-cost-row", // [] is required in selector for the component to be used as table row
@@ -29,7 +30,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
     @Input() item: Item; 
     @Input() costItem: CostItem;
     @Input() jobCostCategoryWbsItems: WbsItem[];
-    @Input() updated$: Observable<{item: CostItem, fieldName: string}>;    
+    @Input() updated$: Observable<ItemUpdate<CostItem>>;    
     //@Input() unitSearchProvider: SearchProvider; // for material types
     @Output() fieldChanged = new EventEmitter<object>();
  
@@ -87,10 +88,10 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
         if  ( ! this.updated$)
           return;
 
-          this._updatedSubscription = this.updated$.subscribe(itemAndFieldName => {
-            if (itemAndFieldName.item === this.costItem) {
+          this._updatedSubscription = this.updated$.subscribe(update => {
+            if (update.item === this.costItem) {
                 this.dataEntryLogics.forEach(logic => {
-                    if ( ! itemAndFieldName.fieldName || itemAndFieldName.fieldName === logic.dataEntryInfo.fieldName)
+                    if ( ! update.fieldName || update.fieldName === logic.dataEntryInfo.fieldName)
                         logic.update(this.costItem[logic.dataEntryInfo.fieldName]);
                 });           
             }

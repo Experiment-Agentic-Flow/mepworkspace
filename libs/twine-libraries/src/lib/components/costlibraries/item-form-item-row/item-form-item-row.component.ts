@@ -24,6 +24,7 @@ import { TextInputRules } from "../../../utils/textinputrules/textinputrules";
 //import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
 import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { ItemUpdate } from "../ItemRowContainer/item-row";
 
 @Component({
     // Below [] is required as attribute directive for the component to be used as table row, and isn't in other cases.
@@ -41,7 +42,8 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
     //@Input() systemCostTypes: CostType[];
     @Input() itemColumnInfos: any[];
     @Input() testItemUniqueItemCode: {isUnique: (itemRow: ItemRow, value: string) => boolean}; 
-    @Input() updated$: Observable<{item: Item, fieldName: string}>;    
+    @Input() updated$: Observable<ItemUpdate<Item>>;    
+    @Input() isExpanded: boolean; // in case someone needs this someday
     @Output() fieldChanged = new EventEmitter<object>();
     @Output() costItemAdded = new EventEmitter<CostType>();
     @Output() costItemRemoved = new EventEmitter<CostType>();
@@ -120,10 +122,10 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
         if  ( ! this.updated$)
           return;
 
-        this._updatedSubscription = this.updated$.subscribe(itemAndFieldName => {
-            if (itemAndFieldName.item === this.item) {
+        this._updatedSubscription = this.updated$.subscribe(update => {
+            if (update.item === this.item) {
                 this.dataEntryLogics.forEach(logic => {
-                    if ( ! itemAndFieldName.fieldName || itemAndFieldName.fieldName === logic.dataEntryInfo.fieldName) {
+                    if ( ! update.fieldName || update.fieldName === logic.dataEntryInfo.fieldName) {
                         let value = this.item[logic.dataEntryInfo.fieldName];
                         if (logic.dataEntryInfo.dataEntryMode === DataEntryMode.CheckboxComboBox) {
                             const costTypes = this.itemRow.collections.systemCostTypes || [];
