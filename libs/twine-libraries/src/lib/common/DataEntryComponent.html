@@ -49,12 +49,13 @@
                    [selectedValue]="logic.comboBoxSelectedId"
                    (onSelected)="logic.onComboChanged($event)">
         </combo-box>
-        <!-- TODO: Handle focusout and OnItem -->
+        
         <bs-combo-box *ngIf="useBsCombo"
                     [placeholder]="logic.showPlaceholders ? logic.label : ''"
                     fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px"
                     height="32px" width="100%" menuWidth="100%"
-                    [itemsSource]="logic.comboBoxSource" [selectedValue]="logic.comboBoxSelectedId">
+                    [itemsSource]="logic.comboBoxSource" [selectedValue]="logic.comboBoxSelectedId"
+                    (onItem)="logic.onComboChanged({'id': $event})">
                     <!-- [disabled]="true" -->
         </bs-combo-box>
     </div>

@@ -612,6 +612,10 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 export class Expanded {
   itemRow: ItemRow = null;
   //scrollY: number = 0;
+
+  get isExpanded() : boolean {
+      return this.itemRow != undefined;
+  }
 }
 
 // This is just an idea for testing collections, e.g managing special unique key fields on a collection

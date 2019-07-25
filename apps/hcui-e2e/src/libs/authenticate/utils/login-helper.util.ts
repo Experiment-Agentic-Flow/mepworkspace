@@ -26,7 +26,7 @@ export async function loginIfUserIsNotAlreadyLoggedIn() {
         } 
         if(currentUrl === browser.baseUrl + '/eula'){
             await termsOfServicePage.clickAcceptButton();  
-        }
+        }         
     }
 }
 
