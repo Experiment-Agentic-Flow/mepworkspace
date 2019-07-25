@@ -5,9 +5,10 @@ import {
   SelectableItem
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { Injectable } from '@angular/core';
-import { SelectableProperty } from './selectable-property';
+import { SelectableProperties } from './selectable-properties';
 import './array.extend';
 import { categories } from '@contentselectorworkspacenew/es/util';
+import { Observable, of } from 'rxjs';
 
 @Injectable()
 export class UtilsService {
@@ -30,10 +31,10 @@ export class UtilsService {
   getSelectableProperties(
     fitting: string,
     productLine: string
-  ): SelectableProperty {
+  ): Observable<SelectableProperties> {
     let properties = categories.get(fitting);
     let components = [];
-    let selectableItems: SelectableProperty = {};
+    let selectableItems: SelectableProperties = {};
 
     this.service.getCollectionList(fitting, productLine).subscribe(data => {
       components = data;
@@ -52,7 +53,7 @@ export class UtilsService {
         });
       }
     });
-    return selectableItems;
+    return of(selectableItems);
   }
 
   /**
@@ -63,7 +64,7 @@ export class UtilsService {
   private populatePropertySet(
     selectableProperty: Property,
     collection: any,
-    selectableProperties: SelectableProperty
+    selectableProperties: SelectableProperties
   ) {
     if (selectableProperty && collection) {
       if (!selectableProperties[selectableProperty.propertyName]) {
