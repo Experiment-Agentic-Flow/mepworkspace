@@ -17,9 +17,9 @@ exports.config = {
         // baseUrl: 'https://staging.stimating.com/twine/'
     },
     multiCapabilities: [
-        // { 'browserName': 'chrome' },
+        { 'browserName': 'chrome' },
         // { 'browserName' : 'MicrosoftEdge'},
-        { 'browserName': 'firefox' }
+        // { 'browserName': 'firefox' }
     ],
     framework: 'jasmine',
     specs: [
@@ -31,9 +31,7 @@ exports.config = {
         // './src/**/CreateNewEstimateSpec.ts'
         // './src/**/CostLibraryCreationWizardSpec.ts',
         // './src/**/LeftNavigationPanelSpec.ts'
-        //'./src/**/CostLibrarySectionSpec.ts'
-        './src/**/ItemsAssembliesSpec.ts'
-        //'./src/**/ItemsCostTypesSpec.ts'
+        // './src/**/CostLibrarySectionSpec.ts'
         // './src/**/CreateNewProjectSpec.ts'
         // './src/**/AdminDashboardSpec.ts',
         // './src/**/UsersSpec.ts',

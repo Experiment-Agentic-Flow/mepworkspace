@@ -1,13 +1,12 @@
 import { browser, protractor } from 'protractor'
 import { SystemLevelTables } from '../pageObjects/systemLevelTable';
 import { WBSCreationWizard } from '../pageObjects/wBSCreationWizardPage';
-import { DashboardPage } from '../pageObjects/dashboardPage'
 import { LoginPage } from '../pageObjects/loginPage';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.util';
 import { Common } from '../utils/common.util';
 import { Libraries } from "../pageObjects/librariesPage";
 import { NavigationHelper } from '../utils/navigationHelper.util';
-import { MyGlobals } from "../../../../apps/twineui-e2e/globals";
+import { MyGlobals } from '../../../../apps/twineui-e2e/globals';
 
 const loginPage = new LoginPage();
 const jsonCommon = require('../testData/commonData.json')
@@ -19,7 +18,6 @@ const libraries = new Libraries();
 const systemLevelTables = new SystemLevelTables();
 const params = browser.params;
 const common = new Common();
-const dashboardPage = new DashboardPage();
 const browserWaitHelper = new BrowserWaitHelper();
 const wbsCreationWizard = new WBSCreationWizard();
 
@@ -27,16 +25,16 @@ describe('WBS creation', () => {
 
     it('User should be able to sign in to twine with valid credentials', () => {
         loginPage.login(params.username, params.password);
-        browser.driver.navigate().refresh();
-      });
+        // browser.driver.navigate().refresh();
+    });
 
     it('Select libraries from left navigation panel to navigate to Cost libraries & System level tables page', () => {
         navigationHelper.navigateToCostLibrariesPage();
-      });
+    });
 
     it("Verify that clicking on NEW TABLE button displays the drop down options", () => {
-        browser.actions().mouseDown(systemLevelTables.newTableButton);
-        common.mouseMove(systemLevelTables.newTableButton);
+        // common.mouseMove(systemLevelTables.newTableButton);
+        common.pageScrollBottom();
         common.clickOnElement(systemLevelTables.newTableButton);
         expect(systemLevelTables.newTableDropDownList.isDisplayed()).toBeTruthy();
     });
@@ -224,11 +222,6 @@ describe('WBS creation', () => {
         expect(wbsCreationWizard.wbsNameInputText.getAttribute("placeholder")).toBe(jsonWBSCreationWizard.fieldLabels.wbsName)
     })
 
-    it("As soon as the user starts typing text in the WBS name field, Existing watermark text should be replaced by field label",()=>{
-        common.clearTextFieldAndInputText(wbsCreationWizard.wbsNameInputText, common.fnRandomChar());
-        expect(wbsCreationWizard.wbsNameFieldLabel.isDisplayed()).toBeTruthy();
-    })
-
     it("Verify that the WBS name field should change to display its edit status when it has cursor focus", () => {
         wbsCreationWizard.escIcon.sendKeys(protractor.Key.TAB);
         common.borderBottomBlue(wbsCreationWizard.wbsNameBorderBottom);
@@ -255,7 +248,7 @@ describe('WBS creation', () => {
     })
 
     it("Verify that by clearing the WBS name, no error message should be displayed", () => {
-        common.clearTextUsingBackspace(wbsCreationWizard.wbsNameInputText, 4);
+        common.clearTextUsingBackspace(wbsCreationWizard.wbsNameInputText, 30);
         common.borderBottomBlue(wbsCreationWizard.wbsNameBorderBottom);
     })
 
@@ -269,7 +262,7 @@ describe('WBS creation', () => {
 
     it("Verify that error message for max length is displayed under WBS name field upon entering more than 35 characters", () => {
         common.clearTextUsingBackspace( wbsCreationWizard.wbsNameInputText, 4);
-        browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textBoxInput.input36Characters);
+        wbsCreationWizard.wbsNameInputText.sendKeys(jsonCommon.textBoxInput.input36Characters);
         common.borderBottomRed(wbsCreationWizard.wbsNameBorderBottom);
         browserWaitHelper.waitForTextToBePresentInElement(wbsCreationWizard.wbsNameErrorMsg, jsonCommon.errorString.maxLength35char);
         expect(wbsCreationWizard.createButton.isEnabled()).toBeFalsy();
@@ -280,42 +273,123 @@ describe('WBS creation', () => {
         common.borderBottomBlue(wbsCreationWizard.wbsNameBorderBottom);
     })
 
-    it("WBS name field can't be blank",()=>{
+    it("WBS name field can't be blank", () => {
         common.clearTextUsingBackspace(wbsCreationWizard.wbsNameInputText, 36);
         wbsCreationWizard.wbsNameInputText.sendKeys(" ");
         browserWaitHelper.waitForTextToBePresentInElement(wbsCreationWizard.wbsNameErrorMsg, jsonCommon.errorString.minLength3Char);
         expect(wbsCreationWizard.createButton.isEnabled()).toBeFalsy();
-        wbsCreationWizard.wbsNameInputText.sendKeys(jsonCommon.textBoxInput.subStringsWithSpaceInBetween);
-        expect(wbsCreationWizard.createButton.isEnabled()).toBeTruthy();
     })
 
-    it("Verify that WBS name field accepts all the characters(no control characters)", () => {
-        common.clearTextUsingBackspace(wbsCreationWizard.wbsNameInputText, 36);
-        browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textBoxInput.alphaNumericSpecialChar);
+    it("Make sure that the WBS name field accepts all the special characters", () => {
+        common.clearTextUsingBackspace(wbsCreationWizard.wbsNameInputText, 1);
+        wbsCreationWizard.wbsNameInputText.sendKeys(jsonCommon.textBoxInput.specialCharacters);
         common.borderBottomBlue(wbsCreationWizard.wbsNameBorderBottom);
     })
 
-    it("Mandatory field error message should be displayed when user tabs out of WBS name field without entering value into it", () => {
+    it("Make sure that the WBS name field accepts alphanumeric characters", () => {
+        common.clearTextUsingBackspace(wbsCreationWizard.wbsNameInputText, 35);
+        wbsCreationWizard.wbsNameInputText.sendKeys(jsonCommon.textBoxInput.inputAlphanumeric);
+        common.borderBottomBlue(wbsCreationWizard.wbsNameBorderBottom);
+    })
+
+    it("User should not be allowed to tab out of the WBS name field without entering value into it", () => {
         common.clearTextUsingBackspace(wbsCreationWizard.wbsNameInputText, 36);
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
         common.borderBottomRed(wbsCreationWizard.wbsNameBorderBottom);
-        expect(wbsCreationWizard.createButton.isEnabled()).toBeFalsy();
         browserWaitHelper.waitForTextToBePresentInElement(wbsCreationWizard.wbsNameErrorMsg, jsonCommon.errorString.blankInput);
-        expect(wbsCreationWizard.createButton.isEnabled()).toBeFalsy();
-    })
-
-    it("WBS error message along with red colour border bottom while clicking enter key ",()=>{
-        common.clearTextUsingBackspace(wbsCreationWizard.wbsNameInputText, 36);
-        wbsCreationWizard.wbsNameInputText.sendKeys(protractor.Key.ENTER);
-        browserWaitHelper.waitForTextToBePresentInElement(wbsCreationWizard.wbsNameErrorMsg, jsonCommon.errorString.blankInput);
-        common.borderBottomRed(wbsCreationWizard.wbsNameBorderBottom);
         expect(wbsCreationWizard.createButton.isEnabled()).toBeFalsy();
     })
 
     it("Verify that the user is able to enter a valid WBS name", () => {
         common.clearTextFieldAndInputText(wbsCreationWizard.wbsNameInputText, common.fnRandomChar());
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+    });
+
+    // it("Verify the field label of WBS hierarchy levels", () => {
+
+    // });
+
+    it("By default, Hierarchy levels applied should be one", () => {
+        expect(wbsCreationWizard.wbsHierarchyInput.getAttribute('ng-reflect-model')).toBe('1');
+        common.retrieveCount(wbsCreationWizard.hierarchyLevelTextBoxes).then(() => {
+            expect(MyGlobals.retrievedCount).toBe(1);
+        })
+    });
+
+    it("User should be able to increment the WBS hierarchy levels from one to seven by clicking on the plus spinner", () => {
+        wbsCreationWizard.incrementOrDecrementWBSHierarchyLevels(wbsCreationWizard.plusSpinner);
     })
 
+    it("Revert the WBS hierarchy levels to its previous value on focus out when user tries to increment the count above 7", () => {
+        wbsCreationWizard.wbsNameInputText.click();
+        expect(wbsCreationWizard.wbsHierarchyInput.getAttribute('ng-reflect-model')).toBe('7');
+        common.borderBottomBlue(wbsCreationWizard.wbsHierarchyInputBar);
+    })
 
-})
+    it("User should be able to decrement the WBS hierarchy levels from seven to one by clicking on the minus spinner", () => {
+        wbsCreationWizard.incrementOrDecrementWBSHierarchyLevels(wbsCreationWizard.minusSpinner);
+    })
+
+    it("User should be able to increment the WBS hierarchy levels from one to seven by hitting enter key on the plus spinner", () => {
+        wbsCreationWizard.incrementOrDecrementWBSHierarchyLevelsThroughKeyboard(wbsCreationWizard.wbsHierarchyInput, protractor.Key.ENTER, wbsCreationWizard.plusSpinner);
+    })
+
+    it("Revert the WBS hierarchy levels to its previous value on focus out when user tries to increment the count above 7", () => {
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+        expect(wbsCreationWizard.wbsHierarchyInput.getAttribute('ng-reflect-model')).toBe('7');
+        common.borderBottomBlue(wbsCreationWizard.wbsHierarchyInputBar);
+    })
+
+    it("User should be able to decrement the WBS hierarchy levels from seven to one by hitting enter key on the minus spinner", () => {
+        wbsCreationWizard.incrementOrDecrementWBSHierarchyLevelsThroughKeyboard(wbsCreationWizard.wbsNameInputText, protractor.Key.ENTER, wbsCreationWizard.minusSpinner);
+    })
+
+    it("User should be able to increment the WBS hierarchy levels from one to seven by hitting spacebar key on the plus spinner", () => {
+        wbsCreationWizard.incrementOrDecrementWBSHierarchyLevelsThroughKeyboard(wbsCreationWizard.wbsHierarchyInput, protractor.Key.SPACE, wbsCreationWizard.plusSpinner);
+    })
+
+    it("Revert the WBS hierarchy levels to its previous value on focus out when user tries to increment the count above 7", () => {
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+        expect(wbsCreationWizard.wbsHierarchyInput.getAttribute('ng-reflect-model')).toBe('7');
+        common.borderBottomBlue(wbsCreationWizard.wbsHierarchyInputBar);
+    })
+
+    it("User should be able to decrement the WBS hierarchy levels from seven to one by hitting spacebar key on the minus spinner", () => {
+        wbsCreationWizard.incrementOrDecrementWBSHierarchyLevelsThroughKeyboard(wbsCreationWizard.wbsNameInputText, protractor.Key.SPACE, wbsCreationWizard.minusSpinner);
+    })
+
+    it("WBS hierarchy levels should be inline editable", () => {
+        wbsCreationWizard.wbsHierarchyLevelsShouldBeInlineEditable(7);
+    });
+
+    it("Least applicable hierarchy level should be one", () => {
+        wbsCreationWizard.minusSpinner.sendKeys(protractor.Key.TAB);
+        wbsCreationWizard.editWBSHierarchyLevels(0);
+    });
+
+    it("User should be allowed to shift tab focus from the minus spinner to the text input area and edit the hierarchy levels", () => {
+        wbsCreationWizard.minusSpinner.sendKeys(protractor.Key.TAB);
+        wbsCreationWizard.editWBSHierarchyLevels(6);
+    });
+
+    it("Maximum applicable hierarchy level should be 7 upon editing the WBS hierarchy levels", () => {
+        wbsCreationWizard.minusSpinner.sendKeys(protractor.Key.TAB);
+        wbsCreationWizard.editWBSHierarchyLevels(9);
+    });
+
+    it("Existing value should be retained even if the user clears the value and tabs out of the WBS hierarchy levels", () => {
+        common.clearTextUsingBackspace(wbsCreationWizard.wbsHierarchyInput, 1);
+        wbsCreationWizard.wbsNameInputText.click().then(() => {
+            expect(wbsCreationWizard.wbsHierarchyInput.getAttribute('ng-reflect-model')).toBe('6');
+        })
+    });
+
+    // it("WBS hierarchy levels should accept only numbers", () => {
+    //     wbsCreationWizard.unsupportedCharCostCategory(wbsCreationWizard.wbsHierarchyInput, 6);
+    // });
+
+    it("Max length of WBS hierarchy level text input area should be 1", () => {
+        wbsCreationWizard.maxLengthOFWBSHierarchyLevelsTextInputAreaIsOne();
+    })
+
+});

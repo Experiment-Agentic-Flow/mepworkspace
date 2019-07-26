@@ -36,9 +36,6 @@
         "defaultWBSName": "Work Breakdown Structure"
     },
     "errorString": {
-        "duplicationErrorCC": "Duplicate cost centers not permitted",
-        "blankCostCenter": "Cost center/location cannot be blank",
-        "maxLength": "Cost center/location can not exceed 30 characters",
-        "duplicationErrorCLName": "Duplicate Cost Library names not permitted"
+        "maxLevel": "Maximum supported levels 7 reached"
     }
 }
