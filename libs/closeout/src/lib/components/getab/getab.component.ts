@@ -110,12 +110,6 @@ export class GetabComponent implements OnInit, OnDestroy {
     this.added = true;
   }
 
-  onCellPrepared(e) {
-    if (e.rowType === 'data' && (e.column.dataField === 'initialTotal' || e.column.dataField === 'adjustedTotal')) {
-      e.cellElement.bgColor = '#f7f8fa';
-    }
-  }
-
   onEditorPreparing(e) {
     if (e.parentType === "dataRow") {
 
