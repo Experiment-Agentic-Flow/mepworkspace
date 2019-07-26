@@ -44,7 +44,7 @@
                 <chip-panel #panelWbsTypes id="panelWbsTypes" 
                   [config]="wbsTypeChipConfig" maxLength="128" [multiple]="true"
                   panelTitle="WORK BREAKDOWN STRUCTURES" i18n-panelTitle="WORK BREAKDOWN STRUCTURES@@CostLibraryComponent_Labels_Wbs"
-                  addButtonTitle="Select WBS to add" i18n-addButtonTitle="Select WBS to add@@CostLibraryComponent_Labels_AddWbsType"
+                  addButtonTitle="+ Add WBS" i18n-addButtonTitle="+ Add WBS@@CostLibraryComponent_Labels_AddWbsType"
                   [itemsSource]="getChipWbsTypes()" 
                   (onSelect)="onSelectWbsType($event)">
                   <!-- Add new wbs type editor -->
@@ -63,7 +63,7 @@
                 <chip-panel #panelCostCenters id="panelCostCenters" 
                   [config]="costCenterChipConfig" maxLength="128" [multiple]="true"
                   panelTitle="COST CENTERS" i18n-panelTitle="COST CENTERS@@CostLibraryComponent_Labels_CostCenters"
-                  addButtonTitle="Add Cost Center" i18n-addButtonTitle="Add Cost Center@@CostLibraryComponent_Labels_AddCostCenter"
+                  addButtonTitle="+ Add Cost Center" i18n-addButtonTitle="+ Add Cost Center@@CostLibraryComponent_Labels_AddCostCenter"
                   [itemsSource]="library.costCenters" 
                   [chipIdAdded]="costCenterIdAdded" 
                   (onSelect)="onSelectCostCenter($event)">
