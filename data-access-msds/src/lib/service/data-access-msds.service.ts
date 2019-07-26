@@ -3,7 +3,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { ProductLine } from '../models/productline';
 import { FilterItem } from '../..';
 import { of, Observable } from 'rxjs';
-import { map, reduce, concatMap, startWith, mergeMap } from 'rxjs/operators';
+import { map, reduce, concatMap, startWith } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
@@ -128,7 +128,7 @@ export class DataAccessMsdsService {
     if (fitting && productLine) {
       let f = fitting.toUpperCase();
       let url =
-        'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/ComponentCollections/list?CurrentPage=1&ItemsOnPage=500&Filters=' +
+        'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/ComponentCollections/list?CurrentPage=1&ItemsOnPage=100&Filters=' +
         encodeURIComponent(
           `item.data.category=${f}&&item.data.productLine=${productLine}`
         );
@@ -161,7 +161,7 @@ export class DataAccessMsdsService {
       pageNumber: 1
     }).pipe(
       map(batch => ({
-        data: batch.value.data
+        data: batch.data
       })),
       reduce((accumulated, newBatch) => {
         if (accumulated) {
@@ -181,7 +181,7 @@ export class DataAccessMsdsService {
    */
   private batchGet(getter: any, params: any): Observable<any> {
     return getter(params).pipe(
-      map(result => {
+      concatMap(result => {
         if (!result['nextParams'] || !result['nextParams']['pageToken']) {
           return of(result);
         } else {
@@ -196,7 +196,7 @@ export class DataAccessMsdsService {
   /**
    * Gets one page
    * @param { url, http, pageToken, pageNumber }
-   * @returns
+   * @returns one page
    */
   private getOnePage({ url, http, pageToken, pageNumber }): Observable<any> {
     const regex = /CurrentPage=(\w+)/gi;
