@@ -89,7 +89,10 @@ export class DataEntryLogic {
 
             this.textInputLogic.setValueDirect(valueStringOrNumber);
         } else if (dataEntryMode === DataEntryMode.ComboBox) {
-            this.comboBoxSelectedId = value.toString();
+            if (value === null || value === undefined) 
+                this.comboBoxSelectedId = undefined;
+            else if (typeof value === "string")
+                this.comboBoxSelectedId = value;
         } else if (dataEntryMode === DataEntryMode.CheckboxComboBox) {
             if (Array.isArray(value) && (value.length == 0 || typeof value[0] == "string"))
                 this.checkBoxComboBoxSelectedIds = value;
