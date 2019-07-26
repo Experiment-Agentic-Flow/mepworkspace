@@ -17,17 +17,20 @@ export interface WbsTypeEntity {
   name: string;
   order: number;
   parentWorkBreakDownTypeId: string;
+  rootWorkBreakDownTypeId: string;
   isJobCostCategory: boolean;
 }
 
+export interface WbsTypeEntities extends Array<WbsTypeEntity> {}
+
 export interface SystemwbsesState {
-  wbsTypeList: WbsTypeEntity[]; // list of Systemwbses; analogous to a sql normalized table
+  wbsTypeList: WbsTypeEntities[]; // list of Systemwbses; analogous to a sql normalized table
   selectedId?: string | number; // which Systemwbses record has been selected
   loaded: boolean; // has the Systemwbses list been loaded
   error?: any; // last none error (if any)
   // Which wbs is just created? It's different than selectedId
-  createdId?: string | number;
-  createdWbsType?: WbsTypeEntity;
+  createdId?: string[] | number;
+  createdWbsType?: WbsTypeEntities;
 }
 
 export interface SystemwbsesPartialState {
@@ -56,7 +59,7 @@ export function systemwbsesReducer(
       state = {
         ...state,
         wbsTypeList: [...state.wbsTypeList, action.payload],
-        createdId: action.payload.id,
+        createdId: action.payload.map(i => i.rootWorkBreakDownTypeId),
         createdWbsType: action.payload
       };
       break;

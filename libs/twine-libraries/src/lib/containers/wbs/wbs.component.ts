@@ -1,8 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
-import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
-import { map, filter } from 'rxjs/operators';
 
 @Component({
   selector: 'hcworkspace-wbs',
@@ -12,18 +10,19 @@ import { map, filter } from 'rxjs/operators';
 export class WbsComponent implements OnInit, OnDestroy {
   // Tuple of [text, value]
   readonly breadcrumbItems: [string, string][] = [];
-  wbsType: WbsTypeDto;
   systemWbsSub: any;
   isNewLevel: Boolean;
+  wbsTableName: string;
+  hierarchyLevelsApplied: number;
 
   constructor(private systemWbsesFacade: SystemwbsesFacade) {
-    this.wbsType = new WbsTypeDto();
   }
 
   ngOnInit() {
     this.systemWbsSub = this.systemWbsesFacade.createdWbsType$.subscribe(createdWbsType => {
-      this.wbsType.name = createdWbsType.name;
-      this.setBreadcrumbs(this.wbsType.name);
+      this.wbsTableName = createdWbsType[0].name;
+      this.hierarchyLevelsApplied = createdWbsType.length - 1;
+      this.setBreadcrumbs(this.wbsTableName);
     });
   }
 
