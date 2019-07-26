@@ -22,8 +22,8 @@ import { SharedDataAccessMsdsModule } from '@contentselectorworkspacenew/shared/
 
 import { SharedButtonsModule } from '@contentselectorworkspacenew/shared/buttons';
 import { ErrorHandlerService } from './error-handler.service';
-import { UtilsService } from './utils/utils-service';
-import { InputDirective } from '../../../util/src/lib/input.directive';
+import { UtilsService } from '@contentselectorworkspacenew/es/util';
+import { InputDirective } from '@contentselectorworkspacenew/es/util';
 
 @NgModule({
   imports: [

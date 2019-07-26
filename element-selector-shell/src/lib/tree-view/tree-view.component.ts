@@ -13,13 +13,18 @@ import * as fromESShellAction from './../+state/es-shell.actions';
 export class TreeViewComponent implements OnInit {
   manufacturers: Array<Manufacturer> = [];
   sub: Subscription;
+  readonly unspecifiedManufacturerName = 'Unspecified';
+  readonly genericManufacturerName = 'Generic';
 
   constructor(
     private readonly productsStore: Store<fromESState.TreeViewState>,
     private readonly filtersStore: Store<fromESState.FiltersState>
   ) {}
 
-  async ngOnInit() {
+  /**
+   * on init
+   */
+  ngOnInit() {
     let manufacturersData = [];
     let productLineData = [];
 
@@ -41,15 +46,23 @@ export class TreeViewComponent implements OnInit {
           };
           this.manufacturers.push(manufacturerEntity);
         });
+        this.manufacturers = this.placeGenericManufacturer(this.manufacturers);
       });
   }
 
+  /**
+   * on destroy
+   */
   ngOnDestroy() {
     if (this.sub) {
       this.sub.unsubscribe();
     }
   }
 
+  /**
+   * Selects item
+   * @param event
+   */
   selectItem(event) {
     event.component.expandItem(event.node.key);
     let itemData = event.itemData;
@@ -63,6 +76,34 @@ export class TreeViewComponent implements OnInit {
           newSelectedProductLine: selectedProductLineId
         })
       );
+    }
+  }
+
+  /**
+   * Places generic manufacturer
+   * @param manufacturers
+   * @returns generic manufacturer
+   */
+  private placeGenericManufacturer(
+    manufacturers: Array<Manufacturer>
+  ): Array<Manufacturer> {
+    if (manufacturers && manufacturers.length > 0) {
+      // Unspecified must be placed first, and the rest of array should be sorted alfabetically.
+      manufacturers.sort((x, y) => {
+        return x.name === this.unspecifiedManufacturerName
+          ? -1
+          : y.name === this.unspecifiedManufacturerName
+          ? 1
+          : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
+          ? -1
+          : x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
+          ? 1
+          : 0;
+      });
+      if (manufacturers[0].name === this.unspecifiedManufacturerName) {
+        manufacturers[0].name = this.genericManufacturerName;
+      }
+      return manufacturers;
     }
   }
 }

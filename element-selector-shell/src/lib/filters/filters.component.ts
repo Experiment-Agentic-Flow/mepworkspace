@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { Store } from '@ngrx/store';
-import { UtilsService } from '../utils/utils-service';
+import { UtilsService } from '@contentselectorworkspacenew/es/util';
 import * as fromESShellReducer from './../+state/es-shell.reducer';
 import * as fromESShellAction from './../+state/es-shell.actions';
 import { disciplines } from '@contentselectorworkspacenew/es/util';
