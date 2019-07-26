@@ -1,26 +1,30 @@
 import { Injectable } from '@angular/core';
-import { Actions, ofType, act } from '@ngrx/effects';
+import { Actions, ofType } from '@ngrx/effects';
 import { createEffect } from '@ngrx/effects';
 import * as actions from '../+state/es-shell.actions';
-import { switchMap, map } from 'rxjs/operators';
+import { switchMap, map, withLatestFrom } from 'rxjs/operators';
 import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
+import { UtilsService } from '../utils/utils-service';
+import { Store } from '@ngrx/store';
+import { categories } from '@contentselectorworkspacenew/es/util';
 
 @Injectable()
 export class ESEffects {
   loadManufacturers$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.changeFitting, actions.changeDiscipline),
-      map(action => ({
-        discipline: action['newDiscipline'],
-        fitting: action['newFitting']
-      })),
-      switchMap(data =>
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      switchMap(([action, store]) =>
         this.dataService
-          .getManufacturers(data.discipline, data.fitting)
-          .then(manufacturers =>
-            actions.loadManufacturersSuccess({
-              manufacturers: manufacturers
-            })
+          .getManufacturersQueryResult(store.discipline, store.fitting)
+          .pipe(
+            map(manufacturerQueryResult =>
+              actions.loadManufacturersSuccess({
+                manufacturers: this.dataService.mapFilterItems(
+                  manufacturerQueryResult
+                )
+              })
+            )
           )
       )
     )
@@ -29,24 +33,56 @@ export class ESEffects {
   loadPls$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.changeFitting, actions.changeDiscipline),
-      map(action => ({
-        discipline: action['newDiscipline'],
-        fitting: action['newFitting']
-      })),
-      switchMap(data =>
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      switchMap(([action, store]) =>
         this.dataService
-          .getProductLines(data.discipline, data.fitting)
-          .then(productLines =>
-            actions.loadProductLinesSuccess({
-              productLines: productLines
-            })
+          .getProductLinesQueryResult(store.discipline, store.fitting)
+          .pipe(
+            map(productLinesQueryResult =>
+              actions.loadProductLinesSuccess({
+                productLines: this.dataService.mapProductLines(
+                  productLinesQueryResult
+                )
+              })
+            )
           )
       )
     )
   );
 
+  loadSelectablePropertiesContent$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.changeProductLine),
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      switchMap(([action, store]) =>
+        this.utilService
+          .getSelectableProperties(store.fitting, store.selectedProductLine)
+          .pipe(
+            map(selectableProperties =>
+              actions.loadSelectablePropertiesContentSuccess({
+                selectablePropertiesContent: selectableProperties
+              })
+            )
+          )
+      )
+    )
+  );
+
+  loadSelectablePropertiesHeader$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.changeFitting),
+      map(action => {
+        return actions.loadSelectablePropertiesHeaderSuccess({
+          selectablePropertiesHeader: categories.get(action.newFitting)
+        });
+      })
+    )
+  );
+
   constructor(
     private actions$: Actions,
-    private dataService: DataAccessMsdsService
+    private store$: Store<any>,
+    private dataService: DataAccessMsdsService,
+    private utilService: UtilsService
   ) {}
 }
