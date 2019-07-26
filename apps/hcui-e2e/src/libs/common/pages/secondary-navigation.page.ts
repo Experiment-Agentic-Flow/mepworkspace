@@ -10,9 +10,9 @@ export class SecondaryNavigationPage {
     ticksheetLink = browser.element(by.id('Ticksheet'));
     secondaryNavRow = browser.element(by.css('body > div > mep-root > mep-parentnav > div'));
 
-    clickSummaryLink() : any {
-        this.summaryLink.click();
-        browserWaitUntilUrlIs(browser.baseUrl + '/summary', 120000)
+    async clickSummaryLink()  {
+        await this.summaryLink.click();
+        await browserWaitUntilUrlIs(browser.baseUrl + '/summary', 120000)
     }
 
     clickEstimateLink(): any {

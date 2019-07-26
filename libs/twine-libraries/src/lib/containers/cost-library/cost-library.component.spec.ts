@@ -95,7 +95,7 @@ describe(CostLibraryComponent.name, () => {
     fixture.detectChanges();
 
     const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds([ccpId, `${ccpId}-add-button`]);
+    helper.mustHaveIds([ccpId, `${ccpId}AddButton`]);
 
     names.forEach(name =>{
       let elem = helper.getById(`${ccpId}-${name}-text`) as HTMLElement;

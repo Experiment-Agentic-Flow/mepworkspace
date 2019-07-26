@@ -35,7 +35,7 @@ describe('Delete drawing tests', () => {
 
     it('Test 2 - ensure that drawing is deleted and drawing list is refreshed', () => {
         drawingsPage.clickDeleteDrawingButton(0);
-        deleteDrawingPopUpPage.clickDeleteDrawingOnDeleteDrawingDialogue();
+        deleteDrawingPopUpPage.clickDeleteDrawing();
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(1);
     });
 
@@ -43,7 +43,7 @@ describe('Delete drawing tests', () => {
         drawingsPage.clickEditDrawingButton(0);
         drawingsPage.clickDeleteDrawingButton(0);
         drawingsPage.clickDeleteDrawingButton(0);
-        deleteDrawingPopUpPage.clickDeleteDrawingOnDeleteDrawingDialogue();
+        deleteDrawingPopUpPage.clickDeleteDrawing();
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(0);
     });
 

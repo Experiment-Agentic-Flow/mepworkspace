@@ -1,9 +1,9 @@
 <div *ngIf="item" [id]="id" class="item-row-container" (mouseenter)="onMouseEnter()" (mouseleave)="onMouseLeave()">
     <span id="database_object_id" [style.display]="'none'">{{item.id}}</span>
-    <div class="item-row centerVertical" [style.background-color]="bgColor" [style.border-left]="itemRow.isExpanded ? '5px solid #009AD9' : '5px solid transparent'">
+    <div class="item-row centerVertical" [style.background-color]="bgColor" [style.border-left]="isExpanded ? '5px solid #009AD9' : '5px solid transparent'">
         <div style="font-size: 24px; margin-left: 2px; margin-top: 3px; cursor: pointer" class="centerVertical" tabindex="0"
             (click)="onExpandCollapseClick()" (keyup)="onExpandKeyUp($event)">
-            <i [ngClass]="'ticons ticons-' + (expanded.itemRow == itemRow? 'chevron_down' : 'chevron_right')" style="color: #7B7A86"></i>
+            <i [ngClass]="'ticons ticons-' + (isExpanded ? 'chevron_down' : 'chevron_right')" style="color: #7B7A86"></i>
         </div>
                     
         <item-form-item-row 
@@ -11,6 +11,8 @@
                 [itemRow]="itemRow" 
                 [itemColumnInfos]="itemColumnInfos" 
                 [testItemUniqueItemCode]="testItemUniqueItemCode" 
+                [updated$]="itemRow.itemUpdated$"
+                [isExpanded]="isExpanded"
                 (fieldChanged)="itemFieldChanged(itemRow, $event)" 
                 (costItemAdded)="costItemAdded(itemRow, $event)" 
                 (costItemRemoved)="costItemRemoved(itemRow, $event)"
@@ -18,15 +20,15 @@
          
                 <!-- [systemCostTypes]="systemCostTypes" -->
  
-        <div id="irmm-{{itemRow.id}}" style="width: 32px">
+        <div id="irmm-{{itemRow.id}}" style="width: 36px; margin-right: 5px">
             <more-menu [items]="menuItems" (onItem)="moreClicked($event)"></more-menu>
         </div>
     </div> 
-    <div *ngIf="itemRow.isExpanded" style="padding: 16px; background-color: #ECF3F8; border-left: 5px solid #F5F5F5;" [style.display]="itemRow.isExpanded ? 'block' : 'none'">
-        <div [style.border-left]="itemRow.isExpanded ? '5px solid #009AD9' : '5px solid transparent'" style="box-shadow: 0 1px 1px 0 rgba(54,53,69,0.26), 0 1px 1px 0 rgba(54,53,69,0.16);">
+    <div *ngIf="isExpanded" style="padding: 16px; background-color: #ECF3F8; border-left: 5px solid #F5F5F5;" [style.display]="isExpanded ? 'block' : 'none'">
+        <div [style.border-left]="isExpanded ? '5px solid #009AD9' : '5px solid transparent'" style="box-shadow: 0 1px 1px 0 rgba(54,53,69,0.26), 0 1px 1px 0 rgba(54,53,69,0.16);">
             <twn-tabs tabWidth="350px" linePadding="16px">
                 <twn-tab id="{{id}}-tab1" tabTitle="Costs" i18n-tabTitle="Cost Types@@ItemRowContainer_TabTitle1" icon="common:costtypes" style="background-color:white">
-                    <div *ngIf="itemRow.isExpanded && itemRow.costItems.length; else noCost">
+                    <div *ngIf="isExpanded && itemRow.costItems.length; else noCost">
                         <div id="{{id}}-tab1content" class="tab-div" [style.height]="tabContentHeight(id + '-tab1content')">
                             <div class="pl-3 pb-3">
                                 <ng-container *ngFor="let costItem of itemRow.costItems; let row=index">
@@ -35,6 +37,7 @@
                                         [item]="itemRow.item"
                                         [costItem]="costItem" 
                                         [jobCostCategoryWbsItems]="itemRow.jobCostCategoryWbsItems" 
+                                        [updated$]="itemRow.costItemUpdated$"
                                         (fieldChanged)="costItemFieldChanged(itemRow, costItem, $event)">
                                     </item-form-cost-row>
                                 </ng-container>
