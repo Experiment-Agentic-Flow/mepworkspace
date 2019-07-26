@@ -40,7 +40,9 @@ export class InputDirective {
 
   private setSearchBarText() {
     let searchOptions = {
-      text: this.selectedItemData ? this.selectedItemData.name : this.stringEmpty;
+      text: this.selectedItemData
+        ? this.selectedItemData.name
+        : this.stringEmpty
     };
     this.treeView.searchEditorOptions = searchOptions;
     this.treeView.searchValue = this.stringEmpty;
