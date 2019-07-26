@@ -1,10 +1,14 @@
 import { Component } from "@angular/core";
 import { ActivatedRoute } from '@angular/router';
-import { CommandInfo } from "../../common/services/CommandInfo"
-import { CommandRouter } from "../../common/services/CommandRouter"
+
+import { CommandInfo } from "../../common/ui-commands/services/CommandInfo"
+import { CommandRouter } from "../../common/ui-commands/services/CommandRouter"
 import { LocalizationManager } from "../../common/localization/LocalizationManager"
 import { RibbonMenuCommand, RibbonButtonCommand, RibbonDropDownCommand, RibbonColorPickerCommand } from "../../common/ribbonbar/RibbonCommands"
 
+import { EstimateDataVM } from "apps/twineui/src/app/viewModel/estimatedata";
+
+// = Old TWINE's PageComponent
 @Component({
   selector: "twine-estimate",
   templateUrl: "./estimate.component.html",
@@ -13,7 +17,9 @@ import { RibbonMenuCommand, RibbonButtonCommand, RibbonDropDownCommand, RibbonCo
   ]
 })
 export class EstimateComponent{
-  estimateId: string;
+  estimate: EstimateDataVM;
+
+  // The only menu item since TWINE just needs toolbar (for now)
   menuItem: RibbonMenuCommand;
 
   constructor(
@@ -24,14 +30,23 @@ export class EstimateComponent{
 
   ngOnInit() {
     this.sub = this.route.params.subscribe(params => {
-      this.estimateId = params['estimateId'];
+        this.estimate = new EstimateDataVM();
+        const estimateId = params['estimateId'];
+        this.estimate.id = estimateId;
+        this.estimate.name = estimateId != EstimateDataVM.sampleId? `Estimate ${estimateId}` : "Sample Estimate";
+    
+        // TypeScript strings of MockData can be set here (or in SpreadsheetComponent's)
+        if (!this._commandInfo.entries){
+            EstimateComponent.createEntries(this._commandInfo);
+        }
+        this.createMenuItem();
     });
+  }
 
-    // TypeScript strings of MockData can be set here (or in SpreadsheetComponent's)
-    if (!this._commandInfo.entries){
-      EstimateComponent.createEntries(this._commandInfo);
-      this.createMenuItem();
-    }
+  ngOnDestroy() {
+      if (this.sub){
+        this.sub.unsubscribe();
+      }
   }
 
   private createMenuItem(){
@@ -83,11 +98,14 @@ export class EstimateComponent{
                     LocalizationManager.getElementText("MenuComponent_OpenSans"),
                     LocalizationManager.getElementText("MenuComponent_TimesNewRomans")
                 ],
-                selectedIndex: 1    // Open Sans
+                selectedIndex: 1,    // Open Sans
+                tooltip: "Font",
+                width: "70px"
             }),
             new RibbonDropDownCommand("font_size", this._commandRouter, {
                 items: [6, 7, 8, 9, 10, 11, 12, 16, 24, 36],
-                selectedIndex: 4
+                selectedIndex: 4,    // 10
+                tooltip: "Font Size"
             })
         ];
 
@@ -95,7 +113,10 @@ export class EstimateComponent{
         group.items = [
             new RibbonDropDownCommand("horizontal_align", this._commandRouter, {
                 //format_align_left/center/right
-                items: ["&#xE236;", "&#xE234;", "&#xE237;"]
+                items: ["&#xE236;", "&#xE234;", "&#xE237;"],
+                selectedIndex: 0,
+                tooltip: "Horizontal align",
+                useHorizontalIcons: true
             })
         ];
 
@@ -113,7 +134,9 @@ export class EstimateComponent{
             new RibbonDropDownCommand("vertical_align", this._commandRouter, {
                 //vertical_align_top/center/bottom
                 items: ["&#xE25A;", "&#xE259;", "&#xE258;"],
-                selectedIndex: 2
+                selectedIndex: 2,
+                tooltip: "Vertical align",
+                useHorizontalIcons: true
             })
         ];
   }
@@ -225,7 +248,7 @@ export class EstimateComponent{
   private sub: any;
 }
 
-// TODO: Move it out
+// TODO: Move these out
 export class SpreadsheetCommandNames  {
     static get HideColumn(): string { return "spreadsheet.HideColumn"; }
     static get UnhideColumnLeft(): string { return "spreadsheet.UnhideColumnLeft"; }

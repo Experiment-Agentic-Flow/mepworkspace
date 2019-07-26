@@ -94,7 +94,26 @@ img {
   height: 32px;
 }
 
+.overflow-vertical-auto {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
 /* TODO: These should be part of the boostrap theme... I think */
+
+/* Default to no margin/padding for bootstrap row class */
+.row {
+  padding: 0;
+  margin: 0;
+}
+
+/* Default to no margin/padding for all bootstrap column classes */
+.col,
+[class*="col-"] {
+  padding: 0;
+  margin: 0;
+}
+
 input[type="text"] {
   border: 1px solid #eaeaef;
 }

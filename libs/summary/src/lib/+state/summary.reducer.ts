@@ -1,6 +1,7 @@
 import { SummaryAction, SummaryActionTypes } from './summary.actions';
 import { PricedItem } from '../models/priced-item.model';
 import { TakeoffSummary } from '../models/takeoff-summary.model';
+import { PriceUpdateStatus } from '../models/price-update-status.enum';
 
 export const SUMMARY_FEATURE_KEY = 'summary';
 
@@ -38,9 +39,15 @@ export const initialState: SummaryState = {
 
 export function summaryReducer(state: SummaryState = initialState, action: SummaryAction): SummaryState {
   switch (action.type) {
+    case SummaryActionTypes.LoadSummary: {
+      state = {
+        ...state,
+        summaryLoaded: false
+      };
+      break;
+    }
+
     case SummaryActionTypes.SummaryLoaded: {
-      action.summary.hasPriceUpdateBeenApplied = state.summary && state.summary.id === action.summary.id ? state.summary.hasPriceUpdateBeenApplied : false
-      
       state = {
         ...state,
         summary: action.summary,
@@ -87,25 +94,25 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
         const item = state.summary.pricedItems.find(existing => existing.id === updateId);
         if (item) {
           updates.push({
-              id: item.id,
-              updateItems: [
-                {
-                  property: 'netPrice',
-                  value: action.payload.netPrice
-                },
-                {
-                  property: 'discountMultiplier',
-                  value: item.price === 0 ? 0 : action.payload.netPrice / item.price
-                },
-                {
-                  property: 'netPriceManuallyChanged',
-                  value: true
-                },
-                {
-                  property: 'discountMultiplierManuallyChanged',
-                  value: false
-                }
-              ]
+            id: item.id,
+            updateItems: [
+              {
+                property: 'netPrice',
+                value: action.payload.netPrice
+              },
+              {
+                property: 'discountMultiplier',
+                value: item.price === 0 ? 0 : action.payload.netPrice / item.price
+              },
+              {
+                property: 'netPriceManuallyChanged',
+                value: true
+              },
+              {
+                property: 'discountMultiplierManuallyChanged',
+                value: false
+              }
+            ]
           });
         }
       });
@@ -156,14 +163,32 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
 
       break;
     }
-
+    case SummaryActionTypes.ApplyPricingUpdate: {
+      state = {
+        ...state,
+        summary: {
+          ...state.summary, priceUpdateStatus: PriceUpdateStatus.Pending
+        },
+      }
+      break;
+    }
     case SummaryActionTypes.ApplyPricingUpdateSuccess: {
       state = {
-      ...state,
-      summary: {
-        ...state.summary, hasPriceUpdateBeenApplied: true
-      },
+        ...state,
+        summary: {
+          ...state.summary, priceUpdateStatus: PriceUpdateStatus.Success
+        },
       }
+      break;
+    }
+    case SummaryActionTypes.ApplyPricingUpdateError: {
+      state = {
+        ...state,
+        summary: {
+          ...state.summary, priceUpdateStatus: PriceUpdateStatus.Failed
+        },
+      }
+      break;
     }
   }
   return state;

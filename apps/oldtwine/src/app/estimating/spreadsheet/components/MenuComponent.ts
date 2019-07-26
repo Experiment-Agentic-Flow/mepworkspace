@@ -3,10 +3,10 @@ import { Component, OnInit, AfterViewInit, ViewChild } from "@angular/core";
 import { SpreadsheetUserManager } from "../services/SpreadsheetHubProxy"
 import { SpreadsheetCommandNames } from "../services/SpreadsheetCommandExecuter"
 import { EstimateCommandNames } from "../services/EstimateCommandExecuter"
-import { CommandRouter } from "../../../../../../../libs/twine-libraries/src/lib/common/services/CommandRouter"
-import { CommandInfo } from "../../../../../../../libs/twine-libraries/src/lib/common/services/CommandInfo"
+import { CommandRouter } from "../../../../../../../libs/twine-libraries/src/lib/common/ui-commands/services/CommandRouter"
+import { CommandInfo } from "../../../../../../../libs/twine-libraries/src/lib/common/ui-commands/services/CommandInfo"
 import { RibbonMenuCommand, RibbonButtonCommand, RibbonDropDownCommand, MenuGroup, RibbonColorPickerCommand } from "../../../../../../../libs/twine-libraries/src/lib/common/ribbonbar/RibbonCommands"
-import { MoreComponent } from "./MoreComponent"
+import { MoreComponent } from "../../../../../../../libs/twine-libraries/src/lib/common/ribbonbar/MoreComponent"
 import { ViewInfoLoader } from "../services/ViewInfoLoader"
 
 // for the viewInfoList combo
@@ -188,10 +188,9 @@ export class MenuComponent implements OnInit, AfterViewInit {
     }
 
     private layoutToolbar() {
-        // Hide popup if visible
-        this.moreComponent.hide(2);
+        this.moreComponent.hidePopup();
 
-        // and move groups back for now
+        // Move groups back for now
         if (this.moreComponent.moreGroups.length > 0)
             this.moreComponent.moveGroups(this.selectedItem.groups);
 
@@ -222,13 +221,12 @@ export class MenuComponent implements OnInit, AfterViewInit {
         }
 
         if (this.moreComponent.moreGroups.length > 0) {
-            this.moreComponent.show();
-            // Move groups to More
+            // Remove groups from menu
             toMove.forEach(index => {
                 this.selectedItem.groups.removeAtIndex(index);
             });
         } else
-            this.moreComponent.hide(3);
+            this.moreComponent.hidePopup();
     }
 
     private delayLayout(delay: number) {
@@ -252,7 +250,7 @@ export class MenuComponent implements OnInit, AfterViewInit {
                 this.moreComponent.moveGroups(item.groups);
 
                 // Hide More and popup
-                this.moreComponent.hide(3);
+                this.moreComponent.hidePopup();
             }
         }
 

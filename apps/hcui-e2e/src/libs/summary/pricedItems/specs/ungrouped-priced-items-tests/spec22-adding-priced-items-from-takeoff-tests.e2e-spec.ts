@@ -131,7 +131,7 @@ describe('Ungrouped Priced Items - Adding priced items from takeoff tests', () =
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     it('Test 1 - ensure that new item, same as an existing item but different SIZE, is added successfully from takeoff', async () => {

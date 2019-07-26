@@ -72,7 +72,7 @@ export class SeedDataUtils {
 
     console.log(`Deleting ${estimates.length} estimates...`);
     for (let i = 0; i < estimates.length; i++) {
-      await this.delete(`${this.estimatesUrl}/${estimates[i].id}`);
+      //await this.delete(`${this.estimatesUrl}/${estimates[i].id}`);
     }
   }
 
@@ -85,6 +85,7 @@ export class SeedDataUtils {
         estimateid: estimateId,
         laborUnits: 'Trimble Labor',
         measurementSystem: 'US customary units (feet, inches)',
+        priceUpdateAvailable: true,
         name
       });
   }

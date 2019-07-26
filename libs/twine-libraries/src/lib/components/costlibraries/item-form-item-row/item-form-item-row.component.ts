@@ -185,8 +185,11 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
             if (Array.isArray(newValue))
                 selectedIds = newValue;
 
-            if (selectedIds != undefined)
+            if (selectedIds != undefined) {
                 this.changeSetOfCostsForItem(selectedIds);
+            }
+            // Send it to CL for last modified
+            this.emitFieldChanged(fieldName);
                 
         } else {
             // regular fields
@@ -194,6 +197,11 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
             
             if (oldValue == undefined) {
                 oldValue = FieldUtils.defaultValueFromDataType(dataType);
+            }
+
+            // the item key field should get trimmed
+            if (fieldName == this.itemKeyFieldName && typeof newValue === "string") {
+                newValue = newValue.trim();
             }
 
             if (oldValue != newValue) {
@@ -259,11 +267,9 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
                 //console.log("itemService add succeeded: " + JSON.stringify(this.item));
 
                 // Send added item to others (IRC and CL)
-                values = {};
-                values[idKey] = this.item.id;
-                // Requires fieldName
-                values["fieldName"] = idKey;
-                this.fieldChanged.emit({itemRow: this.itemRow, item: this.item, values: values});
+                this.emitFieldChanged(idKey, this.item.id);
+                // Tell the other (collapsed) row about it
+                this.itemRowService.rowCreated.emit(this.item);
             },
             error => {
                 // TODO: show error state
@@ -285,12 +291,11 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
 
                 if (fieldName === this.nameof<Item>("code")){
                     // Send updated code to CL, which will update filter
-                    const values = {};
-                    values[fieldName] = newValue;
-                    // Requires these
-                    values["fieldName"] = fieldName;
-                    values["oldValue"] = oldValue;
-                    this.fieldChanged.emit({itemRow: this.itemRow, item: this.item, values: values});
+                    // Requires fieldName and oldValue
+                    this.emitFieldChanged(fieldName, newValue, oldValue)
+                } else {
+                    // Also send others to CL for last modified
+                    this.emitFieldChanged(fieldName);
                 }
             },
             error => {
@@ -301,6 +306,20 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         }
     }
 
+    private emitFieldChanged(fieldName: string, newValue?: any, oldValue?: any){
+        const values = {};
+        // Required
+        values["fieldName"] = fieldName;
+        // Optional
+        if (newValue) {
+            values[fieldName] = newValue;
+        }
+        if (oldValue) {
+            values["oldValue"] = oldValue;
+        }
+        
+        this.fieldChanged.emit({itemRow: this.itemRow, item: this.item, values: values});
+    }
 
     // this is handy also for unit testing
     // Made this static so the container of the list of items can set focus to the right textInput when it needs to
@@ -310,7 +329,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
             id = itemRow.id;
         }
         
-        return "item-" + id + "-" + fieldName;
+        return "item:" + id + ":" + fieldName;
     }
 
     private getColumnInfosForItem(): any[] {//ColumnInfo[] {
@@ -351,9 +370,12 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     
     validateItemCodeOnKey(): boolean {
         const textInputLogicItemCode = this.logicItemCode.textInputLogic;
-        const itemKey = textInputLogicItemCode.value;
+        let itemKey = textInputLogicItemCode.value;
         let errorCode = "";
         let errorArgs = {};
+
+        if (itemKey)
+            itemKey = itemKey.trim();
 
         if (itemKey && !itemKey.isControlCharacterFree()) {
             errorCode = "FieldDataError_FieldMustBeControlCharacterFree";
@@ -382,7 +404,10 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         let errorCode = "";
         let errorArgs = {};
         const textInputLogicItemCode = this.logicItemCode.textInputLogic;
-        const itemKey = textInputLogicItemCode.value;
+        let itemKey = textInputLogicItemCode.value;
+
+        if (itemKey)
+            itemKey = itemKey.trim();
 
         if ( ! itemKey) {
             errorCode = "FieldDataError_FieldIsRequired"; 

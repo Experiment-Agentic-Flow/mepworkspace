@@ -103,7 +103,7 @@ describe('Grouped Priced Items - Total price summary Tests', () => {
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     it('Test 1 - ensure that total price summary is correct for first group - "Chilled water (Return)"', async () => {
