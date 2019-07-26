@@ -2,6 +2,8 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { ProductLine } from '../models/productline';
 import { FilterItem } from '../..';
+import { of, Observable } from 'rxjs';
+import { map, reduce, concatMap, startWith, mergeMap } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
@@ -12,18 +14,20 @@ export class DataAccessMsdsService {
 
   constructor(private readonly httpClient: HttpClient) {}
 
-  async runQuery(url: string): Promise<any> {
-    return await this.httpClient
-      .get<any>(url, {
-        headers: this.getHttpHeaders()
-      })
-      .toPromise();
-  }
-
+  /**
+   * Gets http headers
+   * @returns http headers
+   */
   getHttpHeaders(): HttpHeaders {
     return new HttpHeaders();
   }
 
+  /**
+   * Gets json property
+   * @param source
+   * @param element
+   * @returns
+   */
   getJsonProperty(source: any, element: any) {
     if (!source || !element) {
       return this.noPropValue;
@@ -45,23 +49,44 @@ export class DataAccessMsdsService {
   }
 
   /**
+   * Gets manufacturers
+   * @returns manufacturers
+   */
+  getManufacturersQueryResult(
+    discipline: string,
+    fitting: string
+  ): Observable<any> {
+    const url =
+      'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/ManufacturerCollections/list?CurrentPage=1&ItemsOnPage=500';
+    return this.getBatchData(url);
+  }
+
+  /**
    * Gets product lines
    * @returns product lines
    */
-  async getProductLines(
+  getProductLinesQueryResult(
     discipline: string,
     fitting: string
-  ): Promise<Array<ProductLine>> {
+  ): Observable<Array<ProductLine>> {
     const url =
-      'https://dev-mepschemadataservice.mepdevelopment.com/api/v1/ProductLineCollections/list';
+      'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/ProductLineCollections/list?CurrentPage=1&ItemsOnPage=500';
 
+    return this.getBatchData(url);
+  }
+
+  /**
+   * Maps data to product line
+   * @param queryResult
+   * @returns data to product line
+   */
+  mapProductLines(queryResult: any): Array<ProductLine> {
     const list: Array<ProductLine> = new Array<ProductLine>();
-    const queryResult = await this.runQuery(url);
-    if (!queryResult || queryResult.data.length < 1) {
+    if (!queryResult || queryResult.length < 1) {
       return list;
     }
 
-    for (const entry of queryResult.data) {
+    for (const entry of queryResult) {
       const itemData = this.getJsonProperty(entry, 'attributeSets.item.data');
       const element: ProductLine = {
         id: this.getJsonProperty(entry, 'id'),
@@ -70,31 +95,21 @@ export class DataAccessMsdsService {
       };
       list.push(element);
     }
-
     return list;
   }
 
   /**
-   * Gets manufacturers
-   * @returns manufacturers
+   * Maps data to filter item
+   * @param queryResult
+   * @returns
    */
-  async getManufacturers(
-    discipline: string,
-    fitting: string
-  ): Promise<Array<FilterItem>> {
-    const url =
-      'https://dev-mepschemadataservice.mepdevelopment.com/api/v1/ManufacturerCollections/list';
-    return await this.readDataFromApi(url);
-  }
-
-  private async readDataFromApi(url: string): Promise<Array<FilterItem>> {
+  mapFilterItems(queryResult: any) {
     const list: Array<FilterItem> = new Array<FilterItem>();
-    const queryResult = await this.runQuery(url);
-    if (!queryResult || queryResult.data.length < 1) {
+    if (!queryResult || queryResult.length < 1) {
       return list;
     }
 
-    for (const entry of queryResult.data) {
+    for (const entry of queryResult) {
       const itemData = this.getJsonProperty(entry, 'attributeSets.item.data');
       const element: FilterItem = {
         id: this.getJsonProperty(entry, 'id'),
@@ -102,7 +117,6 @@ export class DataAccessMsdsService {
       };
       list.push(element);
     }
-
     return list;
   }
 
@@ -110,18 +124,99 @@ export class DataAccessMsdsService {
    * Gets data from MS DS
    * @returns collection list
    */
-  async getCollectionList(fitting: string, productLine: string): Promise<any> {
+  getCollectionList(fitting: string, productLine: string): Observable<any> {
     if (fitting && productLine) {
       let f = fitting.toUpperCase();
       let url =
-        'https://dev-mepschemadataservice.mepdevelopment.com/api/v1/ComponentCollections/list?Filters=' +
+        'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/ComponentCollections/list?CurrentPage=1&ItemsOnPage=500&Filters=' +
         encodeURIComponent(
           `item.data.category=${f}&&item.data.productLine=${productLine}`
         );
       if (url) {
-        return await this.runQuery(url);
+        return this.getBatchData(url);
       }
     }
     return undefined;
+  }
+
+  /**
+   * Gets data - without pagination
+   * @param url
+   * @returns
+   */
+  getData(url: string): Observable<any> {
+    return this.httpClient.get(url);
+  }
+
+  /**
+   * Get data from msds service - with pagination
+   * @param url
+   * @returns
+   */
+  private getBatchData(url: string): Observable<any> {
+    return this.batchGet(this.getOnePage, {
+      url: url,
+      http: this.httpClient,
+      pageToken: false,
+      pageNumber: 1
+    }).pipe(
+      map(batch => ({
+        data: batch.value.data
+      })),
+      reduce((accumulated, newBatch) => {
+        if (accumulated) {
+          newBatch.data = accumulated.data.concat(newBatch.data);
+        }
+        return newBatch;
+      }),
+      map(result => result.data)
+    );
+  }
+
+  /**
+   * Batchs get
+   * @param getter
+   * @param params
+   * @returns
+   */
+  private batchGet(getter: any, params: any): Observable<any> {
+    return getter(params).pipe(
+      map(result => {
+        if (!result['nextParams'] || !result['nextParams']['pageToken']) {
+          return of(result);
+        } else {
+          return this.batchGet(getter, result['nextParams']).pipe(
+            startWith(result)
+          );
+        }
+      })
+    );
+  }
+
+  /**
+   * Gets one page
+   * @param { url, http, pageToken, pageNumber }
+   * @returns
+   */
+  private getOnePage({ url, http, pageToken, pageNumber }): Observable<any> {
+    const regex = /CurrentPage=(\w+)/gi;
+
+    url = url.replace(regex, `CurrentPage=${pageNumber}`);
+
+    return http.get(url).pipe(
+      map(data => {
+        const result = {
+          data: data['data'],
+          nextParams: {
+            url: url,
+            http: http,
+            pageToken: data['moreItems'],
+            pageNumber: ++pageNumber
+          }
+        };
+
+        return result;
+      })
+    );
   }
 }
