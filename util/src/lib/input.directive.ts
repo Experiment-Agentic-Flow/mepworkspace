@@ -9,6 +9,7 @@ export class InputDirective {
   treeView: DxTreeViewComponent;
 
   private selectedItemData: any;
+  private readonly stringEmpty: string = '';
 
   constructor() {}
 
@@ -39,9 +40,9 @@ export class InputDirective {
 
   private setSearchBarText() {
     let searchOptions = {
-      text: this.selectedItemData ? this.selectedItemData.name : ''
+      text: this.selectedItemData ? this.selectedItemData.name : this.stringEmpty;
     };
     this.treeView.searchEditorOptions = searchOptions;
-    this.treeView.searchValue = '';
+    this.treeView.searchValue = this.stringEmpty;
   }
 }
