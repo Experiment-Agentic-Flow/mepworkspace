@@ -11,6 +11,8 @@ import { HeaderPage } from '../pages/ui-common/header.page';
 import { AllEstimatesPage } from '../pages/estimates/allEstimates.page';
 import { CloseoutHelper } from '../../Apps/hcui-e2e/specHelperFiles/closeout.helper';
 import { SystemsPicklistPage } from '../../common_e2e_files/pages/picklists/systems-picklist.page';
+import { UploadDrawingsPage } from '../pages/drawings/upload-drawings.page';
+
 
 
 
@@ -55,8 +57,6 @@ export class HCUI_NavigationHelperUtil {
         browser.ignoreSynchronization = false;
 
         allEstimatesPage.clickAcceptCookieForTermsOfService();
-
-        allEstimatesPage.clickXForOnboardingAssistant();
 
     };
 
@@ -135,6 +135,16 @@ export class HCUI_NavigationHelperUtil {
         headerPage.clickMenuOnTakeoffScreenButton();
 
         headerPage.clickCloseoutLinkOnMenuOnTakeoffScreen();
+
+    };
+
+    public navigatToTicksheet(): any {
+
+        let uploadDrawingsPage = new UploadDrawingsPage();
+
+        this.navigateToCreateEstimate();
+
+        uploadDrawingsPage.clickContinueWithoutDrawingsLink();
 
     };
     
