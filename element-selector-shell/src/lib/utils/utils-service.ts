@@ -27,7 +27,6 @@ export class UtilsService {
     return categoriesList;
   }
 
-  //TODO : return SelectableProperty[] when getCollectionList returns an Observable
   getSelectableProperties(
     fitting: string,
     productLine: string
