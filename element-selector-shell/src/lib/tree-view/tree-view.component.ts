@@ -21,7 +21,10 @@ export class TreeViewComponent implements OnInit {
     private readonly filtersStore: Store<fromESState.FiltersState>
   ) {}
 
-  async ngOnInit() {
+  /**
+   * on init
+   */
+  ngOnInit() {
     let manufacturersData = [];
     let productLineData = [];
 
@@ -47,12 +50,40 @@ export class TreeViewComponent implements OnInit {
       });
   }
 
+  /**
+   * on destroy
+   */
   ngOnDestroy() {
     if (this.sub) {
       this.sub.unsubscribe();
     }
   }
 
+  /**
+   * Selects item
+   * @param event
+   */
+  selectItem(event) {
+    event.component.expandItem(event.node.key);
+    let itemData = event.itemData;
+    var selectedProductLineId;
+    if (!itemData.productLineList) {
+      selectedProductLineId = itemData.id;
+    }
+    if (selectedProductLineId) {
+      this.filtersStore.dispatch(
+        fromESShellAction.changeProductLine({
+          newSelectedProductLine: selectedProductLineId
+        })
+      );
+    }
+  }
+
+  /**
+   * Places generic manufacturer
+   * @param manufacturers
+   * @returns generic manufacturer
+   */
   private placeGenericManufacturer(
     manufacturers: Array<Manufacturer>
   ): Array<Manufacturer> {
@@ -73,22 +104,6 @@ export class TreeViewComponent implements OnInit {
         manufacturers[0].name = this.genericManufacturerName;
       }
       return manufacturers;
-    }
-  }
-
-  selectItem(event) {
-    event.component.expandItem(event.node.key);
-    let itemData = event.itemData;
-    var selectedProductLineId;
-    if (!itemData.productLineList) {
-      selectedProductLineId = itemData.id;
-    }
-    if (selectedProductLineId) {
-      this.filtersStore.dispatch(
-        fromESShellAction.changeProductLine({
-          newSelectedProductLine: selectedProductLineId
-        })
-      );
     }
   }
 }
