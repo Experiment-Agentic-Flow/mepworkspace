@@ -14,7 +14,7 @@ describe('Redirect to takeoff - Refreshing drawing page with uploaded file test:
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     });
 
     it('Test 1 - ensure that when the drawings page that has a drawing is refreshed it does not redirect to takeoff page', () => {

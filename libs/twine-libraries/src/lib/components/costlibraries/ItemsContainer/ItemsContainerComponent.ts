@@ -6,7 +6,7 @@ import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { CostVM as CostItem} from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
 import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
-import { WbsTypeVM as WbsType } from "apps/twineui/src/app/viewModel/wbstype";
+import { WbsTypeVM as WbsType, WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 import { ItemRow, GrandCostItem } from "../ItemRowContainer/item-row";
 import { ItemFormItemRowComponent } from "../item-form-item-row/item-form-item-row.component"
@@ -14,7 +14,7 @@ import { LocalizationManager } from "../../../common/localization/LocalizationMa
 import { SnackbarService } from "../../../common/snackbar/SnackbarService"
 import { SnackbarEntryMessageType, SnackbarEntryActionType } from "../../../common/snackbar/SnackbarEntry"
 import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
-import { RowHelper, ItemRowService } from '../../../utils/row-helper/row-helper';
+import { RowHelper } from '../../../utils/row-helper/row-helper';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
 import { ItemDto } from 'apps/twineui/src/app/dto/item';
@@ -41,6 +41,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     get library(): LibraryDataVM {
         return this._library;
     }
+    @Input() selectedChipWbsTypes: WbsTypeVM[];
     @Output() fieldChanged = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object}>();
     @Output() itemDeleted = new EventEmitter<Item>();
 
@@ -64,7 +65,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     private nameof = <T>(name: keyof T) => name;
   
     constructor(private changeDetectionRef: ChangeDetectorRef, private rowHelper: RowHelper, private itemService: CostLibraryItemService,
-        private itemRowService: ItemRowService,
+        //private itemRowService: ItemRowService,
         private readonly snackbarService: SnackbarService) {
         this.rowHelper.reset();
     }
@@ -129,14 +130,12 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     get itemFormHeight(): string {
         let div = document.getElementById("item-form");
         if (div) {
-            let top = div.offsetTop;
+            let top = div.getBoundingClientRect().top;
             let client = window.innerHeight;
-            let height = client - top - 128;
-            //console.log("setting item-form height to " + height);
+            let height = client - top;
             return height + "px";
         }
 
-        //console.log("setting item-form height to 200px");
         return "200px";
     }
 
@@ -189,15 +188,15 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
             // collapse any existing expanded row
             if (this.expanded.itemRow) {
-                this.itemRowService.collapsedRow = this.expanded.itemRow;
-                this.expanded.itemRow.isExpanded = false;
+                //this.itemRowService.collapsedRow = this.expanded.itemRow;
+                //this.expanded.itemRow.isExpanded = false;
                 this.expanded.itemRow = undefined;
             }
 
             // expand the new row
             this.expanded.itemRow = itemRowNew;
-            this.expanded.itemRow.isExpanded = true;
-            this.itemRowService.expandedItemRow = this.expanded.itemRow;
+            //this.expanded.itemRow.isExpanded = true;
+            //this.itemRowService.expandedItemRow = this.expanded.itemRow;
 
             this.updateItemRows(itemRowNew);
             addedNewRow = true;
@@ -613,6 +612,10 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 export class Expanded {
   itemRow: ItemRow = null;
   //scrollY: number = 0;
+
+  get isExpanded() : boolean {
+      return this.itemRow != undefined;
+  }
 }
 
 // This is just an idea for testing collections, e.g managing special unique key fields on a collection

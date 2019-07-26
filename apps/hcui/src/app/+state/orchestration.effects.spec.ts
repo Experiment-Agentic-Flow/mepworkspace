@@ -2,9 +2,10 @@ import { Router } from "@angular/router";
 import { TestBed, inject } from "@angular/core/testing";
 import { OrchestrationEffects } from "./orchestration.effects";
 import { provideMockActions } from "@ngrx/effects/testing";
-import { Observable, empty, of } from "rxjs";
+import { Observable, of } from "rxjs";
 import { hot, getTestScheduler } from "jasmine-marbles";
-import { EstimateSelected, LogoutSuccess, CredentialService, AuthFacade, LicenseLoadError, CustomerSelected, Customer, CustomerLoadError, CustomerSelectedError, TrialRequestSuccess, TrialRequestError, EstimateCreated } from "@hcworkspace/persist";
+import { EstimateSelected, LogoutSuccess, CredentialService, AuthFacade, LicenseLoadError, CustomerSelected, Customer, CustomerLoadError, CustomerSelectedError, TrialRequestSuccess, TrialRequestError, EstimateCreated, LoadEstimate, ApiError } from "@hcworkspace/persist";
+import { ApplyPricingUpdateSuccess } from "@hcworkspace/summary";
 
 describe('Orchestration effects', () => {
 
@@ -166,6 +167,33 @@ describe('Orchestration effects', () => {
     expect(subject.createTrialError$).toBeObservable(actions$);
 
     expect(routerSpy).toHaveBeenCalledWith(['licenseError']);
+  });
+
+  it('should disptach an action to load the specified estimate after a price update has successfully been applied', () => {
+
+    actions$ = hot('a', { a: new ApplyPricingUpdateSuccess('estimate-id') });
+
+    expect(subject.priceUpdateApplied$).toBeObservable(
+      hot('a', { a: new LoadEstimate('estimate-id') })
+    );
+  });
+
+
+  it('should redirect to api error on api error', () => {
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, 'navigate');
+
+    const apiError: ApiError = new ApiError('any');
+    actions$ = hot('a', { a: apiError });
+    expect(subject.apiError$).toBeObservable(actions$);
+
+
+    spyOn(subject, 'navigateApiError');
+    subject.navigateApiError({});
+    expect(subject.navigateApiError).toHaveBeenCalled();
+
+
+    expect(routerSpy).toHaveBeenCalledWith([ 'apiError' ], Object({ queryParams: Object({ errorMessage: '{"payload":"any","type":"API Error"}' }) }));
   });
 
 });

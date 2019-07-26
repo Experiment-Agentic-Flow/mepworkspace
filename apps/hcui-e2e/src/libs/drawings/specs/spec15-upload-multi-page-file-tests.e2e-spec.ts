@@ -23,16 +23,16 @@ describe('Upload multi page file tests', () => {
     })
 
     afterAll(() => {
-        deleteAllEstimates();
-        browser.executeScript('window.scrollTo(0,0);');
+        //deleteAllEstimates();
+        //browser.executeScript('window.scrollTo(0,0);');
     });
 
     it('Test 1 - ensure that correct number of rows are displayed in the list', () => {
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(4);
     });
 
-    it('FAILING !! - Test 2 - ensure that auto created drawing names are correct', ()=> {
-        expect(drawingsPage.getAllDrawingNames()).toEqual(['4PagePDF_1','4PagePDF_2','4PagePDF_3','4PagePDF_4']);
+    it('Test 2 - ensure that auto created drawing names are correct', ()=> {
+        expect(drawingsPage.getAllDrawingNames()).toEqual(['4PagePDF Page 1','4PagePDF Page 2','4PagePDF Page 3','4PagePDF Page 4']);
     })
     
     // it('FAILING !! - Test 3 - ensure that all drawings can be previewed', ()=> {
@@ -50,11 +50,11 @@ describe('Upload multi page file tests', () => {
     //     })
     // })
 
-    it('FAILING !! - Test 5 - ensure that uploaded files are saved in estimate', ()=> {
+    it('Test 5 - ensure that uploaded files are saved in estimate', ()=> {
         drawingsPage.clickBackToEstimatesButton();
         estimatesPage.clickOnEstimate(estimateName);
         navigateToDrawingsPageFromTakeoffPage();
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(4);
-        expect(drawingsPage.getAllDrawingNames()).toEqual(['4PagePDF_1','4PagePDF_2','4PagePDF_3','4PagePDF_4']);
+        expect(drawingsPage.getAllDrawingNames()).toEqual(['4PagePDF Page 1','4PagePDF Page 2','4PagePDF Page 3','4PagePDF Page 4']);
     })
 })

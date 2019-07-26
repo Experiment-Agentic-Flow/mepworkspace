@@ -27,5 +27,7 @@ describe(RibbonBarComponent.name, () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+    const helper = new TestHelper(fixture.debugElement);
+    helper.mustHaveIds(["ribbonbar", "toolbar"]);
   });
 });

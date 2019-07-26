@@ -1,10 +1,14 @@
 import { Component } from "@angular/core";
 import { ActivatedRoute } from '@angular/router';
-import { CommandInfo } from "../../common/services/CommandInfo"
-import { CommandRouter } from "../../common/services/CommandRouter"
+
+import { CommandInfo } from "../../common/ui-commands/services/CommandInfo"
+import { CommandRouter } from "../../common/ui-commands/services/CommandRouter"
 import { LocalizationManager } from "../../common/localization/LocalizationManager"
 import { RibbonMenuCommand, RibbonButtonCommand, RibbonDropDownCommand, RibbonColorPickerCommand } from "../../common/ribbonbar/RibbonCommands"
 
+import { EstimateDataVM } from "apps/twineui/src/app/viewModel/estimatedata";
+
+// = Old TWINE's PageComponent
 @Component({
   selector: "twine-estimate",
   templateUrl: "./estimate.component.html",
@@ -13,7 +17,8 @@ import { RibbonMenuCommand, RibbonButtonCommand, RibbonDropDownCommand, RibbonCo
   ]
 })
 export class EstimateComponent{
-  estimateId: string;
+  estimate: EstimateDataVM;
+
   // The only menu item since TWINE just needs toolbar (for now)
   menuItem: RibbonMenuCommand;
 
@@ -25,14 +30,23 @@ export class EstimateComponent{
 
   ngOnInit() {
     this.sub = this.route.params.subscribe(params => {
-      this.estimateId = params['estimateId'];
+        this.estimate = new EstimateDataVM();
+        const estimateId = params['estimateId'];
+        this.estimate.id = estimateId;
+        this.estimate.name = estimateId != EstimateDataVM.sampleId? `Estimate ${estimateId}` : "Sample Estimate";
     
-      // TypeScript strings of MockData can be set here (or in SpreadsheetComponent's)
-      if (!this._commandInfo.entries){
-        EstimateComponent.createEntries(this._commandInfo);
-      }
-      this.createMenuItem();
+        // TypeScript strings of MockData can be set here (or in SpreadsheetComponent's)
+        if (!this._commandInfo.entries){
+            EstimateComponent.createEntries(this._commandInfo);
+        }
+        this.createMenuItem();
     });
+  }
+
+  ngOnDestroy() {
+      if (this.sub){
+        this.sub.unsubscribe();
+      }
   }
 
   private createMenuItem(){

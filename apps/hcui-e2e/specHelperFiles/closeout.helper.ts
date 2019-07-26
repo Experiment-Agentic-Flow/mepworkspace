@@ -9,6 +9,8 @@ import { TakeoffSideMenuPage } from '../../../common_e2e_files/pages/takeoff/tak
 import { AnnotationHelper } from '../../../common_e2e_files/utils/annotationHelper.util';
 import { UploadDrawingsPage } from '../../../common_e2e_files/pages/drawings/upload-drawings.page';
 import { TicksheetPage } from '../../../common_e2e_files/pages/ticksheet/ticksheet.page';
+import { CloseoutIndirectLaborPage } from '../../../common_e2e_files/pages/closeout/closeout-indirect-labor.page';
+import { CloseoutBreakdownFactoringPage } from '../../../common_e2e_files/pages/closeout/closeout-breakdown-factoring.page';
 
 
 
@@ -208,14 +210,11 @@ export class CloseoutHelper {
 
     };
 
-    public closeoutLaborDirectLaborCrewRateEditValues(): any {
+    public helperMethodToCreateTakeoff(): any {
 
         let systemsPicklistPage = new SystemsPicklistPage();
         let takeoffSideMenuPage = new TakeoffSideMenuPage();
-        let annotationHelper = new AnnotationHelper();
-        let summaryPage = new SummaryPage();
-        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
-        let closeoutPage = new CloseoutPage();
+        let annotationHelper = new AnnotationHelper();        
 
         systemsPicklistPage.clickNextBeginTakeoffButton();
 
@@ -244,6 +243,16 @@ export class CloseoutHelper {
         annotationHelper.endRun();
 
         takeoffSideMenuPage.clickNextSummaryButton();
+
+    };
+
+    public closeoutLaborDirectLaborCrewRateEditValues(): any {
+
+        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+        let closeoutPage = new CloseoutPage();
+        let summaryPage = new SummaryPage();
+
+        this.helperMethodToCreateTakeoff();
 
         summaryPage.clickNextCloseoutButton();
 
@@ -365,14 +374,12 @@ export class CloseoutHelper {
 
     };
 
-    public closeoutLaborDirectLaborCalculationsHoursTotal(): any {
+    public helperMethodToCreateTickSheet(quantityValue, quantityValue2): any {
 
         let uploadDrawingsPage = new UploadDrawingsPage();
         let systemsPicklistPage = new SystemsPicklistPage();
         let ticksheetPage = new TicksheetPage();
-        let headerPage = new HeaderPage();
-        let closeoutPage = new CloseoutPage();
-        
+                
         uploadDrawingsPage.clickContinueWithoutDrawingsLink();
 
         systemsPicklistPage.clickAddSystemsButton();
@@ -393,14 +400,13 @@ export class CloseoutHelper {
         ticksheetPage.selectCopperTypeL955SolderedPicklistDropdown();
 
         ticksheetPage.clickItemDescriptionsDropdown();
-
-        ticksheetPage.selectElbowPC60790ElbowPxPItemDescriptionDropdown();
-
+        
+        ticksheetPage.selectCap619AirChamberFittingX6ItemDescriptionDropdown();
+                
         ticksheetPage.clickSizeDropdown();
 
-        ticksheetPage.selectOneAndOneFourthSizeDropdown();
+        ticksheetPage.selectOneHalfFor619AirChamberFittingX6SizeDropdown();
 
-        let quantityValue = '1000';
         ticksheetPage.enterValueInQuantityTextbox(quantityValue);
 
         ticksheetPage.clickCheckbox();
@@ -411,14 +417,25 @@ export class CloseoutHelper {
 
         ticksheetPage.clickItemDescriptionsDropdown();
 
-        ticksheetPage.selectElbow90790ElbowCxCItemDescriptionDropdown();
+        ticksheetPage.selectCap617TubeCapCItemDescriptionDropdown();
 
-        let quantityValue2 = '01234';
         ticksheetPage.enterValueInQuantityTextbox(quantityValue2);
 
         ticksheetPage.clickCheckbox();
 
-        ticksheetPage.clickEndTakeoffButton();
+        ticksheetPage.clickEndTakeoffButton();   
+        
+    };
+
+    public closeoutLaborDirectLaborCalculationsHoursTotal(): any {
+
+        let headerPage = new HeaderPage();
+        let closeoutPage = new CloseoutPage();
+
+        let quantityValue = '123';
+        let quantityValue2 = '01234';
+       
+        this.helperMethodToCreateTickSheet(quantityValue, quantityValue2);
 
         headerPage.clickMenuOnTakeoffScreenButton();
 
@@ -435,6 +452,219 @@ export class CloseoutHelper {
         let result = closeoutDirectLaborPage.returnTotalHours();
 
         return result;
+    };
+
+    public closeoutLaborDirectLaborCalculationsLaborCostTotal(): any {
+
+        this.closeoutLaborDirectLaborCalculationsHoursTotal();
+
+        let foremanQuantity = '11';        
+        let foremanCost = '22.22';        
+        let foremanBurden = '33.333';        
+        let foremanFringe = '44.44';
+        
+        this.helperMethodToEnterForemanDirectLaborData(foremanQuantity, foremanCost, foremanBurden, foremanFringe);
+
+        let journeymanQuantity = '4';
+        let journeymanCost = '3.00';
+        let journeymanBurden = '2.000';
+        let journeymanFringe = '1';
+
+        this.helperMethodToEnterJourneymanDirectLaborData(journeymanQuantity, journeymanCost, journeymanBurden, journeymanFringe);
+
+    };
+
+    public verifyCloseoutLaborDirectLaborCalculationsLaborCostTotal(): any {
+
+        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+
+        let result = closeoutDirectLaborPage.returnTotalLaborCost();
+
+        return result;
+
+    };
+
+    public closeoutLaborDirectLaborFooterNavigationLabor(): any {
+
+        let menuPage = new MenuPage();
+        let closeoutPage = new CloseoutPage();
+        let closeoutDirectLaborPage = new CloseoutDirectLaborPage();
+
+
+        menuPage.clickCloseoutLink();
+
+        closeoutPage.clickDirectLaborStartButton();
+
+        closeoutDirectLaborPage.clickLaborButton();
+
+    };
+
+    public verifyCloseoutLaborDirectLaborFooterNavigationLabor(): any {
+
+        let closeoutPage = new CloseoutPage();
+        
+        let result = closeoutPage.returnDirectLaborTitleName();
+
+        return result;
+    };
+
+    public closeoutLaborIndirectLabor(): any {
+
+        let uploadDrawingsPage = new UploadDrawingsPage();
+        let systemsPicklistPage = new SystemsPicklistPage();        
+        let headerPage = new HeaderPage();        
+        let closeoutPage = new CloseoutPage();
+
+        uploadDrawingsPage.clickNextSelectSystemsButton();
+
+        systemsPicklistPage.clickNextBeginTakeoffButton();
+
+        headerPage.clickMenuOnTakeoffScreenButton();
+
+        headerPage.clickCloseoutLinkOnMenuOnTakeoffScreen();
+
+        closeoutPage.clickIndirectLaborStartButton();
+
+    };
+
+    public verifyCloseoutLaborIndirectLabor(): any {
+
+        let closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
+
+        let result = [];
+
+        result[0] = closeoutIndirectLaborPage.returnGeneralFormenDescription();
+
+        result[1] = closeoutIndirectLaborPage.returnProjectManagerDescription();
+
+        result[2] = closeoutIndirectLaborPage.returnEstimatorDescription();
+
+        return result;
+
+    };
+
+    public closeoutLaborBreakdownFactoring(): any {
+
+        let closeoutPage = new CloseoutPage();
+
+        let summaryPage = new SummaryPage();
+
+        summaryPage.clickNextCloseoutButton();
+
+        closeoutPage.clickBreakdownFactoringStartButton();
+
+    };
+
+    public verifyCloseoutLaborBreakdownFactoring(): any {
+
+        let closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+        
+        let result = closeoutBreakdownFactoringPage.returnDefiningBreakdownsText();
+
+        return result;
+
+    };
+
+    public closeoutLaborIndirectLaborAddIndirectLabor(): any {
+
+        let closeoutPage = new CloseoutPage();
+        let closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
+
+        closeoutPage.clickIndirectLaborStartButton();
+
+        closeoutIndirectLaborPage.clickAddIndirectLaborButton();
+
+        closeoutIndirectLaborPage.clickSpaceOffToTheRightOfGrid();
+
+    };
+
+    public verifyCloseoutLaborIndirectLaborAddIndirectLabor(): any {
+
+        let closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
+
+        let result = closeoutIndirectLaborPage.returnNewAddIndirectLaborDescription();
+
+        return result;
+
+    };
+
+    public closeoutLaborIndirectLaborDeleteIndirectLabor(): any {
+
+        let closeoutPage = new CloseoutPage();
+        let closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
+
+        closeoutPage.clickIndirectLaborStartButton();
+
+        closeoutIndirectLaborPage.clickDeleteEstimatorTrashCan();
+
+    };
+
+    public verifyCloseoutLaborIndirectLaborDeleteIndirectLabor(): any {
+
+        let closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
+        
+        let result = closeoutIndirectLaborPage.returnIsEstimatorDescriptionPresent();
+
+        return result;
+
+    };
+
+    public closeoutLaborIndirectLaborEditDescription(): any {
+
+        let closeoutPage = new CloseoutPage();
+        let closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
+
+        closeoutPage.clickIndirectLaborStartButton();
+
+        let value = 'NewName'
+        closeoutIndirectLaborPage.enterValueInEstimatorDescription(value);
+
+        closeoutIndirectLaborPage.clickSpaceOffToTheRightOfGrid();
+
+    };
+
+    public verifyCloseoutLaborIndirectLaborEditDescription(): any {
+
+        let closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
+        
+        let result = closeoutIndirectLaborPage.returnEstimatorDescription();
+
+        return result;
+
+    };
+
+    public closeoutLaborIndirectLaborTotalIndirectLaborHours(): any {
+
+        let closeoutPage = new CloseoutPage();
+        let closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
+
+        closeoutPage.clickIndirectLaborStartButton();
+
+        let generalForemanHours = '11.111';
+        closeoutIndirectLaborPage.enterValueInGeneralForemanHours(generalForemanHours);
+
+        closeoutIndirectLaborPage.clickSpaceOffToTheRightOfGrid();
+
+        let projectManagerHours = '22.222';
+        closeoutIndirectLaborPage.enterValueInProjectManagerHours(projectManagerHours);
+
+        closeoutIndirectLaborPage.clickSpaceOffToTheRightOfGrid();
+
+        let estimatorHours = '33.333';
+        closeoutIndirectLaborPage.enterValueInEstimatorHours(estimatorHours);
+
+        closeoutIndirectLaborPage.clickSpaceOffToTheRightOfGrid();
+
+    };
+
+    public verifyCSloseoutLaborIndirectLaborTotalIndirectLaborHours(): any {
+
+        let closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
+        
+        let result = closeoutIndirectLaborPage.returnTotalIndirectLaborHours();
+
+        return result;
+        
     };
 
 }; // end CloseoutHelper

@@ -15,7 +15,7 @@ import { ItemFormGrandRowComponent } from "../item-form-grand-row/item-form-gran
 import { TwineCommonModule } from "../../../common/twine-common.module"
 import { ItemRowContainerComponent } from "./ItemRowContainerComponent"
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
-import { ItemRow, ItemRowCollections, GrandCostItem } from "../ItemRowContainer/item-row";
+import { ItemRow, ItemRowCollections, ItemUpdate, GrandCostItem } from "../ItemRowContainer/item-row";
 import { Expanded } from "../ItemsContainer/ItemsContainerComponent";
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costtype-row/costtype-templates';
@@ -24,6 +24,7 @@ import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM } from "apps/twineui/src/app/viewModel/costtype";
 import { TabsComponent } from "../../../common/tabs/TabsComponent";
 import { RowHelperColors } from '../../../utils/row-helper/row-helper';
+
 
 describe(ItemRowContainerComponent.name, () => {
   let comp: ItemRowContainerComponent;
@@ -85,6 +86,12 @@ describe(ItemRowContainerComponent.name, () => {
 
   it("should have default UI items", () => {
     const helper = new TestHelper(fixture.debugElement);
+
+    // Select and expand the row
+    //comp.itemRow.isExpanded = true;
+    comp.expanded.itemRow = comp.itemRow;
+    fixture.detectChanges();
+    
     // Must have these
     helper.mustHaveIds([comp.id, `${comp.id}-tab1`, `${comp.id}-tab2`/*, `${comp.id}-nocost`*/, `irmm-${comp.item.id}`]);
     // Right tab states
@@ -97,7 +104,12 @@ describe(ItemRowContainerComponent.name, () => {
   });
 
   it("can go to 2nd tab", () => {
-      comp.tabsComp.selectTab(comp.tabsComp.tabs[1]);
+    // Select and expand the row
+    //comp.itemRow.isExpanded = true;
+    comp.expanded.itemRow = comp.itemRow;
+    fixture.detectChanges();
+
+    comp.tabsComp.selectTab(comp.tabsComp.tabs[1]);
       fixture.detectChanges();
 
       expect(comp.tabsComp.tabs[0].active).toBeFalsy();
@@ -118,7 +130,7 @@ describe(ItemRowContainerComponent.name, () => {
     });
 
     // Select and expand the row
-    comp.itemRow.isExpanded = true;
+    //comp.itemRow.isExpanded = true;
     comp.expanded.itemRow = comp.itemRow;
 
     fixture.detectChanges();
