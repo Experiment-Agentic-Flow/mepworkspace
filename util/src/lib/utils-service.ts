@@ -1,13 +1,13 @@
 import {
   Property,
   FilterItem,
-  DataAccessMsdsService,
-  SelectableItem
+  DataAccessMsdsService
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { Injectable } from '@angular/core';
 import { SelectableProperties } from './selectable-properties';
 import './array.extend';
-import { categories } from '@contentselectorworkspacenew/es/util';
+import { categories } from './util-data';
+import { SelectableItem } from './selectable-item';
 
 @Injectable()
 export class UtilsService {

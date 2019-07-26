@@ -4,7 +4,7 @@ import {
   FilterItem,
   Property
 } from '@contentselectorworkspacenew/shared/data-access-msds';
-import { SelectableProperties } from '../utils/selectable-properties';
+import { SelectableProperties } from '@contentselectorworkspacenew/es/util';
 
 export const changeDiscipline = createAction(
   '[Filters] ChangeDiscipline',
