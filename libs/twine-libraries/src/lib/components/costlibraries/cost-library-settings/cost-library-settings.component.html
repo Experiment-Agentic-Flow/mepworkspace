@@ -1,21 +1,24 @@
 <!-- Header row -->
-<div class="row m-0 p-0 mt-3 d-flex flex-row justify-content-between centerVertical">
-    <div class="col-xs-6 m-0 p-0">
-        <h1 *ngIf="library && !isEditing" id="costLibraryName" id="name-header">{{library.name}}</h1>
-        <text-input *ngIf="library && isEditing" 
-            [id]="'name-editor'" #nameEditor
-            [textInput]="name"            
-            label="Cost Library Name"
-            i18n-bind-label="Cost Library Name Label@@CostLibrarySettingsComponent_CostLibraryNameLabel"
-            placeHolder="Cost Library Name"
-            [maxLength]="consts.maxLengths.costLibraryName + 1"
-            [isCssTextInput]="true"
-            (initialized)="nameEditor.autoFocus(false)"
-            (editingComplete)="changeName()"
-            (focusout)="onFocusOut()"></text-input>
+<div class="row m-0 p-0 mt-3 d-flex flex-row align-items-center">
+    <div class="col m-0 p-0">
+        <!-- Move it a bit left -->
+        <h1 id="costLibraryName" style="font-size: 20px; margin-left: -6px">
+            <text-input 
+                [id]="'name-'"
+                [textInput]="name"
+                bind-placeHolder="'Enter a name...'"
+                i18n-bind-placeHolder="Placeholder for Header Name@@CostLibrarySettingsComponent_CostLibraryNamePlaceholder"
+                [isCssMedium]="true"
+                [maxLength]="consts.maxLengths.costLibraryName + 1"
+                [title]="toolTipLibraryName"
+                [isCssNoBorder]="true"
+                [escapeKeyReverts]="true"
+                (editingComplete)="changeName()">
+            </text-input>
+        </h1>
     </div>
     <div class="col-xs-6 m-0 p-0" id="edit-btn">
-        <i class="ticons ticons-edit cost-library-settings-edit" (click)="isEditing = true" tabindex="0"></i>
+        <i class="ticons ticons-edit cost-library-settings-edit" tabindex="0" (click)="beginEdit()" (keyup)="onTabKeyEsc($event)"></i>
     </div>
 </div>
 <!-- Details row -->
