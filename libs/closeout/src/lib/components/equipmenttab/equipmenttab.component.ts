@@ -146,14 +146,6 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
     this.added = true;
   }
 
-  onCellPrepared(e) {
-
-    // e.column.dataField preferred over e.columnIndex
-    if (e.rowType === 'data' && (e.column.dataField === 'initialTotal' || e.column.dataField === 'adjustedTotal')) {
-      e.cellElement.bgColor = '#f7f8fa';
-    }
-  }
-
   //devnote: https://www.devexpress.com/Support/Center/Question/Details/T665541/datagrid-how-to-select-all-text-in-editor
   //https://stackblitz.com/edit/angular-5m1gyj?file=src%2Fapp%2Fapp.component.html
   //** */https://www.devexpress.com/Support/Center/Question/Details/T494474/dxdatagrid-how-to-select-all-text-when-a-cell-is-focused

@@ -101,6 +101,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   scaleChangedReload = false;
   activeScaleSub: any;
   currentRotation = 0;
+  auditTrail$ = this.takeoffFacade.auditTrail$;
 
   collapseVisible = true;
   constructor(

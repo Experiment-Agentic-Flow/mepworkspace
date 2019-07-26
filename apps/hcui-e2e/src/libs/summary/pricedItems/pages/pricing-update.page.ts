@@ -9,6 +9,7 @@ export class PricingUpdatePage {
     updatePricesButton = browser.element(by.css('[data-test="update-prices"]'))
     pricingUpdateInfoBoxBody = this.pricingUpdateInfoBox.element(by.className('info-box-body'));
     pricingUpdateHeader = browser.element(by.css('[data-test="header-text"]'));
+    priceUpdateSuccessMessage = browser.element(by.css('[data-test="price-update-success"]'));
 
     isLinkOrElementDisplayed(linkOrElement) {
         return linkOrElement.isDisplayed().then(()=>{
