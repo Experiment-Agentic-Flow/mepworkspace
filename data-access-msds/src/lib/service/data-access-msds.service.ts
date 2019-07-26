@@ -3,7 +3,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { ProductLine } from '../models/productline';
 import { FilterItem } from '../..';
 import { of, Observable } from 'rxjs';
-import { map, reduce, concatMap, startWith } from 'rxjs/operators';
+import { map, reduce, concatMap, startWith, mergeMap } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
@@ -49,68 +49,75 @@ export class DataAccessMsdsService {
   }
 
   /**
+   * Gets manufacturers
+   * @returns manufacturers
+   */
+  getManufacturersQueryResult(
+    discipline: string,
+    fitting: string
+  ): Observable<any> {
+    const url =
+      'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/ManufacturerCollections/list?CurrentPage=1&ItemsOnPage=500';
+    return this.getBatchData(url);
+  }
+
+  /**
    * Gets product lines
    * @returns product lines
    */
-  getProductLines(
+  getProductLinesQueryResult(
     discipline: string,
     fitting: string
   ): Observable<Array<ProductLine>> {
     const url =
       'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/ProductLineCollections/list?CurrentPage=1&ItemsOnPage=500';
 
-    const list: Array<ProductLine> = new Array<ProductLine>();
-    this.getBatchData(url).subscribe(data => {
-      const queryResult = data;
-
-      if (!queryResult || queryResult.length < 1) {
-        return list;
-      }
-
-      for (const entry of queryResult) {
-        const itemData = this.getJsonProperty(entry, 'attributeSets.item.data');
-        const element: ProductLine = {
-          id: this.getJsonProperty(entry, 'id'),
-          name: this.getJsonProperty(itemData, 'name'),
-          manufacturerId: this.getJsonProperty(itemData, 'manufacturer')
-        };
-        list.push(element);
-      }
-    });
-    return of(list);
+    return this.getBatchData(url);
   }
 
   /**
-   * Gets manufacturers
-   * @returns manufacturers
+   * Maps data to product line
+   * @param queryResult
+   * @returns data to product line
    */
-  getManufacturers(
-    discipline: string,
-    fitting: string
-  ): Observable<Array<FilterItem>> {
-    const url =
-      'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/ManufacturerCollections/list?CurrentPage=1&ItemsOnPage=500';
-    return this.readDataFromApi(url);
+  mapProductLines(queryResult: any): Array<ProductLine> {
+    const list: Array<ProductLine> = new Array<ProductLine>();
+    if (!queryResult || queryResult.length < 1) {
+      return list;
+    }
+
+    for (const entry of queryResult) {
+      const itemData = this.getJsonProperty(entry, 'attributeSets.item.data');
+      const element: ProductLine = {
+        id: this.getJsonProperty(entry, 'id'),
+        name: this.getJsonProperty(itemData, 'name'),
+        manufacturerId: this.getJsonProperty(itemData, 'manufacturer')
+      };
+      list.push(element);
+    }
+    return list;
   }
 
-  private readDataFromApi(url: string): Observable<Array<FilterItem>> {
+  /**
+   * Maps data to filter item
+   * @param queryResult
+   * @returns
+   */
+  mapFilterItems(queryResult: any) {
     const list: Array<FilterItem> = new Array<FilterItem>();
-    this.getBatchData(url).subscribe(data => {
-      const queryResult = data;
-      if (!queryResult || queryResult.length < 1) {
-        return list;
-      }
+    if (!queryResult || queryResult.length < 1) {
+      return list;
+    }
 
-      for (const entry of queryResult) {
-        const itemData = this.getJsonProperty(entry, 'attributeSets.item.data');
-        const element: FilterItem = {
-          id: this.getJsonProperty(entry, 'id'),
-          name: this.getJsonProperty(itemData, 'name')
-        };
-        list.push(element);
-      }
-    });
-    return of(list);
+    for (const entry of queryResult) {
+      const itemData = this.getJsonProperty(entry, 'attributeSets.item.data');
+      const element: FilterItem = {
+        id: this.getJsonProperty(entry, 'id'),
+        name: this.getJsonProperty(itemData, 'name')
+      };
+      list.push(element);
+    }
+    return list;
   }
 
   /**
@@ -154,7 +161,7 @@ export class DataAccessMsdsService {
       pageNumber: 1
     }).pipe(
       map(batch => ({
-        data: batch['data']
+        data: batch.value.data
       })),
       reduce((accumulated, newBatch) => {
         if (accumulated) {
@@ -174,7 +181,7 @@ export class DataAccessMsdsService {
    */
   private batchGet(getter: any, params: any): Observable<any> {
     return getter(params).pipe(
-      concatMap(result => {
+      map(result => {
         if (!result['nextParams'] || !result['nextParams']['pageToken']) {
           return of(result);
         } else {
