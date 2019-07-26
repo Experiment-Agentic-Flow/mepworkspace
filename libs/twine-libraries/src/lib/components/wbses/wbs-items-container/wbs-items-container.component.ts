@@ -8,34 +8,13 @@ import {
   ChangeDetectorRef,
   SimpleChanges
 } from '@angular/core';
-import { SystemwbsesFacade, CostCenter } from '@hcworkspace/twine-persist';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { WbsTypeDto } from '../../../../../../../apps/twineui/src/app/dto/wbstype';
-import { WbsItemRowComponent } from '../wbs-item-row/wbs-item-row.component';
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 import { DropdownItem } from '../../../common/BaseDropdown';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
 import 'rxjs/add/operator/map';
-import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
-import { Router } from '@angular/router';
-import { Key } from 'wijmo/wijmo';
-import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
-import { ItemRow } from '../../costlibraries/ItemRowContainer/item-row';
-import { ItemVM as Item } from 'apps/twineui/src/app/viewModel/item';
-import { RowHelper, ItemRowService } from '../../../utils/row-helper/row-helper';
 import { WbsVM as WbsItem, WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
-import { LibraryDataVM } from 'apps/twineui/src/app/viewModel/librarydata';
-import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
-import { SnackbarService } from '../../../common/snackbar/SnackbarService';
-import { ItemFormItemRowComponent } from '../../costlibraries/item-form-item-row/item-form-item-row.component';
-import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../../common/snackbar/SnackbarEntry';
-import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
-import { CostDto } from 'apps/twineui/src/app/dto/cost';
-import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
-import { CostVM } from 'apps/twineui/src/app/viewModel/cost';
-import { FieldUtils } from '../../../utils/fieldutils/fieldutils';
-import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
 import { HierarchyLevel } from '../../costlibraries/wbs-create/wbs-create.component';
 
 @Component({

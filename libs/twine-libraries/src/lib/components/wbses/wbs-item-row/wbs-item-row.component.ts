@@ -1,25 +1,8 @@
 import { Component, OnInit, ViewChild, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
-import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
-import { ErrorMessagesComponent } from '../../../common/errormessages/ErrorMessagesComponent';
 import { DropdownItem } from '../../../common/BaseDropdown';
-// tslint:disable-next-line: nx-enforce-module-boundaries
-import { WbsTypeDto } from '../../../../../../../apps/twineui/src/app/dto/wbstype';
-import { Router } from '@angular/router';
-import { SystemwbsesFacade, WbsService } from '@hcworkspace/twine-persist';
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
-import { Guid } from 'guid-typescript';
-import { ComboBoxComponent } from '../../../common/combobox/ComboBoxComponent';
-import { Key, DataType } from 'wijmo/wijmo';
-import { DataEntryLogic, DataEntryInfo, DataEntryMode } from '../../../common/DataEntryLogic';
-import { ItemRow } from '../../costlibraries/ItemRowContainer/item-row';
-import { ItemVM } from 'apps/twineui/src/app/viewModel/item';
-import { ItemRowService } from '../../../utils/row-helper/row-helper';
-import { Subscription } from 'rxjs';
-import { FieldUtils } from '../../../utils/fieldutils/fieldutils';
-import { TextInputRules } from '../../../utils/textinputrules/textinputrules';
-import { ItemDto } from 'apps/twineui/src/app/dto/item';
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 import { WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
