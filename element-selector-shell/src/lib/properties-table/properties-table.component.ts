@@ -1,8 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 import * as fromESState from '../+state/es-shell.reducer';
-import { UtilsService } from '../utils/utils-service';
-import { SelectableProperties } from '../utils/selectable-properties';
+import { UtilsService } from '@contentselectorworkspacenew/es/util';
+import { SelectableProperties } from '@contentselectorworkspacenew/es/util';
 import { Property } from 'libs/shared/data-access-msds/src/lib/models/property';
 import { Subscription } from 'rxjs';
 import { categories } from '@contentselectorworkspacenew/es/util';
