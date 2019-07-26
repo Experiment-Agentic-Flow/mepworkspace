@@ -6,8 +6,9 @@ import {
 import { Injectable } from '@angular/core';
 import { SelectableProperties } from './selectable-properties';
 import './array.extend';
-import { categories } from './util-data';
 import { SelectableItem } from './selectable-item';
+import { categories } from './util-data';
+import { Observable, of } from 'rxjs';
 
 @Injectable()
 export class UtilsService {
@@ -26,31 +27,32 @@ export class UtilsService {
     return categoriesList;
   }
 
-  //TODO : return SelectableProperty[] when getCollectionList returns an Observable
-  async getSelectableProperties(
+  getSelectableProperties(
     fitting: string,
     productLine: string
-  ): Promise<SelectableProperties> {
+  ): Observable<SelectableProperties> {
     let properties = categories.get(fitting);
-    let components = await this.service.getCollectionList(fitting, productLine);
+    let components = [];
+    let selectableItems: SelectableProperties = {};
 
-    if (components && properties) {
-      let selectbaleItems: SelectableProperties = {};
-      components.data.forEach((component: any) => {
-        properties.forEach(property => {
-          this.populatePropertySet(property, component, selectbaleItems);
+    this.service.getCollectionList(fitting, productLine).subscribe(data => {
+      components = data;
+
+      if (components && properties) {
+        components.forEach((component: any) => {
+          properties.forEach(property => {
+            this.populatePropertySet(property, component, selectableItems);
+          });
         });
-      });
 
-      properties.forEach(property => {
-        selectbaleItems[property.propertyName] = selectbaleItems[
-          property.propertyName
-        ].sortSelectableItem();
-      });
-
-      return selectbaleItems;
-    }
-    return {};
+        properties.forEach(prop => {
+          selectableItems[prop.propertyName] = Array.from(
+            selectableItems[prop.propertyName]
+          ).sortSelectableItem();
+        });
+      }
+    });
+    return of(selectableItems);
   }
 
   /**
