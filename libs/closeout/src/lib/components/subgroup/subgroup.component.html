@@ -14,7 +14,7 @@
           </strong>
            
         </div>
-    <div *ngIf="isEditing">
+        <div *ngIf="isEditing">
           <input type="text" [class.error]="!nameEdit.pristine && nameEdit.invalid" data-save="false" required
             pattern=".*\S+.*" mepAutoFocus [(ngModel)]="subGroup.name" #nameEdit="ngModel">
           <div [hidden]="nameEdit.pristine || nameEdit.valid" class="text-danger">Name is required.</div>
@@ -22,10 +22,11 @@
       </div>
     </div>
   </div>
-
+</div>
+<!-- 
   <div class="col-auto icons-tray">
 
     <i class="trimble-button trimble-trash" id="iconDeleteSubGroup" (click)="deleteSubGroup.emit(subGroup.id)">
     </i>
 
-  </div>
+  </div> -->

@@ -116,7 +116,7 @@ describe('Ungrouped Priced Items - Deleting multiple items from takeoff test', (
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     it('Test 1 - ensure that summary page is updated when multiple items are deleted from takeoff', async () => {

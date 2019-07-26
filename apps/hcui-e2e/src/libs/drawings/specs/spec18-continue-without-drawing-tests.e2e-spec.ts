@@ -21,7 +21,7 @@ describe('Continue without drawings tests', () => {
     });
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     });
 
     it('Test 1 - ensure that "continue without drawings" link is displayed for a new estimate', async () => {

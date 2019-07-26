@@ -24,8 +24,6 @@ import { TwineCommonModule } from "libs/twine-libraries/src/lib/common/twine-com
 //import { PerfectScrollbarModule, PerfectScrollbarConfigInterface, PERFECT_SCROLLBAR_CONFIG } from 'ngx-perfect-scrollbar';
 
 import { EstimateSpreadsheetSharedData } from "./services/EstimateSpreadsheetSharedData";
-import { CommandRouter } from "../../../../../../libs/twine-libraries/src/lib/common/services/CommandRouter"
-import { CommandInfo } from "../../../../../../libs/twine-libraries/src/lib/common/services/CommandInfo"
 import { ViewState } from "./view/ViewState";
 import { MessageService } from "../../../common/messaging/MessageService";
 
@@ -38,7 +36,6 @@ import { ContextPanelModule } from "./ContextPanelModule"
 import { PageComponent } from "./components/PageComponent";
 import { SpreadsheetComponent } from "./components/SpreadsheetComponent";
 import { MenuComponent } from "./components/MenuComponent";
-import { MoreComponent } from "./components/MoreComponent"
 import { MultiUserComponent } from "./components/MultiUserComponent"
 import { PanelToolbarComponent } from "./components/PanelToolbarComponent";
 import { ViewEditorComponent } from "./components/ViewEditorComponent";
@@ -96,7 +93,6 @@ import { SpreadsheetColumnsSvgCollection } from "./images/SpreadsheetColumnsSvgC
         SpreadsheetComponent,
         MenuComponent,
         MultiUserComponent,
-        MoreComponent,
         //ToolbarComponent,
         PanelToolbarComponent,
         ViewEditorComponent,

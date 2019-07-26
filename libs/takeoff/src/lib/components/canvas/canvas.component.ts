@@ -137,7 +137,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
         }
 
         if (propName === 'rotationChange' && !changedProp.isFirstChange()) {
-          this.currentRotation = 0;
+         // this.currentRotation = 0;
           this.processDrawingChange(this.activeDrawing);
         }
       }
@@ -224,13 +224,15 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
 
   processDrawingChange(drawing) {
     if (drawing.rotation !== this.currentRotation && this.activeAnnotations.objects.length ===0) {
-      console.log('canvas drawingChanged handler');
-      const drawingInfo = {
-        imagePath: drawing.imagePath,
-        rotation: drawing.rotation
-      };
       this.currentRotation = drawing.rotation;
-      this.MEPCanvas.rotateDrawing(drawingInfo);
+      this.clearAnnotations();
+      // console.log('canvas drawingChanged handler');
+      // const drawingInfo = {
+      //   imagePath: drawing.imagePath,
+      //   rotation: drawing.rotation
+      // };
+
+      // this.MEPCanvas.rotateDrawing(drawingInfo);
     }
   }
 

@@ -1,4 +1,5 @@
-<div [ngClass]="costType.isNewCostType ? 'row-header-new' : 'row-header'" (focusout)="ValidateDataBlur($event,textCostCategory,comboBoxCostType)">
+<!-- ValidateDataBlur has problem referencing comboBoxCostType which is undefined yet: -->
+<div [ngClass]="costType.isNewCostType ? 'row-header-new' : 'row-header'" (focusout)="ValidateDataBlur($event,textCostCategory)">
     <div class="row align-items-center w-100 ml-0" 
          style="height: 56px; font-size: 14px; border-bottom: 1px solid #E2E2E7;">    
       <div class="col-4" style="width: 294px; padding-left: 3rem;" [ngClass]= "isEnabled?'disabledExistingRows':'enabledExistingDiv'">
@@ -18,23 +19,36 @@
         </text-input> 
       </div>
       <div class="col-4" style="width: 360px; ">
-        <div id='cost-types' style="height: 56px; cursor: pointer" [ngClass]= "isEnabled?'disabledExistingRows':'enabledExistingDiv'">
-          <combo-box #comboBoxCostType [id]="'costtype-' + costType.id" (OnFocusOutEvent)="applyNameChanges()" (OnValidateSelectedValue) ="validateCostTypeOrder($event)"
-                     [userOption]="false"
-                     [isSelected]="true"
-                     [includeMagicLabel]="false"
-                     bind-placeHolder="'Select a cost type...'"
-                     icon="wizard:chevrondown"
-                     [source]="costTypesTemplates"
-                     [selectedValue]="costTypeTemplate ? costTypeTemplate.id : undefined"
-                     (onSelected)="templateComboBoxChanged($event)"
-                     [itemListWidth]="'590px'"
-                     [changeStyle]="true"
-                     [disabled]="false"
-                     [cssBorderBottom]="borderBottom"
-                     [isErrorchangeStyle]= "true"
-                     textAlign= "left">
-        </combo-box>
+        <div id='cost-types' style="height: 56px; cursor: pointer; padding: 1px" [ngClass]= "isEnabled?'disabledExistingRows':'enabledExistingDiv'">
+          <combo-box 
+            *ngIf="!useBsCombo"
+            #comboBoxCostType
+            [id]="'costtype-' + costType.id" 
+            [userOption]="false"
+            [isSelected]="true"
+            [includeMagicLabel]="false"
+            bind-placeHolder="'Select a cost type...'"
+            icon="wizard:chevrondown"
+            [source]="costTypesTemplates"
+            [selectedValue]="costTypeTemplate ? costTypeTemplate.id : undefined"
+            (onSelected)="templateComboBoxChanged($event)"
+            [itemListWidth]="'590px'"
+            [changeStyle]="true"
+            [disabled]="false"
+            [cssBorderBottom]="borderBottom"
+            [isErrorchangeStyle]="true"
+            textAlign="left"
+            (OnFocusOutEvent)="applyNameChanges()" (OnValidateSelectedValue)="validateCostTypeOrder($event)">
+          </combo-box>
+          
+          <!-- TODO: Handle focusout and OnItem -->
+          <bs-combo-box *ngIf="useBsCombo"
+            [id]="'costtype-' + costType.id" #comboBoxCostType
+            [itemsSource]="costTypesTemplates" [selectedValue]="costTypeTemplate ? costTypeTemplate.id : undefined"
+            height="50px" width="100%" menuWidth="100%" bind-placeholder="'Select a cost type...'"
+            icon="wizard:chevrondown" iconColor="#009AD9" iconSize="24px">
+            <!-- icon="arrow_drop_down" fontIcon="true" [disabled]="true"-->
+          </bs-combo-box>
       </div>
     </div>
     <!-- <div class="col-1"></div> -->

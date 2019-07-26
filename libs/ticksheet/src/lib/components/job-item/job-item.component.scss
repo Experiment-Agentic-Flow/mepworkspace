@@ -21,3 +21,11 @@
 .noPadding{
     padding: 0;
 }
+
+::ng-deep form #jobItemForm .dx-item .dx-item-content .dx-first-col {
+    padding-right: 0px;
+}
+
+::ng-deep form #jobItemForm .dx-item .dx-item-content .dx-item .dx-item-content .form-row {
+    margin-bottom: 0px;
+}

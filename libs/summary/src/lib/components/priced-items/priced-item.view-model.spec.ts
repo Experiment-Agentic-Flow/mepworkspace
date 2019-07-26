@@ -1,4 +1,4 @@
-import { PricedItemViewModel } from "./priced-item.view-model";
+import { PricedItemViewModel, round } from "./priced-item.view-model";
 
 describe('Priced Item View Model', () => {
 
@@ -102,33 +102,33 @@ describe('Priced Item View Model', () => {
 
   describe('sortableSize', () => {
     const testData = [
-    { value: '1/100', expected: 100 },
-    { value: '1/2', expected: 5000 },
-    { value: '3/4', expected: 7500 },
-    { value: '3/4 x 1/2', expected: 7500.05 },
-    { value: '3/4 x 1/2 x 1/2', expected: 7500.055 },
-    { value: '3/4 x 1/2 x 4/6', expected: 7500.0567 },
-    { value: '3/4 x 1/2 x 5/6', expected: 7500.0584 },
-    { value: '1 x 1/4', expected: 10000.025 },
-    { value: '1 x 1/4 x 1/4', expected: 10000.0275 },
-    { value: '1 x 1/4 x 2/4', expected: 10000.03 },
-    { value: '1 x 1/4 x 3/4', expected: 10000.0325 },
-    { value: '1 x 1/3 x 1/2', expected: 10000.0384 },
-    { value: '1 x 1/2', expected: 10000.05 },
-    { value: '1 x 3/4', expected: 10000.075 },
-    { value: '1 x 200', expected: 10020 },
-    { value: '1 x 2000', expected: 10200 },
-    { value: '1 - 1/2', expected: 15000 },
-    { value: '1 - 1/2 x 1', expected: 15000.1 },
-    { value: '1 - 1/2 x 1000', expected: 15100 },
-    { value: '2 x 1- 1/4', expected: 20000.125 },
-    { value: '2 x 1- 1/2', expected: 20000.15 },
-    { value: '4', expected: 40000 },
-    { value: '12junk', expected: 120000 },
-    { value: '20 x 15 x 14', expected: 200001.6401 },
-    { value: '20 x 15 x 14.5', expected: 200001.645 },
-    { value: '20 x 15 x 15', expected: 200001.65 },
-    { value: 'junk', expected: NaN }
+      { value: '1/100', expected: '000000.010000x000000.000000x000000.000000' },
+      { value: '1/2', expected: '000000.500000x000000.000000x000000.000000' },
+      { value: '3/4', expected: '000000.750000x000000.000000x000000.000000' },
+      { value: '3/4 x 1/2', expected: '000000.750000x000000.500000x000000.000000' },
+      { value: '3/4 x 1/2 x 1/2', expected: '000000.750000x000000.500000x000000.500000' },
+      { value: '3/4 x 1/2 x 4/6', expected: '000000.750000x000000.500000x000000.666667' },
+      { value: '3/4 x 1/2 x 5/6', expected: '000000.750000x000000.500000x000000.833333' },
+      { value: '1 x 1/4', expected: '000001.000000x000000.250000x000000.000000' },
+      { value: '1 x 1/4 x 1/4', expected: '000001.000000x000000.250000x000000.250000' },
+      { value: '1 x 1/4 x 2/4', expected: '000001.000000x000000.250000x000000.500000' },
+      { value: '1 x 1/4 x 3/4', expected: '000001.000000x000000.250000x000000.750000' },
+      { value: '1 x 1/3 x 1/2', expected: '000001.000000x000000.333333x000000.500000' },
+      { value: '1 x 1/2', expected: '000001.000000x000000.500000x000000.000000' },
+      { value: '1 x 3/4', expected: '000001.000000x000000.750000x000000.000000' },
+      { value: '1 x 200', expected: '000001.000000x000200.000000x000000.000000' },
+      { value: '1 x 2000', expected: '000001.000000x002000.000000x000000.000000' },
+      { value: '1 - 1/2', expected: '000001.500000x000000.000000x000000.000000' },
+      { value: '1 - 1/2 x 1', expected: '000001.500000x000001.000000x000000.000000' },
+      { value: '1 - 1/2 x 1000', expected: '000001.500000x001000.000000x000000.000000' },
+      { value: '2 x 1- 1/4', expected: '000002.000000x000001.250000x000000.000000' },
+      { value: '2 x 1- 1/2', expected: '000002.000000x000001.500000x000000.000000' },
+      { value: '4', expected: '000004.000000x000000.000000x000000.000000' },
+      { value: '12junk', expected: '000012.000000x000000.000000x000000.000000' },
+      { value: '20 x 15 x 14', expected: '000020.000000x000015.000000x000014.000000' },
+      { value: '20 x 15 x 14.5', expected: '000020.000000x000015.000000x000014.500000' },
+      { value: '20 x 15 x 15', expected: '000020.000000x000015.000000x000015.000000' },
+      { value: 'junk', expected: '000000.000000x000000.000000x000000.000000' }
     ];
 
     for(let i = 0; i < testData.length; i++) {
@@ -139,12 +139,22 @@ describe('Priced Item View Model', () => {
         item.addItem(<any>{ size: data.value })
 
         const result = item.sortableSize;
-        if(Number.isNaN(data.expected)) {
-          expect(result).toBeNaN();
-        }
-        else {
-          expect(result).toBe(data.expected);
-        }
+        expect(result).toBe(data.expected);
+      });
+    }
+  });
+
+  describe('round', () => {
+    const testData = [
+      { value: 8.88, expected: 8.88 },
+      { value: 1.005, expected: 1.01 },
+      { value: 1000.005, expected: 1000.01 }
+    ];
+
+    for(let i = 0; i < testData.length; i++) {
+      it(`should round ${testData[i].value} to ${testData[i].expected}`, () => {
+        const result = round(testData[i].value, 2);
+        expect(result).toBe(testData[i].expected);
       });
     }
   });

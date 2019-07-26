@@ -21,7 +21,7 @@ describe('Navigation header displays selected estimate name tests', () => {
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     });
 
     it('Test 1 - Should display the selected estimate name in the central navigation header when the systems/picklist route is active', () => {
