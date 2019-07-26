@@ -1,0 +1,29 @@
+import{ browser, by } from 'protractor';
+import { browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
+
+
+export class TicksheetPage {
+    drawingSelectBox = browser.element(by.id('drawingSelect'));
+    manageDrawingsOption = this.drawingSelectBox.element(by.css('[data-test="manage-drawings-option"]'));
+    cancelChangesButton = browser.element(by.css('[data-test="cancel-changes"]'));
+    saveChangesButton = browser.element(by.css('[data-test="save-changes"]'));
+    manageDrawingsPopUp = browser.element(by.css('div[class^="dx-overlay-content dx-popup-normal dx-resizable"]'))
+    dropDowList = this.drawingSelectBox.element(by.css('ng-dropdown-panel[class="ng-dropdown-panel ng-select-bottom"]'))
+
+    async clickManageDrawingsOption() {
+      await this.manageDrawingsOption.click();
+      await browserWaitUntilVisibilityOf(this.saveChangesButton, 12000);
+    }
+
+    async isManageDrawingsPopUpDisplayed() {
+      return this.manageDrawingsPopUp.isDisplayed();
+    }
+
+    async clickSelectDrawingBox() {
+      await this.drawingSelectBox.click();
+      await browserWaitUntilVisibilityOf(this.dropDowList, 10000);
+    }
+    
+ 
+}
+

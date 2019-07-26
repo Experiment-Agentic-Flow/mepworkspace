@@ -195,8 +195,8 @@ export class DrawingsPage {
         });
     }
 
-    clickDeleteDrawingButton(rowNumber) {
-        this.getDeleteDrawingButtonElement(rowNumber).click();
+    async clickDeleteDrawingButton(rowNumber) {
+        await this.getDeleteDrawingButtonElement(rowNumber).click();
     }
 
     clearSearchBox() {
