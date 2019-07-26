@@ -30,4 +30,14 @@ export class BrowserWaitHelper {
         const EC = protractor.ExpectedConditions;
         browser.wait(EC.elementToBeClickable(ele), 5000);
     }
+
+    //Method to chain a number of expected conditions using 'or'
+    waitForExpectedConditionsUsingOr(ele, txt1, txt2): any {
+        const EC = protractor.ExpectedConditions;
+        const containsEC1 = EC.textToBePresentInElementValue(ele, txt1);
+        const containsEC2 = EC.textToBePresentInElementValue(ele, txt2);
+        browser.wait(EC.or(containsEC1, containsEC2),1000);
+
+    }
+
 }
