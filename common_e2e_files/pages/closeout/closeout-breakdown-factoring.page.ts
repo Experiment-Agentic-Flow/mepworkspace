@@ -119,5 +119,14 @@ export class CloseoutBreakdownFactoringPage {
         return this.systemBreakdownText.isPresent();
 
     };
+
+    public returnIsDrawingBreakdownTextPresent(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilInvisibilityOf(CloseoutBreakdownFactoringPage.timeout, this.drawingBreakdownText);
+
+        return this.drawingBreakdownText.isPresent();
+
+    };
  
 }; // end CloseoutBreakdownFactoringPage
