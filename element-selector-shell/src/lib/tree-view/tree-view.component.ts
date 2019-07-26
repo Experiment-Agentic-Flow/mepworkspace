@@ -13,6 +13,7 @@ import * as fromESShellAction from './../+state/es-shell.actions';
 export class TreeViewComponent implements OnInit {
   manufacturers: Array<Manufacturer> = [];
   sub: Subscription;
+  selectedProductLineId: string = '';
   readonly unspecifiedManufacturerName = 'Unspecified';
   readonly genericManufacturerName = 'Generic';
 
@@ -64,16 +65,13 @@ export class TreeViewComponent implements OnInit {
    * @param event
    */
   selectItem(event) {
-    event.component.expandItem(event.node.key);
     let itemData = event.itemData;
-    var selectedProductLineId;
     if (!itemData.productLineList) {
-      selectedProductLineId = itemData.id;
-    }
-    if (selectedProductLineId) {
+      this.selectedProductLineId =
+        itemData.id === this.selectedProductLineId ? '' : itemData.id;
       this.filtersStore.dispatch(
         fromESShellAction.changeProductLine({
-          newSelectedProductLine: selectedProductLineId
+          newSelectedProductLine: this.selectedProductLineId
         })
       );
     }
