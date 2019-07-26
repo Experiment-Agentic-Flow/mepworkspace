@@ -1,11 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 import * as fromESState from '../+state/es-shell.reducer';
-import { UtilsService } from '@contentselectorworkspacenew/es/util';
 import { SelectableProperties } from '@contentselectorworkspacenew/es/util';
 import { Property } from 'libs/shared/data-access-msds/src/lib/models/property';
 import { Subscription } from 'rxjs';
-import { categories } from '@contentselectorworkspacenew/es/util';
 
 @Component({
   selector: 'contentselectorworkspacenew-properties-table',
@@ -20,10 +18,7 @@ export class PropertiesTableComponent implements OnInit {
   properties: Property[];
   sub: Subscription;
 
-  constructor(
-    private store: Store<fromESState.SelectablePropertiesState>,
-    private readonly utilsService: UtilsService
-  ) {}
+  constructor(private store: Store<fromESState.SelectablePropertiesState>) {}
 
   ngOnInit() {
     this.sub = this.store
@@ -32,18 +27,6 @@ export class PropertiesTableComponent implements OnInit {
         this.properties = data.selectablePropertiesHeader;
         this.selectableProperties = data.selectablePropertiesContent;
       });
-
-    /*
-    this.sub = this.store
-      .pipe(select(fromESState.))
-      .subscribe(async selectedData => {
-        this.properties = categories.get(selectedData.fitting);
-        this.selectableProperties = {};
-        this.selectableProperties = await this.utilsService.getSelectableProperties(
-          selectedData.fitting,
-          selectedData.productline
-        );
-      });*/
   }
 
   ngOnDestroy() {
