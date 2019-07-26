@@ -692,7 +692,7 @@ export class CloseoutHelper {
 
     };
 
-    public closeoutLaborBreakdownFactoringAddDrawingBreakdown(): any {
+    private helperToGetToBreakdownFactoringPage(): any {
 
         let uploadDrawingsPage = new UploadDrawingsPage();
         let systemsPicklistPage = new SystemsPicklistPage();
@@ -727,6 +727,12 @@ export class CloseoutHelper {
 
     };
 
+    public closeoutLaborBreakdownFactoringAddDrawingBreakdown(): any {
+      
+        this.helperToGetToBreakdownFactoringPage();        
+
+    };
+
     public verifyCloseoutLaborBreakdownFactoringAddDrawingBreakdown(): any {
 
         let closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
@@ -757,6 +763,27 @@ export class CloseoutHelper {
 
         return result;
 
+    };
+
+    public closeoutLaborBreakdownFactoringDeleteDrawingBreakdown(): any {
+
+        let closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+        
+        this.helperToGetToBreakdownFactoringPage();
+
+        closeoutBreakdownFactoringPage.clickDeleteBreakdownTrashCanButton();
+
+        closeoutBreakdownFactoringPage.clickRemoveBreakdownConfirmationButton();
+        
+    };
+
+    public verifyCloseoutLaborBreakdownFactoringDeleteDrawingBreakdown(): any {
+
+        let closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+        
+        let result = closeoutBreakdownFactoringPage.returnIsDrawingBreakdownTextPresent();
+
+        return result;
     };
 
 }; // end CloseoutHelper
