@@ -255,6 +255,9 @@ export class DataEntryLogic {
     get widthInPx(): string {
         return this.dataEntryInfo.width + "px";
     }
+    get width(): string {
+        return this.dataEntryInfo.width;
+    }
 
     get isLocked(): boolean {
         return this.dataEntryInfo.isReadOnly || this.dataEntryInfo.locked;
