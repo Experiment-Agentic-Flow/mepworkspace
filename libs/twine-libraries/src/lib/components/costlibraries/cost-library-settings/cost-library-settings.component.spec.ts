@@ -42,15 +42,14 @@ describe(CostLibrarySettingsComponent.name, () => {
 
   it("must have required UI items", () => {
     const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds(["name-header", "edit-btn", `${component.library.id}-attribute-list`, "online-btn"]);
-    helper.cantHaveIds(["name-editor"]);
+    helper.mustHaveIds(["name-", "edit-btn", `${component.library.id}-attribute-list`, "online-btn"]);
 
     expect(helper.getById<HTMLInputElement>("online-btn").checked).toBeFalsy();
 
-    component.isEditing = true;
+    component.beginEdit();
     fixture.detectChanges();
 
-    helper.mustHaveIds(["name-editor"]);
-    helper.cantHaveIds(["name-header"]);
+    expect(document.activeElement).toBeDefined();
+    expect(document.activeElement.id).toBe('name-')
   });
 });
