@@ -45,7 +45,7 @@ describe('Continue without drawings tests', () => {
 
     it('Test 5 - ensure that "continue without drawings" link is displayed when all the drawings are deleted', async () => {
         drawingsPage.clickDeleteDrawingButton(0);
-        deleteDrawingPopUpPage.clickDeleteDrawingOnDeleteDrawingDialogue();
+        deleteDrawingPopUpPage.clickDeleteDrawing();
         browser.refresh();
         browserWaitUntilElementIsClickable(drawingsPage.continueWithoutDrawingsLink, 120000);
         expect(drawingsPage.continueWithoutDrawingsLink.isDisplayed()).toBeTruthy();

@@ -37,7 +37,7 @@ export class RowHelper {
         this.hoveringRow = undefined;
     }
 }
-
+/*
 // Simple service between item rows, but could expand its role as replacement for various outputs, as done by rowCreated.
 @Injectable({ providedIn: "root" })
 export class ItemRowService {
@@ -70,3 +70,4 @@ export class ItemRowService {
         this._expandedItemRow = this._valueChangedItemRow = undefined;
     }
 }
+*/
