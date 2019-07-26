@@ -10,8 +10,8 @@ import {
   FilterItem,
   Property
 } from '@contentselectorworkspacenew/shared/data-access-msds';
-import { SelectableProperties } from '../utils/selectable-properties';
-import { categories } from 'libs/es/util/src/lib/util';
+import { SelectableProperties } from '@contentselectorworkspacenew/es/util';
+import { categories } from '@contentselectorworkspacenew/es/util';
 
 //interfaces
 export interface TreeViewState {
