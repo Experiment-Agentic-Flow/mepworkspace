@@ -234,7 +234,7 @@ it('should check unique before saveing part', () => {
   expect(itemStub.partCheckUnique).toHaveBeenCalled();
 });
 
-it('should check plist name', () => {
+it('should check picklist name', () => {
   spyOn(itemStub, 'picklistNameCheckUnique');
   component.allpicklists = [];
 

@@ -53,6 +53,9 @@ export class CosttypeRowComponent implements OnInit {
   @Input() isEnabled: boolean;
   @Output() hasError = new EventEmitter<Boolean>()
 
+  // ED: Added to fix prod compile error.   
+  @ViewChild('comboBoxCostType') comboBoxCostType: ComboBoxComponent;
+
   //public consts = costTypeConsts;
   moreItems: DropdownItem[] = [];
   public costTypesTemplates: CostTypeTemplate[] = [];
@@ -62,8 +65,12 @@ export class CosttypeRowComponent implements OnInit {
   public costTypeNameMaxLength = CostTypeDto.constraints.name.maxLength;
   public costTypeNameMinLength = CostTypeDto.constraints.name.minLength;
 
+  // Experimental; remove when bs combo is ready
+  useBsCombo = false;
+
   constructor(private costTypesFacade: CosttypesFacade) {
     this.name = new TextInputLogic();
+    // TODO: Use validatorXXX here!
     this.name.validateKey = () => this.validateNameKey();
     this.name.validateBlur = () => this.validateNameBlur();
     this.costTypesFacade.allCosttypes$.subscribe(results => {
@@ -117,25 +124,25 @@ export class CosttypeRowComponent implements OnInit {
     }
   }
 
-  ValidateDataBlur(event: KeyboardEvent, textBoxComponent: any, comboBxComponent: any) {
+  ValidateDataBlur(event: KeyboardEvent, textBoxComponent: any) {
     if (event.keyCode != Key.Tab) {
-      if (!(this.name.hasError && comboBxComponent.hasError)){
-        comboBxComponent.isError = false;
-        comboBxComponent.focused = false;
+      if (!(this.name.hasError && this.comboBoxCostType.hasError)){
+        this.comboBoxCostType.isError = false;
+        this.comboBoxCostType.focused = false;
         this.SaveOrUpdate();
       }
       if (this.name.hasError) {
         return;
       }
-      this.validateCostTypeOrder(comboBxComponent);
-      if (comboBxComponent.hasError && comboBxComponent.selectedText == undefined) {
-        comboBxComponent.focused = true;
+      this.validateCostTypeOrder(this.comboBoxCostType);
+      if (this.comboBoxCostType.hasError && this.comboBoxCostType.selectedText == undefined) {
+        this.comboBoxCostType.focused = true;
       }
       else{
-        comboBxComponent.focused = false;
+        this.comboBoxCostType.focused = false;
       }
-      if (comboBxComponent.selectedText != undefined) {
-        return comboBxComponent.isError = false;
+      if (this.comboBoxCostType.selectedText != undefined) {
+        return this.comboBoxCostType.isError = false;
       }
     }
   }

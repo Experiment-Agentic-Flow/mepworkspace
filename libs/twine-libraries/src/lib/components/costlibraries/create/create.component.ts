@@ -24,6 +24,51 @@ export const CostLibraryCreationComponentConsts = {
   key: 'costlibrary'
 };
 
+export class CostLibraryNameValidator {
+  static validateNameKey(name: TextInputLogic) {
+    if (name.value.length > CostLibraryCreationComponentConsts.maxLengths.costLibraryName) {
+      name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      name.errorArgs = { maxLength: CostLibraryCreationComponentConsts.maxLengths.costLibraryName };
+      return false;
+  }
+
+  if (name.value.length > 0 && name.value.length < CostLibraryCreationComponentConsts.minLengths.LibraryName) {
+      name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+      name.errorArgs = { minLength: CostLibraryCreationComponentConsts.minLengths.LibraryName };
+      return false;
+  }
+
+  name.errorCode = '';
+  return true;
+  }
+
+  static validateNameBlur(name: TextInputLogic) {
+    if (!name.hasValue || name.value.trim() == '') {
+      name.errorCode = 'FieldDataError_FieldIsRequired';
+      return false;
+    }
+    if (name.dirty && name.value != undefined) {
+        let trim = name.value.trim();
+        if (name.value != trim) name.value = trim;
+
+        if (name.value.length > CostLibraryCreationComponentConsts.maxLengths.costLibraryName) {
+            name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+            name.errorArgs = { maxLength: CostLibraryCreationComponentConsts.maxLengths.costLibraryName };
+            return false;
+        }
+
+        if (name.value.length > 0 && name.value.length < CostLibraryCreationComponentConsts.minLengths.LibraryName) {
+            name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+            name.errorArgs = { minLength: CostLibraryCreationComponentConsts.minLengths.LibraryName };
+            return false;
+        }
+
+        if (name.hasError) return false;
+    }
+    return true;
+  }
+}
+
 // TODO: Rename to CreateLibraryComponent, avoiding collision w/ other creators
 @Component({
   selector: 'hcworkspace-create',
@@ -73,6 +118,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   ) {
     this.createCostLibraryURL = '/libraries/costs/create';
     this.name = new TextInputLogic();
+    // TODO: Use validatorXXX here!
     this.name.validateKey = () => this.validateNameKey();
     this.name.validateBlur = () => this.validateNameBlur();
   }
@@ -174,6 +220,14 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     costcenter.addChip(center, true);
   }
 
+  updateCostCenter(chipItem: ChipItem) {
+    let item = this.costCenters.firstOrDefault(i => i.id == chipItem.id); 
+    if(item){
+      item.id=chipItem.text;
+      item.name = chipItem.text;
+    }
+  }
+
   removeCostCenter(chipItem: ChipItem) {
     // tslint:disable-next-line: triple-equals
     let item = this.costCenters.firstOrDefault(i => i.name == chipItem.text);
@@ -187,44 +241,12 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   }
 
   validateNameKey(): boolean {
-    if (this.name.value.length > this.consts.maxLengths.costLibraryName) {
-      this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-      this.name.errorArgs = { maxLength: this.consts.maxLengths.costLibraryName };
-      return false;
-    }
-
-    if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.LibraryName) {
-      this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
-      this.name.errorArgs = { minLength: this.consts.minLengths.LibraryName };
-      return false;
-    }
-
-    this.name.errorCode = '';
-    return true;
+    return CostLibraryNameValidator.validateNameKey(this.name);
   }
 
   validateNameBlur(): boolean {
-    if (!this.name.hasValue || this.name.value.trim() == '') {
-      this.name.errorCode = 'FieldDataError_FieldIsRequired';
+    if (!CostLibraryNameValidator.validateNameBlur(this.name)) {
       return false;
-    }
-    if (this.name.dirty && this.name.value != undefined) {
-      let trim = this.name.value.trim();
-      if (this.name.value != trim) this.name.value = trim;
-
-      if (this.name.value.length > this.consts.maxLengths.costLibraryName) {
-        this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-        this.name.errorArgs = { maxLength: this.consts.maxLengths.costLibraryName };
-        return false;
-      }
-
-      if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.LibraryName) {
-        this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
-        this.name.errorArgs = { minLength: this.consts.minLengths.LibraryName };
-        return false;
-      }
-
-      if (this.name.hasError) return false;
     }
     if (this.costLibrary && this.name.dirty) {
       let nameInUse = this.costLibrary.any(p => p.name.toLowerCase() === this.name.value.toLowerCase());

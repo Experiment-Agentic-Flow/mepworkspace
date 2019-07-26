@@ -1,10 +1,10 @@
 ﻿import { format } from "wijmo/wijmo"
 import { Menu } from "wijmo/wijmo.input"
 import { CellType, HitTestInfo } from "wijmo/wijmo.grid"
-import { UiCommand } from "../../../../../../../libs/twine-libraries/src/lib/common/UiCommand"
+import { UiCommand } from "../../../../../../../libs/twine-libraries/src/lib/common/ui-commands/UiCommand"
 import { SpreadsheetCommandNames } from "../services/SpreadsheetCommandExecuter"
-import { CommandRouter } from "../../../../../../../libs/twine-libraries/src/lib/common/services/CommandRouter"
-import { CommandInfo } from "../../../../../../../libs/twine-libraries/src/lib/common/services/CommandInfo"
+import { CommandRouter } from "../../../../../../../libs/twine-libraries/src/lib/common/ui-commands/services/CommandRouter"
+import { CommandInfo } from "../../../../../../../libs/twine-libraries/src/lib/common/ui-commands/services/CommandInfo"
 import { FlexGridUpdatableWrapper } from '../view/FlexGridUpdatableWrapper';
 
 export class ContextMenuCommand extends UiCommand {

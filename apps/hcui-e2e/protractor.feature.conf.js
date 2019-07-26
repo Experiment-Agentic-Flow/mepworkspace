@@ -45,19 +45,47 @@ exports.config = {
     //'./specs/closeout-labor-direct-labor-crew-rate-edit-values.e2e-spec.ts'
     //'./specs/closeout-labor-direct-labor-calculations-line-totals.e2e-spec.ts'
     //'./specs/closeout-labor-direct-labor-calculations-crew-cost-per-hour.e2e-spec.ts'
-    './specs/closeout-labor-direct-labor-calculations-hours-total.e2e-spec.ts'
+    //'./specs/closeout-labor-direct-labor-calculations-hours-total.e2e-spec.ts'
+    //'./specs/closeout-labor-direct-labor-calculations-labor-cost-total.e2e-spec.ts'
+    //'./specs/closeout-labor-direct-labor-footer-navigation-labor.e2e-spec.ts'
+    //'./specs/closeout-labor-indirect-labor.e2e-spec.ts'
+    //'./specs/closeout-labor-breakdown-factoring.e2e-spec.ts'
+    //'./specs/closeout-labor-indirect-labor-add-indirect-labor.e2e-spec.ts'
+    //'./specs/closeout-labor-indirect-labor-delete-indirect-labor.e2e-spec.ts'
+    //'./specs/closeout-labor-indirect-labor-edit-description.e2e-spec.ts'
+    './specs/closeout-labor-indirect-labor-total-indirect-labor-hours.e2e-spec.ts'
+
+    // Shubhada
+    //'./src/libs/drawings/specs/spec1-delete-drawings-tests.e2e-spec.ts'
+    //'./src/libs/summary/pricedItems/specs/grouped-priced-items-tests/spec2-grid-tests-when-items-are-grouped.e2e-spec.ts',
 
   ],
   suites: {
-    //Drawings :  './src/**/drawings/specs/*.e2e-spec.ts',
-    //PricedItems: './src/**/pricedItems/specs/**/*.e2e-spec.ts',
-    //QuotedItems : './src/**/quotedItems/specs/*.e2e-spec.ts',
-    //Estimates : './src/**/estimates/specs/*.e2e-spec.ts',
-    //Common : './src/**/common/specs/*.e2e-spec.ts',
+    Drawings:  './src/**/drawings/specs/*.e2e-spec.ts',
+    PricedItems: './src/**/pricedItems/specs/**/**/*.e2e-spec.ts',
+    Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
+    Common: './src/**/common/specs/*.e2e-spec.ts',
 
     // Rich
-    //allTestsSuite: './specs/*.e2e-spec.ts',
-    testSuiteHCUI: [/*
+    allTestsSuite: [
+      //'./specs/*.e2e-spec.ts',
+      './specs/logon.e2e-spec.ts',
+      './specs/create-estimate.e2e-spec.ts',
+      './specs/edit-estimate.e2e-spec.ts',
+      './specs/delete-estimate.e2e-spec.ts',
+      './specs/delete-all-auotmation-estimates.e2e-spec.ts',
+      './specs/upload-single-drawing.e2e-spec.ts',
+      './specs/verify-company-name.e2e-spec.ts',
+      './specs/verify-user-name.e2e-spec.ts',
+      './specs/add-system*.e2e-spec.ts',
+      './specs/closeout-labor*.e2e-spec.ts',
+      './src/**/drawings/specs/*.e2e-spec.ts',
+      //'./src/**/pricedItems/specs/**/*.e2e-spec.ts',
+      './src/**/estimates/specs/*.e2e-spec.ts',
+      './src/**/common/specs/*.e2e-spec.ts',
+    ],
+
+    testSuiteHCUI: [
       './specs/logon.e2e-spec.ts',
       './specs/create-estimate.e2e-spec.ts',
       './specs/edit-estimate.e2e-spec.ts',
@@ -89,9 +117,17 @@ exports.config = {
       './specs/add-system-edit-system-cancel.e2e-spec.ts',
       './specs/closeout-labor-direct-labor-crew-rate-edit-values.e2e-spec.ts',
       './specs/closeout-labor-direct-labor-calculations-line-totals.e2e-spec.ts',
-      './specs/closeout-labor-direct-labor-calculations-crew-cost-per-hour.e2e-spec.ts',*/
-      './specs/closeout-labor-direct-labor-calculations-hours-total.e2e-spec.ts'
-
+      './specs/closeout-labor-direct-labor-calculations-crew-cost-per-hour.e2e-spec.ts',
+      './specs/closeout-labor-direct-labor-calculations-hours-total.e2e-spec.ts',
+      './specs/closeout-labor-direct-labor-calculations-labor-cost-total.e2e-spec.ts',
+      './specs/closeout-labor-direct-labor-footer-navigation-labor.e2e-spec.ts',
+      './specs/closeout-labor-indirect-labor.e2e-spec.ts',
+      './specs/closeout-labor-breakdown-factoring.e2e-spec.ts',
+      './specs/closeout-labor-indirect-labor-add-indirect-labor.e2e-spec.ts',
+      './specs/closeout-labor-indirect-labor-delete-indirect-labor.e2e-spec.ts',
+      './specs/closeout-labor-indirect-labor-edit-description.e2e-spec.ts',
+      './specs/closeout-labor-indirect-labor-total-indirect-labor-hours.e2e-spec.ts'
+      
     ],
   },
 

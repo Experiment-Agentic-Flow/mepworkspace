@@ -2,7 +2,7 @@
 import { ViewRec} from '../view/ViewUtils'
 import { LocaleFormats } from '../data/Region'
 //import { Logger } from "common/logging/Logger"
-import { TwineException } from '../../../../../../../libs/twine-libraries/src/lib/common/services/TwineException'
+import { TwineException } from '../../../../../../../libs/twine-libraries/src/lib/common/ui-commands/services/TwineException'
 
 // TODO: Is it possible to seperate this from wijmo?
 import { DataType } from 'wijmo/wijmo'

@@ -20,48 +20,48 @@ describe('Ungrouped Priced Items - Updating price tests', () => {
     const dataArray = [
         {
             id: '0',
-            fittingEntryId: "5",
+            fittingEntryId: '184671',
             systemName: 'Chilled Water (Return)',
-            materialName: 'Copper',
-            manufacturerName: 'Cambridge-Lee',
             itemType: 'Pipe',
-            itemName: 'Type L Hard Copper Tube PE',
-            sizeId: '1',
-            quantity: 189,
-            unitPrice: 16.54,
-            unitLabor: 0.0455,
+            materialName: 'Copper',
+            itemName: "Type L Hard Copper Tube PE",
+            sizeId: "1/4",
+            manufacturerName: 'Cambridge-Lee',
+            quantity: 56,            
+            unitPrice: 11.54,
             discountMultiplier: 1.000,
-            netPrice: 16.54
+            unitLabor: 0.045,           
+            netPrice: 101.00,
         },
         {
             id: '1',
-            fittingEntryId: "1",
+            fittingEntryId: '2711',
             systemName: 'Chilled Water (Return)',
+            itemType: 'Tee',
             materialName: 'Carbon Steel',
-            manufacturerName: 'WeldBend',
-            itemType: 'Elbow',
-            itemName: 'CS 90 3D-LR Elbow STD',
-            sizeId: '1',
-            quantity: 34,
-            unitPrice: 3000.99,
+            itemName: "611 Tee Straight CxCxC",
+            sizeId: "1/8",
+            manufacturerName: 'Nibco',    
+            quantity: 34,        
+            unitPrice: 1.10,
             discountMultiplier: 1.000,
-            unitLabor: 1.027,
-            netPrice: 3000.99
+            unitLabor: 0.428,
+            netPrice: 18.10
         },
         {
             id: '2',
-            fittingEntryId: "2",
+            fittingEntryId: "2727",
             systemName: 'Chilled Water (Return)',
-            materialName: 'Ductile Iron',
-            manufacturerName: 'Victaulic',
-            itemType: 'Tee',
-            itemName: 'VIC 20 Tee',
-            sizeId: '2',
-            quantity: 56,
-            unitPrice: 101.00,
+            itemType: 'Flange',
+            materialName: 'Copper',
+            itemName: "771 Companion Flange",
+            sizeId: "3/4",
+            manufacturerName: 'Nibco',
+            quantity: 189,
+            unitPrice: 263.90,
             discountMultiplier: 1.000,
-            netPrice: 101.00,
-            unitLabor: 0.333,
+            unitLabor: 0.510,      
+            netPrice: 263.90
         },
     ]
 
@@ -88,7 +88,7 @@ describe('Ungrouped Priced Items - Updating price tests', () => {
     })
 
     afterAll(() => {
-        deleteAllEstimates();
+        //deleteAllEstimates();
     })
 
     it('Test01 - ensure that pricing update is displayed', async () => {
@@ -98,33 +98,34 @@ describe('Ungrouped Priced Items - Updating price tests', () => {
     it('Test02 - ensure that prices are updated correctly when "Update Prices" button is clicked', async () => {
         await pricingUpdatePage.showDetailsHeaderLink.click();
         await pricingUpdatePage.updatePricesButton.click();
-        await expect(pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 0)).toEqual('');
-        await expect(pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 1)).toEqual('');
-        await expect(pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 2)).toEqual('');
+
+        await expect(pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 0)).toEqual(['1.54']);
+        await expect(pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 1)).toEqual(['18.10']);
+        await expect(pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 2)).toEqual(['263.90']);
     })
 
     it('Test03 - ensure that discount multiplier, edited net price are returned to default value when "Update Prices" button is clicked', async () => {
         const newUnitPrice = await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 0);
         await expect(pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.NetPrice, 0)).toEqual(newUnitPrice);
-        await expect(pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.DiscountMultiplier, 0)).toEqual('1.000');
+        await expect(pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.DiscountMultiplier, 0)).toEqual(['1.000']);
     })
 
     it('Test04 - ensure that edited discount multiplier, net price are returned to default value when "Update Prices" button is clicked', async () => {
-        await expect(pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.DiscountMultiplier, 1)).toEqual('1.000');
-        await expect(pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 1)).toEqual('');
+        await expect(pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.DiscountMultiplier, 1)).toEqual(['1.000']);
+        await expect(pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 1)).toEqual(['18.10']);
     })
 
     it('Test05 - ensure that edited labor value is retained when "Update Prices" button is clicked', async () => {
-        await expect(pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Labor, 2)).toEqual('24.000');
+        await expect(pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Labor, 2)).toEqual(['24.000']);
     })
 
     it('Test06 - ensure that manual updates that had bold text are returned to regular text', async () => {
         await expect(pricedItemsPage.isCorrectTextColorDisplayedForCellValue(0, PricedItemsGridColumns.NetPrice)).toBeFalsy();
         await expect(pricedItemsPage.isCorrectTextColorDisplayedForCellValue(1, PricedItemsGridColumns.DiscountMultiplier)).toBeFalsy();
-        await expect(pricedItemsPage.isCorrectTextColorDisplayedForCellValue(2, PricedItemsGridColumns.Labor)).toBeFalsy();
+        await expect(pricedItemsPage.isCorrectTextColorDisplayedForCellValue(2, PricedItemsGridColumns.Labor)).toBeTruthy();
     })
 
     it('Test07 - ensure that pricing update information box text is updated correctly after "Update Prices" button is clicked', async () => {
-        await expect(pricingUpdatePage.pricingUpdateInfoBoxBody.getText()).toEqual('Some of these items may have a new price. Would you like to update the pricing in this estimate? Prices are up to date.')
+        await expect(pricingUpdatePage.priceUpdateSuccessMessage).toBeTruthy();
     })
 })

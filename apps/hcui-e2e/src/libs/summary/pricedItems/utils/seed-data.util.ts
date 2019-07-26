@@ -33,8 +33,8 @@ export class SeedDataUtils {
   async seedData(estimateName: string, estimateId: string, drawing: string, data: Takeoff[]) {
     if (!this.accessToken) { throw new Error('You must login first.'); }
 
-    const drawingPath = this.pathToDrawings + drawing;
-    const absolutePathToDrawing = path.resolve(__dirname, drawingPath);
+    const relativeDrawingPath = this.pathToDrawings + drawing;
+    const absolutePathToDrawing = path.resolve(__dirname, relativeDrawingPath);
 
     const drawingName = absolutePathToDrawing.slice(0, -4);
 
@@ -46,7 +46,7 @@ export class SeedDataUtils {
     await this.waitForConvert(upload.convertId);
     const drawings = await this.getDrawings(estimate.id);
 
-    await this.uploadTakeoff(drawings[0].id, path.basename(drawingName), data);
+    await this.uploadTakeoff(estimate.id, drawings[0].id, path.basename(drawingName), data);
   }
 
   async seedDataForEstimate(estimate: Estimate, drawing: string, data: Takeoff[]) {
@@ -64,7 +64,7 @@ export class SeedDataUtils {
     await this.waitForConvert(upload.convertId);
     const drawings = await this.getDrawings(estimate.id);
 
-    await this.uploadTakeoff(drawings[0].id, path.basename(drawingName), data);
+    await this.uploadTakeoff(estimate.estimateid, drawings[0].id, path.basename(drawingName), data);
   }
 
   async deleteAllEstimates(): Promise<void> {
@@ -72,7 +72,7 @@ export class SeedDataUtils {
 
     console.log(`Deleting ${estimates.length} estimates...`);
     for (let i = 0; i < estimates.length; i++) {
-      await this.delete(`${this.estimatesUrl}/${estimates[i].id}`);
+      //await this.delete(`${this.estimatesUrl}/${estimates[i].id}`);
     }
   }
 
@@ -85,6 +85,7 @@ export class SeedDataUtils {
         estimateid: estimateId,
         laborUnits: 'Trimble Labor',
         measurementSystem: 'US customary units (feet, inches)',
+        priceUpdateAvailable: true,
         name
       });
   }
@@ -118,17 +119,19 @@ export class SeedDataUtils {
     return this.get<{ id: string }[]>(`${this.drawingsUrl}/${estimateId}`);
   }
 
-  async uploadTakeoff(drawingId: string, drawingName: string, data: Takeoff[]) {
-    for (let i = 0; i < data.length; i++) {
-      data[i].drawingId = drawingId;
-      data[i].drawingName = drawingName;
+  async uploadTakeoff(estimateId: string, drawingId: string, drawingName: string, takeoffItems: Takeoff[]) {
+    for (let i = 0; i < takeoffItems.length; i++) {
+      takeoffItems[i].estimateId = estimateId;
+      takeoffItems[i].drawingId = drawingId;
+      takeoffItems[i].drawingName = drawingName;
+      
       const takeOffId = (await this.put<{ itemId: string }>(this.takeoffUrl, {
         auditType: 'composite',
         groupId: drawingId,
         primaryPayload: 'null',
-        secondaryPayload: JSON.stringify(data[i])
+        secondaryPayload: JSON.stringify(takeoffItems[i])
       })).itemId;
-      data[i].takeoffId = takeOffId;
+      takeoffItems[i].takeoffId = takeOffId;
     }
   }
 
@@ -137,29 +140,34 @@ export class SeedDataUtils {
     await this.delete(`${this.takeoffUrl}/${data[dataIndex].drawingId}/${data[dataIndex].takeoffId}`);
   }
 
-  async uploadTakeoffForExistingEstimate(estimate: Estimate, drawingName: string, data: Takeoff[]) {
+  async uploadTakeoffForExistingEstimate(estimate: Estimate, drawingName: string, takeoffItems: Takeoff[]) {
+    console.log(`Uploading ${takeoffItems.length} takeoff items...`);
+
     const drawings = await this.getDrawings(estimate.id);
     const drawingId = drawings[0].id;
-    console.log(`Uploading ${data.length} takeoff items...`);
-    for (let i = 0; i < data.length; i++) {
-      data[i].drawingName = drawingName;
+    
+    for (let i = 0; i < takeoffItems.length; i++) {
+      takeoffItems[i].estimateId = estimate.estimateid;
+      takeoffItems[i].drawingName = drawingName;
       await this.put(this.takeoffUrl, {
         auditType: 'composite',
         groupId: drawingId,
         primaryPayload: 'null',
-        secondaryPayload: JSON.stringify(data[i])
+        secondaryPayload: JSON.stringify(takeoffItems[i])
       });
     }
   }
 
-  async uploadTakeoffForExistingEstimateWithoutDrawing(estimate: Estimate, data: Takeoff[]) {
-    console.log(`Uploading ${data.length} takeoff items...`);
-    for (let i = 0; i < data.length; i++) {
+  async uploadTakeoffForExistingEstimateWithoutDrawing(estimate: Estimate, takeoffItems: Takeoff[]) {
+    console.log(`Uploading ${takeoffItems.length} takeoff items...`);
+    
+    for (let i = 0; i < takeoffItems.length; i++) {
+      takeoffItems[i].estimateId = estimate.estimateid;
       await this.put(this.takeoffUrl, {
         auditType: 'composite',
         groupId: estimate.id,
         primaryPayload: 'null',
-        secondaryPayload: JSON.stringify(data[i])
+        secondaryPayload: JSON.stringify(takeoffItems[i])
       });
     }
   }
@@ -211,6 +219,7 @@ export class Estimate {
 }
 
 export class Takeoff {
+  
   changedLabor?: number;
   unit?: string;
   takeoffId?: string;

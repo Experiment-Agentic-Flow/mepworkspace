@@ -8,6 +8,7 @@ import { BreakdownPayloadModel, Breakdown, GlobalFactors } from './models/breakd
 import { LaborSection } from './closeout.reducer';
 
 export enum CloseoutActionTypes {
+  ApiError = 'API Error',
   LoadLabor = '[Closeout] Load Labor',
   LaborLoaded = '[Closeout] All Labor Loaded',
   LaborLoadError = '[Closeout] All Labor Load Error',
@@ -63,6 +64,12 @@ export enum CloseoutActionTypes {
   LaborStartedError = "[Closeout] LaborStartedError"
 }
 
+
+export class ApiError implements Action {
+  readonly type = CloseoutActionTypes.ApiError; 
+  constructor(public payload: any) {}
+}
+
 export class StartLabor implements Action {
   readonly type = CloseoutActionTypes.StartLabor; 
   constructor(public payload: LaborSection) {}
@@ -75,7 +82,7 @@ export class LaborStarted implements Action {
 
 export class LaborStartedError implements Action {
   readonly type = CloseoutActionTypes.LaborStartedError; 
-  constructor(public payload: LaborSection) {}
+  constructor(public payload: any) {}
 }
 
 
@@ -292,7 +299,7 @@ export class CreateBreakdownPayloadModel implements Action {
 }
 
 export class CreateBreakdownPayloadModelSaveError implements Action {
-  readonly type = CloseoutActionTypes.CreateEquipmentPayloadModelSaveError;
+  readonly type = CloseoutActionTypes.CreateBreakdownPayloadModelSaveError;
   constructor(public payload: any) { }
 }
 
@@ -328,8 +335,10 @@ export class CloseoutDataInitializedError implements Action {
 
 
 export type CloseoutAction =
+  ApiError |
   StartLabor |
   LaborStarted |
+  LaborStartedError |
   LoadLabor |
   LaborLoaded |
   LaborLoadError |
@@ -394,8 +403,10 @@ export type CloseoutAction =
 
 
 export const fromCloseoutActions = {
+  ApiError,
   StartLabor,
   LaborStarted,
+  LaborStartedError,
   LoadLabor,
   LaborLoaded,
   LaborLoadError,

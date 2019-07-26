@@ -1,9 +1,10 @@
+// To share ribbonbar across MEP, we need to promote it as a library, along w/ its supporting lib, ui-commands (UiCommand + services/CommandXXX)
 import { Component, Input, ViewChild } from "@angular/core";
 
 import { MoreComponent } from "./MoreComponent"
 import { RibbonMenuCommand } from "./RibbonCommands"
 
-// = Old TWINE's MenuComponent
+// = Old twine-menu
 @Component({
   selector: "ribbonbar",
   templateUrl: "./ribbonbar.component.html",
