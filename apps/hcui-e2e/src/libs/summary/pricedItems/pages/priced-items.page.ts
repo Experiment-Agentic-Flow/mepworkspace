@@ -1,5 +1,5 @@
 import { browser, by, promise, protractor, ElementArrayFinder, ElementFinder } from 'protractor';
-import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf } from '../../../common/utils/browser-wait-helper.util';
+import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf, browserWaitUntilStalenessOf } from '../../../common/utils/browser-wait-helper.util';
 
 export enum PricedItemsGridColumns {
     System = "system",
@@ -55,6 +55,15 @@ export class PricedItemsPage {
     footerMessage = browser.element(by.tagName('mep-apply-discount')).element(by.className("font-weight-bold"));
     backLink = browser.element(by.css('[data-test="back-takeoff"]'));
     closeoutLink = browser.element(by.css('[data-test="button-next"]'));
+
+    async isGroupCollapsed(requiredHeaderRowText) {
+        const groupIsCollapsed = await this.getGroupToggleArrow(requiredHeaderRowText).element(by.className('dx-datagrid-group-closed')).isDisplayed().then(()=>{
+            return true;
+        },()=>{
+            return false;
+        })
+        return groupIsCollapsed;
+    }
 
     getRequiredCellValue(row, column: PricedItemsGridColumns): promise.Promise<string> {
         browser.executeScript("arguments[0].scrollIntoView()", this.getGridCell(row, column));
@@ -223,10 +232,10 @@ export class PricedItemsPage {
             });
     }
 
-    getCellValuesForGroupHeaderRow(requiredHeaderRowText): promise.Promise<string[]> {
-        browser.executeScript('arguments[0].scrollIntoView()', this.getGroupHeaderRow(requiredHeaderRowText));
+    async getCellValuesForGroupHeaderRow(requiredHeaderRowText): promise.Promise<string[]> {
+        await browser.executeScript('arguments[0].scrollIntoView()', this.getGroupHeaderRow(requiredHeaderRowText));
 
-        return this.getAllColumnsInGroupHeaderRow(requiredHeaderRowText).then((allColumns) => {
+        return await this.getAllColumnsInGroupHeaderRow(requiredHeaderRowText).then((allColumns) => {
             const columnValues: string[] = [];
             for (let i = 0; i <= allColumns.length - 1; i++) {
                 allColumns[i].getText().then((columnValue) => {
@@ -238,8 +247,9 @@ export class PricedItemsPage {
     }
 
 
-    getNumberOfAllDataRows(): promise.Promise<number> {
-        return this.allDataRows.count();
+    async getNumberOfAllDataRows(): promise.Promise<number> {
+        const noOfRows = await this.allDataRows.count();
+        return noOfRows;
     }
 
     collapseGroup(requiredHeaderRowText): void {
@@ -261,13 +271,13 @@ export class PricedItemsPage {
 
     async expandGroups(...requiredHeaderRowText) {
         for (let headerRowTextIndex = 0; headerRowTextIndex <= requiredHeaderRowText.length - 1; headerRowTextIndex++) {
-                await this.getGroupToggleArrow(requiredHeaderRowText[headerRowTextIndex]).click();
+            await this.getGroupToggleArrow(requiredHeaderRowText[headerRowTextIndex]).click();
         }
     }
 
     async collapseGroups(...requiredHeaderRowText) {
         for (let headerRowTextIndex = 0; headerRowTextIndex <= requiredHeaderRowText.length - 1; headerRowTextIndex++) {
-                await this.getGroupToggleArrow(requiredHeaderRowText[headerRowTextIndex]).click();
+            await this.getGroupToggleArrow(requiredHeaderRowText[headerRowTextIndex]).click();
         }
     }
 

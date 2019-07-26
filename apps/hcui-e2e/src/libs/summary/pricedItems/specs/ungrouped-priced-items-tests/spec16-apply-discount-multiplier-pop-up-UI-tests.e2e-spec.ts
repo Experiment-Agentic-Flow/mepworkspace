@@ -13,7 +13,7 @@ describe('Ungrouped Priced Items - Apply discount multiplier pop up UI Tests', (
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
     const estimatesPage = new EstimatesPage();
-    const fileName = 'E1.1 - Trimble WCO.pdf';
+    const fileName = 'E1.1 - Trimble WCO';
     const estimateName = generateUniqueName('PricedItemsApplyDiscountMultiplierPopUpTests');
     const dataArray = [
         {
@@ -82,10 +82,10 @@ describe('Ungrouped Priced Items - Apply discount multiplier pop up UI Tests', (
     })
 
     afterAll(() => {
-        //deleteAllEstimates();
+        deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that a dialogue is displayed when clicked on Apply Discount Multiplier button', async () => {
+    it('Test01 - ensure that a dialogue is displayed when clicked on Apply Discount Multiplier button', async () => {
         await pricedItemsPage.selectRows(1);
         await pricedItemsPage.applyDiscountMultiplierButton.click();
         const isDispalyed = await pricedItemsPage.changeDiscountMultiplierPopUpTitle.isDisplayed()
@@ -93,14 +93,14 @@ describe('Ungrouped Priced Items - Apply discount multiplier pop up UI Tests', (
         await pricedItemsPage.cancelChangesToDiscountMultiplier();
     })
 
-    it('Test 2 - ensure that title of pop up dialogue is correct', async () => {
+    it('Test02 - ensure that title of pop up dialogue is correct', async () => {
         await pricedItemsPage.applyDiscountMultiplierButton.click();
 
         expect(pricedItemsPage.changeDiscountMultiplierPopUpTitle.getText()).toEqual('Change discount multiplier');
         await pricedItemsPage.cancelChangesToDiscountMultiplier();
     })
 
-    it('Test 3 - ensure that default value of discount multiplier is 1.0', async () => {
+    it('Test03 - ensure that default value of discount multiplier is 1.0', async () => {
         await pricedItemsPage.applyDiscountMultiplierButton.click();
         expect(pricedItemsPage.getTextDisplayedInDiscountMultiplierInputBox()).toEqual('1.000');
     })
