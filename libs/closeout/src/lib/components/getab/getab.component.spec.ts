@@ -501,26 +501,26 @@ const foo = new GepMock();
 
   })
 
+  //retired this method but keeping for reference
+  // it('should change cell background color with onCellPrepared call', () => {
+  //   var fakeEl = {
+  //     rowType: 'data',
+  //     column: { dataField: 'initialTotal' },
+  //     cellElement: { bgColor: '#000000' }
+  //   };
 
-  it('should change cell background color with onCellPrepared call', () => {
-    var fakeEl = {
-      rowType: 'data',
-      column: { dataField: 'initialTotal' },
-      cellElement: { bgColor: '#000000' }
-    };
+  //   component.onCellPrepared(fakeEl);
+  //   expect(fakeEl.cellElement.bgColor).toEqual('#f7f8fa');
 
-    component.onCellPrepared(fakeEl);
-    expect(fakeEl.cellElement.bgColor).toEqual('#f7f8fa');
+  //   var fakeEl2 = {
+  //     rowType: 'data',
+  //     column: { dataField: 'adjustedTotal' },
+  //     cellElement: { bgColor: '#000000' }
+  //   };
 
-    var fakeEl2 = {
-      rowType: 'data',
-      column: { dataField: 'adjustedTotal' },
-      cellElement: { bgColor: '#000000' }
-    };
-
-    component.onCellPrepared(fakeEl2);
-    expect(fakeEl2.cellElement.bgColor).toEqual('#f7f8fa');
-  });
+  //   component.onCellPrepared(fakeEl2);
+  //   expect(fakeEl2.cellElement.bgColor).toEqual('#f7f8fa');
+  // });
 
   it('should add function to editorOptions.onFocusIn with onEditorPreparing call', () => {
     var fakeEl = {

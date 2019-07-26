@@ -16,6 +16,5 @@ export class LibraryDataDto {
 
     lastModified: Date;
     lastModifiedBy: string;
-    // TODO: createdOn?
-    createdBy: string;
+    created: Date;
 }

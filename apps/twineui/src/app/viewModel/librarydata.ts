@@ -22,8 +22,7 @@ export class LibraryDataVM {
 
     lastModified: Date;
     lastModifiedBy: string;
-    // TODO: createdOn?
-    createdBy: string;
+    created: Date;
 
     // TODO: Remove when done sample lib
     static sampleId = "12345";
@@ -54,7 +53,7 @@ export class LibraryDataVM {
 
         vm.lastModified = dto.lastModified;
         vm.lastModifiedBy = dto.lastModifiedBy;
-        vm.createdBy = dto.createdBy;
+        vm.created = dto.created;
 
         if ( ! dto.costCenters)
             dto.costCenters = [];
