@@ -36,6 +36,8 @@ import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.
 import { ShareModule } from '@hcworkspace/share';
 import { DrawingRotationComponent } from './components/drawing-rotation/drawing-rotation.component';
 import { UniqueDrawingNameValidatorDirective } from './components/drawing-list-item/unique-drawing-name.directive';
+import { ManageDrawingsComponent } from './components/manage-drawings/manage-drawings.component';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
 
 export const drawingRoutes: Route[] = [
   { path: '', component: DrawingComponent, canActivate: [MepAuthGuard] }
@@ -43,6 +45,7 @@ export const drawingRoutes: Route[] = [
 
 @NgModule({
   imports: [
+    FeatureToggleModule,
     ShareModule,
     FormsModule,
     CommonModule,
@@ -71,7 +74,7 @@ export const drawingRoutes: Route[] = [
   declarations: [
     DrawingSelectComponent, DrawingScaleComponent, DrawingRotationComponent, DrawingListComponent, FileUploadComponent, 
     DrawingComponent, FileUploadComponent, DrawingListComponent, DrawingSelectComponent,
-    DrawingListItemComponent, DrawingScaleComponent, DrawingRotationComponent, UniqueDrawingNameValidatorDirective],
+    DrawingListItemComponent, DrawingScaleComponent, DrawingRotationComponent, UniqueDrawingNameValidatorDirective, ManageDrawingsComponent],
   exports : [
     DrawingSelectComponent, DrawingScaleComponent, DrawingRotationComponent, DrawingListComponent, FileUploadComponent, DrawingSelectComponent
   ]

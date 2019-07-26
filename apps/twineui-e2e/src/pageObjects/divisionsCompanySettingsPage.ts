@@ -308,13 +308,13 @@ export class CompanyDivisions {
     }
 
     //Method to Verify that error message is displayed when the user enters an unsupported special character in division
-    unsupported(specialChar, textInputfield, errMsg, expectedErrorString, borderBottomLocator?): void {
-        common.clearTextUsingBackspace(3);
-        textInputfield.sendKeys(specialChar).then(() => {
+    unsupported(unsupportedChar, textInputfield, errMsg?, expectedErrorString?, borderBottomLocator?): void {
+        common.clearTextUsingBackspace(3, textInputfield);
+        textInputfield.sendKeys(unsupportedChar).then(() => {
             errMsg.getText().then((txt) => {
                 expect(txt).toBe(expectedErrorString);
             });
-            common.borderBottomRed(borderBottomLocator)
+            common.borderBottomRed(borderBottomLocator);
         });
     }
 

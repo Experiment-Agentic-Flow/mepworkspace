@@ -40,12 +40,13 @@ export class SeedDataUtils {
     const upload = await this.uploadDrawing(absolutePathToDrawing)
     await this.associateDrawingWithEstimate(upload.convertId, estimate.id);
 
-    await this.startConversion(upload.convertId, drawingName, this.uuid);
+    const drawingFileName = absolutePathToDrawing.replace(".pdf", "");
+    await this.startConversion(upload.convertId, drawingFileName, this.uuid);
     await this.waitForConvert(upload.convertId);
     const drawings = await this.getDrawings(estimate.id);
 
     const drawingId = drawings.find((d) => d.originalFileName === drawingName).id
-    await this.uploadTakeoff(drawingId, path.basename(drawingName), data);
+    await this.uploadTakeoff(estimate.id, drawingId, path.basename(drawingName), data);
   }
 
   async seedDataForEstimate(estimate: Estimate, drawingName: string, data: Takeoff[]) {
@@ -62,7 +63,7 @@ export class SeedDataUtils {
 
     const drawingId = drawings.find((d) => d.originalFileName === drawingName).id
 
-    await this.uploadTakeoff(drawingId, path.basename(drawingName), data);
+    await this.uploadTakeoff(estimate.estimateid, drawingId, path.basename(drawingName), data);
   }
 
   async deleteAllEstimates(): Promise<void> {
@@ -117,17 +118,19 @@ export class SeedDataUtils {
     return this.get<{ id: string, originalFileName: string }[]>(`${this.drawingsUrl}/${estimateId}`);
   }
 
-  async uploadTakeoff(drawingId: string, drawingName: string, data: Takeoff[]) {
-    for (let i = 0; i < data.length; i++) {
-      data[i].drawingId = drawingId;
-      data[i].drawingName = drawingName;
+  async uploadTakeoff(estimateId: string, drawingId: string, drawingName: string, takeoffItems: Takeoff[]) {
+    for (let i = 0; i < takeoffItems.length; i++) {
+      takeoffItems[i].estimateId = estimateId;
+      takeoffItems[i].drawingId = drawingId;
+      takeoffItems[i].drawingName = drawingName;
+      
       const takeOffId = (await this.put<{ itemId: string }>(this.takeoffUrl, {
         auditType: 'composite',
         groupId: drawingId,
         primaryPayload: 'null',
-        secondaryPayload: JSON.stringify(data[i])
+        secondaryPayload: JSON.stringify(takeoffItems[i])
       })).itemId;
-      data[i].takeoffId = takeOffId;
+      takeoffItems[i].takeoffId = takeOffId;
     }
   }
 
@@ -136,29 +139,34 @@ export class SeedDataUtils {
     await this.delete(`${this.takeoffUrl}/${data[dataIndex].drawingId}/${data[dataIndex].takeoffId}`);
   }
 
-  async uploadTakeoffForExistingEstimate(estimate: Estimate, drawingName: string, data: Takeoff[]) {
+  async uploadTakeoffForExistingEstimate(estimate: Estimate, drawingName: string, takeoffItems: Takeoff[]) {
+    console.log(`Uploading ${takeoffItems.length} takeoff items...`);
+
     const drawings = await this.getDrawings(estimate.id);
     const drawingId = drawings[0].id;
-    console.log(`Uploading ${data.length} takeoff items...`);
-    for (let i = 0; i < data.length; i++) {
-      data[i].drawingName = drawingName;
+    
+    for (let i = 0; i < takeoffItems.length; i++) {
+      takeoffItems[i].estimateId = estimate.estimateid;
+      takeoffItems[i].drawingName = drawingName;
       await this.put(this.takeoffUrl, {
         auditType: 'composite',
         groupId: drawingId,
         primaryPayload: 'null',
-        secondaryPayload: JSON.stringify(data[i])
+        secondaryPayload: JSON.stringify(takeoffItems[i])
       });
     }
   }
 
-  async uploadTakeoffForExistingEstimateWithoutDrawing(estimate: Estimate, data: Takeoff[]) {
-    console.log(`Uploading ${data.length} takeoff items...`);
-    for (let i = 0; i < data.length; i++) {
+  async uploadTakeoffForExistingEstimateWithoutDrawing(estimate: Estimate, takeoffItems: Takeoff[]) {
+    console.log(`Uploading ${takeoffItems.length} takeoff items...`);
+    
+    for (let i = 0; i < takeoffItems.length; i++) {
+      takeoffItems[i].estimateId = estimate.estimateid;
       await this.put(this.takeoffUrl, {
         auditType: 'composite',
         groupId: estimate.id,
         primaryPayload: 'null',
-        secondaryPayload: JSON.stringify(data[i])
+        secondaryPayload: JSON.stringify(takeoffItems[i])
       });
     }
   }
@@ -210,6 +218,7 @@ export class Estimate {
 }
 
 export class Takeoff {
+  
   changedLabor?: number;
   unit?: string;
   takeoffId?: string;
