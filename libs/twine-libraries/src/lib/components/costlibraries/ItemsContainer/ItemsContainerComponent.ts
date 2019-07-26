@@ -14,7 +14,7 @@ import { LocalizationManager } from "../../../common/localization/LocalizationMa
 import { SnackbarService } from "../../../common/snackbar/SnackbarService"
 import { SnackbarEntryMessageType, SnackbarEntryActionType } from "../../../common/snackbar/SnackbarEntry"
 import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
-import { RowHelper, ItemRowService } from '../../../utils/row-helper/row-helper';
+import { RowHelper } from '../../../utils/row-helper/row-helper';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
 import { ItemDto } from 'apps/twineui/src/app/dto/item';
@@ -66,7 +66,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     private nameof = <T>(name: keyof T) => name;
   
     constructor(private changeDetectionRef: ChangeDetectorRef, private rowHelper: RowHelper, private itemService: CostLibraryItemService,
-        private itemRowService: ItemRowService,
+        //private itemRowService: ItemRowService,
         private readonly snackbarService: SnackbarService) {
         this.rowHelper.reset();
     }
@@ -189,15 +189,15 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
             // collapse any existing expanded row
             if (this.expanded.itemRow) {
-                this.itemRowService.collapsedRow = this.expanded.itemRow;
-                this.expanded.itemRow.isExpanded = false;
+                //this.itemRowService.collapsedRow = this.expanded.itemRow;
+                //this.expanded.itemRow.isExpanded = false;
                 this.expanded.itemRow = undefined;
             }
 
             // expand the new row
             this.expanded.itemRow = itemRowNew;
-            this.expanded.itemRow.isExpanded = true;
-            this.itemRowService.expandedItemRow = this.expanded.itemRow;
+            //this.expanded.itemRow.isExpanded = true;
+            //this.itemRowService.expandedItemRow = this.expanded.itemRow;
 
             this.updateItemRows(itemRowNew);
             addedNewRow = true;
