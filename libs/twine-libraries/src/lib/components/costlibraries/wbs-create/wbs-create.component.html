@@ -79,7 +79,7 @@
           <div class="flex-column">
             <div id="wbs-hierarchy" class="wbs-create-hierarchy">{{ nomenclature.createYourOwnWbsHierarchy }}</div>
             <div id="wbs-hierarchy-input-box" class="row w-100 ml-0 mr-0" style="margin-top: 5px;">
-              <label class="field-name" i18n="WBS Hierarchy Levels Label@@WbsCreateComponent_WBS Hierarchy Levels">WBS
+              <label id="wbs-hierarchy-field-label" class="field-name" i18n="WBS Hierarchy Levels Label@@WbsCreateComponent_WBS Hierarchy Levels">WBS
                 Hierarchy Levels</label>
               <plusminus-text-input [id]="'wbs-hierarchy-input'" [textInput]="durationLogic" [minimumValue]="1"
                 [maximumValue]="consts.maxLengths.hierarchyLevels" (onClickPlusEvent)="hierarchyAdd($event)"(focusout)="hierarchysAdd($event)"

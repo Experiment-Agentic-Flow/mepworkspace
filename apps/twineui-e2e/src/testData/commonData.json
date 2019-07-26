@@ -1,6 +1,7 @@
 {
     "textBoxInput": {
         "inputAlphanumeric": "1234567890qwertyuiopasdfghjkl",
+        "input36Characters": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "input101Characters": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "input100Characters": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "input101CharactersFirefox": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -11,8 +12,8 @@
         "input30Characters": "11111111aaaaaaaaaaaaaaaaaaaaab",
         "input65Characters": "BlackPanther   Dinesh Sathya Poovinraj  Venkateshkumar Selvarajan ",
         "input256Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuva",
-        "inputNumbers": "12345678901234567890",
-        "alphaNumericSpecialChar": "1234567890`~!@#$%^&*()_+-={}|[]\\:;'<>?,./qwertyuiopasdfghjklzxcvbnm",
+        "inputNumbers": "65432178901234567890",
+        "alphaNumericSpecialChar": "1234567890`~!@#$%^sdfghjklzxcvbnm",
         "specialCharacters": "!@#$%^&*()_+-={}|[]\\:;'<>?,./",
         "singleChar": "C",
         "singleCharWithLeadingAndTrailingSpace": " C ",
@@ -31,6 +32,7 @@
     },
     "errorString": {
         "maxLength100char": "This field must be no more than 100 characters long",
+        "maxLength35char": "This field must be no more than 35 characters long",
         "minLength3Char": "This field must be at least 3 characters long",
         "blankInput": "This field is required",
         "unSupportedCharError": "This field must only have letters, numbers, space, or any of -'\"._+!@#$%&*^"
