@@ -37,7 +37,7 @@ export class SystemwbsesEffects {
   createWbsTypes$ = this.dataPersistence.pessimisticUpdate(SystemwbsesActionTypes.CreateWbsType, {
     run: (action: CreateWbsType) => {
       return this.wbsTypesService
-        .add(action.payload)
+        .addHierarchy(action.payload)
         .pipe(mergeMap(data => [new WbsTypeCreated(data)]));
     },
     onError: (action: CreateWbsType, error) => {

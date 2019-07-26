@@ -5,6 +5,7 @@ import { TwinePersistConfigService } from '../../config/services/twine-persist-c
 import { TwinePersistConfig } from '@hcworkspace/twine-persist';
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { Observable } from 'rxjs';
+import { tap } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
@@ -19,5 +20,10 @@ export class WbsTypeService extends CrudService {
   // Somehow, SystemwbsesEffects doesn't like get<T>
   getWbsTypes(): Observable<WbsTypeDto[]> {
     return this.get<WbsTypeDto[]>();
+  }
+
+  // Add Hierarchy
+  addHierarchy(wbsType: WbsTypeDto[]): Observable<WbsTypeDto[]> {
+    return this.postRequest<WbsTypeDto[]>('addhierarchy', wbsType);
   }
 }
