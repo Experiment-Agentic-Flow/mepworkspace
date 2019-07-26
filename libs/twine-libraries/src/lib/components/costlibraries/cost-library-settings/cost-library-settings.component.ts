@@ -8,6 +8,8 @@ import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 import { CostLibraryCreationComponentConsts, CostLibraryNameValidator } from "../create/create.component";
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
+import { Key } from 'wijmo/wijmo';
 
 /**
  * Settings panel for Cost Libraries.
@@ -26,7 +28,7 @@ export class CostLibrarySettingsComponent {
 
     consts = CostLibraryCreationComponentConsts;
     readonly name = new TextInputLogic();
-    isEditing = false;
+    focusHelper = new FocusHelper();
 
     get wbsTypes(): WbsTypeVM[] {
         return this.library.wbsTypes;
@@ -35,6 +37,10 @@ export class CostLibrarySettingsComponent {
     get costCenters(): CostCenterVM[] {
         return this.library.costCenters;
     }
+
+    get toolTipLibraryName() {
+        return this.name.hasValue ? this.name.value : '';
+      }
 
     constructor(public readonly dateTimeFormats: DateTimeFormats, private readonly service: CostLibraryService) {
         this.name.validatorKey = () => this.validateNameKey();
@@ -58,9 +64,20 @@ export class CostLibrarySettingsComponent {
         }
     }
 
-    onFocusOut() {
-        this.isEditing = false;
+    ngAfterViewChecked() {
+        this.focusHelper.setFocusOnPendingId();
     }
+
+    beginEdit() {
+        this.name.focused = true;
+        this.focusHelper.requestFocusOnId('name-');
+    }
+
+    onTabKeyEsc(event: KeyboardEvent) {
+        if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+          this.beginEdit();
+        }
+      }
 
     validateNameKey(): boolean {
         return CostLibraryNameValidator.validateNameKey(this.name);
@@ -92,13 +109,10 @@ export class CostLibrarySettingsComponent {
                 (data: LibraryDataDto) => {
                     this.library.name = data.name;
                     this.libIdNames[this.library.id] = data.name;
-                    this.isEditing = false;
                     this.libraryUpdated.emit(data);
                 },
                 error => console.log("Error updating name", error)
             );
-        } else {
-            this.isEditing = false;
         }
     }
 
