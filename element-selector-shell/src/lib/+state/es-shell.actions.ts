@@ -1,6 +1,11 @@
 /* NgRx */
 import { createAction, props } from '@ngrx/store';
-import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
+import {
+  FilterItem,
+  ProductLine,
+  Property
+} from '@contentselectorworkspacenew/shared/data-access-msds';
+import { SelectableProperties } from '../utils/selectable-properties';
 
 export const changeDiscipline = createAction(
   '[Filters] ChangeDiscipline',
@@ -12,9 +17,9 @@ export const changeFitting = createAction(
   props<{ newFitting: string }>()
 );
 
-export const selectProductLine = createAction(
-  '[TreeView] SelectProductLine',
-  props<{ selectedProductline: string }>()
+export const changeProductLine = createAction(
+  '[TreeView] ChangeProductLine',
+  props<{ newSelectedProductLine: string }>()
 );
 
 export const loadManufacturersSuccess = createAction(
@@ -24,5 +29,15 @@ export const loadManufacturersSuccess = createAction(
 
 export const loadProductLinesSuccess = createAction(
   '[TreeView] Load product lines Success',
-  props<{ productLines: FilterItem[] }>()
+  props<{ productLines: ProductLine[] }>()
+);
+
+export const loadSelectablePropertiesContentSuccess = createAction(
+  '[SelectableProperties] Load selectable properties content Success',
+  props<{ selectablePropertiesContent: SelectableProperties }>()
+);
+
+export const loadSelectablePropertiesHeaderSuccess = createAction(
+  '[SelectableProperties] Load selectable properties headers Success',
+  props<{ selectablePropertiesHeader: Property[] }>()
 );

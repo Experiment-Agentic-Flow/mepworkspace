@@ -5,9 +5,10 @@ import {
   SelectableItem
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { Injectable } from '@angular/core';
-import { SelectableProperty } from './selectable-property';
+import { SelectableProperties } from './selectable-properties';
 import './array.extend';
 import { categories } from '@contentselectorworkspacenew/es/util';
+import { Observable, of } from 'rxjs';
 
 @Injectable()
 export class UtilsService {
@@ -26,31 +27,32 @@ export class UtilsService {
     return categoriesList;
   }
 
-  //TODO : return SelectableProperty[] when getCollectionList returns an Observable
-  async getSelectableProperties(
+  getSelectableProperties(
     fitting: string,
     productLine: string
-  ): Promise<SelectableProperty> {
+  ): Observable<SelectableProperties> {
     let properties = categories.get(fitting);
-    let components = await this.service.getCollectionList(fitting, productLine);
+    let components = [];
+    let selectableItems: SelectableProperties = {};
 
-    if (components && properties) {
-      let selectbaleItems: SelectableProperty = {};
-      components.data.forEach((component: any) => {
-        properties.forEach(property => {
-          this.populatePropertySet(property, component, selectbaleItems);
+    this.service.getCollectionList(fitting, productLine).subscribe(data => {
+      components = data;
+
+      if (components && properties) {
+        components.forEach((component: any) => {
+          properties.forEach(property => {
+            this.populatePropertySet(property, component, selectableItems);
+          });
         });
-      });
 
-      properties.forEach(property => {
-        selectbaleItems[property.propertyName] = selectbaleItems[
-          property.propertyName
-        ].sortSelectableItem();
-      });
-
-      return selectbaleItems;
-    }
-    return {};
+        properties.forEach(prop => {
+          selectableItems[prop.propertyName] = Array.from(
+            selectableItems[prop.propertyName]
+          ).sortSelectableItem();
+        });
+      }
+    });
+    return of(selectableItems);
   }
 
   /**
@@ -61,7 +63,7 @@ export class UtilsService {
   private populatePropertySet(
     selectableProperty: Property,
     collection: any,
-    selectableProperties: SelectableProperty
+    selectableProperties: SelectableProperties
   ) {
     if (selectableProperty && collection) {
       if (!selectableProperties[selectableProperty.propertyName]) {
