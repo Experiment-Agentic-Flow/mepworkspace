@@ -13,18 +13,19 @@ export class ESEffects {
   loadManufacturers$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.changeFitting, actions.changeDiscipline),
-      map(action => ({
-        discipline: action['newDiscipline'],
-        fitting: action['newFitting']
-      })),
-      switchMap(data =>
-        this.dataService.getManufacturers(data.discipline, data.fitting).pipe(
-          map(manufacturers =>
-            actions.loadManufacturersSuccess({
-              manufacturers: manufacturers
-            })
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      switchMap(([action, store]) =>
+        this.dataService
+          .getManufacturersQueryResult(store.discipline, store.fitting)
+          .pipe(
+            map(manufacturerQueryResult =>
+              actions.loadManufacturersSuccess({
+                manufacturers: this.dataService.mapFilterItems(
+                  manufacturerQueryResult
+                )
+              })
+            )
           )
-        )
       )
     )
   );
@@ -32,18 +33,19 @@ export class ESEffects {
   loadPls$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.changeFitting, actions.changeDiscipline),
-      map(action => ({
-        discipline: action['newDiscipline'],
-        fitting: action['newFitting']
-      })),
-      switchMap(data =>
-        this.dataService.getProductLines(data.discipline, data.fitting).pipe(
-          map(productLines =>
-            actions.loadProductLinesSuccess({
-              productLines: productLines
-            })
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      switchMap(([action, store]) =>
+        this.dataService
+          .getProductLinesQueryResult(store.discipline, store.fitting)
+          .pipe(
+            map(productLinesQueryResult =>
+              actions.loadProductLinesSuccess({
+                productLines: this.dataService.mapProductLines(
+                  productLinesQueryResult
+                )
+              })
+            )
           )
-        )
       )
     )
   );
