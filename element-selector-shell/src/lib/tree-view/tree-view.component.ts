@@ -53,7 +53,7 @@ export class TreeViewComponent implements OnInit {
     }
   }
 
-  placeGenericManufacturer(
+  private placeGenericManufacturer(
     manufacturers: Array<Manufacturer>
   ): Array<Manufacturer> {
     if (manufacturers && manufacturers.length > 0) {
