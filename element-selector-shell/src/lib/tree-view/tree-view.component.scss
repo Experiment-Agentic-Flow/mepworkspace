@@ -121,3 +121,9 @@ label {
     }
   }
 }
+
+.dx-empty-collection {
+  ::ng-deep.dx-treeview-search {
+    border: 1px solid red !important;
+  }
+}

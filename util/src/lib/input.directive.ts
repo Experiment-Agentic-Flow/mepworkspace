@@ -13,7 +13,6 @@ export class InputDirective {
   constructor() {}
 
   @HostListener('onItemClick', ['$event']) onItemClick(event) {
-    this.selectedItemData = event.itemData;
     if (this.treeView) {
       if (!event.node.expanded) {
         event.component.expandItem(event.node.key);
@@ -21,12 +20,13 @@ export class InputDirective {
         event.component.collapseItem(event.node.key);
       }
       let itemData = event.itemData;
-      var selectedItem = '';
       if (!itemData.productLineList) {
-        selectedItem = itemData.name
-          ? itemData.name
-          : itemData.selectedItemValue;
-        this.setSearchBarText(selectedItem);
+        if (this.selectedItemData !== itemData) {
+          this.selectedItemData = itemData;
+        } else {
+          this.selectedItemData = undefined;
+        }
+        this.setSearchBarText();
       }
     }
   }
@@ -37,11 +37,12 @@ export class InputDirective {
     }
   }
 
-  private setSearchBarText(searchText: string) {
+  private setSearchBarText() {
     let searchOptions = {
-      text: searchText
+      text: this.selectedItemData ? this.selectedItemData.name : ''
     };
     this.treeView.searchEditorOptions = searchOptions;
+    console.log(this.treeView.searchEditorOptions);
     this.treeView.searchValue = '';
   }
 }
