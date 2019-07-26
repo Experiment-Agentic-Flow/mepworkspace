@@ -252,11 +252,10 @@ export class DataEntryLogic {
         return this.dataEntryInfo.textInputRules ? this.dataEntryInfo.textInputRules.maxLength : undefined;
     }
 
-    get widthInPx(): string {
-        return this.dataEntryInfo.width + "px";
-    }
     get width(): string {
-        return this.dataEntryInfo.width;
+        return (typeof this.dataEntryInfo.width === "number")? 
+            this.dataEntryInfo.width + "px" : 
+            (this.dataEntryInfo.width.indexOf("%") != -1? "100%" : this.dataEntryInfo.width);
     }
 
     get isLocked(): boolean {
