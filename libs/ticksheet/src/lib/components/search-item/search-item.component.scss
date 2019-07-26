@@ -125,7 +125,7 @@ dx-button {
   display: flex;
 }
 
-::ng-deep dx-form .dx-field-item-content{
+::ng-deep #searchForm .dx-field-item-content{
   height:32px;
   outline: none;
 
