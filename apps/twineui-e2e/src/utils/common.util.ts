@@ -21,6 +21,21 @@ export class Common {
         ele.click();
     }
 
+     //Method to scroll down based on coordinates
+     pageScrollDown(x, y) {
+        browser.executeScript('window.scrollTo(' + x + ',' + y + ')');
+    }
+
+    //Method to scroll down
+    pageScrollBottom() {
+        browser.executeScript('window.scrollTo(0,document.documentElement.scrollHeight)');
+    }
+
+    //Method to scroll up
+    pageScrollTop() {
+        browser.executeScript('window.scrollTo(document.documentElement.scrollHeight,0)');
+    }
+
     // Method to retrieve the default order of the list 
     retrieveDefaultOrder(listItems): any {
         listItems.each(function (item) {
@@ -121,6 +136,38 @@ export class Common {
         })
     }
 
+    mouseDown(ele): void {
+        browser.getCapabilities().then((capabilities) => {
+            const browserName = capabilities.get('browserName');
+            if (browserName === 'firefox') {
+                browser.executeScript(firefoxSupport.mouseDown, { elementSelector: ele })
+            } else {
+                browser.actions().mouseDown(ele).perform();
+            }
+        })
+    }
+
+    mouseUp(ele): void {
+        browser.getCapabilities().then((capabilities) => {
+            const browserName = capabilities.get('browserName');
+            if (browserName === 'firefox') {
+                ele.getLocation().then((location) => {
+                    browser.executeScript(firefoxSupport.mouseUp, { x: location.x, y: location.y })
+                })
+            } else {
+                browser.actions().mouseUp(ele).perform();
+            }
+        })
+    }
+
+    doubleClick(selector, ele): void {
+        this.mouseDown(selector);
+        this.mouseUp(ele);
+        browser.sleep(1000);
+        this.mouseMove(ele);
+        this.clickOnElement(ele);
+    }
+
     //Method to verify the colour of left menu icon in selected/de-selected state
     verifyMenuIconColourInSelectedUnselectedState(menuIcon, expectedIconColour): void {
         menuIcon.getCssValue("color").then((colour) => {
@@ -196,7 +243,7 @@ export class Common {
     }
 
     //Method to ensure that the user is able to navigate through the drop down list items using keyboard arrow keys
-    accessingDropDownListItemsUsingArrowKeys(comboBox, dropDownListItems, ): void {
+    accessingDropDownListItemsUsingArrowKeys(comboBox, dropDownListItems): void {
         this.clickOnElement(comboBox);
         dropDownListItems.count().then((count) => {
             for (let i = 1; i <= count + 1; i++) {
@@ -298,19 +345,6 @@ export class Common {
             item.getText().then((text) => {
                 ddItems.push(text)
             })
-        }).then(function () {
-            expect(ddItems).toEqual(expDropDownItems)
-        });
-        dropDownButton.click();
-    }
-
-    compareDropDownMenuItemsWithExpectedListItems1(dropDownButton, dropDownMenu, listItems, expDropDownItems): any {
-        const ddItems = new Array();
-        dropDownButton.click();
-        dropDownMenu.isPresent();
-        listItems.getText().then((text) => {
-            ddItems.push(text)
-
         }).then(function () {
             expect(ddItems).toEqual(expDropDownItems)
         });
