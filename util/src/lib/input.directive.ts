@@ -42,7 +42,6 @@ export class InputDirective {
       text: this.selectedItemData ? this.selectedItemData.name : ''
     };
     this.treeView.searchEditorOptions = searchOptions;
-    console.log(this.treeView.searchEditorOptions);
     this.treeView.searchValue = '';
   }
 }
