@@ -14,12 +14,20 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
-    './src/**/spec16-upload-multiple-files-tests.e2e-spec.ts'    
+    //'./src/**/spec16-upload-multiple-files-tests.e2e-spec.ts' 
+    //'./src/**/spec3-net-price-column-tests.e2e-spec.ts'  ,
+    // './src/**/pricedItems/specs/grouped-priced-items-tests/spec1-select-group-box-tests.e2e-spec.ts',
+    // './src/**/pricedIte,s/specs/grouped-priced-items-tests/spec2-grid-tests-when-items-are-grouped.e2e-spec.ts'
+    // './src/**/spec30-items-with-no-drawings-tests.e2e-spec.ts',
+    // './src/**/spec6-multi-level-grouping-by-columns-tests.e2e-spec.ts'
+    //'./src/**/spec3-changing-grouping-by-columns-tests.e2e-spec.ts'
   ],
 
   suites: {
     //Drawings :  './src/**/drawings/specs/*.e2e-spec.ts',
     //PricedItems: './src/**/pricedItems/specs/**/*.e2e-spec.ts',
+    UnGroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',
+    GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts'
     //QuotedItems : './src/**/quotedItems/specs/*.e2e-spec.ts',
     //Estimates : './src/**/estimates/specs/*.e2e-spec.ts',
     //Common : './src/**/common/specs/*.e2e-spec.ts',
@@ -88,12 +96,12 @@ exports.config = {
     jasmine.getEnv().addReporter(new SpecReporter({ spec: { displayStacktrace: true } }));
     //jasmine.getEnv().addReporter(new Jasmine2HtmlReporter({ savePath: process.env.E2E_REPORTS_PATH, displayStacktrace: true }));
     //jasmine.getEnv().throwOnExpectationFailure(true);
-    jasmine.getEnv().addReporter(new HtmlReporter( {
+    jasmine.getEnv().addReporter(new HtmlReporter({
 
       baseDirectory: './apps/hcui-e2e/reports',
 
       displayStacktrace: 'all'
-      
+
     }).getJasmine2Reporter());
   },
   params: {
@@ -104,7 +112,7 @@ exports.config = {
     },
     seedLogin: {
       username: process.env.E2E_SEED_USER_NAME,
-      password: process.env.E2E_SEED_USER_PWD, 
+      password: process.env.E2E_SEED_USER_PWD,
       customerId: process.env.E2E_SEED_USER_CUSTOMER_ID
     }
   },

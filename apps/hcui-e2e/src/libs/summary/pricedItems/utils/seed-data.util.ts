@@ -30,13 +30,11 @@ export class SeedDataUtils {
     return this.post(`${this.authUrl2}/customer/${customerId}?sku=SUB-TRUEST-12M`);
   }
 
-  async seedData(estimateName: string, estimateId: string, drawing: string, data: Takeoff[]) {
+  async seedData(estimateName: string, estimateId: string, drawingName: string, data: Takeoff[]) {
     if (!this.accessToken) { throw new Error('You must login first.'); }
 
-    const drawingPath = this.pathToDrawings + drawing;
-    const absolutePathToDrawing = path.resolve(__dirname, drawingPath);
+    const absolutePathToDrawing = path.resolve(__dirname, this.pathToDrawings + drawingName + '.pdf');
 
-    const drawingName = absolutePathToDrawing.slice(0, -4);
 
     const estimate = await this.createEstimate(estimateName, estimateId);
     const upload = await this.uploadDrawing(absolutePathToDrawing)
@@ -46,16 +44,14 @@ export class SeedDataUtils {
     await this.waitForConvert(upload.convertId);
     const drawings = await this.getDrawings(estimate.id);
 
-    await this.uploadTakeoff(drawings[0].id, path.basename(drawingName), data);
+    const drawingId = drawings.find((d) => d.originalFileName === drawingName).id
+    await this.uploadTakeoff(drawingId, path.basename(drawingName), data);
   }
 
-  async seedDataForEstimate(estimate: Estimate, drawing: string, data: Takeoff[]) {
+  async seedDataForEstimate(estimate: Estimate, drawingName: string, data: Takeoff[]) {
     if (!this.accessToken) { throw new Error('You must login first.'); }
 
-    const drawingPath = this.pathToDrawings + drawing;
-    const absolutePathToDrawing = path.resolve(__dirname, drawingPath);
-
-    const drawingName = absolutePathToDrawing.slice(0, -4);
+    const absolutePathToDrawing = path.resolve(__dirname, this.pathToDrawings + drawingName + '.pdf');
 
     const upload = await this.uploadDrawing(absolutePathToDrawing)
     await this.associateDrawingWithEstimate(upload.convertId, estimate.id);
@@ -64,7 +60,9 @@ export class SeedDataUtils {
     await this.waitForConvert(upload.convertId);
     const drawings = await this.getDrawings(estimate.id);
 
-    await this.uploadTakeoff(drawings[0].id, path.basename(drawingName), data);
+    const drawingId = drawings.find((d) => d.originalFileName === drawingName).id
+
+    await this.uploadTakeoff(drawingId, path.basename(drawingName), data);
   }
 
   async deleteAllEstimates(): Promise<void> {
@@ -116,7 +114,7 @@ export class SeedDataUtils {
 
   getDrawings(estimateId: string) {
     console.log(`Getting drawings...`);
-    return this.get<{ id: string }[]>(`${this.drawingsUrl}/${estimateId}`);
+    return this.get<{ id: string, originalFileName: string }[]>(`${this.drawingsUrl}/${estimateId}`);
   }
 
   async uploadTakeoff(drawingId: string, drawingName: string, data: Takeoff[]) {
