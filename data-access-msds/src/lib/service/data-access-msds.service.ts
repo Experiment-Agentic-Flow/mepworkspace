@@ -136,7 +136,7 @@ export class DataAccessMsdsService {
         return this.getBatchData(url);
       }
     }
-    return undefined;
+    return of({});
   }
 
   /**
