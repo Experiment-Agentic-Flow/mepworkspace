@@ -6,11 +6,11 @@ export class DeleteDrawingPopUpPage {
     deleteDrawingButtonOnDeleteDrawingDialogue = this.deleteDrawingPopUp.element(by.cssContainingText('span.dx-button-text', 'Delete drawing'));
     cancelButtonOnDeleteDrawingDialogue = this.deleteDrawingPopUp.element(by.cssContainingText('span.dx-button-text', 'Cancel'));
 
-    clickDeleteDrawingOnDeleteDrawingDialogue() {
-        this.deleteDrawingPopUp.click();
-        browser.actions().mouseMove(this.deleteDrawingButtonOnDeleteDrawingDialogue).perform();
-        this.deleteDrawingButtonOnDeleteDrawingDialogue.click();
-        browserWaitUntilInvisibilityOf(this.deleteDrawingPopUp, 1000);
+    async clickDeleteDrawing() {
+        await this.deleteDrawingPopUp.click();
+        await browser.actions().mouseMove(this.deleteDrawingButtonOnDeleteDrawingDialogue).perform();
+        await this.deleteDrawingButtonOnDeleteDrawingDialogue.click();
+        await browserWaitUntilInvisibilityOf(this.deleteDrawingPopUp, 1000);
     }
 
     clickCancelOnDeleteDrawingDialogue() {

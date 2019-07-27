@@ -2,7 +2,7 @@
     <span id="{{id}}-title" class="chip-panel-title">{{panelTitle}}:</span>
 </div>
 <expando-row rowHeight="3em" id="{{id}}-expando">
-    <div class="col-auto">
+    <div class="col-auto" style="margin-right: 8px">
         <secondary-button [id]="id + 'Add'" height="33px" [text]="addButtonTitle" (onButton)="add()"></secondary-button>
     </div>
     <!-- Don't support drag&drop due to complex logic it updates -->

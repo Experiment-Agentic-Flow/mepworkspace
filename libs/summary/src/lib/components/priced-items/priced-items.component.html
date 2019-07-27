@@ -233,7 +233,7 @@
 
           <div class="total-holder">
             <div class="total-title">
-              Labor Total
+              Summary Labor
             </div>
             <div class="total-value" data-test="total-labor">
               {{ totalLaborHours$ | async | number:'1.3-3' }} <span class="value-units">hrs</span>
@@ -242,7 +242,7 @@
 
           <div class="total-holder">
             <div class="total-title">
-              Project Total
+              Summary Material
             </div>
             <div class="total-value" data-test="total-material">
               {{ '{0:$}' | localeAwareFormatter:(totalMaterialCost$ | async) }}

@@ -1,0 +1,17 @@
+import { browser, by } from 'protractor';
+import { browserWaitUntilInvisibilityOf } from '../../common/utils/browser-wait-helper.util';
+
+export class RemoveDrawingPopUpPage {
+    removeDrawingPopUp = browser.element(by.className('dx-overlay-content dx-popup-normal dx-popup-draggable dx-resizable'));
+    removeDrawingPopUpTitle = this.removeDrawingPopUp.element(by.className('dx-item dx-toolbar-item dx-toolbar-label'));
+    removeDrawingPopUpMessage = this.removeDrawingPopUp.element(by.className('dx-dialog-message'));
+    okButtonOnRemoveDrawingDialogue = this.removeDrawingPopUp.element(by.css('[class^="dx-button dx-button-normal"]'));
+
+    async isRemoveDrawingsDialogueDisplayed() {
+        await this.removeDrawingPopUp.isDisplayed().then(()=>{
+            return true;
+        },()=>{
+            return false;
+        })
+    }      
+}
