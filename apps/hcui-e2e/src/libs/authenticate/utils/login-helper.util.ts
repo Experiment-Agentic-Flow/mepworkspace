@@ -28,8 +28,6 @@ export async function loginIfUserIsNotAlreadyLoggedIn() {
             await termsOfServicePage.clickAcceptButton();  
         }         
     }
-
-
 }
 
 

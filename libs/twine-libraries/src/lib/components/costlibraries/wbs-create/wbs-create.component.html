@@ -1,4 +1,4 @@
-<div class="container-fluid m-0 p-0 h-100">
+<div class="container-fluid m-0 p-0 h-100" style="overflow: auto;">
   <div class="d-flex flex-row-reverse">
     <div style="margin: 4px 28px 0px 14px;">
       <i class="ticons ticons-content_close close-button" (click)="cancel()" (keyup)="onTabKeyEscape($event)" tabindex="0"></i>
@@ -79,7 +79,7 @@
           <div class="flex-column">
             <div id="wbs-hierarchy" class="wbs-create-hierarchy">{{ nomenclature.createYourOwnWbsHierarchy }}</div>
             <div id="wbs-hierarchy-input-box" class="row w-100 ml-0 mr-0" style="margin-top: 5px;">
-              <label class="field-name" i18n="WBS Hierarchy Levels Label@@WbsCreateComponent_WBS Hierarchy Levels">WBS
+              <label id="wbs-hierarchy-field-label" class="field-name" i18n="WBS Hierarchy Levels Label@@WbsCreateComponent_WBS Hierarchy Levels">WBS
                 Hierarchy Levels</label>
               <plusminus-text-input [id]="'wbs-hierarchy-input'" [textInput]="durationLogic" [minimumValue]="1"
                 [maximumValue]="consts.maxLengths.hierarchyLevels" (onClickPlusEvent)="hierarchyAdd($event)"(focusout)="hierarchysAdd($event)"
@@ -96,7 +96,7 @@
         <div class="flex-column hierarchy-level-scrollbar">
           <div *ngFor="let hierarchyLevel of hierarchyLevels">
             <div style="margin-top: 15px; width: 99%;">
-              <text-input [id]="'level-' + id" [textInput]="hierarchyLevel.name" [includeMagicLabel]="true"
+              <text-input [id]="hierarchyLevel.id" [textInput]="hierarchyLevel.name" [includeMagicLabel]="true"
                 [label]="hierarchyLevel.label" [placeHolder]="hierarchyLevel.label" [isCssTextInput]="true" (focus)="onSelect($event)">
               </text-input>
             </div>
