@@ -44,6 +44,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
     @Input() testItemUniqueItemCode: {isUnique: (itemRow: ItemRow, value: string) => boolean}; 
     @Input() updated$: Observable<ItemUpdate<Item>>;    
     @Input() isExpanded: boolean; // in case someone needs this someday
+    @Input() active: boolean;
     @Output() fieldChanged = new EventEmitter<object>();
     @Output() costItemAdded = new EventEmitter<CostType>();
     @Output() costItemRemoved = new EventEmitter<CostType>();
@@ -407,10 +408,12 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     onFocus() {
+        this.active = true;
         this.focusChanged.emit(true);
     }
 
     onFocusOut() {
+        this.active = false;
         this.focusChanged.emit(false);
     }
 

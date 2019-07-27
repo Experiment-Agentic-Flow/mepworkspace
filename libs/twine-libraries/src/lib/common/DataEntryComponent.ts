@@ -22,6 +22,7 @@ import { TextInputComponent } from "./textinput/TextInputComponent";
 export class DataEntryComponent implements OnInit, OnChanges {
     @Input() id: string;
     @Input() logic: DataEntryLogic;
+    @Input() active = true;
     @Output() onFocusEvent = new EventEmitter();    
     @Output() onFocusOutEvent = new EventEmitter();
 
