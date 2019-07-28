@@ -41,7 +41,7 @@ export class SeedDataUtils {
     await this.associateDrawingWithEstimate(upload.convertId, estimate.id);
 
     const drawingFileName = absolutePathToDrawing.replace(".pdf", "");
-    await this.startConversion(upload.convertId, drawingFileName, this.uuid);
+    await this.startConversion(upload.convertId, drawingName, this.uuid);
     await this.waitForConvert(upload.convertId);
     const drawings = await this.getDrawings(estimate.id);
 

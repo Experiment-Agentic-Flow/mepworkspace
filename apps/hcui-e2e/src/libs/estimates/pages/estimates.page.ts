@@ -16,11 +16,15 @@ export class EstimatesPage {
     deleteButtonOnDeleteEstimateDialogue = this.deleteEstimatePopUp.element(by.cssContainingText('span.dx-button-text', 'Delete'));
     selectedEstimateName = browser.element.all(by.css('[data-test="selected-estimate-name"]'));
        
-    getAllEstimateNameElements() : any {return browser.element.all(by.css('[data-test="estimate-name"]'))};
+    getAllEstimateNameElements() : any { return browser.element.all(by.css('[data-test="estimate-name"]'))};
     getEstimateCardElement(estimateName) : ElementFinder { return browser.element(by.css('[data-test="estimate-name:'+estimateName+'"]'));}
     getDropDownMenuLinkElement(estimateName) : any { return this.getEstimateCardElement(estimateName).element(by.id('dropdownMenuLink'))}
     getDeleteEstimateButtonElement(estimateName) : any { return this.getEstimateCardElement(estimateName).element(by.css('[data-test="estimate-delete"]'))}
     getImageElementDisplayedOnEstimateCard(estimateName) : any { return this.getEstimateCardElement(estimateName).element(by.css('img'))}
+
+    navigate(): Promise<any> {
+       return <any>browser.get(browser.baseUrl + '/estimates');
+    }
 
     isBusyIndicatorDisplayedOnEstimatesPage() : any {
         const busyIndicatorPage = new BusyIndicatorPage();
@@ -73,7 +77,7 @@ export class EstimatesPage {
     }
 
     clickDropDownMenuLink(estimateName) : any {
-        this.getDropDownMenuLinkElement(estimateName).click();
+        return this.getDropDownMenuLinkElement(estimateName).click();
     }
 
     inputTextInEstimateSearchBox(searchText, sendEnterKey: boolean = false) : any {
@@ -101,31 +105,23 @@ export class EstimatesPage {
 
     async clickOnEstimate(estimateName) {
         const indexPage = new HoneycombIndexPage();
-        const until = protractor.ExpectedConditions;
-
+        
         await this.getEstimateCardElement(estimateName).click();
-
-        const isDrawingsUrl = until.urlIs(browser.baseUrl + '/drawings');
-        const isTakeoffUrl = until.urlIs(browser.baseUrl + '/takeoff');
-        const isTicksheetUrl = until.urlIs(browser.baseUrl + '/ticksheet');
         
-        await browser.wait(until.or(isDrawingsUrl, isTakeoffUrl, isTicksheetUrl), 120000);
-        await browser.sleep(10000);
-        
-        const selectedEstimateName = await indexPage.getSelectedEstimateName();
-        await browser.wait(() => selectedEstimateName === estimateName, 200000);
+        const until = protractor.ExpectedConditions;
+        await browser.wait(until.presenceOf(indexPage.selectedEstimateName));
     }
 
     clickCreateYourFirstEstimateButton(): any {
         const createEstimatePage = new CreateEstimatePopUpPage();
 
         this.createYourFirstEstimateButton.click();
-        browserWaitUntilVisibilityOf(createEstimatePage.createEstimatePopup, 1000);
+        return browserWaitUntilVisibilityOf(createEstimatePage.createEstimatePopup, 1000);
     }
 
     clickCreateEstimateButton(): any {
         const createEstimatePage = new CreateEstimatePopUpPage();
         this.createEstimateButton.click();
-        browserWaitUntilVisibilityOf(createEstimatePage.createEstimatePopup, 1000);
+        return browserWaitUntilVisibilityOf(createEstimatePage.createEstimatePopup, 1000);
     }
 }

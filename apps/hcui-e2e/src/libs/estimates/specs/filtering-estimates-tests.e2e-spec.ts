@@ -3,10 +3,10 @@ import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-
 import { EstimatesPage } from '../pages/estimates.page';
 import { DrawingsPage } from '../../drawings/pages/drawings.page';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
-
-const dateFormat = require('dateformat');
+import { browser } from 'protractor';
 
 describe('Filtering estimates tests', () => {
+    browser.waitForAngularEnabled(false);
     const estimatesPage = new EstimatesPage();
     const drawingsPage = new DrawingsPage();
 
@@ -18,8 +18,7 @@ describe('Filtering estimates tests', () => {
 
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
-        //deleteAllEstimates();
-        createNewEstimates(estimateName1,estimateName2,estimateName3,estimateName4,estimateName5);
+        await createNewEstimates(estimateName1,estimateName2,estimateName3,estimateName4,estimateName5);
         done();
     })
 
