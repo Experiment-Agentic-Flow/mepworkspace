@@ -1,7 +1,7 @@
 import { TakeoffAction, TakeoffActionTypes } from './takeoff.actions';
-import { TakeoffViewModel } from '../../takeoff/models/takeoff-model';
-import { CanvasCommand } from '../../takeoff/models/canvasCommand';
-import { AuditTrailRecord } from '../../takeoff/interfaces/canvasObjects';
+import { TakeoffViewModel } from './models/takeoff-model';
+import { CanvasCommand } from './models/canvasCommand';
+import { AuditTrailRecord } from './interfaces/canvasObjects';
 
 /**
  * Interface for the 'Takeoff' data used in
