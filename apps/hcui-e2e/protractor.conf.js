@@ -14,6 +14,10 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
+    './src/**/estimates/specs/filtering-estimates-tests.e2e-spec.ts',
+    //'./src/**/pricedItems/specs/grouped-priced-items-tests/spec1-select-group-box-tests.e2e-spec.ts',
+    //'./src/**/pricedItems/specs/grouped-priced-items-tests/spec6-multi-level-grouping-by-columns-tests.e2e-spec.ts'
+
     //'./src/**/spec16-upload-multiple-files-tests.e2e-spec.ts' 
     //'./src/**/spec3-net-price-column-tests.e2e-spec.ts'  ,
     // './src/**/pricedItems/specs/grouped-priced-items-tests/spec1-select-group-box-tests.e2e-spec.ts',

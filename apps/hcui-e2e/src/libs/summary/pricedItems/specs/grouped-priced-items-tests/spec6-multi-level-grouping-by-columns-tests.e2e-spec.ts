@@ -11,6 +11,8 @@ import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-he
 import { RetryHelper } from "../../../../../../../../common_e2e_files/utils/retryHelper.util";
 
 describe('Grouped Priced Items - Multi level grouping Tests', () => {
+    browser.waitForAngularEnabled(false);
+
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const estimateName = generateUniqueName('GroupedPricedItemsMultiLevelGroupingTests');
@@ -127,16 +129,17 @@ describe('Grouped Priced Items - Multi level grouping Tests', () => {
         await seeder.seedDataForEstimate(
             estimate,
             fileName1,
-            dataArray.slice(0, 3));
-
+            dataArray.slice(0, 3)
+        );
         await seeder.seedDataForEstimate(
             estimate,
             fileName2,
-            dataArray.slice(3, 6));
+            dataArray.slice(3, 6)
+        );
 
         await loginIfUserIsNotAlreadyLoggedIn();
-        await browser.refresh();
         await browser.executeScript(deleteLocalStorageGridUserStateKey);
+
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();

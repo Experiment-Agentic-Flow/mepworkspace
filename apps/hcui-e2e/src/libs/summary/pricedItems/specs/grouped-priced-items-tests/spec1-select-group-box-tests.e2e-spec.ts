@@ -184,17 +184,5 @@ describe('Grouped Priced Items - Select group box Tests', () => {
     it('Test 8 - ensure that select group box is not displayed or enabled when grouped by all columns', async () => {
         await groupingDropDownList.groupByColumn(PricedItemsGridColumns.ItemType, 4);
         await expect(groupingDropDownList.isGroupSelectBoxDisplayed(5)).toBeFalsy();
-    })
-
-    const myReporter = {
-        specDone: function (result) {
-            if (result.status === 'failed') {
-                const retryHelper = new RetryHelper();
-                const specName = 'spec1-select-group-box-tests.e2e-spec.ts';
-                retryHelper.retryHelperAddFailedSpecFile(specName);
-            };
-        },
-    };
-
-    jasmine.getEnv().addReporter(myReporter);
+    });
 })
