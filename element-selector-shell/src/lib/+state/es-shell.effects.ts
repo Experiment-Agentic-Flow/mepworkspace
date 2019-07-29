@@ -1,12 +1,13 @@
 import { Injectable } from '@angular/core';
 import { Actions, ofType } from '@ngrx/effects';
 import { createEffect } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
+
 import * as actions from '../+state/es-shell.actions';
 import { switchMap, map, withLatestFrom } from 'rxjs/operators';
+
 import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { UtilsService } from '@contentselectorworkspacenew/es/util';
-
-import { Store } from '@ngrx/store';
 import { categories } from '@contentselectorworkspacenew/es/util';
 
 @Injectable()
