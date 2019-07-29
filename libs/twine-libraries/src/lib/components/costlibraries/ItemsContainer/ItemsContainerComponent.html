@@ -12,7 +12,7 @@
     </div>
     <div class="column-heading-row">
         <ng-container *ngFor="let column of itemColumnInfos">
-            <div class="column-heading-cell" [style.min-width.px]="column.width">{{column.fieldDisplayName}}</div>
+            <div class="column-heading-cell" [style.min-width]="column.width">{{column.fieldDisplayName}}</div>
         </ng-container>
     </div>
     <div id="items-list" class="flex-grow-1 item-list">
