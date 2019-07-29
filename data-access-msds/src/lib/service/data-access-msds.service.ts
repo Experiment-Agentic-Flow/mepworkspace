@@ -78,7 +78,7 @@ export class DataAccessMsdsService {
    * @param fitting
    * @returns manufacturers
    */
-  getManufacturersQueryResult(
+  getManufacturersAndProductLines(
     discipline: string,
     fitting: string
   ): Observable<Array<Manufacturer>> {
@@ -230,7 +230,7 @@ export class DataAccessMsdsService {
       url: url,
       http: this.httpClient,
       pageToken: false,
-      pageNumber: 1
+      pageNumber: this.firstPage
     }).pipe(
       map(batch => ({
         data: batch.data
