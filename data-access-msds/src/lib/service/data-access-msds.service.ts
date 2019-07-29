@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { ProductLine } from '../models/productline';
-import { FilterItem } from '../..';
 import { of, Observable, forkJoin, empty } from 'rxjs';
 import { map, reduce, concatMap, startWith } from 'rxjs/operators';
+import { Manufacturer } from '../models/manufacturer';
 
 @Injectable({
   providedIn: 'root'
@@ -58,42 +58,56 @@ export class DataAccessMsdsService {
   getManufacturersQueryResult(
     discipline: string,
     fitting: string
-  ): Observable<Array<FilterItem>> {
-    const url = `${
+  ): Observable<Array<Manufacturer>> {
+    const manufacturerUrl = `${
       this.baseUrl
     }ManufacturerCollections/list?CurrentPage=1&ItemsOnPage=${this.maxStep}`;
+    const productLineUrl = `${
+      this.baseUrl
+    }ProductLineCollections/list?CurrentPage=1&ItemsOnPage=${this.maxStep}`;
 
     let filtersManufacturers$ = forkJoin(
       this.getSheetQueryResult(discipline, fitting),
-      this.getBatchData(url)
+      this.getBatchData(manufacturerUrl),
+      this.getBatchData(productLineUrl)
     ).pipe(
       map(ev => ({
         sheets: ev[0].map(item => item['item.data.manufacturer']),
-        manufacturers: ev[1]
+        manufacturers: this.mapManufacturers(ev[1]),
+        productLines: this.mapProductLines(ev[2])
       })),
       map(rez => {
-        return rez.manufacturers.filter((manufacturer: { id: string }) =>
-          rez.sheets.includes(manufacturer.id)
+        let manufacturers = rez.manufacturers.filter(
+          (manufacturer: { id: string }) => rez.sheets.includes(manufacturer.id)
         );
+
+        manufacturers.forEach(element => {
+          element.productLineList = rez.productLines.filter(
+            m => m.manufacturerId === element.id
+          );
+        });
+
+        console.log(manufacturers);
+        return manufacturers;
       })
     );
     return filtersManufacturers$;
   }
 
-  /**
-   * Gets product lines
-   * @returns product lines
-   */
-  getProductLinesQueryResult(
-    discipline: string,
-    fitting: string
-  ): Observable<Array<ProductLine>> {
-    const url = `${
-      this.baseUrl
-    }ProductLineCollections/list?CurrentPage=1&ItemsOnPage=${this.maxStep}`;
+  // /**
+  //  * Gets product lines
+  //  * @returns product lines
+  //  */
+  // getProductLinesQueryResult(
+  //   discipline: string,
+  //   fitting: string
+  // ): Observable<Array<ProductLine>> {
+  //   const url = `${
+  //     this.baseUrl
+  //   }ProductLineCollections/list?CurrentPage=1&ItemsOnPage=${this.maxStep}`;
 
-    return this.getBatchData(url);
-  }
+  //   return this.getBatchData(url);
+  // }
   /**
    * Gets product lines
    * @returns product lines
@@ -141,17 +155,18 @@ export class DataAccessMsdsService {
    * @param queryResult
    * @returns
    */
-  mapFilterItems(queryResult: any) {
-    const list: Array<FilterItem> = new Array<FilterItem>();
+  mapManufacturers(queryResult: any) {
+    const list: Array<Manufacturer> = new Array<Manufacturer>();
     if (!queryResult || queryResult.length < 1) {
       return list;
     }
 
     for (const entry of queryResult) {
       const itemData = this.getJsonProperty(entry, 'attributeSets.item.data');
-      const element: FilterItem = {
+      const element: Manufacturer = {
         id: this.getJsonProperty(entry, 'id'),
-        name: this.getJsonProperty(itemData, 'name')
+        name: this.getJsonProperty(itemData, 'name'),
+        productLineList: []
       };
       list.push(element);
     }
