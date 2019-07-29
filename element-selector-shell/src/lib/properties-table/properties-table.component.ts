@@ -15,6 +15,7 @@ export class PropertiesTableComponent implements OnInit {
   number = 0;
 
   selectableProperties: SelectableProperties = {};
+  selectedProperties: Array<string>;
   properties: Property[];
   sub: Subscription;
 
@@ -26,7 +27,13 @@ export class PropertiesTableComponent implements OnInit {
       .subscribe(data => {
         this.properties = data.selectablePropertiesHeader;
         this.selectableProperties = data.selectablePropertiesContent;
+        this.selectedProperties = new Array(this.properties.length);
       });
+  }
+
+  selectProperty(event, propertyIndex) {
+    this.selectedProperties[propertyIndex] = event.itemData.selectedItemValue;
+    console.log(this.selectedProperties);
   }
 
   ngOnDestroy() {
