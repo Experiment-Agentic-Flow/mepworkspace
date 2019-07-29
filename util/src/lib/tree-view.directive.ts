@@ -2,7 +2,7 @@ import { Directive, HostListener, ContentChild } from '@angular/core';
 import { DxTreeViewComponent } from 'devextreme-angular';
 
 @Directive({
-  selector: '[inputDirective]'
+  selector: '[treeViewDirective]'
 })
 export class InputDirective {
   @ContentChild(DxTreeViewComponent, { static: false })
@@ -31,13 +31,13 @@ export class InputDirective {
       }
     }
   }
-
+  /*
   @HostListener('onItemRendered', ['$event']) onItemRendered(event) {
     if (event.itemData === this.selectedItemData) {
       event.itemElement.classList.add('selected-tree-item');
     }
   }
-
+*/
   private setSearchBarText() {
     let searchOptions = {
       text: this.selectedItemData
