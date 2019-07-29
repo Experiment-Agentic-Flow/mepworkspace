@@ -4,7 +4,7 @@ import { DxTreeViewComponent } from 'devextreme-angular';
 @Directive({
   selector: '[treeViewDirective]'
 })
-export class InputDirective {
+export class TreeViewDirective {
   @ContentChild(DxTreeViewComponent, { static: false })
   treeView: DxTreeViewComponent;
 
