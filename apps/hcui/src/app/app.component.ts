@@ -22,7 +22,8 @@ export class AppComponent implements OnInit, OnDestroy {
   showBusy$: Observable<boolean>
   alive=true;
   menuItems$: Observable<{ text: string, link: string, dataTest: string }[]>;
-  user: string;
+  userName: string;
+  userEmail: string;
   constructor(private authFacade: AuthFacade,
     private router: Router,
     private readonly renderer: Renderer2,
@@ -50,11 +51,16 @@ export class AppComponent implements OnInit, OnDestroy {
     //}
 
     this.authFacade.userName$.pipe(takeWhile(() => this.alive)).subscribe(x => {
-      this.user = x;
+      this.userName = x;
+    });
+
+    this.authFacade.userEmail$.pipe(takeWhile(() => this.alive)).subscribe(x => {
+      this.userEmail = x;
     });
 
     LogRocket.identify(
-      this.user
+     this.userName,
+      { name: this.userName, email: this.userEmail }
       //devnote: logrocket textbook example commented out here
       // 'THE_USER_ID_IN_YOUR_APP', {
       // name: 'James Morrison',
