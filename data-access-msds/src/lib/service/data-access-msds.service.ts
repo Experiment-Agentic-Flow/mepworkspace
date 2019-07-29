@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { ProductLine } from '../models/productline';
 import { FilterItem } from '../..';
-import { of, Observable } from 'rxjs';
+import { of, Observable, forkJoin } from 'rxjs';
 import { map, reduce, concatMap, startWith } from 'rxjs/operators';
 
 @Injectable({
@@ -11,6 +11,9 @@ import { map, reduce, concatMap, startWith } from 'rxjs/operators';
 export class DataAccessMsdsService {
   private readonly stringEmpty = '';
   private readonly noPropValue = '-';
+  private readonly maxStep = 500;
+  private readonly baseUrl =
+    'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/';
 
   constructor(private readonly httpClient: HttpClient) {}
 
@@ -55,10 +58,26 @@ export class DataAccessMsdsService {
   getManufacturersQueryResult(
     discipline: string,
     fitting: string
-  ): Observable<any> {
-    const url =
-      'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/ManufacturerCollections/list?CurrentPage=1&ItemsOnPage=500';
-    return this.getBatchData(url);
+  ): Observable<Array<FilterItem>> {
+    const url = `${
+      this.baseUrl
+    }ManufacturerCollections/list?CurrentPage=1&ItemsOnPage=${this.maxStep}`;
+
+    let filtersManufacturers$ = forkJoin(
+      this.getSheetQueryResult(discipline, fitting),
+      this.getBatchData(url)
+    ).pipe(
+      map(ev => ({
+        sheets: ev[0].map(item => item['item.data.manufacturer']),
+        manufacturers: ev[1]
+      })),
+      map(rez => {
+        return rez.manufacturers.filter((manufacturer: { id: string }) =>
+          rez.sheets.includes(manufacturer.id)
+        );
+      })
+    );
+    return filtersManufacturers$;
   }
 
   /**
@@ -69,8 +88,27 @@ export class DataAccessMsdsService {
     discipline: string,
     fitting: string
   ): Observable<Array<ProductLine>> {
+    const url = `${
+      this.baseUrl
+    }ProductLineCollections/list?CurrentPage=1&ItemsOnPage=${this.maxStep}`;
+
+    return this.getBatchData(url);
+  }
+  /**
+   * Gets product lines
+   * @returns product lines
+   */
+  getSheetQueryResult(
+    discipline: string,
+    fitting: string
+  ): Observable<Array<ProductLine>> {
     const url =
-      'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/ProductLineCollections/list?CurrentPage=1&ItemsOnPage=500';
+      `${this.baseUrl}SheetCollections/list?CurrentPage=1&&ItemsOnPage=${
+        this.maxStep
+      }&&Fields=item.data.manufacturer&&Filters=` +
+      encodeURIComponent(
+        `MEPInformation.data.category="${fitting.toLocaleUpperCase()}"&&MEPInformation.data.module="${discipline}"`
+      );
 
     return this.getBatchData(url);
   }
@@ -126,11 +164,13 @@ export class DataAccessMsdsService {
    */
   getCollectionList(fitting: string, productLine: string): Observable<any> {
     if (fitting && productLine) {
-      let f = fitting.toUpperCase();
+      //let f = fitting.toUpperCase();
       let url =
-        'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/ComponentCollections/list?CurrentPage=1&ItemsOnPage=100&Filters=' +
+        `${this.baseUrl}ComponentCollections/list?CurrentPage=1&ItemsOnPage=${
+          this.maxStep
+        }&Filters=` +
         encodeURIComponent(
-          `item.data.category=${f}&&item.data.productLine=${productLine}`
+          `item.data.category=${fitting.toUpperCase()}&&item.data.productLine=${productLine}`
         );
       if (url) {
         return this.getBatchData(url);
