@@ -18,7 +18,7 @@ export class ESEffects {
       withLatestFrom(this.store$.select(store => store.Filters)),
       switchMap(([action, store]) =>
         this.dataService
-          .getManufacturersQueryResult(store.discipline, store.fitting)
+          .getManufacturersAndProductLines(store.discipline, store.fitting)
           .pipe(
             map(manufacturerQueryResult =>
               actions.loadManufacturersSuccess({
