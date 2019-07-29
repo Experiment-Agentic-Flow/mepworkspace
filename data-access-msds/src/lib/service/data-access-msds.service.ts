@@ -1,9 +1,11 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { ProductLine } from '../models/productline';
+
 import { of, Observable, forkJoin, empty } from 'rxjs';
 import { map, reduce, concatMap, startWith } from 'rxjs/operators';
+
 import { Manufacturer } from '../models/manufacturer';
+import { ProductLine } from '../models/productline';
 
 @Injectable({
   providedIn: 'root'
