@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { ProductLine } from '../models/productline';
 import { FilterItem } from '../..';
-import { of, Observable, forkJoin } from 'rxjs';
+import { of, Observable, forkJoin, empty } from 'rxjs';
 import { map, reduce, concatMap, startWith } from 'rxjs/operators';
 
 @Injectable({
@@ -176,7 +176,7 @@ export class DataAccessMsdsService {
         return this.getBatchData(url);
       }
     }
-    return undefined;
+    return of(empty);
   }
 
   /**
