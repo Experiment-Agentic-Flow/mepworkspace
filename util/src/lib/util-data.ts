@@ -50,7 +50,7 @@ export const categories: Map<string, Property[]> = new Map([
 
 export const disciplines: FilterItem[] = [
   {
-    id: 'PIPING',
+    id: 'Piping',
     name: 'Piping'
   }
 ];
