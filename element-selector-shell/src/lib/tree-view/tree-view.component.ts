@@ -77,6 +77,10 @@ export class TreeViewComponent implements OnInit {
     }
   }
 
+  itemsChanged() {
+    this.selectItem({ itemData: { id: undefined } });
+  }
+
   /**
    * Places generic manufacturer
    * @param manufacturers

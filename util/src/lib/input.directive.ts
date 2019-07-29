@@ -36,6 +36,11 @@ export class InputDirective {
     }
   }
 
+  @HostListener('itemsChange') onCollapse() {
+    this.selectedItemData = undefined;
+    this.setSearchBarText();
+  }
+
   @HostListener('onItemRendered', ['$event']) onItemRendered(event) {
     if (event.itemData === this.selectedItemData) {
       event.itemElement.classList.add('selected-tree-item');
