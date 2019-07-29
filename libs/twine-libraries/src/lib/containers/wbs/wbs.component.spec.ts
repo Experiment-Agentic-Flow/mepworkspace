@@ -8,6 +8,8 @@ import { of } from 'rxjs';
 import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
 import { WbsComponent } from './wbs.component';
 import { TwineCommonModule } from '@hcworkspace/twine-libraries';
+import { WbsItemsContainerComponent } from '../../components/wbses/wbs-items-container/wbs-items-container.component';
+import { WbsItemRowComponent } from '../../components/wbses/wbs-item-row/wbs-item-row.component';
 
 describe('WbsComponent', () => {
   let component: WbsComponent;
@@ -22,7 +24,7 @@ describe('WbsComponent', () => {
 
     TestBed.configureTestingModule({
       imports:[RouterTestingModule,MatIconModule,FormsModule, HttpClientModule,TwineCommonModule, StoreModule.forRoot({})],
-      declarations: [WbsComponent],
+      declarations: [WbsComponent, WbsItemsContainerComponent, WbsItemRowComponent],
       providers: [{provide: Store},
                   {provide: SystemwbsesFacade,  useFactory: () => systemWbsesFacadeStub},
                  ]

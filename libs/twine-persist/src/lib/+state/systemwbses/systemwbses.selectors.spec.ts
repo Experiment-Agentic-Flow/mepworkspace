@@ -1,4 +1,4 @@
-import { WbsTypeEntity, SystemwbsesState, SystemwbsesPartialState } from './systemwbses.reducer';
+import { WbsTypeEntities, SystemwbsesPartialState } from './systemwbses.reducer';
 import { systemwbsesQuery } from './systemwbses.selectors';
 
 describe('Systemwbses Selectors', () => {
@@ -15,21 +15,14 @@ describe('Systemwbses Selectors', () => {
       isJobCostCategory: boolean,
       order: number,
       parentWorkBreakDownTypeId: string,
-      hierarchyLevels: number
-    ): WbsTypeEntity => ({
-      id,
-      name: name || `name-${id}`,
-      code,
-      isJobCostCategory,
-      order,
-      parentWorkBreakDownTypeId
-    });
+      rootWorkBreakDownTypeId: string
+    ): WbsTypeEntities => ([]);
     storeState = {
       systemwbses: {
         wbsTypeList: [
-          createSystemwbses('PRODUCT-AAA', 'PRODUCT-A', '111', false, 1, null,1),
-          createSystemwbses('PRODUCT-BBB', 'PRODUCT-B', '222', false, 2, null,4),
-          createSystemwbses('PRODUCT-CCC', 'PRODUCT-C', '333', false, 3, null,2)
+          createSystemwbses('PRODUCT-AAA', 'PRODUCT-A', '111', false, 1, null, null),
+          createSystemwbses('PRODUCT-BBB', 'PRODUCT-B', '222', false, 2, null, '111'),
+          createSystemwbses('PRODUCT-CCC', 'PRODUCT-C', '333', false, 3, null, '111')
         ],
         selectedId: 'PRODUCT-BBB',
         error: ERROR_MSG,
