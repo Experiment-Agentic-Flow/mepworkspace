@@ -23,8 +23,9 @@ export class PricedItemsPage {
     pricedItemsHeadersTable = this.pricedItemsGrid.element(by.css('div[class^="dx-datagrid-headers dx-datagrid-nowrap"]'));
     allColumnsInPricedItemsGrid = this.pricedItemsHeadersTable.all(by.tagName('td'));
     allRowsInPricedItemsHeadersTable = this.pricedItemsHeadersTable.all(by.tagName('tr'));
-    pricedItemsDataTable = browser.element(by.className('dx-datagrid-rowsview dx-datagrid-nowrap'));
+    pricedItemsDataTable = this.pricedItemsGrid.element(by.css('div[class^="dx-datagrid-rowsview dx-datagrid-nowrap"]')).element(by.tagName('table')).element(by.tagName("tbody"));
     allRowsInPricedItemsDataTable = this.pricedItemsDataTable.all(by.tagName('tr'));
+    allDataRowsInPricedItemsDataTable = this.pricedItemsDataTable.all(by.css('tr[class^="dx-row dx-data-row"]'));
     gridEditInputBox = browser.element(by.css('div[class^="dx-numberbox dx-texteditor"]')).element(by.css('input[class="dx-texteditor-input"]'));
     selectAllCheckbox = this.pricedItemsHeadersTable.element(by.className('dx-checkbox-icon'));
     cancelChangesIcon = browser.element(by.css('div[title="Cancel changes"]'));
@@ -238,8 +239,9 @@ export class PricedItemsPage {
     }
 
 
-    getNumberOfAllDataRows(): promise.Promise<number> {
-        return this.allDataRows.count();
+    async getNumberOfAllDataRows(): promise.Promise<number> {
+        const noOfRows = await this.allDataRows.count();
+        return noOfRows;
     }
 
     collapseGroup(requiredHeaderRowText): void {
