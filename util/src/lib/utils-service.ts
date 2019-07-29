@@ -14,6 +14,10 @@ import { Observable, of } from 'rxjs';
 export class UtilsService {
   constructor(private service: DataAccessMsdsService) {}
 
+  /**
+   * Adds fittings categories
+   * @returns
+   */
   addFittingsCategories() {
     let categoriesList: FilterItem[] = [];
     const categoriesKeys = Array.from(categories.keys());
@@ -24,9 +28,26 @@ export class UtilsService {
       };
       categoriesList.push(category);
     });
+
+    if (categoriesList.length > 1) {
+      categoriesList.sort((x, y) => {
+        return x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
+          ? 1
+          : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
+          ? -1
+          : 0;
+      });
+    }
+
     return categoriesList;
   }
 
+  /**
+   * Gets selectable properties
+   * @param fitting
+   * @param productLine
+   * @returns selectable properties
+   */
   getSelectableProperties(
     fitting: string,
     productLine: string
