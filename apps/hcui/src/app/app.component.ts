@@ -1,10 +1,10 @@
 import { AuthFacade } from '@hcworkspace/persist';
-import { Component, Renderer2, OnInit, HostListener } from '@angular/core';
+import { Component, Renderer2, OnInit, HostListener, OnDestroy } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Storage, AppState } from './+state/app.reducer';
-import { filter, switchMapTo, mapTo, delay, tap, distinct, take, } from 'rxjs/operators';
+import { filter, switchMapTo, mapTo, delay, distinct, takeWhile } from 'rxjs/operators';
 import { NavigationEnd, Router, NavigationStart, NavigationCancel, NavigationError } from '@angular/router';
-import { Observable, race, interval, merge, of } from 'rxjs';
+import { Observable, race, merge, of } from 'rxjs';
 import { NavigationService } from './services/navigation.service';
 import * as LogRocket from 'logrocket';
 
@@ -14,14 +14,14 @@ import * as LogRocket from 'logrocket';
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss']
 })
-export class AppComponent implements OnInit {
+export class AppComponent implements OnInit, OnDestroy {
   hideMenu = false;
   showTopNav = false;
   showVerticalMenu = false;
   clickedInside = false;
   showBusy$: Observable<boolean>
+  alive=true;
   menuItems$: Observable<{ text: string, link: string, dataTest: string }[]>;
-  userName$ = this.authFacade.userName$.pipe(take(1));
   user: string;
   constructor(private authFacade: AuthFacade,
     private router: Router,
@@ -49,7 +49,7 @@ export class AppComponent implements OnInit {
       LogRocket.init('nrtgow/truest');
     //}
 
-    this.userName$.subscribe(x => {
+    this.authFacade.userName$.pipe(takeWhile(() => this.alive)).subscribe(x => {
       this.user = x;
     });
 
@@ -91,5 +91,9 @@ export class AppComponent implements OnInit {
       this.showVerticalMenu = false;
     }
     this.clickedInside = false;
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 }
