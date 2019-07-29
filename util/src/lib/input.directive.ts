@@ -1,5 +1,5 @@
 import { Directive, HostListener, ContentChild } from '@angular/core';
-import { DxTreeViewComponent, DxListComponent } from 'devextreme-angular';
+import { DxTreeViewComponent } from 'devextreme-angular';
 
 @Directive({
   selector: '[inputDirective]'
@@ -7,35 +7,44 @@ import { DxTreeViewComponent, DxListComponent } from 'devextreme-angular';
 export class InputDirective {
   @ContentChild(DxTreeViewComponent, { static: false })
   treeView: DxTreeViewComponent;
-  @ContentChild(DxListComponent, { static: false })
-  listComonent: DxListComponent;
+
+  private selectedItemData: any;
+  private readonly stringEmpty: string = '';
 
   constructor() {}
 
   @HostListener('onItemClick', ['$event']) onItemClick(event) {
-    let itemData = event.itemData;
-    var selectedProductLine = '';
-    if (!itemData.productLineList) {
-      selectedProductLine = itemData.name;
-    }
-    if (selectedProductLine) {
-      this.setSearcHBar(selectedProductLine);
+    if (this.treeView) {
+      if (!event.node.expanded) {
+        event.component.expandItem(event.node.key);
+      } else {
+        event.component.collapseItem(event.node.key);
+      }
+      let itemData = event.itemData;
+      if (!itemData.productLineList) {
+        if (this.selectedItemData !== itemData) {
+          this.selectedItemData = itemData;
+        } else {
+          this.selectedItemData = undefined;
+        }
+        this.setSearchBarText();
+      }
     }
   }
 
-  private setSearcHBar(searchText: string) {
+  @HostListener('onItemRendered', ['$event']) onItemRendered(event) {
+    if (event.itemData === this.selectedItemData) {
+      event.itemElement.classList.add('selected-tree-item');
+    }
+  }
+
+  private setSearchBarText() {
     let searchOptions = {
-      text: searchText
+      text: this.selectedItemData
+        ? this.selectedItemData.name
+        : this.stringEmpty
     };
-
-    if (this.treeView) {
-      this.treeView.searchEditorOptions = searchOptions;
-      this.treeView.searchValue = '';
-    }
-
-    if (this.listComonent) {
-      //this.listComonent.searchEditorOptions = searchOptions;
-      //this.listComonent.searchValue = '';
-    }
+    this.treeView.searchEditorOptions = searchOptions;
+    this.treeView.searchValue = this.stringEmpty;
   }
 }
