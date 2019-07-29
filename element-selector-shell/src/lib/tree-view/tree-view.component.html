@@ -12,6 +12,7 @@
     [displayExpr]="'name'"
     (onItemClick)="selectItem($event)"
     [noDataText]="'No manufacturers'"
+    (itemsChange)="itemsChanged()"
     inputDirective
     height="70vh"
   ></dx-tree-view>
