@@ -31,13 +31,13 @@ export class TreeViewDirective {
       }
     }
   }
-  /*
+
   @HostListener('onItemRendered', ['$event']) onItemRendered(event) {
     if (event.itemData === this.selectedItemData) {
       event.itemElement.classList.add('selected-tree-item');
     }
   }
-*/
+
   private setSearchBarText() {
     let searchOptions = {
       text: this.selectedItemData
