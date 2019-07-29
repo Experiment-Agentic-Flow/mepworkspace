@@ -117,19 +117,18 @@ export class CosttypeRowComponent implements OnInit {
 
   validateCostTypeOrder(bsComboBoxComponent: any) {
     var bsComboComponent = bsComboBoxComponent as BsComboBoxComponent;
+
+    if(this.name.hasError && bsComboComponent && bsComboComponent.selectedItem != undefined) {
+      bsComboComponent.isError = false;
+      bsComboComponent.focused = false;
+    }
     if (bsComboComponent && this.costType.order == undefined) {
       bsComboComponent.isError = true;
       return false;
     }
     else {
       bsComboComponent.isError = false;
-    }
-    if (bsComboComponent && this.costType.order == undefined) {
-      bsComboComponent.isError = true;
-      return false;
-    }
-    else {
-      bsComboComponent.isError = false;
+      bsComboBoxComponent.focused = false;
     }
   }
 
@@ -140,20 +139,16 @@ export class CosttypeRowComponent implements OnInit {
       if (!(this.name.hasError && bsComboComponent.hasError)){
         bsComboComponent.isError = false;
         bsComboComponent.focused = false;
-        this.SaveOrUpdate();
+       // this.SaveOrUpdate();
       }
       if (this.name.hasError) {
         return;
       }
       this.validateCostTypeOrder(bsComboComponent);
-      if (bsComboComponent.hasError && bsComboComponent.selectedItem == undefined) {
-        bsComboComponent.focused = true;
-      }
-      else{
-        bsComboBoxComponent.focused = false;
-      }
-      if (bsComboComponent.selectedItem != undefined) {
-        return bsComboComponent.isError = false;
+
+      if(this.name.hasError && bsComboComponent && bsComboComponent.selectedItem != undefined) {
+        bsComboComponent.isError = false;
+        bsComboComponent.focused = false;
       }
     }
   }
@@ -185,7 +180,7 @@ export class CosttypeRowComponent implements OnInit {
 
     const name = this.name.value.trim();
 
-    if (this.isNewRow) {
+    if (this.isNewRow) {     
       //const costTypeDto = new CostTypeDto();
       const costTypeDto = this.costType.toDto();
       costTypeDto.name = name;
@@ -193,9 +188,8 @@ export class CosttypeRowComponent implements OnInit {
       costTypeDto.displayNameCode = this.costTypeTemplate.displayNameCode;
 
       const dontMatch: string[] = ["code", "name", "order", "id", "iconName", "lastModified"];
-
       Object.keys(this.costTypeTemplate).forEach(key => {
-        if (!dontMatch.includes(key)) {
+        if (!dontMatch.includes(key)) {         
           costTypeDto[key] = this.costTypeTemplate[key];
         }
       });
@@ -299,6 +293,10 @@ export class CosttypeRowComponent implements OnInit {
 
     if (this.costType.isLocked && key == MoreKeys.Delete)
       return;
+
+    if (this.name.hasError && key == MoreKeys.Duplicate)
+      return
+
     this.onMoreMenu.emit(key);
   }
 

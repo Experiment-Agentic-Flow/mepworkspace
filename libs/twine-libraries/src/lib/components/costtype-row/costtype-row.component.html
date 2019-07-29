@@ -14,7 +14,7 @@
                     [title]="toolTipCostTypeName"
                     [isCssNoBorder]="true"
                     [escapeKeyReverts]="true"
-                    (onEditingCompletedEvent)="applyNameChanges()"
+                    (editingComplete)="applyNameChanges()"
                     data-role="tagsinput">
         </text-input> 
       </div>
@@ -46,18 +46,16 @@
                     [selectedValue]="costTypeTemplate ? costTypeTemplate.id : undefined"
                     (onItem)="templateComboBoxChanged($event)"
                     height="54px" 
-            width="100%" 
-            menuWidth="100%" 
-            menuHeight= "187px" 
-            bind-placeholder="'Select a cost type...'"
-            icon="wizard:chevrondown" 
-            iconColor="#009AD9" 
-            iconSize="24px"
-            [cssBorderBottom]="borderBottom"
-            (OnFocusOutEvent)="applyNameChanges()" 
-            (OnValidateSelectedValue)="validateCostTypeOrder($event)"
-            [isChangeBackgroungColor]= "costType.isNewCostType ? '#CFE1EE' : ''"
-            [ngClass]="costType.isNewCostType ? 'row-header-new' : 'row-header'" >
+                    width="100%" 
+                    menuWidth="100%" 
+                    menuHeight= "187px" 
+                    bind-placeholder="'Select a cost type...'"
+                    icon="wizard:chevrondown" 
+                    iconColor="#009AD9" 
+                    iconSize="24px"
+                    [cssBorderBottom]="borderBottom"            
+                    (OnValidateSelectedValue)="validateCostTypeOrder($event)"
+                    [isChangeBackgroungColor]= "costType.isNewCostType ? '#CFE1EE' : ''">
             <!-- icon="arrow_drop_down" fontIcon="true" [disabled]="true"-->
           </bs-combo-box>
       </div>
