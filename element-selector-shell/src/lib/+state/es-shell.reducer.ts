@@ -5,6 +5,7 @@ import {
   createFeatureSelector,
   createSelector
 } from '@ngrx/store';
+
 import * as ESActions from './es-shell.actions';
 import {
   Property,
