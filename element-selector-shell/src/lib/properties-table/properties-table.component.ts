@@ -33,7 +33,6 @@ export class PropertiesTableComponent implements OnInit {
 
   selectProperty(event, propertyIndex) {
     this.selectedProperties[propertyIndex] = event.itemData.selectedItemValue;
-    console.log(this.selectedProperties);
   }
 
   ngOnDestroy() {
