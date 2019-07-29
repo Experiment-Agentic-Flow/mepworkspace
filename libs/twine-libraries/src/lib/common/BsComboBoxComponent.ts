@@ -32,8 +32,6 @@ export class BsComboBoxComponent extends BaseDropdown {
     @Output() focusout = new EventEmitter();
     @Output() OnFocusOutEvent = new EventEmitter();
     @Output() OnValidateSelectedValue = new EventEmitter<any>();
-    @Output() onItemSelected = new EventEmitter<any>();
-
 
     get selectedItem() {
         return this._selectedItem;
@@ -54,8 +52,6 @@ export class BsComboBoxComponent extends BaseDropdown {
 
     // Copied from combo-box
     focused = false;
-    // hasError = false;
-    // isError = false;
     public isError: boolean = false;
     public errorArgs: object | string[];
 
@@ -102,16 +98,11 @@ export class BsComboBoxComponent extends BaseDropdown {
         if (this.onItem) {
             this.onItem.next(item.key);
         }
-
-        if (this._selectedValue != undefined) {
-            return this.isError = false;
+        if (item.text != undefined) {
+            this.focused = false;
+            this.isError = false;
         }
-        // if(this.onItemSelected)
-        // {
-        //     this.onItemSelected.emit(item);
-
-        // }
-    }
+     }
 
     setBorderBottom(): void {
         if (!(this.cssBorderBottom && !this.focused)) {
@@ -125,27 +116,27 @@ export class BsComboBoxComponent extends BaseDropdown {
     }
 
     onclick() {
-        this.isError = false;
+        if (this.selectedItem != undefined) {
+            this.isError = false;
+        }
     }
 
     onKeyUp(event: KeyboardEvent) {
-        if (event.keyCode === Key.Tab) {
+        if (event.keyCode === Key.Tab || event.keyCode === Key.Up || event.keyCode === Key.Down) {
             this.focused = true;
-            if(this.focused) {
+            if (this.focused) {
                 this.isError = false;
+                document.getElementById(this.id).focus();
             }
             return;
-        }        
-    }
-    onKeyDown(event: KeyboardEvent) {
-        if (event.keyCode === Key.Tab) {
-            this.focused = true;
-            this.isError = false;
-        }        
-        return;
-
+        }
     }
 
+    onTabSelectItem(event: KeyboardEvent, item: BsBaseItem) {
+        if (event.keyCode === Key.Space) {
+            this.itemClicked(item);
+        }
+    }
     onFocusOut() {
         this.validateSelectedValue();
         if (this.selectedItem != undefined) {
@@ -160,8 +151,7 @@ export class BsComboBoxComponent extends BaseDropdown {
         } else {
             document.getElementById(this.id).focus();
             this.focused = true;
-
-            if (event){
+             if (event){
                 event.preventDefault();
                 event.stopPropagation();
             }
