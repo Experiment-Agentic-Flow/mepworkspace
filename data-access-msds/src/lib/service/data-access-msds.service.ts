@@ -11,11 +11,169 @@ import { Manufacturer } from '../models/manufacturer';
 export class DataAccessMsdsService {
   private readonly stringEmpty = '';
   private readonly noPropValue = '-';
+
+  /**
+   * Max step for pagination of msds service
+   */
   private readonly maxStep = 500;
+
+  /**
+   * First page number of msds service
+   */
+  private readonly firstPage = 1;
+
+  /**
+   * Base url of  msds service
+   */
   private readonly baseUrl =
     'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/';
 
+  /**
+   * Manufacturer url of msds service
+   */
+  private readonly manufacturerUrl = `${
+    this.baseUrl
+  }ManufacturerCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${
+    this.maxStep
+  }`;
+
+  /**
+   * Product line url of msds service
+   */
+  private readonly productLineUrl = `${
+    this.baseUrl
+  }ProductLineCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${
+    this.maxStep
+  }`;
+
+  /**
+   * Sheet url of msds service
+   */
+  private readonly sheetUrl = (discipline: string, fitting: string) =>
+    `${this.baseUrl}SheetCollections/list?CurrentPage=${
+      this.firstPage
+    }&&ItemsOnPage=${this.maxStep}&&Fields=item.data.manufacturer&&Filters=` +
+    encodeURIComponent(
+      `MEPInformation.data.category="${fitting.toLocaleUpperCase()}"&&MEPInformation.data.module="${discipline}"`
+    );
+
+  /**
+   * Tags used to get data from json response
+   */
+
+  private readonly attributeSetsItemData = 'attributeSets.item.data';
+  private readonly manufacturerItemData = 'item.data.manufacturer';
+  private readonly idAttr = 'id';
+  private readonly nameAttr = 'name';
+  private readonly manufacturerAttr = 'manufacturer';
+
   constructor(private readonly httpClient: HttpClient) {}
+
+  /**
+   *
+   * Gets filtered manufacturers  by discipline and fitting with their coresponding productlines
+   * @param discipline
+   * @param fitting
+   * @returns manufacturers
+   */
+  getManufacturersQueryResult(
+    discipline: string,
+    fitting: string
+  ): Observable<Array<Manufacturer>> {
+    let filteredManufacturers$ = forkJoin(
+      this.getBatchData(this.sheetUrl(discipline, fitting)),
+      this.getBatchData(this.manufacturerUrl),
+      this.getBatchData(this.productLineUrl)
+    ).pipe(
+      map(resultColection => ({
+        sheets: resultColection[0].map(item => item[this.manufacturerItemData]),
+        manufacturers: this.mapManufacturers(resultColection[1]),
+        productLines: this.mapProductLines(resultColection[2])
+      })),
+      map(resultColection => {
+        //filter the manufacturers by discipline and fitting (using the sheets)
+        let manufacturers = resultColection.manufacturers.filter(
+          (manufacturer: { id: string }) =>
+            resultColection.sheets.includes(manufacturer.id)
+        );
+
+        // add the coresponding productlines to the manufacturers
+        manufacturers.forEach(manufacturer => {
+          manufacturer.productLineList = resultColection.productLines.filter(
+            m => m.manufacturerId === manufacturer.id
+          );
+        });
+
+        return manufacturers;
+      })
+    );
+    return filteredManufacturers$;
+  }
+
+  /**
+   * Maps data to product line
+   * @param queryResult
+   * @returns data to product line
+   */
+  mapProductLines(queryResult: any): Array<ProductLine> {
+    const list: Array<ProductLine> = new Array<ProductLine>();
+    if (!queryResult || queryResult.length < 1) {
+      return list;
+    }
+
+    for (const entry of queryResult) {
+      const itemData = this.getJsonProperty(entry, this.attributeSetsItemData);
+      const element: ProductLine = {
+        id: this.getJsonProperty(entry, this.idAttr),
+        name: this.getJsonProperty(itemData, this.nameAttr),
+        manufacturerId: this.getJsonProperty(itemData, this.manufacturerAttr)
+      };
+      list.push(element);
+    }
+    return list;
+  }
+
+  /**
+   * Maps data to filter item
+   * @param queryResult
+   * @returns
+   */
+  mapManufacturers(queryResult: any) {
+    const list: Array<Manufacturer> = new Array<Manufacturer>();
+    if (!queryResult || queryResult.length < 1) {
+      return list;
+    }
+
+    for (const entry of queryResult) {
+      const itemData = this.getJsonProperty(entry, this.attributeSetsItemData);
+      const element: Manufacturer = {
+        id: this.getJsonProperty(entry, this.idAttr),
+        name: this.getJsonProperty(itemData, this.nameAttr),
+        productLineList: []
+      };
+      list.push(element);
+    }
+    return list;
+  }
+
+  /**
+   * Gets data from MS DS
+   * @returns collection list
+   */
+  getCollectionList(fitting: string, productLine: string): Observable<any> {
+    if (fitting && productLine) {
+      let url =
+        `${this.baseUrl}ComponentCollections/list?CurrentPage=${
+          this.firstPage
+        }&ItemsOnPage=${this.maxStep}&Filters=` +
+        encodeURIComponent(
+          `item.data.category=${fitting.toUpperCase()}&&item.data.productLine=${productLine}`
+        );
+
+      return this.getBatchData(url);
+    }
+    return of(empty);
+  }
 
   /**
    * Gets http headers
@@ -49,149 +207,6 @@ export class DataAccessMsdsService {
       }
     }
     return source;
-  }
-
-  /**
-   * Gets manufacturers
-   * @returns manufacturers
-   */
-  getManufacturersQueryResult(
-    discipline: string,
-    fitting: string
-  ): Observable<Array<Manufacturer>> {
-    const manufacturerUrl = `${
-      this.baseUrl
-    }ManufacturerCollections/list?CurrentPage=1&ItemsOnPage=${this.maxStep}`;
-    const productLineUrl = `${
-      this.baseUrl
-    }ProductLineCollections/list?CurrentPage=1&ItemsOnPage=${this.maxStep}`;
-
-    let filtersManufacturers$ = forkJoin(
-      this.getSheetQueryResult(discipline, fitting),
-      this.getBatchData(manufacturerUrl),
-      this.getBatchData(productLineUrl)
-    ).pipe(
-      map(ev => ({
-        sheets: ev[0].map(item => item['item.data.manufacturer']),
-        manufacturers: this.mapManufacturers(ev[1]),
-        productLines: this.mapProductLines(ev[2])
-      })),
-      map(rez => {
-        let manufacturers = rez.manufacturers.filter(
-          (manufacturer: { id: string }) => rez.sheets.includes(manufacturer.id)
-        );
-
-        manufacturers.forEach(element => {
-          element.productLineList = rez.productLines.filter(
-            m => m.manufacturerId === element.id
-          );
-        });
-
-        console.log(manufacturers);
-        return manufacturers;
-      })
-    );
-    return filtersManufacturers$;
-  }
-
-  // /**
-  //  * Gets product lines
-  //  * @returns product lines
-  //  */
-  // getProductLinesQueryResult(
-  //   discipline: string,
-  //   fitting: string
-  // ): Observable<Array<ProductLine>> {
-  //   const url = `${
-  //     this.baseUrl
-  //   }ProductLineCollections/list?CurrentPage=1&ItemsOnPage=${this.maxStep}`;
-
-  //   return this.getBatchData(url);
-  // }
-  /**
-   * Gets product lines
-   * @returns product lines
-   */
-  getSheetQueryResult(
-    discipline: string,
-    fitting: string
-  ): Observable<Array<ProductLine>> {
-    const url =
-      `${this.baseUrl}SheetCollections/list?CurrentPage=1&&ItemsOnPage=${
-        this.maxStep
-      }&&Fields=item.data.manufacturer&&Filters=` +
-      encodeURIComponent(
-        `MEPInformation.data.category="${fitting.toLocaleUpperCase()}"&&MEPInformation.data.module="${discipline}"`
-      );
-
-    return this.getBatchData(url);
-  }
-
-  /**
-   * Maps data to product line
-   * @param queryResult
-   * @returns data to product line
-   */
-  mapProductLines(queryResult: any): Array<ProductLine> {
-    const list: Array<ProductLine> = new Array<ProductLine>();
-    if (!queryResult || queryResult.length < 1) {
-      return list;
-    }
-
-    for (const entry of queryResult) {
-      const itemData = this.getJsonProperty(entry, 'attributeSets.item.data');
-      const element: ProductLine = {
-        id: this.getJsonProperty(entry, 'id'),
-        name: this.getJsonProperty(itemData, 'name'),
-        manufacturerId: this.getJsonProperty(itemData, 'manufacturer')
-      };
-      list.push(element);
-    }
-    return list;
-  }
-
-  /**
-   * Maps data to filter item
-   * @param queryResult
-   * @returns
-   */
-  mapManufacturers(queryResult: any) {
-    const list: Array<Manufacturer> = new Array<Manufacturer>();
-    if (!queryResult || queryResult.length < 1) {
-      return list;
-    }
-
-    for (const entry of queryResult) {
-      const itemData = this.getJsonProperty(entry, 'attributeSets.item.data');
-      const element: Manufacturer = {
-        id: this.getJsonProperty(entry, 'id'),
-        name: this.getJsonProperty(itemData, 'name'),
-        productLineList: []
-      };
-      list.push(element);
-    }
-    return list;
-  }
-
-  /**
-   * Gets data from MS DS
-   * @returns collection list
-   */
-  getCollectionList(fitting: string, productLine: string): Observable<any> {
-    if (fitting && productLine) {
-      //let f = fitting.toUpperCase();
-      let url =
-        `${this.baseUrl}ComponentCollections/list?CurrentPage=1&ItemsOnPage=${
-          this.maxStep
-        }&Filters=` +
-        encodeURIComponent(
-          `item.data.category=${fitting.toUpperCase()}&&item.data.productLine=${productLine}`
-        );
-      if (url) {
-        return this.getBatchData(url);
-      }
-    }
-    return of(empty);
   }
 
   /**
