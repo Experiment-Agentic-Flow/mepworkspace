@@ -1,8 +1,8 @@
 <div *ngIf="isTextInput" [style.width]="logic.widthInPx" class="data-ctrl">
-    <span *ngIf="!active" style="padding-left: 8px" [style.font-style]="logic.textInputLogic.hasValue? '': 'italic'">
+    <span *ngIf="useOptimize && !active" class="data-span" [ngClass]="{'data-holder': !logic.textInputLogic.value}">
         {{logic.textInputLogic.hasValue? logic.textInputLogic.value : logic.label}}
     </span>
-    <text-input id="{{id}}" *ngIf="active"
+    <text-input id="{{id}}" *ngIf="!useOptimize || active"
                 [textInput]="logic.textInputLogic"
                 [alwaysShowLabel]="logic.alwaysShowLabel"
                 [disabled]="isLocked"
@@ -35,8 +35,8 @@
 </div>
 -->
 <div *ngIf="isComboBox" [style.width]="logic.widthInPx" class="data-ctrl">
-    <span *ngIf="!active" style="padding-left: 8px" [style.font-style]="!logic.comboBoxSelectedId? 'italic': ''">{{logic.comboBoxText}}</span>
-    <ng-container *ngIf="active">
+    <span *ngIf="useOptimize && !active" class="data-combo" [ngClass]="{'data-holder': !logic.comboBoxSelectedId}">{{logic.comboBoxText}}</span>
+    <ng-container *ngIf="!useOptimize || active">
         <input-label *ngIf="logic.alwaysShowLabel" [label]="logic.label" inputId="{{id}}" [hasValue]="logic.hasValue" [alwaysShowLabel]="logic.alwaysShowLabel"></input-label>
         <div class="combo-box">
             <combo-box *ngIf="!useBsCombo"
@@ -67,9 +67,9 @@
 <!--When we have a checkboxComboBox, change this component out-->
 <div *ngIf="isCheckBoxComboBox" [style.width]="logic.widthInPx" class="data-ctrl">
     <!--<label *ngIf="includeMagicLabel" id="{{id}}-Label" for="{{id}}" class="field-name">{{logic.label}}</label> -->
-    <span *ngIf="!active" style="padding-left: 8px" [style.font-style]="!logic.checkBoxComboBoxSelectedIds.length? 'italic': ''">{{logic.checkBoxComboBoxTexts}}</span>
+    <span *ngIf="useOptimize && !active" class="data-combo" [ngClass]="{'data-holder': !logic.checkBoxComboBoxSelectedIds.length}">{{logic.checkBoxComboBoxTexts}}</span>
     
-    <div class="combo-box" *ngIf="active">
+    <div class="combo-box" *ngIf="!useOptimize || active">
         <input-label *ngIf="logic.alwaysShowLabel" [label]="logic.label" inputId="{{id}}" [hasValue]="logic.hasValue" [alwaysShowLabel]="logic.alwaysShowLabel"></input-label>
         <check-box-combo-box id="{{id}}"
                    magicLabelHack="{{id}}-Label"
