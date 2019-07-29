@@ -21,29 +21,7 @@ export class ESEffects {
           .pipe(
             map(manufacturerQueryResult =>
               actions.loadManufacturersSuccess({
-                manufacturers: this.dataService.mapFilterItems(
-                  manufacturerQueryResult
-                )
-              })
-            )
-          )
-      )
-    )
-  );
-
-  loadPls$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(actions.changeFitting, actions.changeDiscipline),
-      withLatestFrom(this.store$.select(store => store.Filters)),
-      switchMap(([action, store]) =>
-        this.dataService
-          .getProductLinesQueryResult(store.discipline, store.fitting)
-          .pipe(
-            map(productLinesQueryResult =>
-              actions.loadProductLinesSuccess({
-                productLines: this.dataService.mapProductLines(
-                  productLinesQueryResult
-                )
+                manufacturers: manufacturerQueryResult
               })
             )
           )
