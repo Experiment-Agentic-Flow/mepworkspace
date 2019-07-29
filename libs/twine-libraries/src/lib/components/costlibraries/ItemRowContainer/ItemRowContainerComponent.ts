@@ -50,9 +50,12 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
     public menuItems: DropdownItem[] = [];
     public unitSearchProvider; // TODO
     public item: Item;
-    public active = false;
     private _updatedSubscription: Subscription;
     private nameof = <T>(name: keyof T) => name;
+
+    // Experiment
+    public active = false;
+    @Input() useOptimize: boolean;
 
     constructor(private rowHelper: RowHelper) {//}, private itemRowService: ItemRowService){}
     }

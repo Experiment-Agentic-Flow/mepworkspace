@@ -22,11 +22,13 @@ import { TextInputComponent } from "./textinput/TextInputComponent";
 export class DataEntryComponent implements OnInit, OnChanges {
     @Input() id: string;
     @Input() logic: DataEntryLogic;
-    @Input() active = true;
     @Output() onFocusEvent = new EventEmitter();    
     @Output() onFocusOutEvent = new EventEmitter();
 
-    // Experimental; remove when bs combo is ready
+    // Experimental
+    @Input() active = true;
+    @Input() useOptimize = false;
+    // Remove when bs combo is ready
     useBsCombo = false;
 
     ngOnChanges(changes: SimpleChanges) {

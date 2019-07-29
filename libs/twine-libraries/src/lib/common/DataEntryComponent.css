@@ -17,3 +17,18 @@
 .data-ctrl {
     padding: 0 5px;
 }
+
+.data-span {
+    padding-left: 6px;
+    font-size: 14px;
+}
+
+.data-combo {
+    padding-left: 12px;
+    font-size: 16px;
+}
+
+.data-holder {
+    font-style: italic;
+    color: #9D9DA6;
+}

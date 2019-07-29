@@ -408,12 +408,10 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     onFocus() {
-        this.active = true;
         this.focusChanged.emit(true);
     }
 
     onFocusOut() {
-        this.active = false;
         this.focusChanged.emit(false);
     }
 
@@ -705,6 +703,8 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
         }
     }
 */
+    // Experiment
+    @Input() useOptimize: boolean;
 }
 
 interface ColumnInfo {

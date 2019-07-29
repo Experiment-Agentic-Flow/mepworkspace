@@ -1,4 +1,15 @@
 <div class="d-flex flex-column h-100" style="width: fit-content;">
+    <!-- Experimental for MEPTW-910; remove when done -->
+    <div class="centerVertical">
+        No. of items: 
+        <select style="margin-left: 5px; margin-right: 5px" (change)="generateItems($event.target.value)">
+            <option value="0" selected>[Select one]</option>
+            <option value="100">100</option>
+            <option value="1000">1000</option>
+            <option value="10000">10000</option>
+        </select>
+        Use optimization:&nbsp;<input type="checkbox" [(ngModel)]="useOptimize">
+    </div>
     <div class="column-heading-row">
         <ng-container *ngFor="let column of itemColumnInfos">
             <div class="column-heading-cell" [style.min-width.px]="column.width">{{column.fieldDisplayName}}</div>
@@ -6,6 +17,7 @@
     </div>
     <div id="items-list" class="flex-grow-1 item-list">
         <item-row-container
+            [useOptimize]="useOptimize"
             [class.d-none]="!expanded.isExpanded"
             size-to-parent 
             [library]="library"
@@ -26,6 +38,7 @@
             size-to-parent>
             <ng-container *cdkVirtualFor="let itemRow of itemRows">
                 <item-row-container 
+                    [useOptimize]="useOptimize"
                     [library]="library"
                     [selectedChipWbsTypes]="selectedChipWbsTypes"
                     [expanded]="expanded"
