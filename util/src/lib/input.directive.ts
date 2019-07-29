@@ -13,6 +13,10 @@ export class InputDirective {
 
   constructor() {}
 
+  ngAfterContentInit() {
+    this.setSearchBarText();
+  }
+
   @HostListener('onItemClick', ['$event']) onItemClick(event) {
     if (this.treeView) {
       if (!event.node.expanded) {
@@ -42,7 +46,8 @@ export class InputDirective {
     let searchOptions = {
       text: this.selectedItemData
         ? this.selectedItemData.name
-        : this.stringEmpty
+        : this.stringEmpty,
+      placeholder: 'Search/select'
     };
     this.treeView.searchEditorOptions = searchOptions;
     this.treeView.searchValue = this.stringEmpty;
