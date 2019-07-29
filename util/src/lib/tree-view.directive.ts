@@ -36,7 +36,7 @@ export class TreeViewDirective {
     }
   }
 
-  @HostListener('itemsChange') onCollapse() {
+  @HostListener('itemsChange') onItemsChange() {
     this.selectedItemData = undefined;
     this.setSearchBarText();
   }
