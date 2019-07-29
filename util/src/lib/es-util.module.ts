@@ -1,12 +1,13 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { UtilsService } from './utils-service';
-import { InputDirective } from './input.directive';
+import { TreeViewDirective } from './tree-view.directive';
+import { ListViewDirective } from './list-view.directive';
 
 @NgModule({
   imports: [CommonModule],
   providers: [UtilsService],
-  declarations: [InputDirective],
-  exports: [InputDirective]
+  declarations: [TreeViewDirective, ListViewDirective],
+  exports: [TreeViewDirective, ListViewDirective]
 })
 export class EsUtilModule {}
