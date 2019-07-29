@@ -1,4 +1,4 @@
-<div *ngIf="isTextInput" [style.width]="logic.widthInPx" class="data-ctrl">
+<div *ngIf="isTextInput" [style.width]="logic.width" class="data-ctrl">
     <span *ngIf="useOptimize && !active" class="data-span" [ngClass]="{'data-holder': !logic.textInputLogic.value}">
         {{logic.textInputLogic.hasValue? logic.textInputLogic.value : logic.label}}
     </span>
@@ -34,7 +34,7 @@
     </auto-complete>
 </div>
 -->
-<div *ngIf="isComboBox" [style.width]="logic.widthInPx" class="data-ctrl">
+<div *ngIf="isComboBox" [style.width]="logic.width" class="data-ctrl">
     <span *ngIf="useOptimize && !active" class="data-combo" [ngClass]="{'data-holder': !logic.comboBoxSelectedId}">{{logic.comboBoxText}}</span>
     <ng-container *ngIf="!useOptimize || active">
         <input-label *ngIf="logic.alwaysShowLabel" [label]="logic.label" inputId="{{id}}" [hasValue]="logic.hasValue" [alwaysShowLabel]="logic.alwaysShowLabel"></input-label>
@@ -65,7 +65,7 @@
     </ng-container>
 </div>
 <!--When we have a checkboxComboBox, change this component out-->
-<div *ngIf="isCheckBoxComboBox" [style.width]="logic.widthInPx" class="data-ctrl">
+<div *ngIf="isCheckBoxComboBox" [style.width]="logic.width" class="data-ctrl">
     <!--<label *ngIf="includeMagicLabel" id="{{id}}-Label" for="{{id}}" class="field-name">{{logic.label}}</label> -->
     <span *ngIf="useOptimize && !active" class="data-combo" [ngClass]="{'data-holder': !logic.checkBoxComboBoxSelectedIds.length}">{{logic.checkBoxComboBoxTexts}}</span>
     
