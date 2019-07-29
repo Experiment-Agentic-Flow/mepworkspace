@@ -14,9 +14,9 @@ export class AllEstimatesPage {
     areYouSureDeleteButton = element(by.css('[aria-label="Delete"]'));
     allDrawingNames = element.all(by.css('[data-test="estimate-name"]'));
     editButton = element(by.css('[data-test="estimate-edit"]'));
-    acceptCookieForTermsOfService = element.all(by.css('[class="btn btn-default"]')).get(0);
-    xForOnboardingAssistant = element(by.css('[class="recommendation-close"]'));
-
+    //acceptCookieForTermsOfService = element.all(by.css('[class="btn btn-default"]')).get(0); // stage
+    acceptCookieForTermsOfService = element.all(by.css('[class="btn btn-primary"]')).get(0); // dev
+    
         
 
     static timeout = 5000;
@@ -88,16 +88,10 @@ export class AllEstimatesPage {
         let browserWaitHelper = new BrowserWaitHelper();
         browserWaitHelper.browserWaitUntilPresenceOf(AllEstimatesPage.timeout, this.acceptCookieForTermsOfService);
 
+        // this causes the screen to scroll to the bottom of the page
+        //browser.executeScript('window.scrollTo(0,10000)');
+
         this.acceptCookieForTermsOfService.click();
-
-    };
-
-    public clickXForOnboardingAssistant(): any {
-
-        //let browserWaitHelper = new BrowserWaitHelper();
-        //browserWaitHelper.browserWaitUntilPresenceOf(AllEstimatesPage.timeout, this.xForOnboardingAssistant);
-
-       // this.xForOnboardingAssistant.click();
 
     };
  
