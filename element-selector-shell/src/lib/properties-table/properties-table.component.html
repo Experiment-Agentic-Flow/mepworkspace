@@ -1,16 +1,17 @@
 <div class="row no-wrap">
   <dx-list
     *ngFor="let prop of properties; let i = index"
-    [dataSource]="selectableProperties[prop.propertyName]"
+    [items]="selectableProperties[prop.propertyName]"
     [searchEnabled]="true"
     selectionMode="single"
-    searchMode="contains"
+    searchMode="startsWith"
     displayExpr="selectedItemValue"
     searchExpr="selectedItemValue"
     noDataText="No results"
     pageLoadMode="scrollBottom"
     (onItemClick)="selectProperty($event, i)"
     height="70vh"
+    listViewDirective
   >
     <div *dxTemplate="let data of 'item'">
       <div>{{ data.selectedItemValue }}</div>

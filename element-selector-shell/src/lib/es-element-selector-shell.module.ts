@@ -22,8 +22,10 @@ import { SharedDataAccessMsdsModule } from '@contentselectorworkspacenew/shared/
 
 import { SharedButtonsModule } from '@contentselectorworkspacenew/shared/buttons';
 import { ErrorHandlerService } from './error-handler.service';
-import { UtilsService } from '@contentselectorworkspacenew/es/util';
-import { InputDirective } from '@contentselectorworkspacenew/es/util';
+import {
+  UtilsService,
+  EsUtilModule
+} from '@contentselectorworkspacenew/es/util';
 
 @NgModule({
   imports: [
@@ -32,6 +34,7 @@ import { InputDirective } from '@contentselectorworkspacenew/es/util';
     DxSelectBoxModule,
     DxTreeViewModule,
     DxListModule,
+    EsUtilModule,
     SharedButtonsModule,
     EffectsModule.forFeature([ESEffects]),
     StoreModule.forFeature('Filters', reducerFilters),
@@ -44,8 +47,7 @@ import { InputDirective } from '@contentselectorworkspacenew/es/util';
     ElementSelectorShellComponent,
     FiltersComponent,
     PropertiesTableComponent,
-    TreeViewComponent,
-    InputDirective
+    TreeViewComponent
   ],
   providers: [
     ErrorHandlerService,
