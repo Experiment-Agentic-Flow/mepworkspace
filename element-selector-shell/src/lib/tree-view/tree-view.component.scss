@@ -83,7 +83,7 @@ label {
           color: white !important;
         }
 
-        .dx-treeview-item:hover {
+        .dx-treeview-item:not(.selected-tree-item):hover {
           background-color: $col_trimble_blue_light;
           color: white !important;
         }
