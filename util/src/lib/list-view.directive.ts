@@ -4,7 +4,7 @@ import { DxListComponent } from 'devextreme-angular';
 @Directive({
   selector: '[listViewDirective]'
 })
-export class ListDirective {
+export class ListViewDirective {
   @ContentChild(DxListComponent, { static: false })
   listView: DxListComponent;
 
