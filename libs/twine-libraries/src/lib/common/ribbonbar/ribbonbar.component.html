@@ -1,5 +1,5 @@
 <div id="ribbonbar" class="d-flex flex-row">
-  <!-- Other structural parts like menubar or hamburger when needed -->
+  <!-- When needed, add other structural parts like menubar or hamburger -->
   <div id="toolbar" class="col d-flex flex-row" (window:resize)="onResize()">
       <div *ngFor="let group of menuItem?.groups" class="flex-col" style="display: flex;">
         <tool-group [group]="group"></tool-group>
