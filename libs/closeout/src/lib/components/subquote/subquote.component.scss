@@ -8,19 +8,33 @@
   height: 100%;
 }
 
+.subquote-holder.is-using {
+  background-color: #FFFAE3;
+}
+
 .subcontractor-name {
   font-weight: 600;
-  font-size:14px;
+  font-size:12px;
   padding-bottom: 12px;
   max-width: calc(100% - 45px);
   overflow-x: hidden;
   text-overflow: ellipsis;
   overflow-y: hidden;
+  margin-top:2px;
+}
+
+.subcontractor-name input {
+  margin-top:-2px;
 }
 
 .subcontractor-name div.text-danger {
   font-size: 10px;
   overflow-x:visible;
+}
+
+.subquote-holder.is-using .use-quote-holder span{
+  font-style: italic;
+  font-weight: bold;
 }
 
 .use-quote-holder{
@@ -62,11 +76,11 @@ label {
   visibility: hidden;
   flex-direction: row;
   justify-content: space-between;
-  margin: 5px 5px 0 auto;
+  margin: 0px 5px 0 auto;
 }
 
 .subquote-icons-tray i.ticons-trash_outline{
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .subquote-holder:hover .subquote-icons-tray {
@@ -74,18 +88,18 @@ label {
 }
 
 .trimble-pencil {
-  background-image: url("/assets/images/pencil_icon.svg");
-  background-repeat: no-repeat;
-  width: 1.33em;
-  height: 1.33em;
+  //background-image: url("/assets/images/pencil_icon.svg");
+  //background-repeat: no-repeat;
+  width: 18px;
+  height: 18px;
   margin-left: 0.3em;
 }
 
 .trimble-trash {
   background-image: url("/assets/images/delete_icon.png");
   background-repeat: no-repeat;
-  width: 1.33em;
-  height: 1.33em;
+  width: 18px;
+  height: 18px;
   margin-left: 0.3em;
 }
 
@@ -112,3 +126,18 @@ label.lumpSum-label{
   text-align: right;
 }
 
+#iconDeleteSubContractor {
+  color: #BFBFC6;
+  font-size: 18px;
+}
+
+#iconEditSubContractor {
+  background-color: #BFBFC6;
+  -webkit-mask-image: url(/assets/images/pencil_icon.svg);
+  mask-image: url(/assets/images/pencil_icon.svg);
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  height: 14px;
+  margin-top:2px;
+}
