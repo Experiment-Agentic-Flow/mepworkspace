@@ -1,23 +1,55 @@
-<div class='marginTop'>
+<div class="marginTop">
   <div class="dx-fieldset">
     <div class="dx-field">
-      <div class="dx-field-label">Discipline</div>
+      <div
+        class="dx-field-label"
+        [ngClass]="{ 'text-disabled': disciplines.length === 1 }"
+      >
+        Discipline
+      </div>
       <div class="dx-field-value">
-        <dx-select-box class="input" [dataSource]="disciplines" displayExpr="name" valueExpr="name"
-          [value]="disciplines[0].name" [searchMode]="searchModeOption" [searchExpr]="searchExprOption"
-          [searchTimeout]="searchTimeoutOption" [minSearchLength]="minSearchLengthOption" [searchEnabled]="true"
-          (onSelectionChanged)="selectDiscipline($event)" [focusStateEnabled]="false"></dx-select-box>
+        <dx-select-box
+          [disabled]="disciplines.length === 1"
+          class="input"
+          [dataSource]="disciplines"
+          displayExpr="name"
+          valueExpr="name"
+          [value]="disciplines[0].name"
+          [searchMode]="searchModeOption"
+          [searchExpr]="searchExprOption"
+          [searchTimeout]="searchTimeoutOption"
+          [minSearchLength]="minSearchLengthOption"
+          [searchEnabled]="true"
+          (onSelectionChanged)="selectDiscipline($event)"
+          [focusStateEnabled]="false"
+        ></dx-select-box>
       </div>
     </div>
   </div>
   <div class="dx-fieldset">
     <div class="dx-field">
-      <div class="dx-field-label ">Fittings</div>
+      <div
+        class="dx-field-label"
+        [ngClass]="{ 'text-disabled': categories.length === 1 }"
+      >
+        Fittings
+      </div>
       <div class="dx-field-value">
-        <dx-select-box class="input" [dataSource]="categories" displayExpr="name" valueExpr="name"
-          [value]="categories[0].name" [searchMode]="searchModeOption" [searchExpr]="searchExprOption"
-          [searchTimeout]="searchTimeoutOption" [minSearchLength]="minSearchLengthOption" [searchEnabled]="true"
-          (onSelectionChanged)="selectFitting($event)" [focusStateEnabled]="false"></dx-select-box>
+        <dx-select-box
+          class="input"
+          [disabled]="categories.length === 1"
+          [dataSource]="categories"
+          displayExpr="name"
+          valueExpr="name"
+          [value]="categories[0].name"
+          [searchMode]="searchModeOption"
+          [searchExpr]="searchExprOption"
+          [searchTimeout]="searchTimeoutOption"
+          [minSearchLength]="minSearchLengthOption"
+          [searchEnabled]="true"
+          (onSelectionChanged)="selectFitting($event)"
+          [focusStateEnabled]="false"
+        ></dx-select-box>
       </div>
     </div>
   </div>

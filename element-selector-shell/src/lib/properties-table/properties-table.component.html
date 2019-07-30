@@ -1,6 +1,6 @@
 <div class="row no-wrap">
   <div *ngFor="let prop of properties; let i = index">
-    <label>{{ prop.propertyName }}</label>
+    <label class="property-label">{{ prop.propertyName }}</label>
     <dx-list
       class="selectable-properties"
       [items]="selectableProperties[prop.propertyName]"
