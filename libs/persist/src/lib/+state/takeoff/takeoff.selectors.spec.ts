@@ -1,4 +1,3 @@
-import { TakeoffState } from './takeoff.reducer';
 import { takeoffQuery } from './takeoff.selectors';
 
 describe('Takeoff Selectors', () => {
