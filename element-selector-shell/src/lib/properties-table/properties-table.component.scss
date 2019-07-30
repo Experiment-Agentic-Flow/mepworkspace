@@ -8,6 +8,12 @@
   }
 }
 
+.property-label {
+  height: 16px;
+  font-family: 'Segoe UI';
+  font-size: 12px;
+  margin-bottom: 4px;
+}
 
 .selectable-properties {
   ::ng-deep.dx-list-search {
