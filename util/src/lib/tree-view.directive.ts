@@ -2,9 +2,9 @@ import { Directive, HostListener, ContentChild } from '@angular/core';
 import { DxTreeViewComponent } from 'devextreme-angular';
 
 @Directive({
-  selector: '[inputDirective]'
+  selector: '[treeViewDirective]'
 })
-export class InputDirective {
+export class TreeViewDirective {
   @ContentChild(DxTreeViewComponent, { static: false })
   treeView: DxTreeViewComponent;
 
@@ -12,6 +12,10 @@ export class InputDirective {
   private readonly stringEmpty: string = '';
 
   constructor() {}
+
+  ngAfterContentInit() {
+    this.setSearchBarText();
+  }
 
   @HostListener('onItemClick', ['$event']) onItemClick(event) {
     if (this.treeView) {
@@ -32,6 +36,11 @@ export class InputDirective {
     }
   }
 
+  @HostListener('itemsChange') onItemsChange() {
+    this.selectedItemData = undefined;
+    this.setSearchBarText();
+  }
+
   @HostListener('onItemRendered', ['$event']) onItemRendered(event) {
     if (event.itemData === this.selectedItemData) {
       event.itemElement.classList.add('selected-tree-item');
@@ -42,7 +51,8 @@ export class InputDirective {
     let searchOptions = {
       text: this.selectedItemData
         ? this.selectedItemData.name
-        : this.stringEmpty
+        : this.stringEmpty,
+      placeholder: 'Search/select'
     };
     this.treeView.searchEditorOptions = searchOptions;
     this.treeView.searchValue = this.stringEmpty;

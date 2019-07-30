@@ -1,8 +1,58 @@
+@import '../../../../../shared/styles/colors.scss';
 .no-wrap {
   flex-wrap: nowrap;
 
   ::ng-deep .dx-list-item,
   .dx-list .dx-empty-message {
     border-top: 0;
+  }
+}
+
+.property-label {
+  height: 16px;
+  font-family: 'Segoe UI';
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.selectable-properties {
+  ::ng-deep.dx-list-search {
+    height: 24px;
+    border-radius: 0;
+    line-height: 18px;
+    .dx-texteditor-input {
+      padding: 0 6px;
+      min-height: 22px;
+      width: 100% !important;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .dx-placeholder::before {
+      font-family: 'Segoe UI';
+      font-size: 12px;
+      padding: 0 6px;
+    }
+    .dx-icon-search {
+      visibility: hidden;
+    }
+    .dx-clear-button-area {
+      width: 20px;
+      min-width: 20px;
+      .dx-icon-clear {
+        padding-left: 0;
+        width: 20px;
+      }
+    }
+  }
+}
+
+::ng-deep.dx-scrollable {
+  border: 1px solid $col_gray_1;
+  height: 68.84vh;
+
+  .dx-list-node-container {
+    .dx-list-node {
+      line-height: 18px;
+    }
   }
 }
