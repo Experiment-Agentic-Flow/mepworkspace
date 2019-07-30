@@ -657,7 +657,7 @@ export class CloseoutHelper {
 
     };
 
-    public verifyCSloseoutLaborIndirectLaborTotalIndirectLaborHours(): any {
+    public verifyCloseoutLaborIndirectLaborTotalIndirectLaborHours(): any {
 
         let closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
         
@@ -665,6 +665,125 @@ export class CloseoutHelper {
 
         return result;
         
+    };
+
+    public closeoutLaborBreakdownFactoringAddSystemBreakdown(): any {
+
+        let closeoutPage = new CloseoutPage();
+        let closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+
+        closeoutPage.clickBreakdownFactoringStartButton();
+
+        closeoutBreakdownFactoringPage.clickAddABreakdownButton();
+
+        closeoutBreakdownFactoringPage.clickBreakdownDropdown();
+
+        closeoutBreakdownFactoringPage.selectSystemBreakdown();
+
+    };
+
+    public verifyCloseoutLaborBreakdownFactoringAddSystemBreakdown(): any {
+
+        let closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+        
+        let result = closeoutBreakdownFactoringPage.returnSystemBreakdownText();
+
+        return result;
+
+    };
+
+    private helperToGetToBreakdownFactoringPage(): any {
+
+        let uploadDrawingsPage = new UploadDrawingsPage();
+        let systemsPicklistPage = new SystemsPicklistPage();
+        let headerPage = new HeaderPage();
+        let closeoutPage = new CloseoutPage();
+        let closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+        
+        uploadDrawingsPage.clickContinueWithoutDrawingsLink();
+
+        systemsPicklistPage.clickAddSystemsButton();
+
+        systemsPicklistPage.selectChilledWaterReturnAddSystem();
+
+        // this causes the screen to scroll to the bottom of the page
+        browser.executeScript('window.scrollTo(0,10000)');
+
+        systemsPicklistPage.clickSaveSystemButton();
+
+        systemsPicklistPage.clickNextBeginTakeoffButton();
+
+        headerPage.clickMenuOnTakeoffScreenButton();
+
+        headerPage.clickCloseoutLinkOnMenuOnTakeoffScreen();
+
+        closeoutPage.clickBreakdownFactoringStartButton();
+
+        closeoutBreakdownFactoringPage.clickAddABreakdownButton()
+
+        closeoutBreakdownFactoringPage.clickBreakdownDropdown();
+
+        closeoutBreakdownFactoringPage.selectDrawingBreakdown();
+
+    };
+
+    public closeoutLaborBreakdownFactoringAddDrawingBreakdown(): any {
+      
+        this.helperToGetToBreakdownFactoringPage();        
+
+    };
+
+    public verifyCloseoutLaborBreakdownFactoringAddDrawingBreakdown(): any {
+
+        let closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+        
+        let result = closeoutBreakdownFactoringPage.returnDrawingBreakdownText();
+
+        return result;
+
+    };
+
+    public closeoutLaborBreakdownFactoringDeleteSystemBreakdown(): any {
+
+        let closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+
+        this.closeoutLaborBreakdownFactoringAddSystemBreakdown();
+
+        closeoutBreakdownFactoringPage.clickDeleteBreakdownTrashCanButton();
+
+        closeoutBreakdownFactoringPage.clickRemoveBreakdownConfirmationButton();
+
+    };
+
+    public verifyCloseoutLaborBreakdownFactoringDeleteSystemBreakdown(): any {
+
+        let closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+        
+        let result = closeoutBreakdownFactoringPage.returnIsSystemBreakdownTextPresent();
+
+        return result;
+
+    };
+
+    public closeoutLaborBreakdownFactoringDeleteDrawingBreakdown(): any {
+
+        let closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+        
+        this.helperToGetToBreakdownFactoringPage();
+
+        closeoutBreakdownFactoringPage.clickDeleteBreakdownTrashCanButton();
+
+        closeoutBreakdownFactoringPage.clickRemoveBreakdownConfirmationButton();
+        
+    };
+
+    public verifyCloseoutLaborBreakdownFactoringDeleteDrawingBreakdown(): any {
+
+        let closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+        
+        let result = closeoutBreakdownFactoringPage.returnIsDrawingBreakdownTextPresent();
+
+        return result;
     };
 
 }; // end CloseoutHelper
