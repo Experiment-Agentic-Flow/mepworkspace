@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, ViewChild, ChangeDetectorRef, HostListener, ElementRef } from "@angular/core"
+import { Component, EventEmitter, Input, Output, ViewChild, ChangeDetectorRef,ElementRef } from "@angular/core"
 import { Key } from "wijmo/wijmo"
 import { TextInputComponent } from "../common/textinput/TextInputComponent"
 import { ErrorMessagesComponent } from "../common/errormessages/ErrorMessagesComponent";
@@ -147,10 +147,6 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
 
     // Don't define onFocusOut unless it needs to override TextInputComponent's
 
-
-    @HostListener('keydown', ['$event'])
-    onKeyDown(event: KeyboardEvent) {
-    }
     numericOnly(event): boolean {    
         let patt = /^([0-9])$/;
         let result = patt.test(event.key);
