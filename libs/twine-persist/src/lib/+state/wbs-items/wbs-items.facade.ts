@@ -4,7 +4,8 @@ import { select, Store } from '@ngrx/store';
 
 import { WbsItemsPartialState } from './wbs-items.reducer';
 import { wbsItemsQuery } from './wbs-items.selectors';
-import { LoadWbsItems } from './wbs-items.actions';
+import { LoadWbsItems, CreateWbsItem } from './wbs-items.actions';
+import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 
 @Injectable()
 export class WbsItemsFacade {
@@ -16,5 +17,9 @@ export class WbsItemsFacade {
 
   loadAll() {
     this.store.dispatch(new LoadWbsItems());
+  }
+
+  createWbsItem(wbsItem: WbsDto) {
+    this.store.dispatch(new CreateWbsItem(wbsItem));
   }
 }

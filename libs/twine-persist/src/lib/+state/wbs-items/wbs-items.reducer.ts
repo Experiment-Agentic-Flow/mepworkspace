@@ -39,6 +39,15 @@ export function wbsItemsReducer(state: WbsItemsState = initialStateWbsItems, act
       };
       break;
     }
+
+    case WbsItemsActionTypes.WbsItemCreated: {
+      state = {
+        ...state,
+        list: [...state.list, action.payload],
+        selectedId: action.payload.id
+      };
+      break;
+    }
   }
   return state;
 }
