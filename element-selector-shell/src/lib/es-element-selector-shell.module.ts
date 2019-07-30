@@ -12,7 +12,7 @@ import { ESEffects } from './+state/es-shell.effects';
 import { FiltersComponent } from './filters/filters.component';
 import { PropertiesTableComponent } from './properties-table/properties-table.component';
 import { TreeViewComponent } from './tree-view/tree-view.component';
-import { HttpClientModule } from '@angular/common/http';
+import { HttpClientModule, HttpClient } from '@angular/common/http';
 import {
   DxTreeViewModule,
   DxSelectBoxModule,
@@ -26,6 +26,9 @@ import {
   UtilsService,
   EsUtilModule
 } from '@contentselectorworkspacenew/es/util';
+
+import { TranslateHttpLoader } from '@ngx-translate/http-loader';
+import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
 
 @NgModule({
   imports: [
@@ -41,7 +44,15 @@ import {
     StoreModule.forFeature('TreeView', reducerTreeView),
     StoreModule.forFeature('SelectableProperties', reducerSelectableProperties),
     EffectsModule.forRoot([ESEffects]),
-    SharedDataAccessMsdsModule
+    SharedDataAccessMsdsModule,
+    HttpClientModule,
+    TranslateModule.forRoot({
+      loader: {
+        provide: TranslateLoader,
+        useFactory: HttpLoaderFactory,
+        deps: [HttpClient]
+      }
+    })
   ],
   declarations: [
     ElementSelectorShellComponent,
@@ -57,3 +68,6 @@ import {
   exports: [ElementSelectorShellComponent]
 })
 export class EsElementSelectorShellModule {}
+export function HttpLoaderFactory(http: HttpClient) {
+  return new TranslateHttpLoader(http, './assets/i18n/', '.json');
+}
