@@ -13,17 +13,15 @@
     "class": "Class"
   },
 
-  "Categories": {
-    "bend": "Bend",
-    "connection": "Connection piece",
-    "coupling": "Coupling",
-    "doubleTee": "Double tee",
-    "endPiece": "End piece",
-    "reducer": "Reducer",
-    "saddleRoundRound": "Saddle",
-    "tee": "Tee",
-    "flowpath": "Pipe"
-  },
+  "bend": "Bend",
+  "connection": "Connection piece",
+  "coupling": "Coupling",
+  "doubleTee": "Double tee",
+  "endPiece": "End piece",
+  "reducer": "Reducer",
+  "saddleRoundRound": "Saddle",
+  "tee": "Tee",
+  "flowpath": "Pipe",
 
   "Properties": {
     "type": "Type",
