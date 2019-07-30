@@ -37,13 +37,13 @@ export const initialTreeViewState: TreeViewState = {
 
 export const initialFiltersState: FiltersState = {
   discipline: 'Piping',
-  fitting: 'Bend',
+  fitting: 'bend',
   selectedProductLine: ''
 };
 
 export const initialSelectablePropertiesState: SelectablePropertiesState = {
   selectablePropertiesContent: {},
-  selectablePropertiesHeader: categories.get('Bend')
+  selectablePropertiesHeader: categories.get('bend')
 };
 
 // SELECTORS
