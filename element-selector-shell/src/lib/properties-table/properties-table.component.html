@@ -7,8 +7,8 @@
       [searchEnabled]="true"
       selectionMode="single"
       searchMode="startsWith"
-      displayExpr="selectedItemValue"
-      searchExpr="selectedItemValue"
+      displayExpr="displayValue"
+      searchExpr="value"
       noDataText="No results"
       pageLoadMode="scrollBottom"
       (onItemClick)="selectProperty($event, i)"
@@ -16,7 +16,7 @@
       listViewDirective
     >
       <div *dxTemplate="let data of 'item'">
-        <div>{{ data.selectedItemValue }}</div>
+        <div>{{ data.displayValue }}</div>
       </div>
     </dx-list>
   </div>
