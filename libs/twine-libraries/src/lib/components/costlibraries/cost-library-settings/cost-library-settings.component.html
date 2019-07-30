@@ -56,6 +56,11 @@
                             </label>
                         </div>
                     </div>
+                    <!-- But put label here -->
+                    <div style="text-align: right; padding-top: 3px">
+                        <span style="margin-right: 5px" *ngIf="library.isOnline" i18n="Online@@CostLibrarySettingsComponent_SharingText">Online</span>
+                        <span style="margin-right: 5px" *ngIf="!library.isOnline" i18n="Offline@@CostLibrarySettingsComponent_SharingText">Offline</span>
+                    </div>
                 </div>
             </div>
         </div>
