@@ -1,9 +1,9 @@
 /* NgRx */
 import { createAction, props } from '@ngrx/store';
+
 import {
-  FilterItem,
-  ProductLine,
-  Property
+  Property,
+  Manufacturer
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { SelectableProperties } from '@contentselectorworkspacenew/es/util';
 
@@ -24,12 +24,7 @@ export const changeProductLine = createAction(
 
 export const loadManufacturersSuccess = createAction(
   '[TreeView] Load manufacturers Success',
-  props<{ manufacturers: FilterItem[] }>()
-);
-
-export const loadProductLinesSuccess = createAction(
-  '[TreeView] Load product lines Success',
-  props<{ productLines: ProductLine[] }>()
+  props<{ manufacturers: Manufacturer[] }>()
 );
 
 export const loadSelectablePropertiesContentSuccess = createAction(
