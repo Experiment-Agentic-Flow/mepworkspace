@@ -45,9 +45,15 @@
                     <div class="d-flex flex-row justify-content-between">
                         <div>Allow sharing of cost library</div>
                         <div class="custom-control custom-switch align-self-end">
-                            <input type="checkbox" class="custom-control-input" id="customSwitches" tabindex="1" 
-                                [(ngModel)]="library.isOnline" (change)="toggleOnline()" id="online-btn">
-                            <label class="custom-control-label" for="customSwitches"><!-- No label here.  It always goes on the right and we want a left lable. --></label>
+                            <input id="toggleOnlineSwitch" 
+                                type="checkbox" 
+                                class="custom-control-input" 
+                                tabindex="1" 
+                                [ngModel]="library.isOnline"
+                                (change)="toggleOnline()" />
+                            <label class="custom-control-label" for="toggleOnlineSwitch">
+                                <!-- No label here.  It always goes on the right and we want a left lable. -->
+                            </label>
                         </div>
                     </div>
                 </div>
