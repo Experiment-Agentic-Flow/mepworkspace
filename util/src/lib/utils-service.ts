@@ -142,7 +142,7 @@ export class UtilsService {
    */
   private determineMeasureUnit(value: string): MeasureUnit {
     let measureUnit = MeasureUnit.none;
-    for (var key of this.measureUnitRegExMap.keys()) {
+    for (const key of Array.from(this.measureUnitRegExMap.keys())) {
       if (value.match(this.measureUnitRegExMap.get(key))) {
         measureUnit = key;
       }
