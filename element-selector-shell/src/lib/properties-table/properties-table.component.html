@@ -5,14 +5,14 @@
     [searchEnabled]="true"
     selectionMode="single"
     searchMode="contains"
-    displayExpr="selectedItemValue"
-    searchExpr="selectedItemValue"
+    displayExpr="displayValue"
+    searchExpr="value"
     noDataText="No results"
     pageLoadMode="scrollBottom"
     height="70vh"
   >
-    <div *dxTemplate="let data of 'item'" >
-      <div>{{ data.selectedItemValue }}</div>
+    <div *dxTemplate="let data of 'item'">
+      <div>{{ data.displayValue }}</div>
     </div>
   </dx-list>
 </div>

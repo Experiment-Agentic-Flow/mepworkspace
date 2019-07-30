@@ -9,9 +9,21 @@ import './array.extend';
 import { SelectableItem } from './selectable-item';
 import { categories } from './util-data';
 import { Observable, of } from 'rxjs';
+import { MeasureUnit } from './measure-unit';
 
 @Injectable()
 export class UtilsService {
+  private noPropValue = '-';
+  private measureUnitRegExMap: Map<MeasureUnit, any> = new Map<
+    MeasureUnit,
+    any
+  >([
+    [MeasureUnit.DN, /(?<![wd])DN[0-9]+/im],
+    [MeasureUnit.mm, /(?<![wd])[0-9]+MM/im],
+    [MeasureUnit.inch, /(?<![wd])[0-9]+''/im],
+    [MeasureUnit.m, /(?<![wd])[0-9]+M[^M]*$/im]
+  ]);
+
   constructor(private service: DataAccessMsdsService) {}
 
   /**
@@ -99,19 +111,40 @@ export class UtilsService {
         selectableProperty.propertyName
       );
 
-      const sortingValueToAdd = this.service.getJsonProperty(
+      let sortingValueToAdd = this.service.getJsonProperty(
         catalogArticle,
         selectableProperty.sortingPropertyName
       );
+      sortingValueToAdd =
+        sortingValueToAdd === this.noPropValue ? undefined : sortingValueToAdd;
+
+      const measureUnitToAdd = this.determineMeasureUnit(valueToAdd);
 
       if (valueToAdd) {
         selectableProperties[selectableProperty.propertyName].addSelectableItem(
           {
-            selectedItemValue: valueToAdd,
+            value: valueToAdd,
+            displayValue: valueToAdd,
+            measureUnit: measureUnitToAdd,
             sortingValue: sortingValueToAdd
           }
         );
       }
     }
+  }
+
+  /**
+   * Determines measure unit
+   * @param value
+   * @returns measure unit
+   */
+  private determineMeasureUnit(value: string): MeasureUnit {
+    let measureUnit = MeasureUnit.none;
+    for (var key of this.measureUnitRegExMap.keys()) {
+      if (value.match(this.measureUnitRegExMap.get(key))) {
+        measureUnit = key;
+      }
+    }
+    return measureUnit;
   }
 }
