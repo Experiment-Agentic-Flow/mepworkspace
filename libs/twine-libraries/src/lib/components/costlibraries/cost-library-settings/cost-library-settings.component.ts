@@ -118,11 +118,13 @@ export class CostLibrarySettingsComponent {
 
     toggleOnline(){
         const patch = new JsonPatch();
-        patch.replace("/isOnline", this.library.isOnline);
+        patch.replace("/isOnline", !this.library.isOnline);
 
+        const self = this;
         this.service.update(this.library.id, patch).subscribe(
             (data: LibraryDataDto) => {
-                this.libraryUpdated.emit(data);
+                self.library.isOnline = data.isOnline;
+                self.libraryUpdated.emit(data);
             },
             error => console.log("Error updating isOnline", error)
         );
