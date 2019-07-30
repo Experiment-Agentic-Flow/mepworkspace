@@ -43,8 +43,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
 
 
-    this.authFacade.sessionToken$.pipe(takeWhile(() => this.alive)).subscribe(x => {
-      if (x) {
+    this.authFacade.sessionToken$.pipe(takeWhile(() => this.alive), filter(token => token !== null)).subscribe(x => {
         this.userName = x.name;
         this.userEmail = x.email;
 
@@ -67,8 +66,6 @@ export class AppComponent implements OnInit, OnDestroy {
           // subscriptionType: 'pro'
           //}
         );
-      }
-
     });
 
     const routeStarted$ = this.router.events.pipe(
