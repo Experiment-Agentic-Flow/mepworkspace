@@ -150,11 +150,11 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
 
     @HostListener('keydown', ['$event'])
     onKeyDown(event: KeyboardEvent) {
-        const charCode = (event.which) ? event.which : event.keyCode;
-        if (charCode > 31 && (charCode < 48 || charCode > 57)) {
-            return false;
-        }
-        return true;
+    }
+    numericOnly(event): boolean {    
+        let patt = /^([0-9])$/;
+        let result = patt.test(event.key);
+        return result;
     }
 }
 
