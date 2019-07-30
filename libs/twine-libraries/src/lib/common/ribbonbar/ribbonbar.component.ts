@@ -1,4 +1,5 @@
 // To share ribbonbar across MEP, we need to promote it as a library, along w/ its supporting lib, ui-commands (UiCommand + services/CommandXXX)
+// Contact Daniel Weng for further details.
 import { Component, Input, ViewChild } from "@angular/core";
 
 import { MoreComponent } from "./MoreComponent"
@@ -13,7 +14,7 @@ import { RibbonMenuCommand } from "./RibbonCommands"
 export class RibbonBarComponent{
   @ViewChild(MoreComponent) moreComponent: MoreComponent;
 
-  // The only 1 item
+  // The only 1 item; use array when menu bar (w/ more items) is needed
   @Input() menuItem: RibbonMenuCommand;
 
   ngAfterViewInit() {
@@ -22,7 +23,7 @@ export class RibbonBarComponent{
     }
 
     this.delayRefresh(500);
-}
+  }
 
   onResize() {
     // TODO: Throttle resize events

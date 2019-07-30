@@ -65,8 +65,8 @@ describe(BsComboBoxComponent.name, () => {
   });
 
   it('should retain focus upon error', () =>{
-    component.hasError = true;
-    component.onFocusOut(undefined);
+    component.isError = true;
+    component.onFocusOut();
     fixture.detectChanges();
 
     expect(component.focused).toBeTruthy();
