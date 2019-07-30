@@ -58,6 +58,7 @@ export * from './lib/authenticate/services/httpintercept.service';
 export * from './lib/ticksheet/models/takeoffPart.model';
 export * from './lib/ticksheet/models/newitem-model';
 export * from './lib/ticksheet/models/searchView-model';
+export * from './lib/ticksheet/services/httpluckinsintercept.service';
 
 export * from './lib/license/services/rest-license.service';
 

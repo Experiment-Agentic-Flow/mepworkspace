@@ -96,6 +96,22 @@ const featureFlagData = createSelector(
   }
 )
 
+const isUkLicenseFlag = createSelector(
+  getLicenseState,
+  featureFlagsAcquired,
+  (state: LicenseState, acquired) => {
+    let flag: boolean;
+    if (acquired) {
+      state.featureFlags.forEach(function(item) {   
+        if(item === "IsUKLicense")   {
+          flag = true;
+        }      
+      })
+    }
+    return flag;
+  }
+)
+
 
 export const licenseQuery = {
   getLoaded,
@@ -111,5 +127,6 @@ export const licenseQuery = {
   trialRequestSucceeded,
   trialExpired,
   featureFlagsAcquired,
-  featureFlagData
+  featureFlagData,
+  isUkLicenseFlag
 };
