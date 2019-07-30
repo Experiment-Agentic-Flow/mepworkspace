@@ -29,7 +29,7 @@ export interface SystemwbsesState {
   loaded: boolean; // has the Systemwbses list been loaded
   error?: any; // last none error (if any)
   // Which wbs is just created? It's different than selectedId
-  createdId?: string[] | number;
+  createdId?: string[] | number | string;
   createdWbsType?: WbsTypeEntities;
 }
 
@@ -59,7 +59,7 @@ export function systemwbsesReducer(
       state = {
         ...state,
         wbsTypeList: [...state.wbsTypeList, action.payload],
-        createdId: action.payload.map(i => i.rootWorkBreakDownTypeId),
+        createdId: action.payload.map(i => i.rootWorkBreakDownTypeId)[0],
         createdWbsType: action.payload
       };
       break;
