@@ -3,7 +3,7 @@ import { DxButtonComponent, DxFormComponent } from 'devextreme-angular';
 import { TicksheetService,  SearchResultsViewModel, FittingDataFilter } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { DomSanitizer } from '@angular/platform-browser';
- 
+
 //import { flatMap } from 'rxjs/operators';
 
 @Component({
@@ -36,10 +36,10 @@ export class SearchItemComponent implements OnInit {
   initSearchTerm() {
     this.ticksheetService.onItemToSearch.subscribe(message => {
       this.searchItem.searchTerm = message;
-      this.createItemText = this.searchItem.searchTerm; 
+      this.createItemText = this.searchItem.searchTerm;
     });
   }
-    
+
   onCancel() {
     this.resetForm();
     this.cancelNewItem.emit();
@@ -50,7 +50,7 @@ export class SearchItemComponent implements OnInit {
   }
   rowClicked(event) {
 
-    this.fittingEntryId = event.data.fittingEntryID 
+    this.fittingEntryId = event.data.fittingEntryID
     this.btnSelectItem.disabled = false;
 
     //consider a confirm dialog and consider checking for dups first in grid
@@ -70,14 +70,14 @@ export class SearchItemComponent implements OnInit {
       productDisciplineID: 2
     }
 
-    this.ticksheetService.searchBuildingData(catalogBody).subscribe(results => {
-      results.forEach(x=>{ 
+    this.ticksheetService.getContentData(catalogBody).subscribe(results => {
+      results.forEach(x=>{
         x.base64Image = 'data:image/png;base64,'+x.base64Image;
       });
       this.searchResults = results;
     });
     this.showSearchResults = true;
-  
+
   }
 
   resetForm(){
