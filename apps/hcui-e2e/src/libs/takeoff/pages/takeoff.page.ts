@@ -22,10 +22,10 @@ export class TakeoffPage {
         await this.menuButton.click();
     }
 
-    clickDrawingsLink() : any {
-        browser.actions().mouseMove(this.drawingsDropDownLink).perform();
-        this.drawingsDropDownLink.click();
-        browserWaitUntilUrlIs(browser.baseUrl + '/drawings',120000);
+    async clickDrawingsLink() {
+        await browser.actions().mouseMove(this.drawingsDropDownLink).perform();
+        await this.drawingsDropDownLink.click();
+        await browserWaitUntilUrlIs(browser.baseUrl + '/drawings',120000);
     }
 
     async clickSummaryLink() {

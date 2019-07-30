@@ -16,18 +16,20 @@ export class DrawingsPage {
     disabledListItem = this.drawingList.element(by.className('dx-state-disabled dx-item dx-list-item'));
     allReorderDrawingIcons = browser.element.all(by.className('dx-list-reorder-handle'));
     continueWithoutDrawingsLink = browser.element(by.id('no-drawings-systems-link'));
-    
+    drawingEditor = browser.element(by.id('drawingEditor'));
+    editDrawingInput = browser.element(by.css('[data-test="drawing-name-input"]'));
+
     getDrawingRowElement(rowNumber): any { return this.drawingList.element(by.id('drawing_' + rowNumber)); };
     getDrawingThumbnailElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('img[data-test="drawing-thumbnail"]')); };
     getDrawingNameElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('div[data-test="drawing-name"]')); };
     getDrawingUploadDateTimeElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('div[data-test="drawing-upload-date"]')); }
     getEditDrawingButtonElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('i[data-test="drawing-begin-edit-button"]')); };
-    getEditDrawingNameInputBoxElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('input[data-test="drawing-name-input"]')); };
+    getEditDrawingNameInputBoxElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('[data-test="drawing-name-input"]')); };
     getDeleteDrawingButtonElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('[data-test="drawing-delete-button"]')); };
     getDrawingConvertingIndicatorElement(rowNumber) { return this.getDrawingRowElement(rowNumber).element(by.css('[data-test="drawing-converting-indicator"]')); };
     getBlankDrawingNameErrorMessageElement(rowNumber) { return this.getDrawingRowElement(rowNumber).element(by.className('text-danger')); }
     getPreviewContainer(rowNumber) { return this.getDrawingRowElement(rowNumber).element(by.css('[data-test="preview-container"]')); }
-    getPreviewImageExpandIcon(rowNumber) { return this.getPreviewContainer(rowNumber).element(by.css('i[class$="thumbnail-expand"]'))}
+    getPreviewImageExpandIcon(rowNumber) { return this.getPreviewContainer(rowNumber).element(by.css('i[class$="thumbnail-expand"]')) }
 
     getFirstDrawingThumbnailUrlOnDrawingsList(): Promise<string> {
         return this.getDrawingThumbnailElement(0).getAttribute('src');
@@ -90,11 +92,11 @@ export class DrawingsPage {
 
     getNumberOfDisplayedReorderDrawingIcons(): any {
         let noOfDisplayedReorderDrawingIcons = 0;
-        return this.allReorderDrawingIcons.count().then((noOfRows)=>{
-            for(let rowIndex = 0; rowIndex <= noOfRows-1; rowIndex++){
-                this.allReorderDrawingIcons.isDisplayed().then((iconIsDisplayed)=>{
-                    noOfDisplayedReorderDrawingIcons = noOfDisplayedReorderDrawingIcons + 1;   
-                },()=>{
+        return this.allReorderDrawingIcons.count().then((noOfRows) => {
+            for (let rowIndex = 0; rowIndex <= noOfRows - 1; rowIndex++) {
+                this.allReorderDrawingIcons.isDisplayed().then((iconIsDisplayed) => {
+                    noOfDisplayedReorderDrawingIcons = noOfDisplayedReorderDrawingIcons + 1;
+                }, () => {
                     noOfDisplayedReorderDrawingIcons = noOfDisplayedReorderDrawingIcons;
                 })
             }
@@ -133,6 +135,12 @@ export class DrawingsPage {
     clickEditDrawingButton(rowNumber) {
         this.getEditDrawingButtonElement(rowNumber).click();
         browserWaitUntilVisibilityOf(this.getEditDrawingNameInputBoxElement(rowNumber), 10000);
+    }
+
+    async renameDrawing(rowNumber, newDrawingName) {
+        await this.getEditDrawingButtonElement(rowNumber).click().then(() => {
+            this.editDrawingInput.sendKeys(newDrawingName + protractor.Key.ENTER)
+        })
     }
 
     isEditDrawingInputBoxDisplayed(rowNumber) {
@@ -195,8 +203,8 @@ export class DrawingsPage {
         });
     }
 
-    clickDeleteDrawingButton(rowNumber) {
-        this.getDeleteDrawingButtonElement(rowNumber).click();
+    async clickDeleteDrawingButton(rowNumber) {
+        await this.getDeleteDrawingButtonElement(rowNumber).click();
     }
 
     clearSearchBox() {

@@ -3,7 +3,7 @@
     font-size: 24px;
     height: 24px;
     width: 24px;
-    color: #005F9E;
+    color: #6A6976;
     cursor: pointer;
 }
 
@@ -42,6 +42,10 @@ p.card-text {
     font-family: "Open Sans";
     font-size: 12px;
     line-height: 16px;
+}
+
+.custom-control-label {
+    cursor: pointer;
 }
 
 .custom-control-input:checked ~ .custom-control-label::before {
