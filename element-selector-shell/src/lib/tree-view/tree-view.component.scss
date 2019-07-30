@@ -11,14 +11,14 @@ label {
   .dx-treeview
   .dx-treeview-node:not(.dx-treeview-item-with-checkbox).dx-state-focused
   > .dx-treeview-item:not(:hover) {
-  background-color: white !important;
+  background-color: $col_white !important;
 }
 
 ::ng-deep
   .dx-treeview
   .dx-treeview-node:not(.dx-treeview-item-with-checkbox).dx-state-focused
   > .dx-treeview-item.selected-tree-item {
-  background-color: #005f9e !important;
+  background-color: $col_trimble_blue_mid !important;
 }
 
 ::ng-deep
@@ -26,7 +26,7 @@ label {
   .dx-treeview-node:not(.dx-treeview-item-with-checkbox).dx-state-focused
   > .dx-treeview-item:not(:hover)
   * {
-  color: black !important;
+  color: $col_black !important;
 }
 
 ::ng-deep
@@ -34,7 +34,7 @@ label {
   .dx-treeview-node:not(.dx-treeview-item-with-checkbox).dx-state-focused
   > .dx-treeview-item.selected-tree-item
   * {
-  color: white !important;
+  color: $col_white !important;
 }
 
 .tree {
@@ -68,26 +68,26 @@ label {
   }
 
   ::ng-deep.dx-scrollable {
-    border: 1px solid #e2e2e7;
+    border: 1px solid $col_gray_1;
     height: 68.84vh;
 
     .dx-treeview-node-container {
       .dx-treeview-node {
         line-height: 18px;
         .selected-tree-item {
-          background-color: #005f9e;
-          color: white !important;
+          background-color: $col_trimble_blue_mid;
+          color: $col_white !important;
           font-weight: bold;
         }
 
         .selected-tree-item:hover {
-          background-color: #005f9e;
-          color: white !important;
+          background-color: $col_trimble_blue_mid;
+          color: $col_white !important;
         }
 
         .dx-treeview-item:not(.selected-tree-item):hover {
           background-color: $col_trimble_blue_light;
-          color: white !important;
+          color: $col_white !important;
         }
 
         .dx-treeview-item {
@@ -126,6 +126,6 @@ label {
 
 .dx-empty-collection {
   ::ng-deep.dx-treeview-search {
-    border: 1px solid red !important;
+    border: 1px solid $col_trimble_red !important;
   }
 }
