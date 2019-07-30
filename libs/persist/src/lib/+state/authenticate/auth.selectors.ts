@@ -11,7 +11,7 @@ const getAuthenticated = createSelector(
 
 const getSessionToken = createSelector(
     getAuthState,
-    (state: AuthState) => state ? state.token : undefined
+    (state: AuthState) => state ? state.token : null
 );
 
 const getUserId = createSelector(

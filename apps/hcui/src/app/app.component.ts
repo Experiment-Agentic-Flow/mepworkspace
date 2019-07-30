@@ -20,7 +20,7 @@ export class AppComponent implements OnInit, OnDestroy {
   showVerticalMenu = false;
   clickedInside = false;
   showBusy$: Observable<boolean>
-  alive=true;
+  alive = true;
   menuItems$: Observable<{ text: string, link: string, dataTest: string }[]>;
   userName: string;
   userEmail: string;
@@ -41,34 +41,33 @@ export class AppComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
 
-    //devnote: can use this if we want to 
-    //turn off for production
-    //const browserWindow = window || {};
-    //const env = browserWindow['__environment'] || {}
 
-    //if (!env.production) {
-      LogRocket.init('nrtgow/truest');
-    //}
 
-    this.authFacade.userName$.pipe(takeWhile(() => this.alive)).subscribe(x => {
-      this.userName = x;
+    this.authFacade.sessionToken$.pipe(takeWhile(() => this.alive), filter(token => token !== null)).subscribe(x => {
+        this.userName = x.name;
+        this.userEmail = x.email;
+
+        //devnote: can use this if we want to turn off for production
+        //const browserWindow = window || {};
+        //const env = browserWindow['__environment'] || {}
+
+        //if (!env.production) {
+        LogRocket.init('nrtgow/truest');
+        //}
+
+        LogRocket.identify(
+          this.userName,
+          { name: this.userName, email: this.userEmail }
+          //devnote: logrocket textbook example commented out here
+          // 'THE_USER_ID_IN_YOUR_APP', {
+          // name: 'James Morrison',
+          // email: 'jamesmorrison@example.com',
+          // // Add your own custom user variables here, ie:
+          // subscriptionType: 'pro'
+          //}
+        );
     });
 
-    this.authFacade.userEmail$.pipe(takeWhile(() => this.alive)).subscribe(x => {
-      this.userEmail = x;
-    });
-
-    LogRocket.identify(
-     this.userName,
-      { name: this.userName, email: this.userEmail }
-      //devnote: logrocket textbook example commented out here
-      // 'THE_USER_ID_IN_YOUR_APP', {
-      // name: 'James Morrison',
-      // email: 'jamesmorrison@example.com',
-      // // Add your own custom user variables here, ie:
-      // subscriptionType: 'pro'
-      //}
-    );
     const routeStarted$ = this.router.events.pipe(
       filter(event => event instanceof NavigationStart)
     );
