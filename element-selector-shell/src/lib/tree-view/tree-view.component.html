@@ -1,5 +1,5 @@
 <div class="form">
-  <label>Product line</label>
+  <label id="productLineLabel">Product line</label>
   <dx-tree-view
     id="tree-view-list"
     class="tree"
@@ -16,4 +16,13 @@
     treeViewDirective
     height="70vh"
   ></dx-tree-view>
+  <dx-tooltip
+    target="#productLineLabel"
+    showEvent="dxhoverstart"
+    hideEvent="dxhoverend"
+  >
+    <div>
+      Product line
+    </div>
+  </dx-tooltip>
 </div>
