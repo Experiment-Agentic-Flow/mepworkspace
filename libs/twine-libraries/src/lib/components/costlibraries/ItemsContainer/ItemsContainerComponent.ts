@@ -600,13 +600,14 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         this.fieldChanged.emit({itemRow: undefined, item: item, values: {fieldName: "id", newValue: item.id}});
     }
 
-    private updateItemRows(itemRow: ItemRow){
+    private updateItemRows(itemRowAdded: ItemRow){
         // CdkVirtualForOf does not seem to listen to changes in the contents of the list...
         //this.itemRows.push(itemRow);
 
         // ...so for the moment we are just replacing the whole list.  not ideal.
-        const copiedList = this.itemRows.concat(itemRow? [itemRow] : []);
+        const copiedList = this.itemRows.concat(itemRowAdded ? [itemRowAdded] : []);
         this.itemRows = copiedList;
+        this.testItemUniqueItemCode = new TestCollectionField<ItemRow>(this.itemRows, (itemRow: ItemRow, code: string) => itemRow.item.code === code);
     }
 }
 
