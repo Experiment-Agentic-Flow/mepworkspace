@@ -24,8 +24,15 @@ export class ListViewDirective {
     }
   }
 
+  @HostListener('onInitialized') onInitialized() {
+    this.listView.searchEditorOptions.placeholder = 'Search/select';
+  }
+
   private setSearchBarText() {
-    this.listView.searchEditorOptions = { text: this.selectedItemData };
+    this.listView.searchEditorOptions = {
+      text: this.selectedItemData
+    };
+
     this.listView.searchValue = this.selectedItemData;
   }
 }

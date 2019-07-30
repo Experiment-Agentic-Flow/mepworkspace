@@ -8,8 +8,15 @@
   }
 }
 
-
+label {
+  height: 16px;
+  font-family: 'Segoe UI';
+  font-size: 12px;
+  margin-bottom: 4px;
+}
 .selectable-properties {
+  margin-left: 5px;
+  margin-right: 5px;
   ::ng-deep.dx-list-search {
     height: 24px;
     border-radius: 0;
@@ -41,7 +48,6 @@
 }
 
 ::ng-deep.dx-scrollable {
-  border: 1px solid $col_gray_1;
   height: 68.84vh;
 
   .dx-list-node-container {
