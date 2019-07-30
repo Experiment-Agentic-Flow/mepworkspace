@@ -13,8 +13,7 @@ Array.prototype.addSelectableItem = function(
 ): void {
   let validObjectToAdd = true;
   this.forEach(item => {
-    if (item.selectedItemValue === value.selectedItemValue)
-      validObjectToAdd = false;
+    if (item.value === value.value) validObjectToAdd = false;
     return;
   });
   if (validObjectToAdd) {
@@ -24,16 +23,22 @@ Array.prototype.addSelectableItem = function(
 
 Array.prototype.sortSelectableItem = function(): Array<SelectableItem> {
   let selectableItems = this.sort((a: SelectableItem, b: SelectableItem) => {
-    
-    const firstValue = a.sortingValue ? a.sortingValue : a.selectedItemValue;
-    const secondValue = b.sortingValue ? b.sortingValue : b.selectedItemValue;
-
-    if (isNaN(+firstValue) === false && isNaN(+secondValue) === false) {
-      return +firstValue - +secondValue;
-    } else
-      return firstValue < secondValue ? -1 : firstValue > secondValue ? 1 : 0;
+    if (a.measureUnit === b.measureUnit) {
+      return sortSameTypeItems(a, b);
+    }
+    return a.measureUnit < b.measureUnit ? -1 : 1;
   });
   return selectableItems;
 };
+
+function sortSameTypeItems(a: SelectableItem, b: SelectableItem): number {
+  const firstValue = a.sortingValue ? a.sortingValue : a.value;
+  const secondValue = b.sortingValue ? b.sortingValue : b.value;
+
+  if (isNaN(+firstValue) === false && isNaN(+secondValue) === false) {
+    return +firstValue - +secondValue;
+  } else
+    return firstValue < secondValue ? -1 : firstValue > secondValue ? 1 : 0;
+}
 
 export {};
