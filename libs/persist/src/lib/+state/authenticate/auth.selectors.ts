@@ -65,6 +65,10 @@ const getUserName = createSelector(
     (token: SessionToken) => token ? token.name : null
 );
 
+const getUserEmail = createSelector(
+    getSessionToken,
+    (token: SessionToken) => token ? token.email : null
+);
 
 export const authQuery = {
     getAuthenticated,
@@ -75,5 +79,6 @@ export const authQuery = {
     sessionAcquired,
     expiration,
     validAuthentication,
-    getUserName
+    getUserName,
+    getUserEmail
 }

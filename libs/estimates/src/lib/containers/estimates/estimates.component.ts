@@ -9,11 +9,10 @@ import { Observable } from 'rxjs';
   styleUrls: ['./estimates.component.scss']
 })
 export class EstimatesComponent {
-  
   estimatesExist$: Observable<boolean> = this.estimatesFacade.loaded$.pipe(
     filter(Boolean),
-    switchMapTo(this.estimatesFacade.allEstimates$.pipe(take(1))),
-    map((estimates) => estimates.length > 0)
+    switchMapTo(this.estimatesFacade.allEstimates$),
+    map((estimates) => estimates && estimates.length > 0)
   );
 
   constructor(private estimatesFacade: EstimatesFacade) {
