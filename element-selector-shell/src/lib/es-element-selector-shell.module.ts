@@ -30,6 +30,10 @@ import {
 import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
 
+export function HttpLoaderFactory(httpClient: HttpClient) {
+  return new TranslateHttpLoader(httpClient, './assets/i18n/', '.json');
+}
+
 @NgModule({
   imports: [
     CommonModule,
@@ -68,6 +72,3 @@ import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
   exports: [ElementSelectorShellComponent]
 })
 export class EsElementSelectorShellModule {}
-export function HttpLoaderFactory(http: HttpClient) {
-  return new TranslateHttpLoader(http, './assets/i18n/', '.json');
-}
