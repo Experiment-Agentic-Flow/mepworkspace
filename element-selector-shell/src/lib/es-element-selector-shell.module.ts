@@ -16,7 +16,8 @@ import { HttpClientModule, HttpClient } from '@angular/common/http';
 import {
   DxTreeViewModule,
   DxSelectBoxModule,
-  DxListModule
+  DxListModule,
+  DxTooltipModule
 } from 'devextreme-angular';
 import { SharedDataAccessMsdsModule } from '@contentselectorworkspacenew/shared/data-access-msds';
 
@@ -41,6 +42,7 @@ export function HttpLoaderFactory(httpClient: HttpClient) {
     DxSelectBoxModule,
     DxTreeViewModule,
     DxListModule,
+    DxTooltipModule,
     EsUtilModule,
     SharedButtonsModule,
     EffectsModule.forFeature([ESEffects]),
