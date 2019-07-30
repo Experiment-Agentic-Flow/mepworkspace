@@ -143,8 +143,12 @@ div.marginTop {
   margin-top: 30px;
 }
 
-::ng-deep.dx-field-label{
+::ng-deep.dx-field-label {
   margin-top: 3px;
   margin-left: 2px;
   align-content: center;
+}
+
+.text-disabled {
+  opacity: 0.5;
 }

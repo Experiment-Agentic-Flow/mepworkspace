@@ -1,17 +1,21 @@
 <div class="container">
   <contentselectorworkspacenew-filters></contentselectorworkspacenew-filters>
   <div class="row">
-    <div class="col-3">
+    <div class="col-3 minw-250">
       <contentselectorworkspacenew-tree-view></contentselectorworkspacenew-tree-view>
     </div>
-    <div class="col-9">
+    <div class="col">
       <contentselectorworkspacenew-properties-table></contentselectorworkspacenew-properties-table>
     </div>
   </div>
 </div>
-<contentselectorworkspacenew-ok-cancel-buttons [primaryButtonTextName]="primaryButtonTextName"
-  [secondaryButtonTextName]="secondaryButtonTextName" [primaryButtonEnableState]="enablePrimaryButton"
-  [parsedSerializedValue]="serializedOutput" [boundObjectName]="boundObjectName"
+<contentselectorworkspacenew-ok-cancel-buttons
+  [primaryButtonTextName]="primaryButtonTextName"
+  [secondaryButtonTextName]="secondaryButtonTextName"
+  [primaryButtonEnableState]="enablePrimaryButton"
+  [parsedSerializedValue]="serializedOutput"
+  [boundObjectName]="boundObjectName"
   [boundMethodNamePrimaryButton]="boundMethodNamePrimaryButton"
-  [boundMethodNameSecondaryButton]="boundMethodNameSecondaryButton">
+  [boundMethodNameSecondaryButton]="boundMethodNameSecondaryButton"
+>
 </contentselectorworkspacenew-ok-cancel-buttons>
