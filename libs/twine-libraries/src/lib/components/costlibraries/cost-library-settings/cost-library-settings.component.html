@@ -58,8 +58,8 @@
                     </div>
                     <!-- But put label here -->
                     <div style="text-align: right; padding-top: 3px">
-                        <span style="margin-right: 5px" *ngIf="library.isOnline" i18n="Online@@CostLibrarySettingsComponent_SharingText">Online</span>
-                        <span style="margin-right: 5px" *ngIf="!library.isOnline" i18n="Offline@@CostLibrarySettingsComponent_SharingText">Offline</span>
+                        <span style="margin-right: 5px" *ngIf="library.isOnline" i18n="Online@@CostLibrarySettingsComponent_SharingText1">Online</span>
+                        <span style="margin-right: 5px" *ngIf="!library.isOnline" i18n="Offline@@CostLibrarySettingsComponent_SharingText2">Offline</span>
                     </div>
                 </div>
             </div>
@@ -82,6 +82,34 @@
             </div>
         </div>
         <div class="row">
+            <div class="col card">
+                <div class="card-body">
+                    <h1 class="card-title" i18n="Title for princing in cost library settings@@CostLibrarySettingsComponent_PricingTitle">
+                        Multi-Dimensional Pricing
+                    </h1>
+                    <div class="d-flex flex-row justify-content-between">
+                        <div>Allow items to support multiple prices</div>
+                        <div class="custom-control custom-switch align-self-end">
+                            <input id="togglePricingSwitch" 
+                                type="checkbox" 
+                                class="custom-control-input" 
+                                tabindex="1" 
+                                [ngModel]="library.enablePricing"
+                                (change)="togglePricing()"/>
+                            <label class="custom-control-label" for="togglePricingSwitch">
+                                <!-- No label here.  It always goes on the right and we want a left lable. -->
+                            </label>
+                        </div>
+                    </div>
+                    <!-- But put label here -->
+                    <div style="text-align: right; padding-top: 3px">
+                        <span style="margin-right: 5px" *ngIf="library.isOnline" i18n="Enabled@@CostLibrarySettingsComponent_PricingText1">Enabled</span>
+                        <span style="margin-right: 5px" *ngIf="!library.isOnline" i18n="Disabled@@CostLibrarySettingsComponent_PricingText2">Disabled</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row" *ngIf="library.enablePricing">
             <div class="col card">
                 <div class="card-body">
                     <h1 class="card-title" i18n="Title for managing cost centers in cost library settings@@CostLibrarySettingsComponent_ManageCostCenterTitle">

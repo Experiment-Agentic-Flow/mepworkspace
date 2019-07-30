@@ -130,5 +130,9 @@ export class CostLibrarySettingsComponent {
         );
     }
 
+    togglePricing() {
+        console.log("TODO: togglePricing")
+    }
+    
     private libIdNames: {[id: string]: string} = {}
 }
