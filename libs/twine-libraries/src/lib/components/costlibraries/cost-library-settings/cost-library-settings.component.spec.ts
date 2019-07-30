@@ -42,9 +42,9 @@ describe(CostLibrarySettingsComponent.name, () => {
 
   it("must have required UI items", () => {
     const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds(["name-", "edit-btn", `${component.library.id}-attribute-list`, "online-btn"]);
+    helper.mustHaveIds(["name-", "edit-btn", `${component.library.id}-attribute-list`, "toggleOnlineSwitch"]);
 
-    expect(helper.getById<HTMLInputElement>("online-btn").checked).toBeFalsy();
+    expect(helper.getById<HTMLInputElement>("toggleOnlineSwitch").checked).toBeFalsy();
 
     component.beginEdit();
     fixture.detectChanges();
