@@ -23,7 +23,7 @@ export class SearchItemComponent implements OnInit, OnDestroy {
   @Output() addNewBDItem: EventEmitter<AddPartModel> = new EventEmitter();
   @Output() BDPartUniqueEmit: EventEmitter<{ fittingEntryIdVal: string, selectedPicklistId: string }> = new EventEmitter();
   @ViewChild("btnSelectItem") btnSelectItem: DxButtonComponent;
- 
+
   select = 'Select';
   searchItem = { unitsOriginID: true, searchTerm: null, manufacturerID: null };
   showSearchResults = false;
@@ -44,7 +44,7 @@ export class SearchItemComponent implements OnInit, OnDestroy {
     private logsFacade: LogsFacade, public sanitizer: DomSanitizer) { }
 
   ngOnInit() {
-   
+
     this.initSystemUpdate();
   }
 
@@ -109,7 +109,7 @@ export class SearchItemComponent implements OnInit, OnDestroy {
       productDisciplineID: 2
     }
 
-    this.ticksheetService.searchBuildingData(catalogBody).pipe(takeWhile(() => this.alive)).subscribe(results => {
+    this.ticksheetService.getContentData(catalogBody).pipe(takeWhile(() => this.alive)).subscribe(results => {
       results.forEach(x => {
         x.base64Image = 'data:image/png;base64,' + x.base64Image;
       });

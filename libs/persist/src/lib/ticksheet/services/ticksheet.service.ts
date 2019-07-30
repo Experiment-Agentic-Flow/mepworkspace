@@ -13,12 +13,13 @@ import { CreateCustomBDItemModel } from '../models/custombditem-model';
 import { FittingDataFilter } from '../../item/models/fittingDataFilter.model';
 import { EstimatesFacade } from '../../+state/estimates/estimates/estimates.facade';
 import { LogsFacade } from '@hcworkspace/logger';
+import { TicksheetBaseService } from './factory/ticksheetBaseService';
 
 
 @Injectable({
   providedIn: 'root'
 })
-export class TicksheetService {
+export class TicksheetService implements TicksheetBaseService {
 
   // devnote: need behavior subject so we can intialize it which allows
   // first time call from app to get that first value
@@ -35,7 +36,7 @@ export class TicksheetService {
   }
 
 
-  searchBuildingData(searchTerm: FittingDataFilter): Observable<SearchResultsViewModel[]> {
+  getContentData(searchTerm: FittingDataFilter): Observable<SearchResultsViewModel[]> {
     return this.estimatesFacade.selectedEstimateMeasurementSystem$.pipe(
       flatMap( uom => {
         //searchTerm.measurementSystem = !searchTerm.measurementSystem ? uom : searchTerm.measurementSystem;
