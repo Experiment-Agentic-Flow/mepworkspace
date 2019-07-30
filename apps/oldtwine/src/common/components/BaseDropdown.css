@@ -13,7 +13,7 @@
     background-color: #FFFFFF;
     color: #363545;
     border: 0;
-    height: 28px;
+    /* height: 100%; */
 }
 
     .dropdown-item:focus {
