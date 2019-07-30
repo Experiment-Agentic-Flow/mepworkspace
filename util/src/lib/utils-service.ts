@@ -121,10 +121,12 @@ export class UtilsService {
       const measureUnitToAdd = this.determineMeasureUnit(valueToAdd);
 
       if (valueToAdd) {
+        let displayValue = valueToAdd.replace(/DN/im, 'DN ');
+        displayValue = displayValue.replace(/''/im, ' in');
         selectableProperties[selectableProperty.propertyName].addSelectableItem(
           {
             value: valueToAdd,
-            displayValue: valueToAdd,
+            displayValue: displayValue,
             measureUnit: measureUnitToAdd,
             sortingValue: sortingValueToAdd
           }
