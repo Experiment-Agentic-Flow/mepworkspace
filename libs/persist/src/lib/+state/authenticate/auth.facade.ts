@@ -15,7 +15,8 @@ export class AuthFacade {
     //     filter(Boolean),
     //     map((sessionToken: SessionToken) => sessionToken.name)
     // );
-    userName$ =this.store.select(authQuery.getUserName);
+    userName$ = this.store.select(authQuery.getUserName);
+    userEmail$ = this.store.select(authQuery.getUserEmail);
     userId$ = this.store.select(authQuery.getUserId);
     token$ = this.store.select(authQuery.getAccessToken);
 
