@@ -27,8 +27,8 @@ export interface TakeoffState {
 }
 
 export const initialTakeoffState: TakeoffState = {
-  canvasMetrics: [],
-  auditTrail: [],
+  canvasMetrics: null,
+  auditTrail: null,
   list: [],
   canvasCommands: [],
   activeCommand: null,
@@ -58,8 +58,8 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
       state = {
         ...state,
         list: [],
-        canvasMetrics: [],
-        auditTrail: [],
+        canvasMetrics: null,
+        auditTrail: null,
         canvasCommands: [],
         activeCommand: null,
         loaded: false
