@@ -5,18 +5,18 @@ import {
   createFeatureSelector,
   createSelector
 } from '@ngrx/store';
+
 import * as ESActions from './es-shell.actions';
 import {
-  FilterItem,
-  Property
+  Property,
+  Manufacturer
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { SelectableProperties } from '@contentselectorworkspacenew/es/util';
 import { categories } from '@contentselectorworkspacenew/es/util';
 
 //interfaces
 export interface TreeViewState {
-  manufacturers: FilterItem[];
-  productLines: FilterItem[];
+  manufacturers: Manufacturer[];
 }
 
 export interface FiltersState {
@@ -32,8 +32,7 @@ export interface SelectablePropertiesState {
 
 //initial states
 export const initialTreeViewState: TreeViewState = {
-  manufacturers: [],
-  productLines: []
+  manufacturers: []
 };
 
 export const initialFiltersState: FiltersState = {
@@ -65,8 +64,7 @@ export const getSelectablePropertiesList = createSelector(
 export const getManufacturersAndPls = createSelector(
   getPLState,
   state => ({
-    manufacturers: state.manufacturers,
-    productLines: state.productLines
+    manufacturers: state.manufacturers
   })
 );
 
@@ -82,10 +80,6 @@ const treeViewReducer = createReducer(
   on(ESActions.loadManufacturersSuccess, (state, { manufacturers }) => ({
     ...state,
     manufacturers: manufacturers
-  })),
-  on(ESActions.loadProductLinesSuccess, (state, { productLines }) => ({
-    ...state,
-    productLines: productLines
   }))
 );
 

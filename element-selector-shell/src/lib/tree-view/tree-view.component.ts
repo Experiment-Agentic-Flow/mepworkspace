@@ -26,27 +26,11 @@ export class TreeViewComponent implements OnInit {
    * on init
    */
   ngOnInit() {
-    let manufacturersData = [];
-    let productLineData = [];
-
     this.sub = this.productsStore
       .pipe(select(fromESState.getManufacturersAndPls))
       .subscribe(data => {
-        manufacturersData = data.manufacturers;
-        productLineData = data.productLines;
+        this.manufacturers = data.manufacturers;
 
-        this.manufacturers = [];
-
-        manufacturersData.forEach(element => {
-          const manufacturerEntity: Manufacturer = {
-            id: element.id,
-            name: element.name,
-            productLineList: productLineData.filter(
-              m => m.manufacturerId === element.id
-            )
-          };
-          this.manufacturers.push(manufacturerEntity);
-        });
         this.manufacturers = this.placeGenericManufacturer(this.manufacturers);
       });
   }
