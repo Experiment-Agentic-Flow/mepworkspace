@@ -50,6 +50,13 @@
   border: 1px solid $col_gray_1;
   height: 68.84vh;
 
+  .dx-list-item {
+    .dx-item-content > div {
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+  }
+
   .dx-list-node-container {
     .dx-list-node {
       line-height: 18px;
