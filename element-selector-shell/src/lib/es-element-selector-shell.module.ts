@@ -12,11 +12,12 @@ import { ESEffects } from './+state/es-shell.effects';
 import { FiltersComponent } from './filters/filters.component';
 import { PropertiesTableComponent } from './properties-table/properties-table.component';
 import { TreeViewComponent } from './tree-view/tree-view.component';
-import { HttpClientModule } from '@angular/common/http';
+import { HttpClientModule, HttpClient } from '@angular/common/http';
 import {
   DxTreeViewModule,
   DxSelectBoxModule,
-  DxListModule
+  DxListModule,
+  DxTooltipModule
 } from 'devextreme-angular';
 import { SharedDataAccessMsdsModule } from '@contentselectorworkspacenew/shared/data-access-msds';
 
@@ -27,6 +28,13 @@ import {
   EsUtilModule
 } from '@contentselectorworkspacenew/es/util';
 
+import { TranslateHttpLoader } from '@ngx-translate/http-loader';
+import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
+
+export function HttpLoaderFactory(httpClient: HttpClient) {
+  return new TranslateHttpLoader(httpClient, './assets/i18n/', '.json');
+}
+
 @NgModule({
   imports: [
     CommonModule,
@@ -34,6 +42,7 @@ import {
     DxSelectBoxModule,
     DxTreeViewModule,
     DxListModule,
+    DxTooltipModule,
     EsUtilModule,
     SharedButtonsModule,
     EffectsModule.forFeature([ESEffects]),
@@ -41,7 +50,15 @@ import {
     StoreModule.forFeature('TreeView', reducerTreeView),
     StoreModule.forFeature('SelectableProperties', reducerSelectableProperties),
     EffectsModule.forRoot([ESEffects]),
-    SharedDataAccessMsdsModule
+    SharedDataAccessMsdsModule,
+    HttpClientModule,
+    TranslateModule.forRoot({
+      loader: {
+        provide: TranslateLoader,
+        useFactory: HttpLoaderFactory,
+        deps: [HttpClient]
+      }
+    })
   ],
   declarations: [
     ElementSelectorShellComponent,

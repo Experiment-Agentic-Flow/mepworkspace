@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'contentselectorworkspacenew-element-selector-shell',
@@ -17,7 +18,11 @@ export class ElementSelectorShellComponent implements OnInit {
   boundMethodNamePrimaryButton = 'getSelectionResult';
   boundMethodNameSecondaryButton = 'closeWindow';
 
-  constructor() {}
+  constructor(private readonly translateService: TranslateService) {
+    translateService.setDefaultLang('en');
+
+    translateService.use('en');
+  }
 
   ngOnInit() {
     this.serializeOutputData();
