@@ -20,9 +20,9 @@ export class TicksheetComponent implements OnInit, OnDestroy {
   alive = true;
   drawingSub: any;
   takeoffSub: any;
-  takeoffSubTest: any;
+  auditTrailSub: any;
   currencyCode: string;
-  
+
   constructor(
     private takeoffFacade: TakeoffFacade,
     private drawingsFacade: DrawingsFacade,
@@ -48,18 +48,18 @@ export class TicksheetComponent implements OnInit, OnDestroy {
       }
     );
 
-    this.takeoffSub = this.takeoffFacade.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.takeoffFacade.allTakeoff$))
-      .subscribe(([isLoaded, allTakeoffData]) => {
+    this.takeoffSub = this.takeoffFacade.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.takeoffFacade.auditTrail$))
+      .subscribe(([isLoaded, auditTrail]) => {
         if (isLoaded) {
-          this.activeAuditTrail = this.combineAuditTrail(allTakeoffData);
+          this.activeAuditTrail = auditTrail;
 
         }
       });
 
-    this.takeoffSubTest = this.takeoffFacade.allTakeoff$.pipe(takeWhile(() => this.alive))
-      .subscribe((allTakeoff) => {
-        if (allTakeoff && allTakeoff.length > 0) {
-          this.activeAuditTrail = this.combineAuditTrail(allTakeoff);
+    this.auditTrailSub = this.takeoffFacade.auditTrail$.pipe(takeWhile(() => this.alive))
+      .subscribe((auditTrail) => {
+        if (auditTrail && auditTrail.length > 0) {
+          this.activeAuditTrail = auditTrail;
         }
       });
   }
@@ -108,7 +108,7 @@ export class TicksheetComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.drawingSub.unsubscribe();
     this.takeoffSub.unsubscribe();
-    this.takeoffSubTest.unsubscribe();
+    this.auditTrailSub.unsubscribe();
     this.alive = false;
   }
 
