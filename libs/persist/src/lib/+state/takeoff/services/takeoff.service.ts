@@ -1,11 +1,12 @@
-import { PersistConfig } from '@hcworkspace/persist';
-import { PersistConfigService } from './../../config/services/persist-config.service';
+
 import { Injectable, Inject } from '@angular/core';
 import { CANVAS_OBJECT_GROUP_TYPE } from '../interfaces/canvasObjects';
 import { Observable, of } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { catchError } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
+import { PersistConfigService } from '../../../config/services/persist-config.service';
+import { PersistConfig } from '../../../config/models/PersistConfig';
 
 @Injectable({
   providedIn: 'root'
