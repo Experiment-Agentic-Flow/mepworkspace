@@ -23,15 +23,13 @@
   "tee": "Tee",
   "flowpath": "Pipe",
 
-  "Properties": {
-    "type": "Type",
-    "incomingDiameter": "Incoming diameter",
-    "outgoingDiameter": "Outgoing diameter",
-    "branchDiameter": "Branch diameter",
-    "secondBranchDiameter": "Second branch diameter",
-    "pressureStage": "Pressure stage",
-    "diameter": "Diameter"
-  },
+  "type": "Type",
+  "incomingDiameter": "Incoming Ø",
+  "outgoingDiameter": "Outgoing Ø",
+  "branchDiameter": "Branch Ø",
+  "secondBranchDiameter": "Second branch Ø",
+  "pressureStage": "Pressure stage",
+  "diameter": "Diameter",
 
   "No internet": {
     "type": "error",
