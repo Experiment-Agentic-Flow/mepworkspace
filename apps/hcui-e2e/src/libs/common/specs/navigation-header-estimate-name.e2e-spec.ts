@@ -16,32 +16,32 @@ describe('Navigation header displays selected estimate name tests', () => {
 
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
-        createNewEstimates(estimateName);
+        await createNewEstimates(estimateName);
         done();
     })
 
     afterAll(() => {
-        //deleteAllEstimates();
+        deleteAllEstimates();
     });
 
-    it('Test 1 - Should display the selected estimate name in the central navigation header when the systems/picklist route is active', () => {
-        secondaryNavigationPage.clickSystemsLink();
-        expect(indexPage.getSelectedEstimateName()).toEqual(estimateName);
+    it('Test 1 - Should display the selected estimate name in the central navigation header when the systems/picklist route is active', async () => {
+        await secondaryNavigationPage.clickSystemsLink();
+        await expect(indexPage.getSelectedEstimateName()).toEqual(estimateName);
     });
 
-    it('Test 2 - Should display the selected estimate name in the central navigation header when the drawings route is active', () => {
-        secondaryNavigationPage.clickDrawingsLink();
-        expect(indexPage.getSelectedEstimateName()).toEqual(estimateName);
+    it('Test 2 - Should display the selected estimate name in the central navigation header when the drawings route is active', async () => {
+        await secondaryNavigationPage.clickDrawingsLink();
+        await expect(indexPage.getSelectedEstimateName()).toEqual(estimateName);
     });    
 
-    it('Test 3 - Should display the selected estimate name in the central navigation header when the takeoff route is active', () => {
-        secondaryNavigationPage.clickTakeoffLink();
-        expect(indexPage.getSelectedEstimateName()).toEqual(estimateName);
-        navigateToDrawingsPageFromTakeoffPage();
+    it('Test 3 - Should display the selected estimate name in the central navigation header when the takeoff route is active', async () => {
+        await secondaryNavigationPage.clickTakeoffLink();
+        await expect(indexPage.getSelectedEstimateName()).toEqual(estimateName);
+        await navigateToDrawingsPageFromTakeoffPage();
     });
 
-    it('Test 4 - Should NOT display the selected estimate name in the central navigation header when the estimates route is active', () => {
-        drawingsPage.clickBackToEstimatesButton();
-        expect(estimatesPage.isSelectedEstimateNameDisplayed()).toBeFalsy();
+    it('Test 4 - Should NOT display the selected estimate name in the central navigation header when the estimates route is active', async () => {
+        await drawingsPage.clickBackToEstimatesButton();
+        await expect(estimatesPage.isSelectedEstimateNameDisplayed()).toBeFalsy();
     });    
 });

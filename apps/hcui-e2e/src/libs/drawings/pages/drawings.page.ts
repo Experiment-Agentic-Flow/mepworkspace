@@ -47,12 +47,11 @@ export class DrawingsPage {
         return this.getEditDrawingNameInputBoxElement(rowNumber).getAttribute('value');
     }
 
-    sendBackspaceInDrawingNameInputBox(rowNumber) {
-        this.getTextDisplayedInDrawingNameInputBox(rowNumber).then((enteredText) => {
+    async sendBackspaceInDrawingNameInputBox(rowNumber) {
+        const enteredText = await this.getTextDisplayedInDrawingNameInputBox(rowNumber);
             for (let i = 0; i < enteredText.length; i++) {
-                this.getEditDrawingNameInputBoxElement(rowNumber).sendKeys(protractor.Key.BACK_SPACE);
+                await this.getEditDrawingNameInputBoxElement(rowNumber).sendKeys(protractor.Key.BACK_SPACE);
             }
-        })
     }
 
     getBlankDrawingNameErrorMessageText(rowNumber): Promise<string> {
@@ -85,9 +84,9 @@ export class DrawingsPage {
         })
     }
 
-    dragAndDropFromTo(sourceRowNo, destinationRowNo): any {
-        browser.executeScript('arguments[0].scrollIntoView()', this.allReorderDrawingIcons.get(sourceRowNo));
-        browser.actions().dragAndDrop(this.allReorderDrawingIcons.get(sourceRowNo), this.allReorderDrawingIcons.get(destinationRowNo)).perform();
+    async dragAndDropFromTo(sourceRowNo, destinationRowNo) {
+        await browser.executeScript('arguments[0].scrollIntoView()', this.allReorderDrawingIcons.get(sourceRowNo));
+        await browser.actions().dragAndDrop(this.allReorderDrawingIcons.get(sourceRowNo), this.allReorderDrawingIcons.get(destinationRowNo)).perform();
     }
 
     getNumberOfDisplayedReorderDrawingIcons(): any {
@@ -109,18 +108,17 @@ export class DrawingsPage {
         return busyIndicatorPage.isBusyIndicatorDisplayed();
     }
 
-    clearSearchDrawingFilterInputBox() {
-        this.searchBox.getAttribute('value').then((enteredText) => {
-            for (let i = 0; i < enteredText.length; i++) {
-                this.searchBox.sendKeys(protractor.Key.BACK_SPACE);
-            }
-        })
+    async clearSearchDrawingFilterInputBox() {
+        const enteredText = await this.searchBox.getAttribute('value');
+        for (let i = 0; i < enteredText.length; i++) {
+            await this.searchBox.sendKeys(protractor.Key.BACK_SPACE);
+        }
     }
 
-    clickBackToEstimatesButton() {
+    async clickBackToEstimatesButton() {
         const secondaryNavigationPage = new SecondaryNavigationPage();
-        secondaryNavigationPage.clickEstimateLink();
-        browserWaitUntilUrlIs(browser.baseUrl + '/estimates', 200000);
+        await secondaryNavigationPage.clickEstimateLink();
+        await browserWaitUntilUrlIs(browser.baseUrl + '/estimates', 200000);
     }
 
     clickDrawingName(rowNumber) {
@@ -132,9 +130,9 @@ export class DrawingsPage {
         return this.getDrawingNameElement(rowNumber).getText();
     };
 
-    clickEditDrawingButton(rowNumber) {
-        this.getEditDrawingButtonElement(rowNumber).click();
-        browserWaitUntilVisibilityOf(this.getEditDrawingNameInputBoxElement(rowNumber), 10000);
+    async clickEditDrawingButton(rowNumber) {
+        await this.getEditDrawingButtonElement(rowNumber).click();
+        await browserWaitUntilVisibilityOf(this.getEditDrawingNameInputBoxElement(rowNumber), 10000);
     }
 
     async renameDrawing(rowNumber, newDrawingName) {
@@ -203,22 +201,22 @@ export class DrawingsPage {
         });
     }
 
-    async clickDeleteDrawingButton(rowNumber) {
-        await this.getDeleteDrawingButtonElement(rowNumber).click();
+    clickDeleteDrawingButton(rowNumber): Promise<void> {
+        return <any>this.getDeleteDrawingButtonElement(rowNumber).click();
     }
 
-    clearSearchBox() {
-        this.searchBox.click();
-        this.searchBox.clear();
+    async clearSearchBox() {
+        await this.searchBox.click();
+        await this.searchBox.clear();
     }
 
-    enterTextInSearchBox(text, sendEnterKey: boolean = false) {
-        this.searchBox.click();
+    async enterTextInSearchBox(text, sendEnterKey: boolean = false) {
+        await this.searchBox.click();
 
         if (sendEnterKey) {
-            this.searchBox.sendKeys(text + protractor.Key.ENTER);
+            await this.searchBox.sendKeys(text + protractor.Key.ENTER);
         } else {
-            this.searchBox.sendKeys(text);
+            await this.searchBox.sendKeys(text);
         }
     }
 
@@ -254,16 +252,15 @@ export class DrawingsPage {
         })
     }
 
-    getDisplayedDrawingsNumber(): Promise<number> {
-        return this.getNumberOfDrawingsInTheList().then((noOfDrawings) => {
-            let noOfDrawingsDisplayed = 0;
-            for (let i = 0; i <= noOfDrawings - 1; i++) {
-                if (this.isDrawingRowDisplayed(i)) {
-                    noOfDrawingsDisplayed = noOfDrawingsDisplayed + 1;
-                }
+    async getDisplayedDrawingsNumber(): Promise<number> {
+        const noOfDrawings = await this.getNumberOfDrawingsInTheList();
+        let noOfDrawingsDisplayed = 0;
+        for (let i = 0; i <= noOfDrawings - 1; i++) {
+            if (await this.isDrawingRowDisplayed(i)) {
+                noOfDrawingsDisplayed = noOfDrawingsDisplayed + 1;
             }
-            return noOfDrawingsDisplayed;
-        });
+        }
+        return noOfDrawingsDisplayed;
     }
 
     clickSelectSystemButton() {

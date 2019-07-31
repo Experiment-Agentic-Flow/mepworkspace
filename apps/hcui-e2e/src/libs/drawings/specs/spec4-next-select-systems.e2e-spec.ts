@@ -14,32 +14,32 @@ describe('Next select system button tests', ()=>{
     
     beforeAll(async (done)=>{
         await loginIfUserIsNotAlreadyLoggedIn();
-        createNewEstimates(estimateName);
+        await createNewEstimates(estimateName);
         done();
     })
 
     afterAll(() => {
-        //deleteAllEstimates();
+        deleteAllEstimates();
     });
 
     it('Test 1 - ensure that button is enabled when a file is uploaded', async ()=> {
-        uploadFilesOneByOne('E1.1 - Trimble WCO.pdf');
+        await uploadFilesOneByOne('E1.1 - Trimble WCO.pdf');
         const wasClicked = await drawingsPage.clickSelectSystemButton();
 
-        expect(wasClicked).toBe(true);
-        secondaryNavigationPage.clickDrawingsLink();
+        await expect(wasClicked).toBe(true);
+        await secondaryNavigationPage.clickDrawingsLink();
     });
 
     it('Test 2 - ensure that button is clickable when a file is deleted and list is empty', async ()=> {
-        deleteDrawing(0);
+        await deleteDrawing(0);
         const wasClicked = await drawingsPage.clickSelectSystemButton();
-        expect(wasClicked).toBe(true);
-        secondaryNavigationPage.clickDrawingsLink();
+        await expect(wasClicked).toBe(true);
+        await secondaryNavigationPage.clickDrawingsLink();
     });
 
     it('Test 3 - ensure that button is clickable when a file is uploaded and correct url is displayed when button is clicked', async ()=> {
-        uploadFilesOneByOne('E4.05 Roof Level Power Plan.pdf');
+        await uploadFilesOneByOne('E4.05 Roof Level Power Plan.pdf');
         await drawingsPage.clickSelectSystemButton();
-        expect(browser.getCurrentUrl()).toEqual(browser.baseUrl +'/picklist');
+        await expect(browser.getCurrentUrl()).toEqual(browser.baseUrl +'/picklist');
     });
 })

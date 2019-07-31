@@ -13,9 +13,9 @@ export class DeleteDrawingPopUpPage {
         await browserWaitUntilInvisibilityOf(this.deleteDrawingPopUp, 1000);
     }
 
-    clickCancelOnDeleteDrawingDialogue() {
-        this.deleteDrawingPopUp.click();
-        this.cancelButtonOnDeleteDrawingDialogue.click();
-        browserWaitUntilInvisibilityOf(this.deleteDrawingPopUp, 1000);
+    async clickCancelOnDeleteDrawingDialogue() {
+        await this.deleteDrawingPopUp.click();
+        await this.cancelButtonOnDeleteDrawingDialogue.click();
+        await browserWaitUntilInvisibilityOf(this.deleteDrawingPopUp, 1000);
     }  
 }
