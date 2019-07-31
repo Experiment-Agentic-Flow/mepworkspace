@@ -182,6 +182,8 @@ export class CostLibrarySettingsComponent {
     }
 
     private centerName = "";
+    private _keyPricingEnabledModal: string = "#pricingEnabledModal";
+    
     private get okButtonDisabled4Center() {
         return this.centerName.trim() == "";
     }
@@ -193,8 +195,5 @@ export class CostLibrarySettingsComponent {
         this.centerName = "";
     }
 
-    private _keyPricingEnabledModal: string = "#pricingEnabledModal";
-    
-    
     private idNameLibs: {[id: string]: string} = {}
 }
