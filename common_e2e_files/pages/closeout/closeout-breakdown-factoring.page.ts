@@ -23,6 +23,13 @@ export class CloseoutBreakdownFactoringPage {
     // Breakdown list
     systemBreakdown = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(0);
     drawingBreakdown = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(1);
+
+    // Global Factor section
+    globalFactorTextBox = element(by.css('[data-test-field="globalFactor"]'));
+    totalGlobalHours = element(by.css('[data-test-field="totalGlobalHours"]'));
+
+    // Other
+    openSpaceOnPage = element(by.css('[class="breakdown-sidebar"]'));
     
 
         
@@ -114,7 +121,7 @@ export class CloseoutBreakdownFactoringPage {
     public returnIsSystemBreakdownTextPresent(): any {
 
         let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilInvisibilityOf(CloseoutBreakdownFactoringPage.timeout, this.systemBreakdownText);
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.systemBreakdownText);
 
         return this.systemBreakdownText.isPresent();
 
@@ -123,9 +130,39 @@ export class CloseoutBreakdownFactoringPage {
     public returnIsDrawingBreakdownTextPresent(): any {
 
         let browserWaitHelper = new BrowserWaitHelper();
-        browserWaitHelper.browserWaitUntilInvisibilityOf(CloseoutBreakdownFactoringPage.timeout, this.drawingBreakdownText);
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.drawingBreakdownText);
 
         return this.drawingBreakdownText.isPresent();
+
+    };
+
+    public enterValueInGlobalFactorTextBox(value): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.globalFactorTextBox);
+        
+        browser.actions()
+            .doubleClick(this.globalFactorTextBox)
+            .sendKeys(value)
+            .perform();
+
+    };
+
+    public returnTotalGlobalHours(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.totalGlobalHours);
+
+        return this.totalGlobalHours.getText();
+
+    };
+
+    public clickOpenSpaceOnPage(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.openSpaceOnPage);
+
+        this.openSpaceOnPage.click();
 
     };
  

@@ -138,7 +138,7 @@ export class HCUI_NavigationHelperUtil {
 
     };
 
-    public navigatToTicksheet(): any {
+    public navigatToSystemWithoutDrawing(): any {
 
         let uploadDrawingsPage = new UploadDrawingsPage();
 

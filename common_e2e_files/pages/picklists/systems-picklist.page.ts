@@ -31,6 +31,7 @@ export class SystemsPicklistPage {
     condenserWaterAddSystem = element(by.cssContainingText('.system-select-name', 'Condenser Water'));
     condensateSteamAddSytem = element(by.cssContainingText('.system-select-name', 'Condensate (Steam)'));
     chilledWaterReturnAddSystem = element(by.cssContainingText('.system-select-name', 'Chilled Water (Return)'));
+    sanitaryWasteUnderGroundAddSystem = element(by.cssContainingText('.system-select-name', 'Sanitary Waste, Under Ground'));
     
 
 
@@ -461,6 +462,15 @@ export class SystemsPicklistPage {
         browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.chilledWaterReturnAddSystem);
       
         this.chilledWaterReturnAddSystem.click();
+
+    };
+
+    public selectSanitaryWasteUnderGroundAddSystem(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(SystemsPicklistPage.timeout, this.sanitaryWasteUnderGroundAddSystem);
+      
+        this.sanitaryWasteUnderGroundAddSystem.click();
 
     };
  

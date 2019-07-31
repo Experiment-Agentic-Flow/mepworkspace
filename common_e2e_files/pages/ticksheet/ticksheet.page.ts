@@ -15,16 +15,19 @@ export class TicksheetPage {
     // Picklist
     picklistDropdown = element(by.id('groupedSystemsSelectBox')).element(by.css('[class="fas fa-caret-down fa-lg"]'));
     copperTypeL955SolderedPicklistDropdown = element(by.css('[title="Copper, Type L, 95/5 Solder-Chilled Water (Return)"]'));
+    castIronDWVClass100NoHubSanitaryWasteUnderGroundPicklistDropdown = element(by.css('[title="Cast Iron, DWV, Class 100, No-Hub-Sanitary Waste, Under Ground"]'));
 
     // Item Description
     itemDescriptionsDropdown = element(by.css('[bindlabel="itemName"]')).element(by.css('[class="ng-arrow-wrapper"]'));    
     cap619AirChamberFittingX6ItemDescriptionDropdown = element.all(by.css('[class="ng-option ng-option-child ng-option-marked"]')).get(0);
     cap617TubeCapCItemDescriptionDropdown = element.all(by.css('[class="ng-option ng-option-child"]')).get(0);
+    sixteenthBendItemDescriptionDropdown = element.all(by.css('[class="ng-option ng-option-child"]')).get(0);
     
     // Size
     sizeDropdown = element(by.css('[class="editable-cell dx-datagrid-validator dx-validator dx-visibility-change-handler dx-editor-cell dx-datagrid-invalid dx-cell-modified"]'));
     oneAndOneFourthSizeDropdown = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(7);
     oneHalfFor619AirChamberFittingX6SizeDropdown = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(0);
+    oneAndOneHalfForSixteenthBendSizeDropdown = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(0);
     
     // Quantity
     quantityTextbox = element.all(by.css('[aria-colindex="4"]')).get(1);
@@ -155,6 +158,33 @@ export class TicksheetPage {
         browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.oneHalfFor619AirChamberFittingX6SizeDropdown);
 
         this.oneHalfFor619AirChamberFittingX6SizeDropdown.click();
+
+    };
+
+    public selectCastIronDWVClass100NoHubSanitaryWasteUnderGroundPicklistDropdown(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.castIronDWVClass100NoHubSanitaryWasteUnderGroundPicklistDropdown);
+
+        this.castIronDWVClass100NoHubSanitaryWasteUnderGroundPicklistDropdown.click();
+
+    };
+
+    public selectSixteenthBendItemDescriptionDropdown(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.sixteenthBendItemDescriptionDropdown);
+
+        this.sixteenthBendItemDescriptionDropdown.click();
+
+    };
+
+    public selectOneAndOneHalfForSixteenthBendSizeDropdown(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(TicksheetPage.timeout, this.oneAndOneHalfForSixteenthBendSizeDropdown);
+
+        this.oneAndOneHalfForSixteenthBendSizeDropdown.click();
 
     };
  

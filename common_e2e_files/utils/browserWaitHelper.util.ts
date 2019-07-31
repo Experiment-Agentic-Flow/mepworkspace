@@ -12,7 +12,7 @@ export class BrowserWaitHelper {
 
         let until = protractor.ExpectedConditions;
 
-        browser.wait(until.invisibilityOf(elementName), timeout, 'Element taking too long to appear in the DOM - invisibilityOf');
+        browser.wait(until.invisibilityOf(elementName), timeout, 'Element taking too long to appear in the DOM - invisibilityOf for element:' + elementName.locator().toString() + '!!!');
 
     };
 
@@ -20,7 +20,7 @@ export class BrowserWaitHelper {
 
         let until = protractor.ExpectedConditions;
 
-        browser.wait(until.visibilityOf(elementName), timeout, 'Element taking too long to appear in the DOM - visibilityOf');
+        browser.wait(until.visibilityOf(elementName), timeout, 'Element taking too long to appear in the DOM - visibilityOf for element:' + elementName.locator().toString() + '!!!');
 
     };
 
@@ -28,7 +28,7 @@ export class BrowserWaitHelper {
 
         let until = protractor.ExpectedConditions;
 
-        browser.wait(until.presenceOf(elementName), timeout, 'Element taking too long to appear in the DOM - presenceOf');
+        browser.wait(until.presenceOf(elementName), timeout, 'Element taking too long to appear in the DOM - presenceOf for element:' + elementName.locator().toString() + '!!!');
 
     };
 
