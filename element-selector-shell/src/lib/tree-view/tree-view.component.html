@@ -7,10 +7,11 @@
     [searchEnabled]="true"
     [animationEnabled]="false"
     searchMode="contains"
-    [itemsExpr]="'productLineList'"
-    [displayExpr]="'name'"
+    [width]="'250px'"
+    itemsExpr="productLineList"
+    displayExpr="name"
     (onItemClick)="selectItem($event)"
-    [noDataText]="'No manufacturers'"
+    noDataText="No manufacturers"
     (itemsChange)="itemsChanged()"
     treeViewDirective
   ></dx-tree-view>
