@@ -786,4 +786,65 @@ export class CloseoutHelper {
         return result;
     };
 
+    public closeoutLaborBreakdownFactoringTotalGlobalHours(): any {
+
+        let systemsPicklistPage = new SystemsPicklistPage();
+        let ticksheetPage = new TicksheetPage();
+        let headerPage = new HeaderPage();
+        let closeoutPage = new CloseoutPage();
+        let closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+
+        systemsPicklistPage.clickAddSystemsButton();
+
+        systemsPicklistPage.selectSanitaryWasteUnderGroundAddSystem();
+
+        // this causes the screen to scroll to the bottom of the page
+        browser.executeScript('window.scrollTo(0,10000)');
+
+        systemsPicklistPage.clickSaveSystemButton();
+
+        systemsPicklistPage.clickNextBeginTakeoffButton();
+
+        ticksheetPage.clickStartTakeoffButton();
+
+        ticksheetPage.clickPicklistDropdown();
+
+        ticksheetPage.selectCastIronDWVClass100NoHubSanitaryWasteUnderGroundPicklistDropdown();
+
+        ticksheetPage.clickItemDescriptionsDropdown();
+
+        ticksheetPage.selectSixteenthBendItemDescriptionDropdown();
+
+        ticksheetPage.clickSizeDropdown();
+
+        ticksheetPage.selectOneAndOneHalfForSixteenthBendSizeDropdown();
+
+        let value = '10';
+        ticksheetPage.enterValueInQuantityTextbox(value);
+
+        ticksheetPage.clickCheckbox();        
+
+        headerPage.clickMenuOnTakeoffScreenButton();
+
+        headerPage.clickCloseoutLinkOnMenuOnTakeoffScreen();
+
+        closeoutPage.clickBreakdownFactoringStartButton();
+
+        let globalFactorValue = '2.000';
+        closeoutBreakdownFactoringPage.enterValueInGlobalFactorTextBox(globalFactorValue);
+
+        closeoutBreakdownFactoringPage.clickOpenSpaceOnPage();
+
+    };
+
+    public verifyCloseoutLaborBreakdownFactoringTotalGlobalHours(): any {
+
+        let closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+        
+        let result = closeoutBreakdownFactoringPage.returnTotalGlobalHours();
+
+        return result;
+        
+    };
+
 }; // end CloseoutHelper

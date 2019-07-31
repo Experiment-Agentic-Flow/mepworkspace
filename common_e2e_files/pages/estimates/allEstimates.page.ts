@@ -89,7 +89,7 @@ export class AllEstimatesPage {
         browserWaitHelper.browserWaitUntilPresenceOf(AllEstimatesPage.timeout, this.acceptCookieForTermsOfService);
 
         // this causes the screen to scroll to the bottom of the page
-        //browser.executeScript('window.scrollTo(0,10000)');
+        browser.executeScript('window.scrollTo(0,10000)');
 
         this.acceptCookieForTermsOfService.click();
 
