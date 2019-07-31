@@ -1,7 +1,7 @@
 <div class="row no-wrap">
   <div *ngFor="let prop of properties; let i = index">
     <label id="property{{ i }}" class="property-label">{{
-      prop.propertyName
+      prop.translationKey | translate
     }}</label>
     <dx-list
       class="selectable-properties"
@@ -27,7 +27,7 @@
       hideEvent="dxhoverend"
     >
       <div>
-        {{ prop.propertyName }}
+        {{ prop.translationKey | translate }}
       </div>
     </dx-tooltip>
   </div>
