@@ -1,25 +1,22 @@
 import { browser } from "protractor";
 import { DrawingsPage } from "../pages/drawings.page";
-import { browserWaitUntilVisibilityOf, browserWaitUntilElementIsClickable } from "../../common/utils/browser-wait-helper.util";
+import { browserWaitUntilVisibilityOf } from "../../common/utils/browser-wait-helper.util";
 import { DeleteDrawingPopUpPage } from "../pages/delete-drawing-pop-up.page";
-import { CreateEstimate } from "@hcworkspace/persist";
 
 const drawingsPage = new DrawingsPage();
 const deleteDrawingPopUpPage = new DeleteDrawingPopUpPage();
 
-export function deleteDrawing(rowNumber): any {
-    browser.executeScript('window.scrollTo(0,100000);').then(() => {
-        drawingsPage.getDeleteDrawingButtonElement(rowNumber).click();
-        browserWaitUntilVisibilityOf(deleteDrawingPopUpPage.deleteDrawingPopUp,10000);
-        deleteDrawingPopUpPage.clickDeleteDrawing();
-    });
+export async function deleteDrawing(rowNumber) {
+    await browser.executeScript('window.scrollTo(0,100000);');
+    await drawingsPage.getDeleteDrawingButtonElement(rowNumber).click();
+    await browserWaitUntilVisibilityOf(deleteDrawingPopUpPage.deleteDrawingPopUp, 10000);
+    await deleteDrawingPopUpPage.clickDeleteDrawing();
 }
 
-export function deleteAllDrawings(): any {
-    drawingsPage.getNumberOfDrawingsInTheList().then((numbeOfDrawings) => {
-        const numberOfRows = numbeOfDrawings - 1;
-        for (let i = numberOfRows; i >= 0; i--) {
-            deleteDrawing(i);
-        }
-    })
+export async function deleteAllDrawings() {
+    const numbeOfDrawings = await drawingsPage.getNumberOfDrawingsInTheList();
+    const numberOfRows = numbeOfDrawings - 1;
+    for (let i = numberOfRows; i >= 0; i--) {
+        await deleteDrawing(i);
+    }
 }

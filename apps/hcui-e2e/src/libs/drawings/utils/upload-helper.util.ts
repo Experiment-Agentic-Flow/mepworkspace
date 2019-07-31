@@ -15,32 +15,39 @@ export function verifyUploadTime(rowNumber): Promise<boolean> {
     })
 }
 
-export function uploadMultipleFiles(noOfFiles, ...fileNames) {
+export async function uploadMultipleFiles(noOfFiles, ...fileNames) {
     const drawingsPage = new DrawingsPage();
     const pathToDrawings = '../../../../test-data/pdf-drawings/';
     const absolutePaths: string[] = [];
-    fileNames.forEach((fileName) => {
-        const fileToUpload = pathToDrawings + fileName;
+    for(let fileName=0; fileName<=fileNames.length-1; fileName++) {
+        const fileToUpload = pathToDrawings + fileNames[fileName];
         const absolutePath = path.resolve(__dirname, fileToUpload);
         absolutePaths.push(absolutePath);
-    })
+    }
 
     let input = absolutePaths[0];
     for (let i = 1; i <= absolutePaths.length - 1; i++) {
         input = input + "\n" + absolutePaths[i]
     }
 
-    drawingsPage.uploadSelectedFilesInput.sendKeys(input);
+    await drawingsPage.uploadSelectedFilesInput.sendKeys(input);
 
-    const rowNumber = noOfFiles - 1;
-    browserWaitUntilElementIsClickable(drawingsPage.getDrawingThumbnailElement(rowNumber), 2500000);
+    //const rowNumber = noOfFiles - 1;
+    //await browserWaitUntilElementIsClickable(drawingsPage.getDrawingThumbnailElement(rowNumber), 2500000);
 }
 
-export function uploadSingleFile(drawingName: string) {
+export async function uploadSingleFile(drawingName: string) {
     const drawingsPage = new DrawingsPage();
     const pathToDrawings = '../../../../test-data/pdf-drawings/';
     const drawingFilePath = path.resolve(__dirname, pathToDrawings + drawingName + '.pdf');
-    drawingsPage.uploadSelectedFilesInput.sendKeys(drawingFilePath);
+    await drawingsPage.uploadSelectedFilesInput.sendKeys(drawingFilePath);
+}
+
+export function drawingsAbsolutePath(drawingName) {
+    const pathToDrawings = '../../../../test-data/pdf-drawings/';
+    const fileToUpload = pathToDrawings + drawingName;
+    const absolutePath = path.resolve(__dirname, fileToUpload);
+    return absolutePath;
 }
 
 export async function uploadFilesOneByOne(...fileNames) {
@@ -51,7 +58,7 @@ export async function uploadFilesOneByOne(...fileNames) {
         const absolutePath = path.resolve(__dirname, fileToUpload);
         await drawingsPage.uploadSelectedFilesInput.sendKeys(absolutePath);
 
-        await browserWaitUntilVisibilityOf(drawingsPage.allDrawingsInTheDrawingList[i], 15000);
+        //await browserWaitUntilVisibilityOf(drawingsPage.allDrawingsInTheDrawingList[i], 15000);
     };
 
     await drawingsPage.getNumberOfDrawingsInTheList().then((count) => {

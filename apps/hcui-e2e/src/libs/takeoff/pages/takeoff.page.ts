@@ -1,4 +1,4 @@
-import{ browser, by } from 'protractor';
+import{ browser, by, promise } from 'protractor';
 import { browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
 
 
@@ -18,8 +18,8 @@ export class TakeoffPage {
         })
     }
 
-    async clickMenuButton() {
-        await this.menuButton.click();
+    clickMenuButton(): Promise<void> {
+        return <any>this.menuButton.click();
     }
 
     async clickDrawingsLink() {

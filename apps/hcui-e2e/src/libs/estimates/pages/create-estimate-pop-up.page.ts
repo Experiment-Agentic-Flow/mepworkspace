@@ -13,8 +13,8 @@ export class CreateEstimatePopUpPage {
         await this.imperialUnitRadioButton.click();
     }
 
-    selectMetricUnit() {
-        this.metricUnitRadioButton.click();
+    async selectMetricUnit() {
+        await this.metricUnitRadioButton.click();
     }
 
     async enterEstimateName(estimateName) {

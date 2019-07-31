@@ -1,12 +1,11 @@
 import { TakeoffPage } from '../pages/takeoff.page';
 import { browser } from 'protractor';
 
-export function navigateToDrawingsPageFromTakeoffPage() {
+export async function navigateToDrawingsPageFromTakeoffPage() {
     const takeoffPage = new TakeoffPage();
 
-    takeoffPage.clickMenuButton();
-    browser.sleep(5000);
-    takeoffPage.clickDrawingsLink();
+    await takeoffPage.clickMenuButton();
+    await takeoffPage.clickDrawingsLink();
 }
 
 

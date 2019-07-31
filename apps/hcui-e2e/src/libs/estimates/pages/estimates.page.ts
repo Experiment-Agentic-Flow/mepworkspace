@@ -116,16 +116,16 @@ export class EstimatesPage {
         await browser.wait(() => selectedEstimateName === estimateName, 200000);
     }
 
-    clickCreateYourFirstEstimateButton(): any {
+    async clickCreateYourFirstEstimateButton() {
         const createEstimatePage = new CreateEstimatePopUpPage();
 
-        this.createYourFirstEstimateButton.click();
-        browserWaitUntilVisibilityOf(createEstimatePage.createEstimatePopup, 1000);
+        await this.createYourFirstEstimateButton.click();
+        await browserWaitUntilVisibilityOf(createEstimatePage.createEstimatePopup, 1000);
     }
 
-    clickCreateEstimateButton(): any {
+    async clickCreateEstimateButton() {
         const createEstimatePage = new CreateEstimatePopUpPage();
-        this.createEstimateButton.click();
-        browserWaitUntilVisibilityOf(createEstimatePage.createEstimatePopup, 1000);
+        await this.createEstimateButton.click();
+        await browserWaitUntilVisibilityOf(createEstimatePage.createEstimatePopup, 1000);
     }
 }

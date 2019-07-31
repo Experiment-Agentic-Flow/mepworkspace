@@ -82,8 +82,7 @@ export class ChipPanelComponent {
 
     add() {
         this._isAdding = true;
-        if (this.expando.canExpand)
-            this.expando.isExpanded = true;
+        this.expando.isExpanded = true;
         this.onBeginAdd.emit();
     }
 
