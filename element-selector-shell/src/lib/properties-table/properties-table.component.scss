@@ -13,6 +13,8 @@
   font-family: 'Segoe UI';
   font-size: 12px;
   margin-bottom: 4px;
+  text-overflow: ellipsis;
+  overflow: hidden;
 }
 
 .selectable-properties {
@@ -50,6 +52,13 @@
 
 ::ng-deep.dx-scrollable {
   height: 68.84vh;
+
+  .dx-list-item {
+    .dx-item-content > div {
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+  }
 
   .dx-list-node-container {
     .dx-list-node {
