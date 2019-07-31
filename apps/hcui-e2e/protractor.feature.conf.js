@@ -58,7 +58,8 @@ exports.config = {
     //'./specs/closeout-labor-breakdown-factoring-add-drawing-breakdown.e2e-spec.ts'
     //'./specs/closeout-labor-breakdown-factoring-delete-system-breakdown.e2e-spec.ts'
     //'./specs/closeout-labor-breakdown-factoring-delete-drawing-breakdown.e2e-spec.ts'
-    './specs/closeout-labor-breakdown-factoring-total-global-hours.e2e-spec.ts'
+    //'./specs/closeout-labor-breakdown-factoring-total-global-hours.e2e-spec.ts'
+    './specs/closeout-labor-breakdown-factoring-switch-system-drawing.e2e-spec.ts'
 
 
     // Shubhada
@@ -128,7 +129,8 @@ exports.config = {
       './specs/closeout-labor-breakdown-factoring-add-drawing-breakdown.e2e-spec.ts',
       './specs/closeout-labor-breakdown-factoring-delete-system-breakdown.e2e-spec.ts',
       './specs/closeout-labor-breakdown-factoring-delete-drawing-breakdown.e2e-spec.ts',
-      './specs/closeout-labor-breakdown-factoring-total-global-hours.e2e-spec.ts'
+      './specs/closeout-labor-breakdown-factoring-total-global-hours.e2e-spec.ts',
+      './specs/closeout-labor-breakdown-factoring-switch-system-drawing.e2e-spec.ts'
       
     ],
   },

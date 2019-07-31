@@ -16,6 +16,7 @@ export class CloseoutBreakdownFactoringPage {
     addABreakdownButton = element(by.id('btnAddBreakdown'));
     deleteBreakdownTrashCanButton = element(by.id('deleteBreakdownImage'));
     removeBreakdownConfirmationButton = element(by.id('btnRemoveBreakdown'));
+    switchBreakdownButton = element(by.id('btnSwitchBreakdown'));
 
     // Dropdowns
     breakdownDropdown = element(by.css('[class="dx-dropdowneditor-icon"]'));
@@ -163,6 +164,15 @@ export class CloseoutBreakdownFactoringPage {
         browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.openSpaceOnPage);
 
         this.openSpaceOnPage.click();
+
+    };
+
+    public clickSwitchBreakdownButton(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutBreakdownFactoringPage.timeout, this.switchBreakdownButton);
+
+        this.switchBreakdownButton.click();
 
     };
  
