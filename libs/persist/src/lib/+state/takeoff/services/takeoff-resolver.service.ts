@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
-import { PicklistsFacade } from '../../+state/picklist/picklists.facade';
+
 import { Resolve, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { Observable } from 'rxjs';
 import { take } from 'rxjs/operators';
+import { PicklistsFacade } from '../../picklist/picklists.facade';
 
 @Injectable({
   providedIn: 'root'

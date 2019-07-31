@@ -1,4 +1,4 @@
-import { TakeoffViewModel } from './../../takeoff/models/takeoff-model';
+import { TakeoffViewModel } from './models/takeoff-model';
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { readFirst } from '@nrwl/nx/testing';
@@ -11,8 +11,7 @@ import { NxModule } from '@nrwl/nx';
 import { TakeoffEffects } from './takeoff.effects';
 import { TakeoffFacade } from './takeoff.facade';
 
-import { takeoffQuery } from './takeoff.selectors';
-import { LoadTakeoff, TakeoffLoaded } from './takeoff.actions';
+import { TakeoffLoaded } from './takeoff.actions';
 import {
   TakeoffState,
   initialTakeoffState,
@@ -21,9 +20,9 @@ import {
 } from './takeoff.reducer';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { of } from 'rxjs';
-import { TakeoffDataModel } from '../../takeoff/models/takeoff-model';
-import { TakeoffService } from '../../takeoff/services/takeoff.service';
-import { AuditTrailRecord, CanvasObject, CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE } from '../../takeoff/interfaces/canvasObjects';
+import { TakeoffDataModel } from './models/takeoff-model';
+import { TakeoffService } from './services/takeoff.service';
+import { AuditTrailRecord, CanvasObject, CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE } from './interfaces/canvasObjects';
 
 
 
@@ -223,7 +222,7 @@ function defineMockData() {
     secondaryPayload1.priceTotal = 1;
     secondaryPayload1.laborTotal=  1;
   class CanvasObjectModel implements CanvasObject {
-    type: import("../../takeoff/interfaces/canvasObjects").CANVAS_OBJECT_TYPE;
+    type: import("./interfaces/canvasObjects").CANVAS_OBJECT_TYPE;
     version?: number;
     originX?: string;
     originY?: string;
@@ -264,7 +263,7 @@ function defineMockData() {
     userId?: string;
     userName?: string;
     groupId?: string;
-    groupType?: import("../../takeoff/interfaces/canvasObjects").CANVAS_OBJECT_GROUP_TYPE;
+    groupType?: import("./interfaces/canvasObjects").CANVAS_OBJECT_GROUP_TYPE;
     takeoffId?: string;
     workspaceId?: string;
     ordinal?: number;
