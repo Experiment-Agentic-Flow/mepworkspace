@@ -44,6 +44,10 @@ p.card-text {
     line-height: 16px;
 }
 
+.custom-control-label {
+    cursor: pointer;
+}
+
 .custom-control-input:checked ~ .custom-control-label::before {
     border-color: #005F9E;
     background-color: #005F9E;

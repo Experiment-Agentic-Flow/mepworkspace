@@ -1,4 +1,4 @@
-<div class="subquote-holder">
+<div class="subquote-holder" [ngClass]="{'is-using' : subContractor.using }">
   <div class="subquote-name-controls">
     <div *ngIf="!isEditing" class="subcontractor-name" (click)="beginEdit.emit(subContractor)">{{subContractor.name}}</div>
     <div *ngIf="isEditing" class="subcontractor-name">

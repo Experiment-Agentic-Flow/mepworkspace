@@ -4,10 +4,12 @@ import { HttpClient } from '@angular/common/http';
 import { Observable ,  of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
-import { PersistConfigService } from '../../config/services/persist-config.service';
-import { PersistConfig } from '../../config/models/PersistConfig';
+
 import { HELP_MESSAGE } from '../models/canvasHelpMessage';
 import { LogsFacade } from '@hcworkspace/logger';
+import { PersistConfigService } from '../../../config/services/persist-config.service';
+import { PersistConfig } from '../../../config/models/PersistConfig';
+
 
 
 @Injectable({
