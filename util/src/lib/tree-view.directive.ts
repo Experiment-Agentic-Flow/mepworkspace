@@ -8,13 +8,14 @@ export class TreeViewDirective {
   @ContentChild(DxTreeViewComponent, { static: false })
   treeView: DxTreeViewComponent;
 
-  private selectedItemData: any;
+  private selectedItem: any;
   private readonly stringEmpty: string = '';
+  private readonly className = 'selected-tree-item';
 
   constructor() {}
 
   ngAfterContentInit() {
-    this.setSearchBarText();
+    //this.setSearchBarText();
   }
 
   @HostListener('onItemClick', ['$event']) onItemClick(event) {
@@ -24,37 +25,44 @@ export class TreeViewDirective {
       } else {
         event.component.collapseItem(event.node.key);
       }
-      let itemData = event.itemData;
-      if (!itemData.productLineList) {
-        if (this.selectedItemData !== itemData) {
-          this.selectedItemData = itemData;
+      if (!event.itemData.productLineList) {
+        if (
+          !this.selectedItem ||
+          this.selectedItem.itemData.id !== event.itemData.id
+        ) {
+          if (this.selectedItem) {
+            this.selectedItem.itemElement.classList.remove(this.className);
+            this.selectedItem = undefined;
+          }
+          this.selectedItem = event;
+          this.selectedItem.itemElement.classList.add(this.className);
         } else {
-          this.selectedItemData = undefined;
+          this.selectedItem.itemElement.classList.remove(this.className);
+          this.selectedItem = undefined;
         }
-        this.setSearchBarText();
+        //this.setSearchBarText();
       }
     }
   }
 
   @HostListener('itemsChange') onItemsChange() {
-    this.selectedItemData = undefined;
-    this.setSearchBarText();
+    this.selectedItem = undefined;
+    //this.setSearchBarText();
   }
 
   @HostListener('onItemRendered', ['$event']) onItemRendered(event) {
-    if (event.itemData === this.selectedItemData) {
-      event.itemElement.classList.add('selected-tree-item');
+    if (event.itemData.id === this.selectedItem.itemData.id) {
+      event.itemElement.classList.add(this.className);
+      this.selectedItem = event;
     }
   }
 
-  private setSearchBarText() {
-    let searchOptions = {
-      text: this.selectedItemData
-        ? this.selectedItemData.name
-        : this.stringEmpty,
-      placeholder: 'Search/select'
-    };
-    this.treeView.searchEditorOptions = searchOptions;
-    this.treeView.searchValue = this.stringEmpty;
-  }
+  // private setSearchBarText() {
+  //   let searchOptions = {
+  //     text: this.selectedItem ? this.selectedItem.name : this.stringEmpty,
+  //     placeholder: 'Search/select'
+  //   };
+  //   this.treeView.searchEditorOptions = searchOptions;
+  //   this.treeView.searchValue = this.stringEmpty;
+  // }
 }

@@ -5,6 +5,7 @@ import { UtilsService } from '@contentselectorworkspacenew/es/util';
 import * as fromESShellReducer from './../+state/es-shell.reducer';
 import * as fromESShellAction from './../+state/es-shell.actions';
 import { disciplines } from '@contentselectorworkspacenew/es/util';
+import { TranslateService } from '@ngx-translate/core';
 @Component({
   selector: 'contentselectorworkspacenew-filters',
   templateUrl: './filters.component.html',
@@ -31,12 +32,19 @@ export class FiltersComponent implements OnInit {
 
   constructor(
     private filtersStore: Store<fromESShellReducer.FiltersState>,
-    private productsStore: Store<fromESShellReducer.TreeViewState>,
-    private readonly utilsService: UtilsService
+    private readonly utilsService: UtilsService,
+    private readonly translateService: TranslateService
   ) {}
 
   ngOnInit() {
     this.categories = this.utilsService.addFittingsCategories();
+    if (this.categories && this.categories.length > 0) {
+      this.categories.forEach(category => {
+        this.translateService
+          .get(category.name)
+          .subscribe((res: string) => (category.name = res));
+      });
+    }
   }
 
   selectDiscipline(event) {

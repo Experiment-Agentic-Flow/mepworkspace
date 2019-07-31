@@ -1,5 +1,5 @@
 <div class="form">
-  <label class="property-label">Product line</label>
+  <label id="productLineLabel" class="property-label">Product line</label>
   <dx-tree-view
     id="tree-view-list"
     class="tree"
@@ -13,6 +13,14 @@
     noDataText="No manufacturers"
     (itemsChange)="itemsChanged()"
     treeViewDirective
-    height="70vh"
   ></dx-tree-view>
+  <dx-tooltip
+    target="#productLineLabel"
+    showEvent="dxhoverstart"
+    hideEvent="dxhoverend"
+  >
+    <div>
+      Product line
+    </div>
+  </dx-tooltip>
 </div>
