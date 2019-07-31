@@ -354,7 +354,6 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     private emitFieldChanged(fieldName: string, newValue?: any, oldValue?: any){
-        console.log("emitFieldChanged", fieldName)
         const values = {};
         // Required
         values["fieldName"] = fieldName;
