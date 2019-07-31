@@ -107,10 +107,11 @@ export class LicenseEffects {
     map( (action: RequestFeatureFlags) => action  ),
     switchMap( (action) => this.restlicenseService.requestFeatureFlags().pipe(
       map( data => {
+        data.push("IsUKLicense");
         return new FeatureFlagSuccess(data);
       }),
       catchError(  () => of (new FeatureFlagError()))
-    ) ) 
+    ) )
   )
 
 

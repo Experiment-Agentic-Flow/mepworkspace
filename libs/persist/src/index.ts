@@ -96,3 +96,4 @@ export * from './lib/+state/picklist/picklists.effects';
 
 export * from './lib/takeoff/services/takeoff-resolver.service';
 export * from './lib/ticksheet/models/flatSystem.model';
+export * from './lib/ticksheet/services/factory/ticksheetBaseService';
