@@ -28,7 +28,6 @@ export class PropertiesTableComponent implements OnInit {
         this.properties = data.selectablePropertiesHeader;
         this.selectableProperties = data.selectablePropertiesContent;
         this.selectedProperties = new Array(this.properties.length);
-        console.log(this.properties);
       });
   }
 
