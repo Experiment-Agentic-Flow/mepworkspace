@@ -49,13 +49,14 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     public testItemUniqueItemCode: TestCollectionField<ItemRow>
     public jobCostCategoryWbsItems: WbsItem[] = [];
     //public formulas: {id: string, name: string}[] = [];
-    public itemColumnInfos: {fieldName: string, fieldDisplayName: string, width: number}[] = [
+    // Total width = 1300px; paddings include 40 (left) and 36 (right)
+    public itemColumnInfos: {fieldName: string, fieldDisplayName: string, width: string}[] = [
         //{fieldName: "id", fieldDisplayName: "id", width: 100},
-        {fieldName: "code", fieldDisplayName: "Item Code", width: 150},
-        {fieldName: "description", fieldDisplayName: "Description", width: 500},
-        {fieldName: "formulaId", fieldDisplayName: "Formula", width: 250},
-        {fieldName: "takeoffUnit", fieldDisplayName: "Unit", width: 150},
-        {fieldName: "costTypes", fieldDisplayName: "Cost Category", width: 250},
+        {fieldName: "code", fieldDisplayName: "Item Code", width: "12%"},//150
+        {fieldName: "description", fieldDisplayName: "Description", width: "38%"},//500
+        {fieldName: "formulaId", fieldDisplayName: "Formula", width: "19%"},//250
+        {fieldName: "takeoffUnit", fieldDisplayName: "Unit", width: "12%"},//150
+        {fieldName: "costTypes", fieldDisplayName: "Cost Category", width: "19%"},//250
     ];
   
     public focusHelper = new FocusHelper();
@@ -599,13 +600,14 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         this.fieldChanged.emit({itemRow: undefined, item: item, values: {fieldName: "id", newValue: item.id}});
     }
 
-    private updateItemRows(itemRow: ItemRow){
+    private updateItemRows(itemRowAdded: ItemRow){
         // CdkVirtualForOf does not seem to listen to changes in the contents of the list...
         //this.itemRows.push(itemRow);
 
         // ...so for the moment we are just replacing the whole list.  not ideal.
-        const copiedList = this.itemRows.concat(itemRow? [itemRow] : []);
+        const copiedList = this.itemRows.concat(itemRowAdded ? [itemRowAdded] : []);
         this.itemRows = copiedList;
+        this.testItemUniqueItemCode = new TestCollectionField<ItemRow>(this.itemRows, (itemRow: ItemRow, code: string) => itemRow.item.code === code);
     }
 }
 
