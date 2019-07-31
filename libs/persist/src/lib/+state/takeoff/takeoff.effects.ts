@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Effect, Actions } from '@ngrx/effects';
+import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 
 import { TakeoffState } from './takeoff.reducer';
@@ -16,10 +16,10 @@ import {
   ChangeTakeoffScale,
   DeleteTakeoffError
 } from './takeoff.actions';
-import { TakeoffService } from '../../takeoff/services/takeoff.service';
+import { TakeoffService } from './services/takeoff.service';
 import { map, tap } from 'rxjs/operators';
-import { TakeoffDataModel, TakeoffViewModel } from '../../takeoff/models/takeoff-model';
-import { CanvasObject } from '../../takeoff/interfaces/canvasObjects';
+import { TakeoffDataModel, TakeoffViewModel } from './models/takeoff-model';
+import { CanvasObject } from './interfaces/canvasObjects';
 import { LogsFacade } from '@hcworkspace/logger';
 
 @Injectable()
@@ -27,7 +27,7 @@ export class TakeoffEffects {
   @Effect()
   saveTakeoff$ = this.dataPersistence.pessimisticUpdate(TakeoffActionTypes.SaveTakeoff, {
     run: (action: SaveTakeoff, state: any) => {
-      
+
       if(action.payload.secondaryPayload){
         action.payload.secondaryPayload.estimateId = state.estimates.selectedId;
       }
@@ -65,7 +65,7 @@ export class TakeoffEffects {
           for (const obj of data) {      //unpack array of results
             const takeoffData: CanvasObject[] = [];
             const takeoff: string[] = JSON.parse(obj.primaryPayload); //primarypayload is array of canvasObjects
-            
+
             if(takeoff){
               for(const tk of takeoff) {
                 const tkvalue = typeof tk === 'string' ? JSON.parse(tk) : tk // weird bug, sometimes it's not json, bug might be in canvas serializer json parse string to get CanvasObject
