@@ -137,11 +137,7 @@ export class CostLibrarySettingsComponent {
     togglePricing() {
         if (!this.library.enablePricing) {
             // Enable
-            this.updatePricing(true);
-
-            if (this.library.costCenters.length > 0 && this.library.items.length > 0) {
-                this.showPricingEnabledPopup();
-            }
+            this.showPricingEnabledPopup();
         } else {
             // Disable
             if (this.library.costCenters.length > 0 && this.library.items.length > 0) {
@@ -167,31 +163,33 @@ export class CostLibrarySettingsComponent {
         );
     }
 
+    // Input CC name for creating chip
     private showPricingEnabledPopup() {
         $(this._keyPricingEnabledModal).show();
     }
 
-    private hidePricingEnabledPopup() {
+    private hidePricingEnabledPopup(fromCancel: boolean) {
+        if (fromCancel) {
+            // Turn off the on look
+            const input = document.getElementById("togglePricingSwitch") as HTMLInputElement;
+            if (input != undefined && input.checked) {
+                input.checked = false;
+            }
+        }
+
         $(this._keyPricingEnabledModal).hide();
         this.centerName = '';
     }
 
     private centerName = "";
     private get okButtonDisabled4Center() {
-        if (this.centerName.trim() == ""){
-            return true;
-        }
-        // Check center name (case-sensitive)
-        if (this.library.costCenters.length > 0 && this.library.costCenters.any(cc => cc.name === this.centerName)) {
-            return true;
-        }
-        
-        return false;
+        return this.centerName.trim() == "";
     }
 
     private useCenterName() {
-        console.log("TODO: useCenterName", this.centerName);
-        this.hidePricingEnabledPopup();
+        console.log("TODO: Turn on pricing and add CC", this.centerName);
+        this.updatePricing(true);
+        this.hidePricingEnabledPopup(false);
         this.centerName = "";
     }
 
