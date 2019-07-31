@@ -1,3 +1,4 @@
+import { LuckinsModule } from '@hcworkspace/luckinsmodule';
 import { LicenseModule } from '@hcworkspace/license';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
@@ -84,7 +85,8 @@ const env = browserWindow['__environment'] || {}
     // !env.production ? StoreDevtoolsModule.instrument() : [],
     StoreDevtoolsModule.instrument(), // I've turned this on full time because the new way of setting config values isn't getting production set correctly.
     // we'll have to revisit prior to release
-    AppRoutingModule
+    AppRoutingModule,
+    LuckinsModule
 
   ],
   bootstrap: [AppComponent]

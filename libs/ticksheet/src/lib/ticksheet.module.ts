@@ -14,8 +14,6 @@ import { JobItemComponent } from './components/job-item/job-item.component';
 import { NewSizeComponent } from './components/new-size/new-size.component';
 import { TakeoffinstructComponent } from './components/takeoffinstruct/takeoffinstruct.component';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
-import { HTTP_INTERCEPTORS } from '@angular/common/http';
-import { HttpluckinsinterceptService } from '@hcworkspace/persist';
 export const ticksheetRoutes: Route[] = [
   {path: '', component: TicksheetComponent, canActivate: [MepAuthGuard]}
 ];
@@ -39,12 +37,6 @@ export const ticksheetRoutes: Route[] = [
   ],
   declarations: [TakeoffTicksheetComponent, TicksheetTotalsComponent, TicksheetComponent, SearchItemComponent, JobItemComponent, NewSizeComponent, TakeoffinstructComponent],
   exports: [TakeoffTicksheetComponent, TicksheetTotalsComponent],
-  providers: [ {
-    provide: HTTP_INTERCEPTORS,
-    useClass: HttpluckinsinterceptService,
-    multi: true
-  },
-],
 })
 
 export class TicksheetModule {}
