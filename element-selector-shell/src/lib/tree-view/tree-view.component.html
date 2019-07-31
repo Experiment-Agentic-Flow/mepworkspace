@@ -1,5 +1,5 @@
 <div class="form">
-  <label>Product line</label>
+  <label class="property-label">Product line</label>
   <dx-tree-view
     id="tree-view-list"
     class="tree"
@@ -7,7 +7,6 @@
     [searchEnabled]="true"
     [animationEnabled]="false"
     searchMode="contains"
-    [width]="'250px'"
     itemsExpr="productLineList"
     displayExpr="name"
     (onItemClick)="selectItem($event)"
