@@ -1,11 +1,18 @@
 @import '../../../../../shared/styles/colors.scss';
 .no-wrap {
   flex-wrap: nowrap;
-
   ::ng-deep .dx-list-item,
   .dx-list .dx-empty-message {
     border-top: 0;
   }
+}
+.property-container {
+  align-items: stretch;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  margin-left: 5px;
+  margin-right: 5px;
 }
 
 .property-label {
@@ -15,10 +22,32 @@
   margin-bottom: 4px;
 }
 
-.selectable-properties {
-  margin-left: 5px;
-  margin-right: 5px;
-  ::ng-deep.dx-list-search {
+::ng-deep .selectable-property {
+  .dx-scrollable-wrapper {
+    border: 1px solid $col_gray_1;
+
+    .dx-list-item-content {
+      padding: 0 0;
+    }
+
+    .dx-scrollable-content {
+      background-color: $col_white !important;
+    }
+
+    .dx-list-item {
+      padding: 0 0;
+
+      height: 24px;
+      line-height: 2;
+      font-size: 12px;
+      font-family: 'Segoe UI';
+    }
+  }
+  .dx-empty-message {
+    border: 0 !important;
+  }
+
+  .dx-list-search {
     height: 24px;
     border-radius: 0;
     line-height: 18px;

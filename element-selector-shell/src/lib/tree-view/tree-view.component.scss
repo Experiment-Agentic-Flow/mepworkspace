@@ -1,6 +1,6 @@
 @import '../../../../../shared/styles/colors.scss';
 
-label {
+.property-label {
   height: 16px;
   font-family: 'Segoe UI';
   font-size: 12px;
@@ -70,7 +70,7 @@ label {
   ::ng-deep.dx-scrollable {
     border: 1px solid $col_gray_1;
     height: 68.84vh;
-
+    background-color: $col_white !important;
     .dx-treeview-node-container {
       .dx-treeview-node {
         line-height: 18px;

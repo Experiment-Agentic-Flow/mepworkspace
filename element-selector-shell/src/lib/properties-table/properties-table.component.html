@@ -1,9 +1,12 @@
-<div class="row no-wrap">
-  <div *ngFor="let prop of properties; let i = index">
+<div class=" row no-wrap">
+  <div
+    class="property-container"
+    *ngFor="let prop of properties; let i = index"
+  >
     <label class="property-label">{{ prop.propertyName }}</label>
     <dx-list
-      class="selectable-properties"
-      [items]="selectableProperties[prop.propertyName]"
+      class="selectable-property"
+      [dataSource]="selectableProperties[prop.propertyName]"
       [searchEnabled]="true"
       selectionMode="single"
       searchMode="startsWith"
