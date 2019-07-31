@@ -847,4 +847,34 @@ export class CloseoutHelper {
         
     };
 
+    public closeoutLaborBreakdownFactoringSwitchSystemDrawing(): any {
+
+        let closeoutPage = new CloseoutPage();
+        let closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+
+        closeoutPage.clickBreakdownFactoringStartButton();
+        
+        closeoutBreakdownFactoringPage.clickAddABreakdownButton();
+
+        closeoutBreakdownFactoringPage.clickBreakdownDropdown();
+
+        closeoutBreakdownFactoringPage.selectSystemBreakdown();
+
+        closeoutBreakdownFactoringPage.clickBreakdownDropdown();
+
+        closeoutBreakdownFactoringPage.selectDrawingBreakdown();
+
+        closeoutBreakdownFactoringPage.clickSwitchBreakdownButton();
+
+    };
+
+    public verifyCloseoutLaborBreakdownFactoringSwitchSystemDrawing(): any {
+
+        let closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();
+        
+        let result = closeoutBreakdownFactoringPage.returnDrawingBreakdownText();
+
+        return result;
+    };
+
 }; // end CloseoutHelper
