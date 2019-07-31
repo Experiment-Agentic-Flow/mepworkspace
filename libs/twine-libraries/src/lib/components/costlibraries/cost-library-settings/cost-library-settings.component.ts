@@ -3,6 +3,7 @@ import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
 import { WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
 import { CostCenterVM } from "apps/twineui/src/app/viewModel/costcenter";
+import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { DateTimeFormats } from "../../../common/localization/DateTimeFormats";
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 import { CostLibraryCreationComponentConsts, CostLibraryNameValidator } from "../create/create.component";
@@ -22,6 +23,9 @@ import { Key } from 'wijmo/wijmo';
     ]
 })
 export class CostLibrarySettingsComponent {
+
+    // Shortcut
+    LocalizationManager = LocalizationManager;
 
     @Input() library: LibraryDataVM;
     @Output() libraryUpdated = new EventEmitter<LibraryDataDto>()
@@ -51,7 +55,7 @@ export class CostLibrarySettingsComponent {
         this.service.get().subscribe(
             (data: any[]) => {
                 for (let i = 0; i < data.length; i++){
-                    this.libIdNames[data[i].id] = data[i].name;
+                    this.idNameLibs[data[i].id] = data[i].name;
                 }
             },
             error => console.log("Error getting cost libraries", error)
@@ -88,9 +92,9 @@ export class CostLibrarySettingsComponent {
             return false;
         }        
         let nameInUse = false;
-        if (this.libIdNames && this.name.dirty) {
-            for (let id in this.libIdNames){
-                if (id !== this.library.id && this.libIdNames[id].toLowerCase() === this.name.value.toLowerCase()) {
+        if (this.idNameLibs && this.name.dirty) {
+            for (let id in this.idNameLibs){
+                if (id !== this.library.id && this.idNameLibs[id].toLowerCase() === this.name.value.toLowerCase()) {
                     nameInUse = true;
                     break;
                 }
@@ -108,7 +112,7 @@ export class CostLibrarySettingsComponent {
             this.service.update(this.library.id, patch).subscribe(
                 (data: LibraryDataDto) => {
                     this.library.name = data.name;
-                    this.libIdNames[this.library.id] = data.name;
+                    this.idNameLibs[this.library.id] = data.name;
                     this.libraryUpdated.emit(data);
                 },
                 error => console.log("Error updating name", error)
@@ -131,8 +135,64 @@ export class CostLibrarySettingsComponent {
     }
 
     togglePricing() {
-        console.log("TODO: togglePricing")
+        if (!this.library.enablePricing) {
+            // Enable
+            this.updatePricing(true);
+
+            if (this.library.costCenters.length > 0 && this.library.items.length > 0) {
+                this.showPricingEnabledPopup();
+            }
+        } else {
+            // Disable
+            if (this.library.items.length > 0) {
+                // TODO: Warn
+                return;
+            }
+
+            this.updatePricing(false);
+        }
     }
+
+    private updatePricing(enable: boolean) {
+        const patch = new JsonPatch();
+        patch.replace("/enablePricing", enable);
+
+        const self = this;
+        this.service.update(this.library.id, patch).subscribe(
+            (data: LibraryDataDto) => {
+                self.library.enablePricing = data.enablePricing;
+                //self.libraryUpdated.emit(data);
+            },
+            error => console.log("Error updating enablePricing", error)
+        );
+    }
+
+    private showPricingEnabledPopup() {
+        $(this._keyPricingEnabledModal).show();
+    }
+
+    private hidePricingEnabledPopup() {
+        $(this._keyPricingEnabledModal).hide();
+        this.centerName = '';
+    }
+
+    private centerName = "";
+    private get okButtonDisabled4Center() {
+        if (this.centerName.trim() == ""){
+            return true;
+        }
+        // Check center name?
+        return false;
+    }
+
+    private useCenterName() {
+        console.log("TODO: useCenterName", this.centerName);
+        this.hidePricingEnabledPopup();
+        this.centerName = "";
+    }
+
+    private _keyPricingEnabledModal: string = "#pricingEnabledModal";
     
-    private libIdNames: {[id: string]: string} = {}
+    
+    private idNameLibs: {[id: string]: string} = {}
 }
