@@ -1,6 +1,6 @@
 import { Component, OnInit, Output, EventEmitter, ViewChild } from '@angular/core';
 import { DxButtonComponent, DxFormComponent } from 'devextreme-angular';
-import { TicksheetService,  SearchResultsViewModel, FittingDataFilter } from '@hcworkspace/persist';
+import { TicksheetService,  SearchResultsViewModel, FittingDataFilter, TicksheetBaseService, LicenseFacade } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { DomSanitizer } from '@angular/platform-browser';
 
@@ -26,11 +26,12 @@ export class SearchItemComponent implements OnInit {
   fittingEntryId: string;
   searchTerm$: Observable<string>;
 
-  constructor(private ticksheetService: TicksheetService, public sanitizer: DomSanitizer) { }
+  constructor(private ticksheetService: TicksheetBaseService, public sanitizer: DomSanitizer,  private licenseFacade: LicenseFacade) { }
 
   ngOnInit() {
     this.btnSelectItem.disabled = true;
     this.initSearchTerm();
+    this.licenseFacade.requestFeatureFlagIsAvailable("PriceSummary");
   }
 
   initSearchTerm() {

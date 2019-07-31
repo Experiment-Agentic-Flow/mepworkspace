@@ -11,7 +11,7 @@ export interface IFeatureToggle {
 export const LICENSE_FEATURE_KEY = 'license';
 
 export class FeatureToggleData implements IFeatureToggle {
-  PriceSummary: boolean;  
+  PriceSummary: boolean;
   IndirectLabor: boolean;
   BreakdownFactor: boolean;
   TruestEventLog: boolean;
@@ -47,6 +47,7 @@ export interface LicenseState {
   trialExpired: boolean;
   featureFlags: string[];
   flagsLoaded: boolean;
+  flagAvailable: boolean;
 }
 
 export const initialStateLicense: LicenseState = {
@@ -59,7 +60,8 @@ export const initialStateLicense: LicenseState = {
   trialRequestSucceeded: false,
   trialExpired: false,
   featureFlags: null,
-  flagsLoaded: false
+  flagsLoaded: false,
+  flagAvailable: false
 
 };
 
@@ -161,6 +163,13 @@ export function licenseReducer(
       break;
     }
 
+    case LicenseActionTypes.FeatureFlagIsAvailableSuccess: {
+      state = {
+        ...state,
+        flagAvailable: action.payload
+      };
+      break;
+    }
 
   }
   return state;

@@ -48,7 +48,7 @@ const license = createSelector(
 
 const licenseCheckedOut = createSelector(
   getLicenseState,
-  (state: LicenseState) => state.license != null ? true : false 
+  (state: LicenseState) => state.license != null ? true : false
 );
 
 const customerClaimAcquired = createSelector(
@@ -96,6 +96,33 @@ const featureFlagData = createSelector(
   }
 )
 
+const selectFlag = (flagKey: string) => createSelector(
+  getLicenseState,
+  featureFlagsAcquired,
+  (state: LicenseState, acquired) => {
+    let flag = false;
+    if(acquired) {
+      state.featureFlags.forEach(function(item){
+        if(item === flagKey){
+          flag = true;
+        }
+      })
+    }
+    return flag;
+  }
+)
+
+const featureFlag = createSelector(
+  getLicenseState,
+  featureFlagsAcquired,
+  (state: LicenseState, acquired) => {
+    let isAvailable =false;
+    if(acquired){
+      isAvailable = state.flagAvailable;
+    }
+    return isAvailable;
+  }
+)
 
 export const licenseQuery = {
   getLoaded,
@@ -111,5 +138,7 @@ export const licenseQuery = {
   trialRequestSucceeded,
   trialExpired,
   featureFlagsAcquired,
-  featureFlagData
+  featureFlagData,
+  selectFlag,
+  featureFlag,
 };
