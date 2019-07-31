@@ -8,6 +8,7 @@
         [wbsLevel]="level"
         [moreMenuItems]="moreMenuItems"
         (onMoreMenu)="moreClicked($event, level)"
+        (addChildLevels)= "createSubLevel($event)"
       >
       </wbs-item-row>
     </div>
