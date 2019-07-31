@@ -144,7 +144,7 @@ export class CostLibrarySettingsComponent {
             }
         } else {
             // Disable
-            if (this.library.items.length > 0) {
+            if (this.library.costCenters.length > 0 && this.library.items.length > 0) {
                 // TODO: Warn
                 return;
             }
@@ -181,7 +181,11 @@ export class CostLibrarySettingsComponent {
         if (this.centerName.trim() == ""){
             return true;
         }
-        // Check center name?
+        // Check center name (case-sensitive)
+        if (this.library.costCenters.length > 0 && this.library.costCenters.any(cc => cc.name === this.centerName)) {
+            return true;
+        }
+        
         return false;
     }
 
