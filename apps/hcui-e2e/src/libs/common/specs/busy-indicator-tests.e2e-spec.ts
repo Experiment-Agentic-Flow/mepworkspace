@@ -6,6 +6,8 @@ import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { DrawingsPage } from '../../drawings/pages/drawings.page';
 import { generateUniqueName } from '../utils/name-helper.util';
 import { TakeoffPage } from '../../takeoff/pages/takeoff.page';
+import { BusyIndicatorPage } from '../pages/busy-indicator.page';
+
 
 describe('BusyIndicatorOnEstimatePageTests :', () => {
     const estimatesPage = new EstimatesPage();
@@ -14,6 +16,7 @@ describe('BusyIndicatorOnEstimatePageTests :', () => {
     const estimateName = generateUniqueName('BusyIndicatorTests');
 
     beforeAll(async (done) => {
+        await browser.waitForAngularEnabled(false);
         await loginIfUserIsNotAlreadyLoggedIn();
         await createNewEstimate(estimateName);
         done();
@@ -22,39 +25,41 @@ describe('BusyIndicatorOnEstimatePageTests :', () => {
     afterAll(() => {
     });
 
-    it('Test 1 - ensure that when navigating back to estimates from drawings page with no drawings, busy indicator is displayed', () => {
-        drawingsPage.clickBackToEstimatesButton();
-        
+    it('Test 1 - ensure that when navigating back to estimates from drawings page with no drawings, busy indicator is displayed', async () => {
+        await drawingsPage.clickBackToEstimatesButton();
         expect(estimatesPage.isBusyIndicatorDisplayedOnEstimatesPage()).toBe(true);
     });
 
-    it('Test 2 - ensure that when an empty estimate is opened busy indicator is displayed', () => {
-        estimatesPage.clickOnEstimate(estimateName);
+    it('Test 2 - ensure that when an empty estimate is opened busy indicator is displayed', async () => {
+        await estimatesPage.clickOnEstimate(estimateName);
+        
         expect(estimatesPage.isBusyIndicatorDisplayedOnEstimatesPage()).toBe(true);
     });
 
     it('Test 3 - ensure that busy indicator is displayed when navigating back to estimates from the drawings page when a drawing exists', async () => {
-        drawingsPage.navigate();
-        drawingsPage.uploadSingleFile('E1.1 - Trimble WCO.pdf');
-        drawingsPage.clickBackToEstimatesButton();
+        await drawingsPage.navigate();
+        await drawingsPage.uploadSingleFile('E1.1 - Trimble WCO.pdf');
+        await drawingsPage.clickBackToEstimatesButton();
         
         expect(estimatesPage.isBusyIndicatorDisplayedOnEstimatesPage()).toBe(true);
     });
 
-    it('Test 4 - ensure that busy indicator is displayed when an estimate with drawings is opened', () => {
-        estimatesPage.clickOnEstimate(estimateName);
+    it('Test 4 - ensure that busy indicator is displayed when an estimate with drawings is opened', async () => {
+        await estimatesPage.clickOnEstimate(estimateName);
+        
         expect(estimatesPage.isBusyIndicatorDisplayedOnEstimatesPage()).toBe(true);
     });
 
-    it('Test 5 - ensure that busy indicator is displayed when navigating to drawings page from takeoff page', () => {
-        takeoffPage.clickMenuButton();
-        takeoffPage.clickDrawingsLink();
+    it('Test 5 - ensure that busy indicator is displayed when navigating to drawings page from takeoff page', async () => {
+        await takeoffPage.clickMenuButton();
+        await takeoffPage.clickDrawingsLink();
         
         expect(drawingsPage.isBusyIndicatorDisplayedOnDrawingsPage()).toBe(true);
     });
 
-    it('Test 6 - ensure that busy indicator is displayed when user is redirected to estimates page and while estimates are loading', () => {
-        browser.get(browser.baseUrl);
+    it('Test 6 - ensure that busy indicator is displayed when user is redirected to estimates page and while estimates are loading', async () => {
+        await browser.get(browser.baseUrl);
+        
         expect(estimatesPage.isBusyIndicatorDisplayedOnEstimatesPage()).toBe(true);
     });
 })

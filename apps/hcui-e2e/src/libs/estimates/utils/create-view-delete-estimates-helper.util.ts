@@ -13,9 +13,7 @@ export async function createNewEstimate(estimateName) {
     await browser.waitForAngularEnabled(false);
     
     const estimatesPage = new EstimatesPage();
-    if(await browser.getCurrentUrl() !== EstimatesPage.pageUrl) {
-        await estimatesPage.navigate();
-    }
+    await estimatesPage.navigate();
     
     await estimatesPage.createEstimateButton.isDisplayed().then(() => {
         estimatesPage.clickCreateEstimateButton();
@@ -35,9 +33,7 @@ export async function deleteAllEstimates() {
     await browser.waitForAngularEnabled(true);
 
     const estimatesPage = new EstimatesPage();
-    if(await browser.getCurrentUrl() !== EstimatesPage.pageUrl) {
-        await estimatesPage.navigate();
-    }
+    await estimatesPage.navigate();
 
     const allEstimateNameElements = await estimatesPage.getAllEstimateNameElements();
     for (let i = 0; i < allEstimateNameElements.length; i++) {

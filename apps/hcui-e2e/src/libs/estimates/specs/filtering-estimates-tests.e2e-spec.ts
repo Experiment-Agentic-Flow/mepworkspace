@@ -25,7 +25,7 @@ describe('Filtering estimates tests', () => {
     afterAll(() => {
     });
 
-    it('Test 1 - ensure that real time filter is applied and correct number of estimates are displayed', async () => {
+    it('Test 1 - ensure that real time filter is applied and correct number of estimates are displayed', () => {
         estimatesPage.inputTextInEstimateSearchBox('FilteringEstimates1');
         expect(estimatesPage.getNumberOfDisplayedEstimates()).toEqual(3);
     });
