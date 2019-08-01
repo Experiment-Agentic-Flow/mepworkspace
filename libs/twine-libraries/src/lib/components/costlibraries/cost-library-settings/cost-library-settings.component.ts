@@ -46,11 +46,12 @@ export class CostLibrarySettingsComponent {
 
     get toolTipLibraryName() {
         return this.name.hasValue ? this.name.value : '';
-      }
+    }
 
     constructor(public readonly dateTimeFormats: DateTimeFormats, private readonly service: CostLibraryService) {
         this.name.validatorKey = () => this.validateNameKey();
         this.name.validatorBlur = () => this.validateNameBlur();
+        this.centerNameInput.validateKey = () => this.validateCenterNameKey();
     }
 
     ngOnInit() {
@@ -63,7 +64,7 @@ export class CostLibrarySettingsComponent {
             error => console.log("Error getting cost libraries", error)
         );
 
-        this.constRemove = LocalizationManager.getElementText("removeCenterModal");
+        this.constRemove = LocalizationManager.getElementText("removeCenterModal-remove");
     }
 
     ngOnChanges(changes: SimpleChanges) {
@@ -184,19 +185,27 @@ export class CostLibrarySettingsComponent {
         }
 
         $(this._keyPricingEnabledModal).hide();
-        this.centerName = '';
+        this.centerNameInput.setInitialValue('');
+        this.centerNameInput.errorCode = '';
     }
 
-    // TODO: Validate input
-    private centerName = "";
+    private centerNameInput = new TextInputLogic();
     private _keyPricingEnabledModal: string = "#pricingEnabledModal";
     
+    get toolTipCenterName() {
+        return this.centerNameInput.hasValue ? this.centerNameInput.value : '';
+    }
+
+    validateCenterNameKey(): boolean {
+        return CostLibraryNameValidator.validateNameKey(this.centerNameInput);
+    }
+
     private get okButtonDisabled4Center() {
-        return this.centerName.trim() == "";
+        return !this.centerNameInput.hasValue || this.centerNameInput.hasError;
     }
 
     private useCenterName() {
-        console.log("TODO: Turn on pricing and add CC", this.centerName);
+        console.log("TODO: Turn on pricing and add CC", this.centerNameInput.value);
         this.updatePricing(true);
         this.hidePricingEnabledPopup(false);
     }
