@@ -22,16 +22,9 @@ export class LuckinsSearch implements TicksheetBaseService {
   }
 
   getContentData(searchTerm: FittingDataFilter): Observable<SearchResultsViewModel[]> {
-    return this.estimatesFacade.selectedEstimateMeasurementSystem$.pipe(
-      flatMap(() => {
-        return this.httpClient
-          .post<SearchResultsViewModel[]>(
-            this.env.luckinsURI + '/consumer',
-            searchTerm
-          )
-          .pipe(catchError(this.handleError('getConfigureMaterialParts', null)));
-      })
-    );
+    return this.httpClient
+      .post<SearchResultsViewModel[]>(this.env.luckinsURI + '/consumer', searchTerm)
+      .pipe(catchError(this.handleError('getConfigureMaterialParts', null)));
   }
 
   private handleError<T>(operation = 'operation', result?: T) {
