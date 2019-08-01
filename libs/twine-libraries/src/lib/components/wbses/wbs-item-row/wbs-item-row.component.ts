@@ -32,6 +32,8 @@ export class WbsItemRowComponent implements OnInit {
   public wbsDescriptionMinLength = WbsDto.constraints.name.minLength;
   public wbsCodeMaxLength = WbsDto.constraints.code.maxLength;
 
+  @Output() childLevels = new EventEmitter<any>();
+
   constructor() {
     this.description = new TextInputLogic();
     this.code = new TextInputLogic();
@@ -278,6 +280,10 @@ export class WbsItemRowComponent implements OnInit {
     } else {
       return null;
     }
+  }
+
+  addChildLevels(){
+    this.childLevels.emit()
   }
 }
 
