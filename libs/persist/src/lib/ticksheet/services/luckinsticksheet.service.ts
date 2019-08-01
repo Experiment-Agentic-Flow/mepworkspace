@@ -26,7 +26,7 @@ export class LuckinsticksheetService implements TicksheetBaseService {
       flatMap(() => {
         return this.httpClient
           .post<SearchResultsViewModel[]>(
-            "https://dev-services.trimbleplatform.ninja/luckinsservice" + '/consumer',
+            this.env.luckinsURI + '/consumer',
             searchTerm
           )
           .pipe(catchError(this.handleError('getConfigureMaterialParts', null)));
