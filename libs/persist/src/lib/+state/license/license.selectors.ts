@@ -112,18 +112,6 @@ const selectFlag = (flagKey: string) => createSelector(
   }
 )
 
-const featureFlag = createSelector(
-  getLicenseState,
-  featureFlagsAcquired,
-  (state: LicenseState, acquired) => {
-    let isAvailable =false;
-    if(acquired){
-      isAvailable = state.flagAvailable;
-    }
-    return isAvailable;
-  }
-)
-
 export const licenseQuery = {
   getLoaded,
   getError,
@@ -139,6 +127,5 @@ export const licenseQuery = {
   trialExpired,
   featureFlagsAcquired,
   featureFlagData,
-  selectFlag,
-  featureFlag,
+  selectFlag
 };

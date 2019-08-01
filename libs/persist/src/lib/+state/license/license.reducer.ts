@@ -163,14 +163,6 @@ export function licenseReducer(
       break;
     }
 
-    case LicenseActionTypes.FeatureFlagIsAvailableSuccess: {
-      state = {
-        ...state,
-        flagAvailable: action.payload
-      };
-      break;
-    }
-
   }
   return state;
 }
