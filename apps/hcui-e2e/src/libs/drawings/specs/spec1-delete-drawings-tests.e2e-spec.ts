@@ -19,12 +19,11 @@ describe('Delete drawing tests', () => {
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
-        uploadMultipleFiles(2, 'E4.05 Roof Level Power Plan.pdf', 'E1.1 - Trimble WCO.pdf');
+        uploadMultipleFiles('E4.05 Roof Level Power Plan.pdf', 'E1.1 - Trimble WCO.pdf');
         done();
     });
 
     afterAll(() => {
-        //deleteAllEstimates();
     });
 
     it('Test 1 - ensure that delete drawing can be canceled by clicking No', () => {

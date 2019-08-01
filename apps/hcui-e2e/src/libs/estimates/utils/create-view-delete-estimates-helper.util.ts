@@ -10,6 +10,8 @@ export async function createNewEstimates(...estimateNames) {
 }
 
 export async function createNewEstimate(estimateName) {
+    await browser.waitForAngularEnabled(false);
+    
     const createEstimatePage = new CreateEstimatePopUpPage();
     const estimatesPage = new EstimatesPage();
 
@@ -18,10 +20,13 @@ export async function createNewEstimate(estimateName) {
         estimatesPage.clickCreateEstimateButton();
     }, () => {
         estimatesPage.clickCreateYourFirstEstimateButton();
-    })
+    });
+    
     await createEstimatePage.enterEstimateName(estimateName);
     await createEstimatePage.selectImperialUnit();
     await createEstimatePage.saveEstimate();
+
+    await browser.waitForAngularEnabled(true);
 }
 
 export async function deleteAllEstimates() {
@@ -40,6 +45,8 @@ export async function deleteAllEstimates() {
         await estimatesPage.deleteButtonOnDeleteEstimateDialogue.click();
         await browserWaitUntilInvisibilityOf(estimatesPage.deleteEstimatePopUp, 1000);
     }
+
+    await browserWaitUntilVisibilityOf(estimatesPage.createYourFirstEstimateButton, 1000);
 
     await browser.waitForAngularEnabled(false);
 }

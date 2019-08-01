@@ -14,27 +14,20 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
-    './src/**/estimates/specs/filtering-estimates-tests.e2e-spec.ts',
-    //'./src/**/pricedItems/specs/grouped-priced-items-tests/spec1-select-group-box-tests.e2e-spec.ts',
-    //'./src/**/pricedItems/specs/grouped-priced-items-tests/spec6-multi-level-grouping-by-columns-tests.e2e-spec.ts'
-
-    //'./src/**/spec16-upload-multiple-files-tests.e2e-spec.ts' 
-    //'./src/**/spec3-net-price-column-tests.e2e-spec.ts'  ,
-    // './src/**/pricedItems/specs/grouped-priced-items-tests/spec1-select-group-box-tests.e2e-spec.ts',
-    // './src/**/pricedIte,s/specs/grouped-priced-items-tests/spec2-grid-tests-when-items-are-grouped.e2e-spec.ts'
-    // './src/**/spec30-items-with-no-drawings-tests.e2e-spec.ts',
-    // './src/**/spec6-multi-level-grouping-by-columns-tests.e2e-spec.ts'
-    //'./src/**/spec3-changing-grouping-by-columns-tests.e2e-spec.ts'
+    //'./src/**/libs/common/specs/busy-indicator-tests.e2e-spec.ts'
+    //'./src/**/estimates/specs/secondary-navigation-on-estimates-page-tests.e2e-spec.ts',
+    //'./src/**/estimates/specs/tile-thumbnail-tests.e2e-spec.ts'
   ],
 
   suites: {
+    //Common : './src/**/common/specs/*.e2e-spec.ts',
     //Drawings :  './src/**/drawings/specs/*.e2e-spec.ts',
     //PricedItems: './src/**/pricedItems/specs/**/*.e2e-spec.ts',
     //UnGroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',
-    GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts'
+    //GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts'
     //QuotedItems : './src/**/quotedItems/specs/*.e2e-spec.ts',
-    //Estimates : './src/**/estimates/specs/*.e2e-spec.ts',
-    //Common : './src/**/common/specs/*.e2e-spec.ts',
+    Estimates : './src/**/estimates/specs/*.e2e-spec.ts',
+    
 
     // Rich
     // testSuiteHCUI: [
@@ -112,7 +105,7 @@ exports.config = {
     login: {
       username: process.env.E2E_USER_NAME,
       password: process.env.E2E_USER_PWD,
-      customerId: process.env.E2E_USER_CUSTOMER_ID
+      customerName: process.env.E2E_USER_CUSTOMER_NAME
     },
     seedLogin: {
       username: process.env.E2E_SEED_USER_NAME,

@@ -14,7 +14,7 @@ describe('Upload multiple files tests', ()=>{
     beforeAll(async (done)=>{        
         await loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
-        uploadMultipleFiles(2,'E3.03 Level 3 Lighting Plan.pdf', 'E3.04 Level 4 Lighting Plan.pdf');
+        uploadMultipleFiles('E3.03 Level 3 Lighting Plan.pdf', 'E3.04 Level 4 Lighting Plan.pdf');
         done();
     })
 

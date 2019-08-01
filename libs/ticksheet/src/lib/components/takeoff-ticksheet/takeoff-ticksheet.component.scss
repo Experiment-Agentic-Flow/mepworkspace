@@ -315,6 +315,10 @@
   overflow:visible;
 }
 
+::ng-deep div.grid-collapsed > #ticksheetGridView .dx-datagrid-rowsview .dx-scrollable-container {
+  overflow: hidden;
+}
+
 .delete-row-cell-inner{
   cursor: pointer;
   display:flex;
