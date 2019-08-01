@@ -94,7 +94,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
   drawingSub: any;
   takeoffSub: any;
-  auditTrailSub: any;
+  takeoffSubTest: any;
   pendingCommandsSub: any;
   activeCommandSub: any;
   scaleChangedReload = false;
@@ -178,25 +178,26 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     });
 
     this.takeoffSub = this.takeoffFacade.loaded$
-      .pipe(
-        takeWhile(() => this.alive),
-        withLatestFrom(this.takeoffFacade.canvasMetrics$)
-      )
-      .subscribe(([isLoaded, canvasMetrics]) => {
-        if (isLoaded) {
-          this.activeAuditTrail = null;
-          this.activeAnnotations = canvasMetrics;
-        //  this.activeAuditTrail = this.combineAuditTrail(allTakeoffData);
-        }
-      });
-
-    this.auditTrailSub = this.takeoffFacade.auditTrail$.pipe(takeWhile(() => this.alive)).subscribe(auditTrail => {
-      if (auditTrail && auditTrail.length > 0) {
+    .pipe(
+      takeWhile(() => this.alive),
+      withLatestFrom(this.takeoffFacade.allTakeoff$)
+    )
+    .subscribe(([isLoaded, allTakeoffData]) => {
+      if (isLoaded) {
+        //  this.activeAnnotations = null;
         this.activeAuditTrail = null;
-        this.activeAuditTrail = auditTrail;
+        this.activeAnnotations = this.combineTakeoff(allTakeoffData);
+        this.activeAuditTrail = this.combineAuditTrail(allTakeoffData);
       }
-      this.loading = false;
     });
+
+  this.takeoffSubTest = this.takeoffFacade.allTakeoff$.pipe(takeWhile(() => this.alive)).subscribe(allTakeoff => {
+    if (allTakeoff && allTakeoff.length > 0) {
+      this.activeAuditTrail = null;
+      this.activeAuditTrail = this.combineAuditTrail(allTakeoff);
+    }
+    this.loading = false;
+  });
 
     this.pendingCommandsSub = this.takeoffFacade.canvasCommands$.subscribe(commands => {
       this.pendingCommands = commands;
@@ -643,7 +644,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     if (this.drawingSub) this.drawingSub.unsubscribe();
     if (this.takeoffSub) this.takeoffSub.unsubscribe();
-    if (this.auditTrailSub) this.auditTrailSub.unsubscribe();
+    if (this.takeoffSubTest) this.takeoffSubTest.unsubscribe();
     if (this.pendingCommandsSub) this.pendingCommandsSub.unsubscribe();
     if (this.activeCommandSub) this.activeCommandSub.unsubscribe();
     this.alive = false;

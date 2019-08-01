@@ -1,20 +1,29 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { PicklistUpdateComponent } from './picklist-update.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { MeasurementSystem, SystemOrder } from '@hcworkspace/persist';
+import { MeasurementSystem, SystemOrder, ItemService, PersistConfigService } from '@hcworkspace/persist';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { Store } from '@ngrx/store';
+import { of } from 'rxjs';
 
 describe('PicklistUpdateComponent', () => {
   let subject: PicklistUpdateComponent;
   let fixture: ComponentFixture<PicklistUpdateComponent>;
-
+  let storeStub: Store<any>;
+ 
   beforeEach(async(() => {
+    storeStub = <any>{ select() { return of(); }, dispatch() {}, pipe() {} };
+     
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
         DevextremeTestDoublesModule
       ],
-      declarations: [PicklistUpdateComponent]
+      declarations: [PicklistUpdateComponent],
+      providers: [
+        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => { }, pipe: () => { } }) },
+        { provide: PersistConfigService, useValue: {} },
+      ]
     })
       .compileComponents();
   }));
