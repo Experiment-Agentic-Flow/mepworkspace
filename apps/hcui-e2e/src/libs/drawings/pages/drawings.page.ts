@@ -37,7 +37,7 @@ export class DrawingsPage {
     getPreviewImageExpandIcon(rowNumber) { return this.getPreviewContainer(rowNumber).element(by.css('i[class$="thumbnail-expand"]')) }
 
     async navigate() {
-       await browser.get(browser.baseUrl + '/drawings');
+       await browser.get(DrawingsPage.pageURL);
        await browserWaitUntilVisibilityOf(this.browseFilesButton, 20000)
     }
 

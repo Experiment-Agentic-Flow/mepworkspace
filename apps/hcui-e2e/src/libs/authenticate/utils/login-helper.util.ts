@@ -29,8 +29,8 @@ export async function loginIfUserIsNotAlreadyLoggedIn() {
         }
 
         const until = browser.ExpectedConditions;
-        const isCustomers = await <any>browser.wait(until.urlIs(CustomersPage.pageUrl), 5000).catch(()=>{});
-        if(isCustomers) 
+        const hasCustomersPageLoaded = await <any>browser.wait(until.urlIs(CustomersPage.pageUrl), 5000).catch(() => false);
+        if(hasCustomersPageLoaded) 
         {
             await customersPage.selectCustomer(browser.params.login.customerName);  
         }
