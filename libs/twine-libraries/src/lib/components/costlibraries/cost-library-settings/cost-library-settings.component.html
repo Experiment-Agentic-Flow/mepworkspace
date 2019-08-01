@@ -150,9 +150,13 @@
             </div>
 
             <div class="d-flex flex-row centerVertical modal-input-outer-div">
-              <div id="type-center-name" class="flex-column align-self-center modal-input-div"
+                <div id="type-center-name" class="flex-column align-self-center modal-input-div"
                     i18n="@@CostLibrarySettingsComponent_PricingEnabled_InputHint">Cost center or location:</div>
-              <div id="center-name-text" class="flex-column"><input type="text" class="delete-textinput" [(ngModel)]="centerName"></div>
+                <div id="center-name-text" class="flex-column">
+                    <text-input [id]="'center-name'" [textInput]="centerNameInput" placeHolder=""
+                        [maxLength]="consts.maxLengths.costLibraryName + 1" [title]="toolTipCenterName"
+                        [escapeKeyReverts]="true"></text-input>
+                </div>
             </div>
 
             <div id="confirm-cancel-enable" class="modal-footer flex-row d-flex justify-content-between">
@@ -198,5 +202,5 @@
 
 <!-- For TypeScript strings -->
 <ng-container>
-        <span hidden id="removeCenterModal-remove" i18n="Input text remove@@CostLibrarySettingsComponent_Input_Remove">remove</span>
+    <span hidden id="removeCenterModal-remove" i18n="Input text remove@@CostLibrarySettingsComponent_Input_Remove">remove</span>
 </ng-container>
