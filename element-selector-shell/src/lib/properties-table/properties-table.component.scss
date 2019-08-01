@@ -1,5 +1,7 @@
 @import '../../../../../shared/styles/colors.scss';
 .no-wrap {
+  max-height: 80vh;
+  min-height: 80vh;
   flex-wrap: nowrap;
   ::ng-deep .dx-list-item,
   .dx-list .dx-empty-message {
@@ -7,6 +9,8 @@
   }
 }
 .property-container {
+  height: inherit;
+
   align-items: stretch;
   display: flex;
   flex: 1;
@@ -24,6 +28,22 @@
 }
 
 ::ng-deep .selectable-property {
+  .dx-list-search {
+    border: 1px solid $col_gray_1;
+  }
+
+  .dx-state-hover {
+    border: 1px solid $col_trimble_blue_mid;
+  }
+
+  .dx-texteditor-empty:not(.dx-state-hover) {
+    border: 1px solid $col_gray_1 !important ;
+  }
+
+  .dx-texteditor-empty.dx-state-hover {
+    border: 1px solid $col_trimble_blue_mid !important ;
+  }
+
   .dx-scrollable-wrapper {
     border: 1px solid $col_gray_1;
 
@@ -52,6 +72,7 @@
     height: 24px;
     border-radius: 0;
     line-height: 18px;
+    
     .dx-texteditor-input {
       padding: 0 6px;
       min-height: 22px;
@@ -79,8 +100,6 @@
 }
 
 ::ng-deep.dx-scrollable {
-  height: 68.84vh;
-
   .dx-list-item {
     .dx-item-content > div {
       text-overflow: ellipsis;
@@ -92,5 +111,10 @@
     .dx-list-node {
       line-height: 18px;
     }
+  }
+}
+.dx-empty-collection {
+  ::ng-deep .dx-list-search {
+    border: 1px solid $col_trimble_red;
   }
 }
