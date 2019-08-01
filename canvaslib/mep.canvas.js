@@ -32737,7 +32737,7 @@ var MEPCanvas = (function(self) {
             object.lockScalingX = false;
             object.lockScalingY = false;
           } else {
-            object.hasControls = false;
+            object.hasControls = object.hasBorders =  false;
             object.lockRotation = true;
             object.lockScalingX = true;
             object.lockScalingY = true;
