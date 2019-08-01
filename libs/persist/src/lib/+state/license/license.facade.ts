@@ -4,7 +4,7 @@ import { Store } from '@ngrx/store';
 
 import { LicenseState } from './license.reducer';
 import { licenseQuery } from './license.selectors';
-import { LoadLicense, LicenseSelected, LoadSingleLicense, CheckoutLicense, ValidateLicense, RequestTrial, RequestFeatureFlags, FeatureFlagIsAvailable } from './license.actions';
+import { LoadLicense, LicenseSelected, LoadSingleLicense, CheckoutLicense, ValidateLicense, RequestTrial, RequestFeatureFlags } from './license.actions';
 
 @Injectable({
   providedIn: 'root'
@@ -25,7 +25,6 @@ export class LicenseFacade {
   featureFlagsAcquired$ = this.store.select(licenseQuery.featureFlagsAcquired);
   featureFlagData$ = this.store.select(licenseQuery.featureFlagData);
   isUkLicenseFlag$ = this.store.select(licenseQuery.selectFlag("IsUKLicense"));
-  featureFlag$ = this.store.select(licenseQuery.featureFlag);
 
   constructor(private store: Store<{ license: LicenseState }>) {}
 
@@ -56,10 +55,6 @@ export class LicenseFacade {
 
   fetchFeatureFlags() {
     this.store.dispatch(new RequestFeatureFlags());
-  }
-
-  requestFeatureFlagIsAvailable(flag: string) {
-    this.store.dispatch(new FeatureFlagIsAvailable(flag));
   }
 
 }

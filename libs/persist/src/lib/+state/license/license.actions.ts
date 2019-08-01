@@ -25,9 +25,7 @@ export enum LicenseActionTypes {
   TrialRequestError = "[License] TrialRequestError",
   RequestFeatureFlags = "[License] RequestFeatureFlags",
   FeatureFlagSuccess = "[License] FeatureFlagSuccess",
-  FeatureFlagError = "[License] FeatureFlagError",
-  FeatureFlagIsAvailable = "[License] FeatureFlagIsAvailable",
-  FeatureFlagIsAvailableSuccess = "[License] FeatureFlagIsAvailableSuccess"
+  FeatureFlagError = "[License] FeatureFlagError"
 }
 
 export class LoadSingleLicense implements Action {
@@ -139,15 +137,8 @@ export class FeatureFlagError implements Action {
   readonly type = LicenseActionTypes.FeatureFlagError;
 }
 
-export class FeatureFlagIsAvailable implements Action{
-  readonly type = LicenseActionTypes.FeatureFlagIsAvailable;
-  constructor(public flagName: string){}
-}
 
-export class FeatureFlagIsAvailableSuccess implements Action{
-  readonly type = LicenseActionTypes.FeatureFlagIsAvailableSuccess;
-  constructor(public payload: boolean){}
-}
+
 
 export type LicenseAction = LoadLicense | LicenseLoaded
 | LicenseLoadError | LicenseSelected
@@ -156,7 +147,7 @@ export type LicenseAction = LoadLicense | LicenseLoaded
 | CheckoutLicense | LicenseCheckedOut | LicenseCheckoutError | CustomerClaimAdded
 | ValidateLicense | ValidationError | LicenseValid | RequestTrial
 | TrialRequestSuccess | TrialRequestError | RequestFeatureFlags
-| FeatureFlagSuccess | FeatureFlagError | FeatureFlagIsAvailable | FeatureFlagIsAvailableSuccess
+| FeatureFlagSuccess | FeatureFlagError
 
 
 export const fromLicenseActions = {
