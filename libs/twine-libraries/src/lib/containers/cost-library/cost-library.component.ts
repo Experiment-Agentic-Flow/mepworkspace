@@ -98,7 +98,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
             instance.library = LibraryDataVM.fromDto(libraryDto, systemWbsTypes, systemWbses, costTypes);
             this.selectedChipWbsTypes = this.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
             instance.setBreadcrumbs(this.library.name);
-            console.log("ngOnInit", this.library)
           }),
           err => console.log(err) // TODO: Handle error correctly.
       } else {
@@ -1018,7 +1017,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         (data: LibraryDataDto) => {
           this.library.lastModified = data.lastModified;
           this.library.lastModifiedBy = data.lastModifiedBy;
-          console.log("updateLastModified", data.lastModified)
         },
         error => console.log("Error getting library", error)
       );
