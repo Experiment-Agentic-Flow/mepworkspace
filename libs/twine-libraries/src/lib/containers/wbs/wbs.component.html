@@ -42,30 +42,31 @@
               >
               </primary-button>
             </section-header>
-            <div class="hierarchy-levels-label">Hierarchy Levels Applied:</div>
+            <div class="hierarchy-levels-label">Hierarchy Levels Applied<span class="levels-applied">: {{hierarchyLevelsApplied}}</span></div>
           </div>
         </div>
       </div>
     </div>
     <div class="row align-items-center"
     style="background-color: #F9F9FB; margin-left: 15px; margin-right: 15px; height: 50px;">
-    <div class="col-1" style="margin-left: 50px; font-size: 14px; margin-top: 8px; font-weight: 600;"
+    <div class="col-2 column-header" style="margin-left: 7px;"
       data-toggle="tooltip" data-placement="top">
     </div>
-    <div id="code" class="col-2" style="font-size: 14px; margin-top: 8px; font-weight: 600;" data-toggle="tooltip"
+    <div id="code" class="col-2 column-header" data-toggle="tooltip"
       data-placement="top" title="Code">
       Code
     </div>
-    <div id="description" class="col-5" style="font-size: 14px; margin-top: 8px; font-weight: 600;"
+    <div id="description" class="col-4 column-header" style="padding-left: 16px"
       data-toggle="tooltip" data-placement="top" title="Description">
       Description
     </div>
-    <div id="unit" class="col-1" style="font-size: 14px; margin-top: 8px; font-weight: 600;" data-toggle="tooltip"
+    <div id="unit" class="col-2 column-header" style="margin-left: 20px;" data-toggle="tooltip"
       data-placement="top" title="Unit">
       Unit
     </div>
     <div class="col-3"></div>
 </div>
+<wbs-items-container [isNewLevel]="isNewLevel"></wbs-items-container>
 <!-- For TypeScript strings -->
 <ng-container>
   <span hidden id="Generic_Wbses" i18n="@@Generic_Wbses">WORK BREAKDOWN STRUCTURES</span>

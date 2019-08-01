@@ -1,0 +1,21 @@
+.row-header {
+  background-color: #EAEAEF;
+}
+.row-header-new {
+  background-color: white;
+}
+.wbs-text-medium {
+  height: 26px;
+  margin: 7px 0 3px 0;
+  border: 0;
+  /* Chrome needs it */
+  outline: 0;
+  width: 100%;
+  color: #363545;
+  font-family: "Open Sans";
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+	line-height: 19px;
+}
