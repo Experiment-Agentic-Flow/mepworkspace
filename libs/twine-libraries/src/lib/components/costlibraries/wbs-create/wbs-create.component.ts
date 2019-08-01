@@ -122,7 +122,6 @@ export class WbsCreateComponent implements OnInit {
     }
   }
   createWbs() {
-    debugger;
     const wbsTypeDto = new WbsTypeDto();
     wbsTypeDto.name = this.name.value;
     wbsTypeDto.code = '111';
@@ -326,12 +325,10 @@ export class WbsCreateComponent implements OnInit {
     return true;
   }
   onSelect(text:TextInputComponent) {
-    debugger;
     this.hierarchy= text.id;
     this.hierarchyLevel = text.textInput;
   }
   validatehierarchyLevel(): boolean {
-    debugger;
     if (this.hierarchyLevel.dirty && this.hierarchyLevel.value != undefined) {
       let trim = this.hierarchyLevel.value.trim();
       if (this.hierarchyLevel.value != trim) this.hierarchyLevel.value = trim;
@@ -352,7 +349,6 @@ export class WbsCreateComponent implements OnInit {
   }
 
   validatehierarchyOnBlur(): boolean {
-    debugger;
     if( this.hierarchyLevel.errorCode!==''){
     this.focusHelper.requestFocusOnId(this.hierarchy);
     this.focusHelper.setFocusOnPendingId();
