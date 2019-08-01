@@ -12,16 +12,18 @@ export async function createNewEstimates(...estimateNames) {
 export async function createNewEstimate(estimateName) {
     await browser.waitForAngularEnabled(false);
     
-    const createEstimatePage = new CreateEstimatePopUpPage();
     const estimatesPage = new EstimatesPage();
-
-    await estimatesPage.navigate();
+    if(await browser.getCurrentUrl() !== EstimatesPage.pageUrl) {
+        await estimatesPage.navigate();
+    }
+    
     await estimatesPage.createEstimateButton.isDisplayed().then(() => {
         estimatesPage.clickCreateEstimateButton();
     }, () => {
         estimatesPage.clickCreateYourFirstEstimateButton();
     });
     
+    const createEstimatePage = new CreateEstimatePopUpPage();
     await createEstimatePage.enterEstimateName(estimateName);
     await createEstimatePage.selectImperialUnit();
     await createEstimatePage.saveEstimate();
@@ -31,9 +33,12 @@ export async function createNewEstimate(estimateName) {
 
 export async function deleteAllEstimates() {
     await browser.waitForAngularEnabled(true);
-    const estimatesPage = new EstimatesPage();
 
-    await estimatesPage.navigate();
+    const estimatesPage = new EstimatesPage();
+    if(await browser.getCurrentUrl() !== EstimatesPage.pageUrl) {
+        await estimatesPage.navigate();
+    }
+
     const allEstimateNameElements = await estimatesPage.getAllEstimateNameElements();
     for (let i = 0; i < allEstimateNameElements.length; i++) {
         const estimateName = await allEstimateNameElements[i].getText();

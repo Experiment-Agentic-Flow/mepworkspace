@@ -4,6 +4,9 @@ import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation
 import { BusyIndicatorPage } from '../../common/pages/busy-indicator.page';
 import { DeleteDrawingPopUpPage } from './delete-drawing-pop-up.page';
 import { PreviewImagePopUpPage } from './preview-image-pop-up.page';
+const path = require('path');
+
+const pathToDrawings = '../../../../test-data/pdf-drawings/';
 
 export class DrawingsPage {
     static pageURL = browser.baseUrl + '/drawings';
@@ -283,6 +286,25 @@ export class DrawingsPage {
     clickDrawingThumbnail(rowNumber): any {
         browser.actions().mouseMove(this.drawingList);
         this.getPreviewImageExpandIcon(rowNumber).click();
+    }
+
+    async uploadSingleFile(drawingName: string) {
+        const isWaitForAngularEnabled = await browser.waitForAngularEnabled();
+        await browser.waitForAngularEnabled(false);
+    
+        const drawingFilePath = path.resolve(__dirname, pathToDrawings + this.ensureFileExtension(drawingName));
+    
+        await this.uploadSelectedFilesInput.clear();
+        await this.uploadSelectedFilesInput.sendKeys(drawingFilePath);
+        const convertingSpinner = this.drawingConverting;
+        await browserWaitUntilVisibilityOf(convertingSpinner, 1500000);
+        await browserWaitUntilInvisibilityOf(convertingSpinner, 1500000);
+    
+        await browser.waitForAngularEnabled(isWaitForAngularEnabled);
+    }
+
+    ensureFileExtension(filename: string) {
+        return filename.indexOf('.pdf') > 0 ? filename : filename.concat('.pdf');
     }
 }
 

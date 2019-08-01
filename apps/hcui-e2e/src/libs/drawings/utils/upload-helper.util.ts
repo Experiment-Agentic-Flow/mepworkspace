@@ -41,7 +41,7 @@ export async function uploadSingleFile(drawingName: string) {
     await drawingsPage.uploadSelectedFilesInput.sendKeys(drawingFilePath);
     const convertingSpinner = drawingsPage.drawingConverting;
     await browserWaitUntilVisibilityOf(convertingSpinner, 1500000);
-    await browserWaitUntilVisibilityOf(convertingSpinner, 1500000);
+    await browserWaitUntilInvisibilityOf(convertingSpinner, 1500000);
 
     await browser.waitForAngularEnabled(isWaitForAngularEnabled);
 }

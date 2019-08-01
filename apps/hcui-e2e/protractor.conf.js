@@ -14,13 +14,12 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
-    //'./src/**/libs/common/specs/busy-indicator-tests.e2e-spec.ts'
-    //'./src/**/estimates/specs/secondary-navigation-on-estimates-page-tests.e2e-spec.ts',
+    //'./src/**/estimates/specs/redirect-to-takeoff-opening-estimates-basic-tests.e2e-spec.ts',
     //'./src/**/estimates/specs/tile-thumbnail-tests.e2e-spec.ts'
   ],
 
   suites: {
-    //Common : './src/**/common/specs/*.e2e-spec.ts',
+    Common : './src/**/common/specs/*.e2e-spec.ts',
     //Drawings :  './src/**/drawings/specs/*.e2e-spec.ts',
     //PricedItems: './src/**/pricedItems/specs/**/*.e2e-spec.ts',
     //UnGroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',
