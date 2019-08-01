@@ -96,22 +96,6 @@ const featureFlagData = createSelector(
   }
 )
 
-const selectFlag = (flagKey: string) => createSelector(
-  getLicenseState,
-  featureFlagsAcquired,
-  (state: LicenseState, acquired) => {
-    let flag = false;
-    if(acquired) {
-      state.featureFlags.forEach(function(item){
-        if(item === flagKey){
-          flag = true;
-        }
-      })
-    }
-    return flag;
-  }
-)
-
 export const licenseQuery = {
   getLoaded,
   getError,
@@ -126,6 +110,5 @@ export const licenseQuery = {
   trialRequestSucceeded,
   trialExpired,
   featureFlagsAcquired,
-  featureFlagData,
-  selectFlag
+  featureFlagData
 };
