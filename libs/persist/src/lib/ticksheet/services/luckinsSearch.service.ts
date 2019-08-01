@@ -13,7 +13,7 @@ import { flatMap, catchError } from 'rxjs/operators';
 @Injectable({
   providedIn: 'root'
 })
-export class LuckinsticksheetService implements TicksheetBaseService {
+export class LuckinsSearch implements TicksheetBaseService {
   private itemToSearch: BehaviorSubject<string> = new BehaviorSubject(null);
   onItemToSearch = this.itemToSearch.asObservable();
 

@@ -6,7 +6,7 @@ import { EstimatesFacade } from './+state/estimates/estimates/estimates.facade';
 import { LogsFacade } from '@hcworkspace/logger';
 import { LicenseFacade } from './+state/license/license.facade';
 import { TicksheetBaseService } from './ticksheet/services/factory/ticksheetBaseService';
-import { LuckinsticksheetService } from './ticksheet/services/luckinsticksheet.service';
+import { LuckinsSearch } from './ticksheet/services/luckinsSearch.service';
 import { HttpClient } from '@angular/common/http';
 import { TicksheetService } from './ticksheet/services/ticksheet.service';
 
@@ -57,7 +57,7 @@ export class PersistModule {
       });
 
       if(isUkLicence) {
-        factory = new LuckinsticksheetService(config, httpClient, estimatesFacade, logsFacade);
+        factory = new LuckinsSearch(config, httpClient, estimatesFacade, logsFacade);
       } else {
         factory = new TicksheetService(config, httpClient, estimatesFacade, logsFacade);
       }
