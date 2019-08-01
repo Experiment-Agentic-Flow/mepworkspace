@@ -38,6 +38,10 @@ describe('AdminpicklistComponent', () => {
       systemsSentToUpdate(e) {},
       systemsCheckReordered(e) {},
       picklistsCheckReordered(e) {},
+      picklistsCheckPublished(e) {},
+      allPicklistsSentToUpdate(e) {},
+      picklistSentToDelete(e) {},
+      picklistsCheckRevertChanges(e) {},
       partCheckCrud(e) {},
     };
 
@@ -183,6 +187,8 @@ it('should reset on discard dirty', () => {
   component.onDiscardDirtyPicklists(null);
   fixture.detectChanges();
   expect(component.systems).toBeDefined();
+  expect(component.allpicklists).toBeDefined();
+  expect(component.systems).toBeDefined(); 
 });
 
 it('should get detail on add item', () => {
