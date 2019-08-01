@@ -28,7 +28,9 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   public description: TextInputLogic;
 
   @Input() isNewLevel: Boolean;
-  levelGroup: HierarchyLevelsGroup[] = [];
+  levelGroup: HierarchyLevels[] = [];
+  public hierarchyLevelsGroupObj: HierarchyLevels;
+  level: HierarchyLevels[] = [];
 
   constructor() {
     this.description = new TextInputLogic();
@@ -39,35 +41,41 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     moreMenuItems.key = MoreKeys.Delete;
     this.moreMenuItems.push(moreMenuItems);
 
-    const initalLevels = this.createMockWbsLevels();
+    this.level = this.createInitalWbsLevels();
 
-    const hierarchyLevelsGroupObj = new HierarchyLevelsGroup();
-    hierarchyLevelsGroupObj.levels = initalLevels;
+    const hierarchyLevelsGroupObj = new HierarchyLevels();
+    hierarchyLevelsGroupObj.childrenLevels = this.level;
 
     this.levelGroup.push(hierarchyLevelsGroupObj);
   }
 
-  createMockWbsLevels(): HierarchyLevel[] {
+  createInitalWbsLevels(): HierarchyLevels[] {
     const wbsLevels = [];
-    let hierarchyMockLevel = new HierarchyLevel();
-    hierarchyMockLevel.id = 1;
-    hierarchyMockLevel.name = new TextInputLogic();
-    hierarchyMockLevel.name.value = 'Division';
-    wbsLevels.push(hierarchyMockLevel);
-
-    hierarchyMockLevel = new HierarchyLevel();
-    hierarchyMockLevel.id = 2;
-    hierarchyMockLevel.name = new TextInputLogic();
-    hierarchyMockLevel.name.value = 'Major';
-    wbsLevels.push(hierarchyMockLevel);
-
-    hierarchyMockLevel = new HierarchyLevel();
-    hierarchyMockLevel.id = 3;
-    hierarchyMockLevel.name = new TextInputLogic();
-    hierarchyMockLevel.name.value = 'Minor';
-    wbsLevels.push(hierarchyMockLevel);
-
+    let hierarchyInitalLevel = new HierarchyLevels();
+    hierarchyInitalLevel.id = 1;
+    hierarchyInitalLevel.name = new TextInputLogic();
+    hierarchyInitalLevel.name.value = 'Division';
+    wbsLevels.push(hierarchyInitalLevel);
     return wbsLevels;
+  }
+
+  childLevelsEventHander($event) {
+    this.level = this.childWbsLevels();
+
+    const hierarchyLevelsGroupObj = new HierarchyLevels();
+    hierarchyLevelsGroupObj.childrenLevels = this.level;
+
+    this.levelGroup.push(hierarchyLevelsGroupObj);
+  }
+
+  childWbsLevels(): HierarchyLevels[] {
+    const childWbsLevels = [];
+    let hierarchyChildLevels = new HierarchyLevels();
+    hierarchyChildLevels.id = 2;
+    hierarchyChildLevels.name = new TextInputLogic();
+    hierarchyChildLevels.name.value = 'Major';
+    childWbsLevels.push(hierarchyChildLevels);
+    return childWbsLevels;
   }
 
   ngAfterViewChecked() {}
@@ -81,13 +89,22 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
 
   addLevel() {
     if (!this.adding) {
-      const newWbsLevel = this.createMockWbsLevels();
-      const hierarchyLevelsGroupObj = new HierarchyLevelsGroup();
-      hierarchyLevelsGroupObj.levels = newWbsLevel;
+      let hierarchyInitalLevel = new HierarchyLevels();
+      hierarchyInitalLevel.id = 3;
+      hierarchyInitalLevel.name = new TextInputLogic();
+      hierarchyInitalLevel.name.value = 'Division1';
+
+      this.level = [];
+
+      this.level.push(hierarchyInitalLevel);
+
+      const hierarchyLevelsGroupObj = new HierarchyLevels();
+      hierarchyLevelsGroupObj.childrenLevels = this.level;
 
       this.levelGroup.push(hierarchyLevelsGroupObj);
     }
   }
+
   moreClicked(key: string, wbs: WbsVM) {
     if (key == 'delete') {
       alert('TODO: delete wbs');
@@ -106,9 +123,10 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 }
 
-export class HierarchyLevelsGroup {
-  levels: HierarchyLevel[] = [];
-  name: TextInputLogic;
+export class HierarchyLevels {
   id: number;
+  name: TextInputLogic;
   label: string;
+  childrenLevels: HierarchyLevel[] = [];
+  code: string;
 }

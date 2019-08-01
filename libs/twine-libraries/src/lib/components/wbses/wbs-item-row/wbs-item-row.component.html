@@ -7,17 +7,18 @@
     <div class="col-2">
       <div class="row">
         <div class="col-auto">
-        <icon-button
-          fontIcon="true"
-          icon="chevron_right"
-          pressedIcon="chevron_down"
-          [shouldShowCircle]="true"
-          style="position: relative">
-        </icon-button>
-      </div>
+          <icon-button
+            fontIcon="true"
+            icon="chevron_right"
+            pressedIcon="chevron_down"
+            [shouldShowCircle]="true"
+            style="position: relative"
+          >
+          </icon-button>
+        </div>
 
         <div class="wbs-text-medium col p-0">
-          {{wbsLevel.name.value}}
+          {{ wbsLevel.name.value }}
         </div>
       </div>
     </div>
@@ -82,10 +83,12 @@
         </combo-box>
       </div>
     </div>
-    <div class="col-1 h-100" style="display: flex; align-items: center; justify-content: center"> <div style="display: flex;" >
-      <i class="ticons ticons-add_circle pr-1" style= "font-size: 21px; color: #176aaf"></i>
-      <span >Level {{wbsLevel.id + 1}}</span>
-    </div></div>
+    <div class="col-1 h-100" style="display: flex; align-items: center; justify-content: center">
+      <div *ngIf="wbsLevel.id < 2" style="display: flex; cursor: pointer;" (click)="addChildLevels()">
+        <i class="ticons ticons-add_circle pr-1" style="font-size: 21px; color: #176aaf"></i>
+        <span>Level {{ wbsLevel.id + 1 }}</span>
+      </div>
+    </div>
 
     <div class="col-1 pr-1 pl-0" style="float: right; cursor: pointer; text-align: right;">
       <!-- TODO: More Button -->
