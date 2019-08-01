@@ -21,7 +21,7 @@ describe('Delete multiple drawings tests', () => {
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
         await createNewEstimate(estimateName);
-        uploadMultipleFiles(3, 'E3.04 Level 4 Lighting Plan.pdf', 'E4.05 Roof Level Power Plan.pdf','4PagePDF.pdf');
+        uploadMultipleFiles('E3.04 Level 4 Lighting Plan.pdf', 'E4.05 Roof Level Power Plan.pdf','4PagePDF.pdf');
         done();
     })
 

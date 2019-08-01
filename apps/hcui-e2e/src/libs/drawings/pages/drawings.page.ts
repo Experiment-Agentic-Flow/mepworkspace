@@ -1,4 +1,4 @@
-import { browser, by, protractor } from 'protractor';
+import { browser, by, protractor, ElementFinder } from 'protractor';
 import { browserWaitUntilInvisibilityOf, browserWaitUntilVisibilityOf, browserWaitUntilElementIsClickable, browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
 import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
 import { BusyIndicatorPage } from '../../common/pages/busy-indicator.page';
@@ -6,6 +6,7 @@ import { DeleteDrawingPopUpPage } from './delete-drawing-pop-up.page';
 import { PreviewImagePopUpPage } from './preview-image-pop-up.page';
 
 export class DrawingsPage {
+    static pageURL = browser.baseUrl + '/drawings';
     drawingList = browser.element(by.id('drawing-list'));
     allDrawingsInTheDrawingList = this.drawingList.all(by.className('dx-item dx-list-item'));
     searchBox = this.drawingList.element(by.className('dx-texteditor-input'));
@@ -18,11 +19,12 @@ export class DrawingsPage {
     continueWithoutDrawingsLink = browser.element(by.id('no-drawings-systems-link'));
     drawingEditor = browser.element(by.id('drawingEditor'));
     editDrawingInput = browser.element(by.css('[data-test="drawing-name-input"]'));
+    drawingConverting = browser.element(by.css('[data-test="drawing-converting-indicator"]'));
 
     getDrawingRowElement(rowNumber): any { return this.drawingList.element(by.id('drawing_' + rowNumber)); };
     getDrawingThumbnailElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('img[data-test="drawing-thumbnail"]')); };
     getDrawingNameElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('div[data-test="drawing-name"]')); };
-    getDrawingUploadDateTimeElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('div[data-test="drawing-upload-date"]')); }
+    getDrawingUploadDateTimeElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('div[data-test="drawing-upload-date"]'));}
     getEditDrawingButtonElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('i[data-test="drawing-begin-edit-button"]')); };
     getEditDrawingNameInputBoxElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('[data-test="drawing-name-input"]')); };
     getDeleteDrawingButtonElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('[data-test="drawing-delete-button"]')); };
@@ -30,6 +32,11 @@ export class DrawingsPage {
     getBlankDrawingNameErrorMessageElement(rowNumber) { return this.getDrawingRowElement(rowNumber).element(by.className('text-danger')); }
     getPreviewContainer(rowNumber) { return this.getDrawingRowElement(rowNumber).element(by.css('[data-test="preview-container"]')); }
     getPreviewImageExpandIcon(rowNumber) { return this.getPreviewContainer(rowNumber).element(by.css('i[class$="thumbnail-expand"]')) }
+
+    async navigate() {
+       await browser.get(browser.baseUrl + '/drawings');
+       await browserWaitUntilVisibilityOf(this.browseFilesButton, 20000)
+    }
 
     getFirstDrawingThumbnailUrlOnDrawingsList(): Promise<string> {
         return this.getDrawingThumbnailElement(0).getAttribute('src');
@@ -85,9 +92,9 @@ export class DrawingsPage {
         })
     }
 
-    dragAndDropFromTo(sourceRowNo, destinationRowNo): any {
-        browser.executeScript('arguments[0].scrollIntoView()', this.allReorderDrawingIcons.get(sourceRowNo));
-        browser.actions().dragAndDrop(this.allReorderDrawingIcons.get(sourceRowNo), this.allReorderDrawingIcons.get(destinationRowNo)).perform();
+    async dragAndDropFromTo(sourceRowNo, destinationRowNo) {
+        await browser.executeScript('arguments[0].scrollIntoView()', this.allReorderDrawingIcons.get(sourceRowNo));
+        await browser.actions().dragAndDrop(this.allReorderDrawingIcons.get(sourceRowNo), this.allReorderDrawingIcons.get(destinationRowNo)).perform();
     }
 
     getNumberOfDisplayedReorderDrawingIcons(): any {
@@ -119,8 +126,7 @@ export class DrawingsPage {
 
     clickBackToEstimatesButton() {
         const secondaryNavigationPage = new SecondaryNavigationPage();
-        secondaryNavigationPage.clickEstimateLink();
-        browserWaitUntilUrlIs(browser.baseUrl + '/estimates', 200000);
+        return secondaryNavigationPage.clickEstimateLink();
     }
 
     clickDrawingName(rowNumber) {

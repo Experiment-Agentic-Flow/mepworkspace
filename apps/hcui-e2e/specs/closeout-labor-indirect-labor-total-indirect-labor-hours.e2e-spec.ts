@@ -44,7 +44,7 @@ describe('Closeout Labor Indirect Labor Edit Description HON-1698', () => {
 
             closeoutHelper.closeoutLaborIndirectLaborTotalIndirectLaborHours();
 
-            expect(closeoutHelper.verifyCSloseoutLaborIndirectLaborTotalIndirectLaborHours()).toBe('66.666');
+            expect(closeoutHelper.verifyCloseoutLaborIndirectLaborTotalIndirectLaborHours()).toBe('66.666');
              
     });
     

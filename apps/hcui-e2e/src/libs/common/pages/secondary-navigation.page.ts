@@ -1,5 +1,5 @@
-import { browser, by, ExpectedConditions } from 'protractor';
-import { browserWaitUntilUrlIs, browserWaitUntilVisibilityOf } from '../../../libs/common/utils/browser-wait-helper.util';
+import { browser, by, ExpectedConditions, protractor } from 'protractor';
+import { browserWaitUntilUrlIs } from '../../../libs/common/utils/browser-wait-helper.util';
 
 export class SecondaryNavigationPage {
     estimateLink = browser.element(by.id('btnBackEstimates'));
@@ -17,7 +17,7 @@ export class SecondaryNavigationPage {
 
     clickEstimateLink(): any {
         this.estimateLink.click();
-        browserWaitUntilUrlIs(browser.baseUrl + '/estimates', 120000);
+        return browserWaitUntilUrlIs(browser.baseUrl + '/estimates', 120000);
     }
 
     clickDrawingsLink(): any {
@@ -41,47 +41,4 @@ export class SecondaryNavigationPage {
         const ticksheetUrl = ExpectedConditions.urlIs(browser.baseUrl + '/ticksheet');
         browser.wait(ExpectedConditions.or(takeoffUrl, ticksheetUrl), 10000);
     }
-    
-    isSecondaryNavRowDisplayed() : any {
-        this.secondaryNavRow.isDisplayed().then(()=>{
-            return true;
-        },()=>{
-            return false
-        })
-    }
-
-    isDrawingLinkDisplayed(): any {
-        this.drawingsLink.isDisplayed().then(()=>{
-            return true;
-        },()=>{
-            return false
-        })
-    }
-
-    isSystemsLinkDisplayed() : any {
-        this.systemsLink.isDisplayed().then(()=>{
-            return true;
-        },()=>{
-            return false
-        })
-    }
-
-    isTicksheetLinkDisplayed() : any {
-        this.ticksheetLink.isDisplayed().then(()=>{
-            return true;
-        },()=>{
-            return false
-        })
-    }
-
-    isTakeoffLinkDisplayed() : any {
-        this.takeoffLink.isDisplayed().then(()=>{
-            return true;
-        },()=>{
-            return false
-        })
-    }
-
-
-
 }

@@ -5,6 +5,8 @@ import { HoneycombIndexPage } from '../../../app/pages/honeycomb-index.page';
 import { BusyIndicatorPage } from '../../common/pages/busy-indicator.page';
 
 export class EstimatesPage {
+    static pageUrl = browser.baseUrl + '/estimates';
+
     createYourFirstEstimateButton = browser.element(by.id('btnCreateEstimate'));
     createEstimateButton = browser.element(by.id('estimate-create-button'));
     estimateFilterBox = browser.element(by.id('estimate-filter-box'));
@@ -22,8 +24,13 @@ export class EstimatesPage {
     getDeleteEstimateButtonElement(estimateName) : any { return this.getEstimateCardElement(estimateName).element(by.css('[data-test="estimate-delete"]'))}
     getImageElementDisplayedOnEstimateCard(estimateName) : any { return this.getEstimateCardElement(estimateName).element(by.css('img'))}
 
-    navigate(): Promise<any> {
-       return <any>browser.get(browser.baseUrl + '/estimates');
+    async navigate() {
+       await browser.get(EstimatesPage.pageUrl);
+       const ec = browser.ExpectedConditions;
+       await <any>browser.wait(ec.or(
+            ec.visibilityOf(this.createYourFirstEstimateButton),
+            ec.visibilityOf(this.createEstimateButton)
+        ), 20000)
     }
 
     isBusyIndicatorDisplayedOnEstimatesPage() : any {
@@ -109,7 +116,7 @@ export class EstimatesPage {
         await this.getEstimateCardElement(estimateName).click();
         
         const until = protractor.ExpectedConditions;
-        await browser.wait(until.presenceOf(indexPage.selectedEstimateName));
+        await browser.wait(until.presenceOf(indexPage.selectedEstimateName), 1000);
     }
 
     clickCreateYourFirstEstimateButton(): any {

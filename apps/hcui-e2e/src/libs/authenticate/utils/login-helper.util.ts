@@ -4,12 +4,16 @@ import { LoginPage } from '../pages/login.page';
 import { browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
 import { CustomersPage } from '../../../app/pages/customers.page';
 import { TermsOfServicePage } from '../../../app/pages/terms-of-service.page';
+import { EstimatesPage } from '../../estimates/pages/estimates.page';
 
 export async function loginIfUserIsNotAlreadyLoggedIn() {
+    const isWaitForAngularEnabled = await browser.waitForAngularEnabled();
+    await browser.waitForAngularEnabled(false);
+
     const honeycombIndexPage = new HoneycombIndexPage();
     const customersPage = new CustomersPage();
     const termsOfServicePage = new TermsOfServicePage();
-
+    
     try {
         await honeycombIndexPage.userSettings.isDisplayed();
     }
@@ -18,16 +22,23 @@ export async function loginIfUserIsNotAlreadyLoggedIn() {
         await browser.driver.get(browser.baseUrl);
         const loginPage = new LoginPage();
         await loginPage.login(browser.params.login.username, browser.params.login.password);
+        
         const currentUrl = await browser.getCurrentUrl();
-        if(currentUrl === browser.baseUrl + '/customers') 
-        {
-            await customersPage.selectCustomer(process.env.E2E_USER_CUSTOMER_NAME);  
-            await browserWaitUntilUrlIs(browser.baseUrl + '/estimates', 120000);
-        } 
-        if(currentUrl === browser.baseUrl + '/eula'){
+        if(currentUrl === TermsOfServicePage.pageUrl){
             await termsOfServicePage.clickAcceptButton();  
-        }         
+        }
+
+        const until = browser.ExpectedConditions;
+        const isCustomers = await <any>browser.wait(until.urlIs(CustomersPage.pageUrl), 5000).catch(()=>{});
+        if(isCustomers) 
+        {
+            await customersPage.selectCustomer(browser.params.login.customerName);  
+        }
+
+        await browserWaitUntilUrlIs(EstimatesPage.pageUrl, 60000);
     }
+
+    await browser.waitForAngularEnabled(isWaitForAngularEnabled);
 }
 
 

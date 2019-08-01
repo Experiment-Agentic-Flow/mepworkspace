@@ -11,7 +11,6 @@ import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-he
 import { RetryHelper } from "../../../../../../../../common_e2e_files/utils/retryHelper.util";
 
 describe('Grouped Priced Items - Multi level grouping Tests', () => {
-    browser.waitForAngularEnabled(false);
 
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
