@@ -18,19 +18,25 @@ xdescribe('WbsComponent', () => {
 
   beforeEach(async(() => {
     const systemWbsesFacadeStub = <any>{
-      get createdWbsType$() { return of([]); },
+      get createdWbsType$() {
+        return of([]);
+      },
 
-      loadAllSystemWbses() { },
-    }
+      loadAllSystemWbses() {}
+    };
 
     TestBed.configureTestingModule({
-      imports:[RouterTestingModule,MatIconModule,FormsModule, HttpClientModule,TwineCommonModule, StoreModule.forRoot({})],
+      imports: [
+        RouterTestingModule,
+        MatIconModule,
+        FormsModule,
+        HttpClientModule,
+        TwineCommonModule,
+        StoreModule.forRoot({})
+      ],
       declarations: [WbsComponent, WbsItemsContainerComponent, WbsItemRowComponent],
-      providers: [{provide: Store},
-                  {provide: SystemwbsesFacade,  useFactory: () => systemWbsesFacadeStub},
-                 ]
-    })
-    .compileComponents();
+      providers: [{ provide: Store }, { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub }]
+    }).compileComponents();
   }));
 
   beforeEach(() => {

@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 import { DropdownItem } from '../../../common/BaseDropdown';
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
@@ -44,7 +44,7 @@ export class WbsItemRowComponent implements OnInit {
     sampleUnits.name = 'Unit 1';
     this.units.push(sampleUnits);
     sampleUnits = new MockUnits();
-    sampleUnits.name = "Unit 2";
+    sampleUnits.name = 'Unit 2';
     this.units.push(sampleUnits);
   }
 
@@ -53,8 +53,6 @@ export class WbsItemRowComponent implements OnInit {
     moreMenuItems.key = MoreKeys.Delete;
     this.moreItems.push(moreMenuItems);
   }
-
-  ngOnChanges(changes: SimpleChanges): void {}
 
   applyNameChanges() {
     this.SaveOrUpdate();
@@ -98,12 +96,6 @@ export class WbsItemRowComponent implements OnInit {
 
       //TODO: save wbs
 
-      // this.costTypesFacade.createCostType(costTypeDto);
-      // this.costTypesFacade.createdId$.subscribe(createdId => {
-      //   if (createdId && this.costType.id == null)
-      //     this.costType.id = createdId.toString();
-      // });
-
       this.onNewRow.emit(this.wbs.id);
     } else {
       const nameof = <T>(name: keyof T) => name;
@@ -144,7 +136,6 @@ export class WbsItemRowComponent implements OnInit {
 
     //TODO: update wbs
 
-    // this.costTypesFacade.editCostType(this.costType, patch);
     this.onUpdatedRow.emit(this.wbs);
   }
 
@@ -282,8 +273,8 @@ export class WbsItemRowComponent implements OnInit {
     }
   }
 
-  addChildLevels(){
-    this.childLevels.emit()
+  addChildLevels() {
+    this.childLevels.emit();
   }
 }
 

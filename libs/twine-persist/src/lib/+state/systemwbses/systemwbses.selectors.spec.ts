@@ -16,7 +16,7 @@ describe('Systemwbses Selectors', () => {
       order: number,
       parentWorkBreakDownTypeId: string,
       rootWorkBreakDownTypeId: string
-    ): WbsTypeEntities => ([]);
+    ): WbsTypeEntities => [];
     storeState = {
       systemwbses: {
         wbsTypeList: [

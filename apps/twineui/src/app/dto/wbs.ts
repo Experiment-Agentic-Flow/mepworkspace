@@ -12,8 +12,4 @@ export class WbsDto {
     unit: string;
     parentWorkBreakDownId: string;
     workBreakDownTypeId: string;
-
-    get isNewParentWbs(): boolean {
-      return this.id == undefined;
-  }
 }

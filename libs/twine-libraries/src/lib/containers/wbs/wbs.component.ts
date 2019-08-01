@@ -15,8 +15,7 @@ export class WbsComponent implements OnInit, OnDestroy {
   wbsTableName: string;
   hierarchyLevelsApplied: number;
 
-  constructor(private systemWbsesFacade: SystemwbsesFacade) {
-  }
+  constructor(private systemWbsesFacade: SystemwbsesFacade) {}
 
   ngOnInit() {
     this.systemWbsSub = this.systemWbsesFacade.createdWbsType$.subscribe(createdWbsType => {
