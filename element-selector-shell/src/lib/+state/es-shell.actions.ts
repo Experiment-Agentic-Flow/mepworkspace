@@ -7,6 +7,10 @@ import {
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { SelectableProperties } from '@contentselectorworkspacenew/es/util';
 
+export const InitiliazeTreeView = createAction(
+  '[TreeView] InitiliazeValues'
+);
+
 export const changeDiscipline = createAction(
   '[Filters] ChangeDiscipline',
   props<{ newDiscipline: string }>()
