@@ -62,11 +62,13 @@ p.card-text {
 }
 
 .modal-title {
-    font-size: 18px;
+    font-size: 24px;
     font-weight: 600;
     color: #363545;
 }
 .modal-content{
+    font-size: 12px;
+    color: #6A6976;
     border: 1px solid rgba(0, 0, 0, 0.06);
     border-radius: 0px;
 }
@@ -79,7 +81,7 @@ p.card-text {
 
 .delete-textinput{
     height: 48px;
-    width: 154px;
+    width: 160px;
     border: 1px solid #dcdcdd;
     box-shadow: 0px 0px 1px 0px #dcdcdd;
     padding-left: 12px;
