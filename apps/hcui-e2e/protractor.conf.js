@@ -14,6 +14,8 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
+    //'./src/**/common/specs/busy-indicator-tests.e2e-spec.ts'
+    //'./src/**/estimates/specs/filtering-estimates-tests.e2e-spec.ts'
     //'./src/**/estimates/specs/redirect-to-takeoff-opening-estimates-basic-tests.e2e-spec.ts',
     //'./src/**/estimates/specs/tile-thumbnail-tests.e2e-spec.ts'
   ],
