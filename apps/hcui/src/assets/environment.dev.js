@@ -35,5 +35,7 @@
     window.__environment.productSKU = "SUB-TRUEST-12M";
     window.__environment.trialproductSKU = "SOF-TRUEST-TRIAL";
 
+    window.__environment.luckinsURI = "https://dev-services.trimbleplatform.ninja/luckinsservice";
+
 
 }(this));
