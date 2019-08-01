@@ -4,12 +4,16 @@ import { TestBed } from '@angular/core/testing';
 import { NxModule } from '@nrwl/nx';
 import { StoreModule, Store } from '@ngrx/store';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { LuckinsticksheetService } from './luckinsticksheet.service';
+import { LuckinsSearch } from './luckinsSearch.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { MeasurementSystem } from '../../+state/estimates/estimates/estimates.reducer';
 import { FittingDataFilter } from '../../item/models/fittingDataFilter.model';
+import { PersistConfig } from '../../config/models/PersistConfig';
+import { PersistConfigService } from '../../config/services/persist-config.service';
 
-fdescribe('Luckins TicksheetService', () => {
+const config: PersistConfig = <any>{};
+
+describe('LuckinsSearchService', () => {
   const estimatesFacadeStub: EstimatesFacade = <any>{
     get loaded$() {
       return of();
@@ -29,7 +33,8 @@ fdescribe('Luckins TicksheetService', () => {
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), HttpClientTestingModule],
       providers: [
-        LuckinsticksheetService,
+        LuckinsSearch,
+        { provide: PersistConfigService, useFactory: () => config },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         { provide: LogsFacade }
@@ -37,13 +42,15 @@ fdescribe('Luckins TicksheetService', () => {
     }));
 
   it('should be created', () => {
-    const service: LuckinsticksheetService = TestBed.get(LuckinsticksheetService);
+    const service: LuckinsSearch = TestBed.get(LuckinsSearch);
     expect(service).toBeTruthy();
   });
 
   it('should getContentData()', () => {
-    const service: LuckinsticksheetService = TestBed.get(LuckinsticksheetService);
+    const service: LuckinsSearch = TestBed.get(LuckinsSearch);
     const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+    config.luckinsURI = "https://dev-services.trimbleplatform.ninja/luckinsservice"
 
     const estimatesFacade = TestBed.get(EstimatesFacade);
     const estimatesFacadeSpy = spyOnProperty(estimatesFacade, 'selectedEstimateMeasurementSystem$').and.returnValue(
@@ -64,9 +71,9 @@ fdescribe('Luckins TicksheetService', () => {
 
     result.subscribe();
 
-    const testRequest = httpTestingController.expectOne("https://dev-services.trimbleplatform.ninja/luckinsservice/consumer");
+    const testRequest = httpTestingController.expectOne(config.luckinsURI + '/consumer');
     expect(testRequest.request.method).toEqual('POST');
-    expect(testRequest.request.url).toEqual('https://dev-services.trimbleplatform.ninja/luckinsservice/consumer');
+    expect(testRequest.request.url).toEqual(config.luckinsURI + '/consumer');
 
     expect(estimatesFacadeSpy).toHaveBeenCalled();
   });
