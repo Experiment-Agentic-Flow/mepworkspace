@@ -118,16 +118,17 @@ export class EstimatesPage {
         await browser.wait(until.presenceOf(indexPage.selectedEstimateName), 1000);
     }
 
-    clickCreateYourFirstEstimateButton(): any {
+    async clickCreateYourFirstEstimateButton() {
         const createEstimatePage = new CreateEstimatePopUpPage();
-
         this.createYourFirstEstimateButton.click();
+
         return browserWaitUntilVisibilityOf(createEstimatePage.createEstimatePopup, 1000);
     }
 
-    clickCreateEstimateButton(): any {
+    async clickCreateEstimateButton() {
         const createEstimatePage = new CreateEstimatePopUpPage();
         this.createEstimateButton.click();
+
         return browserWaitUntilVisibilityOf(createEstimatePage.createEstimatePopup, 1000);
     }
 }

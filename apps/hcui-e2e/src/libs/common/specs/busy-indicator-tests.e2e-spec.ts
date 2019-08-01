@@ -1,7 +1,6 @@
 import { browser } from 'protractor';
 import { createNewEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util'
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
-import { uploadMultipleFiles, uploadFilesOneByOne } from '../../drawings/utils/upload-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { DrawingsPage } from '../../drawings/pages/drawings.page';
 import { generateUniqueName } from '../utils/name-helper.util';
@@ -22,15 +21,15 @@ describe('BusyIndicatorOnEstimatePageTests :', () => {
     afterAll(() => {
     });
 
-    it('Test 1 - ensure that when navigating back to estimates from drawings page with no drawings, busy indicator is displayed', () => {
-        drawingsPage.clickBackToEstimatesButton();
+    it('Test 1 - ensure that when navigating back to estimates from drawings page with no drawings, busy indicator is displayed', async () => {
+        await drawingsPage.clickBackToEstimatesButton();
         
-        expect(estimatesPage.isBusyIndicatorDisplayedOnEstimatesPage()).toBe(true);
+        await expect(estimatesPage.isBusyIndicatorDisplayedOnEstimatesPage()).toBe(true);
     });
 
-    it('Test 2 - ensure that when an empty estimate is opened busy indicator is displayed', () => {
-        estimatesPage.clickOnEstimate(estimateName);
-        expect(estimatesPage.isBusyIndicatorDisplayedOnEstimatesPage()).toBe(true);
+    it('Test 2 - ensure that when an empty estimate is opened busy indicator is displayed', async () => {
+        await estimatesPage.clickOnEstimate(estimateName);
+        await expect(estimatesPage.isBusyIndicatorDisplayedOnEstimatesPage()).toBe(true);
     });
 
     it('Test 3 - ensure that busy indicator is displayed when navigating back to estimates from the drawings page when a drawing exists', async () => {
@@ -53,8 +52,8 @@ describe('BusyIndicatorOnEstimatePageTests :', () => {
         expect(drawingsPage.isBusyIndicatorDisplayedOnDrawingsPage()).toBe(true);
     });
 
-    it('Test 6 - ensure that busy indicator is displayed when user is redirected to estimates page and while estimates are loading', () => {
-        browser.get(browser.baseUrl);
-        expect(estimatesPage.isBusyIndicatorDisplayedOnEstimatesPage()).toBe(true);
+    it('Test 6 - ensure that busy indicator is displayed when user is redirected to estimates page and while estimates are loading', async () => {
+        await browser.get(browser.baseUrl);
+        await expect(estimatesPage.isBusyIndicatorDisplayedOnEstimatesPage()).toBe(true);
     });
 })

@@ -17,38 +17,38 @@ describe('Continue without drawings tests', () => {
 
     beforeAll(async () => {
         await loginIfUserIsNotAlreadyLoggedIn();
-        createNewEstimates(estimateName);
+        await createNewEstimates(estimateName);
     });
 
     afterAll(() => {
-        //deleteAllEstimates();
+        deleteAllEstimates();
     });
 
     it('Test 1 - ensure that "continue without drawings" link is displayed for a new estimate', async () => {
-        expect(drawingsPage.continueWithoutDrawingsLink.isDisplayed()).toBeTruthy();
+        await expect(drawingsPage.continueWithoutDrawingsLink.isDisplayed()).toBeTruthy();
     });
 
     it('Test 2 - ensure that link text is correct', async () => {
-        expect(drawingsPage.continueWithoutDrawingsLink.getText()).toEqual('Continue without drawings');
+        await expect(drawingsPage.continueWithoutDrawingsLink.getText()).toEqual('Continue without drawings');
     });
 
     it('Test 3 - ensure that when "continue without drawings" link is clicked, it displays Systems page', async () => {
-        drawingsPage.continueWithoutDrawingsLink.click();
-        expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/picklist');
+        await drawingsPage.continueWithoutDrawingsLink.click();
+        await expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/picklist');
     });
 
     it('Test 4 - ensure that "continue without drawings" link is not displayed when a drawing is uploaded', async () => {
-        secondaryNavigationPage.clickDrawingsLink();
-        uploadSingleFile(drawingName);
-        expect(drawingsPage.continueWithoutDrawingsLink.isPresent()).toBeFalsy();
+        await secondaryNavigationPage.clickDrawingsLink();
+        await uploadSingleFile(drawingName);
+        await expect(drawingsPage.continueWithoutDrawingsLink.isPresent()).toBeFalsy();
     });
 
     it('Test 5 - ensure that "continue without drawings" link is displayed when all the drawings are deleted', async () => {
-        drawingsPage.clickDeleteDrawingButton(0);
-        deleteDrawingPopUpPage.clickDeleteDrawing();
-        browser.refresh();
-        browserWaitUntilElementIsClickable(drawingsPage.continueWithoutDrawingsLink, 120000);
-        expect(drawingsPage.continueWithoutDrawingsLink.isDisplayed()).toBeTruthy();
+        await drawingsPage.clickDeleteDrawingButton(0);
+        await deleteDrawingPopUpPage.clickDeleteDrawing();
+        await browser.refresh();
+        await browserWaitUntilElementIsClickable(drawingsPage.continueWithoutDrawingsLink, 120000);
+        await expect(drawingsPage.continueWithoutDrawingsLink.isDisplayed()).toBeTruthy();
     });
 
 })
