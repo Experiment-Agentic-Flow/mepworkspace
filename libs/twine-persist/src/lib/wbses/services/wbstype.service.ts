@@ -5,7 +5,6 @@ import { TwinePersistConfigService } from '../../config/services/twine-persist-c
 import { TwinePersistConfig } from '@hcworkspace/twine-persist';
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { Observable } from 'rxjs';
-import { tap } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'

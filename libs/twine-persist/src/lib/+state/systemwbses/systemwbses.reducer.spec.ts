@@ -6,7 +6,15 @@ describe('Systemwbses Reducer', () => {
   let createSystemwbses;
 
   beforeEach(() => {
-    createSystemwbses = (id: string, name = '', code: string, isJobCostCategory: boolean, order: number, parentWorkBreakDownTypeId: string, rootWorkBreakDownTypeId: string): WbsTypeEntity => ({
+    createSystemwbses = (
+      id: string,
+      name = '',
+      code: string,
+      isJobCostCategory: boolean,
+      order: number,
+      parentWorkBreakDownTypeId: string,
+      rootWorkBreakDownTypeId: string
+    ): WbsTypeEntity => ({
       id,
       name: name || `name-${id}`,
       code,

@@ -3,7 +3,14 @@ import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 
 import { WbsItemsPartialState } from './wbs-items.reducer';
-import { LoadWbsItems, WbsItemsLoaded, WbsItemsLoadError, WbsItemsActionTypes, CreateWbsItem, WbsItemCreated } from './wbs-items.actions';
+import {
+  LoadWbsItems,
+  WbsItemsLoaded,
+  WbsItemsLoadError,
+  WbsItemsActionTypes,
+  CreateWbsItem,
+  WbsItemCreated
+} from './wbs-items.actions';
 import { mergeMap } from 'rxjs/operators';
 import { WbsService } from '../../wbses/services/wbs.service';
 
@@ -33,5 +40,9 @@ export class WbsItemsEffects {
     }
   });
 
-  constructor(private actions$: Actions, private wbsService: WbsService, private dataPersistence: DataPersistence<WbsItemsPartialState>) {}
+  constructor(
+    private actions$: Actions,
+    private wbsService: WbsService,
+    private dataPersistence: DataPersistence<WbsItemsPartialState>
+  ) {}
 }

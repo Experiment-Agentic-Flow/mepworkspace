@@ -8,7 +8,7 @@ export enum WbsItemsActionTypes {
   WbsItemsLoadError = '[WbsItems] WbsItems Load Error',
 
   CreateWbsItem = '[WbsItems] WbsItems Create',
-  WbsItemCreated = "[WbsItems] WbsItems Created",
+  WbsItemCreated = '[WbsItems] WbsItems Created'
 }
 
 export class LoadWbsItems implements Action {
@@ -28,12 +28,12 @@ export class WbsItemsLoaded implements Action {
 //Create WbsItem
 export class CreateWbsItem implements Action {
   readonly type = WbsItemsActionTypes.CreateWbsItem;
-  constructor(public payload: WbsDto) { }
+  constructor(public payload: WbsDto) {}
 }
 
 export class WbsItemCreated implements Action {
   readonly type = WbsItemsActionTypes.WbsItemCreated;
-  constructor(public payload: WbsDto) { }
+  constructor(public payload: WbsDto) {}
 }
 
 export type WbsItemsAction = LoadWbsItems | WbsItemsLoaded | WbsItemsLoadError | CreateWbsItem | WbsItemCreated;
@@ -41,6 +41,7 @@ export type WbsItemsAction = LoadWbsItems | WbsItemsLoaded | WbsItemsLoadError |
 export const fromWbsItemsActions = {
   LoadWbsItems,
   WbsItemsLoaded,
-  WbsItemsLoadError,CreateWbsItem,
+  WbsItemsLoadError,
+  CreateWbsItem,
   WbsItemCreated
 };

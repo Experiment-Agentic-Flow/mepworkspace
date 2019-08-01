@@ -1,13 +1,4 @@
-import {
-  Component,
-  OnInit,
-  Input,
-  EventEmitter,
-  AfterViewChecked,
-  Output,
-  ChangeDetectorRef,
-  SimpleChanges
-} from '@angular/core';
+import { Component, OnInit, Input, EventEmitter, AfterViewChecked, Output, SimpleChanges } from '@angular/core';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
@@ -95,7 +86,6 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
       hierarchyInitalLevel.name.value = 'Division1';
 
       this.level = [];
-
       this.level.push(hierarchyInitalLevel);
 
       const hierarchyLevelsGroupObj = new HierarchyLevels();

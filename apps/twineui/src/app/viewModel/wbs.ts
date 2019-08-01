@@ -11,8 +11,6 @@ export class WbsVM {
     parentWorkBreakDownId: string;
     parent: WbsVM;
     wbsType: WbsTypeVM;
-
-
     isLocked?: boolean;
     pendingDelete?: boolean = false;
     pendingDuplicate?: boolean = false;

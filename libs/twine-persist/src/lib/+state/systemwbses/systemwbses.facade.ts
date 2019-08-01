@@ -21,7 +21,7 @@ export class SystemwbsesFacade {
     this.store.dispatch(new LoadSystemwbses());
   }
 
-  createWbs(wbsType: WbsTypeDto[]){
+  createWbs(wbsType: WbsTypeDto[]) {
     this.store.dispatch(new CreateWbsType(wbsType));
   }
 }

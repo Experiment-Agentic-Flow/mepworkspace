@@ -10,7 +10,6 @@ export class WbsTypeVM {
     parent: WbsTypeVM;
     wbses: WbsVM[];
     isJobCostCategory: boolean;
-    hierarchyLevel: number;
 
     static fromDto(dto: WbsTypeDto): WbsTypeVM {
         const vm = new WbsTypeVM();
