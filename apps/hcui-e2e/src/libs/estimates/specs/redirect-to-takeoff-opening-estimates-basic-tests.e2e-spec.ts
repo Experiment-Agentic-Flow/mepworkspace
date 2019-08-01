@@ -1,5 +1,5 @@
 import { browser } from 'protractor';
-import { createNewEstimates, deleteAllEstimates } from '../utils/create-view-delete-estimates-helper.util'
+import { createNewEstimates } from '../utils/create-view-delete-estimates-helper.util'
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { uploadSingleFile } from '../../drawings/utils/upload-helper.util';
 import { EstimatesPage } from '../pages/estimates.page';
@@ -26,9 +26,9 @@ describe('RedirectToTakeoffPage-BasicTests:', ()=>{
        expect(browser.getCurrentUrl()).toEqual(DrawingsPage.pageURL);
     });
 
-    it('Test 2 - esnure that when an estimate with drawings is opened it redirects to takeoff page', () => {
+    it('Test 2 - esnure that when an estimate with drawings is opened it redirects to takeoff page', async () => {
         
-        uploadSingleFile('E4.05 Roof Level Power Plan.pdf');
+        await drawingsPage.uploadSingleFile('E1.1 - Trimble WCO.pdf');
         drawingsPage.clickBackToEstimatesButton();
         estimatesPage.clickOnEstimate(estimateName);
 

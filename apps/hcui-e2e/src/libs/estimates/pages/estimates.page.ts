@@ -25,7 +25,6 @@ export class EstimatesPage {
     getImageElementDisplayedOnEstimateCard(estimateName) : any { return this.getEstimateCardElement(estimateName).element(by.css('img'))}
 
     async navigate() {
-       await browser.get(EstimatesPage.pageUrl);
        const ec = browser.ExpectedConditions;
        await <any>browser.wait(ec.or(
             ec.visibilityOf(this.createYourFirstEstimateButton),

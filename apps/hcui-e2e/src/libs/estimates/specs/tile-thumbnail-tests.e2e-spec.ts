@@ -1,6 +1,5 @@
 import { createNewEstimates, deleteAllEstimates } from '../utils/create-view-delete-estimates-helper.util'
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
-import { uploadFilesOneByOne } from '../../drawings/utils/upload-helper.util';
 import { EstimatesPage } from '../pages/estimates.page';
 import { DrawingsPage } from '../../drawings/pages/drawings.page';
 import { deleteAllDrawings, deleteDrawing } from '../../drawings/utils/delete-drawings.util';
@@ -35,7 +34,8 @@ describe('TileThumbnailTests:', ()=>{
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickDrawingsLink();
-        await uploadFilesOneByOne('E1.1 - Trimble WCO.pdf', 'E3.04 Level 4 Lighting Plan.pdf');
+        await drawingsPage.uploadSingleFile('E1.1 - Trimble WCO.pdf');
+        await drawingsPage.uploadSingleFile('E2.1 - Trimble WCO.pdf');
         await drawingsPage.clickBackToEstimatesButton();
         
         expect(estimatesPage.isConstructionHelmetDisplayed(estimateName)).toBe(false);

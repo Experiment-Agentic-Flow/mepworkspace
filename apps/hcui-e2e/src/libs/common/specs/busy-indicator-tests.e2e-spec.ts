@@ -33,14 +33,15 @@ describe('BusyIndicatorOnEstimatePageTests :', () => {
         expect(estimatesPage.isBusyIndicatorDisplayedOnEstimatesPage()).toBe(true);
     });
 
-    it('Test 3 - ensure that busy indicator is displayed when navigating back to estimates from drawings page with couple of drawings', async () => {
-        await drawingsPage.navigate();
-        await uploadFilesOneByOne('4PagePDF.pdf', 'E3.04 Level 4 Lighting Plan.pdf');
+    it('Test 3 - ensure that busy indicator is displayed when navigating back to estimates from the drawings page when a drawing exists', async () => {
+        drawingsPage.navigate();
+        drawingsPage.uploadSingleFile('E1.1 - Trimble WCO.pdf');
         drawingsPage.clickBackToEstimatesButton();
+        
         expect(estimatesPage.isBusyIndicatorDisplayedOnEstimatesPage()).toBe(true);
     });
 
-    it('Test 4 - ensure that busy indicator is displayed when estimate with drawings is opened', () => {
+    it('Test 4 - ensure that busy indicator is displayed when an estimate with drawings is opened', () => {
         estimatesPage.clickOnEstimate(estimateName);
         expect(estimatesPage.isBusyIndicatorDisplayedOnEstimatesPage()).toBe(true);
     });
