@@ -28,7 +28,7 @@ export class CostLibrarySettingsComponent {
     LocalizationManager = LocalizationManager;
 
     @Input() library: LibraryDataVM;
-    @Output() libraryUpdated = new EventEmitter<LibraryDataDto>()
+    @Output() libraryUpdated = new EventEmitter<{library: LibraryDataDto, fieldName: string, extra?: any}>()
 
     consts = CostLibraryCreationComponentConsts;
     readonly name = new TextInputLogic();
@@ -114,11 +114,11 @@ export class CostLibrarySettingsComponent {
             const patch = new JsonPatch();
             patch.replace("/name", this.name.value.trim());
 
+            const self = this;
             this.service.update(this.library.id, patch).subscribe(
                 (data: LibraryDataDto) => {
-                    this.library.name = data.name;
-                    this.idNameLibs[this.library.id] = data.name;
-                    this.libraryUpdated.emit(data);
+                    self.idNameLibs[this.library.id] = data.name;
+                    self.libraryUpdated.emit({library: data, fieldName: "name"});
                 },
                 error => console.log("Error updating name", error)
             );
@@ -132,8 +132,7 @@ export class CostLibrarySettingsComponent {
         const self = this;
         this.service.update(this.library.id, patch).subscribe(
             (data: LibraryDataDto) => {
-                self.library.isOnline = data.isOnline;
-                self.libraryUpdated.emit(data);
+                self.libraryUpdated.emit({library: data, fieldName: "isOnline"});
             },
             error => console.log("Error updating isOnline", error)
         );
@@ -145,29 +144,9 @@ export class CostLibrarySettingsComponent {
             // Enable
             this.showPricingEnabledPopup();
         } else {
-            // Disable
-            if (this.library.costCenters.length > 0 && this.library.items.length > 0) {
-                // TODO: Warn
-                return;
-            }
-
-            this.updatePricing(false);
+            // Disable - User must remove all CC to achieve this
+            console.log("TODO: Warn disable pricing")
         }
-    }
-
-    private updatePricing(enable: boolean) {
-        const patch = new JsonPatch();
-        patch.replace("/enablePricing", enable);
-
-        const self = this;
-        this.service.update(this.library.id, patch).subscribe(
-            (data: LibraryDataDto) => {
-                self.library.enablePricing = data.enablePricing;
-                // TODO: Needed?
-                //self.libraryUpdated.emit(data);
-            },
-            error => console.log("Error updating enablePricing", error)
-        );
     }
 
     // Input CC name for creating chip
@@ -205,9 +184,20 @@ export class CostLibrarySettingsComponent {
     }
 
     private useCenterName() {
-        console.log("TODO: Turn on pricing and add CC", this.centerNameInput.value);
-        this.updatePricing(true);
-        this.hidePricingEnabledPopup(false);
+        const patch = new JsonPatch();
+        patch.replace("/enablePricing", true);
+
+        const self = this;
+        this.service.update(this.library.id, patch).subscribe(
+            (data: LibraryDataDto) => {
+                self.libraryUpdated.emit({library: data, fieldName: "enablePricing", extra: this.centerNameInput.value});
+                this.hidePricingEnabledPopup(false);
+            },
+            error => {
+                console.log("Error updating enablePricing", error);
+                this.hidePricingEnabledPopup(false);
+            }
+        );
     }
 
     // CC chip removal

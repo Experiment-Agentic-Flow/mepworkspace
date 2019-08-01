@@ -122,10 +122,22 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   // May not needed if receiving SignalR for ME
-  onLibraryUpdated(value: LibraryDataDto){
-    this.library.name = this.breadcrumbItems[1][0] = value.name;
-    this.library.lastModified = value.lastModified;
-    this.library.lastModifiedBy = value.lastModifiedBy;
+  onLibraryUpdated(value: {library: LibraryDataDto, fieldName: string, extra?: any}){
+    switch (value.fieldName) {
+      case this.nameof<LibraryDataDto>("name"):
+        this.library.name = this.breadcrumbItems[1][0] = value.library.name;
+        break;
+      case this.nameof<LibraryDataDto>("isOnline"):
+        this.library.isOnline = value.library.isOnline;
+        break;
+      case this.nameof<LibraryDataDto>("enablePricing"):
+        this.library.enablePricing = value.library.enablePricing;
+        this.addCostCenter(value.extra as string);
+        break;
+    }
+    
+    this.library.lastModified = value.library.lastModified;
+    this.library.lastModifiedBy = value.library.lastModifiedBy;
   }
 
   // this does not add the item to the DB.  The specifications call for the item to be added to the DB when the user gives the
@@ -248,7 +260,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
     // Do nothing if empty or error
     if (name == "" || this.costCenterInput.hasError) return;
+    this.addCostCenter(name);
+  }
 
+  private addCostCenter(name: string) {
     let dto = new CostCenterDto();
     dto.name = name;
     dto.libraryId = this.library.id;
@@ -1021,4 +1036,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         error => console.log("Error getting library", error)
       );
     }
+
+    private nameof = <T>(name: keyof T) => name;
 }
