@@ -26,32 +26,32 @@ describe('Delete drawing tests', () => {
     afterAll(() => {
     });
 
-    it('Test 1 - ensure that delete drawing can be canceled by clicking No', () => {
-        drawingsPage.clickDeleteDrawingButton(0);
-        deleteDrawingPopUpPage.clickCancelOnDeleteDrawingDialogue();
-        expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(2);
+    it('Test 1 - ensure that delete drawing can be canceled by clicking No', async () => {
+        await drawingsPage.clickDeleteDrawingButton(0);
+        await deleteDrawingPopUpPage.clickCancelOnDeleteDrawingDialogue();
+        await expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(2);
     });
 
-    it('Test 2 - ensure that drawing is deleted and drawing list is refreshed', () => {
-        drawingsPage.clickDeleteDrawingButton(0);
-        deleteDrawingPopUpPage.clickDeleteDrawing();
-        expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(1);
+    it('Test 2 - ensure that drawing is deleted and drawing list is refreshed', async () => {
+        await drawingsPage.clickDeleteDrawingButton(0);
+        await deleteDrawingPopUpPage.clickDeleteDrawing();
+        await expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(1);
     });
 
-    it('Test 3 - ensure that drawing can be deleted while being edited', () => {
-        drawingsPage.clickEditDrawingButton(0);
-        drawingsPage.clickDeleteDrawingButton(0);
-        drawingsPage.clickDeleteDrawingButton(0);
-        deleteDrawingPopUpPage.clickDeleteDrawing();
-        expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(0);
+    it('Test 3 - ensure that drawing can be deleted while being edited', async () => {
+        await drawingsPage.clickEditDrawingButton(0);
+        await drawingsPage.clickDeleteDrawingButton(0);
+        await drawingsPage.clickDeleteDrawingButton(0);
+        await deleteDrawingPopUpPage.clickDeleteDrawing();
+        await expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(0);
     });
 
-    it('Test 4 - ensure that changes are saved in estimate after drawing is deleted', () => {
-        drawingsPage.clickBackToEstimatesButton();
-        estimatesPage.clickOnEstimate(estimateName);
-        takeoffPage.clickMenuButton();
-        takeoffPage.clickDrawingsLink();
-        expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(0);
-        drawingsPage.clickBackToEstimatesButton();
+    it('Test 4 - ensure that changes are saved in estimate after drawing is deleted', async () => {
+        await drawingsPage.clickBackToEstimatesButton();
+        await estimatesPage.clickOnEstimate(estimateName);
+        await takeoffPage.clickMenuButton();
+        await takeoffPage.clickDrawingsLink();
+        await expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(0);
+        await drawingsPage.clickBackToEstimatesButton();
     });    
 });

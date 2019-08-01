@@ -1,8 +1,7 @@
 import { browser } from "protractor";
 import { DrawingsPage } from "../pages/drawings.page";
-import { browserWaitUntilVisibilityOf, browserWaitUntilElementIsClickable } from "../../common/utils/browser-wait-helper.util";
+import { browserWaitUntilVisibilityOf } from "../../common/utils/browser-wait-helper.util";
 import { DeleteDrawingPopUpPage } from "../pages/delete-drawing-pop-up.page";
-import { CreateEstimate } from "@hcworkspace/persist";
 
 const drawingsPage = new DrawingsPage();
 const deleteDrawingPopUpPage = new DeleteDrawingPopUpPage();

@@ -11,7 +11,6 @@ describe('TileThumbnailTests:', ()=>{
     const estimatesPage = new EstimatesPage();
     const drawingsPage = new DrawingsPage();
     const takeoffPage = new TakeoffPage();
-
     const estimateName = generateUniqueName('TileThumbnailTests');
     
     beforeAll(async (done)=>{

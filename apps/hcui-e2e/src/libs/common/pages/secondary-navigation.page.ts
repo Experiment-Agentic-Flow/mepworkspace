@@ -20,25 +20,25 @@ export class SecondaryNavigationPage {
         return browserWaitUntilUrlIs(browser.baseUrl + '/estimates', 120000);
     }
 
-    clickDrawingsLink(): any {
-        this.drawingsLink.click();
-        browserWaitUntilUrlIs(browser.baseUrl + '/drawings', 120000);
+    async clickDrawingsLink() {
+        await this.drawingsLink.click();
+        await browserWaitUntilUrlIs(browser.baseUrl + '/drawings', 120000);
     }
 
-    clickSystemsLink(): any {
-        this.systemsLink.click();
-        browserWaitUntilUrlIs(browser.baseUrl + '/picklist', 120000);
+    async clickSystemsLink() {
+        await this.systemsLink.click();
+        await browserWaitUntilUrlIs(browser.baseUrl + '/picklist', 120000);
     }
 
-    clickTicksheetLink(): any {
-        this.ticksheetLink.click();
-        browserWaitUntilUrlIs(browser.baseUrl + '/ticksheet', 120000);
+    async clickTicksheetLink() {
+        await this.ticksheetLink.click();
+        await browserWaitUntilUrlIs(browser.baseUrl + '/ticksheet', 120000);
     }
 
-    clickTakeoffLink(): any {
-        this.takeoffLink.click();
+    async clickTakeoffLink() {
+        await this.takeoffLink.click();
         const takeoffUrl = ExpectedConditions.urlIs(browser.baseUrl + '/takeoff');
         const ticksheetUrl = ExpectedConditions.urlIs(browser.baseUrl + '/ticksheet');
-        browser.wait(ExpectedConditions.or(takeoffUrl, ticksheetUrl), 10000);
+        await browser.wait(ExpectedConditions.or(takeoffUrl, ticksheetUrl), 10000);
     }
 }
