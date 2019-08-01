@@ -18,6 +18,8 @@ export class FiltersComponent implements OnInit {
   searchExprOption = 'name';
   searchTimeoutOption = 0;
   minSearchLengthOption = 0;
+  currentDiscipline = '';
+  currentFitting = '';
   showDataBeforeSearchOption = false;
   searchExprOptionItems: Array<any> = [
     {
@@ -34,7 +36,7 @@ export class FiltersComponent implements OnInit {
     private filtersStore: Store<fromESShellReducer.FiltersState>,
     private readonly utilsService: UtilsService,
     private readonly translateService: TranslateService
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.categories = this.utilsService.addFittingsCategories();
@@ -47,19 +49,59 @@ export class FiltersComponent implements OnInit {
     }
   }
 
-  selectDiscipline(event) {
-    this.filtersStore.dispatch(
-      fromESShellAction.changeDiscipline({
-        newDiscipline: event.selectedItem.id
-      })
-    );
+  ngAfterViewInit() {
+    const fittingClearButton: HTMLElement = document.getElementById('fiitingClearButton');
+    fittingClearButton.classList.add('hide-clear-button');
+    const disciplineClearButton: HTMLElement = document.getElementById('disciplineClearButton');
+    disciplineClearButton.classList.add('hide-clear-button');
   }
 
-  selectFitting(event) {
-    this.filtersStore.dispatch(
-      fromESShellAction.changeFitting({
-        newFitting: event.selectedItem.id
-      })
-    );
+
+  selectDiscipline(event: any) {
+    event.element.classList.add('hide-clear-button');
+    if (this.currentDiscipline !== event.itemData.name) {
+      this.currentDiscipline = event.itemData.name;
+      this.filtersStore.dispatch(
+        fromESShellAction.changeDiscipline({
+          newDiscipline: event.itemData.id
+        })
+      );
+    }
   }
+
+  selectFitting(event: any) {
+    event.element.classList.add('hide-clear-button');
+    if (this.currentFitting !== event.itemData.name) {
+      this.currentFitting = event.itemData.name;
+      this.filtersStore.dispatch(
+        fromESShellAction.changeFitting({
+          newFitting: event.itemData.id
+        })
+      );
+    }
+
+  }
+
+  inputValueChangeforDisciplines(event) {
+    event.element.classList.remove('hide-clear-button');
+    if (this.disciplines.some(a => a.name.toUpperCase().startsWith(event.event.target.value.toUpperCase())) === false) {
+      event.element.classList.add('red-margins');
+      document.querySelector('.dx-dropdownlist-popup-wrapper.dx-popup-wrapper .dx-overlay-content').classList.add('red-margins', 'no-top-margin');
+    } else {
+      event.element.classList.remove('red-margins');
+      document.querySelector('.dx-dropdownlist-popup-wrapper.dx-popup-wrapper .dx-overlay-content').classList.remove('red-margins', 'no-top-margin');
+    }
+  }
+
+  inputValueChangeforFittings(event) {
+    event.element.classList.remove('hide-clear-button');
+    if (this.categories.some(a => a.name.toUpperCase().startsWith(event.event.target.value.toUpperCase())) === false) {
+      event.element.classList.add('red-margins');
+      document.querySelector('.dx-dropdownlist-popup-wrapper.dx-popup-wrapper .dx-overlay-content').classList.add('red-margins', 'no-top-margin');
+    } else {
+      event.element.classList.remove('red-margins');
+      document.querySelector('.dx-dropdownlist-popup-wrapper.dx-popup-wrapper .dx-overlay-content').classList.remove('red-margins', 'no-top-margin');
+    }
+  }
+
 }
