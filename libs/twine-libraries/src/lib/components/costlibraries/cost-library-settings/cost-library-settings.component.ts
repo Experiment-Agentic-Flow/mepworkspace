@@ -34,6 +34,8 @@ export class CostLibrarySettingsComponent {
     readonly name = new TextInputLogic();
     focusHelper = new FocusHelper();
 
+    private idNameLibs: {[id: string]: string} = {}
+
     get wbsTypes(): WbsTypeVM[] {
         return this.library.wbsTypes;
     }
@@ -44,11 +46,12 @@ export class CostLibrarySettingsComponent {
 
     get toolTipLibraryName() {
         return this.name.hasValue ? this.name.value : '';
-      }
+    }
 
     constructor(public readonly dateTimeFormats: DateTimeFormats, private readonly service: CostLibraryService) {
         this.name.validatorKey = () => this.validateNameKey();
         this.name.validatorBlur = () => this.validateNameBlur();
+        this.centerNameInput.validateKey = () => this.validateCenterNameKey();
     }
 
     ngOnInit() {
@@ -60,6 +63,8 @@ export class CostLibrarySettingsComponent {
             },
             error => console.log("Error getting cost libraries", error)
         );
+
+        this.constRemove = LocalizationManager.getElementText("removeCenterModal-remove");
     }
 
     ngOnChanges(changes: SimpleChanges) {
@@ -134,6 +139,7 @@ export class CostLibrarySettingsComponent {
         );
     }
 
+    // Multi-pricing
     togglePricing() {
         if (!this.library.enablePricing) {
             // Enable
@@ -157,6 +163,7 @@ export class CostLibrarySettingsComponent {
         this.service.update(this.library.id, patch).subscribe(
             (data: LibraryDataDto) => {
                 self.library.enablePricing = data.enablePricing;
+                // TODO: Needed?
                 //self.libraryUpdated.emit(data);
             },
             error => console.log("Error updating enablePricing", error)
@@ -178,22 +185,61 @@ export class CostLibrarySettingsComponent {
         }
 
         $(this._keyPricingEnabledModal).hide();
-        this.centerName = '';
+        this.centerNameInput.setInitialValue('');
+        this.centerNameInput.errorCode = '';
     }
 
-    private centerName = "";
+    private centerNameInput = new TextInputLogic();
     private _keyPricingEnabledModal: string = "#pricingEnabledModal";
     
+    get toolTipCenterName() {
+        return this.centerNameInput.hasValue ? this.centerNameInput.value : '';
+    }
+
+    validateCenterNameKey(): boolean {
+        return CostLibraryNameValidator.validateNameKey(this.centerNameInput);
+    }
+
     private get okButtonDisabled4Center() {
-        return this.centerName.trim() == "";
+        return !this.centerNameInput.hasValue || this.centerNameInput.hasError;
     }
 
     private useCenterName() {
-        console.log("TODO: Turn on pricing and add CC", this.centerName);
+        console.log("TODO: Turn on pricing and add CC", this.centerNameInput.value);
         this.updatePricing(true);
         this.hidePricingEnabledPopup(false);
-        this.centerName = "";
     }
 
-    private idNameLibs: {[id: string]: string} = {}
+    // CC chip removal
+    private removeInput = "";
+    private constRemove: string;
+    private _keyRemoveCenterModal: string = "#removeCenterModal";
+    private centerToRemove: CostCenterVM;
+
+    private get okButtonDisabled4Remove() {
+        return this.removeInput.trim() !== this.constRemove;
+    }
+
+    private onRemoveCostCenter(center: CostCenterVM) {
+        this.centerToRemove = center;
+        if (this.library.costCenters.length >= 2) {
+            this.showRemoveCenterPopup();
+            return;
+        }
+        console.log("TODO: Remove last CC " + center.name);
+    }
+
+    private showRemoveCenterPopup() {
+        $(this._keyRemoveCenterModal).show();
+    }
+
+    private hideRemoveCenterPopup() {
+        $(this._keyRemoveCenterModal).hide();
+        this.removeInput = '';
+    }
+
+    private removeCostCenter() {
+        console.log("TODO: Remove CC " + this.centerToRemove.name);
+        this.hideRemoveCenterPopup();
+    }
 }
