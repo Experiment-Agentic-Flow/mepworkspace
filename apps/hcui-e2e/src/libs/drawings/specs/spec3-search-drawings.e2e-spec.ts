@@ -3,12 +3,14 @@ import { createNewEstimates } from '../../estimates/utils/create-view-delete-est
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { protractor } from 'protractor/built/ptor';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
+import { browser } from 'protractor';
 
 describe('Search drawings tests', () => {
     const drawingsPage = new DrawingsPage();
     const estimateName = generateUniqueName('Search drawings tests');
 
     beforeAll(async (done) => {
+        await browser.waitForAngularEnabled(false);
         await loginIfUserIsNotAlreadyLoggedIn();
         await createNewEstimates(estimateName);
         await this.drawingPage.uploadMultipleFiles(

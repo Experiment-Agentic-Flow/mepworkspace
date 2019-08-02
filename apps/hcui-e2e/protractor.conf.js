@@ -14,7 +14,7 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
-    //'./src/**/drawings/specs/spec1-delete-drawings-tests.e2e-spec.ts',
+    './src/**/drawings/specs/spec1-delete-drawings-tests.e2e-spec.ts',
     //'./src/**/drawings/specs/spec2-delete-multiple-drawings-tests.e2e-spec.ts'
     //'./src/**/common/specs/busy-indicator-tests.e2e-spec.ts'
     //'./src/**/estimates/specs/filtering-estimates-tests.e2e-spec.ts'
@@ -24,7 +24,7 @@ exports.config = {
 
   suites: {
     //Common : './src/**/common/specs/*.e2e-spec.ts',
-    //Drawings :  './src/**/drawings/specs/*.e2e-spec.ts',
+    Drawings :  './src/**/drawings/specs/*.e2e-spec.ts',
     //PricedItems: './src/**/pricedItems/specs/**/*.e2e-spec.ts',
     //UnGroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',
     //GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts'

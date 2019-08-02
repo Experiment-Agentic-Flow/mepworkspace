@@ -37,11 +37,6 @@ export class EstimatesPage {
         ), 20000)
     }
 
-    isBusyIndicatorDisplayedOnEstimatesPage() : any {
-        const busyIndicatorPage = new BusyIndicatorPage();
-        return busyIndicatorPage.isBusyIndicatorDisplayed();
-    }
-        
     isSelectedEstimateNameDisplayed() : any {
         this.selectedEstimateName.isDisplayed().then(()=>{
             return true;
