@@ -48,6 +48,7 @@ export class ChipPanelComponent {
         return this._isAdding;
     }
 
+    // TODO: Use panel service?
     @Input() set chipIdAdded(id: string){
         if (id){
             let item = this.itemsSource.firstOrDefault(it => it.id == id);
