@@ -200,7 +200,31 @@
     </div>
 </div>
 
+<div class="modal" id="cantDisableModal">
+    <div class="modal-dialog twine-modal-dialog modal-lg" style="width: 560px; margin-top: 300px">
+        <div id="dialog-cant-disable" class="modal-content flex-column" style="padding: 24px">
+            <div id="title-cant-disable" class="modal-title flex-column" i18n="@@CostLibrarySettingsComponent_CantDisableModal_Title">
+                Unable to Disable Multi-Dimensional Pricing
+            </div>
+
+            <div id="confirm-cant-disable" class="flex-column modal-line">
+                <div style="padding: 15px 0" i18n="@@CostLibrarySettingsComponent_CantDisable_Line1">
+                    Disabling multi-dimensional pricing will result in any related cost type information being removed from {{library.name}}.
+                </div>
+                <div style="padding: 0 0 15px 0" i18n="@@CostLibrarySettingsComponent_CantDisable_Line2">
+                    In order to disable multi-dimensional pricing, you must first remove any cost centers / locations assigned.
+                </div>
+            </div>
+
+            <div id="buttons-cant-disable" class="modal-footer flex-row d-flex align-self-end">
+                <primary-button [text]="LocalizationManager.getElementText('Generic_OK')" (onButton)="hideCantDisableModal()"
+                    isButtonMedium="true" width="112px" height="32px" borderRadius="2px"></primary-button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- For TypeScript strings -->
 <ng-container>
-    <span hidden id="removeCenterModal-remove" i18n="Input text remove@@CostLibrarySettingsComponent_Input_Remove">remove</span>
+    <span hidden id="removeCenterModal-remove" i18n="Input text remove@@CostLibrarySettingsComponent_Input_Remove">Remove</span>
 </ng-container>
