@@ -1,53 +1,53 @@
 import { DrawingsPage } from '../pages/drawings.page';
-import { createNewEstimates, deleteAllEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util'
+import { createNewEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util'
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
-import { uploadFilesOneByOne } from '../utils/upload-helper.util';
-import { navigateToDrawingsPageFromTakeoffPage } from '../../takeoff/utils/navigation-from-takeoff-page-helper.util';
 import { protractor } from 'protractor';
-import { DeleteDrawingPopUpPage } from '../pages/delete-drawing-pop-up.page';
-import { PreviewImagePopUpPage } from '../pages/preview-image-pop-up.page';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
+import { TakeoffPage } from '../../takeoff/pages/takeoff.page';
 
 describe('Reorder drawings tests', ()=>{
     const drawingsPage = new DrawingsPage();
     const estimatesPage = new EstimatesPage();
-    const deleteDrawingPopUpPage = new DeleteDrawingPopUpPage();
-    const previewImagePopUpPage = new PreviewImagePopUpPage();
+    const takeoffPage = new TakeoffPage();
     const estimateName = generateUniqueName('ReorderDrawingsTests');
 
     beforeAll(async (done)=>{        
         await loginIfUserIsNotAlreadyLoggedIn();
         await createNewEstimates(estimateName);
-        await uploadFilesOneByOne('E3.01 Level 1 Lighting Plan.pdf','E3.1 - Trimble WCO.pdf','E3.02 Level 2 Lighting Plan.pdf','E3.03 Level 3 Lighting Plan.pdf');
+        await drawingsPage.uploadSingleFile('E3.01 Level 1 Lighting Plan.pdf');
+        await drawingsPage.uploadSingleFile('E3.1 - Trimble WCO.pdf');
+        await drawingsPage.uploadSingleFile('E3.02 Level 2 Lighting Plan.pdf');
+        await drawingsPage.uploadSingleFile('E3.03 Level 3 Lighting Plan.pdf');
         done();
     })
 
     afterAll(() => {
-        deleteAllEstimates();
     });
 
     it('Test 1 - ensure that drawings can be reordered using reorder drawing icon', async ()=> {
         await drawingsPage.dragAndDropFromTo(1,3);
-        await expect(drawingsPage.getAllDrawingNames()).toEqual(['E3.01 Level 1 Lighting Plan','E3.02 Level 2 Lighting Plan','E3.03 Level 3 Lighting Plan','E3.1 - Trimble WCO'])
+        expect(drawingsPage.getAllDrawingNames()).toEqual(['E3.01 Level 1 Lighting Plan','E3.02 Level 2 Lighting Plan','E3.03 Level 3 Lighting Plan','E3.1 - Trimble WCO'])
     }) 
 
     it('Test 2 - ensure that reordered drawings are saved in estimate', async ()=> {    
         await drawingsPage.clickBackToEstimatesButton();        
         await estimatesPage.clickOnEstimate(estimateName);
-        await navigateToDrawingsPageFromTakeoffPage();
-        await expect(drawingsPage.getAllDrawingNames()).toEqual(['E3.01 Level 1 Lighting Plan','E3.02 Level 2 Lighting Plan','E3.03 Level 3 Lighting Plan','E3.1 - Trimble WCO']);
+        await takeoffPage.menuButton.click();
+        await takeoffPage.drawingsDropDownLink.click();
+
+        expect(drawingsPage.getAllDrawingNames()).toEqual(['E3.01 Level 1 Lighting Plan','E3.02 Level 2 Lighting Plan','E3.03 Level 3 Lighting Plan','E3.1 - Trimble WCO']);
     });
 
     it('Test 3 - ensure that filtered drawings can be reordered', async ()=> {   
         await drawingsPage.enterTextInSearchBox('E3.0');
         await drawingsPage.dragAndDropFromTo(2,0);
-        await expect(drawingsPage.getAllDrawingNames()).toEqual(['E3.03 Level 3 Lighting Plan','E3.01 Level 1 Lighting Plan','E3.02 Level 2 Lighting Plan'])
+        expect(drawingsPage.getAllDrawingNames()).toEqual(['E3.03 Level 3 Lighting Plan','E3.01 Level 1 Lighting Plan','E3.02 Level 2 Lighting Plan'])
     });
 
     it('Test 4 - ensure that ordering of the filtered drawings is retained after filter is cleared', async ()=> {  
         await drawingsPage.enterTextInSearchBox(protractor.Key.BACK_SPACE, true);
-        await expect(drawingsPage.getAllDrawingNames()).toEqual(['E3.03 Level 3 Lighting Plan','E3.01 Level 1 Lighting Plan','E3.02 Level 2 Lighting Plan','E3.1 - Trimble WCO'])
+        expect(drawingsPage.getAllDrawingNames()).toEqual(['E3.03 Level 3 Lighting Plan','E3.01 Level 1 Lighting Plan','E3.02 Level 2 Lighting Plan','E3.1 - Trimble WCO'])
         await drawingsPage.clearSearchDrawingFilterInputBox();
     });
 

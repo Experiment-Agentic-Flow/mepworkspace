@@ -33,6 +33,7 @@ describe('TileThumbnailTests:', ()=>{
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickDrawingsLink();
+        //await drawingsPage.uploadMultipleFiles('E1.1 - Trimble WCO.pdf','E2.1 - Trimble WCO.pdf');
         await drawingsPage.uploadSingleFile('E1.1 - Trimble WCO.pdf');
         await drawingsPage.uploadSingleFile('E2.1 - Trimble WCO.pdf');
         await drawingsPage.clickBackToEstimatesButton();

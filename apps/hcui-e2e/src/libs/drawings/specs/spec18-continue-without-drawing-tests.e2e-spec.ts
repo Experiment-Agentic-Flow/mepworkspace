@@ -1,6 +1,5 @@
 import { DrawingsPage } from '../pages/drawings.page';
 import { createNewEstimates, deleteAllEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
-import { uploadSingleFile } from '../utils/upload-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { browser, ExpectedConditions } from 'protractor';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
@@ -21,26 +20,27 @@ describe('Continue without drawings tests', () => {
     });
 
     afterAll(() => {
-        deleteAllEstimates();
     });
 
     it('Test 1 - ensure that "continue without drawings" link is displayed for a new estimate', async () => {
-        await expect(drawingsPage.continueWithoutDrawingsLink.isDisplayed()).toBeTruthy();
+        expect(drawingsPage.continueWithoutDrawingsLink.isDisplayed()).toBeTruthy();
     });
 
     it('Test 2 - ensure that link text is correct', async () => {
-        await expect(drawingsPage.continueWithoutDrawingsLink.getText()).toEqual('Continue without drawings');
+        expect(drawingsPage.continueWithoutDrawingsLink.getText()).toEqual('Continue without drawings');
     });
 
     it('Test 3 - ensure that when "continue without drawings" link is clicked, it displays Systems page', async () => {
         await drawingsPage.continueWithoutDrawingsLink.click();
-        await expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/picklist');
+        
+        expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/picklist');
     });
 
     it('Test 4 - ensure that "continue without drawings" link is not displayed when a drawing is uploaded', async () => {
         await secondaryNavigationPage.clickDrawingsLink();
-        await uploadSingleFile(drawingName);
-        await expect(drawingsPage.continueWithoutDrawingsLink.isPresent()).toBeFalsy();
+        await drawingsPage.uploadSingleFile(drawingName);
+        
+        expect(drawingsPage.continueWithoutDrawingsLink.isPresent()).toBeFalsy();
     });
 
     it('Test 5 - ensure that "continue without drawings" link is displayed when all the drawings are deleted', async () => {
@@ -48,7 +48,8 @@ describe('Continue without drawings tests', () => {
         await deleteDrawingPopUpPage.clickDeleteDrawing();
         await browser.refresh();
         await browserWaitUntilElementIsClickable(drawingsPage.continueWithoutDrawingsLink, 120000);
-        await expect(drawingsPage.continueWithoutDrawingsLink.isDisplayed()).toBeTruthy();
+        
+        expect(drawingsPage.continueWithoutDrawingsLink.isDisplayed()).toBeTruthy();
     });
 
 })

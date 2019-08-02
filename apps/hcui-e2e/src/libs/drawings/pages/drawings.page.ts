@@ -22,7 +22,9 @@ export class DrawingsPage {
     continueWithoutDrawingsLink = browser.element(by.id('no-drawings-systems-link'));
     drawingEditor = browser.element(by.id('drawingEditor'));
     editDrawingInput = browser.element(by.css('[data-test="drawing-name-input"]'));
-    drawingConverting = browser.element(by.css('[data-test="drawing-converting-indicator"]'));
+    drawingConversion = browser.element(by.css('[data-test="drawing-converting-indicator"]'));
+    allDrawingConversions = browser.element.all(by.css('[data-test="drawing-converting-indicator"]'));
+    allUploadedDrawings = browser.element.all(by.css('[data-test="drawing-upload-date"]'));
 
     getDrawingRowElement(rowNumber): any { return this.drawingList.element(by.id('drawing_' + rowNumber)); };
     getDrawingThumbnailElement(rowNumber): any { return this.getDrawingRowElement(rowNumber).element(by.css('img[data-test="drawing-thumbnail"]')); };
@@ -38,8 +40,12 @@ export class DrawingsPage {
 
     async navigate() {
        await browser.get(DrawingsPage.pageURL);
-       await browserWaitUntilVisibilityOf(this.browseFilesButton, 20000)
+       await this.hasPageLoaded();
     }
+
+    async hasPageLoaded() {
+        await browserWaitUntilVisibilityOf(this.browseFilesButton, 20000)
+     }
 
     getFirstDrawingThumbnailUrlOnDrawingsList(): Promise<string> {
         return this.getDrawingThumbnailElement(0).getAttribute('src');
@@ -79,7 +85,7 @@ export class DrawingsPage {
     isDeleteDrawingIconClickable(rowNumber): any {
         const deleteDrawingPopUpPage = new DeleteDrawingPopUpPage();
         return this.getDeleteDrawingButtonElement(rowNumber).click().then(() => {
-            deleteDrawingPopUpPage.clickCancelOnDeleteDrawingDialogue();
+            deleteDrawingPopUpPage.clickCancelDrawing();
             return true;
         }, () => {
             return false;
@@ -125,9 +131,9 @@ export class DrawingsPage {
         }
     }
 
-    async clickBackToEstimatesButton() {
+    async clickBackToEstimatesButton(waitForLoad = true) {
         const secondaryNavigationPage = new SecondaryNavigationPage();
-        await secondaryNavigationPage.clickEstimateLink();
+        await secondaryNavigationPage.clickEstimateLink(waitForLoad);
     }
 
     clickDrawingName(rowNumber) {
@@ -293,15 +299,55 @@ export class DrawingsPage {
     
         await this.uploadSelectedFilesInput.clear();
         await this.uploadSelectedFilesInput.sendKeys(drawingFilePath);
-        const convertingSpinner = this.drawingConverting;
-        await browserWaitUntilVisibilityOf(convertingSpinner, 1500000);
-        await browserWaitUntilInvisibilityOf(convertingSpinner, 1500000);
-    
+        
+        const uploadTimeout = setTimeout(()=> { throw new Error('Failed to upload files within specified time limit.'); }, 30000)
+        while (await this.allUploadedDrawings.count() !== 1) { 
+           
+        }
+        clearTimeout(uploadTimeout);
+
+        await browser.waitForAngularEnabled(isWaitForAngularEnabled);
+    }
+
+    async uploadMultipleFiles(...fileNames) {
+
+        const isWaitForAngularEnabled = await browser.waitForAngularEnabled();
+        await browser.waitForAngularEnabled(false);
+        
+        for(let i = 0; i <= fileNames.length -1; i++) {
+            const drawingFilePath = path.resolve(__dirname, pathToDrawings + this.ensureFileExtension(fileNames[i]));
+            await this.uploadSelectedFilesInput.clear();
+            await this.uploadSelectedFilesInput.sendKeys(drawingFilePath);
+        }
+        
+        const uploadTimeout = setTimeout(()=> { throw new Error('Failed to upload files within specified time limit.'); }, 30000)
+        const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
+        while (await this.allUploadedDrawings.count() !== fileNames.length) { 
+            //await sleep(100);
+        }
+        clearTimeout(uploadTimeout)
+        
         await browser.waitForAngularEnabled(isWaitForAngularEnabled);
     }
 
     ensureFileExtension(filename: string) {
         return filename.indexOf('.pdf') > 0 ? filename : filename.concat('.pdf');
+    }
+
+    async deleteDrawing(rowNumber) {
+        const deleteDrawingPopUpPage = new DeleteDrawingPopUpPage();
+
+        await browser.executeScript('window.scrollTo(0,100000);')
+        await this.getDeleteDrawingButtonElement(rowNumber).click();
+        await browserWaitUntilVisibilityOf(deleteDrawingPopUpPage.deleteDrawingPopUp,10000);
+        await deleteDrawingPopUpPage.clickDeleteDrawing();
+    }
+    
+    async deleteAllDrawings() {
+        const drawingCount = await this.getNumberOfDrawingsInTheList() -1;
+        for (let i = drawingCount; i >= 0; i--) {
+            await this.deleteDrawing(i);
+        }
     }
 }
 

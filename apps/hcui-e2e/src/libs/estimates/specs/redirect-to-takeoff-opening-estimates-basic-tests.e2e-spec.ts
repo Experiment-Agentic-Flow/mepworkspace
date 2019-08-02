@@ -1,7 +1,6 @@
 import { browser } from 'protractor';
 import { createNewEstimates } from '../utils/create-view-delete-estimates-helper.util'
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
-import { uploadSingleFile } from '../../drawings/utils/upload-helper.util';
 import { EstimatesPage } from '../pages/estimates.page';
 import { DrawingsPage } from '../../drawings/pages/drawings.page';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
@@ -29,8 +28,8 @@ describe('RedirectToTakeoffPage-BasicTests:', ()=>{
     it('Test 2 - esnure that when an estimate with drawings is opened it redirects to takeoff page', async () => {
         
         await drawingsPage.uploadSingleFile('E1.1 - Trimble WCO.pdf');
-        drawingsPage.clickBackToEstimatesButton();
-        estimatesPage.clickOnEstimate(estimateName);
+        await drawingsPage.clickBackToEstimatesButton();
+        await estimatesPage.clickOnEstimate(estimateName);
 
         expect(browser.getCurrentUrl()).toEqual(TakeoffPage.pageUrl);
     });

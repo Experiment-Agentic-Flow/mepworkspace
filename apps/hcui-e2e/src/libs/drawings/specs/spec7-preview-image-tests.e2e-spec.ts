@@ -3,7 +3,6 @@ import { createNewEstimates, deleteAllEstimates } from '../../estimates/utils/cr
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
 import { PreviewImagePopUpPage } from '../pages/preview-image-pop-up.page';
-import { uploadFilesOneByOne } from '../utils/upload-helper.util';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 
 describe('Preview image tests', ()=>{
@@ -13,13 +12,12 @@ describe('Preview image tests', ()=>{
 
     beforeAll(async (done)=>{              
         await loginIfUserIsNotAlreadyLoggedIn();
-        createNewEstimates(estimateName);
-        uploadFilesOneByOne('E1.1-rev1 - Trimble WCO.pdf', 'E4.05 Roof Level Power Plan.pdf');
+        await createNewEstimates(estimateName);
+        await drawingsPage.uploadMultipleFiles('E1.1-rev1 - Trimble WCO.pdf', 'E4.05 Roof Level Power Plan.pdf');
         done();
     })
 
     afterAll(() => {
-        //deleteAllEstimates();
     });
 
     it('Test 1 - Should display a loading indicator while the preview image is being loaded', ()=> {

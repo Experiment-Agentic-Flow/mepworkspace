@@ -26,8 +26,12 @@ export class EstimatesPage {
 
     async navigate() {
        await browser.get(EstimatesPage.pageUrl);
-       const ec = browser.ExpectedConditions;
-       await <any>browser.wait(ec.or(
+       await this.hasPageLoaded();
+    }
+
+    async hasPageLoaded() {
+        const ec = browser.ExpectedConditions;
+        await <any>browser.wait(ec.or(
             ec.visibilityOf(this.createYourFirstEstimateButton),
             ec.visibilityOf(this.createEstimateButton)
         ), 20000)
@@ -110,13 +114,13 @@ export class EstimatesPage {
         })        
     }
 
-    async clickOnEstimate(estimateName) {
+    async clickOnEstimate(estimateName, waitForLoad = true) {
         const indexPage = new HoneycombIndexPage();
         
         await this.getEstimateCardElement(estimateName).click();
         
         const until = protractor.ExpectedConditions;
-        await browser.wait(until.presenceOf(indexPage.selectedEstimateName), 1000);
+        if(waitForLoad) await browser.wait(until.presenceOf(indexPage.selectedEstimateName), 10000);
     }
 
     async clickCreateYourFirstEstimateButton() {
