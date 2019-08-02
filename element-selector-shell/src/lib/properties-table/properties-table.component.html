@@ -1,14 +1,16 @@
 <div class="row no-wrap">
   <div *ngFor="let prop of properties; let i = index">
-    <label class="property-label">{{ prop.propertyName }}</label>
+    <label id="property{{ i }}" class="property-label">{{
+      prop.translationKey | translate
+    }}</label>
     <dx-list
       class="selectable-properties"
       [items]="selectableProperties[prop.propertyName]"
       [searchEnabled]="true"
       selectionMode="single"
       searchMode="startsWith"
-      displayExpr="selectedItemValue"
-      searchExpr="selectedItemValue"
+      displayExpr="displayValue"
+      searchExpr="value"
       noDataText="No results"
       pageLoadMode="scrollBottom"
       (onItemClick)="selectProperty($event, i)"
@@ -16,8 +18,17 @@
       listViewDirective
     >
       <div *dxTemplate="let data of 'item'">
-        <div>{{ data.selectedItemValue }}</div>
+        <div>{{ data.displayValue }}</div>
       </div>
     </dx-list>
+    <dx-tooltip
+      target="#property{{ i }}"
+      showEvent="dxhoverstart"
+      hideEvent="dxhoverend"
+    >
+      <div>
+        {{ prop.translationKey | translate }}
+      </div>
+    </dx-tooltip>
   </div>
 </div>

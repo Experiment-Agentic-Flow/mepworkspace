@@ -1,5 +1,5 @@
 <div class="form">
-  <label>Product line</label>
+  <label id="productLineLabel">Product line</label>
   <dx-tree-view
     id="tree-view-list"
     class="tree"
@@ -8,12 +8,20 @@
     [animationEnabled]="false"
     searchMode="contains"
     [width]="'250px'"
-    [itemsExpr]="'productLineList'"
-    [displayExpr]="'name'"
+    itemsExpr="productLineList"
+    displayExpr="name"
     (onItemClick)="selectItem($event)"
-    [noDataText]="'No manufacturers'"
+    noDataText="No manufacturers"
     (itemsChange)="itemsChanged()"
     treeViewDirective
-    height="70vh"
   ></dx-tree-view>
+  <dx-tooltip
+    target="#productLineLabel"
+    showEvent="dxhoverstart"
+    hideEvent="dxhoverend"
+  >
+    <div>
+      Product line
+    </div>
+  </dx-tooltip>
 </div>
