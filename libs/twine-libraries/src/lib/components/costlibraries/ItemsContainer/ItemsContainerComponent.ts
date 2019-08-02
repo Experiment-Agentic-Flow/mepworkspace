@@ -542,15 +542,16 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         });
         
         costTypesInUse.forEach(costType => {
-            const costPath = FieldUtils.composeCostPath(costType, name);
+            const costPath = FieldUtils.composeCostKey(costType, name);
             const costs = itemRow.item.costs[costPath];
             if (costs) {
+                const costPath = FieldUtils.composeCostPath(costType, name);
                 //patch.replace(costPath, null);            
                 patch.remove(costPath);
             }
         });
  
-         // send all the updates in one go.  The service should return success when it has saved everything successfully
+        // send all the updates in one go.  The service should return success when it has saved everything successfully
         this.itemService.update(item.id, patch).subscribe(nullReturned => {
             costTypesInUse.forEach(costType => {
                 const costKey = FieldUtils.composeCostKey(costType, name);
