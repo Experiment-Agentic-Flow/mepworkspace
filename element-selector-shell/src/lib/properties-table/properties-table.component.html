@@ -10,10 +10,7 @@
     <dx-list
       class="selectable-property"
       [ngClass]="{
-        'disable-search':
-          !selectableProperties[prop.propertyName] ||
-          (selectableProperties[prop.propertyName] &&
-            selectableProperties[prop.propertyName].length < 1)
+        'disable-search': isNotPlsSelected(prop.propertyName)
       }"
       [dataSource]="selectableProperties[prop.propertyName]"
       [searchEnabled]="true"
@@ -21,7 +18,9 @@
       searchMode="startsWith"
       displayExpr="displayValue"
       searchExpr="value"
-      noDataText="No results"
+      [noDataText]="
+        isNotPlsSelected(prop.propertyName) ? noPlsMessage : noResultsMessage
+      "
       pageLoadMode="scrollBottom"
       (onItemClick)="selectProperty($event, i)"
       listViewDirective
