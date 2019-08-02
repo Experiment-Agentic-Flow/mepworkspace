@@ -1,3 +1,4 @@
+import { LuckinsModule } from '@hcworkspace/luckinsmodule';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TakeoffTicksheetComponent } from './components/takeoff-ticksheet/takeoff-ticksheet.component';
@@ -33,7 +34,8 @@ export const ticksheetRoutes: Route[] = [
     RouterModule,
     DxButtonModule,
     NgSelectModule,
-    UtilsCommonModule
+    UtilsCommonModule,
+    LuckinsModule
   ],
   declarations: [TakeoffTicksheetComponent, TicksheetTotalsComponent, TicksheetComponent, SearchItemComponent, JobItemComponent, NewSizeComponent, TakeoffinstructComponent],
   exports: [TakeoffTicksheetComponent, TicksheetTotalsComponent],
