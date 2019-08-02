@@ -28,7 +28,8 @@ export class CostLibrarySettingsComponent {
     LocalizationManager = LocalizationManager;
 
     @Input() library: LibraryDataVM;
-    @Output() libraryUpdated = new EventEmitter<{library: LibraryDataDto, fieldName: string, extra?: any}>()
+    @Output() libraryUpdated = new EventEmitter<{library: LibraryDataDto, fieldName: string, extra?: any}>();
+    @Output() costCenterRemoved = new EventEmitter<string>();
 
     consts = CostLibraryCreationComponentConsts;
     readonly name = new TextInputLogic();
@@ -199,11 +200,13 @@ export class CostLibrarySettingsComponent {
         );
     }
 
+    // TODO: Warning for disabling pricing
+
     // CC chip removal
     private removeInput = "";
-    private constRemove: string;
-    private _keyRemoveCenterModal: string = "#removeCenterModal";
     private centerToRemove: CostCenterVM;
+    private _keyRemoveCenterModal: string = "#removeCenterModal";
+    private constRemove: string;
 
     private get okButtonDisabled4Remove() {
         return this.removeInput.trim() !== this.constRemove;
@@ -215,7 +218,7 @@ export class CostLibrarySettingsComponent {
             this.showRemoveCenterPopup();
             return;
         }
-        console.log("TODO: Remove last CC " + center.name);
+        this.removeCostCenter();
     }
 
     private showRemoveCenterPopup() {
@@ -225,10 +228,11 @@ export class CostLibrarySettingsComponent {
     private hideRemoveCenterPopup() {
         $(this._keyRemoveCenterModal).hide();
         this.removeInput = '';
+        this.centerToRemove = undefined;
     }
 
     private removeCostCenter() {
-        console.log("TODO: Remove CC " + this.centerToRemove.name);
+        this.costCenterRemoved.emit(this.centerToRemove.id);
         this.hideRemoveCenterPopup();
     }
 }

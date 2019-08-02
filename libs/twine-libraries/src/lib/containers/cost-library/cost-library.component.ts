@@ -275,10 +275,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   // Cost center stuff
   costCenterIdAdded: string;
+  costCenterIdRemoved: string;
   addingCostCenter: boolean;
   maxCostCenterNameLength = CostCenterDto.constraints.name.maxLength;
 
-  applyCostCenterChanges() {
+  addCostCenter() {
     let name = this.costCenterInput.value.trim();
 
     // Do nothing if empty or error
@@ -335,6 +336,21 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.itemsContainerComponent.filterCostCenters(newSelection);
   }
   
+  removeCostCenter(id: string) {
+    const cc = this.library.costCenters.firstOrDefault(c => c.id === id);
+    if (!cc) return;
+
+    this.costCenterService.delete(id).subscribe(
+      data => {
+        this.itemsContainerComponent.costCenterDeleted(cc.name);
+        this.library.costCenters.remove(cc);
+        this.costCenterIdRemoved = cc.id;
+      },
+      error => console.log("Error deleting cost center", error)
+    );
+  }
+
+  // TODO: Reuse
   validateCostCenterInputKey(){
     let name = this.costCenterInput.value.trim();
 
