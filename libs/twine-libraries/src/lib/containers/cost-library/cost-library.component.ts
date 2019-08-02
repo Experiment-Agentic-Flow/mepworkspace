@@ -138,17 +138,17 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           ccDto.name = value.extra as string;
           ccDto.libraryId = this.library.id;
 
-          const self = this;
           this.costCenterService.add(ccDto).subscribe(
             data => {
               ccDto.id = data.id;
               let ccVM = CostCenterVM.fromDto(ccDto);
-
-              // For items, rename default CC to given
-              // TODO: Make it work
-              self.itemsContainerComponent.costCenterRenamed(ccVM, undefined);
-              // Call this after above
               this.library.costCenters.push(ccVM);
+              // Tell CC panel
+              this.costCenterIdAdded = ccVM.id;
+
+              // For items, remove default CC and add new one
+              this.itemsContainerComponent.costCenterAdded(ccVM)
+              this.itemsContainerComponent.costCenterDeleted(undefined);
             },
             error => {
               // TODO: Show error to user?
