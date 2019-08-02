@@ -478,12 +478,9 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         const item = itemRow.item
         const costTypesInUse: CostType[] = [];
         const patch = new JsonPatch();
-        // TODO: Delete
-        console.log("costCenterRenameInItem: item.costs", item.costs)
 
         // figure out which cost types are in use for this item
         Object.keys(item.costs).forEach(key => {
-            console.log("costCenterRenameInItem: key", key)
             const costItem = item.costs[key];
             if ( ! costTypesInUse.includes(costItem.costType))
                 costTypesInUse.push(costItem.costType);
@@ -492,12 +489,11 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         // create patches for each rename - dictionary keys are not renamable, so
         // we create a new entry using the old one and delete the old one
         costTypesInUse.forEach(costType => {
-            const costPathOld = FieldUtils.composeCostPath(costType, oldName);
-            const costPathNew = FieldUtils.composeCostPath(costType, newName);
-            const costs = itemRow.item.costs[costPathOld];
-            // No Code_1, but Code_1@XXX where XXX is given CC name
-            console.log(`costCenterRenameInItem: costPathOld=${costPathOld}, costs=${costs}`)
+            const costKey = FieldUtils.composeCostKey(costType, oldName);
+            const costs = itemRow.item.costs[costKey];
             if (costs) {
+                const costPathOld = FieldUtils.composeCostPath(costType, oldName);
+                const costPathNew = FieldUtils.composeCostPath(costType, newName);
                 //const costsDto = costs.toDto();
                 //patch.remove(costPathOld);            
                 //patch.add(costPathNew, costsDto);
@@ -507,7 +503,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             }
         });
 
-         // send all the updates in one go.  The service should return success when it has saved everything successfully
+        // send all the updates in one go.  The service should return success when it has saved everything successfully
         this.itemService.update(item.id, patch).subscribe(nullReturned => {
             costTypesInUse.forEach(costType => {
                 const costKeyOld = FieldUtils.composeCostKey(costType, oldName);
