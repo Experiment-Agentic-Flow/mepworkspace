@@ -188,14 +188,17 @@ export class CostLibrarySettingsComponent {
         patch.replace("/enablePricing", true);
 
         const self = this;
+        const ccName = this.centerNameInput.value;
         this.service.update(this.library.id, patch).subscribe(
             (data: LibraryDataDto) => {
-                self.libraryUpdated.emit({library: data, fieldName: "enablePricing", extra: this.centerNameInput.value});
-                this.hidePricingEnabledPopup(false);
+                // Why bbb is added to Cost_1???
+                console.log("useCenterName: items", self.library.items)
+                self.libraryUpdated.emit({library: data, fieldName: "enablePricing", extra: ccName});
+                self.hidePricingEnabledPopup(false);
             },
             error => {
                 console.log("Error updating enablePricing", error);
-                this.hidePricingEnabledPopup(false);
+                self.hidePricingEnabledPopup(false);
             }
         );
     }

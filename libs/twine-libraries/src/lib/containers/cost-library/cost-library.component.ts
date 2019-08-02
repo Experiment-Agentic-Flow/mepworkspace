@@ -132,7 +132,30 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         break;
       case this.nameof<LibraryDataDto>("enablePricing"):
         this.library.enablePricing = value.library.enablePricing;
-        this.addCostCenter(value.extra as string);
+        
+        if (!this.library.isSampleLib){
+          let ccDto = new CostCenterDto();
+          ccDto.name = value.extra as string;
+          ccDto.libraryId = this.library.id;
+
+          const self = this;
+          this.costCenterService.add(ccDto).subscribe(
+            data => {
+              ccDto.id = data.id;
+              let ccVM = CostCenterVM.fromDto(ccDto);
+
+              // For items, rename default CC to given
+              // TODO: Make it work
+              self.itemsContainerComponent.costCenterRenamed(ccVM, undefined);
+              // Call this after above
+              this.library.costCenters.push(ccVM);
+            },
+            error => {
+              // TODO: Show error to user?
+              console.log("Error adding cost center", error);
+            }
+          );
+        }
         break;
     }
     
@@ -260,10 +283,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
     // Do nothing if empty or error
     if (name == "" || this.costCenterInput.hasError) return;
-    this.addCostCenter(name);
-  }
 
-  private addCostCenter(name: string) {
     let dto = new CostCenterDto();
     dto.name = name;
     dto.libraryId = this.library.id;

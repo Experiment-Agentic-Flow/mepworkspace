@@ -589,6 +589,8 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
             costCenters.forEach(costCenter => {
                 // the service expects a dotted path to the fields that have changed
                 const costPath = FieldUtils.composeCostPath(costType, costCenter);
+                // TODO: Delete when done
+                console.log(`costItemAdd: costCenter=${costCenter}, costPath=${costPath}`)
                 const costs = {};
                 if (costType)
                     costs[this.nameof<CostDto>("costTypeId")] = costType.id;
@@ -617,11 +619,14 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
             costItem.costType = costType;
             costItem.costCenter = costCenter;
             const costKey = FieldUtils.composeCostKey(costType, costCenter);
+            // TODO: Delete when done
+            console.log(`updateOnCostItemAdd: costCenter=${costCenter}, costKey=${costKey}`)
             if ( ! this.itemRow.item.costs)
                 this.itemRow.item.costs = {};
             
             this.itemRow.item.costs[costKey] = costItem;
         });
+        console.log("updateOnCostItemAdd: costs", this.itemRow.item.costs);
 
         this.itemRow.loadItemRowCostItems();            
         this.itemRow.itemUpdated();                
