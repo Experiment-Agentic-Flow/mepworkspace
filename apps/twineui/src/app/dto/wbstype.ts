@@ -8,5 +8,6 @@ export class WbsTypeDto {
     name: string;
     order: number;
     parentWorkBreakDownTypeId: string;
+    rootWorkBreakDownTypeId: string;
     isJobCostCategory: boolean;
 }
