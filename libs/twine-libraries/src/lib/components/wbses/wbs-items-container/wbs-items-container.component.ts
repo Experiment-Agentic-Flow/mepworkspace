@@ -86,7 +86,7 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
       let hierarchyInitalLevel = new HierarchyLevels();
       hierarchyInitalLevel.id = 3;
       hierarchyInitalLevel.name = new TextInputLogic();
-      hierarchyInitalLevel.name.value = 'Division1';
+      hierarchyInitalLevel.name.value = this.wbsHierarchies.map(i => i.name)[0];
 
       this.levels = [];
       this.levels.push(hierarchyInitalLevel);
