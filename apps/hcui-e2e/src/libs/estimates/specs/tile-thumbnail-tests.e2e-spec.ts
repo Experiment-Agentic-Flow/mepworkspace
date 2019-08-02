@@ -2,7 +2,6 @@ import { createNewEstimates, deleteAllEstimates } from '../utils/create-view-del
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { EstimatesPage } from '../pages/estimates.page';
 import { DrawingsPage } from '../../drawings/pages/drawings.page';
-import { deleteAllDrawings, deleteDrawing } from '../../drawings/utils/delete-drawings.util';
 import { TakeoffPage } from '../../takeoff/pages/takeoff.page';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { browser } from 'protractor';
@@ -66,7 +65,7 @@ describe('TileThumbnailTests:', ()=>{
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickDrawingsLink();
-        await deleteDrawing(0);
+        await drawingsPage.deleteDrawing(0);
         const firstDrawingThumbnailUrl = await drawingsPage.getFirstDrawingThumbnailUrlOnDrawingsList()
         await drawingsPage.clickBackToEstimatesButton();
         
@@ -77,7 +76,7 @@ describe('TileThumbnailTests:', ()=>{
         await estimatesPage.clickOnEstimate(estimateName);        
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickDrawingsLink();
-        await deleteAllDrawings();
+        await drawingsPage.deleteAllDrawings();
         await drawingsPage.clickBackToEstimatesButton();
         
         expect(estimatesPage.isConstructionHelmetDisplayed(estimateName)).toBeTruthy();

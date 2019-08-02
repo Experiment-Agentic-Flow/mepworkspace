@@ -12,7 +12,7 @@ describe('RedirectToTakeoffPage-BasicTests:', ()=>{
     const estimateName = generateUniqueName('RedirectToTakeoffPage-BasicTests');
     
     beforeAll(async (done)=>{
-        browser.waitForAngularEnabled(true);
+        browser.waitForAngularEnabled(false);
         await loginIfUserIsNotAlreadyLoggedIn();
         await createNewEstimates(estimateName);
         done();

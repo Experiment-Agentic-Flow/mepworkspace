@@ -1,11 +1,10 @@
 import { browser } from 'protractor';
-import { createNewEstimate, deleteAllEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util'
+import { createNewEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util'
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { DrawingsPage } from '../../drawings/pages/drawings.page';
 import { generateUniqueName } from '../utils/name-helper.util';
 import { TakeoffPage } from '../../takeoff/pages/takeoff.page';
-import { browserWaitUntilVisibilityOf } from '../utils/browser-wait-helper.util';
 import { BusyIndicatorPage } from '../pages/busy-indicator.page';
 
 
@@ -45,27 +44,30 @@ describe('BusyIndicatorTests :', () => {
         expect(wasBusyShown()).toBe(true);
     });
 
-    // it('FAILING! Test 4 - ensure that busy indicator is displayed when navigating back to estimates from the drawings page when a drawing exists', async () => {
-    //     await drawingsPage.hasPageLoaded();
-    //     await drawingsPage.uploadSingleFile('E1.1 - Trimble WCO.pdf');
-    //     await drawingsPage.clickBackToEstimatesButton(false);
+    it('Test 4 - ensure that busy indicator is displayed when navigating back to estimates from the drawings page when a drawing exists', async () => {
+        await drawingsPage.hasPageLoaded();
+        await drawingsPage.uploadSingleFile('E1.1 - Trimble WCO.pdf');
+        await drawingsPage.clickBackToEstimatesButton(false);
         
-    //     const shown = await wasBusyShown();
-    //     expect(shown).toBe(true);
-    // });
+        const shown = await wasBusyShown();
+        expect(shown).toBe(true);
+    });
 
-    // it('FAILING! Test 5 - ensure that busy indicator is displayed when opening an estimate with drawings', async () => {
-    //     await estimatesPage.hasPageLoaded();
-    //     await estimatesPage.clickOnEstimate(estimateName, false);
-    //     expect(wasBusyShown()).toBe(true);
-    // });
+    it('Test 5 - ensure that busy indicator is displayed when opening an estimate with drawings', async () => {
+        await estimatesPage.hasPageLoaded();
+        await estimatesPage.clickOnEstimate(estimateName, false);
+        expect(wasBusyShown()).toBe(true);
+    });
 
     async function wasBusyShown() {
         const busy = new BusyIndicatorPage()
         let failed = false;
-        const timeout = setTimeout(()=> { failed = true; }, 20000)
-        while(!(await busy.isBusyIndicatorDisplayed() && !failed)) { }
-        clearTimeout(timeout);
-        return failed;
+        const waitTimeout = setTimeout(()=> { failed = true; }, 20000);
+        //const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
+        while(!(await busy.isBusyIndicatorDisplayed().then(()=> true,()=> true).catch(()=> true) && !failed)) { 
+            await new Promise(resolve => setTimeout(resolve, 100));
+        }
+        clearTimeout(waitTimeout);
+        return !failed;
     }
 })

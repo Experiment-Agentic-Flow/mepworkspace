@@ -6,6 +6,7 @@ import { HoneycombIndexPage } from "../../../app/pages/honeycomb-index.page";
 import { DrawingsPage } from "../../drawings/pages/drawings.page";
 import { generateUniqueName } from "../utils/name-helper.util";
 import { TakeoffPage } from "../../takeoff/pages/takeoff.page";
+import { browser } from "protractor";
 
 describe('Navigation header displays selected estimate name tests', () => {
     const estimateName = generateUniqueName('Nav Header Estimate');
@@ -16,6 +17,7 @@ describe('Navigation header displays selected estimate name tests', () => {
     const takeoffPage = new TakeoffPage();
 
     beforeAll(async (done) => {
+        await browser.waitForAngularEnabled(false);
         await loginIfUserIsNotAlreadyLoggedIn();
         await createNewEstimates(estimateName);
         done();

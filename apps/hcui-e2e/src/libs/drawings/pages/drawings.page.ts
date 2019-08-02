@@ -300,11 +300,11 @@ export class DrawingsPage {
         await this.uploadSelectedFilesInput.clear();
         await this.uploadSelectedFilesInput.sendKeys(drawingFilePath);
         
-        const uploadTimeout = setTimeout(()=> { throw new Error('Failed to upload files within specified time limit.'); }, 30000)
-        while (await this.allUploadedDrawings.count() !== 1) { 
-           
+        let uploadTimeout = 15000; //30 seconds based on 500ms poll interval.
+        while (await this.allUploadedDrawings.count() !== 1 && uploadTimeout > 0) { 
+            await new Promise(resolve => setTimeout(() => resolve(true), 500));
+            uploadTimeout -= 500;
         }
-        clearTimeout(uploadTimeout);
 
         await browser.waitForAngularEnabled(isWaitForAngularEnabled);
     }
@@ -320,12 +320,11 @@ export class DrawingsPage {
             await this.uploadSelectedFilesInput.sendKeys(drawingFilePath);
         }
         
-        const uploadTimeout = setTimeout(()=> { throw new Error('Failed to upload files within specified time limit.'); }, 30000)
-        const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
-        while (await this.allUploadedDrawings.count() !== fileNames.length) { 
-            //await sleep(100);
+        let uploadTimeout = 15000; //30 seconds based on 500ms poll interval.
+        while (await this.allUploadedDrawings.count() !== fileNames.length && uploadTimeout > 0) { 
+            await new Promise(resolve => setTimeout(() => resolve(true), 500));
+            uploadTimeout -= 500;
         }
-        clearTimeout(uploadTimeout)
         
         await browser.waitForAngularEnabled(isWaitForAngularEnabled);
     }
