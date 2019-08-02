@@ -6,8 +6,15 @@
     <label id="property{{ i }}" class="property-label">{{
       prop.translationKey | translate
     }}</label>
+
     <dx-list
       class="selectable-property"
+      [ngClass]="{
+        'disable-search':
+          !selectableProperties[prop.propertyName] ||
+          (selectableProperties[prop.propertyName] &&
+            selectableProperties[prop.propertyName].length < 1)
+      }"
       [dataSource]="selectableProperties[prop.propertyName]"
       [searchEnabled]="true"
       selectionMode="single"
@@ -23,6 +30,7 @@
         <div>{{ data.displayValue }}</div>
       </div>
     </dx-list>
+
     <dx-tooltip
       target="#property{{ i }}"
       showEvent="dxhoverstart"
