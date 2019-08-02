@@ -28,10 +28,6 @@
 }
 
 ::ng-deep .selectable-property {
-  .dx-list-search {
-    border: 1px solid $col_gray_1;
-  }
-
   .dx-state-hover {
     border: 1px solid $col_trimble_blue_mid;
   }
@@ -68,11 +64,23 @@
     border: 0 !important;
   }
 
+  .dx-empty-message {
+    font-style: italic;
+    text-align: center;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: auto;
+    height: 12px;
+  }
+  
   .dx-list-search {
     height: 24px;
     border-radius: 0;
     line-height: 18px;
-    
+    border: 1px solid $col_gray_1;
+
     .dx-texteditor-input {
       padding: 0 6px;
       min-height: 22px;
@@ -116,5 +124,11 @@
 .dx-empty-collection {
   ::ng-deep .dx-list-search {
     border: 1px solid $col_trimble_red;
+  }
+}
+.disable-search {
+  ::ng-deep .dx-list-search {
+    pointer-events: none !important;
+    opacity: 0.5;
   }
 }
