@@ -624,7 +624,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
         });
 
         this.itemRow.loadItemRowCostItems();            
-        this.itemRow.itemUpdated();                
+        this.itemRow.itemUpdated();
     }
 
     costItemRemove(costType: CostType) {
