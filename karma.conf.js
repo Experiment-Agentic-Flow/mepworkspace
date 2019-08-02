@@ -1,3 +1,5 @@
+// Copyright (c) Trimble Inc. All rights reserved.
+
 // Karma configuration file, see link for more information
 // https://karma-runner.github.io/1.0/config/configuration-file.html
 
@@ -10,7 +12,16 @@ module.exports = function(config) {
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../coverage/apps/elementselector')
+      dir: join(__dirname, '../../coverage/apps/elementselector'),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          statements: 0,
+          branches: 0,
+          functions: 0,
+          lines: 0
+        }
+      }
     }
   });
 };
