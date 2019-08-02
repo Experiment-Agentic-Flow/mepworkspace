@@ -14,9 +14,13 @@ export class TakeoffPage {
     summaryDropDownLink = browser.element(by.css('[data-test="summary-link"]'));
     
     async navigateTo() {
-        await browser.get(browser.baseUrl + '/estimates');
-        const until = browser.ExpectedConditions;
-        await <any>browser.wait(until.urlIs(TakeoffPage.pageUrl),20000);
+        await browser.get(browser.baseUrl + '/takeoff');
+        await this.hasPageLoaded();
+     }
+
+     async hasPageLoaded() {
+        const ec = browser.ExpectedConditions;
+        await <any>browser.wait(ec.or(ec.urlIs(TakeoffPage.pageUrl), ec.urlContains('ticksheet')), 20000);
      }
 
     isMenuButtonDisplayed() : any {
@@ -31,10 +35,11 @@ export class TakeoffPage {
         return <any>this.menuButton.click();
     }
 
-    async clickDrawingsLink() {
+    async clickDrawingsLink(waitForLoad = true) {
         await browser.actions().mouseMove(this.drawingsDropDownLink).perform();
         await this.drawingsDropDownLink.click();
-        await browserWaitUntilUrlIs(browser.baseUrl + '/drawings',120000);
+
+        if(waitForLoad) await browserWaitUntilUrlIs(browser.baseUrl + '/drawings',120000);
     }
 
     async clickSummaryLink() {

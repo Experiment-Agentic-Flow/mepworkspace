@@ -1,24 +1,22 @@
 import { DrawingsPage } from '../pages/drawings.page';
 import { createNewEstimates, deleteAllEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
-import { verifyUploadTime, uploadFilesOneByOne } from '../utils/upload-helper.util';
-import { getCurrentDate } from '../../common/utils/date-time-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { browser } from 'protractor';
 import { PreviewImagePopUpPage } from '../pages/preview-image-pop-up.page';
-import { navigateToDrawingsPageFromTakeoffPage } from '../../takeoff/utils/navigation-from-takeoff-page-helper.util';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
+import { TakeoffPage } from '../../takeoff/pages/takeoff.page';
 
 describe('Upload multi page file tests', () => {
     const drawingsPage = new DrawingsPage();
     const estimatesPage = new EstimatesPage();
-    const previewImagePopUpPage = new PreviewImagePopUpPage();
+    const takeoffPage = new TakeoffPage();
     const estimateName = generateUniqueName('Upload Multi Page File');
 
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
         createNewEstimates(estimateName);
-        uploadFilesOneByOne('4PagePDF.pdf');
+        drawingsPage.uploadSingleFile('4PagePDF.pdf');
         done();
     })
 
@@ -53,7 +51,9 @@ describe('Upload multi page file tests', () => {
     it('Test 5 - ensure that uploaded files are saved in estimate', ()=> {
         drawingsPage.clickBackToEstimatesButton();
         estimatesPage.clickOnEstimate(estimateName);
-        navigateToDrawingsPageFromTakeoffPage();
+        takeoffPage.menuButton.click();
+        takeoffPage.drawingsDropDownLink.click();
+        
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(4);
         expect(drawingsPage.getAllDrawingNames()).toEqual(['4PagePDF Page 1','4PagePDF Page 2','4PagePDF Page 3','4PagePDF Page 4']);
     })

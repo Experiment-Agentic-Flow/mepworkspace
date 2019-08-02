@@ -10,15 +10,16 @@ export async function createNewEstimates(...estimateNames) {
 }
 
 export async function createNewEstimate(estimateName) {
+    const isWaitForAngularEnabled = await browser.waitForAngularEnabled();
     await browser.waitForAngularEnabled(false);
     
     const estimatesPage = new EstimatesPage();
     await estimatesPage.navigate();
     
     await estimatesPage.createEstimateButton.isDisplayed().then(() => {
-        estimatesPage.clickCreateEstimateButton();
+        return estimatesPage.clickCreateEstimateButton();
     }, () => {
-        estimatesPage.clickCreateYourFirstEstimateButton();
+        return estimatesPage.clickCreateYourFirstEstimateButton();
     });
     
     const createEstimatePage = new CreateEstimatePopUpPage();
@@ -26,10 +27,11 @@ export async function createNewEstimate(estimateName) {
     await createEstimatePage.selectImperialUnit();
     await createEstimatePage.saveEstimate();
 
-    await browser.waitForAngularEnabled(true);
+    await browser.waitForAngularEnabled(isWaitForAngularEnabled);
 }
 
 export async function deleteAllEstimates() {
+    const isWaitForAngularEnabled = await browser.waitForAngularEnabled();
     await browser.waitForAngularEnabled(true);
 
     const estimatesPage = new EstimatesPage();
@@ -49,5 +51,5 @@ export async function deleteAllEstimates() {
 
     await browserWaitUntilVisibilityOf(estimatesPage.createYourFirstEstimateButton, 1000);
 
-    await browser.waitForAngularEnabled(false);
+    await browser.waitForAngularEnabled(isWaitForAngularEnabled);
 }

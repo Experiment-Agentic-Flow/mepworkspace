@@ -74,7 +74,7 @@ describe('Delete drawing with takeoff tests', () => {
     });
 
     afterAll(() => {
-        deleteAllEstimates();
+        
     });
 
     it('Test01 - ensure that title of the dialogue displayed when trying to delete drawing with takeoffs is correct', async () => {

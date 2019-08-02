@@ -1,6 +1,5 @@
 import { DrawingsPage } from '../pages/drawings.page';
 import { createNewEstimates, deleteAllEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
-import { uploadSingleFile } from '../utils/upload-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { browser, ExpectedConditions } from 'protractor';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
@@ -12,18 +11,17 @@ describe('Upload single file tests', () => {
 
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
-        createNewEstimates(estimateName);
+        await createNewEstimates(estimateName);
         done();
     });
 
     afterAll(() => {
-        //deleteAllEstimates();
     });
 
     it('Test 1 - Should display a placeholder drawing in the list while the conversion is in progress, with the correct name', async () => {
         await browser.waitForAngularEnabled(false);
 
-        await uploadSingleFile(drawingName);
+        await drawingsPage.uploadSingleFile(drawingName);
 
         await browser.wait(ExpectedConditions.presenceOf(drawingsPage.getDrawingConvertingIndicatorElement(0)), 10000);
 
@@ -39,8 +37,8 @@ describe('Upload single file tests', () => {
         });
     });
 
-    it('Test 3 - ensure that correct number of rows are displayed', () => {
-        browser.waitForAngularEnabled(true);
+    it('Test 3 - ensure that correct number of rows are displayed', async () => {
+        await browser.waitForAngularEnabled(true);
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(1);
     });
 

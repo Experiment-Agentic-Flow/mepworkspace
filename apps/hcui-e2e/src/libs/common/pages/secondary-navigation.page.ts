@@ -15,14 +15,14 @@ export class SecondaryNavigationPage {
         await browserWaitUntilUrlIs(browser.baseUrl + '/summary', 120000)
     }
 
-    clickEstimateLink(): any {
-        this.estimateLink.click();
-        return browserWaitUntilUrlIs(browser.baseUrl + '/estimates', 120000);
+    async clickEstimateLink(waitForLoad = true) {
+        await this.estimateLink.click();
+        if(waitForLoad) return browserWaitUntilUrlIs(browser.baseUrl + '/estimates', 120000);
     }
 
-    async clickDrawingsLink() {
+    async clickDrawingsLink(waitForLoad = true) {
         await this.drawingsLink.click();
-        await browserWaitUntilUrlIs(browser.baseUrl + '/drawings', 120000);
+        if(waitForLoad) await browserWaitUntilUrlIs(browser.baseUrl + '/drawings', 120000);
     }
 
     async clickSystemsLink() {
@@ -37,8 +37,10 @@ export class SecondaryNavigationPage {
 
     async clickTakeoffLink() {
         await this.takeoffLink.click();
+        
         const takeoffUrl = ExpectedConditions.urlIs(browser.baseUrl + '/takeoff');
         const ticksheetUrl = ExpectedConditions.urlIs(browser.baseUrl + '/ticksheet');
         await browser.wait(ExpectedConditions.or(takeoffUrl, ticksheetUrl), 10000);
+        
     }
 }
