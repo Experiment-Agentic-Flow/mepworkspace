@@ -130,10 +130,9 @@ export class CostLibrarySettingsComponent {
         const patch = new JsonPatch();
         patch.replace("/isOnline", !this.library.isOnline);
 
-        const self = this;
         this.service.update(this.library.id, patch).subscribe(
             (data: LibraryDataDto) => {
-                self.libraryUpdated.emit({library: data, fieldName: "isOnline"});
+                this.libraryUpdated.emit({library: data, fieldName: "isOnline"});
             },
             error => console.log("Error updating isOnline", error)
         );
@@ -146,7 +145,19 @@ export class CostLibrarySettingsComponent {
             this.showPricingEnabledPopup();
         } else {
             // Disable - User must remove all CC to achieve this
-            console.log("TODO: Warn disable pricing")
+            if (this.library.costCenters.length > 0) {
+                this.showCantDisableModal();
+            } else {
+                const patch = new JsonPatch();
+                patch.replace("/enablePricing", false);
+        
+                this.service.update(this.library.id, patch).subscribe(
+                    (data: LibraryDataDto) => {
+                        this.libraryUpdated.emit({library: data, fieldName: "enablePricing"});
+                    },
+                    error => console.log("Error updating enablePricing", error)
+                );
+            }
         }
     }
 
@@ -200,7 +211,22 @@ export class CostLibrarySettingsComponent {
         );
     }
 
-    // TODO: Warning for disabling pricing
+    // Warning for disabling pricing
+    private _keyCantDisableModal: string = "#cantDisableModal";
+
+    private showCantDisableModal() {
+        $(this._keyCantDisableModal).show();
+    }
+
+    private hideCantDisableModal() {
+        // Turn off the off look
+        const input = document.getElementById("togglePricingSwitch") as HTMLInputElement;
+        if (input != undefined && !input.checked) {
+            input.checked = true;
+        }
+
+        $(this._keyCantDisableModal).hide();
+    }
 
     // CC chip removal
     private removeInput = "";
@@ -209,7 +235,7 @@ export class CostLibrarySettingsComponent {
     private constRemove: string;
 
     private get okButtonDisabled4Remove() {
-        return this.removeInput.trim() !== this.constRemove;
+        return this.removeInput.trim() !== this.constRemove.toLocaleLowerCase();
     }
 
     private onRemoveCostCenter(center: CostCenterVM) {

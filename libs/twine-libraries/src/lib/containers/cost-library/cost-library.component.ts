@@ -133,7 +133,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       case this.nameof<LibraryDataDto>("enablePricing"):
         this.library.enablePricing = value.library.enablePricing;
         
-        if (!this.library.isSampleLib){
+        if (!this.library.isSampleLib && value.extra) {
           let ccDto = new CostCenterDto();
           ccDto.name = value.extra as string;
           ccDto.libraryId = this.library.id;
