@@ -478,9 +478,12 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         const item = itemRow.item
         const costTypesInUse: CostType[] = [];
         const patch = new JsonPatch();
+        // TODO: Delete
+        console.log("costCenterRenameInItem: item.costs", item.costs)
 
         // figure out which cost types are in use for this item
         Object.keys(item.costs).forEach(key => {
+            console.log("costCenterRenameInItem: key", key)
             const costItem = item.costs[key];
             if ( ! costTypesInUse.includes(costItem.costType))
                 costTypesInUse.push(costItem.costType);
@@ -492,6 +495,8 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             const costPathOld = FieldUtils.composeCostPath(costType, oldName);
             const costPathNew = FieldUtils.composeCostPath(costType, newName);
             const costs = itemRow.item.costs[costPathOld];
+            // No Code_1, but Code_1@XXX where XXX is given CC name
+            console.log(`costCenterRenameInItem: costPathOld=${costPathOld}, costs=${costs}`)
             if (costs) {
                 //const costsDto = costs.toDto();
                 //patch.remove(costPathOld);            
