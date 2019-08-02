@@ -1,4 +1,8 @@
+import { MeasureUnit } from './measure-unit';
+
 export class SelectableItem {
-  selectedItemValue: string;
+  displayValue: string;
+  value: string;
+  measureUnit: MeasureUnit;
   sortingValue?: string;
 }

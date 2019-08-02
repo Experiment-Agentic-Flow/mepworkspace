@@ -26,7 +26,7 @@ label {
   .dx-treeview-node:not(.dx-treeview-item-with-checkbox).dx-state-focused
   > .dx-treeview-item:not(:hover)
   * {
-  color: $col_black !important;
+  color: $col_white !important;
 }
 
 ::ng-deep
@@ -107,7 +107,7 @@ label {
     .dx-scrollable-scroll {
       padding: 0;
       .dx-scrollable-scroll-content {
-        background-color: rgba(191, 191, 191, 1);
+        background-color:  rgba(191, 191, 191, 1);
       }
     }
 
@@ -129,3 +129,13 @@ label {
     border: 1px solid $col_trimble_red !important;
   }
 }
+
+::ng-deep.dx-treeview .dx-treeview-node:not(.dx-treeview-item-with-checkbox).dx-state-focused > .dx-treeview-item:not(:hover) {
+  background-color:$col_trimble_blue_mid !important;
+
+}
+
+::ng-deep.dx-treeview-item:hover{
+  background-color:$col_trimble_blue_light !important;  
+}
+
