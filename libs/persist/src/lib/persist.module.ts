@@ -5,10 +5,11 @@ import { PersistConfigService } from './config/services/persist-config.service';
 import { EstimatesFacade } from './+state/estimates/estimates/estimates.facade';
 import { LogsFacade } from '@hcworkspace/logger';
 import { LicenseFacade } from './+state/license/license.facade';
-import { TicksheetBaseService } from './ticksheet/services/factory/ticksheetBaseService';
+import { ContentDataServiceBase } from './ticksheet/services/factory/contentDataServiceBase';
 import { LuckinsSearch } from './ticksheet/services/luckinsSearch.service';
 import { HttpClient } from '@angular/common/http';
 import { TicksheetService } from './ticksheet/services/ticksheet.service';
+import { take } from 'rxjs/operators';
 
 @NgModule({
   imports: [
@@ -26,7 +27,7 @@ export class PersistModule {
             useValue: config
           },
           {
-            provide: TicksheetBaseService,
+            provide: ContentDataServiceBase,
             useFactory:(
               httpClient: HttpClient,
               estimatesFacade: EstimatesFacade,
@@ -47,9 +48,9 @@ export class PersistModule {
       licenceFacade: LicenseFacade
     ){
       let isUkLicence = false;
-      let factory: TicksheetBaseService;
+      let factory: ContentDataServiceBase;
 
-      licenceFacade.isUkLicenseFlag$.subscribe(response => {
+      licenceFacade.isUkLicenseFlag$.pipe(take(1)).subscribe(response => {
         isUkLicence = response;
       },
       err =>{

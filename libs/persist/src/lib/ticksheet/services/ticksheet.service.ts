@@ -13,13 +13,13 @@ import { CreateCustomBDItemModel } from '../models/custombditem-model';
 import { FittingDataFilter } from '../../item/models/fittingDataFilter.model';
 import { EstimatesFacade } from '../../+state/estimates/estimates/estimates.facade';
 import { LogsFacade } from '@hcworkspace/logger';
-import { TicksheetBaseService } from './factory/ticksheetBaseService';
+import { ContentDataServiceBase } from './factory/contentDataServiceBase';
 
 
 @Injectable({
   providedIn: 'root'
 })
-export class TicksheetService implements TicksheetBaseService {
+export class TicksheetService implements ContentDataServiceBase {
 
   // devnote: need behavior subject so we can intialize it which allows
   // first time call from app to get that first value

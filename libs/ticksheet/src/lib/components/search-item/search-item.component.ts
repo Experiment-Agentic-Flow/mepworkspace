@@ -1,6 +1,6 @@
 import { Component, OnInit, Output, EventEmitter, ViewChild } from '@angular/core';
 import { DxButtonComponent, DxFormComponent } from 'devextreme-angular';
-import { SearchResultsViewModel, FittingDataFilter, TicksheetBaseService } from '@hcworkspace/persist';
+import { SearchResultsViewModel, FittingDataFilter, ContentDataServiceBase } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { DomSanitizer } from '@angular/platform-browser';
 
@@ -26,7 +26,7 @@ export class SearchItemComponent implements OnInit {
   fittingEntryId: string;
   searchTerm$: Observable<string>;
 
-  constructor(private ticksheetService: TicksheetBaseService, public sanitizer: DomSanitizer) { }
+  constructor(private ticksheetService: ContentDataServiceBase, public sanitizer: DomSanitizer) { }
 
   ngOnInit() {
     this.btnSelectItem.disabled = true;

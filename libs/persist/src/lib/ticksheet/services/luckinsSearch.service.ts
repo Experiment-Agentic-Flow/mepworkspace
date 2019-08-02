@@ -1,5 +1,5 @@
 import { Injectable, Inject } from '@angular/core';
-import { TicksheetBaseService } from './factory/ticksheetBaseService';
+import { ContentDataServiceBase } from './factory/contentDataServiceBase';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { HttpClient } from '@angular/common/http';
 import { EstimatesFacade } from '../../+state/estimates/estimates/estimates.facade';
@@ -13,7 +13,7 @@ import { flatMap, catchError } from 'rxjs/operators';
 @Injectable({
   providedIn: 'root'
 })
-export class LuckinsSearch implements TicksheetBaseService {
+export class LuckinsSearch implements ContentDataServiceBase {
   private itemToSearch: BehaviorSubject<string> = new BehaviorSubject(null);
   onItemToSearch = this.itemToSearch.asObservable();
 
