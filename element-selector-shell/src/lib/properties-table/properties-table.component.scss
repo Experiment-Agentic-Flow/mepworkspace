@@ -10,7 +10,6 @@
 }
 .property-container {
   height: inherit;
-
   align-items: stretch;
   display: flex;
   flex: 1;
@@ -74,7 +73,7 @@
     width: auto;
     height: 12px;
   }
-  
+
   .dx-list-search {
     height: 24px;
     border-radius: 0;
@@ -122,6 +121,7 @@
   }
 }
 .dx-empty-collection {
+  height: 100% !important;
   ::ng-deep .dx-list-search {
     border: 1px solid $col_trimble_red;
   }
