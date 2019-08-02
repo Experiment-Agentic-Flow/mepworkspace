@@ -14,7 +14,7 @@ import { categories } from '@contentselectorworkspacenew/es/util';
 export class ESEffects {
   loadManufacturers$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(actions.changeFitting, actions.changeDiscipline),
+      ofType(actions.changeFitting, actions.changeDiscipline, actions.InitiliazeTreeView),
       withLatestFrom(this.store$.select(store => store.Filters)),
       switchMap(([action, store]) =>
         this.dataService
@@ -59,10 +59,12 @@ export class ESEffects {
     )
   );
 
+
+
   constructor(
     private actions$: Actions,
     private store$: Store<any>,
     private dataService: DataAccessMsdsService,
     private utilService: UtilsService
-  ) {}
+  ) { }
 }

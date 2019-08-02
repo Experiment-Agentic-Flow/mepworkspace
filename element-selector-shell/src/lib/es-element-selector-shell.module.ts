@@ -22,7 +22,6 @@ import {
 import { SharedDataAccessMsdsModule } from '@contentselectorworkspacenew/shared/data-access-msds';
 
 import { SharedButtonsModule } from '@contentselectorworkspacenew/shared/buttons';
-import { ErrorHandlerService } from './error-handler.service';
 import {
   UtilsService,
   EsUtilModule
@@ -30,6 +29,7 @@ import {
 
 import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
+import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 
 export function HttpLoaderFactory(httpClient: HttpClient) {
   return new TranslateHttpLoader(httpClient, './assets/i18n/', '.json');
@@ -73,4 +73,4 @@ export function HttpLoaderFactory(httpClient: HttpClient) {
   ],
   exports: [ElementSelectorShellComponent]
 })
-export class EsElementSelectorShellModule {}
+export class EsElementSelectorShellModule { }
