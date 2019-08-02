@@ -12,63 +12,61 @@
     border-color: $col_trimble_blue_mid !important;
     }
     
-}
-
-
-::ng-deep.dx-dropdowneditor {
-
-  .dx-dropdowneditor-icon {
-    background-color: $col_white;
-    border: none;
-  }
-
-  .dx-dropdowneditor-icon:hover {
-    background-color: $col_white;
-    border: none;
-  }
-
-  .dx-dropdowneditor-icon:before {
-    height: 5px;
-    width: 10px;
-  }
-}
-
-::ng-deep.dx-dropdowneditor.dx-state-hover:not(.dx-custom-button-hovered)
-  .dx-dropdowneditor-icon {
-  background-color: $col_white !important;
-}
-
-::ng-deep.dx-field-label{
-  height: 16px;	
-  width: 51px;	
-  color:$col_black;	
-  font-family: "Segoe UI";	
-  font-size: 12px;	
-  line-height: 16px;
-  align-self: center;
-  padding: 0px;
-  margin-top: 3px;
-  margin-left: 2px;
-  align-content: center;
-
-}
-
-::ng-deep.dx-texteditor-input {
-  height: 16px !important;
-  width: 108px !important;
-}
-
-::ng-deep.texteditor-input-container {
-  width: 200px !important;
-}
-
-::ng-deep .input .dx-texteditor-input {
-  min-height: 16px !important;
-  width: 108px !important;
-  padding-left: 5px !important;
-  align-self: center;
-  font-size: 12px;
-  background-color: $col_white;
+    ::ng-deep.dx-dropdowneditor {
+    
+      .dx-dropdowneditor-icon {
+        background-color: $col_white;
+        border: none;
+      }
+    
+      .dx-dropdowneditor-icon:hover {
+        background-color: $col_white;
+        border: none;
+      }
+    
+      .dx-dropdowneditor-icon:before {
+        height: 5px;
+        width: 10px;
+      }
+    }
+    
+    ::ng-deep.dx-dropdowneditor.dx-state-hover:not(.dx-custom-button-hovered)
+      .dx-dropdowneditor-icon {
+      background-color: $col_white !important;
+    }
+    
+    ::ng-deep.dx-field-label{
+      height: 16px;	
+      width: 51px;	
+      color:$col_black;	
+      font-family: "Segoe UI";	
+      font-size: 12px;	
+      line-height: 16px;
+      align-self: center;
+      padding: 0px;
+      margin-top: 3px;
+      margin-left: 2px;
+      align-content: center;
+    
+    }
+    
+    ::ng-deep.dx-texteditor-input {
+      height: 16px !important;
+      width: 108px !important;
+    }
+    
+    ::ng-deep.texteditor-input-container {
+      width: 200px !important;
+    }
+    
+    ::ng-deep .input .dx-texteditor-input {
+      min-height: 16px !important;
+      width: 108px !important;
+      padding-left: 5px !important;
+      align-self: center;
+      font-size: 12px;
+      background-color: $col_white;
+    }
 }
 
 ::ng-deep.dx-popup-wrapper .dx-overlay-content {

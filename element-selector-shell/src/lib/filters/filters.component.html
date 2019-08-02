@@ -7,10 +7,11 @@
       <div class="dx-field-value">
         <dx-select-box [disabled]="disciplines.length === 1" #discipline class="input" id="disciplineClearButton"
           placeholder="Search/select" [dataSource]="disciplines" displayExpr="name" valueExpr="name"
-          [value]="disciplines[0].name" [searchMode]="searchModeOption" [searchExpr]="searchExprOption"
+          [value]="currentDiscipline.name" [searchMode]="searchModeOption" [searchExpr]="searchExprOption"
           [searchTimeout]="searchTimeoutOption" [minSearchLength]="minSearchLengthOption" [searchEnabled]="true"
           (onItemClick)="selectDiscipline($event)" (onInput)="inputValueChangeforDisciplines($event)"
-          [focusStateEnabled]="false" noDataText="No results" showClearButton="true"></dx-select-box>
+          [focusStateEnabled]="false" noDataText="No results" showClearButton="true"
+          (onClosed)="resetSearchTextOnCloseDropdownDiscipline()"></dx-select-box>
       </div>
     </div>
   </div>
@@ -22,10 +23,11 @@
       <div class="dx-field-value">
         <dx-select-box class="input" #fitting placeholder="Search/select" id="fiitingClearButton"
           [disabled]="categories.length === 1" [dataSource]="categories" displayExpr="name" valueExpr="name"
-          noDataText="No results" [value]="categories[0].name" [searchMode]="searchModeOption"
+          noDataText="No results" [value]="currentFitting.name" [searchMode]="searchModeOption"
           [searchExpr]="searchExprOption" [searchTimeout]="searchTimeoutOption"
           [minSearchLength]="minSearchLengthOption" [searchEnabled]="true" (onItemClick)="selectFitting($event)"
-          [focusStateEnabled]="false" (onInput)="inputValueChangeforFittings($event)" showClearButton="true">
+          [focusStateEnabled]="false" (onInput)="inputValueChangeforFittings($event)" showClearButton="true"
+          (onClosed)="resetSearchTextOnCloseDropdownFitting()">
         </dx-select-box>
       </div>
     </div>
