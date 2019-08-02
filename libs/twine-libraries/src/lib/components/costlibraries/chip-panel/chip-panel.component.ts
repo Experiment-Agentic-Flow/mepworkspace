@@ -56,6 +56,16 @@ export class ChipPanelComponent {
         }
     }
 
+    @Input() set chipIdRemoved(id: string){
+        if (id) {
+            const itemId = `${this.id}-${id}`;
+            const item = this.items.firstOrDefault(i => i.id === itemId);
+            if (item) {
+                this.items.remove(item);
+            }
+        }
+    }
+
     // TODO:  I think this would be better if it was handled as components.
     // Use a "ChipItemComponent" in the template.  You could then have a reference
     // to all of the ChipItemComponent children.  Seems like trying to manage adds
