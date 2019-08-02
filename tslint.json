@@ -12,6 +12,15 @@
       "element",
       "contentselectorworkspacenew",
       "kebab-case"
+    ],
+    "file-header": [
+      true,
+      {
+        "match": "// Copyright (c) Trimble Inc. All rights reserved.",
+        "allow-single-line-comments": true,
+        "default": "// Copyright (c) Trimble Inc. All rights reserved.",
+        "enforce-trailing-newline": true
+      }
     ]
   }
 }
