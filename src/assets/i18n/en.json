@@ -13,27 +13,23 @@
     "class": "Class"
   },
 
-  "Categories": {
-    "bend": "Bend",
-    "connection": "Connection piece",
-    "coupling": "Coupling",
-    "doubleTee": "Double tee",
-    "endPiece": "End piece",
-    "reducer": "Reducer",
-    "saddleRoundRound": "Saddle",
-    "tee": "Tee",
-    "flowpath": "Pipe"
-  },
+  "bend": "Bend",
+  "connection": "Connection piece",
+  "coupling": "Coupling",
+  "doubleTee": "Double tee",
+  "endPiece": "End piece",
+  "reducer": "Reducer",
+  "saddleRoundRound": "Saddle",
+  "tee": "Tee",
+  "flowpath": "Pipe",
 
-  "Properties": {
-    "type": "Type",
-    "incomingDiameter": "Incoming diameter",
-    "outgoingDiameter": "Outgoing diameter",
-    "branchDiameter": "Branch diameter",
-    "secondBranchDiameter": "Second branch diameter",
-    "pressureStage": "Pressure stage",
-    "diameter": "Diameter"
-  },
+  "type": "Type",
+  "incomingDiameter": "Incoming Ø",
+  "outgoingDiameter": "Outgoing Ø",
+  "branchDiameter": "Branch Ø",
+  "secondBranchDiameter": "Second branch Ø",
+  "pressureStage": "Pressure stage",
+  "diameter": "Diameter",
 
   "No internet": {
     "type": "error",
