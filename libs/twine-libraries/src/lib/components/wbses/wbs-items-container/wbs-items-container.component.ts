@@ -21,7 +21,9 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   @Input() isNewLevel: Boolean;
   levelGroup: HierarchyLevels[] = [];
   public hierarchyLevelsGroupObj: HierarchyLevels;
-  level: HierarchyLevels[] = [];
+  levels: HierarchyLevels[] = [];
+
+  @Input() hierarchyLevelsApplied: number;
 
   constructor() {
     this.description = new TextInputLogic();
@@ -32,10 +34,10 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     moreMenuItems.key = MoreKeys.Delete;
     this.moreMenuItems.push(moreMenuItems);
 
-    this.level = this.createInitalWbsLevels();
+    this.levels = this.createInitalWbsLevels();
 
     const hierarchyLevelsGroupObj = new HierarchyLevels();
-    hierarchyLevelsGroupObj.childrenLevels = this.level;
+    hierarchyLevelsGroupObj.childrenLevels = this.levels;
 
     this.levelGroup.push(hierarchyLevelsGroupObj);
   }
@@ -51,10 +53,10 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
   childLevelsEventHander($event) {
-    this.level = this.childWbsLevels();
+    this.levels = this.childWbsLevels();
 
     const hierarchyLevelsGroupObj = new HierarchyLevels();
-    hierarchyLevelsGroupObj.childrenLevels = this.level;
+    hierarchyLevelsGroupObj.childrenLevels = this.levels;
 
     this.levelGroup.push(hierarchyLevelsGroupObj);
   }
@@ -85,11 +87,11 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
       hierarchyInitalLevel.name = new TextInputLogic();
       hierarchyInitalLevel.name.value = 'Division1';
 
-      this.level = [];
-      this.level.push(hierarchyInitalLevel);
+      this.levels = [];
+      this.levels.push(hierarchyInitalLevel);
 
       const hierarchyLevelsGroupObj = new HierarchyLevels();
-      hierarchyLevelsGroupObj.childrenLevels = this.level;
+      hierarchyLevelsGroupObj.childrenLevels = this.levels;
 
       this.levelGroup.push(hierarchyLevelsGroupObj);
     }

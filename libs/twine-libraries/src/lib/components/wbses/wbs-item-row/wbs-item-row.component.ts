@@ -18,6 +18,7 @@ export class WbsItemRowComponent implements OnInit {
   @Input() moreMenuItems: DropdownItem[];
 
   @Input() wbsLevel: HierarchyLevel;
+  @Input() hierarchyCount: number;
 
   @Output() onNewRow = new EventEmitter<string>();
   @Output() onUpdatedRow = new EventEmitter<WbsVM>();

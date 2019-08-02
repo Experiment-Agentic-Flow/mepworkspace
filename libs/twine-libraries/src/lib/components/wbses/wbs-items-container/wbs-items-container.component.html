@@ -7,6 +7,7 @@
         [id]="'wbs-item-row-' + level.name"
         [wbs]="level"
         [wbsLevel]="level"
+        [hierarchyCount]="hierarchyLevelsApplied"
         [moreMenuItems]="moreMenuItems"
         (onMoreMenu)="moreClicked($event, level)"
         (childLevels)="childLevelsEventHander($event)"
