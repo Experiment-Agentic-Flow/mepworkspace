@@ -14,13 +14,15 @@ export class WbsComponent implements OnInit, OnDestroy {
   isNewLevel: Boolean;
   wbsTableName: string;
   hierarchyLevelsApplied: number;
+  hierarchies;
 
   constructor(private systemWbsesFacade: SystemwbsesFacade) {}
 
   ngOnInit() {
     this.systemWbsSub = this.systemWbsesFacade.createdWbsType$.subscribe(createdWbsType => {
+      this.hierarchies = createdWbsType.filter(f => f.parentWorkBreakDownTypeId !=null)
       this.wbsTableName = createdWbsType[0].name;
-      this.hierarchyLevelsApplied = createdWbsType.length - 1;
+      this.hierarchyLevelsApplied = this.hierarchies.length;
       this.setBreadcrumbs(this.wbsTableName);
     });
   }

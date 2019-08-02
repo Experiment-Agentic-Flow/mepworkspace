@@ -24,6 +24,7 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   levels: HierarchyLevels[] = [];
 
   @Input() hierarchyLevelsApplied: number;
+  @Input() wbsHierarchies;
 
   constructor() {
     this.description = new TextInputLogic();
@@ -47,7 +48,7 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     let hierarchyInitalLevel = new HierarchyLevels();
     hierarchyInitalLevel.id = 1;
     hierarchyInitalLevel.name = new TextInputLogic();
-    hierarchyInitalLevel.name.value = 'Division';
+    hierarchyInitalLevel.name.value = this.wbsHierarchies.map(i => i.name)[0];
     wbsLevels.push(hierarchyInitalLevel);
     return wbsLevels;
   }
@@ -66,7 +67,7 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     let hierarchyChildLevels = new HierarchyLevels();
     hierarchyChildLevels.id = 2;
     hierarchyChildLevels.name = new TextInputLogic();
-    hierarchyChildLevels.name.value = 'Major';
+    hierarchyChildLevels.name.value = this.wbsHierarchies.map(i => i.name)[1];
     childWbsLevels.push(hierarchyChildLevels);
     return childWbsLevels;
   }
