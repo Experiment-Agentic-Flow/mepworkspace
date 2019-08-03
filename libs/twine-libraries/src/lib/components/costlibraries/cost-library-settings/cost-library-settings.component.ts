@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, SimpleChanges } from "@angular/core";
+import { Component, Input, Output, EventEmitter, SimpleChanges, ViewChild } from "@angular/core";
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
 import { WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
@@ -11,6 +11,9 @@ import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/ser
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { Key } from 'wijmo/wijmo';
+import { BaseModalData as BaseModalData } from "../../../common/modals/bs-base-modal"
+import { BsSimpleModalComponent } from "../../../common/modals/bs-simple-modal.component"
+import { BsConfirmModalComponent, ConfirmModalData } from "../../../common/modals/bs-confirm-modal.component"
 
 /**
  * Settings panel for Cost Libraries.
@@ -23,6 +26,9 @@ import { Key } from 'wijmo/wijmo';
     ]
 })
 export class CostLibrarySettingsComponent {
+
+    @ViewChild('confirmModal') confirmModal: BsConfirmModalComponent;
+    @ViewChild('simpleModal') simpleModal: BsSimpleModalComponent;
 
     // Shortcut
     LocalizationManager = LocalizationManager;
@@ -64,8 +70,6 @@ export class CostLibrarySettingsComponent {
             },
             error => console.log("Error getting cost libraries", error)
         );
-
-        this.constRemove = LocalizationManager.getElementText("removeCenterModal-remove");
     }
 
     ngOnChanges(changes: SimpleChanges) {
@@ -163,10 +167,26 @@ export class CostLibrarySettingsComponent {
 
     // Input CC name for creating chip
     private showPricingEnabledPopup() {
-        $(this._keyPricingEnabledModal).show();
+        this.confirmWhat = ModalOps.priceEnabled;
+
+        const data = new ConfirmModalData();
+        data.width = "460px";
+
+        data.title = LocalizationManager.getElementText('priceEnabled_title');
+        data.paragraphs = [LocalizationManager.getElementText('priceEnabled_para1')];
+
+        data.inputLabel = LocalizationManager.getElementText('priceEnabled_label');
+        data.inputLogic = this.centerNameInput;
+        data.inputLength = this.consts.maxLengths.costLibraryName + 1;
+  
+        data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
+        data.okText = LocalizationManager.getElementText('Generic_OK');
+        
+        this.confirmModal.init(data);
+        this.confirmModal.show();
     }
 
-    private hidePricingEnabledPopup(fromCancel: boolean) {
+    private centerNameUsed(fromCancel: boolean) {
         if (fromCancel) {
             // Turn off the on look
             const input = document.getElementById("togglePricingSwitch") as HTMLInputElement;
@@ -175,24 +195,14 @@ export class CostLibrarySettingsComponent {
             }
         }
 
-        $(this._keyPricingEnabledModal).hide();
         this.centerNameInput.setInitialValue('');
         this.centerNameInput.errorCode = '';
     }
 
     private centerNameInput = new TextInputLogic();
-    private _keyPricingEnabledModal: string = "#pricingEnabledModal";
-    
-    get toolTipCenterName() {
-        return this.centerNameInput.hasValue ? this.centerNameInput.value : '';
-    }
 
     validateCenterNameKey(): boolean {
         return CostLibraryNameValidator.validateNameKey(this.centerNameInput);
-    }
-
-    private get okButtonDisabled4Center() {
-        return !this.centerNameInput.hasValue || this.centerNameInput.hasError;
     }
 
     private useCenterName() {
@@ -202,41 +212,42 @@ export class CostLibrarySettingsComponent {
         this.service.update(this.library.id, patch).subscribe(
             (data: LibraryDataDto) => {
                 this.libraryUpdated.emit({library: data, fieldName: "enablePricing", extra: this.centerNameInput.value});
-                this.hidePricingEnabledPopup(false);
+                this.centerNameUsed(false);
             },
             error => {
                 console.log("Error updating enablePricing", error);
-                this.hidePricingEnabledPopup(false);
+                this.centerNameUsed(false);
             }
         );
     }
 
     // Warning for disabling pricing
-    private _keyCantDisableModal: string = "#cantDisableModal";
-
     private showCantDisableModal() {
-        $(this._keyCantDisableModal).show();
+        const data = new BaseModalData();
+        data.modalClass = "modal-lg";
+        data.width = "560px";
+
+        data.title = LocalizationManager.getElementText('cantDisableModal_title');
+        data.paragraphs = [
+            LocalizationManager.getElementText('cantDisableModal_para1'), LocalizationManager.getElementText('cantDisableModal_para2')
+        ];
+
+        data.okText = LocalizationManager.getElementText('Generic_OK');
+
+        this.simpleModal.init(data);
+        this.simpleModal.show();
     }
 
-    private hideCantDisableModal() {
+    private cantDisableWarned() {
         // Turn off the off look
         const input = document.getElementById("togglePricingSwitch") as HTMLInputElement;
         if (input != undefined && !input.checked) {
             input.checked = true;
         }
-
-        $(this._keyCantDisableModal).hide();
     }
 
     // CC chip removal
-    private removeInput = "";
     private centerToRemove: CostCenterVM;
-    private _keyRemoveCenterModal: string = "#removeCenterModal";
-    private constRemove: string;
-
-    private get okButtonDisabled4Remove() {
-        return this.removeInput.trim() !== this.constRemove.toLocaleLowerCase();
-    }
 
     private onRemoveCostCenter(center: CostCenterVM) {
         this.centerToRemove = center;
@@ -248,17 +259,69 @@ export class CostLibrarySettingsComponent {
     }
 
     private showRemoveCenterPopup() {
-        $(this._keyRemoveCenterModal).show();
+        this.confirmWhat = ModalOps.removeCenter;
+
+        const data = new ConfirmModalData();
+        data.modalClass = "modal-lg";
+        data.width = "520px";
+
+        data.title = LocalizationManager.getElementText('removeCenter_title');
+        data.paragraphs = [LocalizationManager.getElementText('removeCenter_para1')];
+
+        data.inputLabel = LocalizationManager.getElementText('removeCenter_label');
+        data.confirmText = LocalizationManager.getElementText("removeCenter_remove").toLocaleLowerCase();
+  
+        data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
+        data.okText = LocalizationManager.getElementText('removeCenter_remove');
+        
+        this.confirmModal.init(data);
+        this.confirmModal.show();
     }
 
-    private hideRemoveCenterPopup() {
-        $(this._keyRemoveCenterModal).hide();
-        this.removeInput = '';
+    private centerRemoved() {
         this.centerToRemove = undefined;
     }
 
     private removeCostCenter() {
         this.costCenterRemoved.emit(this.centerToRemove.id);
-        this.hideRemoveCenterPopup();
+        this.centerRemoved();
     }
+
+    // WBS chip removal
+    private onRemoveWbsType(type: WbsTypeVM) {}
+
+    // Modal handlers
+    private confirmWhat: ModalOps;
+
+    private confirmOk() {
+        switch (this.confirmWhat) {
+            case ModalOps.priceEnabled:
+                this.useCenterName();
+                break;
+            case ModalOps.removeCenter:
+                this.removeCostCenter();
+                break;
+        }
+
+        this.confirmWhat = undefined;
+    }
+
+    private confirmCancel() {
+        switch (this.confirmWhat) {
+            case ModalOps.priceEnabled:
+                this.centerNameUsed(true);
+                break;
+            case ModalOps.removeCenter:
+                this.centerRemoved();
+                break;
+        }
+
+        this.confirmWhat = undefined;
+    }
+}
+
+enum ModalOps {
+    priceEnabled = "priceEnabled",
+    removeCenter = "removeCenter",
+    removeWbs = "removeWbs"
 }
