@@ -34,7 +34,7 @@ export class GetabComponent implements OnInit, OnDestroy {
   };
   public dataSource$: Observable<DataSource>;
   private readonly keyFieldName = 'id';
-  @ViewChild('gridContainerGeneralExpense') generalExpenseDataGrid;
+  @ViewChild('gridContainerGeneralExpense', { static: true }) generalExpenseDataGrid;
   added = false;
   gridRowLength: number;
   constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string) { }

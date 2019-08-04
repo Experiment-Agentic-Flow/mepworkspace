@@ -14,9 +14,9 @@ export class NewSizeComponent implements OnInit {
   @Output() createCustomSize: EventEmitter<CustomSizeViewModelCopy> = new EventEmitter();
   @Output() cancelItem: EventEmitter<any> = new EventEmitter();
   sizeDataCopy: CustomSizeViewModelCopy;
-  @ViewChild(DxFormComponent) newSizeForm: DxFormComponent;
-  @ViewChild("sizeTwoDDL") disableSizeTwoCb: DxSelectBoxComponent;
-  @ViewChild("sizeThreeDDL") disableSizeThreeCb: DxSelectBoxComponent;
+  @ViewChild(DxFormComponent, { static: true }) newSizeForm: DxFormComponent;
+  @ViewChild("sizeTwoDDL", { static: true }) disableSizeTwoCb: DxSelectBoxComponent;
+  @ViewChild("sizeThreeDDL", { static: true }) disableSizeThreeCb: DxSelectBoxComponent;
   constructor() { 
     this.sizeOneChanged = this.sizeOneChanged.bind(this);
     this.sizeTwoChanged = this.sizeTwoChanged.bind(this);

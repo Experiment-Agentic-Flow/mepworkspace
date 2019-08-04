@@ -32,9 +32,9 @@ import { EstimateLoader, EstimateLoaderLoadMode } from "../../estimating/spreads
     ]
 })
 export class CostLibraryComponent extends CostLibraryLogic {
-    @ViewChild(CostLibraryItemsComponent) itemsComponent: CostLibraryItemsComponent;
-    @ViewChild("panel1") panel1: ChipPanelComponent;
-    @ViewChild("panel2") panel2: ChipPanelComponent;
+    @ViewChild(CostLibraryItemsComponent, { static: true }) itemsComponent: CostLibraryItemsComponent;
+    @ViewChild("panel1", { static: false }) panel1: ChipPanelComponent;
+    @ViewChild("panel2", { static: false }) panel2: ChipPanelComponent;
 
     // Shortcuts
     maxCostCenterNameLength = CostCenter.maxNameLength;

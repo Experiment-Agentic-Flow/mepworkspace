@@ -14,7 +14,7 @@ import { TextInputLogic, TextInputLogicMode } from "./TextInputLogic"
 })
 export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
 
-    @ViewChild('input', { read: ElementRef }) input: ElementRef;
+    @ViewChild('input', /* TODO: add static flag */ { read: ElementRef }) input: ElementRef;
 
     @Input() id: string;
     // TODO: Wrap A6's FormControl inside TIL

@@ -16,7 +16,7 @@ import { BaseDropdown, DropdownItem, BsBaseItem } from "./BaseDropdown"
     ]
 })
 export class BsDropdownComponent extends BaseDropdown {
-    @ContentChild(TemplateRef) itemTemplate: TemplateRef<any>;
+    @ContentChild(TemplateRef, /* TODO: add static flag */ {}) itemTemplate: TemplateRef<any>;
 
     // Optional
     @Input() text: string;
