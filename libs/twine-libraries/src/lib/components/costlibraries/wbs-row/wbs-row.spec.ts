@@ -2,7 +2,7 @@ import { HttpClientModule } from "@angular/common/http"
 import { FormsModule } from "@angular/forms"
 import { ComponentFixture, TestBed, async } from "@angular/core/testing"
 import { DomSanitizer } from "@angular/platform-browser"
-import { MatIconModule, MatIconRegistry } from "@angular/material"
+import { MatIconModule, MatIconRegistry } from "@angular/material/icon";
 
 import { TestHelper } from "../../../../test/TestHelper"
 import { WizardSvgIconCollection } from "apps/twineui/src/assets/images/WizardSvgIconCollection"
