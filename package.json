@@ -101,7 +101,7 @@
     "@angular/compiler-cli": "^9.0.0-next.0",
     "@angular/language-service": "^9.0.0-next.0",
     "@ngrx/store-devtools": "7.2.0",
-    "@nrwl/schematics": "7.5.1",
+    "@nrwl/schematics": "8.4.3",
     "@types/jasmine": "^2.8.16",
     "@types/jasminewd2": "~2.0.3",
     "@types/jquery": "3.3.6",
