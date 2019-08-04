@@ -6,7 +6,7 @@ import { NgModule } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { DomSanitizer } from "@angular/platform-browser";
-import { MatIconModule, MatIconRegistry } from "@angular/material";
+import { MatIconModule, MatIconRegistry } from "@angular/material/icon";
 
 import { FlexGridAddOnsModule } from "../../../common/wijmo/flexgrid/FlexGridAddOnsModule";
 //import { ColumnsViewModule } from 'common/components/columnsview/ColumnsViewModule';
