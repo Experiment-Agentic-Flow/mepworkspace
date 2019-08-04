@@ -147,8 +147,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
               this.costCenterIdAdded = ccVM.id;
 
               // For items, remove default CC and add new one
-              this.itemsContainerComponent.costCenterAdded(ccVM)
-              this.itemsContainerComponent.costCenterDeleted(undefined);
+              // These 2 may not be right
+              //this.itemsContainerComponent.costCenterAdded(ccVM)
+              //this.itemsContainerComponent.costCenterDeleted(undefined);
+              // But this doesn't work
+              this.itemsContainerComponent.costCenterRenamed(ccVM, undefined);
             },
             error => {
               // TODO: Show error to user?
@@ -340,14 +343,28 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     const cc = this.library.costCenters.firstOrDefault(c => c.id === id);
     if (!cc) return;
 
-    this.costCenterService.delete(id).subscribe(
-      data => {
-        this.itemsContainerComponent.costCenterDeleted(cc.name);
-        this.library.costCenters.remove(cc);
-        this.costCenterIdRemoved = cc.id;
-      },
-      error => console.log("Error deleting cost center", error)
-    );
+    if (this.library.costCenters.length > 1) {
+      this.costCenterService.delete(id).subscribe(
+        () => {
+          this.itemsContainerComponent.costCenterDeleted(cc.name);
+          this.library.costCenters.remove(cc);
+          this.costCenterIdRemoved = cc.id;
+        },
+        error => console.log("Error deleting cost center", error)
+      );
+    } else {
+      const oldName = cc.name;
+      cc.name = undefined;
+      this.itemsContainerComponent.costCenterRenamed(cc, oldName);
+
+      this.costCenterService.delete(id).subscribe(
+        () => {
+          this.library.costCenters.remove(cc);
+          this.costCenterIdRemoved = cc.id;
+        },
+        error => console.log("Error deleting cost center", error)
+      );
+    }    
   }
 
   // TODO: Reuse
