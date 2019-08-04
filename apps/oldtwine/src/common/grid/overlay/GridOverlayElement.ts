@@ -20,7 +20,7 @@ export class GridOverlayElement {
     // NOTE: The GridOverlayElement is a component which gets its own host element in the DOM.
     // When a visual is added to the element, it is added as a child so that we can use
     // the component's host element to do clipping of the visual element.
-    @ViewChild("visualContainer", { read: ViewContainerRef }) _visualContainer: ViewContainerRef;
+    @ViewChild("visualContainer", { read: ViewContainerRef, static: true }) _visualContainer: ViewContainerRef;
 
     private _owner: GridOverlayElementOwner;
     private _show: boolean;

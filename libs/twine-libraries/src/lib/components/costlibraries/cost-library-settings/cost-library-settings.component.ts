@@ -27,8 +27,8 @@ import { BsConfirmModalComponent, ConfirmModalData } from "../../../common/modal
 })
 export class CostLibrarySettingsComponent {
 
-    @ViewChild('confirmModal') confirmModal: BsConfirmModalComponent;
-    @ViewChild('simpleModal') simpleModal: BsSimpleModalComponent;
+    @ViewChild('confirmModal', { static: true }) confirmModal: BsConfirmModalComponent;
+    @ViewChild('simpleModal', { static: true }) simpleModal: BsSimpleModalComponent;
 
     // Shortcut
     LocalizationManager = LocalizationManager;

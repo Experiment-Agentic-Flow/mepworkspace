@@ -25,7 +25,7 @@ import { ExpandoRowComponent } from "../../../common/expando-row/expando-row.com
 })
 export class ChipPanelComponent {
 
-    @ViewChild(ExpandoRowComponent) expando: ExpandoRowComponent;
+    @ViewChild(ExpandoRowComponent, { static: true }) expando: ExpandoRowComponent;
 
     // TODO: Clean up unneedded stuff in future
     @Input() id: string;

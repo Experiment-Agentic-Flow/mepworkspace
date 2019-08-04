@@ -12,7 +12,7 @@ import { RibbonMenuCommand } from "./RibbonCommands"
   styleUrls: ["ribbonbar.component.css"]
 })
 export class RibbonBarComponent{
-  @ViewChild(MoreComponent) moreComponent: MoreComponent;
+  @ViewChild(MoreComponent, { static: true }) moreComponent: MoreComponent;
 
   // The only 1 item; use array when menu bar (w/ more items) is needed
   @Input() menuItem: RibbonMenuCommand;

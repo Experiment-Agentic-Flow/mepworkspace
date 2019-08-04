@@ -96,11 +96,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   noDataText = '';
   runPending = false;
   userQuantityEdit = false;
-  @ViewChild('ticksheetGridView') tickSheetDataGrid;
-  @ViewChild('tbQuantity') tbQuantity;
-  @ViewChild('groupedSystemsSelectBox') groupedSystemsSelectBox;
-  @ViewChild('groupedItemsSelectBox') groupedItemsSelectBox;
-  @ViewChild('sizesSelectBox') sizesSelectBox;
+  @ViewChild('ticksheetGridView', { static: true }) tickSheetDataGrid;
+  @ViewChild('tbQuantity', { static: false }) tbQuantity;
+  @ViewChild('groupedSystemsSelectBox', { static: false }) groupedSystemsSelectBox;
+  @ViewChild('groupedItemsSelectBox', { static: false }) groupedItemsSelectBox;
+  @ViewChild('sizesSelectBox', { static: false }) sizesSelectBox;
 
   isManageDrawingsAllowed$: Observable<boolean>;
   isStartTakeoffAllowed$: Observable<boolean>;

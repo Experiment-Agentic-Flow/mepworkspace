@@ -19,7 +19,7 @@ export class DxPopupTestDoubleComponent {
   @Input() deferRendering;
   @Input() contentTemplate = "content";
 
-  @ContentChild(TemplateRef) contentTemplateRef: TemplateRef<any>;
+  @ContentChild(TemplateRef, /* TODO: add static flag */ {}) contentTemplateRef: TemplateRef<any>;
 }
 
 @Component({ selector: 'dxo-position', template: '' })

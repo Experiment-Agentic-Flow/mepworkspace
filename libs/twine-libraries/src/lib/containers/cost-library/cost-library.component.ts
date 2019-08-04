@@ -38,7 +38,7 @@ import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 })
 export class CostLibraryComponent implements OnInit, OnDestroy {
   
-  @ViewChild(ItemsContainerComponent) itemsContainerComponent: ItemsContainerComponent;
+  @ViewChild(ItemsContainerComponent, { static: true }) itemsContainerComponent: ItemsContainerComponent;
 
   @Input() id: string;
 
