@@ -13,25 +13,24 @@ export class ErrorHandlerService implements ErrorHandler {
   key = new BehaviorSubject(null);
   currentKey = this.key.asObservable();
 
-  rejection: HttpErrorResponse;
+
   constructor() { }
 
   public handleError(error: any): void {
-    if (error.rejection) {
-      this.rejection = error.rejection;
+    if (error) {
       switch (true) {
-        case this.rejection.status === UNAUTHORIZED:
-        case this.rejection.status === NETWORK_AUTHENTICATION_REQUIRED:
-        case this.rejection.status === FORBIDDEN:
+        case error === UNAUTHORIZED:
+        case error === NETWORK_AUTHENTICATION_REQUIRED:
+        case error === FORBIDDEN:
           this.key.next(util.logInNeeded);
           break;
-        case this.rejection.status === SERVICE_UNAVAILABLE:
+        case error === SERVICE_UNAVAILABLE:
           this.key.next(util.noInternet);
           break;
-        case this.rejection.status >= INTERNAL_SERVER_ERROR && this.rejection.status <= MAX_SERVER_ERROR_STATUS:
+        case error >= INTERNAL_SERVER_ERROR && error <= MAX_SERVER_ERROR_STATUS:
           this.key.next(util.serverError);
           break;
-        case this.rejection.status >= NOT_FOUND && this.rejection.status <= MAX_NOT_FOUND_STATUS:
+        case error >= NOT_FOUND && error <= MAX_NOT_FOUND_STATUS:
           this.key.next(util.webAddressNotFound);
           break;
         default:
