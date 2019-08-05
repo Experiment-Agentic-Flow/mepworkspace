@@ -245,7 +245,8 @@ align-content: center;
 ::ng-deep.dx-list:not(.dx-list-select-decorator-enabled) 
 {
   .dx-list-item.dx-state-focused{
-    background-color: $col_trimble_blue_mid;
+    background-color: $col_gray_1;
+    color: black;
   }
 
   .dx-list-item.dx-state-hover{
@@ -270,3 +271,4 @@ align-content: center;
     padding: 10px;
     border-radius: 0px;
 }
+
