@@ -1,6 +1,6 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
-import { Store } from '@ngrx/store';
+import { Store, select } from '@ngrx/store';
 import { UtilsService, dropdownContent } from '@contentselectorworkspacenew/es/util';
 import * as fromESShellReducer from './../+state/es-shell.reducer';
 import * as fromESShellAction from './../+state/es-shell.actions';
@@ -8,6 +8,9 @@ import { disciplines } from '@contentselectorworkspacenew/es/util';
 import { TranslateService } from '@ngx-translate/core';
 import * as util from '@contentselectorworkspacenew/es/util';
 import { DxSelectBoxComponent } from 'devextreme-angular/ui/select-box';
+import { Observable } from 'rxjs';
+import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
+import { NOT_FOUND } from 'http-status-codes';
 @Component({
   selector: 'contentselectorworkspacenew-filters',
   templateUrl: './filters.component.html',
@@ -32,6 +35,7 @@ export class FiltersComponent implements OnInit {
   currentDisciplineEvent: any
   dropdownContentDiscipline: any;
   dropdownContentFitting: any;
+  errorMessage: Observable<string>;
 
   searchExprOptionItems: Array<any> = [
     {
@@ -47,10 +51,14 @@ export class FiltersComponent implements OnInit {
   constructor(
     private filtersStore: Store<fromESShellReducer.FiltersState>,
     private readonly utilsService: UtilsService,
-    private readonly translateService: TranslateService
+    private readonly translateService: TranslateService,
+    private readonly handlerService: ErrorHandlerService
   ) { }
 
   ngOnInit() {
+    this.errorMessage = this.filtersStore.pipe(select(fromESShellReducer.getError));
+    console.log("error " + this.errorMessage);
+    this.handlerService.handleError(this.errorMessage);
     this.categories = this.utilsService.addFittingsCategories();
     this.currentFitting = this.categories[0];
     this.currentDiscipline = this.disciplines[0];
