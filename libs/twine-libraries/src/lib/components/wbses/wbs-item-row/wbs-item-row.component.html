@@ -2,20 +2,9 @@
 <div>
   <div
     class="row align-items-center w-100 ml-0"
-    style="height: 56px; font-size: 14px; border-bottom: 1px solid #E2E2E7;"
-  >
+    style="height: 56px; font-size: 14px; border-bottom: 1px solid #E2E2E7;">
     <div class="col-2">
-      <div class="row">
-        <div class="col-auto">
-          <icon-button
-            fontIcon="true"
-            icon="chevron_right"
-            pressedIcon="chevron_down"
-            [shouldShowCircle]="true"
-            style="position: relative"
-          >
-          </icon-button>
-        </div>
+      <div class="row">      
 
         <div class="wbs-text-medium col p-0">
           {{ wbsLevel.name.value }}
@@ -84,9 +73,9 @@
       </div>
     </div>
     <div class="col-1 h-100" style="display: flex; align-items: center; justify-content: center">
-      <div *ngIf="wbsLevel.id < hierarchyCount" style="display: flex; cursor: pointer;" (click)="addChildLevels()">
+      <div *ngIf="wbsLevel.levelNo < hierarchyCount" style="display: flex; cursor: pointer;" (click)="addChildLevels()">
         <i class="ticons ticons-add_circle pr-1" style="font-size: 21px; color: #176aaf"></i>
-        <span>Level {{ wbsLevel.id + 1 }}</span>
+        <span>Level {{ wbsLevel.levelNo + 1}}</span>
       </div>
     </div>
 

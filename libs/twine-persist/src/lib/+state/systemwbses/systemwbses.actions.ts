@@ -38,7 +38,9 @@ export class WbsTypeCreateError implements Action {
 
 export class WbsTypeCreated implements Action {
   readonly type = SystemwbsesActionTypes.WbsTypeCreated;
-  constructor(public payload: WbsTypeDto[]) {}
+  constructor(public payload: WbsTypeDto[]) {
+    var i=0;
+  }
 }
 
 export type SystemwbsesAction =

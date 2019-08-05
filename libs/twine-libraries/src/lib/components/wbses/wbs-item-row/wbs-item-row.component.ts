@@ -7,6 +7,7 @@ import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 import { WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { HierarchyLevel } from '../../costlibraries/wbs-create/wbs-create.component';
+import { wbsHeirarchyData } from '../wbs-items-container/wbs-items-container.component';
 
 @Component({
   selector: 'wbs-item-row',
@@ -17,7 +18,7 @@ export class WbsItemRowComponent implements OnInit {
   @Input() wbs: WbsVM;
   @Input() moreMenuItems: DropdownItem[];
 
-  @Input() wbsLevel: HierarchyLevel;
+  @Input() wbsLevel: wbsHeirarchyData;
   @Input() hierarchyCount: number;
 
   @Output() onNewRow = new EventEmitter<string>();
@@ -275,7 +276,7 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   addChildLevels() {
-    this.childLevels.emit();
+    this.childLevels.emit(this.wbsLevel);
   }
 }
 

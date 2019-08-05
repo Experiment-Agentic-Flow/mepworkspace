@@ -35,6 +35,10 @@ export class WbsComponent implements OnInit, OnDestroy {
     this.isNewLevel = true;
   }
 
+  get gridContainerHeight(): string {
+    return window.document.body.clientHeight - 290 + 'px';
+  }
+
   setBreadcrumbs(libName: string) {
     this.breadcrumbItems.clear();
     // TODO: Use right path if other than libraries
