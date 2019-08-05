@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { NxModule } from '@nrwl/nx';
 import { StoreModule, Store } from '@ngrx/store';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { LuckinsSearch } from './luckinsSearch.service';
+import { LuckinsSearchService } from './luckinsSearch.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { MeasurementSystem } from '../../+state/estimates/estimates/estimates.reducer';
 import { FittingDataFilter } from '../../item/models/fittingDataFilter.model';
@@ -33,7 +33,7 @@ describe('LuckinsSearchService', () => {
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), HttpClientTestingModule],
       providers: [
-        LuckinsSearch,
+        LuckinsSearchService,
         { provide: PersistConfigService, useFactory: () => config },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
@@ -42,12 +42,12 @@ describe('LuckinsSearchService', () => {
     }));
 
   it('should be created', () => {
-    const service: LuckinsSearch = TestBed.get(LuckinsSearch);
+    const service: LuckinsSearchService = TestBed.get(LuckinsSearchService);
     expect(service).toBeTruthy();
   });
 
   it('should getContentData()', () => {
-    const service: LuckinsSearch = TestBed.get(LuckinsSearch);
+    const service: LuckinsSearchService = TestBed.get(LuckinsSearchService);
     const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
     config.luckinsURI = "https://dev-services.trimbleplatform.ninja/luckinsservice"

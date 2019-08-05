@@ -1,8 +1,7 @@
 import { catchError, flatMap } from 'rxjs/operators';
-import { Observable, of, BehaviorSubject } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { FlatConfigMaterialView } from '../models/flatConfigMaterial.model';
 import { PersistConfig } from '../../config/models/PersistConfig';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { TakeoffPartView } from '../models/takeoffPart.model';
@@ -13,27 +12,18 @@ import { CreateCustomBDItemModel } from '../models/custombditem-model';
 import { FittingDataFilter } from '../../item/models/fittingDataFilter.model';
 import { EstimatesFacade } from '../../+state/estimates/estimates/estimates.facade';
 import { LogsFacade } from '@hcworkspace/logger';
-import { ContentDataServiceBase } from './factory/contentDataServiceBase';
 
 
 @Injectable({
   providedIn: 'root'
 })
-export class TicksheetService implements ContentDataServiceBase {
-
-  // devnote: need behavior subject so we can intialize it which allows
-  // first time call from app to get that first value
-  private itemToSearch: BehaviorSubject<string> = new BehaviorSubject(null);
-  onItemToSearch = this.itemToSearch.asObservable();
+export class TicksheetService {
 
   constructor(@Inject(PersistConfigService) private env: PersistConfig,
       private httpClient: HttpClient,
       private estimatesFacade: EstimatesFacade,
       private logsFacade: LogsFacade) { }
 
-  searchItemProvided(id: string) {
-    this.itemToSearch.next(id);
-  }
 
 
   getContentData(searchTerm: FittingDataFilter): Observable<SearchResultsViewModel[]> {
