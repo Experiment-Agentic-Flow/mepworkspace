@@ -4,34 +4,34 @@ import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { DrawingsPage } from '../pages/drawings.page';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
+import { browserWaitUntilExpression } from '../../common/utils/browser-wait-helper.util';
 
-describe('Estimates navigation while conversion is in progress test', ()=>{
+xdescribe('Estimates navigation while conversion is in progress test', ()=>{
     const estimatesPage = new EstimatesPage();
     const drawingsPage = new DrawingsPage();
     const estimateName = generateUniqueName('EstimatesNavigation-ConversionInProgress-Test');
     
     beforeAll(async (done)=>{
+        await browser.waitForAngularEnabled(false);
         await loginIfUserIsNotAlreadyLoggedIn();
-        createNewEstimates(estimateName);
+        await createNewEstimates(estimateName);
         done();
     })
 
     afterAll(() => {
     });
 
-    it('Test 1 - ensure that navigating away and to estimate while drawing conversion is in progress does not redirect to takeoff page', async(done)=>{
-        browser.waitForAngularEnabled(false);
+    
+     it('Test 1 - ensure that navigating away to estimates while drawing conversion is in progress does not redirect to takeoff page', async ()=> {
+        
+         drawingsPage.uploadSingleFile('E1.1 - Trimble WCO.pdf');
 
-        await drawingsPage.uploadSingleFile('E4.04 Level4 Power Plan');
+         await browser.wait(ExpectedConditions.presenceOf(drawingsPage.getDrawingConvertingIndicatorElement(0)), 10000);
 
-        await browser.wait(ExpectedConditions.presenceOf(drawingsPage.disabledListItem),10000);
+         await drawingsPage.clickBackToEstimatesLink();
+         await browserWaitUntilExpression(async () => (await estimatesPage.getDisplayedEstimateNames()).includes(estimateName));
+         await estimatesPage.clickOnEstimate(estimateName);
 
-        await drawingsPage.clickBackToEstimatesButton();
-        await estimatesPage.clickOnEstimate(estimateName);
-
-        expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/ticksheet');
-
-        await browser.waitForAngularEnabled(true);
-        done();
-    })
+         expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/ticksheet');
+     })
 })

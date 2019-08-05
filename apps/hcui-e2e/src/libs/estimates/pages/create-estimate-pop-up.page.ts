@@ -1,14 +1,19 @@
-import { browser, by, protractor } from 'protractor';
-import { browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
+import { browser, by } from 'protractor';
+import { browserWaitUntilUrlIs, browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
 
 
 export class CreateEstimatePopUpPage {
-    estimateName = browser.element(by.xpath('//input[@name="name"]'));
+    estimateNameInput = browser.element(by.css('[name="name"]'));
     saveEstimateButton = browser.element(by.cssContainingText('span.dx-button-text', 'Create estimate'));
     createEstimatePopup = browser.element(by.xpath('//div[@class="dx-toolbar dx-widget dx-visibility-change-handler dx-collection dx-popup-title"][@role="toolbar"]'));
     imperialUnitRadioButton = browser.element.all(by.className('dx-radiobutton-icon')).first();
     metricUnitRadioButton = browser.element.all(by.className('dx-radiobutton-icon')).last();
 
+    async hasPageLoaded() {
+        await browserWaitUntilVisibilityOf(this.estimateNameInput, 5000);
+        await browser.sleep(100);
+    }
+    
     async selectImperialUnit() {
         await this.imperialUnitRadioButton.click();
     }
@@ -18,9 +23,9 @@ export class CreateEstimatePopUpPage {
     }
 
     async enterEstimateName(estimateName) {
-        await this.estimateName.click();
-        await this.estimateName.clear();
-        await this.estimateName.sendKeys(estimateName);
+        await this.estimateNameInput.click();
+        await this.estimateNameInput.clear();
+        await this.estimateNameInput.sendKeys(estimateName);
     }
 
     async saveEstimate() {

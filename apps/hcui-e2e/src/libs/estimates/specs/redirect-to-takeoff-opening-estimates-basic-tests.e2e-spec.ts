@@ -5,6 +5,7 @@ import { EstimatesPage } from '../pages/estimates.page';
 import { DrawingsPage } from '../../drawings/pages/drawings.page';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { TakeoffPage } from '../../takeoff/pages/takeoff.page';
+import { browserWaitUntilExpression } from '../../common/utils/browser-wait-helper.util';
 
 describe('RedirectToTakeoffPage-BasicTests:', ()=>{
     const estimatesPage = new EstimatesPage();
@@ -28,7 +29,8 @@ describe('RedirectToTakeoffPage-BasicTests:', ()=>{
     it('Test 2 - esnure that when an estimate with drawings is opened it redirects to takeoff page', async () => {
         
         await drawingsPage.uploadSingleFile('E1.1 - Trimble WCO.pdf');
-        await drawingsPage.clickBackToEstimatesButton();
+        await drawingsPage.clickBackToEstimatesLink();
+        await browserWaitUntilExpression(async () => (await estimatesPage.getDisplayedEstimateNames()).includes(estimateName));
         await estimatesPage.clickOnEstimate(estimateName);
 
         expect(browser.getCurrentUrl()).toEqual(TakeoffPage.pageUrl);

@@ -5,6 +5,7 @@ import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { TakeoffPage } from '../../takeoff/pages/takeoff.page';
 import { browser } from 'protractor';
+import { browserWaitUntilVisibilityOf, browserWaitUntilExpression } from '../../common/utils/browser-wait-helper.util';
 
 describe('Delete multiple drawings tests', () => {
     const drawingsPage = new DrawingsPage();
@@ -17,7 +18,9 @@ describe('Delete multiple drawings tests', () => {
         await browser.waitForAngularEnabled(false);
         await loginIfUserIsNotAlreadyLoggedIn();
         await createNewEstimate(estimateName);
-        await drawingsPage.uploadMultipleFiles('E2.1 - Trimble WCO.pdf', 'E1.1 - Trimble WCO.pdf','E4.05 Roof Level Power Plan');
+        await drawingsPage.uploadSingleFile('E1.1 - Trimble WCO');
+        await drawingsPage.uploadSingleFile('E2.1 - Trimble WCO');
+        await drawingsPage.uploadSingleFile('E3.1 - Trimble WCO');
         done();
     })
 
@@ -36,7 +39,8 @@ describe('Delete multiple drawings tests', () => {
     })
 
     it('Test 2 - ensure that changes are saved in estimate after multiple drawings are deleted one by one', async () => {
-        await drawingsPage.clickBackToEstimatesButton();      
+        await drawingsPage.clickBackToEstimatesLink();
+        await browserWaitUntilExpression(async () => (await estimatesPage.getDisplayedEstimateNames()).includes(estimateName));    
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickDrawingsLink();

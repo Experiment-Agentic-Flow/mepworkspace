@@ -5,16 +5,17 @@ import { browser, ExpectedConditions } from 'protractor';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { DeleteDrawingPopUpPage } from '../pages/delete-drawing-pop-up.page';
 import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
-import { browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
+import { browserWaitUntilElementIsClickable, browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
 
 describe('Continue without drawings tests', () => {
     const drawingsPage = new DrawingsPage();
     const estimateName = generateUniqueName('Continue without drawings');
-    const drawingName = 'E4.05 Roof Level Power Plan';
+    const drawingName = 'E1.1 - Trimble WCO';
     const secondaryNavigationPage = new SecondaryNavigationPage();
     const deleteDrawingPopUpPage = new DeleteDrawingPopUpPage();
 
     beforeAll(async () => {
+        await browser.waitForAngularEnabled(false);
         await loginIfUserIsNotAlreadyLoggedIn();
         await createNewEstimates(estimateName);
     });
@@ -32,8 +33,7 @@ describe('Continue without drawings tests', () => {
 
     it('Test 3 - ensure that when "continue without drawings" link is clicked, it displays Systems page', async () => {
         await drawingsPage.continueWithoutDrawingsLink.click();
-        
-        expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/picklist');
+        expect(browserWaitUntilUrlIs(browser.baseUrl +'/picklist', 5000)).toBeTruthy();
     });
 
     it('Test 4 - ensure that "continue without drawings" link is not displayed when a drawing is uploaded', async () => {
@@ -45,11 +45,10 @@ describe('Continue without drawings tests', () => {
 
     it('Test 5 - ensure that "continue without drawings" link is displayed when all the drawings are deleted', async () => {
         await drawingsPage.clickDeleteDrawingButton(0);
+        await deleteDrawingPopUpPage.hasPageLoaded();
         await deleteDrawingPopUpPage.clickDeleteDrawing();
         await browser.refresh();
-        await browserWaitUntilElementIsClickable(drawingsPage.continueWithoutDrawingsLink, 120000);
-        
-        expect(drawingsPage.continueWithoutDrawingsLink.isDisplayed()).toBeTruthy();
+        expect(browserWaitUntilElementIsClickable(drawingsPage.continueWithoutDrawingsLink, 120000)).toBeTruthy();
     });
 
 })

@@ -9,17 +9,18 @@ describe('Redirect to takeoff - Refreshing drawing page with uploaded file test:
     const drawingsPage = new DrawingsPage();
 
     beforeAll(async (done) => {
+        await browser.waitForAngularEnabled(false);
         await loginIfUserIsNotAlreadyLoggedIn();
-        createNewEstimates(estimateName);
+        await createNewEstimates(estimateName);
         done();
     })
 
     afterAll(() => {
     });
 
-    it('Test 1 - ensure that when the drawings page that has a drawing is refreshed it does not redirect to takeoff page', () => {
-        drawingsPage.uploadSingleFile('E4.05 Roof Level Power Plan.pdf');
-        browser.refresh(25000);
+    it('Test 1 - ensure that when on the drawings page that has a drawing is refreshed it does not redirect to takeoff page', async () => {
+        await drawingsPage.uploadSingleFile('E1.1 - Trimble WCO.pdf');
+        await browser.refresh();
         expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/drawings');
     });
 })

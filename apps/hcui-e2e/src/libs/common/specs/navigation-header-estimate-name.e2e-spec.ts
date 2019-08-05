@@ -28,7 +28,6 @@ describe('Navigation header displays selected estimate name tests', () => {
 
     it('Test 1 - Should display the selected estimate name in the central navigation header when the systems/picklist route is active', async () => {
         await secondaryNavigationPage.clickSystemsLink();
-        
         expect(indexPage.getSelectedEstimateName()).toEqual(estimateName);
     });
 
@@ -48,7 +47,7 @@ describe('Navigation header displays selected estimate name tests', () => {
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickDrawingsLink();
 
-        await drawingsPage.clickBackToEstimatesButton();
+        await drawingsPage.clickBackToEstimatesLink();
         expect(estimatesPage.isSelectedEstimateNameDisplayed()).toBeFalsy();
     });    
 });

@@ -9,13 +9,14 @@ import { DrawingsPage } from '../pages/drawings.page';
 
 describe('No Drawing uploaded - full page takeoff sheet tests', () => {
     const estimateName = generateUniqueName('NoDrawingsTakeoffSheetTests');
-    const drawingName = 'E4.05 Roof Level Power Plan';
+    const drawingName = 'E1.1 - Trimble WCO';
     const secondaryNavigationPage = new SecondaryNavigationPage();
     const systemsPage = new SystemsPage();
     const takeoffPage = new TakeoffPage();
     const drawingsPage = new DrawingsPage();
 
     beforeAll(async () => {
+        await browser.waitForAngularEnabled(false);
         await loginIfUserIsNotAlreadyLoggedIn();
         await createNewEstimates(estimateName);
     });
@@ -26,6 +27,7 @@ describe('No Drawing uploaded - full page takeoff sheet tests', () => {
     it('Test 1 - ensure that full page takeoff sheet is displayed when no drawings are uploaded when clicked on takeoff button on systems page', async () => {
         await secondaryNavigationPage.clickSystemsLink();
         await systemsPage.takeoffButton.click();
+        await takeoffPage.hasPageLoaded();
 
         expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/ticksheet');
     });
@@ -52,6 +54,7 @@ describe('No Drawing uploaded - full page takeoff sheet tests', () => {
         await drawingsPage.uploadSingleFile(drawingName);
         await secondaryNavigationPage.clickSystemsLink();
         await systemsPage.takeoffButton.click();
+        await takeoffPage.hasPageLoaded();
 
         expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/takeoff');
     });
@@ -60,7 +63,7 @@ describe('No Drawing uploaded - full page takeoff sheet tests', () => {
         await takeoffPage.menuButton.click();
         await takeoffPage.clickSystmesLink();
         await secondaryNavigationPage.clickTakeoffLink();
-
+        
         expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/takeoff');
     });
 
