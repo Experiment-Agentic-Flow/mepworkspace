@@ -1,23 +1,43 @@
 <div class="row no-wrap">
-  <div *ngFor="let prop of properties; let i = index">
-    <label class="property-label">{{ prop.propertyName }}</label>
+  <div
+    class="property-container"
+    *ngFor="let prop of properties; let i = index"
+  >
+    <label id="property{{ i }}" class="property-label">{{
+      prop.translationKey | translate
+    }}</label>
+
     <dx-list
-      class="selectable-properties"
-      [items]="selectableProperties[prop.propertyName]"
+      class="selectable-property"
+      [ngClass]="{
+        'disable-search': isNotPlsSelected(prop.propertyName)
+      }"
+      [dataSource]="selectableProperties[prop.propertyName]"
       [searchEnabled]="true"
       selectionMode="single"
       searchMode="startsWith"
       displayExpr="displayValue"
       searchExpr="value"
-      noDataText="No results"
+      [noDataText]="
+        isNotPlsSelected(prop.propertyName) ? noPlsMessage : noResultsMessage
+      "
       pageLoadMode="scrollBottom"
       (onItemClick)="selectDeselectProperty($event, prop)"
-      height="70vh"
       listViewDirective
     >
       <div *dxTemplate="let data of 'item'">
         <div>{{ data.displayValue }}</div>
       </div>
     </dx-list>
+
+    <dx-tooltip
+      target="#property{{ i }}"
+      showEvent="dxhoverstart"
+      hideEvent="dxhoverend"
+    >
+      <div>
+        {{ prop.translationKey | translate }}
+      </div>
+    </dx-tooltip>
   </div>
 </div>

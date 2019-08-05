@@ -39,7 +39,7 @@ export const initialTreeViewState: TreeViewState = {
 
 export const initialFiltersState: FiltersState = {
   discipline: 'Piping',
-  fitting: 'Bend',
+  fitting: 'bend',
   selectedProductLine: ''
 };
 
@@ -118,7 +118,8 @@ const filtersReducer = createReducer(
       ...state,
       selectedProductLine: newSelectedProductLine
     })
-  )
+  ),
+  on(ESActions.InitiliazeTreeView, (state): FiltersState => ({ ...state }))
 );
 
 const selectablePropertiesReducer = createReducer(

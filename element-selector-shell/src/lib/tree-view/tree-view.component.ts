@@ -20,12 +20,13 @@ export class TreeViewComponent implements OnInit {
   constructor(
     private readonly productsStore: Store<fromESState.TreeViewState>,
     private readonly filtersStore: Store<fromESState.FiltersState>
-  ) {}
+  ) { }
 
   /**
    * on init
    */
   ngOnInit() {
+    this.filtersStore.dispatch(fromESShellAction.InitiliazeTreeView());
     this.sub = this.productsStore
       .pipe(select(fromESState.getManufacturersAndPls))
       .subscribe(data => {
@@ -79,12 +80,12 @@ export class TreeViewComponent implements OnInit {
         return x.name === this.unspecifiedManufacturerName
           ? -1
           : y.name === this.unspecifiedManufacturerName
-          ? 1
-          : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
-          ? -1
-          : x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
-          ? 1
-          : 0;
+            ? 1
+            : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
+              ? -1
+              : x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
+                ? 1
+                : 0;
       });
       if (manufacturers[0].name === this.unspecifiedManufacturerName) {
         manufacturers[0].name = this.genericManufacturerName;

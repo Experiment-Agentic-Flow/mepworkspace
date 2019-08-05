@@ -9,6 +9,7 @@ export const serverError = 'Server error';
 export const webAddressNotFound = 'Web address not found';
 export const generalError = 'General error';
 
+
 //translation keys are needed in categoriesMap
 export const incomingDiameterTranslateKey = 'incomingDiameter';
 export const outgoingDiameterTranslateKey = 'outgoingDiameter';
@@ -24,7 +25,7 @@ export const readData = 'data';
 
 export const categories: Map<string, Property[]> = new Map([
   [
-    'Bend',
+    'bend',
     [
       { propertyName: 'Type', translationKey: typeTranslateKey },
       {
@@ -40,7 +41,7 @@ export const categories: Map<string, Property[]> = new Map([
     ]
   ],
   [
-    'Connection',
+    'connection',
     [
       { propertyName: 'Type', translationKey: typeTranslateKey },
       {
@@ -56,7 +57,7 @@ export const categories: Map<string, Property[]> = new Map([
     ]
   ],
   [
-    'Coupling',
+    'coupling',
     [
       { propertyName: 'Type', translationKey: typeTranslateKey },
       {
@@ -72,7 +73,7 @@ export const categories: Map<string, Property[]> = new Map([
     ]
   ],
   [
-    'Doubletee',
+    'doubleTee',
     [
       { propertyName: 'Type', translationKey: typeTranslateKey },
       {
@@ -98,7 +99,7 @@ export const categories: Map<string, Property[]> = new Map([
     ]
   ],
   [
-    'Endpiece',
+    'endPiece',
     [
       { propertyName: 'Type', translationKey: typeTranslateKey },
       {
@@ -109,7 +110,7 @@ export const categories: Map<string, Property[]> = new Map([
     ]
   ],
   [
-    'Reducer',
+    'reducer',
     [
       { propertyName: 'Type', translationKey: typeTranslateKey },
       {
@@ -125,7 +126,7 @@ export const categories: Map<string, Property[]> = new Map([
     ]
   ],
   [
-    'Saddleroundround',
+    'saddleRoundRound',
     [
       { propertyName: 'Type', translationKey: typeTranslateKey },
       {
@@ -141,7 +142,7 @@ export const categories: Map<string, Property[]> = new Map([
     ]
   ],
   [
-    'Tee',
+    'tee',
     [
       { propertyName: 'Type', translationKey: typeTranslateKey },
       {
@@ -169,3 +170,9 @@ export const disciplines: FilterItem[] = [
     name: 'Piping'
   }
 ];
+
+//scss classes
+export const hideClearButton = "hide-clear-button";
+export const redMarginDropdown = "red-margins";
+export const dropdownContent = ".dx-dropdownlist-popup-wrapper.dx-popup-wrapper .dx-overlay-content";
+export const noTopMarginDropdown = "no-top-margin";
