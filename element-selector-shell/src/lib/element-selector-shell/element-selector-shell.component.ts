@@ -1,4 +1,7 @@
 import { Component, OnInit } from '@angular/core';
+import { Store, select } from '@ngrx/store';
+import { Subscription } from 'rxjs';
+import * as fromESState from '../+state/es-shell.reducer';
 
 @Component({
   selector: 'contentselectorworkspacenew-element-selector-shell',
@@ -16,13 +19,29 @@ export class ElementSelectorShellComponent implements OnInit {
   boundObjectName = 'boundObj';
   boundMethodNamePrimaryButton = 'getSelectionResult';
   boundMethodNameSecondaryButton = 'closeWindow';
+  sub: Subscription;
 
-  constructor() {}
+  constructor(
+    private selectablePropertiesStore: Store<
+      fromESState.SelectablePropertiesState
+    >
+  ) {}
 
   ngOnInit() {
-    this.serializeOutputData();
+    this.sub = this.selectablePropertiesStore
+      .pipe(select(fromESState.getTrimbleId))
+      .subscribe(data => {
+        this.foundTrimbleId = data.trimbleId;
+        this.enablePrimaryButton = this.foundTrimbleId ? true : false;
+        this.serializeOutputData();
+      });
   }
 
+  ngOnDestroy() {
+    if (this.sub) {
+      this.sub.unsubscribe();
+    }
+  }
   /**
    * Serializes output data
    */
