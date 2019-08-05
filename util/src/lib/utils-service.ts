@@ -10,6 +10,7 @@ import { SelectableItem } from './selectable-item';
 import { categories } from './util-data';
 import { Observable, of } from 'rxjs';
 import { MeasureUnit } from './measure-unit';
+import { map } from 'rxjs/operators';
 
 @Injectable()
 export class UtilsService {
@@ -63,29 +64,32 @@ export class UtilsService {
   getSelectableProperties(
     fitting: string,
     productLine: string
-  ): Observable<SelectableProperties> {
+  ): Observable<{ components: any[]; selectableItems: SelectableProperties }> {
     let properties = categories.get(fitting);
     let components = [];
     let selectableItems: SelectableProperties = {};
 
-    this.service.getCollectionList(fitting, productLine).subscribe(data => {
-      components = data;
+    return this.service.getCollectionList(fitting, productLine).pipe(
+      map(data => {
+        components = data;
 
-      if (components && properties) {
-        components.forEach((component: any) => {
-          properties.forEach(property => {
-            this.populatePropertySet(property, component, selectableItems);
+        if (components && properties) {
+          components.forEach((component: any) => {
+            properties.forEach(property => {
+              this.populatePropertySet(property, component, selectableItems);
+            });
           });
-        });
 
-        properties.forEach(prop => {
-          selectableItems[prop.propertyName] = Array.from(
-            selectableItems[prop.propertyName]
-          ).sortSelectableItem();
-        });
-      }
-    });
-    return of(selectableItems);
+          properties.forEach(prop => {
+            selectableItems[prop.propertyName] = Array.from(
+              selectableItems[prop.propertyName]
+            ).sortSelectableItem();
+          });
+        }
+
+        return { selectableItems: selectableItems, components: components };
+      })
+    );
   }
 
   /**

@@ -28,6 +28,8 @@ export interface FiltersState {
 export interface SelectablePropertiesState {
   selectablePropertiesContent: SelectableProperties;
   selectablePropertiesHeader: Property[];
+  components: any[];
+  trimbleId: string;
 }
 
 //initial states
@@ -43,7 +45,9 @@ export const initialFiltersState: FiltersState = {
 
 export const initialSelectablePropertiesState: SelectablePropertiesState = {
   selectablePropertiesContent: {},
-  selectablePropertiesHeader: categories.get('Bend')
+  selectablePropertiesHeader: categories.get('Bend'),
+  components: [],
+  trimbleId: ''
 };
 
 // SELECTORS
@@ -57,7 +61,8 @@ export const getSelectablePropertiesList = createSelector(
   getSPState,
   state => ({
     selectablePropertiesContent: state.selectablePropertiesContent,
-    selectablePropertiesHeader: state.selectablePropertiesHeader
+    selectablePropertiesHeader: state.selectablePropertiesHeader,
+    components: state.components
   })
 );
 
@@ -73,47 +78,75 @@ export const getCurrentFitting = createSelector(
   state => ({ fitting: state.fitting, productline: state.selectedProductLine })
 );
 
+export const getTrimbleId = createSelector(
+  getSPState,
+  state => ({ trimbleId: state.trimbleId })
+);
+
 // REDUCERS
 
 const treeViewReducer = createReducer(
   initialTreeViewState,
-  on(ESActions.loadManufacturersSuccess, (state, { manufacturers }) => ({
-    ...state,
-    manufacturers: manufacturers
-  }))
+  on(
+    ESActions.loadManufacturersSuccess,
+    (state, { manufacturers }): TreeViewState => ({
+      ...state,
+      manufacturers: manufacturers
+    })
+  )
 );
 
 const filtersReducer = createReducer(
   initialFiltersState,
-  on(ESActions.changeDiscipline, (state, { newDiscipline }) => ({
-    ...state,
-    discipline: newDiscipline
-  })),
-  on(ESActions.changeFitting, (state, { newFitting }) => ({
-    ...state,
-    fitting: newFitting
-  })),
-  on(ESActions.changeProductLine, (state, { newSelectedProductLine }) => ({
-    ...state,
-    selectedProductLine: newSelectedProductLine
-  }))
+  on(
+    ESActions.changeDiscipline,
+    (state, { newDiscipline }): FiltersState => ({
+      ...state,
+      discipline: newDiscipline
+    })
+  ),
+  on(
+    ESActions.changeFitting,
+    (state, { newFitting }): FiltersState => ({
+      ...state,
+      fitting: newFitting
+    })
+  ),
+  on(
+    ESActions.changeProductLine,
+    (state, { newSelectedProductLine }): FiltersState => ({
+      ...state,
+      selectedProductLine: newSelectedProductLine
+    })
+  )
 );
 
 const selectablePropertiesReducer = createReducer(
   initialSelectablePropertiesState,
   on(
     ESActions.loadSelectablePropertiesContentSuccess,
-    (state, { selectablePropertiesContent }) => ({
+    (
+      state,
+      { selectablePropertiesContent, components }
+    ): SelectablePropertiesState => ({
       ...state,
-      selectablePropertiesContent: selectablePropertiesContent
+      selectablePropertiesContent: selectablePropertiesContent,
+      components: components
     })
   ),
   on(
     ESActions.loadSelectablePropertiesHeaderSuccess,
-    (state, { selectablePropertiesHeader }) => ({
+    (state, { selectablePropertiesHeader }): SelectablePropertiesState => ({
       ...state,
       selectablePropertiesHeader: selectablePropertiesHeader,
       selectablePropertiesContent: {}
+    })
+  ),
+  on(
+    ESActions.foundTrimbleId,
+    (state, { trimbleId }): SelectablePropertiesState => ({
+      ...state,
+      trimbleId: trimbleId
     })
   )
 );
