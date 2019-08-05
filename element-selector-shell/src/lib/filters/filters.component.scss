@@ -272,3 +272,7 @@ align-content: center;
     border-radius: 0px;
 }
 
+::ng-deep.dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-state-focused{
+  background-color: $col_gray_light;
+  color: $col_black;
+}
