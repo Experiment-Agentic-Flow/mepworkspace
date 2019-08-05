@@ -20,7 +20,6 @@ import {
   EstimatesFacade,
   TakeoffPartView,
   CanvasCommand,
-  TicksheetService,
   PicklistsFacade,
   FlatSystemsView,
   AuditTrailRecord,
@@ -28,7 +27,8 @@ import {
   CustomSizeData,
   TakeoffFacade,
   TakeoffViewModel,
-  TakeoffService
+  TakeoffService,
+  ContentDataServiceBase
 } from '@hcworkspace/persist';
 
 import { NewJobItemViewModel, CustomSizeViewModel } from '@hcworkspace/persist';
@@ -116,11 +116,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   autoAssignedSize: string;
 
   showUploadDrawing$: Observable<boolean>;
-  
+
   constructor(
     private estimatesService: EstimatesFacade,
     private toolsService: ToolsService,
-    public ticksheetService: TicksheetService,
+    public ticksheetService: ContentDataServiceBase,
     private logsFacade: LogsFacade,
     private picklistFacade: PicklistsFacade,
     private drawingsFacade: DrawingsFacade,
@@ -197,7 +197,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.showUploadDrawing$ = combineLatest([this.selectedEstimates$, this.allTakeoff$]).pipe(
       switchMap(([estimate, _]) => this.takeoffService.getAllTakeoffByDrawingId(estimate.id)),
       map((noDrawingTakeoff) => this.enableOST || noDrawingTakeoff.length === 0));
-    
+
     this.bindHotkeys();
   }
 
@@ -224,7 +224,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       //   this.tickSheetDataGrid.height = 44;
       //   this.tickSheetDataGrid.scrolling.showScrollbar = 'never';
       //   this.tickSheetDataGrid.scrolling.useNative = false;
-      // } 
+      // }
       // else if (!this.gridNoTakeoff && !isTicksheetCollapsed) {
       //   this.tickSheetDataGrid.height = '100%';
       //   this.tickSheetDataGrid.showColumnHeaders = true;
@@ -249,7 +249,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         setTimeout(x => {
           if($(".dx-edit-row").length > 0){
             $(".dx-scrollable-container").scrollTop($(".dx-edit-row").position().top || 0)
-          } }, 
+          } },
           400);
       }
       else{
