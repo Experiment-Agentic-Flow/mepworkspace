@@ -1,5 +1,5 @@
 import { DrawingsPage } from '../pages/drawings.page';
-import { createNewEstimates  } from '../../estimates/utils/create-view-delete-estimates-helper.util';
+import { createNewEstimates, deleteEstimate  } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { DeleteDrawingPopUpPage } from '../pages/delete-drawing-pop-up.page';
@@ -25,9 +25,11 @@ describe('Delete drawing tests', () => {
         done();
     });
 
-    afterAll(() => {
+    afterAll(async(done) => {
+        await deleteEstimate(estimateName);
+        done();
     });
-
+    
     it('Test 1 - ensure that delete drawing can be cancelled by clicking No', async () => {
         await drawingsPage.clickDeleteDrawingButton(0);
         await deleteDrawingPopUpPage.hasPageLoaded();

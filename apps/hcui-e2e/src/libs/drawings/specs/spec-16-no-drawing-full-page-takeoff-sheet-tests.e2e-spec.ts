@@ -1,4 +1,4 @@
-import { createNewEstimates, deleteAllEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
+import { createNewEstimates, deleteAllEstimates, deleteEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { browser } from 'protractor';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
@@ -21,7 +21,9 @@ describe('No Drawing uploaded - full page takeoff sheet tests', () => {
         await createNewEstimates(estimateName);
     });
 
-    afterAll(() => {
+    afterAll(async(done) => {
+        await deleteEstimate(estimateName);
+        done();
     });
 
     it('Test 1 - ensure that full page takeoff sheet is displayed when no drawings are uploaded when clicked on takeoff button on systems page', async () => {

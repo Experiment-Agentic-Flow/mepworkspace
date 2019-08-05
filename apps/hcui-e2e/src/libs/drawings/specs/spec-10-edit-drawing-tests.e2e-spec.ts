@@ -1,5 +1,5 @@
 import { DrawingsPage } from '../pages/drawings.page';
-import { createNewEstimates, deleteAllEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
+import { createNewEstimates, deleteAllEstimates, deleteEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { browserWaitUntilElementIsClickable, browserWaitUntilExpression } from '../../common/utils/browser-wait-helper.util';
@@ -23,7 +23,9 @@ describe('Edit drawing tests', () => {
         done();
     })
 
-    afterAll(() => {
+    afterAll(async(done) => {
+        await deleteEstimate(estimateName);
+        done();
     });
 
     it('Test 1 - ensure that only one row can be edited at a time', async () => {
@@ -96,9 +98,7 @@ describe('Edit drawing tests', () => {
     })
 
     // Failure due to drawing conversion bug. This test cannot work reliably until the bug is fixed.
-    // We are purposely not waiting for the upload to complete before continuing execution as we want to perform edit actions while
-    // the conversion is in progress, therefore the current upload retry logic cannot help stablise this test.
-    xit('FAILING (CONVERSION BUG) - Test 8 - ensure that drawing remains in edit mode after the drawing list is refreshed and the edit has not been lost', async () => {
+    it('FAILING INTERMITTENT (CONVERSION BUG) - Test 8 - ensure that drawing remains in edit mode after the drawing list is refreshed and the edit has not been lost', async () => {
         
         drawingsPage.uploadSingleFile('E4.04 Level4 Power Plan');
 
@@ -116,9 +116,10 @@ describe('Edit drawing tests', () => {
         expect(drawingsPage.getDrawingNameInputBoxText(2)).toEqual('FIRST-UPLOADED-DRAWING-EDIT-B');
     });
 
-    // After refresh the drawing text becomes selected so the below test will actually overwite the name.
-    // it('FAIL - Test 11 - ensure that drawing name can be edited further', () => {
-    //     drawingsPage.enterNewDrawingName(0,'12345');
-    //     expect(drawingsPage.getTextFromEditDrawingNameBox(0)).toEqual('A TEST12345');
-    // });
+    // After refresh the drawing text becomes selected so the below test will actually overwite the name not append.
+    // possibly a regression, need to clarify this one.
+    xit('FAILING - Test 11 - ensure that drawing name can be edited further', () => {
+        drawingsPage.enterNewDrawingName(0,'12345');
+        expect(drawingsPage.getDrawingNameInputBoxText(0)).toEqual('A TEST12345');
+    });
 })

@@ -14,23 +14,7 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
-    // // Intermittent failures need to be fixed.
-    //'./src/**/drawings/*/spec3-*.e2e-spec.ts',
-     //'./src/**/drawings/*/spec4-*.e2e-spec.ts',
-    // './src/**/drawings/*/spec5-*.e2e-spec.ts',
-    // './src/**/drawings/*/spec7-*.e2e-spec.ts',
-    // './src/**/drawings/*/spec11-*.e2e-spec.ts',
     
-    //'./src/**/*/filtering-estimates-tests.e2e-spec.ts',
-    //'./src/**/*/busy-indicator-tests.e2e-spec.ts',
-    //'./src/**/*/navigation-header-estimate-name.e2e-spec.ts',
-    //'./src/**/*/secondary-navigation-on-estimates-page-tests.e2e-spec.ts'
-
-    // // Broken due to conversion bug.
-    // './src/**/drawings/*/spec6-*.e2e-spec.ts',
-    // //'./src/**/drawings/*/spec13-*.e2e-spec.ts', // Single it.
-    // './src/**/drawings/*/spec15-*.e2e-spec.ts',
-    // './src/**/drawings/*/spec20-*.e2e-spec.ts',
   ],
 
   suites: {

@@ -1,11 +1,11 @@
 import { DrawingsPage } from '../pages/drawings.page';
-import { createNewEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
+import { createNewEstimates, deleteEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { protractor } from 'protractor/built/ptor';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { browser } from 'protractor';
 
-xdescribe('FAILING (intermittent) Search drawings tests', () => {
+describe('Search drawings tests', () => {
     const drawingsPage = new DrawingsPage();
     const estimateName = generateUniqueName('Search drawings tests');
 
@@ -22,7 +22,9 @@ xdescribe('FAILING (intermittent) Search drawings tests', () => {
         done();
     })
 
-    afterAll(() => {
+    afterAll(async(done) => {
+        await deleteEstimate(estimateName);
+        done();
     });
 
     it('Test 1 - ensure that real time filter is applied and correct number of drawings are displayed', async () => {

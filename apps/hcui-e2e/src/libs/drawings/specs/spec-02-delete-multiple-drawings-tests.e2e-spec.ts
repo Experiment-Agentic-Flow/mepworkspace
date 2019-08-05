@@ -1,5 +1,5 @@
 import { DrawingsPage } from '../pages/drawings.page';
-import { createNewEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util';
+import { createNewEstimate, deleteEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
@@ -24,7 +24,9 @@ describe('Delete multiple drawings tests', () => {
         done();
     })
 
-    afterAll(() => {
+    afterAll(async(done) => {
+        await deleteEstimate(estimateName);
+        done();
     });
 
     it('Test 1 - ensure that multiple drawings can be deleted one by one', async () => {

@@ -1,5 +1,5 @@
 import { DrawingsPage } from '../pages/drawings.page';
-import { createNewEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util'
+import { createNewEstimates, deleteEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util'
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { browser } from 'protractor';
@@ -7,7 +7,7 @@ import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { TakeoffPage } from '../../takeoff/pages/takeoff.page';
 import { browserWaitUntilExpression } from '../../common/utils/browser-wait-helper.util';
 
-xdescribe('FAILING (intermittent) Reorder drawings tests', ()=>{
+describe('Reorder drawings tests', ()=>{
     const drawingsPage = new DrawingsPage();
     const estimatesPage = new EstimatesPage();
     const takeoffPage = new TakeoffPage();
@@ -24,7 +24,9 @@ xdescribe('FAILING (intermittent) Reorder drawings tests', ()=>{
         done();
     });
 
-    afterAll(() => {
+    afterAll(async(done) => {
+        await deleteEstimate(estimateName);
+        done();
     });
 
     it('Test 1 - ensure that drawings can be reordered using drag and drop', async ()=> {

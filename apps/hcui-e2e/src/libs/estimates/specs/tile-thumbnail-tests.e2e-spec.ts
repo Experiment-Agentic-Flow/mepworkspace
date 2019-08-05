@@ -1,11 +1,10 @@
-import { createNewEstimates, deleteAllEstimates } from '../utils/create-view-delete-estimates-helper.util'
+import { createNewEstimates, deleteAllEstimates, deleteEstimate } from '../utils/create-view-delete-estimates-helper.util'
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { EstimatesPage } from '../pages/estimates.page';
 import { DrawingsPage } from '../../drawings/pages/drawings.page';
 import { TakeoffPage } from '../../takeoff/pages/takeoff.page';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { browser } from 'protractor';
-import { browserWaitUntilExpression } from '../../common/utils/browser-wait-helper.util';
 
 describe('TileThumbnailTests:', ()=>{
     const estimatesPage = new EstimatesPage();
@@ -20,7 +19,9 @@ describe('TileThumbnailTests:', ()=>{
         done();
     })
 
-    afterAll(() => {
+    afterAll(async(done) => {
+        await deleteEstimate(estimateName);
+        done();
     });
 
     it('Test 1 - ensure that construction helmet is displayed on an empty estimate', async()=> {
@@ -30,14 +31,12 @@ describe('TileThumbnailTests:', ()=>{
     });
 
     it('Test 2 - ensure that construction helmet is not displayed on an estimate with drawings', async () => {
-        await browserWaitUntilExpression(async () => (await estimatesPage.getDisplayedEstimateNames()).includes(estimateName));
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickDrawingsLink();
         await drawingsPage.uploadSingleFile('E1.1 - Trimble WCO.pdf');
         await drawingsPage.uploadSingleFile('E2.1 - Trimble WCO.pdf');
         await drawingsPage.clickBackToEstimatesLink();
-        await browserWaitUntilExpression(async () => (await estimatesPage.getDisplayedEstimateNames()).includes(estimateName));
 
         expect(estimatesPage.isConstructionHelmetDisplayed(estimateName)).toBe(false);
     });
@@ -48,7 +47,6 @@ describe('TileThumbnailTests:', ()=>{
         await takeoffPage.clickDrawingsLink();
         const firstDrawingThumbnailUrl = await drawingsPage.getFirstDrawingThumbnailUrlOnDrawingsList()
         await drawingsPage.clickBackToEstimatesLink();
-        await browserWaitUntilExpression(async () => (await estimatesPage.getDisplayedEstimateNames()).includes(estimateName));
 
         expect(estimatesPage.getImageUrlOnEstimateCard(estimateName)).toEqual(firstDrawingThumbnailUrl);
     });
@@ -60,7 +58,6 @@ describe('TileThumbnailTests:', ()=>{
         await drawingsPage.dragAndDropFromTo(1,0);
         const firstDrawingThumbnailUrl = await drawingsPage.getFirstDrawingThumbnailUrlOnDrawingsList()
         await drawingsPage.clickBackToEstimatesLink();
-        await browserWaitUntilExpression(async () => (await estimatesPage.getDisplayedEstimateNames()).includes(estimateName));
 
         expect(estimatesPage.getImageUrlOnEstimateCard(estimateName)).toEqual(firstDrawingThumbnailUrl);
     });
@@ -72,7 +69,6 @@ describe('TileThumbnailTests:', ()=>{
         await drawingsPage.deleteDrawing(0);
         const firstDrawingThumbnailUrl = await drawingsPage.getFirstDrawingThumbnailUrlOnDrawingsList()
         await drawingsPage.clickBackToEstimatesLink();
-        await browserWaitUntilExpression(async () => (await estimatesPage.getDisplayedEstimateNames()).includes(estimateName));
 
         expect(estimatesPage.getImageUrlOnEstimateCard(estimateName)).toEqual(firstDrawingThumbnailUrl);
     });
@@ -83,7 +79,7 @@ describe('TileThumbnailTests:', ()=>{
         await takeoffPage.clickDrawingsLink();
         await drawingsPage.deleteAllDrawings();
         await drawingsPage.clickBackToEstimatesLink();
-        await browserWaitUntilExpression(async () => (await estimatesPage.getDisplayedEstimateNames()).includes(estimateName));
+        //await browserWaitUntilExpression(async () => (await estimatesPage.getDisplayedEstimateNames()).includes(estimateName));
         
         expect(estimatesPage.isConstructionHelmetDisplayed(estimateName)).toBeTruthy();
     })

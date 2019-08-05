@@ -1,4 +1,4 @@
-import { createNewEstimates } from "../../estimates/utils/create-view-delete-estimates-helper.util";
+import { createNewEstimates, deleteEstimate } from "../../estimates/utils/create-view-delete-estimates-helper.util";
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../authenticate/utils/login-helper.util";
 import { SecondaryNavigationPage } from "../pages/secondary-navigation.page";
 import { EstimatesPage } from "../../estimates/pages/estimates.page";
@@ -23,7 +23,9 @@ describe('Navigation header displays selected estimate name tests', () => {
         done();
     })
 
-    afterAll(() => {
+    afterAll(async(done) => {
+        await deleteEstimate(estimateName);
+        done();
     });
 
     it('Test 1 - Should display the selected estimate name in the central navigation header when the systems/picklist route is active', async () => {

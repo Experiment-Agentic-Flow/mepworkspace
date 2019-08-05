@@ -1,5 +1,5 @@
 import { DrawingsPage } from '../pages/drawings.page';
-import { createNewEstimates, deleteAllEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
+import { createNewEstimates, deleteAllEstimates, deleteEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
 import { PreviewImagePopUpPage } from '../pages/preview-image-pop-up.page';
@@ -7,7 +7,7 @@ import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { browser } from 'protractor';
 import { BusyIndicatorPage } from '../../common/pages/busy-indicator.page';
 
-xdescribe('FAILING (intermittent) Preview image tests', ()=>{
+describe('Preview image tests', ()=>{
     const drawingsPage = new DrawingsPage(); 
     const previewImagePopUpPage = new PreviewImagePopUpPage();
     const estimateName = generateUniqueName('Preview Image Tests');
@@ -20,7 +20,9 @@ xdescribe('FAILING (intermittent) Preview image tests', ()=>{
         done();
     })
 
-    afterAll(() => {
+    afterAll(async(done) => {
+        await deleteEstimate(estimateName);
+        done();
     });
 
     it('Test 1 - Should display a loading indicator while the preview image is being loaded', async ()=> {

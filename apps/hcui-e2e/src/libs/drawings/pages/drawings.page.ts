@@ -196,7 +196,6 @@ export class DrawingsPage {
     }
 
     async uploadSingleFile(drawingName: string, numberOfpages = 1, retryCount = 1) {
-        console.log(`${dateFormat(new Date(), "HHMMss")}: uploading drawing ${drawingName}`);
         const isWaitForAngularEnabled = await browser.waitForAngularEnabled();
         await browser.waitForAngularEnabled(false);
         
@@ -205,10 +204,12 @@ export class DrawingsPage {
         await this.uploadSelectedFilesInput.clear();
         await this.uploadSelectedFilesInput.sendKeys(drawingFilePath);
         
-        const uploaded = await browserWaitUntilExpression(async ()=> (await this.allUploadedDrawings.count()) === drawingsCountBeforeUpload + numberOfpages);
+        const uploaded = await browserWaitUntilExpression(
+            async ()=> (await this.allUploadedDrawings.count()) === drawingsCountBeforeUpload + numberOfpages
+            , 60000
+        );
 
         if(!uploaded && retryCount > 0) {
-            console.log(`${dateFormat(new Date(), "HHMMss")}: upload failed, retrying upload of ${drawingName}`);
             await this.uploadSingleFile(drawingName, numberOfpages, --retryCount);
         }
 
