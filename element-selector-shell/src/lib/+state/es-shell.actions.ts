@@ -11,6 +11,11 @@ export const InitiliazeTreeView = createAction(
   '[TreeView] InitiliazeValues'
 );
 
+export const LoadFail = createAction(
+  'Errors',
+  props<{ newError: any }>()
+);
+
 export const changeDiscipline = createAction(
   '[Filters] ChangeDiscipline',
   props<{ newDiscipline: string }>()
