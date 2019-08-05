@@ -61,7 +61,7 @@
     "bluebird": "^3.5.4",
     "bootstrap": "^4.3.1",
     "chalk": "^2.4.2",
-    "core-js": "^3.1.4",
+    "core-js": "2.6.5",
     "dateformat": "^3.0.3",
     "devextreme": "^19.1.5",
     "devextreme-angular": "^19.1.5",

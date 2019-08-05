@@ -1,7 +1,7 @@
 import { Component, Input, ContentChild, TemplateRef } from "@angular/core";
 
 
-@Component({ selector: 'dx-popup', 
+@Component({ selector: 'dx-popup',
   template: `<ng-template *ngIf="visible" [ngTemplateOutlet]="contentTemplateRef"></ng-template>` }
 )
 export class DxPopupTestDoubleComponent {
@@ -19,7 +19,7 @@ export class DxPopupTestDoubleComponent {
   @Input() deferRendering;
   @Input() contentTemplate = "content";
 
-  @ContentChild(TemplateRef, /* TODO: add static flag */ {}) contentTemplateRef: TemplateRef<any>;
+  @ContentChild(TemplateRef, /* TODO: add static flag */ {static: false}) contentTemplateRef: TemplateRef<any>;
 }
 
 @Component({ selector: 'dxo-position', template: '' })
