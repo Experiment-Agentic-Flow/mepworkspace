@@ -360,6 +360,16 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         () => {
           this.library.costCenters.remove(cc);
           this.chipPanelService.chipRemoved.emit({panelId: "panelCostCenters", dataId: cc.id});
+
+          const patch = new JsonPatch();
+                patch.replace("/enablePricing", false);
+        
+                this.costLibraryService.update(this.library.id, patch).subscribe(
+                    (data: LibraryDataDto) => {
+                      this.library.enablePricing = data.enablePricing;
+                    },
+                    error => console.log("Error updating enablePricing", error)
+                );
         },
         error => console.log("Error deleting cost center", error)
       );
