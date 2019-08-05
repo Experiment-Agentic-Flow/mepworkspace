@@ -12,7 +12,7 @@ export class ListViewDirective {
   private readonly stringEmpty: string = '';
 
   constructor() {}
-
+  /*
   @HostListener('onItemClick', ['$event']) onItemClick(event) {
     if (this.listView) {
       if (event.itemData.selectedItemValue) {
@@ -24,8 +24,15 @@ export class ListViewDirective {
     }
   }
 
+  @HostListener('onInitialized') onInitialized() {
+    this.listView.searchEditorOptions.placeholder = 'Search';
+  }
+*/
   private setSearchBarText() {
-    this.listView.searchEditorOptions = { text: this.selectedItemData };
+    this.listView.searchEditorOptions = {
+      text: this.selectedItemData
+    };
+
     this.listView.searchValue = this.selectedItemData;
   }
 }

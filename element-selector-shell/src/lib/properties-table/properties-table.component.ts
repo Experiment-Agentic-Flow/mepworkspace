@@ -10,17 +10,18 @@ import {
   readCatalogArticle,
   readData
 } from '@contentselectorworkspacenew/es/util';
-import { Property } from 'libs/shared/data-access-msds/src/lib/models/property';
+import { Property } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { Subscription } from 'rxjs';
-import { MeasureUnit } from 'libs/es/util/src/lib/measure-unit';
+import { MeasureUnit } from '@contentselectorworkspacenew/es/util';
 import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
+import { OnDestroy } from '@angular/core';
 
 @Component({
   selector: 'contentselectorworkspacenew-properties-table',
   templateUrl: './properties-table.component.html',
   styleUrls: ['./properties-table.component.scss']
 })
-export class PropertiesTableComponent implements OnInit {
+export class PropertiesTableComponent implements OnInit, OnDestroy {
   url: string;
   number = 0;
 
@@ -29,6 +30,8 @@ export class PropertiesTableComponent implements OnInit {
   selectedItem: { value: SelectableItem; property: string };
   properties: Property[] = [];
   sub: Subscription;
+  noPlsMessage = 'No product line selected';
+  noResultsMessage = 'No results';
 
   alreadyMadePreselection = false;
   selectedProperties: string[];
@@ -62,6 +65,14 @@ export class PropertiesTableComponent implements OnInit {
         this.selectableProperties = data.selectablePropertiesContent;
         this.dataLists = data.components;
       });
+  }
+
+  isNotPlsSelected(propertyName) {
+    return (
+      !this.selectableProperties[propertyName] ||
+      (this.selectableProperties[propertyName] &&
+        this.selectableProperties[propertyName].length < 1)
+    );
   }
 
   ngOnDestroy() {
