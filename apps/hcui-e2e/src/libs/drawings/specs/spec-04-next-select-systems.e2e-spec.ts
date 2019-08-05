@@ -1,12 +1,12 @@
 import { browser } from 'protractor';
 import { DrawingsPage } from '../pages/drawings.page';
-import { createNewEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util'
+import { createNewEstimates, deleteEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util'
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
 import { browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
 
-xdescribe('FAILING (intermittent) Next select system button tests', ()=>{
+describe('Next select system button tests', ()=>{
     
     const drawingsPage = new DrawingsPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
@@ -19,7 +19,9 @@ xdescribe('FAILING (intermittent) Next select system button tests', ()=>{
         done();
     })
 
-    afterAll(() => {
+    afterAll(async(done) => {
+        await deleteEstimate(estimateName);
+        done();
     });
 
     it('Test 1 - ensure that button is enabled when a file is uploaded', async ()=> {
@@ -40,7 +42,7 @@ xdescribe('FAILING (intermittent) Next select system button tests', ()=>{
         await secondaryNavigationPage.clickDrawingsLink();
     });
 
-    it('Test 3 - ensure that button is clickable when a file is uploaded and correct url is displayed when button is clicked', async ()=> {
+    it('Test 3 - Ensure that the correct page is loaded when the button is clicked', async ()=> {
         await drawingsPage.uploadSingleFile('E2.1 - Trimble WCO');
         
         await drawingsPage.clickSelectSystemButton();

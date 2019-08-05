@@ -5,7 +5,7 @@ export class BusyIndicatorPage {
     busyIndicator = browser.element.all(by.css('[data-test="mep-busy-spinner"]')).first();
 
     async isBusy() {
-       const result = await browserWaitUntilExpression(async()=> await this.busyIndicator.getCssValue('display') === 'block', 5000, 100);
+       const result = await browserWaitUntilExpression(async()=> await this.busyIndicator.getCssValue('display') === 'block', 5000);
        return result
     }
 }

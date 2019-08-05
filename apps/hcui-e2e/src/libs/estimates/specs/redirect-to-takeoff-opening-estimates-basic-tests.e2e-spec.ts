@@ -1,5 +1,5 @@
 import { browser } from 'protractor';
-import { createNewEstimates } from '../utils/create-view-delete-estimates-helper.util'
+import { createNewEstimates, deleteEstimate } from '../utils/create-view-delete-estimates-helper.util'
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { EstimatesPage } from '../pages/estimates.page';
 import { DrawingsPage } from '../../drawings/pages/drawings.page';
@@ -19,7 +19,9 @@ describe('RedirectToTakeoffPage-BasicTests:', ()=>{
         done();
     })
 
-    afterAll(() => {
+    afterAll(async(done) => {
+        await deleteEstimate(estimateName);
+        done();
     });
 
     it('Test 1 - ensure that when an empty estimate is opened it redirects to drawings page', () => {

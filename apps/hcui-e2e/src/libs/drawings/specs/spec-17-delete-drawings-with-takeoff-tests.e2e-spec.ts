@@ -9,9 +9,10 @@ import { SeedDataUtils } from '../../summary/pricedItems/utils/seed-data.util';
 import { deleteLocalStorageGridUserStateKey } from '../../summary/pricedItems/utils/local-storage-helper.util';
 import { RemoveDrawingPopUpPage } from '../pages/remove-drawing-pop-up.page';
 import { browserWaitUntilInvisibilityOf, browserWaitUntilExpression } from '../../common/utils/browser-wait-helper.util';
+import { deleteEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 
 // Failing due to drawing conversion bug. These tests cannot work reliably until the bug is fixed.
-xdescribe('FAILING (CONVERSION BUG) Delete drawing with takeoff tests', () => {
+describe('FAILING INTERMITTENTLY (CONVERSION BUG) Delete drawing with takeoff tests', () => {
     const drawingsPage = new DrawingsPage();
     const deleteDrawingPopUpPage = new DeleteDrawingPopUpPage();
     const takeoffPage = new TakeoffPage();
@@ -75,20 +76,21 @@ xdescribe('FAILING (CONVERSION BUG) Delete drawing with takeoff tests', () => {
         done();
     });
 
-    afterAll(() => {
-        
+    afterAll(async(done) => {
+        await deleteEstimate(estimateName);
+        done();
     });
 
     it('Test01 - ensure that title of the dialogue displayed when trying to delete drawing with takeoffs is correct', async () => {
         await drawingsPage.clickDeleteDrawingButton(0);
         await await removeDrawingPopUpPage.hasPageLoaded();
         const dialogueTitle = await removeDrawingPopUpPage.removeDrawingPopUpTitle.getText();
-        await expect(dialogueTitle).toEqual('Remove Drawing');
+        expect(dialogueTitle).toEqual('Remove Drawing');
     });
 
     it('Test02 - ensure that content of the dialogue displayed when trying to delete drawing with takeoffs is correct', async () => {
         const dialogueContent = await removeDrawingPopUpPage.removeDrawingPopUpMessage.getText();
-        await expect(dialogueContent).toEqual('You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.');
+        expect(dialogueContent).toEqual('You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.');
     });
 
     it('Test03 - ensure that dialogue is closed when accepted', () => {
@@ -112,7 +114,8 @@ xdescribe('FAILING (CONVERSION BUG) Delete drawing with takeoff tests', () => {
         await deleteDrawingPopUpPage.clickCancelDrawing();
     });
 
-    it('Test05 - ensure that drawing with no takeoffs can be deleted', async () => {
+    
+    it('Test05 - ensure that drawing that no longer has takeoff against it can be deleted', async () => {
         await drawingsPage.clickDeleteDrawingButton(0);
         await deleteDrawingPopUpPage.hasPageLoaded();
         await deleteDrawingPopUpPage.clickDeleteDrawing();

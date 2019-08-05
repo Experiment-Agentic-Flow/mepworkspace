@@ -27,7 +27,7 @@ export async function loginIfUserIsNotAlreadyLoggedIn() {
             await termsOfServicePage.clickAcceptButton();  
         }
 
-        if(await browserWaitUntilUrlIs(CustomersPage.pageUrl, 5000).catch(() => false)) 
+        if(await browserWaitUntilUrlIs(CustomersPage.pageUrl, 8000).catch(() => false)) 
         {
             await customersPage.selectCustomer(browser.params.login.customerName);  
         }

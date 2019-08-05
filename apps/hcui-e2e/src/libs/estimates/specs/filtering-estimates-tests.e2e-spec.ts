@@ -1,4 +1,4 @@
-import { createNewEstimates, deleteAllEstimates } from '../utils/create-view-delete-estimates-helper.util';
+import { createNewEstimates, deleteAllEstimates, deleteEstimate } from '../utils/create-view-delete-estimates-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { EstimatesPage } from '../pages/estimates.page';
 import { DrawingsPage } from '../../drawings/pages/drawings.page';
@@ -26,7 +26,9 @@ describe('Filtering estimates tests', () => {
         done();
     })
 
-    afterAll(() => {
+    afterAll(async(done) => {
+        await deleteEstimate(estimateName1,estimateName2, estimateName3, estimateName4, estimateName5);
+        done();
     });
 
     it('Test 1 - ensure that real time filter is applied and correct number of estimates are displayed', async () => {
