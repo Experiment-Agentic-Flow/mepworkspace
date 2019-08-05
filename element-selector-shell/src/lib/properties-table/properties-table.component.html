@@ -22,7 +22,7 @@
         isNotPlsSelected(prop.propertyName) ? noPlsMessage : noResultsMessage
       "
       pageLoadMode="scrollBottom"
-      (onItemClick)="selectDeselectProperty($event, prop)"
+      (onItemClick)="selectProperty($event, i)"
       listViewDirective
     >
       <div *dxTemplate="let data of 'item'">

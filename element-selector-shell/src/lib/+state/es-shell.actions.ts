@@ -33,18 +33,10 @@ export const loadManufacturersSuccess = createAction(
 
 export const loadSelectablePropertiesContentSuccess = createAction(
   '[SelectableProperties] Load selectable properties content Success',
-  props<{
-    selectablePropertiesContent: SelectableProperties;
-    components: any[];
-  }>()
+  props<{ selectablePropertiesContent: SelectableProperties }>()
 );
 
 export const loadSelectablePropertiesHeaderSuccess = createAction(
   '[SelectableProperties] Load selectable properties headers Success',
   props<{ selectablePropertiesHeader: Property[] }>()
-);
-
-export const foundTrimbleId = createAction(
-  '[SelectableProperties] Found Trimble ID',
-  props<{ trimbleId: string }>()
 );
