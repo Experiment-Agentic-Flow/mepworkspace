@@ -76,9 +76,6 @@ describe(CostLibraryComponent.name, () => {
     
     // Can't have cost center panel for library w/o pricing
     helper.cantHaveIds([ccpId]);
-
-    // But must have these defaults
-    expect(component.costCenterIdAdded).toBeUndefined();
   });
 
   it('should have panel with cost centers', () => {
