@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 /**
 * `HttpHandler` which applies an `HttpInterceptor` to an `HttpRequest`.
 */
-export class CustomHttpInterceptorHandler implements HttpHandler {
+export class LuckinsHttpInterceptorHandler implements HttpHandler {
   constructor(private next: HttpHandler, private interceptor: HttpInterceptor) {}
 
   handle(req: HttpRequest<any>): Observable<HttpEvent<any>> {
@@ -13,7 +13,7 @@ export class CustomHttpInterceptorHandler implements HttpHandler {
   }
 }
 
-export class CustomHttpHandlerService implements HttpHandler {
+export class LuckinsHttpHandlerService implements HttpHandler {
 
   private chain: HttpHandler | null = null;
 
@@ -23,7 +23,7 @@ export class CustomHttpHandlerService implements HttpHandler {
     if (this.chain === null) {
       const interceptors = this.injector.get(this.interceptors, []);
       this.chain = interceptors.reduceRight(
-        (next, interceptor) => new CustomHttpInterceptorHandler(next, interceptor), this.backend);
+        (next, interceptor) => new LuckinsHttpInterceptorHandler(next, interceptor), this.backend);
     }
     return this.chain.handle(req);
   }
