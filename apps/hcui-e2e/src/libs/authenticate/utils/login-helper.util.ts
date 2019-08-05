@@ -1,4 +1,4 @@
-import { browser } from 'protractor';
+import { browser, ExpectedConditions } from 'protractor';
 import { HoneycombIndexPage } from '../../../app/pages/honeycomb-index.page';
 import { LoginPage } from '../pages/login.page';
 import { browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
@@ -18,19 +18,16 @@ export async function loginIfUserIsNotAlreadyLoggedIn() {
         await honeycombIndexPage.userSettings.isDisplayed();
     }
     catch {
-        await browser.driver.manage().window().maximize();
+        await browser.driver.manage().window().maximize().catch(()=>{});
         await browser.driver.get(browser.baseUrl);
         const loginPage = new LoginPage();
         await loginPage.login(browser.params.login.username, browser.params.login.password);
-        
-        const currentUrl = await browser.getCurrentUrl();
-        if(currentUrl === TermsOfServicePage.pageUrl){
+
+        if(await browserWaitUntilUrlIs(TermsOfServicePage.pageUrl, 5000).catch(() => false)) {
             await termsOfServicePage.clickAcceptButton();  
         }
 
-        const until = browser.ExpectedConditions;
-        const hasCustomersPageLoaded = await <any>browser.wait(until.urlIs(CustomersPage.pageUrl), 5000).catch(() => false);
-        if(hasCustomersPageLoaded) 
+        if(await browserWaitUntilUrlIs(CustomersPage.pageUrl, 5000).catch(() => false)) 
         {
             await customersPage.selectCustomer(browser.params.login.customerName);  
         }

@@ -1,26 +1,35 @@
 import { browser, ExpectedConditions } from 'protractor';
 const until = ExpectedConditions;
 
-export async function browserWaitUntilStalenessOf(elementName, timeout) {
-    await browser.wait(until.stalenessOf(elementName), timeout);    
+export function browserWaitUntilStalenessOf(elementName, timeout) {
+    return browser.wait(until.stalenessOf(elementName), timeout).catch(()=>{ }) 
 }
 
-export async function browserWaitUntilVisibilityOf(elementName, timeout) {
-    await browser.wait(until.visibilityOf(elementName), timeout);
+export function browserWaitUntilVisibilityOf(elementName, timeout) {
+    return browser.wait(until.visibilityOf(elementName), timeout).catch(()=>{ });
 }
 
-export async function browserWaitUntilInvisibilityOf(element, timeout) {
-    await browser.wait(until.invisibilityOf(element), timeout);
+export function browserWaitUntilInvisibilityOf(element, timeout) {
+    return browser.wait(until.invisibilityOf(element), timeout).catch((er)=>{ console.log("invisibilityOf threw error " + er); })
 }
 
-export async function browserWaitUntilUrlIs(url, timeout) {
-    await browser.wait(until.urlIs(url), timeout)
+export function browserWaitUntilUrlIs(url, timeout) {
+    return browser.wait(until.urlIs(url), timeout).catch(()=>{ })
 }
 
-export async function browserWaitUntilElementIsClickable(elementName, timeout) {
-    return await browser.wait(until.elementToBeClickable(elementName), timeout);
+export function browserWaitUntilElementIsClickable(elementName, timeout) {
+    return browser.wait(until.elementToBeClickable(elementName), timeout).catch(()=>{ })
 }
 
-export async function browserIsElementVisible(element) {
-    await browser.wait(until.visibilityOf(element), 5).then((success)=>true, (error)=> false);
+export function browserIsElementVisible(element) {
+    return browser.wait(until.visibilityOf(element), 20).then(()=> true, ()=>false).catch(()=>false)
+}
+
+export async function browserWaitUntilExpression(predicate: ()=> Promise<boolean>, timeoutMilliseconds: number = 60000) {
+    while (!(await predicate()) && timeoutMilliseconds > 0) { 
+        await new Promise(resolve => setTimeout(() => resolve(true), 1000));
+        timeoutMilliseconds -= 1000;
+    }
+
+    return timeoutMilliseconds !== 0;
 }

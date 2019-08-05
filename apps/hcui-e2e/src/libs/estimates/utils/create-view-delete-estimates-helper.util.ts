@@ -23,6 +23,7 @@ export async function createNewEstimate(estimateName) {
     });
     
     const createEstimatePage = new CreateEstimatePopUpPage();
+    await createEstimatePage.hasPageLoaded();
     await createEstimatePage.enterEstimateName(estimateName);
     await createEstimatePage.selectImperialUnit();
     await createEstimatePage.saveEstimate();
@@ -40,16 +41,16 @@ export async function deleteAllEstimates() {
     const allEstimateNameElements = await estimatesPage.getAllEstimateNameElements();
     for (let i = 0; i < allEstimateNameElements.length; i++) {
         const estimateName = await allEstimateNameElements[i].getText();
-        await estimatesPage.clickDropDownMenuLink(estimateName);
+        await estimatesPage.clickEstimateMenuLink(estimateName);
         await estimatesPage.getDeleteEstimateButtonElement(estimateName).click();
 
-        await browserWaitUntilVisibilityOf(estimatesPage.deleteEstimatePopUp, 1000);
+        await browserWaitUntilVisibilityOf(estimatesPage.deleteEstimatePopUp, 2000);
         await browser.actions().mouseMove(estimatesPage.deleteButtonOnDeleteEstimateDialogue).perform();
         await estimatesPage.deleteButtonOnDeleteEstimateDialogue.click();
-        await browserWaitUntilInvisibilityOf(estimatesPage.deleteEstimatePopUp, 1000);
+        await browserWaitUntilInvisibilityOf(estimatesPage.deleteEstimatePopUp, 2000);
     }
 
-    await browserWaitUntilVisibilityOf(estimatesPage.createYourFirstEstimateButton, 1000);
+    await browserWaitUntilVisibilityOf(estimatesPage.createYourFirstEstimateButton, 5000);
 
     await browser.waitForAngularEnabled(isWaitForAngularEnabled);
 }

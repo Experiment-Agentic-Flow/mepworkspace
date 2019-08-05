@@ -4,6 +4,8 @@ import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { TakeoffPage } from '../../takeoff/pages/takeoff.page';
+import { browser } from 'protractor';
+import { browserWaitUntilVisibilityOf, browserWaitUntilExpression } from '../../common/utils/browser-wait-helper.util';
 
 describe('Upload multiple files tests', ()=>{
     const drawingsPage = new DrawingsPage();
@@ -11,39 +13,43 @@ describe('Upload multiple files tests', ()=>{
     const takeoffPage = new TakeoffPage();
     const estimateName = generateUniqueName('Upload Multiple Files1');
 
-    beforeAll(async (done)=>{        
+    beforeAll(async (done)=>{  
+        await browser.waitForAngularEnabled(false);      
         await loginIfUserIsNotAlreadyLoggedIn();
         await createNewEstimates(estimateName);
-        await drawingsPage.uploadMultipleFiles('E3.03 Level 3 Lighting Plan.pdf', 'E3.04 Level 4 Lighting Plan.pdf');
+        await drawingsPage.uploadSingleFile('E1.1 - Trimble WCO.pdf')
+        await drawingsPage.uploadSingleFile('E2.1 - Trimble WCO.pdf');
         done();
     })
 
     afterAll(() => {
     });
 
-    it('Test 1 - ensure that correct number of rows are displayed and enusre that drawing names are correct', ()=> {
+    it('Test 1 - ensure that correct number of rows are displayed and ensure that drawing names are correct', async ()=> {
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(2);
-        expect(drawingsPage.getAllDrawingNames()).toContain('E3.03 Level 3 Lighting Plan');
-        expect(drawingsPage.getAllDrawingNames()).toContain('E3.04 Level 4 Lighting Plan');        
+        expect(drawingsPage.getAllDrawingNames()).toContain('E1.1 - Trimble WCO');
+        expect(drawingsPage.getAllDrawingNames()).toContain('E2.1 - Trimble WCO');        
     }) 
 
-    it('Test 2 - ensure that uploaded files are saved in estimate', ()=> {    
-        drawingsPage.clickBackToEstimatesButton();        
-        estimatesPage.clickOnEstimate(estimateName);
-        takeoffPage.menuButton.click();
-        takeoffPage.drawingsDropDownLink.click();
-
+    it('Test 2 - ensure that uploaded files are saved in estimate', async ()=> {    
+        await drawingsPage.clickBackToEstimatesLink(); 
+        await browserWaitUntilExpression(async () => (await estimatesPage.getDisplayedEstimateNames()).includes(estimateName));     
+        await estimatesPage.clickOnEstimate(estimateName);
+        await takeoffPage.menuButton.click();
+        await takeoffPage.drawingsDropDownLink.click();
+        await drawingsPage.hasPageLoaded() 
+        
         expect(drawingsPage.getNumberOfDrawingsInTheList()).toBe(2);
-        expect(drawingsPage.getAllDrawingNames()).toContain('E3.03 Level 3 Lighting Plan');
-        expect(drawingsPage.getAllDrawingNames()).toContain('E3.04 Level 4 Lighting Plan');
+        expect(drawingsPage.getAllDrawingNames()).toContain('E1.1 - Trimble WCO');
+        expect(drawingsPage.getAllDrawingNames()).toContain('E2.1 - Trimble WCO');
     });
 
-    it('Test 3 - ensure that for duplicate filenames, number is suffixed', ()=> {    
-        drawingsPage.uploadSingleFile('E3.04 Level 4 Lighting Plan.pdf');
+    it('Test 3 - ensure that for duplicate filenames, number is suffixed', async ()=> {    
+        await drawingsPage.uploadSingleFile('E2.1 - Trimble WCO.pdf');
         
-        expect(drawingsPage.getAllDrawingNames()).toContain('E3.03 Level 3 Lighting Plan');
-        expect(drawingsPage.getAllDrawingNames()).toContain('E3.04 Level 4 Lighting Plan');
-        expect(drawingsPage.getAllDrawingNames()).toContain('E3.04 Level 4 Lighting Plan (1)');
+        expect(drawingsPage.getAllDrawingNames()).toContain('E1.1 - Trimble WCO');
+        expect(drawingsPage.getAllDrawingNames()).toContain('E2.1 - Trimble WCO');
+        expect(drawingsPage.getAllDrawingNames()).toContain('E2.1 - Trimble WCO (1)');
     });
 
 })

@@ -14,22 +14,33 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
-    './src/**/drawings/specs/spec1-delete-drawings-tests.e2e-spec.ts',
-    //'./src/**/drawings/specs/spec2-delete-multiple-drawings-tests.e2e-spec.ts'
-    //'./src/**/common/specs/busy-indicator-tests.e2e-spec.ts'
-    //'./src/**/estimates/specs/filtering-estimates-tests.e2e-spec.ts'
-    //'./src/**/estimates/specs/redirect-to-takeoff-opening-estimates-basic-tests.e2e-spec.ts',
-    //'./src/**/estimates/specs/tile-thumbnail-tests.e2e-spec.ts'
+    // // Intermittent failures need to be fixed.
+    //'./src/**/drawings/*/spec3-*.e2e-spec.ts',
+     //'./src/**/drawings/*/spec4-*.e2e-spec.ts',
+    // './src/**/drawings/*/spec5-*.e2e-spec.ts',
+    // './src/**/drawings/*/spec7-*.e2e-spec.ts',
+    // './src/**/drawings/*/spec11-*.e2e-spec.ts',
+    
+    //'./src/**/*/filtering-estimates-tests.e2e-spec.ts',
+    //'./src/**/*/busy-indicator-tests.e2e-spec.ts',
+    //'./src/**/*/navigation-header-estimate-name.e2e-spec.ts',
+    //'./src/**/*/secondary-navigation-on-estimates-page-tests.e2e-spec.ts'
+
+    // // Broken due to conversion bug.
+    // './src/**/drawings/*/spec6-*.e2e-spec.ts',
+    // //'./src/**/drawings/*/spec13-*.e2e-spec.ts', // Single it.
+    // './src/**/drawings/*/spec15-*.e2e-spec.ts',
+    // './src/**/drawings/*/spec20-*.e2e-spec.ts',
   ],
 
   suites: {
-    //Common : './src/**/common/specs/*.e2e-spec.ts',
+    Common : './src/**/common/specs/*.e2e-spec.ts',
     Drawings :  './src/**/drawings/specs/*.e2e-spec.ts',
     //PricedItems: './src/**/pricedItems/specs/**/*.e2e-spec.ts',
     //UnGroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',
     //GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts'
     //QuotedItems : './src/**/quotedItems/specs/*.e2e-spec.ts',
-    //Estimates : './src/**/estimates/specs/*.e2e-spec.ts',
+    Estimates : './src/**/estimates/specs/*.e2e-spec.ts',
     
 
     // Rich

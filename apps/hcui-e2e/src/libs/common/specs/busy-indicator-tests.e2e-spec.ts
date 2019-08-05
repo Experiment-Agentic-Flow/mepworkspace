@@ -6,16 +6,21 @@ import { DrawingsPage } from '../../drawings/pages/drawings.page';
 import { generateUniqueName } from '../utils/name-helper.util';
 import { TakeoffPage } from '../../takeoff/pages/takeoff.page';
 import { BusyIndicatorPage } from '../pages/busy-indicator.page';
+import { browserWaitUntilVisibilityOf, browserWaitUntilExpression } from '../utils/browser-wait-helper.util';
 
 
 describe('BusyIndicatorTests :', () => {
     const estimatesPage = new EstimatesPage();
     const drawingsPage = new DrawingsPage();
     const takeoffPage = new TakeoffPage();
+    const busyIndicator = new BusyIndicatorPage();
     const estimateName = generateUniqueName('BusyIndicatorTests');
 
     beforeAll(async (done) => {
-        await browser.waitForAngularEnabled(false);
+        // This test requires wait for angular to be false otherwise we will not be able to evaluate if the busy indicator is being shown.
+        // The reasoning here being that with waitForAngularEnabled enabled the browser will queue the operation to look for the busy indicator
+        // but will not actually evalulate until background operations i.e loading of data has completed at which point we will be past the point.
+        await browser.waitForAngularEnabled(false); 
         await loginIfUserIsNotAlreadyLoggedIn();
         await createNewEstimate(estimateName);
         done();
@@ -26,14 +31,14 @@ describe('BusyIndicatorTests :', () => {
 
     
     it('Test 1 - ensure that busy indicator is displayed when navigating back to estimates from drawings', async () => {
-        await drawingsPage.clickBackToEstimatesButton(false);
-        expect(wasBusyShown()).toBe(true);
+        await drawingsPage.clickBackToEstimatesLink(false);
+        expect(busyIndicator.isBusy()).toBe(true);
     });
 
     it('Test 2 - ensure that busy indicator is displayed when opening an empty estimate', async () => {
-        await estimatesPage.hasPageLoaded();
+        await browserWaitUntilExpression(async () => (await estimatesPage.getDisplayedEstimateNames()).includes(estimateName));
         await estimatesPage.clickOnEstimate(estimateName, false);
-        expect(wasBusyShown()).toBe(true);
+        expect(busyIndicator.isBusy()).toBe(true);
     });
 
     it('Test 3 - ensure that busy indicator is displayed when navigating to drawings page from takeoff page', async () => {
@@ -41,33 +46,20 @@ describe('BusyIndicatorTests :', () => {
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickDrawingsLink(false);
 
-        expect(wasBusyShown()).toBe(true);
+        expect(busyIndicator.isBusy()).toBe(true);
     });
 
     it('Test 4 - ensure that busy indicator is displayed when navigating back to estimates from the drawings page when a drawing exists', async () => {
         await drawingsPage.hasPageLoaded();
         await drawingsPage.uploadSingleFile('E1.1 - Trimble WCO.pdf');
-        await drawingsPage.clickBackToEstimatesButton(false);
+        await drawingsPage.clickBackToEstimatesLink(false);
         
-        const shown = await wasBusyShown();
-        expect(shown).toBe(true);
+        expect(busyIndicator.isBusy()).toBe(true);
     });
 
     it('Test 5 - ensure that busy indicator is displayed when opening an estimate with drawings', async () => {
-        await estimatesPage.hasPageLoaded();
+        await browserWaitUntilExpression(async () => (await estimatesPage.getDisplayedEstimateNames()).includes(estimateName));
         await estimatesPage.clickOnEstimate(estimateName, false);
-        expect(wasBusyShown()).toBe(true);
+        expect(busyIndicator.isBusy()).toBe(true);
     });
-
-    async function wasBusyShown() {
-        const busy = new BusyIndicatorPage()
-        let failed = false;
-        const waitTimeout = setTimeout(()=> { failed = true; }, 20000);
-        //const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
-        while(!(await busy.isBusyIndicatorDisplayed().then(()=> true,()=> true).catch(()=> true) && !failed)) { 
-            await new Promise(resolve => setTimeout(resolve, 100));
-        }
-        clearTimeout(waitTimeout);
-        return !failed;
-    }
 })
