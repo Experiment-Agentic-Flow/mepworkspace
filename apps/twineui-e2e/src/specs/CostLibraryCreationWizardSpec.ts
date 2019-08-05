@@ -306,8 +306,9 @@ describe("Verify Dashboard Page", () => {
     })
 
     it("Cost center bounding box should not retain its edit status even after shifting focus away from it", () => {
-        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-        common.borderBottomWhite(costLibraryCreationWizard.borderBottomCC);
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB).then(() => {
+            common.borderBottomWhite(costLibraryCreationWizard.borderBottomCC);
+        })
     })
 
     it("Verify that the cost center field does not allow duplicate values", () => {
@@ -315,7 +316,7 @@ describe("Verify Dashboard Page", () => {
     })
 
     it("Make sure that the next button is disabled when the cost center field throws duplication error message", () => {
-        expect(this.nextButton.isEnabled()).toBeFalsy();
+        expect(costLibraryCreationWizard.nextButton.isEnabled()).toBeFalsy();
     })
 
     it("Make sure that the duplication error message disappears after clearing the duplicate cost center", () => {
@@ -329,7 +330,7 @@ describe("Verify Dashboard Page", () => {
     })
 
     it("Make sure that the next button is disabled when the cost center field throws duplication error message", () => {
-        expect(this.nextButton.isEnabled()).toBeFalsy();
+        expect(costLibraryCreationWizard.nextButton.isEnabled()).toBeFalsy();
     })
 
     it("Make sure that the duplication error message disappears after clearing the duplicate cost center", () => {
@@ -414,16 +415,6 @@ describe("Verify Dashboard Page", () => {
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
     })
 
-    it("Upon editing a cost center field it should accept only 30 characters", () => {
-        costLibraryCreationWizard.ensureCCAcceptsOnly30CharacUponEditing();
-    })
-
-    it("User should not be able to add a cost center with lengthy name which has more than 30 characters while editing an existing cost center chip", () => {
-        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
-        costLibraryCreationWizard.ensureCCFieldAllowsOnly30Characters(jsonCommon.textBoxInput.input31Characters);
-        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
-    })
-
     it("User should be able to delete a edited cost center chip", () => {
         costLibraryCreationWizard.retrieveCostCenterCountBeforeAdditionDeletion();
         costLibraryCreationWizard.removeCostCenterUsingKeyboardAction(protractor.Key.ENTER);
@@ -432,6 +423,15 @@ describe("Verify Dashboard Page", () => {
 
     it("Make sure that the chip count is decremented by 1 after deletion", () => {
         expect(MyGlobals.ccCountAfterAdditionDeletion).toEqual(MyGlobals.ccCountBeforeAdditionDeletion - 1);
+    })
+
+    it("Upon editing a cost center field it should accept only 30 characters", () => {
+        costLibraryCreationWizard.ensureCCAcceptsOnly30CharacUponEditing();
+    })
+
+    it("User should not be able to add a cost center with lengthy name which has more than 30 characters while editing an existing cost center chip", () => {
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
+        costLibraryCreationWizard.ensureCCFieldAllowsOnly30Characters(jsonCommon.textBoxInput.input31Characters);
     })
 
     it("Make sure that the user is able to remove a cost center chip by clearing the cost center's text", () => {
@@ -510,6 +510,10 @@ describe("Verify Dashboard Page", () => {
         expect(costLibraryCreationWizard.formViewRadioButton.getAttribute("svgicon")).toBe(jsonCostLibraryCreationWizard.radioButtonAttributeValue.selected);
     })
 
+    it("By default, Create button should be in enabled state", () => {
+        expect(costLibraryCreationWizard.createButton.isEnabled()).toBeTruthy();
+    })
+
     it("Verify the content of the watermark text", () => {
         expect(costLibraryCreationWizard.clNameInputText.getAttribute("placeholder")).toBe(jsonCostLibraryCreationWizard.fieldLabels.clName)
     })
@@ -521,7 +525,9 @@ describe("Verify Dashboard Page", () => {
 
     it("On entering a single character into cost library name field, Error message for minimum length has to be displayed", () => {
         costLibraryCreationWizard.clNameInputText.clear();
-        costLibraryCreationWizard.clNameInputText.sendKeys(jsonCommon.textBoxInput.singleChar);
+        browser.executeScript("arguments[0].removeAttribute('ng-readonly');", costLibraryCreationWizard.clNameInputText.getWebElement()).then(() => {
+            costLibraryCreationWizard.clNameInputText.sendKeys(jsonCommon.textBoxInput.singleChar);
+        })
         common.borderBottomRed(costLibraryCreationWizard.clNameBorderBottom);
         browserWaitHelper.waitForTextToBePresentInElement(costLibraryCreationWizard.clNameErrorMsg, jsonCommon.errorString.minLength3Char);
         expect(costLibraryCreationWizard.createButton.isEnabled()).toBeFalsy();
@@ -532,6 +538,12 @@ describe("Verify Dashboard Page", () => {
         common.borderBottomRed(costLibraryCreationWizard.clNameBorderBottom);
         browserWaitHelper.waitForTextToBePresentInElement(costLibraryCreationWizard.clNameErrorMsg, jsonCommon.errorString.minLength3Char);
         expect(costLibraryCreationWizard.createButton.isEnabled()).toBeFalsy();
+    })
+
+    it("Next button in wizard 1 should be in enabled state when there is an error message in wizard 2", () => {
+        costLibraryCreationWizard.previousButton.click();
+        expect(costLibraryCreationWizard.nextButton.isEnabled()).toBeTruthy();
+        costLibraryCreationWizard.nextButton.click();
     })
 
     it("As soon as the user enters third character into the cost library name field, Error message displayed for minimum length should disappear", () => {
@@ -580,8 +592,14 @@ describe("Verify Dashboard Page", () => {
         expect(costLibraryCreationWizard.createButton.isEnabled()).toBeFalsy();
     })
 
+    it("Cost library name field should accept two substrings seperated by a space", () => {
+        browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textBoxInput.subStringsWithSpaceInBetween);
+        common.borderBottomBlue(costLibraryCreationWizard.clNameBorderBottom);
+        common.clearTextUsingBackspace(costLibraryCreationWizard.clNameInputText, 10);
+    })
+
     it("Make sure that the cost library name field does not allow duplicates", () => {
-        browser.driver.switchTo().activeElement().sendKeys(MyGlobals.duplicateCLName,protractor.Key.TAB);
+        browser.driver.switchTo().activeElement().sendKeys(MyGlobals.duplicateCLName, protractor.Key.TAB);
         common.borderBottomRed(costLibraryCreationWizard.clNameBorderBottom);
         browserWaitHelper.waitForTextToBePresentInElement(costLibraryCreationWizard.clNameErrorMsg, jsonCostLibraryCreationWizard.errorString.duplicationErrorCLName);
         expect(costLibraryCreationWizard.createButton.isEnabled()).toBeFalsy();
@@ -662,7 +680,7 @@ describe("Verify Dashboard Page", () => {
 
     it("Verify that clicking on the create button should navigate to items and assemblies page", () => {
         costLibraryCreationWizard.clickOnCreateButton();
-        browserWaitHelper.waitForElement(itemsAssemblies.costLibrariesLink);
+        browserWaitHelper.waitForElement(itemsAssemblies.costLibrariesBreadcrumb);
         // browserWaitHelper.waitForTextToBePresentInElement(itemsAssemblies.costLibrariesLink, jsonCostLibrarySectionData.headers.pageHeader);
     })
 })
