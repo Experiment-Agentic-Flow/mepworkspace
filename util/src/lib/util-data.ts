@@ -18,10 +18,6 @@ export const typeTranslateKey = 'type';
 export const branchTranslateKey = 'branchDiameter';
 export const secondBranchTranslateKey = 'secondBranchDiameter';
 export const pressureStageTranslateKey = 'pressureStage';
-export const readId = 'id';
-export const readAttributeSets = 'attributeSets';
-export const readCatalogArticle = 'catalogArticle';
-export const readData = 'data';
 
 export const categories: Map<string, Property[]> = new Map([
   [

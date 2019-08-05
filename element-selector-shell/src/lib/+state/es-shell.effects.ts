@@ -38,11 +38,9 @@ export class ESEffects {
         this.utilService
           .getSelectableProperties(store.fitting, store.selectedProductLine)
           .pipe(
-            map(selectablePropertiesResult =>
+            map(selectableProperties =>
               actions.loadSelectablePropertiesContentSuccess({
-                selectablePropertiesContent:
-                  selectablePropertiesResult.selectableItems,
-                components: selectablePropertiesResult.components
+                selectablePropertiesContent: selectableProperties
               })
             )
           )
