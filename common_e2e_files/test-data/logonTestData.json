@@ -1,6 +1,6 @@
 { 
  "HCUI_validLogon": {
-     "HCUI_emailAddress": "ed@mailinator.com",
+     "HCUI_emailAddress": "richo_hcui@mailinator.com",
      "HCUI_password": "Trimble*1",
      "HCUI_expectedResult": "TruEst"
  }, 
