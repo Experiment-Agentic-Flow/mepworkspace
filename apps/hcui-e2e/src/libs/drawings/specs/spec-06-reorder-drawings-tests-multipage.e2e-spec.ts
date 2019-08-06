@@ -4,7 +4,7 @@ import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-
 import { browser } from 'protractor';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 
-describe('FAILING INTERMITTENTLY (CONVERSION BUG) Reorder drawings tests multi page', ()=> {
+describe('Reorder drawings tests multi page', ()=> {
     const drawingsPage = new DrawingsPage();
     const estimateName = generateUniqueName('ReorderDrawingsTestsMultiPage');
 
@@ -22,7 +22,7 @@ describe('FAILING INTERMITTENTLY (CONVERSION BUG) Reorder drawings tests multi p
         done();
     });
 
-    it('Test 1 - ensure that single page drawing can be dragged and dropped between pages of multi page drawing', async ()=> {
+    it('FAILING INTERMITTENTLY (CONVERSION BUG) Test 1 - ensure that single page drawing can be dragged and dropped between pages of multi page drawing', async ()=> {
         await drawingsPage.dragAndDropFromTo(4,1);
         expect(drawingsPage.getAllDrawingNames()).toEqual([
             '4PagePDF Page 1',
