@@ -11,15 +11,17 @@ export const WBSITEMS_FEATURE_KEY = 'wbsItems';
  */
 
 /* tslint:disable:no-empty-interface */
-export interface Wbs {
+export interface WbsItem {
   id: string;
 }
 
 export interface WbsItemsState {
-  list: Wbs[]; // list of WbsItems; analogous to a sql normalized table
+  wbsItemList: WbsItem[]; // list of WbsItems; analogous to a sql normalized table
   selectedId?: string | number; // which WbsItems record has been selected
   loaded: boolean; // has the WbsItems list been loaded
   error?: any; // last none error (if any)
+  // Which wbs is just created? It's different than selectedId
+  createdId?: string[] | number | string;
 }
 
 export interface WbsItemsPartialState {
@@ -27,7 +29,7 @@ export interface WbsItemsPartialState {
 }
 
 export const initialStateWbsItems: WbsItemsState = {
-  list: [],
+  wbsItemList: [],
   loaded: false
 };
 
@@ -36,7 +38,7 @@ export function wbsItemsReducer(state: WbsItemsState = initialStateWbsItems, act
     case WbsItemsActionTypes.WbsItemsLoaded: {
       state = {
         ...state,
-        list: action.payload,
+        wbsItemList: action.payload,
         loaded: true
       };
       break;
@@ -45,21 +47,21 @@ export function wbsItemsReducer(state: WbsItemsState = initialStateWbsItems, act
     case WbsItemsActionTypes.WbsItemCreated: {
       state = {
         ...state,
-        list: [...state.list, action.payload],
-        selectedId: action.payload.id
+        wbsItemList: [...state.wbsItemList, action.payload],
+        createdId: action.payload.id
       };
       break;
     }
 
     case WbsItemsActionTypes.WbsItemDeleted: {
-      var index = state.list.findIndex(wb => wb.id === action.id);
-      var oldWbsTypestate = [...state.list];
+      var index = state.wbsItemList.findIndex(wb => wb.id === action.id);
+      var oldWbsTypestate = [...state.wbsItemList];
       if(index >= 0){
         oldWbsTypestate.splice(index,1);
       }
       state = {
         ...state,
-        list: oldWbsTypestate,
+        wbsItemList: oldWbsTypestate,
         selectedId: null
       };
       break;

@@ -113,49 +113,75 @@ export class WbsItemRowComponent implements OnInit {
     this.SaveOrUpdate();
   }
 
-  validateChanges(): boolean {
+  validateDescChanges(): boolean {
     // Description
-    if (this.description.hasError) {
-      return false;
+    if (this.description.hasValue) {
+      if (this.description.hasError) {
+        return false;
+      }
+
+      if (this.description.value == undefined) return false;
+      const desc = this.description.value.trim();
+
+      if (this.code == undefined) {
+        return false;
+      }
+
+      if (desc.length == 0) return false;
     }
+    return true;
+  }
 
-    if (this.description.value == undefined) return false;
-    const desc = this.description.value.trim();
-
-    if (desc.length == 0) return false;
-
+  validateCodeChanges(): boolean {
     // Code
-    if (this.code.hasError) {
-      return false;
+    if (this.code.hasValue) {
+      if (this.code.hasError) {
+        return false;
+      }
+
+      if (this.code.value == undefined) return false;
+      const code = this.code.value.trim();
+
+      if (this.description == undefined) {
+        return false;
+      }
+
+      if (code.length == 0) return false;
     }
-
-    if (this.code.value == undefined) return false;
-    const code = this.code.value.trim();
-
-    if (code.length == 0) return false;
     return true;
   }
 
   SaveOrUpdate() {
-    if (!this.validateChanges()) {
+    if (!this.validateDescChanges() || !this.validateCodeChanges()) {
       return;
     }
+    if (this.description.hasValue) {
+      var desc = this.description.value.trim();
+    }
+    if (this.code.hasValue) {
+      var code = this.code.value.trim();
+    }
 
-    const desc = this.description.value.trim();
-    const code = this.code.value.trim();
+    if (this.description.hasValue && this.code.hasValue) {
+      if (this.isNewRow) {
+        const wbsDto = new WbsDto();
+        wbsDto.name = desc;
+        wbsDto.code = code;
 
-    if (this.isNewRow) {
-      const wbsDto = new WbsDto();
-      wbsDto.name = desc;
-      wbsDto.code = code;
-      wbsDto.workBreakDownTypeId = this.wbsType.id;
+        // TODO: Should pass wbs type id with out any condition
+        if (this.wbsType) {
+          wbsDto.workBreakDownTypeId = this.wbsType.id;
+        }
+        this.wbsItemsFacade.createWbsItem(wbsDto);
+        this.wbsItemsFacade.createdId$.subscribe(createdId => {
+          if (createdId && this.wbs.id == null) this.wbs.id = createdId.toString();
+        });
 
-      this.wbsItemsFacade.createWbsItem(wbsDto);
-
-      this.onNewRow.emit(this.wbs.id);
-    } else {
-      const nameof = <T>(name: keyof T) => name;
-      this.applyChanges(this.description, nameof<WbsDto>('name'));
+        this.onNewRow.emit(this.wbs.id);
+      } else {
+        const nameof = <T>(name: keyof T) => name;
+        this.applyChanges(this.description, nameof<WbsDto>('name'));
+      }
     }
   }
 
@@ -164,7 +190,7 @@ export class WbsItemRowComponent implements OnInit {
       return;
     }
 
-    if (!this.validateChanges()) {
+    if (!this.validateDescChanges()) {
       return;
     }
 

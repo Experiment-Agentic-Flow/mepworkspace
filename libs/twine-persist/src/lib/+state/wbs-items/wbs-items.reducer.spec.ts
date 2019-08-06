@@ -17,10 +17,10 @@ describe('WbsItems Reducer', () => {
       const wbsItemss = [createWbsItems('PRODUCT-AAA'), createWbsItems('PRODUCT-zzz')];
       const action = new WbsItemsLoaded(wbsItemss);
       const result: WbsItemsState = wbsItemsReducer(initialStateWbsItems, action);
-      const selId: string = getWbsItemsId(result.list[1]);
+      const selId: string = getWbsItemsId(result.wbsItemList[1]);
 
       expect(result.loaded).toBe(true);
-      expect(result.list.length).toBe(2);
+      expect(result.wbsItemList.length).toBe(2);
       expect(selId).toBe('PRODUCT-zzz');
     });
   });

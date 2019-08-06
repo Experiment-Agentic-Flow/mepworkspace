@@ -12,6 +12,7 @@ export class WbsItemsFacade {
   loaded$ = this.store.pipe(select(wbsItemsQuery.getLoaded));
   allWbsItems$ = this.store.pipe(select(wbsItemsQuery.getAllWbsItems));
   selectedWbsItems$ = this.store.pipe(select(wbsItemsQuery.getSelectedWbsItems));
+  createdId$ = this.store.pipe(select(wbsItemsQuery.getCreatedId));
 
   constructor(private store: Store<WbsItemsPartialState>) {}
 
