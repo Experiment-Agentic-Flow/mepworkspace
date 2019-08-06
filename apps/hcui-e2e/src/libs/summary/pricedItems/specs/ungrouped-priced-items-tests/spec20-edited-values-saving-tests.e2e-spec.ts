@@ -18,7 +18,7 @@ describe('Priced Items - Edited values saving Tests', () => {
     const secondaryNavigationPage = new SecondaryNavigationPage();
     const seeder = new SeedDataUtils();
     const estimatesPage = new EstimatesPage();
-    const fileName = 'E1.1 - Trimble WCO.pdf';
+    const fileName = 'E1.1 - Trimble WCO';
     const estimateName = generateUniqueName('PricedItemsEditedValuesSavingTests');
     const localisation = 'en-US';
     const dataArray = [
@@ -133,7 +133,7 @@ describe('Priced Items - Edited values saving Tests', () => {
     })
 
     afterAll(() => {
-        //deleteAllEstimates();
+        deleteAllEstimates();
     })
 
     function reloadSummary() {
@@ -141,7 +141,7 @@ describe('Priced Items - Edited values saving Tests', () => {
         secondaryNavigationPage.clickSummaryLink();
     }
 
-    it('Test 1 - ensure that edited value of net price and recalculated discount multiplier values have been saved after reloading the summary page', async () => {
+    it('Test01 - ensure that edited value of net price and recalculated discount multiplier values have been saved after reloading the summary page', async () => {
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, '99.99');
         reloadSummary();
 
@@ -153,7 +153,7 @@ describe('Priced Items - Edited values saving Tests', () => {
         expect(displayedDiscountMultiplier).toEqual(expectedDiscountMultiplier);
     });
 
-    it('Test 2 - ensure that edited value of discount multiplier and updated net price have been saved after reloading the summary page', async () => {
+    it('Test02 - ensure that edited value of discount multiplier and updated net price have been saved after reloading the summary page', async () => {
         await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.DiscountMultiplier, '9.999');
         reloadSummary();
 
@@ -165,7 +165,7 @@ describe('Priced Items - Edited values saving Tests', () => {
         expect(displayedNetPrice).toEqual(expectedNetPrice);
     })
 
-    it('Test 3 - ensure that edited value of labor is saved after reloading the summary page', async () => {
+    it('Test03 - ensure that edited value of labor is saved after reloading the summary page', async () => {
         await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.Labor, '24.333');
         reloadSummary();
 
@@ -173,7 +173,7 @@ describe('Priced Items - Edited values saving Tests', () => {
         expect(displayedLabor).toEqual('24.333');
     })
 
-    it('Test 4 - ensure that discount multiplier applied by bulk is saved after reloading the summary page', async () => { 
+    it('Test04 - ensure that discount multiplier applied by bulk is saved after reloading the summary page', async () => { 
         await pricedItemsPage.selectRows(3,4);
         await pricedItemsPage.applyDiscountMultiplierButton.click();
         await pricedItemsPage.enterNewDiscountMultiplier('2.333');
