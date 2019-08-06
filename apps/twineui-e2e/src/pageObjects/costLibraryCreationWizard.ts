@@ -38,16 +38,16 @@ export class CostLibraryCreationWizard {
     costCenterInEditState = element(by.css("text-input[class='chip-edtor']"));
     ccEditBar = element(by.css("div[class='text-input-div-medium text-input-div-border'][id*='editorBar']"));
     ccEditBarErrMsg = element(by.css("div[class='field-error-message'][id*='editorError']"));
-    clNameFieldLabel = element(by.id("name-undefinedLabel"));
-    clNameInputText = element(by.css("input[id='name-undefined']"));
+    clNameFieldLabel = element(by.id("nameLabel"));
+    clNameInputText = element(by.id("name"));
     formViewRadioButton = element(by.css("div[id='form-view-radio-button'] span mat-icon"));
     gridViewRadioButton = element(by.css("div[id='grid-view-radio-button'] span mat-icon"));
     previousButton = element(by.id("previousButton"));
     previousButtonText = element(by.css("button[id='previousButton'] span"))
     createButton = element(by.id("createButton"));
     createButtonText = element(by.css("button[id='createButton'] span"))
-    clNameBorderBottom = element(by.id("name-undefinedBar"));
-    clNameErrorMsg = element(by.css("div[class='field-error-message'][id='name-undefinedError']"));
+    clNameBorderBottom = element(by.id("nameBar"));
+    clNameErrorMsg = element(by.id("nameError"));
 
     //Method to retrive list of WBS chips
     async retrieveListOfWBSChips(): Promise<any> {
@@ -184,14 +184,14 @@ export class CostLibraryCreationWizard {
     //Method to make sure that cost center field doesn't allow more than 30 characters
     ensureCCFieldAllowsOnly30Characters(thirtyOneCharCostCenter): void {
         const title = thirtyOneCharCostCenter;
-        const costCenterWith31CharacterInput = element(by.css("div[class='chip-text useEllipses'][title='" + title + "']"))
+        const costCenterWith31CharacterInput = element(by.css("div[class='chip centerVertical d-flex flex-row bd-highlight'][title='" + title + "']"))
         expect(costCenterWith31CharacterInput.isPresent()).toBeFalsy();
     }
 
     //Method to make sure that changes made to a respective cost center chip is saved after hitting enter
     ensureChangesAreSavedToCostCenterChip(editedCCChipContent): void {
         const title = editedCCChipContent;
-        const editedCCChip = element(by.css("div[class='chip-text useEllipses'][title='" + title + "']"))
+        const editedCCChip = element(by.css("div[class='chip centerVertical d-flex flex-row bd-highlight'][title='" + title + "']"))
         expect(editedCCChip.isPresent()).toBeTruthy();
     }
 
