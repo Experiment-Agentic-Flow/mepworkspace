@@ -1,6 +1,6 @@
 @import '../../../../../shared/styles/colors.scss';
 
-label {
+.property-label {
   height: 16px;
   font-family: 'Segoe UI';
   font-size: 12px;
@@ -38,6 +38,9 @@ label {
 }
 
 .tree {
+  min-height: 77.5vh;
+  max-height: 77.5vh;
+  height: 77.5vh;
   ::ng-deep.dx-treeview-search {
     height: 24px;
     border-radius: 0;
@@ -69,8 +72,8 @@ label {
 
   ::ng-deep.dx-scrollable {
     border: 1px solid $col_gray_1;
-    height: 68.84vh;
 
+    background-color: $col_white !important;
     .dx-treeview-node-container {
       .dx-treeview-node {
         line-height: 18px;
@@ -107,7 +110,7 @@ label {
     .dx-scrollable-scroll {
       padding: 0;
       .dx-scrollable-scroll-content {
-        background-color:  rgba(191, 191, 191, 1);
+        background-color: rgba(191, 191, 191, 1);
       }
     }
 
@@ -130,12 +133,16 @@ label {
   }
 }
 
-::ng-deep.dx-treeview .dx-treeview-node:not(.dx-treeview-item-with-checkbox).dx-state-focused > .dx-treeview-item:not(:hover) {
-  background-color:$col_trimble_blue_mid !important;
-
+.minh-80 {
+  max-height: 80vh;
+  min-height: 80vh;
+}
+::ng-deep.dx-treeview
+  .dx-treeview-node:not(.dx-treeview-item-with-checkbox).dx-state-focused
+  > .dx-treeview-item:not(:hover) {
+  background-color: $col_trimble_blue_mid !important;
 }
 
-::ng-deep.dx-treeview-item:hover{
-  background-color:$col_trimble_blue_light !important;  
+::ng-deep.dx-treeview-item:hover {
+  background-color: $col_trimble_blue_light !important;
 }
-
