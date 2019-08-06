@@ -279,6 +279,17 @@ export class WbsItemRowComponent implements OnInit {
   addChildLevels() {
     this.childLevels.emit(this.wbsLevel);
   }
+
+  isExpanded: boolean = true;
+
+  onExpandCollapseClick() {
+    this.isExpanded = !this.isExpanded;
+  }
+
+  getPaddingBasedOnLevels(levelNo: number): number {
+    let indexLevelNo = levelNo + 1;
+    return indexLevelNo * 10;
+  }
 }
 
 export class MockUnits {
