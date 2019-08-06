@@ -11,6 +11,8 @@ import { DxSelectBoxComponent } from 'devextreme-angular/ui/select-box';
 import { Observable } from 'rxjs';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { NOT_FOUND } from 'http-status-codes';
+import * as fromESState from '../+state/es-shell.reducer';
+import { HttpErrorResponse } from '@angular/common/http';
 @Component({
   selector: 'contentselectorworkspacenew-filters',
   templateUrl: './filters.component.html',
@@ -35,7 +37,7 @@ export class FiltersComponent implements OnInit {
   currentDisciplineEvent: any
   dropdownContentDiscipline: any;
   dropdownContentFitting: any;
-  errorMessage: Observable<string>;
+  errorData: HttpErrorResponse;
 
   searchExprOptionItems: Array<any> = [
     {
@@ -50,15 +52,19 @@ export class FiltersComponent implements OnInit {
 
   constructor(
     private filtersStore: Store<fromESShellReducer.FiltersState>,
+    private readonly productsStore: Store<fromESState.TreeViewState>,
     private readonly utilsService: UtilsService,
     private readonly translateService: TranslateService,
     private readonly handlerService: ErrorHandlerService
   ) { }
 
   ngOnInit() {
-    this.errorMessage = this.filtersStore.pipe(select(fromESShellReducer.getError));
-    console.log("error " + this.errorMessage);
-    this.handlerService.handleError(this.errorMessage);
+    this.productsStore
+      .pipe(select(fromESState.getError))
+      .subscribe(data => {
+        this.errorData = data;
+        this.handlerService.handleError(data);
+      });
     this.categories = this.utilsService.addFittingsCategories();
     this.currentFitting = this.categories[0];
     this.currentDiscipline = this.disciplines[0];
