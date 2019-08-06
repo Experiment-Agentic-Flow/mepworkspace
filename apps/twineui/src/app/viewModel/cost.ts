@@ -3,7 +3,7 @@ import { CostTypeVM } from "./costtype";
 import { WbsVM } from "./wbs";
 import { CostDto } from "../dto/cost";
 import { WbsTypeVM } from "./wbstype";
-
+import '../../../../../libs/twine-libraries/src/lib/components/extensions/ArrayExtensions';
 export class CostVM {
     code: string;
     conversion: number;
@@ -13,19 +13,6 @@ export class CostVM {
     jobCostCategory: WbsVM;
     costType: CostTypeVM;
     costCenter: CostCenterVM;
-
-    toDto(): CostDto {
-        const nameof = <T>(name: keyof T) => name;
-        const dto = new CostDto();
-        dto.code =  this.code;
-        dto.conversion =  this.conversion;
-        dto.unitCost =  this.unitCost;
-        dto.code =  this.code;
-        dto.costTypeId = this.costType ? this.costType.id : undefined;
-        dto.costCenterId = this.costCenter ? this.costCenter.id : undefined;
-        dto.jobCostCategoryId = this.jobCostCategory ? this.jobCostCategory.id : undefined;
-        return dto;
-    }
 
     static fromDto(
         dto: CostDto, 
@@ -40,31 +27,46 @@ export class CostVM {
                 vm[key] = dto[key];
         });
         if (dto.jobCostCategoryId) {
-            const jccWbsType = systemWbsTypes.firstOrDefault(wbsType => wbsType.isJobCostCategory == true);
+            const jccWbsType = systemWbsTypes.firstOrDefault(wbsType => wbsType.isJobCostCategory === true);
             if (jccWbsType && jccWbsType.wbses)
-                vm.jobCostCategory = jccWbsType.wbses.firstOrDefault(jcc => jcc.id == dto.jobCostCategoryId);
+                vm.jobCostCategory = jccWbsType.wbses.firstOrDefault(jcc => jcc.id === dto.jobCostCategoryId);
         }
     
         if (dto.costCenterId && costCenters) {
-            vm.costCenter = costCenters.firstOrDefault(cc => cc.id == dto.costCenterId);
+            vm.costCenter = costCenters.firstOrDefault(cc => cc.id === dto.costCenterId);
         }
     
         if (dto.costTypeId && systemCostTypes) {
-            vm.costType = systemCostTypes.firstOrDefault(ct => ct.id == dto.costTypeId);
+            vm.costType = systemCostTypes.firstOrDefault(ct => ct.id === dto.costTypeId);
 
             if ( ! vm.costType) {
                   // TODO remove this hack when we can count on some fresh db's being created
-                vm.costType = systemCostTypes.firstOrDefault(ct => ct.id == "~" + dto.costTypeId);
+                vm.costType = systemCostTypes.firstOrDefault(ct => ct.id === "~" + dto.costTypeId);
                 }
 
             if ( ! vm.costType) {
                 // TODO remove this hack when we can count on some fresh db's being created
-                vm.costType = systemCostTypes.firstOrDefault(ct => "~" + ct.id == dto.costTypeId);
+                vm.costType = systemCostTypes.firstOrDefault(ct => "~" + ct.id === dto.costTypeId);
             }
         }
 
         return vm;
     }
+
+    toDto(): CostDto {
+        const nameof = <T>(name: keyof T) => name;
+        const dto = new CostDto();
+        dto.code =  this.code;
+        dto.conversion =  this.conversion;
+        dto.unitCost =  this.unitCost;
+        dto.code =  this.code;
+        dto.costTypeId = this.costType ? this.costType.id : undefined;
+        dto.costCenterId = this.costCenter ? this.costCenter.id : undefined;
+        dto.jobCostCategoryId = this.jobCostCategory ? this.jobCostCategory.id : undefined;
+        return dto;
+    }
+
+    
 }
 
 export enum AdjustmentMethod {
