@@ -145,7 +145,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
               let ccVM = CostCenterVM.fromDto(ccDto);
               this.library.costCenters.push(ccVM);
               // Tell CC panel
-              console.log("emit chipAdded", ccVM)
               this.chipPanelService.chipAdded.emit({panelId: "panelCostCenters", vm: ccVM});
 
               // For items, rename default CC as new one
