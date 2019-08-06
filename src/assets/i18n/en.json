@@ -5,14 +5,12 @@
     "edit": "Edit",
     "cancel": "Cancel"
   },
-
   "Filters": {
     "discipline": "Discipline",
     "fittings": "Fittings",
     "productline": "Product line",
     "class": "Class"
   },
-
   "bend": "Bend",
   "connection": "Connection piece",
   "coupling": "Coupling",
@@ -22,7 +20,6 @@
   "saddleRoundRound": "Saddle",
   "tee": "Tee",
   "flowpath": "Pipe",
-
   "type": "Type",
   "incomingDiameter": "Incoming Ø",
   "outgoingDiameter": "Outgoing Ø",
@@ -30,15 +27,13 @@
   "secondBranchDiameter": "Second branch Ø",
   "pressureStage": "Pressure stage",
   "diameter": "Diameter",
-
   "No internet": {
     "type": "error",
     "message": "There seems to be an internet connection problem.",
     "title": "No internet",
-    "link": "https://www.w3schools.com/html/",
+    "link": "",
     "linkMessage": "Try again"
   },
-
   "Server error": {
     "type": "error",
     "title": "Server error",
@@ -46,7 +41,6 @@
     "link": "",
     "linkMessage": "Try again"
   },
-
   "Web address not found": {
     "type": "warning",
     "title": "Web address not found",
@@ -54,7 +48,6 @@
     "link": "",
     "linkMessage": ""
   },
-
   "General error": {
     "type": "error",
     "title": "General error",
@@ -62,12 +55,18 @@
     "link": "",
     "linkMessage": "Try again"
   },
-
   "No data": {
     "type": "warning",
     "title": "No data",
     "message": "The selected content isn’t available. Please try a different selection.",
     "link": "",
     "linkMessage": ""
+  },
+  "Log in needed": {
+    "type": "error",
+    "title": "Log in needed",
+    "message": "There seems to be an authorization problem. Please",
+    "link": "",
+    "linkMessage": "log in"
   }
 }
