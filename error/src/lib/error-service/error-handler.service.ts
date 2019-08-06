@@ -18,32 +18,30 @@ export class ErrorHandlerService implements ErrorHandler {
 
   public handleError(error: any): void {
     if (error) {
-      switch (true) {
-        case error === UNAUTHORIZED:
-        case error === NETWORK_AUTHENTICATION_REQUIRED:
-        case error === FORBIDDEN:
-          this.key.next(util.logInNeeded);
-          break;
-        case error === SERVICE_UNAVAILABLE:
-          this.key.next(util.noInternet);
-          break;
-        case error >= INTERNAL_SERVER_ERROR && error <= MAX_SERVER_ERROR_STATUS:
-          this.key.next(util.serverError);
-          break;
-        case error >= NOT_FOUND && error <= MAX_NOT_FOUND_STATUS:
-          this.key.next(util.webAddressNotFound);
-          break;
-        default:
-          this.key.next(util.generalError);
-          break;
-
+      if (error instanceof HttpErrorResponse) {
+        switch (true) {
+          case error.status === UNAUTHORIZED:
+          case error.status === NETWORK_AUTHENTICATION_REQUIRED:
+          case error.status === FORBIDDEN:
+            this.key.next(util.logInNeeded);
+            break;
+          case error.status === SERVICE_UNAVAILABLE:
+            this.key.next(util.noInternet);
+            break;
+          case error.status >= INTERNAL_SERVER_ERROR && error.status <= MAX_SERVER_ERROR_STATUS:
+            this.key.next(util.serverError);
+            break;
+          case error.status >= NOT_FOUND && error.status <= MAX_NOT_FOUND_STATUS:
+            this.key.next(util.webAddressNotFound);
+            break;
+          default:
+            this.key.next(util.generalError);
+            break;
+        }
+      }
+      else {
+        this.key.next(util.generalError);
       }
     }
-    else {
-      this.key.next(util.generalError);
-    }
-
   }
-
-
 }
