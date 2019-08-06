@@ -85,7 +85,7 @@ export class CostTypeTemplates {
             displayNameConversionAdjusted: "Conversion - Adjusted",
             displayNameQuantity: "Quantity",
             displayNameQuantityAdjustment: "Waste",
-            displayNameQuantityAdjustmentMethod: "Material",
+            displayNameQuantityAdjustmentMethod: "",
             displayNameQuantityAdjusted: "Quantity - Adjusted",
             displayNameUnit: "Unit",
             displayNameRate: "Price",
