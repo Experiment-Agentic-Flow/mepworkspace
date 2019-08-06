@@ -26,12 +26,13 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   @Input() hierarchyLevelsApplied: number;
   @Input() wbsHierarchies;
   @Input() wbsType;
+  wbsTypeData: any;
 
   constructor() {
     this.description = new TextInputLogic();
   }
 
-  ngOnInit() {    
+  ngOnInit() {
     const moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
     moreMenuItems.key = MoreKeys.Delete;
     this.moreMenuItems.push(moreMenuItems);
@@ -51,6 +52,10 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     hierarchyLevelsGroupObj.childrenLevels = this.levels;
 
     this.levelGroup.push(hierarchyLevelsGroupObj);
+
+    if (this.wbsType) {
+      this.wbsTypeData = this.wbsType;
+    }
   }
 
   createInitalWbsLevels(): WbsVM[] {
@@ -117,7 +122,7 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
   get adding() {
-    return this.childInputLevels && this.childInputLevels.any(r => r.isNewParentWbs);
+    return this.levels && this.levels.any(r => r.isNewParentWbs);
   }
 
   get gridContainerHeight(): string {
