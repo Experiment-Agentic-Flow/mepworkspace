@@ -48,7 +48,7 @@ describe('CloseoutComponent', () => {
     get subContractors() { return; },
     get laborfinalPricingTotals() { return; },
     get loadedFinalPricing$() { return of(); },
-    get finalPricing$() { return of(); },
+    get finalPricing$() { return of({footerTax:0}); },
 
   }
 
@@ -144,13 +144,13 @@ describe('CloseoutComponent', () => {
   it('should update footer nav for mep-crewrate', () => {
     const callingComponentMock = 'mep-crewrate';
     //const saveSpy = spyOn(component, 'onUpdateFooterNav').and.callFake(() => { });
-    const spynavToLaborLanding = spyOn(component, 'navToLaborLanding')
+   // const spynavToLaborLanding = spyOn(component, 'navToLaborLanding');
     component.navToLaborLanding = false;
-    
+
     component.onUpdateFooterNav(callingComponentMock);
     component.callingComponetRef = callingComponentMock;
     //expect(component.navToLaborLanding).toBeTruthy();
-    expect(spynavToLaborLanding).toBeTruthy();
+    expect(component.navToLaborLanding).toBeTruthy();
    // expect(saveSpy).toHaveBeenCalled();
    // expect(saveSpy).toHaveBeenCalledWith(callingComponentMock);
   });
@@ -158,13 +158,13 @@ describe('CloseoutComponent', () => {
   it('should update footer nav for mep-indirectlabor', () => {
     const callingComponentMock = 'mep-indirectlabor'
     //const saveSpy = spyOn(component, 'onUpdateFooterNav').and.callFake(() => { });
-    const spynavToLaborLanding = spyOn(component, 'navToLaborLanding')
+   // const spynavToLaborLanding = spyOn(component, 'navToLaborLanding')
     component.navToLaborLanding = false;
-    
+
     component.onUpdateFooterNav(callingComponentMock);
     component.callingComponetRef = callingComponentMock;
     //expect(component.navToLaborLanding).toBeTruthy();
-    expect(spynavToLaborLanding).toBeTruthy();
+    expect(component.navToLaborLanding).toBeTruthy();
    // expect(saveSpy).toHaveBeenCalled();
    // expect(saveSpy).toHaveBeenCalledWith(callingComponentMock);
   });
@@ -172,214 +172,214 @@ describe('CloseoutComponent', () => {
   it('should update footer nav for mep-breakmaster', () => {
     const callingComponentMock = 'mep-breakmaster'
     //const saveSpy = spyOn(component, 'onUpdateFooterNav').and.callFake(() => { });
-    const spynavToLaborLanding = spyOn(component, 'navToLaborLanding')
+  //  const spynavToLaborLanding = spyOn(component, 'navToLaborLanding')
     component.navToLaborLanding = false;
-    
+
     component.onUpdateFooterNav(callingComponentMock);
     component.callingComponetRef = callingComponentMock;
     //expect(component.navToLaborLanding).toBeTruthy();
-    expect(spynavToLaborLanding).toBeTruthy();
+    expect(component.navToLaborLanding).toBeTruthy();
    // expect(saveSpy).toHaveBeenCalled();
    // expect(saveSpy).toHaveBeenCalledWith(callingComponentMock);
   });
 
   it('should showPanel when equipment passed', () => {
-  
+
     const panel = 'equipment'
-    const spyshowLabor = spyOn(component, 'showLabor')
+    //const spyshowLabor = spyOn(component, 'showLabor')
 
     component.showPanel(panel);
     component.selectedPanel = panel;
-     
-    expect(spyshowLabor).toBeTruthy();
-    
+    fixture.detectChanges();
+    expect(component.showEquipment).toBeTruthy();
+
   });
 
   it('should showPanel when equipment passed', () => {
-  
+
     const panel = 'ge'
-    const spyshowLabor = spyOn(component, 'showLabor')
+   // const spyshowLabor = spyOn(component, 'showLabor')
 
     component.showPanel(panel);
     component.selectedPanel = panel;
-     
-    expect(spyshowLabor).toBeTruthy();
-    
+    fixture.detectChanges();
+    expect(component.showGE).toBeTruthy();
+
   });
 
   it('should showPanel when subContractors passed', () => {
-  
+
     const panel = 'subContractors'
-    const spyshowLabor = spyOn(component, 'showLabor')
+   // const spyshowLabor = spyOn(component, 'showLabor')
 
     component.showPanel(panel);
     component.selectedPanel = panel;
-     
-    expect(spyshowLabor).toBeTruthy();
-    
+    fixture.detectChanges();
+    expect(component.showSubContractors).toBeTruthy();
+
   });
 
-  it('should showPanel when  final passed', () => {
-  
+  it('should showPanel when final passed', () => {
+
     const panel = 'final'
-    const spyshowLabor = spyOn(component, 'showLabor')
+   // const spyshowLabor = spyOn(component, 'showLabor')
 
     component.showPanel(panel);
     component.selectedPanel = panel;
-     
-    expect(spyshowLabor).toBeTruthy();
-    
+    fixture.detectChanges();
+    expect(component.showFinal).toBeTruthy();
+
   });
 
   it('should showPanel when  labor passed', () => {
-  
+
     const panel = 'labor'
-    const spyshowLabor = spyOn(component, 'showLabor')
+   // const spyshowLabor = spyOn(component, 'showLabor')
 
     component.showPanel(panel);
     component.selectedPanel = panel;
-     
-    expect(spyshowLabor).toBeTruthy();
-    
+    fixture.detectChanges();
+    expect(component.showLabor).toBeTruthy();
+
   });
 
   // it('should showPreviousPanel when labor passed', () => {
-  
+
   //   const panel = 'labor'
   //   component.selectedPanel = panel;
-      
+
   //   const callingComponentMock = 'mep-crewrate';
-  //   component.callingComponetRef = callingComponentMock;	
+  //   component.callingComponetRef = callingComponentMock;
   //   const spyshowLabor = spyOn(component, 'showLabor')
 
   //   component.showPreviousPanel();
-    
-     
+
+
   //   expect(spyshowLabor).toBeTruthy();
-    
+
   // });
 
 
   // it('should showPreviousPanel when equipment passed', () => {
-  
+
   //   const panel = 'equipment'
   //   component.selectedPanel = panel;
   //   const spyshowLabor = spyOn(component, 'showLabor')
 
   //   component.showPreviousPanel();
-    
-     
+
+
   //   expect(spyshowLabor).toBeTruthy();
-    
+
   // });
 
 
   // it('should showPreviousPanel when ge passed', () => {
-  
+
   //   const panel = 'ge'
   //    component.selectedPanel = panel;
   //   const spyshowLabor = spyOn(component, 'showLabor')
 
   //   component.showPreviousPanel();
-   
-     
+
+
   //   expect(spyshowLabor).toBeTruthy();
-    
+
   // });
 
 
   // it('should showPreviousPanel when subContractors passed', () => {
-  
+
   //   const panel = 'subContractors'
   //   component.selectedPanel = panel;
   //   const spyshowLabor = spyOn(component, 'showLabor')
 
   //   component.showPreviousPanel();
-   
-     
+
+
   //   expect(spyshowLabor).toBeTruthy();
-    
+
   // });
 
   // it('should showPreviousPanel when final passed', () => {
-  
+
   //   const panel = 'final'
   //   component.selectedPanel = panel;
   //   const spyshowLabor = spyOn(component, 'showLabor')
 
   //   component.showPreviousPanel();
-    
-     
+
+
   //   expect(spyshowLabor).toBeTruthy();
-    
+
   // });
 
-   
 
-  it('should showshowNextPanelNext when labor passed', () => {
-  
+
+  it('should showNextPanelNext when labor passed', () => {
+
     const panel = 'labor'
     component.selectedPanel = panel;
-      
+
     const callingComponentMock = 'mep-crewrate';
-    component.callingComponetRef = callingComponentMock;	
-    const spyshowLabor = spyOn(component, 'showLabor')
+    component.callingComponetRef = callingComponentMock;
+  //  const spyshowLabor = spyOn(component, 'showLabor')
 
     component.showNextPanel();
-    expect(spyshowLabor).toBeTruthy();
-    
+    expect(component.showLabor).toBeFalsy();
+
   });
 
 
   it('should showNextPanel when equipment passed', () => {
-  
+
     const panel = 'equipment'
     component.selectedPanel = panel;
-    const spyshowLabor = spyOn(component, 'showLabor')
+   // const spyshowLabor = spyOn(component, 'showLabor')
 
     component.showNextPanel();
-    expect(spyshowLabor).toBeTruthy();
-    
+    expect(component.showGE).toBeTruthy();
+
   });
 
 
   it('should showNextPanel when ge passed', () => {
-  
+
     const panel = 'ge'
      component.selectedPanel = panel;
-    const spyshowLabor = spyOn(component, 'showLabor')
+  //  const spyshowLabor = spyOn(component, 'showLabor')
 
     component.showNextPanel();
-   
-     
-    expect(spyshowLabor).toBeTruthy();
-    
+    fixture.detectChanges();
+
+    expect(component.showSubContractors).toBeTruthy();
+
   });
 
 
   it('should showNextPanel when subContractors passed', () => {
-  
+
     const panel = 'subContractors'
     component.selectedPanel = panel;
-    const spyshowLabor = spyOn(component, 'showLabor')
+  //  const spyshowLabor = spyOn(component, 'showLabor')
 
     component.showNextPanel();
-   
-     
-    expect(spyshowLabor).toBeTruthy();
-    
+    fixture.detectChanges();
+
+    expect(component.showFinal).toBeTruthy();
+
   });
 
-  it('should showNextPanel when final passed', () => {
-  
-    const panel = 'final'
-    component.selectedPanel = panel;
-    const spyshowLabor = spyOn(component, 'showLabor')
+//   it('should showNextPanel when final passed', () => {
 
-    component.showNextPanel();
-    
-     
-    expect(spyshowLabor).toBeTruthy();
-    
-  });
+//     const panel = 'final'
+//     component.selectedPanel = panel;
+//  //   const spyshowLabor = spyOn(component, 'showLabor')
+
+//     component.showNextPanel();
+//     fixture.detectChanges();
+
+//     expect(component.showLabor).toBeTruthy();
+
+//   });
 });
