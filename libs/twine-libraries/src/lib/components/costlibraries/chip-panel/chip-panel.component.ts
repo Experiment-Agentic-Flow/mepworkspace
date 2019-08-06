@@ -1,10 +1,8 @@
 // TODO: Move to common if shared w/ others
 import { Component, Input, Output, EventEmitter, SimpleChanges, ViewChild } from "@angular/core";
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
-import { Key } from "wijmo/wijmo";
 import { ChipItem, BaseChipConfig, ChipSelectionLogic, ChipSelection } from "../chip/ChipComponent";
-import { TextInputLogic } from "../../../common/textinput/TextInputLogic";
-import { NameSearchProvider, SuggestionSelection, SearchProvider } from "../../../common/autoComplete/SearchProviders";
+import { ChipPanelService } from "./chip-panel-service";
 import { ExpandoRowComponent } from "../../../common/expando-row/expando-row.component";
 
 // NOTE: ChipPanelComponent wasnt made generic (TName) for searchProvider because TestBed.createComponent can't create generic component!
@@ -48,23 +46,34 @@ export class ChipPanelComponent {
         return this._isAdding;
     }
 
-    // TODO: Use panel service?
-    @Input() set chipIdAdded(id: string){
-        if (id){
-            let item = this.itemsSource.firstOrDefault(it => it.id == id);
-            if (item)
-                this.addChipNoNameCheck(item);
-        }
-    }
-
-    @Input() set chipIdRemoved(id: string){
-        if (id) {
-            const itemId = `${this.id}-${id}`;
-            const item = this.items.firstOrDefault(i => i.id === itemId);
-            if (item) {
-                this.items.remove(item);
+    constructor(private panelService: ChipPanelService) {
+        this.panelService.chipAdded.subscribe(
+            (data: {panelId: string, vm: any}) => {
+                if (data.panelId === this.id) {
+                    this.addChipNoNameCheck(data.vm);
+                }
             }
-        }
+        );
+
+        this.panelService.doneAdding.subscribe(
+            (panelId: string) => {
+                if (panelId === this.id) {
+                    this.doneAdding();
+                }
+            }
+        );
+
+        this.panelService.chipRemoved.subscribe(
+            (data: {panelId: string, dataId: string}) => {
+                if (data.panelId === this.id) {
+                    const itemId = `${this.id}-${data.dataId}`;
+                    const item = this.items.firstOrDefault(i => i.id === itemId);
+                    if (item) {
+                        this.items.remove(item);
+                    }
+                }
+            }
+        );
     }
 
     // TODO:  I think this would be better if it was handled as components.
