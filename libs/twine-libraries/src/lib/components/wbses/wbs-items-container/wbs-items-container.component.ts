@@ -59,8 +59,8 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     hierarchyInitalLevel.levelNo = 1;
     hierarchyInitalLevel.name = this.wbsHierarchies.map(i => i.name)[0];
     if (this.wbsType.id) {
-      hierarchyInitalLevel.workBreakDownTypeId = this.wbsType.id;
-    }
+       hierarchyInitalLevel.workBreakDownTypeId = this.wbsType.id;
+     }
     wbsLevels.push(hierarchyInitalLevel);
     return wbsLevels;
   }
