@@ -11,6 +11,7 @@ import { LocaleService } from "@hcworkspace/share";
 import { PricedItemViewModel, calculateTotalLaborHours, calculateTotalPrice } from "./priced-item.view-model";
 import { DxDataGridComponent } from "devextreme-angular";
 import { StateService } from "../../application-services/state.service";
+import { PriceUpdateStatus } from "../../models/price-update-status.enum";
 
 interface GroupRowInfo {
   key: string[],
@@ -30,6 +31,8 @@ interface GroupPickerInfo {
   styleUrls: ['priced-items.component.scss']
 })
 export class PricedItemsComponent implements OnInit, OnDestroy {
+
+  public showBusy$: Observable<boolean>;
 
   public groupRowState: { [groupRowKey: string]: GroupRowInfo } = {};
   public groupPickerOptions: GroupPickerInfo[] = [
@@ -64,6 +67,14 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
     return this.summaryFacade.selectedPricedItemIds$.pipe(distinctUntilChanged());
   }
 
+  get allowEditing$(): Observable<boolean> {
+    return this.pickedGroups$.pipe(map(groups => groups.length === 0));
+  }
+
+  get isEditableClass$(): Observable<string> {
+    return this.allowEditing$.pipe(map(allowEditing => allowEditing === true ? 'editable-cell' : ''));
+  }
+
   constructor(
     private summaryFacade: SummaryFacade,
     private stateService: StateService,
@@ -72,6 +83,12 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+
+    this.showBusy$ = combineLatest([this.summaryFacade.summaryLoaded$, this.summaryFacade.summary$.pipe(
+        map(summary => summary.priceUpdateStatus === PriceUpdateStatus.Pending))]).pipe(
+        map(([loaded, priceUpdatePending]) => priceUpdatePending || !loaded)
+    );
+
     this.gridStateKeySubscription = this.stateService.userId$.pipe(
       map(userId => `priced-items-grid-user-state-${userId}`)
     ).subscribe(this.gridStateKey$);
@@ -100,7 +117,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
       summary => this.summaryFacade.saveSummary(summary)
     );
 
-    this.dataSource$ = combineLatest(this.summaryFacade.pricedItems$, this.pickedGroups$).pipe(
+    this.dataSource$ = combineLatest([this.summaryFacade.pricedItems$, this.pickedGroups$]).pipe(
       map(([items, groups]) => {
         const rolledUpItems = this.itemRollUp(items, 'fittingId', 'size', ...groups);
         return new DataSource({
@@ -120,6 +137,8 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
     if(this.gridStateKeySubscription) { this.gridStateKeySubscription.unsubscribe(); }
     if(this.pickedGroupsSubscription) { this.pickedGroupsSubscription.unsubscribe(); }
     if(this.gridStateKey$) { this.gridStateKey$.complete(); }
+
+
   }
 
   dataSourceUpdating(update, pricedItem: PricedItemViewModel) {
@@ -317,6 +336,10 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
     this.dataGrid.instance.filter(this.currentFilter);
   }
 
+  applyPricingUpdate() {
+    this.summaryFacade.applyPricingUpdate();
+  }
+
   clearFilter() {
     this.currentFilter = null;
     this.dataGrid.instance.clearFilter();
@@ -371,16 +394,9 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
     return Object.values(modelMap);
   }
 
-  get allowEditing$(): Observable<boolean> {
-    return this.pickedGroups$.pipe(map(groups => groups.length === 0));
-  }
-
-  get isEditableClass$(): Observable<string> {
-    return this.allowEditing$.pipe(map(allowEditing => allowEditing === true ? 'editable-cell' : ''));
-  }
-
-  saveState = (state: { selectedRowKeys: string[] }) => {
-    state.selectedRowKeys = [];
+  saveState = (state: { selectedRowKeys: string[], searchText: string }) => {
+    delete state.selectedRowKeys;
+    delete state.searchText;
     localStorage.setItem(this.gridStateKey$.value, JSON.stringify(state));
   }
 

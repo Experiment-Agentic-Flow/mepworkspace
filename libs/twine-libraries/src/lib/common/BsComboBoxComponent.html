@@ -1,33 +1,44 @@
 <!-- Default background to white, use comboClass to override it and set others -->
-<!-- Size is independent from class, and tabindex is required -->
-<div class="dropdown bs-combo" [ngClass]="comboClass" [style.width]="width" [style.height]="height" tabindex="0">
-    <!-- btn and btn-secondary adds border to the button, and the btn-secondary changes its color to gray -->
-    <a id="{{id}}Button" class="dropdown-toggle centerVertical d-flex flex-row align-item" data-toggle="dropdown">
-        <!-- Left icon if given -->
-        <mat-icon *ngIf="leftIcon" [svgIcon]="leftIcon" class="svg-size" [ngClass]="leftIconClass"></mat-icon>
+<!-- Size is independent from class -->
+<div [id]="id" class="dropdown" (focusout)="onFocusOut()" style="height: 100%; background-color: transparent;" (keyup)="onKeyUp($event)">
+    <button id="{{id}}Button" class="dropdown-toggle bs-combo" [style.border-bottom]="cssBorderBottom" (click)="onclick()" data-toggle="dropdown" [disabled]="disabled"
+        [ngClass]="comboClass" [style.background-color]="isChangeBackgroungColor" [style.width]="width" [style.height]="height" (focus)="focused=true" >
+        <div class="centerVertical">
+            <!-- Left icon if given -->
+            <mat-icon *ngIf="leftIcon" [svgIcon]="leftIcon" class="svg-size" [ngClass]="leftIconClass"></mat-icon>
 
-        <!-- Text -->
-        <span *ngIf="!selectedItem" [title]="title" [style.font-size]="fontSize" class="placeholder-text useEllipses flex-grow-1" id="{{id}}Sel">{{placeholder}}</span>
-        <span *ngIf="selectedItem" [title]="title" [style.font-size]="fontSize" class="selected-text useEllipses flex-grow-1" id="{{id}}Sel">{{selectedItem.text}}</span>
+            <!-- Text -->
+            <div id="{{id}}Sel" [style.font-size]="fontSize" style="text-align: left; width: 100%; padding-left: 0">
+                <span *ngIf="!selectedItem" [style.color]="hasError?'#e72b2d':''" class="placeholder-text useEllipses">{{placeholder}}</span>
+                <span *ngIf="selectedItem" class="selected-text useEllipses" [title]="selectedItem.text">{{selectedItem.text}}</span>
+            </div>
 
-        <!-- Right icon; may have different size -->
-        <mat-icon [svgIcon]="icon" [ngClass]="iconClass" [style.width]="iconSize" [style.height]="iconSize"></mat-icon>
-    </a>
+            <!-- Right icon -->
+            <div [style.color]="hasError? '#e72b2d' : iconColor" [style.cursor]="!disabled? 'pointer' : ''">
+                <mat-icon *ngIf="!fontIcon" [svgIcon]="icon" [style.width]="iconSize" [style.height]="iconSize">
+                </mat-icon>
+                <div *ngIf="fontIcon" [style.font-size]="iconSize" class="centerVertical">
+                    <i [ngClass]="'ticons ticons-' + icon"></i>
+                </div>
+            </div>
+        </div>
+    </button>
 
     <!-- Based on bs-dropdown's; changes must be in sync -->
-    <ul id="{{id}}List" class="dropdown-menu dropdown-list" [ngClass]="{'dropdown-menu-right': alignMenuRight}" [style.width]="menuWidth">
-        <li *ngFor="let item of visibleItems">
+    <ul id="{{id}}List" class="dropdown-menu dropdown-list" [ngClass]="{'dropdown-menu-right': alignMenuRight}"
+        [style.width]="menuWidth" [style.height]="menuHeight" style="max-height: 201px">
+        <li *ngFor="let item of visibleItems" class="dropdown-Row" tabindex="-1">
             <!-- Default implementation -->
             <ng-container *ngIf="!useTemplate">
                 <!-- Combo item doesn't have url for router link -->
-                <a class="dropdown-item useEllipses" [ngClass]="item.disabled? 'disabled' : ''" [style.text-align]="itemTextAlign" href="javascript:void(0)" [title]="item.text"
-                   (click)="itemClicked(item)" (keyup)="onKeyUp($event, item)">{{item.text}}</a>
+                <a class="dropdown-item useEllipses" tabindex="-1" [ngClass]="item.disabled? 'disabled' : ''"
+                    [style.text-align]="itemTextAlign" [style.font-size]="itemFontSize" [title]="item.text"
+                    href="javascript:void(0)" (click)="itemClicked(item)" (keyup)="onTabSelectItem($event, item)" style="height: 100% !important">{{item.text}}</a>
             </ng-container>
 
             <!-- Custom implementation -->
-            <ng-template *ngIf="useTemplate"
-                         [ngTemplateOutlet]="itemTemplate"
-                         [ngTemplateOutletContext]="{ item: item }">
+            <ng-template *ngIf="useTemplate" [ngTemplateOutlet]="itemTemplate"
+                [ngTemplateOutletContext]="{ item: item }">
             </ng-template>
         </li>
     </ul>

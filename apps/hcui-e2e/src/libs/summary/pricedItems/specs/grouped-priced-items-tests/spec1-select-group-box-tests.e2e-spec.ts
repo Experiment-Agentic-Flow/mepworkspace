@@ -8,12 +8,13 @@ import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { GroupingDropDownList } from "../../pages/grouping-drop-down-list.page";
 import { browser, protractor } from "protractor";
 import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
+import { RetryHelper } from "../../../../../../../../common_e2e_files/utils/retryHelper.util";
 
 describe('Grouped Priced Items - Select group box Tests', () => {
     const estimateName = generateUniqueName('GroupedPricedItemsSelectGroupBoxTests');
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
-    const fileName = 'E1.1 - Trimble WCO.pdf';
+    const fileName = 'E1.1 - Trimble WCO';
     const estimatesPage = new EstimatesPage();
     const groupingDropDownList = new GroupingDropDownList();
     const dataArray = [
@@ -133,7 +134,8 @@ describe('Grouped Priced Items - Select group box Tests', () => {
     })
 
     it('Test 1 - ensure that group select box is displayed and enabled by default', async () => {
-        expect(groupingDropDownList.getGroupSelectBox(0).isDisplayed() && groupingDropDownList.getGroupSelectBox(0).isEnabled()).toBeTruthy();
+        expect(groupingDropDownList.getGroupSelectBox(0).isDisplayed());
+        expect(groupingDropDownList.getGroupSelectBox(0).isEnabled()).toBeTruthy();
     })
 
     it('Test 2 - ensure that correct number and names of group by columns are displayed in the group select drop down list - first and default group select box and drop down list', async () => {
@@ -144,7 +146,8 @@ describe('Grouped Priced Items - Select group box Tests', () => {
 
     it('Test 3 - ensure that next group select box is displayed and enabled after group by column is selected in previous select box', async () => {
         await groupingDropDownList.groupByColumn(PricedItemsGridColumns.System, 0);
-        expect(groupingDropDownList.getGroupSelectBox(1).isEnabled() && groupingDropDownList.getGroupSelectBox(1).isDisplayed()).toBeTruthy();
+        expect(groupingDropDownList.getGroupSelectBox(1).isEnabled()).toBeTruthy();
+        expect(groupingDropDownList.getGroupSelectBox(1).isDisplayed()).toBeTruthy();
     })
 
     it('Test 4 - ensure that correct number and names of group by columns are displayed in the group select drop down list - second group select box', async () => {
@@ -180,6 +183,6 @@ describe('Grouped Priced Items - Select group box Tests', () => {
 
     it('Test 8 - ensure that select group box is not displayed or enabled when grouped by all columns', async () => {
         await groupingDropDownList.groupByColumn(PricedItemsGridColumns.ItemType, 4);
-        expect(groupingDropDownList.isGroupSelectBoxDisplayed(5)).toBeFalsy();
-    })
+        await expect(groupingDropDownList.isGroupSelectBoxDisplayed(5)).toBeFalsy();
+    });
 })

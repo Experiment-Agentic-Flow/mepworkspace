@@ -5,7 +5,7 @@ import { UserDto } from "../../common/dto/User";
 import { DivisionDto } from "../../common/dto/Division";
 import { RoleDto } from "../../common/dto/Role";
 
-import "../../common/extensions/ObjectExtensions";
+import "../extensions/ObjectExtensions";
 
 // Helper to hold current user info and available server systems
 // It doesn't depend on global var twineUser which causes problem for unit tests

@@ -1,4 +1,4 @@
-import { TakeoffViewModel } from './../../takeoff/models/takeoff-model';
+import { TakeoffViewModel } from './models/takeoff-model';
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { readFirst } from '@nrwl/nx/testing';
@@ -11,8 +11,7 @@ import { NxModule } from '@nrwl/nx';
 import { TakeoffEffects } from './takeoff.effects';
 import { TakeoffFacade } from './takeoff.facade';
 
-import { takeoffQuery } from './takeoff.selectors';
-import { LoadTakeoff, TakeoffLoaded } from './takeoff.actions';
+import { TakeoffLoaded } from './takeoff.actions';
 import {
   TakeoffState,
   initialTakeoffState,
@@ -21,9 +20,9 @@ import {
 } from './takeoff.reducer';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { of } from 'rxjs';
-import { TakeoffDataModel } from '../../takeoff/models/takeoff-model';
-import { TakeoffService } from '../../takeoff/services/takeoff.service';
-import { AuditTrailRecord, CanvasObject, CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE } from '../../takeoff/interfaces/canvasObjects';
+import { TakeoffDataModel } from './models/takeoff-model';
+import { TakeoffService } from './services/takeoff.service';
+import { AuditTrailRecord, CanvasObject, CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE } from './interfaces/canvasObjects';
 
 
 
@@ -46,7 +45,9 @@ describe('TakeoffFacade', () => {
       list: null,
       loaded: false,
       footerLaborTotal: null,
-      footerPriceTotal: null
+      footerPriceTotal: null,
+      canvasMetrics: [],
+      auditTrail: []
     });
   });
 
@@ -102,8 +103,8 @@ describe('TakeoffFacade', () => {
         let footerLaborTotal = await readFirst(facade.footerLaborTotal$);
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(false);
-        expect(footerPriceTotal).toBe(null);
-        expect(footerLaborTotal).toBe(null);
+        expect(footerPriceTotal).toBe(0);
+        expect(footerLaborTotal).toBe(0);
         facade.loadAll('123');
 
         list = await readFirst(facade.allTakeoff$);
@@ -137,8 +138,8 @@ describe('TakeoffFacade', () => {
 
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(false);
-        expect(footerPriceTotal).toBe(null);
-        expect(footerLaborTotal).toBe(null);
+        expect(footerPriceTotal).toBe(0);
+        expect(footerLaborTotal).toBe(0);
         store.dispatch(
           //new TakeoffLoaded([createTakeoff('AAA'), createTakeoff('BBB')])
           new TakeoffLoaded(takeoffViewModelList)
@@ -149,7 +150,7 @@ describe('TakeoffFacade', () => {
         footerPriceTotal = await readFirst(facade.footerPriceTotal$);
         footerLaborTotal = await readFirst(facade.footerLaborTotal$);
 
-        
+
         expect(list.length).toBe(2);
         expect(isLoaded).toBe(true);
         expect(Number(footerPriceTotal)).toEqual(2.00);
@@ -164,37 +165,45 @@ describe('TakeoffFacade', () => {
 
 function defineMockData() {
   class SecondaryPayload implements AuditTrailRecord {
-    id: string;
-    takeoffId: string;
-    materialIcon: string;
-    systemId: string;
-    systemName: string;
-    systemColor: string;
-    styleId: string;
-    picklistId: string;
-    itemId: string;
-    fittingEntryId: string;
-    sizeId: string;
-    quantity: number;
-    unitPrice: number;
-    unitLabor: number;
-    priceTotal: number;
-    laborTotal: number;
-    estimateId: string;
-    drawingName: string;
-    materialName: string;
-    itemType: string;
-    userQuantityEdit: boolean;
-    manufacturerName: string;
+            takeoffId: string;
+            id: string; //matches groupId in canvasObject
+            quantity: number;
+            isValid: boolean;
+            systemColor: string;
+            systemId: string;
+            systemName: string;
+            picklistId: string;
+            picklistName: string;
+            jobItem: boolean;
+            itemId: string;
+            flatId: string;
+            fittingEntryId: string;
+            type: string;
+            customItem: boolean;
+            sizeId: string;
+            unitPrice: number;
+            unitLabor: number;
+            itemName: string;
+            materialName: string;
+            itemType: string;
+            manufacturerName: string;
+            userQuantityEdit: boolean;
+            drawingName: string;
+            estimateId: string;
+            priceTotal: number;
+            laborTotal: number;
   }
+
   const secondaryPayload1 = new SecondaryPayload();
   secondaryPayload1.id = '123',
     secondaryPayload1.takeoffId = '123',
-    secondaryPayload1.materialIcon = '123',
+    secondaryPayload1.isValid = true,
+    secondaryPayload1.jobItem = true,
+    secondaryPayload1.picklistName = '123',
+    secondaryPayload1.flatId = '123',
     secondaryPayload1.systemId = '123',
     secondaryPayload1.systemName = '123',
     secondaryPayload1.systemColor = '123',
-    secondaryPayload1.styleId = '123',
     secondaryPayload1.picklistId = '123',
     secondaryPayload1.itemId = '123',
     secondaryPayload1.fittingEntryId = '123',
@@ -210,8 +219,10 @@ function defineMockData() {
     secondaryPayload1.itemType = '123',
     secondaryPayload1.userQuantityEdit = false,
     secondaryPayload1.manufacturerName = '123';
+    secondaryPayload1.priceTotal = 1;
+    secondaryPayload1.laborTotal=  1;
   class CanvasObjectModel implements CanvasObject {
-    type: import("../../takeoff/interfaces/canvasObjects").CANVAS_OBJECT_TYPE;
+    type: import("./interfaces/canvasObjects").CANVAS_OBJECT_TYPE;
     version?: number;
     originX?: string;
     originY?: string;
@@ -252,7 +263,7 @@ function defineMockData() {
     userId?: string;
     userName?: string;
     groupId?: string;
-    groupType?: import("../../takeoff/interfaces/canvasObjects").CANVAS_OBJECT_GROUP_TYPE;
+    groupType?: import("./interfaces/canvasObjects").CANVAS_OBJECT_GROUP_TYPE;
     takeoffId?: string;
     workspaceId?: string;
     ordinal?: number;
@@ -379,7 +390,7 @@ function defineMockData() {
     createTakeoffModelMock2.primaryPayload = canvasObjectMockList,
     createTakeoffModelMock2.secondaryPayload = secondaryPayload1;
 
-  
+
   const takeoffViewModelList: TakeoffViewModel[] = new Array<TakeoffViewModel>();
   takeoffViewModelList.push(createTakeoffModelMock1);
   takeoffViewModelList.push(createTakeoffModelMock2);

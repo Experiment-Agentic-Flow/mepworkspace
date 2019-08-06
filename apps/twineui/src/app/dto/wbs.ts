@@ -1,8 +1,8 @@
 export class WbsDto {
     static constraints = {
-        code: {minLength: 0, maxLength: 30}, 
+        code: {minLength: 0, maxLength: 30},
         name: {minLength: 0, maxLength: 200},
-        unit: {minLength: 0, maxLength: 30} 
+        unit: {minLength: 0, maxLength: 30}
     };
     id: string;
     libraryId: string;
@@ -10,6 +10,6 @@ export class WbsDto {
     name: string;
     quantity: string;
     unit: string;
-    parentWorkBreakdownId: string;
-    workBreakdownTypeId: string;
+    parentWorkBreakDownId: string;
+    workBreakDownTypeId: string;
 }

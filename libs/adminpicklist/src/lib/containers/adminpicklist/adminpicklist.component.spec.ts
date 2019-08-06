@@ -37,6 +37,12 @@ describe('AdminpicklistComponent', () => {
       picklistSentToUpdate(e) {},
       systemsSentToUpdate(e) {},
       systemsCheckReordered(e) {},
+      picklistsCheckReordered(e) {},
+      picklistsCheckPublished(e) {},
+      allPicklistsSentToUpdate(e) {},
+      picklistSentToDelete(e) {},
+      picklistsCheckRevertChanges(e) {},
+      partCheckCrud(e) {},
     };
 
 
@@ -181,6 +187,8 @@ it('should reset on discard dirty', () => {
   component.onDiscardDirtyPicklists(null);
   fixture.detectChanges();
   expect(component.systems).toBeDefined();
+  expect(component.allpicklists).toBeDefined();
+  expect(component.systems).toBeDefined(); 
 });
 
 it('should get detail on add item', () => {
@@ -232,7 +240,7 @@ it('should check unique before saveing part', () => {
   expect(itemStub.partCheckUnique).toHaveBeenCalled();
 });
 
-it('should check plist name', () => {
+it('should check picklist name', () => {
   spyOn(itemStub, 'picklistNameCheckUnique');
   component.allpicklists = [];
 

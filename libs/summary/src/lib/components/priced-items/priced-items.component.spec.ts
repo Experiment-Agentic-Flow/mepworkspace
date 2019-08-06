@@ -4,7 +4,7 @@ import { TestBed, async } from "@angular/core/testing";
 import { PricedItemsComponent } from "./priced-items.component";
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { ApplyDiscountComponent } from "../apply-discount/apply-discount.component";
-import { Directive, Input, Pipe, PipeTransform, Component } from "@angular/core";
+import { Directive, Input, Pipe, PipeTransform, Component, Output } from "@angular/core";
 import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
 import { PricedItem } from "../../models/priced-item.model";
 import { By } from "@angular/platform-browser";
@@ -14,6 +14,13 @@ import { PricedItemViewModel } from "./priced-item.view-model";
 import { hot } from "jasmine-marbles";
 import { AuthFacade } from "@hcworkspace/persist";
 import { StateService } from "../../application-services/state.service";
+import { PriceUpdateStatus } from "../../models/price-update-status.enum";
+
+@Directive({ selector: '[mepBusy]' })
+class BusyStubDirective {
+  @Input() mepBusy;
+  @Input() mepBusySize;
+}
 
 @Directive({
   // tslint:disable-next-line:directive-selector
@@ -36,6 +43,10 @@ class LocaleFormatterPipeStub implements PipeTransform {
 
 @Component({ selector: 'mep-missing-information-warning-box', template: '' })
 class WarningBoxTestDoubleComponent { }
+
+@Component({ selector: 'mep-price-update-information-box', template: '' })
+class PriceUpdateTestDoubleComponent { 
+}
 
 describe('Priced items component', () => {
 
@@ -67,7 +78,9 @@ describe('Priced items component', () => {
         ApplyDiscountComponent,
         RouterLinkTestDoubleDirective,
         LocaleFormatterPipeStub,
-        MepGroupingTestDoubleComponent
+        MepGroupingTestDoubleComponent,
+        PriceUpdateTestDoubleComponent,
+        BusyStubDirective
       ],
       imports: [DevextremeTestDoublesModule, UiCommonTestDoublesModule],
       providers: [
@@ -84,6 +97,29 @@ describe('Priced items component', () => {
 
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
     expect(subject).toBeTruthy();
+  });
+
+  it('should display the busy indicator while the update status is pending and summary has not been loaded', () => {
+    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    const summaryFacade = TestBed.get(SummaryFacade);
+    summaryFacade.saveSummary = ()=> {};
+
+    summaryFacade.summaryLoaded$ = new BehaviorSubject(false);
+    summaryFacade.summary$ = new BehaviorSubject(<any>{ priceUpdateStatus: PriceUpdateStatus.Pending });
+    
+    subject.ngOnInit();
+
+    const emits = [];
+    subject.showBusy$.subscribe(e => emits.push(e));
+    
+    expect(emits[0]).toBeTruthy();
+
+    summaryFacade.summary$.next(<any>{ })
+    expect(emits[1]).toBeTruthy();
+    
+    summaryFacade.summaryLoaded$.next(true);
+    expect(emits[2]).toBeFalsy();
+
   });
 
   it('should apply the modified discount multiplier to all items that have been rolled up when the discount multiplier is changed', () => {
@@ -872,7 +908,7 @@ describe('Priced items component', () => {
       const emits = [];
       subject.totalMaterialCost$.subscribe(v => emits.push(v));
 
-      expect(emits).toEqual([1065.15]);
+      expect(emits).toEqual([1065]);
     });
   });
 
@@ -1096,7 +1132,24 @@ describe('Priced items component', () => {
     });
   });
 
-  describe('grid state persistance', () => {
+  describe('price update information box', () => {
+    it('should request prices to be updated when the price update event is fired', () => {
+      const fixture = TestBed.createComponent(PricedItemsComponent)
+      fixture.componentInstance.ngOnInit();
+
+      const summaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.applyPricingUpdate = jasmine.createSpy('applyPricingUpdate');
+      const filterSpy = spyOn(fixture.componentInstance.dataGrid.instance, 'filter');
+
+      const priceUpdateBox = fixture.debugElement.query(By.css('mep-price-update-information-box'));
+      priceUpdateBox.nativeElement.dispatchEvent(new Event('updatePricesClicked'));
+
+      expect(summaryFacade.applyPricingUpdate).toHaveBeenCalled();
+     
+    });
+  });
+
+  describe('grid state persistence', () => {
     it('gridStateKey$ should provide the grid state key', () => {
       const stateService: StateService = TestBed.get(StateService);
       stateService.userId$ = of('user-id');
@@ -1107,7 +1160,20 @@ describe('Priced items component', () => {
       expect(fixture.componentInstance.gridStateKey$.value).toBe('priced-items-grid-user-state-user-id');   
     });
 
-    it('saveState should save to local storage and exclude selectedRowKeys', () => {
+    it('saveState should save to local storage', () => {
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.userId$ = of('user-id');
+
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      fixture.componentInstance.ngOnInit();
+      
+      window.localStorage.setItem = jasmine.createSpy('setItem');
+      fixture.componentInstance.saveState(<any>{ otherState: 'other'});
+
+      expect(window.localStorage.setItem).toHaveBeenCalledWith('priced-items-grid-user-state-user-id', JSON.stringify({ otherState: 'other' }));
+    });
+
+    it('saveState should exclude selectedRowKeys', () => {
       const stateService: StateService = TestBed.get(StateService);
       stateService.userId$ = of('user-id');
 
@@ -1117,7 +1183,20 @@ describe('Priced items component', () => {
       window.localStorage.setItem = jasmine.createSpy('setItem');
       fixture.componentInstance.saveState(<any>{ otherState: 'other', selectedRowKeys: [ 'a', 'b' ] });
 
-      expect(window.localStorage.setItem).toHaveBeenCalledWith('priced-items-grid-user-state-user-id', JSON.stringify({ otherState: 'other', selectedRowKeys: [ ] }));
+      expect(window.localStorage.setItem).toHaveBeenCalledWith('priced-items-grid-user-state-user-id', JSON.stringify({ otherState: 'other' }));
+    });
+
+    it('saveState should exclude searchText', () => {
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.userId$ = of('user-id');
+
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      fixture.componentInstance.ngOnInit();
+      
+      window.localStorage.setItem = jasmine.createSpy('setItem');
+      fixture.componentInstance.saveState(<any>{ otherState: 'other', searchText:'xyz' });
+
+      expect(window.localStorage.setItem).toHaveBeenCalledWith('priced-items-grid-user-state-user-id', JSON.stringify({ otherState: 'other' }));
     });
 
     it('loadState should return undefined if state is invalid', () => {
@@ -1248,4 +1327,5 @@ describe('Priced items component', () => {
       expect(columnOptionsSpy.calls.argsFor(1)).toEqual(['secondColumn', 'groupIndex', 1]);
     });
   });
+
 });

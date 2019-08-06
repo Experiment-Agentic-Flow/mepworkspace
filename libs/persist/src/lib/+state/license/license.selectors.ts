@@ -1,5 +1,5 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { LicenseState } from './license.reducer';
+import { LicenseState, FeatureToggleData } from './license.reducer';
 
 // Lookup the 'License' feature state managed by NgRx
 const getLicenseState = createFeatureSelector<LicenseState>('license');
@@ -41,8 +41,9 @@ const licenseSelected = createSelector(
 );
 
 const license = createSelector(
+  getLoaded,
   getLicenseState,
-  (state: LicenseState) => state.single
+  (isLoaded,  state: LicenseState) => isLoaded ? state.license : null
 );
 
 const licenseCheckedOut = createSelector(
@@ -70,6 +71,32 @@ const trialRequestSucceeded = createSelector(
   (state: LicenseState) => state.trialRequestSucceeded
 );
 
+
+const trialExpired = createSelector(
+  getLicenseState,
+  (state: LicenseState) => state.trialExpired
+);
+
+const featureFlagsAcquired = createSelector(
+  getLicenseState,
+  (state: LicenseState) => state.flagsLoaded
+);
+
+const featureFlagData = createSelector(
+  getLicenseState,
+  featureFlagsAcquired,
+  (state: LicenseState, acquired) => {
+    const data = new FeatureToggleData();
+    if (acquired) {
+      state.featureFlags.forEach(function(item) {
+        data[item] = true;
+      })
+    }
+    return data;
+  }
+)
+
+
 export const licenseQuery = {
   getLoaded,
   getError,
@@ -81,5 +108,8 @@ export const licenseQuery = {
   customerClaimAcquired,
   licenseValid,
   validationComplete,
-  trialRequestSucceeded
+  trialRequestSucceeded,
+  trialExpired,
+  featureFlagsAcquired,
+  featureFlagData
 };

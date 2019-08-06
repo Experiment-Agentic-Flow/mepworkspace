@@ -12,7 +12,7 @@ import { Component, Input } from '@angular/core';
 import { Routes, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 
-@Component({ selector: 'mep-drawingselect', template: '' })
+@Component({ selector: 'mep-drawing-select', template: '' })
 class MepDrawingSelectTestDoubleComponent {}
 
 @Component({ selector: 'mep-ticksheet-totals', template: '' })
@@ -26,6 +26,7 @@ class MepTakeoffTicksheetTestDoubleComponent {
   @Input() activeAuditTrail;
   @Input() enableOST;
   @Input() currencyCode;
+  @Input() activeCommand;
 }
 
 @Component({ template: '' })
@@ -68,11 +69,13 @@ describe('TicksheetComponent', () => {
   takeoffFacadeStub = <any> {
     loaded$: of([]),
     allTakeoff$: of([]),
+    canvasMetrics$: of([]),
+    auditTrail$: of([]),
     loadAll(id: any) {},
     deleteAllTakeoffByIds(id: any, ids: any) {},
     saveTakeoff(id: any, model: TakeoffDataModel) {},
     drawingSelected() {},
-    unloadTakeoff() {}
+    unloadTakeoff() {},
   }
 
   drawingFacadeStub = <any> {
@@ -95,7 +98,7 @@ describe('TicksheetComponent', () => {
       imports: [
         HttpClientTestingModule,
         DevextremeTestDoublesModule,
-        RouterTestingModule.withRoutes(routes) 
+        RouterTestingModule.withRoutes(routes)
       ],
       declarations: [TicksheetComponent, MepDrawingSelectTestDoubleComponent,
         MepTicksheetTotalsTestDoubleComponent, MepTakeoffTicksheetTestDoubleComponent, FakeComponent],
@@ -129,7 +132,7 @@ describe('TicksheetComponent', () => {
     const facade: TakeoffFacade = TestBed.get(TakeoffFacade);
     const saveSpy = spyOn(facade, 'saveTakeoff');
     component.activeDrawing = { id: 'id', name: 'drawing-a' };
-    
+
     component.onTicksheetDataEvent({});
     expect(saveSpy.calls.argsFor(0)[0].secondaryPayload.drawingName).toEqual('drawing-a');
   });

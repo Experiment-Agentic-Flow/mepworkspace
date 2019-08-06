@@ -4,6 +4,7 @@ import { DrawingsFacade } from '@hcworkspace/drawings';
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { getLocaleCurrencySymbol } from '@angular/common';
 import { Router } from '@angular/router';
+import { Observable, BehaviorSubject, combineLatest, of } from 'rxjs';
 
 @Component({
   selector: 'mep-ticksheet',
@@ -13,7 +14,7 @@ import { Router } from '@angular/router';
 export class TicksheetComponent implements OnInit, OnDestroy {
 
   activeAuditTrail: AuditTrailRecord[] = null;
-  activeDrawing = null;
+  activeDrawing= null;
   activeEstimate = null;
   activeCommand = null;
   alive = true;
@@ -21,6 +22,7 @@ export class TicksheetComponent implements OnInit, OnDestroy {
   takeoffSub: any;
   takeoffSubTest: any;
   currencyCode: string;
+
   constructor(
     private takeoffFacade: TakeoffFacade,
     private drawingsFacade: DrawingsFacade,
@@ -47,21 +49,19 @@ export class TicksheetComponent implements OnInit, OnDestroy {
     );
 
     this.takeoffSub = this.takeoffFacade.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.takeoffFacade.allTakeoff$))
-      .subscribe(([isLoaded, allTakeoffData]) => {
-        if (isLoaded) {
-          this.activeAuditTrail = null;
-          this.activeAuditTrail = this.combineAuditTrail(allTakeoffData);
+    .subscribe(([isLoaded, allTakeoffData]) => {
+      if (isLoaded) {
+        this.activeAuditTrail = this.combineAuditTrail(allTakeoffData);
 
-        }
-      });
+      }
+    });
 
-    this.takeoffSubTest = this.takeoffFacade.allTakeoff$.pipe(takeWhile(() => this.alive))
-      .subscribe((allTakeoff) => {
-        if (allTakeoff && allTakeoff.length > 0) {
-          this.activeAuditTrail = null;
-          this.activeAuditTrail = this.combineAuditTrail(allTakeoff);
-        }
-      });
+  this.takeoffSubTest = this.takeoffFacade.allTakeoff$.pipe(takeWhile(() => this.alive))
+    .subscribe((allTakeoff) => {
+      if (allTakeoff && allTakeoff.length > 0) {
+        this.activeAuditTrail = this.combineAuditTrail(allTakeoff);
+      }
+    });
   }
 
 

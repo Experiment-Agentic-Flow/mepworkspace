@@ -82,7 +82,7 @@ export class AppComponent implements OnInit {
     isModal = false;
 
     // This module's modal paths
-    private static modalPaths = ["projects/create", "viewer3d", "estimates/create", "libraries/costs/create","libraries/cost/wbsCreate"];
+    private static modalPaths = ["projects/create", "viewer3d", "estimates/create", "libraries/costs/create","libraries/wbs/create"];
 
     // Allow other modules to register theirs
     static registerModalPaths(paths: string[]) {

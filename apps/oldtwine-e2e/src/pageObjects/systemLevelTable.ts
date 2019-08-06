@@ -50,7 +50,7 @@ export class SystemLevelTables {
         this.verifyUXOfSystemLevelTableColumn(this.systemTableColumn2, jsonSystemLevelTable.systemLevelTableComponents.columnOwner);
         this.verifyUXOfSystemLevelTableColumn(this.systemTableColumn3, jsonSystemLevelTable.systemLevelTableComponents.columnModified);
         this.verifyUXOfSystemLevelTableColumn(this.systemTableColumn4, jsonSystemLevelTable.systemLevelTableComponents.columnStatus);
-        this.verifyUXOfSystemLevelTableRow(this.tableRow1, this.expandCollapseIcon.first(), jsonSystemLevelTable.systemLevelTableComponents.tableMenu1);
+      //  this.verifyUXOfSystemLevelTableRow(this.tableRow1, this.expandCollapseIcon.first(), jsonSystemLevelTable.systemLevelTableComponents.tableMenu1);
         this.verifyUXOfSystemLevelTableRow(this.tableRow2, this.expandCollapseIcon.get(1), jsonSystemLevelTable.systemLevelTableComponents.tableMenu2);
         this.verifyUXOfSystemLevelTableRow(this.tableRow3, this.expandCollapseIcon.get(2), jsonSystemLevelTable.systemLevelTableComponents.tableMenu3);
         // this.verifyUXOfSystemLevelTableRow(this.tableRow4, this.expandCollapseIcon.get(3), jsonSystemLevelTable.systemLevelTableComponents.tableMenu4);

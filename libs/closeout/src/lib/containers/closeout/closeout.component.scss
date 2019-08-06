@@ -1,3 +1,7 @@
+.closeout-container {
+    box-shadow: 0 1px 1px 0 rgba(54,53,69,0.26), 0 1px 1px 0 rgba(54,53,69,0.16);
+}
+
 .footer-title{
     padding-top: 4px;
     font-weight: bold;
@@ -21,6 +25,10 @@
 
 .footer-markups ~ .pricing-button {
     margin-left: 0;
+}
+
+.footer-margin-bottom {
+    margin-bottom: 96px;
 }
 
 ::ng-deep .numberAlign input {
@@ -76,4 +84,9 @@
 
 ::ng-deep .dx-dialog .dx-overlay-wrapper.dx-popup-wrapper .dx-popup-content.dx-dialog-content{
   padding: 16px 0 0 0;
+}
+
+.equipment-container {
+    margin-top: 24px;
+    padding-bottom: 96px;
 }

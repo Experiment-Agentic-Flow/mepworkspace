@@ -11,7 +11,7 @@
   <div (click)="activate()" class="center-grid">
     <dx-data-grid id="gridContainerCrewRate" [dataSource]="dataSource" showRowLines="true" [showBorders]="true"
       (onCellPrepared)="onCellPrepared($event)" [allowColumnResizing]="true"
-      (onEditorPreparing)="onEditorPreparing($event)"  [(disabled)]="gridDisabled">
+      (onEditorPreparing)="onEditorPreparing($event)" [(disabled)]="gridDisabled">
 
 
       <dxo-filter-row [visible]="false" [applyFilter]="currentFilter">
@@ -23,7 +23,7 @@
       <!-- Column Definitions-->
       <dxi-column dataField="description" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
         [allowEditing]="true" [cssClass]="'editable-cell'" width="150">
-        <dxi-validation-rule type="required" message="Desription is a required value"></dxi-validation-rule>
+        <dxi-validation-rule type="required" message="Description is a required value"></dxi-validation-rule>
       </dxi-column>
 
       <dxi-column dataField="quantity" headerCellTemplate="quantityHeader" cellTemplate="defaultCell"
@@ -94,7 +94,7 @@
   </div>
   <div class="direct-labor-footer">
     <div class="crew-cost">
-      <div class="crew-cost-title"> Crew Cost Per Hour</div>
+      <div class="crew-cost-title"> Average Cost per Hour</div>
       <div class="crew-cost-value"> {{(laborAsync | async)?.crewCostPerHour | currency}}</div>
     </div>
   </div>

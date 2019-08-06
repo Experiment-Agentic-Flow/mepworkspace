@@ -109,6 +109,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
       })
     });
   }
+  
   onItemRendered(e) {
     e.itemElement.style.border = "solid"
     e.itemElement.style.borderColor = "black"

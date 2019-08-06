@@ -31,7 +31,9 @@ export class PicklistPartComponent implements OnInit, OnDestroy {
   sorting: boolean;
   alive=true;
   onPartsReorderd$ = this.itemService.onPartsReorderd;
+  onPartCrudRequest$ = this.itemService.onPartCrudRequest;
   onPicklistsReorderd$ = this.itemService.onPicklistsReorderd;
+  onPicklistDeleted$ = this.itemService.onPicklistDeleted;
   constructor(private route: ActivatedRoute, private itemService: ItemService) { }
 
   ngOnInit() {

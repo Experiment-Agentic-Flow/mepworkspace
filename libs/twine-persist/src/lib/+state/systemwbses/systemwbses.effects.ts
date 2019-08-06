@@ -7,19 +7,23 @@ import {
   LoadSystemwbses,
   SystemwbsesLoaded,
   SystemwbsesLoadError,
-  SystemwbsesActionTypes
+  SystemwbsesActionTypes,
+  WbsTypeCreated,
+  CreateWbsType,
+  WbsTypeCreateError
 } from './systemwbses.actions';
-import { SystemwbsService } from '../../systemwbses/services/systemwbs.service';
-import { map } from 'rxjs/operators';
+import { map, mergeMap } from 'rxjs/operators';
+import { WbsTypeService } from '../../wbses/services/wbstype.service';
 
 @Injectable()
 export class SystemwbsesEffects {
   @Effect()
   loadSystemwbses$ = this.dataPersistence.fetch(SystemwbsesActionTypes.LoadSystemwbses, {
     run: (action: LoadSystemwbses, state: SystemwbsesPartialState) => {
-      return this.systemWbses.getAllSystemWbses().pipe(
+      return this.wbsTypesService.getWbsTypes().pipe(
         map(data => {
-          return new SystemwbsesLoaded(data);
+          let wbsTypeParent = data.filter(p => p.parentWorkBreakDownTypeId == null);
+          return new SystemwbsesLoaded(wbsTypeParent);
         })
       );
     },
@@ -30,9 +34,20 @@ export class SystemwbsesEffects {
     }
   });
 
+  @Effect()
+  createWbsTypes$ = this.dataPersistence.pessimisticUpdate(SystemwbsesActionTypes.CreateWbsType, {
+    run: (action: CreateWbsType) => {
+      return this.wbsTypesService.addHierarchy(action.payload).pipe(mergeMap(data => [new WbsTypeCreated(data)]));
+    },
+    onError: (action: CreateWbsType, error) => {
+      console.error('Error', error);
+      return new WbsTypeCreateError(error);
+    }
+  });
+
   constructor(
     private actions$: Actions,
-    private systemWbses: SystemwbsService,
+    private wbsTypesService: WbsTypeService,
     private dataPersistence: DataPersistence<SystemwbsesPartialState>
   ) {}
 }

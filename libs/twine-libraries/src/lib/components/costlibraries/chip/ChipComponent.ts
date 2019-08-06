@@ -5,9 +5,9 @@ import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 
 // Chip style guide: https://sites.google.com/trimble.com/twine-styleguide/components/chips?pli=1&authuser=1
 export enum ChipTypes {
-  Type1, // Input
-  Type2, // Filter, can apply to others
-  Type3 // Action, exclusive w/ Input
+  Input, 
+  Filter, // Can apply to others
+  Action  // Exclusive w/ Input
 }
 
 export class BaseChipConfig {
@@ -16,7 +16,7 @@ export class BaseChipConfig {
   // For Input only: True for WBS
   readonly isReadOnly: boolean;
   // For Action only
-  readonly useBsDropdown;
+  readonly useBsDropdown: boolean;
 
   protected constructor(chipType: ChipTypes, isReadOnly: boolean, useBsDropdown: boolean, canFilter: boolean) {
     this.chipType = chipType;
@@ -30,44 +30,41 @@ export class BaseChipConfig {
   }
 }
 
-// TODO: Should rename these to better indicate their purpose.  
-// Type1, Type2, etc aren't very helpful at identifying the options.
-
-export class Type1ChipConfig extends BaseChipConfig {
+export class InputChipConfig extends BaseChipConfig {
   // Default; caller provides right one
   maxLength = 30;
   // TODO: Right button title
 
   constructor(isReadOnly: boolean, canFilter: boolean = false) {
-    super(ChipTypes.Type1, isReadOnly, false, canFilter);
+    super(ChipTypes.Input, isReadOnly, false, canFilter);
   }
 
   createChipItem(id: string, text: string) {
-    return new Type1ChipItem(id, text, this);
+    return new InputChipItem(id, text, this);
   }
 }
 
-export class Type2ChipConfig extends BaseChipConfig {
+export class FilterChipConfig extends BaseChipConfig {
   constructor() {
-    super(ChipTypes.Type2, true, false, true);
+    super(ChipTypes.Filter, true, false, true);
   }
 }
 
-export class Type3ChipConfig extends BaseChipConfig {
+export class ActionChipConfig extends BaseChipConfig {
   itemTextAlign = 'left';
   menuWidth = '100%';
   // key/text tuple
   menuItems: [string, string][] = [];
 
   constructor(canFilter: boolean) {
-    super(ChipTypes.Type3, true, true, canFilter);
+    super(ChipTypes.Action, true, true, canFilter);
   }
 }
 
 // Chip item for WBS (EstimateWbs?), cost center and the likes
 export class ChipItem {
-  static type1RightIcon = 'common:chipremove';
-  static type3RightIcon = 'common:chipdown';
+  static inputRightIcon = 'common:chipremove';
+  static actionRightIcon = 'common:chipdown';
   static checkLeftIcon = 'wizard:tickmark';
 
   // Inputs
@@ -93,12 +90,12 @@ export class ChipItem {
     this.config = config;
 
     switch (this.config.chipType) {
-      case ChipTypes.Type1:
-        this.rightIcon = ChipItem.type1RightIcon;
+      case ChipTypes.Input:
+        this.rightIcon = ChipItem.inputRightIcon;
         this.showRightIcon = true;
         break;
-      case ChipTypes.Type3:
-        this.rightIcon = ChipItem.type3RightIcon;
+      case ChipTypes.Action:
+        this.rightIcon = ChipItem.actionRightIcon;
         break;
     }
   }
@@ -117,7 +114,7 @@ export class ChipItem {
   }
 }
 
-export class Type1ChipItem extends ChipItem {
+export class InputChipItem extends ChipItem {
   readonly textInput = new TextInputLogic();
 
   constructor(id: string, text: string, config: BaseChipConfig) {
@@ -140,16 +137,17 @@ export class Type1ChipItem extends ChipItem {
   }
 
   validateNameKey(): boolean {
-    if (this.textInput.value.length > 30) {
+    const ml = (this.config as InputChipConfig).maxLength;
+    if (this.textInput.value.trim().length > ml) {
       this.textInput.errorCode = 'FieldDataError_FieldMustBe30Chars';
-      this.textInput.errorArgs = { maxLength: 30 };
+      this.textInput.errorArgs = { maxLength: ml };
       this.chipItemHasError = true;
       return false;
     }
-    else if (this.chipItemHasError == true && this.textInput.value.length == 30) {
+    else if (this.chipItemHasError == true && this.textInput.value.length == ml) {
       this.chipItemHasError = false;
     }
-    else if (this.chipItemHasError == false && this.textInput.value.length < 30) {
+    else if (this.chipItemHasError == false && this.textInput.value.length < ml) {
       this.chipItemHasError = undefined;
     }
     // if (this.textInput.value && this.textInput.value.trim() == "") {
@@ -252,6 +250,16 @@ export class ChipSelectionLogic {
   }
 }
 
+export const chipColors = {
+  // Chip colors
+  background: '#EAEAEF',
+  focused: '#40B2E2',
+  selected: '#009AD9',
+  // Others
+  text: '#3F3E4E',
+  rightBtn: '#6A6976'
+};
+
 // Simple component for chip (WBS/cost center); caller must handle chip removal and update
 @Component({
   selector: 'chip',
@@ -266,7 +274,7 @@ export class ChipComponent implements AfterViewChecked {
   @Input() item: ChipItem;
   @Input() maxWidth?: number;
   // Fire w/ id
-  @Output() onSave = new EventEmitter<string>();
+  @Output() onSave = new EventEmitter<ChipItem>();
   @Output() onRemove = new EventEmitter<string>();
   // [chip id, event]
   @Output() onClick = new EventEmitter<[string, MouseEvent]>();
@@ -277,16 +285,6 @@ export class ChipComponent implements AfterViewChecked {
 
   isEditing = false;
 
-  // TODO: Global colors
-  colors = {
-    chipBackground: '#E2E2E7',
-    chipFocus: '#3EB2E2',
-    // Also for selected
-    chipHover: '#009AD9',
-    text: '#363545',
-    rightBtn: '#6A6976'
-  };
-
   ngAfterViewChecked() {
     if (this.item.chipItemHasError != undefined) {
       this.onErrorWhileEditing.emit(this.item.chipItemHasError);
@@ -295,23 +293,26 @@ export class ChipComponent implements AfterViewChecked {
 
   get bgColor() {
     if (this.item.config.canFilter) {
-      //Prefer focus to select
-      if (this._hasFocus && !this.item.select) return this.colors.chipFocus;
-      if (this.item.isSelected) return this.colors.chipHover;
-      if (this.item.deselect) return this.colors.chipBackground;
+      if (this._hasFocus && this.item.isSelected) {
+        return chipColors.focused;
+      }
+      else if (this.item.isSelected) {
+        return this._hasMouse? chipColors.focused : chipColors.selected;
+      }
+      else return chipColors.background;
     }
-    return this.colors.chipBackground;
+    return chipColors.background;
   }
 
   get textColor() {
     return this.item.config.canFilter && (this.item.isSelected || (this._hasFocus && !this.item.select))
       ? 'white'
-      : this.colors.text;
+      : chipColors.text;
   }
 
   get rightBtnColor() {
     if (this.item.config.canFilter && (this.item.isSelected || this._hasFocus)) return 'white';
-    return this._hasMouse || this._rbtnFocus ? this.colors.chipHover : this.colors.rightBtn;
+    return this._hasMouse || this._rbtnFocus ? chipColors.selected : chipColors.rightBtn;
   }
 
   // Shortcuts
@@ -362,7 +363,7 @@ export class ChipComponent implements AfterViewChecked {
   }
 
   onRightBtnClick() {
-    if (this.item.config.chipType === ChipTypes.Type1) this.remove();
+    if (this.item.config.chipType === ChipTypes.Input) this.remove();
   }
 
   onRightBtnKeyDown(event: KeyboardEvent) {
@@ -377,7 +378,7 @@ export class ChipComponent implements AfterViewChecked {
   }
 
   edit() {
-    if (this.item.config.chipType !== ChipTypes.Type1 && this.item.config.isReadOnly) return;
+    if (this.item.config.chipType !== ChipTypes.Input && this.item.config.isReadOnly) return;
 
     this.isEditing = true;
 
@@ -392,14 +393,14 @@ export class ChipComponent implements AfterViewChecked {
   }
 
   applyChanges() {
-    let t1 = this.item as Type1ChipItem;
-    this.item.text = t1.textInput.value;
+    let t1 = this.item as InputChipItem;
+    this.item.text = t1.textInput.value.trim();
     if (t1.textInput.value.length <= 0 || t1.textInput.value.trim() == '') {
       this.onRemoveWhileEditing.next(this.item.id);
       this.isEditing = false;
     } else if (t1.textInput.value.length > 0) {
       // Don't fire for Enter since focus out will do it
-      this.onSave.next(this.item.id);
+      this.onSave.next(this.item);
       this.isEditing = false;
       setTimeout(() => this.getWidth(), 250);
     }

@@ -12,6 +12,8 @@
       "element",
       "hcworkspace",
       "kebab-case"
-    ]
+    ],
+    "no-output-on-prefix": false,
+    "use-host-property-decorator": false
   }
 }

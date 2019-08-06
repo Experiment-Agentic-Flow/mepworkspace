@@ -11,7 +11,7 @@
       [title]="toolTipCostHeaderName"
       [isCssNoBorder]="true"
       [escapeKeyReverts]="true"
-      (onEditingCompletedEvent)="applyNameChanges()">
+      (editingComplete)="applyNameChanges()">
       </text-input>
     </h1>
   </div>
@@ -19,7 +19,7 @@
     <i class="ticons ticons-edit cost-type-settings-edit" (click)="beginEdit()" 
     (keyup)="onTabKeyEsc($event)"
      tabindex="0" style="cursor: pointer"></i>
-</div>
+  </div>
 </div>
 <div class="row m-0 p-0">
   <div class="col-xs-6 label">

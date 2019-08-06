@@ -1,5 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { DrawingsState } from './drawings.reducer';
+import { Scale } from '../models/scale-model';
 
 const getDrawingsState = createFeatureSelector<DrawingsState>('drawings');
 
@@ -51,11 +52,10 @@ const getCalibratedDrawingScale = createSelector(
 const getActiveDrawingScale = createSelector(
   getSelectedDrawings,
   getAllScales,
-  getSelectedScaleId,
-  (drawing, scales, id) => {
-    let result = null;
+  (drawing, scales) => {
+    let result: Scale = null;
     if (drawing && scales) {
-      result = scales.find(it => it['id'] === drawing.scaleId);
+      result = scales.find(it => it.id === drawing.scaleId);
     }
     return result ? Object.assign({}, result) : undefined;
   }

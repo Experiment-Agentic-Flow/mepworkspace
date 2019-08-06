@@ -16,9 +16,8 @@ export enum MeasurementSystem {
 export enum LaborUnits
 {
   TrimbleLabor = "Trimble Labor",
-  // PHCCLabor = "PHCC Labor",
-  // MCAALabor = "MCAA Labor",
 }
+
 export const ESTIMATE_FEATURE_KEY = 'estimates';
 export interface EstimatePartialState {
   readonly [ESTIMATE_FEATURE_KEY]: EstimatesState;
@@ -35,6 +34,8 @@ export interface Estimate {
   firstDrawingThumbUri?: string;
   measurementSystem: MeasurementSystem;
   laborUnits: LaborUnits;
+  priceUpdateAvailable: Boolean;
+  datePriceUpdateAvailable: Date;
 }
 
 
@@ -59,6 +60,8 @@ export class EstimateViewModel implements Estimate {
   firstDrawingThumbUri?: string;
   measurementSystem: MeasurementSystem;
   laborUnits: LaborUnits;
+  datePriceUpdateAvailable: Date;
+  priceUpdateAvailable: Boolean
 }
 
 export class DuplicateEstimateViewModel {
@@ -128,7 +131,6 @@ export function estimatesReducer(
       };
       break;
     }
-
     case EstimatesActionTypes.EstimateDeleted: {
       const index = state.estimateList.findIndex(estimate => estimate.id === action.id);
       const oldEstimates = [...state.estimateList];
@@ -151,13 +153,6 @@ export function estimatesReducer(
       break;
     }
 
-    // case EstimatesActionTypes.SaveEstimates: {
-    //   state = {
-    //     ...state,
-    //     estimateList: action.payload,
-    //   };
-    //   break;
-    // }
     case EstimatesActionTypes.EditEstimate: {
       const targetEstimateIndex = state.estimateList.findIndex(x => x.id === action.payload.id);
       const estimate = state.estimateList[targetEstimateIndex];
@@ -173,6 +168,18 @@ export function estimatesReducer(
         ...state,
         estimateList: estimatelist,
       };
+      break;
+    }
+    case EstimatesActionTypes.LoadEstimateSuccess: {
+      
+      state = {
+        ...state,
+        //selectedId: state.selectedId === action.payload.id ? action.payload.id : state.selectedId,
+        estimateList: [...state.estimateList]
+      };
+
+      const index = state.estimateList.findIndex(estimate => estimate.id === action.payload.id);
+      state.estimateList.splice(index, 1, action.payload);
       break;
     }
   }

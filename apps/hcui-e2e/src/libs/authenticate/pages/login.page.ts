@@ -13,8 +13,10 @@ export class LoginPage {
         await this.password.sendKeys(password);
 
         await this.signInButton.click();
-        const estimatesUrl = browser.baseUrl + '/estimates';
-        const customersUrl = browser.baseUrl + '/customers';
-        await browser.wait(ExpectedConditions.or(ExpectedConditions.urlIs(estimatesUrl),ExpectedConditions.urlIs(customersUrl)), 12000);
+
+        await browser.wait(ExpectedConditions.or(
+            ExpectedConditions.urlIs(browser.baseUrl + '/estimates'),
+            ExpectedConditions.urlIs(browser.baseUrl + '/customers'),
+            ExpectedConditions.urlIs(browser.baseUrl + '/eula')), 12000);
     }
 }

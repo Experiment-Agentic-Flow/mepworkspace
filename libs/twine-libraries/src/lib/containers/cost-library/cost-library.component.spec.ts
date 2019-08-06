@@ -6,6 +6,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 // ActivatedRoute needs it
 import { RouterTestingModule } from "@angular/router/testing"
 import { MatIconModule } from '@angular/material';
+import { FormsModule } from '@angular/forms';
 import { TwineCommonModule } from "../../common/twine-common.module";
 import { TestHelper } from "../../../test/TestHelper"
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
@@ -41,7 +42,7 @@ describe(CostLibraryComponent.name, () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, MatIconModule, TwineCommonModule, ScrollDispatchModule, HttpClientTestingModule],
+      imports: [RouterTestingModule, MatIconModule, TwineCommonModule, ScrollDispatchModule, HttpClientTestingModule, FormsModule],
       // Don't declare TwineCommonModule's components here
       declarations: [
         CostLibraryComponent, ChipPanelComponent, ChipComponent, WbsRowComponent,
@@ -75,9 +76,6 @@ describe(CostLibraryComponent.name, () => {
     
     // Can't have cost center panel for library w/o pricing
     helper.cantHaveIds([ccpId]);
-
-    // But must have these defaults
-    expect(component.costCenterIdAdded).toBeUndefined();
   });
 
   it('should have panel with cost centers', () => {
@@ -94,7 +92,7 @@ describe(CostLibraryComponent.name, () => {
     fixture.detectChanges();
 
     const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds([ccpId, `${ccpId}-add-button`]);
+    helper.mustHaveIds([ccpId, `${ccpId}AddButton`]);
 
     names.forEach(name =>{
       let elem = helper.getById(`${ccpId}-${name}-text`) as HTMLElement;
@@ -145,7 +143,7 @@ describe(CostLibraryComponent.name, () => {
     item.costs["code1"] = cost;
 
     var mock = component.createMockLibrary("test");
-    component.library = LibraryDataVM.fromDto(dto, mock.systemWbsTypes, mock.systemCostTypes);
+    component.library = LibraryDataVM.fromDto(dto, mock.systemWbsTypes, mock.systemWbses, mock.systemCostTypes);
     component.setBreadcrumbs(dto.name);
     fixture.detectChanges();
 

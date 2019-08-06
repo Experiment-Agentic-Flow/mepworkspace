@@ -10,6 +10,7 @@ import { formatNumber } from "@angular/common";
 import { browser } from "protractor";
 import { GroupingDropDownList } from "../../pages/grouping-drop-down-list.page";
 import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
+import { RetryHelper } from "../../../../../../../../common_e2e_files/utils/retryHelper.util";
 
 const Excel = require('exceljs');
 
@@ -22,7 +23,7 @@ describe('Grouped Priced Items - Export and total labor summary Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
-    const drawingFileName = 'E1.1 - Trimble WCO.pdf';
+    const drawingFileName = 'E1.1 - Trimble WCO';
     const estimatesPage = new EstimatesPage();
     const localisation = 'en-US';
     let totalLaborForGroup1Row1, totalLaborForGroup1Row2, totalLaborForGroup2Row1 = '';
@@ -136,7 +137,7 @@ describe('Grouped Priced Items - Export and total labor summary Tests', () => {
         deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that row values are correct in exported file - group1 , row 1', () => {
+    it('Test01 - ensure that row values are correct in exported file - group1 , row 1', () => {
         const totalPriceForGroup1Row1 = formatNumber(dataArray[3].quantity * dataArray[3].unitPrice, '' + localisation, '1.2-2');
         totalLaborForGroup1Row1 = formatNumber(dataArray[3].quantity * dataArray[3].unitLabor, '' + localisation, '1.3-3');
 
@@ -154,7 +155,7 @@ describe('Grouped Priced Items - Export and total labor summary Tests', () => {
         expect(worksheet.getRow(3).getCell(10).value).toEqual(dataArray[3].unitLabor);
     })
 
-    it('Test 2 - ensure that row values are correct in exported file - group 1, row 2', () => {
+    it('Test02 - ensure that row values are correct in exported file - group 1, row 2', () => {
         const rolledUpQuantityForGroup1Row2 = formatNumber(dataArray[0].quantity + dataArray[1].quantity, '' + localisation, '1.2-2');
         const totalPriceForGroup1Row2 = formatNumber(parseFloat(rolledUpQuantityForGroup1Row2) * dataArray[0].unitPrice, '' + localisation, '1.2-2');
         totalLaborForGroup1Row2 = formatNumber(parseFloat(rolledUpQuantityForGroup1Row2) * dataArray[0].unitLabor, '' + localisation, '1.3-3');
@@ -173,14 +174,14 @@ describe('Grouped Priced Items - Export and total labor summary Tests', () => {
         expect(worksheet.getRow(4).getCell(10).value).toEqual(dataArray[0].unitLabor);
     })
 
-    it('Test 3 - ensure that total labor summary is correct in exported file - group 1', () => {
+    it('Test03 - ensure that total labor summary is correct in exported file - group 1', () => {
         const totalLaborSummaryForGroup1 = parseFloat(totalLaborForGroup1Row1.replace(/,/g,'')) + parseFloat(totalLaborForGroup1Row2.replace(/,/g,''))
         const expectedTotalLaborSummaryForGroup1 = formatNumber(totalLaborSummaryForGroup1,'' + localisation, '1.3-3');
 
         expect(worksheet.getRow(2).getCell(12).value).toEqual(expectedTotalLaborSummaryForGroup1);
     })
 
-    it('Test 4 - ensure that row values are correct in exported file - group2 , row 1', () => {
+    it('Test04 - ensure that row values are correct in exported file - group2 , row 1', () => {
         const totalPriceForGroup2Row1 = formatNumber(dataArray[2].quantity * dataArray[2].unitPrice, '' + localisation, '1.2-2');
         totalLaborForGroup2Row1 = formatNumber(dataArray[2].quantity * dataArray[2].unitLabor, '' + localisation, '1.3-3');
 
@@ -198,8 +199,20 @@ describe('Grouped Priced Items - Export and total labor summary Tests', () => {
         expect(worksheet.getRow(6).getCell(10).value).toEqual(dataArray[2].unitLabor);
     })
 
-    it('Test 5 - ensure that total labor summary is correct in exported file - group 2', () => {
+    it('Test05 - ensure that total labor summary is correct in exported file - group 2', () => {
         const expectedTotalLaborSummaryForGroup2 = totalLaborForGroup2Row1;
         expect(worksheet.getRow(5).getCell(12).value).toEqual(expectedTotalLaborSummaryForGroup2);
     })
+
+    const myReporter = {
+        specDone: function (result) {
+            if (result.status === 'failed') {
+                const retryHelper = new RetryHelper();
+                const specName = 'spec14-export-total-labor-summary-tests.e2e-spec.ts';
+                retryHelper.retryHelperAddFailedSpecFile(specName);
+            };
+        },
+    };
+
+    jasmine.getEnv().addReporter(myReporter);
 });

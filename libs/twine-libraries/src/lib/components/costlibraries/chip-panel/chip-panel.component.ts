@@ -1,10 +1,8 @@
 // TODO: Move to common if shared w/ others
 import { Component, Input, Output, EventEmitter, SimpleChanges, ViewChild } from "@angular/core";
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
-import { Key } from "wijmo/wijmo";
 import { ChipItem, BaseChipConfig, ChipSelectionLogic, ChipSelection } from "../chip/ChipComponent";
-import { TextInputLogic } from "../../../common/textinput/TextInputLogic";
-import { NameSearchProvider, SuggestionSelection, SearchProvider } from "../../../common/autoComplete/SearchProviders";
+import { ChipPanelService } from "./chip-panel-service";
 import { ExpandoRowComponent } from "../../../common/expando-row/expando-row.component";
 
 // NOTE: ChipPanelComponent wasnt made generic (TName) for searchProvider because TestBed.createComponent can't create generic component!
@@ -37,8 +35,6 @@ export class ChipPanelComponent {
     // Items to display
     @Input() itemsSource: {id: string, name: string}[];
 
-    @Input() maxLength: number;
-
     @Input() addButtonTitle = "";
 
     @Output() onSelect = new EventEmitter<ChipSelection>();
@@ -50,12 +46,34 @@ export class ChipPanelComponent {
         return this._isAdding;
     }
 
-    @Input() set chipIdAdded(id: string){
-        if (id){
-            let item = this.itemsSource.firstOrDefault(it => it.id == id);
-            if (item)
-                this.addChipNoNameCheck(item);
-        }
+    constructor(private panelService: ChipPanelService) {
+        this.panelService.chipAdded.subscribe(
+            (data: {panelId: string, vm: any}) => {
+                if (data.panelId === this.id) {
+                    this.addChipNoNameCheck(data.vm);
+                }
+            }
+        );
+
+        this.panelService.doneAdding.subscribe(
+            (panelId: string) => {
+                if (panelId === this.id) {
+                    this.doneAdding();
+                }
+            }
+        );
+
+        this.panelService.chipRemoved.subscribe(
+            (data: {panelId: string, dataId: string}) => {
+                if (data.panelId === this.id) {
+                    const itemId = `${this.id}-${data.dataId}`;
+                    const item = this.items.firstOrDefault(i => i.id === itemId);
+                    if (item) {
+                        this.items.remove(item);
+                    }
+                }
+            }
+        );
     }
 
     // TODO:  I think this would be better if it was handled as components.
@@ -70,7 +88,7 @@ export class ChipPanelComponent {
             this.items.clear();
             changes.itemsSource.currentValue.forEach(i => this.addChip(i, false));
             // Select all by default (or based on config?)
-this.items.forEach(item => item.select());
+            this.items.forEach(item => item.select());
         }
     }
 
@@ -140,7 +158,7 @@ this.items.forEach(item => item.select());
             this.addChipNoNameCheck(value, update);
     }
 
-    private addChipNoNameCheck(value: any, update: boolean = true) {
+    addChipNoNameCheck(value: any, update: boolean = true) {
         const item = this.config.createChipItem(this.makeItemId(Object.throwIfUndefined(value.id)), Object.throwIfUndefined(value.name));
         this.items.push(item);
         this._isAdding = false;

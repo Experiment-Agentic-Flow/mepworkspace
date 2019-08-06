@@ -1,21 +1,25 @@
 import { browser, by } from 'protractor';
-import { browserWaitUntilInvisibilityOf } from '../../common/utils/browser-wait-helper.util';
+import { browserWaitUntilInvisibilityOf, browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
 
 export class DeleteDrawingPopUpPage {
     deleteDrawingPopUp = browser.element(by.className('dx-overlay-content dx-popup-normal dx-popup-draggable dx-resizable'));
-    deleteDrawingButtonOnDeleteDrawingDialogue = this.deleteDrawingPopUp.element(by.cssContainingText('span.dx-button-text', 'Delete drawing'));
-    cancelButtonOnDeleteDrawingDialogue = this.deleteDrawingPopUp.element(by.cssContainingText('span.dx-button-text', 'Cancel'));
+    deleteDrawingButton = this.deleteDrawingPopUp.element(by.cssContainingText('span.dx-button-text', 'Delete drawing'));
+    cancelButton = this.deleteDrawingPopUp.element(by.cssContainingText('span.dx-button-text', 'Cancel'));
 
-    clickDeleteDrawingOnDeleteDrawingDialogue() {
-        this.deleteDrawingPopUp.click();
-        browser.actions().mouseMove(this.deleteDrawingButtonOnDeleteDrawingDialogue).perform();
-        this.deleteDrawingButtonOnDeleteDrawingDialogue.click();
-        browserWaitUntilInvisibilityOf(this.deleteDrawingPopUp, 1000);
+    async hasPageLoaded() {
+        await browserWaitUntilVisibilityOf(this.deleteDrawingButton, 10000);
+    }
+    async clickDeleteDrawing() {
+        await this.deleteDrawingPopUp.click();
+        
+        await browser.actions().mouseMove(this.deleteDrawingButton).perform();
+        await this.deleteDrawingButton.click();
+        await browserWaitUntilInvisibilityOf(this.deleteDrawingPopUp, 10000);
     }
 
-    clickCancelOnDeleteDrawingDialogue() {
-        this.deleteDrawingPopUp.click();
-        this.cancelButtonOnDeleteDrawingDialogue.click();
-        browserWaitUntilInvisibilityOf(this.deleteDrawingPopUp, 1000);
+    async clickCancelDrawing() {
+        await this.deleteDrawingPopUp.click();
+        await this.cancelButton.click();
+        await browserWaitUntilInvisibilityOf(this.deleteDrawingPopUp, 10000);
     }  
 }

@@ -14,7 +14,7 @@ describe('Ungrouped Priced Items - Updating priced items with changed net price 
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
-    const fileName = 'E1.1 - Trimble WCO.pdf';
+    const fileName = 'E1.1 - Trimble WCO';
     const estimatesPage = new EstimatesPage();
     const localisation = 'en-US';
     let estimate: Estimate;
@@ -101,7 +101,7 @@ describe('Ungrouped Priced Items - Updating priced items with changed net price 
         await seeder.chooseCustomer(browser.params.seedLogin.customerId);
         
         estimate = await seeder.createEstimate(estimateName, '0000001');
-        await seeder.seedDaataForEstimate(
+        await seeder.seedDataForEstimate(
             estimate,
             fileName,
             dataArray);
@@ -119,7 +119,7 @@ describe('Ungrouped Priced Items - Updating priced items with changed net price 
         deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that quantity can be updated successfully from takeoff - rollup test', async () => {
+    it('Test01 - ensure that quantity can be updated successfully from takeoff - rollup test', async () => {
         await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.DiscountMultiplier, '9.00');
         
         const updatedPricedItem = [{
@@ -165,7 +165,7 @@ describe('Ungrouped Priced Items - Updating priced items with changed net price 
         ]);
     })
 
-    it('Test 2 - ensure that item size can be updated successfully from takeoff - unroll test', async () => {
+    it('Test02 - ensure that item size can be updated successfully from takeoff - unroll test', async () => {
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.DiscountMultiplier, '9.000');
         
         const updatedPricedItem = [{

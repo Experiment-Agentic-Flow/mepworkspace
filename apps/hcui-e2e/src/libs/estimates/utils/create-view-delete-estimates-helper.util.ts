@@ -1,60 +1,77 @@
-import { browser, protractor } from 'protractor';
+import { browser } from 'protractor';
 import { CreateEstimatePopUpPage } from '../pages/create-estimate-pop-up.page';
 import { EstimatesPage } from '../pages/estimates.page';
 import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf } from '../../common/utils/browser-wait-helper.util';
 
-function navigateToEstimatesPage(): any {
-    const until = protractor.ExpectedConditions;
-    const estimatesPage = new EstimatesPage();
-
-    browser.get(browser.baseUrl + '/estimates');
-
-    const visibilityOfCreateYourFirstEstimateButton = until.visibilityOf(estimatesPage.createYourFirstEstimateButton);
-    const visibilityOfCreateEstimateButton = until.visibilityOf(estimatesPage.createEstimateButton);
-
-    browser.wait(until.or(visibilityOfCreateEstimateButton, visibilityOfCreateYourFirstEstimateButton), 8000);
+export async function createNewEstimates(...estimateNames) {
+    for(let i=0; i<  estimateNames.length; i++) {
+        await createNewEstimate(estimateNames[i]);
+    }
 }
 
-export function createNewEstimates(...estimateNames) {
+export async function createNewEstimate(estimateName) {
+    const isWaitForAngularEnabled = await browser.waitForAngularEnabled();
+    await browser.waitForAngularEnabled(false);
+    
+    const estimatesPage = new EstimatesPage();
+    await estimatesPage.navigate();
+    
+    await estimatesPage.createEstimateButton.isDisplayed().then(() => {
+        return estimatesPage.clickCreateEstimateButton();
+    }, () => {
+        return estimatesPage.clickCreateYourFirstEstimateButton();
+    });
+    
     const createEstimatePage = new CreateEstimatePopUpPage();
-    const estimatesPage = new EstimatesPage();
+    await createEstimatePage.hasPageLoaded();
+    await createEstimatePage.enterEstimateName(estimateName);
+    await createEstimatePage.selectImperialUnit();
+    await createEstimatePage.saveEstimate();
 
-    browser.waitForAngularEnabled(true);
-
-    estimateNames.forEach((estimateName)=>{
-        navigateToEstimatesPage();  
-        estimatesPage.createEstimateButton.isDisplayed().then(() => {
-            estimatesPage.clickCreateEstimateButton();
-        }, () => {
-            estimatesPage.clickCreateYourFirstEstimateButton();
-        })
-        createEstimatePage.enterEstimateName(estimateName);
-        createEstimatePage.selectImperialUnit();
-        createEstimatePage.saveEstimate();
-    })    
+    await browser.waitForAngularEnabled(isWaitForAngularEnabled);
 }
 
-export function deleteAllEstimates(): any {
+export async function deleteAllEstimates() {
+    const isWaitForAngularEnabled = await browser.waitForAngularEnabled();
+    await browser.waitForAngularEnabled(true);
+
     const estimatesPage = new EstimatesPage();
+    await estimatesPage.navigate();
 
-    navigateToEstimatesPage();
-    estimatesPage.getAllEstimateNameElements().then((allEstimates) => {
-        allEstimates.forEach((estimate) => {
-            estimate.getText().then((estimateName) => {
-                estimatesPage.clickDropDownMenuLink(estimateName);
-                estimatesPage.getDeleteEstimateButtonElement(estimateName).click();
+    const allEstimateNameElements = await estimatesPage.getAllEstimateNameElements();
+    for (let i = 0; i < allEstimateNameElements.length; i++) {
+        const estimateName = await allEstimateNameElements[i].getText();
+        await estimatesPage.clickEstimateMenuLink(estimateName);
+        await estimatesPage.getDeleteEstimateButtonElement(estimateName).click();
 
-                browserWaitUntilVisibilityOf(estimatesPage.deleteEstimatePopUp, 1000);
-                estimatesPage.deleteEstimatePopUp.click();
+        await browserWaitUntilVisibilityOf(estimatesPage.deleteEstimatePopUp, 2000);
+        await browser.actions().mouseMove(estimatesPage.deleteButtonOnDeleteEstimateDialogue).perform();
+        await estimatesPage.deleteButtonOnDeleteEstimateDialogue.click();
+        await browserWaitUntilInvisibilityOf(estimatesPage.deleteEstimatePopUp, 2000);
+    }
 
-                browser.actions().mouseMove(estimatesPage.deleteButtonOnDeleteEstimateDialogue).perform();
-                estimatesPage.deleteButtonOnDeleteEstimateDialogue.click();
-                browserWaitUntilInvisibilityOf(estimatesPage.deleteEstimatePopUp, 1000);
-            })
-        })
-    })
+    await browserWaitUntilVisibilityOf(estimatesPage.createYourFirstEstimateButton, 5000);
+
+    await browser.waitForAngularEnabled(isWaitForAngularEnabled);
 }
 
+export async function deleteEstimate(...estimateNames) {
+    const isWaitForAngularEnabled = await browser.waitForAngularEnabled();
+    await browser.waitForAngularEnabled(true);
 
+    const estimatesPage = new EstimatesPage();
+    await estimatesPage.navigate();
 
+    for(let i = 0; i <= estimateNames.length -1; i++) {
+        const estimateName = await estimateNames[i];
+        await estimatesPage.clickEstimateMenuLink(estimateName);
+        await estimatesPage.getDeleteEstimateButtonElement(estimateName).click();
 
+        await browserWaitUntilVisibilityOf(estimatesPage.deleteEstimatePopUp, 2000);
+        await browser.actions().mouseMove(estimatesPage.deleteButtonOnDeleteEstimateDialogue).perform();
+        await estimatesPage.deleteButtonOnDeleteEstimateDialogue.click();
+        await browserWaitUntilInvisibilityOf(estimatesPage.deleteEstimatePopUp, 2000);
+    }
+
+    await browser.waitForAngularEnabled(isWaitForAngularEnabled);
+}

@@ -16,7 +16,7 @@ describe('Ungrouped Priced Items - Apply discount multiplier calculation Tests',
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
     const estimateName = generateUniqueName('PricedItemsApplyDiscountMultiplierCalculationTests');
-    const fileName = 'E1.1 - Trimble WCO.pdf';
+    const fileName = 'E1.1 - Trimble WCO';
     let netPriceForRow0, netPriceForRow1, netPriceForRow2, totalPriceForRow0, totalPriceForRow1, totalPriceForRow2, expectedProjectTotal = '';
     const localisation = 'en-US';
     const dataArray = [
@@ -133,7 +133,7 @@ describe('Ungrouped Priced Items - Apply discount multiplier calculation Tests',
         deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that discount multiplier is applied correctly when multiple rows are selected', async () => {
+    it('Test01 - ensure that discount multiplier is applied correctly when multiple rows are selected', async () => {
         await pricedItemsPage.selectRows(0, 1, 2);
         await pricedItemsPage.applyDiscountMultiplierButton.click();
         await pricedItemsPage.enterNewDiscountMultiplier(9.000);
@@ -143,7 +143,7 @@ describe('Ungrouped Priced Items - Apply discount multiplier calculation Tests',
         expect(cellValues).toEqual(['9.000', '9.000', '9.000']);
     })
 
-    it('Test 2 - ensure that net price is correct after new discount mutiplier is applied', async () => {
+    it('Test02 - ensure that net price is correct after new discount mutiplier is applied', async () => {
         const cellValues = await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.NetPrice, 0, 1, 2);
 
         netPriceForRow0 = formatNumber(dataArray[0].unitPrice * 9.000, '' + localisation, '1.2-2');
@@ -153,7 +153,7 @@ describe('Ungrouped Priced Items - Apply discount multiplier calculation Tests',
         expect(cellValues).toEqual([netPriceForRow0, netPriceForRow1, netPriceForRow2]);
     })
 
-    it('Test 3 - ensure that total price is correct after new discount mutiplier is applied', async () => {
+    it('Test03 - ensure that total price is correct after new discount mutiplier is applied', async () => {
         const diaplyedTotalPriceForRows = await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.TotalPrice, 0, 1, 2);
 
         const rolledUpQuantityForRow0 = dataArray[0].quantity + dataArray[1].quantity;
@@ -166,7 +166,7 @@ describe('Ungrouped Priced Items - Apply discount multiplier calculation Tests',
         expect(diaplyedTotalPriceForRows).toEqual([totalPriceForRow0, totalPriceForRow1, totalPriceForRow2]);
     })
 
-    it('Test 4 - ensure that project total is correct when discount multiplier is applied in bulk', async () => {
+    it('Test04 - ensure that project total is correct when discount multiplier is applied in bulk', async () => {
         const displayedProjectTotal = calculateProjectTotal();
 
         const rolledUpQuantityForRow3 = dataArray[4].quantity + dataArray[5].quantity;
@@ -178,11 +178,11 @@ describe('Ungrouped Priced Items - Apply discount multiplier calculation Tests',
         expect(displayedProjectTotal).toEqual(expectedProjectTotal);
     })
 
-    it('Test 5 - ensure that displayed project total is correct when discount multiplier is applied in bulk', async () => {
+    it('Test05 - ensure that displayed project total is correct when discount multiplier is applied in bulk', async () => {
         expect(pricedItemsPage.getProjectTotal()).toEqual('$' + expectedProjectTotal);
     })
 
-    it('Test 6 - ensure that when bulk update discount multiplier is not applied to 0 priced items and total price is not changed and discount multiplier is blank', async () => {
+    it('Test06 - ensure that when bulk update discount multiplier is not applied to 0 priced items and total price is not changed and discount multiplier is blank', async () => {
         await pricedItemsPage.selectRows(3);
         await pricedItemsPage.applyDiscountMultiplierButton.click();
         await pricedItemsPage.enterNewDiscountMultiplier('11.00');

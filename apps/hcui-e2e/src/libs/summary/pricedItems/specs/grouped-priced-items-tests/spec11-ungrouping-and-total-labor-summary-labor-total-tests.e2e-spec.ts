@@ -9,14 +9,15 @@ import { GroupingDropDownList } from "../../pages/grouping-drop-down-list.page";
 import { formatNumber } from "@angular/common";
 import { browser } from "protractor";
 import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
+import { RetryHelper } from "../../../../../../../../common_e2e_files/utils/retryHelper.util";
 
 describe('Grouped Priced Items - Total labor summary and labor total Tests when items are ungrouped', () => {
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const estimateName = generateUniqueName('PricedItemsTotalLaborUngroupingTests');
     const seeder = new SeedDataUtils();
-    const fileName1 = 'E1.1 - Trimble WCO.pdf';
-    const fileName2 = 'E2.1 - Trimble WCO.pdf';
+    const fileName1 = 'E1.1 - Trimble WCO';
+    const fileName2 = 'E2.1 - Trimble WCO';
     const estimatesPage = new EstimatesPage();
     const groupingDropDownList = new GroupingDropDownList();
     let expectedTotalLaborSummaryForGroup1, expectedTotalLaborSummaryForGroup2, expectedLaborTotal = '';
@@ -110,12 +111,12 @@ describe('Grouped Priced Items - Total labor summary and labor total Tests when 
 
         const estimate = await seeder.createEstimate(estimateName, '0000001');
 
-        await seeder.seedDaataForEstimate(
+        await seeder.seedDataForEstimate(
             estimate,
             fileName1,
             dataArray.slice(0, 3));
 
-        await seeder.seedDaataForEstimate(
+        await seeder.seedDataForEstimate(
             estimate,
             fileName2,
             dataArray.slice(3, 6));
@@ -136,7 +137,7 @@ describe('Grouped Priced Items - Total labor summary and labor total Tests when 
         deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that total labor summary is correct for group when ungrouped by drawing column - group 1', async () => {
+    it('Test01 - ensure that total labor summary is correct for group when ungrouped by drawing column - group 1', async () => {
         const rolledUpQuantity = dataArray[0].quantity + dataArray[3].quantity;
         
         const totalLaborForGroup1Row1 = formatNumber(dataArray[0].unitLabor * rolledUpQuantity, '' + localisation, '1.3-3');
@@ -151,7 +152,7 @@ describe('Grouped Priced Items - Total labor summary and labor total Tests when 
         expect(displayedTotolLaborSummaryForGroup[3]).toEqual(expectedTotalLaborSummaryForGroup1);
     })
 
-    it('Test 2 - ensure that total labor summary is correct for group when ungrouped by drawing column - group 2', async () => {
+    it('Test02 - ensure that total labor summary is correct for group when ungrouped by drawing column - group 2', async () => {
         const totalLaborForGroup2Row1 = formatNumber(dataArray[1].unitLabor * dataArray[1].quantity, '' + localisation, '1.3-3');
 
         const totalLaborForGroup2Row2 = formatNumber(dataArray[2].unitLabor * dataArray[2].quantity, '' + localisation, '1.3-3');
@@ -164,7 +165,7 @@ describe('Grouped Priced Items - Total labor summary and labor total Tests when 
         expect(displayedTotolLaborSummaryForGroup[3]).toEqual(expectedTotalLaborSummaryForGroup2);
     })
 
-    it('Test 3 - ensure that labor total is correct', async () => {
+    it('Test03 - ensure that labor total is correct', async () => {
         const laborTotal = parseFloat(expectedTotalLaborSummaryForGroup1.replace(/,/g, '')) + parseFloat(expectedTotalLaborSummaryForGroup2.replace(/,/g, ''));
         expectedLaborTotal = formatNumber(laborTotal, '' + localisation, '1.3-3');
 
@@ -173,11 +174,23 @@ describe('Grouped Priced Items - Total labor summary and labor total Tests when 
         expect(displayedLaborTotal).toEqual(expectedLaborTotal+' hrs');
     })
 
-    it('Test 4 - ensure that labor total is correct when items are ungrouped', async () => {
+    it('Test04 - ensure that labor total is correct when items are ungrouped', async () => {
         await groupingDropDownList.ungroupByColumn(PricedItemsGridColumns.System, 0);
 
         const displayedLaborTotal = await pricedItemsPage.getLaborTotal();
 
         expect(displayedLaborTotal).toEqual(expectedLaborTotal+' hrs');
     })
+
+    const myReporter = {
+        specDone: function (result) {
+            if (result.status === 'failed') {
+                const retryHelper = new RetryHelper();
+                const specName = 'spec11-ungrouping-and-total-labor-summary-labor-total-tests.e2e-spec.ts';
+                retryHelper.retryHelperAddFailedSpecFile(specName);
+            };
+        },
+    };
+
+    jasmine.getEnv().addReporter(myReporter);
 });

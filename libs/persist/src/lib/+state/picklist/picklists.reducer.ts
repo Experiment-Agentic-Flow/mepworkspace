@@ -87,7 +87,7 @@ export const initialPicklistState: PicklistsState = {
   listTakeoffParts: [],
   selectedTakeoffItemId: null,
   selectedItemSizes: [],
-  selectedItemSize: '',
+  selectedItemSize: null,
   takeoffItemPricing: null,
   creating: false
 };
@@ -128,7 +128,7 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
     }
     case PicklistsActionTypes.DeleteSystemDeleted: {
       const systemsBeforeReduced = [...state.list];
-      const deletedRecIndex = action.payload.findIndex(x=>x.delete === true);
+      const deletedRecIndex = action.payload.findIndex(x => x.delete === true);
       systemsBeforeReduced.splice(deletedRecIndex, 1);
       state = {
         ...state,
@@ -199,7 +199,13 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
       }
       break;
     };
-
+    case PicklistsActionTypes.InitializeSize: {
+        state = {
+          ...state,
+          selectedItemSize: action.size 
+      }
+      break;
+    };
     case PicklistsActionTypes.UnloadPricing: {
       state = {
         ...state,
@@ -217,7 +223,7 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
         takeoffPicklistId: null
       };
       break;
-    }    
+    }
 
     case PicklistsActionTypes.CustomSizeAdded: {
 
@@ -228,12 +234,12 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
       newPartsList.push(target[0]);
 
       state = {
-        ...state, 
+        ...state,
         selectedItemSizes: action.sizes,
         listTakeoffParts: newPartsList
       };
       break;
-    }    
+    }
   }
   return state;
 }

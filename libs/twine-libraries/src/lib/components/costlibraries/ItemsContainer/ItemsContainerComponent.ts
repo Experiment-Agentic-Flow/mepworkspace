@@ -6,7 +6,7 @@ import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { CostVM as CostItem} from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
 import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
-import { WbsTypeVM as WbsType } from "apps/twineui/src/app/viewModel/wbstype";
+import { WbsTypeVM as WbsType, WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 import { ItemRow, GrandCostItem } from "../ItemRowContainer/item-row";
 import { ItemFormItemRowComponent } from "../item-form-item-row/item-form-item-row.component"
@@ -41,6 +41,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     get library(): LibraryDataVM {
         return this._library;
     }
+    @Input() selectedChipWbsTypes: WbsTypeVM[];
     @Output() fieldChanged = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object}>();
     @Output() itemDeleted = new EventEmitter<Item>();
 
@@ -48,22 +49,24 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     public testItemUniqueItemCode: TestCollectionField<ItemRow>
     public jobCostCategoryWbsItems: WbsItem[] = [];
     //public formulas: {id: string, name: string}[] = [];
-    public itemColumnInfos: {fieldName: string, fieldDisplayName: string, width: number}[] = [
+    // Total width = 1300px; paddings include 40 (left) and 36 (right)
+    public itemColumnInfos: {fieldName: string, fieldDisplayName: string, width: string}[] = [
         //{fieldName: "id", fieldDisplayName: "id", width: 100},
-        {fieldName: "code", fieldDisplayName: "Item Code", width: 150},
-        {fieldName: "description", fieldDisplayName: "Description", width: 500},
-        {fieldName: "takeoffUnit", fieldDisplayName: "Unit", width: 150},
-        {fieldName: "formulaId", fieldDisplayName: "Formula", width: 250},
-        {fieldName: "costTypes", fieldDisplayName: "Cost Types", width: 250},
+        {fieldName: "code", fieldDisplayName: "Item Code", width: "12%"},//150
+        {fieldName: "description", fieldDisplayName: "Description", width: "38%"},//500
+        {fieldName: "formulaId", fieldDisplayName: "Formula", width: "19%"},//250
+        {fieldName: "takeoffUnit", fieldDisplayName: "Unit", width: "12%"},//150
+        {fieldName: "costTypes", fieldDisplayName: "Cost Category", width: "19%"},//250
     ];
   
     public focusHelper = new FocusHelper();
 
-    selected : Selected = new Selected();
+    public expanded : Expanded = new Expanded();
 
     private nameof = <T>(name: keyof T) => name;
   
     constructor(private changeDetectionRef: ChangeDetectorRef, private rowHelper: RowHelper, private itemService: CostLibraryItemService,
+        //private itemRowService: ItemRowService,
         private readonly snackbarService: SnackbarService) {
         this.rowHelper.reset();
     }
@@ -94,44 +97,46 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         this.focusHelper.setFocusOnPendingId();
     }
 
+    /*
+    // use element.getBoundingClientRect() instead of this...
+    getOffset( el ) {
+        var _x = 0;
+        var _y = 0;
+        while( el && !isNaN( el.offsetLeft ) && !isNaN( el.offsetTop ) ) {
+            _x += el.offsetLeft - el.scrollLeft;
+            _y += el.offsetTop - el.scrollTop;
+            el = el.offsetParent;
+        }
+        return { top: _y, left: _x };
+    }
+    */
+
     get itemsHeight(): string {
         let div = document.getElementById("items-list");
         if (div) {
-            /*
-            if (this.selected.scrollY != 0) {
-                div.scrollTop = this.selected.scrollY;
-                //console.log("setting scrollTop to " + this.selected.scrollY);
-                this.selected.scrollY = 0;
-            }
-            */
-
-            let top = div.offsetTop;
             let client = window.innerHeight;
-            let height = client - top - 128;
-            if (height < 200) {
-                return "200px";
-            }
-            else {
-                //console.log("setting items-list height to " + height);
-                return height + "px";
-            }
+            //let top = div.offsetTop; //this is the offset relative to the parent, not the absolute position within the browser client area
+            //let top = this.getOffset(div).top;
+            let top = div.getBoundingClientRect().top;
+
+            //the bottom should be 16 pixels up from the bottom of the interior of the browser window
+            let height = Math.max(200, client - top - 16);
+
+            return height + "px";
         }
 
-        //console.log("setting items-list height to 200px");
         return "200px";
     }
 
     get itemFormHeight(): string {
         let div = document.getElementById("item-form");
         if (div) {
-            let top = div.offsetTop;
+            let top = div.getBoundingClientRect().top;
             let client = window.innerHeight;
-            let height = client - top - 128;
-            //console.log("setting item-form height to " + height);
+            let height = client - top;
             return height + "px";
         }
 
-        //console.log("setting item-form height to 200px");
         return "200px";
     }
 
@@ -146,6 +151,9 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
                 this.itemRows.push(itemRow);
             });
         }
+
+        // because itemsrows is replaced rather than cleared, we have to recreate this test
+        this.testItemUniqueItemCode = new TestCollectionField<ItemRow>(this.itemRows, (itemRow: ItemRow, code: string) => itemRow.item.code === code);
     }
 
     // return true if a new row was added
@@ -171,51 +179,29 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             }
         }
         
-        // this selection stuff is the next thing to get fixed, bug MEPTW-575
-        let someItemRowWasExpanded: ItemRow;
-        let someItemRowWasSelected: ItemRow;
-        for (const ir of this.itemRows){
-            //if (ir.isExpanded) {
-            //    someItemRowWasExpanded = ir;
-            //}
-            if (ir.isSelected) {
-                someItemRowWasSelected = ir;
-            }
-
-            if (someItemRowWasExpanded && someItemRowWasExpanded)
-                break;
-        }
-
-        // if no existing new or errorstate item, proceed with doing the new
+             // if no existing new or errorstate item, proceed with doing the new
         if ( ! itemRowNew && ! itemRowError) {
  
             itemRowNew = new ItemRow(item, this.library, this.jobCostCategoryWbsItems);
-            this.updateItemRows(itemRowNew);
-            addedNewRow = true;
   
-            // this selection stuff is the next thing to get fixed, bug MEPTW-575
-            if (someItemRowWasSelected) {
-                someItemRowWasSelected.isSelected = false;
-
-                itemRowNew.isSelected = true;
-                this.selected.itemRow = itemRowNew;
-            }
-
-            if (someItemRowWasExpanded) {
-            //    someItemRowWasSelected.isExpanded = false;
-            //
-            //    itemRow.isExpanded = true;
-            }
-
             // get element id of new item code field
             elementIdFocus = ItemFormItemRowComponent.generateElementId(itemRowNew, fieldNameToSetFocusOnNew);
 
-            if (this.selected.itemRow){
-                this.selected.itemRow.isExpanded = false;
-                this.selected.itemRow = itemRowNew;
-                this.selected.itemRow.isExpanded = true;
+            // collapse any existing expanded row
+            if (this.expanded.itemRow) {
+                //this.itemRowService.collapsedRow = this.expanded.itemRow;
+                //this.expanded.itemRow.isExpanded = false;
+                this.expanded.itemRow = undefined;
             }
-        }
+
+            // expand the new row
+            this.expanded.itemRow = itemRowNew;
+            //this.expanded.itemRow.isExpanded = true;
+            //this.itemRowService.expandedItemRow = this.expanded.itemRow;
+
+            this.updateItemRows(itemRowNew);
+            addedNewRow = true;
+       }
 
         // set focus on either the new item that existsed, or the new item that was created, or on the error state field
         if (elementIdFocus) {
@@ -282,8 +268,8 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
         this.itemDeleted.emit(itemRow.item);
 
-        if (this.selected.itemRow){
-            this.selected.itemRow = null;
+        if (this.expanded.itemRow){
+            this.expanded.itemRow = null;
         }
     }
 
@@ -307,6 +293,28 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             // we don't handle this here, actually.  The item gets created on fieldChange of the uniqe key (item code)       
         }
     }
+
+    public onItemExpandedOrCollapsed(changed: {itemRow: ItemRow, isExpanded: boolean}) {
+      this.buildItemRows(this.library.items);
+      /*
+      let test = false;
+      
+      if (test)
+        return;
+
+      // unfortunately, changes to an expanded item do not get refreshed to the collapsed HTML elments, so we need to clone the item to force angular's hand  
+      if ( ! changed.isExpanded) {
+            const index = this.itemRows.findIndex(ir => ir.id === changed.itemRow.id);
+            if (index >= 0) {
+              const oldItemRow = this.itemRows[index];
+              let comp = ItemFormItemRowComponent.generateElementId(oldItemRow, "");
+                const cloned = new ItemRow(changed.itemRow.item, oldItemRow.collections, oldItemRow.jobCostCategoryWbsItems);
+                Object.assign(cloned, oldItemRow);
+                this.itemRows[index] = cloned;
+            }
+        }*/
+    }
+
 
     public onItemDuplicated(clone: {itemRow: ItemRow, item: Item | CostItem}) {
         if (clone.item instanceof CostItem) {
@@ -335,7 +343,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
             this.cloneItem = new Item();
             Object.assign(this.cloneItem, itemRow.item);
-            this.cloneItem.id = Guid.create().toString();
+            this.cloneItem.id = undefined; //Guid.create().toString();
             this.cloneItem.code = undefined;
 
             this.cloneItem.costs = {};
@@ -442,14 +450,15 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
          // send all the updates in one go.  The service should return success when it has saved everything successfully
         this.itemService.update(item.id, patch).subscribe(nullReturned => {
             costTypesInUse.forEach(costType => {
-                const costPath = FieldUtils.composeCostPath(costType, costCenter);
+                const costKey = FieldUtils.composeCostKey(costType, costCenter);
                 const costItem = new CostItem();
                 costItem.costType = costType;
                 costItem.costCenter = costCenter;
-                itemRow.item.costs[costPath] = costItem;
+                itemRow.item.costs[costKey] = costItem;
             });
                     
             itemRow.loadItemRowCostItems();            
+            itemRow.loadItemRowGrandCostItems();                        
         },
         error => {
             // TODO: show error state
@@ -480,10 +489,11 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         // create patches for each rename - dictionary keys are not renamable, so
         // we create a new entry using the old one and delete the old one
         costTypesInUse.forEach(costType => {
-            const costPathOld = FieldUtils.composeCostPath(costType, oldName);
-            const costPathNew = FieldUtils.composeCostPath(costType, newName);
-            const costs = itemRow.item.costs[costPathOld];
+            const costKey = FieldUtils.composeCostKey(costType, oldName);
+            const costs = itemRow.item.costs[costKey];
             if (costs) {
+                const costPathOld = FieldUtils.composeCostPath(costType, oldName);
+                const costPathNew = FieldUtils.composeCostPath(costType, newName);
                 //const costsDto = costs.toDto();
                 //patch.remove(costPathOld);            
                 //patch.add(costPathNew, costsDto);
@@ -493,18 +503,19 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             }
         });
 
-         // send all the updates in one go.  The service should return success when it has saved everything successfully
+        // send all the updates in one go.  The service should return success when it has saved everything successfully
         this.itemService.update(item.id, patch).subscribe(nullReturned => {
             costTypesInUse.forEach(costType => {
-                const costPathOld = FieldUtils.composeCostPath(costType, oldName);
-                const costPathNew = FieldUtils.composeCostPath(costType, newName);
+                const costKeyOld = FieldUtils.composeCostKey(costType, oldName);
+                const costKeyNew = FieldUtils.composeCostKey(costType, newName);
 
                 // move the data in the viewmodels
-                itemRow.item.costs[costPathNew] = itemRow.item.costs[costPathOld];
-                delete(itemRow.item.costs[costPathOld]);
+                itemRow.item.costs[costKeyNew] = itemRow.item.costs[costKeyOld];
+                delete(itemRow.item.costs[costKeyOld]);
             });
                 
             itemRow.loadItemRowCostItems();            
+            itemRow.loadItemRowGrandCostItems();                        
         },
         error => {
             // TODO: show error state
@@ -531,22 +542,24 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         });
         
         costTypesInUse.forEach(costType => {
-            const costPath = FieldUtils.composeCostPath(costType, name);
+            const costPath = FieldUtils.composeCostKey(costType, name);
             const costs = itemRow.item.costs[costPath];
             if (costs) {
+                const costPath = FieldUtils.composeCostPath(costType, name);
                 //patch.replace(costPath, null);            
                 patch.remove(costPath);
             }
         });
  
-         // send all the updates in one go.  The service should return success when it has saved everything successfully
+        // send all the updates in one go.  The service should return success when it has saved everything successfully
         this.itemService.update(item.id, patch).subscribe(nullReturned => {
             costTypesInUse.forEach(costType => {
-                const costPath = FieldUtils.composeCostPath(costType, name);
-                delete(itemRow.item.costs[costPath]);
+                const costKey = FieldUtils.composeCostKey(costType, name);
+                delete(itemRow.item.costs[costKey]);
             });
                 
-            itemRow.loadItemRowCostItems();            
+            itemRow.loadItemRowCostItems();
+            itemRow.loadItemRowGrandCostItems();                        
         },
         error => {
             // TODO: show error state
@@ -589,19 +602,24 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         this.fieldChanged.emit({itemRow: undefined, item: item, values: {fieldName: "id", newValue: item.id}});
     }
 
-    private updateItemRows(itemRow: ItemRow){
+    private updateItemRows(itemRowAdded: ItemRow){
         // CdkVirtualForOf does not seem to listen to changes in the contents of the list...
         //this.itemRows.push(itemRow);
 
         // ...so for the moment we are just replacing the whole list.  not ideal.
-        const copiedList = this.itemRows.concat(itemRow? [itemRow] : []);
+        const copiedList = this.itemRows.concat(itemRowAdded ? [itemRowAdded] : []);
         this.itemRows = copiedList;
+        this.testItemUniqueItemCode = new TestCollectionField<ItemRow>(this.itemRows, (itemRow: ItemRow, code: string) => itemRow.item.code === code);
     }
 }
 
-export class Selected {
+export class Expanded {
   itemRow: ItemRow = null;
   //scrollY: number = 0;
+
+  get isExpanded() : boolean {
+      return this.itemRow != undefined;
+  }
 }
 
 // This is just an idea for testing collections, e.g managing special unique key fields on a collection

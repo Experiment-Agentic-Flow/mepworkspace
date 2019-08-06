@@ -1,6 +1,6 @@
 import { Component, OnInit, ChangeDetectionStrategy, OnDestroy } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { map, delay } from 'rxjs/operators';
+import { map, delay, tap } from 'rxjs/operators';
 import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
 import { DrawingsConfig } from '../../config/drawings.config';
 import { DrawingsFacade } from '../../+state/drawings.facade';
@@ -31,13 +31,13 @@ export class DrawingComponent implements OnInit {
     return this._drawings$;
   }
 
-  public uploadingDrawings$: BehaviorSubject<number>;
+  public uploadingDrawings$ = new BehaviorSubject<number>(0);
   
   public showContinueWithoutDrawings$: Observable<boolean>;
   
-  get canSelectSystems$(): Observable<boolean> {
+  get showSelectSystems$(): Observable<boolean> {
     return this.drawingsFacade.allDrawings$.pipe(
-      map(drawings => drawings.length > 0));
+      map(drawings => drawings.filter(x=> x.isPhysicalDrawing).length > 0), tap((val) => "can select systems is: " + val));
   }
 
   get uploadUrl() { return `${this.config.drawingsConvertURI}/convert` }
@@ -62,12 +62,13 @@ export class DrawingComponent implements OnInit {
   }
   
   ngOnInit() {
+
     this.loadDrawingsBusy$ = this.drawingsFacade.loaded$.pipe(map(hasloaded => !hasloaded));
-    this._drawings$ = combineLatest(this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$).pipe(
-      map(([all, converting]) => [...all, ...converting])
+    this._drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
+      map(([all, converting]) => [...all.filter(d => d.isPhysicalDrawing), ...converting])
     );
-    this.uploadingDrawings$ = new BehaviorSubject<number>(0);
-    this.showContinueWithoutDrawings$ = combineLatest(this._drawings$, this.uploadingDrawings$).pipe(map(([drawings, uploading]) => {
+
+    this.showContinueWithoutDrawings$ = combineLatest([this._drawings$, this.uploadingDrawings$]).pipe(map(([drawings, uploading]) => {
       if (drawings.length > 0 || uploading > 0) {
         return false;
       }
