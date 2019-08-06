@@ -12,7 +12,7 @@ export class TreeViewDirective {
   private readonly stringEmpty: string = '';
   private readonly className = 'selected-tree-item';
 
-  constructor() {}
+  constructor() { }
 
   ngAfterContentInit() {
     //this.setSearchBarText();
@@ -51,7 +51,7 @@ export class TreeViewDirective {
   }
 
   @HostListener('onItemRendered', ['$event']) onItemRendered(event) {
-    if (event.itemData.id === this.selectedItem.itemData.id) {
+    if (event && this.selectedItem && event.itemData.id === this.selectedItem.itemData.id) {
       event.itemElement.classList.add(this.className);
       this.selectedItem = event;
     }

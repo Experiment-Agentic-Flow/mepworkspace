@@ -26,7 +26,7 @@ export class ESEffects {
                 manufacturers: manufacturerQueryResult
               })
             ),
-            catchError(err => of(ESActions.LoadFail(err)))
+            catchError(err => of(actions.LoadFail({ newError: err })))
           )
       )
     )
