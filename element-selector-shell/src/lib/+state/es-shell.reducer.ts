@@ -18,6 +18,7 @@ import { categories } from '@contentselectorworkspacenew/es/util';
 //interfaces
 export interface TreeViewState {
   manufacturers: Manufacturer[];
+  error: any;
 }
 
 export interface FiltersState {
@@ -33,13 +34,15 @@ export interface SelectablePropertiesState {
 
 //initial states
 export const initialTreeViewState: TreeViewState = {
-  manufacturers: []
+  manufacturers: [],
+  error: null
 };
 
 export const initialFiltersState: FiltersState = {
   discipline: 'Piping',
   fitting: 'bend',
-  selectedProductLine: ''
+  selectedProductLine: '',
+
 };
 
 export const initialSelectablePropertiesState: SelectablePropertiesState = {
@@ -53,6 +56,7 @@ export const getSPState = createFeatureSelector<SelectablePropertiesState>(
   'SelectableProperties'
 );
 export const getPLState = createFeatureSelector<TreeViewState>('TreeView');
+export const getError = createSelector(getPLState, state => state.error);
 
 export const getSelectablePropertiesList = createSelector(
   getSPState,
@@ -81,7 +85,8 @@ const treeViewReducer = createReducer(
   on(ESActions.loadManufacturersSuccess, (state, { manufacturers }) => ({
     ...state,
     manufacturers: manufacturers
-  }))
+  })),
+  on(ESActions.LoadFail, (state, { newError }) => ({ ...state, error: newError }))
 );
 
 const filtersReducer = createReducer(
@@ -98,7 +103,7 @@ const filtersReducer = createReducer(
     ...state,
     selectedProductLine: newSelectedProductLine
   })),
-  on(ESActions.InitiliazeTreeView, state => ({ ...state }))
+  on(ESActions.InitiliazeTreeView, state => ({ ...state })),
 );
 
 const selectablePropertiesReducer = createReducer(

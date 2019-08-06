@@ -5,11 +5,12 @@ import { createEffect } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 
 import * as actions from '../+state/es-shell.actions';
-import { switchMap, map, withLatestFrom } from 'rxjs/operators';
-
+import { switchMap, map, withLatestFrom, catchError } from 'rxjs/operators';
+import * as ESActions from './es-shell.actions';
 import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { UtilsService } from '@contentselectorworkspacenew/es/util';
 import { categories } from '@contentselectorworkspacenew/es/util';
+import { of } from 'rxjs';
 
 @Injectable()
 export class ESEffects {
@@ -25,7 +26,8 @@ export class ESEffects {
               actions.loadManufacturersSuccess({
                 manufacturers: manufacturerQueryResult
               })
-            )
+            ),
+            catchError(err => of(actions.LoadFail({ newError: err })))
           )
       )
     )
