@@ -151,16 +151,6 @@ export class CostLibrarySettingsComponent {
             // Disable - User must remove all CC to achieve this
             if (this.library.costCenters.length > 0) {
                 this.showCantDisableModal();
-            } else {
-                const patch = new JsonPatch();
-                patch.replace("/enablePricing", false);
-        
-                this.service.update(this.library.id, patch).subscribe(
-                    (data: LibraryDataDto) => {
-                        this.libraryUpdated.emit({library: data, fieldName: "enablePricing"});
-                    },
-                    error => console.log("Error updating enablePricing", error)
-                );
             }
         }
     }
@@ -255,7 +245,7 @@ export class CostLibrarySettingsComponent {
             this.showRemoveCenterPopup();
             return;
         }
-        this.removeCostCenter();
+        this.showRemoveLastCenterPopup();
     }
 
     private showRemoveCenterPopup() {
@@ -278,6 +268,26 @@ export class CostLibrarySettingsComponent {
         this.confirmModal.show();
     }
 
+    private showRemoveLastCenterPopup() {
+        this.confirmWhat = ModalOps.removeCenter;
+
+        const data = new ConfirmModalData();
+        data.modalClass = "modal-lg";
+        data.width = "620px";
+
+        data.title = LocalizationManager.getElementText('removeLastCenter_title');
+        data.paragraphs = [LocalizationManager.getElementText('removeLastCenter_para1')];
+
+        data.inputLabel = LocalizationManager.getElementText('removeCenter_label');
+        data.confirmText = LocalizationManager.getElementText("removeCenter_remove").toLocaleLowerCase();
+  
+        data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
+        data.okText = LocalizationManager.getElementText('removeCenter_remove');
+        
+        this.confirmModal.init(data);
+        this.confirmModal.show();
+    }
+
     private centerRemoved() {
         this.centerToRemove = undefined;
     }
@@ -288,7 +298,37 @@ export class CostLibrarySettingsComponent {
     }
 
     // WBS chip removal
-    private onRemoveWbsType(type: WbsTypeVM) {}
+    private wbsTypeToRemove: WbsTypeVM;
+    
+    private onRemoveWbsType(type: WbsTypeVM) {
+        this.wbsTypeToRemove = type;
+
+        this.confirmWhat = ModalOps.removeWbs;
+
+        const data = new ConfirmModalData();
+        data.width = "400px";
+
+        data.title = LocalizationManager.getElementText('removeWbs_title');
+        data.paragraphs = [LocalizationManager.getElementText('removeWbs_para1')];
+
+        data.inputLabel = LocalizationManager.getElementText('removeCenter_label');
+        data.confirmText = LocalizationManager.getElementText("removeCenter_remove").toLocaleLowerCase();
+  
+        data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
+        data.okText = LocalizationManager.getElementText('removeCenter_remove');
+        
+        this.confirmModal.init(data);
+        this.confirmModal.show();
+    }
+
+    private removeWbsType() {
+        console.log("TODO: Remove WBS type")
+        this.wbsTypeRemoved();
+    }
+
+    private wbsTypeRemoved() {
+        this.wbsTypeToRemove = undefined;
+    }
 
     // Modal handlers
     private confirmWhat: ModalOps;
@@ -300,6 +340,9 @@ export class CostLibrarySettingsComponent {
                 break;
             case ModalOps.removeCenter:
                 this.removeCostCenter();
+                break;
+            case ModalOps.removeWbs:
+                this.removeWbsType();
                 break;
         }
 
@@ -313,6 +356,9 @@ export class CostLibrarySettingsComponent {
                 break;
             case ModalOps.removeCenter:
                 this.centerRemoved();
+                break;
+            case ModalOps.removeWbs:
+                this.wbsTypeRemoved();
                 break;
         }
 
