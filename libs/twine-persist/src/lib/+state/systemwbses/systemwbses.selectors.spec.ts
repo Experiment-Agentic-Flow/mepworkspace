@@ -32,7 +32,7 @@ describe('Systemwbses Selectors', () => {
   });
 
   describe('Systemwbses Selectors', () => {
-    it('getAllSystemwbses() should return the list of Systemwbses', () => {
+    xit('getAllSystemwbses() should return the list of Systemwbses', () => {
       const results = systemwbsesQuery.getAllSystemwbses(storeState);
       const selId = getSystemwbsesId(results[1]);
 
