@@ -12,15 +12,23 @@ import { hot } from '@nrwl/nx/testing';
 
 import { WbsItemsEffects } from './wbs-items.effects';
 import { LoadWbsItems, WbsItemsLoaded } from './wbs-items.actions';
+import { WbsService } from '../../wbses/services/wbs.service';
 
 describe('WbsItemsEffects', () => {
   let actions: Observable<any>;
   let effects: WbsItemsEffects;
 
   beforeEach(() => {
+    const serviceStub: WbsService = <any> {
+      add() {}
+    }
+
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
-      providers: [WbsItemsEffects, DataPersistence, provideMockActions(() => actions)]
+      imports: [
+        NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      providers: [WbsItemsEffects, DataPersistence, provideMockActions(() => actions),
+        { provide: WbsService, useFactory: () => serviceStub },
+      ]
     });
 
     effects = TestBed.get(WbsItemsEffects);
