@@ -29,6 +29,7 @@ export class WbsItemRowComponent implements OnInit {
   public description: TextInputLogic;
   public code: TextInputLogic;
   moreItems: DropdownItem[] = [];
+  deleteText: string = '';
   public units: MockUnits[] = [];
   public wbsDescriptionMaxLength = WbsDto.constraints.name.maxLength;
   public wbsDescriptionMinLength = WbsDto.constraints.name.minLength;
@@ -55,6 +56,58 @@ export class WbsItemRowComponent implements OnInit {
     moreMenuItems.key = MoreKeys.Delete;
     this.moreItems.push(moreMenuItems);
   }
+
+  get moreMenuItemsToDisplay(): DropdownItem[] {
+    const available: DropdownItem[] = [];
+   
+        const deleteEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
+        available.push(deleteEntry);
+      
+    
+    return available;
+  }
+
+  moreClicked(key: string){
+    if(key =='delete'){
+      this.showDeletePopup();
+    }
+  }
+
+  private _keyCantDeleteModal: string = "#cantDeleteModal";
+
+  //To display popup 
+  showDeletePopup() {
+    this._keyCantDeleteModal = "#cantDeleteModal";
+    this._keyCantDeleteModal = this._keyCantDeleteModal + this.wbs.id;
+    $(this._keyCantDeleteModal).show();
+  }
+
+   //To hide delete popup 
+   hideDeletePopup() {
+    $(this._keyCantDeleteModal).hide();
+    this.value = '';
+  }
+
+  //Deleting Cost Library
+  deleteWbsTypes() {
+      }
+
+  //Enable or disable delete button in the popup
+  get deleteButtonDisabled() {
+    // TODO: LOC
+    if (this.value == 'delete')
+      return false;
+    else if (this.value! == 'delete' || this.hasValue || this.value.trim() == '')
+      return true;
+  }
+
+  // To hold value from inputs
+  get value() { return this.deleteText.toLowerCase(); }
+  set value(val: string) {
+    this.deleteText = val;
+  }
+
+  get hasValue(): boolean { return this.value != undefined && this.value.length > 0; }
 
   applyNameChanges() {
     this.SaveOrUpdate();
@@ -140,32 +193,6 @@ export class WbsItemRowComponent implements OnInit {
     //TODO: update wbs
 
     this.onUpdatedRow.emit(this.wbs);
-  }
-
-  get moreMenuItemsToDisplay(): DropdownItem[] {
-    const available: DropdownItem[] = [];
-    const canDelete = !(this.wbs.pendingDelete || this.wbs.pendingDuplicate);
-    const canDuplicate = !(this.wbs.isNewParentWbs || this.wbs.pendingDelete || this.wbs.pendingDuplicate);
-
-    if (canDuplicate) {
-      const duplicateEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Duplicate);
-      available.push(duplicateEntry);
-    }
-
-    if (this.allWbses.length > 1 || this.wbs.isNewParentWbs) {
-      if (canDelete) {
-        const deleteEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
-        available.push(deleteEntry);
-      }
-    }
-    return available;
-  }
-
-  moreClicked(key: string) {
-    if (this.wbs.isNewParentWbs && key != MoreKeys.Delete) return;
-
-    if (this.wbs.isLocked && key == MoreKeys.Delete) return;
-    this.onMoreMenu.emit(key);
   }
 
   validateDescriptionKey(): boolean {

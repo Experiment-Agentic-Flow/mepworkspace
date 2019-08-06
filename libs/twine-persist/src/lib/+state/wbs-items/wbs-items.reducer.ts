@@ -11,10 +11,12 @@ export const WBSITEMS_FEATURE_KEY = 'wbsItems';
  */
 
 /* tslint:disable:no-empty-interface */
-export interface Entity {}
+export interface Wbs {
+  id: string;
+}
 
 export interface WbsItemsState {
-  list: Entity[]; // list of WbsItems; analogous to a sql normalized table
+  list: Wbs[]; // list of WbsItems; analogous to a sql normalized table
   selectedId?: string | number; // which WbsItems record has been selected
   loaded: boolean; // has the WbsItems list been loaded
   error?: any; // last none error (if any)
@@ -48,6 +50,21 @@ export function wbsItemsReducer(state: WbsItemsState = initialStateWbsItems, act
       };
       break;
     }
+
+    case WbsItemsActionTypes.WbsItemDeleted: {
+      var index = state.list.findIndex(wb => wb.id === action.id);
+      var oldWbsTypestate = [...state.list];
+      if(index >= 0){
+        oldWbsTypestate.splice(index,1);
+      }
+      state = {
+        ...state,
+        list: oldWbsTypestate,
+        selectedId: null
+      };
+      break;
+    }
+
   }
   return state;
 }

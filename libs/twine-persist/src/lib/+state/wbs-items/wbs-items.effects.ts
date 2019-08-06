@@ -9,9 +9,12 @@ import {
   WbsItemsLoadError,
   WbsItemsActionTypes,
   CreateWbsItem,
-  WbsItemCreated
+  WbsItemCreated,
+  WbsItemDelete,
+  WbsItemDeleted,
+  WbsItemDeleteError
 } from './wbs-items.actions';
-import { mergeMap } from 'rxjs/operators';
+import { mergeMap,map,mapTo } from 'rxjs/operators';
 import { WbsService } from '../../wbses/services/wbs.service';
 
 @Injectable()
@@ -37,6 +40,17 @@ export class WbsItemsEffects {
     onError: (action: CreateWbsItem, error) => {
       console.error('Error', error);
       return new WbsItemsLoadError(error);
+    }
+  });
+
+  @Effect()
+  deleteWbsItems$ = this.dataPersistence.fetch(WbsItemsActionTypes.WbsItemDelete, {
+    run: (action: WbsItemDelete) => {
+      return this.wbsService.delete(action.id).pipe(mapTo(new WbsItemDeleted(action.id)));
+    },
+    onError: (action: WbsItemDelete, error) => {
+      console.error('Error', error);
+      return new WbsItemDeleteError(error);
     }
   });
 
