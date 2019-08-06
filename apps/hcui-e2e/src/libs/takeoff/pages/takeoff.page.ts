@@ -1,8 +1,11 @@
-import{ browser, by } from 'protractor';
+import{ browser, by, promise } from 'protractor';
 import { browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
+import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
 
 
 export class TakeoffPage {
+    static pageUrl = browser.baseUrl + '/takeoff';
+
     menuButton = browser.element(by.id('verticalMenuOpen'));
     drawingsDropDownLink = browser.element(by.css('[data-test="drawings-link"]'));
     systemsDropDownLink = browser.element(by.css('[data-test="systems-link"]'));
@@ -10,6 +13,16 @@ export class TakeoffPage {
     ticksheetDropDownLink = browser.element(by.css('[data-test="ticksheet-link"]'));
     summaryDropDownLink = browser.element(by.css('[data-test="summary-link"]'));
     
+    async navigateTo() {
+        await browser.get(browser.baseUrl + '/takeoff');
+        await this.hasPageLoaded();
+     }
+
+     async hasPageLoaded() {
+        const ec = browser.ExpectedConditions;
+        await <any>browser.wait(ec.or(ec.urlIs(TakeoffPage.pageUrl), ec.urlContains('ticksheet')), 20000);
+     }
+
     isMenuButtonDisplayed() : any {
         this.menuButton.isDisplayed().then(()=>{
             return true;
@@ -18,14 +31,15 @@ export class TakeoffPage {
         })
     }
 
-    async clickMenuButton() {
-        await this.menuButton.click();
+    clickMenuButton(): Promise<void> {
+        return <any>this.menuButton.click();
     }
 
-    async clickDrawingsLink() {
+    async clickDrawingsLink(waitForLoad = true) {
         await browser.actions().mouseMove(this.drawingsDropDownLink).perform();
         await this.drawingsDropDownLink.click();
-        await browserWaitUntilUrlIs(browser.baseUrl + '/drawings',120000);
+
+        if(waitForLoad) await browserWaitUntilUrlIs(browser.baseUrl + '/drawings',120000);
     }
 
     async clickSummaryLink() {
