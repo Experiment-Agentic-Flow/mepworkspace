@@ -14,7 +14,7 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
-    const fileName = 'E1.1 - Trimble WCO.pdf';
+    const fileName = 'E1.1 - Trimble WCO';
     const estimatesPage = new EstimatesPage();
     const localisation = 'en-US';
     const dataArray = [
@@ -162,11 +162,11 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
         deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that correct number of rows are displayed', () => {
+    it('Test01 - ensure that correct number of rows are displayed', () => {
         expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(5);
     })
 
-    it('Test 2 - ensure that grid values are correct for row 0', async () => {
+    it('Test02 - ensure that grid values are correct for row 0', async () => {
         const cellValuesForRow = await pricedItemsPage.getAllCellValuesForRow(0);
 
         const rolledUpQuantity = dataArray[0].quantity + dataArray[1].quantity;
@@ -187,7 +187,7 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
             totalLabor]);
     })
 
-    it('Test 3 - ensure that grid values are correct for row 1', async () => {
+    it('Test03 - ensure that grid values are correct for row 1', async () => {
         const cellValuesForRow = await pricedItemsPage.getAllCellValuesForRow(1);
 
 
@@ -209,7 +209,7 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
             totalLabor]);
     })
 
-    it('Test 4 - ensure that grid values are correct for row 2', async () => {
+    it('Test04 - ensure that grid values are correct for row 2', async () => {
         const cellValuesForRow = await pricedItemsPage.getAllCellValuesForRow(2);
 
         const totalPrice = formatNumber(dataArray[5].quantity * dataArray[5].netPrice, '' + localisation, '1.2-2');
@@ -229,7 +229,7 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
             totalLabor]);
     })
 
-    it('Test 5 - ensure that grid values are correct for row 3', async () => {
+    it('Test05 - ensure that grid values are correct for row 3', async () => {
         const cellValuesForRow = await pricedItemsPage.getAllCellValuesForRow(3);
 
         const totalPrice = formatNumber(dataArray[4].quantity * dataArray[4].netPrice, '' + localisation, '1.2-2');
@@ -249,7 +249,7 @@ describe('Ungrouped Priced Items - Roll up same items tests', () => {
             totalLabor]);
     })
 
-    it('Test 6 - ensure that grid values are correct for row 4', async () => {
+    it('Test06 - ensure that grid values are correct for row 4', async () => {
         const cellValuesForRow = await pricedItemsPage.getAllCellValuesForRow(4);
 
         const rolledUpQuantity = dataArray[6].quantity + dataArray[7].quantity;

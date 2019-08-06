@@ -1,0 +1,17 @@
+.breakdown-content {
+    display: flex;
+    height: 100%;
+}
+
+.breakdown-sidebar {
+    width: 300px;
+    padding: 24px;
+    background-color: white;
+    border-right: 1px solid #EAEAEF;
+}
+
+.breakdown-global {
+    padding: 24px;
+    background-color: #F9F9FB;
+    flex-grow: 1;
+}

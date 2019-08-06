@@ -53,11 +53,7 @@ export class ManagePartsComponent implements OnInit, OnDestroy {
 
 
   ngOnInit() {
-    //this.selectedPicklistCopy = {...this.selectedPicklist};
     this.setDataSource();
-    // MFW
-    // this.systempicklists = this.allpicklists.filter(x => x.systems.indexOf(this.system.id) !== -1);
-    //this.systempicklists = this.allpicklists.filter( x => x.systemOrder.filter(z => z.systemId === this.system.id));
     this.systempicklists = this.allpicklists.filter(x => x.systemOrder.some(y => y.systemId === this.system.id));
     //start the stream to listen for updates to the parts that roll up to a picklist
     //fired from parent call after we add a BD item via behavior subject
@@ -66,11 +62,14 @@ export class ManagePartsComponent implements OnInit, OnDestroy {
   }
 
   setDataSource(){
+    const partsForPicklist = this.selectedPicklist ?  this.selectedPicklist.parts : null;
+    if(partsForPicklist){ 
     this.partsDataSource = new DataSource({
       store: new ArrayStore({
         data: this.selectedPicklist.parts,
       })
     });
+  }
   }
 
   initSystemUpdate() {
@@ -79,7 +78,6 @@ export class ManagePartsComponent implements OnInit, OnDestroy {
       if (picklist) {
         this.selectedPicklist = picklist;
         this.setDataSource();
-        // this.searchVisible = false;//we want to keep the bd search open while picking so commented out here
       }
     });
   }
@@ -88,14 +86,8 @@ export class ManagePartsComponent implements OnInit, OnDestroy {
 
     //devnote: take the system id out of the Picklist's collection of systems and save it.
 
-    // MFW
-    // const systemDelete = this.selectedPicklist.systems.filter((str) => str !== this.system.id);
-    // this.selectedPicklist.systems = systemDelete;
-
     const systemDelete = this.selectedPicklist.systemOrder.filter( x => x.systemId !== this.system.id );
     this.selectedPicklist.systemOrder = systemDelete;
-
-
 
     //emit the udpated selectedPicklist that now has the deleted 
     //system filered out of the picklist's systems string array
@@ -120,8 +112,6 @@ export class ManagePartsComponent implements OnInit, OnDestroy {
   }
 
   onFormSubmit() {
-    //const picklistEdited = this.selectedPicklistCopy;
-    //picklistEdited.name = this.editPicklist.name;
     this.editSelectedPicklist.emit(this.selectedPicklistCopy);
     this.editPicklistPopupVisible = false;
   }

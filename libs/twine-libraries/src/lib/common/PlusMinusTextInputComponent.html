@@ -1,0 +1,30 @@
+<div [ngClass]="[(isCssMedium)?'text-input-div-medium':'text-input-div', (isCssNoBorder)?'text-input-div-noborder':'text-input-div-border']" [style.border-bottom]="textInput.borderBottom" id="{{id}}Bar">
+    <div>
+                  <i class="ticons ticons-subtract" tabindex="0" alt="Decrement"
+                  i18n-alt="Decrement Button Alt Label@@PlusMinusTextInputComponent_DecrementButtonAltLabel"
+                  (focus)="onFocus()" (focusout)="onFocusOut()"
+                  [ngClass]="(isCssMedium) ? 'plus-minus-icon-medium' : 'plus-minus-icon'"
+                  (click)="onClickMinus($event)" (keyup)="onKeyUpMinus($event)" style="margin-right: auto;margin-top: 1px;font-size: 24px;    color: #2A9FD8;"></i>
+    </div>
+    <div class="flexColumnContainer">
+        <input [ngClass]="(isCssMedium)?'plus-minus-number-medium':'plus-minus-number'" [(ngModel)]="textInput.value"
+               [id]="id" [maxlength]="maxLength" [disabled]="disabled" [title]="title"
+               class="flexColumnFill centerVertical"
+               (keyup)= "onKeyUp($event)" 
+               (focus)="onFocus()" (focusout)="onFocusOut()" (keypress)="numericOnly($event)" style="margin-left: 56px;" />
+        <div *ngIf="unitTextForNumber"
+             tabindex="0"
+             id="{{id}}UnitText"
+             [ngClass]="(isCssMedium)?'text-input-medium':'text-input'"
+             (focus)="onFocus()" (focusout)="onFocusOut()" 
+             class="flexColumnFill centerVertical">{{'&nbsp;' + unitTextForNumber}}</div>
+    </div> 
+    <div>
+                  <i class="ticons ticons-add" tabindex="0" alt="Decrement"
+                  i18n-alt="Decrement Button Alt Label@@PlusMinusTextInputComponent_DecrementButtonAltLabel"
+                  (focus)="onFocus()" (focusout)="onFocusOut()" (keyup)="onKeyUpPlus($event)"
+                  [ngClass]="(isCssMedium) ? 'plus-minus-icon-medium' : 'plus-minus-icon'"
+                  (click)="onClickPlus($event)" style="margin-right: auto;font-size: 24px;color: #2A9FD8;"></i>
+    </div>
+</div>
+<text-input-error *ngIf="textInput.errorCode && showError == true" id="{{id}}Error" [textInput]="textInput"></text-input-error>

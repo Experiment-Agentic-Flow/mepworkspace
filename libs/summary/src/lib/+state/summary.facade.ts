@@ -1,11 +1,10 @@
 import { Injectable } from '@angular/core';
-
 import { Store } from '@ngrx/store';
-
 import { SummaryPartialState } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
-import { LoadSummary,  UpdatePricedItemNetPrice, UpdatePricedItemDiscountMultiplier, UpdatePricedItemLaborHours, UpdateSelectedPricedItems, BulkUpdatePricedItemDiscountMultiplier, SaveSummary} from './summary.actions';
+import { LoadSummary,  UpdatePricedItemNetPrice, UpdatePricedItemDiscountMultiplier, UpdatePricedItemLaborHours, UpdateSelectedPricedItems, BulkUpdatePricedItemDiscountMultiplier, SaveSummary, ApplyPricingUpdate} from './summary.actions';
 import { TakeoffSummary } from '../models/takeoff-summary.model';
+import { of } from 'rxjs';
 
 @Injectable()
 export class SummaryFacade {
@@ -14,7 +13,7 @@ export class SummaryFacade {
   pricedItems$ = this.store.select(summaryQuery.getPricedItems);
   quotedItems$ = this.store.select(summaryQuery.getQuotedItems);
   selectedPricedItemIds$ = this.store.select(summaryQuery.getSelectedPricedItemIds);
-
+  
   constructor(private store: Store<SummaryPartialState>) {}
 
   loadSummary() {
@@ -45,4 +44,7 @@ export class SummaryFacade {
     this.store.dispatch(new UpdateSelectedPricedItems({ ids }));
   }
 
+  applyPricingUpdate() {
+    this.store.dispatch(new ApplyPricingUpdate());
+  }
 }

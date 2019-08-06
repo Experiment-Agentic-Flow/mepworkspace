@@ -12,6 +12,7 @@ import { Component, Input, Output, EventEmitter } from "@angular/core"
 })
 export class TabsComponent {
     @Input() tabWidth: string;
+    @Input() linePadding: string;
 
     tabs: TabComponent[] = [];
 

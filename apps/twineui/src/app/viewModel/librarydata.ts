@@ -1,10 +1,10 @@
+// TODO: Rename file to reflect VM
 import { ItemVM } from "./item";
 import { WbsTypeVM } from "./wbstype";
 import { CostCenterVM } from "./costcenter";
 import { CostTypeVM } from "./costtype";
 import { WbsVM } from "./wbs";
 import { LibraryDataDto } from "../dto/librarydata";
-import { windowTime } from "rxjs/operators";
 
 export class LibraryDataVM {
     id: string;
@@ -18,6 +18,11 @@ export class LibraryDataVM {
     systemCostTypes: CostTypeVM[];
     formulas: {id: string, name: string}[]; // not sure it this will live here or not!
     enablePricing: boolean;
+    isOnline: boolean;
+
+    lastModified: Date;
+    lastModifiedBy: string;
+    created: Date;
 
     // TODO: Remove when done sample lib
     static sampleId = "12345";
@@ -35,6 +40,7 @@ export class LibraryDataVM {
     static fromDto(
         dto: LibraryDataDto,
         systemWbsTypes: WbsTypeVM[],
+        systemWbses: WbsVM[],
         systemCostTypes: CostTypeVM[]): LibraryDataVM {
         
         const vm = new LibraryDataVM();
@@ -43,6 +49,11 @@ export class LibraryDataVM {
         vm.name = dto.name;
         vm.notes = dto.notes;
         vm.enablePricing = dto.enablePricing;
+        vm.isOnline = dto.isOnline;
+
+        vm.lastModified = dto.lastModified;
+        vm.lastModifiedBy = dto.lastModifiedBy;
+        vm.created = dto.created;
 
         if ( ! dto.costCenters)
             dto.costCenters = [];
@@ -72,11 +83,14 @@ export class LibraryDataVM {
         }
 
         vm.items = [];
-        dto.items.forEach(itemdto => {
-            vm.items.push(ItemVM.fromDto(itemdto, systemWbsTypes, systemCostTypes, vm.costCenters));
-        });
+        if (dto.items){
+            dto.items.forEach(itemdto => {
+                vm.items.push(ItemVM.fromDto(itemdto, systemWbsTypes, systemWbses, systemCostTypes, vm.costCenters));
+            });
+        }
 
         vm.systemWbsTypes = systemWbsTypes;
+        vm.systemWbses = systemWbses;
         vm.systemCostTypes = systemCostTypes;
 
         vm.wbsTypes = dto.workBreakdownTypeIds 

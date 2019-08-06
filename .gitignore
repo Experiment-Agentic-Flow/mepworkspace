@@ -59,4 +59,7 @@ apps/hcui-e2e/Retry2/
 
 apps/hcui-e2e/Retry1/
 
+**/testreport
+
 apps/hcui-e2e/Retry0/
+.vscode/settings.json

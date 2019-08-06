@@ -107,6 +107,7 @@ export class DxiColumnTestDoubleComponent {
   @Input() cssClass;
   @Input() calculateSortValue;
   @Input() allowReordering;
+  @Input() allowResizing;
 }
 
 @Component({ selector: 'dxo-selection', template: '' })
@@ -173,10 +174,11 @@ export class DxoFormatTestDoubleComponent {
   @Input() precision;
 }
 
-// tslint:disable-next-line:component-selector
 @Component({ selector: 'dxo-scrolling', template: '' })
 export class DxoScrollingTestDoubleComponent {
   @Input() mode;
+  @Input() useNative;
+  @Input() showScrollbar;
 }
 
 @Component({ selector: 'dxo-sorting', template: '' })
@@ -190,4 +192,3 @@ export class DxoStateStoringTestDoubleComponent {
   @Input() customLoad;
   @Input() customSave;
 };
-

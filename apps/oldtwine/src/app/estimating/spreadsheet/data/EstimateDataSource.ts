@@ -13,7 +13,7 @@ import { FormulaVariableValue } from './FormulaVariableValue'
 import { FormulaVariableChoice } from '../data/FormulaVariableChoice';
 import { TemplateFieldInfo, FieldsLoader } from './FieldInfo'
 import { MockData } from '../mockData/MockData'
-import { TwineException } from '../services/TwineException'
+import { TwineException } from '../../../../../../../libs/twine-libraries/src/lib/common/ui-commands/services/TwineException'
 //import { HttpClient } from '@angular/common/http'
 
 

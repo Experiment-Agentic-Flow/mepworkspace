@@ -1,4 +1,3 @@
-import {ElementArrayFinder, ElementFinder} from 'protractor/built/element'; 
 import {browser, by, element, $, $$, protractor} from 'protractor/built';
 import { BrowserWaitHelper } from '../../utils/browserWaitHelper.util';
 
@@ -14,6 +13,8 @@ export class HeaderPage {
     userSettings = element(by.id('userSettings'));
     signOutButton = element(by.id('settingsLogout'));
     signOutPopupButton = element(by.css('[aria-label="Sign Out"]'));
+    menuOnTakeoffScreenButton = element(by.id('verticalMenuOpen'));
+    closeoutLinkOnMenuOnTakeoffScreen = element(by.css('[data-test="closeout-link"]'));
 
     
 
@@ -73,6 +74,22 @@ export class HeaderPage {
 
     };
 
-    
+    public clickMenuOnTakeoffScreenButton(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(HeaderPage.timeout, this.menuOnTakeoffScreenButton);
+
+        this.menuOnTakeoffScreenButton.click();
+
+    };
+
+    public clickCloseoutLinkOnMenuOnTakeoffScreen(): any {
+
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(HeaderPage.timeout, this.closeoutLinkOnMenuOnTakeoffScreen);
+
+        this.closeoutLinkOnMenuOnTakeoffScreen.click();
+
+    };
     
 }; // end HeaderPage

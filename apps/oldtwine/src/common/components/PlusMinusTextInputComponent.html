@@ -3,7 +3,7 @@
         <mat-icon svgIcon="wizard:dateminus"
                   alt="Decrement"
                   i18n-alt="Decrement Button Alt Label@@PlusMinusTextInputComponent_DecrementButtonAltLabel"
-                  (focus)="onFocus($event)" (focusout)="onFocusOut($event)"
+                  (focus)="onFocus()" (focusout)="onFocusOut()"
                   [ngClass]="(isCssMedium) ? 'plus-minus-icon-medium' : 'plus-minus-icon'"
                   (click)="onClickMinus($event)" style="margin-right: auto;"></mat-icon>
     </div>
@@ -11,7 +11,7 @@
         <input [ngClass]="(isCssMedium)?'plus-minus-number-medium':'plus-minus-number'" [(ngModel)]="textInput.value"
                [id]="id" [maxlength]="maxLength" [disabled]="disabled" [title]="title"
                class="flexColumnFill centerVertical"
-               (focus)="onFocus($event)" (focusout)="onFocusOut($event)" />
+               (focus)="onFocus()" (focusout)="onFocusOut()" />
         <div *ngIf="unitTextForNumber"
              tabindex="0"
              id="{{id}}UnitText"
@@ -23,7 +23,7 @@
         <mat-icon svgIcon="wizard:dateadd"
                   alt="Increment"
                   i18n-alt="Increment Button Alt Label@@PlusMinusTextInputComponent_IncrementButtonAltLabel"
-                  (focus)="onFocus($event)" (focusout)="onFocusOut($event)"
+                  (focus)="onFocus()" (focusout)="onFocusOut()"
                   [ngClass]="(isCssMedium) ? 'plus-minus-icon-medium' : 'plus-minus-icon'"
                   (click)="onClickPlus($event)" style="margin-left: auto;"></mat-icon>
     </div>

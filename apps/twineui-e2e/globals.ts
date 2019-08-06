@@ -10,9 +10,11 @@ export class MyGlobals {
     static firstUserRoleUserPage = ""
     static firstUserNameUsersPage = ""
     static wbsChipsList = new Array();
+    static itemsList = new Array();
     static availableWBSTablesList = new Array();
     static newlyAddedCostCenter = ""
     static newCLName = ""
+    static duplicateCLName = ""
     static newlyAddedEstimatetName = "";
     static estimatesList = new Array();
     static projectsList = new Array();
@@ -23,16 +25,18 @@ export class MyGlobals {
     static projectTileCount;
     static folderNameListProjectInventory = new Array();
     static costCategoryListItems = new Array();
-    static ccCountAfterDeletion: number;
+    static ccCountAfterAdditionDeletion: number;
     static retrievedCount: number;
-    static ccCountBeforeDeletion: number;
+    static ccCountBeforeAdditionDeletion: number;
     static costCategoryRowCountBeforeAdditionDeletionDuplication: number;
     static costCategoryRowCountAfterAdditionDeletionDuplication: number;
     static clTileCountBeforeCreationDeletion: number;
     static clTileCountAfterCreationDeletion: number;
     static costCategoryName = "";
+    static cCenterName = "";
     static mostRecentItemsList = new Array();
     defaultorder = new Array();
+    retrievedWBSLevelTextBoxNames = new Array();
     sortedasc = new Array();
     sorteddsc = new Array();
     retrievedOrderAscending = new Array();

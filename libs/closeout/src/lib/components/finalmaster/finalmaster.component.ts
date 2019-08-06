@@ -23,11 +23,14 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.closeoutFacade.finalPricing$.pipe(takeWhile(() => this.alive)).subscribe(x=>{
         //making copy so component values are immutable and redux takes care of state change
+        //without the if, page gets f12 errors
+        if(x){
          this.materialPricingModel = {...x.materialPricing};
          this.laborPricingModel = {...x.laborPricing};
          this.rentalEquipmentPricingModel = {...x.rentalEquipmentPricing};
          this.generalExpensePricingModel = {... x.generalExpensePricing};
          this.subContractorsPricingModel =  {...x.subContractorsPricing};
+        }
     });
    }
 

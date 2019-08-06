@@ -25,6 +25,9 @@ export class ItemService {
   private systemsToUpdate: BehaviorSubject<SystemViewModel[]> = new BehaviorSubject(null);
   onSystemsToUpdate = this.systemsToUpdate.asObservable();
 
+  private allpicklistToUpdate: BehaviorSubject<PickListViewModel[]> = new BehaviorSubject(null);
+  onAllPicklistToUpdate = this.allpicklistToUpdate.asObservable();
+
   private picklistToUpdate: BehaviorSubject<PickListViewModel> = new BehaviorSubject(null);
   onPicklistToUpdate = this.picklistToUpdate.asObservable();
 
@@ -40,11 +43,23 @@ export class ItemService {
   private partsReordered: BehaviorSubject<boolean> = new BehaviorSubject(false);
   onPartsReorderd = this.partsReordered.asObservable();
 
+  private partCrudRequest: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  onPartCrudRequest = this.partCrudRequest.asObservable();
+
   private picklistsReordered: BehaviorSubject<boolean> = new BehaviorSubject(false);
   onPicklistsReorderd = this.picklistsReordered.asObservable();
 
   private systemsReordered: BehaviorSubject<boolean> = new BehaviorSubject(false);
   onSystemsReorderd = this.systemsReordered.asObservable();
+
+  private picklistDeleted: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  onPicklistDeleted = this.picklistDeleted.asObservable();
+
+  private picklistsPublished: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  onPicklistsPublished = this.picklistsPublished.asObservable();
+
+  private picklistsRevertChanges: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  onPicklistsRevertChanges = this.picklistsRevertChanges.asObservable();
 
   private selectedSchedule = new Subject<string>();
   private selectedFitting = new Subject<string>();
@@ -75,6 +90,10 @@ export class ItemService {
     this.systemsToUpdate.next(systems);
   }
 
+  allPicklistsSentToUpdate(picklists: PickListViewModel[]) {
+    this.allpicklistToUpdate.next(picklists);
+  }
+
   picklistSentToUpdate(picklist: PickListViewModel) {
     this.picklistToUpdate.next(picklist);
   }
@@ -91,12 +110,28 @@ export class ItemService {
     this.partsReordered.next(isReordered);
   }
 
+  partCheckCrud(isCruding: boolean) {
+    this.partCrudRequest.next(isCruding);
+  }
+
   picklistsCheckReordered(isReordered: boolean) {
     this.picklistsReordered.next(isReordered);
   }
 
   systemsCheckReordered(isReordered: boolean) {
     this.systemsReordered.next(isReordered);
+  }
+
+  picklistsCheckPublished(isPicklistsPublished: boolean) {
+    this.picklistsPublished.next(isPicklistsPublished);
+  }
+
+  picklistsCheckDeleted(isPicklistDeleted: boolean) {
+    this.picklistDeleted.next(isPicklistDeleted);
+  }
+
+  picklistsCheckRevertChanges(isPicklistRevertChagnes: boolean) {
+    this.picklistsRevertChanges.next(isPicklistRevertChagnes);
   }
 
   partCheckUnique(isUnique: boolean) {

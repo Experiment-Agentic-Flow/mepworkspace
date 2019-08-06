@@ -15,7 +15,7 @@ describe('Ungrouped Priced Items - Project total when Discount multiplier change
     const estimateName = generateUniqueName('PricedItemsProjectTotalDiscountChangeTests');
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
-    const fileName = 'E1.1 - Trimble WCO.pdf';
+    const fileName = 'E1.1 - Trimble WCO';
     const estimatesPage = new EstimatesPage();
     let expectedProjectTotal, totalPriceForRow1, totalPriceForRow2, totalPriceForRow3 = '';
     let rolledUpQuantityForRow1, rolledUpQuantityForRow3 = 0;
@@ -133,7 +133,7 @@ describe('Ungrouped Priced Items - Project total when Discount multiplier change
         deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that project total is correct when discount multiplier is changed when items are ungrouped', async () => {
+    it('Test01 - ensure that project total is correct when discount multiplier is changed when items are ungrouped', async () => {
         await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.DiscountMultiplier, '99.333');
 
         const newNetPriceForRow2 = formatNumber(dataArray[2].unitPrice * 99.333, '' + localisation, '1.2-2');
@@ -147,7 +147,7 @@ describe('Ungrouped Priced Items - Project total when Discount multiplier change
         expect(displayedProjectTotal).toEqual(expectedProjectTotal);
     })
 
-    it('Test 2 - ensure that correct project total is displayed when discount multiplier is changed when items are ungrouped', () => {
+    it('Test02 - ensure that correct project total is displayed when discount multiplier is changed when items are ungrouped', () => {
         expect(pricedItemsPage.getProjectTotal()).toEqual('$' + expectedProjectTotal);
     })
 })

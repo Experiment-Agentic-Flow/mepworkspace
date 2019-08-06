@@ -17,8 +17,6 @@ import {
   DxListModule,
   DxTextBoxModule,
   DxTooltipModule,
-
-
 } from 'devextreme-angular';
 
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
@@ -37,8 +35,9 @@ import { ScalesService } from './services/scales.service';
 import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.component';
 import { ShareModule } from '@hcworkspace/share';
 import { DrawingRotationComponent } from './components/drawing-rotation/drawing-rotation.component';
-import { DrawingselectComponent } from './components/drawingselect/drawingselect.component';
 import { UniqueDrawingNameValidatorDirective } from './components/drawing-list-item/unique-drawing-name.directive';
+import { ManageDrawingsComponent } from './components/manage-drawings/manage-drawings.component';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
 
 export const drawingRoutes: Route[] = [
   { path: '', component: DrawingComponent, canActivate: [MepAuthGuard] }
@@ -46,6 +45,7 @@ export const drawingRoutes: Route[] = [
 
 @NgModule({
   imports: [
+    FeatureToggleModule,
     ShareModule,
     FormsModule,
     CommonModule,
@@ -73,10 +73,10 @@ export const drawingRoutes: Route[] = [
   ],
   declarations: [
     DrawingSelectComponent, DrawingScaleComponent, DrawingRotationComponent, DrawingListComponent, FileUploadComponent, 
-    DrawingComponent, FileUploadComponent, DrawingListComponent, DrawingselectComponent,
-    DrawingListItemComponent, DrawingScaleComponent, DrawingRotationComponent, UniqueDrawingNameValidatorDirective],
+    DrawingComponent, FileUploadComponent, DrawingListComponent, DrawingSelectComponent,
+    DrawingListItemComponent, DrawingScaleComponent, DrawingRotationComponent, UniqueDrawingNameValidatorDirective, ManageDrawingsComponent],
   exports : [
-    DrawingSelectComponent, DrawingScaleComponent, DrawingRotationComponent, DrawingListComponent, FileUploadComponent, DrawingselectComponent
+    DrawingSelectComponent, DrawingScaleComponent, DrawingRotationComponent, DrawingListComponent, FileUploadComponent, DrawingSelectComponent
   ]
 
 })

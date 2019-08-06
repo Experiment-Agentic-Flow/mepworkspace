@@ -94,7 +94,26 @@ img {
   height: 32px;
 }
 
+.overflow-vertical-auto {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
 /* TODO: These should be part of the boostrap theme... I think */
+
+/* Default to no margin/padding for bootstrap row class */
+.row {
+  padding: 0;
+  margin: 0;
+}
+
+/* Default to no margin/padding for all bootstrap column classes */
+.col,
+[class*="col-"] {
+  padding: 0;
+  margin: 0;
+}
+
 input[type="text"] {
   border: 1px solid #eaeaef;
 }
@@ -122,4 +141,18 @@ input[type="text"][data-error-message] {
 
 .form-control.float {
   box-shadow: 0 2px 4px 0 rgba(0,0,0,0.2);
+}
+
+.dropdown-menu.float {
+  box-shadow: 0 0 6px 0 rgba(0,0,0,0.3);
+}
+
+.dropdown-item:hover {
+  background-color: #EAEAEF;
+}
+
+.dropdown-item.active {
+  background-color: #EAEAEF;
+  color: unset;
+  border-bottom: unset;
 }

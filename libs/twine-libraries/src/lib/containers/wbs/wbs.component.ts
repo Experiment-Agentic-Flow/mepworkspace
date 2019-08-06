@@ -1,0 +1,42 @@
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { LocalizationManager } from '../../common/localization/LocalizationManager';
+import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
+
+@Component({
+  selector: 'hcworkspace-wbs',
+  templateUrl: './wbs.component.html',
+  styleUrls: ['./wbs.component.scss']
+})
+export class WbsComponent implements OnInit, OnDestroy {
+  // Tuple of [text, value]
+  readonly breadcrumbItems: [string, string][] = [];
+  systemWbsSub: any;
+  isNewLevel: Boolean;
+  wbsTableName: string;
+  hierarchyLevelsApplied: number;
+
+  constructor(private systemWbsesFacade: SystemwbsesFacade) {}
+
+  ngOnInit() {
+    this.systemWbsSub = this.systemWbsesFacade.createdWbsType$.subscribe(createdWbsType => {
+      this.wbsTableName = createdWbsType[0].name;
+      this.hierarchyLevelsApplied = createdWbsType.length - 1;
+      this.setBreadcrumbs(this.wbsTableName);
+    });
+  }
+
+  ngOnDestroy() {
+    if (this.systemWbsSub) this.systemWbsSub.unsubscribe();
+  }
+
+  addLevel() {
+    this.isNewLevel = true;
+  }
+
+  setBreadcrumbs(libName: string) {
+    this.breadcrumbItems.clear();
+    // TODO: Use right path if other than libraries
+    this.breadcrumbItems.push([LocalizationManager.getElementText('Generic_Wbses'), '/libraries']);
+    this.breadcrumbItems.push([libName, '']);
+  }
+}

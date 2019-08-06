@@ -22,6 +22,7 @@ import { DropdownItem } from '../../common/BaseDropdown';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import {CosttypesettingsComponent} from '../costtypesettings/costtypesettings.component'
 import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
+import { BsComboBoxComponent } from "../../common/BsComboBoxComponent"
 
 describe('CosttypeRowComponent', () => {
   let component: CosttypeRowComponent;
@@ -53,7 +54,8 @@ describe('CosttypeRowComponent', () => {
         ComboTitleComponent,
         IconButtonComponent,
         PrimaryButtonComponent,
-        SidePanelComponent        
+        SidePanelComponent,
+        BsComboBoxComponent     
       ],
       imports: [RouterTestingModule, MatIconModule, FormsModule, StoreModule.forRoot({})],
       providers: [{ provide: Store }, { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub }]
@@ -88,22 +90,14 @@ describe('CosttypeRowComponent', () => {
     expect(component.name.errorCode).toBe('FieldDataError_FieldMustBeMoreChars');
   });
 
-  it("can't create cost category w/o alphanumeric", () => {
-    component.name.value = ']%^&*$';
-    component.validateNameKey();
-    fixture.detectChanges();
-    expect(component.name.errorCode).toBeTruthy();
-    expect(component.name.errorCode).toBe('FieldDataError_FieldMustBeSpecial');
-  });
-
   it('should have required UI items', () => {
     const helper = new TestHelper(fixture.debugElement);
     helper.mustHaveIds(['cost-type-more-menu']);
   });
 
-  it('should not create cost category name with more than 100 characters', () => {
-    // Entered 101 characters
-    component.name.value = 'abcdefghijklmnopqrstuvwxyz1234567abcdefghijklmnopqrstuvwxyz1234567abcdefghijklmnopqrstuvwxyz123456789';
+  it('should not create cost category name with more than 35 characters', () => {
+    // Entered 36 characters
+    component.name.value = 'abcdefghijklmnopqrstuvwxyz1234567abc';
     component.validateNameKey();
     fixture.detectChanges();
     expect(component.name.errorCode).toBeTruthy();

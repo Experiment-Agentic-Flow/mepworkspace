@@ -19,5 +19,5 @@ export class ItemDto {
     isAssemblyHeader: boolean;
     formulaId: string;
     costs: { [costTypeCode: string] : CostDto; };
-    workBreakdownIds: { [wbsTypeCode: string] : string; };
+    workBreakDownIds: { [wbsTypeCode: string] : string; };
 }

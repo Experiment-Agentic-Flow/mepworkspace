@@ -56,7 +56,7 @@ export class SeedDataUtils {
 
   }
 
-  async seedDaataForEstimate(estimate: Estimate, drawing: string, data: Takeoff[]) {
+  async seedDataForEstimate(estimate: Estimate, drawing: string, data: Takeoff[]) {
     if (!this.accessToken) { throw new Error('You must login first.'); }
 
     const drawingName = drawing.slice(0,-4);
@@ -75,7 +75,7 @@ export class SeedDataUtils {
 
     console.log(`Deleting ${estimates.length} estimates...`);
     for(let i = 0; i < estimates.length; i++) {
-      await this.delete(`${this.estimatesUrl}/${estimates[i].id}`);
+      //await this.delete(`${this.estimatesUrl}/${estimates[i].id}`);
     }
   }
 

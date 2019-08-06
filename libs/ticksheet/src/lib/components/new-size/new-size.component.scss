@@ -4,10 +4,50 @@
 }
 
 .create-size-buttons dx-button {
-    width: 148px;
+    width: 167px;
     height: 40px;
 }
 
 #buttonSizeSave {
     margin-left: auto;
 }
+
+.labelX {
+    color: #D0D0D7;
+    padding: 0;
+    padding-top: 20px;
+}
+
+::ng-deep form #newSizeForm .dx-item .dx-item-content .dx-first-col {
+    padding-right: 0px;
+}
+
+::ng-deep form #newSizeForm .dx-item .dx-item-content .dx-item .dx-item-content .form-row {
+    margin-bottom: 0px;
+}
+
+::ng-deep #newSizeForm .dx-field-item-content{
+    height:32px;
+    outline: none;
+  
+    & .dx-texteditor {
+        height:32px;
+        border: none;
+  
+        & .dx-texteditor-container {
+          height: 32px;
+  
+          & input.dx-texteditor-input {
+            height:32px;
+            min-height: 32px;
+  
+            border: 1px solid #E2E2E7;
+            border-radius: 0px;
+  
+            &:focus{
+                border-bottom: 2px solid #197CB6;
+            }
+        }
+      }
+    }
+  }

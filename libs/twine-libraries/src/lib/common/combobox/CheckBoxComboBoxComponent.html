@@ -2,15 +2,16 @@
 <!--<label for="{{id}}" *ngIf="includeMagicLabel" class="magic-label" id="{{id}}Label">{{showMagicLabel ? label : "&nbsp;"}}</label>-->
 <!-- Relative position is REQUIRED to position and scroll the dropdown -->
 <div id="divCombo" style="height: 100%; background-color: transparent; position: relative" tabindex="0" (keydown)="onKeyDown($event)" (keyup)="onKeyUp($event)" (focusout)="onFocusOut($event)">
-    <div id="{{id}}" contenteditable="false" class="flexColumnContainer" [ngClass]="(changeStyle)?'align-items':'align-item'" style="display: flex; outline-width: 0px; align-items: center;"
+    <div id="{{id}}" contenteditable="false" class="d-flex flex-row w-100" [ngClass]="(changeStyle)?'align-items':'align-item'" style="display: flex; outline-width: 0px; align-items: center;"
          (click)="onClick()" title="{{title}}">
-        <div class="flexColumnFill useEllipses">
-            <span class="selectedText-dropdown-lesspadding role">
+        <div class="flex-column useEllipses w-100 d-flex justify-content-between">
+            <span class="selectedText-Dropdwn">
                 <span [ngClass]="(isSelected)?'selected-Text':''" title="{{selectedText}}" data-placement="top">{{selectedText}}</span>
             </span>
         </div>
-        <div [ngClass]="(textStyle)?'combo-icon-medium':'combo-icon'" class="flexColumnStatic" style="cursor: pointer;">
-            <mat-icon *ngIf="icon" [svgIcon]="icon" [ngClass]="[(textStyle)?'svg-icon-medium':'', (changeStyle)?'change-iconColor':'']"></mat-icon>
+        <div [ngClass]="(textStyle)?'combo-icon-medium':'combo-icon'" class="flex-column d-flex justify-content-between" style="cursor: pointer; margin-right: 7px">
+            <mat-icon *ngIf="!fontIcon && icon" [svgIcon]="icon" [ngClass]="[(textStyle)?'svg-icon-medium':'', (changeStyle)?'change-iconColor':'']"></mat-icon>
+            <div *ngIf="fontIcon" style="font-size: 24px; margin-left: 2px"><i [ngClass]="'ticons ticons-' + icon"></i></div>
         </div>
     </div>
     <div id="{{id}}Suggestions" class="dropdown-list" [hidden]="!visible">

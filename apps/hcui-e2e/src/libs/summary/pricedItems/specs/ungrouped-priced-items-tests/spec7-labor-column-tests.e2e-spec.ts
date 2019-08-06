@@ -14,7 +14,7 @@ describe('Ungrouped Priced Items - Labor column Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
-    const fileName = 'E1.1 - Trimble WCO.pdf';
+    const fileName = 'E1.1 - Trimble WCO';
     const estimatesPage = new EstimatesPage();
     const dataArray = [
         {
@@ -115,34 +115,34 @@ describe('Ungrouped Priced Items - Labor column Tests', () => {
        deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that "Labor (hrs)" grid cell is editable', () => {
+    it('Test01 - ensure that "Labor (hrs)" grid cell is editable', () => {
         pricedItemsPage.isGridCellEditable(0, PricedItemsGridColumns.Labor).then((gridCellIsEditable) => {
             expect(gridCellIsEditable).toBe(true);
         })
     })
 
-    it('Test 2 - ensure that "Labor (hrs)" can be 0', async () => {
+    it('Test02 - ensure that "Labor (hrs)" can be 0', async () => {
         await pricedItemsPage.enterNewValueInGridCell(3, PricedItemsGridColumns.Labor, '0.000')
         const displayedLabor = await pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.Labor);
         expect(displayedLabor).toEqual('0.000');
     })
 
-    it('Test 3 - ensure that cancel changes icon is displayed when "Labor (hrs)" is set to -1', async () => {
+    it('Test03 - ensure that cancel changes icon is displayed when "Labor (hrs)" is set to -1', async () => {
         await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.Labor, '-1.00')
         expect(pricedItemsPage.isCancelChangesIconDisplayed()).toBeTruthy();
     })
 
-    it('Test 4 - ensure that invalid error message is displayed when "Labor (hrs)" is set to -1', () => {
+    it('Test04 - ensure that invalid error message is displayed when "Labor (hrs)" is set to -1', () => {
         expect(pricedItemsPage.isInvalidValueErrorMessageDisplayed()).toBeTruthy();
     })
 
-    it('Test 5 - ensure that invalid error message text is correct when "Labor (hrs)" is set to -1', async () => {
+    it('Test05 - ensure that invalid error message text is correct when "Labor (hrs)" is set to -1', async () => {
         const errorMessage = await pricedItemsPage.getErrorMessageText();
         expect(errorMessage).toEqual('Labor must be a value of 0.0 or greater');
         await pricedItemsPage.clickCancelChangesIcon();
     })
 
-    it('Test 6 - ensure that labor grid cell is highlighted when edited', async () => {
+    it('Test06 - ensure that labor grid cell is highlighted when edited', async () => {
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, '0.750');
         expect(pricedItemsPage.isCorrectTextColorDisplayedForCellValue(0, PricedItemsGridColumns.Labor)).toBeTruthy();
     })

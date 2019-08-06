@@ -1,0 +1,98 @@
+<!-- <div [ngClass]="wbs.isNewParentWbs ? 'row-header-new' : 'row-header'"> -->
+<div>
+  <div
+    class="row align-items-center w-100 ml-0"
+    style="height: 56px; font-size: 14px; border-bottom: 1px solid #E2E2E7;"
+  >
+    <div class="col-2">
+      <div class="row">
+        <div class="col-auto">
+          <icon-button
+            fontIcon="true"
+            icon="chevron_right"
+            pressedIcon="chevron_down"
+            [shouldShowCircle]="true"
+            style="position: relative"
+          >
+          </icon-button>
+        </div>
+
+        <div class="wbs-text-medium col p-0">
+          {{ wbsLevel.name.value }}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-2">
+      <text-input
+        #textCode
+        [id]="'wbs-code-' + wbs.id"
+        [textInput]="code"
+        bind-placeHolder="'Specify code...'"
+        i18n-bind-placeHolder="Placeholder for wbs code@@WbsItemRowComponent_wbsCodePlaceholder"
+        [maxLength]="wbsCodeMaxLength + 1"
+        [isCssMedium]="true"
+        [backgroundColor]="getColor"
+        [cssBorderBottom]="borderBottom"
+        [title]="toolTipWbsCode"
+        [isCssNoBorder]="true"
+        [escapeKeyReverts]="true"
+        (onEditingCompletedEvent)="applyNameChanges()"
+        data-role="tagsinput"
+      >
+      </text-input>
+    </div>
+
+    <div class="col-4" style="width: 294px; padding-left: 1.5rem;">
+      <text-input
+        #textDescription
+        [id]="'wbs-desc-' + wbs.id"
+        [textInput]="description"
+        bind-placeHolder="'Add description...'"
+        i18n-bind-placeHolder="Placeholder for wbs description@@WbsItemRowComponent_wbsDescriptionPlaceholder"
+        [maxLength]="wbsDescriptionMaxLength + 1"
+        [isCssMedium]="true"
+        [backgroundColor]="getColor"
+        [cssBorderBottom]="borderBottom"
+        [title]="toolTipWbsDescription"
+        [isCssNoBorder]="true"
+        [escapeKeyReverts]="true"
+        (onEditingCompletedEvent)="applyNameChanges()"
+        data-role="tagsinput"
+      >
+      </text-input>
+    </div>
+    <div class="col-2">
+      <div id="cost-types" style="height: 38px; cursor: pointer; margin-left: 10px;">
+        <combo-box
+          #comboBoxUnit
+          [id]="'wbs-unit-' + wbs.id"
+          [userOption]="false"
+          [isSelected]="true"
+          [includeMagicLabel]="false"
+          bind-placeHolder="'Select a unit...'"
+          icon="wizard:chevrondown"
+          [source]="units"
+          [itemListWidth]="'590px'"
+          [changeStyle]="true"
+          [disabled]="false"
+          [cssBorderBottom]="borderBottom"
+          [isErrorchangeStyle]="true"
+          textAlign="left"
+        >
+        </combo-box>
+      </div>
+    </div>
+    <div class="col-1 h-100" style="display: flex; align-items: center; justify-content: center">
+      <div *ngIf="wbsLevel.id < 2" style="display: flex; cursor: pointer;" (click)="addChildLevels()">
+        <i class="ticons ticons-add_circle pr-1" style="font-size: 21px; color: #176aaf"></i>
+        <span>Level {{ wbsLevel.id + 1 }}</span>
+      </div>
+    </div>
+
+    <div class="col-1 pr-1 pl-0" style="float: right; cursor: pointer; text-align: right;">
+      <!-- TODO: More Button -->
+      <!-- <more-menu id="cost-type-more-menu" [items]="moreMenuItemsToDisplay" (onItem)="moreClicked($event)"></more-menu> -->
+    </div>
+  </div>
+</div>

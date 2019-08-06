@@ -7,12 +7,14 @@ import { browser } from "protractor";
 import { LoginPage } from "../pageObjects/loginPage";
 import { protractor } from "protractor/built/ptor";
 import { MyGlobals } from "../../globals";
+import { LeftNavigationPanel } from '../pageObjects/leftNavigationPanel';
 import { ItemsAssemblies } from "../pageObjects/itemsAssembliesPage";
 
 const itemsAssembliesPage = new ItemsAssemblies;
 const navigationHelper = new NavigationHelper();
 const browserWaitHelper = new BrowserWaitHelper();
 const common = new Common();
+const leftNavigationPanel = new LeftNavigationPanel();
 const params = browser.params;
 const loginPage = new LoginPage();
 const libraries = new Libraries();
@@ -168,29 +170,29 @@ describe("Verify the cost library section", () => {
     });
 
     it("User should be able to navigate to cost libraries landing page from cost library items page", () => {
-        itemsAssembliesPage.costLibrariesLink.click();
+        leftNavigationPanel.librariesLink.click();
     });
 
     it('Verify that the newly created cost library is in offline state', () => {
-        expect(libraries.disableCostLibraryIcon.last().isDisplayed()).toBeTruthy();
+        expect(libraries.disableCostLibraryIcon.first().isDisplayed()).toBeTruthy();
     });
 
     it('Verify the more menu options of the newly created cost library which is in offline state', () => {
-        common.compareDropDownMenuItemsWithExpectedListItems(libraries.moreButton.get(1), libraries.moreMenu, libraries.moreMenuItems, jsonCostLibrarySectionData.dropDownListItems.moreMenu)
+        common.compareDropDownMenuItemsWithExpectedListItems(libraries.moreButton.first(), libraries.moreMenu, libraries.moreMenuItems, jsonCostLibrarySectionData.dropDownListItems.moreMenu)
     })
 
     it('Enable library sharing for the newly created cost library', () => {
-        libraries.moreButton.get(1).click();
+        libraries.moreButton.first().click();
         libraries.moreMenuItems.get(0).click();
         expect(libraries.costLibrarySnackbar.isDisplayed()).toBeTruthy();
     })
 
     it('Verify that the newly created cost library tile changes to display its online status', () => {
-        expect(libraries.enableCostLibraryIcon.last().isDisplayed()).toBeTruthy();
+        expect(libraries.enableCostLibraryIcon.first().isDisplayed()).toBeTruthy();
     })
 
     it('Verify the more menu options of the newly created cost library after enabling the library sharing', () => {
-        common.compareDropDownMenuItemsWithExpectedListItems(libraries.moreButton.get(1), libraries.moreMenu, libraries.moreMenuItems, jsonCostLibrarySectionData.dropDownListItems.sharedLibraryMoreMenu)
+        common.compareDropDownMenuItemsWithExpectedListItems(libraries.moreButton.first(), libraries.moreMenu, libraries.moreMenuItems, jsonCostLibrarySectionData.dropDownListItems.sharedLibraryMoreMenu)
     })
 
     it('Create another cost library', () => {
@@ -198,42 +200,42 @@ describe("Verify the cost library section", () => {
     });
 
     it("User should be able to navigate to cost libraries landing page from cost library items page", () => {
-        itemsAssembliesPage.costLibrariesLink.click();
+        leftNavigationPanel.librariesLink.click();
     });
 
     it('Verify that the newly created cost library is in offline state', () => {
-        expect(libraries.disableCostLibraryIcon.last().isDisplayed()).toBeTruthy();
+        expect(libraries.disableCostLibraryIcon.first().isDisplayed()).toBeTruthy();
     });
 
     it('Verify the more menu options of the newly created cost library which is in offline state', () => {
-        common.compareDropDownMenuItemsWithExpectedListItems(libraries.moreButton.get(1), libraries.moreMenu, libraries.moreMenuItems, jsonCostLibrarySectionData.dropDownListItems.moreMenu)
+        common.compareDropDownMenuItemsWithExpectedListItems(libraries.moreButton.first(), libraries.moreMenu, libraries.moreMenuItems, jsonCostLibrarySectionData.dropDownListItems.moreMenu)
     })
 
     it('Verify that the user is able to disable library sharing', () => {
-        libraries.moreButton.get(2).click();
+        libraries.moreButton.get(1).click();
         libraries.moreMenuItems.get(0).click();
         expect(libraries.costLibrarySnackbar.isDisplayed()).toBeTruthy();
-        expect(libraries.disableCostLibraryIcon.get(2).isDisplayed()).toBeTruthy();
+        expect(libraries.disableCostLibraryIcon.get(1).isDisplayed()).toBeTruthy();
     })
 
     it('Verify that the confirmation dialog box is displayed upon selecting delete option from more menu', () => {
-        libraries.moreButton.get(2).click();
+        libraries.moreButton.first().click();
         libraries.moreMenuItems.get(1).click();
-        expect(libraries.confirmationDialogBox.get(1).isDisplayed()).toBeTruthy();
+        expect(libraries.confirmationDialogBox.first().isDisplayed()).toBeTruthy();
     })
 
     it('Verify the UX of confirmation dialog box', () => {
-        expect(libraries.dialogBoxTitle.get(1).getText()).toBe(jsonCostLibrarySectionData.confirmationDialogBox.title);
-        expect(libraries.dialogBoxDescription.get(1).getText()).toBe(jsonCostLibrarySectionData.confirmationDialogBox.description);
-        expect(libraries.typeDeleteLabel.get(1).getText()).toBe(jsonCostLibrarySectionData.confirmationDialogBox.label);
+        expect(libraries.dialogBoxTitle.first().getText()).toBe(jsonCostLibrarySectionData.confirmationDialogBox.title);
+        expect(libraries.dialogBoxDescription.first().getText()).toBe(jsonCostLibrarySectionData.confirmationDialogBox.description);
+        expect(libraries.typeDeleteLabel.first().getText()).toBe(jsonCostLibrarySectionData.confirmationDialogBox.label);
     })
 
     it("By default, delete button should be in disabled state and cancel button should be enabled state", () => {
-        expect(libraries.deleteButton.get(1).isEnabled()).toBe(false);
+        expect(libraries.deleteButton.first().isEnabled()).toBe(false);
     })
 
     it('Upon clicking cancel, confirmation dialog box should disappear', () => {
-        libraries.cancelButton.get(1).click();
+        libraries.cancelButton.first().click();
     })
 
     it('Delete button should be enabled upon typing delete in the delete text box', () => {
@@ -264,7 +266,7 @@ describe("Verify the cost library section", () => {
         })
     })
 
-    it('Make sure that the more button of the last existing cost library do not have delete opton', () => {
-        common.compareDropDownMenuItemsWithExpectedListItems(libraries.moreButton.get(1), libraries.moreMenu, libraries.moreMenuItems, jsonCostLibrarySectionData.lastExistingCostLibrary);
-    })
+    // it('Make sure that the more button of the last existing cost library do not have delete opton', () => {
+    //     common.compareDropDownMenuItemsWithExpectedListItems(libraries.moreButton.get(1), libraries.moreMenu, libraries.moreMenuItems, jsonCostLibrarySectionData.lastExistingCostLibrary);
+    // })
 });

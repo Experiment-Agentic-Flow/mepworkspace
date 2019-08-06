@@ -1,10 +1,11 @@
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { Component, OnInit, Input, EventEmitter, Output, OnDestroy, ViewChild } from '@angular/core';
-import { LaborPayloadModel, IndirectLaborCrewItemModel, CloseoutFacade, NewIndirectLaborCrewItemModel, UpdatablePropertyNamesLabor, LaborRateType, CloseoutService } from '@hcworkspace/persist';
+import { LaborPayloadModel, IndirectLaborCrewItemModel, CloseoutFacade, NewIndirectLaborCrewItemModel, UpdatablePropertyNamesLabor } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { map, takeWhile } from 'rxjs/operators';
 import { DxDataGridComponent } from 'devextreme-angular';
+import * as _ from 'lodash';
 
 @Component({
   selector: 'mep-indirectlabor',
@@ -42,6 +43,7 @@ export class IndirectlaborComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.closeoutFacade.LaborLandingShow(false);
     this.closeoutFacade.DirectLaborTotalsShow(false);
+
     this.dataSource$ = this.closeoutFacade.labor$.pipe(
       map(data => new DataSource({
         store: new ArrayStore({
@@ -52,8 +54,8 @@ export class IndirectlaborComponent implements OnInit, OnDestroy {
       }))
     );
 
-    this.closeoutFacade.labor$.pipe( takeWhile(() => this.alive )).subscribe(x=>{
-      this.updatedLaborPayload =  {...x};
+    this.closeoutFacade.labor$.pipe(takeWhile(() => this.alive)).subscribe(x => {
+      this.updatedLaborPayload = _.cloneDeep(x);
     });
   }
 
@@ -64,7 +66,6 @@ export class IndirectlaborComponent implements OnInit, OnDestroy {
 
   dataSourceDeleting(index: number) {
     this.updatedLaborPayload.indirectLaborCrewItemList[index].delete = true;
-    this.updatedLaborPayload.rateType =  LaborRateType.Crew;
     this.saveLabor.emit(this.updatedLaborPayload);
   }
   dataSourceUpdating(key: string, update: Partial<Pick<IndirectLaborCrewItemModel, UpdatablePropertyNamesLabor>>) {
@@ -98,26 +99,15 @@ export class IndirectlaborComponent implements OnInit, OnDestroy {
         }
        
     }
-    this.updatedLaborPayload.rateType =  LaborRateType.Blended;
     this.saveLabor.emit(this.updatedLaborPayload);
   }
 
   addLabor() {
-    this.updatedLaborPayload.rateType =  LaborRateType.Blended;
     this.updatedLaborPayload.indirectLaborCrewItemList.push(this.newIndirectLaborCrewItemModel);
     this.saveLabor.emit(this.updatedLaborPayload);
     this.added = true;
   }
  
-
-  onCellPrepared(e) {
-    if (e.rowType === 'data' && (e.column.dataField === 'hourlyCost'
-    || e.column.dataField === 'total')) {
-      e.cellElement.bgColor = '#f7f8fa';
-    }
-  }
- 
-
   onEditorPreparing(e) {
     if(e.parentType === "dataRow"){
              

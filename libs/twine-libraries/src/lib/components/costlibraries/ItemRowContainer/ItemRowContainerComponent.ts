@@ -1,6 +1,6 @@
-import { Component, Input, ViewChild, OnInit, Output, EventEmitter, OnChanges, SimpleChanges } from "@angular/core"
+import { Component, Input, ViewChild, OnInit, Output, EventEmitter, OnChanges, OnDestroy, SimpleChanges } from "@angular/core"
 import { TabsComponent } from "../../../common/tabs/TabsComponent"
-import { Selected } from "../ItemsContainer/ItemsContainerComponent";
+import { Expanded } from "../ItemsContainer/ItemsContainerComponent";
 import { DropdownItem } from '../../../common/BaseDropdown';
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { ItemVM as Item, ItemVM } from "apps/twineui/src/app/viewModel/item";
@@ -11,9 +11,12 @@ import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 import { ItemRow, GrandCostItem } from "../ItemRowContainer/item-row";
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
+//import { ItemRowService } from '../../../utils/row-helper/row-helper';
 import { RowHelper, RowHelperColors } from '../../../utils/row-helper/row-helper';
-import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
-import { Subject } from "rxjs";
+import { Subject, Observable, Subscription } from "rxjs";
+import { Key } from "wijmo/wijmo";
+import { WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
+import { ItemUpdate } from "../ItemRowContainer/item-row";
 
 @Component({
     selector: "item-row-container",
@@ -22,43 +25,50 @@ import { Subject } from "rxjs";
         "./ItemRowContainerComponent.css"
     ]
 })
-export class ItemRowContainerComponent implements OnInit, OnChanges {
-    private itemUpdateSub: any;
+export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
+    //private itemUpdateSub: any;
 
     // Mainly for test
     @ViewChild(TabsComponent) tabsComp: TabsComponent;
     //@Input() isExpanded = false;
     @Input() library: LibraryDataVM;
-    @Input() selected: Selected;
+    @Input() selectedChipWbsTypes: WbsTypeVM[];
+    @Input() expanded: Expanded;
     @Input() itemRow: ItemRow;
     //@Input() item: Item;
     @Input() itemColumnInfos: {fieldName: string, width: string}[];  //optional
-    @Input() testItemUniqueItemCode: {exists: (value: string) => boolean}; 
+    @Input() testItemUniqueItemCode: {exists: (value: string) => boolean};
+    @Input() updated$: Observable<ItemUpdate<Item>>;    
     @Output() fieldChanged = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object}>();
     @Output() itemAdded = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem}>();
     @Output() itemDeleted = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem}>();
     @Output() itemDuplicated = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem}>();
+    @Output() itemExpandedOrCollapsed = new EventEmitter<{itemRow: ItemRow, isExpanded: boolean}>();
     
     collapseChildWbsLists: Subject<any> = new Subject();
+
+    public menuItems: DropdownItem[] = [];
+    public unitSearchProvider; // TODO
+    public item: Item;
+    //public systemCostTypes: CostType[] = [];
+    private _updatedSubscription: Subscription;
+    private nameof = <T>(name: keyof T) => name;
+
+    constructor(private rowHelper: RowHelper) {//}, private itemRowService: ItemRowService){}
+    }
 
     collapseWbsLists(dummy: any) {
         this.collapseChildWbsLists.next(1);
     }
-    
-    menuItems: DropdownItem[] = [];
-    private _itemRow: ItemRow;
-    public unitSearchProvider; // TODO
-    public item: Item;
-    //public systemCostTypes: CostType[] = [];
-    private nameof = <T>(name: keyof T) => name;
-
-    constructor(private rowHelper: RowHelper, private itemService: CostLibraryItemService){}
 
     ngOnChanges(changes: SimpleChanges) {
         //console.log("ItemRowContainerComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
         //if (Object.keys(changes).any(key => key == this.nameof<ItemRowContainerComponent>("itemRow")))
             this.initFromInputs();
         
+        if (changes[this.nameof<ItemRowContainerComponent>("updated$")])
+            this.initFromUpdated();
+
         if (changes["itemRow"] && changes["itemRow"].currentValue){
             this.menuItems.clear();
 
@@ -74,6 +84,10 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
         }
     }
  
+    ngOnDestroy() {
+        this.unsubscribeUpdated();
+    }
+
     initFromInputs() {
         this.item = undefined;
         if (this.itemRow)
@@ -82,8 +96,54 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
         //this.systemCostTypes = this.library.systemCostTypes;
     }
 
+    unsubscribeUpdated() {
+        // because we are using virtual scrolling, we have to be prepared to reload when a new item is switched in  
+        if (this._updatedSubscription) {
+            this._updatedSubscription.unsubscribe();       
+            this._updatedSubscription = undefined;
+        }
+    }
+
+    initFromUpdated() {
+      this.unsubscribeUpdated();
+      
+        if  ( ! this.updated$)
+            return;
+
+        this._updatedSubscription = this.updated$.subscribe(update => {
+            if (update.item === this.item) {
+                if (update.fieldName === this.nameof<Item>("id")) {
+                    this.itemWasCreated();
+                }
+            }
+        },
+        error => {
+            console.log(error);
+        });
+    }
+
+    emergencyShutOffValveForTests = false;
+    
+    tabContentHeight(id: string) {
+        if (this.emergencyShutOffValveForTests)
+            return "0px";
+
+        let div = document.getElementById(id);
+        if (div) {
+            let client = window.innerHeight;
+            let top = div.getBoundingClientRect().top;
+
+            //the bottom should be 32 pixels up from the bottom of the interior of the browser window
+            let height = Math.max(0, client - top - 32);
+
+            return height + "px";
+        }
+
+        return "0px";
+    }
+
     get id() {
-        return this.item ? `irc${this.item.id}` : "none";
+        return this.item ? `irc${this.item.id}${(this.itemRow && this.isExpanded) ? 'exp' : ''}` : "none";
     }
 
     get wbsKeys() {
@@ -96,32 +156,59 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
         return this.library.wbsTypes;
     }
 
-    // TODO: Need ItemRow as view model of ItemDto or move isSelected (and others) to ItemDto
-    //isSelected = false;
+    get isExpanded(): boolean {
+        return this.expanded && this.expanded.itemRow === this.itemRow;
+    }
 
     ngOnInit(){
     }
 
-    ngOnDestroy() {
-        if (this.itemUpdateSub)
-          this.itemUpdateSub.unsubscribe();
+    onExpandKeyUp(event: KeyboardEvent) {
+        if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+            this.onExpandCollapseClick();
+        }
     }
-    
-    onExpandCollapseClick() {
-        //this.isExpanded = !this.isExpanded;
-        //this.isSelected = true;
-        //this.selected.item = this.isExpanded ? this.item : null;
 
-        if (! this.selected.itemRow) {
+    onExpandCollapseClick() {
+        if (this.itemRow.item.isNewRow) return;
+        
+        //this.isExpanded = !this.isExpanded;
+        //this.selected.item = this.isExpanded ? this.item : null;
+        const expanding =  ! this.expanded.itemRow
+        if (expanding) {
             //let div = document.getElementById("items-list");
             //let scrollTop = div.scrollTop;
             //this.selected.scrollY = scrollTop;
-            this.selected.itemRow = this.itemRow;
-            this.selected.itemRow.isExpanded = true;
+
+            //this copy of the itemRow is so we don't expand the itemRow of the item in the list.
+            //we only want to expand the item in the form
+            //const itemRow = new ItemRow(this.item, this.itemRow.collections, this.itemRow.jobCostCategoryWbsItems);
+            //itemRow.isExpanded = true;
+
+            this.expanded.itemRow = this.itemRow;
+            //this.expanded.itemRow.isExpanded = true;
+            this.rowHelper.hilitingRow = this.item;
+            //this.itemRowService.expandedItemRow = this.itemRow;
+            if (this.itemExpandedOrCollapsed)
+                this.itemExpandedOrCollapsed.emit({itemRow: this.itemRow, isExpanded: true});
         }
         else {
-            this.selected.itemRow.isExpanded = false;
-            this.selected.itemRow = null;
+            this.rowHelper.hilitingRow = undefined;
+            //this.itemRowService.collapsedRow = this.expanded.itemRow;
+            //this.expanded.itemRow.isExpanded = false;
+            this.expanded.itemRow = null;
+            if (this.itemExpandedOrCollapsed)
+                this.itemExpandedOrCollapsed.emit({itemRow: this.itemRow, isExpanded: false});
+        }
+    }
+
+    setCollapseExpandState(isExpanded: boolean) {
+        if (isExpanded) {
+            this.expanded.itemRow = this.itemRow;
+            //this.expanded.itemRow.isExpanded = true;
+        } else {
+            //this.expanded.itemRow.isExpanded = false;
+            this.expanded.itemRow = null;
         }
     }
 
@@ -258,6 +345,10 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
         this.fieldChanged.emit({itemRow: itemRow, item: grandCostItem, values: values});
     }
 
+    itemWasCreated() {
+        this.menuItems[0].visible = true;      
+    }
+
     // looks like we will be gwtting rid of this and use the service at the source of the change instaed
     costItemAdded(itemRow: ItemRow, costType: CostType) {
         // const costItem = new CostItem();
@@ -306,11 +397,11 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
         const fieldName = values["fieldName"];
         
         if (fieldName === this.nameof<Item>("id")){
-            this.menuItems[0].visible = true;
+            this.itemWasCreated();
             // Relay the message
             this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, values: values});
             // TODO: Disable inputs if pending delete/duplicate?
-        } else if (fieldName === this.nameof<Item>("code")){
+        } else {
             // Relay the message
             this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, values: values});
         }
@@ -328,15 +419,17 @@ export class ItemRowContainerComponent implements OnInit, OnChanges {
     }
 
     onMouseEnter() {
-        this.rowHelper.hoveringRow = this.item;
+        if ( ! this.isExpanded)
+            this.rowHelper.hoveringRow = this.item;
     }
 
     onMouseLeave() {
-        this.rowHelper.hoveringRow = undefined;
+        if ( ! this.isExpanded)
+            this.rowHelper.hoveringRow = undefined;
     }
 
     get bgColor(){
-        if (this.item.id == undefined)
+        if (this.item.isNewRow)
             return RowHelperColors.newState;
 
         if (this.rowHelper.isHiliting(this.item))

@@ -2,6 +2,20 @@
     background-color: white;
 }
 
+.bs-combo {
+    border: 0;
+    outline: none;
+}
+.bs-combo:focus {
+    background: #e2e2e7 !important;
+    border-bottom: 3px solid #009ad9;
+}
+/* To use it, set data-error-message="XXX" in elem applying this class; and it others if multiple */
+.bs-combo[data-error-message] {
+    background: #e2e2e7 !important;
+    border-bottom: 3px solid #e72b2d;
+}
+
 .combo-icon {
     color: black;
     height: 24px;
@@ -12,24 +26,17 @@
 
 .placeholder-text {
     font-style: italic;
-    white-space: nowrap;
     color: #9D9DA6;
 }
 
 .selected-text {
     font-style: inherit;
-    white-space: nowrap;
 }
 
-.align-item {
-    display: flex;
-    outline-width: 0px;
-    align-items: center;
-    padding: 6px 12px;
-}
-
-.bs-combo:focus {
-    outline: none;
-    border: 0px solid #e2e2e7;
-    background: #e2e2e7 !important;
+.dropdown-Row {
+    height: 37px;
+    color: #363545;
+    font-family: "Open Sans";
+    font-size: 14px;
+    /* min-width: 150px; */
 }

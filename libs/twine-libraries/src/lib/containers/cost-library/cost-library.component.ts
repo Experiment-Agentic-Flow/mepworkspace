@@ -1,43 +1,40 @@
 import { Component, OnDestroy, OnInit, ViewChild, Input } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { CostDto } from "apps/twineui/src/app/dto/cost";
-import { CostCenterDto } from "apps/twineui/src/app/dto/costcenter";
-import { ItemDto } from 'apps/twineui/src/app/dto/item';
+// TODO: Add common to paths
+import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
+import { LibraryDto } from "apps/twineui/src/app/dto/library";
+import { CostCenterDto } from "apps/twineui/src/app/dto/costcenter";
 import { CostVM } from "apps/twineui/src/app/viewModel/cost";
 import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
 import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
-import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { WbsVM } from "apps/twineui/src/app/viewModel/wbs";
 import { WbsTypeDto } from "libs/twine-persist/src/lib/wbses/models/wbstype.model"
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
-import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costtype-row/costtype-templates';
+import { CostLibraryNameValidator } from "../../components/costlibraries/create/create.component";
 import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
-import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
+import { CosttypeService } from 'libs/twine-persist/src/lib/costtypes/services/costtypes.service';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { WbsService } from 'libs/twine-persist/src/lib/wbses/services/wbs.service';
 import { WbsTypeService } from 'libs/twine-persist/src/lib/wbses/services/wbstype.service';
-import { tap, catchError } from 'rxjs/operators';
 import { LocalizationManager } from "../../common/localization/LocalizationManager";
-import { TextInputComponent } from '../../common/textinput/TextInputComponent';
 import { TextInputLogic } from "../../common/textinput/TextInputLogic";
-import { ChipSelection, Type2ChipConfig } from '../../components/costlibraries/chip/ChipComponent';
+import { ChipSelection, FilterChipConfig } from '../../components/costlibraries/chip/ChipComponent';
+import { ChipPanelService } from "../../components/costlibraries/chip-panel/chip-panel-service"
 import { ItemsContainerComponent } from "../../components/costlibraries/ItemsContainer/ItemsContainerComponent";
 import { FieldUtils } from '../../utils/fieldutils/fieldutils';
-import { forkJoin, of } from 'rxjs';
+import { forkJoin } from 'rxjs';
 import * as fc from "../../common/filters/filter-conditions"
 import { FilterSource } from "../../common/filters/filter-source"
-import { Guid } from 'guid-typescript';
-import { DataEntryLogic, DataEntryInfo, DataEntryMode } from '../../common/DataEntryLogic';
-import { DataType } from 'wijmo/wijmo';
-
+import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 
 @Component({
   selector: 'hcworkspace-cost-library',
   templateUrl: './cost-library.component.html',
-  styleUrls: ['./cost-library.component.scss']
+  styleUrls: ['./cost-library.component.scss'],
+  host: { class: "h-100" }
 })
 export class CostLibraryComponent implements OnInit, OnDestroy {
   
@@ -54,8 +51,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   private sub: any;
   
   // Use settings panel to rename or remove
-  readonly wbsTypeChipConfig = new Type2ChipConfig();
-  readonly costCenterChipConfig = new Type2ChipConfig();
+  readonly wbsTypeChipConfig = new FilterChipConfig();
+  readonly costCenterChipConfig = new FilterChipConfig();
   readonly costCenterInput = new TextInputLogic();
 
   showFilter = false;
@@ -65,14 +62,14 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   constructor(
     private route: ActivatedRoute, 
     private costLibraryService: CostLibraryService,
-    private costLibraryItemService: CostLibraryItemService,
     private costCenterService: CostCenterService,
+    private costTypeService: CosttypeService,
     private wbsTypeService: WbsTypeService,
-    private wbsService: WbsService) {
+    private wbsService: WbsService,
+    private chipPanelService: ChipPanelService) {
     this.library = new LibraryDataVM();
 
-    // Don't check required name on blur or user can't cancel, and prefer setting maxLength to validating upon input
-    // (ED - 061419)  Mala has requested that we allow unlimited input and display an error if it is more characters than allowed.
+    this.costCenterInput.validatorKey = () => this.validateCostCenterInputKey();
   }
 
   ngOnInit() {
@@ -86,21 +83,27 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         forkJoin([
           this.costLibraryService.getLibraryForSpreadsheet(costLibraryId),  // Can pipe to catch error here if desired.
           this.wbsTypeService.get<WbsTypeDto[]>(), // Should this get from store?  Maybe since WbsTypes are pretty global.
-          of(CostTypeTemplates.getMockCostTypes())
+          this.wbsService.get<WbsDto[]>(), // Should this get from store?  Maybe since WbsTypes are pretty global.
+          this.costTypeService.getAllCostTypes()
         ]).subscribe(
-          ([libraryDto, systemWbsTypeDtos, systemCostTypes]) =>
+          ([libraryDto, systemWbsTypeDtos, systemWbsDtos, systemCostTypes]) =>
           {
             const systemWbsTypes = systemWbsTypeDtos.map(wbsTypeDto => WbsTypeVM.fromDto(wbsTypeDto));
-            WbsTypeVM.buildHeirarchy(systemWbsTypes);
+            WbsTypeVM.buildHierarchy(systemWbsTypes);
 
-            // TODO: Probably need to convert system cost types to view models once they are dtos from a service.
+            const systemWbses = systemWbsDtos.map(wbsDto => WbsVM.fromDto(wbsDto, systemWbsTypes));
+            WbsVM.buildHierarchy(systemWbses);
 
-            instance.library = LibraryDataVM.fromDto(libraryDto, systemWbsTypes, systemCostTypes);
+            const costTypes = systemCostTypes.map(ctDto => CostTypeVM.fromDto(ctDto));
+
+            instance.library = LibraryDataVM.fromDto(libraryDto, systemWbsTypes, systemWbses, costTypes);
+            this.selectedChipWbsTypes = this.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
             instance.setBreadcrumbs(this.library.name);
           }),
           err => console.log(err) // TODO: Handle error correctly.
       } else {
         this.library = this.createMockLibrary(costLibraryId);
+        this.selectedChipWbsTypes = this.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
         this.setBreadcrumbs(this.library.name);
       }
     });
@@ -119,124 +122,74 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.setFilterSource();
   }
 
-  //this is a fix (hack) for angular virtual scroll not refreshing the items list after adding a new item to it
-  duplicateLibrary(old: LibraryDataVM): LibraryDataVM {
-    let lib = new LibraryDataVM();
+  // May not needed if receiving SignalR for ME
+  onLibraryUpdated(value: {library: LibraryDataDto, fieldName: string, extra?: any}){
+    switch (value.fieldName) {
+      case this.nameof<LibraryDataDto>("name"):
+        this.library.name = this.breadcrumbItems[1][0] = value.library.name;
+        break;
+      case this.nameof<LibraryDataDto>("isOnline"):
+        this.library.isOnline = value.library.isOnline;
+        break;
+      case this.nameof<LibraryDataDto>("enablePricing"):
+        this.library.enablePricing = value.library.enablePricing;
+        
+        if (!this.library.isSampleLib && value.extra) {
+          let ccDto = new CostCenterDto();
+          ccDto.name = value.extra as string;
+          ccDto.libraryId = this.library.id;
 
-    //duplicate the library
-    for (const key in old) {
-      if (old.hasOwnProperty(key)) {
-        lib[key] = old[key];
-      }
-    }
+          this.costCenterService.add(ccDto).subscribe(
+            data => {
+              ccDto.id = data.id;
+              let ccVM = CostCenterVM.fromDto(ccDto);
+              this.library.costCenters.push(ccVM);
+              // Tell CC panel
+              console.log("emit chipAdded", ccVM)
+              this.chipPanelService.chipAdded.emit({panelId: "panelCostCenters", vm: ccVM});
 
-    //duplicate the items list
-    lib.items = [];
-    for (const key in old.items) {
-      if (old.items.hasOwnProperty(key)) {
-        lib.items[key] = old.items[key];
-      }
-    }
-  
-    return lib;
-  }
-/* Adding item to DB happens when the user enters a unique code, not right here.  See addItem() half a page down 
-  public addItem() {
-    const item = new ItemDto();
-    item.libraryId = this.library.id;
-    if (this.library.isSampleLib)
-      item.id = `Test Item Id ${Math.random()}`;
-
-    item.description = `Test Item ${Math.random()}`;  // TODO: I18N
-    item.takeoffUnit = "each";
-    item.code = "";
-    item.formulaId = "1";
-    item.costs = {};
-    //item.costCenterCosts = {};
-
-
-    //const itemVM = new ItemVM();
-    //this.mapItemDtoToVM(item, itemVM);
-    //this.library.items.push(itemVM);
-    //this.itemsContainerComponent.addItemRow(itemVM);
-
-    // pretty sure we don't add the item to the db yet, must wait for the user to enter a unique code
-
-    //this.costLibraryItemsFacade.createCostLibraryItem(item);
-    //console.log("created a new item " + item.id);
-    //let dto = new ItemDto();
-    //this.mapItemVMToDto(dto, item);
-
-    if (!this.library.isSampleLib){
-      // This adds item to DB, and cancel has to delete it from DB
-      // TODO: Revisit
-      this.costLibraryItemService.add(item).subscribe(data => {
-        item.id = data.id;
-        this.onItemAdded(item);
-      }, error => {
-        // Don't use + or it'll give [object Object]
-        console.log ("error adding an item: ", error);
-      });
-    } else {
-      this.onItemAdded(item);
-    }
-  }
-*/
-    // this version does not add the item to the DB.  The specifications call for the item to be added to the DB when the user gives the
-    // the item a unique code, so that is handled in the ItemFormItemRowComponent
-    public addItem() {
-        const item = new ItemVM();
-        item.libraryId = this.library.id;
-        item.id = Guid.create().toString(); 
-        item.code = undefined;
-        item.takeoffUnit = "";
-        item.formulaId = "";
-
-    	// support notion of a isSampleLib
-        if (this.library.isSampleLib)
-            {
-            item.id = `Test Item Id ${Math.random()}`;
-            item.code = (Math.random() * 10000).toString();
-            item.description = `Test Item ${Math.random()}`;  // TODO: I18N
-            item.takeoffUnit = "each";
-            item.formulaId = "1";
+              // For items, rename default CC as new one
+              this.itemsContainerComponent.costCenterRenamed(ccVM, undefined);
+            },
+            error => {
+              // TODO: Show error to user?
+              console.log("Error adding cost center", error);
             }
-
-        item.costs = {};
-        item.wbses = {};
-
-        if (this.itemsContainerComponent.addItemRow(item))
-            this.library.items.push(item);
-
-    }
-
-  /*   Adding item to DB happens when the user enters a unique code, not right here.  See addItem() just above 
-  private onItemAdded(item: ItemDto){
-    const itemVM = new ItemVM();
-    this.mapItemDtoToVM(item, itemVM);
-    this.library.items.push(itemVM);
-    this.itemsContainerComponent.addItemRow(itemVM);
-    this.library = this.duplicateLibrary(this.library);
-
-    console.log (`success adding an item: id=${item.id}`);
-  }
-
-  mapItemVMToDto(dto: ItemDto, vm: ItemVM) {
-    const nameof = <T>(name: keyof T) => name;   
-    Object.keys(vm).forEach(key => {
-        const value = vm[key];
-        const type = typeof value;
-        if (type === "number" || type === "boolean" || type === "string" || value instanceof Date)
-            dto[key] = value;
-        else if (key == nameof<ItemVM>("costs")) {
-            // need deep copy
-        } else if (key == nameof<ItemVM>("wbses")) {
-            // need deep copy
+          );
         }
-
-    });
+        break;
+    }
+    
+    this.library.lastModified = value.library.lastModified;
+    this.library.lastModifiedBy = value.library.lastModifiedBy;
   }
-  */
+
+  // this does not add the item to the DB.  The specifications call for the item to be added to the DB when the user gives the
+  // the item a unique code, so that is handled in the ItemFormItemRowComponent
+  addItem() {
+    const item = new ItemVM();
+    item.libraryId = this.library.id;
+    item.id = undefined;//Guid.create().toString(); 
+    item.code = undefined;
+    item.takeoffUnit = "";
+    item.formulaId = "";
+
+    // support notion of a isSampleLib
+    if (this.library.isSampleLib)
+      {
+      item.id = `Test Item Id ${Math.random()}`;
+      item.code = (Math.random() * 10000).toString();
+      item.description = `Test Item ${Math.random()}`;  // TODO: I18N
+      item.takeoffUnit = "each";
+      item.formulaId = "1";
+      }
+
+    item.costs = {};
+    item.wbses = {};
+
+    if (this.itemsContainerComponent.addItemRow(item))
+      this.library.items.push(item);
+  }
 
   // Wbs Types Stuff
 
@@ -252,8 +205,26 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       // Filter to those wbs types that have not already been added.
       .filter(swt => this.library.wbsTypes.every(wt => wt.id !== swt.id))
       // Filter to those wbs types that contain the string value (case insensitive).
-      .filter(swt => swt.name.toLowerCase().includes(value));
+      .filter(swt => swt.name.toLowerCase().includes(value))
+      // Filter out the job cost category types
+      .filter(swt => ! swt.isJobCostCategory)
+      // Filter out children of hierarchical types
+      .filter(swt => ! swt.parent);
       // TODO: Should we sort so that those wbs types that start with the string come first?
+  }
+
+  private _chipWbsTypes: WbsTypeVM[];
+
+  // get the library wbs types minus job cost category
+  getChipWbsTypes(): WbsTypeVM[] {
+    //this works but then somehow makes the above getAddWbsTypeSuggestions never get called
+    //return this.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
+
+    //so...
+    if (this.library && this.library.wbsTypes && ! this._chipWbsTypes)
+      this._chipWbsTypes = this.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
+
+    return this._chipWbsTypes;
   }
 
   addWbsTypeValidator(value: string): string {
@@ -263,27 +234,69 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   onWbsTypeAdd(addMe: WbsTypeVM | undefined) {
     if(!addMe) {
       console.log("Adding: Empty");
+      this.chipPanelService.doneAdding.emit("panelWbsTypes");
       return;
     }
 
-    console.log("Adding: " + addMe.name);
+    this._chipWbsTypes = null;
 
     var patch = new JsonPatch();
     patch.add("/workBreakdownTypeIds/-", addMe.id);
     var library = this.library;
+
+    // Does it need to add WBS item for the type?
     this.costLibraryService
       .update(this.library.id, patch)
       .subscribe(
-        data => {
-          console.log("Added: " + addMe.name);
+        () => {
           library.addWbsType(addMe);
+          this.chipPanelService.chipAdded.emit({panelId: "panelWbsTypes", vm: addMe});
+          this.chipPanelService.doneAdding.emit("panelWbsTypes");
         },
-        err => console.log(err) // TODO: Handle error correctly.
+        err => {
+          this.chipPanelService.doneAdding.emit("panelWbsTypes");
+          console.log(err) // TODO: Handle error correctly.
+        }
       );
   }
 
-  onSelectWbsType(wbsType: WbsTypeVM) {
-    // TODO: filtering items.
+  onRemoveWbsType(id: string) {
+    const ids: string[] = [];
+    const tmp: WbsTypeVM[] = [];
+    
+    this.library.wbsTypes.forEach(vm => {
+      if (vm.id !== id) {
+        ids.push(vm.id);
+        tmp.push(vm);
+      }
+    });
+    this.library.wbsTypes = tmp;
+    
+    var patch = new JsonPatch();
+    patch.replace("/workBreakdownTypeIds", ids);
+
+    // TODO: API removes WBS items of id; may use different end point
+    this.costLibraryService
+    .update(this.library.id, patch)
+    .subscribe(
+        () => this.chipPanelService.chipRemoved.emit({panelId: "panelWbsTypes", dataId: id}),
+        err => console.log(err) // TODO: Handle error correctly.
+    );
+  }
+
+  selectedChipWbsTypes: WbsTypeVM[] = [];
+
+  onSelectWbsType(what: ChipSelection) {
+    this.selectedChipWbsTypes = [];
+
+    let nsel = what.selected.length;
+    for (let ix = 0; ix < nsel; ix++) {
+      let id = what.selected[ix].substr("panelWbsTypes-".length);
+      let wt = this.library.systemWbsTypes.find(wt => wt.id == id);
+      if (wt) {
+        this.selectedChipWbsTypes.push(wt);
+      }
+    }
   }
 
   wbsTypeToStringFormatter(wbsType: WbsTypeVM): string {
@@ -291,23 +304,14 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   // Cost center stuff
-  costCenterIdAdded: string;
   addingCostCenter: boolean;
+  maxCostCenterNameLength = CostCenterDto.constraints.name.maxLength;
 
-  onBeginAddCostCenter(editor: TextInputComponent){
-    this.costCenterInput.setInitialValue("");
-
-    setTimeout(() => {
-        if (editor)
-          editor.onFocus();
-    }, 250);
-  }
-
-  applyCostCenterChanges(editor: TextInputComponent) {
+  addCostCenter() {
     let name = this.costCenterInput.value.trim();
-    // Do nothing if center already there
-    if (name == "" || this.library.costCenters.any(cc => cc.name === name))
-      return;
+
+    // Do nothing if empty or error
+    if (name == "" || this.costCenterInput.hasError) return;
 
     let dto = new CostCenterDto();
     dto.name = name;
@@ -316,8 +320,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     if (!this.library.isSampleLib){
       this.costCenterService.add(dto).subscribe(
         data => {
-          dto.id = data.id;
-          this.costCenterAdded(dto);
+          this.costCenterAdded(data);
         },
         error => {
           // TODO: Show error to user?
@@ -330,12 +333,18 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
   }
 
+  onCostCenterEditorFocusOut() {
+    if (!this.costCenterInput.hasError){
+      this.chipPanelService.doneAdding.emit("panelCostCenters");
+    }
+  }
+
   // public for testing
   costCenterAdded(dto: CostCenterDto){
     let vm = CostCenterVM.fromDto(dto);
     this.library.costCenters.push(vm);
     
-    this.costCenterIdAdded = vm.id;
+    this.chipPanelService.chipAdded.emit({panelId: "panelCostCenters", vm: vm});
     this.addingCostCenter = false;
     this.itemsContainerComponent.costCenterAdded(vm);
   }
@@ -354,12 +363,157 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.itemsContainerComponent.filterCostCenters(newSelection);
   }
   
-  maxCostCenterNameLength = CostCenterDto.constraints.name.maxLength;
+  removeCostCenter(id: string) {
+    const cc = this.library.costCenters.firstOrDefault(c => c.id === id);
+    if (!cc) return;
 
-  private importTestData (libId: string) {
-    //let mock = this.createMockLibrary("whatthe");
+    if (this.library.costCenters.length > 1) {
+      this.costCenterService.delete(id).subscribe(
+        () => {
+          this.itemsContainerComponent.costCenterDeleted(cc.name);
+          this.library.costCenters.remove(cc);
+          this.chipPanelService.chipRemoved.emit({panelId: "panelCostCenters", dataId: id});
+        },
+        error => console.log("Error deleting cost center", error)
+      );
+    } else {
+      const oldName = cc.name;
+      cc.name = undefined;
+      this.itemsContainerComponent.costCenterRenamed(cc, oldName);
 
-    
+      this.costCenterService.delete(id).subscribe(
+        () => {
+          this.library.costCenters.remove(cc);
+          this.chipPanelService.chipRemoved.emit({panelId: "panelCostCenters", dataId: cc.id});
+
+          const patch = new JsonPatch();
+                patch.replace("/enablePricing", false);
+        
+                this.costLibraryService.update(this.library.id, patch).subscribe(
+                    (data: LibraryDataDto) => {
+                      this.library.enablePricing = data.enablePricing;
+                    },
+                    error => console.log("Error updating enablePricing", error)
+                );
+        },
+        error => console.log("Error deleting cost center", error)
+      );
+    }    
+  }
+
+  validateCostCenterInputKey(){
+    return CostLibraryNameValidator.validateNameKey(this.costCenterInput);
+  }
+
+  // WBS stuff
+  private async AddWbsType(wbsTypeIn: WbsTypeDto) {
+    let wbsType: WbsTypeDto;
+
+    try {
+      let wbstype$ = this.wbsTypeService.add(wbsTypeIn);
+      wbsType = await wbstype$.toPromise();
+    } catch (err) {
+      console.log(err.message);
+    }
+
+    return wbsType;
+  }
+
+  private async AddWbs(wbsIn: WbsDto) {
+    let wbs: WbsDto;
+
+    try {
+      let wbs$ = this.wbsService.add(wbsIn);
+      wbs = await wbs$.toPromise();
+    } catch (err) {
+      console.log(err.message);
+    }
+
+    return wbs;
+  }
+
+  private async UpdateLibraryWbs(library: LibraryDto) {
+
+    try {
+      let patch = new JsonPatch();
+      patch.replace("workBreakdownTypeIds", library.workBreakdownTypeIds);
+      let library$ = this.costLibraryService.update(this.library.id, patch);
+      await library$.toPromise();
+    } catch (err) {
+      console.log(err.message);
+    }
+  }
+
+  private async importChildren(wbsTypes: WbsTypeDto[], parentLevel: number, parent: WbsDto, nChildren: number) {
+    for (let ix = 0; ix < nChildren; ix++) {
+      let wbs = new WbsDto();
+      wbs.code = parent.code + (ix + 1);
+      wbs.name = wbsTypes[parentLevel + 1].name + " " + parent.code + (ix + 1);
+      wbs.parentWorkBreakDownId = parent.id;
+      wbs.workBreakDownTypeId = wbsTypes[parentLevel + 1].id;
+      wbs = await this.AddWbs(wbs);
+
+      if (parentLevel + 2 < wbsTypes.length) {
+        await this.importChildren(wbsTypes, parentLevel + 1, wbs, nChildren);
+      }
+    }
+  }
+
+  importTestData () {
+    this.wbsTypeService.get().subscribe(
+      data => {
+        let wbsTypes = data as WbsTypeDto[];
+        if (wbsTypes.length == 0) {
+          let ok = confirm("Click OK to create 4-level CSI system wbs test data");
+          if (ok)
+            this.importTestWbses();
+        } else {
+          alert("System wbs data already exists");
+        }
+      },
+      error => {
+
+      });
+  }
+
+  private async importTestWbses () {
+    //create a 4 level csi type hierarchy
+    var hier4 = ["CSI", "Div", "Maj", "Min", "Sec"];
+    var wbsTypes: WbsTypeDto[] = [];
+    for (let ix = 0; ix < hier4.length; ix++) {
+      let wbstype = new WbsTypeDto();
+      wbstype.order = ix + 1;
+      wbstype.code = hier4[ix];
+      wbstype.name = hier4[ix];
+      if (ix > 0)
+        wbstype.parentWorkBreakDownTypeId = wbsTypes[ix - 1].id;
+
+      wbstype = await this.AddWbsType(wbstype);
+      wbsTypes[ix] = wbstype;
+    }
+
+    //create heir4 wbses
+    let level = 1;
+    for (let ix = 0; ix < 3; ix++) {
+      let wbs = new WbsDto();
+      wbs.code = "" + (ix + 1);
+      wbs.name = wbsTypes[level].name + " " + (ix + 1);
+      wbs.workBreakDownTypeId = wbsTypes[level].id;
+      wbs = await this.AddWbs(wbs);
+
+      await this.importChildren(wbsTypes, level, wbs, 3);
+    }
+
+    let library = new LibraryDto();
+    library.id = this.library.id;
+    library.name = this.library.name;
+    library.notes = this.library.notes;
+    library.workBreakdownTypeIds = [];
+    library.workBreakdownTypeIds.push(wbsTypes[0].id);
+    await this.UpdateLibraryWbs(library);
+
+    //this.library.wbsTypes.push(csiWbsType);
+    //library.systemWbsTypes.push(csiWbsType);
   }
 
   // public for testing; the function can be used to setup data
@@ -901,6 +1055,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
     onItemFieldChanged(change: object)
     {
+      this.updateLastModified();
       const values = change["values"];
       const fieldName = values ["fieldName"];
       
@@ -924,6 +1079,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
 
     onItemDeleted(item: ItemVM){
+      this.updateLastModified();
       const filter = this.data1.dispalySource.firstOrDefault(f => f.text === item.code);
       if (filter){
         // Remove its filter
@@ -939,4 +1095,16 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
 
     // End Filtering stuff
+
+    private updateLastModified() {
+      this.costLibraryService.getById(this.library.id).subscribe(
+        (data: LibraryDataDto) => {
+          this.library.lastModified = data.lastModified;
+          this.library.lastModifiedBy = data.lastModifiedBy;
+        },
+        error => console.log("Error getting library", error)
+      );
+    }
+
+    private nameof = <T>(name: keyof T) => name;
 }

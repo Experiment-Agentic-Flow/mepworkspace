@@ -19,7 +19,9 @@
     window.__environment.drawingScalesURI = "https://dev-services.trimbleplatform.ninja/canvasutilities";
     window.__environment.honeycombProductSKU = "HON-LCC-PROD-D";
     window.__environment.drawingConvertURI = "https://dev-services.trimbleplatform.ninja/conversions";
-    window.__environment.summaryURI = "https://dev-services.trimbleplatform.ninja/summary";
+    window.__environment.summaryURI = "https://dev-services.trimbleplatform.ninja/summaries/summary";
+    window.__environment.pricingUpdateURI = "https://dev-services.trimbleplatform.ninja/priceupdates";
+
     window.__environment.socketsURI = "wss://dev-services.trimbleplatform.ninja/sockets/ws";
     window.__environment.loggerURI = "";
     window.__environment.version = window.__environment.Version;
@@ -31,7 +33,7 @@
     //window.__environment.licenseURI = "http://localhost:5000/licenses";
     //window.__environment.estimateURI = "http://localhost:49791/estimates";
     //window.__environment.takeoffURI = "http://localhost:49792/takeoffs";
-    //window.__environment.summaryURI = "http://localhost:5000/summary";
+    //window.__environment.summaryURI = "http://localhost:5000/summaries/summary";
 
     window.__environment.licenseURIv2 = "https://dev-services.trimbleplatform.ninja/licenses/v2";
 
@@ -41,5 +43,6 @@
     // window.__environment.productSKU = "HNYCMB-01";
     // window.__environment.trialproductSKU = "HNYCMB-01-TRIAL";
     window.__environment.authenticationURIv2 = "https://dev-services.trimbleplatform.ninja/authentications/v2";
+    window.__environment.featureFlagURI = "https://dev-services.trimbleplatform.ninja/featureflags";
 
 }(this));

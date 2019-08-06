@@ -39,6 +39,16 @@ import { TestFormComponent } from './reactive/TestFormComponent'
 import { TextInput1Component } from './reactive/TextInput1Component'
 import { TextInputComponent } from './textinput/TextInputComponent';
 import { TextInputErrorComponent } from './textinput/TextInputErrorComponent';
+import { PlusMinusTextInputComponent } from './PlusMinusTextInputComponent';
+import { RibbonBarComponent } from './ribbonbar/ribbonbar.component';
+import { ToolGroupComponent } from "./ribbonbar/ToolGroupComponent";
+import { RibbonItemComponent } from "./ribbonbar/RibbonItemComponent"
+import { RibbonButtonComponent } from "./ribbonbar/RibbonButtonComponent"
+import { RibbonDropDownComponent } from "./ribbonbar/RibbonDropDownComponent"
+import { RibbonColorPickerComponent } from "./ribbonbar/RibbonColorComponent"
+import { MoreComponent } from "./ribbonbar/MoreComponent"
+import { BsSimpleModalComponent } from "./modals/bs-simple-modal.component"
+import { BsConfirmModalComponent } from "./modals/bs-confirm-modal.component"
 
 @NgModule({
   imports: [
@@ -59,6 +69,8 @@ import { TextInputErrorComponent } from './textinput/TextInputErrorComponent';
     BreadcrumbComponent,
     BsComboBoxComponent,
     BsDropdownComponent,
+    BsSimpleModalComponent,
+    BsConfirmModalComponent,
     CheckBoxComboBoxComponent,
     ComboBoxComponent,
     ComboTitleComponent,
@@ -83,7 +95,15 @@ import { TextInputErrorComponent } from './textinput/TextInputErrorComponent';
     TestFormComponent,
     TextInput1Component,
     TextInputComponent,
-    TextInputErrorComponent
+    TextInputErrorComponent,
+    PlusMinusTextInputComponent,
+    RibbonBarComponent,
+    ToolGroupComponent,
+    RibbonItemComponent,
+    RibbonButtonComponent,
+    RibbonDropDownComponent,
+    RibbonColorPickerComponent,
+    MoreComponent
   ],
   exports: [
     ChipLiteModule,
@@ -96,6 +116,8 @@ import { TextInputErrorComponent } from './textinput/TextInputErrorComponent';
     BreadcrumbComponent,
     BsComboBoxComponent,
     BsDropdownComponent,
+    BsSimpleModalComponent,
+    BsConfirmModalComponent,
     CheckBoxComboBoxComponent,
     ComboBoxComponent,
     ComboTitleComponent,
@@ -120,7 +142,21 @@ import { TextInputErrorComponent } from './textinput/TextInputErrorComponent';
     TestFormComponent,
     TextInput1Component,
     TextInputComponent,
-    TextInputErrorComponent
+    TextInputErrorComponent,
+    PlusMinusTextInputComponent,
+    RibbonBarComponent,
+    ToolGroupComponent,
+    RibbonItemComponent,
+    RibbonButtonComponent,
+    RibbonDropDownComponent,
+    RibbonColorPickerComponent,
+    MoreComponent
+  ],
+  // If a component is dynamically placed and NOT in the HTML, it needs to be listed here as well as declarations.
+  entryComponents: [
+      RibbonButtonComponent,
+      RibbonDropDownComponent,
+      RibbonColorPickerComponent
   ]
 })
 export class TwineCommonModule { }

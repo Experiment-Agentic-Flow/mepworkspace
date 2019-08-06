@@ -15,7 +15,7 @@ describe('Ungrouped Priced Items - Project total when net price changed Tests', 
     const estimateName = generateUniqueName('PricedItemsProjectTotalTests');
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
-    const fileName = 'E1.1 - Trimble WCO.pdf';
+    const fileName = 'E1.1 - Trimble WCO';
     const estimatesPage = new EstimatesPage();
     let expectedProjectTotal, totalPriceForRow1, totalPriceForRow2, totalPriceForRow3, newExpectedProjectTotal = '';
     let rolledUpQuantityForRow1, rolledUpQuantityForRow3 = 0;
@@ -133,16 +133,16 @@ describe('Ungrouped Priced Items - Project total when net price changed Tests', 
         deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that default value of project total is correct', async () => {
+    it('Test01 - ensure that default value of project total is correct', async () => {
         const displayedProjectTotal = await calculateProjectTotal();
         expect(displayedProjectTotal).toEqual(expectedProjectTotal);
     })
 
-    it('Test 2 - ensure that correct project total is displayed', () => {
+    it('Test02 - ensure that correct project total is displayed', () => {
         expect(pricedItemsPage.getProjectTotal()).toEqual('$' + expectedProjectTotal);
     })
 
-    it('Test 3 - ensure that displayed project total is correct when net price is changed for row 3', async () => {
+    it('Test03 - ensure that displayed project total is correct when net price is changed for row 3', async () => {
         await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.NetPrice, '99.99');
 
         const displayedProjectTotal = await calculateProjectTotal();
@@ -155,7 +155,7 @@ describe('Ungrouped Priced Items - Project total when net price changed Tests', 
         expect(displayedProjectTotal).toEqual(newExpectedProjectTotal);
     })
 
-    it('Test 4 - ensure that correct project total is displayed when net price is changed for row 3', () => {
+    it('Test04 - ensure that correct project total is displayed when net price is changed for row 3', () => {
         expect(pricedItemsPage.getProjectTotal()).toEqual('$' + newExpectedProjectTotal);
     })
 })

@@ -31,7 +31,7 @@ describe(BsComboBoxComponent.name, () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(BsComboBoxComponent);
     component = fixture.componentInstance;
-    component.id = "bsd";
+    component.id = "bscb";
     fixture.detectChanges();
   });
 
@@ -62,5 +62,23 @@ describe(BsComboBoxComponent.name, () => {
     let elem = helper.getById(`${component.id}Sel`);
     expect(elem).toBeDefined();
     expect(elem.innerText).toBe("Name2");
+  });
+
+  it('should retain focus upon error', () =>{
+    component.isError = true;
+    component.onFocusOut();
+    fixture.detectChanges();
+
+    expect(component.focused).toBeTruthy();
+    expect(document.activeElement).toBeDefined();
+  });
+
+  it('can be disabled', () => {
+    component.disabled = true;
+    fixture.detectChanges();
+
+    const helper = new TestHelper(fixture.debugElement);
+    const button = helper.getById<HTMLButtonElement>(`${component.id}Button`);
+    expect(button.disabled).toBeTruthy();
   });
 });

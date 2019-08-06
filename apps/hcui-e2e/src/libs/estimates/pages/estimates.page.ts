@@ -2,9 +2,10 @@ import { browser, by, protractor, ElementFinder } from 'protractor';
 import { CreateEstimatePopUpPage } from '../pages/create-estimate-pop-up.page';
 import { browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
 import { HoneycombIndexPage } from '../../../app/pages/honeycomb-index.page';
-import { BusyIndicatorPage } from '../../common/pages/busy-indicator.page';
 
 export class EstimatesPage {
+    static pageUrl = browser.baseUrl + '/estimates';
+
     createYourFirstEstimateButton = browser.element(by.id('btnCreateEstimate'));
     createEstimateButton = browser.element(by.id('estimate-create-button'));
     estimateFilterBox = browser.element(by.id('estimate-filter-box'));
@@ -15,19 +16,27 @@ export class EstimatesPage {
     deleteEstimatePopUp = browser.element(by.className('dx-overlay-content dx-popup-normal dx-popup-draggable dx-resizable'));
     deleteButtonOnDeleteEstimateDialogue = this.deleteEstimatePopUp.element(by.cssContainingText('span.dx-button-text', 'Delete'));
     selectedEstimateName = browser.element.all(by.css('[data-test="selected-estimate-name"]'));
-       
-    getAllEstimateNameElements() : any {return browser.element.all(by.css('[data-test="estimate-name"]'))};
+    
+    getAllEstimateNameElements() { return browser.element.all(by.css('[data-test="estimate-name"]'))};
     getEstimateCardElement(estimateName) : ElementFinder { return browser.element(by.css('[data-test="estimate-name:'+estimateName+'"]'));}
-    getDropDownMenuLinkElement(estimateName) : any { return this.getEstimateCardElement(estimateName).element(by.id('dropdownMenuLink'))}
-    getDeleteEstimateButtonElement(estimateName) : any { return this.getEstimateCardElement(estimateName).element(by.css('[data-test="estimate-delete"]'))}
-    getImageElementDisplayedOnEstimateCard(estimateName) : any { return this.getEstimateCardElement(estimateName).element(by.css('img'))}
+    getEstimateMenuLinkElement(estimateName){ return this.getEstimateCardElement(estimateName).element(by.id('dropdownMenuLink'))}
+    getDeleteEstimateButtonElement(estimateName){ return this.getEstimateCardElement(estimateName).element(by.css('[data-test="estimate-delete"]'))}
+    getImageElementDisplayedOnEstimateCard(estimateName){ return this.getEstimateCardElement(estimateName).element(by.css('img'))}
 
-    isBusyIndicatorDisplayedOnEstimatesPage() : any {
-        const busyIndicatorPage = new BusyIndicatorPage();
-        return busyIndicatorPage.isBusyIndicatorDisplayed();
+    async navigate() {
+       await browser.get(EstimatesPage.pageUrl);
+       await this.hasPageLoaded();
     }
-        
-    isSelectedEstimateNameDisplayed() : any {
+
+    async hasPageLoaded() {
+        const ec = browser.ExpectedConditions;
+        await browser.wait(ec.or(
+            ec.visibilityOf(this.createYourFirstEstimateButton),
+            ec.visibilityOf(this.createEstimateButton)
+        ), 20000)
+    }
+
+    isSelectedEstimateNameDisplayed(){
         this.selectedEstimateName.isDisplayed().then(()=>{
             return true;
         },()=>{
@@ -35,95 +44,85 @@ export class EstimatesPage {
         })
     }
 
-    isConstructionHelmetDisplayed(estimateName) : any {
+    isConstructionHelmetDisplayed(estimateName){
         return this.getImageElementDisplayedOnEstimateCard(estimateName).getAttribute('src').then((imageUrl)=>{
             if(imageUrl === browser.baseUrl + "/assets/images/jobImage.png") return true;
             else return false;
         })   
     }
 
-    getImageUrlOnEstimateCard(estimateName) : any {
+    getImageUrlOnEstimateCard(estimateName){
         return this.getImageElementDisplayedOnEstimateCard(estimateName).getAttribute('src');
     }
 
-    getDisplayedEstimateNames() : any {
-        const estimatesNames : string[] =[];
-        return this.getAllEstimateNameElements().then((estimateNameElements)=>{
-            estimateNameElements.forEach((estimate)=>{
-                if(estimate.isDisplayed()){
-                    estimate.getText().then((estimateName)=>{
-                        estimatesNames.push(estimateName);
-                    })
-                }                
-            })
-            return estimatesNames;
-        })        
+    async getDisplayedEstimateNames() {
+
+        // Without wait for angular enabled we will get a stale reference error. This is because
+        // we get all the name elements which may immediately be redrawn as the tile thumbnail is 
+        // downloaded and then call getText on that stale element.
+        const isWaitForAngularEnabled = await browser.waitForAngularEnabled();
+        await browser.waitForAngularEnabled(true);
+
+        const displayedEstimatesNames = [];
+        const estimateNames = await this.getAllEstimateNameElements().getText();
+        for(let i = 0; i < estimateNames.length; i ++)
+        {
+            const estimateCard = await this.getEstimateCardElement(estimateNames[i]);
+            if(estimateCard.isDisplayed().then(()=>true,()=>false).catch(()=> false)) {
+                displayedEstimatesNames.push(estimateNames[i]);
+            }
+        }
+
+        await browser.waitForAngularEnabled(isWaitForAngularEnabled);
+
+        return displayedEstimatesNames;
     }
 
-    getNumberOfDisplayedEstimates() : any {
-        let numberOfDisplayedEstimates = 0;
-        return this.getAllEstimateNameElements().then((allEstimateNames)=>{
-            allEstimateNames.forEach((estimateName)=>{
-                if(estimateName.isDisplayed()){
-                    numberOfDisplayedEstimates= numberOfDisplayedEstimates+1;
-                } 
-            })
-            return numberOfDisplayedEstimates;
-        })
+    async getDisplayedEstimateCount() {
+        return (await this.getDisplayedEstimateNames()).length;
     }
 
-    clickDropDownMenuLink(estimateName) : any {
-        this.getDropDownMenuLinkElement(estimateName).click();
+    clickEstimateMenuLink(estimateName) {
+        return this.getEstimateMenuLinkElement(estimateName).click();
     }
 
-    inputTextInEstimateSearchBox(searchText, sendEnterKey: boolean = false) : any {
-        this.estimateFilterInput.click();
+    async inputTextInEstimateSearchBox(searchText, sendEnterKey: boolean = false) {
+        await this.estimateFilterInput.click();
         if(sendEnterKey) {
-            this.estimateFilterInput.sendKeys(searchText + protractor.Key.ENTER);
-            browserWaitUntilVisibilityOf(this.getEstimateCardElement(searchText),250000);
+            await this.estimateFilterInput.sendKeys(searchText + protractor.Key.ENTER);
         }
         else {
-            this.estimateFilterInput.sendKeys(searchText);
+            await this.estimateFilterInput.sendKeys(searchText);
         }        
     }
 
-    getEstimatesSearchBoxAttribute() : any {
-        return this.estimateFilterInput.getAttribute('value');
+    async sendBackspaceInEstimateNameSearchBox() {
+        const enteredSearchText = await this.estimateFilterInput.getAttribute('value');
+        for(let i=0; i<enteredSearchText.length; i++){            
+            await this.estimateFilterInput.sendKeys(protractor.Key.BACK_SPACE);
+        }
     }
 
-    sendBackspaceInEstimateNameSearchBox() : any {
-        this.getEstimatesSearchBoxAttribute().then((enteredText)=>{
-            for(let i=0; i<enteredText.length; i++){            
-                this.estimateFilterInput.sendKeys(protractor.Key.BACK_SPACE);
-            }
-        })        
-    }
-
-    async clickOnEstimate(estimateName) {
+    async clickOnEstimate(estimateName, waitForLoad = true) {
         const indexPage = new HoneycombIndexPage();
-        const until = protractor.ExpectedConditions;
-
-        await this.getEstimateCardElement(estimateName).click();
-
-        const urlIsDrawings = until.urlIs(browser.baseUrl + '/drawings');
-        const urlIsTakeoff = until.urlIs(browser.baseUrl + '/takeoff');
-        await browser.wait(until.or(urlIsDrawings, urlIsTakeoff), 120000);
-        await browser.sleep(5000);
         
-        const selectedEstimateName = await indexPage.getSelectedEstimateName();
-        await browser.wait(() => selectedEstimateName === estimateName, 120000);
+        await this.getEstimateCardElement(estimateName).click();
+        
+        const until = protractor.ExpectedConditions;
+        if(waitForLoad) await browser.wait(until.presenceOf(indexPage.selectedEstimateName), 10000);
     }
 
-    clickCreateYourFirstEstimateButton(): any {
+    async clickCreateYourFirstEstimateButton() {
         const createEstimatePage = new CreateEstimatePopUpPage();
-
         this.createYourFirstEstimateButton.click();
-        browserWaitUntilVisibilityOf(createEstimatePage.createEstimatePopup, 1000);
+
+        return browserWaitUntilVisibilityOf(createEstimatePage.createEstimatePopup, 1000);
     }
 
-    clickCreateEstimateButton(): any {
+    async clickCreateEstimateButton() {
         const createEstimatePage = new CreateEstimatePopUpPage();
         this.createEstimateButton.click();
-        browserWaitUntilVisibilityOf(createEstimatePage.createEstimatePopup, 1000);
+
+        return browserWaitUntilVisibilityOf(createEstimatePage.createEstimatePopup, 1000);
     }
 }

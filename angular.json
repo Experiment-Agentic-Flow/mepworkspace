@@ -38,32 +38,29 @@
               "node_modules/@iconfu/svg-inject/dist/svg-inject.min.js",
               "canvaslib/mep.canvas.js",
               "node_modules/bootstrap/dist/js/bootstrap.bundle.js"
-            ]
+            ],
+            "stylePreprocessorOptions": {
+              "includePaths": ["apps/hcui/src/styles"]
+            }
           },
           "configurations": {
-            "dev": {},
-            "stg": {
-              "optimization": true,
-              "outputHashing": "all",
-              "sourceMap": false,
-              "extractCss": true,
-              "namedChunks": false,
-              "aot": true,
-              "extractLicenses": true,
-              "vendorChunk": false,
-              "buildOptimizer": true
+            "dev": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/hcui/src/index.html",
+                  "with": "apps/hcui/src/index.dev.html"
+                }
+              ]
             },
-            "prod": {
-              "optimization": false,
-              "outputHashing": "all",
-              "sourceMap": false,
-              "extractCss": true,
-              "namedChunks": false,
-              "aot": false,
-              "extractLicenses": true,
-              "vendorChunk": false,
-              "buildOptimizer": false
-            }
+            "stg": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/hcui/src/index.html",
+                  "with": "apps/hcui/src/index.dev.html"
+                }
+              ]
+            },
+            "prod": {  }
           }
         },
         "serve": {
@@ -98,7 +95,10 @@
             "karmaConfig": "apps/hcui/karma.conf.js",
             "styles": ["apps/hcui/src/styles.scss"],
             "scripts": [],
-            "assets": ["apps/hcui/src/favicon.ico", "apps/hcui/src/assets"]
+            "assets": ["apps/hcui/src/favicon.ico", "apps/hcui/src/assets"],
+            "stylePreprocessorOptions": {
+              "includePaths": ["apps/hcui/src/styles"]
+            }
           }
         },
         "lint": {
@@ -425,7 +425,10 @@
           "options": {
             "main": "libs/closeout/src/test.ts",
             "tsConfig": "libs/closeout/tsconfig.spec.json",
-            "karmaConfig": "libs/closeout/karma.conf.js"
+            "karmaConfig": "libs/closeout/karma.conf.js",
+            "stylePreprocessorOptions": {
+              "includePaths": ["apps/hcui/src/styles"]
+            }
           }
         },
         "lint": {

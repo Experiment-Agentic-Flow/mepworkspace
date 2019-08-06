@@ -1,5 +1,5 @@
 
-import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel, LaborUnits } from '@hcworkspace/persist';
+import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel, LaborUnits, Estimate } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { DxFormComponent } from 'devextreme-angular';
@@ -24,7 +24,8 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
   laborUnits: LaborUnits[] = [...Object.values(LaborUnits)];
   uoms: string[]  = [...Object.values(MeasurementSystem)];
-  estimates$ = this.estimateFacade.allEstimates$;
+  estimates: Estimate[];
+  // estimates$ = this.estimateFacade.allEstimates$;
   buttonText: string;
   @Input() estimateViewModel: EstimateViewModel;
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
@@ -39,7 +40,14 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.maxDate = this.addDays(this.maxDate, 365);
     this.estimateViewModelClone = { ...this.estimateViewModel };
-    this.estimateViewModelClone.id ? this.buttonText = "Edit estimate": this.buttonText = "Create estimate";    
+    this.estimateViewModelClone.id ? this.buttonText = "Save estimate": this.buttonText = "Create estimate";    
+
+    this.estimateFacade.allEstimates$.pipe(
+      takeWhile( () => this.alive )
+    ).subscribe(data => {
+      this.estimates = data;
+    });
+
   }
 
   addDays(date, daysToAdd) {
@@ -49,41 +57,23 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
   validateCallBackEstimateIdNotTaken(e) {
     e.isValid = true;
-    this.estimateFacade.loaded$
-      .pipe(
-        takeWhile(() => this.alive),
-        withLatestFrom(this.estimateFacade.allEstimates$)
-      )
-      .subscribe(([isLoaded, allEstimates]) => {
-        if (isLoaded) {
-          const selectedJobIndex = allEstimates.findIndex(
-            p => p.estimateid === e.value && p.id !== this.estimateViewModel.id
-          );
-          if (selectedJobIndex !== -1 && e.value !== null) {
-            e.isValid = false;
-          } else e.isValid = true;
-        }
-      });
+    const selectedJobIndex = this.estimates.findIndex(
+      p => p.estimateid === e.value && p.id !== this.estimateViewModel.id
+    );
+    if (selectedJobIndex !== -1 && e.value !== null) {
+      e.isValid = false;
+    }
     return e.isValid;
   }
 
   validateCallBackEstimateNameNotTaken(e) {
     e.isValid = true;
-    this.estimateFacade.loaded$
-      .pipe(
-        takeWhile(() => this.alive),
-        withLatestFrom(this.estimateFacade.allEstimates$)
-      )
-      .subscribe(([isLoaded, allEstimates]) => {
-        if (isLoaded) {
-          const selectedJobIndex = allEstimates.findIndex(
-            p => p.name.toLowerCase().trim() === e.value.toLowerCase().trim() && p.id !== this.estimateViewModel.id
-          );
-          if (selectedJobIndex !== -1 && e.value !== null) {
-            e.isValid = false;
-          } else e.isValid = true;
-        }
-      });
+    const selectedJobIndex = this.estimates.findIndex(
+      p => p.name.toLowerCase().trim() === e.value.toLowerCase().trim() && p.id !== this.estimateViewModel.id
+    );
+    if (selectedJobIndex !== -1 && e.value !== null) {
+      e.isValid = false;
+    } 
     return e.isValid;
   }
 
@@ -98,6 +88,9 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       }
       // INSERT
       else {
+        //devnote: keep this console log as we're using it to determine why
+        //multiple estimates can sometimes get created on a single create estimate
+        console.log("Form Submit New Estimate created temp log:" + this.estimateViewModel.name);
         this.estimateFacade.createEstimate(this.estimateViewModel);
         this.logsFacade.saveLog('Estimate created', 'success');
       }

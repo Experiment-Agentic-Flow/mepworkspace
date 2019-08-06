@@ -13,8 +13,8 @@ import { InputLabelComponent } from "../../../common/inputlabel/InputLabelCompon
 import { TextInputLogic, TextInputLogicMode } from "../../../common/textinput/TextInputLogic";
 import { TextInputErrorComponent } from "../../../common/textinput/TextInputErrorComponent"
 import { ErrorMessagesComponent } from "../../../common/errormessages/ErrorMessagesComponent"
-import { ComboBoxComponent } from "../../../common/combobox/ComboBoxComponent";
-import { CheckBoxComboBoxComponent } from "../../../common/combobox/CheckboxComboBoxComponent";
+//import { ComboBoxComponent } from "../../../common/combobox/ComboBoxComponent";
+//import { CheckBoxComboBoxComponent } from "../../../common/combobox/CheckboxComboBoxComponent";
 import { MockMatIconComponent } from "../../../../test/TestHelper"
 import { Store } from '@ngrx/store';
 
@@ -34,7 +34,6 @@ import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costt
 import { MockCostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/mock.costlibrary.service";
 import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
 
-// TODO: Fix it
 describe(ItemFormItemRowComponent.name, () => {
   let component: ItemFormItemRowComponent;
   let fixture: ComponentFixture<ItemFormItemRowComponent>;

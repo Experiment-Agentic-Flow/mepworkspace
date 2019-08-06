@@ -2,7 +2,7 @@ import { Component, OnInit, AfterViewChecked } from '@angular/core';
 import { Router } from '@angular/router';
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { Key } from 'wijmo/wijmo';
-import { Type2ChipConfig, Type1ChipConfig, ChipItem } from '../chip/ChipComponent';
+import { FilterChipConfig, InputChipConfig, ChipItem } from '../chip/ChipComponent';
 import { ChipWbsBoxComponent } from '../chip-wbsbox/ChipWbsBoxComponent';
 import {
   SystemwbsesFacade,
@@ -24,6 +24,51 @@ export const CostLibraryCreationComponentConsts = {
   key: 'costlibrary'
 };
 
+export class CostLibraryNameValidator {
+  static validateNameKey(name: TextInputLogic) {
+    if (name.value.length > CostLibraryCreationComponentConsts.maxLengths.costLibraryName) {
+      name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      name.errorArgs = { maxLength: CostLibraryCreationComponentConsts.maxLengths.costLibraryName };
+      return false;
+  }
+
+  if (name.value.length > 0 && name.value.length < CostLibraryCreationComponentConsts.minLengths.LibraryName) {
+      name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+      name.errorArgs = { minLength: CostLibraryCreationComponentConsts.minLengths.LibraryName };
+      return false;
+  }
+
+  name.errorCode = '';
+  return true;
+  }
+
+  static validateNameBlur(name: TextInputLogic) {
+    if (!name.hasValue || name.value.trim() == '') {
+      name.errorCode = 'FieldDataError_FieldIsRequired';
+      return false;
+    }
+    if (name.dirty && name.value != undefined) {
+        let trim = name.value.trim();
+        if (name.value != trim) name.value = trim;
+
+        if (name.value.length > CostLibraryCreationComponentConsts.maxLengths.costLibraryName) {
+            name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+            name.errorArgs = { maxLength: CostLibraryCreationComponentConsts.maxLengths.costLibraryName };
+            return false;
+        }
+
+        if (name.value.length > 0 && name.value.length < CostLibraryCreationComponentConsts.minLengths.LibraryName) {
+            name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+            name.errorArgs = { minLength: CostLibraryCreationComponentConsts.minLengths.LibraryName };
+            return false;
+        }
+
+        if (name.hasError) return false;
+    }
+    return true;
+  }
+}
+
 // TODO: Rename to CreateLibraryComponent, avoiding collision w/ other creators
 @Component({
   selector: 'hcworkspace-create',
@@ -39,8 +84,8 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   public createCostLibraryURL: string;
   enableOrDisableButtons: boolean = false;
   enableOrDisableRadioButton: boolean = false;
-  wizardWbsChipConfig = new Type2ChipConfig();
-  wizardCostCenterChipConfig = new Type1ChipConfig(false);
+  wizardWbsChipConfig = new FilterChipConfig();
+  wizardCostCenterChipConfig = new InputChipConfig(false);
   systemWbses = null;
   costCenters: CostCenter[] = [];
   costLibrary: CostLibraryDto[];
@@ -73,6 +118,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   ) {
     this.createCostLibraryURL = '/libraries/costs/create';
     this.name = new TextInputLogic();
+    // TODO: Use validatorXXX here!
     this.name.validateKey = () => this.validateNameKey();
     this.name.validateBlur = () => this.validateNameBlur();
   }
@@ -83,7 +129,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     this.costLibraryFacade.allCostlibraries$.subscribe(result => {
       this.costLibrary = result;
       this.createCostLibraryName();
-  });
+    });
   }
 
   ngAfterViewChecked() {
@@ -114,7 +160,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
 
   next() {
     const oldStep = this.step;
-    if (this.step < 2) ++this.step;
+    if (this.step < 2)++this.step;
     if (this.step === oldStep) {
       this.createCostLibrary();
     }
@@ -174,6 +220,14 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     costcenter.addChip(center, true);
   }
 
+  updateCostCenter(chipItem: ChipItem) {
+    let item = this.costCenters.firstOrDefault(i => i.id == chipItem.id); 
+    if(item){
+      item.id=chipItem.text;
+      item.name = chipItem.text;
+    }
+  }
+
   removeCostCenter(chipItem: ChipItem) {
     // tslint:disable-next-line: triple-equals
     let item = this.costCenters.firstOrDefault(i => i.name == chipItem.text);
@@ -187,33 +241,16 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   }
 
   validateNameKey(): boolean {
-    if (this.name.value.length > this.consts.maxLengths.costLibraryName) {
-      this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-      this.name.errorArgs = { maxLength: this.consts.maxLengths.costLibraryName };
-      return false;
-    }
-
-    if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.LibraryName) {
-      this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
-      this.name.errorArgs = { minLength: this.consts.minLengths.LibraryName };
-      return false;
-    }
-
-    this.name.errorCode = '';
-    return true;
+    return CostLibraryNameValidator.validateNameKey(this.name);
   }
 
   validateNameBlur(): boolean {
-    if (!this.name.hasValue || this.name.value.trim() == '') {
-      this.name.errorCode = 'FieldDataError_FieldIsRequired';
+    if (!CostLibraryNameValidator.validateNameBlur(this.name)) {
       return false;
     }
-
-    if (this.name.hasError) return false;
-
     if (this.costLibrary && this.name.dirty) {
       let nameInUse = this.costLibrary.any(p => p.name.toLowerCase() === this.name.value.toLowerCase());
-      this.name.errorCode = nameInUse ? "FieldDataError_CostLibraryAlreadyExists" : "";
+      this.name.errorCode = nameInUse ? 'FieldDataError_CostLibraryAlreadyExists' : '';
       //this.name.errorArgs = { assetType: this.nomenclatureAssetTypeCostLibrary };
     }
     return true;
@@ -233,22 +270,22 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     this.Id = 1;
 
     if (this.costLibrary) {
-        while (true) {
-            var existData = this.costLibrary.find(x => x.name === this.defaultName.format(this.Id.toString()));
-            if (!existData) {
-                this.name.value = this.defaultName.format(this.Id.toString());
-                return;
-            }
-            else {
-                this.Id++;
-            }
+      while (true) {
+        var existData = this.costLibrary.find(x => x.name === this.defaultName.format(this.Id.toString()));
+        if (!existData) {
+          this.name.value = this.defaultName.format(this.Id.toString());
+          return;
         }
+        else {
+          this.Id++;
+        }
+      }
     }
     else {
-        this.name.value = this.defaultName.format(this.Id.toString());
-        return;
-    }      
-}
+      this.name.value = this.defaultName.format(this.Id.toString());
+      return;
+    }
+  }
 
   get nextDisabled() {
     if (this.step === 1 && this.enableOrDisableButtons === true) {
@@ -260,8 +297,6 @@ export class CreateComponent implements OnInit, AfterViewChecked {
         return this.hasFieldError;
       }
     }
-    this.hasFieldError = this.step2Disabled;
-    return this.hasFieldError;
   }
 
   get createButtonDisabled() {
@@ -301,6 +336,11 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     this.costLibraryFacade.createdId$.subscribe(createdId => {
       // Validation required
       if (createdId) this.router.navigate([`/libraries/costs/${createdId}`]);
+    });
+    this.costLibraryFacade.error$.subscribe(error => {
+      if(error !== undefined && error.status === 409){
+        this.name.errorCode = 'FieldDataError_CostLibraryAlreadyExists' ;
+      }
     });
 
     // Then call it

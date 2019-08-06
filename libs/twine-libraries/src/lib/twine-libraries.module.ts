@@ -31,7 +31,9 @@ import { SystemlevelTablesComponent } from './components/systemlevel-tables/syst
 import { ViewCostLibrariesComponent } from './components/costlibraries/viewcostlibraries/viewcostlibraries.component';
 import { WbsCreateComponent } from './components/costlibraries/wbs-create/wbs-create.component';
 import { WbsRowComponent } from './components/costlibraries/wbs-row/wbs-row';
-
+import { WbsComponent } from './containers/wbs/wbs.component';
+import { WbsItemsContainerComponent } from './components/wbses/wbs-items-container/wbs-items-container.component';
+import { WbsItemRowComponent } from './components/wbses/wbs-item-row/wbs-item-row.component';
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
@@ -39,15 +41,16 @@ export const librariesRoutes: Route[] = [
   { path: 'costs/create', component: CreateComponent, canActivate: [AuthguardService] },
   { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate: [AuthguardService]},
   { path: 'cost/costtypetable', component: CosttypeTableComponent, canActivate: [AuthguardService]},
-  { path: 'cost/wbsCreate', component: WbsCreateComponent, canActivate:[AuthguardService]}
+  { path: 'wbs/create', component: WbsCreateComponent, canActivate:[AuthguardService]},
+  { path: 'wbs/:wbsId', component: WbsComponent, canActivate: [AuthguardService]}
 ];
 
 @NgModule({
   imports: [
-    CommonModule, 
-    RouterModule, 
-    FormsModule, 
-    MatIconModule, 
+    CommonModule,
+    RouterModule,
+    FormsModule,
+    MatIconModule,
     TwineCommonModule,
     ScrollDispatchModule,
     DragDropModule,
@@ -61,18 +64,21 @@ export const librariesRoutes: Route[] = [
     CostLibrarySettingsComponent,
     CosttypeRowComponent,
     CosttypeTableComponent,
-    CosttypesettingsComponent,  
+    CosttypesettingsComponent,
     CreateComponent,
     ItemFormCostRowComponent,
-    ItemFormGrandRowComponent,    
-    ItemFormItemRowComponent,    
+    ItemFormGrandRowComponent,
+    ItemFormItemRowComponent,
     ItemRowContainerComponent,
     ItemsContainerComponent,
     LibrariesComponent,
     SystemlevelTablesComponent,
     ViewCostLibrariesComponent,
     WbsCreateComponent,
-    WbsRowComponent
+    WbsRowComponent,
+    WbsComponent,
+    WbsItemsContainerComponent,
+    WbsItemRowComponent
   ],
   providers: [
     CreateComponent

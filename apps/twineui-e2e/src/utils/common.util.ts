@@ -21,6 +21,21 @@ export class Common {
         ele.click();
     }
 
+     //Method to scroll down based on coordinates
+     pageScrollDown(x, y) {
+        browser.executeScript('window.scrollTo(' + x + ',' + y + ')');
+    }
+
+    //Method to scroll down
+    pageScrollBottom() {
+        browser.executeScript('window.scrollTo(0,document.documentElement.scrollHeight)');
+    }
+
+    //Method to scroll up
+    pageScrollTop() {
+        browser.executeScript('window.scrollTo(document.documentElement.scrollHeight,0)');
+    }
+
     // Method to retrieve the default order of the list 
     retrieveDefaultOrder(listItems): any {
         listItems.each(function (item) {
@@ -111,14 +126,46 @@ export class Common {
     mouseMove(ele): void {
         browser.getCapabilities().then((capabilities) => {
             const browserName = capabilities.get('browserName');
-            if(browserName === 'firefox') {
+            if (browserName === 'firefox') {
                 ele.getLocation().then((location) => {
-                    browser.executeScript(firefoxSupport.mouseMove, {x: location.x, y: location.y})
+                    browser.executeScript(firefoxSupport.mouseMove, { x: location.x, y: location.y })
                 })
             } else {
                 browser.actions().mouseMove(ele).perform();
             }
         })
+    }
+
+    mouseDown(ele): void {
+        browser.getCapabilities().then((capabilities) => {
+            const browserName = capabilities.get('browserName');
+            if (browserName === 'firefox') {
+                browser.executeScript(firefoxSupport.mouseDown, { elementSelector: ele })
+            } else {
+                browser.actions().mouseDown(ele).perform();
+            }
+        })
+    }
+
+    mouseUp(ele): void {
+        browser.getCapabilities().then((capabilities) => {
+            const browserName = capabilities.get('browserName');
+            if (browserName === 'firefox') {
+                ele.getLocation().then((location) => {
+                    browser.executeScript(firefoxSupport.mouseUp, { x: location.x, y: location.y })
+                })
+            } else {
+                browser.actions().mouseUp(ele).perform();
+            }
+        })
+    }
+
+    doubleClick(selector, ele): void {
+        this.mouseDown(selector);
+        this.mouseUp(ele);
+        browser.sleep(1000);
+        this.mouseMove(ele);
+        this.clickOnElement(ele);
     }
 
     //Method to verify the colour of left menu icon in selected/de-selected state
@@ -196,7 +243,7 @@ export class Common {
     }
 
     //Method to ensure that the user is able to navigate through the drop down list items using keyboard arrow keys
-    accessingDropDownListItemsUsingArrowKeys(comboBox, dropDownListItems, ): void {
+    accessingDropDownListItemsUsingArrowKeys(comboBox, dropDownListItems): void {
         this.clickOnElement(comboBox);
         dropDownListItems.count().then((count) => {
             for (let i = 1; i <= count + 1; i++) {
@@ -218,9 +265,9 @@ export class Common {
     retrieveColor(ele, cssAttribute, expectedRgb, expectedRgba): void {
         ele.getCssValue(cssAttribute).then((value) => {
             if (value === expectedRgb) {
-                expect(value).toBe(expectedRgb)
+                expect(value).toContain(expectedRgb)
             } else {
-                expect(value).toBe(expectedRgba)
+                expect(value).toContain(expectedRgba)
             }
         })
     }
@@ -238,40 +285,40 @@ export class Common {
     }
 
     //Method to clear text using keyboard action
-    clearTextUsingBackspace(charCount): void {
+    clearTextUsingBackspace(ele, charCount): void {
         for (let i = charCount; i >= 0; i--) {
-            browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
+            ele.sendKeys(protractor.Key.BACK_SPACE);
         }
     }
 
     //Method to verify the text field's border bottom colour in default state
-    borderbottomblue(ele): any {
+    borderBottomBlue(ele): any {
         this.retrieveColor(ele, "border-bottom-color", jsonCommonData.borderBottomRgb.blueBorderBottom, jsonCommonData.borderBottomRgba.blueBorderBottom);
     }
 
     //Method to verify the text field's border bottom colour in error state
-    borderbottomred(ele): any {
+    borderBottomRed(ele): any {
         this.retrieveColor(ele, "border-bottom-color", jsonCommonData.borderBottomRgb.redBorderBottom, jsonCommonData.borderBottomRgba.redBorderBottom);
     }
 
+    //Method to verify the text field's border bottom colour in error state
+    borderBottomWhite(ele): any {
+        this.retrieveColor(ele, "border-bottom-color", jsonCommonData.borderBottomRgb.whiteBorderBottom, jsonCommonData.borderBottomRgba.whiteBorderBottom);
+    }
+
     //Method to make sure that the text field allows supported special characters     //textFieldShouldAcceptSupportedCharacters
-    supportedCharacters(ele, input, borderbottomblue): any {
+    supportedCharacters(ele, input, borderBottomBlue): any {
         ele.sendKeys(input);
         expect(ele.getAttribute("title")).toBe(input);
-        expect(borderbottomblue.getCssValue("border-bottom")).toContain("3px solid rgb(0, 154, 217)");
+        expect(borderBottomBlue.getCssValue("border-bottom")).toContain("3px solid rgb(0, 154, 217)");
         ele.sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
     }
 
     //Method to make sure that the text field doesn't allows unsupported special characters     //textFieldShouldNotAcceptUnsupportedCharacters
-    textFieldShouldNotAcceptUnsupportedCharacters(ele, input, borderbottomred): any {
+    textFieldShouldNotAcceptUnsupportedCharacters(ele, input, borderBottomRed): any {
         ele.sendKeys(input);
         expect(ele.getAttribute("title")).toBe(input);
-        expect(borderbottomred.getCssValue("border-bottom")).toContain("3px solid rgb(231, 43, 45)");
-    }
-
-    //Method to retrieve error string
-    retrieveErrorString(ele, expecterrormessage): any {
-        expect(ele.getText()).toBe(expecterrormessage);
+        expect(borderBottomRed.getCssValue("border-bottom")).toContain("3px solid rgb(231, 43, 45)");
     }
 
     //Method to upload a file
@@ -298,19 +345,6 @@ export class Common {
             item.getText().then((text) => {
                 ddItems.push(text)
             })
-        }).then(function () {
-            expect(ddItems).toEqual(expDropDownItems)
-        });
-        dropDownButton.click();
-    }
-
-    compareDropDownMenuItemsWithExpectedListItems1(dropDownButton, dropDownMenu, listItems, expDropDownItems): any {
-        const ddItems = new Array();
-        dropDownButton.click();
-        dropDownMenu.isPresent();
-        listItems.getText().then((text) => {
-            ddItems.push(text)
-
         }).then(function () {
             expect(ddItems).toEqual(expDropDownItems)
         });
@@ -363,5 +397,10 @@ export class Common {
             const result = moment(recordedDate, "MMM DD YYYY hh:mm A").isBetween(moment(MyGlobals.subtractedSysTime, "MMM DD YYYY hh:mm A"), moment(MyGlobals.addedSysTime, "MMM DD YYYY hh:mm A"))
             expect(result).toBeTruthy();
         })
+    }
+
+    //Method to retrieve element attribute's value and compare it with expected
+    retrieveElementAttributeValueAndCompareItWithExpected(ele, attributeName, expectedValue): any {
+        expect(ele.getAttribute(attributeName)).toBe(expectedValue);
     }
 }

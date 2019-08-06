@@ -34,6 +34,8 @@ describe('PicklistPartsComponent', () => {
       partCheckUnique(e) {},
       picklistNameCheckUnique(e) {},
       picklistSentToUpdate(e) {},
+      allPicklistsSentToUpdate(e) {},
+      picklistSentToDelete(e) {},
       systemsSentToUpdate(e) {},
       partsCheckReordered(e) {},
       picklistsCheckReordered(e) {},

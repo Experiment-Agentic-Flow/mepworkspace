@@ -32,7 +32,6 @@ export class IconButtonComponent extends BaseButton {
 
     @Input() pressedTitle = "";
     @Input() pressed = false;
-    @Input() preventPressedToggle = false;
     @Input() fontColor: string;
     @Input() fontIcon = false;
     
@@ -48,6 +47,9 @@ export class IconButtonComponent extends BaseButton {
     }
 
     // (ED - 020819) TODO: Can't a lot of this be handled in CSS?
+    // It can.  Added style twine-icon-button which replicates most
+    // this or can in the future, and can be applied directly to <i></i>.
+    // This component may not really be needed.
 
     get showCircle() {
         return this.shouldShowCircle && (this.pressedCircle && this.pressed || this.hovering || this.focusing);
@@ -89,8 +91,6 @@ export class IconButtonComponent extends BaseButton {
     }
 
     buttonClicked() {
-        if (! this.preventPressedToggle)
-            this.pressed = !this.pressed;
         this.showColor = this.pressed && this.pressedColor ? this.pressedColor : this.defaultColor;
         this.showIcon = this.pressed && this.pressedIcon ? this.pressedIcon : this.icon;
 

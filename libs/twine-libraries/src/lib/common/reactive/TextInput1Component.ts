@@ -5,6 +5,7 @@ import { Key } from "wijmo/wijmo"
 import { InputRefDirective } from './InputRefDirective'
 
 // Reactive input for text/number using content projection
+// Alternatively, see https://developer.mozilla.org/en-US/docs/Learn/HTML/Forms/Form_validation
 @Component({
     selector: 'text-input1',
     templateUrl: './TextInput1Component.html',

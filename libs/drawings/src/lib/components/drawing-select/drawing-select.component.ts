@@ -1,7 +1,12 @@
-import { Component, OnInit, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
-import { DrawingsFacade } from '../../+state/drawings.facade';
-import { Observable, combineLatest } from 'rxjs';
-import { Drawing } from '../../models/drawing-model';
+import { DrawingsFacade } from './../../+state/drawings.facade';
+import { DrawingsConfig } from './../../config/drawings.config';
+import { Drawing } from './../../models/drawing-model';
+import { Component, OnInit, OnDestroy, Output, EventEmitter, Input } from '@angular/core';
+import { Observable, combineLatest, BehaviorSubject, of } from 'rxjs';
+import { map, takeWhile, tap } from 'rxjs/operators';
+import { FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/drawings';
+import { watch } from "rxjs-watcher";
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-drawing-select',
@@ -9,35 +14,99 @@ import { Drawing } from '../../models/drawing-model';
   styleUrls: ['./drawing-select.component.scss']
 })
 export class DrawingSelectComponent implements OnInit, OnDestroy {
-  selectedId$: Observable<string>;
-  selectedDrawing$: Observable<Drawing>;
-  drawings$: Observable<Drawing[]>;
-  drawingSub: any;
+  drawingIdSelected: string;
+  popupVisible: boolean;
+  alive = true;
+  sortedDrawings$: Observable<Drawing[]>;
+  sortedDigitalDrawings$: Observable<Drawing[]>;
+  selectedId$ = this.drawingsFacade.selectedId$;
+  loadDrawingsBusy$: Observable<boolean>;
+  showManageDrawings$ = new BehaviorSubject(false);
+  featureFlags$: Observable<any>;
+
+  showUploadDrawing$: Observable<boolean>;
+
+  @Input() manageDrawings: boolean;
+
+  @Input() showUploadDrawing;
 
   @Output() drawingSelectedEvent = new EventEmitter<any>();
 
-  constructor(private drawingsFacade: DrawingsFacade) {
-    this.drawings$ = drawingsFacade.allDrawings$;
-    this.selectedDrawing$ = drawingsFacade.selectedDrawing$;
-    this.selectedId$ = drawingsFacade.selectedId$;
+  constructor(private config: DrawingsConfig, private drawingsFacade: DrawingsFacade, private stateService: StateService) { }
+
+  get headers$(): Observable<{ Authorization: string }> {
+    return this.stateService.accessToken$.pipe(map(token => ({ Authorization: `Bearer ${token}` })));
   }
 
+  private _drawings$: Observable<Drawing[]>;
+  
+  get drawings$(): Observable<Drawing[]> {
+    return this._drawings$;
+  }
+
+  get uploadUrl() { return `${this.config.drawingsConvertURI}/convert` }
+
   ngOnInit() {
-    this.drawingSub = combineLatest(this.drawings$, this.selectedDrawing$, (drawings, selDrawing) => ({
-      drawings,
-      selDrawing
-    })).subscribe(pair => {
-      if (!pair.selDrawing && pair.drawings && pair.drawings.length > 0) {
-        this.drawingsFacade.selectDrawing(pair.drawings[0].id);
+    this.sortedDrawings$ = combineLatest([this.drawingsFacade.selectedDrawing$, this.drawingsFacade.allDrawings$]).pipe(
+      map(([selectedDrawing, allDrawings]) => {
+        if (allDrawings && allDrawings.length > 0) {
+          allDrawings = allDrawings.sort((a, b) => a.order > b.order ? 1 : a.order < b.order ? -1 : 0);
+          if (!selectedDrawing) { this.drawingsFacade.selectDrawing(allDrawings[0].id); }
+        }
+        else { allDrawings = []; }
+
+        return allDrawings;
+      }));
+
+    this.sortedDigitalDrawings$ = this.sortedDrawings$.pipe(map((drawings) => drawings.filter(drawing=>drawing.isPhysicalDrawing)));
+
+    this.drawingsFacade.convertingDrawings$.pipe(
+      takeWhile(() => this.alive)).subscribe(list => {
+        if (!list || list.length === 0 && this.popupVisible) {
+        this.popupVisible = false;
       }
     });
+
+    this.loadDrawingsBusy$ = this.drawingsFacade.loaded$.pipe(
+      takeWhile(() => this.alive),
+      map(hasloaded => !hasloaded)
+    );
+
+    this._drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
+      map(([all, converting]) => [...all, ...converting])
+    );
+
+    this.featureFlags$ = this.stateService.featureFlags$;
+
+    this.showUploadDrawing$ =  combineLatest([this.drawingsFacade.allDrawings$, this.featureFlags$]).pipe(
+        map(([drawings, flags]) => !flags['TruEst_Drawings_PhysicalDrawingList'] ? this.showUploadDrawing : this.showUploadDrawing && drawings.some(d => d.isPhysicalDrawing)));
+  }
+
+  onUploadNewDrawing() {
+    this.popupVisible = true;
   }
 
   onDrawingChanged(event) {
-    this.drawingsFacade.selectDrawing(event.value);
+    this.popupVisible = false;
+    this.drawingsFacade.selectDrawing(event.id);
+    this.onDrawingSelected(event);
+  }
+
+  onDrawingSelected(event: any) {
+    this.drawingSelectedEvent.emit(event);
+  }
+
+  fileUploadComplete(event: FileUploadedEvent<{ convertId: string }>) {
+    this.drawingsFacade.convertDrawing(event.response.convertId, event.file.name);
+  }
+
+  fileUploadError(event: FileUploadErrorEvent) {
+    if (event.httpStatus === 401) {
+      this.stateService.clearSession();
+    }
   }
 
   ngOnDestroy() {
-    if (this.drawingSub) this.drawingSub.unsubscribe();
+    this.alive = false;
   }
 }
