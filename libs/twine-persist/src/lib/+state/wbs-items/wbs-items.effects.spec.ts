@@ -1,4 +1,6 @@
 import { TestBed, async } from '@angular/core/testing';
+import { HttpClientModule } from "@angular/common/http"
+import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 
 import { Observable } from 'rxjs';
 
@@ -24,11 +26,9 @@ describe('WbsItemsEffects', () => {
     }
 
     TestBed.configureTestingModule({
-      imports: [
-        NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [WbsItemsEffects, DataPersistence, provideMockActions(() => actions),
-        { provide: WbsService, useFactory: () => serviceStub },
-      ]
+        { provide: TwinePersistConfigService, useValue: {costLibraryURI:"http://localhost:49792/costlibraries"}}]
     });
 
     effects = TestBed.get(WbsItemsEffects);
