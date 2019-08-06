@@ -47,6 +47,8 @@ import { RibbonButtonComponent } from "./ribbonbar/RibbonButtonComponent"
 import { RibbonDropDownComponent } from "./ribbonbar/RibbonDropDownComponent"
 import { RibbonColorPickerComponent } from "./ribbonbar/RibbonColorComponent"
 import { MoreComponent } from "./ribbonbar/MoreComponent"
+import { BsSimpleModalComponent } from "./modals/bs-simple-modal.component"
+import { BsConfirmModalComponent } from "./modals/bs-confirm-modal.component"
 
 @NgModule({
   imports: [
@@ -67,6 +69,8 @@ import { MoreComponent } from "./ribbonbar/MoreComponent"
     BreadcrumbComponent,
     BsComboBoxComponent,
     BsDropdownComponent,
+    BsSimpleModalComponent,
+    BsConfirmModalComponent,
     CheckBoxComboBoxComponent,
     ComboBoxComponent,
     ComboTitleComponent,
@@ -112,6 +116,8 @@ import { MoreComponent } from "./ribbonbar/MoreComponent"
     BreadcrumbComponent,
     BsComboBoxComponent,
     BsDropdownComponent,
+    BsSimpleModalComponent,
+    BsConfirmModalComponent,
     CheckBoxComboBoxComponent,
     ComboBoxComponent,
     ComboTitleComponent,
