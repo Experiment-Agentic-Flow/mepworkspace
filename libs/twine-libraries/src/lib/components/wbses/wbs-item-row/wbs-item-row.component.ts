@@ -262,9 +262,9 @@ export class WbsItemRowComponent implements OnInit {
 
   get getColor() {
     if (this.isNewRow) {
-      return 'rgb(207, 225, 238)';
+      return 'white';
     } else {
-      return '';
+      return '#eaeaef';
     }
   }
 
