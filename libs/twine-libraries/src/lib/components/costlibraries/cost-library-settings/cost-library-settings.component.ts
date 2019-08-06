@@ -229,7 +229,7 @@ export class CostLibrarySettingsComponent {
         this.simpleModal.show();
     }
 
-    private cantDisableWarned() {
+    cantDisableWarned() {
         // Turn off the off look
         const input = document.getElementById("togglePricingSwitch") as HTMLInputElement;
         if (input != undefined && !input.checked) {
