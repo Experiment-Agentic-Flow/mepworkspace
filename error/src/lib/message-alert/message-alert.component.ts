@@ -22,7 +22,6 @@ export class MessageAlertComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    // this.service.handleError(FORBIDDEN.valueOf);
   }
 
   ngOnDestroy() {
