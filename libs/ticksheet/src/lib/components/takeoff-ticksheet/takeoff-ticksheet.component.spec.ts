@@ -529,7 +529,7 @@ describe('TakeoffTicksheetComponent', () => {
     });
 
 
-    it('should execute item size chagned b', () => {
+    it('should execute item size changed b', () => {
 
       class Stub {
         dummy(p1) { }
@@ -552,7 +552,7 @@ describe('TakeoffTicksheetComponent', () => {
     });
 
 
-    it('should execute item size chagned', () => {
+    it('should execute item size changed', () => {
 
       class Stub {
         dummy(p1) { }
@@ -568,8 +568,10 @@ describe('TakeoffTicksheetComponent', () => {
       const spy = spyOn(component.loadingEvent, 'emit');
 
       const event = { tag: 'a' };
-      const ekp = { data: { quantity: 0 } };
+      const ekp = { row: { rowIndex: 3}, data: { quantity: 0 }, value: '1/2'};
       component.itemSizeChanged(event, ekp, mkc.dummy);
+      expect(component.currentSizeOnEdit).toEqual('1/2');
+      expect(component.currentRowIndexOnEdit).toEqual(3);
       expect(spy).toHaveBeenCalled();
     });
 
@@ -581,7 +583,7 @@ describe('TakeoffTicksheetComponent', () => {
       fixture.detectChanges();
       component.onCreateNewSize({}, true);
       expect(spy).toHaveBeenCalled();
-    })
+    });
 
     it('should cancel search', () => {
 
@@ -590,8 +592,7 @@ describe('TakeoffTicksheetComponent', () => {
       fixture.detectChanges();
       component.searchCancelItem( {});
       expect(component.searchVisible).toBe(false);
-    })
-
+    });
 
     it('should search create new item', () => {
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
