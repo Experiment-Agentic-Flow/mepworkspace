@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
 import { TextInputLogic, TextInputLogicMode } from '../../../common/textinput/TextInputLogic';
@@ -25,7 +25,7 @@ export const WbsCreationComponentConsts = {
   templateUrl: './wbs-create.component.html',
   styleUrls: ['./wbs-create.component.scss', '../../../common/textinput/TextInputComponent.css']
 })
-export class WbsCreateComponent implements OnInit {
+export class WbsCreateComponent implements OnInit, OnDestroy {
   @ViewChild(PlusMinusTextInputComponent) child: PlusMinusTextInputComponent;
   public durationLogic: TextInputLogic;
   public name: TextInputLogic;
@@ -76,6 +76,8 @@ export class WbsCreateComponent implements OnInit {
     }
   }
 
+  private load: boolean = false;
+
   ngOnInit() {
     this.systemWbsesFacade.loadAllSystemWbses();
     this.systemWbsesFacade.allSystemWbses$.subscribe(result => {
@@ -83,7 +85,17 @@ export class WbsCreateComponent implements OnInit {
       this.wbs = desArray;
       this.createWbsName();
     });
+
+    this.systemWbsesFacade.createdId$.subscribe(createdId => {
+      // TODO: Should navigate to wbs individual page
+      if (createdId && this.load) {
+        this.router.navigate([`/libraries/wbs/${createdId}`]);
+      }
+      this.load = true;
+    });
   }
+
+  ngOnDestroy() {}
 
   cancel() {
     if (this.router.url.match(this.wbsCreateURL)) {
@@ -162,13 +174,6 @@ export class WbsCreateComponent implements OnInit {
       return false;
     }
 
-    // Subscribe it first
-    this.systemWbsesFacade.createdId$.subscribe(createdId => {
-      // TODO: Should navigate to wbs individual page
-      if (createdId) this.router.navigate([`/libraries/wbs/${createdId}`]);
-    });
-
-    //Then call it
     this.systemWbsesFacade.createWbs(wbsCreateCollection);
   }
 
