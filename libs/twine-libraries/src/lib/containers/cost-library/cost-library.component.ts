@@ -244,6 +244,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     patch.add("/workBreakdownTypeIds/-", addMe.id);
     var library = this.library;
 
+    // Does it need to add WBS item for the type?
     this.costLibraryService
       .update(this.library.id, patch)
       .subscribe(
@@ -257,6 +258,30 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           console.log(err) // TODO: Handle error correctly.
         }
       );
+  }
+
+  onRemoveWbsType(id: string) {
+    const ids: string[] = [];
+    const tmp: WbsTypeVM[] = [];
+    
+    this.library.wbsTypes.forEach(vm => {
+      if (vm.id !== id) {
+        ids.push(vm.id);
+        tmp.push(vm);
+      }
+    });
+    this.library.wbsTypes = tmp;
+    
+    var patch = new JsonPatch();
+    patch.replace("/workBreakdownTypeIds", ids);
+
+    // TODO: API removes WBS items of id; may use different end point
+    this.costLibraryService
+    .update(this.library.id, patch)
+    .subscribe(
+        () => this.chipPanelService.chipRemoved.emit({panelId: "panelWbsTypes", dataId: id}),
+        err => console.log(err) // TODO: Handle error correctly.
+    );
   }
 
   selectedChipWbsTypes: WbsTypeVM[] = [];

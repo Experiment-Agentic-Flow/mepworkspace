@@ -36,6 +36,7 @@ export class CostLibrarySettingsComponent {
     @Input() library: LibraryDataVM;
     @Output() libraryUpdated = new EventEmitter<{library: LibraryDataDto, fieldName: string, extra?: any}>();
     @Output() costCenterRemoved = new EventEmitter<string>();
+    @Output() wbsTypeRemoved = new EventEmitter<string>();
 
     consts = CostLibraryCreationComponentConsts;
     readonly name = new TextInputLogic();
@@ -288,13 +289,13 @@ export class CostLibrarySettingsComponent {
         this.confirmModal.show();
     }
 
-    private centerRemoved() {
+    private clearCenterToRemove() {
         this.centerToRemove = undefined;
     }
 
     private removeCostCenter() {
         this.costCenterRemoved.emit(this.centerToRemove.id);
-        this.centerRemoved();
+        this.clearCenterToRemove();
     }
 
     // WBS chip removal
@@ -322,11 +323,11 @@ export class CostLibrarySettingsComponent {
     }
 
     private removeWbsType() {
-        console.log("TODO: Remove WBS type")
-        this.wbsTypeRemoved();
+        this.wbsTypeRemoved.emit(this.wbsTypeToRemove.id);
+        this.clearWbsTypeToRemove();
     }
 
-    private wbsTypeRemoved() {
+    private clearWbsTypeToRemove() {
         this.wbsTypeToRemove = undefined;
     }
 
@@ -355,10 +356,10 @@ export class CostLibrarySettingsComponent {
                 this.centerNameUsed(true);
                 break;
             case ModalOps.removeCenter:
-                this.centerRemoved();
+                this.clearCenterToRemove();
                 break;
             case ModalOps.removeWbs:
-                this.wbsTypeRemoved();
+                this.clearWbsTypeToRemove();
                 break;
         }
 
