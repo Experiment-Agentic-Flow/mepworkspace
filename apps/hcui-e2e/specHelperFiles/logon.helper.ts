@@ -35,8 +35,6 @@ export class LogonHelper {
 
     public verifyInvalidLogon(): any {        
  
-        // returns the error text
-        //return element(by.id('error')).getText();
         let logonPage = new LogonPage();
 
         let result = logonPage.returnFailedLogonMessage();
