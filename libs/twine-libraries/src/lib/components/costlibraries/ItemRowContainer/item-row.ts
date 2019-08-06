@@ -70,6 +70,9 @@ export class ItemRow {
         if ( ! item.costs) {
             item.costs = {};
         }
+
+        if (this.collections && this.collections.costCenters && this.collections.costCenters.length > 0)
+            this._showTheseCostCenters = this.collections.costCenters;
     }
 
     get id() : string {
