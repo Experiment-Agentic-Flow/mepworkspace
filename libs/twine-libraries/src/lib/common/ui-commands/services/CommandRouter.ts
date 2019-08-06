@@ -1,4 +1,5 @@
 ﻿// code copied from the retired MasterCommandExecuter, which was a lousy name
+// Contact Dan Roberts for further details.
 
 import { Injectable } from '@angular/core'
 import { TwineException } from './TwineException'
