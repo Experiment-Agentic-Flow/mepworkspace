@@ -1,4 +1,4 @@
-import { WbsTypeEntities, SystemwbsesPartialState } from './systemwbses.reducer';
+import { WbsTypeEntities, SystemwbsesPartialState, WbsTypeEntity } from './systemwbses.reducer';
 import { systemwbsesQuery } from './systemwbses.selectors';
 
 describe('Systemwbses Selectors', () => {
@@ -16,7 +16,9 @@ describe('Systemwbses Selectors', () => {
       order: number,
       parentWorkBreakDownTypeId: string,
       rootWorkBreakDownTypeId: string
-    ): WbsTypeEntities => [];
+    ): WbsTypeEntities => [ {id, name, code, isJobCostCategory, order, parentWorkBreakDownTypeId, rootWorkBreakDownTypeId} ];
+
+
     storeState = {
       systemwbses: {
         wbsTypeList: [
@@ -34,9 +36,11 @@ describe('Systemwbses Selectors', () => {
   describe('Systemwbses Selectors', () => {
     it('getAllSystemwbses() should return the list of Systemwbses', () => {
       const results = systemwbsesQuery.getAllSystemwbses(storeState);
-      const selId = getSystemwbsesId(results[1]);
+      const tmp = results[1];
+      const selId = getSystemwbsesId(tmp[0]);
 
       expect(results.length).toBe(3);
+      expect(tmp.length).toBe(1);
       expect(selId).toBe('PRODUCT-BBB');
     });
 
