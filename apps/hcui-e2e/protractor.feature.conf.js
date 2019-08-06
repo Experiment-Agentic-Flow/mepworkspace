@@ -57,12 +57,16 @@ exports.config = {
     //'./specs/closeout-labor-breakdown-factoring-add-system-breakdown.e2e-spec.ts'
     //'./specs/closeout-labor-breakdown-factoring-add-drawing-breakdown.e2e-spec.ts'
     //'./specs/closeout-labor-breakdown-factoring-delete-system-breakdown.e2e-spec.ts'
-    './specs/closeout-labor-breakdown-factoring-delete-drawing-breakdown.e2e-spec.ts'
+    //'./specs/closeout-labor-breakdown-factoring-delete-drawing-breakdown.e2e-spec.ts'
 
 
     // Shubhada
     //'./src/libs/drawings/specs/spec1-delete-drawings-tests.e2e-spec.ts'
     //'./src/libs/summary/pricedItems/specs/grouped-priced-items-tests/spec2-grid-tests-when-items-are-grouped.e2e-spec.ts',
+
+
+    // Edmund
+    './specs/invalid-logon.e2e-spec.ts'
 
   ],
 
