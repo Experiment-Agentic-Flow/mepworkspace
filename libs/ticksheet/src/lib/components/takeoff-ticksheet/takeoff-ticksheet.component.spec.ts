@@ -44,7 +44,7 @@ class MepNewItemTestDoubleComponent {
 class MepSearchItemTestDoubleComponent { }
 
 @Component({ selector: 'mep-drawing-select', template: '' })
-class MepDrawingSelectTestDoubleComponent { 
+class MepDrawingSelectTestDoubleComponent {
   @Input() showUploadDrawing;
 }
 
@@ -95,7 +95,7 @@ describe('TakeoffTicksheetComponent', () => {
   let takeoffFacadeStub: TakeoffFacade;
   let logsFacadeStub: LogsFacade;
   let takeoffServiceStub: TakeoffService;
-   
+
   const store: Store<any> = <any>{
     select: () => { }
   };
@@ -123,7 +123,7 @@ describe('TakeoffTicksheetComponent', () => {
   };
 
   takeoffServiceStub = <any>{
-     getAllTakeoffByDrawingId: () => { return of([]) } 
+     getAllTakeoffByDrawingId: () => { return of([]) }
   };
 
   const mockAuditTrail = [
@@ -205,7 +205,7 @@ describe('TakeoffTicksheetComponent', () => {
     const component = fixture.componentInstance;
 
     const spy = spyOn(component, 'onCellPrepared').and.callFake(() => { });
-    const spyisValidRecord = spyOn(component, 'isValidRecord').and.callFake(() => { });
+    const spyisValidRecord = spyOn(component, 'isValidRecord').and.callFake(() => true);
     const e = { data: { sizeId: '8x8x7', picklistId: '123', itemId: '123', systemId: '123', jobItem: false, isValid: false } };
     component.onCellPrepared(e);
     component.isValidRecord(e.data);
@@ -672,20 +672,20 @@ describe('TakeoffTicksheetComponent', () => {
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(true);
       takeoffFacade.allTakeoff$ = of(<any>[]);
-      
+
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
       drawingsFacade.allDrawings$ = of([<any>{ isPhysicalDrawing: false}]);
       drawingsFacade.selectedDrawing$ = of();
       drawingsFacade.activeDrawingScale$ = of(undefined);
-      
+
       const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
       testFixture.componentInstance.enableOST = false;
       testFixture.detectChanges();
       await testFixture.whenStable();
-  
+
       const drawingSelect = testFixture.debugElement
       .query(By.directive(DrawingSelectComponent)).injector.get(DrawingSelectComponent);
-  
+
       expect(drawingSelect.manageDrawings).toBeTruthy();
     });
 
@@ -693,19 +693,19 @@ describe('TakeoffTicksheetComponent', () => {
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(true);
       takeoffFacade.allTakeoff$ = of(<any>[]);
-      
+
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
       drawingsFacade.allDrawings$ = of([<any>{ isPhysicalDrawing: true}]);
       drawingsFacade.selectedDrawing$ = of();
       drawingsFacade.activeDrawingScale$ = of(undefined);
-      
+
       const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
       testFixture.componentInstance.enableOST = false;
       testFixture.detectChanges();
       await testFixture.whenStable();
-  
+
       const drawingSelect = testFixture.debugElement.query(By.directive(DrawingSelectComponent)).injector.get(DrawingSelectComponent);
-  
+
       expect(drawingSelect.manageDrawings).toBeFalsy();
     });
 
@@ -713,19 +713,19 @@ describe('TakeoffTicksheetComponent', () => {
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(true);
       takeoffFacade.allTakeoff$ = of(<any>[]);
-      
+
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
       drawingsFacade.allDrawings$ = of([<any>{ isPhysicalDrawing: false}]);
       drawingsFacade.selectedDrawing$ = of();
       drawingsFacade.activeDrawingScale$ = of(undefined);
-      
+
       const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
       testFixture.componentInstance.enableOST = true;
       testFixture.detectChanges();
       await testFixture.whenStable();
-  
+
       const drawingSelect = testFixture.debugElement.query(By.directive(DrawingSelectComponent)).injector.get(DrawingSelectComponent);
-  
+
       expect(drawingSelect.manageDrawings).toBeFalsy();
     });
   });
@@ -737,12 +737,12 @@ describe('TakeoffTicksheetComponent', () => {
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(true);
       takeoffFacade.allTakeoff$ = of(<any>[{ groupId: 'drawing-id' }]);
-      
+
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
       drawingsFacade.selectedDrawing$ = of(<any>{ isPhysicalDrawing: false });
       drawingsFacade.activeDrawingScale$ = of(undefined);
       drawingsFacade.allDrawings$ = of(<any>[]);
-      
+
       const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
       estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
 
@@ -767,20 +767,20 @@ describe('TakeoffTicksheetComponent', () => {
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(true);
       takeoffFacade.allTakeoff$ = of(<any>[{ groupId : 'estimate-id'}]);
-      
+
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
       drawingsFacade.selectedDrawing$ = of(<any>{ isPhysicalDrawing: false});
       drawingsFacade.activeDrawingScale$ = of(undefined);
       drawingsFacade.allDrawings$ = of(<any>[]);
-      
+
       const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
       estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
 
       const takeoffService: TakeoffService = TestBed.get(TakeoffService);
       takeoffService.getAllTakeoffByDrawingId = jasmine.createSpy("getAllTakeoffByDrawingId").and.returnValue(of([{ groupId : 'estimate-id'}]));
-      
+
       const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      testFixture.componentInstance.enableOST = true; 
+      testFixture.componentInstance.enableOST = true;
       testFixture.detectChanges();
       await testFixture.whenStable();
 
@@ -797,12 +797,12 @@ describe('TakeoffTicksheetComponent', () => {
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(true);
       takeoffFacade.allTakeoff$ = of(<any>[{ groupId: 'estimate-id'}]);
-      
+
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
       drawingsFacade.selectedDrawing$ = of(<any>{});
       drawingsFacade.activeDrawingScale$ = of(undefined);
       drawingsFacade.allDrawings$ = of(<any>[]);
-      
+
       const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
       estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
 
@@ -824,14 +824,14 @@ describe('TakeoffTicksheetComponent', () => {
     it('should re-evaluate when takeoff changes', async () => {
       const takeoffFacade = TestBed.get(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(true);
-      
+
       takeoffFacade.allTakeoff$ = new BehaviorSubject(<any>[]);
-      
+
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
       drawingsFacade.selectedDrawing$ = of(<any>{ isPhysicalDrawing: false });
       drawingsFacade.activeDrawingScale$ = of(undefined);
       drawingsFacade.allDrawings$ = of(<any>[]);
-      
+
       const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
       estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
 
@@ -850,7 +850,7 @@ describe('TakeoffTicksheetComponent', () => {
 
       response = of([{}]);
       takeoffFacade.allTakeoff$.next([{}]);
-      
+
       expect(emits[1]).toBeFalsy();
       expect(emits.length).toBe(2)
 

@@ -12,7 +12,7 @@ import { InputRefDirective } from './InputRefDirective'
     styleUrls: ['./TextInput1Component.css']
 })
 export class TextInput1Component {
-    @ContentChild(InputRefDirective, /* TODO: add static flag */ {})
+    @ContentChild(InputRefDirective, /* TODO: add static flag */ {static:false})
     inputRef: InputRefDirective;
 
     @Input() config: TextInput1Config;
