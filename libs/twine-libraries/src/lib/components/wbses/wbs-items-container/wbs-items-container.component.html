@@ -15,7 +15,7 @@
     </div>
   </div>
   <div class="collapse show"  [id]="'childRows'+level.id">
-    <wbs-items-container sty [childInputLevels]="level.childrenLevels" 
+    <wbs-items-container [childInputLevels]="level.childrenLevels" 
                          [hierarchyLevelsApplied]="hierarchyLevelsApplied"
                          [wbsHierarchies]="wbsHierarchies">
     </wbs-items-container>
