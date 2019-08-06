@@ -109,5 +109,8 @@ export class SubquotelistComponent implements OnInit {
     this.closeoutFacade.updateQuote(e);
   }
 
+  onUpdateQuote(e: SubContractor, index) {
+    this.closeoutFacade.updateQuote(e);
+  }
 
 }
