@@ -30,7 +30,7 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     this.description = new TextInputLogic();
   }
 
-  ngOnInit() {
+  ngOnInit() {    
     const moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
     moreMenuItems.key = MoreKeys.Delete;
     this.moreMenuItems.push(moreMenuItems);
@@ -91,7 +91,7 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
   getPaddingBasedOnLevels(levelNo: number): number {
-    let indexLevelNo = levelNo - 1;
+    let indexLevelNo = levelNo + 1;
     return indexLevelNo * 10;
   }
 

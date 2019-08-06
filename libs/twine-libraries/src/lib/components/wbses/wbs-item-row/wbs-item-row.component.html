@@ -3,16 +3,16 @@
   <div
     class="row align-items-center w-100 ml-0"
     style="height: 56px; font-size: 14px; border-bottom: 1px solid #E2E2E7;">
-    <div class="col-1">
-      <div class="row">
-
-        <div class="wbs-text-medium col p-0">
-          {{ wbsLevel.name.value }}
-        </div>
+    <div class="col-1" >
+      <div [ngStyle]="{'padding-left':getPaddingBasedOnLevels(wbsLevel.levelNo)+'px'}" style="font-size: 24px; cursor: pointer; display: flex; align-items: center;">
+          <i [ngClass]="'ticons ticons-' + (isExpanded ? 'chevron_down' : 'chevron_right')" (click)="onExpandCollapseClick()" data-toggle="collapse" [attr.data-target]="'#childRows'+ wbsLevel.id" style="color: #7B7A86"></i>
       </div>
-    </div>
+      </div>
 
-    <div class="col-3">
+    <div class="wbs-text-medium col-1 p-0">
+        {{ wbsLevel.name.value }}
+    </div>   
+    <div class="col-2">
       <text-input
         #textCode
         [id]="'wbs-code-' + wbs.id"
