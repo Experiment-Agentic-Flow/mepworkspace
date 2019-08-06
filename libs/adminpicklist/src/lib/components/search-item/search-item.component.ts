@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild, OnDestroy } from '@angular/core';
 import { DxButtonComponent, DxFormComponent } from 'devextreme-angular';
-import { SearchResultsViewModel, ManufacturerViewModel, SystemViewModel, PickListViewModel, ItemService , ContentDataServiceBase } from '@hcworkspace/persist';
+import { SearchResultsViewModel, ManufacturerViewModel, SystemViewModel, PickListViewModel, ItemService , ContentDataService } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { AddPartModel } from '../../model/addPart.model';
 import { DomSanitizer } from '@angular/platform-browser';
@@ -40,7 +40,7 @@ export class SearchItemComponent implements OnInit, OnDestroy {
   alive = true;
   @ViewChild(DxFormComponent) searchBDForm: DxFormComponent;
 
-  constructor(private ticksheetService: ContentDataServiceBase, private picklistService: ItemService,
+  constructor(private ticksheetService: ContentDataService, private picklistService: ItemService,
     private logsFacade: LogsFacade, public sanitizer: DomSanitizer) { }
 
   ngOnInit() {
