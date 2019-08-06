@@ -25,7 +25,7 @@ export function browserIsElementVisible(element) {
     return browser.wait(until.visibilityOf(element), 20).then(()=> true, ()=>false).catch(()=>false)
 }
 
-export async function browserWaitUntilExpression(predicate: ()=> Promise<boolean>, timeoutMilliseconds: number = 20000) {
+export async function browserWaitUntilExpression(predicate: ()=> Promise<boolean>, timeoutMilliseconds: number = 30000) {
     while (!(await predicate()) && timeoutMilliseconds > 0) { 
         await new Promise(resolve => setTimeout(() => resolve(true), 1000));
         timeoutMilliseconds -= 1000;

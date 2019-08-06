@@ -33,37 +33,40 @@ export class SeedDataUtils {
   async seedData(estimateName: string, estimateId: string, drawingName: string, data: Takeoff[]) {
     if (!this.accessToken) { throw new Error('You must login first.'); }
 
-    const absolutePathToDrawing = path.resolve(__dirname, this.pathToDrawings + drawingName + '.pdf');
-
-
+    const absolutePathToDrawing = path.resolve(__dirname, this.pathToDrawings + this.ensureFileExtension(drawingName));
     const estimate = await this.createEstimate(estimateName, estimateId);
-    const upload = await this.uploadDrawing(absolutePathToDrawing)
-    await this.associateDrawingWithEstimate(upload.convertId, estimate.id);
-
-    const drawingFileName = absolutePathToDrawing.replace(".pdf", "");
-    await this.startConversion(upload.convertId, drawingName, this.uuid);
-    await this.waitForConvert(upload.convertId);
-    const drawings = await this.getDrawings(estimate.id);
-
-    const drawingId = drawings.find((d) => d.originalFileName === drawingName).id
-    await this.uploadTakeoff(estimate.id, drawingId, path.basename(drawingName), data);
+    const uploadedDrawingId = await this.drawingUpload(estimate.id, drawingName, absolutePathToDrawing, 2);
+    
+    await this.uploadTakeoff(estimate.id, uploadedDrawingId, path.basename(drawingName), data);
   }
-
   async seedDataForEstimate(estimate: Estimate, drawingName: string, data: Takeoff[]) {
     if (!this.accessToken) { throw new Error('You must login first.'); }
 
-    const absolutePathToDrawing = path.resolve(__dirname, this.pathToDrawings + drawingName + '.pdf');
+    const absolutePathToDrawing = path.resolve(__dirname, this.pathToDrawings + this.ensureFileExtension(drawingName));
+    const uploadedDrawingId = await this.drawingUpload(estimate.id, drawingName, absolutePathToDrawing, 1);
 
-    const upload = await this.uploadDrawing(absolutePathToDrawing)
-    await this.associateDrawingWithEstimate(upload.convertId, estimate.id);
+    console.log(uploadedDrawingId);
+    
+    await this.uploadTakeoff(estimate.estimateid, uploadedDrawingId, path.basename(drawingName), data);
+  }
 
-    await this.startConversion(upload.convertId, drawingName, this.uuid);
-    await this.waitForConvert(upload.convertId);
-    const drawings = await this.getDrawings(estimate.id);
+  async drawingUpload(estimateId, drawingName, absolutePathToDrawing, retryCount = 0) {
+    try {
+      const upload = await this.uploadDrawing(absolutePathToDrawing)
+      await this.associateDrawingWithEstimate(upload.convertId, estimateId);
+      await this.startConversion(upload.convertId, drawingName, this.uuid);
+      await this.waitForConvert(upload.convertId);
+      const drawings = await this.getDrawings(estimateId);
 
-    const drawingId = drawings.find((d) => d.originalFileName === drawingName).id
-
-    await this.uploadTakeoff(estimate.estimateid, drawingId, path.basename(drawingName), data);
+      const uploadedDrawing = <any>drawings.find((d) => d.originalFileName === drawingName);
+      if(!uploadedDrawing && retryCount > 0)  {
+        return await this.drawingUpload(estimateId, drawingName, absolutePathToDrawing, --retryCount);
+      }
+      return uploadedDrawing.id;
+    }
+    catch(err) {
+      console.log(err);
+    }
   }
 
   async deleteAllEstimates(): Promise<void> {
@@ -200,6 +203,10 @@ export class SeedDataUtils {
 
     return <any>request(Object.assign({ url, method, json }, options));
   }
+
+  private ensureFileExtension(filename: string) {
+    return filename.indexOf('.pdf') > 0 ? filename : filename.concat('.pdf');
+}
 }
 
 export class Estimate {
