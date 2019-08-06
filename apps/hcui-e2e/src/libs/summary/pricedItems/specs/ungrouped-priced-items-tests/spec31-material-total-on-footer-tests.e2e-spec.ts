@@ -16,7 +16,7 @@ describe('Ungrouped Priced Items - Material total Tests', () => {
     const estimateName = generateUniqueName('pricedItemsMaterialTotalTests');
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
-    const fileName = 'E1.1 - Trimble WCO.pdf';
+    const fileName = 'E1.1 - Trimble WCO';
     const estimatesPage = new EstimatesPage();
     let materialTotalForRow1, materialTotalForRow2, materialTotalForRow3, expectedMaterialTotal ='';
     let rolledUpQuantityForRow1 = 0;
@@ -116,13 +116,13 @@ describe('Ungrouped Priced Items - Material total Tests', () => {
         deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that default value of labor total is correct', async () => {
+    it('Test01 - ensure that default value of labor total is correct', async () => {
         const displayedMaterialTotal = await calculateProjectTotal();
         expect(displayedMaterialTotal).toEqual(expectedMaterialTotal);
         expect(pricedItemsPage.getProjectTotal()).toEqual('$'+displayedMaterialTotal);
     })
 
-    it('Test 2 - ensure that displayed default labor total is correct', () => {
+    it('Test02 - ensure that displayed default labor total is correct', () => {
         expect(pricedItemsPage.getProjectTotal()).toEqual('$'+expectedMaterialTotal);
     })
 })
