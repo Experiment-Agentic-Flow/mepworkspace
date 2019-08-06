@@ -1,29 +1,30 @@
 
 <div *ngFor="let level of levels">
-  <div class="row align-items-center cost-type-rows col-12 w-100">     
+  <div class="row align-items-center cost-type-rows col-12 w-100">
       <div  [ngStyle]="{'padding-left':getPaddingBasedOnLevels(level.levelNo)+'px'}" class="col-1 " style="height: 56px; display: flex; align-items: center; border-bottom: 1px solid #E2E2E7;">
         <icon-button  fontIcon="true" icon="chevron_right" data-toggle="collapse" [attr.data-target]="'#childRows'+level.levelNo" pressedIcon="chevron_down"  [shouldShowCircle]="true"
           style="position: relative">
         </icon-button>
       </div>
-    
+
     <div class="col-11">
-      <wbs-item-row class="w-100" 
-      [id]="'wbs-item-row-' + level.name" 
+      <wbs-item-row class="w-100"
+      [id]="'wbs-item-row-' + level.name"
       [wbs]="level"
       [wbsLevel]="level"
-      [hierarchyCount]="hierarchyLevelsApplied" 
+      [hierarchyCount]="hierarchyLevelsApplied"
       [moreMenuItems]="moreMenuItems"
-      (onMoreMenu)="moreClicked($event, level)" 
+      [wbsType]="wbsType"
+      (onMoreMenu)="moreClicked($event, level)"
       (childLevels)="childLevelsEventHander($event, level)">
       </wbs-item-row>
     </div>
   </div>
   <div class="collapse show" [id]="'childRows'+level.levelNo">
-    <wbs-items-container  
-        sty [childInputLevels]="level.childrenLevels" 
+    <wbs-items-container
+        [childInputLevels]="level.childrenLevels"
         [hierarchyLevelsApplied]="hierarchyLevelsApplied"
         [wbsHierarchies]="wbsHierarchies">
     </wbs-items-container>
   </div>
-</div> 
+</div>
