@@ -19,6 +19,7 @@ export class WbsItemRowComponent implements OnInit {
 
   @Input() wbsLevel: WbsVM;
   @Input() hierarchyCount: number;
+  @Input() wbsType;
 
   @Output() onNewRow = new EventEmitter<string>();
   @Output() onUpdatedRow = new EventEmitter<WbsVM>();
@@ -94,6 +95,7 @@ export class WbsItemRowComponent implements OnInit {
       const wbsDto = new WbsDto();
       wbsDto.name = desc;
       wbsDto.code = code;
+      wbsDto.workBreakDownTypeId = this.wbsType.id;
 
       this.wbsItemsFacade.createWbsItem(wbsDto);
 
