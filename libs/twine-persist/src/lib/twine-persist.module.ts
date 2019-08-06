@@ -32,6 +32,13 @@ import {
 } from './+state/costtypesettings/costtypesettings.reducer';
 import { CosttypesettingsEffects } from './+state/costtypesettings/costtypesettings.effects';
 import { CosttypesettingsFacade } from './+state/costtypesettings/costtypesettings.facade';
+import {
+  WBSITEMS_FEATURE_KEY,
+  initialStateWbsItems as wbsItemsInitialState,
+  wbsItemsReducer
+} from './+state/wbs-items/wbs-items.reducer';
+import { WbsItemsEffects } from './+state/wbs-items/wbs-items.effects';
+import { WbsItemsFacade } from './+state/wbs-items/wbs-items.facade';
 
 @NgModule({
   imports: [
@@ -47,9 +54,11 @@ import { CosttypesettingsFacade } from './+state/costtypesettings/costtypesettin
     StoreModule.forFeature(COSTTYPESETTINGS_FEATURE_KEY, costtypesettingsReducer, {
       initialState: costtypesettingsInitialState
     }),
-    EffectsModule.forFeature([CosttypesettingsEffects])
+    EffectsModule.forFeature([CosttypesettingsEffects]),
+    StoreModule.forFeature(WBSITEMS_FEATURE_KEY, wbsItemsReducer, { initialState: wbsItemsInitialState }),
+    EffectsModule.forFeature([WbsItemsEffects])
   ],
-  providers: [CostLibrariesFacade, CosttypesFacade, CosttypesettingsFacade]
+  providers: [CostLibrariesFacade, CosttypesFacade, CosttypesettingsFacade, WbsItemsFacade]
 })
 export class TwinePersistModule {
   public static forRoot(config: TwinePersistConfig): ModuleWithProviders {

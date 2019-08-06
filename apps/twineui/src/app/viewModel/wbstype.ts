@@ -20,7 +20,7 @@ export class WbsTypeVM {
         vm.name = dto.name;
         vm.order = dto.order;
         vm.parentId = dto.parentWorkBreakDownTypeId;
-        
+
         //vm.wbses = ???
 
         return vm;

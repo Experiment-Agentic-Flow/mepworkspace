@@ -14,7 +14,7 @@ describe('Ungrouped Priced Items - Updating priced items from takeoff tests', ()
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
-    const fileName = 'E1.1 - Trimble WCO.pdf';
+    const fileName = 'E1.1 - Trimble WCO';
     const estimatesPage = new EstimatesPage();
     const localisation = 'en-US';
     let estimate: Estimate;
@@ -116,10 +116,10 @@ describe('Ungrouped Priced Items - Updating priced items from takeoff tests', ()
     })
 
     afterAll(() => {
-        //deleteAllEstimates();
+        deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that quantity can be updated successfully from takeoff - rollup test', async () => {
+    it('Test01 - ensure that quantity can be updated successfully from takeoff - rollup test', async () => {
         await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.DiscountMultiplier, '9.00');
         await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.Labor, '24.000');
         
@@ -167,7 +167,7 @@ describe('Ungrouped Priced Items - Updating priced items from takeoff tests', ()
         ]);
     })
 
-    it('Test 2 - ensure that item size can be updated successfully from takeoff - unroll test', async () => {
+    it('Test02 - ensure that item size can be updated successfully from takeoff - unroll test', async () => {
         await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.DiscountMultiplier, '9.00');
         await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.Labor, '24.000');
         
