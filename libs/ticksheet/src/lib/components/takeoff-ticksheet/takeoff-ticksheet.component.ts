@@ -28,7 +28,7 @@ import {
   TakeoffFacade,
   TakeoffViewModel,
   TakeoffService,
-  ContentDataServiceBase
+  ContentDataService
 } from '@hcworkspace/persist';
 
 import { NewJobItemViewModel, CustomSizeViewModel } from '@hcworkspace/persist';
@@ -120,7 +120,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   constructor(
     private estimatesService: EstimatesFacade,
     private toolsService: ToolsService,
-    public ticksheetService: ContentDataServiceBase,
+    public ticksheetService: ContentDataService,
     private logsFacade: LogsFacade,
     private picklistFacade: PicklistsFacade,
     private drawingsFacade: DrawingsFacade,

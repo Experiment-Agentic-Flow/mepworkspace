@@ -6,7 +6,7 @@ export interface IFeatureToggle {
   PriceSummary: boolean;
   IndirectLabor: boolean;
   BreakdownFactor: boolean;
-  IsUKLicense:boolean;
+  TruEst_UKLicense:boolean;
 }
 
 export const LICENSE_FEATURE_KEY = 'license';
@@ -16,7 +16,7 @@ export class FeatureToggleData implements IFeatureToggle {
   IndirectLabor: boolean;
   BreakdownFactor: boolean;
   TruestEventLog: boolean;
-  IsUKLicense: boolean;
+  TruEst_UKLicense: boolean;
 }
 
 export interface License {

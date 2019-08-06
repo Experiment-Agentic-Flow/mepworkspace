@@ -1,16 +1,16 @@
 import { Injectable } from '@angular/core';
-import { FittingDataFilter } from '../../../item/models/fittingDataFilter.model';
 import { Observable, BehaviorSubject } from 'rxjs';
-import { SearchResultsViewModel } from '../../models/searchView-model';
-import { TicksheetService } from '../ticksheet.service';
-import { LuckinsSearchService } from '../luckinsSearch.service';
-import { LicenseFacade } from '../../../+state/license/license.facade';
+import { SearchResultsViewModel } from '../models/searchView-model';
+import { TicksheetService } from './ticksheet.service';
 import { map, take } from 'rxjs/operators';
+import { LicenseFacade } from '../../+state/license/license.facade';
+import { LuckinsSearchService } from './luckinsSearch.service';
+import { FittingDataFilter } from '../../item/models/fittingDataFilter.model';
 
 @Injectable({
   providedIn: 'root'
 })
-export class ContentDataServiceBase {
+export class ContentDataService {
   constructor(
     private ticksheetService: TicksheetService,
     private luckinsSearchService: LuckinsSearchService,
@@ -26,7 +26,6 @@ export class ContentDataServiceBase {
 
   getContentData(searchTerm: FittingDataFilter): Observable<SearchResultsViewModel[]> {
     let isUkLicense = false;
-    // tslint:disable-next-line: deprecation
     this.licenseFacade.isUkLicenseFlag$.pipe(take(1)).subscribe(
       response => {
         isUkLicense = response;

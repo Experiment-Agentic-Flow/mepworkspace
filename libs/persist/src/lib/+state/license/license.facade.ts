@@ -25,7 +25,7 @@ export class LicenseFacade {
   trialExpired$ = this.store.select(licenseQuery.trialExpired);
   featureFlagsAcquired$ = this.store.select(licenseQuery.featureFlagsAcquired);
   featureFlagData$ = this.store.select(licenseQuery.featureFlagData);
-  isUkLicenseFlag$ = this.featureFlagData$.pipe(map(data => data.IsUKLicense));
+  isUkLicenseFlag$ = this.featureFlagData$.pipe(map(data => data.TruEst_UKLicense));
 
   constructor(private store: Store<{ license: LicenseState }>) {}
 

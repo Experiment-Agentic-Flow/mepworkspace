@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { ContentDataServiceBase } from './contentDataServiceBase';
-import { TicksheetService } from '../ticksheet.service';
-import { LicenseFacade } from '../../../+state/license/license.facade';
-import { LuckinsSearchService } from '../luckinsSearch.service';
+import { ContentDataService } from './contentDataService';
+import { TicksheetService } from './ticksheet.service';
+import { LicenseFacade } from '../../+state/license/license.facade';
+import { LuckinsSearchService } from './luckinsSearch.service';
 import { of } from 'rxjs';
 import { FittingDataFilter } from '@hcworkspace/persist';
 import { Store } from '@ngrx/store';
@@ -25,7 +25,7 @@ describe('ContentDataServiceBase', () => {
 
      licenseFacadeStub = <any>{
       get isUkLicenseFlag$() {
-        return of(true);
+        return of();
       }
     };
 
@@ -49,7 +49,7 @@ describe('ContentDataServiceBase', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        ContentDataServiceBase,
+        ContentDataService,
         { provide: LuckinsSearchService, useValue: ticksheetServiceStub },
         { provide: TicksheetService, useValue: luckinsSearchServiceStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
@@ -59,12 +59,12 @@ describe('ContentDataServiceBase', () => {
   });
 
   it('should create', () => {
-    const service: ContentDataServiceBase = TestBed.get(ContentDataServiceBase);
+    const service: ContentDataService = TestBed.get(ContentDataService);
     expect(service).toBeTruthy();
   });
 
   it('should getDataContent() from ContentServiceBase', () => {
-    const service: ContentDataServiceBase = TestBed.get(ContentDataServiceBase);
+    const service: ContentDataService = TestBed.get(ContentDataService);
     spyOn(service, 'getContentData');
 
     service.getContentData(dataFilter);
@@ -73,7 +73,7 @@ describe('ContentDataServiceBase', () => {
   });
 
   it('should getDataContent() from TicksheetService', () => {
-    const service: ContentDataServiceBase = TestBed.get(ContentDataServiceBase);
+    const service: ContentDataService = TestBed.get(ContentDataService);
 
     const licenseFacade = TestBed.get(LicenseFacade);
     const licenseFacadeSpy = spyOnProperty(licenseFacade, 'isUkLicenseFlag$').and.callFake(() => {
@@ -91,7 +91,7 @@ describe('ContentDataServiceBase', () => {
   });
 
   it('should getDataContent() from LuckinsSearchService', () => {
-    const service: ContentDataServiceBase = TestBed.get(ContentDataServiceBase);
+    const service: ContentDataService = TestBed.get(ContentDataService);
 
 
     const licenseFacade = TestBed.get(LicenseFacade);
