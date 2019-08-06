@@ -133,7 +133,11 @@
 </div>
 
 <bs-confirm-modal #confirmModal [id]="'bs-confirm'" (okClicked)="confirmOk()" (cancelClicked)="confirmCancel()"></bs-confirm-modal>
-<bs-simple-modal #simpleModal [id]="'bs-simple'" (okClicked)="hideCantDisableModal()"></bs-simple-modal>
+<bs-simple-modal #simpleModal [id]="'bs-simple'">
+    <!-- DW: Temp fix for now since it needs latest from develop 
+        (okClicked)="hideCantDisableModal()"
+    -->
+</bs-simple-modal>
 
 <!-- For TypeScript strings -->
 <ng-container>

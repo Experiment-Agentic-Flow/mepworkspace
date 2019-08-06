@@ -293,7 +293,7 @@ export class CostLibrarySettingsComponent {
     // Modal handlers
     private confirmWhat: ModalOps;
 
-    private confirmOk() {
+    confirmOk() {
         switch (this.confirmWhat) {
             case ModalOps.priceEnabled:
                 this.useCenterName();
@@ -306,7 +306,7 @@ export class CostLibrarySettingsComponent {
         this.confirmWhat = undefined;
     }
 
-    private confirmCancel() {
+    confirmCancel() {
         switch (this.confirmWhat) {
             case ModalOps.priceEnabled:
                 this.centerNameUsed(true);
