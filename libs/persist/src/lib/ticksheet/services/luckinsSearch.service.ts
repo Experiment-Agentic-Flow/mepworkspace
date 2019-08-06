@@ -3,7 +3,7 @@ import { PersistConfigService } from '../../config/services/persist-config.servi
 import { HttpClient } from '@angular/common/http';
 import { LogsFacade } from '@hcworkspace/logger';
 import { PersistConfig } from '../../config/models/PersistConfig';
-import { BehaviorSubject, Observable, of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { FittingDataFilter } from '../../item/models/fittingDataFilter.model';
 import { SearchResultsViewModel } from '../models/searchView-model';
 import { catchError } from 'rxjs/operators';
@@ -23,7 +23,7 @@ export class LuckinsSearchService {
     return (error: any): Observable<T> => {
       console.error(error);
 
-      this.loogsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
+      this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
       return of(result as T);
     };
   }
@@ -31,6 +31,6 @@ export class LuckinsSearchService {
   constructor(
     @Inject(PersistConfigService) private env: PersistConfig,
     private httpClient: HttpClient,
-    private loogsFacade: LogsFacade
+    private logsFacade: LogsFacade
   ) {}
 }

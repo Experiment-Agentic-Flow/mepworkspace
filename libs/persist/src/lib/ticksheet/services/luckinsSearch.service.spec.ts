@@ -6,7 +6,6 @@ import { StoreModule, Store } from '@ngrx/store';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { LuckinsSearchService } from './luckinsSearch.service';
 import { LogsFacade } from '@hcworkspace/logger';
-import { MeasurementSystem } from '../../+state/estimates/estimates/estimates.reducer';
 import { FittingDataFilter } from '../../item/models/fittingDataFilter.model';
 import { PersistConfig } from '../../config/models/PersistConfig';
 import { PersistConfigService } from '../../config/services/persist-config.service';
@@ -14,20 +13,6 @@ import { PersistConfigService } from '../../config/services/persist-config.servi
 const config: PersistConfig = <any>{};
 
 describe('LuckinsSearchService', () => {
-  const estimatesFacadeStub: EstimatesFacade = <any>{
-    get loaded$() {
-      return of();
-    },
-    get allEstimates$() {
-      return of();
-    },
-    get selectedEstimates$() {
-      return of();
-    },
-    get selectedEstimateMeasurementSystem$() {
-      return of();
-    }
-  };
 
   beforeEach(() =>
     TestBed.configureTestingModule({
@@ -35,7 +20,6 @@ describe('LuckinsSearchService', () => {
       providers: [
         LuckinsSearchService,
         { provide: PersistConfigService, useFactory: () => config },
-        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         { provide: LogsFacade }
       ]
@@ -50,12 +34,7 @@ describe('LuckinsSearchService', () => {
     const service: LuckinsSearchService = TestBed.get(LuckinsSearchService);
     const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
-    config.luckinsURI = "https://dev-services.trimbleplatform.ninja/luckinsservice"
-
-    const estimatesFacade = TestBed.get(EstimatesFacade);
-    const estimatesFacadeSpy = spyOnProperty(estimatesFacade, 'selectedEstimateMeasurementSystem$').and.returnValue(
-      of(MeasurementSystem.MetricScale)
-    );
+    config.luckinsURI = "https://dev-services.trimbleplatform.ninja/luckinsservice";
 
     const dataFilter: FittingDataFilter = {
       manufacturerID: 888,
@@ -75,6 +54,5 @@ describe('LuckinsSearchService', () => {
     expect(testRequest.request.method).toEqual('POST');
     expect(testRequest.request.url).toEqual(config.luckinsURI + '/consumer');
 
-    expect(estimatesFacadeSpy).toHaveBeenCalled();
   });
 });
