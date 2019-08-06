@@ -14,6 +14,8 @@ export class WbsVM {
     isLocked?: boolean;
     pendingDelete?: boolean = false;
     pendingDuplicate?: boolean = false;
+    levelNo: number;
+    childrenLevels: WbsVM[] = [];
 
     static fromDto(dto: WbsDto, systemWbsTypes: WbsTypeVM[]) {
         let vm = new WbsVM();

@@ -5,8 +5,7 @@ import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 import { DropdownItem } from '../../../common/BaseDropdown';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
 import 'rxjs/add/operator/map';
-import { WbsVM as WbsItem, WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
-import { HierarchyLevel } from '../../costlibraries/wbs-create/wbs-create.component';
+import { WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
 
 @Component({
   selector: 'wbs-items-container',
@@ -19,11 +18,11 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   public description: TextInputLogic;
 
   @Input() isNewLevel: Boolean;
-  levelGroup: wbsHeirarchyData[] = [];
-  public hierarchyLevelsGroupObj: wbsHeirarchyData;
-  levels: wbsHeirarchyData[] = [];
+  levelGroup: WbsVM[] = [];
+  public hierarchyLevelsGroupObj: WbsVM;
+  levels: WbsVM[] = [];
 
-  @Input() childInputLevels: wbsHeirarchyData[];
+  @Input() childInputLevels: WbsVM[];
   @Input() hierarchyLevelsApplied: number;
   @Input() wbsHierarchies;
 
@@ -36,53 +35,48 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     moreMenuItems.key = MoreKeys.Delete;
     this.moreMenuItems.push(moreMenuItems);
 
-    if (this.childInputLevels) {
-      this.levels = this.childInputLevels;
-    }
-    else {
-      this.levels = this.createInitalWbsLevels();
+    if (!this.adding) {
+      if (this.childInputLevels) {
+        this.levels = this.childInputLevels;
+      } else {
+        this.levels = this.createInitalWbsLevels();
+      }
     }
 
-    let hierarchyInitalLevel = new wbsHeirarchyData();
-    hierarchyInitalLevel.id = "1";
+    let hierarchyInitalLevel = new WbsVM();
     hierarchyInitalLevel.levelNo = 1;
-    hierarchyInitalLevel.name = new TextInputLogic();
-    hierarchyInitalLevel.name.value = this.wbsHierarchies.map(i => i.name)[0];
+    hierarchyInitalLevel.name = this.wbsHierarchies.map(i => i.name)[0];
 
-    const hierarchyLevelsGroupObj = new wbsHeirarchyData();
+    const hierarchyLevelsGroupObj = new WbsVM();
     hierarchyLevelsGroupObj.childrenLevels = this.levels;
 
     this.levelGroup.push(hierarchyLevelsGroupObj);
   }
 
-  createInitalWbsLevels(): wbsHeirarchyData[] {
+  createInitalWbsLevels(): WbsVM[] {
     const wbsLevels = [];
-    let hierarchyInitalLevel = new wbsHeirarchyData();
-    hierarchyInitalLevel.id = "1";
+    let hierarchyInitalLevel = new WbsVM();
     hierarchyInitalLevel.levelNo = 1;
-    hierarchyInitalLevel.name = new TextInputLogic();
-    hierarchyInitalLevel.name.value = this.wbsHierarchies.map(i => i.name)[0];
+    hierarchyInitalLevel.name = this.wbsHierarchies.map(i => i.name)[0];
     wbsLevels.push(hierarchyInitalLevel);
     return wbsLevels;
   }
 
-  childLevelsEventHander($event, level: wbsHeirarchyData) {
+  childLevelsEventHander($event, level: WbsVM) {
     let hierarchyName = this.wbsHierarchies.map(i => i.name)[level.levelNo];
 
-    let hierarchyInitalLevel = new wbsHeirarchyData();
-    hierarchyInitalLevel.name = new TextInputLogic();
-    hierarchyInitalLevel.name.value = hierarchyName;
+    let hierarchyInitalLevel = new WbsVM();
+    hierarchyInitalLevel.name = hierarchyName;
     hierarchyInitalLevel.levelNo = level.levelNo + 1;
     hierarchyInitalLevel.parentWorkBreakDownId = level.id;
     level.childrenLevels.push(hierarchyInitalLevel);
   }
 
-  childWbsLevels(): wbsHeirarchyData[] {
+  childWbsLevels(): WbsVM[] {
     const childWbsLevels = [];
-    let hierarchyChildLevels = new wbsHeirarchyData();
-    hierarchyChildLevels.id = "2";
-    hierarchyChildLevels.name = new TextInputLogic();
-    hierarchyChildLevels.name.value = this.wbsHierarchies.map(i => i.name)[1];
+    let hierarchyChildLevels = new WbsVM();
+    hierarchyChildLevels.id = '2';
+    hierarchyChildLevels.name = this.wbsHierarchies.map(i => i.name)[1];
     childWbsLevels.push(hierarchyChildLevels);
     return childWbsLevels;
   }
@@ -103,14 +97,12 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
 
   addLevel() {
     if (!this.adding) {
-      let hierarchyInitalLevel = new wbsHeirarchyData();
-      hierarchyInitalLevel.id = "3";
-      hierarchyInitalLevel.name = new TextInputLogic();
-      hierarchyInitalLevel.name.value = this.wbsHierarchies.map(i => i.name)[0];
+      let hierarchyInitalLevel = new WbsVM();
+      hierarchyInitalLevel.id = '3';
+      hierarchyInitalLevel.name = this.wbsHierarchies.map(i => i.name)[0];
 
       this.levels = [];
       this.levels.push(hierarchyInitalLevel);
-      //const hierarchyDataNew = new wbsHeirarchyData();
     }
   }
 
@@ -124,24 +116,10 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
   get adding() {
-    return this.wbsData && this.wbsData.any(r => r.isNewParentWbs);
+    return this.childInputLevels && this.childInputLevels.any(r => r.isNewParentWbs);
   }
 
   get gridContainerHeight(): string {
     return window.document.body.clientHeight - 280 + 'px';
   }
-}
-
-export class wbsHeirarchyData {
-  id: string;
-  name: TextInputLogic;
-  description: string;
-  code: string;
-  libraryId: string;
-  quantity: string;
-  unit: string;
-  childrenLevels: wbsHeirarchyData[] = [];
-  parentWorkBreakDownId: string;
-  workBreakDownTypeId: string;
-  levelNo: number;
 }

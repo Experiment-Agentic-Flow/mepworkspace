@@ -1,10 +1,10 @@
-<!-- <div [ngClass]="wbs.isNewParentWbs ? 'row-header-new' : 'row-header'"> -->
+<div [ngClass]="wbs.isNewParentWbs ? 'row-header-new' : 'row-header'">
 <div>
   <div
     class="row align-items-center w-100 ml-0"
     style="height: 56px; font-size: 14px; border-bottom: 1px solid #E2E2E7;">
     <div class="col-1">
-      <div class="row">      
+      <div class="row">
 
         <div class="wbs-text-medium col p-0">
           {{ wbsLevel.name.value }}
@@ -26,7 +26,7 @@
         [title]="toolTipWbsCode"
         [isCssNoBorder]="true"
         [escapeKeyReverts]="true"
-        (onEditingCompletedEvent)="applyNameChanges()"
+        (editingComplete)="applyNameChanges()"
         data-role="tagsinput"
       >
       </text-input>
@@ -46,7 +46,7 @@
         [title]="toolTipWbsDescription"
         [isCssNoBorder]="true"
         [escapeKeyReverts]="true"
-        (onEditingCompletedEvent)="applyNameChanges()"
+        (editingComplete)="applyNameChanges()"
         data-role="tagsinput"
       >
       </text-input>
@@ -84,4 +84,5 @@
       <!-- <more-menu id="cost-type-more-menu" [items]="moreMenuItemsToDisplay" (onItem)="moreClicked($event)"></more-menu> -->
     </div>
   </div>
+</div>
 </div>

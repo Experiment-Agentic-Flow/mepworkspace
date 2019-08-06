@@ -6,8 +6,7 @@ import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 import { WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
-import { HierarchyLevel } from '../../costlibraries/wbs-create/wbs-create.component';
-import { wbsHeirarchyData } from '../wbs-items-container/wbs-items-container.component';
+import { WbsItemsFacade } from '@hcworkspace/twine-persist';
 
 @Component({
   selector: 'wbs-item-row',
@@ -18,7 +17,7 @@ export class WbsItemRowComponent implements OnInit {
   @Input() wbs: WbsVM;
   @Input() moreMenuItems: DropdownItem[];
 
-  @Input() wbsLevel: wbsHeirarchyData;
+  @Input() wbsLevel: WbsVM;
   @Input() hierarchyCount: number;
 
   @Output() onNewRow = new EventEmitter<string>();
@@ -36,7 +35,7 @@ export class WbsItemRowComponent implements OnInit {
 
   @Output() childLevels = new EventEmitter<any>();
 
-  constructor() {
+  constructor(private wbsItemsFacade: WbsItemsFacade) {
     this.description = new TextInputLogic();
     this.code = new TextInputLogic();
     this.description.validateKey = () => this.validateDescriptionKey();
@@ -96,7 +95,7 @@ export class WbsItemRowComponent implements OnInit {
       wbsDto.name = desc;
       wbsDto.code = code;
 
-      //TODO: save wbs
+      this.wbsItemsFacade.createWbsItem(wbsDto);
 
       this.onNewRow.emit(this.wbs.id);
     } else {
