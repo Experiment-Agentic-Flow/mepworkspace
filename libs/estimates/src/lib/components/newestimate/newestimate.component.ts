@@ -40,7 +40,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.maxDate = this.addDays(this.maxDate, 365);
     this.estimateViewModelClone = { ...this.estimateViewModel };
-    this.estimateViewModelClone.id ? this.buttonText = "Edit estimate": this.buttonText = "Create estimate";    
+    this.estimateViewModelClone.id ? this.buttonText = "Save estimate": this.buttonText = "Create estimate";    
 
     this.estimateFacade.allEstimates$.pipe(
       takeWhile( () => this.alive )
@@ -88,6 +88,9 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       }
       // INSERT
       else {
+        //devnote: keep this console log as we're using it to determine why
+        //multiple estimates can sometimes get created on a single create estimate
+        console.log("Form Submit New Estimate created temp log:" + this.estimateViewModel.name);
         this.estimateFacade.createEstimate(this.estimateViewModel);
         this.logsFacade.saveLog('Estimate created', 'success');
       }

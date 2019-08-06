@@ -14,8 +14,8 @@ import { TakeoffEffects } from './takeoff.effects';
 import { LoadTakeoff, TakeoffLoaded } from './takeoff.actions';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 
-import { TakeoffService } from '../../takeoff/services/takeoff.service';
-import { TakeoffDataModel } from '../../takeoff/models/takeoff-model';
+import { TakeoffService } from './services/takeoff.service';
+import { TakeoffDataModel } from './models/takeoff-model';
 
 describe('TakeoffEffects', () => {
   let actions: Observable<any>;

@@ -101,6 +101,8 @@ describe('TakeoffComponent', () => {
   takeoffFacadeStub = <any>{
     loaded$: of([]),
     allTakeoff$: of([]),
+    canvasMetrics$: of([]),
+    auditTrail$: of([]),
     loadAll(id: any) {},
     deleteTakeoff(id: any, ids: any) {},
     saveTakeoff(id: any, model: TakeoffDataModel) {},
