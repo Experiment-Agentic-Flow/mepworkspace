@@ -4,7 +4,13 @@ import { createEffect } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 
 import * as actions from '../+state/es-shell.actions';
-import { switchMap, map, withLatestFrom, catchError } from 'rxjs/operators';
+import {
+  switchMap,
+  map,
+  withLatestFrom,
+  catchError,
+  filter
+} from 'rxjs/operators';
 import * as ESActions from './es-shell.actions';
 import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { UtilsService } from '@contentselectorworkspacenew/es/util';
@@ -15,7 +21,11 @@ import { of } from 'rxjs';
 export class ESEffects {
   loadManufacturers$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(actions.changeFitting, actions.changeDiscipline, actions.InitiliazeTreeView),
+      ofType(
+        actions.changeFitting,
+        actions.changeDiscipline,
+        actions.InitiliazeTreeView
+      ),
       withLatestFrom(this.store$.select(store => store.Filters)),
       switchMap(([action, store]) =>
         this.dataService
@@ -36,13 +46,20 @@ export class ESEffects {
     this.actions$.pipe(
       ofType(actions.changeProductLine),
       withLatestFrom(this.store$.select(store => store.Filters)),
+      filter(
+        value =>
+          value[0].newSelectedProductLine !== undefined &&
+          value[0].newSelectedProductLine !== ''
+      ),
       switchMap(([action, store]) =>
         this.utilService
           .getSelectableProperties(store.fitting, store.selectedProductLine)
           .pipe(
-            map(selectableProperties =>
+            map(selectablePropertiesResult =>
               actions.loadSelectablePropertiesContentSuccess({
-                selectablePropertiesContent: selectableProperties
+                selectablePropertiesContent:
+                  selectablePropertiesResult.selectableItems,
+                components: selectablePropertiesResult.components
               })
             )
           )
@@ -61,12 +78,10 @@ export class ESEffects {
     )
   );
 
-
-
   constructor(
     private actions$: Actions,
     private store$: Store<any>,
     private dataService: DataAccessMsdsService,
     private utilService: UtilsService
-  ) { }
+  ) {}
 }
