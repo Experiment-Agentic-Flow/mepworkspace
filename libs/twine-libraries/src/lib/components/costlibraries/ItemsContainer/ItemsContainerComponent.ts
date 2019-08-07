@@ -616,9 +616,8 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     switchCenter(costCenter: CostCenterVM) {
         const oldName = costCenter? undefined: this.library.costCenters[0].name;
 
-        // Change undefined to "", received as null
-        const newName = costCenter? costCenter.name: "";
-        const newId = costCenter? costCenter.id: "";
+        const newName = costCenter? costCenter.name: undefined;
+        const newId = costCenter? costCenter.id: undefined;
 
         this.itemService.switchCenter(this.library.id, newName, newId).subscribe(
             () => this.costCenterSwitched(costCenter, oldName),
