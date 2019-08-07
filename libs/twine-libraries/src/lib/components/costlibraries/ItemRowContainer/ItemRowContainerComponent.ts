@@ -29,7 +29,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
     //private itemUpdateSub: any;
 
     // Mainly for test
-    @ViewChild(TabsComponent) tabsComp: TabsComponent;
+    @ViewChild(TabsComponent, { static: false }) tabsComp: TabsComponent;
     //@Input() isExpanded = false;
     @Input() library: LibraryDataVM;
     @Input() selectedChipWbsTypes: WbsTypeVM[];
