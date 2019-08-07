@@ -14,7 +14,7 @@ import { IconButtonComponent } from "libs/twine-libraries/src/lib/common/buttons
 export class HeaderComponent {
 
     menuHeaderInfo: any = {};
-    @ViewChild(IconButtonComponent) hamburger: IconButtonComponent;
+    @ViewChild(IconButtonComponent, { static: true }) hamburger: IconButtonComponent;
 
     constructor(private service: HeaderMenuService) {
         this.menuHeaderInfo = this.service.getInfo();

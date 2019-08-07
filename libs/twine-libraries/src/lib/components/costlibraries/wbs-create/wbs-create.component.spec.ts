@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { WbsCreateComponent } from './wbs-create.component';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIconModule } from '@angular/material';
+import { MatIconModule } from '@angular/material/icon';
 import { PrimaryButtonComponent } from '../../../common/buttons/PrimaryButtonComponent';
 import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
 import { PlusMinusTextInputComponent } from '../../../common/PlusMinusTextInputComponent';
@@ -21,19 +21,32 @@ describe('WbsCreateComponent', () => {
 
   beforeEach(async(() => {
     const systemWbsesFacadeStub = <any>{
-      get allSystemWbses$() { return of([]); },
+      get allSystemWbses$() {
+        return of([]);
+      },
 
-      loadAllSystemWbses() { },
-    }
+      get createdId$() {
+        return of([]);
+      },
+
+      loadAllSystemWbses() {},
+
+      createWbs() {}
+    };
 
     TestBed.configureTestingModule({
-      imports:[RouterTestingModule,MatIconModule,FormsModule, HttpClientModule,StoreModule.forRoot({})],
-      declarations: [ WbsCreateComponent,PrimaryButtonComponent,TextInputComponent,PlusMinusTextInputComponent, InputLabelComponent,TextInputErrorComponent,ErrorMessagesComponent],
-      providers: [{provide: Store},
-                  {provide: SystemwbsesFacade,  useFactory: () => systemWbsesFacadeStub},
-                 ]
-    })
-    .compileComponents();
+      imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, StoreModule.forRoot({})],
+      declarations: [
+        WbsCreateComponent,
+        PrimaryButtonComponent,
+        TextInputComponent,
+        PlusMinusTextInputComponent,
+        InputLabelComponent,
+        TextInputErrorComponent,
+        ErrorMessagesComponent
+      ],
+      providers: [{ provide: Store }, { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub }]
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -46,8 +59,7 @@ describe('WbsCreateComponent', () => {
     expect(component).toBeTruthy();
   });
 
-
-  it("should go to steps 1", () => {
+  it('should go to steps 1', () => {
     component.next();
     component.previous();
     expect(component.step).toBe(1);
@@ -56,7 +68,7 @@ describe('WbsCreateComponent', () => {
     expect(component.step).toBe(1);
   });
 
-  it("should go to steps 2", () => {
+  it('should go to steps 2', () => {
     component.next();
     expect(component.step).toBe(2);
 
@@ -64,34 +76,34 @@ describe('WbsCreateComponent', () => {
     expect(component.step).toBe(2);
   });
 
-  it("should not create wbs with less than 3 char length", () => {
+  it('should not create wbs with less than 3 char length', () => {
     component.next();
-    component.name.value = "AB";
+    component.name.value = 'AB';
     component.validateNameKey();
     expect(component.name.errorCode).toBeTruthy();
     expect(component.name.errorCode).toBe('FieldDataError_FieldMustBeMoreChars');
   });
 
-  it("should not create wbs with more than 35 char length", () => {
-    const maxLength = "abcdefghijklmnopqrstuvwxyz0123456789"
+  it('should not create wbs with more than 35 char length', () => {
+    const maxLength = 'abcdefghijklmnopqrstuvwxyz0123456789';
     component.next();
     component.name.value = maxLength;
     component.validateNameKey();
     expect(component.name.errorCode).toBeTruthy();
     expect(component.name.errorCode).toBe('FieldDataError_FieldMustBeFewerChars');
   });
-  it("should not create wbs library w/o name", () => {
+  it('should not create wbs library w/o name', () => {
     component.next();
-    component.name.value = "";
+    component.name.value = '';
     component.validateNameBlur();
     expect(component.name.errorCode).toBeTruthy();
   });
-  it("should disabled create button", () => {
+  it('should disabled create button', () => {
     component.createButtonDisabled;
     fixture.detectChanges();
     expect(component.name.hasError).toBeFalsy();
   });
-  it("should have default values", () => {
+  it('should have default values', () => {
     expect(component.step).toBe(1);
     expect(component.enableOrDisableButtons).toBeFalsy();
   });

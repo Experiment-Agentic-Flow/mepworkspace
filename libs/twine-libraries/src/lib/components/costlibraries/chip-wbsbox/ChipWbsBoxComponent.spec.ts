@@ -4,7 +4,7 @@ import { HttpClientModule } from "@angular/common/http"
 import { FormsModule } from "@angular/forms"
 import { NgModule } from "@angular/core"
 import { DomSanitizer } from "@angular/platform-browser"
-import { MatIconModule, MatIconRegistry } from "@angular/material"
+import { MatIconModule, MatIconRegistry } from "@angular/material/icon";
 
 import { TestHelper } from "../../../../test/TestHelper"
 import { ChipWbsBoxComponent } from "./ChipWbsBoxComponent"

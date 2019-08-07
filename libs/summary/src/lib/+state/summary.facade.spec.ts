@@ -48,8 +48,8 @@ describe('SummaryFacade', () => {
 
     const pricedItems = ['priced item 1', 'priced item 2'];
 
-    spyOn(storeStub, 'select').and.callFake((selector: MemoizedSelector<object, PricedItem[]>) => {
-      if (selector === summaryQuery.getPricedItems) {
+    spyOn(storeStub, 'select').and.callFake((getPricedItems) => {
+      if (getPricedItems === summaryQuery.getPricedItems) {
         return of(pricedItems);
       }
     });
@@ -66,11 +66,10 @@ describe('SummaryFacade', () => {
 
     const selectedItems = ['priced item 1', 'priced item 2'];
 
-    spyOn(storeStub, 'select').and.callFake((selector: MemoizedSelector<object, string[]>) => {
-      if (selector === summaryQuery.getSelectedPricedItemIds) {
+    spyOn(storeStub, 'select').and.callFake((selector) => {
+      if(selector === summaryQuery.getSelectedPricedItemIds) { 
         return of(selectedItems);
-      }
-    });
+    }});
 
     const subject = new SummaryFacade(<any>storeStub);
     
@@ -84,7 +83,7 @@ describe('SummaryFacade', () => {
 
     const quotedItems = [{ id: 'quoted-item-1' }, { id: 'quoted-item-2' }];
 
-    spyOn(storeStub, 'select').and.callFake((selector: MemoizedSelector<object, QuotedItem[]>) => {
+    spyOn(storeStub, 'select').and.callFake((selector) => {
       return cold('a', {
         a: selector({
           [SUMMARY_FEATURE_KEY]: {
@@ -104,7 +103,7 @@ describe('SummaryFacade', () => {
 
     const summarySpy = spyOn(summaryQuery, 'getSummaryLoaded').and.callThrough();
 
-    spyOn(storeStub, 'select').and.callFake((selector: MemoizedSelector<object, boolean>) => {
+    spyOn(storeStub, 'select').and.callFake((selector) => {
       return of(selector({
         [SUMMARY_FEATURE_KEY]: {
           summary: {},
@@ -127,7 +126,7 @@ describe('SummaryFacade', () => {
 
     const summarySpy = spyOn(summaryQuery, 'getSummary').and.callThrough();
 
-    spyOn(storeStub, 'select').and.callFake((selector: MemoizedSelector<object, TakeoffSummary>) => {
+    spyOn(storeStub, 'select').and.callFake((selector) => {
       return of(selector({
         [SUMMARY_FEATURE_KEY]: {
           summary: { id: 'summary-id' },
