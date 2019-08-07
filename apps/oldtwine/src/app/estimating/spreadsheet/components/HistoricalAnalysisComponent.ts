@@ -16,8 +16,8 @@ import { FlexChart } from "wijmo/wijmo.chart"
 export class HistoricalAnalysisComponent implements IContextPanelChild {
 
     @Output() makeActive = new EventEmitter<IContextPanelChild>();
-    @ViewChild("chart") chart: FlexChart;
-    @ViewChild("chartTooltip") chartTooltip: ElementRef;
+    @ViewChild("chart", { static: true }) chart: FlexChart;
+    @ViewChild("chartTooltip", { static: true }) chartTooltip: ElementRef;
 
     private _messageService: MessageService;
     private _zone: NgZone;

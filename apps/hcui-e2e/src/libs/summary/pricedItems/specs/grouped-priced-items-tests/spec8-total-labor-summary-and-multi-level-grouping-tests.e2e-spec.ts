@@ -9,14 +9,15 @@ import { GroupingDropDownList } from "../../pages/grouping-drop-down-list.page";
 import { formatNumber } from "@angular/common";
 import { browser } from "protractor";
 import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
+import { RetryHelper } from "../../../../../../../../common_e2e_files/utils/retryHelper.util";
 
 describe('Grouped Priced Items - Multi level grouping and total labor summary Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const estimateName = generateUniqueName('PricedItemsMultiLevelGroupingTotalLaborSummaryTests');
     const seeder = new SeedDataUtils();
-    const fileName1 = 'E1.1 - Trimble WCO.pdf';
-    const fileName2 = 'E2.1 - Trimble WCO.pdf';
+    const fileName1 = 'E1.1 - Trimble WCO';
+    const fileName2 = 'E2.1 - Trimble WCO';
     const estimatesPage = new EstimatesPage();
     const groupingDropDownList = new GroupingDropDownList();
     let expectedTotalLaborSummaryForGroup1, expectedTotalLaborSummaryForGroup2 = '';
@@ -116,11 +117,11 @@ describe('Grouped Priced Items - Multi level grouping and total labor summary Te
     })
 
     afterAll(() => {
-        //deleteAllEstimates();
+        deleteAllEstimates();
     })
 
 
-    it('Test 1 - ensure that total labor summary is correct for group - group 1', async () => {
+    it('Test01 - ensure that total labor summary is correct for group - group 1', async () => {
         const totalLaborForSubGroup1Row1 = formatNumber(dataArray[0].quantity * dataArray[0].unitLabor, '' + localisation, '1.3-3');
 
         const totalLaborSummaryForSubGroup1 = totalLaborForSubGroup1Row1;
@@ -140,7 +141,7 @@ describe('Grouped Priced Items - Multi level grouping and total labor summary Te
         expect(displayedTotolLaborSummaryForGroup[3]).toEqual(expectedTotalLaborSummaryForGroup1);
     })
 
-    it('Test 2 - ensure that total labor summary is correct for group - group 2', async () => {
+    it('Test02 - ensure that total labor summary is correct for group - group 2', async () => {
         const totalLaborForSubGroup1 = formatNumber(dataArray[3].unitLabor * dataArray[3].quantity, '' + localisation, '1.3-3');
         expectedTotalLaborSummaryForGroup2 = totalLaborForSubGroup1;
 
@@ -149,7 +150,7 @@ describe('Grouped Priced Items - Multi level grouping and total labor summary Te
         expect(displayedTotolLaborSummaryForGroup[3]).toEqual(expectedTotalLaborSummaryForGroup2);
     })
 
-    it('Test 3 - ensure that labor total is correct', async () => {
+    it('Test03 - ensure that labor total is correct', async () => {
         const laborTotal = parseFloat(expectedTotalLaborSummaryForGroup1.replace(/,/g, '')) + parseFloat(expectedTotalLaborSummaryForGroup2.replace(/,/g, ''));
         const expectedLaborTotal = formatNumber(laborTotal, '' + localisation, '1.3-3');
 
@@ -157,4 +158,16 @@ describe('Grouped Priced Items - Multi level grouping and total labor summary Te
 
         expect(displayedLaborTotal).toEqual(expectedLaborTotal + ' hrs');
     })
+
+    const myReporter = {
+        specDone: function (result) {
+            if (result.status === 'failed') {
+                const retryHelper = new RetryHelper();
+                const specName = 'spec8-total-labor-summary-and-multi-level-grouping-tests.e2e-spec.ts';
+                retryHelper.retryHelperAddFailedSpecFile(specName);
+            };
+        },
+    };
+
+    jasmine.getEnv().addReporter(myReporter);
 });

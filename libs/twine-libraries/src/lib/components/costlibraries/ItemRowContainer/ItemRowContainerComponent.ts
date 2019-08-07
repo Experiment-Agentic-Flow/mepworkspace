@@ -29,7 +29,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
     //private itemUpdateSub: any;
 
     // Mainly for test
-    @ViewChild(TabsComponent) tabsComp: TabsComponent;
+    @ViewChild(TabsComponent, { static: false }) tabsComp: TabsComponent;
     //@Input() isExpanded = false;
     @Input() library: LibraryDataVM;
     @Input() selectedChipWbsTypes: WbsTypeVM[];
@@ -170,6 +170,8 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     onExpandCollapseClick() {
+        if (this.itemRow.item.isNewRow) return;
+        
         //this.isExpanded = !this.isExpanded;
         //this.selected.item = this.isExpanded ? this.item : null;
         const expanding =  ! this.expanded.itemRow

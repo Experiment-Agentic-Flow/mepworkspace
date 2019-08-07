@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { WbsCreateComponent } from './wbs-create.component';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIconModule } from '@angular/material';
+import { MatIconModule } from '@angular/material/icon';
 import { PrimaryButtonComponent } from '../../../common/buttons/PrimaryButtonComponent';
 import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
 import { PlusMinusTextInputComponent } from '../../../common/PlusMinusTextInputComponent';

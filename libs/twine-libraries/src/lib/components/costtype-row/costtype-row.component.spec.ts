@@ -6,7 +6,7 @@ import { ComboBoxComponent } from '../../common/combobox/ComboBoxComponent';
 import { MoreMenuComponent, MoreKeys } from '../../common/MoreMenuComponent';
 import { InputLabelComponent } from '../../common/inputlabel/InputLabelComponent';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIconModule } from '@angular/material';
+import { MatIconModule } from '@angular/material/icon';
 import { TextInputErrorComponent } from '../../common/textinput/TextInputErrorComponent';
 import { FormsModule } from '@angular/forms';
 import { ErrorMessagesComponent } from '../../common/errormessages/ErrorMessagesComponent';

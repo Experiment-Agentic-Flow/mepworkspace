@@ -7,7 +7,7 @@ import { Component, Input, OnInit, ViewChild, AfterViewInit, SimpleChange, Simpl
 })
 export class ExpandoRowComponent implements OnInit, AfterViewInit {
     
-    @ViewChild("container") _container: ElementRef;
+    @ViewChild("container", { static: true }) _container: ElementRef;
     
     @Input() id: string;
     /* The height of a single row.  Unit must be specified. */

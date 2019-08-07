@@ -30,7 +30,7 @@ import { LocalizationManager } from "../../../../libs/twine-libraries/src/lib/co
 export class RoleRowComponent implements OnInit {
     static readonly constRouter = "roles";
 
-    @ViewChild(ErrorMessagesComponent) errorMessagesComponent: ErrorMessagesComponent;
+    @ViewChild(ErrorMessagesComponent, { static: false }) errorMessagesComponent: ErrorMessagesComponent;
 
     @Input() permissionGroups: PermissionGroup[];
     @Input() role: Role;

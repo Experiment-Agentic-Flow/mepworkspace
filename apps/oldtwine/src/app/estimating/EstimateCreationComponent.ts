@@ -35,7 +35,7 @@ import { LocaleFormats } from "./spreadsheet/data/Region"
     }
 })
 export class EstimateCreationComponent extends EstimateCreationLogic implements OnInit {
-    @ViewChild(ErrorMessagesComponent) errorMessagesComponent: ErrorMessagesComponent;
+    @ViewChild(ErrorMessagesComponent, { static: false }) errorMessagesComponent: ErrorMessagesComponent;
 
     public showMessageMode: string;
     public dashboardEstimate: string;

@@ -135,7 +135,7 @@ describe('Grouped Priced Items - Renaming drawing and grouping by drawing Tests'
       estimate,
       fileName2,
       dataArray.slice(2, 4));
-
+    
     await loginIfUserIsNotAlreadyLoggedIn();
     await browser.refresh();
     await browser.executeScript(deleteLocalStorageGridUserStateKey);

@@ -37,7 +37,7 @@ export class GridUserSelectionRendererComponent extends GridOverlayChildComponen
     /**
      * The template to use for selection.  A User object will be the data model for the template.
      */
-    @ContentChild(TemplateRef) _selectionTemplate: TemplateRef<HubUser>;
+    @ContentChild(TemplateRef, /* TODO: add static flag */ {}) _selectionTemplate: TemplateRef<HubUser>;
 
     @Input("gridUserSource") _gridUserSource: any; //GridUserSource;
     @Input("rowFinder") _rowFinder: (row: GridRow, cell: CellIdentifier) => boolean;

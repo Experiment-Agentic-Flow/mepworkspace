@@ -31,7 +31,7 @@ import { ErrorMessagesComponent } from "../../../common/components/ErrorMessages
     }
 })
 export class CostLibraryCreationComponent extends CostLibraryCreationLogic {
-    @ViewChild(ErrorMessagesComponent) errorMessagesComponent: ErrorMessagesComponent;
+    @ViewChild(ErrorMessagesComponent, { static: false }) errorMessagesComponent: ErrorMessagesComponent;
 
     // System WBSes, which have null EstimateId
     systemWbses: EstimateWbsTypeDto[] = [];
