@@ -53,6 +53,26 @@ export function wbsItemsReducer(state: WbsItemsState = initialStateWbsItems, act
       break;
     }
 
+    case WbsItemsActionTypes.WbsItemEdited: {
+      const targetWbsItemIndex = state.wbsItemList.findIndex(x => x.id === action.payload.id);
+      const wbsItem = state.wbsItemList[targetWbsItemIndex];
+      // Merge updated w/ existing
+      const updatedWbsItem = {
+        ...wbsItem,
+        ...action.payload
+      };
+
+      const wbsItemList = [...state.wbsItemList];
+      wbsItemList[targetWbsItemIndex] = updatedWbsItem;
+
+      state = {
+        ...state,
+        wbsItemList: wbsItemList,
+        loaded: true
+      };
+      break;
+    }
+
     case WbsItemsActionTypes.WbsItemDeleted: {
       var index = state.wbsItemList.findIndex(wb => wb.id === action.id);
       var oldWbsTypestate = [...state.wbsItemList];

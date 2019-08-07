@@ -189,43 +189,66 @@ export class WbsItemRowComponent implements OnInit {
         this.onNewRow.emit(this.wbs.id);
       } else {
         const nameof = <T>(name: keyof T) => name;
-        this.applyChanges(this.description, nameof<WbsDto>('name'));
+        if (this.description.hasChanges) {
+          this.applyChanges(nameof<WbsDto>('name'), this.code, this.description);
+        }
+        if (this.code.hasChanges) {
+          this.applyChanges(nameof<WbsDto>('code'), this.code, this.description);
+        }
       }
     }
   }
 
-  applyChanges(textLogic: TextInputLogic, fieldName: string) {
+  applyChanges(fieldName: string, codeText: TextInputLogic, descriptionText: TextInputLogic) {
+    const patch = new JsonPatch();
+
     if (this.isNewRow) {
       return;
     }
 
-    if (!this.validateDescChanges()) {
-      return;
+    // Description
+    if (fieldName == 'name' && descriptionText.hasChanges) {
+      if (!this.validateDescChanges()) {
+        return;
+      }
+
+      if (descriptionText.value == undefined) {
+        return;
+      }
+
+      const descField = this.wbs[fieldName];
+      const descTrim = descriptionText.value.trim();
+      if (descField == undefined && descTrim == '') return;
+
+      // if the trim is diff from what the user entered, force the trim into the textInput
+      if (descTrim != descriptionText.value) descriptionText.setValueDirect(descTrim);
+
+      patch.replace(fieldName, descTrim);
     }
 
-    if (textLogic.value == undefined) {
-      return;
+    // Code
+    if (fieldName == 'code' && codeText.hasChanges) {
+      if (!this.validateCodeChanges()) {
+        return;
+      }
+
+      if (codeText.value == undefined) {
+        return;
+      }
+
+      const codeField = this.wbs[fieldName];
+      const codeTrim = codeText.value.trim();
+      if (codeField == undefined && codeTrim == '') return;
+
+      // if the trim is diff from what the user entered, force the trim into the textInput
+      if (codeTrim != codeText.value) codeText.setValueDirect(codeTrim);
+
+      patch.replace(fieldName, codeTrim);
     }
 
-    const field = this.wbs[fieldName];
-    const trim = textLogic.value.trim();
-    if (field == undefined && trim == '') return;
-
-    // if the trim is diff from what the user entered, force the trim into the textInput
-    if (trim != textLogic.value) textLogic.setValueDirect(trim);
-
-    const patch = new JsonPatch();
-    patch.replace(fieldName, trim);
-
-    const dropDownValues = {};
-
-    Object.keys(dropDownValues).forEach(key => {
-      patch.replace(key, dropDownValues[key]);
-    });
-
+    this.wbs.code = this.code.value;
     this.wbs.name = this.description.value;
-
-    //TODO: update wbs
+    this.wbsItemsFacade.editWbsItem(this.wbs, patch);
 
     this.onUpdatedRow.emit(this.wbs);
   }
