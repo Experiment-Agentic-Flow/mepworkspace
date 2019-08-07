@@ -25,8 +25,8 @@ export const WbsCreationComponentConsts = {
   templateUrl: './wbs-create.component.html',
   styleUrls: ['./wbs-create.component.scss', '../../../common/textinput/TextInputComponent.css']
 })
-export class WbsCreateComponent implements OnInit, OnDestroy {
-  @ViewChild(PlusMinusTextInputComponent) child: PlusMinusTextInputComponent;
+export class WbsCreateComponent implements OnInit {
+  @ViewChild(PlusMinusTextInputComponent, { static: false }) child: PlusMinusTextInputComponent;
   public durationLogic: TextInputLogic;
   public name: TextInputLogic;
   public level: TextInputLogic;

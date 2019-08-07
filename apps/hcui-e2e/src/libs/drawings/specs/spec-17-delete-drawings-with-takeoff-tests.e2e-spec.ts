@@ -1,25 +1,24 @@
 import { DrawingsPage } from '../pages/drawings.page';
-import { createNewEstimates, deleteAllEstimates  } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
-import { uploadFilesOneByOne, uploadMultipleFiles } from '../utils/upload-helper.util';
 import { DeleteDrawingPopUpPage } from '../pages/delete-drawing-pop-up.page';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { TakeoffPage } from '../../takeoff/pages/takeoff.page';
 import { browser } from 'protractor';
 import { SeedDataUtils } from '../../summary/pricedItems/utils/seed-data.util';
 import { deleteLocalStorageGridUserStateKey } from '../../summary/pricedItems/utils/local-storage-helper.util';
-import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
 import { RemoveDrawingPopUpPage } from '../pages/remove-drawing-pop-up.page';
+import { browserWaitUntilInvisibilityOf, browserWaitUntilExpression } from '../../common/utils/browser-wait-helper.util';
+import { deleteEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 
-describe('Delete drawing with takeoff tests', () => {
+// Failing due to drawing conversion bug. These tests cannot work reliably until the bug is fixed.
+describe('FAILING INTERMITTENTLY (CONVERSION BUG) Delete drawing with takeoff tests', () => {
     const drawingsPage = new DrawingsPage();
     const deleteDrawingPopUpPage = new DeleteDrawingPopUpPage();
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
-    const fileName = 'E1.1 - Trimble WCO.pdf';
+    const fileName = 'E1.1 - Trimble WCO';
     const estimatesPage = new EstimatesPage();
-    const secondaryNavigationPage = new SecondaryNavigationPage();
     const estimateName = generateUniqueName('DeleteDrawingsWithTakeoff');
     const removeDrawingPopUpPage = new RemoveDrawingPopUpPage();
     const dataArray = [
@@ -56,6 +55,7 @@ describe('Delete drawing with takeoff tests', () => {
     ]
 
     beforeAll(async (done) => {
+        await browser.waitForAngularEnabled(false);
         await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
         await seeder.chooseCustomer(browser.params.seedLogin.customerId);
         await seeder.seedData(
@@ -67,25 +67,30 @@ describe('Delete drawing with takeoff tests', () => {
         await loginIfUserIsNotAlreadyLoggedIn();
         await browser.refresh();
         await browser.executeScript(deleteLocalStorageGridUserStateKey);
+        await browserWaitUntilExpression(async () => (await estimatesPage.getDisplayedEstimateNames()).includes(estimateName));
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickDrawingsLink();
-        await drawingsPage.clickDeleteDrawingButton(0);
+        await drawingsPage.hasPageLoaded();
+        
         done();
     });
 
-    afterAll(() => {
-        deleteAllEstimates();
+    afterAll(async(done) => {
+        await deleteEstimate(estimateName);
+        done();
     });
 
     it('Test01 - ensure that title of the dialogue displayed when trying to delete drawing with takeoffs is correct', async () => {
+        await drawingsPage.clickDeleteDrawingButton(0);
+        await await removeDrawingPopUpPage.hasPageLoaded();
         const dialogueTitle = await removeDrawingPopUpPage.removeDrawingPopUpTitle.getText();
-        await expect(dialogueTitle).toEqual('Remove Drawing');
+        expect(dialogueTitle).toEqual('Remove Drawing');
     });
 
     it('Test02 - ensure that content of the dialogue displayed when trying to delete drawing with takeoffs is correct', async () => {
         const dialogueContent = await removeDrawingPopUpPage.removeDrawingPopUpMessage.getText();
-        await expect(dialogueContent).toEqual('You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.');
+        expect(dialogueContent).toEqual('You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.');
     });
 
     it('Test03 - ensure that dialogue is closed when accepted', () => {
@@ -101,28 +106,22 @@ describe('Delete drawing with takeoff tests', () => {
 
         await browser.refresh();
         await drawingsPage.clickDeleteDrawingButton(0);
-        expect(removeDrawingPopUpPage.isRemoveDrawingsDialogueDisplayed()).toBeFalsy();
+        await deleteDrawingPopUpPage.hasPageLoaded();
+        
         expect(deleteDrawingPopUpPage.deleteDrawingPopUp.isDisplayed()).toBeTruthy();
-        await deleteDrawingPopUpPage.clickCancelOnDeleteDrawingDialogue();
+        expect(removeDrawingPopUpPage.isRemoveDrawingsDialogueDisplayed()).toBeFalsy();
+        
+        await deleteDrawingPopUpPage.clickCancelDrawing();
     });
 
-    it('Test05 - ensure that drawing with takeoffs cannot be deleted when new takeoff items are uploaded', async () => {
-        await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
-        await seeder.chooseCustomer(browser.params.seedLogin.customerId);
-        await seeder.seedData(
-            estimateName,
-            '0000001',
-            fileName,
-            dataArray);
-
-        await browser.refresh();
+    
+    it('Test05 - ensure that drawing that no longer has takeoff against it can be deleted', async () => {
         await drawingsPage.clickDeleteDrawingButton(0);
-        expect(removeDrawingPopUpPage.isRemoveDrawingsDialogueDisplayed()).toBeFalsy();
-        expect(deleteDrawingPopUpPage.deleteDrawingPopUp.isDisplayed()).toBeTruthy();
-    });
-
-    it('Test06 - ensure that drawing with no takeoffs can be deleted', async () => {
+        await deleteDrawingPopUpPage.hasPageLoaded();
         await deleteDrawingPopUpPage.clickDeleteDrawing();
-        await expect(drawingsPage.getNumberOfDrawingsInTheList()).toEqual(0);
+        await browserWaitUntilInvisibilityOf(deleteDrawingPopUpPage.deleteDrawingPopUp, 10000);
+        await browser.sleep(2000);
+
+        expect(drawingsPage.getNumberOfDrawingsInTheList()).toEqual(0);
     });
 });

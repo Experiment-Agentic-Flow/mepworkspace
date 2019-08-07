@@ -10,11 +10,11 @@ export class RetryHelper {
 
     public retryHelperAddFailedSpecFile(specFile): any {      
 
-        let fs = require("fs");
-        let path = './apps/hcui-e2e/retryTests.bat';
+        const fs = require("fs");
+        const path = './apps/hcui-e2e/retryTests.bat';
 
         //let data = 'call protractor protractor.conf.js --specs=.tmp/serve/app/Apps/'+ system + '/specs/' + specFile + '\r\n';
-        let data = 'call npm run e2e:feature -- --specs=./specs/' + specFile + '\r\n';
+        const data = 'call npm run e2e:feature -- --specs=./specs/' + specFile + '\r\n';
 
         fs.appendFile(path, data, function(error) {
             if (error) {
@@ -28,21 +28,22 @@ export class RetryHelper {
 
     public retryHelperAddFailedSpecFileMultipleIts(nameOfFailedItStatementsArray, specFileName): any {
 
-        let retryHelper = new RetryHelper();
-        let specName = 'zz_temp_' + specFileName;
+        const retryHelper = new RetryHelper();
+        const specName = 'zz_temp_' + specFileName;
 
         retryHelper.retryHelperAddFailedSpecFile(specName);
 
         let namesToRerun = '';        
         
-        let fs2 = require("fs");
-        let path = './apps/hcui-e2e/reports/fileWithMultipleIts.txt';
+        const fs2 = require("fs");
+        const path = './apps/hcui-e2e/reports/fileWithMultipleIts.txt';
 
         // loop through nameOfFailedItStatementsArray and add record in fileWithMultipleIts.txt
         // had to use substring since Powershell command I used in later code replaces a word not entire string
         // in oder to use this - your it statement should be: Test01, Test02, etc 
         // ex. Test01 should Add System Potable Water Cold
-        for (let j in nameOfFailedItStatementsArray) {
+        // tslint:disable-next-line:forin
+        for (const j in nameOfFailedItStatementsArray) {
 
             namesToRerun = 'it\\(\'\'' + nameOfFailedItStatementsArray[j].substring(0,6) + ':' + specFileName + ':fit(\'\'' + nameOfFailedItStatementsArray[j].substring(0,6) + '\r\n';
 

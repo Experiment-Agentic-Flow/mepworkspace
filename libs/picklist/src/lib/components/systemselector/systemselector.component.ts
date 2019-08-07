@@ -12,8 +12,8 @@ import { ActivatedRoute } from '@angular/router';
 })
 export class SystemselectorComponent implements OnInit {
 
-  @ViewChild(NgSelectComponent) selectBox: NgSelectComponent;
-  @ViewChild(DxFormComponent) form: DxFormComponent;
+  @ViewChild(NgSelectComponent, { static: true }) selectBox: NgSelectComponent;
+  @ViewChild(DxFormComponent, { static: false }) form: DxFormComponent;
   @Output() systemSelected: EventEmitter<System> = new EventEmitter();
  
   systems: SystemSetupViewModel[];

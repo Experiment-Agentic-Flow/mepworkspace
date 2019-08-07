@@ -48,7 +48,7 @@ export class FlexGridInputComponent extends FlexGridOverlayVisualChildComponent 
     @Output() onBeginEdit = new EventEmitter<CellEditBeginningArgs>();
     @Output() onEndEdit = new EventEmitter<CellEditEndedArgs>();
 
-    @ViewChild("input") _inputElement: ElementRef;
+    @ViewChild("input", { static: true }) _inputElement: ElementRef;
     protected get inputElement(): HTMLInputElement {
         return this._inputElement.nativeElement;
     }

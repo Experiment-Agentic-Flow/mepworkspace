@@ -27,8 +27,8 @@ import { BsConfirmModalComponent, ConfirmModalData } from "../../../common/modal
 })
 export class CostLibrarySettingsComponent {
 
-    @ViewChild('confirmModal') confirmModal: BsConfirmModalComponent;
-    @ViewChild('simpleModal') simpleModal: BsSimpleModalComponent;
+    @ViewChild('confirmModal', { static: true }) confirmModal: BsConfirmModalComponent;
+    @ViewChild('simpleModal', { static: true }) simpleModal: BsSimpleModalComponent;
 
     // Shortcut
     LocalizationManager = LocalizationManager;
@@ -36,6 +36,7 @@ export class CostLibrarySettingsComponent {
     @Input() library: LibraryDataVM;
     @Output() libraryUpdated = new EventEmitter<{library: LibraryDataDto, fieldName: string, extra?: any}>();
     @Output() costCenterRemoved = new EventEmitter<string>();
+    @Output() wbsTypeRemoved = new EventEmitter<string>();
 
     consts = CostLibraryCreationComponentConsts;
     readonly name = new TextInputLogic();
@@ -151,16 +152,6 @@ export class CostLibrarySettingsComponent {
             // Disable - User must remove all CC to achieve this
             if (this.library.costCenters.length > 0) {
                 this.showCantDisableModal();
-            } else {
-                const patch = new JsonPatch();
-                patch.replace("/enablePricing", false);
-        
-                this.service.update(this.library.id, patch).subscribe(
-                    (data: LibraryDataDto) => {
-                        this.libraryUpdated.emit({library: data, fieldName: "enablePricing"});
-                    },
-                    error => console.log("Error updating enablePricing", error)
-                );
             }
         }
     }
@@ -238,7 +229,7 @@ export class CostLibrarySettingsComponent {
         this.simpleModal.show();
     }
 
-    private cantDisableWarned() {
+    cantDisableWarned() {
         // Turn off the off look
         const input = document.getElementById("togglePricingSwitch") as HTMLInputElement;
         if (input != undefined && !input.checked) {
@@ -255,7 +246,7 @@ export class CostLibrarySettingsComponent {
             this.showRemoveCenterPopup();
             return;
         }
-        this.removeCostCenter();
+        this.showRemoveLastCenterPopup();
     }
 
     private showRemoveCenterPopup() {
@@ -278,22 +269,72 @@ export class CostLibrarySettingsComponent {
         this.confirmModal.show();
     }
 
-    private centerRemoved() {
+    private showRemoveLastCenterPopup() {
+        this.confirmWhat = ModalOps.removeCenter;
+
+        const data = new ConfirmModalData();
+        data.modalClass = "modal-lg";
+        data.width = "620px";
+
+        data.title = LocalizationManager.getElementText('removeLastCenter_title');
+        data.paragraphs = [LocalizationManager.getElementText('removeLastCenter_para1')];
+
+        data.inputLabel = LocalizationManager.getElementText('removeCenter_label');
+        data.confirmText = LocalizationManager.getElementText("removeCenter_remove").toLocaleLowerCase();
+  
+        data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
+        data.okText = LocalizationManager.getElementText('removeCenter_remove');
+        
+        this.confirmModal.init(data);
+        this.confirmModal.show();
+    }
+
+    private clearCenterToRemove() {
         this.centerToRemove = undefined;
     }
 
     private removeCostCenter() {
         this.costCenterRemoved.emit(this.centerToRemove.id);
-        this.centerRemoved();
+        this.clearCenterToRemove();
     }
 
     // WBS chip removal
-    private onRemoveWbsType(type: WbsTypeVM) {}
+    private wbsTypeToRemove: WbsTypeVM;
+    
+    private onRemoveWbsType(type: WbsTypeVM) {
+        this.wbsTypeToRemove = type;
+
+        this.confirmWhat = ModalOps.removeWbs;
+
+        const data = new ConfirmModalData();
+        data.width = "400px";
+
+        data.title = LocalizationManager.getElementText('removeWbs_title');
+        data.paragraphs = [LocalizationManager.getElementText('removeWbs_para1')];
+
+        data.inputLabel = LocalizationManager.getElementText('removeCenter_label');
+        data.confirmText = LocalizationManager.getElementText("removeCenter_remove").toLocaleLowerCase();
+  
+        data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
+        data.okText = LocalizationManager.getElementText('removeCenter_remove');
+        
+        this.confirmModal.init(data);
+        this.confirmModal.show();
+    }
+
+    private removeWbsType() {
+        this.wbsTypeRemoved.emit(this.wbsTypeToRemove.id);
+        this.clearWbsTypeToRemove();
+    }
+
+    private clearWbsTypeToRemove() {
+        this.wbsTypeToRemove = undefined;
+    }
 
     // Modal handlers
     private confirmWhat: ModalOps;
 
-    private confirmOk() {
+    confirmOk() {
         switch (this.confirmWhat) {
             case ModalOps.priceEnabled:
                 this.useCenterName();
@@ -301,18 +342,24 @@ export class CostLibrarySettingsComponent {
             case ModalOps.removeCenter:
                 this.removeCostCenter();
                 break;
+            case ModalOps.removeWbs:
+                this.removeWbsType();
+                break;
         }
 
         this.confirmWhat = undefined;
     }
 
-    private confirmCancel() {
+    confirmCancel() {
         switch (this.confirmWhat) {
             case ModalOps.priceEnabled:
                 this.centerNameUsed(true);
                 break;
             case ModalOps.removeCenter:
-                this.centerRemoved();
+                this.clearCenterToRemove();
+                break;
+            case ModalOps.removeWbs:
+                this.clearWbsTypeToRemove();
                 break;
         }
 
