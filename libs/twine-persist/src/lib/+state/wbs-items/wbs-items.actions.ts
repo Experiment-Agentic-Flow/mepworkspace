@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { Entity } from './wbs-items.reducer';
+import { WbsItem } from './wbs-items.reducer';
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 
 export enum WbsItemsActionTypes {
@@ -8,7 +8,11 @@ export enum WbsItemsActionTypes {
   WbsItemsLoadError = '[WbsItems] WbsItems Load Error',
 
   CreateWbsItem = '[WbsItems] WbsItems Create',
-  WbsItemCreated = '[WbsItems] WbsItems Created'
+  WbsItemCreated = '[WbsItems] WbsItems Created',
+
+  WbsItemDelete = '[WbsItems] WbsItems Delete',
+  WbsItemDeleted = '[WbsItems] WbsItems Deleted',
+  WbsItemDeleteError = '[WbsItems] WbsItems Delete Error'
 }
 
 export class LoadWbsItems implements Action {
@@ -22,7 +26,7 @@ export class WbsItemsLoadError implements Action {
 
 export class WbsItemsLoaded implements Action {
   readonly type = WbsItemsActionTypes.WbsItemsLoaded;
-  constructor(public payload: Entity[]) {}
+  constructor(public payload: WbsItem[]) {}
 }
 
 //Create WbsItem
@@ -36,12 +40,32 @@ export class WbsItemCreated implements Action {
   constructor(public payload: WbsDto) {}
 }
 
-export type WbsItemsAction = LoadWbsItems | WbsItemsLoaded | WbsItemsLoadError | CreateWbsItem | WbsItemCreated;
+//Delete wbs
+export class WbsItemDelete implements Action {
+  readonly type = WbsItemsActionTypes.WbsItemDelete;
+  constructor(public id: string) {}
+}
+
+export class WbsItemDeleted implements Action {
+  readonly type = WbsItemsActionTypes.WbsItemDeleted;
+  constructor(public id: string) {}
+}
+
+export class WbsItemDeleteError implements Action {
+  readonly type = WbsItemsActionTypes.WbsItemDeleteError;
+  constructor(public payload: any) {}
+}
+
+
+export type WbsItemsAction = LoadWbsItems | WbsItemsLoaded | WbsItemsLoadError | CreateWbsItem | WbsItemCreated | WbsItemDelete | WbsItemDeleted | WbsItemDeleteError;
 
 export const fromWbsItemsActions = {
   LoadWbsItems,
   WbsItemsLoaded,
   WbsItemsLoadError,
   CreateWbsItem,
-  WbsItemCreated
+  WbsItemCreated,
+  WbsItemDelete,
+  WbsItemDeleted,
+  WbsItemDeleteError
 };

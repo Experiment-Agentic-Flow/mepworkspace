@@ -1,12 +1,12 @@
-import { Component, OnInit, Input, EventEmitter, AfterViewChecked, Output, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, AfterViewChecked, SimpleChanges } from '@angular/core';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 import { DropdownItem } from '../../../common/BaseDropdown';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
 import 'rxjs/add/operator/map';
-import { WbsVM as WbsItem, WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
-import { HierarchyLevel } from '../../costlibraries/wbs-create/wbs-create.component';
+import { WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
+import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 
 @Component({
   selector: 'wbs-items-container',
@@ -14,14 +14,21 @@ import { HierarchyLevel } from '../../costlibraries/wbs-create/wbs-create.compon
   styleUrls: ['./wbs-items-container.component.scss']
 })
 export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
+  @Input() childInputLevels: WbsVM[];
+  @Input() hierarchyLevelsApplied: number;
+  @Input() isNewLevel: Boolean;
+  @Input() wbsHierarchies;
+  @Input() wbsType;
+
+  public description: TextInputLogic;
+  public hierarchyLevelsGroupObj: WbsVM;
+  public focusHelper = new FocusHelper();
+
+  wbsTypeData: any;
   moreMenuItems: DropdownItem[] = [];
   wbsData: WbsVM[] = [];
-  public description: TextInputLogic;
-
-  @Input() isNewLevel: Boolean;
-  levelGroup: HierarchyLevels[] = [];
-  public hierarchyLevelsGroupObj: HierarchyLevels;
-  level: HierarchyLevels[] = [];
+  levels: WbsVM[] = [];
+  levelGroup: WbsVM[] = [];
 
   constructor() {
     this.description = new TextInputLogic();
@@ -32,44 +39,77 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     moreMenuItems.key = MoreKeys.Delete;
     this.moreMenuItems.push(moreMenuItems);
 
-    this.level = this.createInitalWbsLevels();
+    if (!this.adding) {
+      if (this.childInputLevels) {
+        this.levels = this.childInputLevels;
+      } else {
+        this.levels = this.createInitalWbsLevels();
+      }
+    }
 
-    const hierarchyLevelsGroupObj = new HierarchyLevels();
-    hierarchyLevelsGroupObj.childrenLevels = this.level;
+    let hierarchyInitalLevel = new WbsVM();
+    hierarchyInitalLevel.levelNo = 1;
+    hierarchyInitalLevel.name = this.wbsHierarchies.map(i => i.name)[0];
+    const hierarchyLevelsGroupObj = new WbsVM();
+    hierarchyLevelsGroupObj.childrenLevels = this.levels;
 
     this.levelGroup.push(hierarchyLevelsGroupObj);
+
+    if (this.wbsType) {
+      this.wbsTypeData = this.wbsType;
+    }
   }
 
-  createInitalWbsLevels(): HierarchyLevels[] {
+  createInitalWbsLevels(): WbsVM[] {
     const wbsLevels = [];
-    let hierarchyInitalLevel = new HierarchyLevels();
-    hierarchyInitalLevel.id = 1;
-    hierarchyInitalLevel.name = new TextInputLogic();
-    hierarchyInitalLevel.name.value = 'Division';
+    let hierarchyInitalLevel = new WbsVM();
+    hierarchyInitalLevel.levelNo = 1;
+    hierarchyInitalLevel.name = this.wbsHierarchies.map(i => i.name)[0];
+    this.focusHelper.requestFocusOnId('wbs-code-' + hierarchyInitalLevel.id);
+    if (this.wbsType.id) {
+      hierarchyInitalLevel.workBreakDownTypeId = this.wbsType.id;
+    }
     wbsLevels.push(hierarchyInitalLevel);
     return wbsLevels;
   }
 
-  childLevelsEventHander($event) {
-    this.level = this.childWbsLevels();
-
-    const hierarchyLevelsGroupObj = new HierarchyLevels();
-    hierarchyLevelsGroupObj.childrenLevels = this.level;
-
-    this.levelGroup.push(hierarchyLevelsGroupObj);
+  addLevelOne() {
+    let wbsLevelOne = this.createInitalWbsLevels();
+    let newWbsObj = new WbsVM();
+    this.levels.push(wbsLevelOne[0]);
+    this.scrollToBottom();
+    this.focusHelper.requestFocusOnId('wbs-code-' + newWbsObj.id);
   }
 
-  childWbsLevels(): HierarchyLevels[] {
+  childLevelsEventHander($event, level: WbsVM) {
+    let hierarchyName = this.wbsHierarchies.map(i => i.name)[level.levelNo];
+
+    let hierarchyInitalLevel = new WbsVM();
+    hierarchyInitalLevel.name = hierarchyName;
+    hierarchyInitalLevel.levelNo = level.levelNo + 1;
+    hierarchyInitalLevel.parentWorkBreakDownId = level.id;
+    level.childrenLevels.push(hierarchyInitalLevel);
+    this.scrollToBottom();
+    this.focusHelper.requestFocusOnId('wbs-code-' + hierarchyInitalLevel.id);
+  }
+
+  childWbsLevels(): WbsVM[] {
     const childWbsLevels = [];
-    let hierarchyChildLevels = new HierarchyLevels();
-    hierarchyChildLevels.id = 2;
-    hierarchyChildLevels.name = new TextInputLogic();
-    hierarchyChildLevels.name.value = 'Major';
+    let hierarchyChildLevels = new WbsVM();
+    hierarchyChildLevels.name = this.wbsHierarchies.map(i => i.name)[1];
     childWbsLevels.push(hierarchyChildLevels);
     return childWbsLevels;
   }
 
-  ngAfterViewChecked() {}
+  private scrollToBottom() {
+    // Scroll to div's bottom
+    const elem = document.getElementById('wbs-item-row-container') as HTMLElement;
+    elem.scrollTop = elem.scrollHeight;
+  }
+
+  ngAfterViewChecked() {
+    this.focusHelper.setFocusOnPendingId();
+  }
 
   // Its first call is before ngOnInit's
   ngOnChanges(changes: SimpleChanges) {
@@ -78,20 +118,18 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     }
   }
 
+  getPaddingBasedOnLevels(levelNo: number): number {
+    let indexLevelNo = levelNo + 1;
+    return indexLevelNo * 10;
+  }
+
   addLevel() {
     if (!this.adding) {
-      let hierarchyInitalLevel = new HierarchyLevels();
-      hierarchyInitalLevel.id = 3;
-      hierarchyInitalLevel.name = new TextInputLogic();
-      hierarchyInitalLevel.name.value = 'Division1';
+      let hierarchyInitalLevel = new WbsVM();
+      hierarchyInitalLevel.name = this.wbsHierarchies.map(i => i.name)[0];
 
-      this.level = [];
-      this.level.push(hierarchyInitalLevel);
-
-      const hierarchyLevelsGroupObj = new HierarchyLevels();
-      hierarchyLevelsGroupObj.childrenLevels = this.level;
-
-      this.levelGroup.push(hierarchyLevelsGroupObj);
+      this.levels = [];
+      this.levels.push(hierarchyInitalLevel);
     }
   }
 
@@ -105,18 +143,10 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
   get adding() {
-    return this.wbsData && this.wbsData.any(r => r.isNewParentWbs);
+    return this.levels && this.levels.any(r => r.isNewParentWbs);
   }
 
   get gridContainerHeight(): string {
     return window.document.body.clientHeight - 280 + 'px';
   }
-}
-
-export class HierarchyLevels {
-  id: number;
-  name: TextInputLogic;
-  label: string;
-  childrenLevels: HierarchyLevel[] = [];
-  code: string;
 }
