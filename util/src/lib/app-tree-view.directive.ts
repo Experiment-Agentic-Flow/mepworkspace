@@ -2,7 +2,7 @@ import { Directive, HostListener, ContentChild } from '@angular/core';
 import { DxTreeViewComponent } from 'devextreme-angular';
 
 @Directive({
-  selector: '[treeViewDirective]'
+  selector: '[appTreeViewDirective]'
 })
 export class TreeViewDirective {
   @ContentChild(DxTreeViewComponent, { static: false })
@@ -12,11 +12,7 @@ export class TreeViewDirective {
   private readonly stringEmpty: string = '';
   private readonly className = 'selected-tree-item';
 
-  constructor() { }
-
-  ngAfterContentInit() {
-    //this.setSearchBarText();
-  }
+  constructor() {}
 
   @HostListener('onItemClick', ['$event']) onItemClick(event) {
     if (this.treeView) {
@@ -40,18 +36,22 @@ export class TreeViewDirective {
           this.selectedItem.itemElement.classList.remove(this.className);
           this.selectedItem = undefined;
         }
-        //this.setSearchBarText();
+        // this.setSearchBarText();
       }
     }
   }
 
   @HostListener('itemsChange') onItemsChange() {
     this.selectedItem = undefined;
-    //this.setSearchBarText();
+    // this.setSearchBarText();
   }
 
   @HostListener('onItemRendered', ['$event']) onItemRendered(event) {
-    if (event && this.selectedItem && event.itemData.id === this.selectedItem.itemData.id) {
+    if (
+      event &&
+      this.selectedItem &&
+      event.itemData.id === this.selectedItem.itemData.id
+    ) {
       event.itemElement.classList.add(this.className);
       this.selectedItem = event;
     }
