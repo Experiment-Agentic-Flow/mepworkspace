@@ -148,7 +148,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
               this.chipPanelService.chipAdded.emit({panelId: "panelCostCenters", vm: ccVM});
 
               // For items, rename default CC as new one
-              this.itemsContainerComponent.costCenterRenamed(ccVM, undefined);
+              //this.itemsContainerComponent.costCenterRenamed(ccVM, undefined);
+              this.itemsContainerComponent.switchCenter(ccVM.name);
             },
             error => {
               // TODO: Show error to user?

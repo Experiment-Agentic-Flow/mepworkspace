@@ -611,6 +611,13 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         this.itemRows = copiedList;
         this.testItemUniqueItemCode = new TestCollectionField<ItemRow>(this.itemRows, (itemRow: ItemRow, code: string) => itemRow.item.code === code);
     }
+
+    switchCenter(centerName: string) {
+        this.itemService.switchCenter(this.library.id, centerName).subscribe(
+            () => console.log("switchCenter succeeded"),
+            error => console.log("Error switchCenter", error)
+        );
+    }
 }
 
 export class Expanded {
