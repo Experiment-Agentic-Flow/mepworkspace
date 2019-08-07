@@ -7,13 +7,10 @@ import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { EffectsModule } from '@ngrx/effects';
 import {
-  EsElementSelectorShellModule,
-  ErrorHandlerService
+  EsElementSelectorShellModule
 } from '@contentselectorworkspacenew/es/element-selector-shell';
+import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { SharedErrorModule } from '@contentselectorworkspacenew/shared/error';
-import { HttpClient } from '@angular/common/http';
-import { TranslateHttpLoader } from '@ngx-translate/http-loader';
-import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
 
 @NgModule({
   declarations: [AppComponent],
@@ -24,14 +21,7 @@ import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
     RouterModule.forRoot([], { initialNavigation: 'enabled' }),
     StoreModule.forRoot({}),
     StoreDevtoolsModule.instrument({ name: 'Element Selector', maxAge: 50 }),
-    SharedErrorModule,
-    TranslateModule.forRoot({
-      loader: {
-        provide: TranslateLoader,
-        useFactory: HttpLoaderFactory,
-        deps: [HttpClient]
-      }
-    })
+    SharedErrorModule
   ],
   providers: [
     ErrorHandlerService,
@@ -39,7 +29,4 @@ import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
   ],
   bootstrap: [AppComponent]
 })
-export class AppModule {}
-export function HttpLoaderFactory(http: HttpClient) {
-  return new TranslateHttpLoader(http, './assets/i18n/', '.json');
-}
+export class AppModule { }

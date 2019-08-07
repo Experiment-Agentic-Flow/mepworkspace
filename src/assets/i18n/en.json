@@ -1,40 +1,72 @@
 {
-  "No internet":{
-  "type":"error",
-  "message":"There seems to be an internet connection problem.",
-  "title":"No internet",
-  "link":"https://www.w3schools.com/html/",
-  "linkMessage":"Try again"
+  "Buttons": {
+    "draw": "Draw",
+    "place": "Place",
+    "edit": "Edit",
+    "cancel": "Cancel"
   },
-
-   "Server error":{
+  "Filters": {
+    "discipline": "Discipline",
+    "fittings": "Fittings",
+    "productline": "Product line",
+    "class": "Class"
+  },
+  "bend": "Bend",
+  "connection": "Connection piece",
+  "coupling": "Coupling",
+  "doubleTee": "Double tee",
+  "endPiece": "End piece",
+  "reducer": "Reducer",
+  "saddleRoundRound": "Saddle",
+  "tee": "Tee",
+  "flowpath": "Pipe",
+  "type": "Type",
+  "incomingDiameter": "Incoming Ø",
+  "outgoingDiameter": "Outgoing Ø",
+  "branchDiameter": "Branch Ø",
+  "secondBranchDiameter": "Second branch Ø",
+  "pressureStage": "Pressure stage",
+  "diameter": "Diameter",
+  "No internet": {
     "type": "error",
-    "title" : "Server error",
+    "message": "There seems to be an internet connection problem.",
+    "title": "No internet",
+    "link": "",
+    "linkMessage": "Try again"
+  },
+  "Server error": {
+    "type": "error",
+    "title": "Server error",
     "message": "There seems to be a problem connecting to the server.",
-    "link":"",
-    "linkMessage":"Try again"
-  }, 
-
-    "Web address not found":{ 
+    "link": "",
+    "linkMessage": "Try again"
+  },
+  "Web address not found": {
     "type": "warning",
     "title": "Web address not found",
     "message": "The content you’re trying to access is no longer available.",
     "link": "",
-    "linkMessage":""
+    "linkMessage": ""
   },
-    "General error":{ 
+  "General error": {
     "type": "error",
     "title": "General error",
     "message": "An unknown error has occurred.",
-    "link":"",
-    "linkMessage":"Try again"
-  }, 
-
-    "No data":{
+    "link": "",
+    "linkMessage": "Try again"
+  },
+  "No data": {
     "type": "warning",
     "title": "No data",
     "message": "The selected content isn’t available. Please try a different selection.",
-    "link":"",
+    "link": "",
     "linkMessage": ""
+  },
+  "Log in needed": {
+    "type": "error",
+    "title": "Log in needed",
+    "message": "There seems to be an authorization problem. Please",
+    "link": "",
+    "linkMessage": "log in"
   }
 }
