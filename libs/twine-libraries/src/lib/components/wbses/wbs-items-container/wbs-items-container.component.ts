@@ -74,6 +74,10 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
   addLevelOne() {
+    var isNewRowExists = this.levels.find(x => x.isNewParentWbs);
+    if (isNewRowExists)
+    return;   
+    
     let wbsLevelOne = this.createInitalWbsLevels();
     let newWbsObj = new WbsVM();
     this.levels.push(wbsLevelOne[0]);
