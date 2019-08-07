@@ -1,8 +1,7 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-// tslint:disable-next-line: nx-enforce-module-boundaries
-import { ErrorHandlerService } from 'libs/es/element-selector-shell/src/lib/error-handler.service'
 import { Subscription } from 'rxjs';
+import { ErrorHandlerService } from '../error-service/error-handler.service';
 
 @Component({
   selector: 'contentselectorworkspacenew-message-alert',
@@ -14,7 +13,6 @@ export class MessageAlertComponent implements OnInit, OnDestroy {
   key: string;
   sub: Subscription;
 
-
   constructor(public translate: TranslateService, private service: ErrorHandlerService) {
     translate.addLangs(['en']);
     translate.setDefaultLang('en');
@@ -24,7 +22,6 @@ export class MessageAlertComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    // this.service.handleError(FORBIDDEN.valueOf);
   }
 
   ngOnDestroy() {
