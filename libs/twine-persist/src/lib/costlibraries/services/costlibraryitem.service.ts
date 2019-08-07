@@ -14,4 +14,10 @@ export class CostLibraryItemService extends CrudService {
     // items is from the prefix of controller name, ItemsController
     super(env.costLibraryURI, "items", http);
   }
+
+  switchCenter(libraryId: string, centerName: string) {
+    const requestTarget = `switchcenter?libraryId=${libraryId}&centerName=${centerName}`;
+    console.log("switchCenter", requestTarget)
+    return this.getRequest(requestTarget);
+  }
 }
