@@ -6,6 +6,7 @@ import { DropdownItem } from '../../../common/BaseDropdown';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
 import 'rxjs/add/operator/map';
 import { WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
+import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 
 @Component({
   selector: 'wbs-items-container',
@@ -27,6 +28,7 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   @Input() wbsHierarchies;
   @Input() wbsType;
   wbsTypeData: any;
+  public focusHelper = new FocusHelper();
 
   constructor() {
     this.description = new TextInputLogic();
@@ -63,6 +65,7 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     let hierarchyInitalLevel = new WbsVM();
     hierarchyInitalLevel.levelNo = 1;
     hierarchyInitalLevel.name = this.wbsHierarchies.map(i => i.name)[0];
+    this.focusHelper.requestFocusOnId("wbs-code-" + hierarchyInitalLevel.id);
     if (this.wbsType.id) {
        hierarchyInitalLevel.workBreakDownTypeId = this.wbsType.id;
      }
@@ -73,7 +76,10 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   addLevelOne()
   {
     let wbsLevelOne = this.createInitalWbsLevels();
+    let newWbsObj = new WbsVM();
     this.levels.push(wbsLevelOne[0]);
+    this.scrollToBottom();
+    this.focusHelper.requestFocusOnId("wbs-code-" + newWbsObj.id);
   }
 
   childLevelsEventHander($event, level: WbsVM) {
@@ -84,6 +90,8 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     hierarchyInitalLevel.levelNo = level.levelNo + 1;
     hierarchyInitalLevel.parentWorkBreakDownId = level.id;
     level.childrenLevels.push(hierarchyInitalLevel);
+    this.scrollToBottom();
+    this.focusHelper.requestFocusOnId("wbs-code-" + hierarchyInitalLevel.id);
   }
 
   childWbsLevels(): WbsVM[] {
@@ -94,7 +102,15 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     return childWbsLevels;
   }
 
-  ngAfterViewChecked() {}
+  private scrollToBottom() {
+    // Scroll to div's bottom
+    const elem = document.getElementById("wbs-item-row-container") as HTMLElement;
+    elem.scrollTop = elem.scrollHeight;
+  }
+
+  ngAfterViewChecked() {
+    this.focusHelper.setFocusOnPendingId();
+  }
 
   // Its first call is before ngOnInit's
   ngOnChanges(changes: SimpleChanges) {
