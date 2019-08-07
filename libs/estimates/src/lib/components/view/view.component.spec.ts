@@ -14,6 +14,7 @@ import { UiCommonModule } from '@hcworkspace/ui-common';
 import { MockComponent } from 'ng-mocks';
 import { DupestimateComponent } from '../dupestimate/dupestimate.component';
 import * as dialog from 'devextreme/ui/dialog';
+import { LogsFacade } from '@hcworkspace/logger';
 
 @Component({ selector: 'mep-newestimate', template: '' })
 class NewEstimateStubComponent {
@@ -29,6 +30,13 @@ describe('ViewComponent', () => {
   let fixture: ComponentFixture<ViewComponent>;
 
   beforeEach(async(() => {
+
+    const logsFacade: LogsFacade = <any> {
+      get allLogs$() {return;},
+      loadUserLogs() {},
+      saveLog(op, msg) {}
+    }
+
     const storeStub = {
       select() {},
       pipe() {},
@@ -68,6 +76,7 @@ describe('ViewComponent', () => {
       providers: [
         { provide: Store, useFactory: () => storeStub },
         { provide: PersistConfigService, useValue: {} },
+        { provide: LogsFacade, useFactory: () => logsFacade},
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub }
       ]
     }).compileComponents();
