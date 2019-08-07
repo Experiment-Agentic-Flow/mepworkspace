@@ -15,9 +15,7 @@ export class CostLibraryItemService extends CrudService {
     super(env.costLibraryURI, "items", http);
   }
 
-  switchCenter(libraryId: string, centerName: string) {
-    const requestTarget = `switchcenter?libraryId=${libraryId}&centerName=${centerName}`;
-    console.log("switchCenter", requestTarget)
-    return this.getRequest(requestTarget);
+  switchCenter(libraryId: string, centerName: string, centerId: string) {
+    return this.getRequest(`switchcenter?libraryId=${libraryId}&centerName=${centerName}&centerId=${centerId}`);
   }
 }
