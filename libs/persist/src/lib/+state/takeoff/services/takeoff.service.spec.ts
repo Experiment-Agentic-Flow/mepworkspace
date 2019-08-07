@@ -6,6 +6,7 @@ import { HttpTestingController, HttpClientTestingModule } from '@angular/common/
 import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
+import { LogsFacade } from '@hcworkspace/logger';
 
 
 describe('TakeoffService', () => {
@@ -16,11 +17,18 @@ describe('TakeoffService', () => {
 
 
   beforeEach(() => {
+    const logsFacade: LogsFacade = <any> {
+      get allLogs$() {return;},
+      loadUserLogs() {},
+      saveLog(op, msg) {}
+    }
+
     TestBed.configureTestingModule({
       imports:[HttpClientTestingModule],
       providers: [
         TakeoffService,
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
+        { provide: LogsFacade, useFactory: () => logsFacade},
         {provide: PersistConfigService, useValue: {}}
       ]
     });
