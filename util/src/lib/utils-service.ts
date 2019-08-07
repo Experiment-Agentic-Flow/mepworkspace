@@ -1,0 +1,161 @@
+import {
+  Property,
+  FilterItem,
+  DataAccessMsdsService
+} from '@contentselectorworkspacenew/shared/data-access-msds';
+import { Injectable } from '@angular/core';
+import { SelectableProperties } from './selectable-properties';
+import './array.extend';
+import { SelectableItem } from './selectable-item';
+import { categories } from './util-data';
+import { Observable, of } from 'rxjs';
+import { MeasureUnit } from './measure-unit';
+import { map } from 'rxjs/internal/operators/map';
+
+@Injectable()
+export class UtilsService {
+  private noPropValue = '-';
+  private measureUnitRegExMap: Map<MeasureUnit, any> = new Map<
+    MeasureUnit,
+    any
+  >([
+    [MeasureUnit.DN, /(?<![wd])DN[0-9]+/im],
+    [MeasureUnit.mm, /(?<![wd])[0-9]+MM/im],
+    [MeasureUnit.inch, /(?<![wd])[0-9]+''/im],
+    [MeasureUnit.m, /(?<![wd])[0-9]+M[^M]*$/im]
+  ]);
+
+  constructor(private service: DataAccessMsdsService) {}
+
+  /**
+   * Adds fittings categories
+   * @returns
+   */
+  addFittingsCategories() {
+    const categoriesList: FilterItem[] = [];
+    const categoriesKeys = Array.from(categories.keys());
+    categoriesKeys.forEach(key => {
+      const category: FilterItem = {
+        id: key,
+        name: key
+      };
+      categoriesList.push(category);
+    });
+
+    if (categoriesList.length > 1) {
+      categoriesList.sort((x, y) => {
+        return x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
+          ? 1
+          : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
+          ? -1
+          : 0;
+      });
+    }
+
+    return categoriesList;
+  }
+
+  /**
+   * Gets selectable properties
+   * @param fitting
+   * @param productLine
+   * @returns selectable properties
+   */
+  getSelectableProperties(
+    fitting: string,
+    productLine: string
+  ): Observable<{ components: any[]; selectableItems: SelectableProperties }> {
+    const properties = categories.get(fitting);
+    let components = [];
+    const selectableItems: SelectableProperties = {};
+
+    return this.service.getCollectionList(fitting, productLine).pipe(
+      map(data => {
+        components = data;
+
+        if (
+          components &&
+          components.length > 0 &&
+          properties &&
+          properties.length > 0
+        ) {
+          components.forEach((component: any) => {
+            properties.forEach(property => {
+              this.populatePropertySet(property, component, selectableItems);
+            });
+          });
+
+          properties.forEach(prop => {
+            selectableItems[prop.propertyName] = Array.from(
+              selectableItems[prop.propertyName]
+            ).sortSelectableItem();
+          });
+        }
+
+        return { selectableItems: selectableItems, components: components };
+      })
+    );
+  }
+
+  /**
+   * Populates property set getting data from collection
+   * @param selectableProperty
+   * @param collection
+   */
+  private populatePropertySet(
+    selectableProperty: Property,
+    collection: any,
+    selectableProperties: SelectableProperties
+  ) {
+    if (selectableProperty && collection) {
+      if (!selectableProperties[selectableProperty.propertyName]) {
+        selectableProperties[selectableProperty.propertyName] = new Array<
+          SelectableItem
+        >();
+      }
+
+      const catalogArticle = collection.attributeSets.catalogArticle.data;
+      const valueToAdd = this.service.getJsonProperty(
+        catalogArticle,
+        selectableProperty.propertyName
+      );
+
+      let sortingValueToAdd = this.service.getJsonProperty(
+        catalogArticle,
+        selectableProperty.sortingPropertyName
+      );
+      sortingValueToAdd =
+        sortingValueToAdd === this.noPropValue ? undefined : sortingValueToAdd;
+
+      const measureUnitToAdd = this.determineMeasureUnit(valueToAdd);
+
+      if (valueToAdd) {
+        let displayValue = valueToAdd.replace(/DN/im, 'DN ');
+        displayValue = displayValue.replace(/''/im, ' in');
+        selectableProperties[selectableProperty.propertyName].addSelectableItem(
+          {
+            value: valueToAdd,
+            displayValue: displayValue,
+            measureUnit: measureUnitToAdd,
+            sortingValue: sortingValueToAdd
+          }
+        );
+      }
+    }
+  }
+
+  /**
+   * Determines measure unit
+   * @param value
+   * @returns measure unit
+   */
+  private determineMeasureUnit(value: string): MeasureUnit {
+    let measureUnit = MeasureUnit.none;
+    for (const key of Array.from(this.measureUnitRegExMap.keys())) {
+      if (value.match(this.measureUnitRegExMap.get(key))) {
+        measureUnit = key;
+      }
+    }
+    return measureUnit;
+  }
+}
