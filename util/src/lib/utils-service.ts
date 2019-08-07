@@ -32,7 +32,7 @@ export class UtilsService {
    * @returns
    */
   addFittingsCategories() {
-    let categoriesList: FilterItem[] = [];
+    const categoriesList: FilterItem[] = [];
     const categoriesKeys = Array.from(categories.keys());
     categoriesKeys.forEach(key => {
       const category: FilterItem = {
@@ -65,9 +65,9 @@ export class UtilsService {
     fitting: string,
     productLine: string
   ): Observable<{ components: any[]; selectableItems: SelectableProperties }> {
-    let properties = categories.get(fitting);
+    const properties = categories.get(fitting);
     let components = [];
-    let selectableItems: SelectableProperties = {};
+    const selectableItems: SelectableProperties = {};
 
     return this.service.getCollectionList(fitting, productLine).pipe(
       map(data => {
