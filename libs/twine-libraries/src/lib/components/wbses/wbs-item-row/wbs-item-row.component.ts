@@ -7,6 +7,7 @@ import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 import { WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { WbsItemsFacade } from '@hcworkspace/twine-persist';
+import { Key } from 'wijmo/wijmo';
 
 @Component({
   selector: 'wbs-item-row',
@@ -330,6 +331,12 @@ export class WbsItemRowComponent implements OnInit {
     this.childLevels.emit(this.wbsLevel);
   }
 
+  onTabAddChildLevel(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.addChildLevels();
+    }
+  }
+  
   onExpandCollapseClick() {
     this.isExpanded = !this.isExpanded;
   }
