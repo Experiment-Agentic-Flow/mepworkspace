@@ -97,8 +97,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
             const costTypes = systemCostTypes.map(ctDto => CostTypeVM.fromDto(ctDto));
 
             instance.library = LibraryDataVM.fromDto(libraryDto, systemWbsTypes, systemWbses, costTypes);
-            this.selectedChipWbsTypes = this.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
-            instance.setBreadcrumbs(this.library.name);
+            this.selectedChipWbsTypes = instance.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
+            instance.setBreadcrumbs(instance.library.name);
           }),
           err => console.log(err) // TODO: Handle error correctly.
       } else {
