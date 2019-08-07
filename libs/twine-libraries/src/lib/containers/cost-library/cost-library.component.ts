@@ -215,7 +215,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
       var noResults = new WbsTypeVM();
       noResults.id = undefined;
-      noResults.name = "No match found";
+      noResults.name = "No matches found";
 
       return [noResults];
   }
