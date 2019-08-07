@@ -2,24 +2,38 @@ import { NgModule, ErrorHandler } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ElementSelectorShellComponent } from './element-selector-shell/element-selector-shell.component';
 import { StoreModule } from '@ngrx/store';
-import { reducerFilters, reducerTreeView } from './+state/es-shell.reducer';
+import {
+  reducerFilters,
+  reducerTreeView,
+  reducerSelectableProperties
+} from './+state/es-shell.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { ESEffects } from './+state/es-shell.effects';
 import { FiltersComponent } from './filters/filters.component';
 import { PropertiesTableComponent } from './properties-table/properties-table.component';
 import { TreeViewComponent } from './tree-view/tree-view.component';
-import { HttpClientModule } from '@angular/common/http';
+import { HttpClientModule, HttpClient } from '@angular/common/http';
 import {
   DxTreeViewModule,
   DxSelectBoxModule,
-  DxListModule
+  DxListModule,
+  DxTooltipModule
 } from 'devextreme-angular';
 import { SharedDataAccessMsdsModule } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen'
 import { SharedButtonsModule } from '@contentselectorworkspacenew/shared/buttons';
-import { ErrorHandlerService } from './error-handler.service';
-import { UtilsService } from './utils/utils-service';
-import { InputDirective } from '../../../util/src/lib/input.directive';
+import {
+  UtilsService,
+  EsUtilModule
+} from '@contentselectorworkspacenew/es/util';
+
+import { TranslateHttpLoader } from '@ngx-translate/http-loader';
+import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
+import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
+
+export function HttpLoaderFactory(httpClient: HttpClient) {
+  return new TranslateHttpLoader(httpClient, './assets/i18n/', '.json');
+}
 
 
 @NgModule({
@@ -29,20 +43,30 @@ import { InputDirective } from '../../../util/src/lib/input.directive';
     DxSelectBoxModule,
     DxTreeViewModule,
     DxListModule,
+    DxTooltipModule,
+    EsUtilModule,
     SharedButtonsModule,
     SharedLoadingScreenModule,
     EffectsModule.forFeature([ESEffects]),
     StoreModule.forFeature('Filters', reducerFilters),
     StoreModule.forFeature('TreeView', reducerTreeView),
+    StoreModule.forFeature('SelectableProperties', reducerSelectableProperties),
     EffectsModule.forRoot([ESEffects]),
-    SharedDataAccessMsdsModule
+    SharedDataAccessMsdsModule,
+    HttpClientModule,
+    TranslateModule.forRoot({
+      loader: {
+        provide: TranslateLoader,
+        useFactory: HttpLoaderFactory,
+        deps: [HttpClient]
+      }
+    })
   ],
   declarations: [
     ElementSelectorShellComponent,
     FiltersComponent,
     PropertiesTableComponent,
-    TreeViewComponent,
-    InputDirective
+    TreeViewComponent
   ],
   providers: [
     ErrorHandlerService,
@@ -51,4 +75,4 @@ import { InputDirective } from '../../../util/src/lib/input.directive';
   ],
   exports: [ElementSelectorShellComponent]
 })
-export class EsElementSelectorShellModule {}
+export class EsElementSelectorShellModule { }

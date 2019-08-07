@@ -1,24 +1,44 @@
 <button class="btn" (click)="triggerBtnView()">Lists</button>
 <div class="row no-wrap">
-  <div *ngFor="let prop of properties">
+  <div
+    class="property-container"
+    *ngFor="let prop of properties; let i = index"
+  >
+    <label id="property{{ i }}" class="property-label">{{
+      prop.translationKey | translate
+    }}</label>
+
     <dx-list
-      [ngClass]="{ 'display-type': appearLoading === true }"
+      class="selectable-property"
+      [ngClass]="{
+        'disable-search': isNotPlsSelected(prop.propertyName)
+      }"
       [dataSource]="selectableProperties[prop.propertyName]"
       [searchEnabled]="true"
       selectionMode="single"
-      searchMode="contains"
-      displayExpr="selectedItemValue"
-      searchExpr="selectedItemValue"
-      noDataText="No results"
+      searchMode="startsWith"
+      displayExpr="displayValue"
+      searchExpr="value"
+      [noDataText]="
+        isNotPlsSelected(prop.propertyName) ? noPlsMessage : noResultsMessage
+      "
       pageLoadMode="scrollBottom"
-      height="70vh"
+      (onItemClick)="selectDeselectProperty($event, prop)"
+      listViewDirective
     >
       <div *dxTemplate="let data of 'item'">
-        <div>{{ data.selectedItemValue }}</div>
+        <div>{{ data.displayValue }}</div>
       </div>
     </dx-list>
-    <div *ngIf="appearLoading">
-      <contentselectorworkspacenew-loading-screen></contentselectorworkspacenew-loading-screen>
-    </div>
+
+    <dx-tooltip
+      target="#property{{ i }}"
+      showEvent="dxhoverstart"
+      hideEvent="dxhoverend"
+    >
+      <div>
+        {{ prop.translationKey | translate }}
+      </div>
+    </dx-tooltip>
   </div>
 </div>

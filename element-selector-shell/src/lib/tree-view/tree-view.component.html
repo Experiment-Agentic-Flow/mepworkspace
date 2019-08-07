@@ -1,21 +1,26 @@
-<button class="btn" (click)="triggerBtnView()">Tree</button>
-<div class="form">
+<div class="form minh-80 ">
+  <label id="productLineLabel" class="property-label">Product line</label>
   <dx-tree-view
-  id="tree-view-list"
-  class="tree"
-  [ngClass]="{ 'display-type': isContentOnTree === false }"
-  [items]="manufacturers"
-  [searchEnabled]="true"
-  searchMode="contains"
-  [width]="'250px'"
-  [itemsExpr]="'productLineList'"
-  [displayExpr]="'name'"
-  (onItemClick)="selectItem($event)"
-  [noDataText]="'No manufacturers'"
-  inputDirective
-  height="70vh"
+    id="tree-view-list"
+    class="tree"
+    [items]="manufacturers"
+    [searchEnabled]="true"
+    [animationEnabled]="false"
+    searchMode="contains"
+    itemsExpr="productLineList"
+    displayExpr="name"
+    (onItemClick)="selectItem($event)"
+    noDataText="No manufacturers"
+    (itemsChange)="itemsChanged()"
+    treeViewDirective
   ></dx-tree-view>
-  <contentselectorworkspacenew-loading-screen
-    *ngIf="!isContentOnTree"
-  ></contentselectorworkspacenew-loading-screen>
+  <dx-tooltip
+    target="#productLineLabel"
+    showEvent="dxhoverstart"
+    hideEvent="dxhoverend"
+  >
+    <div>
+      Product line
+    </div>
+  </dx-tooltip>
 </div>
