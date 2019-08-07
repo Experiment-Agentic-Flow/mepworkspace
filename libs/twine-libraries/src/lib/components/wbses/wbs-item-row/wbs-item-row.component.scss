@@ -19,3 +19,11 @@
   overflow: hidden;
 	line-height: 19px;
 }
+
+.disableClickEvent{
+  pointer-events: none;
+}
+
+.enableClickEvent{
+  pointer-events: all;
+}
