@@ -164,7 +164,7 @@ export class CostLibrarySettingsComponent {
         data.width = "460px";
 
         data.title = LocalizationManager.getElementText('priceEnabled_title');
-        data.paragraphs = [LocalizationManager.getElementText('priceEnabled_para1')];
+        data.paragraphs = [LocalizationManager.getElementText('priceEnabled_para1'), LocalizationManager.getElementText('priceEnabled_para2')];
 
         data.inputLabel = LocalizationManager.getElementText('priceEnabled_label');
         data.inputLogic = this.centerNameInput;
@@ -283,7 +283,7 @@ export class CostLibrarySettingsComponent {
         data.confirmText = LocalizationManager.getElementText("removeCenter_remove").toLocaleLowerCase();
   
         data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
-        data.okText = LocalizationManager.getElementText('removeCenter_remove');
+        data.okText = LocalizationManager.getElementText('Generic_OK');
         
         this.confirmModal.init(data);
         this.confirmModal.show();
