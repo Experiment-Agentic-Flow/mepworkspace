@@ -56,7 +56,7 @@ export class CosttypeRowComponent implements OnInit {
   @Output() hasError = new EventEmitter<Boolean>()
 
   // ED: Added to fix prod compile error.   
-  @ViewChild('comboBoxCostType') comboBoxCostType: ComboBoxComponent;
+  @ViewChild('comboBoxCostType', { static: false }) comboBoxCostType: ComboBoxComponent;
 
   //public consts = costTypeConsts;
   moreItems: DropdownItem[] = [];

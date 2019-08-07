@@ -1,7 +1,8 @@
 import { Component, OnInit } from '@angular/core';
-import { EstimatesFacade } from '@hcworkspace/persist';
+import { EstimatesFacade, Estimate } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { map, filter } from 'rxjs/operators';
+
 
 @Component({
   selector: 'mep-estimate-name',
@@ -12,6 +13,7 @@ export class EstimateNameComponent implements OnInit {
   estimateName$: Observable<string>;
 
   constructor(estimatesFacade: EstimatesFacade) {
+    // @ts-ignore
     this.estimateName$ = estimatesFacade.selectedEstimates$.pipe(filter(Boolean), map(estimate => estimate.name));
   }
 

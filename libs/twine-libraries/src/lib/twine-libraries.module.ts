@@ -24,7 +24,7 @@ import { ItemFormItemRowComponent } from './components/costlibraries/item-form-i
 import { ItemRowContainerComponent } from './components/costlibraries/ItemRowContainer/ItemRowContainerComponent';
 import { ItemsContainerComponent } from './components/costlibraries/ItemsContainer/ItemsContainerComponent';
 import { LibrariesComponent } from './containers/libraries.component';
-import { MatIconModule } from '@angular/material';
+import { MatIconModule } from '@angular/material/icon';
 import { Route } from '@angular/router';
 import { ScrollDispatchModule } from "@angular/cdk/scrolling";
 import { SystemlevelTablesComponent } from './components/systemlevel-tables/systemlevel-tables.component';
