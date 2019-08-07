@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SearchItemComponent } from './search-item.component';
-import { PersistConfigService, MeasurementSystem, ContextSetting, FittingDataFilter, TicksheetService, SearchResultsViewModel, SystemOrder } from '@hcworkspace/persist';
+import { PersistConfigService, MeasurementSystem, ContextSetting, FittingDataFilter, SearchResultsViewModel, SystemOrder, ContentDataService } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
@@ -12,8 +12,8 @@ describe('SearchItemComponent', () => {
 
   beforeEach(async(() => {
 
-    const ticksheetStub = <any>{ 
-      searchBuildingData(body: FittingDataFilter) { return of()}
+    const ticksheetStub = <any>{
+      getContentData(body: FittingDataFilter) { return of()}
     };
 
     TestBed.configureTestingModule({
@@ -26,7 +26,7 @@ describe('SearchItemComponent', () => {
       providers: [
         Store,
         { provide: PersistConfigService, useValue: {} },
-        { provide: TicksheetService, useFactory: () => ticksheetStub},
+        { provide: ContentDataService, useFactory: () => ticksheetStub},
       ]
     })
       .compileComponents();
@@ -97,13 +97,13 @@ describe('SearchItemComponent', () => {
       jobItem: false,
     }
     subject.selectedPicklist = foo;
-    const event = { 'rowType': 'data', 'key': 11, 
+    const event = { 'rowType': 'data', 'key': 11,
     'component': {
       getRowIndexByKey(val) { return val},
       getRowElement(val) { return []}
     },
     'data': {'fittingEntryID': 'a', 'base64Image': '', 'textMatchScore': ''}  };
-    
+
     spyOn( subject.BDPartUniqueEmit, 'emit');
     subject.rowClicked(event);
     fixture.detectChanges();
@@ -142,7 +142,7 @@ describe('SearchItemComponent', () => {
   });
 
   it('should set key on row prepared', () => {
-    const event = { 'rowType': 'dataa', 'key': 11, 
+    const event = { 'rowType': 'dataa', 'key': 11,
     'component': {
       getRowIndexByKey(val) { return val},
       getRowElement(val) { return []}
@@ -174,8 +174,8 @@ describe('SearchItemComponent', () => {
     const list : Array<SearchResultsViewModel> = new Array<SearchResultsViewModel>();
     list.push(foo);
 
-    const tickStub = TestBed.get(TicksheetService);
-    spyOn(tickStub, 'searchBuildingData').and.returnValue( of(list));
+    const tickStub = TestBed.get(ContentDataService);
+    spyOn(tickStub, 'getContentData').and.returnValue( of(list));
     subject.onSearch();
     fixture.detectChanges();
     expect(subject.showSearchResults).toBe(true);

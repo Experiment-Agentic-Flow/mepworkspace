@@ -1,8 +1,6 @@
-import { EstimatesFacade } from '../../+state/estimates/estimates/estimates.facade';
-import { of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { NxModule } from '@nrwl/nx';
-import { StoreModule, Store } from '@ngrx/store';
+import { StoreModule } from '@ngrx/store';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { LuckinsSearchService } from './luckinsSearch.service';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -20,7 +18,6 @@ describe('LuckinsSearchService', () => {
       providers: [
         LuckinsSearchService,
         { provide: PersistConfigService, useFactory: () => config },
-        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         { provide: LogsFacade }
       ]
     }));

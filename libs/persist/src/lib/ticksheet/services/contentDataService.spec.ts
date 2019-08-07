@@ -5,12 +5,13 @@ import { LicenseFacade } from '../../+state/license/license.facade';
 import { LuckinsSearchService } from './luckinsSearch.service';
 import { of } from 'rxjs';
 import { FittingDataFilter } from '@hcworkspace/persist';
-import { Store } from '@ngrx/store';
+import { LogsFacade } from '@hcworkspace/logger';
 
-describe('ContentDataServiceBase', () => {
+describe('ContentDataService', () => {
   let licenseFacadeStub: LicenseFacade;
   let ticksheetServiceStub: TicksheetService;
   let luckinsSearchServiceStub: LuckinsSearchService;
+  let logsFacadeStub: LogsFacade;
 
   const dataFilter: FittingDataFilter = {
     searchWords: 'test',
@@ -23,16 +24,16 @@ describe('ContentDataServiceBase', () => {
 
   beforeEach(() => {
 
+    logsFacadeStub = <any>{
+      saveLog(){
+        return of();
+      }
+    }
+
      licenseFacadeStub = <any>{
       get isUkLicenseFlag$() {
         return of();
       }
-    };
-
-    const storeStub = {
-      select() {},
-      pipe() {},
-      dispatch() {}
     };
 
      ticksheetServiceStub = <any>{
@@ -50,10 +51,10 @@ describe('ContentDataServiceBase', () => {
     TestBed.configureTestingModule({
       providers: [
         ContentDataService,
+        { provide: LogsFacade, useValue: logsFacadeStub},
         { provide: LuckinsSearchService, useValue: ticksheetServiceStub },
         { provide: TicksheetService, useValue: luckinsSearchServiceStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
-        { provide: Store, useFactory: () => storeStub }
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
       ]
     }).compileComponents();
   });
@@ -63,49 +64,40 @@ describe('ContentDataServiceBase', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should getDataContent() from ContentServiceBase', () => {
-    const service: ContentDataService = TestBed.get(ContentDataService);
-    spyOn(service, 'getContentData');
-
-    service.getContentData(dataFilter);
-    expect(service.getContentData).toHaveBeenCalled();
-
-  });
-
   it('should getDataContent() from TicksheetService', () => {
     const service: ContentDataService = TestBed.get(ContentDataService);
+    const ticksheetService = TestBed.get(TicksheetService);
 
     const licenseFacade = TestBed.get(LicenseFacade);
     const licenseFacadeSpy = spyOnProperty(licenseFacade, 'isUkLicenseFlag$').and.callFake(() => {
       return of(false);
     });
 
-    const ticksheetService = TestBed.get(TicksheetService);
     const ticksheetServiceSpy = spyOn(ticksheetService, 'getContentData');
 
-    service.getContentData(dataFilter);
+    service.getContentData(dataFilter).subscribe( () =>
 
-    expect(ticksheetServiceSpy).toHaveBeenCalled();
+    expect(ticksheetServiceSpy).toHaveBeenCalled());
 
     expect(licenseFacadeSpy).toHaveBeenCalled();
   });
 
   it('should getDataContent() from LuckinsSearchService', () => {
     const service: ContentDataService = TestBed.get(ContentDataService);
-
+    const luckinsSearch = TestBed.get(LuckinsSearchService);
 
     const licenseFacade = TestBed.get(LicenseFacade);
     const licenseFacadeSpy = spyOnProperty(licenseFacade, 'isUkLicenseFlag$').and.callFake(() => {
       return of(true);
     });
 
-    const luckinsSearchService = TestBed.get(LuckinsSearchService);
-    const luckinsSearchServiceSpy = spyOn(luckinsSearchService, 'getContentData');
+    const luckinsSearchSpy = spyOn(luckinsSearch, 'getContentData');
 
-    service.getContentData(dataFilter);
+    service.getContentData(dataFilter).subscribe( () =>
 
-    expect(luckinsSearchServiceSpy).toHaveBeenCalled();
+    expect(luckinsSearchSpy).toHaveBeenCalled());
 
     expect(licenseFacadeSpy).toHaveBeenCalled();
   });
+
 });
