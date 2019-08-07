@@ -16,6 +16,10 @@ export class CostLibraryItemService extends CrudService {
   }
 
   switchCenter(libraryId: string, centerName: string, centerId: string) {
-    return this.getRequest(`switchcenter?libraryId=${libraryId}&centerName=${centerName}&centerId=${centerId}`);
+    let url = `switchcenter?libraryId=${libraryId}`;
+    if (centerName) {
+      url += `&centerName=${centerName}&centerId=${centerId}`;
+    }
+    return this.getRequest(url);
   }
 }
