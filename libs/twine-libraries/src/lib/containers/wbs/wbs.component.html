@@ -38,7 +38,7 @@
                 height="2.5em"
                 i18n-buttonText="ADD ITEM@@WbsComponent_Lables_AddLevel"
                 id="add-level"
-                (onButton)="addLevel()"
+                (onButton)="wbsItemContainer.addLevelOne()"
               >
               </primary-button>
             </section-header>
@@ -59,7 +59,7 @@
     <div class="col-2"></div>
 </div>
 <div class="contanier" [style.height]="gridContainerHeight" style="overflow:auto; margin: 0px 15px;">
-    <wbs-items-container [isNewLevel]="isNewLevel"
+    <wbs-items-container #wbsItemContainer [isNewLevel]="isNewLevel"
                          [hierarchyLevelsApplied]="hierarchyLevelsApplied"
                          [wbsHierarchies]="hierarchies"
                          [wbsType]="wbsType">

@@ -70,6 +70,12 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     return wbsLevels;
   }
 
+  addLevelOne()
+  {
+    let wbsLevelOne = this.createInitalWbsLevels();
+    this.levels.push(wbsLevelOne[0]);
+  }
+
   childLevelsEventHander($event, level: WbsVM) {
     let hierarchyName = this.wbsHierarchies.map(i => i.name)[level.levelNo];
 
