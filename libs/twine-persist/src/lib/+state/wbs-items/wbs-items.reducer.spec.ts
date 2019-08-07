@@ -1,14 +1,13 @@
 import { WbsItemsLoaded } from './wbs-items.actions';
-import { WbsItemsState, Entity, initialStateWbsItems, wbsItemsReducer } from './wbs-items.reducer';
+import { WbsItemsState, WbsItem, initialStateWbsItems, wbsItemsReducer } from './wbs-items.reducer';
 
 describe('WbsItems Reducer', () => {
   const getWbsItemsId = it => it['id'];
   let createWbsItems;
 
   beforeEach(() => {
-    createWbsItems = (id: string, name = ''): Entity => ({
+    createWbsItems = (id: string): WbsItem => ({
       id,
-      name: name || `name-${id}`
     });
   });
 

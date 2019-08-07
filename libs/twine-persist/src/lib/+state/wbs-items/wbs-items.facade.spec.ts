@@ -14,7 +14,7 @@ import { WbsItemsFacade } from './wbs-items.facade';
 
 import { wbsItemsQuery } from './wbs-items.selectors';
 import { LoadWbsItems, WbsItemsLoaded } from './wbs-items.actions';
-import { WbsItemsState, Entity, initialStateWbsItems, wbsItemsReducer } from './wbs-items.reducer';
+import { WbsItemsState, WbsItem, initialStateWbsItems, wbsItemsReducer } from './wbs-items.reducer';
 
 interface TestSchema {
   wbsItems: WbsItemsState;
@@ -26,9 +26,8 @@ describe('WbsItemsFacade', () => {
   let createWbsItems;
 
   beforeEach(() => {
-    createWbsItems = (id: string, name = ''): Entity => ({
-      id,
-      name: name || `name-${id}`
+    createWbsItems = (id: string): WbsItem => ({
+      id
     });
   });
 
