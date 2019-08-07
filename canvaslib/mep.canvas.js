@@ -29926,7 +29926,7 @@ var MEPCanvas = (function(self) {
     if(self.canvas.backgroundImage){
       self.canvas.setDimensions({width: self.canvas.backgroundImage.width, height: self.canvas.backgroundImage.height});
       self.canvas.calcOffset();
-      self.canvas.renderAll();
+      self.canvas.requestRenderAll();
       self.callback({
         name: self.CALLBACK.drawingLoadedCallback,
         type: "notify",
@@ -29951,22 +29951,16 @@ var MEPCanvas = (function(self) {
         zoom = viewport.height / self.canvas.backgroundImage.height;
       }
     }
-//   //  if (self.canvas.width !== viewport.width) self.canvas.setWidth(viewport.width);
-
-//    //if (self.canvas.height !== viewport.height) self.canvas.setHeight(viewport.height);
-
-//     // background: background image
-//     // zoom: zoom amount usable with canvas.setZoom(zoom).
 
     self.canvas.setDimensions({width: viewport.width, height: viewport.height});
- // canvas.renderAll();
+
     self.canvas.setZoom(zoom);
     self.canvas.calcOffset();
     self.canvas.forEachObject(function(o) {
       o.setCoords();
       o.isDirty = true;
     });
-    self.canvas.renderAll();
+    self.canvas.requestRenderAll();
   }
 }
 
@@ -30039,7 +30033,7 @@ function loadDrawing(drawing) {
         self.utils.setObjectSpecialStyle(objects[obj]);
       }
     }
-    self.canvas.renderAll();
+    self.canvas.requestRenderAll();
   }
 
   function clearAnnotations() {
@@ -30048,7 +30042,7 @@ function loadDrawing(drawing) {
     self.canvas.clear();
     self.canvas.setZoom(1); 
     self.canvas.setDimensions({width: 300, height: 150});
-    self.canvas.renderAll();
+    self.canvas.requestRenderAll();
     self.processEvent.select = true;
     self.callback({
       name: self.CALLBACK.unloadAnnotationsCallback,
@@ -30239,7 +30233,7 @@ function loadDrawing(drawing) {
       objectsToSave.push(object);
     }
 
-    self.canvas.renderAll();
+    self.canvas.requestRenderAll();
 
     if (updateGroup) {
       self.data.saveObjects(objectsToSave, false, false, true, context);
@@ -30284,7 +30278,7 @@ function loadDrawing(drawing) {
       });
 
       self.utils.setObjectSpecialStyle(object);
-      self.canvas.renderAll();
+      self.canvas.requestRenderAll();
     }
   }
 
@@ -30315,7 +30309,7 @@ function loadDrawing(drawing) {
 
       objectsToSave.push(object);
     }
-    self.canvas.renderAll();
+    self.canvas.requestRenderAll();
     self.data.saveObjects(objectsToSave, false, false, true);
     self.bindObjectDecorations();
     objectsToSave.length = 0;
@@ -30341,7 +30335,7 @@ function loadDrawing(drawing) {
       }
     }
 
-    self.canvas.renderAll();
+    self.canvas.requestRenderAll();
     self.data.saveObjects(objectsToSave, false, false, true);
     self.bindObjectDecorations();
     objectsToSave.length = 0;
@@ -30366,7 +30360,7 @@ function loadDrawing(drawing) {
       }
     }
 
-    self.canvas.renderAll();
+    self.canvas.requestRenderAll();
     self.data.saveObjects(objectsToSave, false, false, true);
     self.bindObjectDecorations();
     objectsToSave.length = 0;
@@ -30399,7 +30393,7 @@ function loadDrawing(drawing) {
       }
     }
 
-    self.canvas.renderAll();
+    self.canvas.requestRenderAll();
     self.data.saveObjects(objectsToSave, false, false, true, null);
     self.bindObjectDecorations();
     objectsToSave.length = 0;
@@ -30427,7 +30421,7 @@ function loadDrawing(drawing) {
       }
     }
 
-    self.canvas.renderAll();
+    self.canvas.requestRenderAll();
     self.data.saveObjects(objectsToSave, false, false, true, null);
     self.bindObjectDecorations();
     objectsToSave.length = 0;
@@ -30455,7 +30449,7 @@ function loadDrawing(drawing) {
       objectsToSave.push(object);
     }
 
-    self.canvas.renderAll();
+    self.canvas.requestRenderAll();
     self.data.saveObjects(objectsToSave, false, false, true, null);
     self.bindObjectDecorations();
     objectsToSave.length = 0;
@@ -30464,7 +30458,7 @@ function loadDrawing(drawing) {
   function convertSVGStringToObject(svgString) {
     fabric.loadSVGFromString(svgString, function(objects, options) {
       var obj = fabric.util.groupSVGElements(objects, options);
-      self.canvas.add(obj).renderAll();
+      self.canvas.add(obj).requestRenderAll();
     });
   }
 
@@ -30544,7 +30538,7 @@ function loadDrawing(drawing) {
         if (objects[obj].decorations) objects[obj].showDecorations(false);
       }
     }
-    self.canvas.renderAll();
+    self.canvas.requestRenderAll();
   }
 
   function hideAnnotationsByTakeoffId(takeoffIds) {
@@ -30566,7 +30560,7 @@ function loadDrawing(drawing) {
       }
     }
     self.data.saveObjects(resultsToSave, false, false, true);
-    self.canvas.renderAll();
+    self.canvas.requestRenderAll();
   }
 
   function showAnnotationsByTakeoffId(takeoffIds) {
@@ -30582,7 +30576,7 @@ function loadDrawing(drawing) {
       }
     }
     self.data.saveObjects(resultsToSave, false, false, true);
-    self.canvas.renderAll();
+    self.canvas.requestRenderAll();
   }
 
   function filterSearchResults() {
@@ -30594,7 +30588,7 @@ function loadDrawing(drawing) {
         }
       }
     }
-    self.canvas.renderAll();
+    self.canvas.requestRenderAll();
   }
 
   function hideTakeoff() {
@@ -30607,7 +30601,7 @@ function loadDrawing(drawing) {
         }
       }
     }
-    self.canvas.renderAll();
+    self.canvas.requestRenderAll();
   }
 
   function showAnnotations() {
@@ -30624,7 +30618,7 @@ function loadDrawing(drawing) {
           }
         }
       }
-      self.canvas.renderAll();
+      self.canvas.requestRenderAll();
     }
   }
 
@@ -30642,7 +30636,7 @@ function loadDrawing(drawing) {
         });
       }
     }
-    self.canvas.renderAll();
+    self.canvas.requestRenderAll();
   }
 
   function disableByGroupType(groupType, renderCanvas) {
@@ -30659,7 +30653,7 @@ function loadDrawing(drawing) {
         }
       }
     }
-    if (renderCanvas) self.canvas.renderAll();
+    if (renderCanvas) self.canvas.requestRenderAll();
   }
 
   function disableAllTakeoff(renderCanvas) {
@@ -30676,7 +30670,7 @@ function loadDrawing(drawing) {
         }
       }
     }
-    if (renderCanvas) self.canvas.renderAll();
+    if (renderCanvas) self.canvas.requestRenderAll();
   }
 
   function enableAllTakeoff() {
@@ -30691,7 +30685,7 @@ function loadDrawing(drawing) {
         }
       }
     }
-    self.canvas.renderAll();
+    self.canvas.requestRenderAll();
   }
 
   function disableAllExcept(groupId) {
@@ -30809,7 +30803,7 @@ function loadDrawing(drawing) {
   function removeReviewAnnotations(reviewGroupId) {
     self.reviewOnDrawingInProgress = false;
     self.data.deleteObjects(reviewGroupId);
-    self.canvas.renderAll();
+    self.canvas.requestRenderAll();
   }
 
   function deleteAnnotationById(annotationId) {
@@ -30863,7 +30857,7 @@ function loadDrawing(drawing) {
     self.canvas.discardActiveObject();
     var group = self.utils.selectObjectsByGroup(groupId);
 
-    self.canvas.renderAll();
+    self.canvas.requestRenderAll();
     self.callback({
       name: self.CALLBACK.objectsSelectedCallBack,
       type: "notify",
@@ -30912,8 +30906,6 @@ function loadDrawing(drawing) {
 
     self.canvas.setBackgroundImage(imageUrl,
       setInitialDimensions.bind(self.viewport),
-    //   self.canvas.renderAll.bind(self.canvas), 
-       
        {
       top: center.top,
       left: center.left,
@@ -30947,7 +30939,7 @@ function loadDrawing(drawing) {
         self.canvas.add(newPath);
       }
     }
-    self.canvas.renderAll();
+    self.canvas.requestRenderAll();
   }
 
   function drawSearchResults(results, shape, options, searchId) {
@@ -30996,7 +30988,7 @@ function loadDrawing(drawing) {
       }
     }
 
-    self.canvas.renderAll();
+    self.canvas.requestRenderAll();
 
     if (resultsToSave.length > 0) self.data.saveObjects(resultsToSave, true, false, true);
 
@@ -31071,7 +31063,7 @@ function loadDrawing(drawing) {
       }
     }
     changeReviewAnnotationZOrder(reviewAnnotations);
-    self.canvas.renderAll();
+    self.canvas.requestRenderAll();
 
     self.reviewAnnotationsDrawnCallback(reviewAnnotations);
   }
@@ -32745,7 +32737,7 @@ var MEPCanvas = (function(self) {
             object.lockScalingX = false;
             object.lockScalingY = false;
           } else {
-            object.hasControls = false;
+            object.hasControls = object.hasBorders =  false;
             object.lockRotation = true;
             object.lockScalingX = true;
             object.lockScalingY = true;
@@ -33421,7 +33413,7 @@ var MEPCanvas = (function(self) {
         runLength: runLength,
         selObjectId: selObjectId
       };
-      self.canvas.renderAll();
+      self.canvas.requestRenderAll();
       self.callback({ name: self.CALLBACK.openContextMenuCallBack, type: "notify", data: { contextInfo: contextInfo } });
       self.contextOpen = true;
     });
@@ -33868,6 +33860,7 @@ var MEPCanvas = (function(self) {
     self.canvas.on("mouse:down", function(event) {
       if (!isPatternSearch() && (!self.hasTarget || event.e.which === 2)) {
         mouseDown = true;
+        self.canvas.selection = false;
         self.canvas.defaultCursor = "grabbing"; // does not always show grabbing cursor, no clue why
       }
     });
@@ -33882,6 +33875,9 @@ var MEPCanvas = (function(self) {
     });
 
     self.canvas.on("mouse:up", function(event) {
+      if(mouseDown) 
+        self.canvas.selection = true;
+      
       mouseDown = false;
       self.canvas.defaultCursor = "default";
     });
@@ -34122,15 +34118,22 @@ var MEPCanvas = (function (self) {
     // Adds new properties to the fabric object and includes them in serilialization
     // TODO trim the amount of properties, canvas objects should only have propeties required to render them on the screen 
     // business logic should be handled outside of the canvas.
+    // removed 
+    // 'takeoffItem'
+    // 'jobId',
+    // 'apprentice',
+    // 'styleId', 'layerId',
+    // 'industry',
+    // 'layer',
 
     fabric.Object.prototype.toObject = (function (toObject) {
         return function (propertiesToInclude) {
             propertiesToInclude = (propertiesToInclude || []).concat(
-                ['drawingId', 'searchId', 'jobId', 'id', 'userId', 'userName', 'groupId', 'groupType', 'takeoffId', 'workspaceId', 'ordinal',
-                    'line1Id', 'line2Id', 'apprentice', 'counted', 'elevation', 'rawLength', 'length', 'locked',
+                ['drawingId', 'searchId',  'id', 'userId', 'userName', 'groupId', 'groupType', 'takeoffId', 'workspaceId', 'ordinal',
+                    'line1Id', 'line2Id',  'counted', 'elevation', 'rawLength', 'length', 'locked',
                     'area', 'isoLength', 'detailScale', 'detailScaleMultiplier', 'isIsometric', 'linePattern',
-                    'hidden', 'baseStroke', 'baseVertexStroke', 'baseFill', 'baseStrokeDashArray', 'styleId', 'layerId',
-                    'layer', 'industry', 'lineEnding', 'relatedVertexId', 'version', 'multiDrawingLink', 'adder', 'linkedView', 'svgPath', 'takeoffItem', 'supportHover', 'connectionIds'
+                    'hidden', 'baseStroke', 'baseVertexStroke', 'baseFill', 'baseStrokeDashArray', 
+                  'lineEnding', 'relatedVertexId', 'version', 'multiDrawingLink', 'adder', 'linkedView', 'svgPath',  'supportHover', 'connectionIds'
               ]
             );
             return toObject.apply(this, [propertiesToInclude]);
@@ -34947,7 +34950,7 @@ var MEPCanvas = (function (self) {
                     }
                     //self.canvas.selection = true;
 
-                    self.canvas.renderAll();
+                    self.canvas.requestRenderAll();
                 }
 
             });
@@ -35447,7 +35450,7 @@ var MEPCanvas = (function(self) {
               objectsToSave[i].counted = false;
               self.utils.setObjectSpecialStyle(objectsToSave[i]);
             }
-            self.canvas.renderAll();
+            self.canvas.requestRenderAll();
           }
         }
         for (var c = 0; c < objectsToSave.length; c++) {
@@ -35559,7 +35562,7 @@ var MEPCanvas = (function(self) {
         self.data.saveObjects(objectsToSave, true, false, !continueRun);
 
         resetToolState();
-        self.canvas.renderAll();
+        self.canvas.requestRenderAll();
       } else {
         cancelRun(false);
         //cant create a single point in a run
@@ -35593,7 +35596,7 @@ var MEPCanvas = (function(self) {
       options.ordinal = options.ordinal - 2; 
       self.canvas.add(line);
       line.showDecorations(false);
-      self.canvas.renderAll();
+      self.canvas.requestRenderAll();
     }
 
     function cancelRun(external) {
@@ -35879,7 +35882,7 @@ var MEPCanvas = (function (self) {
 
                 });
                 self.tempObjects.push(polygon);
-                self.canvas.renderAll();
+                self.canvas.requestRenderAll();
                 //   self.objectsSelectedCallBack(selectedObjs);
                 self.callback({ name: self.CALLBACK.objectsSelectedCallBack, type: "notify", data: { group: selectedObjs, isExternal: false } });
 
@@ -36337,7 +36340,7 @@ var MEPCanvas = (function (self) {
                             self.currentRun = objectsToSave;
                             // self.getCurrentRunCallBack();
                             self.callback({ name: self.CALLBACK.getCurrentRunCallBack, type: "notify", data: { currentRun: self.currentRun } });
-                            self.canvas.renderAll();
+                            self.canvas.requestRenderAll();
 
                             endRun(point);
 
@@ -36393,7 +36396,7 @@ var MEPCanvas = (function (self) {
 
                     var firstPoint = self.selectors.getAnnotationById(point.linkedView.targetAnnotationId);
                     firstPoint.set('linkedView', view);
-                    self.canvas.renderAll();
+                    self.canvas.requestRenderAll();
 
 
                 }
@@ -36532,7 +36535,7 @@ var MEPCanvas = (function(self) {
             self.currentRun = objectsToSave;
             // self.getCurrentRunCallBack();
             self.callback({ name: self.CALLBACK.getCurrentRunCallBack, type: "notify", data: { currentRun: self.currentRun } });
-            self.canvas.renderAll();
+            self.canvas.requestRenderAll();
           });
         } else {
           options.width = 25;
@@ -36544,7 +36547,7 @@ var MEPCanvas = (function(self) {
           self.currentRun = objectsToSave;
           // self.getCurrentRunCallBack();
           self.callback({ name: self.CALLBACK.getCurrentRunCallBack, type: "notify", data: { currentRun: self.currentRun } });
-          self.canvas.renderAll();
+          self.canvas.requestRenderAll();
         }
       }
 
@@ -36596,7 +36599,7 @@ var MEPCanvas = (function(self) {
       self.canvas.remove(objectsToSave[objectsToSave.length - 1]);
       options.ordinal = options.ordinal - 1;
       objectsToSave.pop();
-      self.canvas.renderAll();
+      self.canvas.requestRenderAll();
     }
 
     function cancelRun(external) {
@@ -36704,7 +36707,7 @@ var MEPCanvas = (function (self) {
                         }
                     }
                     //self.canvas.selection = true;
-                    self.canvas.renderAll();
+                    self.canvas.rerequestRenderAllnderAll();
                 }
 
             });
@@ -36818,7 +36821,7 @@ var MEPCanvas = (function (self) {
                         }
                     }
                     //self.canvas.selection = true;
-                    self.canvas.renderAll();
+                    self.canvas.requestRenderAll();
                 }
 
             });
