@@ -36,10 +36,14 @@ export class WbsItemRowComponent implements OnInit {
   moreItems: DropdownItem[] = [];
   deleteText: string = '';
   isExpanded: boolean = true;
+  public wbsCodeMinLength = WbsDto.constraints.code.maxLength;
+  enableOrDisableLevel: boolean = false;
 
   constructor(private wbsItemsFacade: WbsItemsFacade) {
     this.description = new TextInputLogic();
     this.code = new TextInputLogic();
+    this.code.validateKey = () => this.validateCodeKey();
+    this.code.validateBlur = () => this.validateCodeBlur();
     this.description.validateKey = () => this.validateDescriptionKey();
     this.description.validateBlur = () => this.validateDescriptionBlur();
 
@@ -95,6 +99,13 @@ export class WbsItemRowComponent implements OnInit {
     // TODO: LOC
     if (this.value == 'delete') return false;
     else if (this.value! == 'delete' || this.hasValue || this.value.trim() == '') return true;
+  }
+
+  get validateTextInput() : boolean {
+    if(this.code.hasError || !this.code.hasValue){
+    return true;}
+    else {
+    return false;}
   }
 
   // To hold value from inputs
@@ -274,7 +285,7 @@ export class WbsItemRowComponent implements OnInit {
     return true;
   }
 
-  validateCodeBlur(): boolean {
+   validateCodeBlur(): boolean {
     if (!this.code.hasValue || this.code.value.trim() == '') {
       this.code.errorCode = 'FieldDataError_FieldIsRequired';
       return false;
@@ -328,6 +339,9 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   addChildLevels() {
+    if(this.code.hasError || this.description.hasError)
+    return;
+
     this.childLevels.emit(this.wbsLevel);
   }
 
