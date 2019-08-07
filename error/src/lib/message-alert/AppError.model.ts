@@ -1,4 +1,4 @@
-export interface IAlert {
+export class AppError {
   type: string;
   message: string;
   title: string;

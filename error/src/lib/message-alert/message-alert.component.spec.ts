@@ -3,7 +3,8 @@ import { TranslateService, } from '@ngx-translate/core';
 import { MessageAlertComponent } from './message-alert.component';
 import { TranslateModule } from '@ngx-translate/core';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { ErrorHandlerService } from 'libs/es/element-selector-shell/src/lib/error-handler.service';
+import { ErrorHandlerService } from '../error-service/error-handler.service';
+
 
 describe('ErrorHandlerComponent', () => {
   let component: MessageAlertComponent;
