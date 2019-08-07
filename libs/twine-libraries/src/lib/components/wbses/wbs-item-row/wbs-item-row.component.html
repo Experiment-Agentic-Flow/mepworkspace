@@ -85,7 +85,7 @@
         </div>
       </div>
       <div class="col-1 h-100" style="display: flex; align-items: center; justify-content: center">
-        <div *ngIf="wbsLevel.levelNo < hierarchyCount" style="display: flex; cursor: pointer;" 
+        <div *ngIf="wbsLevel.levelNo < hierarchyCount" style="display: flex; cursor: pointer;"  [ngClass]="isNewRow? 'disableLevelButton': ''"
              (click)="addChildLevels()" tabindex="0" (keyup)="onTabAddChildLevel($event)">
           <i class="ticons ticons-add_circle pr-1" style="font-size: 21px; color: #176aaf; display: flex"></i>
           <span style="display: flex">Level {{ wbsLevel.levelNo + 1 }}</span>
