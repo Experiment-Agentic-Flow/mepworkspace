@@ -14,7 +14,7 @@ import {
   WbsItemDeleted,
   WbsItemDeleteError
 } from './wbs-items.actions';
-import { mergeMap,map,mapTo } from 'rxjs/operators';
+import { mergeMap, mapTo } from 'rxjs/operators';
 import { WbsService } from '../../wbses/services/wbs.service';
 
 @Injectable()

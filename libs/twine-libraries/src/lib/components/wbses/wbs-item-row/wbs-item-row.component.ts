@@ -16,7 +16,6 @@ import { WbsItemsFacade } from '@hcworkspace/twine-persist';
 export class WbsItemRowComponent implements OnInit {
   @Input() wbs: WbsVM;
   @Input() moreMenuItems: DropdownItem[];
-
   @Input() wbsLevel: WbsVM;
   @Input() hierarchyCount: number;
   @Input() wbsType;
@@ -24,18 +23,18 @@ export class WbsItemRowComponent implements OnInit {
   @Output() onNewRow = new EventEmitter<string>();
   @Output() onUpdatedRow = new EventEmitter<WbsVM>();
   @Output() onMoreMenu = new EventEmitter<string>();
+  @Output() childLevels = new EventEmitter<any>();
 
   public allWbses: WbsVM[];
   public description: TextInputLogic;
   public code: TextInputLogic;
-  moreItems: DropdownItem[] = [];
-  deleteText: string = '';
   public units: MockUnits[] = [];
   public wbsDescriptionMaxLength = WbsDto.constraints.name.maxLength;
   public wbsDescriptionMinLength = WbsDto.constraints.name.minLength;
   public wbsCodeMaxLength = WbsDto.constraints.code.maxLength;
-
-  @Output() childLevels = new EventEmitter<any>();
+  moreItems: DropdownItem[] = [];
+  deleteText: string = '';
+  isExpanded: boolean = true;
 
   constructor(private wbsItemsFacade: WbsItemsFacade) {
     this.description = new TextInputLogic();
@@ -59,62 +58,61 @@ export class WbsItemRowComponent implements OnInit {
 
   get moreMenuItemsToDisplay(): DropdownItem[] {
     const available: DropdownItem[] = [];
-   
-        const deleteEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
-        available.push(deleteEntry);
-      
-    
+
+    const deleteEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
+    available.push(deleteEntry);
+
     return available;
   }
 
-  moreClicked(key: string){
-    if(key =='delete'){
+  moreClicked(key: string) {
+    if (key == 'delete') {
       this.showDeletePopup();
     }
   }
 
-  private _keyCantDeleteModal: string = "#cantDeleteModal";
+  private _keyCantDeleteModal: string = '#cantDeleteModal';
 
-  //To display popup 
+  //To display popup
   showDeletePopup() {
-    this._keyCantDeleteModal = "#cantDeleteModal";
+    this._keyCantDeleteModal = '#cantDeleteModal';
     this._keyCantDeleteModal = this._keyCantDeleteModal + this.wbs.id;
     $(this._keyCantDeleteModal).show();
   }
 
-   //To hide delete popup 
-   hideDeletePopup() {
+  //To hide delete popup
+  hideDeletePopup() {
     $(this._keyCantDeleteModal).hide();
     this.value = '';
   }
 
-  //Deleting Cost Library
-  deleteWbsTypes() {
-      }
+  //Deleting wbs
+  deleteWbsTypes() {}
 
   //Enable or disable delete button in the popup
   get deleteButtonDisabled() {
     // TODO: LOC
-    if (this.value == 'delete')
-      return false;
-    else if (this.value! == 'delete' || this.hasValue || this.value.trim() == '')
-      return true;
+    if (this.value == 'delete') return false;
+    else if (this.value! == 'delete' || this.hasValue || this.value.trim() == '') return true;
   }
 
   // To hold value from inputs
-  get value() { return this.deleteText.toLowerCase(); }
+  get value() {
+    return this.deleteText.toLowerCase();
+  }
   set value(val: string) {
     this.deleteText = val;
   }
 
-  get hasValue(): boolean { return this.value != undefined && this.value.length > 0; }
+  get hasValue(): boolean {
+    return this.value != undefined && this.value.length > 0;
+  }
 
   applyNameChanges() {
     this.SaveOrUpdate();
   }
 
   validateDescChanges(): boolean {
-    // Description
     if (this.description.hasValue) {
       if (this.description.hasError) {
         return false;
@@ -133,7 +131,6 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   validateCodeChanges(): boolean {
-    // Code
     if (this.code.hasValue) {
       if (this.code.hasError) {
         return false;
@@ -332,8 +329,6 @@ export class WbsItemRowComponent implements OnInit {
   addChildLevels() {
     this.childLevels.emit(this.wbsLevel);
   }
-
-  isExpanded: boolean = true;
 
   onExpandCollapseClick() {
     this.isExpanded = !this.isExpanded;

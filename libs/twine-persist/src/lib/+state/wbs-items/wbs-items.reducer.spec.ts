@@ -7,7 +7,7 @@ describe('WbsItems Reducer', () => {
 
   beforeEach(() => {
     createWbsItems = (id: string): WbsItem => ({
-      id,
+      id
     });
   });
 
