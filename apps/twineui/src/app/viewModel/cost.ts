@@ -28,9 +28,9 @@ export class CostVM {
     }
 
     static fromDto(
-        dto: CostDto, 
+        dto: CostDto,
         systemWbsTypes: WbsTypeVM[],
-        systemCostTypes: CostTypeVM[] | undefined, 
+        systemCostTypes: CostTypeVM[] | undefined,
         costCenters: CostCenterVM[] | undefined): CostVM {
 
         const vm = new CostVM();
@@ -40,25 +40,30 @@ export class CostVM {
                 vm[key] = dto[key];
         });
         if (dto.jobCostCategoryId) {
+          //@ts-ignore
             const jccWbsType = systemWbsTypes.firstOrDefault(wbsType => wbsType.isJobCostCategory == true);
             if (jccWbsType && jccWbsType.wbses)
                 vm.jobCostCategory = jccWbsType.wbses.firstOrDefault(jcc => jcc.id == dto.jobCostCategoryId);
         }
-    
+
         if (dto.costCenterId && costCenters) {
+          //@ts-ignore
             vm.costCenter = costCenters.firstOrDefault(cc => cc.id == dto.costCenterId);
         }
-    
+
         if (dto.costTypeId && systemCostTypes) {
+          //@ts-ignore
             vm.costType = systemCostTypes.firstOrDefault(ct => ct.id == dto.costTypeId);
 
             if ( ! vm.costType) {
                   // TODO remove this hack when we can count on some fresh db's being created
+                  //@ts-ignore
                 vm.costType = systemCostTypes.firstOrDefault(ct => ct.id == "~" + dto.costTypeId);
                 }
 
             if ( ! vm.costType) {
                 // TODO remove this hack when we can count on some fresh db's being created
+                //@ts-ignore
                 vm.costType = systemCostTypes.firstOrDefault(ct => "~" + ct.id == dto.costTypeId);
             }
         }
