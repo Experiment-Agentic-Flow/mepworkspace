@@ -19,7 +19,7 @@ import { OrchestrationEffects } from './+state/orchestration.effects';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { TwinePersistModule } from '@hcworkspace/twine-persist';
 import { TwineLibrariesModule, TwineEstimatingModule } from '@hcworkspace/twine-libraries';
-import { MatIconModule, MatIconRegistry } from '@angular/material';
+import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from "@angular/platform-browser";
 // TODO: Add app to paths in tsconfig
 import { CommonSvgIconCollection } from "../assets/images/CommonSvgIconCollection";

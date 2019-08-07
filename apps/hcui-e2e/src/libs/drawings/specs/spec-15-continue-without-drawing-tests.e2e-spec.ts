@@ -1,27 +1,28 @@
 import { DrawingsPage } from '../pages/drawings.page';
-import { createNewEstimates, deleteAllEstimates } from '../../estimates/utils/create-view-delete-estimates-helper.util';
-import { uploadSingleFile } from '../utils/upload-helper.util';
+import { createNewEstimates, deleteAllEstimates, deleteEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { browser, ExpectedConditions } from 'protractor';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { DeleteDrawingPopUpPage } from '../pages/delete-drawing-pop-up.page';
 import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
-import { browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
+import { browserWaitUntilElementIsClickable, browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
 
 describe('Continue without drawings tests', () => {
     const drawingsPage = new DrawingsPage();
     const estimateName = generateUniqueName('Continue without drawings');
-    const drawingName = 'E4.05 Roof Level Power Plan';
+    const drawingName = 'E1.1 - Trimble WCO';
     const secondaryNavigationPage = new SecondaryNavigationPage();
     const deleteDrawingPopUpPage = new DeleteDrawingPopUpPage();
 
     beforeAll(async () => {
+        await browser.waitForAngularEnabled(false);
         await loginIfUserIsNotAlreadyLoggedIn();
-        createNewEstimates(estimateName);
+        await createNewEstimates(estimateName);
     });
 
-    afterAll(() => {
-        //deleteAllEstimates();
+    afterAll(async(done) => {
+        await deleteEstimate(estimateName);
+        done();
     });
 
     it('Test 1 - ensure that "continue without drawings" link is displayed for a new estimate', async () => {
@@ -33,22 +34,23 @@ describe('Continue without drawings tests', () => {
     });
 
     it('Test 3 - ensure that when "continue without drawings" link is clicked, it displays Systems page', async () => {
-        drawingsPage.continueWithoutDrawingsLink.click();
-        expect(browser.getCurrentUrl()).toEqual(browser.baseUrl + '/picklist');
+        await drawingsPage.continueWithoutDrawingsLink.click();
+        expect(browserWaitUntilUrlIs(browser.baseUrl +'/picklist', 5000)).toBeTruthy();
     });
 
     it('Test 4 - ensure that "continue without drawings" link is not displayed when a drawing is uploaded', async () => {
-        secondaryNavigationPage.clickDrawingsLink();
-        uploadSingleFile(drawingName);
+        await secondaryNavigationPage.clickDrawingsLink();
+        await drawingsPage.uploadSingleFile(drawingName);
+        
         expect(drawingsPage.continueWithoutDrawingsLink.isPresent()).toBeFalsy();
     });
 
     it('Test 5 - ensure that "continue without drawings" link is displayed when all the drawings are deleted', async () => {
-        drawingsPage.clickDeleteDrawingButton(0);
-        deleteDrawingPopUpPage.clickDeleteDrawing();
-        browser.refresh();
-        browserWaitUntilElementIsClickable(drawingsPage.continueWithoutDrawingsLink, 120000);
-        expect(drawingsPage.continueWithoutDrawingsLink.isDisplayed()).toBeTruthy();
+        await drawingsPage.clickDeleteDrawingButton(0);
+        await deleteDrawingPopUpPage.hasPageLoaded();
+        await deleteDrawingPopUpPage.clickDeleteDrawing();
+        await browser.refresh();
+        expect(browserWaitUntilElementIsClickable(drawingsPage.continueWithoutDrawingsLink, 120000)).toBeTruthy();
     });
 
 })

@@ -31,8 +31,10 @@ export class WbsVM {
 
     static buildHierarchy(wbses: WbsVM[]) {
         wbses.forEach(wbs => {
-            if (wbs.parentWorkBreakDownId)
+            if (wbs.parentWorkBreakDownId){
+              //@ts-ignore
                 wbs.parent = wbses.firstOrDefault(wt => wt.id === wbs.parentWorkBreakDownId);
+              }
         });
     }
 
