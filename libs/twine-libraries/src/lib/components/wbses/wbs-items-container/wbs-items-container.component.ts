@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, EventEmitter, AfterViewChecked, Output, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, AfterViewChecked, SimpleChanges } from '@angular/core';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
@@ -14,21 +14,21 @@ import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
   styleUrls: ['./wbs-items-container.component.scss']
 })
 export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
-  moreMenuItems: DropdownItem[] = [];
-  wbsData: WbsVM[] = [];
-  public description: TextInputLogic;
-
-  @Input() isNewLevel: Boolean;
-  levelGroup: WbsVM[] = [];
-  public hierarchyLevelsGroupObj: WbsVM;
-  levels: WbsVM[] = [];
-
   @Input() childInputLevels: WbsVM[];
   @Input() hierarchyLevelsApplied: number;
+  @Input() isNewLevel: Boolean;
   @Input() wbsHierarchies;
   @Input() wbsType;
-  wbsTypeData: any;
+
+  public description: TextInputLogic;
+  public hierarchyLevelsGroupObj: WbsVM;
   public focusHelper = new FocusHelper();
+
+  wbsTypeData: any;
+  moreMenuItems: DropdownItem[] = [];
+  wbsData: WbsVM[] = [];
+  levels: WbsVM[] = [];
+  levelGroup: WbsVM[] = [];
 
   constructor() {
     this.description = new TextInputLogic();
@@ -65,21 +65,20 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     let hierarchyInitalLevel = new WbsVM();
     hierarchyInitalLevel.levelNo = 1;
     hierarchyInitalLevel.name = this.wbsHierarchies.map(i => i.name)[0];
-    this.focusHelper.requestFocusOnId("wbs-code-" + hierarchyInitalLevel.id);
+    this.focusHelper.requestFocusOnId('wbs-code-' + hierarchyInitalLevel.id);
     if (this.wbsType.id) {
-       hierarchyInitalLevel.workBreakDownTypeId = this.wbsType.id;
-     }
+      hierarchyInitalLevel.workBreakDownTypeId = this.wbsType.id;
+    }
     wbsLevels.push(hierarchyInitalLevel);
     return wbsLevels;
   }
 
-  addLevelOne()
-  {
+  addLevelOne() {
     let wbsLevelOne = this.createInitalWbsLevels();
     let newWbsObj = new WbsVM();
     this.levels.push(wbsLevelOne[0]);
     this.scrollToBottom();
-    this.focusHelper.requestFocusOnId("wbs-code-" + newWbsObj.id);
+    this.focusHelper.requestFocusOnId('wbs-code-' + newWbsObj.id);
   }
 
   childLevelsEventHander($event, level: WbsVM) {
@@ -91,7 +90,7 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     hierarchyInitalLevel.parentWorkBreakDownId = level.id;
     level.childrenLevels.push(hierarchyInitalLevel);
     this.scrollToBottom();
-    this.focusHelper.requestFocusOnId("wbs-code-" + hierarchyInitalLevel.id);
+    this.focusHelper.requestFocusOnId('wbs-code-' + hierarchyInitalLevel.id);
   }
 
   childWbsLevels(): WbsVM[] {
@@ -104,7 +103,7 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
 
   private scrollToBottom() {
     // Scroll to div's bottom
-    const elem = document.getElementById("wbs-item-row-container") as HTMLElement;
+    const elem = document.getElementById('wbs-item-row-container') as HTMLElement;
     elem.scrollTop = elem.scrollHeight;
   }
 

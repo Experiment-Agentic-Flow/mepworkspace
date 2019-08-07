@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { readFirst } from '@nrwl/nx/testing';
-import { HttpClientModule } from "@angular/common/http"
+import { HttpClientModule } from '@angular/common/http';
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 
 import { EffectsModule } from '@ngrx/effects';
@@ -36,9 +36,13 @@ describe('WbsItemsFacade', () => {
       @NgModule({
         imports: [
           StoreModule.forFeature('wbsItems', wbsItemsReducer, { initialState: initialStateWbsItems }),
-          EffectsModule.forFeature([WbsItemsEffects]), HttpClientModule
+          EffectsModule.forFeature([WbsItemsEffects]),
+          HttpClientModule
         ],
-        providers: [WbsItemsFacade, { provide: TwinePersistConfigService, useValue: {costLibraryURI:"http://localhost:49792/costlibraries"}}]
+        providers: [
+          WbsItemsFacade,
+          { provide: TwinePersistConfigService, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } }
+        ]
       })
       class CustomFeatureModule {}
 

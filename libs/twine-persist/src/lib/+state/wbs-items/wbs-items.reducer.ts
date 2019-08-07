@@ -56,8 +56,8 @@ export function wbsItemsReducer(state: WbsItemsState = initialStateWbsItems, act
     case WbsItemsActionTypes.WbsItemDeleted: {
       var index = state.wbsItemList.findIndex(wb => wb.id === action.id);
       var oldWbsTypestate = [...state.wbsItemList];
-      if(index >= 0){
-        oldWbsTypestate.splice(index,1);
+      if (index >= 0) {
+        oldWbsTypestate.splice(index, 1);
       }
       state = {
         ...state,
@@ -66,7 +66,6 @@ export function wbsItemsReducer(state: WbsItemsState = initialStateWbsItems, act
       };
       break;
     }
-
   }
   return state;
 }

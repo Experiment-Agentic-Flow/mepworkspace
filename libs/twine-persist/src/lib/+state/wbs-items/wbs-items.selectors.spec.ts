@@ -1,4 +1,4 @@
-import { WbsItem, WbsItemsState } from './wbs-items.reducer';
+import { WbsItem } from './wbs-items.reducer';
 import { wbsItemsQuery } from './wbs-items.selectors';
 
 describe('WbsItems Selectors', () => {
