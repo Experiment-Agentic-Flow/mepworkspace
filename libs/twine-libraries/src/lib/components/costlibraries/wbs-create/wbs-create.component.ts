@@ -152,18 +152,21 @@ export class WbsCreateComponent implements OnInit {
     this.hierarchyLevelsDto.forEach(h => wbsCreateCollection.push(h));
 
     let found;
-    for (let i = 0; i < this.hierarchyLevels.length; i++) {
-      if (found) break;
-      for (let j = 0; j < this.hierarchyLevels.length; j++) {
-        if (
-          i !== j &&
-          this.hierarchyLevels[i].name.value.toLowerCase() === this.hierarchyLevels[j].name.value.toLowerCase()
-        ) {
-          this.hierarchyLevels[j].name.errorCode = 'FieldDataError_WbsHierarchyLevelAlreadyExists';
-          this.focusHelper.requestFocusOnId(this.hierarchyLevels[j].id.toString());
-          this.focusHelper.setFocusOnPendingId();
-          this.hierarchyLevels[j].name.focused = true;
-          found = true;
+    for(let i=0;i<this.hierarchyLevels.length;i++)
+    {
+      if(found)
+        break;
+      for(let j=0;j<this.hierarchyLevels.length;j++)
+      {
+        if(i!==j && this.hierarchyLevels[i].name.value.toLowerCase()===this.hierarchyLevels[j].name.value.toLowerCase())
+        {
+          this.hierarchyLevels[j].name.errorCode='FieldDataError_WbsHierarchyLevelAlreadyExists';
+          
+          //It may be used in future
+          // this.focusHelper.requestFocusOnId(this.hierarchyLevels[j].id.toString());
+          // this.focusHelper.setFocusOnPendingId();
+          // this.hierarchyLevels[j].name.focused=true;
+          found=true;
           break;
         }
       }
@@ -210,8 +213,7 @@ export class WbsCreateComponent implements OnInit {
     hierarchy.label = 'Hierarchy Level ' + hierarchy.id;
     hierarchy.code = 'code' + hierarchy.id;
     hierarchy.name.validateKey = () => this.validatehierarchyLevel();
-    hierarchy.name.validateBlur = () => this.validatehierarchyOnBlur();
-
+   
     //Commenting Out for Now
     //hierarchy.name.validateBlur = () => this.validatehierarchyLevel();
     // let hierarchyLevelInUse = this.hierarchyLevels.any(p => p.name.value.toLowerCase() === hierarchy.name.value.toLowerCase());
@@ -255,8 +257,7 @@ export class WbsCreateComponent implements OnInit {
         hierarchy.label = 'Hierarchy Level ' + hierarchy.id;
         hierarchy.code = 'code' + hierarchy.id;
         hierarchy.name.validateKey = () => this.validatehierarchyLevel();
-        hierarchy.name.validateBlur = () => this.validatehierarchyOnBlur();
-
+       
         //Commenting Out for Now
         //hierarchy.name.validateBlur = () => this.validatehierarchyLevel();
         // let hierarchyLevelInUse = this.hierarchyLevels.any(p => p.name.value.toLowerCase() === hierarchy.name.value.toLowerCase());
@@ -341,35 +342,35 @@ export class WbsCreateComponent implements OnInit {
     this.hierarchy = text.id;
     this.hierarchyLevel = text.textInput;
   }
-  validatehierarchyLevel(): boolean {
-    if (this.hierarchyLevel.dirty && this.hierarchyLevel.value != undefined) {
-      let trim = this.hierarchyLevel.value.trim();
-      if (this.hierarchyLevel.value != trim) this.hierarchyLevel.value = trim;
 
-      //     if (this.hierarchyLevel.hasError) return false;
-    }
-
-    if (this.hierarchyLevel && this.hierarchyLevel.dirty) {
-      let hierarchyLevelInUse = this.hierarchyLevels.any(
-        p => p.name.value.toLowerCase() === this.hierarchyLevel.value.toLowerCase() && p.name.focused == false
-      );
-      if (hierarchyLevelInUse === false) {
-        this.hierarchyLevel.errorCode = '';
-        this.hierarchyLevel.focused = true;
+   validatehierarchy():void{
+    let found=false;
+    for(let i=0;i<this.hierarchyLevels.length;i++)
+    {
+      found=false;
+      for(let j=0;j<this.hierarchyLevels.length;j++)
+      {
+        if(i!==j && this.hierarchyLevels[i].name.value.toLowerCase()===this.hierarchyLevels[j].name.value.toLowerCase())
+        {
+          if(!this.hierarchyLevels[j].name.focused)
+          this.hierarchyLevels[j].name.errorCode='FieldDataError_WbsHierarchyLevelAlreadyExists';
+          found=true;
+        }
       }
+      if(!found)
+      this.hierarchyLevels[i].name.errorCode='';
     }
-    //this.focusHelper.requestFocusOnId('2');
-    //this.focusHelper.setFocusOnPendingId();
+  }
+  validatehierarchyLevel(): boolean {
+    this.validatehierarchy();
     return false;
   }
 
   validatehierarchyOnBlur(): boolean {
-    if (this.hierarchyLevel.errorCode !== '') {
-      this.focusHelper.requestFocusOnId(this.hierarchy);
-      this.focusHelper.setFocusOnPendingId();
-      this.hierarchyLevel.focused = true;
+    if (this.hierarchyLevel.hasError) {
+      this.hierarchyLevel.focused = true
+      return false;
     }
-    return false;
   }
 }
 
