@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
 import { TextInputLogic, TextInputLogicMode } from '../../../common/textinput/TextInputLogic';
@@ -94,8 +94,6 @@ export class WbsCreateComponent implements OnInit {
       this.load = true;
     });
   }
-
-  ngOnDestroy() {}
 
   cancel() {
     if (this.router.url.match(this.wbsCreateURL)) {
