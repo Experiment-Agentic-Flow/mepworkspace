@@ -1,0 +1,26 @@
+<div *ngFor="let level of levels" id="wbs-item-row-container">
+  <div class="row align-items-center cost-type-rows w-100">
+    <div class="col-12">
+      <wbs-item-row
+        class="w-100"
+        [id]="'wbs-item-row-' + level.name"
+        [wbs]="level"
+        [wbsLevel]="level"
+        [wbsType]="wbsTypeData"
+        [hierarchyCount]="hierarchyLevelsApplied"
+        [moreMenuItems]="moreMenuItems"
+        (onMoreMenu)="moreClicked($event, level)"
+        (childLevels)="childLevelsEventHander($event, level)"
+      >
+      </wbs-item-row>
+    </div>
+  </div>
+  <div class="collapse show" [id]="'childRows' + level.id">
+    <wbs-items-container
+      [childInputLevels]="level.childrenLevels"
+      [hierarchyLevelsApplied]="hierarchyLevelsApplied"
+      [wbsHierarchies]="wbsHierarchies"
+    >
+    </wbs-items-container>
+  </div>
+</div>

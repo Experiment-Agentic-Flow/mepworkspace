@@ -14,7 +14,7 @@ describe('Ungrouped Priced Items - Adding priced items from takeoff tests', () =
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
-    const fileName = 'E1.1 - Trimble WCO.pdf';
+    const fileName = 'E1.1 - Trimble WCO';
     const estimatesPage = new EstimatesPage();
     const localisation = 'en-US';
     let estimate: Estimate;
@@ -131,10 +131,10 @@ describe('Ungrouped Priced Items - Adding priced items from takeoff tests', () =
     })
 
     afterAll(() => {
-        //deleteAllEstimates();
+        deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that new item, same as an existing item but different SIZE, is added successfully from takeoff', async () => {
+    it('Test01 - ensure that new item, same as an existing item but different SIZE, is added successfully from takeoff', async () => {
         await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.DiscountMultiplier, '9.00');
         await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.Labor, '24.000');
         
@@ -181,7 +181,7 @@ describe('Ungrouped Priced Items - Adding priced items from takeoff tests', () =
         ]);
     })
 
-    it('Test 2 - ensure that new item, same as an existing item but different QUANTITY, is added successfully from takeoff - rollup same items test', async () => {
+    it('Test02 - ensure that new item, same as an existing item but different QUANTITY, is added successfully from takeoff - rollup same items test', async () => {
         await pricedItemsPage.enterNewValueInGridCell(3, PricedItemsGridColumns.DiscountMultiplier, '1.00');
         await pricedItemsPage.enterNewValueInGridCell(3, PricedItemsGridColumns.Labor, dataArray[5].unitLabor);
 

@@ -1,7 +1,9 @@
 // Protractor configuration file, see link for more information
 // https://github.com/angular/protractor/blob/master/lib/config.ts
 
-let HtmlReporter = require('protractor-beautiful-reporter');
+//let HtmlReporter = require('protractor-beautiful-reporter');
+const { SpecReporter } = require('jasmine-spec-reporter');
+var Jasmine2HtmlReporter = require('protractor-jasmine2-html-reporter');
 
 // load params defined in .env file into environment variables for a local environment. 
 var result = require('dotenv').config({ path: './apps/hcui-e2e/.env' });
@@ -66,14 +68,19 @@ exports.config = {
     //'./src/libs/drawings/specs/spec1-delete-drawings-tests.e2e-spec.ts'
     //'./src/libs/summary/pricedItems/specs/grouped-priced-items-tests/spec2-grid-tests-when-items-are-grouped.e2e-spec.ts',
 
+
+    // Edmund
+    './specs/invalid-logon.e2e-spec.ts'
+
   ],
 
   suites: {
-    Drawings:  './src/**/drawings/specs/*.e2e-spec.ts',
-    PricedItems: './src/**/pricedItems/specs/**/**/*.e2e-spec.ts',
-    Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
     Common: './src/**/common/specs/*.e2e-spec.ts',
-
+    //Drawings:  './src/**/drawings/specs/*.e2e-spec.ts',
+    //UngroupedPricedItems: './src/**/grouped-priced-items-tests/*.e2e-spec.ts',
+    //GroupedPricedItems: './src/**/ungrouped-priced-items-tests/*.e2e-spec.ts',
+    // Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
+     
     // Rich
     allTestsSuite: [
       './specs/*.e2e-spec.ts',      
@@ -82,6 +89,7 @@ exports.config = {
       './src/**/estimates/specs/*.e2e-spec.ts',
       './src/**/common/specs/*.e2e-spec.ts',
     ],
+    },
 
     testSuiteHCUI: [
       './specs/logon.e2e-spec.ts',
@@ -162,11 +170,13 @@ exports.config = {
     require('ts-node').register({
       project: require('path').join(__dirname, './tsconfig.e2e.json')
     });
-    jasmine.getEnv().addReporter(new HtmlReporter( {
-      baseDirectory: './apps/hcui-e2e/reports',
-      displayStacktrace: 'all'
+    jasmine.getEnv().addReporter(new SpecReporter({ spec: { displayStacktrace: true } }));
+    jasmine.getEnv().addReporter(new Jasmine2HtmlReporter({ savePath: process.env.E2E_REPORTS_PATH, displayStacktrace: true }));
+    // jasmine.getEnv().addReporter(new HtmlReporter( {
+    //   baseDirectory: './apps/hcui-e2e/reports',
+    //   displayStacktrace: 'all'
       
-    }).getJasmine2Reporter());
+    // }).getJasmine2Reporter());
   },
   params: {
     login: {

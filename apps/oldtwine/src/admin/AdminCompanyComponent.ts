@@ -33,7 +33,7 @@ import { LegacyTwineConfig, LegacyTwineConfigService } from "../legacyTwineConfi
 })
 export class AdminCompanyComponent {
 
-    @ViewChild('logoFileInput', { read: ElementRef })
+    @ViewChild('logoFileInput', { read: ElementRef, static: true })
     logoFileInput: ElementRef;
 
     // Also used as snackbar id

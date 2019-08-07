@@ -6,7 +6,7 @@ import { Store } from '@ngrx/store';
 import { of, empty } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { getTestScheduler } from 'jasmine-marbles';
-import { MatIconModule } from '@angular/material';
+import { MatIconModule } from '@angular/material/icon';
 import { TwineLocComponent } from './TwineLocComponent';
 import { SnackbarComponent } from "../../../../libs/twine-libraries/src/lib/common/snackbar/SnackbarComponent"
 

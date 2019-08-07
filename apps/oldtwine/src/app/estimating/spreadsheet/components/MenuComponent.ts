@@ -32,7 +32,7 @@ export class MenuComponent implements OnInit, AfterViewInit {
 
     // For some reason, _toolbar.position() or innerWidth() does not exist on type 'HTMLElement'
     //@ViewChild("toolbar") _toolbar: HTMLElement;
-    @ViewChild(MoreComponent) moreComponent: MoreComponent;
+    @ViewChild(MoreComponent, { static: true }) moreComponent: MoreComponent;
 
     private _items = new Array<RibbonMenuCommand>();
     private _refresh: boolean;
