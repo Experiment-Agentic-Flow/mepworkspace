@@ -147,9 +147,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
               // Tell CC panel
               this.chipPanelService.chipAdded.emit({panelId: "panelCostCenters", vm: ccVM});
 
-              // For items, rename default CC as new one
-              //this.itemsContainerComponent.costCenterRenamed(ccVM, undefined);
-              this.itemsContainerComponent.switchCenter(ccVM.name);
+              // For items, convert default CC as new one
+              this.itemsContainerComponent.switchCenter(ccVM);
             },
             error => {
               // TODO: Show error to user?
@@ -377,9 +376,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         error => console.log("Error deleting cost center", error)
       );
     } else {
-      const oldName = cc.name;
-      cc.name = undefined;
-      this.itemsContainerComponent.costCenterRenamed(cc, oldName);
+      // For items, convert last CC to default
+      this.itemsContainerComponent.switchCenter(undefined);
 
       this.costCenterService.delete(id).subscribe(
         () => {
