@@ -4,16 +4,25 @@ import { ErrorHandlerService } from './error-handler.service';
 import { ErrorHandler } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { using } from 'jasmine-test-cases';
-import { UNAUTHORIZED, FORBIDDEN, INTERNAL_SERVER_ERROR, NETWORK_AUTHENTICATION_REQUIRED, SERVICE_UNAVAILABLE, NOT_FOUND } from 'http-status-codes';
+import {
+  UNAUTHORIZED,
+  FORBIDDEN,
+  INTERNAL_SERVER_ERROR,
+  NETWORK_AUTHENTICATION_REQUIRED,
+  SERVICE_UNAVAILABLE,
+  NOT_FOUND
+} from 'http-status-codes';
 
 describe('ErrorHandlerService', () => {
   let service: ErrorHandlerService;
 
   beforeEach(() => {
-
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [ErrorHandlerService, { provide: ErrorHandler, useClass: ErrorHandlerService }]
+      providers: [
+        ErrorHandlerService,
+        { provide: ErrorHandler, useClass: ErrorHandlerService }
+      ]
     }).compileComponents();
 
     service = TestBed.get(ErrorHandlerService);
@@ -24,7 +33,7 @@ describe('ErrorHandlerService', () => {
   });
 
   it('should be created', () => {
-    const service: ErrorHandlerService = TestBed.get(ErrorHandlerService);
+    service = TestBed.get(ErrorHandlerService);
     expect(service).toBeTruthy();
   });
 
@@ -43,7 +52,7 @@ describe('ErrorHandlerService', () => {
     )
     .it('Should treat errors correctly (test case)', (statusCode, key) => {
       const error = new Error(key);
-      let spy = spyOn(service.key, "next").and.callThrough();
+      const spy = spyOn(service.key, 'next').and.callThrough();
       (error as any).rejection = new HttpErrorResponse({
         status: statusCode
       });
@@ -54,12 +63,11 @@ describe('ErrorHandlerService', () => {
     });
 
   it('When rejection is null', () => {
-    let spy = spyOn(service.key, "next").and.callThrough();
-    let error = new Error("General error");
+    const spy = spyOn(service.key, 'next').and.callThrough();
+    const error = new Error('General error');
     service.handleError(error);
     expect(service.key.value).toEqual('General error');
     expect(spy).toHaveBeenCalledWith(error.message);
     expect(spy).toHaveBeenCalledTimes(1);
-  })
-
+  });
 });
