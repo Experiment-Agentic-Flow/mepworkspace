@@ -20,7 +20,7 @@ export class WbsTypeVM {
         vm.name = dto.name;
         vm.order = dto.order;
         vm.parentId = dto.parentWorkBreakDownTypeId;
-        
+
         //vm.wbses = ???
 
         return vm;
@@ -28,8 +28,10 @@ export class WbsTypeVM {
 
     static buildHierarchy(wbsTypes: WbsTypeVM[]) {
         wbsTypes.forEach(wbsType => {
-            if(wbsType.parentId)
+            if(wbsType.parentId){
+              //@ts-ignore
                 wbsType.parent = wbsTypes.firstOrDefault(wt => wt.id === wbsType.parentId);
+              }
         })
     }
 }

@@ -13,7 +13,7 @@ import { PicklistNavigationService } from '../../application-services/picklist-n
   styleUrls: ['./picklist.component.scss']
 })
 export class PicklistComponent implements OnInit, OnDestroy {
-  @ViewChild("btnAddSystem") btnAddSystem: DxButtonComponent;
+  @ViewChild("btnAddSystem", { static: true }) btnAddSystem: DxButtonComponent;
   newSystemAddVisible = false;
   systemSetupViewModels: SystemSetupViewModel[];
   systemSetupViewModelsForEstimateCopy: SystemSetupViewModel[];

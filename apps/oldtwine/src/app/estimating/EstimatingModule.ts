@@ -4,7 +4,7 @@ import { CommonModule } from "@angular/common";
 import { DomSanitizer } from "@angular/platform-browser";
 import { RouterModule } from "@angular/router";
 import { FormsModule } from "@angular/forms";
-import { MatIconModule, MatIconRegistry } from "@angular/material";
+import { MatIconModule, MatIconRegistry } from "@angular/material/icon";
 import { CommonComponentsModule } from "../../common/components/CommonComponentsModule";
 import { TwineCommonModule } from "libs/twine-libraries/src/lib/common/twine-common.module";
 

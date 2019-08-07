@@ -15,7 +15,7 @@ import { WindowProvider, WindowWrapper } from "../../../../common/utilities/Wind
 })
 export class ContextPanelComponent implements AfterViewInit {
 
-    @ViewChild("root") root: ElementRef;
+    @ViewChild("root", { static: true }) root: ElementRef;
     @ViewChildren("child") children: QueryList<IContextPanelChild>;
 
     private _activeChild: IContextPanelChild | null;
