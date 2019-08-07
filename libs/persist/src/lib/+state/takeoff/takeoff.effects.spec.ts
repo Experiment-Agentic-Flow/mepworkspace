@@ -16,6 +16,7 @@ import { PersistConfigService } from '../../config/services/persist-config.servi
 
 import { TakeoffService } from './services/takeoff.service';
 import { TakeoffDataModel } from './models/takeoff-model';
+import { LogsFacade } from '@hcworkspace/logger';
 
 describe('TakeoffEffects', () => {
   let actions: Observable<any>;
@@ -25,6 +26,13 @@ describe('TakeoffEffects', () => {
   mockTakeoffService.getAllTakeoffByDrawingId.and.returnValue(of(new Array<TakeoffDataModel>()) );
 
   beforeEach(() => {
+
+    const logsFacade: LogsFacade = <any> {
+      get allLogs$() {return;},
+      loadUserLogs() {},
+      saveLog(op, msg) {}
+    }
+
     TestBed.configureTestingModule({
       imports: [
         NxModule.forRoot(),
@@ -36,6 +44,7 @@ describe('TakeoffEffects', () => {
         DataPersistence,
         {provide: PersistConfigService, useValue: {}},
         {provide: TakeoffService, useValue: mockTakeoffService },
+        { provide: LogsFacade, useFactory: () => logsFacade},
         provideMockActions(() => actions)
       ]
     });

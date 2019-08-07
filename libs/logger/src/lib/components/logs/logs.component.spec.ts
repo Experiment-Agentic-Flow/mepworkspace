@@ -6,6 +6,7 @@ import { Store } from '@ngrx/store';
 import { LogsPartialState } from '../../+state/logs.reducer';
 import { of } from 'rxjs';
 import { LoggerConfigService } from '../../services/logger-config.service';
+import { LogsFacade } from '../../+state/logs.facade';
 
 describe('LogsComponent', () => {
   let component: LogsComponent;
@@ -16,6 +17,12 @@ describe('LogsComponent', () => {
   beforeEach(async(() => {
     storeStub = <any>{ select() { return of(); }, dispatch() {}, pipe() {} };
 
+    
+  const logsFacade: LogsFacade = <any> {
+    get allLogs$() {return;},
+    loadUserLogs() {}
+  }
+
     TestBed.configureTestingModule({
       imports: [DxListModule,
         DxPopupModule,
@@ -24,6 +31,7 @@ describe('LogsComponent', () => {
       declarations: [ LogsComponent ],
       providers:[
         { provide: Store, useFactory: () => storeStub },
+        { provide: LogsFacade, useFactory: () => logsFacade},
         { provide: LoggerConfigService, useValue: {}}
       ]
     })
