@@ -5,7 +5,9 @@ import {
   reducerTreeView,
   initialTreeViewState,
   initialSelectablePropertiesState,
-  reducerSelectableProperties
+  reducerSelectableProperties,
+  getError,
+  TreeViewState
 } from './es-shell.reducer';
 import * as ESActions from './es-shell.actions';
 
@@ -148,6 +150,19 @@ describe('ESShell Reducer', () => {
       expect(result.selectablePropertiesHeader).not.toBe(
         initialSelectablePropertiesState.selectablePropertiesHeader
       );
+    });
+  });
+
+  describe('Selectors', () => {
+    fit('getError() should return the errors', () => {
+      const expectedError = 'test_error';
+      const testTreeViewState: TreeViewState = {
+        manufacturers: [],
+        error: expectedError
+      };
+
+      const results = getError(testTreeViewState);
+      expect(results).toBe(expectedError);
     });
   });
 });
