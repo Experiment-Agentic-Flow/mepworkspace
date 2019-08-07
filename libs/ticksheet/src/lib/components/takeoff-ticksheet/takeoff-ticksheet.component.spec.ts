@@ -123,7 +123,7 @@ describe('TakeoffTicksheetComponent', () => {
   };
 
   takeoffServiceStub = <any>{
-     getAllTakeoffByDrawingId: () => { return of([]) }
+     getAllTakeoffByDrawingId: () => of([]) 
   };
 
   const mockAuditTrail = [
@@ -268,6 +268,20 @@ describe('TakeoffTicksheetComponent', () => {
     expect(component.addRowInit).toBeTruthy();
   });
 
+  it('should handle Cancel Custom Size', () => {
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+    component.gridNoTakeoff = false;
+    component.currentSizeOnEdit =  { name: 'testSize', tag: true };
+    const spySaveData = spyOn(component, 'saveData').and.callThrough();
+    const spya = spyOn(component.loadingEvent, 'emit');
+    component.tickSheetDataGrid = <any>{ instance: { saveEditData() {}, cellValue() {}} };
+    component.onCancelCustomSize({});
+    expect(component.gridNoTakeoff).toBe(true);
+    expect(spySaveData).toHaveBeenCalled();
+    expect(spya).toHaveBeenCalled();
+  });
+
   it('should lookup the fitting item to include the material name as part of the emitted data', done => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
@@ -339,6 +353,22 @@ describe('TakeoffTicksheetComponent', () => {
     component.createCustomItem('itemName', 'picklistId');
     expect(component.ticksheetService.searchItemProvided).toHaveBeenCalled();
     expect(component.searchVisible).toBeTruthy();
+  });
+
+  it('should select all input with focusInAction', () => {
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+    // Building out mock elements since the DevExtreme stuff is populated async
+    const mockParentEl = document.createElement("div");
+    const mockEl = document.createElement("input");
+    mockEl.className = "dx-texteditor-input";
+    mockEl.value = "testword";
+    mockParentEl.appendChild(mockEl);
+
+    component.onFocusInAction({element: mockParentEl});
+
+    expect(mockEl.selectionStart).toEqual(0);
+    expect(mockEl.selectionEnd).toEqual(8);
   });
 
   describe('isStartTakeoffAllowed$', () => {
