@@ -7,9 +7,9 @@
               <div style="padding: 15px 0 0 0" *ngFor="let para of paragraphs">{{para}}</div>
           </div>
 
-          <div class="d-flex flex-row centerVertical modal-input-outer-div" style="padding-top: 15px">
-                <div id="label-{{id}}" class="flex-column align-self-center modal-input-div">{{inputLabel}}</div>
-                <div id="name-text-{{id}}" class="flex-column">
+          <div class="centerVertical modal-input-outer-div" style="margin: auto; height: 70px">
+                <div id="label-{{id}}" class="modal-input-div">{{inputLabel}}</div>
+                <div id="name-text-{{id}}" style="margin-right: 5px">
                     <input type="text" *ngIf="!inputLogic" class="delete-textinput" [(ngModel)]="inputText">
                     
                     <text-input *ngIf="inputLogic" [id]="'logic-' + id" [textInput]="inputLogic" placeHolder=""

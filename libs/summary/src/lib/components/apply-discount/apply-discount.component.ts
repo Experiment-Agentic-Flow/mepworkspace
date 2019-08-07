@@ -15,8 +15,8 @@ export class ApplyDiscountComponent implements OnInit {
   showDialog = false;
   discountValue  = '1.000';
 
-  @ViewChild('discountValidation') discountValidator: DxValidationGroupComponent;
-  @ViewChild('discountControl') discountControl: DxNumberBoxComponent;
+  @ViewChild('discountValidation', { static: false }) discountValidator: DxValidationGroupComponent;
+  @ViewChild('discountControl', { static: false }) discountControl: DxNumberBoxComponent;
 
   constructor(private summaryFacade: SummaryFacade) { }
 

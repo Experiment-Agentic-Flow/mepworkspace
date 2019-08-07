@@ -10,7 +10,7 @@ import { ErrorMessagesComponent } from "../errormessages/ErrorMessagesComponent"
     ]
 })
 export class TextInputErrorComponent {
-    @ViewChild(ErrorMessagesComponent) errorMessagesComponent: ErrorMessagesComponent;
+    @ViewChild(ErrorMessagesComponent, { static: true }) errorMessagesComponent: ErrorMessagesComponent;
     @Input() id: string;
     @Input() textInput: TextInputLogic;
 

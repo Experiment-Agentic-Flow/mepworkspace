@@ -17,7 +17,7 @@ export abstract class GridOverlayComponent implements AfterViewInit, AfterConten
      */
     @ContentChildren(forwardRef(() => GridOverlayChildComponent)) _overlayChildren: QueryList<GridOverlayChildComponent>;
 
-    @ViewChild("elementContainer", { read: ViewContainerRef }) _elementContainer: ViewContainerRef;
+    @ViewChild("elementContainer", { read: ViewContainerRef, static: true }) _elementContainer: ViewContainerRef;
 
     @Input("cellPadding") _cellPadding: number = 0;
     @Input("panelPadding") _panelPadding: number = 0;

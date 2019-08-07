@@ -133,7 +133,7 @@
 </div>
 
 <bs-confirm-modal #confirmModal [id]="'bs-confirm'" (okClicked)="confirmOk()" (cancelClicked)="confirmCancel()"></bs-confirm-modal>
-<bs-simple-modal #simpleModal [id]="'bs-simple'" (okClicked)="hideCantDisableModal()"></bs-simple-modal>
+<bs-simple-modal #simpleModal [id]="'bs-simple'" (okClicked)="cantDisableWarned()"></bs-simple-modal>
 
 <!-- For TypeScript strings -->
 <ng-container>
@@ -157,11 +157,25 @@
     <span hidden id="removeCenter_label" i18n="Input label@@CostLibrarySettingsComponent_RemoveCostCenter_Label">Type "remove" to confirm</span>
     <span hidden id="removeCenter_remove" i18n="Input text@@CostLibrarySettingsComponent_RemoveCostCenter_Remove">Remove</span>
 
+    <span hidden id="removeLastCenter_title" i18n="@@CostLibrarySettingsComponent_RemoveLastCostCenter_Title">
+        Confirm Reassignment of Cost Type Information
+    </span>
+    <span hidden id="removeLastCenter_para1" i18n="@@CostLibrarySettingsComponent_RemoveLastCostCenter_Para1">
+        Removing the last cost center/location will result in all cost type information in {{library.name}} being reassigned to the system default, and multi-dimensional pricing being disabled.
+    </span>
+
     <span hidden id="cantDisableModal_title" i18n="@@CostLibrarySettingsComponent_CantDisableModal_Title">Unable to Disable Multi-Dimensional Pricing</span>
     <span hidden id="cantDisableModal_para1" i18n="@@CostLibrarySettingsComponent_CantDisableModal_Para1">
         Disabling multi-dimensional pricing will result in any related cost type information being removed from {{library.name}}.
     </span>
     <span hidden id="cantDisableModal_para2" i18n="@@CostLibrarySettingsComponent_CantDisableModal_Para2">
         In order to disable multi-dimensional pricing, you must first remove any cost centers / locations assigned.
+    </span>
+
+    <span hidden id="removeWbs_title" i18n="@@CostLibrarySettingsComponent_RemoveWbs_Title">
+        Confirm Remove WBS
+    </span>
+    <span hidden id="removeWbs_para1" i18n="@@CostLibrarySettingsComponent_RemoveWbs_Para1">
+        Removing the selected work breakdown structure will result in any WBS hierarchies associated items in this cost library, being removed. This operation cannot be undone.
     </span>
 </ng-container>
