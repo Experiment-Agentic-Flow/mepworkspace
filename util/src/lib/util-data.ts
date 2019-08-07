@@ -9,6 +9,10 @@ export const serverError = 'Server error';
 export const webAddressNotFound = 'Web address not found';
 export const generalError = 'General error';
 
+export const readId = 'id';
+export const readAttributeSets = 'attributeSets';
+export const readCatalogArticle = 'catalogArticle';
+export const readData = 'data';
 
 //translation keys are needed in categoriesMap
 export const incomingDiameterTranslateKey = 'incomingDiameter';
@@ -168,7 +172,8 @@ export const disciplines: FilterItem[] = [
 ];
 
 //scss classes
-export const hideClearButton = "hide-clear-button";
-export const redMarginDropdown = "red-margins";
-export const dropdownContent = ".dx-dropdownlist-popup-wrapper.dx-popup-wrapper .dx-overlay-content";
-export const noTopMarginDropdown = "no-top-margin";
+export const hideClearButton = 'hide-clear-button';
+export const redMarginDropdown = 'red-margins';
+export const dropdownContent =
+  '.dx-dropdownlist-popup-wrapper.dx-popup-wrapper .dx-overlay-content';
+export const noTopMarginDropdown = 'no-top-margin';
