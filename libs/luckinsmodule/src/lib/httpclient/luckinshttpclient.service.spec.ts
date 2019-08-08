@@ -1,14 +1,15 @@
-import { TestBed, inject } from '@angular/core/testing';
-import { LuckinsHttpClientService } from './luckinshttpclientservice';
+import { TestBed } from '@angular/core/testing';
+
+import { LuckinshttpclientService } from './luckinshttpclient.service';
 import { HttpBackend } from '@angular/common/http';
 import { Injector } from '@angular/core';
 
-describe('LuckinsHttpClientService', () => {
+describe('LuckinshttpclientService', () => {
   beforeEach(() =>
     TestBed.configureTestingModule({
       imports: [],
       providers: [
-        LuckinsHttpClientService,
+        LuckinshttpclientService,
         {
           provide: HttpBackend,
           useFactory: () => ({})
@@ -20,7 +21,8 @@ describe('LuckinsHttpClientService', () => {
       ]
     }));
 
-  it('should be created', inject([LuckinsHttpClientService], (service: LuckinsHttpClientService) => {
+  it('should be created', () => {
+    const service: LuckinshttpclientService = TestBed.get(LuckinshttpclientService);
     expect(service).toBeTruthy();
-  }));
+  });
 });
