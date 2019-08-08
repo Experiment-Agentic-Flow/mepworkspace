@@ -1,3 +1,4 @@
+// Copyright (c) Trimble Inc. All rights reserved.
 import { getGreeting } from '../support/app.po';
 
 describe('productselector', () => {
