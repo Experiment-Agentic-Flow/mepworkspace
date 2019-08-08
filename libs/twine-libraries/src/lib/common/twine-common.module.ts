@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatIconModule} from '@angular/material'
+import { MatIconModule } from '@angular/material/icon';
 import { RouterModule } from '@angular/router';
 // ReactiveFormsModule is experiment for reactive component and its form
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';

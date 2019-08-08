@@ -11,6 +11,7 @@ import { MockComponent } from 'ng-mocks';
 import { PicklistComponent } from '../../components/picklist/picklist.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Input, Directive } from '@angular/core';
+import { LogsFacade } from '@hcworkspace/logger';
 
 describe('AdminpicklistComponent', () => {
 
@@ -25,6 +26,12 @@ describe('AdminpicklistComponent', () => {
   let itemStub: ItemService;
 
   beforeEach(async(() => {
+    const logsFacade: LogsFacade = <any> {
+      get allLogs$() {return;},
+      loadUserLogs() {},
+      saveLog(op, msg) {}
+    }
+
     storeStub = <any>{ select() { return of(); }, dispatch() {}, pipe() {} };
     itemStub = <ItemService> {
       saveSeedSystems(e) {},
@@ -56,6 +63,7 @@ describe('AdminpicklistComponent', () => {
       providers: [
         { provide: Store, useFactory: () => storeStub },
         { provide: PersistConfigService, useValue: {}},
+        { provide: LogsFacade, useFactory: () => logsFacade},
         { provide: ItemService, useFactory: () => itemStub}
       ]
     })

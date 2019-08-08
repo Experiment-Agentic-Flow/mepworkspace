@@ -14,9 +14,9 @@ export class DrawingListItemComponent implements OnInit, AfterViewInit {
 
   originalDrawingName: string;
 
-  @ViewChild('drawingEditForm') editForm;
+  @ViewChild('drawingEditForm', { static: true }) editForm;
 
-  @ViewChild('drawingEditor') drawingEditor;
+  @ViewChild('drawingEditor', { static: false }) drawingEditor;
 
   @Output() previewDrawing = new EventEmitter<DrawingListModel>();
   @Output() beginEdit = new EventEmitter<DrawingListModel>();

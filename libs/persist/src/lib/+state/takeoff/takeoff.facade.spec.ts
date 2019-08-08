@@ -23,6 +23,7 @@ import { of } from 'rxjs';
 import { TakeoffDataModel } from './models/takeoff-model';
 import { TakeoffService } from './services/takeoff.service';
 import { AuditTrailRecord, CanvasObject, CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE } from './interfaces/canvasObjects';
+import { LogsFacade } from '@hcworkspace/logger';
 
 
 
@@ -41,6 +42,8 @@ describe('TakeoffFacade', () => {
 
 
   beforeEach(() => {
+
+
     createTakeoff = (id: string, name = ''): TakeoffState => ({
       list: null,
       loaded: false,
@@ -52,7 +55,16 @@ describe('TakeoffFacade', () => {
   });
 
   describe('used in NgModule', () => {
+
+
     beforeEach(() => {
+
+      const logsFacade: LogsFacade = <any> {
+        get allLogs$() {return;},
+        loadUserLogs() {},
+        saveLog(op, msg) {}
+      }
+  
       @NgModule({
         imports: [
           StoreModule.forFeature('takeoff', takeoffReducer, { initialState: initialTakeoffState }),
@@ -60,7 +72,7 @@ describe('TakeoffFacade', () => {
         ],
         providers: [
           TakeoffFacade,
-
+          { provide: LogsFacade, useFactory: () => logsFacade},
           { provide: PersistConfigService, useValue: {} },
         ]
       })

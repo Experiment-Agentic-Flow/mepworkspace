@@ -10,7 +10,7 @@ import { ProjectServiceClient } from "./serviceClients/ProjectServiceClient"
     templateUrl: "./Viewer3DComponent.html"
 })
 export class Viewer3DComponent implements OnInit {
-    @ViewChild(BimViewerComponent) bimViewer: BimViewerComponent;
+    @ViewChild(BimViewerComponent, { static: true }) bimViewer: BimViewerComponent;
 
     constructor(private readonly client: ProjectServiceClient,
         private readonly route: ActivatedRoute,
