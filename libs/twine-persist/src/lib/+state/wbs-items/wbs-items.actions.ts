@@ -26,7 +26,7 @@ export class WbsItemsLoadError implements Action {
 
 export class WbsItemsLoaded implements Action {
   readonly type = WbsItemsActionTypes.WbsItemsLoaded;
-  constructor(public payload: WbsItem[]) {}
+  constructor(public payload: WbsDto[]) {}
 }
 
 //Create WbsItem
