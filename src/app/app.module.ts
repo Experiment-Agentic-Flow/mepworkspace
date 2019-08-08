@@ -1,3 +1,4 @@
+// Copyright (c) Trimble Inc. All rights reserved.
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule, ErrorHandler } from '@angular/core';
 
@@ -6,9 +7,7 @@ import { RouterModule } from '@angular/router';
 import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { EffectsModule } from '@ngrx/effects';
-import {
-  EsElementSelectorShellModule
-} from '@contentselectorworkspacenew/es/element-selector-shell';
+import { EsElementSelectorShellModule } from '@contentselectorworkspacenew/es/element-selector-shell';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { SharedErrorModule } from '@contentselectorworkspacenew/shared/error';
 
@@ -29,4 +28,4 @@ import { SharedErrorModule } from '@contentselectorworkspacenew/shared/error';
   ],
   bootstrap: [AppComponent]
 })
-export class AppModule { }
+export class AppModule {}

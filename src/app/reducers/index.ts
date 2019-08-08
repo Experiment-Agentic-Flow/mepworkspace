@@ -1,19 +1,6 @@
-import {
-  ActionReducer,
-  ActionReducerMap,
-  createFeatureSelector,
-  createSelector,
-  MetaReducer
-} from '@ngrx/store';
-import { environment } from '../../environments/environment';
+// Copyright (c) Trimble Inc. All rights reserved.
+import { ActionReducerMap, MetaReducer } from '@ngrx/store';
 
-export interface State {
+export const reducers: ActionReducerMap<{}> = {};
 
-}
-
-export const reducers: ActionReducerMap<State> = {
-
-};
-
-
-export const metaReducers: MetaReducer<State>[] = !environment.production ? [] : [];
+export const metaReducers: MetaReducer<{}>[] = [];

@@ -1,7 +1,8 @@
+// Copyright (c) Trimble Inc. All rights reserved.
 import { Component } from '@angular/core';
 
 @Component({
-  selector: 'contentselectorworkspacenew-root',
+  selector: 'app-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss']
 })
