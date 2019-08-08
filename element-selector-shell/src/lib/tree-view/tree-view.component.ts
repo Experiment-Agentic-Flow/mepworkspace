@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import * as fromESState from '../+state/es-shell.reducer';
 import { Manufacturer } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { Store, select } from '@ngrx/store';
@@ -10,17 +10,17 @@ import * as fromESShellAction from './../+state/es-shell.actions';
   templateUrl: './tree-view.component.html',
   styleUrls: ['./tree-view.component.scss']
 })
-export class TreeViewComponent implements OnInit {
+export class TreeViewComponent implements OnInit, OnDestroy {
   manufacturers: Array<Manufacturer> = [];
   sub: Subscription;
-  selectedProductLineId: string = '';
+  selectedProductLineId = '';
   readonly unspecifiedManufacturerName = 'Unspecified';
   readonly genericManufacturerName = 'Generic';
 
   constructor(
     private readonly productsStore: Store<fromESState.TreeViewState>,
     private readonly filtersStore: Store<fromESState.FiltersState>
-  ) { }
+  ) {}
 
   /**
    * on init
@@ -30,6 +30,15 @@ export class TreeViewComponent implements OnInit {
     this.sub = this.productsStore
       .pipe(select(fromESState.getManufacturersAndPls))
       .subscribe(data => {
+        data.manufacturers.map(manufacturer =>
+          manufacturer.productLineList.sort((x, y) => {
+            return x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
+              ? -1
+              : x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
+              ? 1
+              : 0;
+          })
+        );
         this.manufacturers = data.manufacturers;
 
         this.manufacturers = this.placeGenericManufacturer(this.manufacturers);
@@ -80,12 +89,12 @@ export class TreeViewComponent implements OnInit {
         return x.name === this.unspecifiedManufacturerName
           ? -1
           : y.name === this.unspecifiedManufacturerName
-            ? 1
-            : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
-              ? -1
-              : x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
-                ? 1
-                : 0;
+          ? 1
+          : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
+          ? -1
+          : x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
+          ? 1
+          : 0;
       });
       if (manufacturers[0].name === this.unspecifiedManufacturerName) {
         manufacturers[0].name = this.genericManufacturerName;
