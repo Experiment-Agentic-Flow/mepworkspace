@@ -57,10 +57,10 @@ import { QuantityItem } from "./HistoricalAnalysisComponent"
 export class SpreadsheetComponent implements AfterViewInit {
 
     // This is the host within the template.
-    @ViewChild("root")
+    @ViewChild("root", { static: true })
     ssRoot: ElementRef;
     // Get the component for interacting with the insert column menu.
-    @ViewChild(InsertColumnMenuComponent)
+    @ViewChild(InsertColumnMenuComponent, { static: true })
     insertColumnMenu: InsertColumnMenuComponent;
 
     private _gridWrapper: FlexGridUpdatableWrapper;

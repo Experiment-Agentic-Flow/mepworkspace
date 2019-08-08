@@ -44,7 +44,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   changeLog: string[] = [];
   currentRotation = 0;
   resizeId = null;
-  @ViewChild('canvasContainer') canvasContainerElement: ElementRef;
+  @ViewChild('canvasContainer', { static: true }) canvasContainerElement: ElementRef;
 
   ngOnInit() {
     const viewport = { height: 1000, width: 1680 };

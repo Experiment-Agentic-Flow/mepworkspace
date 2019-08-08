@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from "@angular/core/testing"
 import { RouterTestingModule } from "@angular/router/testing"
-import { MatIconModule, MatIcon } from "@angular/material"
+import { MatIconModule, MatIcon } from "@angular/material/icon";
 import { TestHelper, MockMatIconComponent } from "../../test/TestHelper"
 
 import { BsComboBoxComponent } from "./BsComboBoxComponent"
@@ -65,8 +65,8 @@ describe(BsComboBoxComponent.name, () => {
   });
 
   it('should retain focus upon error', () =>{
-    component.hasError = true;
-    component.onFocusOut(undefined);
+    component.isError = true;
+    component.onFocusOut();
     fixture.detectChanges();
 
     expect(component.focused).toBeTruthy();

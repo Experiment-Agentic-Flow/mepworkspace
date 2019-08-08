@@ -36,7 +36,7 @@ export class CostTypeTableRowComponent extends CostTypeCreationLogic {
     static readonly constRouter = "costcategories";
 
     nomenclatureManager: NomenclatureManager;
-    @ViewChild(ErrorMessagesComponent)
+    @ViewChild(ErrorMessagesComponent, { static: false })
     errorMessagesComponent: ErrorMessagesComponent;
 
     @Output()

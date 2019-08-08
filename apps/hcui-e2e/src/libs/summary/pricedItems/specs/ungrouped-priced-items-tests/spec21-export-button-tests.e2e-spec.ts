@@ -13,7 +13,7 @@ describe('Ungrouped Priced Items - Export button Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
-    const drawingFileName = 'E1.1 - Trimble WCO.pdf';
+    const drawingFileName = 'E1.1 - Trimble WCO';
     const estimatesPage = new EstimatesPage();
     const dataArray = [
         {
@@ -97,24 +97,24 @@ describe('Ungrouped Priced Items - Export button Tests', () => {
     })
 
     afterAll(() => {
-        //deleteAllEstimates();
+        deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that export button text is correct by default', () => {
+    it('Test01 - ensure that export button text is correct by default', () => {
         expect(pricedItemsPage.exportButton.getText()).toEqual('Export all items');
     })
 
-    it('Test 2 - ensure that export button text is correct when at least one row is selected', async () => {
+    it('Test02 - ensure that export button text is correct when at least one row is selected', async () => {
         await pricedItemsPage.selectRows(0);
         expect(pricedItemsPage.exportButton.getText()).toEqual('Export selected items');
     })
 
-    it('Test 3 - ensure that export button text is correct when no rows are selected', () => {
+    it('Test03 - ensure that export button text is correct when no rows are selected', () => {
         pricedItemsPage.unselectRows(0);
         expect(pricedItemsPage.exportButton.getText()).toEqual('Export all items');
     })
 
-    it('Test 4 - ensure that export button text is correct when all rows are selected', () => {
+    it('Test04 - ensure that export button text is correct when all rows are selected', () => {
         pricedItemsPage.selectAllRows();
         expect(pricedItemsPage.exportButton.getText()).toEqual('Export selected items');
     })

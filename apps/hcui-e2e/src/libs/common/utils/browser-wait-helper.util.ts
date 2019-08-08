@@ -1,36 +1,35 @@
 import { browser, ExpectedConditions } from 'protractor';
 const until = ExpectedConditions;
 
-export function browserWaitUntilStalenessOf(elementName, timeout): any {
-    browser.wait(until.stalenessOf(elementName), timeout);    
+export function browserWaitUntilStalenessOf(elementName, timeout) {
+    return browser.wait(until.stalenessOf(elementName), timeout).catch(()=>{ }) 
 }
 
-export async function browserWaitUntilVisibilityOf(elementName, timeout) {
-    await browser.wait(until.visibilityOf(elementName), timeout);
+export function browserWaitUntilVisibilityOf(elementName, timeout) {
+    return browser.wait(until.visibilityOf(elementName), timeout).catch(()=>{ });
 }
 
-export function browserWaitUntilInvisibilityOf(elementName, timeout): any {
-    browser.wait(until.invisibilityOf(elementName), timeout);
+export function browserWaitUntilInvisibilityOf(element, timeout) {
+    return browser.wait(until.invisibilityOf(element), timeout).catch((er)=>{ console.log("invisibilityOf threw error " + er); })
 }
 
-export async function browserWaitUntilUrlIs(url, timeout) {
-    await browser.wait(until.urlIs(url), timeout)
+export function browserWaitUntilUrlIs(url, timeout) {
+    return browser.wait(until.urlIs(url), timeout).catch(()=>{ })
 }
 
-export function browserWaitUntilElementIsClickable(elementName, timeout): any {
-    browser.wait(until.elementToBeClickable(elementName), timeout);
+export function browserWaitUntilElementIsClickable(elementName, timeout) {
+    return browser.wait(until.elementToBeClickable(elementName), timeout).catch(()=>{ })
 }
 
-export function browserWaitUntilNot(elementName, timeout): any {
-    browser.wait(until.elementToBeClickable(elementName), timeout);
+export function browserIsElementVisible(element) {
+    return browser.wait(until.visibilityOf(element), 20).then(()=> true, ()=>false).catch(()=>false)
 }
 
-export function browserWaitUntilVisibilityOfUsingOr(condition1, condition2, timeout):any {
-    browser.wait(until.or(condition1, condition2), timeout);
+export async function browserWaitUntilExpression(predicate: ()=> Promise<boolean>, timeoutMilliseconds: number = 30000) {
+    while (!(await predicate()) && timeoutMilliseconds > 0) { 
+        await new Promise(resolve => setTimeout(() => resolve(true), 1000));
+        timeoutMilliseconds -= 1000;
+    }
+
+    return timeoutMilliseconds !== 0;
 }
-
-export function browserWaitUntiTitleIs(title, timeout):any {
-    browser.wait(until.titleIs(title), timeout);
-}
-
-
