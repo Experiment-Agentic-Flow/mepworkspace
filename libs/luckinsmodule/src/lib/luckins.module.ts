@@ -1,8 +1,8 @@
-import { HttpinterceptService, LicenseFacade } from '@hcworkspace/persist';
+import { HttpinterceptService } from '@hcworkspace/persist';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { HttpluckinsinterceptService } from './interceptors/httpluckinsintercept.service';
-import { LuckinsHttpClientService, HTTP_LUCKINS_INTERCEPTORS } from './handler/luckinshttpclientservice';
+import { LuckinshttpinterceptService } from './interceptors/luckinshttpintercept.service';
+import { HTTP_LUCKINS_INTERCEPTORS, LuckinshttpclientService } from './httpclient/luckinshttpclient.service';
 
 @NgModule({
   imports: [CommonModule],
@@ -14,12 +14,12 @@ import { LuckinsHttpClientService, HTTP_LUCKINS_INTERCEPTORS } from './handler/l
     },
     {
       provide: HTTP_LUCKINS_INTERCEPTORS,
-      useClass: HttpluckinsinterceptService,
+      useClass: LuckinshttpinterceptService,
       multi: true
     },
     {
-      provide: LuckinsHttpClientService,
-      useClass: LuckinsHttpClientService
+      provide: LuckinshttpclientService,
+      useClass: LuckinshttpclientService
     }
   ]
 })
