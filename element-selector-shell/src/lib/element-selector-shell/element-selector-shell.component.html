@@ -1,16 +1,16 @@
 <div class="body-class">
   <div class="container-fluid">
-    <contentselectorworkspacenew-filters></contentselectorworkspacenew-filters>
+    <app-filters></app-filters>
     <div class="row">
       <div class="col-3 minw-250 no-margin-right">
-        <contentselectorworkspacenew-tree-view></contentselectorworkspacenew-tree-view>
+        <app-tree-view></app-tree-view>
       </div>
       <div class="col no-margin-left margin-right">
-        <contentselectorworkspacenew-properties-table></contentselectorworkspacenew-properties-table>
+        <app-properties-table></app-properties-table>
       </div>
     </div>
 
-    <contentselectorworkspacenew-ok-cancel-buttons
+    <app-ok-cancel-buttons
       [primaryButtonTextName]="primaryButtonTextName"
       [secondaryButtonTextName]="secondaryButtonTextName"
       [primaryButtonEnableState]="enablePrimaryButton"
@@ -19,6 +19,6 @@
       [boundMethodNamePrimaryButton]="boundMethodNamePrimaryButton"
       [boundMethodNameSecondaryButton]="boundMethodNameSecondaryButton"
     >
-    </contentselectorworkspacenew-ok-cancel-buttons>
+    </app-ok-cancel-buttons>
   </div>
 </div>

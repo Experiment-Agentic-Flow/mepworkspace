@@ -1,8 +1,8 @@
-import { Directive, HostListener, ContentChild } from '@angular/core';
+import { Directive, ContentChild } from '@angular/core';
 import { DxListComponent } from 'devextreme-angular';
 
 @Directive({
-  selector: '[listViewDirective]'
+  selector: '[appListViewDirective]'
 })
 export class ListViewDirective {
   @ContentChild(DxListComponent, { static: false })

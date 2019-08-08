@@ -1,8 +1,7 @@
-// Copyright (c) Trimble Inc. All rights reserved.
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, AfterViewInit } from '@angular/core';
 import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { Store, select } from '@ngrx/store';
-import { UtilsService, dropdownContent } from '@contentselectorworkspacenew/es/util';
+import { UtilsService } from '@contentselectorworkspacenew/es/util';
 import * as fromESShellReducer from './../+state/es-shell.reducer';
 import * as fromESShellAction from './../+state/es-shell.actions';
 import { disciplines } from '@contentselectorworkspacenew/es/util';
@@ -15,11 +14,11 @@ import { NOT_FOUND } from 'http-status-codes';
 import * as fromESState from '../+state/es-shell.reducer';
 import { HttpErrorResponse } from '@angular/common/http';
 @Component({
-  selector: 'contentselectorworkspacenew-filters',
+  selector: 'app-filters',
   templateUrl: './filters.component.html',
   styleUrls: ['./filters.component.scss']
 })
-export class FiltersComponent implements OnInit {
+export class FiltersComponent implements OnInit, AfterViewInit {
   @ViewChild('fitting', { static: true }) fittingDropdown: DxSelectBoxComponent;
   @ViewChild('discipline', { static: true })
   disciplineDropdown: DxSelectBoxComponent;
@@ -39,32 +38,19 @@ export class FiltersComponent implements OnInit {
   dropdownContentFitting: any;
   errorData: HttpErrorResponse;
 
-  searchExprOptionItems: Array<any> = [
-    {
-      name: "'name'",
-      value: 'name'
-    },
-    {
-      name: "[',name', 'Category']",
-      value: ['name', 'Category']
-    }
-  ];
-
   constructor(
     private filtersStore: Store<fromESShellReducer.FiltersState>,
     private readonly productsStore: Store<fromESState.TreeViewState>,
     private readonly utilsService: UtilsService,
     private readonly translateService: TranslateService,
     private readonly handlerService: ErrorHandlerService
-  ) { }
+  ) {}
 
   ngOnInit() {
-    this.productsStore
-      .pipe(select(fromESState.getError))
-      .subscribe(data => {
-        this.errorData = data;
-        this.handlerService.handleError(data);
-      });
+    this.productsStore.pipe(select(fromESState.getError)).subscribe(data => {
+      this.errorData = data;
+      this.handlerService.handleError(data);
+    });
     this.categories = this.utilsService.addFittingsCategories();
     this.currentFitting = this.categories[0];
     this.currentDiscipline = this.disciplines[0];

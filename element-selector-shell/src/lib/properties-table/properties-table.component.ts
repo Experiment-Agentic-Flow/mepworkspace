@@ -18,7 +18,7 @@ import {
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 
 @Component({
-  selector: 'contentselectorworkspacenew-properties-table',
+  selector: 'app-properties-table',
   templateUrl: './properties-table.component.html',
   styleUrls: ['./properties-table.component.scss']
 })
@@ -154,7 +154,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
 
   /**
    * Keeps only the selected option in set
-   * @param selectableProperty
+   * @param selectableProperty:string
    */
   private keepOnlySelectedOptionInSet(selectableProperty: string) {
     this.selectableProperties[selectableProperty] = [
@@ -243,7 +243,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
               value: toAddItem,
               sortingValue: toAddSortingValue,
               measureUnit: measureUnitToAdd,
-              displayValue: displayValue
+              displayValue
             };
             this.selectableProperties[unselectedProperty].addSelectableItem(
               toAddTuple
@@ -287,7 +287,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
 
   /**
    * Determines measure unit
-   * @param value
+   * @param value:string
    * @returns measure unit
    */
   private determineMeasureUnit(value: string): MeasureUnit {

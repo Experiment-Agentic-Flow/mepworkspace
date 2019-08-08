@@ -14,7 +14,7 @@ export const readAttributeSets = 'attributeSets';
 export const readCatalogArticle = 'catalogArticle';
 export const readData = 'data';
 
-//translation keys are needed in categoriesMap
+// translation keys are needed in categoriesMap
 export const incomingDiameterTranslateKey = 'incomingDiameter';
 export const outgoingDiameterTranslateKey = 'outgoingDiameter';
 export const diameterTranslateKey = 'diameter';
@@ -171,7 +171,7 @@ export const disciplines: FilterItem[] = [
   }
 ];
 
-//scss classes
+// scss classes
 export const hideClearButton = 'hide-clear-button';
 export const redMarginDropdown = 'red-margins';
 export const dropdownContent =
