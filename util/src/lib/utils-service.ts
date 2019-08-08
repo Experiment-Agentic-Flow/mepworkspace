@@ -1,3 +1,4 @@
+// Copyright (c) Trimble Inc. All rights reserved.
 import {
   Property,
   FilterItem,
@@ -29,9 +30,9 @@ export class UtilsService {
 
   /**
    * Adds fittings categories
-   * @returns
+   * @returns fittings categories
    */
-  addFittingsCategories() {
+  addFittingsCategories(): FilterItem[] {
     const categoriesList: FilterItem[] = [];
     const categoriesKeys = Array.from(categories.keys());
     categoriesKeys.forEach(key => {
@@ -57,8 +58,8 @@ export class UtilsService {
 
   /**
    * Gets selectable properties
-   * @param fitting
-   * @param productLine
+   * @param fitting id
+   * @param productLine id
    * @returns selectable properties
    */
   getSelectableProperties(
@@ -92,15 +93,15 @@ export class UtilsService {
           });
         }
 
-        return { selectableItems: selectableItems, components: components };
+        return { selectableItems, components };
       })
     );
   }
 
   /**
    * Populates property set getting data from collection
-   * @param selectableProperty
-   * @param collection
+   * @param selectableProperty :Property
+   * @param collection :any
    */
   private populatePropertySet(
     selectableProperty: Property,
@@ -135,7 +136,7 @@ export class UtilsService {
         selectableProperties[selectableProperty.propertyName].addSelectableItem(
           {
             value: valueToAdd,
-            displayValue: displayValue,
+            displayValue,
             measureUnit: measureUnitToAdd,
             sortingValue: sortingValueToAdd
           }
@@ -146,7 +147,7 @@ export class UtilsService {
 
   /**
    * Determines measure unit
-   * @param value
+   * @param value:string
    * @returns measure unit
    */
   private determineMeasureUnit(value: string): MeasureUnit {
