@@ -94,14 +94,20 @@ export const getTrimbleId = createSelector(
 
 const treeViewReducer = createReducer(
   initialTreeViewState,
-  on(ESActions.loadManufacturersSuccess, (state, { manufacturers }) => ({
-    ...state,
-    manufacturers: manufacturers ? manufacturers : []
-  })),
-  on(ESActions.LoadFail, (state, { newError }) => ({
-    ...state,
-    error: newError
-  }))
+  on(
+    ESActions.loadManufacturersSuccess,
+    (state, { manufacturers }): TreeViewState => ({
+      ...state,
+      manufacturers: manufacturers ? manufacturers : []
+    })
+  ),
+  on(
+    ESActions.LoadFail,
+    (state, { newError }): TreeViewState => ({
+      ...state,
+      error: newError
+    })
+  )
 );
 
 const filtersReducer = createReducer(
@@ -136,7 +142,10 @@ const selectablePropertiesReducer = createReducer(
   initialSelectablePropertiesState,
   on(
     ESActions.loadSelectablePropertiesContentSuccess,
-    (state, { selectablePropertiesContent, components }) => ({
+    (
+      state,
+      { selectablePropertiesContent, components }
+    ): SelectablePropertiesState => ({
       ...state,
       selectablePropertiesContent,
       components
@@ -144,7 +153,7 @@ const selectablePropertiesReducer = createReducer(
   ),
   on(
     ESActions.loadSelectablePropertiesHeaderSuccess,
-    (state, { selectablePropertiesHeader }) => ({
+    (state, { selectablePropertiesHeader }): SelectablePropertiesState => ({
       ...state,
       selectablePropertiesHeader,
       selectablePropertiesContent: {}
