@@ -1,5 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
+import { Store, select } from '@ngrx/store';
+import { Subscription } from 'rxjs';
+import * as fromESState from '../+state/es-shell.reducer';
 
 @Component({
   selector: 'contentselectorworkspacenew-element-selector-shell',
@@ -17,15 +20,27 @@ export class ElementSelectorShellComponent implements OnInit {
   boundObjectName = 'boundObj';
   boundMethodNamePrimaryButton = 'getSelectionResult';
   boundMethodNameSecondaryButton = 'closeWindow';
+  sub: Subscription;
 
-  constructor(private readonly translateService: TranslateService) {
+  constructor(
+    private readonly translateService: TranslateService,
+    private selectablePropertiesStore: Store<
+      fromESState.SelectablePropertiesState
+    >
+  ) {
     translateService.setDefaultLang('en');
 
     translateService.use('en');
   }
 
   ngOnInit() {
-    this.serializeOutputData();
+    this.sub = this.selectablePropertiesStore
+      .pipe(select(fromESState.getTrimbleId))
+      .subscribe(data => {
+        this.foundTrimbleId = data.trimbleId;
+        this.enablePrimaryButton = this.foundTrimbleId ? true : false;
+        this.serializeOutputData();
+      });
   }
 
   /**
