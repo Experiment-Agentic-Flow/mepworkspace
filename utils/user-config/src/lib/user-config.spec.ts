@@ -1,3 +1,4 @@
+// Copyright (c) Trimble Inc. All rights reserved.
 import { TestBed } from '@angular/core/testing';
 import { UserConfig } from './user-config';
 import { Params } from '@angular/router';
