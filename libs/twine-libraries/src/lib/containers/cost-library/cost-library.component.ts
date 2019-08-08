@@ -139,6 +139,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           ccDto.name = value.extra as string;
           ccDto.libraryId = this.library.id;
 
+          // Adding the first CC will convert items' cost entries from default
           this.costCenterService.add(ccDto).subscribe(
             data => {
               ccDto.id = data.id;
@@ -146,9 +147,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
               this.library.costCenters.push(ccVM);
               // Tell CC panel
               this.chipPanelService.chipAdded.emit({panelId: "panelCostCenters", vm: ccVM});
-
-              // For items, convert default CC as new one
-              this.itemsContainerComponent.switchCenter(ccVM);
             },
             error => {
               // TODO: Show error to user?
@@ -376,23 +374,21 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         error => console.log("Error deleting cost center", error)
       );
     } else {
-      // For items, convert last CC to default
-      this.itemsContainerComponent.switchCenter(undefined);
-
+      // Deleting the last CC will convert items' cost entries to default
       this.costCenterService.delete(id).subscribe(
         () => {
           this.library.costCenters.remove(cc);
           this.chipPanelService.chipRemoved.emit({panelId: "panelCostCenters", dataId: cc.id});
 
           const patch = new JsonPatch();
-                patch.replace("/enablePricing", false);
-        
-                this.costLibraryService.update(this.library.id, patch).subscribe(
-                    (data: LibraryDataDto) => {
-                      this.library.enablePricing = data.enablePricing;
-                    },
-                    error => console.log("Error updating enablePricing", error)
-                );
+          patch.replace("/enablePricing", false);
+  
+          this.costLibraryService.update(this.library.id, patch).subscribe(
+              (data: LibraryDataDto) => {
+                this.library.enablePricing = data.enablePricing;
+              },
+              error => console.log("Error updating enablePricing", error)
+          );
         },
         error => console.log("Error deleting cost center", error)
       );
