@@ -78,6 +78,18 @@
       font-size: 12px;
       font-family: 'Segoe UI';
     }
+
+    .dx-list-item:hover{
+      background:  $col_trimble_blue_light;
+      border: none;
+    }
+
+    .dx-list-item:active{
+      background: $col_trimble_blue_mid;
+      color: $col_white;
+    }
+ 
+  
   }
   .dx-empty-message {
     border: 0 !important;

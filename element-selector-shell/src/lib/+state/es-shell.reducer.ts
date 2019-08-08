@@ -15,6 +15,11 @@ import { SelectableProperties } from '@contentselectorworkspacenew/es/util';
 import { categories } from '@contentselectorworkspacenew/es/util';
 
 //interfaces
+export interface ErrorState {
+  error: any;
+}
+
+
 export interface TreeViewState {
   manufacturers: Manufacturer[];
   error: any;
@@ -32,6 +37,11 @@ export interface SelectablePropertiesState {
 }
 
 //initial states
+export const initialErrorState: ErrorState = {
+  error: null
+};
+
+
 export const initialTreeViewState: TreeViewState = {
   manufacturers: [],
   error: null
@@ -79,6 +89,12 @@ export const getCurrentFitting = createSelector(
 
 // REDUCERS
 
+const errorReducer = createReducer(
+  initialErrorState,
+  on(ESActions.LoadFail, (state, { newError }) => ({ ...state, error: newError }))
+);
+
+
 const treeViewReducer = createReducer(
   initialTreeViewState,
   on(ESActions.loadManufacturersSuccess, (state, { manufacturers }) => ({
@@ -125,6 +141,14 @@ const selectablePropertiesReducer = createReducer(
 );
 
 //reducers
+export function reducerError(
+  state: ErrorState | undefined,
+  action: Action
+): ErrorState {
+  return errorReducer(state, action)
+}
+
+
 export function reducerFilters(
   state: FiltersState | undefined,
   action: Action
