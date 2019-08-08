@@ -1,3 +1,4 @@
+// Copyright (c) Trimble Inc. All rights reserved.
 import { Injectable } from '@angular/core';
 import { Actions, ofType } from '@ngrx/effects';
 import { createEffect } from '@ngrx/effects';

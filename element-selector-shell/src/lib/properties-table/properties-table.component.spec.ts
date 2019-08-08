@@ -1,10 +1,11 @@
+// Copyright (c) Trimble Inc. All rights reserved.
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { PropertiesTableComponent } from './properties-table.component';
 
 describe('PropertiesTableComponent', () => {
-  let component: PropertiesTableComponent;
-  let fixture: ComponentFixture<PropertiesTableComponent>;
+  // let component: PropertiesTableComponent;
+  // let fixture: ComponentFixture<PropertiesTableComponent>;
   /*
   beforeEach(async(() => {
     TestBed.configureTestingModule({

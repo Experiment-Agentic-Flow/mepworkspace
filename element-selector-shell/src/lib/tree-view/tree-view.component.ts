@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+// Copyright (c) Trimble Inc. All rights reserved.
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import * as fromESState from '../+state/es-shell.reducer';
 import { Manufacturer } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { Store, select } from '@ngrx/store';
@@ -6,21 +7,21 @@ import { Subscription } from 'rxjs';
 import * as fromESShellAction from './../+state/es-shell.actions';
 
 @Component({
-  selector: 'contentselectorworkspacenew-tree-view',
+  selector: 'app-tree-view',
   templateUrl: './tree-view.component.html',
   styleUrls: ['./tree-view.component.scss']
 })
-export class TreeViewComponent implements OnInit {
+export class TreeViewComponent implements OnInit, OnDestroy {
   manufacturers: Array<Manufacturer> = [];
   sub: Subscription;
-  selectedProductLineId: string = '';
+  selectedProductLineId = '';
   readonly unspecifiedManufacturerName = 'Unspecified';
   readonly genericManufacturerName = 'Generic';
 
   constructor(
     private readonly productsStore: Store<fromESState.TreeViewState>,
     private readonly filtersStore: Store<fromESState.FiltersState>
-  ) { }
+  ) {}
 
   /**
    * on init
@@ -30,6 +31,15 @@ export class TreeViewComponent implements OnInit {
     this.sub = this.productsStore
       .pipe(select(fromESState.getManufacturersAndPls))
       .subscribe(data => {
+        data.manufacturers.map(manufacturer =>
+          manufacturer.productLineList.sort((x, y) => {
+            return x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
+              ? -1
+              : x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
+              ? 1
+              : 0;
+          })
+        );
         this.manufacturers = data.manufacturers;
 
         this.manufacturers = this.placeGenericManufacturer(this.manufacturers);
@@ -47,10 +57,10 @@ export class TreeViewComponent implements OnInit {
 
   /**
    * Selects item
-   * @param event
+   * @param event:any
    */
   selectItem(event) {
-    let itemData = event.itemData;
+    const itemData = event.itemData;
     if (!itemData.productLineList) {
       this.selectedProductLineId =
         itemData.id === this.selectedProductLineId ? '' : itemData.id;
@@ -68,7 +78,7 @@ export class TreeViewComponent implements OnInit {
 
   /**
    * Places generic manufacturer
-   * @param manufacturers
+   * @param manufacturers: Array<Manufacturer>
    * @returns generic manufacturer
    */
   private placeGenericManufacturer(
@@ -80,12 +90,12 @@ export class TreeViewComponent implements OnInit {
         return x.name === this.unspecifiedManufacturerName
           ? -1
           : y.name === this.unspecifiedManufacturerName
-            ? 1
-            : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
-              ? -1
-              : x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
-                ? 1
-                : 0;
+          ? 1
+          : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
+          ? -1
+          : x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
+          ? 1
+          : 0;
       });
       if (manufacturers[0].name === this.unspecifiedManufacturerName) {
         manufacturers[0].name = this.genericManufacturerName;

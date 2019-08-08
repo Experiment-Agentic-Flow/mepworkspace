@@ -1,3 +1,4 @@
+// Copyright (c) Trimble Inc. All rights reserved.
 import { Component, OnInit } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { Store, select } from '@ngrx/store';
@@ -5,7 +6,7 @@ import { Subscription } from 'rxjs';
 import * as fromESState from '../+state/es-shell.reducer';
 
 @Component({
-  selector: 'contentselectorworkspacenew-element-selector-shell',
+  selector: 'app-element-selector-shell',
   templateUrl: './element-selector-shell.component.html',
   styleUrls: ['./element-selector-shell.component.scss']
 })
@@ -16,7 +17,7 @@ export class ElementSelectorShellComponent implements OnInit {
   foundTrimbleId = '';
   systemType = '';
   serializedOutput = '';
-  //TODO: get bound object and methods names from wpf as input
+  // TODO: get bound object and methods names from wpf as input
   boundObjectName = 'boundObj';
   boundMethodNamePrimaryButton = 'getSelectionResult';
   boundMethodNameSecondaryButton = 'closeWindow';

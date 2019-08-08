@@ -1,3 +1,4 @@
+// Copyright (c) Trimble Inc. All rights reserved.
 import { SelectableItem } from './selectable-item';
 
 declare global {
@@ -13,7 +14,9 @@ Array.prototype.addSelectableItem = function(
 ): void {
   let validObjectToAdd = true;
   this.forEach(item => {
-    if (item.value === value.value) validObjectToAdd = false;
+    if (item.value === value.value) {
+      validObjectToAdd = false;
+    }
     return;
   });
   if (validObjectToAdd) {
@@ -22,7 +25,7 @@ Array.prototype.addSelectableItem = function(
 };
 
 Array.prototype.sortSelectableItem = function(): Array<SelectableItem> {
-  let selectableItems = this.sort((a: SelectableItem, b: SelectableItem) => {
+  const selectableItems = this.sort((a: SelectableItem, b: SelectableItem) => {
     if (a.measureUnit === b.measureUnit) {
       return sortSameTypeItems(a, b);
     }
@@ -37,8 +40,9 @@ function sortSameTypeItems(a: SelectableItem, b: SelectableItem): number {
 
   if (isNaN(+firstValue) === false && isNaN(+secondValue) === false) {
     return +firstValue - +secondValue;
-  } else
+  } else {
     return firstValue < secondValue ? -1 : firstValue > secondValue ? 1 : 0;
+  }
 }
 
 export {};
