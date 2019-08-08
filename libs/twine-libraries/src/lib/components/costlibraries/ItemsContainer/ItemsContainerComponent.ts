@@ -21,6 +21,7 @@ import { ItemDto } from 'apps/twineui/src/app/dto/item';
 import { FieldUtils } from "../../../utils/fieldutils/fieldutils";
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { CostDto } from "apps/twineui/src/app/dto/cost";
+import { CostCenterDto } from "apps/twineui/src/app/dto/costcenter";
 
 @Component({
     selector: "items-container",
@@ -610,6 +611,42 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         const copiedList = this.itemRows.concat(itemRowAdded ? [itemRowAdded] : []);
         this.itemRows = copiedList;
         this.testItemUniqueItemCode = new TestCollectionField<ItemRow>(this.itemRows, (itemRow: ItemRow, code: string) => itemRow.item.code === code);
+    }
+
+    costCenterSwitched(costCenter: CostCenterVM, oldName: string) {
+        // Tell expanded only
+        if (this.expanded.itemRow) {
+            this.costCenterSwitchInItem(this.expanded.itemRow, costCenter, oldName);
+            this.expanded.itemRow.itemUpdatedSubject.next({item: this.expanded.itemRow.item, fieldName: "costs.costCenterId"});
+        }
+    }
+
+    private costCenterSwitchInItem(itemRow: ItemRow, costCenter: CostCenter, oldName: string) {
+        const newName = costCenter? costCenter.name: undefined;
+        const item = itemRow.item
+        const costTypesInUse: CostType[] = [];
+
+        // figure out which cost types are in use for this item
+        Object.keys(item.costs).forEach(key => {
+            const costItem = item.costs[key];
+            if ( ! costTypesInUse.includes(costItem.costType))
+                costTypesInUse.push(costItem.costType);
+        });
+        
+        costTypesInUse.forEach(costType => {
+            const costKeyOld = FieldUtils.composeCostKey(costType, oldName);
+            const costKeyNew = FieldUtils.composeCostKey(costType, newName);
+
+            // move the data in the viewmodels
+            itemRow.item.costs[costKeyNew] = itemRow.item.costs[costKeyOld];
+            delete(itemRow.item.costs[costKeyOld]);
+
+            itemRow.item.costs[costKeyNew].costCenter = costCenter;
+            console.log("costCenterSwitchInItem", itemRow.item.costs[costKeyNew].costCenter.name)
+        });
+            
+        itemRow.loadItemRowCostItems();            
+        itemRow.loadItemRowGrandCostItems();  
     }
 }
 
