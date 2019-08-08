@@ -1,3 +1,4 @@
+// Copyright (c) Trimble Inc. All rights reserved.
 export * from './lib/shared-data-access-msds.module';
 export * from './lib/models/entity';
 export * from './lib/models/manufacturer';
