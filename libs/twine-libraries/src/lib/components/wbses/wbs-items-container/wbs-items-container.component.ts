@@ -202,11 +202,32 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
 
   //Deleting WbsType
   deleteWbsTypes(wbs: WbsVM) {
+    if( wbs.pendingDelete){
+      console.log("skipped deleting wbs item: " + wbs.name);
+      return;
+      }
+      if(wbs.isNewParentWbs){
+        wbs.pendingDelete=true;
+        this.wbsDeleted(wbs);
+        return;
+      }
+      const id = Object.throwIfUndefined(wbs.id);
+      wbs.pendingDelete=true;
+      for (let i = 0; i < this.levels.length; i++) {
+        if (id === this.levels[i].id) {
+          wbs.pendingDelete = false;
+          wbs = this.levels[i];
+          console.log(wbs);
+          this.wbsItemsFacade.deleteWbsItem(id);
+          this.wbsDeleted(wbs);
+        }
+      }
     if(this.deleteText.toLowerCase()=='delete'){
       this.wbsItemsFacade.deleteWbsItem(wbs.id);
       this.deleteText="";   
     }
     this.hideDeletePopup();
+    this.showSnackbar("WbsItemsContainerComponent_WbsDeleted", [], SnackbarEntryActionType.None, undefined);
   }
 
   //Enable or disable delete button in the popup
@@ -226,15 +247,14 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
 
   get hasValue(): boolean { return this.value != undefined && this.value.length > 0; }
 
-    // Also used as snackbar id
-    static readonly constRouter = "WBS Items";
+  // Also used as snackbar id
+  static readonly constRouter = "WBS Items";
 
-    // Snackbar stuff
-    public showSnackbar(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, data: any) {
+  // Snackbar stuff
+  public showSnackbar(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, data: any) {
       this._snackbarService.show(WbsItemsContainerComponent.constRouter, SnackbarEntryMessageType.Success, LocalizationManager.getElementText(messageId, messageArgs), SnackbarEntryActionType.None);
-    }
+  }
   
-
   get adding() {
     return this.levels && this.levels.any(r => r.isNewParentWbs);
   }
