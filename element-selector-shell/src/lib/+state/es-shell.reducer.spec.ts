@@ -10,57 +10,75 @@ import {
   TreeViewState
 } from './es-shell.reducer';
 import * as ESActions from './es-shell.actions';
+import { using } from 'jasmine-test-cases';
 
-describe('ESShell Reducer', () => {
+fdescribe('ESShell Reducer', () => {
   beforeEach(() => {});
 
   describe('filters', () => {
-    it('unknown action and initial filters state, should return the initial state', () => {
-      const action = {} as any;
-      const result = reducerFilters(initialFiltersState, action);
+    using
+      .cases(initialFiltersState, undefined)
+      .it('unknown action', testState => {
+        const action = {} as any;
+        const result = reducerFilters(testState, action);
 
-      expect(result).toBe(initialFiltersState);
-    });
+        expect(result).toBe(initialFiltersState);
+      });
 
-    it('unknown action and undifined state, should return the initial state', () => {
-      const action = {} as any;
-      const result = reducerFilters(undefined, action);
+    using
+      .cases(
+        [undefined, initialFiltersState.discipline],
+        ['', initialFiltersState.discipline],
+        ['test', 'test']
+      )
+      .it('change discipline', (testValue, expectedValue) => {
+        const action = ESActions.changeDiscipline({
+          newDiscipline: testValue
+        });
+        const result = reducerFilters(initialFiltersState, action);
 
-      expect(result).toBe(initialFiltersState);
-    });
+        expect(result.discipline).toEqual(expectedValue);
+        expect(result.fitting).toEqual(initialFiltersState.fitting);
+        expect(result.selectedProductLine).toEqual(
+          initialFiltersState.selectedProductLine
+        );
+      });
 
-    it('change discipline, should change the discipline', () => {
-      const action = ESActions.changeDiscipline;
-      const result = reducerFilters(initialFiltersState, action);
+    using
+      .cases(
+        [undefined, initialFiltersState.fitting],
+        ['', initialFiltersState.fitting],
+        ['test', 'test']
+      )
+      .it('change fitting', (testValue, expectedValue) => {
+        const action = ESActions.changeFitting({
+          newFitting: testValue
+        });
+        const result = reducerFilters(initialFiltersState, action);
 
-      expect(result.discipline).not.toEqual(initialFiltersState.discipline);
-      expect(result.fitting).toEqual(initialFiltersState.fitting);
-      expect(result.selectedProductLine).toEqual(
-        initialFiltersState.selectedProductLine
-      );
-    });
+        expect(result.discipline).toEqual(initialFiltersState.discipline);
+        expect(result.fitting).toEqual(expectedValue);
+        expect(result.selectedProductLine).toEqual(
+          initialFiltersState.selectedProductLine
+        );
+      });
 
-    it('change fitting, should change the fitting', () => {
-      const action = ESActions.changeFitting;
-      const result = reducerFilters(initialFiltersState, action);
+    using
+      .cases(
+        [undefined, initialFiltersState.selectedProductLine],
+        ['', initialFiltersState.selectedProductLine],
+        ['test', 'test']
+      )
+      .it('change product line', (testValue, expectedValue) => {
+        const action = ESActions.changeProductLine({
+          newSelectedProductLine: testValue
+        });
+        const result = reducerFilters(initialFiltersState, action);
 
-      expect(result.discipline).toEqual(initialFiltersState.discipline);
-      expect(result.fitting).not.toEqual(initialFiltersState.fitting);
-      expect(result.selectedProductLine).toEqual(
-        initialFiltersState.selectedProductLine
-      );
-    });
-
-    it('change product line, should change the product line', () => {
-      const action = ESActions.changeProductLine;
-      const result = reducerFilters(initialFiltersState, action);
-
-      expect(result.discipline).toEqual(initialFiltersState.discipline);
-      expect(result.fitting).toEqual(initialFiltersState.fitting);
-      expect(result.selectedProductLine).not.toEqual(
-        initialFiltersState.selectedProductLine
-      );
-    });
+        expect(result.discipline).toEqual(initialFiltersState.discipline);
+        expect(result.fitting).toEqual(initialFiltersState.fitting);
+        expect(result.selectedProductLine).toEqual(expectedValue);
+      });
 
     it('initialize tree view, should return the given state', () => {
       const action = ESActions.InitiliazeTreeView;
@@ -71,29 +89,31 @@ describe('ESShell Reducer', () => {
   });
 
   describe('tree view', () => {
-    it('unknown action and initial tree view state, should return the initial state', () => {
-      const action = {} as any;
-      const result = reducerTreeView(initialTreeViewState, action);
+    using
+      .cases(initialTreeViewState, undefined)
+      .it('unknown action', testState => {
+        const action = {} as any;
+        const result = reducerTreeView(testState, action);
 
-      expect(result).toBe(initialTreeViewState);
-    });
+        expect(result).toBe(initialTreeViewState);
+      });
 
-    it('unknown action and undifined state, should return the initial state', () => {
-      const action = {} as any;
-      const result = reducerTreeView(undefined, action);
+    using
+      .cases(
+        [undefined, initialFiltersState.selectedProductLine],
+        ['', initialFiltersState.selectedProductLine],
+        ['test', 'test']
+      )
+      .it('load manufacturer', (testValue, expectedValue) => {
+        const action = ESActions.loadManufacturersSuccess;
+        //action.manufacturers =
+        const result = reducerTreeView(initialTreeViewState, action);
 
-      expect(result).toBe(initialTreeViewState);
-    });
-
-    it('load manufacturer success, should change the manufacturer', () => {
-      const action = ESActions.loadManufacturersSuccess;
-      const result = reducerTreeView(initialTreeViewState, action);
-
-      expect(result.manufacturers).not.toEqual(
-        initialTreeViewState.manufacturers
-      );
-      expect(result.error).toEqual(initialTreeViewState.error);
-    });
+        expect(result.manufacturers).not.toEqual(
+          initialTreeViewState.manufacturers
+        );
+        expect(result.error).toEqual(initialTreeViewState.error);
+      });
 
     it('load fail, should change the error', () => {
       const action = ESActions.LoadFail;
@@ -154,15 +174,23 @@ describe('ESShell Reducer', () => {
   });
 
   describe('Selectors', () => {
-    fit('getError() should return the errors', () => {
-      const expectedError = 'test_error';
-      const testTreeViewState: TreeViewState = {
-        manufacturers: [],
-        error: expectedError
-      };
-
-      const results = getError(testTreeViewState);
-      expect(results).toBe(expectedError);
-    });
+    // it('getError() should return the errors', () => {
+    //   const expectedError = 'test_error';
+    //   const testTreeViewState: TreeViewState = {
+    //     manufacturers: [],
+    //     error: expectedError
+    //   };
+    //   const results = getError(testTreeViewState);
+    //   expect(results).toBe(expectedError);
+    // });
+    // it('getSelectablePropertiesList() should return the errors', () => {
+    //   const expectedError = 'test_error';
+    //   const testTreeViewState: TreeViewState = {
+    //     manufacturers: [],
+    //     error: expectedError
+    //   };
+    //   const results = getError(testTreeViewState);
+    //   expect(results).toBe(expectedError);
+    // });
   });
 });
