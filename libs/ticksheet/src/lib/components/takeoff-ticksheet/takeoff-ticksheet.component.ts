@@ -550,11 +550,10 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     return false;
   }
 
-  onQuantityChanged(evt: any, data: any): void {
-    data.setValue(evt.value);
+  onQuantityChanged(data: any, data2: any): void {
+   data.setValue(data2);
     this.userQuantityEdit = true;
   }
-
   setMaterialValue(rowData: any, value: any): void {
     rowData.itemId = null;
     (<any>this).defaultSetCellValue(rowData, value);
