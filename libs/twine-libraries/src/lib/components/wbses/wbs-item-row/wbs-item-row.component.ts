@@ -20,8 +20,6 @@ export class WbsItemRowComponent implements OnInit {
   // wbs type
   @Input() wbsType;
   @Input() wbsLevel;
-  // wbs item object
-  @Input() wbs: WbsVM;
 
   @Output() onNewRow = new EventEmitter<string>();
   @Output() onUpdatedRow = new EventEmitter<WbsVM>();
@@ -31,6 +29,8 @@ export class WbsItemRowComponent implements OnInit {
 
   // wbs items collection
   public allWbses: WbsVM[];
+  // wbs item object
+  public wbs: WbsVM;
   public description: TextInputLogic;
   public code: TextInputLogic;
   public units: MockUnits[] = [];
@@ -58,6 +58,9 @@ export class WbsItemRowComponent implements OnInit {
         return wbsItem;
       });
     });
+
+    const wbsObj = new WbsVM();
+    this.wbs = wbsObj;
 
     // Mock units data
     let sampleUnits = new MockUnits();
