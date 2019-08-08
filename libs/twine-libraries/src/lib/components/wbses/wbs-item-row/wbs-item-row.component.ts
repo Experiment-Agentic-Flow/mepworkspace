@@ -48,6 +48,9 @@ export class WbsItemRowComponent implements OnInit {
     sampleUnits = new MockUnits();
     sampleUnits.name = 'Unit 2';
     this.units.push(sampleUnits);
+    this.wbsItemsFacade.allWbsItems$.subscribe(results => {
+      this.allWbses = results.map(dto => { const wbs = new WbsVM(); wbs.loadFromDto(dto); return wbs; });
+    });
   }
 
   ngOnInit() {
@@ -65,10 +68,8 @@ export class WbsItemRowComponent implements OnInit {
     return available;
   }
 
-  moreClicked(key: string) {
-    if (key == 'delete') {
-      this.showDeletePopup();
-    }
+  moreClicked(key: string){ 
+    this.onMoreMenu.emit(key);
   }
 
   private _keyCantDeleteModal: string = '#cantDeleteModal';
@@ -149,6 +150,7 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   SaveOrUpdate() {
+    debugger;
     if (!this.validateDescChanges() || !this.validateCodeChanges()) {
       return;
     }
@@ -167,7 +169,7 @@ export class WbsItemRowComponent implements OnInit {
 
         // TODO: Should pass wbs type id with out any condition
         if (this.wbsType) {
-          wbsDto.workBreakDownTypeId = this.wbsType.id;
+          wbsDto.workBreakDownTypeId = this.wbsType.workBreakDownTypeId;
         }
         this.wbsItemsFacade.createWbsItem(wbsDto);
         this.wbsItemsFacade.createdId$.subscribe(createdId => {
