@@ -83,10 +83,10 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   sizes$ = this.picklistFacade.allItemSizes$;
   private alive = true;
   createItemName: string;
-  addCustomSizeVisible: boolean;
-  searchVisible: boolean;
+  addCustomSizeVisible = false;
+  searchVisible = false;
   currentKey = -1;
-  createJobItemVisible: boolean;
+  createJobItemVisible = false;
   createJobItem: NewJobItemViewModel;
   customSizeItem: CustomSizeViewModel;
   newCustomSizeItem: CustomSizeViewModel;
@@ -203,19 +203,19 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   bindHotkeys() {
-    this.hotkeysService.add(
-      new Hotkey(
-        'esc',
-        (event: KeyboardEvent, combo: string): ExtendedKeyboardEvent => {
-          const e: ExtendedKeyboardEvent = event;
-          e.returnValue = false; // Prevent bubbling
-          this.cancelEdit();
-          return e;
-        },
-        undefined,
-        'cancel run'
-      )
-    );
+      this.hotkeysService.add(
+        new Hotkey(
+          'esc',
+          (event: KeyboardEvent, combo: string): ExtendedKeyboardEvent => {
+            const e: ExtendedKeyboardEvent = event;
+            e.returnValue = false; // Prevent bubbling
+            this.cancelEdit();
+            return e;
+          },
+          undefined,
+          'cancel run'
+        )
+      );  
   }
 
   monitorTicksheetCollapse() {
@@ -324,13 +324,12 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   @HostListener('document:click', ['$event'])
   onCLick() {
-    if (!this.isGridClicked && this.isEditing && !this.activeCommand) {
+    if (!this.isGridClicked && this.isEditing && !this.activeCommand && (!this.addCustomSizeVisible && !this.searchVisible)) {
       this.cancelEdit();
     } else {
       this.isGridClicked = false;
     }
   }
-
   @HostListener('click', ['$event'])
   clickInside(event) {
     this.isGridClicked = true;
@@ -406,6 +405,12 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.isEditing = true;
   }
 
+  onFocusInAction(e: any) {
+    const inputEl = e.element.querySelector(".dx-texteditor-input");
+    inputEl.selectionStart = 0;
+    inputEl.selectionEnd = inputEl.value.length;
+  }
+
   startRun(data) {
     const validateResult = this.tickSheetDataGrid.instance.getController('validating').validate(true);
     if (validateResult) {
@@ -419,6 +424,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
       if (!this.activeCommand) {
         this.activeCommand = command;
+        //devnote: repaint the widget without reloading data. Call it to update the widget's markup.
         this.tickSheetDataGrid.instance.repaint();
       }
 
@@ -478,7 +484,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   cancelEdit() {
-    if (!this.runPending) {
+    if (!this.runPending && (!this.addCustomSizeVisible && !this.searchVisible)) {
       this.tickSheetDataGrid.instance.cancelEditData();
       this.isEditing = false;
     }
@@ -545,11 +551,10 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     return false;
   }
 
-  onQuantityChanged(evt: any, data: any): void {
-    data.setValue(evt.value);
+  onQuantityChanged(data: any, data2: any): void {
+   data.setValue(data2);
     this.userQuantityEdit = true;
   }
-
   setMaterialValue(rowData: any, value: any): void {
     rowData.itemId = null;
     (<any>this).defaultSetCellValue(rowData, value);
@@ -610,7 +615,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   itemSizeChanged(event, ekp, setValueMethod) {
-    this.currentSizeOnEdit = ekp.value;
+    this.currentSizeOnEdit = ekp.value === null ? event.value : ekp.value;
     this.currentRowIndexOnEdit = ekp.row.rowIndex;
     if (event.tag) {
       this.customSizeItem = new CustomSizeViewModel();
@@ -646,10 +651,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   onCancelCustomSize(e) {
-    //devnote: repaint Repaints the widget without reloading data. Call it to update the widget's markup.
-    this.tickSheetDataGrid.instance.repaint();
-    this.tickSheetDataGrid.instance.cellValue(this.currentRowIndexOnEdit, 'sizeId', this.currentSizeOnEdit);
     this.addCustomSizeVisible = false;
+    this.tickSheetDataGrid.instance.cellValue(this.currentRowIndexOnEdit, 'sizeId', this.currentSizeOnEdit.tag === true ? 'No Size': this.currentSizeOnEdit);
+    this.saveData(); //without this, weird things happen when end user selects esc key
     this.loadingEvent.emit(false);
   }
 
