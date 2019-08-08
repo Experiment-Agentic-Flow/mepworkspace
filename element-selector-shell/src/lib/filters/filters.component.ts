@@ -14,7 +14,7 @@ import { NOT_FOUND } from 'http-status-codes';
 import * as fromESState from '../+state/es-shell.reducer';
 import { HttpErrorResponse } from '@angular/common/http';
 @Component({
-  selector: 'contentselectorworkspacenew-filters',
+  selector: 'app-filters',
   templateUrl: './filters.component.html',
   styleUrls: ['./filters.component.scss']
 })
@@ -37,17 +37,6 @@ export class FiltersComponent implements OnInit, AfterViewInit {
   dropdownContentDiscipline: any;
   dropdownContentFitting: any;
   errorData: HttpErrorResponse;
-
-  searchExprOptionItems: Array<any> = [
-    {
-      name: "'name'",
-      value: 'name'
-    },
-    {
-      name: "[',name', 'Category']",
-      value: ['name', 'Category']
-    }
-  ];
 
   constructor(
     private filtersStore: Store<fromESShellReducer.FiltersState>,
