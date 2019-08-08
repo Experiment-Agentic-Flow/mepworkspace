@@ -4,8 +4,8 @@ import { TreeViewComponent } from './tree-view.component';
 import { DxTreeViewModule } from 'devextreme-angular';
 
 describe('TreeViewComponent', () => {
-  let component: TreeViewComponent;
-  let fixture: ComponentFixture<TreeViewComponent>;
+  // let component: TreeViewComponent;
+  // let fixture: ComponentFixture<TreeViewComponent>;
   /*
   beforeEach(async(() => {
     TestBed.configureTestingModule({
