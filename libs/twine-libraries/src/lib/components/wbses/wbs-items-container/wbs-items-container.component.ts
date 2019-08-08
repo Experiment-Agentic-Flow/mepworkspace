@@ -173,9 +173,12 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
 
   moreClicked(key: string, wbs: WbsVM) {
     if (key == 'delete') {
-      this.showDeletePopup(wbs);
-      //this.deleteWbs(wbs);
-      console.log('sjhfy')
+      if(wbs.id===undefined){
+      this.deleteWbs(wbs);
+      }else{
+        this.showDeletePopup(wbs);
+      }
+      console.log('check')
     }
   }
 
