@@ -1,12 +1,15 @@
+// Copyright (c) Trimble Inc. All rights reserved.
 import { TestBed } from '@angular/core/testing';
 import { UserConfig } from './user-config';
 import { Params } from '@angular/router';
 
-let user_config: any;
+let userConfig: any;
 
 describe('UserConfig', () => {
   beforeEach(() => {
-    user_config = TestBed.configureTestingModule({ providers: [UserConfig] }).get(UserConfig);
+    userConfig = TestBed.configureTestingModule({
+      providers: [UserConfig]
+    }).get(UserConfig);
   });
 
   afterEach(() => {
@@ -14,7 +17,7 @@ describe('UserConfig', () => {
   });
 
   it('Create provider', () => {
-    expect(user_config).toBeDefined();
+    expect(userConfig).toBeDefined();
   });
 
   it('Get Parameter By Name', () => {
@@ -53,10 +56,13 @@ describe('UserConfig', () => {
 
     UserConfig.setParameters(params);
     expect((UserConfig as any).getParameterByName).toHaveBeenCalledTimes(1);
-    expect(UserConfig.trimbleId).toEqual(params['trimble_id']);
-    expect(UserConfig.systemTypes).toEqual(['test_system_type1', 'test_system_type2']);
-    expect(UserConfig.category).toEqual(params['category']);
-    expect(UserConfig.region).toEqual(params['region']);
+    expect(UserConfig.trimbleId).toEqual(params.trimble_id);
+    expect(UserConfig.systemTypes).toEqual([
+      'test_system_type1',
+      'test_system_type2'
+    ]);
+    expect(UserConfig.category).toEqual(params.category);
+    expect(UserConfig.region).toEqual(params.region);
     expect(UserConfig.language).toEqual('test_language');
     expect(UserConfig.accessToken).toEqual('test');
   });

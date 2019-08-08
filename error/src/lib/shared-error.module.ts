@@ -1,7 +1,8 @@
+// Copyright (c) Trimble Inc. All rights reserved.
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MessageAlertComponent } from './message-alert/message-alert.component';
-import { DxToastModule, DxButtonModule } from "devextreme-angular"
+import { DxToastModule, DxButtonModule } from 'devextreme-angular';
 import { SnackbarModule } from 'ngx-snackbar';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { AngularFontAwesomeModule } from 'angular-font-awesome';
@@ -14,7 +15,13 @@ export function HttpLoaderFactory(httpClient: HttpClient) {
   return new TranslateHttpLoader(httpClient, './assets/i18n/', '.json');
 }
 @NgModule({
-  imports: [CommonModule, DxToastModule, DxButtonModule, SnackbarModule, NgbModule, AngularFontAwesomeModule,
+  imports: [
+    CommonModule,
+    DxToastModule,
+    DxButtonModule,
+    SnackbarModule,
+    NgbModule,
+    AngularFontAwesomeModule,
     HttpClientModule,
     TranslateModule.forRoot({
       loader: {
@@ -22,9 +29,10 @@ export function HttpLoaderFactory(httpClient: HttpClient) {
         useFactory: HttpLoaderFactory,
         deps: [HttpClient]
       }
-    })],
+    })
+  ],
   declarations: [MessageAlertComponent],
   providers: [ErrorHandlerService],
-  exports: [MessageAlertComponent],
+  exports: [MessageAlertComponent]
 })
-export class SharedErrorModule { }
+export class SharedErrorModule {}
