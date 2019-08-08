@@ -1,6 +1,15 @@
+// Copyright (c) Trimble Inc. All rights reserved.
 import { Injectable, ErrorHandler } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { UNAUTHORIZED, INTERNAL_SERVER_ERROR, SERVICE_UNAVAILABLE, NETWORK_AUTHENTICATION_REQUIRED, BAD_REQUEST, NOT_FOUND, FORBIDDEN } from 'http-status-codes';
+import {
+  UNAUTHORIZED,
+  INTERNAL_SERVER_ERROR,
+  SERVICE_UNAVAILABLE,
+  NETWORK_AUTHENTICATION_REQUIRED,
+  BAD_REQUEST,
+  NOT_FOUND,
+  FORBIDDEN
+} from 'http-status-codes';
 import { BehaviorSubject } from 'rxjs';
 import * as util from '@contentselectorworkspacenew/es/util';
 
@@ -9,12 +18,10 @@ const MAX_NOT_FOUND_STATUS = 499;
 
 @Injectable()
 export class ErrorHandlerService implements ErrorHandler {
-
   key = new BehaviorSubject(null);
   currentKey = this.key.asObservable();
 
-
-  constructor() { }
+  constructor() {}
 
   public handleError(error: any): void {
     if (error) {
@@ -28,18 +35,19 @@ export class ErrorHandlerService implements ErrorHandler {
           case error.status === SERVICE_UNAVAILABLE:
             this.key.next(util.noInternet);
             break;
-          case error.status >= INTERNAL_SERVER_ERROR && error.status <= MAX_SERVER_ERROR_STATUS:
+          case error.status >= INTERNAL_SERVER_ERROR &&
+            error.status <= MAX_SERVER_ERROR_STATUS:
             this.key.next(util.serverError);
             break;
-          case error.status >= NOT_FOUND && error.status <= MAX_NOT_FOUND_STATUS:
+          case error.status >= NOT_FOUND &&
+            error.status <= MAX_NOT_FOUND_STATUS:
             this.key.next(util.webAddressNotFound);
             break;
           default:
             this.key.next(util.generalError);
             break;
         }
-      }
-      else {
+      } else {
         this.key.next(util.generalError);
       }
     }

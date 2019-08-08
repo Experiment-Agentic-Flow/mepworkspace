@@ -1,3 +1,4 @@
+// Copyright (c) Trimble Inc. All rights reserved.
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { OkCancelButtonsComponent } from './ok-cancel-buttons.component';

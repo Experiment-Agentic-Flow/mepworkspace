@@ -1,7 +1,8 @@
+// Copyright (c) Trimble Inc. All rights reserved.
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 
-import { of, Observable, forkJoin, empty } from 'rxjs';
+import { of, Observable, forkJoin, EMPTY } from 'rxjs';
 import { map, reduce, concatMap, startWith } from 'rxjs/operators';
 
 import { Manufacturer } from '../models/manufacturer';
@@ -25,6 +26,16 @@ export class DataAccessMsdsService {
   private readonly firstPage = 1;
 
   /**
+   * Tags used to get data from json response
+   */
+
+  private readonly attributeSetsItemData = 'attributeSets.item.data';
+  private readonly manufacturerItemData = 'item.data.manufacturer';
+  private readonly idAttr = 'id';
+  private readonly nameAttr = 'name';
+  private readonly manufacturerAttr = 'manufacturer';
+
+  /**
    * Base url of  msds service
    */
   private readonly baseUrl =
@@ -35,54 +46,46 @@ export class DataAccessMsdsService {
    */
   private readonly manufacturerUrl = `${
     this.baseUrl
-    }ManufacturerCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${
+  }ManufacturerCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${
     this.maxStep
-    }`;
+  }`;
 
   /**
    * Product line url of msds service
    */
   private readonly productLineUrl = `${
     this.baseUrl
-    }ProductLineCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${
+  }ProductLineCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${
     this.maxStep
-    }`;
+  }`;
 
   /**
    * Sheet url of msds service
    */
-  private readonly sheetUrl = (discipline: string, fitting: string) =>
-    `${this.baseUrl}SheetCollections/list?CurrentPage=${
-    this.firstPage
-    }&&ItemsOnPage=${this.maxStep}&&Fields=item.data.manufacturer&&Filters=` +
-    encodeURIComponent(
-      `MEPInformation.data.category="${fitting.toLocaleUpperCase()}"&&MEPInformation.data.module="${discipline}"`
+  private readonly sheetUrl = (discipline: string, fitting: string) => {
+    return (
+      `${this.baseUrl}SheetCollections/list?CurrentPage=${
+        this.firstPage
+      }&&ItemsOnPage=${this.maxStep}&&Fields=item.data.manufacturer&&Filters=` +
+      encodeURIComponent(
+        `MEPInformation.data.category="${fitting.toLocaleUpperCase()}"&&MEPInformation.data.module="${discipline}"`
+      )
     );
-
-  /**
-   * Tags used to get data from json response
-   */
-
-  private readonly attributeSetsItemData = 'attributeSets.item.data';
-  private readonly manufacturerItemData = 'item.data.manufacturer';
-  private readonly idAttr = 'id';
-  private readonly nameAttr = 'name';
-  private readonly manufacturerAttr = 'manufacturer';
-
-  constructor(private readonly httpClient: HttpClient) { }
+  }
+  constructor(private readonly httpClient: HttpClient) {}
 
   /**
    *
    * Gets filtered manufacturers  by discipline and fitting with their coresponding productlines
-   * @param discipline
-   * @param fitting
+   * @param discipline:string
+   * @param fitting:string
    * @returns manufacturers
    */
   getManufacturersAndProductLines(
     discipline: string,
     fitting: string
   ): Observable<Array<Manufacturer>> {
-    let filteredManufacturers$ = forkJoin(
+    const filteredManufacturers$ = forkJoin(
       this.getBatchData(this.sheetUrl(discipline, fitting)),
       this.getBatchData(this.manufacturerUrl),
       this.getBatchData(this.productLineUrl)
@@ -93,8 +96,8 @@ export class DataAccessMsdsService {
         productLines: this.mapProductLines(resultColection[2])
       })),
       map(resultColection => {
-        //filter the manufacturers by discipline and fitting (using the sheets)
-        let manufacturers = resultColection.manufacturers.filter(
+        // filter the manufacturers by discipline and fitting (using the sheets)
+        const manufacturers = resultColection.manufacturers.filter(
           (manufacturer: { id: string }) =>
             resultColection.sheets.includes(manufacturer.id)
         );
@@ -114,7 +117,7 @@ export class DataAccessMsdsService {
 
   /**
    * Maps data to product line
-   * @param queryResult
+   * @param queryResult:any
    * @returns data to product line
    */
   mapProductLines(queryResult: any): Array<ProductLine> {
@@ -137,10 +140,10 @@ export class DataAccessMsdsService {
 
   /**
    * Maps data to filter item
-   * @param queryResult
-   * @returns
+   * @param queryResult :any
+   * @returns Array<Manufacturer>
    */
-  mapManufacturers(queryResult: any) {
+  mapManufacturers(queryResult: any): Array<Manufacturer> {
     const list: Array<Manufacturer> = new Array<Manufacturer>();
     if (!queryResult || queryResult.length < 1) {
       return list;
@@ -164,9 +167,9 @@ export class DataAccessMsdsService {
    */
   getCollectionList(fitting: string, productLine: string): Observable<any> {
     if (fitting && productLine) {
-      let url =
+      const url =
         `${this.baseUrl}ComponentCollections/list?CurrentPage=${
-        this.firstPage
+          this.firstPage
         }&ItemsOnPage=${this.maxStep}&Filters=` +
         encodeURIComponent(
           `item.data.category=${fitting.toUpperCase()}&&item.data.productLine=${productLine}`
@@ -174,7 +177,7 @@ export class DataAccessMsdsService {
 
       return this.getBatchData(url);
     }
-    return of(empty);
+    return of(EMPTY);
   }
 
   /**
@@ -187,9 +190,9 @@ export class DataAccessMsdsService {
 
   /**
    * Gets json property
-   * @param source
-   * @param element
-   * @returns
+   * @param source:any
+   * @param element:any
+   * @returns any
    */
   getJsonProperty(source: any, element: any) {
     if (!source || !element) {
@@ -213,8 +216,8 @@ export class DataAccessMsdsService {
 
   /**
    * Gets data - without pagination
-   * @param url
-   * @returns
+   * @param url :string
+   * @returns Observable<any>
    */
   getData(url: string): Observable<any> {
     return this.httpClient.get(url);
@@ -222,12 +225,12 @@ export class DataAccessMsdsService {
 
   /**
    * Get data from msds service - with pagination
-   * @param url
-   * @returns
+   * @param url :string
+   * @returns Observable<any>
    */
   private getBatchData(url: string): Observable<any> {
     return this.batchGet(this.getOnePage, {
-      url: url,
+      url,
       http: this.httpClient,
       pageToken: false,
       pageNumber: this.firstPage
@@ -247,17 +250,17 @@ export class DataAccessMsdsService {
 
   /**
    * Batchs get
-   * @param getter
-   * @param params
-   * @returns
+   * @param getter :any
+   * @param params :any
+   * @returns Observable<any>
    */
   private batchGet(getter: any, params: any): Observable<any> {
     return getter(params).pipe(
-      concatMap(result => {
-        if (!result['nextParams'] || !result['nextParams']['pageToken']) {
+      concatMap((result: any) => {
+        if (!result.nextParams || !result.nextParams.pageToken) {
           return of(result);
         } else {
-          return this.batchGet(getter, result['nextParams']).pipe(
+          return this.batchGet(getter, result.nextParams).pipe(
             startWith(result)
           );
         }
@@ -267,7 +270,7 @@ export class DataAccessMsdsService {
 
   /**
    * Gets one page
-   * @param { url, http, pageToken, pageNumber }
+   * @param url, http, pageToken, pageNumber
    * @returns one page
    */
   private getOnePage({ url, http, pageToken, pageNumber }): Observable<any> {
@@ -276,13 +279,13 @@ export class DataAccessMsdsService {
     url = url.replace(regex, `CurrentPage=${pageNumber}`);
 
     return http.get(url).pipe(
-      map(data => {
+      map((data: any) => {
         const result = {
-          data: data['data'],
+          data: data.data,
           nextParams: {
-            url: url,
-            http: http,
-            pageToken: data['moreItems'],
+            url,
+            http,
+            pageToken: data.moreItems,
             pageNumber: ++pageNumber
           }
         };
