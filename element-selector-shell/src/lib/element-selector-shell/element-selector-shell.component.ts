@@ -3,6 +3,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { Store, select } from '@ngrx/store';
 import { Subscription } from 'rxjs';
 import * as fromESState from '../+state/es-shell.reducer';
+import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 
 @Component({
   selector: 'app-element-selector-shell',
@@ -24,9 +25,9 @@ export class ElementSelectorShellComponent implements OnInit {
 
   constructor(
     private readonly translateService: TranslateService,
-    private selectablePropertiesStore: Store<
-      fromESState.SelectablePropertiesState
-    >
+    private readonly handlerService: ErrorHandlerService,
+    private readonly errorStore: Store<fromESState.ErrorState>,
+    private selectablePropertiesStore: Store<fromESState.SelectablePropertiesState>
   ) {
     translateService.setDefaultLang('en');
 
@@ -34,6 +35,12 @@ export class ElementSelectorShellComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.errorStore.pipe(select(fromESState.getError)).subscribe(data => {
+      this.errorData = data;
+      this.handlerService.handleError(data);
+      //call loading screen 
+    });
+
     this.sub = this.selectablePropertiesStore
       .pipe(select(fromESState.getTrimbleId))
       .subscribe(data => {
