@@ -1,3 +1,4 @@
+// Copyright (c) Trimble Inc. All rights reserved.
 import { Component, OnInit, ViewChild, AfterViewInit } from '@angular/core';
 import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { Store, select } from '@ngrx/store';
