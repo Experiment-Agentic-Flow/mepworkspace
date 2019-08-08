@@ -30,6 +30,15 @@ export class TreeViewComponent implements OnInit, OnDestroy {
     this.sub = this.productsStore
       .pipe(select(fromESState.getManufacturersAndPls))
       .subscribe(data => {
+        data.manufacturers.map(manufacturer =>
+          manufacturer.productLineList.sort((x, y) => {
+            return x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
+              ? -1
+              : x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
+              ? 1
+              : 0;
+          })
+        );
         this.manufacturers = data.manufacturers;
 
         this.manufacturers = this.placeGenericManufacturer(this.manufacturers);
