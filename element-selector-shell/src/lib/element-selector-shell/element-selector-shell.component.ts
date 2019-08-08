@@ -37,7 +37,6 @@ export class ElementSelectorShellComponent implements OnInit {
 
   ngOnInit() {
     this.errorStore.pipe(select(fromESState.getError)).subscribe(data => {
-      this.errorData = data;
       this.handlerService.handleError(data);
       //call loading screen 
     });
