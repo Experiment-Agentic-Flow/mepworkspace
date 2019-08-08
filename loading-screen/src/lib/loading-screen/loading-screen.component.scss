@@ -1,10 +1,5 @@
-$bg-color: #eee;
-.container {
-  width: 350px;
-  max-width: 285px;
-  position: relative;
-  bottom: 630px;
-}
+@import '../../../../styles/colors.scss';
+
 
 ::ng-deep .dx-scrollable-content {
   display: block;
@@ -18,7 +13,7 @@ $bg-color: #eee;
   .loading-container {
     width: 95%;
     height: 100%;
-    padding-top: 4px;
+    padding-top: 50px;
   }
 
   .first-element {
@@ -53,7 +48,7 @@ $bg-color: #eee;
   animation-iteration-count: infinite;
   animation-name: placeHolderShimmer;
   animation-timing-function: linear;
-  background: $bg-color;
-  background: linear-gradient(to right, #eeeeee 8%, #dddddd 18%, #eeeeee 33%);
+  background: $col_gray_1;
+  background: linear-gradient(to right, $col_gray_1 8%, $col_gray_half 18%, $col_gray_1 33%);
   background-size: 800px 104px;
 }
