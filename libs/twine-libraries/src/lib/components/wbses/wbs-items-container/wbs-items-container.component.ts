@@ -6,7 +6,11 @@ import { DropdownItem } from '../../../common/BaseDropdown';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
 import 'rxjs/add/operator/map';
 import { WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
+import { SnackbarService } from '../../../common/snackbar/SnackbarService';
+import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../../common/snackbar/SnackbarEntry';
+import { WbsItemsFacade } from '@hcworkspace/twine-persist';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
+
 
 @Component({
   selector: 'wbs-items-container',
@@ -34,8 +38,10 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   // wbs items collections
   levels: WbsVM[] = [];
   levelGroup: WbsVM[] = [];
+  deleteText: string = '';
+  wbsCollection: WbsVM[] = [];
 
-  constructor() {
+  constructor(private wbsItemsFacade : WbsItemsFacade , private readonly _snackbarService: SnackbarService) {
     this.description = new TextInputLogic();
   }
 
@@ -43,7 +49,6 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     const moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
     moreMenuItems.key = MoreKeys.Delete;
     this.moreMenuItems.push(moreMenuItems);
-
     if (!this.adding) {
       if (this.childInputLevels) {
         this.levels = this.childInputLevels;
@@ -57,8 +62,14 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     hierarchyInitalLevel.name = this.wbsHierarchies.map(i => i.name)[0];
     const hierarchyLevelsGroupObj = new WbsVM();
     hierarchyLevelsGroupObj.childrenLevels = this.levels;
-
     this.levelGroup.push(hierarchyLevelsGroupObj);
+    this.wbsItemsFacade.allWbsItems$.subscribe(results =>{
+      results.forEach(result => {
+        let wbs = new WbsVM();
+        wbs.loadFromDto(result);
+        this.levels.push(wbs);
+      });
+    })
 
     if (this.wbsType) {
       this.wbsTypeData = this.wbsType;
@@ -91,7 +102,6 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
 
   childLevelsEventHander($event, level: WbsVM) {
     let hierarchyName = this.wbsHierarchies.map(i => i.name)[level.levelNo];
-
     let hierarchyInitalLevel = new WbsVM();
     hierarchyInitalLevel.name = hierarchyName;
     hierarchyInitalLevel.levelNo = level.levelNo + 1;
@@ -135,21 +145,117 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     if (!this.adding) {
       let hierarchyInitalLevel = new WbsVM();
       hierarchyInitalLevel.name = this.wbsHierarchies.map(i => i.name)[0];
-
       this.levels = [];
       this.levels.push(hierarchyInitalLevel);
     }
   }
 
-  moreClicked(key: string, wbs: WbsVM) {
-    if (key == 'delete') {
-      alert('TODO: delete wbs');
+  public deleteWbs(wbs: WbsVM){
+   if( wbs.pendingDelete){
+    console.log("skipped deleting wbs item: " + wbs.name);
+    return;
     }
-    if (key == 'duplicate') {
-      alert('TODO: duplicate wbs');
+    if(wbs.isNewParentWbs){
+      wbs.pendingDelete=true;
+      this.wbsDeleted(wbs);
+      return;
+    }
+    const id = Object.throwIfUndefined(wbs.id);
+    wbs.pendingDelete=true;
+    for (let i = 0; i < this.levels.length; i++) {
+      if (id === this.levels[i].id) {
+        wbs.pendingDelete = false;
+        wbs = this.levels[i];
+        console.log(wbs);
+        this.wbsItemsFacade.deleteWbsItem(id);
+        this.wbsDeleted(wbs);
+      }
     }
   }
 
+  private wbsDeleted(wbs: WbsVM) {
+    wbs.pendingDelete = false;
+    this.levels.remove(wbs);
+  }
+
+  moreClicked(key: string, wbs: WbsVM) {
+    if (key == 'delete') {
+      this.showDeletePopup(wbs);
+      //this.deleteWbs(wbs);
+      console.log('sjhfy')
+    }
+  }
+
+  private _keyCantDeleteModal: string = "#cantDeleteModal";
+
+  //To display popup 
+  showDeletePopup(wbs: WbsVM) {
+    this._keyCantDeleteModal = "#cantDeleteModal";
+    this._keyCantDeleteModal = this._keyCantDeleteModal + wbs.id;
+    $(this._keyCantDeleteModal).show();
+  }
+
+   //To hide delete popup 
+   hideDeletePopup() {
+    $(this._keyCantDeleteModal).hide();
+    this.value = '';
+  }
+
+  //Deleting WbsType
+  deleteWbsTypes(wbs: WbsVM) {
+    if( wbs.pendingDelete){
+      console.log("skipped deleting wbs item: " + wbs.name);
+      return;
+      }
+      if(wbs.isNewParentWbs){
+        wbs.pendingDelete=true;
+        this.wbsDeleted(wbs);
+        return;
+      }
+      const id = Object.throwIfUndefined(wbs.id);
+      wbs.pendingDelete=true;
+      for (let i = 0; i < this.levels.length; i++) {
+        if (id === this.levels[i].id) {
+          wbs.pendingDelete = false;
+          wbs = this.levels[i];
+          console.log(wbs);
+          this.wbsItemsFacade.deleteWbsItem(id);
+          this.wbsDeleted(wbs);
+        }
+      }
+    if(this.deleteText.toLowerCase()=='delete'){
+      this.wbsItemsFacade.deleteWbsItem(wbs.id);
+      this.deleteText="";   
+    }
+    this.hideDeletePopup();
+    this.showSnackbar("WbsItemsContainerComponent_WbsDeleted", [], SnackbarEntryActionType.None, undefined);
+  }
+
+  //Enable or disable delete button in the popup
+  get deleteButtonDisabled() {
+    // TODO: LOC
+    if (this.value == 'delete')
+      return false;
+    else if (this.value! == 'delete' || this.hasValue || this.value.trim() == '')
+      return true;
+  }
+
+  // To hold value from inputs
+  get value() { return this.deleteText.toLowerCase(); }
+  set value(val: string) {
+    this.deleteText = val;
+  }
+
+  get hasValue(): boolean { return this.value != undefined && this.value.length > 0; }
+
+  // Also used as snackbar id
+  static readonly constRouter = "WBS Items";
+
+  // Snackbar stuff
+  public showSnackbar(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, data: any) {
+      this._snackbarService.show(WbsItemsContainerComponent.constRouter, SnackbarEntryMessageType.Success, LocalizationManager.getElementText(messageId, messageArgs), SnackbarEntryActionType.None);
+  }
+  
   get adding() {
     return this.levels && this.levels.any(r => r.isNewParentWbs);
   }
