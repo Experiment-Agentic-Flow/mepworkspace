@@ -44,6 +44,10 @@ p.card-text {
     line-height: 16px;
 }
 
+.custom-control-label {
+    cursor: pointer;
+}
+
 .custom-control-input:checked ~ .custom-control-label::before {
     border-color: #005F9E;
     background-color: #005F9E;
@@ -55,4 +59,44 @@ p.card-text {
 
 .custom-control-input:focus ~ .custom-control-label::before {
     box-shadow: none;
+}
+
+.modal-title {
+    font-size: 24px;
+    font-weight: 600;
+    color: #363545;
+}
+.modal-content{
+    font-size: 12px;
+    color: #6A6976;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 0px;
+}
+.modal-line {
+    color: #6A6976;	
+    font-size: 12px;
+}
+.modal-input-outer-div {
+    height: 48px; 
+    margin-bottom: 1.6rem;
+}
+.modal-input-div {
+    color: #6A6976;	
+    font-size: 12px; 
+    margin: 0px 18px 0px 20px;
+}
+.modal-footer{
+    padding: 0px !important;
+    border-top: none;
+    margin-bottom: 5px;
+}
+
+.delete-textinput{
+    height: 48px;
+    width: 160px;
+    border: 1px solid #dcdcdd;
+    box-shadow: 0px 0px 1px 0px #dcdcdd;
+    padding-left: 12px;
+    font-size: 14px;
+    color: black;
 }

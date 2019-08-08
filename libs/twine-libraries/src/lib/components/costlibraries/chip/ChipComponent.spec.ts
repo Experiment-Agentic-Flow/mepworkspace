@@ -3,7 +3,7 @@ import { FormsModule } from "@angular/forms"
 import { ComponentFixture, TestBed, async } from "@angular/core/testing"
 // import { NgModule } from "@angular/core"
 // import { DomSanitizer } from "@angular/platform-browser"
-import { MatIconModule, MatIconRegistry } from "@angular/material"
+import { MatIconModule, MatIconRegistry } from "@angular/material/icon";
 import { ChipComponent, FilterChipConfig, chipColors } from "./ChipComponent";
 
 import { TestHelper } from "../../../../test/TestHelper"

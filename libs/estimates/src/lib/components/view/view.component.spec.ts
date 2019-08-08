@@ -125,7 +125,7 @@ describe('ViewComponent', () => {
   it('should provide a filter that filters on estimate name set to the search search term', () => {
 
     // Arrange
-    const containsSpy= spyOn(ContainsPipeStub.prototype, 'transform').and.returnValue([]);
+    const containsSpy= spyOn(ContainsPipeStub.prototype, 'transform').and.returnValue(null);
     const subject = fixture.componentInstance;
 
     // Act
@@ -149,14 +149,14 @@ describe('ViewComponent', () => {
   });
 
   it('should set popup visible to false when onEstimateCreated() is called', () => {
-    component.popupVisible = true; 
+    component.popupVisible = true;
 
     component.onEstimateCreated();
     expect(component.popupVisible).toEqual(false);
   });
 
   it('should set popup visible and popupVisibleEdit to false when onEstimateSaveCanceled() is called', () => {
-    component.popupVisible = true; 
+    component.popupVisible = true;
     component.popupVisibleEdit = true;
 
     component.onEstimateSaveCanceled();

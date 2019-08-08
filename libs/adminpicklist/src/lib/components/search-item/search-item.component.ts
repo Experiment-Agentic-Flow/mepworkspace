@@ -22,7 +22,7 @@ export class SearchItemComponent implements OnInit, OnDestroy {
   @Output() cancelNewItem: EventEmitter<any> = new EventEmitter();
   @Output() addNewBDItem: EventEmitter<AddPartModel> = new EventEmitter();
   @Output() BDPartUniqueEmit: EventEmitter<{ fittingEntryIdVal: string, selectedPicklistId: string }> = new EventEmitter();
-  @ViewChild("btnSelectItem") btnSelectItem: DxButtonComponent;
+  @ViewChild("btnSelectItem", { static: true }) btnSelectItem: DxButtonComponent;
 
   select = 'Select';
   searchItem = { unitsOriginID: true, searchTerm: null, manufacturerID: null };
@@ -38,7 +38,7 @@ export class SearchItemComponent implements OnInit, OnDestroy {
   partUniqueModel = { fittingEntryIdVal: '', selectedPicklistId: '' };
   resultPartUnique = true;
   alive = true;
-  @ViewChild(DxFormComponent) searchBDForm: DxFormComponent;
+  @ViewChild(DxFormComponent, { static: true }) searchBDForm: DxFormComponent;
 
   constructor(private ticksheetService: ContentDataService, private picklistService: ItemService,
     private logsFacade: LogsFacade, public sanitizer: DomSanitizer) { }

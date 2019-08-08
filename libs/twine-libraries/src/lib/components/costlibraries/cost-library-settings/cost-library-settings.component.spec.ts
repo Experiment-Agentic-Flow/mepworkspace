@@ -1,6 +1,7 @@
 import { FormsModule } from '@angular/forms';
 import { async, ComponentFixture, TestBed } from "@angular/core/testing";
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { RouterTestingModule } from "@angular/router/testing"
 
 import { TestHelper } from "../../../../test/TestHelper"
 
@@ -15,7 +16,7 @@ describe(CostLibrarySettingsComponent.name, () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [FormsModule, HttpClientTestingModule, TwineCommonModule],
+      imports: [FormsModule, HttpClientTestingModule, RouterTestingModule, TwineCommonModule],
       // Don't declare TwineCommonModule's components here
       declarations: [
         CostLibrarySettingsComponent
@@ -42,9 +43,9 @@ describe(CostLibrarySettingsComponent.name, () => {
 
   it("must have required UI items", () => {
     const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds(["name-", "edit-btn", `${component.library.id}-attribute-list`, "online-btn"]);
+    helper.mustHaveIds(["name-", "edit-btn", `${component.library.id}-attribute-list`, "toggleOnlineSwitch", "togglePricingSwitch"]);
 
-    expect(helper.getById<HTMLInputElement>("online-btn").checked).toBeFalsy();
+    expect(helper.getById<HTMLInputElement>("toggleOnlineSwitch").checked).toBeFalsy();
 
     component.beginEdit();
     fixture.detectChanges();

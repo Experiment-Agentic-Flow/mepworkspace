@@ -37,25 +37,25 @@ describe('SubaddgroupComponent', () => {
 
 
   it('should save', () => {
-  
+
   const subject: SubaddgroupComponent = TestBed.get(SubaddgroupComponent);
 
-     
+
 
     class ContractPayloadModelMock implements ContractPayloadModel{
-      id: null;      
+      id: null;
       estimateId: string;
       groups: SubContractorGroup[];
     }
 
     class ContractPayloadModelMockWithID implements ContractPayloadModel{
-      id: '123';      
+      id: '123';
       estimateId: string;
       groups: SubContractorGroup[];
     }
-  
+
     class SubContractorGroupListMock implements SubContractorGroup{
-      id: string;      
+      id: string;
       name: string;
       subtotal: number;
       tax: number;
@@ -68,8 +68,8 @@ describe('SubaddgroupComponent', () => {
 
 
     }
-    spyOn(closeoutFacadeStub, 'saveSub').and.returnValue( of());
-    spyOn(closeoutFacadeStub, 'updateSub').and.returnValue( of());
+    spyOn(closeoutFacadeStub, 'saveSub').and.returnValue( null);
+    spyOn(closeoutFacadeStub, 'updateSub').and.returnValue( null);
     subject.addSubContractorGroupClick();
     subject.contractPayloadModel = new ContractPayloadModelMock();
     subject.contractPayloadModel.groups = new Array<SubContractorGroupListMock>();
@@ -78,7 +78,7 @@ describe('SubaddgroupComponent', () => {
 
      subject.contractPayloadModel = new ContractPayloadModelMockWithID();
      subject.contractPayloadModel.groups = new Array<SubContractorGroupListMock>();
-     
+
      fixture.detectChanges();
      expect(subject.contractPayloadModel.groups).toBeTruthy();
 

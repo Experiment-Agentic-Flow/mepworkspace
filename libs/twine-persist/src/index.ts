@@ -1,3 +1,6 @@
+export * from './lib/+state/wbs-items/wbs-items.facade';
+export * from './lib/+state/wbs-items/wbs-items.reducer';
+export * from './lib/+state/wbs-items/wbs-items.selectors';
 export * from './lib/+state/costtypesettings/costtypesettings.facade';
 export * from './lib/+state/costtypesettings/costtypesettings.reducer';
 export * from './lib/+state/costtypesettings/costtypesettings.selectors';
@@ -15,4 +18,4 @@ export * from './lib/costcenters/models/costcenter';
 //export * from './lib/costtypes/models/costtypes';
 export * from './lib/costlibraries/models/costlibrary';
 export * from './lib/config/models/TwinePersistConfig';
-export * from './lib/wbses/services/wbs.service'
+export * from './lib/wbses/services/wbs.service';

@@ -59,7 +59,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
   private pickedGroupsSubscription: Subscription;
   private gridStateKeySubscription: Subscription;
   
-  @ViewChild('pricedItemsGrid') dataGrid: DxDataGridComponent;
+  @ViewChild('pricedItemsGrid', { static: true }) dataGrid: DxDataGridComponent;
 
   get currentDate() { return Date.now() }
 

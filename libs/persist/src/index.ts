@@ -10,18 +10,18 @@ export * from './lib/+state/estimates/estimates/estimates.effects';
 
 export * from './lib/+state/estimates/estimatesservices/rest-estimate.service'
 export * from './lib/config/models/PersistConfig';
-export * from './lib/takeoff/services/tools.service';
-export * from './lib/takeoff/models/canvasCommand';
-export * from './lib/takeoff/models/canvasHelpMessage';
+export * from './lib/+state/takeoff/services/tools.service';
+export * from './lib/+state/takeoff/models/canvasCommand';
+export * from './lib/+state/takeoff/models/canvasHelpMessage';
 export * from './lib/+state/takeoff/takeoff.reducer';
 export * from './lib/+state/takeoff/takeoff.effects';
 export * from './lib/+state/takeoff/takeoff.facade';
 
-export * from './lib/takeoff/interfaces/canvasObjects';
-export * from './lib/takeoff/services/takeoff.service';
-export * from './lib/takeoff/services/tools.service';
-export * from './lib/takeoff/interfaces/canvasObjects';
-export * from './lib/takeoff/models/takeoff-model';
+export * from './lib/+state/takeoff/interfaces/canvasObjects';
+export * from './lib/+state/takeoff/services/takeoff.service';
+export * from './lib/+state/takeoff/services/tools.service';
+export * from './lib/+state/takeoff/interfaces/canvasObjects';
+export * from './lib/+state/takeoff/models/takeoff-model';
 export * from './lib/config/services/persist-config.service';
 
 export * from './lib/material/services/rest-system.service';
@@ -35,7 +35,7 @@ export * from './lib/material/models/configureitem.model';
 export * from './lib/material/models/materialinstall.model';
 export * from './lib/ticksheet/services/ticksheet.service';
 export * from './lib/ticksheet/models/flatConfigMaterial.model';
-export * from './lib/takeoff/interfaces/canvasObjects';
+export * from './lib/+state/takeoff/interfaces/canvasObjects';
 export * from './lib/config/services/persist-config.service'
 export * from './lib/config/services/persist-config.service';
 
@@ -94,7 +94,9 @@ export * from './lib/+state/picklist/picklists.selectors';
 export * from './lib/+state/picklist/picklists.actions';
 export * from './lib/+state/picklist/picklists.effects';
 
-export * from './lib/takeoff/services/takeoff-resolver.service';
-export * from './lib/ticksheet/models/flatSystem.model';
 export * from './lib/ticksheet/services/contentDataService';
 export * from './lib/ticksheet/services/luckinsSearch.service';
+
+export * from './lib/+state/takeoff/services/takeoff-resolver.service';
+export * from './lib/ticksheet/models/flatSystem.model';
+

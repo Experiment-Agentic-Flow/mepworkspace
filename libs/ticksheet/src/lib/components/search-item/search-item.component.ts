@@ -15,8 +15,8 @@ export class SearchItemComponent implements OnInit {
   @Output() createJobItem: EventEmitter<string> = new EventEmitter();
   @Output() addNewBDItem: EventEmitter<string> = new EventEmitter();
   @Output() cancelNewItem: EventEmitter<any> = new EventEmitter();
-  @ViewChild("btnSelectItem") btnSelectItem: DxButtonComponent;
-  @ViewChild('searchForm') searchForm: DxFormComponent;
+  @ViewChild("btnSelectItem", { static: true }) btnSelectItem: DxButtonComponent;
+  @ViewChild('searchForm', { static: true }) searchForm: DxFormComponent;
   searchItem = { unitsOriginID: true, searchTerm: null, manufacturerID: null };
   showSearchResults = false;
   createItemText: string;
