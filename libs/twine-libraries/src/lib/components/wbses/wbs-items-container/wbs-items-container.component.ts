@@ -42,11 +42,9 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
   ngOnInit() {
-    debugger;
     const moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
     moreMenuItems.key = MoreKeys.Delete;
     this.moreMenuItems.push(moreMenuItems);
-
     if (!this.adding) {
       if (this.childInputLevels) {
         this.levels = this.childInputLevels;
@@ -62,7 +60,6 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     hierarchyLevelsGroupObj.childrenLevels = this.levels;
 
     this.levelGroup.push(hierarchyLevelsGroupObj);
-    debugger;
     this.wbsItemsFacade.allWbsItems$.subscribe(results =>{
       //this.levels =[];
       results.forEach(result => {
@@ -177,7 +174,6 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
   moreClicked(key: string, wbs: WbsVM) {
-    debugger;
     if (key == 'delete') {
       this.showDeletePopup(wbs);
       //this.deleteWbs(wbs);
