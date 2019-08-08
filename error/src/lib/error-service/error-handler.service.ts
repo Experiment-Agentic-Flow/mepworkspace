@@ -7,6 +7,7 @@ import {
   NETWORK_AUTHENTICATION_REQUIRED,
   BAD_REQUEST,
   NOT_FOUND,
+  NO_CONTENT,
   FORBIDDEN
 } from 'http-status-codes';
 import { BehaviorSubject } from 'rxjs';
@@ -20,7 +21,7 @@ export class ErrorHandlerService implements ErrorHandler {
   key = new BehaviorSubject(null);
   currentKey = this.key.asObservable();
 
-  constructor() {}
+  constructor() { }
 
   public handleError(error: any): void {
     if (error) {
@@ -31,6 +32,8 @@ export class ErrorHandlerService implements ErrorHandler {
           case error.status === FORBIDDEN:
             this.key.next(util.logInNeeded);
             break;
+          case error.status === NO_CONTENT:
+            this.key.next(util.noData);
           case error.status === SERVICE_UNAVAILABLE:
             this.key.next(util.noInternet);
             break;
