@@ -137,3 +137,12 @@
   max-height: 80vh;
   min-height: 80vh;
 }
+
+#loading-tree {
+  position: absolute !important;
+  z-index: 1;
+  width: 80%;
+  padding: 0%;
+  top:0%;
+}
+

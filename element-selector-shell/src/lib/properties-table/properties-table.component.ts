@@ -298,4 +298,11 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
     }
     return measureUnit;
   }
+
+  alert() {
+    let a = document.getElementsByTagName(
+      'contentselectorworkspacenew-loading-screen'
+    ) as HTMLCollectionOf<HTMLElement>;
+    a[3].style.display = 'none';
+  }
 }
