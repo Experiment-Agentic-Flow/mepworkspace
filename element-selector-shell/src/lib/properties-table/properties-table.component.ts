@@ -24,8 +24,6 @@ import {
 })
 export class PropertiesTableComponent implements OnInit, OnDestroy {
   url: string;
-  appearLoading = true;
-
   selectableProperties: SelectableProperties = {};
   selectedItems: { [propertyName: string]: SelectableItem } = {};
   selectedItem: { value: SelectableItem; property: string };
