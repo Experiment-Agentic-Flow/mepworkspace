@@ -6,7 +6,7 @@ import { Subscription } from 'rxjs';
 import * as fromESShellAction from './../+state/es-shell.actions';
 
 @Component({
-  selector: 'contentselectorworkspacenew-tree-view',
+  selector: 'app-tree-view',
   templateUrl: './tree-view.component.html',
   styleUrls: ['./tree-view.component.scss']
 })
@@ -47,7 +47,7 @@ export class TreeViewComponent implements OnInit, OnDestroy {
 
   /**
    * Selects item
-   * @param event
+   * @param event:any
    */
   selectItem(event) {
     const itemData = event.itemData;
@@ -68,7 +68,7 @@ export class TreeViewComponent implements OnInit, OnDestroy {
 
   /**
    * Places generic manufacturer
-   * @param manufacturers
+   * @param manufacturers: Array<Manufacturer>
    * @returns generic manufacturer
    */
   private placeGenericManufacturer(
