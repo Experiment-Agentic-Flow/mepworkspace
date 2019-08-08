@@ -113,6 +113,10 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
             if (update.item === this.item) {
                 if (update.fieldName === this.nameof<Item>("id")) {
                     this.itemWasCreated();
+                } else if (update.fieldName === "costs.costCenterId") {
+                    Object.keys(this.item.costs).forEach(key => {
+                        this.itemRow.costItemUpdatedSubject.next({item: this.item.costs[key], fieldName: update.fieldName}); 
+                    });
                 }
             }
         },

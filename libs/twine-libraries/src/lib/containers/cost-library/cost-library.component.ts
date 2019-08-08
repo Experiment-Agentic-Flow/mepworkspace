@@ -147,6 +147,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
               this.library.costCenters.push(ccVM);
               // Tell CC panel
               this.chipPanelService.chipAdded.emit({panelId: "panelCostCenters", vm: ccVM});
+              // and expanded
+              if (this.library.costCenters.length == 1)
+              {
+                this.itemsContainerComponent.costCenterSwitched(ccVM, undefined);
+              }
             },
             error => {
               // TODO: Show error to user?
@@ -368,14 +373,14 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
   
   removeCostCenter(id: string) {
-    const cc = this.library.costCenters.firstOrDefault(c => c.id === id);
-    if (!cc) return;
+    const cc = this.library.costCenters.mustFind(c => c.id === id);
 
     if (this.library.costCenters.length > 1) {
       this.costCenterService.delete(id).subscribe(
         () => {
-          this.itemsContainerComponent.costCenterDeleted(cc.name);
           this.library.costCenters.remove(cc);
+          this.itemsContainerComponent.costCenterDeleted(cc.name);
+          
           this.chipPanelService.chipRemoved.emit({panelId: "panelCostCenters", dataId: id});
         },
         error => console.log("Error deleting cost center", error)
@@ -386,6 +391,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         () => {
           this.library.costCenters.remove(cc);
           this.chipPanelService.chipRemoved.emit({panelId: "panelCostCenters", dataId: cc.id});
+          this.itemsContainerComponent.costCenterSwitched(undefined, cc.name);
 
           const patch = new JsonPatch();
           patch.replace("/enablePricing", false);

@@ -93,12 +93,24 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
                 this.dataEntryLogics.forEach(logic => {
                     if ( ! update.fieldName || update.fieldName === logic.dataEntryInfo.fieldName)
                         logic.update(this.costItem[logic.dataEntryInfo.fieldName]);
-                });           
+                });
+                
+                console.log("initFromUpdated", update.fieldName)
+                if (update.fieldName === "costs.costCenterId") {
+                    this.setLabel();
+                    console.log("initFromUpdated", this.label, this.costCenter)
+                }
             }
         },
         error => {
             console.log(error);
         });
+    }
+
+    private setLabel() {
+        this.label = this.costType.name;
+        if (this.costCenter)
+            this.label += " (" + this.costCenter.name + ")";
     }
 
     initFromInputs() {
@@ -110,16 +122,9 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
             this.costCenter = this.costItem.costCenter;
 
             this.columnInfos = ItemFormCostRowColumns.getColumnInfosForCostType(this.costType);
-
-            const costTypeName = this.costType.name;
-            const costTypeCode = this.costType.code;
-
             this.hasProductivity = this.costTypeHasProductivity(this.costType);
 
-            this.label = costTypeName;
-            if (this.costCenter)
-                this.label += " (" + this.costCenter.name + ")";
-
+            this.setLabel();
             this.iconName = this.costType.iconName;
 
             const entries: DataEntryInfo[] = [];
