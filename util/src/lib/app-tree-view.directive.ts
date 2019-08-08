@@ -1,3 +1,4 @@
+// Copyright (c) Trimble Inc. All rights reserved.
 import { Directive, HostListener, ContentChild } from '@angular/core';
 import { DxTreeViewComponent } from 'devextreme-angular';
 

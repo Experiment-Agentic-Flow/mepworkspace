@@ -1,3 +1,4 @@
+// Copyright (c) Trimble Inc. All rights reserved.
 import { NgModule, ErrorHandler } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ElementSelectorShellComponent } from './element-selector-shell/element-selector-shell.component';
@@ -73,4 +74,4 @@ export function HttpLoaderFactory(httpClient: HttpClient) {
   ],
   exports: [ElementSelectorShellComponent]
 })
-export class EsElementSelectorShellModule { }
+export class EsElementSelectorShellModule {}

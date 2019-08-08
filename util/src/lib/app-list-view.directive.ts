@@ -1,3 +1,4 @@
+// Copyright (c) Trimble Inc. All rights reserved.
 import { Directive, ContentChild } from '@angular/core';
 import { DxListComponent } from 'devextreme-angular';
 
