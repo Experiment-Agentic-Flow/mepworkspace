@@ -14,19 +14,24 @@ import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
   styleUrls: ['./wbs-items-container.component.scss']
 })
 export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
+  // To find child wbs collection
   @Input() childInputLevels: WbsVM[];
   @Input() hierarchyLevelsApplied: number;
   @Input() isNewLevel: Boolean;
+  // wbs hierarchies
   @Input() wbsHierarchies;
+  // wbs type table
   @Input() wbsType;
 
   public description: TextInputLogic;
-  public hierarchyLevelsGroupObj: WbsVM;
+  // Object to assign wbs children to collection
+ public hierarchyLevelsGroupObj: WbsVM;
   public focusHelper = new FocusHelper();
 
+  // wbs type table data
   wbsTypeData: any;
   moreMenuItems: DropdownItem[] = [];
-  wbsData: WbsVM[] = [];
+  // wbs items collections
   levels: WbsVM[] = [];
   levelGroup: WbsVM[] = [];
 
@@ -75,9 +80,8 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
 
   addLevelOne() {
     var isNewRowExists = this.levels.find(x => x.isNewParentWbs);
-    if (isNewRowExists)
-    return;   
-    
+    if (isNewRowExists) return;
+
     let wbsLevelOne = this.createInitalWbsLevels();
     let newWbsObj = new WbsVM();
     this.levels.push(wbsLevelOne[0]);

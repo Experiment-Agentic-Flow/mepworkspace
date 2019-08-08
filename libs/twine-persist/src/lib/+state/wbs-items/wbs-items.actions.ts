@@ -1,5 +1,4 @@
 import { Action } from '@ngrx/store';
-import { WbsItem } from './wbs-items.reducer';
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 import { JsonPatch } from '../../CrudService';
 
@@ -30,7 +29,7 @@ export class WbsItemsLoadError implements Action {
 
 export class WbsItemsLoaded implements Action {
   readonly type = WbsItemsActionTypes.WbsItemsLoaded;
-  constructor(public payload: WbsItem[]) {}
+  constructor(public payload: WbsDto[]) {}
 }
 
 //Create WbsItem

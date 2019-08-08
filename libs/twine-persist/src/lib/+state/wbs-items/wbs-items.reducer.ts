@@ -13,6 +13,13 @@ export const WBSITEMS_FEATURE_KEY = 'wbsItems';
 /* tslint:disable:no-empty-interface */
 export interface WbsItem {
   id: string;
+  libraryId: string;
+  code: string;
+  name: string;
+  quantity: string;
+  unit: string;
+  parentWorkBreakDownId: string;
+  workBreakDownTypeId: string;
 }
 
 export interface WbsItemsState {
