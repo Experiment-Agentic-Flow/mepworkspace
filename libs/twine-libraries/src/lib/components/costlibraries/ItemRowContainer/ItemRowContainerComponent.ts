@@ -170,7 +170,8 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     onExpandCollapseClick() {
-        if (this.itemRow.item.isNewRow) return;
+        if (this.itemRow.item.isNewRow || this.itemRow.errorIds.length)
+            return;
         
         //this.isExpanded = !this.isExpanded;
         //this.selected.item = this.isExpanded ? this.item : null;
