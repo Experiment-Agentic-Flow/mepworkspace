@@ -1,7 +1,7 @@
 export enum MeasureUnit {
-  DN,
+  none,
   m,
   mm,
   inch,
-  none
+  DN
 }
