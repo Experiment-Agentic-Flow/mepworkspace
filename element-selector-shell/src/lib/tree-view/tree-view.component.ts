@@ -1,3 +1,4 @@
+// Copyright (c) Trimble Inc. All rights reserved.
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import * as fromESState from '../+state/es-shell.reducer';
 import { Manufacturer } from '@contentselectorworkspacenew/shared/data-access-msds';
