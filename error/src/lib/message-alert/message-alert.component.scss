@@ -4,15 +4,14 @@
     bottom: 20px;
     right:20px;
     min-width: 700px;
-    border-radius: 15px;
-    opacity: 0.75;
+    // border-radius: 15px;
+    opacity: 0.9;
     color: black;
     &.error {
         background: red;
     }
     &.warning{
         background: orange;
-        
     }
 
 }
@@ -39,4 +38,6 @@
 
 .alert-link{
     color: black;
+    font-weight: 500;
+    text-decoration: underline
 }
