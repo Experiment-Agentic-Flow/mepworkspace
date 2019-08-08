@@ -6,7 +6,7 @@ import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 import { WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
-import { HierarchyLevel } from '../../costlibraries/wbs-create/wbs-create.component';
+import { WbsItemsFacade } from '@hcworkspace/twine-persist';
 
 @Component({
   selector: 'wbs-item-row',
@@ -16,25 +16,27 @@ import { HierarchyLevel } from '../../costlibraries/wbs-create/wbs-create.compon
 export class WbsItemRowComponent implements OnInit {
   @Input() wbs: WbsVM;
   @Input() moreMenuItems: DropdownItem[];
-
-  @Input() wbsLevel: HierarchyLevel;
+  @Input() wbsLevel: WbsVM;
+  @Input() hierarchyCount: number;
+  @Input() wbsType;
 
   @Output() onNewRow = new EventEmitter<string>();
   @Output() onUpdatedRow = new EventEmitter<WbsVM>();
   @Output() onMoreMenu = new EventEmitter<string>();
+  @Output() childLevels = new EventEmitter<any>();
 
   public allWbses: WbsVM[];
   public description: TextInputLogic;
   public code: TextInputLogic;
-  moreItems: DropdownItem[] = [];
   public units: MockUnits[] = [];
   public wbsDescriptionMaxLength = WbsDto.constraints.name.maxLength;
   public wbsDescriptionMinLength = WbsDto.constraints.name.minLength;
   public wbsCodeMaxLength = WbsDto.constraints.code.maxLength;
+  moreItems: DropdownItem[] = [];
+  deleteText: string = '';
+  isExpanded: boolean = true;
 
-  @Output() childLevels = new EventEmitter<any>();
-
-  constructor() {
+  constructor(private wbsItemsFacade: WbsItemsFacade) {
     this.description = new TextInputLogic();
     this.code = new TextInputLogic();
     this.description.validateKey = () => this.validateDescriptionKey();
@@ -46,6 +48,9 @@ export class WbsItemRowComponent implements OnInit {
     sampleUnits = new MockUnits();
     sampleUnits.name = 'Unit 2';
     this.units.push(sampleUnits);
+    this.wbsItemsFacade.allWbsItems$.subscribe(results => {
+      this.allWbses = results.map(dto => { const wbs = new WbsVM(); wbs.loadFromDto(dto); return wbs; });
+    });
   }
 
   ngOnInit() {
@@ -54,52 +59,127 @@ export class WbsItemRowComponent implements OnInit {
     this.moreItems.push(moreMenuItems);
   }
 
+  get moreMenuItemsToDisplay(): DropdownItem[] {
+    const available: DropdownItem[] = [];
+
+    const deleteEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
+    available.push(deleteEntry);
+
+    return available;
+  }
+
+  moreClicked(key: string){ 
+    this.onMoreMenu.emit(key);
+  }
+
+  private _keyCantDeleteModal: string = '#cantDeleteModal';
+
+  //To display popup
+  showDeletePopup() {
+    this._keyCantDeleteModal = '#cantDeleteModal';
+    this._keyCantDeleteModal = this._keyCantDeleteModal + this.wbs.id;
+    $(this._keyCantDeleteModal).show();
+  }
+
+  //To hide delete popup
+  hideDeletePopup() {
+    $(this._keyCantDeleteModal).hide();
+    this.value = '';
+  }
+
+  //Deleting wbs
+  deleteWbsTypes() {}
+
+  //Enable or disable delete button in the popup
+  get deleteButtonDisabled() {
+    // TODO: LOC
+    if (this.value == 'delete') return false;
+    else if (this.value! == 'delete' || this.hasValue || this.value.trim() == '') return true;
+  }
+
+  // To hold value from inputs
+  get value() {
+    return this.deleteText.toLowerCase();
+  }
+  set value(val: string) {
+    this.deleteText = val;
+  }
+
+  get hasValue(): boolean {
+    return this.value != undefined && this.value.length > 0;
+  }
+
   applyNameChanges() {
     this.SaveOrUpdate();
   }
 
-  validateChanges(): boolean {
-    // Description
-    if (this.description.hasError) {
-      return false;
+  validateDescChanges(): boolean {
+    if (this.description.hasValue) {
+      if (this.description.hasError) {
+        return false;
+      }
+
+      if (this.description.value == undefined) return false;
+      const desc = this.description.value.trim();
+
+      if (this.code == undefined) {
+        return false;
+      }
+
+      if (desc.length == 0) return false;
     }
+    return true;
+  }
 
-    if (this.description.value == undefined) return false;
-    const desc = this.description.value.trim();
+  validateCodeChanges(): boolean {
+    if (this.code.hasValue) {
+      if (this.code.hasError) {
+        return false;
+      }
 
-    if (desc.length == 0) return false;
+      if (this.code.value == undefined) return false;
+      const code = this.code.value.trim();
 
-    // Code
-    if (this.code.hasError) {
-      return false;
+      if (this.description == undefined) {
+        return false;
+      }
+
+      if (code.length == 0) return false;
     }
-
-    if (this.code.value == undefined) return false;
-    const code = this.code.value.trim();
-
-    if (code.length == 0) return false;
     return true;
   }
 
   SaveOrUpdate() {
-    if (!this.validateChanges()) {
+    if (!this.validateDescChanges() || !this.validateCodeChanges()) {
       return;
     }
+    if (this.description.hasValue) {
+      var desc = this.description.value.trim();
+    }
+    if (this.code.hasValue) {
+      var code = this.code.value.trim();
+    }
 
-    const desc = this.description.value.trim();
-    const code = this.code.value.trim();
+    if (this.description.hasValue && this.code.hasValue) {
+      if (this.isNewRow) {
+        const wbsDto = new WbsDto();
+        wbsDto.name = desc;
+        wbsDto.code = code;
 
-    if (this.isNewRow) {
-      const wbsDto = new WbsDto();
-      wbsDto.name = desc;
-      wbsDto.code = code;
+        // TODO: Should pass wbs type id with out any condition
+        if (this.wbsType) {
+          wbsDto.workBreakDownTypeId = this.wbsType.workBreakDownTypeId;
+        }
+        this.wbsItemsFacade.createWbsItem(wbsDto);
+        this.wbsItemsFacade.createdId$.subscribe(createdId => {
+          if (createdId && this.wbs.id == null) this.wbs.id = createdId.toString();
+        });
 
-      //TODO: save wbs
-
-      this.onNewRow.emit(this.wbs.id);
-    } else {
-      const nameof = <T>(name: keyof T) => name;
-      this.applyChanges(this.description, nameof<WbsDto>('name'));
+        this.onNewRow.emit(this.wbs.id);
+      } else {
+        const nameof = <T>(name: keyof T) => name;
+        this.applyChanges(this.description, nameof<WbsDto>('name'));
+      }
     }
   }
 
@@ -108,7 +188,7 @@ export class WbsItemRowComponent implements OnInit {
       return;
     }
 
-    if (!this.validateChanges()) {
+    if (!this.validateDescChanges()) {
       return;
     }
 
@@ -137,32 +217,6 @@ export class WbsItemRowComponent implements OnInit {
     //TODO: update wbs
 
     this.onUpdatedRow.emit(this.wbs);
-  }
-
-  get moreMenuItemsToDisplay(): DropdownItem[] {
-    const available: DropdownItem[] = [];
-    const canDelete = !(this.wbs.pendingDelete || this.wbs.pendingDuplicate);
-    const canDuplicate = !(this.wbs.isNewParentWbs || this.wbs.pendingDelete || this.wbs.pendingDuplicate);
-
-    if (canDuplicate) {
-      const duplicateEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Duplicate);
-      available.push(duplicateEntry);
-    }
-
-    if (this.allWbses.length > 1 || this.wbs.isNewParentWbs) {
-      if (canDelete) {
-        const deleteEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
-        available.push(deleteEntry);
-      }
-    }
-    return available;
-  }
-
-  moreClicked(key: string) {
-    if (this.wbs.isNewParentWbs && key != MoreKeys.Delete) return;
-
-    if (this.wbs.isLocked && key == MoreKeys.Delete) return;
-    this.onMoreMenu.emit(key);
   }
 
   validateDescriptionKey(): boolean {
@@ -259,9 +313,9 @@ export class WbsItemRowComponent implements OnInit {
 
   get getColor() {
     if (this.isNewRow) {
-      return 'rgb(207, 225, 238)';
+      return 'white';
     } else {
-      return '';
+      return '#eaeaef';
     }
   }
 
@@ -274,7 +328,16 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   addChildLevels() {
-    this.childLevels.emit();
+    this.childLevels.emit(this.wbsLevel);
+  }
+
+  onExpandCollapseClick() {
+    this.isExpanded = !this.isExpanded;
+  }
+
+  getPaddingBasedOnLevels(levelNo: number): number {
+    let indexLevelNo = levelNo + 1;
+    return indexLevelNo * 10;
   }
 }
 

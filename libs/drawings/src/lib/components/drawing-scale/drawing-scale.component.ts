@@ -41,8 +41,8 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
   activeScale: Scale;
   selectedScale: Scale;
   calibrationStarted = false;
-  @ViewChild('scaleSelectBox') scaleSelectBox;
-  @ViewChild('unitOfMeasureSelectBox') unitOfMeasureSelectBox;
+  @ViewChild('scaleSelectBox', { static: false }) scaleSelectBox;
+  @ViewChild('unitOfMeasureSelectBox', { static: false }) unitOfMeasureSelectBox;
 
   knownLength = {
     value: 0,

@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from "@angular/core/testing"
 import { RouterTestingModule } from "@angular/router/testing"
-import { MatIconModule } from "@angular/material"
+import { MatIconModule } from "@angular/material/icon";
 import { TestHelper } from "../../../test/TestHelper"
 import { SecondaryButtonComponent } from "./SecondaryButtonComponent"
 

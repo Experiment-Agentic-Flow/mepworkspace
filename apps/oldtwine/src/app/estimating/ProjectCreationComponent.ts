@@ -40,7 +40,7 @@ import { LegacyTwineConfigService, LegacyTwineConfig } from "../../legacyTwineCo
     }
 })
 export class ProjectCreationComponent extends ProjectCreationLogic implements OnInit {
-    @ViewChild(ErrorMessagesComponent) errorMessagesComponent: ErrorMessagesComponent;
+    @ViewChild(ErrorMessagesComponent, { static: true }) errorMessagesComponent: ErrorMessagesComponent;
 
     // See https://stackoverflow.com/questions/4908171/how-to-show-local-picture-in-web-page for showing local picture in web page
     private readonly _reader = new FileReader();

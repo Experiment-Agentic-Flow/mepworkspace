@@ -12,7 +12,7 @@ import { SelectedItemDataSourceComponent } from "../../data-sources/selected-ite
 })
 export class SimpleTextInputWithAutoSuggestOptionsComponent {
   
-  @ViewChild('input', {read: ElementRef}) input: ElementRef
+  @ViewChild('input', { read: ElementRef, static: false }) input: ElementRef
 
   @Input() id: string;
 

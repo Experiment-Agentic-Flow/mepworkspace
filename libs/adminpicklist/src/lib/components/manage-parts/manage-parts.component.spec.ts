@@ -7,6 +7,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CommonModule } from '@angular/common';
 import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { LogsFacade } from '@hcworkspace/logger';
 @Component({ selector: 'mep-search-item', template: '' })
 class MepSearchItemDoubleComponent {
   @Input() system;
@@ -20,6 +21,13 @@ describe('ManagePartsComponent', () => {
   let subject: ManagePartsComponent;
   beforeEach(async(() => {
 
+    const logsFacade: LogsFacade = <any> {
+      get allLogs$() {return;},
+      loadUserLogs() {},
+      saveLog(op, msg) {}
+    }
+
+
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, CommonModule, DevextremeTestDoublesModule],
       declarations: [
@@ -28,6 +36,7 @@ describe('ManagePartsComponent', () => {
       ],
       providers: [
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => { }, pipe: () => { } }) },
+        { provide: LogsFacade, useFactory: () => logsFacade},
         { provide: PersistConfigService, useValue: {} },
       ]
     }).compileComponents();
