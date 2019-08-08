@@ -96,7 +96,7 @@ const treeViewReducer = createReducer(
   initialTreeViewState,
   on(ESActions.loadManufacturersSuccess, (state, { manufacturers }) => ({
     ...state,
-    manufacturers: manufacturers
+    manufacturers: manufacturers ? manufacturers : []
   })),
   on(ESActions.LoadFail, (state, { newError }) => ({
     ...state,
@@ -106,19 +106,30 @@ const treeViewReducer = createReducer(
 
 const filtersReducer = createReducer(
   initialFiltersState,
-  on(ESActions.changeDiscipline, (state, { newDiscipline }) => ({
-    ...state,
-    discipline: newDiscipline
-  })),
-  on(ESActions.changeFitting, (state, { newFitting }) => ({
-    ...state,
-    fitting: newFitting
-  })),
-  on(ESActions.changeProductLine, (state, { newSelectedProductLine }) => ({
-    ...state,
-    selectedProductLine: newSelectedProductLine
-  })),
-  on(ESActions.InitiliazeTreeView, state => ({ ...state }))
+  on(
+    ESActions.changeDiscipline,
+    (state, { newDiscipline }): FiltersState => ({
+      ...state,
+      discipline: newDiscipline ? newDiscipline : state.discipline
+    })
+  ),
+  on(
+    ESActions.changeFitting,
+    (state, { newFitting }): FiltersState => ({
+      ...state,
+      fitting: newFitting ? newFitting : state.fitting
+    })
+  ),
+  on(
+    ESActions.changeProductLine,
+    (state, { newSelectedProductLine }): FiltersState => ({
+      ...state,
+      selectedProductLine: newSelectedProductLine
+        ? newSelectedProductLine
+        : state.selectedProductLine
+    })
+  ),
+  on(ESActions.InitiliazeTreeView, (state): FiltersState => ({ ...state }))
 );
 
 const selectablePropertiesReducer = createReducer(
