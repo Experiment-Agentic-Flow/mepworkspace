@@ -15,17 +15,21 @@ import { Key } from 'wijmo/wijmo';
   styleUrls: ['./wbs-item-row.component.scss']
 })
 export class WbsItemRowComponent implements OnInit {
-  @Input() wbs: WbsVM;
   @Input() moreMenuItems: DropdownItem[];
-  @Input() wbsLevel: WbsVM;
   @Input() hierarchyCount: number;
+  // wbs type
   @Input() wbsType;
+  @Input() wbsLevel;
+  // wbs item object
+  @Input() wbs: WbsVM;
 
   @Output() onNewRow = new EventEmitter<string>();
   @Output() onUpdatedRow = new EventEmitter<WbsVM>();
   @Output() onMoreMenu = new EventEmitter<string>();
+  // childLevels to notify parent event (wbsItemsContainer)
   @Output() childLevels = new EventEmitter<any>();
 
+  // wbs items collection
   public allWbses: WbsVM[];
   public description: TextInputLogic;
   public code: TextInputLogic;
@@ -33,10 +37,11 @@ export class WbsItemRowComponent implements OnInit {
   public wbsDescriptionMaxLength = WbsDto.constraints.name.maxLength;
   public wbsDescriptionMinLength = WbsDto.constraints.name.minLength;
   public wbsCodeMaxLength = WbsDto.constraints.code.maxLength;
+  public wbsCodeMinLength = WbsDto.constraints.code.maxLength;
+
   moreItems: DropdownItem[] = [];
   deleteText: string = '';
   isExpanded: boolean = true;
-  public wbsCodeMinLength = WbsDto.constraints.code.maxLength;
   enableOrDisableLevel: boolean = false;
 
   constructor(private wbsItemsFacade: WbsItemsFacade) {
@@ -46,7 +51,15 @@ export class WbsItemRowComponent implements OnInit {
     this.code.validateBlur = () => this.validateCodeBlur();
     this.description.validateKey = () => this.validateDescriptionKey();
     this.description.validateBlur = () => this.validateDescriptionBlur();
+    this.wbsItemsFacade.allWbsItems$.subscribe(results => {
+      this.allWbses = results.map(dto => {
+        const wbsItem = new WbsVM();
+        wbsItem.loadFromDto(dto);
+        return wbsItem;
+      });
+    });
 
+    // Mock units data
     let sampleUnits = new MockUnits();
     sampleUnits.name = 'Unit 1';
     this.units.push(sampleUnits);
@@ -101,11 +114,12 @@ export class WbsItemRowComponent implements OnInit {
     else if (this.value! == 'delete' || this.hasValue || this.value.trim() == '') return true;
   }
 
-  get validateTextInput() : boolean {
-    if(this.code.hasError || !this.code.hasValue){
-    return true;}
-    else {
-    return false;}
+  get validateTextInput(): boolean {
+    if (this.code.hasError || !this.code.hasValue) {
+      return true;
+    } else {
+      return false;
+    }
   }
 
   // To hold value from inputs
@@ -308,7 +322,7 @@ export class WbsItemRowComponent implements OnInit {
     return true;
   }
 
-   validateCodeBlur(): boolean {
+  validateCodeBlur(): boolean {
     if (!this.code.hasValue || this.code.value.trim() == '') {
       this.code.errorCode = 'FieldDataError_FieldIsRequired';
       return false;
@@ -362,8 +376,7 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   addChildLevels() {
-    if(this.code.hasError || this.description.hasError)
-    return;
+    if (this.code.hasError || this.description.hasError) return;
 
     this.childLevels.emit(this.wbsLevel);
   }
@@ -373,7 +386,7 @@ export class WbsItemRowComponent implements OnInit {
       this.addChildLevels();
     }
   }
-  
+
   onExpandCollapseClick() {
     this.isExpanded = !this.isExpanded;
   }
