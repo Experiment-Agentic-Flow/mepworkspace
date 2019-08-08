@@ -20,6 +20,7 @@ export interface ErrorState {
 }
 
 
+// interfaces
 export interface TreeViewState {
   manufacturers: Manufacturer[];
   error: any;
@@ -44,6 +45,7 @@ export const initialErrorState: ErrorState = {
 };
 
 
+// initial states
 export const initialTreeViewState: TreeViewState = {
   manufacturers: [],
   error: null
@@ -111,7 +113,7 @@ const treeViewReducer = createReducer(
   initialTreeViewState,
   on(ESActions.loadManufacturersSuccess, (state, { manufacturers }) => ({
     ...state,
-    manufacturers: manufacturers
+    manufacturers
   })),
   on(ESActions.LoadFail, (state, { newError }) => ({
     ...state,
@@ -142,15 +144,15 @@ const selectablePropertiesReducer = createReducer(
     ESActions.loadSelectablePropertiesContentSuccess,
     (state, { selectablePropertiesContent, components }) => ({
       ...state,
-      selectablePropertiesContent: selectablePropertiesContent,
-      components: components
+      selectablePropertiesContent,
+      components
     })
   ),
   on(
     ESActions.loadSelectablePropertiesHeaderSuccess,
     (state, { selectablePropertiesHeader }) => ({
       ...state,
-      selectablePropertiesHeader: selectablePropertiesHeader,
+      selectablePropertiesHeader,
       selectablePropertiesContent: {}
     })
   ),
@@ -158,7 +160,7 @@ const selectablePropertiesReducer = createReducer(
     ESActions.foundTrimbleId,
     (state, { trimbleId }): SelectablePropertiesState => ({
       ...state,
-      trimbleId: trimbleId
+      trimbleId
     })
   )
 );
@@ -172,6 +174,7 @@ export function reducerError(
 }
 
 
+// reducers
 export function reducerFilters(
   state: FiltersState | undefined,
   action: Action
