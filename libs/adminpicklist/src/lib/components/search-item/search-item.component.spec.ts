@@ -1,10 +1,11 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SearchItemComponent } from './search-item.component';
-import { PersistConfigService, MeasurementSystem, ContextSetting, FittingDataFilter, SearchResultsViewModel, SystemOrder, ContentDataService } from '@hcworkspace/persist';
+import { PersistConfigService, MeasurementSystem, ContextSetting, FittingDataFilter, SearchResultsViewModel, SystemOrder, ContentDataService, TicksheetService } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { of } from 'rxjs';
+import { LogsFacade } from '@hcworkspace/logger';
 
 describe('SearchItemComponent', () => {
   let subject: SearchItemComponent;
@@ -12,8 +13,14 @@ describe('SearchItemComponent', () => {
 
   beforeEach(async(() => {
 
-    const ticksheetStub = <any>{
-      getContentData(body: FittingDataFilter) { return of()}
+    const logsFacade: LogsFacade = <any> {
+      get allLogs$() {return;},
+      loadUserLogs() {},
+      saveLog(op, msg) {}
+    }
+
+    const ticksheetStub = <any>{ 
+      searchBuildingData(body: FittingDataFilter) { return of()}
     };
 
     TestBed.configureTestingModule({
@@ -27,6 +34,8 @@ describe('SearchItemComponent', () => {
         Store,
         { provide: PersistConfigService, useValue: {} },
         { provide: ContentDataService, useFactory: () => ticksheetStub},
+        { provide: LogsFacade, useFactory: () => logsFacade},
+        { provide: TicksheetService, useFactory: () => ticksheetStub},
       ]
     })
       .compileComponents();
