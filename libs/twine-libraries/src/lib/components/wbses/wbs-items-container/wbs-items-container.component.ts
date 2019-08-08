@@ -58,10 +58,8 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     hierarchyInitalLevel.name = this.wbsHierarchies.map(i => i.name)[0];
     const hierarchyLevelsGroupObj = new WbsVM();
     hierarchyLevelsGroupObj.childrenLevels = this.levels;
-
     this.levelGroup.push(hierarchyLevelsGroupObj);
     this.wbsItemsFacade.allWbsItems$.subscribe(results =>{
-      //this.levels =[];
       results.forEach(result => {
         let wbs = new WbsVM();
         wbs.loadFromDto(result);
@@ -69,9 +67,9 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
       });
     })
 
-    // if (this.wbsType) {
-    //   this.wbsTypeData = this.wbsType;
-    // }
+    if (this.wbsType) {
+      this.wbsTypeData = this.wbsType;
+    }
   }
 
   createInitalWbsLevels(): WbsVM[] {
