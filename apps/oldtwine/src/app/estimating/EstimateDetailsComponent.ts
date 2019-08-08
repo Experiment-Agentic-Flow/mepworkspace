@@ -39,7 +39,7 @@ export class EstimateDetailsComponent extends EstimateCreationLogic implements O
     private _estimateDetails: EstimateDto;
     private questions: SmartCategoryQuestionDto[];
     private _answers: SmartCategoryAnswerDto[];
-    @ViewChild(ErrorMessagesComponent) errorMessagesComponent: ErrorMessagesComponent;
+    @ViewChild(ErrorMessagesComponent, { static: false }) errorMessagesComponent: ErrorMessagesComponent;
     @Input() postUpdatedEstimate: BehaviorSubject<EstimateDto>;
     message: string;
     error: string;

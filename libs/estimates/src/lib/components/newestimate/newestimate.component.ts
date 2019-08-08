@@ -13,7 +13,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 })
 export class NewestimateComponent implements OnInit, OnDestroy {
   alive = true;
-  @ViewChild(DxFormComponent) estimateForm: DxFormComponent;
+  @ViewChild(DxFormComponent, { static: true }) estimateForm: DxFormComponent;
   authState: Observable<AuthState>;
 
   estimateIdIsUnique: false;

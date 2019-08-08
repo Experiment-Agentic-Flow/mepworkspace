@@ -5,6 +5,7 @@ import { SvgObjectsComponent } from './svg-objects.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
+import { LogsFacade } from '@hcworkspace/logger';
 
 describe('SvgObjectsComponent', () => {
   let component: SvgObjectsComponent;
@@ -12,11 +13,19 @@ describe('SvgObjectsComponent', () => {
   let toolsService: ToolsService;
 
   beforeEach(async(() => {
+
+    const logsFacade: LogsFacade = <any> {
+      get allLogs$() {return;},
+      loadUserLogs() {},
+      saveLog(op, msg) {}
+    }
+
     TestBed.configureTestingModule({
       declarations: [ SvgObjectsComponent ],
       imports:[HttpClientTestingModule],
       providers: [
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
+        { provide: LogsFacade, useFactory: () => logsFacade},
         {provide: PersistConfigService, useValue: {}},
 
       ]

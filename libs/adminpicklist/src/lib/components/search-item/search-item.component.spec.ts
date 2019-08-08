@@ -5,12 +5,21 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { of } from 'rxjs';
+import { LogsFacade } from '@hcworkspace/logger';
 
 describe('SearchItemComponent', () => {
   let subject: SearchItemComponent;
   let fixture: ComponentFixture<SearchItemComponent>;
 
   beforeEach(async(() => {
+
+    const logsFacade: LogsFacade = <any> {
+      get allLogs$() {return;},
+      loadUserLogs() {},
+      saveLog(op, msg) {}
+    }
+
+
 
     const ticksheetStub = <any>{ 
       searchBuildingData(body: FittingDataFilter) { return of()}
@@ -26,6 +35,7 @@ describe('SearchItemComponent', () => {
       providers: [
         Store,
         { provide: PersistConfigService, useValue: {} },
+        { provide: LogsFacade, useFactory: () => logsFacade},
         { provide: TicksheetService, useFactory: () => ticksheetStub},
       ]
     })
