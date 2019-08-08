@@ -6,7 +6,7 @@
         [id]="'wbs-item-row-' + level.name"
         [wbs]="level"
         [wbsLevel]="level"
-        [wbsType]="level"
+        [wbsType]="wbsTypeData"
         [hierarchyCount]="hierarchyLevelsApplied"
         [moreMenuItems]="moreMenuItems"
         (onMoreMenu)="moreClicked($event, level)"
@@ -45,10 +45,14 @@
         <div id="confirm-cancel-delete" class="modal-footer flex-row d-flex justify-content-between">
           <primary-button text="CANCEL" (onButton)="hideDeletePopup()" isButtonMedium="true" isColorChanged="true"
             width="112px" height="32px" borderRadius="2px"></primary-button>
-          <primary-button text="DELETE" [disabled]="deleteButtonDisabled" (onButton)="deleteCostLibrary(level)"
+          <primary-button text="DELETE" [disabled]="deleteButtonDisabled" (onButton)="deleteWbsTypes(level)"
             isButtonMedium="true" width="112px" height="32px" borderRadius="2px"></primary-button>
         </div>
       </div>
     </div>
   </div>
 </div>
+
+<ng-container>
+  <span hidden id="WbsItemsContainerComponent_WbsDeleted" i18n="Snackbar message for Wbs Items deletion@@WbsItemsContainerComponent_WbsDeleted">Wbs Items successfully deleted</span>
+</ng-container> 
