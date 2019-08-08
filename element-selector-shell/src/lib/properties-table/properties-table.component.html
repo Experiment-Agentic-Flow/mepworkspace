@@ -15,8 +15,10 @@
       [dataSource]="selectableProperties[prop.propertyName]"
       [searchEnabled]="true"
       selectionMode="single"
+      indicateLoading="false"
       searchMode="startsWith"
       displayExpr="displayValue"
+      (onContentReady)='alert()'
       searchExpr="value"
       [noDataText]="
         isNotPlsSelected(prop.propertyName) ? noPlsMessage : noResultsMessage
