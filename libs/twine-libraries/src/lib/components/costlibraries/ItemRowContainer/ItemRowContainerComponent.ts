@@ -35,6 +35,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
     @Input() selectedChipWbsTypes: WbsTypeVM[];
     @Input() expanded: Expanded;
     @Input() itemRow: ItemRow;
+    @Input() hidden: boolean;
     //@Input() item: Item;
     @Input() itemColumnInfos: {fieldName: string, width: string}[];  //optional
     @Input() testItemUniqueItemCode: {exists: (value: string) => boolean};
@@ -92,8 +93,6 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
         this.item = undefined;
         if (this.itemRow)
             this.item = this.itemRow.item;
-
-        //this.systemCostTypes = this.library.systemCostTypes;
     }
 
     unsubscribeUpdated() {
