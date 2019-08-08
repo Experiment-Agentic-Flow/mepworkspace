@@ -1,4 +1,3 @@
-<button class="btn" (click)="triggerBtnView()">Lists</button>
 <div class="row no-wrap">
   <div
     class="property-container"
@@ -30,7 +29,6 @@
         <div>{{ data.displayValue }}</div>
       </div>
     </dx-list>
-
     <dx-tooltip
       target="#property{{ i }}"
       showEvent="dxhoverstart"
@@ -40,5 +38,8 @@
         {{ prop.translationKey | translate }}
       </div>
     </dx-tooltip>
+    <contentselectorworkspacenew-loading-screen
+      id="loading"
+    ></contentselectorworkspacenew-loading-screen>
   </div>
 </div>
