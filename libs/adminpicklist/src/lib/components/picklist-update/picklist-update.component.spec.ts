@@ -5,6 +5,7 @@ import { MeasurementSystem, SystemOrder, ItemService, PersistConfigService } fro
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
+import { LogsFacade } from '@hcworkspace/logger';
 
 describe('PicklistUpdateComponent', () => {
   let subject: PicklistUpdateComponent;
@@ -12,6 +13,13 @@ describe('PicklistUpdateComponent', () => {
   let storeStub: Store<any>;
  
   beforeEach(async(() => {
+
+    const logsFacade: LogsFacade = <any> {
+      get allLogs$() {return;},
+      loadUserLogs() {},
+      saveLog(op, msg) {}
+    }
+
     storeStub = <any>{ select() { return of(); }, dispatch() {}, pipe() {} };
      
     TestBed.configureTestingModule({
@@ -22,6 +30,7 @@ describe('PicklistUpdateComponent', () => {
       declarations: [PicklistUpdateComponent],
       providers: [
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => { }, pipe: () => { } }) },
+        { provide: LogsFacade, useFactory: () => logsFacade},
         { provide: PersistConfigService, useValue: {} },
       ]
     })

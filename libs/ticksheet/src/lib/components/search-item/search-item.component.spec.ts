@@ -5,6 +5,7 @@ import { PersistConfigService, TicksheetService, SearchResultsViewModel } from '
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { LogsFacade } from '@hcworkspace/logger';
 
 describe('SearchItemComponent', () => {
   let component: SearchItemComponent;
@@ -33,6 +34,13 @@ describe('SearchItemComponent', () => {
   };
 
   beforeEach(async(() => {
+
+    const logsFacade: LogsFacade = <any> {
+      get allLogs$() {return;},
+      loadUserLogs() {},
+      saveLog(op, msg) {}
+    }
+
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
@@ -41,6 +49,7 @@ describe('SearchItemComponent', () => {
       declarations: [ SearchItemComponent ],
       providers: [
         { provide: TicksheetService, useFactory: () => ticksheetService},
+        { provide: LogsFacade, useFactory: () => logsFacade},
         { provide: PersistConfigService, useValue: {} }
       ]
     })
