@@ -611,52 +611,6 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         this.itemRows = copiedList;
         this.testItemUniqueItemCode = new TestCollectionField<ItemRow>(this.itemRows, (itemRow: ItemRow, code: string) => itemRow.item.code === code);
     }
-
-    // Switch from default to first cost center if given when pricing enabled, or from last to default one when disabling pricing
-    switchCenter(costCenter: CostCenterVM) {
-        const oldName = costCenter? undefined: this.library.costCenters[0].name;
-
-        const newName = costCenter? costCenter.name: undefined;
-        const newId = costCenter? costCenter.id: undefined;
-
-        this.itemService.switchCenter(this.library.id, newName, newId).subscribe(
-            () => this.costCenterSwitched(costCenter, oldName),
-            error => console.log("Error switchCenter", error)
-        );
-    }
-
-    private costCenterSwitched(costCenter: CostCenterVM, oldName: string) {
-        this.itemRows.forEach(itemRow => {
-            this.costCenterSwitchInItem(itemRow, costCenter, oldName);
-        });
-    }
-
-    // this really should be somewhere else, but for now this will do
-    private costCenterSwitchInItem(itemRow: ItemRow, costCenter: CostCenterVM, oldName: string) {
-        const item = itemRow.item
-        const costTypesInUse: CostType[] = [];
-
-        // figure out which cost types are in use for this item
-        Object.keys(item.costs).forEach(key => {
-            const costItem = item.costs[key];
-            if ( ! costTypesInUse.includes(costItem.costType))
-                costTypesInUse.push(costItem.costType);
-        });
-
-        const newName = costCenter? costCenter.name: undefined;
-        costTypesInUse.forEach(costType => {
-            const costKeyOld = FieldUtils.composeCostKey(costType, oldName);
-            const costKeyNew = FieldUtils.composeCostKey(costType, newName);
-
-            // move the data in the viewmodels
-            itemRow.item.costs[costKeyNew] = itemRow.item.costs[costKeyOld];
-            itemRow.item.costs[costKeyNew].costCenter = costCenter? costCenter: undefined;
-            delete(itemRow.item.costs[costKeyOld]);
-        });
-        
-        itemRow.loadItemRowCostItems();
-        itemRow.loadItemRowGrandCostItems();                        
-    }
 }
 
 export class Expanded {
