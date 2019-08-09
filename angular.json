@@ -45,22 +45,17 @@
           },
           "configurations": {
             "dev": {
-              "fileReplacements": [
-                {
-                  "replace": "apps/hcui/src/index.html",
-                  "with": "apps/hcui/src/index.dev.html"
-                }
-              ]
             },
             "stg": {
+            },
+            "prod": { 
               "fileReplacements": [
                 {
                   "replace": "apps/hcui/src/index.html",
-                  "with": "apps/hcui/src/index.dev.html"
+                  "with": "apps/hcui/src/index.prod.html"
                 }
               ]
-            },
-            "prod": {  }
+             }
           }
         },
         "serve": {

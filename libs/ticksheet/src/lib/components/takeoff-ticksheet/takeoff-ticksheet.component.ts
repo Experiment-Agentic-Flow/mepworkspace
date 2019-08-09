@@ -220,6 +220,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   monitorTicksheetCollapse() {
     this.takeoffFacade.isTicksheetCollapsed$.pipe(takeWhile(() => this.alive)).subscribe(isTicksheetCollapsed => {
+
       if (isTicksheetCollapsed) {
 
         this.tickSheetDataGrid.showColumnHeaders = false;

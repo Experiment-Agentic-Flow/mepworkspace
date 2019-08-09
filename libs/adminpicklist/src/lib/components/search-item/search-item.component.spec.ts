@@ -19,6 +19,8 @@ describe('SearchItemComponent', () => {
       saveLog(op, msg) {}
     }
 
+
+
     const ticksheetStub = <any>{ 
       searchBuildingData(body: FittingDataFilter) { return of()}
     };
