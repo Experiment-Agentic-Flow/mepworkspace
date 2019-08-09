@@ -131,10 +131,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       case this.nameof<LibraryDataDto>("isOnline"):
         this.library.isOnline = value.library.isOnline;
         break;
-      case this.nameof<LibraryDataDto>("enablePricing"):
-        // Settings doesn't send lib, so turn it on
-        this.library.enablePricing = true;
-        
+      case this.nameof<LibraryDataDto>("costCenters"):
         if (!this.library.isSampleLib && value.extra) {
           let ccDto = new CostCenterDto();
           ccDto.name = value.extra as string;
@@ -393,8 +390,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           this.library.costCenters.remove(cc);
           this.chipPanelService.chipRemoved.emit({panelId: "panelCostCenters", dataId: cc.id});
           this.itemsContainerComponent.costCenterSwitched(undefined, cc.name);
-          // Turn it off here
-          this.library.enablePricing = false;
         },
         error => console.log("Error deleting cost center", error)
       );
@@ -840,7 +835,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     wbsJccWbsType.wbses.push(jcc);
     library.systemWbses.push(jcc);
 
-    library.enablePricing = true;
     library.costCenters = [];
 
     let costCenter = new CostCenterVM();

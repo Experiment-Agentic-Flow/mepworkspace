@@ -145,7 +145,7 @@ export class CostLibrarySettingsComponent {
 
     // Multi-pricing
     togglePricing() {
-        if (!this.library.enablePricing) {
+        if (this.library.costCenters.length == 0) {
             // Enable
             this.showPricingEnabledPopup();
         } else {
@@ -197,7 +197,7 @@ export class CostLibrarySettingsComponent {
     }
 
     private useCenterName() {
-        this.libraryUpdated.emit({library: undefined, fieldName: "enablePricing", extra: this.centerNameInput.value});
+        this.libraryUpdated.emit({library: undefined, fieldName: "costCenters", extra: this.centerNameInput.value});
         this.centerNameUsed(false);
     }
 
