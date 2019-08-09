@@ -22,7 +22,7 @@ describe('SearchItemComponent', () => {
 
 
     const ticksheetStub = <any>{ 
-      searchBuildingData(body: FittingDataFilter) { return of()}
+      getContentData(body: FittingDataFilter) { return of()}
     };
 
     TestBed.configureTestingModule({
