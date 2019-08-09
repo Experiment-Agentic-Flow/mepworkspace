@@ -14,7 +14,7 @@ import { Key } from "wijmo/wijmo";
     ]
 })
 export class BsComboBoxComponent extends BaseDropdown {
-    @ContentChild(TemplateRef) itemTemplate: TemplateRef<any>;
+    @ContentChild(TemplateRef, /* TODO: add static flag */ {static:false}) itemTemplate: TemplateRef<any>;
 
     // Optional
     @Input() placeholder: string;

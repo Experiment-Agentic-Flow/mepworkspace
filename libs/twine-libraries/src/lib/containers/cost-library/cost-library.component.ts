@@ -38,7 +38,7 @@ import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 })
 export class CostLibraryComponent implements OnInit, OnDestroy {
   
-  @ViewChild(ItemsContainerComponent) itemsContainerComponent: ItemsContainerComponent;
+  @ViewChild(ItemsContainerComponent, { static: true }) itemsContainerComponent: ItemsContainerComponent;
 
   @Input() id: string;
 
@@ -97,8 +97,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
             const costTypes = systemCostTypes.map(ctDto => CostTypeVM.fromDto(ctDto));
 
             instance.library = LibraryDataVM.fromDto(libraryDto, systemWbsTypes, systemWbses, costTypes);
-            this.selectedChipWbsTypes = this.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
-            instance.setBreadcrumbs(this.library.name);
+            this.selectedChipWbsTypes = instance.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
+            instance.setBreadcrumbs(instance.library.name);
           }),
           err => console.log(err) // TODO: Handle error correctly.
       } else {
@@ -145,7 +145,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
               let ccVM = CostCenterVM.fromDto(ccDto);
               this.library.costCenters.push(ccVM);
               // Tell CC panel
-              console.log("emit chipAdded", ccVM)
               this.chipPanelService.chipAdded.emit({panelId: "panelCostCenters", vm: ccVM});
 
               // For items, rename default CC as new one
@@ -201,7 +200,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
    */
   getAddWbsTypeSuggestions(value: string): WbsTypeVM[] {
     value = value.toLowerCase();
-    return this.library.systemWbsTypes
+    var suggestions = this.library.systemWbsTypes
       // Filter to those wbs types that have not already been added.
       .filter(swt => this.library.wbsTypes.every(wt => wt.id !== swt.id))
       // Filter to those wbs types that contain the string value (case insensitive).
@@ -210,7 +209,15 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       .filter(swt => ! swt.isJobCostCategory)
       // Filter out children of hierarchical types
       .filter(swt => ! swt.parent);
-      // TODO: Should we sort so that those wbs types that start with the string come first?
+
+      if(suggestions.length > 0)
+        return suggestions;
+
+      var noResults = new WbsTypeVM();
+      noResults.id = undefined;
+      noResults.name = "No matches found";
+
+      return [noResults];
   }
 
   private _chipWbsTypes: WbsTypeVM[];
@@ -232,8 +239,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   onWbsTypeAdd(addMe: WbsTypeVM | undefined) {
-    if(!addMe) {
-      console.log("Adding: Empty");
+    if(!addMe || addMe.id == undefined) {
       this.chipPanelService.doneAdding.emit("panelWbsTypes");
       return;
     }

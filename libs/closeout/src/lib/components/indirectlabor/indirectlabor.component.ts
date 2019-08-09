@@ -37,7 +37,7 @@ export class IndirectlaborComponent implements OnInit, OnDestroy {
   alive = true;
   added = false;
   gridRowLength: number; 
-  @ViewChild(DxDataGridComponent) dataGrid: DxDataGridComponent;
+  @ViewChild(DxDataGridComponent, { static: true }) dataGrid: DxDataGridComponent;
   constructor(private closeoutFacade: CloseoutFacade) { }
 
   ngOnInit() {

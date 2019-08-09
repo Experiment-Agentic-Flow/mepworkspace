@@ -4,7 +4,7 @@ import { CosttypeRowComponent } from '../costtype-row/costtype-row.component';
 import { IconButtonComponent } from '../../common/buttons/IconButtonComponent';
 import { PrimaryButtonComponent } from '../../common/buttons/PrimaryButtonComponent';
 import { ComboTitleComponent } from '../../common/combotitle/combo-title.component';
-import { MatIconModule } from '@angular/material';
+import { MatIconModule } from '@angular/material/icon';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
