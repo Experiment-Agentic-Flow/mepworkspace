@@ -1,4 +1,6 @@
-// Copyright (c) Trimble Inc. All rights reserved.
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved.
+ */
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 
@@ -46,18 +48,18 @@ export class DataAccessMsdsService {
    */
   private readonly manufacturerUrl = `${
     this.baseUrl
-  }ManufacturerCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${
+    }ManufacturerCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${
     this.maxStep
-  }`;
+    }`;
 
   /**
    * Product line url of msds service
    */
   private readonly productLineUrl = `${
     this.baseUrl
-  }ProductLineCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${
+    }ProductLineCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${
     this.maxStep
-  }`;
+    }`;
 
   /**
    * Sheet url of msds service
@@ -65,14 +67,14 @@ export class DataAccessMsdsService {
   private readonly sheetUrl = (discipline: string, fitting: string) => {
     return (
       `${this.baseUrl}SheetCollections/list?CurrentPage=${
-        this.firstPage
+      this.firstPage
       }&&ItemsOnPage=${this.maxStep}&&Fields=item.data.manufacturer&&Filters=` +
       encodeURIComponent(
         `MEPInformation.data.category="${fitting.toLocaleUpperCase()}"&&MEPInformation.data.module="${discipline}"`
       )
     );
   }
-  constructor(private readonly httpClient: HttpClient) {}
+  constructor(private readonly httpClient: HttpClient) { }
 
   /**
    *
@@ -169,7 +171,7 @@ export class DataAccessMsdsService {
     if (fitting && productLine) {
       const url =
         `${this.baseUrl}ComponentCollections/list?CurrentPage=${
-          this.firstPage
+        this.firstPage
         }&ItemsOnPage=${this.maxStep}&Filters=` +
         encodeURIComponent(
           `item.data.category=${fitting.toUpperCase()}&&item.data.productLine=${productLine}`
