@@ -1,10 +1,10 @@
 <div [ngClass]="wbs.isNewParentWbs ? 'row-header-new' : 'row-header'">
   <div>
     <div class="row align-items-center w-100 ml-0"
-      [ngStyle]="{ backgroundColor: isNewRow ? 'transparent' : '#eaeaef' }"
-      style="height: 56px; font-size: 14px; border-bottom: 1px solid #E2E2E7;" >
+         [ngStyle]="{ backgroundColor: isNewRow ? 'transparent' : '#eaeaef' }"
+         style="height: 56px; font-size: 14px; border-bottom: 1px solid #E2E2E7;" >
+
       <div class="col-2" [ngStyle]="{ 'padding-left': getPaddingBasedOnLevels(wbsLevel.levelNo) + 'px' }" style="display: flex; align-items: center;">
-        <!-- <div class="row"> -->
         <div style="font-size: 24px; cursor: pointer;align-items: center; display: flex;">
           <span style="align-items: center; display: flex; padding-right: 10px" *ngIf="wbsLevel.levelNo < hierarchyCount">
           <i [ngClass]="'ticons ticons-' + (isExpanded ? 'chevron_down' : 'chevron_right')"
@@ -15,11 +15,8 @@
                 {{ wbsLevel.name }}
             </span>
         </div>
-        <!-- <div class="wbs-text-medium col p-3">
-          {{ wbsLevel.name }}
-        </div> -->
-        <!-- </div> -->
       </div>
+
       <div class="col-2" style="border: 1px solid rgb(225, 225, 230)" [ngClass]= "description.hasError?'disableClickEvent':'enableClickEvent'">
         <text-input
           #textCode
@@ -35,8 +32,7 @@
           [isCssNoBorder]="true"
           [escapeKeyReverts]="true"
           (editingComplete)="applyNameChanges()"
-          data-role="tagsinput"
-        >
+          data-role="tagsinput">
         </text-input>
       </div>
 
@@ -55,15 +51,11 @@
           [isCssNoBorder]="true"
           [escapeKeyReverts]="true"
           (editingComplete)="applyNameChanges()"
-          data-role="tagsinput"
-        >
+          data-role="tagsinput">
         </text-input>
       </div>
       <div class="col-2">
-        <div
-          id="cost-types"
-          style="height: 38px; cursor: pointer; margin-left: 20px; border: 1px solid rgb(225, 225, 230);"
-        >
+        <div id="cost-types" style="height: 38px; cursor: pointer; margin-left: 20px; border: 1px solid rgb(225, 225, 230);">
           <combo-box
             #comboBoxUnit
             [id]="'wbs-unit-' + wbs.id"
@@ -78,8 +70,7 @@
             [disabled]="false"
             [cssBorderBottom]="borderBottom"
             [isErrorchangeStyle]="true"
-            textAlign="left"
-          >
+            textAlign="left">
           </combo-box>
         </div>
       </div>
