@@ -614,11 +614,17 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     }
 
     costCenterSwitched(costCenter: CostCenterVM, oldName: string) {
-        // Tell expanded only
-        if (this.expanded.itemRow) {
-            this.costCenterSwitchInItem(this.expanded.itemRow, costCenter, oldName);
-            this.expanded.itemRow.itemUpdatedSubject.next({item: this.expanded.itemRow.item, fieldName: "costs.costCenterId"});
-        }
+        this.itemRows.forEach(itemRow => {
+            this.costCenterSwitchInItem(itemRow, costCenter, oldName);
+            Object.keys(itemRow.item.costs).forEach(key => {
+                itemRow.costItemUpdatedSubject.next({item: itemRow.item.costs[key], fieldName: Item.KeyCostCenterId});
+            });
+
+            itemRow.grandCostItems.forEach(gci => {
+                gci.costCenter = costCenter;
+                itemRow.grandCostItemUpdatedSubject.next({item: gci, fieldName: Item.KeyCostCenterId});
+            });
+        });
     }
 
     private costCenterSwitchInItem(itemRow: ItemRow, costCenter: CostCenter, oldName: string) {
@@ -642,11 +648,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             delete(itemRow.item.costs[costKeyOld]);
 
             itemRow.item.costs[costKeyNew].costCenter = costCenter;
-            console.log("costCenterSwitchInItem", itemRow.item.costs[costKeyNew].costCenter.name)
         });
-            
-        itemRow.loadItemRowCostItems();            
-        itemRow.loadItemRowGrandCostItems();  
     }
 }
 

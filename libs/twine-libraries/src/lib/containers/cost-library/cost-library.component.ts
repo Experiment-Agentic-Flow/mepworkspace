@@ -147,7 +147,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
               this.library.costCenters.push(ccVM);
               // Tell CC panel
               this.chipPanelService.chipAdded.emit({panelId: "panelCostCenters", vm: ccVM});
-              // and expanded
+              // and items
               if (this.library.costCenters.length == 1)
               {
                 this.itemsContainerComponent.costCenterSwitched(ccVM, undefined);
