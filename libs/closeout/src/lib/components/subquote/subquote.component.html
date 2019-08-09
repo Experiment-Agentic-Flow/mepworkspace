@@ -1,4 +1,4 @@
-<div class="subquote-holder">
+<div class="subquote-holder" [ngClass]="{'is-using' : subContractor.using }">
   <div class="subquote-name-controls">
     <div *ngIf="!isEditing" class="subcontractor-name" (click)="beginEdit.emit(subContractor)">{{subContractor.name}}</div>
     <div *ngIf="isEditing" class="subcontractor-name">
@@ -12,17 +12,17 @@
       <i class="trimble-button trimble-pencil" id="iconEditSubContractor"
         [ngClass]="{'trimble-button-disabled': isEditing }" (click)="beginEdit.emit(subContractor)">
       </i>
-      <i class="trimble-button trimble-trash" id="iconDeleteSubContractor"
-        (click)="deleteSubContractor.emit(subContractor)">
-      </i>
+      <!-- <i class="trimble-button trimble-trash" id="iconDeleteSubContractor"
+        (click)="deleteSubContractor.emit(subContractor)"></i> -->
+      <i id="iconDeleteSubContractor" class="ticons ticons-trash_outline" (click)="deleteSubContractor.emit(subContractor)"></i>
     </div>
 
   </div>
 
-
+  <div class="lump-sum-label">Lump Sum</div>
   <div class="subquote-lumpsum-using">
     <dx-number-box id="lumpSum" [(value)]="subContractor.lumpSum" format= "$#,##0.00"
-      [step]="0" type="fixedPoint" class="numberAlign"
+      [step]="0" type="fixedPoint" class="numberAlign" (onValueChanged)="updateQuoteValue(subContractor)"
     precision="2" dataType="number" (onFocusIn)="onFocusInAction($event)">
   </dx-number-box>
 
@@ -33,8 +33,4 @@
       </span>
     </div>
   </div>
-
-
-
-
 </div>

@@ -1,4 +1,6 @@
 import { CostTypeDto } from "../dto/costtype"
+import { CostVM } from "./cost";
+
 export class CostTypeVM {
     id: string;
     code: string;
@@ -68,4 +70,9 @@ export class CostTypeVM {
         return dto;
     }
     
+    static fromDto(dto: CostTypeDto): CostTypeVM {
+        const vm = new CostTypeVM();
+        vm.loadFromDto(dto);
+        return vm;
+    }
 }

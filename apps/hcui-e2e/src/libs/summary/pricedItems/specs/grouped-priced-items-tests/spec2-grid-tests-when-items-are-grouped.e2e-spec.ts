@@ -8,13 +8,14 @@ import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { GroupingDropDownList } from "../../pages/grouping-drop-down-list.page";
 import { browser, protractor } from "protractor";
 import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
+import { RetryHelper } from "../../../../../../../../common_e2e_files/utils/retryHelper.util";
 
 describe('Grouped Priced Items - Grid Tests', () => {
     const estimateName = generateUniqueName('GroupedPricedItemsGridTests');
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
-    const fileName = 'E1.1 - Trimble WCO.pdf';
+    const fileName = 'E1.1 - Trimble WCO';
     const estimatesPage = new EstimatesPage();
     const groupingDropDownList = new GroupingDropDownList();
     const dataArray = [
@@ -131,7 +132,7 @@ describe('Grouped Priced Items - Grid Tests', () => {
     })
 
     afterAll(() => {
-        //deleteAllEstimates();
+        deleteAllEstimates();
     })
 
     it('Test 1 - ensure that net price grid cell is not editable when items are grouped', () => {
@@ -155,5 +156,17 @@ describe('Grouped Priced Items - Grid Tests', () => {
     it('Test 4 - ensure that apply discount multiplier button is not displayed when items are grouped', async () => {
         await pricedItemsPage.selectAllRows();
         expect(pricedItemsPage.isApplyDiscountMultiplierButtonDisplayed()).toBeFalsy();
-    })    
+    })  
+    
+    const myReporter = {
+        specDone: function (result) {
+            if (result.status === 'failed') {
+                const retryHelper = new RetryHelper();
+                const specName = 'spec2-grid-tests-when-items-are-grouped.e2e-spec.ts';
+                retryHelper.retryHelperAddFailedSpecFile(specName);
+            };
+        },
+    };
+
+    jasmine.getEnv().addReporter(myReporter);
 });

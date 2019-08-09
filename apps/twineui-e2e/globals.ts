@@ -41,6 +41,7 @@ export class MyGlobals {
     static costRowFieldLabel = "";
     static mostRecentItemsList = new Array();
     defaultorder = new Array();
+    retrievedWBSLevelTextBoxNames = new Array();
     sortedasc = new Array();
     sorteddsc = new Array();
     retrievedOrderAscending = new Array();

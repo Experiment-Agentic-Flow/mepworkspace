@@ -12,19 +12,20 @@ import { ItemVM } from "apps/twineui/src/app/viewModel/item";
 import { WbsVM } from "apps/twineui/src/app/viewModel/wbs";
 import { WbsTypeDto } from "libs/twine-persist/src/lib/wbses/models/wbstype.model"
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
-import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costtype-row/costtype-templates';
+import { CostLibraryNameValidator } from "../../components/costlibraries/create/create.component";
 import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
+import { CosttypeService } from 'libs/twine-persist/src/lib/costtypes/services/costtypes.service';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { WbsService } from 'libs/twine-persist/src/lib/wbses/services/wbs.service';
 import { WbsTypeService } from 'libs/twine-persist/src/lib/wbses/services/wbstype.service';
 import { LocalizationManager } from "../../common/localization/LocalizationManager";
 import { TextInputLogic } from "../../common/textinput/TextInputLogic";
 import { ChipSelection, FilterChipConfig } from '../../components/costlibraries/chip/ChipComponent';
-import { ChipPanelComponent } from "../../components/costlibraries/chip-panel/chip-panel.component"
+import { ChipPanelService } from "../../components/costlibraries/chip-panel/chip-panel-service"
 import { ItemsContainerComponent } from "../../components/costlibraries/ItemsContainer/ItemsContainerComponent";
 import { FieldUtils } from '../../utils/fieldutils/fieldutils';
-import { forkJoin, of } from 'rxjs';
+import { forkJoin } from 'rxjs';
 import * as fc from "../../common/filters/filter-conditions"
 import { FilterSource } from "../../common/filters/filter-source"
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
@@ -37,7 +38,7 @@ import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 })
 export class CostLibraryComponent implements OnInit, OnDestroy {
   
-  @ViewChild(ItemsContainerComponent) itemsContainerComponent: ItemsContainerComponent;
+  @ViewChild(ItemsContainerComponent, { static: true }) itemsContainerComponent: ItemsContainerComponent;
 
   @Input() id: string;
 
@@ -62,8 +63,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute, 
     private costLibraryService: CostLibraryService,
     private costCenterService: CostCenterService,
+    private costTypeService: CosttypeService,
     private wbsTypeService: WbsTypeService,
-    private wbsService: WbsService) {
+    private wbsService: WbsService,
+    private chipPanelService: ChipPanelService) {
     this.library = new LibraryDataVM();
 
     this.costCenterInput.validatorKey = () => this.validateCostCenterInputKey();
@@ -81,7 +84,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           this.costLibraryService.getLibraryForSpreadsheet(costLibraryId),  // Can pipe to catch error here if desired.
           this.wbsTypeService.get<WbsTypeDto[]>(), // Should this get from store?  Maybe since WbsTypes are pretty global.
           this.wbsService.get<WbsDto[]>(), // Should this get from store?  Maybe since WbsTypes are pretty global.
-          of(CostTypeTemplates.getMockCostTypes())
+          this.costTypeService.getAllCostTypes()
         ]).subscribe(
           ([libraryDto, systemWbsTypeDtos, systemWbsDtos, systemCostTypes]) =>
           {
@@ -91,11 +94,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
             const systemWbses = systemWbsDtos.map(wbsDto => WbsVM.fromDto(wbsDto, systemWbsTypes));
             WbsVM.buildHierarchy(systemWbses);
 
-            // TODO: Probably need to convert system cost types to view models once they are dtos from a service.
+            const costTypes = systemCostTypes.map(ctDto => CostTypeVM.fromDto(ctDto));
 
-            instance.library = LibraryDataVM.fromDto(libraryDto, systemWbsTypes, systemWbses, systemCostTypes);
-            this.selectedChipWbsTypes = this.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
-            instance.setBreadcrumbs(this.library.name);
+            instance.library = LibraryDataVM.fromDto(libraryDto, systemWbsTypes, systemWbses, costTypes);
+            this.selectedChipWbsTypes = instance.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
+            instance.setBreadcrumbs(instance.library.name);
           }),
           err => console.log(err) // TODO: Handle error correctly.
       } else {
@@ -120,10 +123,44 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   // May not needed if receiving SignalR for ME
-  onLibraryUpdated(value: LibraryDataDto){
-    this.library.name = this.breadcrumbItems[1][0] = value.name;
-    this.library.lastModified = value.lastModified;
-    this.library.lastModifiedBy = value.lastModifiedBy;
+  onLibraryUpdated(value: {library: LibraryDataDto, fieldName: string, extra?: any}){
+    switch (value.fieldName) {
+      case this.nameof<LibraryDataDto>("name"):
+        this.library.name = this.breadcrumbItems[1][0] = value.library.name;
+        break;
+      case this.nameof<LibraryDataDto>("isOnline"):
+        this.library.isOnline = value.library.isOnline;
+        break;
+      case this.nameof<LibraryDataDto>("enablePricing"):
+        this.library.enablePricing = value.library.enablePricing;
+        
+        if (!this.library.isSampleLib && value.extra) {
+          let ccDto = new CostCenterDto();
+          ccDto.name = value.extra as string;
+          ccDto.libraryId = this.library.id;
+
+          this.costCenterService.add(ccDto).subscribe(
+            data => {
+              ccDto.id = data.id;
+              let ccVM = CostCenterVM.fromDto(ccDto);
+              this.library.costCenters.push(ccVM);
+              // Tell CC panel
+              this.chipPanelService.chipAdded.emit({panelId: "panelCostCenters", vm: ccVM});
+
+              // For items, rename default CC as new one
+              this.itemsContainerComponent.costCenterRenamed(ccVM, undefined);
+            },
+            error => {
+              // TODO: Show error to user?
+              console.log("Error adding cost center", error);
+            }
+          );
+        }
+        break;
+    }
+    
+    this.library.lastModified = value.library.lastModified;
+    this.library.lastModifiedBy = value.library.lastModifiedBy;
   }
 
   // this does not add the item to the DB.  The specifications call for the item to be added to the DB when the user gives the
@@ -163,7 +200,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
    */
   getAddWbsTypeSuggestions(value: string): WbsTypeVM[] {
     value = value.toLowerCase();
-    return this.library.systemWbsTypes
+    var suggestions = this.library.systemWbsTypes
       // Filter to those wbs types that have not already been added.
       .filter(swt => this.library.wbsTypes.every(wt => wt.id !== swt.id))
       // Filter to those wbs types that contain the string value (case insensitive).
@@ -172,7 +209,15 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       .filter(swt => ! swt.isJobCostCategory)
       // Filter out children of hierarchical types
       .filter(swt => ! swt.parent);
-      // TODO: Should we sort so that those wbs types that start with the string come first?
+
+      if(suggestions.length > 0)
+        return suggestions;
+
+      var noResults = new WbsTypeVM();
+      noResults.id = undefined;
+      noResults.name = "No matches found";
+
+      return [noResults];
   }
 
   private _chipWbsTypes: WbsTypeVM[];
@@ -194,27 +239,55 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   onWbsTypeAdd(addMe: WbsTypeVM | undefined) {
-    if(!addMe) {
-      console.log("Adding: Empty");
+    if(!addMe || addMe.id == undefined) {
+      this.chipPanelService.doneAdding.emit("panelWbsTypes");
       return;
     }
-
-    console.log("Adding: " + addMe.name);
 
     this._chipWbsTypes = null;
 
     var patch = new JsonPatch();
     patch.add("/workBreakdownTypeIds/-", addMe.id);
     var library = this.library;
+
+    // Does it need to add WBS item for the type?
     this.costLibraryService
       .update(this.library.id, patch)
       .subscribe(
-        data => {
-          console.log("Added: " + addMe.name);
+        () => {
           library.addWbsType(addMe);
+          this.chipPanelService.chipAdded.emit({panelId: "panelWbsTypes", vm: addMe});
+          this.chipPanelService.doneAdding.emit("panelWbsTypes");
         },
-        err => console.log(err) // TODO: Handle error correctly.
+        err => {
+          this.chipPanelService.doneAdding.emit("panelWbsTypes");
+          console.log(err) // TODO: Handle error correctly.
+        }
       );
+  }
+
+  onRemoveWbsType(id: string) {
+    const ids: string[] = [];
+    const tmp: WbsTypeVM[] = [];
+    
+    this.library.wbsTypes.forEach(vm => {
+      if (vm.id !== id) {
+        ids.push(vm.id);
+        tmp.push(vm);
+      }
+    });
+    this.library.wbsTypes = tmp;
+    
+    var patch = new JsonPatch();
+    patch.replace("/workBreakdownTypeIds", ids);
+
+    // TODO: API removes WBS items of id; may use different end point
+    this.costLibraryService
+    .update(this.library.id, patch)
+    .subscribe(
+        () => this.chipPanelService.chipRemoved.emit({panelId: "panelWbsTypes", dataId: id}),
+        err => console.log(err) // TODO: Handle error correctly.
+    );
   }
 
   selectedChipWbsTypes: WbsTypeVM[] = [];
@@ -237,11 +310,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   // Cost center stuff
-  costCenterIdAdded: string;
   addingCostCenter: boolean;
   maxCostCenterNameLength = CostCenterDto.constraints.name.maxLength;
 
-  applyCostCenterChanges() {
+  addCostCenter() {
     let name = this.costCenterInput.value.trim();
 
     // Do nothing if empty or error
@@ -254,8 +326,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     if (!this.library.isSampleLib){
       this.costCenterService.add(dto).subscribe(
         data => {
-          dto.id = data.id;
-          this.costCenterAdded(dto);
+          this.costCenterAdded(data);
         },
         error => {
           // TODO: Show error to user?
@@ -268,9 +339,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
   }
 
-  onCostCenterEditorFocusOut(panel: ChipPanelComponent) {
+  onCostCenterEditorFocusOut() {
     if (!this.costCenterInput.hasError){
-      panel.doneAdding();
+      this.chipPanelService.doneAdding.emit("panelCostCenters");
     }
   }
 
@@ -279,7 +350,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     let vm = CostCenterVM.fromDto(dto);
     this.library.costCenters.push(vm);
     
-    this.costCenterIdAdded = vm.id;
+    this.chipPanelService.chipAdded.emit({panelId: "panelCostCenters", vm: vm});
     this.addingCostCenter = false;
     this.itemsContainerComponent.costCenterAdded(vm);
   }
@@ -298,25 +369,46 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.itemsContainerComponent.filterCostCenters(newSelection);
   }
   
+  removeCostCenter(id: string) {
+    const cc = this.library.costCenters.firstOrDefault(c => c.id === id);
+    if (!cc) return;
+
+    if (this.library.costCenters.length > 1) {
+      this.costCenterService.delete(id).subscribe(
+        () => {
+          this.itemsContainerComponent.costCenterDeleted(cc.name);
+          this.library.costCenters.remove(cc);
+          this.chipPanelService.chipRemoved.emit({panelId: "panelCostCenters", dataId: id});
+        },
+        error => console.log("Error deleting cost center", error)
+      );
+    } else {
+      const oldName = cc.name;
+      cc.name = undefined;
+      this.itemsContainerComponent.costCenterRenamed(cc, oldName);
+
+      this.costCenterService.delete(id).subscribe(
+        () => {
+          this.library.costCenters.remove(cc);
+          this.chipPanelService.chipRemoved.emit({panelId: "panelCostCenters", dataId: cc.id});
+
+          const patch = new JsonPatch();
+                patch.replace("/enablePricing", false);
+        
+                this.costLibraryService.update(this.library.id, patch).subscribe(
+                    (data: LibraryDataDto) => {
+                      this.library.enablePricing = data.enablePricing;
+                    },
+                    error => console.log("Error updating enablePricing", error)
+                );
+        },
+        error => console.log("Error deleting cost center", error)
+      );
+    }    
+  }
+
   validateCostCenterInputKey(){
-    let name = this.costCenterInput.value.trim();
-
-    if (name.length > CostCenterDto.constraints.name.maxLength) {
-      this.costCenterInput.errorCode = 'FieldDataError_FieldMustBe30Chars';
-      this.costCenterInput.errorArgs = { maxLength: CostCenterDto.constraints.name.maxLength };
-      return false;
-    }
-
-    const ln = name.toLocaleLowerCase();
-    for (let i = 0; i < this.library.costCenters.length; i++){
-      if (ln === this.library.costCenters[i].name.toLocaleLowerCase()){
-        this.costCenterInput.errorCode = "FieldDataError_CostCenterAlreadyExists";
-        return false;
-      }
-    }
-
-    this.costCenterInput.errorCode = "";
-    return true;
+    return CostLibraryNameValidator.validateNameKey(this.costCenterInput);
   }
 
   // WBS stuff
@@ -1019,4 +1111,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         error => console.log("Error getting library", error)
       );
     }
+
+    private nameof = <T>(name: keyof T) => name;
 }

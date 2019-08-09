@@ -44,29 +44,18 @@
             }
           },
           "configurations": {
-            "dev": {},
-            "stg": {
-              "optimization": true,
-              "outputHashing": "all",
-              "sourceMap": false,
-              "extractCss": true,
-              "namedChunks": false,
-              "aot": true,
-              "extractLicenses": true,
-              "vendorChunk": false,
-              "buildOptimizer": true
+            "dev": {
             },
-            "prod": {
-              "optimization": false,
-              "outputHashing": "all",
-              "sourceMap": false,
-              "extractCss": true,
-              "namedChunks": false,
-              "aot": false,
-              "extractLicenses": true,
-              "vendorChunk": false,
-              "buildOptimizer": false
-            }
+            "stg": {
+            },
+            "prod": { 
+              "fileReplacements": [
+                {
+                  "replace": "apps/hcui/src/index.html",
+                  "with": "apps/hcui/src/index.prod.html"
+                }
+              ]
+             }
           }
         },
         "serve": {

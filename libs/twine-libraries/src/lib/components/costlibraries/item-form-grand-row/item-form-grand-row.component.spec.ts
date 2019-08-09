@@ -6,7 +6,7 @@ import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TwineCommonModule } from "../../../common/twine-common.module";
 import { FormsModule } from "@angular/forms";
-import { MatIconModule, MatIcon } from "@angular/material"
+import { MatIconModule, MatIcon } from "@angular/material/icon";
 import { DataEntryComponent } from "../../../common/DataEntryComponent";
 import { InputLabelComponent } from "../../../common/inputlabel/InputLabelComponent";
 import { TextInputComponent } from "../../../common/textinput/TextInputComponent";

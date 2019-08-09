@@ -1,28 +1,26 @@
 @import "../../../../../../apps/hcui/src/styles/colors";
 
-#rcorners2 {
-  border-radius: 10px;
-  border: 2px dashed $col_gray_1;
-  padding: 10px;
-  height: 150px;
-  display:flex;
-  justify-content: center;
-  align-items: center;
+.add-quote-button {
+  padding: 0px;
+  height: auto;
 }
 
 ::ng-deep #btnAddSubContractor {
   border-radius: 8px;
   border: 1px dashed #D0D0D7;
-  padding: 20px;
   width: 100%;
-  height: 150px;
+  min-height: 100px;
+  max-height: 100px;
   background-color: white;
   color: #1f7bb5; 
-  padding: 12px;
+  padding: 12px 0px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
 
   & .dx-template-wrapper.dx-button-content {
     font-weight: normal;
-    padding-top: 42px;
   }
 
   & span {
@@ -36,8 +34,9 @@
 
 div.add-quote{
   margin-top:12px;
+  height: 10px;
 }
 
 .subaddquote-holder{
-  //min-width: 100px;
+  padding-bottom: 16px;
 }

@@ -13,6 +13,7 @@ import {
 } from '@hcworkspace/twine-persist';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
+import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 
 export const CostLibraryCreationComponentConsts = {
   maxLengths: {
@@ -23,6 +24,51 @@ export const CostLibraryCreationComponentConsts = {
   },
   key: 'costlibrary'
 };
+
+export class CostLibraryNameValidator {
+  static validateNameKey(name: TextInputLogic) {
+    if (name.value.length > CostLibraryCreationComponentConsts.maxLengths.costLibraryName) {
+      name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      name.errorArgs = { maxLength: CostLibraryCreationComponentConsts.maxLengths.costLibraryName };
+      return false;
+  }
+
+  if (name.value.length > 0 && name.value.length < CostLibraryCreationComponentConsts.minLengths.LibraryName) {
+      name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+      name.errorArgs = { minLength: CostLibraryCreationComponentConsts.minLengths.LibraryName };
+      return false;
+  }
+
+  name.errorCode = '';
+  return true;
+  }
+
+  static validateNameBlur(name: TextInputLogic) {
+    if (!name.hasValue || name.value.trim() == '') {
+      name.errorCode = 'FieldDataError_FieldIsRequired';
+      return false;
+    }
+    if (name.dirty && name.value != undefined) {
+        let trim = name.value.trim();
+        if (name.value != trim) name.value = trim;
+
+        if (name.value.length > CostLibraryCreationComponentConsts.maxLengths.costLibraryName) {
+            name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+            name.errorArgs = { maxLength: CostLibraryCreationComponentConsts.maxLengths.costLibraryName };
+            return false;
+        }
+
+        if (name.value.length > 0 && name.value.length < CostLibraryCreationComponentConsts.minLengths.LibraryName) {
+            name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+            name.errorArgs = { minLength: CostLibraryCreationComponentConsts.minLengths.LibraryName };
+            return false;
+        }
+
+        if (name.hasError) return false;
+    }
+    return true;
+  }
+}
 
 // TODO: Rename to CreateLibraryComponent, avoiding collision w/ other creators
 @Component({
@@ -69,7 +115,8 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   constructor(
     private router: Router,
     private systemWbsesFacade: SystemwbsesFacade,
-    private costLibraryFacade: CostLibrariesFacade
+    private costLibraryFacade: CostLibrariesFacade,
+    private costLibraryService: CostLibraryService
   ) {
     this.createCostLibraryURL = '/libraries/costs/create';
     this.name = new TextInputLogic();
@@ -196,44 +243,12 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   }
 
   validateNameKey(): boolean {
-    if (this.name.value.length > this.consts.maxLengths.costLibraryName) {
-      this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-      this.name.errorArgs = { maxLength: this.consts.maxLengths.costLibraryName };
-      return false;
-    }
-
-    if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.LibraryName) {
-      this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
-      this.name.errorArgs = { minLength: this.consts.minLengths.LibraryName };
-      return false;
-    }
-
-    this.name.errorCode = '';
-    return true;
+    return CostLibraryNameValidator.validateNameKey(this.name);
   }
 
   validateNameBlur(): boolean {
-    if (!this.name.hasValue || this.name.value.trim() == '') {
-      this.name.errorCode = 'FieldDataError_FieldIsRequired';
+    if (!CostLibraryNameValidator.validateNameBlur(this.name)) {
       return false;
-    }
-    if (this.name.dirty && this.name.value != undefined) {
-      let trim = this.name.value.trim();
-      if (this.name.value != trim) this.name.value = trim;
-
-      if (this.name.value.length > this.consts.maxLengths.costLibraryName) {
-        this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-        this.name.errorArgs = { maxLength: this.consts.maxLengths.costLibraryName };
-        return false;
-      }
-
-      if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.LibraryName) {
-        this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
-        this.name.errorArgs = { minLength: this.consts.minLengths.LibraryName };
-        return false;
-      }
-
-      if (this.name.hasError) return false;
     }
     if (this.costLibrary && this.name.dirty) {
       let nameInUse = this.costLibrary.any(p => p.name.toLowerCase() === this.name.value.toLowerCase());
@@ -319,19 +334,19 @@ export class CreateComponent implements OnInit, AfterViewChecked {
       this.costCenters.forEach(cc => cl.costCenterNames.push(cc.name));
     }
 
-    // Subscribe it first
-    this.costLibraryFacade.createdId$.subscribe(createdId => {
-      // Validation required
-      if (createdId) this.router.navigate([`/libraries/costs/${createdId}`]);
-    });
-    this.costLibraryFacade.error$.subscribe(error => {
-      if(error !== undefined && error.status === 409){
-        this.name.errorCode = 'FieldDataError_CostLibraryAlreadyExists' ;
-      }
-    });
-
-    // Then call it
-    this.costLibraryFacade.createCostLibrary(cl);
+    // (ED - 080719) The ngrx store uses a ReplaySubject, so when you 
+    // subscribe you get the current value, which is the last created 
+    // library.  This causes an issue because it tries to navigate to 
+    // previously created libraries when you subscribe (or undefined).
+    // We really just want to create and get the returned Id, so I just
+    // switched to use the service directly.
+    this.costLibraryService.createCostLibrary(cl).subscribe(
+      data => this.router.navigate([`/libraries/costs/${data.id}`]),
+      error => {
+        if(error.status === 409){
+          this.name.errorCode = 'FieldDataError_CostLibraryAlreadyExists' ;
+        }
+      });       
   }
 
   selectedSystemWbses(chipItem: ChipItem) {
