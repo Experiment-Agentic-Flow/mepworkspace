@@ -64,7 +64,7 @@ describe('ContentDataService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should getDataContent() from TicksheetService', () => {
+  it('should getDataContent() from TicksheetService when NOT using a UK license', () => {
     const service: ContentDataService = TestBed.get(ContentDataService);
     const ticksheetService = TestBed.get(TicksheetService);
 
@@ -82,7 +82,7 @@ describe('ContentDataService', () => {
     expect(licenseFacadeSpy).toHaveBeenCalled();
   });
 
-  it('should getDataContent() from LuckinsSearchService', () => {
+  it('should getDataContent() from LuckinsSearchService when using a UK license', () => {
     const service: ContentDataService = TestBed.get(ContentDataService);
     const luckinsSearch = TestBed.get(LuckinsSearchService);
 
