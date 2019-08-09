@@ -1,4 +1,6 @@
-// Copyright (c) Trimble Inc. All rights reserved.
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved.
+ */
 import { Injectable, ErrorHandler } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import {

@@ -1,4 +1,6 @@
-// Copyright (c) Trimble Inc. All rights reserved.
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved.
+ */
 import { async, TestBed, inject } from '@angular/core/testing';
 import { SharedErrorModule, HttpLoaderFactory } from './shared-error.module';
 import {
