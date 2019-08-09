@@ -314,7 +314,6 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     let cl: CostLibraryCreateDto = {
       id: '1',
       name: this.name.value,
-      enablePricing: this.enableOrDisableButtons,
       isOnline: false
     };
     cl.id = null;
