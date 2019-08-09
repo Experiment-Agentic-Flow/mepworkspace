@@ -48,6 +48,7 @@
         "ccValidInput2": "West",
         "ccValidInput3": "North",
         "ccValidInput4": "Central",
+        "ccValidInput5": "South",
         "caseSensitiveInput": "CENTRAL",
         "editedCC": "NorthC",
         "defaultCLName": "Cost Library",
