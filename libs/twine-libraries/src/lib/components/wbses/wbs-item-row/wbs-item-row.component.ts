@@ -397,7 +397,7 @@ export class WbsItemRowComponent implements OnInit {
 
   getPaddingBasedOnLevels(levelNo: number): number {
     let indexLevelNo = levelNo + 1;
-    return indexLevelNo * 10;
+    return indexLevelNo * 7;
   }
 }
 
