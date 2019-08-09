@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule, ErrorHandler } from '@angular/core';
 
@@ -27,4 +31,4 @@ import { SharedErrorModule } from '@contentselectorworkspacenew/shared/error';
   ],
   bootstrap: [AppComponent]
 })
-export class AppModule {}
+export class AppModule { }
