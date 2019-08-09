@@ -75,7 +75,7 @@ describe('ESShell Reducer', () => {
       selectablePropertiesHeader: testSelectablePropHeader,
       components: []
     },
-    FiltersState: {
+    Filters: {
       discipline: 'test_discipline',
       fitting: 'test_fitting',
       selectedProductLine: 'test_selectedProductLine'
@@ -356,14 +356,12 @@ describe('ESShell Reducer', () => {
       expect(results).toBe(storeState.TreeView.manufacturers);
     });
 
-    // fit('getCurrentFitting()', () => {
-    //   const results = getCurrentFitting(storeState);
+    it('getCurrentFitting()', () => {
+      const results = getCurrentFitting(storeState);
 
-    //   // expect(results.fitting).toBe(storeState.FiltersState.fitting);
-    //   // expect(results.productline).toBe(
-    //   //   storeState.FiltersState.selectedProductLine
-    //   // );
-    // });
+      expect(results.fitting).toBe(storeState.Filters.fitting);
+      expect(results.productline).toBe(storeState.Filters.selectedProductLine);
+    });
 
     it('getTrimbleId()', () => {
       const results = getTrimbleId(storeState);
