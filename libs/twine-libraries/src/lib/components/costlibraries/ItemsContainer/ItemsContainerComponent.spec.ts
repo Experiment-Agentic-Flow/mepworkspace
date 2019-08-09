@@ -1,7 +1,7 @@
 import { HttpClientModule } from "@angular/common/http"
 import { FormsModule } from "@angular/forms"
 import { ComponentFixture, TestBed, async } from "@angular/core/testing"
-import { MatIconModule } from "@angular/material"
+import { MatIconModule } from "@angular/material/icon";
 import { ScrollDispatchModule } from '@angular/cdk/scrolling';
 
 import { TwineCommonModule } from "../../../common/twine-common.module"

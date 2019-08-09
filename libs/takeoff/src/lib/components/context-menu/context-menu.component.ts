@@ -30,11 +30,11 @@ export class ContextMenuComponent implements OnInit, OnChanges {
 
   @Output() contextMenuEvent = new EventEmitter<CanvasCommand>();
 
-  @ViewChild('runActiveTemplate')
+  @ViewChild('runActiveTemplate', { static: true })
   runActiveTemplate: TemplateRef<any>;
-  @ViewChild('canvasToolsTemplate')
+  @ViewChild('canvasToolsTemplate', { static: true })
   canvasToolsTemplate: TemplateRef<any>;
-  @ViewChild('takeoffSelectedTemplate')
+  @ViewChild('takeoffSelectedTemplate', { static: true })
   takeoffSelectedTemplate: TemplateRef<any>;
 
   activeTemplate = '';

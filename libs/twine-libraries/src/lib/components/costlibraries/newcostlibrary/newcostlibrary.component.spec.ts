@@ -5,7 +5,7 @@ import { TextInputComponent } from '../../../common/textinput/TextInputComponent
 import { TextInputErrorComponent } from '../../../common/textinput/TextInputErrorComponent';
 import { InputLabelComponent } from '../../../common/inputlabel/InputLabelComponent';
 import { ErrorMessagesComponent } from '../../../common/errormessages/ErrorMessagesComponent';
-import { MatIconModule } from '@angular/material';
+import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from "@angular/forms"
 
 describe(NewCostLibraryComponent.name, () => {

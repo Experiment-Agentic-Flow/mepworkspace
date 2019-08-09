@@ -20,7 +20,7 @@ describe('Ungrouped Priced Items - Export Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
-    const drawingFileName = 'E1.1 - Trimble WCO.pdf';
+    const drawingFileName = 'E1.1 - Trimble WCO';
     const estimatesPage = new EstimatesPage();
     const localisation = 'en-US';
 
@@ -124,25 +124,25 @@ describe('Ungrouped Priced Items - Export Tests', () => {
     })
 
     afterAll(() => {
-        //deleteAllEstimates();
+        deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that correct number of rows are displayed in exported file', () => {
+    it('Test01 - ensure that correct number of rows are displayed in exported file', () => {
         browser.sleep(5000);
         expect(worksheet.rowCount).toEqual(4);
     })
 
-    it('Test 2 - ensure that correct number of columns are displayed in exported file', () => {
+    it('Test02 - ensure that correct number of columns are displayed in exported file', () => {
         expect(worksheet.columnCount).toEqual(12);
     })
 
-    it('Test 3 - ensure that correct column headings are displayed in exported file', () => {
+    it('Test03 - ensure that correct column headings are displayed in exported file', () => {
         for (let cellIndex = 1; cellIndex <= worksheet.columnCount; cellIndex++) {
             expect(worksheet.getRow(1).getCell(cellIndex).value).toEqual(exportedColumnsArray[cellIndex-1]);
         }
     })
 
-    it('Test 4 - ensure that row values are correct in exported file - row 1', () => {
+    it('Test04 - ensure that row values are correct in exported file - row 1', () => {
         const rolledUpQuantity = dataArray[0].quantity + dataArray[1].quantity;
 
         const totalPrice = formatNumber(rolledUpQuantity * dataArray[0].unitPrice, ''+localisation, '1.2-2');
@@ -162,7 +162,7 @@ describe('Ungrouped Priced Items - Export Tests', () => {
         expect(worksheet.getRow(2).getCell(10).value).toEqual(dataArray[0].unitLabor);
     })
 
-    it('Test 5 - ensure that row values are correct in exported file - row 2', () => {
+    it('Test05 - ensure that row values are correct in exported file - row 2', () => {
         const totalPrice = formatNumber(dataArray[2].quantity * dataArray[2].unitPrice, ''+localisation, '1.2-2');
         const totalLabor = formatNumber(dataArray[2].quantity * dataArray[2].unitLabor, ''+localisation, '1.3-3');
 
@@ -180,7 +180,7 @@ describe('Ungrouped Priced Items - Export Tests', () => {
         expect(worksheet.getRow(3).getCell(10).value).toEqual(dataArray[2].unitLabor);
     })
 
-    it('Test 6 - ensure that row values are correct in exported file - row 3', () => {
+    it('Test06 - ensure that row values are correct in exported file - row 3', () => {
         const totalPrice = formatNumber(dataArray[3].quantity * dataArray[3].unitPrice, ''+localisation, '1.2-2');
         const totalLabor = formatNumber(dataArray[3].quantity * dataArray[3].unitLabor, ''+localisation, '1.3-3');
 
@@ -198,7 +198,7 @@ describe('Ungrouped Priced Items - Export Tests', () => {
         expect(worksheet.getRow(4).getCell(10).value).toEqual(dataArray[3].unitLabor);
     })
 
-    it('Test 7- ensure that discount multiplier in exported file is null when list price is 0 - row 3', () => {
+    it('Test07- ensure that discount multiplier in exported file is null when list price is 0 - row 3', () => {
         expect(worksheet.getRow(4).getCell(6).value).toEqual(dataArray[3].unitPrice);
         expect(worksheet.getRow(4).getCell(8).value).toEqual(null);
     })

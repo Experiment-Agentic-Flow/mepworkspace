@@ -9,7 +9,7 @@ import { DxListComponent } from 'devextreme-angular';
 })
 export class SystemhostlistComponent implements OnInit, OnDestroy {
 
-  @ViewChild(DxListComponent) list: DxListComponent;
+  @ViewChild(DxListComponent, { static: true }) list: DxListComponent;
   @Input() systemsForEstimate: SystemSetupViewModel[];
   @Input() tenantPicklistsForEstimate: PickListSetupViewModel[];
   @Output() isUpdating: EventEmitter<boolean> = new EventEmitter();

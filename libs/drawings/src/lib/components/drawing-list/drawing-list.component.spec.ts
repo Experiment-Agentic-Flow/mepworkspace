@@ -192,7 +192,7 @@ describe('DrawingListComponent', () => {
 
             expect(alertSpy).toHaveBeenCalledWith(
                 'You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.',
-                'Remove Drawing');                 
+                'Remove Drawing');
         }));
 
         it('should NOT display confirmation if the drawing can\'t be deleted.', fakeAsync(() => {
@@ -217,7 +217,7 @@ describe('DrawingListComponent', () => {
 
             flush();
 
-            expect(alertSpy).not.toHaveBeenCalled();                
+            expect(alertSpy).not.toHaveBeenCalled();
         }));
 
         it('should ask for confirmation before deleting a drawing', fakeAsync(() => {
@@ -264,15 +264,15 @@ describe('DrawingListComponent', () => {
             const stateService: StateService = TestBed.get(StateService);
             const canDeleteSource$ = new ReplaySubject<boolean>(1);
             stateService.canDeleteDrawing = () => canDeleteSource$;
-            spyOn(dialog, "alert").and.callFake(()=> {});
+           // spyOn(dialog, "alert").and.callFake(()=> {});
             let busyStub;
-            
+
             subject.deleteDrawing(<any>{ id: "drawing.id", name: "drawing.name" }).then(() => {
                 fixture.detectChanges();
                 busyStub = fixture.debugElement
                 .queryAll(By.directive(BusyStubDirective))
                 .map(e => e.injector.get(BusyStubDirective))[0];
-                
+
                 expect(busyStub.mepBusy).toBeFalsy();
                 done();
             });
@@ -281,10 +281,10 @@ describe('DrawingListComponent', () => {
             busyStub = fixture.debugElement
                 .queryAll(By.directive(BusyStubDirective))
                 .map(e => e.injector.get(BusyStubDirective))[0];
-                
+
             expect(busyStub.mepBusy).toBeTruthy();
             canDeleteSource$.next(false);
-        });            
+        });
     });
 
     describe('re-ordering', () => {
