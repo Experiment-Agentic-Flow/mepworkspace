@@ -34,6 +34,9 @@ export interface SelectablePropertiesState {
   selectablePropertiesContent: SelectableProperties;
   selectablePropertiesHeader: Property[];
   components: any[];
+}
+
+export interface TrimbleIdState {
   trimbleId: string;
 }
 
@@ -52,7 +55,10 @@ export const initialFiltersState: FiltersState = {
 export const initialSelectablePropertiesState: SelectablePropertiesState = {
   selectablePropertiesContent: {},
   selectablePropertiesHeader: categories.get('bend'),
-  components: [],
+  components: []
+};
+
+export const initialTrimbleIdState: TrimbleIdState = {
   trimbleId: ''
 };
 
@@ -62,6 +68,10 @@ export const getSPState = createFeatureSelector<SelectablePropertiesState>(
   'SelectableProperties'
 );
 export const getPLState = createFeatureSelector<TreeViewState>('TreeView');
+export const getTrimbleIdState = createFeatureSelector<TrimbleIdState>(
+  'TrimbleId'
+);
+
 export const getError = createSelector(
   getPLState,
   state => state.error
@@ -89,8 +99,8 @@ export const getCurrentFitting = createSelector(
 );
 
 export const getTrimbleId = createSelector(
-  getSPState,
-  state => ({ trimbleId: state.trimbleId })
+  getTrimbleIdState,
+  state => state.trimbleId
 );
 
 // REDUCERS
@@ -141,10 +151,14 @@ const selectablePropertiesReducer = createReducer(
       selectablePropertiesHeader,
       selectablePropertiesContent: {}
     })
-  ),
+  )
+);
+
+const trimbleIdReducer = createReducer(
+  initialTrimbleIdState,
   on(
     ESActions.foundTrimbleId,
-    (state, { trimbleId }): SelectablePropertiesState => ({
+    (state, { trimbleId }): TrimbleIdState => ({
       ...state,
       trimbleId
     })
@@ -171,4 +185,11 @@ export function reducerSelectableProperties(
   action: Action
 ): SelectablePropertiesState {
   return selectablePropertiesReducer(state, action);
+}
+
+export function reducerTrimbleId(
+  state: TrimbleIdState | undefined,
+  action: Action
+): TrimbleIdState {
+  return trimbleIdReducer(state, action);
 }

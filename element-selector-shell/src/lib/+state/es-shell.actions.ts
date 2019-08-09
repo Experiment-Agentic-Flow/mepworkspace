@@ -48,6 +48,6 @@ export const loadSelectablePropertiesHeaderSuccess = createAction(
 );
 
 export const foundTrimbleId = createAction(
-  '[SelectableProperties] Found Trimble ID',
+  '[TrimbleId] Found Trimble ID',
   props<{ trimbleId: string }>()
 );
