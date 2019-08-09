@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 // import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 // import { FiltersComponent } from './filters.component';
@@ -8,9 +12,8 @@
 
 //   beforeEach(async(() => {
 //     TestBed.configureTestingModule({
-//       declarations: [ FiltersComponent ]
-//     })
-//     .compileComponents();
+//       declarations: [FiltersComponent]
+//     }).compileComponents();
 //   }));
 
 //   beforeEach(() => {
