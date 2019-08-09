@@ -76,6 +76,7 @@ export class SearchItemComponent implements OnInit {
       });
       this.searchResults = results;
     });
+
     this.showSearchResults = true;
 
   }

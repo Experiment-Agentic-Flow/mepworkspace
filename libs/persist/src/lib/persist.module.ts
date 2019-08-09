@@ -19,8 +19,7 @@ export class PersistModule {
             useValue: config
           }
         ]
-     }
-  }
+      }
+    }
+
 }
-
-

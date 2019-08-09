@@ -23,7 +23,6 @@ export class SearchItemComponent implements OnInit, OnDestroy {
   @Output() addNewBDItem: EventEmitter<AddPartModel> = new EventEmitter();
   @Output() BDPartUniqueEmit: EventEmitter<{ fittingEntryIdVal: string, selectedPicklistId: string }> = new EventEmitter();
   @ViewChild("btnSelectItem", { static: true }) btnSelectItem: DxButtonComponent;
-
   select = 'Select';
   searchItem = { unitsOriginID: true, searchTerm: null, manufacturerID: null };
   showSearchResults = false;
@@ -44,7 +43,7 @@ export class SearchItemComponent implements OnInit, OnDestroy {
     private logsFacade: LogsFacade, public sanitizer: DomSanitizer) { }
 
   ngOnInit() {
-
+   
     this.initSystemUpdate();
   }
 
