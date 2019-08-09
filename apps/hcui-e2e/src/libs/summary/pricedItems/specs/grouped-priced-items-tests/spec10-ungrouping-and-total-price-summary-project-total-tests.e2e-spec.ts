@@ -9,14 +9,15 @@ import { GroupingDropDownList } from "../../pages/grouping-drop-down-list.page";
 import { formatNumber } from "@angular/common";
 import { browser, ExpectedConditions } from "protractor";
 import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
+import { RetryHelper } from "../../../../../../../../common_e2e_files/utils/retryHelper.util";
 
 describe('Grouped Priced Items - Total price summary and project total Tests when items are ungrouped', () => {
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const estimateName = generateUniqueName('PricedItemsTotalPriceSummaryUngroupingTests');
     const seeder = new SeedDataUtils();
-    const fileName1 = 'E1.1 - Trimble WCO.pdf';
-    const fileName2 = 'E2.1 - Trimble WCO.pdf';
+    const fileName1 = 'E1.1 - Trimble WCO';
+    const fileName2 = 'E2.1 - Trimble WCO';
     const estimatesPage = new EstimatesPage();
     const groupingDropDownList = new GroupingDropDownList();
     let expectedTotalPriceSummaryForGroup1, expectedTotalPriceSummaryForGroup2, expectedProjectTotal = '';
@@ -134,10 +135,10 @@ describe('Grouped Priced Items - Total price summary and project total Tests whe
     })
 
     afterAll(() => {
-        //deleteAllEstimates();
+        deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that total price summary is correct for group when ungrouped by drawing column - group 1', async () => {
+    it('Test01 - ensure that total price summary is correct for group when ungrouped by drawing column - group 1', async () => {
         const rolledUpQuantityForGroup1Row1 = formatNumber(dataArray[0].quantity + dataArray[3].quantity,''+localisation, '1.2-2');
 
         const netPriceForGroup1Row1 = formatNumber(dataArray[0].unitPrice * dataArray[0].discountMultiplier, '' + localisation, '1.2-2');
@@ -154,7 +155,7 @@ describe('Grouped Priced Items - Total price summary and project total Tests whe
         expect(displayedTotolPriceSummaryForGroup[2]).toEqual(expectedTotalPriceSummaryForGroup1);
     })
 
-    it('Test 2 - ensure that total price summary is correct for group when ungrouped by drawing column - group 2', async () => {
+    it('Test02 - ensure that total price summary is correct for group when ungrouped by drawing column - group 2', async () => {
         const netPriceForGroup2Row1 = formatNumber(dataArray[1].unitPrice * dataArray[1].discountMultiplier, '' + localisation, '1.2-2');
         const totalPriceForGroup2Row1 = formatNumber(parseFloat(netPriceForGroup2Row1.replace(/,/g, '')) * dataArray[1].quantity, '' + localisation, '1.2-2');
 
@@ -169,7 +170,7 @@ describe('Grouped Priced Items - Total price summary and project total Tests whe
         expect(displayedTotolPriceSummaryForGroup[2]).toEqual(expectedTotalPriceSummaryForGroup2);
     })
 
-    it('Test 3 - ensure that project total is correct', async () => {
+    it('Test03 - ensure that project total is correct', async () => {
         const projectTotal = parseFloat(expectedTotalPriceSummaryForGroup1.replace(/,/g, '')) + parseFloat(expectedTotalPriceSummaryForGroup2.replace(/,/g, ''));
         expectedProjectTotal = formatNumber(projectTotal, '' + localisation, '1.2-2');
 
@@ -178,11 +179,23 @@ describe('Grouped Priced Items - Total price summary and project total Tests whe
         expect(displayedProjectTotal).toEqual('$' + expectedProjectTotal);
     })
 
-    it('Test 4 - ensure that project total is correct when items are ungrouped', async () => {
+    it('Test04 - ensure that project total is correct when items are ungrouped', async () => {
         await groupingDropDownList.ungroupByColumn(PricedItemsGridColumns.System, 0);
 
         const displayedProjectTotal = await pricedItemsPage.getProjectTotal();
 
         expect(displayedProjectTotal).toEqual('$' + expectedProjectTotal);
     })
+
+    const myReporter = {
+        specDone: function (result) {
+            if (result.status === 'failed') {
+                const retryHelper = new RetryHelper();
+                const specName = 'spec10-ungrouping-and-total-price-summary-project-total-tests.e2e-spec.ts';
+                retryHelper.retryHelperAddFailedSpecFile(specName);
+            };
+        },
+    };
+
+    jasmine.getEnv().addReporter(myReporter);
 });

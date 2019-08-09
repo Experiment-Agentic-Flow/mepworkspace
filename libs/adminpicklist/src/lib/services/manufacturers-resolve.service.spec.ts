@@ -5,10 +5,18 @@ import { PersistConfigService } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
+import { LogsFacade } from '@hcworkspace/logger';
 let manufacturersResolveService: ManufacturersResolveService;
 let storeStub: Store<any>;
 describe('ManufacturersResolveService', () => {
   beforeEach(() => {
+
+    const logsFacade: LogsFacade = <any> {
+      get allLogs$() {return;},
+      loadUserLogs() {},
+      saveLog(op, msg) {}
+    }
+
     storeStub = <any>{ select() { return of(); }, dispatch() {}, pipe() {} };
     TestBed.configureTestingModule({
       imports: [
@@ -16,6 +24,7 @@ describe('ManufacturersResolveService', () => {
       ],
      providers: [ManufacturersResolveService,
       { provide: Store, useFactory: () => storeStub },
+      { provide: LogsFacade, useFactory: () => logsFacade},
       {provide: PersistConfigService, useValue: {}}
     ]
   });

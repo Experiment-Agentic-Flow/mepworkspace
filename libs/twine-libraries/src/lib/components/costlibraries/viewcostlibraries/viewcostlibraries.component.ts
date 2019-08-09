@@ -118,6 +118,7 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
 
   //Enable or disable delete button in the popup
   get deleteButtonDisabled() {
+    // TODO: LOC
     if (this.value == 'delete')
       return false;
     else if (this.value! == 'delete' || this.hasValue || this.value.trim() == '')

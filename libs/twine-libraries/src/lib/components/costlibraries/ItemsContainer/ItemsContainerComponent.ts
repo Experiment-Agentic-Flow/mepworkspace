@@ -49,13 +49,14 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     public testItemUniqueItemCode: TestCollectionField<ItemRow>
     public jobCostCategoryWbsItems: WbsItem[] = [];
     //public formulas: {id: string, name: string}[] = [];
-    public itemColumnInfos: {fieldName: string, fieldDisplayName: string, width: number}[] = [
+    // Total width = 1300px; paddings include 40 (left) and 36 (right)
+    public itemColumnInfos: {fieldName: string, fieldDisplayName: string, width: string}[] = [
         //{fieldName: "id", fieldDisplayName: "id", width: 100},
-        {fieldName: "code", fieldDisplayName: "Item Code", width: 150},
-        {fieldName: "description", fieldDisplayName: "Description", width: 500},
-        {fieldName: "formulaId", fieldDisplayName: "Formula", width: 250},
-        {fieldName: "takeoffUnit", fieldDisplayName: "Unit", width: 150},
-        {fieldName: "costTypes", fieldDisplayName: "Cost Category", width: 250},
+        {fieldName: "code", fieldDisplayName: "Item Code", width: "12%"},//150
+        {fieldName: "description", fieldDisplayName: "Description", width: "38%"},//500
+        {fieldName: "formulaId", fieldDisplayName: "Formula", width: "19%"},//250
+        {fieldName: "takeoffUnit", fieldDisplayName: "Unit", width: "12%"},//150
+        {fieldName: "costTypes", fieldDisplayName: "Cost Category", width: "19%"},//250
     ];
   
     public focusHelper = new FocusHelper();
@@ -488,10 +489,11 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         // create patches for each rename - dictionary keys are not renamable, so
         // we create a new entry using the old one and delete the old one
         costTypesInUse.forEach(costType => {
-            const costPathOld = FieldUtils.composeCostPath(costType, oldName);
-            const costPathNew = FieldUtils.composeCostPath(costType, newName);
-            const costs = itemRow.item.costs[costPathOld];
+            const costKey = FieldUtils.composeCostKey(costType, oldName);
+            const costs = itemRow.item.costs[costKey];
             if (costs) {
+                const costPathOld = FieldUtils.composeCostPath(costType, oldName);
+                const costPathNew = FieldUtils.composeCostPath(costType, newName);
                 //const costsDto = costs.toDto();
                 //patch.remove(costPathOld);            
                 //patch.add(costPathNew, costsDto);
@@ -501,7 +503,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             }
         });
 
-         // send all the updates in one go.  The service should return success when it has saved everything successfully
+        // send all the updates in one go.  The service should return success when it has saved everything successfully
         this.itemService.update(item.id, patch).subscribe(nullReturned => {
             costTypesInUse.forEach(costType => {
                 const costKeyOld = FieldUtils.composeCostKey(costType, oldName);
@@ -540,15 +542,16 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         });
         
         costTypesInUse.forEach(costType => {
-            const costPath = FieldUtils.composeCostPath(costType, name);
+            const costPath = FieldUtils.composeCostKey(costType, name);
             const costs = itemRow.item.costs[costPath];
             if (costs) {
+                const costPath = FieldUtils.composeCostPath(costType, name);
                 //patch.replace(costPath, null);            
                 patch.remove(costPath);
             }
         });
  
-         // send all the updates in one go.  The service should return success when it has saved everything successfully
+        // send all the updates in one go.  The service should return success when it has saved everything successfully
         this.itemService.update(item.id, patch).subscribe(nullReturned => {
             costTypesInUse.forEach(costType => {
                 const costKey = FieldUtils.composeCostKey(costType, name);
@@ -599,13 +602,14 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         this.fieldChanged.emit({itemRow: undefined, item: item, values: {fieldName: "id", newValue: item.id}});
     }
 
-    private updateItemRows(itemRow: ItemRow){
+    private updateItemRows(itemRowAdded: ItemRow){
         // CdkVirtualForOf does not seem to listen to changes in the contents of the list...
         //this.itemRows.push(itemRow);
 
         // ...so for the moment we are just replacing the whole list.  not ideal.
-        const copiedList = this.itemRows.concat(itemRow? [itemRow] : []);
+        const copiedList = this.itemRows.concat(itemRowAdded ? [itemRowAdded] : []);
         this.itemRows = copiedList;
+        this.testItemUniqueItemCode = new TestCollectionField<ItemRow>(this.itemRows, (itemRow: ItemRow, code: string) => itemRow.item.code === code);
     }
 }
 

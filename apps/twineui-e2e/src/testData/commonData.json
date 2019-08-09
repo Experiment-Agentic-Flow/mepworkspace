@@ -17,7 +17,7 @@
         "specialCharacters": "!@#$%^&*()_+-={}|[]\\:;'<>?,./",
         "singleChar": "C",
         "singleCharWithLeadingAndTrailingSpace": " C ",
-        "subStringsWithSpaceInBetween": "Cost Library",
+        "subStringsWithSpaceInBetween": "Twine Est",
         "acceptedSplCharacters": "-'+!@#$%&*^"
     },
     "borderBottomRgb": {

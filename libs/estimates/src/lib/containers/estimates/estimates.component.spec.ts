@@ -79,7 +79,7 @@ describe('EstimatesComponent', () => {
     expect(createEstimateStub).toBeUndefined();
   });
 
-  it('should NOT display the create estimate view when estimates are subsequently marked as not loaded', ()=> {
+  it('SHOULD display the create estimate view when estimates are subsequently marked as not loaded or empty', ()=> {
     const estimateFacadeStub = TestBed.get(EstimatesFacade);
     spyOnProperty(estimateFacadeStub, 'loaded$').and.returnValue(hot('-a--b', { a: true, b: false }));
     spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(hot('-a--b', { a: [{}], b: [] }));
@@ -93,7 +93,7 @@ describe('EstimatesComponent', () => {
       .queryAll(By.directive(CreateEstimateStubComponent))
       .map(e => e.injector.get(CreateEstimateStubComponent))[0];
     
-    expect(createEstimateStub).toBeUndefined();
+    expect(createEstimateStub).toBeTruthy();
   });
 
   it('should display the estimates list view when there are existing estimates', () => {

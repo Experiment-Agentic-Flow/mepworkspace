@@ -5,7 +5,7 @@ import { CreateComponent } from './create.component';
 import { NewCostLibraryComponent } from '../newcostlibrary/newcostlibrary.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TestScheduler } from "rxjs/testing";
-import { MatIconModule } from '@angular/material';
+import { MatIconModule } from '@angular/material/icon';
 import { ChipComponent, ChipItem } from '../chip/ChipComponent';
 import { ChipWbsBoxComponent } from '../chip-wbsbox/ChipWbsBoxComponent';
 import { PrimaryButtonComponent } from '../../../common/buttons/PrimaryButtonComponent';

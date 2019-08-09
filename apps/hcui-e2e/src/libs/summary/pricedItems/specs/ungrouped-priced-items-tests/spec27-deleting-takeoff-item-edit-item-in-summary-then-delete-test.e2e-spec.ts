@@ -14,7 +14,7 @@ describe('Ungrouped Priced Items - Deleting items from takeoff and summary page 
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
-    const fileName = 'E1.1 - Trimble WCO.pdf';
+    const fileName = 'E1.1 - Trimble WCO';
     const estimatesPage = new EstimatesPage();
     const localisation = 'en-US';
     let estimate: Estimate;
@@ -131,10 +131,10 @@ describe('Ungrouped Priced Items - Deleting items from takeoff and summary page 
     })
 
     afterAll(() => {
-        //deleteAllEstimates();
+        deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that summary page is updated when an item is deleted from takeoff - delete an item which is edited in summary', async () => {
+    it('Test01 - ensure that summary page is updated when an item is deleted from takeoff - delete an item which is edited in summary', async () => {
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, '78.00');
         await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.NetPrice, '45.00');
 

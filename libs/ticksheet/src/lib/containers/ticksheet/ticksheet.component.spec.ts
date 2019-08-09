@@ -69,11 +69,13 @@ describe('TicksheetComponent', () => {
   takeoffFacadeStub = <any> {
     loaded$: of([]),
     allTakeoff$: of([]),
+    canvasMetrics$: of([]),
+    auditTrail$: of([]),
     loadAll(id: any) {},
     deleteAllTakeoffByIds(id: any, ids: any) {},
     saveTakeoff(id: any, model: TakeoffDataModel) {},
     drawingSelected() {},
-    unloadTakeoff() {}
+    unloadTakeoff() {},
   }
 
   drawingFacadeStub = <any> {

@@ -1,5 +1,6 @@
-import { Component, Input, Output, ContentChild, TemplateRef, SimpleChanges, EventEmitter } from "@angular/core"
+import { Component, Input, Output, ContentChild, TemplateRef, SimpleChanges, EventEmitter, ChangeDetectorRef } from "@angular/core"
 import { BaseDropdown, BsBaseItem } from "./BaseDropdown"
+import { Key } from "wijmo/wijmo";
 
 // Declarative combo box based on Bootstrap 4 and supporting built-in types and objects with text/key properties
 // Note: Callers must set icon since BaseDropdown no longer does it
@@ -13,7 +14,7 @@ import { BaseDropdown, BsBaseItem } from "./BaseDropdown"
     ]
 })
 export class BsComboBoxComponent extends BaseDropdown {
-    @ContentChild(TemplateRef) itemTemplate: TemplateRef<any>;
+    @ContentChild(TemplateRef, /* TODO: add static flag */ {static:false}) itemTemplate: TemplateRef<any>;
 
     // Optional
     @Input() placeholder: string;
@@ -25,8 +26,12 @@ export class BsComboBoxComponent extends BaseDropdown {
     @Input() iconColor = "black";
     @Input() iconSize = "32px";
     @Input() fontSize = "16px";
+    @Input() cssBorderBottom: string;
+    @Input() isChangeBackgroungColor: string;
 
     @Output() focusout = new EventEmitter();
+    @Output() OnFocusOutEvent = new EventEmitter();
+    @Output() OnValidateSelectedValue = new EventEmitter<any>();
 
     get selectedItem() {
         return this._selectedItem;
@@ -40,21 +45,27 @@ export class BsComboBoxComponent extends BaseDropdown {
         return this._selectedValue;
     }
     @Input() set selectedValue(value: string) {
-        if (this.items){
+        if (this.items) {
             this.findSelectedValue(value);
         }
     }
 
     // Copied from combo-box
     focused = false;
-    hasError = false;
-    isError = false;
+    public isError: boolean = false;
+    public errorArgs: object | string[];
+
+    public get hasError() { return this.isError }
 
     // May follow simple-text-input's
     get borderBottom() {
         if (this.hasError)
             return "3px solid #E72B2D";
         return this.focused ? "3px solid #009AD9" : "3px solid white";
+    }
+
+    constructor(private changeDetectionRef: ChangeDetectorRef) {
+        super();
     }
 
     ngOnInit() {
@@ -73,27 +84,81 @@ export class BsComboBoxComponent extends BaseDropdown {
         if (changes.selectedItem && changes.selectedItem.currentValue) {
             this.findSelected(changes.selectedItem.currentValue);
         } else if (changes.selectedValue && changes.selectedValue.currentValue) {
-                this.findSelectedValue(changes.selectedValue.currentValue);
-            }
+            this.findSelectedValue(changes.selectedValue.currentValue);
+        }
+    }
+
+    ngAfterContentChecked() {
+        this.setBorderBottom();
+        this.changeDetectionRef.detectChanges();
     }
 
     itemClicked(item: BsBaseItem) {
         this._selectedItem = item;
-        this.onItem.emit(item.key);
+        if (this.onItem) {
+            this.onItem.next(item.key);
+        }
+        if (item.text != undefined) {
+            this.focused = false;
+            this.isError = false;
+        }
     }
 
-    onFocusOut(event: MouseEvent) {
+    setBorderBottom(): void {
+        if (!(this.cssBorderBottom && !this.focused)) {
+            this.cssBorderBottom = this.borderBottom;
+        } else {
+            this.cssBorderBottom = 'white';
+        }
+    }
+    get getBorderBottom(): string {
+        return this.cssBorderBottom;
+    }
+
+    onclick() {
+        this.isError = false;
+    }
+
+    onKeyUp(event: KeyboardEvent) {
+        if (event.keyCode === Key.Tab || event.keyCode === Key.Up || event.keyCode === Key.Down) {
+            this.focused = true;
+            if (this.focused) {
+                this.isError = false;
+                document.getElementById(this.id).focus();
+            }
+            return;
+        }
+    }
+
+    onTabSelectItem(event: KeyboardEvent, item: BsBaseItem) {
+        if (event.keyCode === Key.Space) {
+            this.itemClicked(item);
+        }
+    }
+    onFocusOut() {
+        this.validateSelectedValue();
+        if (this.selectedItem != undefined) {
+            this.isError = false;
+        }
         if (!this.hasError) {
             this.focused = false;
             this.focusout.emit();
+            if (this.OnFocusOutEvent) {
+                this.OnFocusOutEvent.emit();
+            }
         } else {
             document.getElementById(this.id).focus();
             this.focused = true;
-
             if (event){
                 event.preventDefault();
                 event.stopPropagation();
             }
+        }
+    }
+
+    validateSelectedValue() {
+        if (this.OnValidateSelectedValue) {
+            this.OnValidateSelectedValue.emit(this);
         }
     }
 

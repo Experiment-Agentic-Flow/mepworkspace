@@ -18,7 +18,7 @@ describe('Ungrouped Priced Items - Priced items with no drawings tests', () => {
   const takeoffPage = new TakeoffPage();
   const seeder = new SeedDataUtils();
   const drawingsPage = new DrawingsPage();
-  const fileName = 'E1.1 - Trimble WCO.pdf';
+  const fileName = 'E1.1 - Trimble WCO';
   const estimatesPage = new EstimatesPage();
   const groupingDropDownList = new GroupingDropDownList();
   const secondaryNavigationPage = new SecondaryNavigationPage();
@@ -93,14 +93,14 @@ describe('Ungrouped Priced Items - Priced items with no drawings tests', () => {
   })
 
   afterAll(() => {
-    //deleteAllEstimates();
+    deleteAllEstimates();
   })
 
-  it('Test 1 - ensure that correct number of rows are displayed when items are uploaded without drawing', async () => {
+  it('Test01 - ensure that correct number of rows are displayed when items are uploaded without drawing', async () => {
     await expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(2);
   })
 
-  it('Test 2 - ensure that items with no drawings are grouped correctly', async () => {
+  it('Test02 - ensure that items with no drawings are grouped correctly', async () => {
     await groupingDropDownList.groupByColumn(PricedItemsGridColumns.Drawing, 0);
     await expect(pricedItemsPage.getAllGroupHeadersGroupedByColumn(PricedItemsGridColumns.Drawing)).toEqual(['No drawing']);
   })

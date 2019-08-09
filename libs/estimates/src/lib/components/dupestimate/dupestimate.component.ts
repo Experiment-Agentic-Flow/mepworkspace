@@ -11,7 +11,7 @@ import { takeWhile } from 'rxjs/operators';
 export class DupestimateComponent implements OnInit, OnDestroy {
   alive = true;
   estimates: Estimate[];
-  @ViewChild(DxFormComponent) duplicateForm: DxFormComponent;
+  @ViewChild(DxFormComponent, { static: true }) duplicateForm: DxFormComponent;
 
   @Input() model: DuplicateEstimateViewModel;
   @Output() duplcateComplete: EventEmitter<DuplicateEstimateViewModel> = new EventEmitter();
