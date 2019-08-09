@@ -92,6 +92,7 @@ export class LibraryDataVM {
         vm.systemWbsTypes = systemWbsTypes;
         vm.systemWbses = systemWbses;
         vm.systemCostTypes = systemCostTypes;
+        vm.systemCostTypes.sort((ct1, ct2) => ct1.order - ct2.order);
 
         vm.wbsTypes = dto.workBreakdownTypeIds 
             ? vm.systemWbsTypes.filter(swt => dto.workBreakdownTypeIds.includes(swt.id)).sort(wt => wt.order)
