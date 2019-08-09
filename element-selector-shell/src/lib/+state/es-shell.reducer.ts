@@ -95,12 +95,15 @@ export const getManufacturers = createSelector(
 
 export const getCurrentFitting = createSelector(
   getFiltersState,
-  state => ({ fitting: state.fitting, productline: state.selectedProductLine })
+  (state: FiltersState) => ({
+    fitting: state.fitting,
+    productline: state.selectedProductLine
+  })
 );
 
 export const getTrimbleId = createSelector(
   getTrimbleIdState,
-  state => state.trimbleId
+  (state: TrimbleIdState) => state.trimbleId
 );
 
 // REDUCERS
