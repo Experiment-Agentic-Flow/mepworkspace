@@ -1,4 +1,6 @@
-// Copyright (c) Trimble Inc. All rights reserved.
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved.
+ */
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DataAccessMsdsService } from './service/data-access-msds.service';
@@ -7,4 +9,4 @@ import { DataAccessMsdsService } from './service/data-access-msds.service';
   imports: [CommonModule],
   providers: [DataAccessMsdsService]
 })
-export class SharedDataAccessMsdsModule {}
+export class SharedDataAccessMsdsModule { }
