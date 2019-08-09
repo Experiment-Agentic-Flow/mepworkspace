@@ -15,6 +15,7 @@ import { LuckinshttpclientService } from 'libs/luckinsmodule/src/lib/httpclient/
 export class LuckinsSearchService {
 
   getContentData(searchTerm: FittingDataFilter): Observable<SearchResultsViewModel[]> {
+    searchTerm.recordCount = 10; //TODO: change this when we have it optimised 
     return this.httpClient
       .post<SearchResultsViewModel[]>(this.env.luckinsURI + '/consumer', searchTerm)
       .pipe(catchError(this.handleError('getConfigureMaterialParts', null)));
