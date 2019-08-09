@@ -1,25 +1,24 @@
 <div [ngClass]="wbs.isNewParentWbs ? 'row-header-new' : 'row-header'">
   <div>
-    <div
-      class="row align-items-center w-100 ml-0"
+    <div class="row align-items-center w-100 ml-0"
       [ngStyle]="{ backgroundColor: isNewRow ? 'transparent' : '#eaeaef' }"
-      style="height: 56px; font-size: 14px; border-bottom: 1px solid #E2E2E7;"
-    >
-      <div class="col-1">
-        <div
-          [ngStyle]="{ 'padding-left': getPaddingBasedOnLevels(wbsLevel.levelNo) + 'px' }"
-          style="font-size: 24px; cursor: pointer; display: flex; align-items: center;"
-        >
-          <i
-            [ngClass]="'ticons ticons-' + (isExpanded ? 'chevron_down' : 'chevron_right')"
+      style="height: 56px; font-size: 14px; border-bottom: 1px solid #E2E2E7;" >
+      <div class="col-2" [ngStyle]="{ 'padding-left': getPaddingBasedOnLevels(wbsLevel.levelNo) + 'px' }" style="display: flex; align-items: center;">
+        <!-- <div class="row"> -->
+        <div style="font-size: 24px; cursor: pointer;align-items: center; display: flex;">
+          <span style="align-items: center; display: flex; padding-right: 10px" *ngIf="wbsLevel.levelNo < hierarchyCount">
+          <i [ngClass]="'ticons ticons-' + (isExpanded ? 'chevron_down' : 'chevron_right')"
             data-toggle="collapse"
             [attr.data-target]="'#childRows' + wbsLevel.id"
-            style="color: #7B7A86"
-          ></i>
+            style="color: #7B7A86"></i></span>
+            <span class="wbs-text-medium" style="align-items: center; display: flex;" [ngClass]="wbsLevel.levelNo === hierarchyCount ? 'last-child' : ''">
+                {{ wbsLevel.name }}
+            </span>
         </div>
-      </div>
-      <div class="wbs-text-medium col-1 p-0">
-        {{ wbsLevel.name }}
+        <!-- <div class="wbs-text-medium col p-3">
+          {{ wbsLevel.name }}
+        </div> -->
+        <!-- </div> -->
       </div>
       <div class="col-2" style="border: 1px solid rgb(225, 225, 230)" [ngClass]= "description.hasError?'disableClickEvent':'enableClickEvent'">
         <text-input
