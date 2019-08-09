@@ -7,6 +7,7 @@ import { Observable, of } from 'rxjs';
 import { FittingDataFilter } from '../../item/models/fittingDataFilter.model';
 import { SearchResultsViewModel } from '../models/searchView-model';
 import { catchError } from 'rxjs/operators';
+import { LuckinshttpclientService } from 'libs/luckinsmodule/src/lib/httpclient/luckinshttpclient.service';
 
 @Injectable({
   providedIn: 'root'
@@ -30,7 +31,7 @@ export class LuckinsSearchService {
 
   constructor(
     @Inject(PersistConfigService) private env: PersistConfig,
-    private httpClient: HttpClient,
+    private httpClient: LuckinshttpclientService,
     private logsFacade: LogsFacade
   ) {}
 }
