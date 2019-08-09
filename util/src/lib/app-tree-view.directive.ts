@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Directive, HostListener, ContentChild } from '@angular/core';
 import { DxTreeViewComponent } from 'devextreme-angular';
 
@@ -12,7 +16,7 @@ export class TreeViewDirective {
   private readonly stringEmpty: string = '';
   private readonly className = 'selected-tree-item';
 
-  constructor() {}
+  constructor() { }
 
   @HostListener('onItemClick', ['$event']) onItemClick(event) {
     if (this.treeView) {

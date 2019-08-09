@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Directive, ContentChild } from '@angular/core';
 import { DxListComponent } from 'devextreme-angular';
 
@@ -11,7 +15,7 @@ export class ListViewDirective {
   private selectedItemData: string;
   private readonly stringEmpty: string = '';
 
-  constructor() {}
+  constructor() { }
   /*
   @HostListener('onItemClick', ['$event']) onItemClick(event) {
     if (this.listView) {
