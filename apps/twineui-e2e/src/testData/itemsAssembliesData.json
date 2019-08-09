@@ -10,7 +10,8 @@
         "costCenterLabel": "COST CENTERS:",
         "costFieldPlaceholder1": "No Cost Fields",
         "costFieldPlaceholder2": "Try adding a cost category for this item by selecting from the Cost Types list above.",
-        "costTypeEquipment": "Equipment"
+        "costTypeEquipment": "Equipment",
+        "onHoverScrollBar": "auto"
     },
     "colorCodeRgb": {
         "itemsTabBorderBottomColor": "3px solid rgb(54, 53, 69)"

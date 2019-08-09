@@ -14,11 +14,11 @@ export class ItemsAssemblies {
     costLibraryPageHeader = element(by.id("title-header-text"));
     costLibrariesBreadcrumb = element(by.id("bcrumb0"));
     costLibraryName = element(by.id("bcrumb1"));
-    tableItemCodeColumn = element.all(by.css("span[class='column-heading-cell']")).get(1);
-    tableDescriptionColumn = element.all(by.css("span[class='column-heading-cell']")).get(2);
-    tableFormulaColumn = element.all(by.css("span[class='column-heading-cell']")).get(3);
-    tableUnitColumn = element.all(by.css("span[class='column-heading-cell']")).get(4);
-    tableCostCategoryColumn = element.all(by.css("span[class='column-heading-cell']")).get(5);
+    tableItemCodeColumn = element.all(by.css("div[class='column-heading-cell']")).get(0);
+    tableDescriptionColumn = element.all(by.css("div[class='column-heading-cell']")).get(1);
+    tableFormulaColumn = element.all(by.css("div[class='column-heading-cell']")).get(2);
+    tableUnitColumn = element.all(by.css("div[class='column-heading-cell']")).get(3);
+    tableCostCategoryColumn = element.all(by.css("div[class='column-heading-cell']")).get(4);
     gearIcon = element(by.css("i[class='ticons ticons-settings']"));
     toolTipGearIcon = element(by.id("settingsButton"));
     gridIcon = element(by.css("i[class='ticons ticons-model_grid']"));
@@ -27,13 +27,13 @@ export class ItemsAssemblies {
     toolTipFilterIcon = element(by.id("filterButton"));
     addButton = element(by.css("primary-button[id='add-item']"));
     costCenterLabel = element(by.css("span[id='panelCostCenters-title']"));
-    costCenterAddIcon = element(by.css("i[id='panelCostCenters-add-button']"));
+    costCenterAddIcon = element(by.css("button[id='panelCostCentersAddButton']"));
     costCenterTextBox = element(by.id("panelCostCenters-editor"));
     borderBottomCCChip = element(by.id("panelCostCenters-editorBar"));
     costCenterErrorMsg = element(by.id("panelCostCentersError"));
 
     costCenterChips = element.all(by.css("div[class='chip centerVertical d-flex flex-row bd-highlight']"));
-    costCenterChipIcon = element.all(by.css("mat-icon[class='chip-left-icon mat-icon mat-icon-no-color']"));
+    costCenterChipIcon = element.all(by.css("mat-icon[id*='-chip-left-icon']"));
     moreButton = element.all(by.css("button[class='dropdown-toggle d-flex flex-row more-button']"));
     moreButtonDropDownList = element.all(by.css("ul[id='List']"));
     moreButtonDropDownListItems = element.all(by.css("more-menu > div > ul > li > a"));
@@ -42,14 +42,15 @@ export class ItemsAssemblies {
     itemRows = element.all(by.css("div[class='item-row-container']"));
     itemCodeBorderBottom = element.all(by.css("div[id*='codeBar']"));
     itemCodeInputText = element.all(by.css("input[placeholder='Code']"));
-    costCategoryDropdown = element.all(by.css("div[id='item--costTypes']")).get(0);
-    cCDropdownListItem1 = element.all(by.css("span[id='item--costTypesSuggestions-checkbox-label-~111']")).get(0);
-    cCDropdownListItem1Dropbox = element.all(by.css("custom-checkbox[ng-reflect-id='item--costTypesSuggestions-che']"));
-    cCDropdownListItem2 = element.all(by.css("span[id='item--costTypesSuggestions-checkbox-label-~222']")).get(0);
-    cCDropdownListItem3 = element.all(by.css("span[id='item--costTypesSuggestions-checkbox-label-~333']")).get(0);
-    costFieldPlaceholder1 = element.all(by.css("tbody > tr > td:nth-child(2) > div > div:nth-child(1)")).get(0);
-    costFieldPlaceholder2 = element.all(by.css("tbody > tr > td:nth-child(2) > div > div:nth-child(2)")).get(0);
-    costTypeRowEquipment = element.all(by.css("span[id='Equipment-undefined']"));
+    costCategoryDropdown = element.all(by.css("div[id='item::costTypes']")).get(0);
+    cCDropdownListItem1 = element.all(by.css("span[id*='item::costTypesSuggestions']")).get(0);
+    cCDropdownListItem1Dropbox = element.all(by.css("custom-checkbox[ng-reflect-id='item--costTypesSuggestions-che']")).get(0);
+    cCDropdownListItem2 = element.all(by.css("span[id*='item::costTypesSuggestions']")).get(1);
+    cCDropdownListItem3 = element.all(by.css("span[id*='item::costTypesSuggestions']")).get(2);
+    costFieldPlaceholder1 = element.all(by.css("div[class='nocost-text']")).get(0);
+    costFieldPlaceholder2 = element.all(by.css("div[class='nocost-text']")).get(1);
+    costTypeRowLabel = element.all(by.css("span[id*=':COSTLABEL']"));
+    costTabLayout = element.all(by.css("div[id*='tab1content']")).get(0);
     itemRowExpandIcon = element.all(by.css("i[class='ticons ticons-chevron_down']"));
     costTypeTab = element.all(by.css("div[class='tab-header-active']"));
     itemsPageSnackbar = element(by.css("tr td[class='snacktext']"));
@@ -69,12 +70,12 @@ export class ItemsAssemblies {
                         expect(item).toEqual(jsonItemsAssemblies.dropDownListItems.moreButtonDropDownListItems)
                     }).then(() => {
                         this.itemCodeInputText.first().getAttribute("ng-reflect-model").then((txt) => {
-                            MyGlobals.ccName = txt;
+                            MyGlobals.itemCode = txt;
                             this.deleteOption.first().click();
                         }).then(() => {
                             this.retrieveItemsList();
                         }).then(() => {
-                            expect(MyGlobals.costCategoryListItems).not.toContain(MyGlobals.ccName);
+                            expect(MyGlobals.itemsList).not.toContain(MyGlobals.itemCode);
                         })
                     })
                 })
@@ -145,5 +146,36 @@ export class ItemsAssemblies {
         const title = thirtyOneCharCostCenter;
         const costCenterWith31CharacterInput = element(by.css("div[class='chip-text useEllipses'][title='" + title + "']"))
         expect(costCenterWith31CharacterInput.isPresent()).toBeFalsy();
+    }
+
+    //Method to make sure cost tab gets updated when the user selects cost categories
+    verifyTheUpdationOfCostTypeTab(cCdropdown, dropDownListItem, costTypeRowLabel): void {
+        cCdropdown.click();
+        dropDownListItem.click();
+        dropDownListItem.getText().then((costLabel) => {
+            MyGlobals.costRowFieldLabel = costLabel;
+            this.costTabLayout.click();
+            common.mouseMove(costTypeRowLabel);
+            expect(costTypeRowLabel.getText()).toContain(MyGlobals.costRowFieldLabel);
+        })
+    }
+
+    //Method to retrieve exact string
+    retrieveExactString(ele, expectedString): any {
+        ele.getText().then((text) => {
+            const trimmedText = text.trim();
+            expect(trimmedText).toBe(expectedString);
+        })
+    }
+
+    //Method to retrieve exact string
+    retrievePartialString(ele, ele1): any {
+        ele.getText().then((text) => {
+            const trimmedText = text.trim();
+            ele1.getText().then((text1) => {
+                const trimmedText1 = text1.trim();
+            expect(trimmedText).toContain(trimmedText1);
+        })
+    })
     }
 }

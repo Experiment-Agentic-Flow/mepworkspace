@@ -313,6 +313,7 @@ export class CostLibraryCreationWizard {
         expect(this.toggleButton.getAttribute("class")).toBe(jsonCostLibraryCreationWizard.toggleAttributeValue.enabled);
         this.addNewCostCenterChip(jsonCostLibraryCreationWizard.textInput.ccValidInput1);
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
+        common.mouseMove(this.nextButton)
         this.nextButton.click().then(() => {
             this.enterDynamicValueIntoCostLibraryNameTextBox();
         }).then(() => {

@@ -15,7 +15,7 @@ export class MyGlobals {
     static availableWBSTablesList = new Array();
     static newlyAddedCostCenter = ""
     static newCLName = ""
-    static ccName = ""
+    static itemCode = ""
     static duplicateCLName = ""
     static newlyAddedEstimatetName = "";
     static estimatesList = new Array();
@@ -38,6 +38,7 @@ export class MyGlobals {
     static clTileCountAfterCreationDeletion: number;
     static costCategoryName = "";
     static cCenterName = "";
+    static costRowFieldLabel = "";
     static mostRecentItemsList = new Array();
     defaultorder = new Array();
     sortedasc = new Array();
