@@ -80,7 +80,6 @@ describe(CostLibraryComponent.name, () => {
 
   it('should have panel with cost centers', () => {
     component.library.costCenters = [];
-    component.library.enablePricing = true;
 
     const names = ["East", "West"];
     names.forEach(name => {
@@ -120,7 +119,6 @@ describe(CostLibraryComponent.name, () => {
     dto.name = "Simple Lib";
     dto.items = [];
     dto.costCenters = [];
-    dto.enablePricing = true;
 
     const names = ["East", "West"];
     names.forEach(name => {
