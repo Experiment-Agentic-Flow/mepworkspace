@@ -1,5 +1,8 @@
-// Copyright (c) Trimble Inc. All rights reserved.
-import { Component, OnInit } from '@angular/core';
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { Store, select } from '@ngrx/store';
 import { Subscription } from 'rxjs';
@@ -11,7 +14,7 @@ import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
   templateUrl: './element-selector-shell.component.html',
   styleUrls: ['./element-selector-shell.component.scss']
 })
-export class ElementSelectorShellComponent implements OnInit {
+export class ElementSelectorShellComponent implements OnInit, OnDestroy {
   primaryButtonTextName = 'Place';
   secondaryButtonTextName = 'Cancel';
   enablePrimaryButton = true;
@@ -28,26 +31,38 @@ export class ElementSelectorShellComponent implements OnInit {
     private readonly translateService: TranslateService,
     private readonly handlerService: ErrorHandlerService,
     private readonly errorStore: Store<fromESState.ErrorState>,
-    private selectablePropertiesStore: Store<fromESState.SelectablePropertiesState>
+    private storeTrimbleId: Store<fromESState.TrimbleIdState>
   ) {
     translateService.setDefaultLang('en');
 
     translateService.use('en');
   }
 
+  /**
+   * on init
+   */
   ngOnInit() {
     this.errorStore.pipe(select(fromESState.getError)).subscribe(data => {
       this.handlerService.handleError(data);
       //call loading screen 
     });
 
-    this.sub = this.selectablePropertiesStore
+    this.sub = this.storeTrimbleId
       .pipe(select(fromESState.getTrimbleId))
       .subscribe(data => {
-        this.foundTrimbleId = data.trimbleId;
+        this.foundTrimbleId = data;
         this.enablePrimaryButton = this.foundTrimbleId ? true : false;
         this.serializeOutputData();
       });
+  }
+
+  /**
+   * on destroy
+   */
+  ngOnDestroy() {
+    if (this.sub) {
+      this.sub.unsubscribe();
+    }
   }
 
   /**

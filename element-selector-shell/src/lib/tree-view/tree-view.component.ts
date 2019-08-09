@@ -1,4 +1,7 @@
-// Copyright (c) Trimble Inc. All rights reserved.
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import * as fromESState from '../+state/es-shell.reducer';
 import { Manufacturer } from '@contentselectorworkspacenew/shared/data-access-msds';
@@ -29,9 +32,9 @@ export class TreeViewComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.filtersStore.dispatch(fromESShellAction.InitiliazeTreeView());
     this.sub = this.productsStore
-      .pipe(select(fromESState.getManufacturersAndPls))
+      .pipe(select(fromESState.getManufacturers))
       .subscribe(data => {
-        data.manufacturers.map(manufacturer =>
+        data.map(manufacturer =>
           manufacturer.productLineList.sort((x, y) => {
             return x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
               ? -1
@@ -40,7 +43,7 @@ export class TreeViewComponent implements OnInit, OnDestroy {
               : 0;
           })
         );
-        this.manufacturers = data.manufacturers;
+        this.manufacturers = data;
 
         this.manufacturers = this.placeGenericManufacturer(this.manufacturers);
       });
