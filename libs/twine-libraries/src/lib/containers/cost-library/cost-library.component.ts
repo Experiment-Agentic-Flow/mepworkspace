@@ -397,7 +397,15 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   validateCostCenterInputKey(){
-    return CostLibraryNameValidator.validateNameKey(this.costCenterInput);
+    if (!CostLibraryNameValidator.validateNameKey(this.costCenterInput)) {
+      return false;
+    }
+    if (this.costCenterInput.dirty) {
+      const ln = this.costCenterInput.value.toLowerCase();
+      this.costCenterInput.errorCode = this.library.costCenters.any(p => p.name.toLowerCase() === ln)? 'FieldDataError_CostCenterAlreadyExists' : '';
+      return false;
+    }
+    return true;
   }
 
   // WBS stuff

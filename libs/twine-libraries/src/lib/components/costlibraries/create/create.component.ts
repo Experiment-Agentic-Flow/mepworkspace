@@ -31,16 +31,16 @@ export class CostLibraryNameValidator {
       name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
       name.errorArgs = { maxLength: CostLibraryCreationComponentConsts.maxLengths.costLibraryName };
       return false;
-  }
+    }
 
-  if (name.value.length > 0 && name.value.length < CostLibraryCreationComponentConsts.minLengths.LibraryName) {
-      name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
-      name.errorArgs = { minLength: CostLibraryCreationComponentConsts.minLengths.LibraryName };
-      return false;
-  }
+    if (name.value.length > 0 && name.value.length < CostLibraryCreationComponentConsts.minLengths.LibraryName) {
+        name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+        name.errorArgs = { minLength: CostLibraryCreationComponentConsts.minLengths.LibraryName };
+        return false;
+    }
 
-  name.errorCode = '';
-  return true;
+    name.errorCode = '';
+    return true;
   }
 
   static validateNameBlur(name: TextInputLogic) {
