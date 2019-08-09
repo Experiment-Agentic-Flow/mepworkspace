@@ -11,7 +11,7 @@ import { ErrorHandlerService } from '../error-service/error-handler.service';
 export class MessageAlertComponent implements OnDestroy {
   key: string;
   sub: Subscription;
-  toRedirectUrl: string
+  toRedirectUrl: string;
 
   constructor(
     public translate: TranslateService,
@@ -26,7 +26,6 @@ export class MessageAlertComponent implements OnDestroy {
     );
     this.sub = this.service.currentKey.subscribe(newKey => (this.key = newKey));
   }
-
 
   /**
    * on destroy
