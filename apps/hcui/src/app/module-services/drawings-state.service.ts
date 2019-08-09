@@ -3,15 +3,17 @@ import { Injectable } from "@angular/core";
 import { Observable } from "rxjs";
 import { map } from "rxjs/operators";
 
-import { EstimatesFacade, AuthFacade, TakeoffFacade, TakeoffService } from "@hcworkspace/persist";
+import { EstimatesFacade, AuthFacade, TakeoffService, LicenseFacade } from "@hcworkspace/persist";
 import { StateService } from "@hcworkspace/drawings";
 
 @Injectable({ providedIn: 'root' })
 export class DrawingsStateService extends StateService {
+  featureFlags$: Observable<any>;
   selectedEstimateId$: Observable<string>;
   accessToken$: Observable<string>;
 
   constructor(
+    licenseFacade: LicenseFacade,
     estimatesFacade: EstimatesFacade,
     private authFacade: AuthFacade,
     private takeoffService: TakeoffService) {
@@ -19,6 +21,7 @@ export class DrawingsStateService extends StateService {
     super();
     this.selectedEstimateId$ = estimatesFacade.selectedEstimateId$;
     this.accessToken$ = authFacade.token$;
+    this.featureFlags$ = licenseFacade.featureFlagData$;
   }
 
   clearSession() {

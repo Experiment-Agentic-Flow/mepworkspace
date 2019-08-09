@@ -14,7 +14,7 @@ export class EulaComponent implements OnInit, AfterContentInit {
   eulaAccepted = 'no';
   displayEula = false;
 
-  @ViewChild(DxPopupComponent) popup: DxPopupComponent
+  @ViewChild(DxPopupComponent, { static: false }) popup: DxPopupComponent
 
   constructor(private cookieService: CookieService, private authFacade: AuthFacade,  private router: Router) {
 

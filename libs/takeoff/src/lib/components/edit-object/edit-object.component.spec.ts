@@ -10,6 +10,7 @@ import { CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/persi
 import { PersistConfigService } from '@hcworkspace/persist';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
+import { LogsFacade } from '@hcworkspace/logger';
 
 
 describe('EditObjectComponent', () => {
@@ -67,6 +68,13 @@ describe('EditObjectComponent', () => {
   };
 
   beforeEach(async(() => {
+
+    const logsFacade: LogsFacade = <any> {
+      get allLogs$() {return;},
+      loadUserLogs() {},
+      saveLog(op, msg) {}
+    }
+
     TestBed.configureTestingModule({
       declarations: [
         EditObjectComponent,
@@ -77,6 +85,7 @@ describe('EditObjectComponent', () => {
       imports: [DxColorBoxModule, FormsModule, DxTextBoxModule, DxSelectBoxModule, HttpClientModule],
       providers:[
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
+        { provide: LogsFacade, useFactory: () => logsFacade},
         {provide: PersistConfigService, useValue: {}}
       ]
     }).compileComponents();

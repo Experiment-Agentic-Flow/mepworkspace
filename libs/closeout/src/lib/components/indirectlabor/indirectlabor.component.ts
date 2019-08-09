@@ -37,7 +37,7 @@ export class IndirectlaborComponent implements OnInit, OnDestroy {
   alive = true;
   added = false;
   gridRowLength: number; 
-  @ViewChild(DxDataGridComponent) dataGrid: DxDataGridComponent;
+  @ViewChild(DxDataGridComponent, { static: true }) dataGrid: DxDataGridComponent;
   constructor(private closeoutFacade: CloseoutFacade) { }
 
   ngOnInit() {
@@ -108,15 +108,6 @@ export class IndirectlaborComponent implements OnInit, OnDestroy {
     this.added = true;
   }
  
-
-  onCellPrepared(e) {
-    if (e.rowType === 'data' && (e.column.dataField === 'hourlyCost'
-    || e.column.dataField === 'total')) {
-      e.cellElement.bgColor = '#f7f8fa';
-    }
-  }
- 
-
   onEditorPreparing(e) {
     if(e.parentType === "dataRow"){
              

@@ -1,7 +1,7 @@
-<div class="d-flex flex-column h-100" style="width: fit-content;">
+<div class="d-flex flex-column h-100" style="width: 100%;">
     <div class="column-heading-row">
         <ng-container *ngFor="let column of itemColumnInfos">
-            <div class="column-heading-cell" [style.min-width.px]="column.width">{{column.fieldDisplayName}}</div>
+            <div class="column-heading-cell" [style.min-width]="column.width">{{column.fieldDisplayName}}</div>
         </ng-container>
     </div>
     <div id="items-list" class="flex-grow-1 item-list">
@@ -11,33 +11,37 @@
             [library]="library"
             [selectedChipWbsTypes]="selectedChipWbsTypes"
             [expanded]="expanded"
+            [hidden]="false"
             [itemRow]="expanded.itemRow" 
             [itemColumnInfos]="itemColumnInfos" 
             [testItemUniqueItemCode]="testItemUniqueItemCode"
+            [updated$]="expanded.itemRow ? expanded.itemRow.itemUpdated$ : undefined"
             (fieldChanged)="onItemFieldChanged($event)"
             (itemAdded)="onItemAdded($event)"
             (itemDeleted)="onItemDeleted($event)"
             (itemDuplicated)="onItemDuplicated($event)"></item-row-container>
+        <!-- itemSize matches row height (collapsed, in pixels) -->
         <cdk-virtual-scroll-viewport 
             [class.d-none]="expanded.isExpanded"
-            itemSize=47 
+            itemSize="64"
             size-to-parent>
             <ng-container *cdkVirtualFor="let itemRow of itemRows">
                 <item-row-container 
                     [library]="library"
                     [selectedChipWbsTypes]="selectedChipWbsTypes"
                     [expanded]="expanded"
+                    [hidden]="itemRow == expanded.itemRow"
                     [itemRow]="itemRow" 
                     [itemColumnInfos]="itemColumnInfos" 
                     [testItemUniqueItemCode]="testItemUniqueItemCode"
+                    [updated$]="itemRow ? itemRow.itemUpdated$ : undefined"
                     (fieldChanged)="onItemFieldChanged($event)"
                     (itemAdded)="onItemAdded($event)"
                     (itemDeleted)="onItemDeleted($event)"
                     (itemDuplicated)="onItemDuplicated($event)"></item-row-container>
             </ng-container>
-            <!-- Padding for More and combo -->
-            <div style="height: 300px">&nbsp;</div>
-        </cdk-virtual-scroll-viewport>        
+            <!-- Cost Category combo must support drop-up -->
+        </cdk-virtual-scroll-viewport>
     </div>
 </div>
 
@@ -45,5 +49,5 @@
 <ng-container>
     <span hidden id="ItemsContainerComponent_ItemDeleted" i18n="Snackbar message for item deletion@@ItemsContainerComponent_ItemDeleted">Item "[[0]]" successfully deleted</span>
     <span hidden id="ItemsContainerComponent_ItemDuplicated" i18n="Snackbar message for item duplication@@ItemsContainerComponent_ItemDuplicated">Item successfully duplicated</span>
-    <span hidden id="Generic_Duplicate" i18n="More menu text of Duplicate@@Generic_Delete">Duplicate</span>
+    <span hidden id="Generic_Duplicate" i18n="More menu text of Duplicate@@Generic_Duplicate">Duplicate</span>
 </ng-container> 

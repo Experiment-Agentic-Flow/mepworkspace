@@ -38,16 +38,16 @@ export class CostLibraryCreationWizard {
     costCenterInEditState = element(by.css("text-input[class='chip-edtor']"));
     ccEditBar = element(by.css("div[class='text-input-div-medium text-input-div-border'][id*='editorBar']"));
     ccEditBarErrMsg = element(by.css("div[class='field-error-message'][id*='editorError']"));
-    clNameFieldLabel = element(by.id("name-undefinedLabel"));
-    clNameInputText = element(by.css("input[id='name']"));
+    clNameFieldLabel = element(by.id("nameLabel"));
+    clNameInputText = element(by.id("name"));
     formViewRadioButton = element(by.css("div[id='form-view-radio-button'] span mat-icon"));
     gridViewRadioButton = element(by.css("div[id='grid-view-radio-button'] span mat-icon"));
     previousButton = element(by.id("previousButton"));
     previousButtonText = element(by.css("button[id='previousButton'] span"))
     createButton = element(by.id("createButton"));
     createButtonText = element(by.css("button[id='createButton'] span"))
-    clNameBorderBottom = element(by.id("name-undefinedBar"));
-    clNameErrorMsg = element(by.css("div[class='field-error-message'][id='name-undefinedError']"));
+    clNameBorderBottom = element(by.id("nameBar"));
+    clNameErrorMsg = element(by.id("nameError"));
 
     //Method to retrive list of WBS chips
     async retrieveListOfWBSChips(): Promise<any> {
@@ -126,7 +126,8 @@ export class CostLibraryCreationWizard {
     addNewCostCenterChip(newCostCenter): void {
         this.costCenterTextInput.sendKeys(newCostCenter);
         this.addNewCCtext.click();
-        this.verifyPresenceOfNewlyAddedCostCenterChip(newCostCenter)
+        this.verifyPresenceOfNewlyAddedCostCenterChip(newCostCenter);
+        common.borderBottomBlue(this.borderBottomCC);
     }
 
     //Method to add multiple cost center chips one at a time
@@ -145,12 +146,12 @@ export class CostLibraryCreationWizard {
     }
 
     //Method to make sure that cost center field does not allow duplicate values
-    ensureCCFieldDoesNotAllowDuplicateValues(ele, duplicateValue, elementBorderBottom, fieldError): void {
+    ensureCCFieldDoesNotAllowDuplicateValues(ele, duplicateValue): void {
         ele.sendKeys(duplicateValue);
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
         // this.ensureDuplicateCostCenterIsNotPopulatedAsACCChip(duplicateValue);
-        common.borderBottomRed(elementBorderBottom);
-        browserWaitHelper.waitForTextToBePresentInElement(fieldError, jsonCostLibraryCreationWizard.errorString.duplicationErrorCC);
+        common.borderBottomRed(this.borderBottomCC);
+        browserWaitHelper.waitForTextToBePresentInElement(this.costCenterErrorMsg, jsonCostLibraryCreationWizard.errorString.duplicationErrorCC);
     }
 
     //Method to retrieve cost center count before deletion of cost center
@@ -183,14 +184,14 @@ export class CostLibraryCreationWizard {
     //Method to make sure that cost center field doesn't allow more than 30 characters
     ensureCCFieldAllowsOnly30Characters(thirtyOneCharCostCenter): void {
         const title = thirtyOneCharCostCenter;
-        const costCenterWith31CharacterInput = element(by.css("div[class='chip-text useEllipses'][title='" + title + "']"))
+        const costCenterWith31CharacterInput = element(by.css("div[class='chip centerVertical d-flex flex-row bd-highlight'][title='" + title + "']"))
         expect(costCenterWith31CharacterInput.isPresent()).toBeFalsy();
     }
 
     //Method to make sure that changes made to a respective cost center chip is saved after hitting enter
     ensureChangesAreSavedToCostCenterChip(editedCCChipContent): void {
         const title = editedCCChipContent;
-        const editedCCChip = element(by.css("div[class='chip-text useEllipses'][title='" + title + "']"))
+        const editedCCChip = element(by.css("div[class='chip centerVertical d-flex flex-row bd-highlight'][title='" + title + "']"))
         expect(editedCCChip.isPresent()).toBeTruthy();
     }
 
@@ -204,7 +205,7 @@ export class CostLibraryCreationWizard {
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
         // this.makeSureDuplicateCostCenterChipDisplaysErrorState(jsonCostLibraryCreationWizard.textInput.editedCC);
         common.borderBottomRed(this.borderBottomCC);
-        common.retrieveErrorString(this.costCenterErrorMsg, jsonCostLibraryCreationWizard.errorString.duplicationErrorCC);
+        browserWaitHelper.waitForTextToBePresentInElement(this.costCenterErrorMsg, jsonCostLibraryCreationWizard.errorString.duplicationErrorCC);
         expect(this.nextButton.isEnabled()).toBeFalsy();
     }
 
@@ -216,7 +217,7 @@ export class CostLibraryCreationWizard {
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
         browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textBoxInput.input31Characters);
         common.borderBottomRed(this.ccEditBar);
-        common.retrieveErrorString(this.ccEditBarErrMsg, jsonCostLibraryCreationWizard.errorString.maxLength);
+        browserWaitHelper.waitForTextToBePresentInElement(this.ccEditBarErrMsg, jsonCostLibraryCreationWizard.errorString.maxLength);
         expect(this.nextButton.isEnabled()).toBeFalsy();
     }
 
@@ -343,7 +344,7 @@ export class CostLibraryCreationWizard {
         this.costCenterTextInput.sendKeys(singleCharInput);
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
         common.borderBottomRed(this.borderBottomCC);
-        common.retrieveErrorString(this.costCenterErrorMsg, jsonCostLibraryCreationWizard.errorString.duplicationErrorCC);
+        browserWaitHelper.waitForTextToBePresentInElement(this.costCenterErrorMsg, jsonCostLibraryCreationWizard.errorString.duplicationErrorCC);
         expect(this.nextButton.isEnabled()).toBeFalsy();
     }
 

@@ -3,7 +3,7 @@ import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { RouterModule } from "@angular/router";
 import { HttpModule } from "@angular/http";
-import { MatIconModule } from "@angular/material";
+import { MatIconModule } from "@angular/material/icon";
 import { WjGridModule } from "wijmo/wijmo.angular2.grid";
 import { WjInputModule } from "wijmo/wijmo.angular2.input";
 import { LoadingModule } from "ngx-loading";

@@ -22,7 +22,7 @@
     white-space: nowrap;
     background-color: #F9F9FB;
     padding-left: 40px;
-    padding-right: 36px;
+    padding-right: 40px; /* = 36 + 4*/
 }
 
 .column-heading-cell {
@@ -60,4 +60,12 @@
 
 ::-webkit-scrollbar-thumb:hover {
     background-color: #ccc;
+}
+
+/* Overrides */
+.cdk-virtual-scroll-viewport {
+    overflow: hidden;
+}
+.cdk-virtual-scroll-viewport:hover {
+    overflow: auto;
 }

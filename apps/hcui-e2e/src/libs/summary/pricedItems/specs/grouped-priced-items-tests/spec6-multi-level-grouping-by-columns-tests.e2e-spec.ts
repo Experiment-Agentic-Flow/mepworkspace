@@ -8,21 +8,23 @@ import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { GroupingDropDownList } from "../../pages/grouping-drop-down-list.page";
 import { browser } from "protractor";
 import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
+import { RetryHelper } from "../../../../../../../../common_e2e_files/utils/retryHelper.util";
 
 describe('Grouped Priced Items - Multi level grouping Tests', () => {
+
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const estimateName = generateUniqueName('GroupedPricedItemsMultiLevelGroupingTests');
     const seeder = new SeedDataUtils();
-    const fileName1 = 'E1.1 - Trimble WCO.pdf';
-    const fileName2 = 'E2.1 - Trimble WCO.pdf';
+    const fileName1 = 'E1.1 - Trimble WCO';
+    const fileName2 = 'E2.1 - Trimble WCO';
     const estimatesPage = new EstimatesPage();
     const groupingDropDownList = new GroupingDropDownList();
     const dataArray = [
         {
             id: '0',
             fittingEntryId: "5",
-            drawingName: 'E1.1 - Trimble WCO Page 1',
+            drawingName: 'E1.1 - Trimble WCO',
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
             manufacturerName: 'Cambridge-Lee',
@@ -38,7 +40,7 @@ describe('Grouped Priced Items - Multi level grouping Tests', () => {
         {
             id: '1',
             fittingEntryId: "5",
-            drawingName: 'E1.1 - Trimble WCO Page 1',
+            drawingName: 'E1.1 - Trimble WCO',
             systemName: 'Chilled Water (Return)',
             materialName: 'Copper',
             manufacturerName: 'Cambridge-Lee',
@@ -54,7 +56,7 @@ describe('Grouped Priced Items - Multi level grouping Tests', () => {
         {
             id: '2',
             fittingEntryId: "1",
-            drawingName: 'E1.1 - Trimble WCO Page 1',
+            drawingName: 'E1.1 - Trimble WCO',
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
@@ -70,7 +72,7 @@ describe('Grouped Priced Items - Multi level grouping Tests', () => {
         {
             id: '3',
             fittingEntryId: "1",
-            drawingName: 'E2.1 - Trimble WCO Page 1',
+            drawingName: 'E2.1 - Trimble WCO',
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
@@ -86,7 +88,7 @@ describe('Grouped Priced Items - Multi level grouping Tests', () => {
         {
             id: '4',
             fittingEntryId: "1",
-            drawingName: 'E2.1 - Trimble WCO Page 1',
+            drawingName: 'E2.1 - Trimble WCO',
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
@@ -102,7 +104,7 @@ describe('Grouped Priced Items - Multi level grouping Tests', () => {
         {
             id: '5',
             fittingEntryId: "3",
-            drawingName: 'E2.1 - Trimble WCO Page 1',
+            drawingName: 'E2.1 - Trimble WCO',
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
             manufacturerName: 'Victaulic',
@@ -126,16 +128,17 @@ describe('Grouped Priced Items - Multi level grouping Tests', () => {
         await seeder.seedDataForEstimate(
             estimate,
             fileName1,
-            dataArray.slice(0, 3));
-
+            dataArray.slice(0, 3)
+        );
         await seeder.seedDataForEstimate(
             estimate,
             fileName2,
-            dataArray.slice(3, 6));
+            dataArray.slice(3, 6)
+        );
 
         await loginIfUserIsNotAlreadyLoggedIn();
-        await browser.refresh();
         await browser.executeScript(deleteLocalStorageGridUserStateKey);
+
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.clickMenuButton();
         await takeoffPage.clickSummaryLink();
@@ -145,32 +148,47 @@ describe('Grouped Priced Items - Multi level grouping Tests', () => {
     })
 
     afterAll(() => {
-        //deleteAllEstimates();
+        deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that correct number of group header rows for Drawing group are displayed', () => {
-        expect(pricedItemsPage.getNumberOfGroupHeaderRowsGroupedByColumn(PricedItemsGridColumns.Drawing)).toEqual(2);
+    it('Test01 - ensure that correct number of group header rows for Drawing group are displayed', async () => {
+        await expect(pricedItemsPage.getNumberOfGroupHeaderRowsGroupedByColumn(PricedItemsGridColumns.Drawing)).toEqual(2);
     })
 
-    it('Test 2 - ensure that correct number of group header rows for System group are displayed', async () => {
-        await pricedItemsPage.expandGroups('E1.1 - Trimble WCO', 'E2.1 - Trimble WCO');
+    it('Test02 - ensure that correct number of group header rows for System group are displayed', async () => {
+        await pricedItemsPage.expandGroups('E1.1 - Trimble WCO');
+        await pricedItemsPage.expandGroups('E2.1 - Trimble WCO');
         await expect(pricedItemsPage.getNumberOfGroupHeaderRowsGroupedByColumn(PricedItemsGridColumns.System)).toEqual(3);
-        await pricedItemsPage.collapseGroups('E1.1 - Trimble WCO', 'E2.1 - Trimble WCO');
+        await pricedItemsPage.collapseGroups('E2.1 - Trimble WCO');
     })
 
-    it('Test 3 - ensure that correct number of rows are displayed under each group - Group 1', async () => {
-        await pricedItemsPage.expandGroups('E1.1 - Trimble WCO','E1.1 - Trimble WCO,Chilled Water (Return)');
+    it('Test03 - ensure that correct number of rows are displayed under each group - Group 1', async () => {
+        await pricedItemsPage.expandGroups('E1.1 - Trimble WCO,Chilled Water (Return)');
         await expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(2);
         await pricedItemsPage.collapseGroups('E1.1 - Trimble WCO');
     })
 
-    it('Test 4 - ensure that correct number of rows are displayed under each group - Group 2', async () => {
-        await pricedItemsPage.expandGroups('E2.1 - Trimble WCO','E2.1 - Trimble WCO,Chilled Water (Return)');
+    it('Test04 - ensure that correct number of rows are displayed under each group - Group 2', async () => {
+        await pricedItemsPage.expandGroups('E2.1 - Trimble WCO');
+        await pricedItemsPage.expandGroups('E2.1 - Trimble WCO,Chilled Water (Return)');
         await expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(1);
+
         await pricedItemsPage.collapseGroups('E2.1 - Trimble WCO,Chilled Water (Return)');
 
         await pricedItemsPage.expandGroups('E2.1 - Trimble WCO,Heating Hot Water (Return)');
         await expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(2);
-        await pricedItemsPage.collapseGroups('E2.1 - Trimble WCO,Heating Hot Water (Return)','E2.1 - Trimble WCO');
+        await pricedItemsPage.collapseGroups('E2.1 - Trimble WCO,Heating Hot Water (Return)', 'E2.1 - Trimble WCO');
     })
+
+    const myReporter = {
+        specDone: function (result) {
+            if (result.status === 'failed') {
+                const retryHelper = new RetryHelper();
+                const specName = 'spec6-multi-level-grouping-by-columns-tests.e2e-spec.ts';
+                retryHelper.retryHelperAddFailedSpecFile(specName);
+            };
+        },
+    };
+
+    jasmine.getEnv().addReporter(myReporter);
 });

@@ -14,7 +14,7 @@ describe('Ungrouped Priced Items - Labor change total labor calculation Tests', 
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
-    const fileName = 'E1.1 - Trimble WCO.pdf';
+    const fileName = 'E1.1 - Trimble WCO';
     const estimatesPage = new EstimatesPage();
     const localisation = 'en-US';
     const dataArray = [
@@ -112,10 +112,10 @@ describe('Ungrouped Priced Items - Labor change total labor calculation Tests', 
     })
 
     afterAll(() => {
-        //deleteAllEstimates();
+        deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that "Total Labor (hrs)" is calculated correctly when Labor is changed', async () => {
+    it('Test01 - ensure that "Total Labor (hrs)" is calculated correctly when Labor is changed', async () => {
         await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.Labor, '8.750');
 
         const rolledUpQuantity = dataArray[1].quantity + dataArray[2].quantity;
@@ -126,13 +126,13 @@ describe('Ungrouped Priced Items - Labor change total labor calculation Tests', 
 
     })
 
-    it('Test 2 - ensure that total labor is 0 when labor is 0', async () => {
+    it('Test02 - ensure that total labor is 0 when labor is 0', async () => {
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, '0.000');
         const displayedTotalLabor = await pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.TotalLabor);
         expect(displayedTotalLabor).toEqual('0.000');
     })
 
-    it('Test 3 - ensure that total labor is 0 when quantity is 0', async () => {
+    it('Test03 - ensure that total labor is 0 when quantity is 0', async () => {
         const displayedTotalLabor = await pricedItemsPage.getRequiredCellValue(3, PricedItemsGridColumns.TotalLabor);
         expect(displayedTotalLabor).toEqual('0.000');
     })
