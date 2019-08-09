@@ -32,6 +32,7 @@ describe('HttpluckinsinterceptService', () => {
       });
 
       const req = httpMock.expectOne(r => r.headers.has('Luckins'));
+      expect(req.request.headers.get('Luckins')).toEqual('CustomerIdentifier 94940055004600E4989D000059DF01070007B70037AAD559 ClientIPAddress 10.0.75.1');
 
       expect(req.request.method).toEqual('GET');
 
