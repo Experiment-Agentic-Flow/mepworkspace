@@ -1,4 +1,7 @@
-// Copyright (c) Trimble Inc. All rights reserved.
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 import * as fromESState from '../+state/es-shell.reducer';
@@ -57,7 +60,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
   constructor(
     private store: Store<fromESState.SelectablePropertiesState>,
     private service: DataAccessMsdsService
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.sub = this.store
@@ -104,7 +107,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
     if (
       this.selectedItems[this.selectedItem.property] &&
       this.selectedItems[this.selectedItem.property].value ===
-        this.selectedItem.value.value
+      this.selectedItem.value.value
     ) {
       this.isDeselection = true;
       this.selectedItems[this.selectedItem.property].value = undefined;
@@ -129,9 +132,9 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
       if (
         this.selectedItems[selectableProperty.propertyName] !== undefined &&
         this.selectedItems[selectableProperty.propertyName].value !==
-          undefined &&
+        undefined &&
         this.selectedItems[selectableProperty.propertyName].value !==
-          this.emptyString
+        this.emptyString
       ) {
         this.keepOnlySelectedOptionInSet(selectableProperty.propertyName);
         this.selectedProperties.push(selectableProperty.propertyName);
