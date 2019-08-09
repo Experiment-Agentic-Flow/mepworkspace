@@ -69,7 +69,6 @@
     .dx-scrollable-content {
       background-color: $col_white !important;
     }
-
     .dx-list-item {
       padding: 0 0;
       padding-left: 6px;
@@ -78,18 +77,14 @@
       font-size: 12px;
       font-family: 'Segoe UI';
     }
-
     .dx-list-item:hover{
       background:  $col_trimble_blue_light;
       border: none;
     }
-
     .dx-list-item:active{
       background: $col_trimble_blue_mid;
       color: $col_white;
     }
- 
-  
   }
   .dx-empty-message {
     border: 0 !important;
@@ -148,13 +143,11 @@
       overflow: hidden;
     }
   }
-
   .dx-list-node-container {
     .dx-list-node {
       line-height: 18px;
     }
   }
-
   .dx-scrollable-scroll {
     padding: 0;
     .dx-scrollable-scroll-content {
