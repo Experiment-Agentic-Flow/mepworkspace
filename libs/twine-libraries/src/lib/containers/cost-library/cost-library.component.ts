@@ -413,9 +413,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
     if (this.costCenterInput.dirty) {
       const ln = this.costCenterInput.value.toLowerCase();
-      this.costCenterInput.errorCode = this.library.costCenters.any(p => p.name.toLowerCase() === ln)? 'FieldDataError_CostCenterAlreadyExists' : '';
-      return false;
+      if (this.library.costCenters.any(p => p.name.toLowerCase() === ln)) {
+        this.costCenterInput.errorCode = 'FieldDataError_CostCenterAlreadyExists';
+        return false;
+      }
     }
+    this.costCenterInput.errorCode = '';
     return true;
   }
 
