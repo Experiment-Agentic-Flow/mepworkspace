@@ -1,28 +1,24 @@
-import { TestBed } from '@angular/core/testing';
-
 import { LuckinshttpclientService } from './luckinshttpclient.service';
-import { HttpBackend } from '@angular/common/http';
-import { Injector } from '@angular/core';
+import { of } from 'rxjs';
 
 describe('LuckinshttpclientService', () => {
-  beforeEach(() =>
-    TestBed.configureTestingModule({
-      imports: [],
-      providers: [
-        LuckinshttpclientService,
-        {
-          provide: HttpBackend,
-          useFactory: () => ({})
-        },
-        {
-          provide: Injector,
-          useFactory: () => ({})
-        }
-      ]
-    }));
+  let service: LuckinshttpclientService;
 
-  it('should be created', () => {
-    const service: LuckinshttpclientService = TestBed.get(LuckinshttpclientService);
-    expect(service).toBeTruthy();
+  const httpbackend = <any>{
+    handle() {
+      return of();
+    }
+  };
+  const injector = <any>{
+    get() {
+      return of();
+    }
+  };
+
+  beforeEach(() => (service = new LuckinshttpclientService(httpbackend, injector)));
+
+  it('should be defined', () => {
+    expect(service).toBeDefined();
   });
+
 });

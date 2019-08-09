@@ -1,12 +1,24 @@
-import { TestBed } from '@angular/core/testing';
-
+import { HTTP_LUCKINS_INTERCEPTORS } from './../httpclient/luckinshttpclient.service';
 import { LuckinshttphandlerService } from './luckinshttphandler.service';
+import { of } from 'rxjs';
 
 describe('LuckinshttphandlerService', () => {
-  beforeEach(() => TestBed.configureTestingModule({}));
+  let service: LuckinshttphandlerService;
 
-  it('should be created', () => {
-    const service: LuckinshttphandlerService = TestBed.get(LuckinshttphandlerService);
-    expect(service).toBeTruthy();
+  const httpbackend = <any>{
+    handle() {
+      return of();
+    }
+  };
+  const injector = <any>{
+    get() {
+      return of();
+    }
+  };
+
+  beforeEach(() => (service = new LuckinshttphandlerService(httpbackend, injector, HTTP_LUCKINS_INTERCEPTORS)));
+
+  it('should be defined', () => {
+    expect(service).toBeDefined();
   });
 });
