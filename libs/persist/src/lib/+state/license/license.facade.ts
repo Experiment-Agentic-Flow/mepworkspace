@@ -11,7 +11,7 @@ import { map } from 'rxjs/operators';
   providedIn: 'root'
 })
 export class LicenseFacade {
-
+  
   loaded$ = this.store.select(licenseQuery.getLoaded);
   allLicense$ = this.store.select(licenseQuery.getAllLicense);
   selectedLicense$ = this.store.select(licenseQuery.getSelectedLicense);
@@ -57,5 +57,5 @@ export class LicenseFacade {
   fetchFeatureFlags() {
     this.store.dispatch(new RequestFeatureFlags());
   }
-
+  
 }

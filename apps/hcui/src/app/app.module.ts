@@ -1,3 +1,4 @@
+import { LuckinsModule } from '@hcworkspace/luckinsmodule';
 import { LicenseModule } from '@hcworkspace/license';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';

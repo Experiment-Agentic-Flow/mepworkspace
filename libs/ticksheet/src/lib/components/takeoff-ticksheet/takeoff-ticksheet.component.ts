@@ -20,6 +20,7 @@ import {
   EstimatesFacade,
   TakeoffPartView,
   CanvasCommand,
+  TicksheetService,
   PicklistsFacade,
   FlatSystemsView,
   AuditTrailRecord,
@@ -222,7 +223,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.takeoffFacade.isTicksheetCollapsed$.pipe(takeWhile(() => this.alive)).subscribe(isTicksheetCollapsed => {
 
       if (isTicksheetCollapsed) {
-
         this.tickSheetDataGrid.showColumnHeaders = false;
         this.tickSheetDataGrid.height = 44;
         if (this.tickSheetDataGrid.scrolling) {
@@ -236,7 +236,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
             $(".dx-scrollable-container").scrollTop($(".dx-edit-row").position().top || 0)
           }
         },
-
           400);
       }
       else {
