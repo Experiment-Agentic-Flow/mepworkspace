@@ -24,11 +24,11 @@ export class ErrorHandlerService implements ErrorHandler {
   key = new BehaviorSubject(null);
   currentKey = this.key.asObservable();
 
-  constructor() { }
+  constructor() {}
 
   /**
    * Handles error
-   * @param error 
+   * @param error: any
    */
   public handleError(error: any): void {
     if (error) {
@@ -41,6 +41,7 @@ export class ErrorHandlerService implements ErrorHandler {
             break;
           case error.status === NO_CONTENT:
             this.key.next(util.noData);
+            break;
           case error.status === SERVICE_UNAVAILABLE:
             this.key.next(util.noInternet);
             break;
@@ -62,10 +63,9 @@ export class ErrorHandlerService implements ErrorHandler {
     }
   }
 
-
   /**
    * data error
-   * @param error 
+   * @param error: any
    */
   public noDataError(error: any) {
     this.key.next(util.noData);
