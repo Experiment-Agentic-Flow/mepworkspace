@@ -94,5 +94,9 @@ export * from './lib/+state/picklist/picklists.selectors';
 export * from './lib/+state/picklist/picklists.actions';
 export * from './lib/+state/picklist/picklists.effects';
 
+export * from './lib/ticksheet/services/contentDataService';
+export * from './lib/ticksheet/services/luckinsSearch.service';
+
 export * from './lib/+state/takeoff/services/takeoff-resolver.service';
 export * from './lib/ticksheet/models/flatSystem.model';
+

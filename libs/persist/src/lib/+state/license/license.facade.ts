@@ -5,6 +5,7 @@ import { Store } from '@ngrx/store';
 import { LicenseState } from './license.reducer';
 import { licenseQuery } from './license.selectors';
 import { LoadLicense, LicenseSelected, LoadSingleLicense, CheckoutLicense, ValidateLicense, RequestTrial, RequestFeatureFlags } from './license.actions';
+import { map } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
@@ -24,6 +25,7 @@ export class LicenseFacade {
   trialExpired$ = this.store.select(licenseQuery.trialExpired);
   featureFlagsAcquired$ = this.store.select(licenseQuery.featureFlagsAcquired);
   featureFlagData$ = this.store.select(licenseQuery.featureFlagData);
+  isUkLicenseFlag$ = this.featureFlagData$.pipe(map(data => data.TruEst_UKLicense));
 
   constructor(private store: Store<{ license: LicenseState }>) {}
 
