@@ -65,7 +65,8 @@ export class ESEffects {
                   selectablePropertiesResult.selectableItems,
                 components: selectablePropertiesResult.components
               })
-            )
+            ),
+            catchError(err => of(actions.LoadFail({ newError: err })))
           )
       )
     )
@@ -78,7 +79,8 @@ export class ESEffects {
         return actions.loadSelectablePropertiesHeaderSuccess({
           selectablePropertiesHeader: categories.get(action.newFitting)
         });
-      })
+      }),
+      catchError(err => of(actions.LoadFail({ newError: err })))
     )
   );
 
@@ -87,5 +89,5 @@ export class ESEffects {
     private store$: Store<any>,
     private dataService: DataAccessMsdsService,
     private utilService: UtilsService
-  ) {}
+  ) { }
 }

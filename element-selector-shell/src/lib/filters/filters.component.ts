@@ -13,7 +13,7 @@ import { TranslateService } from '@ngx-translate/core';
 import * as util from '@contentselectorworkspacenew/es/util';
 import { DxSelectBoxComponent } from 'devextreme-angular/ui/select-box';
 import { Observable } from 'rxjs';
-import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
+// import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { NOT_FOUND } from 'http-status-codes';
 import * as fromESState from '../+state/es-shell.reducer';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -44,17 +44,18 @@ export class FiltersComponent implements OnInit, AfterViewInit {
 
   constructor(
     private filtersStore: Store<fromESShellReducer.FiltersState>,
-    private readonly productsStore: Store<fromESState.TreeViewState>,
+    // private readonly errorStore: Store<fromESState.ErrorState>,
     private readonly utilsService: UtilsService,
     private readonly translateService: TranslateService,
-    private readonly handlerService: ErrorHandlerService
-  ) {}
+    // private readonly handlerService: ErrorHandlerService
+  ) { }
 
   ngOnInit() {
-    this.productsStore.pipe(select(fromESState.getError)).subscribe(data => {
-      this.errorData = data;
-      this.handlerService.handleError(data);
-    });
+    // this.errorStore.pipe(select(fromESState.getError)).subscribe(data => {
+    //   this.errorData = data;
+    //   this.handlerService.handleError(data);
+    //   //call loading screen 
+    // });
     this.categories = this.utilsService.addFittingsCategories();
     this.currentFitting = this.categories[0];
     this.currentDiscipline = this.disciplines[0];
