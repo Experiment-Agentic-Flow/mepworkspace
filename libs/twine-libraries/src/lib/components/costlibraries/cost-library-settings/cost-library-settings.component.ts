@@ -197,19 +197,8 @@ export class CostLibrarySettingsComponent {
     }
 
     private useCenterName() {
-        const patch = new JsonPatch();
-        patch.replace("/enablePricing", true);
-
-        this.service.update(this.library.id, patch).subscribe(
-            (data: LibraryDataDto) => {
-                this.libraryUpdated.emit({library: data, fieldName: "enablePricing", extra: this.centerNameInput.value});
-                this.centerNameUsed(false);
-            },
-            error => {
-                console.log("Error updating enablePricing", error);
-                this.centerNameUsed(false);
-            }
-        );
+        this.libraryUpdated.emit({library: undefined, fieldName: "enablePricing", extra: this.centerNameInput.value});
+        this.centerNameUsed(false);
     }
 
     // Warning for disabling pricing

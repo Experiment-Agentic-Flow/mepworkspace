@@ -132,14 +132,15 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         this.library.isOnline = value.library.isOnline;
         break;
       case this.nameof<LibraryDataDto>("enablePricing"):
-        this.library.enablePricing = value.library.enablePricing;
+        // Settings doesn't send lib, so turn it on
+        this.library.enablePricing = true;
         
         if (!this.library.isSampleLib && value.extra) {
           let ccDto = new CostCenterDto();
           ccDto.name = value.extra as string;
           ccDto.libraryId = this.library.id;
 
-          // Adding the first CC will convert items' cost entries from default
+          // Adding the first CC will convert items' cost entries from default, AND enable pricing
           this.costCenterService.add(ccDto).subscribe(
             data => {
               ccDto.id = data.id;
@@ -386,22 +387,14 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         error => console.log("Error deleting cost center", error)
       );
     } else {
-      // Deleting the last CC will convert items' cost entries to default
+      // Deleting the last CC will convert items' cost entries to default, AND disable pricing
       this.costCenterService.delete(id).subscribe(
         () => {
           this.library.costCenters.remove(cc);
           this.chipPanelService.chipRemoved.emit({panelId: "panelCostCenters", dataId: cc.id});
           this.itemsContainerComponent.costCenterSwitched(undefined, cc.name);
-
-          const patch = new JsonPatch();
-          patch.replace("/enablePricing", false);
-  
-          this.costLibraryService.update(this.library.id, patch).subscribe(
-              (data: LibraryDataDto) => {
-                this.library.enablePricing = data.enablePricing;
-              },
-              error => console.log("Error updating enablePricing", error)
-          );
+          // Turn it off here
+          this.library.enablePricing = false;
         },
         error => console.log("Error deleting cost center", error)
       );
