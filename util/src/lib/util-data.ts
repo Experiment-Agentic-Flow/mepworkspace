@@ -11,7 +11,6 @@ export const webAddressNotFound = 'Web address not found';
 export const generalError = 'General error';
 export const noData = 'No Data';
 
-
 export const readId = 'id';
 export const readAttributeSets = 'attributeSets';
 export const readCatalogArticle = 'catalogArticle';

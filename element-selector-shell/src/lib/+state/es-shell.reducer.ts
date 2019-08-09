@@ -20,7 +20,6 @@ export interface ErrorState {
   error: any;
 }
 
-
 // interfaces
 export interface TreeViewState {
   manufacturers: Manufacturer[];
@@ -45,8 +44,6 @@ export const initialErrorState: ErrorState = {
   error: null
 };
 
-
-// initial states
 export const initialTreeViewState: TreeViewState = {
   manufacturers: [],
   error: null
@@ -108,7 +105,6 @@ const errorReducer = createReducer(
   initialErrorState,
   on(ESActions.LoadFail, (state, { newError }) => ({ ...state, error: newError }))
 );
-
 
 const treeViewReducer = createReducer(
   initialTreeViewState,
@@ -174,8 +170,6 @@ export function reducerError(
   return errorReducer(state, action)
 }
 
-
-// reducers
 export function reducerFilters(
   state: FiltersState | undefined,
   action: Action
