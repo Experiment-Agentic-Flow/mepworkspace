@@ -18,7 +18,7 @@ import {
 import { SelectableProperties } from '@contentselectorworkspacenew/es/util';
 import { categories } from '@contentselectorworkspacenew/es/util';
 
-//interfaces
+// interfaces
 export interface ErrorState {
   error: any;
 }
@@ -45,7 +45,7 @@ export interface TrimbleIdState {
   trimbleId: string;
 }
 
-//initial states
+// initial states
 export const initialErrorState: ErrorState = {
   error: null
 };
@@ -119,7 +119,10 @@ export const getTrimbleId = createSelector(
 
 const errorReducer = createReducer(
   initialErrorState,
-  on(ESActions.LoadFail, (state, { newError }) => ({ ...state, error: newError }))
+  on(ESActions.LoadFail, (state, { newError }) => ({
+    ...state,
+    error: newError
+  }))
 );
 
 const treeViewReducer = createReducer(
@@ -202,12 +205,12 @@ const trimbleIdReducer = createReducer(
   )
 );
 
-//reducers
+// reducers
 export function reducerError(
   state: ErrorState | undefined,
   action: Action
 ): ErrorState {
-  return errorReducer(state, action)
+  return errorReducer(state, action);
 }
 
 export function reducerFilters(

@@ -46,15 +46,14 @@ export class FiltersComponent implements OnInit, AfterViewInit {
     private filtersStore: Store<fromESShellReducer.FiltersState>,
     // private readonly errorStore: Store<fromESState.ErrorState>,
     private readonly utilsService: UtilsService,
-    private readonly translateService: TranslateService,
-    // private readonly handlerService: ErrorHandlerService
-  ) { }
+    private readonly translateService: TranslateService
+  ) {}
 
   ngOnInit() {
     // this.errorStore.pipe(select(fromESState.getError)).subscribe(data => {
     //   this.errorData = data;
     //   this.handlerService.handleError(data);
-    //   //call loading screen 
+    //   // call loading screen
     // });
     this.categories = this.utilsService.addFittingsCategories();
     this.currentFitting = this.categories[0];
