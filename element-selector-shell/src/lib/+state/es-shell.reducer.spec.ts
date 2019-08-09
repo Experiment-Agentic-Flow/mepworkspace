@@ -1,4 +1,10 @@
-// Copyright (c) Trimble Inc. All rights reserved.
+/*
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import * as ESActions from './es-shell.actions';
+import { using } from 'jasmine-test-cases';
+import { Property } from 'libs/shared/data-access-msds/src/lib/models/property';
 import {
   reducerFilters,
   initialFiltersState,
@@ -7,19 +13,17 @@ import {
   initialSelectablePropertiesState,
   reducerSelectableProperties,
   getError,
-  TreeViewState,
   getSelectablePropertiesList,
-  getManufacturers
+  getManufacturers,
+  getCurrentFitting,
+  getTrimbleId,
+  reducerTrimbleId,
+  initialTrimbleIdState
 } from './es-shell.reducer';
-import * as ESActions from './es-shell.actions';
-import { using } from 'jasmine-test-cases';
-import { Manufacturer } from 'libs/shared/data-access-msds/src/lib/models/manufacturer';
 import {
-  SelectableItem,
   MeasureUnit,
   SelectableProperties
 } from '@contentselectorworkspacenew/es/util';
-import { Property } from 'libs/shared/data-access-msds/src/lib/models/property';
 
 describe('ESShell Reducer', () => {
   const empty = '';
@@ -70,6 +74,14 @@ describe('ESShell Reducer', () => {
       selectablePropertiesContent: testSelectablePropContent,
       selectablePropertiesHeader: testSelectablePropHeader,
       components: []
+    },
+    FiltersState: {
+      discipline: 'test_discipline',
+      fitting: 'test_fitting',
+      selectedProductLine: 'test_selectedProductLine'
+    },
+    TrimbleId: {
+      trimbleId: 'test_trimbleId'
     }
   };
 
@@ -291,6 +303,34 @@ describe('ESShell Reducer', () => {
       });
   });
 
+  describe('Trimble ID', () => {
+    it('undefined trimble id state', () => {
+      const result = reducerTrimbleId(undefined, {} as any);
+      expect(result).toEqual(initialTrimbleIdState);
+    });
+
+    using
+      .cases(
+        [
+          // unknown action
+          {} as any,
+          initialTrimbleIdState.trimbleId
+        ],
+        [
+          // found trimble id
+          ESActions.foundTrimbleId({
+            trimbleId: newValue
+          }),
+          newValue
+        ]
+      )
+      .it('actions', (action, expectedTrimbleId) => {
+        const result = reducerTrimbleId(initialTrimbleIdState, action);
+
+        expect(result.trimbleId).toBe(expectedTrimbleId);
+      });
+  });
+
   describe('Selectors', () => {
     it('getError()', () => {
       const results = getError(storeState);
@@ -314,6 +354,20 @@ describe('ESShell Reducer', () => {
     it('getManufacturersAndPls()', () => {
       const results = getManufacturers(storeState);
       expect(results).toBe(storeState.TreeView.manufacturers);
+    });
+
+    // fit('getCurrentFitting()', () => {
+    //   const results = getCurrentFitting(storeState);
+
+    //   // expect(results.fitting).toBe(storeState.FiltersState.fitting);
+    //   // expect(results.productline).toBe(
+    //   //   storeState.FiltersState.selectedProductLine
+    //   // );
+    // });
+
+    it('getTrimbleId()', () => {
+      const results = getTrimbleId(storeState);
+      expect(results).toBe(storeState.TrimbleId.trimbleId);
     });
   });
 });
