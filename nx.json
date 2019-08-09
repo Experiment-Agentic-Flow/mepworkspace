@@ -85,6 +85,9 @@
     },
     "command-broker": {
       "tags": []
+    },
+    "luckinsmodule": {
+      "tags": []
     }
   }
 }
