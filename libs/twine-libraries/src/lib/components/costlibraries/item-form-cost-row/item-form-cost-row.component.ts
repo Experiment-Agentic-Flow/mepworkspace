@@ -35,7 +35,6 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
     @Output() fieldChanged = new EventEmitter<object>();
  
     public costType: CostType;
-    public costCenter: CostCenter;
     
     public columnInfos: any[];// TODO: find a place for ColumnInfo[];
     public includeJcc = true; 
@@ -95,10 +94,8 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
                         logic.update(this.costItem[logic.dataEntryInfo.fieldName]);
                 });
                 
-                console.log("initFromUpdated", update.fieldName)
-                if (update.fieldName === "costs.costCenterId") {
+                if (update.fieldName === Item.KeyCostCenterId) {
                     this.setLabel();
-                    console.log("initFromUpdated", this.label, this.costCenter)
                 }
             }
         },
@@ -109,8 +106,8 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
 
     private setLabel() {
         this.label = this.costType.name;
-        if (this.costCenter)
-            this.label += " (" + this.costCenter.name + ")";
+        if (this.costItem && this.costItem.costCenter)
+            this.label += " (" + this.costItem.costCenter.name + ")";
     }
 
     initFromInputs() {
@@ -119,7 +116,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
         
         if (this.costItem) {
             this.costType = this.costItem.costType;
-            this.costCenter = this.costItem.costCenter;
+            //this.costCenter = this.costItem.costCenter;
 
             this.columnInfos = ItemFormCostRowColumns.getColumnInfosForCostType(this.costType);
             this.hasProductivity = this.costTypeHasProductivity(this.costType);
@@ -182,7 +179,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
         if (oldValue !== newValue) {
             const patch = new JsonPatch();
             // new code to call the service
-            const costPath = FieldUtils.composeCostPath(this.costType, this.costCenter, fieldName);
+            const costPath = FieldUtils.composeCostPath(this.costType, this.costItem.costCenter, fieldName);
             // TODO: Double check any missing props
             patch.replace(costPath, newValue);
             this.itemService.update(this.item.id, patch).subscribe(nullReturned => {
@@ -215,8 +212,8 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
             id = this.item.id;
 
         let appendCostCenterName = "";
-        if (this.costCenter)
-            appendCostCenterName = "_" + this.costCenter.name;
+        if (this.costItem.costCenter)
+            appendCostCenterName = "_" + this.costItem.costCenter.name;
 
         return `item:${id}:cost:${this.costType.code}${appendCostCenterName}:${fieldName}`;
     }
