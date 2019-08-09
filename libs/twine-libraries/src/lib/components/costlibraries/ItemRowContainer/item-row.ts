@@ -71,8 +71,10 @@ export class ItemRow {
             item.costs = {};
         }
 
-        if (this.collections && this.collections.costCenters && this.collections.costCenters.length > 0)
-            this._showTheseCostCenters = this.collections.costCenters;
+        if (this.collections && this.collections.costCenters && this.collections.costCenters.length > 0) {
+            this._showTheseCostCenters = [];
+            this._showTheseCostCenters = this._showTheseCostCenters.concat(this.collections.costCenters);
+        }
     }
 
     get id() : string {
