@@ -27,8 +27,8 @@ import { BsConfirmModalComponent, ConfirmModalData } from "../../../common/modal
 })
 export class CostLibrarySettingsComponent {
 
-    @ViewChild('confirmModal') confirmModal: BsConfirmModalComponent;
-    @ViewChild('simpleModal') simpleModal: BsSimpleModalComponent;
+    @ViewChild('confirmModal', { static: true }) confirmModal: BsConfirmModalComponent;
+    @ViewChild('simpleModal', { static: true }) simpleModal: BsSimpleModalComponent;
 
     // Shortcut
     LocalizationManager = LocalizationManager;
@@ -229,7 +229,7 @@ export class CostLibrarySettingsComponent {
         this.simpleModal.show();
     }
 
-    private cantDisableWarned() {
+    cantDisableWarned() {
         // Turn off the off look
         const input = document.getElementById("togglePricingSwitch") as HTMLInputElement;
         if (input != undefined && !input.checked) {
@@ -334,7 +334,7 @@ export class CostLibrarySettingsComponent {
     // Modal handlers
     private confirmWhat: ModalOps;
 
-    private confirmOk() {
+    confirmOk() {
         switch (this.confirmWhat) {
             case ModalOps.priceEnabled:
                 this.useCenterName();
@@ -350,7 +350,7 @@ export class CostLibrarySettingsComponent {
         this.confirmWhat = undefined;
     }
 
-    private confirmCancel() {
+    confirmCancel() {
         switch (this.confirmWhat) {
             case ModalOps.priceEnabled:
                 this.centerNameUsed(true);

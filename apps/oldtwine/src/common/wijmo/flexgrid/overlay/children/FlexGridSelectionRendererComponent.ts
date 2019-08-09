@@ -32,7 +32,7 @@ export class FlexGridSelectionRendererComponent extends FlexGridOverlayChildComp
      */
     @Input("padding") _padding: number = 0;
 
-    @ContentChild("cell", { read: TemplateRef }) _cellSelectionTemplate: TemplateRef<any>;
+    @ContentChild("cell", /* TODO: add static flag */ { read: TemplateRef }) _cellSelectionTemplate: TemplateRef<any>;
     //@ContentChild("header", { read: TemplateRef }) _headerSelectionTemplate: TemplateRef<any>;
 
 
