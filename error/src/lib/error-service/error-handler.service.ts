@@ -1,4 +1,6 @@
-// Copyright (c) Trimble Inc. All rights reserved.
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved.
+ */
 import { Injectable, ErrorHandler } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
@@ -21,7 +23,7 @@ export class ErrorHandlerService implements ErrorHandler {
   key = new BehaviorSubject(null);
   currentKey = this.key.asObservable();
 
-  constructor() {}
+  constructor() { }
 
   public handleError(error: any): void {
     if (error) {

@@ -1,4 +1,6 @@
-// Copyright (c) Trimble Inc. All rights reserved.
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved.
+ */
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MessageAlertComponent } from './message-alert/message-alert.component';
@@ -35,4 +37,4 @@ export function HttpLoaderFactory(httpClient: HttpClient) {
   providers: [ErrorHandlerService],
   exports: [MessageAlertComponent]
 })
-export class SharedErrorModule {}
+export class SharedErrorModule { }
