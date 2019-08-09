@@ -9,7 +9,8 @@ import { StoreModule } from '@ngrx/store';
 import {
   reducerFilters,
   reducerTreeView,
-  reducerSelectableProperties
+  reducerSelectableProperties,
+  reducerTrimbleId
 } from './+state/es-shell.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { ESEffects } from './+state/es-shell.effects';
@@ -53,6 +54,7 @@ export function HttpLoaderFactory(httpClient: HttpClient) {
     StoreModule.forFeature('Filters', reducerFilters),
     StoreModule.forFeature('TreeView', reducerTreeView),
     StoreModule.forFeature('SelectableProperties', reducerSelectableProperties),
+    StoreModule.forFeature('TrimbleId', reducerTrimbleId),
     EffectsModule.forRoot([ESEffects]),
     SharedDataAccessMsdsModule,
     HttpClientModule,

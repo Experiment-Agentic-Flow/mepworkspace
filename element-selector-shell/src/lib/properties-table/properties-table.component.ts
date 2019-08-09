@@ -39,7 +39,6 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
   noResultsMessage = 'No results';
   dataLists: any[];
 
-  alreadyMadePreselection = false;
   selectedProperties: string[];
   unselectedProperties: string[];
   isDeselection: boolean;
@@ -58,18 +57,31 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
   ]);
 
   constructor(
-    private store: Store<fromESState.SelectablePropertiesState>,
+    private storeSelectableProperties: Store<
+      fromESState.SelectablePropertiesState
+    >,
+    private storeTrimbleId: Store<fromESState.TrimbleIdState>,
     private service: DataAccessMsdsService
   ) { }
 
   ngOnInit() {
-    this.sub = this.store
+    this.sub = this.storeSelectableProperties
       .pipe(select(fromESState.getSelectablePropertiesList))
       .subscribe(data => {
         this.properties = data.selectablePropertiesHeader;
         this.selectableProperties = data.selectablePropertiesContent;
         this.dataLists = data.components;
+        this.resetDataAndTrimbleId();
       });
+  }
+  resetDataAndTrimbleId() {
+    this.storeTrimbleId.dispatch(
+      fromESActions.foundTrimbleId({ trimbleId: this.emptyString })
+    );
+
+    this.selectedItems = {};
+    this.selectedProperties = [];
+    this.unselectedProperties = [];
   }
 
   selectDeselectProperty(event, property: Property) {
@@ -144,13 +156,13 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
       }
     }
     if (allPropertiesSelected) {
-      this.store.dispatch(
+      this.storeTrimbleId.dispatch(
         fromESActions.foundTrimbleId({
           trimbleId: this.findTrimbleIdBasedOnProperties()
         })
       );
     } else {
-      this.store.dispatch(
+      this.storeTrimbleId.dispatch(
         fromESActions.foundTrimbleId({ trimbleId: this.emptyString })
       );
     }
@@ -235,11 +247,11 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
           let displayValue = toAddItem.replace(/DN/im, 'DN ');
           displayValue = displayValue.replace(/''/im, ' in');
 
-          let toAddSortingValue: any;
+          let toAddSortingValue: string;
           if (toAddSortingProperty) {
             toAddSortingValue = this.service.getJsonProperty(
               catalogArticle,
-              unselectedProperty
+              toAddSortingProperty
             );
           }
           if (toAddItem !== this.noPropValue) {
