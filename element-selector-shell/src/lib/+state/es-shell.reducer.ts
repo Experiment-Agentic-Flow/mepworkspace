@@ -64,33 +64,33 @@ export const initialTrimbleIdState: TrimbleIdState = {
 
 // SELECTORS
 export const getFiltersState = createFeatureSelector<FiltersState>('Filters');
-export const getSPState = createFeatureSelector<SelectablePropertiesState>(
-  'SelectableProperties'
+export const getSelectablePropsState = createFeatureSelector<
+  SelectablePropertiesState
+>('SelectableProperties');
+export const getTreeViewState = createFeatureSelector<TreeViewState>(
+  'TreeView'
 );
-export const getPLState = createFeatureSelector<TreeViewState>('TreeView');
 export const getTrimbleIdState = createFeatureSelector<TrimbleIdState>(
   'TrimbleId'
 );
 
 export const getError = createSelector(
-  getPLState,
-  state => state.error
+  getTreeViewState,
+  (state: TreeViewState) => state.error
 );
 
 export const getSelectablePropertiesList = createSelector(
-  getSPState,
-  state => ({
+  getSelectablePropsState,
+  (state: SelectablePropertiesState) => ({
     selectablePropertiesContent: state.selectablePropertiesContent,
     selectablePropertiesHeader: state.selectablePropertiesHeader,
     components: state.components
   })
 );
 
-export const getManufacturersAndPls = createSelector(
-  getPLState,
-  state => ({
-    manufacturers: state.manufacturers
-  })
+export const getManufacturers = createSelector(
+  getTreeViewState,
+  (state: TreeViewState) => state.manufacturers
 );
 
 export const getCurrentFitting = createSelector(
