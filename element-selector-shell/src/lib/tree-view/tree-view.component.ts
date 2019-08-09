@@ -1,4 +1,7 @@
-// Copyright (c) Trimble Inc. All rights reserved.
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import * as fromESState from '../+state/es-shell.reducer';
 import { Manufacturer } from '@contentselectorworkspacenew/shared/data-access-msds';
@@ -21,7 +24,7 @@ export class TreeViewComponent implements OnInit, OnDestroy {
   constructor(
     private readonly productsStore: Store<fromESState.TreeViewState>,
     private readonly filtersStore: Store<fromESState.FiltersState>
-  ) {}
+  ) { }
 
   /**
    * on init
@@ -36,8 +39,8 @@ export class TreeViewComponent implements OnInit, OnDestroy {
             return x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
               ? -1
               : x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
-              ? 1
-              : 0;
+                ? 1
+                : 0;
           })
         );
         this.manufacturers = data.manufacturers;
@@ -90,12 +93,12 @@ export class TreeViewComponent implements OnInit, OnDestroy {
         return x.name === this.unspecifiedManufacturerName
           ? -1
           : y.name === this.unspecifiedManufacturerName
-          ? 1
-          : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
-          ? -1
-          : x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
-          ? 1
-          : 0;
+            ? 1
+            : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
+              ? -1
+              : x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
+                ? 1
+                : 0;
       });
       if (manufacturers[0].name === this.unspecifiedManufacturerName) {
         manufacturers[0].name = this.genericManufacturerName;
