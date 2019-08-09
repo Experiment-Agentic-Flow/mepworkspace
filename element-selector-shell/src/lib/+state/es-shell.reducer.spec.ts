@@ -12,206 +12,267 @@ import {
 import * as ESActions from './es-shell.actions';
 import { using } from 'jasmine-test-cases';
 import { Manufacturer } from 'libs/shared/data-access-msds/src/lib/models/manufacturer';
+import {
+  SelectableItem,
+  MeasureUnit,
+  SelectableProperties
+} from '@contentselectorworkspacenew/es/util';
+import { Property } from 'libs/shared/data-access-msds/src/lib/models/property';
 
-fdescribe('ESShell Reducer', () => {
+describe('ESShell Reducer', () => {
+  const empty = '';
+  const newValue = 'newValue';
+
+  const selectablePropContent: SelectableProperties = {
+    type: [
+      {
+        displayValue: 'displayValue_Type',
+        value: 'value_Type',
+        measureUnit: MeasureUnit.none,
+        sortingValue: 'sortingValue_Type'
+      }
+    ],
+    d1: [
+      {
+        displayValue: 'displayValue_D1',
+        value: 'value_D1',
+        measureUnit: MeasureUnit.DN,
+        sortingValue: 'sortingValue_D1'
+      }
+    ]
+  };
+
+  const selectablePropHeader: Property[] = [
+    {
+      propertyName: 'propertyName_1',
+      sortingPropertyName: 'sortingPropertyName_1',
+      translationKey: 'translationKey_1'
+    },
+    {
+      propertyName: 'propertyName_2',
+      sortingPropertyName: 'sortingPropertyName_2',
+      translationKey: 'translationKey_2'
+    }
+  ];
+
   beforeEach(() => {});
 
-  using
-    .cases(
-      [
-        // unknown action
-        {} as any,
-        initialFiltersState.discipline,
-        initialFiltersState.fitting,
-        initialFiltersState.selectedProductLine
-      ],
-      [
-        // new discipline undefined
-        ESActions.changeDiscipline({
-          newDiscipline: undefined
-        }),
-        initialFiltersState.discipline,
-        initialFiltersState.fitting,
-        initialFiltersState.selectedProductLine
-      ],
-      [
-        // new discipline empty
-        ESActions.changeDiscipline({
-          newDiscipline: ''
-        }),
-        initialFiltersState.discipline,
-        initialFiltersState.fitting,
-        initialFiltersState.selectedProductLine
-      ],
-      [
-        // new discipline valid
-        ESActions.changeDiscipline({
-          newDiscipline: 'test'
-        }),
-        'test',
-        initialFiltersState.fitting,
-        initialFiltersState.selectedProductLine
-      ],
-      [
-        // new fitting undefined
-        ESActions.changeFitting({
-          newFitting: undefined
-        }),
-        initialFiltersState.discipline,
-        initialFiltersState.fitting,
-        initialFiltersState.selectedProductLine
-      ],
-      [
-        // new fitting empty
-        ESActions.changeFitting({
-          newFitting: ''
-        }),
-        initialFiltersState.discipline,
-        initialFiltersState.fitting,
-        initialFiltersState.selectedProductLine
-      ],
-      [
-        // new fitting valid
-        ESActions.changeFitting({
-          newFitting: 'test'
-        }),
-        initialFiltersState.discipline,
-        'test',
-        initialFiltersState.selectedProductLine
-      ],
-      [
-        // new product line undefined
-        ESActions.changeProductLine({
-          newSelectedProductLine: undefined
-        }),
-        initialFiltersState.discipline,
-        initialFiltersState.fitting,
-        initialFiltersState.selectedProductLine
-      ],
-      [
-        // new product line empty
-        ESActions.changeProductLine({
-          newSelectedProductLine: ''
-        }),
-        initialFiltersState.discipline,
-        initialFiltersState.fitting,
-        initialFiltersState.selectedProductLine
-      ],
-      [
-        // new product line valid
-        ESActions.changeProductLine({
-          newSelectedProductLine: 'test'
-        }),
-        initialFiltersState.discipline,
-        initialFiltersState.fitting,
-        'test'
-      ],
-      [
-        // initiaize tree view
-        ESActions.InitiliazeTreeView,
-        initialFiltersState.discipline,
-        initialFiltersState.fitting,
-        initialFiltersState.selectedProductLine
-      ]
-    )
-    .it(
-      'filters',
-      (action, expectedDiscipline, expectedFitting, expectedProductLine) => {
-        const result = reducerFilters(initialFiltersState, action);
-
-        expect(result.discipline).toEqual(expectedDiscipline);
-        expect(result.fitting).toEqual(expectedFitting);
-        expect(result.selectedProductLine).toEqual(expectedProductLine);
-      }
-    );
-
-  using
-    .cases(
-      [
-        // unknown
-        {} as any,
-        initialTreeViewState.manufacturers,
-        initialTreeViewState.error
-      ],
-      [
-        // undefined manufacturer
-        ESActions.loadManufacturersSuccess({
-          manufacturers: undefined
-        }),
-        initialTreeViewState.manufacturers,
-        initialTreeViewState.error
-      ],
-      [
-        // load manufacturer succedded
-        ESActions.loadManufacturersSuccess({
-          manufacturers: [{ id: '', name: '', productLineList: [] }]
-        }),
-        { id: '', name: '', productLineList: [] },
-        initialTreeViewState.error
-      ],
-      [
-        // load fail
-        ESActions.LoadFail({
-          newError: 'testError'
-        }),
-        initialTreeViewState.manufacturers,
-        'testError'
-      ]
-    )
-    .fit('tree view', (action, expectedManufacturers, expectedError) => {
-      const result = reducerTreeView(initialTreeViewState, action);
-
-      expect(result.manufacturers).toEqual(expectedManufacturers);
-      expect(result.error).toEqual(expectedError);
+  describe('filters', () => {
+    it('undefined filter state', () => {
+      const result = reducerFilters(undefined, {} as any);
+      expect(result).toEqual(initialFiltersState);
     });
+
+    using
+      .cases(
+        [
+          // unknown action
+          {} as any,
+          initialFiltersState.discipline,
+          initialFiltersState.fitting,
+          initialFiltersState.selectedProductLine
+        ],
+        [
+          // new discipline undefined
+          ESActions.changeDiscipline({
+            newDiscipline: undefined
+          }),
+          initialFiltersState.discipline,
+          initialFiltersState.fitting,
+          initialFiltersState.selectedProductLine
+        ],
+        [
+          // new discipline empty
+          ESActions.changeDiscipline({
+            newDiscipline: empty
+          }),
+          initialFiltersState.discipline,
+          initialFiltersState.fitting,
+          initialFiltersState.selectedProductLine
+        ],
+        [
+          // new discipline valid
+          ESActions.changeDiscipline({
+            newDiscipline: newValue
+          }),
+          newValue,
+          initialFiltersState.fitting,
+          initialFiltersState.selectedProductLine
+        ],
+        [
+          // new fitting undefined
+          ESActions.changeFitting({
+            newFitting: undefined
+          }),
+          initialFiltersState.discipline,
+          initialFiltersState.fitting,
+          initialFiltersState.selectedProductLine
+        ],
+        [
+          // new fitting empty
+          ESActions.changeFitting({
+            newFitting: empty
+          }),
+          initialFiltersState.discipline,
+          initialFiltersState.fitting,
+          initialFiltersState.selectedProductLine
+        ],
+        [
+          // new fitting valid
+          ESActions.changeFitting({
+            newFitting: newValue
+          }),
+          initialFiltersState.discipline,
+          newValue,
+          initialFiltersState.selectedProductLine
+        ],
+        [
+          // new product line undefined
+          ESActions.changeProductLine({
+            newSelectedProductLine: undefined
+          }),
+          initialFiltersState.discipline,
+          initialFiltersState.fitting,
+          initialFiltersState.selectedProductLine
+        ],
+        [
+          // new product line empty
+          ESActions.changeProductLine({
+            newSelectedProductLine: empty
+          }),
+          initialFiltersState.discipline,
+          initialFiltersState.fitting,
+          initialFiltersState.selectedProductLine
+        ],
+        [
+          // new product line valid
+          ESActions.changeProductLine({
+            newSelectedProductLine: newValue
+          }),
+          initialFiltersState.discipline,
+          initialFiltersState.fitting,
+          newValue
+        ],
+        [
+          // initiaize tree view
+          ESActions.InitiliazeTreeView,
+          initialFiltersState.discipline,
+          initialFiltersState.fitting,
+          initialFiltersState.selectedProductLine
+        ]
+      )
+      .it(
+        'actions',
+        (action, expectedDiscipline, expectedFitting, expectedProductLine) => {
+          const result = reducerFilters(initialFiltersState, action);
+
+          expect(result.discipline).toEqual(expectedDiscipline);
+          expect(result.fitting).toEqual(expectedFitting);
+          expect(result.selectedProductLine).toEqual(expectedProductLine);
+        }
+      );
+  });
+
+  describe('tree view', () => {
+    it('undefined tree view state', () => {
+      const result = reducerTreeView(undefined, {} as any);
+      expect(result).toEqual(initialTreeViewState);
+    });
+
+    using
+      .cases(
+        [
+          // unknown
+          {} as any,
+          initialTreeViewState.manufacturers,
+          initialTreeViewState.error
+        ],
+        [
+          // undefined manufacturer
+          ESActions.loadManufacturersSuccess({
+            manufacturers: undefined
+          }),
+          initialTreeViewState.manufacturers,
+          initialTreeViewState.error
+        ],
+        [
+          // load manufacturer succedded
+          ESActions.loadManufacturersSuccess({
+            manufacturers: [
+              { id: 'test_id', name: 'test_name', productLineList: [] }
+            ]
+          }),
+          [{ id: 'test_id', name: 'test_name', productLineList: [] }],
+          initialTreeViewState.error
+        ],
+        [
+          // load fail
+          ESActions.LoadFail({
+            newError: 'testError'
+          }),
+          initialTreeViewState.manufacturers,
+          'testError'
+        ]
+      )
+      .it('actions', (action, expectedManufacturers, expectedError) => {
+        const result = reducerTreeView(initialTreeViewState, action);
+
+        expect(result.manufacturers).toEqual(expectedManufacturers);
+        expect(result.error).toEqual(expectedError);
+      });
+  });
 
   describe('selectable properties', () => {
-    it('unknown action and initial selecatble properties state, should return the initial state', () => {
-      const action = {} as any;
-      const result = reducerSelectableProperties(
-        initialSelectablePropertiesState,
-        action
-      );
-
-      expect(result).toBe(initialSelectablePropertiesState);
+    it('undefined selectable properties state', () => {
+      const result = reducerSelectableProperties(undefined, {} as any);
+      expect(result).toEqual(initialSelectablePropertiesState);
     });
 
-    it('unknown action and undifined state, should return the initial state', () => {
-      const action = {} as any;
-      const result = reducerSelectableProperties(undefined, action);
+    using
+      .cases(
+        [
+          // unknown action
+          {} as any,
+          initialSelectablePropertiesState.selectablePropertiesContent,
+          initialSelectablePropertiesState.selectablePropertiesHeader
+        ],
+        [
+          // load selectable properties
+          ESActions.loadSelectablePropertiesContentSuccess({
+            selectablePropertiesContent: selectablePropContent,
+            components: []
+          }),
+          selectablePropContent,
+          initialSelectablePropertiesState.selectablePropertiesHeader
+        ],
+        [
+          // load selectable properties
+          ESActions.loadSelectablePropertiesHeaderSuccess({
+            selectablePropertiesHeader: selectablePropHeader
+          }),
+          initialSelectablePropertiesState.selectablePropertiesContent,
+          selectablePropHeader
+        ],
+        [
+          // load selectable properties
+          ESActions.foundTrimbleId({
+            trimbleId: newValue
+          }),
+          initialSelectablePropertiesState.selectablePropertiesContent,
+          initialSelectablePropertiesState.selectablePropertiesHeader
+        ]
+      )
+      .it('actions', (action, expectedPropContent, expectedPropHeader) => {
+        const result = reducerSelectableProperties(
+          initialSelectablePropertiesState,
+          action
+        );
 
-      expect(result).toBe(initialSelectablePropertiesState);
-    });
-
-    it('load selectable properties content success, should have content', () => {
-      const action = ESActions.loadSelectablePropertiesContentSuccess;
-      const result = reducerSelectableProperties(
-        initialSelectablePropertiesState,
-        action
-      );
-
-      expect(result.selectablePropertiesContent).not.toBe(
-        initialSelectablePropertiesState.selectablePropertiesContent
-      );
-      expect(result.selectablePropertiesHeader).toEqual(
-        initialSelectablePropertiesState.selectablePropertiesHeader
-      );
-    });
-
-    it('load selectable properties header success, should change the error', () => {
-      const action = ESActions.loadSelectablePropertiesHeaderSuccess;
-      const result = reducerSelectableProperties(
-        initialSelectablePropertiesState,
-        action
-      );
-
-      expect(result.selectablePropertiesContent).toEqual(
-        initialSelectablePropertiesState.selectablePropertiesContent
-      );
-      expect(result.selectablePropertiesHeader).not.toBe(
-        initialSelectablePropertiesState.selectablePropertiesHeader
-      );
-    });
+        expect(result.selectablePropertiesContent.legth).toBe(
+          expectedPropContent.legth
+        );
+        expect(result.selectablePropertiesHeader).toEqual(expectedPropHeader);
+      });
   });
 
   describe('Selectors', () => {
