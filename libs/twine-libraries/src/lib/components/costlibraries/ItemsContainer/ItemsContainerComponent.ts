@@ -1,5 +1,4 @@
-import { Component, Input, Output, EventEmitter, ViewChild, OnInit, OnChanges, AfterViewChecked, ChangeDetectorRef } from "@angular/core"
-import { Guid } from 'guid-typescript';
+import { Component, Input, Output, EventEmitter, OnInit, AfterViewChecked } from "@angular/core"
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
@@ -17,11 +16,9 @@ import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries
 import { RowHelper } from '../../../utils/row-helper/row-helper';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
-import { ItemDto } from 'apps/twineui/src/app/dto/item';
 import { FieldUtils } from "../../../utils/fieldutils/fieldutils";
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { CostDto } from "apps/twineui/src/app/dto/cost";
-import { CostCenterDto } from "apps/twineui/src/app/dto/costcenter";
 
 @Component({
     selector: "items-container",
@@ -66,7 +63,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
     private nameof = <T>(name: keyof T) => name;
   
-    constructor(private changeDetectionRef: ChangeDetectorRef, private rowHelper: RowHelper, private itemService: CostLibraryItemService,
+    constructor(private rowHelper: RowHelper, private itemService: CostLibraryItemService,
         //private itemRowService: ItemRowService,
         private readonly snackbarService: SnackbarService) {
         this.rowHelper.reset();
