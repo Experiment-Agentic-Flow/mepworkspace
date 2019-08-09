@@ -24,6 +24,10 @@ export class ErrorHandlerService implements ErrorHandler {
 
   constructor() { }
 
+  /**
+   * Handles error
+   * @param error 
+   */
   public handleError(error: any): void {
     if (error) {
       if (error instanceof HttpErrorResponse) {
@@ -54,5 +58,14 @@ export class ErrorHandlerService implements ErrorHandler {
         this.key.next(util.generalError);
       }
     }
+  }
+
+
+  /**
+   * data error
+   * @param error 
+   */
+  public noDataError(error: any) {
+    this.key.next(util.noData);
   }
 }
