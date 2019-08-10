@@ -41,6 +41,9 @@ export class CostLibrarySettingsComponent {
     consts = CostLibraryCreationComponentConsts;
     readonly name = new TextInputLogic();
     focusHelper = new FocusHelper();
+    get hasCostCenters() {
+        return this.library && this.library.costCenters && this.library.costCenters.length > 0;
+      }
 
     private idNameLibs: {[id: string]: string} = {}
 

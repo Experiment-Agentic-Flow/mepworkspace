@@ -96,7 +96,7 @@
                                 class="custom-control-input" 
                                 tabindex="1" 
                                 [disabled]="!library"
-                                [checked]="library.costCenters.length > 0"
+                                [checked]="hasCostCenters"
                                 (change)="togglePricing()"/>
                             <label class="custom-control-label" for="togglePricingSwitch">
                                 <!-- No label here.  It always goes on the right and we want a left lable. -->
@@ -105,13 +105,13 @@
                     </div>
                     <!-- But put label here -->
                     <div style="text-align: right; padding-top: 3px">
-                        <span style="margin-right: 5px" *ngIf="library.costCenters.length > 0" i18n="Enabled@@CostLibrarySettingsComponent_PricingText1">Enabled</span>
-                        <span style="margin-right: 5px" *ngIf="library.costCenters.length == 0" i18n="Disabled@@CostLibrarySettingsComponent_PricingText2">Disabled</span>
+                        <span style="margin-right: 5px" *ngIf="hasCostCenters" i18n="Enabled@@CostLibrarySettingsComponent_PricingText1">Enabled</span>
+                        <span style="margin-right: 5px" *ngIf="!hasCostCenters" i18n="Disabled@@CostLibrarySettingsComponent_PricingText2">Disabled</span>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="row" *ngIf="library.costCenters.length > 0">
+        <div class="row" *ngIf="hasCostCenters">
             <div class="col card">
                 <div class="card-body">
                     <h1 class="card-title" i18n="Title for managing cost centers in cost library settings@@CostLibrarySettingsComponent_ManageCostCenterTitle">
