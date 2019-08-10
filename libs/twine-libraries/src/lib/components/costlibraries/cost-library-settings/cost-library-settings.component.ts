@@ -41,6 +41,9 @@ export class CostLibrarySettingsComponent {
     consts = CostLibraryCreationComponentConsts;
     readonly name = new TextInputLogic();
     focusHelper = new FocusHelper();
+    get hasCostCenters() {
+        return this.library && this.library.costCenters && this.library.costCenters.length > 0;
+      }
 
     private idNameLibs: {[id: string]: string} = {}
 
@@ -145,7 +148,7 @@ export class CostLibrarySettingsComponent {
 
     // Multi-pricing
     togglePricing() {
-        if (!this.library.enablePricing) {
+        if (this.library.costCenters.length == 0) {
             // Enable
             this.showPricingEnabledPopup();
         } else {
@@ -164,7 +167,7 @@ export class CostLibrarySettingsComponent {
         data.width = "460px";
 
         data.title = LocalizationManager.getElementText('priceEnabled_title');
-        data.paragraphs = [LocalizationManager.getElementText('priceEnabled_para1')];
+        data.paragraphs = [LocalizationManager.getElementText('priceEnabled_para1'), LocalizationManager.getElementText('priceEnabled_para2')];
 
         data.inputLabel = LocalizationManager.getElementText('priceEnabled_label');
         data.inputLogic = this.centerNameInput;
@@ -197,19 +200,8 @@ export class CostLibrarySettingsComponent {
     }
 
     private useCenterName() {
-        const patch = new JsonPatch();
-        patch.replace("/enablePricing", true);
-
-        this.service.update(this.library.id, patch).subscribe(
-            (data: LibraryDataDto) => {
-                this.libraryUpdated.emit({library: data, fieldName: "enablePricing", extra: this.centerNameInput.value});
-                this.centerNameUsed(false);
-            },
-            error => {
-                console.log("Error updating enablePricing", error);
-                this.centerNameUsed(false);
-            }
-        );
+        this.libraryUpdated.emit({library: undefined, fieldName: "costCenters", extra: this.centerNameInput.value});
+        this.centerNameUsed(false);
     }
 
     // Warning for disabling pricing
@@ -283,7 +275,7 @@ export class CostLibrarySettingsComponent {
         data.confirmText = LocalizationManager.getElementText("removeCenter_remove").toLocaleLowerCase();
   
         data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
-        data.okText = LocalizationManager.getElementText('removeCenter_remove');
+        data.okText = LocalizationManager.getElementText('Generic_OK');
         
         this.confirmModal.init(data);
         this.confirmModal.show();
