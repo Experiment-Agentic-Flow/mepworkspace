@@ -58,6 +58,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   showFilter = false;
   filterSource: FilterSource[];
   filterSourceComp = new Array<any>();
+  get hasCostCenters() {
+    return this.library && this.library.costCenters && this.library.costCenters.length > 0;
+  }
 
   constructor(
     private route: ActivatedRoute, 
@@ -160,8 +163,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         break;
     }
     
-    this.library.lastModified = value.library.lastModified;
-    this.library.lastModifiedBy = value.library.lastModifiedBy;
+    if (value.library){
+      this.library.lastModified = value.library.lastModified;
+      this.library.lastModifiedBy = value.library.lastModifiedBy;
+    }
   }
 
   // this does not add the item to the DB.  The specifications call for the item to be added to the DB when the user gives the
