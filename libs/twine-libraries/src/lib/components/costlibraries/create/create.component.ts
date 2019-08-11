@@ -13,6 +13,7 @@ import {
 } from '@hcworkspace/twine-persist';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
+import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 
 export const CostLibraryCreationComponentConsts = {
   maxLengths: {
@@ -30,16 +31,16 @@ export class CostLibraryNameValidator {
       name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
       name.errorArgs = { maxLength: CostLibraryCreationComponentConsts.maxLengths.costLibraryName };
       return false;
-  }
+    }
 
-  if (name.value.length > 0 && name.value.length < CostLibraryCreationComponentConsts.minLengths.LibraryName) {
-      name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
-      name.errorArgs = { minLength: CostLibraryCreationComponentConsts.minLengths.LibraryName };
-      return false;
-  }
+    if (name.value.length > 0 && name.value.length < CostLibraryCreationComponentConsts.minLengths.LibraryName) {
+        name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+        name.errorArgs = { minLength: CostLibraryCreationComponentConsts.minLengths.LibraryName };
+        return false;
+    }
 
-  name.errorCode = '';
-  return true;
+    name.errorCode = '';
+    return true;
   }
 
   static validateNameBlur(name: TextInputLogic) {
@@ -114,7 +115,8 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   constructor(
     private router: Router,
     private systemWbsesFacade: SystemwbsesFacade,
-    private costLibraryFacade: CostLibrariesFacade
+    private costLibraryFacade: CostLibrariesFacade,
+    private costLibraryService: CostLibraryService
   ) {
     this.createCostLibraryURL = '/libraries/costs/create';
     this.name = new TextInputLogic();
@@ -312,7 +314,6 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     let cl: CostLibraryCreateDto = {
       id: '1',
       name: this.name.value,
-      enablePricing: this.enableOrDisableButtons,
       isOnline: false
     };
     cl.id = null;
@@ -332,19 +333,19 @@ export class CreateComponent implements OnInit, AfterViewChecked {
       this.costCenters.forEach(cc => cl.costCenterNames.push(cc.name));
     }
 
-    // Subscribe it first
-    this.costLibraryFacade.createdId$.subscribe(createdId => {
-      // Validation required
-      if (createdId) this.router.navigate([`/libraries/costs/${createdId}`]);
-    });
-    this.costLibraryFacade.error$.subscribe(error => {
-      if(error !== undefined && error.status === 409){
-        this.name.errorCode = 'FieldDataError_CostLibraryAlreadyExists' ;
-      }
-    });
-
-    // Then call it
-    this.costLibraryFacade.createCostLibrary(cl);
+    // (ED - 080719) The ngrx store uses a ReplaySubject, so when you 
+    // subscribe you get the current value, which is the last created 
+    // library.  This causes an issue because it tries to navigate to 
+    // previously created libraries when you subscribe (or undefined).
+    // We really just want to create and get the returned Id, so I just
+    // switched to use the service directly.
+    this.costLibraryService.createCostLibrary(cl).subscribe(
+      data => this.router.navigate([`/libraries/costs/${data.id}`]),
+      error => {
+        if(error.status === 409){
+          this.name.errorCode = 'FieldDataError_CostLibraryAlreadyExists' ;
+        }
+      });       
   }
 
   selectedSystemWbses(chipItem: ChipItem) {

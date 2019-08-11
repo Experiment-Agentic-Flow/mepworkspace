@@ -14,7 +14,7 @@ describe('Ungrouped Priced Items - Deleting multiple items from takeoff test', (
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
-    const fileName = 'E1.1 - Trimble WCO.pdf';
+    const fileName = 'E1.1 - Trimble WCO';
     const estimatesPage = new EstimatesPage();
     const localisation = 'en-US';
     let estimate: Estimate;
@@ -116,10 +116,10 @@ describe('Ungrouped Priced Items - Deleting multiple items from takeoff test', (
     })
 
     afterAll(() => {
-        //deleteAllEstimates();
+        deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that summary page is updated when multiple items are deleted from takeoff', async () => {
+    it('Test01 - ensure that summary page is updated when multiple items are deleted from takeoff', async () => {
         await seeder.login(browser.params.seedLogin.username, browser.params.seedLogin.password);
         await seeder.chooseCustomer(browser.params.seedLogin.customerId);
         await seeder.deleteTakeoffItem(0, dataArray);

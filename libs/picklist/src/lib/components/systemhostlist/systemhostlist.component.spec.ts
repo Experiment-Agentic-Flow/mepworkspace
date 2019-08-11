@@ -8,6 +8,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { LogsFacade } from '@hcworkspace/logger';
 
 
 describe('SystemhostlistComponent', () => {
@@ -15,6 +16,13 @@ describe('SystemhostlistComponent', () => {
   let fixture: ComponentFixture<SystemhostlistComponent>;
 
   beforeEach(async(() => {
+
+    const logsFacade: LogsFacade = <any> {
+      get allLogs$() {return;},
+      loadUserLogs() {},
+      saveLog(op, msg) {}
+    }
+
     TestBed.configureTestingModule({
       imports: [
         DevextremeTestDoublesModule,
@@ -27,6 +35,7 @@ describe('SystemhostlistComponent', () => {
       ],
       providers: [
         {provide: PersistConfigService, useValue: {}},
+        { provide: LogsFacade, useFactory: () => logsFacade},
         {provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) }
       ]
 

@@ -13,7 +13,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 })
 export class NewestimateComponent implements OnInit, OnDestroy {
   alive = true;
-  @ViewChild(DxFormComponent) estimateForm: DxFormComponent;
+  @ViewChild(DxFormComponent, { static: true }) estimateForm: DxFormComponent;
   authState: Observable<AuthState>;
 
   estimateIdIsUnique: false;
@@ -23,7 +23,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   maxDate = new Date();
 
   laborUnits: LaborUnits[] = [...Object.values(LaborUnits)];
-  uoms: string[]  = [...Object.values(MeasurementSystem)];
+  uoms: string[] = [...Object.values(MeasurementSystem)];
   estimates: Estimate[];
   // estimates$ = this.estimateFacade.allEstimates$;
   buttonText: string;
@@ -40,10 +40,10 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.maxDate = this.addDays(this.maxDate, 365);
     this.estimateViewModelClone = { ...this.estimateViewModel };
-    this.estimateViewModelClone.id ? this.buttonText = "Save estimate": this.buttonText = "Create estimate";    
+    this.estimateViewModelClone.id ? this.buttonText = "Save estimate" : this.buttonText = "Create estimate";
 
     this.estimateFacade.allEstimates$.pipe(
-      takeWhile( () => this.alive )
+      takeWhile(() => this.alive)
     ).subscribe(data => {
       this.estimates = data;
     });
@@ -73,21 +73,24 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     );
     if (selectedJobIndex !== -1 && e.value !== null) {
       e.isValid = false;
-    } 
+    }
     return e.isValid;
   }
 
   onFormSubmit(e) {
 
-    e.preventDefault();
-    if (this.estimateForm.instance.validate().isValid){
-      // UPDATE
+    const result = this.estimateForm.instance.validate().isValid;
+    // UPDATE
+    if (result) {
       if (this.estimateViewModel.id) {
         this.estimateFacade.editEstimate(this.estimateViewModel);
         this.logsFacade.saveLog('Estimate updated', 'success');
       }
       // INSERT
       else {
+        //devnote: keep this console log as we're using it to determine why
+        //multiple estimates can sometimes get created on a single create estimate
+        console.log("Form Submit New Estimate created temp log:" + this.estimateViewModel.name);
         this.estimateFacade.createEstimate(this.estimateViewModel);
         this.logsFacade.saveLog('Estimate created', 'success');
       }

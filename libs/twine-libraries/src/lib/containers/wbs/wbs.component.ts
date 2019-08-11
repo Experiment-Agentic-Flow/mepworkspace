@@ -1,32 +1,45 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
-import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
-import { map, filter } from 'rxjs/operators';
 
 @Component({
   selector: 'hcworkspace-wbs',
   templateUrl: './wbs.component.html',
   styleUrls: ['./wbs.component.scss']
 })
-export class WbsComponent {
+export class WbsComponent implements OnInit, OnDestroy {
   // Tuple of [text, value]
   readonly breadcrumbItems: [string, string][] = [];
-  wbsType: WbsTypeDto;
+  systemWbsSub: any;
+  isNewLevel: Boolean;
+  wbsTableName: string;
+  hierarchyLevelsApplied: number;
+  hierarchies: any;
+  wbsType: any;
 
-  constructor(private systemWbsesFacade: SystemwbsesFacade) {
-    this.wbsType = new WbsTypeDto();
-  }
+  constructor(private systemWbsesFacade: SystemwbsesFacade) {}
 
   ngOnInit() {
-    this.systemWbsesFacade.createdWbsType$.subscribe(createdWbsType => {
-      this.wbsType.name = createdWbsType.name;
-      this.setBreadcrumbs(this.wbsType.name);
+    this.systemWbsSub = this.systemWbsesFacade.createdWbsType$.subscribe(createdWbsType => {
+      if (createdWbsType) {
+        this.hierarchies = createdWbsType.filter(f => f.parentWorkBreakDownTypeId != null);
+        this.wbsType = createdWbsType[0];
+        this.hierarchyLevelsApplied = this.hierarchies.length;
+        this.setBreadcrumbs(this.wbsType.name);
+      }
     });
   }
 
+  ngOnDestroy() {
+    if (this.systemWbsSub) this.systemWbsSub.unsubscribe();
+  }
+
   addLevel() {
-    alert('TODO: Add Level 1');
+    this.isNewLevel = true;
+  }
+
+  get gridContainerHeight(): string {
+    return window.document.body.clientHeight - 290 + 'px';
   }
 
   setBreadcrumbs(libName: string) {

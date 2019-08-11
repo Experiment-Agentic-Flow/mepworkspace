@@ -5,7 +5,7 @@ import { BrowserModule } from '@angular/platform-browser';
 // Router needs it
 import { RouterTestingModule } from '@angular/router/testing';
 import { TwineCommonModule } from '../../common/twine-common.module';
-import { MatIconModule, MatIcon } from '@angular/material';
+import { MatIconModule, MatIcon } from '@angular/material/icon';
 import { MockMatIconComponent } from '../../../test/TestHelper';
 import { Store, StoreModule } from '@ngrx/store';
 

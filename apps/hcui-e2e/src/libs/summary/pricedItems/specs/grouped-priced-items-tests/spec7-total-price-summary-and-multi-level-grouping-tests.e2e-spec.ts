@@ -9,14 +9,15 @@ import { GroupingDropDownList } from "../../pages/grouping-drop-down-list.page";
 import { formatNumber } from "@angular/common";
 import { browser } from "protractor";
 import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
+import { RetryHelper } from "../../../../../../../../common_e2e_files/utils/retryHelper.util";
 
 describe('Grouped Priced Items - Multi level grouping and total price summary Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const estimateName = generateUniqueName('GroupedPricedItemsMultiLevelGroupingTotalPriceSummaryTests');
     const seeder = new SeedDataUtils();
-    const fileName1 = 'E1.1 - Trimble WCO.pdf';
-    const fileName2 = 'E2.1 - Trimble WCO.pdf';
+    const fileName1 = 'E1.1 - Trimble WCO';
+    const fileName2 = 'E2.1 - Trimble WCO';
     const estimatesPage = new EstimatesPage();
     const groupingDropDownList = new GroupingDropDownList();
     let expectedTotalPriceSummaryForGroup1, expectedTotalPriceSummaryForGroup2 = '';
@@ -116,10 +117,10 @@ describe('Grouped Priced Items - Multi level grouping and total price summary Te
     })
 
     afterAll(() => {
-        //deleteAllEstimates();
+        deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that total price summary is correct for group - group 1', async () => {
+    it('Test01 - ensure that total price summary is correct for group - group 1', async () => {
         const netPriceForSubGroup1Row1 = formatNumber(dataArray[0].unitPrice * dataArray[0].discountMultiplier, '' + localisation, '1.2-2');
         const totalPriceForSubGroup1Row1 = formatNumber(dataArray[0].quantity * parseFloat(netPriceForSubGroup1Row1.replace(/,/g, '')), '' + localisation, '1.2-2');
 
@@ -142,7 +143,7 @@ describe('Grouped Priced Items - Multi level grouping and total price summary Te
         expect(displayedTotolPriceSummaryForGroup[2]).toEqual(expectedTotalPriceSummaryForGroup1);
     })
 
-    it('Test 2 - ensure that total price summary is correct for group - group 2', async () => {
+    it('Test02 - ensure that total price summary is correct for group - group 2', async () => {
         const netPriceForSubGroup1Row1 = formatNumber(dataArray[3].unitPrice * dataArray[3].discountMultiplier, '' + localisation, '1.2-2');
         const totalPriceForSubGroup1 = formatNumber(parseFloat(netPriceForSubGroup1Row1.replace(/,/g, '')) * dataArray[3].quantity, '' + localisation, '1.2-2');
         expectedTotalPriceSummaryForGroup2 = totalPriceForSubGroup1;
@@ -152,7 +153,7 @@ describe('Grouped Priced Items - Multi level grouping and total price summary Te
         expect(displayedTotolPriceSummaryForGroup[2]).toEqual(expectedTotalPriceSummaryForGroup2);
     })
 
-    it('Test 3 - ensure that project total is correct', async () => {
+    it('Test03 - ensure that project total is correct', async () => {
         const projectTotal = parseFloat(expectedTotalPriceSummaryForGroup1.replace(/,/g, '')) + parseFloat(expectedTotalPriceSummaryForGroup2.replace(/,/g, ''));
         const expectedProjectTotal = formatNumber(projectTotal, '' + localisation, '1.2-2');
 
@@ -160,4 +161,16 @@ describe('Grouped Priced Items - Multi level grouping and total price summary Te
 
         expect(displayedProjectTotal).toEqual('$' + expectedProjectTotal);
     })
+
+    const myReporter = {
+        specDone: function (result) {
+            if (result.status === 'failed') {
+                const retryHelper = new RetryHelper();
+                const specName = 'spec7-total-price-summary-and-multi-level-grouping-tests.e2e-spec.ts';
+                retryHelper.retryHelperAddFailedSpecFile(specName);
+            };
+        },
+    };
+
+    jasmine.getEnv().addReporter(myReporter);
 });

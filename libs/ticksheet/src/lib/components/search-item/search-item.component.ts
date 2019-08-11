@@ -1,9 +1,9 @@
 import { Component, OnInit, Output, EventEmitter, ViewChild } from '@angular/core';
 import { DxButtonComponent, DxFormComponent } from 'devextreme-angular';
-import { TicksheetService,  SearchResultsViewModel, FittingDataFilter } from '@hcworkspace/persist';
+import { SearchResultsViewModel, FittingDataFilter, ContentDataService } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { DomSanitizer } from '@angular/platform-browser';
- 
+
 //import { flatMap } from 'rxjs/operators';
 
 @Component({
@@ -15,8 +15,8 @@ export class SearchItemComponent implements OnInit {
   @Output() createJobItem: EventEmitter<string> = new EventEmitter();
   @Output() addNewBDItem: EventEmitter<string> = new EventEmitter();
   @Output() cancelNewItem: EventEmitter<any> = new EventEmitter();
-  @ViewChild("btnSelectItem") btnSelectItem: DxButtonComponent;
-  @ViewChild('searchForm') searchForm: DxFormComponent;
+  @ViewChild("btnSelectItem", { static: true }) btnSelectItem: DxButtonComponent;
+  @ViewChild('searchForm', { static: true }) searchForm: DxFormComponent;
   searchItem = { unitsOriginID: true, searchTerm: null, manufacturerID: null };
   showSearchResults = false;
   createItemText: string;
@@ -26,7 +26,7 @@ export class SearchItemComponent implements OnInit {
   fittingEntryId: string;
   searchTerm$: Observable<string>;
 
-  constructor(private ticksheetService: TicksheetService, public sanitizer: DomSanitizer) { }
+  constructor(private ticksheetService: ContentDataService, public sanitizer: DomSanitizer) { }
 
   ngOnInit() {
     this.btnSelectItem.disabled = true;
@@ -36,10 +36,10 @@ export class SearchItemComponent implements OnInit {
   initSearchTerm() {
     this.ticksheetService.onItemToSearch.subscribe(message => {
       this.searchItem.searchTerm = message;
-      this.createItemText = this.searchItem.searchTerm; 
+      this.createItemText = this.searchItem.searchTerm;
     });
   }
-    
+
   onCancel() {
     this.resetForm();
     this.cancelNewItem.emit();
@@ -50,7 +50,7 @@ export class SearchItemComponent implements OnInit {
   }
   rowClicked(event) {
 
-    this.fittingEntryId = event.data.fittingEntryID 
+    this.fittingEntryId = event.data.fittingEntryID
     this.btnSelectItem.disabled = false;
 
     //consider a confirm dialog and consider checking for dups first in grid
@@ -70,14 +70,15 @@ export class SearchItemComponent implements OnInit {
       productDisciplineID: 2
     }
 
-    this.ticksheetService.searchBuildingData(catalogBody).subscribe(results => {
-      results.forEach(x=>{ 
+    this.ticksheetService.getContentData(catalogBody).subscribe(results => {
+      results.forEach(x=>{
         x.base64Image = 'data:image/png;base64,'+x.base64Image;
       });
       this.searchResults = results;
     });
+
     this.showSearchResults = true;
-  
+
   }
 
   resetForm(){
