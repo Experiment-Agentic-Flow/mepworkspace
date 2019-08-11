@@ -10,7 +10,7 @@ export class LogonPage {
     userName = element(by.id('user')); 
     password = element(by.id('password')); 
     signIn = element(by.id('signin'));  
-        
+    failedLogonMessage = element(by.id('error'));    
     
 
     // 101 seconds - 2000 users at 20 per second is 100 seconds so use 101 to avoid collisions
@@ -93,7 +93,13 @@ export class LogonPage {
     public clickSignIn(): any {
  
         this.signIn.click();
- 
+
+    };
+
+    public returnFailedLogonMessage(): any {
+
+        return this.failedLogonMessage.getText();
+
     };
  
 }; // end LogonPage

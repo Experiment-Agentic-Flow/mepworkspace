@@ -1,0 +1,79 @@
+import { WbsItemsAction, WbsItemsActionTypes } from './wbs-items.actions';
+
+export const WBSITEMS_FEATURE_KEY = 'wbsItems';
+
+/**
+ * Interface for the 'WbsItems' data used in
+ *  - WbsItemsState, and
+ *  - wbsItemsReducer
+ *
+ *  Note: replace if already defined in another module
+ */
+
+/* tslint:disable:no-empty-interface */
+export interface WbsItem {
+  
+  id: string;
+  libraryId: string;
+    code: string;
+    name: string;
+    quantity: string;
+    unit: string;
+    parentWorkBreakDownId: string;
+    workBreakDownTypeId: string;
+}
+
+export interface WbsItemsState {
+  wbsItemList: WbsItem[]; // list of WbsItems; analogous to a sql normalized table
+  selectedId?: string | number; // which WbsItems record has been selected
+  loaded: boolean; // has the WbsItems list been loaded
+  error?: any; // last none error (if any)
+  // Which wbs is just created? It's different than selectedId
+  createdId?: string[] | number | string;
+}
+
+export interface WbsItemsPartialState {
+  readonly [WBSITEMS_FEATURE_KEY]: WbsItemsState;
+}
+
+export const initialStateWbsItems: WbsItemsState = {
+  wbsItemList: [],
+  loaded: false
+};
+
+export function wbsItemsReducer(state: WbsItemsState = initialStateWbsItems, action: WbsItemsAction): WbsItemsState {
+  switch (action.type) {
+    case WbsItemsActionTypes.WbsItemsLoaded: {
+      state = {
+        ...state,
+        wbsItemList: action.payload,
+        loaded: true
+      };
+      break;
+    }
+
+    case WbsItemsActionTypes.WbsItemCreated: {
+      state = {
+        ...state,
+        wbsItemList: [...state.wbsItemList, action.payload],
+        createdId: action.payload.id
+      };
+      break;
+    }
+
+    case WbsItemsActionTypes.WbsItemDeleted: {
+      var index = state.wbsItemList.findIndex(wb => wb.id === action.id);
+      var oldWbsTypestate = [...state.wbsItemList];
+      if (index >= 0) {
+        oldWbsTypestate.splice(index, 1);
+      }
+      state = {
+        ...state,
+        wbsItemList: oldWbsTypestate,
+        selectedId: null
+      };
+      break;
+    }
+  }
+  return state;
+}

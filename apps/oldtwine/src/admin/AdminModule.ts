@@ -5,7 +5,7 @@ import { FormsModule } from "@angular/forms";
 import { HttpModule } from "@angular/http";
 import { HttpClientModule } from "@angular/common/http";
 import { RouterModule, Routes } from "@angular/router";
-import { MatIconModule, MatIconRegistry } from "@angular/material";
+import { MatIconModule, MatIconRegistry } from "@angular/material/icon";
 
 import { CommonComponentsModule } from "../common/components/CommonComponentsModule";
 
