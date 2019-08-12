@@ -1,6 +1,6 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { DxFormComponent } from 'devextreme-angular';
-import { SearchResultsViewModel, TicksheetService, FittingDataFilter } from '@hcworkspace/persist';
+import { SearchResultsViewModel, FittingDataFilter, ContentDataService } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-search',
@@ -14,7 +14,7 @@ export class SearchComponent implements OnInit {
   searchResults: SearchResultsViewModel[];
   showSearchResults = false;
 
-  constructor(private ticksheetService: TicksheetService) {}
+  constructor(private ticksheetService: ContentDataService) {}
 
   ngOnInit() {
     this.initSearchTerm();
@@ -37,7 +37,7 @@ export class SearchComponent implements OnInit {
       productDisciplineID: 2
     }
 
-    this.ticksheetService.searchBuildingData(catalogBody).subscribe(results => {
+    this.ticksheetService.getContentData(catalogBody).subscribe(results => {
       results.forEach(x=>{
         x.base64Image = 'data:image/png;base64,'+x.base64Image;
       });
