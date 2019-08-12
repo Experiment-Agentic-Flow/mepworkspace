@@ -1,13 +1,12 @@
 import { Injectable, Inject } from '@angular/core';
-import { PersistConfigService } from '../../config/services/persist-config.service';
 import { HttpClient } from '@angular/common/http';
 import { LogsFacade } from '@hcworkspace/logger';
-import { PersistConfig } from '../../config/models/PersistConfig';
 import { Observable, of } from 'rxjs';
-import { FittingDataFilter } from '../../item/models/fittingDataFilter.model';
-import { SearchResultsViewModel } from '../models/searchView-model';
 import { catchError } from 'rxjs/operators';
 import { LuckinshttpclientService } from 'libs/luckinsmodule/src/lib/httpclient/luckinshttpclient.service';
+import { LuckinsConfig } from '../config/luckins.config';
+import { FittingDataFilter } from '@hcworkspace/content-data';
+import { SearchResultsViewModel } from '@hcworkspace/content-data';
 
 @Injectable({
   providedIn: 'root'
@@ -17,7 +16,7 @@ export class LuckinsSearchService {
   getContentData(searchTerm: FittingDataFilter): Observable<SearchResultsViewModel[]> {
     searchTerm.recordCount = 10; //TODO: change this when we have it optimised 
     return this.httpClient
-      .post<SearchResultsViewModel[]>(this.env.luckinsURI + '/consumer', searchTerm)
+      .post<SearchResultsViewModel[]>(this.luckinsConfig.luckinsURI + '/consumer', searchTerm)
       .pipe(catchError(this.handleError('getConfigureMaterialParts', null)));
   }
 
@@ -31,7 +30,7 @@ export class LuckinsSearchService {
   }
 
   constructor(
-    @Inject(PersistConfigService) private env: PersistConfig,
+    @Inject(LuckinsConfig) private luckinsConfig: LuckinsConfig,
     private httpClient: LuckinshttpclientService,
     private logsFacade: LogsFacade
   ) {}

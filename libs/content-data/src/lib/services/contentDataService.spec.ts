@@ -1,17 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 import { ContentDataService } from './contentDataService';
-import { TicksheetService } from './ticksheet.service';
-import { LicenseFacade } from '../../+state/license/license.facade';
-import { LuckinsSearchService } from './luckinsSearch.service';
+import { TicksheetService } from '@hcworkspace/persist';
+import { LuckinsSearchService } from '@hcworkspace/luckinsmodule';
 import { of } from 'rxjs';
-import { FittingDataFilter } from '@hcworkspace/persist';
+import { FittingDataFilter } from '@hcworkspace/content-data';
 import { LogsFacade } from '@hcworkspace/logger';
+import { StateService } from '../application-services/state.service';
 
 describe('ContentDataService', () => {
-  let licenseFacadeStub: LicenseFacade;
   let ticksheetServiceStub: TicksheetService;
   let luckinsSearchServiceStub: LuckinsSearchService;
   let logsFacadeStub: LogsFacade;
+  let contentDataStateServiceStub: StateService;
 
   const dataFilter: FittingDataFilter = {
     searchWords: 'test',
@@ -25,16 +25,14 @@ describe('ContentDataService', () => {
   beforeEach(() => {
 
     logsFacadeStub = <any>{
-      saveLog(){
+      saveLog() {
         return of();
       }
     }
 
-     licenseFacadeStub = <any>{
-      get isUkLicenseFlag$() {
-        return of();
-      }
-    };
+    contentDataStateServiceStub = <any>{
+      isUkLicense$: () => of({ })
+    }
 
      ticksheetServiceStub = <any>{
       getContentData(body: FittingDataFilter) {
@@ -54,7 +52,7 @@ describe('ContentDataService', () => {
         { provide: LogsFacade, useValue: logsFacadeStub},
         { provide: LuckinsSearchService, useValue: ticksheetServiceStub },
         { provide: TicksheetService, useValue: luckinsSearchServiceStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
+        { provide: StateService, useFactory: () => contentDataStateServiceStub }
       ]
     }).compileComponents();
   });
@@ -68,36 +66,43 @@ describe('ContentDataService', () => {
     const service: ContentDataService = TestBed.get(ContentDataService);
     const ticksheetService = TestBed.get(TicksheetService);
 
-    const licenseFacade = TestBed.get(LicenseFacade);
-    const licenseFacadeSpy = spyOnProperty(licenseFacade, 'isUkLicenseFlag$').and.callFake(() => {
+    const stateService = TestBed.get(StateService);
+    const stateServiceSpy = spyOnProperty(stateService, 'isUkLicense$').and.callFake(() => {
       return of(false);
     });
 
     const ticksheetServiceSpy = spyOn(ticksheetService, 'getContentData');
+    const emits = [];
 
-    service.getContentData(dataFilter).subscribe( () =>
+    service.getContentData(dataFilter).subscribe(() => {
+      emits.push(true);
+      expect(ticksheetServiceSpy).toHaveBeenCalled();
+      expect(stateServiceSpy).toHaveBeenCalled();
+    });
 
-    expect(ticksheetServiceSpy).toHaveBeenCalled());
-
-    expect(licenseFacadeSpy).toHaveBeenCalled();
+    expect(emits.length).toBe(1);
   });
+    
+  
 
   it('should getDataContent() from LuckinsSearchService when using a UK license', () => {
     const service: ContentDataService = TestBed.get(ContentDataService);
     const luckinsSearch = TestBed.get(LuckinsSearchService);
 
-    const licenseFacade = TestBed.get(LicenseFacade);
-    const licenseFacadeSpy = spyOnProperty(licenseFacade, 'isUkLicenseFlag$').and.callFake(() => {
-      return of(true);
+    const stateService = TestBed.get(StateService);
+    const stateServiceSpy = spyOnProperty(stateService, 'isUkLicense$').and.callFake(() => {
+      return of(false);
     });
 
     const luckinsSearchSpy = spyOn(luckinsSearch, 'getContentData');
+    const emits = [];
+    service.getContentData(dataFilter).subscribe(() => {
+      emits.push(true);
+      expect(luckinsSearchSpy).toHaveBeenCalled();
+      expect(stateServiceSpy).toHaveBeenCalled();
+    });
 
-    service.getContentData(dataFilter).subscribe( () =>
-
-    expect(luckinsSearchSpy).toHaveBeenCalled());
-
-    expect(licenseFacadeSpy).toHaveBeenCalled();
+    expect(emits.length).toBe(1);
   });
 
 });
