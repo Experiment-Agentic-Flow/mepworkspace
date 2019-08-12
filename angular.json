@@ -44,16 +44,18 @@
             }
           },
           "configurations": {
-            "dev": {},
-            "stg": {},
-            "prod": {
+            "dev": {
+            },
+            "stg": {
+            },
+            "prod": { 
               "fileReplacements": [
                 {
                   "replace": "apps/hcui/src/index.html",
                   "with": "apps/hcui/src/index.prod.html"
                 }
               ]
-            }
+             }
           }
         },
         "serve": {
@@ -1013,34 +1015,6 @@
       },
       "schematics": {
         "@nrwl/schematics:component": {
-          "styleext": "scss"
-        }
-      }
-    },
-    "content-data": {
-      "projectType": "library",
-      "root": "libs/content-data",
-      "sourceRoot": "libs/content-data/src",
-      "prefix": "hcworkspace",
-      "architect": {
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": ["libs/content-data/tsconfig.lib.json", "libs/content-data/tsconfig.spec.json"],
-            "exclude": ["**/node_modules/**", "!libs/content-data/**"]
-          }
-        },
-        "test": {
-          "builder": "@nrwl/jest:jest",
-          "options": {
-            "jestConfig": "libs/content-data/jest.config.js",
-            "tsConfig": "libs/content-data/tsconfig.spec.json",
-            "setupFile": "libs/content-data/src/test-setup.ts"
-          }
-        }
-      },
-      "schematics": {
-        "@nrwl/angular:component": {
           "styleext": "scss"
         }
       }
