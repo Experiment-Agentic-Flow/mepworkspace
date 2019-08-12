@@ -5,11 +5,9 @@ import { HttpClient } from '@angular/common/http';
 import { PersistConfig } from '../../config/models/PersistConfig';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { TakeoffPartView } from '../models/takeoffPart.model';
-import { SearchResultsViewModel } from '../models/searchView-model';
 import { FlatSystemsView } from '../models/flatSystem.model';
 import { CreateJobItemModel } from '../models/newitem-model';
 import { CreateCustomBDItemModel } from '../models/custombditem-model';
-import { FittingDataFilter } from '../../item/models/fittingDataFilter.model';
 import { EstimatesFacade } from '../../+state/estimates/estimates/estimates.facade';
 import { LogsFacade } from '@hcworkspace/logger';
 

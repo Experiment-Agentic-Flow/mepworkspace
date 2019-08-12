@@ -24,5 +24,4 @@ export const persistConfig: PersistConfig = {
     licenseURIv2: env.licenseURIv2,
     authenticationURIv2: env.authenticationURIv2,
     featureFlagURI: env.featureFlagURI,
-    luckinsURI: env.luckinsURI
   }

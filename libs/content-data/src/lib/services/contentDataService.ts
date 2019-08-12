@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
 import { Observable, BehaviorSubject, throwError, of } from 'rxjs';
-import { SearchResultsViewModel } from '../models/searchView-model';
-import { TicksheetService } from './ticksheet.service';
 import { switchMap, catchError } from 'rxjs/operators';
-import { LicenseFacade } from '../../+state/license/license.facade';
-import { LuckinsSearchService } from './luckinsSearch.service';
-import { FittingDataFilter } from '../../item/models/fittingDataFilter.model';
+import { LuckinsSearchService } from '@hcworkspace/luckinsmodule';
 import { LogsFacade } from '@hcworkspace/logger';
+import { ContentDataStateService } from '../application-services/state.service';
+import { TicksheetService } from '@hcworkspace/persist';
+import { SearchResultsViewModel } from '../models/searchView-model';
+import { FittingDataFilter } from '../models/fittingDataFilter.model';
 
 @Injectable({
   providedIn: 'root'
@@ -15,7 +15,7 @@ export class ContentDataService {
   constructor(
     private ticksheetService: TicksheetService,
     private luckinsSearchService: LuckinsSearchService,
-    private licenseFacade: LicenseFacade,
+    private contentDataStateService: ContentDataStateService,
     private logsFacade: LogsFacade
   ) {}
 
@@ -27,7 +27,7 @@ export class ContentDataService {
   }
 
   getContentData(searchTerm: FittingDataFilter): Observable<SearchResultsViewModel[]> {
-    return this.licenseFacade.isUkLicenseFlag$.pipe(
+    return this.contentDataStateService.isUKLicense$.pipe(
       switchMap(isUkLicense => {
         if (isUkLicense) {
           return this.luckinsSearchService.getContentData(searchTerm);
