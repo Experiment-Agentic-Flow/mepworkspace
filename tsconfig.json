@@ -34,6 +34,7 @@
       "@hcworkspace/utils-common": ["libs/utils-common/src/index.ts"],
       "@hcworkspace/logger": ["libs/logger/src/index.ts"],
       "@hcworkspace/command-broker": ["libs/command-broker/src/index.ts"],
+      "@hcworkspace/luckinsmodule": ["libs/luckinsmodule/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
