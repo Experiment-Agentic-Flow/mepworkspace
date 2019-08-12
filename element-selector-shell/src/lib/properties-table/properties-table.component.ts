@@ -1,4 +1,7 @@
-// Copyright (c) Trimble Inc. All rights reserved.
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 import * as fromESState from '../+state/es-shell.reducer';
@@ -34,7 +37,6 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
   noResultsMessage = 'No results';
   dataLists: any[];
 
-  alreadyMadePreselection = false;
   selectedProperties: string[];
   unselectedProperties: string[];
   isDeselection: boolean;
@@ -53,18 +55,31 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
   ]);
 
   constructor(
-    private store: Store<fromESState.SelectablePropertiesState>,
+    private storeSelectableProperties: Store<
+      fromESState.SelectablePropertiesState
+    >,
+    private storeTrimbleId: Store<fromESState.TrimbleIdState>,
     private service: DataAccessMsdsService
-  ) {}
+  ) { }
 
   ngOnInit() {
-    this.sub = this.store
+    this.sub = this.storeSelectableProperties
       .pipe(select(fromESState.getSelectablePropertiesList))
       .subscribe(data => {
         this.properties = data.selectablePropertiesHeader;
         this.selectableProperties = data.selectablePropertiesContent;
         this.dataLists = data.components;
+        this.resetDataAndTrimbleId();
       });
+  }
+  resetDataAndTrimbleId() {
+    this.storeTrimbleId.dispatch(
+      fromESActions.foundTrimbleId({ trimbleId: this.emptyString })
+    );
+
+    this.selectedItems = {};
+    this.selectedProperties = [];
+    this.unselectedProperties = [];
   }
 
   selectDeselectProperty(event, property: Property) {
@@ -102,7 +117,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
     if (
       this.selectedItems[this.selectedItem.property] &&
       this.selectedItems[this.selectedItem.property].value ===
-        this.selectedItem.value.value
+      this.selectedItem.value.value
     ) {
       this.isDeselection = true;
       this.selectedItems[this.selectedItem.property].value = undefined;
@@ -127,9 +142,9 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
       if (
         this.selectedItems[selectableProperty.propertyName] !== undefined &&
         this.selectedItems[selectableProperty.propertyName].value !==
-          undefined &&
+        undefined &&
         this.selectedItems[selectableProperty.propertyName].value !==
-          this.emptyString
+        this.emptyString
       ) {
         this.keepOnlySelectedOptionInSet(selectableProperty.propertyName);
         this.selectedProperties.push(selectableProperty.propertyName);
@@ -139,13 +154,13 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
       }
     }
     if (allPropertiesSelected) {
-      this.store.dispatch(
+      this.storeTrimbleId.dispatch(
         fromESActions.foundTrimbleId({
           trimbleId: this.findTrimbleIdBasedOnProperties()
         })
       );
     } else {
-      this.store.dispatch(
+      this.storeTrimbleId.dispatch(
         fromESActions.foundTrimbleId({ trimbleId: this.emptyString })
       );
     }
@@ -230,11 +245,11 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
           let displayValue = toAddItem.replace(/DN/im, 'DN ');
           displayValue = displayValue.replace(/''/im, ' in');
 
-          let toAddSortingValue: any;
+          let toAddSortingValue: string;
           if (toAddSortingProperty) {
             toAddSortingValue = this.service.getJsonProperty(
               catalogArticle,
-              unselectedProperty
+              toAddSortingProperty
             );
           }
           if (toAddItem !== this.noPropValue) {

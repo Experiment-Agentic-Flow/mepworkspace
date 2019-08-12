@@ -1,4 +1,7 @@
-// Copyright (c) Trimble Inc. All rights reserved.
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { createAction, props } from '@ngrx/store';
 
 import {
@@ -45,6 +48,6 @@ export const loadSelectablePropertiesHeaderSuccess = createAction(
 );
 
 export const foundTrimbleId = createAction(
-  '[SelectableProperties] Found Trimble ID',
+  '[TrimbleId] Found Trimble ID',
   props<{ trimbleId: string }>()
 );
