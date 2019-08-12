@@ -89,9 +89,14 @@ export class EstimatesEffects {
         //multiple estimates can sometimes get created on a single create estimate
         console.log("Effect Estimate Created temp log: " + action.payload.name);
         return this.restestimateService.createEstimate(action.payload).pipe(
-          map(data => 
-            new EstimateCreated(data)
-            ),
+          map(data => {
+            if (data) {
+              return new EstimateCreated(data)
+            }
+            else {
+              console.log("create estimates returned null for " + action.payload.name);
+            }
+          })
         );
       },
       onError: (action: CreateEstimate, error) => {
