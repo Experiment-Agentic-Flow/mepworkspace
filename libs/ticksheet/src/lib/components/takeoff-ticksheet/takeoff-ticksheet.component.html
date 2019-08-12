@@ -213,9 +213,9 @@
 
                 <!-- edit mode button and quantity input -->
                 <div *dxTemplate="let data of 'quantityEditTemplate'" class="quantity-save-cell">
-                  <dx-number-box #tbQuantity id="tbQuantity" [value]="data.data.quantity"
+                  <dx-number-box #tbQuantity id="tbQuantity" [value]="data.data.quantity" 
                     (change)="onQuantityChanged(data, this.tbQuantity.value)" [step]="0" type="fixedPoint" precision="2"
-                    dataType="number" (onFocusIn)="onFocusInAction($event)">
+                    dataType="number" (onFocusIn)="onFocusInAction($event)" (onKeyPress)="onKeyPress($event)">
                   </dx-number-box>
 
                   <div *ngIf="enableOST" class="delete-row-button">
@@ -342,7 +342,8 @@
 </dx-popup>
 
 <dx-popup [width]="400" [height]="483" [showTitle]="true" titleTemplate="titleTemp" [dragEnabled]="true"
-  [(visible)]="createJobItemVisible" [resizeEnabled]="true" [shading]="true" [showCloseButton]="false" (onInitialized)="onInitialized($event)">
+  [(visible)]="createJobItemVisible" [resizeEnabled]="true" [shading]="true" [showCloseButton]="false"
+  (onInitialized)="onInitialized($event)">
   <div *dxTemplate="let data of 'content'" style="padding-left:4px; padding-right:4px;">
     <mep-job-item [jobItem]="createJobItem" (createItem)="onCreateJobItem($event)"
       (cancelItem)="onCancelJobItem($event)" [sizeLov]="sizeLov"></mep-job-item>
@@ -353,7 +354,8 @@
 </dx-popup>
 
 <dx-popup [width]="400" [height]="324" [showTitle]="true" titleTemplate="titleTemp2" [dragEnabled]="true"
-  [(visible)]="addCustomSizeVisible" [resizeEnabled]="true" [shading]="true" [showCloseButton]="false" (onInitialized)="onInitialized($event)">
+  [(visible)]="addCustomSizeVisible" [resizeEnabled]="true" [shading]="true" [showCloseButton]="false"
+  (onInitialized)="onInitialized($event)">
   <div *dxTemplate="let data of 'content'" style="padding-left:4px; padding-right:4px;">
     <mep-new-size [sizeData]="customSizeItem" (createCustomSize)="onCreateCustomSize($event)"
       (cancelItem)="onCancelCustomSize($event)" [sizeLov]="sizeLov"></mep-new-size>
