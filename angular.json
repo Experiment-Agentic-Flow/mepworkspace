@@ -44,18 +44,16 @@
             }
           },
           "configurations": {
-            "dev": {
-            },
-            "stg": {
-            },
-            "prod": { 
+            "dev": {},
+            "stg": {},
+            "prod": {
               "fileReplacements": [
                 {
                   "replace": "apps/hcui/src/index.html",
                   "with": "apps/hcui/src/index.prod.html"
                 }
               ]
-             }
+            }
           }
         },
         "serve": {
@@ -1018,6 +1016,30 @@
           "styleext": "scss"
         }
       }
+    },
+    "content-data": {
+      "projectType": "library",
+      "root": "libs/content-data",
+      "sourceRoot": "libs/content-data/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["libs/content-data/tsconfig.lib.json", "libs/content-data/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/content-data/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/content-data/src/test.ts",
+            "tsConfig": "libs/content-data/tsconfig.spec.json",
+            "karmaConfig": "libs/content-data/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {}
     }
   },
   "cli": {
