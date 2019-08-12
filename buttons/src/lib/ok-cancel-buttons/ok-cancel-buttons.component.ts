@@ -1,4 +1,6 @@
-// Copyright (c) Trimble Inc. All rights reserved.
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved.
+ */
 import {
   Component,
   OnInit,
@@ -22,8 +24,8 @@ export class OkCancelButtonsComponent implements OnInit {
   @Input() boundMethodNamePrimaryButton = '';
   @Input() boundMethodNameSecondaryButton = '';
 
-  constructor() {}
-  ngOnInit() {}
+  constructor() { }
+  ngOnInit() { }
 
   primaryBoundMethod() {
     window[this.boundObjectName][this.boundMethodNamePrimaryButton](
