@@ -7,16 +7,13 @@ import { SearchItemComponent } from './containers/search-item/search-item.compon
 import { Route } from '@angular/router';
 import { DataGridComponent } from './components/data-grid/data-grid.component';
 import { DxFormModule, DxButtonModule } from 'devextreme-angular';
+import { SearchButtonsComponent } from './components/search-buttons/search-buttons.component';
 
-export const searchItemRoutes: Route[] = [
-  { path: '', component: SearchItemComponent, canActivate: [MepAuthGuard] }
-];
+export const searchItemRoutes: Route[] = [{ path: '', component: SearchItemComponent, canActivate: [MepAuthGuard] }];
 
 @NgModule({
-  imports: [CommonModule,
-    DxFormModule,
-    DxButtonModule,DxDataGridModule],
-  declarations: [SearchComponent, SearchItemComponent,DataGridComponent ],
-  exports: [SearchComponent , SearchItemComponent]
+  imports: [CommonModule, DxFormModule, DxButtonModule, DxDataGridModule],
+  declarations: [SearchComponent, SearchItemComponent, DataGridComponent, SearchButtonsComponent],
+  exports: [SearchComponent, SearchItemComponent]
 })
 export class ContentDataModule {}
