@@ -897,5 +897,21 @@ describe('TakeoffTicksheetComponent', () => {
       expect(emits.length).toBe(2)
 
     });
+
+    it('should handle keypress correctly', () => {
+
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      const component = fixture.componentInstance;
+      var fakeEvent = {
+       preventDefault : function() {},
+       key : 'e'
+      };
+   
+      spyOn(fakeEvent, 'preventDefault');
+   
+      component.onKeyPress({event : fakeEvent});
+   
+      expect(fakeEvent.preventDefault).toHaveBeenCalled();
+     });
   });
 });
