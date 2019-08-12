@@ -19,10 +19,11 @@ import { PropertiesTableComponent } from './properties-table/properties-table.co
 import { TreeViewComponent } from './tree-view/tree-view.component';
 import { HttpClientModule, HttpClient } from '@angular/common/http';
 import {
-  DxTreeViewModule,
-  DxSelectBoxModule,
   DxListModule,
-  DxTooltipModule
+  DxSelectBoxModule,
+  DxTextBoxModule,
+  DxTooltipModule,
+  DxTreeViewModule
 } from 'devextreme-angular';
 import { SharedDataAccessMsdsModule } from '@contentselectorworkspacenew/shared/data-access-msds';
 
@@ -48,6 +49,7 @@ export function HttpLoaderFactory(httpClient: HttpClient) {
     DxTreeViewModule,
     DxListModule,
     DxTooltipModule,
+    DxTextBoxModule,
     EsUtilModule,
     SharedButtonsModule,
     EffectsModule.forFeature([ESEffects]),
