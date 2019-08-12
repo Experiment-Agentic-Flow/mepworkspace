@@ -17,6 +17,7 @@ import { adminpicklistRoutes, ManufacturersResolveService, AllpicklistsResolveSe
 import { TakeoffResolverService } from '@hcworkspace/persist';
 import { SystemsResolverService, SystemsetupestimateResolveService, PicklistsetupestimateResolveService } from '@hcworkspace/share';
 import { uiCommonRoutes } from '@hcworkspace/ui-common';
+import { searchItemRoutes } from '@hcworkspace/content-data';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -73,6 +74,7 @@ const appRoutes: Routes = [
     },
     { path: 'licenseError', component: LicenseErrorsComponent },
     { path: 'uicommon', children: [...uiCommonRoutes, estimateNameRoute], canActivate: [MepAuthGuard, EulaGuardService] },
+    { path: 'search', children: [ ...searchItemRoutes, estimateNameRoute ] } ,
 ];
 
 @NgModule({

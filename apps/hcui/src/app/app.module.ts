@@ -43,6 +43,7 @@ import { PicklistNavigationService } from '@hcworkspace/picklist';
 import { NavigationService } from './services/navigation.service';
 import { SummaryStateService } from './module-services/summary-state.service';
 import { ApierrorComponent } from './apierror/apierror.component';
+import { ContentDataModule } from '@hcworkspace/content-data';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -68,6 +69,7 @@ const env = browserWindow['__environment'] || {}
     AuthenticateModule,
     EstimatesModule,
     TakeoffModule,
+    ContentDataModule,
     DrawingsModule.forRoot(drawingsConfig),
     TicksheetModule,
     AdminpicklistModule,
