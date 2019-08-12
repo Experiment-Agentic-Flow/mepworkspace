@@ -213,7 +213,7 @@
 
                 <!-- edit mode button and quantity input -->
                 <div *dxTemplate="let data of 'quantityEditTemplate'" class="quantity-save-cell">
-                  <dx-number-box #tbQuantity id="tbQuantity" [value]="data.data.quantity" 
+                  <dx-number-box #tbQuantity id="tbQuantity" [value]="data.data.quantity" format="#0.##"
                     (change)="onQuantityChanged(data, this.tbQuantity.value)" [step]="0" type="fixedPoint" precision="2"
                     dataType="number" (onFocusIn)="onFocusInAction($event)" (onKeyPress)="onKeyPress($event)">
                   </dx-number-box>
