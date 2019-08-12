@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 import * as fromESState from '../+state/es-shell.reducer';
 import * as fromESActions from '../+state/es-shell.actions';
@@ -117,7 +117,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
     if (
       this.selectedItems[this.selectedItem.property] &&
       this.selectedItems[this.selectedItem.property].value ===
-      this.selectedItem.value.value
+        this.selectedItem.value.value
     ) {
       this.isDeselection = true;
       this.selectedItems[this.selectedItem.property].value = undefined;
@@ -142,9 +142,9 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
       if (
         this.selectedItems[selectableProperty.propertyName] !== undefined &&
         this.selectedItems[selectableProperty.propertyName].value !==
-        undefined &&
+          undefined &&
         this.selectedItems[selectableProperty.propertyName].value !==
-        this.emptyString
+          this.emptyString
       ) {
         this.keepOnlySelectedOptionInSet(selectableProperty.propertyName);
         this.selectedProperties.push(selectableProperty.propertyName);
@@ -314,10 +314,14 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
     return measureUnit;
   }
 
-  alert() {
+  alertMe() {
+    alert('hello');
+  }
+
+  showLoading(b) {
     let a = document.getElementsByTagName(
       'contentselectorworkspacenew-loading-screen'
     ) as HTMLCollectionOf<HTMLElement>;
-    a[3].style.display = 'none';
+    a[b].style.display = 'block';
   }
 }
