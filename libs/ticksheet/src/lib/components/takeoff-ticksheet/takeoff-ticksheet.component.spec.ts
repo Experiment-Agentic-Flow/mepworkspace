@@ -11,7 +11,8 @@ import {
   TicksheetService,
   PicklistsFacade,
   TakeoffFacade,
-  TakeoffService
+  TakeoffService,
+  ContentDataService
 } from '@hcworkspace/persist';
 import { of, BehaviorSubject } from 'rxjs';
 import { FormsModule } from '@angular/forms';
@@ -89,12 +90,17 @@ class ToolsStub {
   newGuid() { }
 }
 
+class ContentDataServiceStub {
+
+}
+
 describe('TakeoffTicksheetComponent', () => {
   let estimatesStub: EstimatesFacade;
   let drawingsFacadeStub: DrawingsFacade;
   let takeoffFacadeStub: TakeoffFacade;
   let logsFacadeStub: LogsFacade;
   let takeoffServiceStub: TakeoffService;
+  let contentDataServiceStub: ContentDataService;
 
   const store: Store<any> = <any>{
     select: () => { }
@@ -124,6 +130,10 @@ describe('TakeoffTicksheetComponent', () => {
 
   takeoffServiceStub = <any>{
      getAllTakeoffByDrawingId: () => of([]) 
+  };
+
+  contentDataServiceStub = <any>{
+    searchItemProvided: () => { }
   };
 
   const mockAuditTrail = [
@@ -195,7 +205,8 @@ describe('TakeoffTicksheetComponent', () => {
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: DrawingsConfig, useValue: {} },
         { provide: HotkeysService, useFactory: () => ({ add: () => {} }) },
-        { provide: TakeoffService, useValue: takeoffServiceStub }
+        { provide: TakeoffService, useValue: takeoffServiceStub },
+        { provide: ContentDataService, useValue: contentDataServiceStub }
       ]
     }).compileComponents();
   }));
