@@ -12,7 +12,15 @@ export const WBSITEMS_FEATURE_KEY = 'wbsItems';
 
 /* tslint:disable:no-empty-interface */
 export interface WbsItem {
+  
   id: string;
+  libraryId: string;
+  code: string;
+  name: string;
+  quantity: string;
+  unit: string;
+  parentWorkBreakDownId: string;
+  workBreakDownTypeId: string;
 }
 
 export interface WbsItemsState {
@@ -49,6 +57,26 @@ export function wbsItemsReducer(state: WbsItemsState = initialStateWbsItems, act
         ...state,
         wbsItemList: [...state.wbsItemList, action.payload],
         createdId: action.payload.id
+      };
+      break;
+    }
+
+    case WbsItemsActionTypes.WbsItemEdited: {
+      const targetWbsItemIndex = state.wbsItemList.findIndex(x => x.id === action.payload.id);
+      const wbsItem = state.wbsItemList[targetWbsItemIndex];
+      // Merge updated w/ existing
+      const updatedWbsItem = {
+        ...wbsItem,
+        ...action.payload
+      };
+
+      const wbsItemList = [...state.wbsItemList];
+      wbsItemList[targetWbsItemIndex] = updatedWbsItem;
+
+      state = {
+        ...state,
+        wbsItemList: wbsItemList,
+        loaded: true
       };
       break;
     }

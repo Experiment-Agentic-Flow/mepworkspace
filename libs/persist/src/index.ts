@@ -24,7 +24,6 @@ export * from './lib/+state/takeoff/interfaces/canvasObjects';
 export * from './lib/+state/takeoff/models/takeoff-model';
 export * from './lib/config/services/persist-config.service';
 
-export * from './lib/material/services/rest-system.service';
 export * from './lib/material/models/completematerial.model';
 export * from './lib/material/models/joint.model';
 export * from './lib/material/models/material.model';
@@ -94,5 +93,9 @@ export * from './lib/+state/picklist/picklists.selectors';
 export * from './lib/+state/picklist/picklists.actions';
 export * from './lib/+state/picklist/picklists.effects';
 
+export * from './lib/ticksheet/services/contentDataService';
+export * from './lib/ticksheet/services/luckinsSearch.service';
+
 export * from './lib/+state/takeoff/services/takeoff-resolver.service';
 export * from './lib/ticksheet/models/flatSystem.model';
+
