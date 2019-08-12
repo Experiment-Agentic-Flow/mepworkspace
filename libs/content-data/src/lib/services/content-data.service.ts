@@ -3,10 +3,10 @@ import { Observable, BehaviorSubject, throwError, of } from 'rxjs';
 import { switchMap, catchError } from 'rxjs/operators';
 import { LuckinsSearchService } from '@hcworkspace/luckinsmodule';
 import { LogsFacade } from '@hcworkspace/logger';
-import { ContentDataStateService } from '../application-services/state.service';
+import { StateService } from '../application-services/state.service';
 import { TicksheetService } from '@hcworkspace/persist';
-import { SearchResultsViewModel } from '../models/searchView-model';
-import { FittingDataFilter } from '../models/fittingDataFilter.model';
+import { SearchResultsViewModel } from '../models/search-view.model';
+import { FittingDataFilter } from '../models/fitting-data-filter.model';
 
 @Injectable({
   providedIn: 'root'
@@ -15,7 +15,7 @@ export class ContentDataService {
   constructor(
     private ticksheetService: TicksheetService,
     private luckinsSearchService: LuckinsSearchService,
-    private contentDataStateService: ContentDataStateService,
+    private contentDataStateService: StateService,
     private logsFacade: LogsFacade
   ) {}
 
@@ -27,7 +27,7 @@ export class ContentDataService {
   }
 
   getContentData(searchTerm: FittingDataFilter): Observable<SearchResultsViewModel[]> {
-    return this.contentDataStateService.isUKLicense$.pipe(
+    return this.contentDataStateService.isUkLicense$.pipe(
       switchMap(isUkLicense => {
         if (isUkLicense) {
           return this.luckinsSearchService.getContentData(searchTerm);

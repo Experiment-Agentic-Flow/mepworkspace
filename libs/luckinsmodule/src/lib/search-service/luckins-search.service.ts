@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { LuckinshttpclientService } from 'libs/luckinsmodule/src/lib/httpclient/luckinshttpclient.service';
+import { LuckinsHttpClientService } from 'libs/luckinsmodule/src/lib/httpclient/luckins-http-client.service';
 import { LuckinsConfig } from '../config/luckins.config';
 import { FittingDataFilter } from '@hcworkspace/content-data';
 import { SearchResultsViewModel } from '@hcworkspace/content-data';
@@ -31,7 +31,7 @@ export class LuckinsSearchService {
 
   constructor(
     @Inject(LuckinsConfig) private luckinsConfig: LuckinsConfig,
-    private httpClient: LuckinshttpclientService,
+    private httpClient: LuckinsHttpClientService,
     private logsFacade: LogsFacade
   ) {}
 }

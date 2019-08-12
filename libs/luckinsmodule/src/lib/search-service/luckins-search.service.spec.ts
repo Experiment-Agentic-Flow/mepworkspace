@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { NxModule } from '@nrwl/nx';
 import { StoreModule } from '@ngrx/store';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { LuckinsSearchService } from './luckinsSearch.service';
+import { LuckinsSearchService } from './luckins-search.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { FittingDataFilter,  } from '@hcworkspace/content-data';
 import { LuckinsConfig } from '../config/luckins.config';
