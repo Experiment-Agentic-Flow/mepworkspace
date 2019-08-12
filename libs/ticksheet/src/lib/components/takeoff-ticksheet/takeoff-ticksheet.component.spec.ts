@@ -12,8 +12,8 @@ import {
   PicklistsFacade,
   TakeoffFacade,
   TakeoffService,
-  ContentDataService
 } from '@hcworkspace/persist';
+import { ContentDataService } from '@hcworkspace/content-data';
 import { of, BehaviorSubject } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { DrawingsConfig, DrawingsFacade, EditDrawingOrder, DrawingSelectComponent } from '@hcworkspace/drawings';

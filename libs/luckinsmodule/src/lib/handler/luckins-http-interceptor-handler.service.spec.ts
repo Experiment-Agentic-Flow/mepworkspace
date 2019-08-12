@@ -1,12 +1,12 @@
-import { LuckinshttpinterceptorhandlerService } from './luckinshttpinterceptorhandler.service';
+import { LuckinsHttpInterceptorHandlerService } from './luckinshttpinterceptorhandler.service';
 import { LuckinshttphandlerService } from './luckinshttphandler.service';
 import { LuckinshttpinterceptService } from '../interceptors/luckinshttpintercept.service';
 import { of } from 'rxjs';
-import { HTTP_LUCKINS_INTERCEPTORS, LuckinshttpclientService } from '../httpclient/luckinshttpclient.service';
+import { HTTP_LUCKINS_INTERCEPTORS, LuckinsHttpClientService } from '../httpclient/luckinshttpclient.service';
 
 describe('LuckinshttpinterceptorhandlerService', () => {
-  let service: LuckinshttpinterceptorhandlerService;
-  let http: LuckinshttpclientService;
+  let service: LuckinsHttpInterceptorHandlerService;
+  let http: LuckinsHttpClientService;
 
   const httpbackend = <any>{
     handle() {
@@ -19,11 +19,11 @@ describe('LuckinshttpinterceptorhandlerService', () => {
     }
   };
   beforeEach(() => {
-      (service = new LuckinshttpinterceptorhandlerService(
+      (service = new LuckinsHttpInterceptorHandlerService(
         new LuckinshttphandlerService(httpbackend, injector, HTTP_LUCKINS_INTERCEPTORS),
         new LuckinshttpinterceptService()
       )),
-      (http = new LuckinshttpclientService(httpbackend, injector));
+      (http = new LuckinsHttpClientService(httpbackend, injector));
   });
 
   it('should be defined', () => {

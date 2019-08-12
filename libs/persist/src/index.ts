@@ -46,7 +46,6 @@ export * from './lib/item/models/fittingDetail-model';
 export * from './lib/item/models/fittingDetailCustomer-model';
 export * from './lib/item/models/partsbin-model';
 export * from './lib/item/models/manufacturer.model';
-export * from './lib/item/models/fittingDataFilter.model';
 
 export * from './lib/+state/authenticate/effects/auth.effects';
 export * from './lib/+state/authenticate/reducers/auth.reducer';
@@ -57,7 +56,6 @@ export * from './lib/authenticate/services/credential.service';
 export * from './lib/authenticate/services/httpintercept.service';
 export * from './lib/ticksheet/models/takeoffPart.model';
 export * from './lib/ticksheet/models/newitem-model';
-export * from './lib/ticksheet/models/searchView-model';
 
 export * from './lib/license/services/rest-license.service';
 
@@ -93,9 +91,6 @@ export * from './lib/+state/picklist/picklists.reducer';
 export * from './lib/+state/picklist/picklists.selectors';
 export * from './lib/+state/picklist/picklists.actions';
 export * from './lib/+state/picklist/picklists.effects';
-
-export * from './lib/ticksheet/services/contentDataService';
-export * from './lib/ticksheet/services/luckinsSearch.service';
 
 export * from './lib/+state/takeoff/services/takeoff-resolver.service';
 export * from './lib/ticksheet/models/flatSystem.model';

@@ -10,6 +10,7 @@ import { CreateJobItemModel } from '../models/newitem-model';
 import { CreateCustomBDItemModel } from '../models/custombditem-model';
 import { EstimatesFacade } from '../../+state/estimates/estimates/estimates.facade';
 import { LogsFacade } from '@hcworkspace/logger';
+import { FittingDataFilter, SearchResultsViewModel } from '@hcworkspace/content-data';
 
 
 @Injectable({

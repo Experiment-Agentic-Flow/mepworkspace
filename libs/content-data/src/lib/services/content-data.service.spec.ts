@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ContentDataService } from './contentDataService';
+import { ContentDataService } from './content-data.service';
 import { TicksheetService } from '@hcworkspace/persist';
 import { LuckinsSearchService } from '@hcworkspace/luckinsmodule';
 import { of } from 'rxjs';
@@ -31,7 +31,7 @@ describe('ContentDataService', () => {
     }
 
     contentDataStateServiceStub = <any>{
-      isUkLicense$: () => of({ })
+      isUkLicense$ : of()
     }
 
      ticksheetServiceStub = <any>{
@@ -52,7 +52,7 @@ describe('ContentDataService', () => {
         { provide: LogsFacade, useValue: logsFacadeStub},
         { provide: LuckinsSearchService, useValue: ticksheetServiceStub },
         { provide: TicksheetService, useValue: luckinsSearchServiceStub },
-        { provide: StateService, useFactory: () => contentDataStateServiceStub }
+        { provide: StateService, useValue: contentDataStateServiceStub }
       ]
     }).compileComponents();
   });
@@ -66,10 +66,8 @@ describe('ContentDataService', () => {
     const service: ContentDataService = TestBed.get(ContentDataService);
     const ticksheetService = TestBed.get(TicksheetService);
 
-    const stateService = TestBed.get(StateService);
-    const stateServiceSpy = spyOnProperty(stateService, 'isUkLicense$').and.callFake(() => {
-      return of(false);
-    });
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isUkLicense$ = of(false);
 
     const ticksheetServiceSpy = spyOn(ticksheetService, 'getContentData');
     const emits = [];
@@ -77,7 +75,6 @@ describe('ContentDataService', () => {
     service.getContentData(dataFilter).subscribe(() => {
       emits.push(true);
       expect(ticksheetServiceSpy).toHaveBeenCalled();
-      expect(stateServiceSpy).toHaveBeenCalled();
     });
 
     expect(emits.length).toBe(1);
@@ -89,17 +86,13 @@ describe('ContentDataService', () => {
     const service: ContentDataService = TestBed.get(ContentDataService);
     const luckinsSearch = TestBed.get(LuckinsSearchService);
 
-    const stateService = TestBed.get(StateService);
-    const stateServiceSpy = spyOnProperty(stateService, 'isUkLicense$').and.callFake(() => {
-      return of(false);
-    });
-
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isUkLicense$ = of(true);
     const luckinsSearchSpy = spyOn(luckinsSearch, 'getContentData');
     const emits = [];
     service.getContentData(dataFilter).subscribe(() => {
       emits.push(true);
       expect(luckinsSearchSpy).toHaveBeenCalled();
-      expect(stateServiceSpy).toHaveBeenCalled();
     });
 
     expect(emits.length).toBe(1);
