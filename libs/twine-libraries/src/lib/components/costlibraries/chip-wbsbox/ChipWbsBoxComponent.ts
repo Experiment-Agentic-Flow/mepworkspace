@@ -110,16 +110,29 @@ export class ChipWbsBoxComponent {
   }
 
   updateChipItem(updatedChipItem: ChipItem) {
+    if (this.items.any(item => item.id !== updatedChipItem.id && item.text.toLocaleLowerCase() === updatedChipItem.text.toLocaleLowerCase())){
+      this.textInput.errorCode = 'FieldDataError_CostCenterAlreadyExists';
+      this.onErrorValidator.emit(this.textInput.hasError);
+      return;
+    }
+    this.textInput.errorCode = '';
+    this.onErrorValidator.emit(false);
     this.onCostCenterUpdate.emit(updatedChipItem);
   }
 
   removeChip(chipId: string) {
     const item = this.items.firstOrDefault(i => i.id == chipId);
     if (item) {
-      console.log(`TODO: Handle removed chip ${chipId}`);
       this.items.remove(item);
       this.placeHolderText();
       this.calculateWidth();
+
+      if (this.textInput.errorCode === 'FieldDataError_CostCenterAlreadyExists' &&
+          this.items.any(item => item.text.toLocaleLowerCase() === item.text.toLocaleLowerCase())) {
+            // Clear error
+            this.textInput.errorCode = '';
+            this.onErrorValidator.emit(false);
+      }
     }
     if (this.onCostcenterRemove) {
       this.onCostcenterRemove.emit(item);
@@ -181,9 +194,7 @@ export class ChipWbsBoxComponent {
           }
         } else {
           this.textInput.errorCode = 'FieldDataError_CostCenterAlreadyExists';
-          if (this.textInput.errorCode) {
-            this.onErrorValidator.emit(this.textInput.hasError);
-          }
+          this.onErrorValidator.emit(this.textInput.hasError);
           return;
         }
       } else {
