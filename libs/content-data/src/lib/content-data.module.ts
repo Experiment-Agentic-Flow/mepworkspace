@@ -15,8 +15,9 @@ export const searchItemRoutes: Route[] = [
 @NgModule({
   imports: [CommonModule,
     DxFormModule,
-    DxButtonModule,DxDataGridModule],
-  declarations: [SearchComponent, SearchItemComponent,DataGridComponent ],
-  exports: [SearchComponent , SearchItemComponent]
+    DxButtonModule,
+    DxDataGridModule],
+  declarations: [SearchComponent, SearchItemComponent, DataGridComponent ],
+  exports: [SearchComponent , SearchItemComponent, DataGridComponent]
 })
 export class ContentDataModule {}
