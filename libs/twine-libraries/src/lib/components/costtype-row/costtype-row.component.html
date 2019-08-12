@@ -13,6 +13,7 @@
                     [cssBorderBottom]="borderBottom"
                     [title]="toolTipCostTypeName"
                     [isCssNoBorder]="true"
+                    (keyup)="onTabEsc($event)"
                     [escapeKeyReverts]="true"
                     (editingComplete)="applyNameChanges()"
                     data-role="tagsinput">
