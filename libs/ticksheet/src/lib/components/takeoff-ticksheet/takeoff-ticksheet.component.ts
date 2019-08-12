@@ -744,7 +744,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   onKeyPress(e) {
-    if (!/[0-9]/.test(e.event.key)) {
+  {
+    if (!/[0-9.]/.test(e.event.key))
       e.event.preventDefault();
     }
   }
