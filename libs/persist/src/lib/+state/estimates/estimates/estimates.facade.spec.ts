@@ -22,6 +22,7 @@ import {
 import { PersistConfigService } from '../../../config/services/persist-config.service';
 import { estimatesQuery } from './estimates.selectors';
 import { of, EMPTY, Observable } from 'rxjs';
+import { LogsFacade } from '@hcworkspace/logger';
 
 
 interface TestSchema {
@@ -56,6 +57,12 @@ describe('EstimatesFacade', () => {
   });
 
   describe('used in NgModule', () => {
+    const logsFacade: LogsFacade = <any> {
+      get allLogs$() {return;},
+      loadUserLogs() {},
+      saveLog(op, msg) {}
+    }
+  
     beforeEach(() => {
       @NgModule({
         imports: [HttpClientTestingModule,
@@ -65,8 +72,8 @@ describe('EstimatesFacade', () => {
           EffectsModule.forFeature([EstimatesEffects])
         ],
         providers: [EstimatesFacade, Store, RestEstimateService,
-          { provide: PersistConfigService,
-            useValue: {}}
+          { provide: PersistConfigService, useValue: {}}, 
+          { provide: LogsFacade, useFactory: () => logsFacade}
         ]
       })
       class CustomFeatureModule {}

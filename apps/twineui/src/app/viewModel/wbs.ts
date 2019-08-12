@@ -18,6 +18,32 @@ export class WbsVM {
     childrenLevels: WbsVM[] = [];
     workBreakDownTypeId: string;
 
+
+    loadFromDto(dto: WbsDto){
+      this.id = dto.id;
+      this.libraryId = dto.libraryId;
+      this.code = dto.code;
+      this.name = dto.name;
+      this.quantity = dto.quantity;
+      this.unit = dto.unit;
+      this.parentWorkBreakDownId = dto.parentWorkBreakDownId;
+      this.workBreakDownTypeId = dto.workBreakDownTypeId;
+    }
+
+    toDto(): WbsDto {
+      const dto = new WbsDto();
+      dto.id = this.id;
+      dto.libraryId = this.libraryId;
+      dto.code = this.code;
+      dto.name = this.name;
+      dto.quantity = this.quantity;
+      dto.unit = this.unit;
+      dto.parentWorkBreakDownId = this.parentWorkBreakDownId;
+      dto.workBreakDownTypeId = this.workBreakDownTypeId;
+
+      return dto;
+    }
+
     static fromDto(dto: WbsDto, systemWbsTypes: WbsTypeVM[]) {
         let vm = new WbsVM();
 

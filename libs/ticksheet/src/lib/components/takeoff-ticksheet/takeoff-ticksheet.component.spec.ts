@@ -11,7 +11,8 @@ import {
   TicksheetService,
   PicklistsFacade,
   TakeoffFacade,
-  TakeoffService
+  TakeoffService,
+  ContentDataService
 } from '@hcworkspace/persist';
 import { of, BehaviorSubject } from 'rxjs';
 import { FormsModule } from '@angular/forms';
@@ -89,12 +90,17 @@ class ToolsStub {
   newGuid() { }
 }
 
+class ContentDataServiceStub {
+
+}
+
 describe('TakeoffTicksheetComponent', () => {
   let estimatesStub: EstimatesFacade;
   let drawingsFacadeStub: DrawingsFacade;
   let takeoffFacadeStub: TakeoffFacade;
   let logsFacadeStub: LogsFacade;
   let takeoffServiceStub: TakeoffService;
+  let contentDataServiceStub: ContentDataService;
 
   const store: Store<any> = <any>{
     select: () => { }
@@ -123,7 +129,11 @@ describe('TakeoffTicksheetComponent', () => {
   };
 
   takeoffServiceStub = <any>{
-     getAllTakeoffByDrawingId: () => { return of([]) }
+     getAllTakeoffByDrawingId: () => of([]) 
+  };
+
+  contentDataServiceStub = <any>{
+    searchItemProvided: () => { }
   };
 
   const mockAuditTrail = [
@@ -195,7 +205,8 @@ describe('TakeoffTicksheetComponent', () => {
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: DrawingsConfig, useValue: {} },
         { provide: HotkeysService, useFactory: () => ({ add: () => {} }) },
-        { provide: TakeoffService, useValue: takeoffServiceStub }
+        { provide: TakeoffService, useValue: takeoffServiceStub },
+        { provide: ContentDataService, useValue: contentDataServiceStub }
       ]
     }).compileComponents();
   }));
@@ -266,6 +277,20 @@ describe('TakeoffTicksheetComponent', () => {
     const event = { data: { takeoffid: null } };
     component.onInitNewRow(event);
     expect(component.addRowInit).toBeTruthy();
+  });
+
+  it('should handle Cancel Custom Size', () => {
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+    component.gridNoTakeoff = false;
+    component.currentSizeOnEdit =  { name: 'testSize', tag: true };
+    const spySaveData = spyOn(component, 'saveData').and.callThrough();
+    const spya = spyOn(component.loadingEvent, 'emit');
+    component.tickSheetDataGrid = <any>{ instance: { saveEditData() {}, cellValue() {}} };
+    component.onCancelCustomSize({});
+    expect(component.gridNoTakeoff).toBe(true);
+    expect(spySaveData).toHaveBeenCalled();
+    expect(spya).toHaveBeenCalled();
   });
 
   it('should lookup the fitting item to include the material name as part of the emitted data', done => {
@@ -339,6 +364,22 @@ describe('TakeoffTicksheetComponent', () => {
     component.createCustomItem('itemName', 'picklistId');
     expect(component.ticksheetService.searchItemProvided).toHaveBeenCalled();
     expect(component.searchVisible).toBeTruthy();
+  });
+
+  it('should select all input with focusInAction', () => {
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+    // Building out mock elements since the DevExtreme stuff is populated async
+    const mockParentEl = document.createElement("div");
+    const mockEl = document.createElement("input");
+    mockEl.className = "dx-texteditor-input";
+    mockEl.value = "testword";
+    mockParentEl.appendChild(mockEl);
+
+    component.onFocusInAction({element: mockParentEl});
+
+    expect(mockEl.selectionStart).toEqual(0);
+    expect(mockEl.selectionEnd).toEqual(8);
   });
 
   describe('isStartTakeoffAllowed$', () => {
@@ -856,5 +897,21 @@ describe('TakeoffTicksheetComponent', () => {
       expect(emits.length).toBe(2)
 
     });
+
+    it('should handle keypress correctly', () => {
+
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      const component = fixture.componentInstance;
+      var fakeEvent = {
+       preventDefault : function() {},
+       key : 'e'
+      };
+   
+      spyOn(fakeEvent, 'preventDefault');
+   
+      component.onKeyPress({event : fakeEvent});
+   
+      expect(fakeEvent.preventDefault).toHaveBeenCalled();
+     });
   });
 });

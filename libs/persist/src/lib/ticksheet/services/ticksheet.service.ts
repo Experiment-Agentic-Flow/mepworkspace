@@ -1,8 +1,7 @@
 import { catchError, flatMap } from 'rxjs/operators';
-import { Observable, of, BehaviorSubject } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { FlatConfigMaterialView } from '../models/flatConfigMaterial.model';
 import { PersistConfig } from '../../config/models/PersistConfig';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { TakeoffPartView } from '../models/takeoffPart.model';
@@ -20,22 +19,14 @@ import { LogsFacade } from '@hcworkspace/logger';
 })
 export class TicksheetService {
 
-  // devnote: need behavior subject so we can intialize it which allows
-  // first time call from app to get that first value
-  private itemToSearch: BehaviorSubject<string> = new BehaviorSubject(null);
-  onItemToSearch = this.itemToSearch.asObservable();
-
   constructor(@Inject(PersistConfigService) private env: PersistConfig,
       private httpClient: HttpClient,
       private estimatesFacade: EstimatesFacade,
       private logsFacade: LogsFacade) { }
 
-  searchItemProvided(id: string) {
-    this.itemToSearch.next(id);
-  }
 
 
-  searchBuildingData(searchTerm: FittingDataFilter): Observable<SearchResultsViewModel[]> {
+  getContentData(searchTerm: FittingDataFilter): Observable<SearchResultsViewModel[]> {
     return this.estimatesFacade.selectedEstimateMeasurementSystem$.pipe(
       flatMap( uom => {
         //searchTerm.measurementSystem = !searchTerm.measurementSystem ? uom : searchTerm.measurementSystem;

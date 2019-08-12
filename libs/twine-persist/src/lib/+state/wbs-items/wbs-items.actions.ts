@@ -1,6 +1,6 @@
 import { Action } from '@ngrx/store';
-import { WbsItem } from './wbs-items.reducer';
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
+import { JsonPatch } from '../../CrudService';
 
 export enum WbsItemsActionTypes {
   LoadWbsItems = '[WbsItems] Load WbsItems',
@@ -9,6 +9,9 @@ export enum WbsItemsActionTypes {
 
   CreateWbsItem = '[WbsItems] WbsItems Create',
   WbsItemCreated = '[WbsItems] WbsItems Created',
+
+  WbsItemEdited = "[WbsItems] WbsItems Edited",
+  WbsItemEdit = "[WbsItems] WbsItems Edit",
 
   WbsItemDelete = '[WbsItems] WbsItems Delete',
   WbsItemDeleted = '[WbsItems] WbsItems Deleted',
@@ -26,7 +29,7 @@ export class WbsItemsLoadError implements Action {
 
 export class WbsItemsLoaded implements Action {
   readonly type = WbsItemsActionTypes.WbsItemsLoaded;
-  constructor(public payload: WbsItem[]) {}
+  constructor(public payload: WbsDto[]) {}
 }
 
 //Create WbsItem
@@ -38,6 +41,17 @@ export class CreateWbsItem implements Action {
 export class WbsItemCreated implements Action {
   readonly type = WbsItemsActionTypes.WbsItemCreated;
   constructor(public payload: WbsDto) {}
+}
+
+//Edit WbsItem
+export class WbsItemEdit implements Action {
+  readonly type = WbsItemsActionTypes.WbsItemEdit;
+  constructor(public payload: WbsDto, public patch: JsonPatch ) { }
+}
+
+export class WbsItemEdited implements Action {
+  readonly type = WbsItemsActionTypes.WbsItemEdited;
+  constructor(public payload: WbsDto) { }
 }
 
 //Delete wbs
@@ -57,7 +71,7 @@ export class WbsItemDeleteError implements Action {
 }
 
 
-export type WbsItemsAction = LoadWbsItems | WbsItemsLoaded | WbsItemsLoadError | CreateWbsItem | WbsItemCreated | WbsItemDelete | WbsItemDeleted | WbsItemDeleteError;
+export type WbsItemsAction = LoadWbsItems | WbsItemsLoaded | WbsItemsLoadError | CreateWbsItem | WbsItemCreated | WbsItemDelete | WbsItemDeleted | WbsItemDeleteError | WbsItemEdit | WbsItemEdited;
 
 export const fromWbsItemsActions = {
   LoadWbsItems,
@@ -65,6 +79,8 @@ export const fromWbsItemsActions = {
   WbsItemsLoadError,
   CreateWbsItem,
   WbsItemCreated,
+  WbsItemEdit,
+  WbsItemEdited,
   WbsItemDelete,
   WbsItemDeleted,
   WbsItemDeleteError
