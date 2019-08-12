@@ -1,0 +1,29 @@
+<div style="text-align: center">
+  <dx-data-grid #bdGridView id="bdGridView" [dataSource]="searchResults" keyExpr="fittingEntryID" [allowColumnReordering]="true"
+    [allowColumnResizing]="true" [rowAlternationEnabled]="false" twoWayBindingEnabled="true" [filterSyncEnabled]="true"
+    (onRowClick)="rowClicked($event)" [hoverStateEnabled]="true" noDataText="No results found" [columnAutoWidth]="true">
+    <dxo-selection mode="single"></dxo-selection>
+    <dxo-header-filter [visible]="true" [allowSearch]="true">
+    </dxo-header-filter>
+    <dxo-filter-panel [visible]="false"></dxo-filter-panel>
+    <dxo-paging [pageSize]="5" [pageIndex]="0">
+      </dxo-paging>
+      <dxo-pager [showNavigationButtons]="false" [showInfo]="false"
+        infoText="Page #{0} of Total Pages: {1} ({2} items)">
+      </dxo-pager>
+    <dxi-column dataField="fittingEntryID" [visible]=false></dxi-column>
+    <dxi-column dataField="base64Image" [width]="80" [allowFiltering]="false"
+    [allowSorting]="false" cellTemplate="cellTemplate" caption="Image"></dxi-column>
+    <div style="height:38px" *dxTemplate="let data of 'cellTemplate'">
+      <img [src]="sanitizer.bypassSecurityTrustUrl(data.value)"/>
+    </div>
+    <dxi-column dataField="longDescription" [width]="250" caption="Item Description"></dxi-column>
+    <dxi-column dataField="materialName" [width]="100" caption="Material"></dxi-column>
+    <dxi-column dataField="installType" [width]="100" caption="Install Method"></dxi-column>
+    <dxi-column dataField="productLine" [width]="160" caption="Product Line"></dxi-column>
+    <dxi-column dataField="product" [width]="90" caption="Item Type"></dxi-column>
+    <dxi-column dataField="manufacturerName" [width]="100" caption="Manufacturer"></dxi-column>
+    <dxi-column dataField="fittingUnitsName" caption="Units"></dxi-column>
+  </dx-data-grid>
+</div>
+
