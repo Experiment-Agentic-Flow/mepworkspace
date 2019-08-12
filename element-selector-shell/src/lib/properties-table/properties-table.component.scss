@@ -161,7 +161,16 @@
   }
 }
 
+::ng-deep .dx-scrollview-scrollbottom-indicator{
+  display: none;
+}
+
+::ng-deep .dx-scrollview-scrollbottom-text{
+  display: none;
+}
+
 #loading {
+  display: none;
   position: absolute !important;
   z-index: 1;
   width: 100%;

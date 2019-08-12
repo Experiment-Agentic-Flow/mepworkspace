@@ -127,6 +127,14 @@
   }
 }
 
+::ng-deep .dx-scrollview-scrollbottom-indicator {
+  display: none;
+}
+
+::ng-deep .dx-scrollview-scrollbottom-text {
+  display: none;
+}
+
 .dx-empty-collection {
   ::ng-deep.dx-treeview-search {
     border: 1px solid $col_trimble_red !important;
@@ -143,6 +151,5 @@
   z-index: 1;
   width: 80%;
   padding: 0%;
-  top:0%;
+  top: 0%;
 }
-
