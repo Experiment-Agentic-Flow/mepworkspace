@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { SearchResultsViewModel } from '@hcworkspace/persist';
+import { DomSanitizer } from '@angular/platform-browser';
 
 @Component({
   selector: 'mep-data-grid',
@@ -10,7 +11,7 @@ export class DataGridComponent implements OnInit {
   fittingEntryId: string;
   searchResults: SearchResultsViewModel[];
 
-  constructor() { }
+  constructor(public sanitizer: DomSanitizer) { }
 
   ngOnInit() {
   }
