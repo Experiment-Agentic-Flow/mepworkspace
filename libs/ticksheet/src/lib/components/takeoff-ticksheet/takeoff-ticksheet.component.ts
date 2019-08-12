@@ -204,19 +204,19 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   bindHotkeys() {
-      this.hotkeysService.add(
-        new Hotkey(
-          'esc',
-          (event: KeyboardEvent, combo: string): ExtendedKeyboardEvent => {
-            const e: ExtendedKeyboardEvent = event;
-            e.returnValue = false; // Prevent bubbling
-            this.cancelEdit();
-            return e;
-          },
-          undefined,
-          'cancel run'
-        )
-      );  
+    this.hotkeysService.add(
+      new Hotkey(
+        'esc',
+        (event: KeyboardEvent, combo: string): ExtendedKeyboardEvent => {
+          const e: ExtendedKeyboardEvent = event;
+          e.returnValue = false; // Prevent bubbling
+          this.cancelEdit();
+          return e;
+        },
+        undefined,
+        'cancel run'
+      )
+    );
   }
 
   monitorTicksheetCollapse() {
@@ -552,7 +552,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   onQuantityChanged(data: any, data2: any): void {
-   data.setValue(data2);
+    data.setValue(data2);
     this.userQuantityEdit = true;
   }
   setMaterialValue(rowData: any, value: any): void {
@@ -652,7 +652,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   onCancelCustomSize(e) {
     this.addCustomSizeVisible = false;
-    this.tickSheetDataGrid.instance.cellValue(this.currentRowIndexOnEdit, 'sizeId', this.currentSizeOnEdit.tag === true ? 'No Size': this.currentSizeOnEdit);
+    this.tickSheetDataGrid.instance.cellValue(this.currentRowIndexOnEdit, 'sizeId', this.currentSizeOnEdit.tag === true ? 'No Size' : this.currentSizeOnEdit);
     this.saveData(); //without this, weird things happen when end user selects esc key
     this.loadingEvent.emit(false);
   }
@@ -741,6 +741,12 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.isGridClicked = this.isEditing = true;
     event.component.editRow(event.rowIndex);
     if (event.rowType !== 'data') return;
+  }
+
+  onKeyPress(e) {
+    if (!/[0-9]/.test(e.event.key)) {
+      e.event.preventDefault();
+    }
   }
 
   ngOnDestroy() {

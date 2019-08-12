@@ -12,7 +12,7 @@ import { CloseoutFacade, BreakdownPayloadModel, NewSystemBreakdownViewModel, Bre
 })
 export class BreaksystemComponent implements OnInit, OnDestroy {
   @Output() systemBreakdownsChanged: EventEmitter<Breakdown[]> = new EventEmitter();
-  alive=true;
+  alive = true;
   public dataSource$: Observable<DataSource>;
   private readonly keyFieldName = 'id';
   updatedBreakdownPayload: BreakdownPayloadModel;
@@ -30,12 +30,12 @@ export class BreaksystemComponent implements OnInit, OnDestroy {
         })
       }))
     );
- 
-    this.closeoutFacade.breakdown$.pipe(takeWhile(() => this.alive)).subscribe(data=>{
+
+    this.closeoutFacade.breakdown$.pipe(takeWhile(() => this.alive)).subscribe(data => {
       this.updatedBreakdownPayload = _.cloneDeep(data);
     });
   }
-  
+
   dataSourceUpdating(key: string, update: Partial<Pick<Breakdown, UpdatablePropertyNamesBreakdown>>) {
     const breakdownListIndex = this.updatedBreakdownPayload.systemBreakdowns.findIndex(x => x.id === key);
     this.updatedBreakdownPayload.systemBreakdowns[breakdownListIndex].factor = update.factor;
@@ -43,11 +43,11 @@ export class BreaksystemComponent implements OnInit, OnDestroy {
   }
 
   onEditorPreparing(e) {
-    if(e.dataField === "factor" && e.parentType === "dataRow"){     
-      e.editorOptions.onFocusIn = function(args){            
+    if (e.dataField === "factor" && e.parentType === "dataRow") {
+      e.editorOptions.onFocusIn = function (args) {
         args.element.querySelector('.dx-texteditor-input').select();
-      }          
-   }
+      }
+    }
   }
 
   onKeyPress(e) {
