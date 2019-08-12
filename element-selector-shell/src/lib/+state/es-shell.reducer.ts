@@ -19,6 +19,11 @@ import { SelectableProperties } from '@contentselectorworkspacenew/es/util';
 import { categories } from '@contentselectorworkspacenew/es/util';
 
 // interfaces
+export interface ErrorState {
+  error: any;
+}
+
+// interfaces
 export interface TreeViewState {
   manufacturers: Manufacturer[];
   error: any;
@@ -41,6 +46,10 @@ export interface TrimbleIdState {
 }
 
 // initial states
+export const initialErrorState: ErrorState = {
+  error: null
+};
+
 export const initialTreeViewState: TreeViewState = {
   manufacturers: [],
   error: null
@@ -64,46 +73,57 @@ export const initialTrimbleIdState: TrimbleIdState = {
 
 // SELECTORS
 export const getFiltersState = createFeatureSelector<FiltersState>('Filters');
-export const getSPState = createFeatureSelector<SelectablePropertiesState>(
-  'SelectableProperties'
+export const getSelectablePropsState = createFeatureSelector<
+  SelectablePropertiesState
+>('SelectableProperties');
+export const getTreeViewState = createFeatureSelector<TreeViewState>(
+  'TreeView'
 );
-export const getPLState = createFeatureSelector<TreeViewState>('TreeView');
 export const getTrimbleIdState = createFeatureSelector<TrimbleIdState>(
   'TrimbleId'
 );
 
 export const getError = createSelector(
-  getPLState,
-  state => state.error
+  getTreeViewState,
+  (state: TreeViewState) => state.error
 );
 
 export const getSelectablePropertiesList = createSelector(
-  getSPState,
-  state => ({
+  getSelectablePropsState,
+  (state: SelectablePropertiesState) => ({
     selectablePropertiesContent: state.selectablePropertiesContent,
     selectablePropertiesHeader: state.selectablePropertiesHeader,
     components: state.components
   })
 );
 
-export const getManufacturersAndPls = createSelector(
-  getPLState,
-  state => ({
-    manufacturers: state.manufacturers
-  })
+export const getManufacturers = createSelector(
+  getTreeViewState,
+  (state: TreeViewState) => state.manufacturers
 );
 
 export const getCurrentFitting = createSelector(
   getFiltersState,
-  state => ({ fitting: state.fitting, productline: state.selectedProductLine })
+  (state: FiltersState) => ({
+    fitting: state.fitting,
+    productline: state.selectedProductLine
+  })
 );
 
 export const getTrimbleId = createSelector(
   getTrimbleIdState,
-  state => state.trimbleId
+  (state: TrimbleIdState) => state.trimbleId
 );
 
 // REDUCERS
+
+const errorReducer = createReducer(
+  initialErrorState,
+  on(ESActions.LoadFail, (state, { newError }) => ({
+    ...state,
+    error: newError
+  }))
+);
 
 const treeViewReducer = createReducer(
   initialTreeViewState,
@@ -186,6 +206,13 @@ const trimbleIdReducer = createReducer(
 );
 
 // reducers
+export function reducerError(
+  state: ErrorState | undefined,
+  action: Action
+): ErrorState {
+  return errorReducer(state, action);
+}
+
 export function reducerFilters(
   state: FiltersState | undefined,
   action: Action
