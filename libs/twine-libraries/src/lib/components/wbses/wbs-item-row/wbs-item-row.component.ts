@@ -51,13 +51,6 @@ export class WbsItemRowComponent implements OnInit {
     this.code.validateBlur = () => this.validateCodeBlur();
     this.description.validateKey = () => this.validateDescriptionKey();
     this.description.validateBlur = () => this.validateDescriptionBlur();
-    this.wbsItemsFacade.allWbsItems$.subscribe(results => {
-      this.allWbses = results.map(dto => {
-        const wbsItem = new WbsVM();
-        wbsItem.loadFromDto(dto);
-        return wbsItem;
-      });
-    });
 
     const wbsObj = new WbsVM();
     this.wbs = wbsObj;
@@ -89,7 +82,7 @@ export class WbsItemRowComponent implements OnInit {
     return available;
   }
 
-  moreClicked(key: string){ 
+  moreClicked(key: string){
     this.onMoreMenu.emit(key);
   }
 
