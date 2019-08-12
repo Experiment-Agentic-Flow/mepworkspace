@@ -1,4 +1,10 @@
-// Copyright (c) Trimble Inc. All rights reserved.
+/*
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import * as ESActions from './es-shell.actions';
+import { using } from 'jasmine-test-cases';
+import { Property } from 'libs/shared/data-access-msds/src/lib/models/property';
 import {
   reducerFilters,
   initialFiltersState,
@@ -7,23 +13,27 @@ import {
   initialSelectablePropertiesState,
   reducerSelectableProperties,
   getError,
-  TreeViewState
+  getSelectablePropertiesList,
+  getManufacturers,
+  getCurrentFitting,
+  getTrimbleId,
+  reducerTrimbleId,
+  initialTrimbleIdState
 } from './es-shell.reducer';
-import * as ESActions from './es-shell.actions';
-import { using } from 'jasmine-test-cases';
-import { Manufacturer } from 'libs/shared/data-access-msds/src/lib/models/manufacturer';
 import {
-  SelectableItem,
   MeasureUnit,
   SelectableProperties
 } from '@contentselectorworkspacenew/es/util';
-import { Property } from 'libs/shared/data-access-msds/src/lib/models/property';
 
 describe('ESShell Reducer', () => {
   const empty = '';
-  const newValue = 'newValue';
+  const newValue = 'test_value';
 
-  const selectablePropContent: SelectableProperties = {
+  const testManufacturers = [
+    { id: 'test_id', name: 'test_name', productLineList: [] }
+  ];
+
+  const testSelectablePropContent: SelectableProperties = {
     type: [
       {
         displayValue: 'displayValue_Type',
@@ -42,7 +52,7 @@ describe('ESShell Reducer', () => {
     ]
   };
 
-  const selectablePropHeader: Property[] = [
+  const testSelectablePropHeader: Property[] = [
     {
       propertyName: 'propertyName_1',
       sortingPropertyName: 'sortingPropertyName_1',
@@ -55,9 +65,29 @@ describe('ESShell Reducer', () => {
     }
   ];
 
+  const storeState = {
+    TreeView: {
+      manufacturers: testManufacturers,
+      error: newValue
+    },
+    SelectableProperties: {
+      selectablePropertiesContent: testSelectablePropContent,
+      selectablePropertiesHeader: testSelectablePropHeader,
+      components: []
+    },
+    Filters: {
+      discipline: 'test_discipline',
+      fitting: 'test_fitting',
+      selectedProductLine: 'test_selectedProductLine'
+    },
+    TrimbleId: {
+      trimbleId: 'test_trimbleId'
+    }
+  };
+
   beforeEach(() => {});
 
-  describe('filters', () => {
+  describe('Filters', () => {
     it('undefined filter state', () => {
       const result = reducerFilters(undefined, {} as any);
       expect(result).toEqual(initialFiltersState);
@@ -173,7 +203,7 @@ describe('ESShell Reducer', () => {
       );
   });
 
-  describe('tree view', () => {
+  describe('Tree view', () => {
     it('undefined tree view state', () => {
       const result = reducerTreeView(undefined, {} as any);
       expect(result).toEqual(initialTreeViewState);
@@ -198,20 +228,18 @@ describe('ESShell Reducer', () => {
         [
           // load manufacturer succedded
           ESActions.loadManufacturersSuccess({
-            manufacturers: [
-              { id: 'test_id', name: 'test_name', productLineList: [] }
-            ]
+            manufacturers: testManufacturers
           }),
-          [{ id: 'test_id', name: 'test_name', productLineList: [] }],
+          testManufacturers,
           initialTreeViewState.error
         ],
         [
           // load fail
           ESActions.LoadFail({
-            newError: 'testError'
+            newError: newValue
           }),
           initialTreeViewState.manufacturers,
-          'testError'
+          newValue
         ]
       )
       .it('actions', (action, expectedManufacturers, expectedError) => {
@@ -222,7 +250,7 @@ describe('ESShell Reducer', () => {
       });
   });
 
-  describe('selectable properties', () => {
+  describe('Selectable properties', () => {
     it('undefined selectable properties state', () => {
       const result = reducerSelectableProperties(undefined, {} as any);
       expect(result).toEqual(initialSelectablePropertiesState);
@@ -239,19 +267,19 @@ describe('ESShell Reducer', () => {
         [
           // load selectable properties
           ESActions.loadSelectablePropertiesContentSuccess({
-            selectablePropertiesContent: selectablePropContent,
+            selectablePropertiesContent: testSelectablePropContent,
             components: []
           }),
-          selectablePropContent,
+          testSelectablePropContent,
           initialSelectablePropertiesState.selectablePropertiesHeader
         ],
         [
           // load selectable properties
           ESActions.loadSelectablePropertiesHeaderSuccess({
-            selectablePropertiesHeader: selectablePropHeader
+            selectablePropertiesHeader: testSelectablePropHeader
           }),
           initialSelectablePropertiesState.selectablePropertiesContent,
-          selectablePropHeader
+          testSelectablePropHeader
         ],
         [
           // load selectable properties
@@ -275,24 +303,69 @@ describe('ESShell Reducer', () => {
       });
   });
 
+  describe('Trimble ID', () => {
+    it('undefined trimble id state', () => {
+      const result = reducerTrimbleId(undefined, {} as any);
+      expect(result).toEqual(initialTrimbleIdState);
+    });
+
+    using
+      .cases(
+        [
+          // unknown action
+          {} as any,
+          initialTrimbleIdState.trimbleId
+        ],
+        [
+          // found trimble id
+          ESActions.foundTrimbleId({
+            trimbleId: newValue
+          }),
+          newValue
+        ]
+      )
+      .it('actions', (action, expectedTrimbleId) => {
+        const result = reducerTrimbleId(initialTrimbleIdState, action);
+
+        expect(result.trimbleId).toBe(expectedTrimbleId);
+      });
+  });
+
   describe('Selectors', () => {
-    // it('getError() should return the errors', () => {
-    //   const expectedError = 'test_error';
-    //   const testTreeViewState: TreeViewState = {
-    //     manufacturers: [],
-    //     error: expectedError
-    //   };
-    //   const results = getError(testTreeViewState);
-    //   expect(results).toBe(expectedError);
-    // });
-    // it('getSelectablePropertiesList() should return the errors', () => {
-    //   const expectedError = 'test_error';
-    //   const testTreeViewState: TreeViewState = {
-    //     manufacturers: [],
-    //     error: expectedError
-    //   };
-    //   const results = getError(testTreeViewState);
-    //   expect(results).toBe(expectedError);
-    // });
+    it('getError()', () => {
+      const results = getError(storeState);
+      expect(results).toBe(storeState.TreeView.error);
+    });
+
+    it('getSelectablePropertiesList()', () => {
+      const results = getSelectablePropertiesList(storeState);
+
+      expect(results.selectablePropertiesContent).toBe(
+        storeState.SelectableProperties.selectablePropertiesContent
+      );
+      expect(results.selectablePropertiesHeader).toBe(
+        storeState.SelectableProperties.selectablePropertiesHeader
+      );
+      expect(results.components).toBe(
+        storeState.SelectableProperties.components
+      );
+    });
+
+    it('getManufacturersAndPls()', () => {
+      const results = getManufacturers(storeState);
+      expect(results).toBe(storeState.TreeView.manufacturers);
+    });
+
+    it('getCurrentFitting()', () => {
+      const results = getCurrentFitting(storeState);
+
+      expect(results.fitting).toBe(storeState.Filters.fitting);
+      expect(results.productline).toBe(storeState.Filters.selectedProductLine);
+    });
+
+    it('getTrimbleId()', () => {
+      const results = getTrimbleId(storeState);
+      expect(results).toBe(storeState.TrimbleId.trimbleId);
+    });
   });
 });

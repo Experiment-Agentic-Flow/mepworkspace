@@ -24,7 +24,7 @@ export class TreeViewComponent implements OnInit, OnDestroy {
   constructor(
     private readonly productsStore: Store<fromESState.TreeViewState>,
     private readonly filtersStore: Store<fromESState.FiltersState>
-  ) { }
+  ) {}
 
   /**
    * on init
@@ -32,18 +32,18 @@ export class TreeViewComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.filtersStore.dispatch(fromESShellAction.InitiliazeTreeView());
     this.sub = this.productsStore
-      .pipe(select(fromESState.getManufacturersAndPls))
+      .pipe(select(fromESState.getManufacturers))
       .subscribe(data => {
-        data.manufacturers.map(manufacturer =>
+        data.map(manufacturer =>
           manufacturer.productLineList.sort((x, y) => {
             return x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
               ? -1
               : x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
-                ? 1
-                : 0;
+              ? 1
+              : 0;
           })
         );
-        this.manufacturers = data.manufacturers;
+        this.manufacturers = data;
 
         this.manufacturers = this.placeGenericManufacturer(this.manufacturers);
       });
@@ -93,12 +93,12 @@ export class TreeViewComponent implements OnInit, OnDestroy {
         return x.name === this.unspecifiedManufacturerName
           ? -1
           : y.name === this.unspecifiedManufacturerName
-            ? 1
-            : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
-              ? -1
-              : x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
-                ? 1
-                : 0;
+          ? 1
+          : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
+          ? -1
+          : x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
+          ? 1
+          : 0;
       });
       if (manufacturers[0].name === this.unspecifiedManufacturerName) {
         manufacturers[0].name = this.genericManufacturerName;
