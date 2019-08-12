@@ -6,6 +6,7 @@ import { MepAuthGuard } from '@hcworkspace/authenticate';
 import { SearchItemComponent } from './containers/search-item/search-item.component';
 import { Route } from '@angular/router';
 import { DataGridComponent } from './components/data-grid/data-grid.component';
+import { DxFormModule, DxButtonModule } from 'devextreme-angular';
 
 export const searchItemRoutes: Route[] = [
   { path: '', component: SearchItemComponent, canActivate: [MepAuthGuard] }
@@ -13,7 +14,9 @@ export const searchItemRoutes: Route[] = [
 
 @NgModule({
   imports: [CommonModule,
-    DxDataGridModule],
-  declarations: [SearchComponent, SearchItemComponent, DataGridComponent]
+    DxFormModule,
+    DxButtonModule,DxDataGridModule],
+  declarations: [SearchComponent, SearchItemComponent,DataGridComponent ],
+  exports: [SearchComponent , SearchItemComponent]
 })
 export class ContentDataModule {}
