@@ -27,4 +27,4 @@
                   (click)="onClickPlus($event)" style="margin-right: auto;font-size: 24px;color: #2A9FD8;"></i>
     </div>
 </div>
-<text-input-error *ngIf="textInput.errorCode && showError == true" id="{{id}}Error" [textInput]="textInput"></text-input-error>
+<text-input-error *ngIf="textInput.errorCode && textInput.showError == true" id="{{id}}Error" [textInput]="textInput"></text-input-error>
