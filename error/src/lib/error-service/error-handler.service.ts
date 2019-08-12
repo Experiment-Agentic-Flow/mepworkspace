@@ -1,4 +1,6 @@
-// Copyright (c) Trimble Inc. All rights reserved.
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved.
+ */
 import { Injectable, ErrorHandler } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
@@ -8,6 +10,7 @@ import {
   NETWORK_AUTHENTICATION_REQUIRED,
   BAD_REQUEST,
   NOT_FOUND,
+  NO_CONTENT,
   FORBIDDEN
 } from 'http-status-codes';
 import { BehaviorSubject } from 'rxjs';
@@ -23,6 +26,10 @@ export class ErrorHandlerService implements ErrorHandler {
 
   constructor() {}
 
+  /**
+   * Handles error
+   * @param error: any
+   */
   public handleError(error: any): void {
     if (error) {
       if (error instanceof HttpErrorResponse) {
@@ -31,6 +38,9 @@ export class ErrorHandlerService implements ErrorHandler {
           case error.status === NETWORK_AUTHENTICATION_REQUIRED:
           case error.status === FORBIDDEN:
             this.key.next(util.logInNeeded);
+            break;
+          case error.status === NO_CONTENT:
+            this.key.next(util.noData);
             break;
           case error.status === SERVICE_UNAVAILABLE:
             this.key.next(util.noInternet);
@@ -51,5 +61,13 @@ export class ErrorHandlerService implements ErrorHandler {
         this.key.next(util.generalError);
       }
     }
+  }
+
+  /**
+   * data error
+   * @param error: any
+   */
+  public noDataError(error: any) {
+    this.key.next(util.noData);
   }
 }
