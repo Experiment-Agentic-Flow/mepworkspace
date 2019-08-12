@@ -45,4 +45,5 @@
     window.__environment.authenticationURIv2 = "https://dev-services.trimbleplatform.ninja/authentications/v2";
     window.__environment.featureFlagURI = "https://dev-services.trimbleplatform.ninja/featureflags";
 
+    window.__environment.luckinsURI = "https://dev-services.trimbleplatform.ninja/luckinsservice";
 }(this));

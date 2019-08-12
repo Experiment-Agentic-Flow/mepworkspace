@@ -1,6 +1,6 @@
 import { Component, OnInit, Output, EventEmitter, ViewChild } from '@angular/core';
 import { DxButtonComponent, DxFormComponent } from 'devextreme-angular';
-import { TicksheetService,  SearchResultsViewModel, FittingDataFilter } from '@hcworkspace/persist';
+import { SearchResultsViewModel, FittingDataFilter, ContentDataService } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { DomSanitizer } from '@angular/platform-browser';
 
@@ -26,7 +26,7 @@ export class SearchItemComponent implements OnInit {
   fittingEntryId: string;
   searchTerm$: Observable<string>;
 
-  constructor(private ticksheetService: TicksheetService, public sanitizer: DomSanitizer) { }
+  constructor(private ticksheetService: ContentDataService, public sanitizer: DomSanitizer) { }
 
   ngOnInit() {
     this.btnSelectItem.disabled = true;
@@ -70,7 +70,7 @@ export class SearchItemComponent implements OnInit {
       productDisciplineID: 2
     }
 
-    this.ticksheetService.searchBuildingData(catalogBody).subscribe(results => {
+    this.ticksheetService.getContentData(catalogBody).subscribe(results => {
       results.forEach(x=>{
         x.base64Image = 'data:image/png;base64,'+x.base64Image;
       });
