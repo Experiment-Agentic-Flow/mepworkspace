@@ -1,4 +1,7 @@
-// Copyright (c) Trimble Inc. All rights reserved.
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { SelectableItem } from './selectable-item';
 
 declare global {
