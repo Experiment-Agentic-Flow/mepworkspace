@@ -1,5 +1,5 @@
-import { Component, OnInit } from '@angular/core';
-import { SearchResultsViewModel } from '@hcworkspace/persist';
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { SearchResultsViewModel, TicksheetService } from '@hcworkspace/persist';
 import { DomSanitizer } from '@angular/platform-browser';
 
 @Component({
@@ -8,12 +8,14 @@ import { DomSanitizer } from '@angular/platform-browser';
   styleUrls: ['./data-grid.component.scss']
 })
 export class DataGridComponent implements OnInit {
+  // @ViewChild("btnSelectItem", { static: true }) btnSelectItem: DxButtonComponent;
   fittingEntryId: string;
   searchResults: SearchResultsViewModel[];
 
-  constructor(public sanitizer: DomSanitizer) { }
+  constructor(private ticksheetService: TicksheetService, public sanitizer: DomSanitizer) { }
 
   ngOnInit() {
+    // this.btnSelectItem.disabled = true;
   }
 
   rowClicked(event) {

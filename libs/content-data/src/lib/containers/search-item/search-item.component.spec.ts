@@ -6,6 +6,8 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { TicksheetService } from '@hcworkspace/persist';
 import { of } from 'rxjs';
+import { DataGridComponent } from '../../components/data-grid/data-grid.component';
+import { SearchButtonsComponent } from '../../components/search-buttons/search-buttons.component';
 
 describe('SearchItemComponent', () => {
   let component: SearchItemComponent;
@@ -23,7 +25,7 @@ describe('SearchItemComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, DevextremeTestDoublesModule],
-      declarations: [SearchItemComponent, SearchComponent],
+      declarations: [SearchItemComponent, SearchComponent, DataGridComponent, SearchButtonsComponent],
 
       providers: [{ provide: TicksheetService, useFactory: () => ticksheetService }]
     }).compileComponents();
