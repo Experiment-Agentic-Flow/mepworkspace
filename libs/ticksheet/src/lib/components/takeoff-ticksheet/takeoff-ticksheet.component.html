@@ -33,7 +33,14 @@
           </div>
         </div>
 
-        <div *ngIf="enableOST">
+        <div class="drawing-select-holder-ost" *ngIf="enableOST">
+          <!-- <p>we are here 1</p> -->
+          <mep-drawing-select [manageDrawings]="isManageDrawingsAllowed$ | async"
+            [showUploadDrawing]="showUploadDrawing$ | async" (drawingSelectedEvent)="onDrawingSelected($event)">
+          </mep-drawing-select>
+        </div>
+
+        <div class="takeoff-button-ost" *ngIf="enableOST">
           <button class="btn btn-lg btn-block btn-secondary" id="btnSaveData" *ngIf="isEditing"
             (click)="$event.stopPropagation; endRun();">
             End Takeoff
@@ -44,12 +51,7 @@
             Start Takeoff
           </button>
         </div>
-        <div class="drawing-select-holder" *ngIf="enableOST">
-          <!-- <p>we are here 1</p> -->
-          <mep-drawing-select [manageDrawings]="isManageDrawingsAllowed$ | async"
-            [showUploadDrawing]="showUploadDrawing$ | async" (drawingSelectedEvent)="onDrawingSelected($event)">
-          </mep-drawing-select>
-        </div>
+        
 
         <div class="grid-scroll-helper" [ngClass]="{ 'hide-scroll-helper' : ( ((showScaleInstructions$ | async) || 
           (showTakeoffInstructions$ | async)) || ((auditTrail$ | async)?.length > 0) ),
