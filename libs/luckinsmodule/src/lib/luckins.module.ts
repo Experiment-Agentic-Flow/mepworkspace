@@ -1,7 +1,7 @@
 import { HttpinterceptService } from '@hcworkspace/persist';
 import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { LuckinshttpinterceptService } from './interceptors/luckinshttpintercept.service';
+import { LuckinsHttpInterceptService } from './interceptors/luckins-http-intercept.service';
 import { HTTP_LUCKINS_INTERCEPTORS, LuckinsHttpClientService } from './httpclient/luckins-http-client.service';
 import { LuckinsConfig } from './config/luckins.config';
 
@@ -15,7 +15,7 @@ import { LuckinsConfig } from './config/luckins.config';
     },
     {
       provide: HTTP_LUCKINS_INTERCEPTORS,
-      useClass: LuckinshttpinterceptService,
+      useClass: LuckinsHttpInterceptService,
       multi: true
     },
     {
