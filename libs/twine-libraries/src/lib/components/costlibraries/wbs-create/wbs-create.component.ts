@@ -126,6 +126,13 @@ export class WbsCreateComponent implements OnInit {
     return this.step === 1;
   }
 
+  get wbsNameDisabled(): boolean {
+    if(this.hierarchyLevel.hasError){
+      return true;
+    }
+    return false
+  }
+
   previous() {
     --this.step;
   }
@@ -185,6 +192,14 @@ export class WbsCreateComponent implements OnInit {
 
   get step2Disabled() {
     return this.name.hasError || this.durationLogic.hasError || this.hierarchyLevel.hasError;
+  }
+
+  get plusButtonDisabled() {
+    if (this.hierarchyLevel.hasError) {
+      return true;
+    } else {
+      return false;
+    }
   }
 
   hierarchyAdd() {
