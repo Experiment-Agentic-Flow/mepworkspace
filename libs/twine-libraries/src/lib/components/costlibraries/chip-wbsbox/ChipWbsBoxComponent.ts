@@ -207,7 +207,7 @@ export class ChipWbsBoxComponent {
   // event: KeyboardEvent;
   validateNameKey(): boolean {
     if (this.textInput.value.length > this.consts.maxLengths.name) {
-      this.textInput.errorCode = 'FieldDataError_FieldMustBe30Chars';
+      this.textInput.errorCode = 'FieldDataError_ChipNameMaxLength';
       this.textInput.errorArgs = { maxLength: this.consts.maxLengths.name };
       if (this.textInput.errorCode) {
         this.onErrorValidator.emit(this.textInput.hasError);
@@ -215,7 +215,7 @@ export class ChipWbsBoxComponent {
       return false;
     }
     if (this.items.length < 1 && this.textInput.value && this.textInput.value.trim() == '') {
-      this.textInput.errorCode = 'FieldDataError_FieldCannotBeEmpty';
+      this.textInput.errorCode = 'FieldDataError_ChipNameCannotBeBlank';
       if (this.textInput.errorCode) {
         this.onErrorValidator.emit(this.textInput.hasError);
       }
