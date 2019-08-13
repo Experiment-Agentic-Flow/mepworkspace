@@ -1,9 +1,9 @@
 <div *ngFor="let level of levels" id="wbs-item-row-container">
-  <div class="row align-items-center cost-type-rows w-100">
+  <div class="row align-items-center cost-type-rows w-100" style="height: 56px">
     <!-- uncomment when row indentation is required -->
-    <!-- <div class="col-auto" [ngStyle]="{'padding-left': getPaddingBasedOnLevels(level.levelNo)+'px'}"></div> -->
+    <div class="col-auto h-100" [ngStyle]="{'padding-left': getPaddingBasedOnLevels(level.levelNo)+'px'}"></div>
 
-    <div class="col-12">
+    <div class="col h-100" style="border-left: 1px solid #f1f1f7; border-right: 1px solid #e3e3e5; border-bottom: 1px solid rgb(222, 222, 222); box-shadow: -1px 0px 0px 0px rgba(196, 194, 194, 0.75)">
       <wbs-item-row
         class="w-100"
         [id]="'wbs-item-row-' + level.name"

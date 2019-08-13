@@ -137,8 +137,8 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
   getPaddingBasedOnLevels(levelNo: number): number {
-    let indexLevelNo = levelNo + 1;
-    return indexLevelNo * 5;
+    let indexLevelNo = levelNo - 1;
+    return indexLevelNo * 4;
   }
 
   addLevel() {
