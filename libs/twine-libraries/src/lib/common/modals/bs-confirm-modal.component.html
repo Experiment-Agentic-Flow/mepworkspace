@@ -19,11 +19,11 @@
             </div>
 
           <div id="buttons-{{id}}" class="modal-footer flex-row d-flex justify-content-between">
-                <primary-button [text]="cancelText" (onButton)="onCancel()"
+                <primary-button [text]="cancelText | uppercase" (onButton)="onCancel()"
                     isButtonMedium="true" width="112px" height="32px" borderRadius="2px"
                     isColorChanged="true"></primary-button>
                     
-                <primary-button [text]="okText" [disabled]="okDisabled" (onButton)="onOk()"
+                <primary-button [text]="okText | uppercase" [disabled]="okDisabled" (onButton)="onOk()"
                     isButtonMedium="true" width="112px" height="32px" borderRadius="2px"></primary-button>
             </div>
       </div>
