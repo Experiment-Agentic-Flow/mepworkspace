@@ -40,6 +40,7 @@ export class WbsCreateComponent implements OnInit {
   private defaultName: string = 'Work Breakdown Structure [{0}]';
   private load: boolean = false;
   private hierarchy: string;
+  private hierarchyLevelHasError: boolean;
 
   wbs: WbsTypeDto[];
   consts = WbsCreationComponentConsts;
@@ -126,13 +127,6 @@ export class WbsCreateComponent implements OnInit {
     return this.step === 1;
   }
 
-  get wbsNameDisabled(): boolean {
-    if(this.hierarchyLevel.hasError){
-      return true;
-    }
-    return false
-  }
-
   previous() {
     --this.step;
   }
@@ -191,11 +185,21 @@ export class WbsCreateComponent implements OnInit {
   }
 
   get step2Disabled() {
-    return this.name.hasError || this.durationLogic.hasError || this.hierarchyLevel.hasError;
+    return this.name.hasError || this.durationLogic.hasError || this.hierarchyLevelHasError;
   }
 
-  get plusButtonDisabled() {
-    if (this.hierarchyLevel.hasError) {
+  get textInputDisabled() {
+    this.hierarchyLevels.forEach(n => {
+      if (n.name.hasError) {
+        this.hierarchyLevelHasError = n.name.hasError;
+        return true;
+      } else if (this.hierarchyLevelHasError == false) {
+        return false;
+      }
+      return false;
+    });
+
+    if (this.hierarchyLevelHasError) {
       return true;
     } else {
       return false;
@@ -209,9 +213,9 @@ export class WbsCreateComponent implements OnInit {
     hierarchy.name.value = 'Level ' + hierarchy.id;
     hierarchy.label = 'Hierarchy Level ' + hierarchy.id;
     hierarchy.code = 'code' + hierarchy.id;
-    hierarchy.name.validateKey = () => this.validatehierarchyLevel();
+    hierarchy.name.validateKey = () => this.validateHierarchyLevel();
 
-    hierarchy.name.validateBlur = () => this.validatehierarchyLevel();
+    hierarchy.name.validateBlur = () => this.validateHierarchyLevel();
     let hierarchyLevelInUse = this.hierarchyLevels.any(
       p => p.name.value.toLowerCase() === hierarchy.name.value.toLowerCase()
     );
@@ -256,9 +260,9 @@ export class WbsCreateComponent implements OnInit {
         hierarchy.name.value = 'Level ' + hierarchy.id;
         hierarchy.label = 'Hierarchy Level ' + hierarchy.id;
         hierarchy.code = 'code' + hierarchy.id;
-        hierarchy.name.validateKey = () => this.validatehierarchyLevel();
+        hierarchy.name.validateKey = () => this.validateHierarchyLevel();
 
-        hierarchy.name.validateBlur = () => this.validatehierarchyLevel();
+        hierarchy.name.validateBlur = () => this.validateHierarchyLevel();
         let hierarchyLevelInUse = this.hierarchyLevels.any(
           p => p.name.value.toLowerCase() === hierarchy.name.value.toLowerCase()
         );
@@ -361,7 +365,7 @@ export class WbsCreateComponent implements OnInit {
       if (!found) this.hierarchyLevels[i].name.errorCode = '';
     }
   }
-  validatehierarchyLevel(): boolean {
+  validateHierarchyLevel(): boolean {
     let found = false;
     for (let i = 0; i < this.hierarchyLevels.length; i++) {
       found = false;
