@@ -1,10 +1,9 @@
 import { LuckinsConfig } from "@hcworkspace/luckinsmodule";
+import { environment } from "../../environments/environment";
 
-const browserWindow = window || {};
-const env = browserWindow['__environment'] || {}
 
 export const luckinsConfig: LuckinsConfig = {
 
-  luckinsURI: env.luckinsURI   
+  luckinsURI: environment.luckinsURI   
   
 }
