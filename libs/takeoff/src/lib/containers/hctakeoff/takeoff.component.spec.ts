@@ -404,12 +404,12 @@ describe('TakeoffComponent', () => {
       expect(component.displayContext).toBeFalsy();
     });
 
-    it('should display selectedObjectBar and set selected object when objectsSelectedCallBack event is received', () => {
+    it('should set selected object when objectsSelectedCallBack event is received', () => {
       const data = { clickPoint: { x: 1, y: 1 }, object: 'myobject' };
       const event = { name: CANVAS_CALLBACK.objectsSelectedCallBack, data: data };
       component.onNotifyUser(event);
       expect(component.selectedObject).toBe(data);
-      expect(component.displaySelectedObjectBar).toBeTruthy();
+    //  expect(component.displaySelectedObjectBar).toBeTruthy(); HON-1793
     });
 
     it('should hide selectedObjectBar and clear selectedObject when selectionClearedCallBack event is received', () => {

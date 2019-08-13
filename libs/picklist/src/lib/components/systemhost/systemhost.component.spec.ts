@@ -5,7 +5,6 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemhostComponent } from './systemhost.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MockComponent } from 'ng-mocks';
-import { RestSystemService } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { PicklisteditComponent } from '../picklistedit/picklistsedit.component';
 import { ColorselectorComponent } from '@hcworkspace/share';
@@ -38,7 +37,6 @@ describe('SystemhostComponent', () => {
         MockComponent(PicklisteditComponent)
       ],
       providers: [
-        { provide: RestSystemService, useValue: mockRestService }
       ]
     })
       .compileComponents();

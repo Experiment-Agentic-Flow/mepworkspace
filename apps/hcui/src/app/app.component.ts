@@ -47,9 +47,6 @@ export class AppComponent implements OnInit, OnDestroy {
         this.userName = x.name;
         this.userEmail = x.email;
 
-        //devnote: can use this if we want to turn off for production
-        //const browserWindow = window || {};
-        //const env = browserWindow['__environment'] || {}
 
         //if (!env.production) {
         LogRocket.init('nrtgow/truest');

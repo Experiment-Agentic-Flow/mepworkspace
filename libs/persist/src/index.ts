@@ -24,7 +24,6 @@ export * from './lib/+state/takeoff/interfaces/canvasObjects';
 export * from './lib/+state/takeoff/models/takeoff-model';
 export * from './lib/config/services/persist-config.service';
 
-export * from './lib/material/services/rest-system.service';
 export * from './lib/material/models/completematerial.model';
 export * from './lib/material/models/joint.model';
 export * from './lib/material/models/material.model';
