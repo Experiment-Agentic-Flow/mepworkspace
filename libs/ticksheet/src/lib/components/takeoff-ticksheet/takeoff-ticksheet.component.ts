@@ -743,9 +743,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     if (event.rowType !== 'data') return;
   }
 
-  onKeyPress(e) {
-  {
-    if (!/[0-9.]/.test(e.event.key))
+  onKeyPress(e) { 
+    if (!/[0-9.]/.test(e.event.key)) {
       e.event.preventDefault();
     }
   }
