@@ -113,9 +113,10 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
    * @param prop :string
    */
   onClick(prop: string) {
-    //  const valueToSearch = this.selectedItems[prop].displayValue;
+    const valueToSearch = this.selectedItems[prop].value;
+
     this.selectDeselectElement(this.selectedItems[prop], prop);
-    //  this.searchValuesMap[prop] = valueToSearch;
+    this.searchValuesMap[prop] = valueToSearch;
   }
 
   /**
@@ -138,6 +139,10 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
    */
   onTxtBoxChange(event: any, prop: string) {
     this.searchValuesMap[prop] = event.value;
+  }
+
+  removeSearchValue(prop: string) {
+    this.searchValuesMap[prop] = '';
   }
 
   /**
