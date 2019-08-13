@@ -1,8 +1,8 @@
-import { LuckinshttpclientService } from './luckinshttpclient.service';
+import { LuckinsHttpClientService } from './luckins-http-client.service';
 import { of } from 'rxjs';
 
 describe('LuckinshttpclientService', () => {
-  let service: LuckinshttpclientService;
+  let service: LuckinsHttpClientService;
 
   const httpbackend = <any>{
     handle() {
@@ -15,7 +15,7 @@ describe('LuckinshttpclientService', () => {
     }
   };
 
-  beforeEach(() => (service = new LuckinshttpclientService(httpbackend, injector)));
+  beforeEach(() => (service = new LuckinsHttpClientService(httpbackend, injector)));
 
   it('should be defined', () => {
     expect(service).toBeDefined();
