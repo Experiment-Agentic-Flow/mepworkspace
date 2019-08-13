@@ -7,11 +7,25 @@
       prop.translationKey | translate
     }}</label>
     <dx-text-box
+      *ngIf="
+        selectedItems[prop.propertyName] === undefined ||
+        selectedItems[prop.propertyName].displayValue === undefined
+      "
       valueChangeEvent="keyup"
       (onValueChanged)="onTxtBoxChange($event, prop.propertyName)"
       [showClearButton]="true"
       (onEnterKey)="onTextBoxEnterKey(i)"
       [(value)]="searchValuesMap[prop.propertyName]"
+    ></dx-text-box>
+    <dx-text-box
+      *ngIf="
+        selectedItems[prop.propertyName] !== undefined &&
+        selectedItems[prop.propertyName].displayValue !== undefined
+      "
+      [readOnly]="true"
+      [showClearButton]="true"
+      [value]="selectedItems[prop.propertyName].displayValue"
+      (click)="onClick(prop.propertyName)"
     ></dx-text-box>
     <dx-list
       class="selectable-property"
