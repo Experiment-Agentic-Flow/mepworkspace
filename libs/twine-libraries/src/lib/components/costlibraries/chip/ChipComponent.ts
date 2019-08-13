@@ -128,7 +128,7 @@ export class InputChipItem extends ChipItem {
   validateNameBlur(): boolean {
     //return !this.textInput.hasError;
     if (!this.textInput.hasValue || this.textInput.value.trim() == '') {
-      this.textInput.errorCode = 'FieldDataError_FieldCannotBeEmpty';
+      this.textInput.errorCode = 'FieldDataError_ChipNameCannotBeBlank';
       return false;
     }
     if (this.textInput.hasError) return false;
@@ -139,7 +139,7 @@ export class InputChipItem extends ChipItem {
   validateNameKey(): boolean {
     const ml = (this.config as InputChipConfig).maxLength;
     if (this.textInput.value.trim().length > ml) {
-      this.textInput.errorCode = 'FieldDataError_FieldMustBe30Chars';
+      this.textInput.errorCode = 'FieldDataError_ChipNameMaxLength';
       this.textInput.errorArgs = { maxLength: ml };
       this.chipItemHasError = true;
       return false;
@@ -151,7 +151,7 @@ export class InputChipItem extends ChipItem {
       this.chipItemHasError = undefined;
     }
     // if (this.textInput.value && this.textInput.value.trim() == "") {
-    //     this.textInput.errorCode = "FieldDataError_FieldCannotBeEmpty";
+    //     this.textInput.errorCode = "FieldDataError_ChipNameCannotBeBlank";
     //     return false;
     // }
     this.textInput.errorCode = '';
