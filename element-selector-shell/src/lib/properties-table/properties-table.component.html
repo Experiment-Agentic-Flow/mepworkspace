@@ -16,7 +16,6 @@
       [showClearButton]="true"
       (onEnterKey)="onTextBoxEnterKey(i)"
       (onFocusOut)="removeSearchValue(prop.propertyName)"
-      
       [(value)]="searchValuesMap[prop.propertyName]"
     ></dx-text-box>
     <dx-text-box
@@ -26,7 +25,7 @@
       "
       [showClearButton]="true"
       [value]="selectedItems[prop.propertyName].displayValue"
-      (click)="onClick(prop.propertyName)"
+      (click)="onSearchClick(prop.propertyName)"
     ></dx-text-box>
     <dx-list
       class="selectable-property"
