@@ -112,7 +112,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
    * Determines whether click on
    * @param prop :string
    */
-  onClick(prop: string) {
+  onSearchClick(prop: string) {
     const valueToSearch = this.selectedItems[prop].value;
 
     this.selectDeselectElement(this.selectedItems[prop], prop);
