@@ -28,8 +28,8 @@ import {
   TakeoffFacade,
   TakeoffViewModel,
   TakeoffService,
-  ContentDataService
 } from '@hcworkspace/persist';
+import { ContentDataService } from '@hcworkspace/content-data';
 
 import { NewJobItemViewModel, CustomSizeViewModel } from '@hcworkspace/persist';
 import { LogsFacade } from '@hcworkspace/logger';
