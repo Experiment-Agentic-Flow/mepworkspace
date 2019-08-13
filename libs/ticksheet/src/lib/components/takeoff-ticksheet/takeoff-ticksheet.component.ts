@@ -262,7 +262,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
           }
           else if (changedProp.currentValue.command === 'changeTool') {
             this.isEditing = true;
-
           }
         }
       }
