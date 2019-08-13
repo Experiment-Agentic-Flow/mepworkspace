@@ -79,7 +79,7 @@ const appRoutes: Routes = [
 ];
 
 @NgModule({
-    providers: [RedirectGuard],
+    providers: [RedirectGuard, EstimatesGuard],
     declarations: [RedirectGuard],
     imports: [RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' })],
     exports: [RouterModule]
