@@ -2,13 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { NxModule } from '@nrwl/nx';
 import { StoreModule } from '@ngrx/store';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { LuckinsSearchService } from './luckinsSearch.service';
+import { LuckinsSearchService } from './luckins-search.service';
 import { LogsFacade } from '@hcworkspace/logger';
-import { FittingDataFilter } from '../../item/models/fittingDataFilter.model';
-import { PersistConfig } from '../../config/models/PersistConfig';
-import { PersistConfigService } from '../../config/services/persist-config.service';
+import { FittingDataFilter,  } from '@hcworkspace/content-data';
+import { LuckinsConfig } from '../config/luckins.config';
 
-const config: PersistConfig = <any>{};
+const config: LuckinsConfig = <any>{};
 
 describe('LuckinsSearchService', () => {
 
@@ -17,7 +16,7 @@ describe('LuckinsSearchService', () => {
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), HttpClientTestingModule],
       providers: [
         LuckinsSearchService,
-        { provide: PersistConfigService, useFactory: () => config },
+        { provide: LuckinsConfig, useFactory: () => config },
         { provide: LogsFacade }
       ]
     }));
