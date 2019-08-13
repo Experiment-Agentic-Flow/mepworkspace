@@ -1,4 +1,3 @@
-import { Injectable } from '@angular/core';
 import { HttpHandler, HttpInterceptor, HttpEvent, HttpRequest } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
