@@ -108,7 +108,22 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
     );
   }
 
-  isNotPlsSelected(propertyName) {
+  /**
+   * Determines whether click on
+   * @param prop :string
+   */
+  onClick(prop: string) {
+    //  const valueToSearch = this.selectedItems[prop].displayValue;
+    this.selectDeselectElement(this.selectedItems[prop], prop);
+    //  this.searchValuesMap[prop] = valueToSearch;
+  }
+
+  /**
+   * Determines whether not pls selected is
+   * @param propertyName:string
+   * @returns boolean
+   */
+  isNotPlsSelected(propertyName: string): boolean {
     return (
       !this.selectableProperties[propertyName] ||
       (this.selectableProperties[propertyName] &&
