@@ -47,8 +47,6 @@ import { ContentDataStateService } from './module-services/content-data-state.se
 import { StateService as ContentDataStateServiceInterface } from '@hcworkspace/content-data';
 import { LuckinsModule } from '@hcworkspace/luckinsmodule';
 
-const browserWindow = window || {};
-const env = browserWindow['__environment'] || {}
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent],
