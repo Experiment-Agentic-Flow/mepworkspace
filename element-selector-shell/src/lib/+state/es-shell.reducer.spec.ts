@@ -27,7 +27,7 @@ import {
   SelectableProperties
 } from '@contentselectorworkspacenew/es/util';
 
-fdescribe('ESShell Reducer', () => {
+describe('ESShell Reducer', () => {
   const empty = '';
   const newValue = 'test_value';
 
