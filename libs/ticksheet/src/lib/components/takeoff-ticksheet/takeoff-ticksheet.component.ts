@@ -11,8 +11,8 @@ import {
   SimpleChange
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
-import { takeWhile, map, withLatestFrom, tap, filter, switchMap, take } from 'rxjs/operators';
-import { combineLatest, Observable, of } from 'rxjs';
+import { takeWhile, map, withLatestFrom, filter, switchMap } from 'rxjs/operators';
+import { combineLatest, Observable } from 'rxjs';
 
 import {
   ToolsService,
@@ -20,7 +20,6 @@ import {
   EstimatesFacade,
   TakeoffPartView,
   CanvasCommand,
-  TicksheetService,
   PicklistsFacade,
   FlatSystemsView,
   AuditTrailRecord,
@@ -231,7 +230,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         }
 
         // Scroll to editing row (needed timeout for DevExtreme)
-        setTimeout(x => {
+        setTimeout(() => {
           if ($(".dx-edit-row").length > 0) {
             $(".dx-scrollable-container").scrollTop($(".dx-edit-row").position().top || 0)
           }
@@ -743,8 +742,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     if (event.rowType !== 'data') return;
   }
 
-  onKeyPress(e) {
-    if (!/[0-9]/.test(e.event.key)) {
+  //devnote: why we could not use onKeyPress; it was not catching '-'; minus key
+  //https://stackoverflow.com/questions/4843472/javascript-listener-keypress-doesnt-detect-backspace
+  onKeyDown(e) {
+    if (!/[0-9.]/.test(e.event.key)) {
+      this.cancelEdit();
       e.event.preventDefault();
     }
   }
