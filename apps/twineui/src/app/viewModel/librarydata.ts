@@ -17,7 +17,6 @@ export class LibraryDataVM {
     systemWbses: WbsVM[];
     systemCostTypes: CostTypeVM[];
     formulas: {id: string, name: string}[]; // not sure it this will live here or not!
-    enablePricing: boolean;
     isOnline: boolean;
 
     lastModified: Date;
@@ -48,7 +47,6 @@ export class LibraryDataVM {
         vm.id = dto.id;
         vm.name = dto.name;
         vm.notes = dto.notes;
-        vm.enablePricing = dto.enablePricing;
         vm.isOnline = dto.isOnline;
 
         vm.lastModified = dto.lastModified;
@@ -76,7 +74,7 @@ export class LibraryDataVM {
         }
         */
         vm.costCenters = [];
-        if (dto.enablePricing && dto.costCenters && dto.costCenters.length > 0){
+        if (dto.costCenters.length > 0){
             dto.costCenters.forEach(cc => {
                 vm.costCenters.push(CostCenterVM.fromDto(cc));
             });
@@ -92,9 +90,6 @@ export class LibraryDataVM {
         vm.systemWbsTypes = systemWbsTypes;
         vm.systemWbses = systemWbses;
         vm.systemCostTypes = systemCostTypes;
-
-        // sort these now so all places where a sorted set is assumed will be happy
-        vm.systemCostTypes.sort((ct1, ct2) => ct1.order - ct2.order);
 
         vm.wbsTypes = dto.workBreakdownTypeIds 
             ? vm.systemWbsTypes.filter(swt => dto.workBreakdownTypeIds.includes(swt.id)).sort(wt => wt.order)

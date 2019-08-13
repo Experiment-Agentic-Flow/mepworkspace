@@ -6,6 +6,8 @@ import { CostTypeVM } from "./costtype";
 import { CostCenterVM } from "./costcenter";
 
 export class ItemVM {
+    static readonly KeyCostCenterId = "costs.costCenterId";
+    
     id: string;
     libraryId: string;
     code: string;

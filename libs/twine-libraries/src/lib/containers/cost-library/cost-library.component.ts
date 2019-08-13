@@ -12,7 +12,7 @@ import { ItemVM } from "apps/twineui/src/app/viewModel/item";
 import { WbsVM } from "apps/twineui/src/app/viewModel/wbs";
 import { WbsTypeDto } from "libs/twine-persist/src/lib/wbses/models/wbstype.model"
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
-import { CostLibraryNameValidator } from "../../components/costlibraries/create/create.component";
+import { TextInputValidator } from "../../components/costlibraries/create/create.component";
 import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { CosttypeService } from 'libs/twine-persist/src/lib/costtypes/services/costtypes.service';
@@ -58,6 +58,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   showFilter = false;
   filterSource: FilterSource[];
   filterSourceComp = new Array<any>();
+  get hasCostCenters() {
+    return this.library && this.library.costCenters && this.library.costCenters.length > 0;
+  }
 
   constructor(
     private route: ActivatedRoute, 
@@ -70,6 +73,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.library = new LibraryDataVM();
 
     this.costCenterInput.validatorKey = () => this.validateCostCenterInputKey();
+    this.costCenterInput.showError = false;
   }
 
   ngOnInit() {
@@ -131,14 +135,13 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       case this.nameof<LibraryDataDto>("isOnline"):
         this.library.isOnline = value.library.isOnline;
         break;
-      case this.nameof<LibraryDataDto>("enablePricing"):
-        this.library.enablePricing = value.library.enablePricing;
-        
+      case this.nameof<LibraryDataDto>("costCenters"):
         if (!this.library.isSampleLib && value.extra) {
           let ccDto = new CostCenterDto();
           ccDto.name = value.extra as string;
           ccDto.libraryId = this.library.id;
 
+          // Adding the first CC will convert items' cost entries from default, AND enable pricing
           this.costCenterService.add(ccDto).subscribe(
             data => {
               ccDto.id = data.id;
@@ -146,9 +149,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
               this.library.costCenters.push(ccVM);
               // Tell CC panel
               this.chipPanelService.chipAdded.emit({panelId: "panelCostCenters", vm: ccVM});
-
-              // For items, rename default CC as new one
-              this.itemsContainerComponent.costCenterRenamed(ccVM, undefined);
+              // and items
+              if (this.library.costCenters.length == 1)
+              {
+                this.itemsContainerComponent.costCenterSwitched(ccVM, undefined);
+              }
             },
             error => {
               // TODO: Show error to user?
@@ -159,8 +164,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         break;
     }
     
-    this.library.lastModified = value.library.lastModified;
-    this.library.lastModifiedBy = value.library.lastModifiedBy;
+    if (value.library){
+      this.library.lastModified = value.library.lastModified;
+      this.library.lastModifiedBy = value.library.lastModifiedBy;
+    }
   }
 
   // this does not add the item to the DB.  The specifications call for the item to be added to the DB when the user gives the
@@ -370,37 +377,25 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
   
   removeCostCenter(id: string) {
-    const cc = this.library.costCenters.firstOrDefault(c => c.id === id);
-    if (!cc) return;
+    const cc = this.library.costCenters.mustFind(c => c.id === id);
 
     if (this.library.costCenters.length > 1) {
       this.costCenterService.delete(id).subscribe(
         () => {
-          this.itemsContainerComponent.costCenterDeleted(cc.name);
           this.library.costCenters.remove(cc);
+          this.itemsContainerComponent.costCenterDeleted(cc.name);
+          
           this.chipPanelService.chipRemoved.emit({panelId: "panelCostCenters", dataId: id});
         },
         error => console.log("Error deleting cost center", error)
       );
     } else {
-      const oldName = cc.name;
-      cc.name = undefined;
-      this.itemsContainerComponent.costCenterRenamed(cc, oldName);
-
+      // Deleting the last CC will convert items' cost entries to default, AND disable pricing
       this.costCenterService.delete(id).subscribe(
         () => {
           this.library.costCenters.remove(cc);
           this.chipPanelService.chipRemoved.emit({panelId: "panelCostCenters", dataId: cc.id});
-
-          const patch = new JsonPatch();
-                patch.replace("/enablePricing", false);
-        
-                this.costLibraryService.update(this.library.id, patch).subscribe(
-                    (data: LibraryDataDto) => {
-                      this.library.enablePricing = data.enablePricing;
-                    },
-                    error => console.log("Error updating enablePricing", error)
-                );
+          this.itemsContainerComponent.costCenterSwitched(undefined, cc.name);
         },
         error => console.log("Error deleting cost center", error)
       );
@@ -408,9 +403,14 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   validateCostCenterInputKey(){
-    if (!CostLibraryNameValidator.validateNameKey(this.costCenterInput)) {
+    if (!TextInputValidator.validateMaxLength(this.costCenterInput, CostCenterDto.constraints.name.maxLength)) {
       return false;
     }
+    // Uncomment IF minLength changes
+    /*if (!TextInputValidator.validateMinLength(this.costCenterInput, CostCenterDto.constraints.name.minLength)) {
+      return false;
+    }*/
+
     if (this.costCenterInput.dirty) {
       const ln = this.costCenterInput.value.toLowerCase();
       if (this.library.costCenters.any(p => p.name.toLowerCase() === ln)) {
@@ -857,7 +857,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     wbsJccWbsType.wbses.push(jcc);
     library.systemWbses.push(jcc);
 
-    library.enablePricing = true;
     library.costCenters = [];
 
     let costCenter = new CostCenterVM();

@@ -6,8 +6,24 @@ describe('WbsItems Reducer', () => {
   let createWbsItems;
 
   beforeEach(() => {
-    createWbsItems = (id: string): WbsItem => ({
-      id
+    createWbsItems = (
+      id: string,
+      code: string,
+      libraryId: string,
+      name: string,
+      parentWorkBreakDownId: string,
+      quantity: string,
+      unit: string,
+      workBreakDownTypeId: string
+    ): WbsItem => ({
+      id,
+      code,
+      libraryId,
+      name,
+      parentWorkBreakDownId,
+      quantity,
+      unit,
+      workBreakDownTypeId
     });
   });
 

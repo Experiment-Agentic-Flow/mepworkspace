@@ -5,6 +5,7 @@ import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 import { WbsTypeVM as WbsType } from "apps/twineui/src/app/viewModel/wbstype";
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { Subject, Observable } from "rxjs";
+import { CostCenterDto } from "apps/twineui/src/app/dto/costcenter";
 
 export class GrandCostItem {
     public displayNameUnitCost: string;

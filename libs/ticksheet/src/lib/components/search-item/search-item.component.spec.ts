@@ -1,7 +1,8 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SearchItemComponent } from './search-item.component';
-import { PersistConfigService, TicksheetService, SearchResultsViewModel } from '@hcworkspace/persist';
+import { PersistConfigService, TicksheetService, } from '@hcworkspace/persist';
+import { SearchResultsViewModel, ContentDataService } from '@hcworkspace/content-data';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
@@ -12,7 +13,7 @@ describe('SearchItemComponent', () => {
   let fixture: ComponentFixture<SearchItemComponent>;
 
   class ResultsStub implements SearchResultsViewModel {
-    manufacturerName: string;    
+    manufacturerName: string;
     fittingUnitsName: string;
     installType: string;
     longDescription: string;
@@ -27,10 +28,10 @@ describe('SearchItemComponent', () => {
     subProductName: string;
   }
 
-  const ticksheetService: TicksheetService = <any> {
+  const ticksheetService: ContentDataService = <any> {
 
     get onItemToSearch() {return of('hi');},
-    searchBuildingData() {return of([ new ResultsStub()]  )  }
+    getContentData() {return of([ new ResultsStub()]  )  }
   };
 
   beforeEach(async(() => {
@@ -48,6 +49,7 @@ describe('SearchItemComponent', () => {
       ],
       declarations: [ SearchItemComponent ],
       providers: [
+        { provide: ContentDataService, useFactory: () => ticksheetService},
         { provide: TicksheetService, useFactory: () => ticksheetService},
         { provide: LogsFacade, useFactory: () => logsFacade},
         { provide: PersistConfigService, useValue: {} }
