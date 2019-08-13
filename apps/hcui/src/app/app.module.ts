@@ -44,8 +44,6 @@ import { NavigationService } from './services/navigation.service';
 import { SummaryStateService } from './module-services/summary-state.service';
 import { ApierrorComponent } from './apierror/apierror.component';
 
-const browserWindow = window || {};
-const env = browserWindow['__environment'] || {}
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent],
