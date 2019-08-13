@@ -103,6 +103,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
             instance.library = LibraryDataVM.fromDto(libraryDto, systemWbsTypes, systemWbses, costTypes);
             this.selectedChipWbsTypes = instance.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
             instance.setBreadcrumbs(instance.library.name);
+            // DW:TEST - Remove when done
+            console.log(`Loaded CL ${instance.library.name} w/ CC: id=${instance.library.id}`, instance.library.costCenters)
           }),
           err => console.log(err) // TODO: Handle error correctly.
       } else {
