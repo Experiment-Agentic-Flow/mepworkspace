@@ -20,47 +20,70 @@ export const CostLibraryCreationComponentConsts = {
     costLibraryName: 100
   },
   minLengths: {
-    LibraryName: 3
+    costLibraryName: 3
   },
   key: 'costlibrary'
 };
 
-export class CostLibraryNameValidator {
-  static validateNameKey(name: TextInputLogic) {
-    if (name.value.length > CostLibraryCreationComponentConsts.maxLengths.costLibraryName) {
-      name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-      name.errorArgs = { maxLength: CostLibraryCreationComponentConsts.maxLengths.costLibraryName };
+export class TextInputValidator {
+  // Generic validators
+  // 2nd param must match ErrorMessagesComponent's
+  static validateMinLength(logic: TextInputLogic, minLength: number) {
+    if (logic.value.length > 0 && logic.value.length < minLength) {
+      logic.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+      logic.errorArgs = { minLength: minLength };
       return false;
     }
-
-    if (name.value.length > 0 && name.value.length < CostLibraryCreationComponentConsts.minLengths.LibraryName) {
-        name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
-        name.errorArgs = { minLength: CostLibraryCreationComponentConsts.minLengths.LibraryName };
-        return false;
-    }
-
-    name.errorCode = '';
     return true;
   }
 
-  static validateNameBlur(name: TextInputLogic) {
-    if (!name.hasValue || name.value.trim() == '') {
-      name.errorCode = 'FieldDataError_FieldIsRequired';
+  // Ditto
+  static validateMaxLength(logic: TextInputLogic, maxLength: number) {
+    if (logic.value.length > maxLength) {
+      logic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      logic.errorArgs = { maxLength: maxLength };
+      return false;
+    }
+    return true;
+  }
+
+  static validateRequired(logic: TextInputLogic) {
+    if (!logic.hasValue || logic.value.trim() == '') {
+      logic.errorCode = 'FieldDataError_FieldIsRequired';
+      return false;
+    }
+    return true;
+  }
+
+  static clearErrorCode(logic: TextInputLogic): boolean {
+    logic.errorCode = '';
+    return true;
+  }
+
+  // CL name specific
+  static validateCostLibraryNameKey(name: TextInputLogic) {
+    if (!TextInputValidator.validateMaxLength(name, CostLibraryCreationComponentConsts.maxLengths.costLibraryName)) {
+      return false;
+    }
+    if (!TextInputValidator.validateMinLength(name, CostLibraryCreationComponentConsts.minLengths.costLibraryName)) {
+      return false;
+    }
+    return TextInputValidator.clearErrorCode(name);
+  }
+
+  static validateCostLibraryNameBlur(name: TextInputLogic) {
+    if (!TextInputValidator.validateRequired(name)) {
       return false;
     }
     if (name.dirty && name.value != undefined) {
         let trim = name.value.trim();
         if (name.value != trim) name.value = trim;
 
-        if (name.value.length > CostLibraryCreationComponentConsts.maxLengths.costLibraryName) {
-            name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-            name.errorArgs = { maxLength: CostLibraryCreationComponentConsts.maxLengths.costLibraryName };
+        if (!TextInputValidator.validateMaxLength(name, CostLibraryCreationComponentConsts.maxLengths.costLibraryName)) {
             return false;
         }
 
-        if (name.value.length > 0 && name.value.length < CostLibraryCreationComponentConsts.minLengths.LibraryName) {
-            name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
-            name.errorArgs = { minLength: CostLibraryCreationComponentConsts.minLengths.LibraryName };
+        if (!TextInputValidator.validateMinLength(name, CostLibraryCreationComponentConsts.minLengths.costLibraryName)) {
             return false;
         }
 
@@ -243,11 +266,11 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   }
 
   validateNameKey(): boolean {
-    return CostLibraryNameValidator.validateNameKey(this.name);
+    return TextInputValidator.validateCostLibraryNameKey(this.name);
   }
 
   validateNameBlur(): boolean {
-    if (!CostLibraryNameValidator.validateNameBlur(this.name)) {
+    if (!TextInputValidator.validateCostLibraryNameBlur(this.name)) {
       return false;
     }
     if (this.costLibrary && this.name.dirty) {
