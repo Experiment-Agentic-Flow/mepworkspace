@@ -482,8 +482,8 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                         const fieldInfo = this.columnInfos.firstOrDefault(ci => ci.fieldName == this.itemKeyFieldName);
                         const fieldDisplayName = fieldInfo ? fieldInfo.fieldDisplayName : this.itemKeyFieldName;
 
-                        errorCode = "FieldDataError_FieldValueAlreadyExists"; 
-                        errorArgs = { fieldDisplayName: fieldDisplayName, assetType: "Cost Library Item" }; // TODO: i18n
+                        errorCode = "FieldDataError_ItemCodeAlreadyExists"; 
+                        //errorArgs = { fieldDisplayName: fieldDisplayName, assetType: "Cost Library Item" }; // TODO: i18n
                     }
                 }
             }
