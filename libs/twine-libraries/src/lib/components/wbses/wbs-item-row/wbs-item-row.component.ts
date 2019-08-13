@@ -51,7 +51,7 @@ export class WbsItemRowComponent implements OnInit {
     this.code.validateBlur = () => this.validateCodeBlur();
     this.description.validateKey = () => this.validateDescriptionKey();
     this.description.validateBlur = () => this.validateDescriptionBlur();
-
+   
     const wbsObj = new WbsVM();
     this.wbs = wbsObj;
 
@@ -82,7 +82,7 @@ export class WbsItemRowComponent implements OnInit {
     return available;
   }
 
-  moreClicked(key: string){
+  moreClicked(key: string){ 
     this.onMoreMenu.emit(key);
   }
 
@@ -356,11 +356,24 @@ export class WbsItemRowComponent implements OnInit {
     return this.wbs.isNewParentWbs;
   }
 
+ getBackgroundColor(levelNo: number): string {
+    if(this.isNewRow){
+      return 'white';
+    }
+    else{
+    switch (levelNo) {
+        case 1:
+            return 'rgb(237, 237, 241)';
+        default:
+            return 'rgba(187, 176, 175, 0)';
+    }}
+}
+
   get getColor() {
     if (this.isNewRow) {
       return 'white';
     } else {
-      return '#eaeaef';
+      return this.getBackgroundColor(this.wbsLevel.levelNo);
     }
   }
 
@@ -390,7 +403,7 @@ export class WbsItemRowComponent implements OnInit {
 
   getPaddingBasedOnLevels(levelNo: number): number {
     let indexLevelNo = levelNo + 1;
-    return indexLevelNo * 7;
+    return indexLevelNo * 4;
   }
 }
 

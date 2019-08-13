@@ -1,12 +1,12 @@
-<div [ngClass]="wbs.isNewParentWbs ? 'row-header-new' : 'row-header'">
+<div [ngStyle]="{ 'backgroundColor': getBackgroundColor(wbsLevel.levelNo) }">
   <div>
     <div class="row align-items-center w-100 ml-0"
-         [ngStyle]="{ backgroundColor: isNewRow ? 'transparent' : '#eaeaef' }"
+    [ngStyle]="{ 'backgroundColor': getBackgroundColor(wbsLevel.levelNo) }"       
          style="height: 56px; font-size: 14px; border-bottom: 1px solid #E2E2E7;" >
 
       <div class="col-2" [ngStyle]="{ 'padding-left': getPaddingBasedOnLevels(wbsLevel.levelNo) + 'px' }" style="display: flex; align-items: center;">
         <div style="font-size: 24px; cursor: pointer;align-items: center; display: flex;">
-          <span style="align-items: center; display: flex; padding-right: 10px" *ngIf="wbsLevel.levelNo < hierarchyCount">
+          <span style="align-items: center; display: flex; padding-right: 10px" *ngIf="wbsLevel.levelNo < hierarchyCount || wbs.childrenLevels.length > 0">
           <i [ngClass]="'ticons ticons-' + (isExpanded ? 'chevron_down' : 'chevron_right')"
             data-toggle="collapse"
             [attr.data-target]="'#childRows' + wbsLevel.id"
@@ -55,7 +55,7 @@
         </text-input>
       </div>
       <div class="col-2">
-        <div id="cost-types" style="height: 38px; cursor: pointer; margin-left: 20px; border: 1px solid rgb(225, 225, 230);">
+        <div id="cost-types" [ngClass]= "validateTextInput || description.hasError?'disableClickEvent':'enableClickEvent'" style="height: 38px; cursor: pointer; margin-left: 20px; border: 1px solid rgb(225, 225, 230);">
           <combo-box
             #comboBoxUnit
             [id]="'wbs-unit-' + wbs.id"
