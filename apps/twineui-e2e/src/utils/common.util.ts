@@ -275,8 +275,11 @@ export class Common {
     }
 
     //Method to retrieve error string
-    retrieveErrorString(ele, expecterrormessage): any {
-        expect(ele.getText()).toBe(expecterrormessage);
+    retrieveErrorString(ele, expectedErrorString): any {
+        ele.getText().then((text) => {
+            const trimmedText = text.trim();
+            expect(trimmedText).toBe(expectedErrorString);
+        })
     }
 
     //Method to upload a file

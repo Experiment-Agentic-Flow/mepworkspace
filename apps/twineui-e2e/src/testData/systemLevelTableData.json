@@ -33,7 +33,7 @@
         "changedColourIcon": "rgba(0, 154, 217, 1)"
     },
     "expandCollapseIcon": {
-        "collapse": "ticons ticons-chevron_down",
-        "expand": "ticons ticons-content_subtract"
+        "collapse": "ticons ticons-chevron_right",
+        "expand": "ticons ticons-chevron_down"
     }
 }
