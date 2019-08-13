@@ -262,12 +262,12 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
           }
           else if (changedProp.currentValue.command === 'changeTool') {
             this.isEditing = true;
-         
+
+          }
         }
       }
     }
   }
-}
 
   onSearchChanged(e) {
     this.tickSheetDataGrid.instance.searchByText(e.value);
@@ -745,10 +745,10 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   //devnote: why we could not use onKeyPress; it was not catching '-'; minus key
   //https://stackoverflow.com/questions/4843472/javascript-listener-keypress-doesnt-detect-backspace
-  onKeyDown(e) { 
+  onKeyDown(e) {
     if (!/[0-9.]/.test(e.event.key)) {
-     this.cancelEdit();
-     e.event.preventDefault();
+      this.cancelEdit();
+      e.event.preventDefault();
     }
   }
 
