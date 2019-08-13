@@ -175,9 +175,13 @@
   overflow-y: auto;
 }
 
-.ostTicksheet .drawing-select-holder {
-  padding: 20px 0px;
+.ostTicksheet .drawing-select-holder-ost {
+  padding: 0px;
   margin: 0px 15px;
+}
+
+.takeoff-button-ost {
+  padding: 20px 0px;
 }
 
 .ostTicksheet #btnAddItem,
