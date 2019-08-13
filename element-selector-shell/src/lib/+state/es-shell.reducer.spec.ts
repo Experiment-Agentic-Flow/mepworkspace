@@ -6,26 +6,28 @@ import * as ESActions from './es-shell.actions';
 import { using } from 'jasmine-test-cases';
 import { Property } from 'libs/shared/data-access-msds/src/lib/models/property';
 import {
+  reducerError,
+  initialErrorState,
   reducerFilters,
   initialFiltersState,
   reducerTreeView,
   initialTreeViewState,
-  initialSelectablePropertiesState,
   reducerSelectableProperties,
+  initialSelectablePropertiesState,
+  reducerTrimbleId,
+  initialTrimbleIdState,
   getError,
   getSelectablePropertiesList,
   getManufacturers,
   getCurrentFitting,
-  getTrimbleId,
-  reducerTrimbleId,
-  initialTrimbleIdState
+  getTrimbleId
 } from './es-shell.reducer';
 import {
   MeasureUnit,
   SelectableProperties
 } from '@contentselectorworkspacenew/es/util';
 
-describe('ESShell Reducer', () => {
+fdescribe('ESShell Reducer', () => {
   const empty = '';
   const newValue = 'test_value';
 
@@ -86,6 +88,33 @@ describe('ESShell Reducer', () => {
   };
 
   beforeEach(() => {});
+
+  describe('Error', () => {
+    it('undefined error state', () => {
+      const result = reducerError(undefined, {} as any);
+      expect(result).toEqual(initialErrorState);
+    });
+
+    using
+      .cases(
+        [
+          // unknown
+          {} as any,
+          initialErrorState.error
+        ],
+        [
+          // load fail
+          ESActions.LoadFail({
+            newError: newValue
+          }),
+          newValue
+        ]
+      )
+      .it('actions', (action, expectedError) => {
+        const result = reducerError(initialErrorState, action);
+        expect(result.error).toEqual(expectedError);
+      });
+  });
 
   describe('Filters', () => {
     it('undefined filter state', () => {
@@ -326,7 +355,6 @@ describe('ESShell Reducer', () => {
       )
       .it('actions', (action, expectedTrimbleId) => {
         const result = reducerTrimbleId(initialTrimbleIdState, action);
-
         expect(result.trimbleId).toBe(expectedTrimbleId);
       });
   });
