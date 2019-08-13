@@ -1,7 +1,6 @@
-import { Component, Input, Output, EventEmitter, ViewChild, OnInit, OnChanges, AfterViewChecked, ChangeDetectorRef } from "@angular/core"
-import { Guid } from 'guid-typescript';
+import { Component, Input, Output, EventEmitter, OnInit, AfterViewChecked } from "@angular/core"
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
-import { CostTypeVM } from "apps/twineui/src/app/viewModel/costtype";
+import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { CostVM as CostItem} from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
@@ -17,7 +16,6 @@ import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries
 import { RowHelper } from '../../../utils/row-helper/row-helper';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
-import { ItemDto } from 'apps/twineui/src/app/dto/item';
 import { FieldUtils } from "../../../utils/fieldutils/fieldutils";
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { CostDto } from "apps/twineui/src/app/dto/cost";
@@ -65,7 +63,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
     private nameof = <T>(name: keyof T) => name;
   
-    constructor(private changeDetectionRef: ChangeDetectorRef, private rowHelper: RowHelper, private itemService: CostLibraryItemService,
+    constructor(private rowHelper: RowHelper, private itemService: CostLibraryItemService,
         //private itemRowService: ItemRowService,
         private readonly snackbarService: SnackbarService) {
         this.rowHelper.reset();
@@ -610,6 +608,44 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         const copiedList = this.itemRows.concat(itemRowAdded ? [itemRowAdded] : []);
         this.itemRows = copiedList;
         this.testItemUniqueItemCode = new TestCollectionField<ItemRow>(this.itemRows, (itemRow: ItemRow, code: string) => itemRow.item.code === code);
+    }
+
+    costCenterSwitched(costCenter: CostCenterVM, oldName: string) {
+        this.itemRows.forEach(itemRow => {
+            this.costCenterSwitchInItem(itemRow, costCenter, oldName);
+            Object.keys(itemRow.item.costs).forEach(key => {
+                itemRow.costItemUpdatedSubject.next({item: itemRow.item.costs[key], fieldName: Item.KeyCostCenterId});
+            });
+
+            itemRow.grandCostItems.forEach(gci => {
+                gci.costCenter = costCenter;
+                itemRow.grandCostItemUpdatedSubject.next({item: gci, fieldName: Item.KeyCostCenterId});
+            });
+        });
+    }
+
+    private costCenterSwitchInItem(itemRow: ItemRow, costCenter: CostCenter, oldName: string) {
+        const newName = costCenter? costCenter.name: undefined;
+        const item = itemRow.item
+        const costTypesInUse: CostType[] = [];
+
+        // figure out which cost types are in use for this item
+        Object.keys(item.costs).forEach(key => {
+            const costItem = item.costs[key];
+            if ( ! costTypesInUse.includes(costItem.costType))
+                costTypesInUse.push(costItem.costType);
+        });
+        
+        costTypesInUse.forEach(costType => {
+            const costKeyOld = FieldUtils.composeCostKey(costType, oldName);
+            const costKeyNew = FieldUtils.composeCostKey(costType, newName);
+
+            // move the data in the viewmodels
+            itemRow.item.costs[costKeyNew] = itemRow.item.costs[costKeyOld];
+            delete(itemRow.item.costs[costKeyOld]);
+
+            itemRow.item.costs[costKeyNew].costCenter = costCenter;
+        });
     }
 }
 
