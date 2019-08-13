@@ -6,16 +6,23 @@
     <label id="property{{ i }}" class="property-label">{{
       prop.translationKey | translate
     }}</label>
-
+    <dx-text-box
+      valueChangeEvent="keyup"
+      (onValueChanged)="onTxtBoxChange($event, prop.propertyName)"
+      [showClearButton]="true"
+      (onEnterKey)="onTextBoxEnterKey(i)"
+      [(value)]="searchValuesMap[prop.propertyName]"
+    ></dx-text-box>
     <dx-list
       class="selectable-property"
       [ngClass]="{
         'disable-search': isNotPlsSelected(prop.propertyName)
       }"
       [dataSource]="selectableProperties[prop.propertyName]"
-      [searchEnabled]="true"
+      [searchEnabled]="false"
       selectionMode="single"
       searchMode="startsWith"
+      [searchValue]="searchValuesMap[prop.propertyName]"
       displayExpr="displayValue"
       (onContentReady)="showLoading(3)"
       searchExpr="value"
@@ -23,7 +30,7 @@
         isNotPlsSelected(prop.propertyName) ? noPlsMessage : noResultsMessage
       "
       pageLoadMode="scrollBottom"
-      (onItemClick)="selectDeselectProperty($event, prop)"
+      (onItemClick)="selectDeselectEvent($event, prop)"
       appListViewDirective
     >
       <div *dxTemplate="let data of 'item'">

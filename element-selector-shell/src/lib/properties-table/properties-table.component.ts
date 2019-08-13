@@ -2,7 +2,13 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  ViewChildren,
+  QueryList
+} from '@angular/core';
 import { Store, select } from '@ngrx/store';
 import * as fromESState from '../+state/es-shell.reducer';
 import * as fromESActions from '../+state/es-shell.actions';
@@ -20,6 +26,7 @@ import {
   Property,
   DataAccessMsdsService
 } from '@contentselectorworkspacenew/shared/data-access-msds';
+import { DxListComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'app-properties-table',
@@ -27,6 +34,7 @@ import {
   styleUrls: ['./properties-table.component.scss']
 })
 export class PropertiesTableComponent implements OnInit, OnDestroy {
+  @ViewChildren(DxListComponent) dxListComponents: QueryList<DxListComponent>;
   url: string;
   selectableProperties: SelectableProperties = {};
   selectedItems: { [propertyName: string]: SelectableItem } = {};
@@ -40,6 +48,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
   selectedProperties: string[];
   unselectedProperties: string[];
   isDeselection: boolean;
+  searchValuesMap: { [property: string]: string } = {};
 
   readonly noPropValue = '-';
   readonly emptyString = '';
@@ -60,7 +69,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
     >,
     private storeTrimbleId: Store<fromESState.TrimbleIdState>,
     private service: DataAccessMsdsService
-  ) { }
+  ) {}
 
   ngOnInit() {
     this.sub = this.storeSelectableProperties
@@ -80,17 +89,21 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
     this.selectedItems = {};
     this.selectedProperties = [];
     this.unselectedProperties = [];
+    this.properties.forEach(prop => {
+      this.searchValuesMap[prop.propertyName] = '';
+    });
   }
 
-  selectDeselectProperty(event, property: Property) {
-    this.selectedItem = {
-      value: event.itemData as SelectableItem,
-      property: property.propertyName
-    };
-    this.updateSelection();
-    this.checkIfAllPropertiesAreSelected();
-    this.filterDisplayedLists();
-    this.makePreselectionAndSortLists();
+  /**
+   * Selects deselect event
+   * @param event :any
+   * @param property :Property
+   */
+  selectDeselectEvent(event: any, property: Property) {
+    this.selectDeselectElement(
+      event.itemData as SelectableItem,
+      property.propertyName
+    );
   }
 
   isNotPlsSelected(propertyName) {
@@ -102,6 +115,38 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
   }
 
   /**
+   * Determines whether txt box change on
+   * @param event:any
+   * @param prop:string
+   */
+  onTxtBoxChange(event: any, prop: string) {
+    this.searchValuesMap[prop] = event.value;
+  }
+
+  /**
+   * Determines whether text box enter key on
+   * @param index:number
+   */
+  onTextBoxEnterKey(index: number) {
+    const itemsFromAProp =
+      this.dxListComponents && this.dxListComponents.length >= index
+        ? this.dxListComponents.toArray()[index]
+        : undefined;
+
+    if (
+      itemsFromAProp &&
+      itemsFromAProp.items &&
+      itemsFromAProp.items.length === 1
+    ) {
+      itemsFromAProp.selectedItems = [itemsFromAProp.items[0]];
+      this.selectDeselectElement(
+        itemsFromAProp.items[0],
+        this.properties[index].propertyName
+      );
+    }
+  }
+
+  /**
    * on destroy
    */
   ngOnDestroy() {
@@ -110,6 +155,24 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * Selects deselect element
+   * @param selectedItem :SelectableItem
+   * @param propyertyName :string
+   */
+  private selectDeselectElement(
+    selectedItem: SelectableItem,
+    propyertyName: string
+  ) {
+    this.selectedItem = {
+      value: selectedItem,
+      property: propyertyName
+    };
+    this.updateSelection();
+    this.checkIfAllPropertiesAreSelected();
+    this.filterDisplayedLists();
+    this.makePreselectionAndSortLists();
+  }
   /**
    * Updates selection. If an element is not already selected, it selects it, otherwise it unselects it.
    */
@@ -283,6 +346,14 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
       } else {
         if (this.selectableProperties[unselectedProperty].length === 1) {
           if (this.isDeselection === false) {
+            // this is not relevant for soft selection
+            const index = this.properties
+              .map(prop => prop.propertyName)
+              .indexOf(unselectedProperty);
+
+            this.dxListComponents.toArray()[index].selectedItems = [
+              this.selectableProperties[unselectedProperty][0]
+            ];
             this.selectedItems[unselectedProperty] = this.selectableProperties[
               unselectedProperty
             ][0];
