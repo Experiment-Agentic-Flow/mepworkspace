@@ -16,7 +16,6 @@ import { ActivityFeedDto } from "../../common/dto/ActivityFeed";
 import { AuditChangeType } from "../../common/dto/AuditChangeType";
 import { ActivityFeedsByRange } from "./ActivityFeedsByRange"
 import { BehaviorSubject } from "rxjs";
-import { debug } from "util";
 //import { Estimate } from "app/estimating/spreadsheet/data/Estimate";
 import { DateTimeFormats } from "../../../../../libs/twine-libraries/src/lib/common/localization/DateTimeFormats"
 import { NomenclatureManager, NomenclatureItems } from "../../common/localization/NomenclatureManager"
