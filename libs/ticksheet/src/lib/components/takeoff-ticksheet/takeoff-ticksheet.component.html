@@ -215,7 +215,7 @@
                 <div *dxTemplate="let data of 'quantityEditTemplate'" class="quantity-save-cell">
                   <dx-number-box #tbQuantity id="tbQuantity" [value]="data.data.quantity" format="#,##0.00"
                     (change)="onQuantityChanged(data, this.tbQuantity.value)" [step]="0" type="fixedPoint" precision="2"
-                    dataType="number" (onFocusIn)="onFocusInAction($event)" (onKeyPress)="onKeyPress($event)">
+                    dataType="number" (onFocusIn)="onFocusInAction($event)" (onKeyDown)="onKeyDown($event)">
                   </dx-number-box>
 
                   <div *ngIf="enableOST" class="delete-row-button">
