@@ -95,6 +95,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   newRunInfo = null;
   noDataText = '';
   runPending = false;
+  pendingRunTakeoffId = null;
+  pendingRunId = null;
+  pendingRunRowIdx= null;
   userQuantityEdit = false;
   @ViewChild('ticksheetGridView', { static: true }) tickSheetDataGrid;
   @ViewChild('tbQuantity', { static: false }) tbQuantity;
@@ -209,7 +212,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         (event: KeyboardEvent, combo: string): ExtendedKeyboardEvent => {
           const e: ExtendedKeyboardEvent = event;
           e.returnValue = false; // Prevent bubbling
-          this.cancelEdit();
+          this.cancelEdit(e);
           return e;
         },
         undefined,
@@ -263,6 +266,12 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
           else if (changedProp.currentValue.command === 'changeTool') {
             this.isEditing = true;
           }
+          else if(changedProp.currentValue.command === 'cancelRun'){
+         //   this.deleteRow(null, {row: {rowIndex:this.pendingRunRowIdx},data:{id:this.pendingRunId, takeoffId: this.pendingRunTakeoffId}});
+            this.pendingRunId = null;
+            this.pendingRunRowIdx = null;
+            this.pendingRunTakeoffId = null;
+          }
         }
       }
     }
@@ -302,6 +311,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         if (this.initNewRun) {
           this.initNewRun = false;
           this.runPending = true;
+          this.pendingRunTakeoffId = this.newRunInfo.data.takeoffId;
+          this.pendingRunId = this.newRunInfo.data.id;
+          this.pendingRunRowIdx = this.newRunInfo.row.rowIndex;
           this.startRun(this.newRunInfo);
           this.newRunInfo = null;
           this.loadingEvent.emit(false);
@@ -324,7 +336,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @HostListener('document:click', ['$event'])
   onCLick() {
     if (!this.isGridClicked && this.isEditing && !this.activeCommand && (!this.addCustomSizeVisible && !this.searchVisible)) {
-      this.cancelEdit();
+      this.cancelEdit({cancelBubble:false});
     } else {
       this.isGridClicked = false;
     }
@@ -456,6 +468,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
     this.isEditing = false;
     this.runPending = false;
+    this.pendingRunTakeoffId = null;
+    this.pendingRunId = null;
+    this.pendingRunRowIdx = null;
     this.takeoffTicksheetEvent.emit({
       command: command
     });
@@ -482,11 +497,24 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, data.data.id);
   }
 
-  cancelEdit() {
-    if (!this.runPending && (!this.addCustomSizeVisible && !this.searchVisible)) {
-      this.tickSheetDataGrid.instance.cancelEditData();
+  cancelEdit(event) {
+    if(event && !event.cancelBubble){
+    if (!this.addCustomSizeVisible && !this.searchVisible) {
+      if(this.pendingRunTakeoffId != null){
+        this.deleteRow(null, {row: {rowIndex:this.pendingRunRowIdx},data:{id:this.pendingRunId, takeoffId: this.pendingRunTakeoffId}});
+        const command = this.toolsService.buildSimpleCommand(COMMAND.cancelRun, null, {
+          displayName: 'Cancel Run',
+          cssIcon: 'far fa-meh',
+          executeImmediately: true,
+          blocking: false
+        });
+        this.takeoffTicksheetEvent.emit({ command: command, message: null });
+      }else{
+        this.tickSheetDataGrid.instance.cancelEditData();
+      }
       this.isEditing = false;
     }
+  }
   }
 
   onRowUpdating(event) {
@@ -746,7 +774,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   //https://stackoverflow.com/questions/4843472/javascript-listener-keypress-doesnt-detect-backspace
   onKeyDown(e) {
     if (!/[0-9.]/.test(e.event.key)) {
-      this.cancelEdit();
+      this.cancelEdit(e);
       e.event.preventDefault();
     }
   }
