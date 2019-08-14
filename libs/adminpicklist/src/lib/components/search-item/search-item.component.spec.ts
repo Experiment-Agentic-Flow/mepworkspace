@@ -1,6 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SearchItemComponent } from './search-item.component';
-import { PersistConfigService, MeasurementSystem, ContextSetting, FittingDataFilter, SearchResultsViewModel, SystemOrder, ContentDataService, TicksheetService } from '@hcworkspace/persist';
+import { PersistConfigService, MeasurementSystem, ContextSetting, SystemOrder, TicksheetService } from '@hcworkspace/persist';
+import { FittingDataFilter, SearchResultsViewModel, ContentDataService } from  '@hcworkspace/content-data';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';

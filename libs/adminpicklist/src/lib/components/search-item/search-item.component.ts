@@ -1,10 +1,10 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild, OnDestroy } from '@angular/core';
 import { DxButtonComponent, DxFormComponent } from 'devextreme-angular';
-import { SearchResultsViewModel, ManufacturerViewModel, SystemViewModel, PickListViewModel, ItemService , ContentDataService } from '@hcworkspace/persist';
+import { ManufacturerViewModel, SystemViewModel, PickListViewModel, ItemService } from '@hcworkspace/persist';
+import { SearchResultsViewModel, FittingDataFilter, ContentDataService } from '@hcworkspace/content-data';
 import { Observable } from 'rxjs';
 import { AddPartModel } from '../../model/addPart.model';
 import { DomSanitizer } from '@angular/platform-browser';
-import { FittingDataFilter } from '@hcworkspace/persist';
 import { LogsFacade } from '@hcworkspace/logger';
 import { takeWhile } from 'rxjs/operators';
 

@@ -9,9 +9,8 @@ import {
   ContentDataLoadError,
   ContentDataActionTypes,
 } from './content-data.actions';
-import { ContentDataService } from 'libs/persist/src/lib/ticksheet/services/contentDataService';
 import { map, mergeMap } from 'rxjs/operators';
-import { FittingDataFilter } from '@hcworkspace/persist';
+import { ContentDataService } from '../services/content-data.service';
 
 @Injectable()
 export class ContentDataEffects {

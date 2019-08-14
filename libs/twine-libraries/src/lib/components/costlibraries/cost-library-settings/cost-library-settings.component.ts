@@ -3,10 +3,11 @@ import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
 import { WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
 import { CostCenterVM } from "apps/twineui/src/app/viewModel/costcenter";
+import { CostCenterDto } from "apps/twineui/src/app/dto/costcenter";
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { DateTimeFormats } from "../../../common/localization/DateTimeFormats";
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
-import { CostLibraryCreationComponentConsts, CostLibraryNameValidator } from "../create/create.component";
+import { CostLibraryCreationComponentConsts, TextInputValidator } from "../create/create.component";
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
@@ -98,11 +99,11 @@ export class CostLibrarySettingsComponent {
       }
 
     validateNameKey(): boolean {
-        return CostLibraryNameValidator.validateNameKey(this.name);
+        return TextInputValidator.validateCostLibraryNameKey(this.name);
     }
 
     validateNameBlur(): boolean {
-        if (!CostLibraryNameValidator.validateNameBlur(this.name)) {
+        if (!TextInputValidator.validateCostLibraryNameBlur(this.name)) {
             return false;
         }        
         let nameInUse = false;
@@ -196,7 +197,14 @@ export class CostLibrarySettingsComponent {
     private centerNameInput = new TextInputLogic();
 
     validateCenterNameKey(): boolean {
-        return CostLibraryNameValidator.validateNameKey(this.centerNameInput);
+        if (!TextInputValidator.validateMaxLength(this.centerNameInput, CostCenterDto.constraints.name.maxLength)) {
+            return false;
+        }
+        // Uncomment IF minLength changes
+        /*if (!TextInputValidator.validateMinLength(this.centerNameInput, CostCenterDto.constraints.name.minLength)) {
+            return false;
+        }*/
+        return TextInputValidator.clearErrorCode(this.centerNameInput);
     }
 
     private useCenterName() {

@@ -1,6 +1,6 @@
 import { Action } from '@ngrx/store';
-import { SearchResultsViewModel } from 'libs/persist/src/lib/ticksheet/models/searchView-model';
-import { FittingDataFilter } from '@hcworkspace/persist';
+import { FittingDataFilter } from '../models/fitting-data-filter.model';
+import { SearchResultsViewModel } from '../models/search-view.model';
 
 export enum ContentDataActionTypes {
   LoadContentData = '[ContentData] Load ContentData',

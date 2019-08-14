@@ -1,7 +1,9 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { DxFormComponent } from 'devextreme-angular';
-import { SearchResultsViewModel, ContentDataService, FittingDataFilter } from '@hcworkspace/persist';
 import { ContentDataFacade } from '../../+state/content-data.facade';
+import { SearchResultsViewModel } from '../../models/search-view.model';
+import { ContentDataService } from '../../services/content-data.service';
+import { FittingDataFilter } from '../../models/fitting-data-filter.model';
 
 @Component({
   selector: 'mep-search',

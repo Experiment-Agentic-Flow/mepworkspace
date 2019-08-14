@@ -2,31 +2,31 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed, inject } from '@angular/core/testing';
 
-import { LuckinshttpinterceptService } from './luckinshttpintercept.service';
+import { LuckinsHttpInterceptService } from './luckins-http-intercept.service';
 import { HttpErrorResponse } from '@angular/common/http';
-import { HTTP_LUCKINS_INTERCEPTORS, LuckinshttpclientService } from '../httpclient/luckinshttpclient.service';
+import { HTTP_LUCKINS_INTERCEPTORS, LuckinsHttpClientService } from '../httpclient/luckins-http-client.service';
 
 describe('HttpluckinsinterceptService', () => {
    beforeEach(() =>
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
-        LuckinshttpinterceptService,
+        LuckinsHttpInterceptService,
         {
           provide: HTTP_LUCKINS_INTERCEPTORS,
-          useClass: LuckinshttpinterceptService,
+          useClass: LuckinsHttpInterceptService,
           multi: true
         }
       ]
     }));
 
-  it('should be created', inject([LuckinshttpinterceptService], (service: LuckinshttpinterceptService) => {
+  it('should be created', inject([LuckinsHttpInterceptService], (service: LuckinsHttpInterceptService) => {
     expect(service).toBeTruthy();
   }));
 
   it('should add luckins header', inject(
-    [LuckinshttpclientService, HttpTestingController],
-    (http: LuckinshttpclientService, httpMock: HttpTestingController) => {
+    [LuckinsHttpClientService, HttpTestingController],
+    (http: LuckinsHttpClientService, httpMock: HttpTestingController) => {
       http.get('/data').subscribe(response => {
         expect(response).toBeTruthy();
       });
@@ -42,8 +42,8 @@ describe('HttpluckinsinterceptService', () => {
   ));
 
   it('should throw an error', inject(
-    [LuckinshttpclientService, HttpTestingController],
-    (http: LuckinshttpclientService, httpMock: HttpTestingController) => {
+    [LuckinsHttpClientService, HttpTestingController],
+    (http: LuckinsHttpClientService, httpMock: HttpTestingController) => {
       http.get('/error').subscribe(
         () => fail('should have failed with 500 status'),
         (error: HttpErrorResponse) => {
