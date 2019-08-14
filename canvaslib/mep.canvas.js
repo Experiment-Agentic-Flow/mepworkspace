@@ -35333,11 +35333,15 @@ var MEPCanvas = (function(self) {
 
     self.canvas.on("key:down", function(e) {
       if (isConnectedLine()) {
+
+     //   e.originalEvent.bubbles = false;
         if (e.which === self.HOTKEYS.Enter) {
           /* end run */
           endRun();
         } else if (e.which === self.HOTKEYS.Escape) {
           if (objectsToSave.length > 1) {
+            e.preventDefault(); //keep esc from reaching the ticksheet
+            e.stopPropagation();
             undo();
           } else {
             cancelRun();
@@ -35633,9 +35637,9 @@ var MEPCanvas = (function(self) {
       if (self.adderMode) {
         self.toggleAdderMode(false);
       }
-
+      self.callback({ name: self.CALLBACK.cancelRunCallBack, type: "notify", data: { external: external, groupId: options.groupId } });
       resetToolState();
-      self.callback({ name: self.CALLBACK.cancelRunCallBack, type: "notify", data: { external: external } });
+
     }
 
     function resetToolState() {
