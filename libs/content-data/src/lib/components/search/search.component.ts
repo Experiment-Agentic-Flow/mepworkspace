@@ -1,6 +1,7 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { DxFormComponent } from 'devextreme-angular';
-import { SearchResultsViewModel, FittingDataFilter, ContentDataService } from '@hcworkspace/persist';
+import { SearchResultsViewModel, ContentDataService, FittingDataFilter } from '@hcworkspace/persist';
+import { ContentDataFacade } from '../../+state/content-data.facade';
 
 @Component({
   selector: 'mep-search',
@@ -14,20 +15,23 @@ export class SearchComponent implements OnInit {
   searchResults: SearchResultsViewModel[];
   showSearchResults = false;
 
-  constructor(private ticksheetService: ContentDataService) {}
+
+  constructor(private contentDataService: ContentDataService, private facade: ContentDataFacade) {}
 
   ngOnInit() {
     this.initSearchTerm();
+
   }
 
   initSearchTerm() {
-    this.ticksheetService.onItemToSearch.subscribe(message => {
+    this.contentDataService.onItemToSearch.subscribe(message => {
       this.searchItem.searchTerm = message;
       this.createItemText = this.searchItem.searchTerm;
     });
   }
 
   onSearch() {
+
     const catalogBody: FittingDataFilter = {
       searchWords: this.searchItem.searchTerm,
       startRecordIndex: 0,
@@ -36,17 +40,18 @@ export class SearchComponent implements OnInit {
       manufacturerID: this.searchItem.manufacturerID,
       productDisciplineID: 2
     }
+    this.facade.loadAll(catalogBody);
 
-    this.ticksheetService.getContentData(catalogBody).subscribe(results => {
-      results.forEach(x=>{
-        x.base64Image = 'data:image/png;base64,'+x.base64Image;
-      });
-      this.searchResults = results;
-      console.log(results[0].manufacturerName);
-    });
+    // this.contentDataService.getContentData(catalogBody).subscribe(results => {
+    //   results.forEach(x=>{
+    //     x.base64Image = 'data:image/png;base64,'+x.base64Image;
+    //   });
+    //   this.searchResults = results;
+    //   console.log(results[0].manufacturerName);
+    // });
 
 
-    this.showSearchResults = true;
+    // this.showSearchResults = true;
   }
   resetForm() {
     this.searchForm.instance.resetValues();

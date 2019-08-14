@@ -8,12 +8,31 @@ import { Route } from '@angular/router';
 import { DataGridComponent } from './components/data-grid/data-grid.component';
 import { DxFormModule, DxButtonModule } from 'devextreme-angular';
 import { SearchButtonsComponent } from './components/search-buttons/search-buttons.component';
+import { StoreModule, Store } from '@ngrx/store';
+import { EffectsModule } from '@ngrx/effects';
+import * as fromContentData from './+state/content-data.reducer';
+import { ContentDataEffects } from './+state/content-data.effects';
+import { ContentDataFacade } from './+state/content-data.facade';
+import { DataPersistence } from '@nrwl/angular';
+import {LuckinsModule} from 'D:/data D/D/mono-repo/mepworkspace/libs/luckinsmodule/src/lib/luckins.module';
 
 export const searchItemRoutes: Route[] = [{ path: '', component: SearchItemComponent, canActivate: [MepAuthGuard] }];
 
 @NgModule({
-  imports: [CommonModule, DxFormModule, DxButtonModule, DxDataGridModule],
+  imports: [
+    CommonModule,
+    DxFormModule,
+    DxButtonModule,
+    DxDataGridModule,
+    StoreModule.forFeature(fromContentData.CONTENTDATA_FEATURE_KEY, fromContentData.contentDataReducer, {
+      initialState: fromContentData.initialState
+    }),
+    EffectsModule.forFeature([ContentDataEffects]),
+    EffectsModule.forRoot([DataPersistence]),
+    LuckinsModule
+  ],
   declarations: [SearchComponent, SearchItemComponent, DataGridComponent, SearchButtonsComponent],
-  exports: [SearchComponent, SearchItemComponent, DataGridComponent, SearchButtonsComponent]
+  exports: [SearchComponent, SearchItemComponent, DataGridComponent, SearchButtonsComponent],
+  providers: [ContentDataFacade]
 })
 export class ContentDataModule {}
