@@ -1,7 +1,7 @@
-import { TakeoffDataModel, TakeoffViewModel } from './../../takeoff/models/takeoff-model';
+import { TakeoffViewModel } from './models/takeoff-model';
 import {Action} from '@ngrx/store';
-import { TakeoffDeleteRequest } from '../../takeoff/models/takeoff-delete';
-import { CanvasCommand } from '../../takeoff/models/canvasCommand';
+import { TakeoffDeleteRequest } from './models/takeoff-delete';
+import { CanvasCommand } from './models/canvasCommand';
 
 export enum TakeoffActionTypes {
   LoadTakeoff = "[Takeoff] Load Takeoff",

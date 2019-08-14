@@ -11,6 +11,9 @@ export class WbsVM {
     parentWorkBreakDownId: string;
     parent: WbsVM;
     wbsType: WbsTypeVM;
+    isLocked?: boolean;
+    pendingDelete?: boolean = false;
+    pendingDuplicate?: boolean = false;
 
     static fromDto(dto: WbsDto, systemWbsTypes: WbsTypeVM[]) {
         let vm = new WbsVM();
@@ -29,4 +32,8 @@ export class WbsVM {
                 wbs.parent = wbses.firstOrDefault(wt => wt.id === wbs.parentWorkBreakDownId);
         });
     }
+
+    get isNewParentWbs(): boolean {
+      return this.id == undefined;
+  }
 }

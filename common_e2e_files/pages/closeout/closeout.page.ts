@@ -123,6 +123,9 @@ export class CloseoutPage {
 
     public clickBreakdownFactoringStartButton(): any {
 
+        let browserWaitHelper = new BrowserWaitHelper();
+        browserWaitHelper.browserWaitUntilPresenceOf(CloseoutPage.timeout, this.breakdownFactoringStartButton);
+
         this.breakdownFactoringStartButton.click();
 
     };
