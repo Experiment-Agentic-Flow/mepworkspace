@@ -100,10 +100,10 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   pendingRunRowIdx= null;
   userQuantityEdit = false;
   @ViewChild('ticksheetGridView', { static: true }) tickSheetDataGrid;
-  @ViewChild('tbQuantity', { static: false }) tbQuantity;
-  @ViewChild('groupedSystemsSelectBox', { static: false }) groupedSystemsSelectBox;
-  @ViewChild('groupedItemsSelectBox', { static: false }) groupedItemsSelectBox;
-  @ViewChild('sizesSelectBox', { static: false }) sizesSelectBox;
+  @ViewChild('tbQuantity', { static: true }) tbQuantity;
+  @ViewChild('groupedSystemsSelectBox', { static: true }) groupedSystemsSelectBox;
+  @ViewChild('groupedItemsSelectBox', { static: true }) groupedItemsSelectBox;
+  @ViewChild('sizesSelectBox', { static: true }) sizesSelectBox;
 
   isManageDrawingsAllowed$: Observable<boolean>;
   isStartTakeoffAllowed$: Observable<boolean>;
@@ -484,16 +484,25 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   deleteRow(row, data) {
     this.tickSheetDataGrid.instance.deleteRow(data.row.rowIndex);
-    if (data.data.takeoffId) {
-      const command = this.toolsService.buildSimpleCommand(COMMAND.deleteByTakeoffId, data.data.takeoffId, {
+    let command;
+    if (data.data.takeoffId && !this.runPending) {
+      command = this.toolsService.buildSimpleCommand(COMMAND.deleteByTakeoffId, data.data.takeoffId, {
         displayName: 'Delete Takeoff',
         cssIcon: 'far fa-meh',
         executeImmediately: true,
         blocking: false
       });
-      this.takeoffTicksheetEvent.emit({ command: command, message: null });
+    }
+    else if(this.pendingRunTakeoffId && this.runPending){
+      command = this.toolsService.buildSimpleCommand(COMMAND.cancelRun, null, {
+        displayName: 'Cancel Run',
+        cssIcon: 'far fa-meh',
+        executeImmediately: true,
+        blocking: false
+      });
     }
 
+    if(command) {this.takeoffTicksheetEvent.emit({ command: command, message: null });}
     this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, data.data.id);
   }
 
