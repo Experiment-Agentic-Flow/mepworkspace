@@ -24,7 +24,6 @@
       searchMode="startsWith"
       [searchValue]="searchValuesMap[prop.propertyName]"
       displayExpr="displayValue"
-      (onContentReady)="showLoading(3)"
       searchExpr="value"
       [noDataText]="
         isNotPlsSelected(prop.propertyName) ? noPlsMessage : noResultsMessage

@@ -27,6 +27,7 @@ import {
   DataAccessMsdsService
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { DxListComponent } from 'devextreme-angular';
+import DataSource from 'devextreme/data/data_source';
 
 @Component({
   selector: 'app-properties-table',
@@ -52,6 +53,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
 
   readonly noPropValue = '-';
   readonly emptyString = '';
+  ds: DataSource;
 
   private measureUnitRegExMap: Map<MeasureUnit, any> = new Map<
     MeasureUnit,
@@ -384,9 +386,17 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
     }
     return measureUnit;
   }
-
   alertMe() {
     alert('hello');
+  }
+  abc(){
+    if(this.selectableProperties[0] == null){
+      this.showLoading(2);
+    }
+    else{
+      this.hideLoading(2);
+    }
+  
   }
 
   showLoading(b) {
@@ -394,5 +404,12 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
       'contentselectorworkspacenew-loading-screen'
     ) as HTMLCollectionOf<HTMLElement>;
     a[b].style.display = 'block';
+  }
+
+  hideLoading(b) {
+    let a = document.getElementsByTagName(
+      'contentselectorworkspacenew-loading-screen'
+    ) as HTMLCollectionOf<HTMLElement>;
+    a[b].style.display = 'none';
   }
 }
