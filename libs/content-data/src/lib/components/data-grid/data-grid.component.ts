@@ -1,6 +1,6 @@
 import { Component, OnInit} from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
-import { SearchResultsViewModel } from '../../models/search-view.model';
+import { ContentDataFacade } from '../../+state/content-data.facade';
 
 @Component({
   selector: 'mep-data-grid',
@@ -10,9 +10,9 @@ import { SearchResultsViewModel } from '../../models/search-view.model';
 export class DataGridComponent implements OnInit {
   // @ViewChild("btnSelectItem", { static: true }) btnSelectItem: DxButtonComponent;
   fittingEntryId: string;
-  searchResults: SearchResultsViewModel[];
+  searchResults = this.facade.allContentData$;
 
-  constructor(public sanitizer: DomSanitizer) { }
+  constructor(public sanitizer: DomSanitizer, private facade: ContentDataFacade) { }
 
   ngOnInit() {
     // this.btnSelectItem.disabled = true;

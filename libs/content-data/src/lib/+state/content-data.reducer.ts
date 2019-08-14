@@ -1,5 +1,6 @@
 import { ContentDataAction, ContentDataActionTypes } from './content-data.actions';
 import { SearchResultsViewModel } from '../models/search-view.model';
+import { FittingDataFilter } from '../models/fitting-data-filter.model';
 
 export const CONTENTDATA_FEATURE_KEY = 'contentData';
 
@@ -13,8 +14,8 @@ export const CONTENTDATA_FEATURE_KEY = 'contentData';
 /* tslint:disable:no-empty-interface */
 
 export interface ContentDataState {
-  searchTerm: string;
   list: SearchResultsViewModel[]; // list of ContentData; analogous to a sql normalized table
+  showSearchResults: boolean;
   selectedId?: string | number; // which ContentData record has been selected
   loaded: boolean; // has the ContentData list been loaded
   error?: any; // last none error (if any)
@@ -25,8 +26,8 @@ export interface ContentDataPartialState {
 }
 
 export const initialState: ContentDataState = {
-  searchTerm: '',
   list: [],
+  showSearchResults: false,
   loaded: false,
 };
 
@@ -36,7 +37,8 @@ export function contentDataReducer(state: ContentDataState = initialState, actio
       state = {
         ...state,
         list: action.payload,
-        loaded: true
+        loaded: true,
+        showSearchResults: true
       };
       break;
     }

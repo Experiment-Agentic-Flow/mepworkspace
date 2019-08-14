@@ -1,5 +1,5 @@
 <div style="text-align: center">
-  <dx-data-grid #bdGridView id="bdGridView" [dataSource]="searchResults" keyExpr="fittingEntryID" [allowColumnReordering]="true"
+  <dx-data-grid #bdGridView id="bdGridView" [dataSource]="searchResults | async" keyExpr="fittingEntryID" [allowColumnReordering]="true"
     [allowColumnResizing]="true" [rowAlternationEnabled]="false" twoWayBindingEnabled="true" [filterSyncEnabled]="true"
     (onRowClick)="rowClicked($event)" [hoverStateEnabled]="true" noDataText="No results found" [columnAutoWidth]="true">
     <dxo-selection mode="single"></dxo-selection>
