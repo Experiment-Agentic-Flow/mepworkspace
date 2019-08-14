@@ -1,0 +1,17 @@
+<div class="contanier" [style.height]="gridContainerHeight" style="overflow:auto; margin: 0px 15px;">
+  <div class="row align-items-center w-100 cost-type-rows m-0" *ngFor="let group of levelGroup">
+    <div *ngFor="let level of group.childrenLevels" class="col-12 w-100 p-0">
+      <wbs-item-row
+        #wbsItemRow
+        class="w-100"
+        [id]="'wbs-item-row-' + level.name"
+        [wbs]="level"
+        [wbsLevel]="level"
+        [moreMenuItems]="moreMenuItems"
+        (onMoreMenu)="moreClicked($event, level)"
+        (childLevels)="childLevelsEventHander($event)"
+      >
+      </wbs-item-row>
+    </div>
+  </div>
+</div>

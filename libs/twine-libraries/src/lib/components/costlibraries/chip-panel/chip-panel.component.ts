@@ -48,11 +48,22 @@ export class ChipPanelComponent {
         return this._isAdding;
     }
 
+    // TODO: Use panel service?
     @Input() set chipIdAdded(id: string){
         if (id){
             let item = this.itemsSource.firstOrDefault(it => it.id == id);
             if (item)
                 this.addChipNoNameCheck(item);
+        }
+    }
+
+    @Input() set chipIdRemoved(id: string){
+        if (id) {
+            const itemId = `${this.id}-${id}`;
+            const item = this.items.firstOrDefault(i => i.id === itemId);
+            if (item) {
+                this.items.remove(item);
+            }
         }
     }
 
@@ -82,8 +93,7 @@ export class ChipPanelComponent {
 
     add() {
         this._isAdding = true;
-        if (this.expando.canExpand)
-            this.expando.isExpanded = true;
+        this.expando.isExpanded = true;
         this.onBeginAdd.emit();
     }
 
