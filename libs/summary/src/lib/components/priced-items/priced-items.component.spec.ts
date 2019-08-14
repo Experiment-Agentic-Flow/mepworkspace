@@ -487,8 +487,6 @@ describe('Priced items component', () => {
       // Assert
       expect(expandSpy).toHaveBeenCalledTimes(2);
 
-      console.log(expandSpy.calls.allArgs());
-
       expect<string[][]>(expandSpy.calls.allArgs()).toEqual([
         [['grouped-row-1']],
         [['grouped-row-1', 'grouped-row-2']]
