@@ -246,7 +246,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   }
 
   updateCostCenter(chipItem: ChipItem) {
-    let item = this.costCenters.firstOrDefault(i => i.id == chipItem.id); 
+    let item = this.costCenters.firstOrDefault(i => i.id === chipItem.id); 
     if(item){
       item.id=chipItem.text;
       item.name = chipItem.text;
@@ -254,14 +254,13 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   }
 
   removeCostCenter(chipItem: ChipItem) {
-    // tslint:disable-next-line: triple-equals
-    let item = this.costCenters.firstOrDefault(i => i.name == chipItem.text);
+    // Must check id since text may change
+    let item = this.costCenters.firstOrDefault(i => i.id === chipItem.id);
     this.costCenters.remove(item);
   }
 
   removeEditCostCenter(chipItem: ChipItem) {
-    // tslint:disable-next-line: triple-equals
-    let item = this.costCenters.firstOrDefault(i => i.id == chipItem.id);
+    let item = this.costCenters.firstOrDefault(i => i.id === chipItem.id);
     if ((chipItem.isSelected = true)) return this.costCenters.remove(item);
   }
 
