@@ -26,7 +26,7 @@
       </div>
       <div id="wbs-box" class="row w-100 ml-0 mr-0" style="margin-top: 68px;">
         <chip-wbsbox
-          id="cl-wizard-wbs"
+          [id]="'cl-wizard-wbs'"
           [config]="wizardWbsChipConfig"
           [multiple]="true"
           [itemsSource]="systemWbses | async"
@@ -68,7 +68,7 @@
       <div *ngIf="enableOrDisableButtons" class="flexColumnContainer">
         <chip-wbsbox
           #costCenter
-          id="cl-wizard-costcenter"
+          [id]="'cl-wizard-costcenter'"
           [isReadOnly]="false"
           [isVisible]="true"
           [maxLength]="30"
