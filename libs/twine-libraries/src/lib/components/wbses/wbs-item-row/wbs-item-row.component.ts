@@ -363,9 +363,9 @@ export class WbsItemRowComponent implements OnInit {
     else{
     switch (levelNo) {
         case 1:
-            return 'rgb(237, 237, 241)';
+            return '#EAEAEF';
         default:
-            return 'rgba(187, 176, 175, 0)';
+            return '#F3F3F7';
     }}
 }
 
@@ -403,7 +403,7 @@ export class WbsItemRowComponent implements OnInit {
 
   getPaddingBasedOnLevels(levelNo: number): number {
     let indexLevelNo = levelNo + 1;
-    return indexLevelNo * 4;
+    return indexLevelNo * 5;
   }
 }
 
