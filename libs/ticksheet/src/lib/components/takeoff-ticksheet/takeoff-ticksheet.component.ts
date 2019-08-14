@@ -11,8 +11,8 @@ import {
   SimpleChange
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
-import { takeWhile, map, withLatestFrom, tap, filter, switchMap, take } from 'rxjs/operators';
-import { combineLatest, Observable, of } from 'rxjs';
+import { takeWhile, map, withLatestFrom, filter, switchMap } from 'rxjs/operators';
+import { combineLatest, Observable } from 'rxjs';
 
 import {
   ToolsService,
@@ -20,7 +20,6 @@ import {
   EstimatesFacade,
   TakeoffPartView,
   CanvasCommand,
-  TicksheetService,
   PicklistsFacade,
   FlatSystemsView,
   AuditTrailRecord,
@@ -29,8 +28,8 @@ import {
   TakeoffFacade,
   TakeoffViewModel,
   TakeoffService,
-  ContentDataService
 } from '@hcworkspace/persist';
+import { ContentDataService } from '@hcworkspace/content-data';
 
 import { NewJobItemViewModel, CustomSizeViewModel } from '@hcworkspace/persist';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -204,19 +203,19 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   bindHotkeys() {
-      this.hotkeysService.add(
-        new Hotkey(
-          'esc',
-          (event: KeyboardEvent, combo: string): ExtendedKeyboardEvent => {
-            const e: ExtendedKeyboardEvent = event;
-            e.returnValue = false; // Prevent bubbling
-            this.cancelEdit();
-            return e;
-          },
-          undefined,
-          'cancel run'
-        )
-      );  
+    this.hotkeysService.add(
+      new Hotkey(
+        'esc',
+        (event: KeyboardEvent, combo: string): ExtendedKeyboardEvent => {
+          const e: ExtendedKeyboardEvent = event;
+          e.returnValue = false; // Prevent bubbling
+          this.cancelEdit();
+          return e;
+        },
+        undefined,
+        'cancel run'
+      )
+    );
   }
 
   monitorTicksheetCollapse() {
@@ -231,7 +230,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         }
 
         // Scroll to editing row (needed timeout for DevExtreme)
-        setTimeout(x => {
+        setTimeout(() => {
           if ($(".dx-edit-row").length > 0) {
             $(".dx-scrollable-container").scrollTop($(".dx-edit-row").position().top || 0)
           }
@@ -552,7 +551,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   onQuantityChanged(data: any, data2: any): void {
-   data.setValue(data2);
+    data.setValue(data2);
     this.userQuantityEdit = true;
   }
   setMaterialValue(rowData: any, value: any): void {
@@ -652,7 +651,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   onCancelCustomSize(e) {
     this.addCustomSizeVisible = false;
-    this.tickSheetDataGrid.instance.cellValue(this.currentRowIndexOnEdit, 'sizeId', this.currentSizeOnEdit.tag === true ? 'No Size': this.currentSizeOnEdit);
+    this.tickSheetDataGrid.instance.cellValue(this.currentRowIndexOnEdit, 'sizeId', !this.currentSizeOnEdit ? 'No Size' : this.currentSizeOnEdit);
     this.saveData(); //without this, weird things happen when end user selects esc key
     this.loadingEvent.emit(false);
   }
@@ -741,6 +740,15 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.isGridClicked = this.isEditing = true;
     event.component.editRow(event.rowIndex);
     if (event.rowType !== 'data') return;
+  }
+
+  //devnote: why we could not use onKeyPress; it was not catching '-'; minus key
+  //https://stackoverflow.com/questions/4843472/javascript-listener-keypress-doesnt-detect-backspace
+  onKeyDown(e) {
+    if (!/[0-9.]/.test(e.event.key)) {
+      this.cancelEdit();
+      e.event.preventDefault();
+    }
   }
 
   ngOnDestroy() {

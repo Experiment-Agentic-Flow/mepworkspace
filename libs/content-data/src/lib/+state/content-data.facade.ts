@@ -5,7 +5,7 @@ import { select, Store } from '@ngrx/store';
 import { ContentDataPartialState } from './content-data.reducer';
 import { contentDataQuery } from './content-data.selectors';
 import { LoadContentData } from './content-data.actions';
-import { FittingDataFilter } from '@hcworkspace/persist';
+import { FittingDataFilter } from '../models/fitting-data-filter.model';
 
 @Injectable()
 export class ContentDataFacade {

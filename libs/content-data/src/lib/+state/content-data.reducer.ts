@@ -1,6 +1,5 @@
 import { ContentDataAction, ContentDataActionTypes } from './content-data.actions';
-import { SearchResultsViewModel } from 'libs/persist/src/lib/ticksheet/models/searchView-model';
-import { FittingDataFilter } from '@hcworkspace/persist';
+import { SearchResultsViewModel } from '../models/search-view.model';
 
 export const CONTENTDATA_FEATURE_KEY = 'contentData';
 

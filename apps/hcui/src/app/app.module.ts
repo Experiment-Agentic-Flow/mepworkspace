@@ -1,4 +1,3 @@
-import { LuckinsModule } from '@hcworkspace/luckinsmodule';
 import { LicenseModule } from '@hcworkspace/license';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
@@ -43,10 +42,10 @@ import { PicklistNavigationService } from '@hcworkspace/picklist';
 import { NavigationService } from './services/navigation.service';
 import { SummaryStateService } from './module-services/summary-state.service';
 import { ApierrorComponent } from './apierror/apierror.component';
-import { ContentDataModule } from '@hcworkspace/content-data';
-
-const browserWindow = window || {};
-const env = browserWindow['__environment'] || {}
+import { luckinsConfig } from './module-configs/luckinsConfig';
+import { ContentDataStateService } from './module-services/content-data-state.service';
+import { StateService as ContentDataStateServiceInterface, ContentDataModule } from '@hcworkspace/content-data';
+import { LuckinsModule } from '@hcworkspace/luckinsmodule';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent],
@@ -54,6 +53,7 @@ const env = browserWindow['__environment'] || {}
     DrawingsResolverService,
     { provide: SummaryStateServiceInterface, useExisting: SummaryStateService },
     { provide: DrawingStateServiceInterface, useExisting: DrawingsStateService },
+    { provide: ContentDataStateServiceInterface, useExisting: ContentDataStateService },
     {
       provide: PicklistNavigationService,
       useExisting: NavigationService
@@ -69,10 +69,10 @@ const env = browserWindow['__environment'] || {}
     AuthenticateModule,
     EstimatesModule,
     TakeoffModule,
-    ContentDataModule,
     DrawingsModule.forRoot(drawingsConfig),
     TicksheetModule,
     AdminpicklistModule,
+    LuckinsModule.forRoot(luckinsConfig),
     SummaryModule.forRoot(summaryConfig),
     CloseoutModule,
     PicklistModule,
@@ -81,6 +81,7 @@ const env = browserWindow['__environment'] || {}
     LoggerModule.forRoot(loggerConfig),
     PersistModule.forRoot(persistConfig),
     LicenseModule,
+    ContentDataModule,
     StoreModule.forRoot (reducers, {metaReducers} ),
     EffectsModule.forRoot([OrchestrationEffects]),
     StoreRouterConnectingModule.forRoot(),
