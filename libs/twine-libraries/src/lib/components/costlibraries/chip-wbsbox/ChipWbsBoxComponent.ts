@@ -64,6 +64,9 @@ export class ChipWbsBoxComponent {
 
   @Output() selectedWbs = new EventEmitter();
 
+  // Shortcuts
+  private inputId: string;
+
   constructor(private changeDetectionRef: ChangeDetectorRef) {
     this.textInput = new TextInputLogic();
     this.textInput.validatorBlur = () => this.validateNameBlur();
@@ -72,6 +75,7 @@ export class ChipWbsBoxComponent {
 
   ngOnInit(): void {
     this.placeHolderCache = this.placeHolder;
+    this.inputId = this.id + "-input";
   }
 
   ngAfterViewChecked() {
@@ -126,26 +130,39 @@ export class ChipWbsBoxComponent {
       this.items.remove(item);
       this.placeHolderText();
       this.calculateWidth();
-
-      if (this.textInput.errorCode === 'FieldDataError_CostCenterAlreadyExists' &&
-          this.items.any(item => item.text.toLocaleLowerCase() === item.text.toLocaleLowerCase())) {
-            // Clear error
-            this.textInput.errorCode = '';
-            this.onErrorValidator.emit(false);
-      }
+      this.checkClearDuplicateError();
     }
     if (this.onCostcenterRemove) {
       this.onCostcenterRemove.emit(item);
     }
   }
 
+  private checkClearDuplicateError() {
+    if (this.textInput.errorCode !== 'FieldDataError_CostCenterAlreadyExists') return;
+
+    if (this.items.length > 1) {
+      const first = this.items[0];
+      const ln = first.text.toLocaleLowerCase();
+
+      for (let i = 1; i < this.items.length; i++){
+        if (ln === this.items[i].text.toLocaleLowerCase()) {
+          return;
+        }
+      }
+    }
+    
+    // Clear error
+    this.textInput.errorCode = '';
+    this.onErrorValidator.emit(false);
+  }
+
   removeEditingChip(chipId: string) {
     const item = this.items.firstOrDefault(i => i.id == chipId);
     if (item) {
-      console.log(`TODO: Handle removed chip ${chipId}`);
       this.items.remove(item);
       this.placeHolderText();
       this.calculateWidth();
+      this.checkClearDuplicateError();
     }
     if (this.onEditCostCenterRemove) {
       this.onEditCostCenterRemove.emit(item);
@@ -170,7 +187,7 @@ export class ChipWbsBoxComponent {
   }
 
   calculateWidth() {
-    let elem = document.getElementById('textInput') as HTMLInputElement;
+    let elem = document.getElementById(this.inputId) as HTMLInputElement;
     if (this.textInput.value && this.textInput.value.length > 0) {
       elem.style.width = elem.value.length + 5 + 'ch';
     } else {
@@ -257,35 +274,35 @@ export class ChipWbsBoxComponent {
   setReadOnlyOnFocusIEFix(newFocusState: boolean) {
     // For ellipsis input to work on Edge
     // https://github.com/OfficeDev/office-ui-fabric-react/issues/831
-    const input = document.getElementById(this.id) as HTMLInputElement;
-    input.readOnly = !newFocusState || this.isReadOnly;
+    const input = document.getElementById(this.inputId) as HTMLInputElement;
+    if (input)
+      input.readOnly = !newFocusState || this.isReadOnly;
   }
 
-  onFocus(event) {
+  onFocus() {
     this.setReadOnlyOnFocusIEFix(true);
     this.textInput.focused = true;
     this.OnFocusEvent.emit();
   }
 
-  onFocusOut(event) {
-    {
-      this.inputBlur();
-      if (!this.textInput.hasError) {
-        this.editCompleted(event);
-        if (this.escapeKeyReverts) this.textInput.commitChanges();
+  onFocusOut() {
+    this.inputBlur();
+    if (!this.textInput.hasError) {
+      this.editCompleted(event);
+      if (this.escapeKeyReverts) this.textInput.commitChanges();
 
-        this.setReadOnlyOnFocusIEFix(false);
+      this.setReadOnlyOnFocusIEFix(false);
+    } else {
+      if (this.restoreFocusOnError) {
+        setTimeout(() => {
+          const input = document.getElementById(this.inputId) as HTMLInputElement;
+          if (input) input.focus();
+        }, 10);
       } else {
-        if (this.restoreFocusOnError) {
-          setTimeout(() => {
-            const input = document.getElementById(this.id) as HTMLInputElement;
-            if (input) input.focus();
-          }, 10);
-        } else {
-          this.setReadOnlyOnFocusIEFix(false);
-        }
+        this.setReadOnlyOnFocusIEFix(false);
       }
     }
+
     if (!this.textInput.hasError) {
       this.textInput.focused = false;
     }
