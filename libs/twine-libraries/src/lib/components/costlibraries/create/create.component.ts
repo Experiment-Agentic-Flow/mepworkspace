@@ -362,8 +362,13 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     // previously created libraries when you subscribe (or undefined).
     // We really just want to create and get the returned Id, so I just
     // switched to use the service directly.
+    // DW:TEST - Remove when done
+    console.log(`Creating CL ${cl.name} w/ CC: `, cl.costCenterNames)
     this.costLibraryService.createCostLibrary(cl).subscribe(
-      data => this.router.navigate([`/libraries/costs/${data.id}`]),
+      data => {
+        console.log(`Created CL ${data.name} w/ CC: id=${data.id}`, data.costCenterNames)
+        this.router.navigate([`/libraries/costs/${data.id}`]);
+      },
       error => {
         if(error.status === 409){
           this.name.errorCode = 'FieldDataError_CostLibraryAlreadyExists' ;

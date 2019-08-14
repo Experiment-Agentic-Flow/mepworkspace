@@ -6,7 +6,7 @@ import { HttpModule } from "@angular/http";
 import { MatIconModule } from "@angular/material/icon";
 import { WjGridModule } from "wijmo/wijmo.angular2.grid";
 import { WjInputModule } from "wijmo/wijmo.angular2.input";
-import { LoadingModule } from "ngx-loading";
+import { NgxLoadingModule } from "ngx-loading";
 
 import { CommonComponentsModule } from "../../common/components/CommonComponentsModule";
 import { DragDropModule } from "@angular/cdk/drag-drop";
@@ -56,7 +56,7 @@ export const librariesRoutes = [
         TwineCommonModule,
         EstimatingModule,
         RouterModule,
-        LoadingModule,
+        NgxLoadingModule,
         ScrollingModule,
         ScrollDispatchModule,
         DragDropModule
