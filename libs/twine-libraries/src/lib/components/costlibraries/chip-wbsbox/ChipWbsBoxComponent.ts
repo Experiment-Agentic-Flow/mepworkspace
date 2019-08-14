@@ -126,26 +126,39 @@ export class ChipWbsBoxComponent {
       this.items.remove(item);
       this.placeHolderText();
       this.calculateWidth();
-
-      if (this.textInput.errorCode === 'FieldDataError_CostCenterAlreadyExists' &&
-          this.items.any(item => item.text.toLocaleLowerCase() === item.text.toLocaleLowerCase())) {
-            // Clear error
-            this.textInput.errorCode = '';
-            this.onErrorValidator.emit(false);
-      }
+      this.checkClearDuplicateError();
     }
     if (this.onCostcenterRemove) {
       this.onCostcenterRemove.emit(item);
     }
   }
 
+  private checkClearDuplicateError() {
+    if (this.textInput.errorCode !== 'FieldDataError_CostCenterAlreadyExists') return;
+
+    if (this.items.length > 1) {
+      const first = this.items[0];
+      const ln = first.text.toLocaleLowerCase();
+
+      for (let i = 1; i < this.items.length; i++){
+        if (ln === this.items[i].text.toLocaleLowerCase()) {
+          return;
+        }
+      }
+    }
+    
+    // Clear error
+    this.textInput.errorCode = '';
+    this.onErrorValidator.emit(false);
+  }
+
   removeEditingChip(chipId: string) {
     const item = this.items.firstOrDefault(i => i.id == chipId);
     if (item) {
-      console.log(`TODO: Handle removed chip ${chipId}`);
       this.items.remove(item);
       this.placeHolderText();
       this.calculateWidth();
+      this.checkClearDuplicateError();
     }
     if (this.onEditCostCenterRemove) {
       this.onEditCostCenterRemove.emit(item);
