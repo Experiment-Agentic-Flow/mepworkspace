@@ -1,19 +1,17 @@
 import { Injectable } from '@angular/core';
 import { CanActivate } from '@angular/router';
 import { EstimatesFacade } from '@hcworkspace/persist';
+import { Observable } from 'rxjs';
+import { take, map } from 'rxjs/operators';
 
 @Injectable()
 export class EstimatesGuard implements CanActivate {
 
     constructor(private estimatesFacade: EstimatesFacade) { }
 
-    canActivate(): boolean {
-        let validEstimate = false
-        if (this.estimatesFacade) {
-            this.estimatesFacade.selectedEstimates$.subscribe(data => {
-               validEstimate = data !== undefined;
-            })
-        }
-        return validEstimate;
+    canActivate(): Observable<boolean> {
+        return  this.estimatesFacade.selectedEstimates$.pipe(take(1), map((data) => {
+           return data !== undefined;
+        }));
     }
 }

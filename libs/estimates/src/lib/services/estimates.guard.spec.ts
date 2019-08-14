@@ -6,42 +6,50 @@ import { Observable, of } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('Estimates Guard', () => {
-  let subject: EstimatesGuard;
-  let actions$: Observable<any> = <any>{ };
+    let subject: EstimatesGuard;
+    let actions$: Observable<any> = <any>{};
 
-  beforeEach(() => {
+    beforeEach(() => {
 
-    const estimatesFacadeStub = <any>{
-      get selectedEstimates$() { return of([]); },
-    };
+        const estimatesFacadeStub = <any>{
+            get selectedEstimates$() { return of([]); },
+        };
 
-    TestBed.configureTestingModule({
-      
-      providers: [
-        EstimatesGuard,
-        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
-        provideMockActions(() => actions$)
-      ]
+        TestBed.configureTestingModule({
+
+            providers: [
+                EstimatesGuard,
+                { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+                provideMockActions(() => actions$)
+            ]
+        });
+
+        subject = TestBed.get(EstimatesGuard);
     });
+    it('should ...', inject([EstimatesGuard], (guard: EstimatesGuard) => {
+        expect(guard).toBeTruthy();
+    }));
 
-    subject = TestBed.get(EstimatesGuard);
-  });
-  it('should ...', inject([EstimatesGuard], (guard: EstimatesGuard) => {
-    expect(guard).toBeTruthy();
-  }));
+    it('should activate, when estimate is loaded', async () => {
+        const estimatesFacade = TestBed.get(EstimatesFacade);
 
-  it('should activate, when estimate is loaded', async() => {
-    const estimatesFacade = TestBed.get(EstimatesFacade);
+        spyOnProperty(estimatesFacade, 'selectedEstimates$').and.returnValue(of({}));
 
-    spyOnProperty(estimatesFacade, 'selectedEstimates$').and.returnValue(of({}))
-    expect(subject.canActivate()).toEqual(true);
-  })
+        const emits = [];
+        subject.canActivate().subscribe(result =>  emits.push(result));
 
-  it('should not activate, when no estimate loaded', async() => {
-    const estimatesFacade = TestBed.get(EstimatesFacade);
+        expect(emits).toEqual([true]);
+    })
 
-    spyOnProperty(estimatesFacade, 'selectedEstimates$').and.returnValue(of());
-    expect(subject.canActivate()).toEqual(false);
-  })
+    it('should not activate, when no estimate loaded', async () => {
+        const estimatesFacade = TestBed.get(EstimatesFacade);
+
+        spyOnProperty(estimatesFacade, 'selectedEstimates$').and.returnValue(of());
+
+        const emits = [];
+        subject.canActivate().subscribe(result => emits.push(result));
+
+        expect(emits).toEqual([false]);
+    })
 
 });
