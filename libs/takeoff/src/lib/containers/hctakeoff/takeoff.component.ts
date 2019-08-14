@@ -1,5 +1,5 @@
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { SettingsService } from '../../services/settings.service';
 import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
@@ -18,6 +18,7 @@ import { DrawingsFacade, Scale } from '@hcworkspace/drawings';
 
 @Component({
   selector: 'mep-takeoff',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './takeoff.component.html',
   styleUrls: ['./takeoff.component.scss']
 })
@@ -376,6 +377,9 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.cancelRunCallBack:
         if (this.activeCommandId) {
           this.clearActiveCommand(this.activeCommandId);
+        }
+        if(event.data.groupId){
+          this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, event.data.groupId);
         }
         this.clearNotificationMessage();
         notify('Run cancelled', 'info', 2000);
