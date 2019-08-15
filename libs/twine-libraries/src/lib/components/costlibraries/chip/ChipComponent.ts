@@ -17,7 +17,7 @@ export class BaseChipConfig {
   readonly isReadOnly: boolean;
   // For Action only
   readonly useBsDropdown: boolean;
-
+  
   protected constructor(chipType: ChipTypes, isReadOnly: boolean, useBsDropdown: boolean, canFilter: boolean) {
     this.chipType = chipType;
     this.canFilter = canFilter;
@@ -33,7 +33,6 @@ export class BaseChipConfig {
 export class InputChipConfig extends BaseChipConfig {
   // Default; caller provides right one
   maxLength = 30;
-  // TODO: Right button title
   itemExists: ((item: ChipItem) => boolean) = undefined;
 
   constructor(isReadOnly: boolean, canFilter: boolean = false) {
@@ -83,6 +82,7 @@ export class ChipItem {
   showRightIcon = false;
   leftIcon: string;
   rightIcon: string;
+  // TODO: Right button title
 
   constructor(id: string, text: string, config: BaseChipConfig) {
     this.id = id;
@@ -411,8 +411,10 @@ export class ChipComponent implements AfterViewChecked {
       const exists = t1.itemExists(this.item);
       if (!exists) {
         if (t1.chipItemError && t1.chipItemError.code === 'FieldDataError_CostCenterAlreadyExists') {
+          // Clear error
           t1.chipItemError = { code: '' };
         } else {
+          // Don't emit
           t1.chipItemError = undefined;
         }
 
@@ -420,6 +422,7 @@ export class ChipComponent implements AfterViewChecked {
         this.isEditing = false;
         setTimeout(() => this.getWidth(), 250);
       } else {
+        // Raise error
         t1.textInput.errorCode = 'FieldDataError_CostCenterAlreadyExists';
         t1.chipItemError = { code: t1.textInput.errorCode };
       }

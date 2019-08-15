@@ -242,7 +242,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   addCostCenter(value: string, costcenter: ChipWbsBoxComponent) {
     let center: CostCenter = { id: value, name: value };
     this.costCenters.push(center);
-    costcenter.addChip(center, true);
+    costcenter.addChip(center);
   }
 
   updateCostCenter(chipItem: ChipItem) {
@@ -271,9 +271,10 @@ export class CreateComponent implements OnInit, AfterViewChecked {
       return false;
     }
     if (this.costLibrary && this.name.dirty) {
-      let nameInUse = this.costLibrary.any(p => p.name.toLowerCase() === this.name.value.toLowerCase());
-      this.name.errorCode = nameInUse ? 'FieldDataError_CostLibraryAlreadyExists' : '';
-      //this.name.errorArgs = { assetType: this.nomenclatureAssetTypeCostLibrary };
+      if (this.costLibrary.any(p => p.name.toLowerCase() === this.name.value.toLowerCase())) {
+        this.name.errorCode = 'FieldDataError_CostLibraryAlreadyExists';
+        return false;
+      }
     }
     return true;
   }
@@ -351,11 +352,8 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     // previously created libraries when you subscribe (or undefined).
     // We really just want to create and get the returned Id, so I just
     // switched to use the service directly.
-    // DW:TEST - Remove when done
-    console.log(`Creating CL ${cl.name} w/ CC: `, cl.costCenterNames)
     this.costLibraryService.createCostLibrary(cl).subscribe(
       data => {
-        console.log(`Created CL ${data.name} w/ CC: id=${data.id}`, data.costCenterNames)
         this.router.navigate([`/libraries/costs/${data.id}`]);
       },
       error => {
