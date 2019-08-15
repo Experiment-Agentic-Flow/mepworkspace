@@ -410,8 +410,7 @@ export class ChipWbsBoxComponent {
     if (!(this.cssBorderBottom && !this.textInput.focused)) {
       this.cssBorderBottom = this.textInput.borderBottom;
     } else {
-      //DW:TEST
-      //this.cssBorderBottom = 'white';
+      this.cssBorderBottom = 'white';
     }
   }
 
