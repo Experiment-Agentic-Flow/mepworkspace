@@ -46,9 +46,8 @@
     padding-left: 16px;
     margin-left: 10px;
     height: 40px;
-    width: auto;
-    min-width: 30px;
     width: 100%;
+    min-width: 30px;
     max-width: 100%;
     color: #363545;
     font-size: 16px;
