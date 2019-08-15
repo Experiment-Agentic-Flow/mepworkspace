@@ -40,6 +40,8 @@ export class RestEstimateService {
   }
 
   createEstimate(estimate: Estimate): Observable<Estimate> {
+    console.log("create estimate");
+    console.log(estimate);
     return this.httpClient.post<Estimate>(this.env.estimateURI + '/estimate', estimate).pipe(
 
       catchError(this.handleError('createEstimate', estimate))

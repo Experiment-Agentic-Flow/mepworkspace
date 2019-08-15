@@ -31,9 +31,14 @@ const getSelectedEstimate = createSelector(
   getAllEstimates,
   getSelectedId,
   (estimates, id) => {
-    const result = estimates.find(it => it['id'] === id);
+    const result = estimates.find(it => it['id'] === id);    
     return result ? Object.assign({}, result) : undefined;
   }
+);
+
+const getSelectedEstimatePhysicalDrawings = createSelector(
+  getSelectedEstimate,
+  estimate => estimate.physicalDrawings !== undefined ? estimate.physicalDrawings : []
 );
 
 const getSelectedEstimateMeasurementSystem = createSelector(
@@ -51,5 +56,6 @@ export const estimatesQuery = {
   getAllEstimates,
   getSelectedId,
   getSelectedEstimate,
+  getSelectedEstimatePhysicalDrawings,
   getSelectedEstimateMeasurementSystem
 };

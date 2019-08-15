@@ -3,7 +3,6 @@ import { select, Store } from '@ngrx/store';
 import { EstimatesState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
 import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate } from './estimates.actions';
-import { skipUntil, filter, tap } from 'rxjs/operators';
 import { Estimate, DuplicateEstimateViewModel } from './models/estimate';
 
 @Injectable({
@@ -20,6 +19,8 @@ export class EstimatesFacade {
 
   selectedEstimateMeasurementSystem$ = this.store.pipe(select(estimatesQuery.getSelectedEstimateMeasurementSystem));
 
+  selectedEstimatePhysicalDrawings$ = this.store.select(estimatesQuery.getSelectedEstimatePhysicalDrawings);
+
   constructor(private store: Store<{ estimates: EstimatesState }>) {}
 
   loadAll() {
@@ -27,7 +28,8 @@ export class EstimatesFacade {
   }
 
   loadEstimate(id: string) {
-    // this.store.dispatch(new EstimateSelected(id));
+    console.log("FACADE Loadestimate");
+    this.store.dispatch(new LoadEstimate(id));
   }
 
   createEstimate(estimate: Estimate) {
@@ -42,7 +44,7 @@ export class EstimatesFacade {
     this.store.dispatch(new EstimateSelected(id));
   }
 
-  deleteEstimate(id: string){
+  deleteEstimate(id: string) {
     this.store.dispatch(new EstimateDelete(id));
   }
 

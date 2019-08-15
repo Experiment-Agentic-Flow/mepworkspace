@@ -3,7 +3,7 @@ import { DrawingsConfig } from './../../config/drawings.config';
 import { Drawing } from './../../models/drawing-model';
 import { Component, OnInit, OnDestroy, Output, EventEmitter, Input } from '@angular/core';
 import { Observable, combineLatest, BehaviorSubject, of } from 'rxjs';
-import { map, takeWhile, tap } from 'rxjs/operators';
+import { map, takeWhile, tap, take } from 'rxjs/operators';
 import { FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/drawings';
 import { watch } from "rxjs-watcher";
 import { StateService } from '../../application-services/state.service';
@@ -32,7 +32,8 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
 
   @Output() drawingSelectedEvent = new EventEmitter<any>();
 
-  constructor(private config: DrawingsConfig, private drawingsFacade: DrawingsFacade, private stateService: StateService) { }
+  constructor(private config: DrawingsConfig, private drawingsFacade: DrawingsFacade, 
+    private stateService: StateService) { }
 
   get headers$(): Observable<{ Authorization: string }> {
     return this.stateService.accessToken$.pipe(map(token => ({ Authorization: `Bearer ${token}` })));
@@ -84,6 +85,14 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
 
   onUploadNewDrawing() {
     this.popupVisible = true;
+  }
+
+  savePhysicalDrawings(physicalDrawings){
+    this.stateService.selectedEstimate$.pipe(take(1)).subscribe((estimate) => {
+      const updatedEstimate = { ...estimate, physicalDrawings: physicalDrawings};
+      console.log(updatedEstimate);
+      this.stateService.saveEstimate(updatedEstimate);
+    });  
   }
 
   onDrawingChanged(event) {
