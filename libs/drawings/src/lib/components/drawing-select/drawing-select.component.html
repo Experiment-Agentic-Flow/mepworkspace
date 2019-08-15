@@ -15,16 +15,14 @@
 
       <div *featureToggle="'TruEst_Drawings_PhysicalDrawingList'">
         <div *ngIf="manageDrawings" style="text-align: left">
-          <a [routerLink]="" (click)="showManageDrawings$.next(true)" data-test="manage-drawings-option">Manage Drawing List</a>
+          <a [routerLink]="" (click)="showManageDrawings$.next(true)" data-test="manage-drawings-option">Manage Drawing ListYY</a>
         </div>
       </div>
     </ng-template>
   </ng-select>
 
   <dx-popup [width]="800" [height]="600" [showTitle]="false" [dragEnabled]="false" [closeOnOutsideClick]="true" [(visible)]="popupVisible">
-
     <div *dxTemplate="let data of 'content'" class="allowScrolling">
-
       <div class="card my-5 mx-auto upload-card">
         <div class="card-body">
         <div class="row">
@@ -53,18 +51,17 @@
     </div>
   </dx-popup>
 
-  <dx-popup [width]="550" [height]="420" [showTitle]="true" title="Manage Drawing List" [dragEnabled]="false" [closeOnOutsideClick]="true" 
-    [showCloseButton]="false" [visible]="showManageDrawings$ | async" (onHidden)="showManageDrawings$.next(false)" data-test="manage-drawings-popup" >
+  <dx-popup [width]="550" [height]="420" [showTitle]="true" title="Manage Drawing Listxx" [dragEnabled]="false" [closeOnOutsideClick]="true"
+    [showCloseButton]="false" [visible]="showManageDrawings$ | async" (onHidden)="showManageDrawings$.next(false)" data-test="manage-drawings-popup">
       <div *dxTemplate="let data of 'content'" class="popup-content">
 
         <div class="popup-content-body">
-          <mep-manage-drawings></mep-manage-drawings>
+          <mep-manage-drawings 
+            (onSave)="savePhysicalDrawings($event)"
+            (onCancel)="showManageDrawings$.next(false)"
+          ></mep-manage-drawings>
         </div>
-          
-        <div class="popup-content-footer">
-            <dx-button class="btn btn-secondary --small" data-test="cancel-changes" text="Cancel" (onClick)="showManageDrawings$.next(false)"></dx-button>
-            <dx-button class="btn btn-primary --small" data-test="save-changes" text="Save"></dx-button>
-        </div>
+
       </div>
   </dx-popup>
 </feature-toggle-provider>

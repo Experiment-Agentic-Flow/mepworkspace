@@ -11,7 +11,7 @@ export enum LaborUnits
 export interface PhysicalDrawing {
   id: string;
   name: string;
-  code: string;
+  code?: string;
 }
 
 export interface Estimate {

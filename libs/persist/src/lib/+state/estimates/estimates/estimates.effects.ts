@@ -67,8 +67,8 @@ export class EstimatesEffects {
     {
       run: (action: LoadEstimate, state: EstimatesState) => {
         return combineLatest([this.restestimateService.getEstimate(action.payload), this.restestimateService.getFirstDrawingForEstimate(action.payload)]).pipe(
-          map(([estimate, draiwngThumb]) => {
-            estimate.firstDrawingThumbUri = draiwngThumb.thumbnailPath;
+          map(([estimate, drawingThumb]) => {
+            estimate.firstDrawingThumbUri = drawingThumb.thumbnailPath;
             return new LoadEstimateSuccess(estimate);
           })
         )
@@ -109,7 +109,9 @@ export class EstimatesEffects {
   editEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.EditEstimate, {
     run: (action: EditEstimate) => {
       // devote: createEstimate handles save and update
+      console.log(action.payload);
       return this.restestimateService.createEstimate(action.payload).pipe(
+        
         mapTo(new EstimateEdited())
       );
     },

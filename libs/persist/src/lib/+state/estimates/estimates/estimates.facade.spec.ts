@@ -112,6 +112,27 @@ describe('EstimatesFacade', () => {
       });
     });
 
+    describe('selectedEstimatePhysicalDrawings$', () => {
+      it('should provide the selected estimate physical Drawings from state', () => {
+
+        spyOn(store, 'select').and.callFake((selector) => {
+          if(selector === estimatesQuery.getSelectedEstimatePhysicalDrawings) { 
+            return of(['drawing1', 'drawing2']);
+          };
+
+          return EMPTY
+        });
+
+        const subject = new EstimatesFacade(store);
+
+        const emits = [];
+        subject.selectedEstimatePhysicalDrawings$.subscribe(val => {
+          emits.push(val);
+        });
+
+        expect(emits[0]).toEqual(['drawing1', 'drawing2']);
+      });
+    });
 
     /**
      * The initially generated facade::loadAll() returns empty array

@@ -337,6 +337,11 @@ describe('DrawingSelectComponent', () => {
         fixture.detectChanges();
         expect(fixture.debugElement.query(By.css("#upload-drawing"))).toBeTruthy();
       });
+
+      it('savePhysicalDrawings: should dispatch an action to save the updated estimate ', () => {
+      
+
+      });
     });
   });
 });
