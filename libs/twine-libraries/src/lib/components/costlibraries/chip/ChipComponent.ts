@@ -17,7 +17,7 @@ export class BaseChipConfig {
   readonly isReadOnly: boolean;
   // For Action only
   readonly useBsDropdown: boolean;
-
+  
   protected constructor(chipType: ChipTypes, isReadOnly: boolean, useBsDropdown: boolean, canFilter: boolean) {
     this.chipType = chipType;
     this.canFilter = canFilter;
@@ -33,14 +33,16 @@ export class BaseChipConfig {
 export class InputChipConfig extends BaseChipConfig {
   // Default; caller provides right one
   maxLength = 30;
-  // TODO: Right button title
+  itemExists: ((item: ChipItem) => boolean) = undefined;
 
   constructor(isReadOnly: boolean, canFilter: boolean = false) {
     super(ChipTypes.Input, isReadOnly, false, canFilter);
   }
 
   createChipItem(id: string, text: string) {
-    return new InputChipItem(id, text, this);
+    const item = new InputChipItem(id, text, this);
+    item.itemExists = this.itemExists;
+    return item;
   }
 }
 
@@ -80,9 +82,7 @@ export class ChipItem {
   showRightIcon = false;
   leftIcon: string;
   rightIcon: string;
-  // Temporary solution for bug MEPTW-363
-  // Values: true for input length > 30, false for length = 30 (correction for true case), undefined for no error
-  chipItemHasError?: boolean;
+  // TODO: Right button title
 
   constructor(id: string, text: string, config: BaseChipConfig) {
     this.id = id;
@@ -116,6 +116,10 @@ export class ChipItem {
 
 export class InputChipItem extends ChipItem {
   readonly textInput = new TextInputLogic();
+  itemExists: ((item: ChipItem) => boolean) = undefined;
+  // Temporary solution for bug MEPTW-363
+  // Values: true for input length > 30, false for length = 30 (correction for true case), undefined for no error
+  chipItemError: {code: string, args?: object | string[]} = undefined;
 
   constructor(id: string, text: string, config: BaseChipConfig) {
     super(id, text, config);
@@ -123,6 +127,8 @@ export class InputChipItem extends ChipItem {
     this.textInput.validatorKey = () => this.validateNameKey();
     // this.textInput.validatorBlur = () => this.validateNameBlur();
     this.textInput.value = this.text;
+    // Other will show my error
+    this.textInput.showError = false;
   }
 
   validateNameBlur(): boolean {
@@ -138,17 +144,17 @@ export class InputChipItem extends ChipItem {
 
   validateNameKey(): boolean {
     const ml = (this.config as InputChipConfig).maxLength;
-    if (this.textInput.value.trim().length > ml) {
+    if (this.textInput.value.length > ml) {
       this.textInput.errorCode = 'FieldDataError_FieldMustBe30Chars';
       this.textInput.errorArgs = { maxLength: ml };
-      this.chipItemHasError = true;
+      this.chipItemError = { code: this.textInput.errorCode, args: this.textInput.errorArgs};
       return false;
     }
-    else if (this.chipItemHasError == true && this.textInput.value.length == ml) {
-      this.chipItemHasError = false;
+    else if (this.chipItemError !== undefined && this.chipItemError.code.length > 0) {
+      this.chipItemError = {code: ''};
     }
-    else if (this.chipItemHasError == false && this.textInput.value.length < ml) {
-      this.chipItemHasError = undefined;
+    else if (this.chipItemError !== undefined && this.chipItemError.code.length == 0) {
+      this.chipItemError = undefined;
     }
     // if (this.textInput.value && this.textInput.value.trim() == "") {
     //     this.textInput.errorCode = "FieldDataError_FieldCannotBeEmpty";
@@ -286,8 +292,9 @@ export class ChipComponent implements AfterViewChecked {
   isEditing = false;
 
   ngAfterViewChecked() {
-    if (this.item.chipItemHasError != undefined) {
-      this.onErrorWhileEditing.emit(this.item.chipItemHasError);
+    const input = this.item as InputChipItem;
+    if (input && input.chipItemError != undefined) {
+      this.onErrorWhileEditing.emit(input.chipItemError);
     }
   }
 
@@ -395,14 +402,30 @@ export class ChipComponent implements AfterViewChecked {
   applyChanges() {
     let t1 = this.item as InputChipItem;
     this.item.text = t1.textInput.value.trim();
-    if (t1.textInput.value.length <= 0 || t1.textInput.value.trim() == '') {
+
+    if (this.item.text.length == 0) {
       this.onRemoveWhileEditing.next(this.item.id);
       this.isEditing = false;
-    } else if (t1.textInput.value.length > 0) {
+    } else {
       // Don't fire for Enter since focus out will do it
-      this.onSave.next(this.item);
-      this.isEditing = false;
-      setTimeout(() => this.getWidth(), 250);
+      const exists = t1.itemExists(this.item);
+      if (!exists) {
+        if (t1.chipItemError && t1.chipItemError.code === 'FieldDataError_CostCenterAlreadyExists') {
+          // Clear error
+          t1.chipItemError = { code: '' };
+        } else {
+          // Don't emit
+          t1.chipItemError = undefined;
+        }
+
+        this.onSave.next(this.item);
+        this.isEditing = false;
+        setTimeout(() => this.getWidth(), 250);
+      } else {
+        // Raise error
+        t1.textInput.errorCode = 'FieldDataError_CostCenterAlreadyExists';
+        t1.chipItemError = { code: t1.textInput.errorCode };
+      }
     }
   }
 
