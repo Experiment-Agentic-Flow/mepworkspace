@@ -81,7 +81,7 @@
           (onCostCenterUpdate)="updateCostCenter($event)"
           (onCostCenterRemove)="removeCostCenter($event)"
           (onEditCostCenterRemove)="removeEditCostCenter($event)"
-          (onErrorValidator)="errorCostCenter($event)"
+          (onErrorValidator)="hasCostCenterError = $event"
           placeHolder="Enter cost center or location names, and press Enter, or click Add new Cost Center/Location"
           style="width: 100%"
         >
