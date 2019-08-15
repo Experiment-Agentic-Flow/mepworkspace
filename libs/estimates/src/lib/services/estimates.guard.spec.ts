@@ -47,9 +47,10 @@ describe('Estimates Guard', () => {
         spyOnProperty(estimatesFacade, 'selectedEstimates$').and.returnValue(of());
 
         const emits = [];
-        subject.canActivate().subscribe(result => emits.push(result));
-
-        expect(emits).toEqual([false]);
+        subject.canActivate().subscribe(result => {
+            emits.push(result);
+            expect(emits).toEqual([false]);
+        });
     })
 
 });
