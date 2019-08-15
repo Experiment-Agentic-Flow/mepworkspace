@@ -28,7 +28,8 @@ describe('Estimates Reducer', () => {
       createdDate: new Date(),
       laborUnits: null,
       priceUpdateAvailable: null,
-      datePriceUpdateAvailable: new Date()
+      datePriceUpdateAvailable: new Date(),
+      physicalDrawings: []
     });
   });
 

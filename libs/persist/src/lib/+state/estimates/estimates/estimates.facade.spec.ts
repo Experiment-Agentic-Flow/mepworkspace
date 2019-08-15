@@ -11,7 +11,7 @@ import { NxModule } from '@nrwl/nx';
 
 import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
-import { EstimatesLoaded } from './estimates.actions';
+import { EstimatesLoaded, LoadEstimate } from './estimates.actions';
 
 import {
   EstimatesState,
@@ -51,7 +51,8 @@ describe('EstimatesFacade', () => {
       createdDate: new Date(),
       laborUnits: null,
       priceUpdateAvailable: null,
-      datePriceUpdateAvailable: new Date()
+      datePriceUpdateAvailable: new Date(),
+      physicalDrawings: []
     });
   });
 
@@ -135,6 +136,15 @@ describe('EstimatesFacade', () => {
       } catch (err) {
         done.fail(err);
       }
+    });
+
+    it('LoadEstimate should dispatch a load estimate action', () => {
+        const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+        
+        facade.loadEstimate('estimate-id');
+        const action = dispatchSpy.calls.first().args[0];
+  
+        expect(action).toEqual(jasmine.any(LoadEstimate));
     });
 
     /**

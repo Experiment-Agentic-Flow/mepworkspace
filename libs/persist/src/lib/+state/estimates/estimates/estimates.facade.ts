@@ -6,13 +6,12 @@ import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEs
 import { skipUntil, filter, tap } from 'rxjs/operators';
 import { Estimate, DuplicateEstimateViewModel } from './models/estimate';
 
-
 @Injectable({
   providedIn: 'root'
 })
 export class EstimatesFacade {
-
   loaded$ = this.store.pipe(select(estimatesQuery.getLoaded));
+
   allEstimates$ = this.store.pipe(select(estimatesQuery.getAllEstimates));
 
   selectedEstimateId$ = this.store.select(estimatesQuery.getSelectedId);
@@ -27,11 +26,15 @@ export class EstimatesFacade {
     this.store.dispatch(new LoadEstimates());
   }
 
+  loadEstimate(id: string) {
+    // this.store.dispatch(new EstimateSelected(id));
+  }
+
   createEstimate(estimate: Estimate) {
     this.store.dispatch(new CreateEstimate(estimate));
   }
 
-  editEstimate(estimate: Estimate){
+  editEstimate(estimate: Estimate) {
     this.store.dispatch(new EditEstimate(estimate));
   }
 

@@ -8,6 +8,7 @@ const getLoaded = createSelector(
   getEstimatesState,
   (state: EstimatesState) => state.loaded
 );
+
 const getError = createSelector(
   getEstimatesState,
   (state: EstimatesState) => state.error
@@ -20,10 +21,12 @@ const getAllEstimates = createSelector(
     return isLoaded ? state.estimateList : [];
   }
 );
+
 const getSelectedId = createSelector(
   getEstimatesState,
   (state: EstimatesState) => state.selectedId
 );
+
 const getSelectedEstimate = createSelector(
   getAllEstimates,
   getSelectedId,
@@ -32,6 +35,7 @@ const getSelectedEstimate = createSelector(
     return result ? Object.assign({}, result) : undefined;
   }
 );
+
 const getSelectedEstimateMeasurementSystem = createSelector(
   getAllEstimates,
   getSelectedId,
