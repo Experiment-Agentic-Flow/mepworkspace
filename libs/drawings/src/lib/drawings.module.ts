@@ -17,6 +17,7 @@ import {
   DxListModule,
   DxTextBoxModule,
   DxTooltipModule,
+  DxDataGridModule
 } from 'devextreme-angular';
 
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
@@ -63,6 +64,7 @@ export const drawingRoutes: Route[] = [
     DxTextBoxModule,
     DxTooltipModule,
     NgSelectModule,
+    DxDataGridModule,
     StoreModule.forFeature('drawings', drawingsReducer, { initialState: drawingsInitialState }),
     EffectsModule.forFeature([DrawingsEffects])
   ],

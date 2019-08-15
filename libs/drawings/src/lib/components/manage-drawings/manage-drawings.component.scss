@@ -1,0 +1,38 @@
+.drawings-list {
+  padding: 12px 24px 24px 24px;
+  background-color: #f9f9fb;
+  border: 1px solid #dedee0;
+  display: inline-block;
+  width: 100%;
+  height: 100%;
+}
+
+::ng-deep #btnAddDrawing {
+  border-radius: 8px;
+  border: 1px dashed #d0d0d7;
+  padding: 20px;
+  width: 100%;
+  height: 85px;
+  background-color: white;
+  color: #1f7bb5;
+  height: 70px;
+  padding: 12px;
+  margin-bottom: 8px;
+
+  & .dx-template-wrapper.dx-button-content {
+    font-weight: normal;
+    padding-top: 4px;
+  }
+
+  & span {
+    font-weight: normal;
+  }
+
+  &:hover {
+    background-color: gainsboro;
+  }
+}
+
+#btnAddDrawing:hover {
+  background-color: gainsboro;
+}

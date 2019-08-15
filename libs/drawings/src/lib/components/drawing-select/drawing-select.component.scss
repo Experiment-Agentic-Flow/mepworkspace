@@ -26,3 +26,9 @@
     flex-direction: row;
     justify-content: space-between;
 }
+
+::ng-deep .dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title .dx-toolbar-before {
+  margin: 0 auto;
+  text-align: center;
+  position: relative;
+}

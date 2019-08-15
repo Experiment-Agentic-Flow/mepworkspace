@@ -4,7 +4,6 @@ import { DataPersistence } from '@nrwl/nx';
 import { combineLatest } from 'rxjs'
 import { map, switchMap, mergeMap, mapTo } from 'rxjs/operators'
 import { EstimatesState } from './estimates.reducer';
-
 import { RestEstimateService } from '../../estimates/estimatesservices/rest-estimate.service';
 
 import {
@@ -137,7 +136,6 @@ export class EstimatesEffects {
     }
   );
 
-
   @Effect()
   duplicateEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.DuplicateEstimate, {
     run: (action: DuplicateEstimate, state: any) => {
@@ -157,5 +155,4 @@ export class EstimatesEffects {
       return new DuplicateEstimateError(error);
     }
   });
-
 }
