@@ -3,6 +3,12 @@
     overflow-y: scroll;
 }
 
+.fill-modal-space {
+    margin: -36px -20px;
+    width: auto !important;
+    height: 600px !important;
+}
+
 ::ng-deep ng-select.ng-select.ng-select-single.ng-select-searchable {
     height: 32px;
 
