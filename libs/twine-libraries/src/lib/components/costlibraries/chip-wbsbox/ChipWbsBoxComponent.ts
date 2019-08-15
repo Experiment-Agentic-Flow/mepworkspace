@@ -139,22 +139,22 @@ export class ChipWbsBoxComponent {
   }
 
   private checkClearDuplicateError() {
-    if (this.textInput.errorCode !== 'FieldDataError_CostCenterAlreadyExists') return;
-
-    if (this.items.length > 1) {
-      const first = this.items[0];
-      const ln = first.text.toLocaleLowerCase();
-
-      for (let i = 1; i < this.items.length; i++){
-        if (ln === this.items[i].text.toLocaleLowerCase()) {
-          return;
+    if (this.textInput.errorCode === 'FieldDataError_CostCenterAlreadyExists') {
+      if (this.items.length > 1) {
+        const first = this.items[0];
+        const ln = first.text.toLocaleLowerCase();
+  
+        for (let i = 1; i < this.items.length; i++){
+          if (ln === this.items[i].text.toLocaleLowerCase()) {
+            return;
+          }
         }
       }
+      
+      // Clear error
+      this.textInput.errorCode = '';
+      this.onErrorValidator.emit(false);
     }
-    
-    // Clear error
-    this.textInput.errorCode = '';
-    this.onErrorValidator.emit(false);
   }
 
   removeEditingChip(chipId: string) {
@@ -489,14 +489,15 @@ export class ChipWbsBoxComponent {
   }
 
   errorEditingChip(error: any) {
-    if (error !== undefined) {
+    if (error.code.length > 0) {
       this._costCenterErrorCode = error.code;
       this._costCenterErrorArgs = error.args;
     }
     else {
       this._costCenterErrorCode = undefined;
     }
-    this.onErrorValidator.emit(error !== undefined);
+    
+    this.onErrorValidator.emit(error.code.length > 0);
   }
 
   get costCenterErrorCode(){
