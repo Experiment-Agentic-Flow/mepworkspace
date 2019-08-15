@@ -279,10 +279,6 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     return true;
   }
 
-  errorCostCenter(raise: boolean) {
-    this.hasCostCenterError = raise;
-  }
-
   createCostLibraryName() {
     this.Id = 1;
 
@@ -312,6 +308,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
         return true;
       }
     }
+    return false;
   }
 
   get createButtonDisabled() {

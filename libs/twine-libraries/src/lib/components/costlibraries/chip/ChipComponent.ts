@@ -147,13 +147,16 @@ export class InputChipItem extends ChipItem {
     if (this.textInput.value.length > ml) {
       this.textInput.errorCode = 'FieldDataError_FieldMustBe30Chars';
       this.textInput.errorArgs = { maxLength: ml };
+      // Raise
       this.chipItemError = { code: this.textInput.errorCode, args: this.textInput.errorArgs};
       return false;
     }
     else if (this.chipItemError !== undefined && this.chipItemError.code.length > 0) {
+      // Clear
       this.chipItemError = {code: ''};
     }
     else if (this.chipItemError !== undefined && this.chipItemError.code.length == 0) {
+      // Don't emit
       this.chipItemError = undefined;
     }
     // if (this.textInput.value && this.textInput.value.trim() == "") {
@@ -292,6 +295,8 @@ export class ChipComponent implements AfterViewChecked {
   isEditing = false;
 
   ngAfterViewChecked() {
+    if (!this.isEditing) return;
+    
     const input = this.item as InputChipItem;
     if (input && input.chipItemError != undefined) {
       this.onErrorWhileEditing.emit(input.chipItemError);
