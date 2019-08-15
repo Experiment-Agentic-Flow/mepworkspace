@@ -101,7 +101,7 @@ export class ChipWbsBoxComponent {
     this.itemsSource
       .sort((a, b) => Object.throwIfUndefined(a.name).localeCompare(Object.throwIfUndefined(b.name)))
       .forEach(i => {
-        this.addChip(i, true);
+        this.addChip(i);
 
         // Apply selection (esp. after coming back from step 2)
         if (this.isReadOnly === true) {
@@ -122,7 +122,6 @@ export class ChipWbsBoxComponent {
     if (this.costCenterExists(updatedChipItem)){
       this.textInput.errorCode = 'FieldDataError_CostCenterAlreadyExists';
       this.onErrorValidator.emit(this.textInput.hasError);
-      // TODO: Disable other chips
       return;
     }
     this.textInput.errorCode = '';
@@ -174,8 +173,7 @@ export class ChipWbsBoxComponent {
     this.selectedWbs.emit(chipItem);
   }
 
-  // public for unit test, which will call updateMultiRow separately
-  addChip(value: any, update: boolean) {
+  addChip(value: any) {
     if (value && value['name'] && value['name'].length > 0) {
       const item = this.config.createChipItem(`${value['id']}`, value['name']);
       this.items.push(item);
@@ -259,9 +257,6 @@ export class ChipWbsBoxComponent {
     event.preventDefault();
   }
 
-  @Output() OnFocusEvent = new EventEmitter();
-  @Output() OnFocusOutEvent = new EventEmitter();
-
   private editCompleted() {
     if (this.onEditingCompletedEvent) this.onEditingCompletedEvent.emit();
   }
@@ -277,7 +272,7 @@ export class ChipWbsBoxComponent {
   onFocus() {
     this.setReadOnlyOnFocusIEFix(true);
     this.textInput.focused = true;
-    this.OnFocusEvent.emit();
+    this.onFocusEvent.emit();
   }
 
   onFocusOut() {
@@ -340,7 +335,6 @@ export class ChipWbsBoxComponent {
       this.addingCostCenter();
     } else if (event.keyCode) {
       if (!this.textInput.hasError) {
-        // TODO: Disable all chips
         this.onErrorValidator.emit(false);
       }
     }
