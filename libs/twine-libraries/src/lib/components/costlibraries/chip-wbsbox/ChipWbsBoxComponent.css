@@ -28,7 +28,7 @@
     /* 8 rows + padding */
     max-height: 21.5em;
 }
-.chips-list:focus {
+.chips-list:hover {
     overflow-y: auto;
 }
 
@@ -177,7 +177,7 @@
     overflow: hidden;
     position: relative;
 }
-.main-scrollbar:focus {
+.main-scrollbar:hover {
     overflow: auto;
 }
 
