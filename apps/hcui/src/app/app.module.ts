@@ -1,4 +1,3 @@
-import { LuckinsModule } from '@hcworkspace/luckinsmodule';
 import { LicenseModule } from '@hcworkspace/license';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
@@ -43,6 +42,10 @@ import { PicklistNavigationService } from '@hcworkspace/picklist';
 import { NavigationService } from './services/navigation.service';
 import { SummaryStateService } from './module-services/summary-state.service';
 import { ApierrorComponent } from './apierror/apierror.component';
+import { luckinsConfig } from './module-configs/luckinsConfig';
+import { ContentDataStateService } from './module-services/content-data-state.service';
+import { StateService as ContentDataStateServiceInterface } from '@hcworkspace/content-data';
+import { LuckinsModule } from '@hcworkspace/luckinsmodule';
 
 
 @NgModule({
@@ -51,6 +54,7 @@ import { ApierrorComponent } from './apierror/apierror.component';
     DrawingsResolverService,
     { provide: SummaryStateServiceInterface, useExisting: SummaryStateService },
     { provide: DrawingStateServiceInterface, useExisting: DrawingsStateService },
+    { provide: ContentDataStateServiceInterface, useExisting: ContentDataStateService },
     {
       provide: PicklistNavigationService,
       useExisting: NavigationService
@@ -69,6 +73,7 @@ import { ApierrorComponent } from './apierror/apierror.component';
     DrawingsModule.forRoot(drawingsConfig),
     TicksheetModule,
     AdminpicklistModule,
+    LuckinsModule.forRoot(luckinsConfig),
     SummaryModule.forRoot(summaryConfig),
     CloseoutModule,
     PicklistModule,

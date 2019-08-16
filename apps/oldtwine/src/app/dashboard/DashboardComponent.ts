@@ -13,7 +13,6 @@ import { UserSystems } from "../../common/utilities/UserSystems";
 import { EstimateDto } from "../estimating/dto/Estimate";
 import { ActivityServiceClient } from "../estimating/serviceClients/ActivityServiceClient";
 //import { ActivityInfoDto } from "common/dto/ActivityInfo";
-import { forEach } from "@angular/router/src/utils/collection";
 import { ProjectDto } from "../estimating/dto/Project";
 //import { DatePipe } from '@angular/common';
 import { ActivityFeedsByRange } from "../estimating/ActivityFeedsByRange"

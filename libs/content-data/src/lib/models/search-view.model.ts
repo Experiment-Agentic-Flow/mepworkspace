@@ -1,6 +1,4 @@
- 
-
-export interface SearchResultsViewModel
+ export interface SearchResultsViewModel
 {
     manufacturerName: string;
     fittingUnitsName: string;

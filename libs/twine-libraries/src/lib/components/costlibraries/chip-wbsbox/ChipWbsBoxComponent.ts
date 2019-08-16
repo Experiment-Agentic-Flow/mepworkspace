@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { Key } from 'wijmo/wijmo';
 
-import { ChipItem, BaseChipConfig, ChipSelectionLogic, ChipComponent } from '../chip/ChipComponent';
+import { ChipItem, BaseChipConfig, ChipSelectionLogic } from '../chip/ChipComponent';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 
@@ -33,8 +33,8 @@ export class ChipWbsBoxComponent {
   @Input() placeHolder: string;
   @Output() onCostCenter = new EventEmitter<any>();
   @Output() onCostCenterUpdate = new EventEmitter<any>();
-  @Output() onCostcenterRemove = new EventEmitter<any>();
-  @Output() onEditCostCenterRemove = new EventEmitter<any>();
+  @Output() onCostCenterRemove = new EventEmitter<string>();
+  @Output() onEditCostCenterRemove = new EventEmitter<string>();
   @Output() onTogglePlaceholder = new EventEmitter<any>();
   @Output() onErrorValidator = new EventEmitter<any>();
   //For Input Field
@@ -64,6 +64,9 @@ export class ChipWbsBoxComponent {
 
   @Output() selectedWbs = new EventEmitter();
 
+  // Shortcuts
+  private inputId: string;
+
   constructor(private changeDetectionRef: ChangeDetectorRef) {
     this.textInput = new TextInputLogic();
     this.textInput.validatorBlur = () => this.validateNameBlur();
@@ -72,6 +75,7 @@ export class ChipWbsBoxComponent {
 
   ngOnInit(): void {
     this.placeHolderCache = this.placeHolder;
+    this.inputId = this.id + "-input";
   }
 
   ngAfterViewChecked() {
@@ -97,7 +101,7 @@ export class ChipWbsBoxComponent {
     this.itemsSource
       .sort((a, b) => Object.throwIfUndefined(a.name).localeCompare(Object.throwIfUndefined(b.name)))
       .forEach(i => {
-        this.addChip(i, true);
+        this.addChip(i);
 
         // Apply selection (esp. after coming back from step 2)
         if (this.isReadOnly === true) {
@@ -109,8 +113,13 @@ export class ChipWbsBoxComponent {
       });
   }
 
+  private costCenterExists(updatedChipItem: ChipItem): boolean {
+    const ln = updatedChipItem.text.toLocaleLowerCase();
+    return this.items.any(item => item.id !== updatedChipItem.id && item.text.toLocaleLowerCase() === ln);
+  }
+
   updateChipItem(updatedChipItem: ChipItem) {
-    if (this.items.any(item => item.id !== updatedChipItem.id && item.text.toLocaleLowerCase() === updatedChipItem.text.toLocaleLowerCase())){
+    if (this.costCenterExists(updatedChipItem)){
       this.textInput.errorCode = 'FieldDataError_CostCenterAlreadyExists';
       this.onErrorValidator.emit(this.textInput.hasError);
       return;
@@ -121,35 +130,41 @@ export class ChipWbsBoxComponent {
   }
 
   removeChip(chipId: string) {
-    const item = this.items.firstOrDefault(i => i.id == chipId);
-    if (item) {
-      this.items.remove(item);
-      this.placeHolderText();
-      this.calculateWidth();
+    const item = this.items.mustFind(i => i.id == chipId);
+    this.items.remove(item);
+    this.placeHolderText();
+    this.calculateWidth();
+    this.checkClearDuplicateError();
+    this.onCostCenterRemove.emit(item.id);
+  }
 
-      if (this.textInput.errorCode === 'FieldDataError_CostCenterAlreadyExists' &&
-          this.items.any(item => item.text.toLocaleLowerCase() === item.text.toLocaleLowerCase())) {
-            // Clear error
-            this.textInput.errorCode = '';
-            this.onErrorValidator.emit(false);
+  private checkClearDuplicateError() {
+    if (this.textInput.errorCode === 'FieldDataError_CostCenterAlreadyExists') {
+      if (this.items.length > 1) {
+        const first = this.items[0];
+        const ln = first.text.toLocaleLowerCase();
+  
+        for (let i = 1; i < this.items.length; i++){
+          if (ln === this.items[i].text.toLocaleLowerCase()) {
+            return;
+          }
+        }
       }
-    }
-    if (this.onCostcenterRemove) {
-      this.onCostcenterRemove.emit(item);
+      
+      // Clear error
+      this.textInput.errorCode = '';
+      this.onErrorValidator.emit(false);
     }
   }
 
   removeEditingChip(chipId: string) {
-    const item = this.items.firstOrDefault(i => i.id == chipId);
-    if (item) {
-      console.log(`TODO: Handle removed chip ${chipId}`);
-      this.items.remove(item);
-      this.placeHolderText();
-      this.calculateWidth();
-    }
-    if (this.onEditCostCenterRemove) {
-      this.onEditCostCenterRemove.emit(item);
-    }
+    const item = this.items.mustFind(i => i.id == chipId);
+    this.items.remove(item);
+    this.placeHolderText();
+    this.calculateWidth();
+    this.checkClearDuplicateError();
+    
+    this.onEditCostCenterRemove.emit(item.id);
   }
 
   chipClicked(arg: [string, MouseEvent], chipItem: ChipItem) {
@@ -158,11 +173,8 @@ export class ChipWbsBoxComponent {
     this.selectedWbs.emit(chipItem);
   }
 
-  // public for unit test, which will call updateMultiRow separately
-  addChip(value: any, update: boolean) {
-    // TODO: Check duplicate
+  addChip(value: any) {
     if (value && value['name'] && value['name'].length > 0) {
-      // TODO: Other id policy
       const item = this.config.createChipItem(`${value['id']}`, value['name']);
       this.items.push(item);
       this.placeHolderText();
@@ -170,7 +182,7 @@ export class ChipWbsBoxComponent {
   }
 
   calculateWidth() {
-    let elem = document.getElementById('textInput') as HTMLInputElement;
+    let elem = document.getElementById(this.inputId) as HTMLInputElement;
     if (this.textInput.value && this.textInput.value.length > 0) {
       elem.style.width = elem.value.length + 5 + 'ch';
     } else {
@@ -182,23 +194,25 @@ export class ChipWbsBoxComponent {
   }
 
   addingCostCenter() {
-    if (this.textInput.hasValue && this.textInput.value && this.textInput.value.trim() !== '' && !this.textInput.hasError) {
+    if (this.textInput.hasValue && this.textInput.value.trim() !== '' && !this.textInput.hasError) {
+      const value = this.textInput.value.trim();
       this.focusHelper.requestFocusOnId('textInput');
+
       if (this.items && this.items.length > 0) {
-        var existingItems = this.items.find(x => x.text === this.textInput.value.trim());
-        var caseSensitiveItems = this.items.any(p => p.text.toLowerCase() === this.textInput.value.toLowerCase());
+        var existingItems = this.items.find(x => x.text === value);
+        var caseSensitiveItems = this.items.any(p => p.text.toLowerCase() === value.toLowerCase());
+
         if (!existingItems && !caseSensitiveItems) {
           if (!this.textInput.hasError) {
-            this.onCostCenter.emit(this.textInput.value.trim());
+            this.onCostCenter.emit(value);
             this.textInput.value = '';
           }
         } else {
           this.textInput.errorCode = 'FieldDataError_CostCenterAlreadyExists';
           this.onErrorValidator.emit(this.textInput.hasError);
-          return;
         }
       } else {
-        this.onCostCenter.emit(this.textInput.value.trim());
+        this.onCostCenter.emit(value);
         this.textInput.value = '';
       }
     }
@@ -209,16 +223,12 @@ export class ChipWbsBoxComponent {
     if (this.textInput.value.length > this.consts.maxLengths.name) {
       this.textInput.errorCode = 'FieldDataError_FieldMustBe30Chars';
       this.textInput.errorArgs = { maxLength: this.consts.maxLengths.name };
-      if (this.textInput.errorCode) {
-        this.onErrorValidator.emit(this.textInput.hasError);
-      }
+      this.onErrorValidator.emit(this.textInput.hasError);
       return false;
     }
     if (this.items.length < 1 && this.textInput.value && this.textInput.value.trim() == '') {
       this.textInput.errorCode = 'FieldDataError_FieldCannotBeEmpty';
-      if (this.textInput.errorCode) {
-        this.onErrorValidator.emit(this.textInput.hasError);
-      }
+      this.onErrorValidator.emit(this.textInput.hasError);
       return false;
     }
     this.textInput.errorCode = '';
@@ -247,45 +257,42 @@ export class ChipWbsBoxComponent {
     event.preventDefault();
   }
 
-  @Output() OnFocusEvent = new EventEmitter();
-  @Output() OnFocusOutEvent = new EventEmitter();
-
-  editCompleted(event) {
+  private editCompleted() {
     if (this.onEditingCompletedEvent) this.onEditingCompletedEvent.emit();
   }
 
-  setReadOnlyOnFocusIEFix(newFocusState: boolean) {
+  private setReadOnlyOnFocusIEFix(newFocusState: boolean) {
     // For ellipsis input to work on Edge
     // https://github.com/OfficeDev/office-ui-fabric-react/issues/831
-    const input = document.getElementById(this.id) as HTMLInputElement;
-    input.readOnly = !newFocusState || this.isReadOnly;
+    const input = document.getElementById(this.inputId) as HTMLInputElement;
+    if (input)
+      input.readOnly = !newFocusState || this.isReadOnly;
   }
 
-  onFocus(event) {
+  onFocus() {
     this.setReadOnlyOnFocusIEFix(true);
     this.textInput.focused = true;
-    this.OnFocusEvent.emit();
+    this.onFocusEvent.emit();
   }
 
-  onFocusOut(event) {
-    {
-      this.inputBlur();
-      if (!this.textInput.hasError) {
-        this.editCompleted(event);
-        if (this.escapeKeyReverts) this.textInput.commitChanges();
+  onFocusOut() {
+    this.inputBlur();
+    if (!this.textInput.hasError) {
+      this.editCompleted();
+      if (this.escapeKeyReverts) this.textInput.commitChanges();
 
-        this.setReadOnlyOnFocusIEFix(false);
+      this.setReadOnlyOnFocusIEFix(false);
+    } else {
+      if (this.restoreFocusOnError) {
+        setTimeout(() => {
+          const input = document.getElementById(this.inputId) as HTMLInputElement;
+          if (input) input.focus();
+        }, 10);
       } else {
-        if (this.restoreFocusOnError) {
-          setTimeout(() => {
-            const input = document.getElementById(this.id) as HTMLInputElement;
-            if (input) input.focus();
-          }, 10);
-        } else {
-          this.setReadOnlyOnFocusIEFix(false);
-        }
+        this.setReadOnlyOnFocusIEFix(false);
       }
     }
+
     if (!this.textInput.hasError) {
       this.textInput.focused = false;
     }
@@ -313,7 +320,7 @@ export class ChipWbsBoxComponent {
       } else {
         // if there is nowhere to tab to, do the editCompleted
         if (!this.getNextInputControl(me, reverseDirection)) {
-          this.editCompleted(event);
+          this.editCompleted();
 
           if (this.escapeKeyReverts) this.textInput.commitChanges();
         }
@@ -339,7 +346,7 @@ export class ChipWbsBoxComponent {
         let moved = this.simulateTabToNextInputControl(me);
         // if we did not actually move, then do the editCompleted
         if (!moved) {
-          this.editCompleted(event);
+          this.editCompleted();
           if (this.escapeKeyReverts) this.textInput.commitChanges();
         }
       }
@@ -480,7 +487,25 @@ export class ChipWbsBoxComponent {
     return this.textInput.hasValue || this.items.length > 0;
   }
 
-  errorEditingChip(raise: boolean) {
-    this.onErrorValidator.emit(raise);
+  errorEditingChip(error: any) {
+    if (error.code.length > 0) {
+      this._costCenterErrorCode = error.code;
+      this._costCenterErrorArgs = error.args;
+    }
+    else {
+      this._costCenterErrorCode = undefined;
+    }
+    
+    this.onErrorValidator.emit(error.code.length > 0);
   }
+
+  get costCenterErrorCode(){
+    return this.textInput.hasError? this.textInput.errorCode : this._costCenterErrorCode;
+  }
+  get costCenterErrorArgs() {
+    return this.textInput.hasError? this.textInput.errorArgs : this._costCenterErrorArgs;
+  }
+
+  private _costCenterErrorCode: string;
+  private _costCenterErrorArgs: object | string[];
 }
