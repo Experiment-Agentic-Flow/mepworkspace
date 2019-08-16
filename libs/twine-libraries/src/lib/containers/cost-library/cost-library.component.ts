@@ -404,7 +404,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   validateCostCenterInputKey(){
     if (this.costCenterInput.value.length > CostCenterDto.constraints.name.maxLength) {
-      this.costCenterInput.errorCode = 'FieldDataError_FieldMustBe30Chars';
+      this.costCenterInput.errorCode = 'FieldDataError_ChipNameMaxLength';
       this.costCenterInput.errorArgs = { maxLength: CostCenterDto.constraints.name.maxLength };
       return false;
     }
