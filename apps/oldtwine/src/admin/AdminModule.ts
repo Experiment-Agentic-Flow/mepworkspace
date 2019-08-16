@@ -22,7 +22,7 @@ import { DivisionRowComponent } from "./DivisionRowComponent";
 import { AdminDashboardComponent} from "./AdminDashboardComponent";
 // Common
 import { AdminTitleComponent } from "./AdminTitleComponent";
-import { LoadingModule } from "ngx-loading";
+import { NgxLoadingModule } from "ngx-loading";
 import { AdminLocComponent } from "./AdminLocComponent"
 
 // Icons
@@ -57,7 +57,7 @@ export const adminRoutes: Routes = [
         FormsModule,
         RouterModule,
         MatIconModule,
-        LoadingModule,
+        NgxLoadingModule,
         CommonComponentsModule,
         TwineCommonModule
     ],
