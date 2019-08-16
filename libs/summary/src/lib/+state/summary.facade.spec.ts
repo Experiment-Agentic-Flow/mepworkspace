@@ -4,10 +4,7 @@ import { SummaryState, SUMMARY_FEATURE_KEY } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
 import { LoadSummary, UpdatePricedItemDiscountMultiplier, UpdatePricedItemNetPrice, UpdatePricedItemLaborHours, BulkUpdatePricedItemDiscountMultiplier, SaveSummary, ApplyPricingUpdate } from './summary.actions';
 import { of, EMPTY } from 'rxjs';
-import { PricedItem } from '../models/priced-item.model';
 import { cold } from 'jasmine-marbles';
-import { QuotedItem } from '../models/quoted-item.model';
-import { TakeoffSummary } from '../models/takeoff-summary.model';
 
 
 describe('SummaryFacade', () => {
@@ -77,26 +74,6 @@ describe('SummaryFacade', () => {
       expect(data).toEqual(<any>selectedItems);
       done();
     });
-  });
-
-  it('quotedItems$ should return the quoted items from the store', () => {
-
-    const quotedItems = [{ id: 'quoted-item-1' }, { id: 'quoted-item-2' }];
-
-    spyOn(storeStub, 'select').and.callFake((selector) => {
-      return cold('a', {
-        a: selector({
-          [SUMMARY_FEATURE_KEY]: {
-            summary: { quotedItems },
-            summaryLoaded: true
-          }
-        })
-      });
-    });
-
-    const subject = new SummaryFacade(<any>storeStub);
-
-    expect(subject.quotedItems$).toBeObservable(cold('a', { a: quotedItems }));
   });
 
   it('summaryLoaded$ should return the value of summaryLoaded from the store', done => {

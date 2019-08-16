@@ -10,6 +10,8 @@ const getSummaryLoaded = createSelector(getSummaryState, (state: SummaryState) =
 
 const getError = createSelector(getSummaryState, (state: SummaryState) => state.error);
 
+const getPriceUpdateStatus = createSelector(getSummaryState, state => state.priceUpdateStatus);
+
 const getPricedItems = createSelector(getSummaryState, getSummaryLoaded, (state: SummaryState, isLoaded) => {
   return isLoaded ? state.summary.pricedItems : [];
 });
@@ -18,15 +20,11 @@ const getSelectedPricedItemIds = createSelector(getSummaryState, getSummaryLoade
   return isLoaded ? state.selectedPricedItemIds : []
 });
 
-const getQuotedItems = createSelector(getSummaryState, getSummaryLoaded, (state: SummaryState, isLoaded) => {
-  return isLoaded ? state.summary.quotedItems : [];
-});
-
 export const summaryQuery = {
   getSummaryLoaded,
   getSummary,
   getError,
   getPricedItems,
-  getQuotedItems,
-  getSelectedPricedItemIds 
+  getSelectedPricedItemIds,
+  getPriceUpdateStatus
 };

@@ -96,17 +96,10 @@ describe('SummaryEffects', () => {
         drawingName: 'string'
       }
 
-      const quotedItem: QuotedItem ={
-        id: 'string',
-        category: 'string',
-        name: 'string',
-        quantity: 1
-      }
-
       const summary: TakeoffSummary = {
         id: '1',
-        pricedItems: [pricedItem],
-        quotedItems: [quotedItem]};
+        pricedItems: [pricedItem]
+      };
       spyOn(summaryService, 'getSummary').and.returnValue(of(summary));
       actions$ = hot('-a-|', { a: new LoadSummary() });
 
