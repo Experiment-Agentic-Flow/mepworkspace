@@ -228,9 +228,7 @@ export class ChipWbsBoxComponent {
     }
     if (this.items.length < 1 && this.textInput.value && this.textInput.value.trim() == '') {
       this.textInput.errorCode = 'FieldDataError_ChipNameCannotBeBlank';
-      if (this.textInput.errorCode) {
-        this.onErrorValidator.emit(this.textInput.hasError);
-      }
+      this.onErrorValidator.emit(this.textInput.hasError);
       return false;
     }
     this.textInput.errorCode = '';
