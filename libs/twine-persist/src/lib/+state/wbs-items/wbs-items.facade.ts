@@ -4,14 +4,16 @@ import { select, Store } from '@ngrx/store';
 
 import { WbsItemsPartialState } from './wbs-items.reducer';
 import { wbsItemsQuery } from './wbs-items.selectors';
-import { LoadWbsItems, CreateWbsItem } from './wbs-items.actions';
+import { LoadWbsItems, CreateWbsItem, WbsItemDelete, WbsItemEdit } from './wbs-items.actions';
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
+import { JsonPatch } from '../../CrudService';
 
 @Injectable()
 export class WbsItemsFacade {
   loaded$ = this.store.pipe(select(wbsItemsQuery.getLoaded));
   allWbsItems$ = this.store.pipe(select(wbsItemsQuery.getAllWbsItems));
   selectedWbsItems$ = this.store.pipe(select(wbsItemsQuery.getSelectedWbsItems));
+  createdId$ = this.store.pipe(select(wbsItemsQuery.getCreatedId));
 
   constructor(private store: Store<WbsItemsPartialState>) {}
 
@@ -21,5 +23,14 @@ export class WbsItemsFacade {
 
   createWbsItem(wbsItem: WbsDto) {
     this.store.dispatch(new CreateWbsItem(wbsItem));
+  }
+
+   // Reducer needs dto to merge updated w/ existing ones
+   editWbsItem(wbsItemDto: WbsDto, patch: JsonPatch) {
+    this.store.dispatch(new WbsItemEdit(wbsItemDto, patch));
+  }
+
+  deleteWbsItem(id: string) {
+    this.store.dispatch(new WbsItemDelete(id));
   }
 }

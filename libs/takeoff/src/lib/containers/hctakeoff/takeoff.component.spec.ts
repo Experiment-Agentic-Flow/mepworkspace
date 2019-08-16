@@ -52,6 +52,7 @@ import { Component, Directive, Input, forwardRef } from '@angular/core';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { DrawingRotationComponent } from '@hcworkspace/drawings'
 import { DrawingListItemComponent } from '@hcworkspace/drawings'
+import { LogsFacade } from '@hcworkspace/logger';
 
 @Component({ template: '' })
 class FakeComponent {}
@@ -233,6 +234,13 @@ describe('TakeoffComponent', () => {
   ];
 
   beforeEach(async(() => {
+
+    const logsFacade: LogsFacade = <any> {
+      get allLogs$() {return;},
+      loadUserLogs() {},
+      saveLog(op, msg) {}
+    }
+
     const routes: Routes = [{ path: 'summary', component: FakeComponent }];
 
     TestBed.configureTestingModule({
@@ -288,6 +296,7 @@ describe('TakeoffComponent', () => {
         { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: LogsFacade, useFactory: () => logsFacade},
         // { provide: Router, useValue: {} },
       //  { provide: Router, useValue: routes },
         { provide: HotkeysService, useFactory: () => ({ add: () => {} }) }
@@ -395,12 +404,12 @@ describe('TakeoffComponent', () => {
       expect(component.displayContext).toBeFalsy();
     });
 
-    it('should display selectedObjectBar and set selected object when objectsSelectedCallBack event is received', () => {
+    it('should set selected object when objectsSelectedCallBack event is received', () => {
       const data = { clickPoint: { x: 1, y: 1 }, object: 'myobject' };
       const event = { name: CANVAS_CALLBACK.objectsSelectedCallBack, data: data };
       component.onNotifyUser(event);
       expect(component.selectedObject).toBe(data);
-      expect(component.displaySelectedObjectBar).toBeTruthy();
+    //  expect(component.displaySelectedObjectBar).toBeTruthy(); HON-1793
     });
 
     it('should hide selectedObjectBar and clear selectedObject when selectionClearedCallBack event is received', () => {

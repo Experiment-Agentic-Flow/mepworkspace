@@ -9,10 +9,16 @@ import {
   WbsItemsLoadError,
   WbsItemsActionTypes,
   CreateWbsItem,
-  WbsItemCreated
+  WbsItemCreated,
+  WbsItemDelete,
+  WbsItemDeleted,
+  WbsItemDeleteError,
+  WbsItemEdit,
+  WbsItemEdited
 } from './wbs-items.actions';
-import { mergeMap } from 'rxjs/operators';
+import { mergeMap, mapTo, map } from 'rxjs/operators';
 import { WbsService } from '../../wbses/services/wbs.service';
+import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 
 @Injectable()
 export class WbsItemsEffects {
@@ -20,7 +26,11 @@ export class WbsItemsEffects {
   loadWbsItems$ = this.dataPersistence.fetch(WbsItemsActionTypes.LoadWbsItems, {
     run: (action: LoadWbsItems, state: WbsItemsPartialState) => {
       // Your custom REST 'load' logic goes here. For now just return an empty list...
-      return new WbsItemsLoaded([]);
+      return this.wbsService.getWbses().pipe(
+        map(data => {
+          return new WbsItemsLoaded(data);
+        })
+      );
     },
 
     onError: (action: LoadWbsItems, error) => {
@@ -37,6 +47,28 @@ export class WbsItemsEffects {
     onError: (action: CreateWbsItem, error) => {
       console.error('Error', error);
       return new WbsItemsLoadError(error);
+    }
+  });
+
+  @Effect()
+  editWbsItems$ = this.dataPersistence.pessimisticUpdate(WbsItemsActionTypes.WbsItemEdit, {
+    run: (action: WbsItemEdit) => {
+      return this.wbsService.update<WbsDto>(action.payload.id, action.patch).pipe(mergeMap(data => [new WbsItemEdited(data)]));
+    },
+    onError: (action: WbsItemEdit, error) => {
+      console.error('Error', error);
+      return new WbsItemsLoadError(error);
+    }
+  });
+
+  @Effect()
+  deleteWbsItems$ = this.dataPersistence.fetch(WbsItemsActionTypes.WbsItemDelete, {
+    run: (action: WbsItemDelete) => {
+      return this.wbsService.delete(action.id).pipe(mapTo(new WbsItemDeleted(action.id)));
+    },
+    onError: (action: WbsItemDelete, error) => {
+      console.error('Error', error);
+      return new WbsItemDeleteError(error);
     }
   });
 

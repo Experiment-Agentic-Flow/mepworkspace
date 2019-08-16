@@ -96,7 +96,7 @@
                                 class="custom-control-input" 
                                 tabindex="1" 
                                 [disabled]="!library"
-                                [ngModel]="library.enablePricing"
+                                [checked]="hasCostCenters"
                                 (change)="togglePricing()"/>
                             <label class="custom-control-label" for="togglePricingSwitch">
                                 <!-- No label here.  It always goes on the right and we want a left lable. -->
@@ -105,13 +105,13 @@
                     </div>
                     <!-- But put label here -->
                     <div style="text-align: right; padding-top: 3px">
-                        <span style="margin-right: 5px" *ngIf="library.enablePricing" i18n="Enabled@@CostLibrarySettingsComponent_PricingText1">Enabled</span>
-                        <span style="margin-right: 5px" *ngIf="!library.enablePricing" i18n="Disabled@@CostLibrarySettingsComponent_PricingText2">Disabled</span>
+                        <span style="margin-right: 5px" *ngIf="hasCostCenters" i18n="Enabled@@CostLibrarySettingsComponent_PricingText1">Enabled</span>
+                        <span style="margin-right: 5px" *ngIf="!hasCostCenters" i18n="Disabled@@CostLibrarySettingsComponent_PricingText2">Disabled</span>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="row" *ngIf="library.enablePricing">
+        <div class="row" *ngIf="hasCostCenters">
             <div class="col card">
                 <div class="card-body">
                     <h1 class="card-title" i18n="Title for managing cost centers in cost library settings@@CostLibrarySettingsComponent_ManageCostCenterTitle">
@@ -169,7 +169,7 @@
         Disabling multi-dimensional pricing will result in any related cost type information being removed from {{library.name}}.
     </span>
     <span hidden id="cantDisableModal_para2" i18n="@@CostLibrarySettingsComponent_CantDisableModal_Para2">
-        In order to disable multi-dimensional pricing, you must first remove any cost centers / locations assigned.
+        In order to disable multi-dimensional pricing, you must first remove any cost centers/locations assigned.
     </span>
 
     <span hidden id="removeWbs_title" i18n="@@CostLibrarySettingsComponent_RemoveWbs_Title">

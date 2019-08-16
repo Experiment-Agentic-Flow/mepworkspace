@@ -58,7 +58,7 @@
                   </simple-text-input-with-auto-suggest-options>                
                 </chip-panel>
               </div>              
-              <div class="col-6 pl-3" *ngIf="library && library.enablePricing">
+              <div class="col-6 pl-3" *ngIf="hasCostCenters">
                 <!-- Hide it if multi-dimensional pricing is OFF. In future, distinguish removing all CC from turning off multi-dim pricing -->
                 <chip-panel #panelCostCenters id="panelCostCenters" 
                   [config]="costCenterChipConfig" maxLength="128" [multiple]="true"
@@ -71,7 +71,7 @@
                     *ngIf="panelCostCenters.isAdding" 
                     style="max-width: 150px; margin: 2px"
                     [maxLength]="maxCostCenterNameLength + 1"
-                    [textInput]="costCenterInput" placeHolder="" [isCssMedium]="true" showError="false"
+                    [textInput]="costCenterInput" placeHolder="" [isCssMedium]="true"
                     (initialized)="panelCostCentersEditor.autoFocus(true)"
                     (editingComplete)="addCostCenter()"
                     (focusout)="onCostCenterEditorFocusOut()">

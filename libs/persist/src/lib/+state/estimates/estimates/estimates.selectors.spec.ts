@@ -1,5 +1,6 @@
-import { Estimate, MeasurementSystem } from './estimates.reducer';
+
 import { estimatesQuery } from './estimates.selectors';
+import { MeasurementSystem, Estimate } from './models/estimate';
 
 describe('Estimates Selectors', () => {
   const ERROR_MSG = 'No Error Available';
