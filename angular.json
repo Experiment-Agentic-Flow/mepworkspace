@@ -666,14 +666,7 @@
               "aot": true,
               "extractLicenses": true,
               "vendorChunk": false,
-              "buildOptimizer": true,
-              "budgets": [
-                {
-                  "type": "initial",
-                  "maximumWarning": "10mb",
-                  "maximumError": "12mb"
-                }
-              ]
+              "buildOptimizer": true
             }
           }
         },
@@ -833,14 +826,7 @@
               "aot": true,
               "extractLicenses": true,
               "vendorChunk": false,
-              "buildOptimizer": true,
-              "budgets": [
-                {
-                  "type": "initial",
-                  "maximumWarning": "10mb",
-                  "maximumError": "12mb"
-                }
-              ]
+              "buildOptimizer": true
             }
           }
         },
