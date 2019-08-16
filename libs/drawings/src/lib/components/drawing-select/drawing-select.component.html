@@ -21,11 +21,11 @@
     </ng-template>
   </ng-select>
 
-  <dx-popup [width]="800" [height]="1000" [showTitle]="false" [dragEnabled]="false" [closeOnOutsideClick]="true" [(visible)]="popupVisible">
+  <dx-popup [width]="670" [height]="600" [showTitle]="false" [dragEnabled]="false" [closeOnOutsideClick]="true" [(visible)]="popupVisible">
 
-    <div *dxTemplate="let data of 'content'" class="allowScrolling">
+    <div *dxTemplate="let data of 'content'" class="allowScrolling fill-modal-space">
 
-      <div class="card my-5 mx-auto upload-card">
+      <div class="card upload-card">
         <div class="card-body">
         <div class="row">
           <div class="col text-center upload-title">Upload your drawings</div>

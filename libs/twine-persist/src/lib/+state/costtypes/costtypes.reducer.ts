@@ -100,6 +100,7 @@ export function costtypesReducer(
         ...state,
         list: [...state.list, action.payload],
         createdId: action.payload.id,
+        created: action.payload,
         selectedId: action.payload.id
       };
       break;

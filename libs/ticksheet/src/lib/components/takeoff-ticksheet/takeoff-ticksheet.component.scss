@@ -164,16 +164,24 @@
   padding: 0 5px;
 }
 
-
 // Sidebar ticksheet
 .ostTicksheet {
   padding: 20px 0px 0px 0px;
   height: 100%;
 }
 
-.ostTicksheet .drawing-select-holder {
-  padding: 20px 0px;
+.drawing-scale-row {
+  max-height: calc(100% - 212px);
+  overflow-y: auto;
+}
+
+.ostTicksheet .drawing-select-holder-ost {
+  padding: 0px;
   margin: 0px 15px;
+}
+
+.takeoff-button-ost {
+  padding: 20px 0px;
 }
 
 .ostTicksheet #btnAddItem,

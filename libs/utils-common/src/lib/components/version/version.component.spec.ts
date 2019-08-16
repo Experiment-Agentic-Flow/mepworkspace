@@ -1,16 +1,23 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { UtilsConfigService } from '../../config/services/utils-config.service';
 import { VersionComponent } from './version.component';
+import { VersionService } from '../../config/services/version.service';
 
 describe('VersionComponent', () => {
   let component: VersionComponent;
   let fixture: ComponentFixture<VersionComponent>;
 
   beforeEach(async(() => {
+
+    const versionStub: VersionService = <any> {
+      get versionNumber() { return; },
+      get deployedEnvironment() {return;}
+    }
+
     TestBed.configureTestingModule({
       declarations: [ VersionComponent ],
       providers: [
-        { provide: UtilsConfigService, useValue: {} },
+        { provide: VersionService, useFactory: () => versionStub },
+        
       ]
     })
     .compileComponents();

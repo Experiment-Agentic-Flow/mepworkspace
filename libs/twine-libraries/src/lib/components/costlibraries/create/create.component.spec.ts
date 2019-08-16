@@ -18,7 +18,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
 import { CostLibrariesFacade } from '@hcworkspace/twine-persist';
 import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
-import { TestHelper } from "../../../../test/TestHelper";
+import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 
 describe(CreateComponent.name, () => {
   let component: CreateComponent;
@@ -47,6 +47,7 @@ describe(CreateComponent.name, () => {
       providers: [{provide: Store},
                   {provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadestub},
                   {provide: SystemwbsesFacade,  useFactory: () => systemWbsesFacadeStub},
+                  { provide: TwinePersistConfigService, useValue: {costLibraryURI:"http://localhost:49792/costlibraries"}}
                  ]
     })
     .compileComponents();
