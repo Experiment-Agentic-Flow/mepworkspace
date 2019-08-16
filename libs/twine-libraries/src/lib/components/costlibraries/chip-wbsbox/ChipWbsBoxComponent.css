@@ -24,6 +24,12 @@
     -webkit-flex-wrap: wrap;
     flex-wrap: wrap;
     display: flex;
+    overflow-y: hidden;
+    /* 8 rows + padding */
+    max-height: 21.5em;
+}
+.chips-list:focus {
+    overflow-y: auto;
 }
 
 .text-input-div {
@@ -170,6 +176,9 @@
 .main-scrollbar {
     overflow: hidden;
     position: relative;
+}
+.main-scrollbar:focus {
+    overflow: auto;
 }
 
     .main-scrollbar::-webkit-scrollbar {
