@@ -403,13 +403,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   validateCostCenterInputKey(){
-    if (!TextInputValidator.validateMaxLength(this.costCenterInput, CostCenterDto.constraints.name.maxLength)) {
+    if (this.costCenterInput.value.length > CostCenterDto.constraints.name.maxLength) {
+      this.costCenterInput.errorCode = 'FieldDataError_FieldMustBe30Chars';
+      this.costCenterInput.errorArgs = { maxLength: CostCenterDto.constraints.name.maxLength };
       return false;
     }
-    // Uncomment IF minLength changes
-    /*if (!TextInputValidator.validateMinLength(this.costCenterInput, CostCenterDto.constraints.name.minLength)) {
-      return false;
-    }*/
 
     if (this.costCenterInput.dirty) {
       const ln = this.costCenterInput.value.toLowerCase();

@@ -68,11 +68,11 @@ describe(ChipWbsBoxComponent.name, () => {
     });
 
     it("should be focused or focused out", () => {
-        component.onFocus(event);
+        component.onFocus();
         fixture.detectChanges();
         expect(component.textInput.focused).toBeTruthy;
 
-        component.onFocusOut(event);
+        component.onFocusOut();
         fixture.detectChanges();
         expect(component.textInput.focused).toBeTruthy;
     });
@@ -90,7 +90,7 @@ describe(ChipWbsBoxComponent.name, () => {
     });
 
     it("should be focused", () => {
-        component.onFocus(event);
+        component.onFocus();
         fixture.detectChanges();
         expect(component.textInput.focused).toBeTruthy();
     });
