@@ -8,7 +8,7 @@ import { MatIconModule, MatIconRegistry } from "@angular/material/icon";
 
 import { TestHelper } from "../../../../test/TestHelper"
 import { ChipWbsBoxComponent } from "./ChipWbsBoxComponent"
-import { ChipComponent, ChipTypes, FilterChipConfig, ChipItem } from "../../../components/costlibraries/chip/ChipComponent";
+import { ChipComponent, ChipTypes, FilterChipConfig, InputChipConfig, ChipItem } from "../../../components/costlibraries/chip/ChipComponent";
 import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
 import { TextInputErrorComponent } from '../../../common/textinput/TextInputErrorComponent';
 import { InputLabelComponent } from '../../../common/inputlabel/InputLabelComponent';
@@ -78,12 +78,15 @@ describe(ChipWbsBoxComponent.name, () => {
     });
 
     it("should not create with chip-wbs more than 30 char length", () => {
-        // Giving input as 31 characters
-        const maxLength = "abcdefghijABCDEFGHIJ012345~!@#$"
-        component.textInput.value = maxLength;
+        const maxLength = (component.config as InputChipConfig).maxLength;
+        let longText = "";
+        for (let ix = 0; ix < maxLength + 1; ix++)
+          longText += "0";
+
+        component.textInput.value = longText;
         component.validateNameKey();
         expect(component.textInput.errorCode).toBeTruthy();
-        expect(component.textInput.errorCode).toBe('FieldDataError_FieldMustBe30Chars');
+        expect(component.textInput.errorCode).toBe('FieldDataError_ChipNameMaxLength');
     });
 
     it("should be focused", () => {
