@@ -17,10 +17,8 @@ import {
   DxPopupModule, DxButtonModule,
   DxValidatorModule, DxValidationGroupModule, DxNumberBoxModule, DxDropDownBoxModule, DxListModule, DxSelectBoxComponent, DxSelectBoxModule
 } from 'devextreme-angular';
-import { QuotedItemsComponent } from './components/quoted-items/quoted-items.component';
 import { SummaryService } from './services/summary.service';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
-import { ItemsFromTakeoffComponent } from './components/items-from-takeoff/items-from-takeoff.component';
 import { SummaryResolverService } from './services/summary-resolver.service';
 import { ApplyDiscountComponent } from './components/apply-discount/apply-discount.component';
 import { UiCommonModule } from '@hcworkspace/ui-common';
@@ -37,8 +35,7 @@ export const summaryRoutes: Route[] =
       path: '', canActivate: [MepAuthGuard], component: SummaryComponent, resolve: [SummaryResolverService],
       children: [
         { path: '', component: PricedItemsComponent, },
-        { path: 'priced-items', component: PricedItemsComponent },
-        { path: 'quoted-items', component: QuotedItemsComponent }
+        { path: 'priced-items', component: PricedItemsComponent }
       ]
     }
   ];
@@ -65,11 +62,11 @@ export const summaryRoutes: Route[] =
 
   ],
   declarations: [
-    SummaryComponent, SummaryNavigationComponent, QuotedItemsComponent, PricedItemsComponent, ItemsFromTakeoffComponent, ApplyDiscountComponent, 
+    SummaryComponent, SummaryNavigationComponent, PricedItemsComponent, ApplyDiscountComponent, 
     MissingInformationWarningBoxComponent, GroupingComponent, PriceUpdateInformationBoxComponent
   ],
   exports: [
-    SummaryComponent, PricedItemsComponent, QuotedItemsComponent, SummaryNavigationComponent, ItemsFromTakeoffComponent, ApplyDiscountComponent
+    SummaryComponent, PricedItemsComponent, SummaryNavigationComponent, ApplyDiscountComponent
   ],
   providers: [SummaryFacade, SummaryService, SummaryResolverService, PricedItemsOrderService]
 })

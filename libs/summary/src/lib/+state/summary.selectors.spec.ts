@@ -1,5 +1,6 @@
 import { SummaryState, SUMMARY_FEATURE_KEY } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
+import { PriceUpdateStatus } from '../models/price-update-status.enum';
 
 describe('Summary Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -20,6 +21,7 @@ describe('Summary Selectors', () => {
         selectedPricedItemIds: ['item-1', 'item-3'],
         error: ERROR_MSG,
         summaryLoaded: true,
+        priceUpdateStatus: PriceUpdateStatus.Undefined
       }
     };
   });
@@ -57,29 +59,6 @@ describe('Summary Selectors', () => {
       
       expect(results).toEqual(selectedItems);
 
-    });
-
-    
-
-    it('getQuotedItems() should return the list of quoted items', () => {
-      const results = summaryQuery.getQuotedItems(<any>{
-        [SUMMARY_FEATURE_KEY]: {
-          summary: { quotedItems: [{ id: 'quoted-item-1' }, { id: 'quoted-item-2' }] },
-          summaryLoaded: true
-        }
-      });
-
-      expect(results).toEqual(<any>[{ id: 'quoted-item-1' }, { id: 'quoted-item-2' }]);
-    });
-
-    it('getQuotedItems() should return an empty array if summary is not loaded', () => {
-      const results = summaryQuery.getQuotedItems(<any>{
-        [SUMMARY_FEATURE_KEY]: {
-          summaryLoaded: false
-        }
-      });
-
-      expect(results).toEqual([]);
     });
 
     it("getSummaryLoaded() should return the current 'loaded' status", () => {
