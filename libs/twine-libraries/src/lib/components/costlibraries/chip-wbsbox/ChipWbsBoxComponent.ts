@@ -78,6 +78,10 @@ export class ChipWbsBoxComponent {
     this.inputId = this.id + "-input";
   }
 
+  ngAfterViewInit() {
+    this.calculateWidth();
+  }
+
   ngAfterViewChecked() {
     this.focusHelper.setFocusOnPendingId();
     this.setBackgroundColor();
@@ -183,12 +187,15 @@ export class ChipWbsBoxComponent {
 
   calculateWidth() {
     let elem = document.getElementById(this.inputId) as HTMLInputElement;
-    if (this.textInput.value && this.textInput.value.length > 0) {
+    if (!elem) return;
+
+    if (this.textInput.hasValue) {
       elem.style.width = elem.value.length + 5 + 'ch';
     } else {
       elem.style.width = 'auto';
     }
-    if (this.items && this.items.length === 0 && elem.value.length === 0) {
+    
+    if (this.items.length === 0 && elem.value.length === 0) {
       elem.style.width = '100%';
     }
   }
