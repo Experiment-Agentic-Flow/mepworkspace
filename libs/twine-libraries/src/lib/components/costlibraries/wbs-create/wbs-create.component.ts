@@ -193,10 +193,10 @@ export class WbsCreateComponent implements OnInit {
       if (n.name.hasError) {
         this.hierarchyLevelHasError = n.name.hasError;
         return true;
-      } else if (this.hierarchyLevelHasError == false) {
+      } else {
+        this.hierarchyLevelHasError = false;
         return false;
       }
-      return false;
     });
 
     if (this.hierarchyLevelHasError) {
@@ -380,11 +380,17 @@ export class WbsCreateComponent implements OnInit {
     for (let i = 0; i < this.hierarchyLevels.length; i++) {
       if (found) break;
       for (let j = 0; j < this.hierarchyLevels.length; j++) {
+        let selectedLevelName = this.hierarchyLevel.value;
+
+        let selectedLevel = this.hierarchyLevels.find(
+          n => n.name.value === selectedLevelName && n.name.borderBottom === '3px solid #009AD9'
+        );
+        let selectedIndex = this.hierarchyLevels.indexOf(selectedLevel);
         if (
           i !== j &&
           this.hierarchyLevels[i].name.value.toLowerCase() === this.hierarchyLevels[j].name.value.toLowerCase()
         ) {
-          this.hierarchyLevels[j].name.errorCode = 'FieldDataError_WbsHierarchyLevelAlreadyExists';
+          this.hierarchyLevels[selectedIndex].name.errorCode = 'FieldDataError_WbsHierarchyLevelAlreadyExists';
 
           //It may be used in future
           // this.focusHelper.requestFocusOnId(this.hierarchyLevels[j].id.toString());
