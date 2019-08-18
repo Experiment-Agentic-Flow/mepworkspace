@@ -266,7 +266,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
           else if (changedProp.currentValue.command === 'changeTool') {
             this.isEditing = true;
           }
-          else if(changedProp.currentValue.command === 'cancelRun'){
+          else if(changedProp.currentValue.command === 'cancelRun' && changedProp.currentValue.command === 'endRun'){
          //   this.deleteRow(null, {row: {rowIndex:this.pendingRunRowIdx},data:{id:this.pendingRunId, takeoffId: this.pendingRunTakeoffId}});
             this.pendingRunId = null;
             this.pendingRunRowIdx = null;
@@ -461,10 +461,21 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     });
     const validateResult = this.tickSheetDataGrid.instance.getController('validating').validate(true);
     if (validateResult) {
-      this.tickSheetDataGrid.instance.saveEditData();
+
+        //check if end run clicked while run was in progress and row is valid but quantity missing
+         if(this.pendingRunTakeoffId != null && this.pendingRunRowIdx !== null){
+           let validRecord = this.checkRowIsValid(this.pendingRunRowIdx);
+           if(!validRecord){
+            //  this.deleteInvalidRow();
+         }
+       }else{
+          this.tickSheetDataGrid.instance.saveEditData();
+       }
+
     } else {
       this.tickSheetDataGrid.instance.cancelEditData();
     }
+
 
     this.isEditing = false;
     this.runPending = false;
@@ -474,6 +485,15 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.takeoffTicksheetEvent.emit({
       command: command
     });
+  }
+
+  checkRowIsValid(idx) {
+   let rows = this.tickSheetDataGrid.instance.getVisibleRows();
+   let row = rows[idx];
+   if(row.data.quantity<=0){
+     return false;
+   }
+   return true;
   }
 
   saveData() {
@@ -510,20 +530,26 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     if(event && !event.cancelBubble){
     if (!this.addCustomSizeVisible && !this.searchVisible) {
       if(this.pendingRunTakeoffId != null){
-        this.deleteRow(null, {row: {rowIndex:this.pendingRunRowIdx},data:{id:this.pendingRunId, takeoffId: this.pendingRunTakeoffId}});
-        const command = this.toolsService.buildSimpleCommand(COMMAND.cancelRun, null, {
-          displayName: 'Cancel Run',
-          cssIcon: 'far fa-meh',
-          executeImmediately: true,
-          blocking: false
-        });
-        this.takeoffTicksheetEvent.emit({ command: command, message: null });
+        this.deleteInvalidRow();
       }else{
         this.tickSheetDataGrid.instance.cancelEditData();
       }
       this.isEditing = false;
     }
   }
+  }
+
+  deleteInvalidRow(){
+
+      this.deleteRow(null, {row: {rowIndex:this.pendingRunRowIdx},data:{id:this.pendingRunId, takeoffId: this.pendingRunTakeoffId}});
+      const command = this.toolsService.buildSimpleCommand(COMMAND.cancelRun, null, {
+        displayName: 'Cancel Run',
+        cssIcon: 'far fa-meh',
+        executeImmediately: true,
+        blocking: false
+      });
+      this.takeoffTicksheetEvent.emit({ command: command, message: null });
+
   }
 
   onRowUpdating(event) {
