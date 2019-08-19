@@ -1,12 +1,11 @@
-<div [hidden]="!key" class='alert-component' [ngClass]="[(key +'.type') | translate ]" role="alert">
+<div [hidden]="!key" class='alert alert-dismissible' [ngClass]="[(key +'.type') | translate ]" role="alert">
     <i class="fa fa-exclamation-circle"> </i>
     <!-- <strong class="text">{{ key +'.title'  | translate }}</strong> to be deleted-->
     <div class="text-message">
         <span>{{key +'.message' | translate}}</span>
         <a [attr.href]="(toRedirectUrl) | translate" class="alert-link">{{ key +'.linkMessage' | translate}}</a>
     </div>
-    <button *ngIf="((key +'.type') | translate ) == 'warning' " type="button" class="close close-icon"
-        data-dismiss="alert" aria-label="Close">
-        <span aria-hidden="true">&times;</span>
+    <button *ngIf="((key +'.type') | translate ) == 'warning' " type="button" class="close" data-dismiss="alert"
+        aria-label="Close" aria-hidden="true"> &times;
     </button>
 </div>
