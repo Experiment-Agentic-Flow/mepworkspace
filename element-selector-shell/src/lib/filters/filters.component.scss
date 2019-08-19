@@ -95,15 +95,10 @@
   .dx-list-item.dx-list-item-selected {
     background-color: $col_trimble_blue_mid;
     color: $col_white;
+    font-weight: bold;
   }
 }
 
-// ::ng-deep.dx.scrollview-content {
-  //   .dx-item:hover {
-    //     background-color: $col_trimble_blue_light;
-    //     color: $col_white;
-    //   }
-    // }
     
     ::ng-deep.dx-dropdownlist-popup-wrapper {
       .dx-list {
