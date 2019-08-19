@@ -15,8 +15,9 @@ export class CosttypesFacade {
   loaded$ = this.store.pipe(select(costtypesQuery.getLoaded));
   allCosttypes$ = this.store.pipe(select(costtypesQuery.getAllCostTypes));
   selectedCosttypes$ = this.store.pipe(select(costtypesQuery.getSelectedCostTypes));
-  getCreated$ = this.store.pipe(select(costtypesQuery.getSelectedCostTypes));
+  getCreated$ = this.store.pipe(select(costtypesQuery.getCreated));
   createdId$ = this.store.pipe(select(costtypesQuery.getCreatedId));
+
 
   constructor(private store: Store<CosttypesPartialState>) { }
 
