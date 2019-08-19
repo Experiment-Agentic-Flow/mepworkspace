@@ -88,7 +88,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
       fromESActions.foundTrimbleId({ trimbleId: this.emptyString })
     );
 
-    this.selectedItems = {};
+    this.selectedItems = {}; 
     this.selectedProperties = [];
     this.unselectedProperties = [];
     this.properties.forEach(prop => {
