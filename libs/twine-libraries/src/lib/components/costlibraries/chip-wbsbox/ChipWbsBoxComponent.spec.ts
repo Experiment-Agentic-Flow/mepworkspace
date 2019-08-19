@@ -2,13 +2,11 @@ import { ComponentFixture, TestBed, async } from "@angular/core/testing"
 
 import { HttpClientModule } from "@angular/common/http"
 import { FormsModule } from "@angular/forms"
-import { NgModule } from "@angular/core"
-import { DomSanitizer } from "@angular/platform-browser"
-import { MatIconModule, MatIconRegistry } from "@angular/material/icon";
+import { MatIconModule } from "@angular/material/icon";
 
 import { TestHelper } from "../../../../test/TestHelper"
 import { ChipWbsBoxComponent } from "./ChipWbsBoxComponent"
-import { ChipComponent, ChipTypes, FilterChipConfig, InputChipConfig, ChipItem } from "../../../components/costlibraries/chip/ChipComponent";
+import { ChipComponent, FilterChipConfig, InputChipConfig } from "../../../components/costlibraries/chip/ChipComponent";
 import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
 import { TextInputErrorComponent } from '../../../common/textinput/TextInputErrorComponent';
 import { InputLabelComponent } from '../../../common/inputlabel/InputLabelComponent';
@@ -78,10 +76,7 @@ describe(ChipWbsBoxComponent.name, () => {
     });
 
     it("should not create with chip-wbs more than 30 char length", () => {
-        const maxLength = (component.config as InputChipConfig).maxLength;
-        let longText = "";
-        for (let ix = 0; ix < maxLength + 1; ix++)
-          longText += "0";
+        const longText = "012345678901234567890123456789a";
 
         component.textInput.value = longText;
         component.validateNameKey();
