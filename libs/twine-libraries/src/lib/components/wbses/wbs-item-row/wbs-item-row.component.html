@@ -17,7 +17,7 @@
         </div>
       </div>
 
-      <div class="col-2" style="border: 1px solid rgb(225, 225, 230)" [ngClass]= "description.hasError?'disableClickEvent':'enableClickEvent'">
+      <div class="col-2" style="border: 1px solid rgb(213, 213, 218)" [ngClass]= "description.hasError?'disableClickEvent':'enableClickEvent'">
         <text-input
           #textCode
           [id]="'wbs-code-' + wbs.id"
@@ -36,7 +36,7 @@
         </text-input>
       </div>
 
-    <div class="col-4" style="width: 294px; margin-left: 20px; border: 1px solid rgb(225, 225, 230)"  [ngClass]= "validateTextInput?'disableClickEvent':'enableClickEvent'">
+    <div class="col-4" style="width: 294px; margin-left: 20px; border: 1px solid rgb(213, 213, 218)"  [ngClass]= "validateTextInput?'disableClickEvent':'enableClickEvent'">
       <text-input
           #textDescription
           [id]="'wbs-desc-' + wbs.id"
@@ -55,7 +55,7 @@
         </text-input>
       </div>
       <div class="col-2">
-        <div id="cost-types" [ngClass]= "validateTextInput || description.hasError?'disableClickEvent':'enableClickEvent'" style="height: 38px; cursor: pointer; margin-left: 20px; border: 1px solid rgb(225, 225, 230);">
+        <div id="cost-types" [ngClass]= "validateTextInput || description.hasError?'disableClickEvent':'enableClickEvent'" style="height: 38px; cursor: pointer; margin-left: 20px; border: 1px solid rgb(213, 213, 218);">
           <combo-box
             #comboBoxUnit
             [id]="'wbs-unit-' + wbs.id"
