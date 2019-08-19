@@ -32264,7 +32264,7 @@ var MEPCanvas = (function(self) {
         strokeWidth: self.toolProperties.strokeWidth,
         radius: self.toolProperties.radius ? self.toolProperties.radius : 2,
         opacity: 1,
-        selectable: true,
+        selectable: false,
         locked: false,
         apprentice: false,
         counted: true,
@@ -36550,8 +36550,10 @@ var MEPCanvas = (function(self) {
           options.width = 25;
           options.height = 25;
           var point = self.objects.buildCircle(options, pointer.x, pointer.y, null, null);
+
           self.utils.setObjectSpecialStyle(point);
           self.canvas.add(point);
+          point.selectable = false;
           objectsToSave.push(point);
           self.currentRun = objectsToSave;
           // self.getCurrentRunCallBack();

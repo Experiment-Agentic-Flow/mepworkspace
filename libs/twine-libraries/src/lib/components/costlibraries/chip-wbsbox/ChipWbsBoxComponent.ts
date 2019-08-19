@@ -78,6 +78,10 @@ export class ChipWbsBoxComponent {
     this.inputId = this.id + "-input";
   }
 
+  ngAfterViewInit() {
+    this.calculateWidth();
+  }
+
   ngAfterViewChecked() {
     this.focusHelper.setFocusOnPendingId();
     this.setBackgroundColor();
@@ -183,12 +187,15 @@ export class ChipWbsBoxComponent {
 
   calculateWidth() {
     let elem = document.getElementById(this.inputId) as HTMLInputElement;
-    if (this.textInput.value && this.textInput.value.length > 0) {
+    if (!elem) return;
+
+    if (this.textInput.hasValue) {
       elem.style.width = elem.value.length + 5 + 'ch';
     } else {
       elem.style.width = 'auto';
     }
-    if (this.items && this.items.length === 0 && elem.value.length === 0) {
+    
+    if (this.items.length === 0 && elem.value.length === 0) {
       elem.style.width = '100%';
     }
   }
@@ -221,13 +228,13 @@ export class ChipWbsBoxComponent {
   // event: KeyboardEvent;
   validateNameKey(): boolean {
     if (this.textInput.value.length > this.consts.maxLengths.name) {
-      this.textInput.errorCode = 'FieldDataError_FieldMustBe30Chars';
+      this.textInput.errorCode = 'FieldDataError_ChipNameMaxLength';
       this.textInput.errorArgs = { maxLength: this.consts.maxLengths.name };
       this.onErrorValidator.emit(this.textInput.hasError);
       return false;
     }
     if (this.items.length < 1 && this.textInput.value && this.textInput.value.trim() == '') {
-      this.textInput.errorCode = 'FieldDataError_FieldCannotBeEmpty';
+      this.textInput.errorCode = 'FieldDataError_ChipNameCannotBeBlank';
       this.onErrorValidator.emit(this.textInput.hasError);
       return false;
     }
