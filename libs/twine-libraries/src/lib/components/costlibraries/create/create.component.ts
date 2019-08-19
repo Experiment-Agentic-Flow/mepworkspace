@@ -195,7 +195,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
 
   setSwitchOnOrOff() {
     this.enableOrDisableButtons = !this.enableOrDisableButtons;
-    this.focusHelper.requestFocusOnId('textInput');
+    this.focusHelper.requestFocusOnId('cl-wizard-costcenter-input');
   }
 
   onTabKeySwitchGroup(event: KeyboardEvent) {
