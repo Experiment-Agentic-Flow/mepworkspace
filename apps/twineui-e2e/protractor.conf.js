@@ -29,13 +29,13 @@ exports.config = {
         // './src/**/ProjectInventorySpec.ts'
         // './src/**/EstimateLayoutSpec.ts'
         // './src/**/CreateNewEstimateSpec.ts'
-        './src/**/CostLibraryCreationWizardSpec.ts',
+        // './src/**/CostLibraryCreationWizardSpec.ts',
         // './src/**/LeftNavigationPanelSpec.ts'
         // './src/**/CostLibrarySectionSpec.ts'
         // './src/**/CreateNewProjectSpec.ts'
         // './src/**/AdminDashboardSpec.ts',
         // './src/**/UsersSpec.ts',
-        // './src/**/WBSCreationWizardSpec.ts'
+        './src/**/WBSCreationWizardSpec.ts'
     ],
     jasmineNodeOpts: {
         defaultTimeoutInterval: 90000

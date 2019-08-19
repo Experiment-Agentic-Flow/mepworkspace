@@ -23,6 +23,8 @@ const wbsCreationWizard = new WBSCreationWizard();
 
 describe('WBS creation', () => {
 
+    /*************************** WBS Creation Wizard 1 ************************/
+
     it('User should be able to sign in to twine with valid credentials', () => {
         loginPage.login(params.username, params.password);
         // browser.driver.navigate().refresh();
@@ -132,6 +134,8 @@ describe('WBS creation', () => {
     //     wbsCreationWizard.nextButton.click();
     //     browserWaitHelper.waitForTextToBePresentInElement(wbsCreationWizard.wizard2Header, jsonWBSCreationWizard.titles.page2Title);
     // });
+
+    /*************************** WBS Creation Wizard 2 ************************/
 
     // it("User should be able to close the WBS creation wizard by clicking on Esc button and libraries landing page should be displayed", () => {
     //     common.clickOnElement(wbsCreationWizard.escIcon);
@@ -300,10 +304,10 @@ describe('WBS creation', () => {
     //     expect(wbsCreationWizard.createButton.isEnabled()).toBeFalsy();
     // })
 
-    // it("Verify that the user is able to enter a valid WBS name", () => {
-    //     common.clearTextFieldAndInputText(wbsCreationWizard.wbsNameInputText, common.fnRandomChar());
-    //     browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-    // });
+    it("Verify that the user is able to enter a valid WBS name", () => {
+        wbsCreationWizard.nameTheWBS();
+
+    });
 
     it("Verify the WBS Hierarchy level hint text", () => {
         expect(wbsCreationWizard.wbsHierarchyHintText.getText()).toBe(jsonWBSCreationWizard.hintText.wbsHierarchyLevels)
@@ -389,11 +393,11 @@ describe('WBS creation', () => {
     });
 
     it("WBS hierarchy levels should accept only numbers", () => {
-        wbsCreationWizard.unsupportedCharCostCategory(wbsCreationWizard.wbsHierarchyInput, 6);
+        wbsCreationWizard.unsupportedCharCostCategory(wbsCreationWizard.wbsHierarchyInput, '6');
     });
 
     it("Max length of WBS hierarchy level text input area should be 1", () => {
         wbsCreationWizard.maxLengthOFWBSHierarchyLevelsTextInputAreaIsOne();
-    })
+    });
 
 });

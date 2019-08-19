@@ -525,9 +525,7 @@ describe("Verify Dashboard Page", () => {
 
     it("On entering a single character into cost library name field, Error message for minimum length has to be displayed", () => {
         costLibraryCreationWizard.clNameInputText.clear();
-        browser.executeScript("arguments[0].removeAttribute('ng-readonly');", costLibraryCreationWizard.clNameInputText.getWebElement()).then(() => {
-            costLibraryCreationWizard.clNameInputText.sendKeys(jsonCommon.textBoxInput.singleChar);
-        })
+        costLibraryCreationWizard.clNameInputText.sendKeys(jsonCommon.textBoxInput.singleChar);
         common.borderBottomRed(costLibraryCreationWizard.clNameBorderBottom);
         browserWaitHelper.waitForTextToBePresentInElement(costLibraryCreationWizard.clNameErrorMsg, jsonCommon.errorString.minLength3Char);
         expect(costLibraryCreationWizard.createButton.isEnabled()).toBeFalsy();
