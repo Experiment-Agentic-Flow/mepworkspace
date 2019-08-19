@@ -1,6 +1,6 @@
 import { Component, OnInit, Output, EventEmitter, ViewChild } from '@angular/core';
 import { DxButtonComponent, DxFormComponent } from 'devextreme-angular';
-import { SearchResultsViewModel, FittingDataFilter, ContentDataService } from '@hcworkspace/persist';
+import { SearchResultsViewModel, FittingDataFilter, ContentDataService } from '@hcworkspace/content-data';
 import { Observable } from 'rxjs';
 import { DomSanitizer } from '@angular/platform-browser';
 

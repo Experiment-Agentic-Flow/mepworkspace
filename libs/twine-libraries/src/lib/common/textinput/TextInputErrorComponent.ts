@@ -13,18 +13,31 @@ export class TextInputErrorComponent {
     @ViewChild(ErrorMessagesComponent, { static: true }) errorMessagesComponent: ErrorMessagesComponent;
     @Input() id: string;
     @Input() textInput: TextInputLogic;
+    // Use these if input isn't given
+    @Input() code: string;
+    @Input() args: object | string[];
 
     get errorMessage(): string {
         let message = "default";
-        let code = this.textInput.errorCode;
-        if (code) {
-            let args = this.textInput.errorArgs;
+        let code: string;
+        let args: object | string[];
 
-            if (this.errorMessageGetter)
-                message = this.errorMessageGetter(code, args);
-            else // fallback
-                message = code + (args ? " " + args.toString() : "");
+        if (this.textInput !== undefined) {
+            code = this.textInput.errorCode;
+            if (code) {
+                args = this.textInput.errorArgs;
+            }
+        } else {
+            code = this.code;
+            if (code) {
+                args = this.args;
+            }
         }
+        
+        if (this.errorMessageGetter)
+            message = this.errorMessageGetter(code, args);
+        else // fallback
+            message = code + (args ? " " + args.toString() : "");
         
         return message;
     }

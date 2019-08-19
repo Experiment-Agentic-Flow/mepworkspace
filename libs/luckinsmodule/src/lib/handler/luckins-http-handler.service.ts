@@ -2,12 +2,12 @@ import { Injectable } from '@angular/core';
 import {InjectionToken, Injector} from '@angular/core';
 import {HttpBackend, HttpEvent, HttpInterceptor, HttpHandler, HttpRequest} from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { LuckinshttpinterceptorhandlerService } from './luckinshttpinterceptorhandler.service';
+import { LuckinsHttpInterceptorHandlerService } from './luckins-http-interceptor-handler.service';
 
 @Injectable({
   providedIn: 'root'
 })
-export class LuckinshttphandlerService  implements HttpHandler {
+export class LuckinsHttpHandlerService  implements HttpHandler {
 
   private chain: HttpHandler | null = null;
 
@@ -17,7 +17,7 @@ export class LuckinshttphandlerService  implements HttpHandler {
     if (this.chain === null) {
       const interceptors = this.injector.get(this.interceptors, []);
       this.chain = interceptors.reduceRight(
-        (next, interceptor) => new LuckinshttpinterceptorhandlerService(next, interceptor), this.backend);
+        (next, interceptor) => new LuckinsHttpInterceptorHandlerService(next, interceptor), this.backend);
     }
     return this.chain.handle(req);
   }
