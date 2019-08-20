@@ -1,4 +1,4 @@
-<div class="manage-drawings">
+<form id="formManageDrawings">
   <div class="drawings-list" data-test="manage-drawings">
     <div>
       <dx-button id="btnAddDrawing" template="buttonTemplate" (onClick)="addDrawing();$event.stopPropagation;">
@@ -9,8 +9,8 @@
     </div>
 
     <div class="drawing-list-grid-holder">
-      <dx-data-grid id="physicalDrawingsGrid" #physicalDrawingsGrid [dataSource]="dataSource$ | async" showRowLines="true"
-        [showBorders]="true" [allowColumnResizing]="true">
+      <dx-data-grid id="physicalDrawingsGrid" #physicalDrawingsGrid [dataSource]="dataSource$ | async"
+        showRowLines="true" [showBorders]="true" [allowColumnResizing]="true" (onInitNewRow)="onInitNewRow($event)">
 
         <dxo-filter-row [visible]="false" [applyFilter]="currentFilter"></dxo-filter-row>
         <dxo-scrolling mode="virtual"></dxo-scrolling>
@@ -46,9 +46,11 @@
           {{cell.text}}
         </div>
       </dx-data-grid>
-      <div class="popup-content-footer">
-        <dx-button class="btn btn-secondary --small" data-test="cancel-changes" text="Cancel" (onClick)="cancel()"></dx-button>
-        <dx-button class="btn btn-primary --small" data-test="save-changes" text="Save" (onClick)="save()"></dx-button>
     </div>
+
+    <div class="manage-drawings-buttons">
+      <dx-button class="btn btn-secondary --small" data-test="cancel-changes" itemType="button" text="Cancel" (onClick)="cancel()"></dx-button>
+      <dx-button class="btn btn-primary --small" data-test="save-changes" itemType="button" text="Save" (onClick)="save()"></dx-button>
     </div>
   </div>
+</form>
