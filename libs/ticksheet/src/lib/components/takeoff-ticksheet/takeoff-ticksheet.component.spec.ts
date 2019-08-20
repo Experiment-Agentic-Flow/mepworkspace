@@ -292,25 +292,7 @@ describe('TakeoffTicksheetComponent', () => {
     expect(spySaveData).toHaveBeenCalled();
     expect(spya).toHaveBeenCalled();
   });
-
-  it('should handle keydown correctly', () => {
-
-    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-    const component = fixture.componentInstance;
-    const spySaveData = spyOn(component, 'cancelEdit').and.callThrough();
-    component.tickSheetDataGrid = <any>{ instance: { cancelEditData() { }, cellValue() { } } };
-    var fakeEvent = {
-      preventDefault: function () { },
-      key: 'e'
-    };
-
-    spyOn(fakeEvent, 'preventDefault');
-    component.onKeyDown({ event: fakeEvent });
-    expect(spySaveData).toHaveBeenCalled();
-    expect(fakeEvent.preventDefault).toHaveBeenCalled();
-  });
-
-
+ 
   it('should lookup the fitting item to include the material name as part of the emitted data', done => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
