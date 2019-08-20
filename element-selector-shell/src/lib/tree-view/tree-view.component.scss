@@ -136,7 +136,7 @@
 }
 
 .dx-empty-collection {
-  ::ng-deep.dx-treeview-search {
+  ::ng-deep .dx-treeview-search {
     border: 1px solid $col_trimble_red !important;
   }
 }
@@ -152,8 +152,4 @@
   width: 80%;
   padding: 0%;
   top: 50px;
-}
-
-.hide-loading-tree {
-  display: none;
 }

@@ -60,6 +60,42 @@ export class ESEffects {
     )
   );
 
+  treeViewHideLoading$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.loadManufacturersSuccess),
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      map(([action, store]) => {
+        return actions.showTreeViewLoadingScreen({
+          showTreeViewLoading: false
+        });
+      })
+    )
+  );
+
+  selectablePropertiesShowLoading$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.changeProductLine),
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      map(([action, store]) => {
+        return actions.showSelectablePropertiesLoadingScreen({
+          showSelectablePropertiesLoading: true
+        });
+      })
+    )
+  );
+
+  selectablePropertiesHideLoading$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.loadSelectablePropertiesContentSuccess),
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      map(([action, store]) => {
+        return actions.showSelectablePropertiesLoadingScreen({
+          showSelectablePropertiesLoading: false
+        });
+      })
+    )
+  );
+
   loadSelectablePropertiesContent$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.changeProductLine),

@@ -26,7 +26,11 @@
       displayExpr="displayValue"
       searchExpr="value"
       [noDataText]="
-        isNotPlsSelected(prop.propertyName) ? noPlsMessage : noResultsMessage
+        showLoadingScreenOnSelectableProperties
+          ? ' '
+          : isNotPlsSelected(prop.propertyName)
+          ? noPlsMessage
+          : noResultsMessage
       "
       pageLoadMode="scrollBottom"
       (onItemClick)="selectDeselectEvent($event, prop)"
@@ -46,10 +50,8 @@
       </div>
     </dx-tooltip>
     <contentselectorworkspacenew-loading-screen
-      [ngClass]="{
-        'loading-selectable-properties': showLoadingScreenOnSelectableProperties,
-        'hide-loading-selectable-properties': !showLoadingScreenOnSelectableProperties
-      }"
+      *ngIf="showLoadingScreenOnSelectableProperties"
+      class="loading-selectable-properties"
     ></contentselectorworkspacenew-loading-screen>
   </div>
 </div>
