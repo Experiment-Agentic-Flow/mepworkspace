@@ -80,6 +80,11 @@ export class FiltersComponent implements OnInit, AfterViewInit {
 
   selectDiscipline(event: any) {
     event.element.classList.add(util.hideClearButton);
+
+    if (!event.itemData) {
+      return;
+    }
+
     if (
       !this.currentDiscipline ||
       (this.currentDiscipline &&
@@ -94,8 +99,14 @@ export class FiltersComponent implements OnInit, AfterViewInit {
     }
   }
 
+  // TO_DO RAI duplicate code with selectDiscipline
   selectFitting(event: any) {
     event.element.classList.add(util.hideClearButton);
+
+    if (!event.itemData) {
+      return;
+    }
+
     if (
       !this.currentFitting ||
       (this.currentFitting && this.currentFitting.name !== event.itemData.name)
@@ -111,23 +122,24 @@ export class FiltersComponent implements OnInit, AfterViewInit {
 
   inputValueChangeforDisciplines(event) {
     this.currentDisciplineEvent = event.element.classList;
+    this.currentDisciplineEvent.remove(util.hideClearButton);
+
     this.dropdownContentDiscipline = document.querySelector(
       util.dropdownContent
     ).classList;
-    this.currentDisciplineEvent.remove(util.hideClearButton);
-    if (
-      this.disciplines.some(a =>
-        a.name.toUpperCase().startsWith(event.event.target.value.toUpperCase())
-      ) === false
-    ) {
-      this.currentDisciplineEvent.add(util.redMarginDropdown);
-      this.dropdownContentDiscipline.add(
+
+    const startsWith = this.disciplines.some(a =>
+      a.name.toUpperCase().startsWith(event.event.target.value.toUpperCase())
+    );
+    if (startsWith) {
+      this.currentDisciplineEvent.remove(util.redMarginDropdown);
+      this.dropdownContentDiscipline.remove(
         util.redMarginDropdown,
         util.noTopMarginDropdown
       );
     } else {
-      this.currentDisciplineEvent.remove(util.redMarginDropdown);
-      this.dropdownContentDiscipline.remove(
+      this.currentDisciplineEvent.add(util.redMarginDropdown);
+      this.dropdownContentDiscipline.add(
         util.redMarginDropdown,
         util.noTopMarginDropdown
       );
