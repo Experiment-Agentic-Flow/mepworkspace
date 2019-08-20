@@ -214,6 +214,9 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
       property: propertyName
     };
     this.updateSelection();
+    if (this.isDeselection) {
+      this.searchValuesMap[propertyName] = this.emptyString;
+    }
     this.checkIfAllPropertiesAreSelected();
     this.filterDisplayedLists();
     this.makePreselectionAndSortLists();
@@ -435,5 +438,10 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
     if (activeElement && this.hasOneItemLeft(index)) {
       activeElement.blur();
     }
+  }
+
+  onRemove(prop: string) {
+    this.selectDeselectElement(this.selectedItems[prop], prop);
+    this.searchValuesMap[prop] = this.emptyString;
   }
 }

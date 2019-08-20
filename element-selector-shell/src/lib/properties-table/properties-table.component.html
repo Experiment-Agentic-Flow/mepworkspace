@@ -28,6 +28,7 @@
       [value]="selectedItems[prop.propertyName].displayValue"
       (click)="onSearchClick(prop.propertyName, i)"
       style="border: 1px solid red"
+      (onValueChanged)="onRemove(prop.propertyName)"
     ></dx-text-box>
     <dx-list
       class="selectable-property"
