@@ -3,6 +3,7 @@ import { DropdownItem } from '../../common/BaseDropdown';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
+import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
 import * as _ from 'lodash';
 
 @Component({
@@ -12,7 +13,8 @@ import * as _ from 'lodash';
 })
 export class SystemlevelTablesComponent implements OnInit {
   nomenclature = {
-    title: 'SYSTEM-LEVEL TABLES'
+    title: 'SYSTEM-LEVEL TABLES',
+    systemWbses: null
   };
 
   @Input() NomenTitle: string;
@@ -29,7 +31,8 @@ export class SystemlevelTablesComponent implements OnInit {
     {
       type: 'wbs',
       status: true,
-      name: 'Work Breakdown Structures (WBS)'
+      name: 'Work Breakdown Structures (WBS)',
+      elements: [{ name: 'WBS', action: 'newPage', route: '/libraries/wbs/wbs+[rootWorkBreakDownTypeId]' }]
     },
     {
       type: 'units',
@@ -47,8 +50,29 @@ export class SystemlevelTablesComponent implements OnInit {
     { type: 'markup', status: true, name: 'Markups,Taxes and Bonds' },
     { type: 'subcontractor', status: true, name: 'Subs and Suppliers Rates' }
   ];
-  constructor(private readonly route: ActivatedRoute, private readonly router: Router) {}
+  systemWbses: any;
+  wbs: any;
+  constructor(
+    private readonly route: ActivatedRoute,
+    private readonly router: Router,
+    private systemWbsesFacade: SystemwbsesFacade,
+  ) { }
   ngOnInit() {
+    this.systemWbses = this.systemWbsesFacade.allSystemWbses$;
+    this.systemWbsesFacade.loadAllSystemWbses();
+    this.libraryTypes.forEach(element => {
+      if (element.type === "wbs") {
+        this.systemWbses.subscribe(data => {
+          element.elements.clear();
+          data.forEach(wbs => {
+            this.wbs = wbs['name'];
+            element.elements.push({ name: wbs['name'], action: 'newPage', route: '/libraries/wbs/' + wbs['rootWorkBreakDownTypeId'] })
+          });
+
+        });
+      }
+    });
+
     let item = new DropdownItem(this.getElementText('SystemLevelTableComponent_WorkBreakdownStructure(WBS)'));
     item.action = () => this.router.navigate([`/libraries/wbs/create`]);
     this.menuItems.push(item);
@@ -75,13 +99,16 @@ export class SystemlevelTablesComponent implements OnInit {
 
     if (this.route.snapshot.url[0] !== undefined) {
       const path = this.route.snapshot.url[0].path;
-      const ltype = _.find(this.libraryTypes, function(lt) {
+      const ltype = _.find(this.libraryTypes, function (lt) {
         return lt.type === path;
       });
       ltype.status = false;
     }
   }
 
+  get wbsType(): any {
+    return this.libraryTypes && this.libraryTypes.any(i => i.elements['name'])
+  }
   navigateToTable(route: string) {
     this.router.navigate([route]);
   }
