@@ -445,4 +445,10 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
     this.searchValuesMap[propertyName] = event.value;
     this.passFocus(index);
   }
+
+  keyDownEvent(event: any) {
+    if (event.event.keyCode === 40 || event.event.keyCode === 38) {
+      event.element.nextElementSibling.focus();
+    }
+  }
 }
