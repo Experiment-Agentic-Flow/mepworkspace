@@ -1,5 +1,5 @@
 @import '../../../../../shared/styles/colors.scss';
-.alert-component{
+.alert{
     position:absolute;
     bottom: 15px;
     right:15px;
@@ -10,6 +10,7 @@
     margin-bottom: 0px;
     padding:0px;
     border-radius: 0px;
+    padding-right: 20px;
     &.error{
         border: 1px solid $col_red_light;
         background: $col_white;
@@ -30,7 +31,9 @@
         background: $col_white;
         display: flex;
         align-items: center;
-        justify-content: space-evenly;
+        justify-content: space-between;
+        height: auto;
+        width: auto;
         .fa{
             padding-right: 5px; 
             padding-left: 20px;
@@ -52,7 +55,6 @@
         font-size: 14px;
         height: auto;
         width: inherit;
-        align-items: center;
         .alert-link{
             display: inline-block;
             color: $col_black;
@@ -65,12 +67,17 @@
         }
     }  
 
-    .close-icon{
-        padding-right:10px;
-        position: absolute;
-        top:0;
-        right:0;
+    .close{
+        display: contents;
+        opacity: 1;
+        color:$col_trimble_gray!important;
+        height: 12px;	
+        width: 12px;
     }    
+
+    .close:focus{
+        outline: none;
+    }
 }    
 
 
