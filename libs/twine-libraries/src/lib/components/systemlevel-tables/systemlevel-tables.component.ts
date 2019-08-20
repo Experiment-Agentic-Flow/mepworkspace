@@ -58,7 +58,6 @@ export class SystemlevelTablesComponent implements OnInit {
     private systemWbsesFacade: SystemwbsesFacade,
   ) { }
   ngOnInit() {
-    debugger;
     this.systemWbses = this.systemWbsesFacade.allSystemWbses$;
     this.systemWbsesFacade.loadAllSystemWbses();
     this.libraryTypes.forEach(element => {
