@@ -102,7 +102,7 @@ export const getSelectablePropertiesList = createSelector(
   })
 );
 
-//TREE VIEW SECTION
+// TREE VIEW SECTION
 export const getTreeViewState = createFeatureSelector<TreeViewState>(
   'TreeView'
 );
@@ -122,7 +122,7 @@ export const getError = createSelector(
   (state: TreeViewState) => state.error
 );
 
-//TRIMBLEID SECTION
+// TRIMBLEID SECTION
 export const getTrimbleIdState = createFeatureSelector<TrimbleIdState>(
   'TrimbleId'
 );
@@ -167,7 +167,7 @@ const treeViewReducer = createReducer(
     ESActions.showTreeViewLoadingScreen,
     (state, { showTreeViewLoading }): TreeViewState => ({
       ...state,
-      showTreeViewLoading: showTreeViewLoading,
+      showTreeViewLoading,
       manufacturers: showTreeViewLoading ? [] : state.manufacturers
     })
   )
@@ -229,7 +229,7 @@ const selectablePropertiesReducer = createReducer(
       { showSelectablePropertiesLoading }
     ): SelectablePropertiesState => ({
       ...state,
-      showSelectablePropertiesLoading: showSelectablePropertiesLoading,
+      showSelectablePropertiesLoading,
       selectablePropertiesContent: showSelectablePropertiesLoading
         ? {}
         : state.selectablePropertiesContent
