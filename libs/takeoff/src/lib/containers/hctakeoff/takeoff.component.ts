@@ -284,8 +284,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
           this.clearNotificationMessage();
           break;
         case 'delete':
-          notify('Object deleted event.', 'success', 1000);
-          this.clearNotificationMessage();
+          //notify('Object deleted event.', 'success', 1000);
+          //this.clearNotificationMessage();
           // deleteId is the id of the first item taken off
           const deleteId = event.data.objects[0].groupId;
           this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, deleteId);

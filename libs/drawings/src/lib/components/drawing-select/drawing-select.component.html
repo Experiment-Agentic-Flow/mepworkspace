@@ -1,6 +1,6 @@
 <feature-toggle-provider [features]="featureFlags$ | async" >
   <ng-select [items]="sortedDrawings$ | async" placeholder="Select or type a drawing" bindLabel="name" bindValue="id" id="drawingSelect"
-    (change)="onDrawingChanged($event)" [ngModel]="selectedId$ | async" data-test="select-drawings">
+    (change)="onDrawingChanged($event)" [disabled]="isDisabled" [ngModel]="selectedId$ | async" data-test="select-drawings">
 
     <ng-template ng-option-tmp let-item="item">
       <div title="{{item.name}}">{{item.name}}</div>
@@ -8,7 +8,7 @@
     </ng-template>
 
     <ng-template ng-footer-tmp data-test="footer-template">
-      
+
       <div *ngIf="showUploadDrawing$ | async" style="text-align: left" data-test="upload-drawing" id="upload-drawing">
         <a [routerLink]="" (click)="onUploadNewDrawing($event)">Upload new drawing</a>
       </div>
@@ -21,9 +21,9 @@
     </ng-template>
   </ng-select>
 
-  <dx-popup [width]="800" [height]="600" [showTitle]="false" [dragEnabled]="false" [closeOnOutsideClick]="true" [(visible)]="popupVisible">
-    <div *dxTemplate="let data of 'content'" class="allowScrolling">
-      <div class="card my-5 mx-auto upload-card">
+  <dx-popup [width]="670" [height]="600" [showTitle]="false" [dragEnabled]="false" [closeOnOutsideClick]="true" [(visible)]="popupVisible">
+    <div *dxTemplate="let data of 'content'" class="allowScrolling fill-modal-space">
+      <div class="card upload-card">
         <div class="card-body">
         <div class="row">
           <div class="col text-center upload-title">Upload your drawings</div>
@@ -33,7 +33,7 @@
             [uploadUrl]="uploadUrl"
             [httpHeaders]="headers$ | async"
             (uploaded)="fileUploadComplete($event)"
-            (uploadError)="fileUploadError($event)" >
+            (uploadError)="fileUploadError($event)">
           </mep-file-upload>
         </div>
         <div class="row search-list-holder">

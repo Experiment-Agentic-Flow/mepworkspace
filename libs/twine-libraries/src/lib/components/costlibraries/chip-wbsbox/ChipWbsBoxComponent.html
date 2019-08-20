@@ -8,15 +8,17 @@
 </div>
 <div *ngIf="isVisible && !isReadOnly">
     <label for="{{id}}" *ngIf="includeMagicLabel" id="{{id}}-label" class="chip-wbsbox-title">{{showMagicLabel ? label : "&nbsp;"}}</label>
-    <div id="{{id}}" class="chip-costCenter w-100 text-input-div" [style.border-bottom]="cssBorderBottom" [style.backgroundColor]="backgroundColor" [style.margin-bottom]="cssMarginBottom">
-        <div class="text-input-div-border W-100 main-scrollbar" style="display: flex; flex-wrap: wrap; background-color: white; max-width: 100%; max-height: 275px; width: 100% !important; align-items: center;">
+    <!-- These bottom margins may not needed: [style.margin-bottom]="cssMarginBottom"-->
+    <div id="{{id}}" class="chip-costCenter w-100 text-input-div" [style.border-bottom]="cssBorderBottom" [style.backgroundColor]="backgroundColor">
+        <div class="text-input-div-border w-100 main-scrollbar" style="display: flex; flex-wrap: wrap; background-color: white; max-width: 100%; max-height: 275px; width: 100% !important; align-items: center;">
             <chip *ngFor="let item of items" [item]="item" (onSave)="updateChipItem($event)" (onRemove)="removeChip($event)" (onClick)="chipClicked($event)" 
                 (onRemoveWhileEditing)="removeEditingChip($event)" (onErrorWhileEditing)="errorEditingChip($event)"></chip>
             <input id="{{id}}-input" [(ngModel)]="textInput.value" class="text-input" data-role="tagsinput" autocomplete="off"
                    [placeholder]="placeHolder" [maxLength]="maxLength + 1" (focus)="onFocus()" (focusout)="onFocusOut()" (keyup)="onKeyUp($event)" (keydown)="onKeyDown($event)" />
         </div>
     </div>
-    <div *ngIf="textInput.hasValue && !textInput.hasError" [style.margin-bottom]="cssMarginBtm">
+    <!-- [style.margin-bottom]="cssMarginBtm"-->
+    <div *ngIf="textInput.hasValue && !textInput.hasError">
         <div id="add-new-cost-center-row" class="add-new-cost-center-row text-input-div-border" (click)="addingCostCenter()" (keyup)="onTabKeyAddCostCenter($event)" tabindex="0">
             <div class="svg-size-small" style="margin: 2px 12px 2px 9px;">
                <mat-icon id="add-new-cost-center-button" svgIcon="common:addcircle" inline="true"></mat-icon>
@@ -27,7 +29,8 @@
             </div>
         </div>
     </div>
-    <div [style.margin-bottom]="cssMarginBtmForError">
-        <text-input-error id="{{id}}Error" [textInput]="textInput"></text-input-error>
+    <!-- [style.margin-bottom]="cssMarginBtmForError"-->
+    <div>
+        <text-input-error id="{{id}}Error" [code]="costCenterErrorCode" [args]="costCenterErrorArgs"></text-input-error>
     </div>
 </div>
