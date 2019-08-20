@@ -2,7 +2,7 @@
 
 .property-label {
   height: 16px;
-  font-family: 'Segoe UI';
+  font-family: 'Segoe UI', sans-serif;
   font-size: 12px;
   margin-bottom: 4px;
 }
@@ -53,7 +53,7 @@
       font-weight: bold;
     }
     .dx-placeholder::before {
-      font-family: 'Segoe UI';
+      font-family: 'Segoe UI', sans-serif;
       font-size: 12px;
       padding: 0 6px;
     }
@@ -98,7 +98,7 @@
           min-height: 0;
           height: 24px;
           font-size: 12px;
-          font-family: 'Segoe UI';
+          font-family: 'Segoe UI', sans-serif;
         }
 
         .dx-treeview-toggle-item-visibility {
