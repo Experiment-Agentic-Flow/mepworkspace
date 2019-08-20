@@ -1,85 +1,81 @@
 @import '../../../../../shared/styles/colors.scss';
-.alert{
-    position:absolute;
-    bottom: 15px;
-    right:15px;
-    width: 409px;
-    height: 60px;
-    opacity: 1;
-    color: $col_black;
-    margin-bottom: 0px;
-    padding:0px;
-    border-radius: 0px;
+.alert {
+  position: absolute;
+  bottom: 15px;
+  right: 15px;
+  width: 409px;
+  height: 60px;
+  opacity: 1;
+  color: $col_black;
+  margin-bottom: 0px;
+  padding: 0px;
+  border-radius: 0px;
+  padding-right: 20px;
+  &.error {
+    border: 1px solid $col_red_light;
+    background: $col_white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: auto;
+    width: auto;
+    .fa {
+      padding-left: 20px;
+      padding-right: 5px;
+      color: $col_red_light;
+      font-size: 20px;
+    }
+  }
+  &.warning {
+    border: 1px solid $col_orange_light;
+    background: $col_white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: auto;
+    width: auto;
+    .fa {
+      padding-right: 5px;
+      padding-left: 20px;
+      color: $col_orange_light;
+      font-size: 20px;
+    }
+  }
+  .text-message {
+    display: inline-flex;
     padding-right: 20px;
-    &.error{
-        border: 1px solid $col_red_light;
-        background: $col_white;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        height: auto;
-        width: auto;
-        .fa{
-            padding-left: 20px;
-            padding-right: 5px; 
-            color: $col_red_light;
-            font-size: 20px;
-        }
+    padding-left: 20px;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 700px;
+    min-width: 309px;
+    min-height: 60px;
+    height: auto;
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 14px;
+    height: auto;
+    width: inherit;
+    .alert-link {
+      display: inline-block;
+      color: $col_black;
+      font-weight: 600;
+      text-decoration: underline;
+      padding-left: 10px;
+      min-width: auto;
+      max-width: 50%;
+      white-space: nowrap;
     }
-    &.warning{
-        border: 1px solid $col_orange_light;
-        background: $col_white;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        height: auto;
-        width: auto;
-        .fa{
-            padding-right: 5px; 
-            padding-left: 20px;
-            color: $col_orange_light;
-            font-size: 20px;
-        }
-    }
-    .text-message{
-        display: inline-flex;
-        padding-right: 20px;
-        padding-left: 20px;
-        justify-content: space-between;
-        align-items: center;
-        max-width: 700px;
-        min-width: 309px;
-        min-height: 60px;
-        height: auto;
-        font-family: "Segoe UI";
-        font-size: 14px;
-        height: auto;
-        width: inherit;
-        .alert-link{
-            display: inline-block;
-            color: $col_black;
-            font-weight: 600;
-            text-decoration: underline;
-            padding-left: 10px;
-            min-width: auto;
-            max-width: 50%;
-            white-space: nowrap;
-        }
-    }  
+  }
 
-    .close{
-        display: contents;
-        opacity: 1;
-        color:$col_trimble_gray!important;
-        height: 12px;	
-        width: 12px;
-    }    
+  .close {
+    display: contents;
+    opacity: 1;
+    color: $col_trimble_gray !important;
+    height: 12px;
+    width: 12px;
+  }
 
-    .close:focus{
-        outline: none;
-    }
-}    
-
-
-
-
+  .close:focus {
+    outline: none;
+  }
+}
