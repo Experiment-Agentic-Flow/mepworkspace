@@ -51,6 +51,7 @@ export class SystemlevelTablesComponent implements OnInit {
     { type: 'subcontractor', status: true, name: 'Subs and Suppliers Rates' }
   ];
   systemWbses: any;
+  wbs: any;
   constructor(
     private readonly route: ActivatedRoute,
     private readonly router: Router,
@@ -65,6 +66,7 @@ export class SystemlevelTablesComponent implements OnInit {
         this.systemWbses.subscribe(data => {
           element.elements.clear();
           data.forEach(wbs => {
+            this.wbs = wbs['name'];
             element.elements.push({ name: wbs['name'], action: 'newPage', route: '/libraries/wbs/' + wbs['rootWorkBreakDownTypeId'] })
           });
 
@@ -105,6 +107,9 @@ export class SystemlevelTablesComponent implements OnInit {
     }
   }
 
+  get wbsType(): any {
+    return this.libraryTypes && this.libraryTypes.any(i => i.elements['name'])
+  }
   navigateToTable(route: string) {
     this.router.navigate([route]);
   }
