@@ -28,7 +28,6 @@
       [showClearButton]="true"
       [value]="selectedItems[prop.propertyName].displayValue"
       (click)="onSearchClick(prop.propertyName, i)"
-      style="border: 1px solid red"
       valueChangeEvent="keyup"
       (onValueChanged)="onRemove($event, prop.propertyName, i)"
     ></dx-text-box>
