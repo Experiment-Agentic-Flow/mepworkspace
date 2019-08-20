@@ -51,16 +51,14 @@
     </div>
   </dx-popup>
 
-  <dx-popup [width]="550" [height]="420" [showTitle]="true" title="Manage Drawing List" [dragEnabled]="false" [closeOnOutsideClick]="true"
+  <dx-popup [width]="550" [height]="440" [showTitle]="true" title="Manage Drawing List" [dragEnabled]="false" [closeOnOutsideClick]="true"
     [showCloseButton]="false" [visible]="showManageDrawings$ | async" (onHidden)="showManageDrawings$.next(false)" data-test="manage-drawings-popup">
-      <div *dxTemplate="let data of 'content'" class="popup-content">
+      <div *dxTemplate="let data of 'content'">
 
-        <div class="popup-content-body">
-          <mep-manage-drawings 
-            (onSave)="savePhysicalDrawings($event)"
-            (onCancel)="showManageDrawings$.next(false)"
-          ></mep-manage-drawings>
-        </div>
+        <mep-manage-drawings
+          (onSave)="savePhysicalDrawings($event)"
+          (onCancel)="cancelPhysicalDrawings()"
+        ></mep-manage-drawings>
 
       </div>
   </dx-popup>

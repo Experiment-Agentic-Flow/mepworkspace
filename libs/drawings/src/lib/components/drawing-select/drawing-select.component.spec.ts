@@ -241,28 +241,6 @@ describe('DrawingSelectComponent', () => {
       expect(manageDrawingsOption).toBeFalsy();
     });
   
-    it('should close the manage drawing popup when the user cancels', () => {
-      // Arrange
-      const stateService: StateService = TestBed.get(StateService);
-      stateService.featureFlags$ = of({ TruEst_Drawings_PhysicalDrawingList: true });
-      
-      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingsFacade.allDrawings$ = of(<any>[{ id: 'no-drawing', isPhysicalDrawing: false}]);
-      drawingsFacade.selectedDrawing$ = <any>of(null);
-  
-      const fixture = TestBed.createComponent(DrawingSelectComponent);
-      fixture.componentInstance.showManageDrawings$.next(true);
-      fixture.detectChanges();
-  
-      // Act
-      const cancelChanges = fixture.debugElement.nativeElement.querySelector("[data-test='cancel-changes']");
-      cancelChanges.click();
-      fixture.detectChanges();
-  
-      // Assert
-      const manageDrawings = fixture.debugElement.query(By.css('mep-manage-drawings'));
-      expect(manageDrawings).toBeFalsy();
-    });
   });
 
   describe('Show upload drawing option', () => {
@@ -337,12 +315,18 @@ describe('DrawingSelectComponent', () => {
         fixture.detectChanges();
         expect(fixture.debugElement.query(By.css("#upload-drawing"))).toBeTruthy();
       });
+      
+    });
 
-      it('savePhysicalDrawings: should dispatch an action to save the updated estimate ', () => {
+    it(' savePhysicalDrawings should dispatch an action to save the updated estimate ', () => {
       
 
       });
+
+    it('cancelPhysicalDrawings should close the manage drawings dialog',()=>{
+
     });
+
   });
 });
   

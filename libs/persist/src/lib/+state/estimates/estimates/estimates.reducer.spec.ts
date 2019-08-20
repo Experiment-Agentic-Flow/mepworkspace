@@ -100,18 +100,29 @@ describe('Estimates Reducer', () => {
 
   describe('LoadEstimateSuccess', () => {
     it('should replace the existing estimate', () => {
-      const state = { estimateList: [
-        { id: 'estimate-id-1', name: 'existing-estimate-1' },
-        { id: 'estimate-id-2', name: 'existing-estimate-2' }
-      ] }
-      const result = estimatesReducer(<any>state, new LoadEstimateSuccess(<any>{ id: 'estimate-id-1', name: 'latest-estimate-1' }));
+      const state = {
+        estimateList: [
+          { id: 'estimate-id-1', name: 'existing-estimate-1' },
+          { id: 'estimate-id-2', name: 'existing-estimate-2' }
+        ]
+      }
+      const result = estimatesReducer(<any>state, new LoadEstimateSuccess(<any>{
+        id: 'estimate-id-1', name: 'latest-estimate-1',
+        physicalDrawings: [
+          { id: '1', name: 'Test Drawing 1', code: '1234' },
+          { id: '2', name: 'Test Drawing 2', code: '456' },
+          { id: '3', name: 'Test Drawing 3', code: '678' },
+        ]
+      }));
 
       expect(result.estimateList).toEqual(jasmine.arrayContaining(<Estimate[]>[
-        <any>{ id: 'estimate-id-1', name: 'latest-estimate-1',physicalDrawings:[
-          {id: '1', name: 'Test Drawing 1', code: '1234'},
-          {id: '2', name: 'Test Drawing 2', code: '456'},
-          {id: '3', name: 'Test Drawing 3', code: '678'},
-        ] },
+        <any>{
+          id: 'estimate-id-1', name: 'latest-estimate-1', physicalDrawings: [
+            { id: '1', name: 'Test Drawing 1', code: '1234' },
+            { id: '2', name: 'Test Drawing 2', code: '456' },
+            { id: '3', name: 'Test Drawing 3', code: '678' },
+          ]
+        },
         <any>{ id: 'estimate-id-2', name: 'existing-estimate-2' }
       ]));
     });

@@ -108,10 +108,8 @@ export class EstimatesEffects {
   @Effect()
   editEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.EditEstimate, {
     run: (action: EditEstimate) => {
-      // devote: createEstimate handles save and update
-      console.log(action.payload);
+      // devnote: createEstimate handles save and update
       return this.restestimateService.createEstimate(action.payload).pipe(
-        
         mapTo(new EstimateEdited())
       );
     },
