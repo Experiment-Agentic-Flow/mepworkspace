@@ -1,4 +1,4 @@
-<div [ngClass]="wbs.isNewParentWbs ? 'row-header-new' : 'row-header'">
+<div [ngClass]="wbsLevel.isNewParentWbs ? 'row-header-new' : 'row-header'">
   <div>
     <div class="row align-items-center w-100 ml-0"
          [ngStyle]="{ backgroundColor: isNewRow ? 'transparent' : '#eaeaef' }"
@@ -20,7 +20,7 @@
       <div class="col-2" style="border: 1px solid rgb(225, 225, 230)" [ngClass]= "description.hasError?'disableClickEvent':'enableClickEvent'">
         <text-input
           #textCode
-          [id]="'wbs-code-' + wbs.id"
+          [id]="'wbs-code-' + wbsLevel.id"
           [textInput]="code"
           bind-placeHolder="'Specify code...'"
           i18n-bind-placeHolder="Placeholder for wbs code@@WbsItemRowComponent_wbsCodePlaceholder"
@@ -39,7 +39,7 @@
     <div class="col-4" style="width: 294px; margin-left: 20px; border: 1px solid rgb(225, 225, 230)"  [ngClass]= "validateTextInput?'disableClickEvent':'enableClickEvent'">
       <text-input
           #textDescription
-          [id]="'wbs-desc-' + wbs.id"
+          [id]="'wbs-desc-' + wbsLevel.id"
           [textInput]="description"
           bind-placeHolder="'Add description...'"
           i18n-bind-placeHolder="Placeholder for wbs description@@WbsItemRowComponent_wbsDescriptionPlaceholder"
@@ -58,7 +58,7 @@
         <div id="cost-types" style="height: 38px; cursor: pointer; margin-left: 20px; border: 1px solid rgb(225, 225, 230);">
           <combo-box
             #comboBoxUnit
-            [id]="'wbs-unit-' + wbs.id"
+            [id]="'wbs-unit-' + wbsLevel.id"
             [userOption]="false"
             [isSelected]="true"
             [includeMagicLabel]="false"
