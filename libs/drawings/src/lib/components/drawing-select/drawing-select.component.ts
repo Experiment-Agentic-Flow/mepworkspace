@@ -28,6 +28,8 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
 
   @Input() manageDrawings: boolean;
 
+  @Input() isDisabled: boolean;
+
   @Input() showUploadDrawing;
 
   @Output() drawingSelectedEvent = new EventEmitter<any>();
@@ -40,7 +42,7 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
   }
 
   private _drawings$: Observable<Drawing[]>;
-  
+
   get drawings$(): Observable<Drawing[]> {
     return this._drawings$;
   }

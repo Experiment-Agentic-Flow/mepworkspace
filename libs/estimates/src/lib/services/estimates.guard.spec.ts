@@ -12,7 +12,7 @@ describe('Estimates Guard', () => {
     beforeEach(() => {
 
         const estimatesFacadeStub = <any>{
-            get selectedEstimates$() { return of([]); },
+            
         };
 
         TestBed.configureTestingModule({
@@ -33,18 +33,17 @@ describe('Estimates Guard', () => {
     it('should activate, when estimate is loaded', async () => {
         const estimatesFacade = TestBed.get(EstimatesFacade);
 
-        spyOnProperty(estimatesFacade, 'selectedEstimates$').and.returnValue(of({}));
-
+        estimatesFacade.selectedEstimates$ = of({});
         const emits = [];
         subject.canActivate().subscribe(result =>  emits.push(result));
 
         expect(emits).toEqual([true]);
     })
 
-    it('should not activate, when no estimate loaded', async () => {
-        const estimatesFacade = TestBed.get(EstimatesFacade);
-
-        spyOnProperty(estimatesFacade, 'selectedEstimates$').and.returnValue(of());
+    it('should not activate, when no estimate loaded', () => {
+        const estimatesFacade = TestBed.get(EstimatesFacade);     
+        
+        estimatesFacade.selectedEstimates$ = of(undefined);
 
         const emits = [];
         subject.canActivate().subscribe(result => emits.push(result));
