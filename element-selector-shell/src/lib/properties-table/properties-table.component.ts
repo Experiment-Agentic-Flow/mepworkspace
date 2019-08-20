@@ -55,7 +55,6 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
 
   readonly noPropValue = '-';
   readonly emptyString = '';
-  ds: DataSource;
 
   private measureUnitRegExMap: Map<MeasureUnit, any> = new Map<
     MeasureUnit,
