@@ -1,11 +1,12 @@
 import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess } from './estimates.actions';
 import {
   EstimatesState,
-  Estimate,
+
   initialStateEst,
-  estimatesReducer,
-  MeasurementSystem
+  estimatesReducer
+
 } from './estimates.reducer';
+import { MeasurementSystem, Estimate } from './models/estimate';
 
 describe('Estimates Reducer', () => {
   const getEstimatesId = it => it['id'];
@@ -103,7 +104,7 @@ describe('Estimates Reducer', () => {
         { id: 'estimate-id-2', name: 'existing-estimate-2' }
       ] }
       const result = estimatesReducer(<any>state, new LoadEstimateSuccess(<any>{ id: 'estimate-id-1', name: 'latest-estimate-1' }));
-      
+
       expect(result.estimateList).toEqual(jasmine.arrayContaining(<Estimate[]>[
         <any>{ id: 'estimate-id-1', name: 'latest-estimate-1' },
         <any>{ id: 'estimate-id-2', name: 'existing-estimate-2' }

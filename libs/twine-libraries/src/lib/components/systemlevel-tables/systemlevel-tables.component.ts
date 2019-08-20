@@ -45,10 +45,10 @@ export class SystemlevelTablesComponent implements OnInit {
   // TODO: TODO: Modify this when these libraries are in scope
   notInScopeLibraryTypes = [
     { type: 'formula', status: true, name: 'Formulas' },
-    { type: 'labor', status: true, name: 'Labor Definition & Rates' },
-    { type: 'equipment', status: true, name: 'Equipment Definition & Rates' },
-    { type: 'markup', status: true, name: 'Markups,Taxes & Bonds' },
-    { type: 'subcontractor', status: true, name: 'Subs & Suppliers Rates' }
+    { type: 'labor', status: true, name: 'Labor Definition and Rates' },
+    { type: 'equipment', status: true, name: 'Equipment Definition and Rates' },
+    { type: 'markup', status: true, name: 'Markups,Taxes and Bonds' },
+    { type: 'subcontractor', status: true, name: 'Subs and Suppliers Rates' }
   ];
   systemWbses: any;
   constructor(
