@@ -809,16 +809,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     event.component.editRow(event.rowIndex);
     if (event.rowType !== 'data') return;
   }
-
-  //devnote: why we could not use onKeyPress; it was not catching '-'; minus key
-  //https://stackoverflow.com/questions/4843472/javascript-listener-keypress-doesnt-detect-backspace
-  onKeyDown(e) {
-    if (!/[0-9.]/.test(e.event.key)) {
-      this.cancelEdit(e);
-      e.event.preventDefault();
-    }
-  }
-
+ 
   ngOnDestroy() {
     this.picklistFacade.unloadPricing();
     this.alive = false;
