@@ -8,6 +8,7 @@ import {
   SimpleChanges,
   OnChanges
 } from '@angular/core';
+import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 
 @Component({
   selector: 'app-ok-cancel-buttons',
@@ -24,8 +25,21 @@ export class OkCancelButtonsComponent implements OnInit {
   @Input() boundMethodNamePrimaryButton = '';
   @Input() boundMethodNameSecondaryButton = '';
 
+
   constructor() { }
-  ngOnInit() { }
+  ngOnInit() {
+    if (UserConfig.trimbleId) {
+      this.primaryButtonTextName = "Edit";
+    }
+    else {
+      if (UserConfig.category === "Flowpath") {
+        this.primaryButtonTextName = "Draw"
+      }
+      else {
+        this.primaryButtonTextName = "Place"
+      }
+    }
+  }
 
   primaryBoundMethod() {
     window[this.boundObjectName][this.boundMethodNamePrimaryButton](
