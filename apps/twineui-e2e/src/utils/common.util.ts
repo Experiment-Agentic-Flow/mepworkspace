@@ -321,6 +321,14 @@ export class Common {
         expect(borderBottomRed.getCssValue("border-bottom")).toContain("3px solid rgb(231, 43, 45)");
     }
 
+    //Method to retrieve error string
+    retrieveErrorString(ele, expectedErrorString): any {
+        ele.getText().then((text) => {
+            const trimmedText = text.trim();
+            expect(trimmedText).toBe(expectedErrorString);
+        })
+    }
+
     //Method to upload a file
     fileUpLoad(location, ele): any {
         const path = require('path');
