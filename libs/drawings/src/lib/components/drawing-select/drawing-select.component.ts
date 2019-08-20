@@ -97,6 +97,10 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
     });  
   }
 
+  cancelPhysicalDrawings() {
+    this.showManageDrawings$.next(false)
+  }
+
   onDrawingChanged(event) {
     this.popupVisible = false;
     this.drawingsFacade.selectDrawing(event.id);

@@ -12,11 +12,12 @@ import { DxDataGridComponent } from 'devextreme-angular';
   templateUrl: './manage-drawings.component.html',
   styleUrls: ['./manage-drawings.component.scss']
 })
-export class ManageDrawingsComponent implements OnInit,AfterViewInit, OnDestroy {
+export class ManageDrawingsComponent implements OnInit, AfterViewInit, OnDestroy {
   
   public dataSource$: Observable<PhysicalDrawing[]>;
   private selectedEstimateIdSub: Subscription; 
   private selectedEstimateId: BehaviorSubject<string>;
+  
   @ViewChild('physicalDrawingsGrid', { static: false }) dataGrid: DxDataGridComponent;
 
   @Output() onSave = new EventEmitter<PhysicalDrawing[]>();
@@ -26,12 +27,17 @@ export class ManageDrawingsComponent implements OnInit,AfterViewInit, OnDestroy 
     this.selectedEstimateId = new BehaviorSubject('');
   }
 
-  ngOnInit(){}
+  ngOnInit(){
 
-  ngAfterViewInit(): void  {
     this.dataSource$ = this.stateService.physicalDrawings$.pipe(map(pd => [...pd]));
     this.selectedEstimateIdSub = this.stateService.selectedEstimateId$.subscribe(value => this.selectedEstimateId.next(value));
     this.stateService.loadEstimate(this.selectedEstimateId.value);
+
+  }
+
+  ngAfterViewInit(): void  {
+
+  
   }
 
   save(){
