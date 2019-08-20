@@ -150,7 +150,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       map(drawing => drawing.isPhysicalDrawing));
 
     this.isStartTakeoffAllowed$ = combineLatest([this.drawingsFacade.activeDrawingScale$, isPhysicalDrawing$]).pipe(
-      map(([scale, isPhysicalDrawing]) => (this.enableOST && isPhysicalDrawing && !!scale) || !this.enableOST)
+      map(([scale, isPhysicalDrawing]) => {
+        // if(this.tickSheetDataGrid.instance){
+        // this.cancelEdit({cancelBubble:false});}
+        return this.enableOST && isPhysicalDrawing && !!scale || !this.enableOST
+      })
     );
 
     this.showScaleInstructions$ = combineLatest([isPhysicalDrawing$, this.drawingsFacade.activeDrawingScale$, this.takeoffFacade.isTicksheetCollapsed$]).pipe(
