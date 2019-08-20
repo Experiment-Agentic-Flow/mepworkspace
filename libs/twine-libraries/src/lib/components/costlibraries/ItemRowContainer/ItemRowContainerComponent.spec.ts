@@ -23,7 +23,7 @@ import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
 import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
 import { RowHelperColors } from '../../../utils/row-helper/row-helper';
 
-fdescribe(ItemRowContainerComponent.name, () => {
+describe(ItemRowContainerComponent.name, () => {
   let comp: ItemRowContainerComponent;
   let fixture: ComponentFixture<ItemRowContainerComponent>;
   const descriptionText = "Concrete Slab";
