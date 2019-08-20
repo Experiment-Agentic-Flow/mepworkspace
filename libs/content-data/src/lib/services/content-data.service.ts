@@ -34,8 +34,23 @@ export class ContentDataService {
         } else {
           return this.ticksheetService.getContentData(searchTerm);
         }
-      }), catchError(this.handleError('getConfigureMaterialParts', null)));
+      }),
+      catchError(this.handleError('getConfigureMaterialParts', null))
+    );
+  }
 
+  addBDItem(fittingId: string, estimateId: string, picklistId: string): Observable<string> {
+    return this.contentDataStateService.isUkLicense$.pipe(
+      switchMap(isUkLicense => {
+        //  if(isUkLicense) {
+        //  TODO: is there another DB for Luckins?
+        //    return this.luckinsSearchService.addBDItem(fittingId, estimateId, picklistId);
+        //  } else {
+        //    return this.ticksheetService.addBDItem(fittingId, estimateId, picklistId);
+        //  }
+        return this.ticksheetService.addBDItem(fittingId, estimateId, picklistId);
+      })
+    );
   }
 
   private handleError<T>(operation = 'operation', result?: T) {

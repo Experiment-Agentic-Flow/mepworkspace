@@ -6,6 +6,11 @@ export enum ContentDataActionTypes {
   LoadContentData = '[ContentData] Load ContentData',
   ContentDataLoaded = '[ContentData] ContentData Loaded',
   ContentDataLoadError = '[ContentData] ContentData Load Error',
+  RowItemSelected = '[ContentData] Row Item Selected',
+  RowItemSelectedError = '[ContentData] Row Item Selected Error',
+  OnAddNewBDItem = '[ContentData] On Add New BD Item',
+  NewBDItemAdded = '[ContentData] New BD Item Added',
+  OnAddNewBDItemError = '[ContentData] On Add New BD Item Error'
 }
 
 export class LoadContentData implements Action {
@@ -23,10 +28,40 @@ export class ContentDataLoaded implements Action {
   constructor(public payload: SearchResultsViewModel[]) {}
 }
 
-export type ContentDataAction = LoadContentData | ContentDataLoadError | ContentDataLoaded;
+export class RowItemSelectedError implements Action {
+  readonly type = ContentDataActionTypes.RowItemSelectedError;
+  constructor(public payload: any) {}
+}
+
+export class RowItemSelected implements Action {
+  readonly type = ContentDataActionTypes.RowItemSelected;
+  constructor(public payload: string) {}
+}
+
+export class OnAddNewBDItem implements Action {
+  readonly type = ContentDataActionTypes.OnAddNewBDItem;
+}
+
+export class NewBDItemAdded implements Action {
+  readonly type = ContentDataActionTypes.NewBDItemAdded;
+  constructor(public payload: string) { }
+}
+
+export class OnAddNewBDItemError implements Action {
+  readonly type = ContentDataActionTypes.OnAddNewBDItemError;
+  constructor(public payload: any) {}
+}
+
+export type ContentDataAction = LoadContentData | ContentDataLoadError | ContentDataLoaded | RowItemSelected | RowItemSelectedError
+                                | OnAddNewBDItem | NewBDItemAdded | OnAddNewBDItemError;
 
 export const fromContentDataActions = {
   LoadContentData,
   ContentDataLoadError,
-  ContentDataLoaded
+  ContentDataLoaded,
+  RowItemSelected,
+  RowItemSelectedError,
+  OnAddNewBDItem,
+  NewBDItemAdded,
+  OnAddNewBDItemError
 };

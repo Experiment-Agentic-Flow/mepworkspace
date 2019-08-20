@@ -42,6 +42,12 @@ export function contentDataReducer(state: ContentDataState = initialState, actio
       };
       break;
     }
+    case ContentDataActionTypes.RowItemSelected: {
+      state = {
+        ...state,
+        selectedId: action.payload,
+      }
+    }
   }
   return state;
 }
