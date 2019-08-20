@@ -23,12 +23,13 @@ const getAllContentData = createSelector(
 const getSelectedId = createSelector(
   getContentDataState,
   (state: ContentDataState) => state.selectedId
-);
+  );
+
 const getSelectedContentData = createSelector(
   getAllContentData,
   getSelectedId,
   (contentData, id) => {
-    const result = contentData.find(it => it['id'] === id);
+    const result = contentData.find(it => it['fittingEntryID'] === id);
     return result ? Object.assign({}, result) : undefined;
   }
 );
@@ -36,6 +37,7 @@ const getSelectedContentData = createSelector(
 export const contentDataQuery = {
   getLoaded,
   getError,
+  getSelectedId,
   getAllContentData,
   getSelectedContentData
 };
