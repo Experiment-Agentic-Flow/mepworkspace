@@ -36,13 +36,14 @@ import DataSource from 'devextreme/data/data_source';
 })
 export class PropertiesTableComponent implements OnInit, OnDestroy {
   @ViewChildren(DxListComponent) dxListComponents: QueryList<DxListComponent>;
-  showLoadingScreenOnSelectableProperties : Boolean = false;
+  showLoadingScreenOnSelectableProperties = false;
   url: string;
   selectableProperties: SelectableProperties = {};
   selectedItems: { [propertyName: string]: SelectableItem } = {};
   selectedItem: { value: SelectableItem; property: string };
   properties: Property[];
-  sub: Subscription;
+  selectablePropertiesSubscription: Subscription;
+  loadingScreenSubscription: Subscription;
   noPlsMessage = 'No product line selected';
   noResultsMessage = 'No results';
   dataLists: any[];
@@ -75,7 +76,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    this.sub = this.storeSelectableProperties
+    this.selectablePropertiesSubscription = this.storeSelectableProperties
       .pipe(select(fromESState.getSelectablePropertiesList))
       .subscribe(data => {
         this.properties = data.selectablePropertiesHeader;
@@ -83,13 +84,19 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
         this.dataLists = data.components;
         this.resetDataAndTrimbleId();
       });
+
+    this.loadingScreenSubscription = this.storeSelectableProperties
+      .pipe(select(fromESState.getSelectablePropertiesLoadingScreen))
+      .subscribe(showState => {
+        this.showLoadingScreenOnSelectableProperties = showState;
+      });
   }
   resetDataAndTrimbleId() {
     this.storeTrimbleId.dispatch(
       fromESActions.foundTrimbleId({ trimbleId: this.emptyString })
     );
 
-    this.selectedItems = {}; 
+    this.selectedItems = {};
     this.selectedProperties = [];
     this.unselectedProperties = [];
     this.properties.forEach(prop => {
@@ -153,8 +160,11 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
    * on destroy
    */
   ngOnDestroy() {
-    if (this.sub) {
-      this.sub.unsubscribe();
+    if (this.selectablePropertiesSubscription) {
+      this.selectablePropertiesSubscription.unsubscribe();
+    }
+    if (this.loadingScreenSubscription) {
+      this.loadingScreenSubscription.unsubscribe();
     }
   }
 
