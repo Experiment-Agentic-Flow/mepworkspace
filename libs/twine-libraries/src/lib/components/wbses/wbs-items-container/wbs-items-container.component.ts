@@ -85,8 +85,8 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
   addLevelOne() {
-    // var isNewRowExists = this.levels.find(x => x.isNewParentWbs);
-    // if (isNewRowExists) return;
+    var isNewRowExists = this.levels.find(x => x.isNewParentWbs);
+    if (isNewRowExists) return;
 
     let wbsLevelOne = this.createInitalWbsLevels();
     let newWbsObj = new WbsVM();
@@ -111,7 +111,6 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   childWbsLevels(): WbsVM[] {
     const childWbsLevels = [];
     let hierarchyChildLevels = new WbsVM();
-    hierarchyChildLevels.id = Guid.create().toString();
     hierarchyChildLevels.name = this.wbsHierarchies.map(i => i.name)[1];
     childWbsLevels.push(hierarchyChildLevels);
     return childWbsLevels;
@@ -142,7 +141,6 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   addLevel() {
     if (!this.adding) {
       let hierarchyInitalLevel = new WbsVM();
-      hierarchyInitalLevel.id = Guid.create().toString();
       hierarchyInitalLevel.name = this.wbsHierarchies.map(i => i.name)[0];
       this.levels = [];
       this.levels.push(hierarchyInitalLevel);
