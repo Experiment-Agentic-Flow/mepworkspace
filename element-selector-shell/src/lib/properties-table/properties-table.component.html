@@ -15,10 +15,9 @@
       valueChangeEvent="keyup"
       (onValueChanged)="onTxtBoxChange($event, prop.propertyName)"
       [showClearButton]="true"
-      (onEnterKey)="onTextBoxEnterKey(i)"
+      (onEnterKey)="loseFocus(i)"
       [(value)]="searchValuesMap[prop.propertyName]"
-      (onInitialized)="passFocus(i, prop.propertyName)"
-      (onFocusOut)="onTextBoxEnterKey(i)"
+      (onFocusOut)="trySelectOnTextBox(i)"
     ></dx-text-box>
     <dx-text-box
       *ngIf="
@@ -27,7 +26,8 @@
       "
       [showClearButton]="true"
       [value]="selectedItems[prop.propertyName].displayValue"
-      (click)="onSearchClick(prop.propertyName)"
+      (click)="onSearchClick(prop.propertyName, i)"
+      style="border: 1px solid red"
     ></dx-text-box>
     <dx-list
       class="selectable-property"
