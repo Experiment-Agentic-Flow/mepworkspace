@@ -27,7 +27,8 @@ form dx-form{
     //Text input fields
     & .dx-textbox.dx-editor-outlined{
       border-radius: 0;
-      border: none;
+      border: 1px solid $col_gray_1;
+      height: 34px;
 
       &.dx-invalid{
         color: $col_trimble_gray;
@@ -38,9 +39,10 @@ form dx-form{
 
       input{
         border-radius: 0;
-        border: 1px solid $col_gray_1;
+        border: none;
         height: $space * 4;
         padding-left: $space;
+        background-color: transparent;
 
         @include placeholder;
 
