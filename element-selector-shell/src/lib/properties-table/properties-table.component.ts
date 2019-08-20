@@ -26,7 +26,7 @@ import {
   Property,
   DataAccessMsdsService
 } from '@contentselectorworkspacenew/shared/data-access-msds';
-import { DxListComponent } from 'devextreme-angular';
+import { DxListComponent, DxTextBoxComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'app-properties-table',
@@ -102,7 +102,6 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
    * @param property :Property
    */
   selectDeselectEvent(event: any, property: Property) {
-    console.log('selectDeselectEvent');
     this.selectDeselectElement(
       event.itemData as SelectableItem,
       property.propertyName
@@ -110,20 +109,25 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
   }
 
   passFocus(index: any, propertyName: string) {
-    this.searchValuesMap[propertyName] = undefined;
-    document.getElementById('text-box' + index).focus();
+    setTimeout(() => {
+      const input = document.getElementById('text-box' + index);
+      (input
+        .getElementsByClassName('dx-texteditor-input')
+        .item(0) as HTMLElement).focus();
+    }, 10);
   }
 
   /**
    * Determines whether click on
    * @param prop :string
    */
-  onSearchClick(prop: string) {
-    console.log('onSearchClick');
+  onSearchClick(prop: string, index: number) {
     const valueToSearch = this.selectedItems[prop].value;
 
     this.selectDeselectElement(this.selectedItems[prop], prop);
     this.searchValuesMap[prop] = valueToSearch;
+
+    this.passFocus(index, prop);
   }
 
   /**
@@ -145,12 +149,10 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
    * @param prop:string
    */
   onTxtBoxChange(event: any, prop: string) {
-    console.log('onTxtBoxChange');
     this.searchValuesMap[prop] = event.value;
   }
 
   removeSearchValue(prop: string) {
-    console.log('removeSearchValue');
     this.searchValuesMap[prop] = '';
   }
 
@@ -158,23 +160,35 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
    * Determines whether text box enter key on
    * @param index:number
    */
-  onTextBoxEnterKey(index: number) {
-    const itemsFromAProp =
-      this.dxListComponents && this.dxListComponents.length >= index
-        ? this.dxListComponents.toArray()[index]
-        : undefined;
+  trySelectOnTextBox(index: number) {
+    const itemsFromAProp = this.getListComponent(index);
 
-    if (
-      itemsFromAProp &&
-      itemsFromAProp.items &&
-      itemsFromAProp.items.length === 1
-    ) {
+    if (this.hasOneItemLeft(index)) {
       itemsFromAProp.selectedItems = [itemsFromAProp.items[0]];
       this.selectDeselectElement(
         itemsFromAProp.items[0],
         this.properties[index].propertyName
       );
     }
+  }
+
+  hasOneItemLeft(index: number): boolean {
+    const itemsFromAProp = this.getListComponent(index);
+
+    if (
+      itemsFromAProp &&
+      itemsFromAProp.items &&
+      itemsFromAProp.items.length === 1
+    ) {
+      return true;
+    }
+    return false;
+  }
+
+  getListComponent(index: number): DxListComponent {
+    return this.dxListComponents && this.dxListComponents.length >= index
+      ? this.dxListComponents.toArray()[index]
+      : undefined;
   }
 
   /**
@@ -195,7 +209,6 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
     selectedItem: SelectableItem,
     propertyName: string
   ) {
-    console.log('selectDeselectElement');
     this.selectedItem = {
       value: selectedItem,
       property: propertyName
@@ -209,7 +222,6 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
    * Updates selection. If an element is not already selected, it selects it, otherwise it unselects it.
    */
   private updateSelection() {
-    console.log('updateSelection');
     if (
       this.selectedItems[this.selectedItem.property] &&
       this.selectedItems[this.selectedItem.property].value ===
@@ -231,7 +243,6 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
    * Checks if all columns are selected and it emits the corresponding element id to the other components
    */
   private checkIfAllPropertiesAreSelected() {
-    console.log('checkIfAllPropertiesAreSelected');
     let allPropertiesSelected = true;
     this.selectedProperties = [];
     this.unselectedProperties = [];
@@ -314,7 +325,6 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
    * If a value in one column is selected, only the values that can be matched with the selected one will be displayed in other columns.
    */
   private filterDisplayedLists() {
-    console.log('filterDisplayedLists');
     for (const unselectedProperty of this.unselectedProperties) {
       this.selectableProperties[unselectedProperty] = [];
     }
@@ -371,7 +381,6 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
    * If only one item is in list, it will be automatically preselected. - this won't work with deselection
    */
   private makePreselectionAndSortLists() {
-    console.log('makePreselectionAndSortLists');
     for (const unselectedProperty of this.unselectedProperties) {
       if (this.selectableProperties[unselectedProperty].length < 1) {
         this.selectableProperties[unselectedProperty].push({
@@ -419,5 +428,12 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
       }
     }
     return measureUnit;
+  }
+
+  loseFocus(index: number) {
+    const activeElement = document.activeElement as HTMLElement;
+    if (activeElement && this.hasOneItemLeft(index)) {
+      activeElement.blur();
+    }
   }
 }
