@@ -114,12 +114,7 @@ export function estimatesReducer(
       };
 
       const index = state.estimateList.findIndex(estimate => estimate.id === action.payload.id);
-      action.payload.physicalDrawings = [
-        {id: '1', name: 'Test Drawing 1', code: action.payload.id}
-      ];
-
       state.estimateList.splice(index, 1, action.payload);
-
       break;
     }
   }

@@ -15,7 +15,7 @@
 
       <div *featureToggle="'TruEst_Drawings_PhysicalDrawingList'">
         <div *ngIf="manageDrawings" style="text-align: left">
-          <a [routerLink]="" (click)="showManageDrawings$.next(true)" data-test="manage-drawings-option">Manage Drawing ListYY</a>
+          <a [routerLink]="" (click)="showManageDrawings$.next(true)" data-test="manage-drawings-option">Manage Drawing List</a>
         </div>
       </div>
     </ng-template>
@@ -51,7 +51,7 @@
     </div>
   </dx-popup>
 
-  <dx-popup [width]="550" [height]="420" [showTitle]="true" title="Manage Drawing Listxx" [dragEnabled]="false" [closeOnOutsideClick]="true"
+  <dx-popup [width]="550" [height]="420" [showTitle]="true" title="Manage Drawing List" [dragEnabled]="false" [closeOnOutsideClick]="true"
     [showCloseButton]="false" [visible]="showManageDrawings$ | async" (onHidden)="showManageDrawings$.next(false)" data-test="manage-drawings-popup">
       <div *dxTemplate="let data of 'content'" class="popup-content">
 

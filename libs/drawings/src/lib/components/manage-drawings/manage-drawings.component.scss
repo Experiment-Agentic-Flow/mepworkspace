@@ -1,21 +1,17 @@
-// .manage-drawings {
-//   padding: 12px 24px 24px 24px;
-//   background-color: #F9F9FB;
-//   border: 1px solid #DEDEE0;
-//   display: inline-block;
-// }
-
-.drawings-list {
-//   padding: 12px 24px 24px 24px;
-//   background-color: #f9f9fb;
-//   border: 1px solid #dedee0;
-//   display: inline-block;
-     width: 100%;
-//   height: 100%;
+#physicalDrawingsGrid {
+  height: 190px;
+  width: 100%;
 }
 
-.drawing-list-grid-holder {
+.manage-drawings-buttons {
+  margin-top: 20px;
   width: 100%;
+  display: flex;
+  justify-content: space-between;
+}
+
+.manage-drawings-buttons dx-button {
+  width: 172px;
 }
 
 ::ng-deep #btnAddDrawing {
