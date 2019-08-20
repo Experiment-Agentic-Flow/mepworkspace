@@ -18,7 +18,7 @@
       (onEnterKey)="onEnterPress(i)"
       [(value)]="searchValuesMap[prop.propertyName]"
       (onFocusOut)="trySelectOnTextBox(i)"
-      (onKeyDown)="keyDownEvent($event)"
+      (onKeyDown)="keyDownEvent($event, i)"
     ></dx-text-box>
     <dx-text-box
       *ngIf="
