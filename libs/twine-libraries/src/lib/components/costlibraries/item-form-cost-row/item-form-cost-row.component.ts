@@ -1,11 +1,11 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from "@angular/core";
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges } from "@angular/core";
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
 //import { CostTypeDto as CostType } from "apps/twineui/src/app/dto/costtype";
 import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 //import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
-import { throwError, Observable } from "rxjs";
+import { throwError, Observable, Subscription } from "rxjs";
 import { catchError } from "rxjs/operators";
 import { DataType } from 'wijmo/wijmo';
 import { FieldUtils } from '../../../utils/fieldutils/fieldutils'
@@ -17,6 +17,7 @@ import { map } from "rxjs-compat/operator/map";
 //import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
 import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { ItemUpdate } from "../ItemRowContainer/item-row";
 
 @Component({
     selector: "item-form-cost-row", // [] is required in selector for the component to be used as table row
@@ -25,15 +26,15 @@ import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
         "./item-form-cost-row.component.css"
     ]
 })
-export class ItemFormCostRowComponent implements OnInit, OnChanges {
+export class ItemFormCostRowComponent implements OnInit, OnChanges, OnDestroy {
     @Input() item: Item; 
     @Input() costItem: CostItem;
     @Input() jobCostCategoryWbsItems: WbsItem[];
+    @Input() updated$: Observable<ItemUpdate<CostItem>>;    
     //@Input() unitSearchProvider: SearchProvider; // for material types
     @Output() fieldChanged = new EventEmitter<object>();
  
     public costType: CostType;
-    public costCenter: CostCenter;
     
     public columnInfos: any[];// TODO: find a place for ColumnInfo[];
     public includeJcc = true; 
@@ -42,6 +43,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
     public iconName: string;
     public hasProductivity: boolean;
     public prodUnits:  {id: string, name: string}[]; 
+    private _updatedSubscription: Subscription;
     private _item: Item;
     private _costItem: CostItem;
     private nameof = <T>(name: keyof T) => name;
@@ -55,12 +57,57 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
     }
 
     ngOnChanges(changes: SimpleChanges) {
+        const keys = Object.keys(changes);
         //console.log("ItemFormCostRowComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
-        if (Object.keys(changes).any(key => key == this.nameof<ItemFormCostRowComponent>("item") || key == this.nameof<ItemFormCostRowComponent>("costItem")))
+        if (keys.any(key => key == this.nameof<ItemFormCostRowComponent>("item") || key == this.nameof<ItemFormCostRowComponent>("costItem")))
             this.initFromInputs();
+        
+        if (this.costItem && keys.any(key => key === this.nameof<ItemFormCostRowComponent>("updated$"))) 
+            this.initFromUpdated();
     }
 
     ngOnInit() {
+    }
+
+    ngOnDestroy() {
+        this.unsubscribeUpdated();
+    }
+
+    unsubscribeUpdated() {
+        // because we are using virtual scrolling, we have to be prepared to reload when a new item is switched in  
+        if (this._updatedSubscription) {
+            this._updatedSubscription.unsubscribe();       
+            this._updatedSubscription = undefined;
+        }
+    }
+
+    initFromUpdated() {
+        this.unsubscribeUpdated();
+
+        if  ( ! this.updated$)
+          return;
+
+          this._updatedSubscription = this.updated$.subscribe(update => {
+            if (update.item === this.costItem) {
+                this.dataEntryLogics.forEach(logic => {
+                    if ( ! update.fieldName || update.fieldName === logic.dataEntryInfo.fieldName)
+                        logic.update(this.costItem[logic.dataEntryInfo.fieldName]);
+                });
+                
+                if (update.fieldName === Item.KeyCostCenterId) {
+                    this.setLabel();
+                }
+            }
+        },
+        error => {
+            console.log(error);
+        });
+    }
+
+    private setLabel() {
+        this.label = this.costType.name;
+        if (this.costItem && this.costItem.costCenter)
+            this.label += " (" + this.costItem.costCenter.name + ")";
     }
 
     initFromInputs() {
@@ -69,19 +116,12 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
         
         if (this.costItem) {
             this.costType = this.costItem.costType;
-            this.costCenter = this.costItem.costCenter;
+            //this.costCenter = this.costItem.costCenter;
 
             this.columnInfos = ItemFormCostRowColumns.getColumnInfosForCostType(this.costType);
-
-            const costTypeName = this.costType.name;
-            const costTypeCode = this.costType.code;
-
             this.hasProductivity = this.costTypeHasProductivity(this.costType);
 
-            this.label = costTypeName;
-            if (this.costCenter)
-                this.label += " (" + this.costCenter.name + ")";
-
+            this.setLabel();
             this.iconName = this.costType.iconName;
 
             const entries: DataEntryInfo[] = [];
@@ -139,7 +179,7 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
         if (oldValue !== newValue) {
             const patch = new JsonPatch();
             // new code to call the service
-            const costPath = FieldUtils.composeCostPath(this.costType, this.costCenter, fieldName);
+            const costPath = FieldUtils.composeCostPath(this.costType, this.costItem.costCenter, fieldName);
             // TODO: Double check any missing props
             patch.replace(costPath, newValue);
             this.itemService.update(this.item.id, patch).subscribe(nullReturned => {
@@ -160,18 +200,22 @@ export class ItemFormCostRowComponent implements OnInit, OnChanges {
         }
     }
 
-   
+    get costLabelId(): string {
+        return this.generateElementId("COSTLABEL");
+    }
+
     // this is handy also for unit testing
     public generateElementId(fieldName: string): string {
         let id = "";
+
         if (this.item)
             id = this.item.id;
 
         let appendCostCenterName = "";
-        if (this.costCenter)
-            appendCostCenterName = "-" + this.costCenter.name;
+        if (this.costItem.costCenter)
+            appendCostCenterName = "_" + this.costItem.costCenter.name;
 
-        return `item-${id}-cost-${this.costType.code}-${fieldName}` + appendCostCenterName;
+        return `item:${id}:cost:${this.costType.code}${appendCostCenterName}:${fieldName}`;
     }
 
     private costTypeHasProductivity(costType: CostType) {

@@ -85,9 +85,18 @@ export class EstimatesEffects {
   createEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.CreateEstimate,
     {
       run: (action: CreateEstimate) => {
-
+        //devnote: keep this console log as we're using it to determine why
+        //multiple estimates can sometimes get created on a single create estimate
+        console.log("Effect Estimate Created temp log: " + action.payload.name);
         return this.restestimateService.createEstimate(action.payload).pipe(
-          map(data => new EstimateCreated(data)),
+          map(data => {
+            if (data) {
+              return new EstimateCreated(data)
+            }
+            else {
+              console.log("create estimates returned null for " + action.payload.name);
+            }
+          })
         );
       },
       onError: (action: CreateEstimate, error) => {

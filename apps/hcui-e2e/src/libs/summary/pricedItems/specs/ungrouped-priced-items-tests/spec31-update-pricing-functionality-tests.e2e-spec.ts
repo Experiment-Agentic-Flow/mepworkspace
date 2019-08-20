@@ -43,7 +43,7 @@ describe('Ungrouped Priced Items - Updating price tests', () => {
             sizeId: "1/8",
             manufacturerName: 'Nibco',    
             quantity: 34,        
-            unitPrice: 18.10,
+            unitPrice: 1.10,
             discountMultiplier: 1.000,
             unitLabor: 0.428,
             netPrice: 18.10
@@ -91,40 +91,41 @@ describe('Ungrouped Priced Items - Updating price tests', () => {
         //deleteAllEstimates();
     })
 
-    fit('Test01 - ensure that pricing update is displayed', async () => {
+    it('Test01 - ensure that pricing update is displayed', async () => {
         expect(pricingUpdatePage.isLinkOrElementDisplayed(pricingUpdatePage.pricingUpdateHeader)).toBeTruthy();
     })
 
     it('Test02 - ensure that prices are updated correctly when "Update Prices" button is clicked', async () => {
         await pricingUpdatePage.showDetailsHeaderLink.click();
         await pricingUpdatePage.updatePricesButton.click();
-        await expect(pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 0)).toEqual('');
-        await expect(pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 1)).toEqual('');
-        await expect(pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 2)).toEqual('');
+
+        await expect(pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 0)).toEqual(['1.54']);
+        await expect(pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 1)).toEqual(['18.10']);
+        await expect(pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 2)).toEqual(['263.90']);
     })
 
     it('Test03 - ensure that discount multiplier, edited net price are returned to default value when "Update Prices" button is clicked', async () => {
         const newUnitPrice = await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 0);
         await expect(pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.NetPrice, 0)).toEqual(newUnitPrice);
-        await expect(pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.DiscountMultiplier, 0)).toEqual('1.000');
+        await expect(pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.DiscountMultiplier, 0)).toEqual(['1.000']);
     })
 
     it('Test04 - ensure that edited discount multiplier, net price are returned to default value when "Update Prices" button is clicked', async () => {
-        await expect(pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.DiscountMultiplier, 1)).toEqual('1.000');
-        await expect(pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 1)).toEqual('');
+        await expect(pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.DiscountMultiplier, 1)).toEqual(['1.000']);
+        await expect(pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 1)).toEqual(['18.10']);
     })
 
     it('Test05 - ensure that edited labor value is retained when "Update Prices" button is clicked', async () => {
-        await expect(pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Labor, 2)).toEqual('24.000');
+        await expect(pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Labor, 2)).toEqual(['24.000']);
     })
 
     it('Test06 - ensure that manual updates that had bold text are returned to regular text', async () => {
         await expect(pricedItemsPage.isCorrectTextColorDisplayedForCellValue(0, PricedItemsGridColumns.NetPrice)).toBeFalsy();
         await expect(pricedItemsPage.isCorrectTextColorDisplayedForCellValue(1, PricedItemsGridColumns.DiscountMultiplier)).toBeFalsy();
-        await expect(pricedItemsPage.isCorrectTextColorDisplayedForCellValue(2, PricedItemsGridColumns.Labor)).toBeFalsy();
+        await expect(pricedItemsPage.isCorrectTextColorDisplayedForCellValue(2, PricedItemsGridColumns.Labor)).toBeTruthy();
     })
 
     it('Test07 - ensure that pricing update information box text is updated correctly after "Update Prices" button is clicked', async () => {
-        await expect(pricingUpdatePage.pricingUpdateInfoBoxBody.getText()).toEqual('Some of these items may have a new price. Would you like to update the pricing in this estimate? Prices are up to date.')
+        await expect(pricingUpdatePage.priceUpdateSuccessMessage).toBeTruthy();
     })
 })

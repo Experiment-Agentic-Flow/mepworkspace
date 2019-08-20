@@ -1,4 +1,5 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from "@angular/core"
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, OnDestroy } from "@angular/core"
+import { Observable, Subscription } from "rxjs";
 import { TextInputLogic, TextInputLogicMode } from "../../../common/textinput/TextInputLogic"
 //import { AutoCompleteComponent } from "common/components/AutoCompleteComponent"
 //import { ComboBoxComponent } from "common/components/ComboBoxComponent"
@@ -8,7 +9,7 @@ import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
 import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
-import { ItemRowService } from '../../../utils/row-helper/row-helper';
+//import { ItemRowService } from '../../../utils/row-helper/row-helper';
 import { ItemRow } from "../ItemRowContainer/item-row";
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { ItemDto  } from "apps/twineui/src/app/dto/item";
@@ -23,7 +24,7 @@ import { TextInputRules } from "../../../utils/textinputrules/textinputrules";
 //import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
 import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
-import { Subscription } from "rxjs";
+import { ItemUpdate } from "../ItemRowContainer/item-row";
 
 @Component({
     // Below [] is required as attribute directive for the component to be used as table row, and isn't in other cases.
@@ -34,13 +35,15 @@ import { Subscription } from "rxjs";
         "./item-form-item-row.component.css"
     ]
 })
-export class ItemFormItemRowComponent implements OnInit, OnChanges {
+export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
     //@Input() set itemRow(value: ItemRow) { this.setItemRow(value); }
     //get itemRow() { return this.getItemRow(); }
     @Input() itemRow: ItemRow;
     //@Input() systemCostTypes: CostType[];
     @Input() itemColumnInfos: any[];
     @Input() testItemUniqueItemCode: {isUnique: (itemRow: ItemRow, value: string) => boolean}; 
+    @Input() updated$: Observable<ItemUpdate<Item>>;    
+    @Input() isExpanded: boolean; // in case someone needs this someday
     @Output() fieldChanged = new EventEmitter<object>();
     @Output() costItemAdded = new EventEmitter<CostType>();
     @Output() costItemRemoved = new EventEmitter<CostType>();
@@ -54,6 +57,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     public label: string;
     public iconName: string;
     public logicItemCode: DataEntryLogic;
+    private _updatedSubscription: Subscription;
     private itemKeyFieldName: string;
     private nameof = <T>(name: keyof T) => name;
     
@@ -72,31 +76,70 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     }
     */
 
-    constructor(public itemService: CostLibraryItemService, private readonly itemRowService: ItemRowService) {
+    constructor(public itemService: CostLibraryItemService) {//, private readonly itemRowService: ItemRowService) {
         this.label = "";
         this.iconName = "";
         this.itemKeyFieldName = this.nameof<Item>("code") as string;
         this.columnInfos = [];
         //this.formulas = [];
-        this.irsSub = itemRowService.rowCollapsed.subscribe((data: ItemRow) => this.onRowCollapsed(data));
+        //this.irsSub = itemRowService.rowCollapsed.subscribe((data: ItemRow) => this.onRowCollapsed(data));
     }
 
     // We are doing our initialization on ngOnChanges rather than ngOnInit because 
     // the input to this component can change (the virtual scrolling caches and reuses components)
     ngOnChanges(changes: SimpleChanges) {
+        const keys = Object.keys(changes);
         //console.log("ItemFormItemRowComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
-        if (Object.keys(changes).any(key => key == this.nameof<ItemFormItemRowComponent>("itemColumnInfos")))
+        if (keys.any(key => key == this.nameof<ItemFormItemRowComponent>("itemColumnInfos")))
             this.columnInfos = this.getColumnInfosForItem();
 
-        if (Object.keys(changes).any(key => key == this.nameof<ItemFormItemRowComponent>("itemRow")))
+        if (keys.any(key => key == this.nameof<ItemFormItemRowComponent>("itemRow")))
             this.initFromInputs();
-    }
+
+        if (this.item && keys.any(key => key === this.nameof<ItemFormItemRowComponent>("updated$"))) 
+            this.initFromUpdated();
+        }
 
     ngOnInit() {
     }
 
     ngOnDestroy() {
-        this.irsSub.unsubscribe();
+        //this.irsSub.unsubscribe();
+        this.unsubscribeUpdated();
+    }
+
+    unsubscribeUpdated() {
+        // because we are using virtual scrolling, we have to be prepared to reload when a new item is switched in  
+        if (this._updatedSubscription) {
+            this._updatedSubscription.unsubscribe();       
+            this._updatedSubscription = undefined;
+        }
+    }
+
+    initFromUpdated() {
+        this.unsubscribeUpdated();
+
+        if  ( ! this.updated$)
+          return;
+
+        this._updatedSubscription = this.updated$.subscribe(update => {
+            if (update.item === this.item) {
+                this.dataEntryLogics.forEach(logic => {
+                    if ( ! update.fieldName || update.fieldName === logic.dataEntryInfo.fieldName) {
+                        let value = this.item[logic.dataEntryInfo.fieldName];
+                        if (logic.dataEntryInfo.dataEntryMode === DataEntryMode.CheckboxComboBox) {
+                            const costTypes = this.itemRow.collections.systemCostTypes || [];
+                            value = this.costTypeSelectedIds(costTypes);
+                        }
+                        
+                        logic.update(value);
+                    }
+                });           
+            }
+        },
+        error => {
+            console.log(error);
+        });
     }
 
     initFromInputs() {
@@ -178,15 +221,18 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
 
     // the callback function for handling changes
     protected valueChanged = (id: string, fieldName: string, dataType: DataType, newValue: any) => {
-        this.itemRowService.changedItemRow = this.itemRow;
+        //this.itemRowService.changedItemRow = this.itemRow;
         // handle the checkbox combo as the array of ids that it is
         if (fieldName === "costTypes") {
             let selectedIds: string[]; // = newValue;
             if (Array.isArray(newValue))
                 selectedIds = newValue;
 
-            if (selectedIds != undefined)
+            if (selectedIds != undefined) {
                 this.changeSetOfCostsForItem(selectedIds);
+            }
+            // Send it to CL for last modified
+            this.emitFieldChanged(fieldName);
                 
         } else {
             // regular fields
@@ -194,6 +240,11 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
             
             if (oldValue == undefined) {
                 oldValue = FieldUtils.defaultValueFromDataType(dataType);
+            }
+
+            // the item key field should get trimmed
+            if (fieldName == this.itemKeyFieldName && typeof newValue === "string") {
+                newValue = newValue.trim();
             }
 
             if (oldValue != newValue) {
@@ -208,9 +259,9 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     };
 
     // 
-    private addItem(fieldName: string, itemKey: string) {
-        let values = {};
-        values[fieldName] = itemKey;
+    private addItem(itemKeyFieldName: string, itemKeyValue: string) {
+        const values = {};
+        values[itemKeyFieldName] = itemKeyValue;
 
         // we need to consider that the user might have done a "duplicate" on an existing item, in which case
         // the item might be completely populated and it is just waiting for the user to enter the key field to
@@ -253,18 +304,19 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         if (this.itemService) {
             // do the create
             this.itemService.add(values).subscribe(itemReturned => {
-                const idKey = this.nameof<Item>("id");
-                this.item[fieldName] = itemKey;
-                this.item.id = itemReturned[idKey];
+                const idFieldName = this.nameof<Item>("id");
+                this.item[itemKeyFieldName] = itemKeyValue;
+                this.item.id = itemReturned[idFieldName];
                 //console.log("itemService add succeeded: " + JSON.stringify(this.item));
 
                 // Send added item to others (IRC and CL)
-                values = {};
-                values[idKey] = this.item.id;
-                // Requires fieldName
-                values["fieldName"] = idKey;
-                this.fieldChanged.emit({itemRow: this.itemRow, item: this.item, values: values});
-            },
+                this.emitFieldChanged(itemKeyFieldName, itemKeyValue);
+                this.emitFieldChanged(idFieldName, this.item.id);
+                // Tell the other (collapsed) row about it
+                //this.itemRowService.rowCreated.emit(this.item);
+                this.itemRow.itemUpdated(itemKeyFieldName);                
+                this.itemRow.itemUpdated(idFieldName);                
+              },
             error => {
                 // TODO: show error state
                 console.log("itemService add failed: " + error);
@@ -285,13 +337,13 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
 
                 if (fieldName === this.nameof<Item>("code")){
                     // Send updated code to CL, which will update filter
-                    const values = {};
-                    values[fieldName] = newValue;
-                    // Requires these
-                    values["fieldName"] = fieldName;
-                    values["oldValue"] = oldValue;
-                    this.fieldChanged.emit({itemRow: this.itemRow, item: this.item, values: values});
+                    // Requires fieldName and oldValue
+                    this.emitFieldChanged(fieldName, newValue, oldValue)
+                } else {
+                    // Also send others to CL for last modified
+                    this.emitFieldChanged(fieldName);
                 }
+               this.itemRow.itemUpdated(fieldName);                
             },
             error => {
                 // TODO: show error state
@@ -301,6 +353,20 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         }
     }
 
+    private emitFieldChanged(fieldName: string, newValue?: any, oldValue?: any){
+        const values = {};
+        // Required
+        values["fieldName"] = fieldName;
+        // Optional
+        if (newValue) {
+            values[fieldName] = newValue;
+        }
+        if (oldValue) {
+            values["oldValue"] = oldValue;
+        }
+        
+        this.fieldChanged.emit({itemRow: this.itemRow, item: this.item, values: values});
+    }
 
     // this is handy also for unit testing
     // Made this static so the container of the list of items can set focus to the right textInput when it needs to
@@ -310,7 +376,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
             id = itemRow.id;
         }
         
-        return "item-" + id + "-" + fieldName;
+        return "item:" + id + ":" + fieldName;
     }
 
     private getColumnInfosForItem(): any[] {//ColumnInfo[] {
@@ -351,9 +417,12 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
     
     validateItemCodeOnKey(): boolean {
         const textInputLogicItemCode = this.logicItemCode.textInputLogic;
-        const itemKey = textInputLogicItemCode.value;
+        let itemKey = textInputLogicItemCode.value;
         let errorCode = "";
         let errorArgs = {};
+
+        if (itemKey)
+            itemKey = itemKey.trim();
 
         if (itemKey && !itemKey.isControlCharacterFree()) {
             errorCode = "FieldDataError_FieldMustBeControlCharacterFree";
@@ -382,7 +451,10 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         let errorCode = "";
         let errorArgs = {};
         const textInputLogicItemCode = this.logicItemCode.textInputLogic;
-        const itemKey = textInputLogicItemCode.value;
+        let itemKey = textInputLogicItemCode.value;
+
+        if (itemKey)
+            itemKey = itemKey.trim();
 
         if ( ! itemKey) {
             errorCode = "FieldDataError_FieldIsRequired"; 
@@ -410,8 +482,8 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
                         const fieldInfo = this.columnInfos.firstOrDefault(ci => ci.fieldName == this.itemKeyFieldName);
                         const fieldDisplayName = fieldInfo ? fieldInfo.fieldDisplayName : this.itemKeyFieldName;
 
-                        errorCode = "FieldDataError_FieldValueAlreadyExists"; 
-                        errorArgs = { fieldDisplayName: fieldDisplayName, assetType: "Cost Library Item" }; // TODO: i18n
+                        errorCode = "FieldDataError_ItemCodeAlreadyExists"; 
+                        //errorArgs = { fieldDisplayName: fieldDisplayName, assetType: "Cost Library Item" }; // TODO: i18n
                     }
                 }
             }
@@ -510,7 +582,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         const costCenters = this.costCentersOrNotArray();
     
         if ( ! this.itemService) {
-            this.updateForAdd(costType, costCenters);
+            this.updateOnCostItemAdd(costType, costCenters);
         } else {
             // send all the updates in one go.  The service should return success when it has saved everything successfully
             const patch = new JsonPatch();
@@ -529,7 +601,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
 
             this.itemService.update(this.item.id, patch).subscribe(nullReturned => {
                 //console.log("itemService patch succeeded: " + JSON.stringify(patch));
-                this.updateForAdd(costType, costCenters);
+                this.updateOnCostItemAdd(costType, costCenters);
             },
             error => {
                 // TODO: show error state
@@ -539,7 +611,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         }
     }
 
-    updateForAdd(costType: CostType, costCenters: CostCenter[]) {
+    updateOnCostItemAdd(costType: CostType, costCenters: CostCenter[]) {
         costCenters.forEach(costCenter => {
             const costItem = new CostItem();
             costItem.costType = costType;
@@ -552,7 +624,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
         });
 
         this.itemRow.loadItemRowCostItems();            
-
+        this.itemRow.itemUpdated();
     }
 
     costItemRemove(costType: CostType) {
@@ -620,7 +692,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
 
         return result;
     }
-
+/*
     private irsSub: Subscription;
 
     private onRowCollapsed(itemRow: ItemRow) {
@@ -629,6 +701,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges {
             this.itemRowService.clearCollapsedRow();
         }
     }
+*/
 }
 
 interface ColumnInfo {
@@ -643,14 +716,15 @@ interface ColumnInfo {
 }
 
 class ItemFormRowColumns {
+    // Must match ItemsContainerComponent's column widths!
     static columnInfosDefaults: ColumnInfo[] = [
         //{ fieldDisplayName: "id", fieldName: "id", dataType: DataType.String, format: "", align: "left", width: "150", dataEntryMode: DataEntryMode.TextInput },
-        { fieldDisplayName: "Code", fieldName: "code", "dataType": DataType.String, format: "", align: "left", width: "150", "dataEntryMode": DataEntryMode.TextInput, rules: new TextInputRules(ItemDto.constraints.code.minLength, ItemDto.constraints.code.maxLength) },
-        { fieldDisplayName: "Description", fieldName: "description", dataType: DataType.String, format: "", align: "left", width: "500", dataEntryMode: DataEntryMode.TextInput, rules: new TextInputRules(ItemDto.constraints.description.minLength, ItemDto.constraints.description.maxLength) }, 
-        { fieldDisplayName: "Formula", fieldName: "formulaId", dataType: DataType.Number, format: "", align: "left", width: "250", "dataEntryMode": DataEntryMode.ComboBox },
-        { fieldDisplayName: "Unit", fieldName: "takeoffUnit", dataType: DataType.String, format: "", align: "center", width: "150", "dataEntryMode": DataEntryMode.TextInput, rules: new TextInputRules(ItemDto.constraints.takeoffUnit.minLength, ItemDto.constraints.takeoffUnit.maxLength) },
+        { fieldDisplayName: "Code", fieldName: "code", "dataType": DataType.String, format: "", align: "left", width: "12%", "dataEntryMode": DataEntryMode.TextInput, rules: new TextInputRules(ItemDto.constraints.code.minLength, ItemDto.constraints.code.maxLength) },//150
+        { fieldDisplayName: "Description", fieldName: "description", dataType: DataType.String, format: "", align: "left", width: "38%", dataEntryMode: DataEntryMode.TextInput, rules: new TextInputRules(ItemDto.constraints.description.minLength, ItemDto.constraints.description.maxLength) }, //500
+        { fieldDisplayName: "Formula", fieldName: "formulaId", dataType: DataType.Number, format: "", align: "left", width: "19%", "dataEntryMode": DataEntryMode.ComboBox },//250
+        { fieldDisplayName: "Unit", fieldName: "takeoffUnit", dataType: DataType.String, format: "", align: "center", width: "12%", "dataEntryMode": DataEntryMode.TextInput, rules: new TextInputRules(ItemDto.constraints.takeoffUnit.minLength, ItemDto.constraints.takeoffUnit.maxLength) },
         /* will use the "costTypes" as  fieldname for costTypes, it is not a real field on the estimateItem */
-        { fieldDisplayName: "Cost Types", fieldName: "costTypes", dataType: DataType.Object, format: "", align: "left", width: "250", "dataEntryMode": DataEntryMode.CheckboxComboBox },
+        { fieldDisplayName: "Cost Types", fieldName: "costTypes", dataType: DataType.Object, format: "", align: "left", width: "19%", "dataEntryMode": DataEntryMode.CheckboxComboBox },
         ];
     
 

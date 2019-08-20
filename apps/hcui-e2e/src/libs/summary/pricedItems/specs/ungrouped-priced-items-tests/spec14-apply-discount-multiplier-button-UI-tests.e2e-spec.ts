@@ -13,7 +13,7 @@ describe('Ungrouped Priced Items - Apply discount multiplier button Tests', () =
     const takeoffPage = new TakeoffPage();
     const estimateName = generateUniqueName('PricedItemsApplyDiscountMultiplierButtonTests');
     const seeder = new SeedDataUtils();
-    const fileName = 'E1.1 - Trimble WCO.pdf';
+    const fileName = 'E1.1 - Trimble WCO';
     const estimatesPage = new EstimatesPage();
     const dataArray = [
         {
@@ -156,38 +156,38 @@ describe('Ungrouped Priced Items - Apply discount multiplier button Tests', () =
     })
 
     afterAll(() => {
-        //deleteAllEstimates();
+        deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that apply discount multiplier button is not displayed by default', () => {
+    it('Test01 - ensure that apply discount multiplier button is not displayed by default', () => {
         expect(pricedItemsPage.isApplyDiscountMultiplierButtonDisplayed()).toBeFalsy();
     })
 
-    it('Test 2 - ensure that apply discount multiplier button is displayed when a row is selected', async() => {
+    it('Test02 - ensure that apply discount multiplier button is displayed when a row is selected', async() => {
         await pricedItemsPage.selectRows(0);
         expect(pricedItemsPage.isApplyDiscountMultiplierButtonDisplayed()).toBeTruthy();
     })
 
-    it('Test 3 - ensure that apply discount multiplier button text is correct when a row is selected', () => {
+    it('Test03 - ensure that apply discount multiplier button text is correct when a row is selected', () => {
         expect(pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()).toEqual('Apply discount multiplier to 1 item(s)');
     })
 
-    it('Test 4 - ensure that apply discount multiplier button is not displayed when no row is selected', () => {
+    it('Test04 - ensure that apply discount multiplier button is not displayed when no row is selected', () => {
         pricedItemsPage.unselectRows(0);
         expect(pricedItemsPage.isApplyDiscountMultiplierButtonDisplayed()).toBeFalsy();
     })
 
-    it('Test 5 - ensure that apply discount multiplier button text is correct when all rows are selected', () => {
+    it('Test05 - ensure that apply discount multiplier button text is correct when all rows are selected', () => {
         pricedItemsPage.selectAllRows();
         expect(pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()).toEqual('Apply discount multiplier to 5 item(s)');
     })
 
-    it('Test 6 - ensure that apply discount multiplier button text is correct when a row is unselected', () => {
+    it('Test06 - ensure that apply discount multiplier button text is correct when a row is unselected', () => {
         pricedItemsPage.unselectRows(3);
         expect(pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()).toEqual('Apply discount multiplier to 4 item(s)');
     })
 
-    it('Test 7 - ensure that apply discount multiplier button is not displayed when all rows are unselected', () => {
+    it('Test07 - ensure that apply discount multiplier button is not displayed when all rows are unselected', () => {
         pricedItemsPage.selectAllRows();
         pricedItemsPage.unselectAllRows();
         expect(pricedItemsPage.isApplyDiscountMultiplierButtonDisplayed()).toBeFalsy();

@@ -1,6 +1,7 @@
 {
     "textBoxInput": {
         "inputAlphanumeric": "1234567890qwertyuiopasdfghjkl",
+        "input36Characters": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "input101Characters": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "input100Characters": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "input101CharactersFirefox": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -33,6 +34,7 @@
     },
     "errorString": {
         "maxLength100char": "This field must be no more than 100 characters long",
+        "maxLength35char": "This field must be no more than 35 characters long",
         "minLength3Char": "This field must be at least 3 characters long",
         "blankInput": "This field is required",
         "unSupportedCharError": "This field must only have letters, numbers, space, or any of -'\"._+!@#$%&*^"

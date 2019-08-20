@@ -1,7 +1,6 @@
-import { Component, Input, Output, EventEmitter, ViewChild, OnInit, OnChanges, AfterViewChecked, ChangeDetectorRef } from "@angular/core"
-import { Guid } from 'guid-typescript';
+import { Component, Input, Output, EventEmitter, OnInit, AfterViewChecked } from "@angular/core"
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
-import { CostTypeVM } from "apps/twineui/src/app/viewModel/costtype";
+import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { CostVM as CostItem} from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
@@ -14,10 +13,9 @@ import { LocalizationManager } from "../../../common/localization/LocalizationMa
 import { SnackbarService } from "../../../common/snackbar/SnackbarService"
 import { SnackbarEntryMessageType, SnackbarEntryActionType } from "../../../common/snackbar/SnackbarEntry"
 import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
-import { RowHelper, ItemRowService } from '../../../utils/row-helper/row-helper';
+import { RowHelper } from '../../../utils/row-helper/row-helper';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
-import { ItemDto } from 'apps/twineui/src/app/dto/item';
 import { FieldUtils } from "../../../utils/fieldutils/fieldutils";
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { CostDto } from "apps/twineui/src/app/dto/cost";
@@ -49,13 +47,14 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     public testItemUniqueItemCode: TestCollectionField<ItemRow>
     public jobCostCategoryWbsItems: WbsItem[] = [];
     //public formulas: {id: string, name: string}[] = [];
-    public itemColumnInfos: {fieldName: string, fieldDisplayName: string, width: number}[] = [
+    // Total width = 1300px; paddings include 40 (left) and 36 (right)
+    public itemColumnInfos: {fieldName: string, fieldDisplayName: string, width: string}[] = [
         //{fieldName: "id", fieldDisplayName: "id", width: 100},
-        {fieldName: "code", fieldDisplayName: "Item Code", width: 150},
-        {fieldName: "description", fieldDisplayName: "Description", width: 500},
-        {fieldName: "formulaId", fieldDisplayName: "Formula", width: 250},
-        {fieldName: "takeoffUnit", fieldDisplayName: "Unit", width: 150},
-        {fieldName: "costTypes", fieldDisplayName: "Cost Category", width: 250},
+        {fieldName: "code", fieldDisplayName: "Item Code", width: "12%"},//150
+        {fieldName: "description", fieldDisplayName: "Description", width: "38%"},//500
+        {fieldName: "formulaId", fieldDisplayName: "Formula", width: "19%"},//250
+        {fieldName: "takeoffUnit", fieldDisplayName: "Unit", width: "12%"},//150
+        {fieldName: "costTypes", fieldDisplayName: "Cost Category", width: "19%"},//250
     ];
   
     public focusHelper = new FocusHelper();
@@ -64,8 +63,8 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
     private nameof = <T>(name: keyof T) => name;
   
-    constructor(private changeDetectionRef: ChangeDetectorRef, private rowHelper: RowHelper, private itemService: CostLibraryItemService,
-        private itemRowService: ItemRowService,
+    constructor(private rowHelper: RowHelper, private itemService: CostLibraryItemService,
+        //private itemRowService: ItemRowService,
         private readonly snackbarService: SnackbarService) {
         this.rowHelper.reset();
     }
@@ -188,15 +187,15 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
             // collapse any existing expanded row
             if (this.expanded.itemRow) {
-                this.itemRowService.collapsedRow = this.expanded.itemRow;
-                this.expanded.itemRow.isExpanded = false;
+                //this.itemRowService.collapsedRow = this.expanded.itemRow;
+                //this.expanded.itemRow.isExpanded = false;
                 this.expanded.itemRow = undefined;
             }
 
             // expand the new row
             this.expanded.itemRow = itemRowNew;
-            this.expanded.itemRow.isExpanded = true;
-            this.itemRowService.expandedItemRow = this.expanded.itemRow;
+            //this.expanded.itemRow.isExpanded = true;
+            //this.itemRowService.expandedItemRow = this.expanded.itemRow;
 
             this.updateItemRows(itemRowNew);
             addedNewRow = true;
@@ -488,10 +487,11 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         // create patches for each rename - dictionary keys are not renamable, so
         // we create a new entry using the old one and delete the old one
         costTypesInUse.forEach(costType => {
-            const costPathOld = FieldUtils.composeCostPath(costType, oldName);
-            const costPathNew = FieldUtils.composeCostPath(costType, newName);
-            const costs = itemRow.item.costs[costPathOld];
+            const costKey = FieldUtils.composeCostKey(costType, oldName);
+            const costs = itemRow.item.costs[costKey];
             if (costs) {
+                const costPathOld = FieldUtils.composeCostPath(costType, oldName);
+                const costPathNew = FieldUtils.composeCostPath(costType, newName);
                 //const costsDto = costs.toDto();
                 //patch.remove(costPathOld);            
                 //patch.add(costPathNew, costsDto);
@@ -501,7 +501,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             }
         });
 
-         // send all the updates in one go.  The service should return success when it has saved everything successfully
+        // send all the updates in one go.  The service should return success when it has saved everything successfully
         this.itemService.update(item.id, patch).subscribe(nullReturned => {
             costTypesInUse.forEach(costType => {
                 const costKeyOld = FieldUtils.composeCostKey(costType, oldName);
@@ -540,15 +540,16 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         });
         
         costTypesInUse.forEach(costType => {
-            const costPath = FieldUtils.composeCostPath(costType, name);
+            const costPath = FieldUtils.composeCostKey(costType, name);
             const costs = itemRow.item.costs[costPath];
             if (costs) {
+                const costPath = FieldUtils.composeCostPath(costType, name);
                 //patch.replace(costPath, null);            
                 patch.remove(costPath);
             }
         });
  
-         // send all the updates in one go.  The service should return success when it has saved everything successfully
+        // send all the updates in one go.  The service should return success when it has saved everything successfully
         this.itemService.update(item.id, patch).subscribe(nullReturned => {
             costTypesInUse.forEach(costType => {
                 const costKey = FieldUtils.composeCostKey(costType, name);
@@ -599,19 +600,62 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         this.fieldChanged.emit({itemRow: undefined, item: item, values: {fieldName: "id", newValue: item.id}});
     }
 
-    private updateItemRows(itemRow: ItemRow){
+    private updateItemRows(itemRowAdded: ItemRow){
         // CdkVirtualForOf does not seem to listen to changes in the contents of the list...
         //this.itemRows.push(itemRow);
 
         // ...so for the moment we are just replacing the whole list.  not ideal.
-        const copiedList = this.itemRows.concat(itemRow? [itemRow] : []);
+        const copiedList = this.itemRows.concat(itemRowAdded ? [itemRowAdded] : []);
         this.itemRows = copiedList;
+        this.testItemUniqueItemCode = new TestCollectionField<ItemRow>(this.itemRows, (itemRow: ItemRow, code: string) => itemRow.item.code === code);
+    }
+
+    costCenterSwitched(costCenter: CostCenterVM, oldName: string) {
+        this.itemRows.forEach(itemRow => {
+            this.costCenterSwitchInItem(itemRow, costCenter, oldName);
+            Object.keys(itemRow.item.costs).forEach(key => {
+                itemRow.costItemUpdatedSubject.next({item: itemRow.item.costs[key], fieldName: Item.KeyCostCenterId});
+            });
+
+            itemRow.grandCostItems.forEach(gci => {
+                gci.costCenter = costCenter;
+                itemRow.grandCostItemUpdatedSubject.next({item: gci, fieldName: Item.KeyCostCenterId});
+            });
+        });
+    }
+
+    private costCenterSwitchInItem(itemRow: ItemRow, costCenter: CostCenter, oldName: string) {
+        const newName = costCenter? costCenter.name: undefined;
+        const item = itemRow.item
+        const costTypesInUse: CostType[] = [];
+
+        // figure out which cost types are in use for this item
+        Object.keys(item.costs).forEach(key => {
+            const costItem = item.costs[key];
+            if ( ! costTypesInUse.includes(costItem.costType))
+                costTypesInUse.push(costItem.costType);
+        });
+        
+        costTypesInUse.forEach(costType => {
+            const costKeyOld = FieldUtils.composeCostKey(costType, oldName);
+            const costKeyNew = FieldUtils.composeCostKey(costType, newName);
+
+            // move the data in the viewmodels
+            itemRow.item.costs[costKeyNew] = itemRow.item.costs[costKeyOld];
+            delete(itemRow.item.costs[costKeyOld]);
+
+            itemRow.item.costs[costKeyNew].costCenter = costCenter;
+        });
     }
 }
 
 export class Expanded {
   itemRow: ItemRow = null;
   //scrollY: number = 0;
+
+  get isExpanded() : boolean {
+      return this.itemRow != undefined;
+  }
 }
 
 // This is just an idea for testing collections, e.g managing special unique key fields on a collection

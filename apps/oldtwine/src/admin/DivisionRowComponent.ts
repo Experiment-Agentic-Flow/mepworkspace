@@ -24,7 +24,7 @@ import { LocalizationManager } from "../../../../libs/twine-libraries/src/lib/co
 export class DivisionRowComponent extends DivisionCreationLogic implements OnInit {
     static readonly constRouter = "divisions";
 
-    @ViewChild(ErrorMessagesComponent) errorMessagesComponent: ErrorMessagesComponent;
+    @ViewChild(ErrorMessagesComponent, { static: false }) errorMessagesComponent: ErrorMessagesComponent;
 
     @Input() division: Division;
     @Input() allDivisions: Division[];

@@ -11,7 +11,7 @@
                [id]="id" [maxlength]="maxLength" [disabled]="disabled" [title]="title"
                class="flexColumnFill centerVertical"
                (keyup)= "onKeyUp($event)" 
-               (focus)="onFocus()" (focusout)="onFocusOut()" style="margin-left: 56px;" />
+               (focus)="onFocus()" (focusout)="onFocusOut()" (keypress)="numericOnly($event)" style="margin-left: 56px;" />
         <div *ngIf="unitTextForNumber"
              tabindex="0"
              id="{{id}}UnitText"
@@ -27,4 +27,4 @@
                   (click)="onClickPlus($event)" style="margin-right: auto;font-size: 24px;color: #2A9FD8;"></i>
     </div>
 </div>
-<text-input-error *ngIf="textInput.errorCode && showError == true" id="{{id}}Error" [textInput]="textInput"></text-input-error>
+<text-input-error *ngIf="textInput.errorCode && textInput.showError == true" id="{{id}}Error" [textInput]="textInput"></text-input-error>

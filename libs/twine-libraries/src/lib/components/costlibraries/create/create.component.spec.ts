@@ -5,7 +5,7 @@ import { CreateComponent } from './create.component';
 import { NewCostLibraryComponent } from '../newcostlibrary/newcostlibrary.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TestScheduler } from "rxjs/testing";
-import { MatIconModule } from '@angular/material';
+import { MatIconModule } from '@angular/material/icon';
 import { ChipComponent, ChipItem } from '../chip/ChipComponent';
 import { ChipWbsBoxComponent } from '../chip-wbsbox/ChipWbsBoxComponent';
 import { PrimaryButtonComponent } from '../../../common/buttons/PrimaryButtonComponent';
@@ -18,7 +18,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
 import { CostLibrariesFacade } from '@hcworkspace/twine-persist';
 import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
-import { TestHelper } from "../../../../test/TestHelper";
+import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 
 describe(CreateComponent.name, () => {
   let component: CreateComponent;
@@ -47,6 +47,7 @@ describe(CreateComponent.name, () => {
       providers: [{provide: Store},
                   {provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadestub},
                   {provide: SystemwbsesFacade,  useFactory: () => systemWbsesFacadeStub},
+                  { provide: TwinePersistConfigService, useValue: {costLibraryURI:"http://localhost:49792/costlibraries"}}
                  ]
     })
     .compileComponents();

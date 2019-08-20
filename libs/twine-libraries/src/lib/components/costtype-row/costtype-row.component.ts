@@ -15,6 +15,8 @@ import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { CostTypeTemplates, CostTypeTemplate } from "./costtype-templates";
 import { ComboBoxComponent } from '../../common/combobox/ComboBoxComponent';
 import { Key } from "wijmo/wijmo"
+import { BsComboBoxComponent } from '../../common/BsComboBoxComponent';
+import { TemplatePortalDirective } from '@angular/cdk/portal';
 
 // this stuff now lives in a "static constraints" on the dto
 // export const costTypeConsts = {
@@ -52,6 +54,9 @@ export class CosttypeRowComponent implements OnInit {
   @Input() moreMenuItems: DropdownItem[];
   @Input() isEnabled: boolean;
   @Output() hasError = new EventEmitter<Boolean>()
+
+  // ED: Added to fix prod compile error.   
+  @ViewChild('comboBoxCostType', { static: false }) comboBoxCostType: ComboBoxComponent;
 
   //public consts = costTypeConsts;
   moreItems: DropdownItem[] = [];
@@ -107,39 +112,46 @@ export class CosttypeRowComponent implements OnInit {
   }
 
   applyNameChanges() {
-    this.SaveOrUpdate();
+    this.saveOrUpdate();
   }
 
-  validateCostTypeOrder(comboBoxComponent: any) {
-    var comboComponent = comboBoxComponent as ComboBoxComponent;
-    if (comboComponent && this.costType.order == undefined) {
-      comboComponent.isError = true;
+  validateCostTypeCombo(bsComboBoxComponent: any) {
+    var bsComboComponent = bsComboBoxComponent as BsComboBoxComponent;
+
+    if(this.name.hasError && bsComboComponent && bsComboComponent.selectedItem != undefined) {
+      bsComboComponent.isError = false;
+      bsComboComponent.focused = false;
+    }
+    
+    if (bsComboComponent && bsComboComponent.selectedItem == undefined) {
+      bsComboComponent.isError = true;
       return false;
     }
     else {
-      comboComponent.isError = false;
+      bsComboComponent.isError = false;
+      bsComboBoxComponent.focused = false;
     }
   }
 
-  ValidateDataBlur(event: KeyboardEvent, textBoxComponent: any, comboBxComponent: any) {
+  validateDataBlur(event: KeyboardEvent, textBoxComponent: any, bsComboBoxComponent: any) {
+    var bsComboComponent = bsComboBoxComponent as BsComboBoxComponent;
+
     if (event.keyCode != Key.Tab) {
-      if (!(this.name.hasError && comboBxComponent.hasError)){
-        comboBxComponent.isError = false;
-        comboBxComponent.focused = false;
-        this.SaveOrUpdate();
+      if (!(this.name.hasError && bsComboComponent.hasError)){
+        bsComboComponent.isError = false;
+        bsComboComponent.focused = false;
+       // this.SaveOrUpdate();
       }
+
       if (this.name.hasError) {
         return;
       }
-      this.validateCostTypeOrder(comboBxComponent);
-      if (comboBxComponent.hasError && comboBxComponent.selectedText == undefined) {
-        comboBxComponent.focused = true;
-      }
-      else{
-        comboBxComponent.focused = false;
-      }
-      if (comboBxComponent.selectedText != undefined) {
-        return comboBxComponent.isError = false;
+
+      this.validateCostTypeCombo(bsComboComponent);
+
+      if(this.name.hasError && bsComboComponent && bsComboComponent.selectedItem != undefined) {
+        bsComboComponent.isError = false;
+        bsComboComponent.focused = false;
       }
     }
   }
@@ -164,36 +176,56 @@ export class CosttypeRowComponent implements OnInit {
     return true;
   }
 
-  SaveOrUpdate() {
+  saveOrUpdate() {
     if (!this.validateChanges()) {
       return;
     }
 
     const name = this.name.value.trim();
 
-    if (this.isNewRow) {
+    if (this.isNewRow) {     
       //const costTypeDto = new CostTypeDto();
       const costTypeDto = this.costType.toDto();
       costTypeDto.name = name;
+      CostTypeTemplates.copyTemplate(costTypeDto, this.costTypeTemplate);
+
+
+      // commented this out - template order in not the order that should be used when saving
+      /*
       costTypeDto.order = this.costTypeTemplate.order;
+      */
+      // not sure why this was here
+      /*
       costTypeDto.displayNameCode = this.costTypeTemplate.displayNameCode;
+      */
 
+      // commented this out - copyTemplate above is used to accomplish this
+      /*
       const dontMatch: string[] = ["code", "name", "order", "id", "iconName", "lastModified"];
-
       Object.keys(this.costTypeTemplate).forEach(key => {
-        if (!dontMatch.includes(key)) {
+        if (!dontMatch.includes(key)) {         
           costTypeDto[key] = this.costTypeTemplate[key];
         }
       });
-
+      */
+     
       this.costTypesFacade.createCostType(costTypeDto);
+
+      // we need more than just the id that was created, server may have made other changes
+      /*
       this.costTypesFacade.createdId$.subscribe(createdId => {
         if (createdId && this.costType.id == null)
           this.costType.id = createdId.toString();
       });
+      */
 
-      this.onNewRow.emit(this.costType.id);
-    } else {
+      this.costTypesFacade.getCreated$.subscribe(created => {
+        if (created && this.costType.id == null) {
+          Object.assign(this.costType, created);
+          this.onNewRow.emit(this.costType.id);
+          }
+        });
+     } else {
       const nameof = <T>(name: keyof T) => name;
       this.applyChanges(this.name, nameof<CostTypeDto>('name'));
     }
@@ -218,7 +250,7 @@ export class CosttypeRowComponent implements OnInit {
     if (costField == undefined && trim == '')
       return;
       
-    if (costField == trim && this.costType.order == this.costTypeTemplate.order)
+    if (costField == trim && this.costTypeTemplate === CostTypeTemplates.matchTemplate(this.costType))
       return;
 
     // if the trim is diff from what the user entered, force the trim into the textInput
@@ -240,17 +272,32 @@ export class CosttypeRowComponent implements OnInit {
     });
 
     this.costType.name = this.name.value;
-    this.costType.order = this.costTypeTemplate.order;
-    this.costTypesFacade.editCostType(this.costType, patch);
+    CostTypeTemplates.copyTemplate(this.costType, this.costTypeTemplate);
+    
+    this.costTypesFacade.editCostType(this.costType.toDto(), patch);
+
+    // TODO
+    // We need some sort of this.costTypesFacade.updated$ we can subscribe
+    // to to get changes made by the server when the update completes.  In this
+    // case the server might change the order or recreate a code field or whatever.
+    // Then we can do something like:
+    // this.costTypesFacade.updated$.subscribe( update =>
+    // if (update)
+    //    Object.assign(this.costType, update);
+    //);
+
     this.onUpdatedRow.emit(this.costType);
   }
 
-  templateComboBoxChanged(template: CostType) {
-    this.costTypeTemplate = template;
-    if (!this.validateChanges()) {
-      return;
+  templateComboBoxChanged(key: string) {
+    let selectedTemplate = this.costTypesTemplates.find(x=>x.id === key);
+    if (selectedTemplate) {
+      this.costTypeTemplate = selectedTemplate;
+      if (!this.validateChanges()) {
+        return;
+      }
+    this.saveOrUpdate();
     }
-    this.SaveOrUpdate();
   }
 
   get moreMenuItemsToDisplay(): DropdownItem[] {
@@ -282,6 +329,10 @@ export class CosttypeRowComponent implements OnInit {
 
     if (this.costType.isLocked && key == MoreKeys.Delete)
       return;
+
+    if (this.name.hasError && key == MoreKeys.Duplicate)
+      return
+
     this.onMoreMenu.emit(key);
   }
 
@@ -307,9 +358,9 @@ export class CosttypeRowComponent implements OnInit {
 
   validateNameBlur(): boolean {
     if (!this.name.hasValue || this.name.value.trim() == '') {
-      this.name.errorCode = 'FieldDataError_FieldIsRequired';
-      return false;
-    }
+       this.name.errorCode = 'FieldDataError_FieldIsRequired';
+       return false;
+     }
 
     if (this.name.dirty && this.name.value != undefined) {
       let trim = this.name.value.trim();
@@ -338,7 +389,7 @@ export class CosttypeRowComponent implements OnInit {
         if (this.name.hasError) return false;
       }
 
-      const nameInUse = this.allCostTypes && this.allCostTypes.any(r => r.id !== this.costType.id && r.name === this.name.value)
+      const nameInUse = this.allCostTypes && this.allCostTypes.any(r => r.id !== this.costType.id && r.name.toLowerCase() === this.name.value.toLowerCase())
       if(nameInUse){
         this.name.errorCode = nameInUse ? 'FieldDataError_CostTypeAlreadyExists' : '';
         this.name.errorArgs = {assetType : this.nomenclatureAssetTypeCostType}
@@ -371,6 +422,18 @@ export class CosttypeRowComponent implements OnInit {
       return 'none';
     } else {
       return null;
+    }
+  }
+
+  onTabEsc(event: KeyboardEvent ){
+    if(event.keyCode == Key.Escape)
+    if (this.isNewRow) {
+      if((this.name.value == undefined && this.costTypeTemplate == undefined) || this.name.errorCode == 'FieldDataError_FieldIsRequired' || this.name.value.trim() == ''){
+      this.onMoreMenu.emit(MoreKeys.Delete);
+    }
+    }
+     else if (this.name.value){
+      this.name.revertToOriginal();
     }
   }
 }

@@ -89,7 +89,10 @@ export class DataEntryLogic {
 
             this.textInputLogic.setValueDirect(valueStringOrNumber);
         } else if (dataEntryMode === DataEntryMode.ComboBox) {
-            this.comboBoxSelectedId = value.toString();
+            if (value === null || value === undefined) 
+                this.comboBoxSelectedId = undefined;
+            else if (typeof value === "string")
+                this.comboBoxSelectedId = value;
         } else if (dataEntryMode === DataEntryMode.CheckboxComboBox) {
             if (Array.isArray(value) && (value.length == 0 || typeof value[0] == "string"))
                 this.checkBoxComboBoxSelectedIds = value;
@@ -252,8 +255,10 @@ export class DataEntryLogic {
         return this.dataEntryInfo.textInputRules ? this.dataEntryInfo.textInputRules.maxLength : undefined;
     }
 
-    get widthInPx(): string {
-        return this.dataEntryInfo.width + "px";
+    get width(): string {
+        return (typeof this.dataEntryInfo.width === "number")? 
+            this.dataEntryInfo.width + "px" : 
+            (this.dataEntryInfo.width.indexOf("%") != -1? "100%" : this.dataEntryInfo.width);
     }
 
     get isLocked(): boolean {

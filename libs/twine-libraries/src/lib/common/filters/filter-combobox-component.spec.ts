@@ -1,7 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from "@angular/router/testing"
 import { FormsModule } from '@angular/forms';
-import { MatIconModule } from "@angular/material"
+import { MatIconModule } from "@angular/material/icon";
 import { TestHelper } from "../../../test/TestHelper"
 
 import { ComboBoxComponent } from '../combobox/ComboBoxComponent';

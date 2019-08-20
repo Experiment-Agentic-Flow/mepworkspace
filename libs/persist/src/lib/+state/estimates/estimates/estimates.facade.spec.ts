@@ -1,4 +1,4 @@
-import { MeasurementSystem } from '@hcworkspace/persist';
+import { MeasurementSystem, Estimate } from '@hcworkspace/persist';
 import { RestEstimateService } from '../../../+state/estimates/estimatesservices/rest-estimate.service';
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -15,13 +15,13 @@ import { EstimatesLoaded } from './estimates.actions';
 
 import {
   EstimatesState,
-  Estimate,
   initialStateEst,
   estimatesReducer
 } from './estimates.reducer';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
 import { estimatesQuery } from './estimates.selectors';
 import { of, EMPTY, Observable } from 'rxjs';
+import { LogsFacade } from '@hcworkspace/logger';
 
 
 interface TestSchema {
@@ -56,6 +56,12 @@ describe('EstimatesFacade', () => {
   });
 
   describe('used in NgModule', () => {
+    const logsFacade: LogsFacade = <any> {
+      get allLogs$() {return;},
+      loadUserLogs() {},
+      saveLog(op, msg) {}
+    }
+
     beforeEach(() => {
       @NgModule({
         imports: [HttpClientTestingModule,
@@ -65,8 +71,8 @@ describe('EstimatesFacade', () => {
           EffectsModule.forFeature([EstimatesEffects])
         ],
         providers: [EstimatesFacade, Store, RestEstimateService,
-          { provide: PersistConfigService,
-            useValue: {}}
+          { provide: PersistConfigService, useValue: {}},
+          { provide: LogsFacade, useFactory: () => logsFacade}
         ]
       })
       class CustomFeatureModule {}
@@ -88,14 +94,14 @@ describe('EstimatesFacade', () => {
 
     describe('selectedEstimateId$', () => {
       it('should provide the selected estimate id from state', () => {
-        
+
         spyOn(store, 'select').and.callFake((selector) => {
           if(selector === estimatesQuery.getSelectedId) { return of('selected-id') };
           return EMPTY
         });
-  
+
         const subject = new EstimatesFacade(store);
-        
+
         const emits = [];
         subject.selectedEstimateId$.subscribe(val => {
           emits.push(val);
@@ -104,7 +110,7 @@ describe('EstimatesFacade', () => {
         expect(emits[0]).toBe('selected-id');
       });
     });
-  
+
 
     /**
      * The initially generated facade::loadAll() returns empty array

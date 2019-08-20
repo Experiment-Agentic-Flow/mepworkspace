@@ -129,7 +129,7 @@ export class ProjectFilesComponent extends FileContainer implements OnInit {
     }
 
     showViewer = false;
-    @ViewChild(BimViewerComponent) bimViewer: BimViewerComponent;
+    @ViewChild(BimViewerComponent, { static: false }) bimViewer: BimViewerComponent;
     private bimCache: { [fileId: string]: string } = { }
 
     viewFile(fileId: string) {

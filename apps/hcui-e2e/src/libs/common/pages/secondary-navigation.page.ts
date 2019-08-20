@@ -1,5 +1,5 @@
-import { browser, by, ExpectedConditions } from 'protractor';
-import { browserWaitUntilUrlIs, browserWaitUntilVisibilityOf } from '../../../libs/common/utils/browser-wait-helper.util';
+import { browser, by, ExpectedConditions, protractor } from 'protractor';
+import { browserWaitUntilUrlIs } from '../../../libs/common/utils/browser-wait-helper.util';
 
 export class SecondaryNavigationPage {
     estimateLink = browser.element(by.id('btnBackEstimates'));
@@ -10,78 +10,37 @@ export class SecondaryNavigationPage {
     ticksheetLink = browser.element(by.id('Ticksheet'));
     secondaryNavRow = browser.element(by.css('body > div > mep-root > mep-parentnav > div'));
 
-    clickSummaryLink() : any {
-        this.summaryLink.click();
-        browserWaitUntilUrlIs(browser.baseUrl + '/summary', 120000)
+    async clickSummaryLink()  {
+        await this.summaryLink.click();
+        await browserWaitUntilUrlIs(browser.baseUrl + '/summary', 120000)
     }
 
-    clickEstimateLink(): any {
-        this.estimateLink.click();
-        browserWaitUntilUrlIs(browser.baseUrl + '/estimates', 120000);
+    async clickEstimateLink(waitForLoad = true) {
+        await this.estimateLink.click();
+        if(waitForLoad) return browserWaitUntilUrlIs(browser.baseUrl + '/estimates', 120000);
     }
 
-    clickDrawingsLink(): any {
-        this.drawingsLink.click();
-        browserWaitUntilUrlIs(browser.baseUrl + '/drawings', 120000);
+    async clickDrawingsLink(waitForLoad = true) {
+        await this.drawingsLink.click();
+        if(waitForLoad) await browserWaitUntilUrlIs(browser.baseUrl + '/drawings', 120000);
     }
 
-    clickSystemsLink(): any {
-        this.systemsLink.click();
-        browserWaitUntilUrlIs(browser.baseUrl + '/picklist', 120000);
+    async clickSystemsLink() {
+        await this.systemsLink.click();
+        await browserWaitUntilUrlIs(browser.baseUrl + '/picklist', 120000);
     }
 
-    clickTicksheetLink(): any {
-        this.ticksheetLink.click();
-        browserWaitUntilUrlIs(browser.baseUrl + '/ticksheet', 120000);
+    async clickTicksheetLink() {
+        await this.ticksheetLink.click();
+        await browserWaitUntilUrlIs(browser.baseUrl + '/ticksheet', 120000);
     }
 
-    clickTakeoffLink(): any {
-        this.takeoffLink.click();
+    async clickTakeoffLink() {
+        await this.takeoffLink.click();
+        
         const takeoffUrl = ExpectedConditions.urlIs(browser.baseUrl + '/takeoff');
         const ticksheetUrl = ExpectedConditions.urlIs(browser.baseUrl + '/ticksheet');
-        browser.wait(ExpectedConditions.or(takeoffUrl, ticksheetUrl), 10000);
+        await browser.wait(ExpectedConditions.or(takeoffUrl, ticksheetUrl), 10000);
+        
     }
-    
-    isSecondaryNavRowDisplayed() : any {
-        this.secondaryNavRow.isDisplayed().then(()=>{
-            return true;
-        },()=>{
-            return false
-        })
-    }
-
-    isDrawingLinkDisplayed(): any {
-        this.drawingsLink.isDisplayed().then(()=>{
-            return true;
-        },()=>{
-            return false
-        })
-    }
-
-    isSystemsLinkDisplayed() : any {
-        this.systemsLink.isDisplayed().then(()=>{
-            return true;
-        },()=>{
-            return false
-        })
-    }
-
-    isTicksheetLinkDisplayed() : any {
-        this.ticksheetLink.isDisplayed().then(()=>{
-            return true;
-        },()=>{
-            return false
-        })
-    }
-
-    isTakeoffLinkDisplayed() : any {
-        this.takeoffLink.isDisplayed().then(()=>{
-            return true;
-        },()=>{
-            return false
-        })
-    }
-
-
-
 }

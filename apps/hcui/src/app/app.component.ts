@@ -1,25 +1,30 @@
-import { Component, Renderer2, OnInit, HostListener } from '@angular/core';
+import { AuthFacade } from '@hcworkspace/persist';
+import { Component, Renderer2, OnInit, HostListener, OnDestroy } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Storage, AppState } from './+state/app.reducer';
-import { filter, switchMapTo, mapTo, delay, tap, distinct, } from 'rxjs/operators';
+import { filter, switchMapTo, mapTo, delay, distinct, takeWhile } from 'rxjs/operators';
 import { NavigationEnd, Router, NavigationStart, NavigationCancel, NavigationError } from '@angular/router';
-import { Observable, race, interval, merge, of } from 'rxjs';
+import { Observable, race, merge, of } from 'rxjs';
 import { NavigationService } from './services/navigation.service';
+import * as LogRocket from 'logrocket';
+
 
 @Component({
   selector: 'mep-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss']
 })
-export class AppComponent implements OnInit {
+export class AppComponent implements OnInit, OnDestroy {
   hideMenu = false;
   showTopNav = false;
   showVerticalMenu = false;
   clickedInside = false;
   showBusy$: Observable<boolean>
+  alive = true;
   menuItems$: Observable<{ text: string, link: string, dataTest: string }[]>;
-
-  constructor(
+  userName: string;
+  userEmail: string;
+  constructor(private authFacade: AuthFacade,
     private router: Router,
     private readonly renderer: Renderer2,
     private readonly store: Store<AppState>,
@@ -35,6 +40,31 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit() {
+
+
+
+    this.authFacade.sessionToken$.pipe(takeWhile(() => this.alive), filter(token => token !== null)).subscribe(x => {
+        this.userName = x.name;
+        this.userEmail = x.email;
+
+
+        //if (!env.production) {
+        LogRocket.init('nrtgow/truest');
+        //}
+
+        LogRocket.identify(
+          this.userName,
+          { name: this.userName, email: this.userEmail }
+          //devnote: logrocket textbook example commented out here
+          // 'THE_USER_ID_IN_YOUR_APP', {
+          // name: 'James Morrison',
+          // email: 'jamesmorrison@example.com',
+          // // Add your own custom user variables here, ie:
+          // subscriptionType: 'pro'
+          //}
+        );
+    });
+
     const routeStarted$ = this.router.events.pipe(
       filter(event => event instanceof NavigationStart)
     );
@@ -58,10 +88,14 @@ export class AppComponent implements OnInit {
   }
 
   @HostListener("document:click", ["$event"])
-    click(event){
-      if(!this.clickedInside){
-        this.showVerticalMenu = false;
-      }
-      this.clickedInside = false;
+  click(event) {
+    if (!this.clickedInside) {
+      this.showVerticalMenu = false;
     }
+    this.clickedInside = false;
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
+  }
 }
