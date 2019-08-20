@@ -50,6 +50,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @Input() activeAuditTrail: AuditTrailRecord[];
   @Input() activeCommand: CanvasCommand;
   @Input() currencyCode: string;
+  @Input() activeRun: any;
 
   @Input() activeDrawing: any; //pre-existing condition
   @Input() showInstructions: boolean;
@@ -467,10 +468,10 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     if (validateResult) {
 
         //check if end run clicked while run was in progress and row is valid but quantity missing
-         if(this.pendingRunTakeoffId != null && this.pendingRunRowIdx !== null){
+         if(!this.activeRun || this.activeRun.length ===0){
            let validRecord = this.checkRowIsValid(this.pendingRunRowIdx);
            if(!validRecord){
-            //  this.deleteInvalidRow();
+              this.deleteInvalidRow();
          }
        }else{
           this.tickSheetDataGrid.instance.saveEditData();
