@@ -15,7 +15,7 @@
       valueChangeEvent="keyup"
       (onValueChanged)="onTxtBoxChange($event, prop.propertyName)"
       [showClearButton]="true"
-      (onEnterKey)="loseFocus(i)"
+      (onEnterKey)="onEnterPress(i)"
       [(value)]="searchValuesMap[prop.propertyName]"
       (onFocusOut)="trySelectOnTextBox(i)"
     ></dx-text-box>
@@ -28,7 +28,8 @@
       [value]="selectedItems[prop.propertyName].displayValue"
       (click)="onSearchClick(prop.propertyName, i)"
       style="border: 1px solid red"
-      (onValueChanged)="onRemove(prop.propertyName)"
+      valueChangeEvent="keyup"
+      (onValueChanged)="onRemove($event, prop.propertyName, i)"
     ></dx-text-box>
     <dx-list
       class="selectable-property"
