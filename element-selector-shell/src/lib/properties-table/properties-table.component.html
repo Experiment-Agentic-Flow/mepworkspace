@@ -7,6 +7,7 @@
       prop.translationKey | translate
     }}</label>
     <dx-text-box
+      id="text-box{{ i }}"
       *ngIf="
         selectedItems[prop.propertyName] === undefined ||
         selectedItems[prop.propertyName].displayValue === undefined
@@ -15,8 +16,9 @@
       (onValueChanged)="onTxtBoxChange($event, prop.propertyName)"
       [showClearButton]="true"
       (onEnterKey)="onTextBoxEnterKey(i)"
-      (onFocusOut)="removeSearchValue(prop.propertyName)"
       [(value)]="searchValuesMap[prop.propertyName]"
+      (onInitialized)="passFocus(i, prop.propertyName)"
+      (onFocusOut)="onTextBoxEnterKey(i)"
     ></dx-text-box>
     <dx-text-box
       *ngIf="

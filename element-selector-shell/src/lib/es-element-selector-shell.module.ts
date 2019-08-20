@@ -81,4 +81,4 @@ export function HttpLoaderFactory(httpClient: HttpClient) {
   ],
   exports: [ElementSelectorShellComponent]
 })
-export class EsElementSelectorShellModule { }
+export class EsElementSelectorShellModule {}
