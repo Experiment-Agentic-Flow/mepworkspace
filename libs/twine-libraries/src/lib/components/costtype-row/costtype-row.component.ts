@@ -432,7 +432,7 @@ export class CosttypeRowComponent implements OnInit {
       this.onMoreMenu.emit(MoreKeys.Delete);
     }
     }
-     else if (this.name.value){
+     else if (this.name.value || this.name.value.trim() == ''){
       this.name.revertToOriginal();
     }
   }
