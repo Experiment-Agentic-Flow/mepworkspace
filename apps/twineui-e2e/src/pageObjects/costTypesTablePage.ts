@@ -12,33 +12,35 @@ const common = new Common();
 export class CostTypeTable {
 
     costTypesBreadCrumb = element(by.css("a[class='crumb-title']"));
-    pageHeader = element(by.css("span[title='COST LIBRARIES & SYSTEM-LEVEL TABLES']"));
+    pageHeader = element(by.css("span[title='COST LIBRARIES AND SYSTEM-LEVEL TABLES']"));
     costTypeTextTitle = element(by.css("div[id='cost-type-tables-title-bar'] > a > span"));
     moreButton = element.all(by.id("cost-type-more-menuButton"));
     moreDropDownList = element.all(by.css("div > more-menu > div > ul"));
-    moreDropDownListItemsRow1 = element.all(by.css("div[id='div-costtype-table'] div[class='contanier'] div:nth-child(1) hcworkspace-costtype-row div:nth-child(1) div:nth-child(1) div:nth-child(6) more-menu div ul li"));
+    moreDropDownListItemsRow1 = element.all(by.css("hcworkspace-costtypetable > div > div:nth-child(3) > div:nth-child(3) > div:nth-child(1) > hcworkspace-costtype-row > div > div > div:nth-child(4) > more-menu > div > ul > li"));
     deleteOption = element.all(by.id("bsdropdown-noroute-item-Delete"));
     duplicateOption = element.all(by.id("bsdropdown-noroute-item-Duplicate"));
     columnHeaders = element.all(by.css("div[class='row align-items-center w-100 header-row'] > div[data-placement='top']"));
-    costCategoryField = element.all(by.css("text-input > div")).get(1);
+    costCategoryField = element.all(by.css("text-input > div"));
     costCategoryInputField = element.all(by.css("input[placeholder='Enter a cost category name...']"));
-    costTypeDropDown = element.all(by.css("div[id='divCombo']"));
-    dateModified = element.all(by.css("div[class='centerVertical col-3']"));
-    costTypeDropDownList = element.all(by.css("div[class='dropdown-List'][id*=costtype]"));
-    costTypeDropDownListItems = element.all(by.css("div[class='contanier'] div:nth-child(1) hcworkspace-costtype-row div div:nth-child(3) div combo-box div[id*='SuggestionsWithIcon'] div"));
+    costTypeDropDown = element.all(by.css("button[class='dropdown-toggle bs-combo combo-outer']"));
+    dateModified = element.all(by.css("div[ng-reflect-klass='centerVertical col-3 pr-2']"));
+    costTypeDropDownField = element.all(by.css("span[class='selected-text useEllipses']"));
+    costTypeDropDownList = element.all(by.css("ul[ng-reflect-klass='dropdown-menu dropdown-list']"));
+    costTypeDropDownListItemsRow1 = element.all(by.css("hcworkspace-costtypetable > div > div:nth-child(3) > div:nth-child(3) > div:nth-child(1) > hcworkspace-costtype-row  > div > div > div:nth-child(2) > div > bs-combo-box > div > ul > li"));
     costCategoryError = element(by.css("text-input > text-input-error > div[class='field-error-message']"));
     addButton = element(by.css("button[class='primary-button centerVertical d-flex flex-row text-button']"));
     newlyAddedRow = element(by.css("div[class='row-header-new']"));
     newCostCategoryName = element(by.css("input[id='costcategory-name-undefined']"));
-    newCostCategoryNameBorderBottom = element(by.css("div[id='costcategory-name-undefinedBar']"));
+    newCostCategoryNameBorderBottom = element.all(by.css("text-input > div")).last();
+    newCostTypeDropDownField = element.all(by.css("span[class='placeholder-text useEllipses']"));
     costTypePlaceholder = element(by.css("span[class='placeholder-text placeholder-style']"));
     costCategories = element.all(by.css("div[class='text-input-div-medium text-input-div-noborder']"));
     costTypeValue = element.all(by.className("flexColumnFill useEllipses"));
     newRowMoreButton = element.all(by.id("cost-type-more-menuButton")).get(5);
-    newcostCategoryFieldError = element(by.css("div[id='costcategory-name-undefinedError']"))
+    newcostCategoryFieldError = element(by.css("div[id='costcategory-name-undefinedError']"));
 
     costTypeTableHeader = element(by.css("span[class='text-title']"));
-    settingsIcon = element.all(by.id("settingsSvg"))
+    settingsIcon = element(by.id("settingsSvg"))
     settingsPanel = element(by.id("settingsPanel"));
     closeButton = element(by.css("i[id='close']"));
     pencilIcon = element(by.css("i[class='ticons ticons-edit cost-type-settings-edit']"));
@@ -48,29 +50,10 @@ export class CostTypeTable {
     labelDateModified = element(by.id("dateModifiedCt"));
     labelLastModifiedBy = element(by.id("lastModifiedCT"));
     labelCreatedOn = element(by.id("createdOnCT"));
-    dateModifiedSettingsPanel = element(by.css("span[id='dateModifiedCt1']"));
-    lastModifiedSettingsPanel = element(by.css("span[id='lastModifiedCT1']"));
-    createdOnSettingsPanel = element(by.id("createdOnCT1"));
+    dateModifiedSettingsPanel = element.all(by.css("div[class='activity-details']")).get(0);
+    lastModifiedSettingsPanel = element.all(by.css("div[class='activity-details']")).get(1);
+    createdOnSettingsPanel = element.all(by.css("div[class='activity-details']")).get(2);
 
-    //Method to Verify that error message is displayed when the user enters an unsupported special character in Cost Category input field
-    unsupportedCharCostCategory(textField, errorMessage, borderBottomLocator): void {
-
-        const unSupportedChar = [companyDivisions.unsupported("EE{", textField, errorMessage, jsonCommonData.errorString.unSupportedCharError, borderBottomLocator),
-        companyDivisions.unsupported("EE(", textField, errorMessage, jsonCommonData.errorString.unSupportedCharError, borderBottomLocator),
-        companyDivisions.unsupported("EE}", textField, errorMessage, jsonCommonData.errorString.unSupportedCharError, borderBottomLocator),
-        companyDivisions.unsupported("EE)", textField, errorMessage, jsonCommonData.errorString.unSupportedCharError, borderBottomLocator),
-        companyDivisions.unsupported("EE,", textField, errorMessage, jsonCommonData.errorString.unSupportedCharError, borderBottomLocator),
-        companyDivisions.unsupported("EE/", textField, errorMessage, jsonCommonData.errorString.unSupportedCharError, borderBottomLocator),
-        companyDivisions.unsupported("EE:", textField, errorMessage, jsonCommonData.errorString.unSupportedCharError, borderBottomLocator),
-        companyDivisions.unsupported("EE;", textField, errorMessage, jsonCommonData.errorString.unSupportedCharError, borderBottomLocator),
-        companyDivisions.unsupported("EE>", textField, errorMessage, jsonCommonData.errorString.unSupportedCharError, borderBottomLocator),
-        companyDivisions.unsupported("EE<", textField, errorMessage, jsonCommonData.errorString.unSupportedCharError, borderBottomLocator),
-        companyDivisions.unsupported("EE=", textField, errorMessage, jsonCommonData.errorString.unSupportedCharError, borderBottomLocator),
-        companyDivisions.unsupported("EE?", textField, errorMessage, jsonCommonData.errorString.unSupportedCharError, borderBottomLocator),
-        companyDivisions.unsupported("EE]", textField, errorMessage, jsonCommonData.errorString.unSupportedCharError, borderBottomLocator),
-        companyDivisions.unsupported("EE[", textField, errorMessage, jsonCommonData.errorString.unSupportedCharError, borderBottomLocator),
-        companyDivisions.unsupported("EE|", textField, errorMessage, jsonCommonData.errorString.unSupportedCharError, borderBottomLocator)]
-    }
 
     //Method to retrieve cost category count before adding a new cost category
     async retrieveCostCategoryRowCountBeforeAdditionDeletionDuplication(): Promise<number> {
@@ -89,80 +72,70 @@ export class CostTypeTable {
     }
 
     //Method to verify that upon clicking the Add button, a new row should be added to the bottom of the table with default focus in division field
-    ensureNewlyAddedLineItemIsInEditStatus(): any {
+    ensureNewlyAddedLineItemIsInEditStatusAndWaterMark(): any {
         expect(this.newlyAddedRow.isPresent()).toBeTruthy();
         common.retrieveColor(this.newlyAddedRow, "background-color", jsonCostTypesTable.colorCodeRgb.rowBgColorEditState, jsonCostTypesTable.colorCodeRgba.rowBgColorEditState);
+        expect(this.costCategoryInputField.last().getAttribute("placeholder")).toBe(jsonCostTypesTable.expectedText.costCategoryNameWaterMarkText);
+        expect(this.newCostTypeDropDownField.last().getText()).toBe(jsonCostTypesTable.expectedText.costTypeWaterMarkText);
         common.borderBottomBlue(this.newCostCategoryNameBorderBottom);
     }
 
     // Method to verify the dropdown list items of new cost category row
     verifyNewCostCategoryRowDropdownListItems(): any {
         const title = MyGlobals.costCategoryName;
-        const newRowDropdownListItems = element.all(by.xpath('//input[@ng-reflect-model="' + title + '"]/ancestor::hcworkspace-costtype-row/div/div/div[3]/div/combo-box/div/div[2]/div/span[2]'));
+        const newRowDropdownListItems = element.all(by.xpath('//input[@ng-reflect-model="' + title + '"]/ancestor::hcworkspace-costtype-row/div/div/div[2]/div/bs-combo-box/div/ul/li'));
         common.compareDropDownMenuItemsWithExpectedListItems(this.costTypeDropDown.last(), this.costTypeDropDownList.last(), newRowDropdownListItems, jsonCostTypesTable.dropDownListItems.costTypeDropDownListItems)
     }
 
     ensureEachDropdownListItemInNewlyAddedRowIsClickable(): any {
         const title = MyGlobals.costCategoryName;
-        const newRowDropdownListItems = element.all(by.xpath('//input[@ng-reflect-model="' + title + '"]/ancestor::hcworkspace-costtype-row/div/div/div[3]/div/combo-box/div/div[2]/div'));
+        const newRowDropdownListItems = element.all(by.xpath('//input[@ng-reflect-model="' + title + '"]/ancestor::hcworkspace-costtype-row/div/div/div[2]/div/combo-box/div/div[2]/div/span'));
         common.validateAccessibilityOfDropDownListItems(this.costTypeDropDown.last(), newRowDropdownListItems)
-    }
-
-    makeSureCostTypeSuggestionChangesToDisplayItsOnHoverState(): any {
-        const title = MyGlobals.costCategoryName;
-        const newRowDropdownListItems = element.all(by.xpath('//input[@ng-reflect-model="' + title + '"]/ancestor::hcworkspace-costtype-row/div/div/div[3]/div/combo-box/div/div[2]/div'));
-        this.costTypeDropDown.last().click().then(() => {
-            browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ARROW_DOWN, protractor.Key.ARROW_DOWN).then(() => {
-                common.retrieveColor(newRowDropdownListItems.get(1), "background-color", jsonCostTypesTable.colorCodeRgb.listItemColorOnHover, jsonCostTypesTable.colorCodeRgba.listItemColorOnHover);
-            })
-        })
     }
 
     ensureAccessibiltyOfNewRowCostTypeListItemsThroughArrowKeys(): any {
         const title = MyGlobals.costCategoryName;
-        const newRowDropdownListItems = element.all(by.xpath('//input[@ng-reflect-model="' + title + '"]/ancestor::hcworkspace-costtype-row/div/div/div[3]/div/combo-box/div/div[2]/div/span[2]'));
+        const newRowDropdownListItems = element.all(by.xpath('//input[@ng-reflect-model="' + title + '"]/ancestor::hcworkspace-costtype-row/div/div/div[2]/div/combo-box/div/div[2]/div/span'));
         common.accessingDropDownListItemsUsingArrowKeys(this.costTypeDropDown.last(), newRowDropdownListItems);
     }
 
     //Method to delete all the cost category and ensure 
-    MakeSureMoreButtonHasOnlyDeleteOptionWhenRowCountIsOne(): any {
-        common.retrieveCount(this.moreButton);
-        if (MyGlobals.retrievedCount > 1) {
-            for (let i = MyGlobals.retrievedCount; i > 1; i--) {
-                this.moreButton.first().click().then(() => {
-                    this.moreDropDownListItemsRow1.getText().then((item) => {
-                        expect(item).toEqual(jsonCostTypesTable.dropDownListItems.moreButtonDropDownListItems)
-                    }).then(() => {
-                        this.costCategoryInputField.get(1).getAttribute("ng-reflect-model").then((txt) => {
-                            MyGlobals.costCategoryName = txt;
-                            this.deleteOption.first().click();
-                        }).then(() => {
-                            this.retrieveCostCategoryList();
-                        }).then(() => {
-                            expect(MyGlobals.costCategoryListItems).not.toContain(MyGlobals.costCategoryName);
+    async MakeSureMoreButtonHasOnlyDuplicateOptionWhenRowCountIsOne(): Promise<any> {
+        await common.retrieveCount(this.moreButton).then(() => {
+            if (MyGlobals.retrievedCount > 1) {
+                for (let i = MyGlobals.retrievedCount; i > 1; i--) {
+                    this.moreButton.first().click().then(() => {
+                        this.deleteOption.first().click().then(() => {
+                            browser.sleep(2000);
                         })
+                    })
+                }
+                this.moreButton.first().click().then(() => {
+                    this.moreDropDownList.first().getText().then((item) => {
+                        expect(item).not.toContain(jsonCostTypesTable.expectedText.deleteText);
+                        expect(item).toContain(jsonCostTypesTable.expectedText.duplicateText);
                     })
                 })
             }
-        }
-        else if (MyGlobals.retrievedCount === 1) {
-            this.moreButton.first().click().then(() => {
-                this.moreDropDownList.first().getText().then((item) => {
-                    expect(item).not.toContain(jsonCostTypesTable.expectedText.deleteText);
-                    expect(item).toContain(jsonCostTypesTable.expectedText.duplicateText);
+            else if (MyGlobals.retrievedCount === 1) {
+                this.moreButton.first().click().then(() => {
+                    this.moreDropDownList.first().getText().then((item) => {
+                        expect(item).not.toContain(jsonCostTypesTable.expectedText.deleteText);
+                        expect(item).toContain(jsonCostTypesTable.expectedText.duplicateText);
+                    })
                 })
-            })
-        }
+            }
+        })
     }
 
     //Method to add cost category 
     addMultipleCostCategory(): any {
         common.retrieveCount(this.moreButton).then(() => {
             if (MyGlobals.retrievedCount === 1) {
-                for (let i = MyGlobals.retrievedCount; i <= 4; i++) {
+                for (let i = MyGlobals.retrievedCount; i <= 3; i++) {
                     this.addButton.click().then(() => {
-                        this.newCostCategoryName.sendKeys(common.fnRandomChar()).then(() => {
-                            browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+                        this.costCategoryInputField.last().sendKeys(common.fnRandomChar()).then(() => {
+                            this.costTypeDropDown.last().sendKeys(protractor.Key.TAB, protractor.Key.ENTER, protractor.Key.ARROW_DOWN, protractor.Key.ENTER);
                         })
                     })
                 }
@@ -196,12 +169,28 @@ export class CostTypeTable {
 
     //Method to duplicate an already existing Cost category
     duplicateAnAlreadyExistingCostCategory(moreButton, moreDropDownOptions): any {
-        moreButton.click().then(() => {
+        moreButton.click().then(() => { 
             moreDropDownOptions.click().then(() => {
                 common.retrieveCurrentSystemDate();
                 common.retrieveCurrentSysDateAndSubtractOneMinuteFromIt();
                 common.retrieveCurrentSysDateAndAddAMinuteToIt();
             })
+        })
+    }
+
+    //Method to retrieve string
+    retrieveString(ele, expectedString): any {
+        ele.getText().then((text) => {
+            const trimmedText = text.trim();
+            expect(trimmedText).toBe(expectedString);
+        })
+    }
+
+    //Method to retrieve string
+    retrieveStringByAttribute(ele, expectedString): any {
+        ele.getAttribute("title").then((text) => {
+            const trimmedText = text.trim();
+            expect(trimmedText).toBe(expectedString);
         })
     }
 
