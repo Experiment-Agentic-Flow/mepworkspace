@@ -85,8 +85,8 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
   addLevelOne() {
-    var isNewRowExists = this.levels.find(x => x.isNewParentWbs);
-    if (isNewRowExists) return;
+    // var isNewRowExists = this.levels.find(x => x.isNewParentWbs);
+    // if (isNewRowExists) return;
 
     let wbsLevelOne = this.createInitalWbsLevels();
     let newWbsObj = new WbsVM();
@@ -135,7 +135,7 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
   getPaddingBasedOnLevels(levelNo: number): number {
-    let indexLevelNo = levelNo + 1;
+    let indexLevelNo = levelNo - 1;
     return indexLevelNo * 5;
   }
 

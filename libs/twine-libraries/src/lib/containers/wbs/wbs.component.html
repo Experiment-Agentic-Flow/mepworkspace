@@ -54,7 +54,7 @@
       style="background-color: #F9F9FB; margin-left: 15px; margin-right: 15px; height: 50px;"
     >
       <div class="col-2 column-header" style="margin-left: 7px;" data-toggle="tooltip" data-placement="top"></div>
-      <div id="code" class="col-2 column-header" data-toggle="tooltip" data-placement="top" title="Code">Code</div>
+      <div id="code" class="col-2 column-header ml-2" data-toggle="tooltip" data-placement="top" title="Code">Code</div>
       <div
         id="description"
         class="col-4 column-header"
@@ -78,15 +78,17 @@
       </div>
       <div class="col-2"></div>
     </div>
-    <div class="contanier" [style.height]="gridContainerHeight" style="overflow:auto; margin: 0px 15px;">
+    <div class="contanier scroll-bar-wrap" [style.height]="gridContainerHeight" style="margin: 0px 12px 0px 15px">
+      <div class="scroll-box"> 
       <wbs-items-container
         #wbsItemContainer
         [isNewLevel]="isNewLevel"
         [hierarchyLevelsApplied]="hierarchyLevelsApplied"
         [wbsHierarchies]="hierarchies"
-        [wbsType]="wbsTypeData"
-      >
+        [wbsType]="wbsTypeData">
       </wbs-items-container>
+    </div>
+    <div class="cover-bar"></div>
     </div>
     <!-- For TypeScript strings -->
     <ng-container>

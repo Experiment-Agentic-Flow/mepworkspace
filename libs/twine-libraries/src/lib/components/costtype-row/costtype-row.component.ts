@@ -389,7 +389,7 @@ export class CosttypeRowComponent implements OnInit {
         if (this.name.hasError) return false;
       }
 
-      const nameInUse = this.allCostTypes && this.allCostTypes.any(r => r.id !== this.costType.id && r.name === this.name.value)
+      const nameInUse = this.allCostTypes && this.allCostTypes.any(r => r.id !== this.costType.id && r.name.toLowerCase() === this.name.value.toLowerCase())
       if(nameInUse){
         this.name.errorCode = nameInUse ? 'FieldDataError_CostTypeAlreadyExists' : '';
         this.name.errorArgs = {assetType : this.nomenclatureAssetTypeCostType}
@@ -428,8 +428,12 @@ export class CosttypeRowComponent implements OnInit {
   onTabEsc(event: KeyboardEvent ){
     if(event.keyCode == Key.Escape)
     if (this.isNewRow) {
+      if((this.name.value == undefined && this.costTypeTemplate == undefined) || this.name.errorCode == 'FieldDataError_FieldIsRequired' || this.name.value.trim() == ''){
       this.onMoreMenu.emit(MoreKeys.Delete);
-      return;
+    }
+    }
+     else if (this.name.value){
+      this.name.revertToOriginal();
     }
   }
 }
