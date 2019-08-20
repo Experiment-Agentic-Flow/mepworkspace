@@ -29,14 +29,12 @@ export class OkCancelButtonsComponent implements OnInit {
   constructor() { }
   ngOnInit() {
     if (UserConfig.trimbleId) {
-      this.primaryButtonTextName = "Edit";
-    }
-    else {
-      if (UserConfig.category === "Flowpath") {
-        this.primaryButtonTextName = "Draw"
-      }
-      else {
-        this.primaryButtonTextName = "Place"
+      this.primaryButtonTextName = 'Edit';
+    } else {
+      if (UserConfig.category === 'Flowpath') {
+        this.primaryButtonTextName = 'Draw';
+      } else {
+        this.primaryButtonTextName = 'Place';
       }
     }
   }

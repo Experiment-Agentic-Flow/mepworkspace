@@ -14,8 +14,8 @@ export class UserConfig {
   static systemTypes: Array<string> = new Array<string>();
   static accessToken = UserConfig.stringEmpty;
   static language = UserConfig.stringEmpty;
-  //consts for wpfClient
-  static accessTokenWPF = "access_token"
+  // consts for wpfClient
+  static accessTokenWPF = 'access_token';
   static categoryWPF = 'category';
   static regionWPF = 'region';
   static languageWPF = 'language';
@@ -34,7 +34,8 @@ export class UserConfig {
       : UserConfig.stringEmpty
     );
     this.region = params.searchParams.get(UserConfig.regionWPF) ? params.searchParams.get(UserConfig.regionWPF) : UserConfig.stringEmpty;
-    this.language = params.searchParams.get(UserConfig.languageWPF) ? params.searchParams.get(UserConfig.languageWPF) : UserConfig.stringEmpty;
+    this.language = params.searchParams.get(UserConfig.languageWPF) ?
+      params.searchParams.get(UserConfig.languageWPF) : UserConfig.stringEmpty;
     this.trimbleId = params.searchParams.get(UserConfig.trimbleIdWPF)
       ? params.searchParams.get(UserConfig.trimbleIdWPF)
       : UserConfig.stringEmpty;
