@@ -1,11 +1,11 @@
 import { Component, OnInit, OnDestroy, AfterViewInit, Output, EventEmitter, ViewChild } from '@angular/core';
 import { Observable, Subscription, BehaviorSubject } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { Guid } from 'guid-typescript';
 
 import { PhysicalDrawing } from '@hcworkspace/persist';
 import { StateService } from '../../application-services/state.service';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-manage-drawings',
@@ -29,26 +29,64 @@ export class ManageDrawingsComponent implements OnInit, AfterViewInit, OnDestroy
   ngOnInit() { }
 
   ngAfterViewInit(): void {
+    this.LoadDataGrid();
+  }
+
+  LoadDataGrid() {
     this.dataSource$ = this.stateService.physicalDrawings$.pipe(map(pd => [...pd]));
     this.selectedEstimateIdSub = this.stateService.selectedEstimateId$.subscribe(value => this.selectedEstimateId.next(value));
     this.stateService.loadEstimate(this.selectedEstimateId.value);
   }
 
-  addDrawing() {
-    // const newDrawing = {
-    //   id: Guid.create().toString(),
-    //   name: 'New Drawing',
-    //   code: ''
-    // };
-
-    // const dataItems: PhysicalDrawing[] = this.dataGrid.instance.getDataSource().items();
-    // dataItems.push(<any>newDrawing);
-    this.dataGrid.instance.addRow();
+  ngOnDestroy(): void {
+    if (this.selectedEstimateIdSub) {
+      this.selectedEstimateIdSub.unsubscribe();
+    }
   }
 
   onInitNewRow(e) {
     e.data.id = Guid.create().toString();
     e.data.name = 'New Drawing';
+    e.data.code = '';
+  }
+
+  // https://www.devexpress.com/Support/Center/Question/Details/T665541/datagrid-how-to-select-all-text-in-editor
+  // https://stackblitz.com/edit/angular-5m1gyj?file=src%2Fapp%2Fapp.component.html
+  // https://www.devexpress.com/Support/Center/Question/Details/T494474/dxdatagrid-how-to-select-all-text-when-a-cell-is-focused
+  onEditorPreparing(e) {
+    if (e.parentType === "dataRow") {
+      e.editorOptions.onFocusIn = function (args) {
+        args.element.querySelector('.dx-texteditor-input').select();
+      }
+    }
+  }
+
+  onRowValidating(e) {
+    const drawings: PhysicalDrawing[] = this.dataGrid.instance.getDataSource().items();
+    for (let d of drawings) {
+      if (d.id !== e.oldData.id) {
+        if (e.newData.name) {
+          if (e.newData.name === d.name && e.oldData.code === d.code) {
+            e.isValid = false;
+            break;
+          }
+        }
+        else if (e.newData.code) {
+          if (e.newData.code === d.code && e.oldData.name === d.name) {
+            e.isValid = false;
+            break;
+          }
+        }
+      }
+    }
+
+    if (!e.isValid) {
+      e.errorText = 'This Name & Code has already been used';
+    }
+  }
+
+  addDrawing() {
+    this.dataGrid.instance.addRow();
   }
 
   save() {
@@ -58,16 +96,11 @@ export class ManageDrawingsComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   cancel() {
+    this.LoadDataGrid();  // Reset the store
     this.onCancel.emit();
   }
 
   deleteRow() {
     console.log('Delete not yet implemented');
-  }
-
-  ngOnDestroy() {
-    if (this.selectedEstimateIdSub) {
-      this.selectedEstimateIdSub.unsubscribe();
-    }
   }
 }

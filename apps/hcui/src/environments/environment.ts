@@ -14,7 +14,7 @@ export const environment = {
     takeoffURI : "https://dev-services.trimbleplatform.ninja/takeoffs",
     toolsURI : "toolsuri-goes-here",
     settingsURI : "settingsuri-goes-here",
-    estimateURI : "http://localhost:49791/estimates",
+    estimateURI : "https://dev-services.trimbleplatform.ninja/estimates",
     drawingsURI : "https://dev-services.trimbleplatform.ninja/drawings",
     drawingScalesURI : "https://dev-services.trimbleplatform.ninja/canvasutilities",
     honeycombProductSKU : "HON-LCC-PROD-D",

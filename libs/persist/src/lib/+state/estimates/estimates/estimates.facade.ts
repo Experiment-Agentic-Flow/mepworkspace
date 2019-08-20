@@ -28,7 +28,6 @@ export class EstimatesFacade {
   }
 
   loadEstimate(id: string) {
-    console.log("FACADE Loadestimate");
     this.store.dispatch(new LoadEstimate(id));
   }
 

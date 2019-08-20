@@ -4,9 +4,9 @@
 }
 
 .fill-modal-space {
-    margin: -36px -20px;
-    width: auto !important;
-    height: 600px !important;
+  margin: -36px -20px;
+  width: auto !important;
+  height: 600px !important;
 }
 
 ::ng-deep ng-select.ng-select.ng-select-single.ng-select-searchable {
@@ -17,22 +17,6 @@
     height: 32px;
     min-height: 32px;
   }
-}
-
-// .popup-content {
-//   display: flex;
-//   flex-direction: column;
-// }
-
-// .popup-content-body {
-//   flex: 1;
-// }
-
-.popup-content-footer {
-  padding: 24px 0 0 0;
-  // display: flex;
-  // flex-direction: row;
-  justify-content: space-between;
 }
 
 ::ng-deep .dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title .dx-toolbar-before {
