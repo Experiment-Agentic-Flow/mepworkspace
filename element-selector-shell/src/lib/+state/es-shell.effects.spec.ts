@@ -1,74 +1,97 @@
-// // Copyright (c) Trimble Inc. All rights reserved.
+/*
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+// import { StoreModule, Action } from '@ngrx/store';
 // import { TestBed } from '@angular/core/testing';
-// import { ESEffects } from './es-shell.effects';
-// import { Observable } from 'rxjs';
-// import { provideMockActions } from '@ngrx/effects/testing';
-// // import { DataPersistence } from '@nrwl/nx';
+// import { Observable, of } from 'rxjs';
 // import { EffectsModule } from '@ngrx/effects';
-// import { StoreModule } from '@ngrx/store';
-// import { HttpClientTestingModule } from '@angular/common/http/testing';
+// import { ESEffects } from './es-shell.effects';
+// import { Manufacturer } from 'libs/shared/data-access-msds/src/lib/models/manufacturer';
+// import { DataAccessMsdsService } from 'libs/shared/data-access-msds/src/lib/service/data-access-msds.service';
+// import {
+//   changeDiscipline,
+//   loadManufacturersSuccess,
+//   changeFitting,
+//   LoadFail
+// } from './es-shell.actions';
+// import { provideMockActions } from '@ngrx/effects/testing';
+// import { UtilsService } from 'libs/es/util/src/lib/utils-service';
+// import { hot } from '@nrwl/nx/testing';
+// import { NxModule, DataPersistence } from '@nrwl/nx';
 
-// fdescribe('ES-ShellEffects', () => {
-//   let actions$: Observable<any>;
-//   let subject: ESEffects;
+// describe('ES-ShellEffects', () => {
+//   let actions: Observable<Action>;
+//   let effects: ESEffects;
+
+//   const mockGetManufacturersAndProductLines = jasmine.createSpyObj(
+//     'DataAccessMsdsService',
+//     ['getManufacturersAndProductLines']
+//   );
+//   mockGetManufacturersAndProductLines.getManufacturersAndProductLines.and.returnValue(
+//     of([])
+//   );
+
+//   //   beforeAll(() => {
+//   //     addMatchers();
+//   //   });
 
 //   beforeEach(() => {
-//     const scalesServiceStub = <any>{
-//       getScalesForTenant() {}
-//     };
-
-//     const drawingsServiceStub = <any>{
-//       getDrawingsForEstimate(id: string) {},
-//       convertDrawing() {},
-//       deleteDrawing(drawingId: string) {},
-//       updateDrawingName() {},
-//       updateDrawingOrder() {}
-//     };
-
-//     const toastServiceStub = <any>{
-//       error(message: string) {}
-//     };
-
-//     const drawingsConfig = <any>{
-//       estimateIdSelector() {
-//         return 'estimate-id';
-//       }
-//     };
-
 //     TestBed.configureTestingModule({
 //       imports: [
-//         HttpClientTestingModule,
-//         // NxModule.forRoot(),
+//         NxModule.forRoot(),
 //         StoreModule.forRoot({}),
 //         EffectsModule.forRoot([])
 //       ],
 //       providers: [
+//         UtilsService,
 //         ESEffects,
-//         // DataPersistence,
-//         // { provide: DrawingsConfig, useValue: {} },
-//         // { provide: DrawingsService, useFactory: () => drawingsServiceStub },
-//         // { provide: ScalesService, useFactory: () => scalesServiceStub },
-//         // { provide: DrawingsConfig, useFactory: () => drawingsConfig },
-//         // { provide: ToastService, useFactory: () => toastServiceStub },
-//         provideMockActions(() => actions$)
+//         DataPersistence,
+//         {
+//           provide: DataAccessMsdsService,
+//           useValue: mockGetManufacturersAndProductLines
+//         },
+//         provideMockActions(() => actions)
 //       ]
 //     });
 
-//     subject = TestBed.get(ESEffects);
+//     // initTestScheduler();
+
+//     effects = TestBed.get(ESEffects);
 //   });
 
-//   // describe('loadManufacturers$', () => {
-//   //   it('should return a drawings loaded action with a payload of drawings for the specified id', () => {
-//   //     actions$ = hot('a', { a: new LoadDrawings() });
-
-//   //     const drawingsServiceStub = TestBed.get(DrawingsService);
-//   //     spyOn(drawingsServiceStub, 'getDrawingsForEstimate').and.callFake(() =>
-//   //       of(['A', 'B'])
-//   //     );
-
-//   //     expect(subject.loadDrawings$).toBeObservable(
-//   //       hot('a', { a: new DrawingsLoaded(<any>['A', 'B']) })
-//   //     );
+//   //   afterEach(() => {
+//   //     getTestScheduler().flush();
+//   //     resetTestScheduler();
 //   //   });
-//   // });
+
+//   //describe('loadManufacturers', () => {
+//     // it('change fitting', () => {
+//     //   actions = hot('a', { a: changeFitting({ newFitting: 'bend' }) });
+//     //   expect(effects.loadManufacturers$).toBeObservable(
+//     //     hot('a', {
+//     //       a: loadManufacturersSuccess({ manufacturers: [] })
+//     //       //          b: LoadFail({ newError: '' })
+//     //     })
+//     //   );
+
+//       //   actions$ = hot('-a-|', { a: changeDiscipline });
+//       //   actions$ = of({
+//       //     type: '[Filters] ChangeDiscipline',
+//       //     newDiscipline: 'test'
+//       //   });
+//       //   expect(effects.loadManufacturers$).toHaveBeenCalled();
+//       //   actions$ = of({ type: '[Filters] ChangeFitting' });
+//       //   customersServiceSpy.getAllCustomers.and.returnValue(of([...]));
+//       //   effects.getAll$.subscribe(action => {
+//       //     expect(action).toEqual({
+//       //       type: 'GET CUSTOMERS SUCCESS',
+//       //       customers: [...],
+//       //     });
+//       //   });
+//       //   const result = TestBed.get(actions.loadSelectablePropertiesHeaderSuccess);
+//       //   const spy = spyOn(result, 'logout').and.callFake(() => of(true));
+//       //   const result = effects.authLogout$;
+//       //   // expect(spy).toHaveBeenCalled();
+//     //});
+//   });
 // });
