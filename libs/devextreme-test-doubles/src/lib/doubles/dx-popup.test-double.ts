@@ -18,6 +18,7 @@ export class DxPopupTestDoubleComponent {
   @Input() showCloseButton;
   @Input() deferRendering;
   @Input() contentTemplate = "content";
+  @Input() elementAttr;
 
   @ContentChild(TemplateRef, /* TODO: add static flag */ {static: false}) contentTemplateRef: TemplateRef<any>;
 }

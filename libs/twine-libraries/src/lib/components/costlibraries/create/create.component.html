@@ -26,7 +26,7 @@
       </div>
       <div id="wbs-box" class="row w-100 ml-0 mr-0" style="margin-top: 68px;">
         <chip-wbsbox
-          id="cl-wizard-wbs"
+          [id]="'cl-wizard-wbs'"
           [config]="wizardWbsChipConfig"
           [multiple]="true"
           [itemsSource]="systemWbses | async"
@@ -68,7 +68,7 @@
       <div *ngIf="enableOrDisableButtons" class="flexColumnContainer">
         <chip-wbsbox
           #costCenter
-          id="cl-wizard-costcenter"
+          [id]="'cl-wizard-costcenter'"
           [isReadOnly]="false"
           [isVisible]="true"
           [maxLength]="30"
@@ -77,11 +77,11 @@
           [config]="wizardCostCenterChipConfig"
           [multiple]="true"
           [itemsSource]="costCenters"
-          (onCostCenter)="addCostCenters($event, costCenter)"
-          (onCostCenterUpdate)="updateCostCenter($event, costCenter)"
-          (onCostcenterRemove)="removeCostCenter($event, costCenter)"
-          (onEditCostCenterRemove)="removeEditCostCenter($event, costCenter)"
-          (onErrorValidator)="errorCostCenter($event, costCenter)"
+          (onCostCenter)="addCostCenter($event, costCenter)"
+          (onCostCenterUpdate)="updateCostCenter($event)"
+          (onCostCenterRemove)="removeCostCenter($event)"
+          (onEditCostCenterRemove)="removeEditCostCenter($event)"
+          (onErrorValidator)="hasCostCenterError = $event"
           placeHolder="Enter cost center or location names, and press Enter, or click Add new Cost Center/Location"
           style="width: 100%"
         >

@@ -87,8 +87,4 @@ describe('BlendedrateComponent', () => {
     expect(component.popupVisible).toBe(false);
 
   });
-
-
-
-
 });

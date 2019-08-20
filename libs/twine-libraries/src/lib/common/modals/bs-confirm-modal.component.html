@@ -1,5 +1,5 @@
 <div class="modal" [id]="id">
-  <div class="modal-dialog twine-modal-dialog" [ngClass]="modalClass" style="margin-top: 300px" [style.width]="width">
+  <div class="modal-dialog twine-modal-dialog drop-shadow-right" [ngClass]="modalClass" style="margin-top: 300px" [style.width]="width">
       <div id="dialog-{{id}}" class="modal-content flex-column" style="padding: 24px">
           <div id="title-{{id}}" class="modal-title flex-column">{{title}}</div>
 
@@ -19,11 +19,11 @@
             </div>
 
           <div id="buttons-{{id}}" class="modal-footer flex-row d-flex justify-content-between">
-                <primary-button [text]="cancelText" (onButton)="onCancel()"
+                <primary-button [text]="cancelText | uppercase" (onButton)="onCancel()"
                     isButtonMedium="true" width="112px" height="32px" borderRadius="2px"
                     isColorChanged="true"></primary-button>
                     
-                <primary-button [text]="okText" [disabled]="okDisabled" (onButton)="onOk()"
+                <primary-button [text]="okText | uppercase" [disabled]="okDisabled" (onButton)="onOk()"
                     isButtonMedium="true" width="112px" height="32px" borderRadius="2px"></primary-button>
             </div>
       </div>
