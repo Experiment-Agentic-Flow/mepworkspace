@@ -108,7 +108,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
     );
   }
 
-  passFocus(index: any, propertyName: string) {
+  passFocus(index: any) {
     setTimeout(() => {
       const input = document.getElementById('text-box' + index);
       (input
@@ -127,7 +127,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
     this.selectDeselectElement(this.selectedItems[prop], prop);
     this.searchValuesMap[prop] = valueToSearch;
 
-    this.passFocus(index, prop);
+    this.passFocus(index);
   }
 
   /**
@@ -433,15 +433,16 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
     return measureUnit;
   }
 
-  loseFocus(index: number) {
+  onEnterPress(index: number) {
     const activeElement = document.activeElement as HTMLElement;
     if (activeElement && this.hasOneItemLeft(index)) {
       activeElement.blur();
     }
   }
 
-  onRemove(prop: string) {
-    this.selectDeselectElement(this.selectedItems[prop], prop);
-    this.searchValuesMap[prop] = this.emptyString;
+  onRemove(event: any, propertyName: string, index: number) {
+    this.selectDeselectElement(this.selectedItems[propertyName], propertyName);
+    this.searchValuesMap[propertyName] = event.value;
+    this.passFocus(index);
   }
 }
