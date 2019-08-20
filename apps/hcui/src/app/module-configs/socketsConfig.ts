@@ -1,13 +1,12 @@
 import { SocketsConfig } from "@hcworkspace/sockets";
+import { environment } from "../../environments/environment";
 
 
-const browserWindow = window || {};
-const env = browserWindow['__environment'] || {}
 
 export const socketsConfig: SocketsConfig =
 {
 
-  socketsURI: env.socketsURI,
-  production: env.production
+  socketsURI: environment.socketsURI,
+  production: environment.production
 
 }

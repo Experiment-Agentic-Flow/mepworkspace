@@ -40,8 +40,9 @@ export class TextInputLogic extends BaseInputLogic {
     // For blur
     public validatorBlur: () => boolean;
 
-
-
+    // Turn it off if caller shows input error itself
+    showError = true;
+    
     // optional
     revertToOriginal() {
         if (this._valueOriginal != undefined) {

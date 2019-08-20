@@ -44,8 +44,13 @@
             }
           },
           "configurations": {
-            "dev": {},
-            "stg": {
+            "dev": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/hcui/src/environments/environment.ts",
+                  "with": "apps/hcui/src/environments/environment.dev.ts"
+                }
+              ],
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -56,17 +61,44 @@
               "vendorChunk": false,
               "buildOptimizer": true
             },
-            "prod": {
-              "optimization": false,
+            "stg": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/hcui/src/environments/environment.ts",
+                  "with": "apps/hcui/src/environments/environment.stg.ts"
+                }
+              ],
+              "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
               "extractCss": true,
               "namedChunks": false,
-              "aot": false,
+              "aot": true,
               "extractLicenses": true,
               "vendorChunk": false,
-              "buildOptimizer": false
-            }
+              "buildOptimizer": true
+            },
+            "prod": { 
+              "fileReplacements": [
+                {
+                  "replace": "apps/hcui/src/index.html",
+                  "with": "apps/hcui/src/index.prod.html"
+                },
+                {
+                  "replace": "apps/hcui/src/environments/environment.ts",
+                  "with": "apps/hcui/src/environments/environment.prod.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true
+             }
           }
         },
         "serve": {
@@ -634,14 +666,7 @@
               "aot": true,
               "extractLicenses": true,
               "vendorChunk": false,
-              "buildOptimizer": true,
-              "budgets": [
-                {
-                  "type": "initial",
-                  "maximumWarning": "10mb",
-                  "maximumError": "12mb"
-                }
-              ]
+              "buildOptimizer": true
             }
           }
         },
@@ -801,14 +826,7 @@
               "aot": true,
               "extractLicenses": true,
               "vendorChunk": false,
-              "buildOptimizer": true,
-              "budgets": [
-                {
-                  "type": "initial",
-                  "maximumWarning": "10mb",
-                  "maximumError": "12mb"
-                }
-              ]
+              "buildOptimizer": true
             }
           }
         },
@@ -1001,6 +1019,62 @@
         }
       },
       "schematics": {}
+    },
+    "luckinsmodule": {
+      "root": "libs/luckinsmodule",
+      "sourceRoot": "libs/luckinsmodule/src",
+      "projectType": "library",
+      "prefix": "hcworkspace",
+      "architect": {
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/luckinsmodule/src/test.ts",
+            "tsConfig": "libs/luckinsmodule/tsconfig.spec.json",
+            "karmaConfig": "libs/luckinsmodule/karma.conf.js"
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["libs/luckinsmodule/tsconfig.lib.json", "libs/luckinsmodule/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/schematics:component": {
+          "styleext": "scss"
+        }
+      }
+    },
+    "content-data": {
+      "projectType": "library",
+      "root": "libs/content-data",
+      "sourceRoot": "libs/content-data/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["libs/content-data/tsconfig.lib.json", "libs/content-data/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/content-data/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/content-data/src/test.ts",
+            "tsConfig": "libs/content-data/tsconfig.spec.json",
+            "karmaConfig": "libs/content-data/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
     }
   },
   "cli": {

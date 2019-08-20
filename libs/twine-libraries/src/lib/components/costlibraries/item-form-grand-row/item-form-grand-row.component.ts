@@ -1,12 +1,13 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from "@angular/core";
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges } from "@angular/core";
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
-import { throwError, Observable } from "rxjs";
+import { throwError, Observable, Subscription } from "rxjs";
 import { catchError } from "rxjs/operators";
 import { DataType } from 'wijmo/wijmo';
 import { FieldUtils } from '../../../utils/fieldutils/fieldutils'
 import { DataEntryLogic, DataEntryInfo, DataEntryMode } from "../../../common/DataEntryLogic";
 import { GrandCostItem} from "../ItemRowContainer/item-row";
+import { ItemUpdate } from "../ItemRowContainer/item-row";
 
 @Component({
     selector: "item-form-grand-row", // [] is required in selector for the component to be used as table row
@@ -15,17 +16,16 @@ import { GrandCostItem} from "../ItemRowContainer/item-row";
         "./item-form-grand-row.component.css"
     ]
 })
-export class ItemFormGrandRowComponent implements OnInit, OnChanges {
+export class ItemFormGrandRowComponent implements OnInit, OnChanges, OnDestroy {
     @Input() item: Item;  // not sure if we will need this
     @Input() grandCostItem: GrandCostItem;
-    @Input() updated$: Observable<{item: GrandCostItem, fieldName: string}>;    
+    @Input() updated$: Observable<ItemUpdate<GrandCostItem>>;    
     @Output() fieldChanged = new EventEmitter<object>();
- 
-    public costCenter: CostCenter;
     
     public dataEntryLogics: DataEntryLogic[];
     public label: string;
     public width = 100;
+    private _updatedSubscription: Subscription;
     private nameof = <T>(name: keyof T) => name;
 
     constructor() {
@@ -45,13 +45,34 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges {
     ngOnInit() {
     }
 
+    ngOnDestroy() {
+        this.unsubscribeUpdated();
+    }
+
+    unsubscribeUpdated() {
+        // because we are using virtual scrolling, we have to be prepared to reload when a new item is switched in  
+        if (this._updatedSubscription) {
+            this._updatedSubscription.unsubscribe();       
+            this._updatedSubscription = undefined;
+        }
+    }
+  
     initFromUpdated() {
-        this.updated$.subscribe(itemAndFieldName => {
-            if (itemAndFieldName.item === this.grandCostItem) {
+        // because we are using virtual scrolling, we have to be prepared to reload when a new item is switched in  
+        this.unsubscribeUpdated();
+        if  ( ! this.updated$)
+          return;
+          
+        this._updatedSubscription = this.updated$.subscribe(update => {
+            if (update.item === this.grandCostItem) {
                 this.dataEntryLogics.forEach(logic => {
-                    if (itemAndFieldName.fieldName === logic.dataEntryInfo.fieldName)
+                    if ( ! update.fieldName || update.fieldName === logic.dataEntryInfo.fieldName)
                         logic.update(this.grandCostItem[logic.dataEntryInfo.fieldName]);
-                });           
+                });
+                
+                if (update.fieldName === Item.KeyCostCenterId) {
+                    this.setLabel();
+                }
             }
         },
         error => {
@@ -59,15 +80,16 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges {
         });
     }
 
+    private setLabel() {
+        this.label = "Grand";
+        if (this.grandCostItem && this.grandCostItem.costCenter)
+            this.label += " (" + this.grandCostItem.costCenter.name + ")";
+    }
+
     initFromInputs() {
 
         if (this.grandCostItem) {
-            this.costCenter = this.grandCostItem.costCenter;
-
-            this.label = "Grand";
-            if (this.costCenter)
-                this.label += " (" + this.costCenter.name + ")";
-    
+            this.setLabel();
             this.dataEntryLogics = [];
             
             const entries: DataEntryInfo[] = [];
@@ -126,10 +148,10 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges {
             id = this.item.id;
     
         let appendCostCenterName = "";
-        if (this.costCenter)
-            appendCostCenterName = "-" + this.costCenter.name;
+        if (this.grandCostItem.costCenter)
+            appendCostCenterName = "_" + this.grandCostItem.costCenter.name;
 
-        return `item-${id}-grand-${fieldName}` + appendCostCenterName;
+        return `item:${id}:grand:${fieldName}` + appendCostCenterName;
     }
 }
 

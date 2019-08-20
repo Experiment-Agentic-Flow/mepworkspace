@@ -1,6 +1,6 @@
-import { 
-    AfterViewInit, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, 
-    OnChanges, OnInit, Output, QueryList, SimpleChanges, ViewChild, 
+import {
+    AfterViewInit, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input,
+    OnChanges, OnInit, Output, QueryList, SimpleChanges, ViewChild,
 } from "@angular/core"
 import { Key } from "wijmo/wijmo"
 import { TextInputLogic, TextInputLogicMode } from "./TextInputLogic"
@@ -14,7 +14,7 @@ import { TextInputLogic, TextInputLogicMode } from "./TextInputLogic"
 })
 export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
 
-    @ViewChild('input', { read: ElementRef }) input: ElementRef;
+    @ViewChild('input', /* TODO: add static flag */ { read: ElementRef, static:false }) input: ElementRef;
 
     @Input() id: string;
     // TODO: Wrap A6's FormControl inside TIL
@@ -24,9 +24,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     @Input() maxLength: number;
     @Input() disabled: boolean;
     @Input() isReadOnly: boolean = false;
-    // Turn it off if caller shows input error itself
-    @Input() showError = true;
-
+    
     // Event
     @Input() escapeKeyReverts: boolean = false;
     @Input() restoreFocusOnError: boolean = true;
@@ -116,7 +114,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     onFocus() {
         this.setReadOnlyOnFocusIEFix(true);
         this.textInput.focused = true;
-        this.focus.emit();
+        this.focus.emit(this);
         // this.input.nativeElement.focus();
     }
 
@@ -124,12 +122,13 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
         //if (!this.textInput.tabDown)
         {
             const wasDirty = this.textInput.dirty;
-            if (wasDirty) {
+
+            //if (wasDirty) {
                 this.validateBlurAndClearFocus();
-            } else {
-                this.textInput.focused = false;
-            }
-            
+            //} else {
+            //    this.textInput.focused = false;
+            //}
+
             if (!this.textInput.hasError) {
                 if (wasDirty) {
                     this.editCompleted();

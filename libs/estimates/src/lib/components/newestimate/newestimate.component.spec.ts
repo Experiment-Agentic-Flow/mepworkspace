@@ -9,17 +9,14 @@ import { of } from 'rxjs';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { hot } from 'jasmine-marbles';
+import { LogsFacade } from '@hcworkspace/logger';
 
 describe('NewestimateComponent', () => {
   let component: NewestimateComponent;
   let fixture: ComponentFixture<NewestimateComponent>;
 
   beforeEach(async(() => {
-    const storeStub = {
-      select() { return of(); },
-      pipe() {},
-      dispatch() {}
-    }
+    
     const estimateFacadeStub = {
       allEstimates$: of([]),
       loaded$: of( ),
@@ -32,8 +29,8 @@ describe('NewestimateComponent', () => {
       declarations: [ NewestimateComponent ],
       providers: [
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
-        {provide: PersistConfigService, useValue: {}},
-        { provide: Store, useFactory: () => storeStub }
+        { provide: PersistConfigService, useValue: {} },
+        { provide: LogsFacade, useValue: {} }
       ]
     }).compileComponents();
   }));
@@ -123,6 +120,9 @@ describe('NewestimateComponent', () => {
 
     const estimateFacadeStub = TestBed.get(EstimatesFacade);
     const newEstimateSpy = spyOn(estimateFacadeStub, 'createEstimate').and.callThrough();
+
+    const logsFacadeStub = TestBed.get(LogsFacade);
+    logsFacadeStub.saveLog = () => {}
 
     component.onFormSubmit({preventDefault: function(){}});
 

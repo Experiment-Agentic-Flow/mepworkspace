@@ -17,7 +17,7 @@ import { DxValidationSummaryTestDoubleComponent } from "./doubles/dx-validation-
 import { DxTemplateTestDoubleDirective } from './doubles/dx-template.test-double';
 import { DxTextBoxTestDoubleComponent } from './doubles/dx-text-box.test-double';
 import { DxSelectBoxTestDoubleComponent } from './doubles/dx-select-box.test-double';
-import { DxPopupTestDoubleComponent, DxoPositionTestDoubleComponent} from './doubles/dx-popup.test-double';
+import { DxPopupTestDoubleComponent, DxoPositionTestDoubleComponent } from './doubles/dx-popup.test-double';
 import { DxResizableTestDoubleComponent } from './doubles/dx-resizable.test-double';
 import { DxTooltipTestDoubleComponent } from './doubles/dx-tooltip.test-double';
 import { DxCheckBoxTestDoubleComponent } from './doubles/dx-check-box.test-double';
@@ -32,14 +32,14 @@ import { DxDropDownBoxComponent } from 'devextreme-angular';
 import { DxoSearchEditorOptionTestDoubleComponent } from './doubles/dxo-search-editor-options';
 
 
-const exported = [DxDataGridTestDoubleComponent, DxoHeaderFilterTestDoubleComponent,
+const exported = [DxDataGridTestDoubleComponent, DxoHeaderFilterTestDoubleComponent, DxoPositionTestDoubleComponent,
   DxoFilterPanelTestDoubleComponent, DxoPagingTestDoubleComponent, DxiColumnTestDoubleComponent,
-  DxPopupTestDoubleComponent, DxButtonTestDoubleComponent, DxFormTestDoubleComponent, DxoLabelTestDoubleComponent,
+  DxButtonTestDoubleComponent, DxFormTestDoubleComponent, DxoLabelTestDoubleComponent,
   DxiItemTestDoubleComponent, DxiValidationRuleTestDoubleComponent, DxTemplateTestDoubleDirective,
   DxoSearchPanelTestDoubleComponent, DxTextBoxTestDoubleComponent, DxMenuTestDoubleComponent,
   DxSelectBoxTestDoubleComponent, DxoPagerTestDoubleComponent, DxListTestDoubleComponent, DxoLoadPanelTestDoubleComponent,
   DxPopupTestDoubleComponent, DxoEditingTestDoubleComponent, DxoTextsTestDoubleComponent,
-  DxResizableTestDoubleComponent, DxoPositionTestDoubleComponent, DxValidationSummaryTestDoubleComponent,
+  DxResizableTestDoubleComponent, DxValidationSummaryTestDoubleComponent,
   DxTooltipTestDoubleComponent, DxoSelectionTestDoubleComponent, DxoColumnChooserTestDoubleComponent, DxoExportTestDoubleComponent,
   DxiGroupItemTestDoubleComponent, DxoGroupPanelTestDoubleComponent, DxoSummaryTestDoubleComponent, DxoGroupingTestDoubleComponent,
   DxoFormatTestDoubleComponent, DxoFilterRowTestDoubleComponent, DxoScrollingTestDoubleComponent, DxCheckBoxTestDoubleComponent,

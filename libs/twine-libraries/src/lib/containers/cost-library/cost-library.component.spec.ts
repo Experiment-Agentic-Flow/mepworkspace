@@ -5,7 +5,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 // ActivatedRoute needs it
 import { RouterTestingModule } from "@angular/router/testing"
-import { MatIconModule } from '@angular/material';
+import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { TwineCommonModule } from "../../common/twine-common.module";
 import { TestHelper } from "../../../test/TestHelper"
@@ -76,14 +76,10 @@ describe(CostLibraryComponent.name, () => {
     
     // Can't have cost center panel for library w/o pricing
     helper.cantHaveIds([ccpId]);
-
-    // But must have these defaults
-    expect(component.costCenterIdAdded).toBeUndefined();
   });
 
   it('should have panel with cost centers', () => {
     component.library.costCenters = [];
-    component.library.enablePricing = true;
 
     const names = ["East", "West"];
     names.forEach(name => {
@@ -95,7 +91,7 @@ describe(CostLibraryComponent.name, () => {
     fixture.detectChanges();
 
     const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds([ccpId, `${ccpId}-add-button`]);
+    helper.mustHaveIds([ccpId, `${ccpId}AddButton`]);
 
     names.forEach(name =>{
       let elem = helper.getById(`${ccpId}-${name}-text`) as HTMLElement;
@@ -123,7 +119,6 @@ describe(CostLibraryComponent.name, () => {
     dto.name = "Simple Lib";
     dto.items = [];
     dto.costCenters = [];
-    dto.enablePricing = true;
 
     const names = ["East", "West"];
     names.forEach(name => {

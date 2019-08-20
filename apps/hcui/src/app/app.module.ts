@@ -41,16 +41,20 @@ import { DrawingsStateService } from './module-services/drawings-state.service';
 import { PicklistNavigationService } from '@hcworkspace/picklist';
 import { NavigationService } from './services/navigation.service';
 import { SummaryStateService } from './module-services/summary-state.service';
+import { ApierrorComponent } from './apierror/apierror.component';
+import { luckinsConfig } from './module-configs/luckinsConfig';
+import { ContentDataStateService } from './module-services/content-data-state.service';
+import { StateService as ContentDataStateServiceInterface } from '@hcworkspace/content-data';
+import { LuckinsModule } from '@hcworkspace/luckinsmodule';
 
-const browserWindow = window || {};
-const env = browserWindow['__environment'] || {}
 
 @NgModule({
-  declarations: [AppComponent, ParentnavComponent],
+  declarations: [AppComponent, ParentnavComponent, ApierrorComponent],
   providers: [
     DrawingsResolverService,
     { provide: SummaryStateServiceInterface, useExisting: SummaryStateService },
     { provide: DrawingStateServiceInterface, useExisting: DrawingsStateService },
+    { provide: ContentDataStateServiceInterface, useExisting: ContentDataStateService },
     {
       provide: PicklistNavigationService,
       useExisting: NavigationService
@@ -69,6 +73,7 @@ const env = browserWindow['__environment'] || {}
     DrawingsModule.forRoot(drawingsConfig),
     TicksheetModule,
     AdminpicklistModule,
+    LuckinsModule.forRoot(luckinsConfig),
     SummaryModule.forRoot(summaryConfig),
     CloseoutModule,
     PicklistModule,

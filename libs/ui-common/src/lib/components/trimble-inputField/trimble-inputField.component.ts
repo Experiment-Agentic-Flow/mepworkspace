@@ -1,5 +1,4 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { isListLikeIterable } from '@angular/core/src/change_detection/change_detection_util';
 
 @Component({
   selector: 'trimble-inputField',

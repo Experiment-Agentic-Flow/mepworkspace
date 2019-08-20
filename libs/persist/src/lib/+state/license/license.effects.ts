@@ -97,7 +97,6 @@ export class LicenseEffects {
         new RemoveCustomerClaim(),
         new TrialRequestSuccess()
       ]),
-
       catchError((error) => of(new TrialRequestError(error)))
     ))
   );
@@ -111,7 +110,7 @@ export class LicenseEffects {
         return new FeatureFlagSuccess(data);
       }),
       catchError(  () => of (new FeatureFlagError()))
-    ) ) 
+    ) )
   )
 
 

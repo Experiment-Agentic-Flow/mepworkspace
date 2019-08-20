@@ -11,10 +11,10 @@
      "HCUI_expectedResult": "TruEst"
  },
 
- "invalidLogon": {
-     "emailAddress": "test@test.com",
-     "password": "test",
-     "expectedResult": "Sorry, unable to sign in.\n\nIf you forgot your password click here to reset."
+ "HCUI_invalidLogon": {
+     "HCUI_emailAddress": "test@test.com",
+     "HCUI_password": "test",
+     "HCUI_expectedResult": "Sorry, unable to sign in.\n\nIf you forgot your password click here to reset."
  }
 
 }

@@ -1,4 +1,4 @@
-<div *ngIf="isTextInput" [style.width]="logic.widthInPx" class="data-ctrl">
+<div *ngIf="isTextInput" [style.width]="logic.width" class="data-ctrl">
     <text-input id="{{id}}"
                 [textInput]="logic.textInputLogic"
                 [alwaysShowLabel]="logic.alwaysShowLabel"
@@ -32,7 +32,7 @@
     </auto-complete>
 </div>
 -->
-<div *ngIf="isComboBox" [style.width]="logic.widthInPx" class="data-ctrl">
+<div *ngIf="isComboBox" [style.width]="logic.width" class="data-ctrl">
     <input-label *ngIf="logic.alwaysShowLabel" [label]="logic.label" inputId="{{id}}" [hasValue]="logic.hasValue" [alwaysShowLabel]="logic.alwaysShowLabel"></input-label>
     <div class="combo-box">
         <combo-box *ngIf="!useBsCombo"
@@ -49,18 +49,19 @@
                    [selectedValue]="logic.comboBoxSelectedId"
                    (onSelected)="logic.onComboChanged($event)">
         </combo-box>
-        <!-- TODO: Handle focusout and OnItem -->
+        
         <bs-combo-box *ngIf="useBsCombo"
                     [placeholder]="logic.showPlaceholders ? logic.label : ''"
                     fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px"
                     height="32px" width="100%" menuWidth="100%"
-                    [itemsSource]="logic.comboBoxSource" [selectedValue]="logic.comboBoxSelectedId">
+                    [itemsSource]="logic.comboBoxSource" [selectedValue]="logic.comboBoxSelectedId"
+                    (onItem)="logic.onComboChanged({'id': $event})">
                     <!-- [disabled]="true" -->
         </bs-combo-box>
     </div>
 </div>
 <!--When we have a checkboxComboBox, change this component out-->
-<div *ngIf="isCheckBoxComboBox" [style.width]="logic.widthInPx" class="data-ctrl">
+<div *ngIf="isCheckBoxComboBox" [style.width]="logic.width" class="data-ctrl">
     <!--<label *ngIf="includeMagicLabel" id="{{id}}-Label" for="{{id}}" class="field-name">{{logic.label}}</label>-->
     <input-label *ngIf="logic.alwaysShowLabel" [label]="logic.label" inputId="{{id}}" [hasValue]="logic.hasValue" [alwaysShowLabel]="logic.alwaysShowLabel"></input-label>
     <div class="combo-box">
@@ -82,7 +83,7 @@
         </check-box-combo-box>
     </div>
 </div>
-<div *ngIf="isSpacer" [style.width]="logic.widthInPx" class="data-ctrl">
+<div *ngIf="isSpacer" [style.width]="logic.width" class="data-ctrl">
     <span>
         <!--SPACER-->
     </span>

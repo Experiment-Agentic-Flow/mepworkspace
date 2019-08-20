@@ -5,6 +5,7 @@ import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 import { WbsTypeVM as WbsType } from "apps/twineui/src/app/viewModel/wbstype";
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { Subject, Observable } from "rxjs";
+import { CostCenterDto } from "apps/twineui/src/app/dto/costcenter";
 
 export class GrandCostItem {
     public displayNameUnitCost: string;
@@ -22,6 +23,13 @@ export interface ItemRowCollections {
     formulas: {id: string, name: string}[];
 }
 
+// this object is used by the updated$ observables to communicate changes
+export class ItemUpdate<T> {
+  item: T;
+  fieldName: string;
+  // feel free to add any new properties that needs to be communicated as updated
+}
+
 export class ItemRow {
     public item: Item;
     private _costItems: CostItem[];
@@ -37,9 +45,13 @@ export class ItemRow {
     private _showTheseWbsTypes: WbsType[] = [];
     public errorIds: string[] = []; // when a control goes into an error state (e.g. the field is too long) then we add the id of the of the control here
     public collections: ItemRowCollections;
-    public isExpanded: boolean;
+    //public isExpanded: boolean;  // not stored here anymore, you have to get this info from the component somehow.  We have good reasons for this!
     public isSelected = false;
-    public grandCostItemUpdatedSubject = new Subject<{item: GrandCostItem, fieldName: string}>();    
+    public itemUpdatedSubject = new Subject<ItemUpdate<Item>>();    
+    public itemUpdated$ = this.itemUpdatedSubject.asObservable();
+    public costItemUpdatedSubject = new Subject<ItemUpdate<CostItem>>();    
+    public costItemUpdated$ = this.costItemUpdatedSubject.asObservable();
+    public grandCostItemUpdatedSubject = new Subject<ItemUpdate<GrandCostItem>>();    
     public grandCostItemUpdated$ = this.grandCostItemUpdatedSubject.asObservable();
     private nameof = <T>(name: keyof T) => name; 
 
@@ -58,6 +70,11 @@ export class ItemRow {
  
         if ( ! item.costs) {
             item.costs = {};
+        }
+
+        if (this.collections && this.collections.costCenters && this.collections.costCenters.length > 0) {
+            this._showTheseCostCenters = [];
+            this._showTheseCostCenters = this._showTheseCostCenters.concat(this.collections.costCenters);
         }
     }
 
@@ -98,6 +115,8 @@ export class ItemRow {
 
     // let the item row know it needs to recalc the grand unit cost
     public costItemUpdated(costItem: CostItem) {
+        this.costItemUpdatedSubject.next({item: costItem, fieldName: ""}); 
+
         const grandUpdates = [];
         this.grandCostItems.forEach(gci => {
             if (costItem.costCenter === gci.costCenter) {
@@ -121,6 +140,10 @@ export class ItemRow {
                     this.grandCostItemUpdatedSubject.next({item: gci, fieldName: this.nameof<GrandCostItem>("total")});
             }
         });
+    }
+
+    public itemUpdated(fieldName?: string) {
+        this.itemUpdatedSubject.next({item: this.item, fieldName: fieldName ? fieldName : ""});                
     }
 
     // lazy load these
@@ -318,9 +341,6 @@ export class ItemRow {
 
             return wi1Order - wi2Order;
         });
-
     }
-
-
 }
 

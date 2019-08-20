@@ -11,11 +11,9 @@ export class LibraryDataDto {
     items: ItemDto[];
     wbs: WbsDto[];
     costCenters: CostCenterDto[];
-    enablePricing: boolean;
     isOnline: boolean;
 
     lastModified: Date;
     lastModifiedBy: string;
-    // TODO: createdOn?
-    createdBy: string;
+    created: Date;
 }

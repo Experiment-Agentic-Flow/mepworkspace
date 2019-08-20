@@ -5,9 +5,9 @@ import { Store } from '@ngrx/store';
 import { TakeoffState } from './takeoff.reducer';
 import { takeoffQuery } from './takeoff.selectors';
 import { LoadTakeoff, SaveTakeoff, DeleteTakeoff, UnloadTakeoff, AddTakeoffCanvasCommand, ClearTakeoffCanvasCommand, ChangeTakeoffScale } from './takeoff.actions';
-import { TakeoffDeleteRequest } from '../../takeoff/models/takeoff-delete';
-import { CanvasCommand } from '../../takeoff/models/canvasCommand';
-import { TakeoffViewModel } from '../../takeoff/models/takeoff-model'
+import { TakeoffDeleteRequest } from './models/takeoff-delete';
+import { CanvasCommand } from './models/canvasCommand';
+import { TakeoffViewModel } from './models/takeoff-model'
 import { BehaviorSubject, Observable } from 'rxjs';
 
 @Injectable({

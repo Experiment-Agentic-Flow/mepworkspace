@@ -5,38 +5,20 @@ import { BusyIndicatorPage } from '../../common/pages/busy-indicator.page';
 
 export class PreviewImagePopUpPage {
     previewPopup = browser.element(by.id('preview-popup'));
-    previewImageTitle = browser.element(by.className('dx-item dx-toolbar-item dx-toolbar-label'));
     previewImage = browser.element(by.id('preview-image'));
     previewImageCloseButton = this.previewPopup.element(by.css("i[class$='-cancel']"));
 
-    isBusyIndicatorDisplayedOnPreviewImagePopUp() : any {
+    async hasPageLoaded() {
+        await browserWaitUntilVisibilityOf(this.previewPopup, 10000);
+    }
+    isBusyIndicatorDisplayed() {
         const busyIndicatorPage = new BusyIndicatorPage();
-        return busyIndicatorPage.isBusyIndicatorDisplayed();
+        return busyIndicatorPage.isBusy();
     }
 
-    closePreviewImage(): any {
+    closePreviewImage() {
         //browserWaitUntilVisibilityOf(this.previewImage,10000);
         this.previewImageCloseButton.click();
         browserWaitUntilInvisibilityOf(this.previewPopup, 1000);
-    }
-
-    getPreviewImageTitle() {
-        return this.previewImageTitle.getText();
-    };
-
-    getAllPreviewImageTitles(): any {
-        const drawingsPage = new DrawingsPage();
-        return drawingsPage.getNumberOfDrawingsInTheList().then((noOfDrawings) => {
-            const previewImageTitles: string[] = [];
-            for (let i = 0; i <= noOfDrawings - 1; i++) {
-                drawingsPage.getDrawingThumbnailElement(i).click();
-                browserWaitUntilVisibilityOf(this.previewImage, 20000);
-                this.getPreviewImageTitle().then((previewImageTitle) => {
-                    previewImageTitles.push(previewImageTitle);
-                })
-                this.closePreviewImage();
-            }
-            return previewImageTitles;
-        })
     }
 }

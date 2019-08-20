@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, ViewChild, ChangeDetectorRef } from "@angular/core"
+import { Component, EventEmitter, Input, Output, ViewChild, ChangeDetectorRef,ElementRef } from "@angular/core"
 import { Key } from "wijmo/wijmo"
 import { TextInputComponent } from "../common/textinput/TextInputComponent"
 import { ErrorMessagesComponent } from "../common/errormessages/ErrorMessagesComponent";
@@ -26,10 +26,10 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
     public hasMinimum: boolean;
     public increment: number;
 
-    constructor(changeDetectionRef: ChangeDetectorRef) {
+    constructor(changeDetectionRef: ChangeDetectorRef, private _el: ElementRef) {
         super(changeDetectionRef);
         if (this.maxLength == undefined) {
-            this.maxLength = 15;
+            this.maxLength = 1;
         }
 
         this.increment = 1;
@@ -124,7 +124,7 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
         this.textInput.focused = true;
         this.onClickMinusEvent.emit();
     }
-    
+
     onKeyUp(event: KeyboardEvent) {
         //if (event.keyCode <= Key.Delete)
         //    console.log(`ti(${this.id}).onKeyUp: ${event.keyCode}`);
@@ -135,15 +135,22 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
 
     onKeyUpPlus(event: KeyboardEvent) {
         if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-            this.onClickPlus(event);            
+            this.onClickPlus(event);
         }
     }
 
     onKeyUpMinus(event: KeyboardEvent) {
         if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-            this.onClickMinus(event);            
+            this.onClickMinus(event);
         }
     }
 
     // Don't define onFocusOut unless it needs to override TextInputComponent's
+
+    numericOnly(event): boolean {    
+        let patt = /^([0-9])$/;
+        let result = patt.test(event.key);
+        return result;
+    }
 }
+
