@@ -18,6 +18,7 @@
       (onEnterKey)="onEnterPress(i)"
       [(value)]="searchValuesMap[prop.propertyName]"
       (onFocusOut)="trySelectOnTextBox(i)"
+      (onKeyDown)="keyDownEvent($event)"
     ></dx-text-box>
     <dx-text-box
       *ngIf="
@@ -32,6 +33,7 @@
       (onValueChanged)="onRemove($event, prop.propertyName, i)"
     ></dx-text-box>
     <dx-list
+      id="property-list{{ i }}"
       class="selectable-property"
       [ngClass]="{
         'disable-search': isNotPlsSelected(prop.propertyName)
