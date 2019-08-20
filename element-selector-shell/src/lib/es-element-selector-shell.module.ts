@@ -26,7 +26,7 @@ import {
   DxTreeViewModule
 } from 'devextreme-angular';
 import { SharedDataAccessMsdsModule } from '@contentselectorworkspacenew/shared/data-access-msds';
-import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen'
+import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 import { SharedButtonsModule } from '@contentselectorworkspacenew/shared/buttons';
 import {
   UtilsService,
