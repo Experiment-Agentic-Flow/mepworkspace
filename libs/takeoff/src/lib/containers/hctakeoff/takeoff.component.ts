@@ -100,6 +100,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   activeCommandSub: any;
   scaleChangedReload = false;
   activeScaleSub: any;
+  activeRun: any;
   currentRotation = 0;
   auditTrail$ = this.takeoffFacade.auditTrail$;
   canvasMetrics$ = this.takeoffFacade.canvasMetrics$;
@@ -402,6 +403,9 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.completeLoadScreenCallBack:
         this.loading = false;
         console.log('loading ended');
+        break;
+      case CANVAS_CALLBACK.getCurrentRunCallBack:
+        this.activeRun = event.data.currentRun;
         break;
       default:
         console.log('No handler for canvas notify callback: ' + event.name);
