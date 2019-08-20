@@ -4,7 +4,6 @@
 
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule, ErrorHandler } from '@angular/core';
-
 import { AppComponent } from './app.component';
 import { RouterModule } from '@angular/router';
 import { StoreModule } from '@ngrx/store';
@@ -20,7 +19,7 @@ import { SharedErrorModule } from '@contentselectorworkspacenew/shared/error';
     BrowserModule,
     EffectsModule.forRoot([]),
     EsElementSelectorShellModule,
-    RouterModule.forRoot([], { initialNavigation: 'enabled' }),
+    RouterModule.forRoot([]),
     StoreModule.forRoot({}),
     StoreDevtoolsModule.instrument({ name: 'Element Selector', maxAge: 50 }),
     SharedErrorModule
