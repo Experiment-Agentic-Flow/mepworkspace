@@ -27,6 +27,7 @@ export interface ErrorState {
 export interface TreeViewState {
   manufacturers: Manufacturer[];
   error: any;
+  showTreeViewLoading: boolean;
 }
 
 export interface FiltersState {
@@ -52,7 +53,8 @@ export const initialErrorState: ErrorState = {
 
 export const initialTreeViewState: TreeViewState = {
   manufacturers: [],
-  error: null
+  error: null,
+  showTreeViewLoading: false
 };
 
 export const initialFiltersState: FiltersState = {
@@ -139,6 +141,13 @@ const treeViewReducer = createReducer(
     (state, { newError }): TreeViewState => ({
       ...state,
       error: newError
+    })
+  ),
+  on(
+    ESActions.showTreeViewLoadingScreen,
+    (state, { showTreeViewLoading }): TreeViewState => ({
+      ...state,
+      showTreeViewLoading: showTreeViewLoading
     })
   )
 );

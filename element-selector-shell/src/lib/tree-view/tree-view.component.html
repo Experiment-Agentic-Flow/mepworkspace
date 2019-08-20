@@ -14,9 +14,12 @@
     (itemsChange)="itemsChanged()"
     appTreeViewDirective
   ></dx-tree-view>
- <!-- <contentselectorworkspacenew-loading-screen
-  id="loading-tree"
-></contentselectorworkspacenew-loading-screen>-->
+  <contentselectorworkspacenew-loading-screen
+    [ngClass]="{
+      'loading-tree': showLoadingScreenOnTreeView,
+      'hide-loading-tree': !showLoadingScreenOnTreeView
+    }"
+  ></contentselectorworkspacenew-loading-screen>
   <dx-tooltip
     target="#productLineLabel"
     showEvent="dxhoverstart"

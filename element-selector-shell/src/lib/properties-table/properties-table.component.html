@@ -46,7 +46,10 @@
       </div>
     </dx-tooltip>
     <contentselectorworkspacenew-loading-screen
-      id="loading"
+      [ngClass]="{
+        'loading-selectable-properties': showLoadingScreenOnSelectableProperties,
+        'hide-loading-selectable-properties': !showLoadingScreenOnSelectableProperties
+      }"
     ></contentselectorworkspacenew-loading-screen>
   </div>
 </div>

@@ -36,6 +36,7 @@ import DataSource from 'devextreme/data/data_source';
 })
 export class PropertiesTableComponent implements OnInit, OnDestroy {
   @ViewChildren(DxListComponent) dxListComponents: QueryList<DxListComponent>;
+  showLoadingScreenOnSelectableProperties : Boolean = false;
   url: string;
   selectableProperties: SelectableProperties = {};
   selectedItems: { [propertyName: string]: SelectableItem } = {};
@@ -385,31 +386,5 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
       }
     }
     return measureUnit;
-  }
-  alertMe() {
-    alert('hello');
-  }
-  abc(){
-    if(this.selectableProperties[0] == null){
-      this.showLoading(2);
-    }
-    else{
-      this.hideLoading(2);
-    }
-  
-  }
-
-  showLoading(b) {
-    let a = document.getElementsByTagName(
-      'contentselectorworkspacenew-loading-screen'
-    ) as HTMLCollectionOf<HTMLElement>;
-    a[b].style.display = 'block';
-  }
-
-  hideLoading(b) {
-    let a = document.getElementsByTagName(
-      'contentselectorworkspacenew-loading-screen'
-    ) as HTMLCollectionOf<HTMLElement>;
-    a[b].style.display = 'none';
   }
 }
