@@ -102,10 +102,16 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
    * @param property :Property
    */
   selectDeselectEvent(event: any, property: Property) {
+    console.log('selectDeselectEvent');
     this.selectDeselectElement(
       event.itemData as SelectableItem,
       property.propertyName
     );
+  }
+
+  passFocus(index: any, propertyName: string) {
+    this.searchValuesMap[propertyName] = undefined;
+    document.getElementById('text-box' + index).focus();
   }
 
   /**
@@ -113,6 +119,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
    * @param prop :string
    */
   onSearchClick(prop: string) {
+    console.log('onSearchClick');
     const valueToSearch = this.selectedItems[prop].value;
 
     this.selectDeselectElement(this.selectedItems[prop], prop);
@@ -138,10 +145,12 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
    * @param prop:string
    */
   onTxtBoxChange(event: any, prop: string) {
+    console.log('onTxtBoxChange');
     this.searchValuesMap[prop] = event.value;
   }
 
   removeSearchValue(prop: string) {
+    console.log('removeSearchValue');
     this.searchValuesMap[prop] = '';
   }
 
@@ -180,15 +189,16 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
   /**
    * Selects deselect element
    * @param selectedItem :SelectableItem
-   * @param propyertyName :string
+   * @param propertyName :string
    */
   private selectDeselectElement(
     selectedItem: SelectableItem,
-    propyertyName: string
+    propertyName: string
   ) {
+    console.log('selectDeselectElement');
     this.selectedItem = {
       value: selectedItem,
-      property: propyertyName
+      property: propertyName
     };
     this.updateSelection();
     this.checkIfAllPropertiesAreSelected();
@@ -199,6 +209,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
    * Updates selection. If an element is not already selected, it selects it, otherwise it unselects it.
    */
   private updateSelection() {
+    console.log('updateSelection');
     if (
       this.selectedItems[this.selectedItem.property] &&
       this.selectedItems[this.selectedItem.property].value ===
@@ -220,6 +231,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
    * Checks if all columns are selected and it emits the corresponding element id to the other components
    */
   private checkIfAllPropertiesAreSelected() {
+    console.log('checkIfAllPropertiesAreSelected');
     let allPropertiesSelected = true;
     this.selectedProperties = [];
     this.unselectedProperties = [];
@@ -302,6 +314,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
    * If a value in one column is selected, only the values that can be matched with the selected one will be displayed in other columns.
    */
   private filterDisplayedLists() {
+    console.log('filterDisplayedLists');
     for (const unselectedProperty of this.unselectedProperties) {
       this.selectableProperties[unselectedProperty] = [];
     }
@@ -358,6 +371,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
    * If only one item is in list, it will be automatically preselected. - this won't work with deselection
    */
   private makePreselectionAndSortLists() {
+    console.log('makePreselectionAndSortLists');
     for (const unselectedProperty of this.unselectedProperties) {
       if (this.selectableProperties[unselectedProperty].length < 1) {
         this.selectableProperties[unselectedProperty].push({
