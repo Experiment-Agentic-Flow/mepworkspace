@@ -195,6 +195,7 @@
               <dxi-column dataField="quantity" [caption]="enableOST ? 'Qty' : 'Quantity'"
                 cellTemplate="quantityTemplate" editCellTemplate="quantityEditTemplate" [cssClass]="'editable-cell'"
                 [width]="enableOST ? '50' : null">
+                <!-- <dxi-validation-rule type="range" [min]="0" message="Value must be greater than 0"></dxi-validation-rule>   -->
                 <!-- read only run type and count [ngClass]="{'grid-yellow-background': activeCommand?.commandArgs?.groupId == data.data.id}" -->
                 <div *dxTemplate="let data of 'quantityTemplate'" class="quantity-delete-cell">
                   <!-- <i *ngIf="data.data.type == 'count'" [ngStyle]="{'color': data.data.systemColor}"
@@ -217,7 +218,7 @@
                 <div *dxTemplate="let data of 'quantityEditTemplate'" class="quantity-save-cell">
                   <dx-number-box #tbQuantity id="tbQuantity" [value]="data.data.quantity" format="#,##0.00"
                     (change)="onQuantityChanged(data, this.tbQuantity.value)" [step]="0" type="fixedPoint" precision="2"
-                    dataType="number" (onFocusIn)="onFocusInAction($event)" (onKeyDown)="onKeyDown($event)">
+                    dataType="number" (onFocusIn)="onFocusInAction($event)">
                   </dx-number-box>
 
                   <div *ngIf="enableOST" class="delete-row-button">
