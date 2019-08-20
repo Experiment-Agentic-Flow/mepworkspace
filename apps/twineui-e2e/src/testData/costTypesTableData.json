@@ -2,6 +2,7 @@
     
     "costTypeTable": {
         "crumbTitle": "COST TYPES",
+        "crumbTitleLowerCase": "cOst TypES",
         "textTitle": "COST TYPE TABLE"
     },
     "HTMLAttributeValues": {
@@ -20,7 +21,10 @@
         "costCategoryColumn": "Cost Category",
         "costTypeColumn": "Cost Type",
         "dateModifiedColumn": "Date Modified",
-        "trimbleINC": "Trimble Inc"
+        "trimbleINC": "Trimble Inc",
+        "costCategoryNameWaterMarkText": "Enter a cost category name...",
+        "costTypeWaterMarkText": "Select a cost type...",
+        "spaceBetweenName": "Tw  ine"
     },
 
     "settingsPanelLabels": {
@@ -58,7 +62,7 @@
         "rowBgColorEditState": "rgba(207, 225, 238, 1)"
     },
     "errorString": {
-        "maxLengthError": "This field must be no more than 30 characters long",
+        "maxLengthError": "This field must be no more than 35 characters long",
         "duplicationError": "Duplicate cost types not permitted"
     }
 }
