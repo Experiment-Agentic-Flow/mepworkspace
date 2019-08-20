@@ -3,7 +3,8 @@ import { PicklistsAction, PicklistsActionTypes } from './picklists.actions';
 import { FlatSystemsView } from '../../ticksheet/models/flatSystem.model';
 import { TakeoffPartView } from '../../ticksheet/models/takeoffPart.model';
 import { PricingViewModel } from '../../item/models/pricingview-model';
-import { MeasurementSystem } from '../estimates/estimates/estimates.reducer';
+import { MeasurementSystem } from '../estimates/estimates/models/estimate';
+
 
 export const PICKLISTS_FEATURE_KEY = 'picklists';
 
@@ -202,7 +203,7 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
     case PicklistsActionTypes.InitializeSize: {
         state = {
           ...state,
-          selectedItemSize: action.size 
+          selectedItemSize: action.size
       }
       break;
     };
