@@ -8,7 +8,7 @@
           <div class="col-md-8">
             <div class="drawing-select-holder">
               <mep-drawing-select (drawingSelectedEvent)="onDrawingSelected($event)"
-                [showUploadDrawing]="showUploadDrawing$ | async" [manageDrawings]="(isManageDrawingsAllowed$ | async)">
+                [showUploadDrawing]="showUploadDrawing$ | async" [isDisabled]="isEditing" [manageDrawings]="(isManageDrawingsAllowed$ | async)">
               </mep-drawing-select>
             </div>
 
@@ -33,7 +33,14 @@
           </div>
         </div>
 
-        <div *ngIf="enableOST">
+        <div class="drawing-select-holder-ost" *ngIf="enableOST">
+          <!-- <p>we are here 1</p> -->
+          <mep-drawing-select [manageDrawings]="isManageDrawingsAllowed$ | async"
+            [showUploadDrawing]="showUploadDrawing$ | async" [isDisabled]="isEditing" (drawingSelectedEvent)="onDrawingSelected($event)">
+          </mep-drawing-select>
+        </div>
+
+        <div class="takeoff-button-ost" *ngIf="enableOST">
           <button class="btn btn-lg btn-block btn-secondary" id="btnSaveData" *ngIf="isEditing"
             (click)="$event.stopPropagation; endRun();">
             End Takeoff
@@ -44,14 +51,9 @@
             Start Takeoff
           </button>
         </div>
-        <div class="drawing-select-holder" *ngIf="enableOST">
-          <!-- <p>we are here 1</p> -->
-          <mep-drawing-select [manageDrawings]="isManageDrawingsAllowed$ | async"
-            [showUploadDrawing]="showUploadDrawing$ | async" (drawingSelectedEvent)="onDrawingSelected($event)">
-          </mep-drawing-select>
-        </div>
 
-        <div class="grid-scroll-helper" [ngClass]="{ 'hide-scroll-helper' : ( ((showScaleInstructions$ | async) || 
+
+        <div class="grid-scroll-helper" [ngClass]="{ 'hide-scroll-helper' : ( ((showScaleInstructions$ | async) ||
           (showTakeoffInstructions$ | async)) || ((auditTrail$ | async)?.length > 0) ),
           'visible-overflow' : (ticksheetCollapsed$ | async) }">
           <div [ngClass]="{ 'hide-data-grid' : !(runPending || isEditing || !(ticksheetCollapsed$ | async)),
@@ -213,9 +215,9 @@
 
                 <!-- edit mode button and quantity input -->
                 <div *dxTemplate="let data of 'quantityEditTemplate'" class="quantity-save-cell">
-                  <dx-number-box #tbQuantity id="tbQuantity" [value]="data.data.quantity"
+                  <dx-number-box #tbQuantity id="tbQuantity" [value]="data.data.quantity" format="#,##0.00"
                     (change)="onQuantityChanged(data, this.tbQuantity.value)" [step]="0" type="fixedPoint" precision="2"
-                    dataType="number" (onFocusIn)="onFocusInAction($event)">
+                    dataType="number" (onFocusIn)="onFocusInAction($event)" (onKeyDown)="onKeyDown($event)">
                   </dx-number-box>
 
                   <div *ngIf="enableOST" class="delete-row-button">
@@ -299,7 +301,7 @@
       </div>
     </div>
 
-    <div class="row">
+    <div class="row drawing-scale-row">
       <div *ngIf="showScaleInstructions$ | async" style="max-width: 90%; margin:auto; padding-top:36px;"
         id="drawingScalePanel">
         <div class=text-center><img src="../../assets/images/scale.svg" width="200" height="200" /></div>
@@ -342,7 +344,8 @@
 </dx-popup>
 
 <dx-popup [width]="400" [height]="483" [showTitle]="true" titleTemplate="titleTemp" [dragEnabled]="true"
-  [(visible)]="createJobItemVisible" [resizeEnabled]="true" [shading]="true" [showCloseButton]="false" (onInitialized)="onInitialized($event)">
+  [(visible)]="createJobItemVisible" [resizeEnabled]="true" [shading]="true" [showCloseButton]="false"
+  (onInitialized)="onInitialized($event)">
   <div *dxTemplate="let data of 'content'" style="padding-left:4px; padding-right:4px;">
     <mep-job-item [jobItem]="createJobItem" (createItem)="onCreateJobItem($event)"
       (cancelItem)="onCancelJobItem($event)" [sizeLov]="sizeLov"></mep-job-item>
@@ -353,7 +356,8 @@
 </dx-popup>
 
 <dx-popup [width]="400" [height]="324" [showTitle]="true" titleTemplate="titleTemp2" [dragEnabled]="true"
-  [(visible)]="addCustomSizeVisible" [resizeEnabled]="true" [shading]="true" [showCloseButton]="false" (onInitialized)="onInitialized($event)">
+  [(visible)]="addCustomSizeVisible" [resizeEnabled]="true" [shading]="true" [showCloseButton]="false"
+  (onInitialized)="onInitialized($event)">
   <div *dxTemplate="let data of 'content'" style="padding-left:4px; padding-right:4px;">
     <mep-new-size [sizeData]="customSizeItem" (createCustomSize)="onCreateCustomSize($event)"
       (cancelItem)="onCancelCustomSize($event)" [sizeLov]="sizeLov"></mep-new-size>

@@ -42,7 +42,7 @@ import { ViewerSettings } from "./ViewerSettings"
 
 import { EstimatingSvgCollection } from "./images/EstimatingSvgCollection";
 import { WjInputModule } from "wijmo/wijmo.angular2.input";
-import { LoadingModule } from "ngx-loading";
+import { NgxLoadingModule } from "ngx-loading";
 import { DateFormatPipe } from "./DateFormatPipe";
 
 export const estimatingRoutes = [
@@ -75,7 +75,7 @@ export const estimatingRoutes = [
         BimModule,
         EstimateSpreadsheetModule,
         WjInputModule,
-        LoadingModule,
+        NgxLoadingModule,
         RouterModule
     ],
     declarations: [

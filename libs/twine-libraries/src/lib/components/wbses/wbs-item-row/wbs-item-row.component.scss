@@ -19,3 +19,18 @@
   overflow: hidden;
 	line-height: 19px;
 }
+.last-child {
+  padding-left: 35px;
+}
+
+.disableClickEvent{
+  pointer-events: none;
+}
+
+.enableClickEvent{
+  pointer-events: all;
+}
+
+.disableLevelButton{
+  opacity: 0.5;
+}
