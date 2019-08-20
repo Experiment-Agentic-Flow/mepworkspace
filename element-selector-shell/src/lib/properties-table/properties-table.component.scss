@@ -82,11 +82,11 @@
       font-size: 12px;
       font-family: 'Segoe UI';
     }
-    .dx-list-item:hover{
-      background:  $col_trimble_blue_light;
+    .dx-list-item:hover {
+      background: $col_trimble_blue_light;
       border: none;
     }
-    .dx-list-item:active{
+    .dx-list-item:active {
       background: $col_trimble_blue_mid;
       color: $col_white;
     }
@@ -161,18 +161,21 @@
   }
 }
 
-::ng-deep .dx-scrollview-scrollbottom-indicator{
+::ng-deep .dx-scrollview-scrollbottom-indicator {
   display: none;
 }
 
-::ng-deep .dx-scrollview-scrollbottom-text{
+::ng-deep .dx-scrollview-scrollbottom-text {
   display: none;
 }
 
-#loading {
-  display: none; 
+.loading-selectable-properties {
   position: absolute !important;
   z-index: 1;
   width: 100%;
   top: 50px;
+}
+
+.hide-loading-selectable-properties {
+  display: none;
 }

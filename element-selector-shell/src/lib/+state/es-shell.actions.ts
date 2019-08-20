@@ -34,6 +34,11 @@ export const loadManufacturersSuccess = createAction(
   props<{ manufacturers: Manufacturer[] }>()
 );
 
+export const showTreeViewLoadingScreen = createAction(
+  '[TreeView] Show tree view loading Succes',
+  props<{ showTreeViewLoading : boolean }>()
+);
+
 export const loadSelectablePropertiesContentSuccess = createAction(
   '[SelectableProperties] Load selectable properties content Success',
   props<{

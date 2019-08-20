@@ -15,6 +15,7 @@ import * as fromESShellAction from './../+state/es-shell.actions';
   styleUrls: ['./tree-view.component.scss']
 })
 export class TreeViewComponent implements OnInit, OnDestroy {
+  showLoadingScreenOnTreeView = false;
   manufacturers: Array<Manufacturer> = [];
   sub: Subscription;
   selectedProductLineId = '';

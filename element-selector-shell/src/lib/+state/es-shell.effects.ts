@@ -46,6 +46,20 @@ export class ESEffects {
     )
   );
 
+  treeViewShowLoading$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(
+        actions.changeFitting,
+        actions.changeDiscipline,
+        actions.InitiliazeTreeView
+      ),
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      map(([action, store]) => {
+        return actions.showTreeViewLoadingScreen({ showTreeViewLoading: true });
+      })
+    )
+  );
+
   loadSelectablePropertiesContent$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.changeProductLine),
@@ -89,5 +103,5 @@ export class ESEffects {
     private store$: Store<any>,
     private dataService: DataAccessMsdsService,
     private utilService: UtilsService
-  ) { }
+  ) {}
 }
