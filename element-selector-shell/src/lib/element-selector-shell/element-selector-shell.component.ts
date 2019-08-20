@@ -15,7 +15,7 @@ import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
   styleUrls: ['./element-selector-shell.component.scss']
 })
 export class ElementSelectorShellComponent implements OnInit, OnDestroy {
-  primaryButtonTextName = 'Place';
+  primaryButtonTextName: string;
   secondaryButtonTextName = 'Cancel';
   enablePrimaryButton = true;
   foundTrimbleId = '';
@@ -34,7 +34,6 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
     private storeTrimbleId: Store<fromESState.TrimbleIdState>
   ) {
     translateService.setDefaultLang('en');
-
     translateService.use('en');
   }
 
