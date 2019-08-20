@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { LoadingScreenComponent } from './loading-screen.component';
