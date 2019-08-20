@@ -8,7 +8,7 @@
           <div class="col-md-8">
             <div class="drawing-select-holder">
               <mep-drawing-select (drawingSelectedEvent)="onDrawingSelected($event)"
-                [showUploadDrawing]="showUploadDrawing$ | async" [manageDrawings]="(isManageDrawingsAllowed$ | async)">
+                [showUploadDrawing]="showUploadDrawing$ | async" [isDisabled]="isEditing" [manageDrawings]="(isManageDrawingsAllowed$ | async)">
               </mep-drawing-select>
             </div>
 
@@ -36,7 +36,7 @@
         <div class="drawing-select-holder-ost" *ngIf="enableOST">
           <!-- <p>we are here 1</p> -->
           <mep-drawing-select [manageDrawings]="isManageDrawingsAllowed$ | async"
-            [showUploadDrawing]="showUploadDrawing$ | async" (drawingSelectedEvent)="onDrawingSelected($event)">
+            [showUploadDrawing]="showUploadDrawing$ | async" [isDisabled]="isEditing" (drawingSelectedEvent)="onDrawingSelected($event)">
           </mep-drawing-select>
         </div>
 
@@ -51,9 +51,9 @@
             Start Takeoff
           </button>
         </div>
-        
 
-        <div class="grid-scroll-helper" [ngClass]="{ 'hide-scroll-helper' : ( ((showScaleInstructions$ | async) || 
+
+        <div class="grid-scroll-helper" [ngClass]="{ 'hide-scroll-helper' : ( ((showScaleInstructions$ | async) ||
           (showTakeoffInstructions$ | async)) || ((auditTrail$ | async)?.length > 0) ),
           'visible-overflow' : (ticksheetCollapsed$ | async) }">
           <div [ngClass]="{ 'hide-data-grid' : !(runPending || isEditing || !(ticksheetCollapsed$ | async)),

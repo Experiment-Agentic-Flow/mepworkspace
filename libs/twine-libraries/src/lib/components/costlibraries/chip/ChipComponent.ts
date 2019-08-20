@@ -324,7 +324,7 @@ export class ChipComponent implements AfterViewChecked {
 
   get rightBtnColor() {
     if (this.item.config.canFilter && (this.item.isSelected || this._hasFocus)) return 'white';
-    return this._hasMouse || this._rbtnFocus ? chipColors.selected : chipColors.rightBtn;
+    return (this._hasMouse || this._rbtnFocus) ? chipColors.selected : chipColors.rightBtn;
   }
 
   // Shortcuts
@@ -402,6 +402,11 @@ export class ChipComponent implements AfterViewChecked {
 
   remove() {
     this.onRemove.next(this.item.id);
+  }
+
+  onEditorFocusOut() {
+    this.isEditing = false;
+    this._hasMouse = false;
   }
 
   applyChanges() {

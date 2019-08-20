@@ -428,8 +428,11 @@ export class CosttypeRowComponent implements OnInit {
   onTabEsc(event: KeyboardEvent ){
     if(event.keyCode == Key.Escape)
     if (this.isNewRow) {
-      this.onMoreMenu.emit(MoreKeys.Delete);
-      return;
+      if(this.name.value == undefined && this.costTypeTemplate == undefined){
+      this.onMoreMenu.emit(MoreKeys.Delete);}
+    }
+     else if (this.name.value){
+      this.name.revertToOriginal();
     }
   }
 }
