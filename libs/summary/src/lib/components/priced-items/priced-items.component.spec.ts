@@ -1,6 +1,6 @@
 import { SummaryFacade } from "../../+state/summary.facade";
 import { of, BehaviorSubject } from "rxjs";
-import { TestBed, async } from "@angular/core/testing";
+import { TestBed, async, ComponentFixture } from "@angular/core/testing";
 import { PricedItemsComponent } from "./priced-items.component";
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { ApplyDiscountComponent } from "../apply-discount/apply-discount.component";
@@ -56,6 +56,7 @@ describe('Priced items component', () => {
       summary$: of(),
       selectedPricedItemIds$: of(),
       pricedItems$: of(),
+      summaryLoaded$: of(),
       updatePricedItemDiscountMultiplier(id, value) { },
       updatePricedItemNetPrice(id, value) { },
       updatePricedItemLaborHours(id, value) { },
@@ -99,19 +100,22 @@ describe('Priced items component', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should display the busy indicator while the update status is pending and summary has not been loaded', () => {
-    const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+  it('should display the busy indicator while the update status is pending and summary has not been loaded', async () => {
     const summaryFacade = TestBed.get(SummaryFacade);
     summaryFacade.saveSummary = ()=> {};
 
     summaryFacade.summaryLoaded$ = new BehaviorSubject(false);
     summaryFacade.summary$ = new BehaviorSubject(<any>{ priceUpdateStatus: PriceUpdateStatus.Pending });
-    
-    subject.ngOnInit();
 
+    const fixture = TestBed.createComponent(PricedItemsComponent);
+    const subject: PricedItemsComponent = fixture.componentInstance;
+    
     const emits = [];
     subject.showBusy$.subscribe(e => emits.push(e));
-    
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+
     expect(emits[0]).toBeTruthy();
 
     summaryFacade.summary$.next(<any>{ })
@@ -429,7 +433,7 @@ describe('Priced items component', () => {
       const pricedItemsOrderServiceFacade = TestBed.get(PricedItemsOrderService);
       const compareSpy = spyOn(pricedItemsOrderServiceFacade, 'compareItemTypes').and.callThrough();
       const subject = TestBed.get(PricedItemsComponent);
-      subject.ngOnInit();
+      
 
       const item1 = { subProductName: 'subProductName1', itemType: 'item1' };
       const item2 = { subProductName: 'subProductName1', itemType: 'item1' };
@@ -452,12 +456,14 @@ describe('Priced items component', () => {
 
   describe('onContentReady', () => {
 
-    it('should ONLY re-expand groups that were in an expanded state before the grid refreshed', () => {
+    it('should ONLY re-expand groups that were in an expanded state before the grid refreshed', async () => {
 
       // Arrange
       const fixture = TestBed.createComponent(PricedItemsComponent);
+      fixture.detectChanges();
+      await fixture.whenStable();
       const subject: PricedItemsComponent = fixture.componentInstance;
-      subject.ngOnInit();
+      
 
       const dataSourceStub = <any>{
         sort: () => [],
@@ -480,7 +486,7 @@ describe('Priced items component', () => {
 
       const expandSpy = spyOn(eventData.component, 'expandRow');
 
-      subject.ngOnInit();
+      
       // Act
       subject.onContentReady(eventData);
 
@@ -887,7 +893,7 @@ describe('Priced items component', () => {
       );
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      subject.ngOnInit();
+      
 
       const emits = [];
       subject.totalLaborHours$.subscribe(v => emits.push(v));
@@ -906,7 +912,7 @@ describe('Priced items component', () => {
       ]);
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      subject.ngOnInit();
+      
 
       const emits = [];
       subject.totalMaterialCost$.subscribe(v => emits.push(v));
@@ -922,7 +928,7 @@ describe('Priced items component', () => {
       summaryFacade.pricedItems$ = of([]);
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      subject.ngOnInit();
+      
 
       const emits = [];
       subject.dataSource$.subscribe(v => emits.push(v));
@@ -936,7 +942,7 @@ describe('Priced items component', () => {
       summaryFacade.pricedItems$ = of([]);
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      subject.ngOnInit();
+      
 
       const emits = [];
       subject.dataSource$.subscribe(v => emits.push(v));
@@ -954,7 +960,7 @@ describe('Priced items component', () => {
       ]);
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      subject.ngOnInit();
+      
 
       const emits = [];
       subject.dataSource$.subscribe(v => emits.push(v));
@@ -969,7 +975,7 @@ describe('Priced items component', () => {
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
       subject.currentFilter = ['a', '=', 'b'];
-      subject.ngOnInit();
+      
 
       const emits = [];
       subject.dataSource$.subscribe(v => emits.push(v));
@@ -1064,37 +1070,45 @@ describe('Priced items component', () => {
       summaryFacade.saveSummary = jasmine.createSpy('saveSummary');
       summaryFacade.summary$ = <any>of({})
 
-      subject.ngOnInit();
+      
 
       expect(summaryFacade.saveSummary).not.toHaveBeenCalled();
     });
 
     it('should save when summary$ emits after the component first loads', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.saveSummary = jasmine.createSpy('saveSummary');
       summaryFacade.summary$ = <any>of({ id: 'summary-1' }, { id: 'summary-1' })
 
-      subject.ngOnInit();
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      
 
       expect(summaryFacade.saveSummary).toHaveBeenCalledTimes(1);
       expect(summaryFacade.saveSummary).toHaveBeenCalledWith({ id: 'summary-1' });
     });
 
-    it('should unsubscribe when the component is destroyed', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+    fit('should unsubscribe when the component is destroyed',async () => {
+
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
-      summaryFacade.summary$ = hot('ab', { a: { id: 'summary-1' }, b: { id: 'summary-1' } });
+      
+      summaryFacade.summary$ = cold('ab', { a: { id: 'summary-1' }, b: { id: 'summary-1' } });
 
       let unsubscribeStub;
       const subscribe = summaryFacade.summary$.subscribe;
+      
       spyOn(summaryFacade.summary$, 'subscribe').and.callFake(next => {
+        console.log('summary facade subscribe');
         const sub = subscribe.call(summaryFacade.summary$, next);
         unsubscribeStub = spyOn(sub, 'unsubscribe');
         return sub;
-      })
+      });
 
-      subject.ngOnInit();
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      const subject = fixture.componentInstance;
+
+      fixture.detectChanges();
+      await fixture.whenStable();
+      
       subject.ngOnDestroy();
 
       expect(unsubscribeStub).toHaveBeenCalled();
@@ -1102,9 +1116,10 @@ describe('Priced items component', () => {
   });
 
   describe('missing information warning', () => {
-    it('should filter the grid to show only rows missing information when the show these items link is clicked', () => {
+    it('should filter the grid to show only rows missing information when the show these items link is clicked',async () => {
       const fixture = TestBed.createComponent(PricedItemsComponent)
-      fixture.componentInstance.ngOnInit();
+      fixture.detectChanges();
+      await fixture.whenStable();
       const filterSpy = spyOn(fixture.componentInstance.dataGrid.instance, 'filter');
 
       const warningBox = fixture.debugElement.query(By.css('mep-missing-information-warning-box'));
@@ -1122,9 +1137,10 @@ describe('Priced items component', () => {
       ]);
     });
 
-    it('should clear the filter when show all items link is clicked', () => {
+    it('should clear the filter when show all items link is clicked', async () => {
       const fixture = TestBed.createComponent(PricedItemsComponent);
-      fixture.componentInstance.ngOnInit();
+      fixture.detectChanges();
+      await fixture.whenStable();
       const clearFilterSpy = spyOn(fixture.componentInstance.dataGrid.instance, 'clearFilter');
 
       const warningBox = fixture.debugElement.query(By.css('mep-missing-information-warning-box'));
@@ -1136,9 +1152,11 @@ describe('Priced items component', () => {
   });
 
   describe('price update information box', () => {
-    it('should request prices to be updated when the price update event is fired', () => {
+    it('should request prices to be updated when the price update event is fired', async () => {
       const fixture = TestBed.createComponent(PricedItemsComponent)
-      fixture.componentInstance.ngOnInit();
+      
+      fixture.detectChanges();
+      await fixture.whenStable();
 
       const summaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.applyPricingUpdate = jasmine.createSpy('applyPricingUpdate');
@@ -1158,7 +1176,7 @@ describe('Priced items component', () => {
       stateService.userId$ = of('user-id');
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
-      fixture.componentInstance.ngOnInit();
+      
       
       expect(fixture.componentInstance.gridStateKey$.value).toBe('priced-items-grid-user-state-user-id');   
     });
@@ -1168,7 +1186,7 @@ describe('Priced items component', () => {
       stateService.userId$ = of('user-id');
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
-      fixture.componentInstance.ngOnInit();
+      
       
       window.localStorage.setItem = jasmine.createSpy('setItem');
       fixture.componentInstance.saveState(<any>{ otherState: 'other'});
@@ -1181,7 +1199,7 @@ describe('Priced items component', () => {
       stateService.userId$ = of('user-id');
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
-      fixture.componentInstance.ngOnInit();
+      
       
       window.localStorage.setItem = jasmine.createSpy('setItem');
       fixture.componentInstance.saveState(<any>{ otherState: 'other', selectedRowKeys: [ 'a', 'b' ] });
@@ -1194,7 +1212,7 @@ describe('Priced items component', () => {
       stateService.userId$ = of('user-id');
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
-      fixture.componentInstance.ngOnInit();
+      
       
       window.localStorage.setItem = jasmine.createSpy('setItem');
       fixture.componentInstance.saveState(<any>{ otherState: 'other', searchText:'xyz' });
@@ -1207,7 +1225,7 @@ describe('Priced items component', () => {
       stateService.userId$ = of('user-id');
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
-      fixture.componentInstance.ngOnInit();
+      
       
       window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue('not valid JSON');
       fixture.componentInstance.loadState();
@@ -1220,7 +1238,7 @@ describe('Priced items component', () => {
       stateService.userId$ = of('user-id');
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
-      fixture.componentInstance.ngOnInit();
+      
       
       window.localStorage.getItem = jasmine.createSpy('getItem').and.returnValue('{ "otherState": "other" }');
       fixture.componentInstance.loadState();
@@ -1233,7 +1251,7 @@ describe('Priced items component', () => {
       stateService.userId$ = of('user-id');
 
       const fixture = TestBed.createComponent(PricedItemsComponent);
-      fixture.componentInstance.ngOnInit();
+      
       
       window.localStorage.getItem = jasmine.createSpy('getItem');
       fixture.componentInstance.loadState();
@@ -1306,24 +1324,23 @@ describe('Priced items component', () => {
 
   describe('pickedGroups$', () => {
 
-    it('should clear any current grouping when it emits', () => {
+    it('should clear any current grouping when it emits', async () => {
       const fixture = TestBed.createComponent(PricedItemsComponent);
-
+      fixture.detectChanges();
+      await fixture.whenStable();
       fixture.componentInstance.dataGrid.instance.clearGrouping = jasmine.createSpy('clearGrouping');
-
-      fixture.componentInstance.ngOnInit();
 
       fixture.componentInstance.pickedGroups$.next(['someColumn']);
 
       expect(fixture.componentInstance.dataGrid.instance.clearGrouping).toHaveBeenCalled();
     });
 
-    it('should apply specified groups in order', () => {
+    it('should apply specified groups in order', async () => {
       const fixture = TestBed.createComponent(PricedItemsComponent);
       const columnOptionsSpy = jasmine.createSpy('columnOption');
+      fixture.detectChanges();
+      await fixture.whenStable();
       fixture.componentInstance.dataGrid.instance.columnOption = columnOptionsSpy;
-      fixture.componentInstance.ngOnInit();
-
       fixture.componentInstance.pickedGroups$.next(['firstColumn', 'secondColumn']);
 
       expect(columnOptionsSpy.calls.argsFor(0)).toEqual(['firstColumn', 'groupIndex', 0]);
