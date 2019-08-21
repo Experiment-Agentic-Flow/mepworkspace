@@ -436,7 +436,7 @@ export class CosttypeRowComponent implements OnInit {
       return;
     }
     }
-     else if (this.name.value){
+     else if (this.name.value || this.name.value.trim() == ''){
       this.name.revertToOriginal();
     }
   }
