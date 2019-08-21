@@ -405,6 +405,8 @@ export class ChipComponent implements AfterViewChecked {
   }
 
   onEditorFocusOut() {
+    let t1 = this.item as InputChipItem;
+    if (t1 && t1.textInput.hasError) return;
     this.isEditing = false;
     this._hasMouse = false;
   }
