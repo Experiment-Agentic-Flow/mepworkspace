@@ -7,6 +7,7 @@
       prop.translationKey | translate
     }}</label>
     <dx-text-box
+      class="dx-list-search"
       id="text-box{{ i }}"
       *ngIf="
         selectedItems[prop.propertyName] === undefined ||
@@ -21,6 +22,7 @@
       (onKeyDown)="keyDownEvent($event, i)"
     ></dx-text-box>
     <dx-text-box
+      class="dx-list-search"
       *ngIf="
         selectedItems[prop.propertyName] !== undefined &&
         selectedItems[prop.propertyName].displayValue !== undefined

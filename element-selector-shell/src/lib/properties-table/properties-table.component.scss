@@ -49,6 +49,28 @@
   text-overflow: ellipsis;
 }
 
+::ng-deep.dx-clear-button-area {
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 0 !important;
+  .dx-icon-clear::before {
+    content: '\f00a' !important;
+  }
+
+  .dx-icon-clear {
+    color: $col_black !important;
+    font-size: 12px !important;
+    font-weight: bold;
+    top: 0 !important;
+    position: none !important;
+    width: 24px !important;
+    height: 24px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    line-height: 24px !important;
+  }
+}
+
 ::ng-deep .selectable-property {
   z-index: 0 !important;
   position: relative;
@@ -108,36 +130,26 @@
     font-size: 12px;
     line-height: 14px;
   }
+}
 
-  .dx-list-search {
-    height: 24px;
-    border-radius: 0;
-    line-height: 18px;
-    border: 1px solid $col_gray_1;
+::ng-deep.dx-list-search {
+  max-height: 24px;
+  min-height: 24px;
+  border-radius: 0 !important;
+  line-height: 18px;
+  border: 1px solid $col_gray_1 !important;
 
-    .dx-texteditor-input {
-      padding: 0 6px;
-      min-height: 22px;
-      width: 100% !important;
-      font-size: 12px;
-      font-weight: bold;
-    }
-    .dx-placeholder::before {
-      font-family: 'Segoe UI';
-      font-size: 12px;
-      padding: 0 6px;
-    }
-    .dx-icon-search {
-      visibility: hidden;
-    }
-    .dx-clear-button-area {
-      width: 20px;
-      min-width: 20px;
-      .dx-icon-clear {
-        padding-left: 0;
-        width: 20px;
-      }
-    }
+  .dx-texteditor-input {
+    padding: 0 6px;
+    min-height: 0 !important;
+    width: 100% !important;
+    font-size: 12px;
+    font-weight: bold;
+  }
+  .dx-placeholder::before {
+    font-family: 'Segoe UI';
+    font-size: 12px;
+    padding: 0 6px;
   }
 }
 
