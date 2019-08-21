@@ -1,9 +1,24 @@
 @import '../../../../../shared/styles/colors.scss';
+.no-margin {
+  margin: 0;
+}
 .no-wrap {
-  max-height: 80vh;
-  min-height: 80vh;
-  height: 80vh;
+  height: inherit;
   flex-wrap: nowrap;
+
+  .padding-left-10 {
+    padding-left: 10px;
+  }
+  .no-padding-right {
+    padding-right: 0;
+  }
+  .minw-130 {
+    min-width: 130px;
+  }
+  .minw-260 {
+    min-width: 260px;
+  }
+
   ::ng-deep .dx-list-item,
   .dx-list .dx-empty-message {
     border-top: 0;
@@ -26,27 +41,27 @@
   }
 }
 .property-container {
-  margin-left: 5px;
-  margin-right: 5px;
   height: inherit;
   align-items: stretch;
   display: flex;
-  flex: 1;
   flex-direction: column;
+}
+.property-flex {
+  flex: 1;
 }
 
 .property-label {
-  margin-left: 5px;
-  margin-right: 5px;
-  height: 16px;
+  line-height: 16px;
   font-family: 'Segoe UI';
   font-size: 12px;
-  margin-top: 4px;
   margin-bottom: 4px;
   text-overflow: ellipsis;
 }
 
 ::ng-deep .selectable-property {
+  .dx-scrollable-wrapper {
+    height: calc(100% - 29px) !important;
+  }
   .dx-state-hover {
     border: 1px solid $col_trimble_blue_mid;
   }
@@ -72,16 +87,15 @@
     .dx-list-item {
       padding: 0 0;
       padding-left: 6px;
-      height: 24px;
-      line-height: 2;
+      line-height: 18px;
       font-size: 12px;
       font-family: 'Segoe UI';
     }
-    .dx-list-item:hover{
-      background:  $col_trimble_blue_light;
+    .dx-list-item:hover {
+      background: $col_trimble_blue_light;
       border: none;
     }
-    .dx-list-item:active{
+    .dx-list-item:active {
       background: $col_trimble_blue_mid;
       color: $col_white;
     }
@@ -154,4 +168,10 @@
       background-color: rgba(191, 191, 191, 1);
     }
   }
+}
+
+::ng-deep .dx-list-item-content,
+.dx-list .dx-empty-message {
+  white-space: normal;
+  width: 100%;
 }
