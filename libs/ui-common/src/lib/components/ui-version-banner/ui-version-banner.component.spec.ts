@@ -1,12 +1,26 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { UiVersionBannerComponent, ClientVersion } from './ui-version-banner.component';
+import { UiVersionBannerComponent, ClientVersion, LocationProvider } from './ui-version-banner.component';
 import { initialCloseoutState } from '@hcworkspace/persist';
 import { By } from '@angular/platform-browser';
 
 interface TestLocation {
   hostname: string;
   origin: string;
+}
+
+class TestLocationProvider extends LocationProvider {
+
+  constructor(location: TestLocation) {
+    super();
+    this._location = location;
+  }
+
+  private _location: TestLocation;
+
+  getLocation(): Location {
+    return <Location>this._location;
+  }
 }
 
 fdescribe('UiVersionBannerComponent', () => {
@@ -21,7 +35,7 @@ fdescribe('UiVersionBannerComponent', () => {
       imports: [HttpClientTestingModule],
       declarations: [ UiVersionBannerComponent ]
     })
-    .overrideProvider(Location, { useValue: locationMock})
+    .overrideProvider(LocationProvider, { useValue: new TestLocationProvider(locationMock)})
     .compileComponents()
     .then(() => {
 
