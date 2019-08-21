@@ -212,9 +212,9 @@ describe('FiltersComponent', () => {
 
   using
     .cases(
-      // existing discipline
-      [testDisciplines[0].name, 1],
-      // different discipline
+      // starts with (remove)
+      [testDisciplines[0].name, -1],
+      // doesn't starts with (add)
       ['testDiscipline', 1]
     )
     .it(
@@ -223,6 +223,10 @@ describe('FiltersComponent', () => {
         // Use test disciplines input.
         (component as any).disciplines = testDisciplines;
 
+        // Save the initial class list length for validations.
+        const initialClassListLength = inputElement.classList.length;
+
+        // Create the event.
         const event = {
           element: {
             classList: inputElement.classList
@@ -240,11 +244,7 @@ describe('FiltersComponent', () => {
 
         component.inputValueChangeforDisciplines(event);
 
-        console.log(event.element.classList);
-
-        const expectedLength =
-          event.element.classList.length - 1 + adjustEventClassList;
-
+        const expectedLength = initialClassListLength + adjustEventClassList;
         expect(component.currentDisciplineEvent.length).toEqual(expectedLength);
         expect(component.dropdownContentDiscipline.length).toEqual(
           expectedLength
