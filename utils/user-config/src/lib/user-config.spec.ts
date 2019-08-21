@@ -4,7 +4,7 @@
 
 import { TestBed } from '@angular/core/testing';
 import { UserConfig } from './user-config';
-import { Params, UrlHandlingStrategy } from '@angular/router';
+import { Params } from '@angular/router';
 
 let userConfig: any;
 
@@ -46,18 +46,18 @@ describe('UserConfig', () => {
 
   fit('Set parameters', () => {
     spyOn(UserConfig as any, 'getParameterByName').and.returnValues('test');
-    let params = new URL('http://test.com/');
+    const params = new URL('http://test.com/');
     params.searchParams.set('UserConfig.trimble_Id', 'id_test');
     params.searchParams.set('UserConfig.system_types', '[test_system_type1,test_system_type2]');
     params.searchParams.set('UserConfig.category', 'category_test');
     params.searchParams.set('UserConfig.region', 'region_test');
     params.searchParams.set('UserConfig.language', 'language_test');
     UserConfig.setParameters(params);
-    //expect((UserConfig as any).getParameterByName).toHaveBeenCalledTimes(1);
-    //expect(UserConfig.trimbleId).toEqual(params.searchParams.get('trimble_id'));
-    //expect(UserConfig.systemTypes).toEqual(params.searchParams.get('system_types'));
-    //expect(UserConfig.category).toEqual(params.searchParams.get('category'));
-    //expect(UserConfig.region).toEqual(params.searchParams.get('region'));
-    //expect(UserConfig.language).toEqual(params.searchParams.get('language'));
+    // expect((UserConfig as any).getParameterByName).toHaveBeenCalledTimes(1);
+    // expect(UserConfig.trimbleId).toEqual(params.searchParams.get('trimble_id'));
+    // expect(UserConfig.systemTypes).toEqual(params.searchParams.get('system_types'));
+    // expect(UserConfig.category).toEqual(params.searchParams.get('category'));
+    // expect(UserConfig.region).toEqual(params.searchParams.get('region'));
+    // expect(UserConfig.language).toEqual(params.searchParams.get('language'));
   });
 });
