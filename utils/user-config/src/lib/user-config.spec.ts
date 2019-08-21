@@ -48,16 +48,7 @@ describe('UserConfig', () => {
     spyOn(UserConfig as any, 'getParameterByName').and.returnValues('test');
 
     let params = new URL('adsada');
-    // const params = {
-    //   trimble_id: 'test_trimble',
-    //   system_types: 'test_system_type1,test_system_type2',
-    //   access_token: 'test',
-    //   category: 'TEST_CATEGORY',
-    //   region: 'test_region',
-    //   username: 'test_user_name',
-    //   language: 'test_language',
-    //   service_address: 'http/test'
-    // };
+
     params.searchParams.set('UserConfig.trimble_Id', 'id_test');
     params.searchParams.set('UserConfig.system_types', '[test_system_type1,test_system_type2]');
     params.searchParams.set('UserConfig.category', 'category_test');
