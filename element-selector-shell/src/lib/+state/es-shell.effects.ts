@@ -2,12 +2,15 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
+import { of } from 'rxjs';
+import { Store } from '@ngrx/store';
 import { Injectable } from '@angular/core';
 import { Actions, ofType } from '@ngrx/effects';
 import { createEffect } from '@ngrx/effects';
-import { Store } from '@ngrx/store';
-
 import * as actions from '../+state/es-shell.actions';
+import { categories } from '@contentselectorworkspacenew/es/util';
+import { UtilsService } from '@contentselectorworkspacenew/es/util';
+import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
 import {
   switchMap,
   map,
@@ -15,11 +18,6 @@ import {
   catchError,
   filter
 } from 'rxjs/operators';
-import * as ESActions from './es-shell.actions';
-import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
-import { UtilsService } from '@contentselectorworkspacenew/es/util';
-import { categories } from '@contentselectorworkspacenew/es/util';
-import { of } from 'rxjs';
 
 @Injectable()
 export class ESEffects {
@@ -43,6 +41,56 @@ export class ESEffects {
             catchError(err => of(actions.LoadFail({ newError: err })))
           )
       )
+    )
+  );
+
+  treeViewShowLoading$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(
+        actions.changeFitting,
+        actions.changeDiscipline,
+        actions.InitiliazeTreeView
+      ),
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      map(([action, store]) => {
+        return actions.showTreeViewLoadingScreen({ showTreeViewLoading: true });
+      })
+    )
+  );
+
+  treeViewHideLoading$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.loadManufacturersSuccess),
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      map(([action, store]) => {
+        return actions.showTreeViewLoadingScreen({
+          showTreeViewLoading: false
+        });
+      })
+    )
+  );
+
+  selectablePropertiesShowLoading$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.changeProductLine),
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      map(([action, store]) => {
+        return actions.showSelectablePropertiesLoadingScreen({
+          showSelectablePropertiesLoading: true
+        });
+      })
+    )
+  );
+
+  selectablePropertiesHideLoading$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.loadSelectablePropertiesContentSuccess),
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      map(([action, store]) => {
+        return actions.showSelectablePropertiesLoadingScreen({
+          showSelectablePropertiesLoading: false
+        });
+      })
     )
   );
 
@@ -89,5 +137,5 @@ export class ESEffects {
     private store$: Store<any>,
     private dataService: DataAccessMsdsService,
     private utilService: UtilsService
-  ) { }
+  ) {}
 }

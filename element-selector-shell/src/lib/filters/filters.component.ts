@@ -1,22 +1,18 @@
-/*!
+/*
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
+import { Store } from '@ngrx/store';
 import { Component, OnInit, ViewChild, AfterViewInit } from '@angular/core';
-import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
-import { Store, select } from '@ngrx/store';
-import { UtilsService } from '@contentselectorworkspacenew/es/util';
-import * as fromESShellReducer from './../+state/es-shell.reducer';
-import * as fromESShellAction from './../+state/es-shell.actions';
-import { disciplines } from '@contentselectorworkspacenew/es/util';
 import { TranslateService } from '@ngx-translate/core';
-import * as util from '@contentselectorworkspacenew/es/util';
-import { DxSelectBoxComponent } from 'devextreme-angular/ui/select-box';
-import { Observable } from 'rxjs';
-// import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
-import { NOT_FOUND } from 'http-status-codes';
-import * as fromESState from '../+state/es-shell.reducer';
 import { HttpErrorResponse } from '@angular/common/http';
+import { DxSelectBoxComponent } from 'devextreme-angular/ui/select-box';
+import * as util from '@contentselectorworkspacenew/es/util';
+import * as fromESShellAction from './../+state/es-shell.actions';
+import * as fromESShellReducer from './../+state/es-shell.reducer';
+import { UtilsService } from '@contentselectorworkspacenew/es/util';
+import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
+
 @Component({
   selector: 'app-filters',
   templateUrl: './filters.component.html',
@@ -28,7 +24,7 @@ export class FiltersComponent implements OnInit, AfterViewInit {
   disciplineDropdown: DxSelectBoxComponent;
 
   categories: FilterItem[] = [];
-  disciplines = disciplines;
+  disciplines: FilterItem[] = [];
   searchModeOption = 'startsWith';
   searchExprOption = 'name';
   searchTimeoutOption = 0;
@@ -56,14 +52,18 @@ export class FiltersComponent implements OnInit, AfterViewInit {
     //   // call loading screen
     // });
     this.categories = this.utilsService.addFittingsCategories();
-    this.currentFitting = this.categories[0];
-    this.currentDiscipline = this.disciplines[0];
     if (this.categories && this.categories.length > 0) {
+      this.currentFitting = this.categories[0];
       this.categories.forEach(category => {
         this.translateService
           .get(category.name)
           .subscribe((res: string) => (category.name = res));
       });
+    }
+
+    if (util.disciplines && util.disciplines.length > 0) {
+      this.disciplines = util.disciplines;
+      this.currentDiscipline = util.disciplines[0];
     }
   }
 
@@ -80,6 +80,11 @@ export class FiltersComponent implements OnInit, AfterViewInit {
 
   selectDiscipline(event: any) {
     event.element.classList.add(util.hideClearButton);
+
+    if (!event.itemData) {
+      return;
+    }
+
     if (
       !this.currentDiscipline ||
       (this.currentDiscipline &&
@@ -94,8 +99,14 @@ export class FiltersComponent implements OnInit, AfterViewInit {
     }
   }
 
+  // TO_DO RAI duplicate code with selectDiscipline
   selectFitting(event: any) {
     event.element.classList.add(util.hideClearButton);
+
+    if (!event.itemData) {
+      return;
+    }
+
     if (
       !this.currentFitting ||
       (this.currentFitting && this.currentFitting.name !== event.itemData.name)
@@ -111,23 +122,24 @@ export class FiltersComponent implements OnInit, AfterViewInit {
 
   inputValueChangeforDisciplines(event) {
     this.currentDisciplineEvent = event.element.classList;
+    this.currentDisciplineEvent.remove(util.hideClearButton);
+
     this.dropdownContentDiscipline = document.querySelector(
       util.dropdownContent
     ).classList;
-    this.currentDisciplineEvent.remove(util.hideClearButton);
-    if (
-      this.disciplines.some(a =>
-        a.name.toUpperCase().startsWith(event.event.target.value.toUpperCase())
-      ) === false
-    ) {
-      this.currentDisciplineEvent.add(util.redMarginDropdown);
-      this.dropdownContentDiscipline.add(
+
+    const startsWith = this.disciplines.some(a =>
+      a.name.toUpperCase().startsWith(event.event.target.value.toUpperCase())
+    );
+    if (startsWith) {
+      this.currentDisciplineEvent.remove(util.redMarginDropdown);
+      this.dropdownContentDiscipline.remove(
         util.redMarginDropdown,
         util.noTopMarginDropdown
       );
     } else {
-      this.currentDisciplineEvent.remove(util.redMarginDropdown);
-      this.dropdownContentDiscipline.remove(
+      this.currentDisciplineEvent.add(util.redMarginDropdown);
+      this.dropdownContentDiscipline.add(
         util.redMarginDropdown,
         util.noTopMarginDropdown
       );

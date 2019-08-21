@@ -1,28 +1,247 @@
-/*!
+/*
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-// import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
+import { Store } from '@ngrx/store';
+import { TranslateModule } from '@ngx-translate/core';
+import { DxSelectBoxModule } from 'devextreme-angular';
+import { By } from '@angular/platform-browser';
+import { using } from 'jasmine-test-cases';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
-// import { FiltersComponent } from './filters.component';
+import * as util from '@contentselectorworkspacenew/es/util';
+import { FiltersComponent } from './filters.component';
+import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
+import { UtilsService } from 'libs/es/util/src/lib/utils-service';
 
-// describe('FiltersComponent', () => {
-//   let component: FiltersComponent;
-//   let fixture: ComponentFixture<FiltersComponent>;
+describe('FiltersComponent', () => {
+  let component: FiltersComponent;
+  let fixture: ComponentFixture<FiltersComponent>;
 
-//   beforeEach(async(() => {
-//     TestBed.configureTestingModule({
-//       declarations: [FiltersComponent]
-//     }).compileComponents();
-//   }));
+  const testCategories: FilterItem[] = [
+    { id: 'id_coupling', name: 'test_coupling' },
+    { id: 'id_bend', name: 'test_bend' }
+  ];
 
-//   beforeEach(() => {
-//     fixture = TestBed.createComponent(FiltersComponent);
-//     component = fixture.componentInstance;
-//     fixture.detectChanges();
-//   });
+  const testDisciplines: FilterItem[] = [
+    { id: 'id_discipline_1', name: 'discipline_1' },
+    { id: 'id_discipline_2', name: 'discipline_2' }
+  ];
 
-//   it('should create', () => {
-//     expect(component).toBeTruthy();
-//   });
-// });
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [
+        TranslateModule.forRoot(),
+        DxSelectBoxModule,
+        HttpClientTestingModule
+      ],
+      declarations: [FiltersComponent],
+      providers: [
+        {
+          provide: Store,
+          useFactory: () => ({
+            select: () => of(),
+            dispatch: () => {},
+            pipe: () => {}
+          })
+        },
+        UtilsService
+      ]
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(FiltersComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  using
+    .cases(
+      // undefined categories
+      [undefined, undefined, 0],
+      // empty categories
+      [[], undefined, 0],
+      // // valid categories
+      [testCategories, testCategories[0], testCategories.length]
+    )
+    .it(
+      'ngOnInit - categories',
+      (
+        expectedCategories,
+        expectedCurrentFitting,
+        expectedTranslationCalls
+      ) => {
+        // Because the component is created ngOnInit is called first by beforeEach.
+        // We need to reset the state for currentFitting.
+        (component as any).categories = undefined;
+        (component as any).currentFitting = undefined;
+
+        spyOn(
+          (component as any).utilsService,
+          'addFittingsCategories'
+        ).and.returnValue(expectedCategories);
+        spyOn((component as any).translateService, 'get').and.callThrough();
+
+        component.ngOnInit();
+
+        expect(component.categories).toBe(expectedCategories);
+        expect(component.currentFitting).toEqual(expectedCurrentFitting);
+
+        expect(
+          (component as any).utilsService.addFittingsCategories
+        ).toHaveBeenCalled();
+        expect((component as any).translateService.get).toHaveBeenCalledTimes(
+          expectedTranslationCalls
+        );
+      }
+    );
+
+  using
+    .cases(
+      // undefined disciplines
+      [undefined, undefined, undefined],
+      // empty disciplines
+      [[], undefined, undefined],
+      // valid disciplines
+      [testDisciplines, testDisciplines, testDisciplines[0]]
+    )
+    .it(
+      'ngOnInit - disciplines',
+      (inputDisciplines, expectedDisciplines, expectedCurrentDiscipline) => {
+        // Because the component is created ngOnInit is called first by beforeEach.
+        // We need to reset the state for disciplines.
+        (component as any).disciplines = undefined;
+        (component as any).currentDiscipline = undefined;
+
+        spyOnProperty(util, 'disciplines').and.returnValue(inputDisciplines);
+
+        component.ngOnInit();
+
+        expect(component.disciplines).toBe(expectedDisciplines);
+        expect(component.currentDiscipline).toEqual(expectedCurrentDiscipline);
+      }
+    );
+
+  using
+    .cases(
+      // undefined disciplines
+      [undefined, undefined, 0],
+      // undefined initial discipline
+      [undefined, testDisciplines[0], 1],
+      // the previous discipline is the same with the event discipline
+      [testDisciplines[0], testDisciplines[0], 0],
+      // the previous discipline is different than the event discipline
+      [testDisciplines[1], testDisciplines[0], 1]
+    )
+    .it(
+      'selectDiscipline',
+      (initialDiscipline, expectedCurrentDiscipline, expectedDispatchCalls) => {
+        // Because the component is created ngOnInit is called first by beforeEach.
+        // We need to reset the state for disciplines.
+        (component as any).currentDiscipline = initialDiscipline;
+
+        spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => {
+          return of(false);
+        });
+
+        const event = {
+          element: {
+            classList: fixture.debugElement.query(By.css('.input'))
+              .nativeElement.classList
+          },
+          itemData: expectedCurrentDiscipline
+        };
+        component.selectDiscipline(event);
+
+        expect(component.currentDiscipline).toEqual(expectedCurrentDiscipline);
+        expect((component as any).filtersStore.dispatch).toHaveBeenCalledTimes(
+          expectedDispatchCalls
+        );
+      }
+    );
+
+  using
+    .cases(
+      // undefined fitting
+      [undefined, undefined, 0],
+      // undefined initial fitting
+      [undefined, testCategories[0], 1],
+      // the previous fitting is the same with the event fitting
+      [testCategories[0], testCategories[0], 0],
+      // the previous fitting is different than the event fitting
+      [testCategories[1], testCategories[0], 1]
+    )
+    .it(
+      'selectFitting',
+      (initialFitting, expectedCurrentFitting, expectedDispatchCalls) => {
+        // Because the component is created ngOnInit is called first by beforeEach.
+        // We need to reset the state for current fitting.
+        (component as any).currentFitting = initialFitting;
+
+        spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => {
+          return of(false);
+        });
+
+        const event = {
+          element: {
+            classList: fixture.debugElement.query(By.css('.input'))
+              .nativeElement.classList
+          },
+          itemData: expectedCurrentFitting
+        };
+        component.selectFitting(event);
+
+        expect(component.currentFitting).toEqual(expectedCurrentFitting);
+        expect((component as any).filtersStore.dispatch).toHaveBeenCalledTimes(
+          expectedDispatchCalls
+        );
+      }
+    );
+
+  // using
+  //   .cases(
+  //     // undefined fitting
+  //     [undefined, undefined, 0],
+  //     // undefined initial fitting
+  //     [undefined, testCategories[0], 1],
+  //     // the previous fitting is the same with the event fitting
+  //     [testCategories[0], testCategories[0], 0],
+  //     // the previous fitting is different than the event fitting
+  //     [testCategories[1], testCategories[0], 1]
+  //   )
+  //   .fit(
+  //     'inputValueChangeforDisciplines',
+  //     (initialFitting, expectedCurrentFitting, expectedDispatchCalls) => {
+  //       // Because the component is created ngOnInit is called first by beforeEach.
+  //       // We need to reset the state for current fitting.
+  //       (component as any).currentFitting = initialFitting;
+
+  //       spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => {
+  //         return of(false);
+  //       });
+
+  //       const event = {
+  //         element: {
+  //           classList: fixture.debugElement.query(By.css('.input'))
+  //             .nativeElement.classList
+  //         },
+  //         itemData: expectedCurrentFitting
+  //       };
+  //       component.selectFitting(event);
+
+  //       expect(component.currentFitting).toEqual(expectedCurrentFitting);
+  //       expect((component as any).filtersStore.dispatch).toHaveBeenCalledTimes(
+  //         expectedDispatchCalls
+  //       );
+  //     }
+  //   );
+});

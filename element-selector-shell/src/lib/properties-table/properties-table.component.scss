@@ -45,6 +45,7 @@
   align-items: stretch;
   display: flex;
   flex-direction: column;
+  position: relative;
 }
 .property-flex {
   flex: 1;
@@ -59,9 +60,6 @@
 }
 
 ::ng-deep .selectable-property {
-  .dx-scrollable-wrapper {
-    height: calc(100% - 29px) !important;
-  }
   .dx-state-hover {
     border: 1px solid $col_trimble_blue_mid;
   }
@@ -174,4 +172,11 @@
 .dx-list .dx-empty-message {
   white-space: normal;
   width: 100%;
+}
+
+.loading-selectable-properties {
+  position: absolute !important;
+  z-index: 1;
+  width: 100%;
+  top: 50px;
 }
