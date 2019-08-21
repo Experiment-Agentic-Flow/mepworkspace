@@ -2,6 +2,7 @@ import { TakeoffAction, TakeoffActionTypes } from './takeoff.actions';
 import { TakeoffViewModel } from './models/takeoff-model';
 import { CanvasCommand } from './models/canvasCommand';
 import { AuditTrailRecord } from './interfaces/canvasObjects';
+import notify from 'devextreme/ui/notify';
 
 /**
  * Interface for the 'Takeoff' data used in
@@ -182,6 +183,14 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
       const existingIdx = state.list.findIndex(x => x.itemId === action.payload.payload.groupId);
       const existingTakeoff = [...state.list];
 
+      if(existingIdx >= 0) { 
+        // This action triggers twice on deletion, once before and once after the item is deleted.  
+        // This check only displays the message once, when we have the item to be deleted info.
+        let size = existingTakeoff[existingIdx].secondaryPayload.sizeId;
+        let itemName = existingTakeoff[existingIdx].secondaryPayload.itemName;
+        
+        notify(itemName + ', size ' + size + ' successfully removed from takeoff.', 'success', 2000);
+      }
 
       if (existingIdx !== -1) {
         existingTakeoff.splice(existingIdx, 1);
@@ -200,6 +209,7 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
         footerPriceTotal: sumPriceTotal,
         footerLaborTotal: sumLaborTotal
       };
+      
     }
   }
   return state;

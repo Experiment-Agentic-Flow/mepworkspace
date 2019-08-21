@@ -42,7 +42,13 @@
 </div>
 
 <dx-popup [width]="400" [height]="160" [showTitle]="true" [title]="modalTitle" [dragEnabled]="false" [shading]="true"
-  [closeOnOutsideClick]="false" [(visible)]="popupVisible" id="mdlSwitchRateType" [showCloseButton]="false">
+  [closeOnOutsideClick]="false" [(visible)]="popupVisible" id="mdlSwitchRateType" [showCloseButton]="false"
+  [elementAttr]="{ class: 'breakdown-popup'}" titleTemplate="title">
+
+  <div class="crewrate-popup-title" *dxTemplate="let data of 'title'">
+    {{modalTitle}}
+  </div>
+
   <div *dxTemplate="let data of 'content'">
     <mep-switch-rate (cancelSwitch)="cancelRateSwitch($event)" (switchRate)="switchLaborRate($event)"
       [showBlended]="true"></mep-switch-rate>

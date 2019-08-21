@@ -71,7 +71,7 @@
                     *ngIf="panelCostCenters.isAdding" 
                     style="max-width: 150px; margin: 2px"
                     [maxLength]="maxCostCenterNameLength + 1"
-                    [textInput]="costCenterInput" placeHolder="" [isCssMedium]="true" showError="false"
+                    [textInput]="costCenterInput" placeHolder="" [isCssMedium]="true"
                     (initialized)="panelCostCentersEditor.autoFocus(true)"
                     (editingComplete)="addCostCenter()"
                     (focusout)="onCostCenterEditorFocusOut()">
