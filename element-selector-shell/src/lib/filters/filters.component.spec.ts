@@ -19,6 +19,7 @@ import { UtilsService } from 'libs/es/util/src/lib/utils-service';
 describe('FiltersComponent', () => {
   let component: FiltersComponent;
   let fixture: ComponentFixture<FiltersComponent>;
+  let inputElement: any;
 
   const testCategories: FilterItem[] = [
     { id: 'id_coupling', name: 'test_coupling' },
@@ -52,6 +53,10 @@ describe('FiltersComponent', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(FiltersComponent);
+    // Create the input element. Use a copy of it.
+    inputElement = Object.assign(
+      fixture.debugElement.query(By.css('.input')).nativeElement
+    );
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -155,8 +160,7 @@ describe('FiltersComponent', () => {
 
         const event = {
           element: {
-            classList: fixture.debugElement.query(By.css('.input'))
-              .nativeElement.classList
+            classList: inputElement.classList
           },
           itemData: expectedCurrentDiscipline
         };
@@ -188,13 +192,12 @@ describe('FiltersComponent', () => {
         (component as any).currentFitting = initialFitting;
 
         spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => {
-          return of(false);
+          return of(true);
         });
 
         const event = {
           element: {
-            classList: fixture.debugElement.query(By.css('.input'))
-              .nativeElement.classList
+            classList: inputElement.classList
           },
           itemData: expectedCurrentFitting
         };
@@ -207,41 +210,45 @@ describe('FiltersComponent', () => {
       }
     );
 
-  // using
-  //   .cases(
-  //     // undefined fitting
-  //     [undefined, undefined, 0],
-  //     // undefined initial fitting
-  //     [undefined, testCategories[0], 1],
-  //     // the previous fitting is the same with the event fitting
-  //     [testCategories[0], testCategories[0], 0],
-  //     // the previous fitting is different than the event fitting
-  //     [testCategories[1], testCategories[0], 1]
-  //   )
-  //   .fit(
-  //     'inputValueChangeforDisciplines',
-  //     (initialFitting, expectedCurrentFitting, expectedDispatchCalls) => {
-  //       // Because the component is created ngOnInit is called first by beforeEach.
-  //       // We need to reset the state for current fitting.
-  //       (component as any).currentFitting = initialFitting;
+  using
+    .cases(
+      // existing discipline
+      [testDisciplines[0].name, 1],
+      // different discipline
+      ['testDiscipline', 1]
+    )
+    .it(
+      'inputValueChangeforDisciplines',
+      (targetValue, adjustEventClassList) => {
+        // Use test disciplines input.
+        (component as any).disciplines = testDisciplines;
 
-  //       spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => {
-  //         return of(false);
-  //       });
+        const event = {
+          element: {
+            classList: inputElement.classList
+          },
+          event: {
+            target: {
+              value: targetValue
+            }
+          }
+        };
 
-  //       const event = {
-  //         element: {
-  //           classList: fixture.debugElement.query(By.css('.input'))
-  //             .nativeElement.classList
-  //         },
-  //         itemData: expectedCurrentFitting
-  //       };
-  //       component.selectFitting(event);
+        spyOn(document, 'querySelector').and.callFake(() => {
+          return inputElement;
+        });
 
-  //       expect(component.currentFitting).toEqual(expectedCurrentFitting);
-  //       expect((component as any).filtersStore.dispatch).toHaveBeenCalledTimes(
-  //         expectedDispatchCalls
-  //       );
-  //     }
-  //   );
+        component.inputValueChangeforDisciplines(event);
+
+        console.log(event.element.classList);
+
+        const expectedLength =
+          event.element.classList.length - 1 + adjustEventClassList;
+
+        expect(component.currentDisciplineEvent.length).toEqual(expectedLength);
+        expect(component.dropdownContentDiscipline.length).toEqual(
+          expectedLength
+        );
+      }
+    );
 });

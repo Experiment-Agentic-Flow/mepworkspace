@@ -120,7 +120,7 @@ export class FiltersComponent implements OnInit, AfterViewInit {
     }
   }
 
-  inputValueChangeforDisciplines(event) {
+  inputValueChangeforDisciplines(event: any) {
     this.currentDisciplineEvent = event.element.classList;
     this.currentDisciplineEvent.remove(util.hideClearButton);
 
@@ -131,6 +131,7 @@ export class FiltersComponent implements OnInit, AfterViewInit {
     const startsWith = this.disciplines.some(a =>
       a.name.toUpperCase().startsWith(event.event.target.value.toUpperCase())
     );
+
     if (startsWith) {
       this.currentDisciplineEvent.remove(util.redMarginDropdown);
       this.dropdownContentDiscipline.remove(
@@ -146,7 +147,7 @@ export class FiltersComponent implements OnInit, AfterViewInit {
     }
   }
 
-  inputValueChangeforFittings(event) {
+  inputValueChangeforFittings(event: any) {
     this.currentFittingEvent = event.element.classList;
     this.dropdownContentFitting = document.querySelector(
       util.dropdownContent
