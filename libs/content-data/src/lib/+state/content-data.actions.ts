@@ -40,11 +40,11 @@ export class RowItemSelected implements Action {
 
 export class OnAddNewBDItem implements Action {
   readonly type = ContentDataActionTypes.OnAddNewBDItem;
+  constructor(public payload: string) { }
 }
 
 export class NewBDItemAdded implements Action {
   readonly type = ContentDataActionTypes.NewBDItemAdded;
-  constructor(public payload: string) { }
 }
 
 export class OnAddNewBDItemError implements Action {
