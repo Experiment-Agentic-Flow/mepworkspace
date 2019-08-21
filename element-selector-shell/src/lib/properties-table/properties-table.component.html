@@ -1,6 +1,12 @@
-<div class="row no-wrap">
+<div class="row no-wrap no-margin">
   <div
-    class="property-container"
+    class="property-container padding-left-10 no-padding-right"
+    [ngClass]="{
+      ' col-4 ': properties.length >= 3 && i == 0,
+      ' col-8 ': properties.length < 3 && i == 0,
+      ' minw-260 ': i == 0,
+      ' property-flex minw-130 ': i > 0
+    }"
     *ngFor="let prop of properties; let i = index"
   >
     <label id="property{{ i }}" class="property-label">{{

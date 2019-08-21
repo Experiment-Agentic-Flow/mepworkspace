@@ -478,7 +478,6 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
   onRemove(event: any, propertyName: string, index: number) {
     this.selectDeselectElement(this.selectedItems[propertyName], propertyName);
     this.searchValuesMap[propertyName] = event.value;
-    this.passFocus(index);
   }
 
   /**
