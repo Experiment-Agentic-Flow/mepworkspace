@@ -1,10 +1,22 @@
-import { Component, OnInit, ElementRef } from '@angular/core';
+import { Component, OnInit, ElementRef, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { TrialRequestError } from '@hcworkspace/persist';
+
+import "typescript/lib";
 
 export interface ClientVersion {
   Version: string;
   Environment: string;
+}
+
+export abstract class LocationProvider {
+  abstract getLocation(): Location;
+}
+
+@Injectable()
+export class WindowLocationProvider extends LocationProvider {
+  getLocation(): Location {
+    return window.location;
+  }
 }
 
 @Component({
@@ -13,26 +25,26 @@ export interface ClientVersion {
   styleUrls: ['./ui-version-banner.component.scss'],
   // Is this the right way to do this?  Relies on window which may not be available if pre-compiled.
   providers: [
-    { provide: Location, useValue: window.location }
+    { provide: LocationProvider, useValue: WindowLocationProvider }
   ]
 })
 export class UiVersionBannerComponent implements OnInit {
 
   constructor(
-    public _location: Location,
+    private _locationProvider: LocationProvider,
     private _httpClient: HttpClient,
     private _host: ElementRef) {
   }
 
   ngOnInit() {
     
-    if(this._location.hostname == "localhost") {
+    if(this._locationProvider.getLocation().hostname == "localhost") {
       this.client = { Environment: "local", Version: "none"};
       return;
     }
 
     this._httpClient
-      .get<ClientVersion>(`${this._location.origin}/version.json`)
+      .get<ClientVersion>(`${this._locationProvider.getLocation().origin}/version.json`)
       .subscribe(
         data => {
           this.client = data;
