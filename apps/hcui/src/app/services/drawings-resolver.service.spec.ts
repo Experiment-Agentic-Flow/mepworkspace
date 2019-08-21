@@ -83,7 +83,7 @@ describe('DrawingsResolverService', () => {
     spyOn(drawingsFacade, 'loadAllScales')
     spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('a', { a: true }));
     spyOnProperty(drawingsFacade, 'scalesLoaded$').and.returnValue(hot('a', { a: true }));
-    spyOnProperty(drawingsFacade, 'allDrawings$').and.returnValue(hot('a', { a: [{ isPhysicalDrawing: true }] }));
+    spyOnProperty(drawingsFacade, 'allDrawings$').and.returnValue(hot('a', { a: [{ isDigitalDrawing: true }] }));
 
     const route: ActivatedRouteSnapshot = <any>{};
 
@@ -108,7 +108,7 @@ describe('DrawingsResolverService', () => {
     spyOn(drawingsFacade, 'loadAll');
     spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('a', { a: true }));
     spyOnProperty(drawingsFacade, 'scalesLoaded$').and.returnValue(hot('a', { a: true }));
-    spyOnProperty(drawingsFacade, 'allDrawings$').and.returnValue(hot('a', { a: [ { isPhysicalDrawing: false}] }));
+    spyOnProperty(drawingsFacade, 'allDrawings$').and.returnValue(hot('a', { a: [ { isDigitalDrawing: false}] }));
 
     const route: ActivatedRouteSnapshot = <any>{};
     const expected$ = hot('(a|)', { a: true });
@@ -131,7 +131,7 @@ describe('DrawingsResolverService', () => {
     const drawingsFacade = TestBed.get(DrawingsFacade);
     spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('a', { a: true }));
     spyOnProperty(drawingsFacade, 'scalesLoaded$').and.returnValue(hot('a', { a: true }));
-    spyOnProperty(drawingsFacade, 'allDrawings$').and.returnValue(hot('a', { a: [{ isPhysicalDrawing: true }] }));
+    spyOnProperty(drawingsFacade, 'allDrawings$').and.returnValue(hot('a', { a: [{ isDigitalDrawing: true }] }));
 
     const route: ActivatedRouteSnapshot = <any>{};
 

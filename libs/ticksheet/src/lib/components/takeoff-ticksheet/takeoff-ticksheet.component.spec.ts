@@ -382,7 +382,7 @@ describe('TakeoffTicksheetComponent', () => {
       takeoffFacade.isTicksheetCollapsed$ = of(false);
 
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingsFacade.selectedDrawing$ = <any>of({ isPhysicalDrawing: true });
+      drawingsFacade.selectedDrawing$ = <any>of({ isDigitalDrawing: true });
       drawingsFacade.activeDrawingScale$ = of(undefined);
 
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
@@ -398,7 +398,7 @@ describe('TakeoffTicksheetComponent', () => {
       takeoffFacade.isTicksheetCollapsed$ = of(false);
 
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingsFacade.selectedDrawing$ = <any>of({ isPhysicalDrawing: true });
+      drawingsFacade.selectedDrawing$ = <any>of({ isDigitalDrawing: true });
       drawingsFacade.activeDrawingScale$ = <any>of({});
 
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
@@ -414,7 +414,7 @@ describe('TakeoffTicksheetComponent', () => {
       takeoffFacade.isTicksheetCollapsed$ = of(false);
 
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingsFacade.selectedDrawing$ = <any>of({ isPhysicalDrawing: true });
+      drawingsFacade.selectedDrawing$ = <any>of({ isDigitalDrawing: true });
       drawingsFacade.activeDrawingScale$ = <any>of(undefined);
 
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
@@ -508,7 +508,7 @@ describe('TakeoffTicksheetComponent', () => {
       // takeoffFacade.allTakeoff$ = of(<any>[]);
 
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingsFacade.selectedDrawing$ = of(<any>{ isPhysicalDrawing: true });
+      drawingsFacade.selectedDrawing$ = of(<any>{ isDigitalDrawing: true });
       drawingsFacade.activeDrawingScale$ = of(undefined);
 
       const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -530,7 +530,7 @@ describe('TakeoffTicksheetComponent', () => {
       // takeoffFacade.allTakeoff$ = of(<any>[]);
 
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingsFacade.selectedDrawing$ = of(<any>{ isPhysicalDrawing: true });
+      drawingsFacade.selectedDrawing$ = of(<any>{ isDigitalDrawing: true });
       drawingsFacade.activeDrawingScale$ = of(undefined);
 
       const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -552,7 +552,7 @@ describe('TakeoffTicksheetComponent', () => {
       // takeoffFacade.allTakeoff$ = of(<any>[]);
 
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingsFacade.selectedDrawing$ = of(<any>{ isPhysicalDrawing: false });
+      drawingsFacade.selectedDrawing$ = of(<any>{ isDigitalDrawing: false });
       drawingsFacade.activeDrawingScale$ = of(undefined);
 
       const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -692,7 +692,7 @@ describe('TakeoffTicksheetComponent', () => {
       //takeoffFacade.allTakeoff$ = of(<any>[]);
 
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingsFacade.selectedDrawing$ = of(<any>{ isPhysicalDrawing: true });
+      drawingsFacade.selectedDrawing$ = of(<any>{ isDigitalDrawing: true });
       drawingsFacade.activeDrawingScale$ = of(undefined);
 
       const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -714,7 +714,7 @@ describe('TakeoffTicksheetComponent', () => {
       //takeoffFacade.allTakeoff$ = of(<any>[]);
 
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingsFacade.allDrawings$ = of([<any>{ isPhysicalDrawing: false }]);
+      drawingsFacade.allDrawings$ = of([<any>{ isDigitalDrawing: false }]);
       drawingsFacade.selectedDrawing$ = of();
       drawingsFacade.activeDrawingScale$ = of(undefined);
 
@@ -736,7 +736,7 @@ describe('TakeoffTicksheetComponent', () => {
       // takeoffFacade.allTakeoff$ = of(<any>[]);
 
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingsFacade.allDrawings$ = of([<any>{ isPhysicalDrawing: true }]);
+      drawingsFacade.allDrawings$ = of([<any>{ isDigitalDrawing: true }]);
       drawingsFacade.selectedDrawing$ = of();
       drawingsFacade.activeDrawingScale$ = of(undefined);
 
@@ -756,7 +756,7 @@ describe('TakeoffTicksheetComponent', () => {
       // takeoffFacade.allTakeoff$ = of(<any>[]);
 
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingsFacade.allDrawings$ = of([<any>{ isPhysicalDrawing: false }]);
+      drawingsFacade.allDrawings$ = of([<any>{ isDigitalDrawing: false }]);
       drawingsFacade.selectedDrawing$ = of();
       drawingsFacade.activeDrawingScale$ = of(undefined);
 
@@ -850,7 +850,7 @@ describe('TakeoffTicksheetComponent', () => {
       // takeoffFacade.auditTrail$ = new BehaviorSubject(<any>[]);
 
       // const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      // drawingsFacade.selectedDrawing$ = of(<any>{ isPhysicalDrawing: false });
+      // drawingsFacade.selectedDrawing$ = of(<any>{ isDigitalDrawing: false });
       // drawingsFacade.activeDrawingScale$ = of(undefined);
       // drawingsFacade.allDrawings$ = of(<any>[]);
 
