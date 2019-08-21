@@ -1,8 +1,6 @@
 import { Component, OnInit, ElementRef, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 
-import "typescript/lib";
-
 export interface ClientVersion {
   Version: string;
   Environment: string;
