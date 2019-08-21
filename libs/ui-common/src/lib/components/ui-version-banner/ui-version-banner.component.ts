@@ -13,13 +13,13 @@ export interface ClientVersion {
   styleUrls: ['./ui-version-banner.component.scss'],
   // Is this the right way to do this?  Relies on window which may not be available if pre-compiled.
   providers: [
-    {provide: Location, useValue: window.location}
+    { provide: Location, useValue: window.location }
   ]
 })
 export class UiVersionBannerComponent implements OnInit {
 
   constructor(
-    private _location: Location,
+    public _location: Location,
     private _httpClient: HttpClient,
     private _host: ElementRef) {
   }
@@ -27,7 +27,7 @@ export class UiVersionBannerComponent implements OnInit {
   ngOnInit() {
     
     if(this._location.hostname == "localhost") {
-      this.createLabel({ Environment: "local", Version: "none"});
+      this.client = { Environment: "local", Version: "none"};
       return;
     }
 
@@ -35,19 +35,14 @@ export class UiVersionBannerComponent implements OnInit {
       .get<ClientVersion>(`${this._location.origin}/version.json`)
       .subscribe(
         data => {
-          if(data.Environment == "dev")
-            this.createLabel(data);
-          else
-            this.hide = true;
+          this.client = data;
+          this.hide = !this.showInEnvironments.includes(data.Environment);            
         },
         error => error.message
       );
   }
 
-  private createLabel(version: ClientVersion) {
-    this.version = `env: ${version.Environment} | ver: ${version.Version}`
-  }
-
   hide = false;
-  version: string;
+  showInEnvironments = "dev, stg"
+  client: ClientVersion;
 }
