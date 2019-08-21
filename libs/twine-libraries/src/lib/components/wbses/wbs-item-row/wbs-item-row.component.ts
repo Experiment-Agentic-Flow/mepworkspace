@@ -82,7 +82,7 @@ export class WbsItemRowComponent implements OnInit {
     return available;
   }
 
-  moreClicked(key: string){
+  moreClicked(key: string) {
     this.onMoreMenu.emit(key);
   }
 
@@ -102,7 +102,7 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   //Deleting wbs
-  deleteWbsTypes() {}
+  deleteWbsTypes() { }
 
   //Enable or disable delete button in the popup
   get deleteButtonDisabled() {
@@ -356,11 +356,35 @@ export class WbsItemRowComponent implements OnInit {
     return this.wbs.isNewParentWbs;
   }
 
+  getBackgroundColor(levelNo: number): string {
+    if (this.isNewRow) {
+      return 'white';
+    }
+    else {
+      switch (levelNo) {
+        case 1:
+          return '#E0E0E0';
+        case 2:
+          return '#E5E5E5';
+        case 3:
+          return '#E8E8E8';
+        case 4:
+          return '#F0F0F0';
+        case 5:
+          return '#F5F5F5';
+        case 6:
+          return '#F8F8F8';
+        case 7:
+          return '#FFFFFF';
+      }
+    }
+  }
+
   get getColor() {
     if (this.isNewRow) {
       return 'white';
     } else {
-      return '#eaeaef';
+      return this.getBackgroundColor(this.wbsLevel.levelNo);
     }
   }
 
@@ -390,7 +414,7 @@ export class WbsItemRowComponent implements OnInit {
 
   getPaddingBasedOnLevels(levelNo: number): number {
     let indexLevelNo = levelNo + 1;
-    return indexLevelNo * 7;
+    return indexLevelNo * 5;
   }
 }
 
