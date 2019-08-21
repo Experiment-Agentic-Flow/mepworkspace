@@ -7,13 +7,32 @@
       prop.translationKey | translate
     }}</label>
     <dx-text-box
+      id="text-box{{ i }}"
+      *ngIf="
+        selectedItems[prop.propertyName] === undefined ||
+        selectedItems[prop.propertyName].displayValue === undefined
+      "
       valueChangeEvent="keyup"
       (onValueChanged)="onTxtBoxChange($event, prop.propertyName)"
       [showClearButton]="true"
-      (onEnterKey)="onTextBoxEnterKey(i)"
+      (onEnterKey)="onEnterPress(i)"
       [(value)]="searchValuesMap[prop.propertyName]"
+      (onFocusOut)="trySelectOnTextBox(i)"
+      (onKeyDown)="keyDownEvent($event, i)"
+    ></dx-text-box>
+    <dx-text-box
+      *ngIf="
+        selectedItems[prop.propertyName] !== undefined &&
+        selectedItems[prop.propertyName].displayValue !== undefined
+      "
+      [showClearButton]="true"
+      [value]="selectedItems[prop.propertyName].displayValue"
+      (click)="onSearchClick(prop.propertyName, i)"
+      valueChangeEvent="keyup"
+      (onValueChanged)="onRemove($event, prop.propertyName, i)"
     ></dx-text-box>
     <dx-list
+      id="property-list{{ i }}"
       class="selectable-property"
       [ngClass]="{
         'disable-search': isNotPlsSelected(prop.propertyName)
