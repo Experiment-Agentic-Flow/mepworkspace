@@ -14,6 +14,6 @@ export class EstimatesComponent {
   }
 
   createNavigation(){
-    this.router.navigate([`/estimates/create`]);
+    alert("TODO: Modal dialog to create estimate");
   }
 }
