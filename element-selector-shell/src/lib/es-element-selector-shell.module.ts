@@ -26,7 +26,7 @@ import {
   DxTreeViewModule
 } from 'devextreme-angular';
 import { SharedDataAccessMsdsModule } from '@contentselectorworkspacenew/shared/data-access-msds';
-
+import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 import { SharedButtonsModule } from '@contentselectorworkspacenew/shared/buttons';
 import {
   UtilsService,
@@ -41,6 +41,7 @@ export function HttpLoaderFactory(httpClient: HttpClient) {
   return new TranslateHttpLoader(httpClient, './assets/i18n/', '.json');
 }
 
+
 @NgModule({
   imports: [
     CommonModule,
@@ -52,6 +53,7 @@ export function HttpLoaderFactory(httpClient: HttpClient) {
     DxTextBoxModule,
     EsUtilModule,
     SharedButtonsModule,
+    SharedLoadingScreenModule,
     EffectsModule.forFeature([ESEffects]),
     StoreModule.forFeature('Filters', reducerFilters),
     StoreModule.forFeature('TreeView', reducerTreeView),

@@ -33,9 +33,12 @@
   display: flex;
   flex: 1;
   flex-direction: column;
+  position: relative;
 }
 
 .property-label {
+  z-index: 0 !important;
+  position: relative;
   margin-left: 5px;
   margin-right: 5px;
   height: 16px;
@@ -47,6 +50,8 @@
 }
 
 ::ng-deep .selectable-property {
+  z-index: 0 !important;
+  position: relative;
   .dx-state-hover {
     border: 1px solid $col_trimble_blue_mid;
   }
@@ -154,4 +159,23 @@
       background-color: rgba(191, 191, 191, 1);
     }
   }
+}
+
+::ng-deep .dx-scrollview-scrollbottom-indicator {
+  display: none;
+}
+
+::ng-deep .dx-scrollview-scrollbottom-text {
+  display: none;
+}
+
+.loading-selectable-properties {
+  position: absolute !important;
+  z-index: 1;
+  width: 100%;
+  top: 50px;
+}
+
+.hide-loading-selectable-properties {
+  display: none;
 }
