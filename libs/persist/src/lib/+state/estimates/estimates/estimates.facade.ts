@@ -1,21 +1,22 @@
 import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
-import { EstimatesState, Estimate, DuplicateEstimateViewModel } from './estimates.reducer';
+import { EstimatesState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
 import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate } from './estimates.actions';
 import { skipUntil, filter, tap } from 'rxjs/operators';
- 
+import { Estimate, DuplicateEstimateViewModel } from './models/estimate';
+
 
 @Injectable({
   providedIn: 'root'
 })
 export class EstimatesFacade {
-  
+
   loaded$ = this.store.pipe(select(estimatesQuery.getLoaded));
   allEstimates$ = this.store.pipe(select(estimatesQuery.getAllEstimates));
-  
+
   selectedEstimateId$ = this.store.select(estimatesQuery.getSelectedId);
-  
+
   selectedEstimates$ = this.store.pipe(select(estimatesQuery.getSelectedEstimate));
 
   selectedEstimateMeasurementSystem$ = this.store.pipe(select(estimatesQuery.getSelectedEstimateMeasurementSystem));

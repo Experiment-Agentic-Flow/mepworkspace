@@ -12,7 +12,7 @@ import { ItemVM } from "apps/twineui/src/app/viewModel/item";
 import { WbsVM } from "apps/twineui/src/app/viewModel/wbs";
 import { WbsTypeDto } from "libs/twine-persist/src/lib/wbses/models/wbstype.model"
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
-import { CostLibraryNameValidator } from "../../components/costlibraries/create/create.component";
+import { TextInputValidator } from "../../components/costlibraries/create/create.component";
 import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { CosttypeService } from 'libs/twine-persist/src/lib/costtypes/services/costtypes.service';
@@ -73,6 +73,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.library = new LibraryDataVM();
 
     this.costCenterInput.validatorKey = () => this.validateCostCenterInputKey();
+    this.costCenterInput.showError = false;
   }
 
   ngOnInit() {
@@ -402,9 +403,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   validateCostCenterInputKey(){
-    if (!CostLibraryNameValidator.validateNameKey(this.costCenterInput)) {
+    if (this.costCenterInput.value.length > CostCenterDto.constraints.name.maxLength) {
+      this.costCenterInput.errorCode = 'FieldDataError_ChipNameMaxLength';
+      this.costCenterInput.errorArgs = { maxLength: CostCenterDto.constraints.name.maxLength };
       return false;
     }
+
     if (this.costCenterInput.dirty) {
       const ln = this.costCenterInput.value.toLowerCase();
       if (this.library.costCenters.any(p => p.name.toLowerCase() === ln)) {

@@ -123,7 +123,8 @@ export enum CANVAS_CALLBACK {
   completeLoadScreenCallBack = 'completeLoadScreenCallBack',
   unloadAnnotationsCallback = 'unloadAnnotationsCallback',
   annotationsLoadedCallback = 'annotationsLoadedCallback',
-  drawingLoadedCallback = 'drawingLoadedCallback'
+  drawingLoadedCallback = 'drawingLoadedCallback',
+  getCurrentRunCallBack = 'getCurrentRunCallBack'
 }
 
 export enum CANVAS_CALLBACK_TYPE {
