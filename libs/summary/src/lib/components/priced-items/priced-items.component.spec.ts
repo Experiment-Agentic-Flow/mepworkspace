@@ -11,7 +11,7 @@ import { By } from "@angular/platform-browser";
 import { LocaleService } from "@hcworkspace/share";
 import { PricedItemsOrderService } from "../../services/priced-items-order.service";
 import { PricedItemViewModel } from "./priced-item.view-model";
-import { hot } from "jasmine-marbles";
+import { hot, cold } from "jasmine-marbles";
 import { AuthFacade } from "@hcworkspace/persist";
 import { StateService } from "../../application-services/state.service";
 import { PriceUpdateStatus } from "../../models/price-update-status.enum";
@@ -60,7 +60,8 @@ describe('Priced items component', () => {
       updatePricedItemDiscountMultiplier(id, value) { },
       updatePricedItemNetPrice(id, value) { },
       updatePricedItemLaborHours(id, value) { },
-      updateSelectedPricedItems(ids) { }
+      updateSelectedPricedItems(ids) { },
+      saveSummary(){}
     };
 
     const localeFacade = <any>{
@@ -106,7 +107,7 @@ describe('Priced items component', () => {
 
     summaryFacade.summaryLoaded$ = new BehaviorSubject(false);
     summaryFacade.summary$ = new BehaviorSubject(<any>{ priceUpdateStatus: PriceUpdateStatus.Pending });
-
+    
     const fixture = TestBed.createComponent(PricedItemsComponent);
     const subject: PricedItemsComponent = fixture.componentInstance;
     
@@ -114,8 +115,7 @@ describe('Priced items component', () => {
     subject.showBusy$.subscribe(e => emits.push(e));
 
     fixture.detectChanges();
-    await fixture.whenStable();
-
+    
     expect(emits[0]).toBeTruthy();
 
     summaryFacade.summary$.next(<any>{ })
@@ -461,7 +461,6 @@ describe('Priced items component', () => {
       // Arrange
       const fixture = TestBed.createComponent(PricedItemsComponent);
       fixture.detectChanges();
-      await fixture.whenStable();
       const subject: PricedItemsComponent = fixture.componentInstance;
       
 
@@ -1087,27 +1086,33 @@ describe('Priced items component', () => {
       expect(summaryFacade.saveSummary).toHaveBeenCalledWith({ id: 'summary-1' });
     });
 
-    fit('should unsubscribe when the component is destroyed',async () => {
+    it('should unsubscribe when the component is destroyed',async () => {
 
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       
-      summaryFacade.summary$ = cold('ab', { a: { id: 'summary-1' }, b: { id: 'summary-1' } });
+      summaryFacade.summary$ = hot('ab', { a: { id: 'summary-1' }, b: { id: 'summary-1' } });
 
       let unsubscribeStub;
       const subscribe = summaryFacade.summary$.subscribe;
-      
-      spyOn(summaryFacade.summary$, 'subscribe').and.callFake(next => {
+
+      // intercept call to summaryFacade.summary$ subscribe and return our own subscription rather than the private subscription in the component
+      const summarySpy = spyOn(summaryFacade.summary$, 'subscribe').and.callFake(next => {
         console.log('summary facade subscribe');
         const sub = subscribe.call(summaryFacade.summary$, next);
         unsubscribeStub = spyOn(sub, 'unsubscribe');
         return sub;
       });
 
+      // instantiate the component but don't render the component UI yet as we have a second subscription to summary$ which means that the subscription returned above gets replaced
       const fixture = TestBed.createComponent(PricedItemsComponent);
+
+      // reset the spy so when we render the component UI the un-intercepted version of the subscribe method is called and we can preserve our subscription to make sure it gets unsubscribed
+      summarySpy.and.callThrough();
+      
       const subject = fixture.componentInstance;
 
+      // 
       fixture.detectChanges();
-      await fixture.whenStable();
       
       subject.ngOnDestroy();
 
@@ -1119,7 +1124,6 @@ describe('Priced items component', () => {
     it('should filter the grid to show only rows missing information when the show these items link is clicked',async () => {
       const fixture = TestBed.createComponent(PricedItemsComponent)
       fixture.detectChanges();
-      await fixture.whenStable();
       const filterSpy = spyOn(fixture.componentInstance.dataGrid.instance, 'filter');
 
       const warningBox = fixture.debugElement.query(By.css('mep-missing-information-warning-box'));
@@ -1140,7 +1144,6 @@ describe('Priced items component', () => {
     it('should clear the filter when show all items link is clicked', async () => {
       const fixture = TestBed.createComponent(PricedItemsComponent);
       fixture.detectChanges();
-      await fixture.whenStable();
       const clearFilterSpy = spyOn(fixture.componentInstance.dataGrid.instance, 'clearFilter');
 
       const warningBox = fixture.debugElement.query(By.css('mep-missing-information-warning-box'));
@@ -1156,8 +1159,7 @@ describe('Priced items component', () => {
       const fixture = TestBed.createComponent(PricedItemsComponent)
       
       fixture.detectChanges();
-      await fixture.whenStable();
-
+      
       const summaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.applyPricingUpdate = jasmine.createSpy('applyPricingUpdate');
       const filterSpy = spyOn(fixture.componentInstance.dataGrid.instance, 'filter');
@@ -1327,7 +1329,6 @@ describe('Priced items component', () => {
     it('should clear any current grouping when it emits', async () => {
       const fixture = TestBed.createComponent(PricedItemsComponent);
       fixture.detectChanges();
-      await fixture.whenStable();
       fixture.componentInstance.dataGrid.instance.clearGrouping = jasmine.createSpy('clearGrouping');
 
       fixture.componentInstance.pickedGroups$.next(['someColumn']);
@@ -1339,7 +1340,6 @@ describe('Priced items component', () => {
       const fixture = TestBed.createComponent(PricedItemsComponent);
       const columnOptionsSpy = jasmine.createSpy('columnOption');
       fixture.detectChanges();
-      await fixture.whenStable();
       fixture.componentInstance.dataGrid.instance.columnOption = columnOptionsSpy;
       fixture.componentInstance.pickedGroups$.next(['firstColumn', 'secondColumn']);
 
