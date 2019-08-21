@@ -4,7 +4,7 @@
 
 import { TestBed } from '@angular/core/testing';
 import { UserConfig } from './user-config';
-import { Params } from '@angular/router';
+import { Params, UrlHandlingStrategy } from '@angular/router';
 
 let userConfig: any;
 
@@ -32,7 +32,7 @@ describe('UserConfig', () => {
   });
 
   it('Set parameters, empty list', () => {
-    const params: Params = [];
+    const params: URL = new URL(window.location.href);
     spyOn(UserConfig as any, 'getParameterByName').and.returnValues('bearer');
     UserConfig.setParameters(params);
     expect((UserConfig as any).getParameterByName).toHaveBeenCalledTimes(1);
@@ -46,27 +46,29 @@ describe('UserConfig', () => {
 
   it('Set parameters', () => {
     spyOn(UserConfig as any, 'getParameterByName').and.returnValues('test');
-    const params = {
-      trimble_id: 'test_trimble',
-      system_types: 'test_system_type1,test_system_type2',
-      access_token: 'test',
-      category: 'TEST_CATEGORY',
-      region: 'test_region',
-      username: 'test_user_name',
-      language: 'test_language',
-      service_address: 'http/test'
-    };
 
+    let params = new URL('adsada');
+    // const params = {
+    //   trimble_id: 'test_trimble',
+    //   system_types: 'test_system_type1,test_system_type2',
+    //   access_token: 'test',
+    //   category: 'TEST_CATEGORY',
+    //   region: 'test_region',
+    //   username: 'test_user_name',
+    //   language: 'test_language',
+    //   service_address: 'http/test'
+    // };
+    params.searchParams.set('UserConfig.trimble_Id', 'id_test');
+    params.searchParams.set('UserConfig.system_types', '[test_system_type1,test_system_type2]');
+    params.searchParams.set('UserConfig.category', 'category_test');
+    params.searchParams.set('UserConfig.region', 'region_test');
+    params.searchParams.set('UserConfig.language', 'language_test');
     UserConfig.setParameters(params);
     expect((UserConfig as any).getParameterByName).toHaveBeenCalledTimes(1);
-    expect(UserConfig.trimbleId).toEqual(params.trimble_id);
-    expect(UserConfig.systemTypes).toEqual([
-      'test_system_type1',
-      'test_system_type2'
-    ]);
-    expect(UserConfig.category).toEqual(params.category);
-    expect(UserConfig.region).toEqual(params.region);
-    expect(UserConfig.language).toEqual('test_language');
-    expect(UserConfig.accessToken).toEqual('test');
+    expect(UserConfig.trimbleId).toEqual(params.searchParams.get('trimble_id'));
+    expect(UserConfig.systemTypes).toEqual(params.searchParams.get('system_types'));
+    expect(UserConfig.category).toEqual(params.searchParams.get('category'));
+    expect(UserConfig.region).toEqual(params.searchParams.get('region'));
+    expect(UserConfig.language).toEqual(params.searchParams.get('language'));
   });
 });
