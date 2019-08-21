@@ -52,7 +52,7 @@ describe('ParentnavComponent', () => {
     });
   }));
 
-  fit('should hide back button on estimates', fakeAsync(() => {
+  it('should hide back button on estimates', fakeAsync(() => {
     const router: Router = TestBed.get(Router);
 
     router.navigate(['/estimates']).then(() => {
