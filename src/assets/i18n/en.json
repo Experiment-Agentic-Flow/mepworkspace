@@ -1,10 +1,8 @@
 {
-  "Buttons": {
-    "draw": "Draw",
-    "place": "Place",
-    "edit": "Edit",
-    "cancel": "Cancel"
-  },
+  "draw": "Draw",
+  "place": "Place",
+  "edit": "Edit",
+  "cancel": "Cancel",
   "Filters": {
     "discipline": "Discipline",
     "fittings": "Fittings",
