@@ -1,24 +1,22 @@
-<div class="body-class">
-  <div class="container-fluid">
-    <app-filters></app-filters>
-    <div class="row">
-      <div class="col-3 minw-250 no-margin-right">
-        <app-tree-view></app-tree-view>
-      </div>
-      <div class="col no-margin-left margin-right">
-        <app-properties-table></app-properties-table>
-      </div>
-    </div>
-
-    <app-ok-cancel-buttons
-      [primaryButtonTextName]="primaryButtonTextName"
-      [secondaryButtonTextName]="secondaryButtonTextName"
-      [primaryButtonEnableState]="enablePrimaryButton"
-      [parsedSerializedValue]="serializedOutput"
-      [boundObjectName]="boundObjectName"
-      [boundMethodNamePrimaryButton]="boundMethodNamePrimaryButton"
-      [boundMethodNameSecondaryButton]="boundMethodNameSecondaryButton"
-    >
-    </app-ok-cancel-buttons>
+<div class="body-class container-padding">
+  <app-filters class="filter-list"></app-filters>
+  <div class="selectable-properties">
+    <app-tree-view
+      class="tree-view-column minw-250 tree-view no-padding-left no-padding-right"
+    ></app-tree-view>
+    <app-properties-table
+      class="properties-table-column properties-table no-padding-left no-padding-right"
+    ></app-properties-table>
   </div>
+  <app-ok-cancel-buttons
+    class="selector-buttons"
+    [primaryButtonTextName]="primaryButtonTextName"
+    [secondaryButtonTextName]="secondaryButtonTextName"
+    [primaryButtonEnableState]="enablePrimaryButton"
+    [parsedSerializedValue]="serializedOutput"
+    [boundObjectName]="boundObjectName"
+    [boundMethodNamePrimaryButton]="boundMethodNamePrimaryButton"
+    [boundMethodNameSecondaryButton]="boundMethodNameSecondaryButton"
+  >
+  </app-ok-cancel-buttons>
 </div>
