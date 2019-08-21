@@ -46,7 +46,7 @@ describe('UserConfig', () => {
 
   it('Set parameters', () => {
     spyOn(UserConfig as any, 'getParameterByName').and.returnValues('test');
-    let params = new URL('adsada');
+    let params = new URL('test');
     params.searchParams.set('UserConfig.trimble_Id', 'id_test');
     params.searchParams.set('UserConfig.system_types', '[test_system_type1,test_system_type2]');
     params.searchParams.set('UserConfig.category', 'category_test');
