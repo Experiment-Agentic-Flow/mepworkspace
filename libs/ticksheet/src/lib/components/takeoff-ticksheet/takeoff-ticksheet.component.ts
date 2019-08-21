@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
 import { takeWhile, map, withLatestFrom, filter, switchMap } from 'rxjs/operators';
-import { combineLatest, Observable } from 'rxjs';
+import { combineLatest, Observable, of } from 'rxjs';
 
 import {
   ToolsService,
@@ -26,8 +26,7 @@ import {
   CreateJobItemModel,
   CustomSizeData,
   TakeoffFacade,
-  TakeoffViewModel,
-  TakeoffService,
+  TakeoffViewModel
 } from '@hcworkspace/persist';
 import { ContentDataService } from '@hcworkspace/content-data';
 
@@ -130,8 +129,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     private picklistFacade: PicklistsFacade,
     private drawingsFacade: DrawingsFacade,
     private takeoffFacade: TakeoffFacade,
-    private hotkeysService: HotkeysService,
-    private takeoffService: TakeoffService
+    private hotkeysService: HotkeysService
   ) {
   }
 
@@ -203,9 +201,21 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       this.monitorTicksheetCollapse();
     }
 
-    this.showUploadDrawing$ = combineLatest([this.selectedEstimates$, this.allTakeoff$]).pipe(
-      switchMap(([estimate, _]) => this.takeoffService.getAllTakeoffByDrawingId(estimate.id)),
-      map((noDrawingTakeoff) => this.enableOST || noDrawingTakeoff.length === 0));
+    // if the user is doing on screen takeoff always show the upload drawings.  if the user has 
+    // chosen to do drawing-less takeoff show upload drawing ONLY if they have not done any takeoff
+    this.showUploadDrawing$ = this.takeoffFacade.auditTrail$.pipe(
+      takeWhile(() => this.alive),
+      watch('showUploadDrawing', 500),
+      switchMap( (auditTrail) => {
+        if (this.enableOST) {
+          return of(true);
+        }
+        if (auditTrail && auditTrail.length > 0) {
+          return of(false);
+        }
+        return of(true);
+      })
+    )
 
     this.bindHotkeys();
   }
