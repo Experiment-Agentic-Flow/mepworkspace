@@ -1,6 +1,15 @@
 @import '../../../../../shared/styles/colors.scss';
 
-.marginTop .dx-fieldset .dx-field {
+.margin-bt-4 {
+  margin-bottom: 4px !important;
+}
+.dx-field {
+  margin: 0;
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  min-height: 0px;
+
   ::ng-deep.dx-selectbox {
     width: 220px;
     height: 24px;
@@ -33,17 +42,13 @@
   }
 
   ::ng-deep.dx-field-label {
-    height: 16px;
-    width: 51px;
+    height: 100%;
+    width: 50px;
     color: $col_black;
     font-family: 'Segoe UI', sans-serif;
     font-size: 12px;
     line-height: 16px;
-    align-self: center;
     padding: 0px;
-    margin-top: 3px;
-    margin-left: 2px;
-    align-content: center;
   }
 
   ::ng-deep.dx-texteditor-input {
@@ -109,7 +114,7 @@
   }
 }
 
-div.dx-fieldset {
+<<<<<<< head div.dx-fieldset {
   margin-top: 8px;
   margin-bottom: 0px;
   margin-right: 0px;
@@ -121,7 +126,7 @@ div.marginTop {
   margin-top: 24px;
 }
 
-::ng-deep.dx-dropdownlist-popup-wrapper.dx-popup-wrapper {
+=======>>>>>>>dev ::ng-deep.dx-dropdownlist-popup-wrapper.dx-popup-wrapper {
   .dx-empty-message:last-of-type {
     border-bottom: none;
     padding: 0px;
@@ -179,13 +184,15 @@ div.marginTop {
 }
 
 ::ng-deep.dx-field-label {
-  margin-top: 3px;
-  margin-left: 2px;
   align-content: center;
   align-self: center;
   width: 100px !important;
   font-size: 12px;
   font-family: 'Segoe UI', sans-serif;
+}
+
+::ng-deep .dx-field-value:not(.dx-switch):not(.dx-checkbox):not(.dx-button) {
+  width: 100%;
 }
 
 ::ng-deep .dx-field-value:not(.dx-widget)::after > .dx-widget::after {
