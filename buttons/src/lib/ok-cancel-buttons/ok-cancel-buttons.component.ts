@@ -9,6 +9,7 @@ import {
   OnChanges
 } from '@angular/core';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-ok-cancel-buttons',
@@ -25,16 +26,22 @@ export class OkCancelButtonsComponent implements OnInit {
   @Input() boundMethodNamePrimaryButton = '';
   @Input() boundMethodNameSecondaryButton = '';
 
-
-  constructor() { }
+  constructor(private translate: TranslateService) {
+    translate.addLangs(['en']);
+    translate.setDefaultLang('en');
+    const browserLang = translate.getBrowserLang();
+    translate.use(
+      browserLang.match(/en/) ? browserLang : translate.getDefaultLang()
+    );
+  }
   ngOnInit() {
     if (UserConfig.trimbleId) {
-      this.primaryButtonTextName = 'Edit';
+      this.primaryButtonTextName = 'edit';
     } else {
       if (UserConfig.category === 'Flowpath') {
-        this.primaryButtonTextName = 'Draw';
+        this.primaryButtonTextName = 'draw';
       } else {
-        this.primaryButtonTextName = 'Place';
+        this.primaryButtonTextName = 'place';
       }
     }
   }
