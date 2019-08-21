@@ -6,12 +6,14 @@ export interface ClientVersion {
   Environment: string;
 }
 
-export abstract class LocationProvider {
+// NOTE: (ED - 082119)  Could use Twine's LocationProvider or WindowProvider
+// implementation at some point, if we ever promote it out of Twine libraries.
+export abstract class BannerLocationProvider {
   abstract getLocation(): Location;
 }
 
 @Injectable()
-export class WindowLocationProvider extends LocationProvider {
+export class WindowBannerLocationProvider extends BannerLocationProvider {
   getLocation(): Location {
     return window.location;
   }
@@ -23,15 +25,17 @@ export class WindowLocationProvider extends LocationProvider {
   styleUrls: ['./ui-version-banner.component.scss'],
   // Is this the right way to do this?  Relies on window which may not be available if pre-compiled.
   providers: [
-    { provide: LocationProvider, useValue: WindowLocationProvider }
+    { provide: BannerLocationProvider, useClass: WindowBannerLocationProvider }
   ]
 })
 export class UiVersionBannerComponent implements OnInit {
 
   constructor(
-    private _locationProvider: LocationProvider,
+    private _locationProvider: BannerLocationProvider,
     private _httpClient: HttpClient,
     private _host: ElementRef) {
+
+      console.log("LocationProvider:" + this._locationProvider)
   }
 
   ngOnInit() {
