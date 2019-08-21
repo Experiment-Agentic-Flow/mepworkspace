@@ -3,3 +3,4 @@
  */
 
 export * from './lib/shared-utils-user-config.module';
+export * from './lib/user-config';
