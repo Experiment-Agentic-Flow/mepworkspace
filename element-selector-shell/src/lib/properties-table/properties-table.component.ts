@@ -55,6 +55,10 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
 
   readonly noPropValue = '-';
   readonly emptyString = '';
+  readonly keyCodes = {
+    ArrowUp: 38,
+    ArrowDown: 40
+  };
 
   private measureUnitRegExMap: Map<MeasureUnit, any> = new Map<
     MeasureUnit,
@@ -478,11 +482,14 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Handle key up and donwn press propertylist
+   * Handle key up and donwn press for propertylists
    * @param event:any
    */
   keyDownEvent(event: any) {
-    if (event.event.keyCode === 40 || event.event.keyCode === 38) {
+    if (
+      event.event.keyCode === this.keyCodes.ArrowUp ||
+      event.event.keyCode === this.keyCodes.ArrowDown
+    ) {
       event.element.nextElementSibling.focus();
     }
   }
