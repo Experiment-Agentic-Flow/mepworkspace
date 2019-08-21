@@ -37,7 +37,7 @@ export class TreeViewComponent implements OnInit, OnDestroy {
     this.manufacturersSubscription = this.productsStore
       .pipe(select(fromESState.getManufacturers))
       .subscribe(data => {
-        data.map(manufacturer =>
+        data.forEach(manufacturer =>
           manufacturer.productLineList.sort((x, y) => {
             return x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
               ? -1
