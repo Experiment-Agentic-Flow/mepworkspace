@@ -149,23 +149,25 @@ export class FiltersComponent implements OnInit, AfterViewInit {
 
   inputValueChangeforFittings(event: any) {
     this.currentFittingEvent = event.element.classList;
+    this.currentFittingEvent.remove(util.hideClearButton);
+
     this.dropdownContentFitting = document.querySelector(
       util.dropdownContent
     ).classList;
-    this.currentFittingEvent.remove(util.hideClearButton);
-    if (
-      this.categories.some(a =>
-        a.name.toUpperCase().startsWith(event.event.target.value.toUpperCase())
-      ) === false
-    ) {
-      this.currentFittingEvent.add(util.redMarginDropdown);
-      this.dropdownContentFitting.add(
+
+    const startsWith = this.categories.some(a =>
+      a.name.toUpperCase().startsWith(event.event.target.value.toUpperCase())
+    );
+
+    if (startsWith) {
+      this.currentFittingEvent.remove(util.redMarginDropdown);
+      this.dropdownContentFitting.remove(
         util.redMarginDropdown,
         util.noTopMarginDropdown
       );
     } else {
-      this.currentFittingEvent.remove(util.redMarginDropdown);
-      this.dropdownContentFitting.remove(
+      this.currentFittingEvent.add(util.redMarginDropdown);
+      this.dropdownContentFitting.add(
         util.redMarginDropdown,
         util.noTopMarginDropdown
       );

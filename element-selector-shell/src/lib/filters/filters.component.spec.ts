@@ -251,4 +251,41 @@ describe('FiltersComponent', () => {
         );
       }
     );
+
+  using
+    .cases(
+      // starts with (remove)
+      [testCategories[0].name, -1],
+      // doesn't starts with (add)
+      ['testCategories', 1]
+    )
+    .it('inputValueChangeforFittings', (targetValue, adjustEventClassList) => {
+      // Use test disciplines input.
+      (component as any).categories = testCategories;
+
+      // Save the initial class list length for validations.
+      const initialClassListLength = inputElement.classList.length;
+
+      // Create the event.
+      const event = {
+        element: {
+          classList: inputElement.classList
+        },
+        event: {
+          target: {
+            value: targetValue
+          }
+        }
+      };
+
+      spyOn(document, 'querySelector').and.callFake(() => {
+        return inputElement;
+      });
+
+      component.inputValueChangeforFittings(event);
+
+      const expectedLength = initialClassListLength + adjustEventClassList;
+      expect(component.currentFittingEvent.length).toEqual(expectedLength);
+      expect(component.dropdownContentFitting.length).toEqual(expectedLength);
+    });
 });
