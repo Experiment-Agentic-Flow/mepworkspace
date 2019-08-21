@@ -84,7 +84,6 @@ export class PricedItemsComponent implements  OnDestroy {
     this.summarySubscription = this.summaryFacade.summary$.pipe(
       skip(1)).subscribe(summary => this.summaryFacade.saveSummary(summary));
   
-
     this.showBusy$ = combineLatest([this.summaryFacade.summaryLoaded$, this.summaryFacade.summary$.pipe(
       map(summary => summary.priceUpdateStatus === PriceUpdateStatus.Pending))]).pipe(
       map(([loaded, priceUpdatePending]) => priceUpdatePending || !loaded));
