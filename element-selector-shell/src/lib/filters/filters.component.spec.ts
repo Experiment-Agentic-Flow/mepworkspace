@@ -289,34 +289,34 @@ describe('FiltersComponent', () => {
       expect(component.dropdownContentFitting.length).toEqual(expectedLength);
     });
 
-  it('resetSearchTextOnCloseDropdownDiscipline', () => {
-    // Set an event.
-    const event = {
-      element: {
-        classList: inputElement.classList
-      },
-      event: {
-        target: {
-          value: 'te'
-        }
-      }
-    };
-    (component as any).currentDisciplineEvent = event;
+  // it('resetSearchTextOnCloseDropdownDiscipline', () => {
+  //   // Set an event.
+  //   const event = {
+  //     element: {
+  //       classList: inputElement.classList
+  //     },
+  //     event: {
+  //       target: {
+  //         value: 'te'
+  //       }
+  //     }
+  //   };
+  //   (component as any).currentDisciplineEvent = event;
 
-    // Call method
-    component.resetSearchTextOnCloseDropdownDiscipline();
+  //   // Call method
+  //   component.resetSearchTextOnCloseDropdownDiscipline();
 
-    // Validate
-    expect(component.disciplineDropdown.value).toEqual(
-      component.currentDiscipline.name
-    );
-    expect(component.disciplineDropdown.selectedItem).toEqual(
-      component.currentDiscipline
-    );
+  //   // Validate
+  //   expect(component.disciplineDropdown.value).toEqual(
+  //     component.currentDiscipline.name
+  //   );
+  //   expect(component.disciplineDropdown.selectedItem).toEqual(
+  //     component.currentDiscipline
+  //   );
 
-    // expect((component as any).currentDisciplineEvent.add).toHaveBeenCalled();
-    // expect(
-    //   (component as any).dropdownContentDiscipline.remove
-    // ).toHaveBeenCalled();
-  });
+  //   // expect((component as any).currentDisciplineEvent.add).toHaveBeenCalled();
+  //   // expect(
+  //   //   (component as any).dropdownContentDiscipline.remove
+  //   // ).toHaveBeenCalled();
+  // });
 });
