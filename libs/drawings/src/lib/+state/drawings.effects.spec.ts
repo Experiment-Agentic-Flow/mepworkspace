@@ -80,7 +80,7 @@ describe('DrawingsEffects', () => {
       const emissions = [];
       subject.loadDrawings$.subscribe(v => emissions.push(v));
 
-      expect(emissions).toEqual([new DrawingsLoaded(<any>jasmine.arrayContaining([{ id: 'A', isPhysicalDrawing: true }, { id: 'B', isPhysicalDrawing: true }]))]);
+      expect(emissions).toEqual([new DrawingsLoaded(<any>jasmine.arrayContaining([{ id: 'A', isDigitalDrawing: true }, { id: 'B', isDigitalDrawing: true }]))]);
     });
 
     it('should append the no drawing placeholder', () => {
@@ -101,7 +101,7 @@ describe('DrawingsEffects', () => {
           estimateId: 'estimate-id',
           name: 'No drawing',
           imagePath: 'data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg"%3E%3C/svg%3E',
-          isPhysicalDrawing: false,
+          isDigitalDrawing: false,
 
           order: 1000000 }]))
       ]);

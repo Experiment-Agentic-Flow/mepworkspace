@@ -1,6 +1,7 @@
 export const environment = {
     isUnitTestEnvironment : false,
     production : true,
+    showToasts: true,
     tpassUrl : "https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=",
     redirectUrl : "https://truest.trimble.com/login",
     clientIdQ : "&client_id=",
