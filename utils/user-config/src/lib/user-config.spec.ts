@@ -44,7 +44,7 @@ describe('UserConfig', () => {
     expect(UserConfig.systemTypes).toBeDefined();
   });
 
-  fit('Set parameters', () => {
+  it('Set parameters', () => {
     spyOn(UserConfig as any, 'getParameterByName').and.returnValues('test');
     const params = new URL('http://test.com/');
     params.searchParams.set('UserConfig.trimble_Id', 'id_test');
