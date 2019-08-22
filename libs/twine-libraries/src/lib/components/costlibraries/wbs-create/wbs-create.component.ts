@@ -89,7 +89,6 @@ export class WbsCreateComponent implements OnInit {
     });
 
     this.systemWbsesFacade.createdId$.subscribe(createdId => {
-      // TODO: Should navigate to wbs individual page
       if (createdId && this.load) {
         this.router.navigate([`/libraries/wbs/${createdId}`]);
       }
