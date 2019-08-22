@@ -22,6 +22,7 @@ export class WbsItemRowComponent implements OnInit {
   @Input() wbsLevel;
 
   @Output() onNewRow = new EventEmitter<string>();
+  @Output() isRowAdded = new EventEmitter<boolean>();
   @Output() onUpdatedRow = new EventEmitter<WbsVM>();
   @Output() onMoreMenu = new EventEmitter<string>();
   // childLevels to notify parent event (wbsItemsContainer)
@@ -85,6 +86,7 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   moreClicked(key: string) {
+    this.isRowAdded.emit(this.isNewRow);
     this.onMoreMenu.emit(key);
   }
 
