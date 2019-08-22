@@ -13,6 +13,7 @@
         [moreMenuItems]="moreMenuItems"
         (onMoreMenu)="moreClicked($event, level)"
         (childLevels)="childLevelsEventHander($event, level)"
+        (isRowAdded)="isAdded($event)"
       >
       </wbs-item-row>
     </div>
