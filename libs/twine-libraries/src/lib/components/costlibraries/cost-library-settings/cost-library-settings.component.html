@@ -59,8 +59,8 @@
                     </div>
                     <!-- But put label here -->
                     <div style="text-align: right; padding-top: 3px">
-                        <span style="margin-right: 5px" *ngIf="library.isOnline" i18n="Online@@CostLibrarySettingsComponent_SharingText1">Online</span>
-                        <span style="margin-right: 5px" *ngIf="!library.isOnline" i18n="Offline@@CostLibrarySettingsComponent_SharingText2">Offline</span>
+                        <span style="margin-right: 5px" *ngIf="library.isOnline" i18n="Online@@CostLibrarySettingsComponent_SharingText1" id="online-text">Online</span>
+                        <span style="margin-right: 5px" *ngIf="!library.isOnline" i18n="Offline@@CostLibrarySettingsComponent_SharingText2" id="online-text">Offline</span>
                     </div>
                 </div>
             </div>
@@ -105,8 +105,8 @@
                     </div>
                     <!-- But put label here -->
                     <div style="text-align: right; padding-top: 3px">
-                        <span style="margin-right: 5px" *ngIf="hasCostCenters" i18n="Enabled@@CostLibrarySettingsComponent_PricingText1">Enabled</span>
-                        <span style="margin-right: 5px" *ngIf="!hasCostCenters" i18n="Disabled@@CostLibrarySettingsComponent_PricingText2">Disabled</span>
+                        <span style="margin-right: 5px" *ngIf="hasCostCenters" i18n="Enabled@@CostLibrarySettingsComponent_PricingText1" id="enabled-text">Enabled</span>
+                        <span style="margin-right: 5px" *ngIf="!hasCostCenters" i18n="Disabled@@CostLibrarySettingsComponent_PricingText2" id="enabled-text">Disabled</span>
                     </div>
                 </div>
             </div>

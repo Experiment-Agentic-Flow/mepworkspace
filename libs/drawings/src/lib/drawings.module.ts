@@ -17,6 +17,7 @@ import {
   DxListModule,
   DxTextBoxModule,
   DxTooltipModule,
+  DxScrollViewModule,
 } from 'devextreme-angular';
 
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
@@ -56,6 +57,7 @@ export const drawingRoutes: Route[] = [
     DxLoadIndicatorModule,
     DxTemplateModule,
     DxPopupModule,
+    DxScrollViewModule,
     DxFileUploaderModule,
     DxListModule,
     DxSelectBoxModule,
