@@ -73,7 +73,9 @@ export class DataAccessMsdsService {
         `MEPInformation.data.category="${fitting.toLocaleUpperCase()}"&&MEPInformation.data.module="${discipline}"`
       )
     );
+    // tslint:disable-next-line: semicolon
   };
+
   constructor(private readonly httpClient: HttpClient) {}
 
   /**
