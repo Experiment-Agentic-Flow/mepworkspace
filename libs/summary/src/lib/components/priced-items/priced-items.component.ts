@@ -53,15 +53,16 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
   public expandedGroups: string[][] = [];
   public applyFilterWhen: any = { key: 'auto', name: 'Immediately' };
   public currentFilter = null;
+  public currentDate = Date.now();
 
   private readonly keyFieldName = 'id';
   private summarySubscription: Subscription;
   private pickedGroupsSubscription: Subscription;
   private gridStateKeySubscription: Subscription;
-  
+
   @ViewChild('pricedItemsGrid', { static: true }) dataGrid: DxDataGridComponent;
 
-  get currentDate() { return Date.now() }
+ // get currentDate() { return Date.now().toString() }
 
   get selectedPricedItems$() {
     return this.summaryFacade.selectedPricedItemIds$.pipe(distinctUntilChanged());
@@ -92,7 +93,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
     this.gridStateKeySubscription = this.stateService.userId$.pipe(
       map(userId => `priced-items-grid-user-state-${userId}`)
     ).subscribe(this.gridStateKey$);
-    
+
     this.pickedGroupsSubscription = this.pickedGroups$.subscribe(columns => {
       if(!this.dataGrid || !this.dataGrid.instance) { return; }
 
@@ -378,7 +379,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
           break;
         case "calculate":
           const value = this.itemTypeOrderService.getItemTypeIndex(options.value.itemType);
-          options.totalValue = value; 
+          options.totalValue = value;
           break;
       }
     }
