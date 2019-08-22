@@ -126,7 +126,6 @@ export class PricedItemsComponent implements  OnDestroy {
   
   
   ngOnDestroy() {
-    console.log(this.summarySubscription);
     if(this.summarySubscription) { this.summarySubscription.unsubscribe(); }
     if(this.gridStateKeySubscription) { this.gridStateKeySubscription.unsubscribe(); }
     if(this.pickedGroupsSubscription) { this.pickedGroupsSubscription.unsubscribe(); }
