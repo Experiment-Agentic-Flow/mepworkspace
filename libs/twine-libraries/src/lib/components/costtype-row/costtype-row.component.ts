@@ -359,6 +359,7 @@ export class CosttypeRowComponent implements OnInit {
   validateNameBlur(): boolean {
     if (!this.name.hasValue || this.name.value.trim() == '') {
        this.name.errorCode = 'FieldDataError_FieldIsRequired';
+       this.hasError.emit(true)
        return false;
      }
 
@@ -430,6 +431,9 @@ export class CosttypeRowComponent implements OnInit {
     if (this.isNewRow) {
       if((this.name.value == undefined && this.costTypeTemplate == undefined) || this.name.errorCode == 'FieldDataError_FieldIsRequired' || this.name.value.trim() == ''){
       this.onMoreMenu.emit(MoreKeys.Delete);
+    }
+    else if ((this.costTypeTemplate !== undefined && this.name.errorCode == 'FieldDataError_FieldIsRequired')){
+      return;
     }
     }
      else if (this.name.value || this.name.value.trim() == ''){
