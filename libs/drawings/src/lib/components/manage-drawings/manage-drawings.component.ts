@@ -16,6 +16,7 @@ export class ManageDrawingsComponent implements OnInit, AfterViewInit, OnDestroy
   public dataSource$: Observable<PhysicalDrawing[]>;
   private selectedEstimateIdSub: Subscription;
   private selectedEstimateId: BehaviorSubject<string>;
+  private newRowId;
 
   @ViewChild('physicalDrawingsGrid', { static: false }) dataGrid: DxDataGridComponent;
 
@@ -24,6 +25,7 @@ export class ManageDrawingsComponent implements OnInit, AfterViewInit, OnDestroy
 
   constructor(private stateService: StateService) {
     this.selectedEstimateId = new BehaviorSubject('');
+    this.dataSource$ = this.stateService.physicalDrawings$.pipe(map(pd => [...pd]));
   }
 
   ngOnInit() { }
@@ -33,7 +35,6 @@ export class ManageDrawingsComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   LoadDataGrid() {
-    this.dataSource$ = this.stateService.physicalDrawings$.pipe(map(pd => [...pd]));
     this.selectedEstimateIdSub = this.stateService.selectedEstimateId$.subscribe(value => this.selectedEstimateId.next(value));
     this.stateService.loadEstimate(this.selectedEstimateId.value);
   }
@@ -45,9 +46,14 @@ export class ManageDrawingsComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   onInitNewRow(e) {
-    e.data.id = Guid.create().toString();
+    this.newRowId = Guid.create().toString();
+    e.data.id = this.newRowId;
     e.data.name = 'New Drawing';
     e.data.code = '';
+  }
+
+  onRowInserted(e) {
+    this.dataGrid.focusedRowKey = this.newRowId;
   }
 
   // https://www.devexpress.com/Support/Center/Question/Details/T665541/datagrid-how-to-select-all-text-in-editor
@@ -64,7 +70,7 @@ export class ManageDrawingsComponent implements OnInit, AfterViewInit, OnDestroy
   onRowValidating(e) {
     const drawings: PhysicalDrawing[] = this.dataGrid.instance.getDataSource().items();
     for (let d of drawings) {
-      if (d.id !== e.oldData.id) {
+      if (e.oldData && d.id !== e.oldData.id) {
         if (e.newData.name) {
           if (e.newData.name === d.name && e.oldData.code === d.code) {
             e.isValid = false;

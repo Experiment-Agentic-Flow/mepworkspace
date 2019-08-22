@@ -9,8 +9,9 @@
 
   <div class="drawing-list-grid-holder">
     <dx-data-grid id="physicalDrawingsGrid" #physicalDrawingsGrid [dataSource]="dataSource$ | async"
-      showRowLines="true" [showBorders]="true" [allowColumnResizing]="true"
-      (onInitNewRow)="onInitNewRow($event)" (onEditorPreparing)="onEditorPreparing($event)" (onRowValidating)="onRowValidating($event)">
+      [showRowLines]="true" [showBorders]="true" [allowColumnResizing]="true" [focusedRowEnabled]="true" keyExpr="id"
+      (onInitNewRow)="onInitNewRow($event)" (onRowInserted)="onRowInserted($event)"
+      (onEditorPreparing)="onEditorPreparing($event)" (onRowValidating)="onRowValidating($event)">
 
       <dxo-filter-row [visible]="false" [applyFilter]="currentFilter"></dxo-filter-row>
       <dxo-scrolling mode="virtual"></dxo-scrolling>
@@ -18,28 +19,28 @@
 
       <!-- Column Definitions -->
       <dxi-column dataField="name" headerCellTemplate="drawingNameHeader" cellTemplate="defaultCell"
-        [allowEditing]="true" [cssClass]="'editable-cell'" width="200">
+        [allowEditing]="true" [cssClass]="'editable-cell'" [width]="200">
         <dxi-validation-rule type="required" message="Name is required"></dxi-validation-rule>
       </dxi-column>
 
       <dxi-column dataField="code" headerCellTemplate="drawingCodeHeader" cellTemplate="defaultCell"
-        [allowEditing]="true" [cssClass]="'editable-cell'" [width]="100" alignment="right">
+        [allowEditing]="true" [cssClass]="'editable-cell'" alignment="right" [width]="100">
         <dxi-validation-rule type="pattern" pattern="^[a-zA-Z0-9]*$" message="Code should be alphanumeric"></dxi-validation-rule>
       </dxi-column>
 
       <dxi-column caption="" [allowFiltering]="false" [allowSorting]="false" [allowResizing]="false"
-        cellTemplate="commandTemplate" editCellTemplate="commandEditTemplate" alignment="center" [width]="30">
-        <div *dxTemplate="let data of 'commandTemplate'">
-          <span style="padding:0; color:#b2b2b7; cursor:pointer; vertical-align:middle;" class="btn"
+        cellTemplate="trashTemplate" alignment="center" [width]="30">
+        <div *dxTemplate="let data of 'trashTemplate'">
+          <span style="padding:0; color:#b2b2b7; cursor:pointer; vertical-align:middle" class="btn"
             title="Delete Drawing" (click)="$event.stopPropagation(); deleteRow(data)">
-            <img style="padding-top:10px;" src="assets/images/delete_icon.png" id="deleteDrawingImage">
+            <img style="padding-top:10px" src="assets/images/delete_icon.png" id="deleteDrawingImage">
           </span>
         </div>
       </dxi-column>
 
       <!-- Column Header Templates -->
-      <div *dxTemplate="let cell of 'drawingNameHeader'" [attr.data-test-header]="cell.column.dataField">Drawing Name</div>
-      <div *dxTemplate="let cell of 'drawingCodeHeader'" [attr.data-test-header]="cell.column.dataField">Code</div>
+      <div *dxTemplate="let cell of 'drawingNameHeader'" [attr.data-test-header]="cell.column.dataField"><b>Drawing Name</b></div>
+      <div *dxTemplate="let cell of 'drawingCodeHeader'" [attr.data-test-header]="cell.column.dataField"><b>Code</b></div>
 
       <!-- Cell Templates -->
       <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex" [attr.data-test-field]="cell.column.dataField">
