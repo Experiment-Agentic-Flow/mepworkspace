@@ -289,34 +289,56 @@ describe('FiltersComponent', () => {
       expect(component.dropdownContentFitting.length).toEqual(expectedLength);
     });
 
-  // it('resetSearchTextOnCloseDropdownDiscipline', () => {
-  //   // Set an event.
-  //   const event = {
-  //     element: {
-  //       classList: inputElement.classList
-  //     },
-  //     event: {
-  //       target: {
-  //         value: 'te'
-  //       }
-  //     }
-  //   };
-  //   (component as any).currentDisciplineEvent = event;
+  it('resetSearchTextOnCloseDropdownDiscipline', () => {
+    // Set the input data
+    (component as any).currentDisciplineEvent = inputElement.classList;
+    (component as any).dropdownContentDiscipline = inputElement.classList;
 
-  //   // Call method
-  //   component.resetSearchTextOnCloseDropdownDiscipline();
+    spyOn((component as any).currentDisciplineEvent, 'add').and.callThrough();
+    spyOn(
+      (component as any).currentDisciplineEvent,
+      'remove'
+    ).and.callThrough();
 
-  //   // Validate
-  //   expect(component.disciplineDropdown.value).toEqual(
-  //     component.currentDiscipline.name
-  //   );
-  //   expect(component.disciplineDropdown.selectedItem).toEqual(
-  //     component.currentDiscipline
-  //   );
+    // Call method
+    component.resetSearchTextOnCloseDropdownDiscipline();
 
-  //   // expect((component as any).currentDisciplineEvent.add).toHaveBeenCalled();
-  //   // expect(
-  //   //   (component as any).dropdownContentDiscipline.remove
-  //   // ).toHaveBeenCalled();
-  // });
+    // Validate
+    expect(component.disciplineDropdown.value).toEqual(
+      component.currentDiscipline.name
+    );
+    expect(component.disciplineDropdown.selectedItem).toEqual(
+      component.currentDiscipline
+    );
+
+    expect((component as any).currentDisciplineEvent.add).toHaveBeenCalled();
+    expect((component as any).currentDisciplineEvent.remove).toHaveBeenCalled();
+    expect(
+      (component as any).dropdownContentDiscipline.remove
+    ).toHaveBeenCalled();
+  });
+
+  it('resetSearchTextOnCloseDropdownFitting', () => {
+    // Set the input data
+    (component as any).currentFittingEvent = inputElement.classList;
+    (component as any).dropdownContentFitting = inputElement.classList;
+
+    spyOn((component as any).currentFittingEvent, 'add').and.callThrough();
+    spyOn((component as any).currentFittingEvent, 'remove').and.callThrough();
+
+    // Call method
+    component.resetSearchTextOnCloseDropdownFitting();
+
+    // Validate
+    expect(component.fittingDropdown.value).toEqual(
+      component.currentFitting.name
+    );
+    expect(component.fittingDropdown.selectedItem).toEqual(
+      component.currentFitting
+    );
+
+    expect((component as any).currentFittingEvent.add).toHaveBeenCalled();
+    expect((component as any).currentFittingEvent.remove).toHaveBeenCalled();
+    expect((component as any).dropdownContentFitting.remove).toHaveBeenCalled();
+  });
 });
