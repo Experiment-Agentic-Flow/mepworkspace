@@ -62,6 +62,8 @@ export class WbsItemRowComponent implements OnInit {
     sampleUnits = new MockUnits();
     sampleUnits.name = 'Unit 2';
     this.units.push(sampleUnits);
+
+    this.wbsItemsFacade.loadAll();
     this.wbsItemsFacade.allWbsItems$.subscribe(results => {
       this.allWbses = results.map(dto => { const wbs = new WbsVM(); wbs.loadFromDto(dto); return wbs; });
     });
