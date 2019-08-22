@@ -35,7 +35,6 @@
       "
       [showClearButton]="true"
       [value]="selectedItems[prop.propertyName].displayValue"
-      (click)="onSearchClick(prop.propertyName, i)"
       valueChangeEvent="keyup"
       (onValueChanged)="onRemove($event, prop.propertyName, i)"
     ></dx-text-box>
@@ -43,7 +42,7 @@
       id="property-list{{ i }}"
       class="selectable-property"
       [ngClass]="{
-        'disable-search': isNotPlsSelected(prop.propertyName)
+        'disable-search': !isProductLineSelected(prop.propertyName)
       }"
       [dataSource]="selectableProperties[prop.propertyName]"
       [searchEnabled]="false"
@@ -55,7 +54,7 @@
       [noDataText]="
         showLoadingScreenOnSelectableProperties
           ? ' '
-          : isNotPlsSelected(prop.propertyName)
+          : !isProductLineSelected(prop.propertyName)
           ? noPlsMessage
           : noResultsMessage
       "

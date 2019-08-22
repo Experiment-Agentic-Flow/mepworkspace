@@ -27,7 +27,6 @@ import {
   DataAccessMsdsService
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { DxListComponent } from 'devextreme-angular';
-import DataSource from 'devextreme/data/data_source';
 
 @Component({
   selector: 'app-properties-table',
@@ -108,7 +107,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Selects deselect event
+   * Select/Deselect event
    * @param event any
    * @param property Property
    */
@@ -120,7 +119,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Pass focus to textBox after selection
+   * Pass focus to TextBox after selection
    * @param index number
    */
   passFocus(index: number) {
@@ -133,58 +132,47 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Determines whether click on search happened
-   * @param prop string
-   */
-  onSearchClick(prop: string, index: number) {
-    const valueToSearch = this.selectedItems[prop].value;
-
-    this.selectDeselectElement(this.selectedItems[prop], prop);
-    this.searchValuesMap[prop] = valueToSearch;
-
-    this.passFocus(index);
-  }
-
-  /**
-   * Determines whether not pls selected is
+   * Checks if a ProductLine was selected
    * @param propertyName string
    * @returns boolean
    */
-  isNotPlsSelected(propertyName: string): boolean {
+  isProductLineSelected(propertyName: string): boolean {
     return (
-      !this.selectableProperties[propertyName] ||
-      (this.selectableProperties[propertyName] &&
-        this.selectableProperties[propertyName].length < 1)
+      this.selectableProperties[propertyName] &&
+      this.selectableProperties[propertyName].length < 1
     );
   }
 
   /**
-   * Determines whether txt box change on
+   * Event that handles TextBox value change
    * @param event any
    * @param prop string
    */
   onTxtBoxChange(event: any, prop: string) {
+    this.isDeselection = false;
     this.searchValuesMap[prop] = event.value;
   }
 
   /**
-   * Determines whether text box enter key on
+   * Event that handles Enter key press on TextBox
    * @param index number
    */
   trySelectOnTextBox(index: number) {
-    const itemsFromAProp = this.getListComponent(index);
+    if (!this.isDeselection) {
+      const itemsFromAProp = this.getListComponent(index);
 
-    if (this.hasOneItemLeft(index)) {
-      itemsFromAProp.selectedItems = [itemsFromAProp.items[0]];
-      this.selectDeselectElement(
-        itemsFromAProp.items[0],
-        this.properties[index].propertyName
-      );
+      if (this.hasOneItemLeft(index)) {
+        itemsFromAProp.selectedItems = [itemsFromAProp.items[0]];
+        this.selectDeselectElement(
+          itemsFromAProp.items[0],
+          this.properties[index].propertyName
+        );
+      }
     }
   }
 
   /**
-   * Determines if there is only one item left in list
+   * Determines if there is only one item left in the list specified by the index;
    * @param index number
    * @returns boolean
    */
@@ -213,7 +201,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * on destroy
+   * On destroy event
    */
   ngOnDestroy() {
     if (this.selectablePropertiesSubscription) {
@@ -225,7 +213,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Selects deselect element
+   * Select or deselect specified element
    * @param selectedItem SelectableItem
    * @param propertyName string
    */
@@ -313,7 +301,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Finds trimble id based on  selected properties values
+   * Finds trimble id based on selected properties values
    * @returns string (trimble id based on properties)
    */
   private findTrimbleIdBasedOnProperties(): string {
@@ -465,23 +453,28 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
   onEnterPress(index: number) {
     const activeElement = document.activeElement as HTMLElement;
     if (activeElement && this.hasOneItemLeft(index)) {
+      this.isDeselection = false;
       activeElement.blur();
     }
   }
 
   /**
-   * Handle clear event for textbox
+   * Handle clear event for TextBox
    * @param event:any
    * @param propertyName:string
    * @param index:number
    */
   onRemove(event: any, propertyName: string, index: number) {
+    this.isDeselection = false;
     this.selectDeselectElement(this.selectedItems[propertyName], propertyName);
     this.searchValuesMap[propertyName] = event.value;
+    if (event.event.type === 'keyup') {
+      this.passFocus(index);
+    }
   }
 
   /**
-   * Handle key up and donwn press for propertylists
+   * Handles key up and donwn press for PropertyLists
    * @param event:any
    */
   keyDownEvent(event: any) {
