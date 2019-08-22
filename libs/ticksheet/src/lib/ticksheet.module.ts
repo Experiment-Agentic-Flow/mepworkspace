@@ -24,7 +24,7 @@ import { JobItemComponent } from './components/job-item/job-item.component';
 import { NewSizeComponent } from './components/new-size/new-size.component';
 import { TakeoffinstructComponent } from './components/takeoffinstruct/takeoffinstruct.component';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
-import { ContentDataModule } from '@hcworkspace/content-data';
+import { SearchItemComponent } from './components/search-item/search-item.component';
 export const ticksheetRoutes: Route[] = [{ path: '', component: TicksheetComponent, canActivate: [MepAuthGuard] }];
 
 @NgModule({
@@ -44,13 +44,13 @@ export const ticksheetRoutes: Route[] = [{ path: '', component: TicksheetCompone
     DxButtonModule,
     NgSelectModule,
     UtilsCommonModule,
-    LuckinsModule,
-    ContentDataModule
+    LuckinsModule
   ],
   declarations: [
     TakeoffTicksheetComponent,
     TicksheetTotalsComponent,
     TicksheetComponent,
+    SearchItemComponent,
     JobItemComponent,
     NewSizeComponent,
     TakeoffinstructComponent
