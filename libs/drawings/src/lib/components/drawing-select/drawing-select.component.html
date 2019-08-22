@@ -15,7 +15,7 @@
 
       <div *featureToggle="'TruEst_Drawings_PhysicalDrawingList'">
         <div *ngIf="manageDrawings" style="text-align: left">
-          <a [routerLink]="" (click)="showManageDrawings$.next(true)" data-test="manage-drawings-option">Manage Drawing List</a>
+          <a [routerLink]="" (click)="onManageDrawings()" data-test="manage-drawings-option">Manage Drawing List</a>
         </div>
       </div>
     </ng-template>
@@ -53,13 +53,14 @@
 
   <dx-popup [width]="550" [height]="440" [showTitle]="true" title="Manage Drawing List" [dragEnabled]="false" [closeOnOutsideClick]="true"
     [showCloseButton]="false" [visible]="showManageDrawings$ | async" (onHidden)="showManageDrawings$.next(false)" data-test="manage-drawings-popup">
-      <div *dxTemplate="let data of 'content'">
-
-        <mep-manage-drawings
-          (onSave)="savePhysicalDrawings($event)"
-          (onCancel)="cancelPhysicalDrawings()"
-        ></mep-manage-drawings>
-
-      </div>
+    <div *dxTemplate="let data of 'content'">
+  
+      <mep-manage-drawings *ngIf="showManageDrawings$ | async"
+        (onSave)="savePhysicalDrawings($event)"
+        (onCancel)="cancelPhysicalDrawings()"
+      >
+      </mep-manage-drawings>
+  
+    </div>
   </dx-popup>
 </feature-toggle-provider>
