@@ -153,11 +153,17 @@
     font-size: 12px;
     font-weight: bold;
   }
+
   .dx-placeholder::before {
     font-family: 'Segoe UI';
     font-size: 12px;
     padding: 0 6px;
   }
+}
+
+.dx-list-search.dx-state-hover,
+.dx-list-search.dx-state-focused {
+  border: 1px solid $col_trimble_blue_mid !important;
 }
 
 ::ng-deep.dx-scrollable {
