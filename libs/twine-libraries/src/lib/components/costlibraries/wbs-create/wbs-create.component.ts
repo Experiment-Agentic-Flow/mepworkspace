@@ -419,12 +419,6 @@ export class WbsCreateComponent implements OnInit {
       if (this.hierarchyLevels[i].name.value == '') {
         this.hierarchyLevels[i].name.value = 'Level ' + this.hierarchyLevels[i].id;
       }
-      if (this.hierarchyLevels[i].name.hasError) {
-        setTimeout(() => {
-          const input = document.getElementById(this.hierarchyLevels[i].id.toString()) as HTMLInputElement;
-          if (input) input.focus();
-        }, 10);
-      }
     }
   }
 }
