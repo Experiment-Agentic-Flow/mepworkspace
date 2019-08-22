@@ -1,5 +1,5 @@
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, HostListener } from '@angular/core';
 import { SettingsService } from '../../services/settings.service';
 import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
@@ -106,6 +106,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   canvasMetrics$ = this.takeoffFacade.canvasMetrics$;
 
   collapseVisible = true;
+
   constructor(
     private settingsService: SettingsService,
     private toolsService: ToolsService,
@@ -383,7 +384,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
           this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, event.data.groupId);
         }
         this.clearNotificationMessage();
-        notify('Run cancelled', 'info', 2000);
+        console.log('Run cancelled');
+        //notify('Run cancelled', 'info', 2000);
         break;
       case CANVAS_CALLBACK.presentCalibratedScaleCallBack:
         this.calculatedScale = event.data.calculatedScale;
@@ -656,5 +658,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     if (this.pendingCommandsSub) this.pendingCommandsSub.unsubscribe();
     if (this.activeCommandSub) this.activeCommandSub.unsubscribe();
     this.alive = false;
+
   }
 }
