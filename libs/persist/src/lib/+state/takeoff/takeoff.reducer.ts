@@ -186,10 +186,13 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
       if(existingIdx >= 0) { 
         // This action triggers twice on deletion, once before and once after the item is deleted.  
         // This check only displays the message once, when we have the item to be deleted info.
-        let size = existingTakeoff[existingIdx].secondaryPayload.sizeId;
-        let itemName = existingTakeoff[existingIdx].secondaryPayload.itemName;
-        
-        notify(itemName + ', size ' + size + ' successfully removed from takeoff.', 'success', 2000);
+
+        if (existingTakeoff[existingIdx].secondaryPayload) {
+          let size = existingTakeoff[existingIdx].secondaryPayload.sizeId;
+          let itemName = existingTakeoff[existingIdx].secondaryPayload.itemName;
+          
+          notify(itemName + ', size ' + size + ' successfully removed from takeoff.', 'success', 2000);
+        }
       }
 
       if (existingIdx !== -1) {

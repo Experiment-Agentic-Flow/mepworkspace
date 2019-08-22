@@ -63,12 +63,11 @@ describe('DrawingSelectComponent', () => {
       ]
     })
       .compileComponents();
-
   }));
 
   it('sortedDrawings$ should emit sorted list of drawings when subscribed to', () => {
     const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-    drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-1', order: 2, isPhysicalDrawing: true }, { id: 'drawing-2', order: 0, isPhysicalDrawing: true }, { id: 'drawing-3', order: 1, isPhysicalDrawing: true }]);
+    drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-1', order: 2, isDigitalDrawing: true }, { id: 'drawing-2', order: 0, isDigitalDrawing: true }, { id: 'drawing-3', order: 1, isDigitalDrawing: true }]);
     drawingsFacade.selectedDrawing$ = <any>of({ id: 'drawing-1', order: 2 });
 
     const stateService: StateService = TestBed.get(StateService);
@@ -81,12 +80,12 @@ describe('DrawingSelectComponent', () => {
     const emissions = [];
     component.sortedDrawings$.subscribe(v => emissions.push(v));
 
-    expect(emissions).toEqual([[{ id: 'drawing-2', order: 0, isPhysicalDrawing: true }, { id: 'drawing-3', order: 1, isPhysicalDrawing: true }, { id: 'drawing-1', order: 2, isPhysicalDrawing: true }]]);
+    expect(emissions).toEqual([[{ id: 'drawing-2', order: 0, isDigitalDrawing: true }, { id: 'drawing-3', order: 1, isDigitalDrawing: true }, { id: 'drawing-1', order: 2, isDigitalDrawing: true }]]);
   });
 
   it('sortedDigitalDrawings$ should exclude drawings with no physical drawing attached', () => {
     const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-    drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-1', order: 2, isPhysicalDrawing: true }, { id: 'drawing-2', order: 0, isPhysicalDrawing: true }, { id: 'drawing-3', order: 1, isPhysicalDrawing: true }, { id: 'no drawing', order: 3, isPhysicalDrawing: false }]);
+    drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-1', order: 2, isDigitalDrawing: true }, { id: 'drawing-2', order: 0, isDigitalDrawing: true }, { id: 'drawing-3', order: 1, isDigitalDrawing: true }, { id: 'no drawing', order: 3, isDigitalDrawing: false }]);
     drawingsFacade.selectedDrawing$ = <any>of({ id: 'drawing-1', order: 2 });
 
     const stateService: StateService = TestBed.get(StateService);
@@ -99,12 +98,12 @@ describe('DrawingSelectComponent', () => {
     const emissions = [];
     component.sortedDigitalDrawings$.subscribe(v => emissions.push(v));
 
-    expect(emissions).toEqual([[{ id: 'drawing-2', order: 0, isPhysicalDrawing: true }, { id: 'drawing-3', order: 1, isPhysicalDrawing: true }, { id: 'drawing-1', order: 2, isPhysicalDrawing: true }]]);
+    expect(emissions).toEqual([[{ id: 'drawing-2', order: 0, isDigitalDrawing: true }, { id: 'drawing-3', order: 1, isDigitalDrawing: true }, { id: 'drawing-1', order: 2, isDigitalDrawing: true }]]);
   });
 
   it('should select the first drawing on init', () => {
     const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-    drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-1', order: 2 }, { id: 'drawing-2', order: 0, isPhysicalDrawing: true }, { id: 'drawing-3', order: 1, isPhysicalDrawing: true }]);
+    drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-1', order: 2 }, { id: 'drawing-2', order: 0, isDigitalDrawing: true }, { id: 'drawing-3', order: 1, isDigitalDrawing: true }]);
     drawingsFacade.selectDrawing = jasmine.createSpy('selectDrawing');
     drawingsFacade.selectedDrawing$ = of(null);
 
@@ -121,7 +120,7 @@ describe('DrawingSelectComponent', () => {
 
   it('should not select the first drawing on init when one is already selected', () => {
     const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-    drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-1', order: 2, isPhysicalDrawing: true }, { id: 'drawing-2', order: 0, isPhysicalDrawing: true }, { id: 'drawing-3', order: 1, isPhysicalDrawing: true }]);
+    drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-1', order: 2, isDigitalDrawing: true }, { id: 'drawing-2', order: 0, isDigitalDrawing: true }, { id: 'drawing-3', order: 1, isDigitalDrawing: true }]);
     drawingsFacade.selectDrawing = jasmine.createSpy('selectDrawing');
     drawingsFacade.selectedDrawing$ = <any>of({ id: 'drawing-1', order: 2 });
 
@@ -141,7 +140,7 @@ describe('DrawingSelectComponent', () => {
 
       // Arrange
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingsFacade.allDrawings$ = of(<any>[{ id: 'no-drawing', isPhysicalDrawing: false }]);
+      drawingsFacade.allDrawings$ = of(<any>[{ id: 'no-drawing', isDigitalDrawing: false}]);
       drawingsFacade.selectedDrawing$ = <any>of(null);
 
       const fixture = TestBed.createComponent(DrawingSelectComponent);
@@ -172,7 +171,7 @@ describe('DrawingSelectComponent', () => {
       stateService.featureFlags$ = of({ TruEst_Drawings_PhysicalDrawingList: true });
 
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingsFacade.allDrawings$ = of(<any>[{ id: 'no-drawing', isPhysicalDrawing: false }]);
+      drawingsFacade.allDrawings$ = of(<any>[{ id: 'no-drawing', isDigitalDrawing: false}]);
       drawingsFacade.selectedDrawing$ = <any>of(null);
 
       const fixture = TestBed.createComponent(DrawingSelectComponent);
@@ -200,7 +199,7 @@ describe('DrawingSelectComponent', () => {
       stateService.featureFlags$ = of({ TruEst_Drawings_PhysicalDrawingList: true });
 
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingsFacade.allDrawings$ = of(<any>[{ id: 'no-drawing', isPhysicalDrawing: false }]);
+      drawingsFacade.allDrawings$ = of(<any>[{ id: 'no-drawing', isDigitalDrawing: false}]);
       drawingsFacade.selectedDrawing$ = <any>of(null);
 
       const fixture = TestBed.createComponent(DrawingSelectComponent);
@@ -222,7 +221,7 @@ describe('DrawingSelectComponent', () => {
 
       // Arrange
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingsFacade.allDrawings$ = of(<any>[{ id: 'no-drawing', isPhysicalDrawing: false }]);
+      drawingsFacade.allDrawings$ = of(<any>[{ id: 'no-drawing', isDigitalDrawing: false}]);
       drawingsFacade.selectedDrawing$ = <any>of(null);
 
       const fixture = TestBed.createComponent(DrawingSelectComponent);
@@ -257,6 +256,13 @@ describe('DrawingSelectComponent', () => {
 
     it('should close the manage drawings dialog when cancelPhysicalDrawings is called', () => {
       // Arrange
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.featureFlags$ = of({ TruEst_Drawings_PhysicalDrawingList: true });
+      
+      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      drawingsFacade.allDrawings$ = of(<any>[{ id: 'no-drawing', isDigitalDrawing: false}]);
+      drawingsFacade.selectedDrawing$ = <any>of(null);
+  
       const fixture = TestBed.createComponent(DrawingSelectComponent);
       fixture.componentInstance.showManageDrawings$.next(true);
       fixture.detectChanges();
@@ -316,7 +322,7 @@ describe('DrawingSelectComponent', () => {
       it('should only show the upload drawing option when there are existing drawings uploaded', () => {
         const drawingsFacade = TestBed.get(DrawingsFacade);
 
-        drawingsFacade.allDrawings$ = <any>new BehaviorSubject([{ isPhysicalDrawing: false }]);
+        drawingsFacade.allDrawings$ = <any>new BehaviorSubject([{ isDigitalDrawing: false}]);
         drawingsFacade.selectDrawing = jasmine.createSpy('selectDrawing');
         drawingsFacade.selectedDrawing$ = <any>of({});
 
@@ -333,7 +339,7 @@ describe('DrawingSelectComponent', () => {
 
         expect(fixture.debugElement.query(By.css("#upload-drawing"))).toBeFalsy();
 
-        drawingsFacade.allDrawings$.next([{ isPhysicalDrawing: true }]);
+        drawingsFacade.allDrawings$.next([{isDigitalDrawing: true }]);
 
         fixture.detectChanges();
         expect(fixture.debugElement.query(By.css("#upload-drawing"))).toBeTruthy();

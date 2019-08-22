@@ -9,6 +9,8 @@ import { getTestScheduler } from 'jasmine-marbles';
 import { MatIconModule } from '@angular/material/icon';
 import { TwineLocComponent } from './TwineLocComponent';
 import { SnackbarComponent } from "../../../../libs/twine-libraries/src/lib/common/snackbar/SnackbarComponent"
+import { UiCommonModule } from '@hcworkspace/ui-common';
+import { HttpClientModule } from '@angular/common/http';
 
 // tslint:disable-next-line:component-selector
 @Component({ selector: 'dx-popover', template: '' })
@@ -47,7 +49,7 @@ describe('AppComponent', () => {
     }
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, MatIconModule],
+      imports: [RouterTestingModule, MatIconModule, UiCommonModule, HttpClientModule],
       declarations: [AppComponent, DxPopoverStubComponent, MepActiveUserStubComponent,
         MepParentNavStubComponent, DxTemplateStubDirective, BusyStubDirective, TwineLocComponent, SnackbarComponent],
       providers: [
