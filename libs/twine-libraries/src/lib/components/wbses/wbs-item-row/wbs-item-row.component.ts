@@ -22,6 +22,7 @@ export class WbsItemRowComponent implements OnInit {
   @Input() wbsLevel;
 
   @Output() onNewRow = new EventEmitter<string>();
+  @Output() isRowAdded = new EventEmitter<boolean>();
   @Output() onUpdatedRow = new EventEmitter<WbsVM>();
   @Output() onMoreMenu = new EventEmitter<string>();
   // childLevels to notify parent event (wbsItemsContainer)
@@ -62,6 +63,8 @@ export class WbsItemRowComponent implements OnInit {
     sampleUnits = new MockUnits();
     sampleUnits.name = 'Unit 2';
     this.units.push(sampleUnits);
+
+    this.wbsItemsFacade.loadAll();
     this.wbsItemsFacade.allWbsItems$.subscribe(results => {
       this.allWbses = results.map(dto => { const wbs = new WbsVM(); wbs.loadFromDto(dto); return wbs; });
     });
@@ -83,6 +86,7 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   moreClicked(key: string) {
+    this.isRowAdded.emit(this.isNewRow);
     this.onMoreMenu.emit(key);
   }
 

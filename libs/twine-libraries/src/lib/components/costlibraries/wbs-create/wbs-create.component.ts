@@ -89,7 +89,6 @@ export class WbsCreateComponent implements OnInit {
     });
 
     this.systemWbsesFacade.createdId$.subscribe(createdId => {
-      // TODO: Should navigate to wbs individual page
       if (createdId && this.load) {
         this.router.navigate([`/libraries/wbs/${createdId}`]);
       }
@@ -417,8 +416,13 @@ export class WbsCreateComponent implements OnInit {
   hierarchyLevelFocusOut() {
     // If the user erases the default value and does not enter their own, set it to the default value upon clicking off the field
     for (let i = 0; i < this.hierarchyLevels.length; i++) {
-      if (this.hierarchyLevels[i].name.value == '') {
-        this.hierarchyLevels[i].name.value = 'Level ' + this.hierarchyLevels[i].id;
+      if (this.hierarchyLevels[i].name.dirty && this.hierarchyLevels[i].name.value != undefined) {
+        let trim = this.hierarchyLevels[i].name.value.trim();
+        if (this.hierarchyLevels[i].name.value != trim) this.hierarchyLevels[i].name.value = trim;
+
+        if (!this.hierarchyLevels[i].name.value) {
+          this.hierarchyLevels[i].name.value = 'Level ' + this.hierarchyLevels[i].id;
+        }
       }
     }
   }

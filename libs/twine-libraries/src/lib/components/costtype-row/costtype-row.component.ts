@@ -55,7 +55,7 @@ export class CosttypeRowComponent implements OnInit {
   @Input() isEnabled: boolean;
   @Output() hasError = new EventEmitter<Boolean>()
 
-  // ED: Added to fix prod compile error.   
+  // ED: Added to fix prod compile error.
   @ViewChild('comboBoxCostType', { static: false }) comboBoxCostType: ComboBoxComponent;
 
   //public consts = costTypeConsts;
@@ -89,7 +89,7 @@ export class CosttypeRowComponent implements OnInit {
   ngOnInit() {
     if (!this.costType)
       this.costType = new CostType();
-      
+
     this.name.setInitialValue(this.costType.name);
 
     var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
@@ -122,7 +122,7 @@ export class CosttypeRowComponent implements OnInit {
       bsComboComponent.isError = false;
       bsComboComponent.focused = false;
     }
-    
+
     if (bsComboComponent && bsComboComponent.selectedItem == undefined) {
       bsComboComponent.isError = true;
       return false;
@@ -183,7 +183,7 @@ export class CosttypeRowComponent implements OnInit {
 
     const name = this.name.value.trim();
 
-    if (this.isNewRow) {     
+    if (this.isNewRow) {
       //const costTypeDto = new CostTypeDto();
       const costTypeDto = this.costType.toDto();
       costTypeDto.name = name;
@@ -203,12 +203,12 @@ export class CosttypeRowComponent implements OnInit {
       /*
       const dontMatch: string[] = ["code", "name", "order", "id", "iconName", "lastModified"];
       Object.keys(this.costTypeTemplate).forEach(key => {
-        if (!dontMatch.includes(key)) {         
+        if (!dontMatch.includes(key)) {
           costTypeDto[key] = this.costTypeTemplate[key];
         }
       });
       */
-     
+
       this.costTypesFacade.createCostType(costTypeDto);
 
       // we need more than just the id that was created, server may have made other changes
@@ -249,7 +249,7 @@ export class CosttypeRowComponent implements OnInit {
     const trim = textLogic.value.trim();
     if (costField == undefined && trim == '')
       return;
-      
+
     if (costField == trim && this.costTypeTemplate === CostTypeTemplates.matchTemplate(this.costType))
       return;
 
@@ -273,7 +273,7 @@ export class CosttypeRowComponent implements OnInit {
 
     this.costType.name = this.name.value;
     CostTypeTemplates.copyTemplate(this.costType, this.costTypeTemplate);
-    
+
     this.costTypesFacade.editCostType(this.costType.toDto(), patch);
 
     // TODO
@@ -409,7 +409,7 @@ export class CosttypeRowComponent implements OnInit {
     return this.costType.isNewCostType;
   }
 
-  get getColor() { 
+  get getColor() {
     if (this.isNewRow) {
       return 'rgb(207, 225, 238)';
     } else {
@@ -430,6 +430,9 @@ export class CosttypeRowComponent implements OnInit {
     if (this.isNewRow) {
       if((this.name.value == undefined && this.costTypeTemplate == undefined) || this.name.errorCode == 'FieldDataError_FieldIsRequired' || this.name.value.trim() == ''){
       this.onMoreMenu.emit(MoreKeys.Delete);
+    }
+    else if ((this.costTypeTemplate !== undefined && this.name.errorCode == 'FieldDataError_FieldIsRequired')){
+      return;
     }
     }
      else if (this.name.value || this.name.value.trim() == ''){
