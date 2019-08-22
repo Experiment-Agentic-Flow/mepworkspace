@@ -21,10 +21,10 @@
           <div id="buttons-{{id}}" class="modal-footer flex-row d-flex justify-content-between">
                 <primary-button [text]="cancelText | uppercase" (onButton)="onCancel()"
                     isButtonMedium="true" width="112px" height="32px" borderRadius="2px"
-                    isColorChanged="true"></primary-button>
+                    isColorChanged="true" [id]="'cancel-' + id"></primary-button>
                     
                 <primary-button [text]="okText | uppercase" [disabled]="okDisabled" (onButton)="onOk()"
-                    isButtonMedium="true" width="112px" height="32px" borderRadius="2px"></primary-button>
+                    isButtonMedium="true" width="112px" height="32px" borderRadius="2px" [id]="'ok-' + id"></primary-button>
             </div>
       </div>
   </div>
