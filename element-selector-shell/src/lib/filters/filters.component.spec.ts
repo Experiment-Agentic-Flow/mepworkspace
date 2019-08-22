@@ -220,7 +220,7 @@ describe('FiltersComponent', () => {
     .it(
       'inputValueChangeforDisciplines',
       (targetValue, adjustEventClassList) => {
-        // Use test disciplines input.
+        // Use test disciplines for input.
         (component as any).disciplines = testDisciplines;
 
         // Save the initial class list length for validations.
@@ -260,7 +260,7 @@ describe('FiltersComponent', () => {
       ['testCategories', 1]
     )
     .it('inputValueChangeforFittings', (targetValue, adjustEventClassList) => {
-      // Use test disciplines input.
+      // Use test categories for input.
       (component as any).categories = testCategories;
 
       // Save the initial class list length for validations.
@@ -288,4 +288,35 @@ describe('FiltersComponent', () => {
       expect(component.currentFittingEvent.length).toEqual(expectedLength);
       expect(component.dropdownContentFitting.length).toEqual(expectedLength);
     });
+
+  it('resetSearchTextOnCloseDropdownDiscipline', () => {
+    // Set an event.
+    const event = {
+      element: {
+        classList: inputElement.classList
+      },
+      event: {
+        target: {
+          value: 'te'
+        }
+      }
+    };
+    (component as any).currentDisciplineEvent = event;
+
+    // Call method
+    component.resetSearchTextOnCloseDropdownDiscipline();
+
+    // Validate
+    expect(component.disciplineDropdown.value).toEqual(
+      component.currentDiscipline.name
+    );
+    expect(component.disciplineDropdown.selectedItem).toEqual(
+      component.currentDiscipline
+    );
+
+    // expect((component as any).currentDisciplineEvent.add).toHaveBeenCalled();
+    // expect(
+    //   (component as any).dropdownContentDiscipline.remove
+    // ).toHaveBeenCalled();
+  });
 });
