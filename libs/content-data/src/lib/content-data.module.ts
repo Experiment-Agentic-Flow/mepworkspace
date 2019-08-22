@@ -14,8 +14,8 @@ import * as fromContentData from './+state/content-data.reducer';
 import { ContentDataEffects } from './+state/content-data.effects';
 import { ContentDataFacade } from './+state/content-data.facade';
 import { DataPersistence } from '@nrwl/angular';
-import {LuckinsModule} from 'D:/data D/D/mono-repo/mepworkspace/libs/luckinsmodule/src/lib/luckins.module';
 import { ContentDataService } from './services/content-data.service';
+import { LuckinsModule } from '@hcworkspace/luckinsmodule';
 
 export const searchItemRoutes: Route[] = [{ path: '', component: SearchItemComponent, canActivate: [MepAuthGuard] }];
 
