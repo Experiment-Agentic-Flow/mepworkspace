@@ -8,7 +8,9 @@ import {
   ContentDataActionTypes,
   OnAddNewBDItem,
   NewBDItemAdded,
-  OnAddNewBDItemError
+  OnAddNewBDItemError,
+  LoadGridColumns,
+  GridColumnsLoaded
 } from './content-data.actions';
 import { map, switchMap, catchError } from 'rxjs/operators';
 import { ContentDataService } from '../services/content-data.service';
@@ -51,6 +53,20 @@ export class ContentDataEffects {
       return of(new OnAddNewBDItemError(error));
     }
   });
+
+  @Effect()
+  loadGridColumns$ = this.actions$.pipe(
+    ofType(ContentDataActionTypes.LoadGridColumns),
+    map((action: LoadGridColumns) => action),
+    switchMap(() =>
+      this.contentDataService.getGridColumns().pipe(
+        map(data => {
+          return new GridColumnsLoaded(data);
+        }),
+        catchError(error => of(new ContentDataLoadError(error)))
+      )
+    )
+  );
 
   constructor(
     private actions$: Actions,

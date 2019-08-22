@@ -1,6 +1,7 @@
 import { Action } from '@ngrx/store';
 import { FittingDataFilter } from '../models/fitting-data-filter.model';
 import { SearchResultsViewModel } from '../models/search-view.model';
+import { GridColumn } from '../models/grid-column.model';
 
 export enum ContentDataActionTypes {
   LoadContentData = '[ContentData] Load ContentData',
@@ -10,12 +11,14 @@ export enum ContentDataActionTypes {
   RowItemSelectedError = '[ContentData] Row Item Selected Error',
   OnAddNewBDItem = '[ContentData] On Add New BD Item',
   NewBDItemAdded = '[ContentData] New BD Item Added',
-  OnAddNewBDItemError = '[ContentData] On Add New BD Item Error'
+  OnAddNewBDItemError = '[ContentData] On Add New BD Item Error',
+  LoadGridColumns = '[ContentData] Load Grid Columns',
+  GridColumnsLoaded = '[ContentData] Grid Columns Loaded'
 }
 
 export class LoadContentData implements Action {
   readonly type = ContentDataActionTypes.LoadContentData;
-  constructor(public payload: FittingDataFilter) { }
+  constructor(public payload: FittingDataFilter) {}
 }
 
 export class ContentDataLoadError implements Action {
@@ -40,7 +43,7 @@ export class RowItemSelected implements Action {
 
 export class OnAddNewBDItem implements Action {
   readonly type = ContentDataActionTypes.OnAddNewBDItem;
-  constructor(public payload: string) { }
+  constructor(public payload: string) {}
 }
 
 export class NewBDItemAdded implements Action {
@@ -52,8 +55,27 @@ export class OnAddNewBDItemError implements Action {
   constructor(public payload: any) {}
 }
 
-export type ContentDataAction = LoadContentData | ContentDataLoadError | ContentDataLoaded | RowItemSelected | RowItemSelectedError
-                                | OnAddNewBDItem | NewBDItemAdded | OnAddNewBDItemError;
+export class LoadGridColumns implements Action {
+  readonly type = ContentDataActionTypes.LoadGridColumns;
+  constructor() {}
+}
+
+export class GridColumnsLoaded implements Action {
+  readonly type = ContentDataActionTypes.GridColumnsLoaded;
+  constructor(public payload: GridColumn[]) {}
+}
+
+export type ContentDataAction =
+  | LoadContentData
+  | ContentDataLoadError
+  | ContentDataLoaded
+  | RowItemSelected
+  | RowItemSelectedError
+  | OnAddNewBDItem
+  | NewBDItemAdded
+  | OnAddNewBDItemError
+  | LoadGridColumns
+  | GridColumnsLoaded;
 
 export const fromContentDataActions = {
   LoadContentData,
@@ -63,5 +85,7 @@ export const fromContentDataActions = {
   RowItemSelectedError,
   OnAddNewBDItem,
   NewBDItemAdded,
-  OnAddNewBDItemError
+  OnAddNewBDItemError,
+  LoadGridColumns,
+  GridColumnsLoaded
 };

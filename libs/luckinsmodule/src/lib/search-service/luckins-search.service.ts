@@ -8,6 +8,7 @@ import { LuckinsConfig } from '../config/luckins.config';
 import { FittingDataFilter } from '@hcworkspace/content-data';
 import { SearchResultsViewModel } from '@hcworkspace/content-data';
 import { ToastService } from '@hcworkspace/utils-common';
+import { GridColumn } from '@hcworkspace/content-data';
 
 @Injectable({
   providedIn: 'root'
@@ -20,12 +21,38 @@ export class LuckinsSearchService {
       .pipe(catchError(this.handleError('getConfigureMaterialParts', null)));
   }
 
-
-
   addBDItem(): Observable<any> {
-    return of(this.toastService.error("This functionality is not implemented yet"));
+    return of(this.toastService.error('This functionality is not implemented yet'));
   }
 
+  getColumns(): Observable<GridColumn[]> {
+    return of([
+      {
+        dataField: 'catalogueNumber',
+        caption: 'Catalogue Number'
+      },
+      {
+        dataField: 'description',
+        caption: 'Description'
+      },
+      {
+        dataField: 'size',
+        caption: 'Size'
+      },
+      {
+        dataField: 'finish',
+        caption: 'Finish'
+      },
+      {
+        dataField: 'price',
+        caption: 'Price'
+      },
+      {
+        dataField: 'per',
+        caption: 'Per'
+      }
+    ]);
+  }
   private handleError<T>(operation = 'operation', result?: T) {
     return (error: any): Observable<T> => {
       console.error(error);
