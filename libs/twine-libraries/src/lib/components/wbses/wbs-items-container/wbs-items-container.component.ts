@@ -31,6 +31,7 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   // Object to assign wbs children to collection
   public hierarchyLevelsGroupObj: WbsVM;
   public focusHelper = new FocusHelper();
+  public added :boolean=false;
 
   // wbs type table data
   wbsTypeData: any;
@@ -177,7 +178,7 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
 
   moreClicked(key: string, wbs: WbsVM) {
     if (key == 'delete') {
-      if (wbs.id === undefined) {
+      if (this.added) {
         this.deleteWbs(wbs);
       } else {
         this.showDeletePopup(wbs);
@@ -186,6 +187,10 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     }
   }
 
+  isAdded(val: boolean ){
+    this.added=val;
+  }
+  
   private _keyCantDeleteModal: string = '#cantDeleteModal';
 
   //To display popup
