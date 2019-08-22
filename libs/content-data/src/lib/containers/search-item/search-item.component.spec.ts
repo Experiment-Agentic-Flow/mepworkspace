@@ -1,13 +1,10 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { SearchItemComponent } from './search-item.component';
-import { SearchComponent } from '../../components/search/search.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { TicksheetService } from '@hcworkspace/persist';
 import { of } from 'rxjs';
-import { DataGridComponent } from '../../components/data-grid/data-grid.component';
-import { SearchButtonsComponent } from '../../components/search-buttons/search-buttons.component';
+import { Component } from '@angular/core';
 
 describe('SearchItemComponent', () => {
   let component: SearchItemComponent;
@@ -22,10 +19,19 @@ describe('SearchItemComponent', () => {
     }
   };
 
+  @Component({ selector: 'mep-search', template: '' })
+  class SearchStubComponent {}
+
+  @Component({ selector: 'mep-search-buttons', template: '' })
+  class SearchButtonsStubComponent {}
+
+  @Component({ selector: 'mep-data-grid', template: '' })
+  class DataGridStubComponent {}
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, DevextremeTestDoublesModule],
-      declarations: [SearchItemComponent, SearchComponent, DataGridComponent, SearchButtonsComponent],
+      declarations: [SearchItemComponent, SearchStubComponent, SearchButtonsStubComponent, DataGridStubComponent],
 
       providers: [{ provide: TicksheetService, useFactory: () => ticksheetService }]
     }).compileComponents();

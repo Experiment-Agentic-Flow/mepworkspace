@@ -4,6 +4,7 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TicksheetService } from '@hcworkspace/persist';
 import { of } from 'rxjs';
+import { ContentDataFacade } from '../../+state/content-data.facade';
 
 describe('DataGridComponent', () => {
   let component: DataGridComponent;
@@ -18,16 +19,25 @@ describe('DataGridComponent', () => {
     }
   };
 
+  const contentDataFacade: ContentDataFacade = <any>{
+    get loaded$(){return;},
+    get allContentData$(){return;},
+    get selectedContentData$(){return;},
+    get selectedContentId$(){return;},
+    loadAll(contentData){},
+    selectRowItem(item){},
+    onAddNewBDItem(item){}
+  };
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [
-        HttpClientTestingModule,
-        DevextremeTestDoublesModule
-      ],
-      declarations: [ DataGridComponent ],
-      providers: [{ provide: TicksheetService, useFactory: () => ticksheetService }]
-    })
-    .compileComponents();
+      imports: [HttpClientTestingModule, DevextremeTestDoublesModule],
+      declarations: [DataGridComponent],
+      providers: [
+        { provide: TicksheetService, useFactory: () => ticksheetService },
+        { provide: ContentDataFacade, useFactory: () => contentDataFacade }
+      ]
+    }).compileComponents();
   }));
 
   beforeEach(() => {
