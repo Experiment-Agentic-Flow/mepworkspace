@@ -1,4 +1,4 @@
-// TODO: Move to common if shared w/ others
+// TODO: Move to common if shared w/ others; need to factor out cost center stuff
 import { Component, Input, Output, EventEmitter, AfterViewChecked } from '@angular/core';
 import { Key } from 'wijmo/wijmo';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
@@ -405,6 +405,8 @@ export class ChipComponent implements AfterViewChecked {
   }
 
   onEditorFocusOut() {
+    let t1 = this.item as InputChipItem;
+    if (t1 && t1.textInput.hasError) return;
     this.isEditing = false;
     this._hasMouse = false;
   }
@@ -462,7 +464,7 @@ export class ChipComponent implements AfterViewChecked {
     this.item.width = elem.getBoundingClientRect().width + 4; // margins
   }
 
-  _hasMouse = false;
-  _hasFocus = false;
-  _rbtnFocus = false;
+  private _hasMouse = false;
+  private _hasFocus = false;
+  private _rbtnFocus = false;
 }
