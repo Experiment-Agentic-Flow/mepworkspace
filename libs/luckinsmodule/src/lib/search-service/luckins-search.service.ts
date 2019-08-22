@@ -7,8 +7,7 @@ import { LuckinsHttpClientService } from 'libs/luckinsmodule/src/lib/httpclient/
 import { LuckinsConfig } from '../config/luckins.config';
 import { FittingDataFilter } from '@hcworkspace/content-data';
 import { SearchResultsViewModel } from '@hcworkspace/content-data';
-import { CreateCustomBDItemModel } from 'libs/persist/src/lib/ticksheet/models/custombditem-model';
-import { CreateJobItemModel } from 'libs/persist/src/lib/ticksheet/models/newitem-model';
+import { ToastService } from '@hcworkspace/utils-common';
 
 @Injectable({
   providedIn: 'root'
@@ -21,23 +20,10 @@ export class LuckinsSearchService {
       .pipe(catchError(this.handleError('getConfigureMaterialParts', null)));
   }
 
-  addCustomItem(customItem: CreateJobItemModel, estimateId: string, takeoffPicklistId: string): Observable<string> {
-    customItem.estimateId = estimateId;
-    customItem.picklistId = takeoffPicklistId;
-    return this.httpClient.post<string>(this.luckinsConfig.luckinsURI + '/picklist/addjobitem/', customItem, {
-      responseType: 'text' as 'json'
-    });
-  }
 
-  addBDItem(fittingId: string, estimateId: string, picklistId: string): Observable<string> {
-    const payload: CreateCustomBDItemModel = {
-      fittingEntryID: fittingId,
-      estimateId: estimateId,
-      picklistId: picklistId
-    };
-    return this.httpClient.post<string>(this.luckinsConfig.luckinsURI + '/picklist/addcustombditem/', payload, {
-      responseType: 'text' as 'json'
-    });
+
+  addBDItem(): Observable<any> {
+    return of(this.toastService.error("This functionality is not implemented yet"));
   }
 
   private handleError<T>(operation = 'operation', result?: T) {
@@ -52,6 +38,7 @@ export class LuckinsSearchService {
   constructor(
     @Inject(LuckinsConfig) private luckinsConfig: LuckinsConfig,
     private httpClient: LuckinsHttpClientService,
-    private logsFacade: LogsFacade
+    private logsFacade: LogsFacade,
+    private toastService: ToastService
   ) {}
 }

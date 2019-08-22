@@ -5,7 +5,7 @@ import { select, Store } from '@ngrx/store';
 import { ContentDataPartialState } from './content-data.reducer';
 import { contentDataQuery } from './content-data.selectors';
 import { FittingDataFilter } from '../models/fitting-data-filter.model';
-import { LoadContentData, RowItemSelected, NewBDItemAdded } from './content-data.actions';
+import { LoadContentData, RowItemSelected, OnAddNewBDItem } from './content-data.actions';
 
 @Injectable()
 export class ContentDataFacade {
@@ -25,6 +25,6 @@ export class ContentDataFacade {
   }
 
   onAddNewBDItem(item: string) {
-    this.store.dispatch(new NewBDItemAdded(item));
+    this.store.dispatch(new OnAddNewBDItem(item));
   }
 }
