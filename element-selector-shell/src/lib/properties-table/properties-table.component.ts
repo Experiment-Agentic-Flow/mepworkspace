@@ -27,6 +27,7 @@ import {
   DataAccessMsdsService
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { DxListComponent } from 'devextreme-angular';
+import DataSource from 'devextreme/data/data_source';
 
 @Component({
   selector: 'app-properties-table',
@@ -35,14 +36,14 @@ import { DxListComponent } from 'devextreme-angular';
 })
 export class PropertiesTableComponent implements OnInit, OnDestroy {
   @ViewChildren(DxListComponent) dxListComponents: QueryList<DxListComponent>;
+  showLoadingScreenOnSelectableProperties = false;
   url: string;
-  number = 0;
-
   selectableProperties: SelectableProperties = {};
   selectedItems: { [propertyName: string]: SelectableItem } = {};
   selectedItem: { value: SelectableItem; property: string };
   properties: Property[];
-  sub: Subscription;
+  selectablePropertiesSubscription: Subscription;
+  loadingScreenSubscription: Subscription;
   noPlsMessage = 'No product line selected';
   noResultsMessage = 'No results';
   dataLists: any[];
@@ -54,6 +55,10 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
 
   readonly noPropValue = '-';
   readonly emptyString = '';
+  readonly keyCodes = {
+    ArrowUp: 38,
+    ArrowDown: 40
+  };
 
   private measureUnitRegExMap: Map<MeasureUnit, any> = new Map<
     MeasureUnit,
@@ -74,13 +79,19 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    this.sub = this.storeSelectableProperties
+    this.selectablePropertiesSubscription = this.storeSelectableProperties
       .pipe(select(fromESState.getSelectablePropertiesList))
       .subscribe(data => {
         this.properties = data.selectablePropertiesHeader;
         this.selectableProperties = data.selectablePropertiesContent;
         this.dataLists = data.components;
         this.resetDataAndTrimbleId();
+      });
+
+    this.loadingScreenSubscription = this.storeSelectableProperties
+      .pipe(select(fromESState.getSelectablePropertiesLoadingScreen))
+      .subscribe(showState => {
+        this.showLoadingScreenOnSelectableProperties = showState;
       });
   }
   resetDataAndTrimbleId() {
@@ -98,8 +109,8 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
 
   /**
    * Selects deselect event
-   * @param event :any
-   * @param property :Property
+   * @param event any
+   * @param property Property
    */
   selectDeselectEvent(event: any, property: Property) {
     this.selectDeselectElement(
@@ -108,7 +119,38 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
     );
   }
 
-  isNotPlsSelected(propertyName) {
+  /**
+   * Pass focus to textBox after selection
+   * @param index number
+   */
+  passFocus(index: number) {
+    setTimeout(() => {
+      const input = document.getElementById('text-box' + index);
+      (input
+        .getElementsByClassName('dx-texteditor-input')
+        .item(0) as HTMLElement).focus();
+    }, 10);
+  }
+
+  /**
+   * Determines whether click on search happened
+   * @param prop string
+   */
+  onSearchClick(prop: string, index: number) {
+    const valueToSearch = this.selectedItems[prop].value;
+
+    this.selectDeselectElement(this.selectedItems[prop], prop);
+    this.searchValuesMap[prop] = valueToSearch;
+
+    this.passFocus(index);
+  }
+
+  /**
+   * Determines whether not pls selected is
+   * @param propertyName string
+   * @returns boolean
+   */
+  isNotPlsSelected(propertyName: string): boolean {
     return (
       !this.selectableProperties[propertyName] ||
       (this.selectableProperties[propertyName] &&
@@ -118,8 +160,8 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
 
   /**
    * Determines whether txt box change on
-   * @param event:any
-   * @param prop:string
+   * @param event any
+   * @param prop string
    */
   onTxtBoxChange(event: any, prop: string) {
     this.searchValuesMap[prop] = event.value;
@@ -127,19 +169,12 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
 
   /**
    * Determines whether text box enter key on
-   * @param index:number
+   * @param index number
    */
-  onTextBoxEnterKey(index: number) {
-    const itemsFromAProp =
-      this.dxListComponents && this.dxListComponents.length >= index
-        ? this.dxListComponents.toArray()[index]
-        : undefined;
+  trySelectOnTextBox(index: number) {
+    const itemsFromAProp = this.getListComponent(index);
 
-    if (
-      itemsFromAProp &&
-      itemsFromAProp.items &&
-      itemsFromAProp.items.length === 1
-    ) {
+    if (this.hasOneItemLeft(index)) {
       itemsFromAProp.selectedItems = [itemsFromAProp.items[0]];
       this.selectDeselectElement(
         itemsFromAProp.items[0],
@@ -149,32 +184,68 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
   }
 
   /**
+   * Determines if there is only one item left in list
+   * @param index number
+   * @returns boolean
+   */
+  private hasOneItemLeft(index: number): boolean {
+    const itemsFromAProp = this.getListComponent(index);
+
+    if (
+      itemsFromAProp &&
+      itemsFromAProp.items &&
+      itemsFromAProp.items.length === 1
+    ) {
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Returns specified DxListComponent
+   * @param index number
+   * @returns DxListComponent
+   */
+  private getListComponent(index: number): DxListComponent {
+    return this.dxListComponents && this.dxListComponents.length >= index
+      ? this.dxListComponents.toArray()[index]
+      : undefined;
+  }
+
+  /**
    * on destroy
    */
   ngOnDestroy() {
-    if (this.sub) {
-      this.sub.unsubscribe();
+    if (this.selectablePropertiesSubscription) {
+      this.selectablePropertiesSubscription.unsubscribe();
+    }
+    if (this.loadingScreenSubscription) {
+      this.loadingScreenSubscription.unsubscribe();
     }
   }
 
   /**
    * Selects deselect element
-   * @param selectedItem :SelectableItem
-   * @param propyertyName :string
+   * @param selectedItem SelectableItem
+   * @param propertyName string
    */
   private selectDeselectElement(
     selectedItem: SelectableItem,
-    propyertyName: string
+    propertyName: string
   ) {
     this.selectedItem = {
       value: selectedItem,
-      property: propyertyName
+      property: propertyName
     };
     this.updateSelection();
+    if (this.isDeselection) {
+      this.searchValuesMap[propertyName] = this.emptyString;
+    }
     this.checkIfAllPropertiesAreSelected();
     this.filterDisplayedLists();
     this.makePreselectionAndSortLists();
   }
+
   /**
    * Updates selection. If an element is not already selected, it selects it, otherwise it unselects it.
    */
@@ -233,7 +304,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
 
   /**
    * Keeps only the selected option in set
-   * @param selectableProperty:string
+   * @param selectableProperty string
    */
   private keepOnlySelectedOptionInSet(selectableProperty: string) {
     this.selectableProperties[selectableProperty] = [
@@ -243,7 +314,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
 
   /**
    * Finds trimble id based on  selected properties values
-   * @returns trimble id based on properties
+   * @returns string (trimble id based on properties)
    */
   private findTrimbleIdBasedOnProperties(): string {
     let validTrimbleId = this.emptyString;
@@ -374,8 +445,8 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
 
   /**
    * Determines measure unit
-   * @param value:string
-   * @returns measure unit
+   * @param value string
+   * @returns MeasureUnit
    */
   private determineMeasureUnit(value: string): MeasureUnit {
     let measureUnit = MeasureUnit.none;
@@ -385,5 +456,40 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
       }
     }
     return measureUnit;
+  }
+
+  /**
+   * Handle Enter key press
+   * @param index number
+   */
+  onEnterPress(index: number) {
+    const activeElement = document.activeElement as HTMLElement;
+    if (activeElement && this.hasOneItemLeft(index)) {
+      activeElement.blur();
+    }
+  }
+
+  /**
+   * Handle clear event for textbox
+   * @param event:any
+   * @param propertyName:string
+   * @param index:number
+   */
+  onRemove(event: any, propertyName: string, index: number) {
+    this.selectDeselectElement(this.selectedItems[propertyName], propertyName);
+    this.searchValuesMap[propertyName] = event.value;
+  }
+
+  /**
+   * Handle key up and donwn press for propertylists
+   * @param event:any
+   */
+  keyDownEvent(event: any) {
+    if (
+      event.event.keyCode === this.keyCodes.ArrowUp ||
+      event.event.keyCode === this.keyCodes.ArrowDown
+    ) {
+      event.element.nextElementSibling.focus();
+    }
   }
 }
