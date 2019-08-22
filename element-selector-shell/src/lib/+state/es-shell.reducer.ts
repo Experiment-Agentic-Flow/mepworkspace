@@ -27,6 +27,7 @@ export interface ErrorState {
 export interface TreeViewState {
   manufacturers: Manufacturer[];
   error: any;
+  showTreeViewLoading: boolean;
 }
 
 export interface FiltersState {
@@ -39,6 +40,7 @@ export interface SelectablePropertiesState {
   selectablePropertiesContent: SelectableProperties;
   selectablePropertiesHeader: Property[];
   components: any[];
+  showSelectablePropertiesLoading: boolean;
 }
 
 export interface TrimbleIdState {
@@ -52,7 +54,8 @@ export const initialErrorState: ErrorState = {
 
 export const initialTreeViewState: TreeViewState = {
   manufacturers: [],
-  error: null
+  error: null,
+  showTreeViewLoading: false
 };
 
 export const initialFiltersState: FiltersState = {
@@ -64,7 +67,8 @@ export const initialFiltersState: FiltersState = {
 export const initialSelectablePropertiesState: SelectablePropertiesState = {
   selectablePropertiesContent: {},
   selectablePropertiesHeader: categories.get('bend'),
-  components: []
+  components: [],
+  showSelectablePropertiesLoading: false
 };
 
 export const initialTrimbleIdState: TrimbleIdState = {
@@ -72,21 +76,22 @@ export const initialTrimbleIdState: TrimbleIdState = {
 };
 
 // SELECTORS
+
+// FILTERS SECTION
 export const getFiltersState = createFeatureSelector<FiltersState>('Filters');
+
+export const getCurrentFitting = createSelector(
+  getFiltersState,
+  (state: FiltersState) => ({
+    fitting: state.fitting,
+    productline: state.selectedProductLine
+  })
+);
+
+// SELECTABLE PROPERTIES SECTION
 export const getSelectablePropsState = createFeatureSelector<
   SelectablePropertiesState
 >('SelectableProperties');
-export const getTreeViewState = createFeatureSelector<TreeViewState>(
-  'TreeView'
-);
-export const getTrimbleIdState = createFeatureSelector<TrimbleIdState>(
-  'TrimbleId'
-);
-
-export const getError = createSelector(
-  getTreeViewState,
-  (state: TreeViewState) => state.error
-);
 
 export const getSelectablePropertiesList = createSelector(
   getSelectablePropsState,
@@ -97,22 +102,39 @@ export const getSelectablePropertiesList = createSelector(
   })
 );
 
+// TREE VIEW SECTION
+export const getTreeViewState = createFeatureSelector<TreeViewState>(
+  'TreeView'
+);
+
 export const getManufacturers = createSelector(
   getTreeViewState,
   (state: TreeViewState) => state.manufacturers
 );
 
-export const getCurrentFitting = createSelector(
-  getFiltersState,
-  (state: FiltersState) => ({
-    fitting: state.fitting,
-    productline: state.selectedProductLine
-  })
+export const getTreeViewLoadingScreen = createSelector(
+  getTreeViewState,
+  (state: TreeViewState) => state.showTreeViewLoading
+);
+
+export const getError = createSelector(
+  getTreeViewState,
+  (state: TreeViewState) => state.error
+);
+
+// TRIMBLEID SECTION
+export const getTrimbleIdState = createFeatureSelector<TrimbleIdState>(
+  'TrimbleId'
 );
 
 export const getTrimbleId = createSelector(
   getTrimbleIdState,
   (state: TrimbleIdState) => state.trimbleId
+);
+
+export const getSelectablePropertiesLoadingScreen = createSelector(
+  getSelectablePropsState,
+  (state: SelectablePropertiesState) => state.showSelectablePropertiesLoading
 );
 
 // REDUCERS
@@ -139,6 +161,14 @@ const treeViewReducer = createReducer(
     (state, { newError }): TreeViewState => ({
       ...state,
       error: newError
+    })
+  ),
+  on(
+    ESActions.showTreeViewLoadingScreen,
+    (state, { showTreeViewLoading }): TreeViewState => ({
+      ...state,
+      showTreeViewLoading,
+      manufacturers: showTreeViewLoading ? [] : state.manufacturers
     })
   )
 );
@@ -190,6 +220,19 @@ const selectablePropertiesReducer = createReducer(
       ...state,
       selectablePropertiesHeader,
       selectablePropertiesContent: {}
+    })
+  ),
+  on(
+    ESActions.showSelectablePropertiesLoadingScreen,
+    (
+      state,
+      { showSelectablePropertiesLoading }
+    ): SelectablePropertiesState => ({
+      ...state,
+      showSelectablePropertiesLoading,
+      selectablePropertiesContent: showSelectablePropertiesLoading
+        ? {}
+        : state.selectablePropertiesContent
     })
   )
 );

@@ -8,6 +8,7 @@ import { Manufacturer } from '@contentselectorworkspacenew/shared/data-access-ms
 import { Store, select } from '@ngrx/store';
 import { Subscription } from 'rxjs';
 import * as fromESShellAction from './../+state/es-shell.actions';
+import { map } from 'rxjs/operators';
 
 @Component({
   selector: 'app-tree-view',
@@ -15,8 +16,10 @@ import * as fromESShellAction from './../+state/es-shell.actions';
   styleUrls: ['./tree-view.component.scss']
 })
 export class TreeViewComponent implements OnInit, OnDestroy {
+  showLoadingScreenOnTreeView = false;
   manufacturers: Array<Manufacturer> = [];
-  sub: Subscription;
+  manufacturersSubscription: Subscription;
+  loadingScreenSubscription: Subscription;
   selectedProductLineId = '';
   readonly unspecifiedManufacturerName = 'Unspecified';
   readonly genericManufacturerName = 'Generic';
@@ -31,10 +34,10 @@ export class TreeViewComponent implements OnInit, OnDestroy {
    */
   ngOnInit() {
     this.filtersStore.dispatch(fromESShellAction.InitiliazeTreeView());
-    this.sub = this.productsStore
+    this.manufacturersSubscription = this.productsStore
       .pipe(select(fromESState.getManufacturers))
       .subscribe(data => {
-        data.map(manufacturer =>
+        data.forEach(manufacturer =>
           manufacturer.productLineList.sort((x, y) => {
             return x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
               ? -1
@@ -47,14 +50,23 @@ export class TreeViewComponent implements OnInit, OnDestroy {
 
         this.manufacturers = this.placeGenericManufacturer(this.manufacturers);
       });
+
+    this.loadingScreenSubscription = this.productsStore
+      .pipe(select(fromESState.getTreeViewLoadingScreen))
+      .subscribe(showState => {
+        this.showLoadingScreenOnTreeView = showState;
+      });
   }
 
   /**
    * on destroy
    */
   ngOnDestroy() {
-    if (this.sub) {
-      this.sub.unsubscribe();
+    if (this.manufacturersSubscription) {
+      this.manufacturersSubscription.unsubscribe();
+    }
+    if (this.loadingScreenSubscription) {
+      this.loadingScreenSubscription.unsubscribe();
     }
   }
 
@@ -67,11 +79,13 @@ export class TreeViewComponent implements OnInit, OnDestroy {
     if (!itemData.productLineList) {
       this.selectedProductLineId =
         itemData.id === this.selectedProductLineId ? '' : itemData.id;
-      this.filtersStore.dispatch(
-        fromESShellAction.changeProductLine({
-          newSelectedProductLine: this.selectedProductLineId
-        })
-      );
+      if (this.selectedProductLineId) {
+        this.filtersStore.dispatch(
+          fromESShellAction.changeProductLine({
+            newSelectedProductLine: this.selectedProductLineId
+          })
+        );
+      }
     }
   }
 

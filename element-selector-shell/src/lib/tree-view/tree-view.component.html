@@ -1,4 +1,4 @@
-<div class="form minh-80 ">
+<div class="form tree-view">
   <label id="productLineLabel" class="property-label">Product line</label>
   <dx-tree-view
     id="tree-view-list"
@@ -10,10 +10,14 @@
     itemsExpr="productLineList"
     displayExpr="name"
     (onItemClick)="selectItem($event)"
-    noDataText="No manufacturers"
+    [noDataText]="showLoadingScreenOnTreeView ? ' ' : 'No manufacturers'"
     (itemsChange)="itemsChanged()"
     appTreeViewDirective
   ></dx-tree-view>
+  <contentselectorworkspacenew-loading-screen
+    *ngIf="showLoadingScreenOnTreeView"
+    class="show-loading-tree"
+  ></contentselectorworkspacenew-loading-screen>
   <dx-tooltip
     target="#productLineLabel"
     showEvent="dxhoverstart"

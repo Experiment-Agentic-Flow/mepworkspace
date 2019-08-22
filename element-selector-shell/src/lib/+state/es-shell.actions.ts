@@ -35,6 +35,16 @@ export const loadManufacturersSuccess = createAction(
   // TODO RAI change with   props< Manufacturer[]>()
 );
 
+export const showTreeViewLoadingScreen = createAction(
+  '[TreeView] Show tree view loading Succes',
+  props<{ showTreeViewLoading: boolean }>()
+);
+
+export const showSelectablePropertiesLoadingScreen = createAction(
+  '[SelectableProperties] Show Selectable Properties loading Succes',
+  props<{ showSelectablePropertiesLoading: boolean }>()
+);
+
 export const loadSelectablePropertiesContentSuccess = createAction(
   '[SelectableProperties] Load selectable properties content Success',
   props<{
