@@ -32,7 +32,7 @@ export class SystemlevelTablesComponent implements OnInit {
       type: 'wbs',
       status: true,
       name: 'Work Breakdown Structures (WBS)',
-      elements: [{ name: 'WBS', action: 'newPage', route: '/libraries/wbs/wbs+[rootWorkBreakDownTypeId]' }]
+      elements: [{ name: 'WBS', action: 'newPage', route: '/libraries/wbs' }]
     },
     {
       type: 'units',
@@ -66,7 +66,7 @@ export class SystemlevelTablesComponent implements OnInit {
           element.elements.clear();
           data.forEach(wbs => {
             this.wbs = wbs['name'];
-            element.elements.push({ name: wbs['name'], action: 'newPage', route: '/libraries/wbs/' + wbs['rootWorkBreakDownTypeId'] })
+            element.elements.push({ name: wbs['name'], action: 'newPage', route: '/libraries' })
           });
 
         });

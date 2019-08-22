@@ -142,23 +142,23 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
     this.allTakeoff$ = this.takeoffFacade.allTakeoff$;
 
-    this.isManageDrawingsAllowed$ = this.drawingsFacade.allDrawings$.pipe(map(drawings => !this.enableOST && !drawings.some(d => d.isPhysicalDrawing)));
+    this.isManageDrawingsAllowed$ = this.drawingsFacade.allDrawings$.pipe(map(drawings => !this.enableOST && !drawings.some(d => d.isDigitalDrawing)));
 
-    const isPhysicalDrawing$ = this.drawingsFacade.selectedDrawing$.pipe(
+    const isDigitalDrawing$ = this.drawingsFacade.selectedDrawing$.pipe(
       filter<Drawing>(Boolean),
-      map(drawing => drawing.isPhysicalDrawing));
+      map(drawing => drawing.isDigitalDrawing));
 
-    this.isStartTakeoffAllowed$ = combineLatest([this.drawingsFacade.activeDrawingScale$, isPhysicalDrawing$]).pipe(
-      map(([scale, isPhysicalDrawing]) => {
+    this.isStartTakeoffAllowed$ = combineLatest([this.drawingsFacade.activeDrawingScale$, isDigitalDrawing$]).pipe(
+      map(([scale, isDigitalDrawing]) => {
         // if(this.tickSheetDataGrid.instance){
         // this.cancelEdit({cancelBubble:false});}
-        return this.enableOST && isPhysicalDrawing && !!scale || !this.enableOST
+        return this.enableOST && isDigitalDrawing && !!scale || !this.enableOST
       })
     );
 
-    this.showScaleInstructions$ = combineLatest([isPhysicalDrawing$, this.drawingsFacade.activeDrawingScale$, this.takeoffFacade.isTicksheetCollapsed$]).pipe(
-      map(([isPhysicalDrawing, activeScale, isTicksheetCollapsed]) => {
-        return isPhysicalDrawing && !activeScale && (this.enableOST && !isTicksheetCollapsed)
+    this.showScaleInstructions$ = combineLatest([isDigitalDrawing$, this.drawingsFacade.activeDrawingScale$, this.takeoffFacade.isTicksheetCollapsed$]).pipe(
+      map(([isDigitalDrawing, activeScale, isTicksheetCollapsed]) => {
+        return isDigitalDrawing && !activeScale && (this.enableOST && !isTicksheetCollapsed)
       })
     );
 

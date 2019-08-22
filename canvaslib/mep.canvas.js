@@ -36718,7 +36718,7 @@ var MEPCanvas = (function (self) {
                         }
                     }
                     //self.canvas.selection = true;
-                    self.canvas.rerequestRenderAllnderAll();
+                    self.canvas.requestRenderAll();
                 }
 
             });
