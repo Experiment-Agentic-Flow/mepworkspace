@@ -10,7 +10,7 @@ import {
   CostLibrariesFacade,
   CostLibraryCreateDto
 } from '@hcworkspace/twine-persist';
-import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
+import { TextInputLogic, TextInputValidator } from '../../../common/textinput/TextInputLogic';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 
@@ -24,43 +24,8 @@ export const CostLibraryCreationComponentConsts = {
   key: 'costlibrary'
 };
 
-export class TextInputValidator {
-  // Generic validators
-  // 2nd param must match ErrorMessagesComponent's
-  static validateMinLength(logic: TextInputLogic, minLength: number) {
-    if (logic.value.length > 0 && logic.value.length < minLength) {
-      logic.errorCode = 'FieldDataError_FieldMustBeMoreChars';
-      logic.errorArgs = { minLength: minLength };
-      return false;
-    }
-    return true;
-  }
-
-  // Ditto
-  static validateMaxLength(logic: TextInputLogic, maxLength: number) {
-    if (logic.value.length > maxLength) {
-      logic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-      logic.errorArgs = { maxLength: maxLength };
-      return false;
-    }
-    return true;
-  }
-
-  static validateRequired(logic: TextInputLogic) {
-    if (!logic.hasValue || logic.value.trim() == '') {
-      logic.errorCode = 'FieldDataError_FieldIsRequired';
-      return false;
-    }
-    return true;
-  }
-
-  static clearErrorCode(logic: TextInputLogic): boolean {
-    logic.errorCode = '';
-    return true;
-  }
-
-  // CL name specific
-  static validateCostLibraryNameKey(name: TextInputLogic) {
+export class CostLibraryNameValidator {
+  static validateKey(name: TextInputLogic) {
     if (!TextInputValidator.validateMaxLength(name, CostLibraryCreationComponentConsts.maxLengths.costLibraryName)) {
       return false;
     }
@@ -68,27 +33,6 @@ export class TextInputValidator {
       return false;
     }
     return TextInputValidator.clearErrorCode(name);
-  }
-
-  static validateCostLibraryNameBlur(name: TextInputLogic) {
-    if (!TextInputValidator.validateRequired(name)) {
-      return false;
-    }
-    if (name.dirty && name.value != undefined) {
-        let trim = name.value.trim();
-        if (name.value != trim) name.value = trim;
-
-        if (!TextInputValidator.validateMaxLength(name, CostLibraryCreationComponentConsts.maxLengths.costLibraryName)) {
-            return false;
-        }
-
-        if (!TextInputValidator.validateMinLength(name, CostLibraryCreationComponentConsts.minLengths.costLibraryName)) {
-            return false;
-        }
-
-        if (name.hasError) return false;
-    }
-    return true;
   }
 }
 
@@ -263,11 +207,11 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   }
 
   validateNameKey(): boolean {
-    return TextInputValidator.validateCostLibraryNameKey(this.name);
+    return CostLibraryNameValidator.validateKey(this.name);
   }
 
   validateNameBlur(): boolean {
-    if (!TextInputValidator.validateCostLibraryNameBlur(this.name)) {
+    if (!TextInputValidator.validateRequired(this.name)) {
       return false;
     }
     if (this.costLibrary && this.name.dirty) {
