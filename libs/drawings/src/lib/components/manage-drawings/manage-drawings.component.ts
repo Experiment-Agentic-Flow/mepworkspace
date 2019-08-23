@@ -62,10 +62,24 @@ export class ManageDrawingsComponent implements OnInit, AfterViewInit, OnDestroy
 
   onRowValidating(e) {
     const allDrawings: PhysicalDrawing[] = e.component.getDataSource().items();
-    const otherDrawings = e.oldData ? allDrawings.filter(d => d.id != e.oldData.id) : allDrawings;
+    const otherDrawings = e.oldData ? allDrawings.filter(d => d.id !== e.oldData.id) : allDrawings;
+    const thisDrawing = { id: e.key, name: e.oldData ? e.oldData.name : '', code: e.oldData ? e.oldData.code : '' };
+    if (e.newData.name) {
+      thisDrawing.name = e.newData.name;
+    }
+    if (e.newData.code) {
+      thisDrawing.code = e.newData.code;
+    }
 
-    e.isValid = !otherDrawings
-      .find(d => d.name === e.newData.name && d.code === e.newData.code);
+    if (e.newData.id) {
+      // Inserting a new row (e.newData will contain the full record)
+      e.isValid = !allDrawings.find(d => d.name === thisDrawing.name && d.code === thisDrawing.code);
+    }
+    else
+    {
+      // Editing an existing row (e.newData will only contain the newly edited cell)
+      e.isValid = !otherDrawings.find(d => d.name === thisDrawing.name && d.code === thisDrawing.code);
+    }
 
     if (!e.isValid) {
       e.errorText = 'This Name & Code has already been used';
