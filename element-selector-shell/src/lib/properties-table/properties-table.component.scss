@@ -13,10 +13,10 @@
     padding-right: 0;
   }
   .minw-130 {
-    min-width: 130px;
+    min-width: 120px;
   }
   .minw-260 {
-    min-width: 260px;
+    min-width: 250px;
   }
 
   ::ng-deep .dx-list-item,
@@ -131,7 +131,8 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: auto;
+    width: 75%;
+    white-space: normal;
     color: $col_gray_3;
     font-family: Arial, sans-serif;
     font-size: 12px;
