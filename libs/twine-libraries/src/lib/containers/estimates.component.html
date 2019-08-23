@@ -60,7 +60,17 @@
                   </text-input>
               </div>
               <div style="width: 50%;">
-                TODO: Unit combo
+                <input-label label="Units" i18n-bind-label="Units@@EstimatesComponent_Popup_UnitsLabel" inputId="popup-units-combo" 
+                  [hasValue]="unitId !== undefined"></input-label>
+                <!-- TODO: Border? -->
+                <bs-combo-box 
+                  [id]="'popup-units-combo'"
+                  fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px"
+                  height="45px" width="100%" menuWidth="100%"
+                  [itemsSource]="units" [selectedValue]="unitId"
+                  (onItem)="unitChanged($event)">
+                  <!-- [disabled]="true" [placeholder]="logic.showPlaceholders ? logic.label : ''" -->
+                </bs-combo-box>
               </div>
             </div>
           </div>
