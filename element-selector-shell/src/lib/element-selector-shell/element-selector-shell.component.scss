@@ -23,13 +23,6 @@
     display: flex;
     height: inherit;
 
-    .tree-view-column {
-      flex: 0 0 24.27184466%;
-      max-width: 24.27184466%;
-      position: relative;
-      width: 100%;
-    }
-
     .tree-view {
       height: inherit;
     }
@@ -44,13 +37,6 @@
 
     .no-padding-right {
       padding-right: 0px;
-    }
-
-    .properties-table-column {
-      flex: 0 0 calc(100% - 24.27184466%);
-      max-width: calc(100% - 24.27184466%);
-      position: relative;
-      width: 100%;
     }
 
     .properties-table {

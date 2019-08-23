@@ -25,13 +25,18 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
   boundObjectName = 'boundObj';
   boundMethodNamePrimaryButton = 'getSelectionResult';
   boundMethodNameSecondaryButton = 'closeWindow';
-  sub: Subscription;
+  errorSub: Subscription;
+  trimbleIdSub: Subscription;
+  selPropsSub: Subscription;
+  numberOfColumns: number;
+  readonly totalColumnsNumberRef = 4;
 
   constructor(
     private readonly translateService: TranslateService,
     private readonly handlerService: ErrorHandlerService,
-    private readonly errorStore: Store<fromESState.ErrorState>,
-    private storeTrimbleId: Store<fromESState.TrimbleIdState>
+    private readonly storeError: Store<fromESState.ErrorState>,
+    private readonly storeTrimbleId: Store<fromESState.TrimbleIdState>,
+    private readonly storeSelProps: Store<fromESState.SelectablePropertiesState>
   ) {
     translateService.setDefaultLang('en');
     translateService.use('en');
@@ -41,17 +46,25 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
    * on init
    */
   ngOnInit() {
-    this.errorStore.pipe(select(fromESState.getError)).subscribe(data => {
-      this.handlerService.handleError(data);
-      // call loading screen
-    });
+    this.errorSub = this.storeError
+      .pipe(select(fromESState.getError))
+      .subscribe(data => {
+        this.handlerService.handleError(data);
+        // call loading screen
+      });
 
-    this.sub = this.storeTrimbleId
+    this.trimbleIdSub = this.storeTrimbleId
       .pipe(select(fromESState.getTrimbleId))
       .subscribe(data => {
         this.foundTrimbleId = data;
         this.enablePrimaryButton = this.foundTrimbleId ? true : false;
         this.serializeOutputData();
+      });
+
+    this.selPropsSub = this.storeSelProps
+      .pipe(select(fromESState.getSelectablePropertiesList))
+      .subscribe(data => {
+        this.numberOfColumns = data.selectablePropertiesHeader.length + 1;
       });
   }
 
@@ -59,8 +72,14 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
    * on destroy
    */
   ngOnDestroy() {
-    if (this.sub) {
-      this.sub.unsubscribe();
+    if (this.trimbleIdSub) {
+      this.trimbleIdSub.unsubscribe();
+    }
+    if (this.errorSub) {
+      this.errorSub.unsubscribe();
+    }
+    if (this.selPropsSub) {
+      this.selPropsSub.unsubscribe();
     }
   }
 
