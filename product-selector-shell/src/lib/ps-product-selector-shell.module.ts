@@ -9,6 +9,7 @@ import { ProductListComponent } from './product-list/product-list.component';
 import { ProductDetailsComponent } from './product-details/product-details.component';
 import { ValvesAdditionalFiltersComponent } from './valves-additional-filters/valves-additional-filters.component';
 import { PumpAdditionalFiltersComponent } from './pump-additional-filters/pump-additional-filters.component';
+import { ProductSelectorShellComponent } from './product-selector-shell/product-selector-shell.component';
 
 @NgModule({
   imports: [CommonModule],
@@ -17,7 +18,8 @@ import { PumpAdditionalFiltersComponent } from './pump-additional-filters/pump-a
     ProductListComponent,
     ProductDetailsComponent,
     ValvesAdditionalFiltersComponent,
-    PumpAdditionalFiltersComponent
+    PumpAdditionalFiltersComponent,
+    ProductSelectorShellComponent
   ]
 })
 export class PsProductSelectorShellModule {}
