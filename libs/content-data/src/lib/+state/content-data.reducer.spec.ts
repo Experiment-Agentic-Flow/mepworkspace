@@ -68,7 +68,9 @@ describe('ContentData Reducer', () => {
       const action = new RowItemSelected(selectedItem);
       const state = {  list: [],
         showSearchResults: true,
-        loaded: true,};
+        loaded: true,
+        gridColumns: []
+      };
 
       const result: ContentDataState = contentDataReducer(state, action);
 
