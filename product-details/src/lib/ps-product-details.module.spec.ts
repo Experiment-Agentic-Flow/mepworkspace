@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { async, TestBed } from '@angular/core/testing';
 import { PsProductDetailsModule } from './ps-product-details.module';
 
