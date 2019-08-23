@@ -2,19 +2,29 @@ import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { DropdownItem } from '../common/BaseDropdown';
 import { LocalizationManager } from '../common/localization/LocalizationManager';
+import { TextInputLogic } from '../common/textinput/TextInputLogic';
 
-// TODO: Unit tests
+// TODO: Add unit tests and make them work w/ $
 @Component({
   selector: 'hcworkspace-estimates',
   templateUrl: './estimates.component.html',
-  styleUrls: ['./estimates.component.css']
+  styleUrls: ['./estimates.component.css', '../common/modals/bs-modal.css']
 })
 export class EstimatesComponent {
   menuItems: DropdownItem[] = [];
   // TODO: Estimate and client
-  estimates: {id: string, name: string, owner: string, lastModified: string}[];
+  estimates: {id: string, name: string, owner: string, lastModified: string, size?: string, unit?: string}[];
   
-  constructor(private readonly router: Router){}
+  cancelText: string;
+  createText: string;
+  createEstimateText: string;
+
+  name: TextInputLogic = new TextInputLogic();
+  size: TextInputLogic = new TextInputLogic();
+
+  constructor(private readonly router: Router){
+    // TODO: Validators
+  }
 
   ngOnInit() {
     this.estimates = [
@@ -25,17 +35,39 @@ export class EstimatesComponent {
 
     const menuItem = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
     this.menuItems.push(menuItem);
+
+    this.cancelText = LocalizationManager.getElementText('Generic_Cancel');
+    this.createText = LocalizationManager.getElementText('Generic_Create');
+    this.createEstimateText = LocalizationManager.getElementText('Create_Estimate');
+  }
+
+  showPopup(){
+    $("#popup").show();
+  }
+
+  onCancel() {
+    $("#popup").hide();
+    this.name.setInitialValue("");
+    this.size.setInitialValue("");
+    // TODO: Reset unit
+  }
+
+  onOk() {
+    alert(`TODO: Create estimate: ${this.name.value}, size=${this.size.value}`);
+    this.onCancel();
+  }
+
+  get okDisabled() {
+    return !this.name.hasValue || this.name.hasError;
   }
 
   navigateToEstimate(id: string){
     this.router.navigate([`/estimates/${id}`]);
   }
 
-  showPopup(){
-    alert("TODO: Modal dialog to create estimate");
-  }
-
   moreClicked(id: string) {
-    alert(`TODO: Delete estimate ${id}`)
+    const estimate = this.estimates.mustFind(est => est.id === id);
+    this.estimates.remove(estimate);
+    alert(`TODO: Delete estimate ${id} on server`)
   }
 }
