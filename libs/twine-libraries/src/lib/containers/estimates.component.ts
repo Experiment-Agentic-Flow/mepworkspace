@@ -2,7 +2,12 @@ import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { DropdownItem } from '../common/BaseDropdown';
 import { LocalizationManager } from '../common/localization/LocalizationManager';
-import { TextInputLogic } from '../common/textinput/TextInputLogic';
+import { TextInputLogic, TextInputLogicMode } from '../common/textinput/TextInputLogic';
+import { EstimateDto, CreateEstimateDto } from "apps/twineui/src/app/dto/estimate-dto";
+import { EstimateService } from 'libs/twine-persist/src/lib/estimates/services/estimate.service';
+import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
+import { SnackbarService } from "../common/snackbar/SnackbarService"
+import { SnackbarEntryMessageType, SnackbarEntryActionType } from "../common/snackbar/SnackbarEntry"
 
 // TODO: Add unit tests AND make them work w/ $
 @Component({
@@ -12,28 +17,27 @@ import { TextInputLogic } from '../common/textinput/TextInputLogic';
 })
 export class EstimatesComponent {
   menuItems: DropdownItem[] = [];
+  estimates: EstimateDto[];
   // TODO: Domain models and clients
-  estimates: {id: string, name: string, owner: string, lastModified: string}[];
   units: {id: string, name: string}[];
-  
+
   cancelText: string;
   createText: string;
   createEstimateText: string;
 
   name: TextInputLogic = new TextInputLogic();
-  size: TextInputLogic = new TextInputLogic();
+  size: TextInputLogic = new TextInputLogic(TextInputLogicMode.Integer);  // Or FloatingPoint?
   unitId: string;
 
-  constructor(private readonly router: Router){
+  constructor(private readonly router: Router,
+    private readonly estimateService: EstimateService,
+    private readonly snackbarService: SnackbarService){
     // TODO: Validators
   }
 
   ngOnInit() {
-    this.estimates = [
-      {id: "1", name: "Estimate 1", owner: "Joe Estimator", lastModified: "21 August 2019"},
-      {id: "2", name: "Estimate 2", owner: "Joe Estimator", lastModified: "18 August 2019"},
-      {id: "12345", name: "Sample Estimate", owner: "Trimble Inc", lastModified: "03 August 2019"}
-    ];
+    this.estimates = //this.estimatervice.get();
+      this.estimateService.estimates;
 
     this.units = [
       {id: "1", name: "Square Feet (GSF)"}
@@ -49,12 +53,11 @@ export class EstimatesComponent {
     this.createEstimateText = LocalizationManager.getElementText('Create_Estimate');
   }
 
-  unitChanged(id: string) {
-    this.unitId = id;
-  }
-
   showPopup(){
     $("#popup").show();
+    // These don't work
+    //const elem = document.getElementById("popup");
+    //elem.classList.add("show");
   }
 
   onCancel() {
@@ -65,7 +68,10 @@ export class EstimatesComponent {
   }
 
   onOk() {
-    alert(`TODO: Create estimate: ${this.name.value}, size=${this.size.value}, unitId=${this.unitId}`);
+    const createDto = new CreateEstimateDto(this.name.value, this.size.value, this.unitId);
+    const dto = this.estimateService.add(createDto);
+    console.log("TODO: Server creates: " + JSON.stringify(createDto));
+    console.log("Recv", dto);
     this.onCancel();
   }
 
@@ -79,7 +85,24 @@ export class EstimatesComponent {
 
   moreClicked(id: string) {
     const estimate = this.estimates.mustFind(est => est.id === id);
-    this.estimates.remove(estimate);
-    alert(`TODO: Delete estimate ${id} on server`)
+    this.showSnackbar("Estimate_Deleted", [estimate.name], SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: estimate });
+    estimate.isDeleted = true;
+    // TODO: Use service's
+    //this.estimates.remove(estimate);
+    console.log("TODO: Server soft-deletes: " + id)
+  }
+
+  // Snackbar stuff
+  showSnackbar(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, data: any) {
+    this.snackbarService.show("hcworkspace-estimates", SnackbarEntryMessageType.Success, LocalizationManager.getElementText(messageId, messageArgs), actionType, data => this.onSnackbarUndo(data), data);
+  }
+
+  private onSnackbarUndo(data: any) {
+    console.log("TODO: Server restores: " + data.item.name)
+    this.onEstimateRestored(data.item);
+  }
+
+  private onEstimateRestored(estimate: EstimateDto){
+    estimate.isDeleted = undefined;
   }
 }
