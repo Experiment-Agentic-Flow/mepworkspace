@@ -56,35 +56,16 @@ export class ManageDrawingsComponent implements OnInit, AfterViewInit, OnDestroy
     this.dataGrid.focusedRowKey = this.newRowId;
   }
 
-  // https://www.devexpress.com/Support/Center/Question/Details/T665541/datagrid-how-to-select-all-text-in-editor
-  // https://stackblitz.com/edit/angular-5m1gyj?file=src%2Fapp%2Fapp.component.html
-  // https://www.devexpress.com/Support/Center/Question/Details/T494474/dxdatagrid-how-to-select-all-text-when-a-cell-is-focused
   onEditorPreparing(e) {
-    if (e.parentType === "dataRow") {
-      e.editorOptions.onFocusIn = function (args) {
-        args.element.querySelector('.dx-texteditor-input').select();
-      }
-    }
+    e.editorOptions.onFocusIn = args => args.element.querySelector('.dx-texteditor-input').select();
   }
 
   onRowValidating(e) {
-    const drawings: PhysicalDrawing[] = this.dataGrid.instance.getDataSource().items();
-    for (let d of drawings) {
-      if (e.oldData && d.id !== e.oldData.id) {
-        if (e.newData.name) {
-          if (e.newData.name === d.name && e.oldData.code === d.code) {
-            e.isValid = false;
-            break;
-          }
-        }
-        else if (e.newData.code) {
-          if (e.newData.code === d.code && e.oldData.name === d.name) {
-            e.isValid = false;
-            break;
-          }
-        }
-      }
-    }
+    const allDrawings: PhysicalDrawing[] = e.component.getDataSource().items();
+    const otherDrawings = e.oldData ? allDrawings.filter(d => d.id != e.oldData.id) : allDrawings;
+
+    e.isValid = !otherDrawings
+      .find(d => d.name === e.newData.name && d.code === e.newData.code);
 
     if (!e.isValid) {
       e.errorText = 'This Name & Code has already been used';
