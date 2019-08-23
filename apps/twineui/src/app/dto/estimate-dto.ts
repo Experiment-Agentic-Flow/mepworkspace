@@ -27,6 +27,7 @@ export class EstimateDto {
 
 export class CreateEstimateDto {
     constructor(public name: string, 
-        public size: string, // TODO: number
+        // TODO: number when TIL is ready to parse float
+        public size: string,
         public unitId: string) {}
 }
