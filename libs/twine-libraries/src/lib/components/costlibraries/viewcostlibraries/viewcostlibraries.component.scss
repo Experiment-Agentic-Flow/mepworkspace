@@ -6,15 +6,6 @@
     overflow: hidden;
 }
 
-.wrapper {
-    /* For long list of cost libraries, set max height (720px = 3 rows x 240 each) */
-    max-height: 720px;
-    overflow-y: hidden;
-}
-.wrapper:hover {
-    overflow-y: auto;
-}
-
 /*card*/
 .cost-library-card-image {
     width: 272px;

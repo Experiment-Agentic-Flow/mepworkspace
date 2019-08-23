@@ -1,0 +1,17 @@
+.column-heading-row {
+  white-space: nowrap;
+  background-color: #F9F9FB;
+  height: 60px;
+}
+
+.column-heading-cell {
+  color: #6A6976;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.item-row {
+  height: 60px;
+  cursor: pointer;
+  border-bottom: solid 1px #D8D8D8;
+}

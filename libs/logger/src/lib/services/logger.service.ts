@@ -27,7 +27,7 @@ export class LoggerService {
       occured: new Date()
     }
 
-    if(log.type === 'error'){
+    if(log.type === 'error' && this.env.showToasts){
       this.toastService.createToast(log.message, type);
     }
     //does nothing but return log for now, redux adds 'new' log to state, replace with below when api is ready
