@@ -1,21 +1,32 @@
 import { Injectable } from "@angular/core";
 import { DrawingsFacade } from "@hcworkspace/drawings";
-import { Observable } from "rxjs";
-import { map } from "rxjs/operators";
+import { Observable, combineLatest } from "rxjs";
+import { map, tap } from "rxjs/operators";
+import { EstimatesFacade } from "@hcworkspace/persist";
 
 @Injectable({ providedIn: 'root' })
 export class NavigationService {
-  menuItems$: Observable<{ text: string, link: string, dataTest: string }[]>;  
+  menuItems$: Observable<{ text: string, link: string, dataTest: string }[]>;
 
-  constructor(private drawingsFacade: DrawingsFacade) {
-    this.menuItems$ = drawingsFacade.allDrawings$.pipe(
-      map(drawings => [
-        { text: 'Drawings', link: '/drawings', dataTest: 'drawings-link' },
-        { text: 'Systems', link: '/picklist', dataTest: 'systems-link'},
-        { text: 'Takeoff', link: drawings.filter(x=> x.isDigitalDrawing).length === 0 ? '/ticksheet' : '/takeoff' , dataTest: 'takeoff-link' },
-        { text: 'Summary', link: '/summary', dataTest:  'summary-link' },
-        { text: 'Closeout', link: '/closeout' , dataTest: 'closeout-link' }       
-      ])
-    );
-  }  
-}
+  constructor(private estimateFacade: EstimatesFacade, private drawingsFacade: DrawingsFacade) {
+
+    this.menuItems$ = combineLatest(estimateFacade.selectedEstimates$,drawingsFacade.allDrawings$).pipe(
+      map(([estimate, drawings]) => {
+        let showTicksheet = (estimate.physicalDrawings && estimate.physicalDrawings.length > 0) || drawings.filter(x => x.isDigitalDrawing).length === 0;
+        let drawingMenuItem = [{ text: 'Drawings', link: '/drawings', dataTest: 'drawings-link' }];
+        let otherMenuItems = [
+          { text: 'Systems', link: '/picklist', dataTest: 'systems-link' },
+          { text: 'Takeoff', link: showTicksheet ? '/ticksheet' : '/takeoff', dataTest: 'takeoff-link' },
+          { text: 'Summary', link: '/summary', dataTest: 'summary-link' },
+          { text: 'Closeout', link: '/closeout', dataTest: 'closeout-link' }
+        ]
+
+        if (estimate.physicalDrawings && estimate.physicalDrawings.length > 0) {
+          return otherMenuItems;
+        }
+        else {
+          return drawingMenuItem.concat(otherMenuItems);
+        }     
+    }));
+  }
+} 
