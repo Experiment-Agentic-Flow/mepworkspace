@@ -1,4 +1,4 @@
-/*!
+/*
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
@@ -30,4 +30,4 @@ import { SharedErrorModule } from '@contentselectorworkspacenew/shared/error';
   ],
   bootstrap: [AppComponent]
 })
-export class AppModule { }
+export class AppModule {}
