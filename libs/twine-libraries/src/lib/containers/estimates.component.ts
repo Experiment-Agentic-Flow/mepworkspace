@@ -60,9 +60,22 @@ export class EstimatesComponent {
     this.cancelText = LocalizationManager.getElementText('Generic_Cancel');
     this.createText = LocalizationManager.getElementText('Generic_Create');
     this.createEstimateText = LocalizationManager.getElementText('Create_Estimate');
+    this.untitled = LocalizationManager.getElementText('Untitled');
   }
 
+  private untitled: string;
+
   showPopup(){
+    // Find untitled name
+    let temp: string;
+    for (let i = 1; ; i++) {
+      temp = `${this.untitled} ${i}`;
+      if (!this.estimates.any(est => est.name === temp))
+      {
+        break;
+      }
+    }
+    this.name.value = temp;
     $("#popup").show();
   }
 
@@ -76,6 +89,7 @@ export class EstimatesComponent {
 
   onOk() {
     // TODO: Use oldtwine's size = LocaleFormats.parseFloat(this.size.value)
+    // Since TIL isn't ready for parsing, let API does it
     const createDto = new CreateEstimateDto(this.name.value, this.size.value, this.unitId);
     const dto = this.estimateService.add(createDto);
     console.log("TODO: Server creates: " + JSON.stringify(createDto));
@@ -100,6 +114,10 @@ export class EstimatesComponent {
     console.log("TODO: Server soft-deletes: " + id)
   }
 
+  get toolTipEstimateName() {
+    return this.name.hasValue? this.name.value : "";
+  }
+
   // Snackbar stuff
   showSnackbar(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, data: any) {
     this.snackbarService.show("hcworkspace-estimates", SnackbarEntryMessageType.Success, LocalizationManager.getElementText(messageId, messageArgs), actionType, data => this.onSnackbarUndo(data), data);
@@ -116,9 +134,9 @@ export class EstimatesComponent {
 
   private validateNameKey(): boolean {
     if (!this.name.value.isAlphaNumericSpecials()) {
-        this.name.errorCode = "FieldDataError_FieldMustBeSpecial";
-        return false;
-    }    
+      this.name.errorCode = "FieldDataError_FieldMustBeSpecial";
+      return false;
+    }
     if (!TextInputValidator.validateMaxLength(this.name, this.consts.name.maxLength) || 
         !TextInputValidator.validateMinLength(this.name, this.consts.name.minLength)) {
       return false;
@@ -142,35 +160,17 @@ export class EstimatesComponent {
 
   //Assumption of project size field validation because its pretty similar to the project fields
   private validateProjectSizeKey(): boolean {
-    return this.validateNumericKey(this.size, true);
-  }
-
-  // TODO: create a better float validator
-  private isFloat(text: string): boolean {
-    // allow digits, spaces, commas, periods
-    return text.match(/^[,0-9 \.]*$/) !== null;
-  }
-
-  private validateNumericKey(logic: TextInputLogic, isFloat: boolean): boolean {
-    if (!logic.hasValue) {
-        // Clear error for optional input
-        logic.errorCode = "";
-        return true;
+    // Allow digits, commas, periods only
+    // TODO: LOC , and . for EU
+    if (this.size.value.match(/^[,0-9]*\.?[0-9]+$/) === null) {
+      this.size.errorCode = "FieldDataError_FieldMustBeNumeric";
+      return false;
     }
-
-    // largest useful max integer is approx 9E^16, so we will go with 15 here
-    // and for floats, 30 digits is quite reasonable
-    let maxLength = isFloat ? 30 : 15;
-
-    if (logic.value.length > maxLength) {
-        logic.errorCode = "FieldDataError_FieldMustBeFewerChars";
-        logic.errorArgs = { maxLength: maxLength };
+    if (this.size.value.length > this.size.maxNumberLength){
+        this.size.errorCode = "FieldDataError_FieldMustBeFewerChars";
+        this.size.errorArgs = { maxLength: this.size.maxNumberLength };
         return false;
     }
-
-    const res = isFloat ? this.isFloat(logic.value) : logic.value.isInt();
-
-    logic.errorCode = res ? "" : "FieldDataError_FieldMustBeNumeric";
-    return res;
+    return TextInputValidator.clearErrorCode(this.size);
   }
 }
