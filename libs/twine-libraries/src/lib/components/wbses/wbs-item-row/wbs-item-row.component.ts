@@ -18,7 +18,7 @@ export class WbsItemRowComponent implements OnInit {
   @Input() moreMenuItems: DropdownItem[];
   @Input() hierarchyCount: number;
   // wbs type
-  @Input() wbsType;
+  @Input() wbsType: WbsVM;
   @Input() wbsLevel;
 
   @Output() onNewRow = new EventEmitter<string>();
@@ -192,9 +192,8 @@ export class WbsItemRowComponent implements OnInit {
         wbsDto.name = desc;
         wbsDto.code = code;
 
-        // TODO: Should pass wbs type id with out any condition
         if (this.wbsType) {
-          wbsDto.workBreakDownTypeId = this.wbsType.workBreakDownTypeId;
+          wbsDto.workBreakDownTypeId = this.wbsType.id;
         }
         this.wbsItemsFacade.createWbsItem(wbsDto);
         this.wbsItemsFacade.createdId$.subscribe(createdId => {
