@@ -5,15 +5,12 @@
 import { Component, OnInit } from '@angular/core';
 
 @Component({
-  selector: 'contentselectorworkspacenew-pump-additional-filters',
+  selector: 'app-pump-additional-filters',
   templateUrl: './pump-additional-filters.component.html',
   styleUrls: ['./pump-additional-filters.component.scss']
 })
 export class PumpAdditionalFiltersComponent implements OnInit {
+  constructor() {}
 
-  constructor() { }
-
-  ngOnInit() {
-  }
-
+  ngOnInit() {}
 }
