@@ -27,12 +27,17 @@ export const typeTranslateKey = 'type';
 export const branchTranslateKey = 'branchDiameter';
 export const secondBranchTranslateKey = 'secondBranchDiameter';
 export const pressureStageTranslateKey = 'pressureStage';
+export const searchModeContains = 'contains';
 
 export const categories: Map<string, Property[]> = new Map([
   [
     'bend',
     [
-      { propertyName: 'Type', translationKey: typeTranslateKey },
+      {
+        propertyName: 'Type',
+        translationKey: typeTranslateKey,
+        searchMode: searchModeContains
+      },
       {
         propertyName: 'Diameter1Description',
         translationKey: incomingDiameterTranslateKey,
@@ -48,7 +53,11 @@ export const categories: Map<string, Property[]> = new Map([
   [
     'connection',
     [
-      { propertyName: 'Type', translationKey: typeTranslateKey },
+      {
+        propertyName: 'Type',
+        translationKey: typeTranslateKey,
+        searchMode: searchModeContains
+      },
       {
         propertyName: 'Diameter1Description',
         translationKey: incomingDiameterTranslateKey,
@@ -64,7 +73,11 @@ export const categories: Map<string, Property[]> = new Map([
   [
     'coupling',
     [
-      { propertyName: 'Type', translationKey: typeTranslateKey },
+      {
+        propertyName: 'Type',
+        translationKey: typeTranslateKey,
+        searchMode: searchModeContains
+      },
       {
         propertyName: 'Diameter1Description',
         translationKey: incomingDiameterTranslateKey,
@@ -80,7 +93,11 @@ export const categories: Map<string, Property[]> = new Map([
   [
     'doubleTee',
     [
-      { propertyName: 'Type', translationKey: typeTranslateKey },
+      {
+        propertyName: 'Type',
+        translationKey: typeTranslateKey,
+        searchMode: searchModeContains
+      },
       {
         propertyName: 'Diameter1Description',
         translationKey: incomingDiameterTranslateKey,
@@ -106,7 +123,11 @@ export const categories: Map<string, Property[]> = new Map([
   [
     'endPiece',
     [
-      { propertyName: 'Type', translationKey: typeTranslateKey },
+      {
+        propertyName: 'Type',
+        translationKey: typeTranslateKey,
+        searchMode: searchModeContains
+      },
       {
         propertyName: 'Diameter1Description',
         translationKey: diameterTranslateKey,
@@ -117,7 +138,11 @@ export const categories: Map<string, Property[]> = new Map([
   [
     'reducer',
     [
-      { propertyName: 'Type', translationKey: typeTranslateKey },
+      {
+        propertyName: 'Type',
+        translationKey: typeTranslateKey,
+        searchMode: searchModeContains
+      },
       {
         propertyName: 'Diameter1Description',
         translationKey: incomingDiameterTranslateKey,
@@ -133,7 +158,11 @@ export const categories: Map<string, Property[]> = new Map([
   [
     'saddleRoundRound',
     [
-      { propertyName: 'Type', translationKey: typeTranslateKey },
+      {
+        propertyName: 'Type',
+        translationKey: typeTranslateKey,
+        searchMode: searchModeContains
+      },
       {
         propertyName: 'Diameter1Description',
         translationKey: diameterTranslateKey,
@@ -149,7 +178,11 @@ export const categories: Map<string, Property[]> = new Map([
   [
     'tee',
     [
-      { propertyName: 'Type', translationKey: typeTranslateKey },
+      {
+        propertyName: 'Type',
+        translationKey: typeTranslateKey,
+        searchMode: searchModeContains
+      },
       {
         propertyName: 'Diameter1Description',
         translationKey: incomingDiameterTranslateKey,
