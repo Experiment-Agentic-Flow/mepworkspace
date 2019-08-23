@@ -2,10 +2,20 @@
   <app-filters class="filter-list"></app-filters>
   <div class="selectable-properties">
     <app-tree-view
-      class="tree-view-column minw-250 tree-view no-padding-left no-padding-right"
+      class="minw-250 tree-view no-padding-left no-padding-right"
+      [ngClass]="{
+        'col-3': this.numberOfColumns > 4,
+        'col-4': this.numberOfColumns === 4,
+        'col-5': !(this.numberOfColumns >= 4)
+      }"
     ></app-tree-view>
     <app-properties-table
-      class="properties-table-column properties-table no-padding-left no-padding-right"
+      class="properties-table no-padding-left no-padding-right"
+      [ngClass]="{
+        'col-9': this.numberOfColumns > 4,
+        'col-8': this.numberOfColumns === 4,
+        'col-7': !(this.numberOfColumns >= 4)
+      }"
     ></app-properties-table>
   </div>
   <app-ok-cancel-buttons
