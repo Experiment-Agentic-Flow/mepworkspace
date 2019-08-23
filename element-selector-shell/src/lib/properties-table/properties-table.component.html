@@ -1,6 +1,6 @@
 <div class="row no-wrap no-margin">
   <div
-    class="property-container padding-left-10 no-padding-right border-red-test"
+    class="property-container padding-left-10 no-padding-right"
     [ngClass]="{
       ' col-4 ': properties.length > this.totalColumnsNumberRef && i == 0,
       ' col-6 ': properties.length === this.totalColumnsNumberRef && i == 0,
@@ -50,7 +50,7 @@
       [dataSource]="selectableProperties[prop.propertyName]"
       [searchEnabled]="false"
       selectionMode="single"
-      [searchMode]="prop.propertyName === 'Type' ? 'contains' : 'startsWith'"
+      [searchMode]="prop.searchMode ? prop.searchMode : 'startsWith'"
       [searchValue]="searchValuesMap[prop.propertyName]"
       displayExpr="displayValue"
       [searchExpr]="['value', 'displayValue']"
