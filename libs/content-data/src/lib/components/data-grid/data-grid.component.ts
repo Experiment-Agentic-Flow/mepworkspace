@@ -21,7 +21,5 @@ export class DataGridComponent implements OnInit {
   rowClicked(event) {
     this.fittingEntryId = event.data.fittingEntryID;
     this.contentDataFacade.selectRowItem(this.fittingEntryId);
-
-    //consider a confirm dialog and consider checking for dups first in grid
   }
 }
