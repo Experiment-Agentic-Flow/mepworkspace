@@ -3,9 +3,9 @@ import { SearchResultsViewModel } from '@hcworkspace/content-data';
 
 describe('ContentData Selectors', () => {
   const ERROR_MSG = 'No Error Available';
-  const getContentDataId = it => it['id'];
 
   let storeState;
+  let storeStateNotLoaded;
 
   beforeEach(() => {
     const createContentData = (
@@ -77,22 +77,57 @@ describe('ContentData Selectors', () => {
         loaded: true
       }
     };
+
+    storeStateNotLoaded = {
+      contentData: {
+        list: [
+          createContentData(
+            'manufacturer1',
+            'fittingUnitsName1',
+            'installtype1',
+            'longdescription1',
+            'materialname1',
+            1,
+            'fittingidnumber1',
+            'productline1',
+            'product1',
+            'base64image1',
+            1,
+            'componentgroup1',
+            'subproductname1'
+          )
+        ],
+        selectedId: 0,
+        error: ERROR_MSG,
+        loaded: false
+      }
+    };
   });
 
   describe('ContentData Selectors', () => {
     it('getAllContentData() should return the list of ContentData', () => {
       const results = contentDataQuery.getAllContentData(storeState);
-      const selId = getContentDataId(results[1]);
 
       expect(results.length).toBe(2);
-      expect(selId).toBe(storeState.selectedId);
+    });
+
+    it('getAllContentData() should return an empty list if data is not loaded', () => {
+      const results = contentDataQuery.getAllContentData(storeStateNotLoaded);
+
+      expect(results.length).toBe(0);
     });
 
     it('getSelectedContentData() should return the selected item', () => {
       const result = contentDataQuery.getSelectedContentData(storeState);
-      const selId = getContentDataId(result);
+      const selId = result.fittingEntryID;
 
-      expect(selId).toBe(storeState.selectedId);
+      expect(selId).toBe(2);
+    });
+
+    it('getSelectedContentData() should return undefinied', () => {
+      const result = contentDataQuery.getSelectedContentData(storeStateNotLoaded);
+
+      expect(result).toBe(undefined);
     });
 
     it("getLoaded() should return the current 'loaded' status", () => {
@@ -106,5 +141,12 @@ describe('ContentData Selectors', () => {
 
       expect(result).toBe(ERROR_MSG);
     });
+
+    it('getSelectedId() should return the selected item id', () => {
+      const result = contentDataQuery.getSelectedId(storeState);
+
+      expect(result).toBe(2);
+    });
+
   });
 });
