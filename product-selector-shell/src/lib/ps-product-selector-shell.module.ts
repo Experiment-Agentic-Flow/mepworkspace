@@ -20,6 +20,7 @@ import { ProductSelectorShellComponent } from './product-selector-shell/product-
     ValvesAdditionalFiltersComponent,
     PumpAdditionalFiltersComponent,
     ProductSelectorShellComponent
-  ]
+  ],
+  exports: [ProductSelectorShellComponent]
 })
 export class PsProductSelectorShellModule {}
