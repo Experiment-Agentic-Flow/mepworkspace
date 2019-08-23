@@ -21,6 +21,12 @@ export class TextInputLogic extends BaseInputLogic {
             // TODO: replace parseFloat once we have our oldtwine region stuff back in place
             this._numberFormatterParser = { formatNumber: (valueNumber: number, format: string) => valueNumber.toString(), parseNumber: (valueText: string, format: string) => parseFloat(valueText)}
         }
+
+        if (logicMode === TextInputLogicMode.Integer){
+            this.maxNumberLength = 15;
+        } else if (logicMode === TextInputLogicMode.FloatingPoint){
+            this.maxNumberLength = 30;
+        }
     }
 
     private _value: string;
@@ -43,6 +49,10 @@ export class TextInputLogic extends BaseInputLogic {
     // Turn it off if caller shows input error itself
     showError = true;
     
+    // largest useful max integer is approx 9E^16, so we will go with 15 here
+    // and for floats, 30 digits is quite reasonable
+    maxNumberLength: number;
+
     // optional
     revertToOriginal() {
         if (this._valueOriginal != undefined) {
@@ -73,8 +83,8 @@ export class TextInputLogic extends BaseInputLogic {
         this._value = val;
         this.dirty = true;
         this.validateKey();
-
-        this.parseNumberValues(val);
+        if (!this.hasError)
+            this.parseNumberValues(val);
      }
 
     // if you are supporting escape-key revert, you will want to
