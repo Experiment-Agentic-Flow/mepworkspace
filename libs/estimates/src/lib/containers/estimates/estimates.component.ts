@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { EstimatesFacade } from '@hcworkspace/persist';
+import { EstimatesFacade, AuthFacade } from '@hcworkspace/persist';
 import { map, filter, switchMapTo, take } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 
@@ -17,6 +17,8 @@ export class EstimatesComponent {
     )
   );
 
-  constructor(private estimatesFacade: EstimatesFacade) {
+  loggingOut$: Observable<boolean> = this.authFacade.isAuthenticated$;
+
+  constructor(private estimatesFacade: EstimatesFacade, private authFacade: AuthFacade) {
   }
 }
