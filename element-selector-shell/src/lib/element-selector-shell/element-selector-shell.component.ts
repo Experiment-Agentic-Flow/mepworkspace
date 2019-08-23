@@ -29,6 +29,7 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
   trimbleIdSub: Subscription;
   selPropsSub: Subscription;
   numberOfColumns: number;
+  readonly totalColumnsNumberRef = 4;
 
   constructor(
     private readonly translateService: TranslateService,
