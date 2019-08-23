@@ -51,6 +51,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
   unselectedProperties: string[];
   isDeselection: boolean;
   searchValuesMap: { [property: string]: string } = {};
+  readonly totalColumnsNumberRef = 3;
 
   readonly noPropValue = '-';
   readonly emptyString = '';
