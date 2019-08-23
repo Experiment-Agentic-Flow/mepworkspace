@@ -161,3 +161,41 @@ export interface NumberFormatterParser {
     // NOTE that a format string in TWINE can optionally contain locale info so we should pass it to parseNumber to ensure non-digit chars are parsed correctly
     parseNumber(valueText: string, format: string): number;
 }
+
+// Basic validators for text input, to be composited as complex ones for the likes of CL name.
+// Suggested by Dan, key validation only concider accepted chars and max length, leaving others to blur one.
+export class TextInputValidator {
+    // 2nd param must match ErrorMessagesComponent's
+    static validateMinLength(logic: TextInputLogic, minLength: number) {
+        if (logic.value.length > 0 && logic.value.length < minLength) {
+            logic.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+            logic.errorArgs = { minLength: minLength };
+            return false;
+        }
+        return true;
+    }
+
+    // Ditto
+    static validateMaxLength(logic: TextInputLogic, maxLength: number) {
+        if (logic.value.length > maxLength) {
+            logic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+            logic.errorArgs = { maxLength: maxLength };
+            return false;
+        }
+        return true;
+    }
+
+    static validateRequired(logic: TextInputLogic) {
+        if (!logic.hasValue || logic.value.trim() == '') {
+            logic.errorCode = 'FieldDataError_FieldIsRequired';
+            return false;
+        }
+        return true;
+    }
+
+    static clearErrorCode(logic: TextInputLogic) {
+        logic.errorCode = '';
+        return true;
+    }
+    // Don't validate special chars here since they're different for callers
+}
