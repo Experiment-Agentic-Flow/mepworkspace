@@ -1,41 +1,41 @@
-import { ContentDataLoaded } from './content-data.actions';
+import { ContentDataLoaded, RowItemSelected } from './content-data.actions';
 import { ContentDataState, initialState, contentDataReducer } from './content-data.reducer';
 import { SearchResultsViewModel } from '../models/search-view.model';
 
 describe('ContentData Reducer', () => {
 
-  const createContentData = (
-    manufacturerName: string,
-    fittingUnitsName: string,
-    installType: string,
-    longDescription: string,
-    materialName: string,
-    fittingEntryID: number,
-    fittingIDNumber: string,
-    productLine: string,
-    product: string,
-    base64Image: string,
-    textMatchScore: number,
-    componentGroup: string,
-    subProductName: string
-  ): SearchResultsViewModel => ({
-    manufacturerName: manufacturerName,
-    fittingUnitsName: fittingUnitsName,
-    installType: installType,
-    longDescription: longDescription,
-    materialName: materialName,
-    fittingEntryID: fittingEntryID,
-    fittingIDNumber: fittingIDNumber,
-    productLine: productLine,
-    product: product,
-    base64Image: base64Image,
-    textMatchScore: textMatchScore,
-    componentGroup: componentGroup,
-    subProductName: subProductName
-  });
+  let createContentData;
 
   beforeEach(() => {
-
+    createContentData = (
+      manufacturerName: string,
+      fittingUnitsName: string,
+      installType: string,
+      longDescription: string,
+      materialName: string,
+      fittingEntryID: number,
+      fittingIDNumber: string,
+      productLine: string,
+      product: string,
+      base64Image: string,
+      textMatchScore: number,
+      componentGroup: string,
+      subProductName: string
+    ): SearchResultsViewModel => ({
+      manufacturerName: manufacturerName,
+      fittingUnitsName: fittingUnitsName,
+      installType: installType,
+      longDescription: longDescription,
+      materialName: materialName,
+      fittingEntryID: fittingEntryID,
+      fittingIDNumber: fittingIDNumber,
+      productLine: productLine,
+      product: product,
+      base64Image: base64Image,
+      textMatchScore: textMatchScore,
+      componentGroup: componentGroup,
+      subProductName: subProductName
+    });
   });
 
   describe('valid ContentData actions ', () => {
@@ -60,7 +60,21 @@ describe('ContentData Reducer', () => {
 
       expect(result.loaded).toBe(true);
       expect(result.list.length).toBe(1);
+      expect(result.showSearchResults).toBe(true);
     });
+
+    it('should return the item form selected row', () => {
+      const selectedItem = '1234';
+      const action = new RowItemSelected(selectedItem);
+      const state = {  list: [],
+        showSearchResults: true,
+        loaded: true,};
+
+      const result: ContentDataState = contentDataReducer(state, action);
+
+      expect(result.selectedId).toBe(selectedItem);
+    });
+
   });
 
   describe('unknown action', () => {
