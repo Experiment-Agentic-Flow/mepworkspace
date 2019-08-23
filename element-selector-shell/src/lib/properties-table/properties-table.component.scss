@@ -161,8 +161,8 @@
   }
 }
 
-.dx-list-search.dx-state-hover,
-.dx-list-search.dx-state-focused {
+.dx-list-search.dx-state-hover:not(.red-border),
+.dx-list-search.dx-state-focused:not(.red-border) {
   border: 1px solid $col_trimble_blue_mid !important;
 }
 
@@ -197,4 +197,8 @@
   z-index: 1;
   width: 100%;
   top: 50px;
+}
+
+.red-border {
+  border: 1px solid $col_trimble_red;
 }
