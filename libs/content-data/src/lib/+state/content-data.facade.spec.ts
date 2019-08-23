@@ -1,51 +1,47 @@
-import { NgModule } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
-import { provideMockStore, MockStore } from '@ngrx/store/testing';
+// import { TestBed } from '@angular/core/testing';
+// import { provideMockStore, MockStore } from '@ngrx/store/testing';
 
-import { EffectsModule } from '@ngrx/effects';
-import { StoreModule, Store, MemoizedSelector, combineReducers } from '@ngrx/store';
+// import { StoreModule, Store, MemoizedSelector, combineReducers, select } from '@ngrx/store';
 
-import { NxModule } from '@nrwl/angular';
+// import { ContentDataFacade } from './content-data.facade';
+// import { cold } from 'jasmine-marbles';
+// import { of } from 'rxjs';
+// import { ContentDataPartialState, contentDataQuery, FittingDataFilter } from '@hcworkspace/content-data';
 
-import { ContentDataEffects } from './content-data.effects';
-import { ContentDataFacade } from './content-data.facade';
+// describe('ContentDataFacade', () => {
+//   let facade: ContentDataFacade;
+//   let store: MockStore<ContentDataPartialState>;
 
-import { contentDataQuery } from './content-data.selectors';
-import { LoadContentData, ContentDataLoaded } from './content-data.actions';
-import { ContentDataState, contentDataReducer } from './content-data.reducer';
-import { SearchResultsViewModel, FittingDataFilter } from '@hcworkspace/content-data';
-import { readFirst, cold } from '@nrwl/angular/testing';
-import { of } from 'rxjs/internal/observable/of';
-import { EMPTY } from 'rxjs';
+//   const fittingDataFilter: FittingDataFilter = {
+//     searchWords: 'systemId',
+//     startRecordIndex: 1,
+//     productDisciplineID: 1,
+//     recordCount: 1,
+//     unitsOriginID: 1,
+//     manufacturerID: 1
+//   };
 
-describe('ContentDataFacade', () => {
-  let facade: ContentDataFacade;
-  let store: MockStore<{ loaded: boolean }>;
-  const initialState = {
-    loaded: false};
+//   const initialState = {
+//     list: [],
+//     showSearchResults: false,
+//     loaded: false,
+//     gridColumns: []
+//   };
 
-  const contentDataFacade: ContentDataFacade = <any>{
-    get loaded$(){return;},
-    get allContentData$(){return;},
-    get selectedContentData$(){return;},
-    get selectedContentId$(){return;},
-    loadAll(contentData){},
-    selectRowItem(item){},
-    onAddNewBDItem(item){}
-  };
+//   beforeEach(() => {
+//     TestBed.configureTestingModule({ imports: [], providers: [ContentDataFacade, provideMockStore({ initialState })] });
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [], providers: [ {provide: ContentDataFacade, useFactory:()=>contentDataFacade}, provideMockStore({ initialState })] });
+//     store = TestBed.get(Store);
+//     facade = TestBed.get(ContentDataFacade);
 
-    store = TestBed.get(Store);
+//     store.overrideSelector(contentDataQuery.getLoaded, true);
+//   });
 
-    facade = TestBed.get(ContentDataFacade);
-  });
-
-  it('loadAll() should return loaded == false', () => {
-    const expected = cold('(a|)', { a: false });
-
-    expect(facade.loaded$).toBeObservable(expected);
-  });
-
-});
+//   it('loadAll() should return loaded == false', () => {
+//     facade.loadAll(fittingDataFilter);
+//     expect(facade.loaded$).toBeDefined();
+//     facade.loaded$.subscribe(result => {
+//       expect(result).toEqual(true);
+//     });
+//   });
+// });
