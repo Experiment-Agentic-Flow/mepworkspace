@@ -7,6 +7,7 @@ import { StateService } from '../application-services/state.service';
 import { TicksheetService } from '@hcworkspace/persist';
 import { SearchResultsViewModel } from '../models/search-view.model';
 import { FittingDataFilter } from '../models/fitting-data-filter.model';
+import { GridColumn } from '../models/grid-column.model';
 
 @Injectable({
   providedIn: 'root'
@@ -42,13 +43,26 @@ export class ContentDataService {
   addBDItem(fittingId: string, estimateId: string, picklistId: string): Observable<string> {
     return this.contentDataStateService.isUkLicense$.pipe(
       switchMap(isUkLicense => {
-         if(isUkLicense) {
-           //TODO: is there another DB for Luckins?
-           return this.luckinsSearchService.addBDItem();
-         } else {
-           return this.ticksheetService.addBDItem(fittingId, estimateId, picklistId);
-         }
+        if (isUkLicense) {
+          //TODO: is there another DB for Luckins?
+          return this.luckinsSearchService.addBDItem();
+        } else {
+          return this.ticksheetService.addBDItem(fittingId, estimateId, picklistId);
+        }
       })
+    );
+  }
+
+  getGridColumns(): Observable<GridColumn[]> {
+    return this.contentDataStateService.isUkLicense$.pipe(
+      switchMap(isUkLicense => {
+        if (isUkLicense) {
+          return this.luckinsSearchService.getColumns();
+        } else {
+          return this.ticksheetService.getColumns();
+        }
+      }),
+      catchError(this.handleError('getGridColumns', null))
     );
   }
 
