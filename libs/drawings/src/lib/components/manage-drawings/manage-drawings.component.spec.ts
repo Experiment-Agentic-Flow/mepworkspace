@@ -97,4 +97,148 @@ describe('ManageDrawingComponent', () => {
 
     expect(cancelSpy).toHaveBeenCalled();
   });
+
+  it('should pass row validation when adding a new unique row', async () => {
+    // Arrange
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.physicalDrawings$ = of(<any>['drawing1', 'drawing2']);
+    stateService.selectedEstimateId$ = of('estimate-id');
+    stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
+
+    const fixture = TestBed.createComponent(ManageDrawingsComponent);
+    const subject = fixture.componentInstance;
+    const event = {
+      isValid: true,
+      oldData: undefined,
+      newData: { id: 'new-id', name: 'new-name', code: 'new-code' },
+      key: 'new-id',
+      component: {
+        getDataSource() {
+          return {
+            items() {
+              return [
+                { id: 'id-1', name: 'name-1', code: 'code-1' },
+                { id: 'id-2', name: 'name-2', code: 'code-2' },
+                { id: 'id-3', name: 'name-3', code: 'code-3' }
+              ]
+            }
+          }
+        }
+      }
+    }
+
+    // Act
+    subject.onRowValidating(event);
+
+    // Asssert
+    expect(event.isValid).toEqual(true);
+  });
+
+  it('should fail row validation when adding a new non-unique row', async () => {
+    // Arrange
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.physicalDrawings$ = of(<any>['drawing1', 'drawing2']);
+    stateService.selectedEstimateId$ = of('estimate-id');
+    stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
+
+    const fixture = TestBed.createComponent(ManageDrawingsComponent);
+    const subject = fixture.componentInstance;
+    const event = {
+      isValid: true,
+      oldData: undefined,
+      newData: { id: 'new-id', name: 'name-2', code: 'code-2' },
+      key: 'new-id',
+      component: {
+        getDataSource() {
+          return {
+            items() {
+              return [
+                { id: 'id-1', name: 'name-1', code: 'code-1' },
+                { id: 'id-2', name: 'name-2', code: 'code-2' },
+                { id: 'id-3', name: 'name-3', code: 'code-3' }
+              ]
+            }
+          }
+        }
+      }
+    }
+
+    // Act
+    subject.onRowValidating(event);
+
+    // Asssert
+    expect(event.isValid).toEqual(false);
+  });
+
+  it('should pass row validation when editing a row that remains unique', async () => {
+    // Arrange
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.physicalDrawings$ = of(<any>['drawing1', 'drawing2']);
+    stateService.selectedEstimateId$ = of('estimate-id');
+    stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
+
+    const fixture = TestBed.createComponent(ManageDrawingsComponent);
+    const subject = fixture.componentInstance;
+    const event = {
+      isValid: true,
+      oldData: { id: 'id-2', name: 'name-2', code: 'code-2' },
+      newData: { name: 'edited-name' },
+      key: 'id-2',
+      component: {
+        getDataSource() {
+          return {
+            items() {
+              return [
+                { id: 'id-1', name: 'name-1', code: 'code-1' },
+                { id: 'id-2', name: 'name-2', code: 'code-2' },
+                { id: 'id-3', name: 'name-3', code: 'code-3' }
+              ]
+            }
+          }
+        }
+      }
+    }
+
+    // Act
+    subject.onRowValidating(event);
+
+    // Asssert
+    expect(event.isValid).toEqual(true);
+  });
+
+  it('should fail row validation when editing a row that is no longer unique', async () => {
+    // Arrange
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.physicalDrawings$ = of(<any>['drawing1', 'drawing2']);
+    stateService.selectedEstimateId$ = of('estimate-id');
+    stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
+
+    const fixture = TestBed.createComponent(ManageDrawingsComponent);
+    const subject = fixture.componentInstance;
+    const event = {
+      isValid: true,
+      oldData: { id: 'id-2', name: 'name-2', code: 'code' },
+      newData: { name: 'name-3' },
+      key: 'id-2',
+      component: {
+        getDataSource() {
+          return {
+            items() {
+              return [
+                { id: 'id-1', name: 'name-1', code: 'code-1' },
+                { id: 'id-2', name: 'name-2', code: 'code' },
+                { id: 'id-3', name: 'name-3', code: 'code' }
+              ]
+            }
+          }
+        }
+      }
+    }
+
+    // Act
+    subject.onRowValidating(event);
+
+    // Asssert
+    expect(event.isValid).toEqual(false);
+  });
 });
