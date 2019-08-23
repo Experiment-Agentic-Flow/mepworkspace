@@ -8,7 +8,7 @@ exports.config = {
     seleniumAddress: 'http://localhost:4444/wd/hub',
     edgeDriver: "C:/Users/Prajan/Desktop/Edge/mepworkspace/node_modules/protractor/node_modules/webdriver-manager/selenium/MicrosoftWebDriver.exe",
     getPageTimeout: 90000,
-    directConnect: true,
+    // directConnect: true,
     params: {
         username: 'venkateshkumar_selvarajan@trimble.com',
         password: 'Welcome@123',
@@ -17,8 +17,8 @@ exports.config = {
         // baseUrl: 'https://staging.stimating.com/twine/'
     },
     multiCapabilities: [
-        { 'browserName': 'chrome' },
-        // { 'browserName' : 'MicrosoftEdge'},
+        // { 'browserName': 'chrome' },
+        { 'browserName' : 'MicrosoftEdge'},
         // { 'browserName': 'firefox' }
     ],
     framework: 'jasmine',

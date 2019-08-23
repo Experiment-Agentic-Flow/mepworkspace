@@ -260,13 +260,26 @@ export class WBSCreationWizard {
     //Method to ensure that the maxlength of WBS hierarchy level text input area is 1
     maxLengthOFWBSHierarchyLevelsTextInputAreaIsOne(): any {
         this.wbsHierarchyInput.clear().then(() => {
-            this.wbsHierarchyInput.sendKeys(21);
+            this.wbsHierarchyInput.sendKeys(71);
             browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
         }).then(() => {
-            expect(this.wbsHierarchyInput.getAttribute('ng-reflect-model')).toBe('2');
-            common.retrieveCount(this.hierarchyLevelTextBoxes).then(() => {
-                expect(MyGlobals.retrievedCount).toBe(2);
+            this.wbsHierarchyInput.getAttribute('ng-reflect-model').then((value) => {
+                expect(value).toBe('7');
             })
+            common.retrieveCount(this.hierarchyLevelTextBoxes).then(() => {
+                expect(MyGlobals.retrievedCount).toBe(7);
+            })
+        })
+    }
+
+    //Method to name the WBS
+    nameTheWBS(): any {
+        common.clearTextFieldAndInputText(this.wbsNameInputText, common.fnRandomChar());
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB).then(() => {
+            this.wbsNameInputText.getText().then((text) => {
+                MyGlobals.newlyCreatedWBSName = text;
+            })
+            return MyGlobals.newlyCreatedWBSName;
         })
     }
 }
