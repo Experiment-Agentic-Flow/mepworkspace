@@ -489,7 +489,6 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
 
   noResultsDisplayed(index: number): boolean {
     const searchResult = this.getListComponent(index);
-    console.log(searchResult);
     return searchResult &&
       searchResult.items.length === 0 &&
       searchResult.noDataText === this.noResultsMessage
