@@ -11,6 +11,7 @@
       <primary-button style="float: right" height="40px" [text]="createEstimateText | uppercase" (onButton)="showPopup()"></primary-button>
     </div>
     <div>
+      <!-- TODO: Sorting, or even use FlexGrid -->
       <div class="column-heading-row centerVertical">
         <div class="column-heading-cell" style="width: 40px">&nbsp;</div>
         <div class="column-heading-cell" style="width: 60%">Name</div>
@@ -19,13 +20,14 @@
         <div class="column-heading-cell" style="width: 40px">&nbsp;</div>
       </div>
       <div class="h-100">
-        <!-- TODO: CdkVirtualForOf if long list -->
+        <!-- TODO: Use CdkVirtualForOf if long list -->
         <ng-container *ngFor="let est of estimates">
           <div class="item-row centerVertical" *ngIf="!est.isDeleted">
             <div style="width: 40px; text-align: center">X</div>
+            <!-- TODO: TI to edit name? -->
             <div style="width: 60%" (click)="navigateToEstimate(est.id)">{{est.name}}</div>
-            <div style="width: 20%" (click)="navigateToEstimate(est.id)">{{est.owner}}</div>
-            <div style="width: 20%" (click)="navigateToEstimate(est.id)">{{est.lastModified}}</div>
+            <div style="width: 20%" (click)="navigateToEstimate(est.id)">{{est.lastModifiedBy}}</div>
+            <div style="width: 20%" (click)="navigateToEstimate(est.id)">{{est.lastModified | date: dateTimeFormats.mediumDate}}</div>
             <div style="width: 40px">
               <more-menu [items]="menuItems" (onItem)="moreClicked(est.id)"></more-menu>
             </div>
@@ -54,9 +56,10 @@
               <div style="width: 50%; margin-right: 10px">
                   <text-input [id]="'popup-size'" [textInput]="size" [includeMagicLabel]="true"
                     label="Project Size" i18n-bind-label="Project Size Label@@EstimatesComponent_Popup_ProjectSizeLabel"
-                    placeHolder="Project Size" i18n-bind-placeHolder="Project Size Placeholder@@EstimatesComponent_Popup_ProjectSizePlaceholder">
+                    placeHolder="Project Size" i18n-bind-placeHolder="Project Size Placeholder@@EstimatesComponent_Popup_ProjectSizePlaceholder"
+                    [maxLength]="consts.name.maxLength+1">
                     <!--
-                      [maxLength]="consts.maxLengths.estimateName+1" [title]="toolTipEstimateName"
+                      [title]="toolTipEstimateName"
                     -->
                   </text-input>
               </div>
