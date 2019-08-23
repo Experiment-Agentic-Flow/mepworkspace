@@ -49,10 +49,10 @@
       [dataSource]="selectableProperties[prop.propertyName]"
       [searchEnabled]="false"
       selectionMode="single"
-      searchMode="startsWith"
+      [searchMode]="prop.propertyName === 'Type' ? 'contains' : 'startsWith'"
       [searchValue]="searchValuesMap[prop.propertyName]"
       displayExpr="displayValue"
-      searchExpr="value"
+      [searchExpr]="['value', 'displayValue']"
       [noDataText]="
         showLoadingScreenOnSelectableProperties
           ? ' '
