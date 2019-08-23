@@ -58,14 +58,6 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
       }
     }
 
-    let hierarchyInitalLevel = new WbsVM();
-    hierarchyInitalLevel.id = Guid.create().toString();
-    hierarchyInitalLevel.levelNo = 1;
-    hierarchyInitalLevel.name = this.wbsHierarchies.map(i => i.name)[0];
-    const hierarchyLevelsGroupObj = new WbsVM();
-    hierarchyLevelsGroupObj.childrenLevels = this.levels;
-    this.levelGroup.push(hierarchyLevelsGroupObj);
-
     if (this.wbsType) {
       this.wbsTypeData = this.wbsType;
     }
@@ -78,9 +70,6 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     hierarchyInitalLevel.levelNo = 1;
     hierarchyInitalLevel.name = this.wbsHierarchies.map(i => i.name)[0];
     this.focusHelper.requestFocusOnId('wbs-code-' + hierarchyInitalLevel.id);
-    if (this.wbsType.id) {
-      hierarchyInitalLevel.workBreakDownTypeId = this.wbsType.id;
-    }
     wbsLevels.push(hierarchyInitalLevel);
     return wbsLevels;
   }
@@ -190,7 +179,7 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   isAdded(val: boolean ){
     this.added=val;
   }
-  
+
   private _keyCantDeleteModal: string = '#cantDeleteModal';
 
   //To display popup
