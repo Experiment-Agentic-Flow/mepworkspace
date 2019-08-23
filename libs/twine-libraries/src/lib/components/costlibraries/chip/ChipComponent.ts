@@ -1,4 +1,4 @@
-// TODO: Move to common if shared w/ others
+// TODO: Move to common if shared w/ others; need to factor out cost center stuff
 import { Component, Input, Output, EventEmitter, AfterViewChecked } from '@angular/core';
 import { Key } from 'wijmo/wijmo';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
@@ -324,7 +324,7 @@ export class ChipComponent implements AfterViewChecked {
 
   get rightBtnColor() {
     if (this.item.config.canFilter && (this.item.isSelected || this._hasFocus)) return 'white';
-    return this._hasMouse || this._rbtnFocus ? chipColors.selected : chipColors.rightBtn;
+    return (this._hasMouse || this._rbtnFocus) ? chipColors.selected : chipColors.rightBtn;
   }
 
   // Shortcuts
@@ -404,8 +404,16 @@ export class ChipComponent implements AfterViewChecked {
     this.onRemove.next(this.item.id);
   }
 
+  onEditorFocusOut() {
+    let t1 = this.item as InputChipItem;
+    if (t1 && t1.textInput.hasError) return;
+    this.isEditing = false;
+    this._hasMouse = false;
+  }
+
   applyChanges() {
     let t1 = this.item as InputChipItem;
+    t1.textInput.value = t1.textInput.value.trim();
     this.item.text = t1.textInput.value.trim();
 
     if (this.item.text.length == 0) {
@@ -456,7 +464,7 @@ export class ChipComponent implements AfterViewChecked {
     this.item.width = elem.getBoundingClientRect().width + 4; // margins
   }
 
-  _hasMouse = false;
-  _hasFocus = false;
-  _rbtnFocus = false;
+  private _hasMouse = false;
+  private _hasFocus = false;
+  private _rbtnFocus = false;
 }

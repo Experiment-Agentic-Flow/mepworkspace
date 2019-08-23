@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
 import { takeWhile, map, withLatestFrom, filter, switchMap } from 'rxjs/operators';
-import { combineLatest, Observable } from 'rxjs';
+import { combineLatest, Observable, of } from 'rxjs';
 
 import {
   ToolsService,
@@ -26,8 +26,7 @@ import {
   CreateJobItemModel,
   CustomSizeData,
   TakeoffFacade,
-  TakeoffViewModel,
-  TakeoffService,
+  TakeoffViewModel
 } from '@hcworkspace/persist';
 import { ContentDataService } from '@hcworkspace/content-data';
 
@@ -50,6 +49,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @Input() activeAuditTrail: AuditTrailRecord[];
   @Input() activeCommand: CanvasCommand;
   @Input() currencyCode: string;
+  @Input() activeRun: any;
 
   @Input() activeDrawing: any; //pre-existing condition
   @Input() showInstructions: boolean;
@@ -129,8 +129,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     private picklistFacade: PicklistsFacade,
     private drawingsFacade: DrawingsFacade,
     private takeoffFacade: TakeoffFacade,
-    private hotkeysService: HotkeysService,
-    private takeoffService: TakeoffService
+    private hotkeysService: HotkeysService
   ) {
   }
 
@@ -143,19 +142,23 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
     this.allTakeoff$ = this.takeoffFacade.allTakeoff$;
 
-    this.isManageDrawingsAllowed$ = this.drawingsFacade.allDrawings$.pipe(map(drawings => !this.enableOST && !drawings.some(d => d.isPhysicalDrawing)));
+    this.isManageDrawingsAllowed$ = this.drawingsFacade.allDrawings$.pipe(map(drawings => !this.enableOST && !drawings.some(d => d.isDigitalDrawing)));
 
-    const isPhysicalDrawing$ = this.drawingsFacade.selectedDrawing$.pipe(
+    const isDigitalDrawing$ = this.drawingsFacade.selectedDrawing$.pipe(
       filter<Drawing>(Boolean),
-      map(drawing => drawing.isPhysicalDrawing));
+      map(drawing => drawing.isDigitalDrawing));
 
-    this.isStartTakeoffAllowed$ = combineLatest([this.drawingsFacade.activeDrawingScale$, isPhysicalDrawing$]).pipe(
-      map(([scale, isPhysicalDrawing]) => (this.enableOST && isPhysicalDrawing && !!scale) || !this.enableOST)
+    this.isStartTakeoffAllowed$ = combineLatest([this.drawingsFacade.activeDrawingScale$, isDigitalDrawing$]).pipe(
+      map(([scale, isDigitalDrawing]) => {
+        // if(this.tickSheetDataGrid.instance){
+        // this.cancelEdit({cancelBubble:false});}
+        return this.enableOST && isDigitalDrawing && !!scale || !this.enableOST
+      })
     );
 
-    this.showScaleInstructions$ = combineLatest([isPhysicalDrawing$, this.drawingsFacade.activeDrawingScale$, this.takeoffFacade.isTicksheetCollapsed$]).pipe(
-      map(([isPhysicalDrawing, activeScale, isTicksheetCollapsed]) => {
-        return isPhysicalDrawing && !activeScale && (this.enableOST && !isTicksheetCollapsed)
+    this.showScaleInstructions$ = combineLatest([isDigitalDrawing$, this.drawingsFacade.activeDrawingScale$, this.takeoffFacade.isTicksheetCollapsed$]).pipe(
+      map(([isDigitalDrawing, activeScale, isTicksheetCollapsed]) => {
+        return isDigitalDrawing && !activeScale && (this.enableOST && !isTicksheetCollapsed)
       })
     );
 
@@ -198,9 +201,21 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       this.monitorTicksheetCollapse();
     }
 
-    this.showUploadDrawing$ = combineLatest([this.selectedEstimates$, this.allTakeoff$]).pipe(
-      switchMap(([estimate, _]) => this.takeoffService.getAllTakeoffByDrawingId(estimate.id)),
-      map((noDrawingTakeoff) => this.enableOST || noDrawingTakeoff.length === 0));
+    // if the user is doing on screen takeoff always show the upload drawings.  if the user has 
+    // chosen to do drawing-less takeoff show upload drawing ONLY if they have not done any takeoff
+    this.showUploadDrawing$ = this.takeoffFacade.auditTrail$.pipe(
+      takeWhile(() => this.alive),
+      watch('showUploadDrawing', 500),
+      switchMap( (auditTrail) => {
+        if (this.enableOST) {
+          return of(true);
+        }
+        if (auditTrail && auditTrail.length > 0) {
+          return of(false);
+        }
+        return of(true);
+      })
+    )
 
     this.bindHotkeys();
   }
@@ -266,7 +281,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
           else if (changedProp.currentValue.command === 'changeTool') {
             this.isEditing = true;
           }
-          else if(changedProp.currentValue.command === 'cancelRun'){
+          else if(changedProp.currentValue.command === 'cancelRun' && changedProp.currentValue.command === 'endRun'){
          //   this.deleteRow(null, {row: {rowIndex:this.pendingRunRowIdx},data:{id:this.pendingRunId, takeoffId: this.pendingRunTakeoffId}});
             this.pendingRunId = null;
             this.pendingRunRowIdx = null;
@@ -461,10 +476,21 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     });
     const validateResult = this.tickSheetDataGrid.instance.getController('validating').validate(true);
     if (validateResult) {
-      this.tickSheetDataGrid.instance.saveEditData();
+
+        //check if end run clicked while run was in progress and row is valid but quantity missing
+         if(!this.activeRun || this.activeRun.length ===0){
+           let validRecord = this.checkRowIsValid(this.pendingRunRowIdx);
+           if(!validRecord){
+              this.deleteInvalidRow();
+         }
+       }else{
+          this.tickSheetDataGrid.instance.saveEditData();
+       }
+
     } else {
       this.tickSheetDataGrid.instance.cancelEditData();
     }
+
 
     this.isEditing = false;
     this.runPending = false;
@@ -474,6 +500,15 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.takeoffTicksheetEvent.emit({
       command: command
     });
+  }
+
+  checkRowIsValid(idx) {
+   let rows = this.tickSheetDataGrid.instance.getVisibleRows();
+   let row = rows[idx];
+   if(row.data.quantity<=0){
+     return false;
+   }
+   return true;
   }
 
   saveData() {
@@ -510,20 +545,26 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     if(event && !event.cancelBubble){
     if (!this.addCustomSizeVisible && !this.searchVisible) {
       if(this.pendingRunTakeoffId != null){
-        this.deleteRow(null, {row: {rowIndex:this.pendingRunRowIdx},data:{id:this.pendingRunId, takeoffId: this.pendingRunTakeoffId}});
-        const command = this.toolsService.buildSimpleCommand(COMMAND.cancelRun, null, {
-          displayName: 'Cancel Run',
-          cssIcon: 'far fa-meh',
-          executeImmediately: true,
-          blocking: false
-        });
-        this.takeoffTicksheetEvent.emit({ command: command, message: null });
+        this.deleteInvalidRow();
       }else{
         this.tickSheetDataGrid.instance.cancelEditData();
       }
       this.isEditing = false;
     }
   }
+  }
+
+  deleteInvalidRow(){
+
+      this.deleteRow(null, {row: {rowIndex:this.pendingRunRowIdx},data:{id:this.pendingRunId, takeoffId: this.pendingRunTakeoffId}});
+      const command = this.toolsService.buildSimpleCommand(COMMAND.cancelRun, null, {
+        displayName: 'Cancel Run',
+        cssIcon: 'far fa-meh',
+        executeImmediately: true,
+        blocking: false
+      });
+      this.takeoffTicksheetEvent.emit({ command: command, message: null });
+
   }
 
   onRowUpdating(event) {
@@ -778,16 +819,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     event.component.editRow(event.rowIndex);
     if (event.rowType !== 'data') return;
   }
-
-  //devnote: why we could not use onKeyPress; it was not catching '-'; minus key
-  //https://stackoverflow.com/questions/4843472/javascript-listener-keypress-doesnt-detect-backspace
-  onKeyDown(e) {
-    if (!/[0-9.]/.test(e.event.key)) {
-      this.cancelEdit(e);
-      e.event.preventDefault();
-    }
-  }
-
+ 
   ngOnDestroy() {
     this.picklistFacade.unloadPricing();
     this.alive = false;

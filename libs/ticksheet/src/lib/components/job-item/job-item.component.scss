@@ -36,7 +36,8 @@
   
     & .dx-texteditor {
         height:32px;
-        border: none;
+        border: 1px solid #E2E2E7;
+        border-radius: 0px;
   
         & .dx-texteditor-container {
           height: 32px;
@@ -45,8 +46,9 @@
             height:32px;
             min-height: 32px;
   
-            border: 1px solid #E2E2E7;
+            //border: 1px solid #E2E2E7;
             border-radius: 0px;
+            background-color: transparent;
   
             &:focus{
                 border-bottom: 2px solid #197CB6;

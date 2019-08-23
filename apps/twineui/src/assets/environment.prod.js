@@ -3,6 +3,7 @@
 
     window.__environment.isUnitTestEnvironment = "false";
     window.__environment.production = "true";
+    window.__environment.showToasts = false;
     window.__environment.tpassUrl = "https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=";
     window.__environment.redirectUrl = "https://twineui.trimbleplatform.com/login";
     window.__environment.clientIdQ = "&client_id=";
