@@ -56,7 +56,7 @@ export class ContentDataService {
   getGridColumns(): Observable<GridColumn[]> {
     return this.contentDataStateService.isUkLicense$.pipe(
       switchMap(isUkLicense => {
-        if (isUkLicense) {
+        if (!isUkLicense) {
           return this.luckinsSearchService.getColumns();
         } else {
           return this.ticksheetService.getColumns();

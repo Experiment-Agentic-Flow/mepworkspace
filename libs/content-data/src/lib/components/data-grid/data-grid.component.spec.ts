@@ -1,3 +1,4 @@
+import { DxDataGridComponent, DxDataGridModule } from 'devextreme-angular';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DataGridComponent } from './data-grid.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
@@ -19,19 +20,32 @@ describe('DataGridComponent', () => {
     }
   };
 
-  const contentDataFacade: ContentDataFacade = <any>{
-    get loaded$(){return;},
-    get allContentData$(){return;},
-    get selectedContentData$(){return;},
-    get selectedContentId$(){return;},
-    loadAll(contentData){},
-    selectRowItem(item){},
-    onAddNewBDItem(item){}
+  let contentDataFacade: ContentDataFacade;
+  contentDataFacade = <any>{
+    get loaded$() {
+      return;
+    },
+    get allContentData$() {
+      return;
+    },
+    get selectedContentData$() {
+      return;
+    },
+    get selectedContentId$() {
+      return;
+    },
+    get gridColumns$() {
+      return;
+    },
+    loadAll() {},
+    selectRowItem: function() {},
+    onAddNewBDItem() {},
+    loadGridColumns() {}
   };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, DevextremeTestDoublesModule],
+      imports: [HttpClientTestingModule, DxDataGridModule],
       declarations: [DataGridComponent],
       providers: [
         { provide: TicksheetService, useFactory: () => ticksheetService },
@@ -50,8 +64,12 @@ describe('DataGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  // it('should enable button on row click', () => {
-  //   component.rowClicked( { 'data': {'fittingEntryID': 'foo'}  });
-  //   expect(component.btnSelectItem.disabled).toBe(false);
-  // });
+  it('should call contentDataFacade selectRowItem action', () => {
+    const ID = '1234myId';
+
+    spyOn(contentDataFacade, 'selectRowItem');
+    component.rowClicked({ data: { fittingEntryID: ID } });
+
+    expect(contentDataFacade.selectRowItem).toHaveBeenCalled();
+  });
 });
