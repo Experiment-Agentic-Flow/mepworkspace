@@ -12,6 +12,12 @@ import { PumpAdditionalFiltersComponent } from './pump-additional-filters/pump-a
 
 @NgModule({
   imports: [CommonModule],
-  declarations: [FiltersComponent, ProductListComponent, ProductDetailsComponent, ValvesAdditionalFiltersComponent, PumpAdditionalFiltersComponent]
+  declarations: [
+    FiltersComponent,
+    ProductListComponent,
+    ProductDetailsComponent,
+    ValvesAdditionalFiltersComponent,
+    PumpAdditionalFiltersComponent
+  ]
 })
 export class PsProductSelectorShellModule {}
