@@ -5,15 +5,12 @@
 import { Component, OnInit } from '@angular/core';
 
 @Component({
-  selector: 'contentselectorworkspacenew-product-selector-shell',
+  selector: 'app-product-selector-shell',
   templateUrl: './product-selector-shell.component.html',
   styleUrls: ['./product-selector-shell.component.scss']
 })
 export class ProductSelectorShellComponent implements OnInit {
+  constructor() {}
 
-  constructor() { }
-
-  ngOnInit() {
-  }
-
+  ngOnInit() {}
 }
