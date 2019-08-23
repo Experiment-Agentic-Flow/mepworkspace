@@ -1,6 +1,5 @@
-import { GridColumn } from './../models/grid-column.model';
 import { FittingDataFilter, SearchResultsViewModel } from '@hcworkspace/content-data';
-import { TestBed, async } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 
 import { Observable, of } from 'rxjs';
 
@@ -13,13 +12,8 @@ import { hot, cold } from '@nrwl/angular/testing';
 import { DataPersistence } from '@nrwl/nx';
 
 import { ContentDataEffects } from './content-data.effects';
-import {
-  GridColumnsLoaded,
-  LoadGridColumns,
-  ContentDataLoadError
-} from './content-data.actions';
+import { GridColumnsLoaded, LoadGridColumns, ContentDataLoadError } from './content-data.actions';
 import { ContentDataService } from '../services/content-data.service';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe('ContentDataEffects', () => {
   let actions$: Observable<any>;
@@ -134,7 +128,7 @@ describe('ContentDataEffects', () => {
   //   });
   // });
 
-  fdescribe('loadGridColumns$', () => {
+  describe('loadGridColumns$', () => {
     it('should return a GridColumnsLoaded action with the payload that includes the grid Columns', () => {
       actions$ = of(new LoadGridColumns());
 
