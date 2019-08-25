@@ -38,7 +38,7 @@ export class BsConfirmModalComponent extends BsBaseModal {
   get okDisabled() {
     return this.inputLogic? 
       (this.inputLogic.hasError || !this.inputLogic.hasValue)
-      :(this.inputText.trim() !== this.confirmText);
+      :(this.inputText.trim().toLocaleLowerCase() !== this.confirmText.toLocaleLowerCase());
   }
 
   init(data: ConfirmModalData) {
