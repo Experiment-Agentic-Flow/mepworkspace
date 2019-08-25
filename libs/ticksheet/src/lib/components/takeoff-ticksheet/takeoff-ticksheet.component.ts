@@ -201,7 +201,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       this.monitorTicksheetCollapse();
     }
 
-    // if the user is doing on screen takeoff always show the upload drawings.  if the user has 
+    // if the user is doing on screen takeoff always show the upload drawings.  if the user has
     // chosen to do drawing-less takeoff show upload drawing ONLY if they have not done any takeoff
     this.showUploadDrawing$ = this.takeoffFacade.auditTrail$.pipe(
       takeWhile(() => this.alive),
@@ -277,15 +277,21 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         if (propName === 'activeCommand') {
           if (!changedProp.currentValue) {
             this.isEditing = false;
+            this.pendingRunId = null;
+               this.pendingRunRowIdx = null;
+               this.pendingRunTakeoffId = null;
+               this.runPending = false;
           }
           else if (changedProp.currentValue.command === 'changeTool') {
             this.isEditing = true;
           }
           else if(changedProp.currentValue.command === 'cancelRun' && changedProp.currentValue.command === 'endRun'){
          //   this.deleteRow(null, {row: {rowIndex:this.pendingRunRowIdx},data:{id:this.pendingRunId, takeoffId: this.pendingRunTakeoffId}});
-            this.pendingRunId = null;
+         this.isEditing = false;
+         this.pendingRunId = null;
             this.pendingRunRowIdx = null;
             this.pendingRunTakeoffId = null;
+            this.runPending = false;
           }
         }
       }
@@ -819,7 +825,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     event.component.editRow(event.rowIndex);
     if (event.rowType !== 'data') return;
   }
- 
+
   ngOnDestroy() {
     this.picklistFacade.unloadPricing();
     this.alive = false;
