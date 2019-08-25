@@ -8,6 +8,7 @@ import { WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { WbsItemsFacade } from '@hcworkspace/twine-persist';
 import { Key } from 'wijmo/wijmo';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'wbs-item-row',
@@ -195,6 +196,7 @@ export class WbsItemRowComponent implements OnInit {
         if (this.wbsType) {
           wbsDto.workBreakDownTypeId = this.wbsType.id;
         }
+        this.wbsLevel.id = Guid.create().toString();
         this.wbsItemsFacade.createWbsItem(wbsDto);
         this.wbsItemsFacade.createdId$.subscribe(createdId => {
           if (createdId && this.wbs.id == null) this.wbs.id = createdId.toString();
