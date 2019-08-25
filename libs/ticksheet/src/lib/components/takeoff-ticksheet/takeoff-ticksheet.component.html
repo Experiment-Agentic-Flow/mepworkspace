@@ -156,8 +156,8 @@
                     </ng-template>
                     <ng-template ng-footer-tmp let-search="searchTerm">
                       <!-- show the footer until the user starts typing then hide it and let ngselect take over -->
-                      <div class="ng-tag-label" *ngIf="search === null || (search != null && search.length === 0)">
-                        Search and Create: {{search}}
+                      <div class="ng-tag-label" (click)="createCustomItem('', ekp.data.picklistId)" *ngIf="search === null || (search != null && search.length === 0)">
+                        Search and Create
                       </div>
                     </ng-template>
                   </ng-select>
@@ -184,7 +184,7 @@
 
                       <ng-template ng-footer-tmp let-search="searchTerm">
                         <div class="ng-tag-label" *ngIf="search === null || (search != null && search.length === 0)">
-                          Create New Size: {{search}}
+                          Create New Size
                         </div>
                       </ng-template>
                     </ng-select>
