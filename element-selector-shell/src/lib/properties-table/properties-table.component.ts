@@ -55,6 +55,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
   searchValuesMap: { [property: string]: string } = {};
   noContentWarning: Subscription;
   noDataErrorResponse: HttpErrorResponse = new HttpErrorResponse({ 'status': 204 });
+  readonly totalColumnsNumberRef = 3;
 
   readonly noPropValue = '-';
   readonly emptyString = '';
@@ -144,10 +145,11 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
    * @param propertyName string
    * @returns boolean
    */
-  isProductLineSelected(propertyName: string): boolean {
+  noSelectedProductLine(propertyName: string): boolean {
     return (
-      this.selectableProperties[propertyName] &&
-      this.selectableProperties[propertyName].length < 1
+      !this.selectableProperties[propertyName] ||
+      (this.selectableProperties[propertyName] &&
+        this.selectableProperties[propertyName].length < 1)
     );
   }
 
@@ -495,5 +497,14 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
     ) {
       event.element.nextElementSibling.focus();
     }
+  }
+
+  noResultsDisplayed(index: number): boolean {
+    const searchResult = this.getListComponent(index);
+    return searchResult &&
+      searchResult.items.length === 0 &&
+      searchResult.noDataText === this.noResultsMessage
+      ? true
+      : false;
   }
 }
