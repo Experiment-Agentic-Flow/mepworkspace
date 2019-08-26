@@ -11,7 +11,8 @@ import {
   TicksheetService,
   PicklistsFacade,
   TakeoffFacade,
-  TakeoffViewModel
+  TakeoffViewModel,
+  TakeoffService
 } from '@hcworkspace/persist';
 import { ContentDataService } from '@hcworkspace/content-data';
 import { of, BehaviorSubject } from 'rxjs';
@@ -96,6 +97,7 @@ describe('TakeoffTicksheetComponent', () => {
   let estimatesStub: EstimatesFacade;
   let drawingsFacadeStub: DrawingsFacade;
   let logsFacadeStub: LogsFacade;
+  let takeoffServiceStub: TakeoffService;
   let contentDataServiceStub: ContentDataService;
 
   const store: Store<any> = <any>{
@@ -118,11 +120,18 @@ describe('TakeoffTicksheetComponent', () => {
     get allTakeoff$() {return of(<any> []);},
     get auditTrail$() {return of(<any> []) ;},
     collapseTicksheetPanel(x: boolean) { },
+    get writeAuditRecord$() {return of(false)},
+    writeAuditRecord() {},
     isTicksheetCollapsed$: of(false)
   };
 
   logsFacadeStub = <any>{
     saveLog() { }
+  };
+
+  takeoffServiceStub = <any>{
+    getAllTakeoffRecordsByDrawingId: () => of([]), 
+    getAllTakeoffByDrawingId: () => of([]), 
   };
 
   contentDataServiceStub = <any>{
@@ -159,6 +168,7 @@ describe('TakeoffTicksheetComponent', () => {
   const picklistFacadeStub = <any>{
     allPicklistParts$: of([]),
     allPicklists$: of([]),
+    writeAuditRecord$: of([]),
     takeoffPicklistId$: of({}),
     autoAssignedSize$: of([]),
     unloadPricing() { },
@@ -200,7 +210,8 @@ describe('TakeoffTicksheetComponent', () => {
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: DrawingsConfig, useValue: {} },
         { provide: HotkeysService, useFactory: () => ({ add: () => { } }) },
-        { provide: ContentDataService, useValue: contentDataServiceStub }
+        { provide: ContentDataService, useValue: contentDataServiceStub },
+        { provide: TakeoffService, useValue: takeoffServiceStub}
       ]
     }).compileComponents();
   }));
@@ -276,13 +287,11 @@ describe('TakeoffTicksheetComponent', () => {
   it('should handle Cancel Custom Size', () => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
-    component.gridNoTakeoff = false;
     component.currentSizeOnEdit = { name: 'testSize', tag: true };
     const spySaveData = spyOn(component, 'saveData').and.callThrough();
     const spya = spyOn(component.loadingEvent, 'emit');
     component.tickSheetDataGrid = <any>{ instance: { saveEditData() { }, cellValue() { } } };
     component.onCancelCustomSize({});
-    expect(component.gridNoTakeoff).toBe(true);
     expect(spySaveData).toHaveBeenCalled();
     expect(spya).toHaveBeenCalled();
   });

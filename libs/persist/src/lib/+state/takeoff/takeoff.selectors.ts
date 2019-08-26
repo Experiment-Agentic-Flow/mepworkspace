@@ -81,6 +81,13 @@ const getFooterLaborTotal = createSelector(
     return isLoaded ? state.footerLaborTotal ? state.footerLaborTotal: 0 : 0;
   }
 );
+
+const getWriteAuditRecord = createSelector(
+  getTakeoffState,
+  (state: TakeoffState ) => {
+    return state.writeAuditRecord;
+  }
+);
 export const takeoffQuery = {
   getLoaded,
   getError,
@@ -91,5 +98,6 @@ export const takeoffQuery = {
   getFooterPriceTotal,
   getFooterLaborTotal,
   getCanvasMetrics,
-  getAuditTrail
+  getAuditTrail,
+  getWriteAuditRecord
 };
