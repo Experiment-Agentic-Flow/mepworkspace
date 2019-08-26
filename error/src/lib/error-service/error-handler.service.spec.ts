@@ -41,11 +41,16 @@ describe('ErrorHandlerService', () => {
   });
 
   it('When rejection is null', () => {
-    const spy = spyOn(service.key, 'next').and.callThrough();
+    const spy = spyOn(service.keyError, 'next').and.callThrough();
+    const spyWarning = spyOn(service.keyWarning, 'next').and.callThrough();
     const error = new Error('General error');
+
     service.handleError(error);
-    expect(service.key.value).toEqual('General error');
+    service.noDataError();
+
+    expect(service.keyError.value).toEqual('General error');
     expect(spy).toHaveBeenCalledWith(error.message);
     expect(spy).toHaveBeenCalledTimes(1);
+    expect(spyWarning).toHaveBeenCalledTimes(1);
   });
 });
