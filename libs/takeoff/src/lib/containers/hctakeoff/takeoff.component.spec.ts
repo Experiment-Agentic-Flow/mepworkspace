@@ -53,6 +53,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { DrawingRotationComponent } from '@hcworkspace/drawings'
 import { DrawingListItemComponent } from '@hcworkspace/drawings'
 import { LogsFacade } from '@hcworkspace/logger';
+import { ContentDataService } from '@hcworkspace/content-data';
 
 @Component({ template: '' })
 class FakeComponent {}
@@ -90,6 +91,7 @@ describe('TakeoffComponent', () => {
   let takeoffFacadeStub: TakeoffFacade;
   let drawingFacadeStub: DrawingsFacade;
   let estimatesFacadeStub: EstimatesFacade;
+  let contentDataServiceStub: ContentDataService;
 
   const mockCommand: CanvasCommand = {
     type: TOOL_TYPE.annotation,
@@ -156,6 +158,13 @@ describe('TakeoffComponent', () => {
   estimatesFacadeStub = <any>{
     selectedEstimates$: of({})
   };
+
+  contentDataServiceStub = <any>{
+    searchItemProvided: () => { },
+    showTakeoffInstructions$() {},
+    showScaleInstructions$(show: boolean) {}
+  };
+
 
   MEPCanvasStub = {
     init: (options: any) => true,
@@ -297,9 +306,8 @@ describe('TakeoffComponent', () => {
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: LogsFacade, useFactory: () => logsFacade},
-        // { provide: Router, useValue: {} },
-      //  { provide: Router, useValue: routes },
-        { provide: HotkeysService, useFactory: () => ({ add: () => {} }) }
+        { provide: HotkeysService, useFactory: () => ({ add: () => {} }) },
+        { provide: ContentDataService, useValue: contentDataServiceStub }
       ]
     }).compileComponents();
   }));
