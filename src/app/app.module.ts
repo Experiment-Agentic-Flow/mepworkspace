@@ -22,7 +22,7 @@ import { SharedErrorModule } from '@contentselectorworkspacenew/shared/error';
     RouterModule.forRoot([]),
     EffectsModule.forRoot([]),
     StoreModule.forRoot({}),
-    StoreDevtoolsModule.instrument({ name: 'Element Selector', maxAge: 50 }),
+    StoreDevtoolsModule.instrument({ name: 'Product Selector', maxAge: 50 }),
     SharedErrorModule,
     PsProductSelectorShellModule
   ],
