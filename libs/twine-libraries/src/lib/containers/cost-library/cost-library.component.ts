@@ -283,7 +283,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       }
     });
     this.library.wbsTypes = tmp;
-    
+
     var patch = new JsonPatch();
     patch.replace("/workBreakdownTypeIds", ids);
 
@@ -291,7 +291,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.costLibraryService
     .update(this.library.id, patch)
     .subscribe(
-        () => this.chipPanelService.chipRemoved.emit({panelId: "panelWbsTypes", dataId: id}),
+        () => {
+          this.selectedChipWbsTypes.findAndRemove(wt => wt.id == id);
+          this.chipPanelService.chipRemoved.emit({panelId: "panelWbsTypes", dataId: id});
+        },
         err => console.log(err) // TODO: Handle error correctly.
     );
   }
