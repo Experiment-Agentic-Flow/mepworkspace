@@ -40,31 +40,6 @@ describe('ErrorHandlerService', () => {
     expect(service).toBeTruthy();
   });
 
-  // using
-  //   .cases(
-  //     [FORBIDDEN, 'Log in needed'],
-  //     [NETWORK_AUTHENTICATION_REQUIRED, 'Log in needed'],
-  //     [UNAUTHORIZED, 'Log in needed'],
-  //     [SERVICE_UNAVAILABLE, 'No internet'],
-  //     [INTERNAL_SERVER_ERROR, 'Server error'],
-  //     [512, 'Server error'],
-  //     [NOT_FOUND, 'Web address not found'],
-  //     [499, 'Web address not found'],
-  //     [null, 'General error'],
-  //     [0, 'General error']
-  //   )
-  //   .it('Should treat errors correctly (test case)', (statusCode, key) => {
-  //     const error = new Error(key);
-  //     const spy = spyOn(service.key, 'next').and.callThrough();
-  //     (error as any).rejection = new HttpErrorResponse({
-  //       status: statusCode
-  //     });
-  //     service.handleError(error);
-  //     expect(service.key.value).toEqual(key);
-  //     expect(spy).toHaveBeenCalledWith(error.message);
-  //     expect(spy).toHaveBeenCalledTimes(1);
-  //   });
-
   it('When rejection is null', () => {
     const spy = spyOn(service.key, 'next').and.callThrough();
     const error = new Error('General error');

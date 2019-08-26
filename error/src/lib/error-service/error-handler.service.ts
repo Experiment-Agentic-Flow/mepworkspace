@@ -24,13 +24,15 @@ export class ErrorHandlerService implements ErrorHandler {
   key = new BehaviorSubject(null);
   currentKey = this.key.asObservable();
 
-  constructor() {}
+  constructor() { }
 
   /**
    * Handles error
    * @param error: any
    */
   public handleError(error: any): void {
+    console.log(error);
+    console.log('entered in handler service');
     if (error) {
       if (error instanceof HttpErrorResponse) {
         switch (true) {
@@ -41,6 +43,7 @@ export class ErrorHandlerService implements ErrorHandler {
             break;
           case error.status === NO_CONTENT:
             this.key.next(util.noData);
+            console.log('case of no data from switch');
             break;
           case error.status === SERVICE_UNAVAILABLE:
             this.key.next(util.noInternet);
@@ -52,22 +55,32 @@ export class ErrorHandlerService implements ErrorHandler {
           case error.status >= NOT_FOUND &&
             error.status <= MAX_NOT_FOUND_STATUS:
             this.key.next(util.webAddressNotFound);
+            console.log('web adress not found');
             break;
           default:
             this.key.next(util.generalError);
+            console.log(error);
+            console.log('error from general error of type http error');
             break;
         }
       } else {
         this.key.next(util.generalError);
+        console.log('general error');
       }
     }
   }
 
-  /**
-   * data error
-   * @param error: any
-   */
-  public noDataError(error: any) {
-    this.key.next(util.noData);
+  // /**
+  //  * data error
+  //  * @param error: any
+  //  */
+  // public noDataError() {
+  //   this.key.next(util.noData);
+  //   console.log('noContent Error active');
+  // }
+
+  public noDisplayData() {
+    this.key.next(null);
   }
 }
+
