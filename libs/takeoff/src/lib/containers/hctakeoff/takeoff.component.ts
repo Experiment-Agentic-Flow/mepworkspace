@@ -495,8 +495,22 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  onTicksheetEvent(event: any) {
-    this.setActiveCommand(event.command, null);
+  onTicksheetEvent(event: string, data: any) {
+    let command = null;
+
+    switch (event) {
+      case COMMAND.endRun:
+        command = this.toolsService.buildEndTakeoffCommand();
+        break;
+      case COMMAND.cancelRun:
+        command = this.toolsService.buildCancelTakeoffCommand();
+        break;
+      default:
+        break;
+    }
+
+    if(command)
+      this.setActiveCommand(command, null);
   }
 
   onHoverPanelEvent(id) {

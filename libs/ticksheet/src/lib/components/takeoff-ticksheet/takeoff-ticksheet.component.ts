@@ -439,11 +439,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       const command = this.toolsService.buildAddTakeoffCommand(data.data);
       data.data.takeoffId = data.data.takeoffId ? data.data.takeoffId : command.commandArgs.takeoffId;
 
-      if (!this.activeCommand) {
-        this.activeCommand = command;
-        //devnote: repaint the widget without reloading data. Call it to update the widget's markup.
-        this.tickSheetDataGrid.instance.repaint();
-      }
+      // if (!this.activeCommand) {
+      //   this.activeCommand = command;
+      //   //devnote: repaint the widget without reloading data. Call it to update the widget's markup.
+      //   this.tickSheetDataGrid.instance.repaint();
+      // }
 
       this.saveData();
       this.takeoffTicksheetEvent.emit({
