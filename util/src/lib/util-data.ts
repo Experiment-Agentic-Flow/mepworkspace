@@ -199,23 +199,7 @@ export const categories: Map<string, Property[]> = new Map([
         sortingPropertyName: 'Diameter3'
       }
     ]
-  ],
-  [
-    's',
-    [
-      { propertyName: '', translationKey: null },
-      {
-        propertyName: '',
-        translationKey: null,
-        sortingPropertyName: ''
-      },
-      {
-        propertyName: '',
-        translationKey: null,
-        sortingPropertyName: ''
-      }
-    ]
-  ],
+  ]
 ]);
 
 export const disciplines: FilterItem[] = [

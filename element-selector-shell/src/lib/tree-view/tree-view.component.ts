@@ -11,6 +11,7 @@ import * as fromESShellAction from './../+state/es-shell.actions';
 import { map } from 'rxjs/operators';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { HttpErrorResponse } from '@angular/common/http';
+import { NO_CONTENT } from 'http-status-codes';
 
 @Component({
   selector: 'app-tree-view',
@@ -26,7 +27,7 @@ export class TreeViewComponent implements OnInit, OnDestroy {
   readonly unspecifiedManufacturerName = 'Unspecified';
   readonly genericManufacturerName = 'Generic';
   noContentWarning: Subscription;
-  noDataErrorResponse: HttpErrorResponse = new HttpErrorResponse({ 'status': 204 });
+  noDataErrorResponse: HttpErrorResponse = new HttpErrorResponse({ status: NO_CONTENT });
 
   constructor(
     private readonly productsStore: Store<fromESState.TreeViewState>,
@@ -53,8 +54,7 @@ export class TreeViewComponent implements OnInit, OnDestroy {
         );
         this.manufacturers = data.manufacturers;
         this.manufacturers = this.placeGenericManufacturer(this.manufacturers);
-        data.noContent ? this.handlerService.handleError(this.noDataErrorResponse) : this.handlerService.noDisplayData();
-        console.log(this.noDataErrorResponse);
+        data.noContent ? this.handlerService.noDataError() : this.handlerService.noDisplayDataWarning();
       });
 
     this.loadingScreenSubscription = this.productsStore
