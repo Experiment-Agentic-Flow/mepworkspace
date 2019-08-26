@@ -165,11 +165,14 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
 
                 if (entry.fieldName === "costTypes") {
                     const costTypes: CostType[] = [];
-                    this.itemRow.collections.systemCostTypes.forEach(ct => {
-                        if (!ct.isDeleted) {
-                            costTypes.push(ct);
-                        }
-                    })
+                    if (this.itemRow.collections.systemCostTypes) {
+                        this.itemRow.collections.systemCostTypes.forEach(ct => {
+                            if (!ct.isDeleted) {
+                                costTypes.push(ct);
+                            }
+                        });
+                    }
+                    
                     const checkableItems = costTypes;
 
                     logic = new DataEntryLogic(elementId, undefined, entry, this.valueChanged);
