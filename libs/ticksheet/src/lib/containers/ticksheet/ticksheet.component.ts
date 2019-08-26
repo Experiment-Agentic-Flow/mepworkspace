@@ -5,7 +5,6 @@ import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { getLocaleCurrencySymbol } from '@angular/common';
 import { Router } from '@angular/router';
 import { ContentDataService } from '@hcworkspace/content-data';
-// import { Observable, BehaviorSubject, combineLatest, of } from 'rxjs';
 
 @Component({
   selector: 'mep-ticksheet',
@@ -47,7 +46,7 @@ export class TicksheetComponent implements OnInit, OnDestroy {
     this.drawingSub = this.drawingsFacade.selectedDrawing$.subscribe(
       selectedDrawing => {
         if (selectedDrawing) {
-          // this.activeDrawing = selectedDrawing;
+          this.activeDrawing = selectedDrawing;
           this.takeoffFacade.unloadTakeoff();
           this.takeoffFacade.loadAll(selectedDrawing.id);
         }
