@@ -15,6 +15,8 @@ export class DrawingsFacade {
 
   selectedDrawing$ = this.store.select(drawingsQuery.getSelectedDrawings);
 
+  isDigitalDrawing$ = this.store.select(drawingsQuery.getIsDigitalDrawing);
+
   activeDrawingScale$ = this.store.select(drawingsQuery.getActiveDrawingScale);
 
   selectedId$ = this.store.select(drawingsQuery.getSelectedId);

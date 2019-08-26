@@ -1,17 +1,20 @@
 import { TestBed } from '@angular/core/testing';
 import { ContentDataService } from './content-data.service';
-import { TicksheetService } from '@hcworkspace/persist';
+import { TicksheetService, TakeoffFacade } from '@hcworkspace/persist';
 import { LuckinsSearchService } from '@hcworkspace/luckinsmodule';
 import { of } from 'rxjs';
 import { FittingDataFilter } from '@hcworkspace/content-data';
 import { LogsFacade } from '@hcworkspace/logger';
 import { StateService } from '../application-services/state.service';
+import { DrawingsFacade } from '@hcworkspace/drawings';
 
 describe('ContentDataService', () => {
   let ticksheetServiceStub: TicksheetService;
   let luckinsSearchServiceStub: LuckinsSearchService;
   let logsFacadeStub: LogsFacade;
   let contentDataStateServiceStub: StateService;
+  let takeoffFacadeStub: TakeoffFacade;
+  let drawingsFacadeStub: DrawingsFacade;
 
   const dataFilter: FittingDataFilter = {
     searchWords: 'test',
@@ -46,13 +49,28 @@ describe('ContentDataService', () => {
       }
     };
 
+    takeoffFacadeStub = <any> {
+      get loaded$() {return;},
+      get allTakeoff$() {return;},
+      get isTicksheetCollapsed$() {return;}
+    };
+
+    drawingsFacadeStub = <any> {
+      get activeDrawingScale$() {return;},
+      get isDigitalDrawing$() {return;}
+    };
+
+
+
     TestBed.configureTestingModule({
       providers: [
         ContentDataService,
         { provide: LogsFacade, useValue: logsFacadeStub},
         { provide: LuckinsSearchService, useValue: ticksheetServiceStub },
         { provide: TicksheetService, useValue: luckinsSearchServiceStub },
-        { provide: StateService, useValue: contentDataStateServiceStub }
+        { provide: StateService, useValue: contentDataStateServiceStub },
+        { provide: TakeoffFacade, useValue: takeoffFacadeStub}, 
+        { provide: DrawingsFacade, useValue: drawingsFacadeStub}, 
       ]
     }).compileComponents();
   });
@@ -96,6 +114,92 @@ describe('ContentDataService', () => {
     });
 
     expect(emits.length).toBe(1);
+  });
+
+  it('should show takeoff instructions when conditions true', () => {
+
+    const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+    takeoffFacade.loaded$ = of(true);
+    takeoffFacade.allTakeoff$ = of([]);
+
+    const drawingFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+    drawingFacade.activeDrawingScale$ = of( { id: 'a' }) ;
+
+    const service: ContentDataService = TestBed.get(ContentDataService);
+
+    const emits = [];
+    service.showTakeoffInstructions$().subscribe(  (result) => {
+      emits.push(result);
+    });
+
+    expect(emits[0]).toBe(true);
+
+  });
+
+
+  it('should not show takeoff instructions when conditions false', () => {
+
+    const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+    takeoffFacade.loaded$ = of(false);
+    takeoffFacade.allTakeoff$ = of([]);
+
+    const drawingFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+    drawingFacade.activeDrawingScale$ = of( { id: 'a' }) ;
+
+    const service: ContentDataService = TestBed.get(ContentDataService);
+
+    const emits = [];
+    service.showTakeoffInstructions$().subscribe(  (result) => {
+      emits.push(result);
+    });
+
+    expect(emits[0]).toBe(false);
+
+  });
+
+
+  it('should show scale instructions when conditions true', () => {
+
+    const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+    takeoffFacade.isTicksheetCollapsed$ = of(false);
+    takeoffFacade.allTakeoff$ = of([]);
+
+    const drawingFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+    drawingFacade.activeDrawingScale$ = of( null) ;
+    drawingFacade.isDigitalDrawing$ = of(true);
+
+    const service: ContentDataService = TestBed.get(ContentDataService);
+
+    const emits = [];
+    service.showScaleInstructions$(true).subscribe(  (result) => {
+      emits.push(result);
+    });
+
+    expect(emits[0]).toBe(true);
+
+  });
+
+
+  it('should not show scale instructions when conditions false', () => {
+
+    const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+    takeoffFacade.isTicksheetCollapsed$ = of(false);
+    takeoffFacade.allTakeoff$ = of([]);
+
+    const drawingFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+    drawingFacade.activeDrawingScale$ = of( null) ;
+    drawingFacade.isDigitalDrawing$ = of(false);
+
+    const service: ContentDataService = TestBed.get(ContentDataService);
+
+    const emits = [];
+    service.showScaleInstructions$(true).subscribe(  (result) => {
+      emits.push(result);
+    });
+
+
+    expect(emits[0]).toBe(false);
+
   });
 
 });
