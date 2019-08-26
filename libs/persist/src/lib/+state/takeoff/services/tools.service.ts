@@ -75,6 +75,26 @@ export class ToolsService {
     return command;
   }
 
+  buildEndTakeoffCommand(){
+    const command = this.buildSimpleCommand(COMMAND.endRun, false, {
+      displayName: 'endRun',
+      cssIcon: 'far fa-meh',
+      executeImmediately: true,
+      blocking: false
+    });
+    return command;
+  }
+
+  buildCancelTakeoffCommand() {
+    const command = this.buildSimpleCommand(COMMAND.cancelRun, null, {
+      displayName: 'Cancel Run',
+      cssIcon: 'far fa-meh',
+      executeImmediately: true,
+      blocking: false
+    });
+    return command;
+  }
+
  createTakeoffArgs(data, style) {
     const args = {
       takeoffId: data.takeoffId ? data.takeoffId : this.newGuid(),
@@ -95,6 +115,8 @@ export class ToolsService {
     };
     return args;
   }
+
+
 
  /**
  * Handle Http operation that failed.
