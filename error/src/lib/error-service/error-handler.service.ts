@@ -21,8 +21,10 @@ const MAX_NOT_FOUND_STATUS = 499;
 
 @Injectable()
 export class ErrorHandlerService implements ErrorHandler {
-  key = new BehaviorSubject(null);
-  currentKey = this.key.asObservable();
+  keyError = new BehaviorSubject(null);
+  keyWarning = new BehaviorSubject(null);
+  currentKeyError = this.keyError.asObservable();
+  currentKeyWarning = this.keyWarning.asObservable();
 
   constructor() { }
 
@@ -31,56 +33,41 @@ export class ErrorHandlerService implements ErrorHandler {
    * @param error: any
    */
   public handleError(error: any): void {
-    console.log(error);
-    console.log('entered in handler service');
     if (error) {
       if (error instanceof HttpErrorResponse) {
         switch (true) {
           case error.status === UNAUTHORIZED:
           case error.status === NETWORK_AUTHENTICATION_REQUIRED:
           case error.status === FORBIDDEN:
-            this.key.next(util.logInNeeded);
-            break;
-          case error.status === NO_CONTENT:
-            this.key.next(util.noData);
-            console.log('case of no data from switch');
+            this.keyError.next(util.logInNeeded);
             break;
           case error.status === SERVICE_UNAVAILABLE:
-            this.key.next(util.noInternet);
+            this.keyError.next(util.noInternet);
             break;
           case error.status >= INTERNAL_SERVER_ERROR &&
             error.status <= MAX_SERVER_ERROR_STATUS:
-            this.key.next(util.serverError);
+            this.keyError.next(util.serverError);
             break;
           case error.status >= NOT_FOUND &&
             error.status <= MAX_NOT_FOUND_STATUS:
-            this.key.next(util.webAddressNotFound);
-            console.log('web adress not found');
+            this.keyError.next(util.webAddressNotFound);
             break;
           default:
-            this.key.next(util.generalError);
-            console.log(error);
-            console.log('error from general error of type http error');
+            this.keyError.next(util.generalError);
             break;
         }
       } else {
-        this.key.next(util.generalError);
-        console.log('general error');
+        this.keyError.next(util.generalError);
       }
     }
   }
 
-  // /**
-  //  * data error
-  //  * @param error: any
-  //  */
-  // public noDataError() {
-  //   this.key.next(util.noData);
-  //   console.log('noContent Error active');
-  // }
+  public noDataError() {
+    this.keyWarning.next(util.noData);
+  }
 
-  public noDisplayData() {
-    this.key.next(null);
+  public noDisplayDataWarning() {
+    this.keyWarning.next(null);
   }
 }
 
