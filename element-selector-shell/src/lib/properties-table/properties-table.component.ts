@@ -27,6 +27,8 @@ import {
   DataAccessMsdsService
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { DxListComponent } from 'devextreme-angular';
+import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-properties-table',
@@ -51,6 +53,8 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
   unselectedProperties: string[];
   isDeselection: boolean;
   searchValuesMap: { [property: string]: string } = {};
+  noContentWarning: Subscription;
+  noDataErrorResponse: HttpErrorResponse = new HttpErrorResponse({ 'status': 204 });
 
   readonly noPropValue = '-';
   readonly emptyString = '';
@@ -74,8 +78,9 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
       fromESState.SelectablePropertiesState
     >,
     private storeTrimbleId: Store<fromESState.TrimbleIdState>,
+    private readonly handlerService: ErrorHandlerService,
     private service: DataAccessMsdsService
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.selectablePropertiesSubscription = this.storeSelectableProperties
@@ -85,6 +90,9 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
         this.selectableProperties = data.selectablePropertiesContent;
         this.dataLists = data.components;
         this.resetDataAndTrimbleId();
+        // console.log(data);
+        data.noContent ? this.handlerService.handleError(this.noDataErrorResponse) : this.handlerService.noDisplayData();
+        console.log(this.noDataErrorResponse);
       });
 
     this.loadingScreenSubscription = this.storeSelectableProperties
@@ -210,6 +218,9 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
     if (this.loadingScreenSubscription) {
       this.loadingScreenSubscription.unsubscribe();
     }
+    if (this.noContentWarning) {
+      this.noContentWarning.unsubscribe();
+    }
   }
 
   /**
@@ -241,7 +252,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
     if (
       this.selectedItems[this.selectedItem.property] &&
       this.selectedItems[this.selectedItem.property].value ===
-        this.selectedItem.value.value
+      this.selectedItem.value.value
     ) {
       this.isDeselection = true;
       this.selectedItems[this.selectedItem.property].value = undefined;
@@ -266,9 +277,9 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
       if (
         this.selectedItems[selectableProperty.propertyName] !== undefined &&
         this.selectedItems[selectableProperty.propertyName].value !==
-          undefined &&
+        undefined &&
         this.selectedItems[selectableProperty.propertyName].value !==
-          this.emptyString
+        this.emptyString
       ) {
         this.keepOnlySelectedOptionInSet(selectableProperty.propertyName);
         this.selectedProperties.push(selectableProperty.propertyName);

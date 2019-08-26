@@ -34,9 +34,14 @@ export class ESEffects {
           .getManufacturersAndProductLines(store.discipline, store.fitting)
           .pipe(
             map(manufacturerQueryResult =>
-              actions.loadManufacturersSuccess({
-                manufacturers: manufacturerQueryResult
-              })
+              manufacturerQueryResult.length !== 0 ?
+                actions.loadManufacturersSuccess({
+                  manufacturers: manufacturerQueryResult,
+                  noContent: false
+                }) : actions.loadManufacturersSuccess({
+                  manufacturers: manufacturerQueryResult,
+                  noContent: true
+                })
             ),
             catchError(err => of(actions.LoadFail({ newError: err })))
           )
@@ -108,11 +113,18 @@ export class ESEffects {
           .getSelectableProperties(store.fitting, store.selectedProductLine)
           .pipe(
             map(selectablePropertiesResult =>
-              actions.loadSelectablePropertiesContentSuccess({
-                selectablePropertiesContent:
-                  selectablePropertiesResult.selectableItems,
-                components: selectablePropertiesResult.components
-              })
+              selectablePropertiesResult.components.length !== 0 ?
+                actions.loadSelectablePropertiesContentSuccess({
+                  selectablePropertiesContent:
+                    selectablePropertiesResult.selectableItems,
+                  components: selectablePropertiesResult.components,
+                  noContent: false
+                }) : actions.loadSelectablePropertiesContentSuccess({
+                  selectablePropertiesContent:
+                    selectablePropertiesResult.selectableItems,
+                  components: selectablePropertiesResult.components,
+                  noContent: true
+                })
             ),
             catchError(err => of(actions.LoadFail({ newError: err })))
           )
@@ -137,5 +149,5 @@ export class ESEffects {
     private store$: Store<any>,
     private dataService: DataAccessMsdsService,
     private utilService: UtilsService
-  ) {}
+  ) { }
 }

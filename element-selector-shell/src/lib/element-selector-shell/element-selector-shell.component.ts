@@ -43,6 +43,8 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.errorStore.pipe(select(fromESState.getError)).subscribe(data => {
       this.handlerService.handleError(data);
+      console.log(data);
+      console.log("error from shell");
       // call loading screen
     });
 
