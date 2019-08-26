@@ -29,6 +29,7 @@ import {
 import { DxListComponent } from 'devextreme-angular';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { HttpErrorResponse } from '@angular/common/http';
+import { NO_CONTENT } from 'http-status-codes';
 
 @Component({
   selector: 'app-properties-table',
@@ -54,7 +55,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
   isDeselection: boolean;
   searchValuesMap: { [property: string]: string } = {};
   noContentWarning: Subscription;
-  noDataErrorResponse: HttpErrorResponse = new HttpErrorResponse({ 'status': 204 });
+  noDataErrorResponse: HttpErrorResponse = new HttpErrorResponse({ status: NO_CONTENT });
   readonly totalColumnsNumberRef = 3;
 
   readonly noPropValue = '-';
@@ -91,9 +92,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
         this.selectableProperties = data.selectablePropertiesContent;
         this.dataLists = data.components;
         this.resetDataAndTrimbleId();
-        // console.log(data);
-        data.noContent ? this.handlerService.handleError(this.noDataErrorResponse) : this.handlerService.noDisplayData();
-        console.log(this.noDataErrorResponse);
+        data.noContent ? this.handlerService.noDataError() : this.handlerService.noDisplayDataWarning();
       });
 
     this.loadingScreenSubscription = this.storeSelectableProperties
