@@ -4,7 +4,8 @@ import { DrawingsFacade } from '@hcworkspace/drawings';
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { getLocaleCurrencySymbol } from '@angular/common';
 import { Router } from '@angular/router';
-import { Observable, BehaviorSubject, combineLatest, of } from 'rxjs';
+import { ContentDataService } from '@hcworkspace/content-data';
+// import { Observable, BehaviorSubject, combineLatest, of } from 'rxjs';
 
 @Component({
   selector: 'mep-ticksheet',
@@ -14,7 +15,10 @@ import { Observable, BehaviorSubject, combineLatest, of } from 'rxjs';
 export class TicksheetComponent implements OnInit, OnDestroy {
 
   activeAuditTrail: AuditTrailRecord[] = null;
+
   activeDrawing= null;
+  activeDrawing$ = this.drawingsFacade.selectedDrawing$;
+
   activeEstimate = null;
   activeCommand = null;
   alive = true;
@@ -23,11 +27,16 @@ export class TicksheetComponent implements OnInit, OnDestroy {
   takeoffSubTest: any;
   currencyCode: string;
 
+  showTakeoffInstructions$ = this.contentDataService.showTakeoffInstructions$();
+  showScaleInstructions$ = this.contentDataService.showScaleInstructions$(false);
+
+
   constructor(
     private takeoffFacade: TakeoffFacade,
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private router: Router,
+    private contentDataService: ContentDataService,
     @Inject(LOCALE_ID) public locale: string) { }
 
   ngOnInit() {
@@ -38,7 +47,7 @@ export class TicksheetComponent implements OnInit, OnDestroy {
     this.drawingSub = this.drawingsFacade.selectedDrawing$.subscribe(
       selectedDrawing => {
         if (selectedDrawing) {
-          this.activeDrawing = selectedDrawing;
+          // this.activeDrawing = selectedDrawing;
           this.takeoffFacade.unloadTakeoff();
           this.takeoffFacade.loadAll(selectedDrawing.id);
         }
@@ -90,12 +99,12 @@ export class TicksheetComponent implements OnInit, OnDestroy {
     this.takeoffFacade.saveTakeoff(objectToSave, null);
   }
 
-  onDrawingSelected(event: any) {
-    this.takeoffFacade.unloadTakeoff();
-    this.activeAuditTrail = null;
-    this.takeoffFacade.loadAll(event.id);
-    this.activeDrawing = event;
-  }
+  // onDrawingSelected(event: any) {
+  //   this.takeoffFacade.unloadTakeoff();
+  //   this.activeAuditTrail = null;
+  //   this.takeoffFacade.loadAll(event.id);
+  //   this.activeDrawing = event;
+  // }
 
   onTicksheetEvent(event: any) {
     this.takeoffFacade.addCanvasCommand(event.command);

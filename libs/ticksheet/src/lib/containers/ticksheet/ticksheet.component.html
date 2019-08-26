@@ -2,8 +2,12 @@
 
   <div class="title-drawings">Project drawings</div>
   
-  <mep-takeoff-ticksheet [activeDrawing]="activeDrawing" [activeAuditTrail]="activeAuditTrail" [enableOST]="false" [activeCommand]="activeCommand | async"
-    (takeoffTicksheetEvent)="onTicksheetEvent($event)" (takeoffTicksheetDataEvent)="onTicksheetDataEvent($event)" [currencyCode]="currencyCode">
+  <mep-takeoff-ticksheet [activeDrawing]="activeDrawing$ | async" [activeAuditTrail]="activeAuditTrail"
+    [enableOST]="false" [activeCommand]="activeCommand | async" (takeoffTicksheetEvent)="onTicksheetEvent($event)"
+    (takeoffTicksheetDataEvent)="onTicksheetDataEvent($event)" [currencyCode]="currencyCode"
+    [showTakeoffInstructions]="showTakeoffInstructions$ | async"
+    [showScaleInstructions]="showScaleInstructions$ | async"
+    >
   </mep-takeoff-ticksheet>
 </div>
 
