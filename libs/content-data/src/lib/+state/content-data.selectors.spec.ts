@@ -1,3 +1,4 @@
+import { GridColumn } from './../models/grid-column.model';
 import { contentDataQuery } from './content-data.selectors';
 import { SearchResultsViewModel } from '@hcworkspace/content-data';
 
@@ -74,7 +75,8 @@ describe('ContentData Selectors', () => {
         ],
         selectedId: 2,
         error: ERROR_MSG,
-        loaded: true
+        loaded: true,
+        gridColumns: [{ caption: 'column1', dataField: 'dataField1' }]
       }
     };
 
@@ -99,7 +101,8 @@ describe('ContentData Selectors', () => {
         ],
         selectedId: 0,
         error: ERROR_MSG,
-        loaded: false
+        loaded: false,
+        gridColumns: []
       }
     };
   });
@@ -148,5 +151,11 @@ describe('ContentData Selectors', () => {
       expect(result).toBe(2);
     });
 
+    it('getGridColumns() should return the grid Columns', () => {
+      const result = contentDataQuery.getGridColumns(storeState) as GridColumn[];
+
+      expect(result).toBeDefined;
+      expect(result.length).toEqual(1);
+    });
   });
 });
