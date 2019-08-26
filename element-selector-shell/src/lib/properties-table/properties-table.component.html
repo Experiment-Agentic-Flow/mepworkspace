@@ -2,8 +2,9 @@
   <div
     class="property-container padding-left-10 no-padding-right"
     [ngClass]="{
-      ' col-4 ': properties.length >= 3 && i == 0,
-      ' col-8 ': properties.length < 3 && i == 0,
+      ' col-4 ': properties.length > this.totalColumnsNumberRef && i == 0,
+      ' col-6 ': properties.length === this.totalColumnsNumberRef && i == 0,
+      ' col-8 ': properties.length < this.totalColumnsNumberRef && i == 0,
       ' minw-260 ': i == 0,
       ' property-flex minw-130 ': i > 0
     }"
@@ -13,6 +14,10 @@
       prop.translationKey | translate
     }}</label>
     <dx-text-box
+      [ngClass]="{
+        'disable-search': noSelectedProductLine(prop.propertyName),
+        'border-red': noResultsDisplayed(i)
+      }"
       class="dx-list-search"
       id="text-box{{ i }}"
       *ngIf="
@@ -26,9 +31,10 @@
       [(value)]="searchValuesMap[prop.propertyName]"
       (onFocusOut)="trySelectOnTextBox(i)"
       (onKeyDown)="keyDownEvent($event, i)"
+      placeholder="Search/select"
     ></dx-text-box>
     <dx-text-box
-      class="dx-list-search"
+      class="dx-list-select dx-list-search"
       *ngIf="
         selectedItems[prop.propertyName] !== undefined &&
         selectedItems[prop.propertyName].displayValue !== undefined
@@ -41,20 +47,17 @@
     <dx-list
       id="property-list{{ i }}"
       class="selectable-property"
-      [ngClass]="{
-        'disable-search': !isProductLineSelected(prop.propertyName)
-      }"
       [dataSource]="selectableProperties[prop.propertyName]"
       [searchEnabled]="false"
       selectionMode="single"
-      searchMode="startsWith"
+      [searchMode]="prop.searchMode ? prop.searchMode : 'startsWith'"
       [searchValue]="searchValuesMap[prop.propertyName]"
       displayExpr="displayValue"
-      searchExpr="value"
+      [searchExpr]="['value', 'displayValue']"
       [noDataText]="
         showLoadingScreenOnSelectableProperties
           ? ' '
-          : !isProductLineSelected(prop.propertyName)
+          : noSelectedProductLine(prop.propertyName)
           ? noPlsMessage
           : noResultsMessage
       "

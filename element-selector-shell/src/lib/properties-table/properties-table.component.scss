@@ -13,10 +13,10 @@
     padding-right: 0;
   }
   .minw-130 {
-    min-width: 130px;
+    min-width: 120px;
   }
   .minw-260 {
-    min-width: 260px;
+    min-width: 250px;
   }
 
   ::ng-deep .dx-list-item,
@@ -28,18 +28,9 @@
     height: 100% !important;
     font-style: normal !important;
     padding-left: 0px !important;
-    ::ng-deep .dx-list-search {
-      border: 1px solid $col_trimble_red;
-    }
-  }
-
-  .disable-search {
-    ::ng-deep .dx-list-search {
-      pointer-events: none !important;
-      opacity: 0.5;
-    }
   }
 }
+
 .property-container {
   height: inherit;
   align-items: stretch;
@@ -47,6 +38,7 @@
   flex-direction: column;
   position: relative;
 }
+
 .property-flex {
   flex: 1;
 }
@@ -131,7 +123,8 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: auto;
+    width: 75%;
+    white-space: normal;
     color: $col_gray_3;
     font-family: Arial, sans-serif;
     font-size: 12px;
@@ -151,7 +144,6 @@
     min-height: 0 !important;
     width: 100% !important;
     font-size: 12px;
-    font-weight: bold;
   }
 
   .dx-placeholder::before {
@@ -161,9 +153,20 @@
   }
 }
 
-.dx-list-search.dx-state-hover,
-.dx-list-search.dx-state-focused {
+::ng-deep.dx-list-select {
+  .dx-texteditor-input {
+    font-weight: bold !important;
+  }
+}
+
+.dx-list-search.dx-state-hover:not(.border-red),
+.dx-list-search.dx-state-focused:not(.border-red) {
   border: 1px solid $col_trimble_blue_mid !important;
+}
+
+.dx-list-search.disable-search {
+  pointer-events: none !important;
+  opacity: 0.5;
 }
 
 ::ng-deep.dx-scrollable {
@@ -197,4 +200,8 @@
   z-index: 1;
   width: 100%;
   top: 50px;
+}
+
+.border-red {
+  border: 1px solid $col_trimble_red !important;
 }
