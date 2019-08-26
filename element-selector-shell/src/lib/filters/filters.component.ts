@@ -43,7 +43,7 @@ export class FiltersComponent implements OnInit, AfterViewInit {
     // private readonly errorStore: Store<fromESState.ErrorState>,
     private readonly utilsService: UtilsService,
     private readonly translateService: TranslateService
-  ) {}
+  ) { }
 
   ngOnInit() {
     // this.errorStore.pipe(select(fromESState.getError)).subscribe(data => {
@@ -178,23 +178,27 @@ export class FiltersComponent implements OnInit, AfterViewInit {
     this.disciplineDropdown.instance.reset();
     this.disciplineDropdown.value = this.currentDiscipline.name;
     this.disciplineDropdown.selectedItem = this.currentDiscipline;
-    this.currentDisciplineEvent.add(util.hideClearButton);
-    this.currentDisciplineEvent.remove(util.redMarginDropdown);
-    this.dropdownContentDiscipline.remove(
-      util.redMarginDropdown,
-      util.noTopMarginDropdown
-    );
+    if (this.currentDisciplineEvent) {
+      this.currentDisciplineEvent.add(util.hideClearButton);
+      this.currentDisciplineEvent.remove(util.redMarginDropdown);
+      this.dropdownContentDiscipline.remove(
+        util.redMarginDropdown,
+        util.noTopMarginDropdown
+      );
+    }
   }
 
   resetSearchTextOnCloseDropdownFitting() {
     this.fittingDropdown.instance.reset();
     this.fittingDropdown.value = this.currentFitting.name;
     this.fittingDropdown.selectedItem = this.currentFitting;
-    this.currentFittingEvent.add(util.hideClearButton);
-    this.currentFittingEvent.remove(util.redMarginDropdown);
-    this.dropdownContentFitting.remove(
-      util.redMarginDropdown,
-      util.noTopMarginDropdown
-    );
+    if (this.currentFittingEvent) {
+      this.currentFittingEvent.add(util.hideClearButton);
+      this.currentFittingEvent.remove(util.redMarginDropdown);
+      this.dropdownContentFitting.remove(
+        util.redMarginDropdown,
+        util.noTopMarginDropdown
+      );
+    }
   }
 }

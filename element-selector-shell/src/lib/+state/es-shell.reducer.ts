@@ -28,6 +28,7 @@ export interface TreeViewState {
   manufacturers: Manufacturer[];
   error: any;
   showTreeViewLoading: boolean;
+  noContent: boolean;
 }
 
 export interface FiltersState {
@@ -41,6 +42,7 @@ export interface SelectablePropertiesState {
   selectablePropertiesHeader: Property[];
   components: any[];
   showSelectablePropertiesLoading: boolean;
+  noContent: boolean;
 }
 
 export interface TrimbleIdState {
@@ -55,7 +57,8 @@ export const initialErrorState: ErrorState = {
 export const initialTreeViewState: TreeViewState = {
   manufacturers: [],
   error: null,
-  showTreeViewLoading: false
+  showTreeViewLoading: false,
+  noContent: false
 };
 
 export const initialFiltersState: FiltersState = {
@@ -68,7 +71,8 @@ export const initialSelectablePropertiesState: SelectablePropertiesState = {
   selectablePropertiesContent: {},
   selectablePropertiesHeader: categories.get('bend'),
   components: [],
-  showSelectablePropertiesLoading: false
+  showSelectablePropertiesLoading: false,
+  noContent: false
 };
 
 export const initialTrimbleIdState: TrimbleIdState = {
@@ -98,7 +102,8 @@ export const getSelectablePropertiesList = createSelector(
   (state: SelectablePropertiesState) => ({
     selectablePropertiesContent: state.selectablePropertiesContent,
     selectablePropertiesHeader: state.selectablePropertiesHeader,
-    components: state.components
+    components: state.components,
+    noContent: state.noContent
   })
 );
 
@@ -109,7 +114,7 @@ export const getTreeViewState = createFeatureSelector<TreeViewState>(
 
 export const getManufacturers = createSelector(
   getTreeViewState,
-  (state: TreeViewState) => state.manufacturers
+  (state: TreeViewState) => ({ manufacturers: state.manufacturers, noContent: state.noContent })
 );
 
 export const getTreeViewLoadingScreen = createSelector(
@@ -151,9 +156,10 @@ const treeViewReducer = createReducer(
   initialTreeViewState,
   on(
     ESActions.loadManufacturersSuccess,
-    (state, { manufacturers }): TreeViewState => ({
+    (state, { manufacturers, noContent }): TreeViewState => ({
       ...state,
-      manufacturers: manufacturers ? manufacturers : []
+      manufacturers: manufacturers ? manufacturers : [],
+      noContent
     })
   ),
   on(
@@ -207,11 +213,12 @@ const selectablePropertiesReducer = createReducer(
     ESActions.loadSelectablePropertiesContentSuccess,
     (
       state,
-      { selectablePropertiesContent, components }
+      { selectablePropertiesContent, components, noContent }
     ): SelectablePropertiesState => ({
       ...state,
       selectablePropertiesContent,
-      components
+      components,
+      noContent
     })
   ),
   on(
