@@ -25,8 +25,8 @@ export class BsConfirmModalComponent extends BsBaseModal {
   inputLength: number;
 
   inputLabel: string;
-  confirmText: string;
-  inputText = "";
+  confirmText: string = "";
+  inputText: string = "";
 
   cancelText: string;
   @Output() cancelClicked = new EventEmitter();
