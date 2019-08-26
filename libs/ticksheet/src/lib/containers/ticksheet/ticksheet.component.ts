@@ -4,6 +4,8 @@ import { DrawingsFacade } from '@hcworkspace/drawings';
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { getLocaleCurrencySymbol } from '@angular/common';
 import { Router } from '@angular/router';
+import * as _ from 'lodash';
+import { watch } from 'rxjs-watcher';
 import { ContentDataService } from '@hcworkspace/content-data';
 
 @Component({
@@ -21,9 +23,6 @@ export class TicksheetComponent implements OnInit, OnDestroy {
   activeEstimate = null;
   activeCommand = null;
   alive = true;
-  drawingSub: any;
-  takeoffSub: any;
-  takeoffSubTest: any;
   currencyCode: string;
 
   showTakeoffInstructions$ = this.contentDataService.showTakeoffInstructions$();
@@ -43,45 +42,30 @@ export class TicksheetComponent implements OnInit, OnDestroy {
     this.activeEstimate = this.estimatesFacade.selectedEstimates$;
     this.activeCommand = this.takeoffFacade.activeCommand$;
 
-    this.drawingSub = this.drawingsFacade.selectedDrawing$.subscribe(
-      selectedDrawing => {
-        if (selectedDrawing) {
-          this.activeDrawing = selectedDrawing;
-          this.takeoffFacade.unloadTakeoff();
-          this.takeoffFacade.loadAll(selectedDrawing.id);
-        }
-        else {
-          this.takeoffFacade.unloadTakeoff();
-        }
+    this.streamDrawingSelected();
+    this.streamAuditTrail();
+  }
+
+
+  private streamDrawingSelected() {
+    this.drawingsFacade.selectedDrawing$.pipe(takeWhile(() => this.alive)).subscribe(selectedDrawing => {
+      if (selectedDrawing) {
+        this.activeDrawing = selectedDrawing;
+        this.takeoffFacade.unloadTakeoff();
+        this.takeoffFacade.loadAll(selectedDrawing.id);
       }
-    );
-
-    this.takeoffSub = this.takeoffFacade.loaded$.pipe(takeWhile(() => this.alive), withLatestFrom(this.takeoffFacade.allTakeoff$))
-    .subscribe(([isLoaded, allTakeoffData]) => {
-      if (isLoaded) {
-        this.activeAuditTrail = this.combineAuditTrail(allTakeoffData);
-
-      }
-    });
-
-  this.takeoffSubTest = this.takeoffFacade.allTakeoff$.pipe(takeWhile(() => this.alive))
-    .subscribe((allTakeoff) => {
-      if (allTakeoff && allTakeoff.length > 0) {
-        this.activeAuditTrail = this.combineAuditTrail(allTakeoff);
+      else {
+        this.takeoffFacade.unloadTakeoff();
       }
     });
   }
 
-
-  combineAuditTrail(allTakeoffData: TakeoffViewModel[]) {
-    let combinedAuditTrail: AuditTrailRecord[] = [];
-    combinedAuditTrail = [];
-    for (const obj of allTakeoffData) {
-      if (obj.secondaryPayload && obj.secondaryPayload.id) {
-        combinedAuditTrail.push(obj.secondaryPayload);
-      }
-    }
-    return combinedAuditTrail;
+  //devnote: this is the ticksheet grid datasource
+  private streamAuditTrail() {
+    this.takeoffFacade.auditTrail$.pipe(watch('ticksheetSmartContainerAuditTrail', 5000), takeWhile(() => this.alive))
+      .subscribe(data => {
+        this.activeAuditTrail = _.cloneDeep(data);
+      });
   }
 
   onTicksheetDataEvent(event: any) {
@@ -114,9 +98,6 @@ export class TicksheetComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.drawingSub.unsubscribe();
-    this.takeoffSub.unsubscribe();
-    this.takeoffSubTest.unsubscribe();
     this.alive = false;
   }
 

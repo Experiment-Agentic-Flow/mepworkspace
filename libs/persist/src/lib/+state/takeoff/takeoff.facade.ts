@@ -4,7 +4,7 @@ import { Store } from '@ngrx/store';
 
 import { TakeoffState } from './takeoff.reducer';
 import { takeoffQuery } from './takeoff.selectors';
-import { LoadTakeoff, SaveTakeoff, DeleteTakeoff, UnloadTakeoff, AddTakeoffCanvasCommand, ClearTakeoffCanvasCommand, ChangeTakeoffScale } from './takeoff.actions';
+import { LoadTakeoff, SaveTakeoff, DeleteTakeoff, UnloadTakeoff, AddTakeoffCanvasCommand, ClearTakeoffCanvasCommand, ChangeTakeoffScale, WriteAuditRecord } from './takeoff.actions';
 import { TakeoffDeleteRequest } from './models/takeoff-delete';
 import { CanvasCommand } from './models/canvasCommand';
 import { TakeoffViewModel } from './models/takeoff-model'
@@ -24,6 +24,7 @@ export class TakeoffFacade {
   activeCommand$ = this.store.select(takeoffQuery.getActiveCanvasCommand);
   footerPriceTotal$ = this.store.select(takeoffQuery.getFooterPriceTotal);
   footerLaborTotal$ = this.store.select(takeoffQuery.getFooterLaborTotal);
+  writeAuditRecord$ = this.store.select(takeoffQuery.getWriteAuditRecord);
 
   private _isTicksheetCollapsed$ = new BehaviorSubject(false);
   isTicksheetCollapsed$: Observable<boolean> = this._isTicksheetCollapsed$ ;
@@ -59,10 +60,15 @@ export class TakeoffFacade {
       drawingId: drawingId,
       groupId: deleteId
     };
+    console.log('delteFacadecalled');
     this.store.dispatch(new DeleteTakeoff(data));
   }
 
   changeScale(drawingId: string, scale: any) {
     this.store.dispatch(new ChangeTakeoffScale(drawingId, scale));
+  }
+
+  writeAuditRecord(write: boolean){
+    this.store.dispatch(new WriteAuditRecord(write));
   }
 }

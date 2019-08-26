@@ -362,16 +362,18 @@ describe('TakeoffComponent', () => {
 
   it('should react to a data change save event', () => {
     spyOn(takeoffFacadeStub, 'saveTakeoff');
-
+  
+    component.objectToSave = JSON.parse('{"secondaryPayload": {"quantity": 1}}');
     component.onDataChanged({
       action: 'save',
       data: {
         objects: [
-          { id: 1, name: 'object1', rawShape: '{"im":"json"}' },
-          { id: 2, name: 'object2', rawShape: '{"im":"json"}' },
-          { id: 3, name: 'object3', rawShape: '{"im":"json"}' }
-        ]
-      }
+          { id: 1, name: 'object1', rawShape: '{"im":"json"}' , secondaryPayload: '{ }'},
+          { id: 2, name: 'object2', rawShape: '{"im":"json"}' , secondaryPayload: '{ }'},
+          { id: 3, name: 'object3', rawShape: '{"im":"json"}' , secondaryPayload: '{ }'}
+        ],
+        groupCount: { countedLength: 1, countedCount: 1}
+      }, 
     });
     expect(takeoffFacadeStub.saveTakeoff).toHaveBeenCalled();
   });

@@ -10,14 +10,14 @@
         </div>
       </div>
 
-       <!-- z-index: 300011 one less than nav.row.fixed-top-->
+      <!-- z-index: 300011 one less than nav.row.fixed-top-->
       <div class="card fixed-left-panel" [ngClass]="{ 'expanded-left-panel' : collapseVisible }" id="pnlTicksheet">
         <!-- Ticksheet -->
         <mep-takeoff-ticksheet [activeDrawing]="activeDrawing" [activeAuditTrail]="activeAuditTrail"
           [activeCommand]="activeCommand" [enableOST]="true" [activeRun]="activeRun" (takeoffTicksheetEvent)="onTicksheetEvent($event)"
           (takeoffTicksheetDataEvent)="onTicksheetDataEvent($event)" [showInstructions]="true"
-          [activeDrawing]="activeDrawing" [calculatedScale]="calculatedScale"
-          (scaleChangedEvent)="onScaleChangedEvent($event)" (calibrateScaleEvent)="onCalibrateScaleEvent($event)"
+          [calculatedScale]="calculatedScale" (scaleChangedEvent)="onScaleChangedEvent($event)"
+          (calibrateScaleEvent)="onCalibrateScaleEvent($event)"
           (calibrateKnownLengthChangedEvent)="onCalibrateKnownLengthChangedEvent($event)"
           (cancelCalibrateScaleEvent)="onCancelCalibrateScaleEvent()"
           (drawingSelectedEvent)="onDrawingSelected($event)"
@@ -120,7 +120,8 @@
     <div class="control-section">
       <div class="inner-container grey-border-right">
         <div class="control-section-title">Rotate</div>
-        <mep-drawing-rotation [activeDrawing]="activeDrawing" (rotationChangedEvent)="onRotationChangedEvent($event)" [canRotate]="(auditTrail$ | async)?.length == 0">
+        <mep-drawing-rotation [activeDrawing]="activeDrawing" (rotationChangedEvent)="onRotationChangedEvent($event)"
+          [canRotate]="(auditTrail$ | async)?.length == 0">
         </mep-drawing-rotation>
       </div>
     </div>
