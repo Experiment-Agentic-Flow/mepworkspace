@@ -103,8 +103,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
             instance.library = LibraryDataVM.fromDto(libraryDto, systemWbsTypes, systemWbses, costTypes);
             this.selectedChipWbsTypes = instance.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
             instance.setBreadcrumbs(instance.library.name);
-            // DW:TEST - Remove when done
-            console.log(`Loaded CL ${instance.library.name} w/ CC: id=${instance.library.id}`, instance.library.costCenters)
           }),
           err => console.log(err) // TODO: Handle error correctly.
       } else {
@@ -405,13 +403,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   validateCostCenterInputKey(){
-    if (!TextInputValidator.validateMaxLength(this.costCenterInput, CostCenterDto.constraints.name.maxLength)) {
+    if (this.costCenterInput.value.length > CostCenterDto.constraints.name.maxLength) {
+      this.costCenterInput.errorCode = 'FieldDataError_ChipNameMaxLength';
+      this.costCenterInput.errorArgs = { maxLength: CostCenterDto.constraints.name.maxLength };
       return false;
     }
-    // Uncomment IF minLength changes
-    /*if (!TextInputValidator.validateMinLength(this.costCenterInput, CostCenterDto.constraints.name.minLength)) {
-      return false;
-    }*/
 
     if (this.costCenterInput.dirty) {
       const ln = this.costCenterInput.value.toLowerCase();

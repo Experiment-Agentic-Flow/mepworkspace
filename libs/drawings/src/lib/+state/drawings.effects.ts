@@ -50,7 +50,7 @@ export class DrawingsEffects {
         take(1),
         concatMap(estimateId => this.drawingService.getDrawingsForEstimate(estimateId).pipe(map(data => { 
           data = data.map(d => {
-            d.isPhysicalDrawing = true;
+            d.isDigitalDrawing = true;
             return d;
           });
           
@@ -59,7 +59,7 @@ export class DrawingsEffects {
             estimateId,
             name: 'No drawing',
             imagePath: 'data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg"%3E%3C/svg%3E',
-            isPhysicalDrawing: false,
+            isDigitalDrawing: false,
             order: 1000000 });
             
           return new DrawingsLoaded(data);

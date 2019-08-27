@@ -22,4 +22,8 @@
     background: #FFF;
     padding: 1.5em;
     pointer-events: all;
+    overflow: hidden;
+}
+#content:hover {
+    overflow: auto;
 }
