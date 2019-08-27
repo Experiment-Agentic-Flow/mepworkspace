@@ -71,30 +71,31 @@ describe('SummaryEffects', () => {
       const config: StateService = TestBed.get(StateService);
       config.selectedEstimateId$ = of('estimate-id');
 
-      const pricedItem: PricedItem = {
-        id: 'id',
-        fittingId: 'fittingid',
-        system: 'string',
-        material: 'string',
-        materialImage: 'string',
-        itemDescription: 'string',
-        itemType: 'string',
-        manufacturer: 'string',
-        size: 'string',
-        quantity: 1,
-        quantityUnit: 'string',
-        price: 1,
-        priceUnit: 'string',
-        discountMultiplier: 1,
-        discountMultiplierManuallyChanged: false,
-        netPrice: 1,
-        netPriceManuallyChanged: false,
-        laborHours: 1,
-        laborHoursManuallyChanged: false,
-        laborFactor: 1,
-        subProductName : 'default',
-        drawingName: 'string'
+      const pricedItem: PricedItem =<any> {
+        id: 'id'
       }
+        //fittingId: 'fittingid',
+        // system: 'string',
+        // material: 'string',
+        // materialImage: 'string',
+        // itemDescription: 'string',
+        // itemType: 'string',
+        // manufacturer: 'string',
+        // size: 'string',
+        // quantity: 1,
+        // quantityUnit: 'string',
+        // price: 1,
+        // priceUnit: 'string',
+        // discountMultiplier: 1,
+        // discountMultiplierManuallyChanged: false,
+        // netPrice: 1,
+        // netPriceManuallyChanged: false,
+        // laborHours: 1,
+        // laborHoursManuallyChanged: false,
+        // laborFactor: 1,
+        // subProductName : 'default',
+        // drawingName: 'string'
+      
 
       const summary: TakeoffSummary = {
         id: '1',

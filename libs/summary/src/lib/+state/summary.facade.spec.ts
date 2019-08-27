@@ -2,7 +2,15 @@ import { Store, MemoizedSelector } from '@ngrx/store';
 import { SummaryFacade } from './summary.facade';
 import { SummaryState, SUMMARY_FEATURE_KEY } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
-import { LoadSummary, UpdatePricedItemDiscountMultiplier, UpdatePricedItemNetPrice, UpdatePricedItemLaborHours, BulkUpdatePricedItemDiscountMultiplier, SaveSummary, ApplyPricingUpdate } from './summary.actions';
+import { 
+  LoadSummary, 
+  UpdatePricedItemDiscountMultiplier, 
+  UpdatePricedItemNetPrice, 
+  UpdatePricedItemLaborHours, 
+  UpdateSelectedPricedItems,
+  BulkUpdatePricedItemDiscountMultiplier, 
+  SaveSummary, 
+  ApplyPricingUpdate } from './summary.actions';
 import { of, EMPTY } from 'rxjs';
 import { cold } from 'jasmine-marbles';
 
@@ -173,6 +181,8 @@ describe('SummaryFacade', () => {
     const subject = new SummaryFacade(<any>storeStub);
 
     subject.updateSelectedPricedItems(['id 1', 'id 2', 'id 3']);
+
+    expect (dispatchSpy).toHaveBeenCalledWith(new UpdateSelectedPricedItems({ids: ['id 1', 'id 2', 'id 3']}));
 
   });
 

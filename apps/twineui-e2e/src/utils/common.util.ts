@@ -265,9 +265,19 @@ export class Common {
     retrieveColor(ele, cssAttribute, expectedRgb, expectedRgba): void {
         ele.getCssValue(cssAttribute).then((value) => {
             if (value === expectedRgb) {
-                expect(value).toContain(expectedRgb)
-            } else {
+                expect(value).toContain(expectedRgb) 
+            }
+            else if (value === expectedRgba) {
                 expect(value).toContain(expectedRgba)
+            }
+            else {
+                for (let i = 0; i < value.length; i++) {
+                    if (value[i] === expectedRgb) {
+                        expect(value).toContain(expectedRgb)
+                    } else if (value[i] === expectedRgba) {
+                        expect(value).toContain(expectedRgba)
+                    }
+                }
             }
         })
     }
@@ -319,6 +329,14 @@ export class Common {
         ele.sendKeys(input);
         expect(ele.getAttribute("title")).toBe(input);
         expect(borderBottomRed.getCssValue("border-bottom")).toContain("3px solid rgb(231, 43, 45)");
+    }
+
+    //Method to retrieve error string
+    retrieveErrorString(ele, expectedErrorString): any {
+        ele.getText().then((text) => {
+            const trimmedText = text.trim();
+            expect(trimmedText).toBe(expectedErrorString);
+        })
     }
 
     //Method to upload a file
