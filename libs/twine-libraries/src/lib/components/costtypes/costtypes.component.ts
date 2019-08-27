@@ -61,6 +61,7 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
     this.costtypefacade.allCosttypes$.subscribe(results => {
       this.costTypeData = [];
       results.forEach(result => {
+        // Exclude deleted ones
         if (!result.isDeleted) {
           let costType = new CostType();
           //Object.assign(costType, result);

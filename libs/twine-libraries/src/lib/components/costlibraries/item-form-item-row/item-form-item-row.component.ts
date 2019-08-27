@@ -166,6 +166,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                 if (entry.fieldName === "costTypes") {
                     const costTypes: CostType[] = [];
                     if (this.itemRow.collections.systemCostTypes) {
+                        // Exclude deleted ones. If existing CL uses them, they won't show up in the combo, but will in cost items
                         this.itemRow.collections.systemCostTypes.forEach(ct => {
                             if (!ct.isDeleted) {
                                 costTypes.push(ct);
