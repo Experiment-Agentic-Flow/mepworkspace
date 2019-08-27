@@ -83,6 +83,7 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
     //@Input() isCssNoBorder = false;
     @Input() cssBorderBottom: string;
     @Input() required = false;
+    @Input() setArrowDropdownIconColor: string
     
     @Output() onFocusVisible = new EventEmitter<any>();
     @Output() OnFocusOutEvent = new EventEmitter();

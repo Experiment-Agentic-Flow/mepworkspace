@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed, async } from "@angular/core/testing"
 // import { NgModule } from "@angular/core"
 // import { DomSanitizer } from "@angular/platform-browser"
 import { MatIconModule, MatIconRegistry } from "@angular/material/icon";
-import { ChipComponent, FilterChipConfig, chipColors } from "./ChipComponent";
+import { ChipComponent, FilterChipConfig, chipColors, InputChipConfig, InputChipItem } from "./ChipComponent";
 
 import { TestHelper } from "../../../../test/TestHelper"
 // import { WizardSvgIconCollection } from "app/images/WizardSvgIconCollection"
@@ -12,7 +12,7 @@ import { TwineCommonModule } from "../../../common/twine-common.module"
 // import { LocalizationManager } from "common/localization/LocalizationManager"
 // import { ChipComponent, ChipItem, Type1ChipItem, ChipTypes, Type1ChipConfig, Type2ChipConfig, Type3ChipConfig } from "./ChipComponent"
 
-describe(`Type2 ${ChipComponent.name}`, () => {
+describe(`Filter ${ChipComponent.name}`, () => {
   let comp: ChipComponent;
   let fixture: ComponentFixture<ChipComponent>;
 
@@ -59,6 +59,114 @@ describe(`Type2 ${ChipComponent.name}`, () => {
     comp.onMouseEnter();
     fixture.detectChanges();
     expect(comp.bgColor).toBe(chipColors.focused, "Chip has wrong hover background color");
+  });
+});
+
+describe(`Input ${ChipComponent.name}`, () => {
+  let comp: ChipComponent;
+  let fixture: ComponentFixture<ChipComponent>;
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      declarations: [
+        ChipComponent
+      ],
+      imports: [
+        FormsModule,
+        HttpClientModule,
+        MatIconModule,
+        TwineCommonModule
+      ]
+    });
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(ChipComponent);
+    comp = fixture.componentInstance;
+    let config = new InputChipConfig(false);
+    comp.item = config.createChipItem("chip1", "Chip")
+    fixture.detectChanges();
+  });
+
+  it("can enter edit", () => {
+    const helper = new TestHelper(fixture.debugElement);
+    helper.cantHaveIds([`${comp.id}-editor`]);
+
+    comp.edit();
+    fixture.detectChanges();
+    helper.mustHaveIds([`${comp.id}-editor`]);
+    expect(comp.isEditing).toBeTruthy();
+  });
+
+  it("can cancel edit by focusout when no error", () => {
+    comp.edit();
+    fixture.detectChanges();
+
+    comp.onEditorFocusOut();
+    fixture.detectChanges();
+    expect(comp.isEditing).toBeFalsy();
+  });
+
+  it("can cancel edit by clearing text", () => {
+    comp.edit();
+    fixture.detectChanges();
+
+    let t1 = comp.item as InputChipItem;
+    t1.textInput.value = '';
+    comp.applyChanges();
+
+    fixture.detectChanges();
+    expect(comp.isEditing).toBeFalsy();
+  });
+
+  it("can save change shorter than max", () => {
+    comp.edit();
+    fixture.detectChanges();
+
+    let t1 = comp.item as InputChipItem;
+    t1.itemExists = () => false;
+
+    t1.textInput.value = 'change';
+    comp.applyChanges();
+
+    fixture.detectChanges();
+    expect(comp.isEditing).toBeFalsy();
+  });
+
+  it("cannot save change longer than max", () => {
+    comp.edit();
+    fixture.detectChanges();
+
+    let t1 = comp.item as InputChipItem;
+    t1.itemExists = () => false;
+
+    t1.textInput.value = '012345678901234567890123456789a';
+    comp.onEditorFocusOut();
+
+    fixture.detectChanges();
+    expect(comp.isEditing).toBeTruthy();
+    expect(t1.textInput.errorCode).toBe('FieldDataError_ChipNameMaxLength');
+
+    t1.textInput.value = '012345678901234567890123456789';
+    comp.onEditorFocusOut();
+
+    fixture.detectChanges();
+    expect(comp.isEditing).toBeFalsy();
+  });
+
+  it("cannot save duplicate cost center", () => {
+    comp.edit();
+    fixture.detectChanges();
+
+    let t1 = comp.item as InputChipItem;
+    t1.itemExists = () => true;
+
+    t1.textInput.value = 'change';
+    comp.applyChanges();
+
+    fixture.detectChanges();
+    expect(comp.isEditing).toBeTruthy();
+    expect(t1.textInput.errorCode).toBe('FieldDataError_CostCenterAlreadyExists');
   });
 });
 

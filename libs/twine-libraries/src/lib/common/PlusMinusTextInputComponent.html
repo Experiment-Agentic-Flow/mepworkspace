@@ -10,21 +10,21 @@
         <input [ngClass]="(isCssMedium)?'plus-minus-number-medium':'plus-minus-number'" [(ngModel)]="textInput.value"
                [id]="id" [maxlength]="maxLength" [disabled]="disabled" [title]="title"
                class="flexColumnFill centerVertical"
-               (keyup)= "onKeyUp($event)" 
+               (keyup)= "onKeyUp($event)"
                (focus)="onFocus()" (focusout)="onFocusOut()" (keypress)="numericOnly($event)" style="margin-left: 56px;" />
         <div *ngIf="unitTextForNumber"
              tabindex="0"
              id="{{id}}UnitText"
              [ngClass]="(isCssMedium)?'text-input-medium':'text-input'"
-             (focus)="onFocus()" (focusout)="onFocusOut()" 
+             (focus)="onFocus()" (focusout)="onFocusOut()"
              class="flexColumnFill centerVertical">{{'&nbsp;' + unitTextForNumber}}</div>
-    </div> 
-    <div>
+    </div>
+    <button class="plus-button" [disabled]="disabled">
                   <i class="ticons ticons-add" tabindex="0" alt="Decrement"
                   i18n-alt="Decrement Button Alt Label@@PlusMinusTextInputComponent_DecrementButtonAltLabel"
                   (focus)="onFocus()" (focusout)="onFocusOut()" (keyup)="onKeyUpPlus($event)"
                   [ngClass]="(isCssMedium) ? 'plus-minus-icon-medium' : 'plus-minus-icon'"
                   (click)="onClickPlus($event)" style="margin-right: auto;font-size: 24px;color: #2A9FD8;"></i>
-    </div>
+    </button>
 </div>
 <text-input-error *ngIf="textInput.errorCode && textInput.showError == true" id="{{id}}Error" [textInput]="textInput"></text-input-error>

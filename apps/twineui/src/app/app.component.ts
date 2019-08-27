@@ -61,5 +61,5 @@ export class AppComponent implements OnInit {
   isModal = false;
 
   // This module's modal paths
-  private static modalPaths = ["libraries/costs/create", "libraries/wbs/create", "estimates/create"];
+  private static modalPaths = ["libraries/costs/create", "libraries/wbs/create"];
 }

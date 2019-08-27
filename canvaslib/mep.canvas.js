@@ -32264,7 +32264,7 @@ var MEPCanvas = (function(self) {
         strokeWidth: self.toolProperties.strokeWidth,
         radius: self.toolProperties.radius ? self.toolProperties.radius : 2,
         opacity: 1,
-        selectable: true,
+        selectable: false,
         locked: false,
         apprentice: false,
         counted: true,
@@ -35333,11 +35333,15 @@ var MEPCanvas = (function(self) {
 
     self.canvas.on("key:down", function(e) {
       if (isConnectedLine()) {
+
+     //   e.originalEvent.bubbles = false;
         if (e.which === self.HOTKEYS.Enter) {
           /* end run */
           endRun();
         } else if (e.which === self.HOTKEYS.Escape) {
           if (objectsToSave.length > 1) {
+            e.preventDefault(); //keep esc from reaching the ticksheet
+            e.stopPropagation();
             undo();
           } else {
             cancelRun();
@@ -35633,9 +35637,9 @@ var MEPCanvas = (function(self) {
       if (self.adderMode) {
         self.toggleAdderMode(false);
       }
-
+      self.callback({ name: self.CALLBACK.cancelRunCallBack, type: "notify", data: { external: external, groupId: options.groupId } });
       resetToolState();
-      self.callback({ name: self.CALLBACK.cancelRunCallBack, type: "notify", data: { external: external } });
+
     }
 
     function resetToolState() {
@@ -36546,8 +36550,10 @@ var MEPCanvas = (function(self) {
           options.width = 25;
           options.height = 25;
           var point = self.objects.buildCircle(options, pointer.x, pointer.y, null, null);
+
           self.utils.setObjectSpecialStyle(point);
           self.canvas.add(point);
+          point.selectable = false;
           objectsToSave.push(point);
           self.currentRun = objectsToSave;
           // self.getCurrentRunCallBack();
@@ -36712,7 +36718,7 @@ var MEPCanvas = (function (self) {
                         }
                     }
                     //self.canvas.selection = true;
-                    self.canvas.rerequestRenderAllnderAll();
+                    self.canvas.requestRenderAll();
                 }
 
             });

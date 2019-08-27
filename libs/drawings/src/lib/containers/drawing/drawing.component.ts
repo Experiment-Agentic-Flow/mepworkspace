@@ -37,7 +37,7 @@ export class DrawingComponent implements OnInit {
   
   get showSelectSystems$(): Observable<boolean> {
     return this.drawingsFacade.allDrawings$.pipe(
-      map(drawings => drawings.filter(x=> x.isPhysicalDrawing).length > 0), tap((val) => "can select systems is: " + val));
+      map(drawings => drawings.filter(x=> x.isDigitalDrawing).length > 0), tap((val) => "can select systems is: " + val));
   }
 
   get uploadUrl() { return `${this.config.drawingsConvertURI}/convert` }
@@ -65,7 +65,7 @@ export class DrawingComponent implements OnInit {
 
     this.loadDrawingsBusy$ = this.drawingsFacade.loaded$.pipe(map(hasloaded => !hasloaded));
     this._drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
-      map(([all, converting]) => [...all.filter(d => d.isPhysicalDrawing), ...converting])
+      map(([all, converting]) => [...all.filter(d => d.isDigitalDrawing), ...converting])
     );
 
     this.showContinueWithoutDrawings$ = combineLatest([this._drawings$, this.uploadingDrawings$]).pipe(map(([drawings, uploading]) => {
