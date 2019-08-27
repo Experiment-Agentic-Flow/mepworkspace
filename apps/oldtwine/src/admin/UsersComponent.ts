@@ -14,7 +14,7 @@ import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent"
 import { SnackbarService } from "../../../../libs/twine-libraries/src/lib/common/snackbar/SnackbarService"
 import { SnackbarEntry, SnackbarEntryMessageType, SnackbarEntryActionType } from "../../../../libs/twine-libraries/src/lib/common/snackbar/SnackbarEntry"
 import { FilterSource } from "../../../../libs/twine-libraries/src/lib/common/filters/filter-source"
-import { WaitingTextLogic } from "../common/components/WaitingTextLogic";
+import { WaitingTextLogic } from "../../../../libs/twine-libraries/src/lib/common/WaitingTextLogic";
 import { DivisionServiceClient } from "../common/serviceClients/DivisionServiceClient";
 import { RoleServiceClient } from "../common/serviceClients/RoleServiceClient";
 import "../common/extensions/ObjectExtensions";
