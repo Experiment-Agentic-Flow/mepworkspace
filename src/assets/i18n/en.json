@@ -1,0 +1,16 @@
+{
+  "place": "Place",
+  "edit": "Edit",
+  "cancel": "Cancel",
+
+  "image": "Image",
+
+  "VALVE": "Globe valve",
+  "BALLVALVE": "Ball valve",
+  "BUTTERFLYVALVE": "Butterfly valve",
+  "NONRETURNVALVE": "Non Return valve",
+  "THREEWAYVALVE": "Threeway valve",
+
+  "DOUBLEPUMP": "Double pump",
+  "PUMP": "Pump"
+}
