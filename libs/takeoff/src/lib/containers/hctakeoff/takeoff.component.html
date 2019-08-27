@@ -21,7 +21,10 @@
           (calibrateKnownLengthChangedEvent)="onCalibrateKnownLengthChangedEvent($event)"
           (cancelCalibrateScaleEvent)="onCancelCalibrateScaleEvent()"
           (drawingSelectedEvent)="onDrawingSelected($event)"
-          (loadingEvent)="onTicksheetLoadingEvent($event)" style="height: calc(100% - 40px);">
+          (loadingEvent)="onTicksheetLoadingEvent($event)" style="height: calc(100% - 40px);"
+          [showTakeoffInstructions]="showTakeoffInstructions$ | async"
+          [showScaleInstructions]="showScaleInstructions$ | async"
+          >
         </mep-takeoff-ticksheet>
 
         <div class="row ticksheetfooter" style="padding-left:10px;padding-right:10px">

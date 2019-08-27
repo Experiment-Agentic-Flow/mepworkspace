@@ -1,5 +1,5 @@
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, HostListener } from '@angular/core';
 import { SettingsService } from '../../services/settings.service';
 import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
@@ -15,6 +15,8 @@ import {
   AuditTrailRecord
 } from '@hcworkspace/persist';
 import { DrawingsFacade, Scale } from '@hcworkspace/drawings';
+import { watch } from 'rxjs-watcher';
+import { ContentDataService } from '@hcworkspace/content-data';
 
 @Component({
   selector: 'mep-takeoff',
@@ -105,13 +107,18 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   auditTrail$ = this.takeoffFacade.auditTrail$;
   canvasMetrics$ = this.takeoffFacade.canvasMetrics$;
 
+  showTakeoffInstructions$ = this.contentDataService.showTakeoffInstructions$();
+  showScaleInstructions$ = this.contentDataService.showScaleInstructions$(true);
+
   collapseVisible = true;
+
   constructor(
     private settingsService: SettingsService,
     private toolsService: ToolsService,
     private takeoffFacade: TakeoffFacade,
     private drawingsFacade: DrawingsFacade,
-    private router: Router
+    private router: Router,
+    private contentDataService: ContentDataService
   ) {}
 
   ngOnInit() {
@@ -119,7 +126,10 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     this.activeUserSettings = this.settingsService.getDefaultUserSettings('UserId');
     this.keybindings = this.activeUserSettings.keybindings;
 
-    this.drawingSub = this.drawingsFacade.selectedDrawing$.subscribe(selectedDrawing => {
+    this.drawingSub = this.drawingsFacade.selectedDrawing$.pipe(
+      watch('takeoff component selected drawing', 500)
+
+    ).subscribe(selectedDrawing => {
       if (selectedDrawing) {
         if (this.calculatedScale) {
           this.calculatedScale = null;
@@ -383,7 +393,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
           this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, event.data.groupId);
         }
         this.clearNotificationMessage();
-        notify('Run cancelled', 'info', 2000);
+        console.log('Run cancelled');
+        //notify('Run cancelled', 'info', 2000);
         break;
       case CANVAS_CALLBACK.presentCalibratedScaleCallBack:
         this.calculatedScale = event.data.calculatedScale;
@@ -656,5 +667,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     if (this.pendingCommandsSub) this.pendingCommandsSub.unsubscribe();
     if (this.activeCommandSub) this.activeCommandSub.unsubscribe();
     this.alive = false;
+
   }
 }

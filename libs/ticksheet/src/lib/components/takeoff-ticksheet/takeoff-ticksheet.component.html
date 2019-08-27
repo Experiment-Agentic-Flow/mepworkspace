@@ -2,7 +2,8 @@
   <div class="container" style="max-width: 100%; position: relative;">
 
     <div
-      [ngClass]=" ((showScaleInstructions$ | async) || ( showTakeoffInstructions$ | async )) ? 'row align-items-start instructions-shown' : 'row align-items-start sidebar-inner-container' ">
+
+      [ngClass]=" ((showScaleInstructions) || ( showTakeoffInstructions)) ? 'row align-items-start instructions-shown' : 'row align-items-start sidebar-inner-container' ">
       <div class="col" [ngClass]="enableOST ? 'ostTicksheet' : 'noOstTicksheet'">
         <div class="row" *ngIf="!enableOST">
           <div class="col-md-8">
@@ -34,7 +35,6 @@
         </div>
 
         <div class="drawing-select-holder-ost" *ngIf="enableOST">
-          <!-- <p>we are here 1</p> -->
           <mep-drawing-select [manageDrawings]="isManageDrawingsAllowed$ | async"
             [showUploadDrawing]="showUploadDrawing$ | async" [isDisabled]="isEditing" (drawingSelectedEvent)="onDrawingSelected($event)">
           </mep-drawing-select>
@@ -53,8 +53,8 @@
         </div>
 
 
-        <div class="grid-scroll-helper" [ngClass]="{ 'hide-scroll-helper' : ( ((showScaleInstructions$ | async) ||
-          (showTakeoffInstructions$ | async)) || ((auditTrail$ | async)?.length > 0) ),
+        <div class="grid-scroll-helper" [ngClass]="{ 'hide-scroll-helper' : ( ((showScaleInstructions) ||
+          (showTakeoffInstructions)) || ((auditTrail$ | async)?.length > 0) ),
           'visible-overflow' : (ticksheetCollapsed$ | async) }">
           <div [ngClass]="{ 'hide-data-grid' : !(runPending || isEditing || !(ticksheetCollapsed$ | async)),
            'grid-collapsed' : (ticksheetCollapsed$ | async), 'sidebar-grid' : enableOST }">
@@ -156,8 +156,8 @@
                     </ng-template>
                     <ng-template ng-footer-tmp let-search="searchTerm">
                       <!-- show the footer until the user starts typing then hide it and let ngselect take over -->
-                      <div class="ng-tag-label" *ngIf="search === null || (search != null && search.length === 0)">
-                        Search and Create: {{search}}
+                      <div class="ng-tag-label" (click)="createCustomItem('', ekp.data.picklistId)" *ngIf="search === null || (search != null && search.length === 0)">
+                        Search and Create
                       </div>
                     </ng-template>
                   </ng-select>
@@ -184,7 +184,7 @@
 
                       <ng-template ng-footer-tmp let-search="searchTerm">
                         <div class="ng-tag-label" *ngIf="search === null || (search != null && search.length === 0)">
-                          Create New Size: {{search}}
+                          Create New Size
                         </div>
                       </ng-template>
                     </ng-select>
@@ -303,7 +303,7 @@
     </div>
 
     <div class="row drawing-scale-row">
-      <div *ngIf="showScaleInstructions$ | async" style="max-width: 90%; margin:auto; padding-top:36px;"
+      <div *ngIf="showScaleInstructions" style="max-width: 90%; margin:auto; padding-top:36px;"
         id="drawingScalePanel">
         <div class=text-center><img src="../../assets/images/scale.svg" width="200" height="200" /></div>
         <mep-drawing-scale [showInstructions]="true" [activeDrawing]="activeDrawing" [calculatedScale]="calculatedScale"
@@ -315,7 +315,7 @@
     </div>
 
     <div class="row">
-      <div *ngIf="showTakeoffInstructions$ | async" style="max-width: 90%; margin:auto; padding-top:36px;"
+      <div *ngIf="showTakeoffInstructions" style="max-width: 90%; margin:auto; padding-top:36px;"
         id="takeoffInstructPanel">
         <mep-takeoffinstruct></mep-takeoffinstruct>
       </div>
