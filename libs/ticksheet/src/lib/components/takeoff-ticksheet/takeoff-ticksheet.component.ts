@@ -55,6 +55,10 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @Input() showInstructions: boolean;
   @Input() calculatedScale: Scale;
 
+  @Input() showTakeoffInstructions: boolean;
+  @Input() showScaleInstructions: boolean;
+
+
   @Output() takeoffTicksheetEvent = new EventEmitter();
   @Output() takeoffTicksheetDataEvent = new EventEmitter();
 
@@ -112,8 +116,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   auditTrail$ = this.takeoffFacade.auditTrail$;
   ticksheetCollapsed$ = this.takeoffFacade.isTicksheetCollapsed$;
-  showTakeoffInstructions$: Observable<boolean>;
-  showScaleInstructions$: Observable<boolean>;
   gridNoTakeoff = false;
   sizeLov = ['1/4', '3/8', '1/2', '3/4', '1', '1-1/4', '1-1/2', '2', '2-1/4', '2-1/2', '3', '3-1/4', '3-1/2', '4', '4-1/4', '4-1/2', '5', '6', '7', '8', '9', '10', '11', '12'];
   autoAssignedSize: string;
@@ -144,26 +146,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
     this.isManageDrawingsAllowed$ = this.drawingsFacade.allDrawings$.pipe(map(drawings => !this.enableOST && !drawings.some(d => d.isDigitalDrawing)));
 
-    const isDigitalDrawing$ = this.drawingsFacade.selectedDrawing$.pipe(
-      filter<Drawing>(Boolean),
-      map(drawing => drawing.isDigitalDrawing));
-
-    this.isStartTakeoffAllowed$ = combineLatest([this.drawingsFacade.activeDrawingScale$, isDigitalDrawing$]).pipe(
+    this.isStartTakeoffAllowed$ = combineLatest([this.drawingsFacade.activeDrawingScale$, this.drawingsFacade.isDigitalDrawing$ ]).pipe(
       map(([scale, isDigitalDrawing]) => {
-        // if(this.tickSheetDataGrid.instance){
-        // this.cancelEdit({cancelBubble:false});}
         return this.enableOST && isDigitalDrawing && !!scale || !this.enableOST
       })
     );
-
-    this.showScaleInstructions$ = combineLatest([isDigitalDrawing$, this.drawingsFacade.activeDrawingScale$, this.takeoffFacade.isTicksheetCollapsed$]).pipe(
-      map(([isDigitalDrawing, activeScale, isTicksheetCollapsed]) => {
-        return isDigitalDrawing && !activeScale && (this.enableOST && !isTicksheetCollapsed)
-      })
-    );
-
-    this.showTakeoffInstructions$ = combineLatest([this.takeoffLoaded$, this.activeDrawingScale$, this.allTakeoff$]).pipe(
-      map(([hasLoaded, activeDrawingScale, allTakeoff]) => hasLoaded && activeDrawingScale && allTakeoff.length === 0));
 
     this.auditTrail$.pipe(
       watch('initializeSize', 5000),

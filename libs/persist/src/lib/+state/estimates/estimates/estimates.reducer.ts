@@ -9,14 +9,10 @@ import { Estimate } from './models/estimate';
  *  Note: replace if already defined in another module
  */
 
-
-
 export const ESTIMATE_FEATURE_KEY = 'estimates';
 export interface EstimatePartialState {
   readonly [ESTIMATE_FEATURE_KEY]: EstimatesState;
 }
-
-
 
 export interface EstimatesState {
   estimateList: Estimate[]; // list of Estimates; analogous to a sql normalized table
@@ -44,14 +40,16 @@ export function estimatesReducer(
       };
       break;
     }
+
     case EstimatesActionTypes.EstimateFirstDrawingLoaded: {
       const index = state.estimateList.findIndex(estimate => estimate.id === action.drawing.estimateId);
       const estimateList = [...state.estimateList];
-      estimateList[index] = { ...estimateList[index], firstDrawingThumbUri: action.drawing.thumbnailPath  };
+      estimateList[index] = { ...estimateList[index], firstDrawingThumbUri: action.drawing.thumbnailPath };
 
       state = { ...state, estimateList };
       break;
     }
+
     case EstimatesActionTypes.EstimateCreated: {
       state = {
         ...state,
@@ -60,6 +58,7 @@ export function estimatesReducer(
       };
       break;
     }
+
     case EstimatesActionTypes.EstimateSelected: {
       state = {
         ...state,
@@ -67,6 +66,7 @@ export function estimatesReducer(
       };
       break;
     }
+
     case EstimatesActionTypes.EstimateDeleted: {
       const index = state.estimateList.findIndex(estimate => estimate.id === action.id);
       const oldEstimates = [...state.estimateList];
@@ -106,11 +106,10 @@ export function estimatesReducer(
       };
       break;
     }
-    case EstimatesActionTypes.LoadEstimateSuccess: {
 
+    case EstimatesActionTypes.LoadEstimateSuccess: {
       state = {
         ...state,
-        //selectedId: state.selectedId === action.payload.id ? action.payload.id : state.selectedId,
         estimateList: [...state.estimateList]
       };
 
