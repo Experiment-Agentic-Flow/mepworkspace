@@ -117,7 +117,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   currentSizeOnEdit = null;
   currentRowIndexOnEdit = 0;
   showUploadDrawing$: Observable<boolean>;
-  searchItemStatus: boolean;
+  searchItemStatus: boolean = false;
 
   constructor(
     private estimatesService: EstimatesFacade,
@@ -341,7 +341,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   @HostListener('document:click', ['$event'])
   onCLick() {
-    this.contentDataService.searchItemStatus$.subscribe(status => this.searchItemStatus = status);
     if (
       !this.isGridClicked &&
       this.isEditing &&
@@ -506,10 +505,10 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   cancelEdit() {
-    this.contentDataService.searchItemStatus$.subscribe(status => this.searchItemStatus = status);
     if (!this.runPending && (!this.addCustomSizeVisible && !this.searchItemStatus)) {
       this.tickSheetDataGrid.instance.cancelEditData();
       this.isEditing = false;
+      this.contentDataService.setSearchItemStatus(false); //resets search dialog status
     }
   }
 
