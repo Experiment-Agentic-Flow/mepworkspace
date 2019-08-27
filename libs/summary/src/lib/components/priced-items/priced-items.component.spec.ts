@@ -57,6 +57,7 @@ describe('Priced items component', () => {
       selectedPricedItemIds$: of(),
       pricedItems$: of(),
       summaryLoaded$: of(),
+      priceUpdateStatus$: of(),
       updatePricedItemDiscountMultiplier(id, value) { },
       updatePricedItemNetPrice(id, value) { },
       updatePricedItemLaborHours(id, value) { },
