@@ -6,6 +6,7 @@ import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
 import { map, takeWhile, take } from 'rxjs/operators';
 import { FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/drawings';
 import { StateService } from '../../application-services/state.service';
+import { watch } from 'rxjs-watcher';
 
 @Component({
   selector: 'mep-drawing-select',
@@ -49,6 +50,7 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.sortedDrawings$ = combineLatest([this.drawingsFacade.selectedDrawing$, this.drawingsFacade.allDrawings$]).pipe(
+      watch('drawing select', 500),
       map(([selectedDrawing, allDrawings]) => {
         if (allDrawings && allDrawings.length > 0) {
           allDrawings = allDrawings.sort((a, b) => a.order > b.order ? 1 : a.order < b.order ? -1 : 0);

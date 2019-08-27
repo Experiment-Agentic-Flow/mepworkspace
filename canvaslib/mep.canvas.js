@@ -29873,6 +29873,7 @@ var MEPCanvas = (function(self) {
     self.bindCrosshairMode();
 
     self.canvas.fireMiddleClick = true;
+    self.endRun();
   }
 
   function setActiveRevisionId(revisionId) {
