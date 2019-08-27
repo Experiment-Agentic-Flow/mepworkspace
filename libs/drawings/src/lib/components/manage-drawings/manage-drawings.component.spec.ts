@@ -4,6 +4,13 @@ import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-double
 import { StateService } from "../../application-services/state.service";
 import { of } from "rxjs";
 import { By } from "@angular/platform-browser";
+import { Directive, Input } from "@angular/core";
+
+@Directive({ selector: '[mepBusy]' })
+class BusyStubDirective {
+  @Input() mepBusy;
+  @Input() mepBusySize;
+}
 
 describe('ManageDrawingComponent', () => {
   const stateServiceMock: StateService = <any>{};
@@ -14,7 +21,10 @@ describe('ManageDrawingComponent', () => {
         { provide: StateService, useValue: stateServiceMock }
       ],
       imports: [DevextremeTestDoublesModule],
-      declarations: [ManageDrawingsComponent]
+      declarations: [
+        ManageDrawingsComponent,
+        BusyStubDirective
+      ]
     })
       .compileComponents();
   }));
@@ -29,6 +39,31 @@ describe('ManageDrawingComponent', () => {
     const fixture = TestBed.createComponent(ManageDrawingsComponent);
     const component = fixture.componentInstance;
     expect(component).toBeTruthy();
+  });
+
+  it('should display the busy indicator while the physical drawings are being loaded', async () => {
+    const stateService: StateService = TestBed.get(StateService);
+
+    stateService.physicalDrawings$ = of(<any>['drawing1', 'drawing2']);
+    stateService.selectedEstimateId$ = of('estimate-id');
+    stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
+
+    const fixture = TestBed.createComponent(ManageDrawingsComponent);
+    const component = fixture.componentInstance;
+
+    const emits = [];
+    component.showBusy$.subscribe(e => emits.push(e));
+
+    fixture.detectChanges();
+    
+    expect(emits[0]).toBeTruthy();
+
+    //!!!WIP...
+    // summaryFacade.summary$.next(<any>{ })
+    // expect(emits[1]).toBeTruthy();
+    
+    // summaryFacade.summaryLoaded$.next(true);
+    // expect(emits[2]).toBeFalsy();
   });
 
   it('should set the datasource to the list of physical drawings for the current estimate', async () => {

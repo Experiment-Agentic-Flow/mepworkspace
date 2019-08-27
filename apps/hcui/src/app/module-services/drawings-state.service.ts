@@ -10,6 +10,7 @@ export class DrawingsStateService extends StateService {
   featureFlags$: Observable<any>;
   selectedEstimateId$: Observable<string>;
   selectedEstimate$: Observable<Estimate>;
+  selectedEstimateLoaded$: Observable<boolean>;
   accessToken$: Observable<string>;
 
   constructor(
@@ -21,6 +22,7 @@ export class DrawingsStateService extends StateService {
     super();
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.selectedEstimate$ = this.estimatesFacade.selectedEstimates$;
+    this.selectedEstimateLoaded$ = this.estimatesFacade.selectedEstimateLoaded$;
     this.accessToken$ = authFacade.token$;
     this.featureFlags$ = licenseFacade.featureFlagData$;
     this.physicalDrawings$ = estimatesFacade.selectedEstimatePhysicalDrawings$;
@@ -37,8 +39,6 @@ export class DrawingsStateService extends StateService {
   }
 
   saveEstimate(estimate: Estimate) {
-    
-
     this.estimatesFacade.editEstimate(estimate);
   }
 
