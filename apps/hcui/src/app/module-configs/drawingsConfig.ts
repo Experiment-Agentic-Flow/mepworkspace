@@ -1,11 +1,9 @@
 import { DrawingsConfig } from "@hcworkspace/drawings";
-
-const browserWindow = window || {};
-const env = browserWindow['__environment'] || {}
+import { environment } from "../../environments/environment";
 
 export const drawingsConfig: DrawingsConfig = {
-    production : env.production,
-    drawingsURI: env.drawingsURI,
-    drawingsConvertURI: env.drawingConvertURI,
-    drawingScalesURI: env.drawingScalesURI
-  }
+  production: environment.production,
+  drawingsURI: environment.drawingsURI,
+  drawingsConvertURI: environment.drawingConvertURI,
+  drawingScalesURI: environment.drawingScalesURI
+}

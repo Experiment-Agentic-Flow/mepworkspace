@@ -48,7 +48,7 @@ const license = createSelector(
 
 const licenseCheckedOut = createSelector(
   getLicenseState,
-  (state: LicenseState) => state.license != null ? true : false 
+  (state: LicenseState) => state.license != null ? true : false
 );
 
 const customerClaimAcquired = createSelector(
@@ -95,7 +95,6 @@ const featureFlagData = createSelector(
     return data;
   }
 )
-
 
 export const licenseQuery = {
   getLoaded,

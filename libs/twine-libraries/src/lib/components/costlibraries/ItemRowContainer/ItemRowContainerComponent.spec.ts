@@ -3,7 +3,7 @@ import { FormsModule } from "@angular/forms"
 import { ComponentFixture, TestBed, async } from "@angular/core/testing"
 import { RouterTestingModule } from "@angular/router/testing"
 import { DomSanitizer } from "@angular/platform-browser"
-import { MatIconModule, MatIconRegistry } from "@angular/material"
+import { MatIconModule, MatIconRegistry } from "@angular/material/icon";
 
 import { TestHelper } from "../../../../test/TestHelper"
 import { WizardSvgIconCollection } from "apps/twineui/src/assets/images/WizardSvgIconCollection"
@@ -15,16 +15,13 @@ import { ItemFormGrandRowComponent } from "../item-form-grand-row/item-form-gran
 import { TwineCommonModule } from "../../../common/twine-common.module"
 import { ItemRowContainerComponent } from "./ItemRowContainerComponent"
 import { ItemVM } from "apps/twineui/src/app/viewModel/item";
-import { ItemRow, ItemRowCollections, ItemUpdate, GrandCostItem } from "../ItemRowContainer/item-row";
+import { ItemRow, ItemRowCollections } from "../ItemRowContainer/item-row";
 import { Expanded } from "../ItemsContainer/ItemsContainerComponent";
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costtype-row/costtype-templates';
 import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
 import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
-import { CostTypeVM } from "apps/twineui/src/app/viewModel/costtype";
-import { TabsComponent } from "../../../common/tabs/TabsComponent";
 import { RowHelperColors } from '../../../utils/row-helper/row-helper';
-
 
 describe(ItemRowContainerComponent.name, () => {
   let comp: ItemRowContainerComponent;
@@ -82,7 +79,25 @@ describe(ItemRowContainerComponent.name, () => {
     comp.itemRow = itemRow;
  
     fixture.detectChanges(); 
-  });   
+  });
+  
+  it("should have right id for existing row", () => {
+    // Collapsed by default
+    expect(comp.id).toBe(`irc${comp.item.id}`);
+
+    // Expand
+    comp.expanded.itemRow = comp.itemRow;
+    fixture.detectChanges();
+    expect(comp.id).toBe(`irc${comp.item.id}exp`);
+  });
+
+  it("should have right id for new row", () => {
+    comp.item.id = "test_item_id";
+    // New row must be expanded
+    comp.expanded.itemRow = comp.itemRow;
+    fixture.detectChanges();
+    expect(comp.id).toBe(`irc${comp.item.id}exp`);
+  });
 
   it("should have default UI items", () => {
     const helper = new TestHelper(fixture.debugElement);

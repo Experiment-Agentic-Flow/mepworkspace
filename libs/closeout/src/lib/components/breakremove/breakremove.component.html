@@ -10,15 +10,12 @@
       Removing your drawing breakdown will clear out any factoring changes you have made with that breakdown.
     </div>
   </ng-template>
-  <div style='text-align: left; padding-top: 20px'>
-    <span>
-        <button (click)="onCancel($event)" class="btn midwidth " id="btnCancel">
-            Cancel
-          </button>    
-          <button (click)="onRemoveBreakdown($event)" class="btn midwidth btn-primary" id="btnRemoveBreakdown">
-              {{buttonText}}
-            </button>    
-    </span>
-
+  <div class="breakremove-buttons">
+    <button (click)="onCancel($event)" class="btn btn-secondary --small" id="btnCancel">
+      Cancel
+    </button>    
+    <button (click)="onRemoveBreakdown($event)" class="btn btn-primary --small" id="btnRemoveBreakdown">
+      {{buttonText}}
+    </button>
   </div>
 </div>

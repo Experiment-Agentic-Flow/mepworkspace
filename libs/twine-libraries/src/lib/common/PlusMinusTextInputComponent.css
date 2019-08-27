@@ -53,3 +53,12 @@
     display: -webkit-flex; /* NEW - Safari 6.1+. iOS 7.1+, BB10 */
     display: flex; /* NEW, Spec - Firefox, Chrome, Opera */
 }
+
+.plus-button {
+  background-color: transparent;
+  border: none;
+}
+  .plus-button:disabled {
+      pointer-events: none;
+      cursor: not-allowed;
+  }

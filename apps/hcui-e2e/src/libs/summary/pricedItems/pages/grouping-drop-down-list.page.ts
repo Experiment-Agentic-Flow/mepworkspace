@@ -33,7 +33,7 @@ export class GroupingDropDownList {
         await this.getClearGroupIcon(groupLevel).click();
     }
 
-    async isGroupSelectBoxDisplayed(groupLevel): promise.Promise<boolean> {
+    async isGroupSelectBoxDisplayed(groupLevel) {
         return this.getGroupSelectBox(groupLevel).isDisplayed().then(() => {
             return true;
         }, () => {
@@ -41,7 +41,7 @@ export class GroupingDropDownList {
         })
     }
 
-    async getAllGroupByColumnNamesDisplayedInDropDownList(groupLevel: number): promise.Promise<string[]> {
+    async getAllGroupByColumnNamesDisplayedInDropDownList(groupLevel: number) {
         const groupByColumns = [];
         const noOfGroupItemssInGroupPicker = await this.getAllGroupByColumnElementsInDropDownList(groupLevel).count();
 

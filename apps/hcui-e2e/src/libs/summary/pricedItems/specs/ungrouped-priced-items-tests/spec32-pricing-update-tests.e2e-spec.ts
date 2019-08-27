@@ -13,7 +13,7 @@ describe('Ungrouped Priced Items - pricing update tests', () => {
     const estimateName = generateUniqueName('PricedItemsPricingUpdateTests');
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
-    const fileName = 'E1.1 - Trimble WCO.pdf';
+    const fileName = 'E1.1 - Trimble WCO';
     const estimatesPage = new EstimatesPage();
     const dataArray = [
         {
@@ -53,32 +53,32 @@ describe('Ungrouped Priced Items - pricing update tests', () => {
     })
 
     afterAll(() => {
-        //deleteAllEstimates();
+        deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that pricing update is displayed when there is at least one item with price update', async () => {
+    it('Test01 - ensure that pricing update is displayed when there is at least one item with price update', async () => {
         await expect(pricingUpdatePage.pricingUpdateInfoBox.isDisplayed()).toBeTruthy();
         await expect(pricingUpdatePage.pricingUpdateHeader.isDisplayed()).toBeTruthy();
         await expect(pricingUpdatePage.isLinkOrElementDisplayed(pricingUpdatePage.pricingUpdateInfoBoxBody)).toBeFalsy();
     })
 
-    it('Test 2 - ensure that pricing update details are hidden by default', async () => {
+    it('Test02 - ensure that pricing update details are hidden by default', async () => {
         await expect(pricingUpdatePage.isLinkOrElementDisplayed(pricingUpdatePage.showDetailsHeaderLink)).toBeTruthy();
         await expect(pricingUpdatePage.isLinkOrElementDisplayed(pricingUpdatePage.hideDetailsHeaderLink)).toBeFalsy();
     })
 
-    it('Test 3 - ensure that pricing update header text is correct', async () => {
+    it('Test03 - ensure that pricing update header text is correct', async () => {
         await expect(pricingUpdatePage.pricingUpdateHeader.getText()).toEqual('Pricing Update');
     })
 
-    it('Test 4 - ensure that pricing update details can be viewed by clicking on the link', async () => {
+    it('Test04 - ensure that pricing update details can be viewed by clicking on the link', async () => {
         await pricingUpdatePage.showDetailsHeaderLink.click();
         const pricingUpdateDetails = await pricingUpdatePage.pricingUpdateInfoBoxBody.getText();
         await expect(pricingUpdateDetails.indexOf('Some of these items may have a new price. Would you like to update the pricing in this estimate?')).toBeTruthy();
         await pricingUpdatePage.hideDetailsHeaderLink.click();
     })
 
-    it('Test 5 - ensure that update prices link is clickable', async () => {
+    it('Test05 - ensure that update prices link is clickable', async () => {
         await pricingUpdatePage.showDetailsHeaderLink.click();
         await expect(pricingUpdatePage.isLinkOrButtonClickable(pricingUpdatePage.updatePricesButton)).toBeTruthy()
     })

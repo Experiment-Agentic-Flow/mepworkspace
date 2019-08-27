@@ -14,7 +14,7 @@ import { Key } from "wijmo/wijmo";
     ]
 })
 export class BsComboBoxComponent extends BaseDropdown {
-    @ContentChild(TemplateRef) itemTemplate: TemplateRef<any>;
+    @ContentChild(TemplateRef, /* TODO: add static flag */ {static:false}) itemTemplate: TemplateRef<any>;
 
     // Optional
     @Input() placeholder: string;
@@ -102,7 +102,7 @@ export class BsComboBoxComponent extends BaseDropdown {
             this.focused = false;
             this.isError = false;
         }
-     }
+    }
 
     setBorderBottom(): void {
         if (!(this.cssBorderBottom && !this.focused)) {
@@ -116,9 +116,7 @@ export class BsComboBoxComponent extends BaseDropdown {
     }
 
     onclick() {
-        if (this.selectedItem != undefined) {
-            this.isError = false;
-        }
+        this.isError = false;
     }
 
     onKeyUp(event: KeyboardEvent) {
@@ -151,7 +149,7 @@ export class BsComboBoxComponent extends BaseDropdown {
         } else {
             document.getElementById(this.id).focus();
             this.focused = true;
-             if (event){
+            if (event){
                 event.preventDefault();
                 event.stopPropagation();
             }
