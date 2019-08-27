@@ -1,11 +1,8 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from "@angular/core";
 //import { TextInputLogic, TextInputLogicMode } from "common/components/TextInputLogic";
-import { DataEntryLogic, DataEntryInfo } from "./DataEntryLogic";
+import { DataEntryLogic } from "./DataEntryLogic";
 import { DataEntryMode } from "./DataEntryLogic";
 //import { AutoCompleteComponent } from "common/components/AutoCompleteComponent";
-import { ComboBoxComponent } from "./combobox/ComboBoxComponent";
-import { CheckBoxComboBoxComponent } from "./combobox/CheckBoxComboBoxComponent";
-import { TextInputComponent } from "./textinput/TextInputComponent";
 
 //import { DataType } from 'wijmo/wijmo';
 //import { NameSearchType, SearchProvider, SuggestionSelection } from "common/components/autoComplete/SearchProviders"

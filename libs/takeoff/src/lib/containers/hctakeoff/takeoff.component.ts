@@ -1,5 +1,5 @@
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, HostListener } from '@angular/core';
 import { SettingsService } from '../../services/settings.service';
 import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
@@ -15,9 +15,12 @@ import {
   AuditTrailRecord
 } from '@hcworkspace/persist';
 import { DrawingsFacade, Scale } from '@hcworkspace/drawings';
+import { watch } from 'rxjs-watcher';
+import { ContentDataService } from '@hcworkspace/content-data';
 
 @Component({
   selector: 'mep-takeoff',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './takeoff.component.html',
   styleUrls: ['./takeoff.component.scss']
 })
@@ -99,17 +102,23 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   activeCommandSub: any;
   scaleChangedReload = false;
   activeScaleSub: any;
+  activeRun: any;
   currentRotation = 0;
   auditTrail$ = this.takeoffFacade.auditTrail$;
   canvasMetrics$ = this.takeoffFacade.canvasMetrics$;
 
+  showTakeoffInstructions$ = this.contentDataService.showTakeoffInstructions$();
+  showScaleInstructions$ = this.contentDataService.showScaleInstructions$(true);
+
   collapseVisible = true;
+
   constructor(
     private settingsService: SettingsService,
     private toolsService: ToolsService,
     private takeoffFacade: TakeoffFacade,
     private drawingsFacade: DrawingsFacade,
-    private router: Router
+    private router: Router,
+    private contentDataService: ContentDataService
   ) {}
 
   ngOnInit() {
@@ -117,7 +126,10 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     this.activeUserSettings = this.settingsService.getDefaultUserSettings('UserId');
     this.keybindings = this.activeUserSettings.keybindings;
 
-    this.drawingSub = this.drawingsFacade.selectedDrawing$.subscribe(selectedDrawing => {
+    this.drawingSub = this.drawingsFacade.selectedDrawing$.pipe(
+      watch('takeoff component selected drawing', 500)
+
+    ).subscribe(selectedDrawing => {
       if (selectedDrawing) {
         if (this.calculatedScale) {
           this.calculatedScale = null;
@@ -283,8 +295,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
           this.clearNotificationMessage();
           break;
         case 'delete':
-          notify('Object deleted event.', 'success', 1000);
-          this.clearNotificationMessage();
+          //notify('Object deleted event.', 'success', 1000);
+          //this.clearNotificationMessage();
           // deleteId is the id of the first item taken off
           const deleteId = event.data.objects[0].groupId;
           this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, deleteId);
@@ -377,8 +389,12 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         if (this.activeCommandId) {
           this.clearActiveCommand(this.activeCommandId);
         }
+        if(event.data.groupId){
+          this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, event.data.groupId);
+        }
         this.clearNotificationMessage();
-        notify('Run cancelled', 'info', 2000);
+        console.log('Run cancelled');
+        //notify('Run cancelled', 'info', 2000);
         break;
       case CANVAS_CALLBACK.presentCalibratedScaleCallBack:
         this.calculatedScale = event.data.calculatedScale;
@@ -398,6 +414,9 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.completeLoadScreenCallBack:
         this.loading = false;
         console.log('loading ended');
+        break;
+      case CANVAS_CALLBACK.getCurrentRunCallBack:
+        this.activeRun = event.data.currentRun;
         break;
       default:
         console.log('No handler for canvas notify callback: ' + event.name);
@@ -595,7 +614,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       this.selectedObject = null;
       this.selectedObjectPosition.left = data.clickPoint.x - 10 + 'px';
       this.selectedObjectPosition.top = data.clickPoint.y - 20 + 'px';
-      this.displaySelectedObjectBar = true;
+     // this.displaySelectedObjectBar = true;  disabled per HON-1793
       this.selectedObject = data;
     }
   }
@@ -648,5 +667,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     if (this.pendingCommandsSub) this.pendingCommandsSub.unsubscribe();
     if (this.activeCommandSub) this.activeCommandSub.unsubscribe();
     this.alive = false;
+
   }
 }

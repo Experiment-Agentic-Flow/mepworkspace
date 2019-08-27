@@ -165,7 +165,16 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                 let logic: DataEntryLogic;
 
                 if (entry.fieldName === "costTypes") {
-                    const costTypes = this.itemRow.collections.systemCostTypes || [];
+                    const costTypes: CostType[] = [];
+                    if (this.itemRow.collections.systemCostTypes) {
+                        // Exclude deleted ones. If existing CL uses them, they won't show up in the combo, but will in cost items
+                        this.itemRow.collections.systemCostTypes.forEach(ct => {
+                            if (!ct.isDeleted) {
+                                costTypes.push(ct);
+                            }
+                        });
+                    }
+                    
                     const checkableItems = costTypes;
 
                     logic = new DataEntryLogic(elementId, undefined, entry, this.valueChanged);
@@ -483,8 +492,8 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                         const fieldInfo = this.columnInfos.firstOrDefault(ci => ci.fieldName == this.itemKeyFieldName);
                         const fieldDisplayName = fieldInfo ? fieldInfo.fieldDisplayName : this.itemKeyFieldName;
 
-                        errorCode = "FieldDataError_FieldValueAlreadyExists"; 
-                        errorArgs = { fieldDisplayName: fieldDisplayName, assetType: "Cost Library Item" }; // TODO: i18n
+                        errorCode = "FieldDataError_ItemCodeAlreadyExists"; 
+                        //errorArgs = { fieldDisplayName: fieldDisplayName, assetType: "Cost Library Item" }; // TODO: i18n
                     }
                 }
             }

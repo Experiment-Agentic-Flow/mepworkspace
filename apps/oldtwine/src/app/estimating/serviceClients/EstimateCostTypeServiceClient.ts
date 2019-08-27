@@ -5,7 +5,6 @@ import { Observable } from 'rxjs';
 import { AreaAndSetNames } from './AreaAndSetNames';
 import { EntityServiceClient } from '../../../common/serviceClients/EntityServiceClient';
 import { EstimateCostTypeDto } from '../dto/EstimateCostType';
-import { toObservable } from '@angular/forms/src/validators';
 import { LegacyTwineConfigService, LegacyTwineConfig } from 'apps/oldtwine/src/legacyTwineConfig';
 
 // Required for API test on client side

@@ -12,10 +12,13 @@ import {
   WbsItemCreated,
   WbsItemDelete,
   WbsItemDeleted,
-  WbsItemDeleteError
+  WbsItemDeleteError,
+  WbsItemEdit,
+  WbsItemEdited
 } from './wbs-items.actions';
-import { mergeMap, mapTo } from 'rxjs/operators';
+import { mergeMap, mapTo, map } from 'rxjs/operators';
 import { WbsService } from '../../wbses/services/wbs.service';
+import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 
 @Injectable()
 export class WbsItemsEffects {
@@ -23,7 +26,11 @@ export class WbsItemsEffects {
   loadWbsItems$ = this.dataPersistence.fetch(WbsItemsActionTypes.LoadWbsItems, {
     run: (action: LoadWbsItems, state: WbsItemsPartialState) => {
       // Your custom REST 'load' logic goes here. For now just return an empty list...
-      return new WbsItemsLoaded([]);
+      return this.wbsService.getWbses().pipe(
+        map(data => {
+          return new WbsItemsLoaded(data);
+        })
+      );
     },
 
     onError: (action: LoadWbsItems, error) => {
@@ -38,6 +45,17 @@ export class WbsItemsEffects {
       return this.wbsService.add(action.payload).pipe(mergeMap(data => [new WbsItemCreated(data)]));
     },
     onError: (action: CreateWbsItem, error) => {
+      console.error('Error', error);
+      return new WbsItemsLoadError(error);
+    }
+  });
+
+  @Effect()
+  editWbsItems$ = this.dataPersistence.pessimisticUpdate(WbsItemsActionTypes.WbsItemEdit, {
+    run: (action: WbsItemEdit) => {
+      return this.wbsService.update<WbsDto>(action.payload.id, action.patch).pipe(mergeMap(data => [new WbsItemEdited(data)]));
+    },
+    onError: (action: WbsItemEdit, error) => {
       console.error('Error', error);
       return new WbsItemsLoadError(error);
     }

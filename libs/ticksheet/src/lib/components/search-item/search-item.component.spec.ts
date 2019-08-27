@@ -1,7 +1,8 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SearchItemComponent } from './search-item.component';
-import { PersistConfigService, TicksheetService, SearchResultsViewModel, ContentDataService } from '@hcworkspace/persist';
+import { PersistConfigService, TicksheetService, } from '@hcworkspace/persist';
+import { SearchResultsViewModel, ContentDataService } from '@hcworkspace/content-data';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';

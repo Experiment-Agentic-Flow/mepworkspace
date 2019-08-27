@@ -6,7 +6,7 @@ import { AppComponent } from './app.component';
 import { NxModule } from '@nrwl/nx';
 import { HttpClientModule } from '@angular/common/http';
 import { AuthenticateModule } from '@hcworkspace/authenticate';
-import { ParentnavComponent } from './parentnav/parentnav.component';
+// import { ParentnavComponent } from './parentnav/parentnav.component';
 import { StoreModule } from '@ngrx/store';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
@@ -32,12 +32,14 @@ import { LoggerModule } from '@hcworkspace/logger';
 import { loggerConfig } from './module-configs/loggerConfig';
 import { TwineCommonDirectivesModule } from 'libs/twine-libraries/src/lib/common/directives/twine-common-directives.module';
 import { TwineCommonSimpleControlsModule } from 'libs/twine-libraries/src/lib/common/simple-controls/twine-common-simple-controls.module';
+import { UiCommonModule } from '@hcworkspace/ui-common'
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
 
 @NgModule({
-  declarations: [AppComponent, ParentnavComponent, TwineLocComponent],
+  // declarations: [AppComponent, ParentnavComponent, TwineLocComponent],   // removed ParentNavComponent as a) not used and b) failing unit tests
+  declarations: [AppComponent, TwineLocComponent],
   providers: [
 
   ],
@@ -62,7 +64,8 @@ const env = browserWindow['__environment'] || {}
     StoreDevtoolsModule.instrument(), // I've turned this on full time because the new way of setting config values isn't getting production set correctly.
     // we'll have to revisit prior to release
     AppRoutingModule,
-    TwineCommonModule
+    TwineCommonModule,
+    UiCommonModule
   ],
   bootstrap: [AppComponent]
 })
