@@ -4,7 +4,6 @@ import { DataPersistence } from '@nrwl/nx';
 import { combineLatest } from 'rxjs'
 import { map, switchMap, mergeMap, mapTo } from 'rxjs/operators'
 import { EstimatesState } from './estimates.reducer';
-
 import { RestEstimateService } from '../../estimates/estimatesservices/rest-estimate.service';
 
 import {
@@ -68,8 +67,8 @@ export class EstimatesEffects {
     {
       run: (action: LoadEstimate, state: EstimatesState) => {
         return combineLatest([this.restestimateService.getEstimate(action.payload), this.restestimateService.getFirstDrawingForEstimate(action.payload)]).pipe(
-          map(([estimate, draiwngThumb]) => {
-            estimate.firstDrawingThumbUri = draiwngThumb.thumbnailPath;
+          map(([estimate, drawingThumb]) => {
+            estimate.firstDrawingThumbUri = drawingThumb.thumbnailPath;
             return new LoadEstimateSuccess(estimate);
           })
         )
@@ -109,7 +108,7 @@ export class EstimatesEffects {
   @Effect()
   editEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.EditEstimate, {
     run: (action: EditEstimate) => {
-      // devote: createEstimate handles save and update
+      // devnote: createEstimate handles save and update
       return this.restestimateService.createEstimate(action.payload).pipe(
         mapTo(new EstimateEdited())
       );
@@ -137,7 +136,6 @@ export class EstimatesEffects {
     }
   );
 
-
   @Effect()
   duplicateEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.DuplicateEstimate, {
     run: (action: DuplicateEstimate, state: any) => {
@@ -157,5 +155,4 @@ export class EstimatesEffects {
       return new DuplicateEstimateError(error);
     }
   });
-
 }
