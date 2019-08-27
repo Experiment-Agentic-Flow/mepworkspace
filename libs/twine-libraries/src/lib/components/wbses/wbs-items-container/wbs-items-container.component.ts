@@ -90,8 +90,7 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   }
 
   addLevelOne() {
-
-    if (!this.isDataValid(this.levels)) return;
+    if (this.checkNewRowsAvailable(this.levels)) return;
     let wbsLevelOne = this.createInitalWbsLevels();
     let newWbsObj = new WbsVM();
     this.levels.push(wbsLevelOne[0]);
@@ -99,20 +98,28 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     this.focusHelper.requestFocusOnId('wbs-code-' + newWbsObj.id);
   }
 
-  isDataValid(childLevels: WbsVM[]): boolean {
+  get disableExistingRows(): boolean {
+    if(this.checkNewRowsAvailable(this.allInputLevels)){
+      return true;
+    } else {
+      return false; 
+    }    
+  }
+
+  checkNewRowsAvailable(childLevels: WbsVM[]): boolean {
     for (let i = 0; i < childLevels.length; i++) {
       let levelData = childLevels[i];
-      if (levelData.isNewParentWbs) return false;
+      if (levelData.isNewParentWbs) return true;
       if (levelData.childrenLevels.length > 0) {
-        let isDataValid = this.isDataValid(levelData.childrenLevels);
-        if (!isDataValid) return false;
+        let isDataValid = this.checkNewRowsAvailable(levelData.childrenLevels);
+        if (isDataValid) return true;
       }
     }
-    return true;
+    return false;
   }
 
   childLevelsEventHander($event, level: WbsVM) {
-    if (!this.isDataValid(this.allInputLevels)) return;
+    if (this.checkNewRowsAvailable(this.allInputLevels)) return;
     let hierarchyName = this.wbsHierarchies.map(i => i.name)[level.levelNo];
     let hierarchyInitalLevel = new WbsVM();
     hierarchyInitalLevel.name = hierarchyName;
