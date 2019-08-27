@@ -64,6 +64,15 @@ export function systemwbsesReducer(
       };
       break;
     }
+    case SystemwbsesActionTypes.WbsTypeCreateError: {
+      state = {
+        ...state,
+        //wbsTypeList: [...state.wbsTypeList, action.payload],
+        //createdId: action.payload.map(i => i.rootWorkBreakDownTypeId)[0],
+        error: action.payload
+      };
+      break;
+    }
   }
   return state;
 }
