@@ -1,6 +1,6 @@
 <div class="d-flex flex-column h-100" style="width: 100%;">
     <!-- Experimental for MEPTW-910; remove when done -->
-    <div class="centerVertical">
+    <div class="centerVertical" *ngIf="showOptimize">
         No. of items: 
         <select style="margin-left: 5px; margin-right: 5px" (change)="generateItems($event.target.value)">
             <option value="0" selected>[Select one]</option>
