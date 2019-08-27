@@ -1,10 +1,11 @@
+import { Directive, Input } from "@angular/core";
 import { ManageDrawingsComponent } from "./manage-drawings.component";
 import { TestBed, async } from "@angular/core/testing";
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { StateService } from "../../application-services/state.service";
-import { of } from "rxjs";
+import { of, BehaviorSubject } from "rxjs";
 import { By } from "@angular/platform-browser";
-import { Directive, Input } from "@angular/core";
+import { EstimatesFacade } from '../../../../../persist/src/lib/+state/estimates/estimates/estimates.facade';
 
 @Directive({ selector: '[mepBusy]' })
 class BusyStubDirective {
@@ -16,9 +17,14 @@ describe('ManageDrawingComponent', () => {
   const stateServiceMock: StateService = <any>{};
 
   beforeEach(async(() => {
+    const estimatesFacade = <any>{
+      selectedEstimateLoaded$: of()
+    };
+
     TestBed.configureTestingModule({
       providers: [
-        { provide: StateService, useValue: stateServiceMock }
+        { provide: StateService, useValue: stateServiceMock },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacade }
       ],
       imports: [DevextremeTestDoublesModule],
       declarations: [
@@ -31,9 +37,9 @@ describe('ManageDrawingComponent', () => {
 
   it('should create', () => {
     const stateService: StateService = TestBed.get(StateService);
-
     stateService.physicalDrawings$ = of(<any>['drawing1', 'drawing2']);
     stateService.selectedEstimateId$ = of('estimate-id');
+    stateService.selectedEstimateLoaded$ = of(false);
     stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
 
     const fixture = TestBed.createComponent(ManageDrawingsComponent);
@@ -41,29 +47,31 @@ describe('ManageDrawingComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should display the busy indicator while the physical drawings are being loaded', async () => {
+  fit('should display the busy indicator while the physical drawings are being loaded', async () => {
     const stateService: StateService = TestBed.get(StateService);
-
     stateService.physicalDrawings$ = of(<any>['drawing1', 'drawing2']);
     stateService.selectedEstimateId$ = of('estimate-id');
+    stateService.selectedEstimateLoaded$ = of(false);
     stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
 
     const fixture = TestBed.createComponent(ManageDrawingsComponent);
     const component = fixture.componentInstance;
 
+    const estimatesFacade = TestBed.get(EstimatesFacade);
+    estimatesFacade.selectedEstimateLoaded$ = new BehaviorSubject(false);
+
     const emits = [];
     component.showBusy$.subscribe(e => emits.push(e));
 
     fixture.detectChanges();
-    
+
     expect(emits[0]).toBeTruthy();
 
-    //!!!WIP...
-    // summaryFacade.summary$.next(<any>{ })
-    // expect(emits[1]).toBeTruthy();
-    
-    // summaryFacade.summaryLoaded$.next(true);
-    // expect(emits[2]).toBeFalsy();
+    estimatesFacade.selectedEstimateLoaded$.next(false);
+    expect(emits[1]).toBeFalsy();
+
+    estimatesFacade.selectedEstimateLoaded$.next(true);
+    expect(emits[2]).toBeTruthy();
   });
 
   it('should set the datasource to the list of physical drawings for the current estimate', async () => {
@@ -71,6 +79,7 @@ describe('ManageDrawingComponent', () => {
 
     stateService.physicalDrawings$ = of(<any>['drawing1', 'drawing2']);
     stateService.selectedEstimateId$ = of('estimate-id');
+    stateService.selectedEstimateLoaded$ = of(false);
     stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
 
     const fixture = TestBed.createComponent(ManageDrawingsComponent);
@@ -90,6 +99,7 @@ describe('ManageDrawingComponent', () => {
 
     stateService.physicalDrawings$ = of(<any>['drawing1', 'drawing2']);
     stateService.selectedEstimateId$ = of('estimate-id');
+    stateService.selectedEstimateLoaded$ = of(false);
     stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
 
     const fixture = TestBed.createComponent(ManageDrawingsComponent);
@@ -118,6 +128,7 @@ describe('ManageDrawingComponent', () => {
 
     stateService.physicalDrawings$ = of(<any>['drawing1', 'drawing2']);
     stateService.selectedEstimateId$ = of('estimate-id');
+    stateService.selectedEstimateLoaded$ = of(false);
     stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
 
     const fixture = TestBed.createComponent(ManageDrawingsComponent);
@@ -138,6 +149,7 @@ describe('ManageDrawingComponent', () => {
     const stateService: StateService = TestBed.get(StateService);
     stateService.physicalDrawings$ = of(<any>['drawing1', 'drawing2']);
     stateService.selectedEstimateId$ = of('estimate-id');
+    stateService.selectedEstimateLoaded$ = of(false);
     stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
 
     const fixture = TestBed.createComponent(ManageDrawingsComponent);
@@ -174,6 +186,7 @@ describe('ManageDrawingComponent', () => {
     const stateService: StateService = TestBed.get(StateService);
     stateService.physicalDrawings$ = of(<any>['drawing1', 'drawing2']);
     stateService.selectedEstimateId$ = of('estimate-id');
+    stateService.selectedEstimateLoaded$ = of(false);
     stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
 
     const fixture = TestBed.createComponent(ManageDrawingsComponent);
@@ -210,6 +223,7 @@ describe('ManageDrawingComponent', () => {
     const stateService: StateService = TestBed.get(StateService);
     stateService.physicalDrawings$ = of(<any>['drawing1', 'drawing2']);
     stateService.selectedEstimateId$ = of('estimate-id');
+    stateService.selectedEstimateLoaded$ = of(false);
     stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
 
     const fixture = TestBed.createComponent(ManageDrawingsComponent);
@@ -246,6 +260,7 @@ describe('ManageDrawingComponent', () => {
     const stateService: StateService = TestBed.get(StateService);
     stateService.physicalDrawings$ = of(<any>['drawing1', 'drawing2']);
     stateService.selectedEstimateId$ = of('estimate-id');
+    stateService.selectedEstimateLoaded$ = of(false);
     stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
 
     const fixture = TestBed.createComponent(ManageDrawingsComponent);
