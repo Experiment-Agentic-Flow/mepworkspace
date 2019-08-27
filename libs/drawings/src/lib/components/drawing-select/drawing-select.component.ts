@@ -2,8 +2,8 @@ import { DrawingsFacade } from './../../+state/drawings.facade';
 import { DrawingsConfig } from './../../config/drawings.config';
 import { Drawing } from './../../models/drawing-model';
 import { Component, OnInit, OnDestroy, Output, EventEmitter, Input } from '@angular/core';
-import { Observable, combineLatest, BehaviorSubject, of } from 'rxjs';
-import { map, takeWhile, tap } from 'rxjs/operators';
+import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
+import { map, takeWhile } from 'rxjs/operators';
 import { FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/drawings';
 import { watch } from "rxjs-watcher";
 import { StateService } from '../../application-services/state.service';
@@ -50,6 +50,7 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.sortedDrawings$ = combineLatest([this.drawingsFacade.selectedDrawing$, this.drawingsFacade.allDrawings$]).pipe(
+      watch('drawing select', 500),
       map(([selectedDrawing, allDrawings]) => {
         if (allDrawings && allDrawings.length > 0) {
           allDrawings = allDrawings.sort((a, b) => a.order > b.order ? 1 : a.order < b.order ? -1 : 0);

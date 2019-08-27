@@ -20,7 +20,7 @@ export const environment = {
     closeoutURI : "https://services.trimbleplatform.com/closeouts",
     drawingConvertURI : "https://services.trimbleplatform.com/conversions",
     summaryURI : "https://services.trimbleplatform.com/summaries/summary",
-    pricingUpdateURI : "https://services.trimbleplatform.ninja/priceupdates",
+    pricingUpdateURI : "https://services.trimbleplatform.com/priceupdates",
 
     socketsURI : "wss://services.trimbleplatform.ninja/sockets/ws",
     loggerURI : "",
