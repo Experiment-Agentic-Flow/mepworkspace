@@ -39,22 +39,7 @@
     <ng-container *ngIf="!useOptimize || active">
         <input-label *ngIf="logic.alwaysShowLabel" [label]="logic.label" inputId="{{id}}" [hasValue]="logic.hasValue" [alwaysShowLabel]="logic.alwaysShowLabel"></input-label>
         <div class="combo-box">
-            <combo-box *ngIf="!useBsCombo"
-                        id="{{id}}"
-                        magicLabelHack="{{id}}-Label"
-                        [includeMagicLabel]="logic.includeMagicLabel"
-                        [alwaysShowLabel]="logic.alwaysShowLabel"
-                        [label]="logic.label"
-                        [placeHolder]="logic.showPlaceholders ? logic.label : ''"
-                        fontIcon="true"
-                        [icon]="'arrow_drop_down'"
-                        [textAlign]="left"
-                        [source]="logic.comboBoxSource"
-                        [selectedValue]="logic.comboBoxSelectedId"
-                        (onSelected)="logic.onComboChanged($event)">
-            </combo-box>
-            
-            <bs-combo-box *ngIf="useBsCombo"
+            <bs-combo-box 
                         [placeholder]="logic.showPlaceholders ? logic.label : ''"
                         fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px"
                         height="32px" width="100%" menuWidth="100%"
