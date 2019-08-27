@@ -21,7 +21,7 @@ import { DateTimeFormats } from "../../../../../libs/twine-libraries/src/lib/com
 import { NomenclatureManager, NomenclatureItems } from "../../common/localization/NomenclatureManager"
 import { ActivityFeedUtils } from "./ActivityFeedUtils"
 import { SortingColumnHeadersLogic } from "../../common/components/SortingColumnHeaderComponent";
-import { WaitingTextLogic } from "../../common/components/WaitingTextLogic";
+import { WaitingTextLogic } from "../../../../../libs/twine-libraries/src/lib/common/WaitingTextLogic";
 import { LegacyTwineConfig, LegacyTwineConfigService } from "../../legacyTwineConfig";
 
 @Component({
