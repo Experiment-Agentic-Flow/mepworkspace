@@ -9,9 +9,9 @@ import { EstimateDto, CreateEstimateDto } from "apps/twineui/src/app/dto/estimat
 export class EstimateService /*extends CrudService*/ {
   constructor() {
     this.estimates = [
-      new EstimateDto("Estimate 1", "Joe Estimator", "21 August 2019"),
-      new EstimateDto("Estimate 2", "Joe Estimator", "18 August 2019"),
-      new EstimateDto("Sample Estimate", "Trimble Inc", "03 August 2019")
+      new EstimateDto("Estimate 1", "Joe Estimator", new Date(2019, 7, 21)),
+      new EstimateDto("Estimate 2", "Joe Estimator", new Date(2019, 7, 18)),
+      new EstimateDto("Sample Estimate", "Trimble Inc", new Date(2019, 7, 3))
     ];
   }
   
@@ -21,7 +21,7 @@ export class EstimateService /*extends CrudService*/ {
 
   add(value: CreateEstimateDto): EstimateDto/*Observable<EstimateDto>*/ {
     //return this.postRequest<T>("", value);
-    const dto = new EstimateDto(value.name, "Me", "Now");
+    const dto = new EstimateDto(value.name, "Me", new Date(Date.now()));
     this.estimates.push(dto);
     return dto;
   }

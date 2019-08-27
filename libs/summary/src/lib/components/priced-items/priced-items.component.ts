@@ -53,15 +53,14 @@ export class PricedItemsComponent implements  OnDestroy {
   public expandedGroups: string[][] = [];
   public applyFilterWhen: any = { key: 'auto', name: 'Immediately' };
   public currentFilter = null;
+  public currentDate = Date.now();
 
   private readonly keyFieldName = 'id';
   private summarySubscription: Subscription;
   private pickedGroupsSubscription: Subscription;
   private gridStateKeySubscription: Subscription;
-  
-  @ViewChild('pricedItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
 
-  get currentDate() { return Date.now() }
+  @ViewChild('pricedItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
 
   get selectedPricedItems$() {
     return this.summaryFacade.selectedPricedItemIds$.pipe(distinctUntilChanged());
@@ -89,6 +88,7 @@ export class PricedItemsComponent implements  OnDestroy {
         this.summaryFacade.priceUpdateStatus$
         ]).pipe(map(([loaded, status]) => status == PriceUpdateStatus.Pending || !loaded)
       );
+
     
       this.gridStateKeySubscription = this.stateService.userId$.pipe(
         map(userId => `priced-items-grid-user-state-${userId}`)).subscribe(this.gridStateKey$);
@@ -127,9 +127,10 @@ export class PricedItemsComponent implements  OnDestroy {
   }
 
   ngOnInit() {
+
   }
-  
-  
+
+
   ngOnDestroy() {
     if(this.summarySubscription) { this.summarySubscription.unsubscribe(); }
     if(this.gridStateKeySubscription) { this.gridStateKeySubscription.unsubscribe(); }
@@ -383,7 +384,7 @@ export class PricedItemsComponent implements  OnDestroy {
           break;
         case "calculate":
           const value = this.itemTypeOrderService.getItemTypeIndex(options.value.itemType);
-          options.totalValue = value; 
+          options.totalValue = value;
           break;
       }
     }
