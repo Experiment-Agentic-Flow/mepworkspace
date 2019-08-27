@@ -23,8 +23,22 @@ export class ContentDataService {
   private itemToSearch: BehaviorSubject<string> = new BehaviorSubject(null);
   onItemToSearch = this.itemToSearch.asObservable();
 
+  private jobItemSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  jobItemStatus$ = this.jobItemSource.asObservable();
+
+  private searchItemSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  searchItemStatus$ = this.searchItemSource.asObservable();
+
   searchItemProvided(id: string) {
     this.itemToSearch.next(id);
+  }
+
+  setJobItemStatus(status: boolean) {
+    this.jobItemSource.next(status);
+  }
+
+  setSearchItemStatus(status: boolean) {
+    this.searchItemSource.next(status);
   }
 
   getContentData(searchTerm: FittingDataFilter): Observable<SearchResultsViewModel[]> {
