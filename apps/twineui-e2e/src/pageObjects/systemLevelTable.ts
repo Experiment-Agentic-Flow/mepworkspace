@@ -29,7 +29,8 @@ export class SystemLevelTables {
     tableRow6 = element(by.id("not-in-scope-Equipment Definition & Rates"));
     tableRow7 = element(by.id("not-in-scope-Markups,Taxes & Bonds"));
     tableRow8 = element(by.id("not-in-scope-Subs & Suppliers Rates"));
-    expandCollapseIcon = element.all(by.css("div[id='grid-icon-buttonSvg'] div i"))
+    expandCollapseIcon = element.all(by.css("div[id='grid-icon-buttonSvg'] div i"));
+    wbsTableNames = element.all(by.id("table-name-wbs"));
 
     //Method to verify the UX of system level table rows
     verifyUXOfSystemLevelTableRow(rowItem, rowItemIcon, expectedRowText): void {
