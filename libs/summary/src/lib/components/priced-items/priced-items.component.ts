@@ -53,15 +53,16 @@ export class PricedItemsComponent implements  OnDestroy {
   public expandedGroups: string[][] = [];
   public applyFilterWhen: any = { key: 'auto', name: 'Immediately' };
   public currentFilter = null;
+  public currentDate = Date.now();
 
   private readonly keyFieldName = 'id';
   private summarySubscription: Subscription;
   private pickedGroupsSubscription: Subscription;
   private gridStateKeySubscription: Subscription;
-  
+
   @ViewChild('pricedItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
 
-  get currentDate() { return Date.now() }
+ // get currentDate() { return Date.now().toString() }
 
   get selectedPricedItems$() {
     return this.summaryFacade.selectedPricedItemIds$.pipe(distinctUntilChanged());
@@ -83,14 +84,14 @@ export class PricedItemsComponent implements  OnDestroy {
 
     this.summarySubscription = this.summaryFacade.summary$.pipe(
       skip(1)).subscribe(summary => this.summaryFacade.saveSummary(summary));
-  
+
     this.showBusy$ = combineLatest([this.summaryFacade.summaryLoaded$, this.summaryFacade.summary$.pipe(
       map(summary => summary.priceUpdateStatus === PriceUpdateStatus.Pending))]).pipe(
       map(([loaded, priceUpdatePending]) => priceUpdatePending || !loaded));
 
     this.gridStateKeySubscription = this.stateService.userId$.pipe(
       map(userId => `priced-items-grid-user-state-${userId}`)).subscribe(this.gridStateKey$);
-      
+
     this.pickedGroups$.subscribe(columns => {
       if(!this.dataGrid || !this.dataGrid.instance) { return; }
 
@@ -100,16 +101,16 @@ export class PricedItemsComponent implements  OnDestroy {
         this.dataGrid.instance.columnOption(columns[i], 'groupIndex', i);
       }
     });
-  
+
     this.totalLaborHours$ = this.summaryFacade.pricedItems$.pipe(
       map(items => items.reduce((current, item) => current + calculateTotalLaborHours(item.laborHours, item.laborFactor, item.quantity), 0))
     );
-  
+
     this.totalMaterialCost$ = this.summaryFacade.pricedItems$.pipe(
       map(items => items.reduce((current, item) => current + calculateTotalPrice(item.quantity, item.netPrice), 0))
     );
-  
-  
+
+
     this.dataSource$ = combineLatest([this.summaryFacade.pricedItems$, this.pickedGroups$]).pipe(
       map(([items, groups]) => {
         const rolledUpItems = this.itemRollUp(items, 'fittingId', 'size', ...groups);
@@ -123,8 +124,8 @@ export class PricedItemsComponent implements  OnDestroy {
         });
       }));
   }
-  
-  
+
+
   ngOnDestroy() {
     if(this.summarySubscription) { this.summarySubscription.unsubscribe(); }
     if(this.gridStateKeySubscription) { this.gridStateKeySubscription.unsubscribe(); }
@@ -371,7 +372,7 @@ export class PricedItemsComponent implements  OnDestroy {
           break;
         case "calculate":
           const value = this.itemTypeOrderService.getItemTypeIndex(options.value.itemType);
-          options.totalValue = value; 
+          options.totalValue = value;
           break;
       }
     }
