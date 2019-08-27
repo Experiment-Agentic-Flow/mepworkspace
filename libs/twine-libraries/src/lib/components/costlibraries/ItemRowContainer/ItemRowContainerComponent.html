@@ -1,7 +1,9 @@
 <div *ngIf="item && ! hidden" [id]="id" class="item-row-container" (mouseenter)="onMouseEnter()" (mouseleave)="onMouseLeave()">
     <span id="database_object_id" [style.display]="'none'">{{item.id}}</span>
     <div class="item-row centerVertical" [style.background-color]="bgColor" [style.border-left]="isExpanded ? '5px solid #009AD9' : '5px solid transparent'">
-        <div style="font-size: 24px; margin-left: 2px; margin-top: 3px; cursor: pointer" class="centerVertical" tabindex="0"
+        <!-- 37 = 40 - 3-->
+        <!-- TODO: More merge -->
+        <div [id]="id + ':expand-collapse'" style="font-size: 24px; margin-left: 2px; margin-top: 3px; cursor: pointer" class="centerVertical" tabindex="0"
             (click)="onExpandCollapseClick()" (keyup)="onExpandKeyUp($event)" (focus)="active=true">
             <i [ngClass]="'ticons ticons-' + (isExpanded ? 'chevron_down' : 'chevron_right')" style="color: #7B7A86"></i>
         </div>

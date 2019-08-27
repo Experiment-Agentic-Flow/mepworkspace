@@ -25,8 +25,6 @@ export class DataEntryComponent implements OnInit, OnChanges {
     // Experimental
     @Input() active = true;
     @Input() useOptimize = false;
-    // Remove when bs combo is ready
-    useBsCombo = false;
 
     ngOnChanges(changes: SimpleChanges) {
         //console.log("DataEntryComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
