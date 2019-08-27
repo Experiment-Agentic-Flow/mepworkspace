@@ -61,10 +61,13 @@ export class CosttypeTableComponent implements OnInit, AfterViewChecked {
     this.costtypefacade.allCosttypes$.subscribe(results => {
       this.costTypeData = [];
       results.forEach(result => {
-        let costType = new CostType();
-        //Object.assign(costType, result);
-        costType.loadFromDto(result);
-        this.costTypeData.push(costType);
+        // Exclude deleted ones
+        if (!result.isDeleted) {
+          let costType = new CostType();
+          //Object.assign(costType, result);
+          costType.loadFromDto(result);
+          this.costTypeData.push(costType);
+        }
       });
     });
 
