@@ -28,6 +28,7 @@ import { forkJoin } from 'rxjs';
 import * as fc from "../../common/filters/filter-conditions"
 import { FilterSource } from "../../common/filters/filter-source"
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
+import { ItemDto } from 'apps/twineui/src/app/dto/item';
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -283,7 +284,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       }
     });
     this.library.wbsTypes = tmp;
-    
+
     var patch = new JsonPatch();
     patch.replace("/workBreakdownTypeIds", ids);
 
@@ -291,7 +292,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.costLibraryService
     .update(this.library.id, patch)
     .subscribe(
-        () => this.chipPanelService.chipRemoved.emit({panelId: "panelWbsTypes", dataId: id}),
+        () => {
+          this.selectedChipWbsTypes.findAndRemove(wt => wt.id == id);
+          this.chipPanelService.chipRemoved.emit({panelId: "panelWbsTypes", dataId: id});
+        },
         err => console.log(err) // TODO: Handle error correctly.
     );
   }
@@ -473,7 +477,27 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
   }
 
-  importTestData () {
+  // TODO: Remove when done MEPTW-910
+  create10kRows() {
+    this.library.items.clear();
+
+    const num = 10000;
+    console.log(`Creating ${num} rows...`)
+    for (let i = 1; i <= num; i++) {
+      let vm = new ItemVM();
+      vm.libraryId = this.library.id;
+      vm.id = i.toString();
+      vm.code = `Code ${i}`;
+      vm.description = `Desc ${i}`;
+      this.library.items.push(vm);
+    }
+
+    this.itemsContainerComponent.buildItemRows(this.library.items);
+    console.log("Done")
+  }
+
+  // Still needed?
+  importTestData () { 
     this.wbsTypeService.get().subscribe(
       data => {
         let wbsTypes = data as WbsTypeDto[];
