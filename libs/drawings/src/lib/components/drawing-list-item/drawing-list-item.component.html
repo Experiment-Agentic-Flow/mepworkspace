@@ -1,7 +1,7 @@
 <form #drawingEditForm="ngForm" data-save="false" [attr.id]="'drawing_' + index">
   <div class="row row-holder" [ngClass]="{'editing' : isEditing}">
     <div class="col-3 image-container drawing-preview-thumbnail" data-test="preview-container"
-      *ngIf="!drawing.isConverting" (click)="previewDrawing.emit(drawing);">
+      *ngIf="!drawing.isConverting" (click)="previewDrawing.emit(drawing)">
       <img data-test="drawing-thumbnail" class="w-100 img-fluid" src="{{drawing.thumbnailPath}}" />
 
       <i class="ticons ticons-expand_content thumbnail-expand"></i>
