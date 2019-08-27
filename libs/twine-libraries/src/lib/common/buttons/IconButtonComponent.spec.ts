@@ -40,4 +40,11 @@ describe(IconButtonComponent.name, () => {
     const helper = new TestHelper(fixture.debugElement);
     helper.mustHaveIds([`${component.id}Button`, `${component.id}Svg`]);
   });
+
+  it('can click', () => {
+    expect(component.pressed).toBeFalsy();
+    component.buttonClicked();
+    fixture.detectChanges();
+    expect(component.pressed).toBeTruthy();
+  });
 });

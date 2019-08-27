@@ -1,5 +1,5 @@
-import { Component, OnInit, ViewChild, OnDestroy } from "@angular/core";
-import { formatNumber } from "@angular/common";
+import { Component, OnInit, ViewChild, OnDestroy, AfterViewInit } from "@angular/core";
+import { formatNumber, formatDate } from "@angular/common";
 import { SummaryFacade } from "../../+state/summary.facade";
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
@@ -30,7 +30,7 @@ interface GroupPickerInfo {
   templateUrl: './priced-items.component.html',
   styleUrls: ['priced-items.component.scss']
 })
-export class PricedItemsComponent implements OnInit, OnDestroy {
+export class PricedItemsComponent implements  OnDestroy {
 
   public showBusy$: Observable<boolean>;
 
@@ -59,7 +59,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
   private pickedGroupsSubscription: Subscription;
   private gridStateKeySubscription: Subscription;
   
-  @ViewChild('pricedItemsGrid', { static: true }) dataGrid: DxDataGridComponent;
+  @ViewChild('pricedItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
 
   get currentDate() { return Date.now() }
 
@@ -80,58 +80,56 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private localeService: LocaleService,
     private itemTypeOrderService: PricedItemsOrderService) {
+
+      this.summarySubscription = this.summaryFacade.summary$.pipe(
+        skip(1)).subscribe(summary => this.summaryFacade.saveSummary(summary));
+
+      this.showBusy$ = combineLatest([
+        this.summaryFacade.summaryLoaded$,
+        this.summaryFacade.priceUpdateStatus$
+        ]).pipe(map(([loaded, status]) => status == PriceUpdateStatus.Pending || !loaded)
+      );
+    
+      this.gridStateKeySubscription = this.stateService.userId$.pipe(
+        map(userId => `priced-items-grid-user-state-${userId}`)).subscribe(this.gridStateKey$);
+        
+      this.pickedGroups$.subscribe(columns => {
+        if(!this.dataGrid || !this.dataGrid.instance) { return; }
+  
+        this.dataGrid.instance.clearGrouping();
+  
+        for(let i = 0; i < columns.length; i++) {
+          this.dataGrid.instance.columnOption(columns[i], 'groupIndex', i);
+        }
+      });
+    
+      this.totalLaborHours$ = this.summaryFacade.pricedItems$.pipe(
+        map(items => items.reduce((current, item) => current + calculateTotalLaborHours(item.laborHours, item.laborFactor, item.quantity), 0))
+      );
+    
+      this.totalMaterialCost$ = this.summaryFacade.pricedItems$.pipe(
+        map(items => items.reduce((current, item) => current + calculateTotalPrice(item.quantity, item.netPrice), 0))
+      );
+    
+    
+      this.dataSource$ = combineLatest([this.summaryFacade.pricedItems$, this.pickedGroups$]).pipe(
+        map(([items, groups]) => {
+          const rolledUpItems = this.itemRollUp(items, 'fittingId', 'size', ...groups);
+          return new DataSource({
+            store: new ArrayStore({
+              data: rolledUpItems,
+              key: this.keyFieldName,
+              onUpdating: (key, update) => this.dataSourceUpdating(update, rolledUpItems.find(x => x.id === key))
+            }),
+            filter: this.currentFilter
+          });
+        }));
   }
 
   ngOnInit() {
-    this.showBusy$ = combineLatest([
-      this.summaryFacade.summaryLoaded$,
-      this.summaryFacade.priceUpdateStatus$
-      ]).pipe(map(([loaded, status]) => status == PriceUpdateStatus.Pending || !loaded)
-    );
-
-    this.gridStateKeySubscription = this.stateService.userId$.pipe(
-      map(userId => `priced-items-grid-user-state-${userId}`)
-    ).subscribe(this.gridStateKey$);
-    
-    this.pickedGroupsSubscription = this.pickedGroups$.subscribe(columns => {
-      if(!this.dataGrid || !this.dataGrid.instance) { return; }
-
-      this.dataGrid.instance.clearGrouping();
-
-      for(let i = 0; i < columns.length; i++) {
-        this.dataGrid.instance.columnOption(columns[i], 'groupIndex', i);
-      }
-    });
-
-    this.totalLaborHours$ = this.summaryFacade.pricedItems$.pipe(
-      map(items => items.reduce((current, item) => current + calculateTotalLaborHours(item.laborHours, item.laborFactor, item.quantity), 0))
-    );
-
-    this.totalMaterialCost$ = this.summaryFacade.pricedItems$.pipe(
-      map(items => items.reduce((current, item) => current + calculateTotalPrice(item.quantity, item.netPrice), 0))
-    );
-
-    this.summarySubscription = this.summaryFacade.summary$.pipe(
-      skip(1)
-    ).subscribe(
-      summary => this.summaryFacade.saveSummary(summary)
-    );
-
-    this.dataSource$ = combineLatest([this.summaryFacade.pricedItems$, this.pickedGroups$]).pipe(
-      map(([items, groups]) => {
-        const rolledUpItems = this.itemRollUp(items, 'fittingId', 'size', ...groups);
-        return new DataSource({
-          store: new ArrayStore({
-            data: rolledUpItems,
-            key: this.keyFieldName,
-            onUpdating: (key, update) => this.dataSourceUpdating(update, rolledUpItems.find(x => x.id === key))
-          }),
-          filter: this.currentFilter
-        });
-      })
-    );
   }
-
+  
+  
   ngOnDestroy() {
     if(this.summarySubscription) { this.summarySubscription.unsubscribe(); }
     if(this.gridStateKeySubscription) { this.gridStateKeySubscription.unsubscribe(); }
@@ -166,6 +164,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
     e.component.beginUpdate();
     e.component.columnOption('priceUnit', 'visible', true);
     e.component.columnOption('laborFactor', 'visible', false);
+    e.fileName = `Priced items ${formatDate(new Date(), 'yyyy-MM-dd-HH-mm','en')}`;
   };
 
   onExported(e) {
@@ -414,5 +413,9 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
     {
       return undefined;
     }
+  }
+
+  debug() {
+    console.table(this.dataGrid.instance.getDataSource().items());
   }
 }

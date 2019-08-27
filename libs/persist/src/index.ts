@@ -7,6 +7,7 @@ export * from './lib/+state/estimates/estimates/estimates.reducer'
 export * from './lib/+state/estimates/estimates/estimates.selectors';
 export * from './lib/+state/estimates/estimatesservices/rest-estimate.service'
 export * from './lib/+state/estimates/estimates/estimates.effects';
+export * from './lib/+state/estimates/estimates/models/estimate';
 
 export * from './lib/+state/estimates/estimatesservices/rest-estimate.service'
 export * from './lib/config/models/PersistConfig';

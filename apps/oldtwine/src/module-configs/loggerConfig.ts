@@ -5,6 +5,6 @@ const env = browserWindow['__environment'] || {}
 
 export const loggerConfig: LoggerConfig = {
     production : env.production,
-    loggerURI: env.loggerURI
-
+    loggerURI: env.loggerURI,
+    showToasts: env.showToasts
   }
