@@ -196,10 +196,17 @@ export class WbsItemRowComponent implements OnInit {
         if (this.wbsType) {
           wbsDto.workBreakDownTypeId = this.wbsType.id;
         }
-        this.wbsLevel.id = Guid.create().toString();
+
+        if (this.wbsLevel.levelNo === 1){
+          wbsDto.parentWorkBreakDownId = null;
+        } else {
+          wbsDto.parentWorkBreakDownId = this.wbsLevel.parentWorkBreakDownId;
+        }
+
         this.wbsItemsFacade.createWbsItem(wbsDto);
         this.wbsItemsFacade.createdId$.subscribe(createdId => {
-          if (createdId && this.wbs.id == null) this.wbs.id = createdId.toString();
+          if (createdId) this.wbs.id = createdId.toString();
+          this.wbsLevel.id = createdId;
         });
 
         this.onNewRow.emit(this.wbs.id);
