@@ -477,26 +477,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
   }
 
-  // TODO: Remove when done MEPTW-910
-  create10kRows() {
-    this.library.items.clear();
-
-    const num = 10000;
-    console.log(`Creating ${num} rows...`)
-    for (let i = 1; i <= num; i++) {
-      let vm = new ItemVM();
-      vm.libraryId = this.library.id;
-      vm.id = i.toString();
-      vm.code = `Code ${i}`;
-      vm.description = `Desc ${i}`;
-      this.library.items.push(vm);
-    }
-
-    this.itemsContainerComponent.buildItemRows(this.library.items);
-    console.log("Done")
-  }
-
-  // Still needed?
   importTestData () { 
     this.wbsTypeService.get().subscribe(
       data => {
