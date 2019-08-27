@@ -813,6 +813,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     if (event.rowType !== 'data') return;
   }
 
+  itemCustomSearch(searchTerm, itemData) {
+    console.log("search hit: " + searchTerm + " data: " + itemData);
+    return (itemData.itemName.toLowerCase().indexOf(searchTerm.toLowerCase()) >= 0 || itemData.product.toLowerCase().indexOf(searchTerm.toLowerCase()) >= 0);
+  }
+
   ngOnDestroy() {
     this.picklistFacade.unloadPricing();
     this.alive = false;
