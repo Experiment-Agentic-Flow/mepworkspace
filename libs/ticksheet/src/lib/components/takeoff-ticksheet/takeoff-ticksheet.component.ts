@@ -814,7 +814,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   itemCustomSearch(searchTerm, itemData) {
-    console.log("search hit: " + searchTerm + " data: " + itemData);
     return (itemData.itemName.toLowerCase().indexOf(searchTerm.toLowerCase()) >= 0 || itemData.product.toLowerCase().indexOf(searchTerm.toLowerCase()) >= 0);
   }
 
