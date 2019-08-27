@@ -474,6 +474,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         });
  
          // send all the updates in one go.  The service should return success when it has saved everything successfully
+         // TODO: Ask API to do it like it did for remove
         this.itemService.update(item.id, patch).subscribe(nullReturned => {
             costTypesInUse.forEach(costType => {
                 const costKey = FieldUtils.composeCostKey(costType, costCenter);
@@ -559,38 +560,20 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     public costCenterDeleteFromItem(itemRow: ItemRow, name: string) {
         const item = itemRow.item
         const costTypesInUse: CostType[] = [];
-        const patch = new JsonPatch();
 
         Object.keys(item.costs).forEach(key => {
             const costItem = item.costs[key];
             if ( ! costTypesInUse.includes(costItem.costType))
                 costTypesInUse.push(costItem.costType);
         });
-        
-        costTypesInUse.forEach(costType => {
-            const costPath = FieldUtils.composeCostKey(costType, name);
-            const costs = itemRow.item.costs[costPath];
-            if (costs) {
-                const costPath = FieldUtils.composeCostPath(costType, name);
-                //patch.replace(costPath, null);            
-                patch.remove(costPath);
-            }
-        });
  
-        // send all the updates in one go.  The service should return success when it has saved everything successfully
-        this.itemService.update(item.id, patch).subscribe(nullReturned => {
-            costTypesInUse.forEach(costType => {
-                const costKey = FieldUtils.composeCostKey(costType, name);
-                delete(itemRow.item.costs[costKey]);
-            });
-                
-            itemRow.loadItemRowCostItems();
-            itemRow.loadItemRowGrandCostItems();                        
-        },
-        error => {
-            // TODO: show error state
-            console.log("error updating cost " + error);
+        costTypesInUse.forEach(costType => {
+            const costKey = FieldUtils.composeCostKey(costType, name);
+            delete(itemRow.item.costs[costKey]);
         });
+            
+        itemRow.loadItemRowCostItems();
+        itemRow.loadItemRowGrandCostItems();
     }
 
     // Snackbar stuff

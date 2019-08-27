@@ -41,8 +41,8 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
   activeScale: Scale;
   selectedScale: Scale;
   calibrationStarted = false;
-  @ViewChild('scaleSelectBox', { static: false }) scaleSelectBox;
-  @ViewChild('unitOfMeasureSelectBox', { static: false }) unitOfMeasureSelectBox;
+  @ViewChild('scaleSelectBox', { static: true }) scaleSelectBox;
+  @ViewChild('unitOfMeasureSelectBox', { static: true }) unitOfMeasureSelectBox;
 
   knownLength = {
     value: 0,
@@ -58,12 +58,10 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
     this.scales$ = drawingsFacade.allScales$;
     this.allDrawingScales$ = drawingsFacade.allDrawingScales$;
     this.suggestedScale$ = drawingsFacade.suggestedScale$;
-    //   this.activeScale$ = drawingsFacade.activeDrawingScale$;
   }
 
   ngOnInit() {
     this.drawingsFacade.loadAllScales();
-    //  this.activeScale = this.activeDrawing && this.activeDrawing.scale ? this.activeDrawing.scale : null;
 
     this.scaleSub = this.drawingsFacade.selectedScale$.subscribe(selectedScale => {
       if (selectedScale) {

@@ -12,7 +12,6 @@ import { ItemVM } from "apps/twineui/src/app/viewModel/item";
 import { WbsVM } from "apps/twineui/src/app/viewModel/wbs";
 import { WbsTypeDto } from "libs/twine-persist/src/lib/wbses/models/wbstype.model"
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
-import { CostLibraryNameValidator } from "../../components/costlibraries/create/create.component";
 import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { CosttypeService } from 'libs/twine-persist/src/lib/costtypes/services/costtypes.service';
@@ -29,6 +28,7 @@ import { forkJoin } from 'rxjs';
 import * as fc from "../../common/filters/filter-conditions"
 import { FilterSource } from "../../common/filters/filter-source"
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
+import { ItemDto } from 'apps/twineui/src/app/dto/item';
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -73,6 +73,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.library = new LibraryDataVM();
 
     this.costCenterInput.validatorKey = () => this.validateCostCenterInputKey();
+    this.costCenterInput.showError = false;
   }
 
   ngOnInit() {
@@ -283,7 +284,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       }
     });
     this.library.wbsTypes = tmp;
-    
+
     var patch = new JsonPatch();
     patch.replace("/workBreakdownTypeIds", ids);
 
@@ -291,7 +292,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.costLibraryService
     .update(this.library.id, patch)
     .subscribe(
-        () => this.chipPanelService.chipRemoved.emit({panelId: "panelWbsTypes", dataId: id}),
+        () => {
+          this.selectedChipWbsTypes.findAndRemove(wt => wt.id == id);
+          this.chipPanelService.chipRemoved.emit({panelId: "panelWbsTypes", dataId: id});
+        },
         err => console.log(err) // TODO: Handle error correctly.
     );
   }
@@ -402,9 +406,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   validateCostCenterInputKey(){
-    if (!CostLibraryNameValidator.validateNameKey(this.costCenterInput)) {
+    if (this.costCenterInput.value.length > CostCenterDto.constraints.name.maxLength) {
+      this.costCenterInput.errorCode = 'FieldDataError_ChipNameMaxLength';
+      this.costCenterInput.errorArgs = { maxLength: CostCenterDto.constraints.name.maxLength };
       return false;
     }
+
     if (this.costCenterInput.dirty) {
       const ln = this.costCenterInput.value.toLowerCase();
       if (this.library.costCenters.any(p => p.name.toLowerCase() === ln)) {
@@ -470,7 +477,27 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
   }
 
-  importTestData () {
+  // TODO: Remove when done MEPTW-910
+  create10kRows() {
+    this.library.items.clear();
+
+    const num = 10000;
+    console.log(`Creating ${num} rows...`)
+    for (let i = 1; i <= num; i++) {
+      let vm = new ItemVM();
+      vm.libraryId = this.library.id;
+      vm.id = i.toString();
+      vm.code = `Code ${i}`;
+      vm.description = `Desc ${i}`;
+      this.library.items.push(vm);
+    }
+
+    this.itemsContainerComponent.buildItemRows(this.library.items);
+    console.log("Done")
+  }
+
+  // Still needed?
+  importTestData () { 
     this.wbsTypeService.get().subscribe(
       data => {
         let wbsTypes = data as WbsTypeDto[];

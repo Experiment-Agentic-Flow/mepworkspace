@@ -28,7 +28,7 @@
                 id="gridon" 
                 fontIcon="true" shouldShowCircle="false" icon="model_grid" class="library-icon" 
                 i18n-title="View Grid@@View_Grid" title="View Grid"
-                (onButton)="importTestData()">
+                (onButton)="create10kRows()">
               </icon-button>
               <icon-button fontIcon="true" shouldShowCircle="false" icon="filter" class="library-icon" id="filter" i18n-title="Filter@@Filter" title="Filter"
                 pressedColor="#009AD9" (onButton)="toggleFilter()"></icon-button>
@@ -71,7 +71,7 @@
                     *ngIf="panelCostCenters.isAdding" 
                     style="max-width: 150px; margin: 2px"
                     [maxLength]="maxCostCenterNameLength + 1"
-                    [textInput]="costCenterInput" placeHolder="" [isCssMedium]="true" showError="false"
+                    [textInput]="costCenterInput" placeHolder="" [isCssMedium]="true"
                     (initialized)="panelCostCentersEditor.autoFocus(true)"
                     (editingComplete)="addCostCenter()"
                     (focusout)="onCostCenterEditorFocusOut()">
