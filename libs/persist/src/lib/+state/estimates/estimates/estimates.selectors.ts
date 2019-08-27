@@ -27,6 +27,11 @@ const getSelectedId = createSelector(
   (state: EstimatesState) => state.selectedId
 );
 
+const getSelectedEstimateLoaded = createSelector(
+  getEstimatesState,
+  (state: EstimatesState) => state.selectedEstimateLoaded
+);
+
 const getSelectedEstimate = createSelector(
   getAllEstimates,
   getSelectedId,
@@ -54,6 +59,7 @@ export const estimatesQuery = {
   getLoaded,
   getError,
   getAllEstimates,
+  getSelectedEstimateLoaded,
   getSelectedId,
   getSelectedEstimate,
   getSelectedEstimatePhysicalDrawings,

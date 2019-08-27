@@ -1,6 +1,6 @@
-import { Component, OnInit, OnDestroy, AfterViewInit, Output, EventEmitter, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, Output, EventEmitter, ViewChild } from '@angular/core';
 import { Observable, Subscription, BehaviorSubject } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { map, tap } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
 
 import { PhysicalDrawing } from '@hcworkspace/persist';
@@ -12,10 +12,13 @@ import { DxDataGridComponent } from 'devextreme-angular';
   templateUrl: './manage-drawings.component.html',
   styleUrls: ['./manage-drawings.component.scss']
 })
-export class ManageDrawingsComponent implements OnInit, AfterViewInit, OnDestroy {
+export class ManageDrawingsComponent implements OnInit, OnDestroy {
   public dataSource$: Observable<PhysicalDrawing[]>;
+  public showBusy$: Observable<boolean>;
   private selectedEstimateIdSub: Subscription;
   private selectedEstimateId: BehaviorSubject<string>;
+  private selectedEstimateLoaded$: Observable<boolean>;
+  private physicalDrawings$: Observable<PhysicalDrawing[]>;
   private newRowId;
 
   @ViewChild('physicalDrawingsGrid', { static: false }) dataGrid: DxDataGridComponent;
@@ -25,19 +28,15 @@ export class ManageDrawingsComponent implements OnInit, AfterViewInit, OnDestroy
 
   constructor(private stateService: StateService) {
     this.selectedEstimateId = new BehaviorSubject('');
-    this.dataSource$ = this.stateService.physicalDrawings$.pipe(map(pd => [...pd]));
-  }
-
-  ngOnInit() { }
-
-  ngAfterViewInit(): void {
-    this.LoadDataGrid();
-  }
-
-  LoadDataGrid() {
+    this.selectedEstimateLoaded$ = this.stateService.selectedEstimateLoaded$;
+    this.physicalDrawings$ = this.stateService.physicalDrawings$;
+    this.showBusy$ = this.selectedEstimateLoaded$.pipe(map(v => !v));
+    this.dataSource$ = this.physicalDrawings$.pipe(map(pd => pd !== undefined ? [...pd] : []));
     this.selectedEstimateIdSub = this.stateService.selectedEstimateId$.subscribe(value => this.selectedEstimateId.next(value));
     this.stateService.loadEstimate(this.selectedEstimateId.value);
   }
+
+  ngOnInit() { }
 
   ngOnDestroy(): void {
     if (this.selectedEstimateIdSub) {
@@ -97,7 +96,6 @@ export class ManageDrawingsComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   cancel() {
-    this.LoadDataGrid();  // Reset the store
     this.onCancel.emit();
   }
 
