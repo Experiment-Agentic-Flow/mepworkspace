@@ -65,6 +65,7 @@ class MepDrawingScaleTestDoubleComponent {
 class NgSelectTestDoubleComponent {
   @Input() items;
   @Input() addTag;
+  @Input() searchFn;
 }
 class TickSheetStub {
   getMockItems() {
