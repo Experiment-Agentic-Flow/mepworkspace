@@ -1,14 +1,14 @@
 {
     "colorCodeRgb": {
-        "selectedChipBgColor": "rgb(0, 154, 217)",
-        "deselectedChipBgColor": "rgb(226, 226, 231)",
-        "chipTextDeselectedState": "rgb(54, 53, 69)",
+        "selectedChipBgColor": "rgb(64, 178, 226)",
+        "deselectedChipBgColor": "rgb(234, 234, 239)",
+        "chipTextDeselectedState": "rgb(63, 62, 78)",
         "chipTextSelectedState": "rgb(255, 255, 255)"
     },
     "colorCodeRgba": {
-        "selectedChipBgColor": "rgba(0, 154, 217, 1)",
-        "deselectedChipBgColor": "rgba(226, 226, 231, 1)",
-        "chipTextDeselectedState": "rgba(54, 53, 69, 1)",
+        "selectedChipBgColor": "rgba(64, 178, 226, 1)",
+        "deselectedChipBgColor": "rgba(234, 234, 239, 1)",
+        "chipTextDeselectedState": "rgba(63, 62, 78, 1)",
         "chipTextSelectedState": "rgba(255, 255, 255, 1)"
     },
     "toggleAttributeValue": {
@@ -43,13 +43,14 @@
         "ccValidInput4": "Central",
         "caseSensitiveInput": "CENTRAL",
         "editedCC": "NorthC",
+        "caseSensitiveInputEdit": "a",
         "defaultCLName": "Cost Library",
         "editedCCWithLeadingTrailingSpaces": " A "
     },
     "errorString": {
-        "duplicationErrorCC": "Duplicate cost centers not permitted",
-        "blankCostCenter": "Cost center/location cannot be blank",
-        "maxLength": "Cost center/location can not exceed 30 characters",
+        "duplicationErrorCC": "Duplicate Cost Center names not permitted",
+        "blankCostCenter": "Name cannot be blank",
+        "maxLength": "Name cannot be more than 30 characters long",
         "duplicationErrorCLName": "Duplicate Cost Library names not permitted"
     }
 }

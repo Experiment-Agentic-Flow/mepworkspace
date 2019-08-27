@@ -1,5 +1,5 @@
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, HostListener } from '@angular/core';
 import { SettingsService } from '../../services/settings.service';
 import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
@@ -12,13 +12,15 @@ import {
   TakeoffFacade,
   TakeoffViewModel,
   CanvasObject,
-  AuditTrailRecord,
-  EstimatesFacade
+  AuditTrailRecord
 } from '@hcworkspace/persist';
 import { DrawingsFacade, Scale } from '@hcworkspace/drawings';
+import { watch } from 'rxjs-watcher';
+import { ContentDataService } from '@hcworkspace/content-data';
 
 @Component({
   selector: 'mep-takeoff',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './takeoff.component.html',
   styleUrls: ['./takeoff.component.scss']
 })
@@ -100,16 +102,23 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   activeCommandSub: any;
   scaleChangedReload = false;
   activeScaleSub: any;
+  activeRun: any;
   currentRotation = 0;
   auditTrail$ = this.takeoffFacade.auditTrail$;
+  canvasMetrics$ = this.takeoffFacade.canvasMetrics$;
+
+  showTakeoffInstructions$ = this.contentDataService.showTakeoffInstructions$();
+  showScaleInstructions$ = this.contentDataService.showScaleInstructions$(true);
 
   collapseVisible = true;
+
   constructor(
     private settingsService: SettingsService,
     private toolsService: ToolsService,
     private takeoffFacade: TakeoffFacade,
     private drawingsFacade: DrawingsFacade,
-    private router: Router
+    private router: Router,
+    private contentDataService: ContentDataService
   ) {}
 
   ngOnInit() {
@@ -117,7 +126,10 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     this.activeUserSettings = this.settingsService.getDefaultUserSettings('UserId');
     this.keybindings = this.activeUserSettings.keybindings;
 
-    this.drawingSub = this.drawingsFacade.selectedDrawing$.subscribe(selectedDrawing => {
+    this.drawingSub = this.drawingsFacade.selectedDrawing$.pipe(
+      watch('takeoff component selected drawing', 500)
+
+    ).subscribe(selectedDrawing => {
       if (selectedDrawing) {
         if (this.calculatedScale) {
           this.calculatedScale = null;
@@ -178,26 +190,26 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     });
 
     this.takeoffSub = this.takeoffFacade.loaded$
-      .pipe(
-        takeWhile(() => this.alive),
-        withLatestFrom(this.takeoffFacade.allTakeoff$)
-      )
-      .subscribe(([isLoaded, allTakeoffData]) => {
-        if (isLoaded) {
-          //  this.activeAnnotations = null;
-          this.activeAuditTrail = null;
-          this.activeAnnotations = this.combineTakeoff(allTakeoffData);
-          this.activeAuditTrail = this.combineAuditTrail(allTakeoffData);
-        }
-      });
-
-    this.takeoffSubTest = this.takeoffFacade.allTakeoff$.pipe(takeWhile(() => this.alive)).subscribe(allTakeoff => {
-      if (allTakeoff && allTakeoff.length > 0) {
+    .pipe(
+      takeWhile(() => this.alive),
+      withLatestFrom(this.takeoffFacade.allTakeoff$)
+    )
+    .subscribe(([isLoaded, allTakeoffData]) => {
+      if (isLoaded) {
+        //  this.activeAnnotations = null;
         this.activeAuditTrail = null;
-        this.activeAuditTrail = this.combineAuditTrail(allTakeoff);
+        this.activeAnnotations = this.combineTakeoff(allTakeoffData);
+        this.activeAuditTrail = this.combineAuditTrail(allTakeoffData);
       }
-      this.loading = false;
     });
+
+  this.takeoffSubTest = this.takeoffFacade.allTakeoff$.pipe(takeWhile(() => this.alive)).subscribe(allTakeoff => {
+    if (allTakeoff && allTakeoff.length > 0) {
+      this.activeAuditTrail = null;
+      this.activeAuditTrail = this.combineAuditTrail(allTakeoff);
+    }
+    this.loading = false;
+  });
 
     this.pendingCommandsSub = this.takeoffFacade.canvasCommands$.subscribe(commands => {
       this.pendingCommands = commands;
@@ -260,10 +272,10 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   onDrawingSelected(event: any) {
     //devnote:when we change a drawing..we do this so default view is expanded/full view
     this.expandPanel();
-    this.takeoffFacade.unloadTakeoff();
+   // this.takeoffFacade.unloadTakeoff();
     this.activeAnnotations = null;
     this.activeAuditTrail = null;
-    this.takeoffFacade.loadAll(event.id);
+  //  this.takeoffFacade.loadAll(event.id);
     this.activeDrawing = event;
   }
 
@@ -281,21 +293,13 @@ export class TakeoffComponent implements OnInit, OnDestroy {
             event.data.groupCount
           );
           this.clearNotificationMessage();
-
-          // if (this.activeCommandId) {
-          //   this.clearActiveCommand(this.activeCommandId);
-          // }
-
           break;
         case 'delete':
-          notify('Object deleted event.', 'success', 1000);
-          this.clearNotificationMessage();
+          //notify('Object deleted event.', 'success', 1000);
+          //this.clearNotificationMessage();
           // deleteId is the id of the first item taken off
           const deleteId = event.data.objects[0].groupId;
           this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, deleteId);
-          // if (this.activeCommandId) {
-          //   this.clearActiveCommand(this.activeCommandId);
-          // }
           break;
         default:
           console.log('Invalid data action');
@@ -341,7 +345,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     }
     return rawShapes;
   }
-
+  //placeholder for future input needed events
   onInputRequired(event: any) {}
 
   onNotifyUser(event: any) {
@@ -385,8 +389,12 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         if (this.activeCommandId) {
           this.clearActiveCommand(this.activeCommandId);
         }
+        if(event.data.groupId){
+          this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, event.data.groupId);
+        }
         this.clearNotificationMessage();
-        notify('Run cancelled', 'info', 2000);
+        console.log('Run cancelled');
+        //notify('Run cancelled', 'info', 2000);
         break;
       case CANVAS_CALLBACK.presentCalibratedScaleCallBack:
         this.calculatedScale = event.data.calculatedScale;
@@ -407,6 +415,9 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         this.loading = false;
         console.log('loading ended');
         break;
+      case CANVAS_CALLBACK.getCurrentRunCallBack:
+        this.activeRun = event.data.currentRun;
+        break;
       default:
         console.log('No handler for canvas notify callback: ' + event.name);
         break;
@@ -419,7 +430,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
   onContextMenuEvent(event: any) {
     this.setActiveCommand(event, '');
-    //this.activeCommand = event;
   }
 
   setScale(scale: Scale) {
@@ -531,7 +541,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   handleToolChanged(event) {
-    // this.activeCommandId = event.data.activeToolId;
+
   }
 
   handleContinueRun(event) {
@@ -604,7 +614,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       this.selectedObject = null;
       this.selectedObjectPosition.left = data.clickPoint.x - 10 + 'px';
       this.selectedObjectPosition.top = data.clickPoint.y - 20 + 'px';
-      this.displaySelectedObjectBar = true;
+     // this.displaySelectedObjectBar = true;  disabled per HON-1793
       this.selectedObject = data;
     }
   }
@@ -642,14 +652,11 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
   collapsePanel() {
     this.collapseVisible = false;
-    //document.getElementById('pnlTicksheet').style.height = '10%';
-    //beh subject for takeoff-ticksheet to know when to change grid height
     this.takeoffFacade.collapseTicksheetPanel(true);
   }
 
   expandPanel() {
     this.collapseVisible = true;
-    //document.getElementById('pnlTicksheet').style.height = '100%';
     this.takeoffFacade.collapseTicksheetPanel(false);
   }
 
@@ -660,5 +667,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     if (this.pendingCommandsSub) this.pendingCommandsSub.unsubscribe();
     if (this.activeCommandSub) this.activeCommandSub.unsubscribe();
     this.alive = false;
+
   }
 }

@@ -1,5 +1,4 @@
 import { Action } from '@ngrx/store';
-import { WbsTypeEntity } from './systemwbses.reducer';
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 
 export enum SystemwbsesActionTypes {
@@ -8,8 +7,8 @@ export enum SystemwbsesActionTypes {
   SystemwbsesLoadError = '[Systemwbses] Systemwbses Load Error',
 
   CreateWbsType = '[Wbses] Create Wbses',
-  WbsTypeCreateError = '[Wbses] Wbses Created',
-  WbsTypeCreated = '[Wbses] Wbses Create Error'
+  WbsTypeCreateError = '[Wbses] Wbses Create Error',
+  WbsTypeCreated = '[Wbses] Wbses Created'
 }
 
 export class LoadSystemwbses implements Action {
@@ -23,12 +22,12 @@ export class SystemwbsesLoadError implements Action {
 
 export class SystemwbsesLoaded implements Action {
   readonly type = SystemwbsesActionTypes.SystemwbsesLoaded;
-  constructor(public payload: WbsTypeEntity[]) {}
+  constructor(public payload: any[]) {}
 }
 
 export class CreateWbsType implements Action {
   readonly type = SystemwbsesActionTypes.CreateWbsType;
-  constructor(public payload: WbsTypeDto) {}
+  constructor(public payload: WbsTypeDto[]) {}
 }
 
 export class WbsTypeCreateError implements Action {
@@ -38,7 +37,9 @@ export class WbsTypeCreateError implements Action {
 
 export class WbsTypeCreated implements Action {
   readonly type = SystemwbsesActionTypes.WbsTypeCreated;
-  constructor(public payload: WbsTypeDto) {}
+  constructor(public payload: WbsTypeDto[]) {
+    var i = 0;
+  }
 }
 
 export type SystemwbsesAction =

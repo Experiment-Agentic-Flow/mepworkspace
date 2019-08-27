@@ -13,7 +13,7 @@ describe('Ungrouped Priced Items - Grid Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
-    const fileName = 'E1.1 - Trimble WCO.pdf';
+    const fileName = 'E1.1 - Trimble WCO';
     const estimatesPage = new EstimatesPage();
 
     beforeAll(async (done) => {
@@ -34,22 +34,22 @@ describe('Ungrouped Priced Items - Grid Tests', () => {
     })
 
     afterAll(() => {
-        //deleteAllEstimates();
+        deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that only one header row is displayed', () => {
+    it('Test01 - ensure that only one header row is displayed', () => {
         expect(pricedItemsPage.getNumberOfRowsInHeadersTable()).toEqual(1);
     })
 
-    it('Test 2 - ensure that correct number of rows are displayed in priced items data table', () => {
+    it('Test02 - ensure that correct number of rows are displayed in priced items data table', () => {
         expect(pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(25);
     })
 
-    it('Test 3 - ensure that correct number of columns are  displayed in priced items table', () => {
+    it('Test03 - ensure that correct number of columns are  displayed in priced items table', () => {
         expect(pricedItemsPage.getNumberOfColumnsInGrid()).toEqual(12);
     })
 
-    it('Test 4 - ensure that all header texts are correct', () => {
+    it('Test04 - ensure that all header texts are correct', () => {
         pricedItemsPage.getColumnHeadersInGrid().then((headerText) => {
             expect(headerText).toEqual(['',
                 'Item Type',
@@ -66,7 +66,7 @@ describe('Ungrouped Priced Items - Grid Tests', () => {
         })
     })
 
-    it('Test 5 - ensure that correct row is selected when select row is checked', async () => {
+    it('Test05 - ensure that correct row is selected when select row is checked', async () => {
         await pricedItemsPage.selectRows(0);
         expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual(
             [true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false
@@ -74,7 +74,7 @@ describe('Ungrouped Priced Items - Grid Tests', () => {
         );
     })
 
-    it('Test 6 - ensure that all rows are selected when select all rows is checked', () => {
+    it('Test06 - ensure that all rows are selected when select all rows is checked', () => {
         pricedItemsPage.selectAllRows();
         expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual(
             [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true
@@ -82,7 +82,7 @@ describe('Ungrouped Priced Items - Grid Tests', () => {
         );
     })
 
-    it('Test 7 - ensure that all rows are de-selected when select all rows is unchecked', () => {
+    it('Test07 - ensure that all rows are de-selected when select all rows is unchecked', () => {
         pricedItemsPage.selectAllRows();
         expect(pricedItemsPage.isSelectRowCheckboxSelected()).toEqual(
             [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false

@@ -1,19 +1,25 @@
-import { TestBed, inject, tick, fakeAsync } from '@angular/core/testing';
+import { TestBed, inject } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { RestEstimateService } from './rest-estimate.service';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
 import { PersistConfig } from '../../../config/models/PersistConfig';
 import { cold } from 'jasmine-marbles';
-import { combineLatest, of, Observable } from 'rxjs';
-import { tap, map } from 'rxjs/operators';
 import { httpStreamMocker } from './http-stream-mocker';
 import { Store } from '@ngrx/store';
+import { LogsFacade } from '@hcworkspace/logger';
+import { of } from 'rxjs';
 
 describe('RestEstimateService', () => {
   let httpTestingController: HttpTestingController;
   const config: PersistConfig = <any>{  };
 
   beforeEach(() => {
+    const logsFacade: LogsFacade = <any> {
+      get allLogs$() {return;},
+      loadUserLogs() {},
+      saveLog(op, msg) {}
+    }
+  
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule
@@ -21,6 +27,7 @@ describe('RestEstimateService', () => {
       providers: [
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         RestEstimateService,
+        { provide: LogsFacade, useFactory: () => logsFacade},
         { provide: PersistConfigService, useFactory: () => config }
       ]
     });

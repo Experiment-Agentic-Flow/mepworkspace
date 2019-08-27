@@ -5,8 +5,6 @@ import { LogonPage } from '../../../common_e2e_files/pages/authenticate/logon.pa
  
 export class LogonHelper {
 
-
-
     public logon(email, password): any {
 
         let logonPage = new LogonPage();
@@ -28,5 +26,21 @@ export class LogonHelper {
         return browser.getTitle();
 
     };
+
+    public invalidLogon(email, password): any {
+
+        this.logon(email, password);
+
+    };
+
+    public verifyInvalidLogon(): any {        
  
+        let logonPage = new LogonPage();
+
+        let result = logonPage.returnFailedLogonMessage();
+
+        return result;
+
+    };
+
 }; // end LogonHelper

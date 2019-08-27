@@ -7,12 +7,20 @@ import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { ColorselectorComponent } from '@hcworkspace/share';
 import { MockComponent } from 'ng-mocks';
+import { LogsFacade } from '@hcworkspace/logger';
 describe('ManagePicklistComponent', () => {
   let subject: ManagePicklistComponent;
   let fixture: ComponentFixture<ManagePicklistComponent>;
   let storeStub: Store<any>;
 
   beforeEach(async(() => {
+
+    const logsFacade: LogsFacade = <any> {
+      get allLogs$() {return;},
+      loadUserLogs() {},
+      saveLog(op, msg) {}
+    }
+
     storeStub = <any>{ select() { return of(); }, dispatch() { }, pipe() { } };
     TestBed.configureTestingModule({
       imports: [
@@ -23,6 +31,7 @@ describe('ManagePicklistComponent', () => {
         MockComponent(ColorselectorComponent)],
       providers: [
         { provide: Store, useFactory: () => storeStub },
+        { provide: LogsFacade, useFactory: () => logsFacade},
         { provide: PersistConfigService, useValue: {} },
       ]
     })

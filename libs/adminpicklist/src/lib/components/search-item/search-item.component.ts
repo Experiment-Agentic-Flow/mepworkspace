@@ -1,10 +1,10 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild, OnDestroy } from '@angular/core';
 import { DxButtonComponent, DxFormComponent } from 'devextreme-angular';
-import { TicksheetService, SearchResultsViewModel, ManufacturerViewModel, SystemViewModel, PickListViewModel, ItemService } from '@hcworkspace/persist';
+import { ManufacturerViewModel, SystemViewModel, PickListViewModel, ItemService } from '@hcworkspace/persist';
+import { SearchResultsViewModel, FittingDataFilter, ContentDataService } from '@hcworkspace/content-data';
 import { Observable } from 'rxjs';
 import { AddPartModel } from '../../model/addPart.model';
 import { DomSanitizer } from '@angular/platform-browser';
-import { FittingDataFilter } from '@hcworkspace/persist';
 import { LogsFacade } from '@hcworkspace/logger';
 import { takeWhile } from 'rxjs/operators';
 
@@ -22,8 +22,7 @@ export class SearchItemComponent implements OnInit, OnDestroy {
   @Output() cancelNewItem: EventEmitter<any> = new EventEmitter();
   @Output() addNewBDItem: EventEmitter<AddPartModel> = new EventEmitter();
   @Output() BDPartUniqueEmit: EventEmitter<{ fittingEntryIdVal: string, selectedPicklistId: string }> = new EventEmitter();
-  @ViewChild("btnSelectItem") btnSelectItem: DxButtonComponent;
- 
+  @ViewChild("btnSelectItem", { static: true }) btnSelectItem: DxButtonComponent;
   select = 'Select';
   searchItem = { unitsOriginID: true, searchTerm: null, manufacturerID: null };
   showSearchResults = false;
@@ -38,9 +37,9 @@ export class SearchItemComponent implements OnInit, OnDestroy {
   partUniqueModel = { fittingEntryIdVal: '', selectedPicklistId: '' };
   resultPartUnique = true;
   alive = true;
-  @ViewChild(DxFormComponent) searchBDForm: DxFormComponent;
+  @ViewChild(DxFormComponent, { static: true }) searchBDForm: DxFormComponent;
 
-  constructor(private ticksheetService: TicksheetService, private picklistService: ItemService,
+  constructor(private ticksheetService: ContentDataService, private picklistService: ItemService,
     private logsFacade: LogsFacade, public sanitizer: DomSanitizer) { }
 
   ngOnInit() {
@@ -109,7 +108,7 @@ export class SearchItemComponent implements OnInit, OnDestroy {
       productDisciplineID: 2
     }
 
-    this.ticksheetService.searchBuildingData(catalogBody).pipe(takeWhile(() => this.alive)).subscribe(results => {
+    this.ticksheetService.getContentData(catalogBody).pipe(takeWhile(() => this.alive)).subscribe(results => {
       results.forEach(x => {
         x.base64Image = 'data:image/png;base64,' + x.base64Image;
       });

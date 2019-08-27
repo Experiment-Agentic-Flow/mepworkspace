@@ -10,7 +10,7 @@ import {
   SystemwbsesActionTypes,
   WbsTypeCreated,
   CreateWbsType,
-  WbsTypeCreateError,
+  WbsTypeCreateError
 } from './systemwbses.actions';
 import { map, mergeMap } from 'rxjs/operators';
 import { WbsTypeService } from '../../wbses/services/wbstype.service';
@@ -22,7 +22,8 @@ export class SystemwbsesEffects {
     run: (action: LoadSystemwbses, state: SystemwbsesPartialState) => {
       return this.wbsTypesService.getWbsTypes().pipe(
         map(data => {
-          return new SystemwbsesLoaded(data);
+          let wbsTypeParent = data.filter(p => p.parentWorkBreakDownTypeId == null);
+          return new SystemwbsesLoaded(wbsTypeParent);
         })
       );
     },
@@ -36,9 +37,7 @@ export class SystemwbsesEffects {
   @Effect()
   createWbsTypes$ = this.dataPersistence.pessimisticUpdate(SystemwbsesActionTypes.CreateWbsType, {
     run: (action: CreateWbsType) => {
-      return this.wbsTypesService
-        .add(action.payload)
-        .pipe(mergeMap(data => [new WbsTypeCreated(data)]));
+      return this.wbsTypesService.addHierarchy(action.payload).pipe(mergeMap(data => [new WbsTypeCreated(data)]));
     },
     onError: (action: CreateWbsType, error) => {
       console.error('Error', error);

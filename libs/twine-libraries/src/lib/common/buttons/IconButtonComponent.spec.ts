@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from "@angular/core/testing"
 import { RouterTestingModule } from "@angular/router/testing"
-import { MatIconModule, MatIcon } from "@angular/material"
+import { MatIconModule, MatIcon } from "@angular/material/icon";
 import { TestHelper, MockMatIconComponent } from "../../../test/TestHelper"
 import { IconButtonComponent } from "./IconButtonComponent"
 
@@ -39,5 +39,12 @@ describe(IconButtonComponent.name, () => {
 
     const helper = new TestHelper(fixture.debugElement);
     helper.mustHaveIds([`${component.id}Button`, `${component.id}Svg`]);
+  });
+
+  it('can click', () => {
+    expect(component.pressed).toBeFalsy();
+    component.buttonClicked();
+    fixture.detectChanges();
+    expect(component.pressed).toBeTruthy();
   });
 });

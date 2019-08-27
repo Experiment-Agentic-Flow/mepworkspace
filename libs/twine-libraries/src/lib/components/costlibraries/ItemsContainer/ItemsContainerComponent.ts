@@ -1,7 +1,6 @@
-import { Component, Input, Output, EventEmitter, ViewChild, OnInit, OnChanges, AfterViewChecked, ChangeDetectorRef } from "@angular/core"
-import { Guid } from 'guid-typescript';
+import { Component, Input, Output, EventEmitter, OnInit, AfterViewChecked } from "@angular/core"
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
-import { CostTypeVM } from "apps/twineui/src/app/viewModel/costtype";
+import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { CostVM as CostItem} from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
@@ -17,7 +16,6 @@ import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries
 import { RowHelper } from '../../../utils/row-helper/row-helper';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
-import { ItemDto } from 'apps/twineui/src/app/dto/item';
 import { FieldUtils } from "../../../utils/fieldutils/fieldutils";
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { CostDto } from "apps/twineui/src/app/dto/cost";
@@ -65,7 +63,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
 
     private nameof = <T>(name: keyof T) => name;
   
-    constructor(private changeDetectionRef: ChangeDetectorRef, private rowHelper: RowHelper, private itemService: CostLibraryItemService,
+    constructor(private rowHelper: RowHelper, private itemService: CostLibraryItemService,
         //private itemRowService: ItemRowService,
         private readonly snackbarService: SnackbarService) {
         this.rowHelper.reset();
@@ -448,6 +446,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         });
  
          // send all the updates in one go.  The service should return success when it has saved everything successfully
+         // TODO: Ask API to do it like it did for remove
         this.itemService.update(item.id, patch).subscribe(nullReturned => {
             costTypesInUse.forEach(costType => {
                 const costKey = FieldUtils.composeCostKey(costType, costCenter);
@@ -489,10 +488,11 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         // create patches for each rename - dictionary keys are not renamable, so
         // we create a new entry using the old one and delete the old one
         costTypesInUse.forEach(costType => {
-            const costPathOld = FieldUtils.composeCostPath(costType, oldName);
-            const costPathNew = FieldUtils.composeCostPath(costType, newName);
-            const costs = itemRow.item.costs[costPathOld];
+            const costKey = FieldUtils.composeCostKey(costType, oldName);
+            const costs = itemRow.item.costs[costKey];
             if (costs) {
+                const costPathOld = FieldUtils.composeCostPath(costType, oldName);
+                const costPathNew = FieldUtils.composeCostPath(costType, newName);
                 //const costsDto = costs.toDto();
                 //patch.remove(costPathOld);            
                 //patch.add(costPathNew, costsDto);
@@ -502,7 +502,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             }
         });
 
-         // send all the updates in one go.  The service should return success when it has saved everything successfully
+        // send all the updates in one go.  The service should return success when it has saved everything successfully
         this.itemService.update(item.id, patch).subscribe(nullReturned => {
             costTypesInUse.forEach(costType => {
                 const costKeyOld = FieldUtils.composeCostKey(costType, oldName);
@@ -532,37 +532,20 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     public costCenterDeleteFromItem(itemRow: ItemRow, name: string) {
         const item = itemRow.item
         const costTypesInUse: CostType[] = [];
-        const patch = new JsonPatch();
 
         Object.keys(item.costs).forEach(key => {
             const costItem = item.costs[key];
             if ( ! costTypesInUse.includes(costItem.costType))
                 costTypesInUse.push(costItem.costType);
         });
-        
-        costTypesInUse.forEach(costType => {
-            const costPath = FieldUtils.composeCostPath(costType, name);
-            const costs = itemRow.item.costs[costPath];
-            if (costs) {
-                //patch.replace(costPath, null);            
-                patch.remove(costPath);
-            }
-        });
  
-         // send all the updates in one go.  The service should return success when it has saved everything successfully
-        this.itemService.update(item.id, patch).subscribe(nullReturned => {
-            costTypesInUse.forEach(costType => {
-                const costKey = FieldUtils.composeCostKey(costType, name);
-                delete(itemRow.item.costs[costKey]);
-            });
-                
-            itemRow.loadItemRowCostItems();
-            itemRow.loadItemRowGrandCostItems();                        
-        },
-        error => {
-            // TODO: show error state
-            console.log("error updating cost " + error);
+        costTypesInUse.forEach(costType => {
+            const costKey = FieldUtils.composeCostKey(costType, name);
+            delete(itemRow.item.costs[costKey]);
         });
+            
+        itemRow.loadItemRowCostItems();
+        itemRow.loadItemRowGrandCostItems();
     }
 
     // Snackbar stuff
@@ -608,6 +591,44 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         const copiedList = this.itemRows.concat(itemRowAdded ? [itemRowAdded] : []);
         this.itemRows = copiedList;
         this.testItemUniqueItemCode = new TestCollectionField<ItemRow>(this.itemRows, (itemRow: ItemRow, code: string) => itemRow.item.code === code);
+    }
+
+    costCenterSwitched(costCenter: CostCenterVM, oldName: string) {
+        this.itemRows.forEach(itemRow => {
+            this.costCenterSwitchInItem(itemRow, costCenter, oldName);
+            Object.keys(itemRow.item.costs).forEach(key => {
+                itemRow.costItemUpdatedSubject.next({item: itemRow.item.costs[key], fieldName: Item.KeyCostCenterId});
+            });
+
+            itemRow.grandCostItems.forEach(gci => {
+                gci.costCenter = costCenter;
+                itemRow.grandCostItemUpdatedSubject.next({item: gci, fieldName: Item.KeyCostCenterId});
+            });
+        });
+    }
+
+    private costCenterSwitchInItem(itemRow: ItemRow, costCenter: CostCenter, oldName: string) {
+        const newName = costCenter? costCenter.name: undefined;
+        const item = itemRow.item
+        const costTypesInUse: CostType[] = [];
+
+        // figure out which cost types are in use for this item
+        Object.keys(item.costs).forEach(key => {
+            const costItem = item.costs[key];
+            if ( ! costTypesInUse.includes(costItem.costType))
+                costTypesInUse.push(costItem.costType);
+        });
+        
+        costTypesInUse.forEach(costType => {
+            const costKeyOld = FieldUtils.composeCostKey(costType, oldName);
+            const costKeyNew = FieldUtils.composeCostKey(costType, newName);
+
+            // move the data in the viewmodels
+            itemRow.item.costs[costKeyNew] = itemRow.item.costs[costKeyOld];
+            delete(itemRow.item.costs[costKeyOld]);
+
+            itemRow.item.costs[costKeyNew].costCenter = costCenter;
+        });
     }
 }
 

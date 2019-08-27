@@ -354,7 +354,6 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     private emitFieldChanged(fieldName: string, newValue?: any, oldValue?: any){
-        console.log("emitFieldChanged", fieldName)
         const values = {};
         // Required
         values["fieldName"] = fieldName;
@@ -483,8 +482,8 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                         const fieldInfo = this.columnInfos.firstOrDefault(ci => ci.fieldName == this.itemKeyFieldName);
                         const fieldDisplayName = fieldInfo ? fieldInfo.fieldDisplayName : this.itemKeyFieldName;
 
-                        errorCode = "FieldDataError_FieldValueAlreadyExists"; 
-                        errorArgs = { fieldDisplayName: fieldDisplayName, assetType: "Cost Library Item" }; // TODO: i18n
+                        errorCode = "FieldDataError_ItemCodeAlreadyExists"; 
+                        //errorArgs = { fieldDisplayName: fieldDisplayName, assetType: "Cost Library Item" }; // TODO: i18n
                     }
                 }
             }
@@ -625,7 +624,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
         });
 
         this.itemRow.loadItemRowCostItems();            
-        this.itemRow.itemUpdated();                
+        this.itemRow.itemUpdated();
     }
 
     costItemRemove(costType: CostType) {

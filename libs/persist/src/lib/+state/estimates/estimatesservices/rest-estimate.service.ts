@@ -5,8 +5,9 @@ import { catchError, map } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
 import { PersistConfig } from '../../../config/models/PersistConfig';
-import { Estimate, DuplicateEstimateViewModel } from '../estimates/estimates.reducer';
+
 import { LogsFacade } from '@hcworkspace/logger';
+import { Estimate, DuplicateEstimateViewModel } from '../estimates/models/estimate';
 
 @Injectable({
   providedIn: 'root'

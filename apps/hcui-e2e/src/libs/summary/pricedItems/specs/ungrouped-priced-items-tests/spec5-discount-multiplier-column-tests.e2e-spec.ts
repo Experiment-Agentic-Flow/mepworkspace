@@ -11,7 +11,7 @@ import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-he
 describe('Ungrouped Priced Items - Discount Multiplier Column Tests', () => {
     const estimateName = generateUniqueName('PricedItemsDiscountMultiplierColumnTests');
     const seeder = new SeedDataUtils();
-    const fileName = 'E1.1 - Trimble WCO.pdf';
+    const fileName = 'E1.1 - Trimble WCO';
     const estimatesPage = new EstimatesPage();
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
@@ -97,45 +97,45 @@ describe('Ungrouped Priced Items - Discount Multiplier Column Tests', () => {
     })
 
     afterAll(() => {
-        //deleteAllEstimates();
+        deleteAllEstimates();
     })
 
-    it('Test 1 - ensure that new value can be entered for "Discount Multiplier"', async () => {
+    it('Test01 - ensure that new value can be entered for "Discount Multiplier"', async () => {
         await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.DiscountMultiplier, '9.000');
         const displayedDiscountMultiplier = await pricedItemsPage.getRequiredCellValue(1, PricedItemsGridColumns.DiscountMultiplier);
         expect(displayedDiscountMultiplier).toEqual('9.000');
     })
 
-    it('Test 2 - ensure that an error message is displayed when "Discount Multiplier" is set to -1', async () => {
+    it('Test02 - ensure that an error message is displayed when "Discount Multiplier" is set to -1', async () => {
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.DiscountMultiplier, '-1.000');
         await pricedItemsPage.isInvalidValueErrorMessageDisplayed().then((invalidValueErrorMessage) => {
             expect(invalidValueErrorMessage).toBe(true);
         })
     })
 
-    it('Test 3 - ensure that correct error message is displayed when "Discount Multiplier" is set to -1', async () => {
+    it('Test03 - ensure that correct error message is displayed when "Discount Multiplier" is set to -1', async () => {
         const errorMessageText = await pricedItemsPage.getErrorMessageText();
         expect(errorMessageText).toEqual('Discount multiplier must be a number greater than or equal to 0');
     })
 
-    it('Test 4 - ensure that "Discount Multiplier" edit can be cancelled when set to -1', async () => {
+    it('Test04 - ensure that "Discount Multiplier" edit can be cancelled when set to -1', async () => {
         pricedItemsPage.clickCancelChangesIcon();
         const displayedDiscountMultiplier = await pricedItemsPage.getRequiredCellValue(0, PricedItemsGridColumns.DiscountMultiplier);
         expect(displayedDiscountMultiplier).toEqual('1.000');
     })
 
-    it('Test 5 - ensure that "Discount Multiplier" is blank when list price is 0', async () => {
+    it('Test05 - ensure that "Discount Multiplier" is blank when list price is 0', async () => {
         const displayedDiscountMultiplier = await pricedItemsPage.getRequiredCellValue(2, PricedItemsGridColumns.DiscountMultiplier);
         expect(displayedDiscountMultiplier).toEqual('');
     })
 
-    it('Test 6 - ensure that "Discount Multiplier" grid cell is not editable when list price is 0', async () => {
+    it('Test06 - ensure that "Discount Multiplier" grid cell is not editable when list price is 0', async () => {
         pricedItemsPage.isGridCellEditable(2, PricedItemsGridColumns.DiscountMultiplier).then((gridCellIsEditable) => {
             expect(gridCellIsEditable).toBe(false);
         })
     })
 
-    it('Test 7 - ensure that discount multiplier grid cell is highlighted when discount multiplier is changed', async () => {
+    it('Test07 - ensure that discount multiplier grid cell is highlighted when discount multiplier is changed', async () => {
         await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.DiscountMultiplier, '9.99');
         expect(pricedItemsPage.isCorrectTextColorDisplayedForCellValue(1, PricedItemsGridColumns.DiscountMultiplier)).toBeTruthy();
     })

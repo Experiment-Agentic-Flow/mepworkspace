@@ -8,7 +8,7 @@ import { TextInputErrorComponent } from '../../common/textinput/TextInputErrorCo
 import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
 import { Store, StoreModule } from '@ngrx/store';
-import { MatIconModule } from '@angular/material';
+import { MatIconModule } from '@angular/material/icon';
 import { CosttypesettingsFacade } from '@hcworkspace/twine-persist';
 import { of } from 'rxjs';
 

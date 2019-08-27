@@ -1,5 +1,5 @@
 <!-- ValidateDataBlur has problem referencing comboBoxCostType which is undefined yet: -->
-<div [ngClass]="costType.isNewCostType ? 'row-header-new' : 'row-header'"  (focusout)="ValidateDataBlur($event,textCostCategory,bsComboBoxCostType)">
+<div [ngClass]="costType.isNewCostType ? 'row-header-new' : 'row-header'"  (focusout)="validateDataBlur($event,textCostCategory,bsComboBoxCostType)">
     <div class="row align-items-center w-100 ml-0" 
          style="height: 56px; font-size: 14px; border-bottom: 1px solid #E2E2E7;">    
       <div class="col-4" style="width: 294px; padding-left: 3rem;" [ngClass]= "isEnabled?'disabledExistingRows':'enabledExistingDiv'">
@@ -13,7 +13,7 @@
                     [cssBorderBottom]="borderBottom"
                     [title]="toolTipCostTypeName"
                     [isCssNoBorder]="true"
-                    [escapeKeyReverts]="true"
+                    (keyup)="onTabEsc($event)"            
                     (editingComplete)="applyNameChanges()"
                     data-role="tagsinput">
         </text-input> 
@@ -36,7 +36,7 @@
                      [cssBorderBottom]="borderBottom"
                      [isErrorchangeStyle]="true"
                      textAlign="left"
-                     (OnFocusOutEvent)="applyNameChanges()" (OnValidateSelectedValue)="validateCostTypeOrder($event)">
+                     (OnFocusOutEvent)="applyNameChanges()" (OnValidateSelectedValue)="validateCostTypeCombo($event)">
           </combo-box>
           
           <!-- TODO: Handle focusout and OnItem -->
@@ -54,7 +54,7 @@
                     iconColor="#009AD9" 
                     iconSize="24px"
                     [cssBorderBottom]="borderBottom"            
-                    (OnValidateSelectedValue)="validateCostTypeOrder($event)"
+                    (OnValidateSelectedValue)="validateCostTypeCombo($event)"
                     [isChangeBackgroungColor]= "costType.isNewCostType ? '#CFE1EE' : ''">
             <!-- icon="arrow_drop_down" fontIcon="true" [disabled]="true"-->
           </bs-combo-box>

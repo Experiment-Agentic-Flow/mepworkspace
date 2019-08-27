@@ -1,7 +1,8 @@
 import { TakeoffAction, TakeoffActionTypes } from './takeoff.actions';
-import { TakeoffViewModel } from '../../takeoff/models/takeoff-model';
-import { CanvasCommand } from '../../takeoff/models/canvasCommand';
-import { AuditTrailRecord } from '../../takeoff/interfaces/canvasObjects';
+import { TakeoffViewModel } from './models/takeoff-model';
+import { CanvasCommand } from './models/canvasCommand';
+import { AuditTrailRecord } from './interfaces/canvasObjects';
+import notify from 'devextreme/ui/notify';
 
 /**
  * Interface for the 'Takeoff' data used in
@@ -27,8 +28,8 @@ export interface TakeoffState {
 }
 
 export const initialTakeoffState: TakeoffState = {
-  canvasMetrics: [],
-  auditTrail: [],
+  canvasMetrics: null,
+  auditTrail: null,
   list: [],
   canvasCommands: [],
   activeCommand: null,
@@ -58,8 +59,8 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
       state = {
         ...state,
         list: [],
-        canvasMetrics: [],
-        auditTrail: [],
+        canvasMetrics: null,
+        auditTrail: null,
         canvasCommands: [],
         activeCommand: null,
         loaded: false
@@ -182,6 +183,23 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
       const existingIdx = state.list.findIndex(x => x.itemId === action.payload.payload.groupId);
       const existingTakeoff = [...state.list];
 
+      if(existingIdx >= 0) { 
+        // This action triggers twice on deletion, once before and once after the item is deleted.  
+        // This check only displays the message once, when we have the item to be deleted info.
+        let curPayload = existingTakeoff[existingIdx].secondaryPayload;
+
+        if (curPayload) {
+          let size = curPayload.sizeId;
+          let itemName = curPayload.itemName;
+          
+          if(curPayload.type == "length"){
+            notify(size + ' ' + itemName + ' successfully removed from takeoff.', 'success', 2000);
+          }
+          else if(curPayload.type == "count"){
+            notify(itemName + ', size ' + size + ' successfully removed from takeoff.', 'success', 2000);
+          }
+        }
+      }
 
       if (existingIdx !== -1) {
         existingTakeoff.splice(existingIdx, 1);
@@ -200,6 +218,7 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
         footerPriceTotal: sumPriceTotal,
         footerLaborTotal: sumLaborTotal
       };
+      
     }
   }
   return state;
