@@ -97,6 +97,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     }
 
     useOptimize = false;
+    showOptimize = false;
 
     private initializeForNewLibrary() {
         const jobCostCategoryWbsType = this.library.wbsTypes? this.library.wbsTypes.firstOrDefault(wt => wt.isJobCostCategory) : undefined;
