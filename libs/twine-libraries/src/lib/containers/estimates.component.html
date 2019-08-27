@@ -1,17 +1,18 @@
-<div class="h-100 w-100 m-0 p-0">
-  <div id="libraries-title" class="w-100 m-0">
+<!-- Old style flex is simpler than BS 4's -->
+<div class="flexRowContainer w-100 m-0 p-0">
+  <div id="libraries-title" class="flexRowStatic m-0">
       <combo-title title="Estimates"
                    i18n-title="Estimates@@EstimatesComponent_Title"
                    isSearchIconVisible="true"
                    style="width: 100%">
       </combo-title>
   </div>
-  <div class="m-3" style="background-color: white">
-    <div style="padding: 1em; height: 65px">
+  <div class="flexRowFill flexRowContainer m-3" style="background-color: white">
+    <div class="flexRowStatic" style="padding: 1em; height: 65px">
       <primary-button style="float: right" height="40px" [text]="createEstimateText | uppercase" (onButton)="showPopup()"></primary-button>
     </div>
-    <div>
-      <!-- TODO: Sorting, or even use FlexGrid -->
+    <div class="flexRowFill est-scrollbar">
+      <!-- TODO: Sorting -->
       <div class="column-heading-row centerVertical">
         <div class="column-heading-cell" style="width: 40px">&nbsp;</div>
         <div class="column-heading-cell" style="width: 60%">Name</div>
@@ -19,21 +20,18 @@
         <div class="column-heading-cell" style="width: 20%">Last Modified</div>
         <div class="column-heading-cell" style="width: 40px">&nbsp;</div>
       </div>
-      <div class="h-100">
-        <!-- TODO: Use CdkVirtualForOf if long list -->
-        <ng-container *ngFor="let est of estimates">
-          <div class="item-row centerVertical" *ngIf="!est.isDeleted">
-            <div style="width: 40px; text-align: center">X</div>
-            <!-- TODO: TI to edit name? -->
-            <div style="width: 60%" (click)="navigateToEstimate(est.id)">{{est.name}}</div>
-            <div style="width: 20%" (click)="navigateToEstimate(est.id)">{{est.lastModifiedBy}}</div>
-            <div style="width: 20%" (click)="navigateToEstimate(est.id)">{{est.lastModified | date: dateTimeFormats.mediumDate}}</div>
-            <div style="width: 40px">
-              <more-menu [items]="menuItems" (onItem)="moreClicked(est.id)"></more-menu>
-            </div>
+      <!-- Scrolling performance is still good even w/ 300 rows (perhaps because each's controls are simple), hence may not need virtualization -->
+      <ng-container *ngFor="let est of estimates">
+        <div class="est-row centerVertical" *ngIf="!est.isDeleted">
+          <div style="width: 40px; text-align: center">X</div>
+          <div style="width: 60%" (click)="navigateToEstimate(est.id)">{{est.name}}</div>
+          <div style="width: 20%" (click)="navigateToEstimate(est.id)">{{est.lastModifiedBy}}</div>
+          <div style="width: 20%" (click)="navigateToEstimate(est.id)">{{est.lastModified | date: dateTimeFormats.mediumDate}}</div>
+          <div style="width: 40px">
+            <more-menu [items]="menuItems" (onItem)="moreClicked(est.id)"></more-menu>
           </div>
-        </ng-container>
-      </div>
+        </div>
+      </ng-container>
     </div>
   </div>
 </div>
