@@ -4,7 +4,7 @@
     <!-- <div class="col-auto h-100" [ngStyle]="{'padding-left': getPaddingBasedOnLevels(level.levelNo)+'px'}"></div> -->
 
     <div class="col h-100">
-      <wbs-item-row
+      <wbs-item-row 
         class="w-100"
         [id]="'wbs-item-row-' + level.name"
         [wbsLevel]="level"
@@ -14,6 +14,7 @@
         (onMoreMenu)="moreClicked($event, level)"
         (childLevels)="childLevelsEventHander($event, level)"
         (isRowAdded)="isAdded($event)"
+        [isDisabled]="level.isNewParentWbs? !level.isNewParentWbs:disableExistingRows"
       >
       </wbs-item-row>
     </div>

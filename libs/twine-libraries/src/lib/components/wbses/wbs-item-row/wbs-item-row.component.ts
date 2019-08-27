@@ -18,6 +18,7 @@ import { Guid } from 'guid-typescript';
 export class WbsItemRowComponent implements OnInit {
   @Input() moreMenuItems: DropdownItem[];
   @Input() hierarchyCount: number;
+  @Input() isDisabled: boolean;
   // wbs type
   @Input() wbsType: WbsVM;
   @Input() wbsLevel;
