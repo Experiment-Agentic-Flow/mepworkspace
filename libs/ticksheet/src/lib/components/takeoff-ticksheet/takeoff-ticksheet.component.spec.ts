@@ -376,6 +376,18 @@ describe('TakeoffTicksheetComponent', () => {
     expect(mockEl.selectionEnd).toEqual(8);
   });
 
+  it('should search for both product and item description', () => {
+    var itemMock = {
+      product: "Pipe",
+      itemName: "This is actually an elbow"
+    };
+    const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+
+    expect(subject.itemCustomSearch('pipe', itemMock)).toBeTruthy();
+    expect(subject.itemCustomSearch('elbow', itemMock)).toBeTruthy();
+    expect(subject.itemCustomSearch('zzzzz', itemMock)).toBeFalsy();
+  });
+
   describe('isStartTakeoffAllowed$', () => {
     it('should emit true when in fullscreen takeoff', () => {
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
