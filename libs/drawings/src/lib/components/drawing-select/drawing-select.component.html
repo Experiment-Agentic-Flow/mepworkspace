@@ -8,7 +8,6 @@
     </ng-template>
 
     <ng-template ng-footer-tmp data-test="footer-template">
-
       <div *ngIf="showUploadDrawing$ | async" style="text-align: left" data-test="upload-drawing" id="upload-drawing">
         <a [routerLink]="" (click)="onUploadNewDrawing($event)">Upload new drawing</a>
       </div>
