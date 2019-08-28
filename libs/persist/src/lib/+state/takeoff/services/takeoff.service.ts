@@ -1,4 +1,3 @@
-
 import { Injectable, Inject } from '@angular/core';
 import { CANVAS_OBJECT_GROUP_TYPE } from '../interfaces/canvasObjects';
 import { Observable, of } from 'rxjs';
@@ -7,6 +6,7 @@ import { catchError } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
 import { PersistConfig } from '../../../config/models/PersistConfig';
+import { TakeoffDataModel, TakeoffView } from '../models/takeoff-model';
 
 @Injectable({
   providedIn: 'root'
@@ -14,22 +14,26 @@ import { PersistConfig } from '../../../config/models/PersistConfig';
 export class TakeoffService {
   constructor(@Inject(PersistConfigService) public env: PersistConfig, private httpClient: HttpClient, private logsFacade: LogsFacade) {}
 
-  getAllTakeoffByDrawingId(drawingId): Observable<any[]> {
+  //devnote: retired from ticksheet use in favor of getAllTakeoffRecordsByDrawingId but still called elsewhere
+  getAllTakeoffByDrawingId(drawingId): Observable<TakeoffDataModel[]> {
     return this.httpClient
-      .get<any[]>(this.env.takeoffURI + '/takeoff/' + drawingId)
+      .get<TakeoffDataModel[]>(this.env.takeoffURI + '/takeoff/' + drawingId)
       .pipe(catchError(this.handleError('getAllTakeoffByDrawingId', [])));
   }
 
-  saveTakeoff(takeoff): Observable<any> {
-    return this.httpClient
-      .put(this.env.takeoffURI + '/takeoff/', takeoff)
-      .pipe(catchError(this.handleError('saveTakeoff', [])));
+
+  getAllTakeoffRecordsByDrawingId(drawingId): Observable<TakeoffView> {
+    return this.httpClient.get<TakeoffView>(this.env.takeoffURI + '/takeoff/records/' + drawingId);
   }
 
-  deleteTakeoffByGroupId(drawingId, groupId): Observable<any> {
+  saveTakeoffRecords(takeoff): Observable<TakeoffView> {
     return this.httpClient
-      .delete(this.env.takeoffURI + '/takeoff/' + drawingId + '/' + groupId)
-      .pipe(catchError(this.handleError('deleteTakeoffById', [])));
+      .put<TakeoffView>(this.env.takeoffURI + '/takeoff/records', takeoff);
+  }
+
+  deleteTakeoffByGroupId(drawingId, groupId): Observable<TakeoffView> {
+    return this.httpClient
+      .delete<TakeoffView>(this.env.takeoffURI + '/takeoff/records/' + drawingId + '/' + groupId);
   }
 
   changeTakeoffScaleByDrawingId(drawingId, scale): Observable<any> {
@@ -38,7 +42,7 @@ export class TakeoffService {
     scale.screenLength = parseFloat(scale.screenLength);
     scale.drawingLength = parseFloat(scale.drawingLength);
     return this.httpClient
-      .post(this.env.takeoffURI + '/takeoff/scale/' + drawingId, scale)
+      .post(this.env.takeoffURI + '/takeoff/recordsscale/' + drawingId, scale)
       .pipe(catchError(this.handleError('getAllTakeoffByDrawingId', [])));
   }
 
