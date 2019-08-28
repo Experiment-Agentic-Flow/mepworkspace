@@ -38,13 +38,13 @@
     <div class="col-1"></div>
   </div>
 
-  <div class="scroll-bar-wrap" tabindex="-1">
-    <div class="scroll-box">
+  <div  class="scroll-bar-wrap" tabindex="-1">
+    <div #scroll class="scroll-box" >
       <div class="align-items-center" *ngFor="let x of libraryTypes">
-        <div class="row"
-          style="background-color:white;margin-left: 0px;margin-right: 0px;height: 48px;font-size:14px;border-bottom: 1px solid #E2E2E7; ">
+        <div class="row" [id]="'name-' + x.type" (click)="status(x)"
+          style="background-color:white;margin-left: 0px;margin-right: 0px;height: 48px;font-size:14px;border-bottom: 1px solid #E2E2E7;cursor: pointer; ">
           <span class="centerVertical" style="padding: 10px; float: right">
-            <icon-button fontIcon="true" id="grid-icon-button" (onButton)="x.status = !x.status" icon="chevron_right"
+            <icon-button fontIcon="true" id="grid-icon-button"  icon="chevron_right"
               [pressed]="!x.status" pressedIcon="chevron_down" [shouldShowCircle]="true" style="position: relative">
             </icon-button>
           </span>
@@ -52,7 +52,7 @@
             {{ x.name }}
           </div>
           <div class="col-2" style="margin-top:14px;"></div>
-          <div class="col-3" style="margin-top:14px;">Jan 28 2019 11:45 AM</div>
+          <div class="col-3" style="margin-top:14px;"></div>
           <div class="col-2" style="margin-top:14px;"></div>
           <div class="col-1" style="margin-top:14px;"></div>
         </div>
