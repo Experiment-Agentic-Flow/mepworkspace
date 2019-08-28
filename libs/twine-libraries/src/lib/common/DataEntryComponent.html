@@ -1,5 +1,8 @@
 <div *ngIf="isTextInput" [style.width]="logic.width" class="data-ctrl">
-    <text-input id="{{id}}"
+    <span *ngIf="useOptimize && !active" class="data-span" [ngClass]="{'data-holder': !logic.textInputLogic.value}">
+        {{logic.textInputLogic.hasValue? logic.textInputLogic.value : logic.label}}
+    </span>
+    <text-input id="{{id}}" *ngIf="!useOptimize || active"
                 [textInput]="logic.textInputLogic"
                 [alwaysShowLabel]="logic.alwaysShowLabel"
                 [disabled]="isLocked"
@@ -13,7 +16,6 @@
                 [restoreFocusOnError]="logic.textInputRestoreFocusOnError"
                 (editingComplete)="logic.onEditCompleted(id, $event)"
                 (onFocusEvent)="onFocusEvent.next()">
-
     </text-input>
 </div>
 <!-- TODO: restore autocomplete
@@ -33,38 +35,27 @@
 </div>
 -->
 <div *ngIf="isComboBox" [style.width]="logic.width" class="data-ctrl">
-    <input-label *ngIf="logic.alwaysShowLabel" [label]="logic.label" inputId="{{id}}" [hasValue]="logic.hasValue" [alwaysShowLabel]="logic.alwaysShowLabel"></input-label>
-    <div class="combo-box">
-        <combo-box *ngIf="!useBsCombo"
-                   id="{{id}}"
-                   magicLabelHack="{{id}}-Label"
-                   [includeMagicLabel]="logic.includeMagicLabel"
-                   [alwaysShowLabel]="logic.alwaysShowLabel"
-                   [label]="logic.label"
-                   [placeHolder]="logic.showPlaceholders ? logic.label : ''"
-                   fontIcon="true"
-                   [icon]="'arrow_drop_down'"
-                   [textAlign]="left"
-                   [source]="logic.comboBoxSource"
-                   [selectedValue]="logic.comboBoxSelectedId"
-                   (onSelected)="logic.onComboChanged($event)">
-        </combo-box>
-        
-        <bs-combo-box *ngIf="useBsCombo"
-                    [placeholder]="logic.showPlaceholders ? logic.label : ''"
-                    fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px"
-                    height="32px" width="100%" menuWidth="100%"
-                    [itemsSource]="logic.comboBoxSource" [selectedValue]="logic.comboBoxSelectedId"
-                    (onItem)="logic.onComboChanged({'id': $event})">
-                    <!-- [disabled]="true" -->
-        </bs-combo-box>
-    </div>
+    <span *ngIf="useOptimize && !active" class="data-combo" [ngClass]="{'data-holder': !logic.comboBoxSelectedId}">{{logic.comboBoxText}}</span>
+    <ng-container *ngIf="!useOptimize || active">
+        <input-label *ngIf="logic.alwaysShowLabel" [label]="logic.label" inputId="{{id}}" [hasValue]="logic.hasValue" [alwaysShowLabel]="logic.alwaysShowLabel"></input-label>
+        <div class="combo-box">
+            <bs-combo-box 
+                        [placeholder]="logic.showPlaceholders ? logic.label : ''"
+                        fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px"
+                        height="32px" width="100%" menuWidth="100%"
+                        [itemsSource]="logic.comboBoxSource" [selectedValue]="logic.comboBoxSelectedId"
+                        (onItem)="logic.onComboChanged({'id': $event})">
+            </bs-combo-box>
+        </div>
+    </ng-container>
 </div>
 <!--When we have a checkboxComboBox, change this component out-->
 <div *ngIf="isCheckBoxComboBox" [style.width]="logic.width" class="data-ctrl">
-    <!--<label *ngIf="includeMagicLabel" id="{{id}}-Label" for="{{id}}" class="field-name">{{logic.label}}</label>-->
-    <input-label *ngIf="logic.alwaysShowLabel" [label]="logic.label" inputId="{{id}}" [hasValue]="logic.hasValue" [alwaysShowLabel]="logic.alwaysShowLabel"></input-label>
-    <div class="combo-box">
+    <!--<label *ngIf="includeMagicLabel" id="{{id}}-Label" for="{{id}}" class="field-name">{{logic.label}}</label> -->
+    <span *ngIf="useOptimize && !active" class="data-combo" [ngClass]="{'data-holder': !logic.checkBoxComboBoxSelectedIds.length}">{{logic.checkBoxComboBoxTexts}}</span>
+    
+    <div class="combo-box" *ngIf="!useOptimize || active">
+        <input-label *ngIf="logic.alwaysShowLabel" [label]="logic.label" inputId="{{id}}" [hasValue]="logic.hasValue" [alwaysShowLabel]="logic.alwaysShowLabel"></input-label>
         <check-box-combo-box id="{{id}}"
                    magicLabelHack="{{id}}-Label"
                    [includeMagicLabel]="logic.includeMagicLabel"
