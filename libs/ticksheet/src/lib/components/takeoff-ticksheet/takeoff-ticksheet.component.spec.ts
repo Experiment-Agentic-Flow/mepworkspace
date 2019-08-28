@@ -65,6 +65,7 @@ class MepDrawingScaleTestDoubleComponent {
 class NgSelectTestDoubleComponent {
   @Input() items;
   @Input() addTag;
+  @Input() searchFn;
 }
 class TickSheetStub {
   getMockItems() {
@@ -373,6 +374,18 @@ describe('TakeoffTicksheetComponent', () => {
 
     expect(mockEl.selectionStart).toEqual(0);
     expect(mockEl.selectionEnd).toEqual(8);
+  });
+
+  it('should search for both product and item description', () => {
+    var itemMock = {
+      product: "Pipe",
+      itemName: "This is actually an elbow"
+    };
+    const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+
+    expect(subject.itemCustomSearch('pipe', itemMock)).toBeTruthy();
+    expect(subject.itemCustomSearch('elbow', itemMock)).toBeTruthy();
+    expect(subject.itemCustomSearch('zzzzz', itemMock)).toBeFalsy();
   });
 
   describe('isStartTakeoffAllowed$', () => {
