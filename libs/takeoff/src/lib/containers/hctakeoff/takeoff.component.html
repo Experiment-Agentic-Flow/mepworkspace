@@ -76,13 +76,13 @@
 
 <!-- Edit Scale -->
 <div *ngIf="activeDrawing?.scaleId && activeDrawing?.scaleId != 'Not Set' && editActiveScale"
-  class="card shadow fixed-bottom-left-panel">
+  class="card shadow fixed-bottom-left-panel edit-scale-card">
   <div class="card-body">
     <div class="row">
       <div class="col text-right">
-        <button id="btnCancelActiveScaleEdit2" class="btn btn-link btn-close" (click)="editActiveScale = false">
+        <div id="btnCancelActiveScaleEdit2" class="edit-scale-close" (click)="editActiveScale = false">
           X
-        </button>
+        </div>
       </div>
     </div>
     <div class="row">
@@ -104,17 +104,17 @@
 <div class="footer" [ngClass]="{ 'left-panel-padding' : collapseVisible }">
   <div class="ticksheet-footer-controls">
     <div class="control-section">
-      <div class="inner-container grey-border-right">
+      <div class="inner-container grey-border-right" style="height:100%;">
         <div class="control-section-title">Scale</div>
         <strong>{{ activeScale?.name }}</strong>
-        <button id="btnEditActiveScale" *ngIf="activeDrawing?.scaleId != 'Not Set' && !editActiveScale"
-          class="btn btn-link" (click)="editActiveScale = true">
-          Edit scale
-        </button>
-        <button id="btnCancelActiveScaleEdit" *ngIf="activeDrawing?.scaleId && editActiveScale" class="btn btn-link"
+        <div id="btnEditActiveScale" *ngIf="activeDrawing?.scaleId != 'Not Set' && !editActiveScale"
+          class="clickable-text scale-edit" (click)="editActiveScale = true">
+          Edit
+        </div>
+        <div id="btnCancelActiveScaleEdit" *ngIf="activeDrawing?.scaleId && editActiveScale" class="clickable-text scale-edit"
           (click)="editActiveScale = false">
           Cancel
-        </button>
+        </div>
       </div>
     </div>
     <div class="control-section">
