@@ -20,7 +20,7 @@ export class MessageAlertComponent implements OnDestroy {
     public translate: TranslateService,
     private service: ErrorHandlerService
   ) {
-    this.toRedirectUrl = window.location.origin;
+    this.toRedirectUrl = window.location.href;
     translate.addLangs(['en']);
     translate.setDefaultLang('en');
     const browserLang = translate.getBrowserLang();
