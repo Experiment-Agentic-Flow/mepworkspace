@@ -19,6 +19,7 @@ import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent"
 import { FieldUtils } from "../../../utils/fieldutils/fieldutils";
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { CostDto } from "apps/twineui/src/app/dto/cost";
+import { ItemDto } from "apps/twineui/src/app/dto/item";
 
 @Component({
     selector: "items-container",
@@ -68,6 +69,35 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         private readonly snackbarService: SnackbarService) {
         this.rowHelper.reset();
     }
+
+    // Experiment; remove when done
+    generateItems(num: number) {
+        if (num == 0) return;
+        this.library.items.clear();
+
+        let digits = 3;
+        if (num == 1000) {
+            digits = 4;
+        } else if (num == 10000) {
+            digits = 5;
+        }
+
+        for (let i = 0; i < num; i++) {
+            let code = this.padDigits(i + 1, digits);
+            let item = new ItemDto();
+            item.id = item.code = code;
+            item.libraryId = this.library.id;
+            this.library.items.push(Item.fromDto(item, undefined, undefined, undefined, undefined));
+        }
+        this.buildItemRows(this.library.items);
+    }
+
+    private padDigits(num: number, digits: number) {
+        return Array(Math.max(digits - String(num).length + 1, 0)).join('0') + num;
+    }
+
+    useOptimize = false;
+    showOptimize = false;
 
     private initializeForNewLibrary() {
         const jobCostCategoryWbsType = this.library.wbsTypes? this.library.wbsTypes.firstOrDefault(wt => wt.isJobCostCategory) : undefined;
