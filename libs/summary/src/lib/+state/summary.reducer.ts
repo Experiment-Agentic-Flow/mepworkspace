@@ -188,9 +188,11 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
       break;
     }
     case ROUTER_NAVIGATED: {
-      state = {
-        ...state,
-        priceUpdateStatus: PriceUpdateStatus.Undefined
+      if (state.priceUpdateStatus!==PriceUpdateStatus.Undefined) {
+        state = {
+          ...state,
+          priceUpdateStatus: PriceUpdateStatus.Undefined
+        }
       }
     }
   }
