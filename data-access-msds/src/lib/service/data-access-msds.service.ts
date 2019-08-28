@@ -78,6 +78,19 @@ export class DataAccessMsdsService {
 
   constructor(private readonly httpClient: HttpClient) {}
 
+  getDiameters(category: string, manufacturer: string): Observable<Array<any>> {
+    const url =
+      `${this.baseUrl}ComponentCollections/list?CurrentPage=${
+        this.firstPage
+      }&ItemsOnPage=${
+        this.maxStep
+      }&Fields=attributeSets.catalogArticle.data.Diameter1,item.data.category&Filters=` +
+      encodeURIComponent(
+        `item.data.category="${category.toUpperCase()}"&&item.data.manufacturer="${manufacturer}"`
+      );
+    return this.getBatchData(url);
+  }
+
   /**
    *
    * Gets filtered manufacturers  by discipline and fitting with their coresponding productlines
