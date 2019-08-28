@@ -55,6 +55,8 @@ export class CredentialService {
   }
 
 
+
+
   // placeholder for requesting a license when license server is done.
   // todo verify parameters
   private requestLicense(tenant: string, userId: string, licenseKey: string) {

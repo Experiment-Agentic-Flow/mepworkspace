@@ -7,7 +7,9 @@ export class TextButton extends BaseButton {
 
     // Optional
     @Input() disabled: boolean;
+    @Input() borderRadius: string
+
     // Since primary and secondary buttons have certain size, these allow caller to overwrite the size, which can't be done using class on buttons.
     @Input() width: string;
-    @Input() height = "2.5em";
+    @Input() height: string;
 }

@@ -1,6 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { CloseoutFacade, MaterialPricingModel } from '@hcworkspace/persist';
-import { takeWhile } from 'rxjs/operators';
+import { MaterialPricingModel } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-finalmaterialcalculator',
@@ -10,7 +9,7 @@ import { takeWhile } from 'rxjs/operators';
 export class FinalmaterialcalculatorComponent implements OnInit {
   @Input() materialPricingModel: MaterialPricingModel;
   @Output() materialChanged: EventEmitter<MaterialPricingModel> = new EventEmitter();
-
+  
   constructor() { }
 
   ngOnInit() {

@@ -12,12 +12,12 @@ import { ProjectClientServiceClient } from "./serviceClients/ProjectClientServic
 import { ActivityServiceClient } from "./serviceClients/ActivityServiceClient";
 import { ConnectFolderItemDto } from "./dto/ConnectFolderItem"
 import { ConnectFolderItemWrapper, FolderLogic } from "./FolderLogic"
-import { LocalizationManager } from "../../common/localization/LocalizationManager"
+import { LocalizationManager } from "../../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager"
 import { ActivityFeedDto} from "../../common/dto/ActivityFeed";
 import { ActivityFeedsByRange } from "./ActivityFeedsByRange"
 import { ActivityFeedUtils } from "./ActivityFeedUtils"
 import { NomenclatureManager, NomenclatureItems } from "../../common/localization/NomenclatureManager"
-import { DateTimeFormats } from "../../common/localization/DateTimeFormats"
+import { DateTimeFormats } from "../../../../../libs/twine-libraries/src/lib/common/localization/DateTimeFormats"
 import { DropdownItem } from "../../common/components/BaseDropdown";
 import { LegacyTwineConfigService, LegacyTwineConfig } from "../../legacyTwineConfig";
 

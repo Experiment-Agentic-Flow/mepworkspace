@@ -4,19 +4,19 @@ import { DropdownItem } from "../common/components/BaseDropdown";
 import { ErrorMessagesComponent } from "../common/components/ErrorMessagesComponent";
 import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
 import { TextInputLogic } from "../common/components/TextInputLogic";
-import { WaitingTextLogic } from "../common/components/WaitingTextLogic";
+import { WaitingTextLogic } from "../../../../libs/twine-libraries/src/lib/common/WaitingTextLogic";
 import { RoleDto } from "../common/dto/Role";
 import { NomenclatureItems, NomenclatureManager } from "../common/localization/NomenclatureManager";
 import { RoleServiceClient } from "../common/serviceClients/RoleServiceClient";
-import { SnackbarEntryActionType, SnackbarEntryMessageType } from "../common/snackbar/SnackbarEntry";
-import { SnackbarService } from "../common/snackbar/SnackbarService";
+import { SnackbarEntryActionType, SnackbarEntryMessageType } from "../../../../libs/twine-libraries/src/lib/common/snackbar/SnackbarEntry";
+import { SnackbarService } from "../../../../libs/twine-libraries/src/lib/common/snackbar/SnackbarService";
 import { throwError } from "rxjs";
 import { catchError } from "rxjs/operators";
 import { Permission } from "./Permission";
 import { PermissionGroup } from "./PermissionGroup";
 import { Role } from "./Role";
 import { RoleHelper, AdminRowColors } from "./RoleHelper";
-import { LocalizationManager } from "../common/localization/LocalizationManager";
+import { LocalizationManager } from "../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager";
 
 // [] is required in selector for the component to be used as table row
 @Component({
@@ -30,7 +30,7 @@ import { LocalizationManager } from "../common/localization/LocalizationManager"
 export class RoleRowComponent implements OnInit {
     static readonly constRouter = "roles";
 
-    @ViewChild(ErrorMessagesComponent) errorMessagesComponent: ErrorMessagesComponent;
+    @ViewChild(ErrorMessagesComponent, { static: false }) errorMessagesComponent: ErrorMessagesComponent;
 
     @Input() permissionGroups: PermissionGroup[];
     @Input() role: Role;

@@ -4,6 +4,14 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FinalrentalequipmentComponent } from './finalrentalequipment.component';
 import { CloseoutFacade, RentalEquipmentPricingModel } from '@hcworkspace/persist';
 import { of } from 'rxjs';
+import { Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
+
+class MockRouter {
+  navigate() {}
+}
+
+const mockRouter = new MockRouter();
 
 describe('FinalrentalequipmentComponent', () => {
   let component: FinalrentalequipmentComponent;
@@ -14,10 +22,11 @@ describe('FinalrentalequipmentComponent', () => {
   }
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule, HttpClientTestingModule],
+      imports: [DevextremeTestDoublesModule, HttpClientTestingModule, RouterTestingModule],
       declarations: [ FinalrentalequipmentComponent ],
       providers: [
-        {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub}
+        {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub},
+        { provide: Router, useValue: mockRouter }
       ]
     })
     .compileComponents();
@@ -38,5 +47,34 @@ describe('FinalrentalequipmentComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should navigate correctly with onViewRentalEquipment', () => {
+    spyOn(mockRouter, 'navigate');
+
+    component.onViewRentalEquipment();
+
+    expect(mockRouter.navigate).toHaveBeenCalled();
+  });
+
+  it('should emit with onDataChange call', () => {
+    spyOn(component.rentalEquipmentChanged, 'emit');
+    component.onDataChange({});
+    expect(component.rentalEquipmentChanged.emit).toHaveBeenCalled();
+  });
+
+  it('should select all input with focusInAction', () => {
+
+    // Building out mock elements since the DevExtreme stuff is populated async
+    const mockParentEl = document.createElement("div");
+    const mockEl = document.createElement("input");
+    mockEl.className = "dx-texteditor-input";
+    mockEl.value = "testword";
+    mockParentEl.appendChild(mockEl);
+
+    component.onFocusInAction({element: mockParentEl});
+
+    expect(mockEl.selectionStart).toEqual(0);
+    expect(mockEl.selectionEnd).toEqual(8);
   });
 });

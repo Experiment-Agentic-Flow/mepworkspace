@@ -9,17 +9,14 @@ import { of } from 'rxjs';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { hot } from 'jasmine-marbles';
+import { LogsFacade } from '@hcworkspace/logger';
 
 describe('NewestimateComponent', () => {
   let component: NewestimateComponent;
   let fixture: ComponentFixture<NewestimateComponent>;
 
   beforeEach(async(() => {
-    const storeStub = {
-      select() { return of(); },
-      pipe() {},
-      dispatch() {}
-    }
+    
     const estimateFacadeStub = {
       allEstimates$: of([]),
       loaded$: of( ),
@@ -32,8 +29,8 @@ describe('NewestimateComponent', () => {
       declarations: [ NewestimateComponent ],
       providers: [
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
-        {provide: PersistConfigService, useValue: {}},
-        { provide: Store, useFactory: () => storeStub }
+        { provide: PersistConfigService, useValue: {} },
+        { provide: LogsFacade, useValue: {} }
       ]
     }).compileComponents();
   }));
@@ -60,7 +57,10 @@ describe('NewestimateComponent', () => {
       createdDate: null,
       firstDrawingThumbUri: 'string',
       measurementSystem: null,
-      laborUnits: null
+      laborUnits: null,
+      priceUpdateAvailable: false,
+      datePriceUpdateAvailable: new Date(),
+      physicalDrawings: []
     };
 
     const allEstimates = [est];
@@ -79,6 +79,41 @@ describe('NewestimateComponent', () => {
     expect(res).toBeTruthy();
   }));
 
+
+  it('should validate CallBack Estimate name Not Taken', async( () => {
+    const est : Estimate = {
+      id: 'abc',
+      name: 'def',
+      isDeleted: false,
+      projectId: '',
+      estimateid: 'string',   // the end user creates this value, it's for their use only and is not to be confused with a hcui identifier
+      estimatorName: 'string',
+      dueDate: null,
+      createdDate: null,
+      firstDrawingThumbUri: 'string',
+      measurementSystem: null,
+      laborUnits: null,
+      priceUpdateAvailable: false,
+      datePriceUpdateAvailable: new Date(),
+      physicalDrawings: []
+    };
+
+    const allEstimates = [est];
+    
+    component.alive = true;
+    const facadeStub = TestBed.get(EstimatesFacade);
+
+    const loadedHot = hot('-a', {a: true});
+    spyOn(facadeStub, 'loaded$').and.returnValue(loadedHot);
+
+    const estimatesHot = hot('-a', {a: allEstimates});
+    spyOn(facadeStub, 'allEstimates$').and.returnValue(estimatesHot);
+
+    const res =  component.validateCallBackEstimateNameNotTaken( {isValid: true, value: 'ekp' });
+    fixture.detectChanges();
+    expect(res).toBeTruthy();
+  }));
+
   it('should create estimate on Form Submit', () => {
 
     component.estimateViewModel = new EstimateViewModel('smokey');
@@ -87,6 +122,9 @@ describe('NewestimateComponent', () => {
 
     const estimateFacadeStub = TestBed.get(EstimatesFacade);
     const newEstimateSpy = spyOn(estimateFacadeStub, 'createEstimate').and.callThrough();
+
+    const logsFacadeStub = TestBed.get(LogsFacade);
+    logsFacadeStub.saveLog = () => {}
 
     component.onFormSubmit({preventDefault: function(){}});
 

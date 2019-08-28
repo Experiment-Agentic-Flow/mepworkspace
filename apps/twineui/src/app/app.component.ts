@@ -23,17 +23,17 @@ export class AppComponent implements OnInit {
     private readonly store: Store<AppState>
     ) {
 
-    this.router.events
-      .pipe(filter(event => event instanceof NavigationEnd))
-      .subscribe((event: NavigationEnd) => {
-       this.showVerticalMenu = false;
-       this.isModal = false;
-       AppComponent.modalPaths.forEach(path => {
-        if (event.url.indexOf(path) !== -1) {
-            this.isModal = true;
-            return;
-        }
-    });
+      this.router.events
+        .pipe(filter(event => event instanceof NavigationEnd))
+        .subscribe((event: NavigationEnd) => {
+        this.showVerticalMenu = false;
+        this.isModal = false;
+        AppComponent.modalPaths.forEach(path => {
+          if (event.url.indexOf(path) !== -1) {
+              this.isModal = true;
+              return;
+          }
+        });
       });
   }
 
@@ -48,7 +48,7 @@ export class AppComponent implements OnInit {
     this.menuItems = [
       { text: 'Dashboard', link: '/dashboard', dataTest: 'drawings-link' },
       { text: 'Projects', link: '/dashboard', dataTest: 'systems-link' },
-      { text: 'Estimates', link: '/dashboard', dataTest: 'takeoff-link' },
+      { text: 'Estimates', link: '/estimates', dataTest: 'takeoff-link' },
       { text: 'Libraries', link: '/libraries', dataTest: 'ticksheet-link' },
       { text: 'Settings', link: '/dashboard', dataTest: 'summary-link' }
     ];
@@ -60,6 +60,6 @@ export class AppComponent implements OnInit {
 
   isModal = false;
 
-    // This module's modal paths
-    private static modalPaths = ["libraries/costs/create"];
+  // This module's modal paths
+  private static modalPaths = ["libraries/costs/create", "libraries/wbs/create"];
 }

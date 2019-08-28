@@ -34,7 +34,7 @@ export class GetabComponent implements OnInit, OnDestroy {
   };
   public dataSource$: Observable<DataSource>;
   private readonly keyFieldName = 'id';
-  @ViewChild('gridContainerGeneralExpense') generalExpenseDataGrid;
+  @ViewChild('gridContainerGeneralExpense', { static: true }) generalExpenseDataGrid;
   added = false;
   gridRowLength: number;
   constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string) { }
@@ -108,12 +108,6 @@ export class GetabComponent implements OnInit, OnDestroy {
     this.updatedGeneralExpensePayload.generalExpenseList.push(this.newGeneralExpense);
     this.saveGeneralExpense.emit(this.updatedGeneralExpensePayload);
     this.added = true;
-  }
-
-  onCellPrepared(e) {
-    if (e.rowType === 'data' && (e.column.dataField === 'initialTotal' || e.column.dataField === 'adjustedTotal')) {
-      e.cellElement.bgColor = '#f7f8fa';
-    }
   }
 
   onEditorPreparing(e) {

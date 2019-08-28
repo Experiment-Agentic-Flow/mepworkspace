@@ -2,11 +2,12 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ManagePartsComponent } from './manage-parts.component';
 import { Component, Input } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { PersistConfigService, PickListViewModel, MeasurementSystem } from '@hcworkspace/persist';
+import { PersistConfigService, PickListViewModel, MeasurementSystem, SystemOrder } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CommonModule } from '@angular/common';
 import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { LogsFacade } from '@hcworkspace/logger';
 @Component({ selector: 'mep-search-item', template: '' })
 class MepSearchItemDoubleComponent {
   @Input() system;
@@ -20,14 +21,22 @@ describe('ManagePartsComponent', () => {
   let subject: ManagePartsComponent;
   beforeEach(async(() => {
 
+    const logsFacade: LogsFacade = <any> {
+      get allLogs$() {return;},
+      loadUserLogs() {},
+      saveLog(op, msg) {}
+    }
+
+
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, CommonModule, DevextremeTestDoublesModule],
       declarations: [
-        ManagePartsComponent, MepSearchItemDoubleComponent, 
-          
+        ManagePartsComponent, MepSearchItemDoubleComponent,
+
       ],
       providers: [
-        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
+        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => { }, pipe: () => { } }) },
+        { provide: LogsFacade, useFactory: () => logsFacade},
         { provide: PersistConfigService, useValue: {} },
       ]
     }).compileComponents();
@@ -38,7 +47,15 @@ describe('ManagePartsComponent', () => {
     fixture = TestBed.createComponent(ManagePartsComponent);
     subject = fixture.componentInstance;
     subject.allpicklists = new Array<PickListViewModel>();
-    const stringOfSystems: string[] = new Array("test1", "test2", "test3", "test4");
+
+    const systemOrder: SystemOrder[] = new Array<SystemOrder>();
+    const systemOrderView: SystemOrder = {
+      systemId: null,
+      order: null
+    };
+    systemOrderView.systemId = '123';
+    systemOrderView.order = 1;
+    systemOrder.push(systemOrderView);
     subject.selectedPicklist = {
       id: '123',
       tid: '111',
@@ -48,7 +65,7 @@ describe('ManagePartsComponent', () => {
       imageBase64: null,
       estimateId: null,
       parts: null,
-      systems: stringOfSystems,
+      systemOrder: systemOrder,
       createdDate: null,
       modifiedDate: null,
       jobItem: false
@@ -80,7 +97,7 @@ describe('ManagePartsComponent', () => {
       imageBase64: null,
       estimateId: null,
       parts: null,
-      systems: stringOfSystems,
+      systemOrder: systemOrder,
       createdDate: null,
       modifiedDate: null,
       jobItem: false
@@ -97,14 +114,14 @@ describe('ManagePartsComponent', () => {
   });
 
   it('should emit on delete', () => {
-    spyOn( subject.deleteSelectedPicklist, 'emit');
+    spyOn(subject.deleteSelectedPicklist, 'emit');
     subject.deletePicklist();
     fixture.detectChanges();
     expect(subject.deleteSelectedPicklist.emit).toHaveBeenCalled();
   });
 
   it('should emit on submit', () => {
-    spyOn( subject.editSelectedPicklist, 'emit');
+    spyOn(subject.editSelectedPicklist, 'emit');
     subject.onFormSubmit();
     fixture.detectChanges();
     expect(subject.editSelectedPicklist.emit).toHaveBeenCalled();
@@ -117,14 +134,14 @@ describe('ManagePartsComponent', () => {
   });
 
   it('should emit on validate picklist not taken', () => {
-    spyOn( subject.picklistNameUniqueEmit, 'emit');
-    subject.validateCallBackPicklistNotTaken( { value: 'foo'});
+    spyOn(subject.picklistNameUniqueEmit, 'emit');
+    subject.validateCallBackPicklistNotTaken({ value: 'foo' });
     fixture.detectChanges();
     expect(subject.picklistNameUniqueEmit.emit).toHaveBeenCalled();
   });
 
   it('should turn false on cancel', () => {
-    subject.editPicklistForm = <any>{ instance: { resetValues() {}, validate() {return {isValid:true}} } };
+    subject.editPicklistForm = <any>{ instance: { resetValues() { }, validate() { return { isValid: true } } } };
     subject.cancelEditPicklistName(null);
     fixture.detectChanges();
     expect(subject.editPicklistPopupVisible).toBeFalsy();

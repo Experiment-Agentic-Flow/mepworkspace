@@ -29,6 +29,21 @@ describe('Summary Services', () => {
     expect(subject).toBeTruthy();
   });
 
+  describe('applyPricingUpdate', () => {
+    it('should call the price update endpoint with the correct estimate id.', () => {
+      const config: SummaryConfig = TestBed.get(SummaryConfig);
+      config.pricingUpdateURI = 'http://priceupdate.service';
+
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const subject: SummaryService = TestBed.get(SummaryService);
+
+      subject.applyPricingUpdate("estimate-id").subscribe();
+
+      httpTestingController.expectOne('http://priceupdate.service/PriceUpdate/estimate-id');
+    });
+  });
+
   describe('getSummary', () => {
     it('should call httpClient get with correct URL.', () => {
       const config: SummaryConfig = TestBed.get(SummaryConfig);
@@ -60,5 +75,39 @@ describe('Summary Services', () => {
 
       expect(data).toEqual(<any>{ id: 'summary-item-id' });
     });
-  })
+  });
+
+  describe('putSummary', () => {
+    it('should call httpClient get with correct URL.', () => {
+      const config: SummaryConfig = TestBed.get(SummaryConfig);
+      config.summaryURI = 'http://summary.service';
+
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const subject: SummaryService = TestBed.get(SummaryService);
+
+      subject.putSummary(<any>{ id: 'estimate-id' }).subscribe();
+
+      const req = httpTestingController.expectOne('http://summary.service/estimate-id');
+      expect(req.request.body).toEqual({ id: 'estimate-id' });
+      expect(req.request.method).toEqual('PUT');
+    });
+
+    it('should return an observable that emits.', () => {
+      const config: SummaryConfig = TestBed.get(SummaryConfig);
+      config.summaryURI = 'http://summary.service';
+
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const subject: SummaryService = TestBed.get(SummaryService);
+
+      let hasEmitted = false;
+      subject.putSummary(<any>{ id: 'estimate-id' }).subscribe(_ => hasEmitted = true);
+
+      const req = httpTestingController.expectOne('http://summary.service/estimate-id');
+      req.flush('');
+
+      expect(hasEmitted).toBeTruthy();
+    });
+  });
 });

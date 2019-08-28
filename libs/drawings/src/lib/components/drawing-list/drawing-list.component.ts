@@ -1,12 +1,14 @@
-import { Component, Input, HostListener, OnInit } from '@angular/core';
+import { Component, Input, HostListener, OnInit, ViewChild } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { DrawingListModel } from './drawing-list.model';
-import { confirm } from 'devextreme/ui/dialog';
+import { confirm, custom, alert } from 'devextreme/ui/dialog';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { Drawing } from '../../models/drawing-model';
-import { ReplaySubject, Observable, of } from 'rxjs';
-import { tap, switchMap, delay, combineLatest } from 'rxjs/operators';
+import { ReplaySubject, Observable, of, combineLatest, BehaviorSubject } from 'rxjs';
+import { tap, switchMap, delay, take } from 'rxjs/operators';
+import { FormGroup, FormControl, Validators, NgForm } from '@angular/forms';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-drawings-list',
@@ -16,53 +18,37 @@ import { tap, switchMap, delay, combineLatest } from 'rxjs/operators';
 
 export class DrawingListComponent implements OnInit {
 
-  // Purposely using replay instead of behaviour subject here due to issue with scheduler in jasmine tests, it serves the same purpose.
-  private isEditingDrawingSource: ReplaySubject<DrawingListModel> = new ReplaySubject(1);
-  private isConvertingSource: ReplaySubject<DrawingListModel[]> = new ReplaySubject(1);
-  private currentlyEditingDrawing: DrawingListModel;
+  showBusy$ = new BehaviorSubject(false);
+  currentlyEditingDrawing$: BehaviorSubject<DrawingListModel> = new BehaviorSubject(null);
+  private allDrawings$: BehaviorSubject<DrawingListModel[]> = new BehaviorSubject(null);
   private originalDrawingName: string;
-  private drawingModels: DrawingListModel[] = [];
+  drawingModels: DrawingListModel[] = [];
 
   drawingsDataSource: DataSource;
   currentlyPreviewingDrawing: DrawingListModel;
   hasImageLoaded = false;
   allowReordering$: Observable<boolean>;
 
-  constructor(private drawingsFacade: DrawingsFacade) {
+  constructor(private drawingsFacade: DrawingsFacade, private stateService: StateService) {
   }
 
   ngOnInit(): void {
-    const isEditing$ = this.isEditingDrawingSource.pipe(
-      switchMap((drawing) => of(Boolean(drawing)))
-    );
-    this.isEditingDrawingSource.next(null); // Need to provide an initial value so that there is already a value on the stream upon subscription.
-
-    const isConverting$ = this.isConvertingSource.pipe(
+    const isConverting$ = this.allDrawings$.pipe(
       switchMap(drawings => of(drawings.findIndex(x => x.isConverting) >= 0))
-      );
+    );
 
-    this.allowReordering$ = isConverting$.pipe(
-      combineLatest(isEditing$),
-      switchMap(([isConverting, isEditing])=> of(!isConverting && !isEditing)),
-      // This following relates to a user clicking on an actionable element whilst being in edit mode.
-      // Toggling this flag will cause the list immediateley re-renders the DOM items (to show/hide the move handle)
-      // as a result any click events to actionable element (edit, delete, preview) on the items will be lost.
-      // By adding the delay we allow time for that event to be registered.
-      delay(10),
+    this.allowReordering$ = combineLatest(isConverting$, this.currentlyEditingDrawing$).pipe(
+      switchMap(([isConverting, editingDrawing]) => of(!isConverting && !editingDrawing))
     );
   }
 
   @Input()
   set drawings(drawings: Drawing[]) {
 
-    if(!this.isDrawingEditValid()) this.cancelEdit(this.currentlyEditingDrawing);
-
     this.drawingModels = drawings ? drawings.map(drawing => {
       // Don't replace the currently editing drawing when the list of drawings is refreshed
-      return this.currentlyEditingDrawing && drawing.id === this.currentlyEditingDrawing.id ? this.currentlyEditingDrawing : new DrawingListModel(drawing)
+      return this.currentlyEditingDrawing$.value && drawing.id === this.currentlyEditingDrawing$.value.id ? this.currentlyEditingDrawing$.value : new DrawingListModel(drawing)
     }) : [];
-
-    this.isConvertingSource.next(this.drawingModels);
 
     this.drawingsDataSource = new DataSource({
       store: new ArrayStore({
@@ -73,10 +59,18 @@ export class DrawingListComponent implements OnInit {
         { getter: "order", desc: false }
       ]
     });
+
+    this.allDrawings$.next(this.drawingModels);
   }
 
   public previewDrawing(drawingModel: DrawingListModel) {
     this.currentlyPreviewingDrawing = drawingModel;
+  }
+
+  public onModalClick(event) {
+    if (!document.getElementById('preview-container').contains(event.target)) {
+      this.imagePopupHidden();
+    }
   }
 
   public imagePopupHidden() {
@@ -88,40 +82,18 @@ export class DrawingListComponent implements OnInit {
     this.hasImageLoaded = true;
   }
 
-  deleteDrawing(drawingId: string) {
-    const result = confirm('Are you sure want to delete the drawing?', 'Delete Drawing');
-    result.then((dialogResult) => {
-      if (dialogResult) {
-        this.drawingsFacade.deleteDrawing(drawingId);
-      }
-    })
-  }
-
-  isEditing(drawing: DrawingListModel) {
-    if (!this.currentlyEditingDrawing) { return false; }
-
-    return drawing.id === this.currentlyEditingDrawing.id;
-  }
-
   beginEdit(drawing: DrawingListModel) {
-    this.isEditingDrawingSource.next(drawing);
-    this.currentlyEditingDrawing = drawing;
+    this.currentlyEditingDrawing$.next(drawing);
     this.originalDrawingName = drawing.name;
   }
 
   cancelEdit(drawing: DrawingListModel) {
-    if (!this.currentlyEditingDrawing) { return; }
-
-    this.currentlyEditingDrawing = null;
-    this.isEditingDrawingSource.next(null);
+    this.currentlyEditingDrawing$.next(null);
     drawing.name = this.originalDrawingName;
   }
 
   acceptEdit(drawing: DrawingListModel) {
-
-    if (!this.currentlyEditingDrawing) { return; }
-    this.currentlyEditingDrawing = null;
-    this.isEditingDrawingSource.next(null);
+    this.currentlyEditingDrawing$.next(null);
 
     if (this.originalDrawingName && this.originalDrawingName.trim() !== drawing.name.trim()) {
       // The state change will cause the list to recreate all it's items (by items I mean the DOM represenation of DrawingListModels).
@@ -129,36 +101,6 @@ export class DrawingListComponent implements OnInit {
       // The delay esures that item b enters edit mode before the list is recreated.
       setTimeout(() => this.drawingsFacade.editDrawingName(drawing.id, drawing.name, this.originalDrawingName), 10);
     }
-  }
-
-  @HostListener('document:keyup', ['$event.key'])
-  handleKeyup(key: string) {
-    switch(key) {
-      case 'Enter':
-        if(!this.isDrawingEditValid()){
-          return;
-        }
-        this.acceptEdit(this.currentlyEditingDrawing);
-        break;
-      case 'Escape':
-        this.cancelEdit(this.currentlyEditingDrawing);
-        break;
-    }
-    return true;
-  }
-
-  @HostListener('document:mouseup', ["$event.target.attributes.getNamedItem('data-save')"])
-  handleMouseup(save: Attr) {
-
-    if(!this.isDrawingEditValid())
-    {
-      this.cancelEdit(this.currentlyEditingDrawing);
-      return false;
-    }
-    else if(!save || save.value !== 'false') {
-      this.acceptEdit(this.currentlyEditingDrawing);
-    }
-    return true;
   }
 
   itemReordered(e: { fromIndex: number, toIndex: number, itemData: DrawingListModel }) {
@@ -192,7 +134,31 @@ export class DrawingListComponent implements OnInit {
     this.drawingsFacade.editDrawingOrder(e.itemData.id, parseFloat(newOrder.toFixed(10)), e.itemData.order);
   }
 
-  private isDrawingEditValid() {
-    return this.currentlyEditingDrawing && this.currentlyEditingDrawing.name.trim() !== ''
+  async deleteDrawing(drawing: DrawingListModel) {
+
+    this.showBusy$.next(true);
+    const canDeleteDrawing = await this.stateService.canDeleteDrawing(drawing.id).pipe(
+      take(1),
+    ).toPromise();
+    this.showBusy$.next(false);
+
+    if(!canDeleteDrawing) {
+      alert(
+        'You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.',
+        'Remove Drawing');
+    }
+    else {
+      const confirmDelete: Promise<boolean> = custom({
+        title: "Delete drawing",
+        messageHtml: "Are you sure you want to delete the drawing \"" + drawing.name + "\" ?",
+        buttons: [
+          { text: "Cancel", onClick: () => false },
+          { text: "Delete drawing", elementAttr: { class: 'modal-delete-button' }, onClick: () => true }
+        ],
+        showTitle: true
+      }).show();
+
+      if(await confirmDelete) { this.drawingsFacade.deleteDrawing(drawing.id); }
+    }
   }
 }

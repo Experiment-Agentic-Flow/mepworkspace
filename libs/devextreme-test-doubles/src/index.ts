@@ -16,3 +16,4 @@ export * from './lib/doubles/dx-lookup.test-double';
 export * from './lib/doubles/dx-popover.test-double';
 export * from './lib/doubles/dx-list.test-double';
 export * from './lib/doubles/dx-menu.test-double';
+export * from './lib/doubles/dxo-search-editor-options';

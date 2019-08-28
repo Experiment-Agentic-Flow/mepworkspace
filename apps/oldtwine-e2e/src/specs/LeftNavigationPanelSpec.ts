@@ -3,25 +3,26 @@ import { LeftNavigationPanel } from '../pageObjects/leftNavigationPanel';
 import { LoginPage } from '../pageObjects/loginPage'
 import { DashboardPage } from '../pageObjects/dashboardPage'
 import { PrimaryProjectPage } from '../pageObjects/primaryProjectPage';
-import { SystemLevelTables } from '../pageObjects/systemLevelTable';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.util';
 import { ProjectInventory } from '../pageObjects/projectInventoryPage';
-import { AdminDashboard } from '../pageObjects/adminDashboardPage';
 import { NavigationHelper } from '../utils/navigationHelper.util';
+import { Common } from '../utils/common.util';
+import { Libraries } from '../pageObjects/librariesPage';
 
 const params = browser.params;
 const loginPage = new LoginPage();
+const common = new Common();
+const libraries = new Libraries();
 const dashboardPage = new DashboardPage();
 const browserWaitHelper = new BrowserWaitHelper();
 const leftNavigationPanel = new LeftNavigationPanel();
-const adminDashboard = new AdminDashboard();
 const projectInventory = new ProjectInventory();
 const primaryProjectPage = new PrimaryProjectPage();
-const systemLevelTables = new SystemLevelTables();
 const navigationHelper = new NavigationHelper();
+
+const jsonCostLibrarySectionData = require('../testData/costLibrarySectionData.json')
 const jsonLeftNav = require('../testData/leftNavigationPanelData.json');
 const jsonPrimaryProjectPage = require('../testData/primaryProjectPageData.json');
-const jsonSystemLevelTable = require('../testData/systemLevelTableData.json');
 const jsonDashboard = require('../testData/dashboardData.json')
 
 describe('Verify left navigation panel', () => {
@@ -31,25 +32,18 @@ describe('Verify left navigation panel', () => {
         expect(dashboardPage.dashboardHeader.isDisplayed).toBeTruthy();
     })
 
-    it('Verify the UI content of left navigation panel', () => {
-        leftNavigationPanel.verifyUXofLeftNavigationPanelMenuItems();
-        leftNavigationPanel.verifyUXofLeftNavigationPanelMenuIcons();
+    it('Verify the default UX of left navigation menu', () => {
+        leftNavigationPanel.verifyUXOfLeftNavPanelInDefaultState();
     });
 
-    it('Ensure the icons of left navigation panel are visible in collapsed state', () => {
-        leftNavigationPanel.hamburgerIcon.click();
-        leftNavigationPanel.verifyUXofLeftNavigationPanelMenuIcons();
-    });
-
-    it('Click projects from left navigation panel to navigate to all projects page', () => {
-        leftNavigationPanel.hamburgerIcon.click();
+    it('Verify that the user is able to navigate to primary projects page by clicking on menu item projects from the left navigation panel', () => {
+        common.verifyMenuIconColourInSelectedUnselectedState(leftNavigationPanel.projectsIconLeftNavMenu, jsonLeftNav.colorCode.menuIconDefaultColor);
         navigationHelper.navigateToProjectsPage();
-        adminDashboard.verifyMenuIconColourInSelectedUnselectedState(leftNavigationPanel.projectsIconLeftPanelMenu, jsonLeftNav.iconButtonColour.expectedIconColour);
-        adminDashboard.verifySelectedMenuItemBorderColour(leftNavigationPanel.leftPanelBlueBorder, jsonLeftNav.iconButtonColour.panelBorderColour);
+        common.verifyMenuIconColourInSelectedUnselectedState(leftNavigationPanel.projectsIconLeftNavMenu, jsonLeftNav.colorCode.menuIconSelectedColor);
+        common.verifySelectedMenuItemBorderColour(leftNavigationPanel.selectedMenuItemLeftBorder, jsonLeftNav.colorCode.selectedMenuItemBorderColour);
     })
 
     it('Verify whether default project is displayed under second level navigation panel', () => {
-        expect(leftNavigationPanel.secondLevelNavigationDefaultProject.isDisplayed()).toBeTruthy();
         expect(leftNavigationPanel.secondLevelNavigationDefaultProject.getText()).toBe(jsonLeftNav.secondLevelNavigationMenu.defaultProjectName);
     });
 
@@ -67,54 +61,60 @@ describe('Verify left navigation panel', () => {
 
     it('Click show more option to expand the panel and check whether show less option is displayed', () => {
         leftNavigationPanel.showMoreLessButton.click();
-        expect(leftNavigationPanel.showMoreLessButton.getText()).toBe(jsonLeftNav.secondLevelNavigationMenu.lessProjects);
+        expect(leftNavigationPanel.showMoreLessButton.getText()).toBe(jsonLeftNav.secondLevelNavigationMenu.showLess);
     });
 
     it('Click show less option to collapse the panel and check whether show more opton is displayed', () => {
         leftNavigationPanel.showMoreLessButton.click();
-        expect(leftNavigationPanel.showMoreLessButton.getText()).toBe(jsonLeftNav.secondLevelNavigationMenu.moreProjects);
+        expect(leftNavigationPanel.showMoreLessButton.getText()).toBe(jsonLeftNav.secondLevelNavigationMenu.showMore);
     });
 
-    it('Verify whether user can navigate to a respective project inventory page by clicking a project item in second level navigation panel ', () => {
-        leftNavigationPanel.secondLevelNavigationCreatedProject.click();
-        browserWaitHelper.waitForElement(projectInventory.projectInventoryCrumb);
-        expect(projectInventory.projectInventoryCrumb.getText()).toBe(jsonLeftNav.pageHeaders.inventoryPageHeader);
+    it('Verify whether the user can navigate to a respective project inventory page by clicking on the respective project from second level navigation panel', () => {
+        leftNavigationPanel.secondLevelNavigationExistingProject.getText().then((selectedProjectName) => {
+            leftNavigationPanel.secondLevelNavigationExistingProject.click();
+            browserWaitHelper.waitForTextToBePresentInElement(projectInventory.projectTitle, selectedProjectName);
+        })
     });
 
-    it('Click libraries from left navigation panel to navigate to cost libraries page', () => {
+    it('User should be able to navigate to cost libraries landing page by clicking on libraries from left navigation panel', () => {
+        common.verifyMenuIconColourInSelectedUnselectedState(leftNavigationPanel.librariesIconLeftNavMenu, jsonLeftNav.colorCode.menuIconDefaultColor);
         navigationHelper.navigateToCostLibrariesPage();
-        adminDashboard.verifyMenuIconColourInSelectedUnselectedState(leftNavigationPanel.librariesIconLeftPanelMenu, jsonLeftNav.iconButtonColour.expectedIconColour);
-        adminDashboard.verifySelectedMenuItemBorderColour(leftNavigationPanel.leftPanelBlueBorder, jsonLeftNav.iconButtonColour.panelBorderColour);
+        common.verifyMenuIconColourInSelectedUnselectedState(leftNavigationPanel.librariesIconLeftNavMenu, jsonLeftNav.colorCode.menuIconSelectedColor);
+        common.verifySelectedMenuItemBorderColour(leftNavigationPanel.selectedMenuItemLeftBorder, jsonLeftNav.colorCode.selectedMenuItemBorderColour);
     })
 
-    it('Click dashboard from left navigation panel to navigate to Dashboard page', () => {
+    it('User should be able to navigate back to dashboard page from cost libraries page', () => {
+        common.verifyMenuIconColourInSelectedUnselectedState(leftNavigationPanel.dashboardIconLeftNavMenu, jsonLeftNav.colorCode.menuIconDefaultColor);
         navigationHelper.navigateToDashboardPage();
-        adminDashboard.verifyMenuIconColourInSelectedUnselectedState(leftNavigationPanel.dashboardIconLeftPanelMenu, jsonLeftNav.iconButtonColour.expectedIconColour);
-        adminDashboard.verifySelectedMenuItemBorderColour(leftNavigationPanel.leftPanelBlueBorder, jsonLeftNav.iconButtonColour.panelBorderColour);
+        common.verifyMenuIconColourInSelectedUnselectedState(leftNavigationPanel.dashboardIconLeftNavMenu, jsonLeftNav.colorCode.menuIconSelectedColor);
+        common.verifySelectedMenuItemBorderColour(leftNavigationPanel.selectedMenuItemLeftBorder, jsonLeftNav.colorCode.selectedMenuItemBorderColour);
     })
 
-    it('Collapse the panel by clicking hamburger icon', () => {
+    it('Collapse the left panel by clicking on the hamburger icon', () => {
         leftNavigationPanel.hamburgerIcon.click();
     });
 
-    it('Navigate to cost libraries page by clicking libraries icon from the collapsed left navigation panel', () => {
-        leftNavigationPanel.librariesIconLeftPanelMenu.click();
-        expect(systemLevelTables.costLibrariesPageHeader.getText()).toBe(jsonSystemLevelTable.systemLevelTableComponents.pageHeader);
-        adminDashboard.verifyMenuIconColourInSelectedUnselectedState(leftNavigationPanel.librariesIconLeftPanelMenu, jsonLeftNav.iconButtonColour.expectedIconColour);
-        adminDashboard.verifySelectedMenuItemBorderColour(leftNavigationPanel.leftPanelBlueBorder, jsonLeftNav.iconButtonColour.panelBorderColour);
+    it('User should be able to navigate to cost libraries landing page by clicking on libraries icon from the left navigation(collapsed state)', () => {
+        common.verifyMenuIconColourInSelectedUnselectedState(leftNavigationPanel.librariesIconLeftNavMenu, jsonLeftNav.colorCode.menuIconDefaultColor);
+        leftNavigationPanel.librariesIconLeftNavMenu.click();
+        browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonCostLibrarySectionData.headers.pageHeader);
+        common.verifyMenuIconColourInSelectedUnselectedState(leftNavigationPanel.librariesIconLeftNavMenu, jsonLeftNav.colorCode.menuIconSelectedColor);
+        common.verifySelectedMenuItemBorderColour(leftNavigationPanel.selectedMenuItemLeftBorder, jsonLeftNav.colorCode.selectedMenuItemBorderColour);
     });
 
-    it('Navigate to projects page by clicking projects icon from the collapsed left navigation panel', () => {
-        leftNavigationPanel.projectsIconLeftPanelMenu.click();
-        expect(primaryProjectPage.allProjectsHeader.getText()).toBe(jsonPrimaryProjectPage.allProjects.projectsPageHeader);
-        adminDashboard.verifyMenuIconColourInSelectedUnselectedState(leftNavigationPanel.projectsIconLeftPanelMenu, jsonLeftNav.iconButtonColour.expectedIconColour);
-        adminDashboard.verifySelectedMenuItemBorderColour(leftNavigationPanel.leftPanelBlueBorder, jsonLeftNav.iconButtonColour.panelBorderColour);
+    it('User should be able to navigate to projects page by clicking on projects icon from the left navigation(collapsed state)', () => {
+        common.verifyMenuIconColourInSelectedUnselectedState(leftNavigationPanel.projectsIconLeftNavMenu, jsonLeftNav.colorCode.menuIconDefaultColor);
+        leftNavigationPanel.projectsIconLeftNavMenu.click();
+        browserWaitHelper.waitForTextToBePresentInElement(primaryProjectPage.allProjectsHeader, jsonPrimaryProjectPage.allProjects.projectsPageHeader);
+        common.verifyMenuIconColourInSelectedUnselectedState(leftNavigationPanel.projectsIconLeftNavMenu, jsonLeftNav.colorCode.menuIconSelectedColor);
+        common.verifySelectedMenuItemBorderColour(leftNavigationPanel.selectedMenuItemLeftBorder, jsonLeftNav.colorCode.selectedMenuItemBorderColour);
     });
 
-    it('Navigate to dashboard page by clicking dashboard icon from the collapsed left navigation panel', () => {
-        leftNavigationPanel.dashboardIconLeftPanelMenu.click();
-        expect(dashboardPage.dashboardHeader.getText()).toBe(jsonDashboard.dashboardheaders.english);
-        adminDashboard.verifyMenuIconColourInSelectedUnselectedState(leftNavigationPanel.dashboardIconLeftPanelMenu, jsonLeftNav.iconButtonColour.expectedIconColour);
-        adminDashboard.verifySelectedMenuItemBorderColour(leftNavigationPanel.leftPanelBlueBorder, jsonLeftNav.iconButtonColour.panelBorderColour);
+    it('User should be able to navigate back to dashboard page by clicking on dashboard icon from the left navigation(collapsed state)', () => {
+        common.verifyMenuIconColourInSelectedUnselectedState(leftNavigationPanel.dashboardIconLeftNavMenu, jsonLeftNav.colorCode.menuIconDefaultColor);
+        leftNavigationPanel.dashboardIconLeftNavMenu.click();
+        browserWaitHelper.waitForTextToBePresentInElement(dashboardPage.dashboardHeader, jsonDashboard.header.dashboardPageHeader)
+        common.verifyMenuIconColourInSelectedUnselectedState(leftNavigationPanel.dashboardIconLeftNavMenu, jsonLeftNav.colorCode.menuIconSelectedColor);
+        common.verifySelectedMenuItemBorderColour(leftNavigationPanel.selectedMenuItemLeftBorder, jsonLeftNav.colorCode.selectedMenuItemBorderColour);
     });
 });

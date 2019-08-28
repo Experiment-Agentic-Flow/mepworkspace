@@ -5,13 +5,14 @@ import { Key } from "wijmo/wijmo"
 import { InputRefDirective } from './InputRefDirective'
 
 // Reactive input for text/number using content projection
+// Alternatively, see https://developer.mozilla.org/en-US/docs/Learn/HTML/Forms/Form_validation
 @Component({
     selector: 'text-input1',
     templateUrl: './TextInput1Component.html',
     styleUrls: ['./TextInput1Component.css']
 })
 export class TextInput1Component {
-    @ContentChild(InputRefDirective)
+    @ContentChild(InputRefDirective, /* TODO: add static flag */ {static:false})
     inputRef: InputRefDirective;
 
     @Input() config: TextInput1Config;

@@ -1,65 +1,72 @@
+import { ApierrorComponent } from './apierror/apierror.component';
 import { EquipmentResolverService, GeneralExpenseResolverService, LaborResolverService, SubResolverService, BreakdownResolverService  } from '@hcworkspace/closeout';
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes, Route } from '@angular/router';
 import { estimatesRoutes, EstimateNameComponent } from '@hcworkspace/estimates';
-import { accountRoutes } from '@hcworkspace/account';
-
-import { LicenseErrorsComponent, MepCustomerComponent } from '@hcworkspace/license';
-import { LoginComponent, AuthguardService, TheronGuard } from '@hcworkspace/authenticate';
+import { LicenseErrorsComponent, MepCustomerComponent, MepcustomerGuard, MepEmsLicenseGuard } from '@hcworkspace/license';
+import { LoginComponent, TheronGuard, MepAuthGuard, EulaComponent, EulaGuardService } from '@hcworkspace/authenticate';
 import { takeoffRoutes } from '@hcworkspace/takeoff';
 import { drawingRoutes } from '@hcworkspace/drawings';
 import { ticksheetRoutes } from '@hcworkspace/ticksheet';
 import { picklistRoutes } from '@hcworkspace/picklist';
 import { DrawingsResolverService } from './services/drawings-resolver.service';
 import { RedirectGuard } from './services/redirect.guard';
+import { EstimatesGuard} from '@hcworkspace/estimates'
 import { closeoutRoutes } from '@hcworkspace/closeout';
 import { summaryRoutes } from '@hcworkspace/summary';
 import { adminpicklistRoutes, ManufacturersResolveService, AllpicklistsResolveService } from '@hcworkspace/adminpicklist';
 import { TakeoffResolverService } from '@hcworkspace/persist';
-import { SystemsResolverService, SystemsetupResolveService, SystemsetupestimateResolveService, PicklistsetupestimateResolveService } from '@hcworkspace/share';
+import { SystemsResolverService, SystemsetupestimateResolveService, PicklistsetupestimateResolveService } from '@hcworkspace/share';
 import { uiCommonRoutes } from '@hcworkspace/ui-common';
- 
+
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
+const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
 
 const appRoutes: Routes = [
 
     { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
-    { path: 'customers', component: MepCustomerComponent, canActivate: [AuthguardService] },
+    { path: 'customers', component: MepCustomerComponent, canActivate: [MepAuthGuard, EulaGuardService] },
     { path: '', children: [...estimatesRoutes] },
     { path: 'login', component: LoginComponent },
+    {path: 'eula', component: EulaComponent},
+    {path: 'apiError', component: ApierrorComponent},
     { path: 'login/:code', component: LoginComponent },
+    { path: 'customers', component: MepCustomerComponent, canActivate: [MepAuthGuard, EulaGuardService] },
+
     { path: 'estimates', children: [...estimatesRoutes] },
-    { path: 'account', children: accountRoutes, canActivate: [AuthguardService] },
+
     {
-        path: 'takeoff', children: [...takeoffRoutes, estimateNameRoute], canActivate: [AuthguardService],
+        path: 'takeoff', children: [...takeoffRoutes, estimateNameRoute, estimateNameMenu], canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard, EstimatesGuard],
         resolve: { TakeoffResolverService }
     },
+
     {
-        path: 'ticksheet', children: [...ticksheetRoutes, estimateNameRoute], canActivate: [AuthguardService],
+        path: 'ticksheet', children: [...ticksheetRoutes, estimateNameRoute, estimateNameMenu], 
+        canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard,EstimatesGuard],
         resolve: { TakeoffResolverService }
     },
-    { path: 'summary', children: [ ...summaryRoutes, estimateNameRoute ] } ,
-    { path: 'drawings', children: [...drawingRoutes, estimateNameRoute], canActivate: [AuthguardService], resolve: [DrawingsResolverService]},
+    { path: 'summary', children: [ ...summaryRoutes, estimateNameRoute ], canActivate: [MepEmsLicenseGuard, EstimatesGuard] },
+
+    { path: 'drawings', children: [...drawingRoutes, estimateNameRoute], canActivate: [MepAuthGuard, EulaGuardService,MepEmsLicenseGuard, EstimatesGuard], resolve: [DrawingsResolverService]},
     {
-        path: 'picklist', children: [...picklistRoutes, estimateNameRoute], canActivate: [AuthguardService],
+        path: 'picklist', children: [...picklistRoutes, estimateNameRoute], canActivate: [MepAuthGuard, EulaGuardService,MepEmsLicenseGuard, EstimatesGuard],
         resolve: {
-            //systemsetuptenant: SystemsetupResolveService,
             systemsetupestimate: SystemsetupestimateResolveService,
             systemsetuppicklisttenantestimate: PicklistsetupestimateResolveService
         },
         data: { context: 'TENANT' }
     },
-    { path: 'uicommon', children: [...uiCommonRoutes, estimateNameRoute], canActivate: [AuthguardService] },
-    { path: 'closeout', children: [...closeoutRoutes, estimateNameRoute], canActivate: [AuthguardService],
-    resolve: {
-        equipments: EquipmentResolverService,
-        generalexpenses: GeneralExpenseResolverService,
-        labors: LaborResolverService,
-        subs: SubResolverService,
-        breakdown: BreakdownResolverService 
-    }, },
+    { path: 'closeout', children: [...closeoutRoutes, estimateNameRoute], canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard, EstimatesGuard],
+        resolve: {
+            equipments: EquipmentResolverService,
+            generalexpenses: GeneralExpenseResolverService,
+            labors: LaborResolverService,
+            subs: SubResolverService,
+            breakdown: BreakdownResolverService
+        }, 
+    },
     {
-        path: 'adminpicklist', children: adminpicklistRoutes, canActivate: [AuthguardService, TheronGuard],
+        path: 'adminpicklist', children: adminpicklistRoutes, canActivate: [MepAuthGuard, EulaGuardService, TheronGuard,MepEmsLicenseGuard, EstimatesGuard],
         resolve: {
             systems: SystemsResolverService,
             manufacturers: ManufacturersResolveService,
@@ -67,11 +74,12 @@ const appRoutes: Routes = [
         },
         data: { context: 'SEED' }
     },
-    {path: 'licenseError', component: LicenseErrorsComponent}
+    { path: 'licenseError', component: LicenseErrorsComponent },
+    { path: 'uicommon', children: [...uiCommonRoutes, estimateNameRoute], canActivate: [MepAuthGuard, EulaGuardService,MepEmsLicenseGuard, EstimatesGuard] },
 ];
 
 @NgModule({
-    providers: [RedirectGuard],
+    providers: [RedirectGuard, EstimatesGuard],
     declarations: [RedirectGuard],
     imports: [RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' })],
     exports: [RouterModule]

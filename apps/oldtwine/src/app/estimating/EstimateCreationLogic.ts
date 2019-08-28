@@ -2,7 +2,7 @@ import { TextInputLogic, TextInputLogicMode } from "../../common/components/Text
 import { EstimateDto } from "./dto/Estimate"
 import { EstimateUnitAbbreviationDto } from "./dto/EstimateUnitAbbreviation"
 
-import { NameSearchProvider } from "../../common/components/autoComplete/SearchProviders"
+import { NameSearchProvider } from "../../../../../libs/twine-libraries/src/lib/common/autoComplete/SearchProviders"
 import { LeadEstimatorDto } from "./dto/LeadEstimator"
 import { WizardHelper } from "./ProjectCreationLogic";
 import { ErrorStringFromTemplate } from "../../common/localization/ErrorStringFromTemplate"

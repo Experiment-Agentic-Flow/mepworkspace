@@ -3,6 +3,7 @@
 
     window.__environment.isUnitTestEnvironment = "false";
     window.__environment.production = "true";
+    window.__environment.showToasts = false;
     window.__environment.tpassUrl = "https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=";
     window.__environment.redirectUrl = "https://twineui.trimbleplatform.com/login";
     window.__environment.clientIdQ = "&client_id=";
@@ -21,5 +22,6 @@
     window.__environment.closeoutURI = "TBD";
     window.__environment.drawingConvertURI = "https://services.trimbleplatform.com/conversions";
     window.__environment.summaryURI = "";
+    window.__environment.loggerURI = "";
     window.__environment.costLibraryURI = "https://services.trimbleplatform.ninja/costlibraries";
 }(this));

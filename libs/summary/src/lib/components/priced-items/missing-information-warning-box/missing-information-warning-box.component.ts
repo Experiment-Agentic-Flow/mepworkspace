@@ -1,4 +1,4 @@
-import { Component, OnInit, EventEmitter } from '@angular/core';
+import { Component, EventEmitter, Output, OnInit } from '@angular/core';
 import { SummaryFacade } from '../../../+state/summary.facade';
 import { Observable, combineLatest } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
@@ -10,25 +10,41 @@ import { map, tap } from 'rxjs/operators';
 })
 export class MissingInformationWarningBoxComponent implements OnInit {
 
-  constructor(summaryFacade: SummaryFacade) {
-    this.missingNetPriceCount$ = summaryFacade.pricedItems$.pipe(
-      map(items => items.reduce((acc, item) => item.netPrice ? acc : acc + 1, 0))
-    );
-
-    this.missingLaborCount$ = summaryFacade.pricedItems$.pipe(
-      map(items => items.reduce((acc, item) => item.laborHours ? acc : acc + 1, 0))
-    );
-
-    this.showWarning$ = combineLatest(this.missingNetPriceCount$, this.missingLaborCount$).pipe(
-      map(([missingNetPriceCount, missingLaborCount]) => missingNetPriceCount > 0 || missingLaborCount > 0)
-    );
+  constructor(private summaryFacade: SummaryFacade) {
   }
 
   missingNetPriceCount$: Observable<number>;
   missingLaborCount$: Observable<number>;
   showWarning$: Observable<boolean>;
-  showItemsClicked: EventEmitter<void> = new EventEmitter<void>();
+  isShowingAllItems = true;
 
   ngOnInit() {
+    
+    this.missingNetPriceCount$ = this.summaryFacade.pricedItems$.pipe(
+      map(items => items.reduce((acc, item) => item.netPrice ? acc : acc + 1, 0))
+    );
+
+    this.missingLaborCount$ = this.summaryFacade.pricedItems$.pipe(
+      map(items => items.reduce((acc, item) => item.laborHours ? acc : acc + 1, 0))
+    );
+
+    this.showWarning$ = combineLatest([this.missingNetPriceCount$, this.missingLaborCount$]).pipe(
+      map(([missingNetPriceCount, missingLaborCount]) => missingNetPriceCount > 0 || missingLaborCount > 0)
+    );
+  }
+  @Output()
+  showItemsClicked: EventEmitter<void> = new EventEmitter<void>();
+
+  @Output()
+  showAllItemsClicked: EventEmitter<void> = new EventEmitter<void>();
+
+  onShowItemsClicked() {
+    this.isShowingAllItems = false;
+    this.showItemsClicked.emit();
+  }
+
+  onShowAllItemsClicked() {
+    this.isShowingAllItems = true;
+    this.showAllItemsClicked.emit();  
   }
 }

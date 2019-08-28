@@ -2,6 +2,7 @@
     window.__environment = window.__environment || {};
     window.__environment.isUnitTestEnvironment = "false";
     window.__environment.production = "false";
+    window.__environment.showToasts = false;
     window.__environment.tpassUrl = "https://identity-stg.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=";
     window.__environment.redirectUrl = "http://localhost:4200/login";
     window.__environment.clientIdQ = "&client_id=";
@@ -20,6 +21,7 @@
     window.__environment.honeycombProductSKU = "HON-LCC-PROD-D";
     window.__environment.drawingConvertURI = "https://dev-services.trimbleplatform.ninja/conversions";
     window.__environment.summaryURI = "";
+    window.__environment.loggerURI = "";
 
     // local
     //window.__environment.authenticationURI = "http://localhost:5000/authentications";

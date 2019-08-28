@@ -1,6 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
-import { CloseoutFacade, LaborPayloadModel, LaborSection } from '@hcworkspace/persist';
+import { CloseoutFacade, LaborPayloadModel, LaborSection, LicenseFacade } from '@hcworkspace/persist';
 import { takeWhile } from 'rxjs/operators';
+import { ActivatedRoute } from '@angular/router';
  
 
 @Component({
@@ -14,6 +15,7 @@ export class LaborComponent implements OnInit, OnDestroy {
   @Output() updateFooterNav: EventEmitter<string> = new EventEmitter();
   @Output() saveLabor: EventEmitter<LaborPayloadModel> = new EventEmitter();
   laborAsync = this.closeoutFacade.labor$;
+  breakdownAsync = this.closeoutFacade.breakdown$;
 
   directLaborMenuVisible = true;
   crewRateVisible = false;
@@ -28,7 +30,9 @@ export class LaborComponent implements OnInit, OnDestroy {
   isLaborLanded:boolean;
   showDirectLaborTotal: boolean;
   alive = true;
-  constructor(private closeoutFacade: CloseoutFacade) { }
+  paramObj = {};
+
+  constructor(private closeoutFacade: CloseoutFacade,  private route: ActivatedRoute) { }
 
   ngOnInit() {
   this.closeoutFacade.DirectLaborTotalsShow(false);
@@ -46,6 +50,27 @@ export class LaborComponent implements OnInit, OnDestroy {
       }
     });
     this.checkShowIndirectLaborTotals();
+
+    // Grab query parameters (https://alligator.io/angular/query-parameters/)
+    if(this.route.queryParamMap){
+      this.route.queryParamMap.subscribe(params => {
+        this.paramObj = {...params.keys, ...params};
+
+        if(this.paramObj["params"] && this.paramObj["params"]["laborSection"]) {
+          switch (this.paramObj["params"]["laborSection"]) {
+            case "DirectLabor":
+              this.setVisibility('mep-crewrate');
+              break;
+            case "BreakdownFactoring":
+              this.setVisibility('mep-breakmaster');
+              break;
+            case "IndirectLabor":
+              this.setVisibility('mep-indirectlabor');
+              break;
+          }
+        }
+      });
+    }
   }
   
   checkShowIndirectLaborTotals(){
@@ -123,11 +148,24 @@ export class LaborComponent implements OnInit, OnDestroy {
     this.saveLabor.emit(e);
   }
 
-  onSaveBreak(e) {
-    //this.saveBreak.emit(e);
+  roundTo(n, digits) {
+    let negative = false;
+    if (!digits) {
+      digits = 0;
+    }
+    if (n < 0) {
+      negative = true;
+      n = n * -1;
+    }
+    const multiplicator = Math.pow(10, digits);
+    n = parseFloat((n * multiplicator).toFixed(11));
+    n = (Math.round(n) / multiplicator).toFixed(3);
+    if( negative ) {    
+    	n = (n * -1).toFixed(3);
+    }
+    return n;
   }
 
- 
   ngOnDestroy() {
     this.alive = false;
   }

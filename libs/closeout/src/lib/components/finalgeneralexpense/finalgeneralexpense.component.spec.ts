@@ -3,6 +3,14 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { FinalgeneralexpenseComponent } from './finalgeneralexpense.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { GeneralExpensePricingModel } from '@hcworkspace/persist';
+import { RouterTestingModule } from '@angular/router/testing';
+import { Router } from '@angular/router';
+
+class MockRouter {
+  navigate() {}
+}
+
+const mockRouter = new MockRouter();
 
 describe('FinalgeneralexpenseComponent', () => {
   let component: FinalgeneralexpenseComponent;
@@ -12,8 +20,9 @@ describe('FinalgeneralexpenseComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule, HttpClientTestingModule],
-      declarations: [ FinalgeneralexpenseComponent ]
+      imports: [DevextremeTestDoublesModule, HttpClientTestingModule, RouterTestingModule],
+      declarations: [ FinalgeneralexpenseComponent ],
+      providers: [{provide: Router, useValue: mockRouter }]
     })
     .compileComponents();
   }));
@@ -34,5 +43,32 @@ describe('FinalgeneralexpenseComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should navigate correctly with onViewGeneralExpense', () => {
+    spyOn(mockRouter, 'navigate');
+    component.onViewGeneralExpense();
+    expect(mockRouter.navigate).toHaveBeenCalled();
+  });
+
+  it('should emit with onDataChange call', () => {
+    spyOn(component.generalExpenseChanged, 'emit');
+    component.onDataChange({});
+    expect(component.generalExpenseChanged.emit).toHaveBeenCalled();
+  });
+
+  it('should select all input with focusInAction', () => {
+
+    // Building out mock elements since the DevExtreme stuff is populated async
+    const mockParentEl = document.createElement("div");
+    const mockEl = document.createElement("input");
+    mockEl.className = "dx-texteditor-input";
+    mockEl.value = "testword";
+    mockParentEl.appendChild(mockEl);
+
+    component.onFocusInAction({element: mockParentEl});
+
+    expect(mockEl.selectionStart).toEqual(0);
+    expect(mockEl.selectionEnd).toEqual(8);
   });
 });

@@ -114,18 +114,13 @@ describe('DrawingService', () => {
   describe('getDrawingsForEstimate', () => {
 
     it('should make a request to the drawings endpoint with the specified id', () => {
-
-
-      const store: Store<any> = TestBed.get(Store);
-      spyOn(store, 'select').and.returnValue(of('estimate-id'));
-
       const configStub: DrawingsConfig = TestBed.get(DrawingsConfig);
       spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
 
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
       const subject: DrawingsService = TestBed.get(DrawingsService);
 
-      subject.getDrawingsForEstimate().subscribe(drawings => { });
+      subject.getDrawingsForEstimate('estimate-id').subscribe(drawings => { });
 
       const req = httpTestingController.expectOne('http://service/drawings/drawing/list/estimate-id');
       expect(req.request.method).toEqual('GET');
@@ -133,33 +128,14 @@ describe('DrawingService', () => {
       req.flush({ data: [] });
     });
 
-    it('should not make a request to the drawings endpoint when the estimate id is undefined', () => {
-
-      const store: Store<any> = TestBed.get(Store);
-      spyOn(store, 'select').and.returnValue(of(undefined));
-
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
-
-      const subject: DrawingsService = TestBed.get(DrawingsService);
-      subject.getDrawingsForEstimate().subscribe(drawings => { });
-
-      const calls = httpTestingController.match(request => true); // match fn should never be evaluated if there are no http requests
-      expect(calls.length).toEqual(0);
-
-      httpTestingController.verify();
-    });
-
     it('should return drawings', () => {
-      const store = TestBed.get(Store);
-      spyOn(store, 'select').and.returnValue(of('estimate-id'));
-
       const configStub: DrawingsConfig = TestBed.get(DrawingsConfig);
       spyOnProperty(configStub, 'drawingsURI').and.returnValue('http://service/drawings');
 
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
       const subject: DrawingsService = TestBed.get(DrawingsService);
-      subject.getDrawingsForEstimate().subscribe((drawings: Drawing[]) => {
+      subject.getDrawingsForEstimate('estimate-id').subscribe((drawings: Drawing[]) => {
         expect(drawings).toEqual(<any>[{ name: 'drawing' }]);
       });
 
@@ -169,7 +145,6 @@ describe('DrawingService', () => {
 
     describe('updateDrawingName', () => {
       it('should send a patch request to replace drawing name', () => {
-
         const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
         const configStub: DrawingsConfig = TestBed.get(DrawingsConfig);
@@ -188,7 +163,6 @@ describe('DrawingService', () => {
 
     describe('deleteDrawing', () => {
       it('should call the delete drawing endpoint using the DELETE request method', () => {
-
         const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
         const configStub: DrawingsConfig = TestBed.get(DrawingsConfig);

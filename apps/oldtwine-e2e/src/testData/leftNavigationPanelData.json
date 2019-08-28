@@ -1,37 +1,22 @@
 {
-    "iconButtonColour": {
-        "expectedIconColour": "rgba(0, 154, 217, 1)",
-        "panelBorderColour": "4px solid rgb(0, 154, 217)"
+    "colorCode": {
+        "menuIconSelectedColor": "rgba(0, 154, 217, 1)",
+        "menuIconDefaultColor": "rgba(255, 255, 255, 1)",
+        "selectedMenuItemBorderColour": "rgb(0, 154, 217)"
     },
-    "pageHeaders": {
-        "dashboardPageHeader": "DASHBOARD",
-        "projectsPageHeader": "ALL PROJECTS",
-        "librariesPageHeader": "COST LIBRARIES & SYSTEM-LEVEL TABLES",
-        "inventoryPageHeader": "PROJECT INVENTORY"
-    },
-    "leftPanelMenu": {
-        "panelDashboardMenu": "Dashboard",
-        "panelProjectsMenu": "Projects",
-        "panelLibrariesMenu": "Libraries",
-        "panelReportingMenu": "Reporting",
-        "panelCostHistoryMenu": "Cost History",
-        "panelActivityMenu": "Activity",
-        "panelSettingsMenu": "Settings",
-        "panelTrimbleTitle": "Trimble Company"
+    "leftPanelMenuItems": {
+        "dashboard": "Dashboard",
+        "projects": "Projects",
+        "libraries": "Libraries",
+        "reporting": "Reporting",
+        "costHistory": "Cost History",
+        "activity": "Activity",
+        "settings": "Settings",
+        "companyName": "Trimble Company"
     },
     "secondLevelNavigationMenu": {
-        "allProjectsHeader": "ALL PROJECTS",
         "defaultProjectName": "My Project",
-        "panelProjects": "Projects",
-        "secondaryNavDefProject": "My Project",
-        "moreProjects": "Show More",
-        "lessProjects": "Show Less..."
-    },
-    "projectCreation": {
-        "createButtonName": "CREATE",
-        "nextButtonName": "NEXT",
-        "projectCreationPage1": "CREATE NEW PROJECT",
-        "projectCreationPage2": "INVITE PROJECT MEMBERS",
-        "projectCreationPage3": "DEFINE PROJECT ATTRIBUTES"
+        "showMore": "Show More",
+        "showLess": "Show Less..."
     }
 }

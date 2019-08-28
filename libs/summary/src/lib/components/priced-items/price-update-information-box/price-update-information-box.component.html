@@ -1,0 +1,32 @@
+<trimble-info-box data-test="price-update-information"
+  [visible]="(isPriceUpdateAvailable$ | async)"
+  [boxType]="(priceUpdateFailure$ | async) ? 'error' : 'info'"
+  [headerText]="'Pricing Update'">
+    <div>
+      <span>Some of these items may have a new price.</span><br>
+      <span>Would you like to update the pricing in this estimate?</span><br>
+    </div>
+
+    <div class="info-footer">
+      <div>
+        <div *ngIf="!(updatePricesClicked | async)">
+          <span class="font-weight-semi-bold font-italic">Update Available: </span>
+          <span data-test="price-update-date">{{(priceUpdateDate$ | async) | date: 'MMM dd yyyy'}}</span>
+        </div>
+        <div *ngIf="priceUpdateSuccess$ | async">
+            <span data-test="price-update-success" class="font-weight-semi-bold font-italic">Prices are up to date.</span>
+        </div>
+        <div *ngIf="priceUpdateFailure$ | async">
+          <span data-test="price-update-failed" class="font-weight-semi-bold font-italic">Pricing update has failed.</span>
+        </div>
+      </div>
+      <div>
+        <dx-button class="dx-button-default t-button --small" 
+          text="Update Prices" 
+          (onClick)="updatePricesClicked.emit(true)" 
+          data-test="update-prices"
+          [disabled]="updatePricesClicked | async">
+        </dx-button>
+      </div>
+    </div>
+</trimble-info-box>

@@ -6,7 +6,7 @@
       </dx-text-box>
     </div>
     <div class="col-sm-8 text-right">
-      <trimble-button className="btn-primary" (onClick)="createEstimate()"  id="estimate-create-button">Create Estimate</trimble-button>
+      <trimble-button className="btn-primary" (onClick)="createEstimate()" id="estimate-create-button">Create Estimate</trimble-button>
     </div>
   </div>
 
@@ -27,11 +27,11 @@
                 data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></i>
 
               <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
-                <a class="dropdown-item clickable" (click)="copyEstimate(estimate)" data-test="estimate-copy"><i class="fa fa-fw fa-copy"></i>
+                <a id="copyEstimateKebabMenu" class="dropdown-item clickable" (click)="copyEstimate(estimate)" data-test="estimate-copy"><i class="fa fa-fw fa-copy"></i>
                   Duplicate</a>
-                <a class="dropdown-item clickable" (click)="deleteEstimate(estimate)" data-test="estimate-delete"><i
+                <a id="deleteEstimateKebabMenu" class="dropdown-item clickable" (click)="deleteEstimate(estimate)" data-test="estimate-delete"><i
                     class="fa fa-fw fa-trash"></i> Delete</a>
-                <a class="dropdown-item clickable" (click)="editEstimate(estimate)" data-test="estimate-edit"><i class="fa fa-fw fa-pencil-alt"></i>
+                <a id="editEstimateKebabMenu" class="dropdown-item clickable" (click)="editEstimate(estimate)" data-test="estimate-edit"><i class="fa fa-fw fa-pencil-alt"></i>
                   Edit</a>
               </div>
             </div>
@@ -42,21 +42,21 @@
   </div>
 </div>
 
-<dx-popup [width]="400" [height]="680" [showTitle]="true" title="Create Estimate" [dragEnabled]="false"
+<dx-popup [width]="400" [height]="664" [showTitle]="true" title="Create Estimate" [dragEnabled]="false"
   [closeOnOutsideClick]="false" [(visible)]="popupVisible" id="popupCreateEstimate" [showCloseButton]="false">
   <div *dxTemplate="let data of 'content'">
     <mep-newestimate [estimateViewModel]="estimateViewModel" (saved)="onEstimateCreated()" (canceled)="onEstimateSaveCanceled()"></mep-newestimate>
   </div>
 </dx-popup>
 
-<dx-popup [width]="400" [height]="680" [showTitle]="true" title="Edit Estimate" [dragEnabled]="false"
+<dx-popup [width]="400" [height]="664" [showTitle]="true" title="Edit Estimate" [dragEnabled]="false"
   [closeOnOutsideClick]="false" [(visible)]="popupVisibleEdit" id="popupEditEstimate" [showCloseButton]="false">
   <div *dxTemplate="let data of 'content'">
     <mep-newestimate [estimateViewModel]="estimateViewModel" (saved)="onEstimateEdited()" (canceled)="onEstimateSaveCanceled()"></mep-newestimate>
   </div>
 </dx-popup>
 
-<dx-popup [width]="400" [height]="480" [showTitle]="true" title="Duplicate estimate" [dragEnabled]="false"
+<dx-popup [width]="400" [height]="580" [showTitle]="true" title="Duplicate estimate" [dragEnabled]="false"
   [closeOnOutsideClick]="false" [(visible)]="popupVisibleDuplicate" id="popupDuplicateEstimate" [showCloseButton]="false">
   <div *dxTemplate="let data of 'content'">
     <mep-dupestimate [model]="dupEstimateViewModel" (duplcateComplete)="onEstimateDuplicate($event)" ></mep-dupestimate>

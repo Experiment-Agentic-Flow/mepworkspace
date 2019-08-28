@@ -1,38 +1,42 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MatIconModule } from '@angular/material';
+import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { Store, StoreModule } from '@ngrx/store';
 
-import { ViewcostlibrariesComponent } from './viewcostlibraries.component';
+import { ViewCostLibrariesComponent } from './viewcostlibraries.component';
 import { MoreMenuComponent } from '../../../common/MoreMenuComponent';
 import { CostLibrariesFacade } from '@hcworkspace/twine-persist';
 import { of } from 'rxjs';
 import { TestHelper } from '../../../../test/TestHelper';
+import { CostLibraryDto } from '@hcworkspace/twine-persist';
+import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { PrimaryButtonComponent } from './../../../common/buttons/PrimaryButtonComponent';
 
 // Share w/ others
 export const costLibrariesFacadeStub = <any>{
   get allCostlibraries$() {
     return of([]);
   },
-  loadAll() {}
+  updateCostLibrary: () => { },
+  loadAll() { }
 };
 
-describe('ViewcostlibrariesComponent', () => {
-  let component: ViewcostlibrariesComponent;
-  let fixture: ComponentFixture<ViewcostlibrariesComponent>;
+describe(ViewCostLibrariesComponent.name, () => {
+  let component: ViewCostLibrariesComponent;
+  let fixture: ComponentFixture<ViewCostLibrariesComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ViewcostlibrariesComponent, MoreMenuComponent],
+      declarations: [ViewCostLibrariesComponent, MoreMenuComponent, PrimaryButtonComponent],
       imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, StoreModule.forRoot({})],
       providers: [{ provide: Store }, { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub }]
     }).compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ViewcostlibrariesComponent);
+    fixture = TestBed.createComponent(ViewCostLibrariesComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -53,13 +57,86 @@ describe('ViewcostlibrariesComponent', () => {
   describe('onInit', () => {
     it('should assign systemwbses observables.', () => {
       const costlibrariesFacadeStub = TestBed.get(CostLibrariesFacade);
-      costlibrariesFacadeStub.realService = true;
       spyOnProperty(costlibrariesFacadeStub, 'allCostlibraries$').and.returnValue(of([]));
 
-      const testFixture = TestBed.createComponent(ViewcostlibrariesComponent);
+      const testFixture = TestBed.createComponent(ViewCostLibrariesComponent);
       const subject = testFixture.componentInstance;
       testFixture.detectChanges();
       expect(subject.newCostLibraries$).toBeTruthy();
     });
   });
+
+  it('should display more mneu items', () => {
+    let library: CostLibraryDto;
+    library = {
+      name: null,
+      id: '123',
+      isOnline: false
+    };
+    component.getMoreItems(library);
+    fixture.detectChanges();
+    expect(component.moreMenuItems).toBeTruthy();
+  });
+
+  it('should update status flag', () => {
+    let library: CostLibraryDto;
+    library = {
+      name: null,
+      id: '123',
+      isOnline: false
+    }
+    var cdto = { "id": library.id, "IsOnline": library.isOnline };
+    const patch = new JsonPatch();
+    patch.replace("isOnline", cdto.IsOnline);
+    library.isOnline = true;
+
+    const editCostTypeSpy = spyOn(costLibrariesFacadeStub, 'updateCostLibrary').and.callThrough();
+    component.moreClicked('Enable Library Sharing', library);
+    fixture.detectChanges();
+    expect(editCostTypeSpy).toHaveBeenCalled();
+  });
+
+  it('should display the delete popup', () => {
+    let library: CostLibraryDto;
+    library = {
+      name: 'abc',
+      id: '123',
+      isOnline: false
+    }
+    const elem = document.getElementById("dialog-box") as HTMLElement;
+    expect(elem).toBeFalsy;
+
+    component.moreClicked('delete', library);
+    fixture.detectChanges();
+    const elem1 = document.getElementById("dialog-box") as HTMLElement;
+    expect(elem1).toBeTruthy;
+  })
+
+  it('delete button should be enabled when text equals to "delete"', () => {
+    component.value = 'delete';
+    component.deleteButtonDisabled;
+    fixture.detectChanges();
+    expect(component.deleteButtonDisabled).toBe(false);
+  })
+
+  it('delete button should be diabled when text not equals to "delete"', () => {
+    component.value! == 'delete';
+    component.deleteButtonDisabled;
+    fixture.detectChanges();
+    expect(component.deleteButtonDisabled).toBeTruthy();
+  })
+
+  it('should delete cost library', () => {
+    component.value! == 'delete';
+    let library: CostLibraryDto;
+    library = {
+      name: 'abc',
+      id: '123',
+      isOnline: false
+    }
+    component.deleteCostLibrary(library);
+    fixture.detectChanges();
+    expect(library).toBeFalsy;
+  })
+
 });

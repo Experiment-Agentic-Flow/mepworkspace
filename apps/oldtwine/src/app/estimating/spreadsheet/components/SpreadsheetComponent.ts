@@ -24,8 +24,8 @@ import { ViewInfoLoader } from "../services/ViewInfoLoader"
 
 import { ContextMenuCommand, TwineContextMenu } from "../view/TwineContextMenu"
 import { InsertColumnMenuComponent } from "./InsertColumnMenuComponent"
-import { CommandRouter } from "../services/CommandRouter"
-import { CommandInfo } from "../services/CommandInfo"
+import { CommandRouter } from "../../../../../../../libs/twine-libraries/src/lib/common/ui-commands/services/CommandRouter"
+import { CommandInfo } from "../../../../../../../libs/twine-libraries/src/lib/common/ui-commands/services/CommandInfo"
 import { SpreadsheetCommandExecuter } from "../services/SpreadsheetCommandExecuter"
 import { AddItemToEstimate } from "../services/AddItemToEstimate";
 import { UpdateToEstimate } from "../services/UpdateToEstimate";
@@ -57,10 +57,10 @@ import { QuantityItem } from "./HistoricalAnalysisComponent"
 export class SpreadsheetComponent implements AfterViewInit {
 
     // This is the host within the template.
-    @ViewChild("root")
+    @ViewChild("root", { static: true })
     ssRoot: ElementRef;
     // Get the component for interacting with the insert column menu.
-    @ViewChild(InsertColumnMenuComponent)
+    @ViewChild(InsertColumnMenuComponent, { static: true })
     insertColumnMenu: InsertColumnMenuComponent;
 
     private _gridWrapper: FlexGridUpdatableWrapper;

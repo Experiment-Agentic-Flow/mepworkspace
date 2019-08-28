@@ -12,4 +12,6 @@ export class DxTextBoxTestDoubleComponent {
     @Input() disabled;
     @Input() value;
     @Input() showClearButton;
+    @Input() elementAttr;
+    @Input() width;
 }

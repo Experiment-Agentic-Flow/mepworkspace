@@ -1,26 +1,30 @@
+<feature-toggle-provider [features]="featuretoggleData$" >
 <div *ngIf="isAuthenticated$ | async" class="nav-settings">
 
-  <div id="userSettings" class="settings-icon-holder" (click)="openPopover()">
+  <div id="userSettings" class="settings-icon-holder" [ngClass]="{'menu-active' : popupVisible}" (click)="openPopover()">
     <i class="ticons ticons-settings"></i>
   </div>
 
   <div class="settings-popover" [hidden]="!popupVisible">
     <div class="settings-user-info">
       <div class="company-name">
-          {{(selectedCustomer$ | async)?.name  }}
+          {{(selectedCustomer$ | async)?.accountName  }}
       </div>
       <div class="user-name">
           {{(userName$ | async)}}
       </div>
     </div>
-    
+
     <div class="settings-menu">
-      <a [routerLink]="['/adminpicklist']" routerLinkActive="active">Picklist Management</a>
-      <a>Terms of Service</a>
+      <a id="picklistMenuLink" [routerLink]="['/adminpicklist']" routerLinkActive="active">Picklist Management</a>
+      <a id="termsMenuLink" href="./assets/docs/TruEstTermsofService.pdf" target="_blank">Terms of Service</a>
+      <!-- <mep-logs *featureToggle="'TruestEventLog'"></mep-logs> -->
+      <!-- commenting out logs in anticipation of logrocket can always revert back -->
     </div>
 
-    <div class="settings-logout" (click)="logout()">
-        <i class="ticons ticons-power"></i> Logout
+    <div id="settingsLogout" class="settings-logout" (click)="logout()">
+        <i class="ticons ticons-power"></i> Sign Out
     </div>
   </div>
 </div>
+</feature-toggle-provider>

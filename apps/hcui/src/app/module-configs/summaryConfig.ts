@@ -1,18 +1,10 @@
 import { SummaryConfig } from "@hcworkspace/summary";
-import { estimatesQuery } from "@hcworkspace/persist";
-import { AppState } from "../+state/app.reducer";
+import { environment } from "../../environments/environment";
 
-const browserWindow = window || {};
-const env = browserWindow['__environment'] || {}
-
-export function getSelectedEstimateId(appState: AppState) {
-  const estimate = estimatesQuery.getSelectedEstimate(appState);
-  return estimate ? estimate.id : undefined;
-}
 
 export const summaryConfig: SummaryConfig =
 {
-  summaryURI: env.summaryURI,
-  production: env.production,
-  getSelectedEstimateId
+  summaryURI: environment.summaryURI,
+  pricingUpdateURI: environment.pricingUpdateURI,
+  production: environment.production
 }

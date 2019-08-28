@@ -1,3 +1,4 @@
+// TODO: Rename file to reflect DTO
 import { ItemDto } from "./item";
 import { WbsDto } from "./wbs";
 import { CostCenterDto } from "./costcenter";
@@ -9,5 +10,10 @@ export class LibraryDataDto {
     workBreakdownTypeIds: string[];
     items: ItemDto[];
     wbs: WbsDto[];
-    costcenters: CostCenterDto[];
+    costCenters: CostCenterDto[];
+    isOnline: boolean;
+
+    lastModified: Date;
+    lastModifiedBy: string;
+    created: Date;
 }

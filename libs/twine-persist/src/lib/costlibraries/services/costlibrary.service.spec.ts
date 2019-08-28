@@ -10,7 +10,7 @@ describe(CostLibraryService.name, () => {
     providers: [{ provide: TwinePersistConfigService, useValue: {costLibraryURI:"http://localhost:49792/costlibraries"}}]
   }));
 
-  it('should be created', () => {
+  it('should create', () => {
     const service: CostLibraryService = TestBed.get(CostLibraryService);
     expect(service).toBeTruthy();
   });

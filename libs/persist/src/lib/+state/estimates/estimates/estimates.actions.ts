@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { Estimate, DuplicateEstimateViewModel } from './estimates.reducer';
+import { Estimate, DuplicateEstimateViewModel } from './models/estimate';
 
 export enum EstimatesActionTypes {
   LoadEstimates = '[Estimates] Load Estimates',
@@ -24,7 +24,10 @@ export enum EstimatesActionTypes {
   EstimateEditedError = '[Estimates] Estimate Edited Error',
   DuplicateEstimate = "[Estimates] Duplicate Estimate",
   DuplicateEstimateError = "[Estimates] Duplicate Estimate Error",
-  EstimateDuplicated = "[Estimates] Estimate Duplicated"
+  EstimateDuplicated = "[Estimates] Estimate Duplicated",
+  LoadEstimate = '[Estimates] Load Estimate',
+  LoadEstimateSuccess = '[Estimates] Load Estimate Success',
+  LoadEstimateError = '[Estimates] Load Estimate Error'
 }
 
 export class LoadEstimates implements Action {
@@ -38,7 +41,7 @@ export class EstimatesLoaded implements Action {
 
 export class EstimateFirstDrawingLoaded implements Action {
   readonly type = EstimatesActionTypes.EstimateFirstDrawingLoaded;
-  constructor(public drawing: { estimateId: string, thumbnailPath: string }) {}  
+  constructor(public drawing: { estimateId: string, thumbnailPath: string }) {}
 }
 
 export class EstimatesLoadError implements Action {
@@ -70,9 +73,9 @@ export class EstimateDelete implements Action {
   readonly type = EstimatesActionTypes.EstimateDelete;
   constructor(public id: string) {}
 }
- 
+
 export class EstimateDeleted implements Action {
-  readonly type = EstimatesActionTypes.EstimateDeleted; 
+  readonly type = EstimatesActionTypes.EstimateDeleted;
   constructor(public id: string) {}
 }
 
@@ -85,17 +88,6 @@ export class EstimateDeleteError implements Action {
   readonly type = EstimatesActionTypes.EstimateDeleteError;
   constructor(public payload: any) {}
 }
-
-// export class SaveEstimates implements Action {
-//   readonly type = EstimatesActionTypes.SaveEstimates;
-//   constructor(public payload: Estimate[]) {}
-// }
-
-// export class SaveEstimatesError implements Action {
-//   readonly type = EstimatesActionTypes.SaveEstimatesError;
-//   constructor(public payload: any) {}
-// }
-
 
 export class EstimatesSaved implements Action {
   readonly type = EstimatesActionTypes.EstimatesSaved;
@@ -116,7 +108,6 @@ export class EditEstimateError implements Action {
   constructor(public payload: any) {}
 }
 
-
 export class EstimateEdited implements Action {
   readonly type = EstimatesActionTypes.EstimateEdited;
 }
@@ -133,15 +124,31 @@ export class DuplicateEstimate implements Action {
 
 export class EstimateDuplicated implements Action {
   readonly type = EstimatesActionTypes.EstimateDuplicated;
-  constructor(public payload: DuplicateEstimateViewModel) {}
+  constructor(public payload: DuplicateEstimateViewModel, public duplicateEstimate: Estimate) {}
 }
 export class DuplicateEstimateError implements Action {
   readonly type = EstimatesActionTypes.DuplicateEstimateError;
   constructor(public payload: any) {}
 }
 
+export class LoadEstimate implements Action {
+  readonly type = EstimatesActionTypes.LoadEstimate;
+  constructor(public payload: string) {}
+}
+
+export class LoadEstimateSuccess implements Action {
+  readonly type = EstimatesActionTypes.LoadEstimateSuccess;
+  constructor(public payload: Estimate) {}
+}
+
+export class LoadEstimateError implements Action {
+  readonly type = EstimatesActionTypes.LoadEstimateError;
+  constructor(public payload: any) {}
+}
+
 export type EstimatesAction =
   | LoadEstimates
+  | LoadEstimate
   | CreateEstimate
   | EstimateCreated
   | EstimateSelected
@@ -152,21 +159,21 @@ export type EstimatesAction =
   | EstimatesLoadError
   | EstimateCreateError
   | EstimateSelectedError
-  // | SaveEstimates
-  // | SaveEstimatesError
   | EstimatesSaved
   | EstimatesSavedError
   | EditEstimate
-  | EditEstimateError 
+  | EditEstimateError
   | EstimateEdited
   | EstimateEditedError
   | DuplicateEstimate
   | DuplicateEstimateError
   | EstimateDuplicated
-   ;
+  | LoadEstimateSuccess
+  ;
 
 export const fromEstimatesActions = {
   LoadEstimates,
+  LoadEstimate,
   CreateEstimate,
   EstimateCreated,
   EstimateSelected,
@@ -177,8 +184,6 @@ export const fromEstimatesActions = {
   EstimatesLoadError,
   EstimateCreateError,
   EstimateSelectedError,
-  // SaveEstimates,
-  // SaveEstimatesError,
   EstimatesSaved,
   EstimatesSavedError,
   EditEstimate,
@@ -187,5 +192,6 @@ export const fromEstimatesActions = {
   EstimateEditedError,
   DuplicateEstimate,
   DuplicateEstimateError,
-  EstimateDuplicated
+  EstimateDuplicated,
+  LoadEstimateSuccess
 };

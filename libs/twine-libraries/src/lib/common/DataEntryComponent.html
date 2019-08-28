@@ -1,0 +1,81 @@
+<div *ngIf="isTextInput" [style.width]="logic.width" class="data-ctrl">
+    <span *ngIf="useOptimize && !active" class="data-span" [ngClass]="{'data-holder': !logic.textInputLogic.value}">
+        {{logic.textInputLogic.hasValue? logic.textInputLogic.value : logic.label}}
+    </span>
+    <text-input id="{{id}}" *ngIf="!useOptimize || active"
+                [textInput]="logic.textInputLogic"
+                [alwaysShowLabel]="logic.alwaysShowLabel"
+                [disabled]="isLocked"
+                [maxLength]="logic.maxLength ? logic.maxLength + 1 : undefined"
+                [includeMagicLabel]="logic.includeMagicLabel"
+                [placeHolder]="logic.showPlaceholders ? logic.label : ''"
+                [label]="logic.label"
+                [isCssMedium]="true"
+                [isCssNoBorder]="logic.noBorder"
+                [escapeKeyReverts]="logic.textInputEscapeKeyReverts"
+                [restoreFocusOnError]="logic.textInputRestoreFocusOnError"
+                (editingComplete)="logic.onEditCompleted(id, $event)"
+                (onFocusEvent)="onFocusEvent.next()">
+    </text-input>
+</div>
+<!-- TODO: restore autocomplete
+<div *ngIf="isAutoComplete" [style.width]="logic.widthInPx" class="data-ctrl">
+    <auto-complete id="{{id}}"
+                   [textInput]="logic.textInputLogic"
+                   [includeMagicLabel]="logic.includeMagicLabel"
+                   placeHolder=""
+                   [alwaysShowLabel]="logic.alwaysShowLabel"
+                   [label]="logic.label"
+                   [maxLength]="logic.maxLength + 1"
+                   [overrideCss]="true"
+                   [searchProvider]="logic.autoCompleteProvider"
+                   (suggestionSelected)="logic.onSuggestionSelected($event, id)"
+                   (suggestionEntered)="logic.onSuggestionEntered($event, id)">
+    </auto-complete>
+</div>
+-->
+<div *ngIf="isComboBox" [style.width]="logic.width" class="data-ctrl">
+    <span *ngIf="useOptimize && !active" class="data-combo" [ngClass]="{'data-holder': !logic.comboBoxSelectedId}">{{logic.comboBoxText}}</span>
+    <ng-container *ngIf="!useOptimize || active">
+        <input-label *ngIf="logic.alwaysShowLabel" [label]="logic.label" inputId="{{id}}" [hasValue]="logic.hasValue" [alwaysShowLabel]="logic.alwaysShowLabel"></input-label>
+        <div class="combo-box">
+            <bs-combo-box 
+                        [placeholder]="logic.showPlaceholders ? logic.label : ''"
+                        fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px"
+                        height="32px" width="100%" menuWidth="100%"
+                        [itemsSource]="logic.comboBoxSource" [selectedValue]="logic.comboBoxSelectedId"
+                        (onItem)="logic.onComboChanged({'id': $event})">
+            </bs-combo-box>
+        </div>
+    </ng-container>
+</div>
+<!--When we have a checkboxComboBox, change this component out-->
+<div *ngIf="isCheckBoxComboBox" [style.width]="logic.width" class="data-ctrl">
+    <!--<label *ngIf="includeMagicLabel" id="{{id}}-Label" for="{{id}}" class="field-name">{{logic.label}}</label> -->
+    <span *ngIf="useOptimize && !active" class="data-combo" [ngClass]="{'data-holder': !logic.checkBoxComboBoxSelectedIds.length}">{{logic.checkBoxComboBoxTexts}}</span>
+    
+    <div class="combo-box" *ngIf="!useOptimize || active">
+        <input-label *ngIf="logic.alwaysShowLabel" [label]="logic.label" inputId="{{id}}" [hasValue]="logic.hasValue" [alwaysShowLabel]="logic.alwaysShowLabel"></input-label>
+        <check-box-combo-box id="{{id}}"
+                   magicLabelHack="{{id}}-Label"
+                   [includeMagicLabel]="logic.includeMagicLabel"
+                   [alwaysShowLabel]="logic.alwaysShowLabel"
+                   [label]="logic.label"
+                   fontIcon="true"
+                   [icon]="'arrow_drop_down'"
+                   [placeHolder]="logic.showPlaceholders ? logic.label : ''"
+                   [textAlign]="left"
+                   [includeOkCancel]="false"
+                   [checkedItemIds]="logic.checkBoxComboBoxSelectedIds"
+                   [source]="logic.comboBoxSource"
+                   [required]="logic.dataEntryInfo.isRequired"
+                   (onClosed)="logic.onCheckboxComboClosed($event)"
+                   (onChecked)="logic.onCheckboxComboChanged($event)">
+        </check-box-combo-box>
+    </div>
+</div>
+<div *ngIf="isSpacer" [style.width]="logic.width" class="data-ctrl">
+    <span>
+        <!--SPACER-->
+    </span>
+</div>

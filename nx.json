@@ -20,9 +20,6 @@
     "estimates": {
       "tags": []
     },
-    "account": {
-      "tags": []
-    },
     "license": {
       "tags": []
     },
@@ -87,6 +84,12 @@
       "tags": []
     },
     "command-broker": {
+      "tags": []
+    },
+    "luckinsmodule": {
+      "tags": []
+    },
+    "content-data": {
       "tags": []
     }
   }

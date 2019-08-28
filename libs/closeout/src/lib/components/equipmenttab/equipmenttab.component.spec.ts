@@ -41,16 +41,17 @@ describe('EquipmenttabComponent', () => {
   });
 
 
-  it('should call change color onCellPrepared', () => {
+  //retired this method but keeping here for reference
+  // it('should call change color onCellPrepared', () => {
 
-    const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
-    const spy = spyOn(subject, 'onCellPrepared').and.callFake(() => { });
-    let e = { rowType: 'data', column: { dataField: 'initialTotal' }, cellElement: { bgColor: '#f7f8fa' } };
-    subject.onCellPrepared(e);
-    expect(e.cellElement.bgColor).toBe('#f7f8fa');
-    expect(spy).toHaveBeenCalled();
+  //   const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
+  //   const spy = spyOn(subject, 'onCellPrepared').and.callFake(() => { });
+  //   let e = { rowType: 'data', column: { dataField: 'initialTotal' }, cellElement: { bgColor: '#f7f8fa' } };
+  //   subject.onCellPrepared(e);
+  //   expect(e.cellElement.bgColor).toBe('#f7f8fa');
+  //   expect(spy).toHaveBeenCalled();
 
-  });
+  // });
 
   it('should populate the datasource for equipmenet grid on init', () => {
 
@@ -679,6 +680,44 @@ describe('EquipmenttabComponent', () => {
     expect(spy).toHaveBeenCalledWith(subject.updatedEquipmentPayload);
 
   })
+
+   //retired this method but keeping for reference
+  // it('should change cell background color with onCellPrepared call', () => {
+  //   var fakeEl = {
+  //     rowType: 'data',
+  //     column: { dataField: 'adjustedTotal' },
+  //     cellElement: { bgColor: '#000000' }
+  //   };
+
+  //   component.onCellPrepared(fakeEl);
+  //   expect(fakeEl.cellElement.bgColor).toEqual('#f7f8fa');
+  // });
+
+  it('should add function to editorOptions.onFocusIn with onEditorPreparing call', () => {
+    var fakeEl = {
+      parentType: 'dataRow',
+      editorOptions: { onFocusIn: null }
+    };
+
+    component.onEditorPreparing(fakeEl);
+    expect(fakeEl.editorOptions).toBeTruthy();
+  });
+
+  it('should preventDefault only on delete kepress when caught with onKeyPress', () => {
+    const fakeEvent = {
+      event: {
+        keyCode : 14, // Random number not 46 (46 is delete)
+        preventDefault: function() {}
+      }
+    };
+    spyOn(fakeEvent.event, 'preventDefault');
+    component.onKeyPress(fakeEvent);
+    expect(fakeEvent.event.preventDefault).not.toHaveBeenCalled();
+
+    fakeEvent.event.keyCode = 46;
+    component.onKeyPress(fakeEvent);
+    expect(fakeEvent.event.preventDefault).toHaveBeenCalled();
+  });
 });
 
 

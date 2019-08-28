@@ -1,6 +1,6 @@
 import { AuthState } from "./reducers/auth.reducer";
 import { authQuery } from "./auth.selectors";
-import { SessionToken } from "@hcworkspace/persist";
+import { SessionToken } from "../../authenticate/model/sessionToken.model";
 
 describe('Auth Selectors', () => {
   let storeState: {
@@ -13,8 +13,7 @@ describe('Auth Selectors', () => {
       auth: <any>{
         accessToken: '',
         authenticated: false,
-        token: undefined,
-        selectedCustomer: null
+        token: undefined
       }
     };
   });
@@ -37,5 +36,32 @@ describe('Auth Selectors', () => {
       expect(result).toEqual({ uuid: 'id', expires: null, accessToken: null, idToken: null, name: null, email: null, roles: null, jwt:  null });
     })
   });
+
+  describe('getUserId', () => {
+    it('should return the UserId ', () => {
+      storeState.auth.token = <SessionToken> { uuid: 'id', expires: null, accessToken: null, idToken: null, name: null, email: null, roles: null, jwt:  null }
+
+      const result = authQuery.getUserId(storeState);
+      expect(result).toEqual('id');
+    })
+  })
+
+  describe('getAccessToken', () => {
+    it('should return the AccessToken ', () => {
+      storeState.auth.token = <SessionToken> { uuid: 'id', expires: null, accessToken: 'token', idToken: null, name: null, email: null, roles: null, jwt:  null }
+
+      const result = authQuery.getAccessToken(storeState);
+      expect(result).toEqual('token');
+    })
+  })
+
+  describe('isTrimbleAdmin', () => {
+    it('should return the Trimble Admin ', () => {
+      storeState.auth.token = <SessionToken> { uuid: 'id', expires: null, accessToken: 'token', idToken: null, name: null, email: null, roles: ['theron-admin'], jwt:  null }
+
+      const result = authQuery.isTrimbleAdmin(storeState);
+      expect(result).toBeTruthy();
+    })
+  })
 
 });

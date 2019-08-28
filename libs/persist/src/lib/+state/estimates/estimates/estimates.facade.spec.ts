@@ -1,4 +1,4 @@
-import { MeasurementSystem } from '@hcworkspace/persist';
+import { MeasurementSystem, Estimate } from '@hcworkspace/persist';
 import { RestEstimateService } from '../../../+state/estimates/estimatesservices/rest-estimate.service';
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -11,15 +11,17 @@ import { NxModule } from '@nrwl/nx';
 
 import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
-import { EstimatesLoaded } from './estimates.actions';
+import { EstimatesLoaded, LoadEstimate } from './estimates.actions';
 
 import {
   EstimatesState,
-  Estimate,
   initialStateEst,
   estimatesReducer
 } from './estimates.reducer';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
+import { estimatesQuery } from './estimates.selectors';
+import { of, EMPTY, Observable } from 'rxjs';
+import { LogsFacade } from '@hcworkspace/logger';
 
 
 interface TestSchema {
@@ -47,11 +49,20 @@ describe('EstimatesFacade', () => {
       projectId: projectId, estimateid: estimateid, estimatorName: estimatorName,
       dueDate: dueDate,
       createdDate: new Date(),
-      laborUnits: null
+      laborUnits: null,
+      priceUpdateAvailable: null,
+      datePriceUpdateAvailable: new Date(),
+      physicalDrawings: []
     });
   });
 
   describe('used in NgModule', () => {
+    const logsFacade: LogsFacade = <any> {
+      get allLogs$() {return;},
+      loadUserLogs() {},
+      saveLog(op, msg) {}
+    }
+
     beforeEach(() => {
       @NgModule({
         imports: [HttpClientTestingModule,
@@ -61,8 +72,8 @@ describe('EstimatesFacade', () => {
           EffectsModule.forFeature([EstimatesEffects])
         ],
         providers: [EstimatesFacade, Store, RestEstimateService,
-          { provide: PersistConfigService,
-            useValue: {}}
+          { provide: PersistConfigService, useValue: {}},
+          { provide: LogsFacade, useFactory: () => logsFacade}
         ]
       })
       class CustomFeatureModule {}
@@ -80,6 +91,47 @@ describe('EstimatesFacade', () => {
 
       store = TestBed.get(Store);
       facade = TestBed.get(EstimatesFacade);
+    });
+
+    describe('selectedEstimateId$', () => {
+      it('should provide the selected estimate id from state', () => {
+
+        spyOn(store, 'select').and.callFake((selector) => {
+          if(selector === estimatesQuery.getSelectedId) { return of('selected-id') };
+          return EMPTY
+        });
+
+        const subject = new EstimatesFacade(store);
+
+        const emits = [];
+        subject.selectedEstimateId$.subscribe(val => {
+          emits.push(val);
+        });
+
+        expect(emits[0]).toBe('selected-id');
+      });
+    });
+
+    describe('selectedEstimatePhysicalDrawings$', () => {
+      it('should provide the selected estimate physical Drawings from state', () => {
+
+        spyOn(store, 'select').and.callFake((selector) => {
+          if(selector === estimatesQuery.getSelectedEstimatePhysicalDrawings) { 
+            return of(['drawing1', 'drawing2']);
+          };
+
+          return EMPTY
+        });
+
+        const subject = new EstimatesFacade(store);
+
+        const emits = [];
+        subject.selectedEstimatePhysicalDrawings$.subscribe(val => {
+          emits.push(val);
+        });
+
+        expect(emits[0]).toEqual(['drawing1', 'drawing2']);
+      });
     });
 
     /**
@@ -105,6 +157,15 @@ describe('EstimatesFacade', () => {
       } catch (err) {
         done.fail(err);
       }
+    });
+
+    it('LoadEstimate should dispatch a load estimate action', () => {
+        const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+        
+        facade.loadEstimate('estimate-id');
+        const action = dispatchSpy.calls.first().args[0];
+  
+        expect(action).toEqual(jasmine.any(LoadEstimate));
     });
 
     /**

@@ -9,6 +9,7 @@ import { ToolsService, PersistConfigService } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import anymatch = require('anymatch');
 import { Store } from '@ngrx/store';
+import { LogsFacade } from '@hcworkspace/logger';
 
 describe('DrawingScaleComponent', () => {
   let component: DrawingScaleComponent;
@@ -57,6 +58,13 @@ describe('DrawingScaleComponent', () => {
 
 
   beforeEach(async(() => {
+
+    const logsFacade: LogsFacade = <any> {
+      get allLogs$() {return;},
+      loadUserLogs() {},
+      saveLog(op, msg) {}
+    }
+
     storeStub = <any>{ select() { return of(); }, dispatch() {}, pipe() {} };
     TestBed.configureTestingModule({
       declarations: [ DrawingScaleComponent ],
@@ -66,6 +74,7 @@ describe('DrawingScaleComponent', () => {
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub},
         { provide: DrawingsConfig, useValue: {}},
         { provide: PersistConfigService, useValue: {} },
+        { provide: LogsFacade, useFactory: () => logsFacade},
         ToolsService
       ]
     })

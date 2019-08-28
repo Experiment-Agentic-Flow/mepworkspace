@@ -44,7 +44,6 @@ describe('CloseoutFacade', () => {
       directStarted: false,
       indirectStarted: false,
       breakdownStarted: false
-
     });
   });
 

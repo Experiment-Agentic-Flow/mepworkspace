@@ -1,11 +1,12 @@
 // Protractor configuration file, see link for more information
 // https://github.com/angular/protractor/blob/master/lib/config.ts
 
+//let HtmlReporter = require('protractor-beautiful-reporter');
 const { SpecReporter } = require('jasmine-spec-reporter');
 var Jasmine2HtmlReporter = require('protractor-jasmine2-html-reporter');
 
-// load params defined in .env file into environment variables for a local environment. All other environments (dev, stg, prod) will define these variables during the build.
-var result = require('dotenv').config({ path: './apps/hcui-e2e/.env', debug: true });
+// load params defined in .env file into environment variables for a local environment. 
+var result = require('dotenv').config({ path: './apps/hcui-e2e/.env' });
 if (result.error) {
   throw result.error
 }
@@ -13,52 +14,90 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
-    //passing and done scripts :        
-    // './src/**/apply-discount-multiplier-button-UI-tests.e2e-spec.ts',
-    // './src/**/apply-discount-multiplier-calculation-tests.e2e-spec.ts',
-    // './src/**/apply-discount-multiplier-on-grouped-data-calculation-tests.e2e-spec.ts',    
-    // './src/**/discount-multiplier-change-net-price-and-total-price-calculation-tests.e2e-spec.ts',
-    // './src/**/discount-multiplier-column-tests.e2e-spec.ts',
-    // './src/**/edited-cell-value-color-tests.e2e-spec.ts',
-    // './src/**/export-tests.e2e-spec.ts',
-     //'./src/**/grid-tests.e2e-spec.ts',
-    // './src/**/grouping-by-columns-tests.e2e-spec.ts',
-    // './src/**/labor-column-tests.e2e-spec.ts',
-     //'./src/**/material-total-and-net-price-change-tests.e2e-spec.ts',     
-   //  './src/**/net-price-column-tests.e2e-spec.ts',
-    // './src/**/page-footer-tests.e2e-spec.ts',
-    // './src/**/search-tests.e2e-spec.ts',
-    // './src/**/ungrouping-tests.e2e-spec.ts',   
-    // './src/**/list-price-0-tests.e2e-spec.ts',  
-  // './src/**/grouping-by-columns-tests.e2e-spec.ts',
-  './src/**/page-footer-tests.e2e-spec.ts'
-  
+    // Rich new
+    //'./specs/logon.e2e-spec.ts'
+    //'./specs/create-estimate.e2e-spec.ts'
+    //'./specs/edit-estimate.e2e-spec.ts'
+    //'./specs/delete-estimate.e2e-spec.ts'
+    //'./specs/delete-all-auotmation-estimates.e2e-spec.ts'
+    //'./specs/upload-single-drawing.e2e-spec.ts'
+    //'./specs/verify-company-name.e2e-spec.ts'
+    //'./specs/verify-user-name.e2e-spec.ts'
+    //'./specs/add-system.e2e-spec.ts'
+    //'./specs/add-system-color-picker.e2e-spec.ts'
+    //'./specs/add-system-rename.e2e-spec.ts'
+    //'./specs/add-system-delete-picklist.e2e-spec.ts'
+    //'./specs/add-system-cancel.e2e-spec.ts'    
+    //'./specs/add-system-change-picklist.e2e-spec.ts'
+    //'./specs/add-system-add-picklist.e2e-spec.ts'
+    //'./specs/add-system-create-system-save.e2e-spec.ts'
+    //'./specs/add-system-create-system-cancel.e2e-spec.ts'
+    //'./specs/add-system-create-system-missing-info.e2e-spec.ts'
+    //'./specs/add-system-next-begin-takeoff.e2e-spec.ts'
+    //'./specs/add-system-delete-picklist-cancel.e2e-spec.ts'
+    //'./specs/add-system-remove-system.e2e-spec.ts'
+    //'./specs/add-system-cancel-remove-system.e2e-spec.ts'
+    //'./specs/closeout-labor.e2e-spec.ts'
+    //'./specs/closeout-labor-direct-labor.e2e-spec.ts'
+    //'./specs/closeout-labor-direct-labor-blended-rate-switch-use.e2e-spec.ts'
+    //'./specs/closeout-labor-direct-labor-crew-rate-default-option.e2e-spec.ts'
+    //'./specs/closeout-labor-direct-labor-crew-rate-switch-use.e2e-spec.ts'
+    //'./specs/closeout-labor-direct-labor-crew-rate-switch-cancel.e2e-spec.ts'
+    //'./specs/add-system-edit-system-cancel.e2e-spec.ts'
+    //'./specs/closeout-labor-direct-labor-crew-rate-edit-values.e2e-spec.ts'
+    //'./specs/closeout-labor-direct-labor-calculations-line-totals.e2e-spec.ts'
+    //'./specs/closeout-labor-direct-labor-calculations-crew-cost-per-hour.e2e-spec.ts'
+    //'./specs/closeout-labor-direct-labor-calculations-hours-total.e2e-spec.ts'
+    //'./specs/closeout-labor-direct-labor-calculations-labor-cost-total.e2e-spec.ts'
+    //'./specs/closeout-labor-direct-labor-footer-navigation-labor.e2e-spec.ts'
+    //'./specs/closeout-labor-indirect-labor.e2e-spec.ts'
+    //'./specs/closeout-labor-breakdown-factoring.e2e-spec.ts'
+    //'./specs/closeout-labor-indirect-labor-add-indirect-labor.e2e-spec.ts'
+    //'./specs/closeout-labor-indirect-labor-delete-indirect-labor.e2e-spec.ts'
+    //'./specs/closeout-labor-indirect-labor-edit-description.e2e-spec.ts'
+    //'./specs/closeout-labor-indirect-labor-total-indirect-labor-hours.e2e-spec.ts'
+    //'./specs/closeout-labor-breakdown-factoring-add-system-breakdown.e2e-spec.ts'
+    //'./specs/closeout-labor-breakdown-factoring-add-drawing-breakdown.e2e-spec.ts'
+    //'./specs/closeout-labor-breakdown-factoring-delete-system-breakdown.e2e-spec.ts'
+    //'./specs/closeout-labor-breakdown-factoring-delete-drawing-breakdown.e2e-spec.ts'
 
-  //'./src/**/test.spec.ts'
-  //failing scripts
-  //'./src/**/apply-discount-multiplier-pop-up-UI-tests.e2e-spec.ts',
-  // './src/**/material-total-and-discount-multiplier-change-tests.e2e-spec.ts'
-  //'./src/**/labor-total-tests.e2e-spec.ts',
-  //'./src/**/material-total-and-net-price-change-tests.e2e-spec.ts'
 
-  //outstanding and covered at later point
-  //multi-level-grouping-by-columns-tests.e2e-spec1.ts
-  //grouped-items-export-tests.e2e-spec1.ts
+    // Shubhada
+    //'./src/libs/drawings/specs/spec1-delete-drawings-tests.e2e-spec.ts'
+    //'./src/libs/summary/pricedItems/specs/grouped-priced-items-tests/spec2-grid-tests-when-items-are-grouped.e2e-spec.ts',
+
+
+    // Edmund
+    './specs/invalid-logon.e2e-spec.ts'
+
   ],
-  //  suites: {
-  //    Drawings :  './src/**/drawings/specs/*.e2e-spec.ts',
-  //    PricedItems: './src/**/pricedItems/specs/*.e2e-spec.ts',
-  //   QuotedItems : './src/**/quotedItems/specs/*.e2e-spec.ts',
-  //   Estimates : './src/**/estimates/specs/*.e2e-spec.ts',
-  //   Common : './src/**/common/specs/*.e2e-spec.ts',
-  // },
+
+  suites: {
+    Common: './src/**/common/specs/*.e2e-spec.ts',
+    //Drawings:  './src/**/drawings/specs/*.e2e-spec.ts',
+    //UngroupedPricedItems: './src/**/grouped-priced-items-tests/*.e2e-spec.ts',
+    //GroupedPricedItems: './src/**/ungrouped-priced-items-tests/*.e2e-spec.ts',
+    // Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
+     
+    // Rich
+    allTestsSuite: [
+      './specs/*.e2e-spec.ts',      
+      './src/**/drawings/specs/*.e2e-spec.ts',
+      './src/**/pricedItems/specs/**/*.e2e-spec.ts',
+      './src/**/estimates/specs/*.e2e-spec.ts',
+      './src/**/common/specs/*.e2e-spec.ts',
+    ],
+    },
+
   capabilities: {
     'browserName': 'chrome',
+    'shardTestFiles': true,
+    'maxInstances': 1,
     chromeOptions: {
       args: [
         "--disable-gpu",
-        "--window-size=1920,1080",
-        //"incognito"
+        '--start-maximized'
+        //"--window-size=1920,1084", "--headless"
         //"--window-size=1280,1024", "--headless"
       ]
     },
@@ -79,11 +118,22 @@ exports.config = {
     });
     jasmine.getEnv().addReporter(new SpecReporter({ spec: { displayStacktrace: true } }));
     jasmine.getEnv().addReporter(new Jasmine2HtmlReporter({ savePath: process.env.E2E_REPORTS_PATH, displayStacktrace: true }));
+    // jasmine.getEnv().addReporter(new HtmlReporter( {
+    //   baseDirectory: './apps/hcui-e2e/reports',
+    //   displayStacktrace: 'all'
+      
+    // }).getJasmine2Reporter());
   },
   params: {
     login: {
       username: process.env.E2E_USER_NAME,
-      password: process.env.E2E_USER_PWD
+      password: process.env.E2E_USER_PWD,
+      customerId: process.env.E2E_USER_CUSTOMER_ID
+    },
+    seedLogin: {
+      username: process.env.E2E_SEED_USER_NAME,
+      password: process.env.E2E_SEED_USER_PWD,      
+      customerId: process.env.E2E_SEED_USER_CUSTOMER_ID
     }
   },
 };

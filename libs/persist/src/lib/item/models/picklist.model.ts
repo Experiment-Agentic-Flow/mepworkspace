@@ -1,5 +1,5 @@
-import { MeasurementSystem } from './../../+state/estimates/estimates/estimates.reducer';
-import { FittingDetail, Fitting } from "@hcworkspace/persist";
+
+import { FittingDetail, Fitting, MeasurementSystem } from "@hcworkspace/persist";
 
 
 export enum ContextSetting {
@@ -40,14 +40,21 @@ export interface PickListViewModel {
     estimateId: string;
     tid: string;
     parts: Hardware[];
-    systems: string[];
+    systemOrder: SystemOrder[];
     createdDate: Date | string | null;
     modifiedDate: Date | string | null;
     jobItem: boolean;
 }
 
+export interface SystemOrder {
+    systemId?: string;
+    order?: number;
+}
+
+
 
 export class PickListViewModelClass implements PickListViewModel {
+
     constructor() {
         this.name = '';
         this.context = ContextSetting.Seed;
@@ -63,15 +70,15 @@ export class PickListViewModelClass implements PickListViewModel {
     estimateId: string;
     tid: string;
     parts: Hardware[];
-    systems: string[];
+    systemOrder: SystemOrder[];
     createdDate: Date | string | null;
     modifiedDate: Date | string | null;
     jobItem: boolean;
 }
 
 export interface CustomSizeData {
-    laborHours: number;
-    unitPrice: number;
+    laborHours?: number;
+    unitPrice?: number;
     itemId: string;
     size: string;
 }

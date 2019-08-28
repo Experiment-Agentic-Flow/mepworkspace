@@ -1,10 +1,10 @@
 import { browser, by } from 'protractor';
 
 export class HoneycombIndexPage {
-    userAvatar = browser.element(by.id('userAvatar'));
+    userSettings = browser.element(by.id('userSettings'));
     selectedEstimateName = browser.element(by.css('[data-test="selected-estimate-name"]'));
         
-    getSelectedEstimateName() : any {
-        return this.selectedEstimateName.getText();
+    async getSelectedEstimateName() {
+        return await this.selectedEstimateName.getText();
     }
 }

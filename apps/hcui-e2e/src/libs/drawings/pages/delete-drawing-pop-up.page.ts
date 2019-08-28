@@ -1,21 +1,25 @@
 import { browser, by } from 'protractor';
-import { browserWaitUntilInvisibilityOf } from '../../common/utils/browser-wait-helper.util';
+import { browserWaitUntilInvisibilityOf, browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
 
 export class DeleteDrawingPopUpPage {
     deleteDrawingPopUp = browser.element(by.className('dx-overlay-content dx-popup-normal dx-popup-draggable dx-resizable'));
-    yesButtonOnDeleteDrawingDialogue = this.deleteDrawingPopUp.element(by.cssContainingText('span.dx-button-text', 'Yes'));
-    noButtonOnDeleteDrawingDialogue = this.deleteDrawingPopUp.element(by.cssContainingText('span.dx-button-text', 'No'));
+    deleteDrawingButton = this.deleteDrawingPopUp.element(by.cssContainingText('span.dx-button-text', 'Delete drawing'));
+    cancelButton = this.deleteDrawingPopUp.element(by.cssContainingText('span.dx-button-text', 'Cancel'));
 
-    clickYesOnDeleteDrawingDialogue() {
-        this.deleteDrawingPopUp.click();
-        browser.actions().mouseMove(this.yesButtonOnDeleteDrawingDialogue).perform();
-        this.yesButtonOnDeleteDrawingDialogue.click();
-        browserWaitUntilInvisibilityOf(this.deleteDrawingPopUp, 1000);
+    async hasPageLoaded() {
+        await browserWaitUntilVisibilityOf(this.deleteDrawingButton, 10000);
+    }
+    async clickDeleteDrawing() {
+        await this.deleteDrawingPopUp.click();
+        
+        await browser.actions().mouseMove(this.deleteDrawingButton).perform();
+        await this.deleteDrawingButton.click();
+        await browserWaitUntilInvisibilityOf(this.deleteDrawingPopUp, 10000);
     }
 
-    clickNoOnDeleteDrawingDialogue() {
-        this.deleteDrawingPopUp.click();
-        this.noButtonOnDeleteDrawingDialogue.click();
-        browserWaitUntilInvisibilityOf(this.deleteDrawingPopUp, 1000);
+    async clickCancelDrawing() {
+        await this.deleteDrawingPopUp.click();
+        await this.cancelButton.click();
+        await browserWaitUntilInvisibilityOf(this.deleteDrawingPopUp, 10000);
     }  
 }

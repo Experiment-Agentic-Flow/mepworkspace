@@ -8,6 +8,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { LogsFacade } from '@hcworkspace/logger';
 
 
 describe('SystemhostlistComponent', () => {
@@ -15,6 +16,13 @@ describe('SystemhostlistComponent', () => {
   let fixture: ComponentFixture<SystemhostlistComponent>;
 
   beforeEach(async(() => {
+
+    const logsFacade: LogsFacade = <any> {
+      get allLogs$() {return;},
+      loadUserLogs() {},
+      saveLog(op, msg) {}
+    }
+
     TestBed.configureTestingModule({
       imports: [
         DevextremeTestDoublesModule,
@@ -27,6 +35,7 @@ describe('SystemhostlistComponent', () => {
       ],
       providers: [
         {provide: PersistConfigService, useValue: {}},
+        { provide: LogsFacade, useFactory: () => logsFacade},
         {provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) }
       ]
 
@@ -38,7 +47,7 @@ describe('SystemhostlistComponent', () => {
 
     fixture = TestBed.createComponent(SystemhostlistComponent);
     component = fixture.componentInstance;
- 
+
 
     const systemSetupViewModelVar = new Array<SystemSetupViewModel>();
     const tenantPicklistsForEstimateVar = new Array<PickListSetupViewModel>();
@@ -87,7 +96,7 @@ describe('SystemhostlistComponent', () => {
 
       });
       component.systemsForEstimate[indexVal].update = false;
-      component.onCancelChanged(idVal, indexVal);
+      component.onCancelChanged(null, indexVal);
       expect(component.systemsForEstimate[indexVal].update).toBe(false);
       expect(called).toBe(true);
 
@@ -166,7 +175,7 @@ describe('SystemhostlistComponent', () => {
         called = true;
       });
 
-      component.onDeleteSystem(idVal, indexVal);
+      component.onDeleteSystem(idVal);
       expect(component.systemsForEstimate[indexVal] === null);
       expect(called).toBe(true);
     });

@@ -4,7 +4,7 @@ import { ProjectDto } from "./dto/Project"
 import { ConnectFolderItemDto } from "./dto/ConnectFolderItem"
 import { ProjectServiceClient } from "./serviceClients/ProjectServiceClient"
 import { ConnectFolderItemWrapper, FolderLogic } from "./FolderLogic"
-import { LocalizationManager } from "../../common/localization/LocalizationManager"
+import { LocalizationManager } from "../../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager"
 
 @Component({
     selector: 'project-buttons',

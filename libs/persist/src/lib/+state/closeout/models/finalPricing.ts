@@ -2,7 +2,10 @@ export interface FinalPricingPayloadModel
     {
         id: string;
         estimateId: string;
-
+        footerTax: number;
+        footerOverhead: number;
+        footerMarkup: number;
+        footerProjectTotal: number;
         materialPricing: MaterialPricingModel;
         laborPricing: LaborPricingModel;
         rentalEquipmentPricing: RentalEquipmentPricingModel;

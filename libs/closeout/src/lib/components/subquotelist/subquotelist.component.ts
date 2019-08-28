@@ -16,9 +16,9 @@ export class SubquotelistComponent implements OnInit {
   contractPayLoadModelAsync = this.closeoutFacade.sub$;
   subContractorGroupAsync = this.closeoutFacade.subGroups$;
   contractPayloadModel: ContractPayloadModel;
-  private currentlyEditingSubContractor: SubContractor;
-  private originalSubContractorName: string;
-  private originalLumpSum: number;
+  currentlyEditingSubContractor: SubContractor;
+  originalSubContractorName: string;
+  originalLumpSum: number;
 
   constructor(private closeoutFacade: CloseoutFacade) { }
 
@@ -41,7 +41,7 @@ export class SubquotelistComponent implements OnInit {
   beginEdit(subContractor: SubContractor) {
     this.currentlyEditingSubContractor = subContractor;
     this.originalSubContractorName = subContractor.name;
-    this.originalLumpSum = subContractor.lumpSum;
+    //this.originalLumpSum = subContractor.lumpSum;
   }
 
   acceptEdit(subContractor: SubContractor) {
@@ -87,7 +87,6 @@ export class SubquotelistComponent implements OnInit {
 
     if (!this.isSubContractorEditValid()) {
       this.cancelEdit(this.currentlyEditingSubContractor);
-      return false;
     }
     else if (!save || save.value !== 'false') {
       this.acceptEdit(this.currentlyEditingSubContractor);
@@ -110,5 +109,8 @@ export class SubquotelistComponent implements OnInit {
     this.closeoutFacade.updateQuote(e);
   }
 
+  onUpdateQuote(e: SubContractor, index) {
+    this.closeoutFacade.updateQuote(e);
+  }
 
 }

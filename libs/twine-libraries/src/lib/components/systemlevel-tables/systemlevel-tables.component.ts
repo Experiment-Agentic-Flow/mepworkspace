@@ -1,16 +1,21 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, OnChanges, AfterViewChecked,ViewChild,ElementRef, AfterViewInit } from '@angular/core';
 import { DropdownItem } from '../../common/BaseDropdown';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { Router, ActivatedRoute } from '@angular/router';
+import { Key } from 'wijmo/wijmo';
+import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
+import * as _ from 'lodash';
 
 @Component({
   selector: 'hcworkspace-systemlevel-tables',
   templateUrl: './systemlevel-tables.component.html',
   styleUrls: ['./systemlevel-tables.component.scss']
 })
-export class SystemlevelTablesComponent implements OnInit {
+export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
+  @ViewChild('scroll', {static: false}) private myScrollContainer: ElementRef;
   nomenclature = {
-    title: 'SYSTEM-LEVEL TABLES'
+    title: 'SYSTEM-LEVEL TABLES',
+    systemWbses: null
   };
 
   @Input() NomenTitle: string;
@@ -27,7 +32,8 @@ export class SystemlevelTablesComponent implements OnInit {
     {
       type: 'wbs',
       status: true,
-      name: 'Work Breakdown Structures (WBS)'
+      name: 'Work Breakdown Structures (WBS)',
+      elements: [{ name: 'WBS', action: 'newPage', route: '/libraries/wbs' }]
     },
     {
       type: 'units',
@@ -40,24 +46,100 @@ export class SystemlevelTablesComponent implements OnInit {
   // TODO: TODO: Modify this when these libraries are in scope
   notInScopeLibraryTypes = [
     { type: 'formula', status: true, name: 'Formulas' },
-    { type: 'labor', status: true, name: 'Labor Definition & Rates' },
-    { type: 'equipment', status: true, name: 'Equipment Definition & Rates' },
-    { type: 'markup', status: true, name: 'Markups,Taxes & Bonds' },
-    { type: 'subcontractor', status: true, name: 'Subs & Suppliers Rates' }
+    { type: 'labor', status: true, name: 'Labor Definition and Rates' },
+    { type: 'equipment', status: true, name: 'Equipment Definition and Rates' },
+    { type: 'markup', status: true, name: 'Markups,Taxes and Bonds' },
+    { type: 'subcontractor', status: true, name: 'Subs and Suppliers Rates' }
   ];
-  constructor(private readonly route: ActivatedRoute, private readonly router: Router) {}
-
+  systemWbses: any;
+  wbs: any;
+  constructor(
+    private readonly route: ActivatedRoute,
+    private readonly router: Router,
+    private systemWbsesFacade: SystemwbsesFacade,
+  ) { }
   ngOnInit() {
-    let item = new DropdownItem(this.getElementText('SystemLevelTableComponent_Import'));
-    item.action = () => this.router.navigate([`/libraries`]);
+    this.systemWbses = this.systemWbsesFacade.allSystemWbses$;
+    this.systemWbsesFacade.loadAllSystemWbses();
+    this.libraryTypes.forEach(element => {
+      if (element.type === "wbs") {
+        this.systemWbses.subscribe(data => {
+          element.elements.clear();
+          data.forEach(wbs => {
+            this.wbs = wbs['name'];
+            element.elements.push({ name: wbs['name'], action: 'newPage', route: '/libraries' })
+          });
+
+        });
+      }
+    });
+
+    let item = new DropdownItem(this.getElementText('SystemLevelTableComponent_WorkBreakdownStructure(WBS)'));
+    item.action = () => this.router.navigate([`/libraries/wbs/create`]);
     this.menuItems.push(item);
 
-    item = new DropdownItem(this.getElementText('SystemLevelTableComponent_StartFromSampleHierarchy'));
+    item = new DropdownItem(this.getElementText('SystemLevelTableComponent_Formulas'));
     item.action = () => this.router.navigate([`/libraries`]);
+    item.disabled = true;
     this.menuItems.push(item);
 
-    item = new DropdownItem(this.getElementText('SystemLevelTableComponent_StartFromScratch'));
+    item = new DropdownItem(this.getElementText('SystemLevelTableComponent_LaborDefinitionAndRates'));
     item.action = () => this.router.navigate([`/libraries`]);
+    item.disabled = true;
     this.menuItems.push(item);
+
+    item = new DropdownItem(this.getElementText('SystemLevelTableComponent_EquipmentDefinitionAndRates'));
+    item.action = () => this.router.navigate([`/libraries`]);
+    item.disabled = true;
+    this.menuItems.push(item);
+
+    item = new DropdownItem(this.getElementText('SystemLevelTableComponent_MarkupsTaxesAndBonds'));
+    item.action = () => this.router.navigate([`/libraries`]);
+    item.disabled = true;
+    this.menuItems.push(item);
+    if (this.route.snapshot.url[0] !== undefined) {
+      const path = this.route.snapshot.url[0].path;
+      const ltype = _.find(this.libraryTypes, function (lt) {
+        return lt.type === path;
+      });
+      ltype.status = false;
+      this.setFocusOnId = "table-name-wbs";
+    }
+  }
+  public setFocusOnId: string;
+
+  ngAfterViewChecked() {
+        if (this.setFocusOnId) {
+        let id = this.setFocusOnId;
+        
+        let element = document.getElementById(id);
+        if (element){
+          this.scrollToBottom();
+        this.setFocusOnId = "";
+            element.focus();
+          }
+    }
+}
+
+  private scrollToBottom() {
+    // Scroll to div's bottom
+   this.myScrollContainer.nativeElement.scrollTop = this.myScrollContainer.nativeElement.scrollHeight;
+}
+
+  get wbsType(): any {
+    return this.libraryTypes && this.libraryTypes.any(i => i.elements['name'])
+  }
+  navigateToTable(route: string) {
+    this.router.navigate([route]);
+  }
+
+  status(item: any) {
+    return item.status=!item.status;
+  }
+
+  onTabKey(event: KeyboardEvent, route: string) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.navigateToTable(route);
+    }
   }
 }

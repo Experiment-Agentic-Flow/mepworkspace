@@ -5,6 +5,7 @@ import { CostLibrariesPartialState, CostLibrary } from './costlibraries.reducer'
 import { CostLibraryCreateDto } from '@hcworkspace/twine-persist';
 import { costLibrariesQuery } from './costlibraries.selectors';
 import { LoadCostLibraries, CreateCostLibrary, GetLibraryForSpreadsheet, DeleteCostLibrary, UpdateCostLibrary } from './costlibraries.actions';
+import { JsonPatch } from '../../CrudService';
 
 // Facade to hide details of actions, effects, reducer and selectors
 @Injectable()
@@ -14,10 +15,7 @@ export class CostLibrariesFacade {
   allCostlibraries$ = this.store.pipe(select(costLibrariesQuery.getAllCostlibraries));
   selectedSpreadsheet$ = this.store.pipe(select(costLibrariesQuery.getSelectedSpreadsheet));
   createdId$ = this.store.pipe(select(costLibrariesQuery.getCreatedId));
-
-  // Use real (API) service or not
-  // BlackPanther team: Remove it and its usage after integration into your branch
-  realService = false;
+  error$ = this.store.pipe(select(costLibrariesQuery.getError));
 
   constructor(private store: Store<CostLibrariesPartialState>) {}
 
@@ -37,7 +35,7 @@ export class CostLibrariesFacade {
     this.store.dispatch(new DeleteCostLibrary(id))
   }
 
-  updateCostLibrary(values: {[key: string]: any}){
-    this.store.dispatch(new UpdateCostLibrary(values));
+  updateCostLibrary(id: string, patch: JsonPatch){
+    this.store.dispatch(new UpdateCostLibrary(id, patch));
   }
 }

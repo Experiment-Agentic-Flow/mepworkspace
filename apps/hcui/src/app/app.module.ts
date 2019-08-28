@@ -11,7 +11,6 @@ import { StoreModule } from '@ngrx/store';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { EstimatesModule } from '@hcworkspace/estimates';
-import { AccountModule } from '@hcworkspace/account';
 import { AppRoutingModule } from './app-routing.module';
 import { TakeoffModule } from '@hcworkspace/takeoff';
 import { DrawingsModule } from '@hcworkspace/drawings';
@@ -36,14 +35,30 @@ import { loggerConfig } from './module-configs/loggerConfig';
 import { summaryConfig } from './module-configs/summaryConfig';
 import { HotkeyModule } from 'angular2-hotkeys';
 import { utilsConfig } from './module-configs/utilsConfig';
+import { StateService as SummaryStateServiceInterface } from '@hcworkspace/summary';
+import { StateService as DrawingStateServiceInterface } from '@hcworkspace/drawings';
+import { DrawingsStateService } from './module-services/drawings-state.service';
+import { PicklistNavigationService } from '@hcworkspace/picklist';
+import { NavigationService } from './services/navigation.service';
+import { SummaryStateService } from './module-services/summary-state.service';
+import { ApierrorComponent } from './apierror/apierror.component';
+import { luckinsConfig } from './module-configs/luckinsConfig';
+import { ContentDataStateService } from './module-services/content-data-state.service';
+import { StateService as ContentDataStateServiceInterface } from '@hcworkspace/content-data';
+import { LuckinsModule } from '@hcworkspace/luckinsmodule';
 
-const browserWindow = window || {};
-const env = browserWindow['__environment'] || {}
 
 @NgModule({
-  declarations: [AppComponent, ParentnavComponent],
+  declarations: [AppComponent, ParentnavComponent, ApierrorComponent],
   providers: [
-    DrawingsResolverService
+    DrawingsResolverService,
+    { provide: SummaryStateServiceInterface, useExisting: SummaryStateService },
+    { provide: DrawingStateServiceInterface, useExisting: DrawingsStateService },
+    { provide: ContentDataStateServiceInterface, useExisting: ContentDataStateService },
+    {
+      provide: PicklistNavigationService,
+      useExisting: NavigationService
+    }
   ],
   imports: [
     UtilsCommonModule.forRoot(utilsConfig),
@@ -57,8 +72,8 @@ const env = browserWindow['__environment'] || {}
     TakeoffModule,
     DrawingsModule.forRoot(drawingsConfig),
     TicksheetModule,
-    AccountModule,
     AdminpicklistModule,
+    LuckinsModule.forRoot(luckinsConfig),
     SummaryModule.forRoot(summaryConfig),
     CloseoutModule,
     PicklistModule,

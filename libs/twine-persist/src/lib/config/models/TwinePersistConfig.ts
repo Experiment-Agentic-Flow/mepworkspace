@@ -17,4 +17,10 @@ export interface TwinePersistConfig {
     drawingsURI: string;
     closeoutURI: string;
     costLibraryURI: string;
+
+    productSKUv2: string;
+    trialproductSKU: string;
+    licenseURIv2: string;
+    authenticationURIv2: string;
+    featureFlagURI: string;
 }

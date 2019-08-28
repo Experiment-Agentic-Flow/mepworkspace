@@ -1,29 +1,42 @@
 @import "../../../../../../apps/hcui/src/styles/colors";
 
-#rcorners2 {
-  border-radius: 10px;
-  border: 2px dashed $col_gray_1;
-  padding: 10px;
-  height: 150px;
-  display:flex;
-  justify-content: center;
-  align-items: center;
+.add-quote-button {
+  padding: 0px;
+  height: auto;
 }
 
-#btnAddSubContractor {
-  background-color: transparent;
-  border: none;
-  color: #1f7bb5;
+::ng-deep #btnAddSubContractor {
+  border-radius: 8px;
+  border: 1px dashed #D0D0D7;
+  width: 100%;
+  min-height: 100px;
+  max-height: 100px;
+  background-color: white;
+  color: #1f7bb5; 
+  padding: 12px 0px;
   display: flex;
-  justify-content: center;
   align-items: center;
-  word-wrap: break-word;
+  justify-content: center;
+
+
+  & .dx-template-wrapper.dx-button-content {
+    font-weight: normal;
+  }
+
+  & span {
+    font-weight: normal;
+  }
 }
 
 #btnAddSubContractor:hover {
   background-color: gainsboro;
 }
 
+div.add-quote{
+  margin-top:12px;
+  height: 10px;
+}
+
 .subaddquote-holder{
-  //min-width: 100px;
+  padding-bottom: 16px;
 }

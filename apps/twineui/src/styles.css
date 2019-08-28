@@ -30,6 +30,46 @@ img {
     display: block
 }
 
+/* START - Development testing classes */
+.dev-show-border-boxes .row {
+  border: lime 1px solid;
+}
+
+.dev-show-border-boxes .col, 
+.dev-show-border-boxes [class*="col-"] {
+  border: magenta 1px solid;
+}
+/* END - Development testing classes */
+
+/* START - Pure CSS Icon Button */
+.twine-icon-button {
+  font-size: 2em;
+  height: 2em;
+  width: 2em;
+  color: #7B7A86;
+  cursor: pointer;
+}
+
+.twine-icon-button:hover::before {  
+  background-color: rgb(23, 125, 134, 0.15);
+  border-radius: 50%;
+}
+/* END - Pure CSS Icon Button */
+
+/* START - common drop shadows */
+.drop-shadow-left {
+  box-shadow: -5px 0px 5px -3px rgba(54,53,69,0.25);
+  -webkit-box-shadow: -5px 0px 5px -3px rgba(54,53,69,0.25);
+  -moz-box-shadow: -5px 0px 5px -3px rgba(54,53,69,0.25);
+}
+
+.drop-shadow-right {
+  box-shadow: 5px 0px 5px -3px rgba(54,53,69,0.25);
+  -webkit-box-shadow: 5px 0px 5px -3px rgba(54,53,69,0.25);
+  -moz-box-shadow: 5px 0px 5px -3px rgba(54,53,69,0.25);
+}
+/* END - common drop shadows */
+
 .centerVertical {
   align-items: center;
   display: -webkit-box; /* OLD - iOS 6-, Safari 3.1-6, BB7 */
@@ -52,4 +92,67 @@ img {
 .svg-size {
   width: 32px;
   height: 32px;
+}
+
+.overflow-vertical-auto {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* TODO: These should be part of the boostrap theme... I think */
+
+/* Default to no margin/padding for bootstrap row class */
+.row {
+  padding: 0;
+  margin: 0;
+}
+
+/* Default to no margin/padding for all bootstrap column classes */
+.col,
+[class*="col-"] {
+  padding: 0;
+  margin: 0;
+}
+
+input[type="text"] {
+  border: 1px solid #eaeaef;
+}
+
+input[type="text"]:focus {
+  outline: none;
+  border-bottom: 3px solid #009ad9;
+}
+
+input[type="text"][data-error-message] {
+  outline: none;
+  border-bottom: 3px solid #e72b2d;
+}
+
+.form-control {
+  padding: 0;
+}
+
+.form-control:focus {
+  padding: 0;
+  outline: none;
+  border: 1px solid #eaeaef;
+  box-shadow: none;
+}
+
+.form-control.float {
+  box-shadow: 0 2px 4px 0 rgba(0,0,0,0.2);
+}
+
+.dropdown-menu.float {
+  box-shadow: 0 0 6px 0 rgba(0,0,0,0.3);
+}
+
+.dropdown-item:hover {
+  background-color: #EAEAEF;
+}
+
+.dropdown-item.active {
+  background-color: #EAEAEF;
+  color: unset;
+  border-bottom: unset;
 }

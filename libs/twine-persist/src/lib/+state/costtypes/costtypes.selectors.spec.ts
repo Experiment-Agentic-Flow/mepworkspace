@@ -1,6 +1,6 @@
-import { CostType, CosttypesState } from './costtypes.reducer';
+import { CosttypesState } from './costtypes.reducer';
 import { costtypesQuery } from './costtypes.selectors';
-
+import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
 
 //TODO: Implementation in progress - Remove skip (x)describe when it has ready
 xdescribe('Costtypes Selectors', () => {
@@ -10,16 +10,149 @@ xdescribe('Costtypes Selectors', () => {
   let storeState;
 
   beforeEach(() => {
-    const createCosttypes = (id: string, name = '', type: string, datemodified: Date, isNewCostCategory: boolean): CostType => ({
+    const createCosttypes = (
+      id: string,
+      name = '',
+      datemodified: Date,
+      code: string,
+      iconName: string,
+      order: number,
+      quantityAdjustmentMethod: number,
+      costAdjustmentMethod: number,
+      displayNameCode: string,
+      displayNameConversion: string,
+      displayNameConversionAdjusted: string,
+      displayNameQuantity: string,
+      displayNameQuantityAdjustment: string,
+      displayNameQuantityAdjustmentMethod: string,
+      displayNameQuantityAdjusted: string,
+      displayNameUnit: string,
+      displayNameRate: string,
+      displayNameCostAdjustment: string,
+      displayNameCostAdjustmentMethod: string,
+      displayNameRateAdjusted: string,
+      displayNameUnitCost: string,
+      displayNameUnitCostAdjusted: string,
+      displayNameTotal: string,
+      displayNameTotalAdjusted: string,
+      displayNameGrossUnitCost: string,
+      displayNameGrossTotal: string
+    ): CostTypeDto => ({
       id,
       name: name || `name-${id}`,
-      type,
-      datemodified,
-      isNewCostCategory
+      lastModified: datemodified,
+      code,
+      iconName,
+      order,
+      quantityAdjustmentMethod,
+      costAdjustmentMethod,
+      displayNameCode,
+      displayNameConversion,
+      displayNameConversionAdjusted,
+      displayNameQuantity,
+      displayNameQuantityAdjustment,
+      displayNameCostAdjustmentMethod,
+      displayNameCostAdjustment,
+      displayNameGrossTotal,
+      displayNameGrossUnitCost,
+      displayNameQuantityAdjusted,
+      displayNameQuantityAdjustmentMethod,
+      displayNameRate,
+      displayNameRateAdjusted,
+      displayNameTotal,
+      displayNameTotalAdjusted,
+      displayNameUnit,
+      displayNameUnitCost,
+      displayNameUnitCostAdjusted
     });
     storeState = {
       costtypes: {
-        list: [createCosttypes('PRODUCT-AAA','PRODUCT-AAA1','PRODUCT-AAA2', new Date(), true), createCosttypes('PRODUCT-BBB','PRODUCT-BBB1','PRODUCT-BBB2', new Date(), true), createCosttypes('PRODUCT-CCC','PRODUCT-CCC1','PRODUCT-CCC2', new Date(), true)],
+        list: [
+          createCosttypes(
+            'PRODUCT-AAA',
+            'PRODUCT-AAA1',
+            new Date(),
+            '',
+            '',
+            0,
+            0,
+            0,
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            ''
+          ),
+          createCosttypes(
+            'PRODUCT-BBB',
+            'PRODUCT-BBB1',
+            new Date(),
+            '',
+            '',
+            0,
+            0,
+            0,
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            ''
+          ),
+          createCosttypes(
+            'PRODUCT-CCC',
+            'PRODUCT-CCC1',
+            new Date(),
+            '',
+            '',
+            0,
+            0,
+            0,
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            '',
+            ''
+          )
+        ],
         selectedId: 'PRODUCT-BBB',
         error: ERROR_MSG,
         loaded: true
@@ -28,16 +161,16 @@ xdescribe('Costtypes Selectors', () => {
   });
 
   xdescribe('Costtypes Selectors', () => {
-    it('getAllCosttypes() should return the list of Costtypes', () => {
-      const results = costtypesQuery.getAllCosttypes(storeState);
+    it('getAllCostTypes() should return the list of Costtypes', () => {
+      const results = costtypesQuery.getAllCostTypes(storeState);
       const selId = getCosttypesId(results[1]);
 
       expect(results.length).toBe(3);
       expect(selId).toBe('PRODUCT-BBB');
     });
 
-    it('getSelectedCosttypes() should return the selected Entity', () => {
-      const result = costtypesQuery.getSelectedCosttypes(storeState);
+    it('getSelectedCostTypes() should return the selected Entity', () => {
+      const result = costtypesQuery.getSelectedCostTypes(storeState);
       const selId = getCosttypesId(result);
 
       expect(selId).toBe('PRODUCT-BBB');

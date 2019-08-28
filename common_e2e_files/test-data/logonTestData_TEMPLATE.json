@@ -1,0 +1,18 @@
+{ 
+ "validLogon": {
+     "emailAddress": "%LOGON_USERNAME%",
+     "password": "%LOGON_PASSWORD%",
+     "expectedResult": "LiveCount"
+ },
+
+ "invalidLogon": {
+     "emailAddress": "test@test.com",
+     "password": "test",
+     "expectedResult": "Sorry, unable to sign in.\n\nIf you forgot your password click here to reset."
+ },
+
+ "browserWaitTime": {
+     "waitTime": 3000
+ }
+
+}

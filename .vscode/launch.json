@@ -30,6 +30,14 @@
         "program": "${workspaceFolder}/node_modules/protractor/bin/protractor",
         "protocol": "inspector",
         "args": ["${workspaceFolder}/apps/hcui-e2e/protractor.conf.js"]
+      },
+      {
+        "name": "ng e2e:feature",
+        "type": "node",
+        "request": "launch",
+        "program": "${workspaceFolder}/node_modules/protractor/bin/protractor",
+        "protocol": "inspector",
+        "args": ["${workspaceFolder}/apps/hcui-e2e/protractor.feature.conf.js"]
       }
     ]
   }

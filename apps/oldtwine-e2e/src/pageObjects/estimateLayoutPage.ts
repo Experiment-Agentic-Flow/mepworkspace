@@ -1,10 +1,6 @@
 import { by, element } from 'protractor';
-import { MyGlobals } from '../../../../apps/oldtwine-e2e/globals';
-import moment = require('moment');
-// import { MyGlobals } from 'apps/oldtwine-e2e/globals';
 
 const jsonEstimateLayoutData = require('../testData/estimateLayoutData.json')
-
 
 export class EstimateLayoutPage {
     estimates = element(by.css(" span[class='text-title']"));
@@ -15,9 +11,10 @@ export class EstimateLayoutPage {
     nameColumnHeader = element(by.css("#column-header-name > span"));
     lastModifiedColumnHeader = element(by.css("#column-header-modified-by > span"));
     modifiedDateColumnHeader = element(by.css("#column-header-modified-on > span"));
-    newEstimatename = element.all(by.css("table[id='estimateTable'] tbody tr td:nth-child(2)"));
+    estimateNameList = element.all(by.css("table[id='estimateTable'] tbody tr td:nth-child(2)"));
+    lastModifiedList = element.all(by.css("table[id='estimateTable'] tbody tr td:nth-child(3)"));
     modifiedDateList = element.all(by.css("table[id='estimateTable'] tbody tr td:nth-child(4)"));
-    // newEstimatename = element.all(by.css("#estimateTable > tbody > tr.item-name.highlighted > td:nth-child(2)"));
+    estimateLineItemHighlighted = element(by.css("tr[class='item-name highlighted']"));
 
     //Method to verify the UX of Estimate layout table columns
     verifyUXOfEstimateLayoutTableColumn(columnItem, expectedColumnText): void {
@@ -27,8 +24,8 @@ export class EstimateLayoutPage {
 
     //Method to verify the UI components of Estimate layout table
     estimateLayoutTableComponents(): void {
-        this.verifyUXOfEstimateLayoutTableColumn(this.nameColumnHeader, jsonEstimateLayoutData.titles.nameColumnHeader);
-        this.verifyUXOfEstimateLayoutTableColumn(this.lastModifiedColumnHeader, jsonEstimateLayoutData.titles.lastModifiedColumnHeader);
-        this.verifyUXOfEstimateLayoutTableColumn(this.modifiedDateColumnHeader, jsonEstimateLayoutData.titles.modifiedDateColumnHeader);
+        this.verifyUXOfEstimateLayoutTableColumn(this.nameColumnHeader, jsonEstimateLayoutData.columnHeader.nameColumnHeader);
+        this.verifyUXOfEstimateLayoutTableColumn(this.lastModifiedColumnHeader, jsonEstimateLayoutData.columnHeader.lastModifiedColumnHeader);
+        this.verifyUXOfEstimateLayoutTableColumn(this.modifiedDateColumnHeader, jsonEstimateLayoutData.columnHeader.modifiedDateColumnHeader);
     }
 }

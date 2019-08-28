@@ -21,8 +21,9 @@ import {
   licenseReducer
 } from './license.reducer';
 import { RestLicenseService } from '../../license/services/rest-license.service';
-import { PersistConfigService } from '@hcworkspace/persist';
 import { RestEstimateService } from '../estimates/estimatesservices/rest-estimate.service';
+import { PersistConfigService } from '../../config/services/persist-config.service';
+import { LogsFacade } from '@hcworkspace/logger';
 
 interface TestSchema {
   license: LicenseState;
@@ -40,6 +41,7 @@ describe('LicenseFacade', () => {
   mockRestEstimateService.getEstimates.and.returnValue( of ( {}));
 
   beforeEach(() => {
+
     createLicense = (id: string, uid: string, email: string, cid: string, sku: string): License => ({
       licenseId: id,
       userId: uid,
@@ -52,6 +54,13 @@ describe('LicenseFacade', () => {
   describe('used in NgModule', () => {
     beforeEach(() => {
 
+      const logsFacade: LogsFacade = <any> {
+        get allLogs$() {return;},
+        loadUserLogs() {},
+        saveLog(op, msg) {}
+      }
+  
+
       @NgModule({
         imports: [
           HttpClientTestingModule,
@@ -63,6 +72,7 @@ describe('LicenseFacade', () => {
           LicenseFacade,
           {provide: RestLicenseService, useValue: mockRestLicenseService},
           {provide: RestEstimateService, useValue: mockRestEstimateService},
+          { provide: LogsFacade, useFactory: () => logsFacade},
 
           {provide: PersistConfigService, useValue: {}},
         ]

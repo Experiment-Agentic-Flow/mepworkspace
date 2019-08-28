@@ -1,3 +1,5 @@
+export { ComboBoxComponent } from "../../../../../libs/twine-libraries/src/lib/common/combobox/ComboBoxComponent";
+/*
 import { Component, Input, Output, AfterViewInit, AfterContentChecked, EventEmitter, HostListener, OnChanges, SimpleChanges } from "@angular/core";
 import { Key } from "wijmo/wijmo";
 import { ComboHelper } from "./BaseComboComponent";
@@ -320,3 +322,4 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
         return navigator && navigator.userAgent && navigator.userAgent.indexOf("Firefox") === -1 ? 400 : 300;
     }
 }
+*/

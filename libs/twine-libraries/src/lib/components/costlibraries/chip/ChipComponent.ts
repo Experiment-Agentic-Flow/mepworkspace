@@ -1,415 +1,470 @@
-// TODO: Move to common if shared w/ others
-import { Component, Input, Output, EventEmitter } from "@angular/core"
-import { Key } from "wijmo/wijmo"
-import { TextInputLogic } from "../common/TextInputLogic"
+// TODO: Move to common if shared w/ others; need to factor out cost center stuff
+import { Component, Input, Output, EventEmitter, AfterViewChecked } from '@angular/core';
+import { Key } from 'wijmo/wijmo';
+import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 
 // Chip style guide: https://sites.google.com/trimble.com/twine-styleguide/components/chips?pli=1&authuser=1
 export enum ChipTypes {
-    Type1,  // Input
-    Type2,  // Filter, can apply to others
-    Type3   // Action, exclusive w/ Input
+  Input, 
+  Filter, // Can apply to others
+  Action  // Exclusive w/ Input
 }
 
 export class BaseChipConfig {
-    readonly chipType: ChipTypes;
-    readonly canFilter: boolean;
-    // For Input only: True for WBS
-    readonly isReadOnly: boolean;
-    // For Action only
-    readonly useBsDropdown;
+  readonly chipType: ChipTypes;
+  readonly canFilter: boolean;
+  // For Input only: True for WBS
+  readonly isReadOnly: boolean;
+  // For Action only
+  readonly useBsDropdown: boolean;
+  
+  protected constructor(chipType: ChipTypes, isReadOnly: boolean, useBsDropdown: boolean, canFilter: boolean) {
+    this.chipType = chipType;
+    this.canFilter = canFilter;
+    this.isReadOnly = isReadOnly;
+    this.useBsDropdown = useBsDropdown;
+  }
 
-    protected constructor(chipType: ChipTypes, isReadOnly: boolean, useBsDropdown: boolean, canFilter: boolean) {
-        this.chipType = chipType;
-        this.canFilter = canFilter;
-        this.isReadOnly = isReadOnly;
-        this.useBsDropdown = useBsDropdown;
-    }
-
-    createChipItem(id: string, text: string) {
-        return new ChipItem(id, text, this);
-    }
+  createChipItem(id: string, text: string) {
+    return new ChipItem(id, text, this);
+  }
 }
 
-export class Type1ChipConfig extends BaseChipConfig {
-    // Default; caller provides right one
-    maxLength = 64;
-    // TODO: Right button title
+export class InputChipConfig extends BaseChipConfig {
+  // Default; caller provides right one
+  maxLength = 30;
+  itemExists: ((item: ChipItem) => boolean) = undefined;
 
-    constructor(isReadOnly: boolean, canFilter: boolean = false) {
-        super(ChipTypes.Type1, isReadOnly, false, canFilter);
-    }
+  constructor(isReadOnly: boolean, canFilter: boolean = false) {
+    super(ChipTypes.Input, isReadOnly, false, canFilter);
+  }
 
-    createChipItem(id: string, text: string) {
-        return new Type1ChipItem(id, text, this);
-    }
+  createChipItem(id: string, text: string) {
+    const item = new InputChipItem(id, text, this);
+    item.itemExists = this.itemExists;
+    return item;
+  }
 }
 
-export class Type2ChipConfig extends BaseChipConfig {
-    constructor() {
-        super(ChipTypes.Type2, true, false, true);
-    }
+export class FilterChipConfig extends BaseChipConfig {
+  constructor() {
+    super(ChipTypes.Filter, true, false, true);
+  }
 }
 
-export class Type3ChipConfig extends BaseChipConfig {
-    itemTextAlign = "left";
-    menuWidth = "100%";
-    // key/text tuple
-    menuItems: [string, string][] = [];
+export class ActionChipConfig extends BaseChipConfig {
+  itemTextAlign = 'left';
+  menuWidth = '100%';
+  // key/text tuple
+  menuItems: [string, string][] = [];
 
-    constructor(canFilter: boolean) {
-        super(ChipTypes.Type3, true, true, canFilter);
-    }
+  constructor(canFilter: boolean) {
+    super(ChipTypes.Action, true, true, canFilter);
+  }
 }
 
 // Chip item for WBS (EstimateWbs?), cost center and the likes
 export class ChipItem {
-    static type1RightIcon = "common:chipremove";
-    static type3RightIcon = "common:chipdown";
-    static checkLeftIcon = "wizard:tickmark";
+  static inputRightIcon = 'common:chipremove';
+  static actionRightIcon = 'common:chipdown';
+  static checkLeftIcon = 'wizard:tickmark';
 
-    // Inputs
-    // Could be that of WBS if unique, or prefix w/ panel's
-    readonly id: string;
-    readonly config: BaseChipConfig;
-    text: string;
+  // Inputs
+  // Could be that of WBS if unique, or prefix w/ panel's
+  readonly id: string;
+  readonly config: BaseChipConfig;
+  text: string;
 
-    isSelected = false;
-    width: number;
-    showLeftIcon = false;
-    // True for Type1
-    showRightIcon = false;
-    leftIcon: string;
-    rightIcon: string;
+  isSelected = false;
+  width: number;
+  showLeftIcon = false;
+  // True for Type1
+  showRightIcon = false;
+  leftIcon: string;
+  rightIcon: string;
+  // TODO: Right button title
 
-    constructor(id: string, text: string, config: BaseChipConfig) {
-        this.id = id;
-        this.text = text;
-        this.config = config;
+  constructor(id: string, text: string, config: BaseChipConfig) {
+    this.id = id;
+    this.text = text;
+    this.config = config;
 
-        switch (this.config.chipType) {
-            case ChipTypes.Type1:
-                this.rightIcon = ChipItem.type1RightIcon;
-                this.showRightIcon = true;
-                break;
-            case ChipTypes.Type3:
-                this.rightIcon = ChipItem.type3RightIcon;
-                break;
-        }
+    switch (this.config.chipType) {
+      case ChipTypes.Input:
+        this.rightIcon = ChipItem.inputRightIcon;
+        this.showRightIcon = true;
+        break;
+      case ChipTypes.Action:
+        this.rightIcon = ChipItem.actionRightIcon;
+        break;
     }
+  }
 
-    select() {
-        this.isSelected = true;
-        if (!this.config.canFilter)
-            return;
+  select() {
+    this.isSelected = true;
+    if (!this.config.canFilter) return;
 
-        this.leftIcon = ChipItem.checkLeftIcon;
-        this.showLeftIcon = true;
-    }
+    this.leftIcon = ChipItem.checkLeftIcon;
+    this.showLeftIcon = true;
+  }
 
-    deselect() {
-        this.isSelected = false;
-        if (this.config.canFilter)
-            this.showLeftIcon = false;        
-    }
+  deselect() {
+    this.isSelected = false;
+    if (this.config.canFilter) this.showLeftIcon = false;
+  }
 }
 
-export class Type1ChipItem extends ChipItem {
-    readonly textInput = new TextInputLogic();
+export class InputChipItem extends ChipItem {
+  readonly textInput = new TextInputLogic();
+  itemExists: ((item: ChipItem) => boolean) = undefined;
+  // Temporary solution for bug MEPTW-363
+  // Values: true for input length > 30, false for length = 30 (correction for true case), undefined for no error
+  chipItemError: {code: string, args?: object | string[]} = undefined;
 
-    constructor(id: string, text: string, config: BaseChipConfig) {
-        super(id, text, config);
-        //In future it may be required
-        // this.textInput.validatorKey = () => this.validateNameKey();
-        // this.textInput.validatorBlur = () => this.validateNameBlur();
-        this.textInput.value = this.text;
+  constructor(id: string, text: string, config: BaseChipConfig) {
+    super(id, text, config);
+    //In future it may be required
+    this.textInput.validatorKey = () => this.validateNameKey();
+    // this.textInput.validatorBlur = () => this.validateNameBlur();
+    this.textInput.value = this.text;
+    // Other will show my error
+    this.textInput.showError = false;
+  }
+
+  validateNameBlur(): boolean {
+    //return !this.textInput.hasError;
+    if (!this.textInput.hasValue || this.textInput.value.trim() == '') {
+      this.textInput.errorCode = 'FieldDataError_ChipNameCannotBeBlank';
+      return false;
     }
+    if (this.textInput.hasError) return false;
 
-    validateNameBlur(): boolean {
-        //return !this.textInput.hasError;
-        if (!this.textInput.hasValue || this.textInput.value.trim() == "") {
-            this.textInput.errorCode = "FieldDataError_FieldCannotBeEmpty";
-            return false;
-        }
-        if (this.textInput.hasError)
-            return false;
+    return true;
+  }
 
-        return true;
+  validateNameKey(): boolean {
+    const ml = (this.config as InputChipConfig).maxLength;
+    if (this.textInput.value.length > ml) {
+      this.textInput.errorCode = 'FieldDataError_ChipNameMaxLength';
+      this.textInput.errorArgs = { maxLength: ml };
+      // Raise
+      this.chipItemError = { code: this.textInput.errorCode, args: this.textInput.errorArgs};
+      return false;
     }
-
-    validateNameKey(): boolean {
-        if (this.textInput.value && this.textInput.value.trim() == "") {
-            this.textInput.errorCode = "FieldDataError_FieldCannotBeEmpty";
-            return false;
-        }
-        this.textInput.errorCode = "";
-        return true;
+    else if (this.chipItemError !== undefined && this.chipItemError.code.length > 0) {
+      // Clear
+      this.chipItemError = {code: ''};
     }
+    else if (this.chipItemError !== undefined && this.chipItemError.code.length == 0) {
+      // Don't emit
+      this.chipItemError = undefined;
+    }
+    // if (this.textInput.value && this.textInput.value.trim() == "") {
+    //     this.textInput.errorCode = "FieldDataError_ChipNameCannotBeBlank";
+    //     return false;
+    // }
+    this.textInput.errorCode = '';
+    return true;
+  }
 }
 
 export class ChipSelection {
-    addedToSelected: string[];  // the set of ids that became selected on a click
-    addedToDeselected: string[];// the set of ids that became deselected on a click
-    selected: string[];         // the set of ids that are currently selected after a click
-    deselected: string[];       // the set of ids that are currently deselected after a click
+  addedToSelected: string[]; // the set of ids that became selected on a click
+  addedToDeselected: string[]; // the set of ids that became deselected on a click
+  selected: string[]; // the set of ids that are currently selected after a click
+  deselected: string[]; // the set of ids that are currently deselected after a click
 }
 
 // Unit tested by chip-panel
 export class ChipSelectionLogic {
-    multiple = false;
+  multiple = false;
 
-    //Click to select a a chip, and click again to deselect it; shift-click to select multiple. Doesn't support control-click.
-    chipClicked(chipId: string, shiftKey: boolean, items: ChipItem[]): ChipSelection {
-        let selection = new ChipSelection();
+  //Click to select a a chip, and click again to deselect it; shift-click to select multiple. Doesn't support control-click.
+  chipClicked(chipId: string, shiftKey: boolean, items: ChipItem[]): ChipSelection {
+    let selection = new ChipSelection();
 
-        if (!this.multiple) {
-            const current = items.firstOrDefault(i => i.isSelected);
-            if (current && current.id !== chipId) {
-                current.deselect();
-                selection.addedToDeselected = [current.id];
-            }
+    if (!this.multiple) {
+      const current = items.firstOrDefault(i => i.isSelected);
+      if (current && current.id !== chipId) {
+        current.deselect();
+        selection.addedToDeselected = [current.id];
+      }
 
-            if (!current || current.id !== chipId) {
-                let item = items.mustFind(i => i.id === chipId);
-                item.select();
-                selection.addedToSelected = [item.id];
-            }
-            return selection;
-        }
-
-        let item: ChipItem;
-        if (!shiftKey) {
-            item = items.mustFind(i => i.id === chipId);
-            if (item.isSelected) {
-                item.deselect();
-                selection.addedToDeselected = [item.id];
-            }
-            else {
-                item.select();
-                selection.addedToSelected = [item.id];
-            }
-
-            selection.selected = [];
-            selection.deselected = [];
-
-            items.forEach(i => {
-                if (i.isSelected)
-                    selection.selected.push(i.id);
-                else
-                    selection.deselected.push(i.id);
-            });
-
-            return selection;
-        }
-
-        let first = -1;
-        for (let i = 0; i < items.length; i++) {
-            if (items[i].isSelected) {
-                first = i;
-                break;
-            }
-        }
-
-        item = items.mustFind(i => i.id === chipId);
-        if (first == -1) {
-            item.select();
-            selection.selected = [item.id];
-        }
-        else {
-            let last = items.indexOf(item);
-            if (first > last) {
-                let tmp = first;
-                first = last;
-                last = tmp;
-            }
-
-            selection.selected = [];
-            for (let i = first; i <= last; i++) {
-                items[i].select();
-                selection.selected.push(items[i].id);
-            }
-        }
-
-        selection.selected = [];
-        selection.deselected = [];
-
-        items.forEach(i => { 
-            if (i.isSelected) 
-                selection.selected.push(i.id); 
-            else
-                 selection.deselected.push(i.id);
-        });
-
-        return selection;
+      if (!current || current.id !== chipId) {
+        let item = items.mustFind(i => i.id === chipId);
+        item.select();
+        selection.addedToSelected = [item.id];
+      }
+      return selection;
     }
+
+    let item: ChipItem;
+    if (!shiftKey) {
+      item = items.mustFind(i => i.id === chipId);
+      if (item.isSelected) {
+        item.deselect();
+        selection.addedToDeselected = [item.id];
+      } else {
+        item.select();
+        selection.addedToSelected = [item.id];
+      }
+
+      selection.selected = [];
+      selection.deselected = [];
+
+      items.forEach(i => {
+        if (i.isSelected) selection.selected.push(i.id);
+        else selection.deselected.push(i.id);
+      });
+
+      return selection;
+    }
+
+    let first = -1;
+    for (let i = 0; i < items.length; i++) {
+      if (items[i].isSelected) {
+        first = i;
+        break;
+      }
+    }
+
+    item = items.mustFind(i => i.id === chipId);
+    if (first == -1) {
+      item.select();
+      selection.selected = [item.id];
+    } else {
+      let last = items.indexOf(item);
+      if (first > last) {
+        let tmp = first;
+        first = last;
+        last = tmp;
+      }
+
+      selection.selected = [];
+      for (let i = first; i <= last; i++) {
+        items[i].select();
+        selection.selected.push(items[i].id);
+      }
+    }
+
+    selection.selected = [];
+    selection.deselected = [];
+
+    items.forEach(i => {
+      if (i.isSelected) selection.selected.push(i.id);
+      else selection.deselected.push(i.id);
+    });
+
+    return selection;
+  }
 }
+
+export const chipColors = {
+  // Chip colors
+  background: '#EAEAEF',
+  focused: '#40B2E2',
+  selected: '#009AD9',
+  // Others
+  text: '#3F3E4E',
+  rightBtn: '#6A6976'
+};
 
 // Simple component for chip (WBS/cost center); caller must handle chip removal and update
 @Component({
-    selector: 'chip',
-    templateUrl: './ChipComponent.html',
-    styleUrls: [
-        // Test requires relative path
-        // "../../common/components/BaseDropdown.css",
-        "./ChipComponent.css"
-    ]
+  selector: 'chip',
+  templateUrl: './ChipComponent.html',
+  styleUrls: [
+    // Test requires relative path
+    // "../../common/components/BaseDropdown.css",
+    './ChipComponent.css'
+  ]
 })
-export class ChipComponent {
-    @Input() item: ChipItem;
-    @Input() maxWidth?: number;
-    // Fire w/ id
-    @Output() onSave = new EventEmitter<string>();
-    @Output() onRemove = new EventEmitter<string>();
-    // [chip id, event]
-    @Output() onClick = new EventEmitter<[string, MouseEvent]>();
-    // [chip id, menu id]
-    @Output() onRemoveWhileEditing = new EventEmitter<string>();
-    @Output() onMenuItem = new EventEmitter<[string, string]>();
+export class ChipComponent implements AfterViewChecked {
+  @Input() item: ChipItem;
+  @Input() maxWidth?: number;
+  // Fire w/ id
+  @Output() onSave = new EventEmitter<ChipItem>();
+  @Output() onRemove = new EventEmitter<string>();
+  // [chip id, event]
+  @Output() onClick = new EventEmitter<[string, MouseEvent]>();
+  // [chip id, menu id]
+  @Output() onRemoveWhileEditing = new EventEmitter<string>();
+  @Output() onMenuItem = new EventEmitter<[string, string]>();
+  @Output() onErrorWhileEditing = new EventEmitter<any>();
+
+  isEditing = false;
+
+  ngAfterViewChecked() {
+    if (!this.isEditing) return;
     
-    isEditing = false;
+    const input = this.item as InputChipItem;
+    if (input && input.chipItemError != undefined) {
+      this.onErrorWhileEditing.emit(input.chipItemError);
+    }
+  }
 
-    // TODO: Global colors
-    colors = {
-        chipBackground: "#E2E2E7",
-        chipFocus: "#3EB2E2",
-        // Also for selected
-        chipHover: "#009AD9",
-        text: "#363545",
-        rightBtn: "#6A6976"
-    };
+  get bgColor() {
+    if (this.item.config.canFilter) {
+      if (this._hasFocus && this.item.isSelected) {
+        return chipColors.focused;
+      }
+      else if (this.item.isSelected) {
+        return this._hasMouse? chipColors.focused : chipColors.selected;
+      }
+      else return chipColors.background;
+    }
+    return chipColors.background;
+  }
 
-    get bgColor() {
-        if (this.item.config.canFilter) {
-            //Prefer focus to select
-            if (this._hasFocus && !this.item.select)
-                return this.colors.chipFocus;
-            if (this.item.isSelected)
-                return this.colors.chipHover;
-            if (this.item.deselect)
-                return this.colors.chipBackground;
+  get textColor() {
+    return this.item.config.canFilter && (this.item.isSelected || (this._hasFocus && !this.item.select))
+      ? 'white'
+      : chipColors.text;
+  }
+
+  get rightBtnColor() {
+    if (this.item.config.canFilter && (this.item.isSelected || this._hasFocus)) return 'white';
+    return (this._hasMouse || this._rbtnFocus) ? chipColors.selected : chipColors.rightBtn;
+  }
+
+  // Shortcuts
+  ChipTypes = ChipTypes;
+  get id() {
+    return this.item.id;
+  }
+  get showLeftIcon() {
+    return this.item.showLeftIcon;
+  }
+  get showRightIcon() {
+    return this.item.showRightIcon;
+  }
+  get leftIcon() {
+    return this.item.leftIcon;
+  }
+  get rightIcon() {
+    return this.item.rightIcon;
+  }
+  get useBsDropdown() {
+    return this.item.config.useBsDropdown;
+  }
+
+  ngAfterViewInit() {
+    this.getWidth();
+  }
+
+  // Event handlers
+  onMouseEnter() {
+    this._hasMouse = true;
+  }
+  onMouseLeave() {
+    this._hasMouse = false;
+  }
+
+  onFocus() {
+    this._hasFocus = true;
+  }
+  onFocusOut() {
+    this._hasFocus = false;
+  }
+
+  onRightBtnFocus() {
+    this._rbtnFocus = true;
+  }
+  onRightBtnFocusOut() {
+    this._rbtnFocus = false;
+  }
+
+  onRightBtnClick() {
+    if (this.item.config.chipType === ChipTypes.Input) this.remove();
+  }
+
+  onRightBtnKeyDown(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) this.onRightBtnClick();
+  }
+
+  // Event type as "any" since we using both mouse and keyboard events to select chip
+  chipClicked(event: any) {
+    // Just fire event for parent to handle de/select
+    // next is deprecated
+    this.onClick.emit([this.item.id, event]);
+  }
+
+  edit() {
+    if (this.item.config.chipType !== ChipTypes.Input && this.item.config.isReadOnly) return;
+
+    this.isEditing = true;
+
+    setTimeout(() => {
+      const input = document.getElementById(this.item.id + '-editor') as HTMLInputElement;
+      if (input) input.focus();
+    }, 250);
+  }
+
+  remove() {
+    this.onRemove.next(this.item.id);
+  }
+
+  onEditorFocusOut() {
+    let t1 = this.item as InputChipItem;
+    if (t1 && t1.textInput.hasError) return;
+    this.isEditing = false;
+    this._hasMouse = false;
+  }
+
+  applyChanges() {
+    let t1 = this.item as InputChipItem;
+    t1.textInput.value = t1.textInput.value.trim();
+    this.item.text = t1.textInput.value.trim();
+
+    if (this.item.text.length == 0) {
+      this.onRemoveWhileEditing.next(this.item.id);
+      this.isEditing = false;
+    } else {
+      // Don't fire for Enter since focus out will do it
+      const exists = t1.itemExists(this.item);
+      if (!exists) {
+        if (t1.chipItemError && t1.chipItemError.code === 'FieldDataError_CostCenterAlreadyExists') {
+          // Clear error
+          t1.chipItemError = { code: '' };
+        } else {
+          // Don't emit
+          t1.chipItemError = undefined;
         }
-        return this.colors.chipBackground;
-    }
 
-    get textColor() {
-        return this.item.config.canFilter && (this.item.isSelected || this._hasFocus && !this.item.select)? "white": this.colors.text;
+        this.onSave.next(this.item);
+        this.isEditing = false;
+        setTimeout(() => this.getWidth(), 250);
+      } else {
+        // Raise error
+        t1.textInput.errorCode = 'FieldDataError_CostCenterAlreadyExists';
+        t1.chipItemError = { code: t1.textInput.errorCode };
+      }
     }
+  }
 
-    get rightBtnColor() {
-        if (this.item.config.canFilter && (this.item.isSelected || this._hasFocus))
-            return "white";
-        return (this._hasMouse || this._rbtnFocus) ? this.colors.chipHover : this.colors.rightBtn;
+  menuItemClicked(mi: [string, string]) {
+    this.onMenuItem.next([this.id, mi[0]]);
+  }
+
+  onMenuKeyUp(event: KeyboardEvent, mi: [string, string]) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) this.menuItemClicked(mi);
+  }
+
+  onKeyDown(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.chipClicked(event);
+      if (!this.item.config.useBsDropdown) event.preventDefault();
+      return;
     }
+  }
 
-    // Shortcuts
-    ChipTypes = ChipTypes;
-    get id() { return this.item.id; }
-    get showLeftIcon() { return this.item.showLeftIcon; }
-    get showRightIcon() { return this.item.showRightIcon; }
-    get leftIcon() { return this.item.leftIcon; }
-    get rightIcon() { return this.item.rightIcon; }
-    get useBsDropdown() { return this.item.config.useBsDropdown; }
+  // Private stuff
+  private getWidth() {
+    let elem = document.getElementById(this.id) as HTMLElement;
+    this.item.width = elem.getBoundingClientRect().width + 4; // margins
+  }
 
-    ngAfterViewInit() {
-        this.getWidth();
-    }
-
-    // Event handlers
-    onMouseEnter() {
-        this._hasMouse = true;
-    }
-    onMouseLeave() {
-        this._hasMouse = false;
-    }
-
-    onFocus() {
-        this._hasFocus = true;
-    }
-    onFocusOut() {
-        this._hasFocus = false;
-    }
-
-    onRightBtnFocus() {
-        this._rbtnFocus = true;
-    }
-    onRightBtnFocusOut() {
-        this._rbtnFocus = false;
-    }
-
-    onRightBtnClick() {
-        if (this.item.config.chipType === ChipTypes.Type1)
-            this.remove();
-    }
-
-    onRightBtnKeyDown(event: KeyboardEvent) {
-        if (event.keyCode === Key.Enter || event.keyCode === Key.Space)
-            this.onRightBtnClick();
-    }
-
-    // Event type as "any" since we using both mouse and keyboard events to select chip
-    chipClicked(event: any) {
-        // Just fire event for parent to handle de/select
-        // next is deprecated
-        this.onClick.emit([this.item.id, event]);
-    }
-
-    edit() {
-        if (this.item.config.chipType !== ChipTypes.Type1 && this.item.config.isReadOnly)
-            return;
-
-        this.isEditing = true;
-
-        setTimeout(() => {
-            const input = document.getElementById(this.item.id + "-editor") as HTMLInputElement;
-            if (input)
-                input.focus();
-        }, 250);
-    }
-
-    remove() {
-        this.onRemove.next(this.item.id);
-    }
-
-    applyChanges() {
-            let t1 = this.item as Type1ChipItem;
-            this.item.text = t1.textInput.value;        
-        if(t1.textInput.value.length <=0 || t1.textInput.value.trim() == "")
-        {
-            this.onRemoveWhileEditing.next(this.item.id);
-            this.isEditing = false;
-        } 
-        else if(t1.textInput.value.length > 0){
-            // Don't fire for Enter since focus out will do it
-            this.onSave.next(this.item.id);
-            this.isEditing = false;
-            setTimeout(() => this.getWidth(), 250);
-        }        
-    }
-
-    menuItemClicked(mi: [string, string]) {
-        this.onMenuItem.next([this.id, mi[0]]);
-    }
-
-    onMenuKeyUp(event: KeyboardEvent, mi: [string, string]) {
-        if (event.keyCode === Key.Enter || event.keyCode === Key.Space)
-            this.menuItemClicked(mi);
-    }
-
-    onKeyDown(event: KeyboardEvent) {
-        if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-            this.chipClicked(event);
-            if (!this.item.config.useBsDropdown)
-                event.preventDefault();
-            return;
-        }
-    }
-
-    // Private stuff
-    private getWidth() {
-        let elem = document.getElementById(this.id) as HTMLElement;
-        this.item.width = elem.getBoundingClientRect().width + 4; // margins
-    }
-
-    _hasMouse = false;
-    _hasFocus = false;
-    _rbtnFocus = false;
+  private _hasMouse = false;
+  private _hasFocus = false;
+  private _rbtnFocus = false;
 }

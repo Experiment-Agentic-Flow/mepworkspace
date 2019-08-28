@@ -3,7 +3,7 @@
         <span *ngIf="!canWrite && title" title="{{title | uppercase}}">{{title | uppercase}}</span>
         <div *ngIf="canWrite">TODO: text-input</div>
     </div>
-    <div *ngIf="!isVisibleSearchIcon" class="flexColumnFill">
-        <mat-icon *ngIf="canSearch" class="searchicon" svgIcon="wizard:searchmember"></mat-icon>
-    </div>
+    <div *ngIf="!isSearchIconVisible" class="flexColumnFill">
+            <i class="ticons ticons-search" style="font-size:24px;color:#595868"></i>   
+        </div>
 </div>

@@ -1,6 +1,5 @@
 .chip, .chip-editor {
     margin: 2px;
-    height: 2.500em;
 }
 
 .chip {
@@ -10,13 +9,13 @@
     -webkit-border-radius: 1.250em;
     -moz-border-radius: 1.250em;
 }
+    /* They use same color of chipColors.focused */
     .chip:hover, .chip:focus {
-        border: 1px solid #009AD9;
+        border: 1px solid #40B2E2;
     }
 
 .chip-text {
-    /* TODO: Right value */
-    max-width: 200px;
+    max-width: 12.500em;
     font-size: 12px;
     line-height: 26px;
     margin-left: 2px;
