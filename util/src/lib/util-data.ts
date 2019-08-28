@@ -15,6 +15,7 @@ export const readId = 'id';
 export const readName = 'attributeSets.item.data.name';
 export const readManufacturerId = 'attributeSets.item.data.manufacturer';
 export const readCategory = 'attributeSets.item.data.category';
+export const readCatalogType = 'attributeSets.catalogArticle.data.Type';
 export const readConnectionType =
   'attributeSets.catalogArticle.data.ConnectionType1';
 export const readArticleNumber =
