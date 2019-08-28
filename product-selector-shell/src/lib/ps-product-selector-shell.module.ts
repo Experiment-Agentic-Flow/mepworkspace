@@ -18,7 +18,11 @@ import { SharedDataAccessMsdsModule } from '@contentselectorworkspacenew/shared/
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 import { SharedButtonsModule } from '@contentselectorworkspacenew/shared/buttons';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
-import { DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
+import {
+  DxSelectBoxModule,
+  DxTextBoxModule,
+  DxDataGridModule
+} from 'devextreme-angular';
 import { PsUtilModule } from '@contentselectorworkspacenew/ps/util';
 
 export function HttpLoaderFactory(httpClient: HttpClient) {
@@ -41,7 +45,8 @@ export function HttpLoaderFactory(httpClient: HttpClient) {
       }
     }),
     DxSelectBoxModule,
-    DxTextBoxModule
+    DxTextBoxModule,
+    DxDataGridModule
   ],
   declarations: [
     FiltersComponent,

@@ -1,3 +1,48 @@
-<p>
-  product-list works!
-</p>
+<div class="dx-fieldset">
+  <dx-data-grid
+    id="gridContainer"
+    [dataSource]="cachedEntities"
+    [columnAutoWidth]="true"
+    [showBorders]="true"
+    rowTemplate="rowTemplateName"
+    [showRowLines]="true"
+    [showColumnHeaders]="false"
+  >
+    <dxi-column
+      dataField="data.image"
+      [allowFiltering]="false"
+      [allowSorting]="false"
+      cellTemplate="cellTemplate"
+    ></dxi-column>
+    <dxi-column dataField="Property"></dxi-column>
+    <dxi-column dataField="Value"></dxi-column>
+
+    <tbody class="dx-row" *dxTemplate="let product of 'rowTemplateName'">
+      <tr>
+        <td rowspan="5" scope="rowgroup">
+          <img height="60" width="60" [src]="product.data.image" />
+        </td>
+      </tr>
+      <tr>
+        <td>Category</td>
+        <td>{{ product.data.category }}</td>
+      </tr>
+      <tr>
+        <td>Manufacturer</td>
+        <td>{{ product.data.manufacturerName }}</td>
+      </tr>
+      <tr>
+        <td>Article number</td>
+        <td>{{ product.data.articleNumber }}</td>
+      </tr>
+      <tr>
+        <td>GTIN</td>
+        <td>{{ product.data.gtin }}</td>
+      </tr>
+    </tbody>
+
+    <dxo-load-panel [enabled]="false"></dxo-load-panel>
+    <dxo-scrolling mode="infinite"></dxo-scrolling>
+    <dxo-sorting mode="none"></dxo-sorting>
+  </dx-data-grid>
+</div>
