@@ -1,5 +1,4 @@
 import { CostTypeDto } from "../dto/costtype"
-import { CostVM } from "./cost";
 
 export class CostTypeVM {
     id: string;
