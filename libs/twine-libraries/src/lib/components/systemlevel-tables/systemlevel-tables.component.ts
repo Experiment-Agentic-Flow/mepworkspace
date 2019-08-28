@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, OnChanges, AfterViewChecked, AfterViewInit } from '@angular/core';
+import { Component, OnInit, Input, OnChanges, AfterViewChecked,ViewChild,ElementRef, AfterViewInit } from '@angular/core';
 import { DropdownItem } from '../../common/BaseDropdown';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -11,7 +11,8 @@ import * as _ from 'lodash';
   templateUrl: './systemlevel-tables.component.html',
   styleUrls: ['./systemlevel-tables.component.scss']
 })
-export class SystemlevelTablesComponent implements OnInit {
+export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
+  @ViewChild('scroll', {static: false}) private myScrollContainer: ElementRef;
   nomenclature = {
     title: 'SYSTEM-LEVEL TABLES',
     systemWbses: null
@@ -96,21 +97,44 @@ export class SystemlevelTablesComponent implements OnInit {
     item.action = () => this.router.navigate([`/libraries`]);
     item.disabled = true;
     this.menuItems.push(item);
-
     if (this.route.snapshot.url[0] !== undefined) {
       const path = this.route.snapshot.url[0].path;
       const ltype = _.find(this.libraryTypes, function (lt) {
         return lt.type === path;
       });
       ltype.status = false;
+      this.setFocusOnId = "table-name-wbs";
     }
   }
+  public setFocusOnId: string;
+
+  ngAfterViewChecked() {
+        if (this.setFocusOnId) {
+        let id = this.setFocusOnId;
+        
+        let element = document.getElementById(id);
+        if (element){
+          this.scrollToBottom();
+        this.setFocusOnId = "";
+            element.focus();
+          }
+    }
+}
+
+  private scrollToBottom() {
+    // Scroll to div's bottom
+   this.myScrollContainer.nativeElement.scrollTop = this.myScrollContainer.nativeElement.scrollHeight;
+}
 
   get wbsType(): any {
     return this.libraryTypes && this.libraryTypes.any(i => i.elements['name'])
   }
   navigateToTable(route: string) {
     this.router.navigate([route]);
+  }
+
+  status(item: any) {
+    return item.status=!item.status;
   }
 
   onTabKey(event: KeyboardEvent, route: string) {
