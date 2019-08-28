@@ -75,7 +75,7 @@ describe('ManageDrawingComponent', () => {
 
     stateService.physicalDrawings$ = of(<any>['drawing1', 'drawing2']);
     stateService.selectedEstimateId$ = of('estimate-id');
-    stateService.selectedEstimateLoaded$ = of(false);
+    stateService.selectedEstimateLoaded$ = of(true);
     stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
 
     const fixture = TestBed.createComponent(ManageDrawingsComponent);

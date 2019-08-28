@@ -31,13 +31,9 @@ export class ManageDrawingsComponent implements OnDestroy {
     this.selectedEstimateLoaded$ = this.stateService.selectedEstimateLoaded$;
     this.physicalDrawings$ = this.stateService.physicalDrawings$;
     this.showBusy$ = this.selectedEstimateLoaded$.pipe(map(v => !v));
-
-    // this.dataSource$ = this.physicalDrawings$.pipe(map(pd => [...pd]));
-    this.dataSource$ = combineLatest(this.selectedEstimateLoaded$, this.physicalDrawings$).pipe(map(([estimateLoaded, physicalDrawings])=> {
-      return estimateLoaded===true ? [...physicalDrawings] : [];
+    this.dataSource$ = combineLatest(this.selectedEstimateLoaded$, this.physicalDrawings$).pipe(map(([estimateLoaded, physicalDrawings]) => {
+      return estimateLoaded ? [...physicalDrawings] : [];
     }));
-
-
     this.selectedEstimateIdSub = this.stateService.selectedEstimateId$.subscribe(value => this.selectedEstimateId.next(value));
     this.stateService.loadEstimate(this.selectedEstimateId.value);
   }
