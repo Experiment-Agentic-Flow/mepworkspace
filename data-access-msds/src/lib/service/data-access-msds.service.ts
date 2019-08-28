@@ -197,6 +197,52 @@ export class DataAccessMsdsService {
     return of(EMPTY);
   }
 
+  // -----------------------------valve-----------------------------------------------
+
+  productsUrl = (
+    manufacturerId: string,
+    categories: string[],
+    currentPage = this.firstPage,
+    itemsOnPage = this.maxStep
+  ) => {
+    let filters = '';
+    if (manufacturerId) {
+      filters += `item.data.manufacturer="${manufacturerId}"&&`;
+    }
+
+    if (categories.length > 0) {
+      filters += filters ? '(' : '';
+      categories.forEach(category => {
+        filters += `item.data.category="${category}"||`;
+      });
+    }
+
+    if (filters.endsWith('&&') || filters.endsWith('||')) {
+      filters = filters.substring(0, filters.length - 2);
+    }
+    filters += filters.includes('(') ? ')' : '';
+
+    if (filters) {
+      return (
+        `${
+          this.baseUrl
+        }ComponentCollections/list?CurrentPage=${currentPage}&&ItemsOnPage=${itemsOnPage}&&Filters=` +
+        encodeURIComponent(filters)
+      );
+    }
+    return `${this.baseUrl}ComponentCollections/list`;
+    // tslint:disable-next-line: semicolon
+  };
+  /**
+   * Gets data from MS DS
+   * @returns collection list
+   */
+  getProductList(catgeories: string[], manufacturer: string): Observable<any> {
+    return this.getBatchData(this.productsUrl(manufacturer, catgeories));
+  }
+
+  // -----------------------------valve-----------------------------------------------
+
   /**
    * Gets http headers
    * @returns http headers
