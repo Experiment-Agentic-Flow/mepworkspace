@@ -43,7 +43,7 @@ const getSelectedEstimate = createSelector(
 
 const getSelectedEstimatePhysicalDrawings = createSelector(
   getSelectedEstimate,
-  estimate => estimate.physicalDrawings !== undefined ? estimate.physicalDrawings : []
+  estimate => estimate.physicalDrawings ? estimate.physicalDrawings : []
 );
 
 const getSelectedEstimateMeasurementSystem = createSelector(
