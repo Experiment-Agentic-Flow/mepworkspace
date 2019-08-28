@@ -149,7 +149,7 @@
                     [items]="configureMaterialParts$ | async" bindLabel="itemName" bindValue="fittingEntryId"
                     groupBy="product" [(ngModel)]="ekp.data.fittingEntryId" appendTo="dx-data-grid"
                     (change)="takeoffItemChanged($event, ekp, ekp.setValue)" placeholder="Enter Item" [addTag]="addTag"
-                    addTagText="Search and Create:">
+                    addTagText="Search and Create:" [searchFn]="itemCustomSearch">
 
                     <ng-template ng-option-tmp let-item="item">
                       {{item.itemName}}
