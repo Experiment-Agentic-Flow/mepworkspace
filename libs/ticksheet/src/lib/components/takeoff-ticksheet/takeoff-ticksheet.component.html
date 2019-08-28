@@ -165,7 +165,7 @@
               </dxi-column>
               <dxi-column dataField="sizeId" caption="Size" [setCellValue]="setSizeValue" cellTemplate="barTemplate"
                 editCellTemplate="barEditTemplate" [cssClass]="'editable-cell'" [minWidth]="!enableOST ? '100' : ''"
-                [width]="enableOST ? '90' : null">
+                [width]="enableOST ? '90' : null" [allowSorting]="false">
                 <dxi-validation-rule type="required" message=""></dxi-validation-rule>
                 <div *dxTemplate="let pkp of 'barTemplate'">
                   <label>{{pkp.data.sizeId}}</label>
@@ -194,7 +194,7 @@
               </dxi-column>
               <dxi-column dataField="quantity" [caption]="enableOST ? 'Qty' : 'Quantity'"
                 cellTemplate="quantityTemplate" editCellTemplate="quantityEditTemplate" [cssClass]="'editable-cell'"
-                [width]="enableOST ? '50' : null">
+                [width]="enableOST ? '50' : null" [allowSorting]="false">
                 <!-- <dxi-validation-rule type="range" [min]="0" message="Value must be greater than 0"></dxi-validation-rule>   -->
                 <!-- read only run type and count [ngClass]="{'grid-yellow-background': activeCommand?.commandArgs?.groupId == data.data.id}" -->
                 <div *dxTemplate="let data of 'quantityTemplate'" class="quantity-delete-cell">
