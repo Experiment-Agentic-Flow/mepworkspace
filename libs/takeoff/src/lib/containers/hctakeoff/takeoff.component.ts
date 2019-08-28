@@ -289,7 +289,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
   createTakeoffSaveObject(drawingId, objects, event): TakeoffViewModel {
     //devnote: set the quantity on the audittrail record since canvas changes haven't filled it in yet
-    this.objectToSave.secondaryPayload.quantity = event.data.groupCount.countedLength === 0 ? this.roundTo(event.data.groupCount.countedCount, 2) : this.roundTo(event.data.groupCount.countedLength, 2);
+    this.objectToSave.secondaryPayload.quantity = parseFloat(event.data.groupCount.countedLength === 0 ? this.roundTo(event.data.groupCount.countedCount, 2) : this.roundTo(event.data.groupCount.countedLength, 2));
 
     const objectGroupId = objects[0].groupId;
     const rawShapes = this.extractRawShape(objects);
