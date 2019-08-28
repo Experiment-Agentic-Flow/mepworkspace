@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy, Inject, LOCALE_ID } from '@angular/core';
 import { AuditTrailRecord, TakeoffFacade, EstimatesFacade, TakeoffViewModel } from '@hcworkspace/persist';
 import { DrawingsFacade } from '@hcworkspace/drawings';
-import { takeWhile, withLatestFrom } from 'rxjs/operators';
+import { takeWhile } from 'rxjs/operators';
 import { getLocaleCurrencySymbol } from '@angular/common';
 import { Router } from '@angular/router';
 import * as _ from 'lodash';
@@ -13,11 +13,13 @@ import { ContentDataService } from '@hcworkspace/content-data';
   templateUrl: './ticksheet.component.html',
   styleUrls: ['./ticksheet.component.css']
 })
+
+//devnote: this component is in play only when the canvas is not present
 export class TicksheetComponent implements OnInit, OnDestroy {
 
   activeAuditTrail: AuditTrailRecord[] = null;
 
-  activeDrawing= null;
+  activeDrawing = null;
   activeDrawing$ = this.drawingsFacade.selectedDrawing$;
 
   activeEstimate = null;
@@ -27,7 +29,7 @@ export class TicksheetComponent implements OnInit, OnDestroy {
 
   showTakeoffInstructions$ = this.contentDataService.showTakeoffInstructions$();
   showScaleInstructions$ = this.contentDataService.showScaleInstructions$(false);
-
+  sortDate = new Date(1970, 0, 1, 0, 0, 0, 0);
 
   constructor(
     private takeoffFacade: TakeoffFacade,
@@ -79,7 +81,9 @@ export class TicksheetComponent implements OnInit, OnDestroy {
     };
 
     objectToSave.secondaryPayload.drawingName = this.activeDrawing.name;
-    this.takeoffFacade.saveTakeoff(objectToSave, null);
+    if (event.quantity !== 0 || event.userQuantityEdit && event.sortOrder !== this.sortDate) {
+      this.takeoffFacade.saveTakeoff(objectToSave, null);
+    }
   }
 
   // onDrawingSelected(event: any) {

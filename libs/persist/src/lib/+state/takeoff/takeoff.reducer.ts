@@ -25,7 +25,7 @@ export interface TakeoffState {
   error?: any; // last none error (if any)
   footerPriceTotal?: number; //sum of secondaryPayload priceTotal
   footerLaborTotal?: number; //sum of secondaryPayload laborTotal
-  writeAuditRecord: boolean; //tells us whether to write the audit trail record to the backend database via api call
+  //writeAuditRecord: boolean; //tells us whether to write the audit trail record to the backend database via api call
 }
 
 export const TAKEOFF_FEATURE_KEY = 'takeoff';
@@ -40,8 +40,8 @@ export const initialTakeoffState: TakeoffState = {
   activeCommand: null,
   loaded: false,
   footerPriceTotal: null,
-  footerLaborTotal: null,
-  writeAuditRecord: false
+  footerLaborTotal: null//,
+  //writeAuditRecord: false
 };
 
 export function takeoffReducer(state: TakeoffState = initialTakeoffState, action: TakeoffAction): TakeoffState {
@@ -58,8 +58,8 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
         list: allTakeoffData,
         footerPriceTotal: action.payload.totalPrice,
         footerLaborTotal: action.payload.totalLabor,
-        loaded: true,
-        writeAuditRecord: false
+        loaded: true//,
+        //writeAuditRecord: false
       };
 
       break;
@@ -119,13 +119,13 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
       break;
     }
     case TakeoffActionTypes.TakeoffSaved: {
-      const canvasMetrics = rehydrateCanvasData(action.payload.canvasRecords);
+      //const canvasMetrics = rehydrateCanvasData(action.payload.canvasRecords);
       const takeoffRecords = rehydrateTakeoffData(action.payload.takeoffRecords);
       const allTakeoffData = buildTakeoffData(action.payload.auditList);
 
       state = {
         ...state,
-        canvasMetrics: canvasMetrics,
+        //canvasMetrics: canvasMetrics,
         auditTrail: takeoffRecords,
         list: allTakeoffData,
         footerPriceTotal: action.payload.totalPrice,
@@ -140,28 +140,28 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
         
       // DEVNOTE: takeoff API returns the notification messaage and the DeleteTakeoff
       //effect renders the success toast
-      const canvasMetrics = rehydrateCanvasData(action.payload.canvasRecords);
+      //const canvasMetrics = rehydrateCanvasData(action.payload.canvasRecords);
       const takeoffRecords = rehydrateTakeoffData(action.payload.takeoffRecords);
       const allTakeoffData = buildTakeoffData(action.payload.auditList);
 
       state = {
         ...state,
         list: allTakeoffData,
-        canvasMetrics: canvasMetrics,
+        //canvasMetrics: canvasMetrics,
         auditTrail: takeoffRecords,
         footerPriceTotal: action.payload.totalPrice,
         footerLaborTotal: action.payload.totalLabor
       };
       break;
     }
-    case TakeoffActionTypes.WriteAuditRecord: {
-      state = {
-        ...state,
-        writeAuditRecord: action.payload
-      };
+    // case TakeoffActionTypes.WriteAuditRecord: {
+    //   state = {
+    //     ...state,
+    //     writeAuditRecord: action.payload
+    //   };
 
-      break;
-    }
+    //   break;
+    // }
   }
   return state;
 }

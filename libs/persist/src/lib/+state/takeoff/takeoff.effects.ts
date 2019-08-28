@@ -25,9 +25,7 @@ export class TakeoffEffects {
   @Effect()
   saveTakeoff$ = this.dataPersistence.pessimisticUpdate(TakeoffActionTypes.SaveTakeoff, {
     run: (action: SaveTakeoff, state: any) => {
-      const takeoffState = { ...state[TAKEOFF_FEATURE_KEY]};
-      const writeAuditTrailRecord = takeoffState.writeAuditRecord;
-
+      
       if (action.payload.secondaryPayload) {
         action.payload.secondaryPayload.estimateId = state.estimates.selectedId;
       }
@@ -39,9 +37,7 @@ export class TakeoffEffects {
         primaryPayload: JSON.stringify(action.payload.primaryPayload),
         secondaryPayload: JSON.stringify(action.payload.secondaryPayload),
       };
-      //console.log('record NOT written');
-      if (writeAuditTrailRecord) {
-        //console.log('record written');
+      
         return this.takeoffService.saveTakeoffRecords(objectToSave).pipe(
           tap(_ => this.logsFacade.saveLog('Takeoff Saved.', 'success')
           ),
@@ -49,7 +45,6 @@ export class TakeoffEffects {
             return new TakeoffSaved(data, action.counts);
           })
         )
-      }
     },
     onError: (action: SaveTakeoff, error) => {
       this.logsFacade.saveLog('Error saving Takeoff', 'error');

@@ -1,4 +1,4 @@
-import { PersistConfigService, TakeoffDataModel, EstimatesFacade } from '@hcworkspace/persist';
+import { PersistConfigService, TakeoffDataModel, EstimatesFacade, CanvasCommandRequest } from '@hcworkspace/persist';
 import { MockComponent } from 'ng-mocks';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TakeoffComponent } from './takeoff.component';
@@ -101,6 +101,12 @@ describe('TakeoffComponent', () => {
     name: 'mockCommand'
   };
 
+  const mockCommandRequest: CanvasCommandRequest = {
+    command: 'command',
+    commandArgs: 'args',
+    message: 'mockCommand'
+  };
+
   takeoffFacadeStub = <any>{
     loaded$: of([]),
     allTakeoff$: of([]),
@@ -115,7 +121,8 @@ describe('TakeoffComponent', () => {
     addCanvasCommand(command: any) {},
     changeScale(scale: any) {},
     clearCanvasCommand() {},
-    collapseTicksheetPanel() {}
+    collapseTicksheetPanel() {},
+    writeAuditRecord(write: boolean) {}
   };
 
   drawingFacadeStub = <any>{
@@ -339,15 +346,11 @@ describe('TakeoffComponent', () => {
     expect(takeoffFacadeStub.addCanvasCommand).toHaveBeenCalled();
   });
 
-  it('should set active command onContextMenuEvent', () => {
-    spyOn(takeoffFacadeStub, 'addCanvasCommand');
+  it('should set process command request onContextMenuEvent', () => {
+    spyOn(component, 'processCommandRequest');
 
-    component.onContextMenuEvent({
-      id: 'mockEventId',
-      name: 'mockEvent',
-      command: mockCommand
-    });
-    expect(takeoffFacadeStub.addCanvasCommand).toHaveBeenCalled();
+    component.onContextMenuEvent(mockCommandRequest);
+    expect(component.processCommandRequest).toHaveBeenCalled();
   });
 
   it('should set active command onSelectedObjectEvent', () => {
@@ -362,7 +365,7 @@ describe('TakeoffComponent', () => {
 
   it('should react to a data change save event', () => {
     spyOn(takeoffFacadeStub, 'saveTakeoff');
-  
+
     component.objectToSave = JSON.parse('{"secondaryPayload": {"quantity": 1}}');
     component.onDataChanged({
       action: 'save',
@@ -373,7 +376,7 @@ describe('TakeoffComponent', () => {
           { id: 3, name: 'object3', rawShape: '{"im":"json"}' , secondaryPayload: '{ }'}
         ],
         groupCount: { countedLength: 1, countedCount: 1}
-      }, 
+      },
     });
     expect(takeoffFacadeStub.saveTakeoff).toHaveBeenCalled();
   });
@@ -600,13 +603,13 @@ describe('TakeoffComponent', () => {
      expect(component.setActiveCommand).toHaveBeenCalled();
     });
 
-    it('should handle on Ticksheet Event', () => {
+    it('should handle on Ticksheet Canvas Event', () => {
 
-      spyOn(component, 'setActiveCommand');
+      spyOn(component, 'processCommandRequest');
 
-      component.onTicksheetEvent({command:null});
+      component.onTicksheetCanvasEvent(mockCommandRequest);
 
-     expect(component.setActiveCommand).toHaveBeenCalled();
+     expect(component.processCommandRequest).toHaveBeenCalled();
     });
 
     it('should handle on Hover Panel Event', () => {

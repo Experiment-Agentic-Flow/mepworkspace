@@ -98,6 +98,8 @@ describe('TakeoffEffects', () => {
       estimateId: string;
       priceTotal: number;
       laborTotal: number;
+      sortOrder: Date;
+      version: number;
   }
   
   const secondaryPayload1 = new SecondaryPayload();
