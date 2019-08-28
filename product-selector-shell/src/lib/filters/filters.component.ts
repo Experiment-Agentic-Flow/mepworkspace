@@ -4,7 +4,12 @@
 
 import { Component, OnInit } from '@angular/core';
 
-import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
+import {
+  FilterItem,
+  DataAccessMsdsService,
+  Manufacturer
+} from '@contentselectorworkspacenew/shared/data-access-msds';
+import * as util from 'libs/ps/util/src/lib/util-data';
 
 @Component({
   selector: 'app-filters',
@@ -12,10 +17,31 @@ import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds
   styleUrls: ['./filters.component.scss']
 })
 export class FiltersComponent implements OnInit {
-  constructor() {}
-  categories = new Array<FilterItem>();
-  manufacturers = new Array<FilterItem>();
-  diameters = new Array<FilterItem>();
+  constructor(private readonly dataService: DataAccessMsdsService) {}
+  categories = new Array<string>();
+  manufacturers = new Array<Manufacturer>();
+  diameters = new Set<any>();
 
-  ngOnInit() {}
+  ngOnInit() {
+    this.categories = util.valvesCategories;
+    console.log(this.categories[0]);
+    this.dataService
+      .getManufacturersAndProductLines('Piping', this.categories[0])
+      .subscribe(data => {
+        this.manufacturers = data;
+        console.log(data);
+
+        this.dataService
+          .getDiameters(this.categories[0], this.manufacturers[0].id)
+          .subscribe(data1 => {
+            data1.forEach(diam => {
+              this.diameters.add(
+                diam['attributeSets.catalogArticle.data.Diameter1']
+              );
+            });
+
+            console.log(this.diameters);
+          });
+      });
+  }
 }

@@ -1,3 +1,16 @@
 <p>
   filters works!
 </p>
+<p>Categories: {{ categories }}</p>
+<p>
+  Manufacturers:
+  <li *ngFor="let man of manufacturers">
+    <span>{{ man.name }}</span>
+  </li>
+</p>
+<p>
+  Diameters:
+  <li *ngFor="let diam of diameters">
+    <span>{{ diam }}</span>
+  </li>
+</p>

@@ -19,6 +19,7 @@ import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/l
 import { SharedButtonsModule } from '@contentselectorworkspacenew/shared/buttons';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
+import { PsUtilModule } from '@contentselectorworkspacenew/ps/util';
 
 export function HttpLoaderFactory(httpClient: HttpClient) {
   return new TranslateHttpLoader(httpClient, './assets/i18n/', '.json');
@@ -28,6 +29,7 @@ export function HttpLoaderFactory(httpClient: HttpClient) {
   imports: [
     CommonModule,
     HttpClientModule,
+    PsUtilModule,
     SharedDataAccessMsdsModule,
     SharedButtonsModule,
     SharedLoadingScreenModule,
