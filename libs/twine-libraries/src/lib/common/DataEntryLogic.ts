@@ -247,6 +247,28 @@ export class DataEntryLogic {
         }
     }
 
+    get comboBoxText() {
+        if (!this.comboBoxSelectedId) {
+            return this.label;
+        }
+        return this.comboBoxSource.mustFind(i => i.id === this.comboBoxSelectedId)["name"];
+    }
+
+    get checkBoxComboBoxTexts() {
+        if (this.checkBoxComboBoxSelectedIds.length == 0) {
+            return this.label;
+        }
+
+        let str = "";
+        for(let i = 0; i < this.checkBoxComboBoxSelectedIds.length; i++) {
+            if (i > 0) {
+                str += ", ";
+            }
+            str += this.comboBoxSource.mustFind(s => s.id === this.checkBoxComboBoxSelectedIds[i])["name"];
+        }
+        return str;
+    }
+
     get label(): string {
         return this.dataEntryInfo.fieldDisplayName;
     }
