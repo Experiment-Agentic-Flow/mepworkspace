@@ -14,7 +14,7 @@
       <div class="card fixed-left-panel" [ngClass]="{ 'expanded-left-panel' : collapseVisible }" id="pnlTicksheet">
         <!-- Ticksheet -->
         <mep-takeoff-ticksheet [activeDrawing]="activeDrawing" [activeAuditTrail]="activeAuditTrail"
-          [activeCommand]="activeCommand" [enableOST]="true" [activeRun]="activeRun" (takeoffTicksheetEvent)="onTicksheetEvent($event)"
+          [activeCommand]="activeCommand" [enableOST]="true" [activeRun]="activeRun" (takeoffTicksheetCanvasEvent)="onTicksheetCanvasEvent($event)"
           (takeoffTicksheetDataEvent)="onTicksheetDataEvent($event)" [showInstructions]="true"
           [calculatedScale]="calculatedScale" (scaleChangedEvent)="onScaleChangedEvent($event)"
           (calibrateScaleEvent)="onCalibrateScaleEvent($event)"

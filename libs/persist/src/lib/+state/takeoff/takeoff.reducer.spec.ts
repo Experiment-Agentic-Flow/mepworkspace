@@ -19,8 +19,8 @@ describe('Takeoff Reducer', () => {
       footerLaborTotal: null,
       footerPriceTotal: null,
       canvasMetrics: [],
-      auditTrail: [],
-      writeAuditRecord: false
+      auditTrail: []//,
+     // writeAuditRecord: false
     });
   });
 
@@ -113,6 +113,8 @@ function defineMockData() {
     estimateId: string;
     priceTotal: number;
     laborTotal: number;
+    sortOrder: Date;
+    version: number;
 }
 
 const secondaryPayload1 = new SecondaryPayload();

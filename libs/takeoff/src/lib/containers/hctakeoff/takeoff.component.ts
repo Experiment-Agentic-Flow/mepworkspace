@@ -1,5 +1,5 @@
-import { takeWhile, withLatestFrom } from 'rxjs/operators';
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, HostListener } from '@angular/core';
+import { takeWhile } from 'rxjs/operators';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { SettingsService } from '../../services/settings.service';
 import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
@@ -12,7 +12,8 @@ import {
   TakeoffFacade,
   TakeoffViewModel,
   CanvasObject,
-  AuditTrailRecord
+  AuditTrailRecord,
+  CanvasCommandRequest
 } from '@hcworkspace/persist';
 import { DrawingsFacade, Scale } from '@hcworkspace/drawings';
 import { ContentDataService } from '@hcworkspace/content-data';
@@ -24,6 +25,8 @@ import { watch } from 'rxjs-watcher';
   templateUrl: './takeoff.component.html',
   styleUrls: ['./takeoff.component.scss']
 })
+
+//devnote: this component is in play only when the canvas is present
 export class TakeoffComponent implements OnInit, OnDestroy {
   alive = true;
   activeCommand: CanvasCommand = null;
@@ -52,7 +55,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   scales = null;
   takeoffItems = null;
   keybindings = null;
-
+  sortDate = new Date(1970, 0, 1, 0, 0, 0, 0);
   displayContext = false;
   displaySelectedObjectBar = false;
   displayHoverPanel = false;
@@ -113,7 +116,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     private drawingsFacade: DrawingsFacade,
     private router: Router,
     private contentDataService: ContentDataService
-  ) {}
+  ) { }
 
   ngOnInit() {
     // active user settings is still mocked
@@ -125,7 +128,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     this.streamAuditTrial();
     this.streamCanvas();
     this.streamPendingCanvasCommand();
-    this.streamActiveCanvaseCommand();
+    this.streamActiveCanvasCommand();
 
     this.tools = this.toolsService.getTools('pro', false);
     this.appSettings = this.settingsService.getDefaultAppSettings();
@@ -167,7 +170,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     });
   }
 
-  private streamActiveCanvaseCommand() {
+  private streamActiveCanvasCommand() {
     this.takeoffFacade.activeCommand$.pipe(takeWhile(() => this.alive)).subscribe(command => {
       if ((command && !this.activeCommandId) || (command && command.executeImmediately)) {
         this.processActiveCommand(command);
@@ -268,6 +271,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
             this.createTakeoffSaveObject(this.activeDrawing.id, event.data.objects, event),
             event.data.groupCount
           );
+
           this.clearNotificationMessage();
           break;
         case 'delete':
@@ -326,8 +330,9 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       secondaryPayload: event
     };
     this.objectToSave.secondaryPayload.drawingName = this.activeDrawing.name;
-
-    this.takeoffFacade.saveTakeoff(this.objectToSave, null);
+    if (event.quantity !== 0 || event.userQuantityEdit && event.sortOrder !== this.sortDate) {
+      this.takeoffFacade.saveTakeoff(this.objectToSave, null);
+    }
   }
 
   setPrimaryPayload(itemId) {
@@ -428,10 +433,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     console.log('notification panel event occured');
   }
 
-  onContextMenuEvent(event: any) {
-    this.setActiveCommand(event, '');
-  }
-
   setScale(scale: Scale) {
     this.activeScale = scale;
     const command = this.toolsService.buildSimpleCommand(COMMAND.setDrawingScale, scale, {
@@ -495,22 +496,12 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  onTicksheetEvent(event: string, data: any) {
-    let command = null;
+  onContextMenuEvent(request: CanvasCommandRequest) {
+    this.processCommandRequest(request);
+  }
 
-    switch (event) {
-      case COMMAND.endRun:
-        command = this.toolsService.buildEndTakeoffCommand();
-        break;
-      case COMMAND.cancelRun:
-        command = this.toolsService.buildCancelTakeoffCommand();
-        break;
-      default:
-        break;
-    }
-
-    if(command)
-      this.setActiveCommand(command, null);
+  onTicksheetCanvasEvent(request: CanvasCommandRequest) {
+    this.processCommandRequest(request);
   }
 
   onHoverPanelEvent(id) {
@@ -519,6 +510,32 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
   onRotationChangedEvent(event) {
     this.currentRotation = this.activeDrawing.rotation;
+  }
+
+  processCommandRequest(request: CanvasCommandRequest){
+    let command = null;
+
+    switch (request.command) {
+      case COMMAND.startRun:
+        command = this.toolsService.buildAddTakeoffCommand(request.commandArgs);
+        break;
+      case COMMAND.endRun:
+        command = this.toolsService.buildEndTakeoffCommand();
+        break;
+      case COMMAND.cancelRun:
+        command = this.toolsService.buildCancelTakeoffCommand();
+        break;
+      case COMMAND.deleteByTakeoffId:
+        command = this.toolsService.buildDeleteTakeoffCommand(request.commandArgs);
+        break;
+      default:
+        console.log('No handler for ticksheet canvas event' + request.command);
+        break;
+    }
+
+    if(command)
+      this.setActiveCommand(command, request.message);
+
   }
 
   setActiveCommand(command: CanvasCommand, message) {

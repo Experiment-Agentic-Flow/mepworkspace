@@ -19,8 +19,7 @@ export enum TakeoffActionTypes {
   UnloadTakeoff = "[Takeoff]  UnloadTakeoff",
   AddTakeoffCanvasCommand = "[Takeoff] Takeoff Canvas Command Added",
   ClearTakeoffCanvasCommand = "[Takeoff] Takeoff Canvas Command Cleared",
-  ChangeTakeoffScale = "[Takeoff] Change Takeoff Scale",
-  WriteAuditRecord = "[Takeoff] Write Audit",
+  ChangeTakeoffScale = "[Takeoff] Change Takeoff Scale" 
 }
 
 export class LoadTakeoff implements Action {
@@ -97,13 +96,7 @@ export class ChangeTakeoffScale implements Action {
   constructor(public payload: string, public scale: any) { }
  }
 
- export class WriteAuditRecord implements Action {
-  readonly type = TakeoffActionTypes.WriteAuditRecord;
-  constructor(public payload: boolean) { }
-}
-
-
-export type TakeoffAction = LoadTakeoff | TakeoffLoaded | TakeoffRecordsLoaded | TakeoffLoadError | UnloadTakeoff | SaveTakeoff | TakeoffSaved |TakeoffDeleted | AddTakeoffCanvasCommand | ClearTakeoffCanvasCommand | TakeoffUpdated | ChangeTakeoffScale | WriteAuditRecord;
+export type TakeoffAction = LoadTakeoff | TakeoffLoaded | TakeoffRecordsLoaded | TakeoffLoadError | UnloadTakeoff | SaveTakeoff | TakeoffSaved |TakeoffDeleted | AddTakeoffCanvasCommand | ClearTakeoffCanvasCommand | TakeoffUpdated | ChangeTakeoffScale;
 
 export const fromTakeoffActions = {
   LoadTakeoff,
@@ -117,6 +110,5 @@ export const fromTakeoffActions = {
   ClearTakeoffCanvasCommand,
   TakeoffUpdated,
   ChangeTakeoffScale,
-  TakeoffDeleted,
-  WriteAuditRecord
+  TakeoffDeleted
 };
