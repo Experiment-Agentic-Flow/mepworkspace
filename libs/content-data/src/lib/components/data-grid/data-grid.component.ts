@@ -14,9 +14,7 @@ export class DataGridComponent implements OnInit {
 
   constructor(public sanitizer: DomSanitizer, private contentDataFacade: ContentDataFacade) {}
 
-  ngOnInit() {
-    this.contentDataFacade.loadGridColumns();
-  }
+  ngOnInit() {}
 
   rowClicked(event) {
     this.fittingEntryId = event.data.fittingEntryID;

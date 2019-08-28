@@ -11,9 +11,7 @@ export enum ContentDataActionTypes {
   RowItemSelectedError = '[ContentData] Row Item Selected Error',
   OnAddNewBDItem = '[ContentData] On Add New BD Item',
   NewBDItemAdded = '[ContentData] New BD Item Added',
-  OnAddNewBDItemError = '[ContentData] On Add New BD Item Error',
-  LoadGridColumns = '[ContentData] Load Grid Columns',
-  GridColumnsLoaded = '[ContentData] Grid Columns Loaded'
+  OnAddNewBDItemError = '[ContentData] On Add New BD Item Error'
 }
 
 export class LoadContentData implements Action {
@@ -55,16 +53,6 @@ export class OnAddNewBDItemError implements Action {
   constructor(public payload: any) {}
 }
 
-export class LoadGridColumns implements Action {
-  readonly type = ContentDataActionTypes.LoadGridColumns;
-  constructor() {}
-}
-
-export class GridColumnsLoaded implements Action {
-  readonly type = ContentDataActionTypes.GridColumnsLoaded;
-  constructor(public payload: GridColumn[]) {}
-}
-
 export type ContentDataAction =
   | LoadContentData
   | ContentDataLoadError
@@ -73,9 +61,7 @@ export type ContentDataAction =
   | RowItemSelectedError
   | OnAddNewBDItem
   | NewBDItemAdded
-  | OnAddNewBDItemError
-  | LoadGridColumns
-  | GridColumnsLoaded;
+  | OnAddNewBDItemError;
 
 export const fromContentDataActions = {
   LoadContentData,
@@ -85,7 +71,5 @@ export const fromContentDataActions = {
   RowItemSelectedError,
   OnAddNewBDItem,
   NewBDItemAdded,
-  OnAddNewBDItemError,
-  LoadGridColumns,
-  GridColumnsLoaded
+  OnAddNewBDItemError
 };
