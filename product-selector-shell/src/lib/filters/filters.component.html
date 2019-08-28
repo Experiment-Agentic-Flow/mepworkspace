@@ -1,16 +1,37 @@
-<p>
-  filters works!
-</p>
-<p>Categories: {{ categories }}</p>
-<p>
-  Manufacturers:
-  <li *ngFor="let man of manufacturers">
-    <span>{{ man.name }}</span>
-  </li>
-</p>
-<p>
-  Diameters:
-  <li *ngFor="let diam of diameters">
-    <span>{{ diam }}</span>
-  </li>
-</p>
+<div class="dx-fieldset">
+  <div class="dx-field">
+    <div class="dx-field-label">Search</div>
+    <div class="dx-field-value">
+      <dx-text-box placeholder="Search"></dx-text-box>
+    </div>
+  </div>
+  <div class="dx-field">
+    <div class="dx-field-label">Categories</div>
+    <div class="dx-field-value">
+      <dx-select-box
+        [dataSource]="categories"
+        placeholder="Search/select"
+      ></dx-select-box>
+    </div>
+  </div>
+  <div class="dx-field">
+    <div class="dx-field-label">Manufacturers</div>
+    <div class="dx-field-value">
+      <dx-select-box
+        [dataSource]="manufacturers"
+        displayExpr="name"
+        valueExpr="id"
+        placeholder="Search/select"
+      ></dx-select-box>
+    </div>
+  </div>
+  <div class="dx-field">
+    <div class="dx-field-label">Diameters</div>
+    <div class="dx-field-value">
+      <dx-select-box
+        [dataSource]="diameters"
+        placeholder="Search/select"
+      ></dx-select-box>
+    </div>
+  </div>
+</div>

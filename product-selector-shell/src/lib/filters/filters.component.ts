@@ -20,10 +20,11 @@ export class FiltersComponent implements OnInit {
   constructor(private readonly dataService: DataAccessMsdsService) {}
   categories = new Array<string>();
   manufacturers = new Array<Manufacturer>();
-  diameters = new Set<any>();
+  diameters = new Array<string>();
 
   ngOnInit() {
     this.categories = util.valvesCategories;
+    const diametersSet = new Set<string>();
     console.log(this.categories[0]);
     this.dataService
       .getManufacturersAndProductLines('Piping', this.categories[0])
@@ -35,11 +36,11 @@ export class FiltersComponent implements OnInit {
           .getDiameters(this.categories[0], this.manufacturers[0].id)
           .subscribe(data1 => {
             data1.forEach(diam => {
-              this.diameters.add(
+              diametersSet.add(
                 diam['attributeSets.catalogArticle.data.Diameter1']
               );
             });
-
+            this.diameters = Array.from(diametersSet);
             console.log(this.diameters);
           });
       });
