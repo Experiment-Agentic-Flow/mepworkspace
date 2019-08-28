@@ -410,4 +410,14 @@ describe('Summary Reducer', () => {
     const currentState = summaryReducer(state, { type: ROUTER_NAVIGATED, payload: undefined });
     expect(currentState.priceUpdateStatus).toEqual(PriceUpdateStatus.Undefined);
   });
+
+  it('ROUTER_NAVIGATED - should not modify state if PriceUpdateStatus is already undefined', () => {
+    const state = <any>{
+      priceUpdateStatus: PriceUpdateStatus.Undefined
+    };
+  
+    const currentState = summaryReducer(state, { type: ROUTER_NAVIGATED, payload: undefined });
+    expect(currentState).toBe(state);
+
+  });
 });
