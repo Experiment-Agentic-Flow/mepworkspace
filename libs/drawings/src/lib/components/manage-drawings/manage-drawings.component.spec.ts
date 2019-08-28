@@ -47,7 +47,7 @@ describe('ManageDrawingComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  fit('should display the busy indicator while the physical drawings are being loaded', async () => {
+  it('should display the busy indicator while the physical drawings are being loaded', async () => {
     const stateService: StateService = TestBed.get(StateService);
     stateService.physicalDrawings$ = of(<any>['drawing1', 'drawing2']);
     stateService.selectedEstimateId$ = of('estimate-id');
@@ -63,15 +63,11 @@ describe('ManageDrawingComponent', () => {
     const emits = [];
     component.showBusy$.subscribe(e => emits.push(e));
 
-    fixture.detectChanges();
-
+    estimatesFacade.selectedEstimateLoaded$.next(false);
     expect(emits[0]).toBeTruthy();
 
-    estimatesFacade.selectedEstimateLoaded$.next(false);
-    expect(emits[1]).toBeFalsy();
-
     estimatesFacade.selectedEstimateLoaded$.next(true);
-    expect(emits[2]).toBeTruthy();
+    expect(emits[1]).toBeFalsy();
   });
 
   it('should set the datasource to the list of physical drawings for the current estimate', async () => {
