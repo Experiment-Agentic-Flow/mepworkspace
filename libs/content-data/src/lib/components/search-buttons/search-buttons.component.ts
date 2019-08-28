@@ -2,7 +2,8 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { DxButtonComponent } from 'devextreme-angular';
 import { ContentDataFacade } from '../../+state/content-data.facade';
 import { ContentDataService } from '../../services/content-data.service';
-import { take } from 'rxjs/operators';
+import { take, map } from 'rxjs/operators';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-search-buttons',
@@ -11,19 +12,21 @@ import { take } from 'rxjs/operators';
 })
 export class SearchButtonsComponent implements OnInit {
   @ViewChild('btnSelectItem', { static: true }) btnSelectItem: DxButtonComponent;
-  selectedContentId$ = this.facade.selectedContentId$;
+  selectedContentId$: Observable<boolean>;
   isSearchItemVisible: boolean;
   isJobItemVisible: boolean;
 
   constructor(private facade: ContentDataFacade, private contentDataService: ContentDataService) {}
 
   ngOnInit() {
-    this.btnSelectItem.disabled = true;
-    this.selectedContentId$.subscribe((selectedId: string) => {
-      if (selectedId != null && selectedId != undefined) {
-        this.btnSelectItem.disabled = false;
-      }
-    });
+    this.selectedContentId$ = this.facade.selectedContentId$.pipe(
+      map((selectedId: string) => {
+        if (selectedId !== null && selectedId !== undefined) {
+          return (this.btnSelectItem.disabled = false);
+        }
+        return (this.btnSelectItem.disabled = true);
+      })
+    );
   }
 
   onCancel() {
@@ -32,9 +35,11 @@ export class SearchButtonsComponent implements OnInit {
   }
 
   onSelectItem() {
-    this.selectedContentId$.pipe(take(1)).subscribe((selectedId: string) => {
+    this.facade.selectedContentId$.pipe(take(1)).subscribe((selectedId: string) => {
       this.facade.onAddNewBDItem(selectedId);
     });
+    this.contentDataService.setSearchItemStatus(false);
+    this.btnSelectItem.disabled = true;
   }
 
   onCreateJobItem() {
