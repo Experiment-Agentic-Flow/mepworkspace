@@ -2,6 +2,7 @@ import { by, element } from 'protractor';
 import { Common } from '../utils/common.util';
 
 const jsonCostLibraryItem = require('../testData/costLibraryItemData.json');
+
 const common = new Common();
 
 export class ItemsAssemblies {
