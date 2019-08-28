@@ -2,7 +2,7 @@ import { Component, OnInit, Inject } from "@angular/core";
 import { Router } from "@angular/router"
 
 import { Location } from "@angular/common";
-import { LocalizationManager } from "../common/localization/LocalizationManager";
+import { LocalizationManager } from "../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager";
 import { UserSystems } from "../common/utilities/UserSystems";
 import { RolesComponent } from "./RolesComponent";
 import { UsersComponent } from "./UsersComponent";

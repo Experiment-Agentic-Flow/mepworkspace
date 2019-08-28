@@ -1,13 +1,19 @@
 {
-    "colourCode": {
-        "selectedChipBgColour": "rgba(0, 154, 217, 1)",
-        "deselectedChipBgColour": "rgba(226, 226, 231, 1)",
+    "colorCodeRgb": {
+        "selectedChipBgColor": "rgb(0, 154, 217)",
+        "deselectedChipBgColor": "rgb(226, 226, 231)",
+        "chipTextDeselectedState": "rgb(54, 53, 69)",
+        "chipTextSelectedState": "rgb(255, 255, 255)"
+    },
+    "colorCodeRgba": {
+        "selectedChipBgColor": "rgba(0, 154, 217, 1)",
+        "deselectedChipBgColor": "rgba(226, 226, 231, 1)",
         "chipTextDeselectedState": "rgba(54, 53, 69, 1)",
         "chipTextSelectedState": "rgba(255, 255, 255, 1)"
     },
     "toggleAttributeValue": {
-        "disabled": "wizard:switchoff",
-        "enabled": "wizard:switchon"
+        "disabled": "ticons ticons-toggle_off",
+        "enabled": "ticons ticons-toggle_on"
     },
     "radioButtonAttributeValue": {
         "selected": "wizard:radiochecked",

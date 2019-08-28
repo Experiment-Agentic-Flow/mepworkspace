@@ -13,6 +13,8 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { MockComponent } from 'ng-mocks';
 import { DupestimateComponent } from '../dupestimate/dupestimate.component';
+import * as dialog from 'devextreme/ui/dialog';
+import { LogsFacade } from '@hcworkspace/logger';
 
 @Component({ selector: 'mep-newestimate', template: '' })
 class NewEstimateStubComponent {
@@ -28,6 +30,13 @@ describe('ViewComponent', () => {
   let fixture: ComponentFixture<ViewComponent>;
 
   beforeEach(async(() => {
+
+    const logsFacade: LogsFacade = <any> {
+      get allLogs$() {return;},
+      loadUserLogs() {},
+      saveLog(op, msg) {}
+    }
+
     const storeStub = {
       select() {},
       pipe() {},
@@ -67,6 +76,7 @@ describe('ViewComponent', () => {
       providers: [
         { provide: Store, useFactory: () => storeStub },
         { provide: PersistConfigService, useValue: {} },
+        { provide: LogsFacade, useFactory: () => logsFacade},
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub }
       ]
     }).compileComponents();
@@ -124,7 +134,7 @@ describe('ViewComponent', () => {
   it('should provide a filter that filters on estimate name set to the search search term', () => {
 
     // Arrange
-    const containsSpy= spyOn(ContainsPipeStub.prototype, 'transform').and.returnValue([]);
+    const containsSpy= spyOn(ContainsPipeStub.prototype, 'transform').and.returnValue(null);
     const subject = fixture.componentInstance;
 
     // Act
@@ -147,6 +157,23 @@ describe('ViewComponent', () => {
 
   });
 
+  it('should set popup visible to false when onEstimateCreated() is called', () => {
+    component.popupVisible = true;
+
+    component.onEstimateCreated();
+    expect(component.popupVisible).toEqual(false);
+  });
+
+  it('should set popup visible and popupVisibleEdit to false when onEstimateSaveCanceled() is called', () => {
+    component.popupVisible = true;
+    component.popupVisibleEdit = true;
+
+    component.onEstimateSaveCanceled();
+    expect(component.popupVisible).toEqual(false);
+    expect(component.popupVisibleEdit).toEqual(false);
+
+  });
+
   it('it should select an Estimate when called', () => {
     const estimate: Estimate = {
       id: "123",
@@ -158,7 +185,10 @@ describe('ViewComponent', () => {
       dueDate: null,
       createdDate: null,
       measurementSystem: null,
-      laborUnits: null
+      laborUnits: null,
+      priceUpdateAvailable: false,
+      datePriceUpdateAvailable: new Date(),
+      physicalDrawings: []
     };
     const index = 1;
 
@@ -188,4 +218,13 @@ describe('ViewComponent', () => {
     fixture.detectChanges();
 
   });
+
+  it('should open a dialog on deleteEstimate', () => {
+    const estimateModel = <any>{ id: "estimate.id", name: "estimate.name"};
+
+    const confirmSpy = spyOn(dialog, "custom").and.callThrough();
+    component.deleteEstimate(estimateModel);
+    expect(confirmSpy).toHaveBeenCalled();
+  });
+
 });

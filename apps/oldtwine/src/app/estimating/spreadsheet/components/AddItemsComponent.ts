@@ -9,7 +9,7 @@ import { ObservableArray } from "wijmo/wijmo";
 
 import { Estimate } from "../data/Estimate";
 import { EstimateLoader } from "../services/EstimateLoader";
-import { LocalizationManager } from "../../../../common/localization/LocalizationManager"
+import { LocalizationManager } from "../../../../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager"
 
 @Component({
     selector: "twine-additems",

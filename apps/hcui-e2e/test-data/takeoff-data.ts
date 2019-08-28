@@ -3,34 +3,30 @@ import { Takeoff } from "../src/libs/summary/pricedItems/utils/seed-data.util";
 export const takeoffData: Takeoff[] = [
     {
         id: '0',
+        fittingEntryId: "1",
         systemName: 'Chilled Water (Return)',        
         materialName: 'Carbon Steel',
         itemType: 'Elbow',
         itemName: 'CS 90 3D-LR Elbow STD',
         sizeId: '1',
-        manufacturerName: '',
+        manufacturerName: 'WeldBend',
         quantity: 34,
         unitPrice: 15,
         unit: '',
         discountMultiplier: 1.000,
         netPrice: 15.00,
         unitLabor: 1.027,
-        priceTotal: 510.00,
-        laborTotal: 34.918,
-
-        changedDiscountMultiplier: 9.000,        
-        changedNetPrice: 99.99,        
         drawingName: 'E1.1 - Trimble WCO Page 1',
-        changedLabor: 99.999,
     },
     {
         id: '1',
+        fittingEntryId: "2",
         systemName: 'Chilled Water (Return)',        
         materialName: 'Ductile Iron',
         itemType: 'Tee',
         itemName: 'VIC 20 Tee',
         sizeId: '2',
-        manufacturerName: '',
+        manufacturerName: 'Victaulic',
         quantity: 56,
         unitPrice: 233.33,
         unit: '',
@@ -47,8 +43,9 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '2',
+        fittingEntryId: "3",
         systemName: 'Chilled Water (Return)',
-        
+        manufacturerName: 'Victaulic',
         materialName: 'Ductile Iron',
         itemType: 'Elbow',
         itemName: 'VIC 10 90 Elbow',
@@ -67,6 +64,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '3',
+        fittingEntryId: "4",
+        manufacturerName: 'Generic Pipes',
         systemName: 'Heating Hot Water (Return)',
         drawingName: 'E1.1 - Trimble WCO Page 1',
         materialName: 'Brass',
@@ -86,6 +85,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '4',
+        fittingEntryId: "5",
+        manufacturerName: 'Cambridge-Lee',
         systemName: 'Heating Hot Water (Return)',
         drawingName: 'E1.1 - Trimble WCO Page 1',
         materialName: 'Copper',
@@ -104,6 +105,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '5',
+        fittingEntryId: "6",
+        manufacturerName: 'Viega',
         systemName: 'Potable Water, Cold',
         drawingName: 'E1.1 - Trimble WCO Page 1',
         materialName: 'Copper',
@@ -122,6 +125,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '6',
+        fittingEntryId: "5",
+        manufacturerName: 'Cambridge-Lee',
         systemName: 'Heating Hot Water (Return)',
         drawingName: 'E1.1 - Trimble WCO Page 1',
         materialName: 'Copper',
@@ -140,11 +145,13 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '7',
+        fittingEntryId: "7",
         systemName: 'Heating Hot Water (Return)',
         drawingName: 'E1.1 - Trimble WCO Page 1',
         materialName: '  Polyethylene',
         itemType: 'Pipe',
         itemName: 'PE F306 AquaPEX Blue Coil x300ft PE',
+        manufacturerName: 'Uponor',
         sizeId: '3/4',
         quantity: 12  ,
         unit: '',
@@ -154,12 +161,13 @@ export const takeoffData: Takeoff[] = [
         netPrice: 0.00,
         priceTotal: 0.00,
         laborTotal: 0.396,
-        manufacturerName: '',
         changedDiscountMultiplier: 9.000,        
         changedNetPrice: 99.99,
     },
     {
         id: '8',
+        fittingEntryId: "8",
+        manufacturerName: 'Uponor',
         systemName: 'Heating Hot Water (Return)',
         drawingName: 'E1.1 - Trimble WCO Page 1',
         materialName: 'Polyethylene',
@@ -178,6 +186,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '9',
+        fittingEntryId: "1",
+        manufacturerName: 'WeldBend',
         systemName: 'Heating Hot Water (Return)',
         drawingName: 'E1.1 - Trimble WCO Page 1',
         materialName: 'Carbon Steel',
@@ -185,10 +195,10 @@ export const takeoffData: Takeoff[] = [
         itemName: 'CS 90 3D-LR Elbow STD',
         sizeId: '1',
         quantity: 29,
-        unitPrice: 2999.99,
+        unitPrice: 15,
         unitLabor: 1.027,
         discountMultiplier: 1.000,
-        netPrice: 2999.99,
+        netPrice: 15,
         priceTotal: 86999.71,
         laborTotal: 29.783,
         changedDiscountMultiplier: 9.000,        
@@ -196,6 +206,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '10',
+        fittingEntryId: "9",
+        manufacturerName: 'Generic Pipes',
         systemName: 'Chilled Water (Return)',
         drawingName: 'E1.1 - Trimble WCO Page 1',
         materialName: 'Carbon Steel',
@@ -214,6 +226,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '11',
+        fittingEntryId: "10",
+        manufacturerName: 'Viega',
         systemName: 'Heating Hot Water (Return)',
         drawingName: 'E1.1 - Trimble WCO Page 1',
         materialName: 'Copper',
@@ -230,6 +244,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '12',
+        fittingEntryId: "11",
+        manufacturerName: 'Viega',
         quantity: 9,
         systemName: 'Heating Hot Water (Return)',
         drawingName: 'E1.1 - Trimble WCO Page 1',
@@ -246,6 +262,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '13',
+        fittingEntryId: "12",
+        manufacturerName: 'Anvil',
         systemName: 'Heating Hot Water (Return)',
         drawingName: 'E1.1 - Trimble WCO Page 1',
         materialName: 'Black Malleable Iron',
@@ -263,7 +281,9 @@ export const takeoffData: Takeoff[] = [
         changedNetPrice: 99.99,
     },
     {
-        id: '14',        
+        id: '14',  
+        fittingEntryId: "13",    
+        manufacturerName: 'Anvil',  
         systemName: 'Heating Hot Water (Return)',
         drawingName: 'E1.1 - Trimble WCO Page 1',
         materialName: 'Black Malleable Iron',
@@ -282,7 +302,9 @@ export const takeoffData: Takeoff[] = [
         
     },
     {
-        id: '15',        
+        id: '15',   
+        fittingEntryId: "14", 
+        manufacturerName: 'Generic Pipes',    
         systemName: 'Heating Hot Water (Return)',
         drawingName: 'E1.1 - Trimble WCO Page 1',
         materialName: 'Carbon Steel',
@@ -301,6 +323,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '16',
+        fittingEntryId: "15",
+        manufacturerName: 'Viega',
         systemName: 'Chilled Water (Return)',
         drawingName: 'E1.1 - Trimble WCO Page 1',
         materialName: 'Bronze',
@@ -317,6 +341,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '17',
+        fittingEntryId: "16",
+        manufacturerName: 'Viega',
         systemName: 'Chilled Water (Return)',
         drawingName: 'E1.1 - Trimble WCO Page 1',
         materialName: 'Copper',
@@ -333,6 +359,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '18',
+        fittingEntryId: "17",
+        manufacturerName: 'Viega',
         systemName: 'Chilled Water (Return)',
         drawingName: 'E1.1 - Trimble WCO Page 1',
         materialName: 'Copper',
@@ -349,6 +377,8 @@ export const takeoffData: Takeoff[] = [
     },    
     {
         id: '19',
+        fittingEntryId: "14",
+        manufacturerName: 'Generic Pipes',
         quantity: 926,
         systemName: 'Chilled Water (Return)',
         sizeId: '3/4',
@@ -367,6 +397,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '20',
+        fittingEntryId: "14",
+        manufacturerName: 'Generic Pipes',
         quantity: 32,
         systemName: 'Chilled Water (Return)',
         sizeId: '3/4',
@@ -385,6 +417,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '21',
+        fittingEntryId: "14",
+        manufacturerName: 'Generic Pipes',
         quantity: 82,
         systemName: 'Chilled Water (Return)',
         sizeId: '1',
@@ -403,6 +437,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '22',
+        fittingEntryId: "20",
+        manufacturerName: 'Nibco',
         quantity: 63,
         systemName: 'Chilled Water (Return)',
         sizeId: '3/8x3/4',
@@ -421,6 +457,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '23',
+        fittingEntryId: "5",
+        manufacturerName: 'Cambridge-Lee',
         quantity: 1,
         systemName: 'Chilled Water (Return)',
         sizeId: '1',
@@ -439,6 +477,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '24',
+        fittingEntryId: "5",
+        manufacturerName: 'Cambridge-Lee',
         quantity: 1,
         systemName: 'Chilled Water (Return)',
         sizeId: '1',
@@ -457,6 +497,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '25',
+        fittingEntryId: "21",
+        manufacturerName: 'Nibco',
         quantity: 42,
         systemName: 'Chilled Water (Return)',
         sizeId: '2',
@@ -475,6 +517,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '26',
+        fittingEntryId: "22",
+        manufacturerName: 'Nibco',
         quantity: 0,
         systemName: 'Chilled Water (Return)',
         sizeId: '1/2',
@@ -492,7 +536,9 @@ export const takeoffData: Takeoff[] = [
         changedNetPrice: 99.99,
     },
     {
-        id: '27',   
+        id: '27',  
+        fittingEntryId: "22", 
+        manufacturerName: 'Nibco',
         systemName: 'Chilled Water (Return)',
         drawingName: 'E1.1 - Trimble WCO Page 1',
         materialName: 'Wrot Copper',
@@ -511,6 +557,8 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '28',
+        fittingEntryId: "17",
+        manufacturerName: 'Viega',
         quantity: 78,
         systemName: 'Potable Water, Cold',
         sizeId: '1/2',
@@ -529,6 +577,7 @@ export const takeoffData: Takeoff[] = [
     },
     {
         id: '29',
+        fittingEntryId: "17",
         quantity: 9,
         systemName: 'Potable Water, Cold',
         sizeId: '1/2',
@@ -544,5 +593,6 @@ export const takeoffData: Takeoff[] = [
         drawingName: 'E1.1 - Trimble WCO Page 1',
         changedDiscountMultiplier: 9.99,        
         changedNetPrice: 99.99,
+        manufacturerName: 'Viega',
     }
 ]

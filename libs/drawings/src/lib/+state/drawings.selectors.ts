@@ -1,5 +1,7 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { DrawingsState } from './drawings.reducer';
+import { Scale } from '../models/scale-model';
+import { Drawing } from '../models/drawing-model';
 
 const getDrawingsState = createFeatureSelector<DrawingsState>('drawings');
 
@@ -32,8 +34,16 @@ const getAllDrawingScales = createSelector(getDrawingsState, getDrawingsLoaded, 
 const getSelectedId = createSelector(getDrawingsState, (state: DrawingsState) => state.selectedId);
 const getSelectedDrawings = createSelector(getAllDrawings, getSelectedId, (drawings, id) => {
   const result = drawings.find(it => it['id'] === id);
-  return result ? Object.assign({}, result) : undefined;
+  return result ? result : null;
+  //return result ? Object.assign({}, result) : undefined;
 });
+
+const getIsDigitalDrawing = createSelector(
+  getSelectedDrawings,
+  (selectedDrawing: Drawing) => {
+    return selectedDrawing ? selectedDrawing.isDigitalDrawing : false;
+  }
+)
 
 const getAllScales = createSelector(getDrawingsState, getLoadedScales, (state: DrawingsState, isLoaded) => {
   return isLoaded ? state.scales : [];
@@ -51,11 +61,10 @@ const getCalibratedDrawingScale = createSelector(
 const getActiveDrawingScale = createSelector(
   getSelectedDrawings,
   getAllScales,
-  getSelectedScaleId,
-  (drawing, scales, id) => {
-    let result = null;
+  (drawing, scales) => {
+    let result: Scale = null;
     if (drawing && scales) {
-      result = scales.find(it => it['id'] === drawing.scaleId);
+      result = scales.find(it => it.id === drawing.scaleId);
     }
     return result ? Object.assign({}, result) : undefined;
   }
@@ -106,5 +115,6 @@ export const drawingsQuery = {
   getSuggestedScale,
   getAllUoMs,
   getSelectedUoMId,
-  getSelectedUoM
+  getSelectedUoM,
+  getIsDigitalDrawing
 };

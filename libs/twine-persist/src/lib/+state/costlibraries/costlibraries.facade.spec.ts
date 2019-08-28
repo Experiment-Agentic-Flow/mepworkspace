@@ -24,9 +24,10 @@ describe(CostLibrariesFacade.name, () => {
   let createCostlibraries;
 
   beforeEach(() => {
-    createCostlibraries = (id: string, name = ''): CostLibrary => ({
+    createCostlibraries = (id: string, name = '', IsOnline: boolean): CostLibrary => ({
       id,
-      name: name || `name-${id}`
+      name: name || `name-${id}`,
+      isOnline: false
     });
   });
 

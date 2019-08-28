@@ -5,9 +5,9 @@ import { DxDataGridTestDoubleComponent, DxoHeaderFilterTestDoubleComponent,
   DxoEditingTestDoubleComponent, DxoTextsTestDoubleComponent, DxoSelectionTestDoubleComponent, DxoColumnChooserTestDoubleComponent, 
   DxoExportTestDoubleComponent, DxiGroupItemTestDoubleComponent, DxoGroupPanelTestDoubleComponent, DxoSummaryTestDoubleComponent, 
   DxoFilterPanelTestDoubleComponent, DxoGroupingTestDoubleComponent, DxoFormatTestDoubleComponent, DxoFilterRowTestDoubleComponent,
-  DxoScrollingTestDoubleComponent,
-  DxoPagerTestDoubleComponent,
-  DxoLoadPanelTestDoubleComponent} 
+  DxoScrollingTestDoubleComponent, DxoPagerTestDoubleComponent, DxoLoadPanelTestDoubleComponent, DxoSortingTestDoubleComponent,
+  DxoStateStoringTestDoubleComponent, DxiSortByGroupSummaryInfoTestDoubleComponent
+} 
 from './doubles/dx-data-grid.test-double';
 
 import { DxiValidationRuleTestDoubleComponent } from './doubles/dxi-validation-rule.test-double';
@@ -17,7 +17,7 @@ import { DxValidationSummaryTestDoubleComponent } from "./doubles/dx-validation-
 import { DxTemplateTestDoubleDirective } from './doubles/dx-template.test-double';
 import { DxTextBoxTestDoubleComponent } from './doubles/dx-text-box.test-double';
 import { DxSelectBoxTestDoubleComponent } from './doubles/dx-select-box.test-double';
-import { DxPopupTestDoubleComponent, DxoPositionTestDoubleComponent} from './doubles/dx-popup.test-double';
+import { DxPopupTestDoubleComponent, DxoPositionTestDoubleComponent } from './doubles/dx-popup.test-double';
 import { DxResizableTestDoubleComponent } from './doubles/dx-resizable.test-double';
 import { DxTooltipTestDoubleComponent } from './doubles/dx-tooltip.test-double';
 import { DxCheckBoxTestDoubleComponent } from './doubles/dx-check-box.test-double';
@@ -28,21 +28,26 @@ import { DxLookupTestDoubleComponent } from './doubles/dx-lookup.test-double';
 import { DxListTestDoubleComponent } from './doubles/dx-list.test-double';
 import { DxPopoverTestDoubleComponent } from './doubles/dx-popover.test-double';
 import { DxMenuTestDoubleComponent } from './doubles/dx-menu.test-double';
+import { DxDropDownBoxComponent } from 'devextreme-angular';
+import { DxoSearchEditorOptionTestDoubleComponent } from './doubles/dxo-search-editor-options';
+import { DxScrollViewTestDoubleComponent } from './doubles/dx-scroll-view.test-double';
 
 
-const exported = [DxDataGridTestDoubleComponent, DxoHeaderFilterTestDoubleComponent,
+const exported = [DxDataGridTestDoubleComponent, DxoHeaderFilterTestDoubleComponent, DxoPositionTestDoubleComponent,
   DxoFilterPanelTestDoubleComponent, DxoPagingTestDoubleComponent, DxiColumnTestDoubleComponent,
-  DxPopupTestDoubleComponent, DxButtonTestDoubleComponent, DxFormTestDoubleComponent, DxoLabelTestDoubleComponent,
+  DxButtonTestDoubleComponent, DxFormTestDoubleComponent, DxoLabelTestDoubleComponent,
   DxiItemTestDoubleComponent, DxiValidationRuleTestDoubleComponent, DxTemplateTestDoubleDirective,
   DxoSearchPanelTestDoubleComponent, DxTextBoxTestDoubleComponent, DxMenuTestDoubleComponent,
   DxSelectBoxTestDoubleComponent, DxoPagerTestDoubleComponent, DxListTestDoubleComponent, DxoLoadPanelTestDoubleComponent,
   DxPopupTestDoubleComponent, DxoEditingTestDoubleComponent, DxoTextsTestDoubleComponent,
-  DxResizableTestDoubleComponent, DxoPositionTestDoubleComponent, DxValidationSummaryTestDoubleComponent,
+  DxResizableTestDoubleComponent, DxValidationSummaryTestDoubleComponent,
   DxTooltipTestDoubleComponent, DxoSelectionTestDoubleComponent, DxoColumnChooserTestDoubleComponent, DxoExportTestDoubleComponent,
   DxiGroupItemTestDoubleComponent, DxoGroupPanelTestDoubleComponent, DxoSummaryTestDoubleComponent, DxoGroupingTestDoubleComponent,
   DxoFormatTestDoubleComponent, DxoFilterRowTestDoubleComponent, DxoScrollingTestDoubleComponent, DxCheckBoxTestDoubleComponent,
   DxValidatorTestDoubleComponent, DxValidationSummaryTestDoubleComponent, DxValidationGroupTestDoubleComponent,
-  DxoFilterRowTestDoubleComponent, DxoScrollingTestDoubleComponent, DxNumberBoxTestDoubleComponent, DxLookupTestDoubleComponent, DxPopoverTestDoubleComponent
+  DxoFilterRowTestDoubleComponent, DxoScrollingTestDoubleComponent, DxNumberBoxTestDoubleComponent, DxLookupTestDoubleComponent, DxPopoverTestDoubleComponent,
+  DxoSortingTestDoubleComponent,DxDropDownBoxComponent, DxoSearchEditorOptionTestDoubleComponent, DxoStateStoringTestDoubleComponent, DxiSortByGroupSummaryInfoTestDoubleComponent,
+  DxScrollViewTestDoubleComponent
 ];
 
 @NgModule({

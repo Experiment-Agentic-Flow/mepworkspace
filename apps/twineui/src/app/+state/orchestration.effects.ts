@@ -6,32 +6,6 @@ import { EstimatesActionTypes, EstimateSelected, AuthActionTypes, AuthFacade, Cr
 
 @Injectable()
 export class OrchestrationEffects {
-  @Effect({ dispatch: false })
-  navigateToDrawings$ = this.actions$.pipe(
-    ofType(EstimatesActionTypes.EstimateSelected),
-    filter(Boolean),
-    tap((action: EstimateSelected) => this.router.navigate(['drawings'], { state: { from : 'estimates'} })) 
-  );
-
-  @Effect({ dispatch: false})
-  navigateToEstimates$ = this.actions$.pipe(
-    ofType(LicenseActionTypes.LicenseSelected),
-    filter(Boolean),
-    tap((action:LicenseSelected) => this.router.navigate(['estimates']))
-  );
-
-  @Effect({ dispatch: false})
-  loggedOut$ = this.actions$.pipe(
-      ofType(AuthActionTypes.LOG_OUT_SUCCESS),
-      switchMapTo(this.authFacade.isAuthenticated$),
-      filter(authenticated => !authenticated),
-      tap(() => {
-          this.router.navigate(
-            ['externalRedirect', { externalUrl: this.credentialsService.logoutUrl }]
-          );
-      })
-    );
-
-  constructor(private actions$: Actions, private router: Router,
-    private authFacade: AuthFacade, private credentialsService: CredentialService) {}
+ 
+  constructor(private actions$: Actions, private router: Router, private authFacade: AuthFacade, private credentialsService: CredentialService) {}
 }

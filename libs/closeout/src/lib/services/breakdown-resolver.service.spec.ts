@@ -12,8 +12,8 @@ describe('BreakdownResolverService', () => {
 
   beforeEach(() =>  { 
   const closeoutFacade: CloseoutFacade = <any>{
-    loadEquipment() { },
-    get loadedEquipment$() { return; },
+    loadBreakdown() { },
+    get loadedBreakdown$() { return; },
   };
   const storeStub = {
     dispatch() {}

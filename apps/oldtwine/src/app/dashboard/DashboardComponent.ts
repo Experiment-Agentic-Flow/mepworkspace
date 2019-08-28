@@ -13,14 +13,13 @@ import { UserSystems } from "../../common/utilities/UserSystems";
 import { EstimateDto } from "../estimating/dto/Estimate";
 import { ActivityServiceClient } from "../estimating/serviceClients/ActivityServiceClient";
 //import { ActivityInfoDto } from "common/dto/ActivityInfo";
-import { forEach } from "@angular/router/src/utils/collection";
 import { ProjectDto } from "../estimating/dto/Project";
 //import { DatePipe } from '@angular/common';
 import { ActivityFeedsByRange } from "../estimating/ActivityFeedsByRange"
 import { ActivityFeedUtils } from "../estimating/ActivityFeedUtils"
 import { NomenclatureManager, NomenclatureItems } from "../../common/localization/NomenclatureManager"
-import { DateTimeFormats } from "../../common/localization/DateTimeFormats"
-import { LocalizationManager } from "../../common/localization/LocalizationManager"
+import { DateTimeFormats } from "../../../../../libs/twine-libraries/src/lib/common/localization/DateTimeFormats"
+import { LocalizationManager } from "../../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager"
 import { DropdownItem } from "../../common/components/BaseDropdown"
 import { SortingColumnHeadersLogic } from "../../common/components/SortingColumnHeaderComponent";
 

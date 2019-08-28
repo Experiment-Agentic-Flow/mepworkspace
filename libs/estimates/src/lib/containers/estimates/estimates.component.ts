@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { EstimatesFacade } from '@hcworkspace/persist';
+import { EstimatesFacade, AuthFacade } from '@hcworkspace/persist';
 import { map, filter, switchMapTo, take } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 
@@ -9,13 +9,16 @@ import { Observable } from 'rxjs';
   styleUrls: ['./estimates.component.scss']
 })
 export class EstimatesComponent {
-  
   estimatesExist$: Observable<boolean> = this.estimatesFacade.loaded$.pipe(
     filter(Boolean),
-    switchMapTo(this.estimatesFacade.allEstimates$.pipe(take(1))),
-    map((estimates) => estimates.length > 0)
+    switchMapTo(this.estimatesFacade.allEstimates$),
+    map((estimates) => 
+    estimates && estimates.length > 0
+    )
   );
 
-  constructor(private estimatesFacade: EstimatesFacade) {
+  loggingOut$: Observable<boolean> = this.authFacade.isAuthenticated$;
+
+  constructor(private estimatesFacade: EstimatesFacade, private authFacade: AuthFacade) {
   }
 }

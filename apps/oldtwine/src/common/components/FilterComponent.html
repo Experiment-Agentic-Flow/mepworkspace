@@ -1,6 +1,0 @@
-
-
-<td *ngFor="let data of source; let row=index">
-    <filter-combobox [id]="'div'+row" [source]="data.source"  [selectedOptionsToFilter] ="selectedOptionsToFilter" [displayColumnName]="data.displayName" [recordSource]="recordSrc" (searchFilter)="search()" (clearFilter)="clearFilters($event)"></filter-combobox>
-</td>
-

@@ -38,7 +38,7 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
   };
   public dataSource$: Observable<DataSource>;
   private readonly keyFieldName = 'id';
-  @ViewChild(DxDataGridComponent) dataGrid: DxDataGridComponent;
+  @ViewChild(DxDataGridComponent, { static: true }) dataGrid: DxDataGridComponent;
   alive = true;
   added = false;
   gridRowLength: number;
@@ -144,14 +144,6 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
     this.updatedEquipmentPayload.equipmentList.push(this.newEquipment);
     this.saveEquipment.emit(this.updatedEquipmentPayload);
     this.added = true;
-  }
-
-  onCellPrepared(e) {
-
-    // e.column.dataField preferred over e.columnIndex
-    if (e.rowType === 'data' && (e.column.dataField === 'initialTotal' || e.column.dataField === 'adjustedTotal')) {
-      e.cellElement.bgColor = '#f7f8fa';
-    }
   }
 
   //devnote: https://www.devexpress.com/Support/Center/Question/Details/T665541/datagrid-how-to-select-all-text-in-editor

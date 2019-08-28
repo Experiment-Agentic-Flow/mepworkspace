@@ -2,7 +2,7 @@ import { Component, Input, Output, AfterViewInit, EventEmitter, HostListener } f
 import { Key } from "wijmo/wijmo"
 import { TextInputLogic } from "./TextInputLogic"
 import { BaseComboComponent } from "./BaseComboComponent"
-import { ISearchType, SuggestionSelection, SearchProvider } from "./autoComplete/SearchProviders"
+import { ISearchType, SuggestionSelection, SearchProvider } from "../../../../../libs/twine-libraries/src/lib/common/autoComplete/SearchProviders"
 
 // AutoCompleteComponent auto-completes a user's input for places or names, by providing suggestions for the user to choose one from.
 // A place could be the location of a project or the address of a customer's client, and it gets suggestions from provides like Google Places DB or equivalent.

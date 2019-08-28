@@ -2,14 +2,20 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { MepCustomerComponent } from './mep-customer.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { CustomerFacade } from '@hcworkspace/persist';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/persist';
+import { of } from 'rxjs';
 
 describe('MepCustomerComponent', () => {
   let component: MepCustomerComponent;
   let fixture: ComponentFixture<MepCustomerComponent>;
 
   const customerFacade: CustomerFacade = <any> {
-    selectCustomer(id: string ){}
+    selectCustomer(id: string ){},
+    get customerCount$() {return of(0) ;}
+  }
+
+  const licenseFacade: LicenseFacade = <any> {
+    requestTrial() {}
   }
 
   beforeEach(async(() => {
@@ -17,7 +23,8 @@ describe('MepCustomerComponent', () => {
       declarations: [ MepCustomerComponent ],
       imports: [DevextremeTestDoublesModule],
       providers: [
-        { provide: CustomerFacade, useFactory: () => customerFacade }
+        { provide: CustomerFacade, useFactory: () => customerFacade },
+        { provide: LicenseFacade, useFactory: () => licenseFacade }
       ]
 
     })

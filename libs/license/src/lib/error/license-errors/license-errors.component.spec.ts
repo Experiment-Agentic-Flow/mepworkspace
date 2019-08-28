@@ -2,7 +2,8 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { LicenseErrorsComponent } from './license-errors.component';
 import { of } from 'rxjs';
-import { EntitlementFacade } from '../../+state/entitlement.facade';
+import { LicenseFacade } from '@hcworkspace/persist';
+// import { EntitlementFacade } from '../../+state/entitlement.facade';
 
 describe('LicenseErrorsComponent', () => {
   let component: LicenseErrorsComponent;
@@ -10,16 +11,21 @@ describe('LicenseErrorsComponent', () => {
 
   beforeEach(async(() => {
 
-    const entitlementFacade = <any> {
-      get error$() {
-        return of();
-      }
-    };
+    // const entitlementFacade = <any> {
+    //   get error$() {
+    //     return of();
+    //   }
+    // };
+
+    const licenseFacade: LicenseFacade = <any> {
+      requestTrial() {}
+    }
 
     TestBed.configureTestingModule({
       declarations: [ LicenseErrorsComponent ],
       providers: [
-        { provide : EntitlementFacade, useFactory: () => entitlementFacade }
+        // { provide : EntitlementFacade, useFactory: () => entitlementFacade }
+         { provide : LicenseFacade, useFactory: () => licenseFacade }
       ]
     })
     .compileComponents();

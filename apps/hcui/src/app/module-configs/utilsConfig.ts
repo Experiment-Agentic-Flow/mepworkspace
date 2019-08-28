@@ -1,11 +1,8 @@
 import { UtilsConfig } from "@hcworkspace/utils-common";
+import { environment } from "../../environments/environment";
+// import * as version from '../../version.json';
 
-
-const browserWindow = window || {};
-const env = browserWindow['__environment'] || {}
 
 export const utilsConfig: UtilsConfig = {
-    production : env.production,
-    version: env.version,
-    environment: env.environment
+    production : environment.production,
   }

@@ -15,12 +15,14 @@ import { LoadEquipment, LoadFinalPricing, CreateEquipmentPayloadModel, LoadGener
   CreateBreakdownPayloadModel,
   UpdateSystemsBreakdownsModel,
   UpdateGlobalFactorsModel,
-  UpdateDrawingsBreakdownsModel} from './closeout.actions';
+  UpdateDrawingsBreakdownsModel,
+  EquipmentLoadError,
+  ApiError} from './closeout.actions';
 import { EquipmentPayloadModel } from './models/equipment';
 import { LaborPayloadModel } from './models/labor';
 import { BehaviorSubject } from 'rxjs';
 import { ContractPayloadModel, SubContractorGroup, SubContractor } from './models/subContractors'
-import { FinalPricingPayloadModel, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel } from './models/finalPricing';
+import { MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel, FinalPricingPayloadModel } from './models/finalPricing';
 import { BreakdownPayloadModel, GlobalFactors, Breakdown } from './models/breakdown';
 
 @Injectable({
@@ -60,7 +62,7 @@ export class CloseoutFacade {
   systemBreakdownList$ = this.store.pipe(select(closeoutQuery.getSystemBreakdownList));
   drawingBreakdownList$ = this.store.pipe(select(closeoutQuery.getDrawingBreakdownList));
 
-  constructor(private store: Store<CloseoutPartialState>) { }
+  constructor(private store: Store<CloseoutPartialState>) {}
 
   private showLaborLanding:  BehaviorSubject<boolean> = new BehaviorSubject(false);
   onShowLaborLanding = this.showLaborLanding.asObservable();
@@ -100,6 +102,10 @@ export class CloseoutFacade {
   //BEGIN EQUIPMENT
   loadEquipment() {
     this.store.dispatch(new LoadEquipment());
+  }
+  
+  equipmentLoadErrorDispatch(error: string){
+    this.store.dispatch(new EquipmentLoadError(error));
   }
 
   saveEquipment(equipmentPayloadModel: EquipmentPayloadModel) {
@@ -144,9 +150,9 @@ export class CloseoutFacade {
     this.store.dispatch(new LoadFinalPricing());
   }
 
-  // saveFinalPricing(finalPricingPayloadModel: FinalPricingPayloadModel) {
-  //   this.store.dispatch(new CreateFinalPricingPayloadModel(finalPricingPayloadModel));
-  // }
+  saveFinalPricing(finalPricingPayloadModel: FinalPricingPayloadModel) {
+    this.store.dispatch(new CreateFinalPricingPayloadModel(finalPricingPayloadModel));
+  }
 
   updateMaterial(data: MaterialPricingModel) {
     this.store.dispatch(new UpdateMaterialPricingModel(data));
@@ -190,4 +196,9 @@ export class CloseoutFacade {
     this.store.dispatch(new UpdateDrawingsBreakdownsModel(data));
   }
   //END BREAKDOWN
+
+  //used by all closeout effects when api call fails
+  raiseApiError(errorMessage: any){
+    this.store.dispatch(new ApiError(errorMessage));
+  }
 }

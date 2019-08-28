@@ -5,10 +5,8 @@ import { ProjectArchitectDto } from "./dto/ProjectArchitect"
 import { ProjectClientDto } from "./dto/ProjectClient"
 import { UserDto } from "../../common/dto/User"
 import { TextInputLogic, TextInputLogicMode } from "../../common/components/TextInputLogic"
-import { NameSearchProvider, PlaceSearchProvider } from "../../common/components/autoComplete/SearchProviders"
+import { NameSearchProvider, PlaceSearchProvider } from "../../../../../libs/twine-libraries/src/lib/common/autoComplete/SearchProviders"
 import { SearchPersonLogic } from "./SearchPersonLogic"
-import { ErrorStringFromTemplate } from "../../common/localization/ErrorStringFromTemplate"
-import { LocaleFormats } from "./spreadsheet/data/Region"
 import { NomenclatureManager, NomenclatureItems } from "../../common/localization/NomenclatureManager"
 
 export const projectComponentConsts = {

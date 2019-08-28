@@ -1,32 +1,51 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { DomSanitizer } from '@angular/platform-browser';
-import { SystemViewModel, PickListViewModel } from '@hcworkspace/persist';
+import { Component, OnInit, Input, OnDestroy } from '@angular/core';
+import { SystemViewModel, PickListViewModel, ItemService } from '@hcworkspace/persist';
+import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-picklist-update',
   templateUrl: './picklist-update.component.html',
   styleUrls: ['./picklist-update.component.scss']
 })
-export class PicklistUpdateComponent implements OnInit {
+export class PicklistUpdateComponent implements OnInit, OnDestroy {
   @Input() system: SystemViewModel;
   @Input() allpicklists: PickListViewModel[];
-  @Output() picklistUpdateVisible: EventEmitter<SystemViewModel> = new EventEmitter();
-  @Output() deleteSystemSelected: EventEmitter<SystemViewModel> = new EventEmitter();
   systempicklists: PickListViewModel[];
-  constructor(public sanitizer: DomSanitizer) { }
+  alive = true;
+  constructor(private picklistService: ItemService) { }
 
   ngOnInit() {
+    this.monitorAllPicklistsSentToUpdate();
     if (this.allpicklists) {
-      this.systempicklists = this.allpicklists.filter(x => x.systems.indexOf(this.system.id) !== -1);
+      this.systempicklists = this.allpicklists.filter(x => x.systemOrder.some(y => y.systemId === this.system.id));
+      this.systempicklists.sort( (a, b) => this.compare(a, b) );
+
     }
   }
 
-  editSystem(system: SystemViewModel) {
-    this.picklistUpdateVisible.emit(system);
+  compare(a: PickListViewModel, b: PickListViewModel) {
+    const targetA = a.systemOrder.find( x => x.systemId === this.system.id);
+    const targetB = b.systemOrder.find( x => x.systemId === this.system.id);
+    if (targetA.order < targetB.order) {
+      return -1;
+    }
+    if (targetA.order > targetB.order) {
+      return 1;
+    }
+    return 0;
   }
 
-  deleteSystem(system: SystemViewModel) {
-    system.delete = true;
-    this.deleteSystemSelected.emit(system);
+  monitorAllPicklistsSentToUpdate(){
+    this.picklistService.onAllPicklistToUpdate.pipe(takeWhile(() => this.alive)).subscribe(picklistsReverted => {
+      if (picklistsReverted) {
+        this.allpicklists = picklistsReverted;
+      }
+    });
   }
+
+
+  ngOnDestroy() {
+    this.alive = false;
+  }
+   
 }

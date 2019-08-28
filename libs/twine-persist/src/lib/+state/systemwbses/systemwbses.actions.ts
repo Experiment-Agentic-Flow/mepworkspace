@@ -1,10 +1,14 @@
 import { Action } from '@ngrx/store';
-import { Entity } from './systemwbses.reducer';
+import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 
 export enum SystemwbsesActionTypes {
   LoadSystemwbses = '[Systemwbses] Load Systemwbses',
   SystemwbsesLoaded = '[Systemwbses] Systemwbses Loaded',
-  SystemwbsesLoadError = '[Systemwbses] Systemwbses Load Error'
+  SystemwbsesLoadError = '[Systemwbses] Systemwbses Load Error',
+
+  CreateWbsType = '[Wbses] Create Wbses',
+  WbsTypeCreateError = '[Wbses] Wbses Create Error',
+  WbsTypeCreated = '[Wbses] Wbses Created'
 }
 
 export class LoadSystemwbses implements Action {
@@ -18,13 +22,39 @@ export class SystemwbsesLoadError implements Action {
 
 export class SystemwbsesLoaded implements Action {
   readonly type = SystemwbsesActionTypes.SystemwbsesLoaded;
-  constructor(public payload: Entity[]) {}
+  constructor(public payload: any[]) {}
 }
 
-export type SystemwbsesAction = LoadSystemwbses | SystemwbsesLoaded | SystemwbsesLoadError;
+export class CreateWbsType implements Action {
+  readonly type = SystemwbsesActionTypes.CreateWbsType;
+  constructor(public payload: WbsTypeDto[]) {}
+}
+
+export class WbsTypeCreateError implements Action {
+  readonly type = SystemwbsesActionTypes.WbsTypeCreateError;
+  constructor(public payload: any) {}
+}
+
+export class WbsTypeCreated implements Action {
+  readonly type = SystemwbsesActionTypes.WbsTypeCreated;
+  constructor(public payload: WbsTypeDto[]) {
+    var i = 0;
+  }
+}
+
+export type SystemwbsesAction =
+  | LoadSystemwbses
+  | SystemwbsesLoaded
+  | SystemwbsesLoadError
+  | CreateWbsType
+  | WbsTypeCreated
+  | WbsTypeCreateError;
 
 export const fromSystemwbsesActions = {
   LoadSystemwbses,
   SystemwbsesLoaded,
-  SystemwbsesLoadError
+  SystemwbsesLoadError,
+  CreateWbsType,
+  WbsTypeCreateError,
+  WbsTypeCreated
 };

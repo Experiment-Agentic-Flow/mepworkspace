@@ -2,10 +2,11 @@ import { NgModule, ModuleWithProviders, Injector } from '@angular/core'
 import { CommonModule } from '@angular/common';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { DrawingComponent } from './containers/drawing/drawing.component';
-import { AuthguardService } from '@hcworkspace/authenticate';
+import { MepAuthGuard } from '@hcworkspace/authenticate';
 import { RouterModule, Route } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
+import { NgSelectModule } from '@ng-select/ng-select';
 import {
   DxPopupModule,
   DxTemplateModule,
@@ -15,8 +16,9 @@ import {
   DxSelectBoxModule,
   DxListModule,
   DxTextBoxModule,
-  DxTooltipModule
-
+  DxTooltipModule,
+  DxDataGridModule,
+  DxScrollViewModule
 } from 'devextreme-angular';
 
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
@@ -35,13 +37,17 @@ import { ScalesService } from './services/scales.service';
 import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.component';
 import { ShareModule } from '@hcworkspace/share';
 import { DrawingRotationComponent } from './components/drawing-rotation/drawing-rotation.component';
+import { UniqueDrawingNameValidatorDirective } from './components/drawing-list-item/unique-drawing-name.directive';
+import { ManageDrawingsComponent } from './components/manage-drawings/manage-drawings.component';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
 
 export const drawingRoutes: Route[] = [
-  { path: '', component: DrawingComponent, canActivate: [AuthguardService] }
+  { path: '', component: DrawingComponent, canActivate: [MepAuthGuard] }
 ];
 
 @NgModule({
   imports: [
+    FeatureToggleModule,
     ShareModule,
     FormsModule,
     CommonModule,
@@ -52,12 +58,15 @@ export const drawingRoutes: Route[] = [
     DxLoadIndicatorModule,
     DxTemplateModule,
     DxPopupModule,
+    DxScrollViewModule,
     DxFileUploaderModule,
     DxListModule,
     DxSelectBoxModule,
     DxButtonModule,
     DxTextBoxModule,
     DxTooltipModule,
+    NgSelectModule,
+    DxDataGridModule,
     StoreModule.forFeature('drawings', drawingsReducer, { initialState: drawingsInitialState }),
     EffectsModule.forFeature([DrawingsEffects])
   ],
@@ -67,10 +76,11 @@ export const drawingRoutes: Route[] = [
     ScalesService
   ],
   declarations: [
+    DrawingSelectComponent, DrawingScaleComponent, DrawingRotationComponent, DrawingListComponent, FileUploadComponent, 
     DrawingComponent, FileUploadComponent, DrawingListComponent, DrawingSelectComponent,
-    DrawingListItemComponent, DrawingScaleComponent, DrawingRotationComponent],
+    DrawingListItemComponent, DrawingScaleComponent, DrawingRotationComponent, UniqueDrawingNameValidatorDirective, ManageDrawingsComponent],
   exports : [
-    DrawingSelectComponent, DrawingScaleComponent, DrawingRotationComponent
+    DrawingSelectComponent, DrawingScaleComponent, DrawingRotationComponent, DrawingListComponent, FileUploadComponent, DrawingSelectComponent
   ]
 
 })

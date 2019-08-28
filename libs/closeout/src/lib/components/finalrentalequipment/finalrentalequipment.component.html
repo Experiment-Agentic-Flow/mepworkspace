@@ -1,6 +1,3 @@
-<!-- <p>
-  finalrentalequipment works!
-</p> -->
 <div class="row">
   <div class="col-4 grey-border-right">
     <div>
@@ -21,7 +18,7 @@
     <div class="final-pricing-adjustment">
       <div>Adjustment</div>
       <dx-number-box id="adjustment" [(value)]="rentalEquipmentPricingModel.adjustment" format="#0.##%"
-        (change)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)">
+        (change)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
       </dx-number-box>
     </div>
   </div>

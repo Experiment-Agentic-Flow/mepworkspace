@@ -82,6 +82,41 @@ export class CreateNewEstimatePage {
             common.retrieveCurrentSysDateAndSubtractOneMinuteFromIt();
             common.retrieveCurrentSysDateAndAddAMinuteToIt();
         })
-        
+    }
+
+    //Creating Multiple Estimates from the Estimates Layout
+    createMultipleEstimatesFromTheEstimatesLayout(): any {
+        estimateLayoutPage.addButton.click();
+        estimateLayoutPage.estimateOption.click();
+        browserWaitHelper.waitForTextToBePresentInElement(this.page1Header, jsonCreateNewEstimateData.createNewEstimatePage1.headerTextPage1)
+        this.enterDynamicValueIntoEstimateNameTextBox();
+        this.nextButton.click();
+        browserWaitHelper.waitForTextToBePresentInElement(this.page1Header, jsonCreateNewEstimateData.createNewEstimatePage2.headerTextPage2);
+        this.createButton.click().then(() => {
+            common.retrieveCurrentSystemDate();
+            common.retrieveCurrentSysDateAndSubtractOneMinuteFromIt();
+            common.retrieveCurrentSysDateAndAddAMinuteToIt();
+            browser.navigate().back();
+            browserWaitHelper.waitForTextToBePresentInElement(this.page1Header, jsonCreateNewEstimateData.createNewEstimatePage1.headerTextPage1)
+            this.enterDynamicValueIntoEstimateNameTextBox();
+            this.nextButton.click();
+            browserWaitHelper.waitForTextToBePresentInElement(this.page1Header, jsonCreateNewEstimateData.createNewEstimatePage2.headerTextPage2);
+            this.createButton.click().then(() => {
+                common.retrieveCurrentSystemDate();
+                common.retrieveCurrentSysDateAndSubtractOneMinuteFromIt();
+                common.retrieveCurrentSysDateAndAddAMinuteToIt();
+                browser.navigate().back();
+                browserWaitHelper.waitForTextToBePresentInElement(this.page1Header, jsonCreateNewEstimateData.createNewEstimatePage1.headerTextPage1)
+                this.enterDynamicValueIntoEstimateNameTextBox();
+                this.nextButton.click();
+                browserWaitHelper.waitForTextToBePresentInElement(this.page1Header, jsonCreateNewEstimateData.createNewEstimatePage2.headerTextPage2);
+                this.createButton.click().then(() => {
+                    common.retrieveCurrentSystemDate();
+                    common.retrieveCurrentSysDateAndSubtractOneMinuteFromIt();
+                    common.retrieveCurrentSysDateAndAddAMinuteToIt();
+                })
+
+            })
+        })
     }
 }

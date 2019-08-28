@@ -6,11 +6,13 @@ import { SummaryFacade } from '../../+state/summary.facade';
 import { cold } from 'jasmine-marbles';
 import { Directive, Input, HostListener } from '@angular/core';
 
+
 @Directive({
-  // tslint:disable-next-line:directive-selector
+
+// tslint:disable-next-line: directive-selector
   selector: '[routerLink]'
 })
-export class RouterLinkTestDoubleDirective {
+class RouterLinkTestDoubleDirective {
 
 // tslint:disable-next-line: no-input-rename
   @Input('routerLink') linkParams: any;

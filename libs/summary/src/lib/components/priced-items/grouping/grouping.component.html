@@ -1,0 +1,16 @@
+<div class="form-row align-items-center group-select-container">
+  <div class="col-auto" *ngFor="let model of (models$ | async); index as i">
+    <ng-select
+      id="group-select-{{i}}"
+      [items]="model.availableColumns"
+      [ngModel]="model.selectedColumn"
+      [clearable]="false"
+      bindLabel="name"
+      placeholder="Add grouping..."
+      (change)="valueChange(i, $event)"
+    ></ng-select>
+    <i *ngIf="model.selectedColumn" id="group-clear-{{i}}" (click)="clearOne(i)" class="ticons ticons-trash_outline glyph-btn glyph-btn-secondary"></i>
+  </div>
+  
+  <button *ngIf="(models$ | async).length > 1" class="action-link" id="clear-groups-button" (click)="clearAll()">Clear</button>
+</div>

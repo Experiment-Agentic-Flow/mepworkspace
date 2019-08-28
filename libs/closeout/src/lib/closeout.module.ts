@@ -2,8 +2,8 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CloseoutComponent } from './containers/closeout/closeout.component';
 import { LaborComponent } from './components/labor/labor.component';
-import { Route } from '@angular/router';
-import { AuthguardService } from '@hcworkspace/authenticate';
+import { Route, RouterModule  } from '@angular/router';
+import { MepAuthGuard } from '@hcworkspace/authenticate';
 import { StoreModule } from '@ngrx/store';
 import { closeoutReducer, initialCloseoutState, CloseoutEffects, PersistModule, CLOSEOUT_FEATURE_KEY } from '@hcworkspace/persist';
 import { EffectsModule } from '@ngrx/effects';
@@ -42,9 +42,12 @@ import { BreakglobalComponent } from './components/breakglobal/breakglobal.compo
 import { BreakremoveComponent } from './components/breakremove/breakremove.component';
 import { BreaksystemComponent } from './components/breaksystem/breaksystem.component';
 import { BreakdrawingComponent } from './components/breakdrawing/breakdrawing.component';
+import { BreakswitchComponent } from './components/breakswitch/breakswitch.component';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
+ 
 
 export const closeoutRoutes: Route[] = [
-  {path: '', component: CloseoutComponent, canActivate: [AuthguardService]}
+  {path: '', component: CloseoutComponent, canActivate: [MepAuthGuard]}
 ];
 
 @NgModule({
@@ -65,7 +68,9 @@ export const closeoutRoutes: Route[] = [
     NgSelectModule,
     FormsModule,
     ReactiveFormsModule,
-    ShareModule
+    ShareModule,
+    RouterModule,
+    FeatureToggleModule 
   ],
   declarations: [
     CloseoutComponent,
@@ -99,7 +104,8 @@ export const closeoutRoutes: Route[] = [
     BreakglobalComponent,
     BreakremoveComponent,
     BreaksystemComponent,
-    BreakdrawingComponent
+    BreakdrawingComponent,
+    BreakswitchComponent
 
   ]  
 })

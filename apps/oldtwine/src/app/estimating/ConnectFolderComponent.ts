@@ -6,8 +6,8 @@ import { EstimateServiceClient } from "./serviceClients/EstimateServiceClient"
 import { ProjectFolderTypes } from "./dto/ProjectFolderTypes"
 import { ConnectFolderItemDto } from "./dto/ConnectFolderItem"
 import { ConnectFolderItemWrapper, FolderLogic, FolderLogicI18N } from "./FolderLogic"
-import { LocalizationManager } from "../../common/localization/LocalizationManager"
-import { DateTimeFormats } from "../../common/localization/DateTimeFormats"
+import { LocalizationManager } from "../../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager"
+import { DateTimeFormats } from "../../../../../libs/twine-libraries/src/lib/common/localization/DateTimeFormats"
 import { DropdownItem } from "../../common/components/BaseDropdown"
 import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
 

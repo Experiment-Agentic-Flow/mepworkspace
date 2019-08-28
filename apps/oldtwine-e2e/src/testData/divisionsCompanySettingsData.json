@@ -5,9 +5,7 @@
         "singleCharacter": "a",
         "cityName": "delhi",
         "stateName": "andhra",
-        "emailName": "delhi@gmail.com",
-        "acceptedSplCharacters": "-'+!@#$%&*^",
-        "ellipSis": "ellipsis"
+        "emailName": "delhi@gmail.com"
     },
     "companySettingsHeaders": {
         "english": "COMPANY SETTINGS"
@@ -52,10 +50,6 @@
     },
     "errorMessage": {
         "mailError": "Invalid Email Address",
-        "mandatoryFieldError": "This field is required",
-        "minLengthError": "This field must be at least 3 characters long",
-        "maxLengthError": "This field must be no more than 100 characters long",
-        "unSupportedCharError": "This field must only have letters, numbers, space, or any of -'\"._+!@#$%&*^",
         "duplicationError": "This name is already in use by another Division"
     }
 }

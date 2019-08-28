@@ -6,17 +6,26 @@ import { PersistConfigService } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
+import { LogsFacade } from '@hcworkspace/logger';
 
 describe('ContextMenuComponent', () => {
   let component: ContextMenuComponent;
   let fixture: ComponentFixture<ContextMenuComponent>;
 
   beforeEach(async(() => {
+
+    const logsFacade: LogsFacade = <any> {
+      get allLogs$() {return;},
+      loadUserLogs() {},
+      saveLog(op, msg) {}
+    }
+
     TestBed.configureTestingModule({
       declarations: [ ContextMenuComponent ],
       imports:[FormsModule, HttpClientTestingModule],
       providers: [
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
+        { provide: LogsFacade, useFactory: () => logsFacade},
         { provide: PersistConfigService, useValue: {}}]
     })
     .compileComponents();
@@ -88,5 +97,30 @@ describe('ContextMenuComponent', () => {
     component.multiPageRun();
     expect(component.contextMenuEvent.emit).toHaveBeenCalled();
     expect(component.display).toBeFalsy();
+  })
+
+  it('should emit a contextMenuEvent when set Elevation is clicked', ()=>{
+    component.setElevation(10);
+    expect(component.contextMenuEvent.emit).toHaveBeenCalled();
+    expect(component.display).toBeFalsy();
+  })
+
+  it('should check for multipage links and return true if one exists', ()=>{
+    const objects = [
+      {
+        multiDrawingLink: true
+      }
+    ]
+    const result = component.checkForMultipageLinks(objects);
+    expect(result).toBeTruthy();
+  })
+  it('should check for multipage links and return false if none exist', ()=>{
+    const objects = [
+      {
+        multiDrawingLink: false
+      }
+    ]
+    const result = component.checkForMultipageLinks(objects);
+    expect(result).toBeFalsy();
   })
 });

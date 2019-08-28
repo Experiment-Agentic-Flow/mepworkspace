@@ -1,9 +1,11 @@
 import * as request from 'request-promise-native';
 import { CoreOptions } from 'request';
 import * as fs from 'fs';
+import * as path from 'path';
 
 export class SeedDataUtils {
   private authUrl = 'https://dev-services.trimbleplatform.ninja/authentications/authentication';
+  private authUrl2 = 'https://dev-services.trimbleplatform.ninja/authentications/v2/authentication';
   private estimatesUrl = 'https://dev-services.trimbleplatform.ninja/estimates/estimate';
   private convertUrl = 'https://dev-services.trimbleplatform.ninja/conversions/convert';
   private documentUrl = 'https://dev-services.trimbleplatform.ninja/drawings/document';
@@ -13,6 +15,7 @@ export class SeedDataUtils {
 
   private accessToken: string;
   private uuid: string;
+  private pathToDrawings = '../../../../../test-data/pdf-drawings/';
 
   login(username: string, password: string): Promise<string> {
     return this.post<{ accessToken: string, uuid: string }>(this.authUrl, { userName: username, password })
@@ -24,29 +27,54 @@ export class SeedDataUtils {
   }
 
   chooseCustomer(customerId: string): Promise<void> {
-    return this.post(`${this.authUrl}/customer/${customerId}`);
+    return this.post(`${this.authUrl2}/customer/${customerId}?sku=SUB-TRUEST-12M`);
   }
 
-  async seedData(estimateName: string, estimateId: string, drawing: string, data: Takeoff[]) {
+  async seedData(estimateName: string, estimateId: string, drawingName: string, data: Takeoff[]) {
     if (!this.accessToken) { throw new Error('You must login first.'); }
 
+    const absolutePathToDrawing = path.resolve(__dirname, this.pathToDrawings + this.ensureFileExtension(drawingName));
     const estimate = await this.createEstimate(estimateName, estimateId);
-    const upload = await this.uploadDrawing(drawing)
-    await this.associateDrawingWithEstimate(upload.convertId, estimate.id);
-    await this.startConversion(upload.convertId, 'E1.1 - Trimble WCO.pdf', this.uuid);
-    await this.waitForConvert(upload.convertId);
-    const drawings = await this.getDrawings(estimate.id);
+    const uploadedDrawingId = await this.drawingUpload(estimate.id, drawingName, absolutePathToDrawing, 2);
+    
+    await this.uploadTakeoff(estimate.id, uploadedDrawingId, path.basename(drawingName), data);
+  }
+  async seedDataForEstimate(estimate: Estimate, drawingName: string, data: Takeoff[]) {
+    if (!this.accessToken) { throw new Error('You must login first.'); }
 
-    await this.uploadTakeoff(drawings[0].id, data);
+    const absolutePathToDrawing = path.resolve(__dirname, this.pathToDrawings + this.ensureFileExtension(drawingName));
+    const uploadedDrawingId = await this.drawingUpload(estimate.id, drawingName, absolutePathToDrawing, 1);
 
+    console.log(uploadedDrawingId);
+    
+    await this.uploadTakeoff(estimate.estimateid, uploadedDrawingId, path.basename(drawingName), data);
+  }
+
+  async drawingUpload(estimateId, drawingName, absolutePathToDrawing, retryCount = 0) {
+    try {
+      const upload = await this.uploadDrawing(absolutePathToDrawing)
+      await this.associateDrawingWithEstimate(upload.convertId, estimateId);
+      await this.startConversion(upload.convertId, drawingName, this.uuid);
+      await this.waitForConvert(upload.convertId);
+      const drawings = await this.getDrawings(estimateId);
+
+      const uploadedDrawing = <any>drawings.find((d) => d.originalFileName === drawingName);
+      if(!uploadedDrawing && retryCount > 0)  {
+        return await this.drawingUpload(estimateId, drawingName, absolutePathToDrawing, --retryCount);
+      }
+      return uploadedDrawing.id;
+    }
+    catch(err) {
+      console.log(err);
+    }
   }
 
   async deleteAllEstimates(): Promise<void> {
     const estimates = await this.get<{ id: string }[]>(`${this.estimatesUrl}/list`);
 
     console.log(`Deleting ${estimates.length} estimates...`);
-    for(let i = 0; i < estimates.length; i++) {
-      await this.delete(`${this.estimatesUrl}/${estimates[i].id}`);
+    for (let i = 0; i < estimates.length; i++) {
+      //await this.delete(`${this.estimatesUrl}/${estimates[i].id}`);
     }
   }
 
@@ -59,6 +87,7 @@ export class SeedDataUtils {
         estimateid: estimateId,
         laborUnits: 'Trimble Labor',
         measurementSystem: 'US customary units (feet, inches)',
+        priceUpdateAvailable: true,
         name
       });
   }
@@ -89,22 +118,60 @@ export class SeedDataUtils {
 
   getDrawings(estimateId: string) {
     console.log(`Getting drawings...`);
-    return this.get<{ id: string }[]>(`${this.drawingsUrl}/${estimateId}`);
+    return this.get<{ id: string, originalFileName: string }[]>(`${this.drawingsUrl}/${estimateId}`);
   }
 
-  async uploadTakeoff(drawingId: string, data: Takeoff[]) {
-    console.log(`Uploading ${data.length} takeoff items...`);
-    const items = []
-    for (let i = 0; i < data.length; i++) {
-      items.push(this.put(this.takeoffUrl, {
+  async uploadTakeoff(estimateId: string, drawingId: string, drawingName: string, takeoffItems: Takeoff[]) {
+    for (let i = 0; i < takeoffItems.length; i++) {
+      takeoffItems[i].estimateId = estimateId;
+      takeoffItems[i].drawingId = drawingId;
+      takeoffItems[i].drawingName = drawingName;
+      
+      const takeOffId = (await this.put<{ itemId: string }>(this.takeoffUrl, {
         auditType: 'composite',
         groupId: drawingId,
         primaryPayload: 'null',
-        secondaryPayload: JSON.stringify(data[i])
-      }));
+        secondaryPayload: JSON.stringify(takeoffItems[i])
+      })).itemId;
+      takeoffItems[i].takeoffId = takeOffId;
     }
+  }
 
-    await Promise.all(items);
+  async deleteTakeoffItem(dataIndex: number, data: Takeoff[]) {
+    console.log(`Deleteing the takeoff item...`);
+    await this.delete(`${this.takeoffUrl}/${data[dataIndex].drawingId}/${data[dataIndex].takeoffId}`);
+  }
+
+  async uploadTakeoffForExistingEstimate(estimate: Estimate, drawingName: string, takeoffItems: Takeoff[]) {
+    console.log(`Uploading ${takeoffItems.length} takeoff items...`);
+
+    const drawings = await this.getDrawings(estimate.id);
+    const drawingId = drawings[0].id;
+    
+    for (let i = 0; i < takeoffItems.length; i++) {
+      takeoffItems[i].estimateId = estimate.estimateid;
+      takeoffItems[i].drawingName = drawingName;
+      await this.put(this.takeoffUrl, {
+        auditType: 'composite',
+        groupId: drawingId,
+        primaryPayload: 'null',
+        secondaryPayload: JSON.stringify(takeoffItems[i])
+      });
+    }
+  }
+
+  async uploadTakeoffForExistingEstimateWithoutDrawing(estimate: Estimate, takeoffItems: Takeoff[]) {
+    console.log(`Uploading ${takeoffItems.length} takeoff items...`);
+    
+    for (let i = 0; i < takeoffItems.length; i++) {
+      takeoffItems[i].estimateId = estimate.estimateid;
+      await this.put(this.takeoffUrl, {
+        auditType: 'composite',
+        groupId: estimate.id,
+        primaryPayload: 'null',
+        secondaryPayload: JSON.stringify(takeoffItems[i])
+      });
+    }
   }
 
   post<T>(url: string, body: any = '', options: CoreOptions = {}): Promise<T> {
@@ -136,6 +203,10 @@ export class SeedDataUtils {
 
     return <any>request(Object.assign({ url, method, json }, options));
   }
+
+  private ensureFileExtension(filename: string) {
+    return filename.indexOf('.pdf') > 0 ? filename : filename.concat('.pdf');
+}
 }
 
 export class Estimate {
@@ -154,10 +225,12 @@ export class Estimate {
 }
 
 export class Takeoff {
-  changedLabor? : number;
+  
+  changedLabor?: number;
   unit?: string;
   takeoffId?: string;
   id: string;
+  drawingId?: string;
   quantity: number;
   isValid?: boolean;
   systemColor?: string;
@@ -186,7 +259,7 @@ export class Takeoff {
   totalPrice?: number;
   totalLabor?: number;
   picklistName?: string;
-  drawingName: string;
-  changedNetPrice? : number;
+  drawingName?: string;
+  changedNetPrice?: number;
   changedDiscountMultiplier?: number
 }

@@ -1,8 +1,11 @@
 export class CostTypeDto {
+    static constraints = {code: {minLength: 3, maxLength: 30}, name: {minLength: 3, maxLength: 35}, displayNames: {minLength: 0, maxLength: 50}};
     id: string;
     code: string;
     name: string;
     order: number;
+    iconName: string;  
+    lastModified: Date;  
     quantityAdjustmentMethod: number;
     costAdjustmentMethod: number;
     displayNameCode: string;
@@ -21,6 +24,16 @@ export class CostTypeDto {
     displayNameUnitCostAdjusted: string;
     displayNameTotal: string;
     displayNameTotalAdjusted: string;
-    displayNameGrossUnitcost: string;
+    displayNameGrossUnitCost: string;
     displayNameGrossTotal: string;
+    isDeleted?: boolean;
+
+    //isLocked?: boolean;
+    //lastModified: Date;
+    //pendingDelete?: boolean = false;
+    //pendingDuplicate?: boolean = false;
+
+  //get isNewCostCategory(): boolean {
+  //  return this.id == undefined;
+  //}
 }

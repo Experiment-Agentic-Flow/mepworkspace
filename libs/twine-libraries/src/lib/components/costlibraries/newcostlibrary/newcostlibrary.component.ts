@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, EventEmitter, Output } from '@angular/core';
-import { TextInputLogic } from '../common/TextInputLogic';
+import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 
 export const CostLibraryCreationComponentConsts = {
   maxLengths: {

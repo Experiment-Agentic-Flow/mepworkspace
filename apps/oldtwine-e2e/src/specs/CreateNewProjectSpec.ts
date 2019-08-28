@@ -42,19 +42,19 @@ describe('Create new project validation', () => {
         expect(createNewProject.stepIndicator.isDisplayed()).toBeTruthy();
     });
 
-    it('Verify that the Project Creation Project name text box is presents', () => {
+    it('Verify that the Project Creation Project name text box is present', () => {
         expect(createNewProject.projectNameInput.isDisplayed()).toBeTruthy();
     });
 
-    it('Verify that the Project Creation project image is presents', () => {
+    it('Verify that the Project Creation project image is present', () => {
         expect(createNewProject.browseImageOption.isDisplayed()).toBeTruthy();
     });
 
-    it('Verify that the Project Creation project code is presents', () => {
+    it('Verify that the Project Creation project code is present', () => {
         expect(createNewProject.projectCodeBorderBottom.isDisplayed()).toBeTruthy();
     });
 
-    it('Verify that the Project Creation project code is presents', () => {
+    it('Verify that the Project Creation project code is present', () => {
         expect(createNewProject.projectCodeBorderBottom.isDisplayed()).toBeTruthy();
     });
 
@@ -103,7 +103,7 @@ describe('Create new project validation', () => {
         common.borderbottomblue(createNewProject.projectNameBorderBottom);
     })
 
-    it('Project name field placeholder should display upon clear the entered tex', () => {
+    it('Project name field placeholder should display upon clear the entered text', () => {
         expect(createNewProject.projectNameInput.getAttribute("placeholder")).toContain("Project Name")
         common.deleteText(createNewProject.projectNameInput);
     })
@@ -361,19 +361,19 @@ describe('Create new project validation', () => {
         expect(createNewProject.stepIndicator.isDisplayed()).toBeTruthy();
     });
 
-    it('Verify that the Project Creation Location field is presents', () => {
+    it('Verify that the Project Creation Location field is present', () => {
         expect(createNewProject.locationInput.isDisplayed()).toBeTruthy();
     });
 
-    it('Verify that the Project Creation Architect field is presents', () => {
+    it('Verify that the Project Creation Architect field is present', () => {
         expect(createNewProject.architectInput.isDisplayed()).toBeTruthy();
     });
 
-    it('Verify that the Project Creation Client Name field is presents', () => {
+    it('Verify that the Project Creation Client Name field is present', () => {
         expect(createNewProject.clientNameInput.isDisplayed()).toBeTruthy();
     });
 
-    it('Verify that the Project Client Address field is presents', () => {
+    it('Verify that the Project Client Address field is present', () => {
         expect(createNewProject.clientAddressInput.isDisplayed()).toBeTruthy();
     });
 

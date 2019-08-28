@@ -9,7 +9,6 @@ const jsonPrimaryProjectPage = require('../testData/primaryProjectPageData.json'
 const browserWaitHelper = new BrowserWaitHelper();
 const createNewProject = new CreateNewProject();
 const common = new Common();
-const projectName = common.fnRandomChar();
 const dashboardPage = new DashboardPage();
 
 
@@ -51,19 +50,9 @@ export class PrimaryProjectPage {
         //expect(primaryProjectPage.btnoverflow.isDisplayed()).toBeFalsy();
     }
 
-    //Method to add new project name dynamically during creation
-    async enterDynamicValueIntoProjectNameTextBox(): Promise<any> {
-        browser.sleep(3000);
-        createNewProject.projectNameInput.sendKeys(projectName);
-        await createNewProject.projectNameInput.getAttribute("title").then((text) => {
-            MyGlobals.newlyAddedProjectName = text;
-        })
-        return MyGlobals.newlyAddedProjectName;
-    }
-
     //Method to navigate to projects page after creating a project
     ensureNewlyCreatedProjectIsDisplayedInProjectsPage(): void {
-        dashboardPage.projectsLink.click();
+        // dashboardPage.projectsLink.click();
         browser.driver.navigate().refresh();
         browserWaitHelper.waitForTextToBePresentInElement(this.allProjectsHeader, "ALL PROJECTS");
         browser.sleep(6000);
@@ -110,9 +99,14 @@ export class PrimaryProjectPage {
         browserWaitHelper.waitForElement(createNewProject.page2Header);
         createNewProject.nextButton.click();
         browserWaitHelper.waitForElement(createNewProject.page3Header);
-        createNewProject.createButton.click();
+        createNewProject.createButton.click().then(() => {
+            common.retrieveCurrentSystemDate();
+            common.retrieveCurrentSysDateAndSubtractOneMinuteFromIt();
+            common.retrieveCurrentSysDateAndAddAMinuteToIt();
+        })
         browserWaitHelper.waitForElement(this.projectInventoryCrumb);
     }
+
 
     // //Method to verify that the deleted project is not displayed in the projects page
     // ensureTheAbsenceOfCreatedProject(): void {

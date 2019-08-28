@@ -5,20 +5,20 @@ import { CreateComponent } from './create.component';
 import { NewCostLibraryComponent } from '../newcostlibrary/newcostlibrary.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TestScheduler } from "rxjs/testing";
-import { MatIconModule } from '@angular/material';
+import { MatIconModule } from '@angular/material/icon';
 import { ChipComponent, ChipItem } from '../chip/ChipComponent';
 import { ChipWbsBoxComponent } from '../chip-wbsbox/ChipWbsBoxComponent';
 import { PrimaryButtonComponent } from '../../../common/buttons/PrimaryButtonComponent';
-import { TextInputComponent } from '../../costlibraries/common/TextInputComponent';
-import { TextInputErrorComponent } from '../../costlibraries/common/TextInputErrorComponent';
+import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
+import { TextInputErrorComponent } from '../../../common/textinput/TextInputErrorComponent';
 import { FormsModule } from '@angular/forms';
-import { InputLabelComponent } from '../common/InputLabelComponent';
-import { ErrorMessagesComponent } from '../common/ErrorMessagesComponent';
+import { InputLabelComponent } from '../../../common/inputlabel/InputLabelComponent';
+import { ErrorMessagesComponent } from '../../../common/errormessages/ErrorMessagesComponent';
 import { HttpClientModule } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
 import { CostLibrariesFacade } from '@hcworkspace/twine-persist';
 import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
-import { TestHelper } from "../../../../test/TestHelper";
+import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 
 describe(CreateComponent.name, () => {
   let component: CreateComponent;
@@ -31,7 +31,13 @@ describe(CreateComponent.name, () => {
   beforeEach(async(() => {
     const systemWbsesFacadeStub = <any>{
       get allSystemWbses$() { return of([]); },
+      
       loadAllSystemWbses() { },
+    }
+
+    const costLibrariesFacadestub = <any>{
+      get allCostlibraries$() { return of([]); },
+      loadAll() {},
     }
 
     TestBed.configureTestingModule({
@@ -39,8 +45,9 @@ describe(CreateComponent.name, () => {
       declarations: [CreateComponent, NewCostLibraryComponent, ChipWbsBoxComponent, ChipComponent, PrimaryButtonComponent, TextInputComponent,
                      TextInputErrorComponent, InputLabelComponent, ErrorMessagesComponent ],
       providers: [{provide: Store},
-                  {provide: CostLibrariesFacade},
+                  {provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadestub},
                   {provide: SystemwbsesFacade,  useFactory: () => systemWbsesFacadeStub},
+                  { provide: TwinePersistConfigService, useValue: {costLibraryURI:"http://localhost:49792/costlibraries"}}
                  ]
     })
     .compileComponents();
@@ -66,6 +73,17 @@ describe(CreateComponent.name, () => {
       testFixture.detectChanges();
 
       expect(subject.systemWbses).toBeTruthy();
+    });
+
+    it('should assign costlibraries observables.', () => {
+      const costLibrariesFacadestub = TestBed.get(CostLibrariesFacade);
+      spyOnProperty(costLibrariesFacadestub, 'allCostlibraries$').and.returnValue(of([]));
+
+      const testFixture = TestBed.createComponent(CreateComponent);
+      const subject = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      expect(subject.costLibrary).toBeTruthy();
     });
   });
 

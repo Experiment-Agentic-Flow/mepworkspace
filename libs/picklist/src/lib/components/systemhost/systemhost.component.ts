@@ -1,6 +1,6 @@
 import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
 import { SystemSetupViewModel, PickListSetupViewModel, ContextSetting } from '@hcworkspace/persist';
-import { confirm } from 'devextreme/ui/dialog';
+import { confirm, custom } from 'devextreme/ui/dialog';
 import { ActivatedRoute } from '@angular/router';
 import { DomSanitizer } from '@angular/platform-browser';
 
@@ -89,7 +89,24 @@ export class SystemhostComponent implements OnInit {
   }
 
   removeSystemNew() {
-    const result = confirm('Are you sure you want to delete this system?', 'Delete System');
+    const result = custom({
+      title: "Remove System",
+      message: "Are you sure you want to remove this system?",
+      buttons: [{
+        text: "Cancel",
+        onClick: (e) => {
+          return false;
+        }
+      }, {
+        text: "Remove",
+        elementAttr: { class: 'modal-delete-button' },
+        onClick: (e) => {
+          return true;
+        }
+      } ],
+      showTitle: true
+    }).show();
+
     result.then((dialogResult: any) => {
       if (dialogResult) {
         this.cancelSystemEdit.emit(null);

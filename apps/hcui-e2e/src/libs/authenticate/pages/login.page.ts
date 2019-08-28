@@ -1,13 +1,9 @@
-import { browser, by } from 'protractor';
-import { HoneycombIndexPage } from '../../../app/pages/honeycomb-index.page'
-import { browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
+import { browser, by, ExpectedConditions } from 'protractor';
 
 export class LoginPage {
     username = browser.driver.findElement(by.id('user'));
     password = browser.driver.findElement(by.id('password'));
     signInButton = browser.driver.findElement(by.id('signin'));
-    loginForm = browser.element(by.id('loginForm'));
-    userAvatar = browser.element(by.id('userAvatar'));
 
     async login(name: string, password: string) {
         await this.username.clear();
@@ -17,6 +13,10 @@ export class LoginPage {
         await this.password.sendKeys(password);
 
         await this.signInButton.click();
-        await browserWaitUntilUrlIs(browser.baseUrl + '/estimates',10000);
+
+        await browser.wait(ExpectedConditions.or(
+            ExpectedConditions.urlIs(browser.baseUrl + '/estimates'),
+            ExpectedConditions.urlIs(browser.baseUrl + '/customers'),
+            ExpectedConditions.urlIs(browser.baseUrl + '/eula')), 12000);
     }
 }

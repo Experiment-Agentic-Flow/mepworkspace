@@ -1,10 +1,10 @@
 import { Component } from "@angular/core"
 import { Router } from "@angular/router"
-import { LocalizationManager } from "../../../common/localization/LocalizationManager"
+import { LocalizationManager } from "../../../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager"
 import { DropdownItem } from "../../../common/components/BaseDropdown"
 import { EstimateServiceClient } from "../../estimating/serviceClients/EstimateServiceClient"
 import { EstimateDto } from '../../estimating/dto/Estimate'
-import { DateTimeFormats } from "../../../common/localization/DateTimeFormats"
+import { DateTimeFormats } from "../../../../../../libs/twine-libraries/src/lib/common/localization/DateTimeFormats"
 import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
 
 @Component({

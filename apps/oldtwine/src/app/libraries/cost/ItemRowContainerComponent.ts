@@ -11,7 +11,7 @@ import { TabsComponent } from "../../../common/components/TabsComponent"
 })
 export class ItemRowContainerComponent {
     // Mainly for test
-    @ViewChild(TabsComponent) tabsComp: TabsComponent;
+    @ViewChild(TabsComponent, { static: true }) tabsComp: TabsComponent;
 
     @Input() itemRow: ItemRow;
 

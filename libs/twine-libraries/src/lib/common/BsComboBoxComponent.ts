@@ -1,8 +1,10 @@
-import { Component, Input, ContentChild, TemplateRef, SimpleChanges } from "@angular/core"
+import { Component, Input, Output, ContentChild, TemplateRef, SimpleChanges, EventEmitter, ChangeDetectorRef } from "@angular/core"
 import { BaseDropdown, BsBaseItem } from "./BaseDropdown"
+import { Key } from "wijmo/wijmo";
 
 // Declarative combo box based on Bootstrap 4 and supporting built-in types and objects with text/key properties
 // Note: Callers must set icon since BaseDropdown no longer does it
+// See comment in filter-combobox-component.html for limitation. Would be great if we can solve it!
 @Component({
     selector: "bs-combo-box",
     templateUrl: "./BsComboBoxComponent.html",
@@ -12,18 +14,24 @@ import { BaseDropdown, BsBaseItem } from "./BaseDropdown"
     ]
 })
 export class BsComboBoxComponent extends BaseDropdown {
-    @ContentChild(TemplateRef) itemTemplate: TemplateRef<any>;
+    @ContentChild(TemplateRef, /* TODO: add static flag */ {static:false}) itemTemplate: TemplateRef<any>;
 
     // Optional
     @Input() placeholder: string;
-    @Input() title = "";
     // Custom class for the box
     @Input() comboClass = "combo-outer";
     // Use it to specify color, esp. ng::deep when needed
     @Input() leftIcon: string;
     @Input() leftIconClass = "combo-icon";
-    // Set it to use different configuration
-    @Input() isMedium: boolean;
+    @Input() iconColor = "black";
+    @Input() iconSize = "32px";
+    @Input() fontSize = "16px";
+    @Input() cssBorderBottom: string;
+    @Input() isChangeBackgroungColor: string;
+
+    @Output() focusout = new EventEmitter();
+    @Output() OnFocusOutEvent = new EventEmitter();
+    @Output() OnValidateSelectedValue = new EventEmitter<any>();
 
     get selectedItem() {
         return this._selectedItem;
@@ -33,14 +41,38 @@ export class BsComboBoxComponent extends BaseDropdown {
             this.findSelected(value);
     }
 
-    iconSize: string;
-    fontSize: string;
+    get selectedValue() {
+        return this._selectedValue;
+    }
+    @Input() set selectedValue(value: string) {
+        if (this.items) {
+            this.findSelectedValue(value);
+        }
+    }
+
+    // Copied from combo-box
+    focused = false;
+    public isError: boolean = false;
+    public errorArgs: object | string[];
+
+    public get hasError() { return this.isError }
+
+    // May follow simple-text-input's
+    get borderBottom() {
+        if (this.hasError)
+            return "3px solid #E72B2D";
+        return this.focused ? "3px solid #009AD9" : "3px solid white";
+    }
+
+    constructor(private changeDetectionRef: ChangeDetectorRef) {
+        super();
+    }
 
     ngOnInit() {
         this.iconClass = "combo-icon";
-        this.iconSize = this.isMedium ? "24px" : "32px";
-        this.fontSize = this.isMedium ? "12px" : "16px";
         this.useTemplate = this.itemTemplate != undefined;
+        //DW: TEST
+        //this.hasError = !this.selectedItem
     }
 
     // Its first call is before ngOnInit's
@@ -49,13 +81,85 @@ export class BsComboBoxComponent extends BaseDropdown {
         if (changes.itemsSource && changes.itemsSource.currentValue)
             this.items = BsBaseItem.sourceToItems(this.itemsSource, (text: string) => new BsBaseItem(text), this.textPath, this.keyPath);
 
-        if (changes.selectedItem && changes.selectedItem.currentValue)
+        if (changes.selectedItem && changes.selectedItem.currentValue) {
             this.findSelected(changes.selectedItem.currentValue);
+        } else if (changes.selectedValue && changes.selectedValue.currentValue) {
+            this.findSelectedValue(changes.selectedValue.currentValue);
+        }
+    }
+
+    ngAfterContentChecked() {
+        this.setBorderBottom();
+        this.changeDetectionRef.detectChanges();
     }
 
     itemClicked(item: BsBaseItem) {
         this._selectedItem = item;
-        this.onItem.next(item.key);
+        if (this.onItem) {
+            this.onItem.next(item.key);
+        }
+        if (item.text != undefined) {
+            this.focused = false;
+            this.isError = false;
+        }
+    }
+
+    setBorderBottom(): void {
+        if (!(this.cssBorderBottom && !this.focused)) {
+            this.cssBorderBottom = this.borderBottom;
+        } else {
+            this.cssBorderBottom = 'white';
+        }
+    }
+    get getBorderBottom(): string {
+        return this.cssBorderBottom;
+    }
+
+    onclick() {
+        this.isError = false;
+    }
+
+    onKeyUp(event: KeyboardEvent) {
+        if (event.keyCode === Key.Tab || event.keyCode === Key.Up || event.keyCode === Key.Down) {
+            this.focused = true;
+            if (this.focused) {
+                this.isError = false;
+                document.getElementById(this.id).focus();
+            }
+            return;
+        }
+    }
+
+    onTabSelectItem(event: KeyboardEvent, item: BsBaseItem) {
+        if (event.keyCode === Key.Space) {
+            this.itemClicked(item);
+        }
+    }
+    onFocusOut() {
+        this.validateSelectedValue();
+        if (this.selectedItem != undefined) {
+            this.isError = false;
+        }
+        if (!this.hasError) {
+            this.focused = false;
+            this.focusout.emit();
+            if (this.OnFocusOutEvent) {
+                this.OnFocusOutEvent.emit();
+            }
+        } else {
+            document.getElementById(this.id).focus();
+            this.focused = true;
+            if (event){
+                event.preventDefault();
+                event.stopPropagation();
+            }
+        }
+    }
+
+    validateSelectedValue() {
+        if (this.OnValidateSelectedValue) {
+            this.OnValidateSelectedValue.emit(this);
+        }
     }
 
     private findSelected(value: any) {
@@ -65,5 +169,11 @@ export class BsComboBoxComponent extends BaseDropdown {
         //console.log(`found selected: ${this._selectedItem.text}`);
     }
 
+    private findSelectedValue(value: any) {
+        this._selectedValue = value;
+        this._selectedItem = this.items.mustFind(i => i.key == value);
+    }
+
     private _selectedItem: BsBaseItem;
+    private _selectedValue: string;
 }

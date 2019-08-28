@@ -1,8 +1,13 @@
 export class WbsTypeDto {
+    static constraints = {
+        code: {minLength: 3, maxLength: 30},
+        name: {minLength: 3, maxLength: 35}
+    };
     id: string;
     code: string;
     name: string;
     order: number;
-    parentWorkBreakdownTypeId: string;
+    parentWorkBreakDownTypeId: string;
+    rootWorkBreakDownTypeId: string;
     isJobCostCategory: boolean;
 }

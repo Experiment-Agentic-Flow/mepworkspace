@@ -1,3 +1,6 @@
+export { DataEntryComponent } from "../../../../../libs/twine-libraries/src/lib/common/DataEntryComponent";
+/*
+
 import { Component, Input, Output, EventEmitter, OnInit } from "@angular/core";
 //import { TextInputLogic, TextInputLogicMode } from "common/components/TextInputLogic";
 import { DataEntryLogic, DataEntryInfo } from "./DataEntryLogic";
@@ -83,4 +86,4 @@ export class DataEntryComponent implements OnInit {
         return this.logic.dataEntryInfo.fieldName == "";
     }
 }
-
+*/

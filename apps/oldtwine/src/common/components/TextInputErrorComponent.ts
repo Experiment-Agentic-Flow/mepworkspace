@@ -1,3 +1,5 @@
+export { TextInputErrorComponent } from "../../../../../libs/twine-libraries/src/lib/common/textinput/TextInputErrorComponent";
+/*
 import { Component, Input, ViewChild } from "@angular/core"
 import { TextInputLogic } from "./TextInputLogic"
 import { ErrorMessagesComponent } from "../../common/components/ErrorMessagesComponent"
@@ -34,3 +36,4 @@ export class TextInputErrorComponent {
         return message;
     };
 }
+*/

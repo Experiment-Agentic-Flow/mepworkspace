@@ -17,9 +17,12 @@ export class CrudService
     else{
         // TODO: Move costlibraries to micro services in case they have different URI
         this.apiUri = `${serviceUri}/${area}`;
-    }    
+    }
     //console.log(`CrudService: apiUri=${this.apiUri}`);
   }
+
+  // TODO: (ED - 061619)  The generic type parameter really should be on the class, not the method.
+  // On the method, it doesn't really type protect anything.
 
   // Public CRUD ops
   get<T>(): Observable<T> {
@@ -30,19 +33,28 @@ export class CrudService
     return this.getRequest<T>(id);
   }
 
-  // Renamed from add
-  create<T>(value: T): Observable<T> {
+  // Prefer shorter name
+  add<T>(value: T): Observable<T> {
       return this.postRequest<T>("", value);
   }
 
-  // values must have id
-  update<T>(values: {[key: string]: any}): Observable<T> {
-    let id = values["id"];
-    return this.patchRequest<T>(id, values);
+  update<T>(id: string, patch: JsonPatch): Observable<T>{
+    return this.patchRequest(id, patch);
   }
 
   delete(id: string): Observable<boolean> {
-    return this.deleteRequest<boolean>(id);
+    return this.deleteRequest<boolean>(id);  // = Observable<any>
+  }
+
+  // For soft-deleted only (library and item)
+  restore(id: string) {
+    let requestTarget = this.getApiUri(`${id}/restore`);
+    return this.client.get(requestTarget);  // = Observable<any>
+  }
+
+  // For item only
+  duplicate<T>(id: string): Observable<T> {
+    return this.getRequest<T>(`${id}/duplicate`);
   }
 
   // CRUD impl. (asynchrounous)
@@ -58,21 +70,10 @@ export class CrudService
 
   // requestTarget could just be entity's id
   // Must use JSON patch format: http://jsonpatch.com/
-  protected patchRequest<T>(requestTarget: string, values: {[key: string]: any}): Observable<T> {
+  protected patchRequest<T>(requestTarget: string, patch: JsonPatch): Observable<T> {
       requestTarget = this.getApiUri(requestTarget);
       //console.log("patchRequest", requestTarget)
-      return this.client.patch<T>(requestTarget, this.buildJsonPatch(values));
-  }
-
-  // Still need these puts?
-  protected putRequest<T>(requestTarget: string, value: T | undefined): Observable<T> {
-      requestTarget = this.getApiUri(requestTarget);
-      return this.client.put<T>(requestTarget, value);
-  }
-
-  protected putRequestWithReturn<TSend, TReceive>(requestTarget: string, value: TSend | undefined): Observable<TReceive> {
-      requestTarget = this.getApiUri(requestTarget);
-      return this.client.put<TReceive>(requestTarget, value);
+      return this.client.patch<T>(requestTarget, patch.items);
   }
 
   protected deleteRequest<T>(requestTarget: string): Observable<T> {
@@ -85,17 +86,42 @@ export class CrudService
       return `${this.apiUri}/${requestTarget}`;
   }
 
-  protected buildJsonPatch(values: {[key: string]: any}): object[] {
-    let items = [];
-    for (let key in values){
-      if (key !== "id"){
-        let item = {op: "replace", path: `/${key}`, value: values[key]};
-        items.push(item);
-      }
-    }
-    return items;
-  }
-
   protected readonly headers = new HttpHeaders({ 'Content-Type': 'application/json' });
   protected readonly apiUri: string;
+}
+
+// Use other if bette. See http://jsonpatch.com/ for ref
+export class JsonPatch{
+  items: object[] = [];
+
+  add(path: string, value: any) {
+    this.checkPath(path);
+    this.items.push({ op: "add", path: this.checkPath(path), value: value});
+  }
+
+  // Callers make sure unique path
+  replace(path: string, value: any) {
+    this.items.push({ op: "replace", path: this.checkPath(path), value: value});
+  }
+
+  remove(path: string) {
+    this.items.push({ op: "remove", path: this.checkPath(path)});
+  }
+
+  move(toPath: string, fromPath: string) {
+    this.items.push({ op: "move", from: this.checkPath(fromPath), path: this.checkPath(toPath)});
+  }
+
+  // TODO: More ops when needed
+
+  private checkPath(path: string): string {
+    // allow dotted paths, convert to dots to slash
+    path = path.replace(/\./g, "/");
+
+    if (!path.startsWith("/")){
+      path = "/" + path;
+    }
+
+    return path;
+  }
 }

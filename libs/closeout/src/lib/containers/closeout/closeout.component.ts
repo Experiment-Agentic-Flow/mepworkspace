@@ -1,8 +1,10 @@
-import { EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, ContractPayloadModel } from '@hcworkspace/persist';
-import { Component, OnInit, Inject, LOCALE_ID } from '@angular/core';
+import { EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, FinalPricingPayloadModel, LicenseFacade } from '@hcworkspace/persist';
+import { Component, OnInit, Inject, LOCALE_ID, Input, Output, EventEmitter } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/persist';
 import { getLocaleCurrencySymbol } from '@angular/common';
-import { Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
+import { takeWhile } from 'rxjs/operators';
+import * as _ from 'lodash';
 
 @Component({
   selector: 'mep-closeout',
@@ -10,7 +12,6 @@ import { Router } from '@angular/router';
   styleUrls: ['./closeout.component.scss']
 })
 export class CloseoutComponent implements OnInit {
-  //laborTotals = null;
   currencyCode: string;
   subContractors = null;
   finalPricing = null;
@@ -25,9 +26,19 @@ export class CloseoutComponent implements OnInit {
   subAsync = this.closeoutFacade.subGroups$;
   callingComponetRef: string;
   navToLaborLanding: boolean;
-  constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string, private router: Router) { }
+  nextButtonVisible = true;
+  laborAsync = this.closeoutFacade.labor$;
+  breakdownAsync = this.closeoutFacade.breakdown$;
+  finalPricingPayloadModel: FinalPricingPayloadModel;
+  alive = true;
+  paramObj = {};
+
+  @Output() finalPricingChanged: EventEmitter<FinalPricingPayloadModel> = new EventEmitter();
+
+  constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string, private route: ActivatedRoute) { }
 
   ngOnInit() {
+
     this.selectedPanel = 'labor';
     this.navToLaborLanding = false;//if we're coming from another lib/outside closeout menu, we want
     //to navigate to rental equipment on RentalEquipment click
@@ -35,6 +46,24 @@ export class CloseoutComponent implements OnInit {
     //stay on the labor page via LaborLandingShow(true)
     this.currencyCode = getLocaleCurrencySymbol(this.locale);
     this.closeoutFacade.loadFinalPricing();
+
+    this.closeoutFacade.finalPricing$.pipe(
+      takeWhile( () => this.alive)
+    )
+    .subscribe( data => {
+      this.finalPricingPayloadModel = _.cloneDeep(data);
+    })
+
+    // Grab query parameters (https://alligator.io/angular/query-parameters/)
+    if (this.route.queryParamMap) {
+      this.route.queryParamMap.subscribe(params => {
+        this.paramObj = { ...params.keys, ...params };
+
+        if (this.paramObj["params"] && this.paramObj["params"]["startTab"]) {
+          this.showPanel(this.paramObj["params"]["startTab"]);
+        }
+      });
+    }
   }
 
   onSaveEquipment(e: EquipmentPayloadModel) {
@@ -50,7 +79,7 @@ export class CloseoutComponent implements OnInit {
   }
 
   // onSaveSubContractor(e: ContractPayloadModel){
-  //   this.closeoutFacade.saveSub(e); 
+  //   this.closeoutFacade.saveSub(e);
   // }
 
   onUpdateFooterNav(callingComponent: string) {
@@ -98,126 +127,10 @@ export class CloseoutComponent implements OnInit {
 
   showPanel(panel) {
     this.selectedPanel = panel;
-    //console.log("selectedPanel: " + this.selectedPanel);
+    this.nextButtonVisible = true;
     switch (panel) {
       case 'equipment':
-        this.nextButtonText = 'General Expense';
-        this.showLabor = false;
-        this.showEquipment = true;
-        this.showGE = false;
-        this.showSubContractors = false;
-        this.showFinal = false;
-        break;
-
-      case 'ge':
-        this.nextButtonText = 'Sub Contractors';
-        this.showLabor = false;
-        this.showEquipment = false;
-        this.showGE = true;
-        this.showSubContractors = false;
-        this.showFinal = false;
-        break;
-
-      case 'subContractors':
-        this.nextButtonText = 'Final Pricing';
-        this.showLabor = false;
-        this.showEquipment = false;
-        this.showGE = false;
-        this.showSubContractors = true;
-        this.showFinal = false;
-        break;
-
-      case 'final':
-        this.nextButtonText = 'Final Pricing';
-        this.showLabor = false;
-        this.showEquipment = false;
-        this.showGE = false;
-        this.showSubContractors = false;
-        this.showFinal = true;
-        break;
-
-      case 'labor':
-      default:
-        this.nextButtonText = 'Rental Equipment';
-        this.showLabor = true;
-        this.showEquipment = false;
-        this.showGE = false;
-        this.showSubContractors = false;
-        this.showFinal = false;
-        break;
-    }
-  }
-
-  showPreviousPanel() {
-    const selectedPanel = this.selectedPanel;
-    switch (selectedPanel) {
-      case 'equipment':
-        this.nextButtonText = 'Rental Equipment';
-        this.selectedPanel = 'labor';
-        this.showLabor = true;
-        this.showEquipment = false;
-        this.showGE = false;
-        this.showSubContractors = false;
-        this.showFinal = false;
-        break;
-
-      case 'ge':
-        this.selectedPanel = 'equipment';
-        this.nextButtonText = 'General Expense';
-        this.showLabor = false;
-        this.showEquipment = true;
-        this.showGE = false;
-        this.showSubContractors = false;
-        this.showFinal = false;
-        break;
-
-      case 'subContractors':
-        this.nextButtonText = 'Sub-Contractors';
-        this.selectedPanel = 'ge';
-        this.showLabor = false;
-        this.showEquipment = false;
-        this.showGE = true;
-        this.showSubContractors = false;
-        this.showFinal = false;
-        break;
-
-      case 'final':
-        this.nextButtonText = 'Final Pricing';
-        this.selectedPanel = 'subContractors';
-        this.showLabor = false;
-        this.showEquipment = false;
-        this.showGE = false;
-        this.showSubContractors = true;
-        this.showFinal = false;
-        break;
-
-      case 'labor':
-      default:
-        this.nextButtonText = 'Rental Equipment';
-        this.selectedPanel = 'labor';
-        this.showLabor = true;
-        this.showEquipment = false;
-        this.showGE = false;
-        this.showSubContractors = false;
-        this.showFinal = false;
-        //special handling if current this.nextButtonText='labor'
-        //const spythisnextButtonText = this.nextButtonText;
-        if (this.callingComponetRef) {
-          this.closeoutFacade.DirectLaborTotalsShow(true);
-        } else {
-          //navigate to summary
-          this.router.navigate(['summary']);
-        }
-        break;
-    }
-  }
-
-  showNextPanel() {
-    const selectedPanel = this.selectedPanel;
-    switch (selectedPanel) {
-      case 'equipment':
         this.nextButtonText = 'General Expenses';
-        this.selectedPanel = 'ge';
         this.showLabor = false;
         this.showEquipment = true;
         this.showGE = false;
@@ -227,7 +140,6 @@ export class CloseoutComponent implements OnInit {
 
       case 'ge':
         this.nextButtonText = 'Sub-contractors';
-        this.selectedPanel = 'subContractors';
         this.showLabor = false;
         this.showEquipment = false;
         this.showGE = true;
@@ -237,7 +149,6 @@ export class CloseoutComponent implements OnInit {
 
       case 'subContractors':
         this.nextButtonText = 'Final Pricing';
-        this.selectedPanel = 'final';
         this.showLabor = false;
         this.showEquipment = false;
         this.showGE = false;
@@ -246,13 +157,64 @@ export class CloseoutComponent implements OnInit {
         break;
 
       case 'final':
+        this.nextButtonText = 'Back to All Estimates';
+        this.nextButtonVisible = false;
+        this.showLabor = false;
+        this.showEquipment = false;
+        this.showGE = false;
+        this.showSubContractors = false;
+        this.showFinal = true;
+        break;
+
+      case 'labor':
+      default:
+        this.closeoutFacade.LaborLandingShow(true);//is false on init intentionally
+        this.nextButtonText = 'Rental Equipment';
+        this.showLabor = true;
+        this.showEquipment = false;
+        this.showGE = false;
+        this.showSubContractors = false;
+        this.showFinal = false;
+        break;
+    }
+  }
+
+  showNextPanel() {
+    const selectedPanel = this.selectedPanel;
+    switch (selectedPanel) {
+      case 'equipment':
+        this.nextButtonText = 'Sub-contractors';
+        this.selectedPanel = 'ge';
+        this.showLabor = false;
+        this.showEquipment = false;
+        this.showGE = true;
+        this.showSubContractors = false;
+        this.showFinal = false;
+        break;
+
+      case 'ge':
         this.nextButtonText = 'Final Pricing';
+        this.selectedPanel = 'subContractors';
+        this.showLabor = false;
+        this.showEquipment = false;
+        this.showGE = false;
+        this.showSubContractors = true;
+        this.showFinal = false;
+        break;
+
+      case 'subContractors':
+        this.nextButtonText = 'Back to All Estimates';
+        this.nextButtonVisible = false;
         this.selectedPanel = 'final';
         this.showLabor = false;
         this.showEquipment = false;
         this.showGE = false;
         this.showSubContractors = false;
         this.showFinal = true;
+        break;
+
+      case 'final':
+        // Should never enter in here as the button should not be in the DOM
         break;
       case 'labor':
       default:
@@ -267,16 +229,29 @@ export class CloseoutComponent implements OnInit {
           this.showEquipment = false;
         }
         else //infers original navigation to this page where this.navToLaborLanding = false
-        {  
+        {
           this.nextButtonText = 'General Expenses';
           this.showLabor = false;
           this.showEquipment = true;
+          this.selectedPanel = 'equipment';
         }
         this.showGE = false;
         this.showSubContractors = false;
         this.showFinal = false;
+        this.navToLaborLanding = false; //back on labor landing
         break;
-    } 
+    }
+  }
+
+  onDataChange(e) {
+    // this.finalPricingChanged.emit(this.finalPricingPayloadModel);
+    this.closeoutFacade.saveFinalPricing(this.finalPricingPayloadModel);
+  }
+
+  onFocusInAction(e: any) {
+    const inputEl = e.element.querySelector(".dx-texteditor-input");
+    inputEl.selectionStart = 0;
+    inputEl.selectionEnd = inputEl.value.length;
   }
 
 }

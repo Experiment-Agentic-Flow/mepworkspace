@@ -1,11 +1,9 @@
-import { ConfigureItemView } from './../../material/models/configureitem.model';
 import { Injectable, Inject } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { catchError } from 'rxjs/operators';
 import { PersistConfigService } from './persist-config.service';
 import { PersistConfig } from '../models/PersistConfig';
-import { Context } from '../../material/models/context.model';
 import { LogsFacade } from '@hcworkspace/logger';
 
 

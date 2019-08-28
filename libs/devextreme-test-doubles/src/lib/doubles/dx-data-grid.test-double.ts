@@ -13,10 +13,18 @@ export class DxDataGridTestDoubleComponent {
   @Input() selectedRowKeys;
   @Input() height;
   @Input() disabled;
+  @Input() noDataText;
+  @Input() showRowLines;
+  @Input() focusedRowEnabled;
 
   instance = {
-    cellValue: () => { },
-    addRow: () => { },
+    columnOption() { },
+    cellValue() { },
+    addRow() { },
+    filter() { },
+    clearFilter() { },
+    clearGrouping() { },
+    getDataSource() { return  { load() {} } }
   }
 }
 
@@ -85,6 +93,7 @@ export class DxiColumnTestDoubleComponent {
   @Input() allowFiltering;
   @Input() allowSorting;
   @Input() width;
+  @Input() minWidth;
   @Input() dataField;
   @Input() headerCellTemplate;
   @Input() caption;
@@ -95,8 +104,12 @@ export class DxiColumnTestDoubleComponent {
   @Input() editorOptions;
   @Input() allowSearch;
   @Input() allowGrouping;
+  @Input() sortingMethod;
+  @Input() sortIndex;
   @Input() cssClass;
-
+  @Input() calculateSortValue;
+  @Input() allowReordering;
+  @Input() allowResizing;
 }
 
 @Component({ selector: 'dxo-selection', template: '' })
@@ -134,6 +147,7 @@ export class DxoGroupPanelTestDoubleComponent {
 
 @Component({ selector: 'dxo-summary', template: '' })
 export class DxoSummaryTestDoubleComponent {
+  @Input() calculateCustomSummary;
 }
 
 @Component({ selector: 'dxi-group-item', template: '' })
@@ -144,7 +158,15 @@ export class DxiGroupItemTestDoubleComponent {
   @Input() showInGroupFooter;
   @Input() alignByColumn;
   @Input() customizeText;
+  @Input() name;
+}
 
+@Component({ selector: 'dxi-sort-by-group-summary-info', template: '' })
+export class DxiSortByGroupSummaryInfoTestDoubleComponent {  
+
+  @Input() summaryItem;
+  @Input() sortOrder;
+  @Input() groupColumn;
 }
 
 @Component({ selector: 'dxo-format', template: '' })
@@ -153,9 +175,21 @@ export class DxoFormatTestDoubleComponent {
   @Input() precision;
 }
 
-// tslint:disable-next-line:component-selector
 @Component({ selector: 'dxo-scrolling', template: '' })
 export class DxoScrollingTestDoubleComponent {
   @Input() mode;
+  @Input() useNative;
+  @Input() showScrollbar;
 }
 
+@Component({ selector: 'dxo-sorting', template: '' })
+export class DxoSortingTestDoubleComponent {
+  @Input() mode;
+};
+
+@Component({ selector: 'dxo-state-storing', template: '' })
+export class DxoStateStoringTestDoubleComponent {
+  @Input() enabled;
+  @Input() customLoad;
+  @Input() customSave;
+};

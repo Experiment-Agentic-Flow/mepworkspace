@@ -1,9 +1,6 @@
 import { SystemSetupViewModel, ItemService, PickListSetupViewModel, ContextSetting } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { DxListComponent } from 'devextreme-angular';
-import { takeWhile } from 'rxjs/operators';
-import { ActivatedRoute } from '@angular/router';
-import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-systemhostlist',
@@ -12,21 +9,22 @@ import { Observable } from 'rxjs';
 })
 export class SystemhostlistComponent implements OnInit, OnDestroy {
 
-  @ViewChild(DxListComponent) list: DxListComponent;
+  @ViewChild(DxListComponent, { static: true }) list: DxListComponent;
   @Input() systemsForEstimate: SystemSetupViewModel[];
   @Input() tenantPicklistsForEstimate: PickListSetupViewModel[];
   @Output() isUpdating: EventEmitter<boolean> = new EventEmitter();
   @Output() deleteSystemForEstimate: EventEmitter<string> = new EventEmitter();
   @Output() saveSystem: EventEmitter<SystemSetupViewModel> = new EventEmitter();
   selected: SystemSetupViewModel;
-  private alive = true;
   context: ContextSetting = ContextSetting.Estimate;
+  anySystemUpdating = false;
   
-  constructor(private itemService: ItemService, private route: ActivatedRoute) {
+  constructor(private itemService: ItemService) {
   }
 
   ngOnInit() {
   }
+
   onItemSelected(e) {
 
     //cannot edit a JobItem System
@@ -41,6 +39,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
       this.selected = e.itemData;
       this.selected.update = true;
       this.isUpdating.emit(true);
+      this.anySystemUpdating = true;
     }
   }
 
@@ -56,10 +55,11 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
   onSaveChanges(system: SystemSetupViewModel, i) {
     this.systemsForEstimate[i].update = false;
     this.saveSystem.emit(system);
+    this.anySystemUpdating = false;
   }
 
-  onCancelChanged(id: string, i) {
-    this.itemService.getEstimateSystemSetupForEstimate(this.systemsForEstimate[i].estimateId).pipe(takeWhile(() => this.alive)).subscribe(data => {
+  onCancelChanged(event, i: number) {
+    this.itemService.getEstimateSystemSetupForEstimate(this.systemsForEstimate[i].estimateId).subscribe(data => {
       const viewData = data.find(rec => rec.id === this.systemsForEstimate[i].id && rec.context === this.context);
 
       this.systemsForEstimate[i].name = viewData.name;
@@ -70,9 +70,10 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
       x.update = false;
     });
     this.isUpdating.emit(false);
+    this.anySystemUpdating = false;
   }
 
-  onDeleteSystem(id: string, i) {
+  onDeleteSystem(id: string) {
     this.deleteSystemForEstimate.emit(id);
   }
 
@@ -90,7 +91,6 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
 
 
   ngOnDestroy() {
-    this.alive = false;
   }
 }
 

@@ -11,13 +11,26 @@ export const SYSTEMWBSES_FEATURE_KEY = 'systemwbses';
  */
 
 /* tslint:disable:no-empty-interface */
-export interface Entity {}
+export interface WbsTypeEntity {
+  id: string;
+  code: string;
+  name: string;
+  order: number;
+  parentWorkBreakDownTypeId: string;
+  rootWorkBreakDownTypeId: string;
+  isJobCostCategory: boolean;
+}
+
+export interface WbsTypeEntities extends Array<WbsTypeEntity> {}
 
 export interface SystemwbsesState {
-  list: Entity[]; // list of Systemwbses; analogous to a sql normalized table
+  wbsTypeList: WbsTypeEntities[]; // list of Systemwbses; analogous to a sql normalized table
   selectedId?: string | number; // which Systemwbses record has been selected
   loaded: boolean; // has the Systemwbses list been loaded
   error?: any; // last none error (if any)
+  // Which wbs is just created? It's different than selectedId
+  createdId?: string[] | number | string;
+  createdWbsType?: WbsTypeEntities;
 }
 
 export interface SystemwbsesPartialState {
@@ -25,7 +38,7 @@ export interface SystemwbsesPartialState {
 }
 
 export const initialSystemWbsesState: SystemwbsesState = {
-  list: [],
+  wbsTypeList: [],
   loaded: false
 };
 
@@ -37,8 +50,26 @@ export function systemwbsesReducer(
     case SystemwbsesActionTypes.SystemwbsesLoaded: {
       state = {
         ...state,
-        list: action.payload,
+        wbsTypeList: action.payload,
         loaded: true
+      };
+      break;
+    }
+    case SystemwbsesActionTypes.WbsTypeCreated: {
+      state = {
+        ...state,
+        wbsTypeList: [...state.wbsTypeList, action.payload],
+        createdId: action.payload.map(i => i.rootWorkBreakDownTypeId)[0],
+        createdWbsType: action.payload
+      };
+      break;
+    }
+    case SystemwbsesActionTypes.WbsTypeCreateError: {
+      state = {
+        ...state,
+        //wbsTypeList: [...state.wbsTypeList, action.payload],
+        //createdId: action.payload.map(i => i.rootWorkBreakDownTypeId)[0],
+        error: action.payload
       };
       break;
     }

@@ -1,36 +1,55 @@
-import{ browser, by } from 'protractor';
-import { browserWaitUntilUrlIs, browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
+import{ browser, by, promise } from 'protractor';
+import { browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
+import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
 
 
 export class TakeoffPage {
-    dropDownChevron = browser.element(by.css('[data-test="drop-down-arrow"]'));
+    static pageUrl = browser.baseUrl + '/takeoff';
+
+    menuButton = browser.element(by.id('verticalMenuOpen'));
     drawingsDropDownLink = browser.element(by.css('[data-test="drawings-link"]'));
     systemsDropDownLink = browser.element(by.css('[data-test="systems-link"]'));
     takeoffDropDownLink = browser.element(by.css('[data-test="takeoff-link"]'));
     ticksheetDropDownLink = browser.element(by.css('[data-test="ticksheet-link"]'));
     summaryDropDownLink = browser.element(by.css('[data-test="summary-link"]'));
     
-    isDropDownChevronDisplayed() : any {
-        this.dropDownChevron.isDisplayed().then(()=>{
+    async navigateTo() {
+        await browser.get(browser.baseUrl + '/takeoff');
+        await this.hasPageLoaded();
+     }
+
+     async hasPageLoaded() {
+        const ec = browser.ExpectedConditions;
+        await <any>browser.wait(ec.or(ec.urlIs(TakeoffPage.pageUrl), ec.urlContains('ticksheet')), 20000);
+     }
+
+    isMenuButtonDisplayed() : any {
+        this.menuButton.isDisplayed().then(()=>{
             return true;
         },()=>{
             return false
         })
     }
 
-    async clickDropDownChevron() {
-        await this.dropDownChevron.click();
-        await browserWaitUntilVisibilityOf(this.drawingsDropDownLink,2000);
+    clickMenuButton(): Promise<void> {
+        return <any>this.menuButton.click();
     }
 
-    clickDrawingsLink() : any {
-        this.drawingsDropDownLink.click();
-        browserWaitUntilUrlIs(browser.baseUrl + '/drawings',2000);
+    async clickDrawingsLink(waitForLoad = true) {
+        await browser.actions().mouseMove(this.drawingsDropDownLink).perform();
+        await this.drawingsDropDownLink.click();
+
+        if(waitForLoad) await browserWaitUntilUrlIs(browser.baseUrl + '/drawings',120000);
     }
 
     async clickSummaryLink() {
         await this.summaryDropDownLink.click();
         await browserWaitUntilUrlIs(browser.baseUrl + '/summary',20000);
+    }
+
+    async clickSystmesLink() {
+        await this.systemsDropDownLink.click();
+        await browserWaitUntilUrlIs(browser.baseUrl + '/picklist', 12000);
     }
 }
 

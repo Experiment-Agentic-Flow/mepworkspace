@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy, OnDestroy } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { map, first, take, single } from 'rxjs/operators';
-import { Observable, combineLatest } from 'rxjs';
+import { map, delay, tap } from 'rxjs/operators';
+import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
 import { DrawingsConfig } from '../../config/drawings.config';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { FileUploadedEvent, FileUploadErrorEvent } from '../../components/file-upload/file-upload.component';
@@ -11,6 +11,7 @@ import { ClearToken, AuthState } from '@hcworkspace/persist';
 @Component({
   selector: 'mep-drawing',
   templateUrl: './drawing.component.html',
+  styleUrls: ['./drawing.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DrawingComponent implements OnInit {
@@ -30,9 +31,13 @@ export class DrawingComponent implements OnInit {
     return this._drawings$;
   }
 
-  get canSelectSystems$(): Observable<boolean> {
+  public uploadingDrawings$ = new BehaviorSubject<number>(0);
+  
+  public showContinueWithoutDrawings$: Observable<boolean>;
+  
+  get showSelectSystems$(): Observable<boolean> {
     return this.drawingsFacade.allDrawings$.pipe(
-      map(drawings => drawings.length > 0));
+      map(drawings => drawings.filter(x=> x.isDigitalDrawing).length > 0), tap((val) => "can select systems is: " + val));
   }
 
   get uploadUrl() { return `${this.config.drawingsConvertURI}/convert` }
@@ -45,12 +50,29 @@ export class DrawingComponent implements OnInit {
     if (event.httpStatus === 401) {
       this.store.dispatch(new ClearToken());
     }
+    this.uploadingDrawings$.next(this.uploadingDrawings$.value -1);
   }
 
+  fileUploadAborted() {
+    this.uploadingDrawings$.next(this.uploadingDrawings$.value -1);
+  }
+
+  fileUploadStarted() {
+    this.uploadingDrawings$.next(this.uploadingDrawings$.value +1);
+  }
+  
   ngOnInit() {
+
     this.loadDrawingsBusy$ = this.drawingsFacade.loaded$.pipe(map(hasloaded => !hasloaded));
-    this._drawings$ = combineLatest(this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$).pipe(
-      map(([all, converting]) => [...all, ...converting])
+    this._drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
+      map(([all, converting]) => [...all.filter(d => d.isDigitalDrawing), ...converting])
     );
+
+    this.showContinueWithoutDrawings$ = combineLatest([this._drawings$, this.uploadingDrawings$]).pipe(map(([drawings, uploading]) => {
+      if (drawings.length > 0 || uploading > 0) {
+        return false;
+      }
+      return true;
+    }));
   }
 }

@@ -4,10 +4,10 @@ import { forkJoin } from "rxjs";
 import { map } from "rxjs/operators";
 import { Location } from "@angular/common";
 import { FileHelper } from "../common/utilities/FileHelper";
-import { LocalizationManager } from "../common/localization/LocalizationManager";
+import { LocalizationManager } from "../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager";
 import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
-import { SnackbarService } from "../common/snackbar/SnackbarService";
-import { SnackbarEntry, SnackbarEntryMessageType, SnackbarEntryActionType } from "../common/snackbar/SnackbarEntry";
+import { SnackbarService } from "../../../../libs/twine-libraries/src/lib/common/snackbar/SnackbarService";
+import { SnackbarEntry, SnackbarEntryMessageType, SnackbarEntryActionType } from "../../../../libs/twine-libraries/src/lib/common/snackbar/SnackbarEntry";
 import { TextInputLogic } from "../common/components/TextInputLogic";
 import { UserServiceClient } from "../common/serviceClients/UserServiceClient";
 import { DivisionServiceClient } from "../common/serviceClients/DivisionServiceClient";
@@ -33,7 +33,7 @@ import { LegacyTwineConfig, LegacyTwineConfigService } from "../legacyTwineConfi
 })
 export class AdminCompanyComponent {
 
-    @ViewChild('logoFileInput', { read: ElementRef })
+    @ViewChild('logoFileInput', { read: ElementRef, static: true })
     logoFileInput: ElementRef;
 
     // Also used as snackbar id

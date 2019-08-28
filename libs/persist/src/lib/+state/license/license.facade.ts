@@ -4,17 +4,28 @@ import { Store } from '@ngrx/store';
 
 import { LicenseState } from './license.reducer';
 import { licenseQuery } from './license.selectors';
-import { LoadLicense, LicenseSelected, LoadSingleLicense, AcquireCustomerClaim } from './license.actions';
+import { LoadLicense, LicenseSelected, LoadSingleLicense, CheckoutLicense, ValidateLicense, RequestTrial, RequestFeatureFlags } from './license.actions';
+import { map } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
 })
 export class LicenseFacade {
+  
   loaded$ = this.store.select(licenseQuery.getLoaded);
   allLicense$ = this.store.select(licenseQuery.getAllLicense);
   selectedLicense$ = this.store.select(licenseQuery.getSelectedLicense);
   licenseSelected$ = this.store.select(licenseQuery.licenseSelected);
   license$ = this.store.select(licenseQuery.license);
+  licenseCheckedOut$ = this.store.select(licenseQuery.licenseCheckedOut);
+  customerClaimAcquired$ = this.store.select(licenseQuery.customerClaimAcquired);
+  licenseValid$ = this.store.select(licenseQuery.licenseValid);
+  validationComplete$ = this.store.select(licenseQuery.validationComplete);
+  trialRequestSucceeded$ = this.store.select(licenseQuery.trialRequestSucceeded);
+  trialExpired$ = this.store.select(licenseQuery.trialExpired);
+  featureFlagsAcquired$ = this.store.select(licenseQuery.featureFlagsAcquired);
+  featureFlagData$ = this.store.select(licenseQuery.featureFlagData);
+  isUkLicenseFlag$ = this.featureFlagData$.pipe(map(data => data.TruEst_UKLicense));
 
   constructor(private store: Store<{ license: LicenseState }>) {}
 
@@ -27,15 +38,24 @@ export class LicenseFacade {
     this.store.dispatch(new LoadSingleLicense(customerId, sku));
   }
 
-  // loadSingle() {
-  //   this.store.dispatch(new LoadSingle());
-  // }
-
   selectLicense(license: string) {
     this.store.dispatch(new LicenseSelected(license));
   }
 
-  acquireCustomerClaim(customerId: string) {
-    this.store.dispatch(new AcquireCustomerClaim(customerId));
+  checkout(sku: string) {
+    this.store.dispatch(new CheckoutLicense(sku));
   }
+
+  validate() {
+    this.store.dispatch(new ValidateLicense());
+  }
+
+  requestTrial() {
+    this.store.dispatch(new RequestTrial());
+  }
+
+  fetchFeatureFlags() {
+    this.store.dispatch(new RequestFeatureFlags());
+  }
+  
 }

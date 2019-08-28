@@ -22,13 +22,6 @@ import { DxListModule, DxPopupModule, DxTemplateModule } from 'devextreme-angula
   ],
   declarations: [LogsComponent],
   exports: [LogsComponent]
-  // providers: [
-  //   {
-  //     provide: HTTP_INTERCEPTORS,
-  //     useClass: HttpErrorInterceptor,
-  //     multi: true
-  //   }
-  // ]
 })
 export class LoggerModule {
   public static forRoot(config: LoggerConfig): ModuleWithProviders {

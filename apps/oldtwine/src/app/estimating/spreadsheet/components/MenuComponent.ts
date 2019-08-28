@@ -3,10 +3,10 @@ import { Component, OnInit, AfterViewInit, ViewChild } from "@angular/core";
 import { SpreadsheetUserManager } from "../services/SpreadsheetHubProxy"
 import { SpreadsheetCommandNames } from "../services/SpreadsheetCommandExecuter"
 import { EstimateCommandNames } from "../services/EstimateCommandExecuter"
-import { CommandRouter } from "../services/CommandRouter"
-import { CommandInfo } from "../services/CommandInfo"
-import { RibbonMenuCommand, RibbonButtonCommand, RibbonDropDownCommand, MenuGroup, RibbonColorPickerCommand } from "./RibbonCommands"
-import { MoreComponent } from "./MoreComponent"
+import { CommandRouter } from "../../../../../../../libs/twine-libraries/src/lib/common/ui-commands/services/CommandRouter"
+import { CommandInfo } from "../../../../../../../libs/twine-libraries/src/lib/common/ui-commands/services/CommandInfo"
+import { RibbonMenuCommand, RibbonButtonCommand, RibbonDropDownCommand, MenuGroup, RibbonColorPickerCommand } from "../../../../../../../libs/twine-libraries/src/lib/common/ribbonbar/RibbonCommands"
+import { MoreComponent } from "../../../../../../../libs/twine-libraries/src/lib/common/ribbonbar/MoreComponent"
 import { ViewInfoLoader } from "../services/ViewInfoLoader"
 
 // for the viewInfoList combo
@@ -16,7 +16,7 @@ import { ViewEditorMessages } from "../Messages"
 
 import { MessageService } from "../../../../common/messaging/MessageService"
 import { WindowProvider } from "../../../../common/utilities/WindowProvider"
-import { LocalizationManager } from "../../../../common/localization/LocalizationManager"
+import { LocalizationManager } from "../../../../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager"
 
 // Ribbon = Menu + tool bars
 // It's similar to Office's ribbon bar, with both menu and tool bars. Also similar to Google's with "Last edit..." in menu bar, and More on tool bar.
@@ -32,7 +32,7 @@ export class MenuComponent implements OnInit, AfterViewInit {
 
     // For some reason, _toolbar.position() or innerWidth() does not exist on type 'HTMLElement'
     //@ViewChild("toolbar") _toolbar: HTMLElement;
-    @ViewChild(MoreComponent) moreComponent: MoreComponent;
+    @ViewChild(MoreComponent, { static: true }) moreComponent: MoreComponent;
 
     private _items = new Array<RibbonMenuCommand>();
     private _refresh: boolean;
@@ -147,7 +147,8 @@ export class MenuComponent implements OnInit, AfterViewInit {
 
     ngOnInit() {
         // TypeScript strings of MockData can be set here (or in SpreadsheetComponent's)
-        this._commandInfo.createEntries();
+        if (!this._commandInfo.entries)
+            MenuComponent.createEntries(this._commandInfo);
         // Below needs above
         this.createItems();
     }
@@ -187,10 +188,9 @@ export class MenuComponent implements OnInit, AfterViewInit {
     }
 
     private layoutToolbar() {
-        // Hide popup if visible
-        this.moreComponent.hide(2);
+        this.moreComponent.hidePopup();
 
-        // and move groups back for now
+        // Move groups back for now
         if (this.moreComponent.moreGroups.length > 0)
             this.moreComponent.moveGroups(this.selectedItem.groups);
 
@@ -221,13 +221,12 @@ export class MenuComponent implements OnInit, AfterViewInit {
         }
 
         if (this.moreComponent.moreGroups.length > 0) {
-            this.moreComponent.show();
-            // Move groups to More
+            // Remove groups from menu
             toMove.forEach(index => {
                 this.selectedItem.groups.removeAtIndex(index);
             });
         } else
-            this.moreComponent.hide(3);
+            this.moreComponent.hidePopup();
     }
 
     private delayLayout(delay: number) {
@@ -251,7 +250,7 @@ export class MenuComponent implements OnInit, AfterViewInit {
                 this.moreComponent.moveGroups(item.groups);
 
                 // Hide More and popup
-                this.moreComponent.hide(3);
+                this.moreComponent.hidePopup();
             }
         }
 
@@ -472,5 +471,109 @@ export class MenuComponent implements OnInit, AfterViewInit {
         const id = `ViewInfoNames_${pair[1]}`;
         const elem = document.getElementById(id) as HTMLElement;
         return elem ? elem.innerText : pair[0];
+    }
+
+    // NOTE: Caller must call this to set up the entries which gets TypeScript strings from a template
+    static createEntries(info: CommandInfo) {
+        info.entries = [
+            {
+                commandName: SpreadsheetCommandNames.InsertColumnRight,
+                menuLabel: LocalizationManager.getElementText("CommandInfo_MenuLabel_InsertColumnRight"),
+                buttonLabel: LocalizationManager.getElementText("Generic_InsertRight"),
+                tooltip: ""
+            },
+            {
+                commandName: SpreadsheetCommandNames.InsertColumnLeft,
+                menuLabel: LocalizationManager.getElementText("CommandInfo_MenuLabel_InsertColumnLeft"),
+                buttonLabel: LocalizationManager.getElementText("Generic_InsertLeft"),
+                tooltip: ""
+            },
+            {
+                commandName: SpreadsheetCommandNames.HideColumn,
+                menuLabel: LocalizationManager.getElementText("CommandInfo_MenuLabel_HideColumn"),
+                buttonLabel: LocalizationManager.getElementText("Generic_Hide"),
+                tooltip: ""
+            },
+            {
+                commandName: SpreadsheetCommandNames.UnhideColumnRight,
+                menuLabel: LocalizationManager.getElementText("CommandInfo_MenuLabel_UnhideColumnRight"),
+                buttonLabel: LocalizationManager.getElementText("CommandInfo_ButtonLabel_UnhideRight"),
+                tooltip: ""
+            },
+            {
+                commandName: SpreadsheetCommandNames.UnhideColumnLeft,
+                menuLabel: LocalizationManager.getElementText("CommandInfo_MenuLabel_UnhideColumnLeft"),
+                buttonLabel: LocalizationManager.getElementText("CommandInfo_ButtonLabel_UnhideLeft"),
+                tooltip: ""
+            },
+            {
+                commandName: SpreadsheetCommandNames.UnhideSelectedColumns,
+                menuLabel: LocalizationManager.getElementText("CommandInfo_MenuLabel_UnhideSelectedColumns"),
+                buttonLabel: LocalizationManager.getElementText("CommandInfo_ButtonLabel_Unhide"),
+                tooltip: ""
+            },
+            {
+                commandName: SpreadsheetCommandNames.RemoveColumn,
+                menuLabel: LocalizationManager.getElementText("CommandInfo_MenuLabel_RemoveColumn"),
+                buttonLabel: LocalizationManager.getElementText("Generic_Remove"),
+                tooltip: ""
+            },
+            {
+                commandName: SpreadsheetCommandNames.DeleteRow,
+                menuLabel: LocalizationManager.getElementText("CommandInfo_MenuLabel_DeleteRow"),
+                buttonLabel: LocalizationManager.getElementText("CommandInfo_ButtonLabel_Delete"),
+                tooltip: ""
+            },
+            {
+                commandName: SpreadsheetCommandNames.SetFrozenColumn,
+                menuLabel: LocalizationManager.getElementText("CommandInfo_MenuLabel_SetFrozenColumn"),
+                buttonLabel: LocalizationManager.getElementText("CommandInfo_ButtonLabel_Frozen"),
+                tooltip: ""
+            },
+            {
+                commandName: SpreadsheetCommandNames.IncrementCell,
+                menuLabel: LocalizationManager.getElementText("CommandInfo_MenuLabel_IncrementCell"),
+                buttonLabel: LocalizationManager.getElementText("CommandInfo_ButtonLabel_PpCell"),
+                tooltip: ""
+            },
+            {
+                commandName: SpreadsheetCommandNames.DecrementCell,
+                menuLabel: LocalizationManager.getElementText("CommandInfo_MenuLabel_DecrementCell"),
+                buttonLabel: LocalizationManager.getElementText("CommandInfo_ButtonLabel_MmCell"),
+                tooltip: ""
+            },
+            {
+                commandName: SpreadsheetCommandNames.CopySelection,
+                menuLabel: LocalizationManager.getElementText("CommandInfo_MenuLabel_CopySelection"),
+                buttonLabel: LocalizationManager.getElementText("CommandInfo_ButtonLabel_Copy"),
+                tooltip: ""
+            },
+            {
+                commandName: SpreadsheetCommandNames.PasteSelection,
+                menuLabel: LocalizationManager.getElementText("CommandInfo_MenuLabel_PasteSelection"),
+                buttonLabel: LocalizationManager.getElementText("CommandInfo_ButtonLabel_Paste"),
+                tooltip: ""
+            },
+            {
+                commandName: SpreadsheetCommandNames.CutSelection,
+                menuLabel: LocalizationManager.getElementText("CommandInfo_MenuLabel_CutSelection"),
+                buttonLabel: LocalizationManager.getElementText("CommandInfo_ButtonLabel_Cut"),
+                tooltip: ""
+            },
+            {
+                commandName: SpreadsheetCommandNames.AddNewItem,
+                menuLabel: LocalizationManager.getElementText("CommandInfo_MenuLabel_AddNewItem"),
+                buttonLabel: LocalizationManager.getElementText("CommandInfo_ButtonLabel_Add"),
+                tooltip: ""
+            },
+            //{ commandName: EstimateCommandNames.NewItem, menuLabel: "Create New Item", buttonLabel: "New Item", tooltip: "" },
+            {
+                commandName: EstimateCommandNames.LoadMockEstimate,
+                menuLabel: LocalizationManager.getElementText("CommandInfo_MenuLabel_LoadMockEstimate"),
+                buttonLabel: LocalizationManager.getElementText("CommandInfo_ButtonLabel_Mock"),
+                tooltip: ""
+            },
+            //{ commandName: EstimateCommandNames.SendWholeEstimateToDatabase, menuLabel: "Upload Estimate To Database", buttonLabel: "Upload Db", tooltip: "" },
+        ];
     }
 }

@@ -1,6 +1,6 @@
 import { CosttypesLoaded } from './costtypes.actions';
-import { CosttypesState, CostType, initialCostTypeState, costtypesReducer } from './costtypes.reducer';
-
+import { CosttypesState, initialCostTypeState, costtypesReducer } from './costtypes.reducer';
+import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
 
 //TODO: Implementation in progress - Remove skip (x)describe when it has ready
 xdescribe('Costtypes Reducer', () => {
@@ -8,12 +8,60 @@ xdescribe('Costtypes Reducer', () => {
   let createCosttypes;
 
   beforeEach(() => {
-    createCosttypes = (id: string, name = '', type: string, datemodified: Date, isNewCostCategory: boolean): CostType => ({
+    createCosttypes = (
+      id: string,
+      name = '',
+      datemodified: Date,
+      code: string,
+      iconName: string,
+      order: number,
+      quantityAdjustmentMethod: number,
+      costAdjustmentMethod: number,
+      displayNameCode: string,
+      displayNameConversion: string,
+      displayNameConversionAdjusted: string,
+      displayNameQuantity: string,
+      displayNameQuantityAdjustment: string,
+      displayNameQuantityAdjustmentMethod: string,
+      displayNameQuantityAdjusted: string,
+      displayNameUnit: string,
+      displayNameRate: string,
+      displayNameCostAdjustment: string,
+      displayNameCostAdjustmentMethod: string,
+      displayNameRateAdjusted: string,
+      displayNameUnitCost: string,
+      displayNameUnitCostAdjusted: string,
+      displayNameTotal: string,
+      displayNameTotalAdjusted: string,
+      displayNameGrossUnitCost: string,
+      displayNameGrossTotal: string
+    ): CostTypeDto => ({
       id,
       name: name || `name-${id}`,
-      type,
-      datemodified,
-      isNewCostCategory
+      lastModified: datemodified,
+      code,
+      iconName,
+      order,
+      quantityAdjustmentMethod,
+      costAdjustmentMethod,
+      displayNameCode,
+      displayNameConversion,
+      displayNameConversionAdjusted,
+      displayNameQuantity,
+      displayNameQuantityAdjustment,
+      displayNameCostAdjustmentMethod,
+      displayNameCostAdjustment,
+      displayNameGrossTotal,
+      displayNameGrossUnitCost,
+      displayNameQuantityAdjusted,
+      displayNameQuantityAdjustmentMethod,
+      displayNameRate,
+      displayNameRateAdjusted,
+      displayNameTotal,
+      displayNameTotalAdjusted,
+      displayNameUnit,
+      displayNameUnitCost,
+      displayNameUnitCostAdjusted
     });
   });
 

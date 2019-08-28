@@ -6,7 +6,10 @@ export enum AuthActionTypes {
   LOG_OUT_SUCCESS = '[Auth] Logout Success',
   SetToken = '[Auth] SetToken',
   CLEAR_TOKEN = '[Auth] ClearToken',
-  SetSelectedCustomer = '[Auth] Set Selected Customer'
+  GetSession = "[Auth] GetSession",
+  SessionAcquired = "[Auth] SessionAcquired",
+  GetSessionError = "[Auth] GetSessionError",
+  ClearSession = "[Auth] ClearSession"
 }
 
 export class SetToken implements Action {
@@ -16,11 +19,6 @@ export class SetToken implements Action {
 
 export class ClearToken implements Action {
   readonly type = AuthActionTypes.CLEAR_TOKEN;
-}
-
-export class SetSelectedCustomer implements Action {
-  readonly type = AuthActionTypes.SetSelectedCustomer;
-  constructor(public payload: string) {}
 }
 
 export class Logout implements Action {
@@ -33,8 +31,30 @@ export class LogoutSuccess implements Action {
   constructor() { }
 }
 
+export class GetSession implements Action {
+  readonly type = AuthActionTypes.GetSession;
+}
+
+export class ClearSession implements Action {
+  readonly type = AuthActionTypes.ClearSession;
+}
+
+
+export class SessionAcquired implements Action {
+  readonly type = AuthActionTypes.SessionAcquired;
+}
+
+export class GetSessionError implements Action {
+  readonly type = AuthActionTypes.GetSessionError;
+  constructor(public payload: any) {}
+}
+
 export type AuthActionsUnion =
   | Logout
   | ClearToken
   | SetToken
-  | SetSelectedCustomer;
+  | GetSession
+  | SessionAcquired
+  | GetSessionError
+  | ClearSession
+  ;

@@ -3,7 +3,7 @@ import { ProjectDto } from "./dto/Project";
 import { ProjectServiceClient } from "./serviceClients/ProjectServiceClient";
 import { ActivatedRoute, Router } from "@angular/router";
 import { Key } from "wijmo/wijmo";
-import { LocalizationManager } from "../../common/localization/LocalizationManager"
+import { LocalizationManager } from "../../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager"
 import { DropdownItem } from "../../common/components/BaseDropdown"
 
 @Component({

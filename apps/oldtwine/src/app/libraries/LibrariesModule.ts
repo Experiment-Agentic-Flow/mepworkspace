@@ -3,26 +3,23 @@ import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { RouterModule } from "@angular/router";
 import { HttpModule } from "@angular/http";
-import { MatIconModule } from "@angular/material";
+import { MatIconModule } from "@angular/material/icon";
 import { WjGridModule } from "wijmo/wijmo.angular2.grid";
 import { WjInputModule } from "wijmo/wijmo.angular2.input";
-import { LoadingModule } from "ngx-loading";
+import { NgxLoadingModule } from "ngx-loading";
 
 import { CommonComponentsModule } from "../../common/components/CommonComponentsModule";
 import { DragDropModule } from "@angular/cdk/drag-drop";
 import { EstimatingModule } from "../estimating/EstimatingModule";
 import { ScrollDispatchModule } from "@angular/cdk/scrolling";
 import { ScrollingModule } from "@angular/cdk-experimental/scrolling";
-import { ChipLiteModule } from "../../common/components/chips/ChipLiteModule";
 
 import { ChipComponent } from "./ChipComponent";
-import { ChipPanelComponent } from "./ChipPanelComponent";
 import { ChipWbsBoxComponent } from "../libraries/ChipWbsBoxComponent"
 import { CostLibrariesComponent } from "../libraries/cost/CostLibrariesComponent";
 import { CostLibraryComponent } from "../libraries/cost/CostLibraryComponent";
 import { CostLibraryCreationComponent } from "../libraries/cost/CostLibraryCreationComponent";
 import { CostLibraryItemsComponent } from "../libraries/cost/CostLibraryItemsComponent";
-import { CostLibrarySettingsComponent } from "./cost/CostLibrarySettingsComponent";
 import { CostTypesComponent } from "../libraries/systemleveltable/CostTypesComponent";
 import { ItemFormCostRowComponent } from "../libraries/cost/ItemFormCostRowComponent";
 import { ItemFormItemRowComponent } from "../libraries/cost/ItemFormItemRowComponent";
@@ -33,6 +30,8 @@ import { LibraryButtonsComponent } from "../libraries/LibraryButtonsComponent";
 import { SystemLevelTableComponent } from "../libraries/systemleveltable/SystemLevelTableComponent";
 import { CostTypeTableRowComponent } from '../libraries/systemleveltable/CostTypeTableRowComponent'
 import { TwineCommonModule } from "libs/twine-libraries/src/lib/common/twine-common.module";
+import { WbsCreateComponent } from "libs/twine-libraries/src/lib/components/costlibraries/wbs-create/wbs-create.component";
+import { WbsComponent } from "libs/twine-libraries/src/lib/containers/wbs/wbs.component";
 
 export const librariesRoutes = [
     { path: "", component: LibrariesComponent },
@@ -40,6 +39,8 @@ export const librariesRoutes = [
     { path: "cost", component: CostLibrariesComponent },
     { path: "costs/:libraryId", component: CostLibraryComponent },
     { path: "cost/costtypetable", component: CostTypesComponent },
+    { path: "wbs/create", component: WbsCreateComponent },
+    { path: "wbs/:wbsId", component: WbsComponent },
     { path: "**", redirectTo: "" }
 ];
 
@@ -53,24 +54,20 @@ export const librariesRoutes = [
         WjInputModule,
         CommonComponentsModule,
         TwineCommonModule,
-        ChipLiteModule,
         EstimatingModule,
         RouterModule,
-        LoadingModule,
+        NgxLoadingModule,
         ScrollingModule,
         ScrollDispatchModule,
         DragDropModule
     ],
     declarations: [
         ChipComponent,
-        ChipPanelComponent,
         ChipWbsBoxComponent,
         CostLibrariesComponent,
         CostLibraryComponent,
         CostLibraryCreationComponent,
         CostLibraryItemsComponent,
-        CostLibrarySettingsComponent,
-        CostLibrarySettingsComponent,
         CostTypesComponent,
         CostTypesComponent,
         CostTypeTableRowComponent,
@@ -80,7 +77,7 @@ export const librariesRoutes = [
         ItemFormWbsRowComponent,
         LibrariesComponent,
         LibraryButtonsComponent,
-        SystemLevelTableComponent
+        SystemLevelTableComponent,
     ],
     exports: [
         ChipComponent

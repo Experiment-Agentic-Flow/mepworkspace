@@ -1,6 +1,6 @@
 import { Component, ViewEncapsulation, ViewContainerRef, ViewChild, OnDestroy} from "@angular/core";
 import { HeaderMenuService } from "./HeaderMenuService";
-import { LocalizationManager } from "../../common/localization/LocalizationManager";
+import { LocalizationManager } from "../../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager";
 import { IconButtonComponent } from "libs/twine-libraries/src/lib/common/buttons/IconButtonComponent";
 
 // Workspace header component
@@ -14,7 +14,7 @@ import { IconButtonComponent } from "libs/twine-libraries/src/lib/common/buttons
 export class HeaderComponent {
 
     menuHeaderInfo: any = {};
-    @ViewChild(IconButtonComponent) hamburger: IconButtonComponent;
+    @ViewChild(IconButtonComponent, { static: true }) hamburger: IconButtonComponent;
 
     constructor(private service: HeaderMenuService) {
         this.menuHeaderInfo = this.service.getInfo();

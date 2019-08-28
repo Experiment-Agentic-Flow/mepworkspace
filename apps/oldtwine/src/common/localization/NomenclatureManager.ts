@@ -1,5 +1,5 @@
 import { Injectable} from "@angular/core"
-import { LocalizationManager, LocaleId } from "../../common/localization/LocalizationManager"
+import { LocalizationManager, LocaleId } from "../../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager"
 
 // Simple class to manage nomenclature.  By "nomenclature" we mean words that a particular customer might
 // want to redefine for the app.  For example, they might want to use the word

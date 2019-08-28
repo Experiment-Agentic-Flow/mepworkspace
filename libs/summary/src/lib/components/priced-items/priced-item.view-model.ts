@@ -1,0 +1,118 @@
+import { PricedItem } from "../../models/priced-item.model";
+
+export class PricedItemViewModel {
+
+  material;
+  materialImage;
+  itemDescription;
+  itemType;
+  size;
+  manufacturer;
+  price;
+  laborFactor;
+  laborHours;
+  laborHoursManuallyChanged
+  discountMultiplier;
+  discountMultiplierManuallyChanged
+  netPrice;
+  netPriceManuallyChanged;
+  subProductName;
+
+  private pricedItems: PricedItem[] = [];
+
+  constructor() {
+  }
+
+  addItem(item: PricedItem) {
+
+    if (this.pricedItems.length === 0) {
+      this.material = item.material;
+      this.materialImage = item.materialImage;
+      this.itemType = item.itemType;
+      this.itemDescription = item.itemDescription;
+      this.size = item.size;
+      this.manufacturer = item.manufacturer;
+      this.price = item.price;
+      this.laborFactor = item.laborFactor;
+      this.laborHours = item.laborHours;
+      this.laborHoursManuallyChanged = item.laborHoursManuallyChanged
+      this.discountMultiplier = item.discountMultiplier;
+      this.discountMultiplierManuallyChanged = item.discountMultiplierManuallyChanged;
+      this.netPrice = item.netPrice;
+      this.netPriceManuallyChanged = item.netPriceManuallyChanged;
+      this.subProductName = 'default'; //TODO: change this when subProductName is provided from takeOff
+    }
+
+    this.pricedItems.push(item);
+  }
+
+  getItemIds() {
+    return this.pricedItems.map(x => x.id);
+  }
+
+  get id() {
+    return this.pricedItems.map(x => x.id).join();
+  }
+
+  get drawingName() {
+    return this.pricedItems.some(x => x.drawingName !== this.pricedItems[0].drawingName) ? '' : this.pricedItems[0].drawingName;
+  }
+
+  get system() {
+    return this.pricedItems.some(x => x.system !== this.pricedItems[0].system) ? '' : this.pricedItems[0].system;
+  }
+
+  get quantity() {
+    return this.pricedItems.reduce((a, b) => a + b.quantity, 0)
+  }
+
+  get totalPrice() {
+    return calculateTotalPrice(this.quantity, this.netPrice);
+  }
+
+  get totalLabor() {
+    return calculateTotalLaborHours(this.laborHours, this.laborFactor, this.quantity);
+  }
+
+  get sortableSize() {
+    return this.parseMultiDimensionalFractionString(this.size);
+  }
+
+  parseMultiDimensionalFractionString(fractions: string): string {
+    const parts = fractions.split('x');
+    const numbers = [0, 0, 0];
+    for(let i = 0; i < parts.length; i++) { numbers[i] = this.parseFractionString(parts[i]) }
+    // i.e. 000000.000000x000000.000000x000000.000000
+    return numbers.map(n => n.toFixed(6).padStart(13, '0')).join('x');
+  }
+
+  parseFractionString(fraction: string): number {
+    if(fraction.includes('-')) {
+      const parts = fraction.split('-');
+      // i.e. 23-1/2 = 23 + 0.5 = 23.5
+      return this.parseFractionString(parts[0]) + this.parseFractionString(parts[1])
+    }
+    else if(fraction.includes('/')) {
+      const parts = fraction.split('/');
+      // i.e. 2/3 = 0.6666666666666
+      const parsed = Number.parseInt(parts[0])/Number.parseInt(parts[1]);
+      return Number.isNaN(parsed) ? 0 : parsed;
+    }
+    else {
+      const parsed = Number.parseFloat(fraction);
+      return Number.isNaN(parsed) ? 0 : parsed;
+    }
+  }
+}
+
+export function calculateTotalPrice(quantity, netPrice) {
+  return quantity * round(netPrice, 2);
+}
+
+export function calculateTotalLaborHours(laborHours, laborFactor, quantity) {
+  return laborHours * laborFactor * quantity;
+}
+
+export function round(number: number, decimals: number) {
+  return Number(Math.round(<any>(number + 'e' + decimals)) + 'e-' + decimals);
+}

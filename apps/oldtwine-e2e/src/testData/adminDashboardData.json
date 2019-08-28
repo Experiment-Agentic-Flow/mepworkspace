@@ -1,22 +1,19 @@
 {
-    "leftPanelMenus": {
-        "panelDashboard": "Dashboard",
-        "panelCompanysettings": "Company Settings",
-        "panelRoles": "Roles & Permissions",
-        "panelUsers": "Users",
-        "panelEstimate": "Estimate Attributes",
+    "leftPanelMenuItems": {
+        "dashboard": "Dashboard",
+        "companySettings": "Company Settings",
+        "roles": "Roles & Permissions",
+        "users": "Users",
+        "estimate": "Estimate Attributes",
         "panelHeader1": "ADMIN ACCOUNT",
         "panelHeader2": "COMPANY"
     },
     "pageHeaders": {
-        "dashboardHeader": "ADMIN DASHBOARD",
-        "companyHeader": "COMPANY SETTINGS",
-        "roleHeader": "ROLES & PERMISSIONS",
-        "userHeader": "USERS"
+        "dashboardHeader": "ADMIN DASHBOARD"
     },
-    "panelIcons": {
-        "panelBorderColour": "0px none rgb(0, 95, 158)",
-        "defaultColorIcon": "rgba(69, 69, 85, 1)",
-        "changedColourIcon": "rgba(0, 95, 158, 1)"
+    "colourCode": {
+        "selectedMenuItemBorderColour": "0px none rgb(0, 95, 158)",
+        "menuIconDefaultColor": "rgba(69, 69, 85, 1)",
+        "menuIconSelectedColor": "rgba(0, 95, 158, 1)"
     }
 }

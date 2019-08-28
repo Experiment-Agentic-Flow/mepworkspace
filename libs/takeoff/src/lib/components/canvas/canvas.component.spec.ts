@@ -41,7 +41,8 @@ describe('CanvasComponent', () => {
     showAnnotations: () => null,
     cancelRun: (externalRequest: boolean) => null,
     clearAnnotations: () => null,
-    rotateDrawing: (rotation: any) => null
+    rotateDrawing: (rotation: any) => null,
+    loadDrawing: (drawing: any) => null
   };
 
   beforeEach(async(() => {
@@ -100,6 +101,8 @@ describe('CanvasComponent', () => {
       keybindings: {},
       snapAngles: []
     };
+
+    component.activeAnnotations = {};
 
     canvas = TestBed.get(MEPCanvas);
     initSpy = spyOn(canvas, 'init').and.returnValue(true);

@@ -8,16 +8,17 @@ describe('Costlibraries Selectors', () => {
   let storeState: CostLibrariesPartialState;
 
   beforeEach(() => {
-    const createCostlibraries = (id: string, name = ''): CostLibrary => ({
+    const createCostlibraries = (id: string, name = '', isOnline: boolean): CostLibrary => ({
       id,
-      name: name || `name-${id}`
+      name: name || `name-${id}`,
+      isOnline: false
     });
     storeState = {
       costlibraries: {
         costLibraryList: [
-          createCostlibraries('PRODUCT-AAA'),
-          createCostlibraries('PRODUCT-BBB'),
-          createCostlibraries('PRODUCT-CCC')
+          createCostlibraries('PRODUCT-AAA', 'test', false),
+          createCostlibraries('PRODUCT-BBB', 'test', false),
+          createCostlibraries('PRODUCT-CCC', 'test', false)
         ],
         error: ERROR_MSG,
         loaded: true

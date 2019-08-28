@@ -1,11 +1,12 @@
-import { EstimatesLoaded, EstimateFirstDrawingLoaded } from './estimates.actions';
+import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess } from './estimates.actions';
 import {
   EstimatesState,
-  Estimate,
+
   initialStateEst,
-  estimatesReducer,
-  MeasurementSystem
+  estimatesReducer
+
 } from './estimates.reducer';
+import { MeasurementSystem, Estimate } from './models/estimate';
 
 describe('Estimates Reducer', () => {
   const getEstimatesId = it => it['id'];
@@ -25,7 +26,10 @@ describe('Estimates Reducer', () => {
       projectId: projectId, estimateid: estimateid, estimatorName: estimatorName,
       dueDate: dueDate,
       createdDate: new Date(),
-      laborUnits: null
+      laborUnits: null,
+      priceUpdateAvailable: null,
+      datePriceUpdateAvailable: new Date(),
+      physicalDrawings: []
     });
   });
 
@@ -91,6 +95,36 @@ describe('Estimates Reducer', () => {
       const result = estimatesReducer(initialStateEst, action);
 
       expect(result).toBe(initialStateEst);
+    });
+  });
+
+  describe('LoadEstimateSuccess', () => {
+    it('should replace the existing estimate', () => {
+      const state = {
+        estimateList: [
+          { id: 'estimate-id-1', name: 'existing-estimate-1' },
+          { id: 'estimate-id-2', name: 'existing-estimate-2' }
+        ]
+      }
+      const result = estimatesReducer(<any>state, new LoadEstimateSuccess(<any>{
+        id: 'estimate-id-1', name: 'latest-estimate-1',
+        physicalDrawings: [
+          { id: '1', name: 'Test Drawing 1', code: '1234' },
+          { id: '2', name: 'Test Drawing 2', code: '456' },
+          { id: '3', name: 'Test Drawing 3', code: '678' },
+        ]
+      }));
+
+      expect(result.estimateList).toEqual(jasmine.arrayContaining(<Estimate[]>[
+        <any>{
+          id: 'estimate-id-1', name: 'latest-estimate-1', physicalDrawings: [
+            { id: '1', name: 'Test Drawing 1', code: '1234' },
+            { id: '2', name: 'Test Drawing 2', code: '456' },
+            { id: '3', name: 'Test Drawing 3', code: '678' },
+          ]
+        },
+        <any>{ id: 'estimate-id-2', name: 'existing-estimate-2' }
+      ]));
     });
   });
 });

@@ -1,12 +1,16 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SettingsMenuComponent } from './settings-menu.component';
-import { empty } from 'rxjs';
-import { AuthFacade, CustomerFacade } from '@hcworkspace/persist';
+import { of } from 'rxjs';
+import { AuthFacade, CustomerFacade, LicenseFacade } from '@hcworkspace/persist';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { RouterTestingModule } from '@angular/router/testing';
-import { Routes, Router } from '@angular/router';
+import { Routes } from '@angular/router';
 import * as dialog from 'devextreme/ui/dialog';
 import { Component } from '@angular/core';
+import { LogsComponent } from '@hcworkspace/logger';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { MockComponent } from 'ng-mocks';
+import { FeatureToggleProviderComponent, FeatureToggleModule } from 'ngx-feature-toggle';
 
 @Component({ template: '' })
 class FakeComponent {}
@@ -21,22 +25,36 @@ describe('HeaderComponent', () => {
       { path: 'estimates', component: FakeComponent },
       { path: 'other', component: FakeComponent }
     ];
-    
+
     const authFacadeStub = {
-      get isAuthenticated$() { return empty(); },
-      get userName$() { return empty(); },
+      get isAuthenticated$() { return of(null); },
+      get userName$() { return of(null); },
       logout() {}
     };
     const customerFacadeStub = {
-      get selectedCustomer$() { return empty(); }
+      get selectedCustomer$() { return of(null); }
     };
 
+    const featureToggleData: any = {
+      enableFirstText: false,
+      enableSecondText: true,
+    };
+
+    const licenseFacadeStub = {
+      get featureFlagData$() {return of( featureToggleData );}
+    }
+
     TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule, RouterTestingModule.withRoutes(routes)],
-      declarations: [SettingsMenuComponent, FakeComponent],
+      imports: [DevextremeTestDoublesModule,
+        HttpClientTestingModule,
+        FeatureToggleModule,
+        RouterTestingModule.withRoutes(routes)
+      ],
+      declarations: [SettingsMenuComponent, FakeComponent, MockComponent(LogsComponent) ],
       providers: [
         { provide: CustomerFacade, useFactory: () => customerFacadeStub},
-        { provide: AuthFacade, useFactory: () => authFacadeStub }
+        { provide: AuthFacade, useFactory: () => authFacadeStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub}
       ]
     }).compileComponents();
   }));
@@ -52,7 +70,7 @@ describe('HeaderComponent', () => {
   });
 
   it('should log out', () => {
-    spyOn(dialog, 'confirm').and.returnValue(Promise.resolve(true));
+    spyOn(dialog, 'custom').and.callThrough();
     const stub = TestBed.get(AuthFacade);
     spyOn(stub, 'logout');
 
@@ -60,13 +78,16 @@ describe('HeaderComponent', () => {
   })
 
   it('should invert popupvisible', () => {
-    this.popupVisible = true;
-    fixture.detectChanges();
     component.closePopover();
+    
+    fixture.detectChanges();
     expect(component.popupVisible).toBeFalsy();
 
     component.openPopover();
+    fixture.detectChanges();
 
+    
+    fixture.detectChanges();
     expect(component.popupVisible).toBeTruthy();
   })
 });

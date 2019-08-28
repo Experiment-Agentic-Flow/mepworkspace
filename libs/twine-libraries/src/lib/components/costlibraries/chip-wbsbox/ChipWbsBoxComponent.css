@@ -24,6 +24,12 @@
     -webkit-flex-wrap: wrap;
     flex-wrap: wrap;
     display: flex;
+    overflow-y: hidden;
+    /* 8 rows + padding */
+    max-height: 21.5em;
+}
+.chips-list:hover {
+    overflow-y: auto;
 }
 
 .text-input-div {
@@ -39,36 +45,21 @@
 }
 
 .text-input {
+    outline: 0;
     border: 0;
     /* Chrome needs it */
-    padding: 12px !important;
-    outline: 0;
-    width: auto;
-    min-width: 30px;
+    padding: 0px !important;
+    padding-left: 16px;
+    margin-left: 10px;
+    height: 40px;
     width: 100%;
+    min-width: 30px;
     max-width: 100%;
     color: #363545;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    overflow: hidden;
-}
-
-.text-input1 {
-    margin: 3px 0 2px 0;
-    border: 0;
-    /* Chrome needs it */
-    outline: 0;
-    width: auto;
-    color: #363545;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    overflow: hidden;
-}
-
-.text-input {
-    height: 40px;
     font-size: 16px;
-    padding-left: 16px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
 }
 
 .dropdown {
@@ -121,7 +112,7 @@
     font-family: "Open Sans";
     font-size: 14px;
     font-style: italic;
-    line-height: 19px; /* Firefox */
+    line-height: 40px; /* Firefox */
 }
 
 :-ms-input-placeholder { /* Internet Explorer 10-11 */
@@ -145,6 +136,7 @@
     line-height: 19px;
 }
 
+/* Gee, BP team needs to manage styles better, w/o classes of same name but different definition! */
 .text-input-div {
     background-color: white;
     /* Horizontal children */
@@ -155,40 +147,6 @@
 .text-input-div-border {
     border: 1px solid #EAEAEF;
     box-shadow: 0 2px 4px 0 rgba(0,0,0,0.2);
-}
-
-.text-input {
-    border: 0;
-    margin-left: 10px;
-    /* Chrome needs it */
-    padding: 0px !important;
-    outline: 0;
-    width: auto;
-    min-width: 30px;
-    width: 100%;
-    max-width: 100%;
-    color: #363545;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    overflow: hidden;
-}
-
-.text-input1 {
-    margin: 3px 0 2px 0;
-    border: 0;
-    /* Chrome needs it */
-    outline: 0;
-    width: auto;
-    color: #363545;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    overflow: hidden;
-}
-
-.text-input {
-    height: 40px;
-    font-size: 16px;
-    padding-left: 16px;
 }
 
 .dropdown {
@@ -219,6 +177,9 @@
     overflow: hidden;
     position: relative;
 }
+.main-scrollbar:hover {
+    overflow: auto;
+}
 
     .main-scrollbar::-webkit-scrollbar {
         background-color: whitesmoke;
@@ -230,8 +191,4 @@
         background-color: #979797;
         border-radius: 14px;
         width: 6px;
-    }
-
-    .main-scrollbar:hover {
-        overflow-y: auto;
     }

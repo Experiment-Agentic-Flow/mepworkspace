@@ -11,16 +11,24 @@ import { DataPersistence } from '@nrwl/nx';
 import { hot } from '@nrwl/nx/testing';
 
 import { CustomerEffects } from './customer.effects';
-import { LoadCustomer, CustomerLoaded, UserCustomerCreated, CustomerSelected } from './customer.actions';
-import { RestLicenseService } from '@hcworkspace/persist';
+import { LoadCustomer, CustomerLoaded, CustomerSelected } from './customer.actions';
+import { RestLicenseService } from '../../license/services/rest-license.service';
 
 describe('CustomerEffects', () => {
+  const customer : Customer = {
+    accountId: '123',
+    accountName: 'foo',
+    expiration: null,
+    licenseState: 123,
+    sku: 'sku',
+    uuid: 'uuid'
+  };
+
   let actions: Observable<any>;
   let effects: CustomerEffects;
   const mockRestLicenseService = jasmine.createSpyObj('RestLicenseService', ['addUser', 'saveCustomer', 'getCustomers']);
-  mockRestLicenseService.addUser.and.returnValue( of( new UserCustomerCreated() ) );
-  mockRestLicenseService.saveCustomer.and.returnValue( of(new CustomerSelected('id')) );
-  mockRestLicenseService.getCustomers.and.returnValue( of( [] ));
+  mockRestLicenseService.saveCustomer.and.returnValue( of(new CustomerSelected(customer)) );
+  mockRestLicenseService.getCustomers.and.returnValue( of( [customer] ));
 
   beforeEach(() => {
 
@@ -45,7 +53,7 @@ describe('CustomerEffects', () => {
     it('should work', () => {
       actions = hot('-a-|', { a: new LoadCustomer() });
       expect(effects.loadCustomer$).toBeObservable(
-        hot('-a-|', { a: new CustomerLoaded([]) })
+        hot('-a-|', { a: new CustomerLoaded([customer]) })
       );
     });
   });

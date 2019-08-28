@@ -1,7 +1,7 @@
-.btnSave {
-    background-color:#1F7BB5;
-    color: white;
+::ng-deep .system-select-holder input{
+    color: #363545;
 }
+
 #pTag {
    color: #1F7BB5;
    font: bolder;
@@ -9,25 +9,74 @@
 
 .systemHostDiv{
     background:#F5F5F5;
-    padding-top: 10px;
+    padding-top: 16px;
+    border-top: 1px solid #E2E2E7;
+    border-bottom: 1px solid #E2E2E7;
 }
 
 #btnRemoveSystemNew{
-    background-color: transparent;
+    background-color: inherit;
     border: none; 
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-size: 14px;
 }
 
-#btnRemoveSystemNew:hover {
-    background-color: gainsboro;
-    }
+#btnRemoveSystemNew i {
+    padding-right: 8px;
+}
 
-#btnAddMateialNew{
-    background-color: transparent;
+#btnAddMaterialNew{
+    background-color: inherit;
     border: none;
-    color:#1F7BB5;
+    color: #005F9E;
+    font-size: 12px;
+    cursor: pointer;
+    padding-left: 32px;
+    padding-bottom: 24px;
+    &:hover{
+        text-decoration: underline;
+    }
+    &:focus{
+        outline: none;
+    }
 }
 
-#btnAddMateialNew:hover {
-    background-color: gainsboro;
-    }
  
+.system-color-type {
+    padding-left: 16px;
+    display: flex;
+}
+
+.system-color-holder{
+    padding-right: 4px;
+}
+
+.system-add-controls{
+    padding: 16px 16px 16px 24px;
+}
+
+.system-add-buttons{
+    display: flex;
+    align-items: center;
+}
+
+#btnCancelSystem{
+    margin-left: auto;
+    width: 80px;
+    margin-right: 8px;
+}
+
+#btnSaveSystem{
+    width: 80px;
+}
+
+button:disabled{
+    cursor: default;
+    pointer-events: none;
+}
+
+.system-color-holder-disabled{
+    pointer-events: none;
+}

@@ -4,6 +4,7 @@ import { DashboardPage } from '../pageObjects/dashboardPage'
 import { LoginPage } from '../pageObjects/loginPage'
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.util';
 import { NavigationHelper } from '../utils/navigationHelper.util';
+import { Common } from '../utils/common.util';
 
 const loginPage = new LoginPage();
 const params = browser.params;
@@ -11,6 +12,7 @@ const dashboardPage = new DashboardPage();
 const adminDashboard = new AdminDashboard();
 const browserWaitHelper = new BrowserWaitHelper();
 const navigationHelper = new NavigationHelper();
+const common = new Common();
 
 const jsonAdminDashboard = require('../testData/adminDashboardData.json');
 
@@ -26,28 +28,28 @@ describe("Verify Admin Dashboard", () => {
   })
 
   it('Verify the details of admin page left panel when the dashboard menu is selected by default', () => {
-    adminDashboard.verifyUXOfAdminLeftPanelDefaultState();
+    adminDashboard.verifyUXOfAdminLeftPanelInDefaultState();
   });
 
   it('User should be able to navigate to company settings page', () => {
-    adminDashboard.verifyMenuIconColourInSelectedUnselectedState(adminDashboard.companySettingsIconAdminPanelMenu, jsonAdminDashboard.panelIcons.defaultColorIcon);
+    common.verifyMenuIconColourInSelectedUnselectedState(adminDashboard.companySettingsIconLeftNav, jsonAdminDashboard.colourCode.menuIconDefaultColor);
     navigationHelper.navigateToCompanySettingsPage();
-    adminDashboard.verifyMenuIconColourInSelectedUnselectedState(adminDashboard.companySettingsIconAdminPanelMenu, jsonAdminDashboard.panelIcons.changedColourIcon);
-    adminDashboard.verifySelectedMenuItemBorderColour(adminDashboard.companySettingsIconAdminPanelMenu, jsonAdminDashboard.panelIcons.panelBorderColour);
+    common.verifyMenuIconColourInSelectedUnselectedState(adminDashboard.companySettingsIconLeftNav, jsonAdminDashboard.colourCode.menuIconSelectedColor);
+    common.verifySelectedMenuItemBorderColour(adminDashboard.selectedMenuItemLeftBorder, jsonAdminDashboard.colourCode.selectedMenuItemBorderColour);
   });
 
   it('User should be able to navigate to roles and permissions page', () => {
-    adminDashboard.verifyMenuIconColourInSelectedUnselectedState(adminDashboard.rolesIconAdminPanelMenu, jsonAdminDashboard.panelIcons.defaultColorIcon);
+    common.verifyMenuIconColourInSelectedUnselectedState(adminDashboard.rolesIconLeftNav, jsonAdminDashboard.colourCode.menuIconDefaultColor);
     navigationHelper.navigateToRolesAndPermissionsPage();
-    adminDashboard.verifyMenuIconColourInSelectedUnselectedState(adminDashboard.rolesIconAdminPanelMenu, jsonAdminDashboard.panelIcons.changedColourIcon);
-    adminDashboard.verifySelectedMenuItemBorderColour(adminDashboard.rolesIconAdminPanelMenu, jsonAdminDashboard.panelIcons.panelBorderColour);
+    common.verifyMenuIconColourInSelectedUnselectedState(adminDashboard.rolesIconLeftNav, jsonAdminDashboard.colourCode.menuIconSelectedColor);
+    common.verifySelectedMenuItemBorderColour(adminDashboard.selectedMenuItemLeftBorder, jsonAdminDashboard.colourCode.selectedMenuItemBorderColour);
   });
 
   it('User should be able to navigate to users page', () => {
-    adminDashboard.verifyMenuIconColourInSelectedUnselectedState(adminDashboard.usersIconAdminPanelMenu, jsonAdminDashboard.panelIcons.defaultColorIcon);
+    common.verifyMenuIconColourInSelectedUnselectedState(adminDashboard.usersIconLeftNav, jsonAdminDashboard.colourCode.menuIconDefaultColor);
     navigationHelper.navigateToUsersPage();
-    adminDashboard.verifyMenuIconColourInSelectedUnselectedState(adminDashboard.usersIconAdminPanelMenu, jsonAdminDashboard.panelIcons.changedColourIcon);
-    adminDashboard.verifySelectedMenuItemBorderColour(adminDashboard.usersIconAdminPanelMenu, jsonAdminDashboard.panelIcons.panelBorderColour);
+    common.verifyMenuIconColourInSelectedUnselectedState(adminDashboard.usersIconLeftNav, jsonAdminDashboard.colourCode.menuIconSelectedColor);
+    common.verifySelectedMenuItemBorderColour(adminDashboard.selectedMenuItemLeftBorder, jsonAdminDashboard.colourCode.selectedMenuItemBorderColour);
   });
 
 })

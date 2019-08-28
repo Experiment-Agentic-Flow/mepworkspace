@@ -3,11 +3,7 @@ import { Key } from "wijmo/wijmo";
 
 import { ChipItem, BaseChipConfig, ChipSelectionLogic, ChipComponent } from "./ChipComponent"
 import { TextInputLogic } from "../../common/components/TextInputLogic"
-import { SearchProvider } from "../../common/components/autoComplete/SearchProviders"
-import { EstimateWbsDto } from "../estimating/dto/EstimateWbs"
-import { EstimateCostCenterDto } from "../estimating/dto/EstimateCostCenter";
 import { NomenclatureManager, NomenclatureItems } from "../../common/localization/NomenclatureManager";
-import { ErrorMessagesComponent } from "../../common/components/ErrorMessagesComponent";
 
 // Chip in WBS bounding box in cost library creation wizard
 @Component({

@@ -1,8 +1,17 @@
 {
-    "dashboardheaders": {
-        "english": "DASHBOARD"
+    "header": {
+        "dashboardPageHeader": "DASHBOARD"
     },
     "quickAccessDropdown":{
-        "expdditems": ["Project", "Estimate", "Report", "Cost Model"]
+        "expdditems": ["Project", "Estimate", "Report", "Cost Model"],
+        "dashboardPageHeader": "DASHBOARD"
+    },
+    "mostRecentsTableComponents": {
+        "tableHeader" : "MOST RECENT ITEMS",
+        "columnName" : "Name",
+        "columnDate" : "Date",
+        "columnLocation" : "Location",
+        "columnOwner" : "Owner",
+        "columnModified" : "Last Modified"
     }
 }

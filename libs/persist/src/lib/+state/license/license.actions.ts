@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { License } from './license.reducer';
+import { License, TrimbleLicense } from './license.reducer';
 
 export enum LicenseActionTypes {
   LoadSingleLicense = '[License] Load Single License',
@@ -13,9 +13,19 @@ export enum LicenseActionTypes {
   LicenseSingleLoaded = '[License] Single License Loaded',
   LicenseSingleLoadedError = '[License] License Single Loaded Error',
   MaterialsAndItemsSeededTenant = '[License] Materials and Items Seeded Tenant',
-  AcquireCustomerClaim = "[License] AcquireCustomerClaim",
-  CustomerClaimAcquired = "[License] CustomerClaimAcquired",
-  CustomerClaimError = "[License]  CustomerClaimError"
+  CheckoutLicense = "[License] CheckoutLicense",
+  LicenseCheckedOut = "[License] LicenseCheckedOut",
+  LicenseCheckoutError = "[License] LicenseCheckoutError",
+  CustomerClaimAdded = "[License] CustomerClaimAdded",
+  ValidateLicense = "[License] ValidateLicense",
+  ValidationError = "[License] ValidationError",
+  LicenseValid = "[License] LicenseValid",
+  RequestTrial = "[License] RequestTrial",
+  TrialRequestSuccess = "[License] TrialRequestSuccess",
+  TrialRequestError = "[License] TrialRequestError",
+  RequestFeatureFlags = "[License] RequestFeatureFlags",
+  FeatureFlagSuccess = "[License] FeatureFlagSuccess",
+  FeatureFlagError = "[License] FeatureFlagError"
 }
 
 export class LoadSingleLicense implements Action {
@@ -71,27 +81,70 @@ export class LicenseSelectedError implements Action {
   constructor(public payload: any) {}
 }
 
-export class AcquireCustomerClaim implements Action {
-  readonly type = LicenseActionTypes.AcquireCustomerClaim;
+export class CheckoutLicense implements Action {
+  readonly type = LicenseActionTypes.CheckoutLicense;
   constructor(public payload: string) {}
 }
 
-// CustomerClaimAcquired
-export class CustomerClaimAcquired implements Action {
-  readonly type = LicenseActionTypes.CustomerClaimAcquired;
-}
-
-// CustomerClaimError
-export class CustomerClaimError implements Action {
-  readonly type = LicenseActionTypes.CustomerClaimError;
+export class LicenseCheckedOut implements Action {
+  readonly type = LicenseActionTypes.LicenseCheckedOut;
   constructor(public payload: any) {}
 }
 
-  
+export class LicenseCheckoutError implements Action {
+  readonly type = LicenseActionTypes.LicenseCheckoutError;
+  constructor(public payload: TrimbleLicense) {}
+}
+
+export class CustomerClaimAdded implements Action {
+  readonly type = LicenseActionTypes.CustomerClaimAdded;
+}
+
+export class ValidateLicense implements Action {
+  readonly type = LicenseActionTypes.ValidateLicense;
+}
+
+export class ValidationError implements Action {
+  readonly type = LicenseActionTypes.ValidationError;
+}
+
+export class LicenseValid implements Action {
+  readonly type = LicenseActionTypes.LicenseValid;
+}
+
+export class RequestTrial implements Action {
+  readonly type = LicenseActionTypes.RequestTrial;
+}
+
+export class TrialRequestSuccess implements Action {
+  readonly type = LicenseActionTypes.TrialRequestSuccess;
+}
+
+export class TrialRequestError implements Action {
+  readonly type = LicenseActionTypes.TrialRequestError;
+  constructor(public payload: any) {}
+}
+
+export class RequestFeatureFlags implements Action {
+  readonly type = LicenseActionTypes.RequestFeatureFlags;
+}
+
+export class FeatureFlagSuccess implements Action {
+  readonly type = LicenseActionTypes.FeatureFlagSuccess;
+  constructor(public payload: string[]) {}
+}
+export class FeatureFlagError implements Action {
+  readonly type = LicenseActionTypes.FeatureFlagError;
+}
+
 export type LicenseAction = LoadLicense | LicenseLoaded 
 | LicenseLoadError | LicenseSelected 
 | LicenseSelectedError | LoadSingleLicense | LoadSingleLicenseError 
-| LicenseLoadedError | LicenseSingleLoaded | LicenseSingleLoadedError | AcquireCustomerClaim | CustomerClaimAcquired | CustomerClaimError
+| LicenseLoadedError | LicenseSingleLoaded | LicenseSingleLoadedError 
+| CheckoutLicense | LicenseCheckedOut | LicenseCheckoutError | CustomerClaimAdded 
+| ValidateLicense | ValidationError | LicenseValid | RequestTrial 
+| TrialRequestSuccess | TrialRequestError | RequestFeatureFlags 
+| FeatureFlagSuccess | FeatureFlagError
 
 
 export const fromLicenseActions = {
@@ -106,7 +159,18 @@ export const fromLicenseActions = {
   LicenseSingleLoaded,
   LicenseSingleLoadedError,
   MaterialsAndItemsSeededTenant,
-  AcquireCustomerClaim, 
-  CustomerClaimAcquired, 
-  CustomerClaimError
+  CheckoutLicense,
+  LicenseCheckedOut,
+  LicenseCheckoutError,
+  CustomerClaimAdded,
+  ValidateLicense,
+  ValidationError,
+  LicenseValid,
+  RequestTrial,
+  TrialRequestSuccess,
+  TrialRequestError,
+  RequestFeatureFlags,
+  FeatureFlagSuccess,
+  FeatureFlagError
+
 };

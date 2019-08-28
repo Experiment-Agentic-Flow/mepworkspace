@@ -6,7 +6,7 @@ import { NgModule } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { DomSanitizer } from "@angular/platform-browser";
-import { MatIconModule, MatIconRegistry } from "@angular/material";
+import { MatIconModule, MatIconRegistry } from "@angular/material/icon";
 
 import { FlexGridAddOnsModule } from "../../../common/wijmo/flexgrid/FlexGridAddOnsModule";
 //import { ColumnsViewModule } from 'common/components/columnsview/ColumnsViewModule';
@@ -18,18 +18,17 @@ import { WjGridModule } from "wijmo/wijmo.angular2.grid";
 import { WjInputModule } from "wijmo/wijmo.angular2.input";
 import { WjChartModule } from "wijmo/wijmo.angular2.chart";
 
+import { TwineCommonModule } from "libs/twine-libraries/src/lib/common/twine-common.module";
+
 // This causes problem for npm test
 //import { PerfectScrollbarModule, PerfectScrollbarConfigInterface, PERFECT_SCROLLBAR_CONFIG } from 'ngx-perfect-scrollbar';
 
 import { EstimateSpreadsheetSharedData } from "./services/EstimateSpreadsheetSharedData";
-import { CommandRouter } from "./services/CommandRouter"
-import { CommandInfo } from "./services/CommandInfo"
 import { ViewState } from "./view/ViewState";
 import { MessageService } from "../../../common/messaging/MessageService";
 
 import { SpreadsheetHubProxy, SpreadsheetUserManager } from "./services/SpreadsheetHubProxy";
 
-import { SizeToParentDirective } from "../../../common/directives/SizeToParentDirective";
 import { GroupRowItemFormatterDirective } from "./view/GroupRowItemFormatterDirective"
 
 import { ContextPanelModule } from "./ContextPanelModule"
@@ -37,13 +36,7 @@ import { ContextPanelModule } from "./ContextPanelModule"
 import { PageComponent } from "./components/PageComponent";
 import { SpreadsheetComponent } from "./components/SpreadsheetComponent";
 import { MenuComponent } from "./components/MenuComponent";
-import { ToolGroupComponent } from "./components/ToolGroupComponent";
-import { MoreComponent } from "./components/MoreComponent"
 import { MultiUserComponent } from "./components/MultiUserComponent"
-import { RibbonItemComponent } from "./components/RibbonItemComponent"
-import { RibbonButtonComponent } from "./components/RibbonButtonComponent"
-import { RibbonDropDownComponent } from "./components/RibbonDropDownComponent"
-import { RibbonColorPickerComponent } from "./components/RibbonColorComponent"
 import { PanelToolbarComponent } from "./components/PanelToolbarComponent";
 import { ViewEditorComponent } from "./components/ViewEditorComponent";
 import { StatusBarComponent } from "./components/StatusBarComponent";
@@ -91,27 +84,21 @@ import { SpreadsheetColumnsSvgCollection } from "./images/SpreadsheetColumnsSvgC
         WjGridModule,
         WjInputModule,
         ContextPanelModule,
-        FlexGridAddOnsModule
+        FlexGridAddOnsModule,
+        TwineCommonModule
         //,PerfectScrollbarModule
     ],
     declarations: [
         PageComponent,
         SpreadsheetComponent,
         MenuComponent,
-        ToolGroupComponent,
         MultiUserComponent,
-        MoreComponent,
         //ToolbarComponent,
-        RibbonItemComponent,
-        RibbonButtonComponent,
-        RibbonDropDownComponent,
-        RibbonColorPickerComponent,
         PanelToolbarComponent,
         ViewEditorComponent,
         StatusBarComponent,
         InsertColumnMenuComponent,
         FormatGridValuePipe,
-        SizeToParentDirective,
         GroupRowItemFormatterDirective
     ],
     exports: [
@@ -119,7 +106,6 @@ import { SpreadsheetColumnsSvgCollection } from "./images/SpreadsheetColumnsSvgC
         PageComponent,
         SpreadsheetComponent,
         MenuComponent,
-        ToolGroupComponent,
         //ToolbarComponent,
         PanelToolbarComponent,
         ViewEditorComponent,
@@ -134,9 +120,6 @@ import { SpreadsheetColumnsSvgCollection } from "./images/SpreadsheetColumnsSvgC
     ],
     // If a component is dynamically placed and NOT in the HTML, it needs to be listed here as well as declarations.
     entryComponents: [
-        RibbonButtonComponent,
-        RibbonDropDownComponent,
-        RibbonColorPickerComponent
     ]
 })
 export class EstimateSpreadsheetModule {

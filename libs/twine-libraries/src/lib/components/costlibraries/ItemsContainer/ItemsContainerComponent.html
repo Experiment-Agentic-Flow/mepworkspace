@@ -1,23 +1,66 @@
-<div class="items-container">
+<div class="d-flex flex-column h-100" style="width: 100%;">
+    <!-- Experimental for MEPTW-910; remove when done -->
+    <div class="centerVertical" *ngIf="showOptimize">
+        No. of items: 
+        <select style="margin-left: 5px; margin-right: 5px" (change)="generateItems($event.target.value)">
+            <option value="0" selected>[Select one]</option>
+            <option value="100">100</option>
+            <option value="1000">1000</option>
+            <option value="10000">10000</option>
+        </select>
+        Use optimization:&nbsp;<input type="checkbox" [(ngModel)]="useOptimize">
+    </div>
     <div class="column-heading-row">
-        <span class="column-heading-cell" style="width: 32px">&nbsp;</span>
-        <ng-container *ngFor="let column of itemColumns">
-            <span class="column-heading-cell" [style.width]="column.width">{{column.name}}</span>
+        <ng-container *ngFor="let column of itemColumnInfos">
+            <div class="column-heading-cell" [style.min-width]="column.width">{{column.fieldDisplayName}}</div>
         </ng-container>
     </div>
-    <!--<div class="item-list" id="items-list" style="overflow: scroll" [style.height]="itemsHeight">
-        <div *ngFor="let item of library.items">
-            <item-row-container [item]="item" [itemColumns]="itemColumns"></item-row-container>
-        </div>
-    </div>-->
-    <div id="item-form" class="item-list" [style.height]="selected.item ? itemFormHeight : '0px'">
-        <item-row-container [library]="library" [item]="selected.item" [itemColumns]="itemColumns" [selected]="selected" [isExpanded]="true"></item-row-container>
-    </div>
-    <div id="items-list" class="item-list" [style.height]="selected.item ? '0px' : 'auto'">
-        <cdk-virtual-scroll-viewport [style.height]="itemsHeight" itemSize=47>
-            <ng-container *cdkVirtualFor="let item of library.items">
-                <item-row-container [library]="library" [item]="item" [itemColumns]="itemColumns" [selected]="selected" [isExpanded]="false"></item-row-container>
+    <div id="items-list" class="flex-grow-1 item-list">
+        <item-row-container
+            [useOptimize]="useOptimize"
+            [class.d-none]="!expanded.isExpanded"
+            size-to-parent 
+            [library]="library"
+            [selectedChipWbsTypes]="selectedChipWbsTypes"
+            [expanded]="expanded"
+            [hidden]="false"
+            [itemRow]="expanded.itemRow" 
+            [itemColumnInfos]="itemColumnInfos" 
+            [testItemUniqueItemCode]="testItemUniqueItemCode"
+            [updated$]="expanded.itemRow ? expanded.itemRow.itemUpdated$ : undefined"
+            (fieldChanged)="onItemFieldChanged($event)"
+            (itemAdded)="onItemAdded($event)"
+            (itemDeleted)="onItemDeleted($event)"
+            (itemDuplicated)="onItemDuplicated($event)"></item-row-container>
+        <!-- itemSize matches row height (collapsed, in pixels) -->
+        <cdk-virtual-scroll-viewport 
+            [class.d-none]="expanded.isExpanded"
+            itemSize="64"
+            size-to-parent>
+            <ng-container *cdkVirtualFor="let itemRow of itemRows">
+                <item-row-container 
+                    [useOptimize]="useOptimize"
+                    [library]="library"
+                    [selectedChipWbsTypes]="selectedChipWbsTypes"
+                    [expanded]="expanded"
+                    [hidden]="itemRow == expanded.itemRow"
+                    [itemRow]="itemRow" 
+                    [itemColumnInfos]="itemColumnInfos" 
+                    [testItemUniqueItemCode]="testItemUniqueItemCode"
+                    [updated$]="itemRow ? itemRow.itemUpdated$ : undefined"
+                    (fieldChanged)="onItemFieldChanged($event)"
+                    (itemAdded)="onItemAdded($event)"
+                    (itemDeleted)="onItemDeleted($event)"
+                    (itemDuplicated)="onItemDuplicated($event)"></item-row-container>
             </ng-container>
+            <!-- Cost Category combo must support drop-up -->
         </cdk-virtual-scroll-viewport>
     </div>
 </div>
+
+<!-- For TypeScript strings -->
+<ng-container>
+    <span hidden id="ItemsContainerComponent_ItemDeleted" i18n="Snackbar message for item deletion@@ItemsContainerComponent_ItemDeleted">Item "[[0]]" successfully deleted</span>
+    <span hidden id="ItemsContainerComponent_ItemDuplicated" i18n="Snackbar message for item duplication@@ItemsContainerComponent_ItemDuplicated">Item successfully duplicated</span>
+    <span hidden id="Generic_Duplicate" i18n="More menu text of Duplicate@@Generic_Duplicate">Duplicate</span>
+</ng-container> 

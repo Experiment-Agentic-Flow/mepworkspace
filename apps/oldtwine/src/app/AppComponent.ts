@@ -8,7 +8,7 @@ import { ProjectServiceClient } from "./estimating/serviceClients/ProjectService
 import { UserServiceClient } from "../common/serviceClients/UserServiceClient";
 import { RoleServiceClient } from "../common/serviceClients/RoleServiceClient";
 
-import { LocalizationManager } from "../common/localization/LocalizationManager";
+import { LocalizationManager } from "../../../../libs/twine-libraries/src/lib/common/localization/LocalizationManager";
 import { Globalize } from "wijmo/wijmo";
 
 import "../common/extensions/ArrayExtensions";
@@ -82,7 +82,7 @@ export class AppComponent implements OnInit {
     isModal = false;
 
     // This module's modal paths
-    private static modalPaths = ["projects/create", "viewer3d", "estimates/create", "libraries/costs/create"];
+    private static modalPaths = ["projects/create", "viewer3d", "estimates/create", "libraries/costs/create","libraries/wbs/create"];
 
     // Allow other modules to register theirs
     static registerModalPaths(paths: string[]) {

@@ -3,7 +3,7 @@ import { CrewrateComponent } from './crewrate.component';
 import { MockComponent } from 'ng-mocks';
 import { SwitchRateComponent } from '../switch-rate/switch-rate.component';
 import { of } from 'rxjs';
-import { CloseoutFacade, LaborPayloadModel, CloseoutService } from '@hcworkspace/persist';
+import { CloseoutFacade, LaborPayloadModel, LaborRateType, LaborCrewItemModel } from '@hcworkspace/persist';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
 describe('CrewrateComponent', () => {
@@ -30,7 +30,6 @@ describe('CrewrateComponent', () => {
     directStarted: false,
     indirectStarted: false,
     breakdownStarted: false
-
   }
 
   closeoutFacadeStub = <any> {
@@ -59,5 +58,102 @@ describe('CrewrateComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+
+  it('should update correct field with dataSourceUpdating', () => {
+    const dummyCrewList: LaborCrewItemModel = {
+      id: "1",
+      description: "",
+      quantity: 0,
+      cost: 0,
+      burden: 0,
+      fringe: 0,
+      total: 0,
+      delete: false
+    }
+
+    dummyPayload.crewItemList = [dummyCrewList];
+    component.updatedLaborPayload = dummyPayload;
+    spyOn(component.saveLabor, 'emit');
+
+    component.dataSourceUpdating("1", {'description': 'newDescription'});
+    expect(dummyPayload.crewItemList[0].description).toEqual('newDescription');
+
+    component.dataSourceUpdating("1", {'quantity': 27});
+    expect(dummyPayload.crewItemList[0].quantity).toEqual(27);
+
+    component.dataSourceUpdating("1", {'cost': 65});
+    expect(dummyPayload.crewItemList[0].cost).toEqual(65);
+
+    component.dataSourceUpdating("1", {'burden': 17});
+    expect(dummyPayload.crewItemList[0].burden).toEqual(17);
+
+    component.dataSourceUpdating("1", {'fringe': 1.9});
+    expect(dummyPayload.crewItemList[0].fringe).toEqual(1.9);
+
+    expect(component.updatedLaborPayload.rateType).toEqual(LaborRateType.Crew);
+    expect(component.saveLabor.emit).toHaveBeenCalledTimes(5);
+  });
+  
+  it('should change cell background with onCellPrepared call', () => {
+    var fakeEl = {
+      rowType: 'data',
+      column: { dataField : 'total'},
+      cellElement: {bgColor: '#000000'}
+    };
+
+    component.onCellPrepared(fakeEl);
+    expect(fakeEl.cellElement.bgColor).toEqual('#f7f8fa');
+  });
+
+  it('should add function to element with onEditorPreparing call', () => {
+    const fakeEl = {
+      parentType: 'dataRow',
+      editorOptions: {onFocusIn: null}
+    };
+
+    component.onEditorPreparing(fakeEl);
+    expect(fakeEl.editorOptions.onFocusIn).toBeTruthy();
+  });
+
+  it('should preventDefault only on delete kepress when caught with onKeyPress', () => {
+    const fakeEvent = {
+      event: {
+        keyCode : 14, // Random number not 46 (46 is delete)
+        preventDefault: function() {}
+      }
+    };
+    spyOn(fakeEvent.event, 'preventDefault');
+    component.onKeyPress(fakeEvent);
+    expect(fakeEvent.event.preventDefault).not.toHaveBeenCalled();
+
+    fakeEvent.event.keyCode = 46;
+    component.onKeyPress(fakeEvent);
+    expect(fakeEvent.event.preventDefault).toHaveBeenCalled();
+  });
+
+  it('should show popup when activate() is called with correct rate type', () => {
+    component.updatedLaborPayload.rateType = LaborRateType.Blended;
+    component.popupVisible = false;
+    component.activate();
+    expect(component.popupVisible).toBeTruthy();
+  });
+
+  it('should hide popup with cancelRateSwitch', () => {
+    component.popupVisible = true;
+    component.cancelRateSwitch({});
+    expect(component.popupVisible).toBeFalsy();
+  });
+
+  it('should update rate correctly with switchLaborRate call', () => {
+    component.popupVisible = true;
+    dummyPayload.rateType = LaborRateType.Blended;
+    component.updatedLaborPayload = dummyPayload;
+
+    spyOn(component.saveLabor, 'emit');
+    component.switchLaborRate({});
+    expect(component.popupVisible).toBeFalsy();
+    expect(component.saveLabor.emit).toHaveBeenCalledWith(dummyPayload);
   });
 });

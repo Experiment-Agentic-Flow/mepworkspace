@@ -4,7 +4,7 @@ import { CommonModule, Location } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { HttpModule } from "@angular/http";
 import { HttpClientModule } from "@angular/common/http";
-import { MatIconModule, MatIconRegistry } from "@angular/material";
+import { MatIconModule, MatIconRegistry } from "@angular/material/icon";
 import { RouterModule } from "@angular/router";
 
 import { CommonComponentsModule } from "../common/components/CommonComponentsModule";
@@ -38,7 +38,7 @@ import { TwinePersistModule } from '@hcworkspace/twine-persist';
 import { persistConfig } from 'apps/twineui/src/app/module-configs/persistConfig';
 
 // For development experimentation.
-import { SandBoxModule } from "./sandbox/SandBoxModule";
+import { SandBoxModule } from "../../../../libs/twine-libraries/src/lib/sandbox/SandBoxModule";
 
 declare var require: any;
 

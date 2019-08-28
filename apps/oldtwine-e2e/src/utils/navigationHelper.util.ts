@@ -1,4 +1,3 @@
-import { browser, ElementFinder, element, by, protractor } from 'protractor';
 import { Common } from './common.util';
 import { BrowserWaitHelper } from './browserWaitHelper.util';
 import { AdminDashboard } from '../pageObjects/adminDashboardPage';
@@ -7,12 +6,14 @@ import { PrimaryProjectPage } from '../pageObjects/primaryProjectPage';
 import { Libraries } from '../pageObjects/librariesPage';
 import { ProjectInventory } from '../pageObjects/projectInventoryPage';
 import { EstimateLayoutPage } from '../pageObjects/estimateLayoutPage'
+import { LeftNavigationPanel } from '../pageObjects/leftNavigationPanel';
 
 const common = new Common();
 const browserWaitHelper = new BrowserWaitHelper();
 const adminDashboard = new AdminDashboard();
 const primaryProjectPage = new PrimaryProjectPage();
 const dashboardPage = new DashboardPage();
+const leftNavigationPanel = new LeftNavigationPanel();
 const libraries = new Libraries();
 const projectInventoryPage = new ProjectInventory();
 const estimateLayoutPage = new EstimateLayoutPage();
@@ -23,8 +24,8 @@ const jsonPrimaryProjectPage = require('../testData/primaryProjectPageData.json'
 const jsonUsers = require('../testData/usersData.json');
 const jsonRolesPermissionsData = require('../testData/rolesPermissionsData.json');
 const jsonCompanyDivisions = require('../testData/divisionsCompanySettingsData.json');
-const jsonSystemLevelTable = require('../testData/systemLevelTableData.json');
-const jsonEstimateLayoutData = require('../testData/estimateLayoutData.json')
+const jsonEstimateLayoutData = require('../testData/estimateLayoutData.json');
+const jsonCostLibrarySectionData = require('../testData/costLibrarySectionData.json');
 
 export class NavigationHelper {
 
@@ -66,19 +67,18 @@ export class NavigationHelper {
             expect(text).toBe(jsonUsers.usersHeaders.english)
         })
     }
+    
 
     //Method to navigate to cost libraries page
     navigateToCostLibrariesPage(): void {
-        common.clickOnElement(dashboardPage.librariesLink);
-        browserWaitHelper.waitForElement(libraries.librariesHeader);
-        libraries.librariesHeader.getText().then((text) => {
-            expect(text).toBe(jsonSystemLevelTable.systemLevelTableComponents.pageHeader)
-        })
+        browserWaitHelper.waitForElementToBeClickable(leftNavigationPanel.librariesLink);
+        common.clickOnElement(leftNavigationPanel.librariesLink);
+        browserWaitHelper.waitForTextToBePresentInElement(libraries.librariesHeader, jsonCostLibrarySectionData.headers.pageHeader);
     }
 
     //Method to navigate to projects page from dashboard page
     navigateToProjectsPage(): void {
-        common.clickOnElement(dashboardPage.projectsLink);
+        common.clickOnElement(leftNavigationPanel.projectsLink);
         browserWaitHelper.waitForElementToBeClickable(primaryProjectPage.createButton);
         browserWaitHelper.waitForElement(primaryProjectPage.allProjectsHeader);
         primaryProjectPage.allProjectsHeader.getText().then((text) => {
@@ -88,16 +88,16 @@ export class NavigationHelper {
 
     //Method to navigate to Dashboard page using left nav
     navigateToDashboardPage(): void {
-        common.clickOnElement(dashboardPage.dashboardLink);
+        common.clickOnElement(leftNavigationPanel.dashboardLink);
         browserWaitHelper.waitForElement(dashboardPage.dashboardHeader);
         dashboardPage.dashboardHeader.getText().then((text) => {
-            expect(text).toBe(jsonDashboardData.dashboardheaders.english)
+            expect(text).toBe(jsonDashboardData.header.dashboardPageHeader)
         })
     }
 
     //Method to navigate to estimates from project inventory page
     navigateToEstimatesPageFromProjectInventory(): void {
-        common.clickOnElement(projectInventoryPage.estimateFolder);
+        common.clickOnElement(projectInventoryPage.estimatesDefaultFolder);
         browserWaitHelper.waitForTextToBePresentInElement(estimateLayoutPage.estimates, jsonEstimateLayoutData.titles.estTitle);
     }
 }
