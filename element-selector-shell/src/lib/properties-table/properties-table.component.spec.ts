@@ -16,7 +16,8 @@ import { TranslateModule } from '@ngx-translate/core';
 import {
   DxListModule,
   DxTextBoxModule,
-  DxTooltipModule
+  DxTooltipModule,
+  DxListComponent
 } from 'devextreme-angular';
 import { By } from '@angular/platform-browser';
 import { using } from 'jasmine-test-cases';
@@ -31,6 +32,8 @@ import {
 } from '@contentselectorworkspacenew/es/util';
 import { Property } from 'libs/shared/data-access-msds/src/lib/models/property';
 import { dispatch } from 'rxjs/internal/observable/pairs';
+import { QueryList } from '@angular/core';
+import { TOO_MANY_REQUESTS } from 'http-status-codes';
 
 describe('PropertiesTableComponent', () => {
   let component: PropertiesTableComponent;
@@ -41,6 +44,12 @@ describe('PropertiesTableComponent', () => {
     { propertyName: 'Diameter1' },
     { propertyName: 'Diameter2' }
   ];
+
+  const itemMock: SelectableItem = {
+    displayValue: 'DN 10',
+    value: 'DN10',
+    measureUnit: MeasureUnit.DN
+  };
 
   const mockGetManufacturersAndProductLines = jasmine.createSpyObj(
     'DataAccessMsdsService',
@@ -88,7 +97,6 @@ describe('PropertiesTableComponent', () => {
   });
 
   it('should create', () => {
-    console.log('PROPERTIES TABLE');
     expect(component).toBeTruthy();
   });
 
@@ -100,16 +108,12 @@ describe('PropertiesTableComponent', () => {
   it('test select/deselect event', () => {
     spyOn(component as any, 'selectDeselectElement');
     const event = {
-      itemData: {
-        displayValue: 'DN 10',
-        value: 'DN10',
-        measureUnit: MeasureUnit.DN
-      }
+      itemData: itemMock
     };
     const prop: Property = { propertyName: 'Type' };
     (component as any).selectDeselectEvent(event, prop);
     expect((component as any).selectDeselectElement).toHaveBeenCalledWith(
-      event.itemData as SelectableItem,
+      event.itemData,
       prop.propertyName
     );
   });
@@ -252,4 +256,101 @@ describe('PropertiesTableComponent', () => {
 
       expect(result).toEqual(expectedResult);
     });
+
+  using
+    .cases([0, 'dxListMock_1'], [3, undefined])
+    .it('test if we get list components', (index, expectedResult) => {
+      component.dxListComponents.reset([
+        TestBed.createComponent(DxListComponent)
+          .componentInstance as DxListComponent,
+        TestBed.createComponent(DxListComponent)
+          .componentInstance as DxListComponent
+      ]);
+      spyOn(component.dxListComponents, 'toArray').and.returnValue([
+        'dxListMock_1',
+        'dxListMock_2'
+      ]);
+      const result = (component as any).getListComponent(index);
+
+      expect(result).toEqual(expectedResult);
+    });
+
+  using
+    .cases([itemMock, 'Diameter1', false], [itemMock, 'Diameter1', true])
+    .it(
+      'test if element is selected/deselected',
+      (selectedItem, propName, isDeselect) => {
+        component.searchValuesMap[propName] = selectedItem.value;
+        component.isDeselection = isDeselect;
+        spyOn(component as any, 'selectDeselectElement').and.callThrough();
+        spyOn(component as any, 'updateSelection');
+        spyOn(component as any, 'checkIfAllPropertiesAreSelected');
+        spyOn(component as any, 'filterDisplayedLists');
+        spyOn(component as any, 'makePreselectionAndSortLists');
+
+        (component as any).selectDeselectElement(selectedItem, propName);
+
+        const expectedResult = { value: selectedItem, property: propName };
+        expect(component.selectedItem).toEqual(expectedResult);
+        expect((component as any).updateSelection).toHaveBeenCalledTimes(1);
+        expect(
+          (component as any).checkIfAllPropertiesAreSelected
+        ).toHaveBeenCalledTimes(1);
+        expect((component as any).filterDisplayedLists).toHaveBeenCalledTimes(
+          1
+        );
+        expect(
+          (component as any).makePreselectionAndSortLists
+        ).toHaveBeenCalledTimes(1);
+        if (isDeselect) {
+          expect(component.searchValuesMap[propName]).toEqual(
+            component.emptyString
+          );
+        }
+      }
+    );
+
+  using
+    .cases(
+      //selected item is undefined
+      [
+        { value: undefined, property: 'None' },
+        { value: itemMock, property: 'Type' },
+        { isDeselect: false, selectedItem: itemMock }
+      ],
+      //selected item is not the same
+      [
+        { value: { ...itemMock, value: 'Test' } },
+        { value: itemMock, property: 'Type' },
+        { isDeselect: false, selectedItem: itemMock }
+      ],
+      //item is deselected
+      [
+        { value: itemMock, property: 'Type' },
+        { value: itemMock, property: 'Type' },
+        {
+          isDeselect: true,
+          selectedItem: {
+            value: undefined,
+            sortingValue: undefined,
+            displayValue: undefined,
+            measureUnit: MeasureUnit.none
+          }
+        }
+      ]
+    )
+    .it(
+      'test if selection is updated',
+      (selectedItem, item, expectedResult) => {
+        component.selectedItems[selectedItem.property] = selectedItem.value;
+        component.selectedItem = item;
+
+        (component as any).updateSelection();
+
+        expect(component.selectedItems[item.property]).toEqual(
+          expectedResult.selectedItem
+        );
+        expect(component.isDeselection).toEqual(expectedResult.isDeselect);
+      }
+    );
 });
