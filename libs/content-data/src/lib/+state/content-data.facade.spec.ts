@@ -6,8 +6,9 @@ import { LoadContentData, RowItemSelected } from './content-data.actions';
 import { ContentDataState, ContentDataPartialState } from './content-data.reducer';
 import { FittingDataFilter, ContentDataService } from '@hcworkspace/content-data';
 import { of } from 'rxjs/internal/observable/of';
+import { take } from 'rxjs/operators';
 
-describe('ContentDataFacade', () => {
+fdescribe('ContentDataFacade', () => {
   const initialState: ContentDataState = {
     list: [],
     showSearchResults: false,
@@ -34,6 +35,12 @@ describe('ContentDataFacade', () => {
     selectRowItem() {}
   };
 
+  let contentDataService: ContentDataService = <any>{
+    getGridColumns() {
+      return of();
+    }
+  };
+
   let store: MockStore<ContentDataPartialState>;
 
   beforeEach(() => {
@@ -43,6 +50,10 @@ describe('ContentDataFacade', () => {
         {
           provide: ContentDataFacade,
           useFactory: () => contentDataFacade
+        },
+        {
+          provide: ContentDataService,
+          useFactory: () => contentDataService
         },
         provideMockStore({ initialState })
       ]
@@ -114,16 +125,21 @@ describe('ContentDataFacade', () => {
     expect(action).toEqual(jasmine.any(RowItemSelected));
   });
 
+  describe('grid Columns', () => {
+    it('should load gridColumns$ on ctor', () => {
+      contentDataFacade = TestBed.get(ContentDataFacade);
+
+      expect(contentDataFacade.gridColumns$).toBeDefined;
+
+      contentDataFacade.gridColumns$.pipe(take(1)).subscribe(columns => {
+        expect(columns).toBeDefined();
+      });
+    });
+  });
+
   describe('loadAll', () => {
     it('should dispatch a LoadContentData action', () => {
-      const fittingDataFilter: FittingDataFilter = {
-        searchWords: 'systemId',
-        startRecordIndex: 0,
-        productDisciplineID: 1,
-        recordCount: 1,
-        unitsOriginID: 1,
-        manufacturerID: 1
-      };
+      const fittingDataFilter: FittingDataFilter = <any>{};
 
       const service = TestBed.get(ContentDataService);
       const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
