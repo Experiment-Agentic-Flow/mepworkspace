@@ -1,15 +1,12 @@
-import { FittingDataFilter } from './../models/fitting-data-filter.model';
-import { ContentDataService } from '@hcworkspace/content-data';
-
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
-
 import { Store } from '@ngrx/store';
 import { ContentDataFacade } from './content-data.facade';
-
-import { LoadContentData } from './content-data.actions';
+import { LoadContentData, RowItemSelected } from './content-data.actions';
 import { ContentDataState, ContentDataPartialState } from './content-data.reducer';
+import { FittingDataFilter, ContentDataService } from '@hcworkspace/content-data';
 import { of } from 'rxjs/internal/observable/of';
+import { take } from 'rxjs/operators';
 
 describe('ContentDataFacade', () => {
   const initialState: ContentDataState = {
@@ -35,8 +32,7 @@ describe('ContentDataFacade', () => {
       return of();
     },
     loadAll() {},
-    selectRowItem() {},
-    onAddNewBDItem() {}
+    selectRowItem() {}
   };
 
   let contentDataService: ContentDataService = <any>{
@@ -68,16 +64,82 @@ describe('ContentDataFacade', () => {
     contentDataFacade = TestBed.get(ContentDataFacade);
   });
 
+  it('should loaded$', () => {
+    contentDataFacade = TestBed.get(ContentDataFacade);
+
+    expect(contentDataFacade.loaded$).toBeDefined;
+    expect(contentDataFacade.loaded$).toBeObservable;
+
+    contentDataFacade.loaded$.subscribe(loaded => {
+      expect(loaded).toBeDefined();
+      expect(loaded).toEqual(true);
+    });
+  });
+
+  it('should selectedContentId$', () => {
+    contentDataFacade = TestBed.get(ContentDataFacade);
+
+    expect(contentDataFacade.selectedContentId$).toBeDefined;
+    expect(contentDataFacade.selectedContentId$).toBeObservable;
+
+    contentDataFacade.selectedContentId$.subscribe(selectedId => {
+      expect(selectedId).toBeDefined();
+      expect(selectedId).toEqual('');
+    });
+  });
+
+  it('should allContentData$', () => {
+    contentDataFacade = TestBed.get(ContentDataFacade);
+
+    expect(contentDataFacade.allContentData$).toBeDefined;
+    expect(contentDataFacade.allContentData$).toBeObservable;
+
+    contentDataFacade.allContentData$.subscribe(allContentData => {
+      expect(allContentData).toBeDefined();
+      expect(allContentData.length).toEqual(1);
+    });
+  });
+
+  it('should selectedContentData$', () => {
+    contentDataFacade = TestBed.get(ContentDataFacade);
+
+    expect(contentDataFacade.selectedContentData$).toBeDefined;
+    expect(contentDataFacade.selectedContentData$).toBeObservable;
+
+    contentDataFacade.allContentData$.subscribe(contentData => {
+      expect(contentData).toBeDefined();
+      expect(contentData.length).toEqual(1);
+    });
+  });
+
+  it('should dispatch a RowItemSelected action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+    const service = TestBed.get(ContentDataService);
+    const subject = new ContentDataFacade(store, service);
+    const item = 'item';
+
+    subject.selectRowItem(item);
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(jasmine.any(RowItemSelected));
+  });
+
+  describe('grid Columns', () => {
+    it('should load gridColumns$ on ctor', () => {
+      contentDataFacade = TestBed.get(ContentDataFacade);
+
+      expect(contentDataFacade.gridColumns$).toBeDefined;
+
+      contentDataFacade.gridColumns$.pipe(take(1)).subscribe(columns => {
+        expect(columns).toBeDefined();
+      });
+    });
+  });
+
   describe('loadAll', () => {
     it('should dispatch a LoadContentData action', () => {
-      const fittingDataFilter: FittingDataFilter = {
-        searchWords: 'systemId',
-        startRecordIndex: 0,
-        productDisciplineID: 1,
-        recordCount: 1,
-        unitsOriginID: 1,
-        manufacturerID: 1
-      };
+      const fittingDataFilter: FittingDataFilter = <any>{};
 
       const service = TestBed.get(ContentDataService);
       const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
@@ -87,17 +149,6 @@ describe('ContentDataFacade', () => {
       const action = dispatchSpy.calls.first().args[0];
 
       expect(action).toEqual(jasmine.any(LoadContentData));
-    });
-  });
-
-  describe('grid Columns', () => {
-    it('should load gridColumns$ on ctor', () => {
-      contentDataFacade = TestBed.get(ContentDataFacade);
-      expect(contentDataFacade.gridColumns$).toBeDefined;
-
-      contentDataFacade.gridColumns$.subscribe(columns => {
-        expect(columns).toBeDefined();
-      });
     });
   });
 });
