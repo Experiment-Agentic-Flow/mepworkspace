@@ -1,22 +1,17 @@
-import { GridColumn } from './../models/grid-column.model';
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
-
-import { Store, MemoizedSelector } from '@ngrx/store';
+import { Store } from '@ngrx/store';
 import { ContentDataFacade } from './content-data.facade';
-
-import { contentDataQuery } from './content-data.selectors';
-import { LoadContentData, LoadGridColumns, RowItemSelected, OnAddNewBDItem } from './content-data.actions';
+import { LoadContentData, RowItemSelected } from './content-data.actions';
 import { ContentDataState, ContentDataPartialState } from './content-data.reducer';
-import { FittingDataFilter } from '@hcworkspace/content-data';
+import { FittingDataFilter, ContentDataService } from '@hcworkspace/content-data';
 import { of } from 'rxjs/internal/observable/of';
 
 describe('ContentDataFacade', () => {
   const initialState: ContentDataState = {
     list: [],
     showSearchResults: false,
-    loaded: false,
-    gridColumns: []
+    loaded: false
   };
 
   let contentDataFacade: ContentDataFacade = <any>{
@@ -36,8 +31,7 @@ describe('ContentDataFacade', () => {
       return of();
     },
     loadAll() {},
-    selectRowItem() {},
-    onAddNewBDItem() {}
+    selectRowItem() {}
   };
 
   let store: MockStore<ContentDataPartialState>;
@@ -109,7 +103,9 @@ describe('ContentDataFacade', () => {
 
   it('should dispatch a RowItemSelected action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-    const subject = new ContentDataFacade(store);
+
+    const service = TestBed.get(ContentDataService);
+    const subject = new ContentDataFacade(store, service);
     const item = 'item';
 
     subject.selectRowItem(item);
@@ -118,16 +114,25 @@ describe('ContentDataFacade', () => {
     expect(action).toEqual(jasmine.any(RowItemSelected));
   });
 
-  describe('select On Add BD Item', () => {
-    it('should dispatch a OnAddNewBDItem action', () => {
-      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-      const subject = new ContentDataFacade(store);
-      const item = 'item';
+  describe('loadAll', () => {
+    it('should dispatch a LoadContentData action', () => {
+      const fittingDataFilter: FittingDataFilter = {
+        searchWords: 'systemId',
+        startRecordIndex: 0,
+        productDisciplineID: 1,
+        recordCount: 1,
+        unitsOriginID: 1,
+        manufacturerID: 1
+      };
 
-      subject.onAddNewBDItem(item);
+      const service = TestBed.get(ContentDataService);
+      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+      const subject = new ContentDataFacade(store, service);
+
+      subject.loadAll(fittingDataFilter);
       const action = dispatchSpy.calls.first().args[0];
 
-      expect(action).toEqual(jasmine.any(OnAddNewBDItem));
+      expect(action).toEqual(jasmine.any(LoadContentData));
     });
   });
 });

@@ -11,7 +11,7 @@ import {
   TicksheetService,
   PicklistsFacade,
   TakeoffFacade,
-  TakeoffService,
+  TakeoffService
 } from '@hcworkspace/persist';
 import { ContentDataService } from '@hcworkspace/content-data';
 import { of, BehaviorSubject } from 'rxjs';
@@ -23,6 +23,7 @@ import { Component, Input } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { HotkeysService } from 'angular2-hotkeys';
 import { MockComponent } from 'ng-mocks';
+import { take } from 'rxjs/operators';
 
 @Component({ selector: 'mep-job-item', template: '' })
 class MepJobItemTestDoubleComponent {
@@ -42,7 +43,7 @@ class MepNewItemTestDoubleComponent {
 }
 
 @Component({ selector: 'mep-search-item', template: '' })
-class MepSearchItemTestDoubleComponent { }
+class MepSearchItemTestDoubleComponent {}
 
 @Component({ selector: 'mep-drawing-select', template: '' })
 class MepDrawingSelectTestDoubleComponent {
@@ -50,7 +51,7 @@ class MepDrawingSelectTestDoubleComponent {
 }
 
 @Component({ selector: 'mep-takeoffinstruct', template: '' })
-class MepTakeoffInstructTestDoubleComponent { }
+class MepTakeoffInstructTestDoubleComponent {}
 
 @Component({ selector: 'mep-drawing-scale', template: '' })
 class MepDrawingScaleTestDoubleComponent {
@@ -75,25 +76,17 @@ class TickSheetStub {
   getConfiguredMaterials(id) {
     return null;
   }
-  searchItemProvided(name) {
-    return null;
-  }
 }
 
-class SanitizerStub { }
+class SanitizerStub {}
 
 class ToolsStub {
-  buildSimpleCommand() { }
+  buildSimpleCommand() {}
   buildAddTakeoffCommand() {
     return { commandArgs: { takeoffId: 'takeoffId' } };
   }
-  newGuid() { }
+  newGuid() {}
 }
-
-class ContentDataServiceStub {
-
-}
-
 describe('TakeoffTicksheetComponent', () => {
   let estimatesStub: EstimatesFacade;
   let drawingsFacadeStub: DrawingsFacade;
@@ -103,7 +96,7 @@ describe('TakeoffTicksheetComponent', () => {
   let contentDataServiceStub: ContentDataService;
 
   const store: Store<any> = <any>{
-    select: () => { }
+    select: () => {}
   };
 
   estimatesStub = <any>{
@@ -120,12 +113,12 @@ describe('TakeoffTicksheetComponent', () => {
     loaded$: of(false),
     allTakeoff$: of([]),
     auditTrail$: of([]),
-    collapseTicksheetPanel(x: boolean) { },
+    collapseTicksheetPanel(x: boolean) {},
     isTicksheetCollapsed$: of(false)
   };
 
   logsFacadeStub = <any>{
-    saveLog() { }
+    saveLog() {}
   };
 
   takeoffServiceStub = <any>{
@@ -133,7 +126,10 @@ describe('TakeoffTicksheetComponent', () => {
   };
 
   contentDataServiceStub = <any>{
-    searchItemProvided: () => { }
+    searchItemProvided: () => {},
+    setSearchItemStatus: () => {},
+    setFittingEntryId: () => {},
+    fittingId$: of("123")
   };
 
   const mockAuditTrail = [
@@ -166,15 +162,16 @@ describe('TakeoffTicksheetComponent', () => {
     allPicklists$: of([]),
     takeoffPicklistId$: of({}),
     autoAssignedSize$: of([]),
-    unloadPricing() { },
-    loadPickListParts() { },
-    selectTakeoffPicklist() { },
-    resetSelectedPicklist() { },
+    unloadPricing() {},
+    loadPickListParts() {},
+    selectTakeoffPicklist() {},
+    resetSelectedPicklist() {},
     loadedFlatSystems$: of([]),
     allFlatSystems$: of([]),
     takeoffItemPricing$: of([]),
-    addCustomSize() { },
-    selectItemSize(val, idx) { }
+    addCustomSize() {},
+    selectItemSize(val, idx) {},
+    createNewBDItem(id){}
   };
 
   beforeEach(async(() => {
@@ -204,9 +201,9 @@ describe('TakeoffTicksheetComponent', () => {
         { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: DrawingsConfig, useValue: {} },
-        { provide: HotkeysService, useFactory: () => ({ add: () => { } }) },
+        { provide: HotkeysService, useFactory: () => ({ add: () => {} }) },
         { provide: TakeoffService, useValue: takeoffServiceStub },
-        { provide: ContentDataService, useValue: contentDataServiceStub }
+        { provide: ContentDataService, useFactory: () => contentDataServiceStub }
       ]
     }).compileComponents();
   }));
@@ -215,9 +212,11 @@ describe('TakeoffTicksheetComponent', () => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
 
-    const spy = spyOn(component, 'onCellPrepared').and.callFake(() => { });
+    const spy = spyOn(component, 'onCellPrepared').and.callFake(() => {});
     const spyisValidRecord = spyOn(component, 'isValidRecord').and.callFake(() => true);
-    const e = { data: { sizeId: '8x8x7', picklistId: '123', itemId: '123', systemId: '123', jobItem: false, isValid: false } };
+    const e = {
+      data: { sizeId: '8x8x7', picklistId: '123', itemId: '123', systemId: '123', jobItem: false, isValid: false }
+    };
     component.onCellPrepared(e);
     component.isValidRecord(e.data);
     expect(spy).toHaveBeenCalled();
@@ -226,7 +225,6 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
   it('should create', () => {
-
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
     component.activeAuditTrail = <any>mockAuditTrail;
@@ -247,7 +245,6 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
   it('should set isGridClicked false on click event outside of grid', () => {
-
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
     component.isGridClicked = true;
@@ -256,7 +253,6 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
   it('should set cancel pending edits on click event outside of grid', () => {
-
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
@@ -286,7 +282,7 @@ describe('TakeoffTicksheetComponent', () => {
     component.currentSizeOnEdit = { name: 'testSize', tag: true };
     const spySaveData = spyOn(component, 'saveData').and.callThrough();
     const spya = spyOn(component.loadingEvent, 'emit');
-    component.tickSheetDataGrid = <any>{ instance: { saveEditData() { }, cellValue() { } } };
+    component.tickSheetDataGrid = <any>{ instance: { saveEditData() {}, cellValue() {} } };
     component.onCancelCustomSize({});
     expect(component.gridNoTakeoff).toBe(true);
     expect(spySaveData).toHaveBeenCalled();
@@ -294,13 +290,12 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
   it('should handle keydown correctly', () => {
-
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
     const spySaveData = spyOn(component, 'cancelEdit').and.callThrough();
-    component.tickSheetDataGrid = <any>{ instance: { cancelEditData() { }, cellValue() { } } };
+    component.tickSheetDataGrid = <any>{ instance: { cancelEditData() {}, cellValue() {} } };
     var fakeEvent = {
-      preventDefault: function () { },
+      preventDefault: function() {},
       key: 'e'
     };
 
@@ -309,7 +304,6 @@ describe('TakeoffTicksheetComponent', () => {
     expect(spySaveData).toHaveBeenCalled();
     expect(fakeEvent.preventDefault).toHaveBeenCalled();
   });
-
 
   it('should lookup the fitting item to include the material name as part of the emitted data', done => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -378,20 +372,32 @@ describe('TakeoffTicksheetComponent', () => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
-    spyOn(component.ticksheetService, 'searchItemProvided').and.callThrough();
+
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    service.searchItemStatus$ = of(true);
+
+    const searchItemSpy = spyOn(service, 'searchItemProvided');
+    const setItemSpy = spyOn(service, 'setSearchItemStatus');
+
     component.createCustomItem('itemName', 'picklistId');
-    expect(component.ticksheetService.searchItemProvided).toHaveBeenCalled();
-    expect(component.searchVisible).toBeTruthy();
+
+    expect(searchItemSpy).toHaveBeenCalled();
+    expect(setItemSpy).toHaveBeenCalled();
+    expect(component.isSearchVisible$).toBeDefined();
+
+    let isVisible = false;
+    component.isSearchVisible$.subscribe(data => (isVisible = data));
+    expect(isVisible).toBeTruthy();
   });
 
   it('should select all input with focusInAction', () => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
     // Building out mock elements since the DevExtreme stuff is populated async
-    const mockParentEl = document.createElement("div");
-    const mockEl = document.createElement("input");
-    mockEl.className = "dx-texteditor-input";
-    mockEl.value = "testword";
+    const mockParentEl = document.createElement('div');
+    const mockEl = document.createElement('input');
+    mockEl.className = 'dx-texteditor-input';
+    mockEl.value = 'testword';
     mockParentEl.appendChild(mockEl);
 
     component.onFocusInAction({ element: mockParentEl });
@@ -453,7 +459,6 @@ describe('TakeoffTicksheetComponent', () => {
 
   describe('Takeoff instructions', () => {
     it('should display takeoff instructions once takeoff has been loaded and it has been determined there are no pre-existing takeoff items', async () => {
-
       const loaded$ = new BehaviorSubject(false);
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
       takeoffFacade.loaded$ = loaded$;
@@ -482,11 +487,9 @@ describe('TakeoffTicksheetComponent', () => {
         .map(e => e.injector.get(MepTakeoffInstructTestDoubleComponent))[0];
 
       expect(takeoffInstructionsStub).toBeDefined();
-
     });
 
     it('should NOT display takeoff instructions when takeoff already exists.', async () => {
-
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(false);
       takeoffFacade.allTakeoff$ = of(<any>[{}]);
@@ -541,7 +544,6 @@ describe('TakeoffTicksheetComponent', () => {
         .map(e => e.injector.get(MepDrawingScaleTestDoubleComponent))[0];
 
       expect(scaleInstructions).toBeDefined();
-
     });
 
     it('should NOT display scale instructions for physical drawings that have no scale in fullscreen takeoff', async () => {
@@ -563,7 +565,6 @@ describe('TakeoffTicksheetComponent', () => {
         .map(e => e.injector.get(MepDrawingScaleTestDoubleComponent))[0];
 
       expect(scaleInstructions).toBeUndefined();
-
     });
 
     it('should NOT display scale instructions for virtual drawings.', async () => {
@@ -587,12 +588,10 @@ describe('TakeoffTicksheetComponent', () => {
       expect(scaleInstructions).toBeUndefined();
     });
 
-
     it('should execute item size changed b', () => {
-
       class Stub {
-        dummy(p1) { }
-      };
+        dummy(p1) {}
+      }
 
       const mkc = new Stub();
       const mypy = spyOn(mkc, 'dummy');
@@ -610,12 +609,10 @@ describe('TakeoffTicksheetComponent', () => {
       expect(spy).toHaveBeenCalled();
     });
 
-
     it('should execute item size changed', () => {
-
       class Stub {
-        dummy(p1) { }
-      };
+        dummy(p1) {}
+      }
 
       const mkc = new Stub();
       const mypy = spyOn(mkc, 'dummy');
@@ -644,23 +641,6 @@ describe('TakeoffTicksheetComponent', () => {
       expect(spy).toHaveBeenCalled();
     });
 
-    it('should cancel search', () => {
-
-      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.searchCancelItem({});
-      expect(component.searchVisible).toBe(false);
-    });
-
-    it('should search create new item', () => {
-      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.searchCreateNewItem({});
-      expect(component.searchVisible).toBe(false);
-    });
-
     it('should emit on scale change', () => {
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
@@ -668,7 +648,7 @@ describe('TakeoffTicksheetComponent', () => {
       const spy = spyOn(component.scaleChangedEvent, 'emit');
       component.onScaleChangedEvent({});
       expect(spy).toHaveBeenCalled();
-    })
+    });
 
     it('should emit on scale calibrate', () => {
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -686,7 +666,7 @@ describe('TakeoffTicksheetComponent', () => {
       const spy = spyOn(component.cancelCalibrateScaleEvent, 'emit');
       component.onCancelCalibrateScaleEvent();
       expect(spy).toHaveBeenCalled();
-    })
+    });
 
     it('should emit on calibrate', () => {
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -695,14 +675,13 @@ describe('TakeoffTicksheetComponent', () => {
       const spy = spyOn(component.calibrateKnownLengthChangedEvent, 'emit');
       component.onCalibrateKnownLengthChangedEvent({});
       expect(spy).toHaveBeenCalled();
-
-    })
+    });
 
     it('should set editing to true', () => {
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      component.rowClicked({ component: { editRow() { } }, rowType: {} });
+      component.rowClicked({ component: { editRow() {} }, rowType: {} });
       expect(component.isGridClicked).toBe(true);
     });
 
@@ -744,7 +723,8 @@ describe('TakeoffTicksheetComponent', () => {
       await testFixture.whenStable();
 
       const drawingSelect = testFixture.debugElement
-        .query(By.directive(DrawingSelectComponent)).injector.get(DrawingSelectComponent);
+        .query(By.directive(DrawingSelectComponent))
+        .injector.get(DrawingSelectComponent);
 
       expect(drawingSelect.manageDrawings).toBeTruthy();
     });
@@ -764,7 +744,9 @@ describe('TakeoffTicksheetComponent', () => {
       testFixture.detectChanges();
       await testFixture.whenStable();
 
-      const drawingSelect = testFixture.debugElement.query(By.directive(DrawingSelectComponent)).injector.get(DrawingSelectComponent);
+      const drawingSelect = testFixture.debugElement
+        .query(By.directive(DrawingSelectComponent))
+        .injector.get(DrawingSelectComponent);
 
       expect(drawingSelect.manageDrawings).toBeFalsy();
     });
@@ -784,16 +766,16 @@ describe('TakeoffTicksheetComponent', () => {
       testFixture.detectChanges();
       await testFixture.whenStable();
 
-      const drawingSelect = testFixture.debugElement.query(By.directive(DrawingSelectComponent)).injector.get(DrawingSelectComponent);
+      const drawingSelect = testFixture.debugElement
+        .query(By.directive(DrawingSelectComponent))
+        .injector.get(DrawingSelectComponent);
 
       expect(drawingSelect.manageDrawings).toBeFalsy();
     });
   });
 
   describe('showUploadDrawing$', () => {
-
     it('should emit true if the no drawing option has NO take off and the ticksheet is used in full screen mode', async () => {
-
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(true);
       takeoffFacade.allTakeoff$ = of(<any>[{ groupId: 'drawing-id' }]);
@@ -807,7 +789,7 @@ describe('TakeoffTicksheetComponent', () => {
       estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
 
       const takeoffService: TakeoffService = TestBed.get(TakeoffService);
-      takeoffService.getAllTakeoffByDrawingId = jasmine.createSpy("getAllTakeoffByDrawingId").and.returnValue(of([]));
+      takeoffService.getAllTakeoffByDrawingId = jasmine.createSpy('getAllTakeoffByDrawingId').and.returnValue(of([]));
 
       const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
       testFixture.componentInstance.enableOST = false; // full screen take off
@@ -816,14 +798,12 @@ describe('TakeoffTicksheetComponent', () => {
 
       const emits: boolean[] = [];
 
-      testFixture.componentInstance.showUploadDrawing$.subscribe((value) => emits.push(value));
+      testFixture.componentInstance.showUploadDrawing$.subscribe(value => emits.push(value));
 
       expect(emits[0]).toBeTruthy();
-
     });
 
     it('should emit true if the no drawing option has take off and the ticksheet is used in OST mode', async () => {
-
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(true);
       takeoffFacade.allTakeoff$ = of(<any>[{ groupId: 'estimate-id' }]);
@@ -837,7 +817,9 @@ describe('TakeoffTicksheetComponent', () => {
       estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
 
       const takeoffService: TakeoffService = TestBed.get(TakeoffService);
-      takeoffService.getAllTakeoffByDrawingId = jasmine.createSpy("getAllTakeoffByDrawingId").and.returnValue(of([{ groupId: 'estimate-id' }]));
+      takeoffService.getAllTakeoffByDrawingId = jasmine
+        .createSpy('getAllTakeoffByDrawingId')
+        .and.returnValue(of([{ groupId: 'estimate-id' }]));
 
       const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
       testFixture.componentInstance.enableOST = true;
@@ -846,14 +828,12 @@ describe('TakeoffTicksheetComponent', () => {
 
       const emits: boolean[] = [];
 
-      testFixture.componentInstance.showUploadDrawing$.subscribe((value) => emits.push(value));
+      testFixture.componentInstance.showUploadDrawing$.subscribe(value => emits.push(value));
 
       expect(emits[0]).toBeTruthy();
-
     });
 
     it('should emit false if the no drawing option has take off and the ticksheet is used in full screen mode', async () => {
-
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(true);
       takeoffFacade.allTakeoff$ = of(<any>[{ groupId: 'estimate-id' }]);
@@ -867,7 +847,9 @@ describe('TakeoffTicksheetComponent', () => {
       estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
 
       const takeoffService: TakeoffService = TestBed.get(TakeoffService);
-      takeoffService.getAllTakeoffByDrawingId = jasmine.createSpy("getAllTakeoffByDrawingId").and.returnValue(of([{ groupId: 'estimate-id' }]));
+      takeoffService.getAllTakeoffByDrawingId = jasmine
+        .createSpy('getAllTakeoffByDrawingId')
+        .and.returnValue(of([{ groupId: 'estimate-id' }]));
 
       const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
       testFixture.componentInstance.enableOST = false; // full screen take off
@@ -876,7 +858,7 @@ describe('TakeoffTicksheetComponent', () => {
 
       const emits: boolean[] = [];
 
-      testFixture.componentInstance.showUploadDrawing$.subscribe((value) => emits.push(value));
+      testFixture.componentInstance.showUploadDrawing$.subscribe(value => emits.push(value));
 
       expect(emits[0]).toBeFalsy();
     });
@@ -905,16 +887,14 @@ describe('TakeoffTicksheetComponent', () => {
       await testFixture.whenStable();
 
       const emits: boolean[] = [];
-      testFixture.componentInstance.showUploadDrawing$.subscribe((value) => emits.push(value));
+      testFixture.componentInstance.showUploadDrawing$.subscribe(value => emits.push(value));
       expect(emits[0]).toBeTruthy();
 
       response = of([{}]);
       takeoffFacade.allTakeoff$.next([{}]);
 
       expect(emits[1]).toBeFalsy();
-      expect(emits.length).toBe(2)
-
+      expect(emits.length).toBe(2);
     });
   });
-
 });
