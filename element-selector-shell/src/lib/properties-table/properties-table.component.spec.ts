@@ -32,17 +32,33 @@ import {
 } from '@contentselectorworkspacenew/es/util';
 import { Property } from 'libs/shared/data-access-msds/src/lib/models/property';
 import { dispatch } from 'rxjs/internal/observable/pairs';
-import { QueryList } from '@angular/core';
-import { TOO_MANY_REQUESTS } from 'http-status-codes';
 
 describe('PropertiesTableComponent', () => {
   let component: PropertiesTableComponent;
   let fixture: ComponentFixture<PropertiesTableComponent>;
 
-  const testProperties: Property[] = [
+  const propertiesMock: Property[] = [
     { propertyName: 'Type' },
     { propertyName: 'Diameter1' },
     { propertyName: 'Diameter2' }
+  ];
+
+  const itmesMock: SelectableItem[] = [
+    {
+      displayValue: 'Type',
+      value: 'type',
+      measureUnit: MeasureUnit.none
+    },
+    {
+      displayValue: 'DN 12',
+      value: 'DN12',
+      measureUnit: MeasureUnit.DN
+    },
+    {
+      displayValue: 'DN 10',
+      value: 'DN10',
+      measureUnit: MeasureUnit.DN
+    }
   ];
 
   const itemMock: SelectableItem = {
@@ -89,7 +105,7 @@ describe('PropertiesTableComponent', () => {
     fixture = TestBed.createComponent(PropertiesTableComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    component.properties = testProperties;
+    component.properties = propertiesMock;
   });
 
   afterEach(() => {
@@ -312,19 +328,19 @@ describe('PropertiesTableComponent', () => {
 
   using
     .cases(
-      //selected item is undefined
+      // selected item is undefined
       [
         { value: undefined, property: 'None' },
         { value: itemMock, property: 'Type' },
         { isDeselect: false, selectedItem: itemMock }
       ],
-      //selected item is not the same
+      // selected item is not the same
       [
         { value: { ...itemMock, value: 'Test' } },
         { value: itemMock, property: 'Type' },
         { isDeselect: false, selectedItem: itemMock }
       ],
-      //item is deselected
+      // item is deselected
       [
         { value: itemMock, property: 'Type' },
         { value: itemMock, property: 'Type' },
@@ -353,4 +369,151 @@ describe('PropertiesTableComponent', () => {
         expect(component.isDeselection).toEqual(expectedResult.isDeselect);
       }
     );
+
+  using
+    .cases(
+      // all properties are selected
+      [
+        [
+          {
+            item: itmesMock[0],
+            prop: propertiesMock[0]
+          },
+          {
+            item: itmesMock[1],
+            prop: propertiesMock[1]
+          },
+          {
+            item: itmesMock[2],
+            prop: propertiesMock[2]
+          }
+        ],
+        0
+      ],
+      [
+        [
+          {
+            item: itmesMock[0],
+            prop: propertiesMock[0]
+          },
+          {
+            item: itmesMock[1],
+            prop: propertiesMock[1]
+          },
+          {
+            item: undefined,
+            prop: propertiesMock[2]
+          }
+        ],
+        1
+      ]
+    )
+    .it(
+      'test if all properties are selected',
+      (selectedProps, expectedResult) => {
+        component.properties = propertiesMock;
+        for (const property of selectedProps) {
+          component.selectedItems[property.prop.propertyName] = property.item;
+        }
+        spyOn((component as any).storeTrimbleId, 'dispatch');
+        spyOn(
+          component as any,
+          'checkIfAllPropertiesAreSelected'
+        ).and.callThrough();
+
+        (component as any).checkIfAllPropertiesAreSelected();
+
+        expect((component as any).storeTrimbleId.dispatch).toHaveBeenCalled();
+        expect(component.unselectedProperties.length).toEqual(expectedResult);
+      }
+    );
+
+  using.cases([0], [1], [2]).it('test on enter press', itemsLeft => {
+    component.isDeselection = true;
+    spyOn(component as any, 'hasOneItemLeft').and.returnValue(itemsLeft === 1);
+    const elementMock = document.createElement('input');
+    elementMock.focus();
+    spyOn(document.activeElement as HTMLElement, 'blur');
+
+    component.onEnterPress(0);
+
+    expect((document.activeElement as HTMLElement).blur).toHaveBeenCalledTimes(
+      itemsLeft === 1 ? 1 : 0
+    );
+    expect(component.isDeselection).toEqual(itemsLeft !== 1);
+  });
+
+  using
+    .cases(
+      [{ event: { type: 'keyup' }, value: 'Flex Pipe' }],
+      [{ event: { type: 'keydown' }, value: 'Flex Pipe' }]
+    )
+    .it('test if selection is removed', event => {
+      spyOn(component as any, 'selectDeselectElement');
+      spyOn(component as any, 'passFocus');
+      const propName = 'Type';
+
+      component.onRemove(event, propName, 0);
+
+      expect((component as any).selectDeselectElement).toHaveBeenCalledWith(
+        component.selectedItems[propName],
+        propName
+      );
+      expect(component.searchValuesMap[propName]).toEqual(event.value);
+      expect(component.passFocus).toHaveBeenCalledTimes(
+        event.event.type === 'keyup' ? 1 : 0
+      );
+    });
+
+  using
+    .cases(
+      [
+        {
+          event: { keyCode: 38 },
+          element: { nextElementSibling: { focus: () => {} } }
+        },
+        1
+      ],
+      [
+        {
+          event: { keyCode: 40 },
+          element: { nextElementSibling: { focus: () => {} } }
+        },
+        1
+      ],
+      [
+        {
+          event: { keyCode: undefined },
+          element: { nextElementSibling: { focus: () => {} } }
+        },
+        0
+      ]
+    )
+    .it('test key down event handler', (event, expectedResult) => {
+      spyOn(event.element.nextElementSibling, 'focus');
+
+      component.keyDownEvent(event);
+
+      expect(event.element.nextElementSibling.focus).toHaveBeenCalledTimes(
+        expectedResult
+      );
+    });
+
+  using
+    .cases(
+      [{ items: { length: 0 }, noDataText: 'No results' }, true],
+      [{ items: { length: 1 }, noDataText: 'No results' }, false],
+      [{ items: { length: 0 }, noDataText: 'No productline selected' }, false],
+      [undefined, false]
+    )
+    .it('test if no results are displayed', (listComponent, expectedResult) => {
+      spyOn(component as any, 'getListComponent').and.returnValue(
+        listComponent
+      );
+      spyOn(component, 'noResultsDisplayed').and.callThrough();
+
+      const result = component.noResultsDisplayed(0);
+
+      expect(result).toEqual(expectedResult);
+    });
 });
