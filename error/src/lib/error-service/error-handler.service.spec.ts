@@ -100,5 +100,5 @@ describe('ErrorHandlerService', () => {
         service.handleError(value);
         const spy = spyOn(service.keyError, 'next').and.callThrough();
         expect(spy).toHaveBeenCalledTimes(0);
-      })
+      });
 });
