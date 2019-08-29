@@ -108,7 +108,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   showScaleInstructions$ = this.contentDataService.showScaleInstructions$(true);
 
   collapseVisible = true;
-  objectToSave: TakeoffViewModel;
+  // objectToSave: TakeoffViewModel;
   constructor(
     private settingsService: SettingsService,
     private toolsService: ToolsService,
@@ -288,51 +288,71 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   createTakeoffSaveObject(drawingId, objects, event): TakeoffViewModel {
-    //devnote: set the quantity on the audittrail record since canvas changes haven't filled it in yet
-    this.objectToSave.secondaryPayload.quantity = event.data.groupCount.countedLength === 0 ? this.roundTo(event.data.groupCount.countedCount, 2) : this.roundTo(event.data.groupCount.countedLength, 2);
 
     const objectGroupId = objects[0].groupId;
     const rawShapes = this.extractRawShape(objects);
-    this.objectToSave = {
+
+    const objectToSave: TakeoffViewModel = {
       groupId: drawingId,
       itemId: objectGroupId,
       auditType: 'composite',
-      primaryPayload: rawShapes,
-      secondaryPayload: this.objectToSave.secondaryPayload
+      primaryPayload: rawShapes
     };
-    return this.objectToSave;
+
+    //devnote: set the quantity on the audittrail record since canvas changes haven't filled it in yet
+    // objectToSave.secondaryPayload.quantity = parseFloat(event.data.groupCount.countedLength === 0 ? this.roundTo(event.data.groupCount.countedCount, 2) : this.roundTo(event.data.groupCount.countedLength, 2));
+
+    return objectToSave;
   }
 
-  roundTo(n, digits) {
-    let negative = false;
-    if (!digits) {
-      digits = 0;
-    }
-    if (n < 0) {
-      negative = true;
-      n = n * -1;
-    }
-    const multiplicator = Math.pow(10, digits);
-    n = parseFloat((n * multiplicator).toFixed(11));
-    n = (Math.round(n) / multiplicator).toFixed(digits);
-    if (negative) {
-      n = (n * -1).toFixed(digits);
-    }
-    return n;
-  }
+  // roundTo(n, digits) {
+  //   let negative = false;
+  //   if (!digits) {
+  //     digits = 0;
+  //   }
+  //   if (n < 0) {
+  //     negative = true;
+  //     n = n * -1;
+  //   }
+  //   const multiplicator = Math.pow(10, digits);
+  //   n = parseFloat((n * multiplicator).toFixed(11));
+  //   n = (Math.round(n) / multiplicator).toFixed(digits);
+  //   if (negative) {
+  //     n = (n * -1).toFixed(digits);
+  //   }
+  //   return n;
+  // }
 
   onTicksheetDataEvent(event: any) {
-    this.objectToSave = {
+
+    const objectToSave: TakeoffViewModel = {
       groupId: this.activeDrawing.id,
       itemId: event.id,
       auditType: 'composite',
       primaryPayload: null,
       secondaryPayload: event
     };
-    this.objectToSave.secondaryPayload.drawingName = this.activeDrawing.name;
-    if (event.quantity !== 0 || event.userQuantityEdit && event.sortOrder !== this.sortDate) {
-      this.takeoffFacade.saveTakeoff(this.objectToSave, null);
-    }
+    objectToSave.secondaryPayload.drawingName = this.activeDrawing.name;
+
+    this.takeoffFacade.saveTakeoff(objectToSave, null);
+  }
+
+
+  compareDate(date1: Date, date2: Date) {
+    // With Date object we can compare dates them using the >, <, <= or >=.
+    // The ==, !=, ===, and !== operators require to use date.getTime(),
+    // so we need to create a new instance of Date with 'new Date()'
+    let d1 = new Date(date1); let d2 = new Date(date2);
+
+    // Check if the dates are equal
+    let same = d1.getTime() === d2.getTime();
+    if (same) return 0;
+
+    // Check if the first is greater than second
+    if (d1 > d2) return 1;
+
+    // Check if the first is less than second
+    if (d1 < d2) return -1;
   }
 
   setPrimaryPayload(itemId) {
@@ -512,7 +532,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     this.currentRotation = this.activeDrawing.rotation;
   }
 
-  processCommandRequest(request: CanvasCommandRequest){
+  processCommandRequest(request: CanvasCommandRequest) {
     let command = null;
 
     switch (request.command) {
@@ -533,7 +553,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         break;
     }
 
-    if(command)
+    if (command)
       this.setActiveCommand(command, request.message);
 
   }
