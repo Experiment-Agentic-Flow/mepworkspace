@@ -27,7 +27,7 @@ export class FiltersComponent implements OnInit {
     const diametersSet = new Set<string>();
     console.log(this.categories[0]);
     this.dataService
-      .getManufacturersAndProductLines('Piping', this.categories[0])
+      .getManufacturersAndProductLines('Piping', this.categories)
       .subscribe(data => {
         this.manufacturers = data;
         console.log(data);

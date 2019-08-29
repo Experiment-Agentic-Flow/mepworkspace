@@ -32,7 +32,7 @@ export class ProductListComponent implements OnInit {
 
   getManufacturers() {
     this.dataService
-      .getManufacturersAndProductLines('Piping', this.categories[0])
+      .getManufacturersAndProductLines('Piping', this.categories)
       .subscribe(data => {
         this.manufacturersList = data;
         console.log(data);
@@ -42,66 +42,77 @@ export class ProductListComponent implements OnInit {
    * Gets entities
    */
   getEntities() {
-    this.dataService.getProductList(this.categories, '').subscribe(result => {
-      this.cachedEntities = new Array<Product>();
-      result.forEach((element: any) => {
-        const imageUrl = this.dataService.getJsonProperty(element, util.image);
-        let manufacturer = null;
-        if (this.manufacturersList && this.manufacturersList.length > 0) {
-          manufacturer = this.manufacturersList.find(
-            e =>
-              e.id ===
-              this.dataService.getJsonProperty(element, util.readManufacturerId)
+    const manufacturersIds = this.manufacturersList.map(m => m.id);
+    this.dataService
+      .getProductList(this.categories, manufacturersIds)
+      .subscribe(result => {
+        this.cachedEntities = new Array<Product>();
+        result.forEach((element: any) => {
+          const imageUrl = this.dataService.getJsonProperty(
+            element,
+            util.image
           );
-        }
-        const entity: Product = {
-          category: this.dataService.getJsonProperty(
-            element,
-            util.readCatalogType
-          ),
-          manufacturerId: this.dataService.getJsonProperty(
-            element,
-            util.readManufacturerId
-          ),
-          manufacturerName: manufacturer ? manufacturer.name : this.noPropValue,
-          productLineId: this.stringEmpty,
-          id: this.dataService.getJsonProperty(element, util.readId),
-          name: this.stringEmpty,
-          diameter1Description: this.dataService.getJsonProperty(
-            element,
-            util.readD1Description
-          ),
-          diameter1: +this.dataService.getJsonProperty(element, util.readD1),
-          valveAngle: this.dataService.getJsonProperty(
-            element,
-            util.readValveAngle
-          ),
-          pressureStage: this.dataService.getJsonProperty(
-            element,
-            util.readPressureStage
-          ),
-          image: imageUrl !== this.noPropValue ? imageUrl : util.noImage,
-          maximumPressureDifference: this.dataService.getJsonProperty(
-            element,
-            util.readMaxPressureDiff
-          ),
-          minimumMediumTemperature: this.dataService.getJsonProperty(
-            element,
-            util.readMinTem
-          ),
-          maximumMediumTemperature: this.dataService.getJsonProperty(
-            element,
-            util.readMaxTem
-          ),
-          articleNumber: this.dataService.getJsonProperty(
-            element,
-            util.readArticleNumber
-          ),
-          gtin: this.dataService.getJsonProperty(element, util.readGTIN)
-        };
-        this.cachedEntities.push(entity);
+          let manufacturer = null;
+          if (this.manufacturersList && this.manufacturersList.length > 0) {
+            manufacturer = this.manufacturersList.find(
+              e =>
+                e.id ===
+                this.dataService.getJsonProperty(
+                  element,
+                  util.readManufacturerId
+                )
+            );
+          }
+          const entity: Product = {
+            category: this.dataService.getJsonProperty(
+              element,
+              util.readCatalogType
+            ),
+            manufacturerId: this.dataService.getJsonProperty(
+              element,
+              util.readManufacturerId
+            ),
+            manufacturerName: manufacturer
+              ? manufacturer.name
+              : this.noPropValue,
+            productLineId: this.stringEmpty,
+            id: this.dataService.getJsonProperty(element, util.readId),
+            name: this.stringEmpty,
+            diameter1Description: this.dataService.getJsonProperty(
+              element,
+              util.readD1Description
+            ),
+            diameter1: +this.dataService.getJsonProperty(element, util.readD1),
+            valveAngle: this.dataService.getJsonProperty(
+              element,
+              util.readValveAngle
+            ),
+            pressureStage: this.dataService.getJsonProperty(
+              element,
+              util.readPressureStage
+            ),
+            image: imageUrl !== this.noPropValue ? imageUrl : util.noImage,
+            maximumPressureDifference: this.dataService.getJsonProperty(
+              element,
+              util.readMaxPressureDiff
+            ),
+            minimumMediumTemperature: this.dataService.getJsonProperty(
+              element,
+              util.readMinTem
+            ),
+            maximumMediumTemperature: this.dataService.getJsonProperty(
+              element,
+              util.readMaxTem
+            ),
+            articleNumber: this.dataService.getJsonProperty(
+              element,
+              util.readArticleNumber
+            ),
+            gtin: this.dataService.getJsonProperty(element, util.readGTIN)
+          };
+          this.cachedEntities.push(entity);
+        });
+        console.log(this.cachedEntities);
       });
-      console.log(this.cachedEntities);
-    });
   }
 }
