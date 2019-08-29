@@ -6,6 +6,7 @@ import { LuckinsSearchService } from './luckins-search.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { FittingDataFilter, GridColumn } from '@hcworkspace/content-data';
 import { LuckinsConfig } from '../config/luckins.config';
+import { take } from 'rxjs/operators';
 
 const config: LuckinsConfig = <any>{};
 
@@ -26,7 +27,7 @@ describe('LuckinsSearchService', () => {
     const service: LuckinsSearchService = TestBed.get(LuckinsSearchService);
     const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
 
-    config.luckinsURI = 'https://dev-services.trimbleplatform.ninja/luckinsservice';
+    config.luckinsURI = 'https://dev-serviceSTest/luckins/test';
 
     const dataFilter: FittingDataFilter = {
       manufacturerID: 888,
@@ -54,7 +55,7 @@ describe('LuckinsSearchService', () => {
     expect(result).toBeTruthy();
 
     let columns: GridColumn[] = [];
-    result.subscribe(c => (columns = c));
+    result.pipe(take(1)).subscribe(c => (columns = c));
 
     expect(columns).toBeDefined;
     expect(columns.length).toEqual(6);

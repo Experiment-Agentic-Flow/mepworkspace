@@ -6,6 +6,7 @@ import { GridColumn } from '@hcworkspace/content-data';
 import { NxModule } from '@nrwl/nx';
 import { StoreModule } from '@ngrx/store';
 import { LogsFacade } from '@hcworkspace/logger';
+import { take } from 'rxjs/operators';
 
 describe('TicksheetService', () => {
   beforeEach(() =>
@@ -27,7 +28,7 @@ describe('TicksheetService', () => {
     expect(result).toBeTruthy();
 
     let columns: GridColumn[] = [];
-    result.subscribe(c => (columns = c));
+    result.pipe(take(1)).subscribe(c => (columns = c));
 
     expect(columns).toBeDefined;
     expect(columns.length).toEqual(9);
