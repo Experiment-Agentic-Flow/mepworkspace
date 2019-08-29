@@ -8,7 +8,6 @@ import { Manufacturer } from '@contentselectorworkspacenew/shared/data-access-ms
 import { Store, select } from '@ngrx/store';
 import { Subscription } from 'rxjs';
 import * as fromESShellAction from './../+state/es-shell.actions';
-import { map } from 'rxjs/operators';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { HttpErrorResponse } from '@angular/common/http';
 import { NO_CONTENT } from 'http-status-codes';
@@ -27,13 +26,15 @@ export class TreeViewComponent implements OnInit, OnDestroy {
   readonly unspecifiedManufacturerName = 'Unspecified';
   readonly genericManufacturerName = 'Generic';
   noContentWarning: Subscription;
-  noDataErrorResponse: HttpErrorResponse = new HttpErrorResponse({ status: NO_CONTENT });
+  noDataErrorResponse: HttpErrorResponse = new HttpErrorResponse({
+    status: NO_CONTENT
+  });
 
   constructor(
     private readonly productsStore: Store<fromESState.TreeViewState>,
     private readonly handlerService: ErrorHandlerService,
     private readonly filtersStore: Store<fromESState.FiltersState>
-  ) { }
+  ) {}
 
   /**
    * on init
@@ -43,18 +44,23 @@ export class TreeViewComponent implements OnInit, OnDestroy {
     this.manufacturersSubscription = this.productsStore
       .pipe(select(fromESState.getManufacturers))
       .subscribe(data => {
-        data.manufacturers.forEach(manufacturer =>
+        data.manufacturers.forEach(manufacturer => {
           manufacturer.productLineList.sort((x, y) => {
             return x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
               ? -1
               : x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
-                ? 1
-                : 0;
-          })
-        );
+              ? 1
+              : 0;
+          });
+          manufacturer.productLineList.forEach(productLine => {
+            productLine.tags = manufacturer.name;
+          });
+        });
         this.manufacturers = data.manufacturers;
         this.manufacturers = this.placeGenericManufacturer(this.manufacturers);
-        data.noContent ? this.handlerService.noDataError() : this.handlerService.noDisplayDataWarning();
+        data.noContent
+          ? this.handlerService.noDataError()
+          : this.handlerService.noDisplayDataWarning();
       });
 
     this.loadingScreenSubscription = this.productsStore
@@ -84,6 +90,7 @@ export class TreeViewComponent implements OnInit, OnDestroy {
    * @param event:any
    */
   selectItem(event) {
+    console.log(event);
     const itemData = event.itemData;
     if (!itemData.productLineList) {
       this.selectedProductLineId =
@@ -116,12 +123,12 @@ export class TreeViewComponent implements OnInit, OnDestroy {
         return x.name === this.unspecifiedManufacturerName
           ? -1
           : y.name === this.unspecifiedManufacturerName
-            ? 1
-            : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
-              ? -1
-              : x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
-                ? 1
-                : 0;
+          ? 1
+          : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
+          ? -1
+          : x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
+          ? 1
+          : 0;
       });
       if (manufacturers[0].name === this.unspecifiedManufacturerName) {
         manufacturers[0].name = this.genericManufacturerName;
