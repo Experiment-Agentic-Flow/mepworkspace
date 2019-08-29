@@ -6,11 +6,10 @@ import {
   async,
   ComponentFixture,
   TestBed,
-  fakeAsync,
-  tick
+  fakeAsync
 } from '@angular/core/testing';
 import { PropertiesTableComponent } from './properties-table.component';
-import { of, pipe } from 'rxjs';
+import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { TranslateModule } from '@ngx-translate/core';
 import {
@@ -19,10 +18,8 @@ import {
   DxTooltipModule,
   DxListComponent
 } from 'devextreme-angular';
-import { By } from '@angular/platform-browser';
 import { using } from 'jasmine-test-cases';
 
-import * as util from '@contentselectorworkspacenew/es/util';
 import { UtilsService } from 'libs/es/util/src/lib/utils-service';
 import { SharedLoadingScreenModule } from 'libs/shared/loading-screen/src/lib/shared-loading-screen.module';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -31,7 +28,7 @@ import {
   SelectableItem
 } from '@contentselectorworkspacenew/es/util';
 import { Property } from 'libs/shared/data-access-msds/src/lib/models/property';
-import { dispatch } from 'rxjs/internal/observable/pairs';
+import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 
 describe('PropertiesTableComponent', () => {
   let component: PropertiesTableComponent;
@@ -97,7 +94,11 @@ describe('PropertiesTableComponent', () => {
         HttpClientTestingModule
       ],
       declarations: [PropertiesTableComponent],
-      providers: [{ provide: Store, useValue: storeMock }, UtilsService]
+      providers: [
+        { provide: Store, useValue: storeMock },
+        UtilsService,
+        ErrorHandlerService
+      ]
     }).compileComponents();
   }));
 
@@ -133,22 +134,6 @@ describe('PropertiesTableComponent', () => {
       prop.propertyName
     );
   });
-
-  it('test pass focus', fakeAsync(() => {
-    // const index = 0;
-    // console.log(fixture.debugElement.query(By.css('#text-box' + index)));
-    // textBox = Object.assign(
-    //   fixture.debugElement.query(By.css('#text-box' + index)).nativeElement
-    // );
-    // spyOn(textBox, 'focus');
-    // component.passFocus(index);
-    // jasmine.clock().tick(11);
-    // fixture.detectChanges();
-    // expect(textBox.focus).toHaveBeenCalled();
-    // fixture.whenStable().then(() => {
-    //   expect(textBox.focus).toHaveBeenCalled();
-    // });
-  }));
 
   it('test reset data and Trimble id', () => {
     spyOn((component as any).storeTrimbleId, 'dispatch');
