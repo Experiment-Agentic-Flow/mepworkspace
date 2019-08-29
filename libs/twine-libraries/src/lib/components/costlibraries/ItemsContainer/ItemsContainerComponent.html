@@ -32,7 +32,8 @@
             (itemAdded)="onItemAdded($event)"
             (itemDeleted)="onItemDeleted($event)"
             (itemDuplicated)="onItemDuplicated($event)"></item-row-container>
-        <!-- itemSize matches row height (collapsed, in pixels) -->
+        <!-- itemSize matches row height (collapsed, in pixels); 
+            seems SystemlevelTablesComponent's scroll bar trick doesn't work w/ the viewport -->
         <cdk-virtual-scroll-viewport 
             [class.d-none]="expanded.isExpanded"
             itemSize="64"
