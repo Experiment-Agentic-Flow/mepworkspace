@@ -79,11 +79,8 @@
               "buildOptimizer": true
             },
             "prod": { 
+              "index": "apps/hcui/src/index.prod.html",
               "fileReplacements": [
-                {
-                  "replace": "apps/hcui/src/index.html",
-                  "with": "apps/hcui/src/index.prod.html"
-                },
                 {
                   "replace": "apps/hcui/src/environments/environment.ts",
                   "with": "apps/hcui/src/environments/environment.prod.ts"
