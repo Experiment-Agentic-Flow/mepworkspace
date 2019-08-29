@@ -55,7 +55,9 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
   isDeselection: boolean;
   searchValuesMap: { [property: string]: string } = {};
   noContentWarning: Subscription;
-  noDataErrorResponse: HttpErrorResponse = new HttpErrorResponse({ status: NO_CONTENT });
+  noDataErrorResponse: HttpErrorResponse = new HttpErrorResponse({
+    status: NO_CONTENT
+  });
   readonly totalColumnsNumberRef = 3;
 
   readonly noPropValue = '-';
@@ -82,7 +84,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
     private storeTrimbleId: Store<fromESState.TrimbleIdState>,
     private readonly handlerService: ErrorHandlerService,
     private service: DataAccessMsdsService
-  ) { }
+  ) {}
 
   ngOnInit() {
     this.selectablePropertiesSubscription = this.storeSelectableProperties
@@ -92,7 +94,9 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
         this.selectableProperties = data.selectablePropertiesContent;
         this.dataLists = data.components;
         this.resetDataAndTrimbleId();
-        data.noContent ? this.handlerService.noDataError() : this.handlerService.noDisplayDataWarning();
+        data.noContent
+          ? this.handlerService.noDataError()
+          : this.handlerService.noDisplayDataWarning();
       });
 
     this.loadingScreenSubscription = this.storeSelectableProperties
@@ -253,7 +257,7 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
     if (
       this.selectedItems[this.selectedItem.property] &&
       this.selectedItems[this.selectedItem.property].value ===
-      this.selectedItem.value.value
+        this.selectedItem.value.value
     ) {
       this.isDeselection = true;
       this.selectedItems[this.selectedItem.property].value = undefined;
@@ -278,9 +282,9 @@ export class PropertiesTableComponent implements OnInit, OnDestroy {
       if (
         this.selectedItems[selectableProperty.propertyName] !== undefined &&
         this.selectedItems[selectableProperty.propertyName].value !==
-        undefined &&
+          undefined &&
         this.selectedItems[selectableProperty.propertyName].value !==
-        this.emptyString
+          this.emptyString
       ) {
         this.keepOnlySelectedOptionInSet(selectableProperty.propertyName);
         this.selectedProperties.push(selectableProperty.propertyName);

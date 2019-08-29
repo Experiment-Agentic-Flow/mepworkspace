@@ -16,7 +16,7 @@ export class TreeViewDirective {
   private readonly stringEmpty: string = '';
   private readonly className = 'selected-tree-item';
 
-  constructor() { }
+  constructor() {}
 
   @HostListener('onItemClick', ['$event']) onItemClick(event) {
     if (this.treeView) {
@@ -40,14 +40,14 @@ export class TreeViewDirective {
           this.selectedItem.itemElement.classList.remove(this.className);
           this.selectedItem = undefined;
         }
-        // this.setSearchBarText();
+        this.setSearchBarText();
       }
     }
   }
 
   @HostListener('itemsChange') onItemsChange() {
     this.selectedItem = undefined;
-    // this.setSearchBarText();
+    this.setSearchBarText();
   }
 
   @HostListener('onItemRendered', ['$event']) onItemRendered(event) {
@@ -61,12 +61,15 @@ export class TreeViewDirective {
     }
   }
 
-  // private setSearchBarText() {
-  //   let searchOptions = {
-  //     text: this.selectedItem ? this.selectedItem.name : this.stringEmpty,
-  //     placeholder: 'Search/select'
-  //   };
-  //   this.treeView.searchEditorOptions = searchOptions;
-  //   this.treeView.searchValue = this.stringEmpty;
-  // }
+  private setSearchBarText() {
+    const searchOptions = {
+      text:
+        this.selectedItem && this.selectedItem.node
+          ? this.selectedItem.node.text
+          : this.stringEmpty,
+      placeholder: 'Search/select'
+    };
+    this.treeView.searchEditorOptions = searchOptions;
+    this.treeView.searchValue = this.stringEmpty;
+  }
 }
