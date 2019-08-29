@@ -1,6 +1,6 @@
-import { Component, OnDestroy, Output, EventEmitter, ViewChild } from '@angular/core';
-import { Observable, Subscription, BehaviorSubject, combineLatest } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { Component, Output, EventEmitter, ViewChild } from '@angular/core';
+import { Observable, BehaviorSubject, combineLatest } from 'rxjs';
+import { map, take } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
 
 import { PhysicalDrawing } from '@hcworkspace/persist';
@@ -12,10 +12,9 @@ import { DxDataGridComponent } from 'devextreme-angular';
   templateUrl: './manage-drawings.component.html',
   styleUrls: ['./manage-drawings.component.scss']
 })
-export class ManageDrawingsComponent implements OnDestroy {
+export class ManageDrawingsComponent {
   public dataSource$: Observable<PhysicalDrawing[]>;
   public showBusy$: Observable<boolean>;
-  private selectedEstimateIdSub: Subscription;
   private selectedEstimateId: BehaviorSubject<string>;
   private selectedEstimateLoaded$: Observable<boolean>;
   private physicalDrawings$: Observable<PhysicalDrawing[]>;
@@ -34,14 +33,8 @@ export class ManageDrawingsComponent implements OnDestroy {
     this.dataSource$ = combineLatest(this.selectedEstimateLoaded$, this.physicalDrawings$).pipe(map(([estimateLoaded, physicalDrawings]) => {
       return estimateLoaded ? [...physicalDrawings] : [];
     }));
-    this.selectedEstimateIdSub = this.stateService.selectedEstimateId$.subscribe(value => this.selectedEstimateId.next(value));
+    this.stateService.selectedEstimateId$.pipe(take(1)).subscribe(value => this.selectedEstimateId.next(value));
     this.stateService.loadEstimate(this.selectedEstimateId.value);
-  }
-
-  ngOnDestroy(): void {
-    if (this.selectedEstimateIdSub) {
-      this.selectedEstimateIdSub.unsubscribe();
-    }
   }
 
   onInitNewRow(e) {
