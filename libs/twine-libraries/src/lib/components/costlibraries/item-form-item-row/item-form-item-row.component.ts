@@ -44,6 +44,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
     @Input() testItemUniqueItemCode: {isUnique: (itemRow: ItemRow, value: string) => boolean}; 
     @Input() updated$: Observable<ItemUpdate<Item>>;    
     @Input() isExpanded: boolean; // in case someone needs this someday
+    @Input() active: boolean;
     @Output() fieldChanged = new EventEmitter<object>();
     @Output() costItemAdded = new EventEmitter<CostType>();
     @Output() costItemRemoved = new EventEmitter<CostType>();
@@ -164,7 +165,19 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                 let logic: DataEntryLogic;
 
                 if (entry.fieldName === "costTypes") {
-                    const costTypes = this.itemRow.collections.systemCostTypes || [];
+                    const costTypes: CostType[] = [];
+                    if (this.itemRow.collections.systemCostTypes) {
+                        // Exclude deleted ones. If existing CL uses them, they won't show up in the combo, but will in cost items
+                        // DW 8/28 - Will revisit listing deleted or not in MEPTW-879
+                        // Possible solution: Add deleted timestamp to CT and compare it w/ CL's created
+                        this.itemRow.collections.systemCostTypes.forEach(ct => {
+                            //if (!ct.isDeleted) 
+                            {
+                                costTypes.push(ct);
+                            }
+                        });
+                    }
+                    
                     const checkableItems = costTypes;
 
                     logic = new DataEntryLogic(elementId, undefined, entry, this.valueChanged);
@@ -702,6 +715,8 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
         }
     }
 */
+    // Experiment
+    @Input() useOptimize: boolean;
 }
 
 interface ColumnInfo {

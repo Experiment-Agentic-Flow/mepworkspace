@@ -1,7 +1,6 @@
 import { Action } from '@ngrx/store';
 import { Estimate, DuplicateEstimateViewModel } from './models/estimate';
 
-
 export enum EstimatesActionTypes {
   LoadEstimates = '[Estimates] Load Estimates',
   EstimatesLoaded = '[Estimates] Estimates Loaded',
@@ -109,7 +108,6 @@ export class EditEstimateError implements Action {
   constructor(public payload: any) {}
 }
 
-
 export class EstimateEdited implements Action {
   readonly type = EstimatesActionTypes.EstimateEdited;
 }
@@ -150,6 +148,7 @@ export class LoadEstimateError implements Action {
 
 export type EstimatesAction =
   | LoadEstimates
+  | LoadEstimate
   | CreateEstimate
   | EstimateCreated
   | EstimateSelected
@@ -170,10 +169,11 @@ export type EstimatesAction =
   | DuplicateEstimateError
   | EstimateDuplicated
   | LoadEstimateSuccess
-   ;
+  ;
 
 export const fromEstimatesActions = {
   LoadEstimates,
+  LoadEstimate,
   CreateEstimate,
   EstimateCreated,
   EstimateSelected,
