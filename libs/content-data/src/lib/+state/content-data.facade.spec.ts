@@ -8,7 +8,7 @@ import { FittingDataFilter, ContentDataService } from '@hcworkspace/content-data
 import { of } from 'rxjs/internal/observable/of';
 import { take } from 'rxjs/operators';
 
-fdescribe('ContentDataFacade', () => {
+describe('ContentDataFacade', () => {
   const initialState: ContentDataState = {
     list: [],
     showSearchResults: false,
