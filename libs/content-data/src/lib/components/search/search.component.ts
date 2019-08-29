@@ -3,6 +3,7 @@ import { DxFormComponent } from 'devextreme-angular';
 import { ContentDataFacade } from '../../+state/content-data.facade';
 import { ContentDataService } from '../../services/content-data.service';
 import { FittingDataFilter } from '../../models/fitting-data-filter.model';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'mep-search',
@@ -11,39 +12,42 @@ import { FittingDataFilter } from '../../models/fitting-data-filter.model';
 })
 export class SearchComponent implements OnInit {
   @ViewChild('searchForm', { static: true }) searchForm: DxFormComponent;
-  searchItem ={ unitsOriginID: true, searchTerm: null, manufacturerID: null };
+  searchItem = { unitsOriginID: true, searchTerm: null, manufacturerID: null };
   createItemText: string;
-
+  searchTermSubscription: Subscription;
 
   constructor(private contentDataService: ContentDataService, private facade: ContentDataFacade) {}
 
   ngOnInit() {
     this.initSearchTerm();
-
   }
 
   initSearchTerm() {
-    this.contentDataService.onItemToSearch.subscribe(message => {
+    this.searchTermSubscription = this.contentDataService.onItemToSearch.subscribe(message => {
       this.searchItem.searchTerm = message;
       this.createItemText = this.searchItem.searchTerm;
     });
   }
 
-  onSearch() {
+  ngOnDestroy() {
+    if (this.searchTermSubscription) {
+      this.searchTermSubscription.unsubscribe();
+    }
+  }
 
+  onSearch() {
     const catalogBody: FittingDataFilter = {
       searchWords: this.searchItem.searchTerm,
       startRecordIndex: 0,
       recordCount: 1000,
-      unitsOriginID:  this.searchItem.unitsOriginID ? 1: null,
+      unitsOriginID: this.searchItem.unitsOriginID ? 1 : null,
       manufacturerID: this.searchItem.manufacturerID,
       productDisciplineID: 2
-    }
+    };
     this.facade.loadAll(catalogBody);
   }
 
   resetForm() {
     this.searchForm.instance.resetValues();
   }
-
 }
