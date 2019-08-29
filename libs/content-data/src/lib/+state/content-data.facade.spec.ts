@@ -1,21 +1,21 @@
-import { GridColumn } from './../models/grid-column.model';
+import { FittingDataFilter } from './../models/fitting-data-filter.model';
+import { ContentDataService } from '@hcworkspace/content-data';
+
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 
-import { Store, MemoizedSelector } from '@ngrx/store';
+import { Store } from '@ngrx/store';
 import { ContentDataFacade } from './content-data.facade';
 
-import { contentDataQuery } from './content-data.selectors';
-import { LoadContentData, LoadGridColumns } from './content-data.actions';
+import { LoadContentData } from './content-data.actions';
 import { ContentDataState, ContentDataPartialState } from './content-data.reducer';
-import { FittingDataFilter } from '@hcworkspace/content-data';
 import { of } from 'rxjs/internal/observable/of';
+
 describe('ContentDataFacade', () => {
   const initialState: ContentDataState = {
     list: [],
     showSearchResults: false,
-    loaded: false,
-    gridColumns: []
+    loaded: false
   };
 
   let contentDataFacade: ContentDataFacade = <any>{
@@ -36,12 +36,16 @@ describe('ContentDataFacade', () => {
     },
     loadAll() {},
     selectRowItem() {},
-    onAddNewBDItem() {},
-    loadGridColumns() {}
+    onAddNewBDItem() {}
+  };
+
+  let contentDataService: ContentDataService = <any>{
+    getGridColumns() {
+      return of();
+    }
   };
 
   let store: MockStore<ContentDataPartialState>;
-  let gridColumns: MemoizedSelector<ContentDataPartialState, GridColumn[]>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -51,6 +55,10 @@ describe('ContentDataFacade', () => {
           provide: ContentDataFacade,
           useFactory: () => contentDataFacade
         },
+        {
+          provide: ContentDataService,
+          useFactory: () => contentDataService
+        },
         provideMockStore({ initialState })
       ]
     });
@@ -58,7 +66,6 @@ describe('ContentDataFacade', () => {
     store = TestBed.get(Store);
 
     contentDataFacade = TestBed.get(ContentDataFacade);
-    gridColumns = store.overrideSelector(contentDataQuery.getGridColumns, [{ caption: 'col1', dataField: 'field1' }]);
   });
 
   describe('loadAll', () => {
@@ -72,8 +79,9 @@ describe('ContentDataFacade', () => {
         manufacturerID: 1
       };
 
+      const service = TestBed.get(ContentDataService);
       const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-      const subject = new ContentDataFacade(store);
+      const subject = new ContentDataFacade(store, service);
 
       subject.loadAll(fittingDataFilter);
       const action = dispatchSpy.calls.first().args[0];
@@ -83,27 +91,13 @@ describe('ContentDataFacade', () => {
   });
 
   describe('grid Columns', () => {
-    it('should load gridColumns$', () => {
+    it('should load gridColumns$ on ctor', () => {
       contentDataFacade = TestBed.get(ContentDataFacade);
-      contentDataFacade.loadGridColumns();
-
       expect(contentDataFacade.gridColumns$).toBeDefined;
-      expect(contentDataFacade.gridColumns$).toBeObservable;
 
       contentDataFacade.gridColumns$.subscribe(columns => {
         expect(columns).toBeDefined();
-        expect(columns.length).toEqual(1);
       });
-    });
-
-    it('should dispatch a LoadGridColumns action', () => {
-      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-      const subject = new ContentDataFacade(store);
-
-      subject.loadGridColumns();
-      const action = dispatchSpy.calls.first().args[0];
-
-      expect(action).toEqual(jasmine.any(LoadGridColumns));
     });
   });
 });
