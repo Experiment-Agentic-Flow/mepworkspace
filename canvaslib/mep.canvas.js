@@ -29874,6 +29874,7 @@ var MEPCanvas = (function(self) {
 
     self.canvas.fireMiddleClick = true;
     self.endRun();
+    
   }
 
   function setActiveRevisionId(revisionId) {
@@ -31903,10 +31904,12 @@ var MEPCanvas = (function(self) {
         return false;
       }
 
-      if (object.userId !== self.activeUser.id && self.activeUser.admin !== true) {
-        self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "User Account does not have permissions to delete another users takeoff." } });
-        return false;
-      }
+      // Disabled per HON-1729
+      //TODO re-enable when we have clearer requirements
+      // if (object.userId !== self.activeUser.id && self.activeUser.admin !== true) {
+      //   self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "User Account does not have permissions to delete another users takeoff." } });
+      //   return false;
+      // }
 
       self.utils.clearCanvasTextObjects();
 
