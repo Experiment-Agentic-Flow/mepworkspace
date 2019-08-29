@@ -12,9 +12,9 @@ export class NavigationService {
 
     this.menuItems$ = combineLatest(estimateFacade.selectedEstimates$,drawingsFacade.allDrawings$).pipe(
       map(([estimate, drawings]) => {
-        let showTicksheet = (estimate.physicalDrawings && estimate.physicalDrawings.length > 0) || drawings.filter(x => x.isDigitalDrawing).length === 0;
-        let drawingMenuItem = [{ text: 'Drawings', link: '/drawings', dataTest: 'drawings-link' }];
-        let otherMenuItems = [
+        const showTicksheet = (estimate.physicalDrawings && estimate.physicalDrawings.length > 0) || drawings.filter(x => x.isDigitalDrawing).length === 0;
+        const drawingMenuItem = [{ text: 'Drawings', link: '/drawings', dataTest: 'drawings-link' }];
+        const otherMenuItems = [
           { text: 'Systems', link: '/picklist', dataTest: 'systems-link' },
           { text: 'Takeoff', link: showTicksheet ? '/ticksheet' : '/takeoff', dataTest: 'takeoff-link' },
           { text: 'Summary', link: '/summary', dataTest: 'summary-link' },

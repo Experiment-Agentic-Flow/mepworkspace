@@ -1,4 +1,3 @@
-
 import { NavigationService } from "./navigation.service";
 import { of } from "rxjs";
 
@@ -18,17 +17,13 @@ describe('Navigation service', () => {
     ]);
   });
 
-  it('menuItems$ should remove drawings from menu if there are physical drawings', () => {
+  it('menuItems$ should remove drawings from the menu if there are physical drawings', () => {
     const subject = new NavigationService(<any>{ selectedEstimates$: of({physicalDrawings: ["physicalDrawing1"]}) }, <any>{ allDrawings$: of([]) })
 
     const emissions = [];
     subject.menuItems$.subscribe(v => emissions.push(v));
-    const staticItems = emissions[0].filter(emission => emission.text !== 'Takeoff');
-    expect(staticItems).toEqual([
-      { text: 'Systems', link: '/picklist', dataTest : 'systems-link'},
-      { text: 'Summary', link: '/summary', dataTest :  'summary-link'   },
-      { text: 'Closeout', link: '/closeout' , dataTest : 'closeout-link' }
-    ]);
+    const drawingIndex = emissions.indexOf(emission => emission.text === 'Drawings');
+    expect(drawingIndex).toEqual(-1);
   });
 
   it('menuItems$ Takeoff should navigate to /ticksheet when there are no digital drawings.', () => {
