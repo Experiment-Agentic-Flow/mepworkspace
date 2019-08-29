@@ -14,7 +14,7 @@ import { BehaviorSubject, Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class TakeoffFacade {
-
+  sortDate = new Date(1970, 0, 1, 0, 0, 0, 0);
   payloadCache = new Map();
 
   loaded$ = this.store.select(takeoffQuery.getLoaded);
@@ -28,7 +28,7 @@ export class TakeoffFacade {
   footerLaborTotal$ = this.store.select(takeoffQuery.getFooterLaborTotal);
 
   private _isTicksheetCollapsed$ = new BehaviorSubject(false);
-  isTicksheetCollapsed$: Observable<boolean> = this._isTicksheetCollapsed$ ;
+  isTicksheetCollapsed$: Observable<boolean> = this._isTicksheetCollapsed$;
 
   constructor(private store: Store<{ takeoff: TakeoffState }>) { }
 
@@ -46,13 +46,19 @@ export class TakeoffFacade {
 
   saveTakeoff(takeoffModel: TakeoffViewModel, counts: any) {
 
+    //devnote: means we have ticksheet record with canvas takeoff
     if (takeoffModel.primaryPayload && takeoffModel.secondaryPayload) {
       console.log('saveTakeoff facade dispatch called');
-      this.store.dispatch(new SaveTakeoff(takeoffModel, counts));      
+      this.store.dispatch(new SaveTakeoff(takeoffModel, counts));
     }
+    //devnote: means we have an annotation vs count or length like an arrow
     else if (!takeoffModel.primaryPayload) {
       this.payloadCache.set(takeoffModel.itemId, takeoffModel);
+      if (takeoffModel.secondaryPayload.quantity > 0 || this.compareDate(takeoffModel.secondaryPayload.sortOrder, this.sortDate) !== 0) {
+        this.saveManualTakeoff(takeoffModel, counts);
+      }
     }
+    //devnote: means we have takeoff so, let's snag the possibly cached secondary payload
     else if (takeoffModel.primaryPayload && !takeoffModel.secondaryPayload) {
       // see if there's a secondary payload cached
       const target = this.payloadCache.get(takeoffModel.itemId);
@@ -65,12 +71,15 @@ export class TakeoffFacade {
       }
       // send it 
       console.log('saveTakeoff facade dispatch called');
-      this.store.dispatch(new SaveTakeoff(takeoffModel, counts));      
+      this.store.dispatch(new SaveTakeoff(takeoffModel, counts));
     }
   }
 
   saveManualTakeoff(takeoffModel: TakeoffViewModel, counts: any) {
-    this.store.dispatch(new SaveTakeoff(takeoffModel, counts));      
+    //devnote: we already checked for 
+    //(takeoffModel.secondaryPayload.quantity > 0 || this.compareDate(takeoffModel.secondaryPayload.sortOrder, this.sortDate) !== 0) {
+    //in call to this method to avoid premature saves
+    this.store.dispatch(new SaveTakeoff(takeoffModel, counts));
   }
 
 
@@ -90,6 +99,23 @@ export class TakeoffFacade {
       n = (n * -1).toFixed(digits);
     }
     return n;
+  }
+
+  compareDate(date1: Date, date2: Date) {
+    // With Date object we can compare dates them using the >, <, <= or >=.
+    // The ==, !=, ===, and !== operators require to use date.getTime(),
+    // so we need to create a new instance of Date with 'new Date()'
+    let d1 = new Date(date1); let d2 = new Date(date2);
+
+    // Check if the dates are equal
+    let same = d1.getTime() === d2.getTime();
+    if (same) return 0;
+
+    // Check if the first is greater than second
+    if (d1 > d2) return 1;
+
+    // Check if the first is less than second
+    if (d1 < d2) return -1;
   }
 
   addCanvasCommand(command: CanvasCommand) {
