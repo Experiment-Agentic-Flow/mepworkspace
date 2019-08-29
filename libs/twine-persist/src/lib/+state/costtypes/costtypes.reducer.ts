@@ -108,16 +108,23 @@ export function costtypesReducer(
 
     case CosttypesActionTypes.CostTypeDeleted: {
       var index = state.list.findIndex(ct => ct.id === action.id);
-      var oldCostTypeState = [...state.list];
       if (index >= 0) {
-        oldCostTypeState.splice(index, 1);
+        // Since the list also has deleted ones, just turn on the flag instead of removing it
+        state.list[index].isDeleted = true;
       }
 
       state = {
         ...state,
-        list: oldCostTypeState,
         selectedId: null
       };
+      break;
+    }
+    case CosttypesActionTypes.CostTypeRestored: {
+      var index = state.list.findIndex(ct => ct.id === action.payload.id);
+      if (index >= 0) {
+        // Then clear the flag
+        state.list[index].isDeleted = undefined;
+      }
       break;
     }
     case CosttypesActionTypes.CostTypeDuplicated: {
