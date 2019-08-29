@@ -21,10 +21,6 @@ export class LuckinsSearchService {
       .pipe(catchError(this.handleError('getConfigureMaterialParts', null)));
   }
 
-  addBDItem(): Observable<any> {
-    return of(this.toastService.error('This functionality is not implemented yet'));
-  }
-
   getColumns(): Observable<GridColumn[]> {
     return of([
       {
@@ -65,7 +61,6 @@ export class LuckinsSearchService {
   constructor(
     @Inject(LuckinsConfig) private luckinsConfig: LuckinsConfig,
     private httpClient: LuckinsHttpClientService,
-    private logsFacade: LogsFacade,
-    private toastService: ToastService
+    private logsFacade: LogsFacade
   ) {}
 }
