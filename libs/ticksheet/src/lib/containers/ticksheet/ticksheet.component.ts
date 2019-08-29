@@ -81,8 +81,7 @@ export class TicksheetComponent implements OnInit, OnDestroy {
     };
 
     objectToSave.secondaryPayload.drawingName = this.activeDrawing.name;
-    this.takeoffFacade.saveManualTakeoff(objectToSave, null);
-
+    this.takeoffFacade.saveTakeoff(objectToSave, null);
   }
 
   onTicksheetEvent(event: any) {

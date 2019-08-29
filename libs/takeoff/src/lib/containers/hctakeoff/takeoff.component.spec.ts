@@ -366,7 +366,6 @@ describe('TakeoffComponent', () => {
   it('should react to a data change save event', () => {
     spyOn(takeoffFacadeStub, 'saveTakeoff');
 
-    component.objectToSave = JSON.parse('{"secondaryPayload": {"quantity": 1}}');
     component.onDataChanged({
       action: 'save',
       data: {
