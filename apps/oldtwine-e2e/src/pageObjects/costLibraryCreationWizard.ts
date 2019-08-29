@@ -14,6 +14,8 @@ const newCLName2 = common.fnRandomChar();
 const newCLName3 = common.fnRandomChar();
 const newCLName4 = common.fnRandomChar();
 
+const newCLName = common.fnRandomChar();
+
 export class CostLibraryCreationWizard {
     wizard1Header = element(by.id("wizard1-title"));
     wizard2Header = element(by.id("wizard2-title"));
