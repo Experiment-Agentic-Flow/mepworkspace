@@ -64,8 +64,5 @@
 
 /* Overrides */
 .cdk-virtual-scroll-viewport {
-    overflow: hidden;
-}
-.cdk-virtual-scroll-viewport:hover {
     overflow: auto;
 }
