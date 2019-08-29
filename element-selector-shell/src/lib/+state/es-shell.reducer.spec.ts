@@ -30,6 +30,7 @@ import {
 describe('ESShell Reducer', () => {
   const empty = '';
   const newValue = 'test_value';
+  const noDataWarning = false;
 
   const testManufacturers = [
     { id: 'test_id', name: 'test_name', productLineList: [] }
@@ -70,7 +71,8 @@ describe('ESShell Reducer', () => {
   const storeState = {
     TreeView: {
       manufacturers: testManufacturers,
-      error: newValue
+      error: newValue,
+      noContent: noDataWarning
     },
     SelectableProperties: {
       selectablePropertiesContent: testSelectablePropContent,
@@ -87,7 +89,7 @@ describe('ESShell Reducer', () => {
     }
   };
 
-  beforeEach(() => {});
+  beforeEach(() => { });
 
   describe('Error', () => {
     it('undefined error state', () => {
@@ -244,23 +246,28 @@ describe('ESShell Reducer', () => {
           // unknown
           {} as any,
           initialTreeViewState.manufacturers,
-          initialTreeViewState.error
+          initialTreeViewState.error,
+          initialTreeViewState.noContent
         ],
         [
           // undefined manufacturer
           ESActions.loadManufacturersSuccess({
-            manufacturers: undefined
+            manufacturers: undefined,
+            noContent: undefined
           }),
           initialTreeViewState.manufacturers,
-          initialTreeViewState.error
+          initialTreeViewState.error,
+          initialTreeViewState.noContent
         ],
         [
           // load manufacturer succedded
           ESActions.loadManufacturersSuccess({
-            manufacturers: testManufacturers
+            manufacturers: testManufacturers,
+            noContent: false
           }),
           testManufacturers,
-          initialTreeViewState.error
+          initialTreeViewState.error,
+          initialTreeViewState.noContent
         ],
         [
           // load fail
@@ -268,7 +275,8 @@ describe('ESShell Reducer', () => {
             newError: newValue
           }),
           initialTreeViewState.manufacturers,
-          newValue
+          newValue,
+          initialTreeViewState.noContent
         ]
       )
       .it('actions', (action, expectedManufacturers, expectedError) => {
@@ -297,7 +305,8 @@ describe('ESShell Reducer', () => {
           // load selectable properties
           ESActions.loadSelectablePropertiesContentSuccess({
             selectablePropertiesContent: testSelectablePropContent,
-            components: []
+            components: [],
+            noContent: noDataWarning
           }),
           testSelectablePropContent,
           initialSelectablePropertiesState.selectablePropertiesHeader
@@ -325,8 +334,8 @@ describe('ESShell Reducer', () => {
           action
         );
 
-        expect(result.selectablePropertiesContent.legth).toBe(
-          expectedPropContent.legth
+        expect(result.selectablePropertiesContent.length).toBe(
+          expectedPropContent.length
         );
         expect(result.selectablePropertiesHeader).toEqual(expectedPropHeader);
       });
@@ -381,7 +390,8 @@ describe('ESShell Reducer', () => {
 
     it('getManufacturersAndPls()', () => {
       const results = getManufacturers(storeState);
-      expect(results).toBe(storeState.TreeView.manufacturers);
+      expect(results.manufacturers).toBe(storeState.TreeView.manufacturers);
+      expect(results.noContent).toBe(storeState.TreeView.noContent);
     });
 
     it('getCurrentFitting()', () => {
