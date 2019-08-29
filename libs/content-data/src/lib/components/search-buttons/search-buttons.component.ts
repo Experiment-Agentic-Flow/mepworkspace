@@ -36,7 +36,7 @@ export class SearchButtonsComponent implements OnInit {
 
   onSelectItem() {
     this.facade.selectedContentId$.pipe(take(1)).subscribe((selectedId: string) => {
-      this.facade.onAddNewBDItem(selectedId);
+      this.contentDataService.setFittingEntryId(selectedId);
     });
     this.contentDataService.setSearchItemStatus(false);
     this.btnSelectItem.disabled = true;

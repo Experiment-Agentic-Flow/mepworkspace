@@ -6,9 +6,6 @@ import {
   ContentDataLoaded,
   ContentDataLoadError,
   ContentDataActionTypes,
-  OnAddNewBDItem,
-  NewBDItemAdded,
-  OnAddNewBDItemError,
   LoadGridColumns,
   GridColumnsLoaded
 } from './content-data.actions';
@@ -37,22 +34,6 @@ export class ContentDataEffects {
       )
     )
   );
-
-  @Effect()
-  onAddNewBDItem$ = this.dataPersistence.pessimisticUpdate(ContentDataActionTypes.OnAddNewBDItem, {
-    run: (action: OnAddNewBDItem, state: any) => {
-      return this.contentDataService
-        .addBDItem(action.payload, state.estimates.selectedId, state.picklists.takeoffPicklistId)
-        .pipe(
-          map(_ => {
-            return new NewBDItemAdded();
-          })
-        );
-    },
-    onError: error => {
-      return of(new OnAddNewBDItemError(error));
-    }
-  });
 
   @Effect()
   loadGridColumns$ = this.actions$.pipe(

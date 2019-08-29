@@ -23,6 +23,7 @@ import { Component, Input } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { HotkeysService } from 'angular2-hotkeys';
 import { MockComponent } from 'ng-mocks';
+import { take } from 'rxjs/operators';
 
 @Component({ selector: 'mep-job-item', template: '' })
 class MepJobItemTestDoubleComponent {
@@ -86,13 +87,6 @@ class ToolsStub {
   }
   newGuid() {}
 }
-
-class ContentDataServiceStub {
-  searchItemProvided: () => {};
-  setSearchItemStatus: () => {};
-  isSearchVisible$: () => {};
-}
-
 describe('TakeoffTicksheetComponent', () => {
   let estimatesStub: EstimatesFacade;
   let drawingsFacadeStub: DrawingsFacade;
@@ -133,7 +127,9 @@ describe('TakeoffTicksheetComponent', () => {
 
   contentDataServiceStub = <any>{
     searchItemProvided: () => {},
-    setSearchItemStatus: () => {}
+    setSearchItemStatus: () => {},
+    setFittingEntryId: () => {},
+    fittingId$: of("123")
   };
 
   const mockAuditTrail = [
@@ -174,7 +170,8 @@ describe('TakeoffTicksheetComponent', () => {
     allFlatSystems$: of([]),
     takeoffItemPricing$: of([]),
     addCustomSize() {},
-    selectItemSize(val, idx) {}
+    selectItemSize(val, idx) {},
+    createNewBDItem(id){}
   };
 
   beforeEach(async(() => {
