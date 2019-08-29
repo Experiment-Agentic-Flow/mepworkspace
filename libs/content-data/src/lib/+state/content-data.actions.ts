@@ -1,16 +1,13 @@
 import { Action } from '@ngrx/store';
 import { FittingDataFilter } from '../models/fitting-data-filter.model';
 import { SearchResultsViewModel } from '../models/search-view.model';
-import { GridColumn } from '../models/grid-column.model';
 
 export enum ContentDataActionTypes {
   LoadContentData = '[ContentData] Load ContentData',
   ContentDataLoaded = '[ContentData] ContentData Loaded',
   ContentDataLoadError = '[ContentData] ContentData Load Error',
   RowItemSelected = '[ContentData] Row Item Selected',
-  RowItemSelectedError = '[ContentData] Row Item Selected Error',
-  LoadGridColumns = '[ContentData] Load Grid Columns',
-  GridColumnsLoaded = '[ContentData] Grid Columns Loaded'
+  RowItemSelectedError = '[ContentData] Row Item Selected Error'
 }
 
 export class LoadContentData implements Action {
@@ -37,32 +34,16 @@ export class RowItemSelected implements Action {
   readonly type = ContentDataActionTypes.RowItemSelected;
   constructor(public payload: string) {}
 }
-
-export class LoadGridColumns implements Action {
-  readonly type = ContentDataActionTypes.LoadGridColumns;
-  constructor() {}
-}
-
-export class GridColumnsLoaded implements Action {
-  readonly type = ContentDataActionTypes.GridColumnsLoaded;
-  constructor(public payload: GridColumn[]) {}
-}
-
 export type ContentDataAction =
   | LoadContentData
   | ContentDataLoadError
   | ContentDataLoaded
   | RowItemSelected
-  | RowItemSelectedError
-  | LoadGridColumns
-  | GridColumnsLoaded;
-
+  | RowItemSelectedError;
 export const fromContentDataActions = {
   LoadContentData,
   ContentDataLoadError,
   ContentDataLoaded,
   RowItemSelected,
-  RowItemSelectedError,
-  LoadGridColumns,
-  GridColumnsLoaded
+  RowItemSelectedError
 };

@@ -5,16 +5,11 @@ import {
   LoadContentData,
   ContentDataLoaded,
   ContentDataLoadError,
-  ContentDataActionTypes,
-  LoadGridColumns,
-  GridColumnsLoaded
+  ContentDataActionTypes
 } from './content-data.actions';
 import { map, switchMap, catchError } from 'rxjs/operators';
 import { ContentDataService } from '../services/content-data.service';
 import { of } from 'rxjs';
-import { PicklistsPartialState } from 'libs/persist/src/lib/+state/picklist/picklists.reducer';
-import { DataPersistence } from '@nrwl/nx';
-
 @Injectable()
 export class ContentDataEffects {
   @Effect()
@@ -27,7 +22,6 @@ export class ContentDataEffects {
           data.forEach(x => {
             x.base64Image = 'data:image/png;base64,' + x.base64Image;
           });
-          console.log(data[0].manufacturerName);
           return new ContentDataLoaded(data);
         }),
         catchError(error => of(new ContentDataLoadError(error)))
@@ -35,23 +29,5 @@ export class ContentDataEffects {
     )
   );
 
-  @Effect()
-  loadGridColumns$ = this.actions$.pipe(
-    ofType(ContentDataActionTypes.LoadGridColumns),
-    map((action: LoadGridColumns) => action),
-    switchMap(() =>
-      this.contentDataService.getGridColumns().pipe(
-        map(data => {
-          return new GridColumnsLoaded(data);
-        }),
-        catchError(error => of(new ContentDataLoadError(error)))
-      )
-    )
-  );
-
-  constructor(
-    private actions$: Actions,
-    private contentDataService: ContentDataService,
-    private dataPersistence: DataPersistence<PicklistsPartialState>
-  ) {}
+  constructor(private actions$: Actions, private contentDataService: ContentDataService) {}
 }
