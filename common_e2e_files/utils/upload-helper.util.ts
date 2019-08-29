@@ -4,17 +4,6 @@ import { browserWaitUntilElementIsClickable, browserWaitUntilVisibilityOf } from
 
 const path = require('path');
 
-export function verifyUploadTime(rowNumber): Promise<boolean> {
-    const drawingsPage = new DrawingsPage();
-    return drawingsPage.getDrawingUploadTime(rowNumber).then((uploadTime) => {
-        if ((getCurrentTime() - uploadTime) <= 0.05) {
-            return true;
-        } else {
-            return false;
-        }
-    })
-}
-
 export function uploadMultipleFiles(noOfFiles, ...fileNames) {
     const drawingsPage = new DrawingsPage();
     const pathToDrawings = '../../../../test-data/pdf-drawings/';

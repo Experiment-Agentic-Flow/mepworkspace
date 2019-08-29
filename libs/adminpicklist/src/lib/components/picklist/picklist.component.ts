@@ -47,7 +47,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
   @Output() discardDirtyPicklists: EventEmitter<any> = new EventEmitter();
   @Output() selectedPicklistEmit: EventEmitter<PickListViewModel> = new EventEmitter();
   @Output() editSingleSystem: EventEmitter<SystemViewModel> = new EventEmitter();
-  @ViewChild(DxFormComponent) newSystemForm: DxFormComponent;
+  @ViewChild(DxFormComponent, { static: false }) newSystemForm: DxFormComponent;
   systemsDataSource: DataSource;
    
   currentColor = "#ffc0cb";

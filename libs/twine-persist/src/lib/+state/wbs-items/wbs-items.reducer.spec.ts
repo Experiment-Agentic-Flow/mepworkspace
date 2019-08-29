@@ -1,14 +1,29 @@
 import { WbsItemsLoaded } from './wbs-items.actions';
-import { WbsItemsState, Entity, initialStateWbsItems, wbsItemsReducer } from './wbs-items.reducer';
+import { WbsItemsState, WbsItem, initialStateWbsItems, wbsItemsReducer } from './wbs-items.reducer';
 
 describe('WbsItems Reducer', () => {
   const getWbsItemsId = it => it['id'];
   let createWbsItems;
 
   beforeEach(() => {
-    createWbsItems = (id: string, name = ''): Entity => ({
+    createWbsItems = (
+      id: string,
+      code: string,
+      libraryId: string,
+      name: string,
+      parentWorkBreakDownId: string,
+      quantity: string,
+      unit: string,
+      workBreakDownTypeId: string
+    ): WbsItem => ({
       id,
-      name: name || `name-${id}`
+      code,
+      libraryId,
+      name,
+      parentWorkBreakDownId,
+      quantity,
+      unit,
+      workBreakDownTypeId
     });
   });
 
@@ -17,10 +32,10 @@ describe('WbsItems Reducer', () => {
       const wbsItemss = [createWbsItems('PRODUCT-AAA'), createWbsItems('PRODUCT-zzz')];
       const action = new WbsItemsLoaded(wbsItemss);
       const result: WbsItemsState = wbsItemsReducer(initialStateWbsItems, action);
-      const selId: string = getWbsItemsId(result.list[1]);
+      const selId: string = getWbsItemsId(result.wbsItemList[1]);
 
       expect(result.loaded).toBe(true);
-      expect(result.list.length).toBe(2);
+      expect(result.wbsItemList.length).toBe(2);
       expect(selId).toBe('PRODUCT-zzz');
     });
   });

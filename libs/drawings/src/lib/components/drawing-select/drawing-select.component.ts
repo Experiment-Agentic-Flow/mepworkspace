@@ -2,11 +2,11 @@ import { DrawingsFacade } from './../../+state/drawings.facade';
 import { DrawingsConfig } from './../../config/drawings.config';
 import { Drawing } from './../../models/drawing-model';
 import { Component, OnInit, OnDestroy, Output, EventEmitter, Input } from '@angular/core';
-import { Observable, combineLatest, BehaviorSubject, of } from 'rxjs';
-import { map, takeWhile, tap } from 'rxjs/operators';
+import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
+import { map, takeWhile, take } from 'rxjs/operators';
 import { FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/drawings';
-import { watch } from "rxjs-watcher";
 import { StateService } from '../../application-services/state.service';
+import { watch } from 'rxjs-watcher';
 
 @Component({
   selector: 'mep-drawing-select',
@@ -28,18 +28,20 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
 
   @Input() manageDrawings: boolean;
 
+  @Input() isDisabled: boolean;
+
   @Input() showUploadDrawing;
 
   @Output() drawingSelectedEvent = new EventEmitter<any>();
 
-  constructor(private config: DrawingsConfig, private drawingsFacade: DrawingsFacade, private stateService: StateService) { }
+  constructor(private config: DrawingsConfig, private drawingsFacade: DrawingsFacade, private stateService: StateService) {
+  }
 
   get headers$(): Observable<{ Authorization: string }> {
     return this.stateService.accessToken$.pipe(map(token => ({ Authorization: `Bearer ${token}` })));
   }
 
   private _drawings$: Observable<Drawing[]>;
-  
   get drawings$(): Observable<Drawing[]> {
     return this._drawings$;
   }
@@ -48,6 +50,7 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.sortedDrawings$ = combineLatest([this.drawingsFacade.selectedDrawing$, this.drawingsFacade.allDrawings$]).pipe(
+      watch('drawing select', 500),
       map(([selectedDrawing, allDrawings]) => {
         if (allDrawings && allDrawings.length > 0) {
           allDrawings = allDrawings.sort((a, b) => a.order > b.order ? 1 : a.order < b.order ? -1 : 0);
@@ -58,7 +61,7 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
         return allDrawings;
       }));
 
-    this.sortedDigitalDrawings$ = this.sortedDrawings$.pipe(map((drawings) => drawings.filter(drawing=>drawing.isPhysicalDrawing)));
+    this.sortedDigitalDrawings$ = this.sortedDrawings$.pipe(map((drawings) => drawings.filter(drawing=>drawing.isDigitalDrawing)));
 
     this.drawingsFacade.convertingDrawings$.pipe(
       takeWhile(() => this.alive)).subscribe(list => {
@@ -79,17 +82,35 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
     this.featureFlags$ = this.stateService.featureFlags$;
 
     this.showUploadDrawing$ =  combineLatest([this.drawingsFacade.allDrawings$, this.featureFlags$]).pipe(
-        map(([drawings, flags]) => !flags['TruEst_Drawings_PhysicalDrawingList'] ? this.showUploadDrawing : this.showUploadDrawing && drawings.some(d => d.isPhysicalDrawing)));
+        map(([drawings, flags]) => !flags['TruEst_Drawings_PhysicalDrawingList'] ? this.showUploadDrawing : this.showUploadDrawing && drawings.some(d => d.isDigitalDrawing)));
   }
 
   onUploadNewDrawing() {
     this.popupVisible = true;
   }
 
+  onManageDrawings() {
+    this.showManageDrawings$.next(true);
+  }
+
+  savePhysicalDrawings(physicalDrawings) {
+    this.stateService.selectedEstimate$.pipe(take(1)).subscribe((estimate) => {
+      const updatedEstimate = { ...estimate, physicalDrawings: physicalDrawings };
+      console.log(updatedEstimate);
+      this.stateService.saveEstimate(updatedEstimate);
+    });
+  }
+
+  cancelPhysicalDrawings() {
+    this.showManageDrawings$.next(false);
+  }
+
   onDrawingChanged(event) {
-    this.popupVisible = false;
-    this.drawingsFacade.selectDrawing(event.id);
-    this.onDrawingSelected(event);
+    if (event) {
+      this.popupVisible = false;
+      this.drawingsFacade.selectDrawing(event.id);
+      this.onDrawingSelected(event);
+    }
   }
 
   onDrawingSelected(event: any) {

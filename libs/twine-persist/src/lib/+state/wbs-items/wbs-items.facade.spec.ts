@@ -1,6 +1,8 @@
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { readFirst } from '@nrwl/nx/testing';
+import { HttpClientModule } from '@angular/common/http';
+import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
@@ -12,7 +14,7 @@ import { WbsItemsFacade } from './wbs-items.facade';
 
 import { wbsItemsQuery } from './wbs-items.selectors';
 import { LoadWbsItems, WbsItemsLoaded } from './wbs-items.actions';
-import { WbsItemsState, Entity, initialStateWbsItems, wbsItemsReducer } from './wbs-items.reducer';
+import { WbsItemsState, WbsItem, initialStateWbsItems, wbsItemsReducer } from './wbs-items.reducer';
 
 interface TestSchema {
   wbsItems: WbsItemsState;
@@ -24,9 +26,24 @@ describe('WbsItemsFacade', () => {
   let createWbsItems;
 
   beforeEach(() => {
-    createWbsItems = (id: string, name = ''): Entity => ({
+    createWbsItems = (
+      id: string,
+      code: string,
+      libraryId: string,
+      name: string,
+      parentWorkBreakDownId: string,
+      quantity: string,
+      unit: string,
+      workBreakDownTypeId: string
+    ): WbsItem => ({
       id,
-      name: name || `name-${id}`
+      code,
+      libraryId,
+      name,
+      parentWorkBreakDownId,
+      quantity,
+      unit,
+      workBreakDownTypeId
     });
   });
 
@@ -35,9 +52,13 @@ describe('WbsItemsFacade', () => {
       @NgModule({
         imports: [
           StoreModule.forFeature('wbsItems', wbsItemsReducer, { initialState: initialStateWbsItems }),
-          EffectsModule.forFeature([WbsItemsEffects])
+          EffectsModule.forFeature([WbsItemsEffects]),
+          HttpClientModule
         ],
-        providers: [WbsItemsFacade]
+        providers: [
+          WbsItemsFacade,
+          { provide: TwinePersistConfigService, useValue: { costLibraryURI: 'http://localhost:49792/costlibraries' } }
+        ]
       })
       class CustomFeatureModule {}
 
@@ -54,6 +75,7 @@ describe('WbsItemsFacade', () => {
     /**
      * The initially generated facade::loadAll() returns empty array
      */
+    // TODO: Make it pass - initial load returns data insteads of empty array
     xit('loadAll() should return empty list with loaded == true', async done => {
       try {
         let list = await readFirst(facade.allWbsItems$);

@@ -3,7 +3,7 @@
 
   
   <dx-list [dataSource]="subContractorGroupDataSource" itemTemplate="item" labelLocation="top" selectionMode="single"
-    noDataText="" [focusStateEnabled]="false" [activeStateEnabled]="false">
+    noDataText="" [focusStateEnabled]="false" [activeStateEnabled]="false" (visible)="(subContractorGroupDataSource.totalCount() > 0)">
     <div *dxTemplate="let item of 'item'; let i = index" class="subgrouplist-holder">
         
       <div class="subgroup-content" style="width:calc(100% - 32px); display:inline-block;">

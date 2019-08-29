@@ -1,10 +1,9 @@
 import { LoggerConfig } from "@hcworkspace/logger";
+import { environment } from "../../environments/environment";
 
-const browserWindow = window || {};
-const env = browserWindow['__environment'] || {}
 
 export const loggerConfig: LoggerConfig = {
-    production : env.production,
-    loggerURI: env.loggerURI
-
-  }
+  production: environment.production,
+  loggerURI: environment.loggerURI,
+  showToasts: environment.showToasts
+}
