@@ -168,8 +168,11 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                     const costTypes: CostType[] = [];
                     if (this.itemRow.collections.systemCostTypes) {
                         // Exclude deleted ones. If existing CL uses them, they won't show up in the combo, but will in cost items
+                        // DW 8/28 - Will revisit listing deleted or not in MEPTW-879
+                        // Possible solution: Add deleted timestamp to CT and compare it w/ CL's created
                         this.itemRow.collections.systemCostTypes.forEach(ct => {
-                            if (!ct.isDeleted) {
+                            //if (!ct.isDeleted) 
+                            {
                                 costTypes.push(ct);
                             }
                         });
