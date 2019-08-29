@@ -147,6 +147,6 @@ describe('ContentData Selectors', () => {
 
       expect(result).toBe(2);
     });
-
+    
   });
 });

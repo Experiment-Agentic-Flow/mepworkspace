@@ -333,10 +333,9 @@
 </div>
 
 <dx-popup [width]="1050" [height]="538" [showTitle]="true" titleTemplate="searchTitle" [resizeEnabled]="true"
-  [shading]="true" [dragEnabled]="true" [(visible)]="searchVisible">
+  [shading]="true" [dragEnabled]="true" [visible]="isSearchVisible$ | async">
   <div *dxTemplate="let data of 'content'">
-    <mep-search-item (cancelNewItem)="searchCancelItem($event)" (createJobItem)="searchCreateNewItem($event)"
-      (addNewBDItem)="onAddBDItem($event)"></mep-search-item>
+    <mep-search-item></mep-search-item>
   </div>
   <div *dxTemplate="let data of 'searchTitle'">
     <div class='popup-center-title'>Let's see if this item already exists</div>
@@ -344,7 +343,7 @@
 </dx-popup>
 
 <dx-popup [width]="400" [height]="483" [showTitle]="true" titleTemplate="titleTemp" [dragEnabled]="true"
-  [(visible)]="createJobItemVisible" [resizeEnabled]="true" [shading]="true" [showCloseButton]="false"
+  [visible]="createJobItemVisible$ | async" [resizeEnabled]="true" [shading]="true" [showCloseButton]="false"
   (onInitialized)="onInitialized($event)">
   <div *dxTemplate="let data of 'content'" style="padding-left:4px; padding-right:4px;">
     <mep-job-item [jobItem]="createJobItem" (createItem)="onCreateJobItem($event)"

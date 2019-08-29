@@ -1,3 +1,4 @@
+import { cold, hot } from 'jasmine-marbles';
 import { FittingDataFilter, SearchResultsViewModel } from '@hcworkspace/content-data';
 import { TestBed } from '@angular/core/testing';
 
@@ -8,21 +9,11 @@ import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
 
 import { NxModule } from '@nrwl/angular';
-import { hot, cold } from '@nrwl/angular/testing';
 import { DataPersistence } from '@nrwl/nx';
 
 import { ContentDataEffects } from './content-data.effects';
-import {
-  GridColumnsLoaded,
-  LoadGridColumns,
-  ContentDataLoadError,
-  LoadContentData,
-  ContentDataLoaded,
-  OnAddNewBDItem,
-  NewBDItemAdded
-} from './content-data.actions';
+import { ContentDataLoadError, LoadContentData, ContentDataLoaded } from './content-data.actions';
 import { ContentDataService } from '../services/content-data.service';
-import { estimatesReducer, initialStateEst } from '@hcworkspace/persist';
 
 describe('ContentDataEffects', () => {
   let actions$: Observable<any>;
@@ -71,7 +62,6 @@ describe('ContentDataEffects', () => {
   const contentDataServiceStub: ContentDataService = <any>{
     searchItemProvided(id) {},
     getContentData(searchTerm): any {},
-    addBDItem(fittingId, estimateId, picklistId) {},
     getGridColumns: function() {}
   };
 
@@ -121,61 +111,6 @@ describe('ContentDataEffects', () => {
       spyOn(contentDataServiceStub, 'getContentData').and.returnValue(cold('#', {}, 'error!'));
 
       expect(subject.loadContentData$).toBeObservable(hot('a', { a: new ContentDataLoadError('error!') }));
-    });
-  });
-
-  /*
-  TODO: still fails, need help from Matthew maybe
-  describe('onAddNewBDItem$', () => {
-    it('should return a NewBDItemAdded action' , () => {
-      const action = new OnAddNewBDItem('itemName');
-      actions$ = hot('-a', { a: action });
-      const outcome = new NewBDItemAdded();
-
-      const response = cold('-a|', {});
-      const contentDataServiceStub = TestBed.get(ContentDataService);
-      const serviceSpy = spyOn(contentDataServiceStub, 'addBDItem').and.returnValue(response);
-
-      const expected = cold('-b', { b: outcome });
-      expect(subject.onAddNewBDItem$).toBeObservable(expected);
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-  });
-*/
-
-  describe('loadGridColumns$', () => {
-    it('should return a GridColumnsLoaded action with the payload that includes the grid Columns', () => {
-      actions$ = of(new LoadGridColumns());
-
-      const contentDataServiceStub = TestBed.get(ContentDataService);
-      const serviceSpy = spyOn(contentDataServiceStub, 'getGridColumns').and.returnValue(
-        of([{ caption: 'col1', dataField: 'field1' }, { caption: 'col2', dataField: 'field2' }])
-      );
-
-      let columns: any[] = [];
-      subject.loadGridColumns$.subscribe(c => columns.push(c));
-
-      expect(columns).toEqual([
-        new GridColumnsLoaded(<any>jasmine.arrayContaining([
-          {
-            caption: 'col1',
-            dataField: 'field1'
-          },
-          { caption: 'col2', dataField: 'field2' }
-        ]))
-      ]);
-
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(subject.loadGridColumns$).toBeDefined;
-      expect(subject.loadGridColumns$).toBeObservable;
-    });
-
-    it('should emit a ContentDataLoadError when an error occurs', () => {
-      actions$ = hot('a', { a: new LoadGridColumns() });
-
-      const contentDataServiceStub = TestBed.get(ContentDataService);
-      spyOn(contentDataServiceStub, 'getGridColumns').and.returnValue(cold('#', {}, 'error!'));
-
-      expect(subject.loadGridColumns$).toBeObservable(hot('a', { a: new ContentDataLoadError('error!') }));
     });
   });
 });

@@ -1,3 +1,4 @@
+import { GridColumn } from './../models/grid-column.model';
 import { TestBed } from '@angular/core/testing';
 import { ContentDataService } from './content-data.service';
 import { TicksheetService } from '@hcworkspace/persist';
@@ -37,8 +38,8 @@ describe('ContentDataService', () => {
       getContentData() {
         return of();
       },
-
-      addBDItem() {
+      addBDItem() {},
+      getColumns() {
         return of();
       }
     };
@@ -47,8 +48,7 @@ describe('ContentDataService', () => {
       getContentData() {
         return of();
       },
-
-      addBDItem() {
+      getColumns() {
         return of();
       }
     };
@@ -57,8 +57,8 @@ describe('ContentDataService', () => {
       providers: [
         ContentDataService,
         { provide: LogsFacade, useValue: logsFacadeStub },
-        { provide: LuckinsSearchService, useValue: ticksheetServiceStub },
-        { provide: TicksheetService, useValue: luckinsSearchServiceStub },
+        { provide: TicksheetService, useValue: ticksheetServiceStub },
+        { provide: LuckinsSearchService, useValue: luckinsSearchServiceStub },
         { provide: StateService, useValue: contentDataStateServiceStub }
       ]
     }).compileComponents();
@@ -103,33 +103,43 @@ describe('ContentDataService', () => {
     expect(emits.length).toBe(1);
   });
 
-  it('should addBDItem() from TicksheetService when NOT using a UK license', () => {
+  it('should getGridColumns() from LuckinsSearchService when using a UK license', () => {
     const service: ContentDataService = TestBed.get(ContentDataService);
+    const luckinsService = TestBed.get(LuckinsSearchService);
+
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isUkLicense$ = of(true);
+    const luckinsSearchSpy = spyOn(luckinsService, 'getColumns').and.returnValue(
+      of([{ caption: 'col1', dataField: 'field1' }, { caption: 'col2', dataField: 'field2' }])
+    );
+
+    let columns: GridColumn[] = [];
+
+    service.getGridColumns().subscribe(c => (columns = c));
+
+    expect(luckinsSearchSpy).toHaveBeenCalledTimes(1);
+    expect(columns.length).toBe(2);
+  });
+
+  it('should getGridColumns() from TicksheetService when using a non-UK license', () => {
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const luckinsService = TestBed.get(LuckinsSearchService);
     const ticksheetService = TestBed.get(TicksheetService);
 
     const stateService: StateService = TestBed.get(StateService);
     stateService.isUkLicense$ = of(false);
-    const ticksheetServiceSpy = spyOn(ticksheetService, 'addBDItem').and.returnValue('Item');
 
-    let itemResult: string;
-    service.addBDItem('123', '1', '100').subscribe(result => (itemResult = result));
+    const luckinsSearchSpy = spyOn(luckinsService, 'getColumns');
+    const ticksheetServiceSpy = spyOn(ticksheetService, 'getColumns').and.returnValue(
+      of([{ caption: 'MyColumn', dataField: 'MyFieldData' }])
+    );
 
-    expect(ticksheetServiceSpy).toHaveBeenCalled();
-    expect(itemResult).toBeDefined();
-  });
+    let columns: GridColumn[] = [];
 
-  it('should addBDItem() from LuckinsSearchService when  using a UK license', () => {
-    const service: ContentDataService = TestBed.get(ContentDataService);
-    const luckinsSearch = TestBed.get(LuckinsSearchService);
+    service.getGridColumns().subscribe(c => (columns = c));
 
-    const stateService: StateService = TestBed.get(StateService);
-    stateService.isUkLicense$ = of(true);
-    const luckinsSearchSpy = spyOn(luckinsSearch, 'addBDItem').and.returnValue('Item');
-
-    let itemResult: string;
-    service.addBDItem('123', '1', '100').subscribe(result => (itemResult = result));
-
-    expect(luckinsSearchSpy).toHaveBeenCalled();
-    expect(itemResult).toBeDefined();
+    expect(luckinsSearchSpy).toHaveBeenCalledTimes(0);
+    expect(ticksheetServiceSpy).toHaveBeenCalledTimes(1);
+    expect(columns.length).toBe(1);
   });
 });
