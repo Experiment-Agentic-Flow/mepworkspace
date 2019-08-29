@@ -11,7 +11,8 @@ import {
   TicksheetService,
   PicklistsFacade,
   TakeoffFacade,
-  TakeoffViewModel
+  TakeoffViewModel,
+  TakeoffService
 } from '@hcworkspace/persist';
 import { ContentDataService } from '@hcworkspace/content-data';
 import { of, BehaviorSubject } from 'rxjs';
@@ -65,6 +66,7 @@ class MepDrawingScaleTestDoubleComponent {
 class NgSelectTestDoubleComponent {
   @Input() items;
   @Input() addTag;
+  @Input() searchFn;
 }
 class TickSheetStub {
   getMockItems() {
@@ -95,6 +97,7 @@ describe('TakeoffTicksheetComponent', () => {
   let estimatesStub: EstimatesFacade;
   let drawingsFacadeStub: DrawingsFacade;
   let logsFacadeStub: LogsFacade;
+  let takeoffServiceStub: TakeoffService;
   let contentDataServiceStub: ContentDataService;
 
   const store: Store<any> = <any>{
@@ -117,11 +120,18 @@ describe('TakeoffTicksheetComponent', () => {
     get allTakeoff$() {return of(<any> []);},
     get auditTrail$() {return of(<any> []) ;},
     collapseTicksheetPanel(x: boolean) { },
+    get writeAuditRecord$() {return of(false)},
+    writeAuditRecord() {},
     isTicksheetCollapsed$: of(false)
   };
 
   logsFacadeStub = <any>{
     saveLog() { }
+  };
+
+  takeoffServiceStub = <any>{
+    getAllTakeoffRecordsByDrawingId: () => of([]), 
+    getAllTakeoffByDrawingId: () => of([]), 
   };
 
   contentDataServiceStub = <any>{
@@ -158,6 +168,7 @@ describe('TakeoffTicksheetComponent', () => {
   const picklistFacadeStub = <any>{
     allPicklistParts$: of([]),
     allPicklists$: of([]),
+    writeAuditRecord$: of([]),
     takeoffPicklistId$: of({}),
     autoAssignedSize$: of([]),
     unloadPricing() { },
@@ -199,7 +210,8 @@ describe('TakeoffTicksheetComponent', () => {
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: DrawingsConfig, useValue: {} },
         { provide: HotkeysService, useFactory: () => ({ add: () => { } }) },
-        { provide: ContentDataService, useValue: contentDataServiceStub }
+        { provide: ContentDataService, useValue: contentDataServiceStub },
+        { provide: TakeoffService, useValue: takeoffServiceStub}
       ]
     }).compileComponents();
   }));
@@ -275,13 +287,11 @@ describe('TakeoffTicksheetComponent', () => {
   it('should handle Cancel Custom Size', () => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
-    component.gridNoTakeoff = false;
     component.currentSizeOnEdit = { name: 'testSize', tag: true };
     const spySaveData = spyOn(component, 'saveData').and.callThrough();
     const spya = spyOn(component.loadingEvent, 'emit');
     component.tickSheetDataGrid = <any>{ instance: { saveEditData() { }, cellValue() { } } };
     component.onCancelCustomSize({});
-    expect(component.gridNoTakeoff).toBe(true);
     expect(spySaveData).toHaveBeenCalled();
     expect(spya).toHaveBeenCalled();
   });
@@ -375,6 +385,18 @@ describe('TakeoffTicksheetComponent', () => {
     expect(mockEl.selectionEnd).toEqual(8);
   });
 
+  it('should search for both product and item description', () => {
+    var itemMock = {
+      product: "Pipe",
+      itemName: "This is actually an elbow"
+    };
+    const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+
+    expect(subject.itemCustomSearch('pipe', itemMock)).toBeTruthy();
+    expect(subject.itemCustomSearch('elbow', itemMock)).toBeTruthy();
+    expect(subject.itemCustomSearch('zzzzz', itemMock)).toBeFalsy();
+  });
+
   describe('isStartTakeoffAllowed$', () => {
     it('should emit true when in fullscreen takeoff', () => {
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
@@ -394,7 +416,7 @@ describe('TakeoffTicksheetComponent', () => {
       expect(emissions).toEqual([true]);
     });
 
-    it('should emit true when in graphical takeoff and the selected drawing is physical one and a scale has been selected', () => {
+    xit('should emit true when in graphical takeoff and the selected drawing is physical one and a scale has been selected', () => {
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(false);
 
@@ -407,6 +429,7 @@ describe('TakeoffTicksheetComponent', () => {
 
       const emissions = [];
       subject.isStartTakeoffAllowed$.subscribe(v => emissions.push(v));
+      getTestScheduler().flush();
       expect(emissions).toEqual([true]);
     });
 
