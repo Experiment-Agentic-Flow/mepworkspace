@@ -94,13 +94,11 @@ export class TreeViewComponent implements OnInit, OnDestroy {
     if (!itemData.productLineList) {
       this.selectedProductLineId =
         itemData.id === this.selectedProductLineId ? '' : itemData.id;
-      if (this.selectedProductLineId) {
-        this.filtersStore.dispatch(
-          fromESShellAction.changeProductLine({
-            newSelectedProductLine: this.selectedProductLineId
-          })
-        );
-      }
+      this.filtersStore.dispatch(
+        fromESShellAction.changeProductLine({
+          newSelectedProductLine: this.selectedProductLineId
+        })
+      );
     }
   }
 
