@@ -90,7 +90,6 @@ export class TreeViewComponent implements OnInit, OnDestroy {
    * @param event:any
    */
   selectItem(event) {
-    console.log(event);
     const itemData = event.itemData;
     if (!itemData.productLineList) {
       this.selectedProductLineId =
