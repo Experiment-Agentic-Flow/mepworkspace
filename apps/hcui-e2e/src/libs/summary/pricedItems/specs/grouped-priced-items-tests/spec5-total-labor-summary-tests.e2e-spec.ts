@@ -9,13 +9,14 @@ import { GroupingDropDownList } from "../../pages/grouping-drop-down-list.page";
 import { formatNumber } from "@angular/common";
 import { browser } from "protractor";
 import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
+import { RetryHelper } from "../../../../../../../../common_e2e_files/utils/retryHelper.util";
 
 describe('Grouped Priced Items - Total labor summary Tests', () => {
     const estimateName = generateUniqueName('GroupedPricedItemsTotalLaborSummaryTests');
     const pricedItemsPage = new PricedItemsPage();
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
-    const fileName = 'E1.1 - Trimble WCO.pdf';
+    const fileName = 'E1.1 - Trimble WCO';
     const estimatesPage = new EstimatesPage();
     const groupingDropDownList = new GroupingDropDownList();
     const localisation = 'en-US';
@@ -103,7 +104,7 @@ describe('Grouped Priced Items - Total labor summary Tests', () => {
     })
 
     afterAll(() => {
-        //deleteAllEstimates();
+        deleteAllEstimates();
     })
 
     it('Test 1 - ensure that total labor summary is correct for first group - "Chilled water (Return)"', async () => {
@@ -137,4 +138,16 @@ describe('Grouped Priced Items - Total labor summary Tests', () => {
         const displayedLaborTotal = await pricedItemsPage.getLaborTotal();
         expect(displayedLaborTotal).toEqual(expectedLaborTotal + ' hrs');
     })
+
+    const myReporter = {
+        specDone: function (result) {
+            if (result.status === 'failed') {
+                const retryHelper = new RetryHelper();
+                const specName = 'spec5-total-labor-summary-tests.e2e-spec.ts';
+                retryHelper.retryHelperAddFailedSpecFile(specName);
+            };
+        },
+    };
+
+    jasmine.getEnv().addReporter(myReporter);
 });

@@ -2,13 +2,11 @@ import { ComponentFixture, TestBed, async } from "@angular/core/testing"
 
 import { HttpClientModule } from "@angular/common/http"
 import { FormsModule } from "@angular/forms"
-import { NgModule } from "@angular/core"
-import { DomSanitizer } from "@angular/platform-browser"
-import { MatIconModule, MatIconRegistry } from "@angular/material"
+import { MatIconModule } from "@angular/material/icon";
 
 import { TestHelper } from "../../../../test/TestHelper"
 import { ChipWbsBoxComponent } from "./ChipWbsBoxComponent"
-import { ChipComponent, ChipTypes, FilterChipConfig, ChipItem } from "../../../components/costlibraries/chip/ChipComponent";
+import { ChipComponent, FilterChipConfig, InputChipConfig } from "../../../components/costlibraries/chip/ChipComponent";
 import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
 import { TextInputErrorComponent } from '../../../common/textinput/TextInputErrorComponent';
 import { InputLabelComponent } from '../../../common/inputlabel/InputLabelComponent';
@@ -68,26 +66,26 @@ describe(ChipWbsBoxComponent.name, () => {
     });
 
     it("should be focused or focused out", () => {
-        component.onFocus(event);
+        component.onFocus();
         fixture.detectChanges();
         expect(component.textInput.focused).toBeTruthy;
 
-        component.onFocusOut(event);
+        component.onFocusOut();
         fixture.detectChanges();
         expect(component.textInput.focused).toBeTruthy;
     });
 
     it("should not create with chip-wbs more than 30 char length", () => {
-        // Giving input as 31 characters
-        const maxLength = "abcdefghijABCDEFGHIJ012345~!@#$"
-        component.textInput.value = maxLength;
+        const longText = "012345678901234567890123456789a";
+
+        component.textInput.value = longText;
         component.validateNameKey();
         expect(component.textInput.errorCode).toBeTruthy();
-        expect(component.textInput.errorCode).toBe('FieldDataError_FieldMustBe30Chars');
+        expect(component.textInput.errorCode).toBe('FieldDataError_ChipNameMaxLength');
     });
 
     it("should be focused", () => {
-        component.onFocus(event);
+        component.onFocus();
         fixture.detectChanges();
         expect(component.textInput.focused).toBeTruthy();
     });

@@ -5,7 +5,7 @@
     templateUrl: "./BimViewerComponent.html"
 })
 export class BimViewerComponent implements AfterViewInit {
-    @ViewChild("viewer") viewer: ElementRef;
+    @ViewChild("viewer", { static: true }) viewer: ElementRef;
 
     ngAfterViewInit() {
         if (this.viewer == null)

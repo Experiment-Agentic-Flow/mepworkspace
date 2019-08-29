@@ -1,0 +1,37 @@
+export const environment = {
+    isUnitTestEnvironment : false,
+    production : true,
+    showToasts: true,
+    tpassUrl : "https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=",
+    redirectUrl : "https://truest.trimble.com/login",
+    clientIdQ : "&client_id=",
+    consumerKey : "GyGa0ALlYBdCQcORFi14S3hJ_LYa",
+    productId : "5C5DA0D7-70CD-4CBE-9E5A-D754B46D2549",
+    logoutUrl : "https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Ftruest.trimble.com%3A%2Flogin",
+    authenticationURI : "https://services.trimbleplatform.com/authentications",
+    licenseURI : "https://services.trimbleplatform.com/licenses",
+    estimateURI : "https://services.trimbleplatform.com/estimates",
+    honeycombProductSKU : "HON-LCC-PROD-D",
+    takeoffURI : "https://services.trimbleplatform.com/takeoffs",
+    toolsURI : "toolsuri-goes-here",
+    settingsURI : "settingsuri-goes-here",
+    drawingsURI : "https://services.trimbleplatform.com/drawings",
+    drawingScalesURI : "https://services.trimbleplatform.com/canvasutilities",
+    closeoutURI : "https://services.trimbleplatform.com/closeouts",
+    drawingConvertURI : "https://services.trimbleplatform.com/conversions",
+    summaryURI : "https://services.trimbleplatform.com/summaries/summary",
+    pricingUpdateURI : "https://services.trimbleplatform.com/priceupdates",
+
+    socketsURI : "wss://services.trimbleplatform.ninja/sockets/ws",
+    loggerURI : "",
+
+    licenseURIv2 : "https://services.trimbleplatform.com/licenses/v2",
+    authenticationURIv2 : "https://services.trimbleplatform.com/authentications/v2",
+    featureFlagURI : "https://services.trimbleplatform.com/featureflags",
+
+    productSKU : "SUB-TRUEST-12M",
+    trialproductSKU : "SOF-TRUEST-TRIAL",
+
+    luckinsURI : "https://services.trimbleplatform.com/luckinsservice"
+};
+

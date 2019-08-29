@@ -16,5 +16,6 @@ export interface Drawing {
   isConverting: boolean;
   createdDate: string;
   scale: Scale;
-  isPhysicalDrawing: boolean;
+  isDigitalDrawing: boolean;
+  isNoDrawing: boolean;
 }

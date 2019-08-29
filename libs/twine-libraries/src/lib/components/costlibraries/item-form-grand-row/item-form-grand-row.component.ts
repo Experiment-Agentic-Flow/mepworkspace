@@ -21,8 +21,6 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges, OnDestroy {
     @Input() grandCostItem: GrandCostItem;
     @Input() updated$: Observable<ItemUpdate<GrandCostItem>>;    
     @Output() fieldChanged = new EventEmitter<object>();
- 
-    public costCenter: CostCenter;
     
     public dataEntryLogics: DataEntryLogic[];
     public label: string;
@@ -70,7 +68,11 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges, OnDestroy {
                 this.dataEntryLogics.forEach(logic => {
                     if ( ! update.fieldName || update.fieldName === logic.dataEntryInfo.fieldName)
                         logic.update(this.grandCostItem[logic.dataEntryInfo.fieldName]);
-                });           
+                });
+                
+                if (update.fieldName === Item.KeyCostCenterId) {
+                    this.setLabel();
+                }
             }
         },
         error => {
@@ -78,15 +80,16 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges, OnDestroy {
         });
     }
 
+    private setLabel() {
+        this.label = "Grand";
+        if (this.grandCostItem && this.grandCostItem.costCenter)
+            this.label += " (" + this.grandCostItem.costCenter.name + ")";
+    }
+
     initFromInputs() {
 
         if (this.grandCostItem) {
-            this.costCenter = this.grandCostItem.costCenter;
-
-            this.label = "Grand";
-            if (this.costCenter)
-                this.label += " (" + this.costCenter.name + ")";
-    
+            this.setLabel();
             this.dataEntryLogics = [];
             
             const entries: DataEntryInfo[] = [];
@@ -145,8 +148,8 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges, OnDestroy {
             id = this.item.id;
     
         let appendCostCenterName = "";
-        if (this.costCenter)
-            appendCostCenterName = "_" + this.costCenter.name;
+        if (this.grandCostItem.costCenter)
+            appendCostCenterName = "_" + this.grandCostItem.costCenter.name;
 
         return `item:${id}:grand:${fieldName}` + appendCostCenterName;
     }

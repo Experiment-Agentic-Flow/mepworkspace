@@ -18,9 +18,9 @@ export class JobItemComponent implements OnInit {
   @Output() createItem: EventEmitter<NewJobItemViewModelCopy> = new EventEmitter();
   @Output() cancelItem: EventEmitter<any> = new EventEmitter();
   jobItemCopy: NewJobItemViewModelCopy;
-  @ViewChild(DxFormComponent) jobItemForm: DxFormComponent;
-  @ViewChild("sizeTwoDDL") disableSizeTwoCb: DxSelectBoxComponent;
-  @ViewChild("sizeThreeDDL") disableSizeThreeCb: DxSelectBoxComponent;
+  @ViewChild(DxFormComponent, { static: true }) jobItemForm: DxFormComponent;
+  @ViewChild("sizeTwoDDL", { static: true }) disableSizeTwoCb: DxSelectBoxComponent;
+  @ViewChild("sizeThreeDDL", { static: true }) disableSizeThreeCb: DxSelectBoxComponent;
   
   constructor(private picklistFacade: PicklistsFacade) {
     this.sizeOneChanged = this.sizeOneChanged.bind(this);

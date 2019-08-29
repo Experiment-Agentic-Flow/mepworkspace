@@ -1,7 +1,8 @@
+import { LuckinsModule } from '@hcworkspace/luckinsmodule';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TakeoffTicksheetComponent } from './components/takeoff-ticksheet/takeoff-ticksheet.component';
-import { DxDataGridModule, DxSelectBoxModule, DxTextBoxModule, DxDropDownBoxModule, DxListModule, DxPopupModule, DxFormModule, DxButtonModule } from 'devextreme-angular';
+import { DxDataGridModule, DxSelectBoxModule, DxTextBoxModule, DxDropDownBoxModule, DxListModule, DxPopupModule, DxFormModule, DxButtonModule, DxNumberBoxModule } from 'devextreme-angular';
 import { TicksheetTotalsComponent } from './components/ticksheet-totals/ticksheet-totals.component';
 import { Route, RouterModule } from '@angular/router';
 import { MepAuthGuard } from '@hcworkspace/authenticate';
@@ -30,10 +31,12 @@ export const ticksheetRoutes: Route[] = [
     DxListModule,
     DxPopupModule,
     DxFormModule,
+    DxNumberBoxModule,
     RouterModule,
     DxButtonModule,
     NgSelectModule,
-    UtilsCommonModule
+    UtilsCommonModule,
+    LuckinsModule
   ],
   declarations: [TakeoffTicksheetComponent, TicksheetTotalsComponent, TicksheetComponent, SearchItemComponent, JobItemComponent, NewSizeComponent, TakeoffinstructComponent],
   exports: [TakeoffTicksheetComponent, TicksheetTotalsComponent],

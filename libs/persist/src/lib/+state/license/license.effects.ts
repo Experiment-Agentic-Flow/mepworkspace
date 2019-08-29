@@ -110,7 +110,7 @@ export class LicenseEffects {
         return new FeatureFlagSuccess(data);
       }),
       catchError(  () => of (new FeatureFlagError()))
-    ) ) 
+    ) )
   )
 
 

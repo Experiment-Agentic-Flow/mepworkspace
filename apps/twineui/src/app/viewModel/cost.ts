@@ -15,9 +15,9 @@ export class CostVM {
     costCenter: CostCenterVM;
 
     static fromDto(
-        dto: CostDto, 
+        dto: CostDto,
         systemWbsTypes: WbsTypeVM[],
-        systemCostTypes: CostTypeVM[] | undefined, 
+        systemCostTypes: CostTypeVM[] | undefined,
         costCenters: CostCenterVM[] | undefined): CostVM {
 
         const vm = new CostVM();
@@ -27,26 +27,31 @@ export class CostVM {
                 vm[key] = dto[key];
         });
         if (dto.jobCostCategoryId) {
-            const jccWbsType = systemWbsTypes.firstOrDefault(wbsType => wbsType.isJobCostCategory === true);
+          //@ts-ignore
+            const jccWbsType = systemWbsTypes.firstOrDefault(wbsType => wbsType.isJobCostCategory == true);
             if (jccWbsType && jccWbsType.wbses)
                 vm.jobCostCategory = jccWbsType.wbses.firstOrDefault(jcc => jcc.id === dto.jobCostCategoryId);
         }
-    
+
         if (dto.costCenterId && costCenters) {
-            vm.costCenter = costCenters.firstOrDefault(cc => cc.id === dto.costCenterId);
+          //@ts-ignore
+            vm.costCenter = costCenters.firstOrDefault(cc => cc.id == dto.costCenterId);
         }
-    
+
         if (dto.costTypeId && systemCostTypes) {
-            vm.costType = systemCostTypes.firstOrDefault(ct => ct.id === dto.costTypeId);
+          //@ts-ignore
+            vm.costType = systemCostTypes.firstOrDefault(ct => ct.id == dto.costTypeId);
 
             if ( ! vm.costType) {
                   // TODO remove this hack when we can count on some fresh db's being created
-                vm.costType = systemCostTypes.firstOrDefault(ct => ct.id === "~" + dto.costTypeId);
+                  //@ts-ignore
+                vm.costType = systemCostTypes.firstOrDefault(ct => ct.id == "~" + dto.costTypeId);
                 }
 
             if ( ! vm.costType) {
                 // TODO remove this hack when we can count on some fresh db's being created
-                vm.costType = systemCostTypes.firstOrDefault(ct => "~" + ct.id === dto.costTypeId);
+                //@ts-ignore
+                vm.costType = systemCostTypes.firstOrDefault(ct => "~" + ct.id == dto.costTypeId);
             }
         }
 
