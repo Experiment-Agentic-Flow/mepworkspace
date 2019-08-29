@@ -23,8 +23,29 @@ export class ContentDataService {
   private itemToSearch: BehaviorSubject<string> = new BehaviorSubject(null);
   onItemToSearch = this.itemToSearch.asObservable();
 
-  searchItemProvided(id: string) {
-    this.itemToSearch.next(id);
+  private jobItemSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  jobItemStatus$ = this.jobItemSource.asObservable();
+
+  private searchItemSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  searchItemStatus$ = this.searchItemSource.asObservable();
+
+  private fittingIdSource: BehaviorSubject<string> = new BehaviorSubject(null);
+  fittingId$ = this.fittingIdSource.asObservable();
+
+  searchItemProvided(item: string) {
+    this.itemToSearch.next(item);
+  }
+
+  setJobItemStatus(status: boolean) {
+    this.jobItemSource.next(status);
+  }
+
+  setSearchItemStatus(status: boolean) {
+    this.searchItemSource.next(status);
+  }
+
+  setFittingEntryId(id:string){
+    this.fittingIdSource.next(id);
   }
 
   getContentData(searchTerm: FittingDataFilter): Observable<SearchResultsViewModel[]> {
@@ -37,19 +58,6 @@ export class ContentDataService {
         }
       }),
       catchError(this.handleError('getConfigureMaterialParts', null))
-    );
-  }
-
-  addBDItem(fittingId: string, estimateId: string, picklistId: string): Observable<string> {
-    return this.contentDataStateService.isUkLicense$.pipe(
-      switchMap(isUkLicense => {
-        if (isUkLicense) {
-          //TODO: is there another DB for Luckins?
-          return this.luckinsSearchService.addBDItem();
-        } else {
-          return this.ticksheetService.addBDItem(fittingId, estimateId, picklistId);
-        }
-      })
     );
   }
 
