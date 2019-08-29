@@ -34,18 +34,10 @@ const getSelectedContentData = createSelector(
   }
 );
 
-const getGridColumns = createSelector(
-  getContentDataState,
-  (state: ContentDataState) => {
-    return state.gridColumns;
-  }
-);
-
 export const contentDataQuery = {
   getLoaded,
   getError,
   getSelectedId,
   getAllContentData,
-  getSelectedContentData,
-  getGridColumns
+  getSelectedContentData
 };

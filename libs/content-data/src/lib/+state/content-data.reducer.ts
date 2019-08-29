@@ -1,6 +1,5 @@
 import { ContentDataAction, ContentDataActionTypes } from './content-data.actions';
 import { SearchResultsViewModel } from '../models/search-view.model';
-import { GridColumn } from '../models/grid-column.model';
 
 export const CONTENTDATA_FEATURE_KEY = 'contentData';
 
@@ -19,7 +18,6 @@ export interface ContentDataState {
   selectedId?: string | number; // which ContentData record has been selected
   loaded: boolean; // has the ContentData list been loaded
   error?: any; // last none error (if any)
-  gridColumns: GridColumn[];
 }
 
 export interface ContentDataPartialState {
@@ -29,8 +27,7 @@ export interface ContentDataPartialState {
 export const initialState: ContentDataState = {
   list: [],
   showSearchResults: false,
-  loaded: false,
-  gridColumns: []
+  loaded: false
 };
 
 export function contentDataReducer(
@@ -51,12 +48,6 @@ export function contentDataReducer(
       state = {
         ...state,
         selectedId: action.payload
-      };
-    }
-    case ContentDataActionTypes.GridColumnsLoaded: {
-      state = {
-        ...state,
-        gridColumns: action.payload as GridColumn[]
       };
     }
   }
