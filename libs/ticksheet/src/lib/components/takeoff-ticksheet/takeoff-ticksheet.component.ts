@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
 import { takeWhile, map, withLatestFrom, filter, switchMap } from 'rxjs/operators';
-import { combineLatest, Observable } from 'rxjs';
+import { combineLatest, Observable, Subscription } from 'rxjs';
 
 import {
   ToolsService,
@@ -112,17 +112,43 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   showTakeoffInstructions$: Observable<boolean>;
   showScaleInstructions$: Observable<boolean>;
   gridNoTakeoff = false;
-  sizeLov = ['1/4', '3/8', '1/2', '3/4', '1', '1-1/4', '1-1/2', '2', '2-1/4', '2-1/2', '3', '3-1/4', '3-1/2', '4', '4-1/4', '4-1/2', '5', '6', '7', '8', '9', '10', '11', '12'];
+  sizeLov = [
+    '1/4',
+    '3/8',
+    '1/2',
+    '3/4',
+    '1',
+    '1-1/4',
+    '1-1/2',
+    '2',
+    '2-1/4',
+    '2-1/2',
+    '3',
+    '3-1/4',
+    '3-1/2',
+    '4',
+    '4-1/4',
+    '4-1/2',
+    '5',
+    '6',
+    '7',
+    '8',
+    '9',
+    '10',
+    '11',
+    '12'
+  ];
   autoAssignedSize: string;
   currentSizeOnEdit = null;
   currentRowIndexOnEdit = 0;
   showUploadDrawing$: Observable<boolean>;
   searchItemStatus: boolean = false;
+  fitingEntryIdSubscription: Subscription;
 
   constructor(
     private estimatesService: EstimatesFacade,
     private toolsService: ToolsService,
-    public  contentDataService: ContentDataService,
+    public contentDataService: ContentDataService,
     private logsFacade: LogsFacade,
     private picklistFacade: PicklistsFacade,
     private drawingsFacade: DrawingsFacade,
@@ -220,6 +246,13 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.bindHotkeys();
 
     this.createJobItemVisible$ = this.contentDataService.jobItemStatus$;
+
+    this.fitingEntryIdSubscription = this.contentDataService.fittingId$.subscribe(id => {
+      if (id != null && id != undefined) {
+        this.picklistFacade.createNewBDItem(id);
+        this.contentDataService.setSearchItemStatus(false);
+      }
+    });
   }
 
   bindHotkeys() {
@@ -768,5 +801,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   ngOnDestroy() {
     this.picklistFacade.unloadPricing();
     this.alive = false;
+    this.fitingEntryIdSubscription.unsubscribe();
   }
 }
