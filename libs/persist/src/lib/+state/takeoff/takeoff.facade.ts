@@ -15,6 +15,8 @@ import { BehaviorSubject, Observable } from 'rxjs';
 })
 export class TakeoffFacade {
 
+  payloadCache = new Map();
+
   loaded$ = this.store.select(takeoffQuery.getLoaded);
   allTakeoff$ = this.store.select(takeoffQuery.getAllTakeoff);
   canvasMetrics$ = this.store.select(takeoffQuery.getCanvasMetrics);
@@ -43,8 +45,51 @@ export class TakeoffFacade {
   }
 
   saveTakeoff(takeoffModel: TakeoffViewModel, counts: any) {
-    //console.log('saveTakeoff facade called');
-    this.store.dispatch(new SaveTakeoff(takeoffModel, counts));
+
+    if (takeoffModel.primaryPayload && takeoffModel.secondaryPayload) {
+      console.log('saveTakeoff facade dispatch called');
+      this.store.dispatch(new SaveTakeoff(takeoffModel, counts));      
+    }
+    else if (!takeoffModel.primaryPayload) {
+      this.payloadCache.set(takeoffModel.itemId, takeoffModel);
+    }
+    else if (takeoffModel.primaryPayload && !takeoffModel.secondaryPayload) {
+      // see if there's a secondary payload cached
+      const target = this.payloadCache.get(takeoffModel.itemId);
+      if (target) {
+
+        takeoffModel.secondaryPayload = target.secondaryPayload;
+
+        takeoffModel.secondaryPayload.quantity = parseFloat(counts.countedLength === 0 ? this.roundTo(counts.countedCount, 2) : this.roundTo(counts.countedLength, 2));
+        //this.payloadCache.delete(takeoffModel.itemId);
+      }
+      // send it 
+      console.log('saveTakeoff facade dispatch called');
+      this.store.dispatch(new SaveTakeoff(takeoffModel, counts));      
+    }
+  }
+
+  saveManualTakeoff(takeoffModel: TakeoffViewModel, counts: any) {
+    this.store.dispatch(new SaveTakeoff(takeoffModel, counts));      
+  }
+
+
+  roundTo(n, digits) {
+    let negative = false;
+    if (!digits) {
+      digits = 0;
+    }
+    if (n < 0) {
+      negative = true;
+      n = n * -1;
+    }
+    const multiplicator = Math.pow(10, digits);
+    n = parseFloat((n * multiplicator).toFixed(11));
+    n = (Math.round(n) / multiplicator).toFixed(digits);
+    if (negative) {
+      n = (n * -1).toFixed(digits);
+    }
+    return n;
   }
 
   addCanvasCommand(command: CanvasCommand) {
