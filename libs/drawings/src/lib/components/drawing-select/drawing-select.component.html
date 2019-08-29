@@ -8,14 +8,13 @@
     </ng-template>
 
     <ng-template ng-footer-tmp data-test="footer-template">
-
       <div *ngIf="showUploadDrawing$ | async" style="text-align: left" data-test="upload-drawing" id="upload-drawing">
         <a [routerLink]="" (click)="onUploadNewDrawing($event)">Upload new drawing</a>
       </div>
 
       <div *featureToggle="'TruEst_Drawings_PhysicalDrawingList'">
         <div *ngIf="manageDrawings" style="text-align: left">
-          <a [routerLink]="" (click)="showManageDrawings$.next(true)" data-test="manage-drawings-option">Manage Drawing List</a>
+          <a [routerLink]="" (click)="onManageDrawings()" data-test="manage-drawings-option">Manage Drawing List</a>
         </div>
       </div>
     </ng-template>
@@ -54,18 +53,16 @@
     </div>
   </dx-popup>
 
-  <dx-popup [width]="550" [height]="420" [showTitle]="true" title="Manage Drawing List" [dragEnabled]="false" [closeOnOutsideClick]="true"
-    [showCloseButton]="false" [visible]="showManageDrawings$ | async" (onHidden)="showManageDrawings$.next(false)" data-test="manage-drawings-popup" >
-      <div *dxTemplate="let data of 'content'" class="popup-content">
-
-        <div class="popup-content-body">
-          <mep-manage-drawings></mep-manage-drawings>
-        </div>
-
-        <div class="popup-content-footer">
-            <dx-button class="btn btn-secondary --small" data-test="cancel-changes" text="Cancel" (onClick)="showManageDrawings$.next(false)"></dx-button>
-            <dx-button class="btn btn-primary --small" data-test="save-changes" text="Save"></dx-button>
-        </div>
-      </div>
+  <dx-popup [width]="550" [height]="440" [showTitle]="true" title="Manage Drawing List" [dragEnabled]="false" [closeOnOutsideClick]="true"
+    [showCloseButton]="false" [visible]="showManageDrawings$ | async" (onHidden)="showManageDrawings$.next(false)" data-test="manage-drawings-popup">
+    <div *dxTemplate="let data of 'content'">
+  
+      <mep-manage-drawings *ngIf="showManageDrawings$ | async"
+        (onSave)="savePhysicalDrawings($event)"
+        (onCancel)="cancelPhysicalDrawings()"
+      >
+      </mep-manage-drawings>
+  
+    </div>
   </dx-popup>
 </feature-toggle-provider>

@@ -3,7 +3,6 @@ import { Action } from '@ngrx/store';
 //import { CostType } from './costtypes.reducer';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
-import { CostTypeVM as CostType } from '../../../../../../apps/twineui/src/app/viewModel/costtype';
 import { JsonPatch } from '../../CrudService';
 
 export enum CosttypesActionTypes {
@@ -20,7 +19,9 @@ export enum CosttypesActionTypes {
   DuplicateCostType = '[CostType] CostType Duplicate',
   CostTypeDuplicated = '[CostType] CostType Duplicated',
   CostTypeDuplicateError = '[CostType] CostType Duplicate Error',
-
+  RestoreCostType = '[CostType] CostType Restore',
+  CostTypeRestored = '[CostType] CostType Restored',
+  CostTypeRestoreError = '[CostType] CostType Restore Error',
 }
 
 //Load all costtypes
@@ -75,6 +76,7 @@ export class CostTypeDeleteError implements Action {
   readonly type = CosttypesActionTypes.CostTypeDeleteError;
   constructor(public payload: any) {}
 }
+
 //Duplicate costtype
 export class DuplicateCostType implements Action {
   readonly type = CosttypesActionTypes.DuplicateCostType;
@@ -91,8 +93,25 @@ export class CostTypeDuplicateError implements Action {
   constructor(public payload: any) {}
 }
 
+// Restore costtype
+export class RestoreCostType implements Action {
+  readonly type = CosttypesActionTypes.RestoreCostType;
+  constructor(public payload: CostTypeDto) { }
+}
+
+export class CostTypeRestored implements Action {
+  readonly type = CosttypesActionTypes.CostTypeRestored;
+  constructor(public payload: CostTypeDto) { };
+}
+
+export class CostTypeRestoreError implements Action {
+  readonly type = CosttypesActionTypes.CostTypeRestoreError;
+  constructor(public payload: any) {}
+}
+
 export type CosttypesAction = LoadCosttypes | CosttypesLoaded | CosttypesLoadError | CreateCostType | CostTypeCreated | CostTypeEdit | CostTypeEdited
-                              | CostTypeDelete | CostTypeDeleted | CostTypeDeleteError | DuplicateCostType | CostTypeDuplicated | CostTypeDuplicateError;
+                              | CostTypeDelete | CostTypeDeleted | CostTypeDeleteError | DuplicateCostType | CostTypeDuplicated | CostTypeDuplicateError
+                              | RestoreCostType | CostTypeRestored | CostTypeRestoreError;
 
 export const fromCosttypesActions = {
   LoadCosttypes,
@@ -107,5 +126,8 @@ export const fromCosttypesActions = {
   CostTypeDeleteError,
   DuplicateCostType,
   CostTypeDuplicated,
-  CostTypeDuplicateError
+  CostTypeDuplicateError,
+  RestoreCostType,
+  CostTypeRestored,
+  CostTypeRestoreError
 };
