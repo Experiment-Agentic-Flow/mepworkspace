@@ -167,12 +167,19 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                 if (entry.fieldName === "costTypes") {
                     const costTypes: CostType[] = [];
                     if (this.itemRow.collections.systemCostTypes) {
-                        // Exclude deleted ones from a row's CT combo, but they still show up in an item's cost rows though
-                        // Will revisit listing deleted or not in another US, possibly MEPTW-879
                         this.itemRow.collections.systemCostTypes.forEach(ct => {
                             if (!ct.isDeleted) 
                             {
                                 costTypes.push(ct);
+                            } else {
+                                // Include deleted CT in an item's combo if its costs use it
+                                for (let key in this.item.costs) {
+                                    const tokens = key.split('@');
+                                    if (tokens[0] === ct.code) {
+                                        costTypes.push(ct);
+                                        break;
+                                    }
+                                }
                             }
                         });
                     }
