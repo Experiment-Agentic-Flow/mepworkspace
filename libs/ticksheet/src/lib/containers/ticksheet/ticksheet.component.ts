@@ -81,17 +81,8 @@ export class TicksheetComponent implements OnInit, OnDestroy {
     };
 
     objectToSave.secondaryPayload.drawingName = this.activeDrawing.name;
-    if (event.quantity !== 0 || event.userQuantityEdit && event.sortOrder !== this.sortDate) {
-      this.takeoffFacade.saveTakeoff(objectToSave, null);
-    }
+    this.takeoffFacade.saveTakeoff(objectToSave, null);
   }
-
-  // onDrawingSelected(event: any) {
-  //   this.takeoffFacade.unloadTakeoff();
-  //   this.activeAuditTrail = null;
-  //   this.takeoffFacade.loadAll(event.id);
-  //   this.activeDrawing = event;
-  // }
 
   onTicksheetEvent(event: any) {
     this.takeoffFacade.addCanvasCommand(event.command);
