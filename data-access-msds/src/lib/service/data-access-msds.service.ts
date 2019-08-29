@@ -64,15 +64,27 @@ export class DataAccessMsdsService {
   /**
    * Sheet url of msds service
    */
-  private readonly sheetUrl = (discipline: string, fitting: string) => {
-    return (
-      `${this.baseUrl}SheetCollections/list?CurrentPage=${
-        this.firstPage
-      }&&ItemsOnPage=${this.maxStep}&&Fields=item.data.manufacturer&&Filters=` +
-      encodeURIComponent(
-        `MEPInformation.data.category="${fitting.toLocaleUpperCase()}"&&MEPInformation.data.module="${discipline}"`
-      )
-    );
+  private readonly sheetUrl = (discipline: string, categories: string[]) => {
+    let newUrl = `${this.baseUrl}SheetCollections/list?CurrentPage=${
+      this.firstPage
+    }&&ItemsOnPage=${this.maxStep}&&Fields=item.data.manufacturer`;
+
+    if (categories.length > 0) {
+      let filterUrl = this.stringEmpty;
+      categories.forEach(category => {
+        filterUrl += `MEPInformation.data.category="${category.toUpperCase()}"||`;
+      });
+
+      if (filterUrl.endsWith('||')) {
+        filterUrl = filterUrl.substring(0, filterUrl.length - 2);
+      }
+
+      if (discipline) {
+        filterUrl += `&&MEPInformation.data.module="${discipline}"`;
+      }
+      newUrl += `&&Filters=` + encodeURIComponent(filterUrl);
+    }
+    return newUrl;
     // tslint:disable-next-line: semicolon
   };
 
@@ -88,6 +100,7 @@ export class DataAccessMsdsService {
       encodeURIComponent(
         `item.data.category="${category.toUpperCase()}"&&item.data.manufacturer="${manufacturer}"`
       );
+    console.log(category + '' + manufacturer);
     return this.getBatchData(url);
   }
 
@@ -100,10 +113,10 @@ export class DataAccessMsdsService {
    */
   getManufacturersAndProductLines(
     discipline: string,
-    fitting: string
+    fittings: string[]
   ): Observable<Array<Manufacturer>> {
     const filteredManufacturers$ = forkJoin(
-      this.getBatchData(this.sheetUrl(discipline, fitting)),
+      this.getBatchData(this.sheetUrl(discipline, fittings)),
       this.getBatchData(this.manufacturerUrl),
       this.getBatchData(this.productLineUrl)
     ).pipe(
@@ -200,17 +213,24 @@ export class DataAccessMsdsService {
   // -----------------------------valve-----------------------------------------------
 
   productsUrl = (
-    manufacturerId: string,
+    manufacturers: string[],
     categories: string[],
     currentPage = this.firstPage,
     itemsOnPage = this.maxStep
   ) => {
     let filters = '';
-    if (manufacturerId) {
-      filters += `item.data.manufacturer="${manufacturerId}"&&`;
+    // if (manufacturerId) {
+    //   filters += `item.data.manufacturer="${manufacturerId}"&&`;
+    // }
+
+    if (manufacturers && manufacturers.length > 0) {
+      filters += filters ? '(' : '';
+      manufacturers.forEach(manufacturer => {
+        filters += `item.data.manufacturer="${manufacturer}"||`;
+      });
     }
 
-    if (categories.length > 0) {
+    if (categories && categories.length > 0) {
       filters += filters ? '(' : '';
       categories.forEach(category => {
         filters += `item.data.category="${category}"||`;
@@ -237,8 +257,11 @@ export class DataAccessMsdsService {
    * Gets data from MS DS
    * @returns collection list
    */
-  getProductList(catgeories: string[], manufacturer: string): Observable<any> {
-    return this.getBatchData(this.productsUrl(manufacturer, catgeories));
+  getProductList(
+    catgeories: string[],
+    manufacturers: string[]
+  ): Observable<any> {
+    return this.getBatchData(this.productsUrl(manufacturers, catgeories));
   }
 
   // -----------------------------valve-----------------------------------------------
