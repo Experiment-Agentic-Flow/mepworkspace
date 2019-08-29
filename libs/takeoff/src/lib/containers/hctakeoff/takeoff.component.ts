@@ -108,7 +108,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   showScaleInstructions$ = this.contentDataService.showScaleInstructions$(true);
 
   collapseVisible = true;
-  objectToSave: TakeoffViewModel;
+  // objectToSave: TakeoffViewModel;
   constructor(
     private settingsService: SettingsService,
     private toolsService: ToolsService,
@@ -288,53 +288,53 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   createTakeoffSaveObject(drawingId, objects, event): TakeoffViewModel {
-    //devnote: set the quantity on the audittrail record since canvas changes haven't filled it in yet
-    this.objectToSave.secondaryPayload.quantity = parseFloat(event.data.groupCount.countedLength === 0 ? this.roundTo(event.data.groupCount.countedCount, 2) : this.roundTo(event.data.groupCount.countedLength, 2));
 
     const objectGroupId = objects[0].groupId;
     const rawShapes = this.extractRawShape(objects);
-    this.objectToSave = {
+
+    const objectToSave: TakeoffViewModel = {
       groupId: drawingId,
       itemId: objectGroupId,
       auditType: 'composite',
-      primaryPayload: rawShapes,
-      secondaryPayload: this.objectToSave.secondaryPayload
+      primaryPayload: rawShapes
     };
-    return this.objectToSave;
+
+    //devnote: set the quantity on the audittrail record since canvas changes haven't filled it in yet
+    // objectToSave.secondaryPayload.quantity = parseFloat(event.data.groupCount.countedLength === 0 ? this.roundTo(event.data.groupCount.countedCount, 2) : this.roundTo(event.data.groupCount.countedLength, 2));
+
+    return objectToSave;
   }
 
-  roundTo(n, digits) {
-    let negative = false;
-    if (!digits) {
-      digits = 0;
-    }
-    if (n < 0) {
-      negative = true;
-      n = n * -1;
-    }
-    const multiplicator = Math.pow(10, digits);
-    n = parseFloat((n * multiplicator).toFixed(11));
-    n = (Math.round(n) / multiplicator).toFixed(digits);
-    if (negative) {
-      n = (n * -1).toFixed(digits);
-    }
-    return n;
-  }
+  // roundTo(n, digits) {
+  //   let negative = false;
+  //   if (!digits) {
+  //     digits = 0;
+  //   }
+  //   if (n < 0) {
+  //     negative = true;
+  //     n = n * -1;
+  //   }
+  //   const multiplicator = Math.pow(10, digits);
+  //   n = parseFloat((n * multiplicator).toFixed(11));
+  //   n = (Math.round(n) / multiplicator).toFixed(digits);
+  //   if (negative) {
+  //     n = (n * -1).toFixed(digits);
+  //   }
+  //   return n;
+  // }
 
   onTicksheetDataEvent(event: any) {
-    this.objectToSave = {
+
+    const objectToSave: TakeoffViewModel = {
       groupId: this.activeDrawing.id,
       itemId: event.id,
       auditType: 'composite',
       primaryPayload: null,
       secondaryPayload: event
     };
-    this.objectToSave.secondaryPayload.drawingName = this.activeDrawing.name;
+    objectToSave.secondaryPayload.drawingName = this.activeDrawing.name;
 
-    if (this.compareDate(event.sortOrder, this.sortDate) !== 0)
-      if (event.quantity !== 0 || event.userQuantityEdit) {
-        this.takeoffFacade.saveTakeoff(this.objectToSave, null);
-      }
+    this.takeoffFacade.saveTakeoff(objectToSave, null);
   }
 
 
