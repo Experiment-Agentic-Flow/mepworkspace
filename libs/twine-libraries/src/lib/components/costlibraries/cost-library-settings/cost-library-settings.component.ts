@@ -42,9 +42,10 @@ export class CostLibrarySettingsComponent {
     consts = CostLibraryCreationComponentConsts;
     readonly name = new TextInputLogic();
     focusHelper = new FocusHelper();
+
     get hasCostCenters() {
         return this.library && this.library.costCenters && this.library.costCenters.length > 0;
-      }
+    }
 
     private idNameLibs: {[id: string]: string} = {}
 
@@ -64,6 +65,8 @@ export class CostLibrarySettingsComponent {
         this.name.validatorKey = () => this.validateNameKey();
         this.name.validatorBlur = () => this.validateNameBlur();
         this.centerNameInput.validateKey = () => this.validateCenterNameKey();
+        // TODO: Store sample lib in DB?
+        this.idNameLibs[LibraryDataVM.sampleId] = "Sample Cost Library";
     }
 
     ngOnInit() {
@@ -96,7 +99,7 @@ export class CostLibrarySettingsComponent {
         if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
           this.beginEdit();
         }
-      }
+    }
 
     validateNameKey(): boolean {
         return CostLibraryNameValidator.validateKey(this.name);
@@ -105,7 +108,7 @@ export class CostLibrarySettingsComponent {
     validateNameBlur(): boolean {
         if (!TextInputValidator.validateRequired(this.name)) {
             return false;
-          }
+        }
         let nameInUse = false;
         if (this.idNameLibs && this.name.dirty) {
             for (let id in this.idNameLibs){
