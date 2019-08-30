@@ -25,6 +25,16 @@ export class TakeoffEffects {
   @Effect()
   saveTakeoff$ = this.dataPersistence.pessimisticUpdate(TakeoffActionTypes.SaveTakeoff, {
     run: (action: SaveTakeoff, state: any) => {
+
+      //null secondaryPayload but exists in state infers we're in the estimate and doing a delete on an existing estimate
+      //and secondaryPayload cache/Map isn't yet set in the takeofffacade, so retrieve it from state
+      if(!action.payload.secondaryPayload){ 
+        const secondaryPayloadTargetIndex = state.takeoff.list.findIndex(x=>x.itemId === action.payload.itemId);
+        action.payload.secondaryPayload = state.takeoff.list[secondaryPayloadTargetIndex].secondaryPayload;
+        
+        const quanityVar = action.counts.countedLength === 0 ? action.counts.countedCount : action.counts.countedLength;
+        action.payload.secondaryPayload.quantity = quanityVar;
+      }
       
       if (action.payload.secondaryPayload) {
         action.payload.secondaryPayload.estimateId = state.estimates.selectedId;
