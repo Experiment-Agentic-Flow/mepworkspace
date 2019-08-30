@@ -44,6 +44,8 @@ export class WbsItemRowComponent implements OnInit {
   deleteText: string = '';
   isExpanded: boolean = true;
   enableOrDisableLevel: boolean = false;
+  lastModified: Date; 
+  lastModifiedBy: string; 
 
   constructor(private wbsItemsFacade: WbsItemsFacade) {
     this.description = new TextInputLogic();

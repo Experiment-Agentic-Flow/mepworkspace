@@ -27,19 +27,19 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
       type: 'cost',
       name: 'Cost Types',
       status: true,
-      elements: [{ name: 'Cost Type Table', action: 'newPage', route: '/libraries/cost/costtypetable' }]
+      elements: [{ name: 'Cost Type Table' ,lastModifiedBy : '' ,lastModified:'', action: 'newPage', route: '/libraries/cost/costtypetable' }]
     },
     {
       type: 'wbs',
       status: true,
       name: 'Work Breakdown Structures (WBS)',
-      elements: [{ name: 'WBS', action: 'newPage', route: '/libraries/wbs' }]
+      elements: [{ name: 'WBS',lastModifiedBy : '' ,lastModified:'', action: 'newPage', route: '/libraries/wbs' }]
     },
     {
       type: 'units',
       status: true,
       name: 'Units',
-      elements: [{ name: 'Units Table', action: 'newPage', route: '/libraries/units' }]
+      elements: [{ name: 'Units Table',lastModifiedBy : '' ,lastModified:'', action: 'newPage', route: '/libraries/units' }]
     }
   ];
 
@@ -59,6 +59,7 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
     private systemWbsesFacade: SystemwbsesFacade,
   ) { }
   ngOnInit() {
+    debugger;
     this.systemWbses = this.systemWbsesFacade.allSystemWbses$;
     this.systemWbsesFacade.loadAllSystemWbses();
     this.libraryTypes.forEach(element => {
@@ -67,7 +68,7 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
           element.elements.clear();
           data.forEach(wbs => {
             this.wbs = wbs['name'];
-            element.elements.push({ name: wbs['name'], action: 'newPage', route: '/libraries' })
+            element.elements.push({ name: wbs['name'],lastModifiedBy: wbs['lastModifiedBy'],lastModified:wbs['lastModified'] , action: 'newPage', route: '/libraries' })
           });
 
         });
