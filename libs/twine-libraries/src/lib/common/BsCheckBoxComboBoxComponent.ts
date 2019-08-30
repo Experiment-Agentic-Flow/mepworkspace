@@ -1,5 +1,7 @@
+// TODO: disabled style
 import { Component, Input, Output, SimpleChanges, EventEmitter, ChangeDetectorRef } from "@angular/core"
 import { BaseDropdown, BsBaseItem } from "./BaseDropdown"
+import { Key } from "wijmo/wijmo";
 
 // Checkbox combo box based on Bootstrap 4 and supporting built-in types and objects with text/key properties
 // Note: Callers must set icon since BaseDropdown no longer does it
@@ -25,6 +27,7 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown {
 
     @Input() checkedItemIds: string[];
     @Input() includeOkCancel: boolean;
+    // Still needed?
     @Input() required = false;
 
     @Output() focusout = new EventEmitter();
@@ -52,13 +55,10 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown {
 
     ngOnInit() {
         this.iconClass = "combo-icon";
-        //DW: TEST
-        //this.hasError = !this.selectedItem
     }
 
     // Its first call is before ngOnInit's
     ngOnChanges(changes: SimpleChanges) {
-        //console.log("ngOnChanges", changes);
         if (changes.itemsSource && changes.itemsSource.currentValue){
             this.items = BsBaseItem.sourceToItems(this.itemsSource, (text: string) => new BsBaseItem(text), this.textPath, this.keyPath);
         }
@@ -85,6 +85,7 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown {
         this.isError = false;
     }
     
+    // Still needed?
     onFocusOut() {
         if (!this.hasError) {
             this.focused = false;
@@ -96,6 +97,13 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown {
                 event.preventDefault();
                 event.stopPropagation();
             }
+        }
+    }
+
+    onKeyDown(event: KeyboardEvent, item: BsBaseItem) {
+        if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+            this.checkBoxClicked(item.key);
+            event.stopPropagation();
         }
     }
 

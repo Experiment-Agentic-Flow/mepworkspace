@@ -1,3 +1,4 @@
+// TODO: disabled style
 import { Component, Input, Output, ContentChild, TemplateRef, SimpleChanges, EventEmitter, ChangeDetectorRef } from "@angular/core"
 import { BaseDropdown, BsBaseItem } from "./BaseDropdown"
 import { Key } from "wijmo/wijmo";
