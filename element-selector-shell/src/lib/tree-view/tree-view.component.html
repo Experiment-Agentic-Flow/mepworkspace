@@ -9,6 +9,7 @@
     searchMode="contains"
     itemsExpr="productLineList"
     displayExpr="name"
+    [searchExpr]="['name', 'tags']"
     (onItemClick)="selectItem($event)"
     [noDataText]="showLoadingScreenOnTreeView ? ' ' : 'No manufacturers'"
     (itemsChange)="itemsChanged()"
