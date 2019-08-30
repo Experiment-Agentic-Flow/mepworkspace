@@ -3,12 +3,17 @@ import { MyGlobals } from "../../../../apps/twineui-e2e/globals";
 import { Common } from "../utils/common.util";
 import { BrowserWaitHelper } from "../utils/browserWaitHelper.util";
 import { Libraries } from "./librariesPage";
+import { SystemLevelTables } from "./systemLevelTable";
 
 const common = new Common();
 const browserWaitHelper = new BrowserWaitHelper();
 const libraries = new Libraries();
+const systemLevelTables = new SystemLevelTables();
+
 const jsonCostLibraryCreationWizard = require('../testData/costLibraryCreationWizardData.json')
 const jsonCommon = require('../testData/commonData.json')
+const jsonCostLibrarySectionData = require('../testData/costLibrarySectionData.json');
+
 const newCLName1 = common.fnRandomChar();
 const newCLName2 = common.fnRandomChar();
 const newCLName3 = common.fnRandomChar();
@@ -57,9 +62,10 @@ export class CostLibraryCreationWizard {
             chip.getText().then((wbs) => {
                 const wbsUppercase = wbs.toUpperCase();
                 arr.push(wbsUppercase);
-                // MyGlobals.wbsChipsList = arr.sort();
                 MyGlobals.wbsChipsList = arr.sort();
             })
+        }).then(() => {
+            console.log("CL wizard: " + MyGlobals.wbsChipsList)
         })
         return MyGlobals.wbsChipsList;
     }
@@ -67,7 +73,7 @@ export class CostLibraryCreationWizard {
     //Method to verify that the list of WBS chips displayed in the wbs bounding box matches the available WBS tables listed under system level table section
     async compareWBSChipListWithAvailableWBSTables(): Promise<void> {
         await this.retrieveListOfWBSChips();
-        expect(MyGlobals.wbsChipsList).toEqual(MyGlobals.availableWBSTablesList);
+            expect(MyGlobals.wbsChipsList).toEqual(MyGlobals.availableWBSTablesList);
     }
 
     //Method to verify the UX of a WBS chip in selected/de-selected state
