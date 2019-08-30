@@ -56,8 +56,6 @@ describe('ManageDrawingComponent', () => {
 
     const fixture = TestBed.createComponent(ManageDrawingsComponent);
     const component = fixture.componentInstance;
-    //fixture.detectChanges();
-    //await fixture.whenStable();
 
     const emits = [];
     component.showBusy$.subscribe(e => {

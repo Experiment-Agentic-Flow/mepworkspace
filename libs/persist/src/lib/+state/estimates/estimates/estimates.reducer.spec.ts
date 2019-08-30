@@ -29,11 +29,11 @@ describe('Estimates Reducer', () => {
 
   describe('valid Estimates actions ', () => {
     it('should return set the list of known Estimates', () => {
-      const estimatess = [
+      const estimates = [
         createEstimates('PRODUCT-AAA', 'name', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date()),
         createEstimates('PRODUCT-BBB', 'name', false, MeasurementSystem.MetricScale, 'projectId', 'estimateid', 'estimatorname', new Date())
       ];
-      const action = new EstimatesLoaded(estimatess);
+      const action = new EstimatesLoaded(estimates);
       const result: EstimatesState = estimatesReducer(initialStateEst, action);
       const selId: string = getEstimatesId(result.estimateList[1]);
 
