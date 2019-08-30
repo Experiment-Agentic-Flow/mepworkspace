@@ -19,13 +19,13 @@ export class BreadcrumbComponent {
 
   constructor(private router: Router) {}
 
-  navigateTo() {
-    this.router.navigate(this.items[1]);
+  navigateTo(item) {
+   this.router.navigate([item[1]]);
   }
 
-  onTabKey(event: KeyboardEvent) {
+  onTabKey(event: KeyboardEvent, item) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-      this.navigateTo();
+      this.navigateTo(item);
     }
   }
 }

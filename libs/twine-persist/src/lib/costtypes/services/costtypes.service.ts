@@ -1,7 +1,6 @@
 import { Injectable, Inject } from '@angular/core';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { Observable, of } from 'rxjs';
-import { Guid } from 'guid-typescript';
+import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
 import { TwinePersistConfig } from '@hcworkspace/twine-persist';

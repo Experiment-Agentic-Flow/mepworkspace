@@ -1,0 +1,74 @@
+export enum MeasurementSystem {
+  UsScale = "US customary units (feet, inches)",
+  MetricScale = "Metric (centimeters, meters)"
+}
+
+export enum LaborUnits
+{
+  TrimbleLabor = "Trimble Labor",
+}
+
+export interface PhysicalDrawing {
+  id: string;
+  name: string;
+  code?: string;
+}
+
+export interface Estimate {
+  id: string; //uniqueid
+  name: string;
+  isDeleted: boolean;
+  projectId: string;
+  estimateid: string;   // the end user creates this value, it's for their use only and is not to be confused with a hcui identifier
+  estimatorName: string;
+  dueDate: Date;
+  createdDate: Date;
+  firstDrawingThumbUri?: string;
+  measurementSystem: MeasurementSystem;
+  laborUnits: LaborUnits;
+  priceUpdateAvailable: Boolean;
+  datePriceUpdateAvailable: Date;
+  physicalDrawings: PhysicalDrawing[];
+}
+
+// this model is used to bind the data to the edit and create estimate form
+export class EstimateViewModel implements Estimate {
+
+  constructor(user: string) {
+    this.name = '';
+    this.estimatorName = user;
+    this.laborUnits = LaborUnits.TrimbleLabor;
+  }
+
+  id: string;
+  name: string;
+  isDeleted: boolean;
+  projectId: string;
+  estimateid: string;
+  estimatorName: string;
+  dueDate: Date;
+  createdDate: Date;
+  firstDrawingThumbUri?: string;
+  measurementSystem: MeasurementSystem;
+  laborUnits: LaborUnits;
+  datePriceUpdateAvailable: Date;
+  priceUpdateAvailable: Boolean;
+  physicalDrawings: PhysicalDrawing[];
+}
+
+export class DuplicateEstimateViewModel {
+  originalId: string;
+  name: string; // name of the new estimate
+  systems: boolean;
+  closeout: boolean;
+  laborColumn: boolean;
+  duplicate: boolean;
+
+  constructor(id: string) {
+    this.originalId = id;
+    this.name = '';
+    this.systems = true;
+    this.closeout = true;
+    this.laborColumn = true;
+  }
+};

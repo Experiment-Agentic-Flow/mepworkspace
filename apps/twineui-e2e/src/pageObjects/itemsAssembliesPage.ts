@@ -1,6 +1,6 @@
 import { element, by, browser } from "protractor";
 import { Common } from "../utils/common.util";
-import { MyGlobals } from '../../globals';
+import { MyGlobals } from '../../../twineui-e2e/globals';
 import { CostLibraryCreationWizard } from "../pageObjects/costLibraryCreationWizard";
 
 const common = new Common();
@@ -58,6 +58,10 @@ export class ItemsAssemblies {
     settingsPanel = element(by.id("panel"));
     settingsPanelClose = element(by.css("i[class = 'ticons ticons-content_close twine-icon-button']"));
     toolTipSettingsPanelCloseIcon = element(by.id("close"));
+    costCenterChips = element(by.css("chip[class='drop-box pb-1']"));
+    itemCodeError = element(by.id("item--codeError"));
+    expandCollapseIcon = element(by.css("i[class = 'ticons ticons-chevron_down']"));
+    itemDescriptionInputText = element(by.css("input[id*=':description']"));
 
 
     //Method to verify whether only duplicate option is visible while clicking more button when the row count is 1

@@ -60,8 +60,8 @@ describe('DrawingComponent', () => {
   describe('drawings$', () => {
     it('should provide an observable that contains a list of drawings and currently converting drawings', () => {
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-id-1', isConverting: false, isPhysicalDrawing: true }]);
-      drawingsFacade.convertingDrawings$ = <any>of([{ id: 'drawing-id-2', isConverting: true, isPhysicalDrawing: true }]);
+      drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true }]);
+      drawingsFacade.convertingDrawings$ = <any>of([{ id: 'drawing-id-2', isConverting: true, isDigitalDrawing: true }]);
       
       const fixture = TestBed.createComponent(DrawingComponent);
       fixture.detectChanges();
@@ -70,17 +70,17 @@ describe('DrawingComponent', () => {
       fixture.componentInstance.drawings$.subscribe(v => emissions.push(v));
 
       expect(emissions).toEqual([[
-        { id: 'drawing-id-1', isConverting: false, isPhysicalDrawing: true },
-        { id: 'drawing-id-2', isConverting: true, isPhysicalDrawing: true }
+        { id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true },
+        { id: 'drawing-id-2', isConverting: true, isDigitalDrawing: true }
       ]]);
     });
 
     it('should filter out non physical drawings', () => {
         const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
         drawingsFacade.allDrawings$ = <any>of([
-          { id: 'drawing-id-1', isConverting: false, isPhysicalDrawing: true }, { id: 'drawing-id-3', isConverting: false, isPhysicalDrawing: false }]);
+          { id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true }, { id: 'drawing-id-3', isConverting: false, isDigitalDrawing: false }]);
         drawingsFacade.convertingDrawings$ = <any>of([
-          { id: 'drawing-id-2', isConverting: true, isPhysicalDrawing: true }]);
+          { id: 'drawing-id-2', isConverting: true, isDigitalDrawing: true }]);
         
         const fixture = TestBed.createComponent(DrawingComponent);
         fixture.detectChanges();
@@ -89,8 +89,8 @@ describe('DrawingComponent', () => {
         fixture.componentInstance.drawings$.subscribe(v => emissions.push(v));
 
       expect(emissions).toEqual([[
-        { id: 'drawing-id-1', isConverting: false, isPhysicalDrawing: true },
-        { id: 'drawing-id-2', isConverting: true, isPhysicalDrawing: true }
+        { id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true },
+        { id: 'drawing-id-2', isConverting: true, isDigitalDrawing: true }
       ]]);
     });
 
@@ -125,7 +125,7 @@ describe('DrawingComponent', () => {
 
     it('should return false if there are drawings loaded', () => {
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingsFacade.allDrawings$ = <any>of([{ isPhysicalDrawing: true }]);
+      drawingsFacade.allDrawings$ = <any>of([{ isDigitalDrawing: true }]);
       drawingsFacade.convertingDrawings$ = <any>of([]);
       
       const fixture = TestBed.createComponent(DrawingComponent);
@@ -155,8 +155,8 @@ describe('DrawingComponent', () => {
   describe('template', () => {
     it('should bind the drawings list drawings property with a collection of drawings and currently coverting drawings', () => {
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-id-1', isPhysicalDrawing: true }]);
-      drawingsFacade.convertingDrawings$ = <any>of([{ id: 'drawing-id-2', isPhysicalDrawing: true }]);
+      drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-id-1', isDigitalDrawing: true }]);
+      drawingsFacade.convertingDrawings$ = <any>of([{ id: 'drawing-id-2', isDigitalDrawing: true }]);
 
       const testfixture = TestBed.createComponent(DrawingComponent);
       const listComponentStub = testfixture.debugElement
@@ -165,7 +165,7 @@ describe('DrawingComponent', () => {
 
       testfixture.detectChanges();
 
-      expect(listComponentStub.drawings).toEqual(jasmine.arrayContaining(<any[]>[{ id: 'drawing-id-1', isPhysicalDrawing: true }, { id: 'drawing-id-2', isPhysicalDrawing: true }]));
+      expect(listComponentStub.drawings).toEqual(jasmine.arrayContaining(<any[]>[{ id: 'drawing-id-1', isDigitalDrawing: true }, { id: 'drawing-id-2', isDigitalDrawing: true }]));
     });
 
     it('should bind the upload component httpHeaders property', () => {

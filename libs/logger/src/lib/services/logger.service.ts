@@ -5,7 +5,7 @@ import { Observable, of } from 'rxjs';
 import { LoggerConfig } from '../config/logger.config';
 import { LoggerConfigService } from './logger-config.service';
 import { HttpClient } from '@angular/common/http';
-import { catchError } from 'rxjs/operators';
+
 
 @Injectable({
   providedIn: 'root'
@@ -27,7 +27,7 @@ export class LoggerService {
       occured: new Date()
     }
 
-    if(log.type === 'error'){
+    if(log.type === 'error' || log.message.indexOf('removed from takeoff') !==-1){
       this.toastService.createToast(log.message, type);
     }
     //does nothing but return log for now, redux adds 'new' log to state, replace with below when api is ready

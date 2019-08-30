@@ -44,6 +44,7 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
     @Input() testItemUniqueItemCode: {isUnique: (itemRow: ItemRow, value: string) => boolean}; 
     @Input() updated$: Observable<ItemUpdate<Item>>;    
     @Input() isExpanded: boolean; // in case someone needs this someday
+    @Input() active: boolean;
     @Output() fieldChanged = new EventEmitter<object>();
     @Output() costItemAdded = new EventEmitter<CostType>();
     @Output() costItemRemoved = new EventEmitter<CostType>();
@@ -164,7 +165,25 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                 let logic: DataEntryLogic;
 
                 if (entry.fieldName === "costTypes") {
-                    const costTypes = this.itemRow.collections.systemCostTypes || [];
+                    const costTypes: CostType[] = [];
+                    if (this.itemRow.collections.systemCostTypes) {
+                        this.itemRow.collections.systemCostTypes.forEach(ct => {
+                            if (!ct.isDeleted) 
+                            {
+                                costTypes.push(ct);
+                            } else {
+                                // Include deleted CT in an item's combo if its costs use it
+                                for (let key in this.item.costs) {
+                                    const tokens = key.split('@');
+                                    if (tokens[0] === ct.code) {
+                                        costTypes.push(ct);
+                                        break;
+                                    }
+                                }
+                            }
+                        });
+                    }
+                    
                     const checkableItems = costTypes;
 
                     logic = new DataEntryLogic(elementId, undefined, entry, this.valueChanged);
@@ -482,8 +501,8 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
                         const fieldInfo = this.columnInfos.firstOrDefault(ci => ci.fieldName == this.itemKeyFieldName);
                         const fieldDisplayName = fieldInfo ? fieldInfo.fieldDisplayName : this.itemKeyFieldName;
 
-                        errorCode = "FieldDataError_FieldValueAlreadyExists"; 
-                        errorArgs = { fieldDisplayName: fieldDisplayName, assetType: "Cost Library Item" }; // TODO: i18n
+                        errorCode = "FieldDataError_ItemCodeAlreadyExists"; 
+                        //errorArgs = { fieldDisplayName: fieldDisplayName, assetType: "Cost Library Item" }; // TODO: i18n
                     }
                 }
             }
@@ -702,6 +721,8 @@ export class ItemFormItemRowComponent implements OnInit, OnChanges, OnDestroy {
         }
     }
 */
+    // Experiment
+    @Input() useOptimize: boolean;
 }
 
 interface ColumnInfo {

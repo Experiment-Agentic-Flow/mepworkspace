@@ -23,32 +23,48 @@
   margin-top: 19px;
 }
 
-.system-level-table-scrollbar {
-  float: left;
-  overflow-y: hidden;
-  width: 100%;
+.online-indicator {
+  height: 15px;
+  width: 15px;
+  background-color: #36a013;
+  border-radius: 50%;
+  display: inline-block;
 }
-  .system-level-table-scrollbar::-webkit-scrollbar {
-      background-color: whitesmoke;
-      height: -4px;
-      width: 7px;
-  }
 
-  .system-level-table-scrollbar::-webkit-scrollbar-thumb {
-      background-color: #7b7a86;
-      border-radius: 14px;
-      width: 7px;
-  }
-
-  .system-level-table-scrollbar:hover {
-      overflow-y: auto;
-      overflow-x: hidden;
-  }
-
-  .online-indicator {
-    height: 15px;
-    width: 15px;
-    background-color: #36a013;
-    border-radius: 50%;
-    display: inline-block;
-  }
+// on hover scroll bar styles
+.scroll-bar-wrap {
+  position: relative;
+}
+.scroll-box {
+  width: 100%;
+  height: 400px;
+  overflow-y: scroll;
+  overflow-x: hidden;
+}
+.scroll-box::-webkit-scrollbar {
+  width: 0.5em;
+  height: -4px;
+}
+.scroll-box::-webkit-scrollbar,
+.scroll-box::-webkit-scrollbar-thumb {
+  overflow: visible;
+  border-radius: 4px;
+}
+.scroll-box::-webkit-scrollbar-thumb {
+  background-color: #7b7a86;
+}
+.cover-bar {
+  position: absolute;
+  background: white;
+  height: 100%;
+  top: 0;
+  right: 0;
+  width: 0.5em;
+  -webkit-transition: all 0.5s;
+  opacity: 1;
+}
+/* MAGIC HAPPENS HERE */
+.scroll-bar-wrap:hover .cover-bar {
+  opacity: 0;
+  -webkit-transition: all 0.5s;
+}

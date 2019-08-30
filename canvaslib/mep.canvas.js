@@ -29824,21 +29824,6 @@ var MEPCanvas = (function(self) {
     self.adderValue = options.adderValue;
     self.showAdderAndElevation = options.showAdderAndElevation;
 
-    self.toolPropertiesChangedCallBack = options.toolPropertiesChangedCallBack;
-
-    self.presentCalibratedScaleCallBack = options.presentCalibratedScaleCallBack;
-    self.inputModeCallback = options.inputModeCallback;
-
-    self.getUoMListCallBack = options.getUoMListCallBack;
-    self.notifyActionPreventedCallBack = options.notifyActionPreventedCallBack;
-    self.notifyRoleRequiredCallBack = options.notifyRoleRequiredCallBack;
-    self.patternSearchAreaCallBack = options.patternSearchAreaCallBack;
-
-    self.continueRunCallBack = options.continueRunCallBack;
-    self.runContinuedSuccessfullyCallBack = options.runContinuedSuccessfullyCallBack;
-
-    self.reviewAnnotationsDrawnCallback = options.reviewAnnotationsDrawnCallback;
-    self.updateAnnotationReviewCallback = options.updateAnnotationReviewCallback;
     self.linkedViewInitialPointPlaced = options.linkedViewInitialPointPlaced;
     self.linkedViewSecondaryPointPlaced = options.linkedViewSecondaryPointPlaced;
     self.deleteRemoteAnnotationById = options.deleteAnnotationById;
@@ -29849,6 +29834,14 @@ var MEPCanvas = (function(self) {
     self.completeLoad = options.completeLoad;
     self.canvasLock = options.canvasLock;
     self.detached = options.detached;
+
+    //show edit dialog when annotation is selected
+    self.allowCanvasEdits = options.allowCanvasEdits;
+
+    //show context menus outside of active run
+    self.showStaticContextMenu = options.showStaticContextMenu;
+
+
     self.canvas.stateful = false;
     self.canvas.selection = false;
 
@@ -29880,6 +29873,8 @@ var MEPCanvas = (function(self) {
     self.bindCrosshairMode();
 
     self.canvas.fireMiddleClick = true;
+    self.endRun();
+    
   }
 
   function setActiveRevisionId(revisionId) {
@@ -30064,10 +30059,12 @@ function loadDrawing(drawing) {
     if (tool !== "") {
       self.canvas.isDrawingMode = false;
       self.canvas.defaultCursor = "crosshair";
+      self.canvas.hoverCursor = 'crosshair';
       self.runInProgress = true;
       disableAll();
     } else {
       self.canvas.defaultCursor = "pointer";
+      self.canvas.hoverCursor = 'move';
       self.runInProgress = false;
       enableAll();
     }
@@ -31065,7 +31062,7 @@ function loadDrawing(drawing) {
     changeReviewAnnotationZOrder(reviewAnnotations);
     self.canvas.requestRenderAll();
 
-    self.reviewAnnotationsDrawnCallback(reviewAnnotations);
+    self.callback({ name: self.CALLBACK.reviewAnnotationsDrawnCallback, type: "notify", data: {reviewAnnotations:reviewAnnotations } });
   }
 
   /**
@@ -31692,7 +31689,9 @@ var MEPCanvas = (function (self) {
         cancelRunCallBack: 'cancelRunCallBack',
         displayVerticalInputCallback: 'displayVerticalInputCallback',
         linkedViewInitialPointPlaced: 'linkedViewInitialPointPlaced',
-        linkedViewSecondaryPointPlaced: 'linkedViewSecondaryPointPlaced'
+        linkedViewSecondaryPointPlaced: 'linkedViewSecondaryPointPlaced',
+        reviewAnnotationsDrawnCallback: 'reviewAnnotationsDrawnCallback',
+        updateAnnotationReviewCallback: 'updateAnnotationReviewCallback'
     };
 
     self.EVENTS = {
@@ -31905,10 +31904,12 @@ var MEPCanvas = (function(self) {
         return false;
       }
 
-      if (object.userId !== self.activeUser.id && self.activeUser.admin !== true) {
-        self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "User Account does not have permissions to delete another users takeoff." } });
-        return false;
-      }
+      // Disabled per HON-1729
+      //TODO re-enable when we have clearer requirements
+      // if (object.userId !== self.activeUser.id && self.activeUser.admin !== true) {
+      //   self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "User Account does not have permissions to delete another users takeoff." } });
+      //   return false;
+      // }
 
       self.utils.clearCanvasTextObjects();
 
@@ -32267,7 +32268,7 @@ var MEPCanvas = (function(self) {
         strokeWidth: self.toolProperties.strokeWidth,
         radius: self.toolProperties.radius ? self.toolProperties.radius : 2,
         opacity: 1,
-        selectable: true,
+        selectable: false,
         locked: false,
         apprentice: false,
         counted: true,
@@ -32935,6 +32936,7 @@ var MEPCanvas = (function(self) {
         groupMode: true
       };
       self.canvas.defaultCursor = "default";
+      self.canvas.hoverCursor = "move";
       self.runInProgress = false;
 
       if (self.canvas.isDrawingMode === true) {
@@ -33357,6 +33359,10 @@ var MEPCanvas = (function(self) {
       object.clickPoint = clickPoint;
       event.preventDefault();
 
+      if(!activeRun && !self.showStaticContextMenu){
+        return;
+      }
+
       if (!activeRun) {
         self.canvas.forEachObject(function(obj) {
           if (obj.containsPoint(clickPoint)) {
@@ -33435,7 +33441,8 @@ var MEPCanvas = (function(self) {
           color = "rgba(0,255,0,0.4)"; //green
           event.target.selected = true;
         }
-        self.updateAnnotationReviewCallback(event.target, color);
+        
+        self.callback({ name: self.CALLBACK.updateAnnotationReviewCallback, type: "notify", data: {target: event.target, color: color } });
       }
     });
 
@@ -33857,17 +33864,19 @@ var MEPCanvas = (function(self) {
       return "Auto Count" === self.mode.name;
     };
 
-    self.canvas.on("mouse:down", function(event) {
-      if (!isPatternSearch() && (!self.hasTarget || event.e.which === 2)) {
+    self.canvas.on("mouse:down:before", function(event) {
+      if (!mouseDown && !isPatternSearch() && !self.runInProgress && (!self.hasTarget || event.e.which === 2)) {
+        self.canvas.defaultCursor = "grabbing"; // does not always show grabbing cursor, no clue why
+        self.canvas.hoverCursor = "grabbing";
         mouseDown = true;
         self.canvas.selection = false;
-        self.canvas.defaultCursor = "grabbing"; // does not always show grabbing cursor, no clue why
+
+        self.canvas.requestRenderAll();
       }
     });
 
     self.canvas.on("mouse:move", function(event) {
       if (!self.runInProgress && mouseDown) {
-        self.canvas.setCursor("grabbing");
         var delta = new fabric.Point(event.e.movementX, event.e.movementY);
         self.canvas.relativePan(delta);
         self.canvas.requestRenderAll();
@@ -33875,11 +33884,15 @@ var MEPCanvas = (function(self) {
     });
 
     self.canvas.on("mouse:up", function(event) {
-      if(mouseDown) 
+      if (mouseDown) {
+        self.canvas.defaultCursor = "default";
+        self.canvas.hoverCursor = "move";
         self.canvas.selection = true;
-      
-      mouseDown = false;
-      self.canvas.defaultCursor = "default";
+
+        mouseDown = false;
+      }
+      //   self.canvas.defaultCursor = "default";
+      //   self.canvas.hoverCursor = "move";
     });
 
     self.canvas.on("mouse:wheel", event => {
@@ -34661,8 +34674,6 @@ var MEPCanvas = (function (self) {
 
         var temp = 0;
         var runStarted = false;
-
-     //   self.getUoMListCallBack(); this is bad, why is the canvas calling back out to the directive to tell the directive to get something from a service?
         var options = {
             groupId: '',
             groupType: 'calibrationLine',
@@ -35326,11 +35337,15 @@ var MEPCanvas = (function(self) {
 
     self.canvas.on("key:down", function(e) {
       if (isConnectedLine()) {
+
+     //   e.originalEvent.bubbles = false;
         if (e.which === self.HOTKEYS.Enter) {
           /* end run */
           endRun();
         } else if (e.which === self.HOTKEYS.Escape) {
           if (objectsToSave.length > 1) {
+            e.preventDefault(); //keep esc from reaching the ticksheet
+            e.stopPropagation();
             undo();
           } else {
             cancelRun();
@@ -35509,7 +35524,6 @@ var MEPCanvas = (function(self) {
 
           //if not continuing the run further consume the continued run localstorage info.
           if (!continueRun) self.callback({ name: "runContinuedSuccessfullyCallBack", type: "notify", data: {} });
-          //self.runContinuedSuccessfullyCallBack();
         }
 
         if (continueRun) {
@@ -35627,9 +35641,9 @@ var MEPCanvas = (function(self) {
       if (self.adderMode) {
         self.toggleAdderMode(false);
       }
-
+      self.callback({ name: self.CALLBACK.cancelRunCallBack, type: "notify", data: { external: external, groupId: options.groupId } });
       resetToolState();
-      self.callback({ name: self.CALLBACK.cancelRunCallBack, type: "notify", data: { external: external } });
+
     }
 
     function resetToolState() {
@@ -36403,7 +36417,6 @@ var MEPCanvas = (function (self) {
 
                 self.nextLinkedView = null;
             } else {
-               // self.linkedViewInitialPointPlaced(point);
                self.callback({ name: self.CALLBACK.linkedViewInitialPointPlaced, type: "notify", data: { point: point } });
             }
 
@@ -36541,8 +36554,10 @@ var MEPCanvas = (function(self) {
           options.width = 25;
           options.height = 25;
           var point = self.objects.buildCircle(options, pointer.x, pointer.y, null, null);
+
           self.utils.setObjectSpecialStyle(point);
           self.canvas.add(point);
+          point.selectable = false;
           objectsToSave.push(point);
           self.currentRun = objectsToSave;
           // self.getCurrentRunCallBack();
@@ -36707,7 +36722,7 @@ var MEPCanvas = (function (self) {
                         }
                     }
                     //self.canvas.selection = true;
-                    self.canvas.rerequestRenderAllnderAll();
+                    self.canvas.requestRenderAll();
                 }
 
             });

@@ -44,12 +44,13 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   changeLog: string[] = [];
   currentRotation = 0;
   resizeId = null;
-  @ViewChild('canvasContainer', { static: true }) canvasContainerElement: ElementRef;
+  options = null;
+  @ViewChild('canvasContainer', { static: false }) canvasContainerElement: ElementRef;
 
   ngOnInit() {
     const viewport = { height: 1000, width: 1680 };
 
-    const options = {
+    this.options = {
       viewport: viewport,
       canvasId: 'annotationCanvas',
       drawingId: this.appSettings.drawingId,
@@ -66,12 +67,13 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
       showAdderAndElevation: true,
       canvasLock: false,
       enableDevMode: true,
-
+      allowCanvasEdits: false,
+      showStaticContextMenu: false,
       // one callback to rule them all
       callback: this.callbackDelegate
     };
 
-    this.MEPCanvas.init(options);
+    this.MEPCanvas.init(this.options);
 
     if (this.activeAnnotations) {
       this.processAnnotationsChange(this.activeAnnotations);
@@ -210,29 +212,11 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
    this.clearAnnotations();
  }
 
-  // processAnnotationsChange(annotations) {
-  //   this.MEPCanvas.clearAnnotations();
-  //   const drawingInfo = {
-  //     id: this.activeDrawing.id,
-  //     name: this.activeDrawing.name,
-  //     scale: this.activeDrawing.scale,
-  //     imagePath: this.activeDrawing.imagePath,
-  //     rotation: this.activeDrawing.rotation ? this.activeDrawing.rotation : null
-  //   };
-  //   this.MEPCanvas.loadAnnotations(annotations, drawingInfo, null); // could be problematic, activeDrawing is assumed to be set to resolve a race condition when activeDraing and activeAnnotations are handled separately
-  // }
 
   processDrawingChange(drawing) {
     if (drawing.rotation !== this.currentRotation && this.activeAnnotations.objects.length ===0) {
       this.currentRotation = drawing.rotation;
       this.clearAnnotations();
-      // console.log('canvas drawingChanged handler');
-      // const drawingInfo = {
-      //   imagePath: drawing.imagePath,
-      //   rotation: drawing.rotation
-      // };
-
-      // this.MEPCanvas.rotateDrawing(drawingInfo);
     }
   }
 
