@@ -33,7 +33,11 @@
             (itemDeleted)="onItemDeleted($event)"
             (itemDuplicated)="onItemDuplicated($event)"></item-row-container>
         <!-- itemSize matches row height (collapsed, in pixels); 
-            seems SystemlevelTablesComponent's scroll bar trick doesn't work w/ the viewport -->
+            Seems SystemlevelTablesComponent's scroll bar trick doesn't work w/ the viewport
+            With few rows, viewport hides vscroll, and may clip last row's combo like More button (BS4 dropdown). Since it doesn't have the problem
+            when vscroll shows up, a work-around is to increase the min-height of viewport's first child, a div w/ class cdk-virtual-scroll-content-wrapper.
+            The work-around's side-effect is in some cases, vscroll may go beneath the wrapper.
+        -->
         <cdk-virtual-scroll-viewport 
             [class.d-none]="expanded.isExpanded"
             itemSize="64"
@@ -54,7 +58,7 @@
                     (itemDeleted)="onItemDeleted($event)"
                     (itemDuplicated)="onItemDuplicated($event)"></item-row-container>
             </ng-container>
-            <!-- Cost Category combo must support drop-up -->
+            <!-- TODO: Switch CheckBoxComboBoxComponent to BS4 so that it can drop UP -->
         </cdk-virtual-scroll-viewport>
     </div>
 </div>
