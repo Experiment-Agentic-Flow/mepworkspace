@@ -35,16 +35,17 @@ describe('ContentDataService', () => {
     };
 
     ticksheetServiceStub = <any>{
-      getContentData(body: FittingDataFilter) {
+      getContentData() {
         return of();
       },
+      addBDItem() {},
       getColumns() {
         return of();
       }
     };
 
     luckinsSearchServiceStub = <any>{
-      getContentData(body: FittingDataFilter) {
+      getContentData() {
         return of();
       },
       getColumns() {
@@ -56,8 +57,8 @@ describe('ContentDataService', () => {
       providers: [
         ContentDataService,
         { provide: LogsFacade, useValue: logsFacadeStub },
-        { provide: LuckinsSearchService, useValue: ticksheetServiceStub },
-        { provide: TicksheetService, useValue: luckinsSearchServiceStub },
+        { provide: TicksheetService, useValue: ticksheetServiceStub },
+        { provide: LuckinsSearchService, useValue: luckinsSearchServiceStub },
         { provide: StateService, useValue: contentDataStateServiceStub }
       ]
     }).compileComponents();

@@ -1,3 +1,4 @@
+import { cold, hot } from 'jasmine-marbles';
 import { FittingDataFilter, SearchResultsViewModel } from '@hcworkspace/content-data';
 import { TestBed } from '@angular/core/testing';
 
@@ -11,11 +12,13 @@ import { NxModule } from '@nrwl/angular';
 import { DataPersistence } from '@nrwl/nx';
 
 import { ContentDataEffects } from './content-data.effects';
+import { ContentDataLoadError, LoadContentData, ContentDataLoaded } from './content-data.actions';
 import { ContentDataService } from '../services/content-data.service';
 
 describe('ContentDataEffects', () => {
   let actions$: Observable<any>;
   let subject: ContentDataEffects;
+  let state: any;
 
   const fittingDataFilter: FittingDataFilter = {
     searchWords: 'systemId',
@@ -27,19 +30,19 @@ describe('ContentDataEffects', () => {
   };
 
   const createContentData = (
-    manufacturerName: string,
-    fittingUnitsName: string,
-    installType: string,
-    longDescription: string,
-    materialName: string,
-    fittingEntryID: number,
-    fittingIDNumber: string,
-    productLine: string,
-    product: string,
-    base64Image: string,
-    textMatchScore: number,
-    componentGroup: string,
-    subProductName: string
+    manufacturerName: string = 'manufacturerName',
+    fittingUnitsName: string = 'fittingUnitsName',
+    installType: string = 'installType',
+    longDescription: string = 'longDescription',
+    materialName: string = 'materialName',
+    fittingEntryID: number = 123,
+    fittingIDNumber: string = 'fittingIDNumber',
+    productLine: string = 'productLine',
+    product: string = 'product',
+    base64Image: string = 'imageUrl',
+    textMatchScore: number = 7,
+    componentGroup: string = 'componentGroup',
+    subProductName: string = 'subProductName'
   ): SearchResultsViewModel => ({
     manufacturerName: manufacturerName,
     fittingUnitsName: fittingUnitsName,
@@ -59,29 +62,12 @@ describe('ContentDataEffects', () => {
   const contentDataServiceStub: ContentDataService = <any>{
     searchItemProvided(id) {},
     getContentData(searchTerm): any {},
-    addBDItem(fittingId, estimateId, picklistId) {},
     getGridColumns: function() {}
   };
 
   beforeEach(() => {
     const mockContentDataService = jasmine.createSpyObj('ContentDataService', ['getContentData']);
-    mockContentDataService.getContentData.and.returnValue([
-      of({
-        manufacturerName: 'manufacturer1',
-        fittingUnitsName: 'fittingUnitsName1',
-        installType: 'installtype1',
-        longDescription: 'longdescription1',
-        materialName: 'materialname1',
-        fittingEntryID: 1,
-        fittingIDNumber: 'fittingidnumber1',
-        productLine: 'productline1',
-        product: 'product1',
-        base64Image: 'base64image1',
-        textMatchScore: 1,
-        componentGroup: 'componentgroup1',
-        subProductName: 'subproductname1'
-      })
-    ]);
+    mockContentDataService.getContentData.and.returnValue([of(createContentData())]);
 
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
@@ -99,30 +85,32 @@ describe('ContentDataEffects', () => {
     subject = TestBed.get(ContentDataEffects);
   });
 
-  // describe('loadContentData$', () => {
-  //   it('should work', () => {
-  //     actions = hot('-a-|', { a: new LoadContentData(fittingDataFilter) });
-  //     expect(effects.loadContentData$).toBeObservable(
-  //       hot('-a-|', {
-  //         a: new ContentDataLoaded([
-  //           createContentData(
-  //             'manufacturer1',
-  //             'fittingUnitsName1',
-  //             'installtype1',
-  //             'longdescription1',
-  //             'materialname1',
-  //             1,
-  //             'fittingidnumber1',
-  //             'productline1',
-  //             'product1',
-  //             'base64image1',
-  //             1,
-  //             'componentgroup1',
-  //             'subproductname1'
-  //           )
-  //         ])
-  //       })
-  //     );
-  //   });
-  // });
+  describe('loadContentData$', () => {
+    it('should return a ContentDataLoaded action with the payload that includes SearchResultsViewModel', () => {
+      actions$ = of(new LoadContentData(fittingDataFilter));
+
+      const contentDataServiceStub = TestBed.get(ContentDataService);
+      const initialContentData = createContentData();
+      const serviceSpy = spyOn(contentDataServiceStub, 'getContentData').and.returnValue(of([initialContentData]));
+
+      let resultData: any[] = [];
+      subject.loadContentData$.subscribe(d => resultData.push(d));
+
+      expect(resultData).toEqual([new ContentDataLoaded(<any>jasmine.arrayContaining([initialContentData]))]);
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(subject.loadContentData$).toBeDefined;
+      expect(subject.loadContentData$).toBeObservable;
+      expect(resultData.length).toEqual(1);
+    });
+
+    it('should emit a ContentDataLoadError when an error occurs', () => {
+      actions$ = hot('a', { a: new LoadContentData(fittingDataFilter) });
+
+      const contentDataServiceStub = TestBed.get(ContentDataService);
+      spyOn(contentDataServiceStub, 'getContentData').and.returnValue(cold('#', {}, 'error!'));
+
+      expect(subject.loadContentData$).toBeObservable(hot('a', { a: new ContentDataLoadError('error!') }));
+    });
+  });
 });
