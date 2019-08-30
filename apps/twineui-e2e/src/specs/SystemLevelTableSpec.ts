@@ -1,8 +1,6 @@
 import { browser, protractor } from 'protractor'
 import { SystemLevelTables } from '../pageObjects/systemLevelTable';
-import { AdminDashboard } from '../pageObjects/adminDashboardPage';
 import { CostLibraryCreationWizard } from '../pageObjects/costLibraryCreationWizard';
-import { DashboardPage } from '../pageObjects/dashboardPage'
 import { LoginPage } from '../pageObjects/loginPage';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.util';
 import { Common } from '../utils/common.util';
@@ -158,32 +156,6 @@ describe('System Level Table', () => {
     expect(systemLevelTables.expandCollapseIcon.get(1).getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.collapse);
   });
 
-  it('Retrieve the WBS count under WBS sub menu in system level table', () => {
-    systemLevelTables.retrieveWBSCountInSystemLevelTable();
-  })
-
-  it("Verify that clicking on new library button displays the drop down options", () => {
-    common.clickOnElement(libraries.newLibraryButton);
-    expect(libraries.newLibraryDropDownList.isDisplayed()).toBeTruthy();
-  })
-
-  it("Verify that selecting start from scratch from new library drop down list should navigate to cost library creation wizard", () => {
-    common.clickOnElement(libraries.startFromScratchOption);
-    browserWaitHelper.waitForTextToBePresentInElement(costLibraryCreationWizard.wizard1Header, jsonCostLibraryCreationWizard.titles.page1Title);
-  })
-
-  it('Retrieve the WBS chips count in create new cost library wizard 1', () => {
-    systemLevelTables.retrieveWBSChipCountInCreateNewCostLibraryWizard1();
-  })
-
-  it('Verify that all the created WBS is listed under WBS sub menu in system level table', () => {
-    expect(MyGlobals.wbsChipCountInCreateNewCostLibraryWizard1).toEqual(MyGlobals.wbsCountInSystemLevelTable);
-  })
-
-  it('Press Esc key to navigate to Cost libraries & System level tables page', () => {
-    wbsCreationWizard.escIcon.click();
-  });
-
   it('Navigate to WBS creation wizard screen 1', () => {
     systemLevelTables.newTableButton.click();
     systemLevelTables.newTableDropDownListItems.get(0).click();
@@ -197,43 +169,17 @@ describe('System Level Table', () => {
     navigationHelper.navigateToCostLibrariesPage();
   });
 
-  it("Verify that clicking on new library button displays the drop down options", () => {
-    common.clickOnElement(libraries.newLibraryButton);
-    expect(libraries.newLibraryDropDownList.isDisplayed()).toBeTruthy();
-  })
-
-  it("Verify that selecting start from scratch from new library drop down list should navigate to cost library creation wizard", () => {
-    common.clickOnElement(libraries.startFromScratchOption);
-    browserWaitHelper.waitForTextToBePresentInElement(costLibraryCreationWizard.wizard1Header, jsonCostLibraryCreationWizard.titles.page1Title);
-  })
-
-  it('Retrieve the WBS chips list in create new cost library wizard 1', () => {
-    systemLevelTables.retrieveWBSChipCountInCreateNewCostLibraryWizard1();
-    systemLevelTables.retrieveWBSNamesInCLWizard().then(() => {
-    //  common.mouseMove(costLibraryCreationWizard.escIcon.click())
-      costLibraryCreationWizard.escIcon.click();
-    })
-  })
-
   it('Verify whether icon changes from expanded state to collapsed state for WBS on clicking', () => {
     expect(systemLevelTables.expandCollapseIcon.get(1).getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.expand);
     systemLevelTables.expandCollapseIcon.get(1).click();
     expect(systemLevelTables.expandCollapseIcon.get(1).getAttribute("class")).toBe(jsonSystemLevelTable.expandCollapseIcon.collapse);
   });
 
-  it('Retrieve the WBS name list in SLT and compare to verify the list matches with the WBS name list CLW', () => {
-    systemLevelTables.compareWBSNameListInSLTandCLW();
-  })
-
   it('Verify that all the created WBS is displayed with more button', () => {
     systemLevelTables.wbsMoreButton.each((item) => {
       common.mouseMove(item);
       expect(item.isDisplayed()).toBeTruthy();
     })
-  })
-
-  it('Verify the created WBS is list in creation order under WBS sub menu in system level table', () => {
-    systemLevelTables.retrieveString(systemLevelTables.wbsName.last(), MyGlobals.newWBSName);
   })
 
   it('Verify the created WBS is displayed with owner who created it', () => {
