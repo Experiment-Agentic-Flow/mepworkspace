@@ -258,23 +258,43 @@ describe('PropertiesTableComponent', () => {
       expect(result).toEqual(expectedResult);
     });
 
-  using
-    .cases([0, 'dxListMock_1'], [3, undefined])
-    .it('test if we get list components', (index, expectedResult) => {
-      component.dxListComponents.reset([
-        TestBed.createComponent(DxListComponent)
-          .componentInstance as DxListComponent,
-        TestBed.createComponent(DxListComponent)
-          .componentInstance as DxListComponent
-      ]);
-      spyOn(component.dxListComponents, 'toArray').and.returnValue([
-        'dxListMock_1',
-        'dxListMock_2'
-      ]);
-      const result = (component as any).getListComponent(index);
+  // using
+  //   .cases([0, 'dxListMock_1'], [3, undefined])
+  it('test if we get list components', () => {
+    component.dxListComponents.reset([
+      TestBed.createComponent(DxListComponent)
+        .componentInstance as DxListComponent,
+      TestBed.createComponent(DxListComponent)
+        .componentInstance as DxListComponent
+    ]);
+    spyOn(component.dxListComponents, 'toArray').and.returnValue([
+      TestBed.createComponent(DxListComponent)
+        .componentInstance as DxListComponent,
+      TestBed.createComponent(DxListComponent)
+        .componentInstance as DxListComponent
+    ]);
+    const result = (component as any).getListComponent(0);
 
-      expect(result).toEqual(expectedResult);
-    });
+    expect(result).toBeDefined();
+  });
+
+  it('test if we get list components', () => {
+    component.dxListComponents.reset([
+      TestBed.createComponent(DxListComponent)
+        .componentInstance as DxListComponent,
+      TestBed.createComponent(DxListComponent)
+        .componentInstance as DxListComponent
+    ]);
+    spyOn(component.dxListComponents, 'toArray').and.returnValue([
+      TestBed.createComponent(DxListComponent)
+        .componentInstance as DxListComponent,
+      TestBed.createComponent(DxListComponent)
+        .componentInstance as DxListComponent
+    ]);
+    const result = (component as any).getListComponent(3);
+
+    expect(result).toBeUndefined();
+  });
 
   using
     .cases([itemMock, 'Diameter1', false], [itemMock, 'Diameter1', true])
