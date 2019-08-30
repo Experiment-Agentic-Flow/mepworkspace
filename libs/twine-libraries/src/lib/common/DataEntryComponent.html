@@ -83,6 +83,15 @@
                    (onClosed)="logic.onCheckboxComboClosed($event)"
                    (onChecked)="logic.onCheckboxComboChanged($event)">
         </check-box-combo-box>
+        <!-- TODO: Switch when ready 
+        <bs-check-box-combo-box id="{{id}}"
+                   fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px"
+                   height="35px" width="100%" menuWidth="100%"
+                   [placeholder]="logic.showPlaceholders ? logic.label : ''"
+                   [itemsSource]="logic.comboBoxSource" [checkedItemIds]="logic.checkBoxComboBoxSelectedIds"
+                   [includeOkCancel]="false" [required]="logic.dataEntryInfo.isRequired"
+                   (onClosed)="logic.onCheckboxComboClosed($event)" (onChecked)="logic.onCheckboxComboChanged($event)">
+        </bs-check-box-combo-box>-->
     </div>
 </div>
 <div *ngIf="isSpacer" [style.width]="logic.width" class="data-ctrl">
