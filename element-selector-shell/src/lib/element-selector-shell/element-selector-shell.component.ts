@@ -8,6 +8,7 @@ import { Store, select } from '@ngrx/store';
 import { Subscription } from 'rxjs';
 import * as fromESState from '../+state/es-shell.reducer';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
+import { UserConfig } from 'libs/shared/utils/user-config/src/lib/user-config';
 
 @Component({
   selector: 'app-element-selector-shell',
@@ -21,8 +22,7 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
   foundTrimbleId = '';
   systemType = '';
   serializedOutput = '';
-  // TODO: get bound object and methods names from wpf as input
-  boundObjectName = 'boundObj';
+  boundObjectName = UserConfig.resultBoundObjectName;
   boundMethodNamePrimaryButton = 'getSelectionResult';
   boundMethodNameSecondaryButton = 'closeWindow';
   errorSub: Subscription;
