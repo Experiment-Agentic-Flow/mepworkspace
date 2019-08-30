@@ -171,7 +171,9 @@ export class BsComboBoxComponent extends BaseDropdown {
 
     private findSelectedValue(value: any) {
         this._selectedValue = value;
-        this._selectedItem = this.items.mustFind(i => i.key == value);
+        if (value) {
+            this._selectedItem = this.items.mustFind(i => i.key == value);
+        }
     }
 
     private _selectedItem: BsBaseItem;
