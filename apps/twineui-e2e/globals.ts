@@ -35,6 +35,8 @@ export class MyGlobals {
     static ccCountBeforeAdditionDeletion: number;
     static costCategoryRowCountBeforeAdditionDeletionDuplication: number;
     static costCategoryRowCountAfterAdditionDeletionDuplication: number;
+    static wbsChipCountInCreateNewCostLibraryWizard1: number;
+    static wbsCountInSystemLevelTable: number;
     static clTileCountBeforeCreationDeletion: number;
     static clTileCountAfterCreationDeletion: number;
     static costCategoryName = "";

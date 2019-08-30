@@ -1,15 +1,13 @@
-import { element, by, browser } from 'protractor';
-import { MyGlobals } from "../../../../apps/twineui-e2e/globals";
+import { element, by } from 'protractor';
 import { AdminDashboard } from './adminDashboardPage';
 import { NavigationHelper } from '../utils/navigationHelper.util';
 import { Common } from '../utils/common.util';
-import { BrowserWaitHelper } from '../utils/browserWaitHelper.util';
 
 const jsonSystemLevelTable = require('../testData/systemLevelTableData.json');
+const jsonCostLibraryCreationWizard = require('../testData/costLibraryCreationWizardData.json');
 
 const adminDashboard = new AdminDashboard();
 const navigationHelper = new NavigationHelper();
-const browserWaitHelper = new BrowserWaitHelper();
 const common = new Common();
 
 export class SystemLevelTables {
@@ -17,14 +15,15 @@ export class SystemLevelTables {
     newTableButton = element(by.id("system-new-tableButton"));
     newTableDropDownList = element(by.className("dropdown-menu dropdown-list dropdown-menu-right show"));
     newTableDropDownListItems = element.all(by.css("ul[class='dropdown-menu dropdown-list dropdown-menu-right show'] li a"));
-    systemTableScrollBar = element(by.css("div[class='system-level-table-scrollbar']"));
+    systemTableScrollBar = element(by.css("div[class='scroll-box']"));
     systemTableColumn1 = element(by.id("name"));
     systemTableColumn2 = element(by.id("owner"));
     systemTableColumn3 = element(by.id("last modified"));
     systemTableColumn4 = element(by.id("status"));
-    systemLevelTableRows = element.all(by.css("div[class='align-items-center']"));
+    systemLevelTableRows = element.all(by.css("div[class='scroll-box'] div[class='row'] div[class='col-4']"));
     tableRow1 = element(by.id("Cost Types"));
-    tableRow1Submenu = element.all(by.css("div[class='col-4']")).get(2);
+    costTypeTableSubmenu = element.all(by.css("div[class='col-4 name']")).first();
+    wbsTableSubmenu = element.all(by.id("table-name-wbs"));
     tableRow2 = element(by.id("Work Breakdown Structures (WBS)"));
     tableRow3 = element(by.id("Units"));
     tableRow4 = element(by.id("not-in-scope-Formulas"));
@@ -34,21 +33,35 @@ export class SystemLevelTables {
     tableRow8 = element(by.id("not-in-scope-Subs & Suppliers Rates"));
     expandCollapseIcon = element.all(by.css("div[id='grid-icon-buttonSvg'] div i"))
     wbsTableNames = element.all(by.id("table-name-wbs"));
+    wbsStatus = element.all(by.css("div[class='align-items-center']:nth-child(2) div[class='col-2 status']"));
+    wbsLastModified = element.all(by.css("div[class='align-items-center']:nth-child(2) div[class='col-3 date']"));
+    wbsOwner = element.all(by.css("div[class='align-items-center']:nth-child(2) div[class='col-2 owner']"));
+    wbsRowsSystemLevelTable = element.all(by.css("div[class='align-items-center']:nth-child(2) div[class='row menuItems'] div[class='col-4 name']:nth-child(1)"));
+    wbsMoreButton = element.all(by.css("div[class='align-items-center']:nth-child(2) div[class='col-1 more-menu']"));
 
     //Method to verify the UX of system level table rows
     verifyUXOfSystemLevelTableRow(rowItem, rowItemIcon, expectedRowText): void {
-        expect(rowItem.getText()).toBe(expectedRowText);
-        expect(rowItemIcon.isDisplayed()).toBeTruthy();
+        rowItem.getText().then((text) => {
+            const trimmedText = text.trim();
+            expect(trimmedText).toBe(expectedRowText);
+            expect(rowItemIcon.isDisplayed()).toBeTruthy();
+        })
     }
 
     //Method to verify the UX of system level table columns
     verifyUXOfSystemLevelTableColumn(columnItem, expectedColumnText): void {
-        expect(columnItem.getText()).toBe(expectedColumnText);
+        columnItem.getText().then((text) => {
+            const trimmedText = text.trim();
+            expect(trimmedText).toBe(expectedColumnText);
+        })
     }
 
     //Method to verify disabled table group headers
     verifyDisabledTableGroupHeaders(groupHeader, opacityValue): void {
-        expect(groupHeader.getCssValue("opacity")).toBe(opacityValue);
+        groupHeader.getCssValue("opacity").then((text) => {
+            const trimmedText = text.trim();
+            expect(trimmedText).toBe(opacityValue);
+        })
     }
 
     //Method to verify the UI components of system level table
@@ -61,11 +74,6 @@ export class SystemLevelTables {
         this.verifyUXOfSystemLevelTableRow(this.tableRow1, this.expandCollapseIcon.first(), jsonSystemLevelTable.systemLevelTableComponents.tableMenu1);
         this.verifyUXOfSystemLevelTableRow(this.tableRow2, this.expandCollapseIcon.get(1), jsonSystemLevelTable.systemLevelTableComponents.tableMenu2);
         this.verifyUXOfSystemLevelTableRow(this.tableRow3, this.expandCollapseIcon.get(2), jsonSystemLevelTable.systemLevelTableComponents.tableMenu3);
-        // this.verifyUXOfSystemLevelTableRow(this.tableRow4, this.expandCollapseIcon.get(3), jsonSystemLevelTable.systemLevelTableComponents.tableMenu4);
-        // this.verifyUXOfSystemLevelTableRow(this.tableRow5, this.expandCollapseIcon.get(4), jsonSystemLevelTable.systemLevelTableComponents.tableMenu5);
-        // this.verifyUXOfSystemLevelTableRow(this.tableRow6, this.expandCollapseIcon.get(5), jsonSystemLevelTable.systemLevelTableComponents.tableMenu6);
-        // this.verifyUXOfSystemLevelTableRow(this.tableRow7, this.expandCollapseIcon.get(6), jsonSystemLevelTable.systemLevelTableComponents.tableMenu7);
-        // this.verifyUXOfSystemLevelTableRow(this.tableRow8, this.expandCollapseIcon.get(7), jsonSystemLevelTable.systemLevelTableComponents.tableMenu8);
     }
 
     //Method to make sure that the option is disabled and grayed out
@@ -77,19 +85,5 @@ export class SystemLevelTables {
         }).then(() => {
             this.newTableButton.click();
         })
-    }
-
-    //Method to retrive list of WBS tables displayed under WBS section of system level tables
-    async retrieveListOfAvailableWBSTables(): Promise<any> {
-        const arr = [];
-        await this.wbsTableNames.each((wbsTableName) => {
-            common.mouseMove(wbsTableName);
-            wbsTableName.getText().then((name) => {
-                const wbsNames = name.toUpperCase();
-                arr.push(wbsNames);
-                MyGlobals.availableWBSTablesList = arr.sort();
-            })
-        })
-        return MyGlobals.availableWBSTablesList;
     }
 }
