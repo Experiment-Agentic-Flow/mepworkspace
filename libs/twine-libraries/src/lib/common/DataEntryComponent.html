@@ -39,7 +39,7 @@
     <ng-container *ngIf="!useOptimize || active">
         <input-label *ngIf="logic.alwaysShowLabel" [label]="logic.label" inputId="{{id}}" [hasValue]="logic.hasValue" [alwaysShowLabel]="logic.alwaysShowLabel"></input-label>
         <div class="combo-box">
-            <bs-combo-box 
+            <bs-combo-box [id]="id"
                         [placeholder]="logic.showPlaceholders ? logic.label : ''"
                         fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px"
                         height="35px" width="100%" menuWidth="100%"
