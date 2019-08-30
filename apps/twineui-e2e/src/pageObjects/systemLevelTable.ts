@@ -1,13 +1,11 @@
 import { element, by } from 'protractor';
-import { AdminDashboard } from './adminDashboardPage';
-import { NavigationHelper } from '../utils/navigationHelper.util';
 import { Common } from '../utils/common.util';
+import { MyGlobals } from '../../globals';
+import { WBSCreationWizard } from '../pageObjects/wbsCreationWizardPage';
 
 const jsonSystemLevelTable = require('../testData/systemLevelTableData.json');
-const jsonCostLibraryCreationWizard = require('../testData/costLibraryCreationWizardData.json');
 
-const adminDashboard = new AdminDashboard();
-const navigationHelper = new NavigationHelper();
+const wbsCreationWizard = new WBSCreationWizard();
 const common = new Common();
 
 export class SystemLevelTables {
@@ -86,4 +84,27 @@ export class SystemLevelTables {
             this.newTableButton.click();
         })
     }
+
+    //Method to retrieve string
+    retrieveString(ele, expectedString): any {
+        ele.getText().then((text) => {
+            const trimmedText = text.trim();
+            expect(trimmedText).toBe(expectedString);
+        })
+    }
+
+    //Method to create a wbs with retreving the wbs name
+    retrieveWBSNameBeforeCreation(): any {
+        wbsCreationWizard.nextButton.click();
+        common.clearTextUsingBackspace(wbsCreationWizard.wbsNameInputText, 50)
+        wbsCreationWizard.wbsNameInputText.sendKeys(common.fnRandomChar());
+        wbsCreationWizard.wbsNameInputText.getAttribute("ng-reflect-model").then((txt) => {
+            MyGlobals.newlyCreatedWBSName = txt;
+        })
+        wbsCreationWizard.createButton.click();
+    }
+
+
+
+
 }
