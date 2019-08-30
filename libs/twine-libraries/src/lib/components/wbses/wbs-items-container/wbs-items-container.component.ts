@@ -36,8 +36,6 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   // wbs type table data
   wbsTypeData: any;
   moreMenuItems: DropdownItem[] = [];
-  // wbs items collection
-  public allWbses: WbsVM[];
   // wbs items collections
   levels: WbsVM[] = [];
   levelGroup: WbsVM[] = [];
@@ -46,15 +44,6 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
 
   constructor(private wbsItemsFacade: WbsItemsFacade, private readonly _snackbarService: SnackbarService) {
     this.description = new TextInputLogic();
-
-    this.wbsItemsFacade.loadAll();
-    this.wbsItemsFacade.allWbsItems$.subscribe(results => {
-      this.allWbses = results.map(dto => {
-        const wbs = new WbsVM();
-        wbs.loadFromDto(dto);
-        return wbs;
-      });
-    });
   }
 
   ngOnInit() {
@@ -98,7 +87,7 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     this.focusHelper.requestFocusOnId('wbs-code-' + newWbsObj.id);
   }
 
-  get disableExistingRows(): boolean {
+get disableExistingRows(): boolean {
     if(this.checkNewRowsAvailable(this.allInputLevels)){
       return true;
     } else {
@@ -157,7 +146,7 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
 
   getPaddingBasedOnLevels(levelNo: number): number {
     let indexLevelNo = levelNo - 1;
-    return indexLevelNo * 5;
+    return indexLevelNo * 6;
   }
 
   addLevel() {
