@@ -1,4 +1,4 @@
-import { TestBed, async, inject } from '@angular/core/testing';
+import { TestBed, inject } from '@angular/core/testing';
 
 import { MepEmsLicenseGuard } from './mep-ems-license.guard';
 import { CustomerFacade, LicenseFacade, AuthFacade, Customer } from '@hcworkspace/persist';

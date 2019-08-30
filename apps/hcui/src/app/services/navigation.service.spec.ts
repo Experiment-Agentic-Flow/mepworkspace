@@ -30,7 +30,7 @@ describe('Navigation service', () => {
   });
 
   it('menuItems$ Takeoff should navigate to /takeoff when there are physical drawings.', () => {
-    const subject = new NavigationService(<any>{ allDrawings$: of([{ isPhysicalDrawing: true}]) })
+    const subject = new NavigationService(<any>{ allDrawings$: of([{ isDigitalDrawing: true}]) })
 
     const emissions = [];
     subject.menuItems$.subscribe(v => emissions.push(v));

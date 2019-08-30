@@ -46,13 +46,11 @@ export class CrudService
     return this.deleteRequest<boolean>(id);  // = Observable<any>
   }
 
-  // For soft-deleted only (library and item)
-  restore(id: string) {
-    let requestTarget = this.getApiUri(`${id}/restore`);
-    return this.client.get(requestTarget);  // = Observable<any>
+  // For entities that support soft-delete
+  restore<T>(id: string): Observable<T> {
+    return this.getRequest<T>(`${id}/restore`);
   }
 
-  // For item only
   duplicate<T>(id: string): Observable<T> {
     return this.getRequest<T>(`${id}/duplicate`);
   }

@@ -26,6 +26,7 @@ export class CostTypeDto {
     displayNameTotalAdjusted: string;
     displayNameGrossUnitCost: string;
     displayNameGrossTotal: string;
+    isDeleted?: boolean;
 
     //isLocked?: boolean;
     //lastModified: Date;

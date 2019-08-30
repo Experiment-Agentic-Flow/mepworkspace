@@ -66,7 +66,7 @@ export class PricedItemsPage {
         return groupIsCollapsed;
     }
 
-    getRequiredCellValue(row, column: PricedItemsGridColumns): promise.Promise<string> {
+    getRequiredCellValue(row, column: PricedItemsGridColumns) {
         browser.executeScript("arguments[0].scrollIntoView()", this.getGridCell(row, column));
         return this.pricedItemsDataTable.all(by.css('[data-test-field="' + column + '"]')).get(row).getText();
     }
@@ -79,11 +79,11 @@ export class PricedItemsPage {
     getFirstGroupHeaderRow(): ElementFinder {
         return this.pricedItemsDataTable.all(by.className("dx-row dx-column-lines dx-group-row")).first();
     }
-    getNumberOfAllGroupHeaderRows(): promise.Promise<number> {
+    getNumberOfAllGroupHeaderRows() {
         return this.pricedItemsDataTable.all(by.className("dx-row dx-column-lines dx-group-row")).count();
     }
 
-    isColumnDisplayed(column: PricedItemsGridColumns): promise.Promise<boolean> {
+    isColumnDisplayed(column: PricedItemsGridColumns) {
         return this.getColumnHeaderCell(column).isPresent().then(() => {
             return true;
         }, () => {
@@ -131,24 +131,24 @@ export class PricedItemsPage {
         }
     }
 
-    getProjectTotal(): promise.Promise<string> {
+    getProjectTotal() {
         return this.projectTotal.getText();
     }
 
-    getLaborTotal(): promise.Promise<string> {
+    getLaborTotal() {
         return this.laborTotal.getText();
     }
 
-    async isCorrectTextColorDisplayedForCellValue(rowIndex, column: PricedItemsGridColumns): promise.Promise<boolean> {
+    async isCorrectTextColorDisplayedForCellValue(rowIndex, column: PricedItemsGridColumns) {
         browser.executeScript("arguments[0].scrollIntoView()", this.getGridCell(rowIndex, column));
         const className = await this.getGridCell(rowIndex, column).getAttribute('class');
         return className.includes('edited-cell-value') ? true : false;
     }
 
-    getAllCellValuesForColumn(column: PricedItemsGridColumns): promise.Promise<string[]> {
+    getAllCellValuesForColumn(column: PricedItemsGridColumns) {
 
         return this.getAllCellElementsForColumn(column).then((cells: ElementFinder[]) => {
-            const allCellValues: promise.Promise<string>[] = [];
+            const allCellValues = [];
             for (let i = 0; i < cells.length; i++) {
                 allCellValues.push(browser.executeScript('arguments[0].scrollIntoView()', cells[i]).then(() => {
                     return cells[i].getText();
@@ -159,9 +159,9 @@ export class PricedItemsPage {
         });
     }
 
-    getCellValueForRows(column: PricedItemsGridColumns, ...rowIndexes): promise.Promise<string[]> {
+    getCellValueForRows(column: PricedItemsGridColumns, ...rowIndexes) {
         return this.getAllCellValuesForColumn(column).then((allCellValues) => {
-            const cellValuesForRows: string[] = rowIndexes.map((rowIndex) => allCellValues[rowIndex]);
+            const cellValuesForRows = rowIndexes.map((rowIndex) => allCellValues[rowIndex]);
             return cellValuesForRows;
         });
     }
@@ -173,11 +173,11 @@ export class PricedItemsPage {
         }
     }
 
-    getValidationErrorMessage(): promise.Promise<string> {
+    getValidationErrorMessage() {
         return this.discountMultiplierValidationSummary.getText();
     }
 
-    getTextDisplayedInDiscountMultiplierInputBox(): promise.Promise<string> {
+    getTextDisplayedInDiscountMultiplierInputBox() {
         return this.discountMultiplierInputBox.getAttribute('value');
     }
 
@@ -199,7 +199,7 @@ export class PricedItemsPage {
         await this.changeMultiplierButton.click();
     }
 
-    isApplyDiscountMultiplierButtonDisplayed(): promise.Promise<boolean> {
+    isApplyDiscountMultiplierButtonDisplayed() {
         return this.applyDiscountMultiplierButton.isDisplayed().then(() => {
             return true;
         }, () => {
@@ -207,7 +207,7 @@ export class PricedItemsPage {
         });
     }
 
-    getTextDisplayedOnApplyDiscountMultiplierButton(): promise.Promise<string> {
+    getTextDisplayedOnApplyDiscountMultiplierButton() {
         return this.applyDiscountMultiplierButton.getText();
     }
 
@@ -225,7 +225,7 @@ export class PricedItemsPage {
         })
     }
 
-    isGroupExpanded(requiredHeaderRowText): promise.Promise<boolean> {
+    isGroupExpanded(requiredHeaderRowText) {
         browser.executeScript('arguments[0].scrollIntoView()', this.getGroupHeaderRow(requiredHeaderRowText));
         return this.getGroupHeaderRow(requiredHeaderRowText)
             .getAttribute('aria-expanded').then((groupIsExpanded) => {
@@ -233,7 +233,7 @@ export class PricedItemsPage {
             });
     }
 
-    async getCellValuesForGroupHeaderRow(requiredHeaderRowText): promise.Promise<string[]> {
+    async getCellValuesForGroupHeaderRow(requiredHeaderRowText) {
         await browser.executeScript('arguments[0].scrollIntoView()', this.getGroupHeaderRow(requiredHeaderRowText));
 
         return await this.getAllColumnsInGroupHeaderRow(requiredHeaderRowText).then((allColumns) => {
@@ -248,7 +248,7 @@ export class PricedItemsPage {
     }
 
 
-    async getNumberOfAllDataRows(): promise.Promise<number> {
+    async getNumberOfAllDataRows() {
         const noOfRows = await this.allDataRows.count();
         return noOfRows;
     }
@@ -290,12 +290,12 @@ export class PricedItemsPage {
         });
     }
 
-    async getNumberOfGroupHeaderRowsGroupedByColumn(column: PricedItemsGridColumns): promise.Promise<number> {
+    async getNumberOfGroupHeaderRowsGroupedByColumn(column: PricedItemsGridColumns) {
         const noOfGroupHeaderRows = await this.pricedItemsDataTable.all(by.css('[data-test-group-header="' + column + '"]')).count();
         return noOfGroupHeaderRows;
     }
 
-    async getAllGroupHeadersGroupedByColumn(groupedByColumn: PricedItemsGridColumns): promise.Promise<string[]> {
+    async getAllGroupHeadersGroupedByColumn(groupedByColumn: PricedItemsGridColumns) {
         const noOfGroupRows = await this.getNumberOfGroupHeaderRowsGroupedByColumn(groupedByColumn);
         const allGroupHeaders: string[] = [];
         for (let i = 0; i < noOfGroupRows; i++) {
@@ -317,19 +317,19 @@ export class PricedItemsPage {
         await this.exportButton.click();
     }
 
-    isSubMenuDisplayed(): promise.Promise<boolean> {
+    isSubMenuDisplayed() {
         return this.subMenu.isDisplayed().then(() => true, () => false);
     }
 
-    getErrorMessageText(): promise.Promise<string> {
+    getErrorMessageText() {
         return this.invalidValueErrorMessage.getText();
     }
 
-    async isInvalidValueErrorMessageDisplayed(): promise.Promise<boolean> {
+    async isInvalidValueErrorMessageDisplayed() {
         return await this.invalidValueErrorMessage.isPresent();
     }
 
-    isCancelChangesIconDisplayed(): promise.Promise<boolean> {
+    isCancelChangesIconDisplayed() {
         this.gridEditInputBox.click();
         return this.cancelChangesIcon.isDisplayed();
     }
@@ -349,9 +349,9 @@ export class PricedItemsPage {
         this.cancelChangesIcon.click();
     }
 
-    isSelectRowCheckboxSelected(): promise.Promise<boolean[]> {
+    isSelectRowCheckboxSelected() {
         return this.getAllSelectRowCheckboxes().then((allCheckboxes) => {
-            const allSelectRowCheckboxes: promise.Promise<boolean>[] = [];
+            const allSelectRowCheckboxes= [];
             for (let i = 0; i < allCheckboxes.length; i++) {
                 allSelectRowCheckboxes.push(allCheckboxes[i].element(by.tagName('input')).getAttribute('value').then((isDisplayed) => {
                     return isDisplayed === 'true' ? true : false
@@ -386,17 +386,17 @@ export class PricedItemsPage {
         })
     }
 
-    getNumberOfRowsInHeadersTable(): promise.Promise<number> {
+    getNumberOfRowsInHeadersTable() {
         return this.allRowsInPricedItemsHeadersTable.count();
     }
 
-    getNumberOfColumnsInGrid(): promise.Promise<number> {
+    getNumberOfColumnsInGrid() {
         return this.allColumnsInPricedItemsGrid.count();
     }
 
-    getColumnHeadersInGrid(): promise.Promise<string[]> {
+    getColumnHeadersInGrid() {
         return this.getNumberOfColumnsInGrid().then((numberOfColumns) => {
-            const headers: promise.Promise<string>[] = [];
+            const headers = [];
             for (let i = 0; i <= numberOfColumns - 1; i++) {
                 headers.push(this.allColumnsInPricedItemsGrid.get(i).getText())
             }
@@ -404,7 +404,7 @@ export class PricedItemsPage {
         });
     }
 
-    getNumberOfDisplayedRowsInDataTable(): promise.Promise<number> {
+    getNumberOfDisplayedRowsInDataTable() {
         return this.allRowsInPricedItemsDataTable.count().then((numberOfAllRows) => {
             let numberOfDisplayedRows = 0;
             const numberOfDisplayedRowsArray = [];
@@ -418,7 +418,7 @@ export class PricedItemsPage {
         });
     }
 
-    getAllCellValuesForRow(rowIndex): promise.Promise<string[]> {
+    getAllCellValuesForRow(rowIndex) {
         const allCellValues = [];
 
         Object.keys(PricedItemsGridColumns).forEach((key) => {
@@ -447,13 +447,13 @@ export class PricedItemsPage {
         await this.gridEditInputBox.sendKeys(newValue + protractor.Key.ENTER);
     }
 
-    getNumberOfMaterailImages(): promise.Promise<number> {
+    getNumberOfMaterailImages() {
         return this.allMaterialImages.count();
     }
 
-    getAllMaterialImages(): promise.Promise<string[]> {
+    getAllMaterialImages() {
         return this.getNumberOfMaterailImages().then((noOfImages) => {
-            const allMaterialImages: promise.Promise<string>[] = [];
+            const allMaterialImages = [];
             for (let i = 0; i < noOfImages; i++) {
                 allMaterialImages.push(this.allMaterialImages.get(i).getAttribute('src'));
             }
@@ -461,7 +461,7 @@ export class PricedItemsPage {
         })
     }
 
-    isGridCellEditable(rowIndex: number, column: PricedItemsGridColumns): promise.Promise<boolean> {
+    isGridCellEditable(rowIndex: number, column: PricedItemsGridColumns) {
         this.getGridCell(rowIndex, column).click();
         return this.gridEditInputBox.isDisplayed().then(() => {
             this.clickOutsideOfGridCell();

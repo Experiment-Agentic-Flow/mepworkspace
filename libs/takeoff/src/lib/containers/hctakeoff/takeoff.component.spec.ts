@@ -1,4 +1,4 @@
-import { PersistConfigService, TakeoffDataModel, EstimatesFacade } from '@hcworkspace/persist';
+import { PersistConfigService, TakeoffDataModel, EstimatesFacade, CanvasCommandRequest } from '@hcworkspace/persist';
 import { MockComponent } from 'ng-mocks';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TakeoffComponent } from './takeoff.component';
@@ -53,6 +53,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { DrawingRotationComponent } from '@hcworkspace/drawings'
 import { DrawingListItemComponent } from '@hcworkspace/drawings'
 import { LogsFacade } from '@hcworkspace/logger';
+import { ContentDataService } from '@hcworkspace/content-data';
 
 @Component({ template: '' })
 class FakeComponent {}
@@ -90,6 +91,7 @@ describe('TakeoffComponent', () => {
   let takeoffFacadeStub: TakeoffFacade;
   let drawingFacadeStub: DrawingsFacade;
   let estimatesFacadeStub: EstimatesFacade;
+  let contentDataServiceStub: ContentDataService;
 
   const mockCommand: CanvasCommand = {
     type: TOOL_TYPE.annotation,
@@ -97,6 +99,12 @@ describe('TakeoffComponent', () => {
     command: COMMAND.drawAnnotation,
     category: TOOL_CATEGORY.annotations,
     name: 'mockCommand'
+  };
+
+  const mockCommandRequest: CanvasCommandRequest = {
+    command: 'command',
+    commandArgs: 'args',
+    message: 'mockCommand'
   };
 
   takeoffFacadeStub = <any>{
@@ -113,7 +121,8 @@ describe('TakeoffComponent', () => {
     addCanvasCommand(command: any) {},
     changeScale(scale: any) {},
     clearCanvasCommand() {},
-    collapseTicksheetPanel() {}
+    collapseTicksheetPanel() {},
+    writeAuditRecord(write: boolean) {}
   };
 
   drawingFacadeStub = <any>{
@@ -156,6 +165,13 @@ describe('TakeoffComponent', () => {
   estimatesFacadeStub = <any>{
     selectedEstimates$: of({})
   };
+
+  contentDataServiceStub = <any>{
+    searchItemProvided: () => { },
+    showTakeoffInstructions$() {},
+    showScaleInstructions$(show: boolean) {}
+  };
+
 
   MEPCanvasStub = {
     init: (options: any) => true,
@@ -297,9 +313,8 @@ describe('TakeoffComponent', () => {
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: LogsFacade, useFactory: () => logsFacade},
-        // { provide: Router, useValue: {} },
-      //  { provide: Router, useValue: routes },
-        { provide: HotkeysService, useFactory: () => ({ add: () => {} }) }
+        { provide: HotkeysService, useFactory: () => ({ add: () => {} }) },
+        { provide: ContentDataService, useValue: contentDataServiceStub }
       ]
     }).compileComponents();
   }));
@@ -331,15 +346,11 @@ describe('TakeoffComponent', () => {
     expect(takeoffFacadeStub.addCanvasCommand).toHaveBeenCalled();
   });
 
-  it('should set active command onContextMenuEvent', () => {
-    spyOn(takeoffFacadeStub, 'addCanvasCommand');
+  it('should set process command request onContextMenuEvent', () => {
+    spyOn(component, 'processCommandRequest');
 
-    component.onContextMenuEvent({
-      id: 'mockEventId',
-      name: 'mockEvent',
-      command: mockCommand
-    });
-    expect(takeoffFacadeStub.addCanvasCommand).toHaveBeenCalled();
+    component.onContextMenuEvent(mockCommandRequest);
+    expect(component.processCommandRequest).toHaveBeenCalled();
   });
 
   it('should set active command onSelectedObjectEvent', () => {
@@ -359,11 +370,12 @@ describe('TakeoffComponent', () => {
       action: 'save',
       data: {
         objects: [
-          { id: 1, name: 'object1', rawShape: '{"im":"json"}' },
-          { id: 2, name: 'object2', rawShape: '{"im":"json"}' },
-          { id: 3, name: 'object3', rawShape: '{"im":"json"}' }
-        ]
-      }
+          { id: 1, name: 'object1', rawShape: '{"im":"json"}' , secondaryPayload: '{ }'},
+          { id: 2, name: 'object2', rawShape: '{"im":"json"}' , secondaryPayload: '{ }'},
+          { id: 3, name: 'object3', rawShape: '{"im":"json"}' , secondaryPayload: '{ }'}
+        ],
+        groupCount: { countedLength: 1, countedCount: 1}
+      },
     });
     expect(takeoffFacadeStub.saveTakeoff).toHaveBeenCalled();
   });
@@ -590,13 +602,13 @@ describe('TakeoffComponent', () => {
      expect(component.setActiveCommand).toHaveBeenCalled();
     });
 
-    it('should handle on Ticksheet Event', () => {
+    it('should handle on Ticksheet Canvas Event', () => {
 
-      spyOn(component, 'setActiveCommand');
+      spyOn(component, 'processCommandRequest');
 
-      component.onTicksheetEvent({command:null});
+      component.onTicksheetCanvasEvent(mockCommandRequest);
 
-     expect(component.setActiveCommand).toHaveBeenCalled();
+     expect(component.processCommandRequest).toHaveBeenCalled();
     });
 
     it('should handle on Hover Panel Event', () => {
