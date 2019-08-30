@@ -29,7 +29,7 @@ export class DrawingsResolverService implements Resolve<boolean> {
       filter(([drawingsLoaded, scalesLoaded]) => drawingsLoaded && scalesLoaded),
       switchMapTo(this.drawingsFacade.allDrawings$),
       map((drawings) => {
-        if(drawings.filter(x => x.isPhysicalDrawing).length > 0) {
+        if(drawings.filter(x => x.isDigitalDrawing).length > 0) {
           this.router.navigate(['takeoff']);
         } else {
           this.router.navigate(['ticksheet']);

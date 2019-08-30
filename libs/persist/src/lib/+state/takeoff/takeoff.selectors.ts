@@ -81,6 +81,7 @@ const getFooterLaborTotal = createSelector(
     return isLoaded ? state.footerLaborTotal ? state.footerLaborTotal: 0 : 0;
   }
 );
+
 export const takeoffQuery = {
   getLoaded,
   getError,

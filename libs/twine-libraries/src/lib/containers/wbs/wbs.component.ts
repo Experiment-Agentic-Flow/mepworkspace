@@ -1,6 +1,9 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
+import { Router } from '@angular/router';
+import { Key } from 'wijmo/wijmo';
+
 
 @Component({
   selector: 'hcworkspace-wbs',
@@ -17,7 +20,7 @@ export class WbsComponent implements OnInit, OnDestroy {
   hierarchies: any;
   wbsTypeData: any;
 
-  constructor(private systemWbsesFacade: SystemwbsesFacade) {}
+  constructor(private router: Router,private systemWbsesFacade: SystemwbsesFacade) {}
 
   ngOnInit() {
     this.systemWbsSub = this.systemWbsesFacade.createdWbsType$.subscribe(createdWbsType => {
@@ -45,7 +48,7 @@ export class WbsComponent implements OnInit, OnDestroy {
   setBreadcrumbs(libName: string) {
     this.breadcrumbItems.clear();
     // TODO: Use right path if other than libraries
-    this.breadcrumbItems.push([LocalizationManager.getElementText('Generic_Wbses'), '/libraries']);
+    this.breadcrumbItems.push([LocalizationManager.getElementText('Generic_Wbses'), '/libraries/wbs']);
     this.breadcrumbItems.push([libName, '']);
   }
 }

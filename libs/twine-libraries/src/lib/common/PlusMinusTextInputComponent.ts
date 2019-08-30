@@ -16,6 +16,8 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
     //@Input() unitTextId: string;
     @Input() minimumValue: number;
     @Input() maximumValue: number;
+    @Input() disabled: boolean;
+
     @Output() onClickPlusEvent = new EventEmitter<any>();
     @Output() onClickMinusEvent = new EventEmitter<any>();
     @Output() index = new EventEmitter<any>();
@@ -147,7 +149,7 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
 
     // Don't define onFocusOut unless it needs to override TextInputComponent's
 
-    numericOnly(event): boolean {    
+    numericOnly(event): boolean {
         let patt = /^([0-9])$/;
         let result = patt.test(event.key);
         return result;

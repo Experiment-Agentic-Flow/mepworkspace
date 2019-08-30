@@ -12,7 +12,6 @@ import { ItemVM } from "apps/twineui/src/app/viewModel/item";
 import { WbsVM } from "apps/twineui/src/app/viewModel/wbs";
 import { WbsTypeDto } from "libs/twine-persist/src/lib/wbses/models/wbstype.model"
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
-import { TextInputValidator } from "../../components/costlibraries/create/create.component";
 import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { CosttypeService } from 'libs/twine-persist/src/lib/costtypes/services/costtypes.service';
@@ -29,6 +28,7 @@ import { forkJoin } from 'rxjs';
 import * as fc from "../../common/filters/filter-conditions"
 import { FilterSource } from "../../common/filters/filter-source"
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
+import { ItemDto } from 'apps/twineui/src/app/dto/item';
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -103,8 +103,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
             instance.library = LibraryDataVM.fromDto(libraryDto, systemWbsTypes, systemWbses, costTypes);
             this.selectedChipWbsTypes = instance.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
             instance.setBreadcrumbs(instance.library.name);
-            // DW:TEST - Remove when done
-            console.log(`Loaded CL ${instance.library.name} w/ CC: id=${instance.library.id}`, instance.library.costCenters)
           }),
           err => console.log(err) // TODO: Handle error correctly.
       } else {
@@ -286,7 +284,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       }
     });
     this.library.wbsTypes = tmp;
-    
+
     var patch = new JsonPatch();
     patch.replace("/workBreakdownTypeIds", ids);
 
@@ -294,7 +292,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.costLibraryService
     .update(this.library.id, patch)
     .subscribe(
-        () => this.chipPanelService.chipRemoved.emit({panelId: "panelWbsTypes", dataId: id}),
+        () => {
+          this.selectedChipWbsTypes.findAndRemove(wt => wt.id == id);
+          this.chipPanelService.chipRemoved.emit({panelId: "panelWbsTypes", dataId: id});
+        },
         err => console.log(err) // TODO: Handle error correctly.
     );
   }
@@ -405,13 +406,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   validateCostCenterInputKey(){
-    if (!TextInputValidator.validateMaxLength(this.costCenterInput, CostCenterDto.constraints.name.maxLength)) {
+    if (this.costCenterInput.value.length > CostCenterDto.constraints.name.maxLength) {
+      this.costCenterInput.errorCode = 'FieldDataError_ChipNameMaxLength';
+      this.costCenterInput.errorArgs = { maxLength: CostCenterDto.constraints.name.maxLength };
       return false;
     }
-    // Uncomment IF minLength changes
-    /*if (!TextInputValidator.validateMinLength(this.costCenterInput, CostCenterDto.constraints.name.minLength)) {
-      return false;
-    }*/
 
     if (this.costCenterInput.dirty) {
       const ln = this.costCenterInput.value.toLowerCase();
@@ -478,7 +477,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
   }
 
-  importTestData () {
+  importTestData () { 
     this.wbsTypeService.get().subscribe(
       data => {
         let wbsTypes = data as WbsTypeDto[];
