@@ -84,14 +84,11 @@ export class SystemLevelTables {
         const arr = [];
         await this.wbsTableNames.each((wbsTableName) => {
             common.mouseMove(wbsTableName);
-            // browser.executeScript('var ele = document.getElementsByClassName("col-4 name").length; ele.scrollIntoView();');
             wbsTableName.getText().then((name) => {
                 const wbsNames = name.toUpperCase();
                 arr.push(wbsNames);
                 MyGlobals.availableWBSTablesList = arr.sort();
             })
-        }).then(() => {
-            console.log("Available: " + MyGlobals.availableWBSTablesList)
         })
         return MyGlobals.availableWBSTablesList;
     }

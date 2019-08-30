@@ -64,8 +64,6 @@ export class CostLibraryCreationWizard {
                 arr.push(wbsUppercase);
                 MyGlobals.wbsChipsList = arr.sort();
             })
-        }).then(() => {
-            console.log("CL wizard: " + MyGlobals.wbsChipsList)
         })
         return MyGlobals.wbsChipsList;
     }
