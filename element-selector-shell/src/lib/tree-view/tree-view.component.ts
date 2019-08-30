@@ -2,7 +2,13 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  DoCheck,
+  AfterViewChecked
+} from '@angular/core';
 import * as fromESState from '../+state/es-shell.reducer';
 import { Manufacturer } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { Store, select } from '@ngrx/store';
@@ -17,7 +23,7 @@ import { NO_CONTENT } from 'http-status-codes';
   templateUrl: './tree-view.component.html',
   styleUrls: ['./tree-view.component.scss']
 })
-export class TreeViewComponent implements OnInit, OnDestroy {
+export class TreeViewComponent implements OnInit, OnDestroy, AfterViewChecked {
   showLoadingScreenOnTreeView = false;
   manufacturers: Array<Manufacturer> = [];
   manufacturersSubscription: Subscription;
@@ -70,6 +76,15 @@ export class TreeViewComponent implements OnInit, OnDestroy {
       });
   }
 
+  ngAfterViewChecked() {
+    if (this.selectedProductLineId) {
+      const selection = document.getElementsByClassName('selected-tree-item');
+      if (selection.length === 0) {
+        this.resetSelection();
+      }
+    }
+  }
+
   /**
    * on destroy
    */
@@ -102,7 +117,7 @@ export class TreeViewComponent implements OnInit, OnDestroy {
     }
   }
 
-  itemsChanged() {
+  resetSelection() {
     this.selectItem({ itemData: { id: undefined } });
   }
 
@@ -132,5 +147,9 @@ export class TreeViewComponent implements OnInit, OnDestroy {
       }
       return manufacturers;
     }
+  }
+
+  searchValueChanged() {
+    this.resetSelection();
   }
 }
