@@ -64,7 +64,7 @@ export const initialTreeViewState: TreeViewState = {
 export const initialFiltersState: FiltersState = {
   discipline: 'Piping',
   fitting: 'bend',
-  selectedProductLine: ''
+  selectedProductLine: undefined
 };
 
 export const initialSelectablePropertiesState: SelectablePropertiesState = {

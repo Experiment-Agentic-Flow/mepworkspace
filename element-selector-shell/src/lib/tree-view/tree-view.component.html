@@ -12,8 +12,10 @@
     [searchExpr]="['name', 'tags']"
     (onItemClick)="selectItem($event)"
     [noDataText]="showLoadingScreenOnTreeView ? ' ' : 'No manufacturers'"
-    (itemsChange)="itemsChanged()"
+    (itemsChange)="resetSelection()"
+    focusStateEnabled="true"
     appTreeViewDirective
+    (searchValueChanged)="searchValueChanged()"
   ></dx-tree-view>
   <contentselectorworkspacenew-loading-screen
     *ngIf="showLoadingScreenOnTreeView"
