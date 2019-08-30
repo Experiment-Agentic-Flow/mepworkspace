@@ -1,6 +1,5 @@
-import { Component, OnInit, Inject } from '@angular/core';
-import { UtilsConfigService } from '../../config/services/utils-config.service';
-import { UtilsConfig } from '../../config/models/UtilsConfig';
+import { Component, OnInit } from '@angular/core';
+import { VersionService } from '../../config/services/version.service';
 
 @Component({
   selector: 'mep-version',
@@ -12,10 +11,9 @@ export class VersionComponent implements OnInit {
   version: any;
   environment: string;
 
-
-  constructor(@Inject(UtilsConfigService) public env: UtilsConfig) {
-    this.version = env.version;
-    this.environment = env.environment;
+  constructor(private versionService: VersionService ) {
+    this.version =  this.versionService.versionNumber;
+    this.environment = this.versionService.deployedEnvironment;
    }
 
   ngOnInit() {

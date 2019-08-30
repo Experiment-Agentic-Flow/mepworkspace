@@ -15,6 +15,7 @@ export class MyGlobals {
     static availableWBSTablesList = new Array();
     static newlyAddedCostCenter = ""
     static newCLName = ""
+    static newlyCreatedWBSName = ""
     static itemCode = ""
     static duplicateCLName = ""
     static newlyAddedEstimatetName = "";

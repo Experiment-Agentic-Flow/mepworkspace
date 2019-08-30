@@ -14,6 +14,8 @@ export class DxDataGridTestDoubleComponent {
   @Input() height;
   @Input() disabled;
   @Input() noDataText;
+  @Input() showRowLines;
+  @Input() focusedRowEnabled;
 
   instance = {
     columnOption() { },
@@ -108,6 +110,7 @@ export class DxiColumnTestDoubleComponent {
   @Input() calculateSortValue;
   @Input() allowReordering;
   @Input() allowResizing;
+  @Input() sortOrder;
 }
 
 @Component({ selector: 'dxo-selection', template: '' })
@@ -157,15 +160,14 @@ export class DxiGroupItemTestDoubleComponent {
   @Input() alignByColumn;
   @Input() customizeText;
   @Input() name;
-
 }
+
 @Component({ selector: 'dxi-sort-by-group-summary-info', template: '' })
 export class DxiSortByGroupSummaryInfoTestDoubleComponent {  
 
   @Input() summaryItem;
   @Input() sortOrder;
   @Input() groupColumn;
-
 }
 
 @Component({ selector: 'dxo-format', template: '' })

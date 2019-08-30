@@ -104,8 +104,9 @@
   padding-left: 10px;
   border-radius: 0px;
 
-  & input {
+  & ::ng-deep input {
     border-radius: 0px;
+    background-color: transparent;
   }
 }
 
@@ -175,9 +176,14 @@
   overflow-y: auto;
 }
 
-.ostTicksheet .drawing-select-holder {
-  padding: 20px 0px;
+.ostTicksheet .drawing-select-holder-ost {
+  padding: 0px;
   margin: 0px 15px;
+}
+
+.takeoff-button-ost {
+  padding: 20px 0px;
+  border-bottom: 1px solid #E2E2E7;
 }
 
 .ostTicksheet #btnAddItem,
@@ -232,9 +238,13 @@
   background-color: rgb(255, 250, 227);
 }
 
+::ng-deep .ostTicksheet #ticksheetGridView .dx-datagrid .dx-datagrid-headers {
+  border-top: none;
+}
+
 // hover styles to show/hide the delete/save icon
-::ng-deep #ticksheetGridView tr:hover td[aria-colindex='4'] .quantity-delete-cell,
-::ng-deep #ticksheetGridView tr:hover td[aria-colindex='4'] .quantity-save-cell {
+::ng-deep .ostTicksheet #ticksheetGridView tr:hover td[aria-colindex='4'] .quantity-delete-cell,
+::ng-deep .ostTicksheet #ticksheetGridView tr:hover td[aria-colindex='4'] .quantity-save-cell {
   width:75px;
 
   & .delete-row-button{
@@ -264,6 +274,10 @@
   & .delete-row-button{
     display: none;
   }
+}
+
+::ng-deep div.noOstTicksheet #ticksheetGridView tr.dx-row-inserted td[aria-colindex='4'] .quantity-save-cell {
+  width: 100%;
 }
 
 // Base styles for the delete/save button
@@ -313,6 +327,21 @@
   }
 }
 
+::ng-deep .ostTicksheet .quantity-save-cell dx-number-box {
+  
+  & div.dx-texteditor-input-container {
+    width: 48px;
+    background-color: transparent;
+  }
+}
+
+::ng-deep .noOstTicksheet .quantity-save-cell dx-number-box {
+  min-width: 100%;
+  & div.dx-texteditor-input-container input {
+    min-width: 100%;
+  }
+}
+
 
 ::ng-deep div:not(.grid-collapsed) > #ticksheetGridView .dx-datagrid-rowsview,
 ::ng-deep div:not(.grid-collapsed) > #ticksheetGridView .dx-datagrid-rowsview .dx-scrollable-container {
@@ -329,4 +358,18 @@
   align-items: center;
   justify-content: center;
   height: 100%;
+}
+
+::ng-deep #ticksheetGridView dx-select-box#groupedSystemsSelectBox{
+  background-color: transparent;
+
+  & div.dx-texteditor-buttons-container {
+    display: none;
+  }
+}
+
+// ::ng-deep .noOstTicksheet #ticksheetGridView .quantity-save-cell
+
+.ng-tag-label {
+  cursor: pointer;
 }

@@ -9,8 +9,11 @@ import { of } from 'rxjs';
 import { DataPersistence } from '@nrwl/nx';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Component, Input } from '@angular/core';
-import { Routes, Router } from '@angular/router';
+import { Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
+import { ContentDataService } from '@hcworkspace/content-data';
+import { MockComponent } from 'ng-mocks';
+import { TakeoffTicksheetComponent } from '../../components/takeoff-ticksheet/takeoff-ticksheet.component';
 
 @Component({ selector: 'mep-drawing-select', template: '' })
 class MepDrawingSelectTestDoubleComponent {}
@@ -18,15 +21,6 @@ class MepDrawingSelectTestDoubleComponent {}
 @Component({ selector: 'mep-ticksheet-totals', template: '' })
 class MepTicksheetTotalsTestDoubleComponent {
   @Input() align;
-}
-
-@Component({ selector: 'mep-takeoff-ticksheet', template: '' })
-class MepTakeoffTicksheetTestDoubleComponent {
-  @Input() activeDrawing;
-  @Input() activeAuditTrail;
-  @Input() enableOST;
-  @Input() currencyCode;
-  @Input() activeCommand;
 }
 
 @Component({ template: '' })
@@ -60,7 +54,7 @@ describe('TicksheetComponent', () => {
   let takeoffFacadeStub: TakeoffFacade;
   let drawingFacadeStub: DrawingsFacade;
   let estimatesStub: EstimatesFacade;
-  //let ConfigureStub: ConfigureMaterialFacade;
+  let contentStub: ContentDataService;
 
   estimatesStub = <any> {
     selectedEstimates$: of(['123']),
@@ -89,6 +83,11 @@ describe('TicksheetComponent', () => {
     editDrawingScale(drawingId: string, newScale: any, oldScale: any) {}
   }
 
+  contentStub = <any> {
+    showTakeoffInstructions$(){},
+    showScaleInstructions$(show: boolean) {}
+  }
+
   beforeEach(async(() => {
     const routes: Routes = [
       { path: 'summary', component: FakeComponent }
@@ -101,7 +100,9 @@ describe('TicksheetComponent', () => {
         RouterTestingModule.withRoutes(routes)
       ],
       declarations: [TicksheetComponent, MepDrawingSelectTestDoubleComponent,
-        MepTicksheetTotalsTestDoubleComponent, MepTakeoffTicksheetTestDoubleComponent, FakeComponent],
+        MepTicksheetTotalsTestDoubleComponent, 
+        MockComponent(TakeoffTicksheetComponent),
+        FakeComponent],
       providers: [
         DataPersistence,
         { provide: PersistConfigService, useValue: {} },
@@ -111,7 +112,8 @@ describe('TicksheetComponent', () => {
         { provide: EstimatesFacade, useFactory: () => estimatesStub},
         { provide: DomSanitizer, useClass: SanitizerStub},
         { provide: ToolsService, useClass: ToolsStub },
-        {provide: DrawingsConfig, useValue: {}}
+        {provide: DrawingsConfig, useValue: {}},
+        { provide: ContentDataService, useValue: contentStub}
       ]
     })
     .compileComponents();

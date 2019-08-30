@@ -3,9 +3,10 @@ import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
 import { WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
 import { CostCenterVM } from "apps/twineui/src/app/viewModel/costcenter";
+import { CostCenterDto } from "apps/twineui/src/app/dto/costcenter";
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { DateTimeFormats } from "../../../common/localization/DateTimeFormats";
-import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
+import { TextInputLogic, TextInputValidator } from '../../../common/textinput/TextInputLogic';
 import { CostLibraryCreationComponentConsts, CostLibraryNameValidator } from "../create/create.component";
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
@@ -42,6 +43,10 @@ export class CostLibrarySettingsComponent {
     readonly name = new TextInputLogic();
     focusHelper = new FocusHelper();
 
+    get hasCostCenters() {
+        return this.library && this.library.costCenters && this.library.costCenters.length > 0;
+    }
+
     private idNameLibs: {[id: string]: string} = {}
 
     get wbsTypes(): WbsTypeVM[] {
@@ -60,6 +65,8 @@ export class CostLibrarySettingsComponent {
         this.name.validatorKey = () => this.validateNameKey();
         this.name.validatorBlur = () => this.validateNameBlur();
         this.centerNameInput.validateKey = () => this.validateCenterNameKey();
+        // TODO: Store sample lib in DB?
+        this.idNameLibs[LibraryDataVM.sampleId] = "Sample Cost Library";
     }
 
     ngOnInit() {
@@ -92,16 +99,16 @@ export class CostLibrarySettingsComponent {
         if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
           this.beginEdit();
         }
-      }
+    }
 
     validateNameKey(): boolean {
-        return CostLibraryNameValidator.validateNameKey(this.name);
+        return CostLibraryNameValidator.validateKey(this.name);
     }
 
     validateNameBlur(): boolean {
-        if (!CostLibraryNameValidator.validateNameBlur(this.name)) {
+        if (!TextInputValidator.validateRequired(this.name)) {
             return false;
-        }        
+        }
         let nameInUse = false;
         if (this.idNameLibs && this.name.dirty) {
             for (let id in this.idNameLibs){
@@ -145,7 +152,7 @@ export class CostLibrarySettingsComponent {
 
     // Multi-pricing
     togglePricing() {
-        if (!this.library.enablePricing) {
+        if (this.library.costCenters.length == 0) {
             // Enable
             this.showPricingEnabledPopup();
         } else {
@@ -164,7 +171,7 @@ export class CostLibrarySettingsComponent {
         data.width = "460px";
 
         data.title = LocalizationManager.getElementText('priceEnabled_title');
-        data.paragraphs = [LocalizationManager.getElementText('priceEnabled_para1')];
+        data.paragraphs = [LocalizationManager.getElementText('priceEnabled_para1'), LocalizationManager.getElementText('priceEnabled_para2')];
 
         data.inputLabel = LocalizationManager.getElementText('priceEnabled_label');
         data.inputLogic = this.centerNameInput;
@@ -192,24 +199,16 @@ export class CostLibrarySettingsComponent {
 
     private centerNameInput = new TextInputLogic();
 
-    validateCenterNameKey(): boolean {
-        return CostLibraryNameValidator.validateNameKey(this.centerNameInput);
+    validateCenterNameKey() {
+        if (!TextInputValidator.validateMaxLength(this.centerNameInput, CostCenterDto.constraints.name.maxLength)) {
+            return false;
+        }
+        return TextInputValidator.clearErrorCode(this.centerNameInput);
     }
 
     private useCenterName() {
-        const patch = new JsonPatch();
-        patch.replace("/enablePricing", true);
-
-        this.service.update(this.library.id, patch).subscribe(
-            (data: LibraryDataDto) => {
-                this.libraryUpdated.emit({library: data, fieldName: "enablePricing", extra: this.centerNameInput.value});
-                this.centerNameUsed(false);
-            },
-            error => {
-                console.log("Error updating enablePricing", error);
-                this.centerNameUsed(false);
-            }
-        );
+        this.libraryUpdated.emit({library: undefined, fieldName: "costCenters", extra: this.centerNameInput.value});
+        this.centerNameUsed(false);
     }
 
     // Warning for disabling pricing
@@ -283,7 +282,7 @@ export class CostLibrarySettingsComponent {
         data.confirmText = LocalizationManager.getElementText("removeCenter_remove").toLocaleLowerCase();
   
         data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
-        data.okText = LocalizationManager.getElementText('removeCenter_remove');
+        data.okText = LocalizationManager.getElementText('Generic_OK');
         
         this.confirmModal.init(data);
         this.confirmModal.show();
