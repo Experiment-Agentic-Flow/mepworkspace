@@ -31,6 +31,8 @@
 
 .selected-text {
     font-style: inherit;
+    white-space: nowrap;
+    padding-left: 6px;
 }
 
 .dropdown-Row {
