@@ -181,7 +181,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
                 let me = document.activeElement as HTMLInputElement;
                 if (!this.getNextInputControl(me, reverseDirection)) */
                 {
-                    this.editCompleted();
+                    // this.editCompleted();
 
                     if (this.escapeKeyReverts)
                         this.textInput.commitChanges();

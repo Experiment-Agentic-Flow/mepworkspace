@@ -30,6 +30,7 @@ export interface WbsItemsState {
   error?: any; // last none error (if any)
   // Which wbs is just created? It's different than selectedId
   createdId?: string[] | number | string;
+  created?: WbsItem;
 }
 
 export interface WbsItemsPartialState {
@@ -56,7 +57,8 @@ export function wbsItemsReducer(state: WbsItemsState = initialStateWbsItems, act
       state = {
         ...state,
         wbsItemList: [...state.wbsItemList, action.payload],
-        createdId: action.payload.id
+        createdId: action.payload.id,
+        created:action.payload,
       };
       break;
     }
