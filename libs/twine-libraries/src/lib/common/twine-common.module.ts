@@ -14,6 +14,7 @@ import { AttributeListPanelComponent, Attribute } from "./attribute-list-panel/a
 import { BaseComboComponent } from './combobox/BaseComboComponent';
 import { BreadcrumbComponent } from './breadcrumb/BreadcrumbComponent';
 import { BsComboBoxComponent } from './BsComboBoxComponent';
+import { BsCheckBoxComboBoxComponent } from './BsCheckBoxComboBoxComponent';
 import { BsDropdownComponent } from './BsDropdownComponent';
 import { CheckBoxComboBoxComponent } from './combobox/CheckBoxComboBoxComponent';
 import { ComboBoxComponent } from './combobox/ComboBoxComponent';
@@ -69,6 +70,7 @@ import { WaitingTextComponent } from "./WaitingTextComponent";
     BaseComboComponent,
     BreadcrumbComponent,
     BsComboBoxComponent,
+    BsCheckBoxComboBoxComponent,
     BsDropdownComponent,
     BsSimpleModalComponent,
     BsConfirmModalComponent,
@@ -117,6 +119,7 @@ import { WaitingTextComponent } from "./WaitingTextComponent";
     BaseComboComponent,
     BreadcrumbComponent,
     BsComboBoxComponent,
+    BsCheckBoxComboBoxComponent,
     BsDropdownComponent,
     BsSimpleModalComponent,
     BsConfirmModalComponent,
