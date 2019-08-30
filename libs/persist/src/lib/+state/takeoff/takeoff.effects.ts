@@ -1,11 +1,9 @@
 import { Injectable } from '@angular/core';
 import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
-
-import { TakeoffState } from './takeoff.reducer';
+import { TakeoffState, TAKEOFF_FEATURE_KEY } from './takeoff.reducer';
 import {
   LoadTakeoff,
-  TakeoffLoaded,
   TakeoffLoadError,
   TakeoffActionTypes,
   SaveTakeoff,
@@ -14,12 +12,12 @@ import {
   DeleteTakeoff,
   TakeoffDeleted,
   ChangeTakeoffScale,
-  DeleteTakeoffError
+  DeleteTakeoffError,
+  TakeoffRecordsLoaded
 } from './takeoff.actions';
 import { TakeoffService } from './services/takeoff.service';
 import { map, tap } from 'rxjs/operators';
-import { TakeoffDataModel, TakeoffViewModel } from './models/takeoff-model';
-import { CanvasObject } from './interfaces/canvasObjects';
+import { TakeoffDataModel } from './models/takeoff-model';
 import { LogsFacade } from '@hcworkspace/logger';
 
 @Injectable()
@@ -28,25 +26,35 @@ export class TakeoffEffects {
   saveTakeoff$ = this.dataPersistence.pessimisticUpdate(TakeoffActionTypes.SaveTakeoff, {
     run: (action: SaveTakeoff, state: any) => {
 
-      if(action.payload.secondaryPayload){
+      //null secondaryPayload but exists in state infers we're in the estimate and doing a delete on an existing estimate
+      //and secondaryPayload cache/Map isn't yet set in the takeofffacade, so retrieve it from state
+      if(!action.payload.secondaryPayload){ 
+        const secondaryPayloadTargetIndex = state.takeoff.list.findIndex(x=>x.itemId === action.payload.itemId);
+        action.payload.secondaryPayload = state.takeoff.list[secondaryPayloadTargetIndex].secondaryPayload;
+        
+        const quanityVar = action.counts.countedLength === 0 ? action.counts.countedCount : action.counts.countedLength;
+        action.payload.secondaryPayload.quantity = quanityVar;
+      }
+      
+      if (action.payload.secondaryPayload) {
         action.payload.secondaryPayload.estimateId = state.estimates.selectedId;
       }
 
-      const objectToSave : TakeoffDataModel = {
+      const objectToSave: TakeoffDataModel = {
         groupId: action.payload.groupId,
         itemId: action.payload.itemId,
         auditType: action.payload.auditType,
         primaryPayload: JSON.stringify(action.payload.primaryPayload),
         secondaryPayload: JSON.stringify(action.payload.secondaryPayload),
       };
-
-      return this.takeoffService.saveTakeoff(objectToSave).pipe(
-        tap( _ => this.logsFacade.saveLog('Takeoff Saved.', 'success')
-        ),
-        map( data => {
-          return new TakeoffSaved(data);
-        })
-      )
+      
+        return this.takeoffService.saveTakeoffRecords(objectToSave).pipe(
+          tap(_ => this.logsFacade.saveLog('Takeoff Saved.', 'success')
+          ),
+          map(data => {
+            return new TakeoffSaved(data, action.counts);
+          })
+        )
     },
     onError: (action: SaveTakeoff, error) => {
       this.logsFacade.saveLog('Error saving Takeoff', 'error');
@@ -58,36 +66,11 @@ export class TakeoffEffects {
   @Effect()
   loadTakeoff$ = this.dataPersistence.fetch(TakeoffActionTypes.LoadTakeoff, {
     run: (action: LoadTakeoff, state: TakeoffState) => {
-      return this.takeoffService.getAllTakeoffByDrawingId(action.payload).pipe(
-        map ( data => {
-
-          const unpackedData: TakeoffViewModel[] = [];
-          for (const obj of data) {      //unpack array of results
-            const takeoffData: CanvasObject[] = [];
-            const takeoff: string[] = JSON.parse(obj.primaryPayload); //primarypayload is array of canvasObjects
-
-            if(takeoff){
-              for(const tk of takeoff) {
-                const tkvalue = typeof tk === 'string' ? JSON.parse(tk) : tk // weird bug, sometimes it's not json, bug might be in canvas serializer json parse string to get CanvasObject
-                takeoffData.unshift(tkvalue);
-              }
-            }
-
-            unpackedData.unshift({
-              groupId: obj.groupId,
-              itemId: obj.itemId,
-              auditType: 'composite',
-              primaryPayload: takeoffData,
-              secondaryPayload: obj.secondaryPayload ? JSON.parse(obj.secondaryPayload) : null //audit trail entry is base64 encoded string, decode with atob and json parse to get AuditTrailRecord
-            });
-          }
-
-          return new TakeoffLoaded(unpackedData);
+      return this.takeoffService.getAllTakeoffRecordsByDrawingId(action.payload).pipe(
+        map(data => {
+          return new TakeoffRecordsLoaded(data);
         })
       )
-
-
-
     },
     onError: (action: LoadTakeoff, error) => {
       console.error('Error', error);
@@ -95,31 +78,13 @@ export class TakeoffEffects {
     }
   });
 
+
   @Effect()
   changeScale$ = this.dataPersistence.fetch(TakeoffActionTypes.ChangeTakeoffScale, {
     run: (action: ChangeTakeoffScale, state: TakeoffState) => {
       return this.takeoffService.changeTakeoffScaleByDrawingId(action.payload, action.scale).pipe(
-        map ( data => {
-
-          const unpackedData: TakeoffViewModel[] = [];
-          for (const obj of data) {      //unpack array of results
-            const takeoffData: CanvasObject[] = [];
-            const takeoff: string[] = JSON.parse(obj.primaryPayload); //primarypayload is array of canvasObjects, unpack and create array
-            if(takeoff){
-            for(const tk of takeoff) {
-              const tkvalue = typeof tk === 'string' ? JSON.parse(tk) : tk // weird bug, sometimes it's not json, bug might be in canvas serializer json parse string to get CanvasObject
-              takeoffData.unshift(tkvalue);
-            }}
-            unpackedData.unshift({
-              groupId: obj.groupId,
-              itemId: obj.itemId,
-              auditType: 'composite',
-              primaryPayload: takeoffData,
-              secondaryPayload: obj.secondaryPayload ? JSON.parse(obj.secondaryPayload) : null //audit trail entry
-            });
-          }
-
-          return new TakeoffLoaded(unpackedData);
+        map(data => {
+          return new TakeoffRecordsLoaded(data);
         })
       )
     },
@@ -134,7 +99,8 @@ export class TakeoffEffects {
     run: (action: DeleteTakeoff, state: TakeoffState) => {
       return this.takeoffService.deleteTakeoffByGroupId(action.payload.drawingId, action.payload.groupId).pipe(
         map(data => {
-          return new TakeoffDeleted(action);
+          this.logsFacade.saveLog(data.message, 'success');
+          return new TakeoffDeleted(data);
         })
       )
 
@@ -150,5 +116,5 @@ export class TakeoffEffects {
     private dataPersistence: DataPersistence<TakeoffState>,
     private takeoffService: TakeoffService,
     private logsFacade: LogsFacade
-  ) {}
+  ) { }
 }
