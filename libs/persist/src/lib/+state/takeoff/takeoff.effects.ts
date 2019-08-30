@@ -26,16 +26,19 @@ export class TakeoffEffects {
   saveTakeoff$ = this.dataPersistence.pessimisticUpdate(TakeoffActionTypes.SaveTakeoff, {
     run: (action: SaveTakeoff, state: any) => {
 
-      //null secondaryPayload but exists in state infers we're in the estimate and doing a delete on an existing estimate
+      //devnote: can have a null action.payload.secondaryPayload but it exists in state.  
+      //This infers we're in the estimate and doing a delete on an existing estimate
       //and secondaryPayload cache/Map isn't yet set in the takeofffacade, so retrieve it from state
-      if(!action.payload.secondaryPayload){ 
-        const secondaryPayloadTargetIndex = state.takeoff.list.findIndex(x=>x.itemId === action.payload.itemId);
-        action.payload.secondaryPayload = state.takeoff.list[secondaryPayloadTargetIndex].secondaryPayload;
-        
-        const quanityVar = action.counts.countedLength === 0 ? action.counts.countedCount : action.counts.countedLength;
-        action.payload.secondaryPayload.quantity = quanityVar;
+      if (!action.payload.secondaryPayload) { 
+        const secondaryPayloadTargetIndex = state.takeoff.list.findIndex(x => x.itemId === action.payload.itemId);
+        if (secondaryPayloadTargetIndex !== -1) { //devnote: non count or length annotations will return -1, like a shape (arrow, circle)
+          action.payload.secondaryPayload = state.takeoff.list[secondaryPayloadTargetIndex].secondaryPayload;
+
+          const quantityVar = action.counts.countedLength === 0 ? action.counts.countedCount : action.counts.countedLength;
+          action.payload.secondaryPayload.quantity = quantityVar;
+        }
       }
-      
+
       if (action.payload.secondaryPayload) {
         action.payload.secondaryPayload.estimateId = state.estimates.selectedId;
       }
@@ -47,14 +50,14 @@ export class TakeoffEffects {
         primaryPayload: JSON.stringify(action.payload.primaryPayload),
         secondaryPayload: JSON.stringify(action.payload.secondaryPayload),
       };
-      
-        return this.takeoffService.saveTakeoffRecords(objectToSave).pipe(
-          tap(_ => this.logsFacade.saveLog('Takeoff Saved.', 'success')
-          ),
-          map(data => {
-            return new TakeoffSaved(data, action.counts);
-          })
-        )
+
+      return this.takeoffService.saveTakeoffRecords(objectToSave).pipe(
+        tap(_ => this.logsFacade.saveLog('Takeoff Saved.', 'success')
+        ),
+        map(data => {
+          return new TakeoffSaved(data, action.counts);
+        })
+      )
     },
     onError: (action: SaveTakeoff, error) => {
       this.logsFacade.saveLog('Error saving Takeoff', 'error');
