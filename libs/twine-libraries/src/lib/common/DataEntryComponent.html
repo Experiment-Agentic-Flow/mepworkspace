@@ -45,6 +45,17 @@
                         height="35px" width="100%" menuWidth="100%"
                         [itemsSource]="logic.comboBoxSource" [selectedValue]="logic.comboBoxSelectedId"
                         (onItem)="logic.onComboChanged({'id': $event})">
+                        <!-- Example of using BS4 template
+                            References:
+                            https://stackoverflow.com/questions/25016848/bootstrap-putting-checkbox-in-a-dropdown
+                            https://codepen.io/bseth99/pen/fboKH
+                        <ng-template let-item="item">
+                            <a class="centerVertical dropdown-item" tabindex="-1" style="text-decoration: none" href="javascript:void(0)">
+                                <input type="checkbox">
+                                <span class="useEllipses" (click)="onItemClicked($event)">{{item.text}}</span>
+                            </a>
+                        </ng-template>
+                         -->
             </bs-combo-box>
         </div>
     </ng-container>
