@@ -1,6 +1,5 @@
 import { EstimatesAction, EstimatesActionTypes } from './estimates.actions';
 import { Estimate } from './models/estimate';
-import * as _ from 'lodash';
 
 /**
  * Interface for the 'Estimates' data used in
@@ -46,7 +45,7 @@ export function estimatesReducer(
 
     case EstimatesActionTypes.EstimateFirstDrawingLoaded: {
       const index = state.estimateList.findIndex(estimate => estimate.id === action.drawing.estimateId);
-      const estimateList = _.cloneDeep(state.estimateList);
+      const estimateList = [...state.estimateList];
       estimateList[index] = { ...estimateList[index], firstDrawingThumbUri: action.drawing.thumbnailPath };
 
       state = { ...state, estimateList };
@@ -56,7 +55,7 @@ export function estimatesReducer(
     case EstimatesActionTypes.EstimateCreated: {
       state = {
         ...state,
-        estimateList: [_.cloneDeep(state.estimateList), action.payload],
+        estimateList: [...state.estimateList, action.payload],
         selectedId: action.payload.id
       };
       break;
@@ -72,7 +71,7 @@ export function estimatesReducer(
 
     case EstimatesActionTypes.EstimateDeleted: {
       const index = state.estimateList.findIndex(estimate => estimate.id === action.id);
-      const oldEstimates = _.cloneDeep(state.estimateList);
+      const oldEstimates = [...state.estimateList];
       oldEstimates.splice(index, 1);
 
       state = {
@@ -86,7 +85,7 @@ export function estimatesReducer(
     case EstimatesActionTypes.EstimateDuplicated: {
       state = {
         ...state,
-        estimateList: [_.cloneDeep(state.estimateList), action.duplicateEstimate],
+        estimateList: [...state.estimateList, action.duplicateEstimate],
         selectedId: action.duplicateEstimate.id
       };
       break;
@@ -100,7 +99,7 @@ export function estimatesReducer(
         ...action.payload
       };
 
-      const estimatelist = _.cloneDeep(state.estimateList);
+      const estimatelist = [...state.estimateList];
       estimatelist[targetEstimateIndex] = updatedEstimate;
 
       state = {
@@ -113,7 +112,7 @@ export function estimatesReducer(
     case EstimatesActionTypes.LoadEstimate: {
       state = {
         ...state,
-        estimateList: _.cloneDeep(state.estimateList),
+        estimateList: [...state.estimateList],
         selectedEstimateLoaded: false
       };
 
@@ -126,7 +125,7 @@ export function estimatesReducer(
     case EstimatesActionTypes.LoadEstimateSuccess: {
       state = {
         ...state,
-        estimateList: _.cloneDeep(state.estimateList),
+        estimateList: [...state.estimateList],
         selectedEstimateLoaded: true
       };
 
