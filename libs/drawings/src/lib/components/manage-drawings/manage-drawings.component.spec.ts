@@ -3,7 +3,7 @@ import { ManageDrawingsComponent } from "./manage-drawings.component";
 import { TestBed, async } from "@angular/core/testing";
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { StateService } from "../../application-services/state.service";
-import { of, BehaviorSubject } from "rxjs";
+import { of, ReplaySubject } from "rxjs";
 import { By } from "@angular/platform-browser";
 
 @Directive({ selector: '[mepBusy]' })
@@ -13,13 +13,17 @@ class BusyStubDirective {
 }
 
 describe('ManageDrawingComponent', () => {
-  const stateServiceMock : StateService = <any>{};
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       providers: [
-        { provide: StateService, useValue: stateServiceMock }
-      ],
+        { provide: StateService, useValue: {
+          selectedEstimateId$: of(),
+          selectedEstimateLoaded$ : of(),
+          physicalDrawings$: of(),
+          loadEstimate: () => {}
+
+        }}],
       imports: [DevextremeTestDoublesModule],
       declarations: [
         ManageDrawingsComponent,
@@ -30,6 +34,7 @@ describe('ManageDrawingComponent', () => {
   }));
 
   it('should create', () => {
+
     const stateService: StateService = TestBed.get(StateService);
     stateService.physicalDrawings$ = of(<any>['drawing1', 'drawing2']);
     stateService.selectedEstimateId$ = of('estimate-id');
@@ -41,25 +46,31 @@ describe('ManageDrawingComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  fit('should display the busy indicator while the physical drawings are being loaded', async () => {
-    const stateService: StateService = TestBed.get(StateService);
+  it('should display the busy indicator while the physical drawings are being loaded', () => {
+    const stateService = TestBed.get(StateService);
+    
     stateService.physicalDrawings$ = of(<any>['drawing1', 'drawing2']);
     stateService.selectedEstimateId$ = of('estimate-id');
-    const bs=new BehaviorSubject(false);
-    stateService.selectedEstimateLoaded$ = bs;
+    stateService.selectedEstimateLoaded$ = <any>new ReplaySubject(1);
     stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
 
     const fixture = TestBed.createComponent(ManageDrawingsComponent);
     const component = fixture.componentInstance;
+    //fixture.detectChanges();
+    //await fixture.whenStable();
 
     const emits = [];
-    component.showBusy$.subscribe(e => emits.push(e));
+    component.showBusy$.subscribe(e => {
+      console.log(`emit ${e}`);
+      emits.push(e);
+    });
 
     stateService.selectedEstimateLoaded$.next(false);
     expect(emits[0]).toBeTruthy();
 
     stateService.selectedEstimateLoaded$.next(true);
     expect(emits[1]).toBeFalsy();
+
   });
 
   it('should set the datasource to the list of physical drawings for the current estimate', async () => {
@@ -82,21 +93,22 @@ describe('ManageDrawingComponent', () => {
     expect(emits[0]).toEqual(['drawing1', 'drawing2']);
   });
 
-  fit('should only emit the list of physical drawings once the selected estimate is loaded', async () => {
-    const stateService: StateService = TestBed.get(StateService);
+  it('should only emit the list of physical drawings once the selected estimate is loaded', async () => {
+    const stateService = TestBed.get(StateService);
 
     stateService.physicalDrawings$ = of(<any>['drawing1', 'drawing2']);
     stateService.selectedEstimateId$ = of('estimate-id');
-    stateService.selectedEstimateLoaded$ = new BehaviorSubject(false);
+    stateService.selectedEstimateLoaded$ = new ReplaySubject(1);
     stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
 
     const fixture = TestBed.createComponent(ManageDrawingsComponent);
     fixture.detectChanges();
-    await fixture.whenStable();
-
+    
     const component = fixture.componentInstance;
 
     const emits = [];
+
+    stateService.selectedEstimateLoaded$.next(false);
     component.dataSource$.subscribe(value => emits.push(value));
 
     expect(emits[0]).toEqual([]);
