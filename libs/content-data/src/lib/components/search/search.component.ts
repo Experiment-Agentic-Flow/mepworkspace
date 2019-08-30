@@ -15,7 +15,7 @@ export class SearchComponent implements OnInit {
   searchItem = { unitsOriginID: true, searchTerm: null, manufacturerID: null };
   createItemText: string;
   searchTermSubscription: Subscription;
-
+  manufacturers:[];
   constructor(private contentDataService: ContentDataService, private facade: ContentDataFacade) {}
 
   ngOnInit() {
