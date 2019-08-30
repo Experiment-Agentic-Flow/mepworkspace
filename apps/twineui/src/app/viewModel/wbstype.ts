@@ -10,6 +10,8 @@ export class WbsTypeVM {
     parent: WbsTypeVM;
     wbses: WbsVM[];
     isJobCostCategory: boolean;
+    lastModifiedBy: string;
+    lastModified: Date;
 
     static fromDto(dto: WbsTypeDto): WbsTypeVM {
         const vm = new WbsTypeVM();

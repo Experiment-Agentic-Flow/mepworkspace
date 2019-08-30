@@ -1,4 +1,5 @@
 import { stripGeneratedFileSuffix } from "@angular/compiler/src/aot/util";
+import { DragRef } from "@angular/cdk/drag-drop";
 
 export class WbsTypeDto {
 
@@ -15,4 +16,6 @@ export class WbsTypeDto {
     order: number;
     parentWorkBreakDownTypeId: string;
     isJobCostCategory: boolean;
+    lastModified: Date;
+    LastModifiedBy: string;
 }
