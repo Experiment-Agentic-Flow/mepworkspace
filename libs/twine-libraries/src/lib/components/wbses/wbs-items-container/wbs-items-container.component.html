@@ -15,6 +15,7 @@
         (childLevels)="childLevelsEventHander($event, level)"
         (isRowAdded)="isAdded($event)"
         [isDisabled]="level.isNewParentWbs? !level.isNewParentWbs:disableExistingRows"
+        [allInputLevels]= "allInputLevels"
       >
       </wbs-item-row>
     </div>

@@ -1,7 +1,6 @@
 <div [ngStyle]="{ 'backgroundColor': getBackgroundColor(wbsLevel.levelNo) }">
-  <div>
+  <div [ngClass]="(wbs === selectedRow) && showRowStyle && !isNewRow? 'background-Selected' :'getBackgroundColor(wbsLevel.levelNo)'" (focus)="onFocus(wbs)" (focusout)="onFocusOut()">
     <div class="row align-items-center w-100 ml-0"
-         [ngStyle]="{ 'backgroundColor': getBackgroundColor(wbsLevel.levelNo) }"
          style="height: 56px; font-size: 14px; border-bottom: 1px solid rgb(210, 210, 212); border-left: 1px solid #f1f1f7; border-right: 1px solid #e3e3e5; box-shadow: -1px 0px 0px 0px rgba(196, 194, 194, 0.75)">
 
       <div class="col-2" [ngStyle]="{ 'padding-left': getPaddingBasedOnLevels(wbsLevel.levelNo) + 'px' }" style="display: block; align-items: center; padding-right: 7px">
@@ -32,6 +31,7 @@
           [title]="toolTipWbsCode"
           [isCssNoBorder]="true"
           [escapeKeyReverts]="true"
+          (focus)= "onFocus(wbs)"
           (editingComplete)="applyNameChanges()"
           data-role="tagsinput">
         </text-input>
@@ -52,6 +52,7 @@
           [title]="toolTipWbsDescription"
           [isCssNoBorder]="true"
           [escapeKeyReverts]="true"
+          (focus)= "onFocus(wbs)"
           (editingComplete)="applyNameChanges()"
           data-role="tagsinput">
         </text-input>
@@ -73,6 +74,9 @@
             [disabled]="false"
             [cssBorderBottom]="borderBottom"
             [isErrorchangeStyle]="true"
+            (onSelected)="onChangeUnit($event)"
+            (click)="rowClick(wbs)"
+            (onFocusVisible)="tabFocus($event, wbs)"
             textAlign="left"
             setArrowDropdownIconColor= "#767373">
           </combo-box>
