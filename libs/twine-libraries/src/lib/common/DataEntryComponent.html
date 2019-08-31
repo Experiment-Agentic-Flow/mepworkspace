@@ -39,12 +39,23 @@
     <ng-container *ngIf="!useOptimize || active">
         <input-label *ngIf="logic.alwaysShowLabel" [label]="logic.label" inputId="{{id}}" [hasValue]="logic.hasValue" [alwaysShowLabel]="logic.alwaysShowLabel"></input-label>
         <div class="combo-box">
-            <bs-combo-box 
+            <bs-combo-box [id]="id"
                         [placeholder]="logic.showPlaceholders ? logic.label : ''"
                         fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px"
                         height="35px" width="100%" menuWidth="100%"
                         [itemsSource]="logic.comboBoxSource" [selectedValue]="logic.comboBoxSelectedId"
                         (onItem)="logic.onComboChanged({'id': $event})">
+                        <!-- Example of using BS4 template
+                            References:
+                            https://stackoverflow.com/questions/25016848/bootstrap-putting-checkbox-in-a-dropdown
+                            https://codepen.io/bseth99/pen/fboKH
+                        <ng-template let-item="item">
+                            <a class="centerVertical dropdown-item" tabindex="-1" style="text-decoration: none" href="javascript:void(0)">
+                                <input type="checkbox">
+                                <span class="useEllipses" (click)="onItemClicked($event)">{{item.text}}</span>
+                            </a>
+                        </ng-template>
+                         -->
             </bs-combo-box>
         </div>
     </ng-container>
@@ -72,6 +83,15 @@
                    (onClosed)="logic.onCheckboxComboClosed($event)"
                    (onChecked)="logic.onCheckboxComboChanged($event)">
         </check-box-combo-box>
+        <!-- TODO: Switch when ready 
+        <bs-check-box-combo-box id="{{id}}"
+                   fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px"
+                   height="35px" width="100%" menuWidth="100%"
+                   [placeholder]="logic.showPlaceholders ? logic.label : ''"
+                   [itemsSource]="logic.comboBoxSource" [checkedItemIds]="logic.checkBoxComboBoxSelectedIds"
+                   [includeOkCancel]="false" [required]="logic.dataEntryInfo.isRequired"
+                   (onClosed)="logic.onCheckboxComboClosed($event)" (onChecked)="logic.onCheckboxComboChanged($event)">
+        </bs-check-box-combo-box>-->
     </div>
 </div>
 <div *ngIf="isSpacer" [style.width]="logic.width" class="data-ctrl">
