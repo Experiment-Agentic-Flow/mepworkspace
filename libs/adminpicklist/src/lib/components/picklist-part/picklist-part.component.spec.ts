@@ -7,9 +7,9 @@ import { MockComponent } from 'ng-mocks';
 import { ManagePicklistComponent } from '../manage-picklist/manage-picklist.component';
 import { ManagePartsComponent } from '../manage-parts/manage-parts.component';
 import { Directive, Input } from '@angular/core';
-import { ItemService, PersistConfigService } from '@hcworkspace/persist';
+import { ItemService, PersistConfigService, PickListViewModel, ContextSetting } from '@hcworkspace/persist';
 import { Store } from '@ngrx/store';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 
 describe('PicklistPartsComponent', () => {
 
@@ -79,6 +79,121 @@ describe('PicklistPartsComponent', () => {
     fixture.detectChanges();
     expect(component.backButtonClicked.emit).toHaveBeenCalled();
   });
+
+  it('valid system name shoud return is valid', () => {
+    const result = component.isSystemNameValid('foo', 'a');
+    expect(result).toBe(true);
+  });
+
+  it('should emit on save system with list', () => {
+    const spy = spyOn(component.saveSystemWithPicklist, 'emit');
+    component.onSaveSystemWithPicklist({})
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('it should add new db item', () => {
+    const spy = spyOn(component.addNewBDItem, 'emit');
+    component.onAddNewBDItem({});
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('it should emit on edit list', () => {
+    const b: PickListViewModel = {
+      id: 'abc',
+      context: ContextSetting.Seed,
+      estimateId: '123',
+      name: 'bob',
+      used: false,
+      imageBase64: '',
+      tid: null,
+      parts: [],
+      systemOrder: [ { systemId: 'abc', order: 1}  ],
+      createdDate: null,
+      modifiedDate: null,
+      jobItem: false,
+    };
+  
+  
+    const spy = spyOn(component.editSelectedPicklist, 'emit');
+    component.onEditSelectedPicklist(b);
+    expect(spy).toHaveBeenCalled();
+
+  });
+
+  it('it should emit on delete list', () => {
+    const b: PickListViewModel = {
+      id: 'abc',
+      context: ContextSetting.Seed,
+      estimateId: '123',
+      name: 'bob',
+      used: false,
+      imageBase64: '',
+      tid: null,
+      parts: [],
+      systemOrder: [ { systemId: 'abc', order: 1}  ],
+      createdDate: null,
+      modifiedDate: null,
+      jobItem: false,
+    };
+
+    const spy = spyOn(component.deleteSelectedPicklist, 'emit');
+    component.onDeleteSelectedPicklist(b);
+    expect(spy).toHaveBeenCalled();
+
+  });
+
+  it('should emit on list name unique', () => {
+
+    const b: PickListViewModel = {
+      id: 'abc',
+      context: ContextSetting.Seed,
+      estimateId: '123',
+      name: 'bob',
+      used: false,
+      imageBase64: '',
+      tid: null,
+      parts: [],
+      systemOrder: [ { systemId: 'abc', order: 1}  ],
+      createdDate: null,
+      modifiedDate: null,
+      jobItem: false,
+    };
+
+    const spy = spyOn(component.picklistNameUniqueEmit, 'emit');
+    component.onPicklistNameUniqueEmit(b);
+    expect(spy).toHaveBeenCalled();
+
+  });
+
+  it('should emit on part unique', () => {
+    const spy = spyOn(component.BDPartUniqueEmit, 'emit');
+    component.onBDPartUniqueEmit( {});
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should emit on reorder part', () => {
+
+    const b: PickListViewModel = {
+      id: 'abc',
+      context: ContextSetting.Seed,
+      estimateId: '123',
+      name: 'bob',
+      used: false,
+      imageBase64: '',
+      tid: null,
+      parts: [],
+      systemOrder: [ { systemId: 'abc', order: 1}  ],
+      createdDate: null,
+      modifiedDate: null,
+      jobItem: false,
+    };
+
+    const spy = spyOn(component.reorderParts, 'emit');
+    component.onReorderParts(b);
+    expect(spy).toHaveBeenCalled();
+
+  })
 
 });
 
