@@ -30,10 +30,9 @@ export class TakeoffEffects {
       //This infers we're in the estimate and doing a delete on an existing estimate
       //and secondaryPayload cache/Map isn't yet set in the takeofffacade, so retrieve it from state
       if (!action.payload.secondaryPayload) { 
-        const secondaryPayloadTargetIndex = state.takeoff.list.findIndex(x => x.itemId === action.payload.itemId);
-        if (secondaryPayloadTargetIndex !== -1) { //devnote: non count or length annotations will return -1, like a shape (arrow, circle)
-          action.payload.secondaryPayload = state.takeoff.list[secondaryPayloadTargetIndex].secondaryPayload;
-
+        const target = state.takeoff.auditTrail.find(x => x.id === action.payload.itemId);
+        if (target) {
+          action.payload.secondaryPayload = target;
           const quantityVar = action.counts.countedLength === 0 ? action.counts.countedCount : action.counts.countedLength;
           action.payload.secondaryPayload.quantity = quantityVar;
         }
