@@ -50,6 +50,8 @@ describe('AdminpicklistComponent', () => {
       picklistSentToDelete(e) {},
       picklistsCheckRevertChanges(e) {},
       partCheckCrud(e) {},
+      partsCheckReordered(a) {},
+      picklistsCheckDeleted(a) {}
     };
 
 
@@ -380,6 +382,154 @@ it('should save system with picklist', () => {
 
   expect(itemStub.saveSeedPicklists).toHaveBeenCalled();
 
-})
+});
+
+it('should reorder parts', () => {
+
+  const a: PickListViewModel = {
+    id: 'abc',
+    context: ContextSetting.Seed,
+    estimateId: '123',
+    name: 'bob',
+    used: false,
+    imageBase64: '',
+    tid: null,
+    parts: [],
+    systemOrder: [ { systemId: 'abc', order: 2}  ],
+    createdDate: null,
+    modifiedDate: null,
+    jobItem: false,
+  };
+
+  const picklistService = TestBed.get(ItemService);
+  const fakeLog = TestBed.get(LogsFacade);
+
+  spyOn(picklistService, 'partsCheckReordered').and.callFake( (a) => {});
+  spyOn(picklistService, 'saveSeedPicklists').and.callFake( ( a ) =>  {return of(a)});
+  const spy = spyOn(fakeLog, 'saveLog').and.callFake( (a, b) => {});
+
+  component.allpicklists = [a];
+
+  component.onReorderParts(a);
+  expect(spy).toHaveBeenCalled();
+
+});
+
+it('should reorder picklists', () => {
+
+  const a: PickListViewModel = {
+    id: 'abc',
+    context: ContextSetting.Seed,
+    estimateId: '123',
+    name: 'bob',
+    used: false,
+    imageBase64: '',
+    tid: null,
+    parts: [],
+    systemOrder: [ { systemId: 'abc', order: 2}  ],
+    createdDate: null,
+    modifiedDate: null,
+    jobItem: false,
+  };
+  const picklistService = TestBed.get(ItemService);
+  const fakeLog = TestBed.get(LogsFacade);
+
+  spyOn(picklistService, 'picklistsCheckReordered').and.callFake( (a) => {});
+  spyOn(picklistService, 'saveSeedPicklists').and.callFake( (a) => { return of([a])} );
+
+  const spy = spyOn(fakeLog, 'saveLog').and.callFake( (a, b) => {});
+
+  component.onReorderPicklists(null);
+  expect(spy).toHaveBeenCalled();
+});
+
+it('should delete selected picklist', () => {
+
+  const a: PickListViewModel = {
+    id: 'abc',
+    context: ContextSetting.Seed,
+    estimateId: '123',
+    name: 'bob',
+    used: false,
+    imageBase64: '',
+    tid: null,
+    parts: [],
+    systemOrder: [ { systemId: 'abc', order: 2}  ],
+    createdDate: null,
+    modifiedDate: null,
+    jobItem: false,
+  };
+
+  const picklistService = TestBed.get(ItemService);
+  const fakeLog = TestBed.get(LogsFacade);
+  const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
+  spyOn(picklistService, 'picklistsCheckDeleted').and.callFake( (a) => {});
+  spyOn(picklistService, 'saveSeedPicklists').and.callFake( (a) => { return of([a])} );
+  spyOn(picklistService, 'picklistSentToDelete').and.callFake( () => {});
+  const spy = spyOn(fakeLog, 'saveLog').and.callFake( (a, b) => {});
+
+  component.allpicklists = [a];
+
+  component.onDeleteSelectedPicklist(a);
+  expect(confirmSpy).toHaveBeenCalled();
+
+  
+
+});
+
+it('should compare 2 lists', () => {
+
+  const a: PickListViewModel = {
+    id: 'abc',
+    context: ContextSetting.Seed,
+    estimateId: '123',
+    name: 'bob',
+    used: false,
+    imageBase64: '',
+    tid: null,
+    parts: [],
+    systemOrder: [ { systemId: 'abc', order: 2}  ],
+    createdDate: null,
+    modifiedDate: null,
+    jobItem: false,
+  };
+
+  const b: PickListViewModel = {
+    id: 'abc',
+    context: ContextSetting.Seed,
+    estimateId: '123',
+    name: 'bob',
+    used: false,
+    imageBase64: '',
+    tid: null,
+    parts: [],
+    systemOrder: [ { systemId: 'abc', order: 1}  ],
+    createdDate: null,
+    modifiedDate: null,
+    jobItem: false,
+  };
+
+  const foo : SystemViewModel = {
+    id: 'abc',
+    context: ContextSetting.Seed,
+    estimateId: '123',
+    name: 'bob',
+    color: 'red',
+    measurementSystem: MeasurementSystem.UsScale,
+    createdDate: null,
+    modifiedDate: null,
+    delete: false,
+    jobItem: false,
+    originalSeedSystemId: ''
+  };
+
+  const list = [foo];
+
+  component.systems = list;
+  
+  const res = component.compare(a, b)
+  expect(res).toBe(0);
+
+});
 
 });
