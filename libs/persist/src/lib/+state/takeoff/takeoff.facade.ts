@@ -48,7 +48,6 @@ export class TakeoffFacade {
 
     //devnote: means we have ticksheet record with canvas takeoff
     if (takeoffModel.primaryPayload && takeoffModel.secondaryPayload) {
-      console.log('saveTakeoff facade dispatch called');
       this.store.dispatch(new SaveTakeoff(takeoffModel, counts));
     }
     //devnote: means we have an annotation vs count or length like an arrow
@@ -63,14 +62,11 @@ export class TakeoffFacade {
       // see if there's a secondary payload cached
       const target = this.payloadCache.get(takeoffModel.itemId);
       if (target) {
-
         takeoffModel.secondaryPayload = target.secondaryPayload;
-
         takeoffModel.secondaryPayload.quantity = parseFloat(counts.countedLength === 0 ? this.roundTo(counts.countedCount, 2) : this.roundTo(counts.countedLength, 2));
-        //this.payloadCache.delete(takeoffModel.itemId);
+        this.payloadCache.delete(takeoffModel.itemId);
       }
       // send it 
-      console.log('saveTakeoff facade dispatch called');
       this.store.dispatch(new SaveTakeoff(takeoffModel, counts));
     }
   }
