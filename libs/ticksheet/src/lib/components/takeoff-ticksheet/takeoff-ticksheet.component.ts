@@ -124,9 +124,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   auditTrail$ = this.takeoffFacade.auditTrail$;
   ticksheetCollapsed$ = this.takeoffFacade.isTicksheetCollapsed$;
-  showTakeoffInstructions$: Observable<boolean>;
-  showScaleInstructions$: Observable<boolean>;
-  gridNoTakeoff = false;
 
   sizeLov = ['1/4', '3/8', '1/2', '3/4', '1', '1-1/4', '1-1/2', '2', '2-1/4', '2-1/2', '3', '3-1/4', '3-1/2', '4', '4-1/4', '4-1/2', '5', '6', '7', '8', '9', '10', '11', '12'];
   autoAssignedSize: string;
@@ -144,8 +141,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     private picklistFacade: PicklistsFacade,
     private drawingsFacade: DrawingsFacade,
     private takeoffFacade: TakeoffFacade,
-    private hotkeysService: HotkeysService,
-  ) {}
+    private hotkeysService: HotkeysService
+  ) {
+  }
 
   ngOnInit() {
     //devnote: these are our flattened systems for the ticksheet
@@ -155,62 +153,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.onloadPriceAndLabor();
 
     this.allTakeoff$ = this.takeoffFacade.allTakeoff$;
-
-    this.isManageDrawingsAllowed$ = this.drawingsFacade.allDrawings$.pipe(
-      map(drawings => !this.enableOST && !drawings.some(d => d.isDigitalDrawing))
-    );
-
-    const isDigitalDrawing$ = this.drawingsFacade.selectedDrawing$.pipe(
-      filter<Drawing>(Boolean),
-      map(drawing => drawing.isDigitalDrawing)
-    );
-
-    this.isStartTakeoffAllowed$ = combineLatest([this.drawingsFacade.activeDrawingScale$, isDigitalDrawing$]).pipe(
-      map(([scale, isPhysicalDrawing]) => (this.enableOST && isPhysicalDrawing && !!scale) || !this.enableOST)
-    );
-
-    this.showScaleInstructions$ = combineLatest([
-      isDigitalDrawing$,
-      this.drawingsFacade.activeDrawingScale$,
-      this.takeoffFacade.isTicksheetCollapsed$
-    ]).pipe(
-      map(([isPhysicalDrawing, activeScale, isTicksheetCollapsed]) => {
-        return isPhysicalDrawing && !activeScale && (this.enableOST && !isTicksheetCollapsed);
-      })
-    );
-
-    this.showTakeoffInstructions$ = combineLatest([
-      this.takeoffLoaded$,
-      this.activeDrawingScale$,
-      this.allTakeoff$
-    ]).pipe(
-      map(([hasLoaded, activeDrawingScale, allTakeoff]) => hasLoaded && activeDrawingScale && allTakeoff.length === 0)
-    );
-
-    this.auditTrail$
-      .pipe(
-        watch('initializeSize', 5000),
-        takeWhile(() => this.alive)
-      )
-      .subscribe(x => {
-        //devnote: initialize the size so that when we load the page and a size isn't yet selected from the grid,
-        //we will have one to use in the initaddrewrow
-        if (x.length > 0 && this.autoAssignedSize === 'sizeNotFound') {
-          this.picklistFacade.intializeSize(x[0].sizeId);
-        }
-        if (this.enableOST) {
-          if (x) {
-            if (x.length === 0) {
-              //this.tickSheetDataGrid.height = 80;
-              this.gridNoTakeoff = true;
-            } else {
-              this.monitorTicksheetCollapse();
-              this.gridNoTakeoff = false;
-            }
-          }
-        }
-      });
-
     this.isManageDrawingsAllowed$ = this.drawingsFacade.allDrawings$.pipe(map(drawings => !this.enableOST && !drawings.some(d => d.isDigitalDrawing)));
     this.isStartTakeoffAllowed$ = combineLatest([this.drawingsFacade.activeDrawingScale$, this.drawingsFacade.isDigitalDrawing$]).pipe(
       map(([scale, isDigitalDrawing]) => {
@@ -403,6 +345,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       this.isGridClicked = false;
     }
   }
+
   @HostListener('click', ['$event'])
   clickInside(event) {
     this.isGridClicked = true;
@@ -521,7 +464,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  endRun() {
+endRun() {
     let command = null;
     const validateResult = this.tickSheetDataGrid.instance.getController('validating').validate(true);
     if (validateResult) {
