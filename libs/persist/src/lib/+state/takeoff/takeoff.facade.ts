@@ -4,7 +4,7 @@ import { Store } from '@ngrx/store';
 
 import { TakeoffState } from './takeoff.reducer';
 import { takeoffQuery } from './takeoff.selectors';
-import { LoadTakeoff, SaveTakeoff, DeleteTakeoff, UnloadTakeoff, AddTakeoffCanvasCommand, ClearTakeoffCanvasCommand, ChangeTakeoffScale, ApiError } from './takeoff.actions';
+import { LoadTakeoff, SaveTakeoff, DeleteTakeoff, UnloadTakeoff, AddTakeoffCanvasCommand, ClearTakeoffCanvasCommand, ChangeTakeoffScale, ApiErrorTakeoff } from './takeoff.actions';
 import { TakeoffDeleteRequest } from './models/takeoff-delete';
 import { CanvasCommand } from './models/canvasCommand';
 import { TakeoffViewModel } from './models/takeoff-model'
@@ -135,9 +135,9 @@ export class TakeoffFacade {
     this.store.dispatch(new ChangeTakeoffScale(drawingId, scale));
   }
 
-  //used by all closeout effects when api call fails
+  //used by all takeoff effects when api call fails
   raiseApiError(errorMessage: any) {
-    this.store.dispatch(new ApiError(errorMessage));
+    this.store.dispatch(new ApiErrorTakeoff(errorMessage));
   }
 
 }
