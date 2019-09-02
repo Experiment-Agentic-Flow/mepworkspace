@@ -24,7 +24,6 @@ import { Component, Input } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { HotkeysService } from 'angular2-hotkeys';
 import { MockComponent } from 'ng-mocks';
-import { take } from 'rxjs/operators';
 import { hot, cold, getTestScheduler } from '@nrwl/nx/testing';
 
 @Component({ selector: 'mep-job-item', template: '' })
@@ -88,7 +87,7 @@ class ToolsStub {
   buildAddTakeoffCommand() {
     return { commandArgs: { takeoffId: 'takeoffId' } };
   }
-  newGuid() {}
+  newGuid() { }
 }
 
 describe('TakeoffTicksheetComponent', () => {
@@ -137,8 +136,6 @@ describe('TakeoffTicksheetComponent', () => {
     setSearchItemStatus: () => {},
     setFittingEntryId: () => {},
     fittingId$: of("123"),
-    showTakeoffInstructions$() {},
-    showScaleInstructions$(show: boolean) {}
   };
 
   const mockAuditTrail = [
@@ -467,7 +464,6 @@ describe('TakeoffTicksheetComponent', () => {
 
   describe('Takeoff instructions', () => {
     it('should display takeoff instructions once takeoff has been loaded and it has been determined there are no pre-existing takeoff items', async () => {
-      
       const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
       
       testFixture.detectChanges();
@@ -768,7 +764,6 @@ describe('TakeoffTicksheetComponent', () => {
     it('should emit true if the no drawing option has NO take off and the ticksheet is used in full screen mode', async () => {
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(true);
-      
       const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
       testFixture.componentInstance.enableOST = false; // full screen take off
       testFixture.detectChanges();
@@ -805,10 +800,6 @@ describe('TakeoffTicksheetComponent', () => {
       takeoffFacade.isTicksheetCollapsed$ = of(true);
       // takeoffFacade.allTakeoff$ = of(<any>[{ groupId: 'estimate-id' }]);
 
-      const takeoffService: TakeoffService = TestBed.get(TakeoffService);
-      takeoffService.getAllTakeoffByDrawingId = jasmine
-        .createSpy('getAllTakeoffByDrawingId')
-        .and.returnValue(of([{ groupId: 'estimate-id' }]));
       // const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
       // drawingsFacade.selectedDrawing$ = of(<any>{});
       // drawingsFacade.activeDrawingScale$ = of(undefined);
@@ -822,9 +813,8 @@ describe('TakeoffTicksheetComponent', () => {
       testFixture.detectChanges();
       await testFixture.whenStable();
 
-      const emits: boolean[] = [];
+      // const emits: boolean[] = [];
 
-      testFixture.componentInstance.showUploadDrawing$.subscribe(value => emits.push(value));
       const expected$ = hot('d', { d: true });
       expect(testFixture.componentInstance.showUploadDrawing$).toBeObservable(expected$);
 

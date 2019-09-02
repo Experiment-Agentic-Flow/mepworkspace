@@ -33,7 +33,7 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
       type: 'wbs',
       status: true,
       name: 'Work Breakdown Structures (WBS)',
-      elements: [{ name: 'WBS', action: 'newPage', route: '/libraries/wbs' }]
+      elements: [{ name: 'WBS', action: 'newPage', route: '/libraries/wbs+[rootWorkBreakDownTypeId]' }]
     },
     {
       type: 'units',
@@ -67,7 +67,7 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
           element.elements.clear();
           data.forEach(wbs => {
             this.wbs = wbs['name'];
-            element.elements.push({ name: wbs['name'], action: 'newPage', route: '/libraries' })
+            element.elements.push({ name: wbs['name'], action: 'newPage', route: '/libraries/wbs/' + wbs['rootWorkBreakDownTypeId'] })
           });
 
         });
@@ -111,7 +111,7 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
   ngAfterViewChecked() {
         if (this.setFocusOnId) {
         let id = this.setFocusOnId;
-        
+
         let element = document.getElementById(id);
         if (element){
           this.scrollToBottom();
@@ -129,17 +129,35 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
   get wbsType(): any {
     return this.libraryTypes && this.libraryTypes.any(i => i.elements['name'])
   }
-  navigateToTable(route: string) {
-    this.router.navigate([route]);
+  navigateToTable(table: any) {
+    let splitRoute = table.route.split('/');
+    let selectedId = splitRoute[3];
+
+    this.systemWbsesFacade.selectWbs(selectedId);
+    this.router.navigate([table.route]);
   }
+  public setFocusOnId: string;
+
+  ngAfterViewChecked() {
+        if (this.setFocusOnId) {
+        let id = this.setFocusOnId;
+        
+        let element = document.getElementById(id);
+        if (element){
+          this.scrollToBottom();
+        this.setFocusOnId = "";
+            element.focus();
+          }
+    }
+}
 
   status(item: any) {
     return item.status=!item.status;
   }
 
-  onTabKey(event: KeyboardEvent, route: string) {
+  onTabKey(event: KeyboardEvent, table: any) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-      this.navigateToTable(route);
+      this.navigateToTable(table.route);
     }
   }
 }

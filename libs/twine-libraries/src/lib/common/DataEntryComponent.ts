@@ -88,4 +88,9 @@ export class DataEntryComponent implements OnInit, OnChanges {
 
         return this.logic.dataEntryInfo.fieldName == "";
     }
+
+    /* Example of using BS4 template
+    onItemClicked(event: MouseEvent) {
+        event.stopPropagation();
+    }*/
 }

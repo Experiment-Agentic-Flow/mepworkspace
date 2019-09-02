@@ -16,9 +16,9 @@ import {
   CanvasCommandRequest
 } from '@hcworkspace/persist';
 import { DrawingsFacade, Scale } from '@hcworkspace/drawings';
-import { ContentDataService } from '@hcworkspace/content-data';
 import * as _ from 'lodash';
 import { watch } from 'rxjs-watcher';
+import { TicksheetService } from '@hcworkspace/ticksheet';
 @Component({
   selector: 'mep-takeoff',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -104,8 +104,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   auditTrail$ = this.takeoffFacade.auditTrail$;
   canvasMetrics$ = this.takeoffFacade.canvasMetrics$;
 
-  showTakeoffInstructions$ = this.contentDataService.showTakeoffInstructions$();
-  showScaleInstructions$ = this.contentDataService.showScaleInstructions$(true);
+  showTakeoffInstructions$ = this.ticksheetService.showTakeoffInstructions$();
+  showScaleInstructions$ = this.ticksheetService.showScaleInstructions$(true);
 
   collapseVisible = true;
   // objectToSave: TakeoffViewModel;
@@ -115,7 +115,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     private takeoffFacade: TakeoffFacade,
     private drawingsFacade: DrawingsFacade,
     private router: Router,
-    private contentDataService: ContentDataService
+    private ticksheetService: TicksheetService,
   ) { }
 
   ngOnInit() {
@@ -298,9 +298,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       auditType: 'composite',
       primaryPayload: rawShapes
     };
-
-    //devnote: set the quantity on the audittrail record since canvas changes haven't filled it in yet
-    // objectToSave.secondaryPayload.quantity = parseFloat(event.data.groupCount.countedLength === 0 ? this.roundTo(event.data.groupCount.countedCount, 2) : this.roundTo(event.data.groupCount.countedLength, 2));
 
     return objectToSave;
   }
