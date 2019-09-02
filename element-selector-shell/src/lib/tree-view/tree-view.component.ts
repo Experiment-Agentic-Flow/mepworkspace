@@ -2,45 +2,50 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import {
-  Component,
-  OnInit,
-  OnDestroy,
-  DoCheck,
-  AfterViewChecked
-} from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import * as fromESState from '../+state/es-shell.reducer';
-import { Manufacturer } from '@contentselectorworkspacenew/shared/data-access-msds';
+import {
+  Manufacturer,
+  ProductLine
+} from '@contentselectorworkspacenew/shared/data-access-msds';
 import { Store, select } from '@ngrx/store';
 import { Subscription } from 'rxjs';
 import * as fromESShellAction from './../+state/es-shell.actions';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { HttpErrorResponse } from '@angular/common/http';
 import { NO_CONTENT } from 'http-status-codes';
+import { TreeViewDirective } from 'libs/es/util/src/lib/app-tree-view.directive';
 
 @Component({
   selector: 'app-tree-view',
   templateUrl: './tree-view.component.html',
   styleUrls: ['./tree-view.component.scss']
 })
-export class TreeViewComponent implements OnInit, OnDestroy, AfterViewChecked {
-  showLoadingScreenOnTreeView = false;
-  manufacturers: Array<Manufacturer> = [];
-  manufacturersSubscription: Subscription;
-  loadingScreenSubscription: Subscription;
-  selectedProductLineId = '';
-  readonly unspecifiedManufacturerName = 'Unspecified';
-  readonly genericManufacturerName = 'Generic';
-  noContentWarning: Subscription;
-  noDataErrorResponse: HttpErrorResponse = new HttpErrorResponse({
-    status: NO_CONTENT
-  });
-
+export class TreeViewComponent implements OnInit, OnDestroy {
+  @ViewChild(TreeViewDirective, { static: false })
+  treeViewDirective: TreeViewDirective;
   constructor(
     private readonly productsStore: Store<fromESState.TreeViewState>,
     private readonly handlerService: ErrorHandlerService,
     private readonly filtersStore: Store<fromESState.FiltersState>
   ) {}
+  showLoadingScreenOnTreeView = false;
+  manufacturers: Array<Manufacturer> = [];
+  manufacturersSubscription: Subscription;
+  loadingScreenSubscription: Subscription;
+  readonly unspecifiedManufacturerName = 'Unspecified';
+  readonly genericManufacturerName = 'Generic';
+  readonly emptyProductLine: ProductLine = {
+    id: '',
+    manufacturerId: '',
+    name: ''
+  };
+  selectedProductLine = this.emptyProductLine;
+  searchValue = '';
+  noContentWarning: Subscription;
+  noDataErrorResponse: HttpErrorResponse = new HttpErrorResponse({
+    status: NO_CONTENT
+  });
 
   /**
    * on init
@@ -76,15 +81,6 @@ export class TreeViewComponent implements OnInit, OnDestroy, AfterViewChecked {
       });
   }
 
-  ngAfterViewChecked() {
-    if (this.selectedProductLineId) {
-      const selection = document.getElementsByClassName('selected-tree-item');
-      if (selection.length === 0) {
-        this.resetSelection();
-      }
-    }
-  }
-
   /**
    * on destroy
    */
@@ -107,11 +103,14 @@ export class TreeViewComponent implements OnInit, OnDestroy, AfterViewChecked {
   selectItem(event) {
     const itemData = event.itemData;
     if (!itemData.productLineList) {
-      this.selectedProductLineId =
-        itemData.id === this.selectedProductLineId ? '' : itemData.id;
+      this.searchValue = '';
+      this.selectedProductLine =
+        itemData.id === this.selectedProductLine.id
+          ? this.emptyProductLine
+          : itemData;
       this.filtersStore.dispatch(
         fromESShellAction.changeProductLine({
-          newSelectedProductLine: this.selectedProductLineId
+          newSelectedProductLine: this.selectedProductLine.id
         })
       );
     }
@@ -149,7 +148,38 @@ export class TreeViewComponent implements OnInit, OnDestroy, AfterViewChecked {
     }
   }
 
-  searchValueChanged() {
-    this.resetSelection();
+  onEnterPress() {}
+  trySelectOnTextBox() {
+    // if (!this.isDeselection) {
+    //   const itemsFromAProp = this.getListComponent(index);
+    //   if (this.hasOneItemLeft(index)) {
+    //     itemsFromAProp.selectedItems = [itemsFromAProp.items[0]];
+    //     this.selectDeselectElement(
+    //       itemsFromAProp.items[0],
+    //       this.properties[index].propertyName
+    //     );
+    //   }
+    // }
+  }
+  keyDownEvent(event: any) {}
+  onRemove(event: any) {
+    console.log(event);
+    if (event.event) {
+      this.resetSelection();
+      this.searchValue = event.value;
+      if (event.event.type === 'keyup') {
+        this.passFocus();
+      }
+      this.treeViewDirective.deselectElement();
+    }
+  }
+
+  passFocus() {
+    setTimeout(() => {
+      const input = document.getElementById('treeview-text-box');
+      (input
+        .getElementsByClassName('dx-texteditor-input')
+        .item(0) as HTMLElement).focus();
+    }, 10);
   }
 }

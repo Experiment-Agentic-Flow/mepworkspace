@@ -7,15 +7,14 @@ import {
   HostListener,
   ContentChild,
   Output,
-  EventEmitter,
-  AfterViewChecked
+  EventEmitter
 } from '@angular/core';
 import { DxTreeViewComponent } from 'devextreme-angular';
 
 @Directive({
   selector: '[appTreeViewDirective]'
 })
-export class TreeViewDirective implements AfterViewChecked {
+export class TreeViewDirective {
   constructor() {}
 
   static readonly keyCodes = {
@@ -25,24 +24,11 @@ export class TreeViewDirective implements AfterViewChecked {
   @ContentChild(DxTreeViewComponent, { static: false })
   treeView: DxTreeViewComponent;
 
-  @Output() searchValueChanged = new EventEmitter<any>();
-
   private selectedItem: any;
   private readonly stringEmpty: string = '';
   private readonly className = 'selected-tree-item';
 
   private isSelection = false;
-
-  ngAfterViewChecked(): void {
-    const txtBox = this.treeView.instance.element().children[0] as HTMLElement;
-    txtBox.addEventListener('keyup', this.onKeyPress);
-    if (this.selectedItem) {
-      const selection = document.getElementsByClassName('selected-tree-item');
-      if (selection.length === 0) {
-        this.selectedItem = undefined;
-      }
-    }
-  }
 
   @HostListener('onItemClick', ['$event']) onItemClick(event) {
     if (this.treeView) {
@@ -65,14 +51,12 @@ export class TreeViewDirective implements AfterViewChecked {
         } else {
           this.deselectElement();
         }
-        this.setSearchBarText();
       }
     }
   }
 
   @HostListener('itemsChange') onItemsChange() {
     this.selectedItem = undefined;
-    this.setSearchBarText();
   }
 
   @HostListener('onItemRendered', ['$event']) onItemRendered(event) {
@@ -92,21 +76,7 @@ export class TreeViewDirective implements AfterViewChecked {
   @HostListener('searchValueChange') onSearchValueChange() {
     if (!this.isSelection) {
       this.deselectElement();
-      this.searchValueChanged.emit();
     }
-  }
-
-  private setSearchBarText() {
-    const searchOptions = {
-      text:
-        this.selectedItem && this.selectedItem.node
-          ? this.selectedItem.node.text
-          : this.stringEmpty,
-      placeholder: 'Search/select'
-    };
-    this.treeView.searchEditorOptions = searchOptions;
-    this.treeView.searchValue = this.stringEmpty;
-    this.isSelection = true;
   }
 
   deselectElement(): void {
@@ -120,7 +90,6 @@ export class TreeViewDirective implements AfterViewChecked {
       if (selection.length > 0) {
         selection[0].classList.remove('selected-tree-item');
       }
-      this.searchValueChanged.emit();
     }
   }
 }
