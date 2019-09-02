@@ -41,6 +41,10 @@ export class TreeViewComponent implements OnInit, OnDestroy {
     manufacturerId: this.emptyString,
     name: this.emptyString
   };
+  readonly keyCodes = {
+    ArrowUp: 38,
+    ArrowDown: 40
+  };
   selectedProductLine = this.emptyProductLine;
   searchValue = this.emptyString;
   noContentWarning: Subscription;
@@ -149,46 +153,45 @@ export class TreeViewComponent implements OnInit, OnDestroy {
     }
   }
 
-  onEnterPress() {
-    const result = [];
-    for (const manufacturer of this.manufacturers) {
-      const matchingProductLines = manufacturer.productLineList.filter(
-        productLine => {
-          return (
-            productLine.name
-              .toLocaleLowerCase()
-              .includes(this.searchValue.toLocaleLowerCase()) ||
-            productLine.tags
-              .toLocaleLowerCase()
-              .includes(this.searchValue.toLocaleLowerCase())
-          );
-        }
-      );
-      if (matchingProductLines.length > 0) {
-        for (const productLine of matchingProductLines) {
-          result.push(productLine);
+  tryToSelect(event: any) {
+    if (this.searchValue) {
+      const result = [];
+      for (const manufacturer of this.manufacturers) {
+        const matchingProductLines = manufacturer.productLineList.filter(
+          productLine => {
+            return (
+              productLine.name
+                .toLocaleLowerCase()
+                .includes(this.searchValue.toLocaleLowerCase()) ||
+              productLine.tags
+                .toLocaleLowerCase()
+                .includes(this.searchValue.toLocaleLowerCase())
+            );
+          }
+        );
+        if (matchingProductLines.length > 0) {
+          for (const productLine of matchingProductLines) {
+            result.push(productLine);
+          }
         }
       }
-    }
-    if (result.length === 1) {
-      this.treeViewDirective.selectedItemId = result[0].id;
-      this.selectItem({ itemData: result[0] });
+      if (result.length === 1) {
+        this.treeViewDirective.selectedItemId = result[0].id;
+        this.selectItem({ itemData: result[0] });
+      }
     }
   }
 
-  trySelectOnTextBox() {
-    // if (!this.isDeselection) {
-    //   const itemsFromAProp = this.getListComponent(index);
-    //   if (this.hasOneItemLeft(index)) {
-    //     itemsFromAProp.selectedItems = [itemsFromAProp.items[0]];
-    //     this.selectDeselectElement(
-    //       itemsFromAProp.items[0],
-    //       this.properties[index].propertyName
-    //     );
-    //   }
-    // }
+  keyDownEvent(event: any) {
+    console.log(event);
+    if (
+      event.event.keyCode === this.keyCodes.ArrowUp ||
+      event.event.keyCode === this.keyCodes.ArrowDown
+    ) {
+      event.element.nextElementSibling.focus();
+    }
   }
-  keyDownEvent(event: any) {}
+
   onRemove(event: any) {
     if (event.event) {
       this.resetSelection();
@@ -207,5 +210,26 @@ export class TreeViewComponent implements OnInit, OnDestroy {
         .getElementsByClassName('dx-texteditor-input')
         .item(0) as HTMLElement).focus();
     }, 10);
+  }
+
+  isPerfectMatch(): boolean {
+    for (const manufacturer of this.manufacturers) {
+      if (
+        manufacturer.productLineList.find(productLine => {
+          return (
+            productLine.name.toLocaleLowerCase() ===
+            this.searchValue.toLocaleLowerCase()
+          );
+        })
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  noResultsDisplayed(): boolean {
+    console.log(document.getElementsByClassName('dx-treeview-item'));
+    return document.getElementsByClassName('dx-treeview-item').length === 0;
   }
 }

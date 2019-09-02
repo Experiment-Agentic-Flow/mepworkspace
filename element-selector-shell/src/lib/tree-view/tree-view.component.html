@@ -4,16 +4,20 @@
     id="treeview-text-box"
     *ngIf="!selectedProductLine.id"
     class="dx-list-search"
+    [ngClass]="{
+      'dx-list-select': isPerfectMatch(),
+      'border-red': noResultsDisplayed()
+    }"
     valueChangeEvent="keyup"
     [showClearButton]="true"
-    (onEnterKey)="onEnterPress()"
+    (onEnterKey)="tryToSelect($event)"
     [(value)]="searchValue"
-    (onFocusOut)="trySelectOnTextBox()"
+    (onFocusOut)="tryToSelect()"
     (onKeyDown)="keyDownEvent($event)"
     placeholder="Search/select"
   ></dx-text-box>
   <dx-text-box
-    style="border: 1px solid red;"
+    placeholder="Search/select"
     *ngIf="selectedProductLine.id"
     class="dx-list-select dx-list-search"
     [showClearButton]="true"

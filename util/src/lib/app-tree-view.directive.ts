@@ -84,13 +84,4 @@ export class TreeViewDirective {
     this.selectedItem.itemElement.classList.remove(this.className);
     this.selectedItem = undefined;
   }
-
-  onKeyPress(event) {
-    if (event.keyCode === TreeViewDirective.keyCodes.Backspace) {
-      const selection = document.getElementsByClassName('selected-tree-item');
-      if (selection.length > 0) {
-        selection[0].classList.remove('selected-tree-item');
-      }
-    }
-  }
 }
