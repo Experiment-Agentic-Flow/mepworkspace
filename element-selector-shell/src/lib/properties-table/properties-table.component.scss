@@ -201,9 +201,9 @@
   z-index: 1;
   width: 100%;
   top: 50px;
-  left:2px;
+  left: 2px;
 }
 
-.border-red {
+::ng-deep.border-red {
   border: 1px solid $col_trimble_red !important;
 }
