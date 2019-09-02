@@ -120,8 +120,6 @@ describe('TakeoffTicksheetComponent', () => {
     get allTakeoff$() {return of(<any> []);},
     get auditTrail$() {return of(<any> []) ;},
     collapseTicksheetPanel(x: boolean) { },
-    get writeAuditRecord$() {return of(false)},
-    writeAuditRecord() {},
     isTicksheetCollapsed$: of(false)
   };
 
@@ -168,7 +166,6 @@ describe('TakeoffTicksheetComponent', () => {
   const picklistFacadeStub = <any>{
     allPicklistParts$: of([]),
     allPicklists$: of([]),
-    writeAuditRecord$: of([]),
     takeoffPicklistId$: of({}),
     autoAssignedSize$: of([]),
     unloadPricing() { },

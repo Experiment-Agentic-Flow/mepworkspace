@@ -122,8 +122,7 @@ describe('TakeoffComponent', () => {
     addCanvasCommand(command: any) {},
     changeScale(scale: any) {},
     clearCanvasCommand() {},
-    collapseTicksheetPanel() {},
-    writeAuditRecord(write: boolean) {}
+    collapseTicksheetPanel() {}
   };
 
   drawingFacadeStub = <any>{
