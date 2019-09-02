@@ -131,7 +131,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   currentRowIndexOnEdit = 0;
   showUploadDrawing$: Observable<boolean>;
   searchItemStatus: boolean = false;
-  fitingEntryIdSubscription: Subscription;
+  fittingEntryIdSubscription: Subscription;
 
   constructor(
     private estimatesService: EstimatesFacade,
@@ -200,7 +200,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
     this.createJobItemVisible$ = this.contentDataService.jobItemStatus$;
 
-    this.fitingEntryIdSubscription = this.contentDataService.fittingId$.subscribe(id => {
+    this.fittingEntryIdSubscription = this.contentDataService.fittingId$.subscribe(id => {
       if (id != null && id != undefined) {
         this.picklistFacade.createNewBDItem(id);
         this.contentDataService.setSearchItemStatus(false);
@@ -818,6 +818,6 @@ endRun() {
   ngOnDestroy() {
     this.picklistFacade.unloadPricing();
     this.alive = false;
-    this.fitingEntryIdSubscription.unsubscribe();
+    this.fittingEntryIdSubscription.unsubscribe();
   }
 }
