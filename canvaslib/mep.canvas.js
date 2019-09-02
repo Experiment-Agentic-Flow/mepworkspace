@@ -29512,6 +29512,9 @@ var MEPCanvas = (function(self) {
     pressedKeys: [],
     active: null,
     activeCode: null,
+    shift: false,
+    ctrl: false,
+    alt: false,
     manager: new HotkeyHandler()
   };
 
@@ -31064,6 +31067,7 @@ var MEPCanvas = (function (self) {
     self.CMMULTIPLIER = 2.54;
     self.DECIMALS = 2;
     self.SCALEMULTIPLIER = 1;
+    self.PANSTEP = 25;
     self.DRAWINGSCALE = {
         scaleType: 'NoScale',
         screenLength: 1,
@@ -33521,6 +33525,9 @@ var MEPCanvas = (function(self) {
         self.keys.manager.keyHandler(e);
         self.keys.active = e.key;
         self.keys.activeCode = e.keyCode;
+        self.keys.shift = e.shiftKey;
+        self.keys.ctrl = e.ctrlKey;
+        self.keys.alt = e.altKey;
         if (self.keys.activeCode === self.HOTKEYS.spacebar) {
           self.utils.setCursors(self.CURSORS.default, self.CURSORS.hover);
         }
@@ -33541,6 +33548,9 @@ var MEPCanvas = (function(self) {
         self.keys.pressedKeys[e.keyCode] = 0;
         self.keys.active = null;
         self.keys.activeCode = null;
+        self.keys.shift = false;
+        self.keys.ctrl = false;
+        self.keys.alt = false;
         self.canvas.fire("key:up", e);
         if (self.runInProgress) {
           self.utils.setCursors(self.CURSORS.activeTool, self.CURSORS.activeTool);
@@ -33880,6 +33890,36 @@ var MEPCanvas = (function(self) {
     self.canvas.on("mouse:move", function(event) {
       if (canPan() && mouseDown) {
         var delta = new fabric.Point(event.e.movementX, event.e.movementY);
+        self.canvas.relativePan(delta);
+        self.canvas.requestRenderAll();
+      }
+    });
+
+    self.canvas.on("key:down", function(event) {
+      if (true) { //always enabled
+
+        var delta;
+
+        switch (event.keyCode) {
+          case 37:
+            delta = new fabric.Point(-self.PANSTEP  * self.canvas.getZoom(), 0);
+            break;
+          case 38:
+            delta = new fabric.Point(0, -self.PANSTEP  * self.canvas.getZoom());
+            break;
+
+          case 39:
+            delta = new fabric.Point(self.PANSTEP  * self.canvas.getZoom(), 0);
+            break;     
+        
+          case 40:
+            delta = new fabric.Point(0, self.PANSTEP  * self.canvas.getZoom());
+            break;
+
+          default:
+            break;
+        }
+
         self.canvas.relativePan(delta);
         self.canvas.requestRenderAll();
       }
