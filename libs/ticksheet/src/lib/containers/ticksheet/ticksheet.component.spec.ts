@@ -3,7 +3,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TicksheetComponent } from './ticksheet.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DrawingsConfig, DrawingsFacade } from '@hcworkspace/drawings';
-import { PersistConfigService, TicksheetService, EstimatesFacade, ToolsService, TakeoffFacade, TakeoffDataModel } from '@hcworkspace/persist';
+import { PersistConfigService, EstimatesFacade, ToolsService, TakeoffFacade, TakeoffDataModel } from '@hcworkspace/persist';
 import { DomSanitizer } from '@angular/platform-browser';
 import { of } from 'rxjs';
 import { DataPersistence } from '@nrwl/nx';
@@ -11,9 +11,9 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { Component, Input } from '@angular/core';
 import { Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { ContentDataService } from '@hcworkspace/content-data';
 import { MockComponent } from 'ng-mocks';
 import { TakeoffTicksheetComponent } from '../../components/takeoff-ticksheet/takeoff-ticksheet.component';
+import { TicksheetService } from '../../services/ticksheet.service';
 
 @Component({ selector: 'mep-drawing-select', template: '' })
 class MepDrawingSelectTestDoubleComponent {}
@@ -25,18 +25,6 @@ class MepTicksheetTotalsTestDoubleComponent {
 
 @Component({ template: '' })
 class FakeComponent {}
-
-class TickSheetStub {
-  getMockItems() {
-    return null;
-  }
-  getMockSizes() {
-    return null;
-  }
-  getConfiguredMaterials(id) {
-    return null;
-  }
-}
 
 
 class SanitizerStub {
@@ -54,7 +42,7 @@ describe('TicksheetComponent', () => {
   let takeoffFacadeStub: TakeoffFacade;
   let drawingFacadeStub: DrawingsFacade;
   let estimatesStub: EstimatesFacade;
-  let contentStub: ContentDataService;
+  let ticksheetStub: TicksheetService;
 
   estimatesStub = <any> {
     selectedEstimates$: of(['123']),
@@ -83,7 +71,7 @@ describe('TicksheetComponent', () => {
     editDrawingScale(drawingId: string, newScale: any, oldScale: any) {}
   }
 
-  contentStub = <any> {
+  ticksheetStub = <any> {
     showTakeoffInstructions$(){},
     showScaleInstructions$(show: boolean) {}
   }
@@ -106,14 +94,13 @@ describe('TicksheetComponent', () => {
       providers: [
         DataPersistence,
         { provide: PersistConfigService, useValue: {} },
-        { provide: TicksheetService, useClass: TickSheetStub},
         { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub},
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub},
         { provide: EstimatesFacade, useFactory: () => estimatesStub},
         { provide: DomSanitizer, useClass: SanitizerStub},
         { provide: ToolsService, useClass: ToolsStub },
         {provide: DrawingsConfig, useValue: {}},
-        { provide: ContentDataService, useValue: contentStub}
+        { provide: TicksheetService, useFactory: () => ticksheetStub},
       ]
     })
     .compileComponents();
