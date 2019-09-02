@@ -110,31 +110,15 @@ describe('FiltersComponent', () => {
       }
     );
 
-  using
-    .cases(
-      // undefined disciplines
-      [undefined, undefined, undefined],
-      // empty disciplines
-      [[], undefined, undefined],
-      // valid disciplines
-      [testDisciplines, testDisciplines, testDisciplines[0]]
-    )
-    .it(
-      'ngOnInit - disciplines',
-      (inputDisciplines, expectedDisciplines, expectedCurrentDiscipline) => {
-        // Because the component is created ngOnInit is called first by beforeEach.
-        // We need to reset the state for disciplines.
-        (component as any).disciplines = undefined;
-        (component as any).currentDiscipline = undefined;
+  it('ngOnInit - disciplines', () => {
+    // Because the component is created ngOnInit is called first by beforeEach.
+    // We need to reset the state for disciplines.
+    (component as any).disciplines = undefined;
 
-        spyOnProperty(util, 'disciplines').and.returnValue(inputDisciplines);
+    component.ngOnInit();
 
-        component.ngOnInit();
-
-        expect(component.disciplines).toBe(expectedDisciplines);
-        expect(component.currentDiscipline).toEqual(expectedCurrentDiscipline);
-      }
-    );
+    expect(component.disciplines).toBe(util.disciplines);
+  });
 
   using
     .cases(
