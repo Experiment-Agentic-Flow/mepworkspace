@@ -96,6 +96,9 @@
 
     .dx-scrollable-content {
       background-color: $col_white !important;
+      .dx-scrollview-content{
+        transform: none!important;
+      }
     }
     .dx-list-item {
       padding: 0 0;
@@ -207,3 +210,24 @@
 .border-red {
   border: 1px solid $col_trimble_red !important;
 }
+
+::ng-deep.dx-scrollable-customizable-scrollbars .dx-scrollable-container::-webkit-scrollbar
+{
+  background-color: $col_white!important;
+  width:16px!important;
+  
+}
+  
+::ng-deep.dx-scrollable-customizable-scrollbars .dx-scrollable-container::-webkit-scrollbar-track-piece{
+  background-color: $col_white!important;
+  } 
+    
+::ng-deep.dx-scrollable-customizable-scrollbars .dx-scrollable-container::-webkit-scrollbar-thumb
+  {
+    border-right:none!important;
+    border-left:none!important;
+    background-clip: unset!important; 
+    background-color: $col_gray_3!important;
+  }
+    
+
