@@ -71,7 +71,6 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
   createInitalWbsLevels(): WbsVM[] {
     const wbsLevels = [];
     let hierarchyInitalLevel = new WbsVM();
-    hierarchyInitalLevel.id = Guid.create().toString();
     hierarchyInitalLevel.levelNo = 1;
     hierarchyInitalLevel.name = this.wbsHierarchies.map(i => i.name)[0];
     this.focusHelper.requestFocusOnId('wbs-code-' + hierarchyInitalLevel.id);
@@ -83,7 +82,6 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     if (this.checkNewRowsAvailable(this.levels)) return;
     let wbsLevelOne = this.createInitalWbsLevels();
     let newWbsObj = new WbsVM();
-    newWbsObj.id = Guid.create().toString();
     this.levels.push(wbsLevelOne[0]);
     this.scrollToBottom();
     this.focusHelper.requestFocusOnId('wbs-code-' + newWbsObj.id);
@@ -114,7 +112,6 @@ get disableExistingRows(): boolean {
     let hierarchyName = this.wbsHierarchies.map(i => i.name)[level.levelNo];
     let hierarchyInitalLevel = new WbsVM();
     hierarchyInitalLevel.name = hierarchyName;
-    hierarchyInitalLevel.id = Guid.create().toString();
     hierarchyInitalLevel.levelNo = level.levelNo + 1;
     hierarchyInitalLevel.parentWorkBreakDownId = level.id;
     level.childrenLevels.push(hierarchyInitalLevel);
