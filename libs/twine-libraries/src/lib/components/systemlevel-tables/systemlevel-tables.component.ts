@@ -136,20 +136,6 @@ export class SystemlevelTablesComponent implements OnInit, AfterViewChecked {
     this.systemWbsesFacade.selectWbs(selectedId);
     this.router.navigate([table.route]);
   }
-  public setFocusOnId: string;
-
-  ngAfterViewChecked() {
-        if (this.setFocusOnId) {
-        let id = this.setFocusOnId;
-        
-        let element = document.getElementById(id);
-        if (element){
-          this.scrollToBottom();
-        this.setFocusOnId = "";
-            element.focus();
-          }
-    }
-}
 
   status(item: any) {
     return item.status=!item.status;
