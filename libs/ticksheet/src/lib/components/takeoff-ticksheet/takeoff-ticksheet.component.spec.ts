@@ -416,7 +416,7 @@ describe('TakeoffTicksheetComponent', () => {
       expect(emissions).toEqual([true]);
     });
 
-    xit('should emit true when in graphical takeoff and the selected drawing is physical one and a scale has been selected', () => {
+    it('should emit true when in graphical takeoff and the selected drawing is physical one and a scale has been selected', () => {
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(false);
 
