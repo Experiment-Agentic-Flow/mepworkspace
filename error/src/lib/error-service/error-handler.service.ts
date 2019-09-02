@@ -18,6 +18,7 @@ import * as util from '@contentselectorworkspacenew/es/util';
 
 const MAX_SERVER_ERROR_STATUS = 599;
 const MAX_NOT_FOUND_STATUS = 499;
+const NO_INTERNET_STATUS_CODE = 0;
 
 @Injectable()
 export class ErrorHandlerService implements ErrorHandler {
@@ -41,7 +42,7 @@ export class ErrorHandlerService implements ErrorHandler {
           case error.status === FORBIDDEN:
             this.keyError.next(util.logInNeeded);
             break;
-          case error.status === SERVICE_UNAVAILABLE:
+          case error.status === SERVICE_UNAVAILABLE || error.status === NO_INTERNET_STATUS_CODE:
             this.keyError.next(util.noInternet);
             break;
           case error.status >= INTERNAL_SERVER_ERROR &&
