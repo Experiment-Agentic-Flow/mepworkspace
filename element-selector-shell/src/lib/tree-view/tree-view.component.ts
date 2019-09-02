@@ -33,15 +33,16 @@ export class TreeViewComponent implements OnInit, OnDestroy {
   manufacturers: Array<Manufacturer> = [];
   manufacturersSubscription: Subscription;
   loadingScreenSubscription: Subscription;
+  readonly emptyString = '';
   readonly unspecifiedManufacturerName = 'Unspecified';
   readonly genericManufacturerName = 'Generic';
   readonly emptyProductLine: ProductLine = {
-    id: '',
-    manufacturerId: '',
-    name: ''
+    id: this.emptyString,
+    manufacturerId: this.emptyString,
+    name: this.emptyString
   };
   selectedProductLine = this.emptyProductLine;
-  searchValue = '';
+  searchValue = this.emptyString;
   noContentWarning: Subscription;
   noDataErrorResponse: HttpErrorResponse = new HttpErrorResponse({
     status: NO_CONTENT
@@ -103,7 +104,7 @@ export class TreeViewComponent implements OnInit, OnDestroy {
   selectItem(event) {
     const itemData = event.itemData;
     if (!itemData.productLineList) {
-      this.searchValue = '';
+      this.searchValue = this.emptyString;
       this.selectedProductLine =
         itemData.id === this.selectedProductLine.id
           ? this.emptyProductLine
@@ -148,7 +149,33 @@ export class TreeViewComponent implements OnInit, OnDestroy {
     }
   }
 
-  onEnterPress() {}
+  onEnterPress() {
+    const result = [];
+    for (const manufacturer of this.manufacturers) {
+      const matchingProductLines = manufacturer.productLineList.filter(
+        productLine => {
+          return (
+            productLine.name
+              .toLocaleLowerCase()
+              .includes(this.searchValue.toLocaleLowerCase()) ||
+            productLine.tags
+              .toLocaleLowerCase()
+              .includes(this.searchValue.toLocaleLowerCase())
+          );
+        }
+      );
+      if (matchingProductLines.length > 0) {
+        for (const productLine of matchingProductLines) {
+          result.push(productLine);
+        }
+      }
+    }
+    if (result.length === 1) {
+      this.treeViewDirective.selectedItemId = result[0].id;
+      this.selectItem({ itemData: result[0] });
+    }
+  }
+
   trySelectOnTextBox() {
     // if (!this.isDeselection) {
     //   const itemsFromAProp = this.getListComponent(index);
@@ -163,7 +190,6 @@ export class TreeViewComponent implements OnInit, OnDestroy {
   }
   keyDownEvent(event: any) {}
   onRemove(event: any) {
-    console.log(event);
     if (event.event) {
       this.resetSelection();
       this.searchValue = event.value;

@@ -24,11 +24,10 @@ export class TreeViewDirective {
   @ContentChild(DxTreeViewComponent, { static: false })
   treeView: DxTreeViewComponent;
 
-  private selectedItem: any;
-  private readonly stringEmpty: string = '';
-  private readonly className = 'selected-tree-item';
-
+  selectedItem: any;
+  selectedItemId: string;
   private isSelection = false;
+  private readonly className = 'selected-tree-item';
 
   @HostListener('onItemClick', ['$event']) onItemClick(event) {
     if (this.treeView) {
@@ -61,12 +60,14 @@ export class TreeViewDirective {
 
   @HostListener('onItemRendered', ['$event']) onItemRendered(event) {
     if (
-      event &&
-      this.selectedItem &&
-      event.itemData.id === this.selectedItem.itemData.id
+      (event &&
+        this.selectedItem &&
+        event.itemData.id === this.selectedItem.itemData.id) ||
+      (this.selectedItemId && this.selectedItemId === event.itemData.id)
     ) {
       event.itemElement.classList.add(this.className);
       this.selectedItem = event;
+      this.selectedItemId = undefined;
     }
     if (this.selectedItem) {
       this.isSelection = false;
@@ -85,7 +86,7 @@ export class TreeViewDirective {
   }
 
   onKeyPress(event) {
-    if (event.keyCode === 8) {
+    if (event.keyCode === TreeViewDirective.keyCodes.Backspace) {
       const selection = document.getElementsByClassName('selected-tree-item');
       if (selection.length > 0) {
         selection[0].classList.remove('selected-tree-item');
