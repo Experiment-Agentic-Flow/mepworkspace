@@ -4,6 +4,7 @@
 
 import { Directive, HostListener, ContentChild } from '@angular/core';
 import { DxTreeViewComponent } from 'devextreme-angular';
+import { selectedClassName, treeViewNodeLeaf, treeViewItem } from './util-data';
 
 @Directive({
   selector: '[appTreeViewDirective]'
@@ -17,7 +18,6 @@ export class TreeViewDirective {
   selectedItem: any;
   selectedItemId: string;
   private isSelection = false;
-  readonly selectedClassName = 'selected-tree-item';
 
   /**
    * On clicking an item, expand/collapse if it's a manufacturer or select/deselect the item if it's a ProductLine.
@@ -35,13 +35,13 @@ export class TreeViewDirective {
           (!this.selectedItem ||
             !this.selectedItem.itemData ||
             this.selectedItem.itemData.id !== event.itemData.id) &&
-          !event.itemElement.className.includes(this.selectedClassName)
+          !event.itemElement.className.includes(selectedClassName)
         ) {
           if (this.selectedItem) {
             this.deselectElement();
           }
           this.selectedItem = event;
-          this.selectedItem.itemElement.classList.add(this.selectedClassName);
+          this.selectedItem.itemElement.classList.add(selectedClassName);
           this.isSelection = true;
         } else {
           this.deselectElement(event);
@@ -70,7 +70,7 @@ export class TreeViewDirective {
         event.itemData.id === this.selectedItem.itemData.id) ||
       (this.selectedItemId && this.selectedItemId === event.itemData.id)
     ) {
-      event.itemElement.classList.add(this.selectedClassName);
+      event.itemElement.classList.add(selectedClassName);
       this.selectedItem = event;
       this.selectedItemId = undefined;
     }
@@ -96,9 +96,9 @@ export class TreeViewDirective {
    */
   deselectElement(event?: any): void {
     if (event) {
-      event.itemElement.classList.remove(this.selectedClassName);
+      event.itemElement.classList.remove(selectedClassName);
     } else {
-      this.selectedItem.itemElement.classList.remove(this.selectedClassName);
+      this.selectedItem.itemElement.classList.remove(selectedClassName);
     }
     this.selectedItem = undefined;
     this.selectedItemId = undefined;
@@ -111,10 +111,10 @@ export class TreeViewDirective {
    */
   selectLast(): void {
     const lastElement = document
-      .getElementsByClassName('dx-treeview-node-is-leaf')
+      .getElementsByClassName(treeViewNodeLeaf)
       .item(0)
-      .getElementsByClassName('dx-treeview-item');
-    lastElement.item(0).classList.add(this.selectedClassName);
+      .getElementsByClassName(treeViewItem);
+    lastElement.item(0).classList.add(selectedClassName);
     this.selectedItem = { itemElement: lastElement.item(0) };
   }
 }

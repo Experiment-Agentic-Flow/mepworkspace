@@ -215,3 +215,15 @@ export const redMarginDropdown = 'red-margins';
 export const dropdownContent =
   '.dx-dropdownlist-popup-wrapper.dx-popup-wrapper .dx-overlay-content';
 export const noTopMarginDropdown = 'no-top-margin';
+export const treeViewItem = 'dx-treeview-item';
+export const textEditor = 'dx-texteditor-input';
+export const textBoxId = 'treeview-text-box';
+export const selectedClassName = 'selected-tree-item';
+export const treeViewNodeLeaf = 'dx-treeview-node-is-leaf';
+export const keyCodes = {
+  ArrowUp: 38,
+  ArrowDown: 40
+};
+export const keyEvent = {
+  KeyUp: 'keyup'
+};

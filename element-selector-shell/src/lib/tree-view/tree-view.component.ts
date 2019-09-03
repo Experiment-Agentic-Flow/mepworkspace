@@ -15,6 +15,14 @@ import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { HttpErrorResponse } from '@angular/common/http';
 import { NO_CONTENT } from 'http-status-codes';
 import { TreeViewDirective } from 'libs/es/util/src/lib/app-tree-view.directive';
+import {
+  keyCodes,
+  keyEvent,
+  textEditor,
+  textBoxId,
+  treeViewItem,
+  selectedClassName
+} from 'libs/es/util/src/lib/util-data';
 
 @Component({
   selector: 'app-tree-view',
@@ -40,10 +48,6 @@ export class TreeViewComponent implements OnInit, OnDestroy {
     id: this.emptyString,
     manufacturerId: this.emptyString,
     name: this.emptyString
-  };
-  readonly keyCodes = {
-    ArrowUp: 38,
-    ArrowDown: 40
   };
   selectedProductLine = this.emptyProductLine;
   searchValue = this.emptyString;
@@ -206,8 +210,8 @@ export class TreeViewComponent implements OnInit, OnDestroy {
    */
   keyDownEvent(event: any) {
     if (
-      event.event.keyCode === this.keyCodes.ArrowUp ||
-      event.event.keyCode === this.keyCodes.ArrowDown
+      event.event.keyCode === keyCodes.ArrowUp ||
+      event.event.keyCode === keyCodes.ArrowDown
     ) {
       event.element.nextElementSibling.focus();
     }
@@ -222,13 +226,11 @@ export class TreeViewComponent implements OnInit, OnDestroy {
     if (event.event) {
       this.resetSelection();
       this.searchValue = event.value;
-      if (event.event.type === 'keyup') {
+      if (event.event.type === keyEvent.KeyUp) {
         this.passFocus();
       }
       this.treeViewDirective.deselectElement({
-        itemElement: document
-          .getElementsByClassName(this.treeViewDirective.selectedClassName)
-          .item(0)
+        itemElement: document.getElementsByClassName(selectedClassName).item(0)
       });
     }
   }
@@ -238,10 +240,8 @@ export class TreeViewComponent implements OnInit, OnDestroy {
    */
   passFocus() {
     setTimeout(() => {
-      const input = document.getElementById('treeview-text-box');
-      (input
-        .getElementsByClassName('dx-texteditor-input')
-        .item(0) as HTMLElement).focus();
+      const input = document.getElementById(textBoxId);
+      (input.getElementsByClassName(textEditor).item(0) as HTMLElement).focus();
     }, 10);
   }
 
@@ -268,6 +268,6 @@ export class TreeViewComponent implements OnInit, OnDestroy {
    * Checks if there are no items displayed.
    */
   noResultsDisplayed(): boolean {
-    return document.getElementsByClassName('dx-treeview-item').length === 0;
+    return document.getElementsByClassName(treeViewItem).length === 0;
   }
 }
