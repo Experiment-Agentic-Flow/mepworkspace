@@ -4,7 +4,7 @@ import { TakeoffDeleteRequest } from './models/takeoff-delete';
 import { CanvasCommand } from './models/canvasCommand';
 
 export enum TakeoffActionTypes {
-  ApiError = 'API Error',
+  ApiErrorTakeoff = 'API Error Takeoff',
   LoadTakeoff = "[Takeoff] Load Takeoff",
   TakeoffLoaded = "[Takeoff] Takeoff Loaded",
   TakeoffRecordsLoaded = "[Takeoff] Takeoff Records Loaded",
@@ -23,8 +23,8 @@ export enum TakeoffActionTypes {
   ChangeTakeoffScale = "[Takeoff] Change Takeoff Scale" 
 }
 
-export class ApiError implements Action {
-  readonly type = TakeoffActionTypes.ApiError; 
+export class ApiErrorTakeoff implements Action {
+  readonly type = TakeoffActionTypes.ApiErrorTakeoff; 
   constructor(public payload: any) {}
 }
 
@@ -102,10 +102,10 @@ export class ChangeTakeoffScale implements Action {
   constructor(public payload: string, public scale: any) { }
  }
 
-export type TakeoffAction = ApiError | LoadTakeoff | TakeoffLoaded | TakeoffRecordsLoaded | TakeoffLoadError | UnloadTakeoff | SaveTakeoff | TakeoffSaved |TakeoffDeleted | AddTakeoffCanvasCommand | ClearTakeoffCanvasCommand | TakeoffUpdated | ChangeTakeoffScale;
+export type TakeoffAction = ApiErrorTakeoff | LoadTakeoff | TakeoffLoaded | TakeoffRecordsLoaded | TakeoffLoadError | UnloadTakeoff | SaveTakeoff | TakeoffSaved |TakeoffDeleted | AddTakeoffCanvasCommand | ClearTakeoffCanvasCommand | TakeoffUpdated | ChangeTakeoffScale;
 
 export const fromTakeoffActions = {
-  ApiError,
+  ApiErrorTakeoff,
   LoadTakeoff,
   UnloadTakeoff,
   TakeoffLoaded,

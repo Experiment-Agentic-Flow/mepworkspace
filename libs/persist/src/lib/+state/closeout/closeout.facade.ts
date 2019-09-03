@@ -17,7 +17,7 @@ import { LoadEquipment, LoadFinalPricing, CreateEquipmentPayloadModel, LoadGener
   UpdateGlobalFactorsModel,
   UpdateDrawingsBreakdownsModel,
   EquipmentLoadError,
-  ApiError} from './closeout.actions';
+  ApiErrorCloseout} from './closeout.actions';
 import { EquipmentPayloadModel } from './models/equipment';
 import { LaborPayloadModel } from './models/labor';
 import { BehaviorSubject } from 'rxjs';
@@ -199,6 +199,6 @@ export class CloseoutFacade {
 
   //used by all closeout effects when api call fails
   raiseApiError(errorMessage: any){
-    this.store.dispatch(new ApiError(errorMessage));
+    this.store.dispatch(new ApiErrorCloseout(errorMessage));
   }
 }
