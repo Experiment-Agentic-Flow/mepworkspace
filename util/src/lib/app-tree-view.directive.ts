@@ -19,6 +19,10 @@ export class TreeViewDirective {
   private isSelection = false;
   readonly selectedClassName = 'selected-tree-item';
 
+  /**
+   * On clicking an item, expand/collapse if it's a manufacturer or select/deselect the item if it's a ProductLine.
+   * @param event any
+   */
   @HostListener('onItemClick', ['$event']) onItemClick(event) {
     if (this.treeView) {
       if (!event.node.expanded) {
@@ -46,12 +50,19 @@ export class TreeViewDirective {
     }
   }
 
+  /**
+   * When list source changes, deselect element.
+   */
   @HostListener('itemsChange') onItemsChange() {
     if (this.selectedItem) {
       this.deselectElement();
     }
   }
 
+  /**
+   * When items are rendered, applies the style for the selected item
+   * @param event any
+   */
   @HostListener('onItemRendered', ['$event']) onItemRendered(event) {
     if (
       (event &&
@@ -68,12 +79,21 @@ export class TreeViewDirective {
     }
   }
 
+  /**
+   * Deselect item on search value change
+   */
   @HostListener('searchValueChange') onSearchValueChange() {
     if (!this.isSelection) {
       this.deselectElement();
     }
   }
 
+  /**
+   * Deselects element.
+   * In case the selection was made by pressing enter or losing focus,
+   * we can't asign the event ot the selectedItem, so we use the event param.
+   * @param event? any
+   */
   deselectElement(event?: any): void {
     if (event) {
       event.itemElement.classList.remove(this.selectedClassName);
@@ -84,6 +104,11 @@ export class TreeViewDirective {
     this.selectedItemId = undefined;
   }
 
+  /**
+   * Selectes last element.
+   * Should be used only when there is 1 item left in the list
+   * and the the selection was made by key press
+   */
   selectLast(): void {
     const lastElement = document
       .getElementsByClassName('dx-treeview-node-is-leaf')

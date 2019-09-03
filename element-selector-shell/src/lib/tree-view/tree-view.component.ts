@@ -121,6 +121,9 @@ export class TreeViewComponent implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * Resets current selection
+   */
   resetSelection() {
     this.selectItem({ itemData: { id: undefined } });
   }
@@ -153,6 +156,11 @@ export class TreeViewComponent implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * Tries to select item on enter or tab press.
+   * If only one productline is in the list, it is selected on enter press
+   * @param event: any
+   */
   tryToSelect(event: any) {
     if (event) {
       if (
@@ -182,6 +190,8 @@ export class TreeViewComponent implements OnInit, OnDestroy {
           }
         }
       }
+
+      // if there is only one item left, select it
       if (result.length === 1) {
         this.treeViewDirective.selectedItemId = result[0].id;
         this.selectItem({ itemData: result[0] });
@@ -189,6 +199,11 @@ export class TreeViewComponent implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * On key down handler.
+   * Switch focus to list items on arrow up.down press
+   * @param event: any
+   */
   keyDownEvent(event: any) {
     if (
       event.event.keyCode === this.keyCodes.ArrowUp ||
@@ -198,6 +213,11 @@ export class TreeViewComponent implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * Deselection handler.
+   * Remove selection when textbox value changes
+   * @param event: any
+   */
   onRemove(event: any) {
     if (event.event) {
       this.resetSelection();
@@ -213,6 +233,9 @@ export class TreeViewComponent implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * Pass focus to list items
+   */
   passFocus() {
     setTimeout(() => {
       const input = document.getElementById('treeview-text-box');
@@ -222,6 +245,9 @@ export class TreeViewComponent implements OnInit, OnDestroy {
     }, 10);
   }
 
+  /**
+   * Checks if search box value matches a value from the list and applies a bold font in that case.
+   */
   isPerfectMatch(): boolean {
     for (const manufacturer of this.manufacturers) {
       if (
@@ -238,6 +264,9 @@ export class TreeViewComponent implements OnInit, OnDestroy {
     return false;
   }
 
+  /**
+   * Checks if there are no items displayed.
+   */
   noResultsDisplayed(): boolean {
     return document.getElementsByClassName('dx-treeview-item').length === 0;
   }
