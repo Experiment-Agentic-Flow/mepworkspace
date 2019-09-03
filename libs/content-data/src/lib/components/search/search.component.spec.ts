@@ -58,6 +58,15 @@ describe('SearchComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should call contentDataFacade loadAll action', () => {
+    const facade = TestBed.get(ContentDataFacade);
+    const loadAllSpy = spyOn(facade, 'loadAll');
+
+    component.onSearch();
+
+    expect(loadAllSpy).toHaveBeenCalled();
+  });
+
   it('should reset form', () => {
     component.searchForm = <any>{
       instance: {

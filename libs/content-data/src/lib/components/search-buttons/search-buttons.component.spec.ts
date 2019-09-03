@@ -31,6 +31,7 @@ describe('SearchButtonsComponent', () => {
   contentDataServiceStub = <any>{
     setSearchItemStatus: () => {},
     setJobItemStatus: () => {},
+    setFittingEntryId: () => {},
     get searchItemStatus$() {
       return of(false);
     },
@@ -87,5 +88,64 @@ describe('SearchButtonsComponent', () => {
 
     expect(component.isJobItemVisible).toBeDefined();
     expect(component.isJobItemVisible).toBeTruthy();
+  });
+
+  it('btnSelectItem should be disabled initially, selectedContentId$ value is null', () => {
+    const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
+    spyOnProperty(facade, 'selectedContentId$').and.returnValue(of(null));
+
+    //create component in order to test ngOnInit
+    fixture = TestBed.createComponent(SearchButtonsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.btnSelectItem).toBeDefined();
+    expect(component.btnSelectItem.disabled).toBe(true);
+  });
+
+  it('btnSelectItem should be disabled initially, selectedContentId$ value is undefined', () => {
+    const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
+    spyOnProperty(facade, 'selectedContentId$').and.returnValue(of(undefined));
+
+    //create component in order to test ngOnInit
+    fixture = TestBed.createComponent(SearchButtonsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.btnSelectItem).toBeDefined();
+    expect(component.btnSelectItem.disabled).toBe(true);
+  });
+
+  it('btnSelectItem should be enabled when an item is selected', () => {
+    const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
+    spyOnProperty(facade, 'selectedContentId$').and.returnValue(of('123'));
+
+    //create component in order to test ngOnInit
+    fixture = TestBed.createComponent(SearchButtonsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.btnSelectItem).toBeDefined();
+    expect(component.btnSelectItem.disabled).toBe(false);
+  });
+
+  it('should disable button after selected item is used', () => {
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
+
+    const setItemSpy = spyOn(service, 'setSearchItemStatus');
+    const FITTING_ID = '1235';
+    spyOnProperty(facade, 'selectedContentId$').and.returnValue(of(FITTING_ID));
+    spyOn(service, 'setFittingEntryId');
+
+    component.onSelectItem();
+
+    expect(service.setFittingEntryId).toHaveBeenCalledWith(FITTING_ID);
+
+    expect(setItemSpy).toHaveBeenCalledWith(false);
+    expect(component.isSearchItemVisible).toBeFalsy();
+
+    expect(component.btnSelectItem).toBeDefined();
+    expect(component.btnSelectItem.disabled).toBe(true);
   });
 });
