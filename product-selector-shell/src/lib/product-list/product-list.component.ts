@@ -53,6 +53,10 @@ export class ProductListComponent implements OnInit {
             element,
             util.image
           );
+          const url = this.dataService.getJsonProperty(
+            element,
+            util.trimbimUrl
+          );
           let manufacturer = null;
           if (this.manufacturersList && this.manufacturersList.length > 0) {
             manufacturer = this.manufacturersList.find(
@@ -109,7 +113,8 @@ export class ProductListComponent implements OnInit {
               element,
               util.readArticleNumber
             ),
-            gtin: this.dataService.getJsonProperty(element, util.readGTIN)
+            gtin: this.dataService.getJsonProperty(element, util.readGTIN),
+            trimbimUrl: url !== this.noPropValue ? url : undefined
           };
           this.cachedEntities.push(entity);
         });
