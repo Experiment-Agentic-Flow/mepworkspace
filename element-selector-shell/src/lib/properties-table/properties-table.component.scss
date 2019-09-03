@@ -75,7 +75,7 @@
 }
 
 ::ng-deep .selectable-property {
-  .dx-state-hover {
+  .dx-state-hover:not(.dx-scrollbar-vertical) {
     border: 1px solid $col_trimble_blue_mid;
   }
 
@@ -96,6 +96,9 @@
 
     .dx-scrollable-content {
       background-color: $col_white !important;
+      .dx-scrollview-content {
+        transform: none !important;
+      }
     }
     .dx-list-item {
       padding: 0 0;
@@ -210,4 +213,8 @@
 
 ::ng-deep.border-red {
   border: 1px solid $col_trimble_red !important;
+}
+
+::ng-deep.dx-scrollbar-vertical.dx-scrollbar-hoverable.dx-state-hover {
+  width: 14px !important;
 }
