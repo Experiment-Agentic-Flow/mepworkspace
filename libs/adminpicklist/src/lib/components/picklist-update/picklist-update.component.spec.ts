@@ -1,7 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { PicklistUpdateComponent } from './picklist-update.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { MeasurementSystem, SystemOrder, ItemService, PersistConfigService } from '@hcworkspace/persist';
+import { MeasurementSystem, SystemOrder, ItemService, PersistConfigService, PickListViewModel, ContextSetting, Hardware } from '@hcworkspace/persist';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
@@ -14,11 +14,14 @@ describe('PicklistUpdateComponent', () => {
  
   beforeEach(async(() => {
 
+
     const logsFacade: LogsFacade = <any> {
       get allLogs$() {return;},
       loadUserLogs() {},
       saveLog(op, msg) {}
     }
+
+    
 
     storeStub = <any>{ select() { return of(); }, dispatch() {}, pipe() {} };
      
@@ -84,5 +87,59 @@ describe('PicklistUpdateComponent', () => {
   it('should create', () => { 
     expect(subject.system.color).toEqual('blue');
     expect(subject).toBeTruthy();
+  });
+
+  it('it should compare', () => {
+
+    class PIckListStub implements PickListViewModel {
+      id: string;      
+      context: ContextSetting;
+      name: string;
+      used: boolean;
+      imageBase64: string;
+      estimateId: string;
+      tid: string;
+      parts: Hardware[];
+      systemOrder: SystemOrder[];
+      createdDate: string | Date;
+      modifiedDate: string | Date;
+      jobItem: boolean;
+    }
+
+
+    const abc : PIckListStub = {
+      id: 'abc',
+      context: ContextSetting.Estimate,
+      name: 'abc',
+      used: true,
+      imageBase64: '',
+      estimateId: '',
+      tid: '',
+      parts: null,
+      systemOrder: [ { systemId: 'abc', order: 1 } ],
+      createdDate: null,
+      modifiedDate: null,
+      jobItem: false
+    };
+
+    const ekp : PIckListStub = {
+      id: 'abc',
+      context: ContextSetting.Estimate,
+      name: 'abc',
+      used: true,
+      imageBase64: '',
+      estimateId: '',
+      tid: '',
+      parts: null,
+      systemOrder: [ { systemId: 'abc', order: 1 } ],
+      createdDate: null,
+      modifiedDate: null,
+      jobItem: false
+    };
+
+    subject.system = <any> {id: 'abc'};
+    const result = subject.compare(abc, ekp);
+    expect(result).toBe(0);
+
   });
 });

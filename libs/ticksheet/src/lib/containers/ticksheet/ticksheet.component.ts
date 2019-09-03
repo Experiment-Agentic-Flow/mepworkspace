@@ -6,7 +6,7 @@ import { getLocaleCurrencySymbol } from '@angular/common';
 import { Router } from '@angular/router';
 import * as _ from 'lodash';
 import { watch } from 'rxjs-watcher';
-import { ContentDataService } from '@hcworkspace/content-data';
+import { TicksheetService } from '../../services/ticksheet.service';
 
 @Component({
   selector: 'mep-ticksheet',
@@ -27,8 +27,8 @@ export class TicksheetComponent implements OnInit, OnDestroy {
   alive = true;
   currencyCode: string;
 
-  showTakeoffInstructions$ = this.contentDataService.showTakeoffInstructions$();
-  showScaleInstructions$ = this.contentDataService.showScaleInstructions$(false);
+  showTakeoffInstructions$ = this.ticksheetService.showTakeoffInstructions$();
+  showScaleInstructions$ = this.ticksheetService.showScaleInstructions$(false);
   sortDate = new Date(1970, 0, 1, 0, 0, 0, 0);
 
   constructor(
@@ -36,7 +36,7 @@ export class TicksheetComponent implements OnInit, OnDestroy {
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private router: Router,
-    private contentDataService: ContentDataService,
+    private ticksheetService: TicksheetService,
     @Inject(LOCALE_ID) public locale: string) { }
 
   ngOnInit() {

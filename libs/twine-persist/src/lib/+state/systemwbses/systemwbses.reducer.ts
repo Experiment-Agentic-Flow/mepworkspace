@@ -24,13 +24,14 @@ export interface WbsTypeEntity {
 export interface WbsTypeEntities extends Array<WbsTypeEntity> {}
 
 export interface SystemwbsesState {
-  wbsTypeList: WbsTypeEntities[]; // list of Systemwbses; analogous to a sql normalized table
+  wbsTypeList: WbsTypeEntities; // list of Systemwbses; analogous to a sql normalized table
   selectedId?: string | number; // which Systemwbses record has been selected
   loaded: boolean; // has the Systemwbses list been loaded
   error?: any; // last none error (if any)
   // Which wbs is just created? It's different than selectedId
   createdId?: string[] | number | string;
   createdWbsType?: WbsTypeEntities;
+  isNew: boolean;
 }
 
 export interface SystemwbsesPartialState {
@@ -39,7 +40,8 @@ export interface SystemwbsesPartialState {
 
 export const initialSystemWbsesState: SystemwbsesState = {
   wbsTypeList: [],
-  loaded: false
+  loaded: false,
+  isNew: false
 };
 
 export function systemwbsesReducer(
@@ -58,9 +60,10 @@ export function systemwbsesReducer(
     case SystemwbsesActionTypes.WbsTypeCreated: {
       state = {
         ...state,
-        wbsTypeList: [...state.wbsTypeList, action.payload],
+        wbsTypeList: [...state.wbsTypeList, ...action.payload],
         createdId: action.payload.map(i => i.rootWorkBreakDownTypeId)[0],
-        createdWbsType: action.payload
+        createdWbsType: action.payload,
+        selectedId: null
       };
       break;
     }
@@ -70,6 +73,15 @@ export function systemwbsesReducer(
         //wbsTypeList: [...state.wbsTypeList, action.payload],
         //createdId: action.payload.map(i => i.rootWorkBreakDownTypeId)[0],
         error: action.payload
+      };
+      break;
+    }
+    case SystemwbsesActionTypes.SelectWbs: {
+      state = {
+        ...state,
+        createdId: null,
+        createdWbsType: null,
+        selectedId: action.payload
       };
       break;
     }
