@@ -72,7 +72,8 @@ export class WbsItemsContainerComponent implements OnInit, AfterViewChecked {
     const wbsLevels = [];
     let hierarchyInitalLevel = new WbsVM();
     hierarchyInitalLevel.levelNo = 1;
-    hierarchyInitalLevel.name = this.wbsHierarchies.map(i => i.name)[0];
+    hierarchyInitalLevel.name = this.wbsHierarchies[0].name;
+    hierarchyInitalLevel.workBreakDownTypeId = this.wbsHierarchies[0].id;
     this.focusHelper.requestFocusOnId('wbs-code-' + hierarchyInitalLevel.id);
     wbsLevels.push(hierarchyInitalLevel);
     return wbsLevels;
@@ -91,8 +92,8 @@ get disableExistingRows(): boolean {
     if(this.checkNewRowsAvailable(this.allInputLevels)){
       return true;
     } else {
-      return false; 
-    }    
+      return false;
+    }
   }
 
   checkNewRowsAvailable(childLevels: WbsVM[]): boolean {
@@ -109,11 +110,12 @@ get disableExistingRows(): boolean {
 
   childLevelsEventHander($event, level: WbsVM) {
     if (this.checkNewRowsAvailable(this.allInputLevels)) return;
-    let hierarchyName = this.wbsHierarchies.map(i => i.name)[level.levelNo];
+    let hierarchy = this.wbsHierarchies[level.levelNo];
     let hierarchyInitalLevel = new WbsVM();
-    hierarchyInitalLevel.name = hierarchyName;
+    hierarchyInitalLevel.name = hierarchy.name;
     hierarchyInitalLevel.levelNo = level.levelNo + 1;
     hierarchyInitalLevel.parentWorkBreakDownId = level.id;
+    hierarchyInitalLevel.workBreakDownTypeId = hierarchy.id;
     level.childrenLevels.push(hierarchyInitalLevel);
     this.scrollToBottom();
     this.focusHelper.requestFocusOnId('wbs-code-' + hierarchyInitalLevel.id);

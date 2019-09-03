@@ -192,14 +192,14 @@ export class WbsItemRowComponent implements OnInit {
       var code = this.code.value.trim();
     }
 
-    if (this.description.hasValue && this.code.hasValue) {      
+    if (this.description.hasValue && this.code.hasValue) {
       if (this.isNewRow) {
         const wbsDto = new WbsDto();
         wbsDto.name = desc;
         wbsDto.code = code;
 
-        if (this.wbsType) {
-          wbsDto.workBreakDownTypeId = this.wbsType.id;
+        if (this.wbsLevel) {
+          wbsDto.workBreakDownTypeId = this.wbsLevel.workBreakDownTypeId;
         }
 
         if (this.wbsLevel.levelNo === 1) {
@@ -212,29 +212,29 @@ export class WbsItemRowComponent implements OnInit {
         let subscription  = new Subscription();
         // let createdObservable = this.wbsItemsFacade.createdId$;
         // subscription.add(createdObservable.subscribe(createdId => {
-        //   console.log('created id' +createdId); 
-        //   if (createdId) 
+        //   console.log('created id' +createdId);
+        //   if (createdId)
         //   {
         //     this.wbs.id = createdId.toString();
         //     this.wbsLevel.id = createdId;
-        //     this.onNewRow.emit(this.wbs.id);           
+        //     this.onNewRow.emit(this.wbs.id);
         //     subscription.unsubscribe();
         //   }
         // }));
 
         let createdObservable = this.wbsItemsFacade.getCreated$;
         subscription.add(createdObservable.subscribe(createdRecord => {
-          
-          if (createdRecord && createdRecord.code === this.code.value) 
+
+          if (createdRecord && createdRecord.code === this.code.value)
           {
-            console.log('created id' +createdRecord.id); 
+            console.log('created id' +createdRecord.id);
             this.wbs.id = createdRecord.id.toString();
             this.wbsLevel.id = createdRecord.id;
-            this.onNewRow.emit(this.wbs.id);           
+            this.onNewRow.emit(this.wbs.id);
             subscription.unsubscribe();
           }
-        }));        
-      } 
+        }));
+      }
       else {
         const nameof = <T>(name: keyof T) => name;
         if (this.description.hasChanges) {
@@ -245,8 +245,8 @@ export class WbsItemRowComponent implements OnInit {
         }
       }
     }
-  } 
-  
+  }
+
   applyChanges(fieldName: string, codeText: TextInputLogic, descriptionText: TextInputLogic) {
     const patch = new JsonPatch();
 
