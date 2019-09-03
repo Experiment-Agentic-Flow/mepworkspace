@@ -8,6 +8,8 @@ import { WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { WbsItemsFacade } from '@hcworkspace/twine-persist';
 import { Key } from 'wijmo/wijmo';
+import { Guid } from 'guid-typescript';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'wbs-item-row',
@@ -17,9 +19,11 @@ import { Key } from 'wijmo/wijmo';
 export class WbsItemRowComponent implements OnInit {
   @Input() moreMenuItems: DropdownItem[];
   @Input() hierarchyCount: number;
+  @Input() isDisabled: boolean;
   // wbs type
-  @Input() wbsType;
+  @Input() wbsType: WbsVM;
   @Input() wbsLevel;
+  @Input() allInputLevels: WbsVM[];
 
   @Output() onNewRow = new EventEmitter<string>();
   @Output() isRowAdded = new EventEmitter<boolean>();
@@ -186,23 +190,50 @@ export class WbsItemRowComponent implements OnInit {
       var code = this.code.value.trim();
     }
 
-    if (this.description.hasValue && this.code.hasValue) {
+    if (this.description.hasValue && this.code.hasValue) {      
       if (this.isNewRow) {
         const wbsDto = new WbsDto();
         wbsDto.name = desc;
         wbsDto.code = code;
 
-        // TODO: Should pass wbs type id with out any condition
         if (this.wbsType) {
-          wbsDto.workBreakDownTypeId = this.wbsType.workBreakDownTypeId;
+          wbsDto.workBreakDownTypeId = this.wbsType.id;
         }
-        this.wbsItemsFacade.createWbsItem(wbsDto);
-        this.wbsItemsFacade.createdId$.subscribe(createdId => {
-          if (createdId && this.wbs.id == null) this.wbs.id = createdId.toString();
-        });
 
-        this.onNewRow.emit(this.wbs.id);
-      } else {
+        if (this.wbsLevel.levelNo === 1) {
+          wbsDto.parentWorkBreakDownId = null;
+        } else {
+          wbsDto.parentWorkBreakDownId = this.wbsLevel.parentWorkBreakDownId;
+        }
+
+        this.wbsItemsFacade.createWbsItem(wbsDto);
+        let subscription  = new Subscription();
+        // let createdObservable = this.wbsItemsFacade.createdId$;
+        // subscription.add(createdObservable.subscribe(createdId => {
+        //   console.log('created id' +createdId); 
+        //   if (createdId) 
+        //   {
+        //     this.wbs.id = createdId.toString();
+        //     this.wbsLevel.id = createdId;
+        //     this.onNewRow.emit(this.wbs.id);           
+        //     subscription.unsubscribe();
+        //   }
+        // }));
+
+        let createdObservable = this.wbsItemsFacade.getCreated$;
+        subscription.add(createdObservable.subscribe(createdRecord => {
+          
+          if (createdRecord && createdRecord.code === this.code.value) 
+          {
+            console.log('created id' +createdRecord.id); 
+            this.wbs.id = createdRecord.id.toString();
+            this.wbsLevel.id = createdRecord.id;
+            this.onNewRow.emit(this.wbs.id);           
+            subscription.unsubscribe();
+          }
+        }));        
+      } 
+      else {
         const nameof = <T>(name: keyof T) => name;
         if (this.description.hasChanges) {
           this.applyChanges(nameof<WbsDto>('name'), this.code, this.description);
@@ -212,8 +243,8 @@ export class WbsItemRowComponent implements OnInit {
         }
       }
     }
-  }
-
+  } 
+  
   applyChanges(fieldName: string, codeText: TextInputLogic, descriptionText: TextInputLogic) {
     const patch = new JsonPatch();
 
@@ -338,14 +369,42 @@ export class WbsItemRowComponent implements OnInit {
         this.code.errorArgs = { maxLength: this.wbsCodeMaxLength };
         return false;
       }
+      let filterWbsTypeList = this.allWbses && this.allWbses.filter(r => r.workBreakDownTypeId == this.wbsType.id);      
+      let codeInUse = filterWbsTypeList.any(r => r.id !== this.wbs.id && r.code.trim().toLowerCase() === this.code.value.trim().toLowerCase())
+      if (codeInUse) {
+        this.code.errorCode = codeInUse ? 'FieldDataError_WbsItemCodeAlreadyExists' : '';
+      }
     }
     if (this.code.hasError) return false;
 
     return true;
   }
+  selectedRow: WbsVM;
+  showRowStyle: boolean = false;
+  isRowHighlighted: boolean = false;
 
-  get nomenclatureAssetTypeWbs(): string {
-    return 'Description';
+  onFocus(row: any) {
+    this.selectedRow = row;
+    this.showRowStyle = true;
+  }
+  onFocusOut() {
+    this.selectedRow = undefined;
+    this.showRowStyle = false;
+    this.getBackgroundColor(this.wbs.levelNo);
+  }
+  rowClick(row: WbsVM) {
+    this.selectedRow = row;
+    this.showRowStyle = true;
+  }
+  onChangeUnit(row: WbsVM) {
+    this.selectedRow = row;
+    this.isRowHighlighted = true;
+    this.showRowStyle = true;
+  }
+
+  tabFocus(comboboxId: string, row: WbsVM) {
+    this.selectedRow = row;
+    this.showRowStyle = true;
   }
 
   get toolTipWbsDescription() {
@@ -361,7 +420,7 @@ export class WbsItemRowComponent implements OnInit {
   }
 
   getBackgroundColor(levelNo: number): string {
-    if (this.isNewRow) {
+    if (this.isNewRow || this.selectedRow) {
       return 'white';
     }
     else {
@@ -418,7 +477,7 @@ export class WbsItemRowComponent implements OnInit {
 
   getPaddingBasedOnLevels(levelNo: number): number {
     let indexLevelNo = levelNo + 1;
-    return indexLevelNo * 5;
+    return indexLevelNo * 6;
   }
 }
 

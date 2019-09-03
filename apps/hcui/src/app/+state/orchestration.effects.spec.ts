@@ -1,10 +1,13 @@
+
 import { Router } from "@angular/router";
 import { TestBed, inject } from "@angular/core/testing";
 import { OrchestrationEffects } from "./orchestration.effects";
 import { provideMockActions } from "@ngrx/effects/testing";
 import { Observable, of } from "rxjs";
 import { hot, getTestScheduler } from "jasmine-marbles";
-import { EstimateSelected, LogoutSuccess, CredentialService, AuthFacade, LicenseLoadError, CustomerSelected, Customer, CustomerLoadError, CustomerSelectedError, TrialRequestSuccess, TrialRequestError, EstimateCreated, LoadEstimate, ApiError } from "@hcworkspace/persist";
+import { EstimateSelected, LogoutSuccess, CredentialService, AuthFacade, LicenseLoadError, CustomerSelected, Customer, 
+  CustomerLoadError, CustomerSelectedError, TrialRequestSuccess, TrialRequestError, EstimateCreated, LoadEstimate, 
+  ApiErrorEstimates, ApiErrorCloseout, ApiErrorTakeoff } from "@hcworkspace/persist";
 import { ApplyPricingUpdateSuccess } from "@hcworkspace/summary";
 
 describe('Orchestration effects', () => {
@@ -178,22 +181,49 @@ describe('Orchestration effects', () => {
     );
   });
 
-
-  it('should redirect to api error on api error', () => {
+  it('should redirect to api error on estimates api error', () => {
     const router = TestBed.get(Router);
     const routerSpy = spyOn(router, 'navigate');
 
-    const apiError: ApiError = new ApiError('any');
+    const apiError: ApiErrorEstimates = new ApiErrorEstimates('any');
     actions$ = hot('a', { a: apiError });
     expect(subject.apiError$).toBeObservable(actions$);
-
 
     spyOn(subject, 'navigateApiError');
     subject.navigateApiError({});
     expect(subject.navigateApiError).toHaveBeenCalled();
 
+    expect(routerSpy).toHaveBeenCalledWith([ 'apiError' ], Object({ queryParams: Object({ errorMessage: '{"payload":"any","type":"API Error Estimates"}' }) }));
+  });
 
-    expect(routerSpy).toHaveBeenCalledWith([ 'apiError' ], Object({ queryParams: Object({ errorMessage: '{"payload":"any","type":"API Error"}' }) }));
+  it('should redirect to api error on closeout api error', () => {
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, 'navigate');
+
+    const apiError: ApiErrorCloseout = new ApiErrorCloseout('any');
+    actions$ = hot('a', { a: apiError });
+    expect(subject.apiError$).toBeObservable(actions$);
+
+    spyOn(subject, 'navigateApiError');
+    subject.navigateApiError({});
+    expect(subject.navigateApiError).toHaveBeenCalled();
+
+    expect(routerSpy).toHaveBeenCalledWith([ 'apiError' ], Object({ queryParams: Object({ errorMessage: '{"payload":"any","type":"API Error Closeout"}' }) }));
+  });
+
+  it('should redirect to api error on takeoff api error', () => {
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, 'navigate');
+
+    const apiError: ApiErrorTakeoff = new ApiErrorTakeoff('any');
+    actions$ = hot('a', { a: apiError });
+    expect(subject.apiError$).toBeObservable(actions$);
+
+    spyOn(subject, 'navigateApiError');
+    subject.navigateApiError({});
+    expect(subject.navigateApiError).toHaveBeenCalled();
+
+    expect(routerSpy).toHaveBeenCalledWith([ 'apiError' ], Object({ queryParams: Object({ errorMessage: '{"payload":"any","type":"API Error Takeoff"}' }) }));
   });
 
 });
