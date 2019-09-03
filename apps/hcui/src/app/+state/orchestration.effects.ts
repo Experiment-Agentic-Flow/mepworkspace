@@ -2,9 +2,11 @@ import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
 import { tap, filter, switchMapTo, map } from 'rxjs/operators';
-import { EstimatesActionTypes, AuthActionTypes, AuthFacade, CredentialService, CustomerActionTypes, LicenseActionTypes, LoadEstimate, CloseoutActionTypes } from '@hcworkspace/persist';
+import { EstimatesActionTypes, AuthActionTypes, AuthFacade, CredentialService, CustomerActionTypes, LicenseActionTypes, LoadEstimate, 
+         CloseoutActionTypes, TakeoffActionTypes } from '@hcworkspace/persist';
 import { Action } from '@ngrx/store';
 import { SummaryActionTypes, ApplyPricingUpdateSuccess } from '@hcworkspace/summary';
+
 
 @Injectable()
 export class OrchestrationEffects {
@@ -76,12 +78,13 @@ export class OrchestrationEffects {
 
   @Effect({ dispatch: false })
   apiError$ = this.actions$.pipe(
-    //ofType(CloseoutActionTypes.CreateEquipmentPayloadModelSaveError),
-   ofType(CloseoutActionTypes.ApiError),
+   ofType(CloseoutActionTypes.ApiErrorCloseout,EstimatesActionTypes.ApiErrorEstimates,TakeoffActionTypes.ApiErrorTakeoff),
     tap((errorString: any) => {
       this.navigateApiError(errorString);
     })
   )
+
+
 
   @Effect()
   priceUpdateApplied$ = this.actions$.pipe(
@@ -94,7 +97,6 @@ export class OrchestrationEffects {
 
    navigateApiError(errorString: any) {
     const errorStringText = JSON.stringify(errorString);
-    //   console.log("errorInEffect: "+JSON.stringify(x));
     this.router.navigate(['apiError'], { queryParams: { errorMessage: errorStringText } });
   }
 }
