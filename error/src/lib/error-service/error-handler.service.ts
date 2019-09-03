@@ -18,13 +18,16 @@ import * as util from '@contentselectorworkspacenew/es/util';
 
 const MAX_SERVER_ERROR_STATUS = 599;
 const MAX_NOT_FOUND_STATUS = 499;
+const NO_INTERNET_STATUS_CODE = 0;
 
 @Injectable()
 export class ErrorHandlerService implements ErrorHandler {
-  key = new BehaviorSubject(null);
-  currentKey = this.key.asObservable();
+  keyError = new BehaviorSubject(null);
+  keyWarning = new BehaviorSubject(null);
+  currentKeyError = this.keyError.asObservable();
+  currentKeyWarning = this.keyWarning.asObservable();
 
-  constructor() {}
+  constructor() { }
 
   /**
    * Handles error
@@ -37,37 +40,35 @@ export class ErrorHandlerService implements ErrorHandler {
           case error.status === UNAUTHORIZED:
           case error.status === NETWORK_AUTHENTICATION_REQUIRED:
           case error.status === FORBIDDEN:
-            this.key.next(util.logInNeeded);
+            this.keyError.next(util.logInNeeded);
             break;
-          case error.status === NO_CONTENT:
-            this.key.next(util.noData);
-            break;
-          case error.status === SERVICE_UNAVAILABLE:
-            this.key.next(util.noInternet);
+          case error.status === SERVICE_UNAVAILABLE || error.status === NO_INTERNET_STATUS_CODE:
+            this.keyError.next(util.noInternet);
             break;
           case error.status >= INTERNAL_SERVER_ERROR &&
             error.status <= MAX_SERVER_ERROR_STATUS:
-            this.key.next(util.serverError);
+            this.keyError.next(util.serverError);
             break;
           case error.status >= NOT_FOUND &&
             error.status <= MAX_NOT_FOUND_STATUS:
-            this.key.next(util.webAddressNotFound);
+            this.keyError.next(util.webAddressNotFound);
             break;
           default:
-            this.key.next(util.generalError);
+            this.keyError.next(util.generalError);
             break;
         }
       } else {
-        this.key.next(util.generalError);
+        this.keyError.next(util.generalError);
       }
     }
   }
 
-  /**
-   * data error
-   * @param error: any
-   */
-  public noDataError(error: any) {
-    this.key.next(util.noData);
+  public noDataError() {
+    this.keyWarning.next(util.noData);
+  }
+
+  public noDisplayDataWarning() {
+    this.keyWarning.next(null);
   }
 }
+

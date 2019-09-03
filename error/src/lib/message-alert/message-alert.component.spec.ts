@@ -41,15 +41,22 @@ describe('ErrorHandlerComponent', () => {
   });
 
   it('unsubscribes when destroyed', () => {
-    const spy = spyOn(component.sub, 'unsubscribe');
+    const spy = spyOn(component.subError, 'unsubscribe');
+    const spyWarning = spyOn(component.subWarning, 'unsubscribe');
+
     component.ngOnDestroy();
+
     expect(spy).toHaveBeenCalledTimes(1);
+    expect(spyWarning).toHaveBeenCalledTimes(1);
   });
 
   it('when subscribe is null', () => {
-    component.sub = null;
+    component.subError = null;
+    component.subWarning = null;
     component.ngOnDestroy();
-    expect(component.sub).toBeNull();
+
+    expect(component.subError).toBeNull();
+    expect(component.subWarning).toBeNull();
   });
 
   it('should use default language', () => {

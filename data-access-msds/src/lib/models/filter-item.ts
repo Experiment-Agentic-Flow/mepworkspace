@@ -5,4 +5,5 @@
 export class FilterItem {
   id: string;
   name: string;
+  tags?: string;
 }
