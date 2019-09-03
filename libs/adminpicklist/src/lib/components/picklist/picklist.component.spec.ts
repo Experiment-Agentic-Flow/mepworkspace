@@ -7,6 +7,7 @@ import { componentFactoryName } from '@angular/compiler';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { ToastService } from '@hcworkspace/utils-common';
 @Component({ selector: 'mep-picklist-update', template: '' })
 class MepMangePicklistUpdateDoubleComponent {
   @Input() system;
@@ -235,5 +236,35 @@ describe('PicklistComponent', () => {
     fixture.detectChanges();
     expect(component.picklistUpdateVisible).toBe(true);
   });
+
+  it('should set color', () => {
+    component.currentColor = null;
+    component.onColorChange( {name: 'red'});
+    expect(component.currentColor).toBeTruthy();
+  });
+
+  it('publish should show error', () => {
+    const toast = TestBed.get(ToastService);
+    const spy = spyOn(toast, 'error').and.callFake( () => {});
+    component.allpicklists = [];
+    component.onPublishNUD();
+    expect(spy).toHaveBeenCalled();
+
+  });
+
+  it('it should emit on add bd item', () => {
+    const spy = spyOn(component.addNewBDItem, 'emit');
+    component.onAddNewBDItem( {});
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should emit on save system', () => {
+    const spy = spyOn(component.saveSystemWithPicklist, 'emit');
+    component.onSaveSystemWithPicklist( {});
+    expect(spy).toHaveBeenCalled();
+
+  })
+
+
 
 });
